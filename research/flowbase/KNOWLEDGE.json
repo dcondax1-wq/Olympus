@@ -418,7 +418,7 @@
   {
    "id": "library-089",
    "region": "fills",
-   "claim": "A limit order at the signal price beats a market order",
+   "claim": "A limit order at the signal price did worse than a market order",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
@@ -567,7 +567,7 @@
   {
    "id": "b-stops-03",
    "region": "levels",
-   "claim": "Fading every swept level makes money.",
+   "claim": "Fading every swept level lost money after costs, in 2021-25 and in 2026.",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
@@ -582,7 +582,7 @@
   {
    "id": "library-059",
    "region": "options",
-   "claim": "Dealer gamma tells which days trend and which reverse",
+   "claim": "Dealer gamma did not tell which days trend and which reverse",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
@@ -597,7 +597,7 @@
   {
    "id": "library-070",
    "region": "clock",
-   "claim": "The 15:50 imbalance window follows the day's move",
+   "claim": "Following the day's move from 15:50, when closing imbalances come out, lost money",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
@@ -612,7 +612,7 @@
   {
    "id": "library-110",
    "region": "news",
-   "claim": "Trading the 08:30 release-hour range break pays",
+   "claim": "Trading the break of the 08:30 release-hour range lost money",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
