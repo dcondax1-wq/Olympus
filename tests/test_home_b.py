@@ -25,7 +25,7 @@ from tests.test_rooms_map import rooms  # noqa: E402
 
 REN = os.path.join(AK.WEB, "renaissance")
 check = AK.check
-STILL = ("data", "planner", "agency", "personal")
+STILL = ("data", "planner", "agency")
 IDS = ["today", "trading", "data", "jarvis", "planner", "money", "agency", "personal"]
 
 HARNESS = r"""
@@ -90,7 +90,7 @@ def pure():
     pics = src.split("const PICS = ", 1)[1].split("\n", 1)[0]
     names = sorted({f"{n}.webp" for n in re.findall(r"'(hs-[a-z-]+)'", pics) if not n.endswith("-loop")} | {f"hs-planner-{h:02d}.webp" for h in range(25)} | {f"{n}.mp4" for n in re.findall(r"'(hs-[a-z-]+)', 1\]", pics)} | {"hs-jarvis-loop.mp4"})
     size = {f: os.path.getsize(p) if os.path.isfile(p := os.path.join(REN, "assets", f)) else 0 for f in names}
-    check(f"a. {len(size)} pictures are here: stills under 250 KB, loops under 3.5 MB", len(size) == 36 and all(0 < n < (250e3 if f.endswith("webp") else 3.5e6) for f, n in size.items()), {f: n for f, n in size.items() if not 0 < n < (250e3 if f.endswith("webp") else 3.5e6)} or len(size))
+    check(f"a. {len(size)} pictures are here: stills under 250 KB, loops under 3.5 MB", len(size) == 37 and all(0 < n < (250e3 if f.endswith("webp") else 3.5e6) for f, n in size.items()), {f: n for f, n in size.items() if not 0 < n < (250e3 if f.endswith("webp") else 3.5e6)} or len(size))
 
 
 def browser():
