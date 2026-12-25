@@ -119,7 +119,7 @@ const META = {
   trading: { name: 'Trading', href: 'trading.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
   planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
 };
-const PIC = 2;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
+const PIC = 3;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
 let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
 let M = null, AGM = null, TASKS = plannerTasks();
