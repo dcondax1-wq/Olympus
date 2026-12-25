@@ -1,0 +1,6 @@
+/* node shoot.js out.jpg "{state}" [w h dpr] : one picture of a state, for the eyes */
+const { chromium } = require('playwright'), path = require('path'); const [, , out, st, w, h, d] = process.argv;
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: +(w || 402), height: +(h || 874) }, deviceScaleFactor: +(d || 2) }); const er = []; p.on('pageerror', (e) => er.push(e.message)); p.on('console', (m) => m.type() === 'error' && er.push(m.text()));
+  await p.goto('file://' + path.join(__dirname, 'index.html') + '?still'); await p.waitForFunction('window.look&&window.look.ready', null, { timeout: 20000 }).catch(() => {}); const L = JSON.parse(st || '["still"]'), list = Array.isArray(L) ? L : [L]; let i = 0;
+  for (const s of list) { await p.evaluate((q) => window.look.set(q), s); await p.waitForTimeout(250); await p.screenshot({ path: list.length > 1 ? out.replace(/(\.\w+)$/, '-' + i++ + '$1') : out, type: 'jpeg', quality: 88 }); }
+  if (er.length) console.log(er.slice(0, 5)); console.log(JSON.stringify(await p.evaluate(() => window.look.state()).catch(() => null)).slice(0, 700)); await b.close(); })();

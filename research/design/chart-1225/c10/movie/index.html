@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>NQ, the day as a film</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#020305">
+<link rel="stylesheet" href="film.css"></head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" aria-hidden="true"></canvas>
+<header><div id="px" aria-live="off"></div><div id="when"></div></header>
+<button id="day" aria-haspopup="dialog"></button>
+<section id="cap" aria-live="polite"><h1 id="title"></h1><p id="say"></p><p id="small"></p></section>
+<dl id="reader" hidden></dl>
+<div id="bar"><button id="play" aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ico"/></svg></button><canvas id="strip" role="slider" tabindex="0" aria-label="The film. Drag to move through it."></canvas></div>
+<div id="days" role="dialog" aria-label="Choose a session" hidden></div>
+<script src="data.js"></script><script src="planner_core.js"></script><script src="model.js"></script><script src="director.js"></script><script src="stage.js"></script><script src="set.js"></script><script src="app.js"></script>
+</body></html>
