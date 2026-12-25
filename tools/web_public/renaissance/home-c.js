@@ -96,6 +96,7 @@ function drawNext() {
     else if (due) x = { t: due.title + ' is due today', s: 'Mark it paid when it is done', href: due.href, tone: '' };
   }
   if (x && M && M.k7 && x.href === 'mffu.html' && /need/.test(x.t)) { const c = M.k7.due || M.k7.n, d = M.k7.hard; x = { ...x, t: n1(c, 'account') + (c === 1 ? ' needs' : ' need') + ' a trade by ' + date3(L.localAt(d, '12:00')).replace(/ /g, '\u00a0'), s: L.needs(d, X.cal) }; }   /* it only happens with the bot on: say that, never that it takes care of itself */
+  if (x) x = { ...x, t: x.t.replace(/\bFOMC\b/g, 'Fed'), s: String(x.s || '').replace(/\bFOMC\b/g, 'Fed') };
   if (!x) x = { t: slow ? 'No PC report yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', tone: 'calm' };
   a.setAttribute('href', x.href); a.dataset.tone = x.tone || '';
   $('b', a).textContent = x.t; $('.hc-nx > span', a).textContent = x.s;
@@ -110,7 +111,7 @@ const PLACES = [
     if (s === 'trade') return 'In a trade now'; if (s === 'down' && !M.pc.planned) return M.pc.label;
     if (a.paused) return 'Paused until ' + a.paused; if (pz && pz.until > localDay()) { const [, m, d] = pz.until.split('-').map(Number); return 'Paused until ' + MO[m - 1] + ' ' + d; } return M.pc.planned ? 'PC off, your choice' : M.pc.label; }],
   ['data', 'Data', 'data.html', () => { const e = LN.items.find((i) => i.kind === 'news'), n = room('data').items.filter((i) => /^hubs\//.test(i.href)).length; return e ? e.title + ', ' + when(e, Date.now()) : n ? plural(n, 'data hub') : 'Every data hub'; }],
-  ['jarvis', 'JARVIS', 'more.html', () => 'Ask about trades or money'],
+  ['jarvis', 'JARVIS', 'more.html', () => ''],
   ['planner', 'Planner', 'planner.html', () => { const n = LN.items.find((i) => i.kind === 'plan' && i.href.startsWith('planner')); return TASKS.length ? plural(TASKS.length, 'task') + ' for today' : n ? n.title + ', ' + when(n, Date.now()) : 'Nothing planned yet'; }],
   ['money', 'Money', 'money.html', () => { const a = M && M.atlas, d = M && M.money && M.money.drafts; if (d && d.n) return plural(d.n, 'expense') + ' to OK'; return a && num(a.toGo) != null ? (a.toGo <= 0 ? 'First payout is ready' : usd(a.toGo) + ' to first payout' + (a.asOf ? ' (' + a.asOf + ')' : '')) : 'Waiting for the PC'; }],
   ['agency', 'Agency', 'agency.html', () => (AGM && AGM.ok ? (AGM.pipeline.waiting ? plural(AGM.pipeline.waiting, 'draft') + ' to OK' : AGM.money.clients ? plural(AGM.money.clients, 'client') : 'No clients yet') : 'No agency data yet')],
