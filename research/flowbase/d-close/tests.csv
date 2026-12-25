@@ -1,41 +1,41 @@
 test_id,family,p,p_2026,n,effect,effect_2026,unit
-C1-BIG15,auction-direction,0.9238,,11,-0.24,,bp
-C1-QQQ,auction-direction,0.373,,11,2.48,,bp
-C1-ALL,auction-direction-repeat,0.9238,,11,-0.24,,bp
-C2-BIG15,auction-direction,0.6436,,11,2.36,,bp
-C2-QQQ,auction-direction,0.7549,,11,1.64,,bp
-C2-ALL,auction-direction-repeat,0.6436,,11,2.36,,bp
-C3-BIG15,auction-direction,0.8193,,11,-0.68,,bp
-C3-QQQ,auction-direction,0.1289,,11,4.05,,bp
-C3-ALL,auction-direction,0.2158,,11,-3.62,,bp
-C4-BIG15,auction-direction,0.9531,,11,-0.15,,bp
-C4-QQQ,auction-direction,0.25,,11,0.88,,bp
-C4-ALL,auction-direction,0.7607,,11,-0.76,,bp
-C5-BIG15,auction-direction,0.958,,12,-0.23,,bp
-C5-QQQ,auction-direction,0.8296,,12,-0.9,,bp
-C5-ALL,auction-direction-repeat,0.958,,12,-0.23,,bp
-O1-BIG15,auction-direction,0.6396,,11,0.9,,bp
-O1-QQQ,auction-direction,0.5,,11,-1.54,,bp
-O1-ALL,auction-direction,0.0986,,11,3.02,,bp
-O2-BIG15,auction-direction,0.998,,11,-0.02,,bp
-O2-QQQ,auction-direction,1.0,,11,-1.06,,bp
-O2-ALL,auction-direction,0.917,,11,0.49,,bp
-O3-BIG15,auction-direction,0.293,,11,8.34,,bp
-O3-QQQ,auction-direction,0.75,,11,1.33,,bp
-O3-ALL,auction-direction,0.3262,,11,7.91,,bp
-O4-BIG15,auction-direction,0.4004,,12,3.62,,bp
-O4-QQQ,auction-direction,0.5,,12,-2.26,,bp
-O4-ALL,auction-direction,0.4741,,12,3.1,,bp
-O5-BIG15,auction-direction,0.1787,,12,10.95,,bp
-O5-QQQ,auction-direction,1.0,,12,0.95,,bp
-O5-ALL,auction-direction,0.5049,,12,5.46,,bp
-P1,auction-stock-panel,0.001,,11,0.157,,rank correlation
-P2,auction-stock-panel,0.0303,,11,-0.1,,rank correlation
-P3,auction-stock-panel,0.1592,,11,-0.032,,rank correlation
-P4,auction-stock-panel,0.4736,,11,0.057,,rank correlation
-jump-154500,auction-jump,0.4492,,11,0.15,,bp in 1 s
-jump-155000,auction-jump,0.001,,11,3.99,,bp in 1 s
-jump-155500,auction-jump,0.0898,,11,1.47,,bp in 1 s
+C1-BIG15,auction-direction,0.998,,12,-0.0,,bp
+C1-QQQ,auction-direction,0.3291,,12,2.49,,bp
+C1-ALL,auction-direction-repeat,0.998,,12,-0.0,,bp
+C2-BIG15,auction-direction,0.5781,,12,2.61,,bp
+C2-QQQ,auction-direction,0.6777,,12,1.95,,bp
+C2-ALL,auction-direction-repeat,0.5781,,12,2.61,,bp
+C3-BIG15,auction-direction,0.8184,,12,-0.62,,bp
+C3-QQQ,auction-direction,0.1289,,12,3.71,,bp
+C3-ALL,auction-direction,0.2144,,12,-3.33,,bp
+C4-BIG15,auction-direction,0.813,,12,0.6,,bp
+C4-QQQ,auction-direction,0.25,,12,0.8,,bp
+C4-ALL,auction-direction,0.9888,,12,0.04,,bp
+C5-BIG15,auction-direction,0.9038,,13,-0.48,,bp
+C5-QQQ,auction-direction,0.7773,,13,-1.09,,bp
+C5-ALL,auction-direction-repeat,0.9038,,13,-0.48,,bp
+O1-BIG15,auction-direction,0.6621,,12,0.75,,bp
+O1-QQQ,auction-direction,0.5,,12,-1.41,,bp
+O1-ALL,auction-direction,0.1094,,12,2.69,,bp
+O2-BIG15,auction-direction,0.7461,,12,-1.51,,bp
+O2-QQQ,auction-direction,1.0,,12,-0.97,,bp
+O2-ALL,auction-direction,0.8237,,12,-1.05,,bp
+O3-BIG15,auction-direction,0.584,,12,4.44,,bp
+O3-QQQ,auction-direction,0.75,,12,1.22,,bp
+O3-ALL,auction-direction,0.6235,,12,4.04,,bp
+O4-BIG15,auction-direction,0.9277,,13,-0.59,,bp
+O4-QQQ,auction-direction,0.5,,13,-2.09,,bp
+O4-ALL,auction-direction,0.8677,,13,-1.06,,bp
+O5-BIG15,auction-direction,0.6138,,13,4.74,,bp
+O5-QQQ,auction-direction,1.0,,13,0.88,,bp
+O5-ALL,auction-direction,0.9802,,13,-0.33,,bp
+P1,auction-stock-panel,0.0005,,12,0.162,,rank correlation
+P2,auction-stock-panel,0.0337,,12,-0.09,,rank correlation
+P3,auction-stock-panel,0.1553,,12,-0.03,,rank correlation
+P4,auction-stock-panel,0.4492,,12,0.054,,rank correlation
+jump-154500,auction-jump,0.7266,,12,0.07,,bp in 1 s
+jump-155000,auction-jump,0.0005,,12,4.18,,bp in 1 s
+jump-155500,auction-jump,0.0918,,12,1.32,,bp in 1 s
 N1,nq-price-only,0.0335,0.3893,1287,3.17,4.47,$ gross a MNQ
 N2,nq-price-only,0.5712,0.8686,419,1.84,1.62,$ gross a MNQ
 N3,nq-price-only,0.2224,0.6652,1285,-2.24,2.52,$ gross a MNQ
