@@ -16,8 +16,8 @@ import { renderCal, openEvent, openItem } from './plancal.js?v=9';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
-import { renderDaily } from './wcday.js?v=7';
-import { gestures, arm } from './wcgest.js?v=1';
+import { renderDaily } from './wcday.js?v=8';
+import { gestures, arm } from './wcgest.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
@@ -112,8 +112,10 @@ function deptTitle(id) {
 
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
+  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js); the other four keep the plain header
+  if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
   const day = C.validDay(A.day || '') ? A.day : now().day;
-  const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : dayHead(day))
+  const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : { title: dayHead(day).title, sub: C.dayShort(day) })
     : A.route === 'weekly' ? weekHead(day) : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
   $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub || '';
   const bk = $('wcBack'), toDay = A.route === 'daily' && A.sub === 'focus';
@@ -289,8 +291,9 @@ function boot() {
   const fab = $('wcAdd'); let anchor = window.scrollY || 0;
   const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); $('wcUndo').classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
+  const top = () => document.documentElement.classList.toggle('dw-top', (window.scrollY || 0) < 40); top();   // Today: where Add sits (wcdawn.css)
   addEventListener('scroll', () => {
-    const y = window.scrollY || 0, away = fab.classList.contains('away');
+    top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
     if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
     if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
     else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;

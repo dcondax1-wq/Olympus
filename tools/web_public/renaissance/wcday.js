@@ -1,8 +1,8 @@
 /* TODAY (route #daily, the Planner's landing page since night 12-17; was Daily Command, owner directive 2026-12-14, reference 03) and the
  * block view of a day (#daily/focus, "Day blocks"; was Focus Day, reference 04). Today reads top to bottom the way a busy day does:
- *   Next up (what is on now / next, and how soon) · Your day (the ribbon, wcribbon.js: tap free time to add, drag to move, swipe to finish;
- *   the bots' windows folded under it) · Focus (one outcome; a suggestion waits for his Accept) · Top 3 must-dos (set by him; suggestions need
- *   Accept, never the same task twice) · Tasks (today's checklist; one tap puts a loose task on the day; the backlog folds into "Later"), the
+ *   The horizon (wcdawn.js: what is on now / next over the 24 hours, his blocks lit; drag along it to plan an hour) · the next free block, one tap
+ *   to fill it · Top 3 (set by him; suggestions need Accept, never the same task twice) · Your day (the ribbon, wcribbon.js: tap free time to
+ *   add, drag to move, swipe to finish; the bots' windows folded under it) · Focus (one outcome; a suggestion waits for his Accept) · Tasks (today's checklist; one tap puts a loose task on the day; the backlog folds into "Later"), the
  *   last section (owner 2026-12-14: nothing after it).
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
 import * as C from './plancore.js?v=6';
@@ -10,8 +10,9 @@ import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggl
   wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
 import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=9';
 import { dateBar, newHabit } from './wcweek.js?v=7';
-import { heroCard } from './wchero.js?v=3';
-import { ribbon, placeNext } from './wcribbon.js?v=1';
+import { heroCard } from './wchero.js?v=4';
+import { ribbon, placeNext } from './wcribbon.js?v=2';
+import { dawn, slotCard } from './wcdawn.js?v=1';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -96,20 +97,21 @@ export function renderDaily(root) {
   const T = now(); if (!C.validDay(A.day || '')) A.day = T.day;
   const day = A.day, focus = A.sub === 'focus';
   const nb = (d) => `${C.WD[C.dow(d)]} ${Number(d.slice(8))}`;
-  root.appendChild(dateBar(md(day), () => { A.day = C.addDays(day, -1); A.render(); }, () => { A.day = C.addDays(day, 1); A.render(); }, day === T.day ? null : ['Back to today', () => { A.day = T.day; A.render(); }],
-    ['Previous day', 'Next day'], [nb(C.addDays(day, -1)), nb(C.addDays(day, 1))]));
+  const bar = dateBar(md(day), () => { A.day = C.addDays(day, -1); A.render(); }, () => { A.day = C.addDays(day, 1); A.render(); }, day === T.day ? null : ['Back to today', () => { A.day = T.day; A.render(); }],
+    ['Previous day', 'Next day'], [nb(C.addDays(day, -1)), nb(C.addDays(day, 1))]);
+  if (focus) root.appendChild(bar);
   if (focus) { focusDay(root, day, T); return; }
   const it = itemsFor(day, { today: true }), D = dayTasks(day, T), top = C.dayTop3(A.st, A.tasks, day);
   const fsug = day >= T.day ? C.suggestFocus(A.st, A.tasks, day, C.dayFocusOf(A.st, day)) : null;
-  if (day >= T.day) root.appendChild(nextCard(day, T));
-  root.appendChild(schedule(day, T, it));   // the day ribbon: his real blocks first
-  root.appendChild(focusPanel(day, T, fsug));
+  dawn(day, T, it.timed, nextCard(day, T), bar);   // the horizon over the page (planner.html #wcDawn): his blocks on the hours, the sun at now
+  if (day >= T.day) root.appendChild(slotCard(day, T));   // the one next thing: the next free block, or the hour he picked on the horizon
   root.appendChild(top3Panel(day, T, top, fsug));
+  root.appendChild(schedule(day, T, it));   // the day ribbon
+  root.appendChild(focusPanel(day, T, fsug));
   root.appendChild(checklist(day, T, D));   // the last section of Today (owner 2026-12-14: nothing invented after it)
 }
 
-/** Next up, the hero (day-1218-planner): what is on now (until when) or next (how soon), under the day arc (wchero.js: the day's blocks
- *  glowing on a glass arc, the day so far, a bead at now); on a later day, the first thing of that day */
+/** the words over the horizon: what is on now (until when) or next (how soon); on another day, the first thing of that day */
 function nextCard(day, T) {
   const isT = day === T.day, all = itemsFor(day, { today: true }).timed, rows = all.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done);
   const cur = isT ? rows.find((y) => C.toMin(y.start) <= T.min && endOf(y) > T.min) : null;
@@ -124,11 +126,11 @@ function focusPanel(day, T, sug) {
   if (sug && !f && !dismissed.has(day + '|f|' + sug.task)) {
     p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.replace(/ · /g, ', ') }),
       h('div', { class: 'wc-btns' }, wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }), wcBtn('Not now', () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'soft'))));
-  } else if (!f) p.appendChild(wcEmpty('No focus set: the one outcome that would make this day count.', 'Set focus', () => editFocus(day)));
+  } else if (!f) p.appendChild(wcEmpty('The one outcome that would make this day count.', 'Set focus', () => editFocus(day)));
   return p;
 }
 function top3Panel(day, T, top, fsug) {
-  const p = wcPanel({ icon: 'bolt', title: 'Top 3 must-dos', go: () => editTop3(day), goLabel: 'Edit the top 3', id: 'wcTop3' });
+  const p = wcPanel({ icon: 'bolt', title: 'Top 3', go: () => editTop3(day), goLabel: 'Edit the top 3', id: 'wcTop3' });
   const ul = h('ul', { class: 'wc-list' });
   top.forEach((x, i) => ul.appendChild(h('li', { class: 'wc-row' + (x.done ? ' done' : '') },
     wcNum(i + 1, i === 0, () => {
@@ -150,7 +152,7 @@ function top3Panel(day, T, top, fsug) {
           R.top3[k] = { text: s.t.text, done: false, task: s.t.id }; R.at = Date.now(); commit('Added to your top 3', u);
         }, 'sm soft', null, { 'aria-label': 'Accept: ' + s.t.text }))));
   }
-  if (!top.length && !sugs.length) { p.appendChild(wcEmpty('Pick the three things that make this day a win.', 'Set top 3', () => editTop3(day))); return p; }
+  if (!top.length && !sugs.length) { p.appendChild(wcEmpty('Three things that make this day a win.', 'Set top 3', () => editTop3(day))); return p; }
   p.appendChild(ul);
   if (top.length && top.length < 3 && !sugs.length) p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => editTop3(day) }, icon('plus'), `Add must-do ${top.length + 1}`));
   return p;
