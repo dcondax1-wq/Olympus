@@ -8,7 +8,7 @@
   let V; try { V = new X.View($('gl'), $('ink')); } catch (e) { console.error(e); $('now').textContent = 'This phone cannot draw the X-ray.'; return; }
   const LENS = 136, S = { D: day(LAST), tf: 5, T: 0, f: 0, s: 8, A: 100, xf: 180, pc: 0, ppt: 1, plan: null, planA: 0, roads: false, move: 0, flow: null, read: null };
   const to = { f: 0, s: 8, dy: 0 }, born = new Map(), sparks = new Map();
-  let W = 0, H = 0, B, dpr = Math.min(2, devicePixelRatio || 1), cap = q.has('dpr') ? +q.get('dpr') : 2, playing = false, film = null, snap = true, dirty = true, clock = 0, pick = 0, planKey = '', shown = null, vf = 0, raf = 0;
+  let W = 0, H = 0, B, dpr = Math.min(2, devicePixelRatio || 1), cap = q.has('dpr') ? +q.get('dpr') : 2, playing = false, film = null, snap = true, dirty = true, clock = 0, pick = 0, planKey = '', shown = null, vf = 0, raf = 0, lively = 0;
 
   function layout() { W = innerWidth; H = innerHeight; dpr = Math.min(cap, q.has('dpr') ? cap : devicePixelRatio || 1); B = V.size(W, H, dpr); if (!V.wide) $('card').style.top = B.row + 13 + 'px'; const py = (B.sy0 + B.sy1) / 2 - 24; $('play').style.top = py + 'px'; Object.assign($('scrub').style, { top: py + 'px', left: B.sx0 - 8 + 'px', width: B.sx1 - B.sx0 + 16 + 'px' }); snap = true; wake(); }
   const count = () => { const L = S.D.bars(S.tf); let n = L.length; while (n && L[n - 1].t + L[n - 1].len > S.T) n--; return n; };
@@ -27,11 +27,11 @@
     let list = atEdge && !live && S.D.id === LAST ? NEXT.mock : S.D.plans(T, px); if (!atEdge) list = list.filter(m => m.state !== 'cancelled' || m.tEnd > fb.t);
     if (atEdge && !live && S.D.id === LAST) list = list.slice().sort((a, b) => Math.abs(a.px - px) - Math.abs(b.px - px));
     S.list = list; S.focusT = T; S.atEdge = atEdge; if (pick >= list.length) pick = 0; const m = list[pick] || null, key = m ? S.D.id + m.id : '', ok = m && m.entry != null && !(m.state === 'cancelled');
-    if (key !== planKey) { S.planA = snap ? 1 : Math.max(0, S.planA - dt * 5); if (S.planA <= 0 || snap) { planKey = key; S.plan = ok ? m : null; } } else { S.plan = ok ? m : null; S.planA = snap ? 1 : Math.min(1, S.planA + dt * 2.2); }
+    if (key !== planKey) { lively = clock; S.planA = snap ? 1 : Math.max(0, S.planA - dt * 5); if (S.planA <= 0 || snap) { planKey = key; S.plan = ok ? m : null; } } else { S.plan = ok ? m : null; S.planA = snap ? 1 : Math.min(1, S.planA + dt * 2.2); }
     S.cur = m; S.roads = atEdge && ok && ['waiting', 'close', 'on'].includes(m.state); S.isNext = atEdge && !live && S.D.id === LAST;
     // the price scale: what is on the table, and the plan when it is live
     const Q = V.list(S); if (!Q.N) return; let [h, l] = V.range(S, Q); if (S.plan && S.roads && S.plan.target != null) { const near = Math.abs(S.plan.entry - px) < Math.max(130, (h - l) * 1.2); if (near) { h = Math.max(h, S.plan.target, S.plan.stop, S.plan.entry); l = Math.min(l, S.plan.target, S.plan.stop, S.plan.entry); } }
-    if (S.s >= 4) { const g = Q.get(cl(Math.round(S.f), 0, Q.N - 1)), full = h - l, pl = S.plan && (S.roads || S.plan.tOn) && S.plan.target != null && Math.abs(S.plan.entry - px) < 130 ? S.plan : null, gh = pl ? Math.max(pl.target, pl.stop, px) : g.h, gl = pl ? Math.min(pl.target, pl.stop, px) : g.l, goal = Math.max((gh - gl) / .56, full * .42), k = sm(4, 7, S.s); if (goal && goal < full) { const m = (gh + gl) / 2, a = cl(m + goal / 2, l + goal, h), z = a - goal; h = mix(h, Math.max(a, gh), k); l = mix(l, Math.min(z, gl), k); } }   // the opened candle leads: it gets close to half the height
+    if (S.s >= 4) { const g = Q.get(cl(Math.round(S.f), 0, Q.N - 1)), full = h - l, pl = S.plan && (S.roads || S.plan.tOn) && S.plan.target != null && Math.abs(S.plan.entry - px) < 130 ? S.plan : null, gh = pl ? Math.max(pl.target, pl.stop, px) : g.h, gl = pl ? Math.min(pl.target, pl.stop, px) : g.l, goal = Math.max((gh - gl) / .56, full * .55), k = sm(4, 7, S.s); if (goal && goal < full) { const m = (gh + gl) / 2, a = cl(m + goal / 2, l + goal, h), z = a - goal; h = mix(h, Math.max(a, gh), k); l = mix(l, Math.min(z, gl), k); } }   // the opened candle leads: it gets close to half the height
     if (S.s > 40) { const g = Q.get(cl(Math.round(S.f), 0, Q.N - 1)), z = sm(40, 136, S.s); h = mix(h, Math.max(g.h, Math.min(h, g.h + (g.h - g.l) * .3)), z * .8); l = mix(l, Math.min(g.l, Math.max(l, g.l - (g.h - g.l) * .3)), z * .8); }
     const mag = Math.max(1, S.s / 138), room = B.y1 - B.y0 - 44, ppt = room / Math.max(h - l, 14) * mag * mag, half = (h - l) / 2 * (1 - 1 / (mag * mag)); to.dy = cl(to.dy, -half, half); const pc = (h + l) / 2 + to.dy, ky = snap ? 1 : 1 - Math.exp(-dt * 6);
     S.ppt = Math.exp(mix(Math.log(S.ppt), Math.log(ppt), ky)); S.pc += (pc - S.pc) * ky; snap = false;
@@ -44,7 +44,7 @@
   let lt = 0, slow = 0, fast = 0;
   function tick(ts) {
     raf = 0; const dt = lt ? Math.min(.05, (ts - lt) / 1000) : .016; if (lt && !q.has('dpr')) { ts - lt > 24 ? slow++ : fast++; if (slow + fast > 90) { if (slow > 45 && (cap > 1.25 || V.L.glow_)) { if (cap > 1.25) { cap -= .25; layout(); } else V.L.glow_ = 0; } slow = fast = 0; } } lt = ts; clock += dt;
-    if (film) film.step(dt); if (playing) play(dt); S.flow = !frozen && S.roads ? clock * .22 % 1 : null;
+    if (film) film.step(dt); if (playing) play(dt); S.flow = !frozen && S.roads && clock - lively < 9 ? clock * .22 % 1 : null;
     const move = aim(dt); let more = move || playing || film || S.flow != null; born.forEach((t, k) => { if (clock - t > .9) born.delete(k); else more = true; }); sparks.forEach((t, k) => { if (clock - t > 1.5) sparks.delete(k); else more = true; });
     V.draw(S); say(); dirty = false; window.look && (window.look.frames = (window.look.frames || 0) + 1);
     if ((more || dirty) && !document.hidden && !raf) raf = requestAnimationFrame(tick); else lt = 0;
@@ -64,12 +64,12 @@
   }
   function say() {
     const D = S.D, L = D.bars(S.tf), fb = L[cl(Math.round(S.f), 0, L.length - 1)], px = S.atEdge ? D.price(S.T) : fb.c, over = S.T >= D.end;
-    put('last', X.fmt(px, 2)); put('when', `${D.wd.slice(0, 3)} ${+D.id.slice(8)}, ${D.clock(S.atEdge ? S.T : fb.t + fb.len)} ET`); if (!S.read) put('now', D.matters(S.focusT, S.tf)); put('inside', insideWords(fb));
+    put('last', X.fmt(px, 2)); put('when', `${D.wd.slice(0, 3)} ${+D.id.slice(8)}, ${D.clock(S.atEdge ? S.T : fb.t + fb.len)} ET`); if (!S.read) put('now', D.matters(S.focusT, S.tf)); put('inside', S.isNext ? `<b>For ${new Date(NEXT.day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}</b>, from prices up to ${D.wd.slice(0, 3)} ${D.clock(D.end)}` : insideWords(fb));
     const back = !S.atEdge && !film; if ($('latest').hidden === back) $('latest').hidden = !back; if (back) put('latest', `Latest ${X.fmt(D.price(S.T), 2)} \u203a`);
     $('scrub').max = L.length - 1; if (document.activeElement !== $('scrub')) $('scrub').value = Math.round(S.f); $('scrub').setAttribute('aria-valuetext', `${D.clock(fb.t)}, ${X.fmt(fb.c, 2)}`);
     const m = S.cur; $('title').className = m ? m.side : '';
-    if (!m) { put('title', over && S.atEdge ? 'The day is done' : 'No plan at this hour'); put('say', over && S.atEdge ? 'Slide back through the day: the scanner opens every candle.' : 'ATLAS looks from 2 to 5 AM, 3 to 9:30 AM and 9:30 AM to noon.'); put('hist', badge); put('next', ''); }
-    else { const lv = m.level.replace(/^the /, ''); put('title', `${NM[m.state]}: ${m.side === 'long' ? 'buy' : 'sell'} at ${lv}`); put('say', m.when); const h = m.hist, o = m.odds; put('hist', `${h && o && o.ok ? `${S.isNext ? `For ${new Date(NEXT.day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}, from prices up to ${D.wd.slice(0, 3)} ${D.clock(D.end)}. ` : ''}Won ${h.won} of ${h.n} since ${h.since.slice(0, 4)}, ${h.avg < 0 ? '\u2212' : '+'}$${Math.round(Math.abs(h.avg))} a trade after costs. ` : o ? o.text + ' ' : ''}${badge}`); put('next', S.list.length > 1 ? `${pick + 1} of ${S.list.length} \u203a` : ''); }
+    if (!m) { const mn = ((S.focusT + D.off) / 60) % 1440, awake = mn >= 120 && mn < 720; put('title', over && S.atEdge ? 'The day is done' : awake ? 'No plan right now' : 'ATLAS is asleep'); put('say', over && S.atEdge ? 'Slide back through the day: the scanner opens every candle.' : awake ? 'None of its three setups is near price. It looks again at every 5-minute close.' : 'Its setups only count from 2 AM to noon.'); put('hist', badge); put('next', ''); }
+    else { const lv = m.level.replace(/^the /, ''); put('title', `${NM[m.state]}: ${m.side === 'long' ? 'buy' : 'sell'} at ${lv}`); put('say', m.when); const h = m.hist, o = m.odds; put('hist', `${h && o && o.ok ? `Won ${h.won} of ${h.n} since ${h.since.slice(0, 4)}, ${h.avg < 0 ? '\u2212' : '+'}$${Math.round(Math.abs(h.avg))} a trade after costs. ` : o ? o.text + ' ' : ''}${badge}`); put('next', S.list.length > 1 ? `${pick + 1} of ${S.list.length} \u203a` : ''); }
     if (S.read) reader();
   }
   function reader() {
@@ -132,10 +132,10 @@
   function set(s) {
     film = null; playing = false; to.s = FITS(); S.tf = 5; tfs();
     const go = (id, hm, z) => { setDay(id, day(id).at(hm)); if (z) to.s = z; };
-    ({ still: () => { setDay(LAST); to.f = find(LAST, '10:15'); }, now: () => setDay(LAST), day: () => { setDay(LAST); to.s = Math.max(z0(), (B.x1 - B.x0 - 150) / S.D.b5.length); to.f = find(LAST, '10:15'); }, close: () => { setDay(LAST); to.f = find(LAST, '10:15'); to.s = 138; }, deep: () => { setDay(LAST); to.f = find(LAST, '10:15'); to.s = 250; }, inside: () => { setDay(LAST); to.f = find(LAST, '09:40'); }, plan: () => go('2026-12-22', '10:12'), on: () => go('2026-12-22', '10:17'), won: () => go('2026-12-22', '10:30'), lost: () => { setDay('2026-12-08'); to.f = find('2026-12-08', '11:00'); }, news: () => { setDay('2026-12-04'); to.f = find('2026-12-04', '08:30'); }, play: () => { go(LAST, '09:25'); playing = true; } }[s] || (() => setDay(LAST)))();
+    ({ still: () => { setDay(LAST); to.f = find(LAST, '10:15'); }, now: () => setDay(LAST), day: () => { setDay(LAST); to.s = Math.max(z0(), (B.x1 - B.x0 - 150) / S.D.b5.length); to.f = find(LAST, '10:15'); }, close: () => { setDay(LAST); to.f = find(LAST, '10:15'); to.s = 138; }, deep: () => { setDay(LAST); to.f = find(LAST, '10:15'); to.s = 250; }, inside: () => { setDay(LAST); to.f = find(LAST, '09:40'); }, plan: () => go('2026-12-22', '10:12'), on: () => go('2026-12-22', '10:17'), won: () => go('2026-12-22', '10:30'), stuck: () => { setDay(LAST); to.f = find(LAST, '12:45'); }, lost: () => { setDay('2026-12-08'); to.f = find('2026-12-08', '11:00'); }, news: () => { setDay('2026-12-04'); to.f = find('2026-12-04', '08:30'); }, play: () => { go(LAST, '09:25'); playing = true; } }[s] || (() => setDay(LAST)))();
     S.s = to.s; snap = true; btn(); wake();
   }
   layout(); tfs(); set(want || 'still'); aim(0); V.draw(S); say(); snap = true;
-  window.look = { set, story, setDay: (id, raw) => { DATA.days[id] = raw; delete days[id]; if (!IDS.includes(id)) IDS.unshift(id); setDay(id); }, probe: () => ({ S, V, to, B, frame: () => { aim(0); V.draw(S); say(); }, day, playing, film }), settle: () => { snap = true; aim(0); snap = true; aim(0); V.draw(S); say(); } };
+  window.look = { set, story, setDayId: id => setDay(id), setDay: (id, raw, planner) => { DATA.days[id] = raw; days[id] = new X.Day(id, raw, planner || raw.planner || P); if (!IDS.includes(id)) IDS.unshift(id); setDay(id); }, probe: () => ({ S, V, to, B, frame: () => { aim(0); V.draw(S); say(); }, day, playing, film }), settle: () => { snap = true; aim(0); snap = true; aim(0); V.draw(S); say(); } };
   if (!frozen) setTimeout(() => { if (!film && !touch.size) story(); wake(); }, 500);
 })();

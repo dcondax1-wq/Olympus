@@ -1,0 +1,10 @@
+# The X-ray (chart idea 2)
+A fixed scanner plate; the day slides through it and the candle under it opens: contracts bought (right) and sold (left) at every price. Slide = move the day, pinch = lens power (day, candles, every price), hold = reader, tap = that candle, double tap = whole day.
+**Marks inside:** white dot = most traded price; arrow = one side 3 to 1 at that price (20+ contracts); white box = heavy but stuck (1.4 times the usual of the last 12 bars, body under a fifth of the range).
+**Files:** `build_data.py` -> `data.js`; `model.js` numbers; `gl.js` drawing (WebGL2); `view.js` one frame; `app.js` hands, words, opening film; `planner_core.js` copied unchanged. Live later: `look.setDay(day, XRAY.fromChart(state))` takes the `chartdata.js` shape (tried on its sample day). `?s=still|now|day|close|deep|stuck|news|plan|on|won|lost|play`, `&dpr=2`.
+**Exact:** every candle (`data/NQ_5m.csv`), every bought / sold number (recorder, Dec 22 and 23, New York only), every plan, dollar and count (ATLAS's planner). Elsewhere a candle opens into its own 1-minute bars; nothing is guessed.
+**Two feeds:** chart volume is the micro contract (MNQ), bought / sold is the big one (NQ), about 5.6 to 1, so they are never added. Grey volume columns are scaled down to match; their written number is the chart's own. The two feeds' candles differ by 5 points at most.
+**Estimates:** volume by price, most traded price and value area spread each 1-minute bar's volume evenly over its range. The way price moves inside a minute in the replay is a drawing. A bar's numbers appear only once it has closed.
+**News:** only what our calendars hold. Dec 4 has two events; Dec 8, 21, 22 and 23 have none on file.
+**Tests:** `node test_exact.js` (every bar, every price, ten random drawn numbers), `node test_hand.js` (touch, buttons, rest, reduced motion), `node test_hand.js <dir> film` (film frames), `node shoot.js`.
+**Not measured:** speed on a real iPhone. Building a frame costs about 2 ms here; the page lowers its sharpness, then its glow, if frames run slow.

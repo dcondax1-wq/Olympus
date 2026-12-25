@@ -106,12 +106,12 @@
       const x0 = m.tOn ? cl(x(it(m.tOn)), B.x0, B.x1 - 40) : Math.min(edge + 5, x1 - 40), xe = m.tEnd && m.tOn ? cl(x(it(m.tEnd)), x0 + 8, x1) : x1, ye = cy(m.entry), ys = cy(m.stop), dim = m.state === 'waiting' ? .75 : 1, done = m.state === 'won' || m.state === 'lost';
       if (m.target != null) { const yt = cy(m.target); L.field(x0, yt, xe, ye, ICE, .62 * A * dim * (m.state === 'lost' ? .4 : 1), 0, up ? -1 : 1); L.hline(x0, xe, yt, 1.6, ICE, .95 * A); this.tag(m.target, y(m.target), null, 1, 2, A); }
       L.field(x0, ye, xe, ys, VIO, .85 * A * dim * (m.state === 'won' ? .4 : 1), 1, up ? 1 : -1); L.hline(x0, xe, ys, 1.6, VIO, 1 * A); L.hline(x0, xe, ye, 1.4, WHITE, .85 * A, m.about ? 4 : 0); this.tag(m.stop, y(m.stop), null, 2, 2, A); this.tag(m.entry, y(m.entry), null, 3, 2, A);
-      if (done && m.x != null) { const yy = cy(m.x); L.glow(xe, yy, 40, 40, WHITE, .7 * A, 2); L.box(xe - 4, yy - 4, xe + 4, yy + 4, WHITE, A, 4); }
+      if (done && m.x != null) { const yy = cy(m.x); L.glow(xe, yy, 26, 26, WHITE, .5 * A, 2); L.box(xe - 4, yy - 4, xe + 4, yy + 4, WHITE, A, 4); }
       if (!live || !m.odds || m.target == null) return;                                      // both roads, or none
       const O = m.odds, xs = Math.min(edge, x1 - 60), w = x1 - xs, on = m.state === 'on', E = [on ? xs : xs + w * .40, on ? y(px) : ye], n = 30, share = O.ok ? O.won / O.n : .5;
       const road = (p, q, c, k, n, bend) => { for (let i = 0; i < n; i++) { const t = (i + .5) / n, e = t * t * (3 - 2 * t), xx = mix(p[0], q[0], t), yy = mix(p[1], q[1], bend ? e : t), fl = S.flow == null ? 0 : Math.exp(-Math.pow(((t - S.flow) % 1 + 1) % 1 * 5, 2)); if (yy < B.y0 || yy > B.y1) continue; const r = 1.1 + 1.1 * k; L.box(xx - r, yy - r, xx + r, yy + r, mixc(c, WHITE, .3 + fl * .5), A * (.35 + .65 * k + fl * .3), r); if (k > .5) L.glow(xx, yy, 7, 7, c, .25 * A * k, 2); } };
       if (!on) road([xs, y(px)], E, WHITE, .3, Math.max(4, Math.round(w * .4 / 7)), true);
-      if (O.ok) { road(E, [x1 - 4, cy(m.target)], ICE, share, 15, true); road(E, [x1 - 4, ys], VIO, 1 - share, 15, true); }
+      if (O.ok) { const beads = yy => cl(Math.round(Math.hypot(x1 - 4 - E[0], yy - E[1]) / 9.5), 12, 60); road(E, [x1 - 4, cy(m.target)], ICE, share, beads(cy(m.target)), true); road(E, [x1 - 4, ys], VIO, 1 - share, beads(ys), true); }
       this.lab = { m, x: x1 - 5, yt: cy(m.target), ys, O, up, ye };
     }
     tag(p, yy, s, kind, pr, o) { if (yy < this.B.y0 - 2 || yy > this.B.y1 + 2) return; this.tags.push({ p, y: yy, s: s || X.fmt(p, 2), kind, pr, o: o == null ? 1 : o }); }
@@ -144,10 +144,13 @@
       if (this.F && this.F.most) { const yy = o.y(this.F.most); if (yy > B.y0 + 8 && yy < B.y1 - 8) cand.splice(3, 0, { q: { id: 'most', name: 'Most traded', px: this.F.most }, y: yy }); }
       const vb = D.vwap(S.T); if (vb) { const yy = o.y(vb); if (yy > B.y0 + 8 && yy < B.y1 - 8) cand.splice(4, 0, { q: { id: 'vwap', name: 'Fair price', px: vb }, y: yy, fair: 1 }); }
       const hit = (r, L) => L.some(b => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]), max = this.wide ? 12 : 7; let k = 0;
-      for (const c of cand) { if (k >= max) break; const q = c.q, s = q.name, s2 = q.when ? `, taken ${D.clock(q.when)}` : '', w = this.measure(s + s2, 13) + 4; let best = null;
-        for (const dy of [-10, 11]) { const try_ = xx => { let yy = c.y + dy; if (c.fair) { const t = D.t0 + (this.at(S, xx + w / 2) + .5) * S.tf * 60, v = D.vwap(Math.min(S.T, t)); if (!v || t > S.T) return null; yy = o.y(v) + dy * 1.25; } const r = [xx, yy - 8, xx + w, yy + 8]; return xx >= B.x0 + 8 && xx + w <= W && !hit(r, this.busy) && !hit(r, used) && !(xx + w > S.xf - o.hw - 9 && xx < S.xf + o.hw + 9 && o.open > .3 && hit([S.xf - o.hw - 9, 0, S.xf + o.hw + 9, 1e4], [r])) ? r : null; };
-          const old = this.keep[q.id]; if (old && old.dy === dy && old.w === w) best = try_(old.x); for (let xx = B.x0 + 10; !best && xx + w <= W; xx += 8) best = try_(xx); if (best) { this.keep[q.id] = { x: best[0], dy, w }; break; } }
-        if (!best) continue; used.push([best[0] - 4, best[1], best[2] + 4, best[3]]); k++; this.text(s + s2, best[0], (best[1] + best[3]) / 2, { c: q.when ? T_.dim : q.side > 0 ? '#bfe2ff' : q.side < 0 ? '#d3c4ff' : T_.soft, halo: .7 }); }
+      const pl = S.xf - o.hw - 7, pr = S.xf + o.hw + 7, plate = o.open > .3;
+      for (const c of cand) { if (k >= max) break; const q = c.q; let best = null, say = '';
+        for (const s of q.when ? [q.name + ', taken ' + D.clock(q.when), q.name] : [q.name]) { const w = this.measure(s, 13) + 4;
+          for (const dy of [-10, 11]) { const try_ = xx => { let yy = c.y + dy; if (c.fair) { const t = D.t0 + (this.at(S, xx + w / 2) + .5) * S.tf * 60, v = D.vwap(Math.min(S.T, t)); if (!v || t > S.T) return null; yy = o.y(v) + dy * 1.25; } const r = [xx, yy - 8, xx + w, yy + 8]; return xx >= B.x0 + 8 && xx + w <= W && yy > B.y0 + 8 && !hit(r, this.busy) && !hit(r, used) && !(plate && ((xx < pl + 6 && xx + w > pl - 3) || (xx < pr + 3 && xx + w > pr - 3))) ? r : null; };
+            const old = this.keep[q.id]; if (old && old.dy === dy && old.s === s) best = try_(old.x); for (let xx = B.x0 + 10; !best && xx + w <= W; xx += 8) best = try_(xx); if (!best && plate) best = try_(pl + 8); if (best) { this.keep[q.id] = { x: best[0], dy, s }; break; } }
+          if (best) { say = s; break; } }
+        if (!best) continue; used.push([best[0] - 4, best[1], best[2] + 4, best[3]]); k++; this.text(say, best[0], (best[1] + best[3]) / 2, { c: q.when ? T_.dim : q.side > 0 ? '#bfe2ff' : q.side < 0 ? '#d3c4ff' : T_.soft, halo: .7 }); }
       // news names
       for (const n of D.news) { const nx = o.x(o.it(n.t)); if (n.t > S.T + 3600 || nx < 8 || nx > B.x1 - 8) continue; const s = `${D.clock(n.t)} ${n.name.replace(/ \(.*/, '')}`, w = this.measure(s), xx = cl(nx + 8, 8, B.x1 - w - 8), r = [xx, B.y0 + 2, xx + w, B.y0 + 18]; if (!hit(r, this.busy) && !hit(r, used)) { used.push(r); this.text(s, xx, B.y0 + 10, { c: T_.white, halo: .7 }); } }
       // hours
@@ -155,7 +158,7 @@
       for (let t = D.t0; t <= D.t0 + 82800; t += every * 60) { const xx = o.x((t - D.t0) / (S.tf * 60)); if (xx < 24 || xx > B.x1 - 14) continue; const s = D.clock(t, 1), w = this.measure(s, 13) / 2 + 5; if (row.some(r => xx - w < r[1] && xx + w > r[0])) continue; row.push([xx - w, xx + w]); this.text(s, xx, B.row, { a: 'center', c: T_.dim }); }
       // the contracts' words
       const vm = (B.v0 + B.v1) / 2; if (fb && !fb.cells) this.text('volume', B.ax + 2, vm, { c: T_.soft }); else { this.text('bought', B.ax + 2, vm - 13, { c: T_.ice }); this.text('sold', B.ax + 2, vm + 13, { c: T_.vio }); }
-      if (fb && fb.cells && o.hw > 26) { this.text(X.int(fb.bought), S.xf, vm - 12, { a: 'center', w: 700, c: '#fff', halo: .75 }); this.text(X.int(fb.sold), S.xf, vm + 13, { a: 'center', w: 700, c: '#fff', halo: .75 }); } else if (fb && !fb.cells && o.hw > 26) this.text(X.int(fb.v), S.xf, vm + .5, { a: 'center', w: 700, c: '#fff', halo: .75 });
+      const fx = o.x(o.foc), fo = sm(.5, .12, Math.abs(S.f - o.foc)); if (fb && fb.cells && o.hw > 26) { this.text(X.int(fb.bought), fx, vm - 12, { o: fo, a: 'center', w: 700, c: '#fff', halo: .75 }); this.text(X.int(fb.sold), fx, vm + 13, { o: fo, a: 'center', w: 700, c: '#fff', halo: .75 }); } else if (fb && !fb.cells && o.hw > 26) this.text(X.int(fb.v), fx, vm + .5, { o: fo, a: 'center', w: 700, c: '#fff', halo: .75 });
     }
   };
   function mixc(a, b, t) { return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
