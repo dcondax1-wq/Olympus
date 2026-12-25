@@ -4,7 +4,8 @@ and says what each tap did. A tap that does NOTHING is a dead button.
     python -X utf8 tools/button_robot.py                          every page in renaissance/rooms.js + every page those link to
     python -X utf8 tools/button_robot.py --pages renaissance/home.html,nq/live.html      only these (no hop to linked pages)
     python -X utf8 tools/button_robot.py --lane t-home            only the pages of one lane
-    options: --jobs 5  --budget 330 (seconds, then what is left is listed as NOT TESTED)  --live-data (missing data files are read from the
+    python -X utf8 tools/button_robot.py --linked                 only the pages those link to (the second half, its own time budget)
+    options: --motion (animations on; default is Reduce Motion)  --jobs 5  --budget 330 (seconds, then what is left is listed as NOT TESTED)  --live-data (missing data files are read from the
              published site, read only)  --theme light|dark  --out DIR (default research/design/team-1225/buttons)  --web DIR
 
 How it works
@@ -21,7 +22,7 @@ How it works
   Rows of the same kind (a table with 300 rows) are sampled once there are more than 8: 3 per state; the links among them are all checked for their address.
 
 Verdicts: ok | dead | covered (something else is on top) | broken link | error (the tap threw) | on already (the tab you are on) | off
-(disabled) | small (works, but under 44 px). BROKEN.md lists the bad ones by the lane that owns the page; results.json has every tap.
+(disabled) | behind (page under an open sheet: right) | small (works, but under 44 px). BROKEN.md lists the bad ones by the lane that owns the page; results.json has every tap.
 Exit code 1 when anything is dead, covered or broken.
 """
 from __future__ import annotations
@@ -35,8 +36,8 @@ import http.server
 import io
 import json
 import multiprocessing as mp
+import multiprocessing.connection
 import os
-import queue
 import re
 import sys
 import threading
@@ -56,9 +57,10 @@ VIEW = {"width": 402, "height": 874}          # iPhone 16 Pro
 SILENT = {"request", "saved", "speech"}          # happened behind the screen: alone it is no answer the owner can see
 MAX_DEPTH = 3
 FAMILY, MANY = 3, 8                           # more than 8 rows of one kind in a state: 3 of them are tapped
+JOB_S = 80                                    # a job longer than this = a frozen page
 CHUNK = 14                                    # taps per job: a long page is shared by several workers
 ASSET = re.compile(r"\.(json|css|js|png|jpe?g|svg|webp|gif|mp4|m4a|mp3|ico|webmanifest|pdf|csv|txt|md|zip|ics|scriptable)$", re.I)
-SCHEMES = ("mailto", "tel", "sms", "shortcuts", "scriptable", "obsidian", "facetime", "webcal")
+SCHEMES = ("mailto", "tel", "sms", "shortcuts", "scriptable", "obsidian", "facetime", "webcal", "calshow", "googlecalendar", "googlegmail")
 
 # ------------------------------------------------------------------------------------------------ who owns a page (docs/TEAM_WAVE_1225.md)
 OWNERS = [
@@ -234,15 +236,20 @@ INIT = r"""(() => {
   const fx = (n) => { if (B.on) { B.fx.push(n); if (!B.first) B.first = performance.now(); } };
   const add = EventTarget.prototype.addEventListener;
   EventTarget.prototype.addEventListener = function (t, f, o) { if (t === 'click' && this instanceof Element) B.clicky.add(this); return add.call(this, t, f, o); };
+  /* software 3D at full speed starves the taps: about 14 frames a second is plenty for a robot */
+  const RAF = W.requestAnimationFrame.bind(W), CAF = W.cancelAnimationFrame.bind(W);
+  W.requestAnimationFrame = (f) => setTimeout(() => RAF(f), 55); W.cancelAnimationFrame = (i) => { clearTimeout(i); CAF(i); };
   const wrap = (o, k, n) => { try { const g = o[k]; if (typeof g !== 'function') return; o[k] = function (...a) { fx(n); return g.apply(this, a); }; } catch (e) { /* */ } };
   const stub = (o, k, n, v) => { try { Object.defineProperty(o, k, { configurable: true, writable: true, value: (...a) => { fx(n); return v(a); } }); } catch (e) { /* */ } };
   stub(W, 'open', 'new tab', (a) => { B.opened = String(a[0] || ''); return null; });
   stub(navigator, 'share', 'share sheet', () => Promise.resolve());
   stub(navigator, 'canShare', 'share sheet', () => true);
   try { if (navigator.clipboard) { stub(navigator.clipboard, 'writeText', 'copied', () => Promise.resolve()); stub(navigator.clipboard, 'write', 'copied', () => Promise.resolve()); } } catch (e) { /* */ }
-  wrap(document, 'execCommand', 'copied');
+  stub(document, 'execCommand', 'copied', () => true);                       // the real one can hang a headless browser
   wrap(W, 'fetch', 'request'); wrap(XMLHttpRequest.prototype, 'send', 'request');
   wrap(HTMLMediaElement.prototype, 'play', 'plays'); wrap(HTMLMediaElement.prototype, 'pause', 'pauses');
+  if (W.AudioScheduledSourceNode) wrap(W.AudioScheduledSourceNode.prototype, 'start', 'sound');
+  for (const n of ['AudioBufferSourceNode', 'OscillatorNode']) if (W[n] && Object.prototype.hasOwnProperty.call(W[n].prototype, 'start')) wrap(W[n].prototype, 'start', 'sound');
   if (W.speechSynthesis) { wrap(W.speechSynthesis, 'speak', 'speaks'); wrap(W.speechSynthesis, 'cancel', 'speech'); }
   wrap(Element.prototype, 'requestFullscreen', 'full screen');
   wrap(Storage.prototype, 'setItem', 'saved'); wrap(Storage.prototype, 'removeItem', 'saved');
@@ -251,6 +258,8 @@ INIT = r"""(() => {
   add.call(document, 'scroll', () => fx('scrolled'), true);
   for (const t of ['input', 'change', 'toggle']) add.call(document, t, () => fx('switched'), true);
   if (!top) return;
+  /* a jump to another app (scriptable:, shortcuts:, calshow:) is written down and stopped: a half-open one hangs the browser */
+  if (W.navigation) navigation.addEventListener('navigate', (e) => { const u = e.destination.url; if (!/^(https?|about|blob|data):/.test(u)) { fx('opens an app'); B.opened = u; if (e.cancelable) e.preventDefault(); } });
   /* every change of the page: [node, what, value before]; a change that goes back to what it was (a press look) is no answer */
   const what = (m) => (m.type === 'attributes' ? 'a:' + m.attributeName : m.type);
   const start = () => {
@@ -284,9 +293,10 @@ INIT = r"""(() => {
       const r = e.getBoundingClientRect(); if (!hand && r.width * r.height > 0.6 * innerWidth * innerHeight) continue;
       set.add(e);
     }
+    B.keep = !B.old; if (B.keep) B.old = new WeakSet();              // the first look at a state: what comes later is new, a changed label is not
     const n = {}, out = []; B.map = new Map();
     for (const e of set) {
-      if (!shown(e)) continue;
+      if (!shown(e) || (e.tagName === 'A' && /^#/.test(e.getAttribute('href') || '') && /^skip\b/i.test(txt(e)))) continue;      // the keyboard's skip link lives off screen
       if (e.tagName === 'LABEL' && e.control && set.has(e.control) && shown(e.control)) continue;
       const lab = txt(e), dt = ['data-tab', 'data-view', 'data-go', 'data-act', 'data-k', 'data-id'].map((a) => e.getAttribute(a) || '').join(',');
       const href = e.tagName === 'A' ? e.getAttribute('href') : null;
@@ -294,7 +304,8 @@ INIT = r"""(() => {
       n[k] = (n[k] || 0) + 1; if (n[k] > 1) k += '|' + n[k];
       B.map.set(k, e);
       const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-      out.push({ k, lab, href, tag: e.tagName.toLowerCase(), type: e.type || '', role: e.getAttribute('role') || '', id: e.id, cls: (e.getAttribute('class') || '').slice(0, 60), fam: fam(e), on: isOn(e), popup: /true|menu|dialog/.test(e.getAttribute('aria-haspopup') || ''),
+      const born = !B.old.has(e); if (B.keep) B.old.add(e);
+      out.push({ k, born, lab, href, tag: e.tagName.toLowerCase(), type: e.type || '', role: e.getAttribute('role') || '', id: e.id, cls: (e.getAttribute('class') || '').slice(0, 60), fam: fam(e), on: isOn(e), popup: /true|menu|dialog/.test(e.getAttribute('aria-haspopup') || ''),
         off: !!e.disabled || e.getAttribute('aria-disabled') === 'true' || s.pointerEvents === 'none', w: Math.round(r.width), h: Math.round(r.height), soft: !e.matches(SEL), blank: e.target === '_blank', dl: e.hasAttribute('download'),
         inline: e.tagName === 'A' && s.display === 'inline' && !!e.closest('p,li,td,small,dd,figcaption') });
     }
@@ -305,23 +316,43 @@ INIT = r"""(() => {
     if (!B.map) B.list();
     let e = B.map.get(k);
     if (!e || !e.isConnected) { B.list(); e = B.map.get(k); }
+    B.tgt = e;
     if (!e) return { gone: 1 };
     const inView = (r) => r.top >= 4 && r.bottom <= innerHeight - 4 && r.left >= 0 && r.right <= innerWidth;
     if (!inView(e.getBoundingClientRect())) e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const beat = () => new Promise((r) => RAF(() => RAF(r)));
+    await beat();
     if (!shown(e)) return { gone: 1 };
     const inp = e.control || e, mine = (t) => !!t && (e.contains(t) || t === inp || (t.closest && t.closest('label') && t.closest('label').control === e));
-    const r = [...e.getClientRects()].sort((a, b) => b.width * b.height - a.width * a.height)[0] || e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    let hit = null, over = null;
-    for (const [fx0, fy] of [[.5, .5], [.25, .5], [.75, .5], [.5, .25], [.5, .75], [.12, .2], [.88, .2], [.12, .8], [.88, .8]]) {
-      const x = r.left + r.width * fx0, y = r.top + r.height * fy; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-      const t = document.elementFromPoint(x, y);
-      if (mine(t)) { hit = [x, y]; break; }
-      if (t && !over) over = t;
-    }
+    let r, cx, cy, hit = null, over = null;
+    const spots = e.type === 'range' ? [[.8, .5], [.3, .5]] : [[.5, .5], [.25, .5], [.75, .5], [.5, .25], [.5, .75], [.12, .2], [.88, .2], [.12, .8], [.88, .8]];   // a slider's middle may be where it already is
+    const probe = () => {
+      r = [...e.getClientRects()].sort((a, b) => b.width * b.height - a.width * a.height)[0] || e.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; over = null;
+      for (const [fx0, fy] of spots) {
+        const x = r.left + r.width * fx0, y = r.top + r.height * fy; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        const t = document.elementFromPoint(x, y);
+        if (mine(t)) { hit = [x, y]; return; }
+        if (t && !over) over = t;
+      }
+    };
+    probe();
+    for (const block of ['center', 'start', 'end']) { if (hit) break; e.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); await beat(); probe(); }     // under a bar: scroll it clear, as a thumb would
+    const layer = (n) => { for (; n && n !== document.documentElement; n = n.parentElement) if (n.tagName === 'DIALOG' || getComputedStyle(n).position === 'fixed') return n; return null; };
+    const behind = !hit && !!over && !!layer(over) && layer(over) !== layer(e);
     const at = (dx, dy) => { const x = cx + dx, y = cy + dy; return x < 0 || y < 0 || x >= innerWidth || y >= innerHeight ? false : mine(document.elementFromPoint(x, y)); };
     const wide = r.width >= 43.5 || (at(-21, 0) && at(21, 0)), tall = r.height >= 43.5 || (at(0, -21) && at(0, 21));      // a bigger invisible touch area counts
-    return { hit, over: hit ? null : over ? name(over) : 'off screen', small: !(wide && tall), w: Math.round(r.width), h: Math.round(r.height), box: [r.left, r.top, r.width, r.height], center: !!hit && hit[0] === cx && hit[1] === cy };
+    return { hit, behind, over: hit ? null : over ? name(over) : 'off screen', small: !(wide && tall), w: Math.round(r.width), h: Math.round(r.height), box: [r.left, r.top, r.width, r.height], center: !!hit && hit[0] === cx && hit[1] === cy };
+  };
+  B.fill = (k) => {
+    const e = B.map.get(k); if (!e || !/^(BUTTON|INPUT)$/.test(e.tagName) || (e.tagName === 'INPUT' && e.type !== 'submit')) return;
+    const Q = 'input:not([type]),input[type=text],input[type=search],input[type=number],input[type=email],input[type=tel],input[type=url],input[type=date],input[type=time],textarea';
+    let box = e.closest('form'); for (let n = e.parentElement, i = 0; !box && n && i < 3; n = n.parentElement, i++) if (n.querySelector(Q)) box = n;
+    if (!box) return;
+    for (const f of box.querySelectorAll(Q)) {
+      if (f.value || f.disabled || f.readOnly) continue;
+      f.value = { number: f.min || '1', email: 'a@example.com', tel: '5550100', url: 'https://example.com', date: '2027-01-04', time: '09:00' }[f.type] || 'test';
+      f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   };
   B.arm = () => { B.fx = []; B.log = []; B.first = 0; B.opened = ''; B.t0 = performance.now(); B.url = location.href; B.foc = document.activeElement; B.on = true; };
   B.read = () => {
@@ -335,7 +366,7 @@ INIT = r"""(() => {
     for (const [t, m] of start) for (const w in m) { const now = w[0] === 'a' ? t.getAttribute(w.slice(2)) : t.data; if ((now || '') !== (m[w] || '') && t.isConnected) changed++; }
     if (changed) e.push('page changed');
     if (location.href !== B.url) e.push('moved');
-    const f = document.activeElement; if (f && f !== B.foc && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) e.push('field ready');
+    const f = document.activeElement; if (f && (f !== B.foc || f === B.tgt) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) e.push('field ready');
     return { e, ms: B.first ? Math.round(B.first - B.t0) : null, opened: B.opened, changed };
   };
   B.off = () => { B.on = false; B.log = []; };
@@ -352,15 +383,17 @@ class Tab:
     def __init__(self, br, base, page, path, opt):
         self.base, self.page = base, page
         self.nav, self.errs, self.http, self.extra, self.ready = [], [], [], [], False
-        self.ctx = br.new_context(viewport=VIEW, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion="reduce", service_workers="block", accept_downloads=False)
+        self.ctx = br.new_context(viewport=VIEW, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion="no-preference" if opt.get("motion") else "reduce", service_workers="block", accept_downloads=False)
         self.ctx.set_default_timeout(20000)
         self.ctx.add_init_script(INIT)
         if opt.get("theme"):
             self.ctx.add_init_script("try{if(!localStorage.getItem('ren.theme'))localStorage.setItem('ren.theme',%s)}catch(e){}" % json.dumps(opt["theme"]))
-        self.ctx.route("**/*", self.route)
+        # only page moves and outside requests come through here: every other file goes straight to the local site (3x faster loads)
+        self.ctx.route(re.compile(re.escape(base) + r"([^?#]*(/|\.html?)|([^?#]*/)?[^?#./]*)([?#].*)?$"), self.route)
+        self.ctx.route(re.compile(r"^(?!data:|blob:|about:|" + re.escape(base) + ")"), self.route)
         self.ctx.route_web_socket(re.compile(".*"), lambda ws: None)               # a socket that never answers: nothing leaves
         self.p = p = self.ctx.new_page()
-        p.on("pageerror", lambda e: self.errs.append(str(e)[:200]))
+        p.on("pageerror", lambda e: self.errs.append(str(e)[:200]) if "Service worker is disabled because the context is sandboxed" not in str(e) else None)   # Playwright's own worker block
         p.on("console", lambda m: self.errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text and "net::ERR" not in m.text else None)
         p.on("response", lambda r: self.http.append(f"{r.status} {urllib.parse.urlsplit(r.url).path}") if r.status >= 400 and r.url.startswith(base) and "favicon" not in r.url else None)
         p.on("dialog", lambda d: (self.extra.append("dialog"), d.dismiss()))
@@ -379,6 +412,8 @@ class Tab:
         self.ready = True
         self.load_errs, self.load_http = list(self.errs), list(self.http)
         self.state_ok = True
+        if path:
+            p.evaluate("__br.list()")                   # what was there before the taps: only what they bring up belongs to this state
         for k in path:
             a = p.evaluate("(k) => __br.aim(k)", k)
             if not a.get("hit"):
@@ -436,6 +471,7 @@ class Tab:
             return a
         clip = None
         if slow:                                                    # the second try: a picture before and after, on a page that stands still
+            p.evaluate("(k) => __br.fill(k)", k)                    # an empty form has nothing to save or ask: write something first
             p.wait_for_timeout(700)
             clip = lambda: p.screenshot(timeout=8000)  # noqa: E731
             s0, s1 = clip(), (p.wait_for_timeout(500), clip())[1]
@@ -470,7 +506,7 @@ def _diff(a, b):
 # ------------------------------------------------------------------------------------------------ the worker
 def run_job(br, base, job, opt):
     """job = {page, path, keys (None: look first)}. -> {rows, seen: controls of this state, more: controls not tapped yet, states}"""
-    page, path = job["page"], job["path"]
+    page, path, born = job["page"], job["path"], time.time()
     res = {"page": page, "path": path, "rows": [], "states": [], "rest": [], "first": job["keys"] is None}
     tab = Tab(br, base, page, path, opt)
     try:
@@ -483,7 +519,7 @@ def run_job(br, base, job, opt):
             fam, todo, skipped = collections.Counter(), [], 0
             size = collections.Counter(c["fam"] for c in ctl)
             for c in ctl:
-                if c["k"] in known:
+                if c["k"] in known or (path and not c["born"]):
                     continue
                 fam[c["fam"]] += 1
                 if size[c["fam"]] > MANY and fam[c["fam"]] > FAMILY and not (c["id"] and c["tag"] == "button"):
@@ -509,7 +545,7 @@ def run_job(br, base, job, opt):
             fresh = True
 
         for i, k in enumerate(keys):
-            if time.time() > opt["end"]:
+            if time.time() > opt["end"] or time.time() - born > 40:                # out of time, or a heavy page: another job goes on from here
                 res["rest"] += keys[i:]
                 break
             c = info.get(k) or {"k": k, "lab": k.split("|")[2], "href": None, "tag": k.split("|")[0], "role": "", "id": "", "cls": "", "w": 0, "h": 0, "soft": False}
@@ -523,7 +559,7 @@ def run_job(br, base, job, opt):
                 if not a.get("hit") and not a.get("gone") and not fresh:
                     again()
                     a = tab.p.evaluate("(k) => __br.aim(k)", k)
-                res["rows"].append({**row, "v": "covered" if not a.get("hit") and not a.get("gone") else "ok", "eff": ["outside link"], "over": a.get("over"), "small": a.get("small") and not c["inline"]})
+                res["rows"].append({**row, "v": "ok" if a.get("hit") or a.get("gone") else "behind" if path and a.get("behind") else "covered", "eff": ["outside link"], "over": a.get("over"), "small": a.get("small") and not c["inline"]})
                 continue
             try:
                 t = tab.tap(k)
@@ -540,7 +576,7 @@ def run_job(br, base, job, opt):
                 continue
             row.update(small=bool(t.get("small")) and not c.get("inline"), w=t["w"], h=t["h"])
             if not t.get("hit"):
-                res["rows"].append({**row, "v": "covered", "over": t["over"]})
+                res["rows"].append({**row, "v": "behind" if path and t.get("behind") else "covered", "over": t["over"]})
                 again()
                 continue
             v = "ok" if set(t["eff"]) - SILENT else ("on already" if c.get("on") else "dead")
@@ -555,17 +591,30 @@ def run_job(br, base, job, opt):
                 except Exception:  # noqa: BLE001
                     again()
                     continue
-                new = ks - base_set
+                new = {x["k"] for x in now if x["born"]} - base_set
                 if new and not t["nav"] and len(path) < MAX_DEPTH:
                     res["states"].append({"path": path + [k], "new": sorted(new)})
-                if new or (base_set - ks) or t["nav"] or t["changed"] > 6:
+                if ks != base_set or t["changed"] > 6:
                     again()
     finally:
         tab.close()
     return res
 
 
-def worker(jobs, results, base, opt):
+def family(pid):
+    """a process of ours and everything it started (Linux /proc; elsewhere just itself)"""
+    out = [pid]
+    for p in out:
+        try:
+            for t in os.listdir(f"/proc/{p}/task"):
+                with open(f"/proc/{p}/task/{t}/children") as fh:
+                    out += [int(x) for x in fh.read().split()]
+        except OSError:
+            pass
+    return out
+
+
+def worker(pipe, base, opt):
     import signal
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     from playwright.sync_api import sync_playwright
@@ -575,7 +624,7 @@ def worker(jobs, results, base, opt):
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=chrome_exe(), args=args)
         while True:
-            job = jobs.get()
+            job = pipe.recv()
             if job is None:
                 break
             t = time.time()
@@ -586,28 +635,51 @@ def worker(jobs, results, base, opt):
                 if not br.is_connected():
                     br = pw.chromium.launch(executable_path=chrome_exe(), args=args)
             r["s"] = round(time.time() - t, 1)
-            results.put(r)
+            pipe.send(r)
         br.close()
 
 
 # ------------------------------------------------------------------------------------------------ the lead
-def crawl(pages, web=WEB, jobs=5, budget=330, live=False, theme=None, hop=True, log=print):
+def crawl(pages, web=WEB, jobs=5, budget=330, live=False, theme=None, hop=True, log=print, motion=False):
     srv = serve(web, live)
     base = f"http://127.0.0.1:{srv.server_port}/"
     t0 = time.time()
-    opt = {"end": t0 + budget, "theme": theme}
+    opt = {"end": t0 + budget, "theme": theme, "motion": motion}
     ctxm = mp.get_context("spawn")
-    jq, rq = ctxm.Queue(), ctxm.Queue()
-    procs = [ctxm.Process(target=worker, args=(jq, rq, base, opt), daemon=True) for _ in range(jobs)]
-    for p in procs:
+    crew = []
+
+    def hire():
+        mine, theirs = ctxm.Pipe()
+        p = ctxm.Process(target=worker, args=(theirs, base, opt), daemon=True)
         p.start()
-    P, todo, busy, left = {}, collections.deque(), 0, []
+        theirs.close()
+        crew.append({"proc": p, "pipe": mine, "job": None, "t": 0})
+
+    def fire(w):
+        """a page whose script never gives control back freezes its worker: stop that one (and only its own browser)"""
+        for pid in family(w["proc"].pid)[1:]:
+            try:
+                os.kill(pid, 9)
+            except OSError:
+                pass
+        w["proc"].kill()
+        w["proc"].join(3)
+        crew.remove(w)
+    for _ in range(jobs):
+        hire()
+    P, first, second, left, kinds = {}, collections.deque(), collections.deque(), [], collections.Counter()
 
     def add_page(f, frm=None):
         if f in P:
             return
-        P[f] = {"page": f, "lane": owner(f), "from": frm, "rows": [], "links": {}, "known": set(), "states": 0, "load": None, "fails": []}
-        todo.append({"page": f, "path": [], "keys": None, "known": []})
+        if frm:                                                    # 4,800 generated lead pages are one template: 2 of a kind are enough
+            kind = os.path.dirname(os.path.dirname(f)) if f.endswith("/index.html") and f.count("/") > 2 else os.path.dirname(f) if f.count("/") > 1 else f
+            kinds[kind] += 1
+            if kinds[kind] > (2 if kind in ("agency/f", "agency/audit") else 12):
+                return
+        P[f] = {"page": f, "lane": owner(f), "from": frm, "rows": [], "links": {}, "known": set(), "claimed": set(), "states": 0, "load": None, "fails": []}
+        queue_of(f).append({"page": f, "path": [], "keys": None, "known": []})
+    queue_of = lambda f: second if P[f]["from"] else first  # noqa: E731    (the pages he opens from the menu go first)
     for f in pages:
         add_page(f)
     roots = set(P)
@@ -618,27 +690,42 @@ def crawl(pages, web=WEB, jobs=5, budget=330, live=False, theme=None, hop=True, 
                 if g:
                     add_page(g, f)
     try:
-        while todo or busy:
-            while todo and busy < jobs:
-                j = todo.popleft()
-                if j["keys"] is None:
-                    j["known"] = sorted(P[j["page"]]["known"])
-                jq.put(j)
-                busy += 1
-            try:
-                r = rq.get(timeout=5)
-            except queue.Empty:
-                if time.time() > opt["end"] + 60:
-                    log("a worker is stuck: stopping")
+        while first or second or any(w["job"] for w in crew):
+            for w in crew:
+                if not w["job"] and (first or second):
+                    j = (first or second).popleft()
+                    if j["keys"] is None:
+                        j["known"] = sorted(P[j["page"]]["known"])
+                    w["job"], w["t"] = j, time.time()
+                    w["pipe"].send(j)
+            got = [w for w in crew if w["job"]]
+            ready = mp.connection.wait([w["pipe"] for w in got], timeout=2)
+            r = None
+            for w in got:
+                j = w["job"]
+                frozen = time.time() - w["t"] > min(JOB_S, max(25, opt["end"] + 25 - w["t"]))
+                if w["pipe"] in ready:
+                    try:
+                        r = w["pipe"].recv()
+                        w["job"] = None
+                        break
+                    except (EOFError, OSError):
+                        frozen = True
+                if frozen:
+                    fire(w)
+                    hire()
+                    r = {"page": j["page"], "path": j["path"], "rows": [], "states": [], "rest": [], "fail": f"the page froze the robot for {time.time() - w['t']:.0f} s", "first": j["keys"] is None, "s": round(time.time() - w["t"])}
+                    left.append((j["page"], len(j["keys"] or []) or "a whole state"))
+                    log(f"FROZEN {j['page']} path {j['path']} keys {(j['keys'] or [])[:3]}")
                     break
+            if r is None:
                 continue
-            busy -= 1
             pg = P[r["page"]]
             pg["rows"] += r["rows"]
             if r.get("fail"):
                 pg["fails"].append(r["fail"])
                 if not r["path"] and r["first"] and len(pg["fails"]) < 2 and time.time() < opt["end"]:
-                    todo.appendleft({"page": r["page"], "path": [], "keys": None, "known": []})
+                    first.appendleft({"page": r["page"], "path": [], "keys": None, "known": []})
             if r.get("load"):
                 pg["states"] += 1
                 if not r["path"]:
@@ -655,27 +742,33 @@ def crawl(pages, web=WEB, jobs=5, budget=330, live=False, theme=None, hop=True, 
                 if late:
                     left.append((r["page"], len(r["rest"])))
                 else:
-                    todo.extend({"page": r["page"], "path": r["path"], "keys": r["rest"][i:i + CHUNK]} for i in range(0, len(r["rest"]), CHUNK))
+                    queue_of(r["page"]).extend({"page": r["page"], "path": r["path"], "keys": r["rest"][i:i + CHUNK]} for i in range(0, len(r["rest"]), CHUNK))
             for s in r["states"]:
-                new = [k for k in s["new"] if k not in pg["known"]]
-                if new and not late and pg["states"] < 24:
-                    todo.append({"page": r["page"], "path": s["path"], "keys": None, "known": []})
-            if late and todo:
-                left += [(j["page"], len(j["keys"] or []) or "a whole state") for j in todo]
-                todo.clear()
+                new = [k for k in s["new"] if k not in pg["known"] and k not in pg["claimed"]]
+                if new and not late and len(s["path"]) <= (1 if pg["from"] else MAX_DEPTH) and pg["states"] < (4 if pg["from"] else 24):
+                    pg["claimed"].update(new)
+                    queue_of(r["page"]).append({"page": r["page"], "path": s["path"], "keys": None, "known": []})
+            if late:
+                left += [(j["page"], len(j["keys"] or []) or "a whole state") for q in (first, second) for j in q]
+                first.clear()
+                second.clear()
             bad = sum(x["v"] in BAD for x in r["rows"])
             log(f"{time.time() - t0:5.0f}s {r['page'][:44]:44s} depth {len(r['path'])} taps {len(r['rows']):3d} bad {bad} ({r['s']} s){' FAIL ' + r['fail'] if r.get('fail') else ''}")
     finally:
-        for _ in procs:
-            jq.put(None)
-        for p in procs:
-            p.join(8)
-            if p.is_alive():
-                p.terminate()
+        for w in list(crew):
+            try:
+                w["pipe"].send(None)
+            except OSError:
+                pass
+        for w in list(crew):
+            w["proc"].join(4)
+            if w["proc"].is_alive():
+                fire(w)
         srv.shutdown()
     for f, pg in P.items():
         pg["bad_links"] = sorted((h, lab, why) for h, lab in pg["links"].items() for why in [check_link(f, h, web)] if why)
         pg.pop("known")
+        pg.pop("claimed")
         seen, rows = set(), []
         for x in pg["rows"]:                                   # a control met in two states counts once (the worst verdict stays)
             rows.append(x) if x["k"] not in seen else None
@@ -698,7 +791,7 @@ def verdict(x):
     if x["v"] == "dead":
         return "does NOTHING he can see" + (f" (only: {', '.join(x['eff'])})" if x.get("eff") else "") + (" (not a real button, but it shows a hand / listens for a tap)" if x["soft"] else "")
     if x["v"] == "covered":
-        return f"cannot be tapped: `{x.get('over')}` is on top"
+        return "cannot be tapped: it sits outside the screen" if x.get("over") == "off screen" else f"cannot be tapped: `{x.get('over')}` is on top"
     if x["v"] == "error":
         return "the tap throws: " + "; ".join(x["errs"])[:170]
     return "robot could not finish: " + x.get("why", "")
@@ -755,6 +848,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pages")
     ap.add_argument("--lane")
+    ap.add_argument("--linked", action="store_true", help="only the pages the menu's pages link to")
+    ap.add_argument("--motion", action="store_true", help="with the animations on (default: Reduce Motion)")
     ap.add_argument("--web", default=WEB)
     ap.add_argument("--jobs", type=int, default=5)
     ap.add_argument("--budget", type=float, default=330)
@@ -766,7 +861,14 @@ def main(argv=None):
     pages, hop = (a.pages.split(","), False) if a.pages else (rooms_pages(a.web), True)
     if a.lane:
         pages, hop = [f for f in dict.fromkeys(pages + [g for f in pages for u in linked_pages(f, a.web) for g in [as_page(f, u, a.web)] if g]) if owner(f) == a.lane], False
-    res = crawl(pages, a.web, a.jobs, a.budget, a.live_data, a.theme, hop)
+    if a.linked:
+        menu, kinds = pages, collections.Counter()
+        pages, hop = [], False
+        for g in dict.fromkeys(g for f in menu for u in linked_pages(f, a.web) for g in [as_page(f, u, a.web)] if g and g not in menu):
+            kinds[os.path.dirname(g)] += 1
+            if not g.startswith("agency/audit/") or kinds["agency/audit"] <= 2:
+                pages.append(g)
+    res = crawl(pages, a.web, a.jobs, a.budget, a.live_data, a.theme, hop, motion=a.motion)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, a.name), "w", encoding="utf-8") as fh:
         fh.write(report(res))

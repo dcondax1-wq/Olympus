@@ -29,7 +29,7 @@ PAGE = """<!doctype html><meta name=viewport content="width=device-width"><title
 <button id=throws>Throws</button><button id=silent>Silent save</button>
 <button id=toggle aria-pressed=false>Toggle</button><button id=copy>Copy</button><input id=field placeholder=Name><button id=tiny>x</button>
 <button id=open>Open sheet</button><div id=sheet hidden><button id=close>Close sheet</button><button id=deadin>Dead inside</button></div>
-<button id=post>Post</button><button disabled id=dis>Disabled</button>
+<form id=frm><input id=note placeholder=Note><button id=save>Save note</button></form><button id=post>Post</button><button disabled id=dis>Disabled</button>
 <a href="two.html">Two</a><a href="missing.html">Missing</a><a href="loop.html">Stub</a><a href="https://example.com/x">Outside</a><a href="https://undefined/x">Bad outside</a>
 <script>
 const $ = (i) => document.getElementById(i);
@@ -41,6 +41,7 @@ $('throws').onclick = () => { null.x(); };
 $('silent').onclick = () => localStorage.setItem('a', '1');
 $('toggle').onclick = (e) => e.target.setAttribute('aria-pressed', e.target.getAttribute('aria-pressed') !== 'true');
 $('copy').onclick = () => navigator.clipboard ? navigator.clipboard.writeText('x') : document.execCommand('copy');
+$('frm').onsubmit = (e) => { e.preventDefault(); if ($('note').value) { const s = document.createElement('p'); s.textContent = $('note').value; document.body.append(s); } };
 $('tiny').onclick = () => { $('tiny').textContent = 'y'; };
 $('open').onclick = () => { $('sheet').hidden = false; }; $('close').onclick = () => { $('sheet').hidden = true; };
 $('post').onclick = () => { fetch('https://example.com/hook', { method: 'POST', body: 'x' }).catch(() => { $('post').textContent = 'No network'; }); };
@@ -83,7 +84,7 @@ def browser(d):
         check(f"c. {i} is called dead", got.get(i) == "dead", got)
     check("c. the covered button is called covered, with the culprit", got.get("under") == "covered" and "veil" in v["under"]["over"], v.get("under"))
     check("c. a tap that throws is an error", got.get("throws") == "error", v.get("throws"))
-    for i in ("toggle", "copy", "field", "open", "close", "post", "Two", "tiny"):
+    for i in ("toggle", "copy", "field", "open", "close", "save", "post", "Two", "tiny"):
         check(f"c. {i} is fine", got.get(i) == "ok", v.get(i))
     check("c. the small button is marked under 44 px, the others are not", v["tiny"]["small"] and not v["toggle"]["small"], v["tiny"])
     check("c. the disabled button is not called dead", got.get("dis", "off") == "off", got)
