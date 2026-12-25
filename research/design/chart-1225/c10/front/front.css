@@ -1,0 +1,39 @@
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#03050a;color:#f4f8ff;overflow:hidden;font:500 14px/1.38 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#app{position:fixed;inset:0;display:grid;grid-template:"head" 66px "now" 44px "map" minmax(0,1fr) "war" 72px "plan" 124px "ctl" 50px / 100%;padding-bottom:34px;background:#03050a}
+#head{grid-area:head;position:relative;padding:9px 12px 0 72px}
+#px{font-size:33px;line-height:34px;font-weight:650;letter-spacing:-.8px}
+#sub{color:#a9b6cc;font-size:13px;line-height:18px;margin-top:2px;white-space:nowrap}
+#days{position:absolute;right:6px;top:9px;height:44px;padding:0 10px;color:#dcebff;font-size:14px;font-weight:600}
+#days span::after{content:"";display:inline-block;width:6px;height:6px;border:solid #a9b6cc;border-width:0 1.6px 1.6px 0;transform:translate(6px,-3px) rotate(45deg);margin-right:8px}
+#now{grid-area:now;padding:3px 14px 0;font-size:14.5px;line-height:19px;color:#e6eefb}
+#map{grid-area:map;position:relative;touch-action:none;min-height:0}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#war{grid-area:war;padding:6px 12px 2px}#war canvas,#seek canvas{width:100%;height:100%;display:block}
+#plan{grid-area:plan;padding:6px 14px 0;overflow:hidden;position:relative;border-top:1px solid rgba(170,200,240,.12)}
+#plan .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;height:22px;white-space:nowrap}
+#plan .t i{font-style:normal;font-weight:500;color:#a9b6cc;margin-left:auto;font-size:13px}
+#plan .st{font-size:13px;font-weight:600;padding:1px 8px;border-radius:9px;background:rgba(160,205,255,.14);color:#dcefff}
+#plan .st.short,#plan .st.lost{background:rgba(170,130,255,.2);color:#ddd0ff}
+#plan p{font-size:14px;line-height:18.5px;margin-top:3px;color:#e9f1fd}
+#plan small{display:block;font-size:13px;line-height:17px;color:#a9b6cc;margin-top:3px}
+#plan.more{overflow:auto}
+#plan .r{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 10px;margin-top:3px}
+#plan .r b{display:block;font-size:14px;font-weight:600;line-height:17px}#plan .r span{color:#a9b6cc;font-size:13px;line-height:15px}
+#plan .r .b b{color:#b4e4ff}#plan .r .s b{color:#cdbaff}
+#ctl{grid-area:ctl;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px}
+#play{width:48px;height:48px;display:grid;place-items:center;flex:none}
+#play::before{content:"";border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#f4f8ff;margin-left:3px}
+#play.on::before{border:0;width:12px;height:15px;margin:0;border-left:4px solid #f4f8ff;border-right:4px solid #f4f8ff}
+#seek{flex:1;height:44px;min-width:60px;touch-action:none;outline-offset:-2px}
+#zoom{display:flex;flex:none}#zoom button{height:44px;min-width:44px;padding:0 8px;font-size:13px;font-weight:600;color:#a9b6cc;position:relative}
+#zoom button.on{color:#f4f8ff}#zoom button.on::after{content:"";position:absolute;left:9px;right:9px;bottom:9px;height:2px;border-radius:1px;background:#9fdcff}
+#menu{position:absolute;right:8px;top:56px;z-index:5;background:#0b111b;border:1px solid rgba(170,200,240,.22);border-radius:14px;padding:6px;box-shadow:0 18px 50px #000}
+#menu button{display:block;width:100%;min-height:48px;text-align:left;padding:6px 12px;border-radius:9px;font-weight:600}#menu button small{display:block;font-size:13px;font-weight:500;color:#a9b6cc}#menu button.on{background:rgba(150,205,255,.12)}
+button:focus-visible,#seek:focus-visible{outline:2px solid #9fdcff;border-radius:8px}
+@media (min-width:900px){#app{grid-template:"head now" 76px "map war" 210px "map plan" minmax(0,1fr) "ctl ctl" 54px / minmax(0,1fr) 380px;padding-bottom:10px}
+#head{padding-top:14px}#now{padding:17px 24px 0 18px}#days{right:14px;top:14px}#war{padding:26px 24px 20px 18px}#plan{padding:20px 24px 0 18px}#plan p{font-size:15.5px;line-height:22px;margin-top:8px}#plan small{margin-top:8px;line-height:19px}#ctl{padding:0 16px}}
+
+#plan table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px;color:#dfe9f8}#plan td{padding:5px 0;border-top:1px solid rgba(170,200,240,.1);white-space:nowrap}#plan td+td{text-align:right;padding-left:8px}#plan tr.x{color:#8391aa}#plan tr.n{color:#fff;font-weight:650}
+@media (min-width:900px){#plan .t{flex-wrap:wrap;height:auto}#plan .t i{flex-basis:100%;margin:2px 0 0}}

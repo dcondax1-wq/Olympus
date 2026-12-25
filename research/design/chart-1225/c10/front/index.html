@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#03050a"><title>The front line</title><link rel="stylesheet" href="front.css"></head>
+<body><main id="app">
+<header id="head"><div id="px">&nbsp;</div><div id="sub">&nbsp;</div><button id="days" aria-haspopup="true"><span id="dayn"></span></button></header>
+<p id="now" aria-live="off"></p>
+<section id="map" aria-label="NQ price map. Press and hold to read a spot."><canvas id="gl"></canvas><canvas id="ink"></canvas></section>
+<section id="war" aria-label="Contracts sold against bought"><canvas id="rope"></canvas></section>
+<section id="plan"></section>
+<nav id="ctl"><button id="play" aria-label="Play or pause"></button><div id="seek" role="slider" tabindex="0" aria-label="Time of day"><canvas id="mini"></canvas></div><div id="zoom" role="group" aria-label="Detail"><button data-z="day">Day</button><button data-z="hours">Hours</button><button data-z="close">Prices</button></div></nav>
+<div id="menu" hidden></div>
+</main><script src="data.js"></script><script src="plans.js"></script><script src="planner_core.js"></script><script src="model.js"></script><script src="ground.js"></script><script src="draw.js"></script><script src="app.js"></script></body></html>
