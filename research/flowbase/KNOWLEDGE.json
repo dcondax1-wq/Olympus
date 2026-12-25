@@ -600,6 +600,21 @@
    "lane": "library"
   },
   {
+   "id": "a-reader-04",
+   "region": "tape",
+   "claim": "Giving Claude delta, big trades and footprints beats showing it price only",
+   "grade": "D",
+   "status": "rejected",
+   "market": "general",
+   "n": 600,
+   "effect": "Brier worse by 0.0009, p 0.83",
+   "so_what": "Flow columns are explanation, not forecast",
+   "money": null,
+   "source": "research/flowbase/a-reader/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "a-reader"
+  },
+  {
    "id": "b-stops-10",
    "region": "levels",
    "claim": "Heavy-volume sweeps of real levels come back a little less often than heavy-volume moves elsewhere.",
@@ -7021,21 +7036,6 @@
    "n": 600,
    "effect": "Brier 0.2504 vs Claude 0.2515, p 0.70",
    "so_what": "Neither is a signal; use neither",
-   "money": null,
-   "source": "research/flowbase/a-reader/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "a-reader"
-  },
-  {
-   "id": "a-reader-04",
-   "region": "tape",
-   "claim": "Giving Claude delta, big trades and footprints beats showing it price only",
-   "grade": "D",
-   "status": "rejected",
-   "market": "general",
-   "n": 600,
-   "effect": "Brier worse by 0.0009, p 0.83",
-   "so_what": "Flow columns are explanation, not forecast",
    "money": null,
    "source": "research/flowbase/a-reader/RESULT.md",
    "asof": "2026-12-25",

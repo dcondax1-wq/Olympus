@@ -30,7 +30,7 @@ REGIONS = {  # key: (name, one plain line)
     "data": ("The data", "What we have, what we miss, where to get it."),
     "memory": ("The memory", "What was tested before, so it is not tested twice."),
 }
-GRADES = {"A": "proven", "B": "likely", "C": "idea", "D": "false"}
+GRADES = {"A": "proven", "B": "likely", "C": "idea", "D": "no edge"}      # not "false": half of the D claims already say "did not pay"
 STATUS = {"kept": "a fact we keep", "rejected": "tested, dropped", "waiting": "waits for data", "known": "known from outside"}
 MARKETS = {"NQ", "ES", "stocks", "crypto", "china", "general"}
 BANNED = [(re.compile(r"\bblitz\b", re.I), "names the hidden bot"), (re.compile(r"[\w.+-]+@[\w-]+\.\w+"), "holds an e-mail address"),
@@ -163,13 +163,13 @@ def book(rows, by, lanes, fixes, m, passed):
     g = {k: sum(r["grade"] == k for r in rows) for k in GRADES}
     o = ["# The order flow base", "",
          "Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.", "",
-         f"**{len(rows)} claims:** {g['A']} proven, {g['B']} likely, {g['C']} ideas, {g['D']} tested and false. "
+         f"**{len(rows)} claims:** {g['A']} proven, {g['B']} likely, {g['C']} ideas, {g['D']} tested, no edge. "
          f"{len(fixes)} corrected by the skeptic.", "",
          "How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own "
          "measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. "
          "Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.", "",
          f"Luck check over the whole study: {m} tests run, {passed} still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).", "",
-         "| chapter | claims | proven | likely | ideas | false | waiting |", "|---|---|---|---|---|---|---|"]
+         "| chapter | claims | proven | likely | ideas | no edge | waiting |", "|---|---|---|---|---|---|---|"]
     for k, (name, _) in REGIONS.items():
         rs = by[k]; o.append(f"| {name} | {len(rs)} | " + " | ".join(str(sum(r["grade"] == x for r in rs)) for x in GRADES) + f" | {sum(r['status'] == 'waiting' for r in rs)} |")
     for i, (k, (name, line)) in enumerate(REGIONS.items(), 1):
