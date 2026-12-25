@@ -1,0 +1,647 @@
+{
+"v": 1,
+"kind": "jarvis-meaning-tune",
+"about": "Lane B (12-25): wordings held out from the meaning finder, written before the book existed. Tuning half: the limits in meaning.js were set on it. Run: node tests/test_jarvis_bank.mjs --bank jarvis_meaning_tune.json",
+"questions": [
+{
+"id": "tune-01",
+"area": "accounts",
+"q": "what number kills the fifty",
+"right": [
+"z50_floor"
+]
+},
+{
+"id": "tune-02",
+"area": "accounts",
+"q": "how deep in the hole is rapid number two",
+"right": [
+"=114"
+]
+},
+{
+"id": "tune-03",
+"area": "accounts",
+"q": "if the small zlarior drops another 300 is it dead",
+"right": [
+"n25_room"
+]
+},
+{
+"id": "tune-04",
+"area": "accounts",
+"q": "which of the evals has the least to go",
+"right": [
+"r1_pass"
+]
+},
+{
+"id": "tune-05",
+"area": "accounts",
+"q": "can i lose a grand in one day on the 50k",
+"right": [
+"dll50"
+]
+},
+{
+"id": "tune-06",
+"area": "accounts",
+"q": "most micros i can run on the 25k",
+"right": [
+"mic25"
+]
+},
+{
+"id": "tune-07",
+"area": "accounts",
+"q": "total loss allowed on a builder 25",
+"right": [
+"mll25"
+]
+},
+{
+"id": "tune-08",
+"area": "accounts",
+"q": "what does the first rapid have to hit to be done",
+"right": [
+"=26,?500"
+]
+},
+{
+"id": "tune-09",
+"area": "accounts",
+"q": "add up what all the evals still need",
+"right": [
+"=5,?983"
+]
+},
+{
+"id": "tune-10",
+"area": "accounts",
+"q": "how much of a gain does the 50k have so far",
+"right": [
+"=1,?238"
+]
+},
+{
+"id": "tune-11",
+"area": "payouts",
+"q": "whats the smallest check atlas can cut me",
+"right": [
+"pay_min25"
+]
+},
+{
+"id": "tune-12",
+"area": "payouts",
+"q": "what do i actually pocket from a thousand dollar withdrawal",
+"right": [
+"=\\$?800"
+]
+},
+{
+"id": "tune-13",
+"area": "payouts",
+"q": "how many checks before they move me to real money",
+"right": [
+"npay"
+]
+},
+{
+"id": "tune-14",
+"area": "payouts",
+"q": "how much profit do i leave sitting in the 25k",
+"right": [
+"buf25"
+]
+},
+{
+"id": "tune-15",
+"area": "payouts",
+"q": "biggest withdrawal the fifty would allow",
+"right": [
+"pay_max50"
+]
+},
+{
+"id": "tune-16",
+"area": "payouts",
+"q": "has mffu sent me anything",
+"right": [
+"=\\$0|nothing|no payout|not yet|none"
+]
+},
+{
+"id": "tune-17",
+"area": "payouts",
+"q": "how much more does atlas need before the first withdrawal",
+"right": [
+"atl_togo"
+]
+},
+{
+"id": "tune-18",
+"area": "odds",
+"q": "odds the 25k #2 blows up before it gets there",
+"right": [
+"jan_n25_lost"
+]
+},
+{
+"id": "tune-19",
+"area": "odds",
+"q": "likelihood the fifty makes it if the market is like the last few years",
+"right": [
+"jan_z50_bad"
+]
+},
+{
+"id": "tune-20",
+"area": "odds",
+"q": "whats atlas chance of getting wiped in a rough market",
+"right": [
+"jan_atl_lostbad"
+]
+},
+{
+"id": "tune-21",
+"area": "bots",
+"q": "how did we end up last week",
+"right": [
+"wk1_usd"
+]
+},
+{
+"id": "tune-22",
+"area": "bots",
+"q": "what happened on tuesday money wise",
+"right": [
+"tue_usd"
+]
+},
+{
+"id": "tune-23",
+"area": "bots",
+"q": "how much did atlas the account drop this week",
+"right": [
+"week_atl"
+]
+},
+{
+"id": "tune-24",
+"area": "bots",
+"q": "how many setups got turned down the week before",
+"right": [
+"wk1_rej"
+]
+},
+{
+"id": "tune-25",
+"area": "bots",
+"q": "what did wednesday the 9th cost us",
+"right": [
+"dec9_usd"
+]
+},
+{
+"id": "tune-26",
+"area": "hubs",
+"q": "three month vix",
+"right": [
+"vix3m"
+]
+},
+{
+"id": "tune-27",
+"area": "hubs",
+"q": "how far does nq travel on a normal day",
+"right": [
+"adr"
+]
+},
+{
+"id": "tune-28",
+"area": "hubs",
+"q": "closest level over price",
+"right": [
+"lvl_up"
+]
+},
+{
+"id": "tune-29",
+"area": "hubs",
+"q": "how often do big gaps close",
+"right": [
+"gaplg"
+]
+},
+{
+"id": "tune-30",
+"area": "hubs",
+"q": "seven year yield",
+"right": [
+"y7"
+]
+},
+{
+"id": "tune-31",
+"area": "hubs",
+"q": "how much did the ten year move this week",
+"right": [
+"bpwk"
+]
+},
+{
+"id": "tune-32",
+"area": "hubs",
+"q": "where did the most volume trade",
+"right": [
+"poc"
+]
+},
+{
+"id": "tune-33",
+"area": "hubs",
+"q": "how many sessions straight has gamma been positive",
+"right": [
+"gam_days"
+]
+},
+{
+"id": "tune-34",
+"area": "hubs",
+"q": "is the yield curve upside down",
+"right": [
+"=no|not inverted|normal"
+]
+},
+{
+"id": "tune-35",
+"area": "earnings",
+"q": "when does tesla report",
+"right": [
+"tsla_next"
+]
+},
+{
+"id": "tune-36",
+"area": "earnings",
+"q": "how wild does nq get after nvidia",
+"right": [
+"nvda_mv"
+]
+},
+{
+"id": "tune-37",
+"area": "news",
+"q": "when do the fed minutes drop",
+"right": [
+"min_day"
+]
+},
+{
+"id": "tune-38",
+"area": "news",
+"q": "how big is the first five minutes of cpi",
+"right": [
+"cpi5"
+]
+},
+{
+"id": "tune-39",
+"area": "news",
+"q": "retail sales date",
+"right": [
+"retail_day"
+]
+},
+{
+"id": "tune-40",
+"area": "agency",
+"q": "whats the monthly on the call engine",
+"right": [
+"ce_mo"
+]
+},
+{
+"id": "tune-41",
+"area": "agency",
+"q": "how long till a 3d site is ready",
+"right": [
+"d3_days"
+]
+},
+{
+"id": "tune-42",
+"area": "agency",
+"q": "what would a before and after gallery run a client",
+"right": [
+"ba"
+]
+},
+{
+"id": "tune-43",
+"area": "agency",
+"q": "how many rounds of changes do they get",
+"right": [
+"revs"
+]
+},
+{
+"id": "tune-44",
+"area": "agency",
+"q": "how many businesses are on the call list",
+"right": [
+"leads_n"
+]
+},
+{
+"id": "tune-45",
+"area": "agency",
+"q": "what does a rep earn per closed sale",
+"right": [
+"commission"
+]
+},
+{
+"id": "tune-46",
+"area": "plan",
+"q": "what if i never answer about atlas in january",
+"right": [
+"=renew|stays? (off|paused)|pause"
+]
+},
+{
+"id": "tune-47",
+"area": "plan",
+"q": "when is trading allowed again",
+"right": [
+"pause_day"
+]
+},
+{
+"id": "tune-48",
+"area": "pc",
+"q": "which day is the computer supposed to come back",
+"right": [
+"=dec(ember)? 2[78]|mon"
+]
+},
+{
+"id": "tune-49",
+"area": "research",
+"q": "how many ideas has the foundry gone through",
+"right": [
+"found_n"
+]
+},
+{
+"id": "tune-50",
+"area": "research",
+"q": "did power of three survive testing",
+"right": [
+"=fail|reject|no"
+]
+},
+{
+"id": "tune-51",
+"area": "typo",
+"q": "wats the flor on atls",
+"right": [
+"atl_floor"
+]
+},
+{
+"id": "tune-52",
+"area": "typo",
+"q": "hw much dos the rapd too need",
+"right": [
+"r2_pass"
+]
+}
+],
+"facts": {
+"z50_floor": {
+"file": "board/board.json",
+"path": "accounts[key=zlarior].floor",
+"fmt": "usd"
+},
+"n25_room": {
+"file": "board/board.json",
+"path": "accounts[key=fresh25].room",
+"fmt": "usd"
+},
+"r1_pass": {
+"file": "board/board.json",
+"path": "accounts[key=rapid1].to_pass",
+"fmt": "usd"
+},
+"r2_pass": {
+"file": "board/board.json",
+"path": "accounts[key=rapid2].to_pass",
+"fmt": "usd"
+},
+"atl_floor": {
+"file": "board/board.json",
+"path": "accounts[key=atlas].floor",
+"add": -25000,
+"fmt": "usd"
+},
+"atl_togo": {
+"file": "board/board.json",
+"path": "accounts[key=atlas].balance",
+"mul": -1,
+"add": 26350,
+"fmt": "usd",
+"note": "first payout at $1,350 profit = buffer $1,100 + minimum $250, ledger/rules.json"
+},
+"dll50": {
+"file": "ledger/rules.json",
+"path": "limits.builder_50k.dll",
+"fmt": "usd"
+},
+"pay_min25": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.payout.min",
+"fmt": "usd"
+},
+"buf25": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.payout.buffer",
+"fmt": "usd"
+},
+"pause_day": {
+"file": "business/plan.json",
+"path": "hold.until",
+"fmt": "day"
+},
+"jan_z50_bad": {
+"file": "business/goals.json",
+"path": "ladder[id=z50_pass].detail",
+"re": "about (\\d+) in 100[^.]*?market, (\\d+) in 100",
+"group": 2,
+"fmt": "num"
+},
+"found_n": {
+"file": "research/foundry/leaderboard.json",
+"path": "tested",
+"fmt": "num"
+},
+"poc": {
+"file": "nq/hubs/orderflow.json",
+"path": "today[k^=Value].v",
+"re": "^([\\d.]+)",
+"fmt": "num0"
+},
+"leads_n": {
+"file": "agency/leads/summary.json",
+"path": "n",
+"fmt": "num"
+},
+"commission": {
+"file": "agency/portal/portal.json",
+"path": "commission.sale",
+"fmt": "usd"
+},
+"wk1_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[1].totals.usd",
+"fmt": "usd"
+},
+"gam_days": {
+"file": "nq/hubs/gamma.json",
+"path": "streak.days",
+"fmt": "num"
+},
+"pay_max50": {
+"file": "ledger/rules.json",
+"path": "plans.builder_50k.payout.max",
+"fmt": "usd"
+},
+"jan_n25_lost": {
+"file": "business/goals.json",
+"path": "ladder[id=z25_pass].detail",
+"fmt": "num",
+"re": "trade first: (\\d+) and (\\d+) in 100"
+},
+"jan_atl_lostbad": {
+"file": "business/goals.json",
+"path": "ladder[id=pay1].detail",
+"fmt": "num",
+"re": "lost[^:.]*: (\\d+) and (\\d+) in 100",
+"group": 2
+},
+"mll25": {
+"file": "ledger/rules.json",
+"path": "limits.builder_25k.mll",
+"fmt": "usd"
+},
+"mic25": {
+"file": "ledger/rules.json",
+"path": "limits.builder_25k.max_micros",
+"fmt": "num"
+},
+"npay": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.payout.max_payouts",
+"fmt": "num"
+},
+"tue_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[0].days[d=2026-12-22].usd",
+"fmt": "usd"
+},
+"dec9_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[2].days[d=2026-12-09].usd",
+"fmt": "usd"
+},
+"week_atl": {
+"file": "nq/week_review.json",
+"path": "weeks[0].accounts[id=atlas25].usd",
+"fmt": "usd"
+},
+"wk1_rej": {
+"file": "nq/week_review.json",
+"path": "weeks[1].totals.setups_rejected",
+"fmt": "num"
+},
+"vix3m": {
+"file": "nq/hubs/vol.json",
+"path": "latest.vix3m[1]",
+"fmt": "num1"
+},
+"adr": {
+"file": "nq/hubs/liquidity.json",
+"path": "adr",
+"fmt": "num0"
+},
+"lvl_up": {
+"file": "nq/hubs/liquidity.json",
+"path": "today[k=First level above].v",
+"fmt": "num0",
+"re": "^([\\d,.]+)"
+},
+"gaplg": {
+"file": "nq/hubs/intermarket.json",
+"path": "today[k=Gap odds].v",
+"fmt": "num",
+"re": "large (\\d+)%"
+},
+"tsla_next": {
+"file": "nq/hubs/earnings.json",
+"path": "cos[tick=TSLA].next",
+"fmt": "day"
+},
+"nvda_mv": {
+"file": "nq/hubs/earnings.json",
+"path": "cos[tick=NVDA].abs_pts",
+"fmt": "num0"
+},
+"y7": {
+"file": "nq/hubs/rates.json",
+"path": "curve[-1][8]",
+"fmt": "num2"
+},
+"bpwk": {
+"file": "nq/hubs/rates.json",
+"path": "summary.bp10_wk",
+"fmt": "num"
+},
+"cpi5": {
+"file": "nq/hubs/events.json",
+"path": "reactions.cpi.m5",
+"fmt": "num"
+},
+"retail_day": {
+"file": "nq/hubs/events.json",
+"path": "events[title^=Retail].date",
+"fmt": "day"
+},
+"min_day": {
+"file": "nq/hubs/events.json",
+"path": "events[title=FOMC minutes].date",
+"fmt": "day"
+},
+"ce_mo": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=callengine].monthly",
+"fmt": "usd"
+},
+"d3_days": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=signature3d].days",
+"fmt": "num"
+},
+"ba": {
+"file": "agency/offers/offers.json",
+"path": "extras[id=beforeafter].price",
+"fmt": "usd"
+},
+"revs": {
+"file": "agency/portal/price.json",
+"path": "revision_rounds",
+"fmt": "num"
+}
+}
+}
