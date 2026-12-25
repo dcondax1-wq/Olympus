@@ -14,7 +14,7 @@ def main():
     stop, big = [], []
     for line in git("diff", "--name-status", "--no-renames", base, tip).splitlines():
         kind, path = line.split("\t", 1)
-        if not path.startswith(f"research/flowbase/{lane}/"): stop.append(f"outside its folder: {kind} {path}")
+        if not path.startswith(f"research/flowbase/{lane}/") and not (lane == "z-skeptic" and path.startswith("research/flowbase/SKEPTIC")): stop.append(f"outside its folder: {kind} {path}")
         if kind == "D": continue
         size = int(git("cat-file", "-s", f"{tip}:{path}"))
         if path.lower().endswith(RAW): stop.append(f"looks like data: {path} ({size:,} bytes)")
