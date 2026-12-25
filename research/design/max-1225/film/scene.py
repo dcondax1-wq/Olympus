@@ -164,7 +164,7 @@ def figure(t,A):
         tm=NT('nerve'); tm.surf(tm.n('Emission',{'Color':tm.attr('em').outputs['Color'],'Strength':1.7})); tm.m.cycles.emission_sampling='NONE'
         mesh('nerves',vs,np.concatenate(fc),tm.m,0,{'em':ce})
     neck=pose(np.array([[0,-.1,6.3],[0,-.3,5.3]]),np.array([.4,0.]))
-    light('neck','POINT',tuple(neck[0]),7,VIO*.6+ICE*.4,.12,visible_camera=False,visible_glossy=False,visible_transmission=False)
+    if not A.nohead: light('neck','POINT',tuple(neck[0]),7,VIO*.6+ICE*.4,.12,visible_camera=False,visible_glossy=False,visible_transmission=False)
     for nm,pt,e_,c_ in (('cl1',(-1.9,-1.5,-.12),34,CV),('cl2',(1.75,-1.3,-.10),24,ICE),('cl3',(-2.6,2.5,.0),36,CV*.7+ICE*.3),('cl4',(2.8,3.0,.0),44,ICE),('cl5',(.2,-8.0,-.35),1.5,ICE)):
         light(nm,'POINT',pt,e_*(1+.18*math.sin(TAU*(t+pt[0]*.3))),c_,.25,visible_camera=False,visible_glossy=False,visible_transmission=False)
     light('chest','POINT',tuple(neck[1]),70,CV*.8+ICE*.2,.3,visible_camera=False,visible_glossy=False,visible_transmission=False)
