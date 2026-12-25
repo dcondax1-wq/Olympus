@@ -1,10 +1,10 @@
 <title>JARVIS Deep</title>
-<meta name="claude:search" content="JARVIS Deep: a private assistant console for the Olympus trading and business app. Ask by text or voice and Claude answers from a snapshot of the app's data and its docs, naming its sources, and a request can be handed to the builder after a confirm. A black and ice-blue console with a ring emblem, an ask box, preset questions, an answer card and a live status table. Also called an AI assistant, chat console or trading copilot.">
+<meta name="claude:search" content="JARVIS Deep: a private assistant console for the Olympus trading and business app. Ask by text, voice or photo and Claude answers from a dated copy of every dashboard and the docs, shows what it read, draws the numbers, can search the web, and can read connected mail, notes and calendar when allowed. A black and ice-blue console with a ring emblem, an ask box, preset questions, an answer card and a status table. Also called an AI assistant, chat console or trading copilot.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f5f8,#000);--card:light-dark(#fff,#05090d);--ink:light-dark(#08131c,#e3f5ff);--mut:light-dark(#4a5c6b,#8fb2c4);--line:light-dark(#d2dde7,rgba(95,214,255,.2));--acc:light-dark(#07679f,#5fd6ff);--acc2:light-dark(#0a80c2,#2aa8ff);--on:light-dark(#fff,#00121b);--soft:light-dark(#e5f0f7,rgba(42,168,255,.08));--ok:light-dark(#10744a,#45d29a);--bad:light-dark(#b42318,#ff7b72);--off:light-dark(#65727e,#7f8d98);--glow:light-dark(rgba(10,128,194,.10),rgba(42,168,255,.20))}
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f8,#000);--card:light-dark(#fff,#05090d);--ink:light-dark(#08131c,#e3f5ff);--mut:light-dark(#4a5c6b,#8fb2c4);--line:light-dark(#d2dde7,rgba(95,214,255,.2));--acc:light-dark(#07679f,#5fd6ff);--acc2:light-dark(#0a80c2,#2aa8ff);--on:light-dark(#fff,#00121b);--soft:light-dark(#e5f0f7,rgba(42,168,255,.08));--ok:light-dark(#10744a,#45d29a);--bad:light-dark(#b42318,#ff7b72);--off:light-dark(#65727e,#7f8d98);--vio:light-dark(#5b4bc4,#9b8cff);--glow:light-dark(rgba(10,128,194,.10),rgba(42,168,255,.20))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -49,7 +49,7 @@ textarea::placeholder{color:var(--mut)}
 .ans{display:grid;gap:10px}
 .ans .q{font-weight:600;font-size:17px;margin:0}
 .ans .how{font-size:13px;color:var(--acc);margin:0}
-.ans .a{white-space:pre-wrap;margin:0;font-size:16px}
+.ans .a{margin:0;font-size:16px}
 .src{margin:0;font-size:13px;color:var(--mut)}
 .confirm{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
 .confirm textarea{min-height:140px;font-size:15px}
@@ -79,6 +79,31 @@ ol.hist span{color:var(--mut);font-size:14px}
 .foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 .foot p{margin:0 0 6px;max-width:70ch}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td.n{text-align:start}.stack td:first-child{font-weight:600}}
+.seg{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--mut);cursor:pointer}
+.seg input{width:20px;height:20px;accent-color:var(--acc2);margin:0}
+select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0 10px}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
+.pics{display:flex;gap:8px;flex-wrap:wrap}.pics:empty{display:none}
+.pics span{position:relative;display:block}.pics img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.pics button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:start end}
+.pics button::after{content:"\00d7";width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px;line-height:1;margin:3px}
+.ans .a p{margin:0 0 10px;overflow-wrap:anywhere}.ans .a ul{margin:0 0 10px;padding-left:20px}.ans .a li{margin-bottom:4px}
+.trail{font-size:14px;color:var(--mut)}.trail summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--acc)}
+.trail ol{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:6px}
+.trail li{padding-left:18px;position:relative;overflow-wrap:anywhere}.trail li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.trail li[data-k=web]::before,.trail li[data-k=think]::before{background:var(--vio)}.trail li[data-k=miss]::before{background:var(--off)}
+.srcs{display:grid;gap:4px;font-size:13px;color:var(--mut)}.srcs a{color:var(--acc);overflow-wrap:anywhere}.srcs b{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.viz{margin:0;padding:14px;border:1px solid var(--line);border-radius:16px;display:grid;gap:9px;background:var(--soft)}
+.vt{font-weight:600;font-size:15px}.vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px}.vl{color:var(--mut)}.vn{font-variant-numeric:tabular-nums}
+.vb{grid-column:1/-1;height:8px;border-radius:6px;background:var(--line);overflow:hidden}.vb i{display:block;height:100%;background:var(--acc2);border-radius:6px}.neg .vb i{background:var(--vio)}
+.vp{position:relative;height:10px;border-radius:6px;background:var(--line);margin:6px 7px}.vp i{position:absolute;inset:0 auto 0 0;background:var(--acc2);border-radius:6px}.vp b{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink)}
+.vk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.vk b{color:var(--ink)}.vf{font-size:13px;color:var(--mut)}
+.viz svg{width:100%;height:110px;display:block}.viz polyline{fill:none;stroke:var(--acc2);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.vs{margin:0;padding-left:20px;font-size:15px}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.rows li>div{flex:1 1 200px}.rows b{display:block}.rows span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.hint{margin:0;color:var(--mut);font-size:14px}[hidden]{display:none!important}
+#sound{width:44px;height:44px;flex:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -98,30 +123,50 @@ ol.hist span{color:var(--mut);font-size:14px}
           <div class="row">
             <button class="btn pri" id="ask" type="submit">Ask</button>
             <button class="btn icon" id="mic" type="button" aria-label="Ask by voice" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+            <button class="btn icon" id="photo" type="button" aria-label="Add photos" hidden><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8 6l1.6-2.5h4.8L16 6"/></svg></button>
+            <input class="sr" id="file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
             <button class="btn" id="stop" type="button" hidden>Stop</button>
             <button class="btn" id="newt" type="button">New topic</button>
+          </div>
+          <div class="pics" id="pics"></div>
+          <div class="row">
+            <label class="seg"><input type="checkbox" id="hard"> Think hard</label>
+            <label class="seg" id="webl" hidden><input type="checkbox" id="web" checked> Web search</label>
           </div>
         </form>
         <div class="chips" id="chips" aria-label="Quick questions">
           <button type="button" data-q="Brief me: what happened and what is next?">Brief me</button>
           <button type="button" data-q="What needs me today?">What needs me today?</button>
           <button type="button" data-q="Why aren't the Rapids trading?">Why aren't the Rapids trading?</button>
-          <button type="button" data-q="How far is each account from its next goal, and what is the fastest safe path?">Path to each goal</button>
-          <button type="button" data-q="Plan my strategy week: what should we test next and why? Check the tested-and-rejected list first." data-deep="1">Plan my strategy week</button>
+          <button type="button" data-q="How far is each account from its next goal, and what is the fastest safe path? Show it as a picture.">Path to each goal</button>
+          <button type="button" data-q="Plan my strategy week: what should we test next and why? Check the tested-and-rejected list first." data-hard="1">Plan my strategy week</button>
         </div>
         <p class="load" id="load" aria-live="polite"></p>
       </div>
-      <article class="card ans" id="ans" aria-live="polite" hidden>
+      <article class="card ans" id="ans" hidden>
         <p class="how" id="ahow"></p>
         <p class="q" id="aq"></p>
-        <p class="a" id="aa"></p>
-        <p class="src" id="asrc" hidden></p>
+        <details class="trail" id="trail" hidden><summary id="tsum">What I am reading</summary><ol id="tlist"></ol></details>
+        <div id="viz" hidden></div>
+        <div class="a" id="aa"></div>
+        <div class="srcs" id="asrc" hidden></div>
+        <div class="links" id="alinks" hidden></div>
+        <div class="confirm" id="draft" hidden>
+          <b>Email draft: check it first</b>
+          <p>Only you save it. JARVIS never sends mail.</p>
+          <label class="sr" for="dto">To</label><input type="text" id="dto" inputmode="email" autocomplete="off" placeholder="To">
+          <label class="sr" for="dsub">Subject</label><input type="text" id="dsub" autocomplete="off" placeholder="Subject">
+          <label class="sr" for="dbody">Message</label><textarea id="dbody"></textarea>
+          <div class="row"><button class="btn pri" id="dsave" type="button">Save as Gmail draft</button><button class="btn" id="dcopy" type="button">Copy</button><button class="btn" id="dno" type="button">Discard</button></div>
+          <p id="dmsg" role="status"></p>
+        </div>
         <div class="row">
           <button class="btn" id="speak" type="button" hidden>Read aloud</button>
           <button class="btn" id="deeper" type="button" hidden>Think deeper</button>
           <button class="btn" id="send" type="button" hidden>Send to Claude Code</button>
           <button class="btn" id="copy" type="button" hidden>Copy</button>
         </div>
+        <div class="chips" id="follow" aria-label="Good next questions" hidden></div>
         <div class="confirm" id="confirm" hidden>
           <label for="ctext"><b>Request for Claude Code</b></label>
           <p id="chow"></p>
@@ -136,7 +181,7 @@ ol.hist span{color:var(--mut);font-size:14px}
 
 <section class="band now" aria-labelledby="nh">
   <div class="wrap">
-    <h2 id="nh">Your Olympus right now</h2>
+    <h2 id="nh">Your Olympus at the last copy</h2>
     <p class="stale" id="stale" hidden>This snapshot is more than 12 hours old. <button class="btn" id="refresh" type="button">Ask Claude Code to refresh it</button></p>
     <div class="grid">
       <div class="card">
@@ -152,6 +197,36 @@ ol.hist span{color:var(--mut);font-size:14px}
   </div>
 </section>
 
+<section class="band" aria-labelledby="ph">
+  <div class="wrap">
+    <h2 id="ph">Voice, apps and memory</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Voice</h3>
+        <div id="voicew" hidden>
+          <div class="row"><label class="seg"><input type="checkbox" id="auto"> Read every answer aloud</label><span id="sound" hidden></span></div>
+          <div class="row"><label class="sr" for="voice">Voice</label><select id="voice"><option value="">My Claude voice</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
+          <label class="sr" for="rate">Speed</label><select id="rate"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option><option value="1.3">Fastest</option></select></div>
+        </div>
+        <p class="hint" id="voiceno">Reading aloud is not available in this view.</p>
+        <p class="hint" id="micno">To talk here, use the microphone on your keyboard.</p>
+        <div id="appsw" hidden>
+          <h3 style="margin-top:18px">Your apps</h3>
+          <p class="hint">Off until you allow them. Read only when your question is about them, by Claude on your plan. Never saved, never in a web search.</p>
+          <ul class="rows" id="apps"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What I remember</h3>
+        <p class="hint" id="memhint">Say "remember that ..." and it stays here, private to you. Nothing else is kept.</p>
+        <ul class="rows" id="mem"></ul>
+        <p class="hint" id="memmsg" role="status"></p>
+        <div class="row"><button class="btn" id="memall" type="button" hidden>Forget everything</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="histw" aria-labelledby="hh" hidden>
   <div class="wrap">
     <h2 id="hh">Asked on this device</h2>
@@ -162,7 +237,7 @@ ol.hist span{color:var(--mut);font-size:14px}
 
 <footer class="band foot">
   <div class="wrap">
-    <p>JARVIS reads a snapshot of your Olympus data and docs. It never trades, arms a bot, changes sizing or spends money: those stay yours.</p>
+    <p>JARVIS reads a dated copy of your dashboards and docs, never live numbers. It never trades, arms a bot, changes sizing or spends money: those stay yours.</p>
     <p>Answers use your own Claude plan. Requests sent to Claude Code are fixes only until you say yes in chat.</p>
   </div>
 </footer>

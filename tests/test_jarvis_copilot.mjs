@@ -40,7 +40,7 @@ function home(now, over) {
 const KAL = (now) => ({ t: Math.round(now / 1000) - 120, mode: 'live', running: true, status: 'Running', balance: 61.4, today_pnl: 4.1, week_pnl: -3.3, total_pnl: -75,
   positions: [{ title: 'BTC above 98k at 11am', ticker: 'KXBTC-1', side: 'yes', contracts: 10, avg_price: 92, pnl: 0.4 }, { title: 'NYC high above 50F', side: 'no', contracts: 5, avg_price: 0.8 }],
   trades: [{ t: Math.round(now / 1000) - 5000, pnl: 1.6, title: 'BTC hourly' }, { t: Math.round(now / 1000) - 4000, pnl: 2.5, title: 'ETH hourly' }, { t: Math.round(now / 1000) - 200000, pnl: -9, title: 'yesterday' }] });
-const pythia = rd('pythia/events.json'), edges = rd('kalshicity/edges.json'), fatesCard = rd('fates/jarvis.json');
+const pythia = rd('pythia/events.json'), edges = rd('kalshicity/edges.json'), fatesCard = { ...rd('fates/jarvis.json'), t: et('2026-11-13T09:00:00-05:00') / 1000, kpis: [{ label: 'Zlarior pass', value: '67%' }, { label: 'ATLAS pass', value: '41%' }] };   // fixed numbers, one hour before FRI10
 const SRC = (now, over) => { const o = over || {}; const S = { home: o.home === null ? null : (o.home || home(now, o)), pythia: o.pythia === null ? null : (o.pythia || pythia), fatesCard, at: { home: now - 300000, pythia: now - 3600000, fatesCard: now - 60000 } };
   if (o.kalshi) { S.kalshi = o.kalshi; S.at.kalshi = now - 120000; } if (o.edges) { S.kalshiEdges = o.edges; S.at.kalshiEdges = now - 600000; } return S; };
 const mkStore = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), _m: m }; };
@@ -106,7 +106,9 @@ for (const t of LEAVE) check('left to the other skills: ' + JSON.stringify(t), C
   check('loss budget: a room smaller than the daily limit caps today', L.today === 300 && L.todayCapped === true && L.losses === 0, JSON.stringify(L));
   r = cp.ask('how close am I to passing', S, FRI10);
   check('pass: $ to go, profit so far, wins at the live win size, H2 odds and Fates\' %', /Zlarior 50K: \$3,867 to go to the \$3,000 profit target \(profit so far -\$867, 0% done\)\. At \$1,800 a win \(the live sizing\) that is 3 winning trades/.test(r.text)
-    && /58\.6% pass within 10 sessions, 20\.9% fail, median pass after 9 sessions/.test(r.text) && /Fates' simulation from today: 67% pass/.test(r.text) && /fates\/jarvis\.json/.test(r.text) && /not a promise/.test(r.text), r.text);
+    && /58\.6% pass within 10 sessions, 20\.9% fail, median pass after 9 sessions/.test(r.text) && /Fates' simulation \([^)]+\): 67% pass/.test(r.text) && /fates\/jarvis\.json/.test(r.text) && /not a promise/.test(r.text), r.text);
+  const OLD = SRC(FRI10); OLD.fatesCard = { ...fatesCard, t: fatesCard.t - 35 * 86400 }; r = cp.ask('how close am I to passing', OLD, FRI10);
+  check('pass: a Fates run older than 3 days is never quoted', /to go to the/.test(r.text) && !/Fates|67%|fates/.test(r.text), r.text);
   const P = C.passClose(SRC(FRI10, { lit: { to_target: 500, profit: 2500 } }), FRI10)[0];
   check('pass maths: $500 to go at $1,800 a win = 1 win; 83% done', P.wins === 1 && Math.round(P.done * 100) === 83, JSON.stringify(P));
   r = cp.ask('what was my best trade', S, FRI10);
