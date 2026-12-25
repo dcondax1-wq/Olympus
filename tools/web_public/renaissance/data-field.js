@@ -63,7 +63,9 @@ export function field(cv, data, opt) {
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, x, 0); return { x, f, w: tw, h: th };
   };
+  let stale = true;                                                                                  // measured only when the box changed, never every frame
   function size() {
+    if (!stale) return; stale = false;
     const r = cv.parentElement.getBoundingClientRect(), d = Math.min(W.devicePixelRatio || 1, P && P.tier === 'lite' && !opt.sharp ? 2 : 3);
     if (!r.width || (r.width === w && r.height === h && d === dpr)) return;
     w = r.width; h = r.height; dpr = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
@@ -107,6 +109,6 @@ export function field(cv, data, opt) {
   if (!opt.still) {
     if (P && P.raf) stop = P.raf((n, dt) => { if (!held()) draw(Math.min(.04, dt / 1000)); }, { el: cv }) || stop;
   }
-  new ResizeObserver(() => draw(0)).observe(cv.parentElement);
+  new ResizeObserver(() => { stale = true; draw(0); }).observe(cv.parentElement);
   return api;
 }
