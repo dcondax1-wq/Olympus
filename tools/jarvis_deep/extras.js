@@ -73,4 +73,7 @@ export function rich(node, text) {
   node.replaceChildren(); let ul = null;
   const put = (n, s) => { s.split(/(\*\*[^*]+\*\*)/).forEach((x) => { if (/^\*\*[^*]+\*\*$/.test(x)) n.append(el('strong', '', x.slice(2, -2))); else if (x) n.append(x); }); return n; };
   for (const l0 of String(text || '').split('\n')) { const l = l0.replace(/^#+\s+/, ''), b = /^\s*[-*•]\s+(.*)$/.exec(l); if (b) { if (!ul) { ul = el('ul'); node.append(ul); } ul.append(put(el('li'), b[1])); } else { ul = null; if (l.trim()) node.append(put(el('p'), l)); } }
+  /* the first short sentence stands large, like the words in the room; the text itself is the same */
+  const p = node.firstElementChild, m = p && p.tagName === 'P' && p.childNodes.length === 1 && /^(.{2,58}?[.!?])(\s+)(?=\S)/.exec(p.textContent), all = p && p.tagName === 'P' && !m && p.textContent.length < 59 && !/^Thinking/.test(p.textContent);
+  if (m) { const h = el('p', 'hd', m[1]); p.textContent = p.textContent.slice(m[0].length); node.prepend(h); } else if (all) p.className = 'hd';
 }
