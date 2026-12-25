@@ -63,8 +63,8 @@
 
   <!-- the lock screen (shown instead of everything when a passcode is set) -->
   <section class="hs-sec p-lock" id="pLock" hidden aria-labelledby="pLockH">
-    <h2 id="pLockH">Locked</h2>
-    <p class="p-muted">Your personal data on this device is encrypted. Enter your passcode to open it.</p>
+    <h2 class="sr-only" id="pLockH">Locked</h2>
+    <p class="p-muted">Everything here is encrypted on this phone.</p>
     <form id="pUnlock" class="p-form" autocomplete="off">
       <label class="p-field"><span>Passcode</span><input id="pUnlockPw" type="password" inputmode="text" autocomplete="current-password" required minlength="4" enterkeyhint="go"></label>
       <p class="p-err" id="pUnlockErr" role="alert"></p>

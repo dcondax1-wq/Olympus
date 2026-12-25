@@ -446,7 +446,7 @@ function glass(el) {
     if (!L || Math.abs(L.d - d) > .01) { L = D.createElement('canvas'); L.d = d; L.width = Math.ceil(IW * d); L.height = Math.ceil(IH * d); T = D.createElement('canvas'); T.width = Math.ceil(52 * d); T.height = L.height; dirty = true; }
     if (!ok) return;
     for (let i = 0; i < 7; i++) {
-      const a = sel < 0 || sel === i ? 1 : .3, e = V.calm ? 1 : 1 - Math.exp(-dt * 4.2);
+      const a = sel < 0 || sel === i ? 1 : .42, e = V.calm ? 1 : 1 - Math.exp(-dt * 4.2);
       if (Math.abs(to[i] - lv[i]) > .0008) { lv[i] += (to[i] - lv[i]) * e; dirty = true; } else if (lv[i] !== to[i]) { lv[i] = to[i]; dirty = true; }
       if (Math.abs(a - al[i]) > .01) { al[i] += (a - al[i]) * (V.calm ? 1 : 1 - Math.exp(-dt * 12)); dirty = true; }
     }
