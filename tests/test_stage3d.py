@@ -22,7 +22,7 @@ check = AK.check
 W = AK.WEB
 SCENES = {"gate": "gate/temple3d.js", "money": "business/vault3d.js", "kalshi": "kalshi/k8orb3d.js", "nq": "nq/deck3d.js"}
 PAGES = {"gate/index.html": "gate/temple3d.js", "business/mffu.html": "vault3d.js",
-         "kalshi/index.html": "kalshi/k8orb3d.js", "nq/index.html": "nq/deck3d.js"}
+         "kalshi/index.html": "kalshi/k8orb3d.js"}   # 12-25 (team wave): nq/index.html keeps ONE effect, the cinema; its deck3d strip is no longer loaded
 
 
 def strip(js):
@@ -62,8 +62,8 @@ def test_static():
     lazy["business/index.html (business.js)"] = "addEventListener('load', vault3d)" in bj and "'vault3d.js?v=" in bj and "'../olympus/stage3d.js?v=" in bj
     check("a. lazy (Money home): business.js adds the kit + the vault after the load event (the page's block budget has no room for an inline line)", lazy["business/index.html (business.js)"])
     nq = AK.read(os.path.join(W, "nq", "index.html"))
-    check("a. NQ: one added line in nq/index.html, the strip is built by nq/deck3d.js (before #tradesCard), never edits the cinema / todaycore",
-          nq.count("night-dash3dA") == 1 and "deck3d" not in AK.read(os.path.join(W, "nq", "cinema.js")) and "insertBefore(sec, before)" in AK.read(os.path.join(W, "nq", "deck3d.js")))
+    check("a. NQ: the desk no longer loads the strip (one effect: the cinema); it is still built by nq/deck3d.js (before #tradesCard), never edits the cinema / todaycore",
+          "night-dash3dA" not in nq and "deck3d.js" not in nq and "deck3d" not in AK.read(os.path.join(W, "nq", "cinema.js")) and "insertBefore(sec, before)" in AK.read(os.path.join(W, "nq", "deck3d.js")))
     biz = AK.read(os.path.join(W, "business", "index.html")) + AK.read(os.path.join(W, "business", "mffu.html"))
     check("a. Money: the vault's box has its height from the first paint (no jump), on both pages",
           biz.count('id="vault3d"') == 2 and biz.count('class="mv3d-stage"') == 2 and biz.count("height:230px") == 2)
@@ -129,7 +129,10 @@ def test_page():
             # NQ: the strip reads NQ_DECK's accounts and the drawn trade rows
             ctx, p, errs, seen, off = AK.page(br, origin, reduced=True)
             p.goto(f"{origin}/nq/", wait_until="load")
-            p.wait_for_timeout(3000); scroll(p, "#deck3d")
+            p.wait_for_timeout(3000)
+            p.evaluate("() => { document.getElementById('tradesMore').open = true; }")   # 12-25: the desk no longer loads the strip itself: add it here, in its open fold
+            p.add_style_tag(url=f"{origin}/olympus/stage3d.css"); p.add_script_tag(url=f"{origin}/olympus/stage3d.js"); p.add_script_tag(url=f"{origin}/nq/deck3d.js")
+            scroll(p, "#deck3d")
             st = wait_mode(p, "NQ_DECK3D")
             m = p.evaluate("() => [NQ_DECK3D.model().trades.length, Math.min(10, document.querySelectorAll('#trades li.trade').length), NQ_DECK3D.model().accts.length]")
             check("b. NQ deck, reduced motion: a still 3D frame (a few frames, then nothing moves), one bar per drawn trade row, no console error",

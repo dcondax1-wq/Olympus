@@ -37,7 +37,7 @@ RESULTS = []
 PAGES = {"nq/live.html": "nq-live", "nq/accounts.html": "nq-accounts", "nq/orderflow.html": "nq-flow", "nq/brains.html": "nq-brains",
          "nq/brain.html": "nq-brain", "nq/pchealth.html": "nq-pc", "nq/market.html": "nq-market", "business/mffu.html": "mffu",
          "jarvis/index.html": "jarvis", "kalshi/index.html": "kalshi", "atlas/index.html": "atlas", "cities/index.html": "cities",
-         "brain/index.html": "brain", "settings/index.html": "settings", "nq/index.html": "nq-home"}
+         "brain/index.html": "brain", "settings/index.html": "settings"}   # 12-25 (team wave): nq/index.html keeps ONE effect, the cinema; no motion3d there
 
 
 def check(name, cond, info=""):
