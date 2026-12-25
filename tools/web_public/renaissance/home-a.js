@@ -1,0 +1,390 @@
+/* HOME A 'SUMMIT' (home-a.html, home-screen wave 12-25). The data code is the wallet's own (wallet.js: nowLine, bandOf, the planner / personal
+ * readers), so both Homes say the same numbers; new here: the sentence over the summit (sayLine), the film -> page hand-over, the seven living
+ * tiles (one video at a time), 'Since you last looked' and the folds with every page of rooms.js.
+ * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
+import * as AG from './agencybotcore.js?v=1';
+import { marketOf, priceOf, dayWord } from './nqline.js';
+import { etParts } from './home8.js?v=7';
+
+const W = window, D = document, H = D.documentElement;
+const $ = (s, r) => (r || D).querySelector(s);
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const WAIT = 'Waiting for data';
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
+const RM = () => W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function usd(x, sign) {
+  const v = num(x); if (v == null) return '-';
+  const a = Math.round(Math.abs(v) * 100) / 100, whole = Math.round(a) === a;
+  const s = whole ? Math.round(a).toLocaleString('en-US') : a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (v < 0 && a > 0 ? '\u2212' : sign && v > 0 && a > 0 ? '+' : '') + '$' + s;
+}
+const usd0 = (x, sign) => usd(num(x) == null ? null : Math.round(x), sign);
+const REN = () => W.REN || {};
+const priorities = () => { try { return M && REN().priorities ? REN().priorities(M) : []; } catch (e) { return []; } };
+
+/*NOW: pure, no page; tests/test_home_now.py runs this block in node. It never says to arm, start or place anything. */
+const $0 = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/** -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
+function nowLine(m, tasks, bot) {
+  const T = Array.isArray(tasks) ? tasks : [], B = bot || 'Zlarior';
+  const task = () => { const x = T[0]; return { t: String(x.text), s: T.length > 1 ? `First of ${T.length} tasks for today` : 'Your task for today', href: 'planner.html#daily', area: 'planner', tone: '' }; };
+  if (!m || !m.pc) return T.length ? task() : null;
+  const pc = m.pc, a = (m.ops && m.ops.armed) || {}, at = m.atlas, k7 = m.k7;
+  if (pc.state === 'trade') {
+    const o = (Array.isArray(m.trades) ? m.trades : []).find((x) => x && x.open);
+    const who = o ? `${o.bot === 'lit' ? B : o.who || 'A bot'} is ${o.side ? o.side + ' now' : 'in a trade'}` : 'A bot is in a trade';
+    return { t: who, s: 'See the entry, stop and target', href: '../nq/live.html', area: 'trading', tone: '' };
+  }
+  if (pc.state === 'down' && !pc.planned) return { t: pc.label || 'PC silent', s: pc.sub || 'No word from the PC', href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
+  if (at && num(at.toGo) != null && at.toGo <= 0) return { t: 'ATLAS can ask for its first payout', s: 'See the payout line', href: '../nq/payouts.html', area: 'money', tone: '' };
+  if (k7 && k7.hard) {
+    const days = Math.round((Date.parse(k7.hard + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
+    if (days <= 4) {
+      const day = new Date(k7.hard + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' }), c = k7.due || k7.n;
+      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${day}`, s: !k7.on ? 'MFFU 7-day rule. Keep-alive is off' : pc.planned ? 'MFFU 7-day rule. The PC is off and must be on that day' : !(m.ops && m.ops.bot && m.ops.bot.ok) ? 'MFFU 7-day rule. The bot must be on that day' : 'MFFU 7-day rule. Keep-alive does it while the bot is on', href: 'mffu.html', area: 'trading', tone: '' };
+    }
+  }
+  if (T.length) return task();
+  const dr = m.money && m.money.drafts, dec = m.decisions && Array.isArray(m.decisions.top) ? m.decisions.top[0] : null;
+  if (dec) return { t: m.decisions.n > 1 ? `${m.decisions.n} decisions wait for your yes or no` : 'One decision waits for your yes or no', s: dec.q, href: '../business/plan.html#decide', area: 'planner', tone: '' };
+  if (dr && dr.n) return { t: `${n1(dr.n, 'expense')} to confirm`, s: num(dr.total) != null ? `${$0(dr.total)}, not counted until you say yes` : 'Not counted until you say yes', href: '../ledger/', area: 'money', tone: '' };
+  const e = Array.isArray(m.events) ? m.events.find((x) => x.kind === 'news') : null;
+  if (e && e.dayWord === 'Today') return { t: `${String(e.title).replace(/\s*\(.*\)$/, '')} today${e.at ? ' at ' + e.at : ''}`, s: 'High-impact news · New York time', href: 'hubs/calendar.html', area: 'data', tone: '' };
+  const next = a.paused ? `Trading is paused until ${a.paused}` : at && num(at.toGo) != null ? `ATLAS is ${$0(at.toGo)} from its first payout` : e ? `Next: ${String(e.title).replace(/\s*\(.*\)$/, '')} ${e.dayLc}` : pc.planned ? 'The PC is off today, your choice' : 'No report from the PC yet';
+  return { t: 'Nothing needs you right now', s: next, href: a.paused ? 'trading.html' : at ? 'mffu.html' : 'planner.html#daily', area: '', tone: 'calm' };
+}
+
+/* the same list wallet.js counts: open, on for today or late; late first, then priority */
+function todayTasks(raw, day) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((x) => x && x.text && !x.done && x.status !== 'someday' && x.status !== 'waiting' && x.status !== 'inbox' && (x.due ? x.due <= day : x.status == null || x.status === 'today' || x.top === day))
+    .sort((a, b) => ((b.due && b.due < day ? 1 : 0) - (a.due && a.due < day ? 1 : 0)) || ((a.prio || 4) - (b.prio || 4)));
+}
+/*END NOW*/
+
+/*SAY: today in one sentence. Pure. -> { t, s } */
+function sayLine(m, nowS, market) {
+  const mk = market || { open: false, words: '' }, pc = (m && m.pc) || {}, a = (m && m.ops && m.ops.armed) || {}, up = m && m.today ? num(m.today.v) : null;
+  const [why, back] = String(mk.words || '').split(/\.\s+/), re = back ? back.replace(/\.$/, '') + '.' : '';
+  const day = a.paused ? String(a.paused).replace(/^(\w{3}) /, '$1, ') : '';
+  if (pc.state === 'trade') return { t: 'A trade is on right now', s: up ? `${usd0(up, true)} so far today.` : 'Entry, stop and target are one tap away.' };
+  const money = up ? (up > 0 ? `Up ${usd0(up)} today` : `Down ${usd0(-up)} today`) : '';
+  if (!mk.open && why) return { t: money || 'The market is ' + why.charAt(0).toLowerCase() + why.slice(1), s: `${money ? 'The market is closed. ' : ''}${re}${day ? ` Your bots rest until ${day}.` : ''}`.trim() };
+  if (!m || !m.pc) return { t: 'The market is open', s: 'Reading the latest report.' };
+  if (day) return { t: money || `The market is open, your bots rest until ${day}`, s: money ? `Your bots rest until ${day}.` : 'No new trades until then, your call.' };
+  if (pc.state === 'down') return { t: 'The market is open, your PC is off', s: pc.sub || '' };
+  return { t: money || 'The market is open, no trade yet', s: a.n ? `${plural(a.n, 'account')} ready.` : '' };
+}
+/*END SAY*/
+
+function plannerTasks() {
+  try {
+    const t = JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]'), d = new Date();
+    const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return todayTasks(t, day);
+  } catch (e) { return []; }
+}
+
+/* Personal (owner 12-19): personal.js writes a tiny summary on this device ('ren.personal.home': upcoming shift times, bills in 7 days;
+   no names or notes). Read here every render, so "Next shift" counts down without opening the page. */
+function personalHome() {
+  try { const x = JSON.parse(localStorage.getItem('ren.personal.home') || 'null'); return x && typeof x === 'object' ? x : null; } catch (e) { return null; }
+}
+function hm12(ms) { const d = new Date(ms), h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function personalBand() {
+  const P = personalHome(), sub = 'Schedule, bills, dates, quick links';
+  if (!P) return { live: 'Add your schedule', n: '', l: '', sub };
+  const now = Date.now(), sh = (Array.isArray(P.shifts) ? P.shifts : []).find((o) => o && o.e > now);
+  let live;
+  if (sh && sh.s <= now) live = 'On shift till ' + hm12(sh.e);
+  else if (sh) {
+    const d0 = new Date(now), d1 = new Date(sh.s), same = d0.toDateString() === d1.toDateString();
+    const tmr = new Date(now + 864e5).toDateString() === d1.toDateString();
+    live = 'Next shift ' + (same ? '' : tmr ? 'tomorrow ' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d1.getDay()] + ' ') + hm12(sh.s);
+  } else if (P.bills7) live = plural(P.bills7, 'bill') + ' this week';
+  else live = P.any ? 'All clear' : 'Add your schedule';
+  const n = P.sum7 != null && P.bills7 ? usd0(P.sum7) : P.bills7 ? String(P.bills7) : '';
+  return { live, n, l: P.sum7 != null ? 'due in 7 days' : 'bills in 7 days', sub: P.locked ? 'Locked with your passcode' : sub };
+}
+
+
+/* ------------------------------------------------------------------ the seven places */
+const IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal'];
+const META = {
+  trading: { name: 'Trading', href: 'trading.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
+  planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
+};
+const PIC = 1;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
+let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
+let M = null, AGM = null, TASKS = plannerTasks();
+
+const roomOf = (id) => { const R = (W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []; return R.find((r) => r.id === id) || { items: [] }; };
+const hubCount = () => roomOf('data').items.filter((it) => /^hubs\//.test(it.href)).length;
+
+/* what each card shows: live = the strip's line (right), n / l = the big number + its label, sub = the line at the bottom */
+function bandOf(id) {
+  if (id === 'trading') {
+    if (!M) return { live: WAIT, n: '-', l: 'today', sub: 'Bots, accounts, live trades' };
+    const o = M.ops || {}, a = o.armed || {};
+    let live;
+    if (M.pc.state === 'down') live = M.pc.label;
+    else {
+      const arm = a.paused ? 'paused until ' + a.paused : a.n == null ? 'armed: no word' : !a.of ? 'no account on' : a.n === a.of ? a.n + ' armed' : a.n + ' of ' + a.of + ' armed';
+      const st = M.pc.state === 'trade' ? 'in a trade' : M.pc.state === 'flat' ? 'flat' : 'no PC report yet';
+      live = arm + ' \u00b7 ' + st;
+    }
+    return { live, n: M.today && M.today.v != null ? usd0(M.today.v, true) : '-', l: 'today', tone: M.today ? M.today.tone : '', sub: 'Bots, accounts, live trades' };
+  }
+  if (id === 'data') {
+    const h = hubCount(), p = M && M.nq && num(M.nq.price);
+    return { live: p != null ? 'NQ ' + p.toLocaleString('en-US', { maximumFractionDigits: 2 }) : plural(h, 'data hub'), n: String(h || '-'), l: 'data hubs', sub: 'Market Brain, Data room, order flow' };
+  }
+  if (id === 'jarvis') return { live: 'Ask anything', n: '', l: '', sub: 'Ask about trades or money' };
+  if (id === 'planner') {
+    const nx = M && M.events && M.events[0];
+    const sub = !M ? WAIT : nx ? 'Next: ' + nx.title.replace(/\s*\(.*\)$/, '') + ' ' + nx.dayLc + (nx.at ? ' ' + nx.at : '') : 'Nothing in the next 7 days';
+    if (!M) return { live: WAIT, n: '-', l: 'need you', sub };
+    const n = priorities().length + TASKS.length;
+    return { live: n ? n + (n === 1 ? ' needs you' : ' need you') : 'All clear', n: String(n), l: n === 1 ? 'needs you' : 'need you', tone: '', sub };
+  }
+  if (id === 'money') {
+    /* a draft expense to OK is the reason for the amber dot, so it is said on the card too */
+    const at = M && M.atlas, dn = M && M.money && M.money.drafts ? M.money.drafts.n || 0 : 0;
+    const dr = dn ? plural(dn, 'expense') + ' to OK' : '';
+    if (!at || at.toGo == null) return { live: dr || (M ? 'waiting for the PC report' : WAIT), n: '-', l: 'to go', sub: 'ATLAS first payout' };
+    if (at.toGo <= 0) return { live: dr || 'Payout ready', n: 'Ready', l: 'payout', tone: 'pos', sub: 'ATLAS can ask for its first payout' };
+    return { live: dr || 'to the first payout', n: usd0(at.toGo), l: 'to go', sub: 'to the ATLAS first payout' + (at.asOf ? ' (' + at.asOf + ' report)' : '') };
+  }
+  if (id === 'agency') {
+    if (!AGM) return { live: WAIT, n: '-', l: 'drafts to OK', sub: 'Leads, drafts, offers' };
+    if (!AGM.ok) return { live: 'no data yet', n: '-', l: 'drafts to OK', sub: 'The agency bot has no data yet' };
+    const c = AGM.money.clients, w = AGM.pipeline.waiting;
+    return { live: plural(w, 'draft') + ' to OK', n: String(w), l: 'drafts to OK', sub: c ? plural(c, 'client') + ' \u00b7 ' + usd0(AGM.money.mrr) + ' a month' : 'No clients yet' };
+  }
+  if (id === 'personal') return personalBand();
+  return { live: '', n: '', l: '', sub: '' };
+}
+
+/* the dot: critical (red) / attention (amber) / good (green) / info (purple) / none */
+function dotLevel(id) {
+  if (id === 'personal') { const P = personalHome(); return P && P.late ? 'attention' : 'none'; }
+  if (id === 'agency') return AGM && AGM.ok && AGM.pipeline && AGM.pipeline.waiting > 0 ? 'attention' : 'none';
+  if (!M) return 'none';
+  if (id === 'trading') return M.pc.planned ? 'none' : M.pc.state === 'down' || (M.ops && M.ops.level === 'bad') ? 'critical' : M.pc.state === 'trade' ? 'info' : M.ops && M.ops.level === 'warn' ? 'attention' : 'good';
+  if (id === 'money') return M.atlas && M.atlas.toGo != null && M.atlas.toGo <= 0 ? 'good' : M.money && M.money.drafts && M.money.drafts.n ? 'attention' : 'none';
+  if (id === 'planner') return priorities().length + TASKS.length > 0 ? 'attention' : 'none';
+  return 'none';
+}
+
+const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+/* the tile's ONE fact, in plain words, from the same band the wallet shows */
+function factOf(id) {
+  const b = bandOf(id);
+  if (id === 'trading' && M) {
+    const a = (M.ops && M.ops.armed) || {}, v = M.today && num(M.today.v);
+    if (M.pc.state === 'trade') return 'In a trade now';
+    if (v) return usd0(v, true) + ' today';
+    if (a.paused) return 'Paused until ' + a.paused;
+  }
+  if (id === 'data') {
+    const P = priceOf(M, BARS, Date.now() / 1000);
+    if (P.px != null) { const e = P.t ? etParts(P.t) : null; return 'NQ ' + P.px.toLocaleString('en-US', { maximumFractionDigits: 0 }) + (P.live || !e ? '' : ' ' + dayWord(e.ymd).replace(/^\w+, /, '')); }
+  }
+  if (id === 'jarvis') return 'Ask by voice or text';
+  if (id === 'planner' && b.n && b.n !== '-' && b.n !== '0') return b.n + (b.n === '1' ? ' thing needs you' : ' things need you');
+  if (id === 'money' && /^\$/.test(b.n) && b.live === 'to the first payout') return b.n + ' to a payout';
+  return cap(b.live);
+}
+
+/* ------------------------------------------------------------------ building (text as text) */
+const el = (tag, cls, text) => { const n = D.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const chev = () => { const N = 'http://www.w3.org/2000/svg', s = D.createElementNS(N, 'svg'), p = D.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ha-i'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'm9.5 5.5 6.5 6.5-6.5 6.5'); s.appendChild(p); return s; };
+const isNew = (it) => { if (!it.added) return false; const t = Date.parse(it.added + 'T12:00:00'); return isFinite(t) && Date.now() - t < 7 * 864e5; };
+function row(href, title, small, right) {
+  const a = el(href ? 'a' : 'div', 'hs-row'); if (href) a.href = href;
+  a.appendChild(el('b', null, title)); if (small) a.appendChild(el('small', null, small));
+  if (right) a.appendChild(el('em', null, right)); else if (href) a.appendChild(chev());
+  return a;
+}
+const TILES = {}, FOLDS = {};
+function build() {
+  const box = $('#wstack');
+  IDS.forEach((id) => {
+    const a = el('a', 'hs-tile'), im = el('img'); a.href = META[id].href; a.id = 'card-' + id; a.dataset.id = id;
+    im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = 'assets/hs-home-a-' + id + '.webp?v=' + PIC;
+    const f = el('span', null, WAIT); a.append(im, el('b', null, META[id].name), f); box.appendChild(a); TILES[id] = { a, f };
+  });
+  const all = $('#wall'), R = (W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []; let n = 0;
+  R.forEach((r) => {
+    const d = el('details', 'hs-fold'), s = el('summary', null, r.name); s.appendChild(el('small', null, String(r.items.length))); d.id = 'pages-' + r.id; d.appendChild(s);
+    r.items.forEach((it) => { const x = row(it.href, it.t, it.d); if (isNew(it)) $('b', x).appendChild(el('span', 'ha-new', 'New')); d.appendChild(x); n += 1; });
+    all.appendChild(d); FOLDS[r.id] = d;
+  });
+  $('#walln').textContent = plural(n, 'page');
+}
+const put = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
+let slow = false;
+function render() {
+  const nowS = Date.now() / 1000, say = sayLine(M, nowS, marketOf(nowS));
+  put($('#haLine'), say.t); put($('#haSub'), say.s);
+  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
+  const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
+  IDS.forEach((id) => { const T = TILES[id]; if (!T) return; const f = factOf(id); put(T.f, f); T.a.setAttribute('aria-label', META[id].name + ': ' + f); });
+  upcoming(x); changes();
+}
+/* what is next on the calendar: the model's own list (keep-alive, 7-day rule, big news) */
+let upSig = '';
+function upcoming(x) {
+  const L = ((M && M.events) || []).filter((e) => !(x.href === 'mffu.html' && /7-day rule/.test(e.title))).slice(0, 3), sig = JSON.stringify(L); if (sig === upSig) return; upSig = sig;
+  const box = $('#haUpL'); box.textContent = '';
+  L.forEach((e) => {
+    const own = e.kind !== 'news', ka = /^7-day keep-alive: (\d+)/.exec(e.title), t = ka ? 'Keep-alive trades' : String(e.title);
+    box.appendChild(row(own ? 'mffu.html' : 'hubs/calendar.html', t, ka ? `${plural(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? 'MFFU rule' : 'Big news, New York time', `${/^To/.test(e.dayWord) ? e.dayWord : `${e.wd}, ${e.md}`}\n${e.at || ''}`));
+  });
+  $('#haUp').hidden = !L.length;
+}
+/* since you last looked: what he saw last time is kept on this phone; only real changes are said, three at most */
+const SEEN = 'oly.home.seen.v1'; let old = null, shown = false;
+try { old = JSON.parse(localStorage.getItem(SEEN) || 'null'); } catch (e) { /* private mode: no comparison */ }
+const seenNow = () => ({ t: Date.now(), acc: Object.fromEntries(((M && M.accounts) || []).filter((a) => num(a.balance) != null).map((a) => [a.name, Math.round(a.balance)])),
+  dec: M && M.decisions ? M.decisions.n : null, ag: AGM && AGM.ok ? AGM.pipeline.waiting : null });
+function diffOf(a, b) {               /* pure: [{ t, s, v, href }] */
+  const out = []; if (!a || !b) return out;
+  Object.keys(b.acc || {}).forEach((k) => { const p = num((a.acc || {})[k]), d = p == null ? 0 : b.acc[k] - p; if (d) out.push({ t: k, s: `Now ${usd0(b.acc[k])}`, v: usd0(d, true), href: 'mffu.html' }); });
+  if (num(a.dec) != null && b.dec > a.dec) out.push({ t: plural(b.dec - a.dec, 'new decision'), s: 'Waiting for your yes or no', v: '', href: '../business/plan.html#decide' });
+  if (num(a.ag) != null && num(b.ag) != null && b.ag !== a.ag) out.push({ t: 'Agency drafts', s: `${b.ag} to OK`, v: (b.ag > a.ag ? '+' : '\u2212') + Math.abs(b.ag - a.ag), href: 'agency.html' });
+  return out.slice(0, 3);
+}
+function changes() {
+  if (shown || !M || !AGM) return; shown = true;
+  const now = seenNow(), L = diffOf(old, now), box = $('#haNewL');
+  L.forEach((r) => { const e = row(r.href, r.t, r.s, r.v); if (r.v && $('em', e) && /\$/.test(r.v)) $('em', e).className = r.v[0] === '+' ? 'hs-good' : 'hs-bad'; box.appendChild(e); });
+  $('#haNew').hidden = !L.length;
+  /* the comparison moves on when he leaves, and only after he had the time to see it */
+  const born = Date.now(); W.addEventListener('pagehide', () => { if (Date.now() - born > 4000) try { localStorage.setItem(SEEN, JSON.stringify(seenNow())); } catch (e) { /* */ } });
+  if (!old) try { localStorage.setItem(SEEN, JSON.stringify(now)); } catch (e) { /* */ }
+}
+
+/* ------------------------------------------------------------------ the pictures: the summit, then ONE tile alive at a time */
+function pictures() {
+  const HS = W.HS, hero = $('#haHero'); if (!HS) return;
+  HS.view($('#haView'), { loop: 'assets/hs-home-a.mp4?v=1' });
+  if (HS.calm) return;
+  const v = D.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; ['muted', 'playsinline', 'webkit-playsinline'].forEach((k) => v.setAttribute(k, '')); v.setAttribute('aria-hidden', 'true');
+  v.addEventListener('playing', () => v.classList.add('is-on'));
+  let cur = '', heroOn = true, t = 0;
+  const drop = () => { if (!cur) return; cur = ''; v.classList.remove('is-on'); v.pause(); v.removeAttribute('src'); v.remove(); };
+  const pick = () => {
+    t = 0; if (heroOn || HS.held() || (navigator.connection && navigator.connection.saveData)) { drop(); return; }
+    const mid = W.innerHeight / 2; let best = '', bd = 1e9;
+    IDS.forEach((id) => { const r = TILES[id].a.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid) + (id === cur ? -30 : 0); if (r.height && r.bottom > 60 && r.top < W.innerHeight - 60 && d < bd) { bd = d; best = id; } });
+    if (best === cur) return; drop(); if (!best) return;
+    cur = best; v.src = 'assets/hs-home-a-' + best + '.mp4?v=' + PIC; $('img', TILES[best].a).after(v); const p = v.play(); if (p && p.catch) p.catch(() => { /* Low Power Mode: the still stays */ });
+  };
+  const soon = () => { clearTimeout(t); t = setTimeout(pick, 160); };
+  new IntersectionObserver((e) => { heroOn = e[e.length - 1].isIntersecting; soon(); }).observe(hero);
+  W.addEventListener('scroll', soon, { passive: true }); D.addEventListener('visibilitychange', soon);
+}
+
+/* ------------------------------------------------------------------ film -> page. The film ends in black on the word OLYMPUS; the page starts there:
+   the same mountain comes back, the word stands where the film wrote it, glides up and is the page's name; then the sentence. */
+function handOver() {
+  let was = false;
+  const start = () => { H.classList.add('ha-dark', 'ha-word', 'ha-rest'); };
+  const land = () => {
+    const h1 = $('#wname'), r = h1.getBoundingClientRect(), w = el('p', 'ha-fly', 'OLYMPUS'); w.setAttribute('aria-hidden', 'true'); D.body.appendChild(w);
+    const done = () => { w.remove(); H.classList.remove('ha-word', 'ha-dark', 'ha-rest'); };
+    if (W.scrollY > 40 || !w.animate) { done(); return; }
+    const one = w.getBoundingClientRect().width, size = 40 * (W.innerWidth * .735 + 0) / (one - 16); w.style.fontSize = size + 'px';
+    const g = w.getBoundingClientRect(), ls = size * .4, x = (W.innerWidth - (g.width - ls)) / 2, y = W.innerHeight * .742 - g.height / 2, k = (r.width - 5.4) / (g.width - ls);
+    const from = `translate(${x}px, ${y}px)`, to = `translate(${r.left}px, ${r.top + r.height / 2 - g.height * k / 2}px) scale(${k})`;
+    H.classList.remove('ha-dark'); setTimeout(() => H.classList.remove('ha-rest'), 760);   /* the word is on its way: the sentence and the page come up under it */
+    const A = w.animate([{ transform: from, opacity: 0 }, { transform: from, opacity: 1, offset: .32, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: to, opacity: 1 }], { duration: 1150, fill: 'both' });
+    A.onfinish = done; A.oncancel = done; setTimeout(done, 1600);
+  };
+  const look = () => { const on = H.classList.contains('forge-on'); if (on && !was) start(); if (!on && was) { if (RM()) H.classList.remove('ha-dark', 'ha-word', 'ha-rest'); else setTimeout(land, 180); } was = on; };
+  look(); new MutationObserver(look).observe(H, { attributes: true, attributeFilter: ['class'] });
+}
+
+/* ------------------------------------------------------------------ find anything */
+const find = $('#wfind'), res = $('#wres');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+function search() {
+  const q = norm(find.value).trim(), was = D.body.classList.contains('ha-searching'); D.body.classList.toggle('ha-searching', !!q); res.textContent = ''; res.hidden = !q; if (!q) return;
+  const words = q.split(/\s+/), hits = [];
+  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hay.includes(w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
+  hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, r.name + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
+  if (!hits.length) res.appendChild(el('p', 'hs-quiet', 'Nothing called "' + find.value.trim() + '". Try a word like chart, payout or tasks.'));
+  if (!was) W.scrollTo({ top: $('.ha-find').getBoundingClientRect().top + W.scrollY - 64, behavior: 'auto' });
+}
+find.addEventListener('input', search);
+find.addEventListener('keydown', (e) => { if (e.key === 'Escape') { find.value = ''; search(); } if (e.key === 'Enter') { const a = $('a', res); if (a) { e.preventDefault(); location.href = a.href; } } });
+
+/* ------------------------------------------------------------------ home-a.html#data = Data's pages, open */
+const fromHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return FOLDS[h] ? h : null; };
+function open(id, quiet) { const d = FOLDS[id]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); }
+const state = () => IDS.find((id) => FOLDS[id] && FOLDS[id].open) || null;
+W.addEventListener('hashchange', () => { const h = fromHash(); if (h) open(h); });
+
+/* a page is fetched ahead on the press */
+const got = new Set();
+D.addEventListener('pointerdown', (e) => {
+  const a = e.target.closest && e.target.closest('.hs a[href]'), u = a ? a.getAttribute('href').split('#')[0] : ''; if (!u || got.has(u) || (navigator.connection && navigator.connection.saveData)) return;
+  got.add(u); try { fetch(u, { priority: 'low' }).catch(() => { got.delete(u); }); } catch (x) { /* it loads on the tap */ }
+}, { passive: true });
+/* Back returns to the same place */
+const KEY = 'oly.home.place';
+W.addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ y: W.scrollY, q: find.value, open: IDS.filter((id) => FOLDS[id] && FOLDS[id].open) })); } catch (e) { /* */ } });
+function restore() {
+  let p = null; try { if (performance.getEntriesByType('navigation')[0].type === 'back_forward') p = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* the top */ }
+  if (!p) return; (p.open || []).forEach((id) => { if (FOLDS[id]) FOLDS[id].open = true; }); if (p.q) { find.value = p.q; search(); } requestAnimationFrame(() => W.scrollTo(0, p.y || 0));
+}
+
+function dateLine() {
+  const e = $('#wdate'); if (!e) return;
+  try {
+    const d = new Date();
+    const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric' }).format(d);
+    const t = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(d);
+    e.textContent = day + ' \u00b7 ' + t + ' New York';
+  } catch (err) { e.textContent = ''; }
+}
+
+
+/* ------------------------------------------------------------------ data */
+function onData(m) { if (!m || typeof m !== 'object' || !m.pc) return; M = m; TASKS = plannerTasks(); render(); }
+W.addEventListener('ren:data', (e) => onData(e.detail));
+W.addEventListener('storage', (e) => { if (e.key === 'ren.planner.tasks' || e.key === 'ren.personal.home') { TASKS = plannerTasks(); render(); } });
+let agT = 0;
+async function loadAgency() {
+  agT = Date.now();
+  let doc = null, failed = false;
+  try {
+    const c = typeof AbortController === 'function' ? new AbortController() : null, tm = c ? setTimeout(() => c.abort(), 12000) : 0;
+    const r = await fetch('agency_bot.json?t=' + Math.floor(Date.now() / 600000), { cache: 'no-cache', ...(c ? { signal: c.signal } : {}) });
+    clearTimeout(tm);
+    doc = r.ok ? await r.json() : null;
+  } catch (e) { failed = true; }
+  try { AGM = failed ? { ok: false } : AG.buildModel(doc); } catch (e) { AGM = { ok: false }; }
+  render();
+}
+
+async function loadBars() { try { const r = await fetch('../nq/dataroom.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { BARS = await r.json(); render(); } } catch (e) { /* the tile says the hubs */ } }
+D.addEventListener('visibilitychange', () => { if (D.hidden) return; dateLine(); TASKS = plannerTasks(); render(); if (Date.now() - agT > 10 * 60 * 1000) loadAgency(); });
+setInterval(() => { if (!D.hidden) { dateLine(); render(); } }, 30000);
+
+function start() {
+  build(); dateLine(); render(); handOver(); pictures();
+  setTimeout(() => { slow = true; if (!M) render(); }, 12000);
+  try { const m0 = REN().last && REN().last.m; if (m0) onData(m0); } catch (e) { /* the first 'ren:data' draws it */ }
+  loadAgency(); loadBars(); const h = fromHash(); if (h) open(h, true); restore();
+}
+if (W.OLY_ROOMS && W.HS) start(); else if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
+
+W.WALLET = {
+  ready: () => !!M, ids: IDS.slice(), open: (id) => open(id), close: () => { IDS.forEach((id) => { if (FOLDS[id]) FOLDS[id].open = false; }); }, state,
+  card: (id) => { const b = bandOf(id); return { live: b.live, n: b.n, l: b.l, sub: b.sub, dot: dotLevel(id), fact: factOf(id), href: META[id] && META[id].href }; },
+  diffOf, sayLine,
+};
