@@ -241,6 +241,10 @@ def shut_hours():
     check("e. closed_s: Fri 21:00 -> Sun 09:30 ET all shut (36.5 h); a Mon -> Tue weekday 0; Fri 16:00 -> Mon 09:00 counts 49 h",
           abs(sat - 36.5 * 3600) < 1 and wk == 0 and abs(full - 49 * 3600) < 1, (sat / 3600, wk, full / 3600))
     check("e. closed_s: Christmas Fri Dec 25 is shut all day (24 h) and runs into the weekend close", xmas >= 24 * 3600, xmas / 3600)
+    eve = TC.closed_s(ts(2026, 12, 24, 9, 0), ts(2026, 12, 25, 9, 31))        # Christmas Eve halts 13:15 and never reopens: 20 h 16 min
+    half = TC.closed_s(ts(2027, 1, 18, 9, 0), ts(2027, 1, 19, 9, 0))          # MLK Monday: 13:00 -> 18:00 = 5 h
+    check("e. closed_s (finder 12-25): the half day counts from its halt (Christmas Eve 13:15 on), an MLK Monday 5 h",
+          abs(eve - (20 * 3600 + 16 * 60)) < 1 and abs(half - 5 * 3600) < 1, (eve / 3600, half / 3600))
     check("e. the session feeds that get the shut hours: home.json, data.json, nq/brief.json, edge.json (not the PC report)",
           set(TC.SESSION_FEEDS) == {"home.json", "data.json", "nq/brief.json", "edge.json"} and "pc" not in TC.SESSION_FEEDS, TC.SESSION_FEEDS)
 

@@ -1,0 +1,28 @@
+# The PC tools on a real Windows (scripts/big_clean.ps1, scripts/desk/): installs real programs, plants traps, presses the buttons, checks what
+# is gone and what stayed. Only for branches with "bigclean" in the name; every job leaves its pictures and log on the branch lab-<job>.
+name: pc-tools-test
+on:
+  push:
+    branches: ['night-*bigclean*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [big_clean, big_clean_gui, desk]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: test
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\win_harness\${{ matrix.lab }}_lab.ps1
+      - name: keep the result
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/o && cp -r lab_out/. /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q && git checkout -q -b lab && git add -A && git -c user.name=lab -c user.email=noreply@github.com commit -q --allow-empty -m "lab result" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lab:lab-${{ matrix.lab }}

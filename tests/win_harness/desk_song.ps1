@@ -1,0 +1,5 @@
+# A pretend song for desk_lab.ps1: plays a Windows sound in a loop with a title and an artist, as Spotify does.
+$null = [Windows.Media.Playback.MediaPlayer, Windows.Media.Playback, ContentType = WindowsRuntime]; $null = [Windows.Media.Core.MediaSource, Windows.Media.Core, ContentType = WindowsRuntime]; $null = [Windows.Media.SystemMediaTransportControls, Windows.Media, ContentType = WindowsRuntime]
+$p = New-Object Windows.Media.Playback.MediaPlayer; $p.CommandManager.IsEnabled = $false; $t = $p.SystemMediaTransportControls; $t.IsEnabled = $true; $t.IsPlayEnabled = $true; $t.IsPauseEnabled = $true
+$t.DisplayUpdater.Type = 'Music'; $t.DisplayUpdater.MusicProperties.Title = 'A very long song title to see it cut'; $t.DisplayUpdater.MusicProperties.Artist = 'The test band'; $t.DisplayUpdater.Update()
+$p.IsLoopingEnabled = $true; $p.Source = [Windows.Media.Core.MediaSource]::CreateFromUri((New-Object Uri 'file:///C:/Windows/Media/Ring05.wav')); $p.Play(); $t.PlaybackStatus = 'Playing'; 'playing'; Start-Sleep 60

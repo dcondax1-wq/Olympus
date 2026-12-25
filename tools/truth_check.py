@@ -123,8 +123,8 @@ def vault_age(now: float, days_dir: str = VAULT_DAYS) -> tuple:
 
 
 def closed_s(t0: float, t1: float) -> float:
-    """Seconds of [t0, t1] (unix) when the CME is shut: the weekend (Fri 17:00 -> Sun 18:00 ET) and full-closure holidays (whole ET
-    day, engine/cme_calendar). A session feed cannot move then, so these hours never count toward its age. Never raises."""
+    """Seconds of [t0, t1] (unix) when the CME is shut: the weekend (Fri 17:00 -> Sun 18:00 ET), full-closure holidays (from 18:00 the
+    evening before) and a half day's afternoon (halt -> 18:00), all by engine/cme_calendar. A session feed cannot move then, so these hours never count toward its age. Never raises."""
     try:
         from zoneinfo import ZoneInfo
         et = ZoneInfo("America/New_York")
@@ -140,9 +140,13 @@ def closed_s(t0: float, t1: float) -> float:
                               dt.datetime.combine(d + dt.timedelta(days=2), dt.time(18, 0), et).timestamp()))
             if d.weekday() < 5 and _cme is not None:
                 try:
-                    if _cme.full_closure(d):
-                        spans.append((dt.datetime.combine(d, dt.time(0, 0), et).timestamp(),
+                    if _cme.full_closure(d):          # the trading date starts at 18:00 the evening before
+                        spans.append((dt.datetime.combine(d - dt.timedelta(days=1), dt.time(18, 0), et).timestamp(),
                                       dt.datetime.combine(d + dt.timedelta(days=1), dt.time(0, 0), et).timestamp()))
+                    ec = _cme.early_close(d)          # a half day (Christmas Eve 13:15): shut from the halt to 18:00
+                    if ec is not None:
+                        spans.append((dt.datetime.combine(d, dt.time(ec // 60, ec % 60), et).timestamp(),
+                                      dt.datetime.combine(d, dt.time(18, 0), et).timestamp()))
                 except Exception:  # noqa: BLE001
                     pass
             d += dt.timedelta(days=1)

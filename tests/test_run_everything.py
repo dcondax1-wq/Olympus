@@ -128,6 +128,24 @@ def test_cases():
           any("ATLAS 25K is on but not armed" in i for i in ru["issues"]) and not ru["green"], ru["issues"])
     check("f. a hidden bot's key never becomes an account row", all(a["key"] != "hiddenbot" for a in r["accounts"]), r["accounts"])
 
+    # finder 12-25: the stopped bot's post had only lit + atlas in "ar"; the Rapid EOD 25K (same last day) was missing from the checklist
+    m = copy.deepcopy(d)
+    m["ar"] = {"lit": [0, 0], "atlas": [0, 0]}
+    m["k7"] = {"a": [{"id": i, "nm": i, "lf": "2026-12-21", "base": "fill", "hard": "2026-12-28", "left": 3, "act": "2026-12-28", "on": True,
+                      "lvl": "warn"} for i in ("atlas", "rapid", "b25k_2", "mffu50k_eval", "rapid2", "hiddenbot")]}
+    rm = run(m)
+    check("f. every account with a 7-day clock has a row even when the post's bots leave it out (each once, no hidden bot)",
+          [a["key"] for a in rm["accounts"]] == ["lit", "b25k_2", "atlas", "rapid", "rapid2"] and all(a["clock"] for a in rm["accounts"]), rm["accounts"])
+    m["pc"] = {**(m.get("pc") or {}), "running": True}
+    m["reporter"] = {**(m.get("reporter") or {}), "problems": [], "server": True, "nt": True, "nc": 5}
+    ro = run(m)
+    check("f. the bot is ON without an account that has a clock: named, never ALL GREEN",
+          any("Rapid EOD 25K: the bot is on without this account" in i for i in ro["issues"]) and not ro["green"], ro["issues"])
+    m["reporter"]["problems"], m["pc"]["running"] = ["bot_stopped"], False
+    rs = run(m)
+    check("f. a stopped bot does not repeat it per account (one click turns them all on)",
+          not any("without this account" in i for i in rs["issues"]) and rs["next"] == R.CLICK["start"], rs["issues"])
+
     # 2026-12-20: the PC sat on 12-15 code (655 commits) and that code counts NinjaTrader's Simulation connection for 'Connect
     # on startup' (the owner's NinjaTrader has no Configure for it): old code = no autostart ask, one UPDATE.bat click instead
     a = copy.deepcopy(d)
