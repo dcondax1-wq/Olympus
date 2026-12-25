@@ -1,0 +1,9008 @@
+{
+"flow": {
+"r01/c01": {
+"p": 46,
+"act": "pass",
+"why": "Strong high-volume selloff at session low, but stretched from VWAP"
+},
+"r01/c02": {
+"p": 50,
+"act": "pass",
+"why": "Balanced near VWAP, sellers failed to extend low"
+},
+"r01/c03": {
+"p": 42,
+"act": "short",
+"why": "Trend day down, heavy selling closes near new low"
+},
+"r01/c04": {
+"p": 49,
+"act": "pass",
+"why": "Basing with buying, but rejected at +67 below VWAP"
+},
+"r01/c05": {
+"p": 54,
+"act": "pass",
+"why": "Sellers absorbed at -100, quick reclaim, holding above VWAP"
+},
+"r01/c06": {
+"p": 45,
+"act": "pass",
+"why": "Fading below VWAP with steady selling, light volume"
+},
+"r01/c07": {
+"p": 55,
+"act": "pass",
+"why": "Steady recovery from low, reclaimed VWAP with volume"
+},
+"r01/c08": {
+"p": 51,
+"act": "pass",
+"why": "Bounce from higher low inside balanced range"
+},
+"r01/c09": {
+"p": 50,
+"act": "pass",
+"why": "Buying absorbed below VWAP, yet recovering from -126 low"
+},
+"r01/c10": {
+"p": 47,
+"act": "pass",
+"why": "Breakout spike fully faded, trapped buyers above, some dip buying"
+},
+"r01/c11": {
+"p": 45,
+"act": "pass",
+"why": "Drifting lower with persistent selling below VWAP"
+},
+"r01/c12": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, quiet consolidation under high"
+},
+"r01/c13": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs and aggressive selling, still above VWAP"
+},
+"r01/c14": {
+"p": 46,
+"act": "pass",
+"why": "Huge failed breakout reversal, but sitting at VWAP support"
+},
+"r01/c15": {
+"p": 50,
+"act": "pass",
+"why": "Uptrend stalling under prior high, buyers absorbed"
+},
+"r01/c16": {
+"p": 49,
+"act": "pass",
+"why": "Base forming with buying, still below VWAP"
+},
+"r01/c17": {
+"p": 50,
+"act": "pass",
+"why": "Back at VWAP after V recovery, sellers at +30"
+},
+"r01/c18": {
+"p": 51,
+"act": "pass",
+"why": "Sideways above VWAP, no imbalance"
+},
+"r01/c19": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows, but rejected near +50 below VWAP"
+},
+"r01/c20": {
+"p": 50,
+"act": "pass",
+"why": "Choppy balance, dips bought but below VWAP"
+},
+"r01/c21": {
+"p": 45,
+"act": "pass",
+"why": "Failed breakout, heavy volume selling below VWAP"
+},
+"r01/c22": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs below VWAP, buying absorbed near range low"
+},
+"r01/c23": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend to new high, but rejected on heavy volume"
+},
+"r01/c24": {
+"p": 49,
+"act": "pass",
+"why": "Tight balance below VWAP, no clear pressure"
+},
+"r01/c25": {
+"p": 47,
+"act": "pass",
+"why": "Range break lower sold, but low absorbed and bounced"
+},
+"r01/c26": {
+"p": 50,
+"act": "pass",
+"why": "Bouncing from low with buying, still below VWAP"
+},
+"r01/c27": {
+"p": 54,
+"act": "pass",
+"why": "Strong high-volume uptrend, some stalling near high"
+},
+"r01/c28": {
+"p": 49,
+"act": "pass",
+"why": "Uptrend pulling back, momentum faded, above VWAP"
+},
+"r01/c29": {
+"p": 52,
+"act": "pass",
+"why": "Pullback above VWAP bought, selling absorbed at -20"
+},
+"r01/c30": {
+"p": 50,
+"act": "pass",
+"why": "Flush recovered, now quiet just below VWAP"
+},
+"r02/c01": {
+"p": 47,
+"act": "pass",
+"why": "Steady fade from high, but buyers appear near prior low"
+},
+"r02/c02": {
+"p": 46,
+"act": "pass",
+"why": "High volume break lower, weak bounce so far"
+},
+"r02/c03": {
+"p": 51,
+"act": "pass",
+"why": "Slow recovery stalling below VWAP, balanced flow"
+},
+"r02/c04": {
+"p": 53,
+"act": "pass",
+"why": "Strong buying bar off higher low, back above VWAP"
+},
+"r02/c05": {
+"p": 45,
+"act": "pass",
+"why": "Range broke down on volume, bounce failed"
+},
+"r02/c06": {
+"p": 47,
+"act": "pass",
+"why": "Heavy volume selloff, now pausing with slight buying"
+},
+"r02/c07": {
+"p": 50,
+"act": "pass",
+"why": "Higher lows but buying makes little progress below VWAP"
+},
+"r02/c08": {
+"p": 44,
+"act": "pass",
+"why": "High volume break lower with persistent net selling"
+},
+"r02/c09": {
+"p": 50,
+"act": "pass",
+"why": "Uptrend intact but fresh selling from the high"
+},
+"r02/c10": {
+"p": 54,
+"act": "pass",
+"why": "Tight consolidation near high after strong recovery"
+},
+"r02/c11": {
+"p": 45,
+"act": "pass",
+"why": "Failed high, heavy selling, weak bounce"
+},
+"r02/c12": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows, reclaimed VWAP with buyers"
+},
+"r02/c13": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend but rejected at session high"
+},
+"r02/c14": {
+"p": 53,
+"act": "pass",
+"why": "Buyers absorbed the dip and drove a reversal"
+},
+"r02/c15": {
+"p": 49,
+"act": "pass",
+"why": "Small bounce in a downtrend, stalling at VWAP"
+},
+"r02/c16": {
+"p": 52,
+"act": "pass",
+"why": "Selling absorbed, lows holding, still below VWAP"
+},
+"r02/c17": {
+"p": 50,
+"act": "pass",
+"why": "Recovery from lows but rejected twice near +70"
+},
+"r02/c18": {
+"p": 47,
+"act": "pass",
+"why": "Lower highs with sellers on the bounce"
+},
+"r02/c19": {
+"p": 47,
+"act": "pass",
+"why": "Aggressive buying rejected at +50 below VWAP"
+},
+"r02/c20": {
+"p": 45,
+"act": "pass",
+"why": "Lower highs, sellers hit the last push"
+},
+"r02/c21": {
+"p": 53,
+"act": "pass",
+"why": "Strong uptrend pulling back after new high"
+},
+"r02/c22": {
+"p": 55,
+"act": "long",
+"why": "Heavy sustained buying, higher lows, above VWAP"
+},
+"r02/c23": {
+"p": 50,
+"act": "pass",
+"why": "Quiet balance near busiest price, mild buying"
+},
+"r02/c24": {
+"p": 46,
+"act": "pass",
+"why": "Topped out, lost VWAP, weak bounces"
+},
+"r02/c25": {
+"p": 48,
+"act": "pass",
+"why": "Persistent selling but price holding, quiet"
+},
+"r02/c26": {
+"p": 47,
+"act": "pass",
+"why": "Bounce failed below VWAP with selling"
+},
+"r02/c27": {
+"p": 43,
+"act": "short",
+"why": "High volume break lower with large sellers"
+},
+"r02/c28": {
+"p": 51,
+"act": "pass",
+"why": "Pullback inside a recovery, flow balanced"
+},
+"r02/c29": {
+"p": 45,
+"act": "pass",
+"why": "Rejected at high, large sellers accelerating down"
+},
+"r02/c30": {
+"p": 49,
+"act": "pass",
+"why": "Sharp drop then quiet bounce to VWAP"
+},
+"r03/c01": {
+"p": 48,
+"act": "pass",
+"why": "Volume spike up was rejected at +75, mid-range"
+},
+"r03/c02": {
+"p": 53,
+"act": "pass",
+"why": "Deep dip bought back, but delta flat"
+},
+"r03/c03": {
+"p": 49,
+"act": "pass",
+"why": "Balanced chop below VWAP, no clear flow"
+},
+"r03/c04": {
+"p": 47,
+"act": "pass",
+"why": "Persistent selling, price holding in a range"
+},
+"r03/c05": {
+"p": 53,
+"act": "pass",
+"why": "Selloff absorbed at lows, buyers returned, now under VWAP"
+},
+"r03/c06": {
+"p": 48,
+"act": "pass",
+"why": "Mid-range, buyers fading near +20 to +40"
+},
+"r03/c07": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend pausing at session high, balanced delta"
+},
+"r03/c08": {
+"p": 49,
+"act": "pass",
+"why": "Buying after selloff gets little price progress"
+},
+"r03/c09": {
+"p": 55,
+"act": "pass",
+"why": "Higher lows pressing the highs above VWAP"
+},
+"r03/c10": {
+"p": 47,
+"act": "pass",
+"why": "Lower push from highs, recent support lost"
+},
+"r03/c11": {
+"p": 54,
+"act": "pass",
+"why": "Recovery above VWAP, dips absorbed at -20"
+},
+"r03/c12": {
+"p": 50,
+"act": "pass",
+"why": "Pullback in rebound, mixed flow above VWAP"
+},
+"r03/c13": {
+"p": 54,
+"act": "pass",
+"why": "Buyers pressing prior day high, resistance still active"
+},
+"r03/c14": {
+"p": 54,
+"act": "pass",
+"why": "Flush recovered on volume, back near VWAP"
+},
+"r03/c15": {
+"p": 51,
+"act": "pass",
+"why": "Higher low, but range-bound and neutral flow"
+},
+"r03/c16": {
+"p": 56,
+"act": "long",
+"why": "Strong aggressive buying reversal through VWAP with volume"
+},
+"r03/c17": {
+"p": 56,
+"act": "long",
+"why": "Sweep of lows then high-volume breakout with buying"
+},
+"r03/c18": {
+"p": 46,
+"act": "pass",
+"why": "High-volume breakdown under prior low, weak bounce"
+},
+"r03/c19": {
+"p": 51,
+"act": "pass",
+"why": "Quiet base with small buying, below VWAP"
+},
+"r03/c20": {
+"p": 46,
+"act": "pass",
+"why": "Steady downtrend below VWAP, weak bounces"
+},
+"r03/c21": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery above VWAP on positive delta"
+},
+"r03/c22": {
+"p": 50,
+"act": "pass",
+"why": "Recovery meets selling at +30, mixed"
+},
+"r03/c23": {
+"p": 44,
+"act": "short",
+"why": "Heavy large selling, bounce rejected, at session low"
+},
+"r03/c24": {
+"p": 44,
+"act": "short",
+"why": "Persistent downtrend making new lows, no absorption"
+},
+"r03/c25": {
+"p": 52,
+"act": "pass",
+"why": "Breakout holding just under session and prior highs"
+},
+"r03/c26": {
+"p": 45,
+"act": "pass",
+"why": "High-volume breakdown, lows holding only for now"
+},
+"r03/c27": {
+"p": 48,
+"act": "pass",
+"why": "Sellers returned after a push, mid-range below VWAP"
+},
+"r03/c28": {
+"p": 51,
+"act": "pass",
+"why": "High-volume push above VWAP faded, flat delta"
+},
+"r03/c29": {
+"p": 49,
+"act": "pass",
+"why": "Rally rejected at +80, back near VWAP"
+},
+"r03/c30": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, lost VWAP, sellers in control"
+},
+"r04/c01": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend with heavy selling, but nearing session low support"
+},
+"r04/c02": {
+"p": 54,
+"act": "pass",
+"why": "Recovered from low, buyers steady, holding above VWAP"
+},
+"r04/c03": {
+"p": 46,
+"act": "pass",
+"why": "Persistent selling, small bounce after heavy volume at lows"
+},
+"r04/c04": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range at VWAP, recovery fading"
+},
+"r04/c05": {
+"p": 45,
+"act": "pass",
+"why": "Below VWAP on heavy volume, lows stabilising"
+},
+"r04/c06": {
+"p": 43,
+"act": "pass",
+"why": "Steady decline after open, sellers hit bounce, at lows"
+},
+"r04/c07": {
+"p": 51,
+"act": "pass",
+"why": "Holding breakout above VWAP but sellers absorbed the push"
+},
+"r04/c08": {
+"p": 43,
+"act": "pass",
+"why": "Strong downtrend at lows, dip buyers trapped"
+},
+"r04/c09": {
+"p": 48,
+"act": "pass",
+"why": "Basing after selloff, still under VWAP"
+},
+"r04/c10": {
+"p": 49,
+"act": "pass",
+"why": "Bounce from low stalling under VWAP"
+},
+"r04/c11": {
+"p": 44,
+"act": "pass",
+"why": "Large net selling, weak bounce, though above VWAP"
+},
+"r04/c12": {
+"p": 57,
+"act": "pass",
+"why": "Selling climax absorbed, strong buying reversal"
+},
+"r04/c13": {
+"p": 49,
+"act": "pass",
+"why": "Uptrend, but breakout to highs rejected with strong selling"
+},
+"r04/c14": {
+"p": 54,
+"act": "pass",
+"why": "Strong trend day consolidating near high"
+},
+"r04/c15": {
+"p": 46,
+"act": "pass",
+"why": "Lost range, weak bounces below VWAP"
+},
+"r04/c16": {
+"p": 50,
+"act": "pass",
+"why": "Base above low, big buying but no follow-through"
+},
+"r04/c17": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows, buyers in control above VWAP"
+},
+"r04/c18": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend stalled near highs, pullback holding"
+},
+"r04/c19": {
+"p": 54,
+"act": "pass",
+"why": "Opening low held, breaking above range and VWAP"
+},
+"r04/c20": {
+"p": 52,
+"act": "pass",
+"why": "Pullback after strong buying breakout, above VWAP"
+},
+"r04/c21": {
+"p": 51,
+"act": "pass",
+"why": "Choppy open, higher closes but rejected at highs"
+},
+"r04/c22": {
+"p": 48,
+"act": "pass",
+"why": "Uptrend but high breakout fully rejected, buyers trapped"
+},
+"r04/c23": {
+"p": 51,
+"act": "pass",
+"why": "Bounce from selloff, reclaiming VWAP"
+},
+"r04/c24": {
+"p": 54,
+"act": "pass",
+"why": "Strong persistent buying, higher lows off base"
+},
+"r04/c25": {
+"p": 53,
+"act": "pass",
+"why": "Higher low, large buyers lifting, still below VWAP"
+},
+"r04/c26": {
+"p": 48,
+"act": "pass",
+"why": "Mid-range at VWAP, last buying not followed"
+},
+"r04/c27": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend holding near session high"
+},
+"r04/c28": {
+"p": 50,
+"act": "pass",
+"why": "Buyers absorb lows but trend is below VWAP"
+},
+"r04/c29": {
+"p": 48,
+"act": "pass",
+"why": "Rejected twice near highs, balanced volume at VWAP"
+},
+"r04/c30": {
+"p": 51,
+"act": "pass",
+"why": "Higher low above VWAP, light volume"
+},
+"r05/c01": {
+"p": 49,
+"act": "pass",
+"why": "Balanced range near session low, below VWAP, no edge"
+},
+"r05/c02": {
+"p": 42,
+"act": "short",
+"why": "Lower highs, persistent selling, below VWAP, cumulative delta rolling over"
+},
+"r05/c03": {
+"p": 53,
+"act": "pass",
+"why": "Breakout holding above PDH, but momentum stalling"
+},
+"r05/c04": {
+"p": 50,
+"act": "pass",
+"why": "Pullback in uptrend, flow neutral"
+},
+"r05/c05": {
+"p": 49,
+"act": "pass",
+"why": "Low held, but sellers hit the bounce"
+},
+"r05/c06": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery with higher lows on light volume"
+},
+"r05/c07": {
+"p": 57,
+"act": "long",
+"why": "Heavy volume flush absorbed, strong buying off the low"
+},
+"r05/c08": {
+"p": 46,
+"act": "pass",
+"why": "Bounce failed at +50 with selling delta"
+},
+"r05/c09": {
+"p": 54,
+"act": "pass",
+"why": "Grinding uptrend at highs, volume fading"
+},
+"r05/c10": {
+"p": 51,
+"act": "pass",
+"why": "Strong trend but heavy volume stalling at highs"
+},
+"r05/c11": {
+"p": 52,
+"act": "pass",
+"why": "Pullback in uptrend bouncing with mild buying"
+},
+"r05/c12": {
+"p": 50,
+"act": "pass",
+"why": "Quiet balance around VWAP"
+},
+"r05/c13": {
+"p": 44,
+"act": "short",
+"why": "High volume selloff closing at session lows"
+},
+"r05/c14": {
+"p": 51,
+"act": "pass",
+"why": "Buying above VWAP but rejected at +49"
+},
+"r05/c15": {
+"p": 50,
+"act": "pass",
+"why": "Lower highs, though selling absorbed at -50"
+},
+"r05/c16": {
+"p": 56,
+"act": "long",
+"why": "Steady recovery with positive delta reaching VWAP"
+},
+"r05/c17": {
+"p": 49,
+"act": "pass",
+"why": "Near session low, support absorbing but weak bounce"
+},
+"r05/c18": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend, buying delta not lifting price"
+},
+"r05/c19": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows above VWAP, offers absorbing near +45"
+},
+"r05/c20": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend from lows, sharp rejection at +59"
+},
+"r05/c21": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend with heavy selling, some absorption at lows"
+},
+"r05/c22": {
+"p": 48,
+"act": "pass",
+"why": "Broke short range low, day trend still up"
+},
+"r05/c23": {
+"p": 49,
+"act": "pass",
+"why": "Big buying absorbed at +84, higher lows remain"
+},
+"r05/c24": {
+"p": 45,
+"act": "pass",
+"why": "Persistent downtrend pinned at lows, weak bounces"
+},
+"r05/c25": {
+"p": 51,
+"act": "pass",
+"why": "Bounce off lows from fading selling, below VWAP"
+},
+"r05/c26": {
+"p": 49,
+"act": "pass",
+"why": "Range under VWAP, mixed flow"
+},
+"r05/c27": {
+"p": 55,
+"act": "pass",
+"why": "Explosive buying breakout holding, two-way at highs"
+},
+"r05/c28": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, sellers active, support at zero"
+},
+"r05/c29": {
+"p": 48,
+"act": "pass",
+"why": "Drifting lower highs, quiet flow above VWAP"
+},
+"r05/c30": {
+"p": 50,
+"act": "pass",
+"why": "Selloff finding buyers near lows, trend still down"
+},
+"r06/c01": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, sellers active, but range-bound"
+},
+"r06/c02": {
+"p": 52,
+"act": "pass",
+"why": "Strong buying delta but price stalls near VWAP"
+},
+"r06/c03": {
+"p": 43,
+"act": "short",
+"why": "Steady downtrend from high, persistent negative delta, below VWAP"
+},
+"r06/c04": {
+"p": 46,
+"act": "pass",
+"why": "Fading below VWAP, weak bounces, near session low"
+},
+"r06/c05": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend pullback holding zero, but sellers hitting bids"
+},
+"r06/c06": {
+"p": 56,
+"act": "long",
+"why": "Steady uptrend, positive delta, dips bought at the high"
+},
+"r06/c07": {
+"p": 56,
+"act": "long",
+"why": "New session high on rising volume and buying delta"
+},
+"r06/c08": {
+"p": 48,
+"act": "pass",
+"why": "Quiet drift lower after spike, no edge"
+},
+"r06/c09": {
+"p": 43,
+"act": "short",
+"why": "Failed breakout, heavy volume reversal through range low"
+},
+"r06/c10": {
+"p": 50,
+"act": "pass",
+"why": "Sellers absorbed near low, but trend is weak"
+},
+"r06/c11": {
+"p": 52,
+"act": "pass",
+"why": "Recovery off low stalling below VWAP"
+},
+"r06/c12": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend below VWAP, failed bounce"
+},
+"r06/c13": {
+"p": 56,
+"act": "long",
+"why": "Strong buying delta, breaking up through VWAP"
+},
+"r06/c14": {
+"p": 48,
+"act": "pass",
+"why": "Breakout fully reversed, now balanced at VWAP"
+},
+"r06/c15": {
+"p": 47,
+"act": "pass",
+"why": "Steady fade from high, still above VWAP"
+},
+"r06/c16": {
+"p": 49,
+"act": "pass",
+"why": "Slow downtrend, small bounce at VWAP"
+},
+"r06/c17": {
+"p": 49,
+"act": "pass",
+"why": "Bounce after sharp drop, flat delta below VWAP"
+},
+"r06/c18": {
+"p": 44,
+"act": "short",
+"why": "Relentless trend down, new low with selling"
+},
+"r06/c19": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP after rally, mid-range"
+},
+"r06/c20": {
+"p": 54,
+"act": "pass",
+"why": "Base with rising delta, breaking upper edge"
+},
+"r06/c21": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend pullback held, above VWAP"
+},
+"r06/c22": {
+"p": 48,
+"act": "pass",
+"why": "Failed breakout, but bounced from flush"
+},
+"r06/c23": {
+"p": 51,
+"act": "pass",
+"why": "Balanced around VWAP, slight upward drift"
+},
+"r06/c24": {
+"p": 47,
+"act": "pass",
+"why": "Heavy selloff, buyers appearing near low"
+},
+"r06/c25": {
+"p": 48,
+"act": "pass",
+"why": "Rejected at 100, selling back into range"
+},
+"r06/c26": {
+"p": 52,
+"act": "pass",
+"why": "Holding gains after rally, tight balance"
+},
+"r06/c27": {
+"p": 51,
+"act": "pass",
+"why": "Reversal off low, choppy balance below VWAP"
+},
+"r06/c28": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend, sellers slowing near session low"
+},
+"r06/c29": {
+"p": 52,
+"act": "pass",
+"why": "Recovered from flush, above VWAP, balanced"
+},
+"r06/c30": {
+"p": 51,
+"act": "pass",
+"why": "Middle of range, slight buying"
+},
+"r07/c01": {
+"p": 52,
+"act": "pass",
+"why": "Spike to PDH rejected, but dip bought above VWAP"
+},
+"r07/c02": {
+"p": 46,
+"act": "pass",
+"why": "Weak bounce after heavy selling, below VWAP"
+},
+"r07/c03": {
+"p": 43,
+"act": "pass",
+"why": "Failed bounce, high volume selling under VWAP"
+},
+"r07/c04": {
+"p": 51,
+"act": "pass",
+"why": "Balanced above VWAP, no edge"
+},
+"r07/c05": {
+"p": 55,
+"act": "pass",
+"why": "Strong recovery from pullback low, buyers active"
+},
+"r07/c06": {
+"p": 53,
+"act": "pass",
+"why": "Recovered the drop, but stalling near the high"
+},
+"r07/c07": {
+"p": 55,
+"act": "pass",
+"why": "Strong trend to new high with rising positive delta"
+},
+"r07/c08": {
+"p": 51,
+"act": "pass",
+"why": "Bounce off lows, still below VWAP"
+},
+"r07/c09": {
+"p": 50,
+"act": "pass",
+"why": "Range around VWAP"
+},
+"r07/c10": {
+"p": 46,
+"act": "pass",
+"why": "Steady drift down, closing near session low"
+},
+"r07/c11": {
+"p": 45,
+"act": "pass",
+"why": "Persistent selling below VWAP, weak bounces"
+},
+"r07/c12": {
+"p": 55,
+"act": "pass",
+"why": "Buyers returning with strong delta after higher low"
+},
+"r07/c13": {
+"p": 49,
+"act": "pass",
+"why": "Buying absorbed near lows, sharp rejection of highs"
+},
+"r07/c14": {
+"p": 48,
+"act": "pass",
+"why": "Heavy selling but price holds; mixed"
+},
+"r07/c15": {
+"p": 53,
+"act": "pass",
+"why": "Holding gains above VWAP after impulse up"
+},
+"r07/c16": {
+"p": 47,
+"act": "pass",
+"why": "Sellers dominant below VWAP, though lows hold"
+},
+"r07/c17": {
+"p": 46,
+"act": "pass",
+"why": "Buying absorbed while price trends down"
+},
+"r07/c18": {
+"p": 52,
+"act": "pass",
+"why": "Holding near highs under heavy two-way volume"
+},
+"r07/c19": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows with steady buying toward VWAP"
+},
+"r07/c20": {
+"p": 46,
+"act": "pass",
+"why": "Pop sold hard, below VWAP with negative delta"
+},
+"r07/c21": {
+"p": 46,
+"act": "pass",
+"why": "Steady downtrend below VWAP, little buying"
+},
+"r07/c22": {
+"p": 51,
+"act": "pass",
+"why": "Balanced at VWAP"
+},
+"r07/c23": {
+"p": 49,
+"act": "pass",
+"why": "Drifting lower in balance after big rally"
+},
+"r07/c24": {
+"p": 49,
+"act": "pass",
+"why": "Lower highs, but still well above VWAP"
+},
+"r07/c25": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend pullback, buyers returning late"
+},
+"r07/c26": {
+"p": 50,
+"act": "pass",
+"why": "Uptrend consolidation, buyers and sellers mixed"
+},
+"r07/c27": {
+"p": 46,
+"act": "pass",
+"why": "Rolled over from lower high, sellers in control"
+},
+"r07/c28": {
+"p": 56,
+"act": "long",
+"why": "Large-buyer breakout, pullback holding above base"
+},
+"r07/c29": {
+"p": 51,
+"act": "pass",
+"why": "Lows held, but push up was sold"
+},
+"r07/c30": {
+"p": 55,
+"act": "pass",
+"why": "Flush to new low absorbed and rejected"
+},
+"r08/c01": {
+"p": 52,
+"act": "pass",
+"why": "Base above the low, buyers lifting, but below VWAP"
+},
+"r08/c02": {
+"p": 56,
+"act": "pass",
+"why": "Higher lows and new high, but offer absorbing at the top"
+},
+"r08/c03": {
+"p": 56,
+"act": "pass",
+"why": "Strong V reversal to new high, somewhat extended"
+},
+"r08/c04": {
+"p": 50,
+"act": "pass",
+"why": "Balanced around VWAP, selling absorbed"
+},
+"r08/c05": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs after rally, dip bought, no edge"
+},
+"r08/c06": {
+"p": 50,
+"act": "pass",
+"why": "Tight balance below VWAP with flat delta"
+},
+"r08/c07": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend stalling at lows, mild positive delta"
+},
+"r08/c08": {
+"p": 50,
+"act": "pass",
+"why": "Range recovery into selling, above VWAP"
+},
+"r08/c09": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend holding near high, momentum slowing"
+},
+"r08/c10": {
+"p": 58,
+"act": "long",
+"why": "Persistent one-way trend on heavy volume, new highs"
+},
+"r08/c11": {
+"p": 55,
+"act": "pass",
+"why": "Steady buying uptrend, pausing under session high"
+},
+"r08/c12": {
+"p": 47,
+"act": "pass",
+"why": "Weak base after selloff, well below VWAP"
+},
+"r08/c13": {
+"p": 55,
+"act": "pass",
+"why": "Higher lows pressing against session high"
+},
+"r08/c14": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend consolidating near the high"
+},
+"r08/c15": {
+"p": 53,
+"act": "pass",
+"why": "Steady uptrend, but buying absorbed near high"
+},
+"r08/c16": {
+"p": 51,
+"act": "pass",
+"why": "Flush absorbed and bounced, still below VWAP"
+},
+"r08/c17": {
+"p": 46,
+"act": "pass",
+"why": "Heavy negative delta, weak bounce below VWAP"
+},
+"r08/c18": {
+"p": 51,
+"act": "pass",
+"why": "Range middle, no imbalance"
+},
+"r08/c19": {
+"p": 46,
+"act": "pass",
+"why": "Steady selling to the lows, below VWAP"
+},
+"r08/c20": {
+"p": 54,
+"act": "pass",
+"why": "Persistent buying delta, higher lows above VWAP"
+},
+"r08/c21": {
+"p": 51,
+"act": "pass",
+"why": "Recovery from lows, quiet balance below VWAP"
+},
+"r08/c22": {
+"p": 51,
+"act": "pass",
+"why": "Sharp bounce holding, but volume fading"
+},
+"r08/c23": {
+"p": 44,
+"act": "pass",
+"why": "Downtrend on rising volume, sellers in control"
+},
+"r08/c24": {
+"p": 56,
+"act": "pass",
+"why": "Huge buying reversal bar, regained VWAP"
+},
+"r08/c25": {
+"p": 47,
+"act": "pass",
+"why": "Failed breakout sold hard, now below VWAP"
+},
+"r08/c26": {
+"p": 46,
+"act": "pass",
+"why": "Range breakdown below VWAP, small bounce"
+},
+"r08/c27": {
+"p": 50,
+"act": "pass",
+"why": "Strong buying delta but little price progress"
+},
+"r08/c28": {
+"p": 44,
+"act": "pass",
+"why": "Broke below range and VWAP on volume"
+},
+"r08/c29": {
+"p": 49,
+"act": "pass",
+"why": "Choppy range, failed push up"
+},
+"r08/c30": {
+"p": 57,
+"act": "long",
+"why": "Uptrend breakout from consolidation with strong buying"
+},
+"r09/c01": {
+"p": 42,
+"act": "pass",
+"why": "Trend day down, heavy selling at lows, but stretched"
+},
+"r09/c02": {
+"p": 56,
+"act": "pass",
+"why": "Strong buying reversal off low, reclaimed VWAP"
+},
+"r09/c03": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range chop, balanced delta"
+},
+"r09/c04": {
+"p": 46,
+"act": "pass",
+"why": "Fading below VWAP after spike, small bounce"
+},
+"r09/c05": {
+"p": 46,
+"act": "pass",
+"why": "Rolled over from highs, support holding near VWAP"
+},
+"r09/c06": {
+"p": 47,
+"act": "pass",
+"why": "Sharp break, absorption at low, sellers at +70"
+},
+"r09/c07": {
+"p": 55,
+"act": "pass",
+"why": "Steady uptrend closing at session high"
+},
+"r09/c08": {
+"p": 52,
+"act": "pass",
+"why": "Slow recovery, buyers active, below VWAP"
+},
+"r09/c09": {
+"p": 43,
+"act": "pass",
+"why": "Persistent downtrend closing near new lows"
+},
+"r09/c10": {
+"p": 49,
+"act": "pass",
+"why": "Big buying burst stalled below VWAP"
+},
+"r09/c11": {
+"p": 46,
+"act": "pass",
+"why": "Failed spike, drifting lower under VWAP"
+},
+"r09/c12": {
+"p": 49,
+"act": "pass",
+"why": "Balanced at VWAP, no direction"
+},
+"r09/c13": {
+"p": 54,
+"act": "pass",
+"why": "Strong bounce holding above base"
+},
+"r09/c14": {
+"p": 50,
+"act": "pass",
+"why": "Uptrend stalling at highs, pullback on selling"
+},
+"r09/c15": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, buyers absorbing dip"
+},
+"r09/c16": {
+"p": 49,
+"act": "pass",
+"why": "Range near highs, mildly negative delta"
+},
+"r09/c17": {
+"p": 53,
+"act": "pass",
+"why": "Buyers persistent, holding above VWAP"
+},
+"r09/c18": {
+"p": 50,
+"act": "pass",
+"why": "Tight range near highs after rally"
+},
+"r09/c19": {
+"p": 49,
+"act": "pass",
+"why": "Buying faded, price ranging above VWAP"
+},
+"r09/c20": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend day, quiet consolidation below VWAP"
+},
+"r09/c21": {
+"p": 57,
+"act": "pass",
+"why": "Breakout to new high on strong buying"
+},
+"r09/c22": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend consolidating near prior day high"
+},
+"r09/c23": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery with positive delta above VWAP"
+},
+"r09/c24": {
+"p": 52,
+"act": "pass",
+"why": "High volume rally, absorption near prior high"
+},
+"r09/c25": {
+"p": 49,
+"act": "pass",
+"why": "Range below VWAP, no edge"
+},
+"r09/c26": {
+"p": 55,
+"act": "pass",
+"why": "Breakout from base on strong volume, holding"
+},
+"r09/c27": {
+"p": 48,
+"act": "pass",
+"why": "Slipping below VWAP, dip buyers appeared"
+},
+"r09/c28": {
+"p": 48,
+"act": "pass",
+"why": "Drifting down from high, above VWAP"
+},
+"r09/c29": {
+"p": 49,
+"act": "pass",
+"why": "Buyers absorbing dip but below VWAP"
+},
+"r09/c30": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend pausing at highs, selling absorbed"
+},
+"r10/c01": {
+"p": 49,
+"act": "pass",
+"why": "Quiet range, selling absorbed, below VWAP"
+},
+"r10/c02": {
+"p": 55,
+"act": "pass",
+"why": "Holding near highs after strong rally, tight consolidation"
+},
+"r10/c03": {
+"p": 47,
+"act": "pass",
+"why": "Persistent selling, fading in range after strong trend"
+},
+"r10/c04": {
+"p": 49,
+"act": "pass",
+"why": "Rejected at 70, back in balance at VWAP"
+},
+"r10/c05": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs since 179, buying absorbed, at VWAP"
+},
+"r10/c06": {
+"p": 45,
+"act": "pass",
+"why": "Heavy sell bar broke range, partly absorbed at lows"
+},
+"r10/c07": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend from high, lower high, testing session support"
+},
+"r10/c08": {
+"p": 51,
+"act": "pass",
+"why": "Range after flush, lows held, buyers slowly returning"
+},
+"r10/c09": {
+"p": 52,
+"act": "pass",
+"why": "Flush to -103 bought back, two-sided near prior high"
+},
+"r10/c10": {
+"p": 54,
+"act": "pass",
+"why": "Strong buying off double low, resistance overhead"
+},
+"r10/c11": {
+"p": 48,
+"act": "pass",
+"why": "Range below VWAP, buying gives little progress"
+},
+"r10/c12": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend below VWAP, small bounce with buying"
+},
+"r10/c13": {
+"p": 50,
+"act": "pass",
+"why": "Balanced range, buyers rejected at 47"
+},
+"r10/c14": {
+"p": 44,
+"act": "pass",
+"why": "Steady lower highs, weak bounces, broke busy area"
+},
+"r10/c15": {
+"p": 43,
+"act": "pass",
+"why": "Sellers in control, closing on lows after failed highs"
+},
+"r10/c16": {
+"p": 53,
+"act": "pass",
+"why": "Dip to -107 recovered, uptrend day above VWAP"
+},
+"r10/c17": {
+"p": 45,
+"act": "pass",
+"why": "Bounce failed at 86, below VWAP after breakdown"
+},
+"r10/c18": {
+"p": 53,
+"act": "pass",
+"why": "Strong reclaim off lows, back near VWAP"
+},
+"r10/c19": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend day consolidating, selling absorbed around zero"
+},
+"r10/c20": {
+"p": 43,
+"act": "pass",
+"why": "Broke below VWAP with volume, lower highs"
+},
+"r10/c21": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend holding high, dips bought under resistance"
+},
+"r10/c22": {
+"p": 54,
+"act": "pass",
+"why": "Breakout from base with buying, but rejected at 67"
+},
+"r10/c23": {
+"p": 50,
+"act": "pass",
+"why": "Strong recovery stalled, quiet pullback above VWAP"
+},
+"r10/c24": {
+"p": 44,
+"act": "pass",
+"why": "Downtrend, persistent selling, though big buyers at lows"
+},
+"r10/c25": {
+"p": 47,
+"act": "pass",
+"why": "Lower lows then bounce, still below VWAP"
+},
+"r10/c26": {
+"p": 46,
+"act": "pass",
+"why": "Heavy buying yet price fell back, far below VWAP"
+},
+"r10/c27": {
+"p": 49,
+"act": "pass",
+"why": "Uptrend stalling, big sellers at the pullback"
+},
+"r10/c28": {
+"p": 52,
+"act": "pass",
+"why": "Quiet balance near highs above VWAP"
+},
+"r10/c29": {
+"p": 46,
+"act": "pass",
+"why": "Failed twice near 77-110, sellers active, at VWAP"
+},
+"r10/c30": {
+"p": 49,
+"act": "pass",
+"why": "Spike failed, tight range, selling absorbed"
+},
+"r11/c01": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP with persistent selling, but selling is drying up"
+},
+"r11/c02": {
+"p": 54,
+"act": "pass",
+"why": "Strong uptrend holding above prior high, momentum fading"
+},
+"r11/c03": {
+"p": 43,
+"act": "short",
+"why": "Range broke on heavy volume with aggressive selling, below VWAP"
+},
+"r11/c04": {
+"p": 50,
+"act": "pass",
+"why": "Balanced at VWAP, flat delta"
+},
+"r11/c05": {
+"p": 55,
+"act": "pass",
+"why": "Base after selloff, buyers stepping in, still below VWAP"
+},
+"r11/c06": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP but pullback, neutral delta"
+},
+"r11/c07": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend under VWAP, though lows are being absorbed"
+},
+"r11/c08": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery well above VWAP, near session high"
+},
+"r11/c09": {
+"p": 45,
+"act": "pass",
+"why": "Lower highs below VWAP, tentative bounce"
+},
+"r11/c10": {
+"p": 50,
+"act": "pass",
+"why": "Rally stalled, back to busiest price"
+},
+"r11/c11": {
+"p": 49,
+"act": "pass",
+"why": "Choppy balance, no clear control"
+},
+"r11/c12": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP after failed rally, some buying at lows"
+},
+"r11/c13": {
+"p": 56,
+"act": "long",
+"why": "High volume uptrend breaking the prior day high with buying"
+},
+"r11/c14": {
+"p": 55,
+"act": "pass",
+"why": "Higher lows with strong large buying, VWAP overhead"
+},
+"r11/c15": {
+"p": 47,
+"act": "pass",
+"why": "Sharp selloff, last bar absorbed sellers and bounced"
+},
+"r11/c16": {
+"p": 47,
+"act": "pass",
+"why": "Weak drift below VWAP, little bounce"
+},
+"r11/c17": {
+"p": 50,
+"act": "pass",
+"why": "Balanced at VWAP after recovery"
+},
+"r11/c18": {
+"p": 49,
+"act": "pass",
+"why": "Uptrend pullback to VWAP, momentum lost"
+},
+"r11/c19": {
+"p": 46,
+"act": "pass",
+"why": "Slow lower highs, though still above VWAP"
+},
+"r11/c20": {
+"p": 54,
+"act": "pass",
+"why": "Strong uptrend testing prior high and session high"
+},
+"r11/c21": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows, back at VWAP"
+},
+"r11/c22": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, slipped below VWAP"
+},
+"r11/c23": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows above VWAP, last push was sold"
+},
+"r11/c24": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend below VWAP, buyers absorbing near lows"
+},
+"r11/c25": {
+"p": 46,
+"act": "pass",
+"why": "Heavy volume flush below VWAP, weak bounce"
+},
+"r11/c26": {
+"p": 51,
+"act": "pass",
+"why": "Selling absorbed above VWAP but no upward progress"
+},
+"r11/c27": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend, buyers defended low, bounce stalling"
+},
+"r11/c28": {
+"p": 44,
+"act": "short",
+"why": "Failed high volume breakout, steady lower highs below VWAP"
+},
+"r11/c29": {
+"p": 53,
+"act": "pass",
+"why": "Holding high above VWAP in quiet consolidation"
+},
+"r11/c30": {
+"p": 51,
+"act": "pass",
+"why": "Slow higher lows below VWAP, no real flow"
+},
+"r12/c01": {
+"p": 45,
+"act": "pass",
+"why": "Persistent selling after rally, but price holding zero and near VWAP"
+},
+"r12/c02": {
+"p": 56,
+"act": "pass",
+"why": "Strong uptrend above prior high, consolidating; momentum fading slightly"
+},
+"r12/c03": {
+"p": 42,
+"act": "pass",
+"why": "Breaking recent lows under VWAP with net selling"
+},
+"r12/c04": {
+"p": 47,
+"act": "pass",
+"why": "Pullback holding, buyers present, but lower highs"
+},
+"r12/c05": {
+"p": 46,
+"act": "pass",
+"why": "Rally failed at high, selling increasing into pullback"
+},
+"r12/c06": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows with buying, last bar rejected by sellers"
+},
+"r12/c07": {
+"p": 50,
+"act": "pass",
+"why": "Balanced range around VWAP, no edge"
+},
+"r12/c08": {
+"p": 44,
+"act": "pass",
+"why": "Steady lower highs, drifting down to VWAP"
+},
+"r12/c09": {
+"p": 44,
+"act": "pass",
+"why": "Heavy selling to session low, some absorption at lows"
+},
+"r12/c10": {
+"p": 49,
+"act": "pass",
+"why": "Quiet volume, tight range below VWAP"
+},
+"r12/c11": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend at session low, small absorption bounce"
+},
+"r12/c12": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend with buying, but breakout above high failed"
+},
+"r12/c13": {
+"p": 47,
+"act": "pass",
+"why": "Bounce rejected at 70, back under VWAP"
+},
+"r12/c14": {
+"p": 46,
+"act": "pass",
+"why": "Bounce failed at 69, sellers back at lows"
+},
+"r12/c15": {
+"p": 57,
+"act": "pass",
+"why": "Strong trend day, new high above prior high with buying"
+},
+"r12/c16": {
+"p": 51,
+"act": "pass",
+"why": "Holding above VWAP on low volume, sellers fading"
+},
+"r12/c17": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows but capped near 30, balanced"
+},
+"r12/c18": {
+"p": 46,
+"act": "pass",
+"why": "Heavy buying absorbed, price not rising below VWAP"
+},
+"r12/c19": {
+"p": 48,
+"act": "pass",
+"why": "Buying at 40 absorbed, range holds"
+},
+"r12/c20": {
+"p": 47,
+"act": "pass",
+"why": "Range below VWAP after breakdown, no clear flow"
+},
+"r12/c21": {
+"p": 55,
+"act": "pass",
+"why": "Higher lows and steady buying above VWAP"
+},
+"r12/c22": {
+"p": 57,
+"act": "pass",
+"why": "Uptrend closing at session high with positive delta"
+},
+"r12/c23": {
+"p": 50,
+"act": "pass",
+"why": "Quiet pullback in range above VWAP"
+},
+"r12/c24": {
+"p": 47,
+"act": "pass",
+"why": "Spike to 114 fully given back, below VWAP"
+},
+"r12/c25": {
+"p": 46,
+"act": "pass",
+"why": "Selling breakdown from range, small bounce from lows"
+},
+"r12/c26": {
+"p": 52,
+"act": "pass",
+"why": "Sharp reversal off lows holding above VWAP"
+},
+"r12/c27": {
+"p": 55,
+"act": "pass",
+"why": "Breakout to new high with buying, now stalling"
+},
+"r12/c28": {
+"p": 53,
+"act": "pass",
+"why": "Buyers lifted price from range low above VWAP"
+},
+"r12/c29": {
+"p": 46,
+"act": "pass",
+"why": "Breaking range lows under VWAP, sellers active"
+},
+"r12/c30": {
+"p": 52,
+"act": "pass",
+"why": "Steady recovery with higher lows, volume drying up"
+},
+"r13/c01": {
+"p": 49,
+"act": "pass",
+"why": "Balanced around VWAP, no clear side"
+},
+"r13/c02": {
+"p": 53,
+"act": "pass",
+"why": "Recovering above VWAP, but stalling with selling at the top"
+},
+"r13/c03": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend stalling just under session high"
+},
+"r13/c04": {
+"p": 57,
+"act": "long",
+"why": "Higher lows, high-volume push up with positive delta"
+},
+"r13/c05": {
+"p": 55,
+"act": "pass",
+"why": "Grinding up near the high, delta divergence is mixed"
+},
+"r13/c06": {
+"p": 48,
+"act": "pass",
+"why": "Rally fading on negative delta, still above rising lows"
+},
+"r13/c07": {
+"p": 49,
+"act": "pass",
+"why": "Buyers absorbed near +50, but holding VWAP"
+},
+"r13/c08": {
+"p": 52,
+"act": "pass",
+"why": "Bounce back to VWAP from a higher low"
+},
+"r13/c09": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs, weak bounce at VWAP"
+},
+"r13/c10": {
+"p": 45,
+"act": "pass",
+"why": "Steady selloff to new low, below VWAP"
+},
+"r13/c11": {
+"p": 52,
+"act": "pass",
+"why": "Higher low with buying, but VWAP overhead"
+},
+"r13/c12": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, near prior day high"
+},
+"r13/c13": {
+"p": 49,
+"act": "pass",
+"why": "Tight range below VWAP, no edge"
+},
+"r13/c14": {
+"p": 50,
+"act": "pass",
+"why": "Flat balance at busiest price"
+},
+"r13/c15": {
+"p": 56,
+"act": "long",
+"why": "Steady trend up, new session high, buyers in control"
+},
+"r13/c16": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend basing at the low, weak bounce"
+},
+"r13/c17": {
+"p": 47,
+"act": "pass",
+"why": "Basing after heavy selloff, still below VWAP"
+},
+"r13/c18": {
+"p": 53,
+"act": "pass",
+"why": "Huge volume spike up, but sellers met it above"
+},
+"r13/c19": {
+"p": 48,
+"act": "pass",
+"why": "Dull range, below VWAP, sellers in last bar"
+},
+"r13/c20": {
+"p": 46,
+"act": "pass",
+"why": "Steady fade from high, momentum down, VWAP below"
+},
+"r13/c21": {
+"p": 45,
+"act": "pass",
+"why": "Weak bounce below VWAP, sellers returning"
+},
+"r13/c22": {
+"p": 46,
+"act": "pass",
+"why": "Slipped below range and VWAP, delta negative"
+},
+"r13/c23": {
+"p": 46,
+"act": "pass",
+"why": "New session low, buyers trapped, well below VWAP"
+},
+"r13/c24": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows above VWAP, modest support"
+},
+"r13/c25": {
+"p": 42,
+"act": "short",
+"why": "Heavy aggressive selling breaks the range on volume"
+},
+"r13/c26": {
+"p": 49,
+"act": "pass",
+"why": "Bounce from low stalling below VWAP"
+},
+"r13/c27": {
+"p": 49,
+"act": "pass",
+"why": "Quiet pullback inside range below VWAP"
+},
+"r13/c28": {
+"p": 50,
+"act": "pass",
+"why": "Heavy selling absorbed, but below VWAP"
+},
+"r13/c29": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend with strong selling, though low is absorbing"
+},
+"r13/c30": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend with strong buying, pulling back from high"
+},
+"r14/c01": {
+"p": 56,
+"act": "pass",
+"why": "Buying climax off the low, reclaiming VWAP zone, moderate evidence"
+},
+"r14/c02": {
+"p": 45,
+"act": "pass",
+"why": "Heavy sell break, but bounced from fresh low"
+},
+"r14/c03": {
+"p": 48,
+"act": "pass",
+"why": "High volume selloff stalling, prior low nearby absorbs"
+},
+"r14/c04": {
+"p": 55,
+"act": "pass",
+"why": "Strong high-volume trend through prior low, slightly extended"
+},
+"r14/c05": {
+"p": 45,
+"act": "pass",
+"why": "Steady downtrend, small bounce off new low"
+},
+"r14/c06": {
+"p": 45,
+"act": "pass",
+"why": "Grinding lower under VWAP, weak bounce"
+},
+"r14/c07": {
+"p": 48,
+"act": "pass",
+"why": "Balanced delta, drifting lower to prior high support"
+},
+"r14/c08": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, holding above VWAP, no clear edge"
+},
+"r14/c09": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend with base forming, bounce sold"
+},
+"r14/c10": {
+"p": 54,
+"act": "pass",
+"why": "Strong buying lifted price from higher low"
+},
+"r14/c11": {
+"p": 45,
+"act": "pass",
+"why": "Broke range low on volume, back at VWAP"
+},
+"r14/c12": {
+"p": 48,
+"act": "pass",
+"why": "Quiet range under VWAP, mixed delta"
+},
+"r14/c13": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend, selling absorbed near low, small bounce"
+},
+"r14/c14": {
+"p": 45,
+"act": "pass",
+"why": "Persistent selling, but lows holding near -45"
+},
+"r14/c15": {
+"p": 48,
+"act": "pass",
+"why": "Pullback to VWAP, neutral delta"
+},
+"r14/c16": {
+"p": 50,
+"act": "pass",
+"why": "Range around VWAP, spike faded, no edge"
+},
+"r14/c17": {
+"p": 51,
+"act": "pass",
+"why": "Heavy selling absorbed, buyers returning, trend still down"
+},
+"r14/c18": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend with positive delta, shallow pullback"
+},
+"r14/c19": {
+"p": 50,
+"act": "pass",
+"why": "Strong recovery, stalling below VWAP with selling"
+},
+"r14/c20": {
+"p": 50,
+"act": "pass",
+"why": "Failed break of low, buyers respond, below VWAP"
+},
+"r14/c21": {
+"p": 48,
+"act": "pass",
+"why": "Slow drift down, selling pressure drying up"
+},
+"r14/c22": {
+"p": 49,
+"act": "pass",
+"why": "Tight base after break, just below VWAP"
+},
+"r14/c23": {
+"p": 48,
+"act": "pass",
+"why": "Balanced range, persistent selling absorbed"
+},
+"r14/c24": {
+"p": 55,
+"act": "pass",
+"why": "Steady recovery with positive delta, nearing VWAP"
+},
+"r14/c25": {
+"p": 55,
+"act": "pass",
+"why": "Strong buying off higher low, some absorption at zero"
+},
+"r14/c26": {
+"p": 55,
+"act": "pass",
+"why": "Buying pickup breaking out of downtrend base"
+},
+"r14/c27": {
+"p": 48,
+"act": "pass",
+"why": "Selling climax basing, buyers yet to lift price"
+},
+"r14/c28": {
+"p": 52,
+"act": "pass",
+"why": "Base building higher above VWAP, slight sell absorption"
+},
+"r14/c29": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend holds above VWAP despite selling, quiet"
+},
+"r14/c30": {
+"p": 44,
+"act": "pass",
+"why": "Breaking lower on aggressive selling, lower highs"
+},
+"r15/c01": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend below VWAP, but selling drying up; small bounce"
+},
+"r15/c02": {
+"p": 54,
+"act": "pass",
+"why": "Reclaimed VWAP from higher low, but delta still negative"
+},
+"r15/c03": {
+"p": 56,
+"act": "pass",
+"why": "Strong trend on volume at new highs, but extended"
+},
+"r15/c04": {
+"p": 45,
+"act": "pass",
+"why": "Failed bounce to +100, below VWAP, balanced at lows"
+},
+"r15/c05": {
+"p": 51,
+"act": "pass",
+"why": "Range near highs, busy price, no clear flow"
+},
+"r15/c06": {
+"p": 53,
+"act": "pass",
+"why": "Buyers absorbed the flush, but still below VWAP"
+},
+"r15/c07": {
+"p": 46,
+"act": "pass",
+"why": "Failed at +100 repeatedly, delta turning negative"
+},
+"r15/c08": {
+"p": 55,
+"act": "pass",
+"why": "Dip bought with strong delta near session high"
+},
+"r15/c09": {
+"p": 48,
+"act": "pass",
+"why": "Mid range at VWAP, rejection from +99 absorbed"
+},
+"r15/c10": {
+"p": 49,
+"act": "pass",
+"why": "Rejected at +100, back at VWAP, buyers at zero"
+},
+"r15/c11": {
+"p": 49,
+"act": "pass",
+"why": "Quiet drift below VWAP after bounce from low"
+},
+"r15/c12": {
+"p": 42,
+"act": "pass",
+"why": "Persistent selling, lower highs, breaking to lows under VWAP"
+},
+"r15/c13": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend holding near highs, momentum slowing"
+},
+"r15/c14": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP stalling at +70"
+},
+"r15/c15": {
+"p": 56,
+"act": "pass",
+"why": "Higher lows, rising delta, pressing toward session high"
+},
+"r15/c16": {
+"p": 43,
+"act": "pass",
+"why": "Heavy volume breakdown below range, sellers in control"
+},
+"r15/c17": {
+"p": 48,
+"act": "pass",
+"why": "Fading from highs on light volume, trend day up"
+},
+"r15/c18": {
+"p": 56,
+"act": "pass",
+"why": "Uptrend with strong buying and large buyers active"
+},
+"r15/c19": {
+"p": 48,
+"act": "pass",
+"why": "Quiet range below VWAP, no direction"
+},
+"r15/c20": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend from highs, heavy volume low held, at VWAP"
+},
+"r15/c21": {
+"p": 48,
+"act": "pass",
+"why": "Tight balance below VWAP, mixed delta"
+},
+"r15/c22": {
+"p": 46,
+"act": "pass",
+"why": "Strong selloff basing at lows, no real bounce"
+},
+"r15/c23": {
+"p": 51,
+"act": "pass",
+"why": "Dip absorbed on volume, but still below VWAP"
+},
+"r15/c24": {
+"p": 47,
+"act": "pass",
+"why": "Lower highs under VWAP, balanced flow near low"
+},
+"r15/c25": {
+"p": 49,
+"act": "pass",
+"why": "Spike to +72 rejected, still above VWAP"
+},
+"r15/c26": {
+"p": 56,
+"act": "pass",
+"why": "Higher lows, rising delta and large buyers"
+},
+"r15/c27": {
+"p": 48,
+"act": "pass",
+"why": "Pullback from highs below prior high, trend still up"
+},
+"r15/c28": {
+"p": 46,
+"act": "pass",
+"why": "Large buying not lifting price, below VWAP near lows"
+},
+"r15/c29": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend stalling near highs, delta flat"
+},
+"r15/c30": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling from +120 failure, some absorption at lows"
+},
+"r16/c01": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, but selling absorbed near session low"
+},
+"r16/c02": {
+"p": 48,
+"act": "pass",
+"why": "Weak below VWAP; heavy selling at low recovered"
+},
+"r16/c03": {
+"p": 57,
+"act": "long",
+"why": "Steady uptrend, strong buying delta, shallow pullbacks to new high"
+},
+"r16/c04": {
+"p": 52,
+"act": "pass",
+"why": "Reversal off session low stalling, still below VWAP"
+},
+"r16/c05": {
+"p": 44,
+"act": "pass",
+"why": "At session low with heavy selling, downtrend below VWAP"
+},
+"r16/c06": {
+"p": 51,
+"act": "pass",
+"why": "Rotation near the highs, buyers absorbed at the top"
+},
+"r16/c07": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend stalling at high, selling delta being absorbed"
+},
+"r16/c08": {
+"p": 51,
+"act": "pass",
+"why": "Balanced at VWAP, flush was bought back"
+},
+"r16/c09": {
+"p": 47,
+"act": "pass",
+"why": "Drifting under VWAP, some selling absorbed at lows"
+},
+"r16/c10": {
+"p": 55,
+"act": "pass",
+"why": "Uptrend making new high, buying modest"
+},
+"r16/c11": {
+"p": 43,
+"act": "pass",
+"why": "Heavy selling bar broke below VWAP"
+},
+"r16/c12": {
+"p": 49,
+"act": "pass",
+"why": "Tight balance after downtrend, slight buying"
+},
+"r16/c13": {
+"p": 48,
+"act": "pass",
+"why": "Pullback from spike, buyers trapped, still above VWAP"
+},
+"r16/c14": {
+"p": 50,
+"act": "pass",
+"why": "Downtrend, base forming with buying above the low"
+},
+"r16/c15": {
+"p": 51,
+"act": "pass",
+"why": "Tight range, selling delta absorbed under VWAP"
+},
+"r16/c16": {
+"p": 51,
+"act": "pass",
+"why": "Rotation mid range, buyers defend lower prices"
+},
+"r16/c17": {
+"p": 49,
+"act": "pass",
+"why": "Failed bounce, choppy rotation just above VWAP"
+},
+"r16/c18": {
+"p": 44,
+"act": "pass",
+"why": "Bounce failed, strong selling under VWAP, some absorption"
+},
+"r16/c19": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but breakout bar faded by sellers"
+},
+"r16/c20": {
+"p": 51,
+"act": "pass",
+"why": "Tight balance at VWAP, no pressure either way"
+},
+"r16/c21": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, dropping below VWAP with no reaction yet"
+},
+"r16/c22": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend holding near session high, flow neutral"
+},
+"r16/c23": {
+"p": 51,
+"act": "pass",
+"why": "Higher base after buying burst, VWAP overhead"
+},
+"r16/c24": {
+"p": 53,
+"act": "pass",
+"why": "Selling absorbed, higher lows above VWAP"
+},
+"r16/c25": {
+"p": 49,
+"act": "pass",
+"why": "Buying spike faded, trapped buyers but above VWAP"
+},
+"r16/c26": {
+"p": 46,
+"act": "pass",
+"why": "Rolling over from range, lost VWAP and range low"
+},
+"r16/c27": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP, drifting up on low volume"
+},
+"r16/c28": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend under VWAP, selling absorbed near the low"
+},
+"r16/c29": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP after large buying, sellers fading"
+},
+"r16/c30": {
+"p": 53,
+"act": "pass",
+"why": "Strong uptrend, ordinary pullback from new high"
+},
+"r17/c01": {
+"p": 46,
+"act": "pass",
+"why": "Heavy selling climax at prior low, partial bounce; unclear"
+},
+"r17/c02": {
+"p": 46,
+"act": "pass",
+"why": "Fading from open spike, balanced delta near session value"
+},
+"r17/c03": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows holding above VWAP, stalling under prior high"
+},
+"r17/c04": {
+"p": 57,
+"act": "pass",
+"why": "Higher lows and buying delta after selling exhausted"
+},
+"r17/c05": {
+"p": 52,
+"act": "pass",
+"why": "Above VWAP grind up, last bar rejected"
+},
+"r17/c06": {
+"p": 43,
+"act": "pass",
+"why": "Rolled under VWAP, sellers in control after failed highs"
+},
+"r17/c07": {
+"p": 44,
+"act": "pass",
+"why": "Strong downtrend, weak basing near lows"
+},
+"r17/c08": {
+"p": 46,
+"act": "pass",
+"why": "Rejected from highs, back at balance"
+},
+"r17/c09": {
+"p": 56,
+"act": "pass",
+"why": "Sharp recovery from open flush, strong closing bar"
+},
+"r17/c10": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs after large rally, momentum fading"
+},
+"r17/c11": {
+"p": 43,
+"act": "pass",
+"why": "Failed bounce below VWAP, sellers returning"
+},
+"r17/c12": {
+"p": 55,
+"act": "pass",
+"why": "Flush absorbed and reclaimed with buying"
+},
+"r17/c13": {
+"p": 56,
+"act": "pass",
+"why": "Buying delta, higher lows above VWAP"
+},
+"r17/c14": {
+"p": 54,
+"act": "pass",
+"why": "Recovery on strong buying, reclaimed VWAP"
+},
+"r17/c15": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend intact, small base at lows"
+},
+"r17/c16": {
+"p": 47,
+"act": "pass",
+"why": "Persistent selling but price holding above VWAP"
+},
+"r17/c17": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend below VWAP, some absorption at lows"
+},
+"r17/c18": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, lower highs, near session low"
+},
+"r17/c19": {
+"p": 54,
+"act": "pass",
+"why": "Recovering from open drop with positive delta"
+},
+"r17/c20": {
+"p": 53,
+"act": "pass",
+"why": "Recovery from lows with buying, stalled at value"
+},
+"r17/c21": {
+"p": 49,
+"act": "pass",
+"why": "Rejected above zero, at VWAP, balanced"
+},
+"r17/c22": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend day, but stalled at prior high"
+},
+"r17/c23": {
+"p": 52,
+"act": "pass",
+"why": "Breakdown reclaimed with buying, range middle"
+},
+"r17/c24": {
+"p": 44,
+"act": "pass",
+"why": "Steady downtrend below VWAP, buyers absorbed"
+},
+"r17/c25": {
+"p": 56,
+"act": "pass",
+"why": "Steady climb above VWAP with positive delta"
+},
+"r17/c26": {
+"p": 54,
+"act": "pass",
+"why": "Buyers persistent above VWAP, near session highs"
+},
+"r17/c27": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP, buying fading in range"
+},
+"r17/c28": {
+"p": 48,
+"act": "pass",
+"why": "Broke range down, large buyers responding"
+},
+"r17/c29": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend day consolidating under highs"
+},
+"r17/c30": {
+"p": 49,
+"act": "pass",
+"why": "Rally stalled at highs, selling on pullback"
+},
+"r18/c01": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range chop, buyers defended -57 but delta weak"
+},
+"r18/c02": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend with buying, but stalled at session high"
+},
+"r18/c03": {
+"p": 48,
+"act": "pass",
+"why": "Drifting under VWAP, balanced flow"
+},
+"r18/c04": {
+"p": 55,
+"act": "pass",
+"why": "Steady higher lows, reclaimed VWAP"
+},
+"r18/c05": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend holding pullback, buyers absorbed at the high"
+},
+"r18/c06": {
+"p": 46,
+"act": "pass",
+"why": "Heavy down day, weak base near lows"
+},
+"r18/c07": {
+"p": 52,
+"act": "pass",
+"why": "Balanced around VWAP, slight upward push"
+},
+"r18/c08": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP, big buyers but no progress"
+},
+"r18/c09": {
+"p": 43,
+"act": "pass",
+"why": "Failed breakout above prior high, aggressive selling"
+},
+"r18/c10": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, mild buying"
+},
+"r18/c11": {
+"p": 53,
+"act": "pass",
+"why": "Recovering with higher lows, momentum slowing"
+},
+"r18/c12": {
+"p": 50,
+"act": "pass",
+"why": "Balanced range near VWAP"
+},
+"r18/c13": {
+"p": 54,
+"act": "pass",
+"why": "Strong buying but absorbed near session high"
+},
+"r18/c14": {
+"p": 44,
+"act": "pass",
+"why": "Steady lower highs, below VWAP, sellers active"
+},
+"r18/c15": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows above VWAP, tight range"
+},
+"r18/c16": {
+"p": 47,
+"act": "pass",
+"why": "Down day basing near lows, delta still negative"
+},
+"r18/c17": {
+"p": 46,
+"act": "pass",
+"why": "Down day, lower highs, weak bounce"
+},
+"r18/c18": {
+"p": 54,
+"act": "pass",
+"why": "Breakout holding above VWAP, selling absorbed"
+},
+"r18/c19": {
+"p": 49,
+"act": "pass",
+"why": "Buying gets no progress below VWAP, lows hold"
+},
+"r18/c20": {
+"p": 48,
+"act": "pass",
+"why": "Heavy buying without price progress, range at VWAP"
+},
+"r18/c21": {
+"p": 46,
+"act": "pass",
+"why": "Sharp break from topping range, at prior high support"
+},
+"r18/c22": {
+"p": 47,
+"act": "pass",
+"why": "Sharp drop from double top, below VWAP"
+},
+"r18/c23": {
+"p": 47,
+"act": "pass",
+"why": "Fading from lower high, weak delta after big rally"
+},
+"r18/c24": {
+"p": 52,
+"act": "pass",
+"why": "Selling absorbed at new low, buyers stepping in"
+},
+"r18/c25": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend stalling, selling into bids near highs"
+},
+"r18/c26": {
+"p": 49,
+"act": "pass",
+"why": "Range middle, failed push up, neutral flow"
+},
+"r18/c27": {
+"p": 51,
+"act": "pass",
+"why": "Strong bounce off lows, resistance at breakdown zone"
+},
+"r18/c28": {
+"p": 47,
+"act": "pass",
+"why": "High volume break to session low, some absorption"
+},
+"r18/c29": {
+"p": 54,
+"act": "pass",
+"why": "Strong buying reversal off session low, holding gains"
+},
+"r18/c30": {
+"p": 49,
+"act": "pass",
+"why": "Basing near lows below VWAP, neutral flow"
+},
+"r19/c01": {
+"p": 53,
+"act": "pass",
+"why": "Heavy volume flush to -99 absorbed, but balanced around value"
+},
+"r19/c02": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend from lows, selling at -50 absorbed, highs capped near 40"
+},
+"r19/c03": {
+"p": 48,
+"act": "pass",
+"why": "Tight balance at value, slightly negative delta, no edge"
+},
+"r19/c04": {
+"p": 50,
+"act": "pass",
+"why": "Bounce after heavy selloff, sellers back near VWAP below"
+},
+"r19/c05": {
+"p": 44,
+"act": "pass",
+"why": "High volume slide from highs through VWAP, closing on lows"
+},
+"r19/c06": {
+"p": 47,
+"act": "pass",
+"why": "Breakout to new high stalled, buyers trapped above, but demand strong"
+},
+"r19/c07": {
+"p": 52,
+"act": "pass",
+"why": "Holding above busy price in mid range, mixed flow"
+},
+"r19/c08": {
+"p": 49,
+"act": "pass",
+"why": "Rotating around VWAP with no clear pressure"
+},
+"r19/c09": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend, shallow pullback held with buyers returning"
+},
+"r19/c10": {
+"p": 47,
+"act": "pass",
+"why": "Persistent selling below VWAP, though lows at -50 absorbed"
+},
+"r19/c11": {
+"p": 54,
+"act": "pass",
+"why": "Recovery from low with rising delta, back above VWAP"
+},
+"r19/c12": {
+"p": 50,
+"act": "pass",
+"why": "Bounce with buying but below VWAP and offers at 20"
+},
+"r19/c13": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows above VWAP, volume fading at the busy price"
+},
+"r19/c14": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend basing below VWAP, small buying returning"
+},
+"r19/c15": {
+"p": 45,
+"act": "pass",
+"why": "Failed push to 74, lower closes and negative delta"
+},
+"r19/c16": {
+"p": 51,
+"act": "pass",
+"why": "Strong rally pulling back normally, still above VWAP"
+},
+"r19/c17": {
+"p": 44,
+"act": "pass",
+"why": "Bounce rejected near VWAP at 73, sellers in control again"
+},
+"r19/c18": {
+"p": 46,
+"act": "pass",
+"why": "High volume break lower, small bounce with absorption near low"
+},
+"r19/c19": {
+"p": 55,
+"act": "pass",
+"why": "Heavy selling at -140 absorbed, sharp recovery with buying"
+},
+"r19/c20": {
+"p": 47,
+"act": "pass",
+"why": "Weak low volume base below VWAP after heavy selloff"
+},
+"r19/c21": {
+"p": 54,
+"act": "pass",
+"why": "Higher highs and lows, buyers active, back at VWAP"
+},
+"r19/c22": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP but large buying absorbed near 30 to 50"
+},
+"r19/c23": {
+"p": 53,
+"act": "pass",
+"why": "Strong trend day consolidating near highs, last push rejected"
+},
+"r19/c24": {
+"p": 45,
+"act": "pass",
+"why": "Four bars of steady selling, lost VWAP, closing off low"
+},
+"r19/c25": {
+"p": 55,
+"act": "pass",
+"why": "Trend up from lows, pressing session high with buyers"
+},
+"r19/c26": {
+"p": 47,
+"act": "pass",
+"why": "Rally to 94 rejected below VWAP, buyers fading"
+},
+"r19/c27": {
+"p": 49,
+"act": "pass",
+"why": "Fading from highs, late selling absorbed near VWAP"
+},
+"r19/c28": {
+"p": 46,
+"act": "pass",
+"why": "Heavy break from 122, drifting lower with weak bounces"
+},
+"r19/c29": {
+"p": 53,
+"act": "pass",
+"why": "Breaking above recent range and VWAP, rally met with offers"
+},
+"r19/c30": {
+"p": 43,
+"act": "pass",
+"why": "Steady heavy selling well below VWAP, closing near lows"
+},
+"r20/c01": {
+"p": 55,
+"act": "pass",
+"why": "Strong push to session high, but stretched far above VWAP"
+},
+"r20/c02": {
+"p": 44,
+"act": "pass",
+"why": "Far below VWAP, bounce fading, large sellers in last bar"
+},
+"r20/c03": {
+"p": 55,
+"act": "pass",
+"why": "Steady recovery above VWAP with positive delta, holding near highs"
+},
+"r20/c04": {
+"p": 54,
+"act": "pass",
+"why": "High volume reclaim holding above VWAP, range otherwise"
+},
+"r20/c05": {
+"p": 45,
+"act": "pass",
+"why": "Below VWAP after breakdown, weak basing near low"
+},
+"r20/c06": {
+"p": 49,
+"act": "pass",
+"why": "Balanced near VWAP, buying stalled under 40"
+},
+"r20/c07": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows above VWAP, but tight range"
+},
+"r20/c08": {
+"p": 50,
+"act": "pass",
+"why": "Quiet balance under VWAP, selling absorbed"
+},
+"r20/c09": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend to new high, last bar shows sellers"
+},
+"r20/c10": {
+"p": 48,
+"act": "pass",
+"why": "Breakout to 95 rejected, back at VWAP"
+},
+"r20/c11": {
+"p": 50,
+"act": "pass",
+"why": "Balanced range, no flow edge"
+},
+"r20/c12": {
+"p": 46,
+"act": "pass",
+"why": "Heavy volume flush, some buying at the lows"
+},
+"r20/c13": {
+"p": 51,
+"act": "pass",
+"why": "Holding above VWAP, momentum gone flat"
+},
+"r20/c14": {
+"p": 52,
+"act": "pass",
+"why": "Breakout holding above VWAP but buying gets no progress"
+},
+"r20/c15": {
+"p": 49,
+"act": "pass",
+"why": "Bounce faded at 60, still above VWAP"
+},
+"r20/c16": {
+"p": 50,
+"act": "pass",
+"why": "Recovery to VWAP, two-sided"
+},
+"r20/c17": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, heavy net selling, bounce stalling"
+},
+"r20/c18": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs, persistent selling, mild absorption at lows"
+},
+"r20/c19": {
+"p": 43,
+"act": "pass",
+"why": "Downtrend below VWAP, weak bounce after high volume break"
+},
+"r20/c20": {
+"p": 51,
+"act": "pass",
+"why": "Strong bounce from -200 but still under VWAP"
+},
+"r20/c21": {
+"p": 47,
+"act": "pass",
+"why": "Drifting down below VWAP, small bounce"
+},
+"r20/c22": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend below VWAP, modest bounce with buying"
+},
+"r20/c23": {
+"p": 46,
+"act": "pass",
+"why": "Spike to 163 fully reversed on heavy volume"
+},
+"r20/c24": {
+"p": 55,
+"act": "pass",
+"why": "Persistent uptrend from lows, higher lows, holding highs"
+},
+"r20/c25": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows with steady buying, approaching VWAP"
+},
+"r20/c26": {
+"p": 49,
+"act": "pass",
+"why": "Broke range on selling, buyers absorbed and bounced"
+},
+"r20/c27": {
+"p": 50,
+"act": "pass",
+"why": "Volatile two-sided, rejected at 47 above VWAP"
+},
+"r20/c28": {
+"p": 46,
+"act": "pass",
+"why": "Rolling over from lower high with negative delta"
+},
+"r20/c29": {
+"p": 51,
+"act": "pass",
+"why": "Higher low with buying, thin volume under VWAP"
+},
+"r20/c30": {
+"p": 49,
+"act": "pass",
+"why": "Rejected at session high after strong rally"
+}
+},
+"guide": {
+"r01/c01": {
+"p": 44,
+"act": "short",
+"why": "Prior day low broken on volume, closes hold below, one-way down session"
+},
+"r01/c02": {
+"p": 49,
+"act": "pass",
+"why": "Middle of range, no level in play"
+},
+"r01/c03": {
+"p": 46,
+"act": "pass",
+"why": "New session low in a downtrend, but far below VWAP"
+},
+"r01/c04": {
+"p": 49,
+"act": "pass",
+"why": "Mid range, below VWAP, thin volume"
+},
+"r01/c05": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP near high, selling absorbed on the pullback"
+},
+"r01/c06": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet drift, no level"
+},
+"r01/c07": {
+"p": 51,
+"act": "pass",
+"why": "Recovery above VWAP, prior day high just overhead"
+},
+"r01/c08": {
+"p": 50,
+"act": "pass",
+"why": "Two-sided range, back above prior close"
+},
+"r01/c09": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, buying has not lifted price"
+},
+"r01/c10": {
+"p": 48,
+"act": "pass",
+"why": "Spike up faded, back below VWAP"
+},
+"r01/c11": {
+"p": 45,
+"act": "short",
+"why": "Downtrend below VWAP, slipping under prior day low"
+},
+"r01/c12": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, grinding toward session high"
+},
+"r01/c13": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but sellers active, mid range"
+},
+"r01/c14": {
+"p": 48,
+"act": "pass",
+"why": "Breakout collapsed, yet prior day high still holding"
+},
+"r01/c15": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP, stalling under prior day high"
+},
+"r01/c16": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, middle of range"
+},
+"r01/c17": {
+"p": 50,
+"act": "pass",
+"why": "At VWAP, middle of range"
+},
+"r01/c18": {
+"p": 52,
+"act": "pass",
+"why": "Accepted above prior day high, above VWAP"
+},
+"r01/c19": {
+"p": 50,
+"act": "pass",
+"why": "Rotating around value, no level"
+},
+"r01/c20": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, balanced mid range"
+},
+"r01/c21": {
+"p": 47,
+"act": "pass",
+"why": "Heavy selloff below VWAP, session low close beneath"
+},
+"r01/c22": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, buying gives no progress"
+},
+"r01/c23": {
+"p": 52,
+"act": "pass",
+"why": "Steady uptrend, but new high rejected"
+},
+"r01/c24": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, chop"
+},
+"r01/c25": {
+"p": 48,
+"act": "pass",
+"why": "Rally failed, sellers in control, mid range"
+},
+"r01/c26": {
+"p": 48,
+"act": "pass",
+"why": "Down session below VWAP, bouncing off low"
+},
+"r01/c27": {
+"p": 52,
+"act": "pass",
+"why": "Strong uptrend, stalling at session high"
+},
+"r01/c28": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend pullback, still above VWAP and prior high"
+},
+"r01/c29": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, mid range drift"
+},
+"r01/c30": {
+"p": 53,
+"act": "pass",
+"why": "Session low flush on heavy selling fully recovered"
+},
+"r02/c01": {
+"p": 48,
+"act": "pass",
+"why": "Slide below VWAP, but buyers appearing above prior day low"
+},
+"r02/c02": {
+"p": 48,
+"act": "pass",
+"why": "Heavy break lower below VWAP, session low nearby still holds"
+},
+"r02/c03": {
+"p": 51,
+"act": "pass",
+"why": "Slow grind up, mid range, below VWAP"
+},
+"r02/c04": {
+"p": 51,
+"act": "pass",
+"why": "Bounce to VWAP in mid range, no level"
+},
+"r02/c05": {
+"p": 48,
+"act": "pass",
+"why": "Rolling over below VWAP, prior day high still below as support"
+},
+"r02/c06": {
+"p": 49,
+"act": "pass",
+"why": "Below prior day low, but selling stalled at the low"
+},
+"r02/c07": {
+"p": 50,
+"act": "pass",
+"why": "Mid range drift, buying not moving price much"
+},
+"r02/c08": {
+"p": 48,
+"act": "pass",
+"why": "Sharp volume drop below VWAP, away from any level"
+},
+"r02/c09": {
+"p": 52,
+"act": "pass",
+"why": "Accepted above prior day high, but stalling at session high"
+},
+"r02/c10": {
+"p": 55,
+"act": "long",
+"why": "Accepted above prior day high, one-way session above VWAP"
+},
+"r02/c11": {
+"p": 50,
+"act": "pass",
+"why": "Above prior day high but faded from session high"
+},
+"r02/c12": {
+"p": 51,
+"act": "pass",
+"why": "Mid range, slightly higher lows around VWAP"
+},
+"r02/c13": {
+"p": 51,
+"act": "pass",
+"why": "Steady climb above VWAP, stalling under session high"
+},
+"r02/c14": {
+"p": 50,
+"act": "pass",
+"why": "Middle of the range at VWAP, no edge"
+},
+"r02/c15": {
+"p": 52,
+"act": "pass",
+"why": "Dip under prior day high reclaimed, sellers absorbed"
+},
+"r02/c16": {
+"p": 50,
+"act": "pass",
+"why": "Chopping around prior day low, no resolution"
+},
+"r02/c17": {
+"p": 50,
+"act": "pass",
+"why": "Rejected at bounce high, mid range, below VWAP"
+},
+"r02/c18": {
+"p": 50,
+"act": "pass",
+"why": "Quiet chop above VWAP, no level near"
+},
+"r02/c19": {
+"p": 49,
+"act": "pass",
+"why": "Bounce below VWAP faded despite buying, mid range"
+},
+"r02/c20": {
+"p": 49,
+"act": "pass",
+"why": "Mid range under VWAP, last bar sold"
+},
+"r02/c21": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend holding above prior day high, stalled near session high"
+},
+"r02/c22": {
+"p": 51,
+"act": "pass",
+"why": "Recovery above VWAP, but recent buying gains nothing"
+},
+"r02/c23": {
+"p": 50,
+"act": "pass",
+"why": "Quiet balance near busiest price"
+},
+"r02/c24": {
+"p": 49,
+"act": "pass",
+"why": "Lower highs back below prior day high, at VWAP"
+},
+"r02/c25": {
+"p": 50,
+"act": "pass",
+"why": "Quiet mid range, selling pressure slowing"
+},
+"r02/c26": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, weak bounce, mid range"
+},
+"r02/c27": {
+"p": 47,
+"act": "pass",
+"why": "Down session well below VWAP, heavy selling toward the low"
+},
+"r02/c28": {
+"p": 49,
+"act": "pass",
+"why": "Bounce failed below VWAP, mid range"
+},
+"r02/c29": {
+"p": 45,
+"act": "short",
+"why": "Failed break above prior day high, back inside, buyers trapped"
+},
+"r02/c30": {
+"p": 50,
+"act": "pass",
+"why": "Mid range at VWAP, quiet"
+},
+"r03/c01": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, volume burst fully rejected from +75, no level"
+},
+"r03/c02": {
+"p": 52,
+"act": "pass",
+"why": "Holding above prior high, but choppy below session high"
+},
+"r03/c03": {
+"p": 48,
+"act": "pass",
+"why": "Below prior low and VWAP, but chop mid-range"
+},
+"r03/c04": {
+"p": 49,
+"act": "pass",
+"why": "Quiet drift mid-range, no level nearby"
+},
+"r03/c05": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range bounce below VWAP, no level"
+},
+"r03/c06": {
+"p": 50,
+"act": "pass",
+"why": "Balanced mid-range, no level"
+},
+"r03/c07": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend accepted above prior high, but stalling at session high"
+},
+"r03/c08": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, basing above session low; reasons conflict"
+},
+"r03/c09": {
+"p": 55,
+"act": "long",
+"why": "Accepted above prior high, steady uptrend above VWAP"
+},
+"r03/c10": {
+"p": 50,
+"act": "pass",
+"why": "Pullback in range, dip buyers versus fading highs"
+},
+"r03/c11": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP under prior high, no trigger"
+},
+"r03/c12": {
+"p": 47,
+"act": "pass",
+"why": "Failed push above prior high, but still above VWAP"
+},
+"r03/c13": {
+"p": 50,
+"act": "pass",
+"why": "Uptrend meets heavy absorbed buying at prior high"
+},
+"r03/c14": {
+"p": 55,
+"act": "long",
+"why": "Flush below prior low reclaimed, sellers trapped, back above VWAP"
+},
+"r03/c15": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, no level or trend"
+},
+"r03/c16": {
+"p": 51,
+"act": "pass",
+"why": "Strong recovery above VWAP, but mid-range"
+},
+"r03/c17": {
+"p": 51,
+"act": "pass",
+"why": "Range breakout bar, still under VWAP"
+},
+"r03/c18": {
+"p": 45,
+"act": "short",
+"why": "Closes holding below prior low, session trending down below VWAP"
+},
+"r03/c19": {
+"p": 49,
+"act": "pass",
+"why": "Below prior low and VWAP, but basing"
+},
+"r03/c20": {
+"p": 45,
+"act": "short",
+"why": "Failed above prior high, lower highs below VWAP"
+},
+"r03/c21": {
+"p": 54,
+"act": "pass",
+"why": "Prior low break reclaimed, above VWAP; move already long"
+},
+"r03/c22": {
+"p": 51,
+"act": "pass",
+"why": "Grinding up through VWAP despite selling, mid-range"
+},
+"r03/c23": {
+"p": 44,
+"act": "short",
+"why": "Accepted below prior low, persistent selling, new session lows"
+},
+"r03/c24": {
+"p": 48,
+"act": "pass",
+"why": "One-way downtrend at session low, no prior-day level"
+},
+"r03/c25": {
+"p": 53,
+"act": "pass",
+"why": "Holding just above prior high, only two closes"
+},
+"r03/c26": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend, but selling slowing at session low"
+},
+"r03/c27": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range below VWAP, no level"
+},
+"r03/c28": {
+"p": 50,
+"act": "pass",
+"why": "Heavy volume pop rejected, mid-range"
+},
+"r03/c29": {
+"p": 50,
+"act": "pass",
+"why": "Balanced after bounce, no nearby level"
+},
+"r03/c30": {
+"p": 45,
+"act": "short",
+"why": "Back inside prior high, buyers trapped, lost VWAP"
+},
+"r04/c01": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, downtrend, near session low; slight continuation"
+},
+"r04/c02": {
+"p": 53,
+"act": "pass",
+"why": "Prior day low swept and reclaimed, holding above VWAP"
+},
+"r04/c03": {
+"p": 49,
+"act": "pass",
+"why": "Mid range, selling drift met by a bounce"
+},
+"r04/c04": {
+"p": 47,
+"act": "pass",
+"why": "Pushed to prior day high and failed back inside"
+},
+"r04/c05": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior day low, trending under VWAP"
+},
+"r04/c06": {
+"p": 46,
+"act": "pass",
+"why": "One-way down session, closing near low, sellers active"
+},
+"r04/c07": {
+"p": 51,
+"act": "pass",
+"why": "Mid range above VWAP, no level nearby"
+},
+"r04/c08": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend at session low, buying delta gets no lift"
+},
+"r04/c09": {
+"p": 50,
+"act": "pass",
+"why": "Basing below VWAP, reasons balance out"
+},
+"r04/c10": {
+"p": 50,
+"act": "pass",
+"why": "Prior low reclaimed but still under VWAP"
+},
+"r04/c11": {
+"p": 49,
+"act": "pass",
+"why": "Selling absorbed away from levels, above VWAP; mixed"
+},
+"r04/c12": {
+"p": 55,
+"act": "long",
+"why": "Prior day low broken on heavy selling, then reclaimed; trapped shorts"
+},
+"r04/c13": {
+"p": 51,
+"act": "pass",
+"why": "Above prior high and VWAP, but failed at session high"
+},
+"r04/c14": {
+"p": 53,
+"act": "pass",
+"why": "One-way up session holding just under the high"
+},
+"r04/c15": {
+"p": 49,
+"act": "pass",
+"why": "Mid range just under VWAP, nothing clear"
+},
+"r04/c16": {
+"p": 50,
+"act": "pass",
+"why": "Session low held but below VWAP; balanced"
+},
+"r04/c17": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows, back above VWAP"
+},
+"r04/c18": {
+"p": 52,
+"act": "pass",
+"why": "Prior day low reclaimed, holding above VWAP"
+},
+"r04/c19": {
+"p": 52,
+"act": "pass",
+"why": "Session low held, pushing out of the base"
+},
+"r04/c20": {
+"p": 52,
+"act": "pass",
+"why": "Prior low reclaimed, above VWAP, but pullback from high"
+},
+"r04/c21": {
+"p": 49,
+"act": "pass",
+"why": "Two-way chop below the prior day low"
+},
+"r04/c22": {
+"p": 51,
+"act": "pass",
+"why": "Accepted above prior high, but buying spike at high failed"
+},
+"r04/c23": {
+"p": 50,
+"act": "pass",
+"why": "Back at prior day high, no clear acceptance yet"
+},
+"r04/c24": {
+"p": 51,
+"act": "pass",
+"why": "Steady buying from the low, still below VWAP"
+},
+"r04/c25": {
+"p": 51,
+"act": "pass",
+"why": "Base held at prior close, but under VWAP"
+},
+"r04/c26": {
+"p": 49,
+"act": "pass",
+"why": "Mid range around VWAP and prior close"
+},
+"r04/c27": {
+"p": 55,
+"act": "long",
+"why": "Accepted above prior day high, trending up at session high"
+},
+"r04/c28": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior day low, under VWAP, buying gets nowhere"
+},
+"r04/c29": {
+"p": 50,
+"act": "pass",
+"why": "Above prior high but choppy, failed at session high"
+},
+"r04/c30": {
+"p": 48,
+"act": "pass",
+"why": "Breakout over prior day high failed; now mid range"
+},
+"r05/c01": {
+"p": 48,
+"act": "pass",
+"why": "Below prior low and VWAP, but session low held"
+},
+"r05/c02": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, drifting down; no level in play"
+},
+"r05/c03": {
+"p": 53,
+"act": "pass",
+"why": "Accepted above prior day high, small pullback"
+},
+"r05/c04": {
+"p": 52,
+"act": "pass",
+"why": "Holding above prior high and VWAP, momentum faded"
+},
+"r05/c05": {
+"p": 50,
+"act": "pass",
+"why": "Middle of range, mixed flow"
+},
+"r05/c06": {
+"p": 53,
+"act": "pass",
+"why": "Holding above prior high and VWAP, higher lows"
+},
+"r05/c07": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP after selloff; buyers bounced it, no level"
+},
+"r05/c08": {
+"p": 47,
+"act": "pass",
+"why": "Failed above prior high, but still above VWAP"
+},
+"r05/c09": {
+"p": 53,
+"act": "pass",
+"why": "One-way up session at new highs"
+},
+"r05/c10": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend accepted above prior high, selling absorbed near high"
+},
+"r05/c11": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above prior high and VWAP, pulling back"
+},
+"r05/c12": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range at VWAP, nothing in play"
+},
+"r05/c13": {
+"p": 45,
+"act": "short",
+"why": "Failed break above prior high, new session low on volume"
+},
+"r05/c14": {
+"p": 51,
+"act": "pass",
+"why": "Slightly above VWAP, middle of range"
+},
+"r05/c15": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but pulling back; mid-range"
+},
+"r05/c16": {
+"p": 51,
+"act": "pass",
+"why": "Steady recovery to VWAP, no level"
+},
+"r05/c17": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP near session low, low still holding"
+},
+"r05/c18": {
+"p": 47,
+"act": "pass",
+"why": "Steady buying fails to lift price near session low"
+},
+"r05/c19": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, heavy buying, mid-range"
+},
+"r05/c20": {
+"p": 48,
+"act": "pass",
+"why": "Rejected at prior high, though above VWAP"
+},
+"r05/c21": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, selling slowed; mid-range"
+},
+"r05/c22": {
+"p": 51,
+"act": "pass",
+"why": "Above prior high and VWAP, but fading"
+},
+"r05/c23": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but push higher was rejected"
+},
+"r05/c24": {
+"p": 46,
+"act": "pass",
+"why": "One-way down session, sitting near session low"
+},
+"r05/c25": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP and prior low, bouncing"
+},
+"r05/c26": {
+"p": 49,
+"act": "pass",
+"why": "Just below VWAP, mid-range"
+},
+"r05/c27": {
+"p": 52,
+"act": "pass",
+"why": "High-volume breakout from range, no key level"
+},
+"r05/c28": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, persistent selling, mid-range"
+},
+"r05/c29": {
+"p": 51,
+"act": "pass",
+"why": "Sitting on prior high above VWAP, drifting"
+},
+"r05/c30": {
+"p": 46,
+"act": "pass",
+"why": "Failed above prior high, below VWAP; low held"
+},
+"r06/c01": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, mild down drift, not at a level"
+},
+"r06/c02": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, strong delta but no level nearby"
+},
+"r06/c03": {
+"p": 45,
+"act": "short",
+"why": "Failed break above PDH, back inside, sliding below VWAP and PDC"
+},
+"r06/c04": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP and drifting down, session low still holds"
+},
+"r06/c05": {
+"p": 51,
+"act": "pass",
+"why": "Up session above PDC, but sellers active on pullback"
+},
+"r06/c06": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP pressing the session high, not yet accepted"
+},
+"r06/c07": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend breaking PDH with buying, acceptance not proven yet"
+},
+"r06/c08": {
+"p": 51,
+"act": "pass",
+"why": "Quiet pullback above VWAP, no level"
+},
+"r06/c09": {
+"p": 49,
+"act": "pass",
+"why": "Failed push reversed, but above VWAP and mid-range"
+},
+"r06/c10": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, heavy selling stalled, not at a level"
+},
+"r06/c11": {
+"p": 53,
+"act": "pass",
+"why": "PDL break failed and reclaimed, but still below VWAP"
+},
+"r06/c12": {
+"p": 45,
+"act": "short",
+"why": "Accepted below PDL, downtrend under VWAP, bounce sold"
+},
+"r06/c13": {
+"p": 52,
+"act": "pass",
+"why": "Buying push above VWAP toward session high"
+},
+"r06/c14": {
+"p": 51,
+"act": "pass",
+"why": "Slightly above VWAP, push up faded, balanced"
+},
+"r06/c15": {
+"p": 49,
+"act": "pass",
+"why": "Drifting down toward PDH, still above it and VWAP"
+},
+"r06/c16": {
+"p": 49,
+"act": "pass",
+"why": "Slow drift down, at VWAP, mid-range"
+},
+"r06/c17": {
+"p": 49,
+"act": "pass",
+"why": "Sharp drop then bounce, below VWAP, no level"
+},
+"r06/c18": {
+"p": 47,
+"act": "pass",
+"why": "One-way down session at new low, well below VWAP"
+},
+"r06/c19": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP retesting PDH, unresolved"
+},
+"r06/c20": {
+"p": 50,
+"act": "pass",
+"why": "Small base below VWAP, reasons disagree"
+},
+"r06/c21": {
+"p": 54,
+"act": "pass",
+"why": "Accepted above PDH, uptrend above VWAP"
+},
+"r06/c22": {
+"p": 48,
+"act": "pass",
+"why": "Spike above PDH failed, now sitting right on it"
+},
+"r06/c23": {
+"p": 50,
+"act": "pass",
+"why": "Balanced at VWAP, mid-range"
+},
+"r06/c24": {
+"p": 49,
+"act": "pass",
+"why": "PDH trap below, but PDL being reclaimed; reasons disagree"
+},
+"r06/c25": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but rally sold, mid-range"
+},
+"r06/c26": {
+"p": 50,
+"act": "pass",
+"why": "Breakout holds, but heavy volume stalls at session high"
+},
+"r06/c27": {
+"p": 49,
+"act": "pass",
+"why": "Still below PDL and VWAP, but lows bought"
+},
+"r06/c28": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, session low holding"
+},
+"r06/c29": {
+"p": 51,
+"act": "pass",
+"why": "Dip below PDH recovered, choppy around it"
+},
+"r06/c30": {
+"p": 51,
+"act": "pass",
+"why": "Range above VWAP, no level"
+},
+"r07/c01": {
+"p": 47,
+"act": "pass",
+"why": "Failed poke above prior day high, but back above VWAP"
+},
+"r07/c02": {
+"p": 48,
+"act": "pass",
+"why": "Weak session below VWAP, middle of range"
+},
+"r07/c03": {
+"p": 48,
+"act": "pass",
+"why": "Sliding below VWAP, but prior day high is support beneath"
+},
+"r07/c04": {
+"p": 50,
+"act": "pass",
+"why": "Balanced chop around prior close"
+},
+"r07/c05": {
+"p": 51,
+"act": "pass",
+"why": "Recovery above VWAP, mid range"
+},
+"r07/c06": {
+"p": 51,
+"act": "pass",
+"why": "Recovered above VWAP, session high just overhead"
+},
+"r07/c07": {
+"p": 52,
+"act": "pass",
+"why": "Steady climb to session high, prior day high close above"
+},
+"r07/c08": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, bounce in mid range"
+},
+"r07/c09": {
+"p": 50,
+"act": "pass",
+"why": "Two-sided chop at VWAP, no level"
+},
+"r07/c10": {
+"p": 48,
+"act": "pass",
+"why": "Drifting down below VWAP, session low holding so far"
+},
+"r07/c11": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP with selling, no level nearby"
+},
+"r07/c12": {
+"p": 50,
+"act": "pass",
+"why": "Middle of range, buying already in price"
+},
+"r07/c13": {
+"p": 49,
+"act": "pass",
+"why": "Down session, rallies rejected, but low held"
+},
+"r07/c14": {
+"p": 50,
+"act": "pass",
+"why": "Heavy selling stalls at prior close, below VWAP; reasons conflict"
+},
+"r07/c15": {
+"p": 51,
+"act": "pass",
+"why": "Holding above VWAP, mid range"
+},
+"r07/c16": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid range chop"
+},
+"r07/c17": {
+"p": 51,
+"act": "pass",
+"why": "Reclaimed prior day low, but session trend is down"
+},
+"r07/c18": {
+"p": 52,
+"act": "pass",
+"why": "Holding above prior day high, heavy two-sided trade"
+},
+"r07/c19": {
+"p": 52,
+"act": "pass",
+"why": "Back above prior day low, still under VWAP"
+},
+"r07/c20": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, rally failed, mid range"
+},
+"r07/c21": {
+"p": 48,
+"act": "pass",
+"why": "Slow slide below VWAP, no level nearby"
+},
+"r07/c22": {
+"p": 49,
+"act": "pass",
+"why": "Capped just under prior day low, range otherwise"
+},
+"r07/c23": {
+"p": 51,
+"act": "pass",
+"why": "Accepted well above prior day high, drifting back"
+},
+"r07/c24": {
+"p": 50,
+"act": "pass",
+"why": "Sitting on prior close, balanced flow"
+},
+"r07/c25": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP and prior day high, quiet"
+},
+"r07/c26": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid range, mixed flow"
+},
+"r07/c27": {
+"p": 49,
+"act": "pass",
+"why": "Slipping from highs but above VWAP and prior day high"
+},
+"r07/c28": {
+"p": 44,
+"act": "short",
+"why": "Huge buying at new session high failed, bar closed lower"
+},
+"r07/c29": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP and prior day high, sellers at highs"
+},
+"r07/c30": {
+"p": 55,
+"act": "long",
+"why": "Heavy selling flush at session low absorbed and reclaimed"
+},
+"r08/c01": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, stuck under prior day low; buying not moving price"
+},
+"r08/c02": {
+"p": 49,
+"act": "pass",
+"why": "New session high faded, but still above VWAP"
+},
+"r08/c03": {
+"p": 55,
+"act": "long",
+"why": "Closes holding above prior day high, steady trend, at session high"
+},
+"r08/c04": {
+"p": 50,
+"act": "pass",
+"why": "Middle of range at prior close, no edge"
+},
+"r08/c05": {
+"p": 50,
+"act": "pass",
+"why": "Mid range, mixed flow"
+},
+"r08/c06": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid range, balanced flow"
+},
+"r08/c07": {
+"p": 48,
+"act": "pass",
+"why": "Accepted below prior day low, but bouncing off session low"
+},
+"r08/c08": {
+"p": 50,
+"act": "pass",
+"why": "Mid range, no level nearby"
+},
+"r08/c09": {
+"p": 52,
+"act": "pass",
+"why": "Rising above VWAP and prior close, stalling at session high"
+},
+"r08/c10": {
+"p": 55,
+"act": "long",
+"why": "One-way trend accepted above prior day high and VWAP"
+},
+"r08/c11": {
+"p": 52,
+"act": "pass",
+"why": "Steady climb above VWAP and prior close, pausing under high"
+},
+"r08/c12": {
+"p": 48,
+"act": "pass",
+"why": "Weak session below VWAP and prior day low"
+},
+"r08/c13": {
+"p": 52,
+"act": "pass",
+"why": "Above VWAP, pressing session high, no breakout yet"
+},
+"r08/c14": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend accepted above prior day high, stalling near session high"
+},
+"r08/c15": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP, but buying absorbed near session high"
+},
+"r08/c16": {
+"p": 49,
+"act": "pass",
+"why": "Bounce below VWAP, mid range"
+},
+"r08/c17": {
+"p": 50,
+"act": "pass",
+"why": "Mid range; selling not moving price but no level"
+},
+"r08/c18": {
+"p": 50,
+"act": "pass",
+"why": "Mid range drift, balanced flow"
+},
+"r08/c19": {
+"p": 47,
+"act": "pass",
+"why": "Accepted below prior day low and VWAP, near session low"
+},
+"r08/c20": {
+"p": 51,
+"act": "pass",
+"why": "Range above VWAP, mild buying"
+},
+"r08/c21": {
+"p": 49,
+"act": "pass",
+"why": "Mid range below VWAP, no signal"
+},
+"r08/c22": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP and prior close, mid range"
+},
+"r08/c23": {
+"p": 47,
+"act": "pass",
+"why": "Steady selling below VWAP and prior close"
+},
+"r08/c24": {
+"p": 51,
+"act": "pass",
+"why": "Big up bar reclaimed VWAP, already spent"
+},
+"r08/c25": {
+"p": 49,
+"act": "pass",
+"why": "Sharp rejection to below VWAP, mid range"
+},
+"r08/c26": {
+"p": 47,
+"act": "pass",
+"why": "Drifting down, accepted below prior day low and VWAP"
+},
+"r08/c27": {
+"p": 49,
+"act": "pass",
+"why": "Heavy buying little progress, below VWAP, mid range"
+},
+"r08/c28": {
+"p": 48,
+"act": "pass",
+"why": "Broke small range below VWAP, still above prior day high"
+},
+"r08/c29": {
+"p": 50,
+"act": "pass",
+"why": "Mid range chop, no level"
+},
+"r08/c30": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP testing prior close, high just overhead"
+},
+"r09/c01": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior day low, one-way down session, fresh session low"
+},
+"r09/c02": {
+"p": 50,
+"act": "pass",
+"why": "Bounce stalls at prior close; reasons cancel"
+},
+"r09/c03": {
+"p": 52,
+"act": "pass",
+"why": "Back above prior day low and VWAP; mid-range"
+},
+"r09/c04": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP and drifting, no level nearby"
+},
+"r09/c05": {
+"p": 49,
+"act": "pass",
+"why": "Slightly below VWAP, mid-range, no level"
+},
+"r09/c06": {
+"p": 49,
+"act": "pass",
+"why": "Downtrend versus heavy volume holding at session low"
+},
+"r09/c07": {
+"p": 53,
+"act": "pass",
+"why": "Session high, above VWAP, gap up holding"
+},
+"r09/c08": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop, no level"
+},
+"r09/c09": {
+"p": 45,
+"act": "short",
+"why": "Closes hold below prior day low, trend down, new low"
+},
+"r09/c10": {
+"p": 49,
+"act": "pass",
+"why": "Heavy buying stalled, but not at a level"
+},
+"r09/c11": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, but holding at prior close"
+},
+"r09/c12": {
+"p": 48,
+"act": "pass",
+"why": "Pushes above prior day high failed, back inside"
+},
+"r09/c13": {
+"p": 52,
+"act": "pass",
+"why": "Reclaimed prior day high and holding above VWAP"
+},
+"r09/c14": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP, but stalled under prior day high"
+},
+"r09/c15": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, mid-range, mixed flow"
+},
+"r09/c16": {
+"p": 51,
+"act": "pass",
+"why": "Holding above VWAP, quiet range"
+},
+"r09/c17": {
+"p": 51,
+"act": "pass",
+"why": "Slow recovery above VWAP, no level"
+},
+"r09/c18": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, balanced range"
+},
+"r09/c19": {
+"p": 50,
+"act": "pass",
+"why": "Balanced mid-range, no level"
+},
+"r09/c20": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet mid-range"
+},
+"r09/c21": {
+"p": 54,
+"act": "pass",
+"why": "Breaking prior day high with buying, only one close beyond"
+},
+"r09/c22": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP, stalling under prior day high"
+},
+"r09/c23": {
+"p": 52,
+"act": "pass",
+"why": "Steady climb above VWAP, room to session high"
+},
+"r09/c24": {
+"p": 48,
+"act": "pass",
+"why": "Failed twice above prior day high, still above VWAP"
+},
+"r09/c25": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid-range, no level"
+},
+"r09/c26": {
+"p": 53,
+"act": "pass",
+"why": "Holding near new session high after strong push"
+},
+"r09/c27": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP and drifting lower"
+},
+"r09/c28": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but fading from high, no level"
+},
+"r09/c29": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, buying gives little result mid-range"
+},
+"r09/c30": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above prior day high, stalling at session high"
+},
+"r10/c01": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, bounce stalling mid-range, no level nearby"
+},
+"r10/c02": {
+"p": 53,
+"act": "pass",
+"why": "Strong up session holding above prior high and VWAP near highs"
+},
+"r10/c03": {
+"p": 53,
+"act": "pass",
+"why": "Selling absorbed near highs, accepted above prior high"
+},
+"r10/c04": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range near VWAP, no edge"
+},
+"r10/c05": {
+"p": 47,
+"act": "pass",
+"why": "Failed break above prior high, but sitting on VWAP and prior close"
+},
+"r10/c06": {
+"p": 50,
+"act": "pass",
+"why": "Heavy selling bar recovered, but away from any level"
+},
+"r10/c07": {
+"p": 44,
+"act": "short",
+"why": "Failed breakout back under prior high, below VWAP, lower highs"
+},
+"r10/c08": {
+"p": 50,
+"act": "pass",
+"why": "Choppy mid-range, mixed reasons"
+},
+"r10/c09": {
+"p": 48,
+"act": "pass",
+"why": "Rejected above prior high, but balanced around VWAP"
+},
+"r10/c10": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range bounce, no level in play"
+},
+"r10/c11": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet range"
+},
+"r10/c12": {
+"p": 51,
+"act": "pass",
+"why": "Back above prior low, but downtrend below VWAP"
+},
+"r10/c13": {
+"p": 47,
+"act": "pass",
+"why": "Failed above prior high, buying gets no result, below VWAP"
+},
+"r10/c14": {
+"p": 50,
+"act": "pass",
+"why": "Fading from high yet above prior high and VWAP"
+},
+"r10/c15": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range, slipping toward VWAP"
+},
+"r10/c16": {
+"p": 52,
+"act": "pass",
+"why": "One-way up session holding above VWAP, dip recovered"
+},
+"r10/c17": {
+"p": 46,
+"act": "pass",
+"why": "Accepted below prior low, retest rejected, below VWAP"
+},
+"r10/c18": {
+"p": 50,
+"act": "pass",
+"why": "Balanced around VWAP under prior high"
+},
+"r10/c19": {
+"p": 52,
+"act": "pass",
+"why": "Holding just above prior high in up session"
+},
+"r10/c20": {
+"p": 48,
+"act": "pass",
+"why": "Drifting lower below VWAP, mid-range"
+},
+"r10/c21": {
+"p": 51,
+"act": "pass",
+"why": "Up session above VWAP, stalling under highs"
+},
+"r10/c22": {
+"p": 48,
+"act": "pass",
+"why": "New session high rejected, late buyers caught"
+},
+"r10/c23": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP but stalling mid-range"
+},
+"r10/c24": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP with fading bounce, no level"
+},
+"r10/c25": {
+"p": 46,
+"act": "pass",
+"why": "Back under prior high and VWAP, but lows bought"
+},
+"r10/c26": {
+"p": 48,
+"act": "pass",
+"why": "Persistent buying without progress, below VWAP"
+},
+"r10/c27": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above prior high and VWAP"
+},
+"r10/c28": {
+"p": 51,
+"act": "pass",
+"why": "Holding above prior high and VWAP, quiet"
+},
+"r10/c29": {
+"p": 47,
+"act": "pass",
+"why": "Failed break above prior high, now back inside"
+},
+"r10/c30": {
+"p": 49,
+"act": "pass",
+"why": "Sitting on prior high, well off session high"
+},
+"r11/c01": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP after selloff, now balancing mid-range"
+},
+"r11/c02": {
+"p": 53,
+"act": "pass",
+"why": "One-way up session holding above prior day high and VWAP"
+},
+"r11/c03": {
+"p": 48,
+"act": "pass",
+"why": "Sharp break below VWAP, but mid-range with no level"
+},
+"r11/c04": {
+"p": 50,
+"act": "pass",
+"why": "Balancing around VWAP and prior day high, no resolution"
+},
+"r11/c05": {
+"p": 48,
+"act": "pass",
+"why": "Accepted below prior day low and VWAP; bounce buying offsets"
+},
+"r11/c06": {
+"p": 52,
+"act": "pass",
+"why": "Holding above prior day high and VWAP, flow neutral"
+},
+"r11/c07": {
+"p": 48,
+"act": "pass",
+"why": "Slow downtrend, just above VWAP, buyers absorbing at zero"
+},
+"r11/c08": {
+"p": 55,
+"act": "long",
+"why": "One-way uptrend, accepted far above prior high, near session high"
+},
+"r11/c09": {
+"p": 49,
+"act": "pass",
+"why": "Drifting below VWAP, but last bar rejected the lows"
+},
+"r11/c10": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range near VWAP, balanced flow"
+},
+"r11/c11": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, slightly above VWAP, no level nearby"
+},
+"r11/c12": {
+"p": 48,
+"act": "pass",
+"why": "Failed to hold above prior day high, back below VWAP"
+},
+"r11/c13": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend closing above prior day high, new session high"
+},
+"r11/c14": {
+"p": 50,
+"act": "pass",
+"why": "Rising from low but below VWAP, mid-range"
+},
+"r11/c15": {
+"p": 52,
+"act": "pass",
+"why": "Selling absorbed, reclaiming prior day low; still below VWAP"
+},
+"r11/c16": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet base above session low"
+},
+"r11/c17": {
+"p": 49,
+"act": "pass",
+"why": "Below prior day low, but balanced around VWAP"
+},
+"r11/c18": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP but pulled back from rejected high"
+},
+"r11/c19": {
+"p": 51,
+"act": "pass",
+"why": "Holding above VWAP and prior high, momentum fading"
+},
+"r11/c20": {
+"p": 52,
+"act": "pass",
+"why": "Strong uptrend testing prior day high, not yet accepted"
+},
+"r11/c21": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows, back above VWAP and prior day high"
+},
+"r11/c22": {
+"p": 49,
+"act": "pass",
+"why": "Slipping below VWAP, still above prior day low"
+},
+"r11/c23": {
+"p": 51,
+"act": "pass",
+"why": "Heavy net selling not lowering price; no level here"
+},
+"r11/c24": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, buying gains little"
+},
+"r11/c25": {
+"p": 48,
+"act": "pass",
+"why": "Heavy break below VWAP, session low held so far"
+},
+"r11/c26": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, persistent selling absorbed but mid-range"
+},
+"r11/c27": {
+"p": 49,
+"act": "pass",
+"why": "Downtrend below VWAP, session low rejected"
+},
+"r11/c28": {
+"p": 46,
+"act": "pass",
+"why": "Back below prior day high and VWAP after failed push"
+},
+"r11/c29": {
+"p": 52,
+"act": "pass",
+"why": "Accepted above prior day high and VWAP, quiet pullback"
+},
+"r11/c30": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, balanced mid-range"
+},
+"r12/c01": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range drift lower, still above VWAP; no level"
+},
+"r12/c02": {
+"p": 53,
+"act": "pass",
+"why": "Holding above prior high, uptrend, but just off session high"
+},
+"r12/c03": {
+"p": 45,
+"act": "short",
+"why": "Back under prior high and VWAP; recent heavy buying failed"
+},
+"r12/c04": {
+"p": 50,
+"act": "pass",
+"why": "Middle of range, no level in play"
+},
+"r12/c05": {
+"p": 51,
+"act": "pass",
+"why": "Pullback in a recovery above VWAP, no level"
+},
+"r12/c06": {
+"p": 50,
+"act": "pass",
+"why": "At VWAP, mid-range, mixed flow"
+},
+"r12/c07": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop near VWAP"
+},
+"r12/c08": {
+"p": 50,
+"act": "pass",
+"why": "Short-term slide into prior high and VWAP support"
+},
+"r12/c09": {
+"p": 49,
+"act": "pass",
+"why": "Accepted below prior low, but selling absorbed at session low"
+},
+"r12/c10": {
+"p": 49,
+"act": "pass",
+"why": "Quiet mid-range, below VWAP"
+},
+"r12/c11": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior low, one-way downtrend at session low"
+},
+"r12/c12": {
+"p": 50,
+"act": "pass",
+"why": "Above prior high, but heavy buying failed at session high"
+},
+"r12/c13": {
+"p": 49,
+"act": "pass",
+"why": "Bounce rejected, mid-range near VWAP"
+},
+"r12/c14": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid-range, no level"
+},
+"r12/c15": {
+"p": 55,
+"act": "long",
+"why": "Accepted above prior high, trending up at session high"
+},
+"r12/c16": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP and prior high, but quiet mid-range"
+},
+"r12/c17": {
+"p": 49,
+"act": "pass",
+"why": "Below prior low, but recovering in balance"
+},
+"r12/c18": {
+"p": 48,
+"act": "pass",
+"why": "Persistent buying without progress, below VWAP, no level"
+},
+"r12/c19": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range balance around VWAP"
+},
+"r12/c20": {
+"p": 48,
+"act": "pass",
+"why": "Below prior low and VWAP, balancing"
+},
+"r12/c21": {
+"p": 52,
+"act": "pass",
+"why": "Recovery above VWAP with rising lows, mid-range"
+},
+"r12/c22": {
+"p": 53,
+"act": "pass",
+"why": "Steady climb closing at session high above VWAP"
+},
+"r12/c23": {
+"p": 50,
+"act": "pass",
+"why": "Quiet mid-range, slightly above VWAP"
+},
+"r12/c24": {
+"p": 48,
+"act": "pass",
+"why": "Below prior low and VWAP, bounce faded"
+},
+"r12/c25": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, no level nearby"
+},
+"r12/c26": {
+"p": 51,
+"act": "pass",
+"why": "Slightly above VWAP, balanced range"
+},
+"r12/c27": {
+"p": 53,
+"act": "pass",
+"why": "Pressing session high above VWAP, through prior close"
+},
+"r12/c28": {
+"p": 52,
+"act": "pass",
+"why": "Prior high held on retest, back above VWAP"
+},
+"r12/c29": {
+"p": 47,
+"act": "pass",
+"why": "Failed above prior high, slipping under VWAP"
+},
+"r12/c30": {
+"p": 50,
+"act": "pass",
+"why": "Balanced above VWAP but below prior low"
+},
+"r13/c01": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range near VWAP, no level in play"
+},
+"r13/c02": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, near prior close, mixed flow"
+},
+"r13/c03": {
+"p": 51,
+"act": "pass",
+"why": "Up session above VWAP, small stall at high"
+},
+"r13/c04": {
+"p": 52,
+"act": "pass",
+"why": "Pushed to upper range above VWAP, no level"
+},
+"r13/c05": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP under session high, balanced flow"
+},
+"r13/c06": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, rally stalled away from any level"
+},
+"r13/c07": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range at VWAP, no level"
+},
+"r13/c08": {
+"p": 51,
+"act": "pass",
+"why": "Above prior high and VWAP, but rotating"
+},
+"r13/c09": {
+"p": 49,
+"act": "pass",
+"why": "At VWAP, middle of range"
+},
+"r13/c10": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior low, one-way down, at session low"
+},
+"r13/c11": {
+"p": 50,
+"act": "pass",
+"why": "Bounce off low against down session, reasons cancel"
+},
+"r13/c12": {
+"p": 53,
+"act": "pass",
+"why": "Holding above prior high and VWAP"
+},
+"r13/c13": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet range"
+},
+"r13/c14": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP and prior high, balanced"
+},
+"r13/c15": {
+"p": 55,
+"act": "long",
+"why": "Accepted above prior high, trending at session high"
+},
+"r13/c16": {
+"p": 48,
+"act": "pass",
+"why": "Down session below VWAP, but lows holding"
+},
+"r13/c17": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior low, below VWAP, weak bounces"
+},
+"r13/c18": {
+"p": 50,
+"act": "pass",
+"why": "News spike both ways, no read"
+},
+"r13/c19": {
+"p": 49,
+"act": "pass",
+"why": "Quiet range below VWAP"
+},
+"r13/c20": {
+"p": 49,
+"act": "pass",
+"why": "Steady drift down, but still above VWAP"
+},
+"r13/c21": {
+"p": 50,
+"act": "pass",
+"why": "Below VWAP, earlier selling absorbed above prior low"
+},
+"r13/c22": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, sitting above prior high"
+},
+"r13/c23": {
+"p": 47,
+"act": "pass",
+"why": "At session low below VWAP, buying gave no result"
+},
+"r13/c24": {
+"p": 50,
+"act": "pass",
+"why": "At VWAP, balanced"
+},
+"r13/c25": {
+"p": 49,
+"act": "pass",
+"why": "Heavy sell bar, mid-range near VWAP"
+},
+"r13/c26": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, slow bounce, no level"
+},
+"r13/c27": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid-range, thin volume"
+},
+"r13/c28": {
+"p": 50,
+"act": "pass",
+"why": "Selling absorbed but away from any level"
+},
+"r13/c29": {
+"p": 51,
+"act": "pass",
+"why": "Selling absorbed at session low, against downtrend"
+},
+"r13/c30": {
+"p": 52,
+"act": "pass",
+"why": "Up session above VWAP, new high just stalled"
+},
+"r14/c01": {
+"p": 51,
+"act": "pass",
+"why": "Bounce off session low, now mid-range near VWAP"
+},
+"r14/c02": {
+"p": 48,
+"act": "pass",
+"why": "Sharp break to session low, but closed off the low"
+},
+"r14/c03": {
+"p": 48,
+"act": "pass",
+"why": "Accepted below prior day low, yet selling makes no progress"
+},
+"r14/c04": {
+"p": 55,
+"act": "long",
+"why": "Prior day high broken and held, one-way session above VWAP"
+},
+"r14/c05": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, buyers showing at new low"
+},
+"r14/c06": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range, slightly below VWAP"
+},
+"r14/c07": {
+"p": 49,
+"act": "pass",
+"why": "Sitting on prior day high, balanced flow"
+},
+"r14/c08": {
+"p": 49,
+"act": "pass",
+"why": "Drifting lower from high, still above VWAP"
+},
+"r14/c09": {
+"p": 49,
+"act": "pass",
+"why": "Bounce from session low faded, trend still down"
+},
+"r14/c10": {
+"p": 51,
+"act": "pass",
+"why": "Mid-range, mild recovery"
+},
+"r14/c11": {
+"p": 46,
+"act": "pass",
+"why": "Back inside prior day high after failed push above"
+},
+"r14/c12": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range, no level in play"
+},
+"r14/c13": {
+"p": 49,
+"act": "pass",
+"why": "Downtrend against stalled selling at session low"
+},
+"r14/c14": {
+"p": 51,
+"act": "pass",
+"why": "Heavy selling stalls at session low, trend still down"
+},
+"r14/c15": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, balanced flow"
+},
+"r14/c16": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range at VWAP"
+},
+"r14/c17": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, selling faded, nothing at a level"
+},
+"r14/c18": {
+"p": 51,
+"act": "pass",
+"why": "Upward session above VWAP, stalled below prior day low"
+},
+"r14/c19": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range after rebound, sellers absorbed off level"
+},
+"r14/c20": {
+"p": 50,
+"act": "pass",
+"why": "New low reclaimed but still below prior day low"
+},
+"r14/c21": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range, mild downward drift"
+},
+"r14/c22": {
+"p": 49,
+"act": "pass",
+"why": "Quiet balance just under VWAP"
+},
+"r14/c23": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range, far from every level"
+},
+"r14/c24": {
+"p": 51,
+"act": "pass",
+"why": "Steady recovery, still below VWAP"
+},
+"r14/c25": {
+"p": 51,
+"act": "pass",
+"why": "Buying bounce mid-range, no level"
+},
+"r14/c26": {
+"p": 51,
+"act": "pass",
+"why": "Recovery from low, still below VWAP"
+},
+"r14/c27": {
+"p": 50,
+"act": "pass",
+"why": "Selling stalled at session low against strong downtrend"
+},
+"r14/c28": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP but balanced, below session high"
+},
+"r14/c29": {
+"p": 52,
+"act": "pass",
+"why": "One-way up session holding well above VWAP"
+},
+"r14/c30": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, bounce fully given back"
+},
+"r15/c01": {
+"p": 48,
+"act": "pass",
+"why": "Steady drift down below VWAP, mid-range, no level"
+},
+"r15/c02": {
+"p": 50,
+"act": "pass",
+"why": "At VWAP mid-range, bounce without a level"
+},
+"r15/c03": {
+"p": 53,
+"act": "pass",
+"why": "One-way uptrend at session high, but selling stalls there"
+},
+"r15/c04": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, bounce faded, no level in play"
+},
+"r15/c05": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, balanced around busiest price"
+},
+"r15/c06": {
+"p": 50,
+"act": "pass",
+"why": "Recovering from selloff but still below VWAP"
+},
+"r15/c07": {
+"p": 49,
+"act": "pass",
+"why": "Rolling over in mid-range, still above VWAP"
+},
+"r15/c08": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP, dip bought, near session high"
+},
+"r15/c09": {
+"p": 49,
+"act": "pass",
+"why": "Lost VWAP, mid-range, no clear level"
+},
+"r15/c10": {
+"p": 50,
+"act": "pass",
+"why": "Rotation around VWAP and prior close"
+},
+"r15/c11": {
+"p": 50,
+"act": "pass",
+"why": "Quiet balance at prior close, below VWAP"
+},
+"r15/c12": {
+"p": 45,
+"act": "short",
+"why": "Back under prior day high and VWAP, sellers persistent"
+},
+"r15/c13": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP holding near session high"
+},
+"r15/c14": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, pullback in slow uptrend"
+},
+"r15/c15": {
+"p": 52,
+"act": "pass",
+"why": "Climbing above VWAP toward session high"
+},
+"r15/c16": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend, but heavy selling at lows partly absorbed"
+},
+"r15/c17": {
+"p": 50,
+"act": "pass",
+"why": "Slow fade above VWAP, mid-range"
+},
+"r15/c18": {
+"p": 53,
+"act": "pass",
+"why": "Steady uptrend above VWAP, dip bought"
+},
+"r15/c19": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet, mid-range"
+},
+"r15/c20": {
+"p": 49,
+"act": "pass",
+"why": "Session drifting down, latest bounce near VWAP"
+},
+"r15/c21": {
+"p": 49,
+"act": "pass",
+"why": "Balanced below VWAP, no level"
+},
+"r15/c22": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend at session low, sellers slowing"
+},
+"r15/c23": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, last dip bought back, mid-range"
+},
+"r15/c24": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP near session low, no flow edge"
+},
+"r15/c25": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, spike up rejected, mid-range"
+},
+"r15/c26": {
+"p": 52,
+"act": "pass",
+"why": "Rising above VWAP toward session high"
+},
+"r15/c27": {
+"p": 45,
+"act": "short",
+"why": "Break above prior day high failed, back inside"
+},
+"r15/c28": {
+"p": 50,
+"act": "pass",
+"why": "Selling absorbed at prior close, but below VWAP"
+},
+"r15/c29": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP, holding near session high"
+},
+"r15/c30": {
+"p": 49,
+"act": "pass",
+"why": "Heavy selling mid-range, still above VWAP"
+},
+"r16/c01": {
+"p": 48,
+"act": "pass",
+"why": "One-way down session below VWAP, but stalling near the low"
+},
+"r16/c02": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP and prior low, last dip was bought back"
+},
+"r16/c03": {
+"p": 53,
+"act": "pass",
+"why": "Steady uptrend above VWAP, but session high and PDC just overhead"
+},
+"r16/c04": {
+"p": 50,
+"act": "pass",
+"why": "Bounce off the low against downtrend below VWAP"
+},
+"r16/c05": {
+"p": 47,
+"act": "pass",
+"why": "Heavy selling at the session low, below VWAP"
+},
+"r16/c06": {
+"p": 53,
+"act": "pass",
+"why": "Prior low break reclaimed, but capped at PDC and session high"
+},
+"r16/c07": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP and prior high, failed push at the high"
+},
+"r16/c08": {
+"p": 55,
+"act": "long",
+"why": "Heavy selling absorbed at prior day high retest, price reclaimed"
+},
+"r16/c09": {
+"p": 48,
+"act": "pass",
+"why": "Mid-range, slightly below VWAP with weak flow"
+},
+"r16/c10": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP making new session high"
+},
+"r16/c11": {
+"p": 48,
+"act": "pass",
+"why": "Heavy selling below VWAP, middle of the range"
+},
+"r16/c12": {
+"p": 49,
+"act": "pass",
+"why": "Balanced below VWAP, no level nearby"
+},
+"r16/c13": {
+"p": 49,
+"act": "pass",
+"why": "Back at prior high after breakout faded, still above VWAP"
+},
+"r16/c14": {
+"p": 48,
+"act": "pass",
+"why": "Down session well below VWAP, balancing near the low"
+},
+"r16/c15": {
+"p": 49,
+"act": "pass",
+"why": "Tight balance below VWAP, no level"
+},
+"r16/c16": {
+"p": 51,
+"act": "pass",
+"why": "Mid-range, slightly above VWAP and the prior high"
+},
+"r16/c17": {
+"p": 48,
+"act": "pass",
+"why": "Push to prior high rejected, but above VWAP"
+},
+"r16/c18": {
+"p": 48,
+"act": "pass",
+"why": "Sharp selloff below VWAP, no level at price"
+},
+"r16/c19": {
+"p": 50,
+"act": "pass",
+"why": "Middle of the range, mixed flow"
+},
+"r16/c20": {
+"p": 50,
+"act": "pass",
+"why": "Quiet balance around VWAP"
+},
+"r16/c21": {
+"p": 50,
+"act": "pass",
+"why": "Drop into prior high support, below VWAP, reasons disagree"
+},
+"r16/c22": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP pressing the session high"
+},
+"r16/c23": {
+"p": 48,
+"act": "pass",
+"why": "Rally above prior low failed, still below VWAP"
+},
+"r16/c24": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, middle of the range, mixed flow"
+},
+"r16/c25": {
+"p": 46,
+"act": "pass",
+"why": "Huge buying spike to new high failed, late buyers trapped"
+},
+"r16/c26": {
+"p": 48,
+"act": "pass",
+"why": "Drifting below VWAP and the prior low"
+},
+"r16/c27": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP, quiet push toward the high"
+},
+"r16/c28": {
+"p": 48,
+"act": "pass",
+"why": "Accepted below prior low and VWAP, sellers slowing at the low"
+},
+"r16/c29": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP after strong rally, high overhead"
+},
+"r16/c30": {
+"p": 52,
+"act": "pass",
+"why": "Strong uptrend above VWAP, small pullback from the high"
+},
+"r17/c01": {
+"p": 55,
+"act": "long",
+"why": "Flush through prior low on huge selling, closed back above it"
+},
+"r17/c02": {
+"p": 49,
+"act": "pass",
+"why": "Mid range, slightly below VWAP, no level reading"
+},
+"r17/c03": {
+"p": 50,
+"act": "pass",
+"why": "Stalling at prior high, but holding above VWAP"
+},
+"r17/c04": {
+"p": 51,
+"act": "pass",
+"why": "Bounce off low, still under VWAP, mid range"
+},
+"r17/c05": {
+"p": 52,
+"act": "pass",
+"why": "Accepted above prior high and VWAP, mild trend"
+},
+"r17/c06": {
+"p": 49,
+"act": "pass",
+"why": "Fading back to VWAP, no level in play"
+},
+"r17/c07": {
+"p": 48,
+"act": "pass",
+"why": "One-way down session under VWAP, bounce is small"
+},
+"r17/c08": {
+"p": 50,
+"act": "pass",
+"why": "Sitting at VWAP and busiest price"
+},
+"r17/c09": {
+"p": 52,
+"act": "pass",
+"why": "Failed downside break recovered into old range, below VWAP"
+},
+"r17/c10": {
+"p": 50,
+"act": "pass",
+"why": "Quiet drift well above VWAP, no level"
+},
+"r17/c11": {
+"p": 49,
+"act": "pass",
+"why": "Rally failed mid range, under VWAP"
+},
+"r17/c12": {
+"p": 51,
+"act": "pass",
+"why": "Second dip bought back, still under VWAP"
+},
+"r17/c13": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, buyers absorbed near zero"
+},
+"r17/c14": {
+"p": 50,
+"act": "pass",
+"why": "Thin, noisy tape in mid range"
+},
+"r17/c15": {
+"p": 49,
+"act": "pass",
+"why": "Downtrend sitting just above session low, selling stalling"
+},
+"r17/c16": {
+"p": 51,
+"act": "pass",
+"why": "Heavy selling not moving price, but no level"
+},
+"r17/c17": {
+"p": 50,
+"act": "pass",
+"why": "Held prior close, but session trends down"
+},
+"r17/c18": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP near session low, balanced flow"
+},
+"r17/c19": {
+"p": 51,
+"act": "pass",
+"why": "Recovered from low, still under VWAP"
+},
+"r17/c20": {
+"p": 50,
+"act": "pass",
+"why": "At VWAP in mid range"
+},
+"r17/c21": {
+"p": 50,
+"act": "pass",
+"why": "At VWAP and busiest price, balanced"
+},
+"r17/c22": {
+"p": 53,
+"act": "pass",
+"why": "Holding above prior high and VWAP near session high"
+},
+"r17/c23": {
+"p": 50,
+"act": "pass",
+"why": "Mid range chop, no level"
+},
+"r17/c24": {
+"p": 48,
+"act": "pass",
+"why": "Steady drift down under VWAP, buying gets nowhere"
+},
+"r17/c25": {
+"p": 54,
+"act": "pass",
+"why": "Break below prior low failed, back above it and VWAP"
+},
+"r17/c26": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP near high, earlier high test failed"
+},
+"r17/c27": {
+"p": 51,
+"act": "pass",
+"why": "Above prior high and VWAP, momentum flat"
+},
+"r17/c28": {
+"p": 49,
+"act": "pass",
+"why": "Broke lower under VWAP, strong bounce buying offsets"
+},
+"r17/c29": {
+"p": 52,
+"act": "pass",
+"why": "One-way up session above prior high and VWAP"
+},
+"r17/c30": {
+"p": 53,
+"act": "pass",
+"why": "Reclaimed prior low and VWAP, stalling at prior close"
+},
+"r18/c01": {
+"p": 49,
+"act": "pass",
+"why": "Middle of range, fading from bounce high, no level"
+},
+"r18/c02": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP, holding pullback, below session high"
+},
+"r18/c03": {
+"p": 48,
+"act": "pass",
+"why": "Down session, below VWAP, balanced flow"
+},
+"r18/c04": {
+"p": 51,
+"act": "pass",
+"why": "Steady recovery but stalling at prior close"
+},
+"r18/c05": {
+"p": 53,
+"act": "pass",
+"why": "One-way up session above PDH, holding near highs"
+},
+"r18/c06": {
+"p": 48,
+"act": "pass",
+"why": "Strong downtrend, but sellers stalling at session low"
+},
+"r18/c07": {
+"p": 49,
+"act": "pass",
+"why": "Mid range, rejected near PDH, flow balanced"
+},
+"r18/c08": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP and PDH, quiet mid-range"
+},
+"r18/c09": {
+"p": 45,
+"act": "short",
+"why": "Failed break above PDH, back at level with sustained selling"
+},
+"r18/c10": {
+"p": 51,
+"act": "pass",
+"why": "Recovery above VWAP, mid range, small buying"
+},
+"r18/c11": {
+"p": 50,
+"act": "pass",
+"why": "Balanced around VWAP, no level"
+},
+"r18/c12": {
+"p": 50,
+"act": "pass",
+"why": "Mid range at prior close, balanced flow"
+},
+"r18/c13": {
+"p": 49,
+"act": "pass",
+"why": "Buying stalled below session high, still above VWAP"
+},
+"r18/c14": {
+"p": 48,
+"act": "pass",
+"why": "Drifting lower below VWAP, no level near"
+},
+"r18/c15": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, tight balance"
+},
+"r18/c16": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP but session low is holding"
+},
+"r18/c17": {
+"p": 48,
+"act": "pass",
+"why": "Down session below VWAP, weak bounce"
+},
+"r18/c18": {
+"p": 51,
+"act": "pass",
+"why": "Holding above VWAP after push, buying stalled"
+},
+"r18/c19": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, persistent buying gives no progress"
+},
+"r18/c20": {
+"p": 49,
+"act": "pass",
+"why": "Heavy buying without progress, but mid range"
+},
+"r18/c21": {
+"p": 46,
+"act": "pass",
+"why": "Sharp drop back to PDH, break above failing"
+},
+"r18/c22": {
+"p": 47,
+"act": "pass",
+"why": "Failed above PDH, back inside and below VWAP"
+},
+"r18/c23": {
+"p": 51,
+"act": "pass",
+"why": "Strong up session, but slipping from recent highs"
+},
+"r18/c24": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend to session low, some absorption there"
+},
+"r18/c25": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, consolidating after rally, late selling"
+},
+"r18/c26": {
+"p": 50,
+"act": "pass",
+"why": "Between prior close and PDL, balanced"
+},
+"r18/c27": {
+"p": 49,
+"act": "pass",
+"why": "Bounce below VWAP in a down session"
+},
+"r18/c28": {
+"p": 48,
+"act": "pass",
+"why": "Down session at lows, heavy volume slowing the fall"
+},
+"r18/c29": {
+"p": 50,
+"act": "pass",
+"why": "Strong bounce to prior close, below VWAP"
+},
+"r18/c30": {
+"p": 49,
+"act": "pass",
+"why": "Down session basing near lows, balanced flow"
+},
+"r19/c01": {
+"p": 51,
+"act": "pass",
+"why": "Mid-range, balanced heavy volume, slightly above VWAP"
+},
+"r19/c02": {
+"p": 51,
+"act": "pass",
+"why": "Recovery above VWAP, but recent delta selling"
+},
+"r19/c03": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop at VWAP"
+},
+"r19/c04": {
+"p": 48,
+"act": "pass",
+"why": "Accepted below prior day low, but bounce is building"
+},
+"r19/c05": {
+"p": 49,
+"act": "pass",
+"why": "Falling below VWAP into prior close, no clear rejection"
+},
+"r19/c06": {
+"p": 50,
+"act": "pass",
+"why": "New session high given back, against strong recent buying"
+},
+"r19/c07": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range, nothing at a level"
+},
+"r19/c08": {
+"p": 49,
+"act": "pass",
+"why": "Balance around VWAP, fading bounces"
+},
+"r19/c09": {
+"p": 52,
+"act": "pass",
+"why": "Steady recovery holding above VWAP, below prior day low"
+},
+"r19/c10": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, selling slowed, mid-range"
+},
+"r19/c11": {
+"p": 52,
+"act": "pass",
+"why": "Failed break below prior day low, back inside"
+},
+"r19/c12": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range below VWAP, buying mixed"
+},
+"r19/c13": {
+"p": 52,
+"act": "pass",
+"why": "Holding above prior day high and VWAP"
+},
+"r19/c14": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP but basing, mid-range"
+},
+"r19/c15": {
+"p": 50,
+"act": "pass",
+"why": "Above VWAP and prior high, but high was rejected"
+},
+"r19/c16": {
+"p": 51,
+"act": "pass",
+"why": "Rally from base above VWAP, still below prior low"
+},
+"r19/c17": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, bounce fading, mid-range"
+},
+"r19/c18": {
+"p": 45,
+"act": "short",
+"why": "Accepted below prior day low, one-way selloff under VWAP"
+},
+"r19/c19": {
+"p": 52,
+"act": "pass",
+"why": "Heavy selling absorbed at session low, but below prior low"
+},
+"r19/c20": {
+"p": 49,
+"act": "pass",
+"why": "Quiet balance below VWAP"
+},
+"r19/c21": {
+"p": 53,
+"act": "pass",
+"why": "Holding above prior day high, recovery trend"
+},
+"r19/c22": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP, buying stalling mid-range"
+},
+"r19/c23": {
+"p": 55,
+"act": "long",
+"why": "One-way rally accepted above prior high and VWAP"
+},
+"r19/c24": {
+"p": 49,
+"act": "pass",
+"why": "Drifting just below VWAP, mid-range"
+},
+"r19/c25": {
+"p": 52,
+"act": "pass",
+"why": "Reclaimed prior low, trending above VWAP near high"
+},
+"r19/c26": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, mid-range, mixed flow"
+},
+"r19/c27": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range near VWAP, mixed flow"
+},
+"r19/c28": {
+"p": 48,
+"act": "pass",
+"why": "Drifted below VWAP and prior close after rejection"
+},
+"r19/c29": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows above VWAP, recent push stalled"
+},
+"r19/c30": {
+"p": 48,
+"act": "pass",
+"why": "Steady selling below VWAP, but testing prior day low"
+},
+"r20/c01": {
+"p": 53,
+"act": "pass",
+"why": "Steady climb to session high, above VWAP, closes holding"
+},
+"r20/c02": {
+"p": 49,
+"act": "pass",
+"why": "Mid-range, below VWAP, heavy selling but no level"
+},
+"r20/c03": {
+"p": 52,
+"act": "pass",
+"why": "Steady recovery above VWAP, pausing under session high"
+},
+"r20/c04": {
+"p": 51,
+"act": "pass",
+"why": "Back above prior close, but buying is stalling"
+},
+"r20/c05": {
+"p": 47,
+"act": "pass",
+"why": "Accepted below prior day low and under VWAP"
+},
+"r20/c06": {
+"p": 48,
+"act": "pass",
+"why": "Failed above prior high, below VWAP; buying gets little result"
+},
+"r20/c07": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP but middle of the range"
+},
+"r20/c08": {
+"p": 50,
+"act": "pass",
+"why": "Middle of range, no level in play"
+},
+"r20/c09": {
+"p": 52,
+"act": "pass",
+"why": "One-way climb above VWAP near session high"
+},
+"r20/c10": {
+"p": 49,
+"act": "pass",
+"why": "Push up reversed, middle of range"
+},
+"r20/c11": {
+"p": 50,
+"act": "pass",
+"why": "Sideways, slightly above VWAP, no level"
+},
+"r20/c12": {
+"p": 47,
+"act": "pass",
+"why": "Heavy break lower below VWAP, session low close"
+},
+"r20/c13": {
+"p": 53,
+"act": "pass",
+"why": "Holding above prior day high and VWAP"
+},
+"r20/c14": {
+"p": 52,
+"act": "pass",
+"why": "Accepted above prior day high, but buying is fading"
+},
+"r20/c15": {
+"p": 50,
+"act": "pass",
+"why": "Rejected at prior high earlier, yet above VWAP"
+},
+"r20/c16": {
+"p": 50,
+"act": "pass",
+"why": "Balanced around VWAP, no level"
+},
+"r20/c17": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, though selling was absorbed near the low"
+},
+"r20/c18": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range near VWAP, mixed flow"
+},
+"r20/c19": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP after heavy selling, weak bounce"
+},
+"r20/c20": {
+"p": 53,
+"act": "pass",
+"why": "Dip below prior day high reclaimed; still below VWAP"
+},
+"r20/c21": {
+"p": 49,
+"act": "pass",
+"why": "Drifting below VWAP in the middle of range"
+},
+"r20/c22": {
+"p": 48,
+"act": "pass",
+"why": "One-way session below prior low and VWAP"
+},
+"r20/c23": {
+"p": 48,
+"act": "pass",
+"why": "High-volume spike fully reversed, late buyers caught"
+},
+"r20/c24": {
+"p": 52,
+"act": "pass",
+"why": "Steady climb above VWAP, no level nearby"
+},
+"r20/c25": {
+"p": 50,
+"act": "pass",
+"why": "Bounce from low, still under VWAP, no level"
+},
+"r20/c26": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop, mixed flow"
+},
+"r20/c27": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP, but prior high overhead"
+},
+"r20/c28": {
+"p": 49,
+"act": "pass",
+"why": "Slipping from lower high, still above VWAP"
+},
+"r20/c29": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP, quiet, no level"
+},
+"r20/c30": {
+"p": 50,
+"act": "pass",
+"why": "Above prior high, but buying stalled at session high"
+}
+},
+"price": {
+"r01/c01": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling to session low, but PDL close below may hold"
+},
+"r01/c02": {
+"p": 50,
+"act": "pass",
+"why": "Two-sided chop around VWAP"
+},
+"r01/c03": {
+"p": 44,
+"act": "pass",
+"why": "Trend day down, closing at lows, but already stretched"
+},
+"r01/c04": {
+"p": 54,
+"act": "pass",
+"why": "Base after selloff, quiet higher lows, VWAP above"
+},
+"r01/c05": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend above VWAP, pullback bought back quickly"
+},
+"r01/c06": {
+"p": 45,
+"act": "pass",
+"why": "Failed rally, lower highs, below VWAP"
+},
+"r01/c07": {
+"p": 54,
+"act": "pass",
+"why": "Strong recovery through VWAP on rising volume"
+},
+"r01/c08": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs under VWAP, small bounce"
+},
+"r01/c09": {
+"p": 49,
+"act": "pass",
+"why": "Down day, sharp bounce from lows stalling under VWAP"
+},
+"r01/c10": {
+"p": 46,
+"act": "pass",
+"why": "News spike fully faded, below VWAP"
+},
+"r01/c11": {
+"p": 45,
+"act": "pass",
+"why": "Rally in a down day rolled over, under VWAP"
+},
+"r01/c12": {
+"p": 53,
+"act": "pass",
+"why": "Grinding higher above VWAP, resistance just overhead"
+},
+"r01/c13": {
+"p": 48,
+"act": "pass",
+"why": "Fading after failed high, still above VWAP"
+},
+"r01/c14": {
+"p": 44,
+"act": "pass",
+"why": "Breakout fully rejected in one heavy bar"
+},
+"r01/c15": {
+"p": 55,
+"act": "pass",
+"why": "Strong uptrend on volume, holding near highs"
+},
+"r01/c16": {
+"p": 49,
+"act": "pass",
+"why": "Below VWAP but higher lows forming"
+},
+"r01/c17": {
+"p": 51,
+"act": "pass",
+"why": "Recovered to VWAP, balanced"
+},
+"r01/c18": {
+"p": 52,
+"act": "pass",
+"why": "Holding range above VWAP, high capped"
+},
+"r01/c19": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows and higher highs, VWAP overhead"
+},
+"r01/c20": {
+"p": 48,
+"act": "pass",
+"why": "Range chop, slightly below VWAP"
+},
+"r01/c21": {
+"p": 44,
+"act": "pass",
+"why": "Spike high rejected, steady selling to VWAP and below"
+},
+"r01/c22": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs drifting to session low, below VWAP"
+},
+"r01/c23": {
+"p": 54,
+"act": "pass",
+"why": "Persistent uptrend, but last bar rejected near PDH"
+},
+"r01/c24": {
+"p": 50,
+"act": "pass",
+"why": "Slow recovery stalled, below VWAP"
+},
+"r01/c25": {
+"p": 47,
+"act": "pass",
+"why": "Downtrend from high, bounce failed"
+},
+"r01/c26": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, bounce from low"
+},
+"r01/c27": {
+"p": 56,
+"act": "pass",
+"why": "Heavy-volume breakout holding near session high"
+},
+"r01/c28": {
+"p": 48,
+"act": "pass",
+"why": "Up day pulling back, momentum lost"
+},
+"r01/c29": {
+"p": 49,
+"act": "pass",
+"why": "Rally faded, still above VWAP, balanced"
+},
+"r01/c30": {
+"p": 52,
+"act": "pass",
+"why": "Heavy flush absorbed and reclaimed, just under VWAP"
+},
+"r02/c01": {
+"p": 44,
+"act": "pass",
+"why": "Steady downtrend below VWAP, but prior day low support close"
+},
+"r02/c02": {
+"p": 44,
+"act": "pass",
+"why": "High-volume break lower, weak bounce, session low just below"
+},
+"r02/c03": {
+"p": 54,
+"act": "pass",
+"why": "Grinding recovery with higher lows toward VWAP"
+},
+"r02/c04": {
+"p": 54,
+"act": "pass",
+"why": "Strong reversal bar off higher low, mid range"
+},
+"r02/c05": {
+"p": 43,
+"act": "pass",
+"why": "Rolled over from range on rising volume, now at VWAP"
+},
+"r02/c06": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling from highs, some absorption at the low"
+},
+"r02/c07": {
+"p": 52,
+"act": "pass",
+"why": "Base with slightly higher lows, well below VWAP"
+},
+"r02/c08": {
+"p": 47,
+"act": "pass",
+"why": "Heavy volume drop out of range, spike low support below"
+},
+"r02/c09": {
+"p": 53,
+"act": "pass",
+"why": "Strong volume rally above VWAP, stalling near highs"
+},
+"r02/c10": {
+"p": 56,
+"act": "pass",
+"why": "Uptrend consolidating tightly just under session high"
+},
+"r02/c11": {
+"p": 48,
+"act": "pass",
+"why": "Failed breakout, holding support above VWAP"
+},
+"r02/c12": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows after selloff, reclaimed VWAP"
+},
+"r02/c13": {
+"p": 53,
+"act": "pass",
+"why": "Slow uptrend above VWAP, last bar rejected the high"
+},
+"r02/c14": {
+"p": 51,
+"act": "pass",
+"why": "Bounce from second low, stalled around VWAP"
+},
+"r02/c15": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs, but selling absorbed around VWAP and PDH"
+},
+"r02/c16": {
+"p": 49,
+"act": "pass",
+"why": "Balanced chop below VWAP, no edge"
+},
+"r02/c17": {
+"p": 51,
+"act": "pass",
+"why": "Rally off base, last bar fully rejected"
+},
+"r02/c18": {
+"p": 49,
+"act": "pass",
+"why": "Range drifting lower inside a strong up session"
+},
+"r02/c19": {
+"p": 48,
+"act": "pass",
+"why": "Sharp selloff, bounce rejected under VWAP"
+},
+"r02/c20": {
+"p": 46,
+"act": "pass",
+"why": "Lower high and rejection, slipping below VWAP"
+},
+"r02/c21": {
+"p": 54,
+"act": "pass",
+"why": "Strong uptrend above prior high, first pullback"
+},
+"r02/c22": {
+"p": 53,
+"act": "pass",
+"why": "Volume buying lifts price from base, reclaiming VWAP"
+},
+"r02/c23": {
+"p": 49,
+"act": "pass",
+"why": "Quiet mid range drift, no edge"
+},
+"r02/c24": {
+"p": 46,
+"act": "pass",
+"why": "Failed double top, sellers active, now under VWAP"
+},
+"r02/c25": {
+"p": 49,
+"act": "pass",
+"why": "Quiet drift lower with support holding, above VWAP"
+},
+"r02/c26": {
+"p": 50,
+"act": "pass",
+"why": "Recovery from low stalls beneath VWAP"
+},
+"r02/c27": {
+"p": 44,
+"act": "pass",
+"why": "Heavy volume break of range below VWAP"
+},
+"r02/c28": {
+"p": 49,
+"act": "pass",
+"why": "Breakout pop fully given back into value"
+},
+"r02/c29": {
+"p": 48,
+"act": "pass",
+"why": "Spike high faded, higher low structure still above VWAP"
+},
+"r02/c30": {
+"p": 47,
+"act": "pass",
+"why": "Sharp volume drop, weak low-volume bounce under VWAP"
+},
+"r03/c01": {
+"p": 51,
+"act": "pass",
+"why": "Volume spike rejected at range top, mid-range, no edge"
+},
+"r03/c02": {
+"p": 56,
+"act": "pass",
+"why": "Flushed and reclaimed, above VWAP and prior high"
+},
+"r03/c03": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP after down day, choppy bounce"
+},
+"r03/c04": {
+"p": 47,
+"act": "pass",
+"why": "Tight balance around value, slipping under VWAP"
+},
+"r03/c05": {
+"p": 48,
+"act": "pass",
+"why": "Quiet bounce below VWAP after selloff"
+},
+"r03/c06": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP but spike to 118 rejected"
+},
+"r03/c07": {
+"p": 54,
+"act": "pass",
+"why": "Strong trend up, stalling just under session high"
+},
+"r03/c08": {
+"p": 45,
+"act": "pass",
+"why": "Breakdown on volume, weak base below VWAP"
+},
+"r03/c09": {
+"p": 55,
+"act": "pass",
+"why": "Steady climb above VWAP and prior high"
+},
+"r03/c10": {
+"p": 46,
+"act": "pass",
+"why": "Failed second push, closing at lows on volume"
+},
+"r03/c11": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows, reclaimed VWAP, near prior high"
+},
+"r03/c12": {
+"p": 48,
+"act": "pass",
+"why": "Breakout fading back, still above VWAP"
+},
+"r03/c13": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend pressing prior high, possible resistance"
+},
+"r03/c14": {
+"p": 55,
+"act": "pass",
+"why": "V recovery from flush, rejected above VWAP"
+},
+"r03/c15": {
+"p": 50,
+"act": "pass",
+"why": "Choppy balance slightly above VWAP"
+},
+"r03/c16": {
+"p": 55,
+"act": "pass",
+"why": "Strong reversal on rising volume through VWAP"
+},
+"r03/c17": {
+"p": 51,
+"act": "pass",
+"why": "Late volume surge up, but still below VWAP"
+},
+"r03/c18": {
+"p": 43,
+"act": "pass",
+"why": "Heavy volume breakdown through prior low"
+},
+"r03/c19": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP in down day, basing quietly"
+},
+"r03/c20": {
+"p": 45,
+"act": "pass",
+"why": "Steady decline from high, lost VWAP, weak bounce"
+},
+"r03/c21": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows, reclaimed VWAP and prior close area"
+},
+"r03/c22": {
+"p": 54,
+"act": "pass",
+"why": "Recovery with higher lows, back at VWAP"
+},
+"r03/c23": {
+"p": 43,
+"act": "pass",
+"why": "Heavy selling at session low, weak bounce"
+},
+"r03/c24": {
+"p": 45,
+"act": "pass",
+"why": "Persistent downtrend at session lows, stretched"
+},
+"r03/c25": {
+"p": 55,
+"act": "pass",
+"why": "High volume breakout to session highs, holding"
+},
+"r03/c26": {
+"p": 44,
+"act": "pass",
+"why": "High volume selloff to session lows"
+},
+"r03/c27": {
+"p": 51,
+"act": "pass",
+"why": "Recovered higher lows but still below VWAP"
+},
+"r03/c28": {
+"p": 51,
+"act": "pass",
+"why": "Volume push rejected at 52, above VWAP"
+},
+"r03/c29": {
+"p": 53,
+"act": "pass",
+"why": "High volume lift from base, stalling near VWAP"
+},
+"r03/c30": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, rolled under VWAP after failed breakout"
+},
+"r04/c01": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, drifting lower, but near session low support"
+},
+"r04/c02": {
+"p": 50,
+"act": "pass",
+"why": "Recovery stalled mid-range; balanced"
+},
+"r04/c03": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, at VWAP, mild selling"
+},
+"r04/c04": {
+"p": 50,
+"act": "pass",
+"why": "Bounce faded back to VWAP; balanced"
+},
+"r04/c05": {
+"p": 45,
+"act": "pass",
+"why": "Heavy volume selling after open, holding prior close area"
+},
+"r04/c06": {
+"p": 43,
+"act": "pass",
+"why": "Steady heavy selling to new lows, no reversal yet"
+},
+"r04/c07": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows above VWAP, middle of range"
+},
+"r04/c08": {
+"p": 44,
+"act": "pass",
+"why": "Persistent downtrend at lows, volume fading"
+},
+"r04/c09": {
+"p": 50,
+"act": "pass",
+"why": "Selloff absorbed, slow bounce under VWAP"
+},
+"r04/c10": {
+"p": 49,
+"act": "pass",
+"why": "Bounce off lows stalling below VWAP"
+},
+"r04/c11": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend with volume break, VWAP support below"
+},
+"r04/c12": {
+"p": 54,
+"act": "pass",
+"why": "Sharp volume reversal reclaimed VWAP"
+},
+"r04/c13": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP, but new high rejected"
+},
+"r04/c14": {
+"p": 54,
+"act": "pass",
+"why": "Strong trend day consolidating near highs"
+},
+"r04/c15": {
+"p": 47,
+"act": "pass",
+"why": "Lower highs below VWAP, weak bounce"
+},
+"r04/c16": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, basing above session low"
+},
+"r04/c17": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows, reclaimed VWAP"
+},
+"r04/c18": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows above VWAP, breakout failed"
+},
+"r04/c19": {
+"p": 54,
+"act": "pass",
+"why": "Heavy volume absorbed at lows, reclaiming VWAP"
+},
+"r04/c20": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend above VWAP, pulling back from high"
+},
+"r04/c21": {
+"p": 53,
+"act": "pass",
+"why": "Lows rejected twice on volume, back above VWAP"
+},
+"r04/c22": {
+"p": 53,
+"act": "pass",
+"why": "Grinding up above VWAP, spike high rejected"
+},
+"r04/c23": {
+"p": 52,
+"act": "pass",
+"why": "Bounce from selloff on volume, reclaiming VWAP"
+},
+"r04/c24": {
+"p": 51,
+"act": "pass",
+"why": "Rising off lows, still under VWAP"
+},
+"r04/c25": {
+"p": 49,
+"act": "pass",
+"why": "Basing off lows but below VWAP"
+},
+"r04/c26": {
+"p": 49,
+"act": "pass",
+"why": "Balanced around VWAP and prior close"
+},
+"r04/c27": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend near highs, above VWAP"
+},
+"r04/c28": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, lower highs, weak bounce"
+},
+"r04/c29": {
+"p": 47,
+"act": "pass",
+"why": "Failed breakouts near 88, sellers active"
+},
+"r04/c30": {
+"p": 52,
+"act": "pass",
+"why": "Above VWAP, higher lows, light volume"
+},
+"r05/c01": {
+"p": 49,
+"act": "pass",
+"why": "Balanced range near lows, below VWAP, no clear edge"
+},
+"r05/c02": {
+"p": 45,
+"act": "pass",
+"why": "Lower highs drifting under VWAP, session low nearby as support"
+},
+"r05/c03": {
+"p": 54,
+"act": "pass",
+"why": "Volume breakout holding above prior high, but momentum stalling"
+},
+"r05/c04": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend above VWAP and prior high, shallow pullback"
+},
+"r05/c05": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP after failed push, buyers returning, mixed"
+},
+"r05/c06": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows after flush, reclaiming prior day high"
+},
+"r05/c07": {
+"p": 43,
+"act": "pass",
+"why": "Heavy volume breakdown below VWAP, small bounce off lows"
+},
+"r05/c08": {
+"p": 51,
+"act": "pass",
+"why": "Pullback held above VWAP, but lower highs overhead"
+},
+"r05/c09": {
+"p": 54,
+"act": "pass",
+"why": "Steady grind to new highs, volume fading"
+},
+"r05/c10": {
+"p": 55,
+"act": "pass",
+"why": "Strong volume trend breakout above prior high, holding"
+},
+"r05/c11": {
+"p": 50,
+"act": "pass",
+"why": "Uptrend pullback bouncing, but short-term momentum turned down"
+},
+"r05/c12": {
+"p": 49,
+"act": "pass",
+"why": "Rotating at VWAP in balance, no direction"
+},
+"r05/c13": {
+"p": 43,
+"act": "pass",
+"why": "Heavy volume selloff closing at session low side"
+},
+"r05/c14": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, dip bought on volume"
+},
+"r05/c15": {
+"p": 50,
+"act": "pass",
+"why": "Pullback to breakout base, above VWAP, fading highs"
+},
+"r05/c16": {
+"p": 53,
+"act": "pass",
+"why": "Steady recovery with higher lows, now meeting VWAP"
+},
+"r05/c17": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, failed bounce, sitting near session low"
+},
+"r05/c18": {
+"p": 45,
+"act": "pass",
+"why": "Persistent downtrend below VWAP, weak bounces near low"
+},
+"r05/c19": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows and VWAP reclaim, moderate momentum"
+},
+"r05/c20": {
+"p": 53,
+"act": "pass",
+"why": "Strong recovery through VWAP, stalling at prior high"
+},
+"r05/c21": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, lost VWAP, selling volume rising"
+},
+"r05/c22": {
+"p": 50,
+"act": "pass",
+"why": "Range low within uptrend, sharp dip lacks follow-through"
+},
+"r05/c23": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP, but heavy volume rejection at 84"
+},
+"r05/c24": {
+"p": 45,
+"act": "pass",
+"why": "Trend day down below VWAP, weak consolidation at lows"
+},
+"r05/c25": {
+"p": 50,
+"act": "pass",
+"why": "Fading selling and bounce, still under VWAP"
+},
+"r05/c26": {
+"p": 48,
+"act": "pass",
+"why": "Slipping below VWAP, buyers defended recent lows"
+},
+"r05/c27": {
+"p": 54,
+"act": "pass",
+"why": "Huge volume breakout from base, holding gains below VWAP"
+},
+"r05/c28": {
+"p": 48,
+"act": "pass",
+"why": "Failed high, back at busy price, balanced"
+},
+"r05/c29": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs since spike, but prior high supporting"
+},
+"r05/c30": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling from double top, lows holding for now"
+},
+"r06/c01": {
+"p": 47,
+"act": "pass",
+"why": "Heavy rejection from 144, but session low area near; range."
+},
+"r06/c02": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows off -125, balanced around VWAP."
+},
+"r06/c03": {
+"p": 43,
+"act": "pass",
+"why": "Steady selloff from 231, below VWAP, near session low."
+},
+"r06/c04": {
+"p": 45,
+"act": "pass",
+"why": "Lower highs well below VWAP, volume fading at support."
+},
+"r06/c05": {
+"p": 53,
+"act": "pass",
+"why": "Strong recovery above VWAP, but rejected at 119."
+},
+"r06/c06": {
+"p": 56,
+"act": "pass",
+"why": "Uptrend at session highs with rising volume."
+},
+"r06/c07": {
+"p": 56,
+"act": "pass",
+"why": "Breaking to new session high through prior day high."
+},
+"r06/c08": {
+"p": 47,
+"act": "pass",
+"why": "Spike fading on drying volume, holding prior support."
+},
+"r06/c09": {
+"p": 44,
+"act": "pass",
+"why": "High volume failed breakout, back into the range."
+},
+"r06/c10": {
+"p": 43,
+"act": "pass",
+"why": "Broke range on volume, weak bounce below VWAP."
+},
+"r06/c11": {
+"p": 51,
+"act": "pass",
+"why": "Capitulation low recovered, now stalling below VWAP."
+},
+"r06/c12": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend below VWAP; bounce to 63 fully rejected."
+},
+"r06/c13": {
+"p": 56,
+"act": "pass",
+"why": "Strong reversal above VWAP with rising volume."
+},
+"r06/c14": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, pullback on light volume."
+},
+"r06/c15": {
+"p": 45,
+"act": "pass",
+"why": "Steady lower highs from 242, VWAP support just below."
+},
+"r06/c16": {
+"p": 46,
+"act": "pass",
+"why": "Persistent drift down, but holding at VWAP."
+},
+"r06/c17": {
+"p": 45,
+"act": "pass",
+"why": "Heavy break below VWAP, base forming above -94."
+},
+"r06/c18": {
+"p": 41,
+"act": "pass",
+"why": "Persistent downtrend making new session lows."
+},
+"r06/c19": {
+"p": 53,
+"act": "pass",
+"why": "Above VWAP, higher low after impulse, near highs."
+},
+"r06/c20": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows building base, but well below VWAP."
+},
+"r06/c21": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend pullback held above VWAP, turning higher."
+},
+"r06/c22": {
+"p": 48,
+"act": "pass",
+"why": "Spike faded, but low rejected at VWAP on volume."
+},
+"r06/c23": {
+"p": 52,
+"act": "pass",
+"why": "Balanced range at VWAP, slight higher lows."
+},
+"r06/c24": {
+"p": 43,
+"act": "pass",
+"why": "Heavy volume reversal from high, weak bounce below VWAP."
+},
+"r06/c25": {
+"p": 49,
+"act": "pass",
+"why": "Second rejection near 106, uptrend still above VWAP."
+},
+"r06/c26": {
+"p": 56,
+"act": "pass",
+"why": "High volume impulse holding gains above VWAP."
+},
+"r06/c27": {
+"p": 49,
+"act": "pass",
+"why": "Choppy two-sided volume, no control below VWAP."
+},
+"r06/c28": {
+"p": 44,
+"act": "pass",
+"why": "Heavy volume breakdown, weak bounces near session low."
+},
+"r06/c29": {
+"p": 53,
+"act": "pass",
+"why": "Heavy selling absorbed at VWAP, recovered to mid range."
+},
+"r06/c30": {
+"p": 51,
+"act": "pass",
+"why": "Balanced range above VWAP, higher low forming."
+},
+"r07/c01": {
+"p": 50,
+"act": "pass",
+"why": "Failed PDH spike, but recovered above VWAP; balanced"
+},
+"r07/c02": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, basing above the low; no clear edge"
+},
+"r07/c03": {
+"p": 44,
+"act": "pass",
+"why": "Heavy-volume selloff below VWAP, but prior high support close below"
+},
+"r07/c04": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP after opening push; range"
+},
+"r07/c05": {
+"p": 54,
+"act": "pass",
+"why": "Strong recovery above VWAP, resistance at session high"
+},
+"r07/c06": {
+"p": 55,
+"act": "pass",
+"why": "Opening flush bought back, higher lows, near session high"
+},
+"r07/c07": {
+"p": 55,
+"act": "pass",
+"why": "Strong reversal to new high, though stretched into PDH"
+},
+"r07/c08": {
+"p": 51,
+"act": "pass",
+"why": "Bounce off lows meets overhead VWAP; downtrend session"
+},
+"r07/c09": {
+"p": 50,
+"act": "pass",
+"why": "Chop around VWAP, no direction"
+},
+"r07/c10": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs under VWAP, support near lows"
+},
+"r07/c11": {
+"p": 46,
+"act": "pass",
+"why": "Heavy break lower, weak bounce rolling over"
+},
+"r07/c12": {
+"p": 53,
+"act": "pass",
+"why": "Well above VWAP, higher lows after pullback"
+},
+"r07/c13": {
+"p": 47,
+"act": "pass",
+"why": "Rallies rejected repeatedly, below VWAP, low nearby"
+},
+"r07/c14": {
+"p": 48,
+"act": "pass",
+"why": "Heavy selloff recovered but stalls under VWAP"
+},
+"r07/c15": {
+"p": 55,
+"act": "pass",
+"why": "Impulse up held, higher lows above VWAP"
+},
+"r07/c16": {
+"p": 49,
+"act": "pass",
+"why": "Basing below VWAP, slow higher lows"
+},
+"r07/c17": {
+"p": 46,
+"act": "pass",
+"why": "Steady decline from highs, VWAP support just below"
+},
+"r07/c18": {
+"p": 53,
+"act": "pass",
+"why": "Holding opening gains above VWAP and prior high"
+},
+"r07/c19": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows off base, VWAP overhead"
+},
+"r07/c20": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, bounce rejected at 71"
+},
+"r07/c21": {
+"p": 45,
+"act": "pass",
+"why": "Persistent lower highs below VWAP"
+},
+"r07/c22": {
+"p": 52,
+"act": "pass",
+"why": "Range top test above VWAP, lows rising"
+},
+"r07/c23": {
+"p": 49,
+"act": "pass",
+"why": "Upper consolidation fading to range low, uptrend intact"
+},
+"r07/c24": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs after rally, still above VWAP"
+},
+"r07/c25": {
+"p": 50,
+"act": "pass",
+"why": "Rally fully retraced to support, above VWAP"
+},
+"r07/c26": {
+"p": 50,
+"act": "pass",
+"why": "Higher low bounce, but well below VWAP"
+},
+"r07/c27": {
+"p": 48,
+"act": "pass",
+"why": "Range top failing, still far above VWAP"
+},
+"r07/c28": {
+"p": 48,
+"act": "pass",
+"why": "High-volume breakout to new high closed at its low"
+},
+"r07/c29": {
+"p": 53,
+"act": "pass",
+"why": "Pushing out of base above VWAP, close off highs"
+},
+"r07/c30": {
+"p": 52,
+"act": "pass",
+"why": "High-volume flush rejected at lows, but below VWAP"
+},
+"r08/c01": {
+"p": 49,
+"act": "pass",
+"why": "Weak session, basing near lows; mixed evidence"
+},
+"r08/c02": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows and new session high, but resistance overhead"
+},
+"r08/c03": {
+"p": 54,
+"act": "pass",
+"why": "Strong V reversal, now extended at session and prior highs"
+},
+"r08/c04": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery above VWAP with higher lows"
+},
+"r08/c05": {
+"p": 50,
+"act": "pass",
+"why": "Balanced range well above VWAP, momentum fading"
+},
+"r08/c06": {
+"p": 50,
+"act": "pass",
+"why": "Choppy range below VWAP, slight higher lows"
+},
+"r08/c07": {
+"p": 45,
+"act": "pass",
+"why": "Heavy volume selloff below VWAP, weak bounce"
+},
+"r08/c08": {
+"p": 54,
+"act": "pass",
+"why": "Basing with higher lows, reclaimed VWAP"
+},
+"r08/c09": {
+"p": 54,
+"act": "pass",
+"why": "Volume breakout from base, holding at session high"
+},
+"r08/c10": {
+"p": 57,
+"act": "pass",
+"why": "Persistent high volume uptrend, though extended"
+},
+"r08/c11": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend from lows above VWAP, stalling at session high"
+},
+"r08/c12": {
+"p": 48,
+"act": "pass",
+"why": "Low volume drift below VWAP after selloff"
+},
+"r08/c13": {
+"p": 53,
+"act": "pass",
+"why": "Recovery to range top, holding above VWAP"
+},
+"r08/c14": {
+"p": 54,
+"act": "pass",
+"why": "Breakout with volume, consolidating near highs"
+},
+"r08/c15": {
+"p": 55,
+"act": "pass",
+"why": "Steady uptrend on volume, holding near highs"
+},
+"r08/c16": {
+"p": 48,
+"act": "pass",
+"why": "Heavy selling flush, bounce still below VWAP"
+},
+"r08/c17": {
+"p": 47,
+"act": "pass",
+"why": "Failed bounce, fading below VWAP on light volume"
+},
+"r08/c18": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs drifting, but holding above VWAP"
+},
+"r08/c19": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend with lower highs below VWAP"
+},
+"r08/c20": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop with no direction"
+},
+"r08/c21": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows after washout, still below VWAP"
+},
+"r08/c22": {
+"p": 50,
+"act": "pass",
+"why": "Sharp bounce from base, below VWAP and quiet"
+},
+"r08/c23": {
+"p": 44,
+"act": "pass",
+"why": "Steady downtrend on rising volume below VWAP"
+},
+"r08/c24": {
+"p": 56,
+"act": "pass",
+"why": "Huge volume reversal bar reclaims VWAP"
+},
+"r08/c25": {
+"p": 48,
+"act": "pass",
+"why": "Sharp rejection of push, back below VWAP"
+},
+"r08/c26": {
+"p": 46,
+"act": "pass",
+"why": "Range broke down, below VWAP with lower highs"
+},
+"r08/c27": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows from base, still below VWAP"
+},
+"r08/c28": {
+"p": 45,
+"act": "pass",
+"why": "Broke range floor on rising volume below VWAP"
+},
+"r08/c29": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop, bounce already rejected"
+},
+"r08/c30": {
+"p": 55,
+"act": "pass",
+"why": "Steady higher lows above VWAP toward session high"
+},
+"r09/c01": {
+"p": 44,
+"act": "pass",
+"why": "Heavy volume selloff at session low, but stretched far below VWAP"
+},
+"r09/c02": {
+"p": 55,
+"act": "pass",
+"why": "High-volume reclaim of VWAP after failed new low"
+},
+"r09/c03": {
+"p": 49,
+"act": "pass",
+"why": "Middle of range, slipping but holding above VWAP"
+},
+"r09/c04": {
+"p": 47,
+"act": "pass",
+"why": "Spike faded under VWAP, volume drying up"
+},
+"r09/c05": {
+"p": 46,
+"act": "pass",
+"why": "Lost VWAP on volume, now stalling at zero"
+},
+"r09/c06": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling to session low, small absorption, prior low below"
+},
+"r09/c07": {
+"p": 54,
+"act": "pass",
+"why": "Trend day closing at highs, momentum up"
+},
+"r09/c08": {
+"p": 47,
+"act": "pass",
+"why": "Rebound failed at 85, below VWAP, quiet"
+},
+"r09/c09": {
+"p": 43,
+"act": "pass",
+"why": "Persistent downtrend day, below prior low, no bounce"
+},
+"r09/c10": {
+"p": 49,
+"act": "pass",
+"why": "Bounce from low but still in short-term downtrend"
+},
+"r09/c11": {
+"p": 46,
+"act": "pass",
+"why": "Spike fully faded, broke below recent base"
+},
+"r09/c12": {
+"p": 51,
+"act": "pass",
+"why": "Balanced at VWAP, slightly higher lows"
+},
+"r09/c13": {
+"p": 53,
+"act": "pass",
+"why": "Basing then reclaim of busy price on volume"
+},
+"r09/c14": {
+"p": 52,
+"act": "pass",
+"why": "Strong uptrend but stalling just under prior high"
+},
+"r09/c15": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows above VWAP, rejected near 39"
+},
+"r09/c16": {
+"p": 51,
+"act": "pass",
+"why": "Tight balance well above VWAP, no break"
+},
+"r09/c17": {
+"p": 51,
+"act": "pass",
+"why": "Quiet drift above VWAP inside wide range"
+},
+"r09/c18": {
+"p": 50,
+"act": "pass",
+"why": "Range near highs, momentum fading after failed push"
+},
+"r09/c19": {
+"p": 51,
+"act": "pass",
+"why": "Choppy balance slightly above VWAP"
+},
+"r09/c20": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend day, bounce failed at 80 below VWAP"
+},
+"r09/c21": {
+"p": 54,
+"act": "pass",
+"why": "Volume breakout to new high, testing prior high"
+},
+"r09/c22": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend consolidating under highs and prior high"
+},
+"r09/c23": {
+"p": 55,
+"act": "pass",
+"why": "Steady higher lows, reclaimed VWAP and prior low"
+},
+"r09/c24": {
+"p": 50,
+"act": "pass",
+"why": "Strong reversal but repeated rejection at prior high"
+},
+"r09/c25": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, pushed to 56 and faded"
+},
+"r09/c26": {
+"p": 56,
+"act": "pass",
+"why": "Very heavy volume breakout to session highs, holding"
+},
+"r09/c27": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs under VWAP, drifting down"
+},
+"r09/c28": {
+"p": 47,
+"act": "pass",
+"why": "Rolled over from highs, still above VWAP"
+},
+"r09/c29": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, below VWAP, sellers in control"
+},
+"r09/c30": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend holding near highs, quiet pullback"
+},
+"r10/c01": {
+"p": 51,
+"act": "pass",
+"why": "Tight drift up after bounce, volume fading, no edge"
+},
+"r10/c02": {
+"p": 55,
+"act": "pass",
+"why": "Holding near session high after big recovery, above VWAP"
+},
+"r10/c03": {
+"p": 49,
+"act": "pass",
+"why": "Balanced range near highs, slightly lower highs"
+},
+"r10/c04": {
+"p": 50,
+"act": "pass",
+"why": "Flush recovered, stalled at value, balanced"
+},
+"r10/c05": {
+"p": 47,
+"act": "pass",
+"why": "Failed breakout above prior high, fading toward VWAP"
+},
+"r10/c06": {
+"p": 49,
+"act": "pass",
+"why": "Heavy volume dip bought, but lower highs"
+},
+"r10/c07": {
+"p": 45,
+"act": "pass",
+"why": "Downtrend under VWAP, bounce failed, sitting on prior close"
+},
+"r10/c08": {
+"p": 50,
+"act": "pass",
+"why": "Absorption near -50, but momentum stalled below value"
+},
+"r10/c09": {
+"p": 55,
+"act": "pass",
+"why": "High volume dips repeatedly bought, long lower wicks"
+},
+"r10/c10": {
+"p": 50,
+"act": "pass",
+"why": "Lower lows but last bar rejected strongly on volume"
+},
+"r10/c11": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, lower highs, mid range chop"
+},
+"r10/c12": {
+"p": 46,
+"act": "pass",
+"why": "Steady downtrend under VWAP, small bounce at prior low"
+},
+"r10/c13": {
+"p": 50,
+"act": "pass",
+"why": "Balanced range under VWAP, selling absorbed below"
+},
+"r10/c14": {
+"p": 46,
+"act": "pass",
+"why": "Rolled over from high, weak bounces, room to VWAP"
+},
+"r10/c15": {
+"p": 47,
+"act": "pass",
+"why": "Broke range low on volume, near VWAP support"
+},
+"r10/c16": {
+"p": 53,
+"act": "pass",
+"why": "Flush below range reclaimed quickly, trend day up"
+},
+"r10/c17": {
+"p": 47,
+"act": "pass",
+"why": "Bounce after sharp drop stalling below VWAP"
+},
+"r10/c18": {
+"p": 48,
+"act": "pass",
+"why": "Failed spike then selling; bounce reached VWAP"
+},
+"r10/c19": {
+"p": 52,
+"act": "pass",
+"why": "Strong recovery holding above prior high, momentum fading"
+},
+"r10/c20": {
+"p": 45,
+"act": "pass",
+"why": "Persistent lower highs, below VWAP, new low on volume"
+},
+"r10/c21": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows near session high, well above VWAP"
+},
+"r10/c22": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows, broke to new high, rejected partly"
+},
+"r10/c23": {
+"p": 50,
+"act": "pass",
+"why": "Recovery stalled at value, pullback on light volume"
+},
+"r10/c24": {
+"p": 46,
+"act": "pass",
+"why": "Rolled over from bounce, heavy selling, below VWAP"
+},
+"r10/c25": {
+"p": 46,
+"act": "pass",
+"why": "Broke below VWAP on heavy volume, weak bounce"
+},
+"r10/c26": {
+"p": 48,
+"act": "pass",
+"why": "Bounce failed at 113, back below value and VWAP"
+},
+"r10/c27": {
+"p": 54,
+"act": "pass",
+"why": "Steady higher lows, reclaimed VWAP with volume"
+},
+"r10/c28": {
+"p": 51,
+"act": "pass",
+"why": "Tight balance above VWAP near highs, quiet volume"
+},
+"r10/c29": {
+"p": 48,
+"act": "pass",
+"why": "Failed push at prior high, sold on volume, VWAP support"
+},
+"r10/c30": {
+"p": 50,
+"act": "pass",
+"why": "Spike fully retraced, now balanced at value and VWAP"
+},
+"r11/c01": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP after heavy drop, but selling has dried up"
+},
+"r11/c02": {
+"p": 52,
+"act": "pass",
+"why": "Holding breakout above prior high, momentum stalling"
+},
+"r11/c03": {
+"p": 45,
+"act": "pass",
+"why": "Heavy volume break of range, already extended"
+},
+"r11/c04": {
+"p": 50,
+"act": "pass",
+"why": "Balanced at VWAP, no edge"
+},
+"r11/c05": {
+"p": 52,
+"act": "pass",
+"why": "Rebound from high volume low, still under VWAP"
+},
+"r11/c06": {
+"p": 51,
+"act": "pass",
+"why": "Above VWAP but rally faded, mid range"
+},
+"r11/c07": {
+"p": 43,
+"act": "short",
+"why": "Lost VWAP and busy price on rising sell volume"
+},
+"r11/c08": {
+"p": 55,
+"act": "long",
+"why": "Steady higher lows, reclaimed busy price, pushing to highs"
+},
+"r11/c09": {
+"p": 45,
+"act": "pass",
+"why": "Lower highs below VWAP, near session low support"
+},
+"r11/c10": {
+"p": 46,
+"act": "pass",
+"why": "Rally failed at high, slipping back into range"
+},
+"r11/c11": {
+"p": 51,
+"act": "pass",
+"why": "Flush was bought back, now quiet balance"
+},
+"r11/c12": {
+"p": 47,
+"act": "pass",
+"why": "Heavy volume churn, failing under VWAP and prior high"
+},
+"r11/c13": {
+"p": 55,
+"act": "long",
+"why": "Strong volume trend up, breaking prior day and session highs"
+},
+"r11/c14": {
+"p": 53,
+"act": "pass",
+"why": "Base broke upward and held, VWAP overhead"
+},
+"r11/c15": {
+"p": 46,
+"act": "pass",
+"why": "Broke below value on volume, last bar bounced"
+},
+"r11/c16": {
+"p": 47,
+"act": "pass",
+"why": "Weak base well under VWAP, sellers slowing"
+},
+"r11/c17": {
+"p": 50,
+"act": "pass",
+"why": "Recovered flush, sitting at VWAP"
+},
+"r11/c18": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend pullback, but sharp drop from high"
+},
+"r11/c19": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, drifting down from the highs"
+},
+"r11/c20": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend pressing prior high, resistance right above"
+},
+"r11/c21": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows off base, reclaiming VWAP and prior low"
+},
+"r11/c22": {
+"p": 46,
+"act": "pass",
+"why": "Repeated rejection above, now below VWAP"
+},
+"r11/c23": {
+"p": 52,
+"act": "pass",
+"why": "Buyers pushed above VWAP, choppy range"
+},
+"r11/c24": {
+"p": 46,
+"act": "pass",
+"why": "Steady downtrend below VWAP, selling slowing"
+},
+"r11/c25": {
+"p": 43,
+"act": "short",
+"why": "Breakout failed with huge sell volume, weak bounce"
+},
+"r11/c26": {
+"p": 53,
+"act": "pass",
+"why": "Grinding higher above VWAP, tight consolidation"
+},
+"r11/c27": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend from highs, but low rejected and bounced"
+},
+"r11/c28": {
+"p": 46,
+"act": "pass",
+"why": "High volume pop fully faded, below VWAP"
+},
+"r11/c29": {
+"p": 52,
+"act": "pass",
+"why": "Above VWAP and prior high, pullback quiet"
+},
+"r11/c30": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows from base, VWAP overhead"
+},
+"r12/c01": {
+"p": 49,
+"act": "pass",
+"why": "Pullback to balance and VWAP, no clear side"
+},
+"r12/c02": {
+"p": 54,
+"act": "pass",
+"why": "Steady climb above VWAP, holding after high-volume push"
+},
+"r12/c03": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, broke range low on volume below VWAP"
+},
+"r12/c04": {
+"p": 48,
+"act": "pass",
+"why": "Fading from high but above VWAP, volume drying up"
+},
+"r12/c05": {
+"p": 51,
+"act": "pass",
+"why": "Up leg from low, sharp pullback toward VWAP"
+},
+"r12/c06": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows reclaiming VWAP after failed low"
+},
+"r12/c07": {
+"p": 50,
+"act": "pass",
+"why": "Mid-range chop around VWAP"
+},
+"r12/c08": {
+"p": 46,
+"act": "pass",
+"why": "Steady lower highs, drifting down toward VWAP"
+},
+"r12/c09": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling at session low, small bounce only"
+},
+"r12/c10": {
+"p": 47,
+"act": "pass",
+"why": "Quiet balance below VWAP after failed high"
+},
+"r12/c11": {
+"p": 44,
+"act": "pass",
+"why": "Persistent lower highs, testing session low below VWAP"
+},
+"r12/c12": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP, but rejected at highs"
+},
+"r12/c13": {
+"p": 49,
+"act": "pass",
+"why": "Strong bounce fully rejected near VWAP, two-sided"
+},
+"r12/c14": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs after failed breakout, near VWAP support"
+},
+"r12/c15": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend day, fresh high probing prior day high"
+},
+"r12/c16": {
+"p": 51,
+"act": "pass",
+"why": "Holding balance above VWAP, breakout spike failed"
+},
+"r12/c17": {
+"p": 51,
+"act": "pass",
+"why": "Recovered to VWAP, tight balance, falling volume"
+},
+"r12/c18": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, bounces keep getting sold"
+},
+"r12/c19": {
+"p": 49,
+"act": "pass",
+"why": "Flat balance around VWAP and busy price"
+},
+"r12/c20": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP after drop, coiling with low volume"
+},
+"r12/c21": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows near range top, above VWAP"
+},
+"r12/c22": {
+"p": 55,
+"act": "pass",
+"why": "Closing at session high with steady higher lows"
+},
+"r12/c23": {
+"p": 51,
+"act": "pass",
+"why": "Balance slightly above VWAP, higher lows"
+},
+"r12/c24": {
+"p": 48,
+"act": "pass",
+"why": "Bounce above base fading, still below VWAP"
+},
+"r12/c25": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs since spike, sitting at range low"
+},
+"r12/c26": {
+"p": 51,
+"act": "pass",
+"why": "Bounced off higher low, inside range above VWAP"
+},
+"r12/c27": {
+"p": 55,
+"act": "pass",
+"why": "Strong rising volume push up near session high"
+},
+"r12/c28": {
+"p": 51,
+"act": "pass",
+"why": "Choppy balance around VWAP, small recovery"
+},
+"r12/c29": {
+"p": 47,
+"act": "pass",
+"why": "Lower highs and lows drifting to VWAP"
+},
+"r12/c30": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows above VWAP, pressing range top"
+},
+"r13/c01": {
+"p": 47,
+"act": "pass",
+"why": "Mid-range, heavy selling earlier, bounce failed at 86"
+},
+"r13/c02": {
+"p": 53,
+"act": "pass",
+"why": "Higher low and recovery above VWAP, still in range"
+},
+"r13/c03": {
+"p": 54,
+"act": "pass",
+"why": "Steady uptrend near highs, but volume fading"
+},
+"r13/c04": {
+"p": 56,
+"act": "pass",
+"why": "Higher lows, volume breakout above VWAP, rejected near session high"
+},
+"r13/c05": {
+"p": 54,
+"act": "pass",
+"why": "Holding above VWAP near highs, repeated resistance overhead"
+},
+"r13/c06": {
+"p": 47,
+"act": "pass",
+"why": "Rally stalled around VWAP and rolled over"
+},
+"r13/c07": {
+"p": 51,
+"act": "pass",
+"why": "Strong volume reversal, but follow-through faded at VWAP"
+},
+"r13/c08": {
+"p": 51,
+"act": "pass",
+"why": "Base after pullback, back above VWAP, no momentum"
+},
+"r13/c09": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs since 221, sitting on VWAP"
+},
+"r13/c10": {
+"p": 45,
+"act": "pass",
+"why": "Persistent selling to session low, below VWAP, little bounce"
+},
+"r13/c11": {
+"p": 50,
+"act": "pass",
+"why": "Bounce off double low, still below VWAP"
+},
+"r13/c12": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, pressing upper range"
+},
+"r13/c13": {
+"p": 49,
+"act": "pass",
+"why": "Balanced range just under VWAP, volume drying up"
+},
+"r13/c14": {
+"p": 52,
+"act": "pass",
+"why": "Strong session holding above VWAP, choppy balance"
+},
+"r13/c15": {
+"p": 55,
+"act": "pass",
+"why": "Volume-backed climb to new session highs above VWAP"
+},
+"r13/c16": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend below VWAP, basing near session low"
+},
+"r13/c17": {
+"p": 47,
+"act": "pass",
+"why": "Sharp open selloff, basing near lows without strong bounce"
+},
+"r13/c18": {
+"p": 51,
+"act": "pass",
+"why": "News spike on huge volume, half the gain faded"
+},
+"r13/c19": {
+"p": 48,
+"act": "pass",
+"why": "Quiet balance below VWAP at busiest price"
+},
+"r13/c20": {
+"p": 46,
+"act": "pass",
+"why": "Steady lower highs since 252, support above VWAP"
+},
+"r13/c21": {
+"p": 48,
+"act": "pass",
+"why": "Bounce after heavy selloff stalling below VWAP"
+},
+"r13/c22": {
+"p": 46,
+"act": "pass",
+"why": "Failed pop on volume, slipping under VWAP and range"
+},
+"r13/c23": {
+"p": 44,
+"act": "pass",
+"why": "Clear downtrend below VWAP, breaking to session low"
+},
+"r13/c24": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows, reclaimed VWAP, modest volume"
+},
+"r13/c25": {
+"p": 46,
+"act": "pass",
+"why": "Range support broke on heavy volume, VWAP just below"
+},
+"r13/c26": {
+"p": 51,
+"act": "pass",
+"why": "Recovering from flush low, still below VWAP"
+},
+"r13/c27": {
+"p": 49,
+"act": "pass",
+"why": "Quiet drift below VWAP, lower highs"
+},
+"r13/c28": {
+"p": 46,
+"act": "pass",
+"why": "Heavy selling from 174, below VWAP, absorption possible"
+},
+"r13/c29": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend with heavy volume at session lows"
+},
+"r13/c30": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend above VWAP with higher lows, rejected at 57"
+},
+"r14/c01": {
+"p": 53,
+"act": "pass",
+"why": "High-volume reversal off low, now back at VWAP, balanced"
+},
+"r14/c02": {
+"p": 46,
+"act": "pass",
+"why": "Heavy-volume break to new low then bounce, unclear"
+},
+"r14/c03": {
+"p": 49,
+"act": "pass",
+"why": "Opening selloff absorbed near busy price, mid-range"
+},
+"r14/c04": {
+"p": 55,
+"act": "pass",
+"why": "Strong volume breakout above prior high, but extended"
+},
+"r14/c05": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend below VWAP, low not far, small bounce"
+},
+"r14/c06": {
+"p": 47,
+"act": "pass",
+"why": "Slow fade, volume flush below VWAP, weak bounce"
+},
+"r14/c07": {
+"p": 49,
+"act": "pass",
+"why": "Failed high, holding prior day high and VWAP"
+},
+"r14/c08": {
+"p": 48,
+"act": "pass",
+"why": "Fading from high but still above VWAP"
+},
+"r14/c09": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend basing at lows, bounce sold back"
+},
+"r14/c10": {
+"p": 52,
+"act": "pass",
+"why": "Higher lows, balanced around VWAP"
+},
+"r14/c11": {
+"p": 48,
+"act": "pass",
+"why": "Heavy volume rejection of highs, sitting at VWAP support"
+},
+"r14/c12": {
+"p": 48,
+"act": "pass",
+"why": "Drifting lower in balance, just under VWAP"
+},
+"r14/c13": {
+"p": 45,
+"act": "pass",
+"why": "Steady downtrend at session lows, weak bounce"
+},
+"r14/c14": {
+"p": 46,
+"act": "pass",
+"why": "Below VWAP, lower highs, lows holding so far"
+},
+"r14/c15": {
+"p": 49,
+"act": "pass",
+"why": "Pullback from high toward VWAP on light volume"
+},
+"r14/c16": {
+"p": 50,
+"act": "pass",
+"why": "Failed pop, back in balance near VWAP"
+},
+"r14/c17": {
+"p": 49,
+"act": "pass",
+"why": "Lower highs, but dip recovered above VWAP"
+},
+"r14/c18": {
+"p": 55,
+"act": "pass",
+"why": "Steady uptrend reclaimed VWAP, light pullback"
+},
+"r14/c19": {
+"p": 54,
+"act": "pass",
+"why": "Strong reversal off lows, holding just below VWAP"
+},
+"r14/c20": {
+"p": 46,
+"act": "pass",
+"why": "Weak base at session lows below VWAP"
+},
+"r14/c21": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs, but selling volume drying up"
+},
+"r14/c22": {
+"p": 48,
+"act": "pass",
+"why": "Quiet base under VWAP after breakdown"
+},
+"r14/c23": {
+"p": 50,
+"act": "pass",
+"why": "Tight balance with no direction"
+},
+"r14/c24": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery with higher lows, VWAP overhead"
+},
+"r14/c25": {
+"p": 51,
+"act": "pass",
+"why": "Bounce off lows with volume, above VWAP"
+},
+"r14/c26": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows after capitulation, breaking short-term range"
+},
+"r14/c27": {
+"p": 45,
+"act": "pass",
+"why": "Heavy-volume breakdown, weak bounce near lows"
+},
+"r14/c28": {
+"p": 52,
+"act": "pass",
+"why": "Holding high above VWAP, consolidation after rise"
+},
+"r14/c29": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend with higher lows, above VWAP"
+},
+"r14/c30": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend from VWAP, prior high rejected, volume rising"
+},
+"r15/c01": {
+"p": 46,
+"act": "pass",
+"why": "Steady selloff below VWAP, but nearing prior high support"
+},
+"r15/c02": {
+"p": 54,
+"act": "pass",
+"why": "Higher low and reclaim of VWAP, balanced range"
+},
+"r15/c03": {
+"p": 57,
+"act": "pass",
+"why": "Strong high-volume trend at highs, somewhat extended"
+},
+"r15/c04": {
+"p": 47,
+"act": "pass",
+"why": "Bounce from lows rejected at 100, below VWAP"
+},
+"r15/c05": {
+"p": 53,
+"act": "pass",
+"why": "Holding high in range after rally, dip bought"
+},
+"r15/c06": {
+"p": 52,
+"act": "pass",
+"why": "Climax low recovered, but overhead VWAP near"
+},
+"r15/c07": {
+"p": 49,
+"act": "pass",
+"why": "Middle of range, no edge"
+},
+"r15/c08": {
+"p": 55,
+"act": "pass",
+"why": "Higher lows above VWAP, strong dip recovery"
+},
+"r15/c09": {
+"p": 48,
+"act": "pass",
+"why": "Failed push at 99, sitting on range support"
+},
+"r15/c10": {
+"p": 49,
+"act": "pass",
+"why": "Rotational range around VWAP"
+},
+"r15/c11": {
+"p": 49,
+"act": "pass",
+"why": "Bounce from low stalled below VWAP"
+},
+"r15/c12": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, slipping under VWAP after heavy selling"
+},
+"r15/c13": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend from lows, consolidating near session high"
+},
+"r15/c14": {
+"p": 51,
+"act": "pass",
+"why": "Uptrend stalling, pullback to VWAP area"
+},
+"r15/c15": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, session high close by"
+},
+"r15/c16": {
+"p": 44,
+"act": "pass",
+"why": "High-volume breakdown toward session low"
+},
+"r15/c17": {
+"p": 49,
+"act": "pass",
+"why": "Pullback in uptrend with fading volume"
+},
+"r15/c18": {
+"p": 56,
+"act": "pass",
+"why": "Steady uptrend above VWAP, shallow pullback bought"
+},
+"r15/c19": {
+"p": 48,
+"act": "pass",
+"why": "Drifting below VWAP inside range on low volume"
+},
+"r15/c20": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend all session, small bounce at VWAP"
+},
+"r15/c21": {
+"p": 48,
+"act": "pass",
+"why": "Tight balance under VWAP"
+},
+"r15/c22": {
+"p": 44,
+"act": "pass",
+"why": "High-volume selloff at lows, bounces weak"
+},
+"r15/c23": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP, recovery stalling after heavy selling"
+},
+"r15/c24": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs below VWAP near session low"
+},
+"r15/c25": {
+"p": 53,
+"act": "pass",
+"why": "Buyers defended pullback on volume, above VWAP"
+},
+"r15/c26": {
+"p": 55,
+"act": "pass",
+"why": "Higher low, steady recovery above VWAP"
+},
+"r15/c27": {
+"p": 49,
+"act": "pass",
+"why": "Pullback from failed push at prior high, above VWAP"
+},
+"r15/c28": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs below VWAP, near session low"
+},
+"r15/c29": {
+"p": 55,
+"act": "pass",
+"why": "Uptrend from lows holding shallow pullback"
+},
+"r15/c30": {
+"p": 46,
+"act": "pass",
+"why": "Double top at 120 then heavy-volume selling"
+},
+"r16/c01": {
+"p": 45,
+"act": "pass",
+"why": "Steady selloff below VWAP at lows, but selling volume fading"
+},
+"r16/c02": {
+"p": 43,
+"act": "pass",
+"why": "Downtrend day, weak bounces, volume picks up on last drop"
+},
+"r16/c03": {
+"p": 56,
+"act": "pass",
+"why": "Strong recovery trend at session highs, higher lows"
+},
+"r16/c04": {
+"p": 51,
+"act": "pass",
+"why": "Flush reversed on volume, but day trend is down"
+},
+"r16/c05": {
+"p": 44,
+"act": "pass",
+"why": "Fresh session low, lower highs, far below VWAP"
+},
+"r16/c06": {
+"p": 52,
+"act": "pass",
+"why": "Balanced range, heavy volume absorbed at lows"
+},
+"r16/c07": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend with higher lows, but rejected near session high"
+},
+"r16/c08": {
+"p": 51,
+"act": "pass",
+"why": "Sharp flush bought back, now sitting at VWAP"
+},
+"r16/c09": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs below VWAP, drifting toward range low"
+},
+"r16/c10": {
+"p": 56,
+"act": "pass",
+"why": "Trend up from lows, pushing at session high"
+},
+"r16/c11": {
+"p": 45,
+"act": "pass",
+"why": "Lost VWAP on heavy volume, close at low"
+},
+"r16/c12": {
+"p": 47,
+"act": "pass",
+"why": "Big down day, tight balance near lows"
+},
+"r16/c13": {
+"p": 47,
+"act": "pass",
+"why": "High volume breakout faded, back at busy price and prior high"
+},
+"r16/c14": {
+"p": 48,
+"act": "pass",
+"why": "Flush recovered on light volume in a down day"
+},
+"r16/c15": {
+"p": 50,
+"act": "pass",
+"why": "Tight balance after bounce, no direction"
+},
+"r16/c16": {
+"p": 49,
+"act": "pass",
+"why": "Range trade, push up fully given back"
+},
+"r16/c17": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows mid range, pullback to busy price"
+},
+"r16/c18": {
+"p": 42,
+"act": "pass",
+"why": "Heavy volume break of support, weak bounce, below VWAP"
+},
+"r16/c19": {
+"p": 53,
+"act": "pass",
+"why": "Holding above VWAP with higher lows since base"
+},
+"r16/c20": {
+"p": 53,
+"act": "pass",
+"why": "Recovery from lows holding tight around VWAP"
+},
+"r16/c21": {
+"p": 45,
+"act": "pass",
+"why": "Rolled over from lower high, lost VWAP on volume"
+},
+"r16/c22": {
+"p": 56,
+"act": "pass",
+"why": "Strong up day, higher lows, retesting session high"
+},
+"r16/c23": {
+"p": 52,
+"act": "pass",
+"why": "Rising off lows, pullback held, VWAP overhead near target"
+},
+"r16/c24": {
+"p": 50,
+"act": "pass",
+"why": "Choppy range above VWAP, no clear control"
+},
+"r16/c25": {
+"p": 48,
+"act": "pass",
+"why": "High volume spike rejected, still above VWAP"
+},
+"r16/c26": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs after failed push, sliding under VWAP"
+},
+"r16/c27": {
+"p": 54,
+"act": "pass",
+"why": "Strong up day, higher low bounce near highs"
+},
+"r16/c28": {
+"p": 44,
+"act": "pass",
+"why": "Steady decline below VWAP, weak bounces near low"
+},
+"r16/c29": {
+"p": 53,
+"act": "pass",
+"why": "Holding above VWAP after volume spike, quiet higher lows"
+},
+"r16/c30": {
+"p": 55,
+"act": "pass",
+"why": "Persistent uptrend, small pullback after new high"
+},
+"r17/c01": {
+"p": 54,
+"act": "pass",
+"why": "Prior low swept on huge volume and reclaimed, but trend is down"
+},
+"r17/c02": {
+"p": 45,
+"act": "pass",
+"why": "Open spike to 101 faded, back below VWAP"
+},
+"r17/c03": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows above VWAP, stalling under prior day high"
+},
+"r17/c04": {
+"p": 52,
+"act": "pass",
+"why": "Bounce from session low inside a larger downtrend"
+},
+"r17/c05": {
+"p": 54,
+"act": "pass",
+"why": "Above VWAP and prior high, recovering after spike"
+},
+"r17/c06": {
+"p": 47,
+"act": "pass",
+"why": "Range broke lower, VWAP right below as support"
+},
+"r17/c07": {
+"p": 45,
+"act": "pass",
+"why": "Persistent downtrend, only weak basing at the low"
+},
+"r17/c08": {
+"p": 47,
+"act": "pass",
+"why": "Failed push to 153, back at VWAP and busy price"
+},
+"r17/c09": {
+"p": 51,
+"act": "pass",
+"why": "Strong rebound off flush low, still below VWAP"
+},
+"r17/c10": {
+"p": 49,
+"act": "pass",
+"why": "Strong trend day, now sliding in a pullback"
+},
+"r17/c11": {
+"p": 48,
+"act": "pass",
+"why": "Choppy range below VWAP, bounce faded"
+},
+"r17/c12": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend, but low test at -114 was rejected"
+},
+"r17/c13": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows and volume push back above VWAP"
+},
+"r17/c14": {
+"p": 53,
+"act": "pass",
+"why": "Strong recovery from low, back above VWAP"
+},
+"r17/c15": {
+"p": 45,
+"act": "pass",
+"why": "Steady downtrend far below VWAP, weak bounce"
+},
+"r17/c16": {
+"p": 51,
+"act": "pass",
+"why": "Balanced range holding just above VWAP"
+},
+"r17/c17": {
+"p": 43,
+"act": "pass",
+"why": "Steady selling on rising volume below VWAP"
+},
+"r17/c18": {
+"p": 47,
+"act": "pass",
+"why": "Lower highs below VWAP, low of day still holding"
+},
+"r17/c19": {
+"p": 53,
+"act": "pass",
+"why": "Open selloff recovered, higher lows, VWAP overhead"
+},
+"r17/c20": {
+"p": 52,
+"act": "pass",
+"why": "Recovered the selloff, now stalling around VWAP"
+},
+"r17/c21": {
+"p": 53,
+"act": "pass",
+"why": "Higher low and push back to VWAP"
+},
+"r17/c22": {
+"p": 54,
+"act": "pass",
+"why": "Above VWAP, higher lows, stalling at prior high"
+},
+"r17/c23": {
+"p": 50,
+"act": "pass",
+"why": "Tight range, dip bought back, no direction"
+},
+"r17/c24": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs well below VWAP, sellers in control"
+},
+"r17/c25": {
+"p": 55,
+"act": "pass",
+"why": "Open low rejected, steady higher lows above VWAP"
+},
+"r17/c26": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend above VWAP, but repeated failure near 30"
+},
+"r17/c27": {
+"p": 52,
+"act": "pass",
+"why": "Holding above VWAP in a quiet sideways range"
+},
+"r17/c28": {
+"p": 45,
+"act": "pass",
+"why": "Range broke down on volume, below VWAP"
+},
+"r17/c29": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend with higher lows, holding near highs"
+},
+"r17/c30": {
+"p": 54,
+"act": "pass",
+"why": "Strong open reversal above VWAP, shallow pullback"
+},
+"r18/c01": {
+"p": 48,
+"act": "pass",
+"why": "Rolled over from high, now balanced just under VWAP"
+},
+"r18/c02": {
+"p": 53,
+"act": "pass",
+"why": "Above VWAP, pullback bought, but breakout volume faded"
+},
+"r18/c03": {
+"p": 47,
+"act": "pass",
+"why": "Lower highs under VWAP after weak bounce"
+},
+"r18/c04": {
+"p": 54,
+"act": "pass",
+"why": "Steady higher lows off the low, reclaiming VWAP"
+},
+"r18/c05": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend holding near highs, though stalling under 72"
+},
+"r18/c06": {
+"p": 45,
+"act": "pass",
+"why": "Strong down day, weak bounces, sitting near session low"
+},
+"r18/c07": {
+"p": 54,
+"act": "pass",
+"why": "Dip absorbed on heavy volume, buyers regained VWAP"
+},
+"r18/c08": {
+"p": 51,
+"act": "pass",
+"why": "Quiet recovery mid-range, above VWAP, no clear edge"
+},
+"r18/c09": {
+"p": 50,
+"act": "pass",
+"why": "Up day, but rejected above prior day high"
+},
+"r18/c10": {
+"p": 54,
+"act": "pass",
+"why": "Recovered above VWAP on volume, dips being bought"
+},
+"r18/c11": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows off the bottom, testing VWAP"
+},
+"r18/c12": {
+"p": 50,
+"act": "pass",
+"why": "Bounce back to balance area, middle of range"
+},
+"r18/c13": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows above VWAP, but latest spike sold"
+},
+"r18/c14": {
+"p": 46,
+"act": "pass",
+"why": "Steady drift lower below VWAP, weak bounces"
+},
+"r18/c15": {
+"p": 53,
+"act": "pass",
+"why": "Up day consolidating at high-volume price above VWAP"
+},
+"r18/c16": {
+"p": 47,
+"act": "pass",
+"why": "Down from highs, basing near lows below VWAP"
+},
+"r18/c17": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP with slow lower highs, small bounce"
+},
+"r18/c18": {
+"p": 54,
+"act": "pass",
+"why": "Volume breakout holding above VWAP"
+},
+"r18/c19": {
+"p": 48,
+"act": "pass",
+"why": "Failed pop, basing near lows below VWAP"
+},
+"r18/c20": {
+"p": 51,
+"act": "pass",
+"why": "Holding near VWAP after spike faded"
+},
+"r18/c21": {
+"p": 46,
+"act": "pass",
+"why": "High-volume break of the upper range"
+},
+"r18/c22": {
+"p": 46,
+"act": "pass",
+"why": "Range high failed, sharp drop below VWAP"
+},
+"r18/c23": {
+"p": 51,
+"act": "pass",
+"why": "Strong up day, but pullback drifting lower"
+},
+"r18/c24": {
+"p": 43,
+"act": "short",
+"why": "Lower highs, heavy selling, closing back near session low"
+},
+"r18/c25": {
+"p": 54,
+"act": "pass",
+"why": "Volume rally holding above VWAP with higher lows"
+},
+"r18/c26": {
+"p": 50,
+"act": "pass",
+"why": "Two-sided range around busy price"
+},
+"r18/c27": {
+"p": 50,
+"act": "pass",
+"why": "Strong rebound into breakdown zone, still below VWAP"
+},
+"r18/c28": {
+"p": 44,
+"act": "pass",
+"why": "Heavy-volume spike failed, sellers pressing session low"
+},
+"r18/c29": {
+"p": 51,
+"act": "pass",
+"why": "Sharp reversal off low, but resistance and VWAP overhead"
+},
+"r18/c30": {
+"p": 47,
+"act": "pass",
+"why": "Down day, balanced near lows below VWAP"
+},
+"r19/c01": {
+"p": 54,
+"act": "pass",
+"why": "Heavy open flush bought back, now balancing above VWAP"
+},
+"r19/c02": {
+"p": 56,
+"act": "pass",
+"why": "Steady higher lows above VWAP, but stalling under session high"
+},
+"r19/c03": {
+"p": 47,
+"act": "pass",
+"why": "Tight balance near VWAP after a fade from highs"
+},
+"r19/c04": {
+"p": 49,
+"act": "pass",
+"why": "Bounce off lows against a strong down session"
+},
+"r19/c05": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling below VWAP, but prior close and lows are near"
+},
+"r19/c06": {
+"p": 56,
+"act": "pass",
+"why": "Volume breakout to new session high, last bar rejected"
+},
+"r19/c07": {
+"p": 48,
+"act": "pass",
+"why": "Bounce fading back toward VWAP, middle of range"
+},
+"r19/c08": {
+"p": 50,
+"act": "pass",
+"why": "Balanced at VWAP and busiest price"
+},
+"r19/c09": {
+"p": 54,
+"act": "pass",
+"why": "Uptrend from lows, shallow pullback above VWAP"
+},
+"r19/c10": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs, lost VWAP and busy price, weak bounces"
+},
+"r19/c11": {
+"p": 52,
+"act": "pass",
+"why": "Recovered from low to VWAP, middle of range"
+},
+"r19/c12": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP with lower highs, choppy"
+},
+"r19/c13": {
+"p": 53,
+"act": "pass",
+"why": "Quick recovery from dip, holding above VWAP"
+},
+"r19/c14": {
+"p": 48,
+"act": "pass",
+"why": "Downtrend below VWAP, but selling is drying up"
+},
+"r19/c15": {
+"p": 51,
+"act": "pass",
+"why": "Open rally faded back to busy price, above VWAP"
+},
+"r19/c16": {
+"p": 54,
+"act": "pass",
+"why": "Broke up from base above VWAP, pulling back"
+},
+"r19/c17": {
+"p": 47,
+"act": "pass",
+"why": "Bounce failed below VWAP after heavy selloff"
+},
+"r19/c18": {
+"p": 46,
+"act": "pass",
+"why": "Heavy volume breakdown, though pace is slowing near low"
+},
+"r19/c19": {
+"p": 53,
+"act": "pass",
+"why": "High volume flush rejected at low, still below VWAP"
+},
+"r19/c20": {
+"p": 49,
+"act": "pass",
+"why": "Quiet balance after sharp selloff, below VWAP"
+},
+"r19/c21": {
+"p": 53,
+"act": "pass",
+"why": "Higher lows from session low, reclaiming VWAP"
+},
+"r19/c22": {
+"p": 54,
+"act": "pass",
+"why": "Broke above VWAP on volume, holding gains"
+},
+"r19/c23": {
+"p": 53,
+"act": "pass",
+"why": "Strong trend up, consolidating near session high"
+},
+"r19/c24": {
+"p": 47,
+"act": "pass",
+"why": "Failed push at 109, slipped back below VWAP"
+},
+"r19/c25": {
+"p": 54,
+"act": "pass",
+"why": "Higher low above VWAP, testing session high"
+},
+"r19/c26": {
+"p": 47,
+"act": "pass",
+"why": "Bounce failed below VWAP, range trade"
+},
+"r19/c27": {
+"p": 46,
+"act": "pass",
+"why": "Steady fade from spike, lower highs toward VWAP"
+},
+"r19/c28": {
+"p": 47,
+"act": "pass",
+"why": "Heavy rejection at 143, drifting down to VWAP"
+},
+"r19/c29": {
+"p": 54,
+"act": "pass",
+"why": "Higher lows, reclaimed VWAP, closing near bar highs"
+},
+"r19/c30": {
+"p": 46,
+"act": "pass",
+"why": "Lower highs and rising sell volume below VWAP"
+},
+"r20/c01": {
+"p": 55,
+"act": "pass",
+"why": "Strong trend to session high, but stretched far above VWAP"
+},
+"r20/c02": {
+"p": 46,
+"act": "pass",
+"why": "Weak bounce in a big down day, lower highs"
+},
+"r20/c03": {
+"p": 54,
+"act": "pass",
+"why": "Steady recovery above VWAP, stalling under session high"
+},
+"r20/c04": {
+"p": 53,
+"act": "pass",
+"why": "Volume spike up, holding higher lows above VWAP"
+},
+"r20/c05": {
+"p": 45,
+"act": "pass",
+"why": "Heavy selling below VWAP, bounce is weak"
+},
+"r20/c06": {
+"p": 47,
+"act": "pass",
+"why": "Below VWAP after failed high, balanced range"
+},
+"r20/c07": {
+"p": 53,
+"act": "pass",
+"why": "Recovered above VWAP, shallow quiet pullback"
+},
+"r20/c08": {
+"p": 51,
+"act": "pass",
+"why": "Low volume drift up under VWAP"
+},
+"r20/c09": {
+"p": 56,
+"act": "pass",
+"why": "Steady trend up on volume, just off session high"
+},
+"r20/c10": {
+"p": 48,
+"act": "pass",
+"why": "Push to 95 rejected on volume, back at VWAP"
+},
+"r20/c11": {
+"p": 50,
+"act": "pass",
+"why": "Tight balance above VWAP, no direction"
+},
+"r20/c12": {
+"p": 42,
+"act": "pass",
+"why": "High volume break down out of a range, below VWAP"
+},
+"r20/c13": {
+"p": 53,
+"act": "pass",
+"why": "Uptrend above VWAP, buyers defended the dip"
+},
+"r20/c14": {
+"p": 50,
+"act": "pass",
+"why": "Spike up faded, now back near VWAP"
+},
+"r20/c15": {
+"p": 54,
+"act": "pass",
+"why": "Strong bounce above VWAP holding, prior high overhead"
+},
+"r20/c16": {
+"p": 51,
+"act": "pass",
+"why": "Recovery off the low back into VWAP, balanced"
+},
+"r20/c17": {
+"p": 48,
+"act": "pass",
+"why": "Bounce off low but still below VWAP"
+},
+"r20/c18": {
+"p": 50,
+"act": "pass",
+"why": "Mid range, dip bought but lower highs"
+},
+"r20/c19": {
+"p": 43,
+"act": "pass",
+"why": "Downtrend below VWAP, high volume drop, weak bounce"
+},
+"r20/c20": {
+"p": 50,
+"act": "pass",
+"why": "Sharp recovery stalling below VWAP"
+},
+"r20/c21": {
+"p": 46,
+"act": "pass",
+"why": "Slow downtrend below VWAP, bounces fade"
+},
+"r20/c22": {
+"p": 46,
+"act": "pass",
+"why": "Downtrend below VWAP, small bounce on light volume"
+},
+"r20/c23": {
+"p": 46,
+"act": "pass",
+"why": "High volume breakout fully given back to VWAP"
+},
+"r20/c24": {
+"p": 55,
+"act": "pass",
+"why": "Persistent uptrend, holding near its highs"
+},
+"r20/c25": {
+"p": 51,
+"act": "pass",
+"why": "Higher lows after selloff, still below VWAP"
+},
+"r20/c26": {
+"p": 46,
+"act": "pass",
+"why": "Range broke lower on volume, weak bounce"
+},
+"r20/c27": {
+"p": 55,
+"act": "pass",
+"why": "High volume buying off the low, above VWAP"
+},
+"r20/c28": {
+"p": 48,
+"act": "pass",
+"why": "Lower highs, drifting down but above VWAP"
+},
+"r20/c29": {
+"p": 48,
+"act": "pass",
+"why": "Below VWAP, quiet range, bounce faded"
+},
+"r20/c30": {
+"p": 52,
+"act": "pass",
+"why": "Uptrend, but last push rejected near prior high"
+}
+}
+}
