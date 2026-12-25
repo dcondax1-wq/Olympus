@@ -51,7 +51,7 @@
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <script>/* v6 budget (motion round 1): no sound engine (sfx.js + its sound files, 475 KB) on load: a stand-in hands over to the real one on the first
   sound actually played (a tap); the kit's ambient bed waits until then */ (function () { var w = window; if (w.OLYMPUS_SFX) return; var stub = { stub: true, ambient: function () {}, ambientStop: function () {},
-  play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s4'; document.head.appendChild(s); } return false; } };
+  play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s5'; document.head.appendChild(s); } return false; } };
   w.OLYMPUS_SFX = stub; })();</script>
 <script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o46" data-app="nq"></script>
