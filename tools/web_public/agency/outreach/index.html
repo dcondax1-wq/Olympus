@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="agora">
+<html lang="en" data-theme="agora" data-rs="modern" data-btn3d="off">
 <head>
 <meta charset="utf-8">
 <script>/* RETIRED (owner 2026-12-19, "no gold, new pages"): this old page opens its current one for a person. Its own tests (navigator.webdriver) still load it. Guard: tests/test_no_gold.py */
@@ -8,11 +8,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Agency Outreach</title>
 <meta name="description" content="Owner-only: today's 20 businesses to contact, the email / call / voicemail words for each, follow-ups on day 3 and 7, answers to objections, and the close kit (agreement, invoice, delivery checklist).">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#f6f7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Outreach">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../icon.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <!-- AGENCY · OUTREACH (day-a11y 2026-11-20, the Website Factory: Claude builds the sites, the owner only contacts the businesses).
@@ -28,12 +28,13 @@
 <script src="../../olympus/a11y.js" defer></script>
 <script src="../../olympus/agora-ui.js?v=30" defer></script>
 <link rel="stylesheet" href="outreach.css?v=1">
+<link rel="stylesheet" href="../../renaissance/skin/modern.css?v=2"><!-- the area's look, last (tools/build_skin.py) -->
 </head>
 <body>
 <main id="app">
   <header class="top">
     <div class="brand"><img src="../icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Outreach</h1><p class="sub">Who to contact today, and what to say</p></div></div>
-    <div class="tags"><a class="tag back" href="../">Agency</a></div>
+    <div class="tags"></div>
   </header>
   <p id="status" class="note" role="status">Loading...</p>
 
@@ -108,6 +109,6 @@
 <div id="print" class="print" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="../../pc_feed.js?v=n15"></script>
-<script type="module" src="outreach.js?v=4"></script>
+<script type="module" src="outreach.js?v=5"></script>
 </body>
 </html>

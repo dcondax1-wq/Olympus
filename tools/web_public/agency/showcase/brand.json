@@ -93,13 +93,13 @@
       "name": "Case study coming soon",
       "kind": "Home services",
       "result": "Before / after: speed score, calls from the site, Google ranking.",
-      "demo": "home-services"
+      "demo": "roofer"
     },
     {
       "name": "Case study coming soon",
-      "kind": "Salon / barber",
+      "kind": "Car detailer",
       "result": "Online bookings in the first month.",
-      "demo": "salon"
+      "demo": "detailer"
     }
   ],
   "demos": [

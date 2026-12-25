@@ -77,11 +77,51 @@
     dlg.addEventListener('close', function () { if (opener && opener.focus) opener.focus(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg && dlg.close) dlg.close(); });   // a tap on the dim backdrop
     if (form) form.addEventListener('submit', function (e) {
-      e.preventDefault(); if (!form.reportValidity || form.reportValidity()) { form.hidden = true; if (done) { done.hidden = false; var h = done.querySelector('h3'); if (h) h.focus(); } }
+      e.preventDefault(); if (!form.reportValidity || form.reportValidity()) { form.hidden = true; if (done) { shopText(); done.hidden = false; var h = done.querySelector('h3'); if (h) h.focus(); } }
     });
+    // [data-shop-text]: the message the shop's phone would show, made from what was just typed (text only, nothing is sent or kept)
+    var shopText = function () {
+      var out = dlg.querySelector('[data-shop-text]'); if (!out) return;
+      var v = function (n) { var f = form.elements[n]; return f && f.value ? String(f.value).slice(0, 60) : ''; };
+      var d = v('day'), dt = d ? new Date(d + 'T12:00:00') : null;
+      var when = [dt && !isNaN(dt) ? dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : '', v('time')].filter(Boolean).join(', ');
+      out.textContent = 'New booking: ' + [v('what'), when, v('n') ? 'Table for ' + v('n') : '', v('car'), v('addr'), v('name'), v('tel')].filter(Boolean).join('. ') + '.';
+    };
     var day = dlg.querySelector('input[type="date"]');
     if (day) { var t = new Date(Date.now() + 864e5); day.min = t.toISOString().slice(0, 10); day.value = day.min; }
   }
+  /* demoArt: the touchable picture (roofer, detailer, restaurant). The art is our own renders (agency/demos_art/), a scene.js draws it on one 2D
+   * canvas over the still picture. o = { host, ready: Promise, draw(ctx, w, h, t, dt) -> true while it must keep drawing, drag(x, y, phase) 0..1,
+   * keys(dx) }. Draws only while on screen and in a visible tab; a sideways drag is ours, an up-down swipe scrolls the page. */
+  W.demoArt = function (o) {
+    var host = D.querySelector(o.host || '#stage'); if (!host || host.dataset.three === 'on') return null;
+    var reduce = !!(W.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var cv = D.createElement('canvas'), cx = cv.getContext('2d', { alpha: false }), on = true, run = false, last = 0, w = 0, h = 0, live = false;
+    if (!cx) { host.dataset.three = 'fail'; return null; }
+    cv.className = 'stage-gl'; cv.setAttribute('aria-hidden', 'true'); cv.style.touchAction = o.free ? 'none' : 'pan-y';
+    var api = { reduce: reduce, host: host, canvas: cv, setAuto: function (v) { api.auto = !reduce && !!v; }, auto: !reduce, kick: kick };
+    function size() { var k = Math.min(W.devicePixelRatio || 1, 2); w = host.clientWidth; h = host.clientHeight;
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k); cx.setTransform(k, 0, 0, k, 0, 0); if (o.size) o.size(w, h, k); kick(); }
+    function tick(t) { run = false; if (!live || !on || D.hidden || !w) return; var dt = Math.min(.05, (t - (last || t)) / 1000); last = t; if (o.draw(cx, w, h, t / 1000, dt, api)) kick(); else last = 0; }
+    function kick() { if (!run) { run = true; requestAnimationFrame(tick); } }
+    var at = null, pt = function (e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    cv.addEventListener('pointerdown', function (e) { at = e.pointerId; try { cv.setPointerCapture(at); } catch (x) { /* old browser */ } var p = pt(e); o.drag(p[0], p[1], 'down', api); host.classList.add('touched'); kick(); });
+    cv.addEventListener('pointermove', function (e) { if (e.pointerId !== at) return; var l = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!l.length) l = [e];
+      l.forEach(function (q) { var p = pt(q); o.drag(p[0], p[1], 'move', api); }); kick(); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function (e) { if (e.pointerId !== at) return; at = null; var p = pt(e); o.drag(p[0], p[1], 'up', api); kick(); }); });
+    if (W.IntersectionObserver) new IntersectionObserver(function (es) { on = es[es.length - 1].isIntersecting; if (on) kick(); }).observe(host);
+    D.addEventListener('visibilitychange', function () { if (!D.hidden) kick(); });
+    W.DEMO3D = api;
+    o.ready.then(function () { host.appendChild(cv); live = true; size(); if (W.ResizeObserver) new ResizeObserver(function () { if (host.clientWidth !== w || host.clientHeight !== h) size(); }).observe(host);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { host.classList.add('gl-on'); host.dataset.three = 'on'; fire('demo3d'); }); }); },
+      function () { host.dataset.three = 'fail'; });
+    return api;
+  };
+  var pics = {};
+  W.demoPic = function (src) {   // one picture, decoded before it is used
+    return pics[src] || (pics[src] = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); };
+      i.onerror = function () { delete pics[src]; no(new Error('picture')); }; i.src = src; }));
+  };
   var y = D.querySelectorAll('[data-year]');
   for (var i = 0; i < y.length; i++) y[i].textContent = String(new Date().getFullYear());
 })();

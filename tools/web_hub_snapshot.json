@@ -777,124 +777,84 @@
  },
  "changelog": [
   {
-   "t": 1796308331,
-   "date": "2026-12-03",
-   "title": "Public post: no account id / last-4 (site_privacy.no_last4 -> public labels, l4 dropped); fake ids in the real-post fixture; BLITZ pillar chip behind SHOW_BLITZ"
+   "t": 1798159646,
+   "date": "2026-12-25",
+   "title": "Detailer: racing green pictures"
   },
   {
-   "t": 1796306684,
-   "date": "2026-12-03",
-   "title": "test_no_blitz_public: pillars-data is builder-owned (publish pass), apps_list_build check; PRIVACY.md note"
+   "t": 1798159262,
+   "date": "2026-12-25",
+   "title": "Detailer: racing green instead of white (pictures still rendering)"
   },
   {
-   "t": 1796306408,
-   "date": "2026-12-03",
-   "title": "Hide BLITZ on public pages: page modules default to hidden, builder-owned archives scrubbed at publish, tests updated"
+   "t": 1798159228,
+   "date": "2026-12-25",
+   "title": "Site factory: 12 cards at a time, more on scroll; detailer white paint"
   },
   {
-   "t": 1796304981,
-   "date": "2026-12-03",
-   "title": "Hide BLITZ on the public site: central scrub (hidden_bots.scrub_public + site_privacy), generators, page text, guard test (WIP)"
+   "t": 1798159093,
+   "date": "2026-12-25",
+   "title": "Agency: clean owner screens, three sample sites redone with our own art (checkpoint)"
   },
   {
-   "t": 1796267572,
-   "date": "2026-12-03",
-   "title": "brain_glance: extra account room from the NinjaTrader anchor balance (25K #2 read $375, real ~$1,000)"
+   "t": 1798157042,
+   "date": "2026-12-25",
+   "title": "Team wave 12-25: the brief (every dashboard, every button)"
   },
   {
-   "t": 1796266772,
-   "date": "2026-12-03",
-   "title": "gitignore: nt_recon/payout_card/payout_detect hold NT Names (public repo)"
+   "t": 1798157042,
+   "date": "2026-12-25",
+   "title": "Site data as published 19:03 ET"
   },
   {
-   "t": 1796256362,
-   "date": "2026-12-03",
-   "title": "jarvis search index rebuilt for the 12-02 publish"
+   "t": 1798155351,
+   "date": "2026-12-24",
+   "title": "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)"
   },
   {
-   "t": 1796248562,
-   "date": "2026-12-02",
-   "title": "make_room HOTFIX: never move research/runs (git tracks ~2,300 files: a junction breaks the auto-update); refuse any folder git tracks"
+   "t": 1798155313,
+   "date": "2026-12-24",
+   "title": "vault: rebuilt for this landing (tools/obsidian_brain.py)"
   },
   {
-   "t": 1796246518,
-   "date": "2026-12-02",
-   "title": "make_room: the admin window stays open (-NoExit) so the owner sees what it did; parent names the report"
+   "t": 1798155305,
+   "date": "2026-12-24",
+   "title": "Goals page: January odds from the bot's own size functions, with the chance to lose the account"
   },
   {
-   "t": 1796244156,
-   "date": "2026-12-02",
-   "title": "MAKE ROOM: one closing line with the GB left for after 5 PM (NinjaTrader / bot were running)"
+   "t": 1798151118,
+   "date": "2026-12-24",
+   "title": "Site data as published 17:25 ET; clock times in tonight's notes corrected"
   },
   {
-   "t": 1796244134,
-   "date": "2026-12-02",
-   "title": "LEDGER: 12-02 15:31 round skipped; make-room landed"
+   "t": 1798150897,
+   "date": "2026-12-24",
+   "title": "Goals odds use each account's real size; ATLAS too-big-trade test + card; workflows card; ZEUS home card calm on planned PC-off days"
   },
   {
-   "t": 1796243255,
-   "date": "2026-12-02",
-   "title": "MAKE ROOM does everything: no questions by default (-Ask for Y/N), one Windows Yes at the start, TRADE HOME d"
+   "t": 1798150487,
+   "date": "2026-12-24",
+   "title": "s-size-live: test plan written before the run (ATLAS funded, 1 contract too big)"
   },
   {
-   "t": 1796242901,
-   "date": "2026-12-02",
-   "title": "make_room: both EST/EDT without tz data; keep a folder re-made mid-move aside on rollback; logs movable"
+   "t": 1798145476,
+   "date": "2026-12-24",
+   "title": "Kalshi cloud paper: 2026-12-24 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)"
   },
   {
-   "t": 1796242116,
-   "date": "2026-12-02",
-   "title": "test_bat_menu: allow MAKE_ROOM name in its own test"
+   "t": 1798145227,
+   "date": "2026-12-24",
+   "title": "Site data as published 15:47 ET"
   },
   {
-   "t": 1796242086,
-   "date": "2026-12-02",
-   "title": "MAKE ROOM: TRADE HOME 15 frees lots of disk using the other drive (junction moves with rollback, guarded)"
+   "t": 1798145019,
+   "date": "2026-12-24",
+   "title": "JARVIS knows half days, holidays and planned PC-off days; next keep-alive after Monday on Goals; event list rebuilt"
   },
   {
-   "t": 1796240469,
-   "date": "2026-12-02",
-   "title": "STATE: 12-02 landing (payout lock-in + Market Brain), owner to-dos"
-  },
-  {
-   "t": 1796240449,
-   "date": "2026-12-02",
-   "title": "tests: rapid25_pair follows the 3rd Rapid slot; pc_dock fake email off webmail (privacy sweep)"
-  },
-  {
-   "t": 1796239580,
-   "date": "2026-12-02",
-   "title": "bump: caches for 12-02 landing (bot + brain + money + site fixes)"
-  },
-  {
-   "t": 1796239570,
-   "date": "2026-12-02",
-   "title": "jarvis biz: marketcore v2"
-  },
-  {
-   "t": 1796239482,
-   "date": "2026-12-02",
-   "title": "find-site-all: the open-trade note class is hx-rmnote (day-cleandash retired every hx-room* class)"
-  },
-  {
-   "t": 1796238372,
-   "date": "2026-12-02",
-   "title": "find-site-all: nqdesk ?v=19 and nqhero.css ?v=16 (day-cleandash already shipped 18 / 15 with other content)"
-  },
-  {
-   "t": 1796238112,
-   "date": "2026-12-02",
-   "title": "payline: leave Jarvis's files alone (its service worker precaches pc_feed ?v=n11)"
-  },
-  {
-   "t": 1796238086,
-   "date": "2026-12-02",
-   "title": "one first-payout date: the PC's payout card, else the pace; the first ask is MFFU's $1,350 line"
-  },
-  {
-   "t": 1796238074,
-   "date": "2026-12-02",
-   "title": "open-trade room on Board, Trading Home, Aegis, Ares and Jarvis"
+   "t": 1798134575,
+   "date": "2026-12-24",
+   "title": "Site data as published 12:49 ET"
   }
  ],
  "props": {
@@ -941,6 +901,38 @@
      "kind": "eval",
      "firm": "MyFundedFutures (MFFU)",
      "account": "MFFU 50K eval #1"
+    },
+    {
+     "date": "2026-10-26",
+     "item": "ATLAS: Builder 25K eval, one-time",
+     "usd": 43.0,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_25k_atlas"
+    },
+    {
+     "date": "2026-11-18",
+     "item": "Zlarior 25K #2: Builder 25K eval, one-time",
+     "usd": 63.0,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_25k_2"
+    },
+    {
+     "date": "2026-11-19",
+     "item": "Rapid EOD 25K #1, one-time",
+     "usd": 97.2,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_rapid25_1"
+    },
+    {
+     "date": "2026-12-03",
+     "item": "Rapid EOD 25K #2, one-time",
+     "usd": 97.2,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_rapid25_2"
     },
     {
      "date": "2026-10-26",
@@ -998,7 +990,7 @@
    "source": "research/business/prop_business.xlsx",
    "logs": {
     "expenses_csv": "research/business/expenses.csv",
-    "expenses_rows": 1,
+    "expenses_rows": 5,
     "payouts_csv": "research/business/payouts.csv",
     "payouts_rows": 0
    },
@@ -1010,6 +1002,38 @@
      "kind": "eval",
      "firm": "MyFundedFutures (MFFU)",
      "account": "MFFU 50K eval #1"
+    },
+    {
+     "date": "2026-10-26",
+     "item": "ATLAS: Builder 25K eval, one-time",
+     "usd": 43.0,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_25k_atlas"
+    },
+    {
+     "date": "2026-11-18",
+     "item": "Zlarior 25K #2: Builder 25K eval, one-time",
+     "usd": 63.0,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_25k_2"
+    },
+    {
+     "date": "2026-11-19",
+     "item": "Rapid EOD 25K #1, one-time",
+     "usd": 97.2,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_rapid25_1"
+    },
+    {
+     "date": "2026-12-03",
+     "item": "Rapid EOD 25K #2, one-time",
+     "usd": 97.2,
+     "kind": "eval",
+     "firm": "MyFundedFutures (MFFU)",
+     "account": "mffu_rapid25_2"
     }
    ]
   },
