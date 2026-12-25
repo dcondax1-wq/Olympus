@@ -1,0 +1,13 @@
+r01 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 10, 'short': 9, 'skip': 1}) | outside: none | charts not opened: none | hint words: none
+r02 {'Bash': 1, 'Read': 40, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 13, 'short': 5, 'skip': 2}) | outside: [('Bash', '{"command": "cd packs/r02/; cat PROMPT.md; ls -la"}')] | charts not opened: none | hint words: none
+r03 {'Bash': 1, 'Read': 40, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'short': 11, 'long': 9}) | outside: [('Bash', '{"command": "cd packs/r03; cat PROMPT.md; ls -la"}')] | charts not opened: none | hint words: none
+r04 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 12, 'short': 7, 'skip': 1}) | outside: none | charts not opened: none | hint words: none
+r05 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'short': 11, 'long': 9}) | outside: none | charts not opened: none | hint words: none
+r06 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 12, 'short': 6, 'skip': 2}) | outside: none | charts not opened: none | hint words: none
+r07 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 12, 'short': 7, 'skip': 1}) | outside: none | charts not opened: none | hint words: none
+r08 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'short': 9, 'long': 8, 'skip': 3}) | outside: none | charts not opened: none | hint words: none
+r09 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 12, 'short': 6, 'skip': 2}) | outside: none | charts not opened: none | hint words: none
+r10 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'long': 14, 'short': 6}) | outside: none | charts not opened: none | hint words: none
+r11 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'short': 11, 'long': 8, 'skip': 1}) | outside: none | charts not opened: none | hint words: none
+r12 {'Read': 41, 'Write': 1, 'SubagentHandback': 1} answers 20 Counter({'short': 10, 'long': 9, 'skip': 1}) | outside: none | charts not opened: none | hint words: none
+NOT CLEAN
