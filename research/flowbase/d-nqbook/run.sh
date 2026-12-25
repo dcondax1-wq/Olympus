@@ -7,9 +7,10 @@ mkdir -p "$W/raw" "$W/out"
 python -I dump.py "$W/raw/nq.parquet" "$W/nq.bin" NQU6 $SM
 g++ -O2 -w -o "$W/book" book.cpp; "$W/book" "$W/nq.bin" "$W/out"
 [ -n "$SM" ] && exit 0
-# five independent read-only jobs at once; any failure fails the run
+# four independent read-only jobs at once; any failure fails the run
 P=(); python verify.py "$W/nq.bin" "$W/out" & P+=($!); python check.py "$W/out" & P+=($!)
-python describe.py "$W/out" stats_describe.json > /dev/null & P+=($!); python -W ignore signals.py "$W/out" stats_signals.json > /dev/null & P+=($!)
+python describe.py "$W/out" stats_describe.json > /dev/null & P+=($!)
 python -W ignore decay.py "$W/out" stats_after.json > /dev/null & P+=($!)
 for p in "${P[@]}"; do wait "$p"; done
+python -W ignore signals.py "$W/out" stats_signals.json > /dev/null; python mk_findings.py
 echo "statistics written"
