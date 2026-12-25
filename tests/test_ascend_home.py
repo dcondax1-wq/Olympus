@@ -168,6 +168,13 @@ out.now = [T.nowCard(M, p10, t10, 'Zlarior'), T.nowCard({ ...M, pc: { state: 'do
 const lon = [{ kind: 'trade', t: at(2026, 12, 10, 5, 0), usd: 420, title: 'Zlarior short · target hit' }];
 const sl = (m, items) => T.slots(p10, m, items, t10, 'Zlarior').map((x) => x.k + '|' + x.cls + '|' + x.sub);
 out.slots = { traded: sl(M, lon), quiet: sl(M, []), noreport: sl({ ...M, has: false, pc: { state: 'none' } }, []) };
+const CAL = { closed: (d) => (d === '2026-12-25' ? 'Closed for Christmas. Reopens Sun 6:00 PM.' : ''), halt: (d) => (d === '2027-01-18' ? 780 : null), off: ['2026-12-11'] };
+const cd = (t, m0, x) => { const m = { ...m0, pc: { ...m0.pc, heardT: t - 60 }, nq: null }, p = T.plan(t, null, CAL, x), L = T.slots(p, m, [], t, 'Zlarior'), n = L.find((y) => y.k === 'now');
+  return [p.title, L.filter((y) => y.k !== 'now').map((y) => (y.k === 'shut' ? [y.k, y.at, y.title, y.sub].join('|') : y.k)), n.sub]; };
+const offM = { ...M, pc: { state: 'down', planned: true, label: 'PC off (your choice)' } };
+out.closed = [cd(at(2026, 12, 24, 20, 0), offM, true), cd(at(2026, 12, 25, 10, 0), offM, true), cd(at(2026, 12, 24, 20, 0), M), cd(at(2026, 12, 25, 10, 0), M),
+  cd(at(2026, 12, 10, 20, 0), offM, true), cd(at(2027, 1, 18, 10, 0), M), cd(at(2026, 12, 14, 20, 0), offM, true),
+  cd(at(2026, 12, 24, 20, 30), { ...M, ops: { ...M.ops, armed: { n: 5, of: 5, paused: 'Tue Jan 5', ka: true } } })];
 console.log(JSON.stringify(out));
 """
 
@@ -196,6 +203,12 @@ def node_home8():
     check("b8. timeline: after 16:00 and on the weekend it shows the next session (Mon 17:00 -> tomorrow, Fri 17:30 / Sat -> Monday's plan, Sun 19:00 futures open again), NOW first",
           pl["mon17"][:3] == ["next", "Tomorrow's plan", 0] and pl["fri1730"][:2] == ["next", "Monday's plan"] and pl["fri1730"][4] == "weekend"
           and pl["sat"][1] == "Monday's plan" and pl["sun19"][1] == "Tomorrow's plan" and pl["sun19"][4] == "reopen" and pl["hol"][5] == "Christmas Eve", pl)
+    cd = o["closed"]
+    check("b8. closed day (12-25, seen the evening before and on the day): ONE row 'Market closed for Christmas · Reopens Sun 6:00 PM' beside NOW, nothing cut or offered; NOW never says London is next",
+          all(x[1] == ["shut|All day|Market closed for Christmas|Reopens Sun 6:00 PM"] and x[2] == "No trades today" for x in cd[:2]) and [x[0] for x in cd[:2]] == ["Tomorrow's plan", "Today's plan"]
+          and "London" not in cd[2][2] and cd[3][2] == "5 armed" and cd[7][2] == "No new trades · keep-alive on", cd)
+    check("b8. planned PC-off day: no 'PC updates itself' row; an early close (13:00) replaces every later market row",
+          cd[4][1] == ["london", "ny", "last"] and cd[5][1] == ["london", "ny", "halt", "pc"] and cd[6][1] == ["london", "ny", "last", "pc"], cd)
     rows = o["rows"]
     check("b8. accounts: the funded ATLAS row = 'ATLAS payout', gold, its profit as the balance (+$635 from $0, never $25,635), $715 to the payout; the bot's name follows names.js; an eval at target says so",
           rows[0]["name"] == "Hermes 50K" and rows[0]["go"] == "$1,435" and rows[0]["pct"] == 52 and rows[1] == {"name": "ATLAS payout", "gold": True, "bal": "+$635", "pct": 47, "go": "$715"}
@@ -316,6 +329,22 @@ def browser():
                           decide: document.querySelectorAll('#hDecide .rw').length, btn: document.querySelector('.h8-btns').getBoundingClientRect().bottom,
                           acct: document.querySelector('.h8-acc').getBoundingClientRect().bottom, tab: document.querySelector('.tabbar').getBoundingClientRect().top,
                           tl: document.getElementById('h8Tl').getBoundingClientRect().bottom, head: document.querySelector('.h8-head').getBoundingClientRect().bottom }) """)
+                        """the timeline depends on the date: a fixed trading day (5 slots) and the evening before Christmas (NOW + one closed row)"""
+                        tls = []
+                        for when in ("2026-12-10T10:00:00-05:00", "2026-12-24T20:30:00-05:00"):
+                            c2, p2, *_ = AK.page(br, origin, w=w, h=h)
+                            p2.clock.set_fixed_time(when)
+                            p2.goto(f"{origin}/renaissance/{rel}", wait_until="load")
+                            p2.wait_for_timeout(1500)
+                            tls.append(p2.evaluate("""() => [...document.querySelectorAll('#h8Tl > li')].filter((l) => l.offsetHeight).map((l) => ({ c: l.className, t: l.querySelector('.tx').innerText,
+                              cut: [...l.querySelectorAll('.tx b, .tx span')].some((e) => e.scrollWidth > e.clientWidth + 1) }))"""))
+                            if len(tls) == 1:   # the full 5-row day is the tight one: its layout is what must fit
+                                f.update(p2.evaluate("""() => { const b = (q) => document.querySelector(q).getBoundingClientRect(); return { btn: b('.h8-btns').bottom, acct: b('.h8-acc').bottom,
+                                  tab: b('.tabbar').top, tl: b('#h8Tl').bottom, head: b('.h8-head').bottom }; }"""))
+                            c2.close()
+                        f["slots"] = [x["c"] for x in tls[0]]
+                        check(f"c. {w}x{h}: the evening before Christmas the plan is NOW + 'Market closed for Christmas, Reopens Sun 6:00 PM' (nqline.js's CME days), nothing cut off",
+                              len(tls[1]) == 2 and "is-now" in tls[1][0]["c"] and tls[1][1]["t"].split("\n") == ["Market closed for Christmas", "Reopens Sun 6:00 PM"] and not any(x["cut"] for x in tls[1]), tls[1])
                         check(f"c. Home {w}x{h} first screen (no PC report in this fixture): 5 timeline slots with one NOW, the accounts say they are waiting (no $ invented), "
                               "the pill says 'No report yet', today's $ a dash, Needs you = the rows of Waiting on you, the parts in order without overlap"
                               + (", the two buttons above the tab bar" if h >= 844 else ""),

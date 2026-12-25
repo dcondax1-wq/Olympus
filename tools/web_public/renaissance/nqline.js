@@ -9,7 +9,7 @@
  * Motion: the line is uncovered left to right ONCE per app open (two counter-moving boxes: transform only). Market open and the bars fresh:
  * a slow light runs along the line. Market closed: nothing moves. Reduced motion: it is simply there. Touch the line to read any minute.
  * The pure parts run in node (tests/test_ren_trading.py). Text only (textContent). */
-import { etParts } from './home8.js?v=5';
+import { etParts } from './home8.js?v=7';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});

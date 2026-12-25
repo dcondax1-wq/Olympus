@@ -244,3 +244,5 @@ html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-dot { background: var(--pz-faint);
 html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-bots { border-color: var(--pz-vio); }
 /* phones: Net cash gets its own row, so a value with cents is never cut off at the edge */
 @media (max-width: 560px) { html.h8 #money .mo-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.h8 #money .mo-top .kp:last-child { grid-column: 1 / -1; } }
+.h8-tl > li[hidden] { display: none; }
+.h8-tl > li:not(.is-now) .tm b { white-space: nowrap; }

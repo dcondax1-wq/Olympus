@@ -15,8 +15,8 @@
  * PAUSED (t-trading 2026-12-25): calmOf(key, w, P) turns a word into 'Paused' while the owner's pause runs (nqline.js pauseOf: the PC's own
  * pause when it talks, else trading_state.json), so a day off reads as his decision with its date, never as a fault. An open position always
  * says 'In'. The price, the market words and the line of light are nqline.js. */
-import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=5';
-import { priceOf, wordsOf, drawLine, wireScrub, pauseOf, offUntil } from './nqline.js?v=1';
+import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=7';
+import { priceOf, wordsOf, drawLine, wireScrub, pauseOf, offUntil } from './nqline.js?v=2';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
