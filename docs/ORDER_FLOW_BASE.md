@@ -2,7 +2,7 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**197 claims:** 1 proven, 56 likely, 73 ideas, 67 tested and false. 13 corrected by the skeptic.
+**238 claims:** 1 proven, 75 likely, 84 ideas, 78 tested and false. 13 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
@@ -13,15 +13,15 @@ Luck check over the whole study: 7 tests run, 2 still stand at 5% after correcti
 | The tape | 27 | 0 | 7 | 10 | 10 | 9 |
 | The order book | 18 | 0 | 6 | 12 | 0 | 9 |
 | Levels and stops | 24 | 0 | 1 | 7 | 16 | 3 |
-| Options and forced flow | 10 | 0 | 2 | 1 | 7 | 1 |
-| The clock | 17 | 0 | 2 | 9 | 6 | 2 |
-| Other markets | 8 | 0 | 3 | 1 | 4 | 1 |
+| Options and forced flow | 25 | 0 | 10 | 6 | 9 | 1 |
+| The clock | 28 | 0 | 8 | 12 | 8 | 3 |
+| Other markets | 14 | 0 | 5 | 4 | 5 | 1 |
 | Fills and costs | 7 | 0 | 1 | 5 | 1 | 1 |
 | Size and rules | 24 | 0 | 8 | 11 | 5 | 1 |
 | The mind | 36 | 1 | 14 | 13 | 8 | 1 |
 | News | 7 | 0 | 1 | 2 | 4 | 0 |
-| The data | 8 | 0 | 6 | 2 | 0 | 2 |
-| The memory | 11 | 0 | 5 | 0 | 6 | 2 |
+| The data | 11 | 0 | 9 | 2 | 0 | 2 |
+| The memory | 17 | 0 | 5 | 0 | 12 | 2 |
 
 ## 1. The tape
 
@@ -119,13 +119,28 @@ Dealers, gamma and funds that must trade.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| Next to VIX and recent ranges, gamma improves the daily range forecast by only 0.3 NQ points | likely, we use it | NQ, n 1,018 | mean error 93.6 -> 93.3 points a day | Use VIX plus the last 1, 5 and 22 days' range; no gamma subscription | 0.3 points = $0.60 per micro a day | k-options-02, `research/flowbase/k-options/RESULT.md` |
+| NQ's median day range is 1.99% when gamma is in its low third and 1.08% in its high third | likely, we use it | NQ, n 1,268 | rank correlation -0.55 before VIX is taken into account | A plain-words day label: low gamma = expect wide swings; it says nothing about direction |  | k-options-03, `research/flowbase/k-options/RESULT.md` |
+| Low dealer gamma yesterday means a bigger NQ day today, and it still holds with VIX and recent ranges in the model | likely, we use it | NQ, n 1,018 | out-of-sample squared error -0.99%, p 0.0015 (Holm 0.009); worse than VIX alone in 2026 H1 and Jul-Oct | Do not add GEX to any size or stop rule: the gain is real but too small to use |  | k-options-01, `research/flowbase/k-options/RESULT.md` |
 | VIX measures predict how big tomorrow's range is | likely, we use it | NQ | range clusters; direction does not | Use for stop and size expectations only |  | library-065, `docs/TESTED_AND_REJECTED.md` |
+| Across 60+ futures (1974-2020) the last 30 minutes followed the day, mainly when dealers were short gamma | likely, known from outside | general | 2,930 short-gamma vs 3,158 long-gamma days; not significant on long-gamma days | The mechanism is real in the past; our NQ years do not pay it |  | k-options-19, [source](https://www3.nd.edu/~zda/intramom.pdf) |
+| 0DTE dealer gamma was tiny next to S&P futures trading in 2023 | likely, known from outside | ES | average $170M-$670M; hedging 0.04%-0.17% of daily futures liquidity (Cboe's own data) | '0DTE gamma drove the day' is usually wrong |  | k-options-25, [source](https://www.cboe.com/insights/posts/volatility-insights-evaluating-the-market-impact-of-spx-0-dte-options) |
+| The tails are bigger: 0DTE net gamma ranged from -$5bn to +$7.7bn at 15:30 | likely, known from outside | ES | 1.3%-1.9% of futures daily volume at the extremes | Only rare late-day extremes could matter, and we cannot see them free |  | k-options-26, [source](https://www.cboe.com/insights/posts/volatility-insights-evaluating-the-market-impact-of-spx-0-dte-options) |
+| 0DTE options made the S&P slightly calmer on average, not wilder | likely, known from outside | ES | -60 annualized bp of volatility (read through a review, not the paper) | Do not blame 0DTE for NQ swings |  | k-options-27, [source](https://quantpedia.com/do-sp500-0dtes-options-increase-market-volatility/) |
+| Single stocks close near option strikes on expiry days | likely, known from outside | stocks | no size confirmed by us (search summary, paper not opened) | A stock effect; no evidence here that it holds NQ at a strike |  | k-options-37, [source](https://scholars.hkbu.edu.hk/en/publications/stock-price-clustering-on-option-expiration-dates-3/) |
 | Dealer hedging drives end-of-day momentum in futures | likely, known from outside | general | published on 60+ futures | True on paper; every NQ version here lost after costs |  | library-061, `research/discretion/d-flow/SOURCES.md` |
+| Most of gamma's link to next-day SPY volatility is just VIX | idea, known from outside | stocks, n 1,971 | rank correlation -0.36; -0.14 after VIX; -0.03 after VIX and option prices (vendor test) | Same shape as our NQ result |  | k-options-30, [source](https://flashalpha.com/articles/gex-dex-vex-chex-8-year-backtest-spy-vix-control) |
+| Charm (hedges that shrink as options age) is the authors' plausible cause of the expiry drift, not a proven one | idea, known from outside | general | no direct charm test on NQ | Treat hourly charm and vanna calls as stories until someone shows a record |  | k-options-23, [source](https://www.aeaweb.org/conference/2025/program/paper/N7rsBN2N) |
+| 0DTE open-interest gamma does not pass on earlier volatility, says a second research team | idea, known from outside | ES | abstract only, no numbers | Two teams disagree with the popular story |  | k-options-28, [source](https://www.maths.ox.ac.uk/node/67396) |
+| A 2026 thesis found the gamma-hedging channel adds no useful power to intraday volatility forecasts | idea, known from outside | ES | abstract only; student thesis | Agrees with our half-hour test |  | k-options-29, [source](https://theses-dissertations.princeton.edu/entities/publication/61115cd1-cb09-4a8b-9230-ff488fc2a386) |
+| Gamma helps forecast overnight gap size only when VIX is low | idea, known from outside | general | calm-regime loss about -15% (abstract only) | An idea for overnight risk, not for direction |  | k-options-31, [source](https://optionmetrics.com/research/dealer-gamma-exposure-and-overnight-gap-risk-incremental-information-in-low-volatility-regimes/) |
 | An iceberg at a big options gamma level is one veteran's best setup | idea, waits for data | ES | no number published | Needs gamma levels and order-by-order data; lane k-options |  | k-pros-16, [source](https://chatwithtraders.com/episode/336-scott-pulcini) |
+| When NQ crosses its 20/50/100/200-day averages it does not keep going the next session | false, tested, dropped | NQ, n 236 | PF 0.80; both neighbours lose; slope points the other way, p 0.12 | Ignore 'CTA trigger level' headlines as entries | 1 MNQ: -$9,651 in five years | k-options-12, `research/flowbase/k-options/RESULT.md` |
 | Dealer gamma tells which days trend and which reverse | false, tested, dropped | NQ | day-type switch PF 1.5 / 0.87 / 0.92 | Do not switch style on gamma | -$11.9k in 2021-24 | library-059, `docs/TESTED_AND_REJECTED.md` |
 | Last-30-minute momentum with low gamma pays on NQ | false, tested, dropped | NQ | PF 0.92 / 1.18 / 1.07 / 0.61 | The closest gamma rule still loses | -$7,732 in 2021-25 at $250 risk | library-060, `research/foundry/s-momentum/RESULT.md` |
 | Leveraged-ETF rebalancing gives a trade from 15:30 to 15:55 | false, tested, dropped | NQ | 2021-25 PF 0.67 | Closed | -$21.9k in 2021-25 | library-062, `docs/TESTED_AND_REJECTED.md` |
 | A VIX spike is a buy signal for NQ the same day | false, tested, dropped | NQ | 0 trades Jul-Oct 2026; 7 in the fresh window lost | Too rare to matter | -$1,832 in the fresh window | library-066, `research/foundry/s-vix/RESULT.md` |
+| Dealer gamma does not make NQ half hours follow through or give back | false, tested, dropped | NQ, n 12,480 | interaction +0.005, p 0.73; smallest visible effect 0.044 | Stop testing 'fade in positive gamma, chase in negative gamma' on daily GEX |  | k-options-04, `research/flowbase/k-options/RESULT.md` |
 | Gamma, VIX or skew levels tell the bots when to stand aside | false, tested, dropped | NQ, n 40 | 0 of 40 filters; no steady sign | Do not gate the bots on option gauges |  | library-063, `docs/TESTED_AND_REJECTED.md` |
 | VIX term structure predicts tomorrow's direction | false, tested, dropped | NQ | signs flip across periods | It predicts range, not direction |  | library-064, `docs/TESTED_AND_REJECTED.md` |
 | Dark-pool buying (DIX) predicts the next day | false, tested, dropped | NQ | PF 1.23 / 9.53 (5 trades) / 0.82, p 0.068 | Closed |  | library-067, `docs/TESTED_AND_REJECTED.md` |
@@ -138,19 +153,30 @@ Time of day, the open, the close, the auctions.
 |---|---|---|---|---|---|---|
 | NQ covers about a third less ground per 30 minutes from 11:30 to 15:00 than in the rest of the session | likely, we use it | NQ, n 16,510 | 0.22 vs 0.31 (2021-25), 0.22 vs 0.33 (2026) of a day's range, p 0.0005 | Backs the pros' habit of stopping at midday; affects room, not direction | about $280 instead of $430 of movement per micro in 2026 | k-pros-02, `research/flowbase/k-pros/check.json` |
 | NQ covers about a third less ground in the next 30 minutes when volume is below normal for that time of day | likely, we use it | NQ, n 13,970 | 0.21 vs 0.30 of a day's range, both periods, p 0.0005 | Shorten targets or pass when relative volume is under 1; says nothing on direction | about $270 instead of $390 of movement per micro | k-pros-01, `research/flowbase/k-pros/check.json` |
+| That closing push fades: in equity futures its predictive power is gone within two days | likely, known from outside | general | about two days | A closing push is pressure, not news |  | k-options-20, [source](https://www3.nd.edu/~zda/intramom.pdf) |
+| S&P 500 a.m. settlement prices sat above Thursday's close on monthly expiry days, 2003-2021 | likely, known from outside | ES | +18 bp, t 3.5, given back by about noon | Know why the third-Friday open can look stretched; do not trade it |  | k-options-21, [source](https://www.aeaweb.org/conference/2025/program/paper/N7rsBN2N) |
+| The same paper finds a third-Friday bump in Nasdaq-100 futures | likely, known from outside | NQ | +14 bp overnight, then about the same back by noon | Our 62 later expiries do not show the overnight leg |  | k-options-22, [source](https://www.aeaweb.org/conference/2025/program/paper/N7rsBN2N) |
+| A 3x fund must trade 6% of its assets per 1% index move, always in the day's direction | likely, known from outside | stocks | assets x move x (L x L - L) | The one forced flow we can compute free by 15:30; knowing it has not paid |  | k-options-32, [source](https://developer.stockfit.io/blog/leveraged-etf-rebalancing) |
+| TQQQ alone must trade about $2.2bn of Nasdaq-100 exposure per 1% move | likely, known from outside | stocks | 6 x $36.62bn x 1% (assets of 2026-09-18); files match the reset direction on 13 of 15 days | About 3,900 NQ contracts at 28,000: large, but known to everyone |  | k-options-33, [source](https://developer.stockfit.io/blog/leveraged-etf-rebalancing) |
+| In 2011 a 1% move forced about $1bn of leveraged fund trades and moved the S&P about 7 bp | likely, known from outside | stocks | $1.04bn; 6.9 bp | Flow has grown a lot since, yet our close rules still lose |  | k-options-35, [source](https://www.federalreserve.gov/pubs/feds/2013/201348/index.html) |
 | The first-hour direction tends to hold to the close | idea, we use it | NQ, n 975 | PF 1.31, all 5 years up; 2026 H1 PF 1.03 | Real but small; an eval is a coin flip with it | +$19,846 per micro in 2021-25 | library-068, `research/day-1215-flow/RESULT.md` |
 | Discretionary futures pros work the first two or three hours and sit out midday | idea, known from outside | general, n 4 | 4 of 4 who gave hours (FT71, Yush, Grady, Pulcini) | Reader trades 10:00 to 11:30 only; the hours differ a little by trader |  | k-pros-19, [source](https://bookmap.com/blog/trading-depth-interview-ft71) |
+| Leveraged funds were estimated to buy $41bn into one close (Nov 23, 2026) | idea, known from outside | stocks, n 1 | one bank's estimate, second hand | Shows the size on a big day; not a signal |  | k-options-34, [source](https://optionspilot.app/blog/nomura-estimates-41-billion-leveraged-etf-buying-into-close-soxl-up-39-percent-daily-reset-math-soxl-holiday-week-straddle-18-percent-options-nov-23-2026) |
 | Leave the first minutes after the bell alone | idea, known from outside | NQ | Bookmap: none in minutes 1 to 3, first setups 7 to 15; Axia and Valentini also wait, no minutes given | Reader takes no trade before 10:00; untested by us |  | k-pros-20, [source](https://bookmap.com/blog/trading-the-first-15-minutes-liquidity-patterns-at-the-open) |
 | A first-hour range break in the gap's direction pays | idea, waits for data (corrected) | NQ, n 456 | passed 6 of 6 gate checks, 1.7 trades a week; PF 1.45 in 2021-25, 1.11 in Jul-Oct 2026 | The best rule on forward paper; picked on the same data, so not proof | $263 a month in 2021-25, $95 in Jul-Oct 2026, $319 over all years, at $250 risk | library-073, `research/foundry/s-ibext/RESULT.md` |
+| The low-gamma days' extra size, after scaling by VIX, is largest from 14:30 to 16:00 | idea, waits for data | NQ, n 1,040 | 15:00 half hour 45% bigger, 15:30 40%, 09:30 20% (described, not tested) | Expect late-day swings on low-gamma days; needs its own test before any use |  | k-options-06, `research/flowbase/k-options/RESULT.md` |
 | Trade the open itself only on a news gap or when overnight traders are trapped | idea, waits for data | general | no number published | Testable: gap beyond last week's range against other days |  | k-pros-21, [source](https://axiafutures.com/blog/how-to-trade-the-open/) |
+| NQ did not drift up into monthly option settlement in 2021-26 and the morning give-back is not provable | idea, tested, dropped | NQ, n 62 | overnight -0.7 bp, 09:30-12:00 -15.9 bp vs +2.4 bp other Fridays; tent p 0.24 | Not tradable by us; 62 expiries can only see gaps above 50 bp | 1 MNQ rule: +$1,710 in five years, loses 2026 (-$1,055) | k-options-11, `research/flowbase/k-options/RESULT.md` |
 | A new high or low made at lunch keeps going | idea, tested, dropped | NQ | PF 1.25, 2021-25; 2026 H1 PF 0.79; p 0.035 / 0.040 | Closest clock rule, failed 2026 and ES | +$9,759 in 2021-25, -$1,455 in 2026 H1 | library-071, `research/foundry/s-tod/RESULT.md` |
 | An open that drives away at once keeps going | idea, tested, dropped | NQ | PF 1.40 / 1.13 / 2.71 / 1.43; ES lost | Good shape, failed the gate | +$6,739 in 2021-25 at $250 risk | library-074, `research/foundry/auction` |
 | Midday NQ is choppier, not just smaller | idea, tested, dropped | NQ, n 16,510 | 2021-25 p 0.49; 2026 0.444 vs 0.470, p 0.0005 | Only true in 2026; midday is smaller, choppier is not shown |  | k-pros-04, `research/flowbase/k-pros/check.json` |
 | Low relative volume makes the next 30 minutes of NQ choppier | idea, tested, dropped | NQ, n 13,970 | efficiency 0.447 vs 0.461 in 2026, p 0.15 | Right sign but tiny and not shown in 2026; do not use as a filter |  | k-pros-03, `research/flowbase/k-pros/check.json` |
+| Fading the closing half hour's push at the 18:00 reopen does not pay on NQ | false, tested, dropped | NQ, n 244 | slope p 0.16; rule PF 1.01, loses both judged 2026 halves | Do not trade the day after a leveraged ETF close | 1 MNQ: +$680 in five years, max drawdown $7,112 | k-options-07, `research/flowbase/k-options/RESULT.md` |
 | The first half hour predicts the last half hour | false, tested, dropped | NQ | PF 0.74-0.80, 2021-25 | Published in stocks, dead in NQ after costs | -$7k to -$12k in 2021-25 | library-069, `research/foundry/s-momentum/RESULT.md` |
 | The 15:50 imbalance window follows the day's move | false, tested, dropped | NQ | PF 0.89 / 0.75 / 0.23 / 2.14 | Loses 3 of 4 periods | -$1,929 in 2021-25 at $250 risk | library-070, `research/foundry/s-tod/RESULT.md` |
 | The lunch-range break toward the late side pays | false, tested, dropped | NQ | PF 1.30 / 0.75 / 0.61 / 1.59 | Lost both 2026 halves | +$6,431 then -$988 and -$585 | library-072, `research/foundry/s-tod/RESULT.md` |
 | NQ drifts up overnight around the European open after a US selloff | false, tested, dropped | NQ | loses 2021-25 and 2026 H2 | Closed | -$29 / +$401 / -$728 a month | library-077, `docs/TESTED_AND_REJECTED.md` |
+| No single half hour of the NQ day shows a gamma follow-through effect | false, tested, dropped | NQ, n 1,040 | 12 tests, best p 0.22, best corrected 0.79 | Do not build a clock rule on gamma |  | k-options-05, `research/flowbase/k-options/RESULT.md` |
 | Turn-of-month, expiry week and quarter-end flows give an NQ day trade | false, tested, dropped | NQ, n 174 | 174 variants, none passed | Closed |  | library-076, `docs/TESTED_AND_REJECTED.md` |
 | Overnight inventory corrects at the open | false, tested, dropped | NQ | PF 1.07 / 1.36 / 0.58 / 0.69 | Closed |  | library-075, `research/foundry/auction` |
 
@@ -161,9 +187,15 @@ The S&P future, the big stocks, who moves first.
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | ES 5m history before April 2025 is missing here | likely, we use it | ES | ES 5m starts 2025-04-14 | Every ES check covers about 20 months only |  | library-085, `research/foundry/s-leadlag/RESULT.md` |
+| When stocks are overweight, balanced funds sell and the S&P falls the next day | likely, known from outside | ES | about 16-17 bp per standard deviation, 1997-2023; reverts within two weeks | A context fact after big stock runs |  | k-options-24, [source](https://www.edhec.edu/sites/default/files/2026-03/Scientific%20paper.%20ssrn-5122748.pdf) |
+| The price jump for stocks added to the S&P 500 has almost vanished | likely, known from outside | stocks | about 7.5% in the 1990s, under 1% in the 2010s (search summary, paper not opened) | Do not build index-rebalance trades |  | k-options-36, [source](https://www.nber.org/system/files/working_papers/w30748/w30748.pdf) |
 | Index futures move first; stocks and ETFs follow | likely, known from outside | ES | E-mini leads price discovery | Reading stocks to trade NQ is reading the follower |  | library-078, `research/orderflow/LITERATURE.md` |
 | Flow in other stocks helps forecast a stock, only for minutes and before costs | likely, known from outside (corrected) | stocks | better than own flow alone, but out-of-sample R2 stays below zero (-0.10%) and fades fast | Do not expect QQQ stock flow to call NQ minutes ahead |  | library-083, [source](https://arxiv.org/abs/2112.13213) |
+| We found no peer-reviewed proof that buyback blackouts pull the market down | idea, known from outside | stocks | one search; the one practitioner test found no gap (search summary; the page refused us) | Ignore blackout calendars |  | k-options-38, [source](https://alphaarchitect.com/2019/01/18/buyback-blackout-periods-do-not-negatively-impact-market-performance%ef%bb%bf/) |
 | ES order flow leads NQ minutes ahead | idea, waits for data | NQ | D12, not run: no ES flow | Waits for the PC's ES files |  | library-084, `research/discretion/d-flow/PREREG.md` |
+| 60/40 funds' rebalancing leans on NQ the next session, but not provably in five years | idea, tested, dropped | NQ, n 1,290 | -8.4 bp per sd, p 0.07 (Holm 0.36); paper found -16 bp on the S&P | Closest of our six; not a card. Bonds were set to zero in our signal |  | k-options-08, `research/flowbase/k-options/RESULT.md` |
+| The 60/40 signal adds nothing on NQ once the last 1 and 5 days' S&P moves are known | idea, tested, dropped | NQ, n 1,290 | t falls from -1.80 to -0.03 (post-hoc control) | Do not rebuild it with bonds for NQ unless that control is passed first |  | k-options-10, `research/flowbase/k-options/RESULT.md` |
+| The 60/40 rule (short NQ when stocks are overweight, long when under) fails our bar | false, tested, dropped | NQ, n 699 | PF 1.14; placebo side p 0.065; ES loses $1,566 | Leave it on paper | 1 MNQ: +$15,943 in five years with an $8,379 drawdown: breaks a 50K eval's $2,000 limit | k-options-09, `research/flowbase/k-options/RESULT.md` |
 | ES leads NQ on 5-minute bars | false, tested, dropped | NQ | no lag effect in any period | Closed at 5m; seconds are lane d-leadlag's question | -$4,348 in Apr-Dec 2025 | library-079, `research/foundry/s-leadlag/RESULT.md` |
 | One index sweeps and the other does not (SMT) = reversal | false, tested, dropped | NQ | PF 0.67 / 1.41 / 0.30 / 0.98 | Do not trade SMT | -$2,582 in 2025, -$2,459 in Jul-Oct 2026 | library-080, `research/foundry/s-leadlag/RESULT.md` |
 | ES confirming the opening breakout makes it better | false, tested, dropped | NQ | 2026 H1 +$3,725 without it, +$918 with it | Do not require ES to agree | -$2,807 in 2026 H1 | library-081, `research/foundry/xmarket/RESULT.md` |
@@ -277,10 +309,13 @@ What we have, what we miss, where to get it.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| Free daily S&P dealer gamma since 2011 is already in the repo and updates itself | likely, we use it | ES | one number a day after the close; file opened 2026-12-25 | Enough for a day label; nothing to buy | $0 | k-options-39, [source](https://squeezemetrics.com/monitor/static/DIX.csv) |
 | We have 91 real NQ flow sessions and every one is already used | likely, we use it | NQ, n 91 | 2026-07-23 to 11-26 | They can suggest, never prove |  | library-115, `research/day-1215-flow/RESULT.md` |
 | The flow file in the main branch holds 43 full US sessions, not all 91 | likely, we use it | NQ, n 43 | 43 full sessions; the rest sit on branch of-days | Load both before you quote a sample size |  | library-128, `research/flowbase/SKEPTIC.md` |
 | No NQ order flow before November 2025 exists on our side | likely, we use it | NQ | PC ticks start Nov 2025 | No order flow rule can be checked on 2021-25 |  | library-116, `research/foundry/orderflow/RESULT.md` |
 | NQ prices in our long files are shifted at every contract roll | likely, we use it | NQ | up to 3,979 points above the real price in old years | Round numbers and percent moves need the real contract price |  | library-129, `data/NQ_rolls.json` |
+| Free gamma pages show S&P and QQQ walls and flip, delayed; none we found covers NDX | likely, known from outside | general | delay not stated; per-strike index data is paid | Reading only; no history to test | $0 to look | k-options-40, [source](https://flashalpha.com/articles/free-gex-data-gamma-exposure-levels-any-ticker) |
+| Cboe's free delayed option chains refused this machine | likely, known from outside | general, n 3 | HTTP 403 for NDX, SPX and QQQ on 2026-12-25 | Off limits by our rule; no workaround |  | k-options-41, [source](https://cdn.cboe.com/api/global/delayed_quotes/options/_NDX.json) |
 | The PC holds about 160 unseen NQ flow sessions | likely, waits for data | NQ, n 160 | Nov 2025 to Jul 22 2026 | One owner step at the PC unlocks the verdict on 23 rules |  | library-117, `research/day-1215-flow/RESULT.md` |
 | Zero days of order book depth were ever recorded here | likely, waits for data | NQ, n 0 | 0 depth days as of 12-15 | Every day not recorded is lost |  | library-118, `research/day-1215-flow/RESULT.md` |
 | Delta guessed from price bars stands in for real delta | idea, we use it | NQ | r 0.71 per 5m bar, weaker over an hour | Fine for a rough look, never for a verdict |  | library-119, `research/day-1215-flow/RESULT.md` |
@@ -299,10 +334,16 @@ What was tested before, so it is not tested twice.
 | Eleven textbook flow rules (S01-S11) are frozen and wait for the PC's year | likely, waits for data | NQ, n 11 | 0 look good in the smoke | Do not change or re-run them on NQ |  | library-123, `research/foundry/orderflow/RESULT.md` |
 | Order flow exits protect the bots' profit | false, tested, dropped | NQ, n 22 | 22 tests, 0 pass, best raw p 0.17 | They cut the 5-8R runners | -$3.9k to -$6.6k | library-121, `docs/TESTED_AND_REJECTED.md` |
 | Our own machine learning found no edge on NQ: 5 models, 15 variants, none passed | false, tested, dropped | NQ, n 15 | unseen AUC 0.50-0.53; the one hot streak came after losing years | Do not rerun price-bar models; new data is the only new chance | hot streak +$2,170 a month in one window, losses in 2021-25 | k-ai-08, `research/foundry/s-ml` |
+| The last 30 minutes do not reliably follow the day on NQ, with or without a gamma filter | false, tested, dropped | NQ | gamma switch PF 0.92 in 2021-25 | Never retest without intraday gamma data | -$7,732 in 2021-25 at $250 a trade | k-options-13, `research/foundry/s-momentum/RESULT.md` |
+| Going with a 1%+ day from 15:50 to 16:00 (leveraged ETF window) loses on NQ | false, tested, dropped | NQ | PF 0.89 / 0.75 / 0.23 / 2.14 by period | Do not chase the close | -$1,929 in 2021-25 at $250 a trade | k-options-14, `research/foundry/s-tod/RESULT.md` |
+| Using dealer gamma to choose breakout or fade days failed on NQ | false, tested, dropped | NQ | 2026 H1 PF 1.5, then 0.87; 2021-24 0.92 | Closed | -$11.9k in 2021-24 | k-options-15, `docs/TESTED_AND_REJECTED.md` |
+| Fading the month-to-date move into month end (pension flow) loses on NQ | false, tested, dropped | NQ | 2021-25 PF 0.59; Jan-Jun and Jul-Nov 0.0 | Closed | -$2,738 in 2021-25 | k-options-17, `research/factory/month_end_flow/CARD.md` |
 | Order flow filters make the live bots better | false, tested, dropped | NQ | 40+ versions, 0 pass | Stop testing flow filters on the bots | -$3.7k to -$8.8k | library-120, `research/foundry/orderflow/PREREG.md` |
 | 66 textbook quant ideas were tried in one hunt | false, tested, dropped | NQ, n 66 | 0 pass | Do not repeat them |  | library-127, `docs/TESTED_AND_REJECTED.md` |
 | None of 32 sit-out rules helped the bots | false, tested, dropped | NQ, n 32 | 0 of 32 passed | Claude's opinion must not switch a bot off |  | k-ai-34, `research/discretion/d-skip/RESULT.md` |
 | Twenty-three taught order flow setups come with audited results | false, tested, dropped | general, n 23 | 0 of the sources publishes any | Treat every course claim as a guess |  | library-122, `research/day-1215-flow/PLAYBOOK.md` |
+| Gamma as a filter or size dial on LIT and ATLAS never helped | false, tested, dropped | NQ | 40 daily-signal filters, 0 candidates | Leave the bots alone |  | k-options-16, `docs/TESTED_AND_REJECTED.md` |
+| Triple-witching and OpEx-week trades have no edge on NQ or ES | false, tested, dropped | NQ | witching week NQ PF 1.28 / 0.38 / 1.07 / 1.41, p 0.51 | Closed |  | k-options-18, `docs/TESTED_AND_REJECTED.md` |
 
 ## What the skeptic changed
 
@@ -324,4 +365,4 @@ What was tested before, so it is not tested twice.
 
 ## Lanes in this build
 
-k-ai (36), k-pros (32), library (129)
+k-ai (36), k-options (41), k-pros (32), library (129)
