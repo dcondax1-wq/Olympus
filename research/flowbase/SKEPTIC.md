@@ -16,8 +16,10 @@
 | d-nqbook (37) | final | **attacked: book, stops (26-28), 33, 34. 2 corrected** | the fade after a 20-point minute is settled: no |
 | d-leadlag (19) | final | **attacked: 02, 11, 12, 17. All hold** | the waiting lead repeats exactly and stays waiting |
 | d-nqflow (21) | final | **power sums hold; 6 corrected** | three "rejected" become "waiting" |
-| k-data (24) | final | **attacked: 01, 06, 07. 3 corrected** | the rebuilt side leans on price |
-| b-stops (27) | final | **attacked: all 14 grade A claims. 7 keep A, 7 corrected (6 of them lose the A), 0 broken** | own rebuild with a different control group |
+| k-data (24) | final | **read 01, 06, 07 in the lane's own files: 3 corrected** | the free dataset itself was not checked (not approved by the lead) |
+| b-stops (27) | final | **attacked: all 14 grade A claims. 8 keep A, 6 lose it, 1 more number added, 0 broken** | own rebuild with a different control group |
+| k-papers (51) | final | **every number I could open is right; 4 corrected, 0 broken; 12 claims could not be opened** | 11 full texts and 14 abstracts opened again |
+| m-futures (24) | final | **main result repeats in my own rebuild, 2 corrected, 0 broken** | 9 of the 39 contracts rebuilt |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -98,6 +100,21 @@ My control is a grid of ordinary prices (endings 15, 35, 40, 60, 65, 85), not th
 - **-03, -04:** the direction is right: no version of fading or going with every sweep pays in both periods after $2.90.
 - 2026 had been seen in run 1 before the control was fixed. The fix is justified on its own (random must sit at 50/50), and my separate control agrees.
 
+## k-papers, detail
+- Opened again: 11 full texts and 14 abstracts. Every number I searched for in them is there (0.48 bp; $62,000 and $3.4bn; -0.45 tick; -0.775 and -0.058 bp; 0.84 to 0.12; 0.51 bp and 56.6%; NQ t 7.97; 5.3 / 8.7 / 64.0 / 31.2%).
+- **Not checked by me:** 17, 22, 25, 26, 27, 31, 34, 35, 39, 40, 41, 42 (no open text or abstract; SSRN is off limits). 25, 26 and 35 go to C: one unreviewed 2026 paper each. 34, 41, 42 are older and widely cited, they stay B.
+- The dollar conversions (01, 11, 17, 28) are labelled as scale and are right. 27's "speed matters at minutes" is a paper's number, not ours.
+- **-40, the prop coin flip, does not carry to our firm** (z-skeptic/check_prop_coinflip.py). A no-edge trader passes our Builder 50K at most 40% of the time and can then take out at most
+  the $2,000 he may lose, at 80%: +$548 an account at the very best, before trading costs. The simulation gives -$76 to +$457 with $23 a day in costs, and 85 to 99% of accounts lose the fee.
+  The simulation counts losses only at the day's end, so the real number is lower.
+
+## m-futures, detail (z-skeptic/check_m_futures.py, 4 seconds)
+- Own rebuild from raw snapshots, day session only, 7 commodities and 2 index contracts: book imbalance +0.35 bp at 1 minute (t by day 7.4), 0.04 one minute later; index -0.26 (t -3.1), 0.03 one minute later. Same signs, same decay.
+- Day clustering is right (day means give t 6.5). p = 0 is honest, and it is one regime. The commodity effect is mostly glass and iron ore (+1.2, +0.8), near zero in silver, copper and rebar.
+- Costs: with no fee at all every book cell still loses the spread (-3.5 commodities, -1.4 index). Of all 78 cells only 6 are above zero after the spread alone, none with p < 0.05. The verdict does not lean on the fee.
+- The Monday fix cannot touch my rebuild (I use no volume) and the result is the same. The aggressor side is inferred, so the delta rows are softer than the book rows.
+- **The rule table should not be used to pick rules for the NQ year.** 3 of 20 index rules have p < 0.05, two of them losing; index and commodity ranks disagree.
+
 ## Luck check across lanes
 Keeping cost measurements and repeats aside is fair, although it was decided late: it makes the bar harder. With only the 12 planned d-fills tests added, k-options Q1 and the prior-day cell come close to or under the line on borrowed luck.
 The two that stand (k-pros T1b, T2b) are facts about how far price moves, not edges. Say so next to the table: **no trading edge stands.**
@@ -112,6 +129,12 @@ The two that stand (k-pros T1b, T2b) are facts about how far price moves, not ed
 | d-itch | good. Test days counted as 10 days, not seconds |
 | b-stops | very good: random-price control, real contract prices for round numbers |
 | k-options, k-ai | good, and written before the runs (the plan is an older commit than the first numbers in both; later additions are marked) |
+
+## Plans read in the evening (Dec 25)
+- **a-reader:** the fourth arm was added before grading, fine. One reader answers 30 cases, so its answers hang together: p must also be shown clustered by pack, and the worse one counts.
+- **m-learn:** sound. The one NQ look is frozen and rests on one model chosen on crypto. Say how small a skill 90 sessions could show.
+- **m-crypto:** the price check failed its own 99.9% line (94-96%) and the reason given fits. Fine, as it was written before any profit number.
+- **d-itch, d-close:** 10 to 13 days: nothing above C except d-close's NQ part (2021-26). Benjamini-Hochberg with the whole wave.
 
 ## Not checked
 - Library lines whose only source is a one-line summary of a run that is not in the repo (library-010, -012, -013, -017, -018, -023: the PC's own run).
