@@ -59,7 +59,7 @@ def part_a():
     html, css = rd(PAGE, "index.html"), rd(PAGE, "ledger.css")
     js = {n: rd(PAGE, n) for n in files if n.endswith(".js")}
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon, the fx library",
-          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o45" data-app="ledger"' in html
+          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o46" data-app="ledger"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html and 'rel="icon" href="icon.svg"' in html
           and 'rel="apple-touch-icon"' in html and "fx-core.js?v=f2" in html and "fx-text.js?v=f3" in html and 'data-oly-fx="odometer"' in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html) and not any(re.search(r"import[^;]*['\"]https?://", s) for s in js.values()))
@@ -257,7 +257,7 @@ def make_site(tmp, home=False, mode="x"):
     for d in ("jarvis", "olympus"):
         shutil.copytree(os.path.join(WEB, d), os.path.join(site, d))
     os.makedirs(os.path.join(site, "renaissance"), exist_ok=True)
-    for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
         shutil.copy(os.path.join(WEB, "renaissance", f), os.path.join(site, "renaissance", f))
     if home:
         with open(os.path.join(site, "home.json"), "w", encoding="utf-8") as fh:
@@ -598,7 +598,7 @@ def part_roadmap_browser(rm):
         for d in ("jarvis", "olympus"):
             shutil.copytree(os.path.join(WEB, d), os.path.join(site, d))
         os.makedirs(os.path.join(site, "renaissance"), exist_ok=True)
-        for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+        for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
             shutil.copy(os.path.join(WEB, "renaissance", f), os.path.join(site, "renaissance", f))
         if with_plan:
             os.makedirs(os.path.join(site, "plutus"))
@@ -626,6 +626,7 @@ def part_roadmap_browser(rm):
                 p.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and p.errs.append(m.text))
                 p.goto(base + qs)
                 p.wait_for_function("document.body.dataset.ready === '1' && window.LG && LG.state().scene && LG.state().scene.drawn > 0", timeout=240000)
+                p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
                 for e in seed:
                     p.evaluate("(e) => LG.add(e)", e)
                 p.wait_for_timeout(300)

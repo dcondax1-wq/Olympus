@@ -647,7 +647,7 @@ export function createConnect(opts) {
     const pick = /\brapids?\b/.test(n) ? /rapid/i : /\batlas\b/.test(n) ? /atlas/i : /\b(zlarior|lit|50 ?k)\b/.test(n) ? /zlarior|50k/i : /\b25 ?k\b/.test(n) ? /25k/i : null;
     const sel = pick ? rows.filter((r) => pick.test(r.raw) || pick.test(r.nm)) : rows;
     const when2 = (r) => (r.left < 0 ? `MFFU's last day was ${dname(r.hard, t)} (${relDays(r.hard, t)}): check the account on MFFU now` : `MFFU's last day ${r.left === 0 ? 'is TODAY, ' + dname(r.hard, t) : dname(r.hard, t) + ' (' + relDays(r.hard, t) + ')'}`);
-    const ka = (r) => (r.on === true ? `keep-alive ON${r.act && r.left >= 0 ? `: 1 micro ${dname(r.act, t)} at 3:30 PM ET if still quiet` : ''}` : r.on === false ? 'keep-alive OFF: one filled trade by then keeps it (the bot\'s, or 1 MNQ by hand)' : 'keep-alive: no word');
+    const ka = (r) => (r.on === true ? `keep-alive ON${r.act && r.left >= 0 ? `: 1 micro ${dname(r.act, t)} at 3:30 PM ET if still quiet` : ''}` : r.on === false ? 'keep-alive OFF: one filled trade by then keeps it, ask Claude for the next click' : 'keep-alive: no word');
     const line = (r) => `${r.nm}: ${r.hand ? `your hand trade ${dname(r.lf, t)} counted, ` : r.lf ? `last fill ${dname(r.lf, t)}, ` : ''}${when2(r)}, ${ka(r)}`;
     if (!rows.length) {
       const s = isObj(m.k7) && okDay(m.k7.hard) ? m.k7 : null;

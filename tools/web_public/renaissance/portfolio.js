@@ -94,7 +94,7 @@
     $('#pfNote').textContent = d.note || '';
     var st = $('#pfStats'); st.textContent = '';
     st.appendChild(stat(picks.length ? (s.weight_pct || 0).toFixed(0) + '%' : '0%', 'in picks'));
-    st.appendChild(stat(picks.length ? (s.risk_to_stops_pct || 0).toFixed(1) + '%' : '0%', 'if all stops hit'));
+    st.appendChild(stat(picks.length ? (s.risk_to_stops_pct || 0).toFixed(1) + '%' : '0%', 'risk to stops'));
     st.appendChild(stat(String((d.watching || []).length), 'watched'));
 
     var ul = $('#pfIdeas'); ul.textContent = '';
@@ -110,7 +110,10 @@
       li.appendChild(el('span', 's', [w.value ? 'Value ' + w.value : '', day(w.date), w.source, w.ref, w.price ? 'Form 4 price ' + price(w.price) : '', w.reason].filter(Boolean).join(' \u00b7 ')));
       wl.appendChild(li);
     });
-    $('#pfWatchCard').hidden = !(d.watching || []).length;
+    var nW = (d.watching || []).length, all = $('#pfWatchAll');       /* the first three, then one tap for the rest */
+    var fold = function (open) { wl.classList.toggle('short', !open); all.setAttribute('aria-expanded', String(open)); all.textContent = open ? 'Show fewer' : 'Show all ' + nW; };
+    all.hidden = nW <= 3; fold(all.hidden); all.onclick = function () { fold(all.getAttribute('aria-expanded') !== 'true'); };
+    $('#pfWatchCard').hidden = !nW;
 
     $('#pfTrack').textContent = tr.line || '';
     $('#pfBench').textContent = tr.bench === 'NQ' ? 'NQ futures' : (tr.bench || 'QQQ');
@@ -125,7 +128,7 @@
 
     var lab = d.lab || {};
     $('#pfLabS').textContent = lab.status === 'ok' ? (lab.works + ' factor' + (lab.works === 1 ? '' : 's') + ' work') : lab.status === 'pending_prices' ? 'not price-tested yet' : 'not here yet';
-    $('#pfLabNote').textContent = lab.status === 'missing' ? 'The stock lab tests stock signals over 10 years, walk-forward. Its file is not here yet.' : (lab.note || '');
+    $('#pfLabNote').textContent = lab.status === 'missing' ? 'The stock lab tests stock signals over 10 years, walk-forward. Its file is not here yet.' : String(lab.note || '').replace(/HTTP \d+\s*\{[^}]*\}/g, 'the price feed refused the key');
     var fl = $('#pfFactors'); fl.textContent = '';
     (lab.factors || []).forEach(function (f) {
       var li = el('li'); li.appendChild(el('span', null, f.name || f.id));

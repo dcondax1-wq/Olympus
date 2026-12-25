@@ -14,6 +14,7 @@
     (kids || []).forEach(function (k) { if (k) e.appendChild(k); });
     return e;
   }
+  function dayName(d) { var t = Date.parse(d + 'T12:00:00Z'); return isFinite(t) ? new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''; }
   function empty(sel) { var n = document.querySelector(sel); while (n && n.firstChild) n.removeChild(n.firstChild); return n; }
   function emptyNote(text) { return h('p', 'wk-empty', text); }
   function card(id, title, chip, kids) {
@@ -21,6 +22,16 @@
     if (id) { s.id = id; s.setAttribute('aria-label', title); }
     return s;
   }
+
+  // one thing first, the rest folded: a card that opens on a tap and stays open while the page redraws
+  var opened = {};
+  function fold(id, title, chip, kids) {
+    var d = h('details', 'wk-card wk-fold', '', [h('summary', 'wk-row', '', [h('h2', '', title), chip ? h('span', 'wk-chip plain', chip) : null])].concat(kids || []));
+    d.id = id; d.open = !!opened[id];
+    d.addEventListener('toggle', function () { opened[id] = d.open; });
+    return d;
+  }
+  function openCard(id) { var d = document.getElementById(id); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }
 
   function picker(w) {
     var box = empty('#picker');
@@ -39,17 +50,17 @@
     el.setAttribute('data-tone', hv.tone);
     var top = h('div', 'wk-hero-top', '', [
       h('div', '', '', [h('div', 'wk-label', w ? w.label + (C.rel && C.rel(w, AT) === 'this' && !w.complete ? ' · so far' : C.rel && C.rel(w, AT) !== 'this' && w.current ? ' · the newest week in this file' : '') : 'No week'), h('div', 'wk-big ' + hv.tone, hv.big), h('div', 'wk-sub', 'live net $ across every live account')]),
-      hv.grade ? (function () { var a = h('a', 'wk-gradechip', '', [h('b', '', hv.grade.letter), h('span', '', hv.grade.emoji)]); a.href = '#grade'; a.setAttribute('aria-label', 'Process grade ' + hv.grade.letter + ': jump to the Grade'); return a; })() : null
+      hv.grade ? (function () { var a = h('a', 'wk-gradechip', '', [h('b', '', hv.grade.letter), h('span', '', 'grade')]); a.href = '#grade'; a.addEventListener('click', function (e) { e.preventDefault(); openCard('grade'); }); a.setAttribute('aria-label', 'Process grade ' + hv.grade.letter + ': jump to the Grade'); return a; })() : null
     ]);
     el.appendChild(top);
     el.appendChild(h('p', 'wk-line', hv.line));
     var days = h('div', 'wk-days');
     C.dayDots(w).forEach(function (d) {
-      days.appendChild(h('div', 'wk-day ' + d.tone, '', [h('span', 'wk-dow', d.dow), h('span', 'wk-glyph', d.glyph), h('span', 'wk-dnote', d.usd || d.note || '')]));
+      days.appendChild(h('div', 'wk-day ' + d.tone, '', [h('span', 'wk-dow', d.dow), h('i', 'wk-dot'), h('span', 'wk-dnote', d.usd || d.note || '')]));
     });
     el.appendChild(days);
     var st = h('div', 'wk-stats');
-    hv.stats.forEach(function (s) { st.appendChild(h('div', 'wk-stat', '', [h('span', 'wk-stat-e', s.e), h('b', '', s.v), h('span', 'wk-stat-k', s.k)])); });
+    hv.stats.forEach(function (s) { st.appendChild(h('div', 'wk-stat', '', [h('b', '', s.v), h('span', 'wk-stat-k', s.k)])); });
     el.appendChild(st);
   }
 
@@ -87,12 +98,12 @@
         kids.push(ol);
       }
       var d = h('details', 'wk-acc ' + C.tone(a.usd));
-      if (a.trades && a.trades.length) d.open = true;
+      d.open = !!opened['acc-' + a.id]; d.addEventListener('toggle', function () { opened['acc-' + a.id] = d.open; });
       d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.plan)]), h('span', 'wk-acc-usd ' + C.tone(a.usd), a.n ? C.usd(a.usd) : '$0')]));
       kids.forEach(function (k) { d.appendChild(k); });
       return d;
     });
-    host.appendChild(card('accts', '💼 Accounts', 'this week', cards));
+    host.appendChild(card('accts', 'By account', '', cards));
   }
 
   function drawRejected(w) {
@@ -123,7 +134,7 @@
       });
       kids.push(l2);
     }
-    empty('#rejected').appendChild(card('rejected', '🚫 Setups that formed but were rejected', String(rj.replay_n || 0), kids));
+    empty('#rejected').appendChild(fold('rejected', 'Setups the bots rejected', String(rj.replay_n || 0), kids));
   }
 
   function drawTwin(w) {
@@ -132,58 +143,57 @@
       var ok = !a.missed;
       var rows = (a.rows || []).map(function (r) {
         var s = C.twinStatus(r.status);
-        return h('li', 'wk-tw ' + r.status, '', [h('span', 'wk-tw-e', s.e), h('div', '', '', [h('b', '', r.day.slice(5).replace('-', '/') + (r.hm ? ' ' + r.hm : '') + ' ' + String(r.side || '').toUpperCase() + ' · ' + s.t), h('p', 'wk-tw-t', r.text)])]);
+        return h('li', 'wk-tw ' + r.status, '', [h('div', '', '', [h('b', '', r.day.slice(5).replace('-', '/') + (r.hm ? ' ' + r.hm : '') + ' ' + String(r.side || '').toUpperCase() + ' · ' + s.t), h('p', 'wk-tw-t', r.text)])]);
       });
       var d = h('details', 'wk-twin' + (ok ? '' : ' bad'));
-      if (!ok) d.open = true;
-      d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.verdict)]), h('span', 'wk-ck', ok ? '✅' : '⚠️ ' + a.missed)]));
+      d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.verdict)]), h('span', 'wk-ck', ok ? 'matched' : a.missed + ' missed')]));
       if (rows.length) d.appendChild(h('ul', 'wk-tws', '', rows)); else d.appendChild(emptyNote('No twin trade and no live trade: nothing to compare.'));
       kids.push(d);
     });
     var t = w.totals || {};
-    empty('#twin').appendChild(card('twin', '🔁 Missed vs the backtest', t.missed ? t.missed + ' missed' : 'all matched', kids));
+    empty('#twin').appendChild(fold('twin', 'Missed vs the backtest', t.missed ? t.missed + ' missed' : 'all matched', kids));
   }
 
   function drawWaiting(w) {
     var host = empty('#waiting');
     if (!w.current) { return; }
-    var wt = w.waiting;
+    var wt = w.waiting, on = !!(wt && (wt.bots || []).some(function (b) { return b.on; }));   // a stopped bot waits for nothing: no entry window shown as if it did
     var kids = [];
     if (!wt) kids.push(emptyNote('The live feed was not reachable at build time, so what each bot is waiting for is not known.'));
     else {
       if (wt.model) kids.push(h('p', 'wk-note', wt.model));
       var ul = h('ul', 'wk-list');
       (wt.bots || []).forEach(function (b) {
-        ul.appendChild(h('li', 'wk-bot', '', [h('b', '', (b.armed ? '🟢 ' : '🔴 ') + b.bot + (b.stage ? ' · ' + b.stage : '')), h('p', 'wk-bot-t', b.text || (b.on ? 'running' : 'off'))]));
+        ul.appendChild(h('li', 'wk-bot', '', [h('b', '', b.bot + (b.stage ? ' · ' + b.stage : '')), h('p', 'wk-bot-t', on ? b.text || (b.on ? 'running' : 'off') : 'Off. It picks up again when the PC and the bot are on.')]));
       });
       kids.push(ul);
       var win = wt.windows || {};
       var ks = Object.keys(win);
-      if (ks.length) kids.push(h('p', 'wk-note', ks.map(function (k) { return (k === 'lit' ? 'LIT: ' : 'ATLAS: ') + win[k]; }).join(' · ')));
+      if (ks.length && on) kids.push(h('p', 'wk-note', ks.map(function (k) { return (k === 'lit' ? 'LIT: ' : 'ATLAS: ') + win[k]; }).join(' · ')));
     }
-    host.appendChild(card('waiting', '⏳ What each bot is waiting for', 'now', kids));
+    host.appendChild(fold('waiting', 'What each bot is waiting for', on ? 'now' : 'off', kids));
   }
 
   function drawClock(w) {
     var host = empty('#clock');
     if (!w.current) return;
     var kids = [h('p', 'wk-note', 'MFFU: an account with no fill for 7 days is closed. Each bot must fill before its date.')];
-    if (w.asof) kids.push(h('p', 'wk-note', '⏸️ PC off: these are the last known numbers, as of ' + String(w.asof).slice(0, 30) + '.'));   // 12-16
+    if (w.asof) kids.push(h('p', 'wk-note', 'PC off: these are the last known numbers, as of ' + String(w.asof).slice(0, 30) + '.'));   // 12-16
     var rows = C.clockRows(w.clock);
     if (!rows.length) kids.push(emptyNote('No 7-day clock data in the feed.'));
     var ul = h('ul', 'wk-list');
-    rows.forEach(function (k) { ul.appendChild(h('li', 'wk-clk ' + k.tone, '', [h('b', '', (k.tone === 'ok' ? '🟢 ' : k.tone === 'warn' ? '🟠 ' : '🔴 ') + k.name), h('span', '', ' ' + k.text + (k.last ? ' · last fill ' + k.last : ''))])); });
+    rows.forEach(function (k) { ul.appendChild(h('li', 'wk-clk ' + k.tone, '', [h('b', '', k.name === 'rapid2' ? 'Rapid EOD 25K #2' : k.name), h('span', '', k.hard ? ' last day ' + dayName(k.hard) + (k.last ? ', last fill ' + dayName(k.last) : '') : ' ' + k.text)])); });
     if (rows.length) kids.push(ul);
     var p = w.payout;
     if (p) {
       var pct = C.payoutPct(p);
       var bar = h('div', 'wk-meter'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Payout progress ' + pct + ' percent'); var f = h('span', 'wk-meter-f'); f.style.width = pct + '%'; bar.appendChild(f);
-      kids.push(h('h3', 'wk-h3', '💰 ' + p.name + ' payout'));
+      kids.push(h('h3', 'wk-h3', p.name + ' payout'));
       kids.push(bar);
       kids.push(h('p', 'wk-note', 'Profit ' + C.usd(p.profit, false) + ' of ' + C.usd(p.at, false) + ' for the ' + C.usd(p.ask, false) + ' request (' + C.usd(p.need, false) + ' to go). '
         + 'Best day ' + C.usd(p.best_day, false) + (p.best_ratio ? ' = ' + Math.round(p.best_ratio * 100) + '% of profit ' + (p.ratio_ok ? '✅' : '(MFFU wants 50% or less: more profit days fix it)') : '') + '.'));
     } else kids.push(emptyNote('No payout data in the feed.'));
-    host.appendChild(card('clock', '🗓️ 7-day clock + payout', '', kids));
+    host.appendChild(fold('clock', '7-day clock and payout', rows.length ? 'first ' + dayName((w.clock || []).map(function (k) { return k.hard; }).filter(Boolean).sort()[0]) : '', kids));
   }
 
   function drawOf(w) {
@@ -193,9 +203,9 @@
     else {
       kids.push(h('div', 'wk-of', '', [h('div', 'wk-stat', '', [h('b', '', String(o.taken_n || 0)), h('span', 'wk-stat-k', 'taken (paper)')]), h('div', 'wk-stat', '', [h('b', 'num ' + C.tone(o.taken_r), C.r(o.taken_r) || '0R'), h('span', 'wk-stat-k', 'taken result')]),
         h('div', 'wk-stat', '', [h('b', '', String(o.skipped_n || 0)), h('span', 'wk-stat-k', 'skipped')]), h('div', 'wk-stat', '', [h('b', 'num ' + C.tone(o.skipped_r), C.r(o.skipped_r) || '0R'), h('span', 'wk-stat-k', 'skipped would be')])]));
-      if (o.today && o.today.line) kids.push(h('p', 'wk-note', '🧪 Today: ' + o.today.line));
+      if (o.today && o.today.line) kids.push(h('p', 'wk-note', 'Today: ' + o.today.line));
     }
-    empty('#of').appendChild(card('of', '🔱 POSEIDON · order-flow practice lane', 'PAPER', kids));
+    empty('#of').appendChild(fold('of', 'Order-flow practice lane', 'PAPER', kids));
   }
 
   function drawBlitz(w) {
@@ -212,25 +222,25 @@
     var nx = w.next || {};
     var kids = [];
     var strip = h('div', 'wk-days small');
-    (nx.days || []).forEach(function (d) { strip.appendChild(h('div', 'wk-day ' + (d.state === 'closed' ? 'closed' : 'future'), '', [h('span', 'wk-dow', d.dow), h('span', 'wk-glyph', d.state === 'closed' ? '🔒' : '·'), h('span', 'wk-dnote', d.note || '')])); });
+    (nx.days || []).forEach(function (d) { strip.appendChild(h('div', 'wk-day ' + (d.state === 'closed' ? 'closed' : 'future'), '', [h('span', 'wk-dow', d.dow), h('i', 'wk-dot'), h('span', 'wk-dnote', d.note || '')])); });
     kids.push(strip);
     if (!(nx.events || []).length) kids.push(emptyNote('No Tier-1 US news in the calendar for ' + nx.label + '.' + (nx.source === 'none' ? ' (No news calendar file found.)' : '')));
     else {
       var ul = h('ul', 'wk-list');
-      nx.events.forEach(function (e) { ul.appendChild(h('li', 'wk-ev', '', [h('b', '', '🔔 ' + e.date.slice(5).replace('-', '/') + ' ' + (e.time || '') + ' ET'), h('span', '', ' ' + e.title)])); });
+      nx.events.forEach(function (e) { ul.appendChild(h('li', 'wk-ev', '', [h('b', '', e.date.slice(5).replace('-', '/') + ' ' + (e.time || '') + ' ET'), h('span', '', ' ' + e.title)])); });
       kids.push(ul);
     }
-    empty('#next').appendChild(card('next', '📅 Next week', nx.label || '', kids));
+    empty('#next').appendChild(fold('next', 'Next week', nx.label || '', kids));
   }
 
   function drawGrade(w) {
     var g = C.gradeView(w.grade);
-    var kids = [h('div', 'wk-grade-top', '', [h('div', 'wk-grade-l', g.letter), h('div', '', '', [h('div', 'wk-grade-e', g.emoji), h('p', 'wk-grade-say', g.say)])])];
+    var kids = [h('div', 'wk-grade-top', '', [h('div', 'wk-grade-l', g.letter), h('p', 'wk-grade-say', g.say)])];
     var ul = h('ul', 'wk-grows');
-    g.rows.forEach(function (r) { ul.appendChild(h('li', '', '', [h('span', 'wk-ge', r.e), h('div', '', '', [h('b', '', r.k + ': ' + r.v), h('p', 'wk-gt', r.t)])])); });
+    g.rows.forEach(function (r) { ul.appendChild(h('li', '', '', [h('div', '', '', [h('b', '', r.k + ': ' + r.v), h('p', 'wk-gt', r.t)])])); });
     kids.push(ul);
     kids.push(h('p', 'wk-note', g.note));
-    var s = card('grade', '🏅 Grade', g.letter + ' ' + g.emoji, kids);
+    var s = fold('grade', 'Grade', g.letter, kids);
     s.classList.add('wk-grade');
     empty('#gradeBox').appendChild(s);
   }
@@ -263,7 +273,7 @@
 
   function load() {
     fetch('week_review.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(function (d) { state.doc = d; state.err = null; draw(); })
+      .then(function (d) { state.doc = C.real(d); state.err = null; draw(); })
       .catch(function (e) { state.err = e; if (!state.doc) draw(); else drawChip(); });
   }
   load();

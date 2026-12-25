@@ -390,7 +390,7 @@ def browser():
     from playwright.sync_api import sync_playwright  # noqa: F401
     now = int(time.time()) - 60
     lite, trades, review, news, money, replay = fixtures(now)
-    srv, origin = AK.serve(overrides={"/money/truth.json": json.dumps(money), "/trading/trades.json": json.dumps(trades), "/nq/week_review.json": json.dumps(review),
+    srv, origin = AK.serve(overrides={"/pc_off.json": json.dumps({"days": []}), "/money/truth.json": json.dumps(money), "/trading/trades.json": json.dumps(trades), "/nq/week_review.json": json.dumps(review),
                                       "/nq/news_week.json": json.dumps(news), "/nq/replay/index.json": json.dumps(replay)})
     down = copy.deepcopy(lite)
     down["pc_verdict"].update(code="DOWN", reason="fixture bot down")
@@ -403,6 +403,9 @@ def browser():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={TOPIC: feeds[feed]})
                 p.goto(f"{origin}/renaissance/{rel}", wait_until="load")
                 p.wait_for_function("window.HQ && window.HQ.ready()", timeout=30000, polling=200)
+                p.evaluate("document.querySelectorAll('.bh-fold').forEach((b) => b.click())")   # t-bots 2026-12-24: panels 03-07 open on a tap; read them open
+                p.wait_for_timeout(1800)
+                p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # folded parts (t-accounts 12-25)
                 p.wait_for_timeout(400)
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 return ctx, p, errs, off

@@ -1,0 +1,11 @@
+--- a/tools/web_public/olympus/sfx.js
++++ b/tools/web_public/olympus/sfx.js
+@@ -178,7 +178,7 @@
+           CB[c] = { bus: bus, duck: dk };
+           if (wetIn) { CB[c].send = gain(SEND[c], wetIn); dk.connect(CB[c].send); }
+         });
+-        setRoom('hall');
++        setTimeout(function () { if (!conv) setRoom('hall'); }, 400);   // the reverb is computed after the tap has been answered
+         applyGain(); applyDuck();
+       } catch (e) { errors++; ctx = null; }
+       return ctx;

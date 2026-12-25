@@ -47,14 +47,14 @@ def static():
     check("a. jarvis/index.html: the HUD host first on the home (room held from the first frame), hud.css not render-blocking, hud.js + answers.js by import() only",
           'id="jhudHost"' in ix and re.search(r'href="hud\.css(\?v=\w+)?" media="print"', ix) and re.search(r"import\('\./hud\.js(\?v=\w+)?'\)", ix) and re.search(r"load\('answers', '\./answers\.js(\?v=\w+)?'", ix)
           and '<script type="module" src="./hud.js' not in ix and '<script type="module" src="./answers.js' not in ix and ix.find('id="jhudHost"') < ix.find('id="hero"'))
-    check("a. more.html: fullscreen.js kept, the 5-tab bar (JARVIS current), the HUD host + hud.css + hud.js + answers.js, ?q= read and cleaned",
+    check("a. more.html: fullscreen.js kept, the 5-tab bar (JARVIS current), the core host + core.css + core.js + answers.js, ?q= read and cleaned",
           "fullscreen.js" in more and 'href="more.html" aria-current="page"' in more and 'id="jhud"' in more and "../jarvis/hud.css" in more
-          and "../jarvis/hud.js" in more and "../jarvis/answers.js" in more and 'searchParams.get("q")' in more and "history.replaceState" in more)
+          and "../jarvis/core.css" in more and "../jarvis/core.js" in more and "../jarvis/answers.js" in more and 'searchParams.get("q")' in more and "history.replaceState" in more)
 
 
 READ = """() => { const h = document.querySelector('.jhud'); if (!h) return null; const t = (s) => [...h.querySelectorAll(s)].map((e) => e.textContent).join(' | ');
   const r = h.getBoundingClientRect(), cv = h.querySelector('canvas'), card = h.closest('section'), ct = card ? card.getBoundingClientRect().top : 0;
-  return { panels: t('.jhud-p'), boot: t('.jhud-bt'), mid: t('.jhud-mid'), state: h.dataset.state, motion: h.dataset.motion, top: Math.round(r.top), intop: Math.round(r.top - ct), h: Math.round(r.height),
+  return { panels: t('.jhud-p') || [...document.querySelectorAll('#jfacts .jhud-p')].map((e) => [...e.children].map((c) => c.textContent).join(' ')).join(' | '), boot: t('.jhud-bt'), mid: t('.jhud-mid'), state: h.dataset.state, motion: h.dataset.motion, top: Math.round(r.top), intop: Math.round(r.top - ct), h: Math.round(r.height),
     cv: cv ? [cv.width, cv.height] : null, frames: window.__jhud ? window.__jhud.frames : -1 }; }"""
 
 
@@ -114,7 +114,7 @@ def reduced(br, origin):
     p.on("pageerror", lambda e: errs.append(str(e)))
     p.clock.install(time=TA.NOW)
     p.goto(origin + "/renaissance/more.html", wait_until="load")
-    p.wait_for_function("(() => { const p = document.querySelector('.jhud-p-z .jhud-pv'); return p && /\\$/.test(p.textContent); })()", timeout=30000)
+    p.wait_for_function("(() => { const p = document.querySelector('#jfacts [data-k=z] .jhud-pv'); return p && /\\$/.test(p.textContent); })()", timeout=30000)
     p.wait_for_timeout(500)
     a = p.evaluate(READ)
     p.wait_for_timeout(1500)
@@ -128,7 +128,7 @@ def reduced(br, origin):
 def more(br, origin):
     ctx, p, errs, off = TA.open_page(br, origin, "/renaissance/more.html")
     p.wait_for_function("document.getElementById('ans').dataset.ready === '1'", timeout=30000)
-    p.wait_for_function("(() => { const p = document.querySelector('.jhud-p-z .jhud-pv'); return p && /\\$/.test(p.textContent); })()", timeout=30000)
+    p.wait_for_function("(() => { const p = document.querySelector('#jfacts [data-k=z] .jhud-pv'); return p && /\\$/.test(p.textContent); })()", timeout=30000)
     p.wait_for_timeout(1200)
     a = p.evaluate(READ)
     need = [r"\$49,19\d", r"\$3,807 to pass", r"\+\$401", r"\$949 to 1st payout", r"2/3 armed"]

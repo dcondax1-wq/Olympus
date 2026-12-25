@@ -153,7 +153,7 @@ const card = (st, k8, u) => ({ kind: 'kalshi_live_pub', v: 1, st, net: 0, f: 0, 
 
     // 3c. K8 LIVE DAY (round 3): the big countdown to the next LIVE window, what the bot will do, $ left before each stop, the help box
     ({ ctx, p } = await open({ at: '2026-11-23T14:30:00-05:00', card: card('paper', k8new({ td: [1, 1, 1.61], dy: [0, 8], wk: [0, 13.75], dd: [0, 19.25] }), '2026-11-23T19:29:00Z'), k8: 'fx' }));
-    let dd = { big: await T(p, '#k8d-big'), lab: await T(p, '#k8d-lab'), at: await T(p, '#k8d-at'), x: await T(p, '#k8d-x'), help: await T(p, '#k8d-help') };
+    let dd = { big: await T(p, '#k8d-big'), lab: await T(p, '#k8d-lab'), at: await T(p, '#k8d-at'), x: await T(p, '#k8d-x'), help: await p.evaluate(() => { document.querySelector('#k8d-help details').open = true; return document.getElementById('k8d-help').innerText; }) };
     step('v1. Mon 14:30 ET, PAPER: big countdown 2:15:20 to the 16:45 live bet (gold UP + silver UP), "PAPER: ... records ... with no money", results at 17:00',
       /^2:15:(20|19|18)$/.test(dd.big) && dd.lab.includes('gold UP + silver UP') && dd.at.includes('16:45 ET') && dd.at.includes('17:00') && dd.x.includes('PAPER:') && dd.x.includes('no money'), dd);
     const sl = await p.evaluate(() => [...document.querySelectorAll('#k8d-s div')].map((x) => x.innerText.replace(/\s+/g, ' ')));

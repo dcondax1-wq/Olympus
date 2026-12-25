@@ -74,6 +74,7 @@ AREAS["jarvis"].append("jarvis_fx")  # owner 2026-11-20 "3D, effects, no gold": 
 AREAS["jarvis"].append("jarvis_money_answers")  # lead QA 2026-11-21: the 60 money questions, live + PC-silent
 AREAS["jarvis"].append("jarvis_daytruth")       # h7-voice 2026-12-02: "how did we do today" = NinjaTrader's numbers (bots.js ntDay + Siri shortcut)
 AREAS["jarvis"].append("jarvis_hud")      # night-jarvis 2026-12-13: the HUD (core, rings, live arcs) on /jarvis/ and the JARVIS tab, reduced motion, ?q=
+AREAS["jarvis"].append("jarvis_30")   # team wave 12-25 (t-jarvis): 30 likely questions answered while the PC is off
 AREAS["jarvis"].append("jarvis_answers")  # night-jarvis 2026-12-13: the 189-question bank (both pages, the exact number + an Open <page> link, >= 95%)
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
 AREAS["olympus"].append("no_greek_theme")  # day-skin-shell 2026-12-15: no Greek serif / ornaments / purple on the owner's pages (static, seconds)
@@ -85,6 +86,7 @@ AREAS["olympus"].append("dash_intros")   # owner 2026-12-17: the Trading / Plann
 AREAS["olympus"].append("motion_once")   # fix wave 12-22 f-motion: once per app open (renaissance/once.js; browser ~1 min)
 AREAS["olympus"].append("open_film")   # owner 2026-12-17: his picked film on every open (home.html #forge; a saved copy in le-film-v1; the animated copy when video is refused; browser, ~40 s)
 AREAS["olympus"].append("home_cards")   # owner 2026-12-19: Home = the Wallet, 6 cards (renaissance/home.html + wallet.js/css; home5 + the Deck retired); classic Home = today.html (browser, ~1 min)
+AREAS["olympus"].append("home_now")    # t-home 2026-12-25: Home's "what matters now" line, press, Back to the same place, Everything (wallet.js; node + browser, ~20 s)
 AREAS["olympus"].append("rooms_map")   # owner 2026-12-19 "table contents": THE ONE MAP (renaissance/rooms.js) - every app page one home, Home's Everything drawn from it (static, < 1 s)
 AREAS["olympus"].append("personal")   # owner 2026-12-19: Home's 7th card, Personal (renaissance/personal.*: shifts -> Planner, bills, dates, lock, backup; static + browser ~1 min)
 AREAS["olympus"].append("no_old_nav")   # day-1218-oldstuff (owner 12-18 "get rid of all this old stuff"): no way from the current app into an old screen; JARVIS = more.html (voice, ?ask=); old shells forward a person (browser, ~2 min)
@@ -200,6 +202,7 @@ AREAS["nq"].append("forward_paper")     # big-forward 2026-11-26: tools/forward_
 AREAS["nq"].append("nq_nav")            # night-nq-nav 2026-11-27: shared NQ dock + PC pill (nq/nqnav.js)
 AREAS["nq"].append("nq_of")             # night-nq-of 2026-11-27: the order-flow room (nq/orderflow.*)
 AREAS["nq"].append("nq_week")           # day-weekreview 2026-11-27: Week in Review (nq/week.*, tools/week_review.py); its own line
+AREAS["nq"].append("accounts_gauge")    # t-accounts 2026-12-25: the account gauges + the last real report (nq/accounts_gauge.*, renaissance/hqcore.js)
 AREAS["nq"].append("nq_chart_pro")      # night-nq-chart 2026-11-27: chart levels / sweeps / honest age
 AREAS["nq"] += ["nq_rtchart", "tickstream"]   # day-ascend-chart 2026-12-09: NQ ticks page + price truth (nq/rtchart.*, tickagg.js, pricetruth.js) + the PC tick stream (engine/tickstream.py)
 AREAS["nq"] += ["nq_markets", "depthstream"]   # day-ascend-mkt 2026-12-09: Markets (nq/markets.*, mktcore.js, markets_daily.json) + POSEIDON lab (nq/poseidon-lab.*, oflab.js) + the PC book stream / markets snapshot (engine/depthstream.py, engine/marketsnap.py)
@@ -831,6 +834,8 @@ AREAS["nq"].append("sharecard")   # day-sharecard 2026-11-27: the Insta card (nq
 AREAS["money"].append("nq_now"); AREAS["nq"].append("nq_now")   # day-widget 2026-11-27: the NQ NOW Scriptable widget + Siri
 
 AREAS["nq"].append("nq_brainview")   # day-brains 2026-11-27: the strategy brains (nq/brainviewcore.js, brainview.js, brains.html)
+AREAS["nq"].append("bots_path")        # t-bots 2026-12-24: the decision path (renaissance/bots-path.js) + the calm PC-off states of Live / PC Health (node only)
+AREAS["olympus"].append("bots_path")   # the same suite: renaissance/bots.html shows it first
 AREAS["pc"].append("brain_xray")   # day-brains-feed 2026-11-27: the brain x-ray ext block "bx" (engine/brain_xray.py)
 
 AREAS["pc"].append("msg_style")   # day-notify2 2026-11-30: ONE 2-line message style on every channel (Telegram, ntfy, the app)
@@ -958,6 +963,7 @@ AREAS["money"].append("money_live"); AREAS["board"].append("money_live")   # day
 
 
 AREAS["olympus"].append("depth")   # (was below the main call, so it never ran; moved up day-1219-newhubs) day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)
+AREAS["olympus"].append("feel")   # t-feel 2026-12-25: page-to-page + back motion, scroll place, press, sheets that follow the finger, the bottom bar
 AREAS["nq"] += ["earnings_build", "rates_build"]   # day-1219-newhubs: data hubs 09 Earnings radar + 10 Rates & Fed builders (offline fixtures)
 AREAS["trading"].append("data_flow"); AREAS["board"].append("data_flow")   # day-1220-dataflow: every page data file has a builder row in docs/DATA_FLOW.md + the PC-days refresh (tools/data_flow.py, live_trades.fetch_days)
 AREAS["nq"] += ["terrain_vol_build"]   # day-1220-hubs-terrain: hubs 01 Market terrain + 02 Volatility weather builder (+ their page parts)

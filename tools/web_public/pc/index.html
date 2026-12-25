@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Start the bot on this PC</title>
+<html lang="en" data-theme-own data-oc data-oc-area="trading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../renaissance/theme.js?v=3"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
+<title>This PC</title>
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#000000">
 <style>
-/* AGORA (docs/DESIGN_AGORA.md): warm marble and gold, serif headings, big clear steps, no neon, no shine, no aurora. */
+/* one clear thing first (STATUS, it only looks); everything else folds (t-bots 2026-12-24) */
 :root{--bg:#0e0f11;--panel:#16181b;--raise:#1b1d20;--ink:#f1f2f4;--soft:#c9cdd3;--mut:#a1a6ae;--gold:#d6dae0;--bronze:#3a3d42;--line:#2a2d31;--serif:Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 19px/1.55 -apple-system,'SF Pro Text',system-ui,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
@@ -23,40 +24,51 @@ a{color:var(--gold)}
 code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;word-break:break-all;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;color:var(--soft)}
 p{margin:8px 0;color:var(--soft)}b{color:var(--ink)}
 #which{color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(214,218,224,.05)}
-</style><script src="../olympus/gate-nav.js?v=g31" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .16s ease-out;margin-right:4px}
+details[open]>summary::after{transform:rotate(-135deg)}
+summary b{font:600 20px/1.3 var(--serif)}summary small{display:block;font-size:16px;line-height:1.4;color:var(--mut)}
+summary:active{opacity:.7}summary:focus-visible,a.b:focus-visible{outline:2px solid #4baff1;outline-offset:3px;border-radius:8px}
+details.s{padding:10px 18px}details.s[open]{padding-bottom:18px}.in{margin-top:8px}.in>summary{font-size:16px;color:var(--soft)}
+a.b{transition:transform .08s ease-out}a.b:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){summary::after,a.b{transition:none}}
+</style><script src="../olympus/gate-nav.js?v=g32" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
 <link rel="stylesheet" href="../olympus/dash3d.css?v=d3"><script src="../olympus/dash3d.js?v=d4" defer></script><!-- night-dash3dB 2026-12-07: the moving 3D header (olympus/dash3d.js kind emblem) -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
 </head><body><div class="w">
-<h1>Start the bot on this PC</h1>
+<h1>This PC</h1>
 <div class="d3-host" data-dash3d="emblem" data-d3-app="pc" data-d3-name="The PC" data-d3-glyph="&#9881;" role="group" aria-label="The PC page in 3D: its emblem and its status numbers"><div class="d3-stage"></div></div>
 <p id="which"><b>Main PC</b> (bot + NinjaTrader): <b>STATUS</b>, <b>PC care</b>, <b>Clean storage</b>, and <b>Fresh start</b> once. <b>Surface</b> (retired, cooling): <b>Clean storage</b> and <b>PC care</b> only, never Fresh start.</p>
-<p>Open this page ON YOUR MAIN PC. Three steps, nothing to type. Disk full? <a href="#storage">Clean storage</a> is further down. PC running hot, sleepy or slow? <a href="#care">PC care</a> (both work on both PCs).</p>
-<h2>Start the bot, three steps</h2>
-<div class="s"><span class="n">1</span><b>Make sure the Surface is off.</b><p>Start, Power, Shut down. Then NinjaTrader here: log in, connect MFFU, tick AT Interface.</p></div>
-<div class="s"><span class="n">2</span><b>Download and double-click this.</b>
-<a class="b" href="FRESH_START.bat" download>Download FRESH_START.bat</a>
-<p>When it opens: if Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. Press <b>Y</b> to every question. It does everything by itself and never turns on real trading.</p></div>
-<div class="s"><span class="n">3</span><b>In NinjaTrader press F5 once.</b><p>NinjaScript Editor, F5. Then LE START, Start trading. Text Claude "moved".</p></div>
-<h2>Look after this PC<small>Optional. Each one asks before it changes anything.</small></h2>
-<div class="s" id="storage"><b>Clean storage (Surface and main PC)</b>
+<div class="s" id="status"><b>Check it first: STATUS (both PCs)</b>
+<p>A six line health card and one sentence saying what to do. It only looks: nothing is changed, closed or deleted.</p>
+<a class="b" href="STATUS.bat" download>Download STATUS.bat</a>
+<details class="in"><summary>What it shows</summary><p>Free disk, free memory, whether the bot and NinjaTrader are running, how old the last bar is, and the power plan. Administrator is not needed.</p><p>Double-click it. If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. On the Surface it shows its own disk, memory and power plan and where the bot runs.</p></details></div>
+<h2>Only when you need it<small>Each one asks before it changes anything.</small></h2>
+<details class="s" id="care"><summary><span><b>PC care</b><small>Running hot, sleepy or slow</small></span></summary>
+<p>One click to look after this PC. It finds out by itself which PC it is: the <b>main PC</b> (bot and NinjaTrader: never sleeps, high performance, screen off after 10 minutes) or the <b>Surface</b> (cooler, brighter screen, lighter). It shows a table of what it will change, asks <b>Y</b>, and ends with one line: <b>BOT PC HEALTHY: YES</b> or what needs you.</p>
+<a class="b" href="PC_CARE.bat" download>Download PC_CARE.bat</a>
+<p>Double-click it. If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. Windows asks once to make changes: click <b>Yes</b>. It also offers to switch off startup apps (Y or N for each), background apps and visual effects, and pauses Windows search indexing during market hours.</p>
+<p>Nothing is closed, deleted or downloaded, and NinjaTrader and the bot are never touched. The CPU temperature is shown only if Windows lets a script read it; if not, it says so. To put everything back: double-click <b>UNDO_PC_TUNE.bat</b> (or run PC_CARE.bat again with <b>-Undo</b>).</p></details>
+<details class="s" id="storage"><summary><span><b>Clean storage</b><small>The disk is full</small></span></summary>
 <p>Frees disk space: temp files, browser caches, Windows update leftovers, old logs. It first shows a table of what it would free and asks <b>Y</b>. It never touches the bot's data, your accounts, or NinjaTrader's charts and settings.</p>
 <a class="b" href="CLEAN_STORAGE.bat" download>Download CLEAN_STORAGE.bat</a>
 <p>Double-click it. If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. Press <b>Y</b>. Windows asks once to make changes: click <b>Yes</b>. It takes a few minutes and ends with "Done: freed ... GB. C: now ... GB free."</p>
 <p>If NinjaTrader or the bot is running it leaves their folders alone and only clears temp files, caches and Windows leftovers. The Recycle Bin and the old Windows copy (big) are asked about separately. If the PC has a second drive (D:), it also asks once whether to MOVE the bot's old archives there (never the bot, NinjaTrader or anything live). Do it on both PCs.</p>
-<p>Already have the bot folder? It is the same file: double-click <b>CLEAN_STORAGE.bat</b> there.</p></div>
-<div class="s" id="care"><b>PC care (Surface and main PC)</b>
-<p>One click to look after this PC. It finds out by itself which PC it is: the <b>main PC</b> (bot and NinjaTrader: never sleeps, high performance, screen off after 10 minutes) or the <b>Surface</b> (cooler, brighter screen, lighter). It shows a table of what it will change, asks <b>Y</b>, and ends with one line: <b>BOT PC HEALTHY: YES</b> or what needs you.</p>
-<a class="b" href="PC_CARE.bat" download>Download PC_CARE.bat</a>
-<p>Double-click it. If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. Windows asks once to make changes: click <b>Yes</b>. It also offers to switch off startup apps (Y or N for each), background apps and visual effects, and pauses Windows search indexing during market hours.</p>
-<p>Nothing is closed, deleted or downloaded, and NinjaTrader and the bot are never touched. The CPU temperature is shown only if Windows lets a script read it; if not, it says so. To put everything back: double-click <b>UNDO_PC_TUNE.bat</b> (or run PC_CARE.bat again with <b>-Undo</b>).</p></div>
-<div class="s" id="status"><b>STATUS (both PCs)</b>
-<p>A six line health card: free disk, free memory, is the bot running and armed, is NinjaTrader running, how old the last bar is, the power plan. It ends with one sentence of what to do. It only looks: nothing is changed, closed or deleted, and Administrator is not needed.</p>
-<a class="b" href="STATUS.bat" download>Download STATUS.bat</a>
-<p>Double-click it. If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. On the Surface it shows its own disk, memory and power plan and where the bot runs.</p></div>
-<h2>Still stuck?</h2>
-<div class="s"><b>Take a photo</b><p>Take a photo of the window and send it to Claude. Or use the PowerShell line:</p>
-<code id="freshLine">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://dcondax1-wq.github.io/pc/FRESH_START.ps1 | iex"</code></div>
+<p>Already have the bot folder? It is the same file: double-click <b>CLEAN_STORAGE.bat</b> there.</p></details>
+<details class="s" id="fresh"><summary><span><b>Fresh start</b><small>Once, to set the bot up on a new main PC</small></span></summary>
+<p><span class="n">1</span><b>Make sure the Surface is off.</b> Start, Power, Shut down. Then NinjaTrader here: log in, connect MFFU, tick AT Interface.</p>
+<p><span class="n">2</span><b>Download and double-click this.</b></p>
+<a class="b" href="FRESH_START.bat" download>Download FRESH_START.bat</a>
+<p>If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. Press <b>Y</b> to every question. It does everything by itself and never turns on real trading.</p>
+<p><span class="n">3</span><b>In NinjaTrader press F5 once.</b> NinjaScript Editor, F5. Then text Claude "moved".</p></details>
+<details class="s" id="stuck"><summary><span><b>Still stuck?</b><small>Send a photo, or use the PowerShell line</small></span></summary>
+<p>Take a photo of the window and send it to Claude. Or paste this in PowerShell (it runs Fresh start):</p>
+<code id="freshLine">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://dcondax1-wq.github.io/pc/FRESH_START.ps1 | iex"</code></details>
 </div>
 <script>
 /* the one-line command points at this very site (same origin) when it is served from a real address; the old address stays as the visible fallback */
 (function () { try { var c = document.getElementById('freshLine'); if (c && location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname)) c.textContent = c.textContent.replace(/https:\/\/[^ ]*?\/pc\/FRESH_START\.ps1/, new URL('FRESH_START.ps1', location.href).href); } catch (e) { /* keep the fallback */ } })();
+/* a link to #care / #storage opens that fold */
+(function () { function open() { var d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } } addEventListener('hashchange', open); open(); })();
 </script></body></html>

@@ -23,9 +23,9 @@
     if (!F || typeof F.fetchLatest !== 'function') return null;
     try { return await Promise.race([F.fetchLatest({ feedUrl: '../status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 7000))]); } catch (e) { return null; }
   }
-  /** needs: list of 'trades' | 'review' | 'news' | 'money' | 'replay' */
+  /** needs: list of 'trades' | 'review' | 'news' | 'money' | 'replay' | 'board' */
   async function load(needs) {
-    const P = { trades: '../trading/trades.json', review: '../nq/week_review.json', news: '../nq/news_week.json', money: '../money/truth.json', replay: '../nq/replay/index.json' };
+    const P = { trades: '../trading/trades.json', review: '../nq/week_review.json', news: '../nq/news_week.json', money: '../money/truth.json', replay: '../nq/replay/index.json', board: '../board/board.json' };
     const keys = needs.filter((k) => P[k]);
     const got = await Promise.all([liteFeed()].concat(keys.map((k) => getJSON(P[k]))));
     const raw = { lite: got[0] };

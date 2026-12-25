@@ -34,7 +34,7 @@ sys.path.insert(0, ROOT)
 WEB = os.path.join(ROOT, "tools", "web_public")
 OLY = os.path.join(WEB, "olympus")
 RESULTS = []
-PAGES = {"nq/live.html": "nq-live", "nq/accounts.html": "nq-accounts", "nq/orderflow.html": "nq-flow", "nq/brains.html": "nq-brains",
+PAGES = {"nq/live.html": "nq-live", "nq/orderflow.html": "nq-flow", "nq/brains.html": "nq-brains",
          "nq/brain.html": "nq-brain", "nq/pchealth.html": "nq-pc", "nq/market.html": "nq-market", "business/mffu.html": "mffu",
          "jarvis/index.html": "jarvis", "kalshi/index.html": "kalshi", "atlas/index.html": "atlas", "cities/index.html": "cities",
          "brain/index.html": "brain", "settings/index.html": "settings"}   # 12-25 (team wave): nq/index.html keeps ONE effect, the cinema; no motion3d there
@@ -101,6 +101,13 @@ def num_of(txt):
     return float(m.group(1).replace(",", "") + (m.group(2) or "")) if m else None
 
 
+# t-accounts 12-25: Accounts shows the real gauges (nq/accounts_gauge.js) in place of the kit's vault dials and system log, so the page no longer
+# loads the kit; its two boxes and the script are put back here only, to keep testing the kit on that page's own markup.
+KIT_ON_ACCOUNTS = """() => { if (window.OlyM3 || document.querySelector('[data-ox-vault]')) return; const m = document.querySelector('main') || document.body;
+      for (const k of ['data-ox-tick', 'data-ox-vault']) { const d = document.createElement('div'); d.setAttribute(k, ''); d.style.cssText = 'height:112px;margin:0 0 12px'; m.prepend(d); }
+      const s = document.createElement('script'); s.src = '../olympus/motion3d.js?v=4'; s.dataset.page = 'nq-accounts'; document.body.appendChild(s); }"""
+
+
 def browser():
     try:
         from playwright.sync_api import sync_playwright
@@ -128,7 +135,11 @@ def browser():
         errs = []
         pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
         pg.route("**/ntfy.sh/**", lambda route: route.abort())
+        if not fix:   # no PC numbers at all: not the last real report either (board/board.json, t-accounts 12-25)
+            pg.route("**/board/board.json*", lambda route: route.abort())
         pg.goto(base + page + ("" if (reduced or perf) else "?oly-tier=full"), wait_until="load", timeout=40000)   # a loaded test machine must not drop OlyPerf to lite
+        if page == "nq/accounts.html":
+            pg.evaluate(KIT_ON_ACCOUNTS)
         pg.wait_for_function("() => window.OlyM3", timeout=20000)
         pg.wait_for_timeout(wait)
         o = pg.evaluate(READ)
@@ -195,7 +206,7 @@ def browser():
             pg = ctx.new_page(); pg.route("**/ntfy.sh/**", lambda route: route.abort())
             seen = []
             for i in range(2):
-                pg.goto(base + "nq/accounts.html?oly-tier=full", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000)
+                pg.goto(base + "nq/accounts.html?oly-tier=full", wait_until="load"); pg.evaluate(KIT_ON_ACCOUNTS); pg.wait_for_function("() => window.OlyM3", timeout=20000)
                 if i == 0:   # wait for the burst itself (a loaded machine is slow), not a fixed time
                     try:
                         pg.wait_for_function("() => document.querySelector('.ox-btag')", timeout=8000)

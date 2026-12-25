@@ -413,7 +413,7 @@ A.plan = async (q, o) => {
       return done(`MFFU's 7-day rule: 7 calendar days with no trade and an account can be closed.${rows.length ? ' ' + rows.join('; ') + '.' : ' No 7-day clock in the PC report right now.'}${ageNote(m)}`, link('mffu'), [L]);
     }
     const extra = has(n, '\\bdeadlines?\\b') ? T.filter((t) => t.due && t.due >= today && t.due <= addDays(today, 7)).map((t) => `${t.text} (${md(t.due)})`) : [];
-    return done(k ? `7-day rule: ${plural(k.n, 'account')} need a trade by ${md(k.hard)} (${k.names.join(', ')}). The keep-alive ${k.on ? 'is on and trades 1 micro' : 'is OFF: trade 1 micro by hand'} on ${md(k.act)} if still quiet.${extra.length ? ' Also due: ' + extra.join('; ') + '.' : ''}` : 'No 7-day clock in the PC report right now.', link('mffu'), [L]);
+    return done(k ? `7-day rule: ${plural(k.n, 'account')} need a trade by ${md(k.hard)} (${k.names.join(', ')}). The keep-alive ${k.on ? 'is on and trades 1 micro' : 'is OFF: ask Claude for the next click'} on ${md(k.act)} if still quiet.${extra.length ? ' Also due: ' + extra.join('; ') + '.' : ''}` : 'No 7-day clock in the PC report right now.', link('mffu'), [L]);
   }
   const WDN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   const wdAsk = WDN.findIndex((w) => has(n, '\\b' + w + '\\b'));
@@ -589,7 +589,7 @@ A.pc = async (q) => {
   const W = await live(), n = N(q);
   if (!W) return none('No word from the PC yet.', link('bots'));
   const m = W.m, lite = obj(W.raw.lite), rep = obj(lite.reporter), sh = obj(lite.sh), heard = m.pc.heardT ? ago(m.now - m.pc.heardT) : 'never';
-  if (has(n, '\\b(restart|reboot|bots_back|fix)\\b')) return done('At the PC, double-click BOTS_BACK.bat. Telegram /restart only reaches a running server. Then type your live phrase yourself for the eval.', link('bots'));
+  if (has(n, '\\b(restart|reboot|bots_back|fix)\\b')) return done('At the PC, double-click BOTS_BACK.bat. Telegram /restart only reaches a running server. A bot you stopped yourself stays off after that: ask Claude for the next click.', link('bots'));
   if (has(n, '\\b(disk|space|storage|gb)\\b')) return done(num(sh.free) != null ? `The PC has ${sh.free} GB free (bot folder ${sh.bot} GB). ${txt(sh.line, 160)}` : 'The PC report has no disk line.', link('bots'));
   if (has(n, '\\bninjatrader\\b')) return done(rep.nt === true ? (m.pc.age != null && m.pc.age > 20 * 60 ? `At the PC's last report (${heard}) NinjaTrader was connected; it may have changed since.` : `Yes: NinjaTrader is connected (PC report ${heard}).`) : rep.nt === false ? 'No: NinjaTrader is closed on the PC.' : `The PC report does not say (report ${heard}).`, link('bots'));
   if (has(n, '\\b(last report|report|checked in|heard)\\b')) return done(`The PC last reported ${heard}.${m.pc.state === 'down' ? ' ' + m.pc.label + '.' : ''}`, link('bots'));

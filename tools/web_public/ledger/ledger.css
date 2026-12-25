@@ -135,10 +135,10 @@ label.f.amt input { font: 800 24px/1 var(--oly-display, sans-serif); }
 #app > .panel > .card { margin: 0; }
 html[data-oly-scheme="light"] .top { padding: 8px 12px; }
 /* the vault sits under the title block (not behind its text): the shell's header is taller than the old one-line title */
-#vault { top: calc(var(--st) + 128px); height: 330px; -webkit-mask-image: linear-gradient(transparent 0, var(--oly-th-n3, #161310) 22%, var(--oly-th-n3, #161310) 70%, transparent);
+#vault { top: calc(var(--st) + 128px); height: 250px; -webkit-mask-image: linear-gradient(transparent 0, var(--oly-th-n3, #161310) 22%, var(--oly-th-n3, #161310) 70%, transparent);
   mask-image: linear-gradient(transparent 0, var(--oly-th-n3, #161310) 22%, var(--oly-th-n3, #161310) 70%, transparent); }
 html.framed #vault { top: 72px; }
-#app .hero { margin-top: 228px; padding: 20px; border-radius: 22px; -webkit-backdrop-filter: none; backdrop-filter: none;
+#app .hero { margin-top: 140px; padding: 20px; border-radius: 22px; -webkit-backdrop-filter: none; backdrop-filter: none;
   background: radial-gradient(130% 90% at 0% 0%, rgba(var(--g-gold-rgb), .14), rgba(var(--g-gold-rgb), 0) 60%), linear-gradient(180deg, rgba(var(--oly-th-n6-rgb, 44, 37, 28), .96), rgba(var(--oly-th-n4-rgb, 30, 25, 20), .97));
   border: 1px solid var(--ag-line-gold, rgba(74, 150, 200, .32)); box-shadow: var(--ag-e3); }
 #app .hero .k { font: 600 var(--ag-fs-foot, 13px)/1.2 var(--ag-sans); color: var(--ag-soft, #b2c3cf); }
@@ -202,7 +202,7 @@ html .oly-ask-btn { bottom: calc(var(--sb, env(safe-area-inset-bottom, 0px)) + 9
 /* day-1218-oldlook: the new frame's top row (renaissance/chrome.css .oc-top, 52 px) sits above the title, so the vault moves down with the
    title block: under it again, not behind its text (the light look keeps the vault a dark 3D scene, so the subtitle must not sit on it) */
 html[data-oc]:not(.framed):not([data-oc-framed]) #vault { top: calc(var(--st) + 180px); }
-html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 252px; }   /* the coin pile stays clear of the hero card */
+html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 150px; }   /* the coin pile stays clear of the hero card */
 
 /* DESIGN WAVE 12-22 (owner 12-21 "make it look professional"): the 3D vault fades out on every side (no hard square edge
    around the scene), and the page ends with room under the last line so the + button never sits on text. */

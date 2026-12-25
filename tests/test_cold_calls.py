@@ -51,13 +51,13 @@ def test_static():
     check("a. the PC twin: agency/calls/__init__.py, core.py, build.py, .gitignore", all(os.path.isfile(p) for p in pc))
     html, js, core, css = (AK.read(os.path.join(D, n)) for n in ("call.html", "call.js", "callcore.js", "call.css"))
     lines = html.splitlines()
-    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o45" in ln), -1)
+    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o46" in ln), -1)
     check('a. the kit: olympus.css?v=o9, agora.css after it, call.css last; themes.js; olympus.js?v=o18 data-app="agency" with the intro tag on the next line; a11y, agora-ui, gate-nav, sfx',
           html.index("../olympus/olympus.css?v=o9") < html.index("../olympus/agora.css") < html.index("call.css") and "../olympus/themes.js?v=o14" in html
           and i >= 0 and 'data-app="agency"' in lines[i] and lines[i + 1].strip() == AK.INCLUDE and html.count("intro-app.js") == 1
           and all(x in html for x in ("../olympus/a11y.js", "../olympus/agora-ui.js", "../olympus/gate-nav.js", "../olympus/sfx.js?v=s4")))
     check("a. AGORA: <html data-theme=agora>, viewport-fit=cover, theme-color, the manifest, the icon, ONE h1 'Call copilot', a polite status line, the page is an ES module",
-          re.search(r'<html lang="en" data-theme="agora"( data-rs="modern")?( data-btn3d="off")?>', html) and all(x in html for x in ("viewport-fit=cover", 'name="theme-color"', 'rel="manifest" href="call.webmanifest"', 'rel="icon" href="call-icon.svg"', "apple-touch-icon"))
+          re.search(r'<html lang="en" data-theme="agora"( data-[\w-]+(="[^"]*")?)*>', html) and all(x in html for x in ("viewport-fit=cover", 'name="theme-color"', 'rel="manifest" href="call.webmanifest"', 'rel="icon" href="call-icon.svg"', "apple-touch-icon"))
           and html.count("<h1") == 1 and ">Call copilot</h1>" in html and 'role="status"' in html and 'aria-live="polite"' in html and '<script type="module" src="call.js' in html)
     check("a. the call screen is a real dialog: role=dialog aria-modal, a Close button, four tabs (Script / Objections / Voicemail / Follow up), the outcome grid",
           'role="dialog" aria-modal="true"' in html and 'id="cClose"' in html and html.count('role="tab"') == 4 and 'id="outs"' in html)

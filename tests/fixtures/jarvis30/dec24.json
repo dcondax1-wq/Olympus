@@ -1,0 +1,392 @@
+{
+ "about": "The published site files as they stood on Dec 24 2026 (tests/test_jarvis_30.mjs): the PC off by choice, trading paused.",
+ "board/board.json": {
+  "t": 1798112884,
+  "accounts": [
+   {
+    "key": "zlarior",
+    "name": "Zlarior",
+    "plan": "MFFU Builder 50K",
+    "status": "live",
+    "stage": "eval",
+    "balance": 51238.0,
+    "room": 1158.9,
+    "floor": 50079.1,
+    "to_pass": 1762.0,
+    "locked": false,
+    "src": "PC last report",
+    "src_t": 1798056694,
+    "pc": [
+     "mffu50k_eval",
+     "lit"
+    ],
+    "target_balance": 53000.0,
+    "chip": "eval",
+    "plan_only": false,
+    "age_s": 56190
+   },
+   {
+    "key": "atlas",
+    "name": "ATLAS",
+    "plan": "MFFU Builder 25K (funded)",
+    "status": "live",
+    "stage": "funded",
+    "balance": 25429.0,
+    "room": 546.04,
+    "floor": 24882.96,
+    "to_pass": null,
+    "locked": false,
+    "src": "PC last report",
+    "src_t": 1798056694,
+    "pc": [
+     "atlas",
+     "acct_b"
+    ],
+    "chip": "funded",
+    "plan_only": false,
+    "age_s": 56190
+   },
+   {
+    "key": "rapid1",
+    "name": "Rapid EOD 25K",
+    "plan": "MFFU Rapid EOD 25K",
+    "status": "live",
+    "stage": "eval",
+    "balance": 25238.0,
+    "room": 852.42,
+    "floor": 24385.58,
+    "to_pass": 1262.0,
+    "locked": false,
+    "src": "PC last report",
+    "src_t": 1798056694,
+    "pc": [
+     "rapid"
+    ],
+    "target_balance": 26500.0,
+    "chip": "eval",
+    "plan_only": false,
+    "age_s": 56190
+   },
+   {
+    "key": "rapid2",
+    "name": "Rapid EOD 25K #2",
+    "plan": "MFFU Rapid EOD 25K",
+    "status": "live",
+    "stage": "eval",
+    "balance": 24886.0,
+    "room": 866.14,
+    "floor": 24019.86,
+    "to_pass": 1614.0,
+    "locked": false,
+    "src": "PC last report",
+    "src_t": 1798056694,
+    "pc": [
+     "rapid2"
+    ],
+    "target_balance": 26500.0,
+    "chip": "eval",
+    "plan_only": false,
+    "age_s": 56190
+   },
+   {
+    "key": "fresh25",
+    "name": "Zlarior 25K #2",
+    "plan": "MFFU Builder 25K",
+    "status": "live",
+    "stage": "eval",
+    "balance": 25155.0,
+    "room": 273.82,
+    "floor": 24881.18,
+    "to_pass": 1345.0,
+    "locked": false,
+    "src": "PC last report",
+    "src_t": 1798056694,
+    "pc": [
+     "b25k_2"
+    ],
+    "target_balance": 26500.0,
+    "chip": "eval",
+    "plan_only": false,
+    "age_s": 56190
+   }
+  ],
+  "events": [
+   {
+    "id": "fdc8d3b2d205",
+    "t": 1797935732,
+    "kind": "claude_note",
+    "text": "12-22 05:35 ET: ALL TRADING OFF (owner's words). Remote pause sent: no new trade on any account until Tue Jan 5; re-sent every 10 min until the PC confirms. No order sent. Rapid #2 7-day rule ends today.",
+    "src": "claude"
+   },
+   {
+    "id": "6ed37a8f2511",
+    "t": 1797785755,
+    "kind": "claude_note",
+    "text": "Levels lane landed (no live change): LIT/ATLAS targets re-tested on true prices; 2021-25 still flat for LIT (-$3,373 PF 0.97), ATLAS +$22,876 PF 1.12; LIT 2-week pass on the 50K 40.8% - 42.8%. Nightly LIT backtest refresh fixed (roll-aware).",
+    "src": "claude"
+   },
+   {
+    "id": "1ba9633b972c",
+    "t": 1797784305,
+    "kind": "claude_note",
+    "text": "12-20 ~12:00 ET: all 10 data hubs upgraded and live; Scout honeycomb replaced by the Obsidian stone; event-day test found no edge. Alarm (no change made): LIT replay Oct 17-Dec 17 had 0 real winners in 12 trades (-$1,673 at $250 a trade) while ATLAS made +$5,231; being checked. Your step: put both R",
+    "src": "claude"
+   },
+   {
+    "id": "c537937b7249",
+    "t": 1797749911,
+    "kind": "claude_note",
+    "text": "JARVIS finished (phases 2-5), live 12-20 ~02:05 ET, le-public-v376: the JARVIS tab answers from every data hub, Scout, Before the bell, the 7-day clocks and the money plan with a From line; Personal + Google stay on the phone; fix-it mode ('why aren't the Rapids trading?') gives the cause, the fix a",
+    "src": "claude"
+   }
+  ]
+ },
+ "business/goals.json": {
+  "updated": "2026-12-24",
+  "week": [
+   {
+    "date": "2026-12-24",
+    "when": "Dec 24",
+    "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
+    "why": "No trades until Tue Jan 5 (your call). Every account is flat.",
+    "status": "next",
+    "auto": true
+   },
+   {
+    "date": "2026-12-28",
+    "when": "Dec 28",
+    "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
+    "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
+    "status": "later"
+   },
+   {
+    "date": "2026-12-31",
+    "when": "Dec 31",
+    "what": "Leave the PC and bot on until Thursday 4 PM ET",
+    "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.",
+    "status": "later"
+   },
+   {
+    "date": "2027-01-05",
+    "when": "Jan 5",
+    "what": "Decide: trading back on, ATLAS only?",
+    "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.",
+    "status": "later"
+   }
+  ],
+  "ladder": [
+   {
+    "id": "atlas_funded",
+    "date": "2026-11-17",
+    "what": "ATLAS passed the Builder 25K: now funded",
+    "detail": "Passed at $26,946.10 (target $26,500). It trades the funded 25K by itself.",
+    "when": "Nov 17",
+    "status": "done"
+   },
+   {
+    "id": "buy_r25",
+    "date": "2026-11-20",
+    "what": "Buy the Rapid EOD 25K ($97.20 with CLUB)",
+    "detail": "Bought Nov 20 for $97.20. It has traded since.",
+    "usd": -97.2,
+    "when": "Nov 20",
+    "status": "done"
+   },
+   {
+    "id": "pay1",
+    "date": "2027-01-12",
+    "what": "First payout: ATLAS's funded 25K",
+    "detail": "ATLAS's funded 25K (PC last report, Dec 23 15:11 ET): First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. If ATLAS trades again from Jan 5: about 39 in 100 to get there by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one; account lost first: 11 and 32 in 100.",
+    "when": "on hold",
+    "status": "next"
+   },
+   {
+    "id": "z50_pass",
+    "date": "2027-01-06",
+    "what": "Zlarior 50K passes",
+    "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 36 in 100 to pass by Jan 31 in a 2026-like market, 6 in 100 in a 2021-25-like one; account lost or too low to trade first: 2 and 17 in 100.",
+    "when": "on hold",
+    "status": "later"
+   },
+   {
+    "id": "z25_pass",
+    "date": "2027-01-18",
+    "what": "Zlarior 25K #2 passes",
+    "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 19 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one; account lost or too low to trade first: 64 and 85 in 100.",
+    "when": "on hold",
+    "status": "later"
+   },
+   {
+    "id": "r25_pass",
+    "date": "2027-01-28",
+    "what": "Rapid EOD 25K passes",
+    "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 9 in 100 to pass by Jan 31 in a 2026-like market, 1 in 100 in a 2021-25-like one.",
+    "when": "on hold",
+    "status": "later"
+   },
+   {
+    "id": "z50_pay",
+    "date": "2027-02-25",
+    "what": "First payout: Zlarior's funded 50K",
+    "detail": "Only after that account passes and is funded. No date until trading is back on.",
+    "when": "on hold",
+    "status": "later"
+   },
+   {
+    "id": "r25_pay",
+    "date": "2027-03-09",
+    "what": "First payout: Rapid EOD 25K",
+    "detail": "Only after that account passes and is funded. No date until trading is back on.",
+    "when": "on hold",
+    "status": "later"
+   },
+   {
+    "id": "n25_pay",
+    "date": "2027-03-30",
+    "what": "First payout: Zlarior's 25K #2",
+    "detail": "Only after that account passes and is funded. No date until trading is back on.",
+    "when": "on hold",
+    "status": "later"
+   }
+  ],
+  "bad_case": "If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout and can lose an account. Your rule caps the cost: no new eval until one is lost, and stop buying if the business falls $300 below its best.",
+  "rules": [
+   [
+    "Don't trade the accounts by hand",
+    "The bot sizes every trade to the room left. A hand trade can break the max loss or the best-day rule and end the account. To stop, use STOP BOT."
+   ],
+   [
+    "The 7-day rule",
+    "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot pushes \"no trade for 5 days\". Then (and only then) place 1 MNQ in and out by hand. Watch holiday weeks."
+   ],
+   [
+    "30% of every payout to the tax pot",
+    "The day a payout lands, move 30% to a separate savings account. A payout that lands January to March is due with the Apr 15, 2027 estimated tax payment (Jan 15 covers 2026 money; trading paid $0 in 2026)."
+   ],
+   [
+    "ZEUS changes: you say yes first",
+    "Claude never changes how ZEUS trades (ZEUS Lab) without asking you. A pause / flatten button for the phone is coming."
+   ]
+  ],
+  "hold": {
+   "until": "2027-01-05"
+  }
+ },
+ "business/decisions.json": {
+  "items": [
+   {
+    "id": "atlas-funded-room-02",
+    "question": "When trading is back on: risk 20% of the room per trade on the ATLAS funded 25K instead of 40% (about half size)?",
+    "why": "Pre-registered test 12-23 (research/foundry/s-size/RESULT.md, MFFU payout sim with costs and your fees): better in all 3 periods, +$29 / +$24 / +$7 a month vs today.",
+    "impact": "Funded accounts lost per 6 months 0.24 -> 0 (Jan-Jun), 0.30 -> 0 (Jul-Dec), 1.21 -> 0.53 (2021-25). First-payout odds 92% -> 96% and 74% -> 81%. January from today ($429, $546 room): blow-up odds 7% -> 0%, first payout about the same (31% -> 30%).",
+    "impact_usd": 29,
+    "options": [
+     "yes",
+     "no",
+     "later"
+    ],
+    "status": "live",
+    "source": "research/foundry/s-size/RESULT.md",
+    "applies": "YES = Claude changes only the ATLAS funded size setting after hours, once trading is back on by your words. Evals keep 40%. Nothing changes while trading is OFF.",
+    "added": "2026-12-23",
+    "risk": "Correction 2026-12-24: 'account lost 0%' assumed the bot skips a trade when 1 contract is too big. It does not: it takes 1 contract. The real January figure today is 8 to 32 in 100. Fix = card atlas-funded-skip-30. One price history (simulated paths); the bot's streak rules are not in the sim. The gain is mostly fewer blown funded accounts, not more profit.",
+    "recommend_why": "Claude's pick: yes (protects the one funded account; costs nothing in payout odds).",
+    "answered": "owner 2026-12-23 ~06:30 ET: yes",
+    "updated": "2026-12-23"
+   },
+   {
+    "id": "atlas-funded-skip-30",
+    "question": "ATLAS funded 25K: skip a trade when even 1 contract would risk more than 30% of the room (today it always takes 1)?",
+    "why": "Test planned before the run, on the bot's real size code (research/foundry/s-size-live/RESULT.md): almost the same payout odds, far fewer lost accounts.",
+    "impact": "To Jan 29, first payout / account lost in 100: today 55/8, 26/10, 9/32 (Jan-Jun, Jul-Dec, 2021-25 like); with the 30% limit 53/0, 22/0, 9/5. Costs about $3 a month on average over 6 months.",
+    "impact_usd": -3,
+    "options": [
+     "yes",
+     "no",
+     "later"
+    ],
+    "status": "open",
+    "source": "research/foundry/s-size-live/RESULT.md",
+    "applies": "YES = Claude changes only ATLAS's funded 25K, reviewed, landed after hours before Jan 5. It can only skip trades, never make one bigger. Trading stays OFF until your own words.",
+    "added": "2026-12-24",
+    "risk": "Same price history as before. In a 2021-25 market the account still dies in about 81 of 100 runs over 6 months, with or without it.",
+    "recommend": "yes",
+    "recommend_why": "Claude's pick: yes. It protects the only account that can pay you in January for about $3 a month.",
+    "updated": "2026-12-24"
+   }
+  ]
+ },
+ "pc_off.json": {
+  "v": 1,
+  "about": "Days (ET) the owner switched the PC off on purpose (copy of research/livegap/pc_off.json; tests/test_pc_off_site.py keeps them equal). The app shows 'PC off (your choice)' in grey on these days instead of a red 'PC silent'.",
+  "days": [
+   "2026-12-16",
+   "2026-12-18",
+   "2026-12-19",
+   "2026-12-20",
+   "2026-12-23",
+   "2026-12-24",
+   "2026-12-25",
+   "2026-12-26",
+   "2026-12-27"
+  ]
+ },
+ "nq/news_week.json": {
+  "v": 1,
+  "src": "data/news/events.csv (the bot's high-impact US calendar), copied by tools/nqdash_export.py",
+  "built": "2026-12-24",
+  "from": "2026-12-17",
+  "to": "2027-01-21",
+  "events": [
+   {
+    "date": "2026-12-30",
+    "time": "14:00",
+    "title": "FOMC minutes (Dec meeting)",
+    "impact": "high",
+    "country": "USD"
+   },
+   {
+    "date": "2027-01-08",
+    "time": "08:30",
+    "title": "Non-Farm Payrolls (jobs report)",
+    "impact": "high",
+    "country": "USD"
+   },
+   {
+    "date": "2027-01-13",
+    "time": "08:30",
+    "title": "CPI (consumer inflation)",
+    "impact": "high",
+    "country": "USD"
+   }
+  ]
+ },
+ "business/accounts.json": {
+  "rules": [
+   [
+    "Builder 50K",
+    "Pass: make $3,000. Max loss $2,000, measured from your best close. Funded: first payout after $2,600 profit; no single day may be half of it; you keep 80%."
+   ],
+   [
+    "Builder 25K",
+    "Pass: make $1,500. Max loss $1,000. Funded: same rules at half the size."
+   ],
+   [
+    "Rapid EOD 50K",
+    "Pass: make $3,000 in at least 4 days; no single day over 30% of it. Funded: payouts every day after $2,100; you keep 90%; no open trade 2 min before and after big news (CPI, jobs, Fed)."
+   ],
+   [
+    "Rapid EOD 25K",
+    "Pass: make $1,500 in at least 4 days; no single day over 30% of it. Max loss $1,000 from your best close, 2 minis / 20 micros, flat by 4:10 PM ET. Funded: payouts every day after $1,100 profit, $500 min, then $250 profit between payouts; you keep 90%; no open trade 2 min before and after big news (CPI, jobs, Fed)."
+   ]
+  ]
+ },
+ "nq/brief.json": {
+  "market": {
+   "last": 28074.75
+  },
+  "data": {
+   "bars_to": "2026-12-23 15:10"
+  }
+ }
+}
