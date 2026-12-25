@@ -141,7 +141,7 @@ export function insights(trades, store) {
   if (I.n || P.n) {
     lines.push(`Trades where you interfered: ${money(I.usd)} (${I.n}). Followed the plan: ${money(P.usd)} (${P.n}).`);
     if (I.n && P.n) lines.push(`Per trade: interfering ${money(I.avg)} against the plan ${money(P.avg)}: a gap of ${plainMoney(P.avg - I.avg)} every time you touch it.`);
-  } else lines.push('Rate a few trades below to see what your habits cost.');
+  } else lines.push('Rate a few trades to see what your habits cost.');
   if (worst) lines.push(`Your worst mood costs ${plainMoney(worst.usd)}: ${moodLabel(worst.mood)} (${worst.n} trade${worst.n === 1 ? '' : 's'}).`);
   return { n: trades.length, rated, unrated: trades.length - rated, net, byRating, byMood, worst, streak: st.streak, bestStreak: st.best, tradeDays: st.days, lines };
 }

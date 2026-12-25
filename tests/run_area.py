@@ -200,6 +200,7 @@ AREAS["nq"].append("forward_paper")     # big-forward 2026-11-26: tools/forward_
 AREAS["nq"].append("nq_nav")            # night-nq-nav 2026-11-27: shared NQ dock + PC pill (nq/nqnav.js)
 AREAS["nq"].append("nq_of")             # night-nq-of 2026-11-27: the order-flow room (nq/orderflow.*)
 AREAS["nq"].append("nq_week")           # day-weekreview 2026-11-27: Week in Review (nq/week.*, tools/week_review.py); its own line
+AREAS["nq"].append("accounts_gauge")    # t-accounts 2026-12-25: the account gauges + the last real report (nq/accounts_gauge.*, renaissance/hqcore.js)
 AREAS["nq"].append("nq_chart_pro")      # night-nq-chart 2026-11-27: chart levels / sweeps / honest age
 AREAS["nq"] += ["nq_rtchart", "tickstream"]   # day-ascend-chart 2026-12-09: NQ ticks page + price truth (nq/rtchart.*, tickagg.js, pricetruth.js) + the PC tick stream (engine/tickstream.py)
 AREAS["nq"] += ["nq_markets", "depthstream"]   # day-ascend-mkt 2026-12-09: Markets (nq/markets.*, mktcore.js, markets_daily.json) + POSEIDON lab (nq/poseidon-lab.*, oflab.js) + the PC book stream / markets snapshot (engine/depthstream.py, engine/marketsnap.py)

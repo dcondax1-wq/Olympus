@@ -403,6 +403,7 @@ def browser():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={TOPIC: feeds[feed]})
                 p.goto(f"{origin}/renaissance/{rel}", wait_until="load")
                 p.wait_for_function("window.HQ && window.HQ.ready()", timeout=30000, polling=200)
+                p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # folded parts (t-accounts 12-25)
                 p.wait_for_timeout(400)
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 return ctx, p, errs, off

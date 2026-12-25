@@ -26,7 +26,7 @@
 <script src="../olympus/olympus.js?v=o45" data-app="journal"></script>
 <script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#e08a6b'); r.setProperty('--oly-accent-rgb', '224, 138, 107'); })();</script>
+<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#7cc8ff'); r.setProperty('--oly-accent-rgb', '124, 200, 255'); })();</script>
 <link rel="stylesheet" href="journal.css?v=j1g3qde">
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas: the one design layer, loaded last -->
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
@@ -42,12 +42,13 @@
     <div class="tags"><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
 
-  <section class="card" id="checkCard" aria-labelledby="chkH">
-    <h2 id="chkH">Before you touch the bot</h2>
-    <p class="hint" id="chkHint">5 yes or no questions, about 5 seconds.</p>
-    <button type="button" class="go" id="checkBtn" aria-haspopup="dialog" data-oly-cue="open">Pre-trade check</button>
-  </section>
 
+  <section class="card" id="trades" aria-labelledby="trH">
+    <h2 id="trH">Rate your trades</h2>
+    <p class="hint" id="trHint">The bot's latest trades. Tap a rating, a mood and (if you like) write one line. It saves by itself.</p>
+    <ul class="tlist" id="tlist"></ul>
+    <button type="button" class="go quiet" id="moreTrades" hidden>Show all trades</button>
+  </section>
   <section class="hero card" id="hero" aria-labelledby="heroH">
     <h2 id="heroH">What your habits cost</h2>
     <div class="tiles">
@@ -60,32 +61,39 @@
     <p class="hint" id="progress"></p>
   </section>
 
-  <section class="pulse" data-pulse="hero:last,stats" data-pulse-app="journal" aria-label="Last trade, streak, win rate by setup and weekday" aria-busy="true"><div class="pu-part pu-hero"></div><div class="pu-part pu-stats"></div></section><!-- day-arenas: olympus/pulse.js -->
+
+
+
+
+  <details class="card jfold"><summary>Your week, in plain words</summary>
   <section class="card" id="week" aria-labelledby="weekH">
     <h2 id="weekH">Your week, in plain words</h2>
     <div id="weekLines"></div>
     <div class="rule" id="rule"><small>ONE rule to try next week</small><p id="ruleText"></p><p class="why" id="ruleWhy"></p></div>
     <button type="button" class="go" id="ruleBtn" aria-pressed="false" data-oly-cue="success">Try this rule next week</button>
   </section>
-
-  <section class="card" id="edgeCard" aria-labelledby="edgeH">
-    <h2 id="edgeH">The bot's edge</h2>
-    <p class="hint">Every trade in $ and R: what pays, when, how far trades go against you first, drawdowns, losing runs, fills vs plan.</p>
-    <a class="go" id="edgeLink" href="edge.html" data-oly-cue="open">Open the bot's edge</a>
-  </section>
-
-  <section class="card" id="trades" aria-labelledby="trH">
-    <h2 id="trH">Your trades</h2>
-    <p class="hint" id="trHint">The bot's latest trades. Tap a rating, a mood and (if you like) write one line. It saves by itself.</p>
-    <ul class="tlist" id="tlist"></ul>
-  </section>
-
+  </details>
+  <details class="card jfold"><summary>Win rate, streak and setups</summary>
+  <section class="pulse" data-pulse="hero:last,stats" data-pulse-app="journal" aria-label="Last trade, streak, win rate by setup and weekday" aria-busy="true"><div class="pu-part pu-hero"></div><div class="pu-part pu-stats"></div></section><!-- day-arenas: olympus/pulse.js -->
+  </details>
+  <details class="card jfold"><summary>Moods and streak</summary>
   <section class="card" id="moods" aria-labelledby="moH">
     <h2 id="moH">Moods and streak</h2>
     <ul class="mlist" id="mlist"></ul>
     <p class="streak"><b id="streak">0</b><span id="streakLbl">days in a row following the plan</span></p>
   </section>
-
+  </details>
+  <section class="card" id="checkCard" aria-labelledby="chkH">
+    <h2 id="chkH">Before you touch the bot</h2>
+    <p class="hint" id="chkHint">5 yes or no questions, about 5 seconds.</p>
+    <button type="button" class="go" id="checkBtn" aria-haspopup="dialog" data-oly-cue="open">Pre-trade check</button>
+  </section>
+  <section class="card" id="edgeCard" aria-labelledby="edgeH">
+    <h2 id="edgeH">The bot's edge</h2>
+    <p class="hint">Every trade in $ and R: what pays, when, how far trades go against you first, drawdowns, losing runs, fills vs plan.</p>
+    <a class="go" id="edgeLink" href="edge.html" data-oly-cue="open">Open the bot's edge</a>
+  </section>
+  <details class="card jfold"><summary>Export, import, erase</summary>
   <section class="card" id="tools" aria-labelledby="toolsH">
     <h2 id="toolsH">Your journal, your phone</h2>
     <p class="hint">Kept only on this phone, in one place. Nothing is sent anywhere.</p>
@@ -98,6 +106,7 @@
     <div class="row"><button type="button" class="mini" id="importBtn" data-oly-cue="open">Import what is in the box</button><button type="button" class="mini danger" id="wipeBtn" data-oly-cue="warning">Erase my journal</button></div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </section>
+  </details>
   <p class="foot" id="foot">Paper research only. The journal never changes the bot and never leaves this phone.</p>
   <nav class="folded" aria-label="Reviews folded into the journal"><a href="../apollo/">Weekly review</a><a href="../epilogue/">Your week in 60 seconds</a><a href="../kratos/">Discipline score</a><a href="../nemesis/">Losing trades</a></nav><!-- day-arenas: the audit's MERGE verdicts -->
 </main>
