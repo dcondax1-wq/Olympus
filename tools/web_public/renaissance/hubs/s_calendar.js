@@ -7,13 +7,13 @@
  * live (real seconds). Look: black glass dial, mint metal, cool white light. Focal point: the next big moon.
  * team wave 12-25 (t-hubs-a): a watch you could pick up. A sunray-brushed black dial under a studio light, a polished bezel, cut metal markers
  * and lacquered balls on steel posts, every one of them casting its own soft shadow. The radar sweep, ripples and halos are gone. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
-import { GLSL, WVERT, polish, filmed, sheet } from './film.js?v=1';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
+import { GLSL, WVERT, polish, filmed, sheet } from './filmkit.js?v=1';
 
 const R = 7, DAY = 86400e3;
+const ETP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' });
 function etParts(ms) {
-  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' })
-    .formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
+  const p = {}; ETP.formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
   return p;
 }
 /** the UTC time of an ET wall clock (DST-safe: two corrections) */

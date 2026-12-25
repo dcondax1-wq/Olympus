@@ -8,8 +8,8 @@
  * high-impact events) and the usual NQ day range when VXN was near today's level. markets_daily.json stays the fallback.
  * team wave 12-25 (t-hubs-a): the storm is a real volume now: light is marched through 3D cloud inside the glass (its own shadow, a silver
  * edge toward the moon, lightning from within), the glass bends the room's light, and the orb stands on black wet stone that mirrors it. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=7';
-import { GLSL, NOISE, noiseTile, WVERT, lines, segs, filmed, sheet } from './film.js?v=1';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=8';
+import { GLSL, NOISE, noiseTile, WVERT, lines, segs, filmed, sheet } from './filmkit.js?v=1';
 
 /* ---- day-1220: the sheet's extras (vol.json). Text only: every value goes in with textContent / SVG attributes. */
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');   // hub JS carries no literal web address (tests.test_data_hubs)
@@ -234,7 +234,7 @@ const hub = {
     const selHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     selHalo.scale.setScalar(0.9); scene.add(selHalo);
     let stormT = storm, dayI = vxn.length - 1;
-    const sc = (ctx.scrub || (() => null))({ label: 'Walk the 30 days', n: vxn.length, value: vxn.length - 1,
+    const sc = (ctx.scrub || (() => null))({ label: 'Walk the 30 days', walk: true, n: vxn.length, value: vxn.length - 1,
       fmt: (i) => H.md(vxn[i][0]) + ' · ' + H.pts(vxn[i][1]),
       on: (i, held) => { dayI = held ? i : vxn.length - 1; stormT = stormOf(vxn[dayI][1]); const ring = rings[1]; selHalo.position.copy(ring.pts[dayI]); if (ctx.redraw) ctx.redraw(); } });
     const onPick = (it) => { if (!it) return; const i = vxn.findIndex((r) => r[0] === it.day); if (i >= 0 && sc) { sc.value(i); dayI = i; stormT = stormOf(vxn[i][1]); selHalo.position.copy(rings[1].pts[i]); } };

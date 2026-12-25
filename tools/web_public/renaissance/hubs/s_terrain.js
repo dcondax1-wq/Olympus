@@ -10,8 +10,8 @@
  * team wave 12-25 (t-hubs-a): a real mountain range. Eroded slopes under each crest (the crest itself stays the exact closes), the key light's
  * own shadows and the sky's occlusion worked out once from the height field, snow on what faces up, mist in the valleys. The key levels are
  * snow lines on the rock in place of glass planes; the camera stands across the range so the newest session reads left to right. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
-import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './film.js?v=1';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
+import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './filmkit.js?v=1';
 
 const WX = 150, GAP = 46, SIG = 17, F = 6, RISE = 64;
 const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };
@@ -41,8 +41,9 @@ export function sessionAt(ms, days) {
   return { k: 'ny', p: (x - 570) / 450, hm: e.hm, note: st === 'short' ? 'short day' : '' };
 }
 
+const DAYF = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });          // made once: one per bar froze the page for half a second
 function etDay(t) {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t * 1000));
+  const p = DAYF.formatToParts(new Date(t * 1000));
   const g = (k) => (p.find((x) => x.type === k) || {}).value;
   return g('year') + '-' + g('month') + '-' + g('day');
 }
@@ -339,7 +340,7 @@ const hub = {
       rows: [['Price', H.pts(L.px)], ['From last', ((L.px - d.last) >= 0 ? '+' : '−') + H.pts(Math.abs(L.px - d.last)) + ' pts']],
       note: L.side === 'buy' ? 'Above price: buy stops rest here.' : L.side === 'sell' ? 'Below price: sell stops rest here.' : '' }); });
     let held = -1;
-    const scr = (ctx.scrub || (() => null))({ label: 'Replay ' + H.md(ses[0].day), n: s0.n, value: s0.n - 1,
+    const scr = (ctx.scrub || (() => null))({ label: 'Replay ' + H.md(ses[0].day), walk: true, n: s0.n, value: s0.n - 1,
       fmt: (i) => etHM(ses[0].t[i]) + ' · ' + H.int(ses[0].c[i]),
       on: (i, h) => { held = h ? i : -1; if (ctx.redraw) ctx.redraw(); } });
     void scr;
@@ -440,7 +441,7 @@ const hub = {
         beam.material.uniforms.uA.value = H.smooth(2.6, 3.6, t) * 0.3;
         halo.material.opacity = H.smooth(2.6, 3.6, t) * 0.7; const hs = 9; halo.scale.set(hs, hs, 1);
         // the tracer: 10 s along the newest crest, then again (it starts where the session starts)
-        const T = 10, n = s0.n, k = held >= 0 ? Math.max(0.0001, held / (n - 1)) : ((t - 3.6) % T + T) % T / T, on = held >= 0 || t > 3.6 ? 1 : 0;
+        const T = 10, n = s0.n, k = held >= 0 ? Math.max(0.0001, held / (n - 1)) : Math.min(1, Math.max(0, (t - 3.6) / T)), on = held >= 0 || t > 3.6 ? 1 : 0;          // once on opening, then it rests on the last close
         if (held < 0 && scr && on) scr.value(k * (n - 1));
         for (let j = 0; j < TR; j++) {
           const f = Math.max(0, k - j * 0.0025), x = f * (n - 1), i0 = Math.floor(x), i1 = Math.min(n - 1, i0 + 1), u = x - i0;
