@@ -198,7 +198,7 @@ function heroText(kg) {
     const bar = h('i'); bar.style.setProperty('--v', (count / top).toFixed(4)); bar.style.setProperty('--i', i);
     ul.append(h('li', { class: 'hud-meter' }, h('span', { class: 'hud-meter-k', text: label }), h('span', { class: 'hud-meter-bar', 'aria-hidden': 'true' }, bar), h('b', { class: 'tnum', text: fmt(count) })));
   });
-  $('#dtHoldN').textContent = `${groups.length} groups`;
+  $('#dtHoldN').textContent = `The graph in ${groups.length} groups`;
   // links per note, in vault order, as a waveform: the most-linked note of each slice
   const deg = kg.n.map((r) => r[3]), bins = 120, vals = [];
   for (let b = 0; b < bins; b++) { let m = 0; for (let i = Math.floor(b * N / bins); i < Math.floor((b + 1) * N / bins); i++) m = Math.max(m, deg[i]); vals.push(Math.log1p(m)); }
@@ -335,6 +335,7 @@ async function nowLine() {
     const v = M.verdict({ brief, plan, news }, Date.now() / 1000), cut = /^(.+?[.:])\s+(.+)$/.exec(v.line), rest = cut ? cut[2] : '';
     sec.dataset.state = v.state; $('#dtNowK').textContent = v.kicker.replace(/^.*· /, ''); $('#dtNowL').textContent = cut ? cut[1].replace(/:$/, '') : v.line;
     $('#dtNowN').textContent = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : v.note;
+    $('#dtFactsN').textContent = (numberRows(v.facts, grade)[0] || {}).v || '';
     $('#dtNowF').replaceChildren(...numberRows(v.facts, grade).map((f) => h('div', {}, h('dt', { text: f.k }), h('dd', { class: 'tnum', text: f.v }), h('dd', { class: 'dt-now-w', text: f.s }))));
     const bl = $('#dtBell'); if (bl) bl.hidden = v.state === 'closed';                 // no bell on a closed day; the next release has its own row
     const nx = nextThing({ news, events }, etNow()), nb = $('#dtNext'); if (nx.soon) { nb.removeAttribute('data-tone'); sec.after(nb); } else { nb.dataset.tone = 'calm'; $('#dtNews').after(nb); } $('#dtNext').href = nx.href; $('#dtNextB').textContent = nx.b; $('#dtNextS').textContent = nx.s;

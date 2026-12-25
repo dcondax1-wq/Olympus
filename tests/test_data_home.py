@@ -34,6 +34,7 @@ def static():
           all(len(base64.b64decode(s["t"])) == s["n"] <= d["bins"] and s["l"] <= min(s["o"], s["c"]) and s["h"] >= max(s["o"], s["c"]) and s["v"] > 0 for s in days))
     html, css = read("data.html"), read("data.css")
     order = [html.find(x) for x in ('id="dtView"', 'id="dtNews"', 'id="dtNext"', 'id="dtBell"', 'id="dtNowF"', 'class="dt-hubs"', 'class="dt-room"', 'id="dtHero"', 'id="dtHold"', 'id="dtSources"')]
+    check('a. the folds are shut and hold the rest', html.count('<details class="hs-fold') == 3 and '<details open' not in html)
     check("a. the page's order: hero, what changed, next, bell, numbers, hubs, room, graph, folds", -1 not in order and order == sorted(order), order)
     hrefs = set(re.findall(r'href="([^"#]+\.html)"', html))
     want = {f"hubs/{h}.html" for h in HUBS} | {"dataroom.html", "graph.html", "brainview.html", "more.html", "home.html"}

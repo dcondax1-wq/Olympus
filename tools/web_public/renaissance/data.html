@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="hud.css?v=2">
 <link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
 <link rel="stylesheet" href="hs.css?v=2"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="data.css?v=14">
+<link rel="stylesheet" href="data.css?v=15">
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
 .dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
@@ -130,10 +130,10 @@ html.oly-intro-on::after { display: none !important; }
     <ul class="dt-bell-lines" id="dtBellL"><li class="dt-bell-wait">Before the bell: ready at 8:00 AM ET</li></ul>
   </section>
 
-  <section class="hs-sec" aria-labelledby="dtFactsH">
-    <div class="hs-h"><h2 id="dtFactsH">NQ in numbers</h2></div>
+  <details class="hs-fold dt-facts" id="dtFacts">
+    <summary><span>NQ in numbers</span><small id="dtFactsN"></small></summary>
     <dl class="dt-now-facts" id="dtNowF"></dl>
-  </section>
+  </details>
 
   <!-- THE HUBS (day-1218-hubs, owner 12-18: "Each data hub should look unique"): a picture of each 3D hub and its one live fact (data-fact) -->
   <section class="hs-sec" aria-labelledby="dtHubsH"><div class="dt-hubs">
@@ -162,18 +162,18 @@ html.oly-intro-on::after { display: none !important; }
   <a class="dt-room dt-hero" id="dtHero" href="graph.html" aria-label="Open the Knowledge graph full screen"><i class="dt-graph"><canvas id="dtGraph" aria-hidden="true"></canvas><canvas id="dtPulse" aria-hidden="true"></canvas></i><b>Knowledge graph</b><span id="dtGraphN">Every note of the vault and its links</span></a>
   <a class="hs-row dt-bv" href="brainview.html" aria-label="Open Brain view: every note as a glowing 3D sphere"><b>Brain view</b><small>Every note in 3D. Tap Watch it grow.</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></em></a>
   <details class="hs-fold dt-hold" id="dtHold">
-    <summary><span id="dtHoldH">What the graph holds</span><small id="dtHoldN"></small></summary>
+    <summary><span id="dtSrcH">Sources</span><small id="dtSrcN"></small></summary>
+    <p class="hs-quiet" id="dtHoldN"></p>
     <p class="hs-quiet" id="dtHeroSub">Every note of the vault and its links</p>
     <div class="hud-nums dt-nums" id="dtHeroBig">The ZEUS Brain</div>
     <div class="dt-spark-row"><span class="hud-label">Links per note</span><canvas class="hud-spark" id="dtSpark" aria-hidden="true"></canvas><span class="hud-label" id="dtSparkMax"></span></div>
     <ul class="dt-groups" id="dtGroups" aria-label="What the graph holds"></ul>
-  </details>
-  <details class="hs-fold dt-sources" id="dtSources">
-    <summary><span id="dtSrcH">Sources</span><small id="dtSrcN"></small></summary>
+    <div class="dt-sources" id="dtSources">
     <p class="hs-quiet" id="dtLead">Everything Olympus knows, in one place.</p>
     <div class="dt-fresh" id="dtFresh"></div>
     <div class="dt-grid" id="dtCards" aria-live="polite"><p class="dt-wait hs-quiet">Reading the site's data…</p></div>
     <p class="dt-foot hs-quiet" id="dtFoot">Counts and dates come from the site's own published files. Nothing here is typed in.</p>
+    </div>
   </details>
   </section>
 </main>
@@ -191,7 +191,7 @@ html.oly-intro-on::after { display: none !important; }
 <script src="../nq/marketday.js?v=1" defer></script>
 <script src="hud.js?v=5" defer></script>
 <script src="hs.js?v=1" defer></script>
-<script type="module" src="data.js?v=8"></script>
+<script type="module" src="data.js?v=9"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>
