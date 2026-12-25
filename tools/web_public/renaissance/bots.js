@@ -87,10 +87,8 @@
   const etDay = (t) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   /** the pause he set: the PC's own word when its report is fresh, else the report's, else trading_state.json (dates he decided) */
   function pauseNow(ctx) {
-    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null, p = S.tp;
-    if (ep || ctx.feed.state === 'live' || !p || !/^\d{4}-\d\d-\d\d$/.test(p.until) || etDay(ctx.now) < String(p.from || '') || etDay(ctx.now) >= p.until) return ep;
-    const d = new Date(p.until + 'T17:00:00Z');
-    return { until: Date.parse(p.until + 'T05:00:00Z') / 1000, label: d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''), ka: p.keepalive === true };
+    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null, BP = window.BOTS_PATH;
+    return ep || ctx.feed.state === 'live' || !BP ? ep : BP.pauseFrom(S.ts, ctx.now);
   }
   /** the next entry window, only when one can really happen: never inside his pause, never on a day the PC is off */
   function windowText(v, ctx) {
@@ -103,7 +101,7 @@
   function hero(v, ctx) {
     const F = ctx.feed, w = $('why'), BP = window.BOTS_PATH, ep = pauseNow(ctx);
     const base = ctx.lite ? (ep ? Object.assign({}, ctx.lite, { ep }) : ctx.lite) : S.off.includes(etDay(ctx.now)) ? (ep ? { ep } : {}) : null;
-    const M = BP ? BP.path(v.key, base, ctx.now, S.off) : null, rest = S.rest = !!(M && M.tone === 'rest');
+    const M = BP ? BP.path(v.key, base, ctx.now, S.off, S.ts) : null, rest = S.rest = !!(M && M.tone === 'rest');
     const bad = !rest && (F.down || v.why.tone === 'bad');
     ACCENTS.forEach((c) => w.classList.toggle(c, c === (bad ? 'hud-red' : 'hud-pink') && !rest));
     w.dataset.tone = rest ? 'rest' : v.why.tone;
@@ -349,8 +347,8 @@
   async function run() {
     try {
       const BP = window.BOTS_PATH || await new Promise((ok) => { window.addEventListener('bots-path', () => ok(window.BOTS_PATH), { once: true }); setTimeout(() => ok(window.BOTS_PATH || null), 2500); });
-      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : [], fetch('trading_state.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]), raw = got[0];
-      S.off = got[1]; S.tp = got[2] && got[2].pause || null;
+      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : [], BP ? BP.tradingState() : null]), raw = got[0];
+      S.off = got[1]; S.ts = got[2];
       S.ctx = H.context(raw, Date.now() / 1000);
       U.fresh(S.ctx.feed);
       show(S.key);

@@ -3,7 +3,7 @@ Fixtures only, node only, no network, no browser. Run: python -X utf8 tests/test
   a. planned day off + pause: rest, never bad, the PC is the first stop, no strategy rule is judged
   b. unplanned silence and a stopped bot = bad; c. PC on + pause = rest at the pause; d. switched off = wait
   e. rules judged only when the bot really runs; f. no report = one honest line; g. no arm / phrase words, no account digits
-  h. Live: planned rest is idle, NinjaTrader's cash replaces the stopped bot's paper book, no digits leak; without off days nothing changes
+  h. Live: planned rest is idle, NinjaTrader's cash replaces the stopped bot's paper book, no digits leak; without off days nothing changes; j. the pause from trading_state.json
   i. PC Health: a planned rest asks for nothing in red; the asks wait for the next start"""
 import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +25,9 @@ const lite = (age, run, x) => ({ t: T - age, reporter: { t: T - age }, pc: { run
 const ep = { until: T + 9e5, label: 'Tue Jan 5', ka: true };
 const s = (m) => ({ tone: m.tone, at: m.at, id: m.at < 0 ? null : m.gates[m.at].id, head: m.head, sub: m.sub, st: m.gates.map((g) => g.state), ids: m.gates.map((g) => g.id), txt: JSON.stringify(m.gates.map((g) => [g.label, g.say, g.saw])) });
 const go = (l, off, k) => s(P.path(k || 'lit', l, T, off || []));
+const ts = { pause: { from: '2026-12-22', until: '2027-01-05', keepalive: true } }, gp = (l, off, st, t) => { const m = P.path('lit', l, t || T, off || [], st), g = m.gates.find((x) => x.id === 'pause'); return g ? { state: g.state, say: g.say, sub: m.sub, head: m.head } : { sub: m.sub }; };
+o.pz = { file: gp(null, day, ts), noFile: gp(null, day, null), stale: gp(lite(9000, true), [], ts), staleNo: gp(lite(9000, true), [], null), none: gp(null, [], ts), fresh: gp(lite(60, true), [], ts), later: gp(null, ['2027-01-05'], ts, Date.parse('2027-01-05T15:00:00Z') / 1000), junk: gp(null, day, { pause: { until: 5 } }) };
+const dp = P.pauseFrom(ts, T); o.lp = [L.health(null, T, day, dp), L.health(lite(60, true), T, day, dp)].map((h) => h.paused && h.paused.label);
 o.plan = ['lit', 'atlas', 'rapid', 'poseidon'].map((k) => go(lite(9000, false, { ep }), day, k));
 o.quiet = go(lite(9000, true)); o.stopped = go(lite(60, false)); o.paused = go(lite(60, true, { ep }));
 o.off = go(lite(60, true, { ar: { lit: [1, 0] } })); o.run = go(lite(60, true)); o.none = go(null); o.noneToday = go(null, day); o.down = go(lite(60, true, { pc_verdict: { code: 'DOWN' } })); o.nolane = go(lite(60, true, { ar: {} }));
@@ -52,6 +55,10 @@ check("e. running: the first four checks pass and a strategy rule is where it st
 check("e2. a missing switch is left open, never guessed", o["nolane"]["st"][3] == "wait", o["nolane"])
 check("f. no report: nothing passed, one honest line", o["none"]["tone"] == "none" and set(o["none"]["st"]) == {"wait"} and "No report" in o["none"]["head"], o["none"])
 check("f2. no report on a planned day off: calm, off by his choice", o["noneToday"]["tone"] == "rest" and "your choice" in o["noneToday"]["head"] and "pass" not in o["noneToday"]["st"][:2], o["noneToday"])
+z = o["pz"]
+check("j. the pause without the PC: from his dates, never passed", all(z[k]["state"] in ("stop", "hold") and z[k]["say"] == "Paused until Tue Jan 5, your call" for k in ("file", "stale")) and "Tue Jan 5" in z["file"]["sub"] and "Tue Jan 5" in z["none"]["sub"], z)
+check("j2. no dates (or junk, or past their end): not known, never passed", all(z[k]["state"] == "wait" and "Not known" in z[k]["say"] for k in ("noFile", "staleNo", "later", "junk")), z)
+check("j3. a talking PC that names no pause wins; Live says the same", z["fresh"]["state"] == "pass" and o["lp"] == ["Tue Jan 5", None], [z["fresh"], o["lp"]])
 words = json.dumps([o["plan"], o["quiet"], o["stopped"], o["paused"], o["off"], o["run"]]) + open(os.path.join(W, "renaissance", "bots-path.js"), encoding="utf-8").read()
 check("g. no arm phrase, no order words, no account digits", not re.search(r"I ACCEPT|type (the|your) phrase|type your arm|\.\.\.\d{4}", words, re.I))
 check("h. Live on a planned day: idle, 'your choice', no bot marked stopped", o["health"]["level"] == "idle" and "your choice" in o["health"]["title"] and not o["health"]["bots"], o["health"])
