@@ -300,7 +300,6 @@
   /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off.
      brief = the "Brief me" chip (the brain's morning briefing) */
   function show(q, kind, spoken, brief, turn) {   /* turn = the open line (jarvis-ask.js): it gets the reply and says it itself */
-    if ($("q").value.trim() === String(q).trim()) $("q").value = "";   /* his spoken words are above the answer now */
     if (window.JHOME) { if (/^(brief me|give me (my|the) brief(ing)?|morning brief(ing)?)[.!]?$/i.test(String(q).trim())) { window.JHOME.brief(); return; } window.JHOME.stop(); }
     var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);

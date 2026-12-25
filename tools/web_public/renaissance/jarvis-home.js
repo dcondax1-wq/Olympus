@@ -20,12 +20,12 @@ const WORDS = { idle: 'Standing by', listening: 'Listening', thinking: 'Thinking
 const TO = { listening: 'listen', thinking: 'think', speaking: 'speak', alert: 'alert' };
 let room = null, front = null, list = [], place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
 const alive = () => !!room && !room.lost && view.dataset.on === '1';
-const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const x = room && typeof room.stats === 'function' ? room.stats().frames : NaN; return Number.isFinite(x) ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
+const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const t = room && room.stats, x = t ? (typeof t === 'function' ? room.stats() : t).frames : NaN; return Number.isFinite(x) && x > 0 ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
   setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); mode(); },
   setLevel(v) { H.level = clamp(+v || 0, 0, 1); decay(); }, hear() { if (H.state === 'listening') { H.level = Math.min(0.85, 0.45 + H.level * 0.5); decay(); } },
   word() { H.level = Math.min(1, 0.5 + 0.4 * Math.abs(Math.sin(performance.now() * 0.013))); decay(); }, heard(t) { if (H.state === 'listening' && t) { heardT = 1; host.dataset.heard = '1'; $('jline').textContent = t; mode(); } }, setData, setSmall() {} };
 window.__jhud = H;
-function send(v) { if (room) { try { room.level(v); drawn++; } catch (e) { /* the picture stays */ } } }
+function send(v) { if (room) { try { room.level(v); } catch (e) { /* the picture stays */ } } }
 /** the last word's light fades by itself (a real microphone sends 'jarvis:level' every frame and simply keeps it up) */
 function decay() { if (H.motion === 'off') { send(H.level); return; } if (!raf) { lastT = 0; raf = requestAnimationFrame(fade); } }
 function fade(t) { const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0.016; lastT = t; send(H.level); H.level *= Math.exp(-dt * 4); if (H.level < 0.012) { H.level = 0; send(0); raf = 0; return; } raf = requestAnimationFrame(fade); }
@@ -114,7 +114,7 @@ function keys() {
   kbd = on && mine ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; R.classList.toggle('kb', on && mine); R.classList.toggle('kbo', on && !mine);
   R.style.setProperty('--kb', kbd + 'px'); R.style.setProperty('--vt', (on && mine ? Math.round(v.offsetTop) : 0) + 'px');
 }
-if (window.visualViewport) { visualViewport.addEventListener('resize', keys); visualViewport.addEventListener('scroll', keys); } $('q').addEventListener('focus', () => setTimeout(keys, 60)); $('q').addEventListener('blur', () => setTimeout(keys, 60));
+if (window.visualViewport) { visualViewport.addEventListener('resize', keys); visualViewport.addEventListener('scroll', keys); } $('q').addEventListener('focus', () => { if ($('q').value && $('q').value.trim() === $('ansq').textContent.trim()) $('q').value = ''; setTimeout(keys, 60); });   /* his spoken question is above the answer: a tap starts a new one */ $('q').addEventListener('blur', () => setTimeout(keys, 60));
 addEventListener('resize', later1); if (window.ResizeObserver) new ResizeObserver(() => lay()).observe($('dock'));
 
 /* ------------------------------------------------------------------ the engine: after the film, asleep when nobody sees it */
