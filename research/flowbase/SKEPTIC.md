@@ -20,6 +20,7 @@
 | b-stops (27) | final | **attacked: all 14 grade A claims. 8 keep A, 6 lose it, 1 more number added, 0 broken** | own rebuild with a different control group |
 | k-papers (51) | final | **every number I could open is right; 4 corrected, 0 broken; 12 claims could not be opened** | 11 full texts and 14 abstracts opened again |
 | m-futures (24) | final | **main result repeats in my own rebuild, 2 corrected, 0 broken** | 9 of the 39 contracts rebuilt |
+| m-crypto (first result) | not final | **D08 repeats, but "REAL and PAYS" is too strong for S10, D04 and D08** | own rebuild from 7 years of 1-minute bars |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -114,6 +115,16 @@ My control is a grid of ordinary prices (endings 15, 35, 40, 60, 65, 85), not th
 - Costs: with no fee at all every book cell still loses the spread (-3.5 commodities, -1.4 index). Of all 78 cells only 6 are above zero after the spread alone, none with p < 0.05. The verdict does not lean on the fee.
 - The Monday fix cannot touch my rebuild (I use no volume) and the result is the same. The aggressor side is inferred, so the delta rows are softer than the book rows.
 - **The rule table should not be used to pick rules for the NQ year.** 3 of 20 index rules have p < 0.05, two of them losing; index and commodity ranks disagree.
+
+## m-crypto, first result e176bcc22 (z-skeptic/check_m_crypto.py, 9 seconds; crypto, never an NQ result)
+Source: Binance's own 1-minute klines, which hold the taker buys, so not the lane's trade files. US session, R after NQ-sized costs.
+- **D08 repeats:** 1,435 trades, +0.090 R, PF 1.17 (lane 1,337, +0.090, 1.18). But 2025-26 is -0.075 (t -1.1) after +0.125 and +0.193. The same shock without one-sided flow: +0.001. So flow adds 0.09 R (t 2.3)
+  in the US session, 0.02 (t 0.6) in EU + ASIA, 0.04 (t 1.8) in all. Hint, not proof.
+- **S10 is mostly a big minute, not big traders.** I cannot rebuild S10 itself (klines do not show trade size). Twins that never look at who bought: biggest-volume minutes +0.078 R (PF 1.13), biggest-move minutes
+  +0.057 (1.10); S10 has +0.092 (1.16). In EU + ASIA the twins do better than S10 before costs: +0.082 and +0.084 against +0.050.
+- **D04:** not rebuilt. 534 trades, 2026 loses (PF 0.84), its own 50-lot version loses (-0.051 R).
+- One minute late changes little for D08 and the twins (US): the holds are hours long. It is trend after a shock, not a fast flow signal.
+- BTC and ETH: the lane's shared coin flip per date is right. The explained kline gate does not matter: my source is the klines, and D08 is the same.
 
 ## Luck check across lanes
 Keeping cost measurements and repeats aside is fair, although it was decided late: it makes the bar harder. With only the 12 planned d-fills tests added, k-options Q1 and the prior-day cell come close to or under the line on borrowed luck.
