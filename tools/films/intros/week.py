@@ -18,12 +18,12 @@ def scene(t, W, H, spp, sh, lev, amp, env=1.0, gls=1.0, haze=1.0, swp=0.0, ph=(0
     ASP[0] = H / W; F = Frame(t, W, H, spp, sh, c or cam, 45, 5.05, .016 * float(ss(2.6, 3.8, t))); F.seed = 7 if c else F.seed; F.p.tanx = .5 / F0; F.p.tany = .5 / F0 * H / W
     F.set('week', px=PX, pz=PZ, lev=lev, amp=amp, rad=RAD, hc=HC, env=env, swp=swp, gls=gls, ph=ph[:2], phk=ph[2], rip=rip, haze=haze, only=only); F.trace('week'); return F
 def render(t, W, H, spp, sh):
-    F = scene(t, W, H, spp, sh, wave(t), np.ones(N) * .92, swp=.10 * (1 - float(ss5(0, 4.0, t))), ph=(t * .9 - DUR * .9, 0, 0)); return F.finish(float(ss(-.06, .30, t)), 1.45, .40, vig=.10)
+    F = scene(t, W, H, spp, sh, wave(t), np.ones(N) * .92, swp=.10 * (1 - float(ss5(0, 4.0, t))), ph=(t * .9 - DUR * .9, 0, 0)); return F.finish(float(ss(-.06, .30, t)), 1.45, .40 - .13 * float(np.mean(wave(t))), vig=.10)   # full glasses bloom a third less: the space between them stays black
 def layer(kind, W, H, spp, u=0.0):                # u = 0..1 round the loop; u = 0 is the film's last picture
     end = lambda t: cam(DUR); L = 7.2; s = 2 * math.pi * u; k = float(ss(.70, 1, u))
     if kind == 'base': F = scene(DUR + u, W, H, spp, 0, np.ones(N) * PILOT, np.ones(N) * .92, swp=.014 * math.sin(s), ph=(u * L, (u - 1) * L, k), c=end)
     else: F = scene(DUR, W, H, spp, 0, np.ones(N) * .985, np.ones(N) * .92, env=0, gls=0, haze=0, only=0, c=end)
-    return F.finish(1.0, 1.45, .40, vig=.10 if kind == 'base' else 0, grain=.008 if kind == 'base' else 0)
+    return F.finish(1.0, 1.45, .40 if kind == 'base' else .27, vig=.10 if kind == 'base' else 0, grain=.008 if kind == 'base' else 0)
 if __name__ == '__main__':                        # python3 week.py loop W H fps spp sec out.mkv f0 f1   |   python3 week.py still W H spp folder
     a = sys.argv[2:]
     if sys.argv[1] == 'still':

@@ -127,10 +127,10 @@ def browser():
             p.wait_for_timeout(400)
             for a in ("work", "bills", "dates"):
                 p.evaluate(OPEN, a)
-            check("b. an empty phone invites: one line, two lines to try, no list of nothing; every section below is one folded row", p.is_visible("#pTry") and p.locator("#pTry [data-try]").count() == 2 and p.is_hidden("#pUp") and "Nothing on your week yet." in p.inner_text("#pNext")
+            check("b. an empty phone invites: one line, three things to try, no list of nothing; every section below is one folded row", p.is_visible("#pTry") and p.locator("#pTry [data-try]").count() == 3 and "1450" not in p.inner_text("#pTry") and p.is_hidden("#pUp") and "Nothing on your week yet." in p.inner_text("#pNext")
                   and p.is_hidden("#notesB") and p.evaluate("() => [...document.querySelectorAll('#pWeek .p-day')].every((b) => +b.dataset.level === 0)"))
             tried = p.evaluate("() => [...document.querySelectorAll('#pTry [data-try]')].map((b) => { b.click(); return document.getElementById('pQSay').textContent.split(':')[0]; })")
-            check("b. a try line goes into the box and is read as what it says; nothing is saved by the tap", tried == ["Shift", "Bill"] and p.evaluate("() => { const d = window.PERSONAL.data(); return d.shifts.length + d.bills.length + d.dates.length; }") == 0, tried)
+            check("b. a try line goes into the box and is read as what it says; nothing is saved by the tap", tried == ["Shift", "Bill", "Date"] and p.evaluate("() => { const d = window.PERSONAL.data(); return d.shifts.length + d.bills.length + d.dates.length; }") == 0, tried)
             p.fill("#pQ", "")
             check("b. 402x874: the page opens with 0 errors, the app shown (no lock), the Google placeholder or slot, empty states that say what to add",
                   not errs and p.is_visible("#pApp") and p.is_hidden("#pLock") and p.locator("#pGoogle").inner_text().strip() != ""

@@ -162,9 +162,8 @@ html[data-hs="personal"] .hs-hero::after { height: 34%; }
 .p-q:not([data-typing]) .p-qk { display: none; }
 .p-qk button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; color: var(--hs-ink2); font: 500 15px/1 var(--hs-font); cursor: pointer; }
 .p-qk button[aria-pressed="true"] { background: var(--hs-fill2); color: var(--hs-ink); }
-.p-try { align-items: center; margin-top: 14px; }
+.p-try { margin-top: 14px; }
 .p-try[hidden] { display: none; }
-.p-try > .hs-quiet { flex: none; }
 
 /* ------------------------------------------------------------------ coming up: rows; a tap opens the entry */
 .p-up { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; border-top: 1px solid var(--hs-line); }

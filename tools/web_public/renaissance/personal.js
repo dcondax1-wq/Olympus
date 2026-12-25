@@ -355,14 +355,13 @@ function renderToday() {
   $('#pUp').hidden = !box.firstChild;
   renderTry(!locked && !all.length && !S.notes.length);
 }
-/* an empty phone: two lines to try. A tap puts the words in the box; he changes them and adds */
-const TRY = ['Work Fri 9-5', 'Rent 1450 the 1st'];
+/* an empty phone: three things to try, named and never shown as if they were his. A tap puts the words in the box; he changes them and adds */
+const TRY = [['a shift', 'Work Fri 9-5'], ['a bill', 'Rent 1450 the 1st'], ['a date', 'Passport Mar 3']];
 function renderTry(on) {
   const box = $('#pTry'); box.hidden = !on;
   if (!on) { box.textContent = ''; return; }
   if (box.firstChild) return;
-  box.appendChild(h('span', { class: 'hs-quiet', text: 'Try' }));
-  for (const words of TRY) box.appendChild(h('button', { class: 'hs-btn', type: 'button', 'data-try': words, text: words, onclick: () => { setWant(''); F('pQ').value = words; quickSay(); F('pQ').focus({ preventScroll: true }); } }));
+  for (const [name, words] of TRY) box.appendChild(h('button', { class: 'hs-btn', type: 'button', 'data-try': words, text: 'Try ' + name, onclick: () => { setWant(''); F('pQ').value = words; quickSay(); F('pQ').focus({ preventScroll: true }); } }));
 }
 
 /* ------------------------------------------------------------------ the week ahead: seven glass columns, his days as light in them */
