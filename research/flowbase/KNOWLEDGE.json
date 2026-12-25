@@ -1,22 +1,22 @@
 {
  "asof": "2026-12-25",
  "stats": {
-  "claims": 345,
+  "claims": 346,
   "grades": {
-   "A": 1,
-   "B": 105,
-   "C": 143,
+   "A": 0,
+   "B": 98,
+   "C": 152,
    "D": 96
   },
   "status": {
    "kept": 113,
    "rejected": 113,
-   "waiting": 41,
+   "waiting": 42,
    "known": 78
   },
   "lanes": {
    "d-fills": 30,
-   "d-leadlag": 19,
+   "d-leadlag": 20,
    "d-nqbook": 37,
    "d-nqflow": 21,
    "k-ai": 36,
@@ -24,12 +24,13 @@
    "k-pros": 32,
    "library": 129
   },
-  "corrected": 13,
-  "tests_run": 149,
-  "tests_standing": 2
+  "corrected": 27,
+  "tests_run": 293,
+  "tests_standing": 54
  },
  "tests_run": {
-  "d-leadlag": 44,
+  "d-fills": 108,
+  "d-leadlag": 80,
   "d-nqflow": 50,
   "k-ai": 14,
   "k-options": 36,
@@ -37,39 +38,9 @@
  },
  "findings": [
   {
-   "id": "d-fills-16",
-   "region": "memory",
-   "claim": "Limit entries on ATLAS's own trades miss the runners and lose money",
-   "grade": "A",
-   "status": "known",
-   "market": "NQ",
-   "n": 193,
-   "effect": "-$224 to -$383 a month in Jan-Jun",
-   "so_what": "do not test limit entries again without a new reason",
-   "money": "-$224 to -$383 a month",
-   "source": "research/foundry/s-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
-   "id": "d-fills-02",
-   "region": "fills",
-   "claim": "A 1-micro market order in London costs 1.5 ticks from the mid; our tests charge 1",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 86400,
-   "effect": "1.47 ticks",
-   "so_what": "small gap; fine at 1-2 micros",
-   "money": "$0.24 a micro more per entry",
-   "source": "research/flowbase/d-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
    "id": "d-fills-03",
    "region": "fills",
-   "claim": "Size costs more than its share: 10 micros pay 2.6 ticks in London, 20 pay 3.7, 40 pay 5.6",
+   "claim": "Size costs more than its share: 10 micros pay 2.6 ticks in London, 20 pay 3.7, 40 pay 5.6 (one calm day)",
    "grade": "B",
    "status": "kept",
    "market": "NQ",
@@ -77,21 +48,6 @@
    "effect": "2.61 / 3.66 / 5.64 ticks",
    "so_what": "charge slippage by size in every test; keep size under 5-10 micros",
    "money": "10 micros: $8 more per entry than the test",
-   "source": "research/flowbase/d-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
-   "id": "d-fills-04",
-   "region": "clock",
-   "claim": "The cheapest hours are 12:00-16:00 ET, about half of London's cost",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 57600,
-   "effect": "0.83 vs 1.47 ticks",
-   "so_what": "no reason to move a strategy: the gap is cents",
-   "money": "$0.33 a micro a side",
    "source": "research/flowbase/d-fills/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-fills"
@@ -112,49 +68,48 @@
    "lane": "d-nqbook"
   },
   {
-   "id": "k-pros-02",
-   "region": "clock",
-   "claim": "NQ covers about a third less ground per 30 minutes from 11:30 to 15:00 than in the rest of the session",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 16510,
-   "effect": "0.22 vs 0.31 (2021-25), 0.22 vs 0.33 (2026) of a day's range, p 0.0005",
-   "so_what": "Backs the pros' habit of stopping at midday; affects room, not direction",
-   "money": "about $280 instead of $430 of movement per micro in 2026",
-   "source": "research/flowbase/k-pros/check.json",
-   "asof": "2026-12-25",
-   "lane": "k-pros"
-  },
-  {
    "id": "k-pros-01",
    "region": "clock",
    "claim": "NQ covers about a third less ground in the next 30 minutes when volume is below normal for that time of day",
    "grade": "B",
    "status": "kept",
    "market": "NQ",
-   "n": 13970,
-   "effect": "0.21 vs 0.30 of a day's range, both periods, p 0.0005",
-   "so_what": "Shorten targets or pass when relative volume is under 1; says nothing on direction",
-   "money": "about $270 instead of $390 of movement per micro",
+   "n": 1270,
+   "effect": "0.21 vs 0.30 of a day's range in both periods; about 12% less once the size of the last half hour is known",
+   "so_what": "Shorten targets when volume is low; the size of the last half hour already says most of it",
+   "money": "about $270 instead of $390 of movement per micro at December 2026's 650-point days; no direction, so no profit by itself",
    "source": "research/flowbase/k-pros/check.json",
    "asof": "2026-12-25",
-   "lane": "k-pros"
+   "lane": "k-pros",
+   "before": {
+    "n": 13970,
+    "effect": "0.21 vs 0.30 of a day's range, both periods, p 0.0005",
+    "money": "about $270 instead of $390 of movement per micro",
+    "so_what": "Shorten targets or pass when relative volume is under 1; says nothing on direction"
+   },
+   "corrected": "rebuilt, same numbers. The unit is the day (1,270), and most of the gap is quiet-follows-quiet: at the same size of the last half hour, low volume means only 10 to 15% less"
   },
   {
-   "id": "d-fills-07",
-   "region": "fills",
-   "claim": "Sending an order later costs nothing on average; it only adds luck",
+   "id": "k-pros-02",
+   "region": "clock",
+   "claim": "From 11:30 to 15:00 NQ covers about a third less ground per 30 minutes than from 10:00 to 11:30; the last hour is as quiet",
    "grade": "B",
    "status": "kept",
    "market": "NQ",
-   "n": 2758,
-   "effect": "+0.3 ticks at 0.25 s and at 15 s",
-   "so_what": "a faster bot gives steadier fills, not cheaper ones",
-   "money": "$0 a month on average",
-   "source": "research/flowbase/d-fills/RESULT.md",
+   "n": 1270,
+   "effect": "ratio 0.71 (2021-25) and 0.63 (2026) against 10:00-11:30; 0.92 and 0.97 against 15:00-16:00",
+   "so_what": "Backs the pros' habit of stopping at midday; affects room, not direction",
+   "money": "no direction, so no profit by itself",
+   "source": "research/flowbase/k-pros/check.json",
    "asof": "2026-12-25",
-   "lane": "d-fills"
+   "lane": "k-pros",
+   "before": {
+    "n": 16510,
+    "claim": "NQ covers about a third less ground per 30 minutes from 11:30 to 15:00 than in the rest of the session",
+    "effect": "0.22 vs 0.31 (2021-25), 0.22 vs 0.33 (2026) of a day's range, p 0.0005",
+    "money": "about $280 instead of $430 of movement per micro in 2026"
+   },
+   "corrected": "rebuilt, same numbers, but the 'rest of the session' gap comes from the morning alone; after 15:00 the room does not come back"
   },
   {
    "id": "k-options-02",
@@ -202,6 +157,26 @@
    "lane": "d-nqflow"
   },
   {
+   "id": "k-pros-06",
+   "region": "risk",
+   "claim": "A stop one average 5-minute range away is touched by plain noise about half the time within 30 minutes",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 244,
+   "effect": "47% at 1x, 16% at 2x, 5% at 3x (2026, all clock times); at 10:00 40%, 11%, 3%",
+   "so_what": "Reader's stop at least 2x the current range, or pass; a wider stop alone makes no edge",
+   "money": "2x is $384 a micro at 10:00, $142 at 14:00",
+   "source": "research/flowbase/k-pros/check.json",
+   "asof": "2026-12-25",
+   "lane": "k-pros",
+   "before": {
+    "n": null,
+    "effect": "47% at 1x, 16% at 2x, 5% at 3x (2026)"
+   },
+   "corrected": "rebuilt, same numbers; at 10:00 the yardstick is the opening half hour, so touches are rarer there"
+  },
+  {
    "id": "d-nqflow-12",
    "region": "data",
    "claim": "Our 84 graded flow sessions only see effects of about 9 points or more; for one single hour 14 to 38 points",
@@ -219,17 +194,22 @@
   {
    "id": "k-pros-07",
    "region": "risk",
-   "claim": "A fixed 20-point NQ stop at 10:00 is only a fifth of one usual 5-minute bar",
+   "claim": "A fixed 20-point NQ stop at 10:00 is touched by plain noise more than 8 times in 10 within half an hour",
    "grade": "B",
    "status": "kept",
    "market": "NQ",
    "n": 60,
-   "effect": "median 5-minute bar 96 points at 10:00, 35 at 14:00 (last 60 days)",
+   "effect": "touched 88% within 30 min (last 60 days), 84% (2026); the usual 5-minute bar is 92 points in 09:30-10:00 and 69 in 10:00-10:30",
    "so_what": "Size from the stop, never the stop from the size",
    "money": "$250 of risk does not fit one micro at 2x range until about 11:00",
    "source": "research/flowbase/k-pros/check.json",
    "asof": "2026-12-25",
-   "lane": "k-pros"
+   "lane": "k-pros",
+   "before": {
+    "claim": "A fixed 20-point NQ stop at 10:00 is only a fifth of one usual 5-minute bar",
+    "effect": "median 5-minute bar 96 points at 10:00, 35 at 14:00 (last 60 days)"
+   },
+   "corrected": "96 points is the average bar of 09:30-10:00, not the bar at 10:00 (69), so 'a fifth of one bar' is wrong; the direct count is stronger"
   },
   {
    "id": "d-nqflow-17",
@@ -292,21 +272,6 @@
    "lane": "k-options"
   },
   {
-   "id": "k-pros-06",
-   "region": "risk",
-   "claim": "A stop one average 5-minute range away is touched by plain noise about half the time within 30 minutes",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": null,
-   "effect": "47% at 1x, 16% at 2x, 5% at 3x (2026)",
-   "so_what": "Reader's stop at least 2x the current range, or pass; a wider stop alone makes no edge",
-   "money": "2x is $384 a micro at 10:00, $142 at 14:00",
-   "source": "research/flowbase/k-pros/check.json",
-   "asof": "2026-12-25",
-   "lane": "k-pros"
-  },
-  {
    "id": "library-091",
    "region": "fills",
    "claim": "Wide stops make commission almost free; tight stops do not",
@@ -361,36 +326,6 @@
    "n": 2468032,
    "effect": "99.93-99.96%; 11 and 225 stuck orders",
    "so_what": "remove an order the market has traded through, or minutes go blind",
-   "money": null,
-   "source": "research/flowbase/d-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
-   "id": "d-fills-01",
-   "region": "book",
-   "claim": "MNQ's spread is 3 ticks in London and 2 in New York (median), not the 1 tick people assume",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 330955,
-   "effect": "3 / 2 ticks",
-   "so_what": "charge 1.5 ticks a side for 1-2 micros in London",
-   "money": null,
-   "source": "research/flowbase/d-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
-   "id": "d-fills-06",
-   "region": "clock",
-   "claim": "The first seconds of a minute or of a 5-minute bar are no dearer than any other second",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 330955,
-   "effect": "1.33-1.38 vs 1.31 ticks",
-   "so_what": "no reason to wait out the bar open",
    "money": null,
    "source": "research/flowbase/d-fills/RESULT.md",
    "asof": "2026-12-25",
@@ -457,34 +392,24 @@
    "lane": "library"
   },
   {
-   "id": "d-fills-05",
-   "region": "clock",
-   "claim": "18:00-19:15 ET is the most expensive time to trade MNQ",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 18000,
-   "effect": "3.3-4.5 ticks for 10 micros",
-   "so_what": "never place size there; our bots do not",
-   "money": null,
-   "source": "research/flowbase/d-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
    "id": "k-ai-12",
    "region": "risk",
-   "claim": "A fixed stop and target written at entry beat the AI's own exits",
+   "claim": "For AI trading agents in crypto, a fixed stop and target set at entry lost less than the AI's own exits",
    "grade": "B",
    "status": "kept",
    "market": "crypto",
    "n": 6400,
-   "effect": "+0.39% a position (0.21 to 0.57); about 60% of it is avoided blow-ups",
+   "effect": "+0.39% a position (0.21 to 0.57); about 60% of it is avoided blow-ups; no exit rule made money (best -0.095%)",
    "so_what": "Write stop and target first, then never touch them",
    "money": null,
    "source": "https://arxiv.org/abs/2609.05663",
    "asof": "2026-12-25",
-   "lane": "k-ai"
+   "lane": "k-ai",
+   "before": {
+    "claim": "A fixed stop and target written at entry beat the AI's own exits",
+    "effect": "+0.39% a position (0.21 to 0.57); about 60% of it is avoided blow-ups"
+   },
+   "corrected": "the paper says none of the 16 exit rules is profitable outright; the claim left that out"
   },
   {
    "id": "d-fills-23",
@@ -562,21 +487,6 @@
    "lane": "k-options"
   },
   {
-   "id": "d-fills-08",
-   "region": "fills",
-   "claim": "A 2.75 s delay in London moves the entry by about 13 ticks either way, against 5 ticks at 0.25 s",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 720,
-   "effect": "sd 12.6 vs 4.8 ticks",
-   "so_what": "about 7% of a 45-point stop: noise, not a leak",
-   "money": null,
-   "source": "research/flowbase/d-fills/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-fills"
-  },
-  {
    "id": "k-ai-03",
    "region": "mind",
    "claim": "Distance alone gives honest morning odds that NQ reaches yesterday's high, low or close",
@@ -584,12 +494,17 @@
    "status": "kept",
    "market": "NQ",
    "n": 491,
-   "effect": "2021-24 table checked on 491 days of 2025-26: Brier 0.177 vs 0.251 for the average, 29% better (95% 24 to 35%, by day)",
-   "so_what": "Claude starts from this table and must beat it, not a coin",
+   "effect": "2021-24 table on 491 days of 2025-26: Brier 0.177 vs 0.251 for the average (29% better, 95% 24 to 35%, by day). Weak spot: 0.1 to 0.2 of a day's range away, it said 85%, 75% happened",
+   "so_what": "Claude starts from this table and must beat it, not a coin. The same table works for any price at that distance: it says nothing about direction or about the level being special",
    "money": null,
    "source": "research/flowbase/k-ai/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "k-ai"
+   "lane": "k-ai",
+   "before": {
+    "effect": "2021-24 table checked on 491 days of 2025-26: Brier 0.177 vs 0.251 for the average, 29% better (95% 24 to 35%, by day)",
+    "so_what": "Claude starts from this table and must beat it, not a coin"
+   },
+   "corrected": "rebuilt, same numbers, also in 2025 and 2026 alone; a mirror price at the same distance on the other side is touched almost as often (3 points in 100 less), and a table made from mirror prices scores the same"
   },
   {
    "id": "d-nqflow-11",
@@ -622,9 +537,9 @@
    "lane": "k-ai"
   },
   {
-   "id": "d-leadlag-17",
+   "id": "d-leadlag-18",
    "region": "data",
-   "claim": "The ticksstart ES and MNQ files share one exchange clock to about 2 microseconds, with no drift over the day",
+   "claim": "The ticksstart ES and MNQ files share one exchange clock to about 2 microseconds, with no drift (one day)",
    "grade": "B",
    "status": "kept",
    "market": "general",
@@ -644,12 +559,16 @@
    "status": "kept",
    "market": "general",
    "n": 300,
-   "effect": "5 models, 300 questions; one beat the base rate, by 0.057 Brier skill",
+   "effect": "5 models, 300 questions; one beat the base rate, by 0.057 Brier skill. The paper's own detail table shows more errors above 90% sure: 30% for the best model, 62 to 69% for two others",
    "so_what": "Cap odds at 90% and start from the base rate",
    "money": null,
    "source": "https://arxiv.org/abs/2512.16030",
    "asof": "2026-12-25",
-   "lane": "k-ai"
+   "lane": "k-ai",
+   "before": {
+    "effect": "5 models, 300 questions; one beat the base rate, by 0.057 Brier skill"
+   },
+   "corrected": "27% is what the text says, but the paper's detail table does not agree with it; the direction is the same and stronger"
   },
   {
    "id": "d-nqflow-18",
@@ -740,21 +659,6 @@
    "source": "research/flowbase/d-nqflow/TABLES.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
-  },
-  {
-   "id": "k-pros-08",
-   "region": "mind",
-   "claim": "No teacher of tape, footprint or DOM trading we found publishes an audited list of trades",
-   "grade": "B",
-   "status": "kept",
-   "market": "general",
-   "n": 11,
-   "effect": "0 of 11 people or firms checked",
-   "so_what": "Treat every taught setup as an idea until our own data confirms it",
-   "money": null,
-   "source": "research/flowbase/k-pros/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "k-pros"
   },
   {
    "id": "d-nqflow-19",
@@ -907,6 +811,21 @@
    "lane": "k-ai"
   },
   {
+   "id": "d-fills-16",
+   "region": "memory",
+   "claim": "Limit entries on ATLAS's own 2026 test trades lost money in Jan-Jun and tied at best in Jul-Dec: they miss the runners",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": 193,
+   "effect": "-$224 to -$383 a month Jan-Jun; tie at best Jul-Dec (modelled fills)",
+   "so_what": "do not test limit entries again without a new reason",
+   "money": "-$224 to -$383 a month Jan-Jun, $0 at best Jul-Dec",
+   "source": "research/foundry/s-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
    "id": "k-ai-10",
    "region": "mind",
    "claim": "Across Alpha Arena seasons 1 and 1.5, 31 of 38 AI accounts lost money",
@@ -959,12 +878,16 @@
    "status": "known",
    "market": "crypto",
    "n": 6,
-   "effect": "+22%, +5%, -42%, -46%, -58%, -59%",
+   "effect": "+22%, +5%, -42%, -46%, -58%, -59%; an outside recount of the trades gives +20%, +5%, -31%, -46%, -58%, -64%",
    "so_what": "Free-hand AI trading with leverage is a fast way to blow an account",
    "money": "$10,000 each at the start; worst ended near $4,100",
    "source": "https://www.traderank.ai/alpha-arena-leaderboard",
    "asof": "2026-12-25",
-   "lane": "k-ai"
+   "lane": "k-ai",
+   "before": {
+    "effect": "+22%, +5%, -42%, -46%, -58%, -59%"
+   },
+   "corrected": "two public pages differ; 4 of 6 lost heavily in both"
   },
   {
    "id": "k-options-40",
@@ -980,21 +903,6 @@
    "source": "https://flashalpha.com/articles/free-gex-data-gamma-exposure-levels-any-ticker",
    "asof": "2026-12-25",
    "lane": "k-options"
-  },
-  {
-   "id": "k-pros-10",
-   "region": "tape",
-   "claim": "Slow small traders paid fast firms for every contract in the S&P future",
-   "grade": "B",
-   "status": "known",
-   "market": "ES",
-   "n": null,
-   "effect": "-$3.49 per contract to aggressive fast traders, August 2010",
-   "so_what": "Never compete on speed or scalp ticks by eye",
-   "money": "about $3.49 lost a contract",
-   "source": "https://conference.nber.org/conf_papers/f64712/f64712.pdf",
-   "asof": "2026-12-25",
-   "lane": "k-pros"
   },
   {
    "id": "d-nqflow-09",
@@ -1329,17 +1237,42 @@
   {
    "id": "k-options-35",
    "region": "clock",
-   "claim": "In 2011 a 1% move forced about $1bn of leveraged fund trades and moved the S&P about 7 bp",
+   "claim": "In 2011 a 1% market move forced about $1bn of leveraged fund trades, with an estimated 7 bp price push in an average large stock",
    "grade": "B",
    "status": "known",
    "market": "stocks",
    "n": null,
-   "effect": "$1.04bn; 6.9 bp",
+   "effect": "$1.04bn; 6.9 bp, calculated from a price impact model, not observed in the index",
    "so_what": "Flow has grown a lot since, yet our close rules still lose",
    "money": null,
    "source": "https://www.federalreserve.gov/pubs/feds/2013/201348/index.html",
    "asof": "2026-12-25",
-   "lane": "k-options"
+   "lane": "k-options",
+   "before": {
+    "claim": "In 2011 a 1% move forced about $1bn of leveraged fund trades and moved the S&P about 7 bp",
+    "effect": "$1.04bn; 6.9 bp"
+   },
+   "corrected": "the Fed paper gives 6.9 bp for an average large stock from a model, not a measured S&P move"
+  },
+  {
+   "id": "k-pros-10",
+   "region": "tape",
+   "claim": "Slow small traders paid fast firms for every contract in the S&P future",
+   "grade": "B",
+   "status": "known",
+   "market": "ES",
+   "n": null,
+   "effect": "-$3.49 per contract on average in trades with aggressive fast firms, August 2010 (draft of November 2012)",
+   "so_what": "Never compete on speed or scalp ticks by eye",
+   "money": null,
+   "source": "https://conference.nber.org/conf_papers/f64712/f64712.pdf",
+   "asof": "2026-12-25",
+   "lane": "k-pros",
+   "before": {
+    "effect": "-$3.49 per contract to aggressive fast traders, August 2010",
+    "money": "about $3.49 lost a contract"
+   },
+   "corrected": "number read in the paper; one month, 16 years old, before their own fees, so it is not a $ figure for us"
   },
   {
    "id": "k-pros-11",
@@ -1349,12 +1282,16 @@
    "status": "known",
    "market": "general",
    "n": null,
-   "effect": "16.8% of evaluations passed; 33.3% of funded people paid; 0.71% of funded accounts called to live",
+   "effect": "16.8% of evaluations passed; 33.3% of funded people paid; 0.71% of people with an express funded account called up to live",
    "so_what": "Count evaluation fees as a cost of business; another firm than ours",
    "money": null,
    "source": "https://www.topstep.com/risk-disclosure",
    "asof": "2026-12-25",
-   "lane": "k-pros"
+   "lane": "k-pros",
+   "before": {
+    "effect": "16.8% of evaluations passed; 33.3% of funded people paid; 0.71% of funded accounts called to live"
+   },
+   "corrected": "read at the source; the last number counts people, not accounts"
   },
   {
    "id": "library-003",
@@ -1578,11 +1515,15 @@
    "market": "NQ",
    "n": 160,
    "effect": "Nov 2025 to Jul 22 2026",
-   "so_what": "One owner step at the PC unlocks the verdict on 23 rules",
+   "so_what": "One owner step at the PC lets us throw out bad rules among the 23; it cannot prove one at a true profit factor of 1.3 (d-nqflow)",
    "money": null,
    "source": "research/day-1215-flow/RESULT.md",
    "asof": "2026-12-15",
-   "lane": "library"
+   "lane": "library",
+   "before": {
+    "so_what": "One owner step at the PC unlocks the verdict on 23 rules"
+   },
+   "corrected": "d-nqflow power study: best rules need 384+ sessions, the year has about 265"
   },
   {
    "id": "library-124",
@@ -1660,7 +1601,37 @@
    "lane": "d-nqbook"
   },
   {
-   "id": "d-leadlag-19",
+   "id": "d-fills-02",
+   "region": "fills",
+   "claim": "A 1-micro market order in London costs 1.5 ticks from the mid; our tests charge 1 (one calm day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 86400,
+   "effect": "1.47 ticks",
+   "so_what": "small gap; fine at 1-2 micros",
+   "money": "$0.24 a micro more per entry",
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
+   "id": "d-fills-04",
+   "region": "clock",
+   "claim": "The cheapest hours are 12:00-16:00 ET, about half of London's cost (one calm day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 57600,
+   "effect": "0.83 vs 1.47 ticks",
+   "so_what": "no reason to move a strategy: the gap is cents",
+   "money": "$0.33 a micro a side",
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
+   "id": "d-leadlag-20",
    "region": "fills",
    "claim": "MNQ spread averaged 1.74 ticks in the day session, sampled every second (one day)",
    "grade": "C",
@@ -1677,7 +1648,7 @@
   {
    "id": "d-fills-17",
    "region": "levels",
-   "claim": "The typical stop fills 1 tick past its price, but the average is 1 to 4 ticks: a few jumps make the bill",
+   "claim": "A stop typically fills 1 tick past its STOP price, but averages 1 to 4 ticks: a few jumps make the bill (one MNQ day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1692,7 +1663,7 @@
   {
    "id": "d-fills-19",
    "region": "levels",
-   "claim": "In the fastest 5% of minutes a 1-micro MNQ stop slips 9 ticks on average, against 2.6 in the others",
+   "claim": "In the fastest 5% of minutes a 1-micro MNQ stop slips 9 ticks on average, against 2.6 in the others (one calm day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1722,7 +1693,7 @@
   {
    "id": "d-leadlag-04",
    "region": "cross",
-   "claim": "0.1 s after an ES jump of 2+ ticks, about 2 cents of the MNQ move is left over the next second",
+   "claim": "0.1 s after an ES jump of 2+ ticks, about 2 cents of the MNQ move is left over the next second (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1737,7 +1708,7 @@
   {
    "id": "d-leadlag-05",
    "region": "cross",
-   "claim": "Even with no delay at all, the MNQ move after a 2-tick ES jump is worth less than the commission",
+   "claim": "Even with no delay at all, the MNQ move after a 2-tick ES jump is worth less than the commission (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1752,7 +1723,7 @@
   {
    "id": "d-fills-11",
    "region": "fills",
-   "claim": "The 3% of MNQ limits that miss cost 61 ticks on average when we then chase after 60 s",
+   "claim": "The 3% of MNQ limits that miss cost 61 ticks on average when we then chase after 60 s (one calm day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1767,7 +1738,7 @@
   {
    "id": "d-fills-14",
    "region": "fills",
-   "claim": "Limit first, market after 60 s beats market at once for random entries on both days",
+   "claim": "Limit first, market after 60 s beats market at once for random entries on both days (two calm days)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1797,7 +1768,7 @@
   {
    "id": "d-fills-20",
    "region": "clock",
-   "claim": "On the NQ day stops hit between 09:30 and 10:00 slipped 14 ticks on average, 1 in 10 over 50",
+   "claim": "On the NQ day stops hit between 09:30 and 10:00 slipped 14 ticks on average, 1 in 10 over 50 (one calm day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1842,7 +1813,7 @@
   {
    "id": "d-leadlag-07",
    "region": "cross",
-   "claim": "On big ES jumps (4+ ticks in 0.1 s) more is left: 71% done at once, 83% after 1 ms, but trading it still loses",
+   "claim": "On big ES jumps (4+ ticks in 0.1 s) more is left: 71% done at once, 83% after 1 ms, but trading it still loses (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -1984,17 +1955,23 @@
   {
    "id": "k-ai-32",
    "region": "risk",
-   "claim": "With a small real edge, smaller risk passes more evals",
+   "claim": "With a small real edge and no time limit, smaller risk passes more evals; with 60 sessions it passes fewer",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
    "n": null,
-   "effect": "+0.1 R edge: 52% pass at $50, 43% at $150, 38% at $250 (simulated)",
-   "so_what": "For Claude's paper trades only; the bot's sizing was not tested here",
+   "effect": "+0.1 R edge, $50 / $150 / $250 risk: 52 / 43 / 38% in 250 days, but 2 / 41 / 39% in 60 days (simulated)",
+   "so_what": "Not against library-097: that study counts 60 sessions. For Claude's paper trades only; keep the bot's sizing",
    "money": "each 10 points of pass rate saves about a tenth of the eval fees",
    "source": "research/flowbase/k-ai/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "k-ai"
+   "lane": "k-ai",
+   "before": {
+    "claim": "With a small real edge, smaller risk passes more evals",
+    "effect": "+0.1 R edge: 52% pass at $50, 43% at $150, 38% at $250 (simulated)",
+    "so_what": "For Claude's paper trades only; the bot's sizing was not tested here"
+   },
+   "corrected": "rebuilt: the time limit makes the difference; at $50 the target is simply not reached in 60 trades"
   },
   {
    "id": "d-nqbook-06",
@@ -2014,7 +1991,7 @@
   {
    "id": "d-leadlag-09",
    "region": "clock",
-   "claim": "At night ES leads MNQ a little more, still by about a millisecond",
+   "claim": "At night ES leads MNQ a little more, still by about a millisecond (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2029,7 +2006,7 @@
   {
    "id": "d-leadlag-01",
    "region": "cross",
-   "claim": "ES and MNQ move as one market: 78% of a joint move happens within 1 ms, 93% within 10 ms (one day)",
+   "claim": "ES and MNQ move as one market: 78% of a joint quote move is done within 1 ms, 93% within 10 ms (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2087,6 +2064,36 @@
    "lane": "d-nqbook"
   },
   {
+   "id": "d-fills-01",
+   "region": "book",
+   "claim": "MNQ's spread is 3 ticks in London and 2 in New York (median), not the 1 tick people assume (one calm day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 330955,
+   "effect": "3 / 2 ticks",
+   "so_what": "charge 1.5 ticks a side for 1-2 micros in London",
+   "money": null,
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
+   "id": "d-fills-06",
+   "region": "clock",
+   "claim": "The first seconds of a minute or of a 5-minute bar are no dearer than any other second (one calm day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 330955,
+   "effect": "1.33-1.38 vs 1.31 ticks",
+   "so_what": "no reason to wait out the bar open",
+   "money": null,
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
    "id": "d-nqbook-35",
    "region": "fills",
    "claim": "Taking 10 NQ at once costs 0.5 to 1.3 points from the middle depending on the hour",
@@ -2100,6 +2107,21 @@
    "source": "research/flowbase/d-nqbook/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqbook"
+  },
+  {
+   "id": "d-leadlag-17",
+   "region": "cross",
+   "claim": "On last-trade prices the ES-MNQ link looks slower than on quotes: 34% within 1 ms, 80% within 0.1 s (one day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 73965,
+   "effect": "34% against 78% within 1 ms",
+   "so_what": "Compare markets on quotes, not on last trades",
+   "money": null,
+   "source": "research/flowbase/d-leadlag/robust.json",
+   "asof": "2026-12-25",
+   "lane": "d-leadlag"
   },
   {
    "id": "d-nqbook-16",
@@ -2130,6 +2152,21 @@
    "source": "research/flowbase/d-nqbook/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqbook"
+  },
+  {
+   "id": "d-fills-05",
+   "region": "clock",
+   "claim": "18:00-19:15 ET is the most expensive time to trade MNQ (one calm day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 18000,
+   "effect": "3.3-4.5 ticks for 10 micros",
+   "so_what": "never place size there; our bots do not",
+   "money": null,
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
   },
   {
    "id": "d-nqbook-27",
@@ -2179,7 +2216,7 @@
   {
    "id": "d-leadlag-06",
    "region": "cross",
-   "claim": "When ES jumps 2+ ticks MNQ has done 84% of its move at that instant; when MNQ jumps the same size ES has done 91%",
+   "claim": "When ES jumps 2+ ticks MNQ has done 84% of its move at that instant; when MNQ jumps the same size ES has done 91% (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2194,7 +2231,7 @@
   {
    "id": "d-fills-09",
    "region": "fills",
-   "claim": "A limit at the best MNQ price fills 92% of the time in 10 s and 97% in 60 s (1 micro, back of the queue)",
+   "claim": "A limit at the best MNQ price fills 92% of the time in 10 s and 97% in 60 s (1 micro, back of the queue) (one calm day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2209,7 +2246,7 @@
   {
    "id": "d-fills-10",
    "region": "fills",
-   "claim": "A limit at the best NQ price waits longer: 77% in 10 s, 92% in 60 s (1 mini)",
+   "claim": "A limit at the best NQ price waits longer: 77% in 10 s, 92% in 60 s (1 mini) (one calm day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2224,7 +2261,7 @@
   {
    "id": "d-fills-12",
    "region": "fills",
-   "claim": "One second after a limit fill, price sits 0.7 ticks against us on MNQ, 0.3 on NQ",
+   "claim": "One second after a limit fill, price sits 0.7 ticks against us on MNQ, 0.3 on NQ (two calm days)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2239,7 +2276,7 @@
   {
    "id": "d-fills-13",
    "region": "fills",
-   "claim": "A minute after a limit fill price is about even: no edge and no lasting penalty",
+   "claim": "A minute after a limit fill price is about even: no edge and no lasting penalty (two calm days)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2254,7 +2291,7 @@
   {
    "id": "d-fills-18",
    "region": "levels",
-   "claim": "Stops 1 tick beyond the 30-minute high or low slip about twice the average stop",
+   "claim": "Stops 1 tick beyond the 30-minute high or low slip about twice the average stop (one calm day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2282,9 +2319,24 @@
    "lane": "d-nqbook"
   },
   {
-   "id": "d-leadlag-18",
+   "id": "d-fills-08",
+   "region": "fills",
+   "claim": "A 2.75 s delay in London moves the entry by about 13 ticks either way, against 5 ticks at 0.25 s (one calm day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 720,
+   "effect": "sd 12.6 vs 4.8 ticks",
+   "so_what": "about 7% of a 45-point stop: noise, not a leak",
+   "money": null,
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
+   "id": "d-leadlag-19",
    "region": "data",
-   "claim": "MNQ data arrives later than ES in busy moments: slowest 1% 2.3 ms against 0.65 ms",
+   "claim": "MNQ data arrives later than ES in busy moments: slowest 1% 2.3 ms against 0.65 ms (one day)",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
@@ -2357,19 +2409,23 @@
    "lane": "d-nqbook"
   },
   {
-   "id": "d-leadlag-16",
+   "id": "k-pros-08",
    "region": "mind",
-   "claim": "The usual lead-lag measure (Hayashi-Yoshida) names the market that changes price less often as leader, even a fake copy",
+   "claim": "No teacher of tape, footprint or DOM trading we found publishes an audited list of trades",
    "grade": "C",
    "status": "kept",
    "market": "general",
-   "n": 1,
-   "effect": "fake copy scores 1.59, real ES 1.96 (1.0 = even)",
-   "so_what": "Test any lead-lag claim on a fake no-news copy first",
+   "n": 11,
+   "effect": "0 of 11 people or firms checked",
+   "so_what": "Treat every taught setup as an idea until our own data confirms it",
    "money": null,
-   "source": "research/flowbase/d-leadlag/jump.json",
+   "source": "research/flowbase/k-pros/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "d-leadlag"
+   "lane": "k-pros",
+   "before": {
+    "grade": "B"
+   },
+   "corrected": "a search that found nothing in 11 places is not strong evidence that nothing exists"
   },
   {
    "id": "library-088",
@@ -2390,6 +2446,21 @@
     "n": null
    },
    "corrected": "send times come from the only day whose order log reached the cloud (12-09)"
+  },
+  {
+   "id": "d-leadlag-16",
+   "region": "mind",
+   "claim": "The usual lead-lag measure (Hayashi-Yoshida) names the market that changes price less often as leader, even a fake copy (one day)",
+   "grade": "C",
+   "status": "kept",
+   "market": "general",
+   "n": null,
+   "effect": "fake copy scores 1.59, real ES 1.96 (1.0 = even)",
+   "so_what": "Test any lead-lag claim on a fake no-news copy first",
+   "money": null,
+   "source": "research/flowbase/d-leadlag/jump.json",
+   "asof": "2026-12-25",
+   "lane": "d-leadlag"
   },
   {
    "id": "d-nqbook-29",
@@ -3028,6 +3099,21 @@
    "corrected": "411 is the older cell with news days in; the tested rule has 456 trades, and the $320 average leans on two very good months in Oct-Dec 2026"
   },
   {
+   "id": "d-fills-07",
+   "region": "fills",
+   "claim": "Sending an order later adds scatter, and may cost more in the signal's direction: +5.9 ticks at 15 s after a 5-minute bar on MNQ, +0.8 on NQ (two calm days)",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 275,
+   "effect": "MNQ +5.9 (0.2 to 11.9), NQ +0.8 (-1.7 to 3.0) ticks at 15 s",
+   "so_what": "measure on our own fills (we send 3-15 s late); sending first in the poll is still worth testing",
+   "money": "up to about $120-170 a month on ATLAS if every trade slipped like its London fills",
+   "source": "research/flowbase/d-fills/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-fills"
+  },
+  {
    "id": "d-leadlag-12",
    "region": "cross",
    "claim": "After a big ES 5m bar at 09:30-10:30, NQ went on in that direction, but it fails the 11-test bar",
@@ -3035,9 +3121,9 @@
    "status": "waiting",
    "market": "NQ",
    "n": 107,
-   "effect": "+4.4 bp, p 0.018 (needs 0.0045)",
+   "effect": "+4.4 bp, p 0.018 (needs 0.0045); p 0.20 without the weeks after 2026-10-16",
    "so_what": "Recheck once on the PC ES history 2021-25; no use before",
-   "money": "+$21.92 net per micro per trade, 62% of it from one month",
+   "money": "+$21.92 net per micro per trade, 62% of it from one month; +$11.09 to 2026-10-16",
    "source": "research/flowbase/d-leadlag/bars.json",
    "asof": "2026-12-25",
    "lane": "d-leadlag"
@@ -3841,7 +3927,7 @@
    "status": "rejected",
    "market": "NQ",
    "n": 80088,
-   "effect": "p 0.081 overall, sign flips",
+   "effect": "p 0.081 overall, sign flips; loses after costs even in its good years",
    "so_what": "Not tradable, and an example of an effect that died",
    "money": "-$3.15 per micro per trade",
    "source": "research/flowbase/d-leadlag/bars.json",
@@ -3851,7 +3937,7 @@
   {
    "id": "d-leadlag-10",
    "region": "cross",
-   "claim": "The gap \"NQ still owes a move against ES\" over 1 s or 5 s does not forecast the next 0.1 to 60 s",
+   "claim": "The gap \"NQ still owes a move against ES\" over 1 s or 5 s does not forecast the next 0.1 to 60 s (one day)",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
@@ -3911,12 +3997,12 @@
   {
    "id": "d-leadlag-03",
    "region": "cross",
-   "claim": "Buying MNQ after an ES jump of 2+ or 4+ ticks loses at every delay from 1 ms to 5 s and every hold from 1 s to 60 s",
+   "claim": "Buying MNQ after an ES jump of 2+ or 4+ ticks loses at every delay from 1 ms to 5 s and every hold from 1 s to 60 s (one day)",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
    "n": 4279,
-   "effect": "-$2.30 to -$7.99 a trade, 24 of 24 cells",
+   "effect": "24 of 24 cells lose on average; 60 s holds too few to be sure",
    "so_what": "Never build an ES-triggered NQ entry",
    "money": "-$2.30 to -$7.99 per micro per trade",
    "source": "research/flowbase/d-leadlag/events.json",
