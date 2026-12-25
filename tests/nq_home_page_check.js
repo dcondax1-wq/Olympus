@@ -28,6 +28,7 @@ function shifted(ago) {
       await pg.addInitScript('window.__LITE__ = ' + JSON.stringify(lite) + ';');
       await pg.route('**/pc_feed.js', (route) => route.fulfill({ contentType: 'text/javascript',
         body: fs.readFileSync(path.join(web, 'pc_feed.js'), 'utf8') + '\n;window.PC_FEED.fetchLatest=function(){return Promise.resolve(window.__LITE__);};' }));
+      await pg.route('**/pc_off.json', (route) => route.fulfill({ contentType: 'application/json', body: '{"days":[]}' }));   // an ordinary day, whatever today is
       await pg.goto(base + '/nq/' + p + '.html');
       await pg.waitForTimeout(700);
       out[name + '_' + p] = await pg.evaluate(() => {

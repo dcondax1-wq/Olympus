@@ -65,12 +65,40 @@ export function pausedOf(lite, nowS) {
   return num(e.until) !== null && now < e.until ? { until: e.until, label: String(e.label || ''), ka: e.ka === true ? true : e.ka === false ? false : null } : null;
 }
 
-export function health(lite, nowS) {
+/** the owner's planned PC-off day (pc_off.json days, New York) while the PC is quiet or the bot is stopped: a rest, never an alarm (t-bots 2026-12-24) */
+export function restOf(lite, nowS, offDays) {
+  const p = et(nowS); if (!p || !arr(offDays).map(String).includes(p.day)) return false;
+  const L = obj(lite), rt = num(obj(L.reporter).t) ?? num(L.t);
+  return rt === null || nowS - rt > FRESH_S || obj(L.pc).running === false;
+}
+/** a stopped bot posts its own PAPER book as the balance ($50,012 while the account held $51,238). The account's last real cash is NinjaTrader's
+ *  row (nt.a), found through the PC's own arm list (name -> the row's tail). -> { cardKey: { cash, t } }, only while the bot is stopped or on paper */
+export function ntLast(lite) {
+  const L = obj(lite), pc = obj(L.pc), nt = obj(L.nt), out = {};
+  if (!(pc.running === false || pc.adapter === 'paper') || num(nt.t) === null) return out;
+  const KEY = [[/^zlarior \(lit\)/i, 'zlarior'], [/^zlarior builder 25k #2$/i, 'fresh25'], [/^rapid eod 25k$/i, 'rapid1'], [/^rapid eod 25k #2$/i, 'rapid2'], [/^atlas an /i, 'atlas']];
+  for (const r of arr(obj(L.arm).a)) {
+    if (!Array.isArray(r)) continue;
+    const k = (KEY.find(([re]) => re.test(String(r[0]))) || [])[1], tail = String(r[1] || '').replace(/\D/g, '');
+    const row = k && tail ? arr(nt.a).find((x) => Array.isArray(x) && String(x[0]) === tail) : null;
+    if (row && num(row[4]) !== null && !out[k]) out[k] = { cash: num(row[4]), t: num(nt.t) };
+  }
+  return out;
+}
+
+export function health(lite, nowS, offDays) {
   const L = obj(lite), rep = obj(L.reporter), rt = num(rep.t) ?? num(L.t);
   const ageS = rt === null ? null : Math.max(0, nowS - rt), level = lvlOf(ageS);
   const pc = { ageS, level, text: ageS === null ? 'PC not heard from' : `PC ${ago(ageS)}` };
   const lines = [];
   const add = (lvl, text, n) => { const t = str(text, n || 140); if (t && !lines.some((x) => x.text === t)) lines.push({ level: lvl, text: t }); };
+  if (restOf(lite, nowS, offDays)) {
+    const ep = pausedOf(lite, nowS), p = et(rt);
+    pc.level = 'idle'; pc.text = ageS === null ? 'PC off today' : `Last report ${ago(ageS)}`;
+    if (rt !== null) add('idle', `The numbers below are from its last report, ${ago(ageS)}${p ? ` (${p.hm} ET)` : ''}.`);
+    if (ep) add('idle', `No new trades until ${ep.label} (your call).${ep.ka === true ? ' The 7-day keep-alive (1 MNQ) is still allowed.' : ''}`);
+    return { pc, level: 'idle', title: 'PC off today, your choice', bots: [], lines, reason: '', paused: ep, rest: true };
+  }
   if (!lite) return { pc, level: 'bad', title: 'No report from your PC yet', lines: [{ level: 'bad', text: 'The screen fills in once the PC posts (every few minutes while it is on).' }] };
   if (level === 'bad') add('bad', `Your PC has been quiet for ${ago(ageS).replace(' ago', '')}: the numbers below are from its last report.`);
   const ck = obj(L.ck);
@@ -92,7 +120,7 @@ export function health(lite, nowS) {
   const ep = pausedOf(lite, nowS);
   if (ep) for (const b of bots) if (b.state === 'armed') b.text = `running, paused until ${ep.label}`;
   if (ep) add('ok', `No new trades until ${ep.label} (your call).${ep.ka === true ? ' The 7-day keep-alive (1 MNQ) stays on.' : ''}`);
-  for (const b of bots) if (b.state === 'on') add('warn', `${b.name} is running but NOT armed: no orders until you type the phrase on the PC.`);
+  for (const b of bots) if (b.state === 'on') add('warn', `${b.name} is running but NOT armed: it places no orders.`);
   const v = obj(L.pc_verdict);
   if (v.level === 'bad' && v.reason) add('bad', v.reason, 200);          // the PC's own verdict says why it is red: say it, not just the label
   const ok = level !== 'bad' && !lines.some((x) => x.level === 'bad');
@@ -370,7 +398,7 @@ export function timeline(rows, nowS) {
 // ------------------------------------------------------------------------------------------------ the screen
 export function build(input) {
   const I = obj(input), nowS = num(I.nowS) || 0, lite = isObj(I.lite) ? I.lite : null, bars = isObj(I.bars) ? I.bars : null, cards = arr(I.cards);
-  const H = health(lite, nowS);
+  const H = health(lite, nowS, I.off), cash = ntLast(lite);
   const open = lite || bars ? openTrade(lite, bars, cards, nowS) : null;
   const list = trades(lite, bars);
   const today = cmeDay(nowS);
@@ -392,6 +420,16 @@ export function build(input) {
       week: p.week ?? null, month: p.month ?? null, monthN: p.monthN || 0, monthPartial: !!p.monthPartial, bots: bots.map((b) => b.name).join(' + '),
       todayN: num(c.todayN), ntRow: isObj(c.ntRow) ? c.ntRow : null };   // day-nttruth: NinjaTrader's own row (live.js reads it with nqdesk.ntTruth)
   });
+  for (const a of accounts) {                                  // the bot is stopped: NinjaTrader's last cash, never the paper book's balance / room
+    if (H.rest) { a.ageLvl = 'idle'; if (a.state === 'off' || a.state === 'unknown') { a.state = 'unknown'; a.stateText = 'resting'; } if (!a.has) a.ageText = 'shows when the PC is on'; }
+    const c = cash[a.key]; if (!c) continue;
+    const e = et(c.t), start = /50K/.test(a.name) ? 50000 : 25000, goal = start === 50000 ? 53000 : 26500;
+    a.balance = usd(c.cash); a.real = { cash: c.cash, t: c.t, at: e ? `${e.day.slice(5).replace('-', '/')} ${e.hm} ET` : '' };
+    a.room = 'PC off'; a.roomFrac = null; a.roomLvl = 'none'; a.roomNote = '';
+    if (a.stage !== 'Funded') a.goal = { ...a.goal, label: 'To pass', text: c.cash >= goal ? 'Target reached' : usd(goal - c.cash), frac: Math.max(0, Math.min(1, (c.cash - start) / (goal - start))) };
+    else a.goal = { ...a.goal, label: 'To first payout', text: c.cash >= 1350 ? 'Payout line reached' : usd(1350 - c.cash), frac: Math.max(0, Math.min(1, c.cash / 1350)) };
+    if (H.rest) { a.today = '-'; a.todayLvl = 'none'; }
+  }
   const todayUsd = todayRows.filter((t) => !t.open && num(t.usd) !== null).reduce((s, t) => s + t.usd, 0);
   const J = journal(lite, bars, cards, 30);
   // day-nttruth (owner 11-30: "IN TRADE +$420" while NinjaTrader was flat, up ~$1,100): NinjaTrader's own word per account next to the bot's.

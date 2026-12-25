@@ -833,6 +833,8 @@ AREAS["nq"].append("sharecard")   # day-sharecard 2026-11-27: the Insta card (nq
 AREAS["money"].append("nq_now"); AREAS["nq"].append("nq_now")   # day-widget 2026-11-27: the NQ NOW Scriptable widget + Siri
 
 AREAS["nq"].append("nq_brainview")   # day-brains 2026-11-27: the strategy brains (nq/brainviewcore.js, brainview.js, brains.html)
+AREAS["nq"].append("bots_path")        # t-bots 2026-12-24: the decision path (renaissance/bots-path.js) + the calm PC-off states of Live / PC Health (node only)
+AREAS["olympus"].append("bots_path")   # the same suite: renaissance/bots.html shows it first
 AREAS["pc"].append("brain_xray")   # day-brains-feed 2026-11-27: the brain x-ray ext block "bx" (engine/brain_xray.py)
 
 AREAS["pc"].append("msg_style")   # day-notify2 2026-11-30: ONE 2-line message style on every channel (Telegram, ntfy, the app)
