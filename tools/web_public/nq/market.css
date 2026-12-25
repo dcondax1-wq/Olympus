@@ -156,7 +156,7 @@ main summary::-webkit-details-marker{display:none}
 .hf[open] .hl{display:block;color:var(--fg)}
 .hs p.stale{margin:4px 0 0;padding:0;border:0;background:none;color:var(--grey);font-size:13px;line-height:18px}
 .today{padding-bottom:8px}
-.kv{flex-wrap:wrap}.kv .v{font-weight:600;margin-left:auto}
+.kv{flex-wrap:wrap;gap:2px 10px}.kv .v{font-weight:600;text-align:left}
 .more{margin:0 0 8px}
 .fold>summary{position:relative;display:flex;align-items:center;min-height:52px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
 .surelist{gap:0}

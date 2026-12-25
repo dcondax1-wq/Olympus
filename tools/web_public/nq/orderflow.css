@@ -257,3 +257,6 @@ main .of-fold.of-fold { margin: 0; border-top: 1px solid var(--line) !important;
 .of-fold[open] { padding-bottom: 16px !important; }
 [data-ox-tick]:has(.ox-ti.none) { display: none; }
 @media (min-width: 900px) { main { gap: 0 48px; } .of-ladder-card { grid-row: auto; } .of-folds, .of-top, .of-hero, .of-foot, [data-ox-tick] { grid-column: 1 / -1; } .of-hero { flex-direction: row; align-items: center; } }
+.of-vgrid :is(.of-cmp, .of-cmp-row, .of-cmp-bar) { padding: 0; border: 0; } .of-vgrid :is(.of-cmp, .of-cmp-row) { background: none; } .of-vgrid .of-cmp-bar { height: 8px; border-radius: 4px; }
+.ofs-ax { font-size: 13px; }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } main > * { min-width: 0; } }
