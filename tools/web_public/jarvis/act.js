@@ -22,7 +22,7 @@
 // nothing is read or written), and 'jarvis.undo.secret.v1' (the undo list; the word "secret" keeps it out of every data export).
 // Days and times are the phone's, as in the Planner; MFFU's and the news calendar's are New York's. Plain ES2020, no regex lookbehind.
 
-import { etDay, dayName, needs, safe, askTodos, CLICK } from './now.js?v=3';
+import { etDay, dayName, needs, safe, askTodos, CLICK } from './now.js?v=4';
 import { createMemStore, hasSecret, MEM_KEY } from './memstore.js';
 import { tokens, fuzzyEq } from './router.js';
 

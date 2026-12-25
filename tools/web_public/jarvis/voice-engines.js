@@ -37,7 +37,7 @@
 import { createProsody, SAMPLES } from './prosody.js';
 import { createSpeaker } from './tts.js';
 import { speechText, sentences as speechPieces, createSpeechText } from './speech-text.js';
-import { safe as safeHands } from './now.js?v=3';
+import { safe as safeHands } from './now.js?v=4';
 
 export const ENGINE_KEY = 'jarvis.voiceEngine';           // { mode, brand, gvoice, hvoice, kvoice, prosody, conv, numbers }
 export const TTS_KEY = 'jarvis.tts';                       // the older switch: { cloud: bool, voice }
