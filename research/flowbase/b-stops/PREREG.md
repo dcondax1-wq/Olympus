@@ -58,3 +58,10 @@ Extras are labelled "post hoc" and never graded above C.
 p from a bootstrap by trade day (1,000). A difference is **kept** when it passes Benjamini-Hochberg 5% in its family on LEARN **and** has the same sign with
 p < 0.10 in CHECK. F3: BH in 2026 only, so at most grade C. F4: both periods, same rule. Everything else is reported as "no difference shown", with the
 range it rules out. Money lines are descriptive per-event means with costs; no strategy is proposed. Any LIT idea is listed "waiting".
+
+## Amendment 1 (after run 1, 2026-12-25): look-ahead in the random control, fixed
+Run 1 dropped a random price when it was near ANY named level of that day, also levels that formed later (e.g. a 19:00 price near the future London high).
+That removes prices where the market was about to turn, so "random" prices kept going 54-59% of the time instead of ~50% and real levels looked
+special. Check: with no exclusion the random rate is 50-52%; the overnight type (all levels known at 09:30) did not move; the shifted round grids,
+which have no exclusion, sat at 50.5%. Fix: the nearness check uses only levels already live at the sweep bar. No measure, test, cell or decision
+rule changed. Run 1's results are void. All 135 tests were therefore computed twice; only run 2 is reported.
