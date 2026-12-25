@@ -2,24 +2,24 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**127 claims:** 0 proven, 31 likely, 30 ideas, 66 tested and false. 0 corrected by the skeptic.
+**159 claims:** 0 proven, 40 likely, 53 ideas, 66 tested and false. 0 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
-Luck check over the whole study: 0 tests run, 0 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
+Luck check over the whole study: 5 tests run, 2 still stand at 5% after correcting for that number (`research/flowbase/WAVE_TESTS.md`).
 
 | chapter | claims | proven | likely | ideas | false | waiting |
 |---|---|---|---|---|---|---|
-| The tape | 26 | 0 | 6 | 6 | 14 | 5 |
-| The order book | 12 | 0 | 5 | 7 | 0 | 7 |
-| Levels and stops | 20 | 0 | 1 | 3 | 16 | 1 |
-| Options and forced flow | 9 | 0 | 2 | 0 | 7 | 0 |
-| The clock | 10 | 0 | 0 | 4 | 6 | 1 |
+| The tape | 27 | 0 | 7 | 6 | 14 | 5 |
+| The order book | 17 | 0 | 5 | 12 | 0 | 9 |
+| Levels and stops | 22 | 0 | 1 | 5 | 16 | 2 |
+| Options and forced flow | 10 | 0 | 2 | 1 | 7 | 1 |
+| The clock | 17 | 0 | 2 | 9 | 6 | 2 |
 | Other markets | 8 | 0 | 3 | 1 | 4 | 1 |
 | Fills and costs | 7 | 0 | 3 | 3 | 1 | 1 |
-| Size and rules | 8 | 0 | 3 | 1 | 4 | 0 |
-| The mind | 9 | 0 | 0 | 3 | 6 | 1 |
-| News | 5 | 0 | 0 | 1 | 4 | 0 |
+| Size and rules | 17 | 0 | 6 | 7 | 4 | 1 |
+| The mind | 15 | 0 | 3 | 6 | 6 | 1 |
+| News | 6 | 0 | 0 | 2 | 4 | 0 |
 | The data | 5 | 0 | 4 | 1 | 0 | 2 |
 | The memory | 8 | 0 | 4 | 0 | 4 | 2 |
 
@@ -30,6 +30,7 @@ Trades as they happen: who is buying, who is selling (delta).
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | 5-minute delta explains the bar it happens in, not the next one | likely, we use it | NQ, n 91 | r +0.47 same bar, -0.02 next bar (91 sessions) | Never trade a 5-minute bar's delta as a forecast |  | library-001, `research/day-1215-flow/RESULT.md` |
+| Slow small traders paid fast firms for every contract in the S&P future | likely, known from outside | ES | -$3.49 per contract to aggressive fast traders, August 2010 | Never compete on speed or scalp ticks by eye | about $3.49 lost a contract | k-pros-10, [source](https://conference.nber.org/conf_papers/f64712/f64712.pdf) |
 | Order flow imbalance moves price in a straight line at the same moment | likely, known from outside | stocks, n 50 | R2 about 65% at 10 s, 50 US stocks | Use it to see who is winning now, not what comes next |  | library-002, [source](https://arxiv.org/abs/1011.6402) |
 | Buy and sell signs repeat for a long time because big orders are split up | likely, known from outside | stocks | sign autocorrelation falls about like tau^-0.5 | The signs are predictable but the returns are not: no trade in it alone |  | library-003, [source](https://arxiv.org/abs/cond-mat/0311053) |
 | Prices stay near unpredictable even though trade signs are predictable: liquidity adapts | likely, known from outside | stocks | no net effect size quoted | Expect flow persistence rules (D06) to fail after costs |  | library-004, [source](https://arxiv.org/abs/cond-mat/0307332) |
@@ -67,6 +68,11 @@ Orders that wait: size, walls, icebergs, orders that vanish.
 | Using ten book levels forecasts further ahead than the best quote | likely, known from outside | stocks | useful horizon about 2 price changes | Gone before a 1-2 second trader can act |  | library-029, [source](https://arxiv.org/abs/1907.06230) |
 | One minute ahead, book imbalance forecasts fail out of sample | likely, known from outside | stocks | out-of-sample R2 below zero at 1 minute | Do not build a 1-minute direction bot on the book |  | library-030, [source](https://arxiv.org/abs/2112.13213) |
 | Hidden (iceberg) orders on CME are partly predictable | likely, known from outside | ES | no effect size quoted | Could confirm absorption; needs recorded depth |  | library-031, `research/orderflow/LITERATURE.md` |
+| A veteran scalper says no steady edge is left in reading the order book by eye | idea, known from outside | ES | one trader's word, 2026 | Spend nothing on heatmaps for eyes; order-by-order data for code is a separate question |  | k-pros-13, [source](https://chatwithtraders.com/episode/336-scott-pulcini) |
+| Order flow is a veto: it cancels planned trades, it does not find them | idea, known from outside | NQ | said by FT71, Jigsaw and an NQ prop trader | Reader: location first, flow second, disagreement means pass |  | k-pros-17, [source](https://wayofthetrader.com/education/tools/bookmap-nq) |
+| A size imbalance of two to one in the book is normal, not a signal | idea, known from outside | ES | 2x is normal; 2x with no move is worth a look (2014) | Do not alert on plain imbalance |  | k-pros-18, [source](https://www.jigsawtrading.com/wp-content/uploads/2014/03/IntroducingOrderFlowToYourTrading.pdf) |
+| Treat an iceberg or stop run as a zone and act only after price leaves it by one 5-minute range | idea, waits for data | NQ | no number published | Test once the depth recorder has data |  | k-pros-14, [source](https://chatwithtraders.com/episode/336-scott-pulcini) |
+| Stop runs are forced orders and turn back more often than icebergs do | idea, waits for data | NQ | no number published | Compare with the sweep study of lane b-stops |  | k-pros-15, [source](https://chatwithtraders.com/episode/336-scott-pulcini) |
 | A size that refills at one price (iceberg) holds that price | idea, waits for data | NQ | never measured here | S09 and a detector wait for depth data |  | library-032, `research/day-1215-flow/PLAYBOOK.md` |
 | A burst of order flow imbalance carries on for 5 minutes in NQ | idea, waits for data | NQ | not run: no book recorded (S06) | Waits for the PC's book files |  | library-033, `research/foundry/orderflow/PREREG.md` |
 | Three minutes of 5-level book lean starts a move | idea, waits for data | NQ | not run: no book recorded (S07) | Waits for the PC's book files |  | library-034, `research/foundry/orderflow/PREREG.md` |
@@ -83,7 +89,9 @@ Prices where stops and orders sit: sweeps, highs and lows, volume at price.
 |---|---|---|---|---|---|---|
 | Stops sit just past round numbers and set off runs; profit orders sit on them | likely, known from outside | general | FX order book data | The idea behind sweep trading: ask if the run is absorbed or keeps going |  | library-043, `research/orderflow/LITERATURE.md` |
 | The main sweep bot wins when order flow is against it | idea, we use it | NQ, n 44 | +2.19R against vs -0.29R with (44 sessions) | Never add a 'flow must agree' filter | filters cost $3.7k to $8.8k | library-058, `docs/TESTED_AND_REJECTED.md` |
+| Look above and fail (false breakout) is a paid NQ prop trader's best setup | idea, known from outside | NQ | payouts are his own unverified claim | Same family as LIT's sweeps; no new rule from it |  | k-pros-24, [source](https://propfirmtrader.com/podcast/trader-yush-order-flow-and-prop-firm-rules) |
 | A failed first-hour break with trapped traders reverses | idea, waits for data | NQ, n 12 | PF 0.82 in 12 trades | S11 waits for the PC's year | -$250 at $250 risk | library-054, `research/foundry/orderflow/RESULT.md` |
+| When price jumps from a level the thin gap must not refill; a refill is the exit | idea, waits for data | NQ | no number published | Testable on 1-minute volume by price |  | k-pros-23, [source](https://axiafutures.com/blog/use-this-volume-pattern-to-manage-your-trade/) |
 | The point of control pulls price back inside value | idea, tested, dropped | NQ | PF 1.80 / 1.93 / 1.78 / 1.41 but 0.41 a week, placebo p 0.08 | Nice shape, too rare and not beyond luck; ES lost | +$6,876 in 2021-25 at $250 risk | library-053, `research/foundry/auction` |
 | Fading the first touch of a level that closes back works | false, tested, dropped | NQ, n 1,050 | PF 0.77, 2021-25 | Do not fade levels without more | -$4,908 per micro over 5 years | library-041, `research/day-1215-flow/RESULT.md` |
 | Waiting for a confirmation bar rescues the level fade | false, tested, dropped | NQ, n 921 | PF 0.72, 2021-25 | Confirmation made it worse | -$8,337 per micro over 5 years | library-042, `research/day-1215-flow/RESULT.md` |
@@ -110,6 +118,7 @@ Dealers, gamma and funds that must trade.
 |---|---|---|---|---|---|---|
 | VIX measures predict how big tomorrow's range is | likely, we use it | NQ | range clusters; direction does not | Use for stop and size expectations only |  | library-065, `docs/TESTED_AND_REJECTED.md` |
 | Dealer hedging drives end-of-day momentum in futures | likely, known from outside | general | published on 60+ futures | True on paper; every NQ version here lost after costs |  | library-061, `research/discretion/d-flow/SOURCES.md` |
+| An iceberg at a big options gamma level is one veteran's best setup | idea, waits for data | ES | no number published | Needs gamma levels and order-by-order data; lane k-options |  | k-pros-16, [source](https://chatwithtraders.com/episode/336-scott-pulcini) |
 | Dealer gamma tells which days trend and which reverse | false, tested, dropped | NQ | day-type switch PF 1.5 / 0.87 / 0.92 | Do not switch style on gamma | -$11.9k in 2021-24 | library-059, `docs/TESTED_AND_REJECTED.md` |
 | Last-30-minute momentum with low gamma pays on NQ | false, tested, dropped | NQ | PF 0.92 / 1.18 / 1.07 / 0.61 | The closest gamma rule still loses | -$7,732 in 2021-25 at $250 risk | library-060, `research/foundry/s-momentum/RESULT.md` |
 | Leveraged-ETF rebalancing gives a trade from 15:30 to 15:55 | false, tested, dropped | NQ | 2021-25 PF 0.67 | Closed | -$21.9k in 2021-25 | library-062, `docs/TESTED_AND_REJECTED.md` |
@@ -124,10 +133,17 @@ Time of day, the open, the close, the auctions.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| NQ covers about a third less ground per 30 minutes from 11:30 to 15:00 than in the rest of the session | likely, we use it | NQ, n 16,510 | 0.22 vs 0.31 (2021-25), 0.22 vs 0.33 (2026) of a day's range, p 0.0005 | Backs the pros' habit of stopping at midday; affects room, not direction | about $280 instead of $430 of movement per micro in 2026 | k-pros-02, `research/flowbase/k-pros/check.json` |
+| NQ covers about a third less ground in the next 30 minutes when volume is below normal for that time of day | likely, we use it | NQ, n 13,970 | 0.21 vs 0.30 of a day's range, both periods, p 0.0005 | Shorten targets or pass when relative volume is under 1; says nothing on direction | about $270 instead of $390 of movement per micro | k-pros-01, `research/flowbase/k-pros/check.json` |
 | The first-hour direction tends to hold to the close | idea, we use it | NQ, n 975 | PF 1.31, all 5 years up; 2026 H1 PF 1.03 | Real but small; an eval is a coin flip with it | +$19,846 per micro in 2021-25 | library-068, `research/day-1215-flow/RESULT.md` |
+| Discretionary futures pros work the first two or three hours and sit out midday | idea, known from outside | general, n 4 | 4 of 4 who gave hours (FT71, Yush, Grady, Pulcini) | Reader trades 10:00 to 11:30 only; the hours differ a little by trader |  | k-pros-19, [source](https://bookmap.com/blog/trading-depth-interview-ft71) |
+| Leave the first minutes after the bell alone | idea, known from outside | NQ | Bookmap: none in minutes 1 to 3, first setups 7 to 15; Axia and Valentini also wait, no minutes given | Reader takes no trade before 10:00; untested by us |  | k-pros-20, [source](https://bookmap.com/blog/trading-the-first-15-minutes-liquidity-patterns-at-the-open) |
 | A first-hour range break in the gap's direction pays | idea, waits for data | NQ, n 411 | passed 6 of 6 gate checks, 1.7 trades a week | The best rule on forward paper; picked on the same data, so not proof | about $320 a month at $250 risk | library-073, `research/foundry/s-ibext/RESULT.md` |
+| Trade the open itself only on a news gap or when overnight traders are trapped | idea, waits for data | general | no number published | Testable: gap beyond last week's range against other days |  | k-pros-21, [source](https://axiafutures.com/blog/how-to-trade-the-open/) |
 | A new high or low made at lunch keeps going | idea, tested, dropped | NQ | PF 1.25, 2021-25; 2026 H1 PF 0.79; p 0.035 / 0.040 | Closest clock rule, failed 2026 and ES | +$9,759 in 2021-25, -$1,455 in 2026 H1 | library-071, `research/foundry/s-tod/RESULT.md` |
 | An open that drives away at once keeps going | idea, tested, dropped | NQ | PF 1.40 / 1.13 / 2.71 / 1.43; ES lost | Good shape, failed the gate | +$6,739 in 2021-25 at $250 risk | library-074, `research/foundry/auction` |
+| Midday NQ is choppier, not just smaller | idea, tested, dropped | NQ, n 16,510 | 2021-25 p 0.49; 2026 0.444 vs 0.470, p 0.0005 | Only true in 2026; midday is smaller, choppier is not shown |  | k-pros-04, `research/flowbase/k-pros/check.json` |
+| Low relative volume makes the next 30 minutes of NQ choppier | idea, tested, dropped | NQ, n 13,970 | efficiency 0.447 vs 0.461 in 2026, p 0.15 | Right sign but tiny and not shown in 2026; do not use as a filter |  | k-pros-03, `research/flowbase/k-pros/check.json` |
 | The first half hour predicts the last half hour | false, tested, dropped | NQ | PF 0.74-0.80, 2021-25 | Published in stocks, dead in NQ after costs | -$7k to -$12k in 2021-25 | library-069, `research/foundry/s-momentum/RESULT.md` |
 | The 15:50 imbalance window follows the day's move | false, tested, dropped | NQ | PF 0.89 / 0.75 / 0.23 / 2.14 | Loses 3 of 4 periods | -$1,929 in 2021-25 at $250 risk | library-070, `research/foundry/s-tod/RESULT.md` |
 | The lunch-range break toward the late side pays | false, tested, dropped | NQ | PF 1.30 / 0.75 / 0.61 / 1.59 | Lost both 2026 halves | +$6,431 then -$988 and -$585 | library-072, `research/foundry/s-tod/RESULT.md` |
@@ -170,10 +186,19 @@ How much to risk, and the prop firm's rules.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| A fixed 20-point NQ stop at 10:00 is only a fifth of one usual 5-minute bar | likely, we use it | NQ, n 60 | median 5-minute bar 96 points at 10:00, 35 at 14:00 (last 60 days) | Size from the stop, never the stop from the size | $250 of risk does not fit one micro at 2x range until about 11:00 | k-pros-07, `research/flowbase/k-pros/check.json` |
+| A stop one average 5-minute range away is touched by plain noise about half the time within 30 minutes | likely, we use it | NQ | 47% at 1x, 16% at 2x, 5% at 3x (2026) | Reader's stop at least 2x the current range, or pass; a wider stop alone makes no edge | 2x is $384 a micro at 10:00, $142 at 14:00 | k-pros-06, `research/flowbase/k-pros/check.json` |
 | Risking 20% of the room instead of 40% on a funded 25K earns more and dies less | likely, we use it | NQ | accounts lost per 6 months 1.21 to 0.53 (2021-25) | Already carded; the owner decides | +$29 / +$24 / +$7 a month | library-096, `research/foundry/s-size/RESULT.md` |
 | No strategy we have pays out from a fresh eval more than 16% of the time over 2021-26 | likely, we use it | NQ, n 42 | 72-89% blow up first (all years) | The money case rests on 2026 being the normal market |  | library-093, `research/foundry/s-prop/RESULT.md` |
 | The 50% best-day rule is what stalls funded accounts, not losing | likely, we use it | NQ | one 6-8R day must be doubled first | Watch the best day as closely as the floor |  | library-095, `research/foundry/s-prop/RESULT.md` |
+| At one large prop firm only a third of funded people got a payout in 2025 | likely, known from outside | general | 16.8% of evaluations passed; 33.3% of funded people paid; 0.71% of funded accounts called to live | Count evaluation fees as a cost of business; another firm than ours |  | k-pros-11, [source](https://www.topstep.com/risk-disclosure) |
+| Choose risk, then stop, then entry, then target; the entry comes third | idea, we use it | stocks | SMB Capital desk rule, 2026 | Used as the fixed order in the reader's routine |  | k-pros-25, [source](https://chatwithtraders.com/episode/331-jeff-holden) |
 | On 2026 data the two live bots reach a first payout 58-64% of the time from an eval | idea, we use it | NQ | median 30-37 trading days | Good only if the market stays like 2026 |  | library-094, `research/foundry/s-prop/RESULT.md` |
+| A stock desk risks 80, 30, 15 or 5% of the day's limit by setup grade | idea, known from outside | stocks | A+ 80%, A 30%, B 15%, C 5% | Not copied: one A+ loss nearly ends the day and grade sizing failed here before | 80% of a $500 limit is $400 on one trade | k-pros-26, [source](https://chatwithtraders.com/episode/331-jeff-holden) |
+| A loss limit that the trader can override will be overridden | idea, known from outside | ES, n 1 | $800k lost in about 4 minutes, twice, past a $100k limit | Keep limits in code, out of reach of the reader |  | k-pros-29, [source](https://chatwithtraders.com/episode/336-scott-pulcini) |
+| Raise risk only after about four steady months | idea, known from outside | stocks | SMB's own observation, no dataset shown | Use as a gate before any size increase |  | k-pros-27, [source](https://chatwithtraders.com/episode/331-jeff-holden) |
+| On a trailing drawdown trade micros until there is a buffer, then add one contract per $1,000 | idea, waits for data | NQ | one trader, unverified | Idea for the sizing model; no change made | +1 contract per $1,000 of buffer | k-pros-28, [source](https://propfirmtrader.com/podcast/trader-yush-order-flow-and-prop-firm-rules) |
+| Press harder after the day's first two breakouts paid | idea, tested, dropped | NQ, n 1,288 | +0.02 vs +0.02 (p 0.93); +0.04 vs +0.11 (p 0.60) | No support, though a small effect cannot be excluded; keep size the same after wins | -$2.11 (2021-25) and -$3.32 (2026) net a trade, 1 MNQ | k-pros-05, `research/flowbase/k-pros/check.json` |
 | A volatility gauge on size improves the paper leader | false, tested, dropped | NQ, n 457 | same trades, same money at 1-2 micros | Size is too small for it to matter | +$14,589 vs +$13,263 in 2021-25 | library-100, `research/foundry/s-vix/RESULT.md` |
 | Smaller size makes evals pass more often | false, tested, dropped | NQ | blow-ups fall, but so do passes | Keep 40% on Builder evals | -$9 to -$29 a month at 20% | library-097, `research/foundry/s-size/RESULT.md` |
 | Accounts should take turns on trades | false, tested, dropped | NQ, n 2,000 | January odds fall 36% to 82% | All accounts take the same trade |  | library-099, `research/quant/x-team/RESULT.md` |
@@ -185,6 +210,12 @@ How an AI should read, decide and pass.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| No teacher of tape, footprint or DOM trading we found publishes an audited list of trades | likely, we use it | general, n 11 | 0 of 11 people or firms checked | Treat every taught setup as an idea until our own data confirms it |  | k-pros-08, `research/flowbase/k-pros/RESULT.md` |
+| Order-flow pros contradict each other on break-even stops, scaling and trapped traders | likely, we use it | general | 3 direct disagreements found | Not one of those habits is a law; test before use |  | k-pros-31, [source](https://axiafutures.com/blog/stop-placement-strategies-professional-traders-use/) |
+| Best public proof: Fabio Valentini, NQ, took four podium quarters in an official real-money contest | likely, known from outside | NQ, n 4 | +68.6%, +89.5%, +218.3%, +169.7% in a quarter | Shows it can be done at high risk; no drawdowns or other quarters shown, so not a track record |  | k-pros-09, [source](https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings) |
+| Write down before the entry which events are a reason to exit and which are not | idea, we use it | general | Axia desk rule, no number | No list means no trade in the routine |  | k-pros-30, [source](https://axiafutures.com/blog/how-to-build-exit-trading-strategy/) |
+| Of about 45 setups told in 174 podcast episodes, only 17 were clear enough to code | idea, known from outside | general, n 45 | 21 drawn by eye, 8 need order book data, 17 codable | If a stranger could not place the same entry it cannot be tested; how the 17 did is paywalled, not read |  | k-pros-12, [source](https://whatworksintrading.substack.com/p/i-turned-174-episodes-of-a-trading) |
+| If nothing follows through in the first 3 or 4 tries, stop for the day | idea, known from outside | general | one Treasury trader | Used as a stop rule; our nearest test (T3) found no value in the opposite, pressing |  | k-pros-32, [source](https://www.maoxian.com/thoughts/notes-for-chat-with-traders-episode-148) |
 | Every school of tape reading agrees: pick the level first, then read the flow | idea, known from outside | general | 5 schools, no audited results from any | Flow with no level is noise: no level, no trade |  | library-108, `research/discretion/d-flow/SOURCES.md` |
 | Footprint thresholds (300%, 3 stacked, 9 lots) are habits, not research | idea, known from outside | general | no published test found | Never tune around them |  | library-109, `research/discretion/d-flow/SOURCES.md` |
 | When Claude is surest, it is right more often | idea, waits for data | NQ, n 32 | +0.44R at confidence 4 (32 trades) | Not planned beforehand: only a question for the next exam |  | library-103, `research/quant/x-blind/RESULT.md` |
@@ -201,6 +232,7 @@ Releases, the Fed, earnings.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| After an 8:30 release a pro waits out the first one or two minutes | idea, known from outside | general | one trader, Treasuries | Reader makes no read for 2 minutes after a release |  | k-pros-22, [source](https://www.maoxian.com/thoughts/notes-for-chat-with-traders-episode-148) |
 | CPI and jobs-day moves go on in the afternoon | idea, tested, dropped | NQ | PF 1.29 / 3.04 / 1.39 / 1.09, 0.23 trades a week | Positive everywhere but too rare to tell from luck |  | library-113, `docs/TESTED_AND_REJECTED.md` |
 | Trading the 08:30 release-hour range break pays | false, tested, dropped | NQ | PF 1.12 / 0.53 / 1.12 / 1.51 | Closed | -$175 a month in 2026 H1 | library-110, `research/foundry/s-events/RESULT.md` |
 | The 10:00 ISM range break pays | false, tested, dropped | NQ | PF 0.92 / 1.11 / 2.30 / 4.31 | 2021-25 flat, ES lost | +$1 a month in 2021-25 | library-111, `research/foundry/s-events/RESULT.md` |
@@ -236,4 +268,4 @@ What was tested before, so it is not tested twice.
 
 ## Lanes in this build
 
-library (127)
+k-pros (32), library (127)
