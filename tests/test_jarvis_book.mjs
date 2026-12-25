@@ -1,0 +1,82 @@
+// JARVIS BOOK (tools/web_public/jarvis/book.js, docs/JARVIS_BOOK_BRIEF.md lane A): the shape, the truth and the privacy of every line. Node, no browser.
+//   node tests/test_jarvis_book.mjs [--dump [id regex]] [--area name]        (from the repo root)
+// Truth, two ways: (1) every number in a `say` is a number in a file its area read, or a result of calc(); every calc() is done again here from its inputs, and the
+// inputs must come from the files too; (2) the money lines are worked out again from the raw files, without the book's code.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+process.env.TZ = 'America/New_York';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), WEB = path.join(REPO, 'tools', 'web_public'), JV = path.join(WEB, 'jarvis'), arg = process.argv.slice(2);
+let pass = 0, fail = 0;
+const ok = (c, name, d) => { if (c) { pass++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name + (d === undefined ? '' : '  -> ' + (typeof d === 'string' ? d : JSON.stringify(d)).slice(0, 1500))); } };
+const imp = (f) => import(pathToFileURL(path.join(JV, f)).href), read = (p) => { try { return fs.readFileSync(path.join(WEB, p), 'utf8'); } catch (_) { return null; } }, J = (p) => { const t = read(p); return t ? JSON.parse(t) : null; };
+const { createReachPack } = await imp('reach.js'), { createBook, ACCT } = await imp('book.js'), { createNow, oddsOf } = await imp('now.js'), { RAPID25 } = await imp('reach-facts.js');
+const BOARD = J('board/board.json'), NOW = BOARD.t * 1000 + 6 * 3600e3, D = (k) => new Date(NOW + k * 864e5).toISOString().slice(0, 10);
+const store = (o) => ({ getItem: (k) => (k in o ? JSON.stringify(o[k]) : null), setItem() { throw new Error('the book wrote to the phone'); }, removeItem() { throw new Error('the book wrote to the phone'); } });
+const mk = (get, storage, live) => { const N = createNow({ get, now: () => NOW, live: () => live || null, storage: storage || store({}) }); return createBook({ get, world: () => N.world(), oddsOf, RAPID25, storage: storage || store({}) }); };
+const get = async (p) => J(p), B = mk(get), t0 = performance.now(), L = await B.lines(NOW), ms = performance.now() - t0, M = B.log(), by = new Map(L.map((l) => [l.id, l]));
+const count = {}; L.forEach((l) => { count[l.area] = (count[l.area] || 0) + 1; });
+if (arg.includes('--dump')) { const rx = new RegExp(arg[arg.indexOf('--dump') + 1] || '.'); L.filter((l) => rx.test(l.id)).forEach((l) => console.log(`${l.id}  [${[l.topic, ...(l.also || [])].join(' | ')}]${l.pol ? ' ' + l.pol : ''}\n    ${l.say}`)); }
+console.log(`BOOK: ${L.length} lines, ${new Set(L.map((l) => l.topic)).size} topics, ${ms.toFixed(0)} ms, ${(JSON.stringify(L).length / 1024).toFixed(0)} KB · ${Object.entries(count).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+
+/* ---------------------------------------------------------------- the shape */
+const PAGES = createReachPack({ getJSON: get, getText: async (p) => read(p), storage: store({}), live: () => null, now: () => NOW }).PAGES, pid = new Set((Array.isArray(PAGES) ? PAGES : Object.values(PAGES)).map((p) => p.id || p));
+const KEYS = new Set(['id', 'topic', 'also', 'say', 'acct', 'day', 'week', 'month', 'pol', 'area', 'page', 'private']), POL = new Set(['pass', 'lose', 'up', 'down', 'min', 'max']);
+const none = (name, f, show) => { const x = L.filter(f); ok(!x.length, name, x.slice(0, 5).map(show || ((l) => `${l.id}: ${l.say}`))); };
+ok(!M.errors.length, 'BUILD: no area broke', M.errors); ok(by.size === L.length, 'SHAPE: every id once');
+none('SHAPE: only the keys of the contract', (l) => Object.keys(l).some((k) => !KEYS.has(k)), (l) => [l.id, Object.keys(l)]);
+none('SHAPE: topic, say, area and page on every line', (l) => !['id', 'topic', 'say', 'area', 'page'].every((k) => typeof l[k] === 'string' && l[k].length > 1));
+none('PAGE: every page exists in reach.js', (l) => !pid.has(l.page), (l) => [l.id, l.page]);
+none('SLOTS: acct, day, week, month and pol are valid', (l) => (l.acct && !ACCT[l.acct]) || (l.day && !/^\d{4}-\d\d-\d\d$/.test(l.day)) || (l.week && (!/^\d{4}-\d\d-\d\d$/.test(l.week) || new Date(l.week + 'T12:00:00Z').getUTCDay() !== 1)) || (l.month && !/^\d{4}-\d\d$/.test(l.month)) || (l.pol && !POL.has(l.pol)), (l) => l);
+none('ALSO: 1 to 4 other wordings, none empty, none the topic', (l) => l.also && (!Array.isArray(l.also) || !l.also.length || l.also.length > 4 || l.also.some((a) => !a || a === l.topic)), (l) => l);
+none('SAY: whole sentences, no junk', (l) => !/[.!?)]$/.test(l.say) || /undefined|NaN|\bnull\b|\[object|Infinity|\$-|--|\$\$| {2}|\.\.(?!\.)|[\u2013\u2014]/.test(l.say) || !/^[A-Z0-9"$+-]/.test(l.say));
+none('SAY: 600 characters at the most', (l) => l.say.length > 600, (l) => [l.id, l.say.length]);
+/* a topic may not carry a number that changes; names of accounts, plans, maturities and rules may */
+const NAMES = /\b(25K|50K|#\d|\$\d[\d,]*|\d+[- ](year|month|day|hour|minute|point|session)s?|S&P 500|2 a\.m|1099|10-Q|24\/7|VIX\d\w|3D|\d+% )/gi;
+none('TOPIC: no date and no changing number', (l) => [l.topic, ...(l.also || [])].some((t) => /\b(20\d\d-\d\d|(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d)/.test(t) || /\d\.\d/.test(t.replace(NAMES, ''))), (l) => [l.id, l.topic]);
+{ const seen = new Map(), dup = []; for (const l of L) { const k = [l.topic, l.acct, l.day, l.week, l.month, l.pol].join('|'); if (seen.has(k)) dup.push([seen.get(k), l.id]); else seen.set(k, l.id); } ok(!dup.length, 'TOPIC: two lines never share a topic and all their slots', dup.slice(0, 6)); }
+
+/* ---------------------------------------------------------------- the subject is in the sentence */
+const pretty = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(d + 'T12:00:00Z'));
+none('SUBJECT: a line of an account names the account', (l) => l.acct && !l.say.includes(ACCT[l.acct]) && !(l.acct === 'atlas' && /ATLAS/.test(l.say)) && !(l.area === 'payouts' && /Builder (25|50)K/.test(l.say)));
+none('SUBJECT: a line of a day names the day', (l) => l.day && !l.say.includes(pretty(l.day)));
+none('SUBJECT: a line of a week names its Monday', (l) => l.week && !l.say.includes(pretty(l.week)));
+none('SUBJECT: a line of a month names the month', (l) => l.month && !l.say.includes(new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long' }).format(new Date(l.month + '-15T12:00:00Z'))));
+
+/* ---------------------------------------------------------------- every number comes from the files */
+const R = (v, d) => Number(Math.round(Math.abs(v) * 10 ** d + 1e-7) / 10 ** d), nums = (s) => (String(s).match(/\d[\d,]*(?:\.\d+)?/g) || []).map((x) => +x.replace(/,/g, '')).filter(Number.isFinite);
+const setOf = (v, S) => { if (typeof v === 'number') { for (let d = 0; d < 5; d++) { S.add(R(v, d)); S.add(R(v * 100, Math.min(d, 2))); } } else if (typeof v === 'string') nums(v).forEach((x) => { for (let d = 0; d < 3; d++) S.add(R(x, d)); }); else if (v && typeof v === 'object') for (const k of Object.keys(v)) { if (/\d/.test(k)) setOf(k, S); setOf(v[k], S); } return S; };
+const OP = { sum: (a) => a.reduce((x, y) => x + y, 0), sub: (a) => a[0] - a[1], mul: (a) => a.reduce((x, y) => x * y, 1), div: (a) => a[0] / a[1], min: (a) => Math.min(...a), max: (a) => Math.max(...a), mean: (a) => a.reduce((x, y) => x + y, 0) / a.length, abs: (a) => Math.abs(a[0]), count: (a) => a[0], days: (a) => Math.round((Date.parse(a[1] + 'T12:00:00Z') - Date.parse(a[0] + 'T12:00:00Z')) / 864e5) };
+const wrong = M.log.filter((x) => !(Math.abs(OP[x.op](x.a) - x.v) < 1e-6)); ok(!wrong.length && M.log.length > 100, `MATHS: all ${M.log.length} calculations are right when done again`, wrong.slice(0, 5));
+const FS = {}, ALL = new Set(); for (const [a, l] of Object.entries(M.files)) { const S = new Set(); l.forEach((p) => setOf(J(p), S)); FS[a] = S; S.forEach((x) => ALL.add(x)); } setOf(RAPID25, ALL);
+const made = new Set(); M.log.forEach((x) => setOf(x.v, made)); const near = (S, v0) => { const v = Math.abs(v0); return [0, 1, 2, 3].some((d) => S.has(R(v, d)) && Math.abs(R(v, d) - v) < 1e-9); };
+const orphan = M.log.filter((x) => !['count', 'days'].includes(x.op)).flatMap((x) => x.a.filter((v) => !near(ALL, v) && !made.has(R(v, 4)) && ![1, 100, 25000, 50000].includes(Math.abs(v))).map((v) => [x.op, v])); ok(!orphan.length, 'MATHS: every input is a number of a file or an earlier result', orphan.slice(0, 8));
+/* names, dates and clock times are not amounts */
+const bare = (s) => s.replace(/\b(Builder|Rapid EOD|Zlarior|ATLAS|Rapid|a|the) (25|50)K\b/g, ' ').replace(/\b(25|50)K\b/g, ' ').replace(/#\d+/g, ' ').replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(, \d{4})?/g, ' ').replace(/\b(19|20)\d\d(-\d\d)?\b/g, ' ').replace(/\d{1,2}:\d\d( [AP]M)?/g, ' ').replace(/in 100\b/g, ' ');
+const bad = []; let seenN = 0; for (const l of L.filter((x) => !x.private)) for (const v of nums(bare(l.say))) { seenN++; if (!near(FS[l.area], v) && !near(made, v) && !near(setOf(RAPID25, new Set()), v)) bad.push([l.id, v, l.say.slice(0, 160)]); }
+ok(!bad.length, `NUMBERS: all ${seenN} numbers are in a file the area read, or worked out from one`, bad.slice(0, 8));
+
+/* ---------------------------------------------------------------- the money lines, worked out again from the raw files */
+const has = (id, ...w) => { const l = by.get(id); ok(l && w.every((x) => l.say.includes(x)), `FACT ${id}: ${w.join(' · ')}`, l ? l.say : 'no such line'); };
+const usd = (v, s) => `${v < 0 ? '-' : s ? '+' : ''}$${Math.round(Math.abs(v)).toLocaleString('en-US')}`, c2 = (v, s) => { const a = Math.round(Math.abs(v) * 100) / 100; return `${v < 0 ? '-' : s ? '+' : ''}$${a % 1 ? a.toLocaleString('en-US', { minimumFractionDigits: 2 }) : a.toLocaleString('en-US')}`; };
+const add = (l) => l.reduce((a, b) => a + b, 0), A = BOARD.accounts.filter((a) => ACCT[a.key]), EV = A.filter((a) => a.stage === 'eval'), RU = J('ledger/rules.json'), startOf = (a) => (/50K/.test(a.plan) ? 50000 : 25000);
+for (const a of A) { const f = a.stage === 'funded', up = a.balance - startOf(a);
+  has(`acct.${a.key}.balance`, f ? usd(up, true) : usd(a.balance)); has(`acct.${a.key}.since`, up < 0 ? 'down' : 'up', usd(Math.abs(up))); has(`acct.${a.key}.room`, usd(a.room)); has(`acct.${a.key}.floor`, usd(a.floor)); if (!f) has(`acct.${a.key}.to_pass`, usd(a.to_pass)); }
+has('accts.evalsgo', usd(add(EV.map((a) => a.to_pass)))); has('accts.roomsum', usd(add(A.map((a) => a.room))));
+{ const l = A.slice().sort((x, y) => x.room - y.room), g = EV.slice().sort((x, y) => x.to_pass - y.to_pass); ok(by.get('accts.leastroom').acct === l[0].key && by.get('accts.closest').acct === g[0].key && by.get('accts.farthest').acct === g[g.length - 1].key, 'FACT which account: least room, closest and farthest'); }
+for (const p of ['builder_25k', 'builder_50k']) { const y = RU.plans[p].payout, t = J('business/plan.json').tax; has(`pay.${p}.firstat`, usd(y.buffer + y.min)); has(`pay.${p}.minnet`, usd(y.min * y.split), usd(y.min * y.split * (1 - t))); has(`pay.${p}.maxnet`, usd(y.max * y.split), usd(y.max * y.split * (1 - t))); has(`pay.${p}.count`, `${y.max_payouts} payouts`); }
+{ const a = A.find((x) => x.stage === 'funded'), y = RU.plans.builder_25k.payout, up = a.balance - 25000; has('pay.atlas.togo', usd(y.buffer + y.min - up)); has('pay.atlas.tofull', usd(y.buffer + y.max - up)); }
+{ const WR = J('nq/week_review.json'), TL = J('trading/trades.json').trades.filter((t) => t.src === 'live'); for (const w of WR.weeks) { has(`week.${w.key}.usd`, c2(Math.abs(w.totals.usd)), `${w.totals.n} live trade`); for (const d of w.days) if (d.traded) has(`day.${d.d}.usd`, c2(Math.abs(d.usd))); }
+  for (const m of new Set(TL.map((t) => t.day.slice(0, 7)))) { const l = TL.filter((t) => t.day.startsWith(m)); has(`month.${m}.usd`, c2(Math.abs(add(l.map((t) => t.usd)))), `${l.length} trade`); } }
+{ const O = J('business/atlas_only.json').rows; for (const [n, k] of [['ATLAS funded', 'atlas'], ['Zlarior B50', 'zlarior'], ['Rapid EOD 25K', 'rapid1'], ['Rapid EOD 25K #2', 'rapid2'], ['Zlarior 25K #2', 'fresh25']]) has(`six.${k}.lost`, `${Math.round(O.H2.accounts[n].lost_6m)} in 100`, `${Math.round(O.REF.accounts[n].lost_6m)} in 100`); }
+
+/* ---------------------------------------------------------------- privacy, hard lines, a broken phone */
+const PUB = L.filter((l) => !l.private).map((l) => `${l.topic} ${l.say}`).join('\n');
+ok(!new RegExp('bl' + 'itz', 'i').test(PUB), 'HARD LINE: never the hidden bot'); ok(!/START_BOT|GO_LIVE|your phrase|the live phrase/i.test(PUB), 'HARD LINE: no start file, no phrase');
+ok(!/\b[\w.+-]+@[\w-]+\.\w+|\(\d{3}\) ?\d{3}-\d{4}|\b\d{3}-\d{3}-\d{4}\b|MFFU(EV|SF)\w*\d{4}|gsk_|sk-/i.test(PUB), 'PRIVACY: no mail address, phone number, account id or key');
+{ const E = mk(async () => null), l = await E.lines(NOW); ok(!l.some((x) => !x.private), 'NO FILES: no line, no crash', l.slice(0, 2)); }
+{ const o = async (p) => (/board|goals|week_review|trades/.test(p) ? null : J(p)), l = await mk(o).lines(NOW); ok(l.length > 20 && !l.some((x) => /undefined|NaN|\$-/.test(x.say)), `HALF THE FILES: ${l.length} lines, none broken`); }
+{ const l = await mk(async (p) => { const t = J(p); return t && !Array.isArray(t) ? Object.fromEntries(Object.keys(t).map((k) => [k, null])) : t; }).lines(NOW); ok(!l.some((x) => /undefined|NaN|\bnull\b/.test(x.say)), 'EMPTY FILES: nothing made up', l.slice(0, 2)); }
+const code = read('jarvis/book.js'); ok(!/\(\?<[=!]/.test(code), 'CODE: no regex lookbehind (iPhone Safari 16)'); ok(!/\b(document|XMLHttpRequest|innerHTML|setItem)\b|fetch\(/.test(code), 'CODE: no page, no request, no write'); ok(!/https?:\/\//.test(code), 'CODE: no outside host');
+console.log(`\n${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);
