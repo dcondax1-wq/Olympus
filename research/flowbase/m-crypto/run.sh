@@ -18,4 +18,4 @@ python3 -c "
 import pandas as pd
 for d in pd.bdate_range('2023-05-16','2024-03-30'):
   for c in ('BTCUSDT','ETHUSDT'): print(c,d.date())" | xargs -P 5 -L1 ./fetch_book.sh || true
-python3 -X utf8 lab.py all; python3 -X utf8 stats.py; python3 -X utf8 control.py run; python3 -X utf8 control.py show; python3 -X utf8 calib.py; python3 -X utf8 power.py
+python3 -X utf8 repair.py; python3 -X utf8 lab.py all; python3 -X utf8 stats.py; python3 -X utf8 control.py run; python3 -X utf8 control.py show; python3 -X utf8 calib.py; python3 -X utf8 power.py; python3 -X utf8 finish.py; python3 -X utf8 findings.py

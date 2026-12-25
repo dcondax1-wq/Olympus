@@ -74,3 +74,9 @@ S10, D04 and D08 passed every registered check. Before anyone believes it, for e
 2. **One minute late**: same stop price, entry one minute later.
 3. **Three eras**: 2020-22, 2023-24, 2025-26.
 Data repair logged here: Binance's files for 2022-09-12/13 repeat rows (BTC x2, ETH x4); repeated trade ids are now skipped and 2022 was rerun before the main table.
+
+## Addendum D (2026-12-25 20:15 UTC, after the first main table): missing days
+Correction to addendum B: "no missing volume" was WRONG. It compared only minutes that exist. Binance's monthly files miss whole days (list in repair.json), pointed out by
+lane m-learn via the captain. They were rebuilt from Binance's daily files, and 2020-2022 rerun. No rule changed.
+"At most 5 for the NQ year" (asked by the captain after our first table was out, so this line is NOT blind): a rule is picked only if its class here is REAL or REAL and PAYS
+and its price-twin control is above zero with p < 0.05; order = rank. Both conditions were written before their own run (classes: before any run; twins: addendum C).
