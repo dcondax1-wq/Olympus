@@ -233,7 +233,7 @@ function sheet(id, c) {
   const add = (t, rows) => { rows = rows.filter(Boolean); if (rows.length) out.push([t, rows]); };
   if (id === 'today') {
     let pr = []; try { pr = m && REN().priorities ? REN().priorities(m) : []; } catch (e) { pr = []; }
-    add('Needs you', pr.slice(0, 3).map((p) => [p.text, p.due === 'Keep-alive on' ? 'Needs the bot on' : p.due, null, p.href]).concat(c.tasks.slice(0, 3).map((t) => [String(t.text), 'Your task', null, 'planner.html#daily'])));
+    add('Needs you', pr.slice(0, 3).map((p) => [m.k7 && /^7-day rule/.test(p.text) ? `${n1(m.k7.due || m.k7.n, 'account')} need${(m.k7.due || m.k7.n) === 1 ? 's' : ''} a trade by ${day3(m.k7.hard)}` : p.text, p.due === 'Keep-alive on' ? 'Needs the bot on' : p.due, null, p.href]).concat(c.tasks.slice(0, 3).map((t) => [String(t.text), 'Your task', null, 'planner.html#daily'])));
     add('Coming up', ((m && m.events) || []).slice(0, 4).map((e) => { const v = evOf(e); return [v.t, v.s, v.d, e.kind === 'news' ? 'hubs/calendar.html' : 'mffu.html', v.at]; }));
   }
   if (id === 'trading') add('Accounts', ((m && m.accounts) || []).map((a) => [a.name, `${num(a.room) != null ? $0(a.room) + ' above its floor' : 'Room not reported'}${a.asOf ? ', ' + a.asOf + ' report' : ''}`, num(a.toGo) == null ? '-' : a.toGo <= 0 ? 'Reached' : $0(a.toGo), 'mffu.html', a.goalWord, num(a.goal) && num(a.profit) != null ? Math.max(0, Math.min(1, a.profit / a.goal)) : null]));
