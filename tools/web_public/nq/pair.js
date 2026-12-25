@@ -9,7 +9,7 @@
   var stream = null, timer = 0, feed = null, link = '';
   function say(t) { $('say').textContent = t || ''; }
   function step(id) { ['ask', 'cam', 'safari', 'swapbox', 'done'].forEach(function (k) { $(k).hidden = k !== id; }); $('main').setAttribute('data-step', id); if (id === 'done') $('price').after($('say')); else $('main').appendChild($('say')); if (id !== 'cam') camOff(); }
-  function name(u) { return u.replace('https://', ''); }
+  function name(u) { return u.slice(8); }          // without the https part
   function take(text) {
     var u = C.parsePair(text), had = C.readPair();
     if (u && had && u !== had) { swap(had, u); return true; }       // another PC than the saved one: his tap decides, never the link
