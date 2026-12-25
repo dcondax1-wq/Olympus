@@ -17,7 +17,7 @@
  * says 'In'. The price and the ridge of light are trading-hero.js; the 7-day clocks and the account lines trading-lanes.js. */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=7';
 import { pauseOf } from './nqline.js?v=2';
-import { drawHero, wireRidge } from './trading-hero.js?v=1';
+import { drawHero, wireRidge } from './trading-hero.js?v=2';
 import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=1';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];

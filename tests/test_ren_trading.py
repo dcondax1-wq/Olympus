@@ -52,6 +52,8 @@ def read(rel):
 def static():
     h, js, css, tab = read("trading.html"), read("twowords.js"), read("trading.css"), read("_tabbar.html")
     hero, lanes, nql = read("trading-hero.js"), read("trading-lanes.js"), read("nqline.js")
+    check("a. speed: the ridge is drawn once and then only moved (no draw() for the kit's every-frame loop, the picture decoded off the main thread, the work in slices)",
+          "HSK().view(el, { still:" in hero and "draw }" not in hero and "createImageBitmap(b)" in hero and "function sliced(" in hero and "clipPath" not in hero, "trading-hero.js")
     check("a. trading.html: data-ag-nonav, data-hs=trading, charset, viewport-fit=cover, base.css then hs.css then trading.css?v=, names.js + hs.js + ren-live.js (module) + twowords.js?v= (module), early draw",
           re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and "data-ren-early" in h
           and 0 < h.find('href="base.css"') < h.find('href="hs.css?v=') < h.find('href="trading.css?v=') and 'data-hs="trading"' in h and h.find('<script src="names.js">') < h.find('<script src="hs.js?v=') < h.find('<script type="module" src="ren-live.js">')
