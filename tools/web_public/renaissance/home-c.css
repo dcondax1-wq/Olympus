@@ -71,3 +71,11 @@ html[data-hs][data-scheme="light"] .hc-hero { border-radius: 0 0 28px 28px; } ht
 @media (max-height: 740px) { .hc-hero { height: 454px; } .hc .hs-next { margin-top: 8px; } }
 @media (max-width: 359px) { .hc-dock { grid-template-columns: 1fr; } }
 .hc .hs-next[data-tone="bad"] { background: var(--hs-bad); color: #1F0000; } html[data-scheme="light"] .hc .hs-next[data-tone="bad"] { color: #FFF; }
+
+/* the opening film's last frame IS this picture, 443 of its 2348 lines further down: it starts exactly there, then glides up as the film fades,
+   and the words arrive with it. No film = nothing moves. */
+.hc-hero .hs-view { transition: transform .8s .36s var(--hs-ease); } .hc-marks, .hc .hc-far, .hc-hero .hs-say { transition: opacity .5s .7s; }
+html.forge-on .hc-hero .hs-view { transform: translateY(18.87vh); transform: translateY(18.87lvh); transition: none; }
+.hc-hero .hs-view::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 20lvh; background: url(assets/hs-home-c-sky.webp?v=1) 50% 100% / 100% auto no-repeat; }   /* the sky above it while it glides */
+html.forge-on .hc :is(.hc-marks, .hc-far, .hs-say) { opacity: 0; transition: none; }
+html[data-hs][data-scheme="light"] .hc-hero::after { display: block; }   /* the words need it over this bright picture; it ends inside the rounded cut */

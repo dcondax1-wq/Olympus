@@ -115,7 +115,7 @@ const PLACES = [
   ['personal', 'Personal', 'personal.html', () => { const p = P(), s = (Array.isArray(p.shifts) ? p.shifts : []).find((o) => o && o.e > Date.now()); return s ? (s.s <= Date.now() ? 'On shift until ' + hm(s.e) : 'Work ' + when({ t: s.s }, Date.now())) : p.bills7 ? plural(p.bills7, 'bill') + ' this week' : p.any ? 'All clear' : 'Add your schedule'; }],
   ['chart', 'NQ chart', '../nq/terminal.html', () => { const q = M && M.nq && num(M.nq.price); return q != null ? q.toLocaleString('en-US', { maximumFractionDigits: 2 }) + old(M.nq.lastT || M.pc.heardT) : 'Candles, footprint, tape'; }],
 ];
-const PICS = new Set(['trading', 'data', 'jarvis', 'planner', 'money']), spots = {};
+const PICS = new Set(['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal']), spots = {};
 function drawDock() {
   const box = $('#dock');
   for (const [id, name, href, fact] of PLACES) {

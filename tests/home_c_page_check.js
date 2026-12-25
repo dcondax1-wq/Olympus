@@ -78,8 +78,10 @@ async function still(br) {
 }
 async function film(br) {
   const { c, p, errs } = await open(br, { url: URL0.replace('intro=0', 'intro=1&reel=0') }), up = await p.evaluate(() => !document.getElementById('forge').hidden);
+  const at = () => p.evaluate(() => { const v = document.querySelector('#view'); return new DOMMatrix(getComputedStyle(v).transform).m42 / innerHeight; }), y0 = await at();   /* 443 of the film's 2348 lines */
   for (let i = 0; i < 3; i++) { await p.mouse.click(200, 400); await p.waitForTimeout(120); }
-  const gone = await p.waitForFunction(() => document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on'), null, NEAR).then(() => true, () => false); await p.waitForTimeout(800);
+  const gone = await p.waitForFunction(() => document.getElementById('forge').hidden && !document.documentElement.classList.contains('forge-on'), null, NEAR).then(() => true, () => false); await p.waitForTimeout(1500);
+  check('the picture waits where the film ends, then glides to its place', Math.abs(y0 - 443 / 2348) < .002 && Math.abs(await at()) < .001, [y0, await at()]);
   check('the opening film covers the page, then leaves it at the top with the loop running', up && gone && /home-c/.test(p.url()) && !errs.length && await p.evaluate(() => scrollY === 0 && !document.querySelector('#view video').paused), [up, gone, p.url(), errs.slice(0, 2)]); await c.close();
 }
 (async () => {
