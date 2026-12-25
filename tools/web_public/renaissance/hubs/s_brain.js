@@ -10,7 +10,7 @@
  * team wave 12-25 (t-hubs-a): photographed, not drawn: five sheets of gas and dust give the disc thickness (the arms are the notes' own three
  * spirals, dust lanes on their inner edge), the core is a warm bulge that no longer burns out, stars are small and sharp. Sparks removed. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { bake, filmed, sheet } from './filmkit.js?v=1';
+import { bake, filmed, sheet } from './filmkit.js?v=2';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,
@@ -48,9 +48,9 @@ const hub = {
   one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
     sheet(hub.full(data));
     const c = data.rj && data.rj.counts; if (!c) return H.int(data.keep.length) + ' linked notes hold what Olympus has learned about NQ.';
-    // 'kept' also marks write-ups about tests that failed, so it is never called "passed the proof" (captain, 12-25)
-    const n = (c.kept || 0) + (c.rejected || 0) + (c.testing || 0) + (c.note || 0);
-    return H.int(n) + ' research write-ups about NQ: ' + H.int(c.rejected || 0) + ' ideas rejected, ' + H.int(c.testing || 0) + ' still being tested. The rest are rules, findings and notes.';
+    /* counts are write-ups, not ideas, and 'kept' ones are not all wins: never say that many ideas passed */
+    const n = ['kept', 'testing', 'rejected', 'note'].reduce((a, k) => a + (c[k] || 0), 0);
+    return H.int(n) + ' research write-ups on NQ: ' + H.int(c.rejected || 0) + ' reject an idea and ' + H.int(c.testing || 0) + ' are still being tested.';
   },
   async data() {
     const g = await json('../kgraph.json');

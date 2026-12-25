@@ -9,7 +9,7 @@
  * team wave 12-25 (t-hubs-a): the storm is a real volume now: light is marched through 3D cloud inside the glass (its own shadow, a silver
  * edge toward the moon, lightning from within), the glass bends the room's light, and the orb stands on black wet stone that mirrors it. */
 import { boot, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, WVERT, lines, segs, filmed, sheet } from './filmkit.js?v=1';
+import { GLSL, NOISE, noiseTile, WVERT, lines, segs, filmed, sheet } from './filmkit.js?v=2';
 
 /* ---- day-1220: the sheet's extras (vol.json). Text only: every value goes in with textContent / SVG attributes. */
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');   // hub JS carries no literal web address (tests.test_data_hubs)
@@ -145,13 +145,13 @@ const hub = {
     const R = 2.75;
 
     /* the room: black, a cold breath of light low down */
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.ShaderMaterial({
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 24, 96), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
-      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: GLSL + 'varying vec3 vD; void main(){ float y = normalize(vD).y; vec3 c = vec3(.0022,.0055,.013) * exp(-abs(y) * 5.) + vec3(.0002,.0004,.001); gl_FragColor = vec4(film(c), 1.); }',
+      vertexShader: GLSL.replace(/ \+ \(h21\(gl_FragCoord[^;]*;/, ';') + 'varying vec3 vC; void main(){ float y = normalize(position).y; vC = film(vec3(.0022,.0055,.013) * exp(-abs(y) * 5.) + vec3(.0002,.0004,.001)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'varying vec3 vC; void main(){ gl_FragColor = vec4(vC + (fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) - .5) / 255., 1.); }',
     })));
 
-    /* the orb: one shader for the glass and the weather in it. 22 steps of cloud, each lit by the moon through the cloud above it */
+    /* the orb: the weather is drawn once a frame into a small buffer (cloud is soft: nothing is lost), then the glass and the wet floor both look it up. 16 steps of cloud, each lit by the moon through the cloud above it */
     const FY = -3.02, cloud = cloudTexture(ctx.lite ? 32 : 48);
     const U = { uT: { value: 0 }, uS: { value: storm }, uF: { value: 0 }, uA: { value: 0 }, uFp: { value: new THREE.Vector3(0.6, 0.4, 0.2) }, uN: { value: cloud }, uNt: { value: noiseTile(ctx.renderer) } };
     const WEATHER = `precision highp sampler3D; uniform sampler3D uN; uniform float uT; uniform float uS; uniform float uF; uniform float uA; uniform vec3 uFp;
@@ -173,16 +173,33 @@ const hub = {
             c += T * k * (vec3(.62,.78,1.05) * li * ph * .85 + amb + fl); T *= 1. - k; }
           t += st; }
         return vec4(c, T); }`;
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.ShaderMaterial({
-      uniforms: U, transparent: true, depthWrite: true, vertexShader: WVERT,
-      fragmentShader: GLSL + WEATHER + `varying vec3 vW; varying vec3 vN;
-        void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW), tint = vec3(.45,.68,1.); float nv = max(dot(n, V), 0.), fr = .04 + .96 * pow(1. - nv, 5.);
-          vec3 rd = refract(-V, n, 1. / 1.10);                                                       /* thick glass bends the view a little */
-          vec4 w = weather(vW, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 14 : 22});
-          vec3 bk = studio(refract(rd, -n, 1.1) + rd * .5, tint, .5) * .05 + vec3(.0015,.004,.010);
-          vec3 col = w.rgb + bk * w.a; float gone = w.a;
-          vec3 rf = reflect(-V, n); float win = smoothstep(.955, .985, dot(rf, normalize(vec3(-.55,.72,.42)))) * (.55 + .45 * smoothstep(-.1, .1, rf.x + .55 + (rf.y - .72) * .4)); col += vec3(.8,.9,1.) * win * .10 + studio(rf, tint, .3) * fr * .8; col += tint * pow(1. - nv, 3.2) * (.10 + uF * .5);
-          float rimD = smoothstep(.0, .16, nv); col *= mix(.35, 1., rimD); col += tint * smoothstep(.12, .0, nv) * .35;      /* the dark band and bright lip of real glass */
+    const CB = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }), cs = new THREE.Scene(), VPM = { value: new THREE.Matrix4() }, UB = { ...U, uW: { value: CB.texture }, uVP: VPM, uCut: { value: 0 }, uCutF: { value: 0 } };
+    const LOOK = 'uniform sampler2D uW; uniform mat4 uVP; vec4 seen(vec3 q){ vec4 c = uVP * vec4(q, 1.); return texture2D(uW, c.xy / c.w * .5 + .5); }\n';
+    cs.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.03, 32, 20), new THREE.ShaderMaterial({ uniforms: U, vertexShader: WVERT, blending: THREE.NoBlending, depthTest: false,
+      fragmentShader: GLSL + WEATHER + `varying vec3 vW;
+        void main(){ vec3 d = normalize(vW - cameraPosition); vec2 h = ball(vW, d, R); vec3 q = vW + d * max(h.x, 0.); vec3 rd = refract(d, normalize(q), 1. / 1.10);      /* thick glass bends the view a little */
+          gl_FragColor = weather(q, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 12 : 16}); }` })));
+    const FB = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), fs = new THREE.Scene(), FVP = { value: new THREE.Matrix4() };
+    const cc0 = new THREE.Color(); let cw = 4, ch = 4, fw = 4, fh = 4, turn = 0, fc = 0, dp = 1;
+    /* slow weather: a new cloud every third frame, the floor on the next, then a free one; each lookup keeps the view it was drawn with, so neither lags the orb */
+    scene.onBeforeRender = (r, sc0, cam) => { const was = r.getRenderTarget(), a0 = r.getClearAlpha(), all = ctx.still || CB.width !== cw || CB.height !== ch, ph = turn++ % 3; r.getClearColor(cc0);
+      const shot = (rt, w, h, sn, m, a) => { if (rt.width !== w || rt.height !== h) rt.setSize(w, h); m.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); r.setRenderTarget(rt); r.setClearColor(0x000000, a); r.clear(); r.render(sn, cam); };
+      if (all || ph === 0 || U.uF.value > 0.02) shot(CB, cw, ch, cs, VPM, 1);
+      if (all || ph === 1 || U.uF.value > 0.02) shot(FB, fw, fh, fs, FVP, 0);
+      r.setRenderTarget(was); r.setClearColor(cc0, a0); };
+    /* the glass: the soft room in it is worked out at the corners of a fine mesh; the window, the rim and the weather stay per pixel */
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(R, 72, 48), new THREE.ShaderMaterial({
+      uniforms: UB, transparent: true, depthWrite: true,
+      vertexShader: GLSL.replace(/ \+ \(h21\(gl_FragCoord[^;]*;/, ';') + `varying vec3 vW; varying vec3 vR; varying vec3 vBk; varying vec3 vRm; varying float vNv;
+        void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec3 n = normalize(mat3(modelMatrix) * normal), V = normalize(cameraPosition - vW), tint = vec3(.45,.68,1.); float nv = dot(n, V), f = max(nv, 0.); vNv = nv;
+          vec3 rd = refract(-V, n, 1. / 1.10); vR = reflect(-V, n);                                 /* thick glass bends the view a little */
+          vBk = studio(refract(rd, -n, 1.1) + rd * .5, tint, .5) * .05 + vec3(.0015,.004,.010); vRm = studio(vR, tint, .3) * (.04 + .96 * pow(1. - f, 5.)) * .8;
+          gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: GLSL + LOOK + `uniform float uA; uniform float uF; varying vec3 vW; varying vec3 vR; varying vec3 vBk; varying vec3 vRm; varying float vNv;
+        void main(){ float nv = max(vNv, 0.), e = 1. - nv, e3 = e * e * e; vec4 w = seen(vW);
+          float win = smoothstep(.955, .985, dot(vR, vec3(-.5506,.7207,.4204))); if (win > 0.) win *= .55 + .45 * smoothstep(-.1, .1, vR.x + .55 + (vR.y - .72) * .4);
+          vec3 col = w.rgb + vBk * w.a + vec3(.08,.09,.10) * win + vRm + vec3(.45,.68,1.) * e3 * (.10 + uF * .5);
+          col = col * mix(.35, 1., smoothstep(.0, .16, nv)) + vec3(.1575,.238,.35) * smoothstep(.12, .0, nv);      /* the dark band and bright lip of real glass */
           gl_FragColor = vec4(film(col) * uA, uA * smoothstep(0., .03, nv)); }`,
     }));
     orb.renderOrder = 1; scene.add(orb);
@@ -205,7 +222,7 @@ const hub = {
       const sg = segs(fp), sc2 = new Float32Array((np - 1) * 6); for (let i = 0; i < np - 1; i++) for (let e = 0; e < 2; e++) { const k = (i + e) / (np - 1); c.copy(lo).lerp(hi, k * k).multiplyScalar(0.35 + 0.65 * k); sc2.set([c.r, c.g, c.b], 6 * i + 3 * e); }
       const m = lines(sg, sc2, label === 'VXN' ? 2.6 : 1.6, { solid: true }); m.mesh.renderOrder = 3; scene.add(m.mesh);
       const mb = lines(sg, sc2, label === 'VXN' ? 1.8 : 1.2); mb.m.depthFunc = THREE.GreaterDepth; mb.mesh.renderOrder = 2; scene.add(mb.mesh);      // the part behind the orb, seen faintly through the glass
-      const m2 = lines(sg.map((v2, i) => (i % 3 === 1 ? 2 * FY - v2 : v2)), sc2, label === 'VXN' ? 3.4 : 2.2); scene.add(m2.mesh);      // its reflection in the wet floor
+      const m2 = lines(sg.map((v2, i) => (i % 3 === 1 ? 2 * FY - v2 : v2)), sc2, label === 'VXN' ? 3.4 : 2.2); fs.add(m2.mesh);      // its reflection in the wet floor
       const bp = new Float32Array(n * 3); pts.forEach((p, i) => bp.set([p.x, p.y, p.z], 3 * i));
       const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(bp, 3));
       const bm = new THREE.PointsMaterial({ size: 0.13, map: ctx.glowTexture(64, 0.4), color: cHi, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -240,16 +257,21 @@ const hub = {
     const onPick = (it) => { if (!it) return; const i = vxn.findIndex((r) => r[0] === it.day); if (i >= 0 && sc) { sc.value(i); dayI = i; stormT = stormOf(vxn[i][1]); selHalo.position.copy(rings[1].pts[i]); } };
 
     /* the floor: black wet stone. It mirrors the orb (the same weather, fewer steps) and darkens where the glass almost touches it */
-    const fl = new THREE.Mesh(new THREE.CircleGeometry(40, 96), new THREE.ShaderMaterial({ uniforms: U, vertexShader: WVERT, transparent: true, depthWrite: false,
-      fragmentShader: GLSL + NOISE + WEATHER + `varying vec3 vW;
-        void main(){ vec3 V = normalize(cameraPosition - vW); float r = length(vW.xz); vec2 p = vW.xz;
-          float rg = nt(p * .9).r, wet = smoothstep(.35, .62, rg); vec2 g = nt(p * 2.1).gb * .18;
+    const wetM = new THREE.ShaderMaterial({ uniforms: UB, vertexShader: WVERT, blending: THREE.NoBlending, depthTest: false,
+      fragmentShader: GLSL + NOISE + WEATHER.slice(0, WEATHER.indexOf('float dens(')) + LOOK + `uniform float uCutF; varying vec3 vW;
+        void main(){ if (gl_FragCoord.y < uCutF) discard;                 /* nothing is drawn behind the sheet */
+          vec3 V = normalize(cameraPosition - vW); float r = length(vW.xz); vec2 p = vW.xz;
+          float rg = nt(p * .9).r, wet = smoothstep(.35, .62, rg); vec2 g = r < 11. ? nt(p * 2.1).gb * .18 : vec2(0.);
           vec3 n = normalize(vec3(-g.x * mix(.55, .10, wet), 1., -g.y * mix(.55, .10, wet))), rd = reflect(-V, n); float fr = .05 + .95 * pow(1. - max(dot(n, V), 0.), 4.);
           vec3 c = vec3(.0016,.0030,.0062) * (.5 + rg) * exp(-r * r / 120.); vec2 h = ball(vW, rd, R);
-          if (h.y > 0. && r < 14.) { vec3 q = vW + rd * h.x, nn = normalize(q); vec4 w = weather(vW, rd, h21(gl_FragCoord.xy), ${ctx.lite ? 6 : 8}); float nv = max(dot(nn, -rd), 0.);
+          if (h.y > 0. && r < 11.) { vec3 q = vW + rd * h.x, nn = normalize(q); vec4 w = seen(q); float nv = max(dot(nn, -rd), 0.);
             c += (w.rgb + vec3(.45,.68,1.) * pow(1. - nv, 3.) * .3) * (fr * 1.3 + .10) * mix(.45, 1., wet); }
           c += vec3(.30,.5,.9) * exp(-r * r / 6.) * (.012 + uF * .5); c *= 1. - .75 * exp(-r * r / .9);
-          gl_FragColor = vec4(film(c), uA * smoothstep(38., 12., r)); }` }));
+          gl_FragColor = vec4(film(c), uA * smoothstep(38., 12., r)); }` });
+    /* the floor is soft too: painted into its own small buffer on the frames between the clouds', then laid on the ground */
+    const wet = new THREE.Mesh(new THREE.CircleGeometry(40, 48), wetM); wet.rotation.x = -Math.PI / 2; wet.position.y = FY; fs.add(wet);
+    const fl = new THREE.Mesh(wet.geometry, new THREE.ShaderMaterial({ uniforms: { uW: { value: FB.texture }, uVP: FVP, uCut: UB.uCut }, transparent: true, depthWrite: false, vertexShader: WVERT,
+      fragmentShader: LOOK + 'uniform float uCut; varying vec3 vW; void main(){ if (gl_FragCoord.y < uCut) discard; gl_FragColor = seen(vW); }' }));
     fl.rotation.x = -Math.PI / 2; fl.position.y = FY; fl.renderOrder = -1; scene.add(fl);
 
     /* lightning: a fixed rhythm (seeded), only when VXN is high */
@@ -259,6 +281,7 @@ const hub = {
     return filmed({
       scene, camera, target: new THREE.Vector3(0, -0.35, 0), tags, picks, onPick,
       update(t, dt) {
+        if (fc++ % 6 === 0) { const e = document.querySelector('.hub-card'), top = innerWidth < 900 && e ? e.getBoundingClientRect().top : innerHeight; UB.uCut.value = Math.max(0, innerHeight - top - 28) * dp; UB.uCutF.value = Math.max(0, UB.uCut.value / dp - 4) * fh / innerHeight; }
         if (dt) storm += (stormT - storm) * Math.min(1, dt * 2.5); else storm = stormT;     // the weather eases to the picked day
         const held = dayI !== vxn.length - 1; selHalo.material.opacity = held ? 0.9 : 0;
         U.uS.value = storm; U.uT.value = t + 40; U.uA.value = H.ease(t / 1.8); U.uF.value = flash(t, held ? stormOf(vxn[dayI][1]) > 0.75 : high);
@@ -268,6 +291,8 @@ const hub = {
         const wet = H.smooth(0.35, 0.8, storm); rain.opacity = 0.55 * wet * U.uA.value;
         if (dt && wet > 0) { const p = rainAttr.array; for (let i = 0; i < NR; i++) { let y = p[6 * i + 1] - dt * rsp[i]; if (y < -rtop[i]) y = rtop[i]; p[6 * i + 1] = y; p[6 * i + 4] = y - 0.2; } rainAttr.needsUpdate = true; }
       },
+      resize: (w, h, dpr) => { dp = dpr; fc = 0; const k = Math.min(1, 1.15 / dpr) * (ctx.lite ? 0.42 : 0.5), q = Math.min(1, 1 / dpr); cw = Math.round(w * dpr * k); ch = Math.round(h * dpr * k); fw = Math.round(w * dpr * q); fh = Math.round(h * dpr * q); },
+      dispose: () => { CB.dispose(); FB.dispose(); },
     }, { redraw: ctx.redraw, dist: 17.5, hw: 4.5, hh: 3.9 });
   },
 };

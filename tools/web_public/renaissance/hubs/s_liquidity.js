@@ -13,7 +13,7 @@
  * room, bends light into caustics, ripples when price is near); when price has swept it the dish drains and stands empty. Price is a pearl
  * on the rod and lights the dishes near it. The particle pools, sparks and pulsing are gone. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=1';
+import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=2';
 
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* the session's phases (ET minutes, the session runs 18:00 -> 17:00) and their helix colours: Asia blue, London pink, New York ice */
@@ -57,7 +57,7 @@ function windows(nq5, from, to) {
 
 const hub = {
   id: 'liquidity', still: 7, clear: 0x020206,
-  bloom: { strength: 0.42, radius: 0.55, threshold: 0.8 },
+  clear: 0x020205, bloom: { strength: 0.42, radius: 0.55, threshold: 0.8 },
   orbit: { yaw: 0.55, pitch: 0.34, dist: 17, minPitch: 0.04, maxPitch: 1.0, drift: 0.08 },
   scout: { match: /^NQ WEEK/, prefer: /cluster/i },
   full({ price, pools, draw }) {                             // day-1219-hubplus: today in one line
@@ -150,42 +150,48 @@ const hub = {
     const NEAR = adr * 0.08;                                  // a wall starts to ripple when price is within this many points
     const nb = bars.length;
 
-    /* background: a dark vertical gradient + a faint floor glow */
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(160, 32, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false,
-      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: GLSL + 'varying vec3 vD; void main(){ float y = normalize(vD).y; gl_FragColor = vec4(film(vec3(.0016,.0017,.0030) * exp(-abs(y) * 2.5)), 1.); }',
-    })));
 
     /* a dish: a glass wall (far half, near half) and the liquid in it. uFill 1 = full, 0 = swept; uNr = price is near: rings run out from
        the middle (the ripple); uPY = where the price pearl is, it lights the dishes around it */
     const PY = { value: 0 }, DH = 0.46, NT = { value: noiseTile(ctx.renderer) };
     const dishes = [], mkDish = (y, col, r, full) => {
-      const DU = { uT: U.uT, uA: U.uA, uNt: NT, uPY: PY, uC: { value: new THREE.Color(col) }, uFill: { value: full ? 1 : 0 }, uP: { value: 0 }, uIn: { value: 0 }, uNr: { value: 0 }, uR: { value: r } };
-      const HEAD = GLSL + NOISE + `uniform float uT; uniform float uA; uniform float uPY; uniform vec3 uC; uniform float uFill; uniform float uP; uniform float uIn; uniform float uNr; uniform float uR; varying vec3 vW; varying vec3 vN; varying vec2 vUv;
-        float near(){ float d = vW.y - uPY; return exp(-d * d * .55); }`;
-      const wallM = (side) => new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side, vertexShader: WVERT,
-        fragmentShader: HEAD + `
-          void main(){ vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), V = normalize(cameraPosition - vW), c2 = uC * uC; float nv = max(dot(n, V), 0.), fr = .04 + .96 * pow(1. - nv, 4.);
-            float lv = .10 + .62 * uFill, y = vUv.y, wet = (1. - smoothstep(lv - .015, lv + .015, y)) * smoothstep(.0, .06, uFill);
-            vec3 c = studio(reflect(-V, n), mix(vec3(.8,.9,1.), uC, .4), .06) * fr * 1.1 + vec3(.012,.015,.020);
-            vec3 body = c2 * (.06 + .20 * smoothstep(0., lv, y) + .9 * uNr * .3 + .5 * near()) * (.55 + .45 * nv);
-            c = mix(c, body + c * .8, wet); float lip = smoothstep(.93, .97, y) + (1. - smoothstep(.03, .07, y)) * .6, men = exp(-pow((y - lv) * 34., 2.)) * wet;
-            c += mix(vec3(.30,.36,.44), uC, .5 * uFill) * lip * (.22 + .6 * fr) + uC * men * .55 + uC * uP * .10;
-            float a = clamp(.10 + fr * .8 + lip * .55 + wet * .58, 0., 1.); gl_FragColor = vec4(film(c), a * uIn * uA); }` });
-      const liq = new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: WVERT,
-        fragmentShader: HEAD + `
-          void main(){ vec2 p = vW.xz; float r = length(p) + 1e-4, ph = r * 9. - uT * 4.; vec2 g = nt(p * .85 + vec2(uT * .05, -uT * .035)).gb * .46 + p / r * uNr * .07 * exp(-r * .5) * (9. * cos(ph) - .5 * sin(ph));
-            vec3 V = normalize(cameraPosition - vW); float up = sign(V.y); vec3 n = normalize(vec3(-g.x * .42, 1., -g.y * .42)) * up; float nv = max(dot(n, V), 0.), fr = .03 + .97 * pow(1. - nv, 5.); vec3 c2 = uC * uC;
-            vec2 q = p * .8 + g * .5 + uT * .03; float ca = nt(q).a;         /* light the surface folds into bright threads */
-            float mid = exp(-r * r * .30), edge = smoothstep(uR * .80, uR * .99, r);
-            vec3 c = c2 * (.07 + ca * .16 + edge * .26 + near() * mid * 1.6 + uP * .14) + uC * near() * mid * .25;
-            c += studio(reflect(-V, n), mix(vec3(1.), uC, .35), .05) * (fr + .03) * .9 + uC * exp(-pow((r - uR * .985) * 26., 2.)) * .35;
-            gl_FragColor = vec4(film(c), clamp(.70 + fr + edge * .2, 0., .97) * smoothstep(0., .35, uFill) * uIn * uA); }` });
-      const wg = new THREE.CylinderGeometry(r, r, DH, lite ? 96 : 160, 1, true), back = new THREE.Mesh(wg, wallM(THREE.BackSide)), front = new THREE.Mesh(wg, wallM(THREE.FrontSide));
-      const top = new THREE.Mesh(new THREE.CircleGeometry(r * 0.992, lite ? 96 : 160), liq); top.rotation.x = -Math.PI / 2;
+      const DU = { uT: U.uT, uA: U.uA, uNt: NT, uG: { value: 0 }, uC: { value: new THREE.Color(col) }, uFill: { value: full ? 1 : 0 }, uP: { value: 0 }, uIn: { value: 0 }, uNr: { value: 0 }, uR: { value: r } };
+      const HEAD = GLSL + NOISE + `uniform float uT; uniform float uA; uniform float uG; uniform vec3 uC; uniform float uFill; uniform float uP; uniform float uIn; uniform float uNr; uniform float uR; varying vec3 vW; varying vec3 vN; varying vec2 vUv;`;
+      const wallM = (side) => new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side,        // the room in the glass is worked out at the wall's corners
+        vertexShader: GLSL.replace(/ \+ \(h21\(gl_FragCoord[^;]*;/, ';') + `uniform vec3 uC; varying vec2 vUv; varying vec4 vS; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vec3 n = normalize(mat3(modelMatrix) * normal), V = normalize(cameraPosition - w.xyz); float nv = max(dot(n, V), 0.), f1 = 1. - nv, fr = .04 + .96 * f1 * f1 * f1 * f1;
+          vS = vec4(studio(reflect(-V, n), mix(vec3(.8,.9,1.), uC, .4), .06) * fr * 1.1 + vec3(.012,.015,.020), fr); gl_Position = projectionMatrix * viewMatrix * w; }`,
+        fragmentShader: `uniform float uA; uniform float uG; uniform vec3 uC; uniform float uFill; uniform float uP; uniform float uIn; uniform float uNr; varying vec2 vUv; varying vec4 vS;
+          void main(){ float lv = .10 + .62 * uFill, y = vUv.y, fr = vS.a, wet = (1. - smoothstep(lv - .015, lv + .015, y)) * smoothstep(.0, .06, uFill), lip = smoothstep(.93, .97, y) + (1. - smoothstep(.03, .07, y)) * .6;
+            vec3 c = mix(vS.rgb, uC * uC * (.06 + .20 * smoothstep(0., lv, y) + .27 * uNr + .5 * uG) * (1. - .45 * fr) + vS.rgb * .8, wet) + mix(vec3(.30,.36,.44), uC, .5 * uFill) * lip * (.22 + .6 * fr) + uC * (max(0., 1. - abs(y - lv) * 24.) * wet * .55 + uP * .10);
+            c *= .85; c = clamp(c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14), 0., 1.); gl_FragColor = vec4(sqrt(c), clamp(.10 + fr * .8 + lip * .55 + wet * .58, 0., 1.) * uIn * uA); }` });
+      /* the far wall is seen through the near one: only its tint and its two bright edges */
+      const farM = new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side: THREE.BackSide, vertexShader: WVERT,
+        fragmentShader: `uniform vec3 uC; uniform float uFill; uniform float uIn; uniform float uA; varying vec2 vUv;
+          void main(){ float y = vUv.y, lip = smoothstep(.93, .97, y) + (1. - smoothstep(.03, .07, y)) * .6, wet = (1. - step(.10 + .62 * uFill, y)) * uFill;
+            gl_FragColor = vec4(mix(vec3(.16,.18,.22), uC * .55, wet * .8) + vec3(.22,.26,.32) * lip, clamp(.10 + lip * .5 + wet * .5, 0., 1.) * uIn * uA); }` });
+      /* the liquid: what changes slowly over the surface (its glow, how strongly it mirrors, how the two lights slide when it tilts) is worked
+         out at the corners of a fine mesh; each pixel only adds the moving waves. Same picture, a third of the work */
+      const liq = new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        vertexShader: GLSL.replace(/ \+ \(h21\(gl_FragCoord[^;]*;/, ';') + `uniform float uT; uniform float uG; uniform vec3 uC; uniform float uFill; uniform float uP; uniform float uIn; uniform float uA; uniform float uR;
+          varying vec4 vC; varying vec2 vP; varying vec2 vQ; varying vec3 vK; varying vec3 vB; varying vec2 vF;
+          void main(){ vec4 w = modelMatrix * vec4(position, 1.); vec2 p = w.xz; vP = p; vQ = p * .85 + vec2(uT * .05, -uT * .035); float r = length(p); vec3 V = normalize(cameraPosition - w.xyz); float up = sign(V.y), nv = abs(V.y), fr = .03 + .97 * pow(1. - nv, 5.);
+            vec3 K = vec3(-.5506,.7207,.4204), B = vec3(.2506,.3508,-.9022), d = vec3(-V.x, V.y, -V.z);
+            vK = vec3(dot(d, K), -.84 * up * (V.xz * K.y * up + nv * K.xz)); vB = vec3(dot(d, B), -.84 * up * (V.xz * B.y * up + nv * B.xz));
+            float k1 = 1. + r * r * .16, mid = 1. / (k1 * k1), edge = smoothstep(uR * .80, uR * .99, r);
+            vec3 c = uC * uC * (.07 + edge * .26 + uG * mid * 1.6 + uP * .14) + uC * uG * mid * .25 + .018 * (fr + .03);
+            vC = vec4(film(c), clamp(.70 + fr + edge * .2, 0., .97) * smoothstep(0., .35, uFill) * uIn * uA); vF = vec2(pow(1.22 * (fr + .03), .4545), pow(.58 * (fr + .03), .4545)) * .8;
+            gl_Position = projectionMatrix * viewMatrix * w; }`,
+        fragmentShader: NOISE + `uniform float uT; uniform vec3 uC; uniform float uNr; uniform float uR; varying vec4 vC; varying vec2 vP; varying vec2 vQ; varying vec3 vK; varying vec3 vB; varying vec2 vF;
+          void main(){ vec4 w0 = nt(vQ); vec2 g = w0.gb * .46; float r = length(vP);
+            if (uNr > .01) { float ph = r * 9. - uT * 4.; g += vP / (r + 1e-3) * uNr * .07 * exp(-r * .5) * (9. * cos(ph) - .5 * sin(ph)); }
+            float ca = w0.a, key = smoothstep(.535, .705, vK.x + dot(g, vK.yz)), back = smoothstep(.665, .885, vB.x + dot(g, vB.yz));
+            gl_FragColor = vec4(vC.rgb + (1. - vC.rgb) * (uC * (ca * .26 + max(0., 1. - abs(r - uR * .985) * 20.) * .30) + vec3(1., .98, .95) * key * vF.x + (uC * .25 + .75) * back * vF.y), vC.a); }` });
+      const wg = new THREE.CylinderGeometry(r, r, DH, 72, 1, true), wt = new THREE.CylinderGeometry(r, r, DH * 0.4, 72, 1, true);      // wt: the far wall above the liquid, all that shows of it when full
+      wt.translate(0, DH * 0.3, 0); { const q = wt.attributes.uv; for (let n = 0; n < q.count; n++) q.setY(n, 0.6 + 0.4 * q.getY(n)); }
+      const back = new THREE.Mesh(wg, farM), front = new THREE.Mesh(wg, wallM(THREE.FrontSide));
+      const top = new THREE.Mesh(new THREE.RingGeometry(0.001, r * 0.992, 40, 6), liq); top.rotation.x = -Math.PI / 2;
       for (const m of [back, top, front]) scene.add(m);
-      const D = { y, r, u: DU, back, top, front, set(sy) { back.position.y = front.position.y = y; top.position.y = y + (-0.5 + 0.10 + 0.62 * DU.uFill.value) * DH; top.visible = DU.uFill.value > 0.02; void sy; } };
+      const D = { y, r, u: DU, back, top, front, set(sy) { back.geometry = DU.uFill.value > 0.5 ? wt : wg; DU.uG.value = Math.exp(-0.55 * (y - PY.value) * (y - PY.value)); back.position.y = front.position.y = y; top.position.y = y + (-0.5 + 0.10 + 0.62 * DU.uFill.value) * DH; top.visible = DU.uFill.value > 0.02; void sy; } };
       D.set(); dishes.push(D); return D;
     };
     const glow = ctx.glowTexture(64);
@@ -216,11 +222,11 @@ const hub = {
     /* the minor model levels: faint rings, brightness = chance of a touch; a tap opens the kind's history */
     let minorM = null;
     if (minor.length) {
-      const segs = 64, lp = [], lc = [];
+      const segs = 40, lp = [], lc = [];
       for (const m of minor) {
         const y = Y(m.px); if (y < -6.5 || y > 6.5) continue;
         const c = new THREE.Color(m.px >= price ? C_UP : C_DN).multiplyScalar(0.12 + 0.5 * m.p), r = R * 0.62;
-        for (let k = 0; k < segs; k++) { const a0 = k / segs * Math.PI * 2, a1 = (k + 1) / segs * Math.PI * 2; lp.push(Math.cos(a0) * r, y, Math.sin(a0) * r, Math.cos(a1) * r, y, Math.sin(a1) * r); lc.push(c.r, c.g, c.b, c.r, c.g, c.b); }
+        if (!pools.some((pl) => Math.abs(pl.px - m.px) < 1)) for (let k = 0; k < segs; k++) { const a0 = k / segs * Math.PI * 2, a1 = (k + 1) / segs * Math.PI * 2; lp.push(Math.cos(a0) * r, y, Math.sin(a0) * r, Math.cos(a1) * r, y, Math.sin(a1) * r); lc.push(c.r, c.g, c.b, c.r, c.g, c.b); }
         if (pools.some((pl) => Math.abs(pl.px - m.px) < 1)) continue;          // a named wall already carries it
         const dd = m.px - price, hx = '#' + new THREE.Color(m.px >= price ? C_UP : C_DN).getHexString();
         const card = { kick: 'Model level' + (m.fam ? ' · ' + m.fam : ''), title: m.name || 'Model level', color: hx, i: -1,
@@ -235,8 +241,8 @@ const hub = {
     /* price: a column of light through every level, and a bright ring at the last price */
     const yP = Y(price), yTop = Math.max(...pools.map((p) => Y(p.px)), yP) + 0.7, yBot = Math.min(...pools.map((p) => Y(p.px)), yP) - 0.7;
     PY.value = yP;
-    const rodM = polish({ color: 0xb9c2cc, metal: 1, rough: 0.2, tint: 0xbcd0ff }), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, yTop - yBot, 24, 1, true), rodM); rod.position.y = (yTop + yBot) / 2; scene.add(rod);
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 64, 48), polish({ color: 0xf2f6ff, metal: 0, rough: 0.12, tint: 0xdfeaff, emi: 0xf0f5ff, emiK: 0.75 })); orb.position.y = yP; scene.add(orb);
+    const rodM = polish({ color: 0xb9c2cc, metal: 1, rough: 0.2, tint: 0xbcd0ff }), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, yTop - yBot, 10, 1, true), rodM); rod.position.y = (yTop + yBot) / 2; scene.add(rod);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 28, 20), polish({ color: 0xf2f6ff, metal: 0, rough: 0.12, tint: 0xdfeaff, emi: 0xf0f5ff, emiK: 0.75 })); orb.position.y = yP; scene.add(orb);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0x9fb4d8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(1.5); halo.position.y = yP; scene.add(halo);
     const priceTag = { key: true, el: ctx.tag('<b>Price</b> <i>' + H.pts(price) + '</i>', '#ffffff', 'r'), p: new THREE.Vector3(0, yP + 0.55, 0), hide: true };
     tags.push(priceTag);

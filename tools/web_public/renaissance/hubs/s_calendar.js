@@ -8,7 +8,7 @@
  * team wave 12-25 (t-hubs-a): a watch you could pick up. A sunray-brushed black dial under a studio light, a polished bezel, cut metal markers
  * and lacquered balls on steel posts, every one of them casting its own soft shadow. The radar sweep, ripples and halos are gone. */
 import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, WVERT, polish, filmed, sheet } from './filmkit.js?v=1';
+import { GLSL, WVERT, polish, filmed, sheet } from './filmkit.js?v=2';
 
 const R = 7, DAY = 86400e3;
 const ETP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' });
