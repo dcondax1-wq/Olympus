@@ -24,7 +24,7 @@ At NQ 28,075 one basis point is $5.61 on a micro. Our cheapest round trip ($1.90
 | 6 | **Stops push price through levels** | +0.7 bp in the 15 minutes after a round number breaks (FX, 1990s) | About $4 a micro before $2.90 of cost. Too thin alone; useful to understand sweeps (lane b-stops) | C |
 | 7 | **Quarter-hour robots** | +0.51 bp a trade before costs, 56.6% right (crypto) | $2.90 against $2.90 of cost: zero, unless NQ is stronger. Cheap to test once | C |
 | 8 | **The last half hour follows the day** when dealers are short gamma | NQ t 7.97 up to 2020 | Nothing: it failed on our NQ data since 2021, here and in k-options | B then, dead now |
-| 9 | **Order flow and book imbalance give direction** | the strongest effect in the whole field: 65% of the same-10-second move | Nothing: minute-ahead forecasts are worse than guessing (r2 -0.37), and d-nqbook measured the NQ version at $0.11 a micro, 80% gone in 0.1 second | B, not for us |
+| 9 | **Order flow and book imbalance give direction** | the strongest effect in the whole field: 65% of the same-10-second move | Nothing: minute-ahead forecasts are worse than guessing (r2 below zero; the authors show a profit only before costs), and d-nqbook measured the NQ version at $0.11 a micro, 80% gone in 0.1 second | B, not for us |
 | 10 | **Speed races and deep book models** (ES against NQ, neural nets) | six firms win over 80% of races that last millionths of a second; all 15 tested AI models got much worse on new data | Nothing | B, not for us |
 
 ## Do effects die? Yes, and here is how fast
