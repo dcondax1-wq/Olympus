@@ -215,7 +215,7 @@ function paintBot(key, m, now, lane) {
   const w = calmOf(key, wordOf(key, m, now), pauseOf(m, STATE, now));
   box.classList.toggle('is-calm', w.why === 'owner');
   box.setAttribute('data-step', String(w.step)); box.classList.remove('is-loading');
-  text(box.querySelector('.tw-step'), `${w.step} of 5`);
+  text(box.querySelector('.tw-step'), `Step ${w.step} of 5`);
   const word = box.querySelector('.tw-word');
   if (word.textContent !== w.word + '.') { word.textContent = w.word + '.'; word.classList.remove('tw-new'); void word.offsetWidth; word.classList.add('tw-new'); }
   text(box.querySelector('.tw-line'), w.line);
@@ -241,7 +241,7 @@ export function draw(m) {
   text($('twLitName'), bot);
   text($('twClock'), topOf(null, now).clock); drawHero(M, FILE, now);
   const R = window.REN, lite = R && R.last && R.last.raw ? R.last.raw.lite : null, practice = isPractice(lite);                         // a stopped bot posts practice money: never his day's $
-  const P = pauseOf(M, STATE, now), sl = P ? `Paused until ${String(P.label).replace(',', '')}, your call${P.ka ? ': keep-alive trades only' : ''}.${P.lit ? ` ${bot} stays off until you turn it back on.` : ''}` : '', se = $('twState');
+  const P = pauseOf(M, STATE, now), sl = P ? `Paused until ${String(P.label).replace(',', '')}, your call${P.ka ? ': keep-alive trades only' : ''}.${P.lit ? ` ${bot}'s strategy stays off until you say so.` : ''}` : '', se = $('twState');
   text(se, sl); if (se) se.hidden = !sl;
   const clocks = clocksOf(lite, REVIEW, now), lanes = lanesOf(M, BOARD, now, bot).map((l) => { const c = clocks.find((x) => x.key === l.key); return { ...l, left: c ? c.left : null, days: leftWords(c), thin: thinWords(lossesOf(l, TRADES)) }; }), lane = (k) => lanes.find((l) => l.key === k) || null;
   if (M || draw.giveUp) { paintBot('lit', M, now, lane('lit')); paintBot('atlas', M, now, lane('atlas')); }

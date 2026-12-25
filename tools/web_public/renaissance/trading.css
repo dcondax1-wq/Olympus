@@ -63,7 +63,8 @@ html[data-hs="trading"][data-scheme="light"] .hs-next { margin-top: 12px; }
 .tr h3.tw-word { margin: 0; font: 500 16px/1.35 var(--hs-font); color: var(--hs-ink2); }
 .tw-bot[data-step="3"] h3.tw-word, .tw-bot[data-step="4"] h3.tw-word { color: var(--hs-acc); }
 .tw-step { grid-column: 2; font: 400 13px/1.45 var(--hs-font); color: var(--hs-ink2); text-align: right; } .tw-line { grid-column: 1 / -1; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink2); }
-.tw-bot.is-calm :is(.tw-word, .tw-step, .tw-line) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }      /* paused: said once, above the lines (still read aloud) */
+.tw-bot.is-calm :is(.tw-step, .tw-line) { display: none; }
+.tw-bot.is-calm .tw-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }      /* paused: said once, above the lines (still read aloud) */
 .tr a.tr-lane { padding: 11px 0 9px; } .tr-lane .tr-track { margin-top: 4px; }
 .tw-money { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; padding: 4px 0 2px; min-height: 48px; }
 .tw-money .dot { display: none; }

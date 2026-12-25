@@ -376,8 +376,8 @@ def browser():
                       not pe and AK.no_sideways(p) and not r["ov"] and not offs and not taps and not r["small"] and r["cur"] == "trading.html",
                       (pe[:3], r["ov"], offs[:3], taps[:5], r["small"][:5]))
                 check(f"c. {w}: the fixture's words: Zlarior 'Watch.' 2 of 5 (took equal highs + the 8:30 AM high), ATLAS 'Wait.' 1 of 5",
-                      r["lit"]["word"] == "Watch." and r["lit"]["step"] == "2 of 5" and r["lit"]["line"] == "Took equal highs and the 8:30 AM high. Waiting for the trap."
-                      and r["atlas"]["word"] == "Wait." and r["atlas"]["step"] == "1 of 5" and r["name"] == "Zlarior", (r["lit"], r["atlas"]))
+                      r["lit"]["word"] == "Watch." and r["lit"]["step"] == "Step 2 of 5" and r["lit"]["line"] == "Took equal highs and the 8:30 AM high. Waiting for the trap."
+                      and r["atlas"]["word"] == "Wait." and r["atlas"]["step"] == "Step 1 of 5" and r["name"] == "Zlarior", (r["lit"], r["atlas"]))
                 check(f"c. {w}: the $ lines ($1,435 to pass · $1,486 room; $635 profit · $715 to payout · $752 room) and the footer ($0.00 / Yesterday −$1,094 / 5 armed), 26,682 · 11:35 AM ET",
                       r["lit"]["money"] == "$1,435 to pass · $1,486 room" and r["atlas"]["money"] == "$635 profit · $715 to payout · $752 room"
                       and (r["today"], r["ydayK"], r["yday"], r["bots"]) == ("$0.00", "Yesterday", "−$1,094", "5 armed") and r["px"] == "26,682" and r["clock"] == "11:35 AM ET"
