@@ -1,5 +1,6 @@
 sec.bin
 mid100.bin
 *.csv
+!tests.csv
 itch
 __pycache__/

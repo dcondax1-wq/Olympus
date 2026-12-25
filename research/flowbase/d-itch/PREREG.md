@@ -30,3 +30,10 @@ Total 74 tests (66 without Q3b). Pass inside the lane: Benjamini-Hochberg 5%. Pl
 **Known limits, fixed now.** 10 days cannot prove an NQ rule: nothing here can be graded A. A forecast of QQQ's next seconds is NOT a forecast
 NQ traders can use: NQ may have moved first and these files have no NQ ticks. Only Q3 tests NQ itself. Any rule that looks good = a new
 pre-registered test on tick data, never a trade.
+
+## Addendum, 2026-12-25 17:20 ET (before any test day was looked at)
+
+Cut-off by the clock, not by results: the single look at the test days happens when all 12 files are in, or at 18:10 ET
+with every test day complete at that moment, whichever comes first. Days not in by then are left out and named. Questions,
+features and tests do not change; the p values use the number of days actually in. Grade C at best either way.
+At this moment 8 of 12 days are in (2 calibration, 6 test). No result on a test day has been computed.
