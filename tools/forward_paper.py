@@ -561,6 +561,11 @@ def run(only=None, bands=False, dry=False, say=print, rules=None, today=None):
                 build_replay.main([])
             except Exception as e:  # noqa: BLE001
                 say(f"replay days not rebuilt: {e.__class__.__name__}: {e}")
+            try:                           # the bot's mock-ups on the chart (tools/mockups_build.py -> nq/mockups.json, ~25 s; needs the replay days)
+                import mockups_build
+                mockups_build.main([])
+            except Exception as e:  # noqa: BLE001
+                say(f"chart mock-ups not rebuilt: {e.__class__.__name__}: {e}")
             try:
                 import build_brain_learn
                 build_brain_learn.main([])
