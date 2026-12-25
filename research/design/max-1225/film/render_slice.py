@@ -5,16 +5,16 @@ pos=[a for a in sys.argv[1:] if a.isdigit()]; k,n=int(pos[0]),int(pos[1]); spp=p
 br=sys.argv[sys.argv.index('--push')+1] if '--push' in sys.argv else None
 order=[]
 for st in (45,15,5,1): order+=[i for i in range(0,N,st) if i not in order]
-os.makedirs('frames',exist_ok=True); done=0; mine=order[k::n]
+os.makedirs('frames_v2',exist_ok=True); done=0; mine=order[k::n]
 def sh(*a): return subprocess.run(a,capture_output=True,text=True)
 def push():
-    sh('git','add','-f','frames'); sh('git','commit','-qm',f'film loop frames, machine {k}')
+    sh('git','add','-f','frames_v2'); sh('git','commit','-qm',f'film loop frames, machine {k}')
     for w in (0,5,15,40):
         time.sleep(w); r=sh('git','push','-q','origin',f'HEAD:{br}')
         if r.returncode==0: return
     print('push failed',r.stderr[-300:],flush=True)
 for i in mine:
-    o=f'frames/f{i:03d}.jpg'
+    o=f'frames_v2/f{i:03d}.jpg'
     if os.path.exists(o): continue
     t=time.time(); x=f'/tmp/slice_{k}_{i}.exr'
     r=sh(sys.executable,'scene.py','--',x,'--w','804','--h','1748','--pct','100','--spp',spp,'--t',str(i/N))

@@ -26,8 +26,8 @@ def grade(rgb,seed=0,exposure=1.0,grain=.007):
     yy=np.linspace(0,1,H)[:,None,None]; xx=np.linspace(-1,1,W)[None,:,None]
     x=x*(1-.22*xx**2)*(1-.55*np.clip((yy-.76)/.2,0,1))
     l=x@np.array([.2126,.7152,.0722]); hot=np.clip((l-.9)/3.5,0,1)[:,:,None]; x=x*(1-.32*hot)+l[:,:,None]*.32*hot*np.array([.95,.98,1.05])
-    l=x@np.array([.2126,.7152,.0722]); x=x*np.array([.74,.92,1.06]); l=x@np.array([.2126,.7152,.0722]); ch=1-x.min(2)/(x.max(2)+1e-6)          # cool print stock: weak colours lean blue, never brown
-    x=np.maximum(l[:,:,None]+(x-l[:,:,None])*(1.15+.55*np.clip(1-ch/.75,0,1)*np.clip(1-l/.8,0,1))[:,:,None]-.0012,0); x[:,:,0]=np.minimum(x[:,:,0],x[:,:,2]*.97); y=1-np.exp(-x*1.45); y=np.clip(y,0,1)**(1/2.2); y=y+.42*(y*y*(3-2*y)-y)
+    l=x@np.array([.2126,.7152,.0722]); x=x*np.array([.88,.94,1.04]); l=x@np.array([.2126,.7152,.0722]); ch=1-x.min(2)/(x.max(2)+1e-6)          # cool print stock: weak colours lean blue, never brown
+    x=np.maximum(l[:,:,None]+(x-l[:,:,None])*(1.12+.25*np.clip(1-ch/.75,0,1)*np.clip(1-l/.8,0,1))[:,:,None]-.0012,0); x[:,:,0]=np.minimum(x[:,:,0],x[:,:,2]*.97); y=1-np.exp(-x*1.45); y=np.clip(y,0,1)**(1/2.2); y=y+.42*(y*y*(3-2*y)-y)
     if not grain: return (np.clip(y,0,1)*255+.5).astype('u1')
     g=np.random.default_rng(seed).normal(size=(H,W)).astype('f4'); y=y+(gaussian_filter(g,.55)*1.6*grain)[:,:,None]*(1-.6*y)
     return (np.clip(y,0,1)*255+.5).astype('u1')

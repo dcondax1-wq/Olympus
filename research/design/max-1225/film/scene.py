@@ -10,7 +10,7 @@ from scipy.sparse.csgraph import dijkstra
 sys.path += glob.glob(bpy.utils.resource_path('LOCAL')+'/python/lib/python*/site-packages')
 import openvdb as vdb
 HERE=os.path.dirname(os.path.abspath(__file__)); TAU=2*math.pi
-ICE=np.array([.30,.68,1.0]); VIO=np.array([.42,.10,1.0]); WHT=np.array([.86,.92,1.0]); CV=np.array([.26,.13,1.0])
+ICE=np.array([.30,.68,1.0]); VIO=np.array([.42,.10,1.0]); WHT=np.array([.86,.92,1.0]); CV=np.array([.44,.12,1.0])
 FLOOR=5.05                                    # body height where the cloud sea sits (becomes z=0)
 
 def smooth(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
@@ -70,6 +70,8 @@ def figure(t,A):
     z0=V[:,2].copy(); P=pose(V,smooth(5.95,6.95,z0))
     lid=np.zeros(len(V))                                  # the empty pockets behind the closed lids stay hidden: glass is black there
     for sx in (-.31,.31): lid=np.maximum(lid,np.exp(-(np.linalg.norm((V-[sx,-1.12,7.40])/[.40,.42,.27],axis=1))**4))
+    lash=np.zeros(len(V))
+    for sx in (-.31,.31): lash=np.maximum(lash,np.exp(-(np.linalg.norm((V-[sx,-1.32,7.345])/[.44,.34,.11],axis=1))**4))
     b=bv*np.array([.90,.90,.88])+np.array([0,-.40,7.72]); BP=pose(b,np.ones(len(b)))
     # glass
     m=NT('glass'); lp=m.n('LightPath'); clear=m.attr('clear').outputs['Fac']; glow=m.attr('glow')
@@ -78,7 +80,7 @@ def figure(t,A):
     refr=m.n('BsdfRefraction',{'Color':tint,'IOR':1.10,'Roughness':.015})
     gl=m.n('BsdfAnisotropic' if hasattr(bpy.types,'ShaderNodeBsdfAnisotropic') else 'BsdfGlossy',{'Color':(1,1,1,1),'Roughness':.13})
     fr=m.n('Fresnel',{'IOR':1.55}); geo=m.n('NewGeometry')
-    frf=m.math('MULTIPLY',m.math('MULTIPLY',fr.outputs[0],m.math('SUBTRACT',1.,m.math('MULTIPLY',m.attr('lid').outputs['Fac'],.80))),m.math('SUBTRACT',1.,m.math('MULTIPLY',geo.outputs['Backfacing'],.75)))
+    frf=m.math('MULTIPLY',m.math('MULTIPLY',fr.outputs[0],m.math('SUBTRACT',1.,m.math('MULTIPLY',m.attr('lash').outputs['Fac'],.96))),m.math('SUBTRACT',1.,m.math('MULTIPLY',geo.outputs['Backfacing'],.75)))
     dark=m.n('MixShader',{0:m.math('MAXIMUM',m.math('MULTIPLY',m.math('SUBTRACT',1.,clear),.80),m.math('MULTIPLY',m.attr('lid').outputs['Fac'],1.)),1:refr,2:m.n('BsdfDiffuse',{'Color':col((.040,.042,.075))})})
     body=m.n('MixShader',{0:frf,1:dark,2:gl})
     em=m.n('Emission',{'Color':glow.outputs['Color'],'Strength':1.})
@@ -87,9 +89,9 @@ def figure(t,A):
     vis=m.n('MixShader',{0:m.attr('vis').outputs['Fac'],1:m.n('BsdfTransparent'),2:add})
     m.surf(m.n('MixShader',{0:lp.outputs['Is Shadow Ray'],1:vis,2:tr}))
     tree=cKDTree(BP); d,_=tree.query(P)
-    clear=.10+.90*smooth(7.05,7.75,z0+.25*(V[:,1]+.4)*0)
+    clear=.10+.90*smooth(7.52,7.92,z0+.50*smooth(-1.05,-.45,V[:,1]))     # black glass up to the brow, clear above; further back the clear part reaches lower
     g=np.exp(-d/.30)[:,None]*VIO*.030+np.exp(-d/.9)[:,None]*(.5*ICE+.5*VIO)*.006
-    if not A.nohead: mesh('giant',P,F,m.m,3,{'clear':clear,'glow':g,'lid':lid,'vis':smooth(-.40,.0,P[:,2])})
+    if not A.nohead: mesh('giant',P,F,m.m,3,{'clear':clear,'glow':g,'lid':lid,'lash':lash,'vis':smooth(-.40,.0,P[:,2])})
     # brain
     E=np.concatenate([bf[:,[0,1]],bf[:,[1,2]],bf[:,[2,0]]]); n=len(b)
     W=coo_matrix((np.ones(len(E)*2),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(n,n)).tocsr(); W.data[:]=1
@@ -165,9 +167,9 @@ def figure(t,A):
         mesh('nerves',vs,np.concatenate(fc),tm.m,0,{'em':ce})
     neck=pose(np.array([[0,-.1,6.3],[0,-.3,5.3]]),np.array([.4,0.]))
     if not A.nohead: light('neck','POINT',tuple(neck[0]),7,VIO*.6+ICE*.4,.12,visible_camera=False,visible_glossy=False,visible_transmission=False)
-    for nm,pt,e_,c_ in (('cl1',(-1.9,-1.5,-.12),34,CV),('cl2',(1.75,-1.3,-.10),24,ICE),('cl3',(-2.6,2.5,.0),36,CV*.7+ICE*.3),('cl4',(2.8,3.0,.0),44,ICE),('cl5',(.2,-8.0,-.35),1.5,ICE)):
+    for nm,pt,e_,c_ in (('cl1',(-1.9,-1.5,-.12),46,CV),('cl2',(1.75,-1.3,-.10),24,ICE),('cl3',(-2.6,2.5,.0),36,CV*.7+ICE*.3),('cl4',(2.8,3.0,.0),44,ICE),('cl5',(.2,-8.0,-.35),1.5,ICE)):
         light(nm,'POINT',pt,e_*(1+.18*math.sin(TAU*(t+pt[0]*.3))),c_,.25,visible_camera=False,visible_glossy=False,visible_transmission=False)
-    light('chest','POINT',tuple(neck[1]),70,CV*.8+ICE*.2,.3,visible_camera=False,visible_glossy=False,visible_transmission=False)
+    light('chest','POINT',tuple(neck[1]),120,CV,.3,visible_camera=False,visible_glossy=False,visible_transmission=False)
     return BP
 
 # ---------- clouds ----------
@@ -208,7 +210,8 @@ def cloud_grid(name,x,y,z,vox,t,tmp,near):
     o=bpy.data.objects.new(name,v); bpy.context.collection.objects.link(o); return o
 def clouds(t,tmp,q):
     m=NT('cloud'); at=m.attr('density')
-    m.vol(m.n('VolumeScatter',{'Color':col((.56,.72,1.0)),'Density':at.outputs['Fac'],'Anisotropy':.25}))
+    # scatter + matching absorption = neutral extinction. Scatter alone lets red through (a sunset: brown clouds).
+    m.vol(m.n('AddShader',{0:m.n('VolumeScatter',{'Color':col((.76,.85,.97)),'Density':at.outputs['Fac'],'Anisotropy':.25}),1:m.n('VolumeAbsorption',{'Color':col((.76,.85,.97)),'Density':at.outputs['Fac']})}))
     a=cloud_grid('near',(-4.6,4.6),(-11.,8.8),(-.62,1.4),.036/q,t,tmp,True); b=cloud_grid('far',(-20,20),(8.6,75),(-.65,.9),.16,t,tmp,False)
     for o in (a,b): o.data.materials.append(m.m)
 
