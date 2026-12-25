@@ -1,0 +1,10 @@
+{
+ "about": "What the desktop widgets show under 'Next up' (scripts/desk/widgets.ps1 reads this file from the pc branch every 15 minutes). t = UTC when it is over, d = the day, x = under 26 letters. closed = days with no NQ session.",
+ "next": [
+  {"t": "2026-12-28T20:15:00Z", "d": "Mon, Dec 28", "x": "Be at the PC by 3:15 PM"},
+  {"t": "2026-12-30T19:00:00Z", "d": "Wed, Dec 30", "x": "Fed minutes at 2:00 PM"},
+  {"t": "2026-12-31T21:00:00Z", "d": "Thu, Dec 31", "x": "Keep the PC on until 4 PM"},
+  {"t": "2027-01-03T23:00:00Z", "d": "Sun, Jan 3", "x": "Markets open at 6:00 PM"}
+ ],
+ "closed": ["2026-12-25", "2027-01-01", "2027-03-26", "2027-12-24"]
+}

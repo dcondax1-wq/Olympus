@@ -104,6 +104,7 @@ AREAS["pc"].append("disk_clean")        # night-clean 2026-11-19: the weekly con
 AREAS["pc"].append("run_everything")    # owner 2026-12-20 "one message that will run everything again": tools/run_everything.py (PC post -> accounts, data, THE next click) + .claude/skills/run-everything
 AREAS["pc"].append("lit_pause")         # owner 2026-12-21 "Make that change": LIT paused in shadow (engine/lit_pause.py, data/lit_pause.json; LIT_PAUSE / LIT_RESUME.bat)
 AREAS["pc"].append("pc_makeover")       # owner 2026-12-20 "laggy ... background ... font ... fix it all": scripts/pc_makeover.ps1 + tools/bat/PC_MAKEOVER.bat (static checks)
+AREAS["pc"].append("big_clean")       # owner 2026-12-25 "clean my pc" + "Install it": scripts/big_clean.ps1 and scripts/desk/ (static; the real runs are on GitHub's Windows)
 AREAS["pc"].append("make_room")       # day-makeroom 2026-12-02: MAKE ROOM (tools/make_room.py, scripts/make_room.ps1, TRADE HOME 15)
 AREAS["pc"].append("account_box")     # 2026-11-20: the Add account box (engine/account_box.py, /add-account/); its own line
 AREAS["pc"].append("phone_link")      # 2026-11-20: the bot server's own private Tailscale port :8444 (engine/phone_link.py)

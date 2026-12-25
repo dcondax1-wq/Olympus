@@ -237,3 +237,16 @@ or flat, the auto-update's flat check); NinjaTrader's folders only with NinjaTra
 workspaces, templates, bin, the bot's state files, `live_model*.json`, `.git`. Each move is copy -> check -> rename -> junction ->
 check -> delete old; any error puts everything back. A folder already moved is skipped. `tools\bat\MAKE_ROOM.bat -DryRun` prints the plan only.
 Logic + tests: `tools/make_room.py`, `tests/test_make_room.py` (area pc).
+
+## New desktop + Clean my PC (2026-12-25, one line for the owner)
+`powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/desk/go.ps1 | iex"` (Win+R, paste, Enter), after hours only.
+1. **The desktop** (`scripts/desk/desk.ps1`, files in `%LOCALAPPDATA%\Olympus\desk`): his own wallpaper stays, chrome logos on the shortcuts he has (desktop, taskbar pins,
+   Recycle Bin), no shortcut arrows, dark taskbar, loose pictures / documents into "My files", live widgets (`widgets.ps1`, drawn by Windows, 115 MB, under 1% of a core, starts at
+   sign-in). Every shortcut is copied first; Start menu > "Old desktop back" (or `desk.ps1 -Undo`) puts all of it back byte for byte. Store apps on the taskbar keep their own logo.
+2. **Clean my PC** (`scripts/big_clean.ps1`, also `tools/bat/BIG_CLEAN.bat`): one window with what goes (games, launchers, Skype / Teams, what came with Windows, junk), his call
+   (Discord, Spotify, OBS, Zoom, a second browser, anything unknown: never ticked for him), what stays (NinjaTrader, TradingView, Claude, Roblox, the bot, browsers, drivers, Windows).
+   Nothing is removed before he presses the button. Then programs, junk (`clean_storage`, sleep file, Windows' own clean-up), start-up programs (`pc_care -Yes`), before / after, and whether a memory slot is free.
+   Log + list of what was removed: `%LOCALAPPDATA%\Olympus\big_clean`.
+- "Next up" on the widgets = `scripts/desk/next.json` on pc (read every 15 minutes): **the lead keeps it current**; ATLAS to go = `tools/web_public/board/board.json`.
+- Change it: push a branch with "bigclean" in its name; `.github/workflows/big-clean-test.yml` runs the three labs in `tests/win_harness/` on a real Windows (install, press the buttons,
+  traps, undo) and leaves pictures on `lab-big_clean`, `lab-big_clean_gui`, `lab-desk`. Static: `python -X utf8 -m tests.test_big_clean`.
