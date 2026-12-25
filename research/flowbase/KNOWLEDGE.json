@@ -4,14 +4,14 @@
   "claims": 488,
   "grades": {
    "A": 8,
-   "B": 152,
-   "C": 205,
-   "D": 123
+   "B": 150,
+   "C": 208,
+   "D": 122
   },
   "status": {
    "kept": 146,
-   "rejected": 146,
-   "waiting": 64,
+   "rejected": 145,
+   "waiting": 65,
    "known": 132
   },
   "lanes": {
@@ -29,7 +29,7 @@
    "library": 129,
    "m-futures": 24
   },
-  "corrected": 71,
+  "corrected": 77,
   "tests_run": 610,
   "tests_standing": 13,
   "tests_aside": 156
@@ -218,7 +218,7 @@
   {
    "id": "a-reader-01",
    "region": "mind",
-   "claim": "Claude reading anonymous 5-minute order flow picks the right side 48% of the time: a coin flip",
+   "claim": "A quick Claude read of anonymous 5-minute order flow picks the right side 48% of the time: a coin flip",
    "grade": "D",
    "status": "rejected",
    "market": "general",
@@ -228,7 +228,11 @@
    "money": null,
    "source": "research/flowbase/a-reader/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "a-reader"
+   "lane": "a-reader",
+   "before": {
+    "claim": "Claude reading anonymous 5-minute order flow picks the right side 48% of the time: a coin flip"
+   },
+   "corrected": "the readers took about 15 seconds for 30 cases; arguing both sides first (about 60 seconds) gave 49%, longer thinking was not tried"
   },
   {
    "id": "b-stops-01",
@@ -1021,36 +1025,6 @@
    "n": 600,
    "effect": "correlation 0.68 with the odds, 0.03 with the outcome",
    "so_what": "Write the last move as history, never as a reason",
-   "money": null,
-   "source": "research/flowbase/a-reader/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "a-reader"
-  },
-  {
-   "id": "a-reader-12",
-   "region": "mind",
-   "claim": "Claude knows when it does not know: it passes 95% of flow cases and stays between 42 and 58",
-   "grade": "B",
-   "status": "kept",
-   "market": "general",
-   "n": 600,
-   "effect": "573 passes of 600",
-   "so_what": "Pass is the default answer",
-   "money": null,
-   "source": "research/flowbase/a-reader/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "a-reader"
-  },
-  {
-   "id": "a-reader-08",
-   "region": "mind",
-   "claim": "Claude is mildly overconfident on flow: says 53%, is right 48%",
-   "grade": "B",
-   "status": "kept",
-   "market": "general",
-   "n": 551,
-   "effect": "said 53.1%, right 47.9% (43.3-52.5)",
-   "so_what": "Cap direction odds at 45-55 until a scored log earns more",
    "money": null,
    "source": "research/flowbase/a-reader/RESULT.md",
    "asof": "2026-12-25",
@@ -3700,6 +3674,45 @@
    "lane": "d-fills"
   },
   {
+   "id": "a-reader-12",
+   "region": "mind",
+   "claim": "Claude passed 95% of the flow cases and kept its odds between 42 and 58",
+   "grade": "C",
+   "status": "kept",
+   "market": "general",
+   "n": 600,
+   "effect": "573 passes of 600",
+   "so_what": "Pass is the default answer",
+   "money": null,
+   "source": "research/flowbase/a-reader/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "a-reader",
+   "before": {
+    "grade": "B",
+    "claim": "Claude knows when it does not know: it passes 95% of flow cases and stays between 42 and 58"
+   },
+   "corrected": "one exam; that it 'knows when it does not know' is a reading of it, not something tested"
+  },
+  {
+   "id": "a-reader-08",
+   "region": "mind",
+   "claim": "Claude is mildly overconfident on flow: says 53%, is right 48%",
+   "grade": "C",
+   "status": "kept",
+   "market": "general",
+   "n": 551,
+   "effect": "said 53.1%, right 47.9% (43.3-52.5)",
+   "so_what": "Cap direction odds at 45-55 until a scored log earns more",
+   "money": null,
+   "source": "research/flowbase/a-reader/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "a-reader",
+   "before": {
+    "grade": "B"
+   },
+   "corrected": "one exam and a thin margin: the range of the hit rate (43.3-52.5%) ends just under the 53.1% it said, and the slower and guided readers are not clearly overconfident"
+  },
+  {
    "id": "d-leadlag-19",
    "region": "data",
    "claim": "MNQ data arrives later than ES in busy moments: slowest 1% 2.3 ms against 0.65 ms (one day)",
@@ -4898,6 +4911,26 @@
     "effect": "PF 0.52"
    },
    "corrected": "S01-S11 are frozen and wait for the PC year; RESULT.md calls this 5-minute smoke 'never a verdict', so it is not proven false. The bar-only version (library-015) stays false"
+  },
+  {
+   "id": "a-reader-02",
+   "region": "mind",
+   "claim": "On NQ, Claude's 20% most confident flow calls make no money after costs",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 60,
+   "effect": "49% right, -$30 a trade (-86 to +26)",
+   "so_what": "No trades from a chart or footprint read",
+   "money": "-$30 a trade on 1 MNQ, not significant",
+   "source": "research/flowbase/a-reader/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "a-reader",
+   "before": {
+    "grade": "D",
+    "status": "rejected"
+   },
+   "corrected": "60 calls, range -$86 to +$26: making money is not shown, losing is not proven either (own regrade: -$28)"
   },
   {
    "id": "library-009",
@@ -6438,21 +6471,6 @@
    "source": "research/day-1215-flow/PLAYBOOK.md",
    "asof": "2026-12-15",
    "lane": "library"
-  },
-  {
-   "id": "a-reader-02",
-   "region": "mind",
-   "claim": "On NQ, Claude's 20% most confident flow calls make no money after costs",
-   "grade": "D",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 60,
-   "effect": "49% right, -$30 a trade (-86 to +26)",
-   "so_what": "No trades from a chart or footprint read",
-   "money": "-$30 a trade on 1 MNQ, not significant",
-   "source": "research/flowbase/a-reader/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "a-reader"
   },
   {
    "id": "library-020",
