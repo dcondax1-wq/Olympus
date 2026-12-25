@@ -26,7 +26,7 @@
    "k-pros": 32,
    "library": 129
   },
-  "corrected": 30,
+  "corrected": 31,
   "tests_run": 482,
   "tests_standing": 8,
   "tests_aside": 156
@@ -274,19 +274,19 @@
    "status": "kept",
    "market": "NQ",
    "n": 1270,
-   "effect": "0.21 vs 0.30 of a day's range in both periods; about 12% less once the size of the last half hour is known",
+   "effect": "0.21 vs 0.30 of a day's range in both periods; only 4 to 15% less once the size of the last half hour is known, depending on the method",
    "so_what": "Shorten targets when volume is low; the size of the last half hour already says most of it",
    "money": "about $270 instead of $390 of movement per micro at December 2026's 650-point days; no direction, so no profit by itself",
    "source": "research/flowbase/k-pros/check.json",
    "asof": "2026-12-25",
    "lane": "k-pros",
    "before": {
-    "n": 13970,
     "effect": "0.21 vs 0.30 of a day's range, both periods, p 0.0005",
+    "n": 13970,
     "money": "about $270 instead of $390 of movement per micro",
     "so_what": "Shorten targets or pass when relative volume is under 1; says nothing on direction"
    },
-   "corrected": "rebuilt, same numbers. The unit is the day (1,270), and most of the gap is quiet-follows-quiet: at the same size of the last half hour, low volume means only 10 to 15% less"
+   "corrected": "z-skeptic finds 10 to 15%, k-pros recounts 4 to 7% with another grouping; both say volume by itself adds little"
   },
   {
    "id": "k-pros-02",

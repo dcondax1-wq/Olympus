@@ -2,7 +2,7 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**397 claims:** 14 proven, 113 likely, 169 ideas, 101 tested and false. 30 corrected by the skeptic.
+**397 claims:** 14 proven, 113 likely, 169 ideas, 101 tested and false. 31 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
@@ -234,7 +234,7 @@ Time of day, the open, the close, the auctions.
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | Sweeps between 09:30 and 10:30 go about three times as far as those between 02:00 and 05:00. | proven, known from outside | NQ, n 812 | middle 29.5 vs 9.5 points (2026); 15.8 vs 6.0 (2021-25) | Size by the clock: the same stop in points means a different risk at the open. | about $40 a micro more at the open in 2026 | b-stops-16, `research/flowbase/b-stops/RESULT.md` |
-| NQ covers about a third less ground in the next 30 minutes when volume is below normal for that time of day | likely, we use it (corrected) | NQ, n 1,270 | 0.21 vs 0.30 of a day's range in both periods; about 12% less once the size of the last half hour is known | Shorten targets when volume is low; the size of the last half hour already says most of it | about $270 instead of $390 of movement per micro at December 2026's 650-point days; no direction, so no profit by itself | k-pros-01, `research/flowbase/k-pros/check.json` |
+| NQ covers about a third less ground in the next 30 minutes when volume is below normal for that time of day | likely, we use it (corrected) | NQ, n 1,270 | 0.21 vs 0.30 of a day's range in both periods; only 4 to 15% less once the size of the last half hour is known, depending on the method | Shorten targets when volume is low; the size of the last half hour already says most of it | about $270 instead of $390 of movement per micro at December 2026's 650-point days; no direction, so no profit by itself | k-pros-01, `research/flowbase/k-pros/check.json` |
 | From 11:30 to 15:00 NQ covers about a third less ground per 30 minutes than from 10:00 to 11:30; the last hour is as quiet | likely, we use it (corrected) | NQ, n 1,270 | ratio 0.71 (2021-25) and 0.63 (2026) against 10:00-11:30; 0.92 and 0.97 against 15:00-16:00 | Backs the pros' habit of stopping at midday; affects room, not direction | no direction, so no profit by itself | k-pros-02, `research/flowbase/k-pros/check.json` |
 | MNQ paused 5 seconds at 16:29 ET on 2026-11-09; stops waited and filled 101 ticks away | likely, we use it | NQ, n 18 | 101 ticks | one more reason to be flat by 15:55 | $50 a micro | d-fills-22, `research/flowbase/d-fills/RESULT.md` |
 | That closing push fades: in equity futures its predictive power is gone within two days | likely, known from outside | general | about two days | A closing push is pressure, not news |  | k-options-20, [source](https://www3.nd.edu/~zda/intramom.pdf) |
@@ -538,6 +538,7 @@ What was tested before, so it is not tested twice.
 | k-data-05 | no change | a checked fact about a file, not something proven on NQ out of sample; A is kept for that |
 | k-data-08 | no change | a checked fact about a file, not something proven on NQ out of sample; A is kept for that |
 | k-data-12 | no change | a checked fact about a file, not something proven on NQ out of sample; A is kept for that |
+| k-pros-01 | effect: 0.21 vs 0.30 of a day's range in both periods; about 12% less once the size of the last half hour is known -> 0.21 vs 0.30 of a day's range in both periods; only 4 to 15% less once the size of the last half hour is known, depending on the method | z-skeptic finds 10 to 15%, k-pros recounts 4 to 7% with another grouping; both say volume by itself adds little |
 
 ## Lanes in this build
 
