@@ -181,7 +181,8 @@ const hub = {
     metal.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ = (modelMatrix * vec4(position, 1.0)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ; uniform float uSw; uniform float uA; float mk(float d, float w){ float p = fwidth(d); return 1.0 - smoothstep(w, w + p * 1.5, abs(d)); }')
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/, 'iblIrradiance += vec3(0.4);'))      // black metal has no soft light to speak of
+        .replace('#include <common>', '#include <common>\nvarying vec3 vQ; uniform float uSw; uniform float uA; float mk(float d, float w){ float p = fwidth(d); return 1.0 - smoothstep(w, w + p * 1.5, abs(d)); }')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat rr = length(vQ.xz); float gv = sin(rr * 46.0) * 0.5 + 0.5; roughnessFactor = mix(roughnessFactor, 0.5, gv * 0.55 * (1.0 - smoothstep(0.01, 0.06, fwidth(rr))));')
         .replace('#include <emissivemap_fragment>', `
           float th = atan(-vQ.x, vQ.z); if (th < 0.0) th += 6.2831853; float R0 = ${R.toFixed(2)};
@@ -194,7 +195,7 @@ const hub = {
     };
     const world = new THREE.Group(); scene.add(world);
     const prof = [[0, 0], [R - 0.22, 0], [R - 0.12, 0.02], [R - 0.05, 0.09], [R + 0.18, 0.09], [R + 0.26, 0.03], [R + 0.3, -0.1], [R + 0.3, -0.5], [0, -0.5]].map((q) => new THREE.Vector2(q[0], q[1]));
-    const dial = new THREE.Mesh(new THREE.LatheGeometry(prof.reverse(), ctx.lite ? 96 : 192), metal); dial.material.side = THREE.DoubleSide; scene.add(dial);
+    const dial = new THREE.Mesh(new THREE.LatheGeometry(prof.reverse(), ctx.lite ? 96 : 192), metal); dial.material.side = THREE.FrontSide; scene.add(dial);
 
     /* the spheres; a mirrored twin inside the dial and a soft contact shadow under each */
     const mx = Math.max(...cos.map((c) => c.abs_pct)), mn = Math.min(...cos.map((c) => c.abs_pct));

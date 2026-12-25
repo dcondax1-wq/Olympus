@@ -110,8 +110,8 @@ export function boot(mod) {
       S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), (b.strength || 1) * (lite ? 0.85 : 1), b.radius ?? 0.6, b.threshold ?? 0.1);
       const ss = S.bloom.setSize.bind(S.bloom), k = lite ? 0.35 : 0.5;
       S.bloom.setSize = (w, h) => ss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k)));
-      S.composer.addPass(S.bloom);
-      for (const p of S.built.passes || []) S.composer.addPass(p);       // team-1225: a film scene's own grade (hubs/film.js)
+      if (b.strength !== 0) S.composer.addPass(S.bloom);      // strength 0 = no glow pass at all (gamma): it costs a sixth of a frame
+      for (const p of S.built.passes || []) { S.composer.addPass(p); if (p.takeGlow && b.strength !== 0) p.takeGlow(S.bloom); }       // team-1225: a film scene's own grade (hubs/film.js)
     } catch (e) { W.HUB.error = String(e && e.message || e); fail('3D could not start on this phone'); W.HUB.ready = true; return; }
 
     orbitSetup(S, canvas, mod.orbit || {});
