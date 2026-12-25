@@ -8,7 +8,7 @@ for f in sorted(glob.glob(os.path.join(tdir, "**", "*.jsonl"), recursive=True)):
         except ValueError: continue
         c = (r.get("message") or {}).get("content")
         if pack is None:
-            m = re.search(re.escape(packs) + r"/(flow|guide|price)/(r\d\d)", json.dumps(c) if c else "")
+            m = re.search(re.escape(packs) + r"/(flow|guide|price|slow)/(r\d\d)", json.dumps(c) if c else "")
             pack = m and m.group(1) + "/" + m.group(2)
         for b in c if isinstance(c, list) else []:
             if b.get("type") == "tool_use": calls.append((b["name"], b.get("input", {})))
@@ -16,6 +16,7 @@ for f in sorted(glob.glob(os.path.join(tdir, "**", "*.jsonl"), recursive=True)):
     seen.add(pack); mine = os.path.join(packs, pack) + "/"; ok = {packs + "/GUIDE.md"} if pack.startswith("guide") else set(); L = []
     for n, i in calls:
         p = i.get("file_path", "")
+        if n == "SubagentHandback": L.append("final line"); continue      # the harness call that carries the reader's last message
         fine = (n == "Read" and (p.startswith(mine) or p in ok) and ".." not in p) or (n in ("Write", "Edit") and p == mine + "answers.json")
         bad += not fine; L.append(("" if fine else "OUTSIDE THE RULES: ") + n + " " + (os.path.basename(p) if fine else json.dumps(i)[:300].replace(packs, "<packs>")))
     out.append(f"{pack}: {len(calls)} calls; " + "; ".join(L))
