@@ -23,6 +23,7 @@
 | a-reader (16) | final | **main result holds in my own grading, 6 corrected, 0 broken** | answer key rebuilt, outcomes from other price files |
 | d-close (NQ rules only) | not final | **N1-N6 repeat to the dollar: none passes** | the auction part has no result yet |
 | m-crypto (30) | final | **main verdict holds: order flow is not shown to add anything; 6 corrected, 0 broken** | D08 rebuilt, both controls tested; S10 and D04 themselves not rebuilt |
+| m-learn (18) | final | **holds: order flow adds nothing to price; 3 corrected (wording and advice), 0 broken** | rebuilt with own features, linear and trees; the NQ look itself and the trade-size inputs not rebuilt |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -130,6 +131,21 @@ Source: Binance's own 1-minute klines, which hold the taker buys, so not the lan
   minute are less extreme. So about 0.05 to 0.08 of any "flow adds" is what a rule with no flow gets too. S10's +0.047 is not above that; D08's is about 0.03 above the pure shock.
 - One minute late changes little for D08 and the twins (US): the holds are hours long. It is trend after a shock, not a fast flow signal.
 - BTC and ETH: the lane's shared coin flip per date is right. The explained kline gate does not matter: my source is the klines, and D08 is the same.
+
+## m-learn, final 8890732d (check_m_learn.py 40 seconds, check_m_learn_trees.py 2 minutes)
+| claim | lane | own rebuild |
+|---|---|---|
+| 5 min, price / price + flow (trees) | 0.062 / 0.062 | 0.062 / 0.062 |
+| 1 min, price / price + flow (trees) | 0.085 / 0.086 | 0.085 / 0.085 |
+| flow adds (trees, 1 and 5 min) | +0.0007, +0.0002 | +0.0001 (t 0.5), +0.0002 (t 0.7) |
+| flow beyond price by year | -0.023 to +0.003 | -0.023 to +0.004; yearly t -8.9, -6.7, -6.2, -3.6, -0.6, +1.3: a real fade, not noise |
+| strongest 10%, MNQ-like cost, 1 / 5 min | +0.04 / -0.22 bp | +0.02 / -0.26 bp |
+| strongest 1%, MNQ-like cost, 1 / 5 min | +0.90 / +1.88 bp | +0.84 / +1.29 bp; 2026 -0.52 / -0.26 |
+- **Tiny p values are fair in size, not to the digit.** The p is by day with both coins in one number. By week, t is still 18 to 38, also at 60 minutes. Write "far below 0.001".
+- **Look-ahead: none found.** Own features from the raw minutes, trained on earlier years only, give the same skill.
+- **Cost scale.** 0.065 is NQ's 2021-26 average; NQ's range was 14 points in 2023 and 32 in 2026. With each year's own share the results stay: strongest 10% still loses, strongest 1% +0.70 / +1.15 bp, about zero in 2026.
+- **With m-crypto there is no contradiction.** Moves under 2 sigma give a little back within 15 minutes; shocks over 3 sigma do not, and what follows them comes over an hour or more.
+- **On NQ** a no-model version (fade the place in the last hour's range, 5 minutes) has rank corr +0.014 in all hours of 2021-25 and -0.001 in the day session. One look, set before running.
 
 ## m-crypto, final 816f1efe (check_m_crypto_sib.py, 12 seconds)
 - **The new control ("same setup without flow") is fair for D08, tilted for S10.** 12 meaningless coin labels give +0.003 (S10 setup) and -0.008 R (D08 setup) on average, so the arithmetic is right. But inside heavy-volume
