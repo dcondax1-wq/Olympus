@@ -80,3 +80,13 @@ Correction to addendum B: "no missing volume" was WRONG. It compared only minute
 lane m-learn via the captain. They were rebuilt from Binance's daily files, and 2020-2022 rerun. No rule changed.
 "At most 5 for the NQ year" (asked by the captain after our first table was out, so this line is NOT blind): a rule is picked only if its class here is REAL or REAL and PAYS
 and its price-twin control is above zero with p < 0.05; order = rank. Both conditions were written before their own run (classes: before any run; twins: addendum C).
+
+## Addendum E (2026-12-25 20:16 UTC, before its run): the price twin is not neutral; no-flow siblings decide instead
+Lane z-skeptic showed that addendum C's control gives a positive "added value" (+0.05 to +0.08 R, t 2.7 to 4.2) to rules that never look at the buy / sell split: look-alikes
+of an extreme minute are less extreme. Our calibration used random signals and could not see that. So "flow adds" from addendum C is withdrawn as evidence.
+Replacement, for the six rules that looked best. **Sibling** = same window, price / volume setup, stop, target, exit, first signal of the day, with the flow condition FALSE:
+S10: volume >= 99th percentile of the 5 previous days (same |body| side and VWAP side conditions), |net big| under S10's threshold. D08: same shock, delta share in the move's direction < 0.30.
+S05: same new extreme and strong close, CVD NOT at a new extreme. D09: same pullback, the minute's delta NOT in the trade direction.
+D04: block end, |30-minute price move| >= 80th percentile of the 5 previous days, side = the move, D04's flow condition false. D03: price move over the 10 buckets >= 90th percentile, side = the move, VPIN under its threshold.
+Measures, all sessions and US: (A) rule minus sibling, mean gross R; (B) the same after subtracting each trade's price twins. One calendar day = one unit (both coins, all sessions).
+Flow is said to add something only if A and B are both above zero with one-sided p < 0.05 over all sessions. This replaces the twin condition in addendum D's pick line.
