@@ -37,3 +37,9 @@ Board and the ZEUS page.
   and sets the item's status. A tap never changes a live setting by itself.
 - Public site: "Open on your PC link to answer" + the question; nothing is written.
 - Test: `python -X utf8 -m tests.test_decide` (DECIDE_NO_BROWSER=1 skips the 390 px check), board area.
+
+## The one to-do list (2026-12-25)
+
+`decisions.json` "todo" (max 5: id, what, by, do, why, optional `until` = last day it shows) is the ONLY list of what waits on the owner.
+The Board shows it above the Decide cards (`data-decide-todo`), `board.py read` prints it, and `tools/money/goals_build.py` copies it into
+`accounts.json` "decisions" for the older pages. The site is public: nothing personal goes in it (that lives in his private MONEY.md).

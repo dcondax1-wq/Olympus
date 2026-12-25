@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "kind": "olympus-atlas-only",
+ "made": "2026-12-25",
+ "balances": "2026-12-23",
+ "from": "2027-01-05",
+ "sessions": 126,
+ "n": 2000,
+ "tax": 0.3,
+ "built_by": "tools/money/atlas_only.py",
+ "markets": [
+  [
+   "H2",
+   "Jul-Dec 2026 (fair)"
+  ],
+  [
+   "H1",
+   "Jan-Jun 2026 (good)"
+  ],
+  [
+   "REF",
+   "2021-25 (bad)"
+  ]
+ ],
+ "rows": {
+  "H2": {
+   "usd_6m": 5563,
+   "usd_month": 927,
+   "net_month": 649,
+   "p10_6m": 0,
+   "p50_6m": 3200,
+   "p90_6m": 14718,
+   "pay_jan": 24.9,
+   "no_pay_6m": 11.1,
+   "accounts": {
+    "ATLAS funded": {
+     "name": "ATLAS 25K (funded)",
+     "usd_6m": 1126,
+     "pay_jan": 24.9,
+     "pay_6m": 79.2,
+     "lost_6m": 21.6,
+     "pass_6m": null
+    },
+    "Zlarior B50": {
+     "name": "Zlarior 50K",
+     "usd_6m": 1351,
+     "pay_jan": 0.9,
+     "pay_6m": 72.2,
+     "lost_6m": 14.1,
+     "pass_6m": 93.0
+    },
+    "Rapid EOD 25K": {
+     "name": "Rapid EOD 25K",
+     "usd_6m": 1596,
+     "pay_jan": 0.0,
+     "pay_6m": 47.5,
+     "lost_6m": 0.9,
+     "pass_6m": 80.4
+    },
+    "Rapid EOD 25K #2": {
+     "name": "Rapid EOD 25K #2",
+     "usd_6m": 1264,
+     "pay_jan": 0.0,
+     "pay_6m": 41.0,
+     "lost_6m": 0.7,
+     "pass_6m": 73.4
+    },
+    "Zlarior 25K #2": {
+     "name": "Zlarior 25K #2",
+     "usd_6m": 227,
+     "pay_jan": 0.1,
+     "pay_6m": 25.8,
+     "lost_6m": 71.5,
+     "pass_6m": 32.3
+    }
+   }
+  },
+  "H1": {
+   "usd_6m": 15818,
+   "usd_month": 2636,
+   "net_month": 1845,
+   "p10_6m": 4596,
+   "p50_6m": 14871,
+   "p90_6m": 28408,
+   "pay_jan": 50.9,
+   "no_pay_6m": 1.3,
+   "accounts": {
+    "ATLAS funded": {
+     "name": "ATLAS 25K (funded)",
+     "usd_6m": 2217,
+     "pay_jan": 50.9,
+     "pay_6m": 91.7,
+     "lost_6m": 8.8,
+     "pass_6m": null
+    },
+    "Zlarior B50": {
+     "name": "Zlarior 50K",
+     "usd_6m": 4208,
+     "pay_jan": 1.2,
+     "pay_6m": 91.0,
+     "lost_6m": 8.1,
+     "pass_6m": 96.4
+    },
+    "Rapid EOD 25K": {
+     "name": "Rapid EOD 25K",
+     "usd_6m": 4934,
+     "pay_jan": 0.0,
+     "pay_6m": 77.2,
+     "lost_6m": 1.9,
+     "pass_6m": 93.9
+    },
+    "Rapid EOD 25K #2": {
+     "name": "Rapid EOD 25K #2",
+     "usd_6m": 3757,
+     "pay_jan": 0.0,
+     "pay_6m": 70.3,
+     "lost_6m": 2.1,
+     "pass_6m": 90.1
+    },
+    "Zlarior 25K #2": {
+     "name": "Zlarior 25K #2",
+     "usd_6m": 703,
+     "pay_jan": 0.2,
+     "pay_6m": 33.9,
+     "lost_6m": 65.9,
+     "pass_6m": 35.4
+    }
+   }
+  },
+  "REF": {
+   "usd_6m": 287,
+   "usd_month": 48,
+   "net_month": 33,
+   "p10_6m": 0,
+   "p50_6m": 0,
+   "p90_6m": 600,
+   "pay_jan": 9.7,
+   "no_pay_6m": 69.8,
+   "accounts": {
+    "ATLAS funded": {
+     "name": "ATLAS 25K (funded)",
+     "usd_6m": 132,
+     "pay_jan": 9.7,
+     "pay_6m": 28.4,
+     "lost_6m": 78.5,
+     "pass_6m": null
+    },
+    "Zlarior B50": {
+     "name": "Zlarior 50K",
+     "usd_6m": 54,
+     "pay_jan": 0.0,
+     "pay_6m": 5.2,
+     "lost_6m": 95.4,
+     "pass_6m": 30.8
+    },
+    "Rapid EOD 25K": {
+     "name": "Rapid EOD 25K",
+     "usd_6m": 67,
+     "pay_jan": 0.0,
+     "pay_6m": 3.8,
+     "lost_6m": 82.0,
+     "pass_6m": 20.1
+    },
+    "Rapid EOD 25K #2": {
+     "name": "Rapid EOD 25K #2",
+     "usd_6m": 30,
+     "pay_jan": 0.0,
+     "pay_6m": 1.5,
+     "lost_6m": 79.1,
+     "pass_6m": 13.3
+    },
+    "Zlarior 25K #2": {
+     "name": "Zlarior 25K #2",
+     "usd_6m": 4,
+     "pay_jan": 0.0,
+     "pay_6m": 0.9,
+     "lost_6m": 98.6,
+     "pass_6m": 6.2
+    }
+   }
+  }
+ }
+}

@@ -64,6 +64,18 @@ def part_a():
                                               and d.get("status") in ("open", "yes", "no", "later", "done", "live", "superseded", "waiting") and d.get("source")   # live = answered yes and landed
                and (d.get("status") != "superseded" or d.get("superseded_by")) and (d.get("status") != "waiting" or d.get("waiting_on")))]
     check("a. every item: id, question, a one-line why, $ impact (+ impact_usd), yes/no/later options, status, source", items and not bad, bad)
+    td = doc.get("todo")
+    check("a. the ONE to-do list: at most 5, each with what / by / do / why, a real 'until' day when it has one, no bat that does not exist",
+          isinstance(td, list) and len(td) <= 5 and all(x.get("id") and x.get("what") and x.get("by") and x.get("do") and x.get("why")
+          and re.fullmatch(r"20\d\d-\d\d-\d\d", x.get("until", "2026-01-01")) for x in td)
+          and all(any(os.path.isfile(os.path.join(ROOT, *d, b)) for d in ([], ["tools", "bat"])) for x in td for b in re.findall(r"\w+\.bat", x["do"])), td)
+    from tools import board as T
+    acc = json.loads(rd(BIZ, "accounts.json"))["decisions"]
+    allt = [T.todo_text(x) for x in td]
+    check("a. the older pages' list (accounts.json decisions) is a copy of it (tools/money/goals_build.py)", all(x in allt for x in acc), acc)
+    r = node("""const t = { todo: [{ id: 'a', what: 'A', until: '2026-12-28' }, { id: 'b', what: 'B' }, { id: 'c' }] };
+      out({ on: D.todos(t, '2026-12-28').map((x) => x.id), after: D.todos(t, '2026-12-29').map((x) => x.id), none: D.todos({}, '2026-12-28') });""")
+    check("a. a to-do shows through its last day, then steps off; one without text never shows", r == {"on": ["a", "b"], "after": ["b"], "none": []}, r)
     ids = [d["id"] for d in items]
     check("a. seeded: payout ping $1,000, Zlarior on the funded 25K, Rapid 25K bank, ATLAS on the 50K funded / on the Rapid, keep $1,000, ask MFFU",
           all(i in ids for i in SEED) and len(set(ids)) == len(ids), ids)
@@ -241,13 +253,16 @@ def part_e():
             p2.on("pageerror", lambda e: errs.append(str(e)))
             p2.goto(base + "/board/")
             p2.wait_for_function("window.DECIDE && window.DECIDE.last && window.BOARD && window.BOARD.last")
-            r2 = p2.evaluate("""(() => { const its = [...document.querySelectorAll('#decide .dc-item')];
+            r2 = p2.evaluate("""(() => { const its = [...document.querySelectorAll('#decide .dc-item:not([data-todo])')];
               return { n: its.length, btns: document.querySelectorAll('#decide button').length,
                        off: its.map((i) => (i.querySelector('.dc-off b') || {}).textContent), q: its.length ? its[0].querySelector('.dc-q').textContent : '',
                        wide: document.documentElement.scrollWidth <= window.innerWidth + 1, wait: document.getElementById('waiting').textContent }; })()""")
             check("e. the Board on the public site: 'Open on your PC link to answer' + the exact question, no buttons, nothing posted, no sideways scroll",
                   r2["n"] == E_OPEN and r2["btns"] == 0 and all(x == "Open on your PC link to answer" for x in r2["off"]) and r2["q"].startswith("Funded 25K: ask for the full $1,000")
                   and len(Site.posts) == 1 and r2["wide"] and "ATLAS trades on" not in r2["wait"], r2)
+            t2 = p2.evaluate("() => [...document.querySelectorAll('#decide [data-todo]')].map((e) => e.dataset.todo)")
+            check("e. the Board shows the to-do list above the Decide cards, ZEUS does not", t2 == p2.evaluate("() => window.DECIDE.last.todo")
+                  and p.evaluate("() => document.querySelectorAll('#decide [data-todo]').length") == 0, t2)
             check("e. no page errors", not errs, errs)
             br.close()
     finally:

@@ -206,9 +206,9 @@ def part_e():
         r = subprocess.run(["node", "--check", os.path.join(BIZ, name)], capture_output=True, text=True, timeout=60)
         check(f"e. node: {name} parses", r.returncode == 0, r.stderr[-300:])
     html = rd(BIZ, "plan.html")
-    check("e. plan.html: phone first (viewport-fit=cover, AGORA, business.css, back to Business, one h1), plan.js?v=4, no outside script",
+    check("e. plan.html: phone first (viewport-fit=cover, AGORA, business.css, back to Business, one h1), plan.js?v=5, no outside script",
           "viewport-fit=cover" in html and 'data-theme="agora"' in html and "business.css" in html and 'href="./"' in html
-          and html.count("<h1") == 1 and 'src="plan.js?v=4"' in html and not re.search(r'<(script|link)[^>]+(src|href)="https?://', html))
+          and html.count("<h1") == 1 and 'src="plan.js?v=5"' in html and not re.search(r'<(script|link)[^>]+(src|href)="https?://', html))
     idx = rd(BIZ, "index.html")
     check("e. Business links it as the Money plan", 'href="plan.html"><h2>Money plan &rarr;</h2>' in idx)
 
@@ -218,6 +218,28 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def part_ao(p):
+    """2026-12-25: while plan.json carries "hold" the page shows ATLAS alone (atlas_only.json) and no both-bots card; then the hold is taken off."""
+    ao, held = json.loads(rd(BIZ, "atlas_only.json")), json.loads(rd(BIZ, "plan.json"))
+    if held.get("hold"):
+        r = ao["rows"]["H2"]
+        got = p.evaluate("""() => ({ ao: !document.getElementById('ao').hidden, big: document.getElementById('aoBig').textContent, n: document.querySelectorAll('#aoAcc section').length,
+          both: [...document.querySelectorAll('[data-both]')].filter((d) => d.getClientRects().length).length, st: document.getElementById('status').textContent,
+          foot: document.getElementById('aoFoot').textContent, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth })""")
+        check("f. on hold: ATLAS alone with its $ a month, 5 accounts, an estimate that names its limits, no both-bots card (no buy list), no sideways scroll",
+              got["ao"] and got["big"] == f"${r['usd_month']:,} a month" and got["n"] == 5 and got["both"] == 0 and "ATLAS alone" in got["st"]
+              and "not a promise" in got["foot"] and got["wide"] <= 0, got)
+        p.click("#aoMkt button:nth-child(3)")
+        bad = p.evaluate("() => document.getElementById('aoBig').textContent")
+        check("f. on hold: the 2021-25 market shows its own (small) $", bad == f"${ao['rows']['REF']['usd_month']:,} a month", bad)
+        p.click("#aoMkt button:nth-child(1)")
+    free = {k: v for k, v in held.items() if k != "hold"}
+    p.route("**/business/plan.json", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(free)))
+    p.reload()
+    p.wait_for_function("window.MONEY_PLAN && window.MONEY_PLAN.ok === true")
+    check("f. trading back on: the ATLAS-alone card is gone", p.evaluate("() => document.getElementById('ao').hidden && !window.MONEY_PLAN.atlasOnly"))
+
+
 def part_f():
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=WEB))
@@ -225,7 +247,8 @@ def part_f():
     port = srv.server_address[1]
     outside, errs = [], []
     d = json.loads(rd(BIZ, "plan.json"))
-    n_open = sum(1 for it in json.loads(rd(BIZ, "decisions.json"))["items"] if it.get("status", "open") == "open")
+    opened = [it for it in json.loads(rd(BIZ, "decisions.json"))["items"] if it.get("status", "open") == "open"]
+    n_open, n_val = len(opened), sum(1 for it in opened if it.get("usd_month") is not None)      # answered cards leave the page: count today's
     try:
         with sync_playwright() as pw:
             exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
@@ -243,6 +266,7 @@ def part_f():
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(f"http://127.0.0.1:{port}/business/plan.html")
             p.wait_for_function("window.MONEY_PLAN && window.MONEY_PLAN.ok === true")
+            part_ao(p)
             got = p.evaluate("() => ({hero: document.getElementById('big').textContent, acc: [...document.querySelectorAll('#acc section')].map((s) => s.dataset.key),"
                              " dec: document.querySelectorAll('#dec article').length, valued: [...document.querySelectorAll('#dec .w')].filter((e) => /\\$/.test(e.textContent)).length,"
                              " pay1: document.getElementById('pay1').textContent, rows: document.querySelectorAll('#mon tbody tr').length,"
@@ -251,13 +275,14 @@ def part_f():
             check("f. phone: the hero is the Jul-Oct-like $ a month of tonight's 4 accounts, 4 account cards (ATLAS first), the first payout date, every month",
                   got["hero"].startswith("$" + f"{four['cash_m']:,}") and got["acc"] == ["A25", "N25", "Z50", "R25"] and got["pay1"].startswith("~")
                   and got["rows"] == len(four["months"]), got)
-            check("f. every open decision is listed with its $ a month", got["dec"] == n_open and got["valued"] >= len(VALUED), got)
+            check("f. every open decision is listed with its $ a month", got["dec"] == n_open and got["valued"] == n_val, got)
             check("f. no sideways scroll at 390 px", got["wide"] <= 0, got["wide"])
             # phone QA 2026-11-19: the label of a label / number row had a word a line and the K8 card's "Normal bad stretch" ran into its $
             kv = p.evaluate("""() => { const rows = [...document.querySelectorAll('dl.kv')].flatMap((dl) => [...dl.querySelectorAll('dt')].map((dt) => {
                 const dd = dt.nextElementSibling, a = dt.getBoundingClientRect(), b = dd ? dd.getBoundingClientRect() : null;
                 return [Math.round(a.width), b ? Math.round(b.left - a.right) : 99]; })); return { n: rows.length, narrow: rows.filter((r) => r[0] < 120).length, touch: rows.filter((r) => r[1] < 4).length }; }""")
             check("f. 390 px: every label / number row gives the label at least 120 px and never touches its number", kv["n"] > 10 and kv["narrow"] == 0 and kv["touch"] == 0, kv)
+            p.evaluate("() => { document.getElementById('cnt').closest('details').open = true; }")        # the cards are folded since 12-19
             p.click("#cnt button:nth-child(2)")
             g2 = p.evaluate("() => ({acc: [...document.querySelectorAll('#acc section')].map((s) => s.dataset.key), hero: document.getElementById('big').textContent})")
             check("f. '+ the next buy' adds the Rapid EOD 50K card and its $", g2["acc"][-1] == "R2" and len(g2["acc"]) == 5

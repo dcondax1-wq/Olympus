@@ -1,8 +1,49 @@
 {
  "v": 1,
  "kind": "olympus-decisions",
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "note": "The Decide card (business/decide.js on the Board + ZEUS pages). Claude keeps this list. A tap only posts an owner note (POST /inbox/board on the PC link); Claude applies it next session by the CLAUDE.md rules, then sets status to yes / no / later / done. Nothing here changes a live setting.",
+ "todo_note": "The ONE to-do list (max 5, 2026-12-25). The Board and `board.py read` show it; tools/money/goals_build.py copies it into accounts.json \"decisions\" for the older pages. Drop an item when done; 'until' hides it after that day. Public page: nothing personal in here.",
+ "todo": [
+  {
+   "id": "start-bot-1228",
+   "what": "Start the bot for the keep-alive trades",
+   "by": "Mon Dec 28, before 3:15 PM ET",
+   "do": "On the PC: double-click START_BOT.bat, type your phrase",
+   "why": "Last day for ATLAS 25K and Rapid EOD 25K. Trading stays paused.",
+   "until": "2026-12-28"
+  },
+  {
+   "id": "pc-on-1231",
+   "what": "Leave the PC and bot on",
+   "by": "until Thu Dec 31, 4 PM ET",
+   "do": "Nothing to click",
+   "why": "The next keep-alive fires by itself Thu 3:33 PM ET.",
+   "until": "2026-12-31"
+  },
+  {
+   "id": "atlas-jan5",
+   "what": "ATLAS back on Jan 5, yes or no?",
+   "by": "Sun Jan 3, 11 AM ET",
+   "do": "Tell Claude yes or no",
+   "why": "No answer = the pause is renewed.",
+   "until": "2027-01-05"
+  },
+  {
+   "id": "export-signin",
+   "what": "Send the market data",
+   "by": "next time you are at the PC",
+   "do": "Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
+   "why": "It is the test of whether LIT's 2026 edge is real."
+  },
+  {
+   "id": "phone-alerts",
+   "what": "Turn on phone alerts",
+   "by": "any time",
+   "do": "On the PC: double-click ALERTS_SETUP.bat",
+   "why": "You hear about a fill or a stopped bot at once."
+  }
+ ],
  "items": [
   {
    "id": "payout-ping-1000",

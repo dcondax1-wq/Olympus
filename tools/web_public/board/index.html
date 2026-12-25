@@ -57,7 +57,7 @@
   <div id="accounts" class="accounts"></div>
   <!-- the Decide card (../business/decide.js + decisions.json): Yes / No / Later on the PC link only; a tap = one owner note for Claude, never a live change.
        Under the accounts (DESIGN 2026-11-21): it lands after its own fetch, and above them its 649 px pushed the drawn accounts off the phone (CLS 0.39) -->
-  <section id="decide" data-decide data-decide-board="board.json" aria-label="Decide" hidden></section>
+  <section id="decide" data-decide data-decide-todo data-decide-board="board.json" aria-label="Decide" hidden></section>
   <div id="payouts" class="payouts" hidden></div>
   <!-- nqdash3 round 2 (../nq/payready.js): payout readiness per funded account: eligible yes / no and why, $ and days to the ask, projected date, MFFU steps -->
   <section class="ag-card card mfx-card" data-moneyfx="payout" aria-labelledby="mfxH"><!-- day-archive 2026-11-20: payout goal as a 3D vault + the earliest-payout ring (olympus/moneyfx.js) -->
@@ -83,7 +83,7 @@
 <script src="../business/payoutcard.js?v=4"></script>
 <script src="../business/mffumodel.js?v=9"></script>
 <script src="../edge_chip.js?v=3"></script>
-<script src="../business/decide.js?v=7"></script>
+<script src="../business/decide.js?v=8"></script>
 <script src="boardmodel.js?v=b10"></script>
 <script src="board.js?v=b15"></script>
 <script type="module" src="payready_mount.js?v=8"></script>

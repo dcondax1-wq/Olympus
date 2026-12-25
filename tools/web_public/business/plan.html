@@ -47,6 +47,8 @@
   .acl h3 { margin: 0 0 2px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .acl .now { margin: 0 0 6px; font-size: 13px; color: var(--ag-muted, #a89c86); overflow-wrap: anywhere; }
   .acl .usd { font: 700 22px var(--ag-num, var(--ag-sans, system-ui)); font-variant-numeric: tabular-nums; }
+  #ao .seg .btn[aria-pressed="true"] { border-color: var(--ag-gold, #4a96c8) !important; color: var(--ag-gold, #4a96c8) !important; }
+  #ao[hidden], [data-both][hidden] { display: none; } #ao summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
   .dec { display: grid; gap: 10px; }
   .dec article { border-top: 1px solid var(--ag-line, #3a3226); padding-top: 10px; }
   .dec article:first-child { border-top: 0; padding-top: 0; }
@@ -69,38 +71,48 @@
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <section class="ag-card card" data-payroad aria-label="The road to your first payout"></section>
   <p class="note" data-hold hidden></p>
+  <!-- 2026-12-25: while trading is on hold the page shows the plan he really has: ATLAS alone (atlas_only.json, tools/money/atlas_only.py) -->
+  <section class="ag-card card" id="ao" aria-labelledby="aoH" hidden>
+    <h2 id="aoH">ATLAS alone from Jan 5</h2>
+    <div class="seg" id="aoMkt" role="group" aria-label="Market"></div>
+    <p class="hero" id="aoBig">-</p>
+    <p class="note" id="aoNote"></p>
+    <dl class="kv" id="aoSum"></dl>
+    <details><summary>Each account</summary><div class="acl" id="aoAcc"></div></details>
+    <p class="note" id="aoFoot"></p>
+  </section>
   <details class="ag-card card mfold mdash"><summary><h2>Open decisions, by $ a month</h2></summary><section class="mdash-in" id="decide" data-asof-src="business/decisions.json business/fleet_plan.json" data-decide data-decide-mode="rank" data-decide-src="decisions.json" data-decide-fleet="fleet_plan.json" aria-label="Answer these first: the open decisions by dollars a month"></section></details><!-- day-arenas: decide.js ranked view -->
-  <details class="ag-card card mfold" id="ninety" aria-labelledby="nnH"><!-- day-fleet: the next 90 days (ninety.js, fleet_plan.json "ninety") -->
+  <details data-both class="ag-card card mfold" id="ninety" aria-labelledby="nnH"><!-- day-fleet: the next 90 days (ninety.js, fleet_plan.json "ninety") -->
     <summary><h2 id="nnH">The next 90 days</h2><span class="pill warn">ESTIMATE</span></summary>
     <div class="nn-body"><p class="note">Loading...</p></div>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="mktH">
+  <details data-both class="ag-card card mfold" aria-labelledby="mktH">
     <summary><h2 id="mktH">If the market is like...</h2></summary>
     <div class="seg" id="mkt" role="group" aria-label="Market"></div>
     <div class="seg" id="cnt" role="group" aria-label="Accounts"></div>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="sumH">
+  <details data-both class="ag-card card mfold" aria-labelledby="sumH">
     <summary><h2 id="sumH">Money to you, a month</h2><span class="pill warn">ESTIMATE</span></summary>
     <p class="hero" id="big">-</p>
     <p class="note" id="bigNote"></p>
     <dl class="kv" id="sum"></dl>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="payH">
+  <details data-both class="ag-card card mfold" aria-labelledby="payH">
     <summary><h2 id="payH">Your first real payout</h2></summary>
     <p class="mid" id="pay1">-</p>
     <p class="note" id="pay1Note"></p>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="accH">
+  <details data-both class="ag-card card mfold" aria-labelledby="accH">
     <summary><h2 id="accH">Each account</h2></summary>
     <p class="note">Live balances, the MFFU rules and each payout checklist: <a href="mffu.html">MFFU account center &rarr;</a></p>
     <div class="acl" id="acc"></div>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="buyH">
+  <details data-both class="ag-card card mfold" aria-labelledby="buyH">
     <summary><h2 id="buyH">What to buy, and when</h2></summary>
     <ol class="buy" id="buy"></ol>
   </details>
@@ -117,13 +129,13 @@
     <div class="dec" id="dec"></div>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="fanH">
+  <details data-both class="ag-card card mfold" aria-labelledby="fanH">
     <summary><h2 id="fanH">Your running total (after the tax pot)</h2></summary>
     <svg class="fan" id="fan" viewBox="0 0 340 190" role="img" aria-labelledby="fanH fanNote"></svg>
     <p class="note" id="fanNote"></p>
   </details>
 
-  <details class="ag-card card mfold" aria-labelledby="monH">
+  <details data-both class="ag-card card mfold" aria-labelledby="monH">
     <summary><h2 id="monH">Month by month</h2></summary>
     <table class="tbl" id="mon"><thead><tr><th>Month</th><th class="n">Cash to you</th><th class="n">After tax pot</th><th class="n">Running total (middle; bad to good)</th></tr></thead><tbody></tbody></table>
     <p class="note">Cash to you = payouts after MFFU's cut (you keep 80% on Builder, 90% on Rapid) minus every eval fee. Tax pot = 30% of each payout. Bad / good = the worst and best 10 in 100 runs.</p>
@@ -131,8 +143,8 @@
 
   <p class="note" id="foot"></p>
 </main>
-<script src="decide.js?v=7"></script>
-<script src="plan.js?v=4"></script>
+<script src="decide.js?v=8"></script>
+<script src="plan.js?v=5"></script>
 <script src="../olympus/asof.js?v=1" defer></script><script src="ninety.js?v=1"></script>
 <script>(function () { var d = document.documentElement, t0 = Date.now();   /* show the cards once plan.js and decide.js are done (or 8 s) */
   (function check() { var P = window.MONEY_PLAN, D = window.DECIDE; if ((P && P.ok != null && D && D.last) || Date.now() - t0 > 8000) { d.removeAttribute('data-oly-veil'); return; } setTimeout(check, 100); })(); })();</script>

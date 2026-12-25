@@ -142,6 +142,37 @@
     $('decNote').textContent = 'Each one changes one account; its $ is what a YES adds a month in this market (after fees and MFFU\'s cut, before the tax pot). Answer Yes / No on the Board from your PC link, or tell Claude.';
   }
 
+  // ON HOLD (plan.json "hold"): the plan he really has, ATLAS alone on the accounts he holds, no buys. The both-bots cards step aside.
+  let AO = null;
+  function atlasOnly() {
+    const on = !!(D.hold && AO && AO.rows && AO.rows[mkt]);
+    $('ao').hidden = !on;
+    for (const d of document.querySelectorAll('[data-both]')) d.hidden = on;
+    hook.atlasOnly = null;
+    if (!on) return false;
+    const r = AO.rows[mkt], A = Object.entries(r.accounts || {}), left = 1 - AO.tax;
+    $('aoH').textContent = 'ATLAS alone from ' + day(AO.from);
+    seg($('aoMkt'), AO.markets, mkt, (k) => { mkt = k; try { localStorage.setItem('plan.mkt', k); } catch (e) { /* no storage */ } draw(); });
+    const big = $('aoBig'); big.textContent = usd(r.usd_month); big.appendChild(el('small', null, ' a month'));
+    $('aoNote').textContent = 'Average over 6 months if you say yes to ATLAS. After MFFU\'s cut, no new evals bought. ' + usd(r.net_month) + ' a month is left after the 30% tax pot.';
+    kv($('aoSum'), [['6 months in all: bad 10 in 100 / middle / good 10 in 100', usd(r.p10_6m) + ' / ' + usd(r.p50_6m) + ' / ' + usd(r.p90_6m)],
+      ['Any payout by Jan 31', pct(r.pay_jan)], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
+    const box = $('aoAcc'); box.textContent = '';
+    for (const [, a] of A) {
+      const s = el('section'); s.appendChild(el('h3', null, a.name)); s.appendChild(el('p', 'usd', usd(a.usd_6m) + ' in 6 months'));
+      const rows = []; if (a.pass_6m != null) rows.push(['Passes in 6 months', pct(a.pass_6m)]);
+      rows.push(['Pays you in 6 months', pct(a.pay_6m)], ['Lost, or too low to trade', pct(a.lost_6m)]);
+      const dl = el('dl', 'kv'); kv(dl, rows); s.appendChild(dl); box.appendChild(s);
+    }
+    const one = A.filter(([k]) => k === 'ATLAS funded' || /^Rapid/.test(k)).reduce((t, [, a]) => t + a.usd_6m, 0);
+    $('aoFoot').textContent = 'ESTIMATE, not a promise: ' + AO.n.toLocaleString('en-US') + ' runs of past trades with the bot\'s own sizes, from the ' + day(AO.balances)
+      + ' balances. The 2026 markets are the ones ATLAS was picked on, so count on less. MFFU\'s pages disagree on how many funded Builder accounts you may hold: if it is only one, this is about '
+      + usd(one / 6) + ' a month (ATLAS + the two Rapids).';
+    $('status').textContent = 'Trading is off until ' + day(D.hold.until) + ' at the earliest (your call) and LIT is paused. This is ATLAS alone.';
+    hook.atlasOnly = { mkt, usd: r.usd_month, one: Math.round(one / 6) };
+    return true;
+  }
+
   function draw() {
     const R = D.rows[mkt], F = R.fleet[five ? 'five' : 'four'], P = (R.picks || {})[five ? 'five' : 'four'], A = R.accounts;
     seg($('mkt'), MKTS, mkt, (k) => { mkt = k; try { localStorage.setItem('plan.mkt', k); } catch (e) { /* no storage */ } draw(); });
@@ -196,14 +227,16 @@
       + '2026 markets made money; the 2021-25 market made about $0 (most evals never pass), so treat the 2026 numbers as the good case. '
       + 'Every number assumes the PC trades every weekday. Rebuilt by ' + (D.built_by || 'tools/money/money_plan.py') + '. Not tax advice.';
     $('status').textContent = (D.hold ? 'ON HOLD: trading is off (your call) and LIT is paused. The numbers below assume both bots trading. ' : '') + 'Plan made ' + day(D.date) + ' from tonight\'s balances: ' + (D.now || []).filter((r) => r.balance != null).map((r) => r.name + ' ' + usd(r.balance)).join(', ') + '.';
+    atlasOnly();
     Object.assign(hook, { ok: true, mkt, five, hero: F.cash_m });
   }
 
   Promise.all([
     fetch('plan.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    fetch('decisions.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)])
-    .then(([d, dec]) => {
+    fetch('decisions.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('atlas_only.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)])
+    .then(([d, dec, ao]) => {
       if (!d || !d.rows || !d.rows[mkt] || !d.rows[mkt].fleet) { $('status').textContent = 'Plan data missing.'; hook.ok = false; return; }
-      D = d; DEC = dec; draw();
+      D = d; DEC = dec; AO = ao; draw();
     });
 })();

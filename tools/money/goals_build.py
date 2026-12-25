@@ -579,13 +579,25 @@ def payout_lines(P: dict | None = None) -> dict:
     return out
 
 
+def todo_lines() -> list | None:
+    """decisions.json's open to-dos as one line each (tools/board.py todos), or None when it has no list."""
+    import board as BD
+    t = BD.todos()
+    return None if t is None else [BD.todo_text(x) for x in t]
+
+
 def sync_accounts(path: str = ACCOUNTS, P: dict | None = None) -> int:
-    """Write payout_lines() into business/accounts.json (only the 'payout' text of the 4 accounts). Returns lines changed."""
+    """Write payout_lines() (the 'payout' text of the 4 accounts) and the ONE to-do list (decisions.json "todo", for the older pages that
+    read accounts.json "decisions") into business/accounts.json. Returns lines changed."""
     lines = payout_lines(P)
-    if not lines or not os.path.exists(path):
+    if not os.path.exists(path):
         return 0
     doc = json.load(open(path, encoding="utf-8"))
     n = 0
+    td = todo_lines()
+    if td is not None and doc.get("decisions") != td:
+        doc["decisions"] = td
+        n += 1
     for a in doc.get("accounts") or []:
         t = lines.get(a.get("key"))
         if t and a.get("payout") != t:

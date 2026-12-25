@@ -441,6 +441,27 @@ def decide_open(path: str | None = None):
     return [str(d.get("id")) for d in (j.get("items") or []) if isinstance(d, dict) and d.get("status", "open") == "open"]
 
 
+def todos(path: str | None = None, today: str | None = None):
+    """The ONE to-do list (decisions.json "todo", max 5; an item steps off after its "until" day, ET), or None when it has none."""
+    try:
+        with open(path or DECISIONS, encoding="utf-8") as fh:
+            t = json.load(fh).get("todo")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not isinstance(t, list):
+        return None
+    if not today:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    return [x for x in t if isinstance(x, dict) and x.get("what") and not (x.get("until") and str(x["until"]) < today)][:5]
+
+
+def todo_text(x: dict) -> str:
+    """One to-do as one line: what (by when): the click."""
+    return str(x["what"]) + (f" ({x['by']})" if x.get("by") else "") + (f": {x['do']}" if x.get("do") else "")
+
+
 def lines(board: dict, now=None) -> list:
     now = int(now or time.time())
     pc = B._d(board.get("pc"))
@@ -500,10 +521,11 @@ def lines(board: dict, now=None) -> list:
     if dec is not None:
         out.append(f"DECIDE CARD: {len(dec)} open (tools/web_public/business/decisions.json; a tap arrives above as 'Decide <id>: YES/NO/LATER'; "
                    "apply it by the CLAUDE.md rules, then set its status)" + (": " + ", ".join(dec[:7]) if dec else ""))
-    w = board.get("waiting") or []
-    out.append(f"WAITING ON THE OWNER (accounts.json decisions, plan {board.get('plan_updated') or '?'}): {len(w)}")
+    td = todos()
+    w = [todo_text(x) for x in td] if td is not None else board.get("waiting") or []
+    out.append(f"WAITING ON THE OWNER ({'decisions.json todo' if td is not None else 'accounts.json decisions, plan ' + str(board.get('plan_updated') or '?')}): {len(w)}")
     for x in w[:5]:
-        out.append("  - " + B.clean(x, 120))
+        out.append("  - " + B.clean(x, 160))
     return out[:MAX_LINES]
 
 

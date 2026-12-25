@@ -22,6 +22,12 @@
     return items.filter((d) => isObj(d) && d.id && d.question && String(d.status || 'open') === 'open');
   }
 
+  // the ONE to-do list (decisions.json "todo", max 5): what only the owner can do; an item steps off after its "until" day (New York)
+  function todos(doc, today) {
+    const t = today || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    return (isObj(doc) && Array.isArray(doc.todo) ? doc.todo : []).filter((x) => isObj(x) && x.what && !(x.until && String(x.until) < t)).slice(0, 5);
+  }
+
   // the newest answer per decision id from the board's events (an owner_note with data.decision, or its text "Decide <id>: YES")
   function answers(events) {
     const out = {};
@@ -78,7 +84,7 @@
     return { now: open.slice(0, 3), later: open.slice(3), done };
   }
 
-  const api = { ANSWERS, onPc, openItems, answers, noteText, body, monthUsd, checkedTwice, sentence, rank, last: null, ok: null };
+  const api = { ANSWERS, onPc, openItems, todos, answers, noteText, body, monthUsd, checkedTwice, sentence, rank, last: null, ok: null };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
   root.DECIDE = api;
@@ -213,11 +219,27 @@
     while (rootEl.firstChild) rootEl.removeChild(rootEl.firstChild);
     const items = openItems(doc);
     api.ok = !!doc;
-    api.last = { onPc: pc, ids: items.map((d) => d.id), sent: [] };
-    if (!items.length) { rootEl.hidden = true; return api.last; }
+    const todo = rootEl.hasAttribute('data-decide-todo') ? todos(doc) : [];
+    api.last = { onPc: pc, ids: items.map((d) => d.id), todo: todo.map((x) => x.id), sent: [] };
+    if (!items.length && !todo.length) { rootEl.hidden = true; return api.last; }
     const st = { got: answers(isObj(board) ? board.events : []), list: null };
     api.last.got = st.got;
     rootEl.classList.add('dc');
+    if (todo.length) {
+      rootEl.appendChild(el('h2', null, 'To do (' + todo.length + ')'));
+      const ol = el('div', 'dc-todo');
+      for (const x of todo) {
+        const a = el('article', 'dc-item'); a.dataset.todo = x.id || '';
+        a.appendChild(el('p', 'dc-q', x.what));
+        if (x.by) a.appendChild(el('p', 'dc-imp', x.by));
+        if (x.do) a.appendChild(el('p', 'dc-line', x.do));
+        if (x.why) a.appendChild(el('p', 'dc-why', x.why));
+        ol.appendChild(a);
+      }
+      rootEl.appendChild(ol);
+      if (!items.length) { rootEl.hidden = false; return api.last; }
+      rootEl.appendChild(el('p', 'dc-sec', 'Then decide'));
+    }
     rootEl.appendChild(el('h2', null, 'Decide (' + items.length + ' waiting on you)'));
     rootEl.appendChild(el('p', 'dc-hint', pc ? 'Each tap is a note for Claude. Nothing live changes until Claude applies it by the rules.'
       : 'Answers only from your PC link (Tailscale). Nothing is written on this public site.'));

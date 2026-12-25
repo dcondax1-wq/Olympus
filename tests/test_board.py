@@ -419,6 +419,7 @@ def part_f():
             p2 = ctx.new_page()
             p2.on("pageerror", lambda e: errs.append(str(e)))
             p2.route("**/ntfy.sh/**", lambda r: r.fulfill(status=200, body=""))
+            p2.route("**/pc_off.json*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"days": []}'))   # a normal day: a planned PC-off day is calm on purpose
             p2.route("**/board/board.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(stale)))
             # pin the plan's date older than the stale copy's rows (the live accounts.json date moves; a newer plan rightly wins the stage)
             _plan = json.load(open(os.path.join(ROOT, "tools", "web_public", "business", "accounts.json"), encoding="utf-8"))

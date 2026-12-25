@@ -158,8 +158,11 @@
   ]
  ],
  "decisions": [
-  "Phone alerts from the phone: PC link + :8444/alerts/ -> BotFather token -> Paste -> Connect -> START (or ALERTS_SETUP.bat)",
-  "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
+  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+  "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
+  "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
+  "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
+  "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],
  "sources": [
   "research/lab/money_plan.json (2026-12-18) + research/lab/payday_plan.json (2026-12-18)",
