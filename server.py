@@ -1396,6 +1396,14 @@ try:
 except Exception as _ls_err:
     print(f"[live_site] /site disabled: {_ls_err.__class__.__name__}: {_ls_err}", flush=True)
 # ---- END LIVE SITE ----
+# ---- CHART LINK ---- (engine/chartlink.py, docs/CHART_LIVE_LINK.md): the chart in the normal Olympus app reads this PC's NQ price over the
+# private Tailscale link: two GET routes, market data only, one named site. Off until tools/bat/LIVE_LINK.bat; LE_CHARTLINK=0 = off.
+try:
+    from engine import chartlink as _cl
+    _cl.install(app, BOT)
+except Exception as _cl_err:
+    print(f"[chartlink] /api/chartlink disabled: {_cl_err.__class__.__name__}: {_cl_err}", flush=True)
+# ---- END CHART LINK ----
 # ---- DAY INBOX ---- (engine/day_inbox.py, docs/CONNECT_DAY.md): POST /inbox/{kind} only appends one line to data/inbox/<kind>.jsonl
 # (the iPhone "Add to my day" Shortcut over the private Tailscale link); never trading. Registered kinds only; Funnel refused.
 try:

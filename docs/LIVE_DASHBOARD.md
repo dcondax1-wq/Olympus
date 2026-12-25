@@ -28,6 +28,8 @@
 
 Undo: `tools/bat/UNDO_LIVE_LINK.bat` turns the link off (only if it points at the bot server) and removes `OlympusLiveSite`. Tailscale stays installed and signed in.
 
+**Live NQ price in the normal Olympus app:** the same double-click now ends with a QR code to scan once: `docs/CHART_LIVE_LINK.md`.
+
 ## Security
 - **Tailnet only.** `tailscale serve` (not Funnel) makes the link reachable only from devices signed in to **your** Tailscale account. Nobody on the internet can open it. tools/bat/LIVE_LINK.bat never turns Funnel on, switches it off on that address, and the bot server refuses any request that comes through Funnel.
 - **Read only over the link.** Every request through the link carries Tailscale's proxy headers. The bot server (`engine/live_site.py`) lets those requests only read (GET / HEAD). Every POST is refused before it reaches the bot: start, stop, kill, arm, go live, settings, account changes. The page that shows the TradingView webhook key is hidden too. Arming and real-account starts were already PC-only (`engine/cloud_guard.local_only`); that did not change.
