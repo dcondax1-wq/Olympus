@@ -43,6 +43,16 @@ srv.listen(0, '127.0.0.1', async () => {
     const y = await p.evaluate(() => scrollY); say('c. a tile opens its page; Back returns to the same place, not the top', /money\.html/.test(at) && y > 100, [at, y]);
     await p.context().close();
   };
+  const plan = async () => {
+    const p = await page(); await p.clock.install({ time: new Date('2026-12-28T10:00:00-05:00') }); await p.goto(url + '?intro=0'); await p.waitForTimeout(1200);
+    const f = () => p.evaluate(() => [WALLET.card('planner').fact, WALLET.card('trading').fact]), empty = await f(), set = (ev, tk) => p.evaluate(([e, t]) => { localStorage.setItem('ren.planner.v2', JSON.stringify({ kind: 'olympus-planner', v: 2, events: e })); localStorage.setItem('ren.planner.tasks', JSON.stringify(t)); }, [ev, tk]);
+    const D = '2026-12-28', go = async () => { await p.reload(); await p.waitForTimeout(1500); return (await f())[0]; };
+    await set([{ id: 'a', title: 'Early', day: D, start: '08:00', end: '09:00' }, { id: 'b', title: 'Gym', day: D, start: '11:30', end: '12:30' }], [{ text: 'Call the bank' }]); const next = await go();
+    await set([{ id: 'a', title: 'Work', day: '2026-12-21', start: '09:30', end: '12:00', repeat: 'weekly' }], []); const on = await go();
+    await set([{ id: 'a', title: 'Early', day: D, start: '08:00', end: '09:00' }], []); const over = await go(); await set([], [{ text: 'call the bank' }]); const task = await go();
+    say("c. Planner tile: nothing planned yet, the next block, the one running, nothing more, else today's first task", [empty[0], next, on, over, task].join('|') === 'Nothing planned yet|11:30 AM Gym|Now: Work|Nothing more today|Call the bank', [empty, next, on, over, task]);
+    say('c. Trading tile: the open trading decision', /^ATLAS .*\?$/.test(empty[1]), empty[1]); await p.context().close();
+  };
   const width = async ([w, th]) => {
     const p = await page(w, th); await p.goto(url + '?intro=0#data'); await p.waitForTimeout(1800); const a = await p.evaluate(audit), o = await p.evaluate(() => [document.querySelector('#pages-data').open, document.documentElement.dataset.scheme]);
     say(`c. ${w} px ${th}: no sideways scroll, 44 px taps, #data opens Data's pages`, a.side <= 0 && !a.taps.length && o[0] && o[1] === th, [a.side, a.taps, o]); if (process.argv[3]) { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await p.screenshot({ path: `${process.argv[3]}/w${w}.png` }); } await p.context().close();
@@ -55,6 +65,6 @@ srv.listen(0, '127.0.0.1', async () => {
     say('c. the whole film plays, then the page is there: nothing left hidden, the flying word is gone', /ha-rest/.test(during) && !/ha-/.test(o.c) && !o.fly && o.op.every((x) => x === '1'), [during, o]); await p.context().close();
   };
   let bad = 0; const safe = (n, f) => f().catch((e) => { bad = 1; say('c. ' + n, false, e.message.slice(0, 300)); });
-  await safe('main', main); await Promise.all([safe('film', film), (async () => { for (const w of [[320, 'light'], [402, 'light'], [768, 'dark'], [1280, 'light']]) await safe('width', () => width(w)); await safe('calm', calm); })()]);
+  await safe('main', main); await Promise.all([safe('film', film), (async () => { for (const w of [[320, 'light'], [402, 'light'], [768, 'dark'], [1280, 'light']]) await safe('width', () => width(w)); await safe('calm', calm); await safe('plan', plan); })()]);
   say('c. no page error anywhere', !errs.length, errs); await b.close(); srv.close(); process.exit(bad);
 });
