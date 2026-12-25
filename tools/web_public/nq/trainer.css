@@ -125,10 +125,10 @@ canvas { display: block; }
   .rt-top { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
   .rt-slot:empty { display: none; }
   .rt-sess { order: 0; flex: 1 1 auto; min-width: 0; gap: 6px; }
-  .rt-sess select { font: 600 16px var(--sans); padding: 0 4px 0 8px; }   /* 16 px: iOS does not zoom the page when it opens */
+  .rt-sess select { font: 600 16px var(--sans); padding: 0 8px; letter-spacing: -.01em; appearance: none; -webkit-appearance: none; text-overflow: clip; }   /* 16 px: iOS does not zoom the page when it opens */
   .rt-sess select, .rt-sess button, .rt-ctl button, .rt-spd button, .rt-rr button { height: 44px; min-width: 44px; }
-  .rt-sess button { padding: 0 8px; }
-  .rt-quiz { min-height: 44px; box-sizing: border-box; padding: 0 10px; font-size: 14px; }
+  .rt-sess button { padding: 0 6px; }
+  .rt-quiz { min-height: 44px; box-sizing: border-box; padding: 0 8px; font-size: 14px; }
   .rt-chart { height: clamp(260px, calc(100dvh - var(--used) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 640px); }
   .rt-ctl { flex-wrap: nowrap; gap: 6px; padding: 8px; }
   .rt-ctl button { padding: 0 9px; } .rt-ctl .rt-pp { flex: 0 0 48px; min-width: 48px; padding: 0; background: var(--ice); border-color: var(--ice); color: var(--bg); }
@@ -155,3 +155,4 @@ canvas { display: block; }
   .rt-ctl { flex-wrap: nowrap; } .rt-ctl button { padding: 0 8px; white-space: nowrap; } .rt-clock { font: 600 13px var(--sans); white-space: nowrap; }
 }
 .rt-ctl > button { flex: none; white-space: nowrap; }
+@media (max-width: 380px) { .rt .rt-sess { gap: 3px; } .rt .rt-sess select { padding: 0 5px; } .rt .rt-ctl { gap: 3px; } .rt .rt-ctl #play { min-width: 44px; width: 44px; padding: 0; } .rt .rt-ctl #step { padding: 0 6px; } }
