@@ -1,0 +1,59 @@
+agreement of the arms (correlation of odds)
+[[1.   0.69 0.8  0.89]
+ [0.69 1.   0.73 0.66]
+ [0.8  0.73 1.   0.73]
+ [0.89 0.66 0.73 1.  ]] ['flow', 'guide', 'price', 'slow']
+
+what the odds follow (correlation of the odds with ...), last row = with the truth
+flow   {'d1': 0.41, 'd6': 0.4, 'd24': 0.28, 'r6': 0.68, 'r24': 0.6, 'big6': 0.27, 'vwap': 0.48}
+guide  {'d1': 0.14, 'd6': 0.15, 'd24': 0.15, 'r6': 0.53, 'r24': 0.58, 'big6': 0.13, 'vwap': 0.57}
+price  {'d1': 0.09, 'd6': 0.32, 'd24': 0.25, 'r6': 0.72, 'r24': 0.67, 'big6': 0.26, 'vwap': 0.6}
+slow   {'d1': 0.42, 'd6': 0.35, 'd24': 0.22, 'r6': 0.66, 'r24': 0.51, 'big6': 0.21, 'vwap': 0.41}
+truth  {'d1': 0.03, 'd6': 0.01, 'd24': 0.01, 'r6': 0.03, 'r24': 0.05, 'big6': 0.02, 'vwap': 0.08}
+
+side by market, and leaning with / against the last 6 bars' move and delta
+flow: up 251 down 300 fifty 49; mean 49.7, range 42-58
+   NQ     with move: n 222 right 47% [40, 55] | against move: n 56 right 41% [29, 54] | with delta: n 176 right 43% [35, 51] | against delta: n 102 right 51% [41, 61]
+   crypto with move: n 205 right 50% [43, 57] | against move: n 68 right 49% [36, 61] | with delta: n 179 right 51% [44, 59] | against delta: n 94 right 47% [37, 57]
+guide: up 213 down 267 fifty 120; mean 49.8, range 44-55
+   NQ     with move: n 186 right 47% [38, 56] | against move: n 68 right 47% [35, 59] | with delta: n 147 right 45% [36, 54] | against delta: n 107 right 50% [40, 61]
+   crypto with move: n 165 right 52% [44, 60] | against move: n 61 right 56% [43, 69] | with delta: n 140 right 54% [45, 62] | against delta: n 86 right 52% [42, 63]
+price: up 263 down 291 fifty 46; mean 49.7, range 41-57
+   NQ     with move: n 223 right 48% [40, 56] | against move: n 57 right 46% [31, 60] | with delta: n 168 right 45% [36, 53] | against delta: n 112 right 52% [42, 62]
+   crypto with move: n 219 right 50% [44, 57] | against move: n 55 right 49% [35, 63] | with delta: n 186 right 52% [44, 59] | against delta: n 88 right 47% [36, 57]
+slow: up 229 down 306 fifty 65; mean 49.6, range 42-57
+   NQ     with move: n 218 right 48% [40, 55] | against move: n 49 right 41% [28, 54] | with delta: n 178 right 44% [36, 52] | against delta: n 89 right 51% [40, 61]
+   crypto with move: n 205 right 53% [46, 60] | against move: n 63 right 49% [37, 62] | with delta: n 177 right 53% [46, 61] | against delta: n 91 right 49% [39, 60]
+
+by words in the reason, arm flow + guide + slow (one case can count up to 3 times; error bars by date)
+   absorbed           n  122 said 53% right 53% [43, 64]
+   trapped_or_failed  n  265 said 53% right 48% [40, 55]
+   trend              n  435 said 53% right 53% [45, 62]
+   breakout           n  197 said 54% right 50% [40, 59]
+   stretched          n   36 said 54% right 44% [24, 65]
+   big_trades         n   53 said 53% right 42% [24, 59]
+   vwap               n  764 said 52% right 48% [42, 53]
+   divergence         n 1: too few
+   balance            n  326 said 52% right 49% [42, 56]
+
+calibration, all 600
+   formula [('50-53', 363, 49), ('53-56', 177, 49), ('56-60', 55, 56), ('60-65', 5, 80)]
+   flow [('50-53', 295, 46), ('53-56', 223, 48), ('56-60', 33, 64)]
+   guide [('50-53', 422, 50), ('53-56', 58, 47)]
+   price [('50-53', 289, 45), ('53-56', 244, 52), ('56-60', 21, 57)]
+   slow [('50-53', 395, 48), ('53-56', 135, 50), ('56-60', 5, 100)]
+
+skill against 50/50 x1000: normal | flipped
+   formula 2.7 -3.4
+   flow -3.8 0.8
+   guide -1.2 0.7
+   price -1.0 -0.2
+   slow -1.6 0.8
+
+up rate {'all': 0.477, 'NQ': 0.503, 'crypto': 0.45, 'normal': 0.457, 'flipped': 0.497} formula {'coef': {'d1': -0.024, 'd6': 0.138, 'd24': -0.013, 'r6': -0.153, 'r24': 0.123, 'big6': -0.088, 'vwap': 0.033}, 'trained_on': 1798}
+formula NQ top20 $ {'n': 60.0, 'mean': -12.38, 'lo': -61.86, 'hi': 37.1, 'p': 0.69} hit {'n': 60.0, 'mean': -0.017, 'lo': -0.151, 'hi': 0.117, 'p': 0.598} trades $ {}
+flow NQ top20 $ {'n': 60.0, 'mean': -29.72, 'lo': -85.53, 'hi': 26.08, 'p': 0.86} hit {'n': 60.0, 'mean': -0.008, 'lo': -0.158, 'hi': 0.142, 'p': 0.543} trades $ {'n': 9.0, 'mean': 35.93, 'lo': -214.83, 'hi': 286.7, 'p': 0.37}
+guide NQ top20 $ {'n': 60.0, 'mean': -26.61, 'lo': -92.04, 'hi': 38.83, 'p': 0.79} hit {'n': 60.0, 'mean': -0.023, 'lo': -0.163, 'hi': 0.116, 'p': 0.631} trades $ {'n': 26.0, 'mean': -69.91, 'lo': -178.79, 'hi': 38.97, 'p': 0.9}
+price NQ top20 $ {'n': 60.0, 'mean': 2.44, 'lo': -59.32, 'hi': 64.2, 'p': 0.47} hit {'n': 60.0, 'mean': 0.024, 'lo': -0.12, 'hi': 0.168, 'p': 0.369} trades $ {'n': 2.0, 'mean': None, 'lo': None, 'hi': None, 'p': None}
+slow NQ top20 $ {'n': 60.0, 'mean': -5.1, 'lo': -55.33, 'hi': 45.13, 'p': 0.58} hit {'n': 60.0, 'mean': 0.018, 'lo': -0.142, 'hi': 0.179, 'p': 0.409} trades $ {'n': 10.0, 'mean': 86.49, 'lo': -76.37, 'hi': 249.35, 'p': 0.13}
+median NQ risk pts 80.9 cost in R 0.018 crypto taker cost R 0.23 bars to outcome 9.0

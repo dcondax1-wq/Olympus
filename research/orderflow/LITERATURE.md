@@ -1,5 +1,7 @@
 # Order flow in index futures: what is actually documented (2026-11-26, day-oflearn)
 
+Extended 2026-12-25: 146 papers in `research/flowbase/k-papers/PAPERS.md`.
+
 Free public sources only (journal articles and their public working-paper versions). Purpose: decide what order flow can
 realistically do for US at our scale, 1 micro (MNQ) on MFFU accounts, decisions on a 5m bar close with 1-5 minutes of
 latency, no co-location, NinjaTrader ticks (price / size / bid / ask) and top-10 depth forward only. Effect sizes below are the
