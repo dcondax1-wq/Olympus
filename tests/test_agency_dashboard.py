@@ -231,6 +231,18 @@ def deck(p, origin, q):
           d1.get(ids[0], {}).get("s") == "approve" and len(d1) == 1 and d2.get(ids[1], {}).get("s") == "skip" and len(d2) == 2 and re.match(r"\d{4}-\d\d-\d\dT", d2[ids[1]]["t"])
           and p.evaluate(TOP) == ids[2], (d1, d2))
     check("d. after the first yes: Ready to send is there, the swipe hint is gone", p.evaluate(up) == {"ready": True, "hint": False}, p.evaluate(up))
+    if q[0].get("channel") == "call":
+        row = f"#ab-calls li[data-id='{ids[0]}']"
+        a = p.evaluate(f"(() => {{ const a = document.querySelector(\"{row} a\"); return [a.href, a.target, a.rel, document.getElementById('calls-n').textContent, document.querySelectorAll('#ab-calls li').length]; }})()")
+        check("d. an approved phone lead lands in To call: Find number searches its public name and town, no number is in the page",
+              a[0].startswith("https://www.google.com/search?q=") and q[0]["name"].split()[0] in a[0] and a[1:] == ["_blank", "noopener noreferrer", "0 of 1 called", 1]
+              and not re.search(r"tel:|\(\d{3}\) ?\d{3}-\d{4}", p.content()), a)
+        p.click(f"{row} button[data-res=yes]")
+        c1 = p.evaluate("[localStorage.getItem('agency.bot.calls'), document.getElementById('calls-n').textContent, (document.querySelector('.ab-call-next') || {}).textContent]")
+        check("d. the call's result stays on this phone in its own key; a yes says what comes next; the bot's file is unchanged",
+              json.loads(c1[0]) == {ids[0]: "yes"} and c1[1] == "1 of 1 called" and "deposit" in (c1[2] or "") and p.evaluate(STORE) == d2, c1)
+        p.click(f"{row} button[data-res=yes]")
+        check("d. a second tap takes the result back", p.evaluate("localStorage.getItem('agency.bot.calls')") == "{}")
     p.wait_for_timeout(900)
     lit = p.evaluate(LIT)
     check("d. no choice = no window lit; every choice lights the street up more", dark == 0 and lit > 0, (dark, lit))
@@ -248,7 +260,7 @@ def deck(p, origin, q):
         p.click("#deck-export")
     p.wait_for_timeout(100)
     check("d. exporting ticks its line in Ready to send; sending and the start stay his", p.evaluate(READY) == [True, True, False, False], p.evaluate(READY))
-    p.evaluate("localStorage.removeItem('agency.bot.v1'); localStorage.removeItem('agency.bot.exported')")
+    p.evaluate("localStorage.removeItem('agency.bot.v1'); localStorage.removeItem('agency.bot.exported'); localStorage.removeItem('agency.bot.calls')")
     _open(p, origin)
 
 

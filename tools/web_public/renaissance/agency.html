@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="modern.css">
 <link rel="stylesheet" href="hs.css?v=1"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="agencybot.css?v=6">
+<link rel="stylesheet" href="agencybot.css?v=7">
 <link rel="preload" as="image" href="assets/hs-agency-street.webp?v=3" fetchpriority="high">
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
@@ -74,10 +74,14 @@
     </section>
     <p class="sr-only" id="ab-live" aria-live="polite"></p>
 
-    <!-- what still stands between his yeses and a first email; comes up with the first yes -->
+    <!-- after the first yes: the shops to call (results stay on this phone), then what a first email still needs -->
     <section class="hs-sec" id="ab-ready-sec" aria-labelledby="ready-h" hidden>
-      <div class="hs-h"><h2 id="ready-h">Ready to send</h2><span class="hs-quiet" id="ready-n"></span></div>
-      <ul class="ab-ready" id="ab-ready"></ul>
+      <div class="hs-h"><h2 id="ready-h">To call</h2><span class="hs-quiet" id="calls-n"></span></div>
+      <ul class="ab-calls" id="ab-calls" data-find="https://www.google.com/search?q="></ul>
+      <button class="hs-btn ab-more" type="button" id="calls-more" aria-controls="ab-calls" hidden>Show all</button>
+      <details class="hs-fold" id="ab-ready-fold"><summary><span>Ready to send an email</span><small id="ready-n"></small></summary>
+        <ul class="ab-ready" id="ab-ready"></ul>
+      </details>
       <div class="ab-export">
         <button class="hs-btn" type="button" id="ab-export" disabled>Export my decisions</button>
         <p class="hs-quiet" id="ab-export-note">Saves one file for the PC. Nothing is sent from here.</p>
@@ -198,7 +202,7 @@
 })();
 </script>
 <script src="hs.js?v=1"></script>
-<script type="module" src="agencybot.js?v=5"></script>
+<script type="module" src="agencybot.js?v=6"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>
