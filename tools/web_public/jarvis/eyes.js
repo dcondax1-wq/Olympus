@@ -18,9 +18,10 @@
 //     question  when he says (or the use means) it shows money, an ID or a password: a yes is needed EVERY time ('' = no question)
 //
 //   const eyes = createEyesPack({ look, provider, images, storage, now })      the shared pack contract (docs/JARVIS_FULL.md): { id, defs, pick, run }
-//     look({ images: [{ mime, data }], prompt, provider }) -> Promise<string | { text }>     lane agent's model call. `provider` is the ONLY company
-//                                   this picture may go to: a fallback to another company needs a new run (its own line, its own yes).
-//     provider() -> 'gemini' | 'groq' | 'anthropic' | 'openrouter' | ''        the company whose model would look ('' = no key that can see)
+//     look({ images: [{ mime, data }], prompt, provider }) -> Promise<string | { text }>     lane agent's model call. `provider` = the only company
+//                                   (or companies) his yes was for: the call must not go to any other. May answer { text, provider } to say who read it.
+//     provider() -> 'gemini' | 'groq' | 'anthropic' | 'openrouter' | ''        the company whose model would look ('' = no key that can see), or a list:
+//                                   EVERY company the call may fall over to (all of them are named in the question)
 //     images() -> [prepared]        the pictures waiting in the composer. env.look / env.provider / env.images win over these per call.
 //   run('look_at_picture', { use, question }) -> { result, text, say, from, links, private?, pending? }
 //     pending   { token, kind: 'send_picture' | 'add_bill', summary, confirm() -> Promise<the same shape>, cancel() }: waits for his "yes" (2 minutes)
@@ -31,7 +32,7 @@
 // form or letter is private: the model that chats only gets "[shown to him]". Pictures are never stored. No outside host in this file.
 // iPhone Safari 16: plain ES2020, no regex lookbehind. Test: tests/test_jarvis_senses.mjs.
 
-import { safe as safeHands, sentences } from './now.js';
+import { safe as safeHands, sentences } from './now.js?v=3';
 
 export const MAX_EDGE = 1280, MAX_KB = 300, MAX_PICS = 3;
 export const STORE = { told: 'jarvis.eyes.told', personal: 'ren.personal.v1', lock: 'ren.personal.lock', prev: 'ren.personal.prev' };
@@ -164,15 +165,16 @@ export function guessUse(words) {
   if (R('errors?|pc|computer|screen|windows?|ninja ?trader|message|pop ?-?up|bot|says?|crash(?:ed)?|update').test(t)) return 'pc_screen';
   return 'other';
 }
+const listOf = (p) => (Array.isArray(p) ? p : [p]).map((x) => String(x || '')).filter(Boolean);
 export function createConsent(opts) {
   const o = isObj(opts) ? opts : {}, st = () => (o.storage !== undefined ? o.storage : tryIt(() => localStorage, null));
   const read = () => { const v = tryIt(() => JSON.parse(st().getItem(STORE.told) || '{}'), {}); return isObj(v) ? v : {}; };
   const name = (p) => COMPANY[p] || 'the AI company behind your key';
   return {
-    told: (p) => tryIt(() => { const v = read(); v[p] = 1; st().setItem(STORE.told, JSON.stringify(v)); }, null),
+    told: (p) => tryIt(() => { const v = read(); for (const x of listOf(p)) v[x] = 1; st().setItem(STORE.told, JSON.stringify(v)); }, null),
     check(a) {
-      const p = String((a && a.provider) || ''), kind = sensitive(a && a.words, a && a.use), who = name(p);
-      const line = read()[p] ? '' : `Pictures you show me go to ${who} to be read, with your own key.${p === 'gemini' ? ' On a free key Google may use them to improve its products.' : ''} The location and camera details are removed first.`;
+      const ps = listOf(a && a.provider), kind = sensitive(a && a.words, a && a.use), who = ps.map(name).join(' or '), seen = read();
+      const line = ps.length && ps.every((p) => seen[p]) ? '' : `Pictures you show me go to ${who} to be read, with your own key.${ps.indexOf('gemini') >= 0 ? ' On a free key Google may use them to improve its products.' : ''} The location and camera details are removed first.`;
       const what = kind === 'password' ? 'a password or a code' : kind === 'id' ? 'an ID' : 'money details';
       return { kind, line, question: kind ? `This picture shows ${what}. It would leave your phone and go to ${who}. ${kind === 'password' ? 'Better: cover it and take the picture again. ' : ''}Send it anyway?` : '' };
     },
@@ -247,7 +249,7 @@ export function createEyesPack(opts) {
     let out;
     try { out = await fn({ provider, prompt: PROMPTS[use] + (question ? `\nHis question: ${question}` : ''), images: pics.map((p) => ({ mime: 'image/jpeg', data: p.jpeg })) }); }
     catch (_) { return say('I could not read the picture right now. Try again in a minute.', { result: { error: 'the picture could not be read' } }); }
-    const raw = String((isObj(out) ? out.text : out) || '').trim(), from = `Read from your picture by ${COMPANY[provider] || 'your AI key'}, just now`;
+    const raw = String((isObj(out) ? out.text : out) || '').trim(), by = listOf(provider), from = `Read from your picture by ${COMPANY[(isObj(out) && out.provider) || (by.length === 1 ? by[0] : '')] || 'your AI key'}, just now`;
     if (!raw) return say('I could not read anything in that picture. Try a closer, sharper one.');
     if (use === 'receipt') return bill(raw, from);
     let t = mask(safeHands(raw.replace(/\*\*|```|^#+\s*/gm, '')));
@@ -279,9 +281,9 @@ export function createEyesPack(opts) {
     async run(name, args, env) {
       if (name !== 'look_at_picture') return say('I do not know that tool.', { result: { error: 'unknown tool' } });
       const a = isObj(args) ? args : {}, words = [a.question, env && env.text].filter(Boolean).join(' '), use = USES.indexOf(a.use) >= 0 ? a.use : guessUse(words);
-      const pics = (vals(env, 'images') || []).filter((p) => p && p.jpeg).slice(0, MAX_PICS), provider = String(vals(env, 'provider') || '');
+      const pics = (vals(env, 'images') || []).filter((p) => p && p.jpeg).slice(0, MAX_PICS), provider = vals(env, 'provider'), some = listOf(provider).length > 0;
       if (!pics.length) return say('There is no picture yet. Tap the camera, take or pick one, then ask me.', { result: { need: 'picture' } });
-      if (!provider || typeof vals(env, 'look') !== 'function') return say('I need an AI key that can see pictures. A free Google Gemini key does it.', { result: { need: 'a key that sees pictures' } });
+      if (!some || typeof vals(env, 'look') !== 'function') return say('I need an AI key that can see pictures. A free Google Gemini key does it.', { result: { need: 'a key that sees pictures' } });
       const c = consent.check({ provider, words, use });
       const go = () => { if (c.line) consent.told(provider); return look(use, String(a.question || (env && env.text) || '').slice(0, 500), provider, pics, env); };
       if (!c.question && !c.line) return go();

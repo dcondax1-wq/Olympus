@@ -633,10 +633,10 @@ export function createVoiceMode(deps) {
 
 // ================================================================================================ the conversation, look-free (2026-12-25)
 //   import { createConversation } from './voice-mode.js';
-//   import { createVoiceEngines, createTalker, createHearing, createLevels, wavOf, wordsFromAsk } from './voice-engines.js';
+//   import { createVoiceEngines, createTalker, createHearing, createLevels, createMic, wavOf, wordsFromAsk } from './voice-engines.js';
 //   const keys = () => ({ groq, gemini });                                      // from this phone's own store
 //   const talker = createTalker({ engines: createVoiceEngines({ keys, phoneVoice, device: () => nv.descriptor({ len: 0 }) }) });
-//   const talk = createConversation({ talker, hearing: createHearing({ keys }), wavOf, createLevels,
+//   const talk = createConversation({ talker, hearing: createHearing({ keys }), wavOf, createLevels, createMic,
 //     answer: (text, { signal }) => wordsFromAsk(() => J.ask(text)) });          // or a string, a reply { say | text, private, end }, or any iterator of words
 //   button.onclick = () => talk.tap();        // ONE button, always inside the tap: starts, cuts in, sends now, or goes on after a call
 //   talk.end() · talk.submit('typed words') · talk.phase() · talk.active() · talk.stats()
@@ -683,37 +683,10 @@ export function createVad(opts) {
     talked: () => Math.max(0, len - quiet), on: () => on, reset() { on = false; run = 0; quiet = 0; len = 0; }, falseAlarm() { couple = Math.min(1.5, couple * 1.8); }, coupling: () => couple,
   };
 }
-const TAP = "registerProcessor('jarvis-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0]&&i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})";
-/** the microphone as sound pieces: open() must first be called inside a tap */
-export function createMic(opts) {
-  const o = opts || {}, md = o.mediaDevices !== undefined ? o.mediaDevices : safe(() => navigator.mediaDevices, null);
-  let stream = null, src = null, node = null, zero = null, sess2 = 0;
-  function close() { sess2++; if (stream) safe(() => stream.getTracks().forEach((t) => { t.onended = t.onmute = t.onunmute = null; t.stop(); })); for (const n of [src, node, zero]) if (n) safe(() => n.disconnect()); if (node && node.port) node.port.onmessage = null; if (node) node.onaudioprocess = null; stream = src = node = zero = null; }
-  async function open(ctx, on) {
-    if (stream) return true;
-    if (!md || typeof md.getUserMedia !== 'function' || !ctx) throw Object.assign(new Error('no mic'), { name: 'NotFoundError' });
-    const my = ++sess2, s = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    if (my !== sess2) { s.getTracks().forEach((t) => t.stop()); return false; }
-    stream = s;
-    const tr = s.getAudioTracks ? s.getAudioTracks()[0] : s.getTracks()[0];
-    if (tr) { let t = 0; tr.onended = () => on.lost && on.lost(); tr.onmute = () => { clearTimeout(t); t = setTimeout(() => { if (stream === s && tr.muted && on.lost) on.lost(); }, 1200); }; tr.onunmute = () => clearTimeout(t); }
-    src = ctx.createMediaStreamSource(s); zero = ctx.createGain(); zero.gain.value = 0; zero.connect(ctx.destination);        // silent: it only keeps the tap running
-    let made = null;
-    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
-      try { if (!ctx.jarvisEar) { const u = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } ctx.jarvisEar = true; } made = new AudioWorkletNode(ctx, 'jarvis-ear'); made.port.onmessage = (e) => on.sound(e.data, ctx.sampleRate); } catch (_) { made = null; }
-      if (my !== sess2) return false;
-    }
-    if (!made) { made = ctx.createScriptProcessor(1024, 1, 1); made.onaudioprocess = (e) => on.sound(new Float32Array(e.inputBuffer.getChannelData(0)), ctx.sampleRate); }
-    node = made; src.connect(node); node.connect(zero);
-    return true;
-  }
-  return { open, close, live: () => !!stream };
-}
-
 const COMPANY = { groq: 'Groq', gemini: 'Google (Gemini)' };
 export function createConversation(deps) {
   const d = deps && typeof deps === 'object' ? deps : {}, win = d.win || (typeof window !== 'undefined' ? window : {}), doc = d.doc || win.document || null, nav = d.nav || win.navigator || {};
-  const talker = d.talker, hearing = d.hearing || null, mic = d.mic || createMic({ mediaDevices: nav.mediaDevices }), vad = d.vad || createVad(d.vadOpts);
+  const talker = d.talker, hearing = d.hearing || null, mic = d.mic || d.createMic({ mediaDevices: nav.mediaDevices }), vad = d.vad || createVad(d.vadOpts);
   const SR = d.SpeechRecognition !== undefined ? d.SpeechRecognition : win.SpeechRecognition || win.webkitSpeechRecognition || null;
   const ios = d.ios !== undefined ? !!d.ios : isIOS(nav.userAgent, nav.maxTouchPoints), quietMs = d.quietMs || 12000, store = d.storage !== undefined ? d.storage : safe(() => win.localStorage, null);
   const Q = { phase: 'off', ear: '', you: '', said: '' };

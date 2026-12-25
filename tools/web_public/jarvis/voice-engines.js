@@ -37,7 +37,7 @@
 import { createProsody, SAMPLES } from './prosody.js';
 import { createSpeaker } from './tts.js';
 import { speechText, sentences as speechPieces, createSpeechText } from './speech-text.js';
-import { safe as safeHands } from './now.js';
+import { safe as safeHands } from './now.js?v=3';
 
 export const ENGINE_KEY = 'jarvis.voiceEngine';           // { mode, brand, gvoice, hvoice, kvoice, prosody, conv, numbers }
 export const TTS_KEY = 'jarvis.tts';                       // the older switch: { cloud: bool, voice }
@@ -396,24 +396,28 @@ export function sentenceFeed() {
 const allSentences = (t) => { const f = sentenceFeed(); return f.push(t).concat(f.end()); };
 const HASNUM = /[\d$%]|\b(hundred|thousand|million|percent|dollars?)\b/i;
 /** run() = the ask (its Promise<reply>). While it runs, 'jarvis:words' { text } (the new piece, or everything so far) is turned into sentences. A
-    sentence with a number, and all after it, waits for the final checked reply, so a number the check takes out is never spoken. */
+    sentence with a number, and all after it, waits for the final checked reply, so a number the check takes out is never spoken.
+    With agent.js onWords (all the words so far, numbers already checked): { whole: true, numbersChecked: true }.
+    detail.private: false = a cloud voice may say these words; anything else keeps them on the phone (the words can hold a private answer). */
 export async function* wordsFromAsk(run, opts) {
   const o = opts && typeof opts === 'object' ? opts : {}, target = o.target || (typeof window !== 'undefined' ? window : null);
-  const feed = sentenceFeed(), q = [], told = new Set();
+  const feed = sentenceFeed(), q = [], told = new Set(), queued = new Set();
   let all = '', held = false, wake = null, fin = false, reply = null;
   const poke = () => { if (wake) { const w = wake; wake = null; w(); } };
   const on = (e) => {
     const t = String((e && e.detail && e.detail.text) || ''); if (!t) return;
-    const more = all.length >= 8 && t.length > all.length && t.slice(0, all.length) === all ? t.slice(all.length) : t;
-    all += more;
-    for (const s of feed.push(more)) { if (o.numbersChecked !== true && HASNUM.test(s)) held = true; if (!held) q.push(s); }
+    const priv = e.detail.private !== false;                            // not marked as fine to share: only the phone or the on-device voice may say it
+    let list;
+    if (o.whole === true) { const f = sentenceFeed(); list = f.push(t); if (e.detail.done) list = list.concat(f.end()); list = list.filter((s) => !queued.has(norm(s))); }       // agent.js onWords: all the words so far, each time
+    else { const more = all.length >= 8 && t.length > all.length && t.slice(0, all.length) === all ? t.slice(all.length) : t; all += more; list = feed.push(more); }
+    for (const s of list) { if (o.numbersChecked !== true && HASNUM.test(s)) held = true; if (!held) { queued.add(norm(s)); q.push({ s, priv }); } }
     poke();
   };
   if (target) target.addEventListener('jarvis:words', on);
   try {
     Promise.resolve().then(run).then((r) => { reply = r; }, () => { reply = null; }).then(() => { fin = true; poke(); });
     for (;;) {
-      while (q.length) { const s = q.shift(); told.add(norm(s)); yield { text: s + ' ' }; }
+      while (q.length) { const { s, priv } = q.shift(); told.add(norm(s)); yield { text: s + ' ', private: priv }; }
       if (fin) break;
       await new Promise((ok) => { wake = ok; });
     }
@@ -424,6 +428,35 @@ export async function* wordsFromAsk(run, opts) {
     for (const s of allSentences(text)) if (!told.has(norm(s))) yield { text: s + ' ', private: !!r.private };
   } finally { if (target) target.removeEventListener('jarvis:words', on); }
 }
+
+// ------------------------------------------------------------------------------------------------ the microphone
+const TAP = "registerProcessor('jarvis-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0]&&i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})";
+/** the microphone as sound pieces: open() must first be called inside a tap */
+export function createMic(opts) {
+  const o = opts || {}, md = o.mediaDevices !== undefined ? o.mediaDevices : safe(() => navigator.mediaDevices, null);
+  let stream = null, src = null, node = null, zero = null, sess2 = 0;
+  function close() { sess2++; if (stream) safe(() => stream.getTracks().forEach((t) => { t.onended = t.onmute = t.onunmute = null; t.stop(); })); for (const n of [src, node, zero]) if (n) safe(() => n.disconnect()); if (node && node.port) node.port.onmessage = null; if (node) node.onaudioprocess = null; stream = src = node = zero = null; }
+  async function open(ctx, on) {
+    if (stream) return true;
+    if (!md || typeof md.getUserMedia !== 'function' || !ctx) throw Object.assign(new Error('no mic'), { name: 'NotFoundError' });
+    const my = ++sess2, s = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (my !== sess2) { s.getTracks().forEach((t) => t.stop()); return false; }
+    stream = s;
+    const tr = s.getAudioTracks ? s.getAudioTracks()[0] : s.getTracks()[0];
+    if (tr) { let t = 0; tr.onended = () => on.lost && on.lost(); tr.onmute = () => { clearTimeout(t); t = setTimeout(() => { if (stream === s && tr.muted && on.lost) on.lost(); }, 1200); }; tr.onunmute = () => clearTimeout(t); }
+    src = ctx.createMediaStreamSource(s); zero = ctx.createGain(); zero.gain.value = 0; zero.connect(ctx.destination);        // silent: it only keeps the tap running
+    let made = null;
+    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
+      try { if (!ctx.jarvisEar) { const u = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } ctx.jarvisEar = true; } made = new AudioWorkletNode(ctx, 'jarvis-ear'); made.port.onmessage = (e) => on.sound(e.data, ctx.sampleRate); } catch (_) { made = null; }
+      if (my !== sess2) return false;
+    }
+    if (!made) { made = ctx.createScriptProcessor(1024, 1, 1); made.onaudioprocess = (e) => on.sound(new Float32Array(e.inputBuffer.getChannelData(0)), ctx.sampleRate); }
+    node = made; src.connect(node); node.connect(zero);
+    return true;
+  }
+  return { open, close, live: () => !!stream };
+}
+
 
 // ------------------------------------------------------------------------------------------------ hearing: a WAV -> his words
 export const WHISPER = { url: 'https://api.groq.com/openai/v1/audio/transcriptions', model: 'whisper-large-v3-turbo' };
@@ -570,7 +603,7 @@ export function createTalker(opts) {
     // 1. the words arrive
     const reading = (async () => {
       const feed = sentenceFeed(); let priv = false;
-      try { for (;;) { const x = await src.next(); if (me.done || x.done) break; const v = x.value, t = typeof v === 'string' ? v : v && v.text; if (v && v.private && !priv) { add(feed.end(), false); priv = true; } add(feed.push(t || ''), priv); } if (!me.done) add(feed.end(), priv); }
+      try { for (;;) { const x = await src.next(); if (me.done || x.done) break; const v = x.value, t = typeof v === 'string' ? v : v && v.text; const np = !!(v && v.private); if (np !== priv) { add(feed.end(), priv); priv = np; } add(feed.push(t || ''), priv); } if (!me.done) add(feed.end(), priv); }
       catch (e) { if (!me.done) { add(feed.end(), priv); me.why = 'words'; } }
       inDone = true; poke();
     })();

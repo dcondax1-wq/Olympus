@@ -15,7 +15,7 @@ const T = window.T = { ev: [], lv: [], E, Eye };
 const keys = () => { try { const s = JSON.parse(localStorage.getItem('senses.test.keys') || '{}'); return s; } catch (_) { return {}; } };   // { "groq": "...", "gemini": "..." } typed in by hand on the test phone
 const words = async function* () { for (const w of ('Your Zlarior account has $1,158.90 of room left. That is two losing days. ' + 'The next payout step is far away, so nothing to do today. Ask me about the plan if you want it.').match(/\S+\s*/g)) { await new Promise((k) => setTimeout(k, 40)); yield w; } };
 const make = () => { const talker = E.createTalker({ engines: E.createVoiceEngines({ keys }) });
-  T.talker = talker; T.talk = createConversation({ talker, hearing: E.createHearing({ keys }), wavOf: E.wavOf, createLevels: E.createLevels, loud: $('loud').checked, quietMs: T.quietMs, answer: (t) => { T.asked = (T.asked || []).concat(t); return words(); } }); };
+  T.talker = talker; T.talk = createConversation({ talker, hearing: E.createHearing({ keys }), wavOf: E.wavOf, createLevels: E.createLevels, createMic: E.createMic, loud: $('loud').checked, quietMs: T.quietMs, answer: (t) => { T.asked = (T.asked || []).concat(t); return words(); } }); };
 $('talk').onclick = () => { if (!T.talk || !T.talk.active()) make(); T.talk.tap(); };
 addEventListener('jarvis:talk', (e) => { const d = e.detail; T.ev.push({ ...d, t: performance.now() }); $('line').textContent = d.phase + ': ' + d.line; $('you').textContent = d.you; $('said').textContent = d.said; });
 addEventListener('jarvis:level', (e) => { T.lv.push({ ...e.detail, t: performance.now() }); $('in').style.width = e.detail.in * 100 + '%'; $('out').style.width = e.detail.out * 100 + '%'; });

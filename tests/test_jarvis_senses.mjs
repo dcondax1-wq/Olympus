@@ -53,6 +53,7 @@ async function node() {
   for (const w of ['here is my bank statement', 'my passport', 'this shows my password']) { r = await P.run('look_at_picture', { use: 'other', question: w }); check('look: asks first: ' + w, !sent.length && r.pending && r.pending.kind === 'send_picture' && /Send it anyway\?/.test(r.text), r); r.pending.cancel(); const z = await r.pending.confirm(); check('look: a no is a no: ' + w, !sent.length && !z.pending); }
   r = await P.run('look_at_picture', { use: 'other', question: 'my passport' }); r = await r.pending.confirm(); check('look: after his yes it goes, once', sent.length === 1 && /disk is full/.test(r.text));
   let clock = 1e12; const late = pack('x', { now: () => clock }); r = await late.run('look_at_picture', { use: 'other', question: 'my id card' }); clock += 200000; sent = []; r = await r.pending.confirm(); check('look: a late yes sends nothing', !sent.length && /2 minutes/.test(r.text));
+  { const s3 = store(), two = pack('Fine.', { storage: s3, provider: () => ['groq', 'gemini'] }); r = await two.run('look_at_picture', { use: 'other', question: 'hi' }); check('look: every company it may fall over to is named', /Groq or Google/.test(r.text) && r.pending); await r.pending.confirm(); r = await two.run('look_at_picture', { use: 'other', question: 'hi' }); check('look: and remembered', !r.pending); }
   P = pack('NQ, 5 minute. Price climbs from 25,100 to 25,360. Buy here with a stop at 25,300. It will likely rally. There is a line at 25,360.');
   r = await P.run('look_at_picture', { use: 'chart', question: 'should I take this?' });
   check('chart: described, the trade call cut out', /25,100/.test(r.text) && /line at 25,360/.test(r.text) && !/Buy|stop at|rally/.test(r.text) && /not a trade call/.test(r.text), r.text);
@@ -80,13 +81,16 @@ async function node() {
   const TXT = 'You have $1,158.90 left. It opens at 9:30 a.m. on Monday. Dr. Lee said 2.5 is fine! Ready?\n1. First step\n```code. here.\n```\nDone';
   for (const n of [1, 3, 7, 500]) check('feed: the same sentences however the words arrive (' + n + ')', JSON.stringify(feed(TXT, n)) === JSON.stringify(['You have $1,158.90 left.', 'It opens at 9:30 a.m. on Monday.', 'Dr. Lee said 2.5 is fine!', 'Ready?', '1. First step', 'Done']), feed(TXT, n));
   { // words from an ask: numbers wait for the checked reply, nothing twice, both event styles
-    const say = (tg, t) => tg.dispatchEvent(Object.assign(new Event('jarvis:words'), { detail: { text: t } }));
+    const say = (tg, t) => tg.dispatchEvent(Object.assign(new Event('jarvis:words'), { detail: { text: t, private: false } }));
     for (const all of [false, true]) {
       const tg = new EventTarget(), got = []; let sofar = '';
       const run = async () => { for (const w of ['Good news today. ', 'You have $9,999 ', 'left. ', 'Keep going. ']) { sofar += w; say(tg, all ? sofar : w); await nap(10); } return { text: 'Good news today. You have $1,159 left. Keep going.' }; };
       for await (const x of E.wordsFromAsk(run, { target: tg })) got.push(x.text.trim());
       check('ask: an unchecked number is never spoken' + (all ? ' (whole text events)' : ''), JSON.stringify(got) === JSON.stringify(['Good news today.', 'You have $1,159 left.', 'Keep going.']), got);
     }
+    { const tg = new EventTarget(), got = [], ev2 = (d) => tg.dispatchEvent(Object.assign(new Event('jarvis:words'), { detail: d }));
+      const run = async () => { ev2({ text: 'Room is $1,159. ' }); await nap(5); ev2({ text: 'Rent is due Friday.\n\nRoom is $1,159. It is fine.', done: true }); return { text: 'Rent is due Friday.\n\nRoom is $1,159. It is fine.' }; };
+      for await (const x of E.wordsFromAsk(run, { target: tg, whole: true, numbersChecked: true })) got.push(x); check('ask: agent.js words (everything so far): each sentence once', JSON.stringify(got.map((x) => x.text.trim())) === JSON.stringify(['Room is $1,159.', 'Rent is due Friday.', 'It is fine.']), got); check('ask: words not marked safe to share stay off cloud voices', got.every((x) => x.private === true)); }
     const got = []; for await (const x of E.wordsFromAsk(async () => ({ text: 'Rent is due Friday.', private: true }), { target: new EventTarget() })) got.push(x); check('ask: private stays marked', got[0].private === true);
     const g2 = []; for await (const x of E.wordsFromAsk(async () => { throw new Error('x'); }, { target: new EventTarget() })) g2.push(x.text); check('ask: a failure is said once', g2.length === 1 && /Sorry/.test(g2[0]));
   }
