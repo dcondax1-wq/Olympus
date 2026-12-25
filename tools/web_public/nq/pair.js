@@ -8,7 +8,7 @@
   var iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   var stream = null, timer = 0, feed = null, link = '';
   function say(t) { $('say').textContent = t || ''; }
-  function step(id) { ['ask', 'cam', 'safari', 'done'].forEach(function (k) { $(k).hidden = k !== id; }); $('main').setAttribute('data-step', id); if (id !== 'cam') camOff(); }
+  function step(id) { ['ask', 'cam', 'safari', 'done'].forEach(function (k) { $(k).hidden = k !== id; }); $('main').setAttribute('data-step', id); if (id === 'done') $('price').after($('say')); else $('main').appendChild($('say')); if (id !== 'cam') camOff(); }
   function take(text) {
     var u = C.savePair(text);
     if (!u) { say(C.parsePair(text) ? 'This phone could not save it. Is private browsing on?' : 'That is not your PC\'s code. Use the one LIVE_LINK shows on the PC.'); return false; }

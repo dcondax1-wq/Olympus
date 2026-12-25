@@ -7,7 +7,9 @@
   d. bars      the child's chart.json goes out as it is; "building" only when there is something to build; market data only
   e. server    the real server.py in a child process: wired in a try, other routes never name the site, POSTs still refused (--fast skips)
   f. load      one phone asking every second on a busy open: under 1% of one core, a few MB (--fast skips)
-    python -X utf8 -m tests.test_chartlink [--fast]
+  g. browser   Chromium: the PC's real QR page read by the phone's camera, the price in the app, the link lost and back, what other pages and
+               sites can read: nothing (--fast skips)
+    python -X utf8 -m tests.test_chartlink [--fast] [--only=ef]
 """
 from __future__ import annotations
 
@@ -343,6 +345,32 @@ print("DONE " + json.dumps({"cpu": (cpu() - c0) / (time.time() - t0), "idle": id
 """
 
 
+def browser():
+    """the whole way in Chromium: the site, the real server.py behind a made tailscale serve, the QR page, the camera"""
+    import shutil
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode or not shutil.which("openssl"):
+        return print("[SKIP] g. node, playwright or openssl not found")
+    b, port, t = Box(), 18767, time.time()
+    day = F.et_day(t)
+    b.add(trades(t - 900, 9000, seed=2, gap=(20, 180)), day=day)
+    qrp = os.path.join(b.d, "pair.html")
+    subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "chart_pair.py"), "--url", f"https://{HOST}:8444", "--out", qrp], check=True, stdout=subprocess.DEVNULL)
+    env = {**os.environ, "LE_PREWARM": "0", "OLYMPUS_NT_DIR": b.d, C.ENV: "1"}
+    p = subprocess.Popen([sys.executable, "-X", "utf8", "-c", LOAD.replace("time.sleep(20); idle = (cpu() - c0) / 20", "idle = 0"), "{}", str(port)], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
+    try:
+        for ln in p.stdout:
+            if ln.startswith("READY"):
+                break
+        r = subprocess.run([node, os.path.join(ROOT, "tests", "chartlink_browser.js"), str(port), b.d, qrp, os.path.join(b.d, "le_ticks", f"NQ_{day}.csv")], capture_output=True, text=True, timeout=240,
+                           env={k: v for k, v in os.environ.items() if "proxy" not in k.lower()})      # every name is this machine: nothing may go out
+        print(r.stdout, end="")
+        print("      pictures:", b.d)
+        check("g. the whole way in a browser", r.returncode == 0, r.stderr[-300:])
+    finally:
+        p.kill()
+
+
 def load():
     """the phone is this process; the bot server is the child, so only the server's own CPU is counted"""
     import http.client
@@ -381,9 +409,10 @@ def load():
 
 
 def main():
-    who(); answers(); reader(); bars()
-    if not FAST:
-        server(); load()
+    only = next((a[7:] for a in sys.argv if a.startswith("--only=")), "")      # --only=efg: some parts (run them side by side)
+    parts = {"a": who, "b": answers, "c": reader, "d": bars, "e": server, "f": load, "g": browser}
+    for k in only or ("abcd" if FAST else "abcdefg"):
+        parts[k]()
     print(f"\n{N[0] - len(FAILS)}/{N[0]} passed")
     return 1 if FAILS else 0
 

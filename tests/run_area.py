@@ -977,6 +977,7 @@ AREAS["foundry"] = ["foundry"]; AREAS["kit"].append("foundry")   # day-1221-f-fo
 AREAS["foundry"].append("foundry_forward")   # day-1221-f-forward: forward paper log of the 4 near-misses (frozen-rule hashes, start-day filter, fixture bars; ~10 s)
 AREAS["foundry"].append("foundry_forward2")   # night-1222-s-trend: wave 2 forward paper log (C8s Turtle 1h session form + WVBD; frozen-rule hashes, start-day filter, fixture bars; ~5 s)
 AREAS["nq"].append("f7_paper")   # day-1221-f7track: F7 VIX1D/VIX overnight long PAPER ledger (tools/f7_paper.py; parity with study1221, pending, idempotent; ~2 s, real data/, no network)
+AREAS["nq"] += ["chartdata", "chartlink"]   # night-1225-chart-live: the chart's one data source + the private price link (engine/chartlink.py; g = Chromium, e / f = the real server.py)
 
 
 if __name__ == "__main__":
