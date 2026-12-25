@@ -271,6 +271,17 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   }
   check('10c. market words are not private', ['what are t-bills paying', 'explain the 10 year note', 'how is atlas doing', 'odds on the 50k', 'when is cpi', 'write me a rap about nq', 'who works the hardest'].every((q) => !B.looksPrivate(q)), ['what are t-bills paying', 'explain the 10 year note', 'how is atlas doing', 'odds on the 50k', 'when is cpi', 'write me a rap about nq', 'who works the hardest'].filter(B.looksPrivate));
 }
+/* ---- 10e. the privacy exam (tests/jarvis_private.json): what he tells stays, what he asks may go; by the rule, then through the whole chain and through brain.js alone */
+{
+  const B = await import('../tools/web_public/jarvis/brain.js'), ex = JSON.parse((await import('node:fs')).readFileSync(new URL('./jarvis_private.json', import.meta.url), 'utf8'));
+  const leak = ex.private.filter((x) => !B.staysHere(x)), held = ex.harmless.filter((x) => B.staysHere(x)); check(`10e. rule: 0 of ${ex.private.length} private sentences may go`, ex.private.length >= 200 && !leak.length, leak); check(`10e. rule: ${held.length} of ${ex.harmless.length} harmless ones held (under 10%)`, held.length < ex.harmless.length / 10, held);
+  const st = mem(), log = []; st.setItem('jarvis.smart', JSON.stringify({ v: 2, on: true, provider: 'groq', keys: { groq: K.groq } }));
+  const facts = () => ({ now: Date.now(), market: { open: false, text: 'closed' }, live: null, kalshi: null, kalshiState: '', planner: null, apps: [] }), data = { refresh: async () => null, getFacts: facts, refreshLive: async () => null, refreshKalshi: async () => null, kalshiView: () => null };
+  const world = async () => { const mine = [], J1 = C.createJarvis({ storage: st, mods: { brain: B, agent: A, data }, agentOpts: { fetch: async (u, x) => { mine.push(x.body); log.push(x.body); return ok(say(who(u), 'Fine by me.')); } } }); await J1.ready; return { J: J1, mine }; };
+  const some = ex.private.filter((_, i) => i % 3 === 0), sent = [], W8 = await Promise.all(Array.from({ length: 8 }, world)), J = W8[0].J;      // eight phones side by side: the same check, sooner
+  await Promise.all(W8.map(async (w, k) => { for (const q of some.filter((_, i) => i % 8 === k)) { const n = w.mine.length; await w.J.ask(q); if (w.mine.length > n) sent.push(q); } })); check(`10e. chain: ${some.length} private sentences, not one request made`, !sent.length, sent);
+  const n = log.length; await J.ask('what should i cook tonight'); await J.ask('any ideas for a calm evening'); const body = log.slice(n).join('\n'); check('10e. chain: and none of them rides along as history', log.length > n && !some.some((q) => q.split(' ').length > 3 && body.includes(q)), log.length - n);
+}
 /* ---- 10d. exact and on the phone, key or no key: maths, accounts that are not here, two in one, follow-ups */
 {
   const at = Date.UTC(2026, 11, 25, 21), eq = (n, a, b) => check(`10d. ${n}`, a === b, [a, b]), has = (n, a, rx) => check(`10d. ${n}`, rx.test(a), a);

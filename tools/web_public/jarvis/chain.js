@@ -292,6 +292,8 @@ export function createJarvis(opts) {
   // private = the Personal / Google questions, and his own private words by either list (brain.js looksPrivate, act.js looksPrivate): never sent on their own
   let Keep = null, held = '', lastR = null;                                       // brain.js's privacy helpers; the private message kept here until he says "send it"
   const isPrivate = (t) => { try { const a = packs.find((p) => p.id === 'act'); return PRIVATE_C.test(cidOf(t) || '') || !!(Keep && Keep.looksPrivate(t)) || !!(a && typeof a.looksPrivate === 'function' && a.looksPrivate(t)) || hisWords(t); } catch (_) { return true; } };
+  // what he tells (not asks) stays too: the last word before anything goes to a provider, or into the talk it may see
+  const stays = (t) => isPrivate(t) || !!(Keep && typeof Keep.staysHere === 'function' && Keep.staysHere(t));
   const scrub = (t) => (Keep ? Keep.planScrub(o.storage, D && J.facts ? (() => { try { return J.facts().planner; } catch (_) { return null; } })() : null)(t) : t);
   const planAi = () => !!(Keep && Keep.planToAi(o.storage));
   const fire = (name, detail) => { try { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(name, { detail })); } catch (_) { /* no page */ } };
@@ -300,7 +302,7 @@ export function createJarvis(opts) {
     const bits = [], from = [];
     const [b, a, c] = await Promise.all([Now ? within(Now.brief(), 2500) : null, Now ? within(Now.ask('how are my accounts?'), 2500) : null, brain && typeof brain.core === 'function' ? within(brain.core(), 2500) : null]);
     [a, b].forEach((x) => { if (x && x.text) { bits.push(str(x.text.replace(/\n/g, ' ~ '), 1300).replace(/ ~ /g, '\n')); if (x.from && !from.length) from.push(str(x.from, 120)); } });
-    const l = coreLines(isObj(c) && !planOk() ? { ...c, planner: null, priorities: (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => /\b(room|floor|payout|bot|PC|eval|account|pause|MFFU)\b/.test(x)) } : c, text); if (l) bits.push(l);
+    const l = coreLines(isObj(c) && !planOk() ? { ...c, planner: typeof c.planner === 'string' ? c.planner : null, priorities: (Array.isArray(c.priorities) ? c.priorities : []).filter((x) => /\b(room|floor|payout|bot|PC|eval|account|pause|MFFU)\b/.test(x)) } : c, text); if (l) bits.push(l);
     // the pause always; the tested odds and the agency's line when the question is near them
     const near = [['is trading paused?', true], ['odds on atlas', /\b(atlas|payouts?|odds|chance|pass|jan|back on|income|make)\b/i.test(text || '')], ['how is the agency doing', /\b(agency|clients?|websites?|leads?|call|sell|money|business|income|month)\b/i.test(text || '')]].filter((x) => x[1]);
     for (const x of await Promise.all(near.map((n) => within(exact(n[0]), 3000)))) if (x && x.text && !x.private) bits.push(str(x.text.replace(/\n/g, ' '), 420));
@@ -338,7 +340,7 @@ export function createJarvis(opts) {
   async function agentAsk(text, x) {
     const w = run || { opt: {} }, op = w.opt;
     if (!agent) return { ok: false, reason: 'no_key', error: '' };
-    if (isPrivate(text) && !(x && x.sendIt)) return { ok: false, reason: 'private', error: 'That stays on this phone' };
+    if (stays(text) && !(x && x.sendIt)) return { ok: false, reason: 'private', error: 'That stays on this phone' };
     if (w.tried) return w.tried;
     await within(packsP, 3000);
     const r = await agent.ask(text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), signal: op.signal, history: turns.slice(),
@@ -405,7 +407,7 @@ export function createJarvis(opts) {
     // (a bill he adds, a note, where he works): those are answered on this phone and stay here.
     // An allow list: his notes, bills, shifts, dates, codes, numbers and mail, a "yes" / "no", anything marked private: left out, his side and ours.
     const heard = r.smart && r.src !== 'act', plain = /^(now|connect|answers|biz|fixit|reach)$/.test(r.src) && ASKS.test(t) && !HUSH.test(t);
-    if (t && !r.private && !r.pending && !isPrivate(t) && !(Keep && Keep.looksPrivate(r.text)) && !/^\W*(yes|yep|yeah|yup|sure|ok|okay|no|nope|nah|cancel|do it|go ahead|confirm|save it|send it|never ?mind)\W*$/i.test(t) && r.intent !== 'stopped' && (heard || plain)) { turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 400) }); while (turns.length > 8) turns.shift(); }
+    if (t && !r.private && !r.pending && !stays(t) && !(Keep && Keep.looksPrivate(r.text)) && !/^\W*(yes|yep|yeah|yup|sure|ok|okay|no|nope|nah|cancel|do it|go ahead|confirm|save it|send it|never ?mind)\W*$/i.test(t) && r.intent !== 'stopped' && (heard || plain)) { turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 400) }); while (turns.length > 8) turns.shift(); }
     return r;
   }
   // the order of the modules, then one more try: with a key on, "closest matches" or "I cannot reach that" goes to the AI, which can look for itself
@@ -423,7 +425,7 @@ export function createJarvis(opts) {
     held = '';
     const r = await order(text0, opt);
     // private words no part of this phone understood: kept here, his word first
-    if (t && !pics && agentOn() && isPrivate(t) && !PRIVATE_C.test(cidOf(t) || '') && r.src !== 'act' && (r.intent === 'kept_private' || r.src === 'search' || WEAK.test(r.intent))) { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }
+    if (t && !pics && agentOn() && stays(t) && !PRIVATE_C.test(cidOf(t) || '') && r.src !== 'act' && (r.intent === 'kept_private' || r.src === 'search' || WEAK.test(r.intent))) { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }
     if (!open || r.smart || r.private || r.src === 'act' || !(WEAK.test(r.intent) || r.src === 'search')) return r;
     if (state === 'offline') return r;
     if (!agentOn() && !(run && run.tried)) return !smartActive() && NEEDS_AI.test(t) ? norm({ text: NO_KEY, intent: 'assistant_offline' }, 'brain') : plain(r, t);
@@ -525,7 +527,7 @@ export function createJarvis(opts) {
     // 1. any page of Olympus by name (reach.js): what it shows now, compare, search, what is new
     try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } } catch (_) { /* the order below answers */ }
     // 0. smart mode on + an open question (advice, a plan, a fix): the brain first; its "pardon me" falls through to the order below
-    if (brain && smartActive() && wantsBrain(text) && !isPrivate(text)) {
+    if (brain && smartActive() && wantsBrain(text) && !stays(text)) {
       try {
         await within(Promise.all([refresh(50e3), warmMore()]), 4000);
         if (agentOn()) {                                 // agent.js: an order or an arming question is refused first (brain.js guard), then the AI
