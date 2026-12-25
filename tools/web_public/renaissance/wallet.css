@@ -190,7 +190,7 @@ html[data-scheme="light"] .w-tag { color: var(--ink-c); box-shadow: inset 0 0 0 
 html[data-scheme="light"] .w-chev { color: var(--ink-c); }
 .w-hint { margin: 12px 4px 0; color: var(--ink-3); font-size: 13px; text-align: center; }
 
-.w-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--ink-3); font-size: 13px; line-height: 1.45; margin: 0; }
+.w-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--ink-3); font-size: 13px; line-height: 1.45; margin: 16px 0 0; }
 .w-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Everything: every page, by area, folded under the stack */
