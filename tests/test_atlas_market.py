@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from atlaslab.market import cal, sessions as S  # noqa: E402
+from atlaslab.market import cal, import_csv, regimes, sessions as S, similar, unknown  # noqa: E402
 
 A = S.load_all()
 OUT = S.OUT
@@ -100,6 +100,73 @@ class NoLookAhead(unittest.TestCase):
                     self.assertAlmostEqual(x[f], y[f], places=2, msg=f + x["date"])
 
 
+class Models(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = S.build(**A)
+
+    def test_regime_of_a_day_ignores_later_days(self):
+        import copy
+        a, b = copy.deepcopy(self.rows), copy.deepcopy(self.rows[:700])
+        regimes.label(a, A["daily"], 5)
+        regimes.label(b, A["daily"], 5)
+        self.assertEqual([r["regime"] for r in a[:700]], [r["regime"] for r in b])
+        self.assertGreater(sum(r["regime"] is not None for r in b), 300)
+
+    def test_look_alikes_are_older_and_blind_to_the_future(self):
+        import copy
+        i = 1100
+        M = similar.Model(self.rows, "10:00")
+        late = copy.deepcopy(self.rows)
+        for r in late[i:]:                       # wreck every later column of the asked day and everything after it
+            for f, k in S.KNOWN.items():
+                if (r is not late[i] or k > "10:00") and isinstance(r[f], (int, float)):
+                    r[f] = r[f] * 3 + 1
+        N = similar.Model(late, "10:00")
+        a, b = M.nearest(i), N.nearest(i)
+        self.assertTrue(all(j < i for j, *_ in a))
+        self.assertEqual([(j, round(d, 9)) for j, d, _ in a], [(j, round(d, 9)) for j, d, _ in b])
+        self.assertTrue(all(S.KNOWN[f] <= "10:00" for f in M.m["ids"]))
+
+    def test_known_before_outcome_and_noise_stays_noise(self):
+        use = unknown.table(self.rows)
+        unknown.add_break_pnl(use, S.split(A["bars"]))
+        rng = np.random.default_rng(1)
+        fake = [dict(u) for u in use]                # shuffle outcomes in blocks: a sound miner must then find (almost) nothing
+        idx = unknown.block_perm(len(use), 10, rng)
+        for k, j in enumerate(idx):
+            for o in unknown.OUTS:
+                fake[k][o] = use[j].get(o)
+        sc, raw = unknown.scan(fake, n=200)
+        self.assertLessEqual(sc["confirmed"], 1)
+        self.assertLess(sc["cuts_passed"], 25)
+        cs, outs, ok = raw[0], raw[1], raw[4]
+        for i, c in enumerate(cs):
+            for j, o in enumerate(outs):
+                self.assertEqual(ok[i, j], S.KNOWN[c[0]] <= unknown.OUTS[o][0])
+
+
+class Import(unittest.TestCase):
+    def test_same_rows_from_other_formats(self):
+        nq, _ = cut(dt.date(2024, 7, 1), dt.date(2024, 8, 24))
+        want = S.build(nq, daily=A["daily"])
+        import pandas as pd
+        et = pd.to_datetime(nq.time, unit="s", utc=True).dt.tz_convert("America/New_York")
+        head = nq.to_csv(index=False)
+        iso = nq.assign(time=et.map(lambda x: x.isoformat())).to_csv(index=False)
+        nt = "\n".join(f"{w:%Y%m%d %H%M%S};{o};{h};{l};{c};{v}" for w, o, h, l, c, v in zip(et, nq.open, nq.high, nq.low, nq.close, nq.volume))
+        two = nq.assign(Date=et.dt.strftime("%Y-%m-%d"), time=et.dt.strftime("%H:%M")).to_csv(index=False)
+        for name, text in (("epoch", head), ("iso", iso), ("ninjatrader", nt), ("date + time", two)):
+            got, _ = import_csv.rows(text)
+            self.assertEqual(got, want, name)
+
+    def test_bad_files_are_refused(self):
+        for text in ("a,b\n1,2\n", "time,open,high,low,close\n" + "\n".join(f"{1.7e9 + i * 3600:.0f},1,2,0.5,1" for i in range(99)),
+                     "time,open,high,low,close\n" + "\n".join(f"{1700000100 + i * 300},5,2,9,1" for i in range(99))):
+            with self.assertRaises(import_csv.BadFile):
+                import_csv.read(text)
+
+
 class Calendar(unittest.TestCase):
     def test_known_days(self):
         D = dt.date
@@ -139,6 +206,22 @@ class Files(unittest.TestCase):
         self.assertEqual(ds, sorted(set(ds)))
         self.assertTrue(all(len(r) == len(s["cols"]) for r in s["rows"]))
         self.assertTrue(all(cal.is_trading(dt.date.fromisoformat(d)) for d in ds))
+
+    def test_other_files(self):
+        r, s, u, b, d = (self.j(n + ".json") for n in ("regimes", "similar", "unknown", "briefing", "datacenter"))
+        self.assertEqual(len(r["states"]), r["k"])
+        for q in s["queries"]:
+            self.assertTrue(all(x["date"] < q["date"] for x in q["days"]))
+        self.assertTrue(all(y[0] < k for k, v in s["byDate"].items() for y in v))
+        self.assertGreaterEqual(len(u["questions"]), 13)
+        self.assertTrue(all(q["answer"] and q["status"] in u["legend"] for q in u["questions"]))
+        self.assertTrue(b["session"] and b["lines"] and b["gaps"])
+        self.assertTrue(d["sources"] and all(c["ok"] for c in d["checks"]))
+        for n in ("regimes", "similar", "unknown", "briefing", "datacenter", "sessions"):
+            with open(os.path.join(OUT, n + ".json"), encoding="utf-8") as f:
+                t = f.read()
+            self.assertNotIn("NaN", t)
+            self.assertNotIn("\u2014", t, "plain punctuation only")
 
 
 if __name__ == "__main__":

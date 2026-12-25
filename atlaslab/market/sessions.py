@@ -139,6 +139,7 @@ _f("brk_ok", "The break held", "0/1", Z, "outcome", "16:00 close still beyond th
 _f("es_ret_pct", "ES cash session move", "%", Z, "outcome", "ES 09:30 open to the 16:00 close; from Apr 2025")
 _f("px_open", "NQ price at 09:30", "points", "09:30", "open", "real front-contract price (roll gaps taken out)")
 F[-1]["role"] = "label"
+_f("regime", "Market environment", "state 0-4", P, "volatility", "hidden Markov model fitted on earlier sessions only, state after the last finished session; 0 = calmest, names in regimes.json; empty for the first year")
 COLS = ["date"] + [f["id"] for f in F]
 KNOWN = {f["id"]: f["knownAt"] for f in F}
 

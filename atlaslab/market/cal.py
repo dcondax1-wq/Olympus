@@ -126,7 +126,9 @@ def events() -> tuple:
     out = []
     p = os.path.join(ROOT, "data", "news", "events.csv")
     if os.path.exists(p):
-        for r in csv.DictReader(open(p, encoding="utf-8")):
+        with open(p, encoding="utf-8") as f:
+            table = list(csv.DictReader(f))
+        for r in table:
             t = r["event"]
             k = ("fomc" if t.startswith("FOMC rate") else "fomc_press" if t.startswith("FOMC press") else
                  "minutes" if "minutes" in t else "cpi" if t.startswith("CPI") else "nfp" if t.startswith("Non-Farm") else
