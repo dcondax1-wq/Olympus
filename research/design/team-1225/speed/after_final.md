@@ -28,3 +28,19 @@ On 3D pages usable and freeze are the processor only; draw cost = new / old, sof
 trading-freeze.patch on a295add1 (2 rounds): freeze 547 -> 135 ms, usable 2322 -> 694 ms.
 Second look, 2 rounds, pc -> a295add1: data usable 1102 -> 1448, freeze 310 -> 378; orderflow usable 734 -> 939, freeze 148 -> 135.
 hubs-sharpness.patch is for 3a6cb8a2 only: the hub lanes changed the same lines since, and it is no longer needed for Volatility.
+
+## Newest tip 9c2eb9db against pc 1d9c0a26 (12-24, 21:30 ET)
+
+2 rounds: Trading usable 528 -> 677, freeze 69 -> 120. Bots usable 369 -> 474, freeze 94 -> 88, no jump. Home usable 568 -> 578, freeze 142 -> 149.
+
+Hub drawing cost, one round:
+
+    renaissance/hubs/vol.html fps 4.7 -> 5.0 cost x 0.94 draws 29.0 -> 26.3 mpx 3.0 -> 3.0
+    renaissance/hubs/terrain.html fps 2.7 -> 2.8 cost x 0.96 draws 45.0 -> 22.0 mpx 3.0 -> 3.0
+    renaissance/hubs/calendar.html fps 3.2 -> 3.4 cost x 0.94 draws 65.0 -> 47.0 mpx 3.0 -> 3.0
+    renaissance/hubs/brain.html fps 1.9 -> 2.0 cost x 0.95 draws 32.0 -> 34.0 mpx 3.0 -> 3.0
+    renaissance/hubs/liquidity.html fps 4.6 -> 4.6 cost x 1.0 draws 38.0 -> 39.0 mpx 3.0 -> 3.0
+    renaissance/hubs/gamma.html fps 3.7 -> 3.8 cost x 0.97 draws 25.0 -> 5.0 mpx 3.0 -> 3.0
+    renaissance/hubs/twins.html fps 6.3 -> 3.6 cost x 1.75 draws 47.0 -> 28.0 mpx 3.0 -> 3.0
+    renaissance/hubs/earnings.html fps 4.6 -> 4.0 cost x 1.15 draws 76.0 -> 32.0 mpx 3.0 -> 3.0
+    renaissance/hubs/rates.html fps 4.3 -> 3.4 cost x 1.26 draws 40.0 -> 68.0 mpx 3.0 -> 3.0
