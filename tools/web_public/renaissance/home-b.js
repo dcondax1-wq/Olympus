@@ -195,7 +195,7 @@ function build() {
 /* the pictures: the same files as the pages behind them, so a tap keeps the world. Width : height, still, loop (none = a still picture).
    JARVIS's loop holds two rings, one above the other: the crop shows the upper one. Planner's sky is this hour's (h-planner lane, one per hour). */
 const hourPic = () => { const d = new Date(); return `hs-planner-${String(Math.round(d.getHours() + d.getMinutes() / 60)).padStart(2, '0')}`; };
-const PICS = { today: [1206, 2077, 'hs-home-c-summit', 1], trading: [1206, 2622, 'hs-world-trading', 1], data: [1206, 1626, 'hs-data-still'], jarvis: [1080, 1456, 'hs-jarvis-still', 'hs-jarvis-loop'], planner: [1206, 1980, hourPic], money: [1206, 1626, 'hs-money-coin', 1], agency: [1206, 2622, 'hs-agency-street'], personal: [1206, 2622, 'hs-personal-full', 1] };
+const PICS = { today: [1206, 2077, 'hs-home-c-summit', 1], trading: [1206, 2622, 'hs-world-trading', 1], data: [1206, 1626, 'hs-data-still'], jarvis: [1080, 1456, 'hs-jarvis-still', 'hs-jarvis-loop'], planner: [1206, 1980, hourPic], money: [1206, 1626, 'hs-money-coin', 1], agency: [1206, 2622, 'hs-agency-street', 1], personal: [1206, 2622, 'hs-personal-full', 1] };
 const still = (id) => { const f = PICS[id][2]; return `assets/${typeof f === 'function' ? f() : f}.webp${V}`; };
 const loop = (id) => { const f = PICS[id][3]; return f ? `assets/${f === 1 ? PICS[id][2] : f}.mp4${V}` : ''; };
 /* the ring round the coin: how much of the first payout is made (in the picture's own pixels) */
