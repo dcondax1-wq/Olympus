@@ -4,8 +4,8 @@
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 export function exp(x) {
   if (!x || typeof x !== 'object') return null; const r = x.result || x.res || x, s = x.spec || x, base = r.base && typeof r.base === 'object' ? r.base : { n: null, val: isNum(r.base) ? r.base : null };
-  return { id: String(x.id || s.id || ''), q: x.q || s.q || x.title || x.id || 'Experiment', spec: Array.isArray(s.where) && s.outcome ? s : null, at: x.at || r.at || null, src: x.src || x.by_whom || '', parent: x.parent || null, follow: x.follow || x.followups || [], raw: x,
-    res: { n: r.n, base, val: r.val, diff: isNum(r.diff) ? r.diff : isNum(r.val) && isNum(base.val) ? r.val - base.val : null, ci: Array.isArray(r.ci) ? r.ci : null, p: r.p, pAdj: isNum(r.pAdj) ? r.pAdj : isNum(r.p_adj) ? r.p_adj : isNum(r.q) ? r.q : null, years: Array.isArray(r.years) ? r.years : [], verdict: x.verdict || r.verdict || '' } };
+  return { id: String(x.id || s.id || ''), q: x.q || s.q || x.title || x.id || 'Experiment', spec: Array.isArray(s.where) && s.outcome ? s : null, at: x.at || r.at || null, src: x.src || x.by_whom || '', parents: [].concat(x.parents || x.parent || []), follow: [].concat(x.children || [], x.follow || x.followups || []), unit: x.unit || '', reason: x.reason || r.reason || '', family: x.family || '', why: x.why || '', check: x.check || null, raw: x,
+    res: { n: r.n, base, val: r.val, diff: isNum(r.diff) ? r.diff : isNum(r.val) && isNum(base.val) ? r.val - base.val : null, ci: Array.isArray(r.ci) ? r.ci : null, p: r.p, pAdj: isNum(r.pAdj) ? r.pAdj : isNum(r.p_adj) ? r.p_adj : isNum(x.falseAlarm) ? x.falseAlarm : null, years: Array.isArray(r.years) ? r.years : [], verdict: x.verdict || r.verdict || '' } };
 }
 const OPS = { '>': 'above', '<': 'below', '>=': 'at least', '<=': 'at most', '==': 'is', in: 'is one of' };
 export function num(T, id, v, d) {
@@ -34,7 +34,19 @@ export function measure(T, o, rows) {
   if (o.stat === 'median') { const s = v.slice().sort((a, b) => a - b), m = s.length >> 1; return { n: v.length, val: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }; }
   return { n: v.length, val: v.reduce((a, b) => a + b, 0) / v.length };
 }
-export function show(T, o, v, signed) { if (!isNum(v)) return '\u2013'; const t = o && o.stat === 'prob' ? (v * 100).toFixed(0).replace('-', '\u2212') + (signed ? ' pts' : '%') : o ? num(T, o.f, v, undefined) : v.toFixed(3).replace('-', '\u2212'); return (signed && v > 0 ? '+' : '') + t; }
+export function show(T, o, v, signed) { if (!isNum(v)) return '\u2013'; const t = o && o.stat === 'prob' ? (v * 100).toFixed(0).replace('-', '\u2212') + '%' : o ? num(T, o.f, v, undefined) : v.toFixed(3).replace('-', '\u2212'); return (signed && v > 0 ? '+' : '') + t; }
+/** a value of experiment x in its own unit: the engine's facts are not all in the session table, then the unit written in the record is used */
+export function val(x, T, v, signed) {
+  const o = x.spec && x.spec.outcome; if (!isNum(v)) return '\u2013'; if (o && (o.stat === 'prob' || (T && T.feature(o.f)))) return show(T, o, v, signed);
+  if (/yes/.test(x.unit)) return show(null, { stat: 'prob' }, v, signed); return (signed && v > 0 ? '+' : '') + v.toFixed(2).replace('-', '\u2212') + (/normal day|ATR/i.test(x.unit) ? ' ATR' : '');
+}
+/** the finding as a headline (what happened, against any day) and the condition under it; the plain question when the record is not worded that way */
+export function finding(x, T) {
+  const m = /^When (.+), is this (?:different from other days|more or less likely|different|likely): (.+)\?$/.exec(x.q), r = x.res; if (!m || !isNum(r.val) || !isNum(r.base.val)) return { t: x.q, s: '', key: x.q };
+  const o = m[2][0].toUpperCase() + m[2].slice(1); return { t: `${o}: ${val(x, T, r.val)} instead of ${val(x, T, r.base.val)}`, s: 'On days with ' + m[1] + '.', key: o + '|' + m[1].split(' and ')[0].replace(/[\d.\u2212-]+/g, '') };
+}
+export const isStrat = (x) => x.raw.kind === 'strategy';
+export const known = (x, T) => !!(T && x.spec && T.feature(x.spec.outcome.f) && x.spec.where.every((c) => T.feature(c.f)));
 export function pctRank(list, v) { const a = list.filter(isNum); return a.length && isNum(v) ? a.filter((x) => x < v).length / a.length : null; }
 
 /** the sessions most like one session, by what was known at 09:30 only, taken from sessions BEFORE it (no look-ahead) */
@@ -45,7 +57,7 @@ export function near(T, day, k = 8) {
   return past.map((r) => { let d = 0, n = 0; f.forEach((x, i) => { const v = T.get(r, x); if (v != null) { const z = Math.max(-3, Math.min(3, (v - st[i][0]) / st[i][1])) - Math.max(-3, Math.min(3, (T.get(me, x) - st[i][0]) / st[i][1])); d += z * z; n++; } }); return { day: r[0], row: r, d: n >= f.length * 0.8 ? Math.sqrt(d / n) : Infinity }; }).filter((x) => Number.isFinite(x.d) && T.get(x.row, 'ret_atr') != null).sort((a, b) => a.d - b.d).slice(0, k);
 }
 export function strat(x) {
-  const s = x.stats || {}, pick = (...k) => { for (const n of k) if (isNum(s[n])) return s[n]; return null; };
-  return { id: String(x.id), name: x.name || x.id, status: x.status || 'Unexplored', why: x.why || '', at: x.at || x.updated || null, dna: x.dna || null, parents: x.parents || [], children: x.children || [], equity: Array.isArray(x.equity) ? x.equity : [], by: x.by || {}, skeptic: x.skeptic || null, raw: x,
+  const all = x.stats || {}, s = all.search && typeof all.search === 'object' ? all.search : all, pick = (...k) => { for (const n of k) if (isNum(s[n])) return s[n]; return null; };
+  return { id: String(x.id), name: x.name || x.id, status: x.status || 'Unexplored', why: x.why || '', at: x.at || x.updated || null, dna: x.dna || null, parents: x.parents || [], children: x.children || [], equity: Array.isArray(x.equity) ? x.equity : [], by: x.by || {}, skeptic: x.skeptic || null, raw: x, search: s, confirm: all.confirm || null, sealed: all.sealed || all.holdout || x.sealed || null, family: x.family || '', change: x.change || '', origin: x.origin || '', holm: x.holmP, luck: x.luck, spread: x.spread || null, examples: x.examples || [], known: x.known || null, dds: Array.isArray(x.dd) ? x.dd : null,
     n: pick('n', 'trades'), pf: pick('pf', 'profitFactor', 'profit_factor'), win: pick('win', 'wr', 'winRate', 'win_rate'), net: pick('net', 'net_usd', 'netUsd', 'usd'), exp: pick('exp', 'expectancy', 'avg', 'mean', 'avg_usd'), dd: isNum(x.dd) ? x.dd : pick('dd', 'maxDd', 'max_dd'), sharpe: pick('sharpe', 'sr') };
 }

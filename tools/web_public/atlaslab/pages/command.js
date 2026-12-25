@@ -8,6 +8,8 @@ const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const txt = (x) => (x == null ? '' : typeof x === 'string' ? x : x.text || x.title || x.name || x.q || '');
 const list = (j, ...k) => { if (Array.isArray(j)) return j; for (const n of k) if (j && Array.isArray(j[n])) return j[n]; return []; };
 
+const KIND = { holdout: 'sealed test', skeptic: 'the skeptic', failed: 'failed' };
+
 export default {
   id: 'command', title: 'Command Center',
   async mount(el, ctx) {
@@ -40,8 +42,8 @@ export default {
 
     // ---------------------------------------------------------------- everything else, each on its own file
     const load = async () => {
-      const [T, reg, sim, ev, st, X, S, J, Q, B, U] = await Promise.all([store.table(), store.data('regimes'), store.data('similar'), events(), store.data('status'), store.data('experiments'), store.data('strategies'), store.data('journal'), store.data('queue'), store.data('briefing'), store.data('unknown')]);
-      if (!offs) return; const c = { ...ctx, T, reg, sim, ev, st, X: list(X, 'items').map(N.exp).filter(Boolean), Xtotal: X && X.total, S: list(S, 'items'), J: list(J, 'items'), Q: list(Q, 'items', 'queue'), B, U };
+      const [T, reg, sim, ev, st, X, S, J, Q, B, U, K] = await Promise.all([store.table(), store.data('regimes'), store.data('similar'), events(), store.data('status'), store.data('experiments'), store.data('strategies'), store.data('journal'), store.data('queue'), store.data('briefing'), store.data('unknown'), store.data('skeptic')]);
+      if (!offs) return; const c = { ...ctx, T, reg, sim, ev, st, X: list(X, 'items').map(N.exp).filter(Boolean), Xtotal: X && X.total, S: list(S, 'items'), J: list(J, 'items'), Q: list(Q, 'items', 'queue'), B, U, K, Stotal: S && S.total, Sst: S && S.statuses };
       market(rail, c, gh); discoveries(found, c); briefing(brief, c); activity(act, c); changed(chg, c);
     };
     await load();
@@ -92,13 +94,13 @@ async function ghost(c, btn) {
 
 function discoveries(p, c) {
   const { ui, store, U } = c, { h, fill, fmt, tag } = ui, since = store.visit.last, rank = { 'holds up': 3, supported: 3, weak: 1.2, 'no edge': 0.2, 'too few': 0 };
-  const X = c.X.map((x) => ({ at: ui.toMs(x.at), score: (rank[String(x.res.verdict).toLowerCase()] || 0) * (1 + Math.min(1, Math.abs(x.res.diff || 0))), x })).filter((o) => o.score >= 1), un = list(U, 'items', 'anomalies').map((u) => ({ at: ui.toMs(u.at || U.at), score: 1.5 + (isNum(u.score) ? Math.min(1, u.score) : 0), u }));
-  const all = [...X, ...un].sort((a, b) => b.score - a.score), fresh = since ? all.filter((o) => o.at > since) : [], show = (fresh.length ? fresh : all).slice(0, 5);
+  const X = c.X.filter((x) => !N.isStrat(x)).map((x) => ({ at: ui.toMs(x.at), score: (rank[String(x.res.verdict).toLowerCase()] || 0) * (1 + Math.min(1, Math.abs(x.res.diff || 0))) * (isNum(x.res.pAdj) && x.res.pAdj > 0.05 ? 0.6 : 1), x })).filter((o) => o.score >= 1), un = list(U, 'items', 'anomalies').map((u) => ({ at: ui.toMs(u.at || U.at), score: 1.5 + (isNum(u.score) ? Math.min(1, u.score) : 0), u }));
+  const all = [...X, ...un].sort((a, b) => b.score - a.score), fresh = since ? all.filter((o) => o.at > since) : [], seen = new Set(), show = (fresh.length ? fresh : all).filter((o) => { const k = o.x ? N.finding(o.x, c.T).key : o; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);   // one line a finding, not five versions of it
   p.n.textContent = !since ? 'Your first visit: the strongest so far' : fresh.length ? `${fresh.length} since ${fmt.when(since)}` : `Nothing new since ${fmt.when(since)}. The strongest so far:`;
   if (!show.length) { const n = c.Xtotal || c.X.length; fill(p.b, ui.waiting(n ? 'Nothing has held up yet' : 'No discoveries yet', n ? `${fmt.num(n)} experiments are done and none beat chance after counting every try. That is a real answer.` : 'Findings appear here once the research engine has run.', h('a.btn.sm', { href: '#/lab' }, 'Ask a question in the lab'))); return; }
   fill(p.b, h('div.rows', show.map((o) => {
     if (o.u) return h('a.rowx', { href: '#/unknown' + (o.u.id ? '/' + encodeURIComponent(o.u.id) : '') }, h('span.row-t', txt(o.u)), o.u.why || o.u.line ? h('span.row-s', txt(o.u.why || o.u.line)) : null, h('span.row-m', tag('unexplained', 'ai'), isNum(o.at) ? fmt.ago(o.at) : null));
-    const x = o.x, r = x.res, u = x.spec && x.spec.outcome; return h('a.rowx', { href: '#/lab/' + encodeURIComponent(x.id) }, h('span.row-t', x.q), h('span.row-m', ui.verdict(r.verdict), isNum(r.val) ? h('span.num', h('b', N.show(c.T, u, r.val)), ' vs ', N.show(c.T, u, r.base.val)) : null, isNum(r.n) ? h('span.num', fmt.num(r.n) + ' days') : null, isNum(r.p) ? h('span.num', 'p ' + fmt.p(r.p)) : null, isNum(o.at) ? h('span', fmt.ago(o.at)) : null));
+    const x = o.x, r = x.res; return h('a.rowx', { href: '#/lab/' + encodeURIComponent(x.id) }, h('span.row-t', N.finding(x, c.T).t), h('span.row-s', N.finding(x, c.T).s, ' ', x.reason), h('span.row-m', ui.verdict(r.verdict), isNum(r.n) ? h('span.num', fmt.num(r.n) + ' days') : null, isNum(r.p) ? h('span.num', 'p ' + fmt.p(r.p)) : null, isNum(o.at) ? h('span', fmt.ago(o.at)) : null));
   })));
 }
 
@@ -120,23 +122,23 @@ function briefing(p, c) {
 function activity(p, c) {
   const { ui, st, T } = c, { h, fill, fmt, tag, dot } = ui, S = (st && st.state || '').toLowerCase(), live = st && /run|work/.test(S) && Date.now() - ui.toMs(st.at) < 9e5;
   const ph = h('div.act-ph'); p.phone = (x) => { fill(ph, !x ? null : h('div.act-r', dot(x.running ? 'ai' : 'mute'), h('span', h('b', x.running ? 'This phone is testing: ' : 'This phone '), x.running ? txt(x.now) || 'choosing the next question' : 'is resting. ' + (x.why || '')), h('small.num', isNum(x.done) ? fmt.num(x.done) + ' done' : ''))); };
-  const total = (st && st.counts && (st.counts.experiments || st.counts.total)) || c.Xtotal || c.X.length, ups = c.X.filter((x) => /holds up|supported/i.test(x.res.verdict)).length;
-  p.n.textContent = st ? (live ? 'Running now' : 'Idle. Last run ' + fmt.ago(st.lastRun || st.at)) : 'Engine not connected';
+  const total = (st && st.counts && (st.counts.experiments || st.counts.total)) || c.Xtotal || c.X.length, an = st && st.counts && st.counts.answers, ups = an ? an['holds up'] || 0 : c.X.filter((x) => /holds up|supported/i.test(x.res.verdict)).length, asked = (st && st.counts && st.counts.relations) || c.X.length;
+  p.n.textContent = st ? (live ? 'Running now' : 'Idle. Last run ' + fmt.ago((st.lastRun && (st.lastRun.end || st.lastRun.at)) || st.at)) : 'Engine not connected';
   const now = live ? list(st, 'running') : [], next = (list(st, 'next').length ? list(st, 'next') : c.Q).slice(0, 3), done = c.X.slice().sort((a, b) => (ui.toMs(b.at) || 0) - (ui.toMs(a.at) || 0)).slice(0, 5);
   if (!now.length && !next.length && !done.length) { fill(p.b, ph, ui.waiting('Nothing has run yet', 'Only real work is listed here: experiments running, waiting and finished.')); return; }
   fill(p.b, ph, now.map((x) => h('div.act-r', dot('up'), h('span', h('b', 'Running: '), txt(x)))),
-    total ? h('div.act-n', h('span', h('b.num', fmt.num(total)), ' experiments done'), h('span', h('b.num', ups), ` of the last ${c.X.length} held up`)) : null,
-    done.map((x) => h('a.act-r.rowx', { href: '#/lab/' + encodeURIComponent(x.id) }, dot(ui.TONE[String(x.res.verdict).toLowerCase()]), h('span', x.q), h('small', x.res.verdict || ''))),
+    total ? h('div.act-n', h('span', h('b.num', fmt.num(total)), ' experiments done'), h('span', h('b.num', ups), ` of ${fmt.num(asked)} questions held up`)) : null,
+    done.map((x) => h('a.act-r.rowx', { href: (N.isStrat(x) ? '#/library/' : '#/lab/') + encodeURIComponent(x.id) }, dot(ui.TONE[String(x.res.verdict).toLowerCase()]), h('span', x.q), h('small', x.res.verdict || ''))),
     next.length ? h('p.act-h', 'Next in the queue') : null, next.map((x) => h('a.act-r.rowx', { href: '#/lab?tab=queue' }, dot('mute'), h('span', txt(x)), h('small', ''))));
 }
 
 function changed(p, c) {
-  const { ui, J, S } = c, { h, fill, fmt, tag } = ui, W = /status|strateg|promot|downgrad|reject|improv|degrad|skeptic|support|change/i, rows = J.filter((j) => W.test(j.kind || '')).sort((a, b) => ui.toMs(b.at) - ui.toMs(a.at)).slice(0, 5), st = S.map(N.strat), n = {};
-  st.forEach((x) => { n[x.status] = (n[x.status] || 0) + 1; }); p.n.textContent = st.length ? `${st.length} strategies on file` : '';
-  const mix = Object.entries(n).sort((a, b) => b[1] - a[1]);
+  const { ui, J, S } = c, { h, fill, fmt, tag } = ui, W = /status|strateg|promot|downgrad|reject|improv|degrad|skeptic|support|change|holdout|failed/i, rows = J.filter((j) => W.test(j.kind || '')).sort((a, b) => ui.toMs(b.at) - ui.toMs(a.at)).slice(0, 5), st = S.map(N.strat), n = {};
+  st.forEach((x) => { n[x.status] = (n[x.status] || 0) + 1; }); p.n.textContent = st.length ? `${fmt.num(c.Stotal || st.length)} strategies tested` : '';
+  const mix = Object.entries(c.Sst || n).sort((a, b) => b[1] - a[1]);
   if (!rows.length && !st.length) { fill(p.b, ui.waiting('No changes yet', 'When a strategy gains or loses support, or is rejected, it says so here with the reason.')); return; }
   const recent = rows.length ? rows.map((j) => ({ t: j.title || txt(j), s: j.title ? j.text : '', k: j.kind, at: j.at, go: j.ref && j.ref.id ? j.ref.id : typeof j.ref === 'string' ? j.ref : '' })) : st.slice(0, 5).map((x) => ({ t: x.name, s: txt(x.why), k: x.status, at: x.at, go: x.id }));
   const href = (g) => (!g ? '#/journal' : /[#/]/.test(g) ? '#/' + String(g).replace(/^#?\/?/, '') : (st.some((x) => x.id === g) ? '#/library/' : c.X.some((x) => x.id === g) ? '#/lab/' : '#/journal/') + encodeURIComponent(g));
-  fill(p.b, mix.length ? h('div.mix', { role: 'img', 'aria-label': mix.map((m) => m[1] + ' ' + m[0]).join(', ') }, h('div.mix-b', mix.map(([k, v]) => h('i.b-' + (ui.TONE[k.toLowerCase()] || 'mute'), { style: { flex: v } }))), h('div.row-m', mix.slice(0, 5).map(([k, v]) => h('span', ui.dot(ui.TONE[k.toLowerCase()] || 'mute'), ' ', h('b.num', v), ' ' + k.toLowerCase())))) : null,
-    h('div.rows', recent.map((x) => h('a.rowx', { href: href(x.go) }, h('span.row-t', x.t), x.s ? h('span.row-s.clip', x.s) : null, h('span.row-m', tag(x.k, ui.TONE[String(x.k).toLowerCase()] || 'mute'), x.at ? fmt.ago(x.at) : null)))));
+  fill(p.b, ui.funnel(c.K && c.K.funnel) || (mix.length ? h('div.mix', { role: 'img', 'aria-label': mix.map((m) => m[1] + ' ' + m[0]).join(', ') }, h('div.mix-b', mix.map(([k, v]) => h('i.b-' + (ui.TONE[k.toLowerCase()] || 'mute'), { style: { flex: v } }))), h('div.row-m', mix.slice(0, 5).map(([k, v]) => h('span', ui.dot(ui.TONE[k.toLowerCase()] || 'mute'), ' ', h('b.num', v), ' ' + k.toLowerCase())))) : null),
+    h('div.rows', recent.map((x) => h('a.rowx', { href: href(x.go) }, h('span.row-t', x.t), x.s ? h('span.row-s.clip', x.s) : null, h('span.row-m', tag(KIND[x.k] || x.k, ui.TONE[String(x.k).toLowerCase()] || (x.k === 'failed' ? 'down' : x.k === 'skeptic' ? 'ai' : 'mute')), x.at ? fmt.ago(x.at) : null)))));
 }

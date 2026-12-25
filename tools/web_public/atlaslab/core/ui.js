@@ -78,16 +78,21 @@ export function spark(a, o = {}) {
   return s;
 }
 /** how a strategy's status or an experiment's verdict is coloured, the same on every page */
-export const TONE = { 'holds up': 'up', supported: 'up', 'out-of-sample supported': 'up', promising: 'accent', 'forward testing': 'accent', 'under review': 'warn', weak: 'warn', degrading: 'warn', inconclusive: 'mute', 'too few': 'mute', 'no edge': 'down', rejected: 'down', hypothesis: 'ai', researching: 'ai', backtesting: 'ai', unexplored: 'mute', archived: 'mute' };
+export const TONE = { 'holds up': 'up', supported: 'up', 'out-of-sample supported': 'up', promising: 'accent', 'forward testing': 'accent', 'under review': 'warn', weak: 'warn', degrading: 'warn', inconclusive: 'mute', 'too few': 'mute', 'no edge': 'mute', rejected: 'down', hypothesis: 'ai', researching: 'ai', backtesting: 'ai', unexplored: 'mute', archived: 'mute' };
 export const verdict = (t) => tag(t || 'unrated', TONE[String(t || '').toLowerCase()] || 'mute');
 /** what the engine is really doing. status.json is written when the engine runs; an old 'running' is not running */
 export function engineState(s) {
   if (!s) return { tone: 'mute', name: 'Not connected', line: 'No status file from the research engine yet.' };
-  const t = toMs(s.at || s.lastRun || ''), age = (Date.now() - t) / 60000, st = String(s.state || '').toLowerCase();
+  const L = s.lastRun, t = toMs((L && (L.end || L.at)) || (typeof L === 'string' && L) || s.at || ''), age = (Date.now() - t) / 60000, st = String(s.state || '').toLowerCase();
   if (/error|fail/.test(st)) return { tone: 'down', name: 'Error', line: 'The last run ended with an error, ' + fmt.ago(t) + '.' };
   if (/pause/.test(st)) return { tone: 'warn', name: 'Paused', line: 'Paused ' + fmt.ago(t) + '.' };
   if (/wait/.test(st)) return { tone: 'warn', name: 'Waiting for data', line: 'Waiting since ' + fmt.when(t) + '.' };
-  if (/run|work|active/.test(st) && age < 15) return { tone: 'up', name: 'Running', line: 'Running now, heard ' + fmt.ago(t) + '.' };
+  if (/run|work|active/.test(st) && (Date.now() - toMs(s.at || '')) / 60000 < 15) return { tone: 'up', name: 'Running', line: 'Running now, heard ' + fmt.ago(s.at) + '.' };
   return { tone: age > 72 * 60 ? 'warn' : 'accent', name: 'Idle', line: Number.isFinite(t) ? 'Last run ' + fmt.ago(t) + '. It runs in bursts, not all the time.' : 'No run recorded yet.' };
 }
-export default { engineState, toMs, h, add, fill, fmt, icon, tag, dot, stat, panel, waiting, table, spark, verdict, TONE };
+/** how many ideas are left after each hurdle: [{k, n}] */
+export function funnel(f) {
+  if (!Array.isArray(f) || f.length < 2 || !isNum(f[0].n) || !f[0].n) return null; const m = Math.log(f[0].n + 1);
+  return h('ol.funnel', { 'aria-label': 'How many ideas are left after each hurdle' }, f.map((x, i) => h('li', h('span', x.k[0].toUpperCase() + x.k.slice(1)), h('i', { style: { width: Math.max(x.n ? 1.5 : 0, (Math.log(x.n + 1) / m) * 100) + '%' } }), h('b.num' + (i === f.length - 1 ? '.t-' + (x.n ? 'up' : 'warn') : ''), fmt.num(x.n)))));
+}
+export default { funnel, engineState, toMs, h, add, fill, fmt, icon, tag, dot, stat, panel, waiting, table, spark, verdict, TONE };

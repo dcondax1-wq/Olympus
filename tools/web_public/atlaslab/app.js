@@ -80,7 +80,7 @@ async function palette() {
   dialog('pal', 'Find anything', h('label.pal-f', icon('search'), inp), list); inp.focus(); draw();
   inp.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') at = Math.min(at + 1, hits.length - 1); else if (e.key === 'ArrowUp') at = Math.max(at - 1, 0); else if (e.key === 'Enter') { e.preventDefault(); const x = hits[at]; if (x) { const f = x.go; f && setTimeout(f); close(); } return; } else return; e.preventDefault(); draw(); });
   const [S, X] = await Promise.all([store.data('strategies'), store.data('experiments')]);
-  all = all.concat(((S && S.items) || []).map((x) => ({ ic: 'library', n: x.name || x.id, s: x.status || 'strategy', more: x.id, go: () => go('library/' + encodeURIComponent(x.id)) })), ((X && X.items) || []).map((x) => ({ ic: 'lab', n: x.q || x.id, s: 'experiment', more: x.id, go: () => go('lab/' + encodeURIComponent(x.id)) })));
+  all = all.concat(((S && S.items) || []).map((x) => ({ ic: 'library', n: x.name || x.id, s: x.status || 'strategy', more: x.id, go: () => go('library/' + encodeURIComponent(x.id)) })), ((X && X.items) || []).map((x) => ({ ic: x.kind === 'strategy' ? 'library' : 'lab', n: x.q || x.id, s: 'experiment', more: x.id, go: () => go((x.kind === 'strategy' ? 'library/' : 'lab/') + encodeURIComponent(x.id)) })));
   if (dlg) draw();
 }
 function shortcuts() {

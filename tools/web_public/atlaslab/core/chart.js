@@ -17,7 +17,7 @@ const look = (c) => ({ layout: { background: { color: 'transparent' }, textColor
 
 export async function base(el, o = {}) {
   await ready(); const L = LW(); if (!L) throw new Error('chart library missing');
-  const chart = L.createChart(el, { autoSize: true, ...look(colors()), localization: { locale: 'en-US' }, handleScale: { axisPressedMouseMove: true }, ...(o.options || {}) }), paint = [];
+  const chart = L.createChart(el, { autoSize: true, ...look(colors()), localization: { locale: 'en-US' }, handleScale: { axisPressedMouseMove: true }, ...(o.options || {}) }), paint = []; chart.applyOptions(look(colors()));   // again: a caller's own axis options replace the axis colours
   const mo = new MutationObserver(() => { chart.applyOptions(look(colors())); paint.forEach((f) => f(colors())); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
   let dead = false; return { chart, L, onTheme: (f) => { paint.push(f); f(colors()); }, destroy: () => { if (dead) return; dead = true; mo.disconnect(); chart.remove(); } };
 }
