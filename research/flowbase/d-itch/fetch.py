@@ -33,7 +33,7 @@ def one(f, root, limit=None):
 if __name__ == "__main__":
     a = sys.argv[1:]; par = int(a[a.index("--par") + 1]) if "--par" in a else 2
     root = a[0]; os.makedirs(root, exist_ok=True); smoke = "--smoke" in a
-    subprocess.check_call(["g++", "-O3", "-march=native", "-std=c++17", "-o", root + "/itch", HERE + "/itch.cpp"])
+    os.path.exists(root + "/itch") or subprocess.check_call(["g++", "-O3", "-march=native", "-std=c++17", "-o", root + "/itch", HERE + "/itch.cpp"])
     fs = [x for x in a[1:] if x.endswith(".gz")] or (FILES[:1] if smoke else FILES)
     q = queue.Queue(); [q.put(f) for f in fs]
     def work():
