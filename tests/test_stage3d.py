@@ -100,7 +100,7 @@ def test_page():
             ctx, p, errs, seen, off = AK.page(br, origin)
             p.goto(f"{origin}/business/mffu.html", wait_until="load")
             p.wait_for_function("window.MFFU_PAGE && window.MFFU_PAGE.ready", timeout=30000)
-            p.wait_for_timeout(1500); scroll(p, "#vault3d")
+            p.wait_for_timeout(1500); p.evaluate("document.getElementById('vault3d').open = true"); scroll(p, "#vault3d")
             st = wait_mode(p, "MONEY_VAULT3D")
             m = p.evaluate("() => ({ v: MONEY_VAULT3D.model().list.map((a) => [a.name, a.bal]), c: MFFU_PAGE.last.accounts.filter((a) => a.chip.cls !== 'plan').slice(0, 6).map((a) => [a.name, a.money.balance]) })")
             check("b. Money vault (mffu.html): 3D built, the towers = the page's own accounts (names + balances), no console error",
@@ -111,7 +111,7 @@ def test_page():
             ctx, p, errs, seen, off = AK.page(br, origin, lite=True)
             p.goto(f"{origin}/business/mffu.html", wait_until="load")
             p.wait_for_function("window.MFFU_PAGE && window.MFFU_PAGE.ready", timeout=30000)
-            p.wait_for_timeout(1500); scroll(p, "#vault3d")
+            p.wait_for_timeout(1500); p.evaluate("document.getElementById('vault3d').open = true"); scroll(p, "#vault3d")
             st = wait_mode(p, "MONEY_VAULT3D")
             n = p.evaluate("() => [document.querySelectorAll('#vault3d .mv3d-bar').length, MONEY_VAULT3D.model().list.length, !document.querySelector('#vault3d canvas')]")
             check("b. Money vault LITE: the 2D bars (one per account, the same model), no WebGL canvas", st and st["mode"].startswith("2d") and n[0] == n[1] and n[2], (st, n))

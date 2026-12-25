@@ -39,6 +39,7 @@
   .cal li b { font-weight: 700; } .cal .early { color: var(--oly-th-a3, #4a9fd8); } .cal .closed { color: var(--ag-terra, #c46a4a); }
   .miss { border-color: var(--oly-th-a3, #24506e); }
 </style>
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -58,45 +59,45 @@
     <ol class="plain" id="weekend"></ol>
   </section>
 
-  <section class="ag-card card" aria-labelledby="accH">
-    <h2 id="accH">Accounts</h2>
+  <details class="ag-card card mfold" aria-labelledby="accH">
+    <summary><h2 id="accH">Accounts</h2></summary>
     <div id="accts"></div>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="bwH">
-    <h2 id="bwH">Best and worst trade</h2>
+  <details class="ag-card card mfold" aria-labelledby="bwH">
+    <summary><h2 id="bwH">Best and worst trade</h2></summary>
     <div id="bw"></div>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="stH">
-    <h2 id="stH">Zlarior and ATLAS vs 2026</h2>
+  <details class="ag-card card mfold" aria-labelledby="stH">
+    <summary><h2 id="stH">Zlarior and ATLAS vs 2026</h2></summary>
     <div id="strats"></div>
     <p class="note" id="light"></p>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="twH">
-    <h2 id="twH">Each bot vs its backtest twin</h2>
+  <details class="ag-card card mfold" aria-labelledby="twH">
+    <summary><h2 id="twH">Each bot vs its backtest twin</h2></summary>
     <p class="note" id="twNote"></p>
     <div id="twins"></div>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="k8H">
-    <div class="row"><h2 id="k8H">Kalshi K8</h2><span class="pill" id="k8Mode">PAPER</span></div>
+  <details class="ag-card card mfold" aria-labelledby="k8H">
+    <summary><h2 id="k8H">Kalshi K8</h2><span class="pill" id="k8Mode">PAPER</span></summary>
     <p class="y" id="k8"></p>
-  </section>
+  </details>
 
-  <section class="ag-card card" data-dash="edge" aria-label="Edge health over time"></section>
-  <section class="ag-card card" data-dash="months" aria-label="Dollars per month"></section>
-  <section class="ag-card card" data-dash="equity" aria-label="Equity 2026"></section>
-  <section class="ag-card card" data-dash="trades" aria-label="Wins, losses, best and worst"></section>
+  <details class="ag-card card mfold mdash"><summary><h2>Edge health over time</h2></summary><section class="mdash-in" data-dash="edge" aria-label="Edge health over time"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Dollars per month</h2></summary><section class="mdash-in" data-dash="months" aria-label="Dollars per month"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Equity 2026</h2></summary><section class="mdash-in" data-dash="equity" aria-label="Equity 2026"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Wins, losses, best and worst</h2></summary><section class="mdash-in" data-dash="trades" aria-label="Wins, losses, best and worst"></section></details>
 
-  <section class="ag-card card" aria-labelledby="chH">
-    <h2 id="chH">What changed in the code</h2>
+  <details class="ag-card card mfold" aria-labelledby="chH">
+    <summary><h2 id="chH">What changed in the code</h2></summary>
     <ol class="plain" id="changes"></ol>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="nxH">
-    <h2 id="nxH">Next week</h2>
+  <details class="ag-card card mfold" aria-labelledby="nxH">
+    <summary><h2 id="nxH">Next week</h2></summary>
     <p class="note" id="nxWhen"></p>
     <h3 class="sub2">Day by day</h3>
     <ul class="plain cal" id="cal"></ul>
@@ -108,7 +109,7 @@
     <ul class="plain" id="steps"></ul>
     <h3 class="sub2">Decisions waiting on you</h3>
     <ol class="plain" id="dec"></ol>
-  </section>
+  </details>
 
   <section class="ag-card card miss" id="missBox" aria-labelledby="miH" hidden>
     <h2 id="miH">What is missing</h2>
@@ -118,6 +119,7 @@
   <p class="note" id="foot"></p>
 </main>
 <script src="week.js?v=23"></script>
-<script src="dashkit.js?v=2"></script>
+<script src="dashkit.js?v=3"></script>
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

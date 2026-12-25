@@ -237,6 +237,7 @@ def test_browser():
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=375, h=667, mock={"/business/business.json": json.dumps(own)})
             AK.open_app(p, origin, APP)
+            p.click("#bizMore > summary")   # 12-25: the estimates start folded
             check("c. the PC's own business.json wins over the fixture: no DEMO tag, real $49 shown",
                   not p.is_visible("#demo") and "$49 a month" in p.inner_text("#heroKv") and AK.no_sideways(p) and not errs, errs[:3])
             ctx.close()

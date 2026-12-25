@@ -626,6 +626,7 @@ def part_roadmap_browser(rm):
                 p.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and p.errs.append(m.text))
                 p.goto(base + qs)
                 p.wait_for_function("document.body.dataset.ready === '1' && window.LG && LG.state().scene && LG.state().scene.drawn > 0", timeout=240000)
+                p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
                 for e in seed:
                     p.evaluate("(e) => LG.add(e)", e)
                 p.wait_for_timeout(300)

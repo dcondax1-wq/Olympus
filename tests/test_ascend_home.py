@@ -323,14 +323,14 @@ def browser():
                               and f["pill"] == "No report yet" and f["today"] == "—" and f["need"] == str(f["decide"]) and f["head"] <= f["tl"] - 300 and f["tl"] < f["acct"] < f["btn"]
                               and (f["btn"] <= f["tab"] or h < 844), f)
                     if rel == "money.html" and w == 390:
-                        p.evaluate("() => { document.querySelector('#income details').open = true; }")
+                        p.evaluate("() => { document.querySelectorAll('main details').forEach((d) => { d.open = true; }); }")
                         p.fill("#inLab", "fixture agency job"); p.select_option("#inSrc", "mercury"); p.fill("#inUsd", "1234")
                         p.click("#fIn button[type=submit]")
                         p.fill("#pJob", "2000"); p.fill("#pSav", "5000"); p.fill("#pEss", "1500"); p.fill("#pEm", "10000")
                         p.click("#fPlan button[type=submit]")
                         p.wait_for_timeout(300)
                         st = p.evaluate("() => { try { return JSON.parse(localStorage.getItem('ren.money.v1')); } catch (e) { return null; } }")
-                        p.reload(wait_until="load"); p.wait_for_timeout(1500)
+                        p.reload(wait_until="load"); p.wait_for_timeout(1500); p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); }")
                         r = p.evaluate("""() => ({ list: document.getElementById('iList').innerText, src: document.getElementById('iSrc').innerText, score: document.getElementById('fScore').textContent,
                           not: document.getElementById('fNot').innerText, need: document.getElementById('fNeed').textContent, sim: document.getElementById('simT').textContent,
                           proj: document.getElementById('oProj').innerText, x: document.getElementById('xList').innerText })""")
@@ -353,7 +353,7 @@ def browser():
                         finally:
                             shutil.rmtree(tmpd, ignore_errors=True)
                         check("c. money center: Export gives the entries as a JSON file (kind olympus-money-entries)", exp.get("kind") == "olympus-money-entries" and len(exp.get("income", [])) == 1, list(exp)[:6])
-                        p.evaluate("() => { document.querySelector('#backup details').open = true; }")
+                        p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); }")
                         p.fill("#kTxt", '{"kind":"something-else"}'); p.click("#kImp"); p.wait_for_timeout(200)
                         check("c. money center: a foreign file is refused with a plain message, the entries stay",
                               "not an Olympus money export" in p.text_content("#kMsg") and "fixture agency job" in p.text_content("#iList"), p.text_content("#kMsg"))

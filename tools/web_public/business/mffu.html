@@ -118,6 +118,7 @@
   .mv-f.red .mv-bar > i, .mv-f.gone .mv-bar > i { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,.6); }
 </style>
 <link rel="stylesheet" href="../nqdeep.css?v=4">
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/galaxy.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -127,19 +128,21 @@
     <button type="button" class="ag-btn refresh" id="refresh">Refresh</button></header>
   <p id="status" class="note feed" role="status" aria-live="polite">Loading...</p>
   <section class="ag-card card mf-now" id="now" aria-label="Right now"></section>
+  <p class="note" data-hold hidden></p>
   <div data-ox-tick style="height:34px;margin:16px 0 12px"></div><div data-ox-vault style="height:112px;margin:0 0 12px"></div>
   <section class="ag-card card" id="buyGate" aria-label="Buy gate" hidden style="margin-top:16px"></section>
   <!-- ZEUS edge chip (../edge_chip.js): LIT + ATLAS last 40 sessions vs 2026; mffu.js hands it the PC status -->
   <div id="edgeChip" data-edge-chip data-edge-src="../edge.json"></div>
-  <section class="ag-card card mv3d" id="vault3d" aria-labelledby="vault3dH"><h2 id="vault3dH">The vault</h2><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></section>
-  <div class="mf-list" id="list"></div>
+  <details class="ag-card card mfold mv3d" id="vault3d" aria-labelledby="vault3dH"><summary><h2 id="vault3dH">The vault</h2></summary><div class="mv3d-stage" role="img" aria-label="The vault" style="position:relative;height:230px;overflow:hidden;border-radius:14px"></div><p class="note mv3d-cap" aria-live="polite">Loading...</p></details>
+  <details class="ag-card card mfold mlistfold" id="listFold"><summary><h2>Each account in full</h2><span class="fv">rules, trades, payout</span></summary><p class="note" data-hold hidden></p>
+  <div class="mf-list" id="list"></div></details>
   <section class="ag-card card planned" id="plannedBox" hidden style="margin-top:16px"><h2>PLAN: not bought yet</h2><ul id="planned"></ul></section>
-  <p class="note">MFFU's rules (help center, checked Nov 18): an evaluation passes at the target (Builder: 1 trading day minimum, no consistency rule); the max
+  <details class="ag-card card mfold" id="mffuRules"><summary><h2>MFFU's rules, in words</h2><span class="fv">checked Nov 18</span></summary><p class="note">MFFU's rules (help center, checked Nov 18): an evaluation passes at the target (Builder: 1 trading day minimum, no consistency rule); the max
     loss trails your best end-of-day balance and stops at start + $100; open losses count at once; the daily loss limit only pauses the day; flat by
     4:10 PM ET (holiday hours: MFFU does not close trades for you); 7 calendar days without a trade can close an account (sim funded: the profits are
     lost). Sim funded starts at $0: clear the buffer ($1,100 on 25K, $2,100 on 50K), then at least $250 / $500 above it, 2 trading days a cycle, best
     day at most 50% of the cycle, 48 hours after the first trade; you keep 80%. MFFU's own dashboard updates once a day after the close (5:01-11:59 PM
-    ET); this page every time your PC reports (about every 15 minutes).</p>
+    ET); this page every time your PC reports (about every 15 minutes).</p></details>
   <nav class="mf-links" aria-label="Other account pages"><a href="../renaissance/trading.html">Trading</a><a href="accounts.html">My Accounts</a><a href="plan.html">Decide</a></nav>
   <p class="note" id="foot"></p>
 </main>
@@ -154,5 +157,6 @@
 <script src="../olympus/nqfx.js?v=n9" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var d=document,l=d.createElement('link'),a=d.createElement('script');l.rel='stylesheet';l.href='../olympus/stage3d.css?v=3';d.head.appendChild(l);a.src='../olympus/stage3d.js?v=p1';a.onload=a.onerror=function(){var b=d.createElement('script');b.src='vault3d.js?v=2';d.body.appendChild(b)};d.body.appendChild(a)},250)})/* night-dash3dA: the 3D vault */</script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=4';s.dataset.page='mffu';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>
