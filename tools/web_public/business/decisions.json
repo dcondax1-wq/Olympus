@@ -23,6 +23,7 @@
   },
   {
    "id": "atlas-jan5",
+   "ask": true,
    "what": "ATLAS back on Jan 5, yes or no?",
    "by": "Sun Jan 3, 11 AM ET",
    "do": "Tell Claude yes or no",

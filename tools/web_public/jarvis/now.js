@@ -24,6 +24,9 @@ export const CLICK = 'Ask Claude for the next click.';
 const partsOf = (ms) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return p; };
 export const etDay = (ms) => { const p = partsOf(ms); return `${p.year}-${p.month}-${p.day}`; };
 const noon = (ymd) => new Date(ymd + 'T12:00:00Z');
+/* a to-do that is itself a question (decisions.json todo with "ask": true): it waits on him like an open card, first because it has a deadline;
+   answered in the chat with Claude, never by a tap */
+export const askTodos = (d, today) => arr(obj(d).todo).filter((x) => isObj(x) && x.ask === true && x.what && !(x.until && String(x.until) < today)).map((x) => ({ status: 'open', tell: true, question: String(x.what), by: String(x.by || ''), why: String(x.why || ''), updated: String(obj(d).updated || '') }));
 export const dayName = (ymd) => { const d = noon(ymd); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); };
 const addDays = (ymd, n) => { const d = noon(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const clock = (ms) => { const p = partsOf(ms), h = +p.hour; return `${h % 12 || 12}:${p.minute} ${h < 12 ? 'AM' : 'PM'}`; };
@@ -137,7 +140,7 @@ export function createNow(opts) {
 
   async function world() {
     const [b, g, d, off, news, wr, m] = await Promise.all([get('board/board.json'), get('business/goals.json'), get('business/decisions.json'), get('pc_off.json'), get('nq/news_week.json'), get('nq/week_review.json'), Promise.resolve().then(live).catch(() => null)]);
-    const t = now(), today = etDay(t), M = obj(m), pc = obj(M.pc), W = { t, today, events: arr(obj(b).events).filter((e) => isObj(e) && num(e.t) != null).sort((x, y) => y.t - x.t), goals: obj(g), dec: d ? arr(obj(d).items) : null, off: arr(obj(off).days).map(String), news: news ? arr(obj(news).events).filter(isObj) : null, m: M };
+    const t = now(), today = etDay(t), M = obj(m), pc = obj(M.pc), W = { t, today, events: arr(obj(b).events).filter((e) => isObj(e) && num(e.t) != null).sort((x, y) => y.t - x.t), goals: obj(g), dec: d ? askTodos(d, today).concat(arr(obj(d).items)) : null, off: arr(obj(off).days).map(String), news: news ? arr(obj(news).events).filter(isObj) : null, m: M };
     W.fresh = !!M.has && num(pc.age) != null && pc.age < 2 * 3600 && pc.state !== 'down';
     W.rows = arr(obj(b).accounts).filter((a) => isObj(a) && NAME[a.key] && num(a.balance) != null).map((a) => {
       const big = /50K/.test(a.plan), start = big ? 50000 : 25000, funded = a.stage === 'funded';
@@ -214,7 +217,7 @@ export function createNow(opts) {
       if (n) ls.push(`Next: ${dayName(n.date)}, ${dot(planLine(n))}`);
       return reply('today', ls.join('\n'), from.goals(W), ['decide', 'planner'].slice(d.length ? 0 : 1)); },
     decide: (W) => { if (!W.dec) return null; const d = openDec(W); if (!d.length) return reply('decide', 'No decision is waiting on you.', 'Decisions', ['decide']);
-      const x = d[0]; return reply('decide', `${d.length === 1 ? 'One decision' : d.length + ' decisions'}: ${x.question}\n${x.recommend_why ? x.recommend_why + ' ' : ''}Tap yes, no or later on the card.`, `Decisions, ${dayName(String(x.updated || x.added || '').slice(0, 10))}`, ['decide']); },
+      const x = d[0]; return reply('decide', `${d.length === 1 ? 'One decision' : d.length + ' decisions'}: ${x.question}\n${x.tell ? `${x.by ? `Tell Claude by ${x.by}.` : 'Tell Claude.'}${x.why ? ' ' + x.why : ''}${d[1] ? `\nAlso: ${d[1].question}` : ''}` : `${x.recommend_why ? x.recommend_why + ' ' : ''}Tap yes, no or later on the card.`}`, `Decisions, ${dayName(String(x.updated || x.added || '').slice(0, 10))}`, ['decide']); },
     real: async (W) => { const T = await get('money/truth.json'); if (T) return null; const m = /trading paid (\$[\d,]+) in (\d{4})/i.exec(JSON.stringify(arr(W.goals.rules))); if (!m) return null; const r = W.rows.find((x) => x.key === 'atlas');
       return reply('real', `Trading has paid you ${m[1]} in ${m[2]}.\n${r ? `ATLAS's ${usd(r.bal, true)} is not money until MFFU pays it out.` : 'Account profit is not money until MFFU pays it out.'}`, from.goals(W), ['money']); },
     nq: async (W) => { const b = obj(await get('nq/brief.json')), p = num(obj(b.market).last), to = String(obj(b.data).bars_to || ''); if (p == null || !to) return null;

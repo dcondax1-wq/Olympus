@@ -493,11 +493,12 @@ A.decide = async (deps, nowD) => {
   const items = arr(f && f.j && f.j.items);
   if (!items.length) return { text: 'I cannot read the Decide card (business/decisions.json) right now.', src: srcLine('business/decisions.json', f, +nowD) };
   const open = items.filter((i) => !i.status || i.status === 'open'), later = items.filter((i) => i.status === 'later');
-  const lines = [];
+  const lines = [], day = etNow(nowD).ymd;
+  for (const x of arr(f.j.todo)) if (isObj(x) && x.ask === true && x.what && !(x.until && String(x.until) < day)) lines.push(`${x.what}${x.by ? ` Tell Claude by ${x.by}.` : ' Tell Claude.'}${x.why ? ' ' + x.why : ''}`);   // a to-do that is itself a question (now.js askTodos)
   if (open.length) {
     lines.push(`${plural(open.length, 'yes/no question')} waiting for you on the Decide card (Board page).`);
     for (const i of open.slice(0, 3)) lines.push(`${i.question} My advice: ${String(i.recommend || '?').toUpperCase()}${i.usd_month != null ? ` (${usd(i.usd_month, true)} a month)` : ''}.${i.why ? ' ' + i.why : ''}`);
-  } else {
+  } else if (!lines.length) {
     const n = (st) => items.filter((i) => i.status === st).length;
     lines.push(`Nothing waiting: all ${items.length} answered (${n('yes')} yes, ${n('no')} no${n('done') ? `, ${n('done')} done` : ''}${later.length ? `, ${later.length} later` : ''}).`);
   }

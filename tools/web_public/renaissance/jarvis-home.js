@@ -7,7 +7,7 @@
  *   the folds       a link to #settings / #alerts / #tools opens its fold
  * window.JHOME = { refresh, brief, stop }. Test: tests/test_jarvis_brief.mjs, tests/test_jarvis_core_live.cjs. */
 import { mountRings } from './jarvis-rings.js?v=1';
-import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=1';
+import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=2';
 const $ = (id) => document.getElementById(id), host = $('jhud');
 let H = null; try { H = mountRings(host, { view: $('jview'), facts: $('jfacts') }); } catch (e) { /* the still and the ask box stay */ }
 if (H) window.__jhud = H;

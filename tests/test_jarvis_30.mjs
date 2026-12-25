@@ -83,6 +83,13 @@ const said = [];
   const dg = await J.ask('Which account is in the most danger?'); said.push(dg);
   check("b. today's files: the tightest account is the one with the least room for its plan", dg.text.split('\n')[0].includes($(low.room)), dg.text);
   for (const [q] of BANK) said.push(await J.ask(q));
+  // 12-25: a to-do that is itself a question ("ask": true) counts as a decision, first, with its deadline; gone after its last day; never "tap" for it
+  const dec = { updated: '2026-12-25', todo: [{ id: 'a', ask: true, what: 'ATLAS back on Jan 5, yes or no?', by: 'Sun Jan 3, 11 AM ET', why: 'No answer = the pause is renewed.', until: '2027-01-05' }, { id: 'b', what: 'Leave the PC on' }],
+    items: [{ id: 'c', status: 'open', question: 'Skip big trades?', recommend_why: 'Pick: yes.' }] };
+  const at = async (iso) => { const K = jarvis({ ...files, 'business/decisions.json': dec }, Date.parse(iso)); await K.ready; return (await K.ask('What decisions are waiting on me?')).text; };
+  const now = await at('2026-12-25T18:00:00Z'), after = await at('2027-01-06T18:00:00Z');
+  check('b. a question on the to-do list is a waiting decision, first, with its deadline', /^2 decisions: ATLAS back on Jan 5, yes or no\?/.test(now) && now.includes('Tell Claude by Sun Jan 3, 11 AM ET.') && now.includes('Also: Skip big trades?') && !/PC on|[Tt]ap yes/.test(now), now);
+  check('b. after its last day only the open card is left', /^One decision: Skip big trades\?/.test(after) && /Tap yes, no or later/.test(after), after);
 }
 
 /* ------------------------------------------------------------------ c. other words, other engines, the PC on */
