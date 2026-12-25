@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "built_by": "tools/money/goals_build.py",
  "market": "2026 Jul-Oct-like",
  "note": "Trading is OFF until Jan 5 at the earliest (your call) and Zlarior's strategy (LIT) is paused, so there are no dates here. The odds come from 1,000 runs per market (research, not a promise).",
@@ -31,7 +31,7 @@
    "eval"
   ]
  ],
- "pc": "PC: off by your choice (2026-12-24). The numbers above are its last report (Dec 23 15:11 ET), not live.",
+ "pc": "PC: off by your choice (2026-12-25). The numbers above are its last report (Dec 23 15:11 ET), not live.",
  "week": [
   {
    "date": "2026-12-24",
@@ -109,7 +109,7 @@
    "id": "r25_pass",
    "date": "2027-01-28",
    "what": "Rapid EOD 25K passes",
-   "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 9 in 100 to pass by Jan 31 in a 2026-like market, 1 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 4 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one.",
    "when": "on hold",
    "status": "later"
   },

@@ -88,6 +88,8 @@ def part_a():
     check("a. January odds come from the bot's own size functions, with the chance to lose the account (12-24: the 50K read 48 / 21, really 36 / 6)",
           "s-size-live" in G.ODDS and G.hold_odds("Zlarior B50") == ((36, 6), tuple(round(src["Zlarior B50"][m][1]) for m in ("2026", "2021-25")))
           and G.hold_odds("ATLAS funded")[1][1] >= 25 and "account lost first" in by["pay1"]["detail"] and G.hold_odds("nobody") is None, by["pay1"]["detail"])
+    check("a. the Rapid odds come from the bot's real size function too (12-24: they read 9 and 5.5 in 100, really 4 and 1)",
+          G.hold_odds("Rapid EOD 25K")[0] == (4, 2) and G.hold_odds("Rapid EOD 25K #2")[0][0] == 1, G.hold_odds("Rapid EOD 25K"))
     check("a. on_hold with the hold off changes nothing", G.on_hold(b, hold={"on": False}) is b)
     b = G.on_hold(b)
     check("a. goals.json is in step with goals_build (same milestones and dates from the same files)",

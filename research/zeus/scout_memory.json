@@ -428,11 +428,11 @@
   "insider-breadth": {
    "id": "insider-breadth",
    "first": "2026-12-20",
-   "d": "2026-12-23",
+   "d": "2026-12-24",
    "k": "business",
    "src": "FORM 4",
-   "t": "0 Nasdaq-100 companies and 6 companies overall had 2+ insiders buying on the open market in the last 30 days.",
-   "v": "0/6"
+   "t": "0 Nasdaq-100 companies and 5 companies overall had 2+ insiders buying on the open market in the last 30 days.",
+   "v": "0/5"
   },
   "meta-2026-09-30-eps": {
    "id": "meta-2026-09-30-eps",
@@ -566,7 +566,7 @@
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Volatility sets the day: with VXN at 21.1 (Dec 23 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
+   "t": "Volatility sets the day: with VXN at 20.1 (Dec 24 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
    "v": "460"
   },
   "nq-week-2026-12-18": {
@@ -740,6 +740,15 @@
    "t": "10-year Treasury 5.03%, up 13 basis points on the week.",
    "v": "+13 bp"
   },
+  "ust-10y-2026-12-24": {
+   "id": "ust-10y-2026-12-24",
+   "first": "2026-12-24",
+   "d": "2026-12-24",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 5.04%, up 5 basis points on the week.",
+   "v": "+5 bp"
+  },
   "ust-curve-2026-12-18": {
    "id": "ust-curve-2026-12-18",
    "first": "2026-12-19",
@@ -776,6 +785,15 @@
    "t": "Yield curve normal: 10-year minus 2-year is +0.17 points.",
    "v": "+0.17 curve"
   },
+  "ust-curve-2026-12-24": {
+   "id": "ust-curve-2026-12-24",
+   "first": "2026-12-24",
+   "d": "2026-12-24",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.19 points.",
+   "v": "+0.19 curve"
+  },
   "ust-nq-link": {
    "id": "ust-nq-link",
    "first": "2026-12-19",
@@ -788,11 +806,11 @@
   "ust-ytd-2026": {
    "id": "ust-ytd-2026",
    "first": "2026-12-19",
-   "d": "2026-12-23",
+   "d": "2026-12-24",
    "k": "money",
    "src": "UST YIELDS",
-   "t": "The 10-year has moved +84 basis points since January 2026.",
-   "v": "84"
+   "t": "The 10-year has moved +85 basis points since January 2026.",
+   "v": "85"
   }
  }
 }

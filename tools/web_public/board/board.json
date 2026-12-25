@@ -1,13 +1,13 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798112884,
+ "t": 1798163591,
  "src": "cloud",
  "pc": {
-  "t": 1798097322,
-  "age_s": 15562,
+  "t": 1798163238,
+  "age_s": 353,
   "via": "ntfy",
-  "stale": true
+  "stale": false
  },
  "accounts": [
   {
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 56190
+   "age_s": 106897
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 56190
+   "age_s": 106897
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 56190
+   "age_s": 106897
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 56190
+   "age_s": 106897
   },
   {
    "key": "fresh25",
@@ -129,10 +129,24 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 56190
+   "age_s": 106897
   }
  ],
  "events": [
+  {
+   "id": "0cc2b37f1123",
+   "t": 1798160361,
+   "kind": "self_heal",
+   "text": "PC posts were silent 16:33-19:59 ET (205 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "7263470f12dd",
+   "t": 1798145887,
+   "kind": "self_heal",
+   "text": "PC posts were silent 02:28-15:58 ET (809 min, ok): ran the report again",
+   "src": "bot"
+  },
   {
    "id": "b6304c6f22fa",
    "t": 1798055866,

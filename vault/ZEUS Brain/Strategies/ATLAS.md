@@ -343,6 +343,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 > [!failure]- 2026-12-17 Near-floor slow-down
 > 2026-12-17 Near-floor slow-down (research/risk/2026-12-17-nearfloor/, owner ask 05:30 ET; ATLAS research trades, 1 micro, MFFU EOD floor, 20,000 paths): while the floor is under $600 away take 1 entry a day, or stop after a losing trade. 25K #2 ($457 room, +$1,162 to pass): today 87.4% pass vs 82.8% / 82.8% (2026 Jan-Oct), 33.2% vs 33.1% / 33.7% (2021-25); ATLAS funded ($649 room, +$818 to the 1st payout): 95.0% vs 92.8% / 92.9%, 49.9% vs 49.8% / 50.0%. NO: keep today's trading.
 
+> [!failure]- 2026-12-24 Five accounts on one ATLAS trade: turns
+> 2026-12-24 Five accounts on one ATLAS trade: turns (1 account / 2 teams) or bench under $200 / $300 / $500 of room (research/quant/x-team/, PREREG 1d9188a2, real size functions, January odds of a payout or pass 26H1 / 26H2 / 2021-25): together 57.5 / 44.2 / 11.2; turns 19.4 / 13.2 / 2.0 and 34.6 / 28.5 / 5.6; bench $200 57.0 / 44.0 / 11.0 passed the pre-set rule, overruled post-hoc (payouts lower in all 3, more accounts out of play, net behind once parked accounts are priced). REJECTED.
+
 
 ## Write-ups
 
