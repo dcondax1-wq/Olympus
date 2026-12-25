@@ -183,6 +183,7 @@ AREAS["pc"].append("export_all")       # day-1221-exportall: EXPORT_ALL.bat (too
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
 AREAS["pc"].append("wsbrain")          # day-wsbrain 2026-12-07: Wall Street pack (engine/xmkt.py), LE_DepthRec.cs + engine/depthrec.py, Market Brain brief (engine/wsbrain.py, nq/wsbrief.js)
 AREAS["pc"].append("tickrec_auto_rt")   # red team 2026-11-23: no autopilot start 01:40-16:05 ET, study stopped before 02:00, an unfinished study never counts
+AREAS["nq"].append("mockups")           # chart wave 2026-12-25: the bot's mock-ups (tools/mockups_build.py -> nq/mockups.json, nq/planner_core.js = Python at every bar), ~1 min, no browser
 AREAS["nq"].append("nq_live")           # day-livedash 2026-11-26: the NQ live screen (nq/live.html + livecore.js); its own line
 AREAS["nq"].append("nq_home")           # night-nq-home 2026-11-27: Trading Home launcher tiles + PC Health page (nq/pchealth*); its own line
 AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready board (nq/ready*: BLITZ + POSEIDON graduation, take-profit tally); its own line

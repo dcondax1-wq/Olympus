@@ -37,6 +37,7 @@ OUT = os.path.join(ROOT, "tools", "web_public", "nq", "mockups.json")
 PV, COMM, TICK = 2.0, 1.90, 0.25
 MAXR = 80.0                       # every member's widest stop (points)
 KEYS = (("ema", "ema_lon_vix"), ("macd", "macd_sweep"), ("sr", "sr_nyreclaim"))     # the pool's order on one bar (tools/atlas.py)
+MAX_KB = 148
 POOL_MAX = 2                      # engine/account_b.MAX_PER_DAY
 NEAR, FAR, SHOW = 1.0, 1.5, 3.0   # drawing only: "close" within 1 ATR of the level, back to "waiting" past 1.5, shown within 3
 TYP_N = 40                        # the usual stop of a setup that has not happened yet = the median of the kind's last 40 trades
@@ -48,7 +49,7 @@ NAMES = {"pdh": "{prev}'s high", "pdl": "{prev}'s low", "onh": "the overnight hi
          "orl": "the first half hour's low", "pwh": "last week's high", "pwl": "last week's low", "pmh": "last month's high",
          "pml": "last month's low", "asia_h": "the evening high", "asia_l": "the evening low", "lon_h": "the London high", "lon_l": "the London low",
          "ny_h": "the morning high", "ny_l": "the morning low", "pre_h": "the pre-market high", "pre_l": "the pre-market low",
-         "bu_h": "a double top", "bu_l": "a double bottom", "nwog": "the weekend gap", "ndog": "the overnight gap", "e50": "its 4-hour average"}
+         "bu_h": "two equal highs", "bu_l": "two equal lows", "nwog": "the weekend gap", "ndog": "the overnight gap", "e50": "its 4-hour average"}
 
 _IF = {"sr": "NQ {dips} {px} ({name}) and closes back {over} it, ATLAS would {buy} near {e}",
        "macd": "NQ {dips} {px} ({name}), then turns back with the push fading, ATLAS would {buy} near {e}",
@@ -59,7 +60,7 @@ SAY = {
     "macd.wait": "About ${risk} at risk for ${win}: if " + _IF["macd"] + ".",
     "ema.wait": "About ${risk} at risk for ${win}: if " + _IF["ema"] + ".",
     "ema.touch": "About ${risk} at risk for ${win}. Close now: NQ is back at {px} ({name}). If it takes out a recent {low} and a 5-minute bar closes back {over} {e}, ATLAS would {buy}.",
-    "sr.swept": "About ${risk} at risk for ${win}: NQ {dipped} {px} ({name}). If a 5-minute bar closes back {over} it by {by}, ATLAS would {buy} near {e}.",
+    "sr.swept": "At least ${risk} at risk, the goal is about twice that: NQ {dipped} {px} ({name}). If a 5-minute bar closes back {over} it by {by}, ATLAS would {buy} near {e}.",
     "macd.swept": "About ${risk} at risk for ${win}: NQ {dipped} {px} ({name}). If a 5-minute bar closes back {over} {e} by {by} and the push was fading, ATLAS would {buy}.",
     "nogoal": "No trade as it stands: the goal is too close for the risk.",
     "deep": "No trade as it stands: the {dip} is too deep. 1 contract would risk ${risk}, the limit is ${max}.",
@@ -146,7 +147,7 @@ def code_of(code, p):
 
 class Mock:
     def __init__(self, kind, dr, name, px, prio=0):
-        self.kind, self.dr, self.name, self.px, self.steps, self.done, self.prio = kind, dr, name, px, [], False, prio
+        self.kind, self.dr, self.name, self.px, self.steps, self.done, self.held, self.prio = kind, dr, name, px, [], False, False, prio
 
     def step(self, t, s, c, **kw):
         x = {"t": int(t), "s": s, "c": c, **{k: v for k, v in kw.items() if v is not None}}
@@ -172,6 +173,7 @@ def end_step(m, t, how, e, x, dr):
 def trade_steps(m, T, tr, tg, be=None):
     """entry (+1 s), the stop moved to even (when the rule has it), the exit. tr = {"e", "stop", "exit", "exit_t", "how"} (exit None = open)."""
     p = plan(m.dr, tr["e"], tr["stop"], tg)
+    m.held = True                                                         # in a trade: only its own exit ends it
     m.step(T + 1, "on", "on", **p)
     if be:
         m.step(be[0], "on", "be", **{**p, "st": r2(be[1]), "risk": 0})
@@ -205,7 +207,7 @@ def sr_day(SR, d, key, s, typ, prev, second):
         in_hours = w0 <= nm < w1
         for q, (rec, fr) in enumerate(zip(scan, frs)):
             m = live.get(q)
-            if m is not None and m.done:
+            if m is not None and (m.done or m.held):
                 continue
             if d["rel"][i] < fr:
                 continue
@@ -586,6 +588,7 @@ def run_days(d5, d1, days=None, typ=None, cfg=None):
     from tools import retail_standalone as RS
     from tools import second_ema as SE
     from tools import second_sr as SR
+    quiet = logging.root.manager.disable
     logging.disable(logging.WARNING)
     S = (cfg or second.load_cfg())["strategies"]
     C = {k: S[key] for k, key in KEYS}
@@ -620,6 +623,7 @@ def run_days(d5, d1, days=None, typ=None, cfg=None):
             RS.D.clear(); RS.D.update(saved)
             SR.D.clear(); SR.D.update(saved_sr)
             SR._OC.clear(); SR._OC.update(saved_oc)
+            logging.disable(quiet)
     return out
 
 
@@ -885,7 +889,11 @@ def main(argv=None):
     if a.print:
         print(json.dumps(R, indent=0)[:12000])
         return 0
-    s = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
+    while True:                                                           # small for the phone: the oldest days go first
+        s = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
+        if len(s.encode()) <= MAX_KB * 1024 or len(R) < 2:
+            break
+        R.pop(min(R))
     with open(a.out, "w", encoding="utf-8") as fh:
         fh.write(s)
     print(f"mock-ups: {len(R)} days, {sum(len(x['mock']) for x in R.values())} plans, {len(s) / 1024:.0f} KB -> {os.path.relpath(a.out, ROOT)}")

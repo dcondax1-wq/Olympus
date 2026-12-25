@@ -35,7 +35,7 @@
   const NAMES = { pdh: "{prev}'s high", pdl: "{prev}'s low", onh: 'the overnight high', onl: 'the overnight low', ash: 'the Asia high', asl: 'the Asia low', loh: 'the London high', lol: 'the London low',
     orh: "the first half hour's high", orl: "the first half hour's low", pwh: "last week's high", pwl: "last week's low", pmh: "last month's high", pml: "last month's low", asia_h: 'the evening high',
     asia_l: 'the evening low', lon_h: 'the London high', lon_l: 'the London low', ny_h: 'the morning high', ny_l: 'the morning low', pre_h: 'the pre-market high', pre_l: 'the pre-market low',
-    bu_h: 'a double top', bu_l: 'a double bottom', nwog: 'the weekend gap', ndog: 'the overnight gap', e50: 'its 4-hour average' };
+    bu_h: 'two equal highs', bu_l: 'two equal lows', nwog: 'the weekend gap', ndog: 'the overnight gap', e50: 'its 4-hour average' };
   function nameOf(code, prev) {
     for (const a of ['asia', 'lon', 'ny']) if (code.startsWith(a) && /_[hl]$/.test(code)) code = a + code.slice(-2);
     return (NAMES[code] || 'a level').replace('{prev}', prev);
@@ -43,9 +43,9 @@
 
   // ------------------------------------------------------------------------------------------------ a step -> the brief's shape + words
   function say(tpl, m, z, risk, win, max) {
-    const L = m.side === 'long', v = z.e != null ? z.e : null;
+    const L = m.side === 'long', v = z.e != null ? z.e : null, tk = (x) => Math.round(x / TICK) * TICK;   // an average is said at a price NQ can trade
     const W = { dips: L ? 'dips under' : 'pokes above', dipped: L ? 'dipped under' : 'poked above', dip: L ? 'dip' : 'poke', over: L ? 'above' : 'below', eases: L ? 'eases back' : 'bounces back',
-      up: L ? 'up' : 'down', low: L ? 'low' : 'high', buy: L ? 'buy' : 'sell', bought: L ? 'bought' : 'sold', name: m.name, px: px2(z.px != null ? z.px : m.px), e: v === null ? '' : px2(v),
+      up: L ? 'up' : 'down', low: L ? 'low' : 'high', buy: L ? 'buy' : 'sell', bought: L ? 'bought' : 'sold', name: m.name, px: px2(tk(z.px != null ? z.px : m.px)), e: v === null ? '' : px2(tk(v)),
       st: z.st != null ? px2(z.st) : '', tg: z.tg != null ? px2(z.tg) : '', x: z.x != null ? px2(z.x) : '', risk: money(risk), win: win == null ? '' : money(win), usd: z.usd != null ? money(z.usd) : '',
       by: z.by ? clock(z.by) : '', pts: z.pts != null ? px2(z.pts) : '', max: money(max) };
     return tpl.replace(/\{(\w+)\}/g, (_, k) => (W[k] !== undefined ? W[k] : ''));
@@ -76,7 +76,7 @@
   /** a plan the rules would refuse as it stands says so: too deep (over 80 points) or the goal too close */
   const codeOf = (code, dr, p) => (riskUsd((p.e - p.st) * dr) > riskUsd(MAXR) ? 'deep' : p.tg == null ? 'nogoal' : code);
   class Mock {
-    constructor(kind, dr, name, px) { Object.assign(this, { kind, dr, name, px, steps: [], done: false }); }
+    constructor(kind, dr, name, px) { Object.assign(this, { kind, dr, name, px, steps: [], done: false, held: false }); }
     get last() { return this.steps[this.steps.length - 1]; }
     step(t, s, c, kw) {
       const x = { t, s, c, ...kw };
@@ -85,7 +85,7 @@
     }
     no(t, why, kw) { if (!this.done) this.step(t, 'cancelled', 'no.' + why, kw); }
     trade(T, e, stop, tg, be, out) {
-      const p = plan(this.dr, e, stop, tg);
+      const p = plan(this.dr, e, stop, tg); this.held = true;            // in a trade: only its own exit ends it
       this.step(T + 1, 'on', 'on', p);
       if (be) this.step(be[0], 'on', 'be', { ...p, st: r2(be[1]) });
       if (out) { const x = r2(out.x), usd = r2((x - r2(e)) * this.dr * PV - COMM), s = usd > 0 ? 'won' : 'lost'; this.step(out.t, s, `${s}.${out.how}`, { x, usd }); }
@@ -199,7 +199,7 @@
       let now = null;
       for (const x of L) {
         let m = live.get(x);
-        if ((m && m.done) || !x.known || rel[i] < x.fr) continue;
+        if ((m && (m.done || m.held)) || !x.known || rel[i] < x.fr) continue;
         const p = x.p;
         if (nm >= SR_WIN[1] || took) { if (m) m.no(T, took ? 'one' : 'hours'); continue; }
         if (x.j === undefined || x.j > i) {
@@ -450,6 +450,8 @@
       live: (bars, opt) => {
         opt = opt || {};
         const mine = nx ? bars.filter((b) => b[0] >= nx.ctx.t0 && b[0] < nx.ctx.t0 + 86400 - 3600) : [];
+        const late = nx && opt.now != null && opt.now >= nx.ctx.t0 + 82800;
+        if (late) return { ok: false, late: true, mock: [], levels: [], src: nx.src };   // last night's file is a session old: nothing to draw until the new one
         if (!mine.length) return { ok: false, mock: nx ? get(nx.mock, Infinity, doc.hist) : [], levels: [], src: nx ? nx.src : null };
         const S = session(nx.ctx, mine, nx.typ, opt), mock = get(S.mock, Infinity, doc.hist), hit = (m) => mine.some((b) => (m.side === 'long' ? b[3] < m.px : b[2] > m.px));
         const wait = get(nx.mock, Infinity, doc.hist).filter((m) => m.kind !== 'ema' && !hit(m) && !mock.some((q) => q.kind === m.kind && q.px === m.px));
