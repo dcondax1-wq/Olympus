@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-24 22:13 ET",
+ "built": "2026-12-25 06:56 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 4
  },
- "pc": "PC last reported Dec 24 22:02 ET",
+ "pc": "PC last reported Dec 25 6:45 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 21:17 ET",
+   "src": "PC board, Dec 25 6:45 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -42,7 +42,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "PASSED",
    "end": 26946.0,
-   "src": "PC board, Dec 24 21:17 ET",
+   "src": "PC board, Dec 25 6:45 ET",
    "room": null,
    "to_pass": 0.0,
    "trades": 0,
@@ -67,7 +67,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 21:17 ET",
+   "src": "PC board, Dec 25 6:45 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -91,7 +91,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 21:17 ET",
+   "src": "PC board, Dec 25 6:45 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -115,7 +115,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 24 21:17 ET",
+   "src": "PC board, Dec 25 6:45 ET",
    "room": 457.0,
    "to_pass": null,
    "trades": 2,
@@ -187,16 +187,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 200,
+  "n": 176,
   "items": [
-   "pc_feed: back under the size budget",
+   "Board: scripts deferred, 44 KB less before the first paint",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Team wave 12-25 landed: a stopped bot's paper money never reaches a page, Home counts every...",
-   "Hubs nightly 12-24 landed: phone cache tag v413",
-   "Hubs nightly 2026-12-24: rebuild 7 hubs (12-23 not gradable yet)",
-   "Test: the market globe is measured where it now sits on the page",
-   "Button robot: final list, 0 dead buttons on the merge"
+   "Money plan: real dollars for ATLAS alone; one to-do list on the Board",
+   "Kalshi cloud paper: 2026-12-25 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)",
+   "Forecast card: a funded ATLAS says funded, the odds say what they assume",
+   "Forecast: a stopped bot's paper money never seeds the nightly odds, the last real report does",
+   "Agency bot 2026-12-24"
   ]
  },
  "next": {
@@ -217,8 +217,11 @@
    }
   ],
   "decisions": [
-   "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
-   "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
+   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+   "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
+   "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
+   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
+   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
   ],
   "steps": [
    "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
@@ -405,6 +408,6 @@
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 24 22:02 ET"
+  "board_pc": "Dec 25 6:45 ET"
  }
 }
