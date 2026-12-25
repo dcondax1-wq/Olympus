@@ -11,7 +11,7 @@ const CSS = `
 .st[data-glass] { --sh: calc(var(--gh) + 100px); }
 .rm { position: absolute; left: 50%; top: 0; width: 460px; height: 300px; margin-left: -230px; transform: translate3d(0, -14px, 0); transition: transform .6s var(--sp), opacity .5s; }
 .bg, .lv { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lv { opacity: 0; transition: opacity .7s; }
+.lv { opacity: 0; transition: opacity .7s, transform .6s var(--sp, ease); touch-action: none; }
 .mc { position: absolute; left: 122px; top: 40px; width: 216px; height: 216px; transition: transform .6s var(--sp), opacity .6s; }
 .st[data-live] .lv { opacity: 1; }
 .st[data-live] .mc { opacity: 0; }
@@ -19,6 +19,7 @@ const CSS = `
 :host([data-l="1"]) .st::after { background: linear-gradient(transparent, rgba(0,0,0,.6)); }
 .st[data-glass] .mc { transform: translate3d(28px, -96px, 0) scale(.36); }
 .st[data-glass] .bg { opacity: .5; }
+.st[data-glass] .lv { transform: translate3d(0, -62px, 0); }
 .gl { position: absolute; z-index: 1; left: 0; right: 0; top: 84px; margin: 0 auto; border-radius: 16px; overflow: hidden; transform-origin: 56% -20px; background: linear-gradient(165deg, rgba(26,46,98,.62), rgba(5,9,24,.8) 60%);
   box-shadow: inset 0 0 0 1px rgba(143,211,255,.5), 0 0 34px rgba(80,120,255,.22); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); animation: u .62s cubic-bezier(.2,.8,.2,1) backwards; }
 .gl canvas { display: block; position: relative; animation: d .9s .26s cubic-bezier(.3,.6,.2,1) backwards; }
@@ -57,7 +58,7 @@ export function createStage(el, cfg) {
     if (!opened || !R || room) return;
     try {
       cv = mk('canvas', 'lv'); room$.append(cv);
-      room = R.mount(cv, { slice: true, onReady: () => { if (room && room.slice) { el.setAttribute('data-live', ''); if (mini) mini.set('idle'); } else drop(); } });
+      room = R.mount(cv, { slice: true, wake: false, onTap() {}, onReady: () => { if (room && room.slice) { el.setAttribute('data-live', ''); if (mini) mini.set('idle'); } else drop(); } });
       room.set(ROOMS[state] || state); if (name && room.read) room.read(name);
       cv.addEventListener('room:lost', drop); cv.addEventListener('webglcontextlost', drop);
       if (cfg.root) import(cfg.root + 'renaissance/jarvis-screens.js').then((M) => M.screens()).then((L) => { if (room && L) room.screens(L); }).catch(() => { /* the machine alone */ });
@@ -65,14 +66,14 @@ export function createStage(el, cfg) {
   }
   function drop() {                                                  // the small machine takes over in the same place
     el.removeAttribute('data-live'); const r = room, c = cv; room = cv = null;
-    if (r) { try { (r.free || r.stop).call(r); } catch (_) { /* gone */ } }
+    if (r) { try { (r.destroy || r.stop).call(r); } catch (_) { /* gone */ } }
     if (c) c.remove();
     if (opened && mini) { mini.set(state); mini.wake(); }
   }
 
   /* ---- one state, one voice, for whichever machine is on */
   function pulse() {                                                 // a voice has a shape even between two reports from the phone
-    clearInterval(beat); beat = 0; if (calm || (state !== 'speak' && state !== 'listen')) return;
+    clearInterval(beat); beat = 0; if (calm || el.hasAttribute('data-live') || (state !== 'speak' && state !== 'listen')) return;
     let i = 0; beat = setInterval(() => { i++; if (state === 'speak') level(.3 + .34 * Math.abs(Math.sin(i * .9) * Math.sin(i * .37 + 1))); else level(.1); }, 110);
   }
   function set(s) { state = s; if (room) room.set(ROOMS[s] || s); if (mini && !el.hasAttribute('data-live')) mini.set(s); pulse(); }

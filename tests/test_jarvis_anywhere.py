@@ -61,7 +61,7 @@ def static():
     check("no outside address in any of the five", not re.search(r"https?://(?!x/)", js + css + a + mini + stage))
     check("a data page's words go in as text, never as markup", "innerHTML" not in a + mini + stage and js.count("innerHTML") == 1)
     check("the machine sleeps at rest: no timer, no endless CSS animation on the button", "setInterval" not in js + mini and "infinite" not in css)
-    check("WebGL only from the sheet, given back when it closes", "webgl" not in (js + mini).lower().replace("no webgl", "").replace("without webgl", "") and "r.free || r.stop" in stage and "jm.close()" in js)
+    check("WebGL only from the sheet, given back when it closes", "webgl" not in (js + mini).lower().replace("no webgl", "").replace("without webgl", "") and "r.destroy || r.stop" in stage and "jm.close()" in js)
     check("the still room is small", os.path.getsize(os.path.join(WEB, "renaissance", "jarvis-mini-room.webp")) < 12000)
     v = re.search(r'import\("\.\./jarvis/chain\.js(\?v=\d+)"\)', read("renaissance/more.html"))
     check("the same brain address as the JARVIS page (one copy on the phone)", v and f"'./chain.js{v.group(1)}'" in a, v and v.group(1))
