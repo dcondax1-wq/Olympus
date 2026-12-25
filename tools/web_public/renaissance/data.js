@@ -1,9 +1,10 @@
-// DATA tab (day-kgraph 2026-12-14): the Knowledge Graph as the hero (a compact, gently moving copy of graph.html drawn on a 2D canvas from
-// the same kgraph.json; tap = the full graph) and a card per data source the site publishes, from databrain.json
-// (tools/data_brain_build.py): real counts, the as-of date and its age, a link to the source's own page. No markup from data (DOM only).
-// t-dataroom 12-25: NQ today first (one line, nq/marketday.js), then the hubs, the Data room, the graph in the page's violet; what the graph
-// holds and the sources are folded. One moving thing: light along the graph's links (pulses), asleep off screen, still with reduced motion.
-// Test hook: window.DATAPAGE (ready, cards, graph, heroLit).
+// DATA, the home screen (h-data 2026-12-25; docs/HOME_WAVE_1225.md). Top to bottom: the Data film's field of threads, alive (data-field.js:
+// nq/threads.json, the newest NQ session in front; drag = walk back through the days), one next thing, what changed since the last look on this
+// phone (data-facts.js), before the bell, NQ in numbers, the hubs with one live fact each, the Knowledge Graph (a compact copy of graph.html
+// from the same kgraph.json) and a card per data source (databrain.json, tools/data_brain_build.py). No markup from data (DOM only).
+// Test hook: window.DATAPAGE (ready, cards, graph, heroLit, field, walk).
+import { field } from './data-field.js?v=1';
+import { dayWords, nextThing, hubFacts, snapshot, sessionBefore, changes, nice } from './data-facts.js?v=1';
 const $ = (s) => document.querySelector(s);
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
@@ -11,7 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NS = 'http://www.w3.org/2000/svg';
 const HUD = window.HUD || null;                                                     // hud.js (classic, deferred, runs first); the page works without it
 const still = () => (HUD ? HUD.still() : RM.matches);
-const PINK = '#b98cff';   // the graph's light: the page's own violet (one accent on this page)
+const VIO = '#b98cff';   // the graph's light: the page's own violet (one accent on this page)
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -31,7 +32,7 @@ function icon(name, cls) {
 }
 
 const D = { ready: false, cards: 0, graph: null, heroLit: 0, err: '' };
-window.DATAPAGE = { ready: () => D.ready, cards: () => D.cards, graph: () => D.graph, heroLit: () => D.heroLit, error: () => D.err };
+window.DATAPAGE = { ready: () => D.ready, cards: () => D.cards, graph: () => D.graph, heroLit: () => D.heroLit, error: () => D.err, field: () => D.field, walk: (k) => walk(k) };
 
 async function getJSON(u) {
   const r = await fetch(u, { cache: 'no-cache' });
@@ -96,7 +97,7 @@ function renderCards(db) {
   if (db.missing && db.missing.length) $('#dtFoot').textContent += ` Not published here, so left out: ${db.missing.length}.`;
 }
 
-// ------------------------------------------------------------------------------------------------ the hero: the graph in hot pink
+// ------------------------------------------------------------------------------------------------ the hero: the graph, in the page's violet
 // Geometry once per size; the links draw on from the centre out (lines draw on, once), then the nodes; reduced motion: drawn at once.
 function heroGeom(kg, W, H) {
   const n = kg.n, e = kg.e, N = n.length, E = e.length / 2;
@@ -139,28 +140,16 @@ function paintNodes(ctx, G, from, to) {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.2832); ctx.fill();
   }
 }
-// the biggest hubs get HUD tags (mono, uppercase); the first one a pink chip and a target ring
+// the biggest hubs carry their name, in words he can read (13 px)
 function paintTags(ctx, G) {
   ctx.globalCompositeOperation = 'source-over';
-  ctx.font = '600 8.5px ui-monospace, "SF Mono", Menlo, monospace'; ctx.textBaseline = 'middle';
+  ctx.font = '500 13px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
   const placed = [], max = G.W < 600 ? 4 : 9;
   for (const i of G.order.slice().reverse().slice(0, 40)) {
     if (placed.length >= max) break;
-    const label = String(G.n[i][1] || G.n[i][0]).toUpperCase().slice(0, 22), w = ctx.measureText(label).width + 10, hgt = 14;
-    const x = G.X[i] + 10, y = G.Y[i] - 16;
-    if (x + w > G.W - 6 || x < 6 || y < 6 || y + hgt > G.H - 6) continue;
-    if (placed.some((p) => x < p[0] + p[2] + 6 && x + w + 6 > p[0] && y < p[1] + hgt + 4 && y + hgt + 4 > p[1])) continue;
-    const first = !placed.length;
-    ctx.strokeStyle = first ? 'rgba(168,110,255,.9)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(G.X[i] + 2, G.Y[i] - 2); ctx.lineTo(x, y + hgt / 2); ctx.stroke();
-    if (first) {
-      ctx.beginPath(); ctx.arc(G.X[i], G.Y[i], 11, 0, 6.2832); ctx.stroke();
-      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { ctx.beginPath(); ctx.moveTo(G.X[i] + dx * 14, G.Y[i] + dy * 14); ctx.lineTo(G.X[i] + dx * 18, G.Y[i] + dy * 18); ctx.stroke(); }
-      ctx.fillStyle = PINK; ctx.fillRect(x, y, w, hgt); ctx.fillStyle = '#000';
-    } else {
-      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(x, y, w, hgt); ctx.strokeRect(x + 0.5, y + 0.5, w - 1, hgt - 1); ctx.fillStyle = '#d8d8d8';
-    }
-    ctx.fillText(label, x + 5, y + hgt / 2 + 0.5);
+    const label = String(G.n[i][1] || G.n[i][0]).slice(0, 26), w = ctx.measureText(label).width, x = G.X[i] - w / 2, y = G.Y[i] - 18;
+    if (x + w > G.W - 14 || x < 14 || y < 12 || placed.some((p) => x < p[0] + p[2] + 10 && x + w + 10 > p[0] && Math.abs(y - p[1]) < 24)) continue;
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.82)'; ctx.strokeText(label, x, y); ctx.fillStyle = '#F5F7FB'; ctx.fillText(label, x, y);
     placed.push([x, y, w]);
   }
 }
@@ -201,7 +190,7 @@ function num(value, unit, accent) {
 function heroText(kg) {
   const N = kg.n.length, E = kg.e.length / 2;
   D.graph = { notes: N, links: E, groups: kg.g.length, asof: kg.asof || '' };
-  $('#dtHeroSub').textContent = `The ZEUS Brain vault: every trade, day, week, idea and lesson, linked${kg.asof ? '. Data up to ' + kg.asof : ''}.`;
+  $('#dtHeroSub').textContent = `The ZEUS Brain vault: every trade, day, week, idea and lesson, linked${kg.asof ? '. Data up to ' + (/^\d{4}-\d{2}-\d{2}$/.test(kg.asof) ? nice(kg.asof) : kg.asof) : ''}.`;
   // 02: every group as a green bar meter (count / the biggest group)
   const groups = kg.g.slice().sort((a, b) => b[2] - a[2]), top = groups.length ? groups[0][2] : 1;
   const ul = $('#dtGroups'); ul.replaceChildren();
@@ -214,22 +203,22 @@ function heroText(kg) {
   const deg = kg.n.map((r) => r[3]), bins = 120, vals = [];
   for (let b = 0; b < bins; b++) { let m = 0; for (let i = Math.floor(b * N / bins); i < Math.floor((b + 1) * N / bins); i++) m = Math.max(m, deg[i]); vals.push(Math.log1p(m)); }
   $('#dtSparkMax').textContent = `max ${fmt(Math.max(0, ...deg))}`;
-  if (HUD) HUD.spark($('#dtSpark'), vals, { color: PINK, mirror: true });
+  if (HUD) HUD.spark($('#dtSpark'), vals, { color: VIO, mirror: true });
 }
 // the numerals row: notes (the accent) / links / sources / newest date, all from the two files
 function heroNums() {
   const g = D.graph || {}, box = $('#dtHeroBig'); box.replaceChildren();
-  const nd = /^\d{4}-(\d{2})-(\d{2})$/.exec(D.newest || '');
+  const nd = /^\d{4}-\d{2}-\d{2}$/.test(D.newest || '');
   box.append(num(g.notes || 0, 'notes', true), num(g.links || 0, 'links'), num(D.cards || 0, 'sources'),
-    num(nd ? `${nd[1]}-${nd[2]}` : '—', 'newest'));
+    num(nd ? nice(D.newest).slice(4) : '—', 'newest'));
   box.setAttribute('aria-label', `${fmt(g.notes || 0)} notes, ${fmt(g.links || 0)} links, ${D.cards || 0} sources, newest data ${D.newest || 'unknown'}`);
 }
 
 // ------------------------------------------------------------------------------------------------ start
 async function start() {
-  const [db, kg] = await Promise.allSettled([getJSON('databrain.json'), getJSON('kgraph.json')]);   // after NQ today: that line never waits for these
+  const [db, kg] = await Promise.allSettled([getJSON('databrain.json'), new Promise((r) => setTimeout(r, 350)).then(() => getJSON('kgraph.json'))]);   // after NQ today: that line never waits for these
   if (db.status === 'fulfilled') renderCards(db.value);
-  else { $('#dtCards').replaceChildren(h('p', { class: 'dt-wait muted hud-log', text: 'The data index did not load. Pull down to try again.' })); D.err = String(db.reason); }
+  else { $('#dtCards').replaceChildren(h('p', { class: 'dt-wait hs-quiet', text: 'The data index did not load. Pull down to try again.' })); D.err = String(db.reason); }
   const hero = $('#dtHero');
   if (kg.status === 'fulfilled') {
     heroText(kg.value);
@@ -281,20 +270,94 @@ function pulses(hero) {
     }
   }, { el: hero });
 }
-/* NQ TODAY: the line first, from three small files, before the graph and the pictures. An old number is never shown as today's (marketday.js). */
+/* THE HERO: the field and the words under it. The words are NQ today (first sentence big, the rest under it) until he walks to another day. */
+const file = {}, get = (u) => file[u] || (file[u] = getJSON(u).catch(() => null));
+const etNow = () => (window.MarketDay ? MarketDay.et(Date.now() / 1000) : { day: etDay(), min: 0 });
+let walk = () => {};
+async function hero() {
+  const view = $('#dtView'), sec = $('#dtNow'), say = $('#dtSay'), HSK = window.HS;
+  if (HSK) HSK.view(view, { still: 'assets/hs-data-still.webp' });
+  const data = await get('../nq/threads.json');
+  if (!data || !data.days || !data.days.length) return;
+  const days = data.days, N = days.length, newest = days[N - 1], tag = $('#dtDayTag'), back = $('#dtNewest'), hint = $('#dtHint');
+  const cv = h('canvas', { 'aria-hidden': 'true' }); view.append(cv);
+  // the newest thread runs just above the words, whatever their height
+  const F = field(cv, data, { base: () => say.offsetTop - 6, still: still() });
+  if (F) requestAnimationFrame(() => cv.classList.add('is-on')); else cv.remove();
+  D.field = { days: N, newest: newest.d, gl: !!F, at: () => (F ? F.at() : at), y: (k, x) => (F ? F.y(k, x) : null), draws: () => (F ? F.draws() : 0) };
+  let at = 0, used = false; try { used = localStorage.getItem('dt.walked') === '1'; } catch (e) { /* private mode */ }
+  hint.hidden = used || !F;
+  view.setAttribute('aria-valuemax', N - 1);
+  const words = (k) => {
+    const s = days[N - 1 - k], w = dayWords(s, k), on = k > 0 || sec.dataset.mode === 'day';
+    tag.textContent = on ? w.ago : nice(s.d); view.setAttribute('aria-valuenow', k); view.setAttribute('aria-valuetext', `${w.k}. ${w.line} ${w.sub}`);
+    if (on) { $('#dtDayK').textContent = w.k; $('#dtDayL').textContent = w.line; $('#dtDayN').textContent = w.sub; }
+  };
+  const mode = (m) => { if (sec.dataset.mode === m) return; sec.dataset.mode = m; back.hidden = m === 'now'; hint.hidden = true; };
+  walk = (k, now) => {
+    k = clamp(Math.round(k), 0, N - 1); at = k; mode(now ? 'now' : 'day'); words(k); if (F) F.go(k);
+    if (!used) { used = true; try { localStorage.setItem('dt.walked', '1'); } catch (e) { /* private mode */ } }
+  };
+  words(0);
+  back.addEventListener('click', () => walk(0, true));
+  // sideways = through the days (right = back in time, 9 px a day, faster when flung); up and down still scrolls the page; a tap = that thread
+  let p = null;
+  view.addEventListener('pointerdown', (e) => { if (e.button) return; p = { id: e.pointerId, x: e.clientX, y: e.clientY, k: at, go: false }; });
+  view.addEventListener('pointermove', (e) => {
+    if (!p || e.pointerId !== p.id) return; const dx = e.clientX - p.x;
+    if (!p.go && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(e.clientY - p.y)) { p.go = true; p.x = e.clientX; try { view.setPointerCapture(p.id); } catch (x) { /* */ } return; }
+    if (p.go) { const k = clamp(Math.round(p.k + dx / 9 + Math.sign(dx) * Math.pow(Math.max(0, Math.abs(dx) - 90) / 26, 1.7)), 0, N - 1); if (k !== at || sec.dataset.mode === 'now') walk(k); }
+  });
+  const up = (e) => {
+    if (!p || e.pointerId !== p.id) return; const q = p; p = null;
+    if (q.go || e.type === 'pointercancel' || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 8 || !F) return;
+    const r = view.getBoundingClientRect(), k = F.pick(e.clientX - r.left, e.clientY - r.top); if (k >= 0) walk(k);
+  };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+    if (d) { e.preventDefault(); walk(at + d); } else if (e.key === 'Home' || e.key === 'Escape') { e.preventDefault(); walk(0, true); } else if (e.key === 'End') { e.preventDefault(); walk(N - 1); }
+  });
+  // once per app open the field glides in from two weeks back and settles on the newest day (the film's own last move)
+  if (F && HSK && !still()) HSK.once('data-field', () => { F.jump(12); const go = () => { if (HSK.held()) { setTimeout(go, 120); return; } if (at === 0) F.go(0); }; go(); });
+}
 async function nowLine() {
   const M = window.MarketDay, sec = $('#dtNow'); if (!sec) return;
-  const [brief, plan, news] = await Promise.all(['../nq/brief.json', '../nq/hubs/dayplan.json', '../nq/news_week.json'].map((u) => getJSON(u).catch(() => null)));
+  const [brief, plan, news] = await Promise.all(['../nq/brief.json', '../nq/hubs/dayplan.json', '../nq/news_week.json'].map(get));
   if (!M) { $('#dtNowL').textContent = 'The NQ read did not load. Pull down to try again.'; return; }
   const draw = () => {
-    const v = M.verdict({ brief, plan, news }, Date.now() / 1000);
-    sec.dataset.state = v.state; $('#dtNowK').textContent = v.kicker; $('#dtNowL').textContent = v.line; $('#dtNowN').textContent = v.note;
-    $('#dtNowF').replaceChildren(...v.facts.map((f) => h('div', {}, h('dt', { text: f.k }), h('dd', { class: 'tnum', text: f.v }), h('dd', { class: 'dt-now-w', text: f.when }))));
-    const bl = $('#dtBell'); if (bl) bl.hidden = v.state === 'closed';                 // no bell on a closed day
+    const v = M.verdict({ brief, plan, news }, Date.now() / 1000), cut = /^(.+?[.:])\s+(.+)$/.exec(v.line), rest = cut ? cut[2] : '';
+    sec.dataset.state = v.state; $('#dtNowK').textContent = v.kicker; $('#dtNowL').textContent = cut ? cut[1].replace(/:$/, '') : v.line;
+    $('#dtNowN').textContent = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : v.note;
+    $('#dtNowF').replaceChildren(...v.facts.filter((f) => !/^[A-Z][a-z]{2} \d{1,2}$/.test(f.v)).map((f) => h('div', {}, h('dt', { text: f.k }), h('dd', { class: 'tnum', text: f.v }), h('dd', { class: 'dt-now-w', text: f.when }))));
+    const bl = $('#dtBell'); if (bl) bl.hidden = v.state === 'closed';                 // no bell on a closed day; the next release is the button right under the hero
+    const nx = nextThing({ news }, etNow()); $('#dtNext').href = nx.href; $('#dtNextB').textContent = nx.b; $('#dtNextS').textContent = nx.s;
   };
   draw(); setInterval(() => { if (!document.hidden) draw(); }, 60000);
 }
+/* WHAT CHANGED since the last look on this phone. dt.look = { t: this look, is: its numbers, was: the ones shown against, wt: when those were }.
+   Looks less than 30 minutes apart are one look, so a second tap on Data never wipes the news. */
+const HUBS = { terrain: 'terrain', vol: 'vol', gamma: 'gamma', liquidity: 'liquidity', twins: 'twin_days', crawler: 'crawler', earnings: 'earnings', rates: 'rates', research: 'research' };
+async function news() {
+  const f = {}, keys = Object.keys(HUBS), v = await Promise.all([...keys.map((k) => get(`../nq/hubs/${HUBS[k]}.json`)), get('../nq/threads.json'), get('../nq/news_week.json'), get('databrain.json')]);
+  keys.concat('threads', 'news', 'brain').forEach((k, i) => { f[k] = v[i]; });
+  const now = etNow(), facts = hubFacts(f, now);
+  for (const el of document.querySelectorAll('[data-fact]')) if (facts[el.dataset.fact]) el.textContent = facts[el.dataset.fact];
+  let old = null; try { old = JSON.parse(localStorage.getItem('dt.look') || 'null'); } catch (e) { /* first look */ }
+  const T = Date.now(), is = snapshot(f, now), first = !old || !old.is || !(old.t <= T);
+  let was = first ? sessionBefore(f) : old.was, wt = first ? 0 : old.wt;
+  if (!first && T - old.t > 18e5) { was = old.is; wt = old.t; }
+  try { localStorage.setItem('dt.look', JSON.stringify({ t: T, is: { ...(first ? {} : old.is), ...is }, was, wt })); } catch (e) { /* private mode: always a first look */ }
+  const rows = changes(was || {}, f, now), box = $('#dtNewsL'), when = new Date(wt), same = when.toDateString() === new Date().toDateString();
+  const clock = when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  $('#dtNewsT').textContent = wt ? `since ${same ? clock : when.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + ', ' + clock}` : was && was.nq ? `since ${nice(was.nq.d)}` : '';
+  box.className = 'dt-news'; D.news = rows.length;
+  if (!rows.length) { box.replaceChildren(h('p', { class: 'hs-quiet', text: 'Nothing new since your last look. New NQ sessions, the expected move and what Scout reads show up here.' })); return; }
+  box.replaceChildren(...rows.map((r) => h('a', { class: 'hs-row', href: r.href, 'data-id': r.id }, h('b', { text: r.b }), h('small', { text: r.s }), r.em ? h('em', { class: r.tone ? 'hs-' + r.tone : '', text: r.em }) : null)));
+}
+hero().catch((e) => { D.err = D.err || String(e); });
 nowLine();
+news().catch((e) => { D.err = D.err || String(e); });
 /* BEFORE THE BELL (day-1219-scoutweb3d): nq/hubs/bell.json, written at 8:00 AM ET by the Scout build (overnight NQ move in points, today's
    releases with ET times, how wide NQ's range ran on days like this + n). Older than today, missing or unreadable: the ready line. Text only. */
 const BELL_WAIT = 'Before the bell: ready at 8:00 AM ET';
