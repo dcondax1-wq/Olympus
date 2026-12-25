@@ -106,7 +106,7 @@ def num_of(txt):
 # loads the kit; its two boxes and the script are put back here only, to keep testing the kit on that page's own markup.
 KIT_ON_ACCOUNTS = """() => { if (window.OlyM3 || document.querySelector('[data-ox-vault]')) return; const m = document.querySelector('main') || document.body;
       for (const k of ['data-ox-tick', 'data-ox-vault']) { const d = document.createElement('div'); d.setAttribute(k, ''); d.style.cssText = 'height:112px;margin:0 0 12px'; m.prepend(d); }
-      const s = document.createElement('script'); s.src = '../olympus/motion3d.js?v=4'; s.dataset.page = 'nq-accounts'; document.body.appendChild(s); }"""
+      const s = document.createElement('script'); s.src = '../olympus/motion3d.js?v=5'; s.dataset.page = 'nq-accounts'; document.body.appendChild(s); }"""
 
 
 def browser():
