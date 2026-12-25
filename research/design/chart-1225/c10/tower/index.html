@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#020306"><title>The tower</title><link rel="stylesheet" href="tower.css"></head>
+<body>
+<canvas id="gl"></canvas><canvas id="tx" role="img" aria-label="Four glass floors of the same market: 1 hour, 15 minutes, 5 minutes, 1 minute"></canvas>
+<header><div id="last"></div><div id="when"></div><button id="day" aria-label="Pick a day"></button></header>
+<p id="matters" aria-live="polite"></p>
+<section id="card"></section>
+<nav><button id="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="ico" d="M7 4l13 8-13 8z"/></svg></button><div id="map"><canvas id="mini"></canvas></div><button id="fit">Tower</button></nav>
+<div id="days" hidden></div>
+<script src="planner_core.js"></script><script src="data.js"></script><script src="plans.js"></script><script src="core.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>
