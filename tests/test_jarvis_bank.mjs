@@ -13,7 +13,7 @@ import path from 'node:path';
 import * as W from './jarvis_world.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1] || ''; }, flag = (n) => process.argv.includes(n);
-const BANK = JSON.parse(fs.readFileSync(path.join(W.ROOT, 'tests', 'jarvis_bank.json'), 'utf8'));
+const BANK = JSON.parse(fs.readFileSync(path.join(W.ROOT, 'tests', arg('--bank') || 'jarvis_bank.json'), 'utf8'));
 const { net, SECRET } = W, t0 = process.hrtime.bigint();
 const isObj = (x) => !!x && typeof x === 'object';
 
