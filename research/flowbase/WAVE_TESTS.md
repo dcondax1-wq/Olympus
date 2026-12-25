@@ -1,7 +1,7 @@
 # Luck check over the whole study
 
-Tests run: **610** (a-reader 7, b-stops 123, d-leadlag 44, d-nqbook 210, d-nqflow 50, k-ai 14, k-options 36, k-pros 5, m-futures 121). With a p value: 420.
-Benjamini-Hochberg at 5% over all 610 (a test without a p counts as p = 1): **13 stand**.
+Tests run: **668** (a-reader 7, b-stops 123, d-leadlag 44, d-nqbook 210, d-nqflow 50, k-ai 14, k-options 36, k-pros 5, m-crypto 58, m-futures 121). With a p value: 455.
+Benjamini-Hochberg at 5% over all 668 (a test without a p counts as p = 1): **17 stand**.
 
 A test that stands is a real pattern in its own market, not an NQ edge after costs. k-pros T1b and T2b only say how far price moves, not which way; the m-futures ones are far smaller than the spread.
 
@@ -9,119 +9,138 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 |---|---|---|---|---|---|---|
 | m-futures | m-futures-A-COM-A2-1m | BOOK | 0 | 0 stands | 99620 | 0.214 bp gross |
 | m-futures | m-futures-A-COM-A2-5m | BOOK | 0 | 0 stands | 95738 | 0.215 bp gross |
-| b-stops | F1-35 | EQ vr | 2.87e-10 | 5.84e-08 stands | 5804 | -0.2047 |
-| b-stops | F1-05 | PD vr | 2.34e-06 | 0.000357 stands | 1027 | 0.135 |
-| b-stops | F4-12 | all named sweeps, 3R race stop_atr | 2.01e-05 | 0.00225 stands | 9724 | -0.0637 |
-| b-stops | F4-01 | all named sweeps, 3R race depth | 2.21e-05 | 0.00225 stands | 9724 | -0.0535 |
-| m-futures | m-futures-A-COM-A8-1m | CONTROL | 4e-05 | 0.00349 stands | 99158 | -0.186 bp gross |
-| b-stops | F1-38 | R100 rec30 | 4.97e-05 | 0.00379 stands | 3726 | -0.0335 |
-| b-stops | F1-41 | R100 vr | 0.000308 | 0.0209 stands | 3726 | 0.0345 |
-| m-futures | m-futures-A-IDX-A2-1m | BOOK | 0.00036 | 0.022 stands | 7397 | -0.206 bp gross |
-| k-pros | T1b_lowrvol_range | pros-rules | 0.0005 | 0.0254 stands | 13970 | A -0.0924; B -0.0967; worse p of the two |
-| k-pros | T2b_midday_range | pros-rules | 0.0005 | 0.0254 stands | 16510 | A -0.0876; B -0.1164; worse p of the two |
-| m-futures | m-futures-A-COM-A3-1m | CONFIRM | 0.00061 | 0.0286 stands | 71576 | -0.0745 bp gross |
-| k-options | Q1 | primary | 0.0015 | 0.0654 | 1018 | 0.99 % squared error cut |
-| b-stops | F4-02 | all named sweeps, 3R race minutes_beyond | 0.0023 | 0.0935 | 9724 | -0.0597 |
-| d-nqbook | d-nqbook-T16 | 6 signed trades 60s | 0.004 | 0.152 | 2647 | -0.222 pts gross (6 signed trades 60s, 5s) |
-| d-nqflow | level PD / extreme | cell | 0.005187 | 0.177 | 60 | 64.2% continue |
-| m-futures | m-futures-A-COM-A1-30m | OFI | 0.00533 | 0.177 | 89970 | 1.35 bp gross |
-| d-nqflow | hour 15 / all heavy flow | cell | 0.005527 | 0.177 | 74 | 33.8% continue |
-| b-stops | F4-04 | all named sweeps, 3R race bar_range | 0.0068 | 0.207 | 9724 | -0.0321 |
-| d-nqbook | d-nqbook-T06 | 2 depth imbalance 10 levels | 0.01 | 0.287 | 2362 | 3.689 pts gross (2 depth imbalance 10 levels, 300s) |
-| m-futures | m-futures-A-COM-A7-30m | LARGE | 0.01036 | 0.287 | 84602 | 1.17 bp gross |
-| m-futures | m-futures-A-IDX-A1-5m | OFI | 0.01583 | 0.418 | 8669 | 1.01 bp gross |
-| d-leadlag | d-leadlag-t11 | Q3 ES jump | 0.01646 | 0.418 | 4279 | ES 2t delay 5s hold 5s: before costs -0.2905 USD; net -3.2205 USD |
-| d-leadlag | d-leadlag-t60 | B2 bars | 0.01769 | 0.432 | 107 | B2 ES->NQ big moves 09:30-10:30: net 21.92 USD |
-| d-leadlag | d-leadlag-t06 | Q3 ES jump | 0.01867 | 0.438 | 4279 | ES 2t delay 100ms hold 60s: before costs -0.853 USD; net -3.7731 USD |
-| m-futures | m-futures-B-IDX-S03 | CONFIRM | 0.01999 | 0.442 | 608 | 4.46 bp gross |
-| d-nqflow | hour 12 / extreme | cell | 0.02031 | 0.442 | 50 | 65.0% continue |
-| m-futures | m-futures-B-IDX-D05 | CONFIRM | 0.02135 | 0.449 | 89 | -5.54 bp gross |
-| b-stops | F1-42 | R100 retake | 0.0222 | 0.45 | 3344 | -0.0221 |
-| d-leadlag | d-leadlag-t08 | Q3 ES jump | 0.02287 | 0.45 | 4279 | ES 2t delay 1s hold 5s: before costs -0.3277 USD; net -3.2538 USD |
-| d-nqflow | hour 10 / extreme | cell | 0.02364 | 0.451 | 111 | 61.3% continue |
-| d-nqbook | d-nqbook-T42 | level absorption V=50 | 0.0245 | 0.453 | 25 | 0.28 (0.5 = nothing; level absorption V=50: share that goes back) |
-| d-nqflow | hour 12 / BREAK | cell | 0.02714 | 0.473 | 39 | 65.4% continue |
-| m-futures | m-futures-A-COM-A6-30m | EXHAUSTION | 0.02715 | 0.473 | 2170 | -2.21 bp gross |
-| d-leadlag | d-leadlag-t10 | Q3 ES jump | 0.02964 | 0.492 | 4279 | ES 2t delay 5s hold 1s: before costs -0.133 USD; net -3.0608 USD |
-| d-leadlag | d-leadlag-t09 | Q3 ES jump | 0.02983 | 0.492 | 4279 | ES 2t delay 1s hold 60s: before costs -0.9025 USD; net -3.8169 USD |
-| m-futures | m-futures-A-IDX-A8-5m | CONTROL | 0.03194 | 0.504 | 7895 | 1.13 bp gross |
-| d-nqbook | d-nqbook-T33 | 8-point mark | 0.0322 | 0.504 | 540 | 0.557 (0.5 = nothing; 8-point mark: stop_share) |
-| d-leadlag | d-leadlag-t12 | Q3 ES jump | 0.03317 | 0.506 | 4279 | ES 2t delay 5s hold 60s: before costs -0.853 USD; net -3.7678 USD |
-| d-nqbook | d-nqbook-T03 | 1 queue imbalance | 0.0357 | 0.531 | 4461 | 0.635 pts gross (1 queue imbalance, 300s) |
-| d-leadlag | d-leadlag-t03 | Q3 ES jump | 0.03693 | 0.536 | 4279 | ES 2t delay 1ms hold 60s: before costs -0.7993 USD; net -3.8038 USD |
-| m-futures | m-futures-A-COM-A4-1m | DIVERGENCE | 0.03878 | 0.55 | 2598 | 0.279 bp gross |
-| b-stops | F2-49 | volume big rec30 | 0.0398 | 0.552 | 4761 | -0.0323 |
-| d-nqflow | hour 09:30 / TOUCH | cell | 0.04347 | 0.582 | 18 | 27.8% continue |
-| d-nqbook | d-nqbook-T17 | 6 signed trades 60s | 0.0442 | 0.582 | 2610 | -2.084 pts gross (6 signed trades 60s, 60s) |
-| m-futures | m-futures-B-IDX-S04 | EXHAUSTION | 0.04485 | 0.582 | 446 | -2.34 bp gross |
-| d-nqflow | place FAR | cell | 0.04675 | 0.594 | 684 | 45.3% continue |
-| b-stops | F1-37 | R100 ov60 | 0.0482 | 0.596 | 3726 | 0.1471 |
-| m-futures | m-futures-A-COM-A5-1m | ABSORPTION | 0.04975 | 0.596 | 5012 | -0.132 bp gross |
-| b-stops | F2-31 | touch 2+ rec30 | 0.0498 | 0.596 | 5801 | 0.0167 |
-| d-leadlag | d-leadlag-t13 | Q3 ES jump | 0.05749 | 0.672 | 258 | ES 4t delay 1ms hold 1s: before costs 1.344 USD; net -2.5628 USD |
-| d-nqflow | hour 10 / TOUCH | cell | 0.05839 | 0.672 | 30 | 66.7% continue |
-| d-nqbook | d-nqbook-T14 | 5 signed trades 10s | 0.0632 | 0.698 | 2613 | -0.936 pts gross (5 signed trades 10s, 60s) |
-| m-futures | m-futures-B-COM-S06 | OFI | 0.06324 | 0.698 | 5004 | -0.387 bp gross |
-| k-options | R4 | rule | 0.0647 | 0.698 | 699 | $15943 all years; p = larger of placebo side 0.0647 and time 0.005 |
-| m-futures | m-futures-A-COM-A1-5m | OFI | 0.06648 | 0.698 | 106857 | 0.231 bp gross |
-| d-nqbook | d-nqbook-T29 | 10 iceberg refills 60s | 0.0682 | 0.698 | 3068 | 1.488 pts gross (10 iceberg refills 60s, 60s) |
-| d-nqbook | d-nqbook-T05 | 2 depth imbalance 10 levels | 0.0685 | 0.698 | 2383 | 0.935 pts gross (2 depth imbalance 10 levels, 60s) |
-| m-futures | m-futures-A-IDX-A5-15m | ABSORPTION | 0.06865 | 0.698 | 360 | 2.28 bp gross |
-| b-stops | F1-14 | AS rec30 | 0.0704 | 0.704 | 1839 | -0.0328 |
-| k-options | Q4 | primary | 0.0722 | 0.705 | 1290 | -8.4 bp per sd |
-| a-reader | a-reader-H7 | a-reader arguing both sides helps | 0.0729 | 0.705 | 600 | +0.0011 Brier gain |
-| b-stops | F1-12 | ON retake | 0.074 | 0.705 | 1154 | -0.0714 |
-| m-futures | m-futures-A-COM-A7-60m | LARGE | 0.07761 | 0.728 | 61773 | 1.31 bp gross |
-| m-futures | m-futures-B-COM-S07 | BOOK | 0.08014 | 0.741 | 816 | -1.35 bp gross |
-| d-leadlag | d-leadlag-t66 | B3 bars | 0.08146 | 0.741 | 80088 | B3 ES->NQ night lag 1: net -3.15 USD |
-| m-futures | m-futures-B-IDX-S01 | DIVERGENCE | 0.08264 | 0.741 | 299 | 0.912 bp gross |
-| d-nqbook | d-nqbook-T01 | 1 queue imbalance | 0.0857 | 0.758 | 4509 | -0.072 pts gross (1 queue imbalance, 5s) |
-| d-nqflow | hour 10 / BREAK | cell | 0.08897 | 0.772 | 81 | 59.3% continue |
-| b-stops | F4-05 | all named sweeps, 3R race minutes_from_0930 | 0.0899 | 0.772 | 9724 | 0.0409 |
-| d-nqbook | d-nqbook-T39 | after a 20-point move | 0.0945 | 0.801 | 30 | -3.72 pts gross (after a 20-point move, with it, 60s) |
-| m-futures | m-futures-A-COM-A3-5m | CONFIRM | 0.09968 | 0.833 | 69292 | -0.111 bp gross |
-| b-stops | F1-19 | LO ov60 | 0.1062 | 0.875 | 1723 | -0.1317 |
-| d-nqflow | P6 at an extreme minus elsewhere | primary | 0.1081 | 0.879 | 406 | 6.3 points |
-| d-nqbook | d-nqbook-T19 | 7 large aggressors 10s | 0.1095 | 0.879 | 2762 | -0.16 pts gross (7 large aggressors 10s, 5s) |
-| m-futures | m-futures-A-COM-A8-30m | CONTROL | 0.1118 | 0.881 | 82428 | 0.749 bp gross |
-| d-nqbook | d-nqbook-T31 | 8-point mark | 0.1127 | 0.881 | 540 | 0.543 (0.5 = nothing; 8-point mark: volume) |
-| d-nqflow | hour 15 / extreme | cell | 0.1183 | 0.884 | 17 | 29.4% continue |
-| d-leadlag | d-leadlag-t24 | Q3 ES jump | 0.1188 | 0.884 | 258 | ES 4t delay 5s hold 60s: before costs -4.0426 USD; net -7.055 USD |
-| m-futures | m-futures-B-COM-D08 | CONFIRM | 0.1189 | 0.884 | 700 | 4.76 bp gross |
-| d-nqflow | gamma high / extreme | cell | 0.1202 | 0.884 | 183 | 57.7% continue |
-| m-futures | m-futures-B-COM-S11 | TRAPPED | 0.1221 | 0.884 | 1041 | -1.4 bp gross |
-| k-options | Q6 | primary | 0.1229 | 0.884 | 1096 | -6.0 bp per sd |
-| d-nqbook | d-nqbook-T10 | 4 signed trades 1s | 0.1232 | 0.884 | 2738 | -0.1 pts gross (4 signed trades 1s, 5s) |
-| m-futures | m-futures-A-IDX-A5-30m | ABSORPTION | 0.126 | 0.884 | 297 | 3.22 bp gross |
-| d-leadlag | d-leadlag-t18 | Q3 ES jump | 0.1284 | 0.884 | 258 | ES 4t delay 100ms hold 60s: before costs -4.8973 USD; net -7.9601 USD |
-| b-stops | F2-37 | bar size mid rec30 | 0.13 | 0.884 | 4761 | -0.0157 |
-| d-leadlag | d-leadlag-t21 | Q3 ES jump | 0.1304 | 0.884 | 258 | ES 4t delay 1s hold 60s: before costs -4.9399 USD; net -7.993 USD |
-| m-futures | m-futures-A-COM-A2-15m | BOOK | 0.1304 | 0.884 | 85374 | 0.134 bp gross |
-| d-nqflow | hour 12 / all heavy flow | cell | 0.1341 | 0.893 | 270 | 45.4% continue |
-| d-nqbook | d-nqbook-T18 | 6 signed trades 60s | 0.1347 | 0.893 | 2531 | 3.747 pts gross (6 signed trades 60s, 300s) |
-| m-futures | m-futures-A-COM-A6-15m | EXHAUSTION | 0.1379 | 0.896 | 2812 | -0.969 bp gross |
-| a-reader | a-reader-H3 | a-reader guide helps | 0.1394 | 0.896 | 600 | +0.0012 Brier gain |
-| d-nqflow | hour 14 / BREAK | cell | 0.1395 | 0.896 | 31 | 37.1% continue |
-| m-futures | m-futures-A-COM-A1-15m | OFI | 0.143 | 0.909 | 100344 | 0.426 bp gross |
-| k-pros | T1a_lowrvol_eff | pros-rules | 0.1475 | 0.928 | 13970 | A -0.0133; B -0.0137; worse p of the two |
-| k-options | Q3 | primary | 0.156 | 0.964 | 1248 | -8.0 bp per sd |
-| d-nqbook | d-nqbook-T20 | 7 large aggressors 10s | 0.1565 | 0.964 | 2747 | -1.0 pts gross (7 large aggressors 10s, 60s) |
-| d-leadlag | d-leadlag-t49 | Q4 gap | 0.1595 | 0.97 | 262 | gap 1s ahead 100ms: net -3.0851 USD |
-| m-futures | m-futures-A-COM-A4-60m | DIVERGENCE | 0.1607 | 0.97 | 769 | 2.14 bp gross |
-| d-nqflow | L1 strong bar at an extreme, all years | long | 0.1653 | 0.988 | 8526 | 50.8% continue |
-| b-stops | F1-01 | PD ov60 | 0.1686 | 0.988 | 1027 | 0.3656 |
-| d-nqflow | hour 15 / BREAK | cell | 0.1701 | 0.988 | 13 | 30.8% continue |
-| d-nqbook | d-nqbook-T09 | 3 order flow imbalance 10s | 0.1702 | 0.988 | 2383 | 3.399 pts gross (3 order flow imbalance 10s, 300s) |
-| b-stops | F1-06 | PD retake | 0.1717 | 0.988 | 902 | -0.1127 |
-| m-futures | m-futures-A-IDX-A8-15m | CONTROL | 0.1813 | 1 | 7415 | 1.26 bp gross |
-| d-nqflow | day so far BALANCED / extreme | cell | 0.1827 | 1 | 172 | 56.1% continue |
+| b-stops | F1-35 | EQ vr | 2.87e-10 | 6.39e-08 stands | 5804 | -0.2047 |
+| b-stops | F1-05 | PD vr | 2.34e-06 | 0.000391 stands | 1027 | 0.135 |
+| b-stops | F4-12 | all named sweeps, 3R race stop_atr | 2.01e-05 | 0.00246 stands | 9724 | -0.0637 |
+| b-stops | F4-01 | all named sweeps, 3R race depth | 2.21e-05 | 0.00246 stands | 9724 | -0.0535 |
+| m-futures | m-futures-A-COM-A8-1m | CONTROL | 4e-05 | 0.00382 stands | 99158 | -0.186 bp gross |
+| b-stops | F1-38 | R100 rec30 | 4.97e-05 | 0.00415 stands | 3726 | -0.0335 |
+| m-crypto | S10-primary-US-both | m-crypto-primary | 0.0002 | 0.0121 stands | 2663 | +0.112 R gross |
+| m-crypto | D04-primary-US-both | m-crypto-primary | 0.0002 | 0.0121 stands | 535 | +0.215 R gross |
+| m-crypto | D03-primary-US-both | m-crypto-primary | 0.0002 | 0.0121 stands | 1654 | +0.121 R gross |
+| b-stops | F1-41 | R100 vr | 0.000308 | 0.0171 stands | 3726 | 0.0345 |
+| m-futures | m-futures-A-IDX-A2-1m | BOOK | 0.00036 | 0.0185 stands | 7397 | -0.206 bp gross |
+| k-pros | T1b_lowrvol_range | pros-rules | 0.0005 | 0.0223 stands | 13970 | A -0.0924; B -0.0967; worse p of the two |
+| k-pros | T2b_midday_range | pros-rules | 0.0005 | 0.0223 stands | 16510 | A -0.0876; B -0.1164; worse p of the two |
+| m-futures | m-futures-A-COM-A3-1m | CONFIRM | 0.00061 | 0.0255 stands | 71576 | -0.0745 bp gross |
+| m-crypto | S05-primary-US-both | m-crypto-primary | 0.001 | 0.0393 stands | 2360 | +0.070 R gross |
+| m-crypto | S03-primary-US-both | m-crypto-primary | 0.0014 | 0.052 | 3429 | +0.119 R gross |
+| k-options | Q1 | primary | 0.0015 | 0.0527 | 1018 | 0.99 % squared error cut |
+| b-stops | F4-02 | all named sweeps, 3R race minutes_beyond | 0.0023 | 0.0768 | 9724 | -0.0597 |
+| d-nqbook | d-nqbook-T16 | 6 signed trades 60s | 0.004 | 0.127 | 2647 | -0.222 pts gross (6 signed trades 60s, 5s) |
+| d-nqflow | level PD / extreme | cell | 0.005187 | 0.154 | 60 | 64.2% continue |
+| m-futures | m-futures-A-COM-A1-30m | OFI | 0.00533 | 0.154 | 89970 | 1.35 bp gross |
+| d-nqflow | hour 15 / all heavy flow | cell | 0.005527 | 0.154 | 74 | 33.8% continue |
+| b-stops | F4-04 | all named sweeps, 3R race bar_range | 0.0068 | 0.182 | 9724 | -0.0321 |
+| d-nqbook | d-nqbook-T06 | 2 depth imbalance 10 levels | 0.01 | 0.256 | 2362 | 3.689 pts gross (2 depth imbalance 10 levels, 300s) |
+| m-futures | m-futures-A-COM-A7-30m | LARGE | 0.01036 | 0.256 | 84602 | 1.17 bp gross |
+| m-futures | m-futures-A-IDX-A1-5m | OFI | 0.01583 | 0.378 | 8669 | 1.01 bp gross |
+| d-leadlag | d-leadlag-t11 | Q3 ES jump | 0.01646 | 0.379 | 4279 | ES 2t delay 5s hold 5s: before costs -0.2905 USD; net -3.2205 USD |
+| d-leadlag | d-leadlag-t60 | B2 bars | 0.01769 | 0.388 | 107 | B2 ES->NQ big moves 09:30-10:30: net 21.92 USD |
+| m-crypto | D08-primary-US-both | m-crypto-primary | 0.018 | 0.388 | 1348 | +0.104 R gross |
+| d-leadlag | d-leadlag-t06 | Q3 ES jump | 0.01867 | 0.39 | 4279 | ES 2t delay 100ms hold 60s: before costs -0.853 USD; net -3.7731 USD |
+| m-futures | m-futures-B-IDX-S03 | CONFIRM | 0.01999 | 0.399 | 608 | 4.46 bp gross |
+| d-nqflow | hour 12 / extreme | cell | 0.02031 | 0.399 | 50 | 65.0% continue |
+| m-futures | m-futures-B-IDX-D05 | CONFIRM | 0.02135 | 0.408 | 89 | -5.54 bp gross |
+| b-stops | F1-42 | R100 retake | 0.0222 | 0.412 | 3344 | -0.0221 |
+| d-leadlag | d-leadlag-t08 | Q3 ES jump | 0.02287 | 0.413 | 4279 | ES 2t delay 1s hold 5s: before costs -0.3277 USD; net -3.2538 USD |
+| d-nqflow | hour 10 / extreme | cell | 0.02364 | 0.416 | 111 | 61.3% continue |
+| d-nqbook | d-nqbook-T42 | level absorption V=50 | 0.0245 | 0.42 | 25 | 0.28 (0.5 = nothing; level absorption V=50: share that goes back) |
+| m-crypto | D04-sibling-B | m-crypto-sibling | 0.0263 | 0.432 | 10181 | +0.094 R added by flow |
+| d-nqflow | hour 12 / BREAK | cell | 0.02714 | 0.432 | 39 | 65.4% continue |
+| m-futures | m-futures-A-COM-A6-30m | EXHAUSTION | 0.02715 | 0.432 | 2170 | -2.21 bp gross |
+| d-leadlag | d-leadlag-t10 | Q3 ES jump | 0.02964 | 0.453 | 4279 | ES 2t delay 5s hold 1s: before costs -0.133 USD; net -3.0608 USD |
+| d-leadlag | d-leadlag-t09 | Q3 ES jump | 0.02983 | 0.453 | 4279 | ES 2t delay 1s hold 60s: before costs -0.9025 USD; net -3.8169 USD |
+| m-futures | m-futures-A-IDX-A8-5m | CONTROL | 0.03194 | 0.468 | 7895 | 1.13 bp gross |
+| d-nqbook | d-nqbook-T33 | 8-point mark | 0.0322 | 0.468 | 540 | 0.557 (0.5 = nothing; 8-point mark: stop_share) |
+| d-leadlag | d-leadlag-t12 | Q3 ES jump | 0.03317 | 0.471 | 4279 | ES 2t delay 5s hold 60s: before costs -0.853 USD; net -3.7678 USD |
+| d-nqbook | d-nqbook-T03 | 1 queue imbalance | 0.0357 | 0.497 | 4461 | 0.635 pts gross (1 queue imbalance, 300s) |
+| d-leadlag | d-leadlag-t03 | Q3 ES jump | 0.03693 | 0.503 | 4279 | ES 2t delay 1ms hold 60s: before costs -0.7993 USD; net -3.8038 USD |
+| m-futures | m-futures-A-COM-A4-1m | DIVERGENCE | 0.03878 | 0.518 | 2598 | 0.279 bp gross |
+| b-stops | F2-49 | volume big rec30 | 0.0398 | 0.519 | 4761 | -0.0323 |
+| m-crypto | S08P-primary-US-both | m-crypto-primary | 0.04039 | 0.519 | 383 | +0.175 R gross |
+| d-nqflow | hour 09:30 / TOUCH | cell | 0.04347 | 0.545 | 18 | 27.8% continue |
+| d-nqbook | d-nqbook-T17 | 6 signed trades 60s | 0.0442 | 0.545 | 2610 | -2.084 pts gross (6 signed trades 60s, 60s) |
+| m-futures | m-futures-B-IDX-S04 | EXHAUSTION | 0.04485 | 0.545 | 446 | -2.34 bp gross |
+| d-nqflow | place FAR | cell | 0.04675 | 0.554 | 684 | 45.3% continue |
+| m-crypto | D09-primary-US-both | m-crypto-primary | 0.04819 | 0.554 | 1567 | +0.084 R gross |
+| b-stops | F1-37 | R100 ov60 | 0.0482 | 0.554 | 3726 | 0.1471 |
+| m-futures | m-futures-A-COM-A5-1m | ABSORPTION | 0.04975 | 0.554 | 5012 | -0.132 bp gross |
+| b-stops | F2-31 | touch 2+ rec30 | 0.0498 | 0.554 | 5801 | 0.0167 |
+| d-leadlag | d-leadlag-t13 | Q3 ES jump | 0.05749 | 0.629 | 258 | ES 4t delay 1ms hold 1s: before costs 1.344 USD; net -2.5628 USD |
+| d-nqflow | hour 10 / TOUCH | cell | 0.05839 | 0.629 | 30 | 66.7% continue |
+| m-crypto | D06-primary-US-both | m-crypto-primary | 0.06059 | 0.637 | 3282 | +0.073 R gross |
+| d-nqbook | d-nqbook-T14 | 5 signed trades 10s | 0.0632 | 0.637 | 2613 | -0.936 pts gross (5 signed trades 10s, 60s) |
+| m-futures | m-futures-B-COM-S06 | OFI | 0.06324 | 0.637 | 5004 | -0.387 bp gross |
+| k-options | R4 | rule | 0.0647 | 0.637 | 699 | $15943 all years; p = larger of placebo side 0.0647 and time 0.005 |
+| m-crypto | D08-sibling-A | m-crypto-sibling | 0.0649 | 0.637 | 10238 | +0.035 R added by flow |
+| m-futures | m-futures-A-COM-A1-5m | OFI | 0.06648 | 0.637 | 106857 | 0.231 bp gross |
+| m-crypto | D08-sibling-B | m-crypto-sibling | 0.0681 | 0.637 | 10238 | +0.038 R added by flow |
+| d-nqbook | d-nqbook-T29 | 10 iceberg refills 60s | 0.0682 | 0.637 | 3068 | 1.488 pts gross (10 iceberg refills 60s, 60s) |
+| d-nqbook | d-nqbook-T05 | 2 depth imbalance 10 levels | 0.0685 | 0.637 | 2383 | 0.935 pts gross (2 depth imbalance 10 levels, 60s) |
+| m-futures | m-futures-A-IDX-A5-15m | ABSORPTION | 0.06865 | 0.637 | 360 | 2.28 bp gross |
+| b-stops | F1-14 | AS rec30 | 0.0704 | 0.644 | 1839 | -0.0328 |
+| k-options | Q4 | primary | 0.0722 | 0.649 | 1290 | -8.4 bp per sd |
+| a-reader | a-reader-H7 | a-reader arguing both sides helps | 0.0729 | 0.649 | 600 | +0.0011 Brier gain |
+| b-stops | F1-12 | ON retake | 0.074 | 0.65 | 1154 | -0.0714 |
+| m-crypto | S05-sibling-A | m-crypto-sibling | 0.0766 | 0.665 | 14191 | +0.031 R added by flow |
+| m-futures | m-futures-A-COM-A7-60m | LARGE | 0.07761 | 0.665 | 61773 | 1.31 bp gross |
+| m-futures | m-futures-B-COM-S07 | BOOK | 0.08014 | 0.678 | 816 | -1.35 bp gross |
+| d-leadlag | d-leadlag-t66 | B3 bars | 0.08146 | 0.68 | 80088 | B3 ES->NQ night lag 1: net -3.15 USD |
+| m-futures | m-futures-B-IDX-S01 | DIVERGENCE | 0.08264 | 0.682 | 299 | 0.912 bp gross |
+| d-nqbook | d-nqbook-T01 | 1 queue imbalance | 0.0857 | 0.698 | 4509 | -0.072 pts gross (1 queue imbalance, 5s) |
+| d-nqflow | hour 10 / BREAK | cell | 0.08897 | 0.715 | 81 | 59.3% continue |
+| b-stops | F4-05 | all named sweeps, 3R race minutes_from_0930 | 0.0899 | 0.715 | 9724 | 0.0409 |
+| d-nqbook | d-nqbook-T39 | after a 20-point move | 0.0945 | 0.743 | 30 | -3.72 pts gross (after a 20-point move, with it, 60s) |
+| m-futures | m-futures-A-COM-A3-5m | CONFIRM | 0.09968 | 0.774 | 69292 | -0.111 bp gross |
+| b-stops | F1-19 | LO ov60 | 0.1062 | 0.815 | 1723 | -0.1317 |
+| d-nqflow | P6 at an extreme minus elsewhere | primary | 0.1081 | 0.821 | 406 | 6.3 points |
+| d-nqbook | d-nqbook-T19 | 7 large aggressors 10s | 0.1095 | 0.822 | 2762 | -0.16 pts gross (7 large aggressors 10s, 5s) |
+| m-futures | m-futures-A-COM-A8-30m | CONTROL | 0.1118 | 0.827 | 82428 | 0.749 bp gross |
+| d-nqbook | d-nqbook-T31 | 8-point mark | 0.1127 | 0.827 | 540 | 0.543 (0.5 = nothing; 8-point mark: volume) |
+| d-nqflow | hour 15 / extreme | cell | 0.1183 | 0.831 | 17 | 29.4% continue |
+| d-leadlag | d-leadlag-t24 | Q3 ES jump | 0.1188 | 0.831 | 258 | ES 4t delay 5s hold 60s: before costs -4.0426 USD; net -7.055 USD |
+| m-futures | m-futures-B-COM-D08 | CONFIRM | 0.1189 | 0.831 | 700 | 4.76 bp gross |
+| d-nqflow | gamma high / extreme | cell | 0.1202 | 0.831 | 183 | 57.7% continue |
+| m-crypto | D03-sibling-B | m-crypto-sibling | 0.1219 | 0.831 | 9563 | +0.034 R added by flow |
+| m-futures | m-futures-B-COM-S11 | TRAPPED | 0.1221 | 0.831 | 1041 | -1.4 bp gross |
+| k-options | Q6 | primary | 0.1229 | 0.831 | 1096 | -6.0 bp per sd |
+| d-nqbook | d-nqbook-T10 | 4 signed trades 1s | 0.1232 | 0.831 | 2738 | -0.1 pts gross (4 signed trades 1s, 5s) |
+| m-futures | m-futures-A-IDX-A5-30m | ABSORPTION | 0.126 | 0.838 | 297 | 3.22 bp gross |
+| d-leadlag | d-leadlag-t18 | Q3 ES jump | 0.1284 | 0.838 | 258 | ES 4t delay 100ms hold 60s: before costs -4.8973 USD; net -7.9601 USD |
+| b-stops | F2-37 | bar size mid rec30 | 0.13 | 0.838 | 4761 | -0.0157 |
+| d-leadlag | d-leadlag-t21 | Q3 ES jump | 0.1304 | 0.838 | 258 | ES 4t delay 1s hold 60s: before costs -4.9399 USD; net -7.993 USD |
+| m-futures | m-futures-A-COM-A2-15m | BOOK | 0.1304 | 0.838 | 85374 | 0.134 bp gross |
+| d-nqflow | hour 12 / all heavy flow | cell | 0.1341 | 0.849 | 270 | 45.4% continue |
+| d-nqbook | d-nqbook-T18 | 6 signed trades 60s | 0.1347 | 0.849 | 2531 | 3.747 pts gross (6 signed trades 60s, 300s) |
+| m-futures | m-futures-A-COM-A6-15m | EXHAUSTION | 0.1379 | 0.855 | 2812 | -0.969 bp gross |
+| a-reader | a-reader-H3 | a-reader guide helps | 0.1394 | 0.855 | 600 | +0.0012 Brier gain |
+| d-nqflow | hour 14 / BREAK | cell | 0.1395 | 0.855 | 31 | 37.1% continue |
+| m-futures | m-futures-A-COM-A1-15m | OFI | 0.143 | 0.868 | 100344 | 0.426 bp gross |
+| k-pros | T1a_lowrvol_eff | pros-rules | 0.1475 | 0.888 | 13970 | A -0.0133; B -0.0137; worse p of the two |
+| k-options | Q3 | primary | 0.156 | 0.925 | 1248 | -8.0 bp per sd |
+| d-nqbook | d-nqbook-T20 | 7 large aggressors 10s | 0.1565 | 0.925 | 2747 | -1.0 pts gross (7 large aggressors 10s, 60s) |
+| d-leadlag | d-leadlag-t49 | Q4 gap | 0.1595 | 0.933 | 262 | gap 1s ahead 100ms: net -3.0851 USD |
+| m-futures | m-futures-A-COM-A4-60m | DIVERGENCE | 0.1607 | 0.933 | 769 | 2.14 bp gross |
+| d-nqflow | L1 strong bar at an extreme, all years | long | 0.1653 | 0.952 | 8526 | 50.8% continue |
+| b-stops | F1-01 | PD ov60 | 0.1686 | 0.955 | 1027 | 0.3656 |
+| d-nqflow | hour 15 / BREAK | cell | 0.1701 | 0.955 | 13 | 30.8% continue |
+| d-nqbook | d-nqbook-T09 | 3 order flow imbalance 10s | 0.1702 | 0.955 | 2383 | 3.399 pts gross (3 order flow imbalance 10s, 300s) |
+| b-stops | F1-06 | PD retake | 0.1717 | 0.956 | 902 | -0.1127 |
+| m-crypto | D05-primary-US-both | m-crypto-primary | 0.1802 | 0.992 | 1700 | +0.069 R gross |
+| m-futures | m-futures-A-IDX-A8-15m | CONTROL | 0.1813 | 0.992 | 7415 | 1.26 bp gross |
+| d-nqflow | day so far BALANCED / extreme | cell | 0.1827 | 0.992 | 172 | 56.1% continue |
+| m-crypto | D04-sibling-A | m-crypto-sibling | 0.1864 | 1 | 10181 | +0.040 R added by flow |
 | b-stops | F2-28 | touch 1 rec30 | 0.1962 | 1 | 8483 | -0.0325 |
 | b-stops | F1-21 | LO go | 0.1969 | 1 | 1685 | -0.0411 |
 | d-nqflow | hour 09:30 / BREAK | cell | 0.2067 | 1 | 66 | 59.1% continue |
 | m-futures | m-futures-A-IDX-A1-1m | OFI | 0.2095 | 1 | 9014 | 0.149 bp gross |
 | m-futures | m-futures-A-IDX-A1-30m | OFI | 0.2095 | 1 | 7159 | 1.71 bp gross |
 | m-futures | m-futures-A-COM-A6-60m | EXHAUSTION | 0.2096 | 1 | 1147 | -2.08 bp gross |
+| m-crypto | S01-primary-US-both | m-crypto-primary | 0.2102 | 1 | 2448 | -0.088 R gross |
 | d-leadlag | d-leadlag-t05 | Q3 ES jump | 0.2106 | 1 | 4279 | ES 2t delay 100ms hold 5s: before costs -0.1637 USD; net -3.0928 USD |
+| m-crypto | D03-sibling-A | m-crypto-sibling | 0.2111 | 1 | 9563 | +0.022 R added by flow |
+| m-crypto | D11-primary-US-both | m-crypto-primary | 0.2124 | 1 | 3032 | +0.010 R gross |
 | m-futures | m-futures-A-IDX-A3-5m | CONFIRM | 0.2124 | 1 | 6130 | 0.307 bp gross |
 | m-futures | m-futures-B-IDX-S06 | OFI | 0.2148 | 1 | 562 | -0.808 bp gross |
 | m-futures | m-futures-A-COM-A3-30m | CONFIRM | 0.2182 | 1 | 50966 | 0.303 bp gross |
@@ -148,12 +167,14 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | d-nqflow | place BREAK | cell | 0.2499 | 1 | 305 | 53.9% continue |
 | d-nqbook | d-nqbook-T37 | 8-point mark | 0.2519 | 1 | 540 | 0.47 (0.5 = nothing; 8-point mark: seconds) |
 | d-nqflow | hour 14 / extreme | cell | 0.2543 | 1 | 45 | 41.1% continue |
+| m-crypto | S04-primary-US-both | m-crypto-primary | 0.257 | 1 | 3023 | -0.009 R gross |
 | b-stops | F1-29 | PW vr | 0.257 | 1 | 205 | 0.1178 |
 | d-leadlag | d-leadlag-t23 | Q3 ES jump | 0.2581 | 1 | 258 | ES 4t delay 5s hold 5s: before costs -0.7364 USD; net -3.8225 USD |
 | d-nqflow | hour 13 / BREAK | cell | 0.2646 | 1 | 33 | 60.6% continue |
 | d-leadlag | d-leadlag-t01 | Q3 ES jump | 0.2706 | 1 | 4279 | ES 2t delay 1ms hold 1s: before costs 0.0708 USD; net -2.9457 USD |
 | b-stops | F4-09 | all named sweeps, 3R race atr_to_adr | 0.2707 | 1 | 9724 | -0.0529 |
 | m-futures | m-futures-B-COM-S01 | DIVERGENCE | 0.2717 | 1 | 1379 | -0.597 bp gross |
+| m-crypto | S05-sibling-B | m-crypto-sibling | 0.2746 | 1 | 14191 | +0.014 R added by flow |
 | b-stops | F1-02 | PD rec30 | 0.2755 | 1 | 1027 | -0.0706 |
 | m-futures | m-futures-A-COM-A7-5m | LARGE | 0.2885 | 1 | 99591 | 0.116 bp gross |
 | k-options | R5 | rule | 0.2935 | 1 | 124 | $1710 all years; p = larger of placebo side 0.2935 and time 0.2537 |
@@ -163,6 +184,7 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | b-stops | F4-13 | LIT trades, R depth | 0.3004 | 1 | 511 | -0.0786 |
 | b-stops | F1-24 | LO retake | 0.3033 | 1 | 1591 | -0.0361 |
 | m-futures | m-futures-B-IDX-S10 | LARGE | 0.3047 | 1 | 252 | -2.68 bp gross |
+| m-crypto | D01-primary-US-both | m-crypto-primary | 0.3047 | 1 | 1499 | +0.001 R gross |
 | k-options | Q2-1200 | half-hour | 0.3057 | 1 | 1040 | -0.043 interaction |
 | m-futures | m-futures-A-COM-A5-5m | ABSORPTION | 0.3059 | 1 | 4768 | -0.164 bp gross |
 | m-futures | m-futures-A-COM-A8-5m | CONTROL | 0.3063 | 1 | 96587 | 0.142 bp gross |
@@ -185,30 +207,8 @@ A test that stands is a real pattern in its own market, not an NQ edge after cos
 | b-stops | F4-07 | all named sweeps, 3R race levels_together | 0.3697 | 1 | 9724 | -0.0297 |
 | d-nqflow | hour 11 / extreme | cell | 0.3706 | 1 | 61 | 43.4% continue |
 | b-stops | F4-15 | LIT trades, R volume | 0.3709 | 1 | 511 | 0.0533 |
-| d-leadlag | d-leadlag-t02 | Q3 ES jump | 0.3728 | 1 | 4279 | ES 2t delay 1ms hold 5s: before costs -0.1294 USD; net -3.1471 USD |
-| m-futures | m-futures-B-COM-D07 | FADE | 0.3802 | 1 | 249 | 2.04 bp gross |
-| m-futures | m-futures-B-IDX-D02 | ABSORPTION | 0.3842 | 1 | 51 | 3.41 bp gross |
-| d-leadlag | d-leadlag-t57 | B1 bars | 0.3945 | 1 | 18858 | B1 NQ next 1 min on (beta*ES - NQ) of the 5m bar just closed: net -0.61 USD |
-| k-options | Q2-1430 | half-hour | 0.396 | 1 | 1040 | -0.049 interaction |
-| d-nqflow | VIX high / extreme | cell | 0.3984 | 1 | 131 | 54.2% continue |
-| m-futures | m-futures-A-IDX-A4-30m | DIVERGENCE | 0.3992 | 1 | 230 | 1.8 bp gross |
-| d-nqflow | place NEAR | cell | 0.4002 | 1 | 159 | 46.5% continue |
-| b-stops | F2-02 | hour 18-02 go | 0.4009 | 1 | 3458 | -0.0097 |
-| m-futures | m-futures-A-COM-A2-60m | BOOK | 0.4038 | 1 | 42435 | -0.202 bp gross |
-| b-stops | F1-32 | EQ rec30 | 0.4056 | 1 | 5804 | -0.0453 |
-| d-nqbook | d-nqbook-T13 | 5 signed trades 10s | 0.4124 | 1 | 2651 | 0.115 pts gross (5 signed trades 10s, 5s) |
-| d-nqbook | d-nqbook-T34 | 8-point mark | 0.4166 | 1 | 540 | 0.519 (0.5 = nothing; 8-point mark: spread) |
-| d-nqflow | hour 13 / extreme | cell | 0.4206 | 1 | 38 | 57.9% continue |
-| m-futures | m-futures-A-IDX-A8-1m | CONTROL | 0.423 | 1 | 8085 | 0.191 bp gross |
-| d-nqbook | d-nqbook-T07 | 3 order flow imbalance 10s | 0.4249 | 1 | 2464 | 0.207 pts gross (3 order flow imbalance 10s, 5s) |
-| m-futures | m-futures-A-IDX-A2-30m | BOOK | 0.429 | 1 | 5028 | -0.412 bp gross |
-| m-futures | m-futures-A-COM-A7-1m | LARGE | 0.4315 | 1 | 102099 | -0.0241 bp gross |
-| d-nqbook | d-nqbook-T11 | 4 signed trades 1s | 0.4326 | 1 | 2714 | -0.221 pts gross (4 signed trades 1s, 60s) |
-| m-futures | m-futures-A-COM-A6-1m | EXHAUSTION | 0.4352 | 1 | 3257 | 0.0729 bp gross |
-| d-nqflow | P3 buying at highs | primary | 0.4371 | 1 | 205 | 53.7% continue |
-| b-stops | F1-39 | R100 go | 0.4445 | 1 | 3620 | 0.0156 |
 
-Kept apart (156): cost measurements and repeats of tests counted above. They answer 'how much does it cost', not 'is there an edge';
+Kept apart (398): cost measurements and repeats of tests counted above. They answer 'how much does it cost', not 'is there an edge';
 in one pool their tiny p values would make weak patterns look proven.
 
 - b-stops: EQ ov3 (1)
@@ -235,7 +235,33 @@ in one pool their tiny p values would make weak patterns look proven.
 - d-leadlag: B3 bars repeat to 2026-10-16 (2)
 - d-leadlag: POSTHOC bars repeat to 2026-10-16 (1)
 - d-leadlag: Q3 repeat no overlap (24)
+- m-crypto: m-crypto-repeat (170)
+- m-crypto: m-crypto-sensitivity (49)
+- m-crypto: m-crypto-time-placebo (23)
 
 Voided, counted as p = 1:
 
 - k-ai/A2-with-the-break: the p comes from a fill rule that both the lane and the skeptic call wrong on 5-minute bars; the sign flips with the rule
+- m-crypto/S10-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D04-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D08-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D03-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S05-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D09-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S03-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D11-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S04-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S01-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D06-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D10-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D05-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D01-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S08P-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S06-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S07P-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D02-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D07-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S02-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S09P-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/D12-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
+- m-crypto/S11-price-twin: biased control: also positive for rules that never look at flow (z-skeptic); replaced by the with / without flow test
