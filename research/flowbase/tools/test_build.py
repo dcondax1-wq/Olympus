@@ -11,4 +11,6 @@ t = [{"p": p} for p in (0.01, 0.04, 0.03, None)]
 q = [round(x["q"], 4) for x in B.bh(t, 4)]          # by hand: .01*4/1, min(.03*4/2, .04*4/3), .04*4/3
 assert q == [0.04, 0.0533, 0.0533], q
 assert round(B.bh([{"p": 0.01}], 100)[0]["q"], 4) == 1.0
+r = [{"lane": "a"}, {"lane": "b", "family_has": "repeat"}]           # cost measurements and repeats stay out of the pool
+assert [B.is_aside({"lane": l, "family": f}, r) for l, f in (("a", "x"), ("b", "x"), ("b", "Q3 repeat"), ("c", "repeat"))] == [True, False, True, False]
 print("ok")

@@ -1,18 +1,18 @@
 {
  "asof": "2026-12-25",
  "stats": {
-  "claims": 346,
+  "claims": 366,
   "grades": {
    "A": 0,
-   "B": 98,
-   "C": 152,
+   "B": 115,
+   "C": 155,
    "D": 96
   },
   "status": {
-   "kept": 113,
+   "kept": 119,
    "rejected": 113,
-   "waiting": 42,
-   "known": 78
+   "waiting": 49,
+   "known": 85
   },
   "lanes": {
    "d-fills": 30,
@@ -20,17 +20,18 @@
    "d-nqbook": 37,
    "d-nqflow": 21,
    "k-ai": 36,
+   "k-data": 20,
    "k-options": 41,
    "k-pros": 32,
    "library": 129
   },
-  "corrected": 27,
-  "tests_run": 293,
-  "tests_standing": 54
+  "corrected": 30,
+  "tests_run": 149,
+  "tests_standing": 2,
+  "tests_aside": 144
  },
  "tests_run": {
-  "d-fills": 108,
-  "d-leadlag": 80,
+  "d-leadlag": 44,
   "d-nqflow": 50,
   "k-ai": 14,
   "k-options": 36,
@@ -302,6 +303,36 @@
    "lane": "library"
   },
   {
+   "id": "k-data-04",
+   "region": "tape",
+   "claim": "13 months of free NQ trades exist (2025-09-19 to 2026-10-16) with real CME volume",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 112703602,
+   "effect": "median day volume 100% of ours",
+   "so_what": "Shortens the wait for the PC tick year",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
+   "id": "k-data-10",
+   "region": "tape",
+   "claim": "A free two-month NQ trade sample (Feb-Mar 2025) matches our volume",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 22900032,
+   "effect": "99.8% of our volume, 45 of 46 days within 5%",
+   "so_what": "Second fresh window for flow rules",
+   "money": null,
+   "source": "https://tick-stream.xyz/historical-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
    "id": "d-nqbook-04",
    "region": "book",
    "claim": "Half of all NQ orders live under 0.04 seconds and 94% never trade",
@@ -315,6 +346,36 @@
    "source": "research/flowbase/d-nqbook/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqbook"
+  },
+  {
+   "id": "k-data-03",
+   "region": "data",
+   "claim": "Free ES 1-minute bars 2016-2026 match our ES bars for 2025-26",
+   "grade": "B",
+   "status": "kept",
+   "market": "ES",
+   "n": 3645280,
+   "effect": "closes within 1 tick 98-99%",
+   "so_what": "Same judge for ES ideas",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
+   "id": "k-data-01",
+   "region": "data",
+   "claim": "Free NQ 1-minute bars 2016-2026 exist and match our own 5m bars for 2021-26",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 3622049,
+   "effect": "closes within 1 tick 94-98%, volume 97-101%",
+   "so_what": "Use as the out-of-sample judge once the lead accepts the source",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
   },
   {
    "id": "d-fills-29",
@@ -455,6 +516,21 @@
    "source": "research/flowbase/d-nqflow/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
+  },
+  {
+   "id": "k-data-06",
+   "region": "tape",
+   "claim": "A simple tick rule rebuilds NQ 5-minute delta close to what our PC recorded",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 2728,
+   "effect": "correlation 0.91, same sign 82%",
+   "so_what": "Good enough for minute delta, not for footprint cells",
+   "money": null,
+   "source": "research/flowbase/k-data/check_side.json",
+   "asof": "2026-12-25",
+   "lane": "k-data"
   },
   {
    "id": "k-options-03",
@@ -826,6 +902,21 @@
    "lane": "d-fills"
   },
   {
+   "id": "k-data-23",
+   "region": "tape",
+   "claim": "tickstream sells NQ trades and quotes 2014-2026 for $117, one year for $9",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": 156,
+   "effect": "156 months",
+   "so_what": "Cheapest long tape; the owner decides, not needed now",
+   "money": "$9 to $117",
+   "source": "https://tick-stream.xyz/historical-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
    "id": "k-ai-10",
    "region": "mind",
    "claim": "Across Alpha Arena seasons 1 and 1.5, 31 of 38 AI accounts lost money",
@@ -890,6 +981,21 @@
    "corrected": "two public pages differ; 4 of 6 lost heavily in both"
   },
   {
+   "id": "k-data-21",
+   "region": "tape",
+   "claim": "Sierra Chart documents NQ tick history with buy and sell volume back to 2011",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "from $26 a month",
+   "so_what": "Best paid option if the owner ever wants one",
+   "money": "$26 for one month",
+   "source": "https://www.sierrachart.com/index.php?page=doc/SierraChartHistoricalData.php",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
    "id": "k-options-40",
    "region": "data",
    "claim": "Free gamma pages show S&P and QQQ walls and flip, delayed; none we found covers NDX",
@@ -903,6 +1009,25 @@
    "source": "https://flashalpha.com/articles/free-gex-data-gamma-exposure-levels-any-ticker",
    "asof": "2026-12-25",
    "lane": "k-options"
+  },
+  {
+   "id": "k-data-05",
+   "region": "tape",
+   "claim": "The free NQ trades carry no usable buy / sell side: no trade is ever at the ask",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": 112703602,
+   "effect": "0% at or above the ask",
+   "so_what": "Never compute delta from its ask column",
+   "money": null,
+   "source": "research/flowbase/k-data/check_free_ticks.json",
+   "asof": "2026-12-25",
+   "lane": "k-data",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "a checked fact about a file, not something proven on NQ out of sample; A is kept for that"
   },
   {
    "id": "d-nqflow-09",
@@ -920,6 +1045,25 @@
    "lane": "d-nqflow"
   },
   {
+   "id": "k-data-12",
+   "region": "options",
+   "claim": "The daily version of that option flow has no dates for QQQ",
+   "grade": "B",
+   "status": "known",
+   "market": "stocks",
+   "n": 3121,
+   "effect": "3,121 rows without a date",
+   "so_what": "Use the 5-minute file",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "a checked fact about a file, not something proven on NQ out of sample; A is kept for that"
+  },
+  {
    "id": "k-ai-29",
    "region": "mind",
    "claim": "People who day trade futures for long almost all lose too",
@@ -933,6 +1077,25 @@
    "source": "https://quantpedia.com/retail-day-trading-is-an-uphill-battle/",
    "asof": "2026-12-25",
    "lane": "k-ai"
+  },
+  {
+   "id": "k-data-08",
+   "region": "data",
+   "claim": "The free NQ trades have holes: 61 of 278 sessions differ from our volume by over 2%",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": 278,
+   "effect": "61 sessions",
+   "so_what": "Drop the days listed in fresh_days.json",
+   "money": null,
+   "source": "research/flowbase/k-data/fresh_days.json",
+   "asof": "2026-12-25",
+   "lane": "k-data",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "a checked fact about a file, not something proven on NQ out of sample; A is kept for that"
   },
   {
    "id": "k-ai-15",
@@ -1083,6 +1246,36 @@
    "source": "https://arxiv.org/abs/2403.09267",
    "asof": "2026-12-25",
    "lane": "k-ai"
+  },
+  {
+   "id": "k-data-22",
+   "region": "book",
+   "claim": "Sierra Chart keeps historical market depth for at most 180 days",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "180 days",
+   "so_what": "Not a source for years of book",
+   "money": null,
+   "source": "https://www.sierrachart.com/index.php?page=doc/SierraChartServerSettings.php",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
+   "id": "k-data-24",
+   "region": "book",
+   "claim": "tickstream admits its older NQ book data is often inconsistent",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "whole book consistent in 61-72% of checks",
+   "so_what": "Do not use its old book for fill studies",
+   "money": null,
+   "source": "https://tick-stream.xyz/historical-data/nq",
+   "asof": "2026-12-25",
+   "lane": "k-data"
   },
   {
    "id": "k-options-19",
@@ -1507,6 +1700,66 @@
    "corrected": "the 'explained by its own flow' result is about the same moment; for forecasts the paper finds the opposite"
   },
   {
+   "id": "k-data-19",
+   "region": "book",
+   "claim": "Databento gives $125 free credit, about 14 months of ES order book by its own example",
+   "grade": "B",
+   "status": "waiting",
+   "market": "ES",
+   "n": null,
+   "effect": "14 months of ES; NQ likely less",
+   "so_what": "Owner sign-up only when we have one precise question",
+   "money": "$125 free",
+   "source": "https://databento.com/pricing",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
+   "id": "k-data-11",
+   "region": "options",
+   "claim": "Free 5-minute QQQ option flow split at-ask / at-bid runs from 2014 to 2026",
+   "grade": "B",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 251724,
+   "effect": "251,724 five-minute rows",
+   "so_what": "Test whether option buying leads NQ",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
+   "id": "k-data-13",
+   "region": "options",
+   "claim": "TQQQ's daily assets are public back to 2010, so its forced closing flow can be estimated",
+   "grade": "B",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 4246,
+   "effect": "$35.0 bn on 2026-12-24",
+   "so_what": "Estimate rebalancing flow for 15:30-16:00",
+   "money": null,
+   "source": "https://accounts.profunds.com/etfdata/historical_nav.csv",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
+   "id": "k-data-07",
+   "region": "data",
+   "claim": "194 complete NQ trade sessions exist from before our own flow sample starts",
+   "grade": "B",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 194,
+   "effect": "194 of 278 sessions complete and before 2026-07-23",
+   "so_what": "Could judge the 23 waiting rules if the lead approves",
+   "money": null,
+   "source": "research/flowbase/k-data/fresh_days.json",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
    "id": "library-117",
    "region": "data",
    "claim": "The PC holds about 160 unseen NQ flow sessions",
@@ -1569,6 +1822,21 @@
    "source": "research/night-1215/ofdata/INVENTORY.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
+  },
+  {
+   "id": "k-data-02",
+   "region": "data",
+   "claim": "About 5 years of NQ (2016-05 to 2021-10) that none of our rules has seen are free",
+   "grade": "B",
+   "status": "waiting",
+   "market": "NQ",
+   "n": null,
+   "effect": "390 regular-hours minutes on a median day",
+   "so_what": "Run frozen rules once on it; never tune on it",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
   },
   {
    "id": "library-118",
@@ -1824,6 +2092,21 @@
    "source": "research/flowbase/d-leadlag/events.json",
    "asof": "2026-12-25",
    "lane": "d-leadlag"
+  },
+  {
+   "id": "k-data-16",
+   "region": "book",
+   "claim": "The $300 NQ order book history is not worth it for us now",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 258,
+   "effect": "258 weekly files, 294 GB",
+   "so_what": "Do not buy; the sale deadline is not a reason",
+   "money": "$300 not spent",
+   "source": "https://ticksstart.com/pricing/",
+   "asof": "2026-12-25",
+   "lane": "k-data"
   },
   {
    "id": "d-fills-26",
@@ -3266,6 +3549,21 @@
    "lane": "library"
   },
   {
+   "id": "k-data-20",
+   "region": "book",
+   "claim": "NinjaTrader's free replay download is said to reach back only about 90 days, with Level 2",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": null,
+   "effect": "about 90 days",
+   "so_what": "Download it now, then weekly",
+   "money": "$0",
+   "source": "https://forum.ninjatrader.com/forum/ninjatrader-8/platform-technical-support-aa/1306317-more-replay-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
+  },
+  {
    "id": "k-pros-28",
    "region": "risk",
    "claim": "On a trailing drawdown trade micros until there is a buffer, then add one contract per $1,000",
@@ -3384,6 +3682,21 @@
    "source": "research/flowbase/d-nqflow/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
+  },
+  {
+   "id": "k-data-14",
+   "region": "cross",
+   "claim": "Free 1-minute bars of today's 101 Nasdaq-100 stocks allow our own breadth line",
+   "grade": "C",
+   "status": "waiting",
+   "market": "stocks",
+   "n": 101,
+   "effect": "101 stocks",
+   "so_what": "Build breadth per minute; beware today's-members bias",
+   "money": null,
+   "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
+   "asof": "2026-12-25",
+   "lane": "k-data"
   },
   {
    "id": "library-026",
