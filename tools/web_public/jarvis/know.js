@@ -1,10 +1,8 @@
 /* JARVIS KNOW (12-25): finds the one fact he means, however he types it, and the guard that stops a wrong number.
  * WIRING (chain.js, the lead's; Reach = the reach pack, which carries both):
- *   1. right after the exact rules, in lookup() and in order():
- *        const k = Reach.know && !isPrivate(q) ? await within(Reach.know.ask(q), 12e3) : null; if (k) return norm(k, 'reach');
- *   2. before norm() of every reply of now, connect, answers, biz and the no-key brain:
- *        if (Reach.fits(text, { ...r, src: 'now' }) !== true) -> not that reply, go on to the next module; nobody left -> "That is not in your files, so I will not guess."
- *      (never on act, agent, eyes: fits() lets those through by itself)
+ *   1. right after the exact rules, in lookup() and in order(): Reach.know.ask(q), never for private words
+ *   2. before norm() of every reply of now, connect, answers, biz and the no-key brain: reach.js's fits(question, reply) (true / false); a misfit
+ *      goes on to the next module, and with nobody left it is "That is not in your files, so I will not guess."
  *   createKnow(C) -> { match(text) -> { id, score, margin, slots } | null (instant, no data), ask(text) -> reply | null, why(text) (tests) }
  *     reach.js makes one: reachPack.know. C = reach.js's own helpers, so every number still comes from the site's files, through the same readers.
  *   fits(question, reply) -> true | 'reason': does this answer have the KIND of thing he asked for (a date for "when", his account, his month)?

@@ -30,6 +30,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const n2 = (v) => v.toFixed(2);
 const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 300);
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 const plural = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`;
@@ -43,7 +44,7 @@ const OLD_H = 96;          // a file older than 4 days says so (a weekend + a ho
 export const FILES = {
   index: 'nq/hubs/index.json', dayplan: 'nq/hubs/dayplan.json', grade: 'nq/hubs/today_grade.json', scores: 'nq/hubs/scores.json',
   gamma: 'nq/hubs/gamma.json', liquidity: 'nq/hubs/liquidity.json', orderflow: 'nq/hubs/orderflow.json', intermarket: 'nq/hubs/intermarket.json',
-  twins: 'nq/hubs/twins.json', twin_days: 'nq/hubs/twin_days.json', edge: 'nq/hubs/edge.json', news: 'nq/hubs/news.json',
+  twins: 'nq/hubs/twins.json', twin_days: 'nq/hubs/twin_days.json', edge: 'nq/hubs/edge.json', news: 'nq/hubs/news.json', vol: 'nq/hubs/vol.json',
   earnings: 'nq/hubs/earnings.json', rates: 'nq/hubs/rates.json', crawler: 'nq/hubs/crawler.json', bell: 'nq/hubs/bell.json',
   plan: 'business/plan.json', brain: 'nq/hubs/brain_summary.json',
 };
@@ -173,7 +174,7 @@ const INTENTS = [
   ['gcal', (n) => !/\b(fed|fomc)\b/.test(n) && R('\\bgoogle (calendar|cal|events?|agenda|schedule)\\b|\\bgcal\\b|\\b(next|upcoming|first) (meeting|appointment|appt)s?\\b'
     + '|\\bany (meetings?|appointments?)\\b|\\b(meetings?|appointments?) (today|tomorrow|tonight|this week)\\b|\\bmy (meetings?|appointments?)\\b|\\bwhen is my (next )?(meeting|appointment)\\b').test(n)],
   ['gmail', (n) => /\bgmail\b|\bunread\b|\b(new|any) e-?mails?\b|\bmy (inbox|e-?mails?)\b|\bhow many e-?mails?\b|\bcheck (my )?e-?mail\b/.test(n)],
-  ['work', (n) => !R(ACCTW).test(n) && R('\\bshifts?\\b|\\bwhen do i (work|start work|go to work|go in to work|get off work|get off|finish work|clock in|clock out)\\b'
+  ['work', (n) => !R(ACCTW).test(n) && !/\b(replace|quit|lose|leave|find|get|got|new|better|dream) (me at )?(my |a |the |this )?(\w+ )?job\b/.test(n) && R('\\bshifts?\\b|\\bwhen do i (work|start work|go to work|go in to work|get off work|get off|finish work|clock in|clock out)\\b'
     + '|\\b(do|am) i (work|working|have work)\\b|\\bwork schedule\\b|\\bmy (next )?(work|job)( schedule| shift)?\\b|\\bwhat time (do i (start work|get off|go to work)|is my shift)\\b').test(n)],
   ['bills', (n) => /\bbills?\b|\bsubscriptions?\b|\bwhat do i owe\b|\bautopay\b|\b(rent|mortgage|car payment|phone bill|utilities) (due|is due|this month)\b/.test(n) && !/\bdollar bills?\b/.test(n)],
   ['dates', (n) => R('\\bbirthdays?\\b|\\banniversar(y|ies)\\b|\\bimportant dates\\b|\\bmy dates\\b|\\b(licen[cs]e|registration|insurance|passport|lease|inspection)\\b.*\\b(expire[sd]?|expiring|expiry|expiration|due|renew\\w*|run out|up for renewal)\\b'
@@ -432,8 +433,12 @@ export function createConnect(opts) {
   A.intermarket = async (q, n) => {
     const I = await load('intermarket');
     if (!I) return missing('intermarket', 'the cross-market hub', FILES.intermarket, ['market', 'data'], 'Cross-market & regime');
-    const w = when(I.asof), parts = [], list = arr(I.today);
-    if (/\b(vix|vxn|volatility index)\b/.test(n) && rowOf(list, /^VIX$/i)) parts.push(`${rowLine(rowOf(list, /^VIX$/i))} (${txt(rowOf(list, /^VIX$/i).why, 80)}).`);
+    const w = when(I.asof), parts = [], list = arr(I.today).slice();
+    { // one VIX: the newest close of the two files, with its date
+      const V = await load('vol'), v = arr(obj(obj(V).latest).vix), k = list.findIndex((r) => /^VIX$/i.test(String(obj(r).k))), d0 = String(I.asof || '').slice(0, 10);
+      if (k >= 0) { if (num(v[1]) != null && String(v[0]) >= d0) list[k] = { ...list[k], v: `${n2(v[1])} (close of ${dname(v[0], today())})`, why: '' }; else list[k] = { ...list[k], v: `${list[k].v} (${dname(d0, today())})` }; }
+    }
+    if (/\b(vix|vxn|volatility index)\b/.test(n) && rowOf(list, /^VIX$/i)) parts.push(`${rowLine(rowOf(list, /^VIX$/i))}${rowOf(list, /^VIX$/i).why ? ` (${txt(rowOf(list, /^VIX$/i).why, 80)})` : ''}.`);
     if (/\b(nq (vs|versus|and|against) es|es (vs|versus|and) nq|smt)\b/.test(n)) [rowOf(list, /^NQ vs ES$/i), rowOf(list, /^SMT/i)].filter(Boolean).forEach((r) => parts.push(rowLine(r) + '.'));
     parts.push(txt(I.headline, 380) || 'The cross-market file has no headline.');
     if (!parts.some((p) => /^VIX/.test(p)) && rowOf(list, /^VIX$/i)) parts.push(rowLine(rowOf(list, /^VIX$/i)) + '.');
@@ -789,6 +794,7 @@ export function createConnect(opts) {
     if (due.length) parts.push(`Bills due ${/\bthis month\b/.test(n) ? 'by the end of the month' : 'in the next 7 days'}: ${due.slice(0, 6).map(one).join(', ')}: ${usd(Math.round(sum * 100) / 100)} in all.`);
     else { const nx = rows.find((r) => r.in >= 0); parts.push(`Nothing due ${/\bthis month\b/.test(n) ? 'for the rest of the month' : 'in the next 7 days'}.${nx ? ` Next: ${one(nx)}, ${relDays(nx.due, t)}.` : ''}`); }
     if (late.length) parts.push(`Overdue: ${late.slice(0, 3).map((r) => `${r.b.name} (${md(r.due)})`).join(', ')}.`);
+    if (/\b(should i|or wait|wait to pay|pay .*(today|now))\b/.test(n)) { const by = due.filter((r) => !r.b.autopay)[0]; parts.unshift(late.length ? 'Pay the overdue one first.' : by ? `Pay ${by.b.name} by ${dname(by.due, t)}; the rest can wait for their own day.` : 'You can wait: nothing you pay by hand is due in that time.'); }
     parts.push(`Every month: about ${usd(Math.round(per))} across ${plural(bills.length, 'bill')}.`);
     return reply('bills', parts.join(' '), pFrom(P), ['bills'], true);
   };
@@ -874,7 +880,11 @@ export function createConnect(opts) {
     if (age > 3600) text += ` (Saved ${ago(age)} on this phone: open Personal, then Google, for a fresh copy.)`;
     return reply('gcal', text, gFrom(G), ['google', 'planner'], true);
   };
-  A.gmail = async () => {
+  A.gmail = async (q, n) => {
+    const m = await gmail(); if (!/ (calendar|meetings?|appointments?) /.test(n)) return m;      // "my emails and my calendar": both halves
+    const c = await A.gcal(q, n); return { ...m, text: `${m.text} ${c.text}`, say: sayOf(`${m.text} ${c.text}`), from: txt(`${m.from}; ${c.from}`, 220), ...(m.nodata && c.nodata ? { nodata: true } : { nodata: undefined }) };
+  };
+  const gmail = async () => {
     const c = obj(sjson(KEYS.gCounts)), at = num(c.at), nowMs = now();
     if (num(c.unread) == null || at == null || at > nowMs + 60e3) return reply('gmail', `Gmail is not connected on this phone. ${G_HOW}`, 'Your Gmail count (saved on this phone) · not connected', ['google'], true, { nodata: true });
     return reply('gmail', `Gmail: ${plural(c.unread, 'unread email')} when it was last counted, ${stamp(at, nowMs)} (${ago((nowMs - at) / 1000)}). Open Personal, then Google, for the newest.`,

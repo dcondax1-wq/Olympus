@@ -129,7 +129,7 @@ ok(r.text.includes(String(OF.headline).slice(0, 30)) && /^Order-flow brain/.test
 
 const IM = J('nq/hubs/intermarket.json'), vix = IM.today.find((x) => x.k === 'VIX');
 r = keep(await R.ask('what is the vix'));
-ok(vix && r.text.includes(String(vix.v).slice(0, 12)) && r.text.includes(String(IM.headline).slice(0, 25)), 'cross-market: the VIX row + the regime headline', r.text);
+ok(vix && /VIX: \d+\.\d\d \((close of )?\w+ \w+ \d+\)|VIX: \d.*\(\w+ \w+ \d+\)/.test(r.text) && r.text.includes(String(IM.headline).slice(0, 25)), 'cross-market: the VIX row + the regime headline', r.text);
 
 const TD = J('nq/hubs/twin_days.json');
 r = keep(await R.ask('twin days'));

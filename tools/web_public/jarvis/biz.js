@@ -28,7 +28,7 @@
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_biz.mjs runs it in node.
 
 export const FILES = {
-  payday: '../business/payday.json', steps: '../hub/steps.json', decisions: '../business/decisions.json', news: '../nq/news_week.json',
+  payday: '../business/payday.json', goals: '../business/goals.json', steps: '../hub/steps.json', decisions: '../business/decisions.json', news: '../nq/news_week.json',
   events: '../pythia/events.json', status: '../status_feed.json', dash: '../business/dash.json', playbook: '../agency/expert/playbook.json',
 };
 // the Market Brain hubs (brain-page 2026-12-02, nq/market.html): nq/hubs/index.json + one small file per hub
@@ -135,6 +135,7 @@ function store(deps) { return deps && deps.storage !== undefined ? deps.storage 
 function keep(deps, name, j) { const s = store(deps); if (!s) return; try { s.setItem(PREFIX + name, JSON.stringify({ at: Date.now(), j })); } catch (_) { /* full / private */ } }
 function kept(deps, name) { const s = store(deps); if (!s) return null; try { const o = JSON.parse(s.getItem(PREFIX + name) || 'null'); return isObj(o) && o.j ? o : null; } catch (_) { return null; } }
 const SLIM = {
+  goals: (j) => ({ date: j.updated, hold: arr(j.ladder).filter((x) => isObj(x) && x.when === 'on hold').map((x) => x.id), pay1: txt((arr(j.ladder).find((x) => isObj(x) && x.id === 'pay1') || {}).detail, 400) }),
   payday: (j) => ({ date: j.date, what: txt(j.what, 160), markets: j.markets, rows: j.rows }),
   steps: (j) => ({ updated: j.updated, items: arr(j.items).slice(0, 12).map((i) => ({ id: i.id, n: i.n, title: txt(i.title, 90), what: txt(i.what, 200), where: txt(i.where, 20), optional: !!i.optional, copy: txt(i.copy, 60) })) }),
   decisions: (j) => ({ updated: j.updated, items: arr(j.items).filter(isObj).slice(0, 24).map((i) => ({ id: i.id, status: txt(i.status, 10), question: txt(i.question, 160), recommend: txt(i.recommend, 10), why: txt(i.recommend_why, 160), usd_month: num(i.usd_month) })) }),
@@ -266,7 +267,7 @@ export function fundedLine(a, feed) {
 const A = {};
 A.accounts = async (deps, nowD) => {
   const L = await freshLive(deps), list = accountsOf(L);
-  if (!list.length) return { text: 'I have no account numbers from the PC yet. When the PC is on it reports every 15 minutes.', src: liveSrc(L, +nowD) };
+  if (!list.length) return { text: L ? 'I have no account numbers from the PC yet. When the PC is on it reports every 15 minutes.' : 'I have no account numbers from the PC yet: the file did not load here (no signal, or the PC never reported). I will not guess.', src: liveSrc(L, +nowD) };
   const tot = list.reduce((s, a) => s + (a.today || 0), 0), funded = list.filter((a) => a.stage === 'funded').length;
   const head = `${plural(list.length, 'account')} (${funded} funded, ${list.length - funded} in eval). Today ${usd(tot, true)} in total.`;
   const rows = list.map((a) => (a.stage === 'funded' && fundedLine(a)) || `${a.name}: ${usd(a.balance)}, today ${usd(a.today || 0, true)}, ${usd(a.room)} room left${a.toTarget != null ? `, ${usd(a.toTarget)} to pass` : ', funded'}.`);
@@ -338,8 +339,9 @@ A.payout = async (deps, nowD) => {
   const list = PAY_KEYS.map(([k, nm]) => [k, nm, H2[k]]).filter((x) => isObj(x[2]) && x[2].first_pay_med).sort((a, b) => String(a[2].first_pay_med).localeCompare(String(b[2].first_pay_med)));
   if (!list.length) return { text: 'The payout plan has no dates yet.', src: srcLine('business/payday.json', f, +nowD) };
   const [, n0, r0] = list[0];
-  const head = `First payout most likely ${n0}: about ${usd(r0.first_pay_usd)} around ${dayText(r0.first_pay_med, et.ymd)} (could be as early as ${dayText(r0.first_pay_p10, et.ymd)}; ${Math.round(num(r0.p_by_dec31) || 0)}% chance by Dec 31).`;
-  const more = list.slice(1).map(([, nm, r]) => `${nm}: about ${usd(r.first_pay_usd)} around ${dayText(r.first_pay_med, et.ymd)}.`);
+  const G = await getFile('goals', deps).catch(() => null), g = G && isObj(G.j) ? G.j : null, hold = !!g && arr(g.hold).includes('pay1');      // trading on hold: the old plan's dates are not dates any more
+  const head = hold ? `No payout date while trading is on hold. ${g.pay1}` : `First payout most likely ${n0}: about ${usd(r0.first_pay_usd)} around ${dayText(r0.first_pay_med, et.ymd)} (could be as early as ${dayText(r0.first_pay_p10, et.ymd)}; ${Math.round(num(r0.p_by_dec31) || 0)}% chance by Dec 31).`;
+  const more = hold ? [] : list.slice(1).map(([, nm, r]) => `${nm}: about ${usd(r.first_pay_usd)} around ${dayText(r.first_pay_med, et.ymd)}.`);
   const L = await freshLive(deps), fund = accountsOf(L).filter((x) => x.stage === 'funded'), now = [];
   for (const x of fund) {                                             // the live numbers first, in MFFU terms (QA 2026-11-21)
     const v = fundedView(x); if (!v) continue;
@@ -636,7 +638,7 @@ A.inactive = async (deps, nowD) => {
 // which account next: the closest to passing, the closest to a payout, the next entry window
 A.next = async (deps, nowD) => {
   const L = await freshLive(deps), list = accountsOf(L), lines = [];
-  if (!list.length) return { text: 'I have no account numbers from the PC yet.', src: liveSrc(L, +nowD) };
+  if (!list.length) return { text: L ? 'I have no account numbers from the PC yet.' : 'I have no account numbers from the PC yet: the file did not load here (no signal, or the PC never reported). I will not guess.', src: liveSrc(L, +nowD) };
   const ev = list.filter((a) => a.stage === 'eval' && a.toTarget != null).sort((a, b) => a.toTarget - b.toTarget);
   if (ev.length) lines.push(`Closest to passing: ${ev[0].name} (${usd(ev[0].toTarget)} to go)${ev.length > 1 ? `; then ${ev.slice(1).map((a) => `${a.name} (${usd(a.toTarget)})`).join(', ')}` : ''}.`);
   for (const a of list.filter((x) => x.stage === 'funded')) { const v = fundedView(a); if (v) lines.push(`Closest to a payout: ${a.name}, ${usd(v.toEarly)} to the earliest (+${usd(v.early)}), ${usd(v.toGoal)} to the full ${usd(v.goalPay)}.`); }
