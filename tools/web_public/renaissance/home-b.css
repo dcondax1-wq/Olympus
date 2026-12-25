@@ -96,7 +96,7 @@ html.wb-up[data-scheme="light"] .wb-dots button::after { background: var(--hs-in
 .wb-res { flex: 1; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 var(--hs-gut) 40vh; }
 .wb-res p { padding: 24px 0; color: var(--hs-ink2); }
 @media (prefers-reduced-motion: reduce) { .wb-pic > video { display: none; } }
-@media (max-height: 700px) { .wb-low .hs-sub { min-height: 0; } .wb-low .hs-num { font-size: 52px; } }
+@media (max-height: 700px) { .wb-pic::after { inset: 40% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.72) 26%, rgba(0,0,0,.9) 74%, #000); } .wb-low .hs-sub { min-height: 0; } .wb-low .hs-num { font-size: 52px; } }
 html.wb-up .is-here .wb-sheet { border-radius: 0; }
 .wb .wb-find-box input:focus-visible { outline: 0; }
 html:not(.wb-up) .wb-dots button[data-due]:not([data-due="bad"])::before { background: #FFB15C; }
