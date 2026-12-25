@@ -11,7 +11,7 @@ date: "2026-12-23"
 # Data hub: Day plan
 
 > [!info] Headline
-> Wed 23 Dec NY: expect a ~491-pt day ($982/MNQ): 64% the overnight high gets taken, 66% the low, gap fill 73%; which side goes first and trend-vs-rotation have no edge (coin flip).
+> Latest data is 2026-12-23 (no newer bars here). Wed 23 Dec NY: expect a ~491-pt day ($982/MNQ): 64% the overnight high gets taken, 66% the low, gap fill 73%; which side goes first and trend-vs-rotation have no edge (coin flip).
 
 > [!success] Proven: 5180 of 7503 right (69%)
 > walk-forward out-of-sample (monthly refit) 2022-11..2026-11, the 11 pieces with edge: yes/no calls right 69% vs 60% for always-the-usual-answer; 6 of 17 pieces show no edge and are labelled so

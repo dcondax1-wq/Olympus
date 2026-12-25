@@ -374,11 +374,11 @@
   "gauge-score": {
    "id": "gauge-score",
    "first": "2026-12-20",
-   "d": "2026-12-23",
+   "d": "2026-12-24",
    "k": "trading",
    "src": "RISK GAUGE",
-   "t": "The risk gauge reads 93 of 100: risk-on (VIX term ratio 0.82).",
-   "v": "93"
+   "t": "The risk gauge reads 100 of 100: risk-on (VIX term ratio 0.79).",
+   "v": "100"
   },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
