@@ -1,8 +1,8 @@
 # v-brain-a: the giant brain that looks like a person
 
 A full-screen picture of a calm human head and shoulders made of about 275,000 points of light, half see-through, with a real folded brain
-inside. The brain's 12 parts are the 12 things we study. Every finding is a neuron (white = in use, violet = known elsewhere, pulsing blue = waiting
-for data, dim violet = tested and dropped). It makes no money by itself: it shows at a glance what we may trust, and what is only an idea.
+inside. The brain's 12 parts are the 12 things we study. Every finding is a neuron (white = kept, violet = known elsewhere, pulsing blue = waiting
+for data, dim violet = tested and dropped). It makes no money by itself: it shows at a glance what we may trust and what is only an idea. No trade in it pays by itself yet, and the first screen says so.
 
 - Open `index.html` (works from a server or as a file; no network, no library). `brain.json` is the captain's file; after replacing it run `python build/data.py <KNOWLEDGE.json>`.
 - Touch and move: the eyes, then the head follow the finger. Tap a part: the camera flies in, three best claims. One tap goes back.

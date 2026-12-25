@@ -5,8 +5,8 @@
 const $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), show = (e, on) => { e.classList.toggle('on', on); e.classList.toggle('off', !on); }, qs = new URLSearchParams(location.search);
 let data = window.KNOWN; if (location.protocol.startsWith('http')) try { const r = await fetch('brain.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j.regions && j.regions.length) data = j; } } catch (e) { /* the copy is fine */ }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let V = null; try { await unpackShape(); V = makeView($('c'), data, { still: calm, keep: qs.has('keep') }); } catch (e) { console.error(e); }
-const R = {}; data.regions.forEach((r) => { R[r.id] = r; }); const WORD = { A: 'Proven', B: 'Likely', C: 'Idea', D: 'False' }, KINDS = [['kept', 'in use'], ['known', 'known elsewhere'], ['waiting', 'waiting for data'], ['rejected', 'tested, dropped']];
-const total = data.regions.reduce((a, r) => a + r.count, 0), used = data.regions.reduce((a, r) => a + (r.status.kept || 0), 0); $('sum').textContent = `${total} things about the market, ${used} in use`;
+const R = {}; data.regions.forEach((r) => { R[r.id] = r; }); const WORD = { A: 'Proven', B: 'Likely', C: 'Idea', D: 'False' }, KINDS = [['kept', 'kept'], ['known', 'known elsewhere'], ['waiting', 'waiting for data'], ['rejected', 'tested, dropped']];
+const total = data.regions.reduce((a, r) => a + r.count, 0), used = data.regions.reduce((a, r) => a + (r.status.kept || 0), 0); $('sum').textContent = `${total} things about the market, ${used} kept`;
 if (!V) { $('c').remove(); $('tip').hidden = true; }
 const g = (x) => `<span class="g g-${x}">${WORD[x] || ''}</span>`;
 
@@ -14,7 +14,7 @@ const g = (x) => `<span class="g g-${x}">${WORD[x] || ''}</span>`;
 let at = 'rest', from = null;
 function open(id, side) {
   const r = R[id]; if (!r) return; at = 'part'; from = document.activeElement; const n = KINDS.filter(([k]) => r.status[k]).map(([k, w]) => `<li><i class="dot d-${k}"></i><span><b>${r.status[k]}</b> ${w}</span></li>`).join('');
-  $('part').innerHTML = `<h2>${esc(r.name)}</h2><p class="line">${esc(r.line)}</p><ul class="tally">${n}</ul><ul class="best">${r.best.slice(0, 3).map((b) => `<li><p class="c">${g(b.grade)}. ${esc(b.claim.replace(/\.$/, ''))}</p><p class="s">${esc(String(b.so_what).replace(/\.$/, ''))}</p></li>`).join('')}</ul>`; $('part').scrollTop = 0;
+  $('part').innerHTML = `<h2>${esc(r.name)}</h2><p class="line">${esc(r.line)}</p><ul class="tally">${n}</ul><ul class="best">${r.best.slice(0, 3).map((b) => { const t = [b.claim, String(b.so_what || '')].map((x) => esc(x.replace(/\.$/, ''))); if (b.grade === 'A' && t[1]) t.reverse(); /* proven: what it means first, then the number */ return `<li><p class="c">${g(b.grade)}. ${t[0]}</p><p class="s">${t[1]}</p></li>`; }).join('')}</ul>`; $('part').scrollTop = 0;
   for (const e of ['head', 'foot', 'tip', 'all']) show($(e), false); show($('veil'), false); show($('part'), true); show($('back'), true); if (V) { V.open(V.IDS.indexOf(id), side); wake(); } $('back').focus({ preventScroll: true });
 }
 function rest() { at = 'rest'; clearTimeout(tm); run++; for (const e of ['part', 'back', 'all', 'talk', 'veil']) show($(e), false); for (const e of ['head', 'foot', 'tip']) show($(e), true); if (V) { V.close(); V.S.wantThink = 0; V.S.wantAct.fill(0); V.S.go = [-9, -9, 0, 0]; wake(); } if (from && from.isConnected && from !== document.body) from.focus({ preventScroll: true }); from = null; }
@@ -28,7 +28,7 @@ $('all').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) open(
 
 /* ---- one question, from data to decision. Each part answers with its own best claim; the end is counted, never made up */
 const Q = 'NQ just broke yesterday’s low. Buy it?', ASK = { data: 'What do we see?', tape: 'Who is hitting whom?', book: 'Who is waiting?', levels: 'Whose stops were there?', cross: 'Do the others agree?', options: 'Who is forced to trade?', clock: 'Is this the hour?', news: 'Is something due?', memory: 'Have we tried this?', mind: 'How sure are we?', risk: 'What may we lose?', fills: 'What does it cost?' };
-const W = window.WALK || {}; let tm = 0, run = 0; const ORDER = V ? V.ORDER : Object.keys(ASK); $('q').textContent = Q; $('bar').innerHTML = ORDER.map(() => '<li></li>').join('');
+const W = data.walk || {}; let tm = 0, run = 0; const ORDER = V ? V.ORDER : Object.keys(ASK); $('q').textContent = Q; $('bar').innerHTML = ORDER.map(() => '<li></li>').join('');
 const say = (h, a) => { const n = $('now'), put = () => { n.firstElementChild.innerHTML = `<h2>${esc(h)}</h2><p class="a">${a}</p>`; n.classList.remove('sw'); }; if (calm || !n.firstElementChild.innerHTML) put(); else { n.classList.add('sw'); setTimeout(put, 240); } };
 function think() {
   at = 'think'; from = $('think'); const me = ++run; for (const e of ['head', 'foot', 'tip']) show($(e), false); show($('talk'), true); show($('veil'), true); $('stop').textContent = 'Stop'; $('now').firstElementChild.innerHTML = ''; [...$('bar').children].forEach((x) => x.classList.remove('y')); $('stop').focus({ preventScroll: true });
