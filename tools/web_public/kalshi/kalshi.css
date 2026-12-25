@@ -1119,3 +1119,10 @@ main > a.olyback { display: flex; align-items: center; min-height: 44px; margin-
 /* 2026-12-24 (t-bots): the long reads fold */
 .kh-d > summary { min-height: 48px; padding: 13px 0; font: 600 16px/1.35 var(--fb); color: var(--txt); cursor: pointer; }
 .kh-d > summary:active { opacity: .7; } .kh-d > summary:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+/* 2026-12-24 (t-bots): each check box is a 44 x 44 tap area around a 22 px box */
+.kgo-l label { align-items: center; gap: 4px; padding: 4px 0; }
+.kgo-l input { appearance: none; -webkit-appearance: none; width: 44px; height: 44px; flex: 0 0 44px; margin: 0 0 0 -11px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.kgo-l input::before { content: ""; width: 22px; height: 22px; box-sizing: border-box; border-radius: 6px; border: 2px solid var(--mut); background: none center / 14px no-repeat; }
+.kgo-l input:checked::before { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.kgo-l input:active::before { transform: scale(.92); } .kgo-l input:disabled { cursor: default; } .kgo-l input:disabled::before { opacity: .65; }
+.kgo-l input:focus-visible { outline: 2px solid var(--c); outline-offset: -6px; border-radius: 12px; }
