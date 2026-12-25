@@ -180,7 +180,8 @@ const mk = (vault) => {
   out.e2 = await J.ask('yes');
   out.e_puts2 = puts.slice(seeded).map((p) => ({ path: p.path, text: p.text, old: p.old }));
   llm.groq.push(groqCall('obsidian_append_note', { target: 'note', title: 'Gym', text: 'Felt strong today' }));
-  out.e3 = await J.ask('add to my gym log that I felt strong today');
+  out.e3k = await J.ask('add to my gym log that I felt strong today');      // his own words: kept on the phone until he says "send it" (12-25)
+  out.e3 = await J.ask('send it');
   out.e4 = await J.ask('no');
   out.e_puts3 = puts.length - seeded;
   // f. weather through the tool
@@ -304,7 +305,7 @@ def checks(O):
     ep = O["e_puts2"]
     check("e. 'yes' writes one new file OLYMPUS/Notes/Leg day.md (title + the plan); a second write answered 'no' writes nothing",
           len(ep) == 1 and ep[0]["path"] == "OLYMPUS/Notes/Leg day.md" and ep[0]["old"] is None and ep[0]["text"] == "# Leg day\n\n## Leg day\n- Squat 5x5\n- RDL 3x8\n"
-          and O["e2"]["text"].startswith("Saved to OLYMPUS/Notes/Leg day.md") and O["e3"]["text"].startswith("Save this to Gym.md?") and O["e4"]["text"] == "Not saved." and O["e_puts3"] == 1,
+          and O["e2"]["text"].startswith("Saved to OLYMPUS/Notes/Leg day.md") and O["e3k"]["intent"] == "kept_private" and O["e3"]["text"].startswith("Save this to Gym.md?") and O["e4"]["text"] == "Not saved." and O["e_puts3"] == 1,
           (ep, O["e2"], O["e3"], O["e4"]))
     fr = O["f_req"]
     tool_msg = [m for m in (fr[1]["messages"] if len(fr) > 1 else []) if m.get("role") == "tool"]

@@ -542,7 +542,7 @@ const PRIV_RX = [
   /(?:\+?\d{1,2}[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]?\d{4}\b|\+\d[\d .-]{8,}\d|\b\d{10}\b|\b(?:my|his|her|their|\w+'s) (?:phone|cell|number|address|e-?mail)\b/i,
   /[^\s@<>]+@[^\s@<>]+\.\w{2,}/, /\b\d{1,5} (?:[NSEW]\.? )?(?:[A-Za-z]+ ){1,3}(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|apt)\b/i,
 ];
-const NOT_PRIV_RX = /\b(?:t-?bills?|treasury (?:bills?|notes?)|(?:10|2|5|30)[- ]year notes?|tax bill|senate bill)\b/ig;
+const NOT_PRIV_RX = /\b(?:t-?bills?|treasury (?:bills?|notes?)|(?:10|2|5|30)[- ]year notes?|tax bill|senate bill|\d+ (?:dollar|buck) bill|(?:restaurant|dinner|bar) bill|owe in tips?)\b/ig;
 export function looksPrivate(text) { const x = String(text == null ? '' : text).slice(0, 2000).replace(/[\u2018\u2019]/g, "'").replace(NOT_PRIV_RX, ' '); return !!x.trim() && PRIV_RX.some((rx) => rx.test(x)); }
 /* staysHere(text): the AI hears what he asks, never what he tells. A question or a request may go; a statement stays on this phone unless every word
    in it is on the short general list below (an allow list: a word nobody thought of = it stays). A statement in front of or behind a question counts too. */
@@ -569,6 +569,7 @@ function clauseStays(c0) {
   // a question may hide a statement: "should i tell her i spent the 900", "is 40mg of it too much for me"
   if (ask && self && /\d ?(?:mg|mcg|ml|lbs?|pounds|kg)\b/i.test(c)) return true;
   if (ask) { const h = /^(?!.*\b(?:do|did|does|have|am|was|if|had|should|can|could|would|will) (?:i|he|she|they|we) (?:just |already |never |really |still )?(?:am|have|had|got|did|owe|lost|was|\w{3,}ed)\b).{6,}?\b((?:i|he|she|they|we) (?:just |already |never |really |still )?(?:am|was|have|had|got|did|owe|spent|lost|told|took|missed|lied|left|quit|slept|drank|stole|hit|broke|bought|sold|\w{3,}ed)\b.*)$/i.exec(c); if (h && clauseStays(h[1])) return true; }
+  if (/^if (?:i|we|you) (?:tip|buy|sell|save|invest|put|risk|make|win|lose|add|split|charge|start|had)\b/i.test(c) && !close && !newWords(c.replace(/\b(?:tip|dollars?|bucks?|bill|percent)\b|\$?\d[\d.,]*%?/gi, ' ')).length) return false;      // "if i tip 15 percent on 2300": a sum, not his day
   if (ask) return close && num;                                                                 // a question may go; one with his people or his health and a figure in it stays
   const m = ASK_MID.exec(c); if (m) return clauseStays(c.slice(0, m.index)) || clauseStays(c.slice(m.index + 1));
   if (close) return true;
@@ -583,6 +584,7 @@ function clauseStays(c0) {
 }
 export function staysHere(text) {
   const x = bareOf(String(text == null ? '' : text).slice(0, 2000)).replace(/[\u2018\u2019]/g, "'").trim(); if (!x) return false; if (looksPrivate(x)) return true;
+  if (/^[^.!?;\n]{1,60}\?$/.test(x) && !TELLS.test(x) && !CLOSE_TO_HIM.test(x) && !SIDEWAYS.test(x)) return false;      // "and 2022?": a short question about nobody
   return x.split(/(?:[.!?;\n]+(?=\s|$)|,\s+|\s+[-\u2013\u2014]+\s+|\s+(?:and|but|so|because|cuz|bc)\s+(?=(?:i|im|i'm|my|we|he|she|they)\b))/i).some(clauseStays);
 }
 /* redact(text) -> { text, what }: a question that may go still loses an address, a phone or mail, a card / bank / SSN-like number, a password, and the
@@ -2133,7 +2135,7 @@ export function createBrain(opts) {
     if (cutQ.what.length) { const r = await smartAnswer(cutQ.text, V, fallback, voice, chat), l = cutLine(cutQ.what); return r && r.smart ? { ...r, text: `${r.text}\n${l}`, speak: `${r.speak || ''} ${l}`.trim() } : r; }
     lastPlan = V && V.plan ? { ev: V.plan.ev, tasks: V.plan.tasks, projects: V.plan.projects } : lastPlan;
     if (text !== heldPrivate && staysHere(text)) {                                 // his private words: the local answer, or his word first
-      if (fallback && fallback.text && !/^(fallback|chat)$/.test(fallback.intent || '')) return { ...fallback, private: true };
+      if (fallback && fallback.text && !/^(fallback|chat|assistant_offline|unknown)$/.test(fallback.intent || '')) return { ...fallback, private: true };
       heldPrivate = text; return { text: KEPT, speak: 'That looks private, so I kept it here. Say send it, to ask the A.I.', intent: 'kept_private', private: true };
     }
     if (agent && agent.active) return agentAnswer(text, fallback, voice, chat);
