@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Five new dashboard intros</title>
+<!-- PREVIEW ONLY (team-1225, lane t-intros): wired nowhere. Tap a card = the film full screen, one time, then back here. -->
+<style>
+:root{color-scheme:dark;--bg:#000;--tx:#F2F5FA;--mu:#A3AEC0;--ln:#232A36;--ice:#8CC8FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.45 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 32px);max-width:1080px;margin:0 auto}
+h1{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0 0 20px;color:var(--mu)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.card{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center;width:100%;padding:10px;text-align:left;color:inherit;font:inherit;background:#07090D;border:1px solid var(--ln);border-radius:20px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.7,.2,1),border-color .16s}
+.card:active{transform:scale(.98);border-color:var(--ice)}
+.card:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.card img{display:block;width:104px;aspect-ratio:1080/2348;max-height:176px;object-fit:cover;border-radius:12px;background:#000}
+.card b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.card span{display:block;margin-top:4px;color:var(--mu);font-size:15px}
+.card i{display:block;margin-top:8px;font-style:normal;font-size:13px;color:var(--ice);font-variant-numeric:tabular-nums}
+@media (min-width:760px){ul{grid-template-columns:1fr 1fr}}
+#stage{position:fixed;inset:0;z-index:9;background:#000;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+#stage.on{opacity:1;visibility:visible;transition:opacity .12s}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+@media (min-aspect-ratio:3/4){#stage video{object-fit:contain}}
+@media (prefers-reduced-motion:reduce){.card,#stage{transition:none}}
+</style>
+</head>
+<body>
+<h1>Five new dashboard intros</h1>
+<p class="lead">Tap one to see it full screen. Nothing here is live yet.</p>
+<ul id="list"></ul>
+<div id="stage" aria-hidden="true"><video playsinline muted preload="none"></video></div>
+<script>
+var F = [
+  ['trading', 'Trading', 'A light runs one real NQ session through a field of black glass. The camera climbs, and the path is the chart.', '4.4 s'],
+  ['data', 'Data', 'A storm of light falls into order: one thread for each real NQ session.', '4.4 s'],
+  ['jarvis', 'JARVIS', 'Six machined rings turn round a sleeping core, lock one by one, and he wakes.', '4.5 s'],
+  ['planner', 'Planner', 'First light from orbit. The horizon levels out and the 24 hours of the day come on along it.', '4.6 s'],
+  ['money', 'Money', 'A struck platinum coin turns, stands, and one light crosses the engraving.', '4.4 s']];
+var list = document.getElementById('list'), stage = document.getElementById('stage'), v = stage.firstChild, from = null;
+F.forEach(function (f) {
+  var li = document.createElement('li'), b = document.createElement('button'), im = new Image(), t = document.createElement('div');
+  b.className = 'card'; b.type = 'button'; b.dataset.film = f[0]; im.src = f[0] + '.webp'; im.alt = ''; im.width = 390; im.height = 848;
+  [['b', f[1]], ['span', f[2]], ['i', f[3]]].forEach(function (x) { var e = document.createElement(x[0]); e.textContent = x[1]; t.appendChild(e); });
+  b.append(im, t); b.onclick = function () { play(f[0], b); }; li.appendChild(b); list.appendChild(li);
+});
+function play(n, b) { from = b; v.src = n + '.mp4'; v.currentTime = 0; stage.classList.add('on'); stage.setAttribute('aria-hidden', 'false'); var p = v.play(); if (p) p.catch(end); }
+function end() { stage.classList.remove('on'); stage.setAttribute('aria-hidden', 'true'); v.pause(); if (from) from.focus({ preventScroll: true }); }
+v.onended = end; v.onerror = end; stage.onclick = end; addEventListener('keydown', function (e) { if (e.key === 'Escape') end(); });
+</script>
+</body>
+</html>
