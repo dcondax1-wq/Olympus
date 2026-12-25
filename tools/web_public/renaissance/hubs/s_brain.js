@@ -18,7 +18,7 @@ const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8
 const ARMNAME = ['Research + decisions', 'Backtest trades', 'Days and weeks'];
 const RMAX = 62, RMIN = 7;
 const VCOL = { kept: 0x57e389, testing: 0x6cb8ff, rejected: 0xff5470, note: 0x8fa3b8 };
-const VWORD = { kept: 'Kept: passed the proof', testing: 'Testing: promising, still being checked', rejected: 'Rejected: failed the proof', note: 'Note: a finding or background' };
+const VWORD = { kept: 'Kept: a rule or finding we use', testing: 'Testing: promising, still being checked', rejected: 'Rejected: failed the proof', note: 'Note: a finding or background' };
 const VKICK = { kept: 'Kept finding', testing: 'Being tested', rejected: 'Rejected idea', note: 'Research note' };
 
 /** FNV-1a 32-bit, hex: the public id research_build.py gives a write-up (its file name is never published in research.json) */
@@ -48,8 +48,9 @@ const hub = {
   one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
     sheet(hub.full(data));
     const c = data.rj && data.rj.counts; if (!c) return H.int(data.keep.length) + ' linked notes hold what Olympus has learned about NQ.';
-    const n = (c.kept || 0) + (c.rejected || 0) + (c.testing || 0);
-    return 'Of ' + H.int(n) + ' trading ideas studied for NQ, ' + H.int(c.kept || 0) + ' passed the proof, ' + H.int(c.rejected || 0) + ' failed and ' + H.int(c.testing || 0) + ' are still being tested.';
+    // 'kept' also marks write-ups about tests that failed, so it is never called "passed the proof" (captain, 12-25)
+    const n = (c.kept || 0) + (c.rejected || 0) + (c.testing || 0) + (c.note || 0);
+    return H.int(n) + ' research write-ups about NQ: ' + H.int(c.rejected || 0) + ' ideas rejected, ' + H.int(c.testing || 0) + ' still being tested. The rest are rules, findings and notes.';
   },
   async data() {
     const g = await json('../kgraph.json');
