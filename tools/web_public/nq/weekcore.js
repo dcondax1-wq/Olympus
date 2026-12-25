@@ -127,8 +127,31 @@
   function clockRows(c) {
     return (c || []).map(function (k) {
       var left = num(k.left);
-      return { name: k.name, last: k.last_fill, due: k.due, left: left, lvl: k.lvl, tone: k.lvl === 'ok' || !k.lvl ? 'ok' : (left !== null && left <= 1 ? 'bad' : 'warn'), text: left === null ? 'no clock data' : plural(left, 'day') + ' left (next fill by ' + (k.due || '?') + ')' };
+      return { name: k.name, last: k.last_fill, due: k.due, left: left, hard: k.hard, lvl: k.lvl, tone: k.lvl === 'ok' || !k.lvl ? 'ok' : (left !== null && left <= 1 ? 'bad' : 'warn'), text: left === null ? 'no clock data' : plural(left, 'day') + ' left (next fill by ' + (k.due || '?') + ')' };
     });
+  }
+
+  // t-accounts 12-25: the third Rapid ('rapid3') was never bought (owner 12-07), but tools/week_review.py still lists it, so its backtest
+  // trades counted as missed. An unbought account that never traded is taken out here and the counts follow. No-op once the builder drops it.
+  function real(doc) {
+    ((doc && doc.weeks) || []).forEach(function (w) {
+      var ghost = (w.accounts || []).some(function (a) { return a.id === 'rapid3' && !a.n && !(a.trades || []).length; });
+      if (ghost) {
+        var tw = (w.twin || []).filter(function (a) { return a.id === 'rapid3'; })[0], t = w.totals || {};
+        w.accounts = w.accounts.filter(function (a) { return a.id !== 'rapid3'; });
+        w.twin = (w.twin || []).filter(function (a) { return a.id !== 'rapid3'; });
+        if (tw) {
+          t.missed = Math.max(0, (t.missed || 0) - (tw.missed || 0)); t.twin_trades = Math.max(0, (t.twin_trades || 0) - (tw.expected || 0));
+          ((w.grade && w.grade.rows) || []).forEach(function (r) {
+            if (r.k !== 'Bot = backtest' || !/ taken$/.test(r.v)) return;
+            r.v = (t.twin_trades - t.missed) + ' of ' + t.twin_trades + ' taken'; r.t = String(r.t).replace(/\d+ did not/, t.missed + ' did not');
+          });
+        }
+      }
+      var bots = (w.waiting && w.waiting.bots) || [];   // a stopped bot is not "all armed"
+      if (w.current && bots.length && !bots.some(function (b) { return b.on; })) ((w.grade && w.grade.rows) || []).forEach(function (r) { if (/^all armed/.test(r.v)) r.v = 'bots off, clocks ok'; });
+    });
+    return doc;
   }
 
   function gradeView(g) {
@@ -138,5 +161,5 @@
 
   return { rel: rel, mondayOf: mondayOf, usd: usd, r: r, tone: tone, plural: plural, age: age, pick: pick, pickerRows: pickerRows, dayDots: dayDots, hero: hero, accountLine: accountLine,
            cardTitle: cardTitle, cardWhen: cardWhen, cardPrices: cardPrices, cardTag: cardTag, twinStatus: twinStatus, rejectedEmpty: rejectedEmpty, whyBar: whyBar,
-           payoutPct: payoutPct, clockRows: clockRows, gradeView: gradeView };
+           payoutPct: payoutPct, clockRows: clockRows, real: real, gradeView: gradeView };
 });

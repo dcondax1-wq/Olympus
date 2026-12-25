@@ -19,8 +19,8 @@
   }
 
   function idea(x) {
-    const c = el('section', 'ag-card card idea');
-    const top = el('div', 'row');
+    const c = el('details', 'ag-card card mfold idea');
+    const top = el('summary');
     top.appendChild(el('h3', null, (Number.isFinite(+x.rank) ? '#' + (+x.rank) + ' ' : '') + str(x.name)));
     const v = str(x.verdict);
     top.appendChild(el('span', 'pill ' + (VERDICT[v] || 'info'), v || '?'));

@@ -137,3 +137,6 @@ body.hub .hub-scrub-b:active, body.hub .hub-back:active, body.hub .hub-nav a:act
 @media (min-width: 900px) { .hub-still { left: 40%; top: 10vh; width: 56%; height: 80vh; } }
 .hub-nogl #hubGl { display: none; }
 body.hub-nogl .hub-fallback { background: none; align-items: flex-start; padding-top: 84px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.hub-scrub-b[hidden] { display: none; }
+body.hub .hub-right { position: relative; }
+body.hub .hub-right::after { content: ""; position: absolute; inset: -9px 0; }   /* a 44 px tap on a 26 px chip */

@@ -197,3 +197,29 @@
 :root[data-theme="dark"] .ab-site-bar i.gray { background: #8D93A6; }
 :root[data-theme="dark"] .ab-never { background: #142A1F; color: #8EDCB3; }
 :root[data-theme="dark"] .ab-ready { background: #2A1F14; border-color: #5C3D1F; color: #F0C49C; }
+
+/* ---------- t-agency 12-25: the one first card, the folds, and a press you can feel (no motion: a colour step, instant) ---------- */
+.ab-first { display: grid; gap: 12px; }
+.ab-first-h { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
+.ab-first-p { margin: 0; font-size: 15px; line-height: 22px; color: var(--muted); }
+.ab-first-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ab-shop { display: grid; gap: 6px; min-height: 44px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); text-decoration: none; text-align: center; }
+.ab-shop img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; background: var(--surface2); }
+.ab-first-go { width: 100%; min-height: 50px; text-decoration: none; }
+.ab-first .ab-note { margin: 0; }
+.ab-fold { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.ab-fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; min-height: 64px; padding: 10px 16px; border-radius: 16px; -webkit-tap-highlight-color: transparent; }
+.ab-fold > summary::-webkit-details-marker { display: none; }
+.ab-fold > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 9px; height: 9px; justify-self: center; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+.ab-fold[open] > summary::after { transform: rotate(-135deg); }
+.ab-fold-t { font-size: 16px; line-height: 22px; font-weight: 600; }
+.ab-fold-c { font-size: 13px; line-height: 18px; color: var(--muted); }
+.ab-fold > :not(summary) { margin: 0 12px 12px; }
+.ab-fold > .m-card { box-shadow: none; border: 0; padding: 4px; }
+.ab-fold > .m-grid2 { gap: 20px; }
+.ab-fold > .m-grid2 > .m-card { box-shadow: none; border: 0; padding: 4px; }
+.ab-shop:active, .ab-btn:active, .m-chip:active { opacity: .7; }
+.ab-fold > summary:active, .ab-page .m-subnav a:active { background: var(--surface2); }
+.ab-fold > summary:focus-visible, .ab-shop:focus-visible { outline: 2px solid var(--accent-ink, #4c43c4); outline-offset: 2px; }
+@media (min-width: 900px) { .ab-first { grid-template-columns: minmax(0, 1fr); } .ab-shop img { aspect-ratio: 16 / 10; } .ab-first-go { width: auto; justify-self: start; } }
+.ab-page .m-pill, .ab-page .m-who { font-size: 13px; }

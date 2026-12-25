@@ -27,6 +27,7 @@
   ol.fix { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; }
   .warn { border-color: var(--oly-th-a3, #7c4616); }
 </style>
+<link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -51,17 +52,17 @@
     </ul>
   </section>
 
-  <section class="ag-card card" aria-labelledby="s2H">
-    <div class="row2"><h2 id="s2H">2. One long password per account</h2><span class="pill" data-count="s2">0 of 2</span></div>
+  <details class="ag-card card mfold" aria-labelledby="s2H">
+    <summary><h2 id="s2H">2. One long password per account</h2><span class="pill" data-count="s2">0 of 2</span></summary>
     <ul class="steps">
       <li><label class="chk"><input type="checkbox" data-k="pw.unique"><span>Let the manager make a new 20+ character password for each account below</span></label></li>
       <li><label class="chk"><input type="checkbox" data-k="pw.noreuse"><span>No password is used twice anywhere</span></label></li>
       <li class="how">If one site leaks, the others stay safe.</li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="s3H">
-    <div class="row2"><h2 id="s3H">3. 2-step login, in this order</h2><span class="pill" data-count="s3">0 of 7</span></div>
+  <details class="ag-card card mfold" aria-labelledby="s3H">
+    <summary><h2 id="s3H">3. 2-step login, in this order</h2><span class="pill" data-count="s3">0 of 7</span></summary>
     <p class="note">Use an authenticator app (free: Google Authenticator, Microsoft Authenticator or Bitwarden Authenticator). Text-message codes only where the site has nothing better.</p>
     <ul class="steps">
       <li><label class="chk"><input type="checkbox" data-k="2fa.email"><span>Email first: it can reset every other account</span></label></li>
@@ -72,34 +73,34 @@
       <li><label class="chk"><input type="checkbox" data-k="2fa.github"><span>GitHub (the bot's code)</span></label></li>
       <li><label class="chk"><input type="checkbox" data-k="2fa.apple"><span>Apple ID</span></label></li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="s4H">
-    <div class="row2"><h2 id="s4H">4. Recovery codes, offline</h2><span class="pill" data-count="s4">0 of 1</span></div>
+  <details class="ag-card card mfold" aria-labelledby="s4H">
+    <summary><h2 id="s4H">4. Recovery codes, offline</h2><span class="pill" data-count="s4">0 of 1</span></summary>
     <ul class="steps">
       <li><label class="chk"><input type="checkbox" data-k="rec.offline"><span>Print or write down each site's backup codes and keep them at home</span></label></li>
       <li class="how">Not in photos, not in email, not in notes on the phone. They get you back in if you lose the phone.</li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="s5H">
-    <div class="row2"><h2 id="s5H">5. A PIN on your phone carrier</h2><span class="pill" data-count="s5">0 of 1</span></div>
+  <details class="ag-card card mfold" aria-labelledby="s5H">
+    <summary><h2 id="s5H">5. A PIN on your phone carrier</h2><span class="pill" data-count="s5">0 of 1</span></summary>
     <ul class="steps">
       <li><label class="chk"><input type="checkbox" data-k="sim.pin"><span>Add an account PIN / port-out PIN in your carrier's app or by phone</span></label></li>
       <li class="how">This stops a thief moving your number to their phone (a "SIM swap") to get your text codes.</li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card" aria-labelledby="s6H">
-    <div class="row2"><h2 id="s6H">6. Habits</h2><span class="pill" data-count="s6">0 of 2</span></div>
+  <details class="ag-card card mfold" aria-labelledby="s6H">
+    <summary><h2 id="s6H">6. Habits</h2><span class="pill" data-count="s6">0 of 2</span></summary>
     <ul class="steps">
       <li><label class="chk"><input type="checkbox" data-k="hab.screen"><span>Never share your screen while logged in to money accounts</span></label></li>
       <li><label class="chk"><input type="checkbox" data-k="hab.noshare"><span>Never send a password or login code to anyone, Claude included</span></label></li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ag-card card warn" aria-labelledby="hackH">
-    <h2 id="hackH">If you think you were hacked</h2>
+  <details class="ag-card card mfold warn" aria-labelledby="hackH">
+    <summary><h2 id="hackH">If you think you were hacked</h2></summary>
     <ol class="fix">
       <li>From a safe device, change your email password first. Then "log out of all devices".</li>
       <li>Change the bank, MFFU and broker passwords. Check 2-step login is still on.</li>
@@ -110,9 +111,10 @@
       <li>Freeze your credit for free at Equifax, Experian and TransUnion.</li>
       <li>Report it for free at identitytheft.gov (US).</li>
     </ol>
-  </section>
+  </details>
   <p class="note">Every tick stays on this phone only. Clearing the browser clears the ticks, nothing else.</p>
 </main>
-<script src="ticks.js?v=1" data-key="business.security.v1"></script>
+<script src="ticks.js?v=2" data-key="business.security.v1"></script>
+<script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

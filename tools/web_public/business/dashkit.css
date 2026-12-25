@@ -14,6 +14,7 @@
 .dk-tag:has(small) { white-space: normal; flex-wrap: wrap; max-width: 100%; row-gap: 2px; }   /* a long "BACKTEST · run ..., data to ..." tag wraps instead of widening the page (QUALITY 2026-11-20, lab.html at 390 px) */
 .dk-tag.live { color: var(--ag-olive-text, #a0ac6e); } .dk-tag.paper, .dk-tag.cached, .dk-tag.offline { color: var(--oly-th-warn, #e29858); }
 .dk-tag.backtest { color: var(--ag-aegean-text, #7fa7c2); } .dk-tag.estimate { color: var(--ag-gold, #4a96c8); } .dk-tag.funded { color: var(--ag-gold-hi, #6eb0dc); }
+.dk-tag.pcoff { color: var(--ag-soft, #a8bdcb); }
 .dk-tag.offline, .dk-tag.cached, .dk-tag.stale { color: var(--ag-terra-text, #e08a6b); }
 .pos { color: var(--ag-olive-text, #a0ac6e); } .neg { color: var(--ag-terra-text, #e08a6b); } .warn { color: var(--oly-th-warn, #e29858); }
 .dk-card .muted, .dk-tcard .muted { color: var(--ag-muted, #a89c88); }

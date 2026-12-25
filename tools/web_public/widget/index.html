@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-own data-oc data-oc-area="money">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=3"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
 <title>Olympus Widget</title>
 <meta name="description" content="OLYMPUS WIDGET: put your accounts on the iPhone Home Screen as a real widget (small, medium, large) with the free Scriptable app, or add the big Glance page.">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -16,8 +17,9 @@
 <link rel="apple-touch-icon" href="../business/apple-touch-icon.png">
 <!-- WIDGET (night-revamp-dash 2026-11-20): iOS cannot put a web app on the Home Screen as a widget; Scriptable (free) can run a
      script as one. This page: 3 steps + a copy button for olympus-widget.js + a live preview drawn by the same code. -->
-<link rel="stylesheet" href="widget.css?v=6">
-<script src="../olympus/gate-nav.js?v=g31" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
+<link rel="stylesheet" href="widget.css?v=8">
+<script src="../olympus/gate-nav.js?v=g32" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
 </head>
 <body>
 <main id="app">
@@ -26,12 +28,10 @@
     <span class="tag live">FREE</span>
   </header>
 
-  <a class="card fade" href="setup.html" style="display:block;text-decoration:none;color:inherit"><b class="gold">New: the big widget</b> <span class="soft">half your Home Screen, live numbers + 8 tap buttons (NQ bot, Kalshi, Cities, Jarvis, Planner, Business, Websites, Decide). Set it up &rarr;</span></a>
-
   <section class="card fade" aria-labelledby="hSteps">
     <h2 id="hSteps">3 steps (2 minutes)</h2>
     <ol class="steps">
-      <li><b>Get Scriptable</b> (free, App Store, by Simon Støvring). <a href="https://apps.apple.com/app/scriptable/id1405459188" rel="noopener">Open the App Store</a></li>
+      <li><b>Get Scriptable</b> (free, App Store, by Simon Støvring). <a href="https://apps.apple.com/app/scriptable/id1405459188" class="lk" rel="noopener">Open the App Store</a></li>
       <li><b>Copy the script</b> with the button below. In Scriptable tap <b>+</b>, paste, tap the title and name it <b>Olympus</b>, tap Done.</li>
       <li><b>Add the widget:</b> long-press the Home Screen, tap <b>+</b> (top left), find <b>Scriptable</b>, pick the <b>Large</b> size (or Small / Medium), Add Widget. Long-press it, <b>Edit Widget</b>, Script = <b>Olympus</b>.</li>
     </ol>
@@ -42,22 +42,24 @@
     <p class="muted" style="font-size:.9375rem;margin-top:10px">Optional: in Edit Widget, Parameter <b>light</b> or <b>dark</b> fixes the look; <b>small</b> / <b>medium</b> / <b>large</b> forces a layout. It refreshes about every 15 minutes (iOS decides the exact time). Tap it to open the site.</p>
   </section>
 
-  <section class="card fade" aria-labelledby="hShow" style="animation-delay:.05s">
-    <h2 id="hShow">What it shows</h2>
+  <nav class="links" aria-label="Other widgets" style="margin-bottom:12px">
+    <a href="setup.html">NQ NOW + big widget<small>lock screen, Siri, 8 buttons</small></a>
+    <a href="glance.html">Glance<small>full screen, no install</small></a>
+  </nav>
+
+  <details class="card fold" id="f_hShow"><summary><h2 id="hShow">What it shows</h2></summary>
     <p class="soft">Each account: balance, today's $, $ to pass (or $ to payout once funded), drawdown room. PC status, the next Kalshi clock window, when it last refreshed. A <b>LIVE · PC</b> tag means the numbers came from your PC's 15-minute post; <b>PAPER · SITE</b> = the site copy; <b>CACHED</b> = no signal, the last good copy with its age.</p>
     <p class="muted" style="font-size:.9375rem">Read only: it reads the same public numbers the site shows, sends nothing, holds no password or key and cannot place or arm anything.</p>
-  </section>
+  </details>
 
-  <section class="card fade" aria-labelledby="hBig" style="animation-delay:.1s">
-    <h2 id="hBig">Want it bigger?</h2>
-    <p class="soft">Open the <a href="glance.html">Glance page</a>, tap Share, <b>Add to Home Screen</b>. It opens full screen like a giant widget and refreshes every minute while open.</p>
+  <details class="card fold" id="f_hBig"><summary><h2 id="hBig">Want it bigger?</h2></summary>
+    <p class="soft">Open Glance, tap Share, <b>Add to Home Screen</b>. It opens full screen like a giant widget and refreshes every minute while open.</p>
     <a class="btn ghost" href="glance.html" style="text-decoration:none;display:inline-flex;align-items:center">Open Glance &rarr;</a>
-  </section>
+  </details>
 
-  <section class="card fade" aria-labelledby="hCode" style="animation-delay:.15s">
-    <div class="row"><h2 id="hCode">The script</h2><span class="sp"></span><span class="muted" id="size" style="font-size:.75rem"></span></div>
+  <details class="card fold" id="f_hCode"><summary><h2 id="hCode">The script</h2></summary><div class="row"><span class="muted" id="size" style="font-size:.75rem"></span></div>
     <pre class="code" id="code" tabindex="0" aria-label="Widget code">Loading...</pre>
-  </section>
+  </details>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script>

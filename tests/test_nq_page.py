@@ -29,8 +29,8 @@ def test_static():
     d = os.path.join(AK.WEB, APP)
     js, core, scene, html, css = (AK.read(os.path.join(d, n)) for n in ("nq.js", "nqcore.js", "nqscene.js", "index.html", "nq.css"))
     d3 = AK.read(os.path.join(d, "deck3d.js"))
-    check("a. dash3d: the accounts + trades strip in 3D (nq/deck3d.js, a new file on olympus/stage3d.js): one line in the page, after the load event; reads NQ_DECK and the drawn #trades rows only",
-          d3 and html.count("nq/deck3d.js?v=") == 1 and "addEventListener('load'" in html and "fetch(" not in d3 and "NQ_DECK" in d3 and "getElementById('trades')" in d3)
+    check("a. dash3d: the accounts + trades strip in 3D (nq/deck3d.js, a new file on olympus/stage3d.js): not loaded by the desk since 12-25 (one effect: the cinema); reads NQ_DECK and the drawn #trades rows only",
+          d3 and "deck3d.js" not in html and "fetch(" not in d3 and "NQ_DECK" in d3 and "getElementById('trades')" in d3)
     check("a. browser storage: only SUNLIGHT MODE's own 'nq.sun' key (lead 2026-11-27: remembered, try/catch), nothing else",
           re.findall(r"localStorage\.setItem\('([^']+)'", js) == ["nq.sun"] and not re.search(r"sessionStorage|indexedDB", js + core)
           and re.search(r"try \{ localStorage\.setItem\('nq\.sun'", js))

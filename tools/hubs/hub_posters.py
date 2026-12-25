@@ -65,7 +65,7 @@ def main(argv=None) -> int:
                 if im.size != (720, 794):
                     im = im.resize((720, 794), Image.LANCZOS)
                 out = os.path.join(WEB, "renaissance", "hubs", "poster-%s.jpg" % h)
-                im.save(out, "JPEG", quality=88, subsampling=0, optimize=True, progressive=True)     # 4:4:4 keeps thin neon lines crisp
+                im.save(out, "JPEG", quality=68, subsampling=0, optimize=True, progressive=True)     # 4:4:4 keeps thin neon lines crisp
                 print("poster", h, os.path.getsize(out), "bytes")
                 pg.close()
             b.close()

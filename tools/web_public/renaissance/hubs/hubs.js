@@ -110,8 +110,8 @@ export function boot(mod) {
       S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), (b.strength || 1) * (lite ? 0.85 : 1), b.radius ?? 0.6, b.threshold ?? 0.1);
       const ss = S.bloom.setSize.bind(S.bloom), k = lite ? 0.35 : 0.5;
       S.bloom.setSize = (w, h) => ss(Math.max(4, Math.round(w * k)), Math.max(4, Math.round(h * k)));
-      S.composer.addPass(S.bloom);
-      for (const p of S.built.passes || []) S.composer.addPass(p);       // team-1225: a film scene's own grade (hubs/film.js)
+      if (b.strength !== 0) S.composer.addPass(S.bloom);      // strength 0 = no glow pass at all (gamma): it costs a sixth of a frame
+      for (const p of S.built.passes || []) { S.composer.addPass(p); if (p.takeGlow && b.strength !== 0) p.takeGlow(S.bloom); }       // team-1225: a film scene's own grade (hubs/film.js)
     } catch (e) { W.HUB.error = String(e && e.message || e); fail('3D could not start on this phone'); W.HUB.ready = true; return; }
 
     orbitSetup(S, canvas, mod.orbit || {});
@@ -420,30 +420,39 @@ export function scrub(o) {
   inp.max = String(n - 1); inp.value = String(o.value == null ? n - 1 : o.value); inp.setAttribute('aria-label', o.label || 'Scrub');
   const st = { held: false, i: +inp.value };
   const show = (i) => { out.textContent = o.fmt ? o.fmt(i) : String(i); };
-  const setBtn = () => { box.classList.toggle('is-held', st.held); btn.setAttribute('aria-label', st.held ? 'Play' : 'Playing'); };
-  /* o.walk (team-1225): Play walks from the picked day (from the start when it already stands on today) to today in 6 s; a second tap stops there */
-  let raf = 0;
-  const icon = (d) => btn.querySelector('path').setAttribute('d', d);
-  const halt = () => { if (!raf) return; cancelAnimationFrame(raf); raf = 0; icon('M8 5v14l11-7z'); btn.setAttribute('aria-label', 'Play'); };
+  /* the round button (team-1225): one honest toggle, pause icon while something moves, play icon while it rests. Three kinds: a loop that runs from the
+     start (the terrain), a replay the scene runs once (the liquidity map), a walk over days to today that runs here in 6 s. Reduced motion: no button, the slider does it. */
+  const last = o.value == null || +o.value === n - 1, walks = o.walk == null ? /^Walk/.test(o.label || '') : !!o.walk; let loops = !walks && !last;
+  let raf = 0; st.run = loops;
+  const setBtn = () => {
+    box.classList.toggle('is-held', st.held); btn.setAttribute('aria-label', st.run ? 'Pause' : 'Play');
+    btn.querySelector('path').setAttribute('d', st.run ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
+  };
+  const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; st.run = false; };
   const walk = () => {
-    const a = st.i >= n - 1 ? 0 : st.i, ms = 6000 * (n - 1 - a) / (n - 1); let t0 = 0;
-    icon('M7 5h4v14H7zM13 5h4v14h-4z'); st.held = true; setBtn(); btn.setAttribute('aria-label', 'Stop');
+    const a = st.i >= n - 1 ? 0 : st.i, ms = Math.max(400, 6000 * (n - 1 - a) / (n - 1)); let t0 = 0;
     const step = (t) => {
       if (!t0) t0 = t;
-      const k = Math.min(1, (t - t0) / Math.max(400, ms)), i = Math.round(a + (n - 1 - a) * k);
+      const k = Math.min(1, (t - t0) / ms), i = Math.round(a + (n - 1 - a) * k);
       if (i !== st.i || !k) { st.i = i; inp.value = String(i); show(i); if (o.on) o.on(i, true); }
       if (k < 1) raf = requestAnimationFrame(step); else { halt(); st.held = false; setBtn(); if (o.on) o.on(st.i, false); }
     };
     raf = requestAnimationFrame(step);
   };
   inp.addEventListener('input', () => { halt(); st.held = true; st.i = +inp.value; show(st.i); setBtn(); if (o.on) o.on(st.i, true); });
-  btn.addEventListener('click', () => { if (raf) { halt(); return; } if (o.walk && !matchMedia('(prefers-reduced-motion: reduce)').matches) { walk(); return; } st.held = false; setBtn(); if (o.on) o.on(st.i, false); });
+  btn.addEventListener('click', () => {
+    if (st.run) { halt(); st.held = true; setBtn(); if (o.on) o.on(st.i, true); return; }
+    st.run = true; st.held = walks; setBtn();
+    if (walks) walk(); else if (o.on) o.on(st.i, false);
+  });
+  try { btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* shown */ }
   const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
   show(st.i); setBtn();
   return {
     get held() { return st.held; },
     get i() { return st.i; },
-    value(i) { i = H.clamp(Math.round(i), 0, n - 1); if (i !== st.i) { st.i = i; inp.value = String(i); show(i); } },
+    value(i) { i = H.clamp(Math.round(i), 0, n - 1); if (!walks && !st.run && !st.held && i < n - 1) { loops = st.run = true; setBtn(); }      // the scene moves it by itself: a loop
+      if (!walks && !loops && st.run && i === n - 1) { st.run = false; setBtn(); } if (i !== st.i) { st.i = i; inp.value = String(i); show(i); } },
   };
 }
 

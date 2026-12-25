@@ -30,6 +30,9 @@ if (typeof document !== 'undefined') (function () {
     const hd = el('div', 'wa-head'), h = el('h2', 'wa-h', '📅 Week ahead'); h.id = 'waH'; hd.appendChild(h);
     hd.appendChild(el('span', 'wa-pill', 'paper · read only')); box.appendChild(hd);
     box.appendChild(el('p', 'wa-sub', `Mon-Fri ${M.range}. Times are New York.`));
+    if (ISO(J.end) && J.end < new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) {   // a past week's warnings ("LAST DAY ... trade today") must never read as today's
+      box.appendChild(el('p', 'wa-q', 'That week is over and no newer plan is built yet. The next one shows here.')); return;
+    }
     const g = el('div', 'wa-days');
     for (const d of M.days) {
       const c = el('article', 'wa-day' + (d.hot ? ' hot' : '')), t = el('div', 'wa-dt'); t.appendChild(el('span', '', d.wd + (d.today ? ' · today' : ''))); t.appendChild(el('span', '', d.day.slice(5)));

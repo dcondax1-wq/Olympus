@@ -223,6 +223,7 @@ def part_d():
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": TA.ndjson(core, exts)})
             p.goto(f"{origin}/nq/accounts.html?at={at}")
             p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
+            p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # "Every number" + Estimates are folded (t-accounts 12-25)
             p.wait_for_timeout(600)
             p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
             o = p.evaluate("""() => ({ rings: document.querySelectorAll('.ac-card .ac-ring svg').length, cards: document.querySelectorAll('.ac-card').length,
@@ -277,6 +278,7 @@ def part_d():
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900, mock={"json?poll=1": TA.ndjson(core, exts)})
             p.goto(f"{origin}/nq/accounts.html?at={at}")
             p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
+            p.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # "Every number" + Estimates are folded (t-accounts 12-25)
             p.wait_for_timeout(400)
             o = p.evaluate("""() => { const c = [...document.querySelectorAll('.ac-card')].map((e) => e.offsetLeft);
                 return { cols: new Set(c).size, light: !!document.getElementById('buyLight') }; }""")

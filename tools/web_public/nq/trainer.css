@@ -2,7 +2,7 @@
    Dark is the default; [data-scheme="light"] (renaissance/theme.js) gives the light palette. The canvas reads these tokens (trainer.js pal()). */
 :root {
   --bg: #030507; --panel: #080b10; --panel2: #0c1017; --line: #151b24; --line2: #1e2632; --grid: rgba(120, 160, 205, .055);
-  --text: #cfd8e2; --dim: #7d8b9a; --faint: #3a4552; --ice: #7fd6ff; --ice2: #36a8e6; --ice3: #0e4a78; --white: #f3f8fc;
+  --text: #cfd8e2; --dim: #7d8b9a; --faint: #8593a1; --ice: #7fd6ff; --ice2: #36a8e6; --ice3: #0e4a78; --white: #f3f8fc;
   --up: #22d07d; --down: #ff4a5c; --upbg: rgba(34, 208, 125, .14); --downbg: rgba(255, 74, 92, .14);
   --lvl: rgba(140, 170, 205, .55); --vwap: #e879c6;
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -11,7 +11,7 @@
 }
 :root[data-scheme="light"] {
   --bg: #f4f6f9; --panel: #ffffff; --panel2: #f7f9fc; --line: #e1e6ed; --line2: #d3dae3; --grid: rgba(20, 60, 100, .07);
-  --text: #16202b; --dim: #56636f; --faint: #a7b2bf; --ice: #0870ab; --ice2: #0b6aa6; --ice3: #b9e2fb; --white: #0b1520;
+  --text: #16202b; --dim: #56636f; --faint: #56636f; --ice: #0870ab; --ice2: #0b6aa6; --ice3: #b9e2fb; --white: #0b1520;
   --up: #0a7f47; --down: #c8202f; --upbg: rgba(12, 154, 87, .12); --downbg: rgba(216, 41, 59, .11);
   --lvl: rgba(60, 90, 130, .5); --vwap: #b0287f;
   color-scheme: light;
@@ -41,12 +41,12 @@ canvas { display: block; }
 .rt-brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .rt-brand b { font-weight: 650; color: var(--white); font-size: 14px; }
 .rt-brand b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 8px var(--ice); vertical-align: 1px; }
-.rt-sym { font-weight: 600; font-size: 12px; } .rt-sym i { font-style: normal; color: var(--dim); margin-left: 3px; }
+.rt-sym { font-weight: 600; font-size: 13px; } .rt-sym i { font-style: normal; color: var(--dim); margin-left: 3px; }
 .rt-sess { display: flex; align-items: center; gap: 4px; order: 5; flex: 1 1 100%; }
-.rt-sess select { flex: 1; min-width: 0; height: 34px; background: var(--bg); border: 1px solid var(--line2); border-radius: 7px; padding: 0 8px; font: 500 12px var(--mono); }
-.rt-sess button, .rt-ctl button, .rt-rr button { height: 34px; min-width: 34px; border: 1px solid var(--line2); background: var(--bg); border-radius: 7px; padding: 0 10px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.rt-sess select { flex: 1; min-width: 0; height: 34px; background: var(--bg); border: 1px solid var(--line2); border-radius: 7px; padding: 0 8px; font: 500 13px var(--mono); }
+.rt-sess button, .rt-ctl button, .rt-rr button { height: 34px; min-width: 34px; border: 1px solid var(--line2); background: var(--bg); border-radius: 7px; padding: 0 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
 .rt-sess button:hover, .rt-ctl button:hover { border-color: var(--ice3); }
-.rt-quiz { display: flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 600; font-size: 12px; cursor: pointer; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 7px; min-height: 34px; }
+.rt-quiz { display: flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 7px; min-height: 34px; }
 .rt-quiz input { accent-color: var(--ice2); width: 16px; height: 16px; margin: 0; }
 .rt-quiz:has(input:checked) { border-color: var(--ice2); color: var(--ice); }
 .rt-slot { display: flex; align-items: center; flex: none; }
@@ -56,7 +56,7 @@ canvas { display: block; }
 .rt-chart { grid-area: chart; position: relative; background: var(--bg); min-height: 0; min-width: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .rt-chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rt-app[data-state="plan"] .rt-chart { touch-action: none; }
-.rt-legend { position: absolute; left: 10px; top: 8px; pointer-events: none; font: 500 11px/1.5 var(--mono); color: var(--dim); display: flex; flex-wrap: wrap; gap: 2px 10px; max-width: calc(100% - 80px); text-shadow: 0 0 4px var(--bg); }
+.rt-legend { position: absolute; left: 10px; top: 8px; pointer-events: none; font: 500 13px/1.5 var(--mono); color: var(--dim); display: flex; flex-wrap: wrap; gap: 2px 10px; max-width: calc(100% - 16px); text-shadow: 0 0 4px var(--bg); }
 .rt-legend b { color: var(--text); font-weight: 600; } .rt-legend .u { color: var(--up); } .rt-legend .d { color: var(--down); } .rt-legend .i { color: var(--ice); }
 .rt-note { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; padding: 10px 14px; max-width: 80%; text-align: center; }
 
@@ -75,46 +75,84 @@ canvas { display: block; }
 .rt-app[data-state="quiz"] .rt-ask { color: var(--ice); font-size: 15px; }
 .rt-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .rt-btns button { height: 48px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel2); font-weight: 700; font-size: 15px; cursor: pointer; letter-spacing: .02em; }
-.rt-btns button:disabled { opacity: .35; cursor: default; }
+.rt-btns button:disabled, #prevDay:disabled, #nextDay:disabled { opacity: .35; cursor: default; }
 .rt-long { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent) !important; background: var(--upbg) !important; }
 .rt-short { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent) !important; background: var(--downbg) !important; }
 .rt-skip { color: var(--dim); }
 .rt-go { color: var(--bg); background: var(--ice) !important; border-color: var(--ice) !important; }
 .rt-plan { display: flex; flex-direction: column; gap: 10px; }
-.rt-hint { margin: 0; color: var(--dim); font-size: 12px; }
-.rt-kv { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font: 500 12.5px/1.4 var(--mono); }
+.rt-hint { margin: 0; color: var(--dim); font-size: 13px; }
+.rt-kv { margin: 0; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font: 500 13px/1.4 var(--sans); }
 .rt-kv dt { color: var(--dim); } .rt-kv dd { margin: 0; text-align: right; color: var(--text); }
 .rt-kv dd.u { color: var(--up); } .rt-kv dd.d { color: var(--down); } .rt-kv dd.i { color: var(--ice); }
 .rt-result { display: flex; flex-direction: column; gap: 10px; }
 .rt-verdict { margin: 0; font: 700 18px/1.2 var(--sans); }
 .rt-verdict[data-tone="up"] { color: var(--up); } .rt-verdict[data-tone="down"] { color: var(--down); } .rt-verdict[data-tone="ice"] { color: var(--ice); }
 .rt-lit { border: 1px solid var(--line2); border-left: 3px solid var(--ice2); border-radius: 8px; padding: 10px; background: var(--panel2); }
-.rt-lit h3 { margin: 0 0 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ice); }
-.rt-lit p { margin: 0 0 6px; } .rt-lit ul { margin: 0 0 6px; padding-left: 18px; color: var(--text); font-size: 12.5px; } .rt-lit li { margin: 2px 0; }
+.rt-lit h3 { margin: 0 0 4px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ice); }
+.rt-lit p { margin: 0 0 6px; } .rt-lit ul { margin: 0 0 6px; padding-left: 18px; color: var(--text); font-size: 13px; } .rt-lit li { margin: 2px 0; }
 .rt-dim { color: var(--dim); }
 
 .rt-card { padding: 12px 10px; }
-.rt-card h2 { margin: 0 0 8px; font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.rt-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
 .rt-card h2 i { font-style: normal; color: var(--dim); font-weight: 500; letter-spacing: .02em; text-transform: none; margin-left: 6px; }
 .rt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .rt-stat { background: var(--panel2); padding: 8px; min-width: 0; }
-.rt-stat small { display: block; color: var(--dim); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+.rt-stat small { display: block; color: var(--dim); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
 .rt-stat b { font: 650 16px/1.3 var(--mono); color: var(--white); }
 .rt-stat b[data-tone="up"] { color: var(--up); } .rt-stat b[data-tone="down"] { color: var(--down); }
 .rt-curve { width: 100%; height: 70px; margin-top: 10px; }
-.rt-habit { margin: 10px 0 6px; padding: 8px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line2); font-size: 12.5px; }
+.rt-habit { margin: 10px 0 6px; padding: 8px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line2); font-size: 13px; }
 .rt-habit:empty { display: none; }
-.rt-setups { list-style: none; margin: 0; padding: 0; font: 500 12px/1.6 var(--mono); }
+.rt-setups { list-style: none; margin: 0; padding: 0; font: 500 13px/1.6 var(--mono); }
 .rt-setups li { display: flex; justify-content: space-between; gap: 8px; } .rt-setups li span:first-child { color: var(--dim); }
-.rt-reset { margin-top: 10px; background: none; border: 0; color: var(--faint); font-size: 11px; cursor: pointer; padding: 4px 0; text-decoration: underline; }
-.rt-foot { margin: 0; padding: 10px; color: var(--faint); font-size: 11px; }
+.rt-reset { margin-top: 10px; background: none; border: 0; color: var(--faint); font-size: 14px; cursor: pointer; padding: 0; min-height: 44px; text-decoration: underline; }
+.rt-foot { margin: 0; padding: 10px; color: var(--faint); font-size: 13px; }
 
-/* f-qa 12-22 (iPhone 390 px): every control is a 44 px target on touch, and the session row fits the screen (it stuck out 3 px = sideways scroll) */
-.rt-sess { min-width: 0; box-sizing: border-box; }
-@media (pointer: coarse) and (max-width: 999px) {
-  .rt-back { width: 44px; height: 44px; }
-  .rt-sess select, .rt-sess button, .rt-ctl button { height: 44px; min-width: 44px; }
-  .rt-spd button, .rt-rr button { height: 44px; min-width: 44px; }
-  .rt-quiz { min-height: 44px; box-sizing: border-box; }
-  .rt-sess select { font: 500 16px var(--sans); }   /* 16 px: iOS does not zoom the page when it opens; sans fits more of the date */
+.rt-ctl .rt-pp svg { width: 22px; height: 22px; fill: currentColor; display: block; margin: 0 auto; }
+.rt-pp .i-pause, .rt-pp.on .i-play { display: none !important; } .rt-pp.on .i-pause { display: block !important; }
+.rt-legend { font: 500 13px/1.6 var(--sans); } .rt-legend .v { color: var(--vwap); }
+.rt-fit { position: absolute; left: 10px; bottom: 34px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ice2); background: var(--panel); color: var(--ice); font-weight: 600; font-size: 14px; }
+.rt-chart canvas { -webkit-touch-callout: none; }
+.rt button { transition: transform .12s; touch-action: manipulation; } .rt button:active:not(:disabled) { transform: scale(.97); }
+.rt :is(button, select, input, a):focus-visible { outline: 2px solid var(--ice2); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rt button:active:not(:disabled) { transform: none; } }
+
+/* phone and tablet: the session, the chart, the playback and Long / Short / Skip share one screen; the scorecard is one scroll down */
+@media (max-width: 999px) {
+  .rt-app { min-height: 0; grid-template-rows: auto auto auto; --used: 396px; }
+  .rt-back, .rt-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the app's own top row has the way back */
+  .rt-top { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
+  .rt-slot:empty { display: none; }
+  .rt-sess { order: 0; flex: 1 1 auto; min-width: 0; gap: 6px; }
+  .rt-sess select { font: 600 16px var(--sans); padding: 0 8px; letter-spacing: -.01em; appearance: none; -webkit-appearance: none; text-overflow: clip; }   /* 16 px: iOS does not zoom the page when it opens */
+  .rt-sess select, .rt-sess button, .rt-ctl button, .rt-spd button, .rt-rr button { height: 44px; min-width: 44px; }
+  .rt-sess button { padding: 0 6px; }
+  .rt-quiz { min-height: 44px; box-sizing: border-box; padding: 0 8px; font-size: 14px; }
+  .rt-chart { height: clamp(260px, calc(100dvh - var(--used) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 640px); }
+  .rt-ctl { flex-wrap: nowrap; gap: 6px; padding: 8px; }
+  .rt-ctl button { padding: 0 9px; } .rt-ctl .rt-pp { flex: 0 0 48px; min-width: 48px; padding: 0; background: var(--ice); border-color: var(--ice); color: var(--bg); }
+  .rt-spd button { min-width: 44px; padding: 0; } .rt-spd { padding: 0; }
+  .rt-clock { font: 600 14px var(--sans); white-space: nowrap; }
+  .rt-call { padding: 10px 8px 12px; } .rt-ask { margin-bottom: 8px; font-size: 15px; line-height: 1.35; }
+  .rt-btns button { height: 52px; font-size: 16px; }
+  .rt-app:is([data-state="plan"], [data-state="result"]) { --used: 556px; }
+  .rt-app[data-state="plan"] .rt-ctl, .rt-app[data-state="result"] .rt-ctl { display: none; }   /* the replay waits for the call */
+  .rt-legend .day { display: none; }   /* the date is in the row above */
+  .rt-rr button { flex: 1; } .rt-hint { font-size: 14px; }
 }
+/* a phone on its side: the app's bars step aside, the chart left, the controls right */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) {
+  body.rt :is(.oc-top, .oc-sub, nav.oc-tabbar) { display: none !important; }
+  :root[data-oc]:not(.framed):not([data-oc-framed]) body.rt { padding: 0 !important; }
+  .rt-app { min-height: 0; height: 100vh; height: 100dvh; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "chart side"; }
+  .rt-app .rt-chart { height: auto; } .rt-side { overflow-y: auto; }
+  .rt-back { position: static; width: 44px; height: 44px; clip-path: none; font-size: 20px; }
+}
+@media (min-width: 1000px) {
+  body.rt:has(.oc-top) .rt-app { min-height: 0; height: calc(100vh - 198px); height: calc(100dvh - 198px); }   /* the app's top rows (114) and the floating tab bar (84) */
+  body.rt:has(.oc-top) .rt-back { display: none; }
+  .rt-ctl { flex-wrap: nowrap; } .rt-ctl button { padding: 0 8px; white-space: nowrap; } .rt-clock { font: 600 13px var(--sans); white-space: nowrap; }
+}
+.rt-ctl > button { flex: none; white-space: nowrap; }
+@media (max-width: 380px) { .rt .rt-sess { gap: 3px; } .rt .rt-sess select { padding: 0 5px; } .rt .rt-ctl { gap: 3px; } .rt .rt-ctl #play { min-width: 44px; width: 44px; padding: 0; } .rt .rt-ctl #step { padding: 0 6px; } }

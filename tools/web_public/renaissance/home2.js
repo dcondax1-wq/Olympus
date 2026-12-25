@@ -7,7 +7,8 @@
 import * as F from './fincore.js?v=1';
 import * as A from './actcore.js?v=4';
 import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=3';
-import * as TOP from './home8.js?v=5';
+import * as TOP from './home8.js?v=7';
+import { marketOf, SHUT, HALTS } from './nqline.js?v=2';   // the CME closed days + early closes, the same list Trading reads
 
 C.out = '#8f97a3';   /* the gray look (owner 2026-12-10): business costs in cool gray beside the emerald money in (this page only) */
 const $ = (id) => document.getElementById(id);
@@ -60,11 +61,11 @@ function draw() {
   try { TOP.draw(M, ITEMS); } catch (e) { /* the first screen keeps what it shows */ }
   if (!M) return;
   const R = window.REN || {}, P = R.priorities ? R.priorities(M) : [];
-  const hl = $('hHead'); if (hl) hl.hidden = M.pc.state !== 'down';   /* the one-line fix, only when the bot is down (night-d-intro) */
+  const hl = $('hHead'); if (hl) hl.hidden = M.pc.state !== 'down' || M.pc.planned;   /* the one-line fix, only when the bot is down (night-d-intro) */
   /* briefing */
   list($('hBrief'), (R.brief ? R.brief(M) : []).slice(0, 3), (b) => row({ dept: b.tone === 'warn' ? 'home' : b.tone === 'good' ? 'planner' : 'nq', title: b.t, sub: b.s }), 'Waiting for the PC report.');
   /* bot health */
-  const bots = [{ dept: 'nq', status: M.pc.state === 'down' ? 'problem' : '', title: M.pc.label, sub: M.pc.sub + (M.pc.heardT ? ` · heard ${R.et ? R.et(M.pc.heardT).hm : ''} ET` : ''), href: 'trading.html' }];
+  const bots = [{ dept: 'nq', status: M.pc.state === 'down' && !M.pc.planned ? 'problem' : '', title: M.pc.label, sub: M.pc.sub + (M.pc.heardT ? ` · heard ${R.et ? R.et(M.pc.heardT).hm : ''} ET` : ''), href: 'trading.html' }];
   M.accounts.slice(0, 3).forEach((a) => bots.push({ dept: 'nq', title: a.bot === 'lit' ? a.name.replace(/^Zlarior/, (window.OLYMPUS_NAMES || {}).bot || 'Zlarior') : a.name,
     sub: `${a.toGo != null ? F.money(Math.round(a.toGo)) + ' ' + a.goalWord : ''}${a.room != null ? ` · ${F.money(Math.round(a.room))} drawdown room` : ''}`, right: a.today != null ? `${F.money(a.today, true)} today` : '', href: 'mffu.html' }));
   if (M.accounts.length > 3) bots.push({ dept: 'nq', title: `+ ${M.accounts.length - 3} more accounts`, sub: 'All in the MFFU center', href: 'mffu.html' });
@@ -104,7 +105,11 @@ function draw() {
 
 addEventListener('ren:data', (e) => { M = e.detail; draw(); });
 if (window.REN && window.REN.last && window.REN.last.m) M = window.REN.last.m;
-try { TOP.start(); } catch (e) { /* the first screen keeps its loading text */ }
+try {
+  TOP.setCal({ closed: (d) => (SHUT.includes(d) ? marketOf(Date.parse(d + 'T17:00:00Z') / 1000).words : ''), halt: (d) => HALTS[d] ?? null });
+  TOP.start();
+  fetch('../pc_off.json').then((r) => (r.ok ? r.json() : null)).then((o) => { if (o && Array.isArray(o.days)) TOP.setCal({ off: o.days }); }).catch(() => { /* the plan stays without the PC-off days */ });
+} catch (e) { /* the first screen keeps its loading text */ }
 A.load().then((s) => { SRC = s; draw(); });
 try { money(); } catch (e) { /* the page keeps its loading text */ }
 if (M) draw();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=2"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <title>Connect Google · Olympus</title>
@@ -26,6 +26,22 @@ body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
 .gs code{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;padding:2px 6px;border-radius:8px;border:1px solid var(--line2);background:var(--s1)}
 .gs .note{border:1px solid var(--line2);border-radius:16px;padding:12px 14px}
 .gs .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid #B26BFF;color:var(--text);text-decoration:none;font-weight:600}
+.gs .bar{height:4px;border-radius:2px;background:var(--line2);overflow:hidden}
+.gs .bar i{display:block;height:100%;background:#B26BFF;transform-origin:0 50%;transform:scaleX(var(--w,0));transition:transform .25s cubic-bezier(.22,1,.36,1)}
+:root[data-theme="light"] .gs .bar i{background:#7A2FD0}
+.gs .where{margin:0;font-weight:600}
+.gs .acts button{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line2);background:transparent;color:var(--text);font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer}
+.gs .acts button:active,.gs .btn:active{opacity:.6}
+.gs button:focus-visible,.gs a:focus-visible{outline:2px solid #B26BFF;outline-offset:2px}
+.gs .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gs .acts .main,.gs li.now .done{border-color:#B26BFF}
+.gs li.now{border-color:#B26BFF}
+:root[data-theme="light"] .gs li.now,:root[data-theme="light"] .gs li.now .done{border-color:#7A2FD0}
+.gs ol>li.ok::before{content:"\2713"}
+.gs ol>li.ok{padding-top:8px;padding-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.gs li.ok p,.gs li.ok .acts .copy{display:none}
+.gs li.ok .acts{margin:0;flex:none}
+@media (prefers-reduced-motion:reduce){.gs .bar i{transition:none}}
 </style>
 </head>
 <body class="t-obsidian">
@@ -33,7 +49,8 @@ body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
 <div class="gs-top"><a class="back" href="personal.html">&lsaquo; Personal</a><span class="thm-slot" data-theme-slot></span></div><!-- f-qa 12-22: the light / dark button sits in this row, not on top of the back link -->
 <h1>Connect Google, step by step</h1>
 <p class="mu">Free. About 10 minutes, once, on your PC. You make your own small Google app so only you can sign in. Your mail and calendar go from Google straight to your phone; nothing is saved on the Olympus site.</p>
-<ol>
+<p class="where" id="gsWhere" role="status" hidden></p><div class="bar" aria-hidden="true"><i id="gsBar"></i></div>
+<ol id="gsSteps">
 <li><b>Open the Google Cloud console.</b><p>On your PC go to <code>console.cloud.google.com</code> and sign in with the Gmail you want to connect. Accept the terms if it asks. No card needed.</p></li>
 <li><b>Make a project.</b><p>Top bar, project picker, <b>New project</b>. Name it <code>Olympus</code>, then <b>Create</b>. Make sure Olympus is the one selected at the top.</p></li>
 <li><b>Turn on two APIs.</b><p>Menu, <b>APIs &amp; Services</b>, <b>Library</b>. Search <b>Gmail API</b>, open it, tap <b>Enable</b>. Go back, search <b>Google Calendar API</b>, tap <b>Enable</b>.</p></li>
@@ -52,5 +69,33 @@ body.t-obsidian{margin:0;color:var(--text);min-height:100vh}
 <p>To cut access any time: Google Account, Security, Third-party access, remove Olympus.</p></div>
 <a class="btn" href="personal.html">Back to Personal</a>
 </main>
+<script>
+/* tick the steps off (kept in this browser only: 'ren.personal.google.steps') and copy the exact addresses with one tap. Without
+   JavaScript the guide is the plain list. */
+(function () {
+  'use strict';
+  var D = document, KEY = 'ren.personal.google.steps', li = [].slice.call(D.querySelectorAll('#gsSteps > li')), done = {};
+  try { (JSON.parse(localStorage.getItem(KEY) || '[]') || []).forEach(function (i) { if (li[i]) done[i] = 1; }); } catch (e) { done = {}; }
+  function btn(cls, text, fn) { var b = D.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.addEventListener('click', fn); return b; }
+  function copy(b, text) {
+    function say(ok) { b.textContent = ok ? 'Copied' : 'Press and hold to copy'; setTimeout(function () { b.textContent = b.dataset.t; }, 1600); }
+    try { navigator.clipboard.writeText(text).then(function () { say(true); }, function () { say(false); }); } catch (e) { say(false); }
+  }
+  function paint() {
+    var n = 0, now = -1;
+    li.forEach(function (x, i) { var ok = !!done[i]; if (ok) n++; else if (now < 0) now = i; x.classList.toggle('ok', ok); x.classList.toggle('now', i === now && !ok);
+      var b = x.querySelector('.done'), t = x.querySelector('b').textContent.replace(/\.$/, ''); b.textContent = ok ? 'Show' : 'Done'; b.setAttribute('aria-label', (ok ? 'Show step ' : 'Done with step ') + (i + 1) + ': ' + t); });
+    var w = D.getElementById('gsWhere'); w.hidden = false; w.textContent = now < 0 ? 'All ' + li.length + ' steps done' : 'Step ' + (now + 1) + ' of ' + li.length;
+    D.getElementById('gsBar').style.setProperty('--w', n / li.length);
+  }
+  li.forEach(function (x, i) {
+    var a = D.createElement('div'); a.className = 'acts';
+    [].forEach.call(x.querySelectorAll('code'), function (c) { var t = c.textContent; if (!/^https:/.test(t)) return; var b = btn('copy', /personal\.html$/.test(t) ? 'Copy redirect address' : 'Copy origin', function () { copy(b, t); }); b.dataset.t = b.textContent; a.appendChild(b); });
+    a.appendChild(btn('done', 'Done', function () { if (done[i]) delete done[i]; else done[i] = 1; try { localStorage.setItem(KEY, JSON.stringify(Object.keys(done).map(Number))); } catch (e) { /* not kept */ } paint(); }));
+    x.appendChild(a);
+  });
+  paint();
+})();
+</script>
 </body>
 </html>

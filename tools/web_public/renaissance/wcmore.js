@@ -10,11 +10,11 @@
 import * as C from './plancore.js?v=6';
 import * as W from './wccore.js?v=1';
 import * as F from './fincore.js?v=1';
-import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet } from './planui.js?v=7';
-import { renderCal, econInfo } from './plancal.js?v=8';
-import { renderFocus, renderHabits, renderReview } from './planlife.js?v=7';
-import { renderProjects } from './wcgoals.js?v=5';
-import { wico, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, money0, money2, exec, saveExec, execCommit, execSnap, setExec, dropExecCache, go } from './wctasks.js?v=5';
+import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet } from './planui.js?v=8';
+import { renderCal, econInfo } from './plancal.js?v=9';
+import { renderFocus, renderHabits, renderReview } from './planlife.js?v=8';
+import { renderProjects } from './wcgoals.js?v=6';
+import { wico, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, money0, money2, exec, saveExec, execCommit, execSnap, setExec, dropExecCache, go } from './wctasks.js?v=6';
 
 const botName = () => (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
 const T0 = () => now();

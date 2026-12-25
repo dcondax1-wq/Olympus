@@ -24,7 +24,7 @@
         var b = D.createElement('b'); b.textContent = p.ticker; b.className = p.direction === 'long' ? 'pos' : 'neg'; t.appendChild(b);
       });
       if (picks.length > 3) t.appendChild(D.createTextNode(' +' + (picks.length - 3)));
-    } else t.textContent = s.line || 'No pick yet';
+    } else t.textContent = (s.line || 'No pick yet').replace(/^Not enough evidence yet/, 'No pick yet');   /* the short words fit one phone line; the full line stays in the label */
     lineEl.insertBefore(t, lineEl.firstChild);
     var tr = d.track || {};
     if (trackEl && num(tr.followed_pct) != null && num(tr.bench_pct) != null) {   /* the background proof, short: followed vs the benchmark */

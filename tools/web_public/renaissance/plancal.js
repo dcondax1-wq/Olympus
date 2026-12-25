@@ -3,7 +3,7 @@
  * Calendars: his own (work, business, personal, fitness, trading) + read-only ones from real sources: economic news (the bot's high-impact
  * US calendar, nq/news_week.json), the NQ cash session (trading hours), deadlines (his tasks / projects / goals + the MFFU 7-day rule). */
 import * as C from './plancore.js?v=6';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=7';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=8';
 
 const COLOR = (k) => `var(--c-${k})`;
 const off = (cal) => A.st.prefs.calsOff.includes(cal);
@@ -61,7 +61,7 @@ export function itemsFor(day, opts) {
   const o = opts || {}, T = now(), timed = [], allDay = [], st = A.st;
   for (const e of C.expand(st.events, day, day)) {
     if (off(e.cal)) continue;
-    const it = { id: e.id, occ: day, title: e.title, cal: e.cal, kind: 'event', color: e.color, sub: [e.loc, e.repeat !== 'none' ? '↻' : '', e.remind ? `reminder ${C.REMINDS.find((r) => r[0] === e.remind)[1]}` : ''].filter(Boolean).join(' · '), busy: true };
+    const it = { id: e.id, occ: day, title: e.title, cal: e.cal, kind: 'event', color: e.color, loc: e.loc, sub: [e.loc, e.repeat !== 'none' ? '↻' : '', e.remind ? `reminder ${C.REMINDS.find((r) => r[0] === e.remind)[1]}` : ''].filter(Boolean).join(' · '), busy: true };
     if (e.start) timed.push({ ...it, start: e.start, end: e.end || C.toHm(C.toMin(e.start) + 60) }); else allDay.push(it);
   }
   if (o.fixed !== false) for (const f of C.fixedOn(st.prefs.fixed, day)) timed.push({ start: C.toHm(f.s), end: f.e >= 1440 ? '23:59' : C.toHm(f.e), title: f.label, kind: 'fixed', cal: 'fixed', bg: true, busy: true, sub: 'fixed commitment' });
@@ -77,7 +77,7 @@ export function itemsFor(day, opts) {
   }
   for (const t of A.tasks) {
     if (t.due === day && t.time && !(t.done && !o.today)) timed.push({ id: t.id, start: t.time, end: C.toHm(Math.min(1439, C.toMin(t.time) + (t.est || st.prefs.defEst))), title: t.text, kind: 'task', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'task' });
-    else if (t.block && t.block.day === day && !t.done) timed.push({ id: t.id, start: t.block.start, end: t.block.end, title: t.text, kind: 'block', cal: 'personal', busy: true, sub: 'planned block (yours to move)', missed: day < T.day || (day === T.day && C.toMin(t.block.end) <= T.min) });
+    else if (t.block && t.block.day === day && (!t.done || o.today)) timed.push({ id: t.id, start: t.block.start, end: t.block.end, title: t.text, kind: 'block', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'planned block (yours to move)', missed: !t.done && (day < T.day || (day === T.day && C.toMin(t.block.end) <= T.min)) });
   }
   timed.sort((a, b) => a.start.localeCompare(b.start) || (a.bg ? -1 : 1));
   return { timed, allDay };

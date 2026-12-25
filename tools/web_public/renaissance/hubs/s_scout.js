@@ -1979,7 +1979,9 @@ async function start() {
     }
     if (t - (S.qT || 0) > 30) { S.qT = t; queenText(); }
     hud();
-    if (!covered()) render(t);                          // the Obsidian sheet / the 3D web cover the wall: no paint under them
+    /* calm: a wall at rest is painted 30 times a second; under a finger, while it slides and in fx mode every frame */
+    const busy = !CALM || S.drag || S.wallX !== S.wall || S.tl;
+    if (busy || t - (S.paintT || 0) > 0.03) { S.paintT = t; if (!covered()) render(t); }                          // the Obsidian sheet / the 3D web cover the wall: no paint under them
     obFrame(t, dt);
     HUB.frames++;
     if (HUB.frames > 2) HUB.ready = true;

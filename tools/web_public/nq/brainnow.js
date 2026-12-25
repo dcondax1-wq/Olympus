@@ -107,7 +107,7 @@
       tw.appendChild(ul); box.appendChild(tw);
     }
     if (L.levels.length && L.hilo) box.appendChild(line('', 'Ladder', L.levelsHit + ' of ' + L.levels.length + ' nearby levels traded through today.'));
-    var n = line('bn-news', 'News', L.news.text); n.id = 'bnNews'; box.appendChild(n);
+    var n = line('bn-news', 'News', String(L.news.text || '').replace(/FOMC_MIN/g, 'FOMC minutes')); n.id = 'bnNews'; box.appendChild(n);
     if (L.gap.ok) { var g = line('bn-gap ' + L.gap.status, 'Gap', L.gap.text); g.id = 'bnGap'; box.appendChild(g); }
     box.appendChild(line('bn-dir', 'Direction', 'coin flip. No hub beats a naive guess on up / down, so none is shown.'));
     foot(L);

@@ -59,7 +59,7 @@ def part_a():
     html, css = rd(PAGE, "index.html"), rd(PAGE, "ledger.css")
     js = {n: rd(PAGE, n) for n in files if n.endswith(".js")}
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon, the fx library",
-          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o45" data-app="ledger"' in html
+          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o46" data-app="ledger"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html and 'rel="icon" href="icon.svg"' in html
           and 'rel="apple-touch-icon"' in html and "fx-core.js?v=f2" in html and "fx-text.js?v=f3" in html and 'data-oly-fx="odometer"' in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html) and not any(re.search(r"import[^;]*['\"]https?://", s) for s in js.values()))
@@ -76,8 +76,8 @@ def part_a():
     check("a. storage only under the one key 'ledger.v1' (read, write) plus the 30-minute 'ledger.opt404.<url>' not-there notes; no cookies, no IndexedDB, no other keys", ls and all(k in ("KEY", "'ledger.opt404.' + u") for _, k in ls) and "const KEY = 'ledger.v1'" in js["ledger.js"]
           and not re.search(r"document\.cookie|indexedDB|sessionStorage", " ".join(js.values())), ls)
     check("a. no key, token or secret anywhere in the app's files", not re.search(r"api[_-]?key|secret|password|access[_-]?token|bearer|\\bsk-[A-Za-z0-9]{10}", html + css + " ".join(js.values()), re.I))
-    check("a. safe areas on every edge, the + button on the LEFT (Jarvis's orb owns the bottom-right corner), the toast stops 96 px from the right, 44 px+ targets, 16 px inputs, reduced motion",
-          all(f"var(--s{x})" in css for x in "trbl") and re.search(r"\.fab \{[^}]*left: calc\(var\(--sl\) \+ 16px\)", css) is not None and "right: calc(var(--sr) + 96px)" in css and "min-height: 44px" in css
+    check("a. safe areas on every edge, the + button in the header (12-25: floating, it covered numbers), the toast stops 96 px from the right, 44 px+ targets, 16 px inputs, reduced motion",
+          all(f"var(--s{x})" in css for x in "trbl") and re.search(r"\.top \.fab \{[^}]*position: static", css) is not None and html.index('id="add"') < html.index("</header>") and "right: calc(var(--sr) + 96px)" in css and "min-height: 44px" in css
           and "min-height: 48px" in css and "font-size: 16px" in css and "@media (prefers-reduced-motion: reduce)" in css and "width: 64px; height: 64px" in css)
     check("a. honest words are on the page: not tax advice, simulated P&L is not cash, example numbers say DEMO, an early pace is a guess", all(x in " ".join(js.values()) + html for x in ("NOT tax advice", "performance, not cash", "Example numbers", "early guess", "Only money that really moved counts")))
     m = json.loads(rd(PAGE, "manifest.webmanifest"))
@@ -257,7 +257,7 @@ def make_site(tmp, home=False, mode="x"):
     for d in ("jarvis", "olympus"):
         shutil.copytree(os.path.join(WEB, d), os.path.join(site, d))
     os.makedirs(os.path.join(site, "renaissance"), exist_ok=True)
-    for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
         shutil.copy(os.path.join(WEB, "renaissance", f), os.path.join(site, "renaissance", f))
     if home:
         with open(os.path.join(site, "home.json"), "w", encoding="utf-8") as fh:
@@ -331,8 +331,8 @@ def run_browser():
             check("c. no home file, no feed, no entries: the DEMO copy (DEMO tag + banner, example numbers, a vault with coins), nothing written to the phone, no errors",
                   s["demo"] and p.is_visible("#demo") and p.is_visible("#demoBanner") and net(p) == "$570.60" and s["entries"] == 0 and s["scene"]["coins"] > 0 and ls(p) is None and not p.errs and p.is_visible("#lite"), (s, p.errs))
             ov = p.evaluate(GEOM)
-            check("c. at 390 x 844: inside the 16 px gutters, no sideways scroll, the + button is on the left (out of Jarvis's orb corner), at least 60 px wide",
-                  not ov and p.evaluate("(() => { const b = document.querySelector('.fab').getBoundingClientRect(); return b.left < 100 && b.width >= 60 && b.right < 120; })()"), ov)
+            check("c. at 390 x 844: inside the 16 px gutters, no sideways scroll, the + button is in the header, covering nothing, at least 60 x 44 px",
+                  not ov and p.evaluate("(() => { const b = document.querySelector('.fab').getBoundingClientRect(); return b.top < 180 && b.width >= 60 && b.height >= 44 && getComputedStyle(document.querySelector('.fab')).position === 'static'; })()"), ov)
             if shots:
                 os.makedirs(shots, exist_ok=True)
                 p.wait_for_timeout(1500)
@@ -598,7 +598,7 @@ def part_roadmap_browser(rm):
         for d in ("jarvis", "olympus"):
             shutil.copytree(os.path.join(WEB, d), os.path.join(site, d))
         os.makedirs(os.path.join(site, "renaissance"), exist_ok=True)
-        for f in ("theme.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+        for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
             shutil.copy(os.path.join(WEB, "renaissance", f), os.path.join(site, "renaissance", f))
         if with_plan:
             os.makedirs(os.path.join(site, "plutus"))
@@ -626,6 +626,7 @@ def part_roadmap_browser(rm):
                 p.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and p.errs.append(m.text))
                 p.goto(base + qs)
                 p.wait_for_function("document.body.dataset.ready === '1' && window.LG && LG.state().scene && LG.state().scene.drawn > 0", timeout=240000)
+                p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")   # 12-25: the long tail starts folded; read it opened
                 for e in seed:
                     p.evaluate("(e) => LG.add(e)", e)
                 p.wait_for_timeout(300)

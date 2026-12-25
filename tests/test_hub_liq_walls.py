@@ -122,8 +122,9 @@ def static():
     check("s_liquidity: (d) distance to each wall in points (tags + list)", "H.int(pl.dist) + ' pts'" in lq and "H.int(p.dist) + ' pts'" in lq)
     check("s_liquidity: (e) Asia -> London -> New York replay scrub", "label: 'Replay the session'" in lq and "'Asia'" in lq and "'London'" in lq and "'New York'" in lq)
     check("s_liquidity: data names reach the 3D labels escaped", "esc(draw.name)" in lq and "esc(pl.label)" in lq)
-    check("s_gamma: (a) flip-line cliff, (b) streak glow, (c) next-day range, (d) DIX 5 vs 20, (e) regime words",
-          all(x in gm for x in ("rimM", "uniform float uSt", "g.next_range", "dx.d5", "g.regime")))
+    # team-1225: the 3D is a cut block of water; the zero line is etched into its cut face (zl), the streak glow left, its days stay in words
+    check("s_gamma: (a) the zero line in the cut face, (b) the streak in words, (c) next-day range, (d) DIX 5 vs 20, (e) regime words",
+          all(x in gm for x in ("zl = top ?", "row('Streak'", "g.next_range", "dx.d5", "g.regime")))
     check("s_gamma: facts are DOM text (no innerHTML from the file)", "function facts(" in gm and "innerHTML" not in gm.split("function facts(")[1].split("\n}\n")[0])
     for js in ("s_liquidity.js", "s_gamma.js"):
         src = re.sub(r"/\*.*?\*/", "", rd(js), flags=re.S)

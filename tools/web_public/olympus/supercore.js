@@ -369,7 +369,7 @@
   function cue(k, name) { if (!sounds[k]) { sounds[k] = 1; sfx(name); } }
   function loadSfx() {
     if (!soundOn() || W.OLYMPUS_SFX || d.querySelector('script[src*="olympus/sfx.js"]')) return;
-    var s = d.createElement('script'); s.src = BASE + 'olympus/sfx.js?v=hfx1'; s.async = true; (d.head || R).appendChild(s);
+    var s = d.createElement('script'); s.src = BASE + 'olympus/sfx.js?v=s5'; s.async = true; (d.head || R).appendChild(s);
   }
 
   /* ------------------------------------------------------------------ the 3D hall (lazy, after the first frame) */

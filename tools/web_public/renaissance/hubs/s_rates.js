@@ -153,7 +153,7 @@ const hub = {
       const rc = new THREE.CatmullRomCurve3(realT.map((v, k) => new THREE.Vector3(xOf(RJ[k]), Math.max(0.12, yOf(v)), zf)));
       realM = new THREE.MeshBasicMaterial({ color: 0x3fe0c5, transparent: true, opacity: 0 }); const t = new THREE.Mesh(new THREE.TubeGeometry(rc, 80, 0.035, 8, false), realM); scene.add(t);
     }
-    const mir = mirror(scene, world, { y: -0.02, keep: 0.8, fade: 13, color: 0x03050a, glow: 0x020814 });
+    const mir = mirror(scene, world, { y: -0.02, keep: 0.8, fade: 13, lift: 0, color: 0x03050a, glow: 0x020814 });
 
     const tags = [], front = (j) => new THREE.Vector3(xOf(j), yOf(L[1 + j]) + 0.3, D / 2);
     tags.push({ el: ctx.tag('<b>2Y</b> <i>' + H.pts(L[5], 2) + '%</i>', '#CFE2FF', ''), p: front(4), hide: true, now: true });

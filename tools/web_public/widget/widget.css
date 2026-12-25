@@ -3,8 +3,8 @@
 :root {
   color-scheme: dark;
   --bg: var(--oly-th-n3, #101214); --bg2: var(--oly-th-n3, #101214); --panel: var(--oly-th-n5, #1f2124); --raise: var(--oly-th-n6, #232629); --line: var(--oly-th-n8, #2c2f33);   /* the look's ladder (OLYMPUS NIGHT: violet-black, QA 2026-11-21) */ --line-soft: rgba(224, 235, 243, .08);
-  --ink: #e0ebf3; --soft: #b2c3cf; --muted: #a89c88; --gold: #6eb0dc; --gold-fill: #4a96c8; --good: #b6c17d; --good-fill: #8d9a55;
-  --bad: #e08a6b; --bad-fill: #c96a4a; --warn: #e29858; --track: #332b22;
+  --ink: #e0ebf3; --soft: #b2c3cf; --muted: #a3b3be; --gold: #6eb0dc; --gold-fill: #4a96c8; --good: #b6c17d; --good-fill: #8d9a55;
+  --bad: #e08a6b; --bad-fill: #c96a4a; --warn: #e29858; --track: #2b343b;
   --serif: Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;
   --sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
   --num: 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
@@ -12,9 +12,9 @@
 }
 /* night-d-ops 2026-12-10: no automatic light mode: OLYMPUS NIGHT is the look on every phone, and the shared Home breadcrumb (gold) was 2.1:1 on the light page */
 :root[data-theme="light"] {
-  --bg: #e7f0f6; --bg2: #d2e2ec; --panel: #fffaf1; --raise: #d9e9f3; --line: #b4cad9; --line-soft: rgba(29, 25, 20, .08);
-  --ink: #1d1914; --soft: #4a4035; --muted: #6a5f4f; --gold: #18557d; --gold-fill: #2e81b8; --good: #4d6b1f; --good-fill: #7f8a52;
-  --bad: #a33f22; --bad-fill: #c96a4a; --warn: #8a4000; --track: #f2d2b6;
+  --bg: #e7f0f6; --bg2: #d2e2ec; --panel: #ffffff; --raise: #d9e9f3; --line: #b4cad9; --line-soft: rgba(18, 23, 27, .1);
+  --ink: #12171b; --soft: #37424a; --muted: #4d5962; --gold: #18557d; --gold-fill: #2e81b8; --good: #4d6b1f; --good-fill: #7f8a52;
+  --bad: #a33f22; --bad-fill: #c96a4a; --warn: #8a4000; --track: #d3dee6;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -38,9 +38,9 @@ a { color: var(--gold); }
 .muted { color: var(--muted); } .soft { color: var(--soft); }
 .up { color: var(--good); } .down { color: var(--bad); } .gold { color: var(--gold); } .warn { color: var(--warn); }
 .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
-.btn { appearance: none; border: 1px solid var(--gold-fill); background: var(--gold-fill); color: #1b1610; font: 700 .95rem/1 var(--sans);
+.btn { appearance: none; border: 1px solid var(--gold-fill); background: var(--gold-fill); color: #06121a; font: 700 .95rem/1 var(--sans);
   padding: 13px 16px; border-radius: 14px; min-height: 44px; cursor: pointer; transition: transform .15s var(--ease), opacity .15s; }
-.btn:active { transform: scale(.97); }
+.btn:active { transform: scale(.97); opacity: .7; transition-duration: 40ms; }
 .btn.ghost { background: transparent; color: var(--gold); }
 .btn:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .row { display: flex; align-items: center; gap: 8px; }
@@ -48,7 +48,7 @@ a { color: var(--gold); }
 ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
 ol.steps li { counter-increment: s; position: relative; padding: 2px 0 12px 40px; }
 ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--gold-fill); color: #1b1610; font: 700 .9rem/1 var(--num); }
+  display: grid; place-items: center; background: var(--gold-fill); color: #06121a; font: 700 .9rem/1 var(--num); }
 pre.code { max-height: 220px; overflow: auto; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px;
   font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--soft); white-space: pre; -webkit-overflow-scrolling: touch; }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translate(-50%, 20px); opacity: 0;
@@ -58,12 +58,10 @@ pre.code { max-height: 220px; overflow: auto; background: var(--bg2); border: 1p
 
 /* ---------- the glance (big widget look) */
 .g-hero { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px; }
-.g-big { font: 700 2.4rem/1 var(--num); letter-spacing: -.01em; }
+.g-big { font: 700 2.1rem/1 var(--num); letter-spacing: -.02em; white-space: nowrap; }
 .g-pc { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .85rem; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px rgba(0, 0, 0, .12); }
 .dot.good { background: var(--good-fill); } .dot.bad { background: var(--bad-fill); } .dot.warn { background: var(--warn); }
-.dot.pulse { animation: pulse 2.4s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .65; } }
 .acct { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line-soft); }
 .acct:first-child { border-top: 0; padding-top: 2px; }
 .acct .nm { font-weight: 650; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -73,10 +71,8 @@ pre.code { max-height: 220px; overflow: auto; background: var(--bg2); border: 1p
 .kv3 small { display: block; color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; }
 .kv3 b { font: 700 .92rem/1.2 var(--num); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .bar { height: 6px; border-radius: 6px; background: var(--track); overflow: hidden; margin-top: 8px; }
-.bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 6px; background: var(--gold-fill); transform-origin: left center;
-  animation: grow .9s var(--ease) both; }
+.bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 6px; background: var(--gold-fill); }
 .bar.room i { background: var(--good-fill); } .bar.room.low i { background: var(--bad-fill); }
-@keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
 .ring { width: 64px; height: 64px; }
 .ring circle { fill: none; stroke-width: 7; }
 .ring .tr { stroke: var(--track); }
@@ -88,13 +84,10 @@ pre.code { max-height: 220px; overflow: auto; background: var(--bg2); border: 1p
 .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .links a { display: block; text-decoration: none; background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
   color: var(--ink); font-weight: 600; min-height: 44px; transition: transform .15s var(--ease); }
-.links a:active { transform: scale(.98); }
+.links a:active { transform: scale(.98); opacity: .7; transition-duration: 40ms; }
 .links a small { display: block; color: var(--muted); font-weight: 400; font-size: .75rem; }
-.fade { animation: fadeUp .45s var(--ease) both; }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.skel { background: linear-gradient(90deg, var(--raise), var(--panel), var(--raise)); background-size: 200% 100%; animation: sk 1.4s linear infinite;
+.skel { background: linear-gradient(90deg, var(--raise), var(--panel), var(--raise)); 
   border-radius: 10px; height: 64px; }
-@keyframes sk { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -104,3 +97,21 @@ pre.code { max-height: 220px; overflow: auto; background: var(--bg2); border: 1p
 pre.code { font-size: .75rem; }
 :focus-visible { outline: 3px solid var(--gold, #4a96c8); outline-offset: 2px; }
 .tag { font-size: .75rem; }
+
+/* team wave 12-25: 13 px and up, 44 px taps, one clear thing first and the rest folded; the ring is the only motion */
+.tag, .muted[style], .kv3 small, .wait, .foot, .links a small, pre.code, .draw figcaption, code.u { font-size: .8125rem !important; }
+.kv3 small { text-transform: none; letter-spacing: 0; }
+.ring .lb { display: none; } .ring text { font-size: 17px; transform: translateY(4px); }   /* the card's header says what the ring is; the label touched the ring */
+a.lk { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; }
+details.fold { padding: 0 14px; } details.fold[open] { padding-bottom: 14px; }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h2 { margin: 0; }
+details.fold > summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-3px, -3px); }
+details.fold[open] > summary::after { transform: rotate(225deg); }
+details.fold > summary:active { opacity: .55; }
+/* light mode on these pages = chrome.css's invert filter, so a LIGHTER source blue is a darker button on screen: white on it reads 4.5:1+ */
+:root[data-oc][data-scheme="light"]:not([data-oc-native]) { --gold-fill: #5ba7d8; }
+:root[data-oc][data-scheme="light"]:not([data-oc-native]) .btn:not(.ghost) { color: #000; }
+:root[data-oc][data-scheme="light"]:not([data-oc-native]) ol.steps li::before { color: #000; }

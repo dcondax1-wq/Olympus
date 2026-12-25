@@ -12,14 +12,11 @@
  *          (then the sentence says so, with the age; nothing is invented).
  * wordOf / stepOfText / levelsOf / moneyOf / ydayOf / footerOf / othersOf are pure (tests/test_ren_trading.py runs them in node); start() writes
  * text only (textContent, never HTML from data).
- * HUD (day-hud-trading 2026-12-17): the data panels wear the HUD kit (hud.css / hud.js, window.HUD, optional: the page works without it). Each $
- * card is a .hud-nums row with ONE accent number (Zlarior's "to pass" pink, ATLAS's profit green, red when it is a loss); the footer's accent is
- * the bots' state (green all armed, red a bot down); the other accounts are a green panel whose numbers roll up once when first seen. The
- * one hero motion: nqLineOf(m) = NQ's last 6.5 h of the PC's own 5-minute closes (m.nq.bars), a pink spark drawn on once. A returning visit
- * (ren-live's kept copy, 'ren.raw.v1') rolls the first screen's $ up once; a first visit never does (its numbers land when the report does).
- * Light / dark (2026-12-17, theme.js): the NQ line takes the page's --hud-pink (hud.css: #ff2e7e dark, #c3125a light) and is redrawn at once
- * when the mode flips (<html data-scheme>). */
-import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=5';
+ * PAUSED (t-trading 2026-12-25): calmOf(key, w, P) turns a word into 'Paused' while the owner's pause runs (nqline.js pauseOf: the PC's own
+ * pause when it talks, else trading_state.json), so a day off reads as his decision with its date, never as a fault. An open position always
+ * says 'In'. The price, the market words and the line of light are nqline.js. */
+import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=7';
+import { priceOf, wordsOf, drawLine, wireScrub, pauseOf, offUntil } from './nqline.js?v=2';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
@@ -169,7 +166,7 @@ export function ydayOf(m, nowS) {
 }
 /** the footer row: TODAY (Home's rule: NinjaTrader's realized + open, else the bot's record), YESTERDAY (ydayOf), BOTS (the armed count) */
 export function footerOf(m, nowS) {
-  const y = ydayOf(m, nowS), b = m ? pill(m) : { text: '—', lvl: 'wait' };
+  const y = ydayOf(m, nowS), off = m && m.pc && m.pc.planned, b = off ? { text: 'PC off', lvl: 'wait' } : m ? pill(m) : { text: '—', lvl: 'wait' };   // his planned day off: a state, never a red alarm
   return { today: m ? usdC(todayOf(m), true) : '—', yLabel: y.label, yday: y.text, bots: b.text, lvl: b.lvl };
 }
 /** the other accounts (Zlarior 25K #2, the Rapids ...) as small rows: name + '$X to pass · +$Y since start' */
@@ -178,6 +175,13 @@ export function othersOf(m, bot) {
     name: String(a.bot === 'lit' ? String(a.name).replace(/^Zlarior/, bot || 'Zlarior') : a.name || '').slice(0, 32),
     go: num(a.toGo) == null ? '—' : a.toGo > 0 ? `${usd0(a.toGo)} ${a.goalWord || 'to go'}` : a.kind === 'funded' ? 'Payout ready' : 'At target',
     pl: num(a.profit) == null ? '' : `${usd0(a.profit, true)} since start` }));
+}
+/** no live rows: the same accounts from the PC's last report (board/board.json, the copy the MFFU page falls back on), each with its date */
+export function lastOthers(board, bot, nowS) {
+  const now = num(nowS) || Date.now() / 1000;
+  return (board && Array.isArray(board.accounts) ? board.accounts : []).filter((a) => a && !/^(zlarior|atlas)$/.test(String(a.key)) && a.src === 'PC last report' && num(a.to_pass) != null && num(a.src_t) && a.src_t <= now + 600 && now - a.src_t < 10 * 86400)
+    .map((a) => ({ name: String(a.name || a.key).replace(/^Zlarior/, bot || 'Zlarior').slice(0, 32), go: a.to_pass > 0 ? `${usd0(a.to_pass)} to pass` : 'At target',
+      pl: `${num(a.room) == null ? '' : usd0(a.room) + ' room, '}${new Date(a.src_t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })} report` }));
 }
 /** the top line: 'NQ 26,682' and '11:35 AM ET' */
 export function topOf(m, nowS) {
@@ -190,15 +194,15 @@ export function ageOf(m, nowS) {
   return t ? `PC report ${now - t < 90 ? 'just now' : ageWords(now - t) + ' ago'}` : 'No PC report yet';
 }
 
-/** the NQ line (HUD spark): the last 6.5 h (78 bars, the NQ chart's first view) of the PC's 5-minute closes, lifted off their low so the
- *  spark (scaled to its max) shows the move; [] with fewer than 2 bars. Only the PC's own bars, never a made-up point. */
-export const NQ_BARS = 78;
-export function nqLineOf(m) {
-  const bars = m && m.nq && Array.isArray(m.nq.bars) ? m.nq.bars : [];
-  const c = bars.slice(-NQ_BARS).map((b) => (Array.isArray(b) ? num(b[4]) : null)).filter((v) => v != null);
-  if (c.length < 2) return [];
-  const lo = Math.min(...c), hi = Math.max(...c), lift = (hi - lo) * 0.08 || 1;
-  return c.map((v) => v - lo + lift);
+/** the word while the owner's pause runs (P = nqline.js pauseOf): an open position keeps its word, everything else is 'Paused' with the date */
+export function calmOf(key, w, P) {
+  if (w.why === 'position') return w;
+  if (key === 'lit' && P && P.lit) return { ...w, word: 'Paused', step: 1, line: 'Its strategy is off until you turn it back on.', why: 'owner' };
+  return P ? { ...w, word: 'Paused', step: 1, line: `No new trades until ${P.label}. Your call.`, why: 'owner' } : w;
+}
+/** the one line over the bots: when the PC is back + what still runs in the pause ('' = nothing to say) */
+export function stateLine(P, back) {
+  return [back ? `PC back on ${back}.` : '', P && P.ka ? 'Keep-alive trades only.' : ''].filter(Boolean).join(' ');
 }
 
 /* ------------------------------------------------------------------ the page (text only) */
@@ -206,16 +210,12 @@ const $ = (id) => document.getElementById(id);
 function text(e, s) { if (e && e.textContent !== s) e.textContent = s; }
 function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
 const botName = () => (typeof window !== 'undefined' && window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
-const hud = () => (typeof window !== 'undefined' && window.HUD) || null;
-const PINK = '#ff2e7e';
-/** the NQ line's colour in the current light / dark mode: the page's HUD pink (hud.css --hud-pink), else the kit's own */
-function pinkNow() {
-  try { const v = getComputedStyle(document.body).getPropertyValue('--hud-pink').trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : PINK; } catch (e) { return PINK; }
-}
+let FILE = null, STATE = null, DAYS = [], BOARD = null;     // the published bars (nq/dataroom.json), trading_state.json, pc_off.json's days, the PC's last report
 
 function paintBot(key, m, now) {
   const box = document.querySelector(`[data-tw="${key}"]`); if (!box) return;
-  const w = wordOf(key, m, now);
+  const w = calmOf(key, wordOf(key, m, now), pauseOf(m, STATE, now));
+  box.classList.toggle('is-calm', w.why === 'owner');
   box.setAttribute('data-step', String(w.step)); box.classList.remove('is-loading');
   text(box.querySelector('.tw-step'), `${w.step} of 5`);
   const word = box.querySelector('.tw-word');
@@ -224,27 +224,13 @@ function paintBot(key, m, now) {
   const mo = box.querySelector('.tw-money'), parts = moneyOf(key, m), sig = parts.map((x) => x.v + ' ' + x.k).join(' · ') + '. Open the MFFU center.';
   if (mo.getAttribute('aria-label') !== sig) {                      // rebuilt only when a number changes (it was rebuilt on every draw)
     mo.textContent = '';
-    parts.forEach((x, i) => {    // HUD: one .hud-num per number (big mono $ over a small label); the first is the panel's one accent
+    parts.forEach((x, i) => {
       if (i) mo.appendChild(el('span', 'dot', ' · '));
-      const c = el('span', 'cell hud-num c' + i + (i === 0 && x.v !== '—' ? ' is-accent' : ''));
+      const c = el('span', 'cell hud-num c' + i + (key === 'atlas' && i === 0 && x.v !== '—' ? (/^[−-]/.test(x.v) ? ' is-loss' : ' is-gain') : ''));
       c.append(el('b', 'tnum', x.v), el('small', 'k', ' ' + x.k)); mo.appendChild(c);
     });
-    if (key === 'atlas') { const loss = /^[−-]/.test(parts[0].v); mo.classList.toggle('hud-red', loss); mo.classList.toggle('hud-green', !loss); }   // money up green, a loss red
     mo.setAttribute('aria-label', sig);
   }
-}
-/* the NQ line: drawn on once; a new set of bars redraws it quickly on a fresh canvas (the kit keeps one resize watcher per canvas);
-   a light / dark flip redraws it at once in the new pink (quick) */
-let nqSig = '', nqDrawn = false;
-function paintNq(m, quick) {
-  let cv = $('twNq'); const H = hud();
-  if (!cv || !H || !m) return;
-  const v = nqLineOf(m), sig = v.join(',');
-  if (v.length < 2 || sig === nqSig) return;                        // no bars yet (ren-live's early fill, draw(null)): keep the line it has
-  nqSig = sig;
-  if (nqDrawn) { const c = cv.cloneNode(false); cv.replaceWith(c); cv = c; }
-  cv.classList.add('is-on');
-  H.spark(cv, v, { color: pinkNow(), ms: quick ? 1 : nqDrawn ? 320 : 1100 }); nqDrawn = true;
 }
 let lastM = null;
 /** draw from the live model m (or the last one; null before any report) */
@@ -252,48 +238,45 @@ export function draw(m) {
   if (m) lastM = m;
   const M = lastM, now = Date.now() / 1000, bot = botName();
   text($('twLitName'), bot);
-  const tp = topOf(M, now); text($('twPx'), tp.px); text($('twClock'), tp.clock);
+  const px = priceOf(M, FILE, now).px, wd = wordsOf(M, FILE, now), tp = topOf({ nq: { price: px } }, now); text($('twPx'), tp.px); text($('twClock'), tp.clock);
+  text($('twMkt'), wd.main); text($('twLast'), wd.sub);
+  const sl = stateLine(pauseOf(M, STATE, now), offUntil(DAYS, now)), se = $('twState'); text(se, sl); if (se) se.hidden = !sl;
   if (M || draw.giveUp) { paintBot('lit', M, now); paintBot('atlas', M, now); }
   const f = footerOf(M, now);
   text($('twToday'), f.today); text($('twYdayK'), f.yLabel); text($('twYday'), f.yday); text($('twBots'), f.bots);
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
-  const ft = bl && bl.closest ? bl.closest('.tw-foot') : null;
-  if (ft) { ft.classList.toggle('hud-green', f.lvl === 'ok'); ft.classList.toggle('hud-red', f.lvl === 'bad'); }   // the footer's one accent: the bots
-  paintNq(m);
-  text($('twAge'), M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
+  drawLine(M, FILE, now);
+  const ag = $('twAge'); if (ag) ag.hidden = !!(M && M.pc && M.pc.planned);      // his day off: the bot light already says when the PC was heard
+  text(ag, M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
   const box = $('twOthers');
   if (box) {
-    const rows = othersOf(M, bot), sig = JSON.stringify(rows);
+    const live = othersOf(M, bot), rows = live.length ? live : lastOthers(BOARD, bot, now), sig = JSON.stringify([rows, !!M]);
     if (box.getAttribute('data-sig') !== sig) {
       box.setAttribute('data-sig', sig); box.textContent = '';
-      if (!rows.length) box.appendChild(el('p', 'tw-msg hud-log', M ? 'No other account in the PC report.' : 'Waiting for the PC report…'));
-      for (const r of rows) {      // HUD: the $ roll up once when the panel is first seen (hud.js [data-hud-roll]); a gain is the green accent
-        const a = el('a', 'tw-acc'); a.href = 'mffu.html'; const go = el('span', 'go tnum', r.go); go.setAttribute('data-hud-roll', '');
+      if (!rows.length) box.appendChild(el('p', 'tw-msg', M ? 'No other account in the PC report.' : 'Waiting for the PC report…'));
+      for (const r of rows) {
+        const a = el('a', 'tw-acc'); a.href = 'mffu.html'; const go = el('span', 'go tnum', r.go);
         a.append(el('span', 'nm', r.name), go);
-        if (r.pl) { const pl = el('span', 'pl tnum' + (/^\+/.test(r.pl) ? ' is-up' : ''), r.pl); pl.setAttribute('data-hud-roll', ''); a.appendChild(pl); }
+        if (r.pl) { const pl = el('span', 'pl tnum' + (/^\+/.test(r.pl) ? ' is-up' : ''), r.pl); a.appendChild(pl); }
         box.appendChild(a);
       }
     }
   }
 }
 draw.giveUp = false;
-/** wire the page: the live model as it lands ('ren:data'), the clock and the ages every 30 s; no report in 20 s = say so */
+/** wire the page: the live model as it lands ('ren:data'), the published bars at once (the hero never waits for the PC), the clock and the
+ *  ages every 30 s; no report in 20 s = say so */
 export function start() {
-  const H = hud();
-  let rollFirst = false;      // a returning visit: ren-live draws its kept copy first ('ren.raw.v1'), so the first $ can roll up once
-  try { rollFirst = !!(H && (sessionStorage.getItem('ren.raw.v1') || localStorage.getItem('ren.raw.v1'))); } catch (e) { rollFirst = false; }
-  addEventListener('ren:data', (ev) => {
-    draw(ev.detail);
-    if (rollFirst && ev.detail) {
-      rollFirst = false;
-      for (const e of document.querySelectorAll('.tw-money b, #twToday, #twYday')) { e.setAttribute('data-hud-roll', ''); H.roll(e); }
-    }
-  });
+  addEventListener('ren:data', (ev) => draw(ev.detail));
   const R = window.REN; draw(R && R.last && R.last.m ? R.last.m : null);
-  if (H) H.observe(document);                                     // every HUD panel scans in once when first seen
-  try {                                                           // the light / dark switch: the NQ line in the new mode's pink
-    new MutationObserver(() => { if (lastM && nqDrawn) { nqSig = ''; paintNq(lastM, true); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
-  } catch (e) { /* no observer: the next report redraws it */ }
+  const get = (u) => fetch(new URL(u, import.meta.url), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  get('trading_state.json').then((s) => { STATE = s; draw(null); });
+  get('../pc_off.json').then((o) => { DAYS = (o && o.days) || []; draw(null); });
+  get('../board/board.json').then((b) => { BOARD = b; draw(null); });
+  get('../nq/dataroom.json').then((f) => { FILE = f; draw(null); });
+  wireScrub();
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => draw(null), 150); });
+  try { new MutationObserver(() => draw(null)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] }); } catch (e) { /* the next report redraws it */ }
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);
   setInterval(() => { if (!document.hidden) draw(null); }, 30000);
 }

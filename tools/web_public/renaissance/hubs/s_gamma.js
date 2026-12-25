@@ -33,7 +33,7 @@ function facts(g, L) {
 
 const hub = {
   id: 'gamma', still: 8, clear: 0x010302,
-  bloom: { strength: 0.12, radius: 0.6, threshold: 1.2 },
+  bloom: { strength: 0 },
   orbit: { yaw: 0.42, pitch: 0.58, dist: 27, minPitch: 0.08, maxPitch: 1.3, drift: 0.09 },
   scout: { match: /^NQ WEEK/, prefer: /2% down day/i },
   oneK: 'For NQ',
@@ -55,7 +55,7 @@ const hub = {
     if (age > 4) { const k = document.querySelector('.hub-kick'); if (k) { const o = document.createElement('span'); o.className = 'gm-old'; o.textContent = ' · ' + age + ' days old'; k.appendChild(o); } }
     facts(g, L);
     put('big', (L[1] >= 0 ? '+' : '') + H.pts(L[1], 1) + ' bn');
-    put('cap', 'Higher than ' + Math.round(100 * rows.filter((r) => r[1] < L[1]).length / rows.length) + '% of the last ' + rows.length + ' days. In the 3D view the near face is today and the far end is ' + rows.length + ' days ago; high clear water is positive gamma, red chop is negative.');
+    put('cap', ((g.regime && g.regime.say) || (L[1] >= 0 ? 'Dealers calm moves down' : 'Dealers make moves bigger')) + '. Today reads higher than ' + Math.round(100 * rows.filter((r) => r[1] < L[1]).length / rows.length) + '% of the last ' + rows.length + ' days. In the 3D view the near face is today and the far end is ' + rows.length + ' days ago; high clear water is positive gamma, red chop is negative.');
     put('dix', H.pts(L[2] * 100, 1) + '%');
     put('dixK', L[2] >= 0.45 ? 'Dark-pool index · buying' : 'Dark-pool index');
     const pct = rows.filter((r) => r[1] <= L[1]).length / rows.length;
@@ -101,6 +101,7 @@ const hub = {
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, aTop > 0.5 ? hh : uB, position.z); vG = aG; vH = transformed.y; vTop = aTop; vP = transformed; vC = ww; vS = stm;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         uniform float uB; uniform float uSel; varying float vG; varying float vH; varying float vTop; varying vec3 vP; varying float vC; varying float vS; uniform float uT;
+        #define RIP 3
         ` + RIPPLE)
         .replace('#include <color_fragment>', `
           float st = vS; bool top = vTop > 1.5;
@@ -110,13 +111,14 @@ const hub = {
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           { float far = 1.0 - smoothstep(28.0, 85.0, length(vViewPosition)); vec2 q = vTop > 1.5 ? vP.xz : vec2(vP.x + vP.z, vP.y) * 0.8; vec2 gr2 = rp(q * 1.15, uT) * mix(0.05, 0.11, vS) * (0.35 + 0.65 * far) * (vTop > 1.5 ? 1.0 : 0.35);
             normal = normalize(normal + (viewMatrix * vec4(vTop > 1.5 ? vec3(-gr2.x, 0.0, -gr2.y) : vec3(gr2.x, gr2.y, gr2.x), 0.0)).xyz); }`)
+        .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/, 'iblIrradiance += vec3(0.30, 0.42, 0.36);'))      // the water is near black: its soft light can be one constant
         .replace('#include <emissivemap_fragment>', `
           float px = max(fwidth(vH), 0.004), zl = top ? 0.0 : 1.0 - smoothstep(px, px * 2.2, abs(vH));
           totalEmissiveRadiance += diffuseColor.rgb * (top ? 0.35 : 1.0) + vec3(0.75, 0.95, 0.85) * zl * 0.55;
           float sd = max(fwidth(vP.z), 0.01), sl = 1.0 - smoothstep(0.03 + sd * 0.5, 0.03 + sd * 1.5, abs(vP.z - uSel)); totalEmissiveRadiance += vec3(1.0) * sl * 1.6;`);
     };
     const block = (() => {
-      const nx = ctx.lite ? 36 : 72, nz = ctx.lite ? 180 : 360, P = [], N = [], G = [], S = [], NG = [], TP = [], I = [];
+      const nx = ctx.lite ? 36 : 40, nz = ctx.lite ? 180 : 200, P = [], N = [], G = [], S = [], NG = [], TP = [], I = [];
       const v = (x, z, nn, tp) => { P.push(x, 0, z); N.push(...nn); const q = gAt(z); G.push(q); NG.push(nAt(z)); S.push((gAt(z + 0.06) - gAt(z - 0.06)) / 0.12); TP.push(tp); return P.length / 3 - 1; };
       const top0 = 0; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) v(-W / 2 + W * i / nx, -D / 2 + D * j / nz, [0, 1, 0], 2);
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = top0 + j * (nx + 1) + i, b = a + nx + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -124,11 +126,21 @@ const hub = {
       wall(nx, (k) => [-W / 2 + W * k, D / 2], [0, 0, 1], false); wall(nx, (k) => [-W / 2 + W * k, -D / 2], [0, 0, -1], true);
       wall(nz, (k) => [W / 2, -D / 2 + D * k], [1, 0, 0], true); wall(nz, (k) => [-W / 2, -D / 2 + D * k], [-1, 0, 0], false);
       const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-      b.setAttribute('aG', new THREE.Float32BufferAttribute(G, 1)); b.setAttribute('aS', new THREE.Float32BufferAttribute(S, 1)); b.setAttribute('aTop', new THREE.Float32BufferAttribute(TP, 1)); b.setAttribute('aN', new THREE.Float32BufferAttribute(NG, 1)); b.setIndex(I); return b;
+      b.setAttribute('aG', new THREE.Float32BufferAttribute(G, 1)); b.setAttribute('aS', new THREE.Float32BufferAttribute(S, 1)); b.setAttribute('aTop', new THREE.Float32BufferAttribute(TP, 1)); b.setAttribute('aN', new THREE.Float32BufferAttribute(NG, 1)); b.setIndex(I); b.userData.topN = nx * nz * 6; return b;
     })();
-    water.side = THREE.DoubleSide;
-    const world = new THREE.Group(); scene.add(world); const body = new THREE.Mesh(block, water); body.frustumCulled = false; world.add(body);
-    const mir = mirror(scene, world, { y: yB - 0.02, keep: 0.86, fade: 15, color: 0x020504, glow: 0x010805 }); mir.twin.children.forEach((c) => { c.frustumCulled = false; });
+    water.side = THREE.FrontSide;
+    const world = new THREE.Group(); scene.add(world); const body = new THREE.Mesh(block, water); body.frustumCulled = false; body.userData.noMirror = true; world.add(body);
+    const mir = mirror(scene, world, { y: yB - 0.02, keep: 0.86, fade: 15, color: 0x020504, glow: 0x010805 }); 
+    /* the reflection: only the cut sides can show in the floor, at a seventh of the light, so it draws just them, unlit, without the fine waves (half the old frame cost) */
+    const side = new THREE.BufferGeometry(); for (const k in block.attributes) side.setAttribute(k, block.attributes[k]); side.setIndex(new THREE.BufferAttribute(block.index.array.slice(block.userData.topN), 1));
+    const twin = new THREE.Mesh(side, new THREE.ShaderMaterial({ uniforms: U,
+      vertexShader: `attribute float aG; attribute float aN; attribute float aTop; uniform float uRev; uniform float uHS; uniform float uB; uniform float uT; varying float vH; varying float vS;
+        void main(){ float rv = smoothstep(0.0, 1.0, clamp((uRev - (position.z / ${D.toFixed(1)} + 0.5)) * 5.0, 0.0, 1.0)); vS = aN;
+          vH = aTop > 0.5 ? aG * uHS * rv + 0.08 * sin((position.x * 0.94 + position.z * 0.34) * 0.7 + uT * 0.5) : uB; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.x, vH, position.z, 1.0); }`,
+      fragmentShader: `uniform float uB; varying float vH; varying float vS;
+        void main(){ float dp = pow(clamp((vH - uB) / max(0.4, -uB + 2.4), 0.0, 1.0), 1.7); vec3 c = mix(mix(vec3(0.0010, 0.012, 0.011), vec3(0.030, 0.003, 0.002), vS), mix(vec3(0.008, 0.125, 0.095), vec3(0.85, 0.060, 0.016), vS), dp);
+          float px = max(fwidth(vH), 0.004); gl_FragColor = vec4(c * 1.5 + vec3(0.41, 0.52, 0.47) * (1.0 - smoothstep(px, px * 2.2, abs(vH))), 1.0); }` }));
+    twin.renderOrder = 0.4; twin.frustumCulled = false; mir.twin.add(twin);
 
     let imin = 0; gs.forEach((x, i) => { if (x < gs[imin]) imin = i; });
     const bn = (x) => (x >= 0 ? '+' : '−') + H.pts(Math.abs(x), 1) + ' bn', yT = norm(L[1]) * HS;

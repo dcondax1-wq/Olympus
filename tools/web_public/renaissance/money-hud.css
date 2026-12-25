@@ -190,7 +190,7 @@ html.oly-off .mh .hud-scan.is-in .hbar .bar i, html.oly-off .mh .hud-scan.is-in 
 .mh-nums .hud-num { padding: 12px 12px 16px; gap: 4px; }
 .mh-nums .hud-num:first-child { padding-left: 16px; }
 .mh-nums .hud-num:last-child { padding-right: 16px; }
-.mh-nums .hud-num b { font-weight: 600; letter-spacing: -.02em; }
+.mh-nums .hud-num b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .mh-note, .mh .box .n, .mh .rw .tx span, .mh-txt, .mh .part .why, .mh .hud-panel .t-cap { font-size: 13px; line-height: 18px; }
 .mh .box { border: 0; padding: 0; gap: 4px; }
 .mh .box .l { font-size: 13px; line-height: 18px; }
@@ -232,3 +232,45 @@ html.oly-off .mh .hud-scan.is-in .hbar .bar i, html.oly-off .mh .hud-scan.is-in 
 .mh .hud-scan.is-in::after { display: none; }
 @keyframes mhFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mh .hud-scan.is-in { animation: none; } }
+
+/* SIMPLE PASS (team wave 12-25): the road first, then real money this month, then one folded row per topic (payroad.css .mfold). */
+.mh .hud-panel.payroad { padding: 16px; }
+.mh-monthh { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 4px; }
+.mh .mh-monthh .mh-title { margin: 0; font-size: 20px; line-height: 26px; }
+.mh .mh-monthh .hud-chip { font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; border-radius: 999px; padding: 3px 10px; }
+.mh .mh-monthh .hud-chip:empty { display: none; }
+.mh-hero .mh-nums { border-bottom: 0; }
+.mh-add { display: flex; align-items: center; gap: 8px; padding: 0 16px 16px; font-size: 14px; color: var(--hud-dim); }
+.mh-add span { flex: none; margin-right: 2px; }
+.mh-add button { flex: 1 1 auto; min-width: 48px; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--hud-line2); background: transparent; color: var(--hud-text); font: 600 14px/20px Inter, system-ui, sans-serif; transition: transform 120ms ease-out, background-color 120ms ease-out; }
+.mh-add button:active, .mh-edit:active, .mh .xbtn:active { transform: scale(.96); background: var(--hud-track); }
+.mh-folds { display: grid; border: 1px solid var(--hud-line); border-radius: 16px; overflow: hidden; }
+.mh .mh-folds > .mh-f { border: 0; border-radius: 0; padding: 0; background: transparent; display: block; gap: 0; }
+.mh .mh-folds > .mh-f + .mh-f { border-top: 1px solid var(--hud-line); }
+.mh-f > .mfold > summary { min-height: 56px; padding: 0 16px; color: var(--hud-text); }
+.mh-f > .mfold > summary h2 { font: 600 16px/22px Inter, system-ui, sans-serif; letter-spacing: -.01em; }
+.mh .mh-f > .mfold > summary .fv, .mh #simT { font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: 0; color: var(--hud-dim); opacity: 1; }
+.mh-f > .mfold > .hud-log { padding-top: 0; }
+.mh-f > .mfold[open] { padding-bottom: 8px; }
+.mh-f .mh-pad { padding-top: 4px; }
+.mh-f details.add > summary:active { opacity: .7; }
+.mh-more { margin: 0; padding: 0 16px; }
+.mh-more .mh-link { margin: 0; justify-content: flex-start; white-space: normal; }
+/* an entry of his: the words, the amount, Edit and delete */
+.mh .rw.mine { flex-wrap: wrap; row-gap: 0; }
+.mh .rw.mine .tx { flex: 1 1 55%; }
+.mh-edit { min-width: 52px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--accent, #C084FC); font: 600 14px/20px Inter, system-ui, sans-serif; margin-left: auto; }
+:where(:root[data-theme="light"]) .mh-edit { color: var(--accent, #7E22CE); } /*nl*/
+.mh .frm .full:has(.mh-cancel) { display: flex; gap: 8px; } .mh .frm .full:has(.mh-cancel) > * { flex: 1 1 0; }
+.mh-toast { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 14px;
+  background: #1B1922; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); color: #F4F1FA; font: 500 15px/20px Inter, system-ui, sans-serif; }
+:where(:root[data-theme="light"]) .mh-toast { background-color: #F4F4F7; border: 1px solid rgba(28, 22, 40, 0.14); box-shadow: 0 12px 32px rgba(24, 16, 38, 0.14); color: #15111C; } /*nl*/
+.mh-toast[hidden] { display: none; }
+.mh-toast span { min-width: 0; padding: 8px 0; overflow-wrap: anywhere; }
+.mh-toast button { flex: none; min-width: 64px; min-height: 44px; border: 0; background: transparent; color: #C9A2FF; font: 600 15px/20px Inter, system-ui, sans-serif; }
+:where(:root[data-theme="light"]) .mh-toast button { color: #6B21A8; } /*nl*/
+.mh-toast button[hidden] { display: none; }
+html[data-scheme="light"] .mh #kTxt { background: #fff !important; }
+html:where([data-theme="light"])[data-scheme="light"] .mh #kTxt { background: #15111C !important; } /*nl*/
+
+@media (max-width: 699px) { .mh-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; } .mh-scroll > .chart { width: 552px; } .mh .mh-scroll .axl, .mh .mh-scroll .vl { font-size: 8.2px; } }
