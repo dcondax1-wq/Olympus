@@ -35,17 +35,25 @@ precision highp float; in vec2 u; uniform sampler2D s, g1, g2; uniform float glo
 float n(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 void main() { vec3 c = texture(s, u).rgb + glow * (texture(g1, u).rgb * .40 + texture(g2, u).rgb * .34); c = 1. - exp(-c * 1.25); c = pow(c, vec3(1. / 2.1)); o = vec4(c + (n(gl_FragCoord.xy) - .5) / 255., 1.); }`;
 
-export function field(cv, data, opt) {
+// a breath between the heavy steps, so no single one holds the page (a hidden tab has no frames: 60 ms is enough there)
+const breath = () => new Promise((r) => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 60); });
+
+export async function field(cv, data, opt) {
   const P = window.OlyPerf, W = window, att = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
   const g = P && P.gl ? P.gl(cv, att, 'webgl2') : cv.getContext('webgl2', att);
   if (!g || !g.texStorage2D) return null;
   const days = data.days.slice().reverse(), N = days.length, bins = data.bins, SEG = 600;             // newest first
   const prog = (vs, fs) => {
     const p = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const sh = g.createShader(k); g.shaderSource(sh, s); g.compileShader(sh); g.attachShader(p, sh); }
-    g.bindAttribLocation(p, 0, 'a'); g.bindAttribLocation(p, 1, 'r'); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) || 'shader');
+    g.bindAttribLocation(p, 0, 'a'); g.bindAttribLocation(p, 1, 'r'); g.linkProgram(p); return p;
+  };
+  const ready = (p) => {
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) || 'shader');
     const u = {}; for (let i = 0, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
   };
-  let line, blur, mix; try { line = prog(VS, FS); blur = prog(QV, BL); mix = prog(QV, MX); } catch (e) { return null; }
+  let line, blur, mix; const raw = []; for (const [v, f] of [[VS, FS], [QV, BL], [QV, MX]]) { raw.push(prog(v, f)); await breath(); }                       // the phone compiles them side by side; asked for only afterwards
+  try { line = ready(raw[0]); await breath(); blur = ready(raw[1]); mix = ready(raw[2]); } catch (e) { return null; }
+  await breath();
   const hf = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); g.getExtension('OES_texture_float_linear');
   // the days as one small texture (a row each)
   const px = new Uint8Array(bins * N), H = days.map((d) => { const b = atob(d.t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; });
