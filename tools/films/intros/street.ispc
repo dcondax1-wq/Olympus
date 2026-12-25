@@ -33,7 +33,7 @@ static float posts(uniform const Par &w,f3 o,f3 d,float tm,f3 &n,int &g){ // lam
 }
 static f3 light(uniform const Par &w,f3 p,f3 n,f3 rd,float gloss){ // every lit window and lamp on a point
   f3 c=mk(0,0,0); uniform int N=(uniform int)K_nl; for(uniform int k=0;k<N;k++){ uniform const float * uniform a=w.D+k*10; f3 L=mk(a[0]-p.x,a[1]-p.y,a[2]-p.z); float d2=dot3(L,L); f3 l=L*rsqrt(d2+1e-5f);
-    uniform bool win=(a[3]*a[3]+a[4]*a[4])>.1f; float e=win?max(0.f,-(l.x*a[3]+l.z*a[4])+.08f):1.f; float nl=max(0.f,dot3(n,l)); float s=nl; if(gloss>0) s+=gloss*pow(max(0.f,dot3(refl3(rd,n),l)),24);
+    uniform bool win=(a[3]*a[3]+a[4]*a[4])>.1f; float e=win?max(0.f,-(l.x*a[3]+l.z*a[4])+.08f):.05f+.95f*sstep(-.05f,.85f,l.y); float nl=max(0.f,dot3(n,l)); float s=nl; if(gloss>0) s+=gloss*pow(max(0.f,dot3(refl3(rd,n),l)),24);
     c=c+mk(a[6],a[7],a[8])*(a[5]*e*s/(d2+(win?2.2f:.6f))); } return c;
 }
 static f3 sky(uniform const Par &w,f3 d){ float y=max(d.y,0.f); f3 c=K_haze*(exp(-y*5.2f)*1.15f)+K_ice*(.010f*exp(-y*1.7f)); 
@@ -81,7 +81,7 @@ static f3 front(uniform const Par &w,Hit &h,f3 p,f3 rd,float pw,f3 &N,float &gls
 }
 static float road(uniform const Par &w,f3 o,f3 d){ uniform float a=K_hill; float A=a*d.z*d.z,B=2*a*o.z*d.z-d.y,C=a*o.z*o.z-o.y; if(C>-1e-4f) { float t=A>1e-7f?-B/A:-1; return t>.05f?t:1e9f; } float q=B*B-4*A*C; if(q<0) return 1e9f; q=sqrt(q); float t=B+q>1e-7f?-2*C/(B+q):1e9f; return t>1e-3f?t:1e9f; }
 static f3 air(uniform const Par &w,f3 o,f3 d,float t){ // light hanging in the mist round every lamp and lit window
-  f3 c=mk(0,0,0); uniform int N=(uniform int)K_nl; for(uniform int k=0;k<N;k++){ uniform const float * uniform a=w.D+k*10; f3 L=mk(a[0]-o.x,a[1]-o.y,a[2]-o.z); float b=dot3(L,d),h=sqrt(max(dot3(L,L)-b*b,.02f)); uniform bool win=(a[3]*a[3]+a[4]*a[4])>.1f; if(b>0||t>0){ float g=(atan((t-b)/h)+atan(b/h))/h; c=c+mk(a[6],a[7],a[8])*(a[5]*g*a[9]); } } return c*K_mist; }
+  f3 c=mk(0,0,0); uniform int N=(uniform int)K_nl; for(uniform int k=0;k<N;k++){ uniform const float * uniform a=w.D+k*10; f3 L=mk(a[0]-o.x,a[1]-o.y,a[2]-o.z); float b=dot3(L,d),h=sqrt(max(dot3(L,L)-b*b,.02f)); uniform bool win=(a[3]*a[3]+a[4]*a[4])>.1f; if(b>0||t>0){ float g=(atan((t-b)/h)+atan(b/h))/h; float cn=1.f; if(!win){ float y=o.y+d.y*b-a[1]; cn=.30f+K_cone*sstep(.45f,.95f,-y/h)*exp(-h*.16f); } c=c+mk(a[6],a[7],a[8])*(a[5]*g*a[9]*cn); } } return c*K_mist; }
 static f3 seen(uniform const Par &w,f3 o,f3 d,float tr,uniform float pix,float base,float &t,int &what,Hit &h,f3 &n){
   h.t=tr; h.id=-1; h.part=0; shops(w,o,d,h); f3 m; int g; float tp=posts(w,o,d,h.t,m,g); if(g>0){ t=tp; what=3; n=m; return g==2?mix3(K_ice,mk(1,1,1),.55f)*K_lamp:mk(.012f,.022f,.050f)*K_amb*20+light(w,o+d*tp,m,d,.4f)*.02f; }
   t=h.t; if(h.id>=0){ what=1; float gl; f3 c=front(w,h,o+d*t,d,pix*(base+t),n,gl); if(gl>0){ f3 r=refl3(d,n); float F=.035f+.965f*p5(1-max(0.f,-dot3(d,n))); c=c+(sky(w,mk(r.x,abs(r.y),r.z))*.8f+K_ice*.010f)*F; } return c; }
@@ -96,8 +96,10 @@ static f3 shade(uniform const Par &w,Ray &q,uniform float pix,float &t){
     // the painted middle line, worn
     if(ax<.07f&&fr1(p.z*.25f)<.5f) alb=alb+mk(.10f,.12f,.16f)*(.4f+.6f*vnoise(mk(p.x*9,1,p.z*5)));
     float gr=vnoise(mk(p.x*34,2,p.z*34))-.5f; float rp=0,rq=0; { float ph=2*PI*K_phase; float a=vnoise(mk(p.x*3.1f+.35f*cos(ph),.35f*sin(ph)+5,p.z*2.1f)),b=vnoise(mk(p.x*3.1f+9,.35f*cos(ph)+2,p.z*2.1f+.35f*sin(ph))); rp=a-.5f; rq=b-.5f; }
-    float ro=mixf(.050f,.010f,wet); f3 Nr=norm3(N+mk((q.r0-.5f)*ro*.55f+rp*.020f+gr*ro*.35f,0,(q.r1-.5f)*ro*3.2f+rq*.045f)); f3 r=refl3(q.d,Nr); if(dot3(r,N)<.01f) r=norm3(r+N*(.02f-dot3(r,N)));
-    float F=.03f+.97f*p5(1-max(0.f,-dot3(q.d,Nr))); F=F*mixf(.38f,1.f,wet)+.05f*wet; Hit h2; f3 n2; int w2; float t2; f3 o2=p+N*.004f; f3 e=seen(w,o2,r,1e9f,pix,t,t2,w2,h2,n2); if(w2==0) e=sky(w,r); e=cap3(e,2.2f);
+    float ro=mixf(.050f,.010f,wet); f3 Nr=norm3(N+mk((q.r0-.5f)*ro*.55f+rp*.020f+gr*ro*.35f,0,(q.r1-.5f)*ro*K_streak*.6f+rq*.060f)); f3 r=refl3(q.d,Nr); if(dot3(r,N)<.01f) r=norm3(r+N*(.02f-dot3(r,N)));
+    float F=.03f+.97f*p5(1-max(0.f,-dot3(q.d,Nr))); F=F*mixf(.30f,1.f,wet)+K_wet*(.12f+.88f*wet); Hit h2; f3 n2; int w2; float t2; f3 o2=p+N*.004f; f3 e=seen(w,o2,r,1e9f,pix,t,t2,w2,h2,n2); if(w2==0) e=sky(w,r); if(w2==3) e=e*min(1.f,.10f/(1e-3f+dot3(e,mk(.33f,.33f,.33f)))); e=cap3(e,K_cap);
+    { f3 Nw=norm3(N+mk(rp*.030f+gr*.004f,0,rq*.060f)),rw=refl3(q.d,Nw); f3 sd=norm3(cross3(rw,N)),up=cross3(sd,rw); uniform float s1=K_streak*.0016f,s2=K_streak*.014f;   // the lamps themselves: long streaks, worked out, so they stay clean
+      for(uniform int k=0;k<w.nz;k++){ uniform const float * uniform b=w.B+k*4; f3 L=mk(b[0]-p.x,b[1]-p.y,b[2]-p.z); float dl=sqrt(dot3(L,L)); f3 l=L*(1/dl); if(dot3(l,rw)>.5f){ float u=dot3(l,sd),v=dot3(l,up),a=.17f/dl,wu=sqrt(s1*s1+a*a); e=e+mix3(K_ice,mk(1,1,1),.45f)*(K_lamp*.95f*(a/wu)*gauss(u/wu)*gauss(v/s2)*(.15f+.85f*wet)); } } }
     c=alb*(K_ice*(K_amb*.8f+K_moon*.35f)+light(w,p,N,q.d,.0f))+e*F; }
   c=fog(w,c,q.d,t)+air(w,q.o,q.d,t); return c;
 }

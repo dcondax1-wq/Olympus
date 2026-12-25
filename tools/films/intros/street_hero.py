@@ -1,16 +1,16 @@
 """The Agency page's own pictures, from the film's last frame on (street.py).   python3 street_hero.py still|loop|glow <assets folder>
-still = hs-agency-street.webp (first picture), loop = hs-agency-street.mp4 (LOOP seconds, first frame = the frame after the last),
-glow  = hs-agency-glow.webp: the light each of the other 29 windows adds, cut out of real renders, for 'screen' over the loop
+still = hs-agency-street.webp (the film's whole last frame: lamps only), loop = hs-agency-street.mp4 (LOOP seconds, first frame = the frame
+after the last), glow = hs-agency-glow.webp: the light each of the 30 windows adds, cut out of real renders, for 'screen' over the loop
 (the picture is stored at 3/4 size; the printed list, [x, y, w, h in the sheet, x, y in the 1080 wide picture] at full size, goes into GLOW in agencybot.js)."""
 import json, subprocess, sys
 from multiprocessing import Pool
 from kit import *
 import street as S
-CUT = 1666 / 2348                                 # the page's hero shows the top of the film's picture
+CUT = 1.0                                         # the whole picture, as the film leaves it
 FPS = 30
 def pic(t, W, spp, on=None, rain=True): H = round(W * 2348 / 1080); return S.render(t, W, H, spp, .5 / 60, on, rain)[:round(H * CUT)]
 def frame(i): return pic(S.DUR + i / FPS, 1080, 24).tobytes()
-def one(i): a = np.zeros(len(S.WINS)); a[0] = 1; a[i] = 1; return i, pic(S.DUR, 1080, 24, a, False)
+def one(i): a = np.zeros(len(S.WINS)); a[i] = 1; return i, pic(S.DUR, 1080, 24, a, False)
 def add(q):                                       # what window i adds, as the colour that 'screen' needs
     i, a = q; b = BASE; s = np.clip((a.astype(float) - b) / np.maximum(65535.0 - b, 900), 0, 1) * 255
     s = np.stack([blur(s[..., k], .7) for k in range(3)], 2); m = s.max(2); s *= np.clip((m - 2.5) / 5, 0, 1)[..., None]; w = blur((m > 9).astype(float)[::4, ::4], 2) > .06
@@ -29,8 +29,8 @@ if __name__ == '__main__':
         X = '-c:v libx264 -preset slow -profile:v high -pix_fmt yuv420p -b:v 3250k -maxrate 7M -bufsize 7M -g 240 -bf 2 -x264-params aq-mode=3:aq-strength=1.0:deblock=-1,-1 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -an'.split()
         for k in ('1', '2'): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', M, *X, '-pass', k, '-passlogfile', M + '.p', *(['-f', 'null', '/dev/null'] if k == '1' else ['-movflags', '+faststart', D + '/hs-agency-street.mp4'])], check=True)
     if what == 'glow':
-        z = np.zeros(len(S.WINS)); z[0] = 1; BASE = pic(S.DUR, 1080, 24, z, False).astype(float)
-        with Pool(4) as P: r = P.map(one, range(1, len(S.WINS)), 1)
+        z = np.zeros(len(S.WINS)); BASE = pic(S.DUR, 1080, 24, z, False).astype(float)
+        with Pool(4) as P: r = P.map(one, range(len(S.WINS)), 1)
         r = [add(q) for q in r]; W = 1080; x = y = h = 0; at = []                # shelves, tallest first
         for q in sorted(r, key=lambda q: -q[3].shape[0]):
             a = q[3]

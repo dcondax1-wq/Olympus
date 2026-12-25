@@ -36,8 +36,8 @@ WINS = [(i, -1) for i in (1, 0, 5, 3, 9, 7, 22, 24, 26, 11, 20, 15, 13)] + [(1, 
 def _on():                                                                              # film: when each one comes on, and goes out again
     g = np.random.default_rng(8); n = len(WINS); up = np.linspace(1.05, 2.75, n) + g.uniform(-.06, .06, n); dn = np.linspace(4.02, 3.42, n) + g.uniform(-.04, .04, n); return up, dn
 def lit(t):
-    if t >= 4.3: return np.eye(1, max(1, len(WINS)))[0]
-    up, dn = _on(); a = ss(up, up + .20, t) * (1 - ss(dn, dn + .22, t)); a[0] = float(ss(.10, .50, t)); return a
+    if t >= 4.4: return np.zeros(len(WINS))
+    up, dn = _on(); a = ss(up, up + .20, t) * (1 - ss(dn, dn + .22, t)); a[0] = float(ss(.10, .50, t) * (1 - ss(4.08, 4.36, t))); return a
 def drizzle(F, t, sh):                                                                  # rain so fine it only shows round the lamps; falls a whole number of times per loop
     g = np.random.default_rng(6); n = 5200; HT = 13.0; z = g.uniform(-9, 62, n); x = np.array([mid(v) for v in np.maximum(z, 0)]) + g.uniform(-7, 7, n); y0 = g.uniform(0, HT, n); v = HT * g.integers(3, 5, n) / LOOP
     def at(tt): y = (y0 - v * (tt - DUR)) % HT; return np.stack([x + .10 * y, y + HILL * np.maximum(z, 0)**2, z], 1)
@@ -47,12 +47,12 @@ def drizzle(F, t, sh):                                                          
 def render(t, W, H, spp, sh, on=None, rain=True):
     a = lit(t) if on is None else np.asarray(on, float); S = SHOPS.copy()
     for (i, k), v in zip(WINS, a): S[i, 8 if k < 0 else 12 + k] = v
-    c = cam(t); F = Frame(t, W, H, spp, sh, cam, FOV(t), max(1.5, float(np.linalg.norm(c[0] - DOOR))), .020 * (1 - float(ss(.6, 1.9, t))))
+    c = cam(t); F = Frame(t, W, H, spp, sh, cam, FOV(t), max(1.5, float(np.linalg.norm(c[0] - DOOR))), lerp(.020, .050, float(ss(.6, 1.9, t))))
     D = [[*p[:3], 0, 0, 7.5, *ICE, .012] for p in LAMPS]
     for s in S:
         if s[8] > .002: nx, nz = -s[4], s[3]; D.append([s[0] + nx * (s[7] + .1), s[1] + 1.9, s[2] + nz * (s[7] + .1), nx, nz, 7.5 * s[8] * s[5] / 2.8, *WARM, .0007])
     F.p.nx, F.p.nz = N, len(LAMPS); F.arr(A=S, B=LAMPS, D=np.array(D)); ph = ((t - DUR) / LOOP) % 1.0
-    F.set('street', ice=(.30, .55, 1.0), warm=WARM, haze=np.array([.0016, .0045, .016]), dens=.0085, amb=.075, moon=.30, hill=HILL, bend=B1, bend2=B2, half=HALF, nl=len(D), glass=1.35, lamp=4.0, mist=.045, up=.86, phase=ph)
+    F.set('street', ice=(.30, .55, 1.0), warm=WARM, haze=np.array([.0007, .0020, .0070]), dens=.0155, amb=.016, moon=.035, hill=HILL, bend=B1, bend2=B2, half=HALF, nl=len(D), glass=1.35, lamp=4.0, mist=.060, up=2.0, cone=5.0, streak=7.0, wet=.15, cap=5.0, phase=ph)
     F.trace('street')
     if rain: drizzle(F, t, sh)
     return F.finish(float(ss(-.06, .26, t)), 1.6, .42)       # no fade at the end: the page takes the last picture over
