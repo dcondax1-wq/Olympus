@@ -6,12 +6,12 @@
 // One canvas, 120 instanced ribbons, a half-float target with two glows, the film's own colours. Sleeps off screen and under the film (OlyPerf.raf + HS.held).
 const VS = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 a; in vec2 r; uniform sampler2D tex; uniform vec2 res; uniform vec4 pose; uniform float sel, t, rows, bins, px, sweep, bead; out float v; out vec3 c;
+in vec2 a; in vec2 r; uniform sampler2D tex; uniform vec2 res; uniform vec4 pose; uniform float sel, t, film, bins, px, sweep, bead; out float v; out vec3 c;
 float H(float x, float row) { x = clamp(x, 0., r.y - 1.); float i = floor(x), f = x - i; float p[4];
   for (int j = 0; j < 4; j++) p[j] = texelFetch(tex, ivec2(int(clamp(i + float(j) - 1., 0., r.y - 1.)), int(row)), 0).r * 1.275;
   float g = 1. - f, f2 = f * f, f3 = f2 * f; return (g * g * g * p[0] + (3. * f3 - 6. * f2 + 4.) * p[1] + (-3. * f3 + 3. * f2 + 3. * f + 1.) * p[2] + f3 * p[3]) / 6.; }
 // the ribbon is as wide as it should be ACROSS the line but grows straight up and down, so it can never fold over itself at a sharp turn
-vec2 at(float x, float s) { float u = x / (bins - 1.); return vec2(res.x * (.5 + (u - .5) * 1.04 * (1. + .22 * (1. - s)) - (1. - s) * (.085 + .012 * sin(t * .23))), pose.x + (pose.y - pose.x) * s - pose.z * s * H(x, r.x)); }
+vec2 at(float x, float s) { float u = x / (bins - 1.); return vec2(res.x * (.5 + (u - .5) * 1.04 * (1. + .22 * (1. - s)) * (1. + .5 * film) - (1. - s) * (.085 + .13 * film + .012 * sin(t * .23)) + .07 * film), pose.x + (pose.y - pose.x) * s - pose.z * s * H(x, r.x)); }
 void main() {
   float k = r.x - sel, s = 1. / max(.12, 1. + k * pose.w), x = a.x * (r.y - 1.), h = H(x, r.x); vec2 P = at(x, s), T = normalize(at(x + .9, s) - at(x - .9, s));
   float on = exp(-k * k * 5.), gone = k < 0. ? exp(k * 1.5) : 1., soft = k < 0. ? 1. - k * 1.1 : 1.;
@@ -57,7 +57,7 @@ export function field(cv, data, opt) {
   const vaL = g.createVertexArray(); g.bindVertexArray(vaL); buf(strip); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
   buf(new Float32Array(days.flatMap((d, i) => [i, Math.min(d.n, bins)]))); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 2, g.FLOAT, false, 0, 0); g.vertexAttribDivisor(1, 1);
   const vaQ = g.createVertexArray(); g.bindVertexArray(vaQ); buf(new Float32Array([-1, -1, 3, -1, -1, 3])); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-  let w = 0, h = 0, dpr = 1, T = [], sel = 0, goal = 0, base = 0, vel = 0, t = 0, drawn = 0, lost = false;
+  let w = 0, h = 0, dpr = 1, T = [], sel = 0, goal = 0, base = 0, vel = 0, t = 0, film = 0, landing = 0, landed = null, drawn = 0, lost = false;
   const target = (tw, th) => {
     const x = g.createTexture(); g.bindTexture(g.TEXTURE_2D, x); if (hf) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, tw, th, 0, g.RGBA, g.HALF_FLOAT, null); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, tw, th, 0, g.RGBA, g.UNSIGNED_BYTE, null);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
@@ -73,7 +73,8 @@ export function field(cv, data, opt) {
     const q = (k) => [Math.max(1, Math.round(cv.width / k)), Math.max(1, Math.round(cv.height / k))];
     T = [target(cv.width, cv.height), target(...q(4)), target(...q(4)), target(...q(12)), target(...q(12))];
   }
-  const pose = () => [h * .225, base, Math.min(165, base * .46), .055];
+  // film = 1: where the film's camera stands in its last lit picture (low in the frame, wide, the 9:30 crest right of the middle), 0: at home
+  const mix1 = (a, b) => a + (b - a) * film, pose = () => [mix1(h * .225, h * .5), mix1(base, h * 1.46), mix1(Math.min(165, base * .46), h * .42), .055];
   const S = (k) => 1 / Math.max(.12, 1 + k * pose()[3]);
   function pass(p, to, src, set) {
     g.useProgram(p.p); g.bindFramebuffer(g.FRAMEBUFFER, to ? to.f : null); g.viewport(0, 0, to ? to.w : cv.width, to ? to.h : cv.height);
@@ -83,10 +84,11 @@ export function field(cv, data, opt) {
     if (lost) return; size(); if (!w) return;
     const b = opt.base(); base = base && dt ? base + (b - base) * (1 - Math.exp(-dt * 10)) : b;
     if (dt) { const a = 120 * (goal - sel) - 21 * vel; vel += a * dt; sel += vel * dt; if (Math.abs(goal - sel) < .002 && Math.abs(vel) < .01) { sel = goal; vel = 0; } } else { sel = goal; vel = 0; }
+    if (landing) { landing = Math.max(0, landing - dt / .8); film = landing * landing * landing * (landing * (landing * 6 - 15) + 10); if (landing < .25 && landed) { landed(); landed = null; } }
     t += dt;
     g.bindFramebuffer(g.FRAMEBUFFER, T[0].f); g.viewport(0, 0, cv.width, cv.height); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT);
     g.useProgram(line.p); const u = line.u; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex); g.uniform1i(u.tex, 0); g.uniform2f(u.res, w, h); g.uniform4f(u.pose, ...pose());
-    g.uniform1f(u.sel, sel); g.uniform1f(u.t, t); g.uniform1f(u.bins, bins); g.uniform1f(u.px, dpr); g.uniform1f(u.sweep, opt.still ? -99 : 125 - (t % 11) * 17); g.uniform1f(u.bead, opt.still ? -9 : (t % 6.5) / 4.6 - .05);
+    g.uniform1f(u.sel, sel); g.uniform1f(u.t, t); g.uniform1f(u.film, film); g.uniform1f(u.bins, bins); g.uniform1f(u.px, dpr); g.uniform1f(u.sweep, opt.still ? -99 : 125 - (t % 11) * 17); g.uniform1f(u.bead, opt.still ? -9 : (t % 6.5) / 4.6 - .05);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.bindVertexArray(vaL); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, (SEG + 1) * 2, N); g.disable(g.BLEND); g.bindVertexArray(vaQ);
     const bl = (to, from, x, y) => pass(blur, to, [from.x], (q) => { g.uniform1i(q.s, 0); g.uniform2f(q.d, x / from.w, y / from.h); });
     bl(T[1], T[0], 2, 0); bl(T[2], T[1], 0, 1); bl(T[1], T[2], 1, 0); bl(T[2], T[1], 0, 1); bl(T[3], T[2], 2, 0); bl(T[4], T[3], 0, 1); bl(T[3], T[4], 1, 0); bl(T[4], T[3], 0, 1);
@@ -100,8 +102,10 @@ export function field(cv, data, opt) {
   const api = {
     days, pose, at: () => sel, goal: () => goal, draws: () => drawn, redraw: () => draw(0),
     go(k) { goal = clampK(k); if (opt.still) draw(0); }, jump(k) { goal = sel = clampK(k); vel = 0; draw(0); },
+    // the film hands over: stand where it ends, then land() moves the camera home in 0.8 s
+    asFilm() { film = 1; draw(0); }, land(fn) { landed = fn || null; if (film) landing = 1; else if (fn) fn(); }, film: () => film,
     // where day k's thread is at x: the same picture as the shader's, for touch and for tests
-    y(k, x) { const s = S(k - sel), [hor, b, hh] = pose(), u = (x / w - .5 + (1 - s) * (.085 + .012 * Math.sin(t * .23))) / (1.04 * (1 + .22 * (1 - s))) + .5, a = H[k], i = Math.round(u * (bins - 1)); return i < 0 || i >= a.length ? null : hor + (b - hor) * s - hh * s * a[i] / 200; },
+    y(k, x) { const s = S(k - sel), [hor, b, hh] = pose(), u = (x / w - .5 - .07 * film + (1 - s) * (.085 + .13 * film + .012 * Math.sin(t * .23))) / (1.04 * (1 + .22 * (1 - s)) * (1 + .5 * film)) + .5, a = H[k], i = Math.round(u * (bins - 1)); return i < 0 || i >= a.length ? null : hor + (b - hor) * s - hh * s * a[i] / 200; },
     pick(x, y) { let best = -1, bd = 26; for (let k = Math.ceil(sel); k < N; k++) { const q = api.y(k, x); if (q == null) continue; const d = Math.abs(q - y); if (d < bd) { bd = d; best = k; } } return best; },
     stop: () => stop(),
   };

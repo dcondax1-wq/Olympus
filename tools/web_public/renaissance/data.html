@@ -22,8 +22,8 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="hud.css?v=2">
 <link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
-<link rel="stylesheet" href="hs.css?v=1"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="data.css?v=13">
+<link rel="stylesheet" href="hs.css?v=2"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
+<link rel="stylesheet" href="data.css?v=14">
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
 .dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
@@ -97,8 +97,10 @@ html.oly-intro-on::after { display: none !important; }
       <a class="dt-ask" href="more.html" aria-label="Ask JARVIS about the data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
       <span class="thm-slot" data-theme-slot></span>
     </header>
+    <p class="dt-what-is">How much NQ traded, 2:30 AM to 5 PM</p>
     <div class="hs-say" id="dtSay">
-      <p class="dt-rail"><span id="dtDayTag"></span><span id="dtHint" hidden>Drag to go back in time</span><button type="button" id="dtNewest" hidden>Newest day</button></p>
+      <span class="dt-open930" aria-hidden="true">9:30 AM</span>
+      <p class="dt-rail"><span id="dtHint" hidden>Drag to go back in time</span><span id="dtDayTag"></span><button type="button" id="dtNewest" hidden>Newest day</button></p>
       <div class="dt-words dt-w-now">
         <p class="hs-k" id="dtNowK">NQ today</p>
         <p class="hs-line" id="dtNowL" aria-live="polite">Reading the newest NQ data</p>
@@ -112,13 +114,14 @@ html.oly-intro-on::after { display: none !important; }
     </div>
   </section>
 
-  <a class="hs-next" id="dtNext" href="hubs/calendar.html"><span class="dt-next-t"><b id="dtNextB">Event clock</b><span id="dtNextS">The next big US release, counted down</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
-
   <!-- WHAT CHANGED since the last look on THIS phone (localStorage dt.look: a few numbers, nothing personal). First look: since the session before. -->
   <section class="hs-sec" id="dtNews" aria-labelledby="dtNewsH">
     <div class="hs-h"><h2 id="dtNewsH">What changed</h2><span class="hs-quiet" id="dtNewsT"></span></div>
     <div id="dtNewsL"><p class="hs-quiet">Comparing with your last look</p></div>
   </section>
+
+  <!-- the next big release: a quiet row under the news; today or tomorrow it lights up and moves right under the hero (data.js) -->
+  <a class="hs-next" data-tone="calm" id="dtNext" href="hubs/calendar.html"><span class="dt-next-t"><b id="dtNextB">Event clock</b><span id="dtNextS">The next big US release, counted down</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 
   <!-- BEFORE THE BELL (day-1219-scoutweb3d, owner 12-19): four lines the Scout writes at 8:00 AM ET (nq/hubs/bell.json): the overnight NQ move,
        today's releases with ET times, how wide NQ's range ran on days like this. Before it is written, or when it is older than today: the ready line. -->
@@ -140,26 +143,28 @@ html.oly-intro-on::after { display: none !important; }
       <li><a class="hs-tile" href="hubs/vol.html" style="--hub-c:#8CC8FF;--hub-cl:#1D5FA8"><img src="hubs/poster-vol.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">02</i><b>Volatility weather</b><span data-fact="vol">VIX and VXN as a storm in glass</span></a></li>
       <li><a class="hs-tile" href="hubs/calendar.html" style="--hub-c:#57E389;--hub-cl:#137A3A"><img src="hubs/poster-calendar.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">03</i><b>Event clock</b><span data-fact="calendar">Countdown to the next big US release</span></a></li>
       <li><a class="hs-tile" href="hubs/brain.html" style="--hub-c:#6CF2D2;--hub-cl:#0F7660"><img src="hubs/poster-brain.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">04</i><b>Research galaxy</b><span data-fact="brain">Every research note as a star</span></a></li>
+    </ul></div>
+    <a class="dt-room" href="dataroom.html"><img src="dataroom/poster.webp" alt="" width="1206" height="1200" loading="lazy" decoding="async"><b>Data room</b><span>11 full-screen scenes of the bot's own data</span></a>
+    <details class="hs-fold dt-more" id="dtMore">
+      <summary><span>6 more hubs</span><small>Liquidity, gamma, Scout</small></summary>
+      <ul class="hs-tiles">
       <li><a class="hs-tile" href="hubs/liquidity.html" style="--hub-c:#FF6FAE;--hub-cl:#A3245E"><img src="hubs/poster-liquidity.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">05</i><b>Liquidity map</b><span data-fact="liquidity">Stop pools as glowing walls</span></a></li>
       <li><a class="hs-tile" href="hubs/gamma.html" style="--hub-c:#C6FF5A;--hub-cl:#4C7A05"><img src="hubs/poster-gamma.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">06</i><b>Gamma field</b><span data-fact="gamma">Dealer gamma as calm or storm</span></a></li>
       <li><a class="hs-tile" href="hubs/twins.html" style="--hub-c:#DDE3EC;--hub-cl:#3E4652"><img src="hubs/poster-twins.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">07</i><b>Twin days</b><span data-fact="twins">Look-alike days and what came next</span></a></li>
-      <li><a class="hs-tile" href="hubs/scout.html" style="--hub-c:#B18CFF;--hub-cl:#5B2FC2"><img src="hubs/poster-scout.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">08</i><b>Scout, the crawler</b><span data-fact="scout">Spiders read filings, the Fed and NQ</span></a></li>
+      <li><a class="hs-tile" href="hubs/scout.html" style="--hub-c:#B18CFF;--hub-cl:#5B2FC2"><img src="assets/hs-data-scout.webp" alt="" width="720" height="792" loading="lazy" decoding="async"><i class="dt-hub-n">08</i><b>Scout, the crawler</b><span data-fact="scout">Spiders read filings, the Fed and NQ</span></a></li>
       <li><a class="hs-tile" href="hubs/earnings.html" style="--hub-c:#FF5A5F;--hub-cl:#B3202A"><img src="hubs/poster-earnings.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">09</i><b>Earnings radar</b><span data-fact="earnings">NQ after the 8 heavyweights report</span></a></li>
       <li><a class="hs-tile" href="hubs/rates.html" style="--hub-c:#4D8DFF;--hub-cl:#1F4FC2"><img src="hubs/poster-rates.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">10</i><b>Rates &amp; Fed</b><span data-fact="rates">The yield curve in 3D, Fed redline</span></a></li>
-    </ul></div>
-    <a class="dt-room" href="dataroom.html"><img src="dataroom/poster.webp" alt="" width="1206" height="1200" loading="lazy" decoding="async"><b>Data room</b><span>11 full-screen scenes of the bot's own data</span></a>
+      </ul>
+    </details>
   </section>
 
-  <section class="hs-sec" aria-labelledby="dtGraphH">
-  <a class="dt-hero" id="dtHero" href="graph.html" aria-label="Open the Knowledge Graph full screen">
-    <span class="hs-h"><h2 id="dtGraphH">Knowledge graph</h2><span class="dt-open">Open</span></span>
-    <span class="dt-graph"><canvas id="dtGraph" aria-hidden="true"></canvas><canvas id="dtPulse" aria-hidden="true"></canvas></span>
-    <span class="hud-nums dt-nums" id="dtHeroBig">The ZEUS Brain</span>
-    <span class="dt-hero-txt" id="dtHeroSub">Every note of the vault and its links</span>
-  </a>
+  <section class="hs-sec" aria-label="Knowledge graph">
+  <a class="dt-room dt-hero" id="dtHero" href="graph.html" aria-label="Open the Knowledge graph full screen"><i class="dt-graph"><canvas id="dtGraph" aria-hidden="true"></canvas><canvas id="dtPulse" aria-hidden="true"></canvas></i><b>Knowledge graph</b><span id="dtGraphN">Every note of the vault and its links</span></a>
   <a class="hs-row dt-bv" href="brainview.html" aria-label="Open Brain view: every note as a glowing 3D sphere"><b>Brain view</b><small>Every note in 3D. Tap Watch it grow.</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></em></a>
   <details class="hs-fold dt-hold" id="dtHold">
     <summary><span id="dtHoldH">What the graph holds</span><small id="dtHoldN"></small></summary>
+    <p class="hs-quiet" id="dtHeroSub">Every note of the vault and its links</p>
+    <div class="hud-nums dt-nums" id="dtHeroBig">The ZEUS Brain</div>
     <div class="dt-spark-row"><span class="hud-label">Links per note</span><canvas class="hud-spark" id="dtSpark" aria-hidden="true"></canvas><span class="hud-label" id="dtSparkMax"></span></div>
     <ul class="dt-groups" id="dtGroups" aria-label="What the graph holds"></ul>
   </details>
@@ -186,7 +191,7 @@ html.oly-intro-on::after { display: none !important; }
 <script src="../nq/marketday.js?v=1" defer></script>
 <script src="hud.js?v=5" defer></script>
 <script src="hs.js?v=1" defer></script>
-<script type="module" src="data.js?v=7"></script>
+<script type="module" src="data.js?v=8"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

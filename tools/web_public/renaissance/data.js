@@ -3,8 +3,8 @@
 // phone (data-facts.js), before the bell, NQ in numbers, the hubs with one live fact each, the Knowledge Graph (a compact copy of graph.html
 // from the same kgraph.json) and a card per data source (databrain.json, tools/data_brain_build.py). No markup from data (DOM only).
 // Test hook: window.DATAPAGE (ready, cards, graph, heroLit, field, walk).
-import { field } from './data-field.js?v=1';
-import { dayWords, nextThing, hubFacts, snapshot, sessionBefore, changes, nice } from './data-facts.js?v=1';
+import { field } from './data-field.js?v=2';
+import { dayWords, nextThing, hubFacts, snapshot, sessionBefore, changes, numberRows, nice } from './data-facts.js?v=2';
 const $ = (s) => document.querySelector(s);
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
@@ -144,11 +144,11 @@ function paintNodes(ctx, G, from, to) {
 function paintTags(ctx, G) {
   ctx.globalCompositeOperation = 'source-over';
   ctx.font = '500 13px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
-  const placed = [], max = G.W < 600 ? 4 : 9;
+  const placed = [], max = G.W < 600 ? 3 : 8;
   for (const i of G.order.slice().reverse().slice(0, 40)) {
     if (placed.length >= max) break;
     const label = String(G.n[i][1] || G.n[i][0]).slice(0, 26), w = ctx.measureText(label).width, x = G.X[i] - w / 2, y = G.Y[i] - 18;
-    if (x + w > G.W - 14 || x < 14 || y < 12 || placed.some((p) => x < p[0] + p[2] + 10 && x + w + 10 > p[0] && Math.abs(y - p[1]) < 24)) continue;
+    if (x + w > G.W - 14 || x < 14 || y < 12 || y > G.H * .6 || placed.some((p) => x < p[0] + p[2] + 10 && x + w + 10 > p[0] && Math.abs(y - p[1]) < 24)) continue;
     ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.82)'; ctx.strokeText(label, x, y); ctx.fillStyle = '#F5F7FB'; ctx.fillText(label, x, y);
     placed.push([x, y, w]);
   }
@@ -188,7 +188,7 @@ function num(value, unit, accent) {
   return h('span', { class: 'hud-num' + (accent ? ' is-accent' : '') }, h('b', { class: 'tnum', 'data-hud-roll': typeof value === 'number' ? true : null, text: typeof value === 'number' ? fmt(value) : value }), h('small', { text: unit }));
 }
 function heroText(kg) {
-  const N = kg.n.length, E = kg.e.length / 2;
+  const N = kg.n.length, E = kg.e.length / 2; $('#dtGraphN').textContent = `${fmt(N)} notes, ${fmt(E)} links`;
   D.graph = { notes: N, links: E, groups: kg.g.length, asof: kg.asof || '' };
   $('#dtHeroSub').textContent = `The ZEUS Brain vault: every trade, day, week, idea and lesson, linked${kg.asof ? '. Data up to ' + (/^\d{4}-\d{2}-\d{2}$/.test(kg.asof) ? nice(kg.asof) : kg.asof) : ''}.`;
   // 02: every group as a green bar meter (count / the biggest group)
@@ -203,7 +203,8 @@ function heroText(kg) {
   const deg = kg.n.map((r) => r[3]), bins = 120, vals = [];
   for (let b = 0; b < bins; b++) { let m = 0; for (let i = Math.floor(b * N / bins); i < Math.floor((b + 1) * N / bins); i++) m = Math.max(m, deg[i]); vals.push(Math.log1p(m)); }
   $('#dtSparkMax').textContent = `max ${fmt(Math.max(0, ...deg))}`;
-  if (HUD) HUD.spark($('#dtSpark'), vals, { color: VIO, mirror: true });
+  const fold = $('#dtHold'), spark = () => { if (HUD && fold.open) { fold.removeEventListener('toggle', spark); HUD.spark($('#dtSpark'), vals, { color: VIO, mirror: true }); } };   // drawn when the fold opens: closed, it has no size
+  fold.addEventListener('toggle', spark); spark();
 }
 // the numerals row: notes (the accent) / links / sources / newest date, all from the two files
 function heroNums() {
@@ -290,13 +291,13 @@ async function hero() {
   view.setAttribute('aria-valuemax', N - 1);
   const words = (k) => {
     const s = days[N - 1 - k], w = dayWords(s, k), on = k > 0 || sec.dataset.mode === 'day';
-    tag.textContent = on ? w.ago : nice(s.d); view.setAttribute('aria-valuenow', k); view.setAttribute('aria-valuetext', `${w.k}. ${w.line} ${w.sub}`);
+    tag.textContent = on ? w.ago : `Last session: ${nice(s.d)}`; view.setAttribute('aria-valuenow', k); view.setAttribute('aria-valuetext', `${w.k}. ${w.line} ${w.sub}`);
     if (on) { $('#dtDayK').textContent = w.k; $('#dtDayL').textContent = w.line; $('#dtDayN').textContent = w.sub; }
   };
-  const mode = (m) => { if (sec.dataset.mode === m) return; sec.dataset.mode = m; back.hidden = m === 'now'; hint.hidden = true; };
+  const mode = (m) => { if (sec.dataset.mode === m) return; sec.dataset.mode = m; back.hidden = m === 'now'; };
   walk = (k, now) => {
     k = clamp(Math.round(k), 0, N - 1); at = k; mode(now ? 'now' : 'day'); words(k); if (F) F.go(k);
-    if (!used) { used = true; try { localStorage.setItem('dt.walked', '1'); } catch (e) { /* private mode */ } }
+    hint.hidden = true; if (!used) { used = true; try { localStorage.setItem('dt.walked', '1'); } catch (e) { /* private mode */ } }
   };
   words(0);
   back.addEventListener('click', () => walk(0, true));
@@ -318,20 +319,25 @@ async function hero() {
     const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
     if (d) { e.preventDefault(); walk(at + d); } else if (e.key === 'Home' || e.key === 'Escape') { e.preventDefault(); walk(0, true); } else if (e.key === 'End') { e.preventDefault(); walk(N - 1); }
   });
+  // straight from the film: the field stands where the film's last picture had it, and the camera comes home once the film is gone
+  if (F && HSK && !still() && HSK.held() && document.getElementById('dtIntro')) {
+    const show = () => { delete sec.dataset.film; }, go = () => { if (HSK.held()) setTimeout(go, 40); else { F.land(show); setTimeout(show, 2500); } };      // the words wait until the threads are out of their way
+    sec.dataset.film = '1'; F.asFilm(); go();
+  }
   // once per app open the field glides in from two weeks back and settles on the newest day (the film's own last move)
-  if (F && HSK && !still()) HSK.once('data-field', () => { F.jump(12); const go = () => { if (HSK.held()) { setTimeout(go, 120); return; } if (at === 0) F.go(0); }; go(); });
+  else if (F && HSK && !still()) HSK.once('data-field', () => { F.jump(12); const go = () => { if (HSK.held()) { setTimeout(go, 120); return; } if (at === 0) F.go(0); }; go(); });
 }
 async function nowLine() {
   const M = window.MarketDay, sec = $('#dtNow'); if (!sec) return;
-  const [brief, plan, news] = await Promise.all(['../nq/brief.json', '../nq/hubs/dayplan.json', '../nq/news_week.json'].map(get));
+  const [brief, plan, news, events, grade] = await Promise.all(['../nq/brief.json', '../nq/hubs/dayplan.json', '../nq/news_week.json', '../nq/hubs/events.json', '../nq/hubs/today_grade.json'].map(get));
   if (!M) { $('#dtNowL').textContent = 'The NQ read did not load. Pull down to try again.'; return; }
   const draw = () => {
     const v = M.verdict({ brief, plan, news }, Date.now() / 1000), cut = /^(.+?[.:])\s+(.+)$/.exec(v.line), rest = cut ? cut[2] : '';
-    sec.dataset.state = v.state; $('#dtNowK').textContent = v.kicker; $('#dtNowL').textContent = cut ? cut[1].replace(/:$/, '') : v.line;
+    sec.dataset.state = v.state; $('#dtNowK').textContent = v.kicker.replace(/^.*· /, ''); $('#dtNowL').textContent = cut ? cut[1].replace(/:$/, '') : v.line;
     $('#dtNowN').textContent = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : v.note;
-    $('#dtNowF').replaceChildren(...v.facts.filter((f) => !/^[A-Z][a-z]{2} \d{1,2}$/.test(f.v)).map((f) => h('div', {}, h('dt', { text: f.k }), h('dd', { class: 'tnum', text: f.v }), h('dd', { class: 'dt-now-w', text: f.when }))));
-    const bl = $('#dtBell'); if (bl) bl.hidden = v.state === 'closed';                 // no bell on a closed day; the next release is the button right under the hero
-    const nx = nextThing({ news }, etNow()); $('#dtNext').href = nx.href; $('#dtNextB').textContent = nx.b; $('#dtNextS').textContent = nx.s;
+    $('#dtNowF').replaceChildren(...numberRows(v.facts, grade).map((f) => h('div', {}, h('dt', { text: f.k }), h('dd', { class: 'tnum', text: f.v }), h('dd', { class: 'dt-now-w', text: f.s }))));
+    const bl = $('#dtBell'); if (bl) bl.hidden = v.state === 'closed';                 // no bell on a closed day; the next release has its own row
+    const nx = nextThing({ news, events }, etNow()), nb = $('#dtNext'); if (nx.soon) { nb.removeAttribute('data-tone'); sec.after(nb); } else { nb.dataset.tone = 'calm'; $('#dtNews').after(nb); } $('#dtNext').href = nx.href; $('#dtNextB').textContent = nx.b; $('#dtNextS').textContent = nx.s;
   };
   draw(); setInterval(() => { if (!document.hidden) draw(); }, 60000);
 }

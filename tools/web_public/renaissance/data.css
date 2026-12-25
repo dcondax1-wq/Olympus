@@ -16,7 +16,9 @@ body.dt {
 .dt-page svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the hero: the field, then the words under its newest thread. The words sit on the black in front of the field, never on the threads */
-.dt-page .hs-hero::after { display: none; }
+/* the edge under the threads is soft only while they glide in from the film; afterwards the field ends by itself */
+html[data-hs] .dt-page .hs-hero::after { display: block; z-index: 0; height: 30%; background: linear-gradient(transparent, black); opacity: 0; transition: opacity .5s linear; }
+html[data-hs] .dt-page .hs-hero[data-film]::after { opacity: 1; transition: none; }
 .dt-page .hs-view { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; z-index: 0; outline-offset: -4px; }
 .dt-page .hs-view canvas { opacity: 0; transition: opacity .5s linear; }
 .dt-page .hs-view canvas.is-on { opacity: 1; }
@@ -24,8 +26,14 @@ body.dt {
 .dt-page .hs-top a, .dt-page .hs-top .thm-slot { pointer-events: auto; }
 .dt-ask { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .dt-page .hs-say { z-index: 1; bottom: 4px; pointer-events: none; }
+.dt-what-is { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top, 0px) + 58px); left: var(--hs-gut); font-size: 14px; line-height: 20px; color: color-mix(in srgb, white 80%, black); pointer-events: none; }
+.dt-open930 { position: absolute; left: calc(48.5% + 1px); top: -26px; font-size: 13px; line-height: 18px; color: color-mix(in srgb, white 80%, black); }   /* at the foot of the front thread's 9:30 AM crest: x comes from data-field.js at() */
+.dt-page .hs-say, .dt-what-is { transition: opacity .4s var(--hs-ease); }
+:is(html.oly-intro-on .dt-page, [data-film]) :is(.hs-say, .dt-what-is) { opacity: 0; transition: none; }
+[data-mode="day"] ~ :is(#dtNews, #dtNext) { opacity: .4; }   /* he is reading another day: today's news steps back */
+#dtNews, .dt-page .hs-next { transition: opacity .25s var(--hs-ease), transform .16s var(--hs-ease); }
 .dt-rail { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px !important; font-size: 14px; line-height: 20px; color: color-mix(in srgb, white 82%, black); }
-.dt-rail #dtDayTag { color: white; font-weight: 500; }
+.dt-rail #dtDayTag { color: white; }
 .dt-rail button { pointer-events: auto; min-height: 44px; margin: 0 -12px 0 auto; padding: 0 12px; border: 0; background: none; color: hsl(255 100% 85%); font: 500 15px/20px var(--hs-font); }
 .dt-rail [hidden] { display: none; }
 .dt-words { min-height: 142px; transition: opacity .2s var(--hs-ease); }
@@ -69,16 +77,16 @@ body.dt {
 .dt-room:active { transform: scale(.985); }
 
 /* the Knowledge Graph: light runs along its links (data.js pulses) */
-.dt-hero { display: block; }
-.dt-open { font: 500 15px/1 var(--hs-font); color: var(--hs-acc); }
-.dt-graph { position: relative; display: block; height: 300px; margin: 0 calc(-1 * var(--hs-gut)); overflow: hidden; background: black; }
+.dt-page .dt-hero { margin-top: 0; }
+.dt-graph { position: absolute; inset: 0; z-index: -2; display: block; overflow: hidden; background: black; }
 .dt-graph canvas { position: absolute; inset: 0; display: block; }
-.dt-nums.hud-nums { border: 0; margin-top: 14px; }
+.dt-nums.hud-nums { border: 0; margin: 12px 0 14px; }
 .dt-nums .hud-num { border: 0; padding: 0; }
 .dt-nums .hud-num b { font-family: inherit; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.02em; color: var(--text); text-shadow: none; }
 .dt-nums .hud-num small { font-family: inherit; font-size: 14px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted); }
-.dt-hero-txt { display: block; margin: 10px 0 12px; font-size: 15px; line-height: 1.42; color: var(--muted); }
-.dt-page .dt-bv { border-top: 1px solid var(--hs-line); }
+.dt-page .dt-bv { margin-top: 12px; border-top: 0; }
+.dt-more { margin-top: 12px; border: 0; }
+.dt-more .hs-tiles { padding-bottom: 8px; }
 .dt-bv svg { width: 18px; height: 18px; color: var(--faint); }
 
 /* the two folds */
@@ -126,7 +134,6 @@ body.dt {
   .dt-page .hs-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .dt-page .hs-tiles .hs-tile { aspect-ratio: 1 / 1.3; }
   .dt-room { aspect-ratio: 2.4; }
-  .dt-graph { height: 420px; margin: 0; }
   .dt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
   .dt-page .dt-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

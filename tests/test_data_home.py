@@ -33,8 +33,8 @@ def static():
     check("a. each thread is as long as its day (no made-up tail), prices make sense",
           all(len(base64.b64decode(s["t"])) == s["n"] <= d["bins"] and s["l"] <= min(s["o"], s["c"]) and s["h"] >= max(s["o"], s["c"]) and s["v"] > 0 for s in days))
     html, css = read("data.html"), read("data.css")
-    order = [html.find(x) for x in ('id="dtView"', 'id="dtNext"', 'id="dtNews"', 'id="dtBell"', 'id="dtNowF"', 'class="dt-hubs"', 'class="dt-room"', 'id="dtHero"', 'id="dtHold"', 'id="dtSources"')]
-    check("a. the page's order: hero, next, what changed, bell, numbers, hubs, room, graph, folds", -1 not in order and order == sorted(order), order)
+    order = [html.find(x) for x in ('id="dtView"', 'id="dtNews"', 'id="dtNext"', 'id="dtBell"', 'id="dtNowF"', 'class="dt-hubs"', 'class="dt-room"', 'id="dtHero"', 'id="dtHold"', 'id="dtSources"')]
+    check("a. the page's order: hero, what changed, next, bell, numbers, hubs, room, graph, folds", -1 not in order and order == sorted(order), order)
     hrefs = set(re.findall(r'href="([^"#]+\.html)"', html))
     want = {f"hubs/{h}.html" for h in HUBS} | {"dataroom.html", "graph.html", "brainview.html", "more.html", "home.html"}
     check("a. every place he could reach is still a link", want <= hrefs, want - hrefs)
@@ -48,7 +48,7 @@ NODE = r"""
 const M = await import(process.argv[1]), f = JSON.parse(process.argv[2]);
 const now = { day: '2026-12-25', min: 600 }, was = M.sessionBefore(f), is = M.snapshot(f, now), copy = (o) => JSON.parse(JSON.stringify(o));
 const flip = copy(f); flip.gamma.last.gex = -2;
-console.log(JSON.stringify({ day: M.dayWords(f.threads.days[1], 0), old: M.dayWords(f.threads.days[0], 1), next: M.nextThing(f, now), later: M.nextThing(f, { day: '2026-12-30', min: 850 }),
+console.log(JSON.stringify({ day: M.dayWords(f.threads.days[1], 0), old: M.dayWords(f.threads.days[0], 1), next: M.nextThing(f, now), later: M.nextThing(f, { day: '2026-12-30', min: 850 }), eve: M.nextThing(f, { day: '2027-01-07', min: 0 }), rows: M.numberRows([{ v: '±356 pts', k: '$712 per MNQ', when: 'one-day move, VXN Thu Dec 24' }, { v: 'Dec 30', k: 'FOMC minutes', when: 'Wed' }], { day: '2026-12-22', right: 9, calls: 12 }),
   first: M.changes(was, f, now), none: M.changes(is, f, now), flip: M.changes(is, flip, now), rel: M.changes(is, f, { day: '2026-12-31', min: 0 }), empty: [M.changes({}, {}, now), M.hubFacts({}, now), M.snapshot({}, now)], facts: M.hubFacts(f, now) }));
 """
 
@@ -56,7 +56,7 @@ console.log(JSON.stringify({ day: M.dayWords(f.threads.days[1], 0), old: M.dayWo
 def words():
     f = {"threads": {"days": [{"d": "2026-12-22", "o": 100, "h": 150, "l": 50, "c": 60, "top": 570, "end": 1020}, {"d": "2026-12-23", "o": 60, "h": 300, "l": 40, "c": 200, "top": 580, "end": 910}]},
          "terrain": {"expected": {"pts": 356.2}, "band": [{"pts": 417}], "latest": {"d": "2026-12-23", "range": 260}}, "gamma": {"last": {"gex": 5.1}, "rows": [["a", 6.2], ["b", 5.1]], "streak": {"days": 6}},
-         "news": {"events": [{"date": "2026-12-30", "time": "14:00", "title": "FOMC minutes (Dec meeting)", "impact": "high"}, {"date": "2027-01-08", "time": "08:30", "title": "Jobs report", "impact": "high"}]}}
+         "events": {"reactions": {"nfp": {"m60": 62}}, "events": [{"date": "2027-01-08", "time": "08:30", "impact": "high", "react": "nfp"}]}, "news": {"events": [{"date": "2026-12-30", "time": "14:00", "title": "FOMC minutes (Dec meeting)", "impact": "high"}, {"date": "2027-01-08", "time": "08:30", "title": "Jobs report", "impact": "high"}]}}
     r = subprocess.run(["node", "--input-type=module", "-e", NODE, "file://" + os.path.join(REN, "data-facts.js"), json.dumps(f)], capture_output=True, text=True, timeout=60)
     if r.returncode:
         check("b. data-facts.js runs in node", False, r.stderr[-400:])
@@ -64,7 +64,9 @@ def words():
     o = json.loads(r.stdout)
     check("b. the newest day: its range, its open to last, and that the last bar on file is 3:10 PM", o["day"]["line"] == "NQ moved 260 points." and "By 3:10 PM ET, the last bar on file, it was 140 points above its open" in o["day"]["sub"], o["day"])
     check("b. an older day: finished below its open, one session earlier", "It finished 40 points below its open. Busiest five minutes: 9:30 AM ET." == o["old"]["sub"] and o["old"]["ago"] == "One session earlier", o["old"])
-    check("b. next: the release in days; once its time has passed, the one after", o["next"]["b"] == "FOMC minutes in 5 days" and o["later"]["b"] == "Jobs report in 9 days", [o["next"], o["later"]])
+    check("b. next: the release in days; once its time has passed, the one after", o["next"]["b"] == "Fed minutes in 5 days" and o["next"]["soon"] is False and o["later"]["b"] == "Jobs report in 9 days", [o["next"], o["later"]])
+    check("b. the day before: it says so, with the usual first hour in points and $ on one micro", o["eve"]["soon"] and o["eve"]["b"] == "Jobs report tomorrow" and "62 points, $124 on one micro" in o["eve"]["s"], o["eve"])
+    check("b. NQ in numbers: plain titles, the forecast score, no second release", o["rows"] == [{"k": "Expected one-day move", "v": "±356 pts", "s": "$712 per MNQ, VXN Thu Dec 24"}, {"k": "Day forecasts right", "v": "9 of 12", "s": "Tue Dec 22. Up or down is never forecast"}], o["rows"])
     check("b. first look: against the session before, from the files", [x["id"] for x in o["first"]] == ["nq", "exp"] and o["first"][0]["em"] == "+140 pts" and o["first"][1]["em"] == "\u221215%", o["first"])
     check("b. nothing new: no line", o["none"] == [], o["none"])
     check("b. dealer gamma flips; a release passes", [x["id"] for x in o["flip"]] == ["gex"] and "Next up: Jobs report" == o["rel"][0]["b"], [o["flip"], o["rel"]])
@@ -85,8 +87,9 @@ def phone():
             lit = p.evaluate("""() => { const v = document.querySelector('#dtView canvas'), c = document.createElement('canvas'); c.width = 100; c.height = 135; const x = c.getContext('2d');
                 return new Promise((r) => requestAnimationFrame(() => { x.drawImage(v, 0, 0, 100, 135); const d = x.getImageData(0, 0, 100, 135).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2] > 90; r(n / 13500); })); }""")
             check("c. the field draws in WebGL and settles on the newest day", 0.08 < lit < 0.9, lit)
-            say = p.evaluate("(() => { const s = document.querySelector('#dtSay').getBoundingClientRect(), n = document.querySelector('#dtNext').getBoundingClientRect(); return [s.top, s.bottom, n.top, n.bottom, innerHeight]; })()")
-            check("c. the words and the next thing are on the first screen, not on each other", say[1] <= say[2] and say[3] < say[4] - 60, say)
+            say = p.evaluate("(() => { const s = document.querySelector('#dtSay').getBoundingClientRect(), n = document.querySelector('#dtNews').getBoundingClientRect(), a = document.querySelector('#dtNews a').getBoundingClientRect(); return [s.top, s.bottom, n.top, a.bottom, innerHeight]; })()")
+            check("c. the words and the first line of news are on the first screen, not on each other", say[1] <= say[2] and say[3] < say[4] - 60, say)
+            check("c. the picture says what a thread is, and marks 9:30 AM at the crest", "How much NQ traded" in p.inner_text("#dtNow") and "9:30 AM" in p.inner_text(".dt-open930"))
             y = box["y"] + 180
             p.mouse.move(80, y); p.mouse.down()  # noqa: E702
             for x in range(90, 190, 10):
@@ -115,6 +118,12 @@ def phone():
             p.reload(); p.wait_for_function("window.DATAPAGE && DATAPAGE.ready() && !/Comparing/.test(document.querySelector('#dtNewsL').textContent)", timeout=60000)  # noqa: E702
             check("c. a look a day later with the same files: nothing new, and it says so", "Nothing new since your last look" in p.inner_text("#dtNewsL"), p.inner_text("#dtNewsL"))
             check("c. 0 errors, nothing off the site", not errs and not off, errs[:3] + off[:3])
+            ctx.close()
+            ctx, p, errs, _s, off = AK.page(br, origin, w=402, h=874)
+            p.goto(url.replace("intro=0", "intro=1"))
+            hid = p.evaluate("getComputedStyle(document.querySelector('#dtSay')).opacity")
+            p.wait_for_function("!document.getElementById('dtIntro') && !document.querySelector('#dtNow').dataset.film && getComputedStyle(document.querySelector('#dtSay')).opacity === '1'", timeout=60000)
+            check("c. film to page: the words wait for the field, then come", hid == "0" and p.evaluate(f"{F}.at()") < .05 and not errs, [hid, errs[:2]])
             ctx.close()
             for name, kw, q, gone in (("reduced motion", {"reduced": True}, "", None), ("no threads file", {}, "", "**/nq/threads.json*")):
                 ctx, p, errs, _s, off = AK.page(br, origin, w=375, h=667, **kw)

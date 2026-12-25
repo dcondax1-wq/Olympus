@@ -11,7 +11,7 @@ export const gap = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
 const clock = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m >= 720 ? 'PM' : 'AM'}`;
 const hm = (s) => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? clock(+m[1] * 60 + +m[2]) + ' ET' : ''; };
 const pts = (v) => `${n0(v)} point${Math.round(v) === 1 ? '' : 's'}`;
-const plain = (t) => String(t || '').replace(/\s*\(.*\)$/, '');
+const plain = (t) => String(t || '').replace(/\s*\(.*\)$/, '').replace(/^FOMC\b/, 'Fed');
 
 /** one session of threads.json as words: { k: the day, ago, line, sub } (k = how many sessions ago) */
 export function dayWords(s, k) {
@@ -31,14 +31,14 @@ export function nextRelease(news, now) {
 }
 const inDays = (n) => (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`);
 
-/** the one next thing: { href, b, s } */
+/** the one next thing: { href, b, s, soon }; soon = today or tomorrow. The usual first hour only where events.json has one for that release */
 export function nextThing(f, now) {
   const e = nextRelease(f.news, now);
   if (e) {
-    const n = gap(now.day, e.date);
-    return { href: 'hubs/calendar.html', b: `${plain(e.title)} ${inDays(n)}`, s: `${nice(e.date)}${e.time ? ', ' + hm(e.time) : ''}. See how NQ moved on the last ones.` };
+    const n = gap(now.day, e.date), ev = ((f.events && f.events.events) || []).find((x) => x.date === e.date && x.time === e.time && x.react && x.impact === 'high'), m = ev && num(((f.events.reactions || {})[ev.react] || {}).m60);
+    return { href: 'hubs/calendar.html', soon: n <= 1, b: `${plain(e.title)} ${inDays(n)}`, s: `${nice(e.date)}${e.time ? ', ' + hm(e.time) : ''}${m ? `. NQ's usual first hour: ${pts(m)}, $${n0(m * 2)} on one micro` : ''}` };
   }
-  return { href: 'hubs/terrain.html', b: 'Walk the newest NQ sessions', s: 'The last days as a 3D landscape, with the range to expect next.' };
+  return { href: 'hubs/terrain.html', soon: false, b: 'Walk the newest NQ sessions', s: 'The last days as a 3D landscape, with the range to expect next.' };
 }
 
 /** the ONE live fact of each hub: { terrain: 'text', ... }; a hub without a number is left out and its tile keeps its plain line */
@@ -80,8 +80,9 @@ export function sessionBefore(f) {
 export function changes(was, f, now) {
   const is = snapshot(f, now), out = [];
   if (was.nq && is.nq && (is.nq.d > was.nq.d || (is.nq.d === was.nq.d && is.nq.end > was.nq.end))) {
-    const n = f.threads.days.filter((x) => x.d > was.nq.d).length, m = is.nq.c - was.nq.c;
-    out.push({ id: 'nq', href: 'hubs/terrain.html', b: n > 1 ? `${n} new NQ sessions` : n === 1 ? `${weekday(is.nq.d)}'s NQ session is in` : 'New bars for the same session', s: `From ${n0(was.nq.c)} to ${n0(is.nq.c)}`, em: `${m > 0 ? '+' : m < 0 ? '\u2212' : ''}${n0(Math.abs(m))} pts`, tone: m > 0 ? 'good' : m < 0 ? 'bad' : '' });
+    // from the first new session's own open (6 PM the evening before) to the last price: the same number the Trading page gives for that session
+    const add = f.threads.days.filter((x) => x.d > was.nq.d), n = add.length, from = n ? add[0].o : was.nq.c, m = is.nq.c - from;
+    out.push({ id: 'nq', href: 'hubs/terrain.html', b: n > 1 ? `${n} new NQ sessions` : n === 1 ? `${weekday(is.nq.d)}'s NQ session is in` : 'New bars for the same session', s: `From ${n0(from)} to ${n0(is.nq.c)}`, em: `${m > 0 ? '+' : m < 0 ? '\u2212' : ''}${n0(Math.abs(m))} pts`, tone: m > 0 ? 'good' : m < 0 ? 'bad' : '' });
   }
   if (num(was.gex) != null && num(is.gex) != null && (was.gex < 0) !== (is.gex < 0)) out.push({ id: 'gex', href: 'hubs/gamma.html', b: `Dealer gamma turned ${is.gex < 0 ? 'negative' : 'positive'}`, s: is.gex < 0 ? 'Dealers now push moves further' : 'Dealers now calm the moves', em: '' });
   if (num(was.exp) && num(is.exp) && Math.abs(is.exp / was.exp - 1) >= .05) out.push({ id: 'exp', href: 'hubs/vol.html', b: `NQ's expected day ${is.exp < was.exp ? 'shrank' : 'grew'}`, s: `Options price ±${n0(is.exp)} points, it was ±${n0(was.exp)}`, em: `${is.exp > was.exp ? '+' : '\u2212'}${Math.abs(Math.round((is.exp / was.exp - 1) * 100))}%` });
@@ -89,4 +90,14 @@ export function changes(was, f, now) {
   if (was.seen && is.seen && is.seen > was.seen) { const m = f.crawler.memory.filter((x) => x.first > was.seen); out.push({ id: 'seen', href: 'hubs/scout.html', b: `Scout found ${m.length} new thing${m.length === 1 ? '' : 's'}`, s: String(m[0].t), em: '' }); }
   if (num(was.notes) && num(is.notes) && is.notes > was.notes) out.push({ id: 'notes', href: 'graph.html', b: `${n0(is.notes - was.notes)} new note${is.notes - was.notes === 1 ? '' : 's'} in the brain`, s: `${n0(is.notes)} in all, linked`, em: '' });
   return out.slice(0, 3);
+}
+
+/** NQ in numbers: marketday.js facts as rows { k, v, s } (the release is the page's own row), then how the last day's forecasts did */
+export function numberRows(facts, grade) {
+  const out = facts.filter((x) => !/^[A-Z][a-z]{2} \d{1,2}$/.test(x.v)).map((x) => {
+    if (!/per MNQ$/.test(x.k)) return { k: x.k, v: x.v, s: x.when };
+    const [what, ...rest] = String(x.when).split(', '); return { k: what === 'one-day move' ? 'Expected one-day move' : what, v: x.v, s: [x.k, ...rest].join(', ') };
+  });
+  if (grade && num(grade.right) != null && num(grade.calls) && isDay(grade.day)) out.push({ k: 'Day forecasts right', v: `${grade.right} of ${grade.calls}`, s: `${nice(grade.day)}. Up or down is never forecast` });
+  return out;
 }
