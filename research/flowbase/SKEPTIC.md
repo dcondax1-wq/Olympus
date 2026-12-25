@@ -210,6 +210,17 @@ The two that stand (k-pros T1b, T2b) are facts about how far price moves, not ed
 - **d-itch, d-close:** 10 to 13 days: nothing above C except d-close's NQ part (2021-26). Benjamini-Hochberg with the whole wave.
 
 ## Not checked
-- Library lines whose only source is a one-line summary of a run that is not in the repo (library-010, -012, -013, -017, -018, -023: the PC's own run).
-  I checked that the summary says the same, not that the run was right.
-- Papers behind library-002 (the 65%), -028, -031, -043, -061, -078: read through `LITERATURE.md` / `SOURCES.md` only, or the summary page.
+A, B and $ claims whose number I did not rebuild or see in its original source. "Read only" = I read the claim against the lane's own files, no more.
+- **d-close auctions, d-itch:** no final result yet (22:45 UTC). Not in this list again if they land in time.
+- **m-crypto:** S10 (-01, -28) and D04 (-02) need the 89 GB of trades; D03 (-04), the fade rules' own numbers (-26) and the file size (-30). D08 is rebuilt.
+- **m-learn:** the one NQ look (-14, -15), the neural net (-09), trade-size inputs (-10), 5-second lateness (-07, -08), the frozen model (-13).
+- **b-stops:** -16 and -19 read only.
+- **d-fills:** -14, -15, -16 (limit entries), -21, -22 (jumps and the 16:29 pause), -23 (target fills), -28, -30 read only. Spreads, market costs, stops and the monthly money are rebuilt.
+- **d-leadlag:** the one-day cells -03, -04, -05, -07, -10 and the 5-minute rejects -13, -14, -15 read only. **d-nqbook:** the signal rejects -09, -10, -18, -19 and -08 read only.
+- **d-nqflow:** -02, -09, -11 read only; the power sums are redone.
+- **k-ai:** papers behind -11, -13 to -19, -22, -24, -26, -29; our own old runs -04, -08; the hand-closing sum -35.
+- **k-options:** papers behind -19 to -22, -24; web pages -40, -41; -03 and -39 read only. Rules -13, -14, -15, -17 cite our earlier runs, which I did not repeat.
+- **k-data:** everything about the Syncster files (-02 to -05, -08, -09; no approval, so not opened) and the sellers' pages and prices (-10 to -13, -17, -19 to -24).
+- **k-papers:** could not be opened: -17, -22, -25, -26, -27, -31, -34, -35, -39, -40, -41, -42.
+- **library:** lines whose only source is a one-line summary of a run that is not in the repo (-010, -012, -013, -017, -018, -023: the PC's own run). I checked that the
+  summary says the same, not that the run was right. Papers behind -002 (the 65%), -028, -031, -043, -061, -078: only through `LITERATURE.md`, `SOURCES.md` or the summary page.
