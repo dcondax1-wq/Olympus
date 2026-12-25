@@ -32,7 +32,7 @@ check = AK.check
 REN = os.path.join(AK.WEB, "renaissance")
 TZ = "America/New_York"
 KEY = "ren.planner.theme"
-BG = (250, 250, 250)
+BG = (255, 255, 255)   # the home-screen kit (hs.css 12-25): white by day, black by night, on every page that wears it
 
 
 def read(rel):
@@ -128,13 +128,15 @@ CONTRAST = r"""() => {
   const memo = new Map();
   function backs(e) {
     if (memo.has(e)) return memo.get(e);
+    /* Today's header, places and Add lie over the horizon picture, not over the page (the real pixels: tests/test_planner_ribbon.py f.) */
+    const sky = document.documentElement.dataset.pl === 'today' && e.closest('.wc-head, .wc-dnav, html.dw-top .wc-fab');
     const layers = [];
-    for (let n = e; n && n.nodeType === 1; n = n.parentElement) {
+    for (let n = e; n && n.nodeType === 1 && !(sky && n.id === 'main'); n = n.parentElement) {
       const cs = getComputedStyle(n), c = parse(cs.backgroundColor), g = cs.backgroundImage && cs.backgroundImage !== 'none' ? stops(cs.backgroundImage) : [];
       if ((c && c[3] > 0) || g.length) layers.push({ c: c && c[3] > 0 ? c : null, g });
       if (c && c[3] >= 0.999) break;
     }
-    let cands = [[255, 255, 255, 1]];
+    let cands = [sky ? [0, 0, 0, 1] : [255, 255, 255, 1]];
     for (let i = layers.length - 1; i >= 0; i--) {
       const L = layers[i]; let nx = L.c ? cands.map((b) => over(L.c, b)) : cands;
       if (L.g.length) { const o = []; for (const b of nx) for (const s of L.g) o.push(over(s, b)); nx = o; }
@@ -234,16 +236,16 @@ def browser():
                 st = p.evaluate(state)
                 res.append((scheme, KEY in store, st["t"], st["first"]["atBody"], st["first"]["atFrame"], rgb(st["first"]["bgFrame"] or ""), rgb(st["bg"]), st["meta"], errs[:2]))
                 ctx.close()
-            check("b. a light phone, a dark phone and an old planner-only 'dark' key all open the LIGHT page: data-theme light on <html> before <body> and at the first frame, the first frame already #FAFAFA (no flash), status bar #FAFAFA, 0 errors",
-                  all(r[2] == r[3] == r[4] == "light" and r[5] == BG and r[6] == BG and r[7] == "#FAFAFA" and not r[8] for r in res), res)
+            check("b. a light phone, a dark phone and an old planner-only 'dark' key all open the LIGHT page: data-theme light on <html> before <body> and at the first frame, the first frame already white (no flash), status bar #FFFFFF, 0 errors",
+                  all(r[2] == r[3] == r[4] == "light" and r[5] == BG and r[6] == BG and r[7] == "#FFFFFF" and not r[8] for r in res), res)
             ctx, p, errs, off = page(storage={**S, "ren.theme": "dark"}, first=True)
             p.emulate_media(color_scheme="light")
             opened(p)
             st = p.evaluate(state)
             night = (st["t"], st["first"]["atBody"], st["first"]["atFrame"], rgb(st["first"]["bgFrame"] or ""), rgb(st["bg"]), st["meta"], errs[:2])
             ctx.close()
-            check("b. the app-wide 'dark' choice (theme.js, even on a light phone) opens the night page: data-theme dark before <body> and at the first frame, the first frame already #0E0F11 (no flash), status bar #0E0F11, 0 errors",
-                  night == ("dark", "dark", "dark", (14, 15, 17), (14, 15, 17), "#0E0F11", []), night)
+            check("b. the app-wide 'dark' choice (theme.js, even on a light phone) opens the night page: data-theme dark before <body> and at the first frame, the first frame already black (no flash), status bar #000000, 0 errors",
+                  night == ("dark", "dark", "dark", (0, 0, 0), (0, 0, 0), "#000000", []), night)
 
             # 2. private mode: storage throws -> the page still draws
             ctx, p, errs, off = page(init=PRIVATE)

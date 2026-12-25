@@ -1,17 +1,16 @@
 /* MONEY CENTER + PROJECT FREEDOM page (PROJECT ASCEND 2026-12-09). Reads money/truth.json (the repo's real money) and this phone's entries
  * (fincore.js). Writes text only. Every entered row shows "entered by you"; sim profit and ESTIMATES stay in their own boxes.
- * HUD (day-hud-money 2026-12-17): the panels wear the hud.css kit (money-hud.css); hud.js (window.HUD) scans each panel in once and rolls its
- * big numbers up to the exact text, once the money file has answered.
- * Team wave 12-25: the road to the first payout (payroad.js) is the page's one effect (the pink particle wave is gone); everything under
- * "Real money" is folded, one row each with its key figure; every entry can be added, edited and deleted (with Undo) in place. */
+ * Home screen (home wave 12-25): the coin with its ring of light = ATLAS's profit against the first payout (business/goals.json, read by
+ * payroad.js PAYROAD.parse / .next: never the raw PC post), the "$ a week" slider with the tested odds, real cash in one row; the rest is
+ * folded with its key figure; every entry can be added, edited and deleted (with Undo) in place. */
 import * as F from './fincore.js?v=1';
-import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=3';
+import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL('../', import.meta.url).href;
-const HUD = window.HUD || null;                                   // hud.js (classic, deferred, runs first); the page works without it
-const ACC = 'var(--hud-accent, #4aa85f)';                         // legend swatch = the panel's accent (the bars take it from money-hud.css)
-let T = null, E = F.load();
+const HS = window.HS || null;                                     // hs.js (classic, deferred, runs first); the page works without it
+const ACC = 'var(--hs-acc)';                                      // legend swatch = the bars' colour (money-hs.css)
+let T, E = F.load();                                              // T: undefined = on its way, null = did not load
 const now = () => Date.now() / 1000;
 const today = () => F.etDay(now());
 const persist = () => { const ok = F.save(E); if (!ok) msg('Could not save on this phone (private mode?). Export to keep a copy.'); return ok; };
@@ -27,24 +26,17 @@ function fig(id, v, opts) {
   const b = $(id); if (!b) return; b.textContent = '';
   if (v == null) { b.textContent = '—'; return; }
   if (v < -0.5 && !(opts && opts.noMark)) b.appendChild(el('i', 'mk neg'));
-  const s = el('span', '', F.money(v, opts && opts.sign)); s.setAttribute('data-hud-roll', ''); b.appendChild(s);   // the roll-up keeps the marker
+  b.appendChild(el('span', '', F.money(v, opts && opts.sign)));
 }
-/* a big HUD numeral never gets cut: shrink it a pixel at a time until it fits its column */
+/* a number never gets cut: shrink it a pixel at a time until it fits its column */
 function fitNums() {
-  for (const b of document.querySelectorAll('.mh-nums .hud-num b')) {
-    b.style.fontSize = ''; let fs = parseFloat(getComputedStyle(b).fontSize) || 22, n = 0;
-    while (b.scrollWidth > b.clientWidth + 0.5 && fs > 13 && n++ < 14) { fs -= 1; b.style.fontSize = fs + 'px'; }
+  for (const b of document.querySelectorAll('.mo-cash b')) {
+    b.style.fontSize = ''; let fs = parseFloat(getComputedStyle(b).fontSize) || 24, n = 0;
+    while (b.scrollWidth > b.clientWidth + 0.5 && fs > 14 && n++ < 14) { fs -= 1; b.style.fontSize = fs + 'px'; }
   }
 }
 let fitT = 0;
 window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitNums, 120); });
-/* the scan-in + roll-up start once the money file answered (or after 1.5 s), so the numbers roll to the real figures */
-let shown = false;
-function reveal() {
-  if (shown) return; shown = true;
-  if (!HUD) return;
-  HUD.observe(document);
-}
 const FORM = { income: 'fIn', spend: 'fOut', recur: 'fRec', goals: 'fGoal' }, NAMES = { income: 'income', spend: 'expense', recur: 'bill', goals: 'goal' };
 const LAB = {}; for (const id of Object.values(FORM)) LAB[id] = $(id).querySelector('[type=submit]').textContent;
 let EDIT = null;                                                   // { kind, id } while a saved entry is open in its form
@@ -60,6 +52,7 @@ function stopEdit() {
 function startEdit(kind, r) {
   stopEdit(); EDIT = { kind, id: r.id }; const f = $(FORM[kind]);
   for (const n of f.elements) if (n.name && n.name in r) { if (n.type === 'checkbox') n.checked = !!r[n.name]; else n.value = r[n.name] == null ? '' : String(r[n.name]); }
+  if (kind === 'recur') more();
   const s = f.querySelector('[type=submit]'); s.textContent = 'Save changes';
   const c = el('button', 'btn-ghost mh-cancel', 'Cancel'); c.type = 'button'; c.addEventListener('click', stopEdit); s.after(c);
   showForm(f.id);
@@ -79,20 +72,24 @@ function entryRow(kind, r, title, sub, right) {
   const x = row({ dept: r.scope === 'personal' ? 'planner' : 'home', title, sub, right, rightUp: true }); x.classList.add('mine'); x.append(edit(kind, r, title), del(kind, r.id, title)); return x;
 }
 
+const day = (s, wd) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(wd ? { weekday: 'short' } : {}) }).replace(',', ''); };
+const clock12 = (s) => s.replace(/\b(\d{1,2}):(\d\d) ET\b/, (_, h, m) => `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'} ET`);
+
 function draw() {
   const t = now(), ov = F.overview(T, E, t), R = ov.repo, cur = ov.cur, prev = ov.prev;
-  $('lead').textContent = R.has ? `Money file of ${R.asof.slice(0, 10) || 'an unknown date'}, plus what you typed on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
+  $('lead').textContent = R.has ? `Money file of ${/^\d{4}-\d\d-\d\d/.test(R.asof) ? day(R.asof.slice(0, 10), 1) : 'an unknown date'}, plus what you typed on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
   /* as-of stamp (night-d-ops 2026-12-10): which money these numbers are, and when it was written; a $0 is never presented as a real zero without it */
-  $('oStamp').textContent = R.has ? `Real money file as of ${R.asof.slice(0, 10) || 'a date it does not give'}, plus ${E.income.length + E.spend.length + E.recur.length} rows entered on this phone. Trades are sim, not cash.` : 'The money file did not load, so $0 below means nothing entered on this phone, not a confirmed zero.';
+  $('oStamp').textContent = R.has ? `Real money file as of ${/^\d{4}-\d\d-\d\d/.test(R.asof) ? day(R.asof.slice(0, 10), 1) : 'a date it does not give'}, plus ${E.income.length + E.spend.length + E.recur.length} rows entered on this phone. Trades are sim, not cash.` : 'The money file did not load, so $0 below means nothing entered on this phone, not a confirmed zero.';
   $('oAsof').textContent = cur.partial ? `${cur.label} so far` : cur.label;
+  $('evN').textContent = R.has ? `Evals so far: ${F.money(R.feesTotal)} spent, ${F.money(R.paid)} paid out.` : T === undefined ? '' : 'The money file did not load, so evals and payouts are missing here.';
   /* cash flow, this month */
-  fig('oIn', cur.allIn); $('oInN').textContent = cur.payout ? `${F.money(cur.payout)} payouts` : cur.allIn ? 'entered by you' : 'no income recorded';
-  fig('oOut', cur.allOut); $('oOutN').textContent = `${F.money(cur.bizCost)} business · ${F.money(cur.personal)} personal`;
-  fig('oNet', cur.net); $('oNetN').textContent = 'in − out';
+  const none = !R.has; fig('oIn', none && !cur.allIn ? null : cur.allIn); $('oInN').textContent = cur.payout ? `${F.money(cur.payout)} payouts` : cur.allIn ? 'entered by you' : '';
+  fig('oOut', none && !cur.allOut ? null : cur.allOut); $('oOutN').textContent = cur.allOut ? (!cur.personal ? 'all business' : !cur.bizCost ? 'all personal' : `${F.money(cur.personal)} personal`) : '';
+  fig('oNet', none && !cur.allIn && !cur.allOut ? null : cur.net); $('oNetN').textContent = '';
   fig('oOp', ov.year.operating);
   const twelve = ov.months.slice(-12);
   monthBars($('oChart'), twelve.map((m) => ({ label: m.label, inn: m.allIn, out: m.allOut, draft: m.draft,
-    tip: [`${m.label} ${m.ym.slice(0, 4)}${m.partial ? ' (so far)' : ''}`, `In: ${F.money(m.allIn)}`, `Out: ${F.money(m.allOut)} (business ${F.money(m.bizCost)}, personal ${F.money(m.personal)})`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] })), { id: 'm', h: 160, label: 'Last 12 months: money in and money out' });
+    tip: [`${m.label} ${m.ym.slice(0, 4)}${m.partial ? ' (so far)' : ''}`, `In: ${F.money(m.allIn)}`, `Out: ${F.money(m.allOut)} (business ${F.money(m.bizCost)}, personal ${F.money(m.personal)})`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] })), { id: 'm', w: 552, h: 240, label: 'Last 12 months: money in and money out' });
   legend($('oLegend'), [[ACC, 'Money in (real + entered)'], ['#7a7d80', 'Money out'], ['hatch', 'Draft fees waiting for your yes']]);
   const cmp = $('oCmp'); cmp.textContent = '';
   const tr = (a, b, c, d) => { const r = el('tr'); [a, b, c, d].forEach((v) => r.appendChild(el('td', '', v))); cmp.appendChild(r); };
@@ -125,10 +122,13 @@ function draw() {
     ...R.drafts.map((f) => ({ k: f.date || '0', el: row({ dept: 'home', title: f.what || 'Eval purchase', sub: `${f.date || 'date unknown'} · draft: waiting for your yes, not counted`, right: F.money(f.usd), href: '../ledger/' }) })),
     ...E.spend.map((r) => ({ k: r.date, el: entryRow('spend', r, r.label || (r.scope === 'business' ? 'Business expense' : 'Personal expense'), `${r.date} · ${r.scope}${r.essential ? ' · essential' : ''} · entered by you`, F.money(r.usd)) }))].sort((a, b) => b.k.localeCompare(a.k));
   list($('xList'), out.slice(0, 40), (x) => x.el, 'No expenses yet.');
-  /* bills + subscriptions */
+  /* bills + subscriptions (the Personal page keeps its own: only its count / sum is read here) */
+  let PB = null; try { PB = JSON.parse(localStorage.getItem('ren.personal.home') || 'null'); } catch (e) { /* no storage */ }
   const up = F.upcoming(E, t, 31);
   list($('bUp'), up, (b) => row({ dept: b.scope === 'personal' ? 'planner' : 'home', title: b.label, sub: `${b.kind} · ${b.scope} · due ${b.due}${b.inDays === 0 ? ' (today)' : b.inDays === 1 ? ' (tomorrow)' : ` (in ${b.inDays} days)`}`, right: F.money(b.usd), rightUp: true }), 'Nothing due: add your bills and subscriptions below.');
-  $('bSum').textContent = ov.recurring.n ? `${F.money(ov.recurring.biz + ov.recurring.personal)} a month` : 'none entered';
+  const late = PB && PB.late ? `${PB.late} late, ` : '';
+  $('bSum').textContent = late + (up.length ? `${up[0].label.slice(0, 18)} ${F.money(up[0].usd)}, ${up[0].inDays === 0 ? 'today' : up[0].inDays === 1 ? 'tomorrow' : day(up[0].due)}` : late || (PB && PB.bills7) ? `${(PB && PB.bills7) || 0} due in 7 days` : 'add your first');
+  $('bMonth').textContent = ov.recurring.n ? `${F.money(ov.recurring.biz + ov.recurring.personal)} a month in all` : PB && PB.bills7 ? `On your Personal page: ${PB.bills7} bill${PB.bills7 === 1 ? '' : 's'} in the next 7 days${PB.sum7 != null ? `, ${F.money(PB.sum7)}` : ''}${PB.late ? `, ${PB.late} late` : ''}.` : 'Rent, phone, subscriptions: add one and its next date shows here.';
   list($('bList'), E.recur, (r) => entryRow('recur', r, r.label, `${r.kind} · ${r.scope} · day ${r.day} · since ${r.start}${r.essential ? ' · essential' : ''} · entered by you`, `${F.money(r.usd)}/mo`), '');
   /* tax */
   const tx = ov.taxReserve; $('tPct').value = String(tx.pct);
@@ -147,7 +147,7 @@ function draw() {
   /* each fold's key figure */
   const set = (id, t2) => { $(id).textContent = t2; };
   set('vFlow', `${ov.year.y}: ${F.money(ov.year.net)}`); set('vInc', `${F.money(ov.year.in)} in ${ov.year.y}`); set('vOut', `${F.money(ov.year.out)} in ${ov.year.y}`);
-  set('vTax', F.money(tx.usd)); set('vGoal', E.goals.length ? `${F.money(E.goals.reduce((a, g) => a + g.saved, 0))} of ${F.money(E.goals.reduce((a, g) => a + g.target, 0))}` : 'none yet');
+  set('vTax', F.money(tx.usd)); set('vGoal', E.goals.length ? `${F.money(E.goals.reduce((a, g) => a + g.saved, 0))} of ${F.money(E.goals.reduce((a, g) => a + g.target, 0))}` : 'add your first');
   freedom();
   fitNums();
   const n = E.income.length + E.spend.length + E.recur.length + E.goals.length;
@@ -166,7 +166,7 @@ function freedom() {
   $('fMile').textContent = `${F.money(Math.round(fr.avg3))} of ${F.money(fr.milestone.target)} · ${fr.milestone.pct}%`;
   $('fMileBar').style.width = Math.max(fr.milestone.pct > 0 ? 2 : 0, fr.milestone.pct) + '%';
   barsWithLine($('fChart'), fr.window.months.map((m) => ({ label: m.label, v: m.v, text: F.money(m.v) })), fr.need || 0, { label: 'Real business income, last 6 full months, against what you need', lineLabel: fr.need ? `need ${F.money(fr.need)}` : '' });
-  legend($('fLegend'), fr.need ? [[ACC, 'Real business income'], ['var(--hud-text, #4baff1)', 'What you need (dashed)']] : [[ACC, 'Real business income']]);
+  legend($('fLegend'), fr.need ? [[ACC, 'Real business income'], ['var(--hs-ink)', 'What you need (dashed)']] : [[ACC, 'Real business income']]);
   if (!fr.window.months.some((m) => m.v > 0)) $('fLegend').appendChild(el('span', '', `No real business income recorded ${fr.window.months[0].label}-${fr.window.months[5].label}.`));
   const box = $('fParts'); box.textContent = '';
   fr.parts.forEach((p) => { const d = el('div', 'part'); d.appendChild(el('span', 't-small', p.label)); d.appendChild(el('span', 'pts', `${p.pts} / ${p.max}`));
@@ -177,7 +177,10 @@ function freedom() {
 /* forms */
 const num = (v) => { const n = Number(String(v || '').replace(/[$,\s]/g, '')); return Number.isFinite(n) && n >= 0 ? n : null; };
 function form(id, fn) { const f = $(id); f.addEventListener('submit', (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f).entries()); const was = snapshot(), did = fn(d); if (!did) { msg('Check the amount and the date.'); return; } E = F.clean(E); const ok = persist(), kind = Object.keys(FORM).find((k) => FORM[k] === id); if (EDIT) stopEdit(); else { f.reset(); defaults(); } draw(); if (ok) msg(`${did === 'changed' ? 'Saved' : 'Added'}: ${d.label || NAMES[kind]}`, was); }); }
-function defaults() { const d = today(); for (const id of ['inDate', 'xDate']) if (!$(id).value) $(id).value = d; if (!$('rStart').value) $('rStart').value = d.slice(0, 7); }
+function defaults() { const d = today(); for (const id of ['inDate', 'xDate']) if (!$(id).value) $(id).value = d; if (!$('rStart').value) $('rStart').value = d.slice(0, 7); more(); }
+/* what the folded half of the bill form will save, in words */
+function more() { const o = (id) => $(id).selectedOptions[0].textContent, m = /^(\d{4})-(\d\d)$/.exec($('rStart').value); $('rMore').textContent = `${o('rScope')} ${o('rKind').toLowerCase()}${m ? `, since ${F.MON[m[2] - 1]} ${m[1]}` : ''}. Change`; }
+$('fRec').addEventListener('change', more);
 form('fIn', (d) => { const u = num(d.usd); return u != null && d.date && put('income', { date: d.date, src: d.src, label: d.label, usd: u }); });
 form('fOut', (d) => { const u = num(d.usd); return u != null && d.date && put('spend', { date: d.date, scope: d.scope, label: d.label, usd: u, essential: !!d.essential }); });
 form('fRec', (d) => { const u = num(d.usd); return u != null && d.label.trim() && d.start && put('recur', { label: d.label, usd: u, kind: d.kind, scope: d.scope, day: Number(d.day) || 1, start: d.start, essential: !!d.essential }); });
@@ -212,5 +215,104 @@ window.addEventListener('pageshow', (e) => { if (e.persisted && !EDIT) { E = F.l
 const newest = () => { const s = $('oScroll'); s.scrollLeft = s.scrollWidth; };
 $('flow').querySelector('details').addEventListener('toggle', newest);
 defaults(); draw(); openHash(); newest();
-setTimeout(reveal, 1500);
-fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { T = j; draw(); reveal(); });
+fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { T = j; draw(); });
+
+/* ------------------------------------------------------------------ the coin, its ring of light, the next date, "$ a week" */
+const SPLIT = 0.8;                                                 // MFFU Builder: 80% of a request reaches you (docs/ACCOUNT_RULES.md)
+const COIN = { ar: 1206 / 1626, cy: 0.5038, r: 0.2805, floor: 0.7816 };   // the picture's own geometry, parts of its width (tools/films/intros/money_hs.py)
+let G = null, X = null, CLK = null, wk = 0, lit = 0, hold = 0;                  // lit = how much of the ring is on (0 to 1, the entrance); hold = beads brighten under the finger
+const GLOW = Array.from({ length: 16 }, (_, i) => [40 - i * 2.2, '126,66,255', .007 + .034 * (i / 15) ** 2]).concat([[4.6, '196,162,255', .9], [1.9, '255,255,255', .9]]);   // a smooth fall-off, no bands
+const frac = (v) => Math.max(0, Math.min(1, v / X.goal));
+/** the trading day (Mon to Fri) the profit gets there at `perWeek`, counting `start` as the first one */
+export function reachDay(togo, perWeek, start) {
+  let n = Math.max(1, Math.ceil(togo / (perWeek / 5) - 1e-9)); const d = new Date(start + 'T12:00:00Z');
+  for (;;) { const w = d.getUTCDay(); if (w && w !== 6 && !--n) return d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 1); }
+}
+/** the odds sentence of business/goals.json (tools/money/goals_build.py, the one source here): paid / lost first by Jan 31, [like 2026, like 2021-25], or null */
+export function odds(txt) {
+  const p = /(\d+) in 100 to get there by Jan 31 in a 2026-like market, (\d+) in 100 in a 2021-25-like/.exec(txt || ''), l = /lost first: (\d+) and (\d+) in 100/.exec(txt || '');
+  return p && l ? { paid: [p[1], p[2]], lost: [l[1], l[2]] } : null;
+}
+function ring(x, w, h, t) {
+  if (!X) return;
+  const W = w / h >= 0.8 ? h * COIN.ar : Math.max(w, h * COIN.ar);   // whole picture on a wide screen, else it covers the hero (money-hs.css does the same)
+  const cx = w / 2, cy = COIN.cy * W, R = COIN.r * W, fl = COIN.floor * W, r = R * 1.02, gap = 0.24, a0 = Math.PI / 2 + gap, span = Math.PI * 2 - gap * 2;
+  const at = (k) => a0 + span * k, p = (k, q = r) => [cx + Math.cos(at(k)) * q, cy + Math.sin(at(k)) * q], now = frac(X.now) * lit;
+  const arc = (k0, k1, lw, st) => { x.beginPath(); x.arc(cx, cy, r, at(k0), at(k1)); x.lineWidth = lw; x.strokeStyle = st; x.stroke(); };
+  const light = (a) => { x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    if (now > 0) for (const [lw, c, o] of GLOW) arc(0, now, lw, `rgba(${c},${o * a})`);
+    x.globalCompositeOperation = 'source-over'; };
+  /* on the glass, upside down, fading out */
+  x.save(); x.beginPath(); x.rect(0, fl, w, h - fl); x.clip(); x.translate(0, 2 * fl); x.scale(1, -1); arc(0, 1, 1.2, 'rgba(210,214,235,.10)'); light(.3); x.restore();
+  x.save(); x.globalCompositeOperation = 'destination-out'; const g = x.createLinearGradient(0, fl, 0, fl + R * 1.5); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = g; x.fillRect(0, fl, w, h - fl); x.restore();
+  /* the way still to go: a hairline, one bead for every week at the slider's pace */
+  x.lineCap = 'round'; arc(0, 1, 1.4, 'rgba(210,214,235,.30)');
+  if (wk > 0 && X.togo > 0) for (let i = 1, n = Math.ceil(X.togo / wk); i <= n; i++) {
+    const last = i === n, [bx, by] = p(frac(Math.min(X.goal, X.now + wk * i))); x.beginPath(); x.arc(bx, by, last ? 4 : 2.3, 0, 7); x.fillStyle = last ? '#fff' : `rgba(222,212,255,${.6 + .4 * hold})`; x.fill(); }
+  light(1);
+  if (now > 0) {                                                   // its light falls on the coin's own metal, softer toward the middle
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    for (let i = 0; i < 14; i++) arc(0, now, R * (1.1 - i * .078), `rgba(132,74,255,${.008 + .0021 * i})`); x.restore();
+  }
+  const [hx, hy] = p(now), br = 1 + .12 * Math.sin(t * 1.6), gl = x.createRadialGradient(hx, hy, 0, hx, hy, 22 * br);
+  gl.addColorStop(0, 'rgba(214,190,255,.85)'); gl.addColorStop(.3, 'rgba(160,104,255,.32)'); gl.addColorStop(1, 'rgba(120,60,255,0)');
+  x.globalCompositeOperation = 'lighter'; x.fillStyle = gl; x.beginPath(); x.arc(hx, hy, 22 * br, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over';
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(hx, hy, 3.6, 0, 7); x.fill();
+}
+let held = false;
+const VIEW = HS ? HS.view($('coin'), { still: 'assets/hs-money-coin.webp', loop: 'assets/hs-money-coin.mp4', draw: (x, w, h, t, dt) => {
+  if (X && lit < 1 && !HS.held()) lit = Math.min(1, lit + dt / 1.1); hold += ((held ? 1 : 0) - hold) * Math.min(1, dt * 9);
+  const k = lit; lit = 1 - Math.pow(1 - k, 3); ring(x, w, h, t); lit = k; } }) : { redraw() {} };
+
+/** the nearest last day without a trade and how many accounts share it (nq/week_review.json, this week's clock, `hard` only) */
+export function lastDay(w, t) {
+  const k = ((w && w.weeks) || []).filter((x) => x && x.current)[0], h = ((k && k.clock) || []).map((c) => (c && /^\d{4}-\d\d-\d\d$/.test(c.hard || '') ? c.hard : '')).filter((d) => d && d >= t).sort();
+  return h.length ? { day: h[0], n: h.filter((d) => d === h[0]).length } : null;
+}
+
+function road() {
+  const P = window.PAYROAD, t = today();
+  X = P && G ? P.parse(G) : null;
+  const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
+  const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
+  if (ka) { const wd = new Date(ka.day + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }); $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = `Needs the bot on by ${wd}${at ? ` ${at}` : ''}.`; }
+  else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; $('nS').textContent = nx.text.split(/(?<=\.)\s+/)[0]; }
+  $('next').href = ROOT + 'business/goals.html#weekH'; $('next').hidden = !(ka || nx);
+  $('when').hidden = !(X && X.togo > 0);
+  if (!X) {                                                        // the honest plain version
+    $('hNum').className = 'hs-line'; $('hNum').textContent = m ? m.what : 'The plan file did not load'; $('hSub').textContent = m ? '' : 'Your own entries below still work.'; $('vRoad').textContent = ''; return;
+  }
+  const name = X.name.replace(/\s*\(.*\)$/, ''), get = `Then ${F.money(X.ask)} comes out and ${F.money(Math.round(X.ask * SPLIT))} is yours.`;
+  $('hK').textContent = `${name}\u2019s first payout`;
+  $('hSub').textContent = X.togo > 0 ? `${F.money(X.now)} of ${F.money(X.goal)} made. ${get}` : `${F.money(X.goal)} is made. ${get}`;
+  const word = (v) => `${F.money(Math.round(v))} to go`;
+  if (X.togo > 0) { if (HS) HS.count($('hNum'), X.togo, word); else $('hNum').textContent = word(X.togo); } else $('hNum').textContent = 'Reached';
+  $('vRoad').textContent = `closes at ${F.money(Math.round(X.floor))}`;
+  $('cashN').textContent = `${name}\u2019s ${F.money(X.now)} is MFFU sim profit, not cash${X.asof ? ` (${clock12(X.asof)})` : ''}. It counts here when a payout reaches your bank.`;
+  if (HS) { if (HS.calm || !HS.once('coin', () => { lit = 0; })) lit = 1; } else lit = 1;
+  if (X.togo > 0) slider(name, t);
+  VIEW.redraw();
+}
+function slider(name, t) {
+  const S = $('wk'), until = G.hold && G.hold.until, start = until && until > t ? until : t, O = odds(X.odds);
+  /* its own pace: profit so far over the weeks from the day it was funded to the PC's report */
+  const from = ((G.ladder || []).filter((s) => s.id === 'atlas_funded')[0] || {}).date, up = String(G.updated || '').slice(0, 10), rp = /report, ([A-Z][a-z]{2}) (\d+)/.exec(X.asof || '');
+  let end = up; if (rp && up) { const mm = F.MON.indexOf(rp[1]) + 1, y = Number(up.slice(0, 4)) - (mm > Number(up.slice(5, 7)) ? 1 : 0); end = `${y}-${String(mm).padStart(2, '0')}-${rp[2].padStart(2, '0')}`; }
+  const weeks = from && /^\d{4}-\d\d-\d\d$/.test(end) ? (Date.parse(end) - Date.parse(from)) / 6048e5 : 0, own = weeks >= 2 && X.now > 0 ? Math.round(X.now / weeks) : 0;
+  const put = () => {
+    wk = Number(S.value); const d = reachDay(X.togo, wk, start), far = d.slice(0, 4) !== start.slice(0, 4), txt = day(d, true) + (far ? `, ${d.slice(0, 4)}` : '');
+    $('wkUsd').textContent = F.money(wk); $('wkDate').textContent = txt; S.setAttribute('aria-valuetext', `${F.money(wk)} a week: ${txt}`);
+    S.style.setProperty('--k', String((wk - S.min) / (S.max - S.min))); $('wkOwn').setAttribute('aria-pressed', String(wk === Number(S.dataset.own)));
+    VIEW.redraw();
+  };
+  if (own) { const v = Math.max(+S.min, Math.min(+S.max, Math.round(own / 5) * 5)); S.dataset.own = v; S.value = v; const k = (v - S.min) / (S.max - S.min); $('wkTr').style.setProperty('--o', String(k)); $('wkOwn').className = k > .5 ? 'r' : ''; $('wkOwn').hidden = false; $('wkOwn').textContent = `${name}\u2019s own pace: ${F.money(own)}`; $('wkOwn').onclick = () => { S.value = v; put(); }; }
+  $('wkIf').textContent = start > t ? `, if trading restarts ${day(start)}` : `, if ${name} is trading`;
+  $('wkFrom').textContent = `Tests are not a promise. MFFU also wants 2 traded days and no day above half the profit.`;
+  if (O) [['paid', 'J'], ['lost', 'L']].forEach(([k, id]) => O[k].forEach((v, i) => { $(`od${id}${i}`).textContent = v; }));
+  $('odBox').textContent = O ? `Tested chance of a payout by Jan 31: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
+  $('odds').hidden = !O;
+  S.oninput = put; put();
+}
+for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) $('wk').addEventListener(e, () => { held = v; });
+const get = (p) => fetch(ROOT + p, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+Promise.all([get('business/goals.json'), get('nq/week_review.json')]).then(([g, w]) => { G = g; CLK = w; road(); });

@@ -433,7 +433,7 @@ def light(br, origin, S):
     p.emulate_media(color_scheme="dark")
     opened(p, origin, "weekly")
     bg = p.evaluate("() => [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor]")
-    check("c. Executive Monochrome is light by default: a dark phone with an old planner-only 'dark' key and no app-wide light / dark choice still opens the light page (#FAFAFA)", bg == ["light", "rgb(250, 250, 250)"], bg)
+    check("c. Executive Monochrome is light by default: a dark phone with an old planner-only 'dark' key and no app-wide light / dark choice still opens the light page (home-screen kit hs.css: white)", bg == ["light", "rgb(255, 255, 255)"], bg)
     ctx.close()
 
 

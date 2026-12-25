@@ -108,3 +108,10 @@ html[data-hs], html[data-hs] body { background: var(--hs-bg) !important; }
 @media (prefers-reduced-motion: reduce) { .hs-view[data-film] { transition: none; } }
 /* words in the open sky above the picture (Planner, Trading): the same start line on every page that does it */
 .hs-say[data-top] { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
+/* page to page: the world's picture cross-fades in place while the next page opens. ONE .hs-view per page may carry the name (Home B: only the world on screen) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .hs-hero > .hs-view { view-transition-name: hs-world; }
+  .hs-hero > .hs-view[data-off] { view-transition-name: none; }
+  ::view-transition-group(hs-world) { animation-duration: .28s; animation-timing-function: cubic-bezier(.22,.8,.24,1); }
+}
