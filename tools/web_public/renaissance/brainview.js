@@ -130,7 +130,12 @@ function pickHubs() {
   D.isHub = new Uint8Array(D.N); for (const h of HUBS) D.isHub[h] = 1;
 }
 
-function makeLayout() {
+// the layout is ~0.25 s of sums: done in slices of 8 ms with a breath between, so the page never freezes (same numbers, same order)
+let sliceT = 0;
+const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); sliceT = performance.now(); ok(); }; c.port2.postMessage(0); });
+const long = () => performance.now() - sliceT > 8;
+async function makeLayout() {
+  sliceT = performance.now();
   const N = D.N, K = D.groups.length, rnd = rng(20261214);
   CORE = D.groups.findIndex((g) => g[0] === 'hub');
   const P = new Float32Array(3 * N), dir = new Array(N), rad = new Float32Array(N);
@@ -145,6 +150,7 @@ function makeLayout() {
   const A = new Array(K);
   order.forEach((g, i) => { A[g] = fib(order.length, (i * 5) % order.length); });
   for (let it = 0; it < 700; it++) {
+    if (long()) await breathe();
     const step = 0.03 * (1 - it / 700) + 0.002, F = {};
     for (const a of shellG) {
       const f = [0, 0, 0];
@@ -166,6 +172,7 @@ function makeLayout() {
   for (let i = 0; i < M; i++) cells.push(fib(M, i));
   for (const g of shellG) cap[g] = M * wgt[g] / wsum;
   for (let it = 0; it < 120; it++) {
+    if (long()) await breathe();
     const cnt = new Float32Array(K);
     for (let i = 0; i < M; i++) {
       let best = -1, bs = -1e9; const c = cells[i];
@@ -198,6 +205,7 @@ function makeLayout() {
   // 4. pull each note toward the notes it links (direction only: the shell keeps its depth); big hubs do not pull, or all would meet
   const home = dir.slice();
   for (let it = 0; it < 10; it++) {
+    if (long()) await breathe();
     const nd = new Array(N);
     for (let i = 0; i < N; i++) {
       if (D.grp[i] === CORE || D.isHub[i] || !dir[i]) { nd[i] = dir[i]; continue; }
@@ -237,6 +245,7 @@ function makeLayout() {
   // 6. no two dots on the same spot (a grid, a few passes)
   const md2 = 2.2, cell = md2;
   for (let pass = 0; pass < 4; pass++) {
+    if (long()) await breathe();
     const grid = new Map(), key = (x, y, z) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
     for (let i = 0; i < N; i++) { const k = key(P[3 * i], P[3 * i + 1], P[3 * i + 2]); let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(i); }
     for (let i = 0; i < N; i++) {
@@ -1140,10 +1149,11 @@ window.__bv = { ready: false, tier: TIER.name, frames: 0 };
 (async () => {
   try {
     await load();
-    pickHubs(); makeLayout(); birthOrder();
+    pickHubs(); await breathe(); await makeLayout(); await breathe(); birthOrder();
     FOCUS = D.id.indexOf('Zlarior (LIT)'); if (FOCUS < 0) FOCUS = HUBS[0];
-    buildList();
+    buildList(); await breathe();
     try { initGL(); } catch (e) { el.loading.textContent = 'This screen could not start 3D (WebGL).'; throw e; }
+    await breathe();
     if (TIER.bloom === 0) composer = null;
     measure();
     window.__bv.tier = TIER.name; window.__bv.notes = D.N; window.__bv.links = D.E; window.__bv.web = D.webCount; window.__bv.hubs = HUBS.map((h) => D.id[h]);

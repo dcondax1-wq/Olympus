@@ -518,11 +518,14 @@ function setActive(i) {
   if (S.off) render(i, 3.2, 0);   // reduced motion: one still per scene
 }
 
+/* stills only (reduced motion / the still tier): the Reel and auto-play do nothing there, so they are not shown */
+function stillBtns() { DOC.documentElement.classList.toggle('dr-still', !!S.off); }
+
 export async function start() {
   const canvas = DOC.getElementById('drGL'), scroller = DOC.getElementById('drScroll');
   flashEl = DOC.getElementById('drFlash');
   S.lite = tier() === 'lite'; S.off = tier() === 'off' && !REC;
-  S.canvas = canvas; S.scroller = scroller;
+  S.canvas = canvas; S.scroller = scroller; stillBtns();
   if (!S.off) D.graph();
   mkRenderer(canvas);
   S.warmRT = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
@@ -571,7 +574,7 @@ export async function start() {
     return true;
   };
   if (P() && P().raf) P().raf(frame, { always: false }); else { const loop = () => { frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-  if (P() && P().on) P().on((t) => { const lite = t === 'lite'; if (lite !== S.lite) { S.lite = lite; resize(); } S.off = t === 'off'; });
+  if (P() && P().on) P().on((t) => { const lite = t === 'lite'; if (lite !== S.lite) { S.lite = lite; resize(); } S.off = t === 'off'; stillBtns(); });
   /* cinema: auto-advance like the reference edit (stops on any touch) */
   const play = DOC.getElementById('drPlay');
   play.addEventListener('click', () => (S.playing ? stopPlay() : startPlay()));

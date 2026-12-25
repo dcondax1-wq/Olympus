@@ -74,7 +74,7 @@ html.dr-reeling, html.dr-reeling body { touch-action: manipulation; }
 
 /* side dots */
 .dr-dots { position: fixed; z-index: 6; right: 0; top: calc(env(safe-area-inset-top, 0px) + 72px); display: flex; flex-direction: column; gap: 0; }
-.dr-dot { width: 44px; height: clamp(24px, calc((100dvh - 390px) / 11), 44px); padding: 0 0 0 20px !important; touch-action: pan-y; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.dr-dot { width: 44px; height: 44px; flex: none; padding: 0 0 0 20px !important; touch-action: pan-y; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
 .dr-dot::after { content: ""; width: 6px; height: 6px; border-radius: 3px; background: #555; transition: transform .2s, background .2s; }
 .dr-dot[aria-current="true"]::after { background: #fff; transform: scale(1.5); box-shadow: 0 0 8px rgba(255,255,255,.7); }
 .dr-foot { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; margin: 0; padding: 4px var(--dr-gutter) calc(env(safe-area-inset-bottom, 0px) + 8px);
@@ -89,3 +89,8 @@ html.dr-reeling, html.dr-reeling body { touch-action: manipulation; }
 .dr-film .dr-dots, .dr-film .dr-play, .dr-film .dr-reel, .dr-film .dr-back { display: none; }
 .dr-film .dr-scroll { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .dr-flash.is-on { animation: none; } .dr-tag { transition: none; } }
+
+.dr-still .dr-reel, .dr-still .dr-play { display: none; }
+@media (prefers-reduced-motion: reduce) { .dr-reel, .dr-play { display: none; } }
+/* a very short screen (a phone on its side): the dots scroll in their own column, still 44 px each */
+.dr-dots { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 72px); overflow-y: auto; scrollbar-width: none; }
