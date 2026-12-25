@@ -49,7 +49,7 @@ html[data-hs="trading"][data-scheme="light"] .hs-next { margin-top: 12px; }
 .tr .hs-quiet + .hs-quiet { margin-top: 6px; }
 .tr [data-botlight] { margin-top: 8px; }
 .tr .bl-pill { padding: 0; border: 0; background: none; box-shadow: none; font: 400 14px/1.4 var(--hs-font); letter-spacing: 0; color: var(--hs-ink2); } .tr .bl-pill .bl-w { font-weight: 400; }
-.tr .hs-next .tx b { font-size: 17px; }
+.tr .hs-next .tx b { font-size: 17px; } .tr .hs-next .tx span { white-space: pre-line; }
 .tr .hs-tile { aspect-ratio: 1 / .76; } .tr .hs-tile > img { object-position: 50% 100%; } .tr .hs-tile::before { inset: 22% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.74) 45%, rgba(0,0,0,.88)); } .tr .tr-fine { margin-top: 14px; }
 
 /* one account = one line: the floor on the left, the goal on the right, the light where it stands */
