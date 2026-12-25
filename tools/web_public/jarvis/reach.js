@@ -14,6 +14,7 @@
  *            model (ren-live.js) | null, botName }
  * openRequest = { href, label }: he asked for the page. Whoever draws the reply shows a button; nothing here ever jumps by itself.
  * PRIVATE pages (Personal, and what he typed into the Ledger on this phone) are answered on the phone only: run() gives the model "[shown to him]".
+ * The Planner (his own tasks, events, goals, focus) is private too, unless localStorage 'jarvis.plan2ai' === '1' (default off). No switch for the rest.
  * Every file is fetched at most once a minute (one cache for all the readers). Read only: nothing is written, sent, armed, sized or placed.
  * No outside host: this site's own files and this phone's storage. A missing file is said to be missing, never guessed.
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
@@ -318,6 +319,13 @@ export function createReachPack(opts) {
     return { PC, has: has1, tasks, st, day: t, L: PC.lists(tasks, t) };
   }
   const PL = { from: 'Your Planner (this phone)', ms: null };
+  const planOpen = () => { try { return String(sget('jarvis.plan2ai')) === '1'; } catch (_) { return false; } };
+  /* does an answer of another module (now.js: brief, today, night) quote one of his own Planner lines? */
+  const quotesPlan = (text) => {
+    if (planOpen()) return false; const t = String(text || '').toLowerCase(), st = obj(sjson('ren.planner.v2')), L = [];
+    arr(sjson('ren.planner.tasks')).concat(arr(st.tasks), arr(st.events), arr(st.projects), arr(st.notes)).forEach((x) => { if (isObj(x)) L.push(x.text, x.title, x.name); else L.push(x); }); Object.values(obj(st.dayFocus)).forEach((x) => L.push(x));
+    return L.some((x) => { const k = typeof x === 'string' ? x.trim().toLowerCase().slice(0, 40) : ''; return k.length > 2 && t.includes(k); });
+  };
   const noPlan = (what) => ({ text: `Nothing is saved on the Planner on this phone yet, so ${what}. Open it and add the first one.`, facts: { saved: 0 }, ...PL });
   const names = (l, n) => l.slice(0, n || 5).map((x) => words1(x.text || x.title || x.name, 80));
 
@@ -635,7 +643,7 @@ export function createReachPack(opts) {
     return { text: `Yes, on "${words1(t, 50)}": ${top.map((x) => `${x.title.replace(/[.…]+$/, '')} (${x.st === 'note' || x.st === 'lead' ? 'tested' : x.st}${x.d ? `, ${dn(x.d)}` : ''})${/^[a-z]/.test(x.text) && x.st === 'tested' ? '.' : `: ${first(x.text, 2)}`}`).join(' ')}`, ...src, page: 'galaxy', facts: { hits: top.map((x) => ({ title: x.title, status: x.st, day: x.d })) } };
   }
   const usd2 = (v, s) => (num(v) == null ? '-' : usdc(Math.round(v * 100) / 100, s));
-  const other = async (who, q, page) => { const r = await (who === 'now' ? Now : Con).ask(q); return r && r.text && !r.nodata ? { text: r.text, from: r.from, ms: null, page, facts: {}, private: r.private, links: r.links } : null; };
+  const other = async (who, q, page) => { const r = await (who === 'now' ? Now : Con).ask(q); return r && r.text && !r.nodata ? { text: r.text, from: r.from, ms: null, page, facts: {}, private: r.private || quotesPlan(r.text), links: r.links } : null; };
   const Facts = createFacts({ get, world, weeks, read: (id) => R[id](), con: other, now, dn, day, addDays, from, usd, usd2, n0, plural, first, arr, obj, num, needs, accountsIn, oddsOf, research, acctLine, acctSrc, coOf, fill });
   async function fact(id, text) {
     let r = null; try { r = await Facts.run(id, N(text), text); } catch (_) { r = null; } if (!r || !r.text) return null;
@@ -644,7 +652,7 @@ export function createReachPack(opts) {
   }
   /* two questions in one: each half by its own reader; both or neither */
   async function both(text) {
-    const h = twoIn(text), one = async (q) => { const m = match(q); if (m && m !== 'r_two') { const a = await ask(q); if (a) return a; } const a = await Now.ask(q); if (a && a.text) return a; const c = await Con.ask(q); return c && c.text && !c.nodata ? c : null; };
+    const h = twoIn(text), one = async (q) => { const m = match(q); if (m && m !== 'r_two') { const a = await ask(q); if (a) return a; } const a = await Now.ask(q); if (a && a.text) return { ...a, private: a.private || quotesPlan(a.text) }; const c = await Con.ask(q); return c && c.text && !c.nodata ? { ...c, private: c.private || quotesPlan(c.text) } : null; };
     const [a, b] = [await one(h[0]), await one(h[1])]; if (!a || !b || a.text === b.text) return null;
     return { ...rep('r_two', `${a.text}\n${b.text}`, { from: [...new Set([a.from, b.from].filter(Boolean))].join(' | ').slice(0, 220), private: !!(a.private || b.private), links: arr(a.links).slice(0, 1).concat(arr(b.links).slice(0, 1)) }), result: a.private || b.private ? '[shown to him]' : fit({ says: `${a.text}\n${b.text}` }) };
   }
@@ -677,7 +685,7 @@ export function createReachPack(opts) {
     let r = null;
     try { r = await R[p.id](question); } catch (_) { r = null; }
     if (!r || !r.text) r = { ...gone(p.name, p.files[0] || 'its data'), text: `${p.name} shows ${p.does}. I cannot read its numbers right now: open it to see them.` };
-    const priv = p.private || !!r.private, facts = clean(r.facts || {}), more = question && !priv && !r.nodata ? await dig(p, question) : [];
+    const priv = p.private || !!r.private || (p.area === 'planner' && !planOpen()) || (p.id === 'night' || p.id === 'oldhome' ? quotesPlan(r.text + JSON.stringify(r.facts || {})) : false), facts = clean(r.facts || {}), more = question && !priv && !r.nodata ? await dig(p, question) : [];
     return { page: p, text: say1(words1(String(r.text).split('\n').filter((l) => !HIDDEN.test(l)).map((l) => l.trim()).join(' \n ').replace(/ \n /g, '\u2028'), 1500).replace(/\u2028/g, '\n')), facts, more, from: words1(r.from, 200), ms: num(r.ms), age: num(r.ms) == null ? '' : ago(Math.max(0, (now() - r.ms) / 1000)), private: priv, nodata: !!r.nodata, links: [link(p.href, 'Open ' + p.name)], visual: r.visual && !r.nodata ? r.visual : null };
   }
 
@@ -701,7 +709,7 @@ export function createReachPack(opts) {
       const own = new Set(terms(p.strong.join(' ') + ' ' + p.name)), ts = terms(question).filter((t) => !own.has(t) && !ASKED.has(t)), said = new Set(terms(r.text)), miss = ts.filter((t) => !said.has(t));
       const row = miss.length ? rowFor(r.facts, (x) => { const b = new Set(terms(x)); return miss.filter((t) => b.has(t)).length; }) : ''; if (row) r.text = `${words1(row, 240)}.\n${r.text}`;
     }
-    return { ...rep('r_read', r.text, { from: r.from, private: r.private, links: r.links, steps: [`Read ${p.name}`], ...(r.visual && !r.private ? { visual: r.visual } : {}), ...(r.nodata ? { nodata: true } : {}) }), page: p.id,
+    return { ...rep('r_read', r.text, { from: r.from, private: r.private, links: r.links, steps: [`Read ${p.name}`], ...(r.visual && (!r.private || p.area === 'planner') ? { visual: r.visual } : {}), ...(r.nodata ? { nodata: true } : {}) }), page: p.id,
       result: r.private ? '[shown to him]' : fit({ page: p.name, area: AREAS[p.area], says: r.text, numbers: r.facts, ...(m.length ? { rows_that_match: m } : {}), source: r.from, ...(r.age ? { age: r.age } : {}), ...(r.nodata ? { not_loaded: true } : {}) }) };
   }
   function which(q) {
@@ -791,7 +799,7 @@ export function createReachPack(opts) {
     const got = items.filter((x) => keep(x.page)).sort((a, b) => b.day.localeCompare(a.day));
     // one source must not fill the list: newest first, at most 3 a page unless one page was asked for
     const c = {}, top = got.filter((x) => { c[x.page.id] = (c[x.page.id] || 0) + 1; return pg || res || c[x.page.id] <= 3; }).slice(0, 8);
-    const fresh = (await Promise.all(PAGES.filter((p) => !p.private && !p.heavy && p.files.length && keep(p)).map((p) => read(p.id)))).filter((r) => r.ms != null && !r.nodata && etParts(r.ms).ymd >= from0).sort((a, b) => b.ms - a.ms);
+    const fresh = (await Promise.all(PAGES.filter((p) => !p.private && !p.heavy && p.files.length && keep(p)).map((p) => read(p.id)))).filter((r) => r.ms != null && !r.nodata && !r.private && etParts(r.ms).ymd >= from0).sort((a, b) => b.ms - a.ms);
     const name = pg ? pg.page.name : res ? 'the research pages' : area ? AREAS[area] : 'Olympus', head = `since ${dn(from0)}`;
     const text = top.length ? `New on ${name} ${head}:\n${top.slice(0, 5).map((x) => `${dn(x.day)}: ${x.what}`).join('\n')}${fresh.length ? `\n${plural(fresh.length, 'page')} got new numbers, the newest: ${fresh.slice(0, 3).map((r) => r.page.name).join(', ')}.` : ''}`
       : fresh.length ? `No news on ${name} ${head}, but ${plural(fresh.length, 'page')} got new numbers: ${fresh.slice(0, 5).map((r) => r.page.name).join(', ')}. ${fresh.length === 1 ? first(fresh[0].text.replace(/\n/g, ' '), 2) : ''}`.trim() : `Nothing new on ${name} ${head}.`;
