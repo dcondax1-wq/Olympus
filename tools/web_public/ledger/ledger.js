@@ -103,6 +103,7 @@ function renderHero() {
   const nIn = m.list.filter((e) => !e.auto).length, k = t.kalshi;
   $('netNote').textContent = S.demo ? 'Example numbers: add your first entry to start your real ledger.' : `Payouts received + other income - costs${k.basis !== 'none' ? ` + your Kalshi result` : ''}. ${m.auto.length ? `${m.auto.length} filled from the site. ` : ''}${nIn} dated ${nIn === 1 ? 'entry' : 'entries'}.`;
   const mn = $('mNet'); mn.textContent = C.moneyS(t.month.net); mn.className = sign(t.month.net);
+  $('hero').dataset.evals = S.demo ? '' : String(m.list.filter((e) => e.kind === 'fee').length);   // realtotal.js: "n of all evals"
   $('beChip').textContent = beText(m.be);
   $('demo').hidden = !S.demo; $('demoBanner').hidden = !S.demo;
   const sc = S.scene;

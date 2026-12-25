@@ -211,3 +211,15 @@ html[data-oc]:not(.framed):not([data-oc-framed]) #app .hero { margin-top: 150px;
 html[data-scheme="light"] #vault { display: none; }
 html[data-scheme="light"]:not(#lg-x) #app .hero { margin-top: 16px; }
 #app { padding-bottom: calc(var(--sb, 0px) + 112px); }
+
+/* team wave 12-25: the + lives in the header (it covered numbers when it floated); the real total sits right under this ledger's own */
+#app .top .fab { position: static; width: 64px; height: 44px; border-radius: 22px; font-size: 28px; box-shadow: none; display: grid; place-items: center; }
+#app .top .tags { align-items: center; }
+#app .real-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-top: 8px; border-top: 1px solid var(--ag-line, rgba(127, 127, 127, .3)); color: inherit; text-decoration: none; }
+#app .real-total span { font-size: 15px; line-height: 20px; font-weight: 600; }
+#app .real-total small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ag-soft, #b2c3cf); }
+#app .real-total b { font-size: 22px; line-height: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#app .real-total b::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 2px 3px 12px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: .6; }
+#app .real-total:active { opacity: .7; }
+/* room kept for the lines that fill in after load, so nothing below them moves */
+#app #netNote { min-height: 2.8em; } #app #coinNote { min-height: 2.9em; } #app .hero .pair { min-height: 90px; }
