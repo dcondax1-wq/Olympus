@@ -2,7 +2,7 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**294 claims:** 0 proven, 80 likely, 120 ideas, 94 tested and false. 13 corrected by the skeptic.
+**324 claims:** 1 proven, 93 likely, 135 ideas, 95 tested and false. 13 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
@@ -11,17 +11,17 @@ Luck check over the whole study: 99 tests run, 3 still stand at 5% after correct
 | chapter | claims | proven | likely | ideas | false | waiting |
 |---|---|---|---|---|---|---|
 | The tape | 34 | 0 | 8 | 13 | 13 | 10 |
-| The order book | 32 | 0 | 9 | 19 | 4 | 10 |
-| Levels and stops | 37 | 0 | 1 | 16 | 20 | 5 |
+| The order book | 33 | 0 | 10 | 19 | 4 | 10 |
+| Levels and stops | 41 | 0 | 2 | 19 | 20 | 5 |
 | Options and forced flow | 25 | 0 | 9 | 7 | 9 | 1 |
-| The clock | 30 | 0 | 8 | 14 | 8 | 3 |
+| The clock | 35 | 0 | 12 | 15 | 8 | 3 |
 | Other markets | 26 | 0 | 4 | 12 | 10 | 2 |
-| Fills and costs | 10 | 0 | 1 | 8 | 1 | 1 |
-| Size and rules | 25 | 0 | 8 | 12 | 5 | 1 |
+| Fills and costs | 26 | 0 | 6 | 18 | 2 | 1 |
+| Size and rules | 26 | 0 | 8 | 13 | 5 | 1 |
 | The mind | 37 | 0 | 15 | 14 | 8 | 1 |
 | News | 7 | 0 | 1 | 2 | 4 | 0 |
-| The data | 14 | 0 | 11 | 3 | 0 | 2 |
-| The memory | 17 | 0 | 5 | 0 | 12 | 2 |
+| The data | 16 | 0 | 13 | 3 | 0 | 2 |
+| The memory | 18 | 1 | 5 | 0 | 12 | 2 |
 
 ## 1. The tape
 
@@ -72,6 +72,7 @@ Orders that wait: size, walls, icebergs, orders that vanish.
 |---|---|---|---|---|---|---|
 | The best NQ price shows only about 2 contracts; the spread is 2-3 ticks 97% of the US day | likely, we use it | NQ, n 23,400 | spread 0.57-0.76 pts by hour, 1.9-2.7 contracts at the best price (one day 2026-08-24) | Plan costs with a 2-3 tick spread, not 1 tick | $1.1-1.5 per micro round trip is spread alone | d-nqbook-01, `research/flowbase/d-nqbook/RESULT.md` |
 | Half of all NQ orders live under 0.04 seconds and 94% never trade | likely, we use it | NQ, n 5,248,351 | median life 0.0405 s, 6.4% get any fill (one day 2026-08-24) | A person or a 1-second bot cannot react to single orders in the book |  | d-nqbook-04, `research/flowbase/d-nqbook/RESULT.md` |
+| MNQ's spread is 3 ticks in London and 2 in New York (median), not the 1 tick people assume | likely, we use it | NQ, n 330,955 | 3 / 2 ticks | charge 1.5 ticks a side for 1-2 micros in London |  | d-fills-01, `research/flowbase/d-fills/RESULT.md` |
 | Prices ending in 00 and 50 hold over 3 times the normal resting size | likely, we use it | NQ, n 23,400 | x3.6 at 00, x3.3 at 50, x2.4 at other 10s (one day 2026-08-24) | A target just before a round number fills ahead of the crowd (idea, not tested) |  | d-nqbook-14, `research/flowbase/d-nqbook/RESULT.md` |
 | Good forecasts from the order book are mostly not tradable | likely, known from outside | stocks | chance of a correct full trade about 5-15% | Judge a flow signal by filled trades after costs, not by accuracy |  | k-ai-26, [source](https://arxiv.org/abs/2403.09267) |
 | The thicker side of the best quotes predicts the very next tick | likely, known from outside | stocks | strong for big-tick stocks, weak for small-tick | NQ is small-tick and the signal lasts moments: entry timing only |  | library-027, [source](https://arxiv.org/abs/1512.03492) |
@@ -109,11 +110,15 @@ Prices where stops and orders sit: sweeps, highs and lows, volume at price.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| Price can jump 15-25 points in one instant, right through a stop | likely, we use it | NQ | 60-101 ticks past the stop | no stop order type removes this risk; only size does | up to $50 a micro | d-fills-21, `research/flowbase/d-fills/RESULT.md` |
 | Stops sit just past round numbers and set off runs; profit orders sit on them | likely, known from outside | general | FX order book data | The idea behind sweep trading: ask if the run is absorbed or keeps going |  | library-043, `research/orderflow/LITERATURE.md` |
+| The typical stop fills 1 tick past its price, but the average is 1 to 4 ticks: a few jumps make the bill | idea, we use it | NQ, n 9,114 | median 1, mean 1.1-3.7 ticks | charge 2-4 ticks on stops, not 1 | -$44 to -$122 a month, both bots at trade-list sizes | d-fills-17, `research/flowbase/d-fills/RESULT.md` |
+| In the fastest 5% of minutes a 1-micro MNQ stop slips 9 ticks on average, against 2.6 in the others | idea, we use it | NQ, n 9,114 | 9.3 vs 2.6 ticks | big bars are where the stop bill is made | $4.66 vs $1.28 a micro | d-fills-19, `research/flowbase/d-fills/RESULT.md` |
 | The main sweep bot wins when order flow is against it | idea, we use it | NQ, n 44 | +2.19R against vs -0.29R with (44 sessions) | Never add a 'flow must agree' filter | filters cost $3.7k to $8.8k | library-058, `docs/TESTED_AND_REJECTED.md` |
 | Stops are 4% of NQ volume but 28% of what trades beyond a 15-minute high or low | idea, we use it | NQ, n 15,538 | 4.1% vs 27.9% (one day 2026-08-24) | A sweep really is partly forced orders; this is the mechanism LIT needs |  | d-nqbook-27, `research/flowbase/d-nqbook/RESULT.md` |
 | Triggered stops can be recognised in order-level data: an old order id that was never in the book | idea, we use it | NQ, n 8,357 | 56% fire at a fresh 1-minute extreme vs 8.5% of other orders (one day 2026-08-24) | New tool to measure stop runs with any order-level file |  | d-nqbook-26, `research/flowbase/d-nqbook/RESULT.md` |
 | Half of NQ stops were placed less than 40 seconds before they fired | idea, we use it | NQ, n 8,357 | median age 39 s, 75% under 141 s (one day 2026-08-24) | Most stops are fast trailing orders, not old stops at yesterday's low |  | d-nqbook-28, `research/flowbase/d-nqbook/RESULT.md` |
+| Stops 1 tick beyond the 30-minute high or low slip about twice the average stop | idea, we use it | NQ, n 1,826 | 7.4 vs 3.7 ticks | LIT's stops sit in the crowd; size for the slip |  | d-fills-18, `research/flowbase/d-fills/RESULT.md` |
 | Heavy trading into one price usually ends with that price breaking | idea, we use it | NQ, n 250 | 70% of 20+ and 82% of 50+ contract levels broke (one day 2026-08-24) | Do not fade a level because a lot traded there |  | d-nqbook-22, `research/flowbase/d-nqbook/RESULT.md` |
 | Absorption supply is mostly size already shown, not hidden orders | idea, we use it | NQ, n 250 | 82% shown, 16% iceberg refills, 1% new orders (one day 2026-08-24) | The romantic hidden seller is the exception |  | d-nqbook-24, `research/flowbase/d-nqbook/RESULT.md` |
 | Nothing in the book in the last minute warned of a 20-point move | idea, we use it | NQ, n 28 | typical depth and spread within about 5% of the 5 minutes before (one day 2026-08-24) | Do not expect a warning from the DOM |  | d-nqbook-31, `research/flowbase/d-nqbook/RESULT.md` |
@@ -185,8 +190,12 @@ Time of day, the open, the close, the auctions.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| The cheapest hours are 12:00-16:00 ET, about half of London's cost | likely, we use it | NQ, n 57,600 | 0.83 vs 1.47 ticks | no reason to move a strategy: the gap is cents | $0.33 a micro a side | d-fills-04, `research/flowbase/d-fills/RESULT.md` |
 | NQ covers about a third less ground per 30 minutes from 11:30 to 15:00 than in the rest of the session | likely, we use it | NQ, n 16,510 | 0.22 vs 0.31 (2021-25), 0.22 vs 0.33 (2026) of a day's range, p 0.0005 | Backs the pros' habit of stopping at midday; affects room, not direction | about $280 instead of $430 of movement per micro in 2026 | k-pros-02, `research/flowbase/k-pros/check.json` |
 | NQ covers about a third less ground in the next 30 minutes when volume is below normal for that time of day | likely, we use it | NQ, n 13,970 | 0.21 vs 0.30 of a day's range, both periods, p 0.0005 | Shorten targets or pass when relative volume is under 1; says nothing on direction | about $270 instead of $390 of movement per micro | k-pros-01, `research/flowbase/k-pros/check.json` |
+| MNQ paused 5 seconds at 16:29 ET on 2026-11-09; stops waited and filled 101 ticks away | likely, we use it | NQ, n 18 | 101 ticks | one more reason to be flat by 15:55 | $50 a micro | d-fills-22, `research/flowbase/d-fills/RESULT.md` |
+| The first seconds of a minute or of a 5-minute bar are no dearer than any other second | likely, we use it | NQ, n 330,955 | 1.33-1.38 vs 1.31 ticks | no reason to wait out the bar open |  | d-fills-06, `research/flowbase/d-fills/RESULT.md` |
+| 18:00-19:15 ET is the most expensive time to trade MNQ | likely, we use it | NQ, n 18,000 | 3.3-4.5 ticks for 10 micros | never place size there; our bots do not |  | d-fills-05, `research/flowbase/d-fills/RESULT.md` |
 | That closing push fades: in equity futures its predictive power is gone within two days | likely, known from outside | general | about two days | A closing push is pressure, not news |  | k-options-20, [source](https://www3.nd.edu/~zda/intramom.pdf) |
 | S&P 500 a.m. settlement prices sat above Thursday's close on monthly expiry days, 2003-2021 | likely, known from outside | ES | +18 bp, t 3.5, given back by about noon | Know why the third-Friday open can look stretched; do not trade it |  | k-options-21, [source](https://www.aeaweb.org/conference/2025/program/paper/N7rsBN2N) |
 | The same paper finds a third-Friday bump in Nasdaq-100 futures | likely, known from outside | NQ | +14 bp overnight, then about the same back by noon | Our 62 later expiries do not show the overnight leg |  | k-options-22, [source](https://www.aeaweb.org/conference/2025/program/paper/N7rsBN2N) |
@@ -194,6 +203,7 @@ Time of day, the open, the close, the auctions.
 | TQQQ alone must trade about $2.2bn of Nasdaq-100 exposure per 1% move | likely, known from outside | stocks | 6 x $36.62bn x 1% (assets of 2026-09-18); files match the reset direction on 13 of 15 days | About 3,900 NQ contracts at 28,000: large, but known to everyone |  | k-options-33, [source](https://developer.stockfit.io/blog/leveraged-etf-rebalancing) |
 | In 2011 a 1% move forced about $1bn of leveraged fund trades and moved the S&P about 7 bp | likely, known from outside | stocks | $1.04bn; 6.9 bp | Flow has grown a lot since, yet our close rules still lose |  | k-options-35, [source](https://www.federalreserve.gov/pubs/feds/2013/201348/index.html) |
 | The first-hour direction tends to hold to the close | idea, we use it | NQ, n 975 | PF 1.31, all 5 years up; 2026 H1 PF 1.03 | Real but small; an eval is a coin flip with it | +$19,846 per micro in 2021-25 | library-068, `research/day-1215-flow/RESULT.md` |
+| On the NQ day stops hit between 09:30 and 10:00 slipped 14 ticks on average, 1 in 10 over 50 | idea, we use it | NQ, n 548 | 14.4 ticks, p90 50 | the open is a stop lottery; it was 3.5 ticks on the MNQ day | $7 a micro per stop | d-fills-20, `research/flowbase/d-fills/RESULT.md` |
 | At night ES leads MNQ a little more, still by about a millisecond | idea, we use it | NQ, n 545,836 | 64% ES first within 1 ms (62-66) | Nothing to trade at night either |  | d-leadlag-09, `research/flowbase/d-leadlag/jump.json` |
 | The ES-MNQ lag is no longer at the open or close than in the rest of the day (one day) | idea, we use it | NQ, n 487,233 | 57% ES first at the open, 58% at the close | No special open or close rule from ES |  | d-leadlag-08, `research/flowbase/d-leadlag/jump.json` |
 | Discretionary futures pros work the first two or three hours and sit out midday | idea, known from outside | general, n 4 | 4 of 4 who gave hours (FT71, Yush, Grady, Pulcini) | Reader trades 10:00 to 11:30 only; the hours differ a little by trader |  | k-pros-19, [source](https://bookmap.com/blog/trading-depth-interview-ft71) |
@@ -255,15 +265,31 @@ What an order really costs us.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| A 1-micro market order in London costs 1.5 ticks from the mid; our tests charge 1 | likely, we use it | NQ, n 86,400 | 1.47 ticks | small gap; fine at 1-2 micros | $0.24 a micro more per entry | d-fills-02, `research/flowbase/d-fills/RESULT.md` |
+| Size costs more than its share: 10 micros pay 2.6 ticks in London, 20 pay 3.7, 40 pay 5.6 | likely, we use it | NQ, n 86,400 | 2.61 / 3.66 / 5.64 ticks | charge slippage by size in every test; keep size under 5-10 micros | 10 micros: $8 more per entry than the test | d-fills-03, `research/flowbase/d-fills/RESULT.md` |
+| Sending an order later costs nothing on average; it only adds luck | likely, we use it | NQ, n 2,758 | +0.3 ticks at 0.25 s and at 15 s | a faster bot gives steadier fills, not cheaper ones | $0 a month on average | d-fills-07, `research/flowbase/d-fills/RESULT.md` |
 | Wide stops make commission almost free; tight stops do not | likely, we use it | NQ | median stop 86 points = 1.4 micros at $250 | Tight-stop order flow setups pay the most costs | $1.90 a micro round trip | library-091, `research/foundry/s-ibext/RESULT.md` |
+| A resting target limit that is touched gets filled: 99.9-100% up to 20 micros, 98% within 1 s for 1 micro | likely, we use it | NQ, n 4,638 | 99.9-100% | leave targets as limits at the level; no need to move them in |  | d-fills-23, `research/flowbase/d-fills/RESULT.md` |
+| A 2.75 s delay in London moves the entry by about 13 ticks either way, against 5 ticks at 0.25 s | likely, we use it | NQ, n 720 | sd 12.6 vs 4.8 ticks | about 7% of a 45-point stop: noise, not a leak |  | d-fills-08, `research/flowbase/d-fills/RESULT.md` |
 | MNQ spread averaged 1.74 ticks in the day session, sampled every second (one day) | idea, we use it | NQ, n 23,280 | 1.74 ticks | Our 1 tick a fill cost guess is fair for a market order | $0.87 a round trip per micro, on top of $1.90 | d-leadlag-19, `research/flowbase/d-leadlag/events.json` |
 | Small stop orders filled within 1 tick of the last trade 95% of the time | idea, we use it | NQ, n 5,974 | 1-lot mean 0.13 pts, worst 1.0; 20+ lots mean 1.28, worst 8 (floor, trigger price unseen) (one day 2026-08-24) | 1 tick stop slippage is a fair assumption for small size in calm to normal minutes | $0.26 per micro on average | d-nqbook-34, `research/flowbase/d-nqbook/RESULT.md` |
+| The 3% of MNQ limits that miss cost 61 ticks on average when we then chase after 60 s | idea, we use it | NQ, n 2,726 | 61 ticks | misses are the runners; never judge a limit by its fills alone | $30 a micro per miss | d-fills-11, `research/flowbase/d-fills/RESULT.md` |
+| Limit first, market after 60 s beats market at once for random entries on both days | idea, we use it | NQ, n 2,726 | -0.77 MNQ, -1.38 NQ ticks | upper bound only: random entries, not our signals | $6-26 a month at our sizes, on paper | d-fills-14, `research/flowbase/d-fills/RESULT.md` |
+| A stop order as entry pays more than a market order at our sizes | idea, we use it | NQ, n 280 | +$60 to +$69 a month | never swap market entries for stop entries | -$69 LIT, -$60 ATLAS a month | d-fills-24, `research/flowbase/d-fills/RESULT.md` |
+| ATLAS's tests are too kind by about $32-68 a month at the trade-list size (3 micros) | idea, we use it | NQ, n 160 | $32-68 a month | 1-2% of its 2026 test profit; its thin 2021-25 edge would shrink | -$32 to -$68 a month | d-fills-26, `research/flowbase/d-fills/RESULT.md` |
+| LIT's tests are too kind by about $100-140 a month at the trade-list size (5 micros) | idea, we use it | NQ, n 120 | $100-141 a month | 2-3% of LIT's 2026 test profit; no change needed | -$100 to -$141 a month | d-fills-25, `research/flowbase/d-fills/RESULT.md` |
 | London entries cost more than New York ones | idea, we use it | NQ, n 20 | +6.5 ticks median, 20 fills | Most trades of the second bot are in London: the cost counts there | about $3.25 a micro | library-087, `research/foundry/s-fills/RESULT.md` |
 | Our real entries slip far less than feared | idea, we use it (corrected) | NQ, n 10 | 10 signals, 29 fills: median 0 ticks per fill, +4 per signal; planning number 7 to 8 ticks | Plan 7-8 ticks on entries, about 1 on stops | plan $3.50 to $4 a micro on an entry | library-086, `research/foundry/s-fills/RESULT.md` |
 | Taking 10 NQ at once costs 0.5 to 1.3 points from the middle depending on the hour | idea, we use it | NQ, n 82,799 | 0.53 pts late day, 0.82 at the open, 1.26 overnight (one day 2026-08-24) | Trade size matters at night and at 9:30, not at 15:00 |  | d-nqbook-35, `research/flowbase/d-nqbook/RESULT.md` |
+| A limit at the best MNQ price fills 92% of the time in 10 s and 97% in 60 s (1 micro, back of the queue) | idea, we use it | NQ, n 2,726 | 92% / 97% | limits do fill; the few misses are the problem |  | d-fills-09, `research/flowbase/d-fills/RESULT.md` |
+| A limit at the best NQ price waits longer: 77% in 10 s, 92% in 60 s (1 mini) | idea, we use it | NQ, n 2,726 | 77% / 92% | NQ queues are slower than MNQ on these days |  | d-fills-10, `research/flowbase/d-fills/RESULT.md` |
+| One second after a limit fill, price sits 0.7 ticks against us on MNQ, 0.3 on NQ | idea, we use it | NQ, n 2,708 | -0.74 / -0.35 ticks | half of the spread we saved is given back at once |  | d-fills-12, `research/flowbase/d-fills/RESULT.md` |
+| A minute after a limit fill price is about even: no edge and no lasting penalty | idea, we use it | NQ, n 2,708 | -0.14 ticks (p 0.68) | a passive fill is not a signal |  | d-fills-13, `research/flowbase/d-fills/RESULT.md` |
 | The seconds we lose are ours, not the broker's | idea, we use it (corrected) | NQ, n 1 | sent 3 to 15 s after the open; broker answers in 0.25 s | Send all accounts at once: cheapest fill gain there is |  | library-088, `research/foundry/s-fills/RESULT.md` |
 | Stops filled at their price on the one day we could check | idea, we use it | NQ | 1 exit day (12-09) | Too few to trust; fast minutes are lane d-fills' question |  | library-090, `research/foundry/s-fills/RESULT.md` |
+| One NQ mini instead of 10 micros saves $14.32 of commission; no clear slippage gain | idea, known from outside | NQ | 2.3 vs 2.6 ticks, different days | only matters at 10+ micros | $14 per 10 micros | d-fills-28, `research/writeups/lit-money-batch2.md` |
 | Waiting for the book to lean our way inside the entry minute saves ticks | idea, waits for data | NQ | never measured | The most realistic use of the book for us: every trade gains | a few ticks, $0.50 each per micro | library-092, `research/orderflow/LITERATURE.md` |
+| That saving also holds when we enter in the direction of the last bar, as our bots do | false, tested, dropped | NQ, n 1,363 | -0.23 ticks (p 0.64) on MNQ | keep market entries | $6-8 a month on paper, not proven | d-fills-15, `research/flowbase/d-fills/RESULT.md` |
 | A limit order at the signal price beats a market order | false, tested, dropped | NQ | fills 92-98%, misses the runners | Keep market entries for the second bot | $224 to $383 a month worse in Jan-Jun | library-089, `research/foundry/s-fills/RESULT.md` |
 
 ## 8. Size and rules
@@ -280,6 +306,7 @@ How much to risk, and the prop firm's rules.
 | The 50% best-day rule is what stalls funded accounts, not losing | likely, we use it | NQ | one 6-8R day must be doubled first | Watch the best day as closely as the floor |  | library-095, `research/foundry/s-prop/RESULT.md` |
 | AI agents do not cut size when the market gets wild | likely, known from outside | crypto | median leverage 5x in calm and wild markets; -0.11% calm vs -0.98% wild a position | Size comes from a formula, not from the model |  | k-ai-13, [source](https://arxiv.org/abs/2609.05663) |
 | At one large prop firm only a third of funded people got a payout in 2025 | likely, known from outside | general | 16.8% of evaluations passed; 33.3% of funded people paid; 0.71% of funded accounts called to live | Count evaluation fees as a cost of business; another firm than ours |  | k-pros-11, [source](https://www.topstep.com/risk-disclosure) |
+| Doubling from 5 to 10 micros multiplies the hidden cost about 3 times | idea, we use it | NQ, n 120 | $44-89 to $157-233 a month (LIT) | grow by accounts, not by size per order, once above 10 micros | $110-145 a month | d-fills-27, `research/flowbase/d-fills/RESULT.md` |
 | To see a break-even effect (1.6 pts) 60-second signals need 1-6 days, 5-minute ones 1-29 | idea, we use it | NQ, n 48 | 80% power, if other days are like this one (one day 2026-08-24) | One more week of book data would settle the fast ideas | free week needs an email code (owner); do not buy | d-nqbook-36, `research/flowbase/d-nqbook/RESULT.md` |
 | Passing an eval proves nothing: a trader with no edge passes about 1 in 4 | idea, we use it | NQ | 26-29% pass at $100-250 risk a trade (Builder 25K shape, one trade a day, simulated) | Judge by scored trades, not by passes | at zero edge about 3 of 4 eval fees are lost | k-ai-31, `research/flowbase/k-ai/RESULT.md` |
 | With a small real edge, smaller risk passes more evals | idea, we use it | NQ | +0.1 R edge: 52% pass at $50, 43% at $150, 38% at $250 (simulated) | For Claude's paper trades only; the bot's sizing was not tested here | each 10 points of pass rate saves about a tenth of the eval fees | k-ai-32, `research/flowbase/k-ai/RESULT.md` |
@@ -363,12 +390,14 @@ What we have, what we miss, where to get it.
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
 | Free daily S&P dealer gamma since 2011 is already in the repo and updates itself | likely, we use it | ES | one number a day after the close; file opened 2026-12-25 | Enough for a day label; nothing to buy | $0 | k-options-39, [source](https://squeezemetrics.com/monitor/static/DIX.csv) |
+| The free sample days rebuild to the exact best price 99.9% of the time, but some cancels are missing | likely, we use it | NQ, n 2,468,032 | 99.93-99.96%; 11 and 225 stuck orders | remove an order the market has traded through, or minutes go blind |  | d-fills-29, `research/flowbase/d-fills/RESULT.md` |
 | The free NQ order-level day is complete and correct | likely, we use it | NQ, n 323,103 | 99.96% of trades at the rebuilt best price; 276 of 276 own bars same high and low (one day 2026-08-24) | Safe to use for d-fills and any later book study |  | d-nqbook-37, `huggingface.co/datasets/ticksstart/cme-nq-futures-order-book-mbo-1-day` |
 | The ticksstart ES and MNQ files share one exchange clock to about 2 microseconds, with no drift over the day | likely, we use it | general, n 390 | -0.03 us median, -1.7 to +1.7 us | The pair is safe for timing work on exchange time |  | d-leadlag-17, `research/flowbase/d-leadlag/clock.json` |
 | We have 91 real NQ flow sessions and every one is already used | likely, we use it | NQ, n 91 | 2026-07-23 to 11-26 | They can suggest, never prove |  | library-115, `research/day-1215-flow/RESULT.md` |
 | The flow file in the main branch holds 43 full US sessions, not all 91 | likely, we use it | NQ, n 43 | 43 full sessions; the rest sit on branch of-days | Load both before you quote a sample size |  | library-128, `research/flowbase/SKEPTIC.md` |
 | No NQ order flow before November 2025 exists on our side | likely, we use it | NQ | PC ticks start Nov 2025 | No order flow rule can be checked on 2021-25 |  | library-116, `research/foundry/orderflow/RESULT.md` |
 | NQ prices in our long files are shifted at every contract roll | likely, we use it | NQ | up to 3,979 points above the real price in old years | Round numbers and percent moves need the real contract price |  | library-129, `data/NQ_rolls.json` |
+| MFFU's sim accounts fill by simulator: our 36 live fills had a median slip of 0 ticks | likely, known from outside | NQ, n 36 | 0 ticks median | this study is the cost of a real live account | $120 better than the test so far | d-fills-30, `research/foundry/s-fills/RESULT.md` |
 | Free gamma pages show S&P and QQQ walls and flip, delayed; none we found covers NDX | likely, known from outside | general | delay not stated; per-strike index data is paid | Reading only; no history to test | $0 to look | k-options-40, [source](https://flashalpha.com/articles/free-gex-data-gamma-exposure-levels-any-ticker) |
 | Cboe's free delayed option chains refused this machine | likely, known from outside | general, n 3 | HTTP 403 for NDX, SPX and QQQ on 2026-12-25 | Off limits by our rule; no workaround |  | k-options-41, [source](https://cdn.cboe.com/api/global/delayed_quotes/options/_NDX.json) |
 | The PC holds about 160 unseen NQ flow sessions | likely, waits for data | NQ, n 160 | Nov 2025 to Jul 22 2026 | One owner step at the PC unlocks the verdict on 23 rules |  | library-117, `research/day-1215-flow/RESULT.md` |
@@ -383,6 +412,7 @@ What was tested before, so it is not tested twice.
 
 | claim | grade | market, sample | number | what we do | $ | from |
 |---|---|---|---|---|---|---|
+| Limit entries on ATLAS's own trades miss the runners and lose money | proven, known from outside | NQ, n 193 | -$224 to -$383 a month in Jan-Jun | do not test limit entries again without a new reason | -$224 to -$383 a month | d-fills-16, `research/foundry/s-fills/RESULT.md` |
 | The old proof test could not pass even a real edge | likely, we use it | NQ, n 18,036 | 0% of planted edges passed, even PF 1.50 | Use the CG-1 bar; it lets through about 1 lucky rule in 128 |  | library-125, `research/foundry/s-gatecheck/RESULT.md` |
 | Our bar finds a small edge only at high trade counts | likely, we use it | NQ | PF 1.20 found 11% / 28% / 62% at 1 / 3 / 10 trades a week | A 'no' on a rare setup is weak evidence |  | library-126, `research/foundry/s-gatecheck/RESULT.md` |
 | AI backtests on dates the model has read about are inflated | likely, known from outside | stocks | after the training cutoff return fell 50-72% and Sharpe 51-62% | Only plans written before the open or masked charts count |  | k-ai-17, [source](https://arxiv.org/abs/2510.07920) |
@@ -421,4 +451,4 @@ What was tested before, so it is not tested twice.
 
 ## Lanes in this build
 
-d-leadlag (19), d-nqbook (37), k-ai (36), k-options (41), k-pros (32), library (129)
+d-fills (30), d-leadlag (19), d-nqbook (37), k-ai (36), k-options (41), k-pros (32), library (129)
