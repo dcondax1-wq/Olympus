@@ -1,6 +1,6 @@
 # x-team RESULT (2026-12-24 ET; plan in PREREG.md, pushed before the first variant run)
 
-**Answer: NO change. Keep all accounts on the same ATLAS trade.** Taking turns cuts January's odds by a third to two thirds. Benching the weak account pays
+**Answer: NO change. Keep all accounts on the same ATLAS trade.** Taking turns cuts January's odds by 36% to 82%. Benching the weak account pays
 less in every period; what it "saves" is mostly the word *lost*: the benched account never trades again.
 
 2,000 runs each, same paths, ATLAS only, the bot's own size functions, fees + $2 slippage a contract, his balances of 12-23. All percentages are "in 100".
@@ -51,7 +51,7 @@ C300 also benches the 25K #2 on day one ($273 of room) and throws away its 21.5 
 
 ## Card text (one yes / no)
 > **Should the weakest account sit out so they don't all lose together? My answer: NO.** All together gives a 44 to 58 in 100 chance of a payout or a pass in
-> January if the market is like 2026 (11 in 100 if it is like 2021-25). Sitting out the weak account pays about $1 to $11 less in January and $39 to $2,198 less
+> January if the market is like 2026 (11 in 100 if it is like 2021-25). Sitting out the weak account (under $200 or $300 of room) pays about $1 to $11 less in January and $39 to $2,198 less
 > over 6 months, and a benched account does not come back. Taking turns pays $12 to $125 less in January, and MFFU's rules do not clearly allow it. Yes = keep it as it is.
 
 ## Can the numbers be trusted?
