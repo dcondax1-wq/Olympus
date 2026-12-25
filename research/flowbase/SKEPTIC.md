@@ -3,7 +3,10 @@
 **In plain words.** I try to break what the other lanes claim. "Holds" = I got the same number, or read it in the source. "Corrected" = true after a change.
 "Broken" = not supported. "Not checked" is said when it is so. Corrections are in `z-skeptic/corrections.jsonl`; the checklist is `SKEPTIC_CHECKLIST.md`.
 
-## Verdicts so far
+**Bottom line:** no lane found an order flow trade that pays on NQ, and none of my checks turned one up. Nothing here is a reason to change LIT or ATLAS. No main result of a lane
+broke; most corrections were claims that said more than their numbers (too few days called "false", one day called a rule, a stock or crypto size read as NQ money).
+
+## Verdicts
 | lane | state | verdict | why, in one line |
 |---|---|---|---|
 | z-library (127 seed claims) | first version | **114 stand, 13 corrected, 0 invented** | numbers match their files; the faults were grades (small smokes called "false") and two papers read wrongly |
@@ -21,11 +24,10 @@
 | k-papers (51) | final | **every number I could open is right; 4 corrected, 0 broken; 12 claims could not be opened** | 11 full texts and 14 abstracts opened again |
 | m-futures (24) | final | **main result repeats in my own rebuild, 2 corrected, 0 broken** | 9 of the 39 contracts rebuilt |
 | a-reader (16) | final | **main result holds in my own grading, 6 corrected, 0 broken** | answer key rebuilt, outcomes from other price files |
-| d-close (NQ rules only) | not final | **N1-N6 repeat to the dollar: none passes** | the auction part has no result yet |
+| d-close (27) | final | **holds; 3 corrected (wording and two numbers), 0 broken** | NQ rules and the 15:50 minute rebuilt; paper and price list read; the 11 day files not rebuilt |
 | m-crypto (30) | final | **main verdict holds: order flow is not shown to add anything; 6 corrected, 0 broken** | D08 rebuilt, both controls tested; S10 and D04 themselves not rebuilt |
 | m-learn (18) | final | **holds: order flow adds nothing to price; 3 corrected (wording and advice), 0 broken** | rebuilt with own features, linear and trees; the NQ look itself and the trade-size inputs not rebuilt |
 | d-itch (24) | final | **the statistics hold; 13 corrected, 0 broken: 9 of them only too strong a grade or status** | read and recalculated from its stats; the roughly 300 GB of day files not rebuilt |
-| all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
 
@@ -183,11 +185,14 @@ Every number was matched to its claim. All figures are right; these lines say mo
 Same trades and the same net $ in all 24 cells (nq_rules.json at 810c3f6a). No rule is positive in 2021-25, 2026 H1 and Jul-Oct together, so all six are rejected by the lane's own bar.
 The nice "fresh" numbers (Oct 17 on: N3 +$1,378, N4 +$1,613, N6 +$2,148 a micro) are 29 to 45 trades after years of losses: not a lead.
 
-## d-close, auctions, first look at 87567202 (5 of 12 days, not graded)
-- **The 15:50 jump is real on NQ too** (check_d_close_1550.py, 247 days of 2026 1-minute bars): the 15:50 minute moves 6.5 bp against 2.4 the minute before, on 2.7 times the volume.
-- **Nothing left a minute later:** going with it from 15:51 gives -0.4 bp to 15:55 (t -0.8) and +0.5 bp to 16:00 (t 0.5): -$5.17 and +$0.34 a micro after costs. One look, 2026 only.
-- With 12 days and a spread of 18 bp a day, the auction tests can only see an average of about 15 bp. "Not shown" is the most they can say.
-- BIG15 and ALL gave the same side on all days for C1 and C2, so 30 tests are fewer than 30 separate ones.
+## d-close, auctions, final 4b39712e (check_d_close_1550.py)
+- **The 15:50 jump holds:** 11 of 11 days, exact p 0.001, over in a second. Both the 15:50 and 15:55 jumps are signed by the 15:50 side, so nothing later is used.
+- **It is real on NQ too** (247 days of 2026): the 15:50 minute moves 6.5 bp against 2.4 before it, about $37 a micro on average (median $28). That is the size of the minute, not a profit.
+- **Nothing left a minute later:** from 15:51, -$5.17 a micro to 15:55 (t -0.8) and +$0.34 to 16:00 (t 0.5) after costs. One look, 2026 only.
+- **Tests:** 43 rows, 43 p values. Two pass the count: the jump itself, and P1, which contains the jump and half the spread. Neither can be traded by us.
+- "$20 a MNQ if NQ moves like QQQ" is right as arithmetic, but it reads like money on offer. Better: "about $28 to $37 is the usual size of that minute on NQ; we cannot be in before it".
+- $15 a month for TotalView (non-professional, 2026) is in Nasdaq's price list. The closing price paper says 8.1 bp on average, but 2.7 for large stocks.
+- The 41% and the $1.8B to $0.15B are medians over 11 days, 9 of them in three December weeks: a description. No claim rests on the deleted Telegram posts; -25 rests on four public posts I did not open.
 
 ## Data traps found on the way (tick-recorder store of night-1215-ofdata, against data/NQ_5m.csv)
 - Contract change at 00:00 New York time on 2026-09-11 (+299 points). Only the evening part of that session is in the old contract: overnight high / low of 09-11 are wrong if mixed. d-nqflow moves
@@ -220,7 +225,7 @@ The two that stand (k-pros T1b, T2b) are facts about how far price moves, not ed
 ## Not checked
 A, B and $ claims whose number I did not rebuild or see in its original source. "Read only" = I read the claim against the lane's own files, no more.
 - **d-itch:** all numbers from the day files themselves (roughly 300 GB): read and recalculated from the lane's statistics only.
-- **d-close auctions:** no final result yet.
+- **d-close:** the numbers from the 11 day files (-01 to -07, -14 to -21), read and recounted from the lane's statistics only; the four posts behind -25; the file list behind -26.
 - **m-crypto:** S10 (-01, -28) and D04 (-02) need the 89 GB of trades; D03 (-04), the fade rules' own numbers (-26) and the file size (-30). D08 is rebuilt.
 - **m-learn:** the one NQ look (-14, -15), the neural net (-09), trade-size inputs (-10), 5-second lateness (-07, -08), the frozen model (-13).
 - **b-stops:** -16 and -19 read only.
