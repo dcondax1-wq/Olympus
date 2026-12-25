@@ -67,7 +67,7 @@ class Phone:
 
     def open(self):
         self.p.goto(self.origin + "/renaissance/planner.html?nointro=1#daily")
-        self.p.wait_for_selector(".wc-rb")
+        self.p.wait_for_selector("#wcSched")
         self.p.wait_for_timeout(900)
 
     def data(self):
