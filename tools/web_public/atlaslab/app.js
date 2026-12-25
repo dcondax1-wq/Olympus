@@ -18,7 +18,7 @@ import * as ui from './core/ui.js';
 import * as chart from './core/chart.js';
 import * as feed from './core/feed.js';
 
-const { h, icon, fmt, fill } = ui;
+const { h, icon, fmt, fill, engineState } = ui;
 const V = '1';
 export const PAGES = [
   ['Desk', [['command', 'Command Center', 'c'], ['analyst', 'Analyst', 'a'], ['lab', 'Research Lab', 'l']]],
@@ -129,16 +129,6 @@ addEventListener('hashchange', route);
 const NYF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 function tick() {
   clock.textContent = NYF.format(new Date()); const s = feed.sessionNow(); session.textContent = s.name; session.className = s.open ? 't-up' : ''; setTimeout(tick, 1000 - (Date.now() % 1000) + 8);
-}
-/** what the engine is really doing. status.json is written when the engine runs; an old 'running' is not running */
-export function engineState(s) {
-  if (!s) return { tone: 'mute', name: 'Not connected', line: 'No status file from the research engine yet.' };
-  const t = Date.parse(s.at || s.lastRun || ''), age = (Date.now() - t) / 60000, st = String(s.state || '').toLowerCase();
-  if (/error|fail/.test(st)) return { tone: 'down', name: 'Error', line: 'The last run ended with an error, ' + fmt.ago(t) + '.' };
-  if (/pause/.test(st)) return { tone: 'warn', name: 'Paused', line: 'Paused ' + fmt.ago(t) + '.' };
-  if (/wait/.test(st)) return { tone: 'warn', name: 'Waiting for data', line: 'Waiting since ' + fmt.when(t) + '.' };
-  if (/run|work|active/.test(st) && age < 15) return { tone: 'up', name: 'Running', line: 'Running now, heard ' + fmt.ago(t) + '.' };
-  return { tone: age > 72 * 60 ? 'warn' : 'accent', name: 'Idle', line: Number.isFinite(t) ? 'Last run ' + fmt.ago(t) + '. It runs in bursts, not all the time.' : 'No run recorded yet.' };
 }
 let phone = null;
 async function pills() {

@@ -6,6 +6,7 @@
 //   store.emit(name, value) / store.on(name, fn)          events between pages ('phone' = the phone's own research loop)
 //   store.table()                       sessions.json + features.json as {cols, rows, features, col(id), row(date), get(row,id)} or null
 // Private things stay in localStorage / IndexedDB. Nothing here sends anything anywhere.
+import { toMs } from './ui.js';
 const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/tools/web_public/atlaslab/data/';
 const BASE = new URL('../data/', import.meta.url).href;
 export const FILES = {
@@ -18,7 +19,7 @@ const LIVE = new Set(['status', 'briefing', 'experiments', 'strategies', 'queue'
 const cache = new Map(), metas = new Map(), subs = new Map();
 const site = /\.github\.io$/.test(location.hostname);
 
-const stamp = (j) => { const t = Date.parse((j && (j.at || j.built || j.lastRun)) || ''); return Number.isFinite(t) ? t : 0; };
+const stamp = (j) => { const t = toMs((j && (j.at || j.built || j.lastRun)) || ''); return Number.isFinite(t) ? t : 0; };
 async function pull(url, ms, opt) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
   try {

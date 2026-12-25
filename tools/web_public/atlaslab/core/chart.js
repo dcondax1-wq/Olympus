@@ -43,12 +43,12 @@ export async function nq(el, o = {}) {
   function home() { const n = bars.length, w = box.clientWidth, k = Math.min(SHOW[tf] || 100, Math.max(30, Math.round(w / 7))); if (n) chart.timeScale().setVisibleLogicalRange({ from: n - k, to: n + 3 }); }
   function legend(b) {
     const x = b || bars[bars.length - 1]; if (!x) { leg.textContent = ''; return; } const d = new Date(x.t * 1000), up = x.c >= x.o;
-    fill(leg, h('span', d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) + (tf < 1380 ? ' ' + d.toISOString().slice(11, 16) : '')), ['o', 'h', 'l', 'c'].map((k) => h('span' + (k === 'o' ? '.wide' : ''), h('i', k.toUpperCase()), h('b.t-' + (up ? 'up' : 'down'), fmt.num(x[k], 2)))));
+    fill(leg, h('span', d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) + (tf < 1380 ? ' ' + d.toISOString().slice(11, 16) : '')), ['o', 'h', 'l', 'c'].map((k) => h('span' + (k === 'o' ? '.wide' : ''), h('i', k.toUpperCase()), h('b.t-' + (up ? 'up' : 'down'), fmt.num(x[k], innerWidth < 821 ? 0 : 2)))));
   }
   function put(x) { x.s.applyOptions({ color: tone(x.o.tone || 'ai'), lineStyle: x.o.dash === false ? 0 : 2 }); const seen = new Set(); x.s.setData(x.pts.filter((p) => { if (seen.has(p.t)) return false; seen.add(p.t); return true; }).map((p) => ({ time: p.t, value: p.v }))); }
   function levels() {
     lines.forEach((l) => series.removePriceLine(l)); lines = []; if (!lv.length || api.noLevels) return; const c = colors();
-    lv.forEach((l) => lines.push(series.createPriceLine({ price: l.px, color: fade(c.mute, l.taken ? 0.35 : 0.8), lineWidth: 1, lineStyle: l.taken ? 1 : 2, axisLabelVisible: false, title: l.name + (l.taken ? ' (traded through)' : '') })));
+    lv.forEach((l) => lines.push(series.createPriceLine({ price: l.px, color: fade(c.mute, l.taken ? 0.35 : 0.8), lineWidth: 1, lineStyle: l.taken ? 1 : 2, axisLabelVisible: innerWidth > 820, axisLabelColor: c.line, axisLabelTextColor: c.ink, title: l.name.replace('First half hour', 'First 30m') })));
   }
   const api = {
     chart, series, box, get tf() { return tf; }, get bars() { return bars; }, noLevels: false,

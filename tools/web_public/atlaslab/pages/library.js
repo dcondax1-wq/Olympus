@@ -1,0 +1,46 @@
+// Strategy Library: every strategy the engine has on file, why it has its status, and its record.
+import * as N from '../core/norm.js';
+const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
+let S = null;
+export default {
+  id: 'library', title: 'Strategy Library',
+  async mount(el, ctx) { const me = (S = { el, ctx, q: '', st: '', sort: 'status' }); await load(); if (S !== me) return; ctx.off(ctx.store.on('data:strategies', async () => { await load(); if (S === me) draw(); })); draw(); },
+  update(ctx) { if (S) { S.ctx = ctx; free(); draw(); } }, unmount() { free(); S = null; },
+};
+const free = () => { if (S && S.charts) S.charts.forEach((c) => c.destroy()); if (S) S.charts = []; };
+async function load() { const s = S, j = await s.ctx.store.data('strategies'); s.at = j && j.at; s.items = ((j && (j.items || j.strategies)) || []).map(N.strat); }
+const RANK = ['out-of-sample supported', 'supported', 'forward testing', 'promising', 'under review', 'backtesting', 'researching', 'hypothesis', 'inconclusive', 'degrading', 'unexplored', 'rejected', 'archived'];
+const rk = (x) => { const i = RANK.indexOf(x.status.toLowerCase()); return i < 0 ? 50 : i; };
+const text = (d) => (d == null ? '' : typeof d === 'string' ? d : Array.isArray(d) ? d.map(text).join(', ') : typeof d === 'object' ? Object.entries(d).map(([k, v]) => k + ' ' + text(v)).join(', ') : String(d));
+const money = (ui, v) => (isNum(v) ? ui.h('span.t-' + (v >= 0 ? 'up' : 'down'), ui.fmt.usd(v)) : '\u2013');
+
+function draw() {
+  const { el, ctx, items } = S, { ui, go, path } = ctx, { h, fill, fmt } = ui; S.charts = S.charts || []; if (path[0]) return detail(path[0]);
+  const n = {}; items.forEach((x) => { n[x.status] = (n[x.status] || 0) + 1; }); const st = Object.keys(n).sort((a, b) => rk({ status: a }) - rk({ status: b })), out = h('div'), dead = (n.Rejected || 0) + (n.rejected || 0);
+  fill(el, h('div.head', h('div', h('h1', 'Strategy Library'), h('p', items.length ? `${fmt.num(items.length)} strategies on file${dead ? `, ${fmt.num(dead)} of them rejected. Rejected ones stay so nobody tests them twice` : ''}. All results are tested on past data, none are account results.` : 'Every strategy the engine tests lands here with its record and its reason.'))));
+  if (!items.length) { el.append(h('section.panel', h('div.panel-b', ui.waiting('No strategies on file yet', 'They appear after the engine\u2019s first full run. Ideas that were tested before ATLAS Research are listed in the repo\u2019s tested and rejected record.')))); return; }
+  const paint = () => {
+    const w = S.q.toLowerCase().split(/\s+/).filter(Boolean), by = { status: (a, b) => rk(a) - rk(b) || (b.pf || 0) - (a.pf || 0), pf: (a, b) => (b.pf || -9) - (a.pf || -9), net: (a, b) => (b.net == null ? -1e12 : b.net) - (a.net == null ? -1e12 : a.net), n: (a, b) => (b.n || 0) - (a.n || 0) };
+    const r = items.filter((x) => (!S.st || x.status === S.st) && w.every((k) => (x.name + ' ' + x.id + ' ' + text(x.dna) + ' ' + text(x.why)).toLowerCase().includes(k))).sort(by[S.sort]);
+    fill(out, r.length ? ui.table([{ t: 'Strategy', k: (x) => h('div', h('div.row-t', x.name), h('div.row-m', h('span.phone', ui.verdict(x.status)), h('span.clip1', text(x.why)))) }, { t: 'Growth', hide: true, k: (x) => ui.spark(x.equity.map((p) => (Array.isArray(p) ? p[1] : p)), { zero: true, label: 'tested profit over time' }) }, { t: 'Trades', num: true, hide: true, k: (x) => fmt.num(x.n) }, { t: 'Win rate', num: true, hide: true, k: (x) => (isNum(x.win) ? fmt.num(x.win <= 1 ? x.win * 100 : x.win) + '%' : '\u2013') }, { t: 'Profit factor', num: true, k: (x) => fmt.num(x.pf, 2) }, ...(items.some((x) => isNum(x.net)) ? [{ t: 'Tested profit', num: true, hide: true, k: (x) => money(ui, x.net) }] : []), { t: 'Status', hide: true, k: (x) => ui.verdict(x.status) }], r.slice(0, 200), { onRow: (x) => go('library/' + encodeURIComponent(x.id)) }) : ui.waiting('Nothing matches', 'Try fewer words or another status.'));
+  };
+  const s = h('select.in', { 'aria-label': 'Status', onchange: () => { S.st = s.value; paint(); } }, h('option', { value: '' }, `All statuses (${items.length})`), st.map((k) => h('option', { value: k }, `${k} (${n[k]})`))), o = h('select.in', { 'aria-label': 'Sort by', onchange: () => { S.sort = o.value; paint(); } }, [['status', 'Best evidence first'], ['pf', 'Profit factor'], ['net', 'Tested profit'], ['n', 'Most trades']].map(([k, t]) => h('option', { value: k }, t))); s.value = S.st; o.value = S.sort;
+  el.append(h('section.panel.flush', { 'aria-label': 'Strategies' }, h('div.bar', h('input.in', { type: 'search', placeholder: 'Search name, part or reason', 'aria-label': 'Search strategies', value: S.q, oninput: (e) => { S.q = e.target.value; paint(); } }), s, o), out)); paint();
+}
+
+async function detail(id) {
+  const { el, ctx, items } = S, { ui, chart, ask } = ctx, { h, fill, fmt, panel } = ui, x = items.find((y) => y.id === id), back = h('a.back', { href: '#/library' }, ui.icon('back', 16), 'Strategy Library'); if (!x) { fill(el, back, ui.waiting('This strategy is not on file', 'It may have been renamed by a newer run.')); return; }
+  const eq = h('div'), dd = h('div'), yr = h('div'), rg = h('div'), dna = x.dna && typeof x.dna === 'object' ? (Array.isArray(x.dna) ? x.dna.map((d, i) => [d.part || d.k || d.kind || 'Part ' + (i + 1), text(d.value || d.v || d.name || d)]) : Object.entries(x.dna).map(([k, v]) => [k, text(v)])) : x.dna ? [['Rule', text(x.dna)]] : [];
+  const kin = (t, ids) => (ids.length ? h('div.kin', h('p.eyebrow', t), ids.map((k) => { const q = typeof k === 'string' ? k : k.id, y = items.find((z) => z.id === q); return h('a.act-r.rowx', { href: '#/library/' + encodeURIComponent(q) }, ui.dot(y ? ui.TONE[y.status.toLowerCase()] : 'mute'), h('span', y ? y.name : q), h('small', y ? y.status : 'not in the file')); })) : null);
+  const sk = x.skeptic, skR = sk && typeof sk === 'object' && !Array.isArray(sk) ? Object.entries(sk).filter(([, v]) => v != null && text(v)) : sk ? [['Assessment', text(sk)]] : [], nice = (k) => { const t = String(k).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
+  const wr = isNum(x.win) ? (x.win <= 1 ? x.win * 100 : x.win) : null, extra = Object.entries(x.raw.stats || {}).filter(([k, v]) => isNum(v) && !/^(n|trades|pf|profitFactor|profit_factor|win|wr|winRate|win_rate|net|net_usd|netUsd|usd|dd|maxDd|max_dd)$/.test(k));
+  fill(el, back, h('div.head', h('div', h('h1', x.name), h('p', ui.verdict(x.status), ' ', text(x.why)))),
+    panel('Record', { note: 'tested on past sessions, costs in, not account results' }, h('div.stats', ui.stat('Trades', fmt.num(x.n)), ui.stat('Win rate', wr == null ? '\u2013' : fmt.num(wr) + '%'), ui.stat('Profit factor', fmt.num(x.pf, 2)), isNum(x.net) ? ui.stat('Tested profit', fmt.usd(x.net), { tone: x.net >= 0 ? 'up' : 'down' }) : null, isNum(x.dd) ? ui.stat('Deepest drop', fmt.num(Math.abs(x.dd), Math.abs(x.dd) < 100 ? 2 : 0)) : null, extra.slice(0, 6).map(([k, v]) => ui.stat(nice(k), fmt.num(v, Math.abs(v) < 10 ? 2 : 0))))),
+    x.equity.length > 1 ? h('div.two-g', panel('Growth', { note: 'trade by trade, oldest first' }, eq), panel('Drop from the best point', dd)) : null,
+    h('div.two-g', dna.length ? panel('How it works', h('dl.kv', dna.map(([k, v]) => [h('dt', nice(k)), h('dd', v)]))) : null, skR.length ? panel('The Skeptic', { more: ['All', '#/skeptic'] }, h('dl.kv', skR.map(([k, v]) => [h('dt', nice(k)), h('dd', text(v))]))) : null),
+    x.by.year || x.by.regime ? h('div.two-g', x.by.year ? panel('By year', yr) : null, x.by.regime ? panel('By market regime', rg) : null) : null,
+    x.parents.length || x.children.length ? panel('Family', { more: ['Family tree', '#/evolution/' + encodeURIComponent(x.id)] }, kin('Came from', x.parents), kin('Led to', x.children)) : null, h('div.acts', h('button.btn', { type: 'button', onclick: () => ask('Try to disprove ' + x.name) }, 'Try to disprove it'), h('button.btn', { type: 'button', onclick: () => ask('Why is ' + x.name + ' ' + x.status.toLowerCase() + '?') }, 'Ask why')));
+  const p = x.equity.map((v, i) => (Array.isArray(v) ? v : [i + 1, v])).filter((v) => isNum(v[1])), me = S; if (p.length > 1) { let hi = Math.max(0, p[0][1]); const D = p.map(([t, v]) => { hi = Math.max(hi, v); return [t, v - hi]; }); const a = await chart.line(eq, [{ name: 'Growth', tone: 'accent', data: p }], { height: 220, area: true }), b = await chart.line(dd, [{ name: 'Drop', tone: 'down', data: D }], { height: 220 }); if (S !== me) { a.destroy(); b.destroy(); return; } S.charts.push(a, b); }
+  const rows = (o) => (Array.isArray(o) ? o.map((r) => ({ k: String(r.y || r.year || r.k || r.regime || r.name), v: r.val != null ? r.val : r.v != null ? r.v : r.net != null ? r.net : r.pf, n: r.n })) : Object.entries(o).map(([k, r]) => (isNum(r) ? { k, v: r } : { k, v: r.val != null ? r.val : r.net != null ? r.net : r.exp != null ? r.exp : r.mean != null ? r.mean : r.avg != null ? r.avg : r.pf, n: r.n })));
+  const f = (v) => fmt.num(v, Math.abs(v) < 10 ? 2 : 0); if (x.by.year) chart.bars(yr, rows(x.by.year), { fmt: f }); if (x.by.regime) chart.bars(rg, rows(x.by.regime), { fmt: f });
+}

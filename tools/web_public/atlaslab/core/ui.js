@@ -20,7 +20,15 @@ const NY = 'America/New_York', isNum = (x) => typeof x === 'number' && Number.is
 const D = (o) => { const f = new Intl.DateTimeFormat('en-US', o); return (d) => f.format(d); };
 const dShort = D({ timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }), dFull = D({ timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 const dStamp = D({ timeZone: NY, month: 'short', day: 'numeric' }), dClock = D({ timeZone: NY, hour: 'numeric', minute: '2-digit' });
-const ms = (x) => (isNum(x) ? (x < 1e12 ? x * 1000 : x) : Date.parse(x));
+/** any time a file may carry -> milliseconds: unix s / ms, ISO, or '2026-12-25 18:42 ET' (New York wall time) */
+export function toMs(x) {
+  if (isNum(x)) return x < 1e12 ? x * 1000 : x;
+  const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(:\d\d)?(?:\.\d+)?\s*(ET|EST|EDT|America\/New_York)?$/.exec(String(x || '').trim());
+  if (!m) return Date.parse(x); const u = Date.parse(m[1] + 'T' + m[2] + (m[3] || ':00') + 'Z');
+  const w = new Date(u + 5 * 36e5).toLocaleString('en-US', { timeZone: NY, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }), q = /(\d+)\/(\d+)\/(\d+), (\d+):(\d+):(\d+)/.exec(w);
+  return u + 5 * 36e5 + (u - Date.UTC(q[3], q[1] - 1, q[2], q[4] % 24, q[5], q[6]));
+}
+const ms = toMs;
 export const fmt = {
   num: (x, d = 0) => (isNum(x) ? x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '\u2212') : '\u2013'),
   signed: (x, d = 0) => (isNum(x) ? (x > 0 ? '+' : '') + fmt.num(x, d) : '\u2013'),
@@ -72,4 +80,14 @@ export function spark(a, o = {}) {
 /** how a strategy's status or an experiment's verdict is coloured, the same on every page */
 export const TONE = { 'holds up': 'up', supported: 'up', 'out-of-sample supported': 'up', promising: 'accent', 'forward testing': 'accent', 'under review': 'warn', weak: 'warn', degrading: 'warn', inconclusive: 'mute', 'too few': 'mute', 'no edge': 'down', rejected: 'down', hypothesis: 'ai', researching: 'ai', backtesting: 'ai', unexplored: 'mute', archived: 'mute' };
 export const verdict = (t) => tag(t || 'unrated', TONE[String(t || '').toLowerCase()] || 'mute');
-export default { h, add, fill, fmt, icon, tag, dot, stat, panel, waiting, table, spark, verdict, TONE };
+/** what the engine is really doing. status.json is written when the engine runs; an old 'running' is not running */
+export function engineState(s) {
+  if (!s) return { tone: 'mute', name: 'Not connected', line: 'No status file from the research engine yet.' };
+  const t = toMs(s.at || s.lastRun || ''), age = (Date.now() - t) / 60000, st = String(s.state || '').toLowerCase();
+  if (/error|fail/.test(st)) return { tone: 'down', name: 'Error', line: 'The last run ended with an error, ' + fmt.ago(t) + '.' };
+  if (/pause/.test(st)) return { tone: 'warn', name: 'Paused', line: 'Paused ' + fmt.ago(t) + '.' };
+  if (/wait/.test(st)) return { tone: 'warn', name: 'Waiting for data', line: 'Waiting since ' + fmt.when(t) + '.' };
+  if (/run|work|active/.test(st) && age < 15) return { tone: 'up', name: 'Running', line: 'Running now, heard ' + fmt.ago(t) + '.' };
+  return { tone: age > 72 * 60 ? 'warn' : 'accent', name: 'Idle', line: Number.isFinite(t) ? 'Last run ' + fmt.ago(t) + '. It runs in bursts, not all the time.' : 'No run recorded yet.' };
+}
+export default { engineState, toMs, h, add, fill, fmt, icon, tag, dot, stat, panel, waiting, table, spark, verdict, TONE };
