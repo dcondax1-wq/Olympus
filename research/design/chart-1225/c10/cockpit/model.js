@@ -90,10 +90,10 @@
       const on = this.plans(T).find(m => m.state === 'on' && !m.future);
       if (on) { const g = Math.round((px - on.entry) * (on.side === 'long' ? 1 : -1) * 2); a = `Plan ${g < 0 ? 'down' : 'up'} $${Math.abs(g)}. Goal ${G.pts(on.target - px)} points away, stop ${G.pts(px - on.stop)}.`; }
       else if (nw) a = nw[0] > T ? `${nw[1]} in ${Math.ceil((nw[0] - T) / 60)} min, at ${G.clock(nw[0])}.` : `${nw[1]} came out at ${G.clock(nw[0])}.`;
-      else if (sw && !done) a = `Price went through ${low(sw.name)} at ${G.clock(sw.taken)}.`;
-      else if (nr) a = Math.abs(nr.px - px) < .5 ? `Price is at ${low(nr.name)}.` : `Price is ${G.pts(nr.px - px)} points ${nr.px > px ? 'under' : 'above'} ${low(nr.name)}.`;
+      else if (sw && !done) a = `Price went through ${low(sw.name)} at ${G.clock(sw.taken, false)}.`;
+      else if (nr && Math.abs(nr.px - px) <= 250) a = Math.abs(nr.px - px) < .5 ? `Price is at ${low(nr.name)}.` : `Price is ${G.pts(nr.px - px)} points ${nr.px > px ? 'under' : 'above'} ${low(nr.name)}.`;
       else a = `Price is ${G.pts(px - this.vwap(T))} points ${px > this.vwap(T) ? 'above' : 'under'} the day's fair price.`;
-      const f = this.fight(T, 12), s = this.speed(T); let b;
+      const f = this.fight(T, 999), s = this.speed(T); let b;
       if (f) { const bs = f.bars, w = Math.sign(bs[bs.length - 1].bought - bs[bs.length - 1].sold); let k = 0; while (k < bs.length && Math.sign(bs[bs.length - 1 - k].bought - bs[bs.length - 1 - k].sold) === w) k++; b = `${w > 0 ? 'Buyers' : 'Sellers'} won the last ${k > 1 ? k + ' bars' : 'bar'}.`; }
       else b = s.x > 1.25 ? `It moves ${s.x.toFixed(1)} times as fast as normal.` : s.x < .75 ? 'It moves slower than normal.' : 'Its speed is normal for this hour.';
       return [a, b];

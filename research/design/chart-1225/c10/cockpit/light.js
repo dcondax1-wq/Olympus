@@ -9,7 +9,7 @@
   void main(){ vec3 c=texture(s,uv).rgb*.227; c+=(texture(s,uv+d*1.3846).rgb+texture(s,uv-d*1.3846).rgb)*.316; c+=(texture(s,uv+d*3.2308).rgb+texture(s,uv-d*3.2308).rgb)*.0703; o=vec4(c,1.); }`;
   const FS = `#version 300 es
   precision highp float; in vec2 uv; out vec4 o;
-  uniform vec2 R; uniform vec4 S; uniform float bow, crest, dim; uniform sampler2D b1, b2; uniform vec4 I[8]; uniform vec2 J[8]; uniform float dpr;
+  uniform vec2 R; uniform vec4 S; uniform float bow, crest, dim; uniform sampler2D b1, b2; uniform vec4 I[8]; uniform vec2 J[8]; uniform float dpr; uniform vec2 N[4];
   float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
   float box(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
@@ -35,20 +35,22 @@
     float dash=p.y-yc;
     float fw=clamp(dS/11.,0.,1.); float prof=sin(fw*3.14159);
     float grain=vn(p*2.2)*.6+vn(p*5.1)*.4;
-    vec3 n=normalize(vec3(gS*(1.-2.*fw)*1.1+(grain-.5)*.10,1.));
+    vec3 n=normalize(vec3(gS*(1.-2.*fw)*1.35+(grain-.5)*.10,1.));
     vec3 toL=L2(p-gS*(14.+dS*1.2));
-    vec3 body=vec3(.055,.064,.078)*(.55+.45*grain);
+    vec3 body=vec3(.12,.138,.165)*(.55+.45*grain);
     vec3 fr=body*(.35+.65*clamp(dot(n,normalize(vec3(-.25,-.75,.55))),0.,1.));
     fr+=toL*(.55*max(0.,dot(n.xy,-gS))+.12)*exp(-dS*.09);
-    fr+=vec3(.30,.38,.47)*pow(clamp(1.-abs(dS-2.2)/1.4,0.,1.),2.)*(.10+.22*max(0.,-gS.y)+length(toL)*.35);     // the inner lip
+    fr+=vec3(.30,.38,.47)*pow(clamp(1.-abs(dS-2.2)/1.4,0.,1.),2.)*(.24+.25*max(0.,-gS.y)+length(toL)*.6);     // the inner lip
     if(dash>0.){
       float roll=exp(-dash*.055), rows=vn(p*1.6)*.5+vn(p*3.7)*.5;                  // soft padded top, then a flat matte panel
       vec3 lit=L2(vec2(p.x,yc-14.-dash*1.4));
-      vec3 mat=vec3(.066,.076,.092)*(.72+.34*rows);
-      fr=mat*(.30+.42*roll+.18*(1.-smoothstep(0.,R.y-crest,dash)));
+      vec3 mat=vec3(.088,.101,.122)*(.72+.34*rows);
+      float pan=smoothstep(33.,36.,dash);
+      fr=mat*(.40+.55*roll+.34*(1.-smoothstep(0.,(R.y-crest)*.9,dash))*pan);
+      float st=smoothstep(1.1,.3,abs(dash-7.5))*smoothstep(.62,.5,abs(fract(p.x/9.)-.5)*2.); fr+=(vec3(.10,.12,.15)+lit*.5)*st*.55; fr*=1.-.45*smoothstep(2.2,.8,abs(dash-8.8))*(1.-st);
       fr+=lit*roll*(.42+.25*rows)*1.25;
       fr+=(vec3(.38,.46,.56)*.30+lit*.8)*exp(-pow((dash-1.4)/1.1,2.));
-      float ao=smoothstep(0.,26.,dI-6.); fr*=mix(1.,.45+.55*ao,al);
+      float ao=smoothstep(0.,20.,dI-6.); fr*=mix(1.,.55+.45*ao,al);
       // bezels: a rounded metal ring around every instrument
       float bw=6.5, t=dI/bw;
       if(dI>-1.&&t<1.){ float s=clamp(t,0.,1.); float a=(s-.5)*2.; vec3 nb=normalize(vec3(gI*a*1.35,1.));
@@ -60,6 +62,7 @@
     // inside an instrument: black glass, its own glow, one soft reflection at the top
     vec3 dial=vec3(.006,.009,.014)+vec3(.012,.017,.024)*exp(dI*.05)+g1*.40+g2*.26;
     dial+=vec3(.020,.028,.038)*smoothstep(0.,-3.,dI)*exp(dI*.11)*max(0.,-gI.y);
+    for(int i=0;i<4;i++){ vec2 q=p-N[i]; float r=length(q); if(r<5.5&&dash>0.){ float k=.5-.5*q.y/4.; vec3 s=vec3(.15,.17,.20)*(.35+k)*smoothstep(4.2,3.6,r); s*=1.-.8*smoothstep(1.,.4,abs(dot(q,vec2(.6,.8)*(i==1||i==2?vec2(-1.,1.):vec2(1.)))))*smoothstep(3.4,3.,r); fr=mix(fr*.4,s,smoothstep(4.4,3.8,r)); } }
     c=mix(glass,fr,smoothstep(-aa,aa,dS));
     c=mix(c,dial,smoothstep(aa,-aa,dI)*al*step(0.,dash));
     c+=(h21(p*dpr)-.5)*.008; o=vec4(max(c,0.)*dim,1.);
@@ -87,7 +90,7 @@
       pass(B[1].t, B[2], 1, 0); pass(B[2].t, B[3], 0, 1); pass(B[3].t, B[2], 2, 0); pass(B[2].t, B[3], 0, 2);
       const m = this.main; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); gl.useProgram(m.p);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B[3].t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B[1].t); gl.uniform1i(m.u.b1, 0); gl.uniform1i(m.u.b2, 1);
-      gl.uniform2f(m.u.R, this.W, this.H); gl.uniform4f(m.u.S, geo.S[0], geo.S[1], geo.S[2], geo.S[3]); gl.uniform1f(m.u.bow, geo.bow); gl.uniform1f(m.u.crest, geo.crest); gl.uniform1f(m.u.dim, 1); gl.uniform1f(m.u.dpr, this.dpr);
+      gl.uniform2f(m.u.R, this.W, this.H); gl.uniform4f(m.u.S, geo.S[0], geo.S[1], geo.S[2], geo.S[3]); gl.uniform1f(m.u.bow, geo.bow); gl.uniform1f(m.u.crest, geo.crest); gl.uniform1f(m.u.dim, 1); gl.uniform1f(m.u.dpr, this.dpr); gl.uniform2fv(m.u.N, geo.nuts);
       const I = new Float32Array(32), J = new Float32Array(16); geo.inst.forEach((q, i) => { I.set([q.x + q.w / 2, q.y + q.h / 2, q.w / 2, q.h / 2], i * 4); J.set([q.r, q.ga ?? q.a], i * 2); }); gl.uniform4fv(m.u.I, I); gl.uniform2fv(m.u.J, J);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

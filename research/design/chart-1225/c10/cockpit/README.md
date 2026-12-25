@@ -1,0 +1,10 @@
+# The cockpit (idea 1 of 10)
+Open `index.html` from the folder. It plays Wed Dec 23 from 10:08 by itself, then speeds up to the end of the recording. `?s=still` = the first picture; also `plan on won lost sweep calm wide close next`, plus `&f=speed|radar|balance|range|clock|plan` for an opened instrument.
+Fingers: drag, pinch (far = 15 minute and 1 hour bars, close = bought and sold at each price), double tap = whole day / back to now, press and hold = exact numbers, tap an instrument to open it (the plan's right side = next plan). In a short browser window the instruments sit on two pages: swipe them.
+Files: `model.js` numbers, `glass.js` windshield, `gauges.js` instruments, `light.js` the room (WebGL2), `app.js` layout and fingers, `build_data.py` makes `data.js` and `plans.js`; `planner_core.js` is an unedited copy.
+Exact: every price, level, plan, $ and count. The pane is curved, but price to pixel and back is one exact formula. Checks: `node test_exact.js` (reader = CSV, wick ends read back from pixels), `node test_hand.js` (touch, nothing ahead of its time).
+Not exact, by nature: inside a minute only open, high, low and close are recorded, so the glide and the seconds are drawn. Volume at price spreads each minute evenly over the prices it covered. The two roads are not a forecast: brightness and number of gates = the setup's own record.
+Volume = MNQ contracts; bought and sold = NQ contracts, recorded only for Dec 22 and 23 from 9:30 on, shown when a 5-minute bar has closed. Elsewhere it says "not recorded". Our calendar lists news only for Dec 4 among these days.
+Normal speed and normal range = the middle value of the 20 recorded sessions before that day, never the day itself.
+Font: B612 (made for aircraft screens, SIL Open Font License). Speed on a real iPhone is not measured; the page lowers its sharpness by itself if frames run slow.
+For live data: `new CP.Day(raw, planner)` takes minutes, flow and normals (see `build_data.py`); the `chartdata.js` shape (5-minute bars) still needs a small adapter.
