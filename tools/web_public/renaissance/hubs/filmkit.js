@@ -5,6 +5,7 @@
  *      (or a swipe up) opens the rest: the Scout line, freshness, how right, every number. A 'Labels' button shows all 3D labels.
  * No data is read here. No URL text, no unseeded random. */
 import { H, THREE } from './hubs.js?v=8';
+import { Pass, FullScreenQuad } from '../../olympus/three-addons/Pass.js';
 
 const DOC = document;
 const VP = { value: new THREE.Vector2(390, 844) }, DPR = { value: 2 };
@@ -103,7 +104,21 @@ export function filmed(B, o) {
   const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);      // the slider stays under the sentence, folded or open
   return wrap(B, o);
 }
+/** the last pass: picture + glow onto the screen in one draw (the bloom pass alone paints the whole screen twice) */
+class Last extends Pass {
+  constructor() {
+    super();
+    this.m = new THREE.ShaderMaterial({ uniforms: { tD: { value: null }, tG: { value: null } }, depthTest: false, depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }',
+      fragmentShader: 'uniform sampler2D tD; uniform sampler2D tG; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(tD, vUv).rgb + texture2D(tG, vUv).rgb, 1.); }' });
+    this.q = new FullScreenQuad(this.m);
+  }
+  takeGlow(b) { const q = b.fsQuad, draw = q.render.bind(q); q.render = (r) => { if (q.material !== b.blendMaterial) draw(r); }; this.m.uniforms.tG.value = b.renderTargetsHorizontal[0].texture; }
+  render(r, write, read) { this.m.uniforms.tD.value = read.texture; r.setRenderTarget(this.renderToScreen ? null : write); this.q.render(r); }
+  dispose() { this.m.dispose(); this.q.dispose(); }
+}
 function wrap(built, o) {
+  if (!built.passes) built.passes = [new Last()];
   if (o.hw) built.frame = { w: o.hw / 0.95, h: o.hh * 1.04, dist0: o.dist };          // hubs.js fits and centres it in the room the sheet leaves
   const rs = built.resize, up = built.update;
   built.resize = (w, h, dpr) => { VP.value.set(w, h); DPR.value = dpr; if (rs) rs(w, h, dpr); };
