@@ -74,7 +74,7 @@ export function path(key, lite, nowS, offDays) {
   const until = ep ? String(ep.label || 'the date you set').slice(0, 30) : '';
   const lane = Array.isArray((isObj(L.ar) ? L.ar : {})[LANE[key]]) ? L.ar[LANE[key]] : null;
   const g = [];
-  g.push({ id: 'pc', label: 'The PC is on', ok: pcOk, saw: agoText(age),
+  g.push({ id: 'pc', label: 'The PC is on', ok: pcOk, saw: age === null ? '' : agoText(age),
     say: pcOk ? 'It is reporting' : off ? 'Off today, your choice' : age === null ? 'The report has no time on it' : 'It has gone quiet' });
   g.push({ id: 'bot', label: 'The bot is running', ok: !pcOk ? null : run, saw: '',
     say: !pcOk ? 'Known again when the PC is on' : run === null ? 'The PC did not say' : run ? 'Running' : off ? 'Off today, your choice' : 'Stopped' });

@@ -83,9 +83,27 @@
   }
 
   // ------------------------------------------------------------------------------------------------ 01 the hero: why now
+  const plain = (t) => String(t == null ? '' : t).replace(/\s*\(?(?:[\w/]+\/)?[A-Z][A-Z_]+\.md\)?/g, '').replace(/ ·\s*$/, '');   // no file names in his text
+  const etDay = (t) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  /** the pause he set: the PC's own word when its report is fresh, else the report's, else trading_state.json (dates he decided) */
+  function pauseNow(ctx) {
+    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null, p = S.tp;
+    if (ep || ctx.feed.state === 'live' || !p || !/^\d{4}-\d\d-\d\d$/.test(p.until) || etDay(ctx.now) < String(p.from || '') || etDay(ctx.now) >= p.until) return ep;
+    const d = new Date(p.until + 'T17:00:00Z');
+    return { until: Date.parse(p.until + 'T05:00:00Z') / 1000, label: d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''), ka: p.keepalive === true };
+  }
+  /** the next entry window, only when one can really happen: never inside his pause, never on a day the PC is off */
+  function windowText(v, ctx) {
+    const ep = pauseNow(ctx), w = v.status.win;
+    if (ep) return 'None until ' + ep.label + ' (your pause)';
+    if (S.off.includes(etDay(ctx.now)) && ctx.feed.state !== 'live') return 'When the PC is back on';
+    return w ? w.text : 'Not published';
+  }
+
   function hero(v, ctx) {
-    const F = ctx.feed, w = $('why'), BP = window.BOTS_PATH;
-    const M = BP ? BP.path(v.key, ctx.lite, ctx.now, S.off) : null, rest = S.rest = !!(M && M.tone === 'rest');
+    const F = ctx.feed, w = $('why'), BP = window.BOTS_PATH, ep = pauseNow(ctx);
+    const base = ctx.lite ? (ep ? Object.assign({}, ctx.lite, { ep }) : ctx.lite) : S.off.includes(etDay(ctx.now)) ? (ep ? { ep } : {}) : null;
+    const M = BP ? BP.path(v.key, base, ctx.now, S.off) : null, rest = S.rest = !!(M && M.tone === 'rest');
     const bad = !rest && (F.down || v.why.tone === 'bad');
     ACCENTS.forEach((c) => w.classList.toggle(c, c === (bad ? 'hud-red' : 'hud-pink') && !rest));
     w.dataset.tone = rest ? 'rest' : v.why.tone;
@@ -93,8 +111,8 @@
     const c = $('whyChip');                                                           // the PC report's state, in the feed's own words
     c.textContent = rest ? (F.state === 'live' ? 'Paused' : 'Resting') : F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
     c.className = 'hud-chip ' + (rest ? 'is-ghost' : F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
-    $('whyH').textContent = rest ? M.head : v.why.head; $('whyS').textContent = rest ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + v.why.src;
-    if (rest) { $('freshT').textContent = 'Last word ' + H.ago(F.age); $('fresh').classList.remove('ok'); }
+    $('whyH').textContent = rest ? M.head : v.why.head; $('whyS').textContent = rest ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + plain(v.why.src);
+    if (rest) { $('freshT').textContent = F.state === 'none' ? 'PC off today' : 'Last word ' + H.ago(F.age); $('fresh').classList.remove('ok'); }
     if (!M) return;
     if (!S.path) S.path = BP.mount($('whyPath'), { text: $('whyT') });
     S.path.update(M);
@@ -106,7 +124,7 @@
     head(box, '02', 'Status and position', 'hSt');
     const known = v.accounts.filter((a) => a.armed), armed = known.filter((a) => a.armed.on && a.armed.armed);
     const one = v.position.length === 1 ? v.position[0] : null;
-    const L = ctx.lite, ep = L && L.ep && typeof L.ep.until === 'number' && ctx.now < L.ep.until ? L.ep : null;   // day-1222-f-truth: the owner's entry pause
+    const ep = pauseNow(ctx);   // day-1222-f-truth: the owner's entry pause
     nums(box, [
       ep ? { v: 'Paused', u: 'until ' + ep.label, s: ep.ka === true ? 'keep-alive on' : '', accent: true }
         : { v: known.length ? armed.length + '/' + known.length : '-', u: 'armed', s: known.length ? '' : 'unknown', accent: true, roll: true },
@@ -124,7 +142,7 @@
       ['Position', pos],
       ['Last trade', last, v.last ? H.tone(v.last.usd) : ''],
       ['Last signal', v.status.lastSignal || 'Not published for this bot'],
-      ['Next window', v.status.win ? v.status.win.text + (v.status.win.src ? ' (' + v.status.win.src + ')' : '') : 'Not published'],
+      ['Next window', windowText(v, ctx)],
     ]);
     if (v.accounts.length) {                                                         // armed, per account (the same words as the old chips)
       const list = el('div', 'bh-arm'); list.appendChild(el('span', 'hud-label', ep ? 'Per account (entries paused)' : 'Armed / account'));
@@ -136,7 +154,7 @@
       }
       box.appendChild(list);
     }
-    note(box, v.strategy);
+    note(box, plain(v.strategy));
   }
 
   // ------------------------------------------------------------------------------------------------ 03 risk and P&L
@@ -331,8 +349,8 @@
   async function run() {
     try {
       const BP = window.BOTS_PATH || await new Promise((ok) => { window.addEventListener('bots-path', () => ok(window.BOTS_PATH), { once: true }); setTimeout(() => ok(window.BOTS_PATH || null), 2500); });
-      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : []]), raw = got[0];
-      S.off = got[1];
+      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : [], fetch('trading_state.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]), raw = got[0];
+      S.off = got[1]; S.tp = got[2] && got[2].pause || null;
       S.ctx = H.context(raw, Date.now() / 1000);
       U.fresh(S.ctx.feed);
       show(S.key);
