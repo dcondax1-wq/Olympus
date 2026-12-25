@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olympus intro colors</title>
+<meta name="claude:search" content="Six color versions of a 22 second opening film, shown one at a time on black at full phone size. Swipe or tap a color to switch, tap the film to play it with sound, and open it full screen. A film picker or color comparison page.">
+<style>
+:root{color-scheme:dark;--a:#8b5cff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:#f1f2f8;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:22px;line-height:1.1;font-weight:600}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#mode{font-size:14px;padding:0 14px;border:1px solid #3a3c48;border-radius:22px}
+#stage{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#stage::-webkit-scrollbar{display:none}
+.film{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;height:100%;padding:0 10px}
+.box{position:relative;height:100%;max-width:100%;aspect-ratio:1206/2622;border-radius:26px;overflow:hidden;background:#000;display:block;padding:0}
+.box img,.box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.say{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;padding:12px 22px;border-radius:30px;background:rgba(0,0,0,.72);border:1px solid var(--c);font-size:17px;font-weight:600}
+.box.on .say{display:none}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 10px 4px}
+nav button{display:grid;justify-items:center;gap:5px;font-size:13px;line-height:1.1;color:#a9acba;padding:6px 0}
+nav i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--c) 50%,var(--d) 50%);border:2px solid #000;outline:2px solid transparent}
+nav [aria-current=true]{color:#fff}nav [aria-current=true] i{outline-color:#fff}
+footer{padding:0 16px 12px;text-align:center}
+#full{font-size:15px;padding:0 18px;color:#d5d7e2}
+</style></head><body>
+<header><h1 id="name">Neon purple</h1><button id="mode" hidden></button></header>
+<main id="stage" tabindex="0" aria-label="Six films, swipe to switch"></main>
+<nav id="pick" aria-label="Colors"></nav>
+<footer><button id="full">Watch full screen</button></footer>
+<script>{
+const F=[['neon','Neon purple','Purple','#8a3dff','#38b6ff'],['ice','Ice blue','Ice','#1f7dff','#35d6ff'],['emerald','Emerald','Emerald','#12c878','#25c9e8'],['crimson','Crimson','Crimson','#ff2347','#c4cbe0'],['synth','Pink and blue','Pink','#ff3fae','#3c78ff'],['chrome','Chrome','Chrome','#a9b4c8','#f2f5fb']];
+const $=i=>document.getElementById(i),stage=$('stage'),pick=$('pick'),t=document.createElement('video');
+const hdrOK=matchMedia('(dynamic-range: high)').matches&&!!t.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"');let hdr=hdrOK,cur=0;const got={};
+stage.innerHTML=F.map(f=>`<section class="film" style="--c:${f[3]}"><button class="box" aria-label="Play ${f[1]}"><img src="${f[0]}.jpg" alt="${f[1]} version, last scene"><span class="say">Loading</span></button></section>`).join('');
+pick.innerHTML=F.map(f=>`<button style="--c:${f[3]};--d:${f[4]}"><i></i>${f[2]}</button>`).join('');
+const boxes=[...stage.querySelectorAll('.box')],picks=[...pick.children],say=(i,s)=>boxes[i].querySelector('.say').textContent=s;
+const key=i=>F[i][0]+(hdr?'-hdr':'');
+async function load(i){const k=key(i);if(got[k]){show(i);return}
+  if(got[k]===0)return;got[k]=0;
+  try{const r=await fetch('olympus-intro-'+k+'.mp4');if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let n=0;const all=SIZES[k];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(k===key(i))say(i,'Loading '+Math.min(99,Math.round(n/all*100))+'%')}
+    got[k]=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));if(k===key(i))show(i)}
+  catch(e){delete got[k];say(i,'Tap to try again')}}
+function show(i){let v=boxes[i].querySelector('video');if(!v){v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';boxes[i].insertBefore(v,boxes[i].lastElementChild);v.style.opacity=0;v.addEventListener('playing',()=>{v.style.opacity=1;boxes[i].classList.add('on')});v.addEventListener('ended',()=>{boxes[i].classList.remove('on');v.style.opacity=0;say(i,'Play again')})}
+  if(v.dataset.k!==key(i)){v.dataset.k=key(i);v.src=got[key(i)];v.style.opacity=0;boxes[i].classList.remove('on')}say(i,'Play with sound')}
+function toggle(i){const v=boxes[i].querySelector('video');if(!v||!got[key(i)]){load(i);return}if(v.paused){v.play().catch(()=>say(i,'Tap again to play'))}else{v.pause();boxes[i].classList.remove('on');say(i,'Keep playing')}}
+function go(i){if(i!==cur){const v=boxes[cur].querySelector('video');if(v&&!v.paused){v.pause();v.currentTime=0;v.style.opacity=0;boxes[cur].classList.remove('on');say(cur,'Play with sound')}}cur=i;$('name').textContent=F[i][1];picks.forEach((b,j)=>b.setAttribute('aria-current',j===i));load(i)}
+const slide=i=>stage.scrollTo({left:i*stage.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+boxes.forEach((b,i)=>b.addEventListener('click',()=>toggle(i)));picks.forEach((b,i)=>b.addEventListener('click',()=>slide(i)));
+let w;stage.addEventListener('scroll',()=>{clearTimeout(w);w=setTimeout(()=>{const i=Math.max(0,Math.min(F.length-1,Math.round(stage.scrollLeft/stage.clientWidth)));if(i!==cur)go(i)},90)});
+addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();slide(Math.max(0,Math.min(F.length-1,cur+d)))}});
+addEventListener('resize',()=>stage.scrollTo({left:cur*stage.clientWidth}));
+$('full').addEventListener('click',()=>{const v=boxes[cur].querySelector('video');if(!v||!got[key(cur)]){load(cur);return}v.style.opacity=1;const p=v.play();if(p)p.catch(()=>{});try{if(v.requestFullscreen)v.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch(e){}});
+const mode=$('mode'),lab=()=>mode.textContent=hdr?'HDR on':'HDR off';if(hdrOK){mode.hidden=false;lab();mode.addEventListener('click',()=>{hdr=!hdr;lab();boxes.forEach((b,i)=>{const v=b.querySelector('video');if(v){v.pause();b.classList.remove('on')}});load(cur)})}
+const SIZES=/*SIZES*/{"neon": 26308660, "neon-hdr": 22076647, "ice": 26635622, "ice-hdr": 21753115, "emerald": 27623203, "emerald-hdr": 20988246, "crimson": 27115267, "crimson-hdr": 22605430, "synth": 16463171, "synth-hdr": 21197977, "chrome": 13107578, "chrome-hdr": 21218232};
+go(0)}</script></body></html>
