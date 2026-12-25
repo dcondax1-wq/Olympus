@@ -21,8 +21,8 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="emblem.css?v=2">
 <link rel="stylesheet" href="hs.css?v=1">
-<link rel="stylesheet" href="personal.css?v=4">
-<link rel="preload" as="image" href="assets/hs-personal-glass.webp?v=1">
+<link rel="stylesheet" href="personal.css?v=5">
+<link rel="preload" as="image" href="assets/hs-personal-full.webp?v=1">
 </head>
 <!-- PERSONAL (owner 2026-12-19: "one card for personal: my work schedules or my calendar, which can go into planner as well, my main
      stuff, my Gmail, passwords, think of more stuff to add"). Home's 7th wallet card. PRIVACY: this is a public site, so everything typed
@@ -81,11 +81,11 @@
     <section class="hs-sec p-box" aria-labelledby="boxH">
       <h2 class="sr-only" id="boxH">Add something</h2>
       <form class="p-q" id="fQuick" autocomplete="off">
-        <div class="p-qr"><label class="p-qf"><span class="sr-only">Type a shift, a bill, a date or a note in a few words</span><input id="pQ" name="q" maxlength="200" placeholder="Rent 1450 the 1st" enterkeyhint="done" autocapitalize="sentences" aria-describedby="pQSay"></label><button class="hs-btn" data-main type="submit">Add</button></div>
+        <div class="p-qr"><label class="p-qf"><span class="sr-only">Type a shift, a bill, a date or a note in a few words</span><input id="pQ" name="q" maxlength="200" placeholder="Shift, bill or date" enterkeyhint="done" autocapitalize="sentences" aria-describedby="pQSay"></label><button class="hs-btn" data-main type="submit">Add</button></div>
         <p class="p-qs" id="pQSay" role="status"></p>
         <div class="p-qk" role="group" aria-label="What to add"><button type="button" data-want="shift" aria-pressed="false">Shift</button><button type="button" data-want="bill" aria-pressed="false">Bill</button><button type="button" data-want="date" aria-pressed="false">Date</button></div>
       </form>
-      <div class="p-try" id="pTry" hidden></div>
+      <div class="hs-chips p-try" id="pTry" hidden></div>
     </section>
 
     <section class="hs-sec" id="pUp" aria-labelledby="upH" hidden>

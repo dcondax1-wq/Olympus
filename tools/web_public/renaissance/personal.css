@@ -47,7 +47,7 @@ body.p-body { background: var(--hs-bg); color: var(--hs-ink); font-family: var(-
 .p-kpi small { color: var(--p-ink2); font-size: 13px; }
 .p-kpi:first-child b { color: var(--p-acc); }
 
-.p-btn:active, .p-add:active, .p-mini:active, .p-tog:active, .p-qk button:active, .p-tryb:active, .p-tap:active, .p-ft:active, .p-toast button:active { opacity: .6; }
+.p-btn:active, .p-add:active, .p-mini:active, .p-tog:active, .p-qk button:active, .p-tap:active, .p-ft:active, .p-toast button:active { opacity: .6; }
 .p-mono { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: var(--p-acc); box-shadow: inset 0 0 0 1px var(--p-line2); }
 .p-ico { width: 22px; height: 22px; display: block; flex: none; }
 .p-ll { font-size: 13px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
@@ -133,20 +133,17 @@ body.p-body { background: var(--hs-bg); color: var(--hs-ink); font-family: var(-
 /* ------------------------------------------------------------------ the hero: the week in glass */
 html[data-hs="personal"] .hs-hero { height: clamp(520px, 66svh, 640px); touch-action: pan-y; }
 html[data-hs="personal"] .hs-hero::after { height: 34%; }
-html[data-hs="personal"][data-scheme="light"] .hs-hero::after { height: 34px; }
-html[data-hs="personal"][data-scheme="light"] .hs-say { bottom: 44px; }
 .hs-view > img, .hs-view > video { object-position: 50% 0; }
 .p-week { position: absolute; inset: 0; pointer-events: none; }
 .p-week[hidden] { display: none; }
 .p-day { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0; border: 0; background: none; color: #C9D1DE; font: 500 14px/18px var(--hs-font); pointer-events: auto; cursor: pointer; touch-action: pan-y; text-shadow: 0 0 6px #000, 0 0 12px #000; }
 .p-day.today, .p-day[aria-pressed="true"] { color: #FFF; font-weight: 650; }
 .p-day:focus-visible { outline-offset: -2px; }
-.p-dm { display: flex; align-items: center; justify-content: center; gap: 5px; height: 18px; font-size: 14px; color: #FFF; }
-.p-dm i { font-style: normal; font-weight: 650; }
-.p-dm .d { width: 8px; height: 8px; border-radius: 50%; background: #FFF; }
+.p-dm { height: 18px; font-size: 13px; font-weight: 500; color: #DCE6F0; white-space: nowrap; }
+.p-dm.late { color: #FF9C9C; }
 #pSay .hs-num { white-space: nowrap; word-spacing: -.12em; }
 #pSay .hs-num i { font-style: normal; margin-left: .14em; font-size: .52em; letter-spacing: -.02em; color: #DCE6F0; }
-#pSay[data-tone="bad"] .hs-num { color: #FF8B8B; }
+#pSay[data-tone="bad"] .hs-num, #pSay[data-tone="bad"] .hs-num i { color: #FF8B8B; }
 .p-sayrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .p-sayrow .hs-btn { flex: none; min-height: 44px; background: rgba(255, 255, 255, .16); color: #FFF; }
 #pWeekLine .hs-line { font-size: 24px; line-height: 1.2; }
@@ -154,7 +151,7 @@ html[data-hs="personal"][data-scheme="light"] .hs-say { bottom: 44px; }
 /* ------------------------------------------------------------------ the one box */
 .p-box { padding-top: 14px; }
 .p-qr { position: relative; }
-.p-qf input { display: block; width: 100%; height: 60px; padding: 0 92px 0 20px; border: 0; border-radius: 30px; background: var(--hs-fill2); color: var(--hs-ink); font: 400 18px/1.2 var(--hs-font); -webkit-appearance: none; appearance: none; box-shadow: inset 0 0 0 1px var(--hs-line); }
+.p-qf input { display: block; width: 100%; height: 60px; padding: 0 92px 0 20px; border: 0; border-radius: 30px; background: var(--hs-fill2); color: var(--hs-ink); font: 400 18px/1.2 var(--hs-font); -webkit-appearance: none; appearance: none; box-shadow: none; }
 .hs .p-qf input:focus { outline: none; border-radius: 30px; box-shadow: inset 0 0 0 2px var(--hs-acc); }
 .p-qf input::placeholder { color: var(--hs-ink3); opacity: 1; }
 .p-qr .hs-btn { position: absolute; right: 6px; top: 6px; }
@@ -165,10 +162,9 @@ html[data-hs="personal"][data-scheme="light"] .hs-say { bottom: 44px; }
 .p-q:not([data-typing]) .p-qk { display: none; }
 .p-qk button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; color: var(--hs-ink2); font: 500 15px/1 var(--hs-font); cursor: pointer; }
 .p-qk button[aria-pressed="true"] { background: var(--hs-fill2); color: var(--hs-ink); }
-.p-try { margin-top: 18px; }
-.p-tryb { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-top: 1px solid var(--hs-line); background: none; color: var(--hs-ink); text-align: left; cursor: pointer; }
-.p-tryb b { font: 500 17px/1.3 var(--hs-font); letter-spacing: -.01em; }
-.p-tryb span { font: 400 15px/1.35 var(--hs-font); color: var(--hs-ink2); }
+.p-try { align-items: center; margin-top: 14px; }
+.p-try[hidden] { display: none; }
+.p-try > .hs-quiet { flex: none; }
 
 /* ------------------------------------------------------------------ coming up: rows; a tap opens the entry */
 .p-up { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; border-top: 1px solid var(--hs-line); }
@@ -187,7 +183,7 @@ html[data-hs="personal"] #pTilesEdit { min-width: 44px; min-height: 44px; text-a
 .p-launch:active { transform: scale(.95); }
 .p-mono { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px; background: var(--hs-fill2); color: var(--hs-acc); }
 .p-ico { width: 26px; height: 26px; display: block; flex: none; }
-.p-ll { font-size: 13px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.p-ll { max-width: 100%; font-size: 13px; font-weight: 500; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p-lh { margin-top: -6px; font-size: 13px; color: var(--hs-ink2); }
 .p-launch.need { box-shadow: none; opacity: 1; }
 .p-launch.need .p-mono { background: none; box-shadow: inset 0 0 0 1px var(--hs-line); color: var(--hs-ink3); }

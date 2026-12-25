@@ -71,8 +71,8 @@ def static():
           "import('./personal_google.js?v=1')" in js and "m.mount(el, { onCounts" in js and "googlePlaceholder(el)" in js and "Connect Gmail + Calendar" in js)
     check("a. planner sync: backup first, only 'pws' events touched, an unreadable planner save left alone",
           "PLAN_BACKUP" in js and "MARK = 'pws'" in js and "startsWith(MARK)" in js and "could not be read, so it was left alone" in js)
-    check("a. the glass: his numbers are drawn live over a picture that holds none (still + loop + light, own files, under 0.3 / 3.5 MB)", all(x in js for x in ("hs-personal-glass.webp", "hs-personal-light.webp", "hs-personal-loop.mp4"))
-          and all(os.path.getsize(os.path.join(REN, "assets", n)) < m for n, m in (("hs-personal-glass.webp", 250e3), ("hs-personal-light.webp", 300e3), ("hs-personal-loop.mp4", 3.5e6))))
+    check("a. the glass: his numbers are drawn live over a picture that holds none (still + loop + light, own files, under 0.3 / 3.5 MB)", all(x in js for x in ("hs-personal-full.webp", "hs-personal-light.webp", "hs-personal-full.mp4"))
+          and all(os.path.getsize(os.path.join(REN, "assets", n)) < m for n, m in (("hs-personal-full.webp", 250e3), ("hs-personal-light.webp", 300e3), ("hs-personal-full.mp4", 3.5e6))))
     w, home, rooms = rd("wallet.js"), rd("home.html"), rd("rooms.js")
     check("a. Home: the 7th card 'personal' (wallet.js IDS + META -> personal.html, i-personal icon in home.html, seven cards in the description)",
           "'agency', 'personal']" in w and "personal: { name: 'Personal', icon: 'i-personal', href: 'personal.html' }" in w
@@ -127,10 +127,10 @@ def browser():
             p.wait_for_timeout(400)
             for a in ("work", "bills", "dates"):
                 p.evaluate(OPEN, a)
-            check("b. an empty phone invites: one line, three lines to try, no list of nothing; every section below is one folded row", p.is_visible("#pTry") and p.locator("#pTry [data-try]").count() == 3 and p.is_hidden("#pUp") and "in light" in p.inner_text("#pNext")
+            check("b. an empty phone invites: one line, two lines to try, no list of nothing; every section below is one folded row", p.is_visible("#pTry") and p.locator("#pTry [data-try]").count() == 2 and p.is_hidden("#pUp") and "Nothing on your week yet." in p.inner_text("#pNext")
                   and p.is_hidden("#notesB") and p.evaluate("() => [...document.querySelectorAll('#pWeek .p-day')].every((b) => +b.dataset.level === 0)"))
             tried = p.evaluate("() => [...document.querySelectorAll('#pTry [data-try]')].map((b) => { b.click(); return document.getElementById('pQSay').textContent.split(':')[0]; })")
-            check("b. a try line goes into the box and is read as what it says; nothing is saved by the tap", tried == ["Shift", "Bill", "Date"] and p.evaluate("() => { const d = window.PERSONAL.data(); return d.shifts.length + d.bills.length + d.dates.length; }") == 0, tried)
+            check("b. a try line goes into the box and is read as what it says; nothing is saved by the tap", tried == ["Shift", "Bill"] and p.evaluate("() => { const d = window.PERSONAL.data(); return d.shifts.length + d.bills.length + d.dates.length; }") == 0, tried)
             p.fill("#pQ", "")
             check("b. 402x874: the page opens with 0 errors, the app shown (no lock), the Google placeholder or slot, empty states that say what to add",
                   not errs and p.is_visible("#pApp") and p.is_hidden("#pLock") and p.locator("#pGoogle").inner_text().strip() != ""
@@ -158,8 +158,8 @@ def browser():
             check("b. a one-day shift tomorrow 9:00-5:00: next shift = tomorrow 9:00 AM, 'Next shift in ...' + 'tomorrow 9:00 AM to 5:00 PM · Main St'",
                   ns and ns["s"] == r["want"] and big.startswith("Next shift in ") and "tomorrow 9:00 AM to 5:00 PM · Main St" in big, (ns, big))
             top = p.inner_text("#pNext")
-            check("b. the hero says it: 'Work starts in', the countdown, 'Tomorrow 9:00 AM ...'; tomorrow's column holds 8 h of light (0.693)", "Work starts in" in top and re.search(r"\d+ (h|m|d)\b", top) and "Tomorrow 9:00 AM" in top
-                  and p.locator("#pWeek .p-day").nth(1).get_attribute("data-level") == "0.693" and p.is_hidden("#pTry"), top)
+            check("b. the hero says it: 'Work starts in', the countdown, 'Tomorrow 9:00 AM ...'; tomorrow's column holds 8 of 12 h of light (0.667) and says '8 h'", "Work starts in" in top and re.search(r"\d+ (h|m|d)\b", top) and "Tomorrow 9:00 AM" in top
+                  and p.locator("#pWeek .p-day").nth(1).get_attribute("data-level") == "0.667" and "8 h" in p.locator("#pWeek .p-day").nth(1).inner_text() and p.is_hidden("#pTry"), top)
             st = p.evaluate(PLAN)
             mine = [e for e in st["events"] if str(e["id"]).startswith("pws")]
             check("b. the shift is in the planner's storage: one 'work' event, tomorrow, 09:00-17:00, 'Work · Main St'; his Dentist event kept",
@@ -203,8 +203,8 @@ def browser():
             day = p.locator("#pWeek .p-day").nth(2)
             day.click()
             wl = p.inner_text("#pWeekLine")
-            check("b. the week: 7 columns, 8 h of work + a bill + a date = 0.893 full, '$' and a dot under it; a tap reads the day out in the hero, a second tap goes back",
-                  p.locator("#pWeek .p-day").count() == 7 and day.get_attribute("data-level") == "0.893" and day.locator(".p-dm i").count() == 2
+            check("b. the week: 7 columns, 8 h of work = 0.667 full with '8 h' under it, a bill + a date = two thin layers on it; a tap reads the day out in the hero, a second tap goes back",
+                  p.locator("#pWeek .p-day").count() == 7 and day.get_attribute("data-level") == "0.667" and day.get_attribute("data-layers") == "2" and "8 h" in day.inner_text()
                   and all(x in wl for x in ("Work 9:00 AM to 5:00 PM", "Phone $45", "Dentist")) and p.is_hidden("#pNext"), (wl, day.get_attribute("data-level")))
             day.click()
             check("b. ... back to the next thing", p.is_visible("#pNext") and p.is_hidden("#pWeekLine"))
@@ -352,6 +352,19 @@ def browser():
             check("b. no request ever left the site", not off, off[:4])
             check("b. 0 page errors through it all", not errs, errs[:3])
             ctx.close()
+            # an overdue bill stays in today's column until it is paid
+            c3 = br.new_context(viewport={"width": 402, "height": 874})
+            c3.add_init_script("(() => { if (localStorage.getItem('ren.personal.v1')) return; const d = new Date(); d.setDate(d.getDate() - 2); const p = (n) => String(n).padStart(2, '0'); localStorage.setItem('ren.personal.v1', JSON.stringify({ kind: 'olympus-personal', v: 1, shifts: [], dates: [], notes: [], spots: [], bills: [{ id: 'b9', name: 'Water', amount: 30, due: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), every: 'once', cat: 'Other' }], updated: 1 })); })()")
+            q = c3.new_page()
+            q.goto(url, wait_until="load")
+            q.wait_for_function("window.PERSONAL && window.PERSONAL.ready()", timeout=20000)
+            q.wait_for_timeout(400)
+            td = q.locator("#pWeek .p-day").nth(0)
+            was = (td.get_attribute("data-layers"), td.inner_text(), td.get_attribute("aria-label"), q.inner_text("#pNext"))
+            q.click("#pNext [data-paid]")
+            q.wait_for_timeout(100)
+            check("b. an overdue one-off bill stays lit in today's column ('$30', read out as overdue) until 'Paid' is tapped", was[0] == "1" and "$30" in was[1] and "Water $30 overdue" in was[2] and "Water was due" in was[3] and td.get_attribute("data-layers") == "0", was)
+            c3.close()
             # screenshots (owner's eyes) + the PC width
             for w, h, dpr, theme in ((402, 874, 3, "dark"), (402, 874, 3, "light"), (1600, 900, 1, "dark"), (1600, 900, 1, "light")):
                 c2 = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=dpr)

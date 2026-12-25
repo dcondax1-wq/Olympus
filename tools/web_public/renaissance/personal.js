@@ -344,40 +344,42 @@ function renderToday() {
   box.dataset.sig = sig; box.textContent = ''; hero.textContent = '';
   $('#pSay').dataset.tone = one && one.late ? 'bad' : '';
   if (one) {
-    hero.appendChild(h('p', { class: 'hs-k', text: one.kick })); hero.appendChild(h('p', { class: 'hs-num' }, ...one.num.split(/( (?:d|h|m|days|days ago)(?= |$))/).filter(Boolean).map((v) => (/^ [dhm]/.test(v) ? h('i', { text: v }) : v))));
+    hero.appendChild(h('p', { class: 'hs-k', text: one.kick })); hero.appendChild(h('p', { class: 'hs-num' }, ...one.num.split(/( (?:d|h|m|days ago|days)(?= |$))/).filter(Boolean).map((v) => (/^ [dhm]/.test(v) ? h('i', { text: v }) : v))));
     hero.appendChild(h('div', { class: 'p-sayrow' }, h('p', { class: 'hs-sub', text: one.sub }), one.kind === 'bill' ? paidBtn(one, 'hs-btn') : null));
   } else {
-    hero.appendChild(h('p', { class: 'hs-line', text: locked ? 'Your week is locked' : 'Your week, in light' }));
-    hero.appendChild(h('p', { class: 'hs-sub', text: locked ? 'Only your passcode opens it.' : 'Type one thing. Its day fills up.' }));
+    hero.appendChild(h('p', { class: 'hs-line', text: locked ? 'Your week is locked' : 'Nothing on your week yet.' }));
+    hero.appendChild(h('p', { class: 'hs-sub', text: locked ? 'Only your passcode opens it.' : 'Type a shift, a bill or a date.' }));
   }
   for (const x of rest) box.appendChild(h('div', { class: 'p-up' }, h('a', { href: x.href }, h('b', { text: x.name }), h('small', { text: x.line }), h('em', { class: x.tone || '', text: x.right })), x.kind === 'bill' && x.tone ? paidBtn(x, 'p-mini') : null));
   if (G.live && !locked) box.appendChild(h('div', { class: 'p-up' }, h('a', { href: '#google' }, h('b', { text: G.unread == null ? 'Google Calendar' : `${G.unread} unread` }), h('small', { text: G.nextEvent ? 'Next: ' + clip(G.nextEvent, 60) : 'No events soon' }))));
   $('#pUp').hidden = !box.firstChild;
   renderTry(!locked && !all.length && !S.notes.length);
 }
-/* an empty phone: three lines to try. A tap puts the words in the box; he changes them and adds */
-const TRY = [['Work Fri 9-5', 'a shift, in the Planner too'], ['Rent 1450 the 1st', 'a bill, every month'], ['Passport Mar 3', 'a date, counted down']];
+/* an empty phone: two lines to try. A tap puts the words in the box; he changes them and adds */
+const TRY = ['Work Fri 9-5', 'Rent 1450 the 1st'];
 function renderTry(on) {
   const box = $('#pTry'); box.hidden = !on;
   if (!on) { box.textContent = ''; return; }
   if (box.firstChild) return;
-  for (const [words, what] of TRY) box.appendChild(h('button', { class: 'p-tryb', type: 'button', 'data-try': words, onclick: () => { setWant(''); F('pQ').value = words; quickSay(); F('pQ').focus({ preventScroll: true }); } }, h('b', { text: words }), h('span', { text: what })));
+  box.appendChild(h('span', { class: 'hs-quiet', text: 'Try' }));
+  for (const words of TRY) box.appendChild(h('button', { class: 'hs-btn', type: 'button', 'data-try': words, text: words, onclick: () => { setWant(''); F('pQ').value = words; quickSay(); F('pQ').focus({ preventScroll: true }); } }));
 }
 
 /* ------------------------------------------------------------------ the week ahead: seven glass columns, his days as light in them */
 let weekPick = '', GL = null;
-/** one day of the next seven: { day, shifts, hours, bills, dates, level 0..1 }. Light = how full the day is: 12 h of work fills a column, a bill or a date adds a little */
+/** one day of the next seven: { day, shifts, hours, bills, dates, late, level 0..1 }. The light is his hours (12 h of work fills a column); each bill or date
+ *  floats on it as one thin bright layer; an overdue bill stays in today's column, red, until it is paid */
 function weekDays(t) {
   const occ = occurrences(S.shifts, epoch(t, '00:00'), 7), bills = billRows(t), dates = dateRows(t), out = [];
   for (let i = 0; i < 7; i++) {
     const day = addDays(t, i), shifts = occ.filter((o) => o.day === day), hours = shifts.reduce((a, o) => a + (o.e - o.s) / 36e5, 0);
-    const b = bills.filter((r) => r.due === day), d = dates.filter((r) => r.d === day), n = b.length + d.length;
-    out.push({ day, shifts, hours, bills: b, dates: d, level: hours || n ? Math.min(1, .08 + .92 * Math.min(1, hours / 12) + .1 * n) : 0 });
+    const b = bills.filter((r) => r.due === day), d = dates.filter((r) => r.d === day), late = i ? [] : bills.filter((r) => r.inDays < 0);
+    out.push({ day, shifts, hours, bills: b, dates: d, late, level: Math.min(1, hours / 12) });
   }
   return out;
 }
 function dayWords(x, t) {
-  const bits = x.shifts.map((o) => `Work ${fmtTime(o.shift.start)} to ${fmtTime(o.shift.end)}`).concat(x.bills.map((r) => `${r.b.name} ${usd(r.b.amount)}`), x.dates.map((r) => r.x.name));
+  const bits = x.shifts.map((o) => `Work ${fmtTime(o.shift.start)} to ${fmtTime(o.shift.end)}`).concat(x.late.map((r) => `${r.b.name} ${usd(r.b.amount)} overdue`), x.bills.map((r) => `${r.b.name} ${usd(r.b.amount)}`), x.dates.map((r) => r.x.name));
   return { day: x.day === t ? 'Today' : fmtDay(x.day), text: bits.length ? bits.join(' · ') : 'Free' };
 }
 function pick(day) { if (weekPick === day) return; weekPick = day; renderWeek(); }
@@ -393,13 +395,14 @@ function renderWeek() {
     if (!b) { b = h('button', { type: 'button', class: 'p-day' + (i ? '' : ' today') }, h('span', { 'aria-hidden': 'true' }), h('span', { class: 'p-dm', 'aria-hidden': 'true' })); b.addEventListener('click', () => { if (slid) return; pick(weekPick === b.dataset.day ? '' : b.dataset.day); }); box.appendChild(b); }
     b.dataset.day = x.day; b.dataset.level = x.level.toFixed(3); b.setAttribute('aria-pressed', String(weekPick === x.day)); b.setAttribute('aria-label', `${w.day}: ${w.text}`);
     b.firstChild.textContent = i ? WD[parseDay(x.day).getDay()] : 'Today';
-    const m = b.lastChild; m.textContent = ''; if (x.bills.length) m.appendChild(h('i', { text: '$' })); if (x.dates.length) m.appendChild(h('i', { class: 'd' }));
+    const owed = x.late.concat(x.bills).reduce((c, r) => c + r.b.amount, 0), m = b.lastChild; b.dataset.layers = x.late.length + x.bills.length + x.dates.length; m.className = 'p-dm' + (x.late.length && !x.hours ? ' late' : '');
+    m.textContent = x.hours ? `${Math.round(x.hours * 10) / 10} h` : owed ? (owed < 1e4 ? usd(owed) : '$') : x.dates.length ? (x.dates.length === 1 ? '1 date' : x.dates.length + ' dates') : '';
   });
   line.textContent = ''; line.hidden = !weekPick; $('#pNext').hidden = !!weekPick;
   if (weekPick) { const w = dayWords(days.find((x) => x.day === weekPick), t); line.appendChild(h('p', { class: 'hs-k', text: w.day })); line.appendChild(h('p', { class: 'hs-line', text: w.text })); }
   const hrs = days.reduce((a, x) => a + x.hours, 0), due = days.reduce((a, x) => a + x.bills.reduce((c, r) => c + r.b.amount, 0), 0);
   $('#pWeekSum').textContent = [hrs ? `${Math.round(hrs * 10) / 10} h of work` : '', due ? `${usd(due)} due` : ''].filter(Boolean).join(' · ');
-  if (GL) GL.set(days.map((x) => (locked ? 0 : x.level)), days.findIndex((x) => x.day === weekPick));
+  if (GL) GL.set(days.map((x) => (locked ? { v: 0, n: 0, late: 0 } : { v: x.level, n: x.late.length + x.bills.length + x.dates.length, late: x.late.length })), days.findIndex((x) => x.day === weekPick));
 }
 /* slide a finger along the glass: each day reads itself out */
 let slid = false;
@@ -418,26 +421,37 @@ let slid = false;
  *  the camera's (tools/films/intros/week.py), in units of a 402 px wide picture. */
 function glass(el) {
   const V = W.HS; if (!V || !el) return null;
-  const C = Array.from({ length: 7 }, (_, i) => { const s = 1 - .34 * i / 6; return { x: 46 + 51.6 * i, s, half: 20.7 * s, top: 286 - 188.5 * s, foot: 286 + 42.5 * s, base: 286 + 50 * s }; });
-  const IW = 402, IH = 640, lv = new Array(7).fill(0), al = new Array(7).fill(1); let to = lv.slice(), sel = -1, dirty = true, L = null, T = null, first = true, img = new Image(), ok = false;
+  const C = Array.from({ length: 7 }, (_, i) => { const s = 1 - .34 * i / 6; return { x: 46 + 51.6 * i, s, half: 20.7 * s, in: 14.6 * s, top: 232 - 128 * s, foot: 232 + 89 * s, base: 232 + 104 * s }; });
+  const IW = 402, PH = 874, IH = 640, HOR = 232, lv = new Array(7).fill(0), al = new Array(7).fill(1), ly = new Array(7).fill(0); let nl = new Array(7).fill(0), late = nl.slice(), to = lv.slice(), sel = -1, dirty = true, L = null, T = null, first = true, img = new Image(), ok = false;
   img.decoding = 'async'; img.onload = () => { ok = true; dirty = true; view.redraw(); };
-  const geo = (w, H) => { const k = Math.max(w / IW, H / IH); return { k, ox: (w - IW * k) / 2 }; };
+  const geo = (w, H) => { const k = Math.max(w / IW, H / PH); return { k, ox: (w - IW * k) / 2 }; };
+  const disc = (g, c, y, d, fill, glow, th) => { const rx = c.in * d, ry = Math.max(.7, c.in * Math.abs(HOR - y) / 500) * d; g.save(); g.shadowColor = glow; g.shadowBlur = 9 * d; g.fillStyle = fill; g.beginPath(); g.ellipse(c.x * d, y * d, rx, ry + th * d, 0, 0, 7); g.fill(); g.restore(); };
+  /** the bills and dates of a day: thin plates of light over his hours, the overdue ones red and lowest */
+  function layers(g, c, i, d, y) {
+    const n = Math.ceil(ly[i] - .02), gap = 8.5 * c.s;
+    for (let j = 0; j < n; j++) {
+      const red = j < late[i], yy = y - gap * (j + .9), a = al[i] * Math.min(1, ly[i] - j); g.globalAlpha = a;
+      disc(g, c, yy, d, red ? 'rgba(255,150,150,.96)' : 'rgba(236,255,252,.96)', red ? 'rgba(255,90,90,.95)' : 'rgba(90,255,225,.95)', 1.1 * c.s);
+      g.globalAlpha = a * .22 * Math.max(0, 1 - (c.base - yy) / 90); disc(g, c, 2 * c.base - yy, d, red ? 'rgba(255,150,150,.9)' : 'rgba(190,255,244,.9)', 'rgba(0,0,0,0)', 1.4 * c.s);
+    }
+    g.globalAlpha = 1;
+  }
   function build(d) {   /* the light at its present levels, at the canvas's own sharpness */
     const g = L.getContext('2d'), q = T.getContext('2d'), sx = img.naturalWidth / IW; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, L.width, L.height);
     C.forEach((c, i) => {
-      if (lv[i] < .004) return;
+      if (lv[i] < .004) { layers(g, c, i, d, c.foot); return; }
       const y = c.foot - lv[i] * (c.foot - c.top), mir = 2 * c.base - y, x0 = c.x - 25.8, y0 = Math.max(0, y - 18), y1 = Math.min(IH, mir + 16), cw = 51.6 * d, ch = (y1 - y0) * d;
       q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, T.width, T.height);
       q.drawImage(img, x0 * sx, y0 * sx, 51.6 * sx, (y1 - y0) * sx, 0, 0, cw, ch); q.globalCompositeOperation = 'destination-in';
       const fade = (ga, a, b) => { const v = q.createLinearGradient(...ga); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(a, '#000'); v.addColorStop(b, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, 0, cw, ch); };
-      const at = (yy) => Math.min(1, Math.max(0, (yy - y0) / (y1 - y0))), hw = c.half * d, px0 = x0 * d, py0 = y0 * d, cx = cw / 2;
+      const at = (yy) => Math.min(1, Math.max(0, (yy - y0) / (y1 - y0))), hw = c.in * d, px0 = x0 * d, py0 = y0 * d, cx = cw / 2;
       fade([0, 0, 0, ch], Math.min(.49, at(y + 34)), Math.max(.5, at(mir - 34))); g.globalAlpha = al[i] * Math.min(1, lv[i] / .05);
       /* outside the tube the glow has no edge at all; inside it the light ends sharp at its surface */
       const tube = (inside) => { g.save(); g.beginPath(); if (!inside) g.rect(px0, py0, cw, ch); g.rect(px0 + cx - hw, y * d, hw * 2, (mir - y) * d); g.clip('evenodd'); g.drawImage(T, 0, 0, cw, ch, px0, py0, cw, ch); g.restore(); };
       const keep = q.globalCompositeOperation; fade([0, 0, cw, 0], .16, .84); tube(false);
       q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, cw, ch); q.drawImage(img, x0 * sx, y0 * sx, 51.6 * sx, (y1 - y0) * sx, 0, 0, cw, ch); q.globalCompositeOperation = keep; fade([0, y * d - py0 - 1, 0, ch], .004, Math.max(.5, 1 - 44 / (y1 - y))); tube(true);
       /* its surface: a bright skin, seen from just below or above */
-      const rx = c.half * .9 * d, ry = Math.max(.7, c.half * Math.abs(286 - y) / 500) * d; g.save(); g.shadowColor = 'rgba(120,255,230,.9)'; g.shadowBlur = 9 * d; g.fillStyle = 'rgba(226,255,249,.94)'; g.beginPath(); g.ellipse(c.x * d, y * d, rx, ry, 0, 0, 7); g.fill(); g.restore();
+      disc(g, c, y, d, 'rgba(226,255,249,.94)', 'rgba(120,255,230,.9)', .9); layers(g, c, i, d, y);
     });
     g.globalAlpha = 1;
   }
@@ -448,6 +462,7 @@ function glass(el) {
     for (let i = 0; i < 7; i++) {
       const a = sel < 0 || sel === i ? 1 : .42, e = V.calm ? 1 : 1 - Math.exp(-dt * 4.2);
       if (Math.abs(to[i] - lv[i]) > .0008) { lv[i] += (to[i] - lv[i]) * e; dirty = true; } else if (lv[i] !== to[i]) { lv[i] = to[i]; dirty = true; }
+      if (Math.abs(nl[i] - ly[i]) > .004) { ly[i] += (nl[i] - ly[i]) * e; dirty = true; } else if (ly[i] !== nl[i]) { ly[i] = nl[i]; dirty = true; }
       if (Math.abs(a - al[i]) > .01) { al[i] += (a - al[i]) * (V.calm ? 1 : 1 - Math.exp(-dt * 12)); dirty = true; }
     }
     if (dirty) { build(d); dirty = false; }
@@ -460,16 +475,16 @@ function glass(el) {
     }
     x.globalCompositeOperation = 'source-over';
   }
-  const view = V.view(el, { still: 'assets/hs-personal-glass.webp?v=1', loop: 'assets/hs-personal-loop.mp4?v=1', draw });
+  const view = V.view(el, { still: 'assets/hs-personal-full.webp?v=1', loop: 'assets/hs-personal-full.mp4?v=1', draw });
   img.src = 'assets/hs-personal-light.webp?v=1';
   function place() {   /* the seven buttons stand exactly on their columns */
     const box = $('#pWeek'), r0 = box.getBoundingClientRect(), r = el.getBoundingClientRect(), { k, ox } = geo(r.width, r.height);
     [...box.children].forEach((b, i) => { const c = C[i], lx = r.left - r0.left + ox + (c.x - 25.8) * k, y0 = (c.top - 14) * k; b.style.left = lx + 'px'; b.style.width = 51.6 * k + 'px'; b.style.top = y0 + 'px'; b.style.height = 350 * k + 40 - y0 + 'px'; });
   }
   try { new ResizeObserver(place).observe(el); } catch (e) { W.addEventListener('resize', place); }
-  return { place, set(levels, i) {
-    to = levels.slice(); sel = i; place();
-    if (first && levels.some((v) => v > 0)) { first = false; if (V.calm || (W.OlyOnce && !W.OlyOnce.first('hs:personal-fill'))) { for (let j = 0; j < 7; j++) lv[j] = to[j]; dirty = true; } }   /* the pour runs once per app open */
+  return { place, set(days, i) {
+    nl = days.map((x) => Math.min(4, x.n)); late = days.map((x) => x.late); to = days.map((x, j) => Math.min(x.v, 1 - nl[j] * 8.5 / 217)); sel = i; place();   /* a full day still leaves room for its layers */
+    if (first && days.some((x) => x.v || x.n)) { first = false; if (V.calm || (W.OlyOnce && !W.OlyOnce.first('hs:personal-fill'))) { for (let j = 0; j < 7; j++) { lv[j] = to[j]; ly[j] = nl[j]; } dirty = true; } }   /* the pour runs once per app open */
     if (V.calm) view.redraw();
   } };
 }
@@ -500,7 +515,7 @@ function renderTiles() {
   for (const t of S.tiles) {
     const mono = iconBox(iconOf(t));
     const need = t.kind !== 'passwords' && !t.url;
-    const a = h('a', { class: 'p-launch' + (need ? ' need' : ''), 'data-tile': t.id }, mono, h('span', { class: 'p-ll', text: t.label }), need ? h('span', { class: 'p-lh', text: 'Add link' }) : null);
+    const a = h('a', { class: 'p-launch' + (need ? ' need' : ''), 'data-tile': t.id, title: t.label }, mono, h('span', { class: 'p-ll', text: t.label === 'Google Calendar' ? 'Google Cal' : t.label }), need ? h('span', { class: 'p-lh', text: 'Add link' }) : null);
     if (editingTiles) {
       a.setAttribute('role', 'button'); a.setAttribute('tabindex', '0');
       a.addEventListener('click', (e) => { e.preventDefault(); editTile(t); });
@@ -723,7 +738,7 @@ function quickWords(q) {
 }
 function quickSay() {
   const q = quick(), say = $('#pQSay'); say.className = 'p-qs' + (q && q.need ? ' need' : q ? ' ok' : '');
-  say.textContent = q ? (q.need || quickWords(q)) : 'It files itself: shift, bill, date or note.';
+  say.textContent = q ? (q.need || quickWords(q)) : 'It files itself.';
 }
 function setWant(k) { want = k; D.querySelectorAll('[data-want]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.want === k))); F('pQ').placeholder = ASK[k]; quickSay(); }
 D.querySelectorAll('[data-want]').forEach((b) => b.addEventListener('click', () => { setWant(want === b.dataset.want ? '' : b.dataset.want); F('pQ').focus({ preventScroll: true }); }));
