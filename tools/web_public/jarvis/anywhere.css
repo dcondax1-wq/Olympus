@@ -1,0 +1,65 @@
+/* JARVIS on every page: the button and the sheet (shadow root of anywhere.js). Plain on purpose: the picked look replaces the face. */
+:host { all: initial; position: fixed; inset: 0; z-index: 55; pointer-events: none; --a: #7cc4ff; --bg: #0c0d10; --t: #f3f5f8; --m: #a3a9b4; --e: rgba(255,255,255,.14); --c: rgba(255,255,255,.07); --sp: cubic-bezier(.32,.72,0,1);
+  font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif; color: var(--t); }
+:host([data-open]) { z-index: 2147482000; }
+:host([hidden]) { display: none; }
+:host([data-l="1"]) { --bg: #fff; --t: #14161a; --m: #5a606b; --e: rgba(0,0,0,.16); --c: rgba(0,0,0,.05); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+.b { position: fixed; pointer-events: auto; right: max(16px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 56px; height: 56px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--e); display: grid; place-items: center; transform: translate3d(0, var(--y, 0), 0); transition: opacity .2s, transform .32s var(--sp); }
+.b:active .face { transform: scale(.88); }
+:host([data-away]) .b, :host([data-open]) .b { opacity: 0; pointer-events: none; }
+.face { position: relative; display: block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--a); transition: transform .16s; flex: none; }
+.face::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--a); opacity: 0; transition: opacity .2s; }
+.face[data-s=listen] { animation: p 1.2s ease-in-out infinite alternate; }
+.face[data-s=think]::after { opacity: 1; animation: r .9s linear infinite; }
+.face[data-s=answer]::after { opacity: .5; border-color: var(--a); }
+@keyframes p { to { transform: scale(1.18); } }
+@keyframes r { to { transform: rotate(1turn); } }
+.w { position: fixed; inset: 0; }
+.v { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .25s; }
+.s { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(min(var(--h, 100dvh), 100dvh) - 24px); display: flex; flex-direction: column; gap: 12px; background: var(--bg);
+  border: 1px solid var(--e); border-bottom: 0; border-radius: 24px 24px 0 0; padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px); outline: none;
+  opacity: 0; visibility: hidden; transform: translate3d(0, 40%, 0) scale(.94); transform-origin: calc(100% - 44px) 100%; transition: transform .38s var(--sp), opacity .2s, visibility 0s .3s; }
+:host([data-open]) .w { pointer-events: auto; }
+:host([data-open]) .v { opacity: .5; }
+:host([data-open]) .s { opacity: 1; visibility: visible; transform: translate3d(0, var(--k, 0), 0); transition: transform .42s var(--sp), opacity .14s; }
+[data-k] .s { padding-bottom: 12px; }
+[data-k] .o { display: none; }
+.g { width: 36px; height: 5px; border-radius: 3px; background: var(--e); margin: 0 auto; flex: none; }
+header { display: flex; align-items: center; gap: 12px; padding-left: 6px; }
+h2 { font-size: 17px; font-weight: 600; }
+.p { flex: 1; min-width: 0; color: var(--m); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x, .mic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.x { color: var(--m); }
+.m { overflow-y: auto; overscroll-behavior: contain; min-height: 96px; display: flex; flex-direction: column; gap: 12px; }
+.n { color: var(--m); font-size: 14px; }
+.n:empty, .f:empty, .l:empty, .q:empty { display: none; }
+.r { display: grid; gap: 8px; }
+.q, .f { color: var(--m); font-size: 14px; }
+.a { white-space: pre-line; overflow-wrap: anywhere; font-size: 17px; }
+.l, .c { display: flex; flex-wrap: wrap; gap: 8px; }
+.c { margin-top: auto; }
+.l a, .c button { min-height: 44px; padding: 10px 14px; border-radius: 22px; background: var(--c); color: var(--t); font-size: 15px; line-height: 22px; text-decoration: none; text-align: left; }
+.l a { border: 1px solid var(--a); background: none; }
+form { display: flex; gap: 8px; align-items: center; border: 1px solid var(--e); border-radius: 26px; padding: 3px 4px 3px 18px; }
+form:focus-within { border-color: var(--a); }
+input { flex: 1; min-width: 0; height: 44px; font: inherit; color: inherit; background: none; border: 0; outline: none; }
+input::placeholder { color: var(--m); opacity: 1; }
+.mic[aria-pressed=true] { background: var(--a); color: var(--bg); }
+.o { align-self: center; min-height: 44px; padding: 10px 20px; color: var(--t); font-size: 15px; text-decoration: none; }
+@media (min-width: 700px) {
+  .s { left: auto; right: 24px; bottom: 24px; width: 420px; max-height: min(640px, calc(100dvh - 48px)); border-bottom: 1px solid var(--e); border-radius: 24px; padding-bottom: 12px; transform: translate3d(0, 24px, 0) scale(.94); }
+  .b { right: 24px; bottom: 24px; }
+  .g { display: none; }
+  :host([data-open]) .v { opacity: .25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .face, .face::after { animation: none !important; transition: none; }
+  .b { transition: opacity .15s; }
+  .s, :host([data-open]) .s { transform: translate3d(0, var(--k, 0), 0); transition: opacity .15s, visibility .15s; }
+}
+@media print { :host { display: none; } }
