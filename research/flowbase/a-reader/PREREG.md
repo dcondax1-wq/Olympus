@@ -7,6 +7,7 @@ Research only. Trading is off; no bot, engine, sizing or data file is touched. C
 - **300 NQ:** the real NQ sessions 2026-07-23..11-26 (+ 12-11) with aggressor-side footprints. `of_bars5m.parquet` and branch `of-days` hold only 53 day files, so the
   110-day store of branch `night-1215-ofdata` is used. A session counts with all 78 regular bars and a full prior day. Moments: 10:00 to 14:30 New York, on the half
   hour, 3 a session (a random 4th to reach 300), at least 60 minutes apart. Several cases share a day, so all errors are clustered by date.
+  Added before the build: 2026-09-11 and 09-14 are left out (the recorder changed contract inside 09-11, prices and levels jump about 299 points).
 - **300 crypto:** 300 different random dates 2020-01-10..2026-12-10, BTC or ETH perpetual (data.binance.vision aggTrades), one random moment 04:00 to 20:00 UTC each.
   METHOD LAB: no crypto number is ever an NQ result.
 - One risk = 2 x the mean true range of the last 12 five-minute bars. Entry = the next bar's open. Question: +1 or -1 risk first? Both in one bar: 1-minute path; still

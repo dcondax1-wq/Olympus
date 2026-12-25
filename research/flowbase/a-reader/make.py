@@ -8,8 +8,11 @@ from crypto import draw, rng
 NQ_SLOTS = [600, 630, 660, 690, 720, 750, 780, 810, 840, 870]        # minutes of the New York day; the bar before has just closed
 
 
+ROLL = {"2026-09-11", "2026-09-14"}                                    # the recorder changed contract inside 09-11: prices jump about 299 points
+
+
 def nq_cases(pcdays):
-    S = load_nq(pcdays); r = rng("nq"); C = []
+    S = {s: D for s, D in load_nq(pcdays).items() if s not in ROLL}; r = rng("nq"); C = []
     for s, D in S.items():
         got = []
         for t in r.permutation(NQ_SLOTS):
