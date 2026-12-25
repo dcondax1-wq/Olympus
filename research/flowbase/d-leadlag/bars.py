@@ -17,7 +17,7 @@ def reg(y,x,ctrl=None,lag=6):
 def money(pts,s,pv=PV,cost=COST):
     v=(pts*s)[np.isfinite(pts*s)]*pv; return {'n':len(v),'gross_$':round(float(v.mean()),2),'net_$':round(float(v.mean()-cost),2),'se_$':round(float(v.std()/max(1,len(v))**.5),2)}
 def per(d,f): 
-    o={'ALL':f(d)}
+    o={'ALL':f(d),'ALL_TO_OCT16':f(d[d.day<='2026-10-16'])}   # second line: before the file seam and the ES hole
     for n,a,b in PER:
         q=d[(d.day>=a)&(d.day<=b)]
         if len(q)>8:o[n]=f(q)
@@ -51,6 +51,6 @@ A=A[(A.m>=570)&(A.m<630)]; w=A.pivot_table(index='day',columns='m',values='r').p
 def f(d): y=d.y.values*np.sign(d.r.values); z=y.mean()/(y.std(ddof=1)/len(y)**.5); from math import erfc; return {'n':len(y),'next_bar_bp':round(float(y.mean()),3),'t':round(float(z),2),'p':erfc(abs(z)/2**.5),**{k:v for k,v in money(d.pts.values,np.sign(d.r.values)).items() if k!='n'}}
 PER.insert(0,('2021-10..2024','2021-10-01','2024-12-31')); R['POSTHOC NQ own big bar -> NQ next bar 09:30-10:30']=per(A,f)
 for k,v in R.items():
-    a=[x.get('b',x.get('next_bar_bp')) for n,x in v.items() if n!='ALL']; m=v['ALL'].get('net_$'); m=m if m is not None else next(x for y,x in v['ALL'].items() if y.startswith('trade'))['net_$']; v['verdict']='PASS' if len({np.sign(x) for x in a})==1 and v['ALL']['p']<=.05/11 and m>0 else 'no'
+    a=[x.get('b',x.get('next_bar_bp')) for n,x in v.items() if not n.startswith('ALL')]; m=v['ALL'].get('net_$'); m=m if m is not None else next(x for y,x in v['ALL'].items() if y.startswith('trade'))['net_$']; v['verdict']='PASS' if len({np.sign(x) for x in a})==1 and v['ALL']['p']<=.05/11 and m>0 else 'no'
     print(k,'|',v['verdict']); [print('   ',n,json.dumps(x)) for n,x in v.items() if n!='verdict']
 if len(sys.argv)>1: json.dump(R,open(sys.argv[1],'w'),indent=1)
