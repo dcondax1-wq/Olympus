@@ -59,7 +59,7 @@ void main(){int k=int(a.y*255.+.5);float sd=h1(float(gl_VertexID)*.617),h=a.x;ve
  vec3 lo=vec3(.26,.10,.88),mi=vec3(.56,.38,1.),hi=vec3(.84,.84,1.);float know=.62+.50*g;vec3 col=mix(lo,mi,smoothstep(.05,.45,l*know));col=mix(col,hi,smoothstep(.45,1.0,l*know));col*=l*know*1.5;
  float wv=.5+.5*sin(uT*1.1-length(x-uC0)*7.+float(k));col+=vec3(.22,.55,1.)*h*act*(.55+.55*wv)*.85+vec3(.8,.9,1.)*h*h*act*.28;
  col+=vec3(.30,.18,.9)*h*g*.10*(1.+.5*sin(uT*.7+float(k)*2.)*uCalm);
- col*=mix(.050,1.,vis);col*=mix(behind(p.y*Q),1.,uOpen);col*=mix(1.,.11,uOpen*(1.-me));col*=1.+op*.10;col*=1.-.30*uThink*(1.-act);
+ col*=mix(.050,1.,vis);col*=mix(behind(p.y*Q),1.,uOpen)*smoothstep(-.52,-.20,p.y*Q);col*=mix(1.,.11,uOpen*(1.-me));col*=1.+op*.10;col*=1.-.30*uThink*(1.-act);
  float s=.0056*(.72+.62*sd*sd*sd)*(1.-.18*op);col*=(.92+.14*sin(uT*1.7+sd*50.)*uCalm)*uShow;float en=put(P,s);c=col*en*1.10;}`;
 const V_NEU = `#version 300 es
 precision highp float;precision highp sampler2D;in vec3 p,n;in vec4 a;uniform float uOpen,uThink,uSel;uniform float uA[12];uniform sampler2D uD;out vec3 c;` + LIB + `
