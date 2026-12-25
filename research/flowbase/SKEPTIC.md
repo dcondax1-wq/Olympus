@@ -12,6 +12,12 @@
 | k-pros (32 claims, 5 tests) | final | **25 stand, 7 corrected, 0 broken** | every number repeats in my own code; four claims said more than the numbers do. p values and test count are fine |
 | k-ai claims (36) | final | **attacked: 01, 02, 03, 09, 10, 12, 20, 31, 32. 4 hold, 5 corrected, 0 broken** | grade B on -03 is right, not A |
 | k-options claims (41) | final | **attacked: 01, 02, 04, 05, 07-12, 25-27, 32, 33, 35. 1 corrected, 0 broken** | the rebalancing rule is written as a no; all 36 looks are in tests.csv |
+| d-fills (30) | final | **cost tables hold, 2 $ claims corrected** | own order book on both days: same spreads, same market costs, same stops |
+| d-nqbook (37) | final | **attacked: book, stops (26-28), 33, 34. 2 corrected** | the fade after a 20-point minute is settled: no |
+| d-leadlag (19) | final | **attacked: 02, 11, 12, 17. All hold** | the waiting lead repeats exactly and stays waiting |
+| d-nqflow (21) | final | **power sums hold; 6 corrected** | three "rejected" become "waiting" |
+| k-data (24) | final | **attacked: 01, 06, 07. 3 corrected** | the rebuilt side leans on price |
+| b-stops (27) | final | **attacked: all 14 grade A claims. 7 keep A, 7 corrected (6 of them lose the A), 0 broken** | own rebuild with a different control group |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -56,6 +62,45 @@
 ## k-options claims, detail
 - "Hurt in both 2026 halves" is in claims -01 (effect) and -02 (claim). -09 is graded D and names the drawdown. 36 rows in tests.csv.
 - 3x funds: 6% per 1% move and $36.62bn of assets are on the page, so $2.2bn is right. Cboe, quantpedia and the Fed paper match, except the wording of -35.
+
+## d-fills, detail (own code: z-skeptic/book.cpp, check_books.py, check_d_fills_money.py)
+- MNQ, 1 / 10 micros from the middle: London 1.48 / 2.62 ticks, 12:00-16:00 0.82 / 1.40. Stops: median 1, average 3.7, past the 30-minute extreme 7.4 (4.4 to 11.4), NQ 09:30-10:00 14.3. All as in the lane.
+- Money: trades a month (12.6 and 16.8) and micros are right, nothing is counted twice. Targets were charged a tick they do not pay, and LIT's swing stops used the general average.
+  With both fixed: LIT $91 to $163, ATLAS $25 to $97. One calm Monday times a year of trades: an order of size, not a bill.
+- Stops overlap, as the captain feared: once per trigger the average is 2.1 ticks, not 3.7. The top 1% of orders make 18% of the bill.
+- Not in the number: being late. `s-fills` measured about +4 ticks per ATLAS signal on our own fills.
+
+## d-nqbook, detail (check_stops.py, check_spike.py)
+- **Stop reading holds.** Any id cutoff from 30 to 10,000 gives 3.5 to 4.3% of volume and 29 to 30% beyond a 15-minute extreme. The older the id, the more often it fires at a new one-minute extreme (14% to 77%),
+  which is how stops behave. Orders that were in the book and later crossed are not counted, and behave like everyone else (9%). The youngest group (15%) is the least sure, so "half were under 40 seconds old" is softer.
+- p values at 300 s are somewhat too kind, as the lane says. Nothing passes anyway, so no verdict depends on it.
+- **-33:** 20+ point minutes happened 5,332 times in 256 sessions of our 1-minute bars. Fade held 5 minutes: 1.7 points back, $0.49 after costs; 30 and 40 points: nothing.
+
+## d-leadlag, detail (check_d_leadlag.py, check_lead.py)
+- **-12 repeats to the cent:** 107 trades, +$21.92 (range $3 to $42), median $10. Without November 2026 +$10. At 2 sd +$0.05 without that month. Stays "waiting", no $ in a headline.
+- **-02:** I tried another measure (who passes half of its own move first): ES 79%. But a fake ES that can only be late scores 69% on it, so my measure is bent too and proves nothing. The lane was right to test its method on a fake.
+- **-11** asks at 1 to 5 minutes what `s-leadlag` asked at 15 minutes and at one 5-minute lag: mostly a repeat with the same answer. **-17** rests on both feeds taking the same path, as RESULT.md says.
+
+## d-nqflow, detail (check_power.py)
+- Own redo for one daily rule at a true profit factor of 1.3: 403 sessions needed (lane 384 to 412), 64% power in a year, 4% false alarm. Under 1.05 after a year: 5% of true rules, 66% of worthless ones. With uneven trade sizes 584 sessions and 9%:
+  the real need is higher, as the lane says.
+- S11: the shape was changed after a run on random entries, not on the rule's result. Fine.
+
+## b-stops, detail (own code: z-skeptic/check_b_stops.py, 11 seconds)
+My control is a grid of ordinary prices (endings 15, 35, 40, 60, 65, 85), not the lane's swapped distances. It goes on 50.0 and 50.3% of the time, so it is a clean coin.
+- **-01, -02 hold:** named levels come back in 30 minutes 77.8 / 79.7%, ordinary prices 80.1 / 81.2%; they go on 49.6 / 49.4% against 50.0 / 50.3%. The fix did not hide an edge: with my control
+  the money difference is -$0.64 and -$1.80 a micro, both ranges across zero.
+- **-05 loses its A.** Round hundreds run farther in 2021-25 (+0.11 ATR), but in 2026 only +0.01 (p 0.56) and 00 is 4th of 20 endings.
+- **-06, -07 hold, smaller:** 2.0 and 1.9 points less often back; 3.2 and 2.1% more volume. 00 is first of 20 endings in both periods. Between contract rolls: 20 and 21 of 22 stretches agree,
+  so the three estimated gaps do not make it.
+- **-09 holds** (prior-day volume clearly higher in both). **-10 holds** (heavy-volume sweeps back 2.7 and 7.0 points less). **-16, -19 stand** as read; I did not rebuild them.
+- **-11, -15, -20, -26, -27:** too thin, one period, or a method note. Not A.
+- **-03, -04:** the direction is right: no version of fading or going with every sweep pays in both periods after $2.90.
+- 2026 had been seen in run 1 before the control was fixed. The fix is justified on its own (random must sit at 50/50), and my separate control agrees.
+
+## Luck check across lanes
+Keeping cost measurements and repeats aside is fair, although it was decided late: it makes the bar harder. With only the 12 planned d-fills tests added, k-options Q1 and the prior-day cell come close to or under the line on borrowed luck.
+The two that stand (k-pros T1b, T2b) are facts about how far price moves, not edges. Say so next to the table: **no trading edge stands.**
 
 ## Plans read (PREREG.md)
 | lane | verdict on the plan |
