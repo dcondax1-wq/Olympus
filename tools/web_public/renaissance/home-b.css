@@ -29,7 +29,7 @@ body.wb { font-family: var(--hs-font); }
 @keyframes wb-par { from { transform: translate3d(-22%, 0, 0); } to { transform: translate3d(22%, 0, 0); } }
 
 /* one world: the face (one screen), then the sheet (pull up) */
-.wb-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-width: none; scroll-padding-top: calc(var(--sat) + 62px); }
+.wb-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-width: none; scroll-padding-top: calc(var(--sat) + 59px); }
 .wb-face { position: relative; height: 100%; min-height: 560px; color: #F5F7FB; }
 .wb-open { position: absolute; inset: 0; display: block; -webkit-tap-highlight-color: transparent; }
 .wb-low { position: absolute; left: 0; right: 0; bottom: var(--dots); pointer-events: none; }
@@ -44,7 +44,7 @@ body.wb { font-family: var(--hs-font); }
 .wb-live { pointer-events: none; }
 .wb-live text { font: 600 34px/1 var(--hs-font); fill: #F5F7FB; }
 
-.wb-sheet { position: relative; min-height: calc(100% - var(--sat) - 62px); background: var(--hs-bg); color: var(--hs-ink); border-radius: 28px 28px 0 0; padding-bottom: calc(var(--dots) + 36px); }
+.wb-sheet { position: relative; min-height: calc(100% - var(--sat) - 59px); background: var(--hs-bg); color: var(--hs-ink); border-radius: 28px 28px 0 0; padding-bottom: calc(var(--dots) + 36px); }
 .wb-sheet .hs-sec:first-child { padding-top: 26px; }
 .wb-sheet .hs-row { -webkit-tap-highlight-color: transparent; }
 .wb-sheet a.hs-row:active { background: var(--hs-fill); box-shadow: -20px 0 0 var(--hs-fill), 20px 0 0 var(--hs-fill); }
@@ -90,7 +90,7 @@ html.wb-up[data-scheme="light"] .wb-dots button::after { background: var(--hs-in
 .wb-find-box { flex: 1; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-radius: 25px; background: var(--hs-fill2); color: var(--hs-ink2); }
 .wb-find-box input { flex: 1; width: 100%; height: 50px; border: 0; outline: 0; background: none; color: var(--hs-ink); font: 400 17px/1 var(--hs-font); -webkit-appearance: none; }
 .wb-find-box input::placeholder { color: var(--hs-ink2); opacity: 1; } .wb-find-box input::-webkit-search-cancel-button { display: none; }
-.wb-find-box:focus-within { box-shadow: 0 0 0 2px var(--hs-acc); }
+.wb-find-box:focus-within { box-shadow: 0 0 0 2px var(--hs-ink2); }
 .wb-res { flex: 1; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 var(--hs-gut) 40vh; }
 .wb-res p { padding: 24px 0; color: var(--hs-ink2); }
 @media (prefers-reduced-motion: reduce) { .wb-pic > video { display: none; } }

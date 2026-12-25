@@ -342,7 +342,11 @@ function restore() {
   if (!p || p.w !== IDS[here]) return;
   if (p.all && $('#wallb')) $('#wallb').open = true;
   if (p.q != null) { find(true); inp.value = p.q; search(); }
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (p.y) X[p.w].scroll.scrollTop = p.y; }));
+  if (!p.y) return;
+  /* lists above can still arrive: hold the place until everything is in, or until he touches it */
+  const s = X[p.w].scroll, hold = () => { s.scrollTop = p.y; }, ro = new ResizeObserver(hold), free = () => ro.disconnect();
+  requestAnimationFrame(() => requestAnimationFrame(hold)); ro.observe(X[p.w].sheet); setTimeout(free, 3000);
+  ['pointerdown', 'wheel', 'keydown'].forEach((e) => D.addEventListener(e, free, { once: true, passive: true, capture: true }));
 }
 
 function start() {

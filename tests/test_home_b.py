@@ -78,7 +78,7 @@ def pure():
     css, h = AK.read(os.path.join(REN, "home-b.css")), AK.read(os.path.join(REN, "home-b.html"))
     check("a. static: theme.js before the styles, the slot, the opening film (cover + forge.js), rooms.js, the live model, the bot light, Spider Picks",
           h.index("theme.js") < h.index("hs.css") < h.index("home-b.css") and h.count("data-theme-slot") == 1 and h.index('id="forge"') < h.index("forge.js?v=") and all(x in h for x in ("rooms.js?v=", "ren-live.js?v=d16", "data-botlight", 'id="pfcard"', 'id="wfind"', 'id="wchart"')))
-    check("a. swiping is the browser's own: scroll-snap, and no touch or wheel handler in the script", "scroll-snap-type: x mandatory" in css and not re.search(r"touch(start|move|end)|pointer(down|move)|'wheel'", src))
+    check("a. swiping is the browser's own: scroll-snap, and the script never steers a finger", "scroll-snap-type: x mandatory" in css and not re.search(r"touch(start|move|end)|pointermove|passive: false", src))
     big = [(f, os.path.getsize(os.path.join(REN, "assets", f))) for f in os.listdir(os.path.join(REN, "assets")) if f.startswith("hs-world-")]
     want = {f"hs-world-{i}.{e}" for i in IDS for e in ("webp", "mp4")}
     check("a. a still (under 250 KB) and a loop (under 3.5 MB) for each world", want == {f for f, _ in big} and all(s < (250e3 if f.endswith("webp") else 3.5e6) for f, s in big), (sorted(want - {f for f, _ in big}), [x for x in big if x[1] > 250e3 and x[0].endswith("webp")]))

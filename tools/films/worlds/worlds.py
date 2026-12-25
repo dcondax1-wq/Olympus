@@ -60,6 +60,9 @@ def money(f, W, H, spp, sh):
     k = c(f); ang = lambda q: math.radians(1.0 + 5.0 * S(q, 1, .6)); F = m.Frame(T, W, H, spp, sh, lambda t: c(f + (t - T) / L), 36, float(np.linalg.norm(k[0] - [0, 1, 0]))); F.seed = int(f * 9973) + 1; F.p.nx = m.N; F.arr(A=m.REL); F.p.time = T + .8 * S(f)
     F.set('coin', a0=ang(f - sh / L / 2), a1=ang(f + sh / L / 2), tilt=0.0, cy=1.0, ice=(.13, .52, 1.0), vio=(.42, .08, 1.0), key=1.15, strip=m.lerp(-1.7, 1.7, min(1, f / .78)), rough=.030, relief=4.2, neon=1.0, sx=1.0); F.trace('coin'); return F.finish(1.0, 1.5, .42, grain=GRAIN)
 
+def agency(f, W, H, spp, sh):                     # the street of ../intros/street.py (h-agency lane); its rain already comes round every LOOP seconds
+    sys.path.insert(0, os.environ.get('STREET') or os.path.join(HERE, '..', 'intros')); m = importlib.import_module('street'); return m.render(m.DUR + f * m.LOOP, W, H, spp, sh)
+
 _A = {}
 def _ascent():
     if not _A:                                    # the film's own summit code; only the clock inside it is replaced by one that comes round
