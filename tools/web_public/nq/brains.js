@@ -46,6 +46,7 @@ const agoW = (s) => (s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min
 function stamp() {
   const st = $('brainAge'); if (!st) return;
   const t = S.lite && ((S.lite.reporter && Number(S.lite.reporter.t)) || Number(S.lite.t)) || 0;
+  if (!S.lite && path(S.pick, null, Date.now() / 1000, S.off).tone === 'rest') { st.textContent = 'The last report is out of reach until the PC is on.'; st.className = 'bz-age'; return; }
   if (!S.lite) { st.textContent = 'Waiting for the PC\'s report...'; st.className = 'bz-age'; return; }
   if (!t) { st.textContent = 'PC report: time unknown, treat the numbers as old'; st.className = 'bz-age warn'; return; }
   const age = Math.max(0, Date.now() / 1000 - t);

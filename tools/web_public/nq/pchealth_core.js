@@ -217,7 +217,7 @@
    *  report is kept, but nothing is an alarm; what the report asked for waits for the next start (t-bots 2026-12-24) */
   function rest(lite, r, offDays, now) {
     const L = isObj(lite) ? lite : null, day = new Date(now * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-    if (!L || !Array.isArray(offDays) || offDays.map(String).indexOf(day) < 0) return null;
+    if (!Array.isArray(offDays) || offDays.map(String).indexOf(day) < 0) return null;
     if (L && r.age != null && r.age <= FRESH_S && !(isObj(L.pc) && L.pc.running === false)) return null;
     const own = { report: 1, server: 1, ready: 1, selfheal_age: 1, datach: 1, armed: 1 };   // these only say "the PC is off" in other words
     const list = r.checks.map((c) => (c.state === 'red' || c.state === 'amber' ? Object.assign({}, c, { state: own[c.id] ? 'grey' : 'later', fix: own[c.id] ? null : c.fix }, c.id === 'report' && r.age != null ? { say: 'Its last report came ' + ageText(r.age) + ' ago.' } : null) : c));

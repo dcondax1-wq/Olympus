@@ -1126,3 +1126,6 @@ main > a.olyback { display: flex; align-items: center; min-height: 44px; margin-
 .kgo-l input:checked::before { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .kgo-l input:active::before { transform: scale(.92); } .kgo-l input:disabled { cursor: default; } .kgo-l input:disabled::before { opacity: .65; }
 .kgo-l input:focus-visible { outline: 2px solid var(--c); outline-offset: -6px; border-radius: 12px; }
+.k8top *, .k8d *, .k8s * { text-shadow: none !important; }   /* numbers sharp, no blurry extrusion */
+nav.oc-tabbar .dot { position: static; width: 4px; height: 4px; margin: -1px 0 0; border: 0; border-radius: 2px; background: currentColor; box-shadow: none; }   /* the chart's .dot is not the tab bar's */
+.k8t-age.quiet { color: var(--mut); } .k8t-age.quiet::before { background: var(--mut); box-shadow: none; animation: none; }

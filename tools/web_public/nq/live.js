@@ -73,10 +73,11 @@ function drawTrade(M) {
   app.dataset.trade = O ? '1' : '0';
   box.hidden = !O; flat.hidden = !!O;
   if (!O) {
+    const fh = flat.querySelector('h2'); if (fh) fh.textContent = S.lite ? 'No open trade' : 'Open trade';
     const fa = $('flatAge'); fa.textContent = M.pc.ageS === null ? '' : `as of ${L.ago(M.pc.ageS)}`; fa.dataset.level = M.pc.level;
     const armed = M.accounts.filter((a) => a.state === 'armed').map((a) => a.name);
     const next = M.setups.find((s) => s.id === 'lit') || M.setups[0];
-    $('flatText').textContent = !S.lite ? 'Waiting for the PC\'s report.' : M.ntFlat ? `NinjaTrader: FLAT. ${D.NT_DIFF_LINE}.`
+    $('flatText').textContent = !S.lite ? (M.health.rest ? 'Not known while the PC is off.' : 'Waiting for the PC\'s report.') : M.ntFlat ? `NinjaTrader: FLAT. ${D.NT_DIFF_LINE}.`
       : M.health.paused ? `Flat. No new trades until ${M.health.paused.label} (your call)${M.health.paused.ka === true ? '; the 7-day keep-alive stays on' : ''}.`
       : `Flat right now. ${armed.length ? `Armed: ${armed.join(', ')}.` : 'No account is armed.'}${next && next.label ? ` ${next.name} is at step ${next.n ?? '?'}/${next.of}: ${next.label}.` : ''}`;
     $('chart').textContent = ''; $('chartNote').textContent = '';
@@ -169,12 +170,12 @@ function drawAccounts(M) {
     box.appendChild(c);
   }
   const armed = M.accounts.filter((a) => a.state === 'armed').length;
-  $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : `${armed} of ${M.accounts.length} armed`;
+  $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : M.accounts.every((a) => a.state === 'unknown') ? `${M.accounts.length} accounts` : `${armed} of ${M.accounts.length} armed`;
 }
 
 function drawSetups(M) {
   const box = $('setups'); box.textContent = '';
-  if (!M.setups.length) { box.appendChild(el('p', 'lv-note', S.lite ? 'The PC\'s report has no setup words yet.' : 'Waiting for the PC\'s report.')); }
+  if (!M.setups.length) { box.appendChild(el('p', 'lv-note', S.lite ? 'The PC\'s report has no setup words yet.' : '')); }
   for (const s of M.setups) {
     const w = el('div', 'lv-setup'); w.dataset.bot = s.id;
     const h = el('div', 'lv-sh'), n = el('span', 'lv-n', s.n === null ? '?' : String(s.n)); n.appendChild(el('small', null, `/${s.of}`));
@@ -194,7 +195,7 @@ function drawSetups(M) {
 
 function drawToday(M) {
   const ol = $('today'); ol.textContent = '';
-  if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : 'Waiting for the PC\'s report.'));
+  if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : 'Not known yet.'));
   for (const t of M.today) {
     const li = el('li'); li.dataset.open = t.open ? '1' : '0';
     if (t.nofill) {   // day-appqa: the PC lists an order with no fill price (a hand-placed one?): say so, claim no side
@@ -324,7 +325,7 @@ function drawJournal(M) {
   const ol = $('jr'), st = $('streak'); ol.textContent = ''; st.textContent = '';
   const J = M.journal, K = M.streak;
   $('jrCount').textContent = J.length ? `last ${J.length}` : '';
-  if (!J.length) ol.appendChild(el('li', 'empty', S.lite ? 'No closed trade in the PC\'s report yet.' : 'Waiting for the PC\'s report.'));
+  if (!J.length) ol.appendChild(el('li', 'empty', S.lite ? 'No closed trade in the PC\'s report yet.' : 'Not known yet.'));
   if (K.count) {
     const chip = (cls, big, small) => { const d = el('div', 'lv-sk ' + cls); d.append(el('b', null, big), el('small', null, small)); st.appendChild(d); };
     chip(K.kind === 'W' ? 'ok' : K.kind === 'L' ? 'bad' : '', K.kind ? `${K.n} ${K.kind === 'W' ? 'win' : 'loss'}${K.n > 1 ? (K.kind === 'W' ? 's' : 'es') : ''}` : '-', 'in a row now');

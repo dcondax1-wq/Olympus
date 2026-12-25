@@ -308,11 +308,12 @@ export function periods(lite, cards, nowS, list) {
     const sum = (f) => mine.filter(f).reduce((s, t) => s + t.usd, 0);
     const weekPc = num(obj(acc && acc.pnl).week) ?? num(bd.week_pnl);
     const weekT = sum((t) => dayOf(t) >= wk), monthT = sum((t) => dayOf(t).slice(0, 7) === mo);
+    const known = lite && (mine.length > 0 || !!acc || weekPc !== null);   // nothing heard about this account = unknown, never $0
     const nMonth = mine.filter((t) => dayOf(t).slice(0, 7) === mo).length;
     // the "at" block keeps each account's newest 4 trades: a month made of 4 known trades may hold more (shown as "at least")
     const full = mine.filter((t) => t.src === 'at').length >= 4 && mine.every((t) => dayOf(t).slice(0, 7) === mo);
-    rows.push({ key: c.key, name: c.name, week: weekPc !== null && weekPc !== 0 ? weekPc : weekT, weekSrc: weekPc !== null && weekPc !== 0 ? 'pc' : 'trades',
-      month: monthT, monthN: nMonth, monthPartial: full });
+    rows.push({ key: c.key, name: c.name, week: !known ? null : weekPc !== null && weekPc !== 0 ? weekPc : weekT, weekSrc: weekPc !== null && weekPc !== 0 ? 'pc' : 'trades',
+      month: known ? monthT : null, monthN: nMonth, monthPartial: full });
   }
   return rows;
 }
@@ -421,7 +422,7 @@ export function build(input) {
       todayN: num(c.todayN), ntRow: isObj(c.ntRow) ? c.ntRow : null };   // day-nttruth: NinjaTrader's own row (live.js reads it with nqdesk.ntTruth)
   });
   for (const a of accounts) {                                  // the bot is stopped: NinjaTrader's last cash, never the paper book's balance / room
-    if (H.rest) { a.ageLvl = 'idle'; if (a.state === 'off' || a.state === 'unknown') { a.state = 'unknown'; a.stateText = 'resting'; } if (!a.has) a.ageText = 'shows when the PC is on'; }
+    if (H.rest) { a.ageLvl = 'idle'; if (a.state === 'off' || a.state === 'unknown') { a.state = 'unknown'; a.stateText = 'resting'; } if (!a.has) a.ageText = 'PC off'; }
     const c = cash[a.key]; if (!c) continue;
     const e = et(c.t), start = /50K/.test(a.name) ? 50000 : 25000, goal = start === 50000 ? 53000 : 26500;
     a.balance = usd(c.cash); a.real = { cash: c.cash, t: c.t, at: e ? `${e.day.slice(5).replace('-', '/')} ${e.hm} ET` : '' };
