@@ -1,0 +1,100 @@
+/* HOME, VERSION B: WORLDS (home-b.html, home-b.js; docs/HOME_WAVE_1225.md). Eight full screens side by side; the phone scrolls them itself.
+   Uses the kit (hs.css) for type, rows and buttons. The pictures are dark in both modes (like the films); light mode is the sheet under them. */
+@view-transition { navigation: auto; }   /* the picture stays while the page behind it changes, where the other page agrees (hs.css) */
+html, body.wb { height: 100%; margin: 0; background: #000; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body.wb { font-family: var(--hs-font); }
+.wb .ico { width: 24px; height: 24px; display: block; }
+.wb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hs.wb-main { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; overflow: hidden; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --dots: calc(var(--sab) * .72 + 52px); }
+@media (min-aspect-ratio: 3/4) { .hs.wb-main { left: 50%; right: auto; width: min(100vw, 62vh); transform: translateX(-50%); } }
+
+/* each world's one colour (the kit's own accents): the button, the ring, the lit icon */
+[data-world="today"] { --w: #FF6FC0; --on: #26000F; } [data-world="trading"] { --w: #63C7FF; --on: #02121D; } [data-world="data"] { --w: #B09CFF; --on: #0F0526; }
+[data-world="jarvis"] { --w: #8DB6FF; --on: #041230; } [data-world="planner"] { --w: #CFE0FF; --on: #0A1430; } [data-world="money"] { --w: #C3A6FF; --on: #150830; }
+[data-world="agency"] { --w: #FF8A78; --on: #2A0700; } [data-world="personal"] { --w: #6FE0D2; --on: #00211C; }
+
+/* the track */
+.wb-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; outline: 0; }
+.wb-track::-webkit-scrollbar, .wb-scroll::-webkit-scrollbar { display: none; }
+.wb-world { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; isolation: isolate; contain: layout paint style; background: #000; }
+.wb-pic { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.wb-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.wb-pic > video { opacity: 0; transition: opacity .3s linear; }
+.wb-pic > video.is-on { opacity: 1; }
+.wb-world.is-here > .wb-pic { view-transition-name: hs-world; }
+.wb-pic::after { content: ""; position: absolute; inset: 46% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.62) 38%, rgba(0,0,0,.9) 78%, #000); }
+/* depth: the picture moves a little slower than the finger (browsers that can do it without a script) */
+@supports (animation-timeline: view(inline)) { @media (prefers-reduced-motion: no-preference) {
+  .wb-pic { animation: wb-par linear both; animation-timeline: view(inline); } } }
+@keyframes wb-par { from { transform: translate3d(-22%, 0, 0); } to { transform: translate3d(22%, 0, 0); } }
+
+/* one world: the face (one screen), then the sheet (pull up) */
+.wb-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-width: none; scroll-padding-top: calc(var(--sat) + 62px); }
+.wb-face { position: relative; height: 100%; min-height: 560px; color: #F5F7FB; }
+.wb-open { position: absolute; inset: 0; display: block; -webkit-tap-highlight-color: transparent; }
+.wb-low { position: absolute; left: 0; right: 0; bottom: var(--dots); pointer-events: none; }
+.wb-low > a, .wb-low > button { pointer-events: auto; }
+.wb-low .hs-say { position: static; padding: 0 var(--hs-gut); }
+.wb-low .hs-k { color: #D5DCE8; }
+.wb-low .hs-num { margin: 4px 0 6px !important; }
+.wb-low .hs-sub { text-wrap: pretty; color: #D5DCE8; min-height: 2.84em; max-width: 36ch; }
+.hs .wb-low .hs-next { background: var(--w); color: var(--on); margin-top: 14px; min-height: 68px; padding: 12px 14px 12px 18px; }
+.wb-pull { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; padding: 4px 0 0; border: 0; background: none; color: #D5DCE8; font: 500 15px/1.2 var(--hs-font); -webkit-tap-highlight-color: transparent; }
+.wb-pull .ico { width: 20px; height: 20px; }
+.wb-live { pointer-events: none; }
+.wb-live text { font: 600 34px/1 var(--hs-font); fill: #F5F7FB; }
+
+.wb-sheet { position: relative; min-height: calc(100% - var(--sat) - 62px); background: var(--hs-bg); color: var(--hs-ink); border-radius: 28px 28px 0 0; padding-bottom: calc(var(--dots) + 36px); }
+.wb-sheet .hs-sec:first-child { padding-top: 26px; }
+.wb-sheet .hs-row { -webkit-tap-highlight-color: transparent; }
+.wb-sheet a.hs-row:active { background: var(--hs-fill); box-shadow: -20px 0 0 var(--hs-fill), 20px 0 0 var(--hs-fill); }
+.wb-row-one small { display: none; }
+.wb-sheet .hs-row em { font-style: normal; }
+.wb-sheet .hs-row em i { display: block; margin-top: 3px; font: 400 14px/1.3 var(--hs-font); color: var(--hs-ink2); }
+.wb-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 9px; background: var(--hs-fill2); font: 500 13px/1.35 var(--hs-font); color: var(--hs-ink2); vertical-align: 1px; }
+.wb-src { padding: 18px var(--hs-gut) 0; }
+.wb-bar { grid-column: 1 / -1; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--hs-fill2); overflow: hidden; }
+.wb-bar i { display: block; height: 100%; border-radius: 2px; background: var(--hs-ink); transform-origin: 0 50%; }
+
+/* Spider Picks as one row (pfcard.js writes into it) */
+.wb-pf { position: relative; } .wb-pf #pfcSpark { grid-column: 2; grid-row: 1 / span 2; width: 60px; height: 36px; overflow: visible; }
+.wb-pf #pfcSpark path { fill: none; stroke: var(--hs-acc); stroke-width: 2; stroke-linejoin: round; } .wb-pf #pfcSpark .b { stroke: var(--hs-ink3); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.wb-pf .wb-tr { font-style: normal !important; } .wb-pf b.pos { color: var(--hs-good); } .wb-pf b.neg { color: var(--hs-bad); } .wb-pf #pfcLine b { font: inherit; font-weight: 600; }
+.wb-pf .wb-risk { color: var(--hs-ink3); }
+
+/* the top line: over the picture it is light; when a sheet is up it takes the sheet's colours */
+.wb-top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 4px; height: calc(var(--sat) + 60px); padding: calc(var(--sat) + 6px) 12px 6px var(--hs-gut); color: #F5F7FB; pointer-events: none; --thm-ink: #F5F7FB; --thm-line: transparent; --thm-bg: transparent; }
+.wb-top > * { pointer-events: auto; }
+.wb-top h1 { margin: 0 auto 0 0; font: 600 22px/1.2 var(--hs-disp); letter-spacing: -.02em; }
+.wb-ib { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.wb-ib:active { background: rgba(128,140,160,.28); }
+/* where every world is, always in the same place: eight small signs, the lit one is where he is */
+.wb-dots { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--dots); display: flex; justify-content: center; padding: 0 8px; color: #F5F7FB; }
+.wb-dots button { position: relative; flex: 0 1 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.wb-dots .ico { width: 22px; height: 22px; opacity: .62; transition: opacity .2s linear; }
+.wb-dots button[aria-current] .ico { opacity: 1; color: var(--w); }
+.wb-dots button::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--w); opacity: 0; transform: scaleX(.3); transition: opacity .2s linear, transform .25s var(--hs-ease); }
+.wb-dots button[aria-current]::after { opacity: 1; transform: none; }
+.wb-dots button[data-due]::before { content: ""; position: absolute; top: 9px; left: calc(50% + 9px); width: 7px; height: 7px; border-radius: 4px; background: var(--hs-warn); }
+.wb-dots button[data-due="bad"]::before { background: #FF7070; }
+.wb-top, .wb-dots { transition: background-color .18s linear, color .18s linear; }
+html.wb-up .wb-top { background: var(--hs-bg); color: var(--hs-ink); --thm-ink: var(--hs-ink); }
+html.wb-up .wb-dots { background: var(--hs-bg); color: var(--hs-ink); box-shadow: 0 -1px 0 var(--hs-line); }
+html.wb-up[data-scheme="light"] .wb-dots button[aria-current] .ico { color: var(--hs-ink); }
+html.wb-up[data-scheme="light"] .wb-dots button::after { background: var(--hs-ink); }
+
+/* Find anything */
+.wb-find { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; background: var(--hs-bg); color: var(--hs-ink); padding-top: calc(var(--sat) + 8px); }
+.wb-find[hidden] { display: none; }
+.wb-find-row { display: flex; gap: 6px; align-items: center; padding: 0 10px 8px var(--hs-gut); }
+.wb-find-box { flex: 1; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-radius: 25px; background: var(--hs-fill2); color: var(--hs-ink2); }
+.wb-find-box input { flex: 1; width: 100%; height: 50px; border: 0; outline: 0; background: none; color: var(--hs-ink); font: 400 17px/1 var(--hs-font); -webkit-appearance: none; }
+.wb-find-box input::placeholder { color: var(--hs-ink2); opacity: 1; } .wb-find-box input::-webkit-search-cancel-button { display: none; }
+.wb-find-box:focus-within { box-shadow: 0 0 0 2px var(--hs-acc); }
+.wb-res { flex: 1; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 var(--hs-gut) 40vh; }
+.wb-res p { padding: 24px 0; color: var(--hs-ink2); }
+@media (prefers-reduced-motion: reduce) { .wb-pic > video { display: none; } }
+@media (max-height: 700px) { .wb-low .hs-sub { min-height: 0; } .wb-low .hs-num { font-size: 52px; } }
+html.wb-up .is-here .wb-sheet { border-radius: 0; }
+.wb .wb-find-box input:focus-visible { outline: 0; }
+html:not(.wb-up) .wb-dots button[data-due]:not([data-due="bad"])::before { background: #FFB15C; }
