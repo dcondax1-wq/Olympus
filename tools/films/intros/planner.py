@@ -18,6 +18,6 @@ def render(t, W, H, spp, sh):
     r = RC(t); lb = math.radians(limb(t)); n = 24; az = np.radians((np.arange(n) - 11.5) * .80); k = ss(0, 1, (t - 2.55 - np.arange(n) * .040) / .32); hot = np.exp(-((t - 2.72 - np.arange(n) * .040) / .10)**2)
     if t > 2.5:
         for j in range(n):
-            big = 1.0 if j % 6 else 1.9; m = 40; e = lb + np.radians(.32 + np.linspace(0, .62 * big, m) * float(k[j])); D = math.sqrt(r * r - 1); P = np.array([0, r, 0]) + D * .9 * np.stack([np.cos(e) * math.sin(az[j]), np.sin(e), np.cos(e) * math.cos(az[j])], 1)
-            F.dots(P, D * .00050, np.outer(np.ones(m), [.75, 1.5, 2.6]) * float(k[j] * (.62 + 2.2 * hot[j])))
-    x, y, z = F.project(np.array([[0, RC(t), 0]]) + sun * 5, F.cm); return F.finish(float(ss(-.06, .26, t) * (1 - ss(DUR - .42, DUR - .03, t))), 1.6, .46, .34 * float(ss(1.55, 2.1, t)), (float(x[0]), float(y[0])))
+            big = 1.0 if j % 6 else 1.9; m = 40; e = lb + np.radians(.32 + np.linspace(0, .95 * big, m) * float(k[j])); D = math.sqrt(r * r - 1); P = np.array([0, r, 0]) + D * .9 * np.stack([np.cos(e) * math.sin(az[j]), np.sin(e), np.cos(e) * math.cos(az[j])], 1)
+            F.dots(P, D * .00056, np.outer(np.ones(m), [.75, 1.5, 2.6]) * float(k[j] * (.95 + 2.2 * hot[j])))
+    x, y, z = F.project(np.array([[0, RC(t), 0]]) + sun * 5, F.cm); return F.finish(float(ss(-.06, .26, t) * (1 - ss(DUR - .42, DUR - .03, t))), 1.6, .46, .20 * float(ss(1.55, 2.0, t)) * (1 - .85 * float(ss(2.0, 3.1, t))), (float(x[0]), float(y[0])))

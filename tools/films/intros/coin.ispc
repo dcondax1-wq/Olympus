@@ -32,7 +32,7 @@ static f3 shade(uniform const Par &w,Ray &q,uniform float pix,float &t){
   Hit h; f3 c=mk(0,0,0),j=mk(q.r0-.5f,q.r1-.5f,fr1(q.r0+q.r1*1.7f)-.5f); float tf=q.d.y<-1e-4f?-q.o.y/q.d.y:1e9f; t=80;
   if(coin(w,q.o,q.d,q.u,h)&&h.t<tf){ t=h.t; return metalc(w,h,q.o+q.d*t,q.d,pix*t,j,true); }
   if(tf<200){ t=tf; f3 p=q.o+q.d*t; p.y=1e-4f; float wv=.0022f; f3 n=norm3(mk(wv*sin(p.x*3.1f+p.z*1.7f+w.time)+j.x*.018f,1,wv*cos(p.z*2.7f-p.x*1.3f+w.time*.8f)+j.y*.018f)); f3 r=refl3(q.d,n); if(r.y<.002f) r=norm3(mk(r.x,.002f,r.z)); float F=.055f+.945f*p5(1-max(0.f,-dot3(q.d,n)));
-    f3 e; if(coin(w,p,r,q.u,h)) e=metalc(w,h,p+r*h.t,r,pix*(t+h.t),j,false); else { { e=mk(0,0,0); }; } c=e*F; float sh=length_(mk(p.x,0,p.z)); c=c*exp(-sq(t*.045f))*(1-.6f*exp(-sh*sh*30))+K_vio*(.0045f*K_neon*exp(-sq(p.x-1.6f)*.8f-sq(p.z)*.25f)); }
+    f3 e; if(coin(w,p,r,q.u,h)) e=metalc(w,h,p+r*h.t,r,pix*(t+h.t),j,false); else { { e=mk(0,0,0); }; } c=e*(F*.50f); float sh=length_(mk(p.x,0,p.z)); c=c*exp(-sq(t*.045f))*(1-.6f*exp(-sh*sh*30))+K_vio*(.0045f*K_neon*exp(-sq(p.x-1.6f)*.8f-sq(p.z)*.25f)); }
   return c;
 }
 WORLD_LOOP(render)
