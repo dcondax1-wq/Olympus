@@ -290,8 +290,7 @@ A.agency = async (q) => {
   if (has(n, '\\b(goal|5 ?k|5,?000|clients a month|clients do i need|how long until|how long till|how long before)\\b')) return done(`The goal is ${usd(goal)} a month. ${row3 ? `${row3.new_per_month} new clients a month gets there in about ${row3.months_to_goal} months` : ''} (about 5 calls a day).`, link('agency'));
   if (has(n, '\\b(how long|days|take)\\b')) { const p = pkg(/starter/i); return done(p && num(p.days) ? `A Starter site takes about ${p.days} days (${p.hours} hours of work).` : 'No build time published.', link('offers')); }
   if (has(n, '\\b(who should i call|call first|best lead|top lead)\\b')) {
-    const top = sample.slice().sort((a, b) => (num(b.score) || 0) - (num(a.score) || 0))[0];
-    return done(`${txt(G.S.next, 220) || 'Call the hot leads first.'}${top ? ` Top of the sample list: ${txt(top.name, 60)} (${txt(top.trade_label, 30)}, score ${top.score}): ${txt(top.why, 120)}` : ''}`, link('leads'), [link('caller')]);
+    return done(`${txt(G.S.next, 220) || 'Call the hot leads first.'} The hot ones are on top of the lead list.`, link('leads'), [link('caller')]);
   }
   if (has(n, '\\b(hot)\\b')) return done(hot ? `${hot} hot leads, in ${towns.filter((t) => t.hot).map((t) => t.town).slice(0, 8).join(', ')}. ${leadsLine}` : leadsLine, link('leads'));
   if (has(n, '\\b(towns?|cities|where)\\b')) return done(`${leadsLine} Towns: ${towns.slice().sort((a, b) => b.leads - a.leads).slice(0, 8).map((t) => `${t.town} ${t.leads}`).join(', ')}.`, link('leads'));

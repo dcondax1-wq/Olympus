@@ -1,0 +1,67 @@
+--- a/tools/web_public/jarvis/chain.js	2026-12-25 21:33:00.595383996 +0000
++++ b/tools/web_public/jarvis/chain.js	2026-12-25 21:33:00.596901848 +0000
+@@ -432,7 +432,7 @@
+   // every exact answer, pages first (no AI, nothing sent)
+   async function lookup(q) {
+     const R = packs.find((p) => p.id === 'reach');
+-    if (!PRIVATE_C.test(cidOf(q) || '')) { try { if (R && R.match(q)) { const r = await within(R.ask(q), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } } catch (_) { /* the others */ } }
++    if (!PRIVATE_C.test(cidOf(q) || '')) { try { if (R && R.match(q)) { const r = await within(R.ask(q), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } const k = R && R.know && !isPrivate(q) ? await within(R.know.ask(q), 12e3) : null; if (k) return norm(k, 'reach'); } catch (_) { /* the others */ } }
+     return exact(q);
+   }
+   async function ask(text0, opt) {
+@@ -541,6 +541,7 @@
+     }
+     if (!text) return norm({ text: 'Ask me anything: your accounts, the bots, payouts, the planner, the market or the agency.', intent: 'empty' }, 'empty');
+     await within(ready, 6000);
++    const fit = (r, src) => fits(text, { ...r, src });                 // the wrong kind of answer (a balance for a date) goes on to the next module
+     let noData = null, navA = null, fixLast = null, gone = null;
+     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
+     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
+@@ -548,9 +549,10 @@
+     // a change the AI prepared waits for his "yes" or "no"
+     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
+     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below
+-    try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; } } catch (_) { /* the order below answers */ }
++    try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; }
++      if (Reach && Reach.know && !isPrivate(text)) { const k = await within(Reach.know.ask(text), 12e3); if (k) return norm(k, 'reach'); } } catch (_) { /* the order below answers */ }
+     // 0. where he stands (now.js): his own numbers and dates, before anything that would guess; null = the order below
+-    try { if (Now && Now.match(text)) { const r = await within(Now.ask(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
++    try { if (Now && Now.match(text)) { const r = await within(Now.ask(text), 9000); if (r && r.text && fit(r, 'now')) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
+     // 0a. fix-it mode (Phase 3): "why aren't the Rapids trading?" runs the bot light's own checks: the cause, the fix, the $ at stake, a request
+     //     Claude can pick up. When no check could run (the bot light did not load) the order below answers and this is the last line.
+     try {
+@@ -570,7 +572,7 @@
+     const conAsk = async () => {
+       try {
+         const r = await within(Con.ask(text), 12e3);
+-        if (r && typeof r.text === 'string' && r.text) { if (!r.nodata) return norm(Object.assign({}, r, { private: !!r.private || PRIVATE_C.test(cid) }), 'connect'); if (!noData) noData = r; }
++        if (r && typeof r.text === 'string' && r.text) { if (!r.nodata && fit(r, 'connect')) return norm(Object.assign({}, r, { private: !!r.private || PRIVATE_C.test(cid) }), 'connect'); if (!noData && r.nodata) noData = r; }
+       } catch (_) { /* the order below answers */ }
+       return null;
+     };
+@@ -596,14 +598,14 @@
+       const id = A ? A.match(text) : null;
+       if (id) {
+         const r = await within(A.ask(text), 15e3);
+-        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (!r.nodata) return norm(Object.assign({ intentId: id }, r), 'answers'); else noData = r; }
++        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (r.nodata) noData = r; else if (fit(r, 'answers')) return norm(Object.assign({ intentId: id }, r), 'answers'); }
+       }
+     } catch (_) { /* biz.js and the brain answer */ }
+     if (navA) return norm(navA, 'answers');            // "open X": the link to the current page (never a jump)
+     await within(refresh(50e3), 4000);                   // the numbers the next two read: at most 50 s old (4 s at most)
+     // 2. the business questions (biz.js): the real feeds, $ first, source + age
+     try {
+-      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) return norm(r, 'biz'); }
++      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text && fit(r, 'biz')) return norm(r, 'biz'); }
+     } catch (_) { /* the brain answers */ }
+     if (gone) return norm(gone, 'reach');                 // the page he named has no file right now, and nobody else had it: say that
+     // 3. the brain (its rules over every feed, the assistant, the tools, smart mode with the owner's key)
+@@ -619,7 +621,7 @@
+             if (s && s.text && (found || (Array.isArray(s.links) && s.links.length))) return norm(s, 'search');
+           }
+         }
+-        if (r && typeof r.text === 'string' && r.text && !(noData && FALLBACK_INTENTS.indexOf(r.intent) >= 0)) return norm(r, 'brain');
++        if (r && typeof r.text === 'string' && r.text && !(noData && FALLBACK_INTENTS.indexOf(r.intent) >= 0)) return r.smart || FALLBACK_INTENTS.indexOf(r.intent) >= 0 || fit(r, 'brain') ? norm(r, 'brain') : norm({ text: 'That is not in your files, so I will not guess.', intent: 'no_answer' }, 'brain');
+       } else if (A && !noData) {
+         const s = await within(A.ask(text), 9000);
+         if (s && s.text) return norm(s, 'search');

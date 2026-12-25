@@ -22,7 +22,9 @@
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=7';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=3';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
-import { createKnow, fits } from './know.js?v=1';
+import { createKnow, fits as why } from './know.js?v=1';
+/** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
+export const fits = (q, r) => why(q, r) === true;
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
@@ -224,7 +226,9 @@ export function twoIn(text) { const m = /^(.{6,}?)[,;]? (?:and|&|also) ((?:when|
 const FACTS0 = createFacts({ accountsIn, coOf, arr, obj, num });
 /** the job a question asks of this pack, or null (instant: no data) */
 export function match(text) {
-  const n = N(text); if (n.trim().length < 2 || GUARD.test(n)) return null;
+  const n = N(text); if (/^ (please |jarvis )*(put|get) (me|us) in(to)? /.test(n) && FACTS0.match(n) === 'q_order') return 'x_q_order';
+  if (n.trim().length < 2 || GUARD.test(n)) return null;
+  if (/ how many pages /.test(n) && FACTS0.match(n) === 'q_pages') return 'x_q_pages';
   if (twoIn(text)) return 'r_two';
   const id = pageJob(text); if (id && id !== 'r_read') return id;
   if (id && (new RegExp(' ' + PW + ' ').test(n) || /^ (please |jarvis )*(read|summari[sz]e|sum up) /.test(n) && !/ money plan /.test(n))) return id;
@@ -645,7 +649,7 @@ export function createReachPack(opts) {
   }
   const usd2 = (v, s) => (num(v) == null ? '-' : usdc(Math.round(v * 100) / 100, s));
   const other = async (who, q, page) => { const r = await (who === 'now' ? Now : Con).ask(q); return r && r.text && !r.nodata ? { text: r.text, from: r.from, ms: null, page, facts: {}, private: r.private || quotesPlan(r.text), links: r.links } : null; };
-  const Facts = createFacts({ get, world, weeks, read: (id) => R[id](), con: other, now, dn, day, addDays, from, usd, usd2, n0, plural, first, arr, obj, num, needs, accountsIn, oddsOf, research, acctLine, acctSrc, coOf, fill });
+  const Facts = createFacts({ get, world, weeks, read: (id) => R[id](), con: other, now, dn, day, addDays, from, usd, usd2, n0, plural, first, arr, obj, num, needs, accountsIn, oddsOf, research, acctLine, acctSrc, coOf, fill, sget });
   async function fact(id, text) {
     let r = null; try { r = await Facts.run(id, N(text), text); } catch (_) { r = null; } if (!r || !r.text) return null;
     const p = BY.get(r.page), t = String(r.text).split('\n').map((l) => words1(l, 1500)).filter(Boolean).join('\n');
@@ -824,7 +828,7 @@ export function createReachPack(opts) {
       else { const o1 = OPEN_RX.exec(n), h = pageIn(n) || (o1 ? pageIn(o1[o1.length - 1], true) : null); r = h ? (id === 'r_open' ? open(h.page, h.page.id === 'today' && !/ (today|daily|my day) /.test(n)) : await readJob(h.page, text)) : null; }
     } catch (_) { r = null; }
     if (!r) return null;
-    const { result, page, ...reply } = r; return id.startsWith('x_') && fits(text, { ...reply, src: 'reach' }) !== true ? null : reply;      // the wrong kind of answer is no answer
+    const { result, page, ...reply } = r; return id.startsWith('x_') && !fits(text, { ...reply, src: 'reach' }) ? null : reply;      // the wrong kind of answer is no answer
   }
 
   /* ---------------------------------------------------------------------------------------------- the model's tools */
@@ -855,6 +859,6 @@ export function createReachPack(opts) {
   };
   const know = createKnow({ get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25,
     reply: (id, r) => { const p = r.page && BY.get(r.page); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } });
-  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, fits };
+  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, fits, why };
 }
 export default createReachPack;
