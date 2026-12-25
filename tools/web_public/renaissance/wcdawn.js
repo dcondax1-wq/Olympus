@@ -7,8 +7,8 @@
  * Storage only through planui commit(): the same task fields the ribbon writes, every change can be undone. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=8';
-import { openItem } from './plancal.js?v=9';
-import { addAt, endOf, times } from './wcribbon.js?v=2';
+import { openItem } from './plancal.js?v=10';
+import { addAt, endOf, times } from './wcribbon.js?v=3';
 
 /* the camera of dawnday.py (print them there when it changes) */
 const LIMB = -19.6467 * Math.PI / 180, PITCH = -18.2893 * Math.PI / 180, TANX = 0.18777, EDGE_V = -0.023697, STEP_AZ = 0.8 * Math.PI / 180;

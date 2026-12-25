@@ -8,11 +8,11 @@
 import * as C from './plancore.js?v=6';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
   wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=9';
-import { dateBar, newHabit } from './wcweek.js?v=7';
+import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=10';
+import { dateBar, newHabit } from './wcweek.js?v=8';
 import { heroCard } from './wchero.js?v=5';
-import { ribbon, placeNext } from './wcribbon.js?v=2';
-import { dawn, slotCard } from './wcdawn.js?v=4';
+import { ribbon, placeNext } from './wcribbon.js?v=3';
+import { dawn, slotCard } from './wcdawn.js?v=5';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)

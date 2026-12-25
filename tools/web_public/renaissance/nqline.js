@@ -8,7 +8,7 @@
  *   offUntil(days, nowS)    -> 'Mon, Dec 28' : the first day after today that is not in pc_off.json ('' when today is not in it)
  *   pauseOf(m, state, nowS) -> { until, label, ka, lit } or null: the PC's own pause when it is talking, else trading_state.json
  * Pure: runs in node (tests/test_ren_trading.py). Also read by Home (home2.js) and the NQ desk (nq/nqrest.js). */
-import { etParts } from './home8.js?v=7';
+import { etParts } from './home8.js?v=8';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});

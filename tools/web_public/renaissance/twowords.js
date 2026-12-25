@@ -15,10 +15,10 @@
  * PAUSED (t-trading 2026-12-25): calmOf(key, w, P) turns a word into 'Paused' while the owner's pause runs (nqline.js pauseOf: the PC's own
  * pause when it talks, else trading_state.json), so a day off reads as his decision with its date, never as a fault. An open position always
  * says 'In'. The price and the ridge of light are trading-hero.js; the 7-day clocks and the account lines trading-lanes.js. */
-import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=7';
-import { pauseOf } from './nqline.js?v=3';
-import { drawHero, wireRidge } from './trading-hero.js?v=2';
-import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=1';
+import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=8';
+import { pauseOf } from './nqline.js?v=4';
+import { drawHero, wireRidge } from './trading-hero.js?v=3';
+import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=2';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)

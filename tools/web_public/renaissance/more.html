@@ -146,7 +146,7 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="../jarvis/answers.js?v=17"></script>
+<script type="module" src="../jarvis/answers.js?v=18"></script>
 <script src="hs.js?v=1"></script>
 <script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
 <script type="module" src="jarvis-ask.js?v=2"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
@@ -227,7 +227,7 @@
   function deep(q, r) {
     var a = $("ansDeep"); a.hidden = true;
     if (!q || (r && r.private)) return;
-    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=3").catch(function () { dbp = null; return null; });
+    if (!dbp) dbp = import("../jarvis/deep-brain.js?v=4").catch(function () { dbp = null; return null; });
     var my = seq;
     dbp.then(function (D) {
       if (!D || my !== seq) return;
@@ -266,7 +266,7 @@
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=16").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=17").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */

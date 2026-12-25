@@ -4,7 +4,7 @@
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
 import * as AG from './agencybotcore.js?v=1';
 import { marketOf, priceOf } from './nqline.js';
-import { etParts } from './home8.js?v=7';
+import { etParts } from './home8.js?v=8';
 
 const W = window, D = document, H = D.documentElement;
 const $ = (s, r) => (r || D).querySelector(s);
