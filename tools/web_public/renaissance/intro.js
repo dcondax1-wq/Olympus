@@ -71,6 +71,7 @@
     else if (e.data.dr === 'intro-done') end();
   }
   W.addEventListener('message', on);
+  W.addEventListener('pageshow', function (e) { if (e.persisted) end(); });   // left mid-film, then Back: the phone's cache would play the rest over the page
   setTimeout(function () { if (!began) end(); }, 3500);
   setTimeout(end, 9000);
   W.OlyIntro = { skip: end };
