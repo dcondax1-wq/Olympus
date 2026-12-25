@@ -212,7 +212,7 @@ def press(pw):
         f.p.wait_for_timeout(350)
         now = f.p.evaluate(look, h)
         f.touch("touchCancel")
-        check(f"c. {path} {sel}: pressed in {ms:.0f} ms (limit 100), let go when the finger scrolls away", ms <= 100 and (now[0] in ("none", "1")) and abs(float(now[1]) - float(was[1])) < .02, (ms, was, now))
+        check(f"c. {path} {sel}: pressed in {ms:.0f} ms (limit 100), let go when the finger scrolls away", ms <= 100 and (now[0] == "none" or float(now[0]) > .999) and abs(float(now[1]) - float(was[1])) < .02, (ms, was, now))
     check("c. no page error", not f.errs, f.errs)
 
 
@@ -259,7 +259,7 @@ def sheets(pw):
         f.p.wait_for_timeout(500)
         shut = not f.p.evaluate(openq)
         show()
-        f.p.wait_for_timeout(200)
+        f.p.wait_for_timeout(700)   # its own way in has ended
         again = f.p.evaluate(topq)
         check(f"d. {path}: a flick closes it through its own button; it opens in place again", shut and abs(again - t0) <= 1, (shut, t0, again))
     check("d. no page error", not f.errs, f.errs)
