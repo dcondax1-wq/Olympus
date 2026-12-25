@@ -185,6 +185,15 @@ function dotLevel(id) {
 const daysTo = (ymd) => Math.round((Date.parse(ymd + 'T12:00:00Z') - Date.parse(etParts(Date.now() / 1000).ymd + 'T12:00:00Z')) / 864e5);
 /* the to-do that belongs to the 7-day deadline gives its time of day; without one no time is said */
 const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? /before (\d.*)$/.exec(x.by)[1] : ''; };
+/* [{ d: last day, n: accounts }]: the PC post's own clocks first, the week file (nq/week_review.json) for accounts the post does not carry (as ren-live.js) */
+let WK = [];
+const k7Key = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : 'lit'; };
+function clocksOf(post, week, today) {
+  const A = new Map(), put7 = (nm, h) => { const k = k7Key(nm); if (!A.has(k) && /^\d{4}-\d{2}-\d{2}$/.test(String(h)) && h >= today) A.set(k, h); }, by = {};
+  (post || []).forEach((a) => a && put7(a.nm || a.id, a.hard)); (week || []).forEach((a) => a && put7(a.name, a.hard));
+  A.forEach((h) => { by[h] = (by[h] || 0) + 1; }); return Object.keys(by).sort().map((d) => ({ d, n: by[d] }));
+}
+const clocks7 = () => { const l = (REN().last && REN().last.raw && REN().last.raw.lite) || {}; return clocksOf(l.k7 && Array.isArray(l.k7.a) ? l.k7.a : [], WK, etParts(Date.now() / 1000).ymd); };
 const todoOpen = () => TODO.filter((o) => o.what && (!o.until || daysTo(o.until) >= 0) && !(M && M.k7 && o.until === M.k7.hard));
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 /* the tile's ONE fact, in plain words, from the same band the wallet shows */
@@ -249,15 +258,15 @@ let upSig = '';
 function upcoming(x) {
   if (!M) return;
   const y0 = etParts(Date.now() / 1000).ymd, MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-  const L = (M.events || []).filter((e) => !(x.href === 'mffu.html' && /7-day rule/.test(e.title))).map((e) => {
-    const own = e.kind !== 'news', ka = /^7-day keep-alive: (\d+)/.exec(e.title);
-    return { d: e.date, t: ka ? 'Keep-alive trades' : String(e.title), s: ka ? `${plural(+ka[1], 'account')}, 1 micro each. Needs the bot on` : own ? 'MFFU rule' : 'Big news', at: e.at || '', href: own ? 'mffu.html' : 'hubs/calendar.html' }; });
+  /* the 7-day clocks, one row per last day (never 'fires by itself': that reads as handled while the bot is off), then the big news */
+  const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: by ? `Bot on before ${by}` : 'Bot on that day', at: '', href: 'mffu.html' }));
+  (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: String(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
   todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
-    const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0) return;
+    const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
     let y = +y0.slice(0, 4), d = `${y}-${String(mo + 1).padStart(2, '0')}-${q[2].padStart(2, '0')}`; if (daysTo(d) < -180) { y += 1; d = y + d.slice(4); } if (daysTo(d) < 0) return;
-    L.push({ d, t: o.what, s: o.why || 'From your plan', at: (/^until/.test(o.by) ? 'until ' : '') + (q[3] || ''), href: '../business/plan.html#decide' }); });
+    L.push({ d, t: o.what, s: o.why || 'From your plan', at: q[3] || '', href: '../business/plan.html#decide' }); });
   const top = L.filter((e) => /^\d{4}-/.test(e.d || '')).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 3), sig = JSON.stringify(top); if (sig === upSig) return; upSig = sig;
-  const box = $('#haUpL'); box.textContent = ''; top.forEach((e) => box.appendChild(row(e.href, e.t, e.s, `${mdy(e.d)}\n${e.at}`)));
+  const box = $('#haUpL'); box.textContent = ''; top.forEach((e) => box.appendChild(row(e.href, e.t, e.s, mdy(e.d) + (e.at ? '\n' + e.at : ''))));
   $('#haUp').hidden = top.length < 2;
 }
 /* since you last looked: what he saw last time is kept on this phone; only real changes are said, three at most */
@@ -378,6 +387,7 @@ async function loadAgency() {
   render();
 }
 
+async function loadWeek() { try { const r = await fetch('../nq/week_review.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const w = ((await r.json()).weeks || []).find((x) => x && Array.isArray(x.clock) && x.clock.length); WK = w ? w.clock.map((c) => ({ name: c.name, hard: c.hard })) : []; render(); } } catch (e) { /* the post's clocks only */ } }
 async function loadTodo() { try { const r = await fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const j = await r.json(); TODO = (Array.isArray(j.todo) ? j.todo : []).map((o) => ({ what: String(o.what || ''), by: String(o.by || ''), why: String(o.why || ''), until: String(o.until || '') })); render(); } } catch (e) { /* no time of day is said */ } }
 async function loadBars() { try { const r = await fetch('../nq/dataroom.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { BARS = await r.json(); render(); } } catch (e) { /* the tile says the hubs */ } }
 D.addEventListener('visibilitychange', () => { if (D.hidden) return; dateLine(); TASKS = plannerTasks(); render(); if (Date.now() - agT > 10 * 60 * 1000) loadAgency(); });
@@ -387,12 +397,12 @@ function start() {
   build(); dateLine(); render(); handOver(); pictures();
   setTimeout(() => { slow = true; if (!M) render(); }, 12000);
   try { const m0 = REN().last && REN().last.m; if (m0) onData(m0); } catch (e) { /* the first 'ren:data' draws it */ }
-  loadAgency(); loadBars(); loadTodo(); const h = fromHash(); if (h) open(h, true); restore();
+  loadAgency(); loadBars(); loadTodo(); loadWeek(); const h = fromHash(); if (h) open(h, true); restore();
 }
 if (W.OLY_ROOMS && W.HS) start(); else if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 
 W.WALLET = {
   ready: () => !!M, ids: IDS.slice(), open: (id) => open(id), close: () => { IDS.forEach((id) => { if (FOLDS[id]) FOLDS[id].open = false; }); }, state,
   card: (id) => { const b = bandOf(id); return { live: b.live, n: b.n, l: b.l, sub: b.sub, dot: dotLevel(id), fact: factOf(id), href: META[id] && META[id].href }; },
-  diffOf, sayLine,
+  diffOf, sayLine, clocksOf,
 };
