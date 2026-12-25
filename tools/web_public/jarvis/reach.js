@@ -211,7 +211,7 @@ const GUARD = new RegExp('^ ' + LEAD + '(add|create|delete|remove|cancel|set|cha
   + '| (remind me|remember that|the web|the internet|online|google for|on google|wikipedia|my notes?|my vault|obsidian notes?|weather in|spotify|youtube) ');
 /** the job a question asks of this pack, or null (instant: no data) */
 export function match(text) {
-  const n = N(text); if (n.trim().length < 3 || GUARD.test(n)) return null;
+  const n = N(text); if (n.trim().length < 3 || GUARD.test(n) || /^ (the )?data hubs( status)? $/.test(n)) return null;
   const page = pageIn(n), pw = new RegExp(' ' + PW + ' ').test(n);
   if ((/ (compare|versus|vs|side by side|difference between) /.test(n) || / (which|who) .* (closer|better|worse|more room|less room|safer|ahead|behind) .* or /.test(n)) && (accountsOfQ(n).length > 1 || botsOfQ(n) || pagesOfQ(n).length > 1)) return 'r_compare';
   if (/ (which|what) (page|dashboard|screen|tab|hub) (shows?|has|have|is|tells?|covers?|tracks?|can|do|would|should|lists?|for|with) /.test(n) || / (which|what) (page|dashboard|screen|tab) .* on $/.test(n)
@@ -223,7 +223,7 @@ export function match(text) {
   const o = OPEN_RX.exec(n);
   if (o && !/ (how|why|when|if|whether) /.test(' ' + o[o.length - 1] + ' ')) { const h = pageIn(o[o.length - 1], true); if (h && (page || bare(o[o.length - 1]).split(' ').length <= 4)) return / (and|then) (read|tell|say|summari[sz]e|explain)/.test(n) ? 'r_read' : 'r_open'; }
   if (!/^ find (the|my|a|me the|me a) /.test(n) && /^ (search|find|look up|look for|look through)( me)?( everywhere)?( in| on| across| through)?( the| all)?( olympus| site| dashboards| pages| research| everything)?( for| about)? \S/.test(n) || / (anything|something|everything) (about|on|regarding) .*(in|on|across) (olympus|the site|the dashboards|the pages|any page) /.test(n)
-    || / where did (we|i|you) (see|mention|write|test|put) /.test(n)) return page && pw && !/ (search|for|about) /.test(n) ? 'r_open' : 'r_search';
+    || / where did (we|you) (see|mention|write|test) /.test(n)) return page && pw && !/ (search|for|about) /.test(n) ? 'r_open' : 'r_search';
   if (page && (pw || / (say|says|saying|show|shows|showing|tell|tells|telling|read|reads|summary|summari[sz]e|sum up|explain|look|looks|looking|status|latest|update|like|about|on|in|from|for) /.test(n) || n.trim() === N(page.page.name).trim())) return 'r_read';
   return null;
 }
@@ -280,12 +280,12 @@ export function createReachPack(opts) {
   const rows = (list, n) => arr(list).filter(isObj).slice(0, n || 8).map((x) => `${x.k}: ${x.v}`);
 
   /* ---------------------------------------------------------------------------------------------- the accounts (now.js world(): live, else the last report) */
-  const acctSrc = (W) => (W.acct ? { from: 'The PC, live', ms: now() } : from("The PC's last report", W.t0));
+  const acctSrc = (W) => { const f = from("The PC's last report", W.t0), old = W.rows.filter((r) => !r.live).map((r) => r.name); return W.acct ? { from: 'The PC, live' + (old.length && old.length < W.rows.length ? `; ${old.join(', ')}: ${f.from.replace("The PC's", 'its')}` : ''), ms: now() } : f; };
   const acctRow = (W, r) => { const c = W.clock.find((x) => x.names.some((nm) => nm === r.name || (r.key === 'atlas' && /^ATLAS/.test(nm)))), od = oddsOf(W.goals, r.key);
     return { account: r.name, stage: r.funded ? 'funded' : 'eval', balance_usd: Math.round(r.bal), [r.funded ? 'to_first_payout_usd' : 'to_pass_usd']: r.go == null ? null : Math.round(r.go), room_usd: r.room == null ? null : Math.round(r.room), max_loss_usd: r.max, last_day_to_trade: c ? c.date : null, ...(od ? { chance_pct: od.good, chance_pct_weak_market: od.bad, chance_by: od.by, chance_of: od.word } : {}) }; };
   const acctLine = (r) => `${r.name}: ${usd(r.bal, r.funded)}, ${usd(r.go)} ${r.funded ? 'to the first payout' : 'to pass'}${r.room != null ? `, ${usd(r.room)} room` : ''}`;
   const roomBars = (W, list) => ({ kind: 'compare', title: 'Room left', unit: '$', data: { items: list.filter((r) => r.room != null).map((r) => ({ name: r.name, value: Math.round(r.room), max: r.max })) }, from: acctSrc(W).from });
-  const offLine = (W) => [W.paused ? `Trading is paused until ${W.pause.label}.` : '', W.isOff ? `The PC is off by your choice; planned back ${dn(W.back)}.` : ''].filter(Boolean).join(' ');
+  const offLine = (W) => [W.paused ? `Trading is paused until ${W.pause.label}.` : '', W.isOff && !W.fresh ? `The PC is off by your choice; planned back ${dn(W.back)}.` : ''].filter(Boolean).join(' ');
   const weekOf = async () => { const j = await get('nq/week_review.json'), w = arr(obj(j).weeks).find((x) => isObj(x) && obj(x.totals).n != null); return w ? { w, built: j.built, line: `${w.current && String(w.days && w.days[4] && w.days[4].d || '') >= day() ? 'This week' : 'Week ' + w.label}: ${usd(w.totals.usd, true)} across the accounts, ${plural(w.totals.n, 'live trade')}, ${w.totals.wins} won, ${w.totals.losses} lost.` } : null; };
   const lastTrades = (w) => { const all = []; arr(w.accounts).forEach((a) => arr(a.trades).forEach((t) => { if (t.mode === 'live') all.push({ ...t, name: a.name }); })); all.sort((x, y) => (y.in_t || 0) - (x.in_t || 0)); return all; };
   const tradeOut = (t) => ({ day: t.day, time_et: t.in_hm, bot: t.bot, account: t.name, side: t.side, size: t.qty, entry: t.entry, stop: t.stop, target: t.target, usd: t.usd, ended: t.exit });
@@ -293,7 +293,7 @@ export function createReachPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the Planner (plancore.js, this phone) */
   async function planner() {
-    const PC = await mod('../renaissance/plancore.js'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
+    const PC = await mod('../renaissance/plancore.js?v=6'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
     if (!PC) return null;
     const has1 = Array.isArray(list) || isObj(raw), tasks = PC.normTasks(Array.isArray(list) ? list : []), st = PC.normState(raw), t = day();
     return { PC, has: has1, tasks, st, day: t, L: PC.lists(tasks, t) };
@@ -498,7 +498,7 @@ export function createReachPack(opts) {
       const p = await planner(); if (!p || !p.has) return noPlan('today is empty');
       const s = p.PC.todaySummary(p.tasks, p.st, now()), open = s.tasks.filter((x) => !x.done), own = s.events.filter((e) => !p.PC.DAY_MARKS.some((m) => m[0] === e.title));
       const f = p.PC.dayFocusOf(p.st, p.day);
-      return { text: `${f ? `Focus: ${words1(f, 120)}. ` : ''}${open.length ? `${plural(open.length, 'task')} today: ${names(open).join('; ')}.` : 'No open task today.'} ${own.length ? `Events: ${own.slice(0, 4).map((e) => `${e.start ? p.PC.fmtTime(e.start) + ' ' : ''}${words1(e.title, 60)}`).join('; ')}.` : 'No event of your own today.'}`, facts: { day: p.day, focus: f || null, open_tasks: open.slice(0, 12).map((x) => ({ task: x.title, due: x.due })), done_today: s.tasks.length - open.length, events: own.slice(0, 10), overdue: p.L.overdue.length }, ...PL };
+      return { text: `${f ? `Focus: ${words1(f, 120)}. ` : ''}${open.length ? `${plural(open.length, 'task')} today${p.L.overdue.length ? ` (${n0(p.L.overdue.length)} overdue)` : ''}: ${names(open).join('; ')}.` : 'No open task today.'} ${own.length ? `Events: ${own.slice(0, 4).map((e) => `${e.start ? p.PC.fmtTime(e.start) + ' ' : ''}${words1(e.title, 60)}`).join('; ')}.` : 'No event of your own today.'}`, facts: { day: p.day, focus: f || null, open_tasks: open.slice(0, 12).map((x) => ({ task: x.title, due: x.due })), done_today: s.tasks.length - open.length, events: own.slice(0, 10), overdue: p.L.overdue.length }, ...PL };
     },
     async thisweek() {
       const p = await planner(), nw = await get('nq/news_week.json'), t = day(), rel = (a, z) => arr(obj(nw).events).filter((e) => e.date >= a && e.date <= z).map((e) => ({ day: e.date, time_et: e.time, what: e.title }));
@@ -520,7 +520,7 @@ export function createReachPack(opts) {
       const [W, k, r] = await Promise.all([world(), weekOf(), Now.ask('how much real money so far')]), g = W.goals, f = W.rows.find((x) => x.funded), l = arr(g.ladder);
       if (!g.updated && !k) return gone('the Money page', 'business/goals.json');
       const paid = r && /\$0 in/.test(r.text) ? 0 : null;
-      return { text: `${r ? r.text.replace(/\n/g, ' ') : f ? `ATLAS shows ${usd(f.bal, true)}, not money until MFFU pays it out.` : ''}${k ? ' ' + k.line : ''}${f ? ` The first payout is ${usd(f.go)} away.` : ''}`, facts: { trading_paid_you_usd: paid, sim_profit_not_cash_usd: f ? Math.round(f.bal) : null, to_first_payout_usd: f ? Math.round(f.go) : null, week_usd_on_the_accounts: k ? k.w.totals.usd : null, eval_costs: l.filter((x) => num(x.usd) < 0).map((x) => ({ what: x.what, usd: x.usd, day: x.date })), if_the_market_is_weak: g.bad_case, rules: arr(g.rules).map((x) => arr(x)[0]) }, ...from('The goals file', g.updated) };
+      return { text: `${r ? r.text.replace(/\n/g, ' ') : f ? `ATLAS shows ${usd(f.bal, true)}, not money until MFFU pays it out.` : ''}${k ? ' ' + k.line : ''}${f ? ` The first payout is ${usd(f.go)} away.` : ''}`, facts: { trading_paid_you_usd: paid, sim_profit_not_cash_usd: f ? Math.round(f.bal) : null, to_first_payout_usd: f ? Math.round(f.go) : null, week_usd_on_the_accounts: k ? k.w.totals.usd : null, eval_costs: l.filter((x) => num(x.usd) < 0).map((x) => ({ what: x.what, usd: x.usd, day: x.date })), if_the_market_is_weak: g.bad_case, rules: arr(g.rules).map((x) => arr(x)[0]) }, ...from(f ? `${acctSrc(W).from.split(';')[0]} + the goals file` : 'The goals file', g.updated) };
     },
     async picks() {
       const j = await get('nq/hubs/portfolio.json'), s = obj(obj(j).summary); if (!j) return gone('Spider Picks', 'nq/hubs/portfolio.json');
@@ -644,7 +644,7 @@ export function createReachPack(opts) {
   }
   const unknown = (name) => { const c = rankPages(name).slice(0, 3).map((x) => x.page); return { ...rep('r_unknown', `I have no page called "${words1(name, 60)}".${c.length ? ` Closest: ${c.map((p) => p.name).join(', ')}.` : ' Ask for the list of pages.'}`, { links: c.map((p) => link(p.href, p.name)), from: 'The page map' }), result: { error: 'no such page', closest: c.map((p) => p.name) } }; };
   function open(p) {
-    return { ...rep('r_open', `${p.name}: ${p.does}. Tap to open it.`, { links: [link(p.href, 'Open ' + p.name)], openRequest: link(p.href, p.name), from: 'The page map', steps: [`Found ${p.name}`] }), result: { page: p.name, shows: p.does, button_shown: true, opened: false } };
+    return { ...rep('r_open', `${p.area === 'planner' ? 'Planner, ' : ''}${p.name}: ${p.does}. Tap to open it.`, { links: [link(p.href, 'Open ' + p.name)], openRequest: link(p.href, p.name), from: 'The page map', steps: [`Found ${p.name}`] }), result: { page: p.name, shows: p.does, button_shown: true, opened: false } };
   }
   const ASKED = new Set(terms('much many often big say read tell show move mean explain summary latest status update give know current level number usual open'));
   async function readJob(p, question) {

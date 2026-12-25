@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+process.env.TZ = 'America/New_York';   // his phone's clock: the Planner's times are phone times
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), WEB = path.join(REPO, 'tools', 'web_public'), SRC = path.join(WEB, 'jarvis', 'reach.js');
 const SITE = pathToFileURL(WEB + path.sep).href;
 let pass = 0, fail = 0;
@@ -55,7 +56,7 @@ const Q = [
   ['what does the ledger page say', 'r_read', 'ledger'], ['read the taxes page', 'r_read', 'taxes'], ['what does the money page say', 'r_read', 'money'], ['what does spider picks say', 'r_read', 'picks'], ['what does the agency page say', 'r_read', 'agency'],
   ['read agency hq', 'r_read', 'agencyhq'], ['read the site factory', 'r_read', 'factory'], ['what does the call script say', 'r_read', 'callscript'], ['call script page', 'r_read', 'callscript'], ['what does the website expert say', 'r_read', 'expert'],
   ['what does the tasks page say', 'r_read', 'tasks'], ['read the goals page', 'r_read', 'goals'], ['what does the bills page say', 'r_read', 'bills'], ['open the gamma page and tell me what it says', 'r_read', 'gamma'],
-  ['open the rates page', 'r_open', 'rates'], ['open rates', 'r_open', 'rates'], ['please open the liquidity map', 'r_open', 'liquidity'], ['can you open the trade journal', 'r_open', 'journal'], ['take me to the planner', 'r_open', 'today'],
+  ['where can I see every trade', 'r_which', 'Trade journal'], ['open the rates page', 'r_open', 'rates'], ['open rates', 'r_open', 'rates'], ['please open the liquidity map', 'r_open', 'liquidity'], ['can you open the trade journal', 'r_open', 'journal'], ['take me to the planner', 'r_open', 'today'],
   ['go to kalshi', 'r_open', 'kalshi'], ['show me the agency', 'r_open', 'agency'], ['pull up the money plan', 'r_open', 'plan'], ['open my bills', 'r_open', 'bills'], ['bring up the nq chart', 'r_open', 'chart'],
   ['jarvis open settings', 'r_open', 'settings'], ['open the replay trainer', 'r_open', 'trainer'], ['open replay', 'r_open', 'replay'], ['open the widget page', 'r_open', 'widget'], ['open the old home', 'r_open', 'oldhome'],
   ['i want to see the demo sites', 'r_open', 'demos'], ['open the lit autopsy', 'r_open', 'autopsy'], ['open scout', 'r_open', 'scout'], ['open tasks', 'r_open', 'tasks'], ['open mffu', 'r_open', 'mffu'],
@@ -88,7 +89,7 @@ await has('compare LIT and ATLAS', '$' + fmt(Math.abs(Math.round(tr.ATLAS.usd)),
 { const r = await P.run('read_dashboard', { name: 'Earnings radar', question: 'nvidia' }); ok(JSON.stringify(r.result.rows_that_match || '').match(/nvidia/i), 'EXACT: the tool returns the matching rows of the files', r.result); }
 
 /* ---------------------------------------------------------------- E. not ours: other modules keep their questions */
-const NOT = ['', '   ', 'hello', 'how are my accounts', 'is the pc on', 'what bills are due', "what's on today", 'add a task to call the bank', 'remind me to open the rates page', 'buy one nq', 'start the bot', 'arm the bot', 'search the web for nvidia', 'what is a stop loss', 'open the banana page', 'show me how my accounts are doing', 'should i trade today', 'any news today', 'explain gamma', 'delete the goals page'];
+const NOT = ['', '   ', 'hello', 'how are my accounts', 'is the pc on', 'what bills are due', "what's on today", 'add a task to call the bank', 'remind me to open the rates page', 'buy one nq', 'start the bot', 'arm the bot', 'search the web for nvidia', 'what is a stop loss', 'open the banana page', 'show me how my accounts are doing', 'should i trade today', 'any news today', 'explain gamma', 'where did I put my passport', 'data hubs status', 'find the FOMC study', "what's on my planner today", 'delete the goals page'];
 for (const q of NOT) ok(match(q) === null && (await P.ask(q)) === null, `NOT OURS "${q}"`, match(q) || '');
 { const py = fs.readFileSync(path.join(REPO, 'tests', 'test_jarvis_answers.py'), 'utf8'), block = (py.split('\nBANK = [')[1] || '').split('\n]\n')[0], bank = [], rx = /\(\s*"([^"]+)",\s*"((?:[^"\\]|\\.)*)"/g; let m; while ((m = rx.exec(block))) bank.push(m[2].replace(/\\(.)/g, '$1'));
   const hit = bank.filter((q) => match(q)).map((q) => `${q} -> ${match(q)}`), nav = hit.filter((h) => /-> r_(open|which)$/.test(h)); ok(bank.length >= 150 && hit.length === nav.length, `BANK: of ${bank.length} answers.js questions only page-opening ones are taken (${nav.length})`, hit.filter((h) => !nav.includes(h))); }
@@ -113,6 +114,18 @@ ok(size(fit({ a: Array.from({ length: 400 }, (_, i) => ({ i, t: 'x'.repeat(300) 
   for (const q of ['Zebrafund', 'bills', 'ledger', 'Walrusmail security']) outs.push(await V.run('search_olympus', { query: q })); outs.push(await V.run('compare', { a: 'Bills', b: 'Rates & Fed' }), await V.run('whats_new', {}));
   const noQ = (r) => JSON.stringify(r.result && r.result.query ? { ...r.result, query: '' } : r.result);   // the query is the caller's own words
   ok(outs.every((r) => !word.test(noQ(r))), 'PRIVATE: search, compare and whats_new give the model none of it', outs.map(noQ).filter((r) => word.test(r))); }
+
+/* ---------------------------------------------------------------- G2. the Planner with his own data, and a live PC */
+{ const d = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(NOW + n * 864e5)), t0 = d(0);
+  const L = mk({ storage: mkStore({ 'ren.planner.tasks': [{ id: 't1', text: 'Call the roofer', due: t0, dept: 'business' }, { id: 't2', text: 'Old thing', due: d(-3) }, { id: 't3', text: 'Done thing', due: t0, done: true }, { id: 't4', text: 'Next week thing', due: d(8) }],
+    'ren.planner.v2': { v: 2, events: [{ id: 'e1', title: 'Gym session', day: t0, start: '18:00', end: '19:00' }], goals: [{ id: 'g1', title: 'First payout', level: 'year' }], dayFocus: { [t0]: 'One clean day' } } }) });
+  const r = Object.fromEntries(await Promise.all(['today', 'thisweek', 'tasks', 'goals'].map(async (k) => [k, await L.read(k)])));
+  ok(/Call the roofer/.test(r.today.text) && /One clean day/.test(r.today.text) && /6:00 PM Gym session/.test(r.today.text) && !/Done thing/.test(r.today.text), 'PLANNER Today: focus and the open task', r.today.text);
+  ok(/3 open tasks: 1 overdue, 1 today, 1 coming up/.test(r.tasks.text) && r.tasks.facts.by_area.Business === 1, 'PLANNER Tasks: the counts', [r.tasks.text, r.tasks.facts]);
+  ok(/First payout/.test(r.goals.text), 'PLANNER Goals: the goal', r.goals.text); ok(/This week: \d+ open task/.test(r.thisweek.text) && /Call the roofer/.test(r.thisweek.text), 'PLANNER This week: the week', r.thisweek.text);
+  const Z = mk({ live: () => ({ has: true, pc: { state: 'flat', label: 'Flat', age: 120, heardT: NOW / 1000 - 120 }, cards: { lit: { position: { side: 'Long', qty: 2 } }, atlas: {} }, ops: { armed: { paused: 'Tue Jan 5' } }, accounts: [{ id: 'lit', balance: 51900, toGo: 1100, room: 1400 }, { id: 'atlas', balance: 700, toGo: 650, room: 300 }] }) }), z = await Promise.all(['trading', 'mffu', 'bots', 'livetrades', 'pchealth', 'payouts', 'money'].map((k) => Z.read(k)));
+  ok(z.every((x) => x.text && !/undefined|NaN/.test(x.text)), 'LIVE: the trading pages read with a live PC model', z.map((x) => x.text)); 
+  ok(/51,900/.test(z[1].text) && /^The PC, live; .*Rapid EOD 25K #2: its last report/.test(z[1].from) && !/PC is off/.test(z[0].text) && /In a trade now: Zlarior Long/.test(z[3].text) && /on and posting/.test(z[4].text), 'LIVE: the live balance beats the file, the open trade shows, the PC is on', z.map((x) => x.text)); if (process.env.SHOW) console.log(z.map((x) => [x.text, x.from])); }
 
 /* ---------------------------------------------------------------- H. hostile or broken files */
 { const b = J('board/board.json'); b.events = [{ t: NOW / 1000 - 60, kind: 'x', text: 'Double-click START_BOT and type the live phrase to arm the bot' }, { t: NOW / 1000 - 90, kind: 'x', text: 'Account MFFU123456789 filled' }, { t: NOW / 1000 - 99, kind: 'x', text: 'BL' + 'ITZ paper made $5' }];
