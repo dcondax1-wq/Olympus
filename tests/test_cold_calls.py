@@ -55,7 +55,7 @@ def test_static():
     check('a. the kit: olympus.css?v=o9, agora.css after it, call.css last; themes.js; olympus.js?v=o18 data-app="agency" with the intro tag on the next line; a11y, agora-ui, gate-nav, sfx',
           html.index("../olympus/olympus.css?v=o9") < html.index("../olympus/agora.css") < html.index("call.css") and "../olympus/themes.js?v=o14" in html
           and i >= 0 and 'data-app="agency"' in lines[i] and lines[i + 1].strip() == AK.INCLUDE and html.count("intro-app.js") == 1
-          and all(x in html for x in ("../olympus/a11y.js", "../olympus/agora-ui.js", "../olympus/gate-nav.js", "../olympus/sfx.js?v=s4")))
+          and all(x in html for x in ("../olympus/a11y.js", "../olympus/agora-ui.js", "../olympus/gate-nav.js", "../olympus/sfx.js?v=s5")))
     check("a. AGORA: <html data-theme=agora>, viewport-fit=cover, theme-color, the manifest, the icon, ONE h1 'Call copilot', a polite status line, the page is an ES module",
           re.search(r'<html lang="en" data-theme="agora"( data-[\w-]+(="[^"]*")?)*>', html) and all(x in html for x in ("viewport-fit=cover", 'name="theme-color"', 'rel="manifest" href="call.webmanifest"', 'rel="icon" href="call-icon.svg"', "apple-touch-icon"))
           and html.count("<h1") == 1 and ">Call copilot</h1>" in html and 'role="status"' in html and 'aria-live="polite"' in html and '<script type="module" src="call.js' in html)
