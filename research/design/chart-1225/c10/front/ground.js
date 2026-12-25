@@ -28,8 +28,8 @@
         vec3 g = vec3(.30, .36, .46) * (.10 + .30 * near + .55 * edge);                       // bought / sold not recorded: bare grey ground
     c = mix(g, c, known);
     c *= in1 * mix(.45, 1., smoothstep(box.x - 10., box.x + 60., q.x));
-    float dn = (now - idx) / T.z; c *= smoothstep(-1., 1.5, dn);
-    if (hit.w > 0.) { float r = length((q - hit.xy) * vec2(1., 1.6)), k = hit.z; c += (hit.w > 1.5 ? vec3(.7, .9, 1.) : vec3(.8, .7, 1.)) * exp(-pow((r - k * 190.) / 9., 2.)) * (1. - k) * .5 * step(0., dn); }
+    float dn = (now - idx) / T.z; c *= smoothstep(-1., 1.5, dn) * step(q.x, box.z);
+    if (hit.w > 0.) { vec2 z = q - hit.xy; float k = hit.z, f = (1. - k) * (1. - k), run = exp(-pow((abs(z.x) - k * 330.) / 46., 2.)) * exp(-pow(z.y / 5., 2.)), burst = exp(-dot(z, z) / (300. + 2600. * k)); c += (hit.w > 1.5 ? vec3(.7, .9, 1.) : vec3(.82, .72, 1.)) * (run * .9 + burst * .7) * f * step(q.x, box.z); }
     c *= dim1 * smoothstep(box.y - 1., box.y + 26., q.y) * (1. - smoothstep(box.w - 26., box.w, q.y));
     c += (h(gl_FragCoord.xy) - .5) / 255.;
     o = vec4(c, 1.);
@@ -56,7 +56,7 @@
     draw(s) {
       const gl = this.gl, D = this.day; if (!gl || !D) return; const w = Math.round(s.W * s.dpr), h = Math.round(s.H * s.dpr); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } gl.viewport(0, 0, w, h);
       gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, D.slots, 1, 0, gl.RGBA, gl.FLOAT, s.edges);
-      const f = (n, ...v) => gl['uniform' + v.length + 'f'](this.u(n), ...v); f('res', w, h); f('dpr', s.dpr); f('T', s.slot0, s.x0, 1 / s.slotPx, s.closed); f('P', s.pTop, s.yTop, s.perPx, D.k0); f('box', 0, s.top, 0, s.bot); f('dim', D.slots, D.rows);
+      const f = (n, ...v) => gl['uniform' + v.length + 'f'](this.u(n), ...v); f('res', w, h); f('dpr', s.dpr); f('T', s.slot0, s.x0, 1 / s.slotPx, s.closed); f('P', s.pTop, s.yTop, s.perPx, D.k0); f('box', 0, s.top, s.right, s.bot); f('dim', D.slots, D.rows);
       f('step1', s.step); f('peak', this.peak); f('now', s.now); f('dim1', s.dim); f('hit', ...(s.hit || [0, 0, 0, 0])); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }

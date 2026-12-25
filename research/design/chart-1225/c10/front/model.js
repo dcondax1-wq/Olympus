@@ -12,6 +12,7 @@
   const cap = M.cap = (s) => s[0].toUpperCase() + s.slice(1);
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   M.date = (day) => { const d = new Date(day + 'T12:00:00Z'); return WD[d.getUTCDay()] + ' ' + MO[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+  const low = M.low = (x) => /day's /.test(x) ? x : 'the ' + x.replace(/^The /, '').replace(/^(Overnight|First|Evening)/, (y) => y.toLowerCase());
   M.SESSIONS = [['Asia', -6, 2], ['London', 2, 9.5], ['New York', 9.5, 16]];
 
   function unpack(r) {
@@ -121,11 +122,13 @@
       const nw = this.news.filter((q) => q[0] <= T && T - q[0] < 1500); if (nw.length) { out.length = 0; out.push(`${M.hm(nw[0][0], false)} news: ${nw.sort((a, b) => (a[2] === 'high' ? 0 : 1) - (b[2] === 'high' ? 0 : 1))[0][1]}${nw.length > 1 ? ` and ${nw.length - 1} more` : ''}.`); }
       let run = 0, side = 0; for (let i = n - 1; i >= 0 && B[i].d != null && B[i].d !== 0; i--) { const q = Math.sign(B[i].d); if (!side) side = q; if (q !== side) break; run++; }
       const day = this.tug(T).day, who = (x) => x > 0 ? 'Buyers' : 'Sellers';
-      if (run >= 2) out.push(`${who(side)} won the last ${run} bars.`); else if (run === 1) out.push(`${who(side)} won the last bar.`);
-      if (day && Math.abs(day.d) / (day.b + day.s) > 0.004 && !fresh && out.join(' ').length < 62) { const same = side && Math.sign(day.d) === side; out.push(same ? `They lead the day by ${f0(Math.abs(day.d))}.` : `${who(day.d)} lead the day by ${f0(Math.abs(day.d))}.`); }
-      if (!day) out.push('Who bought and who sold is not recorded yet.');
+      const z = B[n - 1], odd = z && z.d && Math.abs(z.d) / z.v > .05 && Math.sign(z.c - z.o) === -Math.sign(z.d) && Math.abs(z.c - z.o) > 12;   // one side pushed clearly harder and price still went the other way
+      if (odd) { const o0 = out[0]; out.length = 0; if (o0.length < 42) out.push(o0); }
+      if (odd) out.push(`${who(z.d)} pushed harder last bar, yet price ${z.c < z.o ? 'fell' : 'rose'} ${f0(Math.abs(z.c - z.o))} points.`);
+      else if (run >= 2) out.push(`${who(side)} won the last ${run} bars.`); else if (run === 1) out.push(`${who(side)} won the last bar.`);
+      if (day && Math.abs(day.d) / (day.b + day.s) > 0.004 && !fresh && !odd && out.join(' ').length < 62) { const same = side && Math.sign(day.d) === side; out.push(same ? `They lead the day by ${f0(Math.abs(day.d))}.` : `${who(day.d)} lead the day by ${f0(Math.abs(day.d))}.`); }
+      if (!day) out.push('Bought and sold are not recorded yet.');
       return out.join(' ');
-      function low(x) { return /day's /.test(x) ? x : 'the ' + x.replace(/^The /, '').replace(/^(Overnight|First|The|Evening)/, (y) => y.toLowerCase()); }
     }
     /** everything about one spot (the reader) */
     spot(t, px, T, tf) {

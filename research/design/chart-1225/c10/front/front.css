@@ -1,7 +1,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#03050a;color:#f4f8ff;overflow:hidden;font:500 14px/1.38 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-#app{position:fixed;inset:0;display:grid;grid-template:"head" 66px "now" 44px "map" minmax(0,1fr) "war" 72px "plan" 124px "ctl" 50px / 100%;padding-bottom:34px;background:#03050a}
+#app{position:fixed;inset:0;display:grid;grid-template:"head" 66px "now" 44px "map" minmax(0,1fr) "war" 72px "plan" 130px "ctl" 50px / 100%;padding-bottom:34px;background:#03050a}
 #head{grid-area:head;position:relative;padding:9px 12px 0 72px}
 #px{font-size:33px;line-height:34px;font-weight:650;letter-spacing:-.8px}
 #sub{color:#a9b6cc;font-size:13px;line-height:18px;margin-top:2px;white-space:nowrap}
@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #plan small{display:block;font-size:13px;line-height:17px;color:#a9b6cc;margin-top:3px}
 #plan.more{overflow:auto}
 #plan .r{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 10px;margin-top:3px}
-#plan .r b{display:block;font-size:14px;font-weight:600;line-height:17px}#plan .r span{color:#a9b6cc;font-size:13px;line-height:15px}
+#plan .r b{display:block;font-size:14px;font-weight:600;line-height:16px}#plan .r span{display:block;color:#a9b6cc;font-size:13px;line-height:15px}
 #plan .r .b b{color:#b4e4ff}#plan .r .s b{color:#cdbaff}
 #ctl{grid-area:ctl;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px}
 #play{width:48px;height:48px;display:grid;place-items:center;flex:none}
