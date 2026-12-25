@@ -217,5 +217,5 @@ canvas { display: block; }
   body.tq :is(.oc-top, .oc-sub, nav.oc-tabbar), .tq-app :is(.tq-tabs, .tq-panes) { display: none !important; }
   :root[data-oc]:not(.framed):not([data-oc-framed]) body.tq { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important; }
   .tq-app.bigpane .tq-chart { display: block; } .tq-chart { min-height: 0; }
-  .tq-top { grid-template-columns: auto auto auto auto minmax(110px, 1fr) auto auto; grid-template-areas: "mode tf view lay play asof quote"; } .tq-day select { width: 122px; } #spd { display: none; } .tq-tf button { min-width: 38px; padding: 0 6px; } .tq-asof { min-width: 0; } .tq-badge { display: none; } .tq-tog { top: 46px; right: 120px; }
+  .tq-top { grid-template-columns: auto auto auto auto minmax(110px, 1fr) auto auto; grid-template-areas: "mode tf view lay play asof quote"; } .tq-day select { width: 122px; } #spd { display: none; } .tq-tf button { min-width: 44px; padding: 0 6px; } .tq-asof { min-width: 0; } .tq-badge { display: none; } .tq-tog { top: 46px; right: 120px; }
 }

@@ -33,12 +33,16 @@
   function fillDays() {
     var sel = $('day'), keep = day;
     sel.replaceChildren();
+    var known = index.reduce(function (m, x) { return x.lit > 0 && x.d > m ? x.d : m; }, '');      // newer days: prices are on file, LIT's trades are not yet
     index.filter(function (x) { return !quiz || x.lit > 0; }).slice().reverse().forEach(function (x) {
-      var o = el('option', null, dayWords(x.d) + (x.lit ? '  · LIT traded' + (x.lit > 1 ? ' ×' + x.lit : '') : ''));
+      var o = el('option', null, dayWords(x.d) + (x.d > known ? '\u2003\u2003· prices only' : x.lit ? '\u2003\u2003· LIT traded' + (x.lit > 1 ? ' ×' + x.lit : '') : ''));
       o.value = x.d; sel.appendChild(o);
     });
     if (keep) sel.value = keep;
+    ends();
   }
+  /** the first and the newest session: the arrow that leads nowhere is off */
+  function ends() { var ds = days(), i = ds.indexOf(day); if (i < 0) i = ds.length - 1; $('prevDay').disabled = i <= 0; $('nextDay').disabled = i >= ds.length - 1; }
   function dayWords(x) { return new Date(x + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function days() { return index.filter(function (x) { return !quiz || x.lit > 0; }).map(function (x) { return x.d; }); }
   function open(d) {
@@ -49,7 +53,7 @@
     return p.then(function (j) {
       var s = RT.decode(j.sessions && j.sessions[d], d);
       if (!s || !s.bars.length) throw new Error('empty');
-      S = s; day = d; $('day').value = d;
+      S = s; day = d; $('day').value = d; ends();
       pref.day = d; save(PREF, pref);
       var first = S.lit[0];
       k = quiz && first ? Math.max(Math.min(12, first.k - 1), first.k - 30) : openBar();
@@ -253,7 +257,7 @@
     ctx.font = '500 13px ' + P.font; ctx.textBaseline = 'middle';
     for (var p = Math.ceil(lo / stepP) * stepP; p <= hi; p += stepP) {
       var y = Math.round(Y(p)) + .5; ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
-      ctx.fillStyle = P.dim; ctx.fillText(fmt(p).replace(/\.00$/, ''), plotW + 7, y);
+      if (Math.abs(y - Y(S.bars[k].c)) > 19) { ctx.fillStyle = P.dim; ctx.fillText(fmt(p).replace(/\.00$/, ''), plotW + 7, y); }     // never under the price tag
     }
     // time axis
     ctx.textBaseline = 'alphabetic';
