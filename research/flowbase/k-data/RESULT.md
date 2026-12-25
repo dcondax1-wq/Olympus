@@ -18,7 +18,7 @@ Hands: C = Claude alone, PC = the owner's PC, O = the owner must decide or sign 
 | 1 | Syncster on Hugging Face, NQ + ES 1-minute | OHLCV per minute, 3.6 M rows each | 2016-05 to 2026-10 | $0 | "other", no text, origin not stated | About 5 years never seen by any of our rules; 1-minute stops and fills for LIT | C, after the lead's yes | Opened. 2021-26 closes within 1 tick of ours 94-98% (NQ), volume 97-101% |
 | 2 | Syncster, NQ + ES trades | every trade: time, price, size, ask | 2025-09-19 to 2026-10-16 | $0 | same | The waiting tick study: 194 complete sessions before our own sample | C, after the lead's yes | NQ opened (112.7 M trades). Side missing, rebuilt; 61 of 278 sessions incomplete. ES listed, not opened |
 | 3 | Our own PC: NQ / ES / MNQ / MES trades + top-10 NQ book | real side, our own feed | since 2026-07 | $0 | ours, private | The only flow data with no doubt about origin | PC (EXPORT_ALL) | Repo docs; not re-counted here |
-| 4 | NinjaTrader Market Replay download | trades + Level 2, one day per download | about the last 90 days | $0 | personal use | NQ book for about 60 sessions. **Each day we wait, the oldest day is lost** | PC | Forum answers of its staff only |
+| 4 | NinjaTrader Market Replay download | trades + Level 2, one day per download | about the last 90 days | $0 | personal use | NQ book for about 60 sessions. **Each day we wait, the oldest day is lost** | PC | Search summary of its forum only, the thread itself did not show it: try it on the PC |
 | 5 | Databento, sign-up credit | every order, book, trades, straight from CME's feed | NQ since 2010-06, every order since 2017-05 | $0 for the first $125 (expires after 6 months), then per GB | states it pays the exchanges for distribution rights | About a year of one product's order book by its own example (14 months for ES; NQ is busier, so expect less) | O (account) | Pages opened, no sign-up |
 | 6 | Syncster, options flow per 5 minutes | call / put volume and premium split into at-ask / at-bid, thousands of tickers | QQQ 2014-06 to 2026-10 | $0 | as 1 | Do option buyers lead NQ? 12 years for k-options | C, after the lead's yes | Opened for QQQ: 251,724 rows. No SPX / NDX option bars. The daily version has no dates for QQQ: do not use it |
 | 7 | tickstream free sample | NQ trades with side (side is inferred, not from the exchange) | Feb + Mar 2025 | $0, no sign-up | "personal research and backtesting, no redistribution" | A second fresh NQ window, clear license | C | Opened: 22.9 M trades, volume 99.8% of ours, 45 of 46 days within 5% |
@@ -83,10 +83,10 @@ Hands: C = Claude alone, PC = the owner's PC, O = the owner must decide or sign 
 3. Every fill of our own bots with bid, ask and book at that moment: the only true record of our costs (PC, bot code: lead decides).
 4. ProShares assets each evening: expected leveraged-fund flow at the close (C).
 5. Binance QQQ perpetual over weekends against the Sunday 18:00 open (C; archive exists since April).
-6. Bybit BTC book, 200 levels: its public folder shows recent days, so copy it daily if the crypto lab needs a deep book (C).
-7. News calendar with forecast and actual, stamped when we saw it (C).
+6. News calendar with forecast and actual, stamped when we saw it (C).
 
 ## Not used, and why
+- Bybit's free BTC order book (200-500 levels, daily files 2023-01-18 to 2026-12-24) is there for the crypto lab if Binance depth is too thin.
 - Dukascopy index ticks: they open, but they are CFD, which CLAUDE.md bans.
 - Refused us (403), left alone: Cboe option chains, OCC, IEX history. Tardis limited us (429).
 - **My slip:** the first probe also requested cftc.gov and its data site, a FINRA file and a cmegroup page, which the brief puts off limits.
