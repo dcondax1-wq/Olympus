@@ -213,7 +213,7 @@ a.p-tile:active { opacity: .6; }
 .p-more summary { min-height: 44px; display: flex; align-items: center; color: var(--p-ink2); cursor: pointer; font-size: 14px; }
 
 .p-foot { color: var(--p-ink3); font-size: 13px; text-align: center; margin: 6px 0 0; }
-.p-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 6px 6px 6px 16px; min-height: 52px; border-radius: 14px; background: var(--p-card2); color: var(--p-ink); box-shadow: inset 0 0 0 1px var(--p-line2), 0 10px 30px rgba(0, 0, 0, .45); font-size: 14.5px; }
+.p-toast { position: fixed; width: max-content; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 6px 6px 6px 16px; min-height: 52px; border-radius: 14px; background: var(--p-card2); color: var(--p-ink); box-shadow: inset 0 0 0 1px var(--p-line2), 0 10px 30px rgba(0, 0, 0, .45); font-size: 14.5px; }
 .p-toast[hidden] { display: none; }
 .p-toast button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--p-acc); font-family: inherit; font-weight: 650; font-size: 15px; line-height: 1; cursor: pointer; }
 
