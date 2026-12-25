@@ -5,8 +5,8 @@ assume plus half a tick in London. The gap grows with size: 10 micros pay about 
 Stops are the larger leak: the typical stop fills 1 tick past its price, but the average is 1 to 4 ticks, because a few sudden jumps cost 40 to 100.
 In money, at the sizes in our 2026 trade lists: **LIT really costs about $100 to $140 a month more than its test says, ATLAS about $30 to $70** (forecast from one day, before any cost of sending late), roughly
 2-3% and 1-2% of what those tests made in 2026. **No entry type saves real money.** A limit order looked $6 to $26 a month cheaper on random entries, but
-the saving is not there on the MNQ day when we enter with the last bar, as our bots do, and on our own trades limits lost $224-383 a month (s-fills)
-because they miss the runners. **Keep market entries, stop-market stops and limit targets. Keep size small: under 5 micros costs hardly matter.**
+the saving is not there on the MNQ day when we enter with the last bar, as our bots do, and on ATLAS's own 2026 test trades limits lost $224-383 a month in Jan-Jun
+and tied at best in Jul-Dec (s-fills), because they miss the runners. **Keep market entries, stop-market stops and limit targets. Keep size small: under 5 micros costs hardly matter.**
 
 **How sure.** Two Mondays (NQ 2026-08-24, MNQ 2026-11-09). They show how the book works, not what every day costs. Spread, queue and size costs: good
 confidence for calm days like these. Average stop slippage: low confidence, because the ten worst triggers made about a third of the total. A CPI or Fed day will be worse.
@@ -67,6 +67,8 @@ MNQ day; "at once" = the book in the instant after the trigger, "5 ms" = five th
 | 1 micro, fastest 5% of minutes (46+ pts of range) | - | 9.3 | 4.9 | 68 |
 | 1 micro, all other minutes | - | 2.6 | 0.3 | 21 |
 
+- **Why d-nqbook says "95% of 1-lot stops fill within 1 tick":** it measures from the LAST TRADE before the fill, we measure from the STOP price. When price jumps 40 ticks through a stop, the last trade has
+  already jumped, so its number is a floor and leaves the jump out. Ours counts the jump, but reads the thinned book right after the trigger, so its high end may be too dear. Both agree on the typical small stop: about 1 tick.
 - A stop 1 tick beyond the 30-minute high or low (LIT's kind) paid about twice the average: 7.4 against 3.7 ticks (range 4.4 to 11.4). Our stops sit where the others sit.
 - **NQ day 09:30-10:00: 14 ticks a stop on average, 1 in 10 paid 50 or more** (1 mini). The MNQ day's same half hour: 3.5. That half hour is a lottery.
 - Real jumps went 15 to 25 points in one instant (09:30:20 on the NQ day). MNQ also paused for 5 seconds at 16:29: a stop cannot fill in a pause; ours filled 101 ticks past.
