@@ -141,7 +141,8 @@ def browser():
         pg.goto(base + page + ("" if (reduced or perf) else "?oly-tier=full"), wait_until="load", timeout=40000)   # a loaded test machine must not drop OlyPerf to lite
         if page == "nq/accounts.html":
             pg.evaluate(KIT_ON_ACCOUNTS)
-        pg.wait_for_function("() => window.OlyM3", timeout=20000)
+        # the NQ desk no longer loads this kit (t-trading 12-25: one effect on that page, half the freeze); its check below reads the cinema only
+        pg.wait_for_function("() => document.querySelector('.cine-tag')" if page == "nq/index.html" else "() => window.OlyM3", timeout=20000)
         pg.wait_for_timeout(wait)
         o = pg.evaluate(READ)
         if act:
