@@ -46,6 +46,7 @@ html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 .hs-tile[data-id="trading"] { grid-column: 1 / -1; aspect-ratio: 1.75; }
 .hs-tile video { opacity: 0; transition: opacity .4s linear; }
 .hs-tile video.is-on { opacity: 1; }
+.hs-tile:is([data-id="data"], [data-id="jarvis"])::before { inset: 34% 0 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.72) 42%, rgba(0,0,0,.9)); }
 .hs-tile b { font-size: 20px; }
 .hs-tile span { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 

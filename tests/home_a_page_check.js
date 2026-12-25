@@ -27,6 +27,9 @@ srv.listen(0, '127.0.0.1', async () => {
     say('c. seven tiles in order, each with one fact and a real page', a.tiles.map((t) => t[0]).join() === IDS.join() && a.tiles.every((t) => t[1] && !/undefined|NaN|null/.test(t[1]) && fs.existsSync(path.join(WEB, 'renaissance', t[2]))), a.tiles);
     say('c. every tap is 44 px or more', !a.taps.length, a.taps);
     const body = await p.evaluate(() => document.querySelector('.hs').innerText); say('c. the PC start file and phrase are never on the page; the kicker is a day, not a clock', !/START_BOT|phrase|\.bat/i.test(body) && /^\w{3}.\w{3}.\d{1,2}$/.test(await p.innerText('#wdate')), await p.innerText('#wdate'));
+    const ck = await p.evaluate(() => WALLET.clocksOf([{ nm: 'ATLAS 25K', hard: '2026-12-30' }], [{ name: 'ATLAS 25K', hard: '2026-12-28' }, { name: 'Rapid EOD 25K', hard: '2026-12-28' }, { name: 'rapid2', hard: '2026-12-29' }, { name: 'Zlarior 50K', hard: '2026-12-29' }, { name: 'Zlarior 25K #2', hard: '2026-12-20' }], '2026-12-25').map((c) => c.d + ' ' + c.n));
+    say('c. the 7-day clocks: accounts by last day, the PC post wins over the week file, a past day is not shown', ck.join() === '2026-12-28 1,2026-12-29 2,2026-12-30 1', ck);
+    say('c. nothing says a trade happens by itself', !/by itself|keep-alive (on|does)/i.test(body));
     const up = await p.locator('#haUpL .hs-row').count(); say('c. Coming up shows two or three rows, or is folded away', up >= 2 && up <= 3 || await p.evaluate(() => document.querySelector('#haUp').hidden), up);
     const v0 = await p.evaluate(vids); await p.evaluate(() => document.querySelector('#card-planner').scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500); const v1 = await p.evaluate(vids);
     say('c. one video at a time: the summit, then the tile in the middle', v0.join() === 'hs-home-a.mp4' && v1.length === 1 && /^hs-home-a-/.test(v1[0]), [v0, v1]);
