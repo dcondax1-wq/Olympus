@@ -41,8 +41,8 @@ def run_crypto(S):
                     lgb.train(p_, lgb.Dataset(X[q], (y[q] > 0).astype(int)), 300).save_model(f"{S}/frozen_{key}.txt"); fz[key] = dict(cols=C, sha256=hashlib.sha256(open(f"{S}/frozen_{key}.txt", "rb").read()).hexdigest())
     prim = max((k for k in res if "_PF_" in k), key=lambda k: res[k]["t"]); json.dump(dict(primary=prim, trained_to="2026-07-20", crypto_walk_forward=res, models=fz), open(f"{HERE}/frozen.json", "w"), indent=1); print("PRIMARY", prim)
 
-def run_nq(S):
-    out = f"{HERE}/nq_look.json"
+def run_nq(S, out=None):
+    out = out or f"{HERE}/nq_look.json"
     if os.path.exists(out): sys.exit("the one NQ look was already taken")
     fz = json.load(open(f"{HERE}/frozen.json")); b = pd.read_pickle(f"{S}/nq.pkl"); b = b[b.day <= "2026-11-26"].sort_values("t").reset_index(drop=True); o, h, l, c = (b[k].to_numpy(float) for k in "ohlc"); t = b.t.to_numpy()
     n = len(b); i = np.arange(n); et = pd.to_datetime(b.t, unit="s", utc=True).dt.tz_convert("America/New_York"); mm = (et.dt.hour * 60 + et.dt.minute).to_numpy(); ses = (et + pd.Timedelta(hours=6)).dt.date.astype(str).to_numpy()
