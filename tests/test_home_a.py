@@ -1,4 +1,4 @@
-"""HOME A 'SUMMIT' (owner 2026-12-25, the home-screen wave: three new Homes, he picks one): renaissance/home-a.html + home-a.css / .js.
+"""HOME = THE MOUNTAIN (owner 2026-12-25 "Put Mountain live", his pick of four): renaissance/home.html + home-a.css / .js.
 
     python -X utf8 -m tests.test_home_a            (--static: no browser)
 a. static: the hooks other code binds to, the pictures' sizes, only links to pages that exist, the first picture is preloaded
@@ -34,7 +34,7 @@ def text(p):
 
 
 def static():
-    h, js = text("home-a.html"), text("home-a.js")
+    h, js = text("home.html"), text("home-a.js")
     miss = [i for i in ("wname", "wdate", "wnow", "wfind", "wres", "wchart", "wstack", "wall", "walln", "pfcard", "pfcLine", "pfcSpark", "pfcTrack", "forge") if f'id="{i}"' not in h]
     check("a. every hook of the old Home is on the page (name, date, next thing, find, chart, tiles, every page, Spider Picks, the film)", not miss and "data-botlight" in h, miss)
     refs = {r.split("#")[0].split("?")[0] for r in re.findall(r"(?:href|src)[=:] ?[\"']([^\"'#:$]+\.(?:html|css|js|webp)[^\"']*)", h + js)}

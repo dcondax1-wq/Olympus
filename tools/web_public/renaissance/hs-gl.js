@@ -6,7 +6,7 @@
  *                              after 6 quiet seconds it draws 30 times a second (battery). No WebGL2 or a lost context: S = null / opts.lost(),
  *                              and the page keeps its still picture.
  *   S = { G, state, frames, poke(), redraw(), hold(on), destroy() }
- * Used by: home-d.js (glass doors), jarvis-mind.js (JARVIS), ../agency/melt.js (before and after). Tests: tests/test_hearts.cjs. */
+ * Used by: jarvis-mind.js (JARVIS), ../agency/melt.js (before and after). Tests: tests/test_hearts.cjs. */
 const V = {
   sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
   dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],

@@ -14,7 +14,7 @@
  *   const h = mountCore(hostEl, { facts: el });   h.setState('idle'|'listening'|'thinking'|'speaking'), h.setLevel(0..1), h.hear(), h.word(),
  *   h.setData(dataOf(renModel)), h.destroy(), h.frames (frames drawn: tests read it), h.motion ('on' | 'off')
  * Test: tests/test_jarvis_core_live.cjs. */
-import { dataOf } from './hud.js?v=10';
+import { dataOf } from './hud.js?v=11';
 export { dataOf };
 
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';

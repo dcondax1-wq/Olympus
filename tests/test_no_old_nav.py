@@ -105,12 +105,12 @@ for rel in scan:
 check(f"a. no address in the current pages and More's modules ({len(scan)} files) leads into an old screen (also links built on a tap or from data)",
       not bad, bad[:10])
 
-wallet = read("renaissance/wallet.js")   # 12-19: Home = the Wallet (wallet.js; the five-card home5.js retired)
+homejs = read("renaissance/home-a.js")   # 12-25: Home = the Mountain (before: the Wallet, 12-19)
 rooms_js = read("renaissance/rooms.js")
 check("a. Home's JARVIS card ('Open JARVIS') and the JARVIS area of the one map (rooms.js) open the new JARVIS page (more.html)",
-      re.search(r"jarvis:\s*\{[^}]*href:\s*'more\.html'", wallet) is not None
+      re.search(r"jarvis:\s*\{[^}]*href:\s*'more\.html'", homejs) is not None
       and re.search(r'"id":\s*"jarvis"[^\]]*?"items":\s*\[\s*\{[^}]*"href":\s*"more\.html"', rooms_js) is not None,
-      re.findall(r"jarvis:\s*\{[^}]*", wallet)[:1])
+      re.findall(r"jarvis:\s*\{[^}]*", homejs)[:1])
 
 ans = read("jarvis/answers.js")
 pages = dict(re.findall(r"(\w+):\s*\['([^']*)'", ans.split("const PAGES", 1)[1].split("};", 1)[0])) if "const PAGES" in ans else {}

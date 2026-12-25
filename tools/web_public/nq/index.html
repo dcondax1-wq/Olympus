@@ -353,7 +353,7 @@ html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizin
 <script type="module" src="nqchartfeed.js?v=m3d2"></script>
 <script>/* 12-25: ONE effect on this page, the cinema (its first screen). The other 3D / motion layers are gone: they froze a phone for 0.9 s. The zoom chart loads when its fold opens. */
 document.getElementById('zoomMore').addEventListener('toggle', function () { if (!this.open || window.OLYMPUS_FX10) return; var s = document.createElement('script'); s.src = '../olympus/fx10.js?v=1'; s.setAttribute('data-v', 'p1'); s.setAttribute('data-fx', 'chartzoom'); s.setAttribute('data-page', 'nq'); document.body.appendChild(s); });</script>
-<script>addEventListener('load',function(){import('./nqrest.js?v=2').catch(function(){})})</script><!-- the desk at rest: market shut, bots paused, PC off on purpose -->
+<script>addEventListener('load',function(){import('./nqrest.js?v=3').catch(function(){})})</script><!-- the desk at rest: market shut, bots paused, PC off on purpose -->
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q11" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=6" data-near="#landCard" data-skip="lite" data-event="nqland" defer></script>

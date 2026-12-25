@@ -1,5 +1,4 @@
-// The owner's four hearts (12-25) in a real browser:   node tests/test_hearts.cjs   (~50 s, software drawing, pages side by side)
-//   3 doors   renaissance/home-d.*         it draws; a tap on a door walks to it; a second tap opens its page; every word and number is home-b's
+// The owner's hearts (12-25; the doors were a Home he did not pick, kept on branch night-1225-hearts) in a real browser:   node tests/test_hearts.cjs   (~50 s, software drawing, pages side by side)
 //   11 + 12   renaissance/jarvis-mind.js   asked: he thinks; the file is named; the figure forms; close = the rings again; the answer never waits
 //   18 melt   agency/melt.*                the name and trade on both pictures, the finger, "Show them", their own picture, nothing sent
 //   all       no 3D (no WebGL2) = the still pictures and everything still works; Reduce Motion = one picture; no sideways scroll; 44 px taps
@@ -22,18 +21,6 @@ let ok = 0, bad = 0; const check = (n, c, x) => { c ? ok++ : bad++; console.log(
   const until = (p, f, a, ms) => p.waitForFunction(f, a, { timeout: ms || 40000 }).then(() => true, () => false), wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   const words = (p) => p.evaluate(() => [...document.querySelectorAll('.wb-world')].map((w) => w.querySelector('.wb-low').innerText.replace(/\s+/g, ' ')));
 
-  const doors = async () => {
-    const p = await open('renaissance/home-d.html?noforge=1'); check('3. the hall draws', await until(p, () => window.HALL && HALL.stage && HALL.stage.frames > 40 && document.documentElement.classList.contains('wd-on')), p.errs);
-    await p.waitForTimeout(2600); const h = await p.evaluate(() => HALL.scene.hit.map((x) => ({ ...x }))); check('3. seven doors, all inside the picture', h.length === 7 && h.every((d) => d.x1 > 0 && d.x0 < 1 && d.y0 > 0 && d.y1 < 1), h);
-    const d = h[0]; await p.touchscreen.tap((d.x0 + d.x1) / 2 * 402, (d.y0 + d.y1) / 2 * 874); check('3. a tap on a door walks to it, no page opens', await until(p, (id) => WORLDS.at() === id, d.id, 6000) && /home-d/.test(p.url()), [d.id, p.url()]);
-    await p.waitForTimeout(1200); check('3. no sideways scroll, no script error', (await wide(p)) <= 0 && !p.errs.length, p.errs);
-    await p.touchscreen.tap(201, 260); check('3. a second tap goes through the glass to its page', await until(p, () => !/home-d/.test(location.pathname), null, 9000), p.url()); await p.context().close();
-  };
-  const same = async () => {
-    const [a, b] = await Promise.all([open('renaissance/home-b.html?noforge=1'), open('renaissance/home-d.html?noforge=1', { flat: true })]); await Promise.all([a, b].map((p) => p.waitForTimeout(4500))); const A = await words(a), B = await words(b);
-    check('3. every word and number is the one of the Worlds home', A.length === 8 && JSON.stringify(A) === JSON.stringify(B), [A, B]);
-    const f = await b.evaluate(() => ({ on: document.documentElement.classList.contains('wd-on'), pic: getComputedStyle(document.querySelector('.wb-pic')).opacity })); check('3. no 3D on the phone: the still pictures stay', !f.on && f.pic === '1' && !b.errs.length, [f, b.errs]); await a.context().close(); await b.context().close();
-  };
   const ask = (p, q) => p.evaluate((x) => { document.getElementById('q').value = x; document.getElementById('ask').requestSubmit(); }, q);
   const T0 = new Date('2026-12-25T14:00:00Z'), smart = (p) => until(p, () => document.getElementById('ans').dataset.ready === '1' && window.JARVIS_SMART && JARVIS_SMART.status().brain === 'brain', null, 60000);
   const mind = async () => {
@@ -67,6 +54,6 @@ let ok = 0, bad = 0; const check = (n, c, x) => { c ? ok++ : bad++; console.log(
     const v = await f.evaluate(() => { const e = document.getElementById('rng'); e.value = 20; e.dispatchEvent(new Event('input')); return { x: document.getElementById('melt').style.getPropertyValue('--x'), w: document.getElementById('cB').width, note: document.getElementById('note').textContent, over: document.documentElement.scrollWidth - innerWidth }; }); check('18. no 3D: the same two pictures, flat; a shop with a site is told the old one is a sample', v.x === '20%' && v.w === 760 && /sample/.test(v.note) && v.over <= 0 && !f.errs.length, [v, f.errs]);
     const c = await a.evaluate(() => !!document.querySelector('.ab-shows a[href="../agency/melt.html"]')); check('18. the Agency page opens it', c); await f.context().close(); await a.context().close();
   };
-  const t = Date.now(); await Promise.all([doors(), mind(), melt()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack)))); await Promise.all([same(), mindless()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack))));
+  const t = Date.now(); await Promise.all([mind(), melt()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack)))); await Promise.all([mindless()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack))));
   console.log(`${ok}/${ok + bad} passed in ${Math.round((Date.now() - t) / 1000)} s`); await br.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

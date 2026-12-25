@@ -34,12 +34,12 @@ ORDER = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"] 
 NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
 FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html", "personal": "personal.html"}
 NOT_PAGES = {"home.html", "index.html", "_tabbar.html",   # Home itself (the 6 cards), the app's redirect, a shared snippet
-             "home-a.html", "home-b.html", "home-c.html",   # home wave 12-25: three versions of Home, previews until the owner picks one
              "personal_google_dev.html"}   # the Google sign-in test bench (tests/test_personal_google.py), not a page he opens
 # Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
 KNOWN_DETAIL = {
     # Add "renaissance/x.html": "why" here when a page is only ever opened from its parent (the parent must link to it).
     "renaissance/google-setup.html": "the Google setup guide: opened from the Personal page's Google card ('Setup guide', personal_google.js)",
+    "agency/melt.html": "their old site melts into the new one: opened from the Agency tab, shown to a client on the phone",
     "agency/demos/roofer/index.html": "a demo shop site: opened from the Agency tab's pictures and from Demo sites",
     "agency/demos/detailer/index.html": "a demo shop site, same as above",
     "agency/demos/restaurant/index.html": "a demo shop site, same as above",

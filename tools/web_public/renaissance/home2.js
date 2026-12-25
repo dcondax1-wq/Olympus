@@ -8,7 +8,7 @@ import * as F from './fincore.js?v=1';
 import * as A from './actcore.js?v=4';
 import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=3';
 import * as TOP from './home8.js?v=7';
-import { marketOf, SHUT, HALTS } from './nqline.js?v=2';   // the CME closed days + early closes, the same list Trading reads
+import { marketOf, SHUT, HALTS } from './nqline.js?v=3';   // the CME closed days + early closes, the same list Trading reads
 
 C.out = '#8f97a3';   /* the gray look (owner 2026-12-10): business costs in cool gray beside the emerald money in (this page only) */
 const $ = (id) => document.getElementById(id);

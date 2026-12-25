@@ -43,7 +43,6 @@ ALLOW = {
 for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "money-hud.css", "night.html"):   # night.html: the JARVIS tab's Night report
     ALLOW[("renaissance/" + _f, "purple")] = "Neon purple lines / glow / accent on black (owner's 2026-12-17 pick)"
 ALLOW[("renaissance/home5.css", "purple")] = "RETIRED 12-19 (nothing loads it; kept until the file goes): the 5-card Home (owner 2026-12-17 night: 'a home page with like 5 cards'): Neon purple lines / accent only; cards black / white"
-ALLOW[("renaissance/wallet.css", "purple")] = "the Wallet Home (owner 2026-12-19: Apple Wallet cards): Money card neon purple + the purple focus / theme line; page black, cards deep on black"
 ALLOW[("renaissance/portfolio.css", "purple")] = "the Portfolio page (owner 2026-12-21): neon purple lines / glow / accent on black cards (white in light mode)"
 ALLOW[("renaissance/pfcard.css", "purple")] = "Home's Portfolio card (owner 2026-12-21): the wallet's card design in the Home / money neon purple"
 SURFACE_TOKEN = re.compile(r"--(bg|page|surface|card|s1|pz-card)", re.I)

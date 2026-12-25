@@ -1,4 +1,4 @@
-/* HOME A 'SUMMIT' (home-a.html): only what the kit (hs.css) does not have. Tokens, type, rows, tiles and buttons are the kit's. */
+/* HOME = THE MOUNTAIN (home.html): only what the kit (hs.css) does not have. Tokens, type, rows, tiles and buttons are the kit's. */
 html[data-hs="home"] body { margin: 0; }
 html[data-hs="home"] .hs :is(ul, li) { list-style: none; margin: 0; padding: 0; }
 .ha-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -13,11 +13,12 @@ html[data-hs="home"][data-hs] .hs-hero::after, html[data-hs="home"][data-scheme=
 /* the film's own lettering, small */
 .hs-top h1.ha-name { font: 400 15px/1 var(--hs-disp); letter-spacing: .36em; }
 .hs-say .hs-line { max-width: 12em; }
-/* film -> page (home-a.js handOver): black, the light comes back, the word glides up to its place, then the sentence */
+/* film -> page (home-a.js handOver): the same mountain in the same place; the word glides up to its place, then the sentence */
 .hs-view[data-film] { transition: transform .8s var(--hs-ease), opacity .6s linear; }
 .hs-say, .hs > :not(.hs-hero) { transition: opacity .45s linear, transform .6s var(--hs-ease); }
 .hs .hs-next:active { transition: transform .16s var(--hs-ease); }
-html.ha-dark .hs-view, html.ha-word .ha-name { opacity: 0; }
+html.ha-hold .hs-view[data-film] { transform: none; }   /* the page's mountain stays exactly under the film's until the film is gone, then both word and mountain rise */
+html.ha-word .ha-name { opacity: 0; }
 html.ha-rest .hs-say, html.ha-rest .hs > :not(.hs-hero) { opacity: 0; transform: translateY(28px); transition: none; }
 .ha-fly { position: fixed; left: 0; top: 0; z-index: 5; margin: 0; white-space: nowrap; color: #F5F7FB; font: 300 40px/1 var(--hs-disp); letter-spacing: .4em; transform-origin: 0 0; pointer-events: none; }
 

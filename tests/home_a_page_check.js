@@ -15,7 +15,7 @@ const audit = () => {
 };
 const vids = () => [...document.querySelectorAll('video')].filter((v) => !v.paused && v.readyState > 1).map((v) => v.currentSrc.split('/').pop().split('?')[0]);
 srv.listen(0, '127.0.0.1', async () => {
-  const url = `http://127.0.0.1:${srv.address().port}/renaissance/home-a.html`, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
+  const url = `http://127.0.0.1:${srv.address().port}/renaissance/home.html`, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const page = async (w = 402, theme = 'dark', k = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: 874 }, hasTouch: true, serviceWorkers: 'block', timezoneId: 'America/New_York', ...k });
     await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await c.addInitScript((t) => { try { localStorage.setItem('ren.theme', t); } catch (e) { /* */ } }, theme);

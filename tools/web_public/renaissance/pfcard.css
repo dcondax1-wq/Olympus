@@ -1,5 +1,5 @@
 /* HOME extras (owner 2026-12-21): the Chart button beside 'Find anything' (THE one chart = nq/terminal.html, the Quant Terminal) and
-   the Portfolio card above the wallet (pfcard.js reads nq/hubs/portfolio.json). Same card language as the wallet (wallet.css): deep
+   the Portfolio card above the wallet (pfcard.js reads nq/hubs/portfolio.json). Same card language as the wallet (the old Home): deep
    card on black, a thin glowing edge, Inter; Spider Picks wears the Home / money neon purple, the Chart button the trading ice blue.
    Light mode (theme.js html[data-scheme="light"]): the card stays deep like the wallet's cards. No gold. Transform / opacity only. */
 /* room for the card without pushing the wallet off one 402x874 screen: the date under the name, a 58 px peek (strips stay >= 56) */

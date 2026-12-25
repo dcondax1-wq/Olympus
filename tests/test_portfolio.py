@@ -7,7 +7,7 @@ a. builder selftest (offline fixture): schema, picks with buy zone / stop / targ
    no $, no Yahoo, thin / disagreeing spiders never make a pick, the ledger kept across nights, no inputs = no invented picks.
 b. the published file: Spider Picks, the risk line, no $ / Yahoo / private words, not the sample book; no bulk price series in git.
 c. pages: portfolio.html (theme.js first, slot, honesty line, portfolio.js, no innerHTML), Home has the Chart button to nq/terminal.html
-   and the Portfolio card (pfcard.js, honesty line) above the wallet; rooms.js has Portfolio (Money) and NQ chart -> nq/terminal.html;
+   and the Portfolio card (pfcard.js, honesty line) on Home; rooms.js has Portfolio (Money) and NQ chart -> nq/terminal.html;
    the nightly runs portfolio.py; no Yahoo in any of the new files.
 """
 from __future__ import annotations
@@ -53,9 +53,9 @@ def main():
           and "Picks can lose money \u00b7 every pick has a stop" in h and "not advice" not in h
           and 'src="portfolio.js' in h and "serif" not in rd("tools/web_public/renaissance/portfolio.css").replace("sans-serif", "").replace("no serif", ""))
     check("c. portfolio.js / pfcard.js: text as text (no innerHTML), only local data", "innerHTML" not in js + pc and not re.search(r"https?://", (js + pc).replace("http://www.w3.org/2000/svg", "")))
-    check("c. Home: the Chart button -> ../nq/terminal.html beside Find anything; the Spider Picks card -> portfolio.html with the risk line, above the wallet",
-          'class="w-chart"' in home and 'href="../nq/terminal.html"' in home and 'id="pfcard" href="portfolio.html"' in home
-          and "Picks can lose money \u00b7 every pick has a stop" in home and ">Spider Picks<" in home and home.find('id="pfcard"') < home.find('id="wstack"') and 'src="pfcard.js' in home and 'href="pfcard.css' in home)
+    check("c. Home: the Chart button -> ../nq/terminal.html beside Find anything; the Spider Picks card -> portfolio.html with the risk line",
+          'id="wchart" href="../nq/terminal.html"' in home and 'id="pfcard" href="portfolio.html"' in home
+          and "Picks can lose money. Every pick has a stop." in home and ">Spider Picks<" in home and 'src="pfcard.js' in home)
     rooms = rd("tools/web_public/renaissance/rooms.js")
     check("c. rooms.js: Spider Picks in Money, NQ chart -> ../nq/terminal.html (one chart entry)", '"href": "portfolio.html"' in rooms and '"t": "NQ chart", "d": "The one chart' in rooms and "index.html#chartCard" not in rooms)
     tr = rd("tools/web_public/renaissance/trading.html")

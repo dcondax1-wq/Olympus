@@ -42,7 +42,7 @@ def static() -> None:
     check("a. tools/web_public/pc_off.json days == research/livegap/pc_off.json days (add a day to both, only on the owner's word)",
           sorted(map(str, site.get("days", []))) == sorted(map(str, src.get("days", []))), (site.get("days"), src.get("days")))
     check("a. the site copy holds only v / about / days (nothing private)", set(site) <= {"v", "about", "days"}, sorted(site))
-    home, act, tw, bl, live = (read(os.path.join(REN, f)) for f in ("wallet.js", "actcore.js", "twowords.js", "botlight.js", "ren-live.js"))   # Home = the Wallet (12-19)
+    home, act, tw, bl, live = (read(os.path.join(REN, f)) for f in ("home-a.js", "actcore.js", "twowords.js", "botlight.js", "ren-live.js"))   # Home = the Mountain (12-25)
     check("a. Home: no red dot on a planned day (dotLevel 'none')", "return M.pc.planned ? 'none' :" in home)
     check("a. activity: no 'problem' item for a planned day", "m.pc.state === 'down' && !m.pc.planned" in act)
     check("a. trading words: a planned-day line", "pc.state === 'down' && pc.planned" in tw)

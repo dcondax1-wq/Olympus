@@ -8,7 +8,7 @@ calendar, which can go into planner as well, my main stuff, my Gmail, passwords,
 a. static (PRIVACY: a public site): no outside address anywhere in the page, its CSS or JS except the deep-link tiles (DEFAULT_TILES);
    no fetch / XHR / beacon / socket; no innerHTML / insertAdjacentHTML / document.write; storage only 'ren.personal.*' + the planner's
    own keys; PBKDF2 >= 200k iterations -> AES-GCM with random salt + iv; passwords never stored (only the passcode lock fields);
-   Home: wallet.js has the 'personal' card (i-personal icon in home.html), rooms.js has the Personal room; the Google slot is optional.
+   Home: home-a.js has the 'personal' place, rooms.js has the Personal room; the Google slot is optional.
 b. browser 402x874: 0 errors, no off-origin request; a one-day shift tomorrow 9-5 -> next-shift text right + in the planner's storage
    (cal 'work', id 'pws...'), the planner's own event and tasks untouched, ren.planner.backup taken first, plancore's normState keeps it;
    edit -> the planner event follows; remove -> gone, his event stays; a note with markup stays text; backup download -> erase ->
@@ -73,10 +73,8 @@ def static():
           "PLAN_BACKUP" in js and "MARK = 'pws'" in js and "startsWith(MARK)" in js and "could not be read, so it was left alone" in js)
     check("a. the glass: his numbers are drawn live over a picture that holds none (still + loop + light, own files, under 0.3 / 3.5 MB)", all(x in js for x in ("hs-personal-full.webp", "hs-personal-light.webp", "hs-personal-full.mp4"))
           and all(os.path.getsize(os.path.join(REN, "assets", n)) < m for n, m in (("hs-personal-full.webp", 250e3), ("hs-personal-light.webp", 300e3), ("hs-personal-full.mp4", 3.5e6))))
-    w, home, rooms = rd("wallet.js"), rd("home.html"), rd("rooms.js")
-    check("a. Home: the 7th card 'personal' (wallet.js IDS + META -> personal.html, i-personal icon in home.html, seven cards in the description)",
-          "'agency', 'personal']" in w and "personal: { name: 'Personal', icon: 'i-personal', href: 'personal.html' }" in w
-          and 'id="i-personal"' in home and "seven cards" in home)
+    w, rooms = rd("home-a.js"), rd("rooms.js")
+    check("a. Home: the 7th place 'personal' (home-a.js IDS + META -> personal.html)", "'agency', 'personal']" in w and re.search(r"personal: \{ name: 'Personal'[^}]*href: 'personal\.html'", w) is not None)
     check("a. rooms.js: the Personal room, opening on personal.html", '"id": "personal", "name": "Personal"' in rooms and '"href": "personal.html"' in rooms)
 
 

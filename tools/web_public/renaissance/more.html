@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
-<link rel="stylesheet" href="hs.css?v=1">
+<link rel="stylesheet" href="hs.css?v=4">
 <link rel="stylesheet" href="jarvis-home.css?v=1"><!-- this page's own rules (home wave 12-25) -->
 <link rel="preload" as="image" href="assets/hs-jarvis-still.webp?v=1" fetchpriority="high">
 </head>
@@ -134,7 +134,7 @@
 </nav>
 <script src="names.js"></script>
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="../jarvis/answers.js?v=15"></script>
+<script type="module" src="../jarvis/answers.js?v=16"></script>
 <script src="hs.js?v=1"></script>
 <script type="module" src="jarvis-home.js?v=1"></script><!-- the rings (jarvis-rings.js), "Brief me" and the three questions (jarvis-brief.js) -->
 <script type="module" src="jarvis-mind.js?v=1"></script><!-- watch him think, the answer takes shape (hs-gl.js, jarvis-figure.js) -->
@@ -252,7 +252,7 @@
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=13").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=14").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */

@@ -290,7 +290,7 @@ def browser():
                       d["pipe"] == money(pipe["if_all_sign"]["first_year"]) and d["collected"] == money(doc["money"]["collected"]) and d["stages"] == 8
                       and d["queue"] == min(3, len(q)) and d["top"] == min(3, len(doc["top"])) and d["offers"] == len(doc["offers"]) and d["steps"] == len(doc["first_dollar"])
                       and d["hidden"] == 0 and (d["status"].startswith("Updated") or d["status"].startswith("Last run")), d)
-                check(f"c. {w}px: the home-screen kit's light page (white, no serif)", d["bg"] == "rgb(255, 255, 255)" and "Inter" in d["font"] and "serif," not in d["font"].replace("sans-serif", ""), d)
+                check(f"c. {w}px: the home-screen kit's dark page (black by default since 12-25, no serif)", d["bg"] == "rgb(0, 0, 0)" and "Inter" in d["font"] and "serif," not in d["font"].replace("sans-serif", ""), d)
                 p.evaluate("document.querySelectorAll('details').forEach((x) => { x.open = true; })")      # the folded parts too
                 p.wait_for_timeout(600)                     # the folds' own 0.2 s arrows have settled: nothing may loop
                 n = p.evaluate(ANIMS)

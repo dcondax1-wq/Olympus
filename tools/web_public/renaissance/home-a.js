@@ -1,4 +1,4 @@
-/* HOME A 'SUMMIT' (home-a.html, home-screen wave 12-25). The data code is the wallet's own (wallet.js: nowLine, bandOf, the planner / personal
+/* HOME = THE MOUNTAIN (home.html, the owner's pick of four, 12-25). The data code is the old wallet Home's own ( nowLine, bandOf, the planner / personal
  * readers), so both Homes say the same numbers; new here: the sentence over the summit (sayLine), the film -> page hand-over, the seven living
  * tiles (one video at a time), 'Since you last looked' and the folds with every page of rooms.js.
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
@@ -22,7 +22,7 @@ const usd0 = (x, sign) => usd(num(x) == null ? null : Math.round(x), sign);
 const REN = () => W.REN || {};
 const priorities = () => { try { return M && REN().priorities ? REN().priorities(M) : []; } catch (e) { return []; } };
 
-/*NOW: pure, no page; tests/test_home_now.py runs this block in node. It never says to arm, start or place anything. */
+/*NOW: pure, no page; tests/test_home_a.py runs this block in node. It never says to arm, start or place anything. */
 const $0 = (v) => '$' + Math.round(v).toLocaleString('en-US');
 const fed = (t) => String(t).replace(/\bFOMC\b/g, 'Fed');   /* the word he knows */
 const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -60,7 +60,7 @@ function nowLine(m, tasks, bot, by) {
   return { t: 'Nothing needs you right now', s: next, href: a.paused ? 'trading.html' : at ? 'mffu.html' : 'planner.html#daily', area: '', tone: 'calm' };
 }
 
-/* the same list wallet.js counts: open, on for today or late; late first, then priority */
+/* the same list the planner counts: open, on for today or late; late first, then priority */
 function todayTasks(raw, day) {
   if (!Array.isArray(raw)) return [];
   return raw.filter((x) => x && x.text && !x.done && x.status !== 'someday' && x.status !== 'waiting' && x.status !== 'inbox' && (x.due ? x.due <= day : x.status == null || x.status === 'today' || x.top === day))
@@ -331,23 +331,25 @@ function pictures() {
   W.addEventListener('scroll', soon, { passive: true }); D.addEventListener('visibilitychange', soon);
 }
 
-/* ------------------------------------------------------------------ film -> page. The film ends in black on the word OLYMPUS; the page starts there:
-   the same mountain comes back, the word stands where the film wrote it, glides up and is the page's name; then the sentence. */
+/* ------------------------------------------------------------------ film -> page */
+/* The film's last picture and the page's first are the same mountain in the same place, so the cover just melts: the word waits under the
+   film's own word, then glides up and becomes the page's name; the sentence and the page come up behind it. */
 function handOver() {
   let was = false;
-  const start = () => { H.classList.add('ha-dark', 'ha-word', 'ha-rest'); };
+  const clear = () => H.classList.remove('ha-word', 'ha-rest', 'ha-hold');
   const land = () => {
     const h1 = $('#wname'), r = h1.getBoundingClientRect(), w = el('p', 'ha-fly', 'OLYMPUS'); w.setAttribute('aria-hidden', 'true'); D.body.appendChild(w);
-    const done = () => { w.remove(); H.classList.remove('ha-word', 'ha-dark', 'ha-rest'); };
+    const done = () => { w.remove(); clear(); };
     if (W.scrollY > 40 || !w.animate) { done(); return; }
     const one = w.getBoundingClientRect().width, size = 40 * (W.innerWidth * .735 + 0) / (one - 16); w.style.fontSize = size + 'px';
     const g = w.getBoundingClientRect(), ls = size * .4, x = (W.innerWidth - (g.width - ls)) / 2, y = W.innerHeight * .742 - g.height / 2, k = (r.width - 5.4) / (g.width - ls);
     const from = `translate(${x}px, ${y}px)`, to = `translate(${r.left}px, ${r.top + r.height / 2 - g.height * k / 2}px) scale(${k})`;
-    H.classList.remove('ha-dark'); setTimeout(() => H.classList.remove('ha-rest'), 760);   /* the word is on its way: the sentence and the page come up under it */
-    const A = w.animate([{ transform: from, opacity: 0 }, { transform: from, opacity: 1, offset: .32, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: to, opacity: 1 }], { duration: 1150, fill: 'both' });
-    A.onfinish = done; A.oncancel = done; setTimeout(done, 1600);
+    setTimeout(() => H.classList.remove('ha-hold'), 430);   /* the film has melted away: the mountain rises with the word */
+    setTimeout(() => H.classList.remove('ha-rest'), 900);   /* the word is on its way: the sentence and the page come up under it */
+    const A = w.animate([{ transform: from }, { transform: from, offset: .31, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: to }], { duration: 1400, fill: 'both' });
+    A.onfinish = done; A.oncancel = done; setTimeout(done, 1800);
   };
-  const look = () => { const on = H.classList.contains('forge-on'); if (on && !was) start(); if (!on && was) { if (RM()) H.classList.remove('ha-dark', 'ha-word', 'ha-rest'); else setTimeout(land, 180); } was = on; };
+  const look = () => { const on = H.classList.contains('forge-on'); if (on && !was) H.classList.add('ha-word', 'ha-rest', 'ha-hold'); if (!on && was) { if (RM()) clear(); else land(); } was = on; };
   look(); new MutationObserver(look).observe(H, { attributes: true, attributeFilter: ['class'] });
 }
 
@@ -365,7 +367,7 @@ function search() {
 find.addEventListener('input', search);
 find.addEventListener('keydown', (e) => { if (e.key === 'Escape') { find.value = ''; search(); } if (e.key === 'Enter') { const a = $('a', res); if (a) { e.preventDefault(); location.href = a.href; } } });
 
-/* ------------------------------------------------------------------ home-a.html#data = Data's pages, open */
+/* ------------------------------------------------------------------ home.html#data = Data's pages, open */
 const fromHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return FOLDS[h] ? h : null; };
 function open(id, quiet) { const d = FOLDS[id]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); }
 const state = () => IDS.find((id) => FOLDS[id] && FOLDS[id].open) || null;

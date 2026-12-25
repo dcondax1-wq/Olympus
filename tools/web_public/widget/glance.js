@@ -80,7 +80,7 @@
 
   // the PC is quiet (off by choice, paused): its last report on the Board, through JARVIS's own reader (../jarvis/now.js), with its date
   async function report() {
-    const n = await (await import('../jarvis/now.js?v=1')).createNow({ live: () => null }).night();
+    const n = await (await import('../jarvis/now.js?v=2')).createNow({ live: () => null }).night();
     if (!n.rows.length) return null;
     return { src: 'REPORT', stale: true, rest: n.off, t: Math.max(...n.rows.map((r) => r.t || 0)) || null, today: null, asOf: n.asOf,
       pc: { label: n.off ? 'PC off (your choice)' : 'PC quiet', level: n.off ? 'rest' : 'warn', model: [n.offText, n.pauseText].filter(Boolean).join(' ') },

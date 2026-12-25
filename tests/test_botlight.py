@@ -436,6 +436,7 @@ def browser():
                       and AK.no_sideways(p), (r, errs[:3]))
                 ctx.close()
             ctx, p, errs = page(br, theme="light")
+            p.add_init_script("try { localStorage.setItem('ren.theme', 'light'); } catch (e) {}")   # 12-25: the planner opens dark, like its approved picture
             p.goto(f"{origin}/renaissance/planner.html", wait_until="load")
             r = wait_lvl(p, "ok")
             light = p.evaluate("document.documentElement.getAttribute('data-theme')")

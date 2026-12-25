@@ -55,7 +55,7 @@ LANES = [
     (r"^renaissance/(bots|botlight)|^nq/(brains|live|alerts|pchealth)|^pc/|^kalshi/", "t-bots"),
     (r"^nq/(terminal|flow3d|replay|trainer|tqcore)", "t-terminal"),
     (r"^renaissance/(mffu|galaxy|hq)|^nq/(accounts|payouts|week|acctcore)|^journal/|^research/", "t-accounts"),
-    (r"^renaissance/(money|fincore|wallet|portfolio|pfcard)|^ledger/|^business/", "t-money"),
+    (r"^renaissance/(money|fincore|portfolio|pfcard)|^ledger/|^business/", "t-money"),
     (r"^renaissance/(data|graph|brainview|kgraph)|^nq/(market|orderflow)", "t-dataroom"),
     (r"^renaissance/(more|night)|^jarvis/|^widget/", "t-jarvis"),
     (r"^renaissance/(planner|wc|plan)", "t-planner"), (r"^renaissance/(agency|modern)|^agency/", "t-agency"),

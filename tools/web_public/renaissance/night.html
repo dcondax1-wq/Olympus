@@ -154,7 +154,7 @@ code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;wor
 </main>
 <script src="botlight.js?v=12" defer></script>
 <script type="module">/* tonight, from the same files JARVIS answers from; text only (textContent) */
-import { createNow } from '../jarvis/now.js?v=1';
+import { createNow } from '../jarvis/now.js?v=2';
 const $ = (id) => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 async function draw() {
   const n = await createNow().night(), any = n.rows.length || n.dates.length;

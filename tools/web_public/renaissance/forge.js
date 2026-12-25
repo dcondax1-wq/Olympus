@@ -36,6 +36,9 @@
    network play, also a skipped one, never while it plays; the worker leaves these files alone): the next open starts at once.
    Video refused (Low Power Mode): the film's last 6.7 s (the drop and the summit) as an animated image; his first touch then starts the real film, with its
    sound, where the image is (a touch may start a video in Low Power Mode). Slow line and no saved copy: 6 s to start, else Home.
+   FILM -> PAGE (12-25, Home = the Mountain): Home's top picture is the film's own summit, same size, same place. The pictures end at END_S
+   (20.8 s) and the cover melts into the page by 21.3 s, before the file itself goes black, so the mountain never goes dark; the animated copy
+   (the film from ANIM_AT on) stops at the same picture. The song plays on to its own end.
    NO LIGHT EDGES (owner 12-18 PM: "glitchy sometimes with white bars on the top or bottom"): while it plays the page behind is black, the
    cover reaches past the screen's edges, the light-mode strip under the clock stays off (theme.js) and the phone's bar colour is black;
    the film fills every phone (no letterbox). Never with Reduce Motion, inside a frame or under automation; ?intro=1 plays it now, ?intro=0 never, ?reel=0 = the opening film
@@ -48,7 +51,7 @@
     'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3', 'assets/olympus-intro.mp4?v=4',
     'assets/olympus-intro.mp4?v=5', 'assets/olympus-intro.mp4?v=6', 'assets/olympus-cascade-anim.webp?v=2', 'assets/olympus-cascade-anim.webp?v=3',
     'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
-  var FILM_END = 6.52, END_S = 21.9, SONG_S = 21.9, ANIM_S = 6.7, ANIM_AT = 15.2, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
+  var FILM_END = 6.52, END_S = 20.8, SONG_S = 21.9, ANIM_S = 5.6, ANIM_AT = 15.2, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
   var IOS = false, VOL = false;
@@ -180,7 +183,7 @@
         if (done || g !== gen || !el.classList.contains('fb')) return;
         stopTimers();
         var t0 = Date.now(); clock = function () { return (Date.now() - t0) / 1000; };
-        later(function () { end('image'); }, ANIM_S * 1000 + 300);
+        later(function () { end('image'); }, ANIM_S * 1000);
         if (!x) keep(ANIM);
       };
       img.onerror = function () { if (g === gen && el.classList.contains('fb')) end('error'); };

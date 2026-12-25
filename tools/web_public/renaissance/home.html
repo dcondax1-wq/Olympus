@@ -1,11 +1,11 @@
 <!doctype html>
-<html data-ag-nonav lang="en" data-ren-early class="dk">
+<html data-ag-nonav data-hs="home" lang="en" data-ren-early>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
 <script src="theme.js?v=3"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
-<link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon: Olympus, start Home, scope = the whole site -->
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,94 +14,80 @@
 <script src="fullscreen.js?v=8" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Olympus Home: seven cards like a wallet (Trading, Data, JARVIS, Planner, Money, Agency, Personal). Tap one to open it and see every page inside. Chart = the one NQ chart; Spider Picks = the stocks the spiders back.">
+<meta name="description" content="Olympus Home: the summit, today in one sentence, the one next thing, then your seven places (Trading, Data, JARVIS, Planner, Money, Agency, Personal) as living pictures, each with one real fact.">
 <title>Olympus HQ</title>
+<link rel="preload" as="image" type="image/webp" href="assets/hs-home-a.webp?v=2" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="emblem.css?v=2">
-<link rel="stylesheet" href="wallet.css?v=5">
-<link rel="stylesheet" href="pfcard.css?v=4"><!-- the Chart button + the Portfolio card (owner 12-21) -->
-<style>/* THE APP-OPEN INTRO (owner 12-18 14:12 ET): one film sized for his iPhone, his song over it, nothing written on it. */
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="hs.css?v=4">
+<link rel="stylesheet" href="home-a.css?v=4">
+<style>/* THE APP-OPEN INTRO: one film sized for his iPhone, his song over it, nothing written on it (forge.js plays it here) */
 #forge{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:1;transition:opacity .45s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #forge[hidden]{display:none}
 #forge video,#forge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#forge::before{content:"";position:absolute;left:0;right:0;top:-160px;bottom:-160px;background:#000}   /* black past the top and bottom edges: an iPhone app waking up can size the screen a few px short, and no light strip may show (owner 12-18 PM: "white bars on the top or bottom") */
+#forge::before{content:"";position:absolute;left:0;right:0;top:-160px;bottom:-160px;background:#000}
 #forge img{display:none}
 #forge.fb video{display:none}
 #forge.fb img{display:block}
 #forge.out{opacity:0;pointer-events:none}
-html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}   /* the page behind the film is black too (a light Home never shows at an edge) */
-html.forge-on::after{display:none!important}   /* the light-mode strip under the clock (theme.js) never over the film, even from an older saved theme.js */
-@media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}   /* the film is iPhone-shaped (1080 x 2348): it fills every phone (no bars, even in Safari with its toolbars); a tablet or computer shows all of it */
+html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}
+html.forge-on::after{display:none!important}
+@media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}
 </style>
 </head>
-<!-- HOME = THE WALLET (owner 2026-12-19: "you know how the Apple Wallet has like cards lined up? ... one for trading specific, one for
-     data specific, one for Jarvis, one for planner, and one for whatever else we have ... I'm really getting confused where everything is").
-     Seven cards stacked like a wallet: Trading, Data, JARVIS, Planner, Money, Agency, Personal (owner 12-19: his schedule, bills, dates, links; this device only). Each shows its top strip (icon, name, one live line).
-     Tap one: it slides to the top and opens (a big 'Open <area>' button + every page of that area from rooms.js, THE ONE MAP); the
-     others tuck into a stack at the bottom (tap it, swipe the card down, or Esc to close). 'Find anything' searches every page.
-     home.html#trading (etc.) opens that card directly. wallet.js draws it from the live model (ren-live.js 'ren:data'), the agency
-     bot's file and the planner on this phone; wallet.css. The five-card Home (home5.*) is retired; the classic Home is today.html. -->
-<body class="w-body" data-page="home">
+<!-- HOME = THE MOUNTAIN (owner 2026-12-25 "Put Mountain live", his pick of four; before: the wallet of seven cards, 12-19). The opening film does
+     not end, it becomes the page: its last picture (the mountain, the two rings, the aurora) stays alive on top, the film's word OLYMPUS glides
+     up and becomes the page's name, and today is said over it in one sentence. Then the ONE next thing, search + chart, the bot light, and the
+     seven places as living pictures cut from their own films, each with one real fact. Every page of rooms.js sits in the folds below.
+     home.html#data opens Data's fold. home-a.js / home-a.css; pictures: tools/films/home_a. -->
+<body data-page="home">
 <div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"></div>
-<script src="forge.js?v=10"></script><!-- the app-open intro, every open (owner 12-18) -->
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
-<defs>
-<symbol id="i-trading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v3.5M7 15.5V21"/><rect x="4.75" y="6.5" width="4.5" height="9" rx="1.2"/><path d="M17 3v5M17 17v4"/><rect x="14.75" y="8" width="4.5" height="9" rx="1.2"/></symbol>
-<symbol id="i-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></symbol>
-<symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7.5V6a1.5 1.5 0 0 0-1.5-1.5h-12A1.5 1.5 0 0 0 4 6v12.5A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/><path d="M14.5 9.5h6a.5.5 0 0 1 .5.5v4.5a.5.5 0 0 1-.5.5h-6a2.75 2.75 0 0 1 0-5.5Z"/></symbol>
-<symbol id="i-agency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5"/><path d="M3 10.2 4.8 4h14.4L21 10.2"/><path d="M3 10.2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-4.5h4V20"/></symbol>
-<symbol id="i-planner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-<symbol id="i-jarvis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5c.6 3.8 2.5 5.7 6.3 6.3-3.8.6-5.7 2.5-6.3 6.3-.6-3.8-2.5-5.7-6.3-6.3 3.8-.6 5.7-2.5 6.3-6.3Z"/><path d="M18.5 14.5c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7Z"/></symbol>
-<symbol id="i-personal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.25" r="3.75"/><path d="M4.75 20.25c.9-3.6 3.75-5.5 7.25-5.5s6.35 1.9 7.25 5.5"/></symbol>
-<symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5h17"/><path d="m4.5 15 4.5-5 4 3.5 6.5-7.5"/><path d="M15.5 6h4v4"/></symbol>
-<symbol id="i-pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v8.5h8.5"/><path d="M19.9 15.4A8.5 8.5 0 1 1 8.6 4.2"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
-</defs>
-</svg>
-<main class="w" id="main" aria-labelledby="wname">
-  <header class="w-top">
-    <span class="w-mark"><span class="oe" data-emblem aria-hidden="true"></span></span>
-    <div class="w-hd"><h1 class="w-name" id="wname">Olympus</h1><p class="w-date" id="wdate"></p></div><!-- the date sits under the name (12-21: room for the Portfolio card) -->
-    <span class="thm-slot" data-theme-slot></span>
-  </header>
-  <a class="w-now" id="wnow" href="trading.html" data-tone="calm"><span class="w-ntx"><span class="w-nt">Checking your day</span><span class="w-ns">Reading the latest report</span></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chev-right"/></svg></a><!-- the ONE thing that matters now (wallet.js nowLine) -->
-  <div data-botlight style="min-height:44px" class="w-bot"></div><!-- the bot light (botlight.js): the owner's main safety signal, on every page -->
-  <div class="w-find" role="search">
-    <div class="w-find-row">
-    <label class="w-find-box"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
-      <span class="sr-only">Find anything</span>
-      <input id="wfind" type="search" placeholder="Find anything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="wres">
-    </label>
-    <a class="w-chart" id="wchart" href="../nq/terminal.html" aria-label="Chart: open the NQ chart (Quant Terminal)"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg><span>Chart</span></a><!-- THE one chart, one tap (owner 12-21) -->
+<script src="forge.js?v=11"></script><!-- the app-open intro, every open (owner 12-18) -->
+<main class="hs" id="main" aria-labelledby="wname">
+  <section class="hs-hero" id="haHero" aria-label="Today">
+    <div class="hs-view" id="haView" data-film><img src="assets/hs-home-a.webp?v=2" alt="" width="1206" height="2150" fetchpriority="high"></div>
+    <header class="hs-top"><h1 id="wname" class="ha-name" aria-label="Olympus">OLYMPUS</h1><span class="thm-slot" data-theme-slot></span></header>
+    <div class="hs-say" id="haSay" aria-live="polite">
+      <p class="hs-k" id="wdate"></p>
+      <p class="hs-line" id="haLine">Good to see you</p>
+      <p class="hs-sub" id="haSub">Reading the latest report</p>
     </div>
-    <ul class="w-res" id="wres" hidden aria-live="polite"></ul>
+  </section>
+  <a class="hs-next" id="wnow" href="trading.html" data-tone="calm"><span class="ha-nx"><b class="w-nt">Checking your day</b><span class="w-ns">Reading the latest report</span></span><svg class="ha-i" aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></a>
+  <div class="ha-find" role="search">
+    <label class="ha-box"><svg class="ha-i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <span class="ha-sr">Find anything</span>
+      <input id="wfind" type="search" placeholder="Find anything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="wres"></label>
+    <a class="hs-btn ha-chart" id="wchart" href="../nq/terminal.html" aria-label="Chart: open the NQ chart (Quant Terminal)"><svg class="ha-i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 19.5h17M4.5 15 9 10l4 3.5L19.5 6M15.5 6h4v4"/></svg>Chart</a>
   </div>
-  <!-- the Spider Picks card (owner 12-21): pfcard.js fills it from nq/hubs/portfolio.json; tap = the Spider Picks page -->
-  <a class="pfc" id="pfcard" href="portfolio.html" aria-label="Spider Picks: waiting for data. Tap to open.">
-    <span class="pfc-ic"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pf"/></svg></span>
-    <span class="pfc-hd"><span class="pfc-t">Spider Picks</span><span class="pfc-h">Picks can lose money · every pick has a stop</span></span>
-    <svg class="pfc-spark" id="pfcSpark" viewBox="0 0 44 30" aria-hidden="true" focusable="false"></svg>
-    <span class="pfc-l" id="pfcLine"><span>waiting for data</span><em class="pfc-tr" id="pfcTrack"></em><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chev-right"/></svg></span>
-  </a>
-  <!-- the wallet: wallet.js fills the seven cards (one design, one colour each) and their pages (from rooms.js) -->
-  <div class="w-stack" id="wstack" aria-label="Areas">
-    <div class="w-scrim" aria-hidden="true"></div>
-    <button class="w-tuck" id="wtuck" type="button" aria-label="Close the card" tabindex="-1"></button>
+  <div class="ha-res" id="wres" hidden aria-live="polite"></div>
+  <div class="ha-body">
+    <section class="hs-sec ha-places" aria-labelledby="haP"><h2 class="ha-sr" id="haP">Your seven places</h2>
+      <div class="hs-tiles" id="wstack"></div>
+    </section>
+    <section class="hs-sec" id="haNew" hidden aria-labelledby="haNewT"><div class="hs-h"><h2 id="haNewT">Since you last looked</h2></div><div id="haNewL"></div></section>
+    <section class="hs-sec" id="haUp" hidden aria-labelledby="haUpT"><div class="hs-h"><h2 id="haUpT">Coming up</h2><a href="planner.html#daily">Planner</a></div><div id="haUpL"></div></section>
+    <section class="hs-sec" aria-label="Spider Picks">
+      <a class="hs-row ha-pf" id="pfcard" href="portfolio.html" aria-label="Spider Picks: waiting for data. Tap to open.">
+        <b>Spider Picks</b>
+        <small class="ha-pfl" id="pfcLine"><span>waiting for data</span></small>
+        <em><svg class="ha-spark" id="pfcSpark" viewBox="0 0 44 30" aria-hidden="true"></svg></em>
+        <small class="ha-pfn"><span id="pfcTrack"></span>Picks can lose money. Every pick has a stop.</small>
+      </a>
+    </section>
+    <section class="hs-sec" id="haAll" aria-labelledby="haAllT"><div class="hs-h"><h2 id="haAllT">Every page</h2><span class="hs-quiet" id="walln"></span></div><div id="wall"></div></section>
+    <div data-botlight style="min-height:44px" class="ha-bot"></div><!-- the bot light (botlight.js), at the end of the page: a real alarm is the next thing, up top -->
+    <p class="hs-quiet ha-foot">Numbers come from the last PC report, the money file, the agency bot and your planner. <a href="today.html">Classic view</a></p>
   </div>
-  <button class="w-allb" id="wallb" type="button" aria-expanded="false" aria-controls="wall"><span>Everything</span><span id="walln"></span></button>
-  <div class="w-all" id="wall" hidden></div><!-- every page by area, from rooms.js -->
-  <p class="w-foot"><span>Numbers from the last PC report, money file, agency bot and planner.</span><a href="today.html">Classic view</a></p>
 </main>
 <script src="names.js"></script>
-<script src="rooms.js?v=10" defer></script><!-- THE ONE MAP (owner 12-19): every page, one home in one of the 6 cards (tests/test_rooms_map.py) -->
+<script src="rooms.js?v=10" defer></script><!-- THE ONE MAP -->
+<script src="hs.js?v=1" defer></script>
 <script type="module" src="ren-live.js?v=d16"></script>
-<script type="module" src="wallet.js?v=4"></script>
-<script src="pfcard.js?v=4" defer></script><!-- the Portfolio card's live line (owner 12-21) -->
+<script type="module" src="home-a.js?v=7"></script>
+<script src="pfcard.js?v=4" defer></script>
 <script src="botlight.js?v=12" defer></script>
-<script src="emblem.js?v=2" defer></script><!-- the Olympus emblem next to the name (owner 12-16, from intro 3) -->
-<script src="../olympus/meter.js" async></script><!-- the phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
+<script src="../olympus/meter.js" async></script>
 </body>
 </html>

@@ -107,7 +107,8 @@ BUILDERS = (("tools/build_brain_hub.py", "tools/web_public/cities/brain-data.jso
             ("tools/build_pillars.py", "tools/web_public/pillars/pillars-data.json"),
             ("tools/kgraph_build.py", "tools/web_public/renaissance/kgraph.json"),        # Knowledge Graph (from vault/, after vault_sync)
             ("tools/data_brain_build.py", "tools/web_public/renaissance/databrain.json"),  # the Data tab's source counts
-            ("tools/dataroom_build.py", "tools/web_public/nq/dataroom.json"))              # the Data room's bars, sessions, levels
+            ("tools/dataroom_build.py", "tools/web_public/nq/dataroom.json"),              # the Data room's bars, sessions, levels
+            ("tools/threads_build.py", "tools/web_public/nq/threads.json"))                # the Data tab's session threads (after dataroom_build)
 SITE_REL = "tools/web_public"
 FIXTURE_RX = re.compile(r"(^|/)[\w-]*fixture\.json$")
 

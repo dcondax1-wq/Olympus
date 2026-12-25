@@ -250,6 +250,9 @@ def make_plan(repo, changed=None):
         if all(repo.base_text(r.file) is None for r in rs):             # only pages created since the base point at it: no evidence of the old tag
             plan.warnings.append(f"{c}: referenced only by files new since {repo.base} (not bumped: bump by hand if its tag was already used)")
             continue
+        if not any(r.literal in (repo.base_text(r.file) or "") for r in rs):   # 2026-12-25: on the base no page that loads it now loaded it then
+            plan.warnings.append(f"{c}: loaded by no page of {repo.base} (no phone has a copy: no tag bump needed)")   # (hs.css: every --apply bumped it again)
+            continue
         if already_bumped(repo, rs):
             plan.warnings.append(f"{c}: already bumped since {repo.base} (left alone)")
             continue
