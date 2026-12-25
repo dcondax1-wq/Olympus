@@ -49,7 +49,7 @@ void main(){
     float u=uTurn.z*1.7-seed*.7,b=ease(u/.42)*(1.-ease((u-.58)/.42)); vec2 d=uTurn.xy-pos; float a=seed*40.+uTurn.z*9.;
     pos+=d*b+vec2(-d.y,d.x)*.35*sin(3.14159*b)*(seed-.3)+vec2(cos(a),sin(a))*b*(4.+16.*sqrt(seed)); heat+=b; big+=.8*b;
   }
-  vec3 dimC=side>0.?vec3(.07,.27,.40):vec3(.20,.11,.47), mid=side>0.?vec3(.16,.70,1.):vec3(.50,.27,1.), hot=side>0.?vec3(.66,.95,1.):vec3(.80,.66,1.);
+  vec3 dimC=side>0.?vec3(.11,.42,.62):vec3(.32,.18,.70), mid=side>0.?vec3(.22,.78,1.):vec3(.58,.34,1.), hot=side>0.?vec3(.66,.95,1.):vec3(.70,.52,1.);
   vec3 col=lv<.5?mix(dimC,mid,lv/.5):mix(mid,hot,(lv-.5)/.5*.8);
   col=mix(col*uDim,hot,clamp(heat,0.,1.)*.75);
   if(uHalo>.5){ float K2=uLb.y*7.; vis*=smoothstep(.55,1.1,n)*(abs(mod(float(uLb.x<.5?aG.x:uLb.x<1.5?aG.w:aH.z),K2)-floor(uLb.y*.5))<.25?1.:0.)*(q<1.?0.:1.); soft=1.; col=mid; }   // air lit by the heavy prices
@@ -79,7 +79,7 @@ vec2 path(float u,float lose){ float e=.3;
   float s=(u-e)/(1.-e); float w=s+.10*sin(s*9.4)*(1.-s)*s*2.6; return vec2(mix(uRunFrom.x,uX.z,s),mix(uRunFrom.y,lose>.5?uY.w:uE.x,w)); }
 void main(){
   vSoft=0.; float role=aR.x,u=aR.y,v=aR.z,sd=aR.w; vec2 dst; float a=1.,px=1.5,ord; vec3 ice=vec3(.52,.88,1.),vio=vec3(.56,.40,1.),wh=vec3(.90,.98,1.),col=ice;
-  if(role<.5){ float uu=max(u,uFrom); dst=path(u,v); ord=u*.5; float s=(u-.3)/.7,dash=step(fract(u<.3?u*30.:s*9.),.56); px=1.7;                 // dashed: a road that may be taken, as bright as its odds
+  if(role<.5){ float uu=max(u,uFrom); dst=path(u,v); ord=u*.5; float s=(u-.3)/.7,dash=step(fract(u<.3?u*30.:s*9.),.56); px=uDpr<1.5?2.8:1.8;                 // dashed: a road that may be taken, as bright as its odds
     if(u<.3){ col=mix(vio,wh,smoothstep(.12,.3,u)); a=u<uFrom?0.:.42*dash; } else { col=v>.5?vec3(.72,.58,1.):vec3(.62,.92,1.); a=dash*1.05*(v>.5?1.-uWonShare:uWonShare); }
     a*=1.-smoothstep(0.,.35,uWin); }
   else if(role<2.5){ float g=role<1.5?0.:1.; float yb=g<.5?uY.w:uE.x; float s=uRunFrom.w,w=uX.z-uRunFrom.z,cn=max(1.,floor(w/s)),rw=floor(u/cn+.0001),cl=u-rw*cn,hh=abs(yb-uY.z),dy=(rw+.5)*s*.866;
@@ -95,6 +95,19 @@ void main(){
     if(q>=1.)a*=smoothstep(uBox.y-4.,uBox.y+16.,pos.y); a*=step(uBox.x,pos.x)*step(pos.x,uBox.z+1.); if(q>=1.)a*=step(pos.y,uBox.w); }
   vPos=pos; vVis=a; vCol=vec4(col,a); vPx=px*uDpr; gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(pos.x/uView.x*2.-1.,1.-pos.y/uView.y*2.,0.,1.); gl_PointSize=vPx+1.;
 }`;
+  /* light that is not volume. Role 0: the sphere beside the words, where plans come from. 1: dust round the newest bar. 2: sparks when a level is taken or the goal is hit */
+  const FX = `#version 300 es
+precision highp float; uniform vec2 uView; uniform float uDpr,uRole,uClock,uN; uniform vec4 uAt,uEv,uBox; out vec4 vCol; out float vPx,vSoft; out vec2 vPos; out float vVis;
+float h1(float n){return fract(sin(n*12.9898+4.1)*43758.5453);} float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+void main(){ float i=float(gl_VertexID),a=1.,px=1.5,s1=h1(i),s2=h1(i+777.),s3=h1(i+3331.); vec2 p; vec3 ice=vec3(.45,.86,1.),vio=vec3(.55,.36,1.),wh=vec3(.88,.97,1.),col; vSoft=0.;
+  if(uRole<.5){ float y=1.-2.*(i+.5)/uN,r=sqrt(max(0.,1.-y*y)),th=i*2.3999632+uClock*.55; vec3 q=vec3(cos(th)*r,y,sin(th)*r); float c=cos(.42),s=sin(.42); q=vec3(q.x*c-q.y*s,q.x*s+q.y*c,q.z);
+    float f=.5+.5*q.z,wave=sin(q.y*5.+uClock*1.3+q.x*3.),R=uAt.z*(1.+.05*wave+uEv.x*(.10+.5*step(.86,s1)*s2)); p=uAt.xy+q.xy*R; col=mix(mix(vio,ice,smoothstep(-.7,.7,q.x)),wh,.35*f*f+.4*uEv.x); a=(.10+.80*f*f)*uAt.w*(.8+.2*wave+uEv.x*.5); px=.9+1.3*f; }
+  else if(uRole<1.5){ float t=uClock*(.10+.16*s1)+s2*6.283; float d=pow(s3,.8); p=uAt.xy+vec2(cos(t*1.3+i)*uAt.z*d*.75,sin(t+i*1.7)*uAt.z*d*1.15-fract(uClock*.03+s1)*22.); float big=step(.86,s2); col=mix(vio,ice,step(.5,s1)); px=big>.5?7.+9.*s3:1.5+1.6*s1; vSoft=big; a=(big>.5?.10:.55)*(1.-d*.7)*(.55+.45*sin(uClock*1.1+i))*uAt.w; }
+  else { float e=uEv.x,g=uAt.w,an=(s1-.5)*2.5,sp=.25+.75*s2*s2; vec2 dir=vec2(sin(an),cos(an)*uEv.y); float fly=1.-exp(-e*9.); vec2 burst=uAt.xy+dir*uAt.z*sp*fly+vec2(0.,-uEv.y*0.)+vec2(sin(e*14.+i),cos(e*11.+i))*3.*fly;
+    vec2 rest=vec2(uAt.x+(s3-.5)*uAt.z*2.6,uAt.y+(s2-.5)*3.); float b=ease((e-.22-.18*s1)/.42); p=mix(burst,rest,b); float fade=1.-ease((e-.72)/.28),hot=exp(-e*7.); col=mix(g>.5?ice:vio,wh,clamp(hot*1.3+.25*b,0.,1.)); a=(.28+.72*hot)*fade*(1.-.35*b); px=1.3+2.2*s3*(.35+hot); if(s3>.965){vSoft=1.;px=16.+20.*s1;a*=.16;}
+    a*=smoothstep(uBox.y-4.,uBox.y+16.,p.y)*step(uBox.x,p.x)*step(p.x,uBox.z)*step(p.y,uBox.w); }
+  if(uRole>.5&&uRole<1.5)a*=smoothstep(uBox.y-4.,uBox.y+16.,p.y)*step(p.x,uBox.z)*step(p.y,uBox.w);
+  a=max(a,0.); vPos=p; vVis=a; vCol=vec4(col,a); vPx=max(1.5,px*uDpr); gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(p.x/uView.x*2.-1.,1.-p.y/uView.y*2.,0.,1.); gl_PointSize=vPx+1.; }`;
   const QV = `#version 300 es
 out vec2 v; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); v=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
   const BLUR = `#version 300 es
@@ -110,7 +123,7 @@ void main(){ vec3 c=texture(s,v).rgb+(texture(b,v).rgb*.75+texture(b2,v).rgb*1.1
     const prog = (v, f, tf) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); if (tf) gl.transformFeedbackVaryings(p, tf, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = [gl.getUniformLocation(p, a.name), a.type]; } return { p, u }; };
     const set = (P, o) => { for (const k in o) { const x = P.u[k]; if (!x) continue; const v = o[k]; if (x[1] === gl.FLOAT) gl.uniform1f(x[0], v); else if (x[1] === gl.FLOAT_VEC2) gl.uniform2fv(x[0], v); else if (x[1] === gl.FLOAT_VEC3) gl.uniform3fv(x[0], v); else if (x[1] === gl.FLOAT_VEC4) gl.uniform4fv(x[0], v); else gl.uniform1i(x[0], v); } };
-    const G = prog(VS, FS), M = prog(MV, FS), Q = prog(QV, BLUR), C = prog(QV, COMP); let probeP = null;
+    const G = prog(VS, FS), M = prog(MV, FS), E = prog(FX, FS), Q = prog(QV, BLUR), C = prog(QV, COMP); let probeP = null;
     const vaos = new Map(), empty = gl.createVertexArray(); let W = 0, H = 0, dpr = 1, S = null, B = null, B2 = null, bloom = true;
     const target = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
     const free = x => { if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } };
@@ -124,13 +137,14 @@ void main(){ vec3 c=texture(s,v).rgb+(texture(b,v).rgb*.75+texture(b2,v).rgb*1.1
     function mock(arr) { mv = gl.createVertexArray(); gl.bindVertexArray(mv); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.bindVertexArray(null); mn = arr.length / 4; }
     const tri = () => { gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     const tex = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
-    function draw(D, u, range, mocks) {
+    function draw(D, u, range, mocks, fx) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, bloom ? S.f : null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.006, .009, .02, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const base = { uView: [W, H], uDpr: dpr };
       gl.useProgram(G.p); set(G, base); set(G, u); gl.bindVertexArray(upload(D)); const n = range[1] - range[0];
       if (n > 0) { if (bloom) { set(G, { uHalo: 1 }); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, range[0], n); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } set(G, { uHalo: 0 }); gl.drawArrays(gl.POINTS, range[0], n); }
       gl.useProgram(M.p); set(M, base); gl.bindVertexArray(mv); gl.blendFunc(gl.ONE, gl.ONE);
       for (const m of mocks) { set(M, m); gl.drawArrays(gl.POINTS, 0, mn); }
+      gl.useProgram(E.p); set(E, base); gl.bindVertexArray(empty); for (const f of fx || []) { set(E, f); set(E, { uN: f.n }); gl.drawArrays(gl.POINTS, 0, f.n); }
       gl.disable(gl.BLEND); if (!bloom) return;
       gl.useProgram(Q.p); const pass = (src, dst, dx, dy, th) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, dst.w, dst.h); tex(0, src.t); set(Q, { s: 0, d: [dx / dst.w, dy / dst.h], th }); tri(); };
       pass(S, B[0], 1, 0, .34); pass(B[0], B[1], 0, 1, 0); pass(B[1], B2[0], 1, 0, 0); pass(B2[0], B2[1], 0, 1, 0);

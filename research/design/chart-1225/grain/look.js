@@ -1,7 +1,7 @@
 /* The grain, the look: camera, clock, story, hands and words. window.look = { set(state) }. */
 (function () {
   'use strict';
-  const G = window.GRAIN, SRC = window.GRAIN_DATA, H0 = SRC.hist, $ = id => document.getElementById(id);
+  const G = window.GRAIN, SRC = window.GRAIN_DATA, PLAN = window.GRAIN_PLANS(SRC.plan), $ = id => document.getElementById(id);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, Q = new URLSearchParams(location.search);
   const fmt = (p, d = 2) => p.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const usd = v => '$' + fmt(v, v % 1 ? 2 : 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, f) => a + (b - a) * f;
@@ -18,21 +18,21 @@
 
   /* ---- state */
   const S = { T: 0, playing: false, speed: 0, fall: 0, k: 0, mode: 'follow', manual: false, focus: null, clock: 0, story: null, cam: null };
-  let W = 0, HH = 0, dpr = 1, cap = 2, box = { l: 0, t: 0, r: 0, b: 0 }, brainXY = [0, 0, 0];
+  let W = 0, HH = 0, dpr = 1, cap = 2, box = { l: 0, t: 0, r: 0, b: 0 }, orb = [0, 0, 0];
   const LA = { k: 0, K: 5, m: 4 }, LB = { k: 0, K: 5, m: 4 }, bright = [1, 1, 1]; let mix = 1, mixDur = 1;
   const wide = () => W >= 900;
 
   function layout() {
     W = innerWidth; HH = innerHeight; dpr = Math.min(cap, devicePixelRatio || 1); R.size(W, HH, dpr);
     const id = Math.min(3, devicePixelRatio || 1); ink.width = Math.round(W * id); ink.height = Math.round(HH * id); ink._d = id;
-    box = wide() ? { l: 12, t: 104, r: W - 88, b: HH - 190 } : { l: 4, t: 104, r: W - 74, b: HH - 268 };
-    const c = $('card').style, q = 0; brainXY = [34, 38, 22];
-    c.left = (wide() ? 24 : 16) + 'px'; c.top = (box.b + (wide() ? 42 : 32)) + 'px'; c.width = Math.min(620, W - (wide() ? 640 : 32)) + 'px';
+    box = wide() ? { l: 12, t: 104, r: W - 88, b: HH - 190 } : { l: 4, t: 104, r: W - 74, b: HH - 316 };
+    const c = $('card').style, big = wide(), top = box.b + (big ? 42 : 30), ol = big ? 24 : 12, or = big ? 30 : 23; orb = [ol + or, top + or + 2, or];
+    c.left = (ol + or * 2 + (big ? 20 : 12)) + 'px'; c.top = top + 'px'; c.width = Math.min(620, W - (big ? 710 : ol + or * 2 + 24)) + 'px';
     const L = $('legend').style; L.left = (wide() ? 14 : 8) + 'px'; L.top = (wide() ? 66 : 68) + 'px';
     const h = $('how').style; h.left = '12px'; h.top = '112px'; mini();
   }
 
-  /* ---- the mock-up's own light: sketch, two roads, risk, goal. It leaves the top left corner, where the bot's face will sit */
+  /* ---- the mock-up's own light: sketch, two roads, risk, goal. It leaves the small sphere beside the words */
   (function lightBuffer() {
     const a = [], f = G.fract;
     for (let i = 0; i < 110; i++) a.push(0, i / 110 * .3, 0, f(i * .61803));
@@ -53,8 +53,8 @@
     let lo = 1e9, hi = -1e9; const t1 = t + w / sx;
     for (const b of S.bars) if (b.t + tf > t && b.t < t1) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); }
     if (lo > hi) lo = hi = S.price;
-    if (plan) { for (const p of [plan.stop, plan.target, plan.level]) if (Math.abs(p - S.price) < 200) { lo = Math.min(lo, p); hi = Math.max(hi, p); } }
-    const h = box.b - box.t, span = Math.max(70, hi - lo), c = (hi + lo) / 2, sy = (h - 76) / span; return { t, sx, sy, p: c - (h / 2 - 2) / sy };
+    if (plan) { for (const p of plan.refused ? [plan.level] : [plan.stop, plan.target, plan.level]) if (p !== null && Math.abs(p - S.price) < 200) { lo = Math.min(lo, p); hi = Math.max(hi, p); } }
+    const h = box.b - box.t, span = Math.max(70, hi - lo), c = (hi + lo) / 2, sy = (h - (plan && !plan.refused ? 112 : 76)) / span; return { t, sx, sy, p: c - (h / 2 - 2) / sy };
   }
   function moveCam(dt, plan, snap) {
     if (S.manual && S.cam) { S.aim = null; return; } const q = S.aim = goal(plan); if (!S.cam || snap) { S.cam = q; return; }
@@ -67,7 +67,7 @@
   function pack(dt, snap) {
     const A = S.aim || S.cam, tf = G.TF[S.k] * 60, bw = tf * A.sx, H = D.day.bucket * A.sy, room = bw < 26 ? 1 + (26 - bw) / 7 : 1, body = bodyW(bw), gap = body / 2 + (bw > 14 ? 1.6 : .6), half = Math.max(1, bw / 2 - gap - (bw > 14 ? 1.5 : .3));
     const a = Math.floor(A.t / tf), z = Math.floor(Math.min(A.t + (box.r - box.l) / A.sx, S.T + 1) / tf); const ck = [D.day.day, S.k, a, z].join(); if (S.seenK !== ck) { S.seenK = ck; S.seen = []; for (const [k, v] of D.cellAll[S.k]) if (k >= a && k <= z) S.seen.push(...v); S.seen.sort((p, q) => p - q); } const seen = S.seen, mx = seen.length ? seen[Math.floor((seen.length - 1) * .66)] : 1;   // two steps in three fit side by side; the heaviest pack tighter and glow
-    const smin = Math.min(3 / Math.min(2, dpr) * (dpr < 1.5 ? .68 : 1), Math.max(.8, H * .62)); S.gap = bodyW(tf * S.cam.sx) / 2 + (tf * S.cam.sx > 14 ? 1.6 : .6); S.maxN = seen.length ? seen[Math.floor((seen.length - 1) * .95)] : 1; 
+    const smin = Math.min(3 / Math.min(2, dpr) * (dpr < 1.5 ? .68 : 1), Math.max(.8, H * .62)); S.gap = bodyW(tf * S.cam.sx) / 2 + (tf * S.cam.sx > 14 ? 1.6 : .6); S.maxN = seen.length ? seen[Math.floor((seen.length - 1) * .86)] : 1; 
     if (mix < 1) { mix = Math.min(1, mix + dt / mixDur); if (mix >= 1) Object.assign(LA, LB); if (!snap) return shade(dt); }
     const changed = LB.k !== S.k, ok = !changed && G.fits(LB, H, half * room, mx, smin), P = G.choosePack(H, half * room * .985, mx, D.atom, smin);
     if (changed || !ok || P.K < LB.K * .55) if (changed || P.K !== LB.K || P.m !== LB.m) { Object.assign(LA, LB); Object.assign(LB, P, { k: S.k }); mix = snap || still ? 1 : 0; mixDur = changed ? 1.25 : .55; if (mix) Object.assign(LA, LB); }
@@ -79,44 +79,34 @@
   /* ---- the bot's plans */
   const anim = {}; const HOLD = 260, GONE = 150;
   function plans() {
-    const px = { now: S.price, ext: (a, T, dr) => G.extreme(D, a, T, dr) }, out = [], seen = new Set();
-    for (const m of D.day.mock) {
-      if (S.T < m.tOn0 || S.T > m.tEnd + HOLD + GONE || (S.T >= D.t1 - 1)) continue; if (m.tHit === undefined) m.tHit = m.end === 'won' ? G.firstTouch(D, m.tOn, m.target, m.side === 'long' ? 1 : -1) : m.tEnd;
-      const o = G.mockAt(m, S.T, px, H0, m.end === 'won' && m.tHit ? m.tHit - m.tEnd : 0); if (!o || seen.has(m.level)) continue; seen.add(m.level);
-      const ended = o.state === 'cancelled' || o.state === 'won' || o.state === 'lost'; if (ended && o.since > HOLD + GONE) continue;
-      if (ended && o.state === 'cancelled' && !m.tSwept) { if (o.since > GONE) continue; }
-      o.dist = Math.abs(S.price - m.level); if (o.dist > (wide() ? 170 : 130) && !(o.state === 'on' || o.state === 'won')) continue; out.push(o);
+    const out = [], near = wide() ? 170 : 130; if (S.T >= D.t1 - 1) return out;
+    for (const o of PLAN.at(D, S.T, S.price)) {
+      if (o.since > (o.state === 'cancelled' ? 0 : HOLD) + GONE) continue;
+      o.dist = Math.abs(S.price - o.level); if (o.dist > near && !o.exact && !(o.swept && !o.refused)) continue; out.push(o);
     }
-    const rank = o => o.state === 'on' || o.state === 'won' || o.state === 'lost' ? -1e4 : (S.focus === o.m.id ? -5e3 : 0) + (o.state === 'cancelled' ? (o.m.tSwept ? 5 : 900) : o.swept ? 0 : o.dist) - (S.lastFocus === o.m.id ? 14 : 0);
-    out.sort((a, b) => rank(a) - rank(b)); if (out[0]) S.lastFocus = out[0].m.id; return out;
+    const rank = o => (o.exact ? -1e4 : S.focus === o.m.id ? -5e3 : 0) + (o.state === 'cancelled' ? (o.m.tCross ? 150 : 900) : o.refused ? 120 : o.swept ? 0 : 10) + (o.exact ? 0 : o.dist * .5) - (S.lastFocus === o.m.id ? 14 : 0);
+    out.sort((a, b) => rank(a) - rank(b)); if (out[0]) S.lastFocus = out[0].m.id; return out.filter((o, i) => !out.slice(0, i).some(q => Math.abs(q.level - o.level) < 1));
   }
   function animate(P, dt) {
-    const live = new Set(); P.filter((o, i) => !i || (i < 3 && o.state !== 'cancelled')).slice(0, 2).forEach((o, i) => { const id = o.m.id; live.add(id); const a = anim[id] = anim[id] || { draw: 0, alpha: 0, zone: 0, from: 0, e: o.entry, s: o.stop, g: o.target, x: o.ext };
+    const live = new Set(); P.filter((o, i) => o.stop !== null && o.target !== null && !o.refused && !i).forEach((o, i) => { const id = o.m.id; live.add(id); const a = anim[id] = anim[id] || { draw: 0, alpha: 0, zone: 0, from: 0, e: o.entry, s: o.stop, g: o.target, x: o.ext };
       a.o = o; const f = 1 - Math.exp(-dt * 5), al = i ? .3 : o.state === 'waiting' ? .5 + .2 * o.near : o.state === 'close' ? .8 : 1, z = i ? 0 : o.exact ? 1 : o.state === 'close' ? .62 : .34;
       a.draw = Math.min(1, a.draw + dt / 2.7); a.alpha = lerp(a.alpha, al, f); a.zone = lerp(a.zone, z, f); a.from = lerp(a.from, o.exact ? .3 : o.swept ? .165 : 0, f); a.e = lerp(a.e, o.entry, f); a.s = lerp(a.s, o.stop, f); a.g = lerp(a.g, o.target, f); a.x = lerp(a.x, o.ext, f); });
     for (const id in anim) if (!live.has(id)) { anim[id].alpha -= dt * 2.2; if (anim[id].alpha <= 0) delete anim[id]; }
   }
   function mockUniforms(a) {
-    const o = a.o, ended = o.since !== undefined && o.since >= 0 && o.state !== 'on', bx = [box.l, box.t, box.r, box.b], xNow = X(S.T), xE = o.exact ? X(o.m.tOn) : xNow + (wide() ? 90 : 28), nowR = barC(S.T) + G.TF[S.k] * 30 * S.cam.sx + 5;
-    const run = o.exact ? clamp(o.dr * (G.extreme(D, o.m.tOn, S.T, -o.dr) - o.entry) / (o.dr * (o.target - o.entry)), 0, 1) : 0; a.run = run;
+    const o = a.o, ended = o.since !== undefined && o.since >= 0 && o.state !== 'on', bx = [box.l, box.t, box.r, box.b], xNow = X(S.T), xE = o.exact ? X(o.m.tOn || S.T) : xNow + (wide() ? 90 : 28), nowR = barC(S.T) + G.TF[S.k] * 30 * S.cam.sx + 5;
+    const run = o.exact ? clamp(o.dr * (G.extreme(D, o.m.tOn || S.T, S.T, -o.dr) - o.entry) / (o.dr * (o.target - o.entry)), 0, 1) : 0; a.run = run;
     const c = barC(S.T), xr = Math.max(xE + 60, Math.min(box.r - 3, wide() ? Math.max(nowR, xE) + 400 : box.r)); a.xE = xE; a.xR = xr; a.lx = o.exact ? Math.min(nowR, xr - 56) : Math.max(xE, Math.min(nowR, xr - 60)); a.fade = a.alpha * (ended ? 1 - ease(o.state === 'won' ? o.since / 110 : o.since / GONE) : 1);
     return { uDraw: a.draw, uAlpha: a.alpha, uClock: S.clock, uRun: run, uWin: o.state === 'won' ? ease(o.since / 110) : 0, uGone: ended ? (o.state === 'won' ? clamp((o.since - HOLD) / GONE, 0, 1) : clamp(o.since / GONE, 0, 1)) : 0,
-      uZone: a.zone, uHot: o.near || 0, uWonShare: H0.won / H0.n, uFrom: a.from, uX: [c + 4, xE, xr, o.dr], uY: [Y(o.level), Y(a.x), Y(a.e), Y(a.s)], uE: [Y(a.g), Y(S.price)], uRunFrom: o.exact ? [Math.min(nowR, xr - 30), Y(S.price), Math.min(nowR, xr - 56), wide() ? 5 : 3.7] : [xE, Y(a.e), Math.max(xE, Math.min(nowR, xr - 60)), wide() ? 5 : 3.7], uBrain: brainXY, uBox: bx };
+      uZone: a.zone, uHot: o.near || 0, uWonShare: o.hist.won / o.hist.n, uFrom: a.from, uX: [c + 4, xE, xr, o.dr], uY: [Y(o.level), Y(a.x), Y(a.e), Y(a.s)], uE: [Y(a.g), Y(S.price)], uRunFrom: o.exact ? [Math.min(nowR, xr - 30), Y(S.price), Math.min(nowR, xr - 56), wide() ? 5 : 3.7] : [xE, Y(a.e), Math.max(xE, Math.min(nowR, xr - 60)), wide() ? 5 : 3.7], uBrain: orb, uBox: bx };
   }
   const barC = t => { const w = G.TF[S.k] * 60; return X(Math.floor(t / w) * w + w / 2); };
 
   /* ---- words */
   let said = ''; function say(t, odds, off) { const k = t + odds + off; if (k === said) return; said = k; $('say').textContent = t; $('odds').textContent = odds; $('off').hidden = !off; }
-  const share = Math.round(H0.won / H0.n * 100), ODDS = `Since ${H0.since.slice(0, 4)}: ${H0.n} trades like this, ${share} in 100 won.`;
   function words(o) {
-    if (!o) { const e = S.T >= D.t1 - 1, noon = D.t0 - 34200 + 43200; say(e ? `${dayName(D.day.day, true)}. The session is over and no plan is open.` : D.day.mock.some(m => m.tOn && S.T > m.tEnd) ? 'No plan open. ATLAS takes one trade a day, and today\'s is done.' : S.T > noon ? 'No plan open. ATLAS only takes this trade before noon.' : 'No plan yet. ATLAS waits for the next level to come close.', e ? `${fmt(D.total, 0)} contracts recorded that session.` : '', false); return; }
-    const m = o.m, L = o.dr > 0, lv = fmt(m.level), risk = Math.abs(o.entry - o.stop) * 2, win = risk * 2, act = L ? 'buy' : 'sell';
-    if (o.state === 'waiting' || (o.state === 'close' && !o.swept)) say(`If NQ ${L ? 'dips under' : 'pops over'} ${lv} and closes back ${L ? 'above' : 'below'}, ATLAS would ${act}. Usual risk ${usd(risk)}, goal ${usd(win)}.`, ODDS, true);
-    else if (o.state === 'close') say(`NQ went ${L ? 'under' : 'over'} ${lv}. If it closes back ${L ? 'above' : 'below'} with strength, ATLAS would ${act}. Risk so far ${usd(risk)}, goal ${usd(win)}.`, ODDS, true);
-    else if (o.state === 'on') say(`NQ closed back ${L ? 'above' : 'below'} ${lv}. ATLAS would ${act} at ${fmt(o.entry)}. Risk ${usd(m.risk)}, goal ${usd(m.win)}.`, ODDS, true);
-    else if (o.state === 'won') say(`Goal reached at ${hm(m.tHit)}. That is ${usd(m.win)} on one micro, ${usd(Math.round(m.rNet * m.risk))} after costs.`, ODDS, true);
-    else if (o.state === 'lost') say(`Stopped at ${hm(m.tEnd)}. That is ${usd(m.risk)} lost on one micro.`, ODDS, true);
-    else say(`Plan cancelled. ${m.why}`, ODDS, true);
+    if (!o) { const e = S.T >= D.t1 - 1, noon = D.t0 - 34200 + 43200, W = PLAN.list(D).filter(m => m.end === 'won' || m.end === 'lost'); say(e ? `${dayName(D.day.day, true)}. The session is over and no plan is open.` : S.T >= noon ? 'No plan open. ATLAS looks for its next trade tomorrow morning.' : 'No plan open. ATLAS waits for the next level to come close.', e ? `${fmt(D.total, 0)} contracts recorded. ${W.length ? 'Mock-up trades: ' + W.map(m => (m.final.usd < 0 ? '-$' : '+$') + Math.abs(Math.round(m.final.usd))).join(', ') + '.' : 'No trade that morning.'}` : '', false); return; }
+    say(o.say, PLAN.odds(o.hist, o.m.kind), true);
   }
 
   /* ---- ink: spine, levels, axis */
@@ -135,7 +125,7 @@
     for (const o of P) {
       const y = Y(o.level), f = o === o0, gone = o.state === 'cancelled' ? 1 - clamp(o.since / GONE, 0, 1) : o.state === 'won' ? 1 - clamp((o.since - HOLD) / GONE, 0, 1) : 1, a = (f ? .45 + .4 * (o.near || 0) : .24) * gone;
       const gr = g2.createLinearGradient(box.l, 0, box.r, 0); gr.addColorStop(0, `rgba(200,225,255,${a * .25})`); gr.addColorStop(clamp((X(S.T) - box.l) / (box.r - box.l), .1, .9), `rgba(215,236,255,${a})`); gr.addColorStop(1, `rgba(200,225,255,${a * .5})`); g2.strokeStyle = gr; g2.lineWidth = f ? 1.4 : 1; g2.beginPath(); g2.moveTo(box.l, y); g2.lineTo(box.r, y); g2.stroke();
-      if (o.m.tSwept) { const ft = o.m.ft = o.m.ft || G.firstTouch(D, o.m.tSwept, o.level - o.dr * .25, -o.dr); const e = ft ? (S.T - ft) : -1; if (e >= 0 && e < 170) { const u = e / 170, x = X(ft), r = 20 + 230 * ease(u * 1.2), k = (1 - u) * (1 - u); const q = g2.createLinearGradient(x - r, 0, x + r, 0); q.addColorStop(0, 'rgba(190,160,255,0)'); q.addColorStop(.5, `rgba(240,248,255,${.95 * k})`); q.addColorStop(1, 'rgba(190,160,255,0)'); g2.strokeStyle = q; g2.lineWidth = 1.2 + 3 * k; g2.beginPath(); g2.moveTo(x - r, y); g2.lineTo(x + r, y); g2.stroke(); } }
+      if (o.m.tCross) { const ft = o.m.tCross, e = S.T - ft; if (e >= 0 && e < 170) { const u = e / 170, x = X(ft), r = 20 + 230 * ease(u * 1.2), k = (1 - u) * (1 - u); const q = g2.createLinearGradient(x - r, 0, x + r, 0); q.addColorStop(0, 'rgba(190,160,255,0)'); q.addColorStop(.5, `rgba(240,248,255,${.95 * k})`); q.addColorStop(1, 'rgba(190,160,255,0)'); g2.strokeStyle = q; g2.lineWidth = 1.2 + 3 * k; g2.beginPath(); g2.moveTo(x - r, y); g2.lineTo(x + r, y); g2.stroke(); } }
     }
     const am = o0 && anim[o0.m.id]; if (am && am.lx && am.alpha > .01) for (const [p, c] of [[am.g, '70,185,255'], [am.s, '130,85,255']]) { const y0 = Y(am.e), y1 = Y(p), q = g2.createLinearGradient(0, y0, 0, y1), k = am.fade * am.zone * clamp(am.draw * 2 - 1, 0, 1); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(1, `rgba(${c},${.2 * k})`); g2.fillStyle = q; g2.fillRect(am.lx, Math.min(y0, y1), am.xR - am.lx, Math.abs(y1 - y0)); }
     // the spine: rising bars are filled, falling bars are hollow
@@ -145,9 +135,11 @@
       if (u || w < 3) g2.fillRect(x - w / 2, a, w, h); else { g2.fillStyle = '#05040c'; g2.fillRect(x - w / 2, a, w, h); g2.strokeRect(x - w / 2 + .6, a + .6, w - 1.2, Math.max(.4, h - 1.2)); } }
     g2.globalAlpha = 1;
     // plan words in the drawing
-    if (o0 && anim[o0.m.id]) { const a = anim[o0.m.id], k = clamp((a.draw - .72) / .25, 0, 1) * (o0.state === 'cancelled' ? 0 : 1), won = o0.state === 'won', late = won ? 1 - clamp((o0.since - HOLD) / GONE, 0, 1) : 1, soon = won ? 1 - ease(o0.since / 90) : 1, xr = Math.min(a.xR, box.r) - 6, ex = o0.exact, r = Math.abs(o0.entry - o0.stop) * 2; g2.globalAlpha = k;
-      if (k > 0) { const up1 = o0.dr > 0 ? -1 : 1; g2.globalAlpha = k * late; text(won ? 'Goal reached' : `Goal ${usd(ex ? o0.m.win : r * 2)}`, xr, Y(a.g) + up1 * 13, '#fff', 600, 'right', 14, 1); g2.globalAlpha = k * soon; text(`Risk ${usd(ex ? o0.m.risk : r)}`, xr, Y(a.s) - up1 * 14, '#dccfff', 600, 'right', 14, 1); if (ex) text(`${o0.dr > 0 ? 'Buy' : 'Sell'} ${fmt(o0.entry)}`, xr, Y(a.e) + (o0.dr > 0 ? -12 : 12), '#e9f8ff', 600, 'right', 13, 1);
-        if (ex) { g2.strokeStyle = 'rgba(235,248,255,.8)'; g2.lineWidth = 1.2; g2.beginPath(); g2.moveTo(a.xE - 4, Y(a.e)); g2.lineTo(a.xR, Y(a.e)); g2.stroke(); } }
+    if (o0 && anim[o0.m.id]) { const a = anim[o0.m.id], k = clamp((a.draw - .72) / .25, 0, 1) * (o0.state === 'cancelled' ? 0 : 1), won = o0.state === 'won', late = won ? 1 - clamp((o0.since - HOLD) / GONE, 0, 1) : 1, soon = won ? 1 - ease(o0.since / 90) : 1, xr = Math.min(a.xR, box.r) - 6, h = o0.hist, up1 = o0.dr > 0 ? -1 : 1;
+      if (k > 0) { // each road ends with its money and how often it ended there
+        const end = (y, dir, big, small, c, al) => { const off = y < box.t + 40 || y > box.b - 40, y1 = clamp(y + dir * 13, box.t + 40, box.b - 30); g2.globalAlpha = al; text(big, xr, dir < 0 || off ? y1 - 17 : y1, c, 600, 'right', 14, 1); text(small, xr, dir < 0 || off ? y1 : y1 + 17, c, 500, 'right', 13, 1); };
+        const gy = Y(a.g), far = gy < box.t || gy > box.b; end(gy, up1, won ? `Goal hit +${usd(Math.round(o0.q.usd))}` : `Goal ${usd(o0.win)}`, (far ? `at ${fmt(o0.target, 0)}, ` : '') + `${h.won} won`, '#f4fbff', k * late); end(Y(a.s), -up1, `Risk ${usd(o0.risk)}`, `${h.n - h.won} lost`, '#dccfff', k * soon); g2.globalAlpha = k * late;
+        if (o0.exact) { text(`${o0.dr > 0 ? 'Buy' : 'Sell'} ${fmt(o0.entry)}`, xr, Y(a.e) + (o0.dr > 0 ? -12 : 12), '#e9f8ff', 600, 'right', 13, 1); g2.strokeStyle = 'rgba(235,248,255,.8)'; g2.lineWidth = 1.2; g2.beginPath(); g2.moveTo(a.xE - 4, Y(a.e)); g2.lineTo(a.xR, Y(a.e)); g2.stroke(); } }
       g2.globalAlpha = 1; }
     // now
     const yl = clamp(Y(S.fine), box.t, box.b), xn = clamp(barC(Math.min(S.T, D.t1 - 1)), box.l, box.r); g2.setLineDash([2, 4]); g2.strokeStyle = 'rgba(190,230,255,.5)'; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(xn, sn(yl)); g2.lineTo(box.r, sn(yl)); g2.stroke(); g2.setLineDash([]); g2.restore();
@@ -168,7 +160,7 @@
   /* the plans you can tap */
   let tagKey = ''; function tags(P) {
     const T = $('tags'), show = P.filter(o => o.state !== 'cancelled' && Y(o.level) > box.t + 10 && Y(o.level) < box.b - 8), ys = []; const key = show.map(o => o.m.id).join();
-    if (key !== tagKey) { tagKey = key; T.innerHTML = ''; show.forEach(o => { const b = document.createElement('button'); b.textContent = o.m.levelName[0].toUpperCase() + o.m.levelName.slice(1); b.onclick = () => { S.focus = o.m.id; if (anim[o.m.id]) anim[o.m.id].draw = 0; kick(); }; b.dataset.id = o.m.id; T.append(b); }); }
+    if (key !== tagKey) { tagKey = key; T.innerHTML = ''; show.forEach(o => { const b = document.createElement('button'); b.textContent = o.m.name.replace(/^(the|a) /, '').replace(/^./, c => c.toUpperCase()); b.onclick = () => { S.focus = o.m.id; if (anim[o.m.id]) anim[o.m.id].draw = 0; kick(); }; b.dataset.id = o.m.id; T.append(b); }); }
     show.forEach((o, i) => { const b = T.children[i], f = o === P[0]; let y = Y(o.level) + (o.dr > 0 ? 12 : -12); b.style.left = (box.l + 2) + 'px'; b.style.top = y + 'px'; b.className = f ? 'f' : ''; b.style.opacity = ys.some(v => Math.abs(v - y) < 17) ? 0 : f ? 1 : .8; ys.push(y); });
   }
 
@@ -182,8 +174,8 @@
 
   /* ---- clock and story. Time slows while a level is being taken, so the turn can be read */
   function pace(T) {
-    const m = D.day.mock.find(m => m.tOn), s = T - D.t0; if (!m) return s < 9000 ? 150 : 800; const a = m.tSwept, z = (m.tHit || m.tEnd);
-    if (T < m.tOn0) return 175; if (T < a) return 80; if (T < z + 60) return 44; if (T < z + HOLD) return 62; if (T < z + HOLD + 900) return 260; return 900;
+    const M = PLAN.list(D), m = M.find(m => m.tOn), s = T - D.t0; if (!m) return M.some(q => q.tCross && !(q.end === 'cancelled' && q.kind === 'macd') && T > q.tCross - 60 && T < q.tCross + 240) ? 60 : T < D.t0 + 9000 ? 150 : 800; const a = m.tSwept, z = m.tHit;
+    if (T < m.t0 - 900) return 175; if (T < a) return 80; if (T < z + 60) return 44; if (T < z + HOLD) return 62; if (T < z + HOLD + 900) return 260; return 900;
   }
   function step(dt, snap) {
     S.clock += dt; const st = S.story;
@@ -198,13 +190,17 @@
   }
   function uniforms() {
     const c = S.cam, k = L => [L.k, L.K, L.m, Math.max(1, bright[L.k])]; let sw = [0, 0, 0, 1], tu = [0, 0, 0, 0];
-    for (const m of D.day.mock) if (m.tSwept && S.T >= m.tSwept) { const z = m.tReclaim || m.tEnd; if (S.T > z + 400 || (sw[1] && m.tSwept < sw[0] + D.t0)) continue; const dr = m.side === 'long' ? 1 : -1; sw = [m.tSwept - D.t0, Math.max(z, m.tSwept + 300) - D.t0, m.level - D.p0, dr]; tu = m.tReclaim ? [barC(m.tReclaim - 60), Y(D.path.at(m.tReclaim)), clamp((S.T - m.tReclaim) / 95, 0, 1), 1] : tu; }
+    for (const m of PLAN.list(D)) if (m.tCross && S.T >= m.tSwept) { const z = m.tReclaim || m.tEnd; if (S.T > z + 400 || (sw[1] && m.tSwept < sw[0] + D.t0)) continue; sw = [m.tSwept - D.t0, Math.max(z, m.tSwept + 300) - D.t0, m.level - D.p0, m.dr]; tu = m.tReclaim ? [barC(m.tReclaim - 60), Y(D.path.at(m.tReclaim)), clamp((S.T - m.tReclaim) / 95, 0, 1), 1] : tu; }
     return { uCam: [c.t - D.t0, c.sx, c.p - D.p0, c.sy], uBox: [box.l, box.t, box.r, box.b], uLa: k(LA), uLb: k(LB), uFit: [LA, LB].map(L => Math.max(1, G.TF[L.k] * 30 * c.sx - S.gap - 1.2)), uMix: mix, uT: S.T - D.t0, uFall: S.fall, uBucket: D.day.bucket, uGap: S.gap, uTf0: D.t0 % 3600, uDim: S.P[0] && S.P[0].exact ? .9 : 1, uGrow: 1, uSw: sw, uTurn: tu };
   }
   function render() {
     const u = uniforms(), n = D.bars.length, b0 = clamp(Math.floor((S.cam.t - D.t0) / 300) - 14, 0, n), b1 = clamp(Math.ceil((Math.min(S.cam.t + (box.r - box.l) / S.cam.sx, S.T + S.fall) - D.t0) / 300) + 14, b0, n), last = clamp(Math.floor((S.T + S.fall - D.t0) / 300) + 1, 0, n);
     const ms = Object.values(anim).map(mockUniforms); S.range = [D.start[b0], D.start[Math.max(b0, Math.min(b1, last))]]; S.u = u;
-    R.draw(D, u, S.range, ms);
+    // drawn light that is not volume: the sphere the plans come from, dust round the newest bar, sparks when a level goes or the goal is hit
+    const busy = Object.values(anim).reduce((m, a) => Math.max(m, a.draw < 1 ? Math.sin(3.1416 * a.draw) : 0), 0), fx = [{ n: 900, uRole: 0, uAt: [orb[0], orb[1], orb[2], S.P[0] ? 1 : .55], uEv: [busy, 0, 0, 0] }], xn = barC(Math.min(S.T, D.t1 - 1));
+    if (S.T < D.t1 - 1) fx.push({ n: 150, uRole: 1, uAt: [xn, Y(S.fine), wide() ? 120 : 84, Math.min(1, .55 + S.fall / 90)], uEv: [0, 0, 0, 0] });
+    for (const m of PLAN.list(D)) { const e = S.T - m.tCross; if (m.tCross && e >= 0 && e < 200) fx.push({ n: 1500, uRole: 2, uAt: [X(m.tCross), Y(m.level), wide() ? 210 : 130, 0], uEv: [e / 200, m.dr, 0, 0] }); if (m.end === 'won' && S.T >= m.tHit && S.T < m.tHit + 200) fx.push({ n: 2600, uRole: 2, uAt: [X(m.tHit), Y(m.final.target), wide() ? 300 : 190, 1], uEv: [(S.T - m.tHit) / 200, -m.dr, 0, 0] }); }
+    for (const f of fx) { f.uClock = S.clock; f.uBox = u.uBox; } R.draw(D, u, S.range, ms, fx);
     drawInk(S.P); tags(S.P); words(S.P[0]); mini(); const a = fmt(S.price); if ($('px').textContent !== a) $('px').textContent = a;
     const end = S.T >= D.t1 - 1, sub = end ? `NQ closed. ${dayName(D.day.day)}, recorded to ${hm(D.t1)} PM ET` : `NQ replay, ${dayName(D.day.day)}, ${hm(S.T)} ET`; if ($('sub').textContent !== sub) $('sub').textContent = sub; if (document.activeElement !== $('scrub') || S.playing) $('scrub').value = (S.T - D.t0) / (D.t1 - D.t0) * 1000;
   }

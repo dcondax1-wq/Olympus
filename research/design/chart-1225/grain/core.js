@@ -155,23 +155,6 @@
     return { rep: isRep(g, K), j, dx: (col + .5) * p * HEX, dy: rr * p + (m === 1 ? 0 : col % 2 ? -p / 4 : p / 4), p };
   }
 
-  /* a plan as it stands at time T. Waiting plans have no real entry yet: they use the usual stop from history, and say so */
-  function mockAt(m, T, price, hist, off) {
-    const dr = m.side === 'long' ? 1 : -1, W = hist.medStop, o = { m, dr, level: m.level };
-    if (T < m.tOn0) return null;
-    if (m.tOn && T >= m.tOn) {
-      o.entry = m.entry; o.stop = m.stop; o.target = m.target; o.exact = true; o.ext = m.stop + dr * .25;
-      o.state = T < m.tEnd + off ? 'on' : m.end; o.since = T - (m.tEnd + off); return o;
-    }
-    if (m.end === 'cancelled' && T >= m.tEnd) { o.state = 'cancelled'; o.since = T - m.tEnd; o.why = m.why; }
-    else o.state = 'waiting';
-    o.entry = m.level; o.stop = m.level - dr * W; o.target = m.level + dr * 2 * W; o.ext = o.stop + dr * 5;
-    o.swept = !!m.tSwept && T >= m.tSwept && dr * (m.level - price.ext(m.tSwept, T, dr)) > 0;
-    if (o.swept) { const x = price.ext(m.tSwept, T, dr); o.ext = x; const risk = Math.max(6, dr * (m.level - x) + .25); o.stop = m.level - dr * risk; o.target = m.level + dr * 2 * risk; if (o.state === 'waiting') o.state = 'close'; }
-    o.near = Math.max(0, 1 - Math.abs(price.now - m.level) / 60);
-    if (o.state === 'waiting' && o.near > .6) o.state = 'close';
-    return o;
-  }
   /* lowest (dr 1) or highest (dr -1) price from a to T */
   function extreme(D, a, T, dr) {
     let x = dr > 0 ? 1e9 : -1e9; const i0 = Math.max(0, Math.floor(a - D.t0)), i1 = Math.min(D.path.n, Math.floor(T - D.t0));
@@ -181,6 +164,6 @@
   /* the second a price was first touched after a */
   function firstTouch(D, a, px, dr) { for (let i = Math.max(0, a - D.t0); i <= D.path.n; i++) if (dr * (D.path.p[i] - px) >= 0) return D.t0 + i; return null; }
 
-  root.GRAIN = { TF, STEPS, FILL, HEX, F, isRep, buildDay, barsAt, choosePack, fits, width, pitch, slot, mockAt, extreme, firstTouch, fract };
+  root.GRAIN = { TF, STEPS, FILL, HEX, F, isRep, buildDay, barsAt, choosePack, fits, width, pitch, slot, extreme, firstTouch, fract };
   if (typeof module !== 'undefined') module.exports = root.GRAIN;
 })(typeof window !== 'undefined' ? window : globalThis);
