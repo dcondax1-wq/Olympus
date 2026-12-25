@@ -10,7 +10,7 @@ const short = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` 
 /** monthly bars: rows = [{label, inn, out, draft, tip: [lines]}]; host = a .chart div */
 export function monthBars(host, rows, o) {
   const opt = o || {}; host.textContent = '';
-  const W = 340, H = opt.h || 150, padB = 20, padT = 14, n = rows.length || 1, gw = W / n, bw = Math.min(16, gw * 0.28);
+  const W = opt.w || 340, H = opt.h || 150, padB = 20, padT = 14, n = rows.length || 1, gw = W / n, bw = Math.min(16, gw * 0.28);
   const max = Math.max(1, ...rows.map((r) => Math.max(r.inn || 0, (r.out || 0) + (r.draft || 0))));
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opt.label || 'Monthly money in and business costs' }, host);
   const defs = sv('defs', {}, svg), pat = sv('pattern', { id: 'ob2h' + (opt.id || ''), width: '4', height: '4', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
