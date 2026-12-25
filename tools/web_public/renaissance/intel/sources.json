@@ -1,4 +1,4 @@
-{"v":1,"about":"The date inside every data file of the site (tools/intel_build.py). kind git = the file carries no date, so its last change is used.","built":"2026-12-25T23:49Z","sources":[
+{"v":1,"about":"The date inside every data file of the site (tools/intel_build.py). kind git = the file carries no date, so its last change is used.","built":"2026-12-25T23:54Z","mods":[],"sources":[
 {"id":"renaissance/agency_bot.json","path":"renaissance/agency_bot.json","name":"Agency bot","area":"agency","at":"2026-12-25T03:15Z","kind":"file","maxH":40,"by":"Cloud job, nightly","kb":29,"main":1},
 {"id":"agency/leads.json","path":"agency/leads.json","name":"Agency lead list","area":"agency","at":"2026-11-15T03:17Z","kind":"file","maxH":1440,"by":"Claude, on request","kb":64,"main":1},
 {"id":"business/work.json","path":"business/work.json","name":"Side work ideas","area":"agency","at":"2026-11-17","kind":"file","maxH":2160,"by":"Claude, when it changes","kb":12,"main":1},
