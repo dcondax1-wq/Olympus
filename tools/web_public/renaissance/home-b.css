@@ -22,7 +22,7 @@ body.wb { font-family: var(--hs-font); }
 /* the picture hangs from the top at full width and ends in black. --top lifts a picture whose subject sits low, so it clears the words */
 .wb-crop { position: absolute; left: 0; right: 0; top: var(--top, 0px); overflow: hidden; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
 .wb-crop > * { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
-[data-world="trading"] .wb-crop { --top: min(0px, 62cqh - 136cqw); }
+[data-world="trading"] .wb-crop { --top: min(0px, 31cqh - 100cqw); }
 [data-world="planner"] .wb-crop { --top: min(0px, 45cqh - 137.5cqw); }
 .wb-crop > video { opacity: 0; transition: opacity .3s linear; }
 .wb-crop > video.is-on { opacity: 1; }
@@ -110,3 +110,4 @@ html.wb-up[data-scheme="light"] .wb-dots button[aria-current] span { color: var(
 html.wb-up .is-here .wb-sheet { border-radius: 0; }
 .wb .wb-find-box input:focus-visible { outline: 0; }
 html:not(.wb-up) .wb-dots button[data-due]:not([data-due="bad"])::before { background: #FFB15C; }
+.hs .wb-low .hs-next b { text-wrap: balance; }
