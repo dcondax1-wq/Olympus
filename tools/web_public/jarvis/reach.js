@@ -280,7 +280,7 @@ export function createReachPack(opts) {
   const rows = (list, n) => arr(list).filter(isObj).slice(0, n || 8).map((x) => `${x.k}: ${x.v}`);
 
   /* ---------------------------------------------------------------------------------------------- the accounts (now.js world(): live, else the last report) */
-  const acctSrc = (W) => { const f = from("The PC's last report", W.t0), old = W.rows.filter((r) => !r.live).map((r) => r.name); return W.acct ? { from: 'The PC, live' + (old.length && old.length < W.rows.length ? `; ${old.join(', ')}: ${f.from.replace("The PC's", 'its')}` : ''), ms: now() } : f; };
+  const acctSrc = (W) => { const file = W.rows.filter((r) => !r.live), old = file.map((r) => r.name), t = Math.min(...file.map((r) => num(r.t) || Infinity)), f = from("The PC's last report", W.acct && Number.isFinite(t) ? t : W.t0); return W.acct ? { from: 'The PC, live' + (old.length && old.length < W.rows.length ? `; ${old.join(', ')}: ${f.from.replace("The PC's", 'its')}` : ''), ms: now() } : f; };
   const acctRow = (W, r) => { const c = W.clock.find((x) => x.names.some((nm) => nm === r.name || (r.key === 'atlas' && /^ATLAS/.test(nm)))), od = oddsOf(W.goals, r.key);
     return { account: r.name, stage: r.funded ? 'funded' : 'eval', balance_usd: Math.round(r.bal), [r.funded ? 'to_first_payout_usd' : 'to_pass_usd']: r.go == null ? null : Math.round(r.go), room_usd: r.room == null ? null : Math.round(r.room), max_loss_usd: r.max, last_day_to_trade: c ? c.date : null, ...(od ? { chance_pct: od.good, chance_pct_weak_market: od.bad, chance_by: od.by, chance_of: od.word } : {}) }; };
   const acctLine = (r) => `${r.name}: ${usd(r.bal, r.funded)}, ${usd(r.go)} ${r.funded ? 'to the first payout' : 'to pass'}${r.room != null ? `, ${usd(r.room)} room` : ''}`;
