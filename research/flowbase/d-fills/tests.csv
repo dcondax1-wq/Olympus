@@ -1,0 +1,109 @@
+test_id,family,p,n,effect
+d-fills-T01,limit-then-market,0.0005,2726,-1.213 ticks vs market; nq 10 s
+d-fills-T02,limit-then-market,0.0005,2726,-1.238 ticks vs market; nq 30 s
+d-fills-T03,limit-then-market,0.0005,2726,-1.383 ticks vs market; nq 60 s
+d-fills-T04,limit-then-market,0.002,2726,-1.393 ticks vs market; nq 300 s
+d-fills-T05,limit-then-market,0.001,2726,-0.505 ticks vs market; mnq 10 s
+d-fills-T06,limit-then-market,0.002,2726,-0.693 ticks vs market; mnq 30 s
+d-fills-T07,limit-then-market,0.003,2726,-0.766 ticks vs market; mnq 60 s
+d-fills-T08,limit-then-market,0.192,2726,-0.71 ticks vs market; mnq 300 s
+d-fills-T09,limit-then-market with last bar,0.0005,1348,-1.772 ticks vs market; nq 60 s
+d-fills-T10,limit-then-market with last bar,0.641,1356,-0.226 ticks vs market; mnq 60 s
+d-fills-T11,price after limit fill,0.591,2669,-0.196 ticks mid vs fill; nq 60 s
+d-fills-T12,price after limit fill,0.678,2708,-0.142 ticks mid vs fill; mnq 60 s
+d-fills-T13,limit-then-market other size or price (description),0.0005,2726,-0.912 ticks nq size 2 offset 0 10 s
+d-fills-T14,limit-then-market other size or price (description),0.0005,2726,-0.947 ticks nq size 2 offset 0 30 s
+d-fills-T15,limit-then-market other size or price (description),0.0005,2726,-1.003 ticks nq size 2 offset 0 60 s
+d-fills-T16,limit-then-market other size or price (description),0.042,2726,-0.875 ticks nq size 2 offset 0 300 s
+d-fills-T17,limit-then-market other size or price (description),0.0005,2726,-0.716 ticks nq size 4 offset 0 10 s
+d-fills-T18,limit-then-market other size or price (description),0.0005,2726,-0.722 ticks nq size 4 offset 0 30 s
+d-fills-T19,limit-then-market other size or price (description),0.0005,2726,-0.764 ticks nq size 4 offset 0 60 s
+d-fills-T20,limit-then-market other size or price (description),0.105,2726,-0.73 ticks nq size 4 offset 0 300 s
+d-fills-T21,limit-then-market other size or price (description),0.0005,2726,-0.935 ticks nq size 1 offset 2 10 s
+d-fills-T22,limit-then-market other size or price (description),0.0005,2726,-1.127 ticks nq size 1 offset 2 30 s
+d-fills-T23,limit-then-market other size or price (description),0.0005,2726,-1.277 ticks nq size 1 offset 2 60 s
+d-fills-T24,limit-then-market other size or price (description),0.008,2726,-1.282 ticks nq size 1 offset 2 300 s
+d-fills-T25,limit-then-market other size or price (description),0.0005,2726,-0.635 ticks nq size 1 offset 4 10 s
+d-fills-T26,limit-then-market other size or price (description),0.0005,2726,-0.768 ticks nq size 1 offset 4 30 s
+d-fills-T27,limit-then-market other size or price (description),0.003,2726,-0.87 ticks nq size 1 offset 4 60 s
+d-fills-T28,limit-then-market other size or price (description),0.2,2726,-0.672 ticks nq size 1 offset 4 300 s
+d-fills-T29,limit-then-market other size or price (description),0.001,2726,-0.389 ticks nq size 1 offset 8 10 s
+d-fills-T30,limit-then-market other size or price (description),0.012,2726,-0.645 ticks nq size 1 offset 8 30 s
+d-fills-T31,limit-then-market other size or price (description),0.05,2726,-0.74 ticks nq size 1 offset 8 60 s
+d-fills-T32,limit-then-market other size or price (description),0.925,2726,-0.07 ticks nq size 1 offset 8 300 s
+d-fills-T33,limit-then-market direction (description),0.0005,1348,-1.596 ticks nq diff_with_1m_bar 10 s
+d-fills-T34,limit-then-market direction (description),0.0005,1378,-0.839 ticks nq diff_against 10 s
+d-fills-T35,limit-then-market direction (description),0.0005,275,-1.971 ticks nq diff_with_big_1m_bar 10 s
+d-fills-T36,limit-then-market direction (description),0.0005,1378,-1.002 ticks nq diff_against 60 s
+d-fills-T37,limit-then-market direction (description),0.0005,275,-2.171 ticks nq diff_with_big_1m_bar 60 s
+d-fills-T38,limit-then-market direction (description),0.026,1348,-1.57 ticks nq diff_with_1m_bar 300 s
+d-fills-T39,limit-then-market direction (description),0.012,1378,-1.219 ticks nq diff_against 300 s
+d-fills-T40,limit-then-market direction (description),0.043,275,-1.76 ticks nq diff_with_big_1m_bar 300 s
+d-fills-T41,price after limit fill (description),0.001,2669,-0.348 ticks nq 1s
+d-fills-T42,price after limit fill (description),0.004,2669,-0.378 ticks nq 5s
+d-fills-T43,price after limit fill (description),0.644,2669,-0.119 ticks nq 30s
+d-fills-T44,price after limit fill (description),0.732,2669,0.169 ticks nq 300s
+d-fills-T45,delay cost in signal direction (description),0.0005,1363,1.212 ticks nq 0.25 s with_last_1m_bar
+d-fills-T46,delay cost in signal direction (description),0.0005,275,1.607 ticks nq 0.25 s with_last_5m_bar_at_5m_open
+d-fills-T47,delay cost in signal direction (description),0.0005,1363,1.051 ticks nq 0.75 s with_last_1m_bar
+d-fills-T48,delay cost in signal direction (description),0.0005,275,1.822 ticks nq 0.75 s with_last_5m_bar_at_5m_open
+d-fills-T49,delay cost in signal direction (description),0.0005,1363,0.98 ticks nq 2.75 s with_last_1m_bar
+d-fills-T50,delay cost in signal direction (description),0.016,275,1.298 ticks nq 2.75 s with_last_5m_bar_at_5m_open
+d-fills-T51,delay cost in signal direction (description),0.0005,1363,0.87 ticks nq 5 s with_last_1m_bar
+d-fills-T52,delay cost in signal direction (description),0.335,275,0.749 ticks nq 5 s with_last_5m_bar_at_5m_open
+d-fills-T53,delay cost in signal direction (description),0.668,1363,0.227 ticks nq 15 s with_last_1m_bar
+d-fills-T54,delay cost in signal direction (description),0.495,275,0.822 ticks nq 15 s with_last_5m_bar_at_5m_open
+d-fills-T55,limit-then-market other size or price (description),0.04,2726,-0.361 ticks mnq size 2 offset 0 10 s
+d-fills-T56,limit-then-market other size or price (description),0.007,2726,-0.609 ticks mnq size 2 offset 0 30 s
+d-fills-T57,limit-then-market other size or price (description),0.029,2726,-0.659 ticks mnq size 2 offset 0 60 s
+d-fills-T58,limit-then-market other size or price (description),0.545,2726,-0.369 ticks mnq size 2 offset 0 300 s
+d-fills-T59,limit-then-market other size or price (description),0.458,2726,-0.154 ticks mnq size 5 offset 0 10 s
+d-fills-T60,limit-then-market other size or price (description),0.193,2726,-0.368 ticks mnq size 5 offset 0 30 s
+d-fills-T61,limit-then-market other size or price (description),0.088,2726,-0.545 ticks mnq size 5 offset 0 60 s
+d-fills-T62,limit-then-market other size or price (description),1.0,2726,0.017 ticks mnq size 5 offset 0 300 s
+d-fills-T63,limit-then-market other size or price (description),0.2,2726,-0.287 ticks mnq size 10 offset 0 10 s
+d-fills-T64,limit-then-market other size or price (description),0.082,2726,-0.548 ticks mnq size 10 offset 0 30 s
+d-fills-T65,limit-then-market other size or price (description),0.012,2726,-0.834 ticks mnq size 10 offset 0 60 s
+d-fills-T66,limit-then-market other size or price (description),0.583,2726,-0.327 ticks mnq size 10 offset 0 300 s
+d-fills-T67,limit-then-market other size or price (description),0.123,2726,-0.412 ticks mnq size 20 offset 0 10 s
+d-fills-T68,limit-then-market other size or price (description),0.025,2726,-0.789 ticks mnq size 20 offset 0 30 s
+d-fills-T69,limit-then-market other size or price (description),0.008,2726,-1.017 ticks mnq size 20 offset 0 60 s
+d-fills-T70,limit-then-market other size or price (description),0.414,2726,-0.544 ticks mnq size 20 offset 0 300 s
+d-fills-T71,limit-then-market other size or price (description),0.0005,2726,-1.085 ticks mnq size 40 offset 0 10 s
+d-fills-T72,limit-then-market other size or price (description),0.0005,2725,-1.646 ticks mnq size 40 offset 0 30 s
+d-fills-T73,limit-then-market other size or price (description),0.0005,2726,-2.01 ticks mnq size 40 offset 0 60 s
+d-fills-T74,limit-then-market other size or price (description),0.053,2726,-1.51 ticks mnq size 40 offset 0 300 s
+d-fills-T75,limit-then-market other size or price (description),0.06,2726,-0.497 ticks mnq size 1 offset 2 10 s
+d-fills-T76,limit-then-market other size or price (description),0.009,2725,-0.832 ticks mnq size 1 offset 2 30 s
+d-fills-T77,limit-then-market other size or price (description),0.0005,2726,-1.206 ticks mnq size 1 offset 2 60 s
+d-fills-T78,limit-then-market other size or price (description),0.421,2726,-0.561 ticks mnq size 1 offset 2 300 s
+d-fills-T79,limit-then-market other size or price (description),0.824,2726,-0.069 ticks mnq size 1 offset 4 10 s
+d-fills-T80,limit-then-market other size or price (description),0.191,2725,-0.516 ticks mnq size 1 offset 4 30 s
+d-fills-T81,limit-then-market other size or price (description),0.02,2726,-1.063 ticks mnq size 1 offset 4 60 s
+d-fills-T82,limit-then-market other size or price (description),0.751,2726,-0.284 ticks mnq size 1 offset 4 300 s
+d-fills-T83,limit-then-market other size or price (description),0.435,2726,-0.209 ticks mnq size 1 offset 8 10 s
+d-fills-T84,limit-then-market other size or price (description),0.034,2725,-0.94 ticks mnq size 1 offset 8 30 s
+d-fills-T85,limit-then-market other size or price (description),0.0005,2726,-1.804 ticks mnq size 1 offset 8 60 s
+d-fills-T86,limit-then-market other size or price (description),0.276,2726,-1.035 ticks mnq size 1 offset 8 300 s
+d-fills-T87,limit-then-market direction (description),0.507,1356,-0.187 ticks mnq diff_with_1m_bar 10 s
+d-fills-T88,limit-then-market direction (description),0.0005,1370,-0.82 ticks mnq diff_against 10 s
+d-fills-T89,limit-then-market direction (description),0.848,273,-0.125 ticks mnq diff_with_big_1m_bar 10 s
+d-fills-T90,limit-then-market direction (description),0.0005,1370,-1.3 ticks mnq diff_against 60 s
+d-fills-T91,limit-then-market direction (description),0.768,273,0.568 ticks mnq diff_with_big_1m_bar 60 s
+d-fills-T92,limit-then-market direction (description),0.63,1356,-0.299 ticks mnq diff_with_1m_bar 300 s
+d-fills-T93,limit-then-market direction (description),0.055,1370,-1.117 ticks mnq diff_against 300 s
+d-fills-T94,limit-then-market direction (description),0.828,273,-0.216 ticks mnq diff_with_big_1m_bar 300 s
+d-fills-T95,price after limit fill (description),0.0005,2707,-0.739 ticks mnq 1s
+d-fills-T96,price after limit fill (description),0.0005,2707,-0.817 ticks mnq 5s
+d-fills-T97,price after limit fill (description),0.028,2706,-0.595 ticks mnq 30s
+d-fills-T98,price after limit fill (description),0.867,2708,-0.2 ticks mnq 300s
+d-fills-T99,delay cost in signal direction (description),0.095,1371,0.264 ticks mnq 0.25 s with_last_1m_bar
+d-fills-T100,delay cost in signal direction (description),0.496,275,0.298 ticks mnq 0.25 s with_last_5m_bar_at_5m_open
+d-fills-T101,delay cost in signal direction (description),0.047,1371,0.387 ticks mnq 0.75 s with_last_1m_bar
+d-fills-T102,delay cost in signal direction (description),0.679,275,0.316 ticks mnq 0.75 s with_last_5m_bar_at_5m_open
+d-fills-T103,delay cost in signal direction (description),0.131,1371,0.557 ticks mnq 2.75 s with_last_1m_bar
+d-fills-T104,delay cost in signal direction (description),0.933,275,-0.124 ticks mnq 2.75 s with_last_5m_bar_at_5m_open
+d-fills-T105,delay cost in signal direction (description),0.58,1371,0.276 ticks mnq 5 s with_last_1m_bar
+d-fills-T106,delay cost in signal direction (description),0.966,275,0.095 ticks mnq 5 s with_last_5m_bar_at_5m_open
+d-fills-T107,delay cost in signal direction (description),0.064,1371,1.565 ticks mnq 15 s with_last_1m_bar
+d-fills-T108,delay cost in signal direction (description),0.04,275,5.945 ticks mnq 15 s with_last_5m_bar_at_5m_open
