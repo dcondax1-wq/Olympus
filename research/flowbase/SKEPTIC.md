@@ -24,6 +24,7 @@
 | d-close (NQ rules only) | not final | **N1-N6 repeat to the dollar: none passes** | the auction part has no result yet |
 | m-crypto (30) | final | **main verdict holds: order flow is not shown to add anything; 6 corrected, 0 broken** | D08 rebuilt, both controls tested; S10 and D04 themselves not rebuilt |
 | m-learn (18) | final | **holds: order flow adds nothing to price; 3 corrected (wording and advice), 0 broken** | rebuilt with own features, linear and trees; the NQ look itself and the trade-size inputs not rebuilt |
+| d-itch (24) | final | **the statistics hold; 13 corrected, 0 broken: 10 of them only from too strong a grade or status** | read and recalculated from its stats; the 280 GB of day files not rebuilt |
 | all others | running | - | - |
 
 "Stand" for the library means: I compared the line with its repo file or paper page for every claim with a grade A / B or a $ number, except the ones named under "Not checked".
@@ -141,6 +142,13 @@ Every number was matched to its claim. All figures are right; these lines say mo
 - **3** these are blind sweep fades, not LIT's trades. **5 / 6** two different LIT cost numbers (sizes from the trade list, against a flat 5 micros).
 - **8, 11, 12, 4** small wording.
 
+## d-itch, final b911a717 (check_d_itch_first.py, 13 seconds)
+- **p values are right:** one number a day, nine numbers, plain t. 64 tests counted, 10 pass; same with my own count. The six tiny links are real-looking and worth 5 to 11 cents.
+- **Cut-off kept:** the rule was pushed at 21:17 UTC, before the look; the late day is shown apart and counted nowhere. Two of the six links have the other sign or fade on it.
+- **"Rejected" was too strong** for nine days at 5 and 15 minutes: now C, waiting, "not shown". Only the 30-second money rule stays D.
+- **"QQQ first" is mostly not shown.** In a made-up market where nobody leads, one-cent quotes give 0.00, but quotes 3 to 8 cents wide in the dear stocks give 0.09 to 0.12 of the 0.172.
+- **$:** QQQ's move put on NQ prices. -$778 a day is 274 trades times $2.90, not an NQ loss.
+
 ## m-learn, final 8890732d (check_m_learn.py 40 seconds, check_m_learn_trees.py 2 minutes)
 | claim | lane | own rebuild |
 |---|---|---|
@@ -211,7 +219,8 @@ The two that stand (k-pros T1b, T2b) are facts about how far price moves, not ed
 
 ## Not checked
 A, B and $ claims whose number I did not rebuild or see in its original source. "Read only" = I read the claim against the lane's own files, no more.
-- **d-close auctions, d-itch:** no final result yet (22:45 UTC). Not in this list again if they land in time.
+- **d-itch:** all numbers from the day files themselves (280 GB): read and recalculated from the lane's statistics only.
+- **d-close auctions:** no final result yet.
 - **m-crypto:** S10 (-01, -28) and D04 (-02) need the 89 GB of trades; D03 (-04), the fade rules' own numbers (-26) and the file size (-30). D08 is rebuilt.
 - **m-learn:** the one NQ look (-14, -15), the neural net (-09), trade-size inputs (-10), 5-second lateness (-07, -08), the frozen model (-13).
 - **b-stops:** -16 and -19 read only.
