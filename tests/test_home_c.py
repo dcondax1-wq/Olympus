@@ -62,9 +62,19 @@ const b = L.line({ ...base, personal }); out.bills = b.items.filter((i) => i.kin
 const p = L.line({ ...base, plan: { kind: 'olympus-planner', v: 2, events: [{ id: 'e', title: 'Gym', cal: 'fitness', day: '2026-12-26', start: '18:00', end: '19:00', repeat: 'none' }], prefs: {} }, tasks: [{ id: 't', text: 'Call', due: '2026-12-26', time: '09:30' }, { id: 'd', text: 'Done one', due: '2026-12-26', done: true }] }); out.plan = T({ items: p.items.filter((i) => i.kind === 'plan') }); out.mine = p.mine;
 out.junk = L.line({ ...base, plan: 5, tasks: 'x', personal: [], money: { recur: 'x' }, home: { shifts: 3 }, google: 1, hub: [], review: 7, trading: 'x' }).items.length === e.items.length;
 const real = (f) => JSON.parse(readFileSync(process.argv[3] + f, 'utf8')); const rc = real('/pythia/events.json'); out.realXmas = L.market('2026-12-25', rc); out.realNY = L.market('2027-01-01', rc); out.realMon = L.market('2026-12-28', rc).open;
+out.week = e.week.map((i) => i.title); out.needs = [L.needs('2026-12-28', cal), L.needs('2026-12-24', cal)]; out.nyWeek = L.line({ now: base.now, cal: rc }).week.map((i) => i.title); out.off = keep(L.line({ ...base, m: { ...m, pc: { heardT: 100, state: 'down' }, events: [{ kind: 'own', time: '15:33', date: '2026-12-28' }] } })).length;
 out.span = [L.span(30e3 / 2), L.span(45 * 6e4), L.span(110 * 6e4), L.span(3 * 864e5)];
 console.log(JSON.stringify(out));
 """
+
+
+def path():
+    """The line goes round the mountain for real: parts of it are behind rock, it stays on a phone's screen, and it runs from the foot to the summit."""
+    s = read("home-c.js")
+    rp = json.loads(s.split("const RP = ", 1)[1].split(";", 1)[0])
+    hid = sum(1 for q in rp if not q[2]) / len(rp)
+    check("a. the path: foot to summit, on screen, about a third behind the rock, nearer = wider", rp[0][1] > 1100 and rp[-1][1] < 600 and all(60 < q[0] < 1020 for q in rp) and .2 < hid < .45 and rp[0][3] > rp[-1][3], (rp[0], rp[-1], hid))
+    check("a. no words that say the keep-alive runs by itself", "Keep-alive is on" not in re.sub(r"/\*NOW:.*?/\*END NOW\*/", "", s, flags=re.S) + read("home-c-line.js") + read("home-c.html"))
 
 
 def pure():
@@ -75,7 +85,9 @@ def pure():
     check("b. Christmas: closed, next is Sunday 6 PM futures, then Monday 9:30; an empty phone invents nothing", o["state"] == "Market closed for Christmas" and o["empty"]["first"] == "NQ futures reopen" and o["empty"]["firstT"] == "2026-12-27T23:00:00.000Z" and o["empty"]["second"] == "Market opens 2026-12-28T14:30:00.000Z" and o["empty"]["kinds"] == ["market"] and not o["empty"]["mine"], (o["state"], o["empty"]))
     check("b. a short day closes at 1:00 PM New York", o["short"]["early"] and o["shortB"] == "2026-12-24T18:00:00.000Z", o["shortB"])
     check("b. no calendar = no market mark and no claim", o["noCal"] == [0, 0, ""], o["noCal"])
-    check("b. the 7-day groups: the first needs him, the later one too when the file is fresh, never from a stale file", [x[:2] for x in o["k7"]] == [["2 accounts, last day to trade", True], ["3 accounts, last day to trade", False]] and o["k7"][0][2] == "2026-12-28T21:00:00.000Z" and len(o["k7old"]) == 1, (o["k7"], o["k7old"]))
+    check("b. the 7-day groups: the first needs him, the later one too when the file is fresh, never from a stale file", [x[:2] for x in o["k7"]] == [["2 accounts, last day to trade", True], ["3 accounts, last day to trade", False]] and o["k7"][0][2] == "2026-12-28T20:15:00.000Z" and len(o["k7old"]) == 1, (o["k7"], o["k7old"]))
+    check("b. the bot must be on before 3:15 PM ET; a short day names no hour; a stopped bot promises no keep-alive trade", o["needs"] == ["Needs the bot on before 3:15 PM ET", "Needs the bot on that day"] and o["off"] == 1, (o["needs"], o["off"]))
+    check("b. the week list leaves out the daily open and close, and says the holiday", o["week"] == [] and o["nyWeek"] == ["Market closed for New Year"], (o["week"], o["nyWeek"]))
     check("b. big news only, its usual move in dollars", len(o["news"]) == 1 and o["news"][0]["title"] == "FOMC minutes" and "50 points" in o["news"][0]["sub"] and "$100" in o["news"][0]["sub"], o["news"])
     check("b. a bill due today needs him, one that pays itself does not, an old one is overdue", ["Phone $65", True] in o["bills"] and ["Gas $40", False] in o["bills"] and [x["name"] for x in o["late"]] == ["Old"], (o["bills"], o["late"]))
     check("b. planner events and tasks in order, done ones left out", o["plan"] == ["Call", "Gym"] and o["mine"], o["plan"])
@@ -101,6 +113,7 @@ def browser():
 
 if __name__ == "__main__":
     static()
+    path()
     pure()
     browser()
     AK.finish()

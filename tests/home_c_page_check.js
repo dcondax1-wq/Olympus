@@ -39,6 +39,9 @@ async function main(br) {
   const small = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((n) => n.offsetParent && [...n.childNodes].some((k) => k.nodeType === 3 && k.textContent.trim()) && parseFloat(getComputedStyle(n).fontSize) < 13 && !n.closest('.sr-only')).map((n) => n.textContent.trim().slice(0, 30)));
   check('no words under 13 px', !small.length, small.slice(0, 5));
 
+  const top = await p.evaluate(() => [document.querySelectorAll('#marks a:not([hidden])').length, document.querySelectorAll('#dock a')[1].getBoundingClientRect().bottom, document.querySelector('#wnow').textContent]);
+  check('first screen: three labels at most, the first row of places whole, and no word that the keep-alive runs by itself', top[0] <= 3 && top[1] <= 874 && !/Keep-alive is on/.test(top[2]), top);
+  await p.locator('#findgo').tap(); check('the search button opens the search', await p.evaluate(() => document.activeElement.id === 'wfind')); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(700); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
   await gold(p, 'dark');
 
   /* a real finger: drag ahead, look, let go */

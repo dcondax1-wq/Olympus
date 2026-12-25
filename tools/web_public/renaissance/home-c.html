@@ -63,8 +63,7 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
   <section class="hs-hero hc-hero" id="hero" aria-label="Your next 24 hours">
     <div class="hs-view" id="view"></div>
     <div class="hc-marks" id="marks"></div>
-    <header class="hs-top"><h1 id="wname">Olympus</h1><span class="thm-slot" data-theme-slot></span></header>
-    <a class="hc-far" id="far" href="#week" hidden><span></span><b></b></a><!-- the first thing past the line's end, at the summit -->
+    <header class="hs-top"><h1 id="wname">Olympus</h1><button class="hc-go" id="findgo" type="button" aria-label="Find anything"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button><span class="thm-slot" data-theme-slot></span></header>
     <div class="hs-say"><p class="hs-k" id="sayK"></p><p class="hs-line" id="sayL">Reading your day</p><p class="hs-sub" id="sayS"></p></div>
     <button class="hc-back" id="back" type="button" hidden>Back to now</button>
   </section>
@@ -77,7 +76,7 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
       <input id="wfind" type="search" placeholder="Find anything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="wres"></label>
     <ul class="hc-res" id="wres" hidden aria-live="polite"></ul>
   </div>
-  <section class="hs-sec" id="week" aria-labelledby="weekH"><div class="hs-h"><h2 id="weekH">On the line this week</h2></div>
+  <section class="hs-sec" id="week" aria-labelledby="weekH"><div class="hs-h"><h2 id="weekH">This week</h2></div>
     <div id="wk"></div>
     <details class="hs-fold" id="wkMore" hidden><summary>Later this week<small id="wkN"></small></summary><div id="wkRest"></div></details>
     <div class="hc-mine" id="mine" hidden><p>None of your own plans or bills are on the line yet.</p><div><a class="hs-btn" href="planner.html#daily">Plan something</a><a class="hs-btn" href="personal.html#bills">Add a bill</a></div></div>

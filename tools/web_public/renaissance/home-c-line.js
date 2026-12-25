@@ -3,7 +3,7 @@
  *   market   the US cash session from the repo's holiday calendar (pythia/events.json: closed days, early closes); no calendar for a day = no
  *            market mark that day, never a guess. NQ futures reopen Sundays 6:00 PM New York.
  *   news     big releases (nq/hubs/events.json, else the model's own list)
- *   keep     each group of accounts' last day under the 7-day rule (ren-live's model; the later groups from nq/week_review.json when that file
+ *   keep     each group of accounts' last day under the 7-day rule, at the last safe moment to have the bot on (3:15 PM ET; ren-live's model; the later groups from nq/week_review.json when that file
  *            is the newer word), and the pause date he set himself (trading_state.json)
  *   mine     his planner blocks, events and dated tasks; shifts; bills and dates (this phone only, nothing leaves it)
  * Times are epoch ms; screens show them on the phone's own clock. A thing with a day but no hour sits at noon and says so (all: true). */
@@ -23,7 +23,7 @@ export function market(day, cal) {
   if (!G.from || day < G.from || day > G.to) return { known: false, open: false, why: '' };
   const ev = arr(cal.events).filter((e) => e && e.date === day);
   const hol = ev.find((e) => e.kind === 'holiday' && /markets? closed/i.test(e.title) && !/stocks trade/i.test(e.title));
-  if (hol) return { known: true, open: false, why: String(hol.title).split(':')[0].replace(/ Day$/, (x) => (/Christmas|New Year/.test(hol.title) ? '' : x)) };
+  if (hol) return { known: true, open: false, why: String(hol.title).split(':')[0].replace(/^New Year.*$/, 'New Year').replace(/^Christmas Day$/, 'Christmas') };
   const early = ev.find((e) => e.kind === 'early' && C.hmOk(e.time));
   return { known: true, open: true, a: C.etEpoch(day, '09:30'), b: C.etEpoch(day, early ? early.time : '16:00'), early: !!early, why: '' };
 }
@@ -43,8 +43,13 @@ const usd = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? '$' + v.toLo
 /* the usual first hour after this release, from the repo's own count (events.json reactions: median points; 1 micro = $2 a point) */
 const moveOf = (hub, e) => { const r = obj(obj(obj(hub).reactions)[e.react]); return r.m60 && r.n >= 20 ? 'NQ usually moves ' + r.m60 + ' points in the first hour, $' + r.m60 * 2 + ' on 1 micro' : ''; };
 
+/* the 7-day trade is taken 3:33 to 3:48 PM ET, so 3:15 is the last safe moment to have the bot on (the same words as the Trading page); a short day ends
+   earlier: its close, and no hour is named */
+const lastSafe = (day, cal) => { const k = market(day, cal); return k.early ? k.b : C.etEpoch(day, '15:15'); };
+export const needs = (day, cal) => 'Needs the bot on' + (market(day, cal).early ? ' that day' : ' before 3:15 PM ET');
+
 export function line(x) {
-  const now = x.now, today = dayOf(now), last = C.addDays(today, 8), until = now + 8 * DAY, items = [], sessions = [], m = x.m || null;
+  const now = x.now, holidays = [], today = dayOf(now), last = C.addDays(today, 8), until = now + 8 * DAY, items = [], sessions = [], m = x.m || null;
   const put = (o) => { if (isFinite(o.t) && (o.t > now || (o.end || 0) > now) && o.t < until) items.push({ end: 0, all: false, need: false, sub: '', ...o }); };
   /* a day with no hour: noon; the same day after noon: late in the evening, so it stays ahead of him */
   const noon = (day) => { const t = localAt(day, '12:00'); return t > now ? t : day === today ? Math.max(now + 6e4, localAt(day, '21:00')) : t; };
@@ -53,12 +58,13 @@ export function line(x) {
   const e0 = etDay(now);
   for (let i = 0; i <= 8; i++) {
     const day = C.addDays(e0, i), k = market(day, x.cal);
+    if (!k.open && k.known && C.dow(day) % 6 && day > today) holidays.push({ t: localAt(day, '09:30'), end: 0, all: true, need: false, kind: 'holiday', title: 'Market closed for ' + k.why, sub: 'No US stock trading that day', href: 'hubs/calendar.html' });
     if (k.open) {
       if (k.b > now) sessions.push({ a: k.a, b: k.b });
-      put({ t: k.a, kind: 'market', title: 'Market opens', sub: 'US stocks, 9:30 AM New York', href: 'trading.html' });
-      put({ t: k.b, kind: 'market', title: k.early ? 'Market closes early' : 'Market closes', sub: k.early ? 'Short day before a holiday' : 'US stocks, 4:00 PM New York', href: 'trading.html' });
+      put({ t: k.a, kind: 'market', usual: true, title: 'Market opens', sub: 'US stocks, 9:30 AM New York', href: 'trading.html' });
+      put({ t: k.b, kind: 'market', usual: !k.early, title: k.early ? 'Market closes early' : 'Market closes', sub: k.early ? 'Short day before a holiday' : 'US stocks, 4:00 PM New York', href: 'trading.html' });
     }
-    if (C.dow(day) === 0) put({ t: C.etEpoch(day, '18:00'), kind: 'market', title: 'NQ futures reopen', sub: 'Sunday 6:00 PM New York', href: '../nq/terminal.html' });
+    if (C.dow(day) === 0) put({ t: C.etEpoch(day, '18:00'), kind: 'market', usual: true, title: 'NQ futures reopen', sub: 'Sunday 6:00 PM New York', href: '../nq/terminal.html' });
   }
   /* news */
   const N = arr(obj(x.hub).events).length ? x.hub.events.filter((e) => e && e.impact === 'high') : arr(m && m.events).filter((e) => e.kind === 'news');
@@ -67,15 +73,15 @@ export function line(x) {
   /* the 7-day clocks */
   const k7 = m && m.k7;
   if (k7 && k7.hard) {
-    const on = k7.on ? 'Keep-alive trades 1 micro at 3:33 PM New York if the PC is on' : 'MFFU 7-day rule, keep-alive is off', seen = new Set([k7.hard]);
-    const row = (hard, n, need) => put({ t: C.etEpoch(hard, '16:00'), kind: 'keep', title: plural(n, 'account') + ', last day to trade', sub: on, href: 'mffu.html', need });
+    const seen = new Set([k7.hard]);
+    const row = (hard, n, need) => put({ t: lastSafe(hard, x.cal), kind: 'keep', title: plural(n, 'account') + ', last day to trade', sub: needs(hard, x.cal), href: 'mffu.html', need });
     row(k7.hard, k7.due || k7.n, true);
     const R = obj(x.review), wk = arr(R.weeks).find((w) => w && arr(w.clock).length), heard = m.pc && m.pc.heardT || 0;
     if (wk && (R.feed_t || R.built_t || 0) >= heard - 60) {
       const by = {}; for (const c of wk.clock) if (c && C.validDay(c.hard) && c.hard > k7.hard && !seen.has(c.hard)) by[c.hard] = (by[c.hard] || 0) + 1;
       for (const d of Object.keys(by)) row(d, by[d], false);
     }
-    const act = arr(m.events).find((e) => e.kind === 'own' && e.time === '15:33'); if (act) put({ t: C.etEpoch(act.date, '15:33'), kind: 'keep', title: 'Keep-alive trade', sub: '1 micro, only if the account is still quiet', href: 'mffu.html' });
+    const act = arr(m.events).find((e) => e.kind === 'own' && e.time === '15:33'); if (act && m.pc && m.pc.state !== 'down') put({ t: C.etEpoch(act.date, '15:33'), kind: 'keep', title: 'Keep-alive trade', sub: '1 micro, only if the account is still quiet', href: 'mffu.html' });
   }
   const pz = obj(obj(x.trading).pause); if (C.validDay(pz.until) && (!pz.from || pz.from <= e0)) put({ t: C.etEpoch(pz.until, '00:00'), kind: 'keep', title: 'Trading pause ends', sub: 'The date you set', href: 'trading.html' });
 
@@ -117,7 +123,7 @@ export function line(x) {
       put({ t: noon(d), all: true, kind: 'bill', title: C.clip(r.label, 40) + (usd(+r.usd) ? ' ' + usd(+r.usd) : ''), sub: r.kind === 'bill' ? 'Bill due this day' : 'Subscription renews', href: 'money.html' }); }
   }
   items.sort((a, b) => a.t - b.t || (b.need ? 1 : 0) - (a.need ? 1 : 0));
-  return { items, sessions, late, mine: items.some((i) => i.kind === 'plan' || i.kind === 'bill') || late.length > 0 };
+  return { items, week: [...items.filter((i) => !i.usual), ...holidays].sort((a, b) => a.t - b.t), sessions, late, mine: items.some((i) => i.kind === 'plan' || i.kind === 'bill') || late.length > 0 };
 }
 
 /** what the market is doing at a moment, in one line */
