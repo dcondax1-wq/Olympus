@@ -151,6 +151,14 @@ export async function start(any, ui, cfg) {
     }
     return { text: 'On this page I only use what is on your phone, and I have no answer for that. Ask it on the JARVIS page.', links: [], private: true };
   };
+  /* lane reach's pack (jarvis/reach.js, optional): what a page shows from its own files, exact, with source and age */
+  let reachP = null;
+  const reach = async () => {
+    if (!reachP) reachP = import('./reach.js').then((M) => ({ P: M.createReachPack({}), all: M.PAGES })).catch(() => null);
+    const R = await reachP, P = page(); if (!R || onPhone) return null;
+    const hit = (h) => R.all.find((x) => x.href === h), me = hit(P.id + location.hash) || hit(P.id);
+    return me ? { P: R.P, me } : null;
+  };
   const engine = async (q, opt) => {
     if (onPhone) return local(q);
     const J = await brain();
@@ -171,7 +179,9 @@ export async function start(any, ui, cfg) {
   async function about(kind) {
     const P = page(), shows = onPhone ? [] : readPage(document, 5), from = shows.length ? 'The numbers on this page' : 'The page itself';
     if (kind === 'explain') {
+      const R = await reach(), now = R ? await R.P.read(R.me.id).catch(() => null) : null;
       const lines = [P.w || (P.d ? P.d + '.' : 'This is ' + P.name + '.')];
+      if (now && now.text && !now.nodata) return { text: `${lines[0]}\n\nRight now: ${now.text}`, links: [], from: now.from, private: !!now.private };
       if (shows.length) lines.push('On it now:\n' + listed(shows));
       return { text: lines.join('\n\n'), links: [], from, private: onPhone };
     }
@@ -180,6 +190,8 @@ export async function start(any, ui, cfg) {
       const moved = firstT ? changes(first, snap()) : [];
       if (moved.length) return { text: `Since you asked me here on ${day(firstT)}:\n${moved.slice(0, 6).join('\n')}`, links: [], from, private: !!P.p };
       const none = firstT ? `The main numbers are the same as when you asked me here on ${day(firstT)}.` : 'First time you ask me here. I have noted the main numbers, so next time I can tell you what moved.';
+      const R = await reach(), news = R ? await R.P.run('whats_new', { topic: R.me.name }, {}).catch(() => null) : null;
+      if (news && news.text) return { text: `${none}\n\n${news.text}`, links: news.links || [], from: news.from || from, private: !!(P.p || news.private) };
       return { text: shows.length ? `${none}\n\n${listed(shows)}` : none, links: [], from, private: !!P.p };
     }
     if (!P.good) return { text: onPhone ? 'There is no good or bad score on this page. Ask me what is due.' : `Neither: this page informs, it has no score. ${P.w || ''}`.trim(), links: [], private: onPhone };
@@ -211,7 +223,7 @@ export async function start(any, ui, cfg) {
     let r = null;
     try {
       const kind = deictic(q), P = page();
-      const opt = { voice: !!spoken }; if (!P.p) opt.page = { id: P.id, name: P.name, room: P.room, about: P.w || P.d, shows: kind ? [] : readPage(document, 6), data: true };
+      const opt = { voice: !!spoken }; if (!P.p) opt.page = { id: P.id, title: P.name, name: P.name, room: P.room, about: P.w || P.d, shows: kind ? [] : readPage(document, 6), data: true };
       r = kind ? await about(kind) : await engine(q, opt);
     } catch (_) { r = null; }
     if (my !== seq) return;

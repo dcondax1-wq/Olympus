@@ -58,12 +58,12 @@
       l = D.elementsFromPoint(x + 1 + i * 18, y + 1 + j * 18); k = l[0] === host ? 1 : 0; n = l[k];
       if (!n || seen.indexOf(n) >= 0) continue; seen.push(n);
       c = n.closest(CTRL);
-      if (c && !n.closest('.hub-stage')) {
+      if (c && !n.closest('.hub-stage,#crawl')) {
         r = c.getBoundingClientRect();
         if (c.tagName !== 'A' || r.width < 200 || r.height < 84 || n !== c && /^(svg|path|img)$/i.test(n.tagName) || wordsIn(n, x, y)) return 1;   // a big card that is a link: only its empty edge
       }
       for (c = n; c && c !== H; c = c.parentElement) {
-        if (c.className !== 'hub-stage' && getComputedStyle(c).position === 'fixed') { r = c.getBoundingClientRect(); if (r.width > vw * .6 && r.height > vh * .3) return 2; }
+        if (!/^hub-/.test(c.className) && c.id !== 'crawl' && getComputedStyle(c).position === 'fixed') { r = c.getBoundingClientRect(); if (r.width > vw * .6 && r.height > vh * .3) return 2; }
       }
     }
     return 0;
