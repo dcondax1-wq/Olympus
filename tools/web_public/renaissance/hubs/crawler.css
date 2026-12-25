@@ -448,3 +448,6 @@ body.cr-open.cr-hive .cr-hud { background: linear-gradient(180deg, transparent 0
 }
 @media (prefers-reduced-motion: reduce) { .cr-more, .cr-moreb svg { transition: none; } }
 .cr-ln-tracker { --sp: var(--cr-tracker); } .cr-ln-mole { --sp: var(--cr-mole); } .cr-ln-spinner { --sp: var(--cr-spinner); } .cr-ln-watcher { --sp: var(--cr-watcher); }
+.cr-tl input, .cr-tlx { min-height: 44px; }
+.hub-strip.is-head.has-means .hub-fresh { position: relative; }
+.hub-strip.is-head.has-means .hub-fresh::after { content: ""; position: absolute; inset: -14px 0; }   /* a 44 px tap on a 17 px line */
