@@ -192,7 +192,7 @@ def outcomes(B, R):
     e = B.e[E.b]; E["di"] = B.di[E.b]
     E = E[(e <= 1380 - 60 - tf) & np.isfinite(B.adr[E.di]) & (B.atr[E.b] > 0)].reset_index(drop=True)
     W = 276 if tf == 5 else 300
-    cols = {k: [] for k in "ov60 dep rec_n go fade usd retake more win3 stop_atr ext close_beyond ov3 fav60".split()}
+    cols = {k: [] for k in "ov60 dep rec_n go fade usd retake more win3 stop_atr ext close_beyond ov3 fav60 r3 go_usd".split()}
     adr = B.adr[E.di]; at = B.atr[E.b]
     for a in range(0, len(E), 8000):
         G = E.iloc[a:a + 8000]; b = G.b.to_numpy(); d = G.d.to_numpy()[:, None]; P = (G.px * G.d).to_numpy()[:, None]
@@ -221,9 +221,13 @@ def outcomes(B, R):
         st = aw & (H >= (ext + tick)[:, None] - 1e-9); tg = aw & (Lo <= (ent - 3 * risk)[:, None])
         fs = np.where(st.any(1), st.argmax(1), W); ft = np.where(tg.any(1), tg.argmax(1), W)
         win3 = np.where(okr & (risk > 0) & (B.e[b] < 1290), (ft < fs).astype(float), np.nan)
+        lastk = np.where(aw.any(1), W - 1 - aw[:, ::-1].argmax(1), 0)               # open at 16:00: marked at the last close
+        r3 = np.where(np.isfinite(win3), np.where(ft < fs, 3., np.where(fs < W, -1., (ent - C[I, lastk]) / np.where(risk > 0, risk, 1))), np.nan)
+        r3 = r3 - B.sp["cost"] / (B.sp["pv"] * np.where(risk > 0, risk, 1))          # after costs
+        gu = (C[:, w] - O[:, 1]) * B.sp["pv"] - B.sp["cost"]                          # go with the break: next open, out 60 min later
         m3 = max(3 // tf, 1)
         for k, x in dict(ov60=np.minimum(ov, 10), dep=(ext - P[:, 0]) / A, rec_n=np.where(has, (r + 1.) * tf, np.nan), go=go, fade=fade / A,
-                         usd=fade * B.sp["pv"] - B.sp["cost"], retake=rt, more=more, win3=win3, stop_atr=np.where(okr, risk / A, np.nan), ext=ext * d[:, 0],
+                         usd=fade * B.sp["pv"] - B.sp["cost"], retake=rt, more=more, win3=win3, stop_atr=np.where(okr, risk / A, np.nan), ext=ext * d[:, 0], r3=r3, go_usd=gu,
                          close_beyond=(C[:, 0] - P[:, 0]) / A, ov3=(H[:, :m3].max(1) - P[:, 0]) / A,
                          fav60=np.where(okr, (ent - mn) / A, np.nan)).items(): cols[k].append(x)
     for k, x in cols.items(): E[k] = np.concatenate(x)

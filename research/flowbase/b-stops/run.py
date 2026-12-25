@@ -3,15 +3,12 @@ import json, os, sys
 import numpy as np, pandas as pd
 import core
 from core import NAMED, HN, compare, cells
+from run_util import rnd, dedupe, split
+from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__)); SM = "--smoke" in sys.argv
 NB = 100 if SM else 1000
 OUT = {}
-def rnd(x):
-    if isinstance(x, dict): return {str(k): rnd(v) for k, v in x.items()}
-    if isinstance(x, (list, tuple)): return [rnd(v) for v in x]
-    if isinstance(x, (float, np.floating)): return None if not np.isfinite(x) else (round(float(x), 4) if abs(x) > 1e-3 or x == 0 else float(f"{x:.2e}"))
-    return int(x) if isinstance(x, np.integer) else x
 def bh(ps, q=.05):
     p = np.array([1 if v is None else v for v in ps]); o = np.argsort(p); k = np.flatnonzero(p[o] <= q * np.arange(1, len(p) + 1) / len(p))
     r = np.zeros(len(p), bool)
@@ -23,12 +20,11 @@ def judge(T):
         a, b = t["learn"], t["check"]
         t["bh"] = bool(k); t["kept"] = bool(k and b and a["diff"] * b["diff"] > 0 and b["p"] < .10)
     return T
-def dedupe(X): return X.sort_values(["b", "px"]).drop_duplicates(["b", "d", "ctl", "draw"])
-def split(E): y = E.day.str[:4]; return E[y < "2026"], E[y >= "2026"]
 
 kw = dict(start="2025-08-01", end="2026-04-30") if SM else {}
-B, E = core.build("NQ", 5, **kw)
-_, S = core.build("ES", 5, **kw)
+with Pool(3) as pool:
+    jobs = [pool.apply_async(core.build, a, k) for a, k in ((("NQ", 5), kw), (("ES", 5), kw), (("NQ", 1), dict(start="2026-02-01", end="2026-04-30") if SM else {}))]
+    (B, E), (_, S), (B1, O) = [j.get() for j in jobs]
 L0, C0 = split(E)
 edges = np.nanquantile(L0.va[L0.ctl == 0], [.25, .5, .75])
 E["cell"] = cells(E, edges); S["cell"] = cells(S); L0, C0 = split(E)
@@ -64,7 +60,6 @@ OUT["F2"] = judge(F2)
 OUT["pooled_named"] = {m: dict(learn=compare(PL[PL.ctl == 0], PL[PL.ctl == 1], m, NB), check=compare(PC[PC.ctl == 0], PC[PC.ctl == 1], m, NB)) for m in M1 + ["usd", "win3", "dep", "rec5", "rec60"]}
 
 # F3: 1 minute
-B1, O = core.build("NQ", 1, **({"start": "2026-02-01", "end": "2026-04-30"} if SM else {}))
 O["cell"] = cells(O); F3 = []
 for g, ts in (("named", NAMED), ("EQ", ["EQ"]), ("R100", ["R100"]), ("R500", ["R500"])):
     X = dedupe(O[O.ty.isin(ts) & (O.touch == 1) & (O.ctl < 2)])
