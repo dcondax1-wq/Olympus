@@ -159,7 +159,7 @@
     U.tile(t, 'Fees paid', F.fees ? H.usd(F.fees.paid, false, true) : '-', '', F.fees ? (F.fees.drafts ? F.fees.drafts + ' more (' + H.usd(F.fees.draft, false, true) + ') wait for your yes' : 'all confirmed') : 'money file not loaded');
     U.tile(t, 'Payouts received', F.payouts ? H.usd(F.payouts.total) : '-', F.payouts && F.payouts.total > 0 ? 'gold' : '', F.payouts ? F.payouts.n + ' so far (real cash)' : 'money file not loaded');
     s1.appendChild(t);
-    s1.appendChild(el('p', 'src', ctx.feed.text + (ctx.ages.money != null ? ' · money file ' + H.ago(ctx.ages.money) : '') + ' · funded slots ' + F.limit.funded + ' of ' + F.limit.max + ' (MFFU limit)'));
+    s1.appendChild(el('p', 'src', [ctx.feed.last ? '' : ctx.feed.text, ctx.ages.money != null ? 'money file ' + H.ago(ctx.ages.money) : '', 'funded slots ' + F.limit.funded + ' of ' + F.limit.max + ' (MFFU limit)'].filter(Boolean).join(' · ')));
 
     exposureCard(B, ctx, F.exposure);
     clocksCard(B, ctx, F.clocks, 'Keep-alive clocks (7 days)');
