@@ -19,7 +19,7 @@ export function h(tag, attrs, ...kids) {
   }
   add(el, kids); return el;
 }
-function add(el, kids) { for (const k of kids) { if (k == null || k === false || k === '') continue; Array.isArray(k) ? add(el, k) : el.append(k.nodeType ? k : String(k)); } }
+export function add(el, kids) { for (const k of kids) { if (k == null || k === false || k === '') continue; Array.isArray(k) ? add(el, k) : el.append(k.nodeType ? k : String(k)); } }
 /** replace everything inside el; empty things are skipped, never printed as "null" */
 export function fill(el, ...kids) { el.replaceChildren(); add(el, kids); return el; }
 const NS = 'http://www.w3.org/2000/svg';
@@ -80,9 +80,10 @@ export const stat = (l, v, sub, tone) => h('div.ap-stat', { 'data-tone': tone },
 /** what a status word means for the eye: tone + glyph; the word itself is always printed beside it */
 export function tone(st) {
   const x = String(st || '').toLowerCase();
-  if (/reject|fail|dead|refut|kill|broken/.test(x)) return 'bad';
-  if (/degrad|inconcl|weak|warn|few|review|downgrad/.test(x)) return 'warn';
-  if (/support|promis|forward|holds|pass|surviv|confirmed/.test(x)) return 'good';
+  if (/no measurable|no edge|faded/.test(x)) return 'mute';
+  if (/did not hold|reject|fail|dead|refut|kill|broken/.test(x)) return 'bad';
+  if (/degrad|inconcl|weak|warn|few|downgrad|unconfirmed|this test only/.test(x)) return 'warn';
+  if (/support|promis|forward|holds|held|pass|surviv|confirmed/.test(x)) return 'good';
   if (/archiv|unexplored|no edge/.test(x)) return 'mute';
   return 'info';
 }
