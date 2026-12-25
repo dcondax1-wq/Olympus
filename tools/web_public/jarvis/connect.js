@@ -145,7 +145,7 @@ const pctOf = (x, d) => { const v = num(x); return v == null ? '-' : `${pts(v, d
 const scrub = (s) => String(s == null ? '' : s).replace(/[A-Za-z]*\d{6,}[A-Za-z0-9]*/g, '(id hidden)');
 /** the plain-words copy for the voice: no $ signs or symbols read out wrong (answers.js sayOf + points, basis points, ET) */
 export function sayOf(t) {
-  return String(t || '').replace(/\$(\d[\d,]*)(\.\d\d)?/g, (m, a, c) => `${a}${c && c !== '.00' ? c : ''} dollars`)
+  return String(t || '').replace(/\$(\d+(?:,\d{3})*)(\.\d\d)?/g, (m, a, c) => `${a}${c && c !== '.00' ? c : ''} dollars`)
     .replace(/(^|\s)-(\d[\d,.]* dollars)/g, '$1minus $2').replace(/\+(\d[\d,.]* dollars)/g, 'plus $1')
     .replace(/\/MNQ\b/g, ' per MNQ').replace(/(\d) ?pts\b/g, '$1 points').replace(/(\d) ?bp\b/g, '$1 basis points').replace(/~/g, 'about ')
     .replace(/%/g, ' percent').replace(/·/g, ',').replace(/\bET\b/g, 'Eastern').replace(/&/g, 'and').replace(/\s+/g, ' ').trim();

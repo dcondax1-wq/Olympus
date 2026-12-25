@@ -1,5 +1,5 @@
 // The owner's hearts (12-25; the doors were a Home he did not pick, kept on branch night-1225-hearts) in a real browser:   node tests/test_hearts.cjs   (~50 s, software drawing, pages side by side)
-//   11 + 12   renaissance/jarvis-mind.js   asked: he thinks; the file is named; the figure forms; close = the rings again; the answer never waits
+//   11 + 12   the thinking picture left the JARVIS page with the command room (12-25): his answers and pictures are tested in tests/test_jarvis_page.cjs
 //   18 melt   agency/melt.*                the name and trade on both pictures, the finger, "Show them", their own picture, nothing sent
 //   all       no 3D (no WebGL2) = the still pictures and everything still works; Reduce Motion = one picture; no sideways scroll; 44 px taps
 // No network: only the local port. Needs the preinstalled Playwright (SKIP without it).
@@ -23,23 +23,6 @@ let ok = 0, bad = 0; const check = (n, c, x) => { c ? ok++ : bad++; console.log(
 
   const ask = (p, q) => p.evaluate((x) => { document.getElementById('q').value = x; document.getElementById('ask').requestSubmit(); }, q);
   const T0 = new Date('2026-12-25T14:00:00Z'), smart = (p) => until(p, () => document.getElementById('ans').dataset.ready === '1' && window.JARVIS_SMART && JARVIS_SMART.status().brain === 'brain', null, 60000);
-  const mind = async () => {
-    const p = await open('renaissance/more.html', { files: true, clock: T0 }); await smart(p); check('11. ready before the first question', await until(p, () => window.JMIND && JMIND.stage), p.errs);
-    await ask(p, 'Is Zlarior 25K #2 in danger?'); check('11. asked: the rings give way, he thinks', await until(p, () => JMIND.st.on && document.getElementById('jview').classList.contains('jm-on'), null, 5000));
-    const w = await until(p, () => /\$274 of its \$1,000/.test(document.getElementById('ansa').textContent), null, 8000), k = await p.evaluate(() => JMIND.st.k); check('11. the answer is there before the picture is', w && k < 1, k);
-    check('11. the file it came from is named, with its age', await until(p, () => [...document.querySelectorAll('.jm-l:not([hidden])')].some((e) => /last report/.test(e.textContent) && /Dec 23/.test(e.textContent)), null, 25000));
-    check('12. the points gather: $274 as a ring of $1,000', await until(p, () => JMIND.st.k === 1 && JMIND.st.fig.lines[0] === '$274' && [...document.querySelectorAll('.jm-l:not([hidden])')].some((e) => e.textContent === 'of $1,000'), null, 40000), await p.evaluate(() => [JMIND.st.k, JMIND.st.ph, JMIND.st.fig]));
-    const l = await p.evaluate(() => [...document.querySelectorAll('.jm-l:not([hidden])')].filter((e) => +e.style.opacity > .1).map((e) => e.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 40)); check('12. its labels stay on the screen', l);
-    await ask(p, 'How are my accounts?'); check('12. the next question: back to a thought, then five bars', await until(p, () => JMIND.st.k === 1 && JMIND.st.fig && JMIND.st.fig.kind === 'bars' && JMIND.st.fig.rows.length === 5, null, 40000), await p.evaluate(() => JMIND.st.fig));
-    await p.click('#ansX'); check('12. closed: the rings are back and he stops drawing', await until(p, () => !JMIND.st.on && !document.getElementById('jview').classList.contains('jm-on'), null, 4000)); await p.waitForTimeout(900); const a = await p.evaluate(() => [JMIND.stage.frames, __jhud.frames]); await p.waitForTimeout(700); const b = await p.evaluate(() => [JMIND.stage.frames, __jhud.frames]); check('12. only the rings draw now', b[0] === a[0] && b[1] > a[1], [a, b]);
-    await ask(p, 'NQ price'); await p.waitForTimeout(2500); await p.evaluate(() => { __jhud.setState('listening'); }); check('11. the mic brings the rings back: they are what listens', await until(p, () => !JMIND.st.on, null, 3000)); await p.evaluate(() => { __jhud.setState('idle'); });
-    check('11. no sideways scroll, no script error', (await wide(p)) <= 0 && !p.errs.length, p.errs); await p.context().close();
-  };
-  const mindless = async () => {
-    const [a, b] = await Promise.all([open('renaissance/more.html', { files: true, clock: T0, flat: true }), open('renaissance/more.html', { files: true, clock: T0, rm: true })]); await Promise.all([smart(a), smart(b)]); await Promise.all([a, b].map((p) => ask(p, 'Is Zlarior 25K #2 in danger?')));
-    check('11. no 3D: the rings stay and the answer comes', await until(a, () => /\$274/.test(document.getElementById('ansa').textContent), null, 9000) && !(await a.evaluate(() => document.getElementById('jview').classList.contains('jm-on'))) && !a.errs.length, a.errs);
-    check('12. Reduce Motion: the finished figure', await until(b, () => window.JMIND && JMIND.st.k === 1 && JMIND.st.fig, null, 15000), await b.evaluate(() => window.JMIND && [JMIND.st.k, JMIND.st.ph])); await b.waitForTimeout(500); const f = await b.evaluate(() => JMIND.stage.frames); await b.waitForTimeout(900); const g = await b.evaluate(() => JMIND.stage.frames); check('12. Reduce Motion: it stands still', g - f <= 1 && !b.errs.length, [f, g, b.errs]); await a.context().close(); await b.context().close();
-  };
   const melt = async () => {
     const p = await open('agency/melt.html#n=Countrywide%20Plumbing%20%26%20Heating&t=Plumbing&w=Frederick&b=none'); check('18. it draws', await until(p, () => window.MELT && MELT.stage && MELT.stage.frames > 10 && document.getElementById('melt').classList.contains('gl')), p.errs);
     const s = await p.evaluate(() => ({ n: document.getElementById('nm').value, t: MELT.shop.trade.id, k: MELT.shop.kind, w: MELT.shop.town })); check('18. the shop of the link', s.n === 'Countrywide Plumbing & Heating' && s.t === 'plumber' && s.k === 'none' && s.w === 'Frederick', s);
@@ -54,6 +37,6 @@ let ok = 0, bad = 0; const check = (n, c, x) => { c ? ok++ : bad++; console.log(
     const v = await f.evaluate(() => { const e = document.getElementById('rng'); e.value = 20; e.dispatchEvent(new Event('input')); return { x: document.getElementById('melt').style.getPropertyValue('--x'), w: document.getElementById('cB').width, note: document.getElementById('note').textContent, over: document.documentElement.scrollWidth - innerWidth }; }); check('18. no 3D: the same two pictures, flat; a shop with a site is told the old one is a sample', v.x === '20%' && v.w === 760 && /sample/.test(v.note) && v.over <= 0 && !f.errs.length, [v, f.errs]);
     const c = await a.evaluate(() => !!document.querySelector('.ab-shows a[href="../agency/melt.html"]')); check('18. the Agency page opens it', c); await f.context().close(); await a.context().close();
   };
-  const t = Date.now(); await Promise.all([mind(), melt()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack)))); await Promise.all([mindless()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack))));
+  const t = Date.now(); await Promise.all([melt()].map((x) => x.catch((e) => check('a part stopped: ' + e.message.split('\n')[0], false, e.stack))));
   console.log(`${ok}/${ok + bad} passed in ${Math.round((Date.now() - t) / 1000)} s`); await br.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();
