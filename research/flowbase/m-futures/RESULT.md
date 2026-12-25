@@ -67,9 +67,10 @@ Ranking formula fixed before the run: average t of gross result in index and com
 
 - **None passes.** Best raw p: S03 in index futures, 0.02 of 43 tests; PF 1.04 after costs there, 0.75 in commodities; second half net -0.03 bp.
 - **The order is mostly noise.** D08's first place rests on commodities alone (5 index trades). After the fact: index ranks against commodity ranks -0.1; first half against
-  second half +0.38 (index), +0.19 (commodities). 
+  second half +0.38 (index), +0.19 (commodities).
 - **This table cannot pick a rule; at most it argues against S06, D05 and S04.** S03's p of 0.02 is what luck gives in 43 tests: three of the index rules are under 0.05
   and two of them lose (D05, S04). (Text corrected after the z-skeptic review; no number changed.)
+- Rules under 100 trades in a group are "waiting" there, not false: D02, D04, D05, D07, D08, D09, S02, S07 in index futures.
 
 ## Method and checks
 - Test plan `PREREG.md`, commit afd7f03d, pushed before any return was computed: 123 planned tests, 121 run (divergence and exhaustion at 60 minutes cannot occur in a two-hour index session). `tests.csv` has all of them; two have no p.
