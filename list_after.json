@@ -1,0 +1,623 @@
+﻿[
+    {
+        "Name":  "Git",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  399705088,
+        "On":  false,
+        "Pub":  "The Git Development Community"
+    },
+    {
+        "Name":  "ImageMagick 7.1.2-25 Q16-HDRI (64-bit) (2026-06-04)",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  63784403,
+        "On":  false,
+        "Pub":  "ImageMagick Studio LLC"
+    },
+    {
+        "Name":  "Acer Care Center",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "Acer Incorporated"
+    },
+    {
+        "Name":  "Claude",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "Anthropic, PBC"
+    },
+    {
+        "Name":  "NinjaTrader 8",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "NinjaTrader, LLC"
+    },
+    {
+        "Name":  "NVIDIA Graphics Driver 560.1",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "NVIDIA Corporation"
+    },
+    {
+        "Name":  "Obsidian",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "Obsidian"
+    },
+    {
+        "Name":  "Roblox Player for runner",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "Roblox Corporation"
+    },
+    {
+        "Name":  "TradingView",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "TradingView, Inc."
+    },
+    {
+        "Name":  "Zebra Paint Studio",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  307200000,
+        "On":  false,
+        "Pub":  "Somebody"
+    },
+    {
+        "Name":  "Miniconda3 py314_26.10.0-0 (Python 3.14.10 64-bit)",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  0,
+        "On":  false,
+        "Pub":  "Anaconda, Inc."
+    },
+    {
+        "Name":  "Mozilla Firefox (x64 en-US)",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "A second browser. Check your saved passwords in it first.",
+        "Size":  379433985,
+        "On":  false,
+        "Pub":  "Mozilla"
+    },
+    {
+        "Name":  "Mozilla Maintenance Service",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  387072,
+        "On":  false,
+        "Pub":  "Mozilla"
+    },
+    {
+        "Name":  "OpenSSL 3.6.5 (64-bit)",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  877642675,
+        "On":  false,
+        "Pub":  "OpenSSL Win64 Installer Team"
+    },
+    {
+        "Name":  "PostgreSQL 17",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  1194968064,
+        "On":  false,
+        "Pub":  "PostgreSQL Global Development Group"
+    },
+    {
+        "Name":  "R for Windows 4.6.2",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  198184960,
+        "On":  false,
+        "Pub":  "R Core Team"
+    },
+    {
+        "Name":  "Rtools 4.5 (6768-6492)",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  3295370240,
+        "On":  false,
+        "Pub":  "The R Foundation"
+    },
+    {
+        "Name":  "Microsoft Azure Service Fabric",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  653450240,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "AWS Command Line Interface v2",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  219389952,
+        "On":  false,
+        "Pub":  "Amazon Web Services"
+    },
+    {
+        "Name":  "Microsoft ODBC Driver 17 for SQL Server",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  7626752,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Strawberry Perl (64-bit)",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  1069061120,
+        "On":  false,
+        "Pub":  "strawberryperl.com project"
+    },
+    {
+        "Name":  "MongoDB 7.0.50 2008R2Plus SSL (64 bit)",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  1831941120,
+        "On":  false,
+        "Pub":  "MongoDB Inc."
+    },
+    {
+        "Name":  "Microsoft Windows Application Compatibility Fix Database",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  0,
+        "On":  false,
+        "Pub":  ""
+    },
+    {
+        "Name":  "Microsoft Azure CLI (64-bit)",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  313425920,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "MySQL Server 8.4",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  604510208,
+        "On":  false,
+        "Pub":  "Oracle Corporation"
+    },
+    {
+        "Name":  "CMake",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  170839040,
+        "On":  false,
+        "Pub":  "Kitware"
+    },
+    {
+        "Name":  "Microsoft SQL Server Data-Tier Application Framework",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  41105408,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "PowerShell 7-x64",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  298842112,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Azure Service Fabric SDK",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  33750016,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Web Platform Installer 5.1",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  5296128,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft .NET SDK 11.0.101 (x64) from Visual Studio",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  409600,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Azure Cosmos DB Emulator",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  2701571072,
+        "On":  false,
+        "Pub":  "Microsoft® Corporation"
+    },
+    {
+        "Name":  "Microsoft System CLR Types for SQL Server 2019",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  6889472,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Visual Studio Installer",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  0,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Google Chrome",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  551269376,
+        "On":  false,
+        "Pub":  "Google LLC"
+    },
+    {
+        "Name":  "MongoDB Shell",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  208284809,
+        "On":  false,
+        "Pub":  "MongoDB Inc."
+    },
+    {
+        "Name":  "Node.js",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  103502848,
+        "On":  false,
+        "Pub":  "Node.js Foundation"
+    },
+    {
+        "Name":  "Microsoft System CLR Types for SQL Server 2016",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  8397824,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft OLE DB Driver 19 for SQL Server",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  17374208,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "GitHub CLI",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  42390528,
+        "On":  false,
+        "Pub":  "GitHub, Inc."
+    },
+    {
+        "Name":  "IIS 10.0 Express",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  56872960,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "PowerShell Extensions for SQL Server 2016",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  5620736,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Web Deploy 4.0",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  16114688,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft SQL Server 2016 Management Objects  (x64)",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  21694464,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft SQL Server 2025 LocalDB",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  322588672,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft GameInput",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  969728,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "AWS SAM Command Line Interface",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  367316992,
+        "On":  false,
+        "Pub":  "AWS Serverless Applications"
+    },
+    {
+        "Name":  "Visual Studio Enterprise 2026",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  0,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Inno Setup version 6.7.1",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  34123927,
+        "On":  false,
+        "Pub":  "jrsoftware.org"
+    },
+    {
+        "Name":  "LLVM",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  0,
+        "On":  false,
+        "Pub":  "LLVM"
+    },
+    {
+        "Name":  "Steam",
+        "Kind":  "program",
+        "Group":  "go",
+        "Why":  "",
+        "Size":  0,
+        "On":  true,
+        "Pub":  "Valve Corporation"
+    },
+    {
+        "Name":  "Windows Application Driver",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  7188480,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "vs_CoreEditorFonts",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  745472,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Windows SDK AddOn",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  155648,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Edge",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  3286880256,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Windows Software Development Kit - Windows 10.0.26100.9457",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  2444351488,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft SQL Server Integration Services Projects",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  382370816,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "WiX Toolset v3.14.1.8722",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  289395712,
+        "On":  false,
+        "Pub":  ".NET Foundation"
+    },
+    {
+        "Name":  "Microsoft Visual C++ v14 Redistributable (x86) - 14.52.37029",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  19395584,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  21977088,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Microsoft Visual Studio Tools for Applications 2022",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  11593728,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Windows Software Development Kit - Windows 10.0.26100.7705",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  101150720,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "sbt 1.12.12",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  36853760,
+        "On":  false,
+        "Pub":  "Scala Center"
+    },
+    {
+        "Name":  "Session Manager Plugin",
+        "Kind":  "program",
+        "Group":  "call",
+        "Why":  "I do not know this one. Tick it if you do not use it.",
+        "Size":  15129600,
+        "On":  false,
+        "Pub":  "Amazon Web Services"
+    },
+    {
+        "Name":  "Python Launcher",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  1593344,
+        "On":  false,
+        "Pub":  "Python Software Foundation"
+    },
+    {
+        "Name":  "Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.40660",
+        "Kind":  "program",
+        "Group":  "stay",
+        "Why":  "",
+        "Size":  21567488,
+        "On":  false,
+        "Pub":  "Microsoft Corporation"
+    },
+    {
+        "Name":  "Feedback Hub",
+        "Kind":  "app",
+        "Group":  "go",
+        "Why":  "Came with Windows",
+        "Size":  41935743,
+        "On":  true,
+        "Pub":  "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+    },
+    {
+        "Name":  "Bloons TD 6",
+        "Kind":  "steam",
+        "Group":  "go",
+        "Why":  "Game",
+        "Size":  2400000000,
+        "On":  true,
+        "Pub":  ""
+    },
+    {
+        "Name":  "Junk",
+        "Kind":  "junk",
+        "Group":  "go",
+        "Why":  "Temporary files, caches, old Windows updates, the Recycle Bin and the sleep file",
+        "Size":  1138148024,
+        "On":  true,
+        "Pub":  ""
+    }
+]

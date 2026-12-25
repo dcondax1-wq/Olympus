@@ -1,0 +1,45 @@
+PASS no PowerShell 7 syntax
+PASS the list came   77 rows in 9 s
+PASS stays: ^NinjaTrader 8   stay
+PASS stays: ^TradingView   stay
+PASS stays: ^Roblox   stay
+PASS stays: ^Claude   stay
+PASS stays: ^Obsidian   stay
+PASS stays: ^Acer Care   stay
+PASS stays: ^NVIDIA   stay
+PASS stays: Microsoft Edge   stay
+PASS stays: Python   stay
+PASS goes: ^Epic Games Launcher   go
+PASS goes: ^Steam$   go
+PASS goes: ^Fortnite$   go
+PASS goes: ^Bloons TD 6   go
+PASS goes: ^Counter-Strike 2   go
+PASS goes: ^Junk$   go
+FAIL his call: ^OBS   stay,call
+PASS his call: ^VLC   call
+PASS his call: ^Discord   call
+PASS his call: ^Zebra   call
+PASS his call: old installers   call
+PASS no trap is offered
+PASS nothing on the go list belongs to trading
+PASS the window draws
+PASS stops while NinjaTrader is open in market hours   2
+PASS the removal ended   code 0, 27 s
+PASS gone: ^Epic Games Launcher
+PASS gone: ^Fortnite$
+PASS gone: ^Counter-Strike 2
+FAIL gone: ^OBS   stay
+PASS gone: ^VLC
+PASS gone: ^Discord
+PASS gone: ^7-Zip
+PASS gone: old installers
+PASS Steam stayed for the kept game
+PASS untouched: NinjaTrader 8
+PASS untouched: TradingView
+PASS untouched: Roblox Player for runner
+PASS untouched: Claude
+PASS untouched: Obsidian
+PASS untouched: Zebra Paint Studio
+PASS his own file is there
+PASS the photo and the NinjaTrader installer are there
+PASS the game folder is gone

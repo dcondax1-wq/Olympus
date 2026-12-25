@@ -1,0 +1,23 @@
+﻿16:20:50     kept, you kept a game of it: Steam
+16:20:50  Removing Counter-Strike 2 (1 of 8)
+16:20:50     removed: Counter-Strike 2
+16:20:50  Removing Fortnite (2 of 8)
+16:20:50     removed: Fortnite
+16:20:50  Removing 1 old installers in Downloads (3 of 8)
+16:20:50     removed: 1 old installers in Downloads
+16:20:50  Removing 7-Zip 26.06 (x64) (4 of 8)
+16:20:51     C:\Program Files\7-Zip\Uninstall.exe /S
+16:20:51     removed: 7-Zip 26.06 (x64)
+16:20:51  Removing Discord (5 of 8)
+16:20:52     C:\Users\runneradmin\AppData\Local\Discord\Update.exe --uninstall -s
+16:21:03     removed: Discord
+16:21:03  Removing Epic Games Launcher (6 of 8)
+16:21:03     msiexec.exe /x {0716D12C-C7A6-4C1B-A5BB-E23B7160250D} /qn /norestart REBOOT=ReallySuppress
+16:21:09     removed: Epic Games Launcher
+16:21:09  Removing OBS Studio (7 of 8)
+16:21:09     C:\Program Files\obs-studio\uninstall.exe /S
+16:21:09     removed: OBS Studio
+16:21:09  Removing VLC media player (8 of 8)
+16:21:09     C:\Program Files\VideoLAN\VLC\uninstall.exe /S
+16:21:10     removed: VLC media player
+16:21:10  RESULT freed 1.6 GB; free now 25.9 GB; removed 8; left 0; memory free 13.0 GB -> 12.9 GB; memory slots used 2 of 2
