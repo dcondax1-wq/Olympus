@@ -597,7 +597,7 @@
   {
    "id": "library-070",
    "region": "clock",
-   "claim": "Following the day's move from 15:50, when closing imbalances come out, lost money",
+   "claim": "Following the day's move from 15:50, when closing imbalances come out, lost money in 2021-25",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
@@ -612,7 +612,7 @@
   {
    "id": "library-110",
    "region": "news",
-   "claim": "Trading the break of the 08:30 release-hour range lost money",
+   "claim": "Trading the break of the 08:30 release-hour range did not hold up: it lost money in the first half of 2026",
    "grade": "D",
    "status": "rejected",
    "market": "NQ",
