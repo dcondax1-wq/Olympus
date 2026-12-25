@@ -52,6 +52,7 @@ def plain():
     ok("median of rounds", S.median_row([{"use": 1, "page": "a"}, {"use": 9, "page": "a"}, {"use": 3, "page": "a"}])["use"] == 3)
     ok("noise is not slower", S.slower(dict(good, fcp=300, kb=100), dict(good, fcp=340, kb=110, use=1000)) == [])
     ok("a heavier page is slower", [k for k, _, _ in S.slower(dict(good, fcp=300, kb=100), dict(good, fcp=700, kb=300, use=1500))] == ["fcp", "use", "kb"])
+    ok("fewer frames and more jumping are slower", [k for k, _, _ in S.slower(dict(good, cls=0), dict(good, cls=.4, fps_fx=30))] == ["fps_fx", "cls"])
     ok("a page that broke is slower", S.slower(good, {"page": "a", "error": "x"}) != [])
     ok("table has every row", len(S.table([good, gl])) == 4)
 
