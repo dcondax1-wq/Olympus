@@ -75,3 +75,8 @@ the jump cannot leak into the trailing volatility either, features are computed 
 300-bar warm-up. This replaces the "8 sigma jump between day files" rule (kept as a printed check). All NQ sessions were used by earlier studies: the
 look is one frozen, in-sample look, grade C at most, never a pass for trading.
 Also logged: crypto results are always shown beside the price-only model; two baselines (last bar's sign, always long) were added on z-skeptic's checklist.
+
+## Amendment 2 (2026-12-25, before the NQ look; makes the bar stricter)
+A dry run on made-up random-walk bars gave t = +3.0 once. 26 more random paths: t of the primary averages about +0.2 with a spread of about 1.2 (textbook:
+0 and 1), so the daily-block p is a little too friendly on one short sample. The primary now needs BOTH the pre-set p < 0.05 AND an IC above the 95th percentile of
+120 random-walk paths (seeds 0-119, `null.py`, same bars-per-session, day / night volatility and flow-return link). Nothing else changes.
