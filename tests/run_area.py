@@ -978,6 +978,10 @@ AREAS["foundry"].append("foundry_forward")   # day-1221-f-forward: forward paper
 AREAS["foundry"].append("foundry_forward2")   # night-1222-s-trend: wave 2 forward paper log (C8s Turtle 1h session form + WVBD; frozen-rule hashes, start-day filter, fixture bars; ~5 s)
 AREAS["nq"].append("f7_paper")   # day-1221-f7track: F7 VIX1D/VIX overnight long PAPER ledger (tools/f7_paper.py; parity with study1221, pending, idempotent; ~2 s, real data/, no network)
 
+# JARVIS to full potential (owner 2026-12-25): the AI with tools, what he asks JARVIS to do, every dashboard by name, pictures, eyes + voice, the button on every page, follow-ups, the exam, the page itself
+AREAS["jarvis"] += ["jarvis_agent", "jarvis_act", "jarvis_reach", "jarvis_anywhere", "jarvis_full"]
+AREAS["olympus"] += ["jarvis_anywhere", "jarvis_full"]
+
 
 if __name__ == "__main__":
     sys.exit(main())

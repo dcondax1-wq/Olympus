@@ -1826,6 +1826,7 @@ export function createBrain(opts) {
   // strict "only these facts" prompt. Depth (the old Jarvis's smart.py): quick (short lookups), think (real questions), deep
   // (money, business, career, strategy, decisions, "think hard": the "millionaire operator" expert persona). Any error falls
   // back to the rule answer.
+  const plan2ai = () => { try { return store().getItem('jarvis.plan2ai') === '1'; } catch (_) { return false; } };      // his switch in the key card, off by default
   function compactFacts(V) {
     const card2 = (c) => (c ? (({ name, plan, badge, status, stage, balance, floor, room, to_target, target_balance, profit, today_pnl, week_pnl, session, sessions, trades_today, waiting, off, done_today, quiet_days, room_frac }) => ({ name, plan, badge, status, stage: isObj(stage) ? stage.label : stage, balance, floor, room, to_target, target_balance, profit, today_pnl, week_pnl, session, sessions, trades_today, waiting: str(waiting, 200), off, done_today, quiet_days_no_trade: quiet_days, room_frac }))(c) : null);
     const k = V.k;
@@ -1839,7 +1840,7 @@ export function createBrain(opts) {
         strategies: kalshiStrats(k).slice(0, 10),
         positions: arr(k.positions).filter(isObj).slice(0, 10).map((p) => ({ title: p.title || p.ticker, side: p.side, contracts: p.contracts, avg_price: p.avg_price, price: p.price, pnl: p.pnl, closes: p.closes })),
         recent_trades: arr(k.trades).filter(isObj).slice(0, 8), days: arr(k.days).slice(-10) } : `missing (${V.kState || 'not connected'})`,
-      planner: V.plan ? { day: V.plan.day, events: V.plan.ev.slice(0, 15).map((e) => ({ title: e.title, start: e.allDay ? 'all day' : e.start })), open_tasks: V.plan.tasks.slice(0, 15), projects: V.plan.projects.slice(0, 15) } : 'missing (Planner not readable)',
+      planner: V.plan && !plan2ai() ? 'stays on his phone' : V.plan ? { day: V.plan.day, events: V.plan.ev.slice(0, 15).map((e) => ({ title: e.title, start: e.allDay ? 'all day' : e.start })), open_tasks: V.plan.tasks.slice(0, 15), projects: V.plan.projects.slice(0, 15) } : 'missing (Planner not readable)',
       apps: V.apps.map((a) => a.name),
       // what needs the owner, ranked by money at risk (the same list as "what should I do"), and the system verdict
       priorities: ranked(V).slice(0, 6).map((x) => x.text),

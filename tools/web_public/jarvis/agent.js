@@ -556,7 +556,7 @@ export function createAgent(opts) {
       const finish = (t1, more) => {
         const body = safe([shown.join('\n'), t1].filter(Boolean).join('\n\n')).slice(0, 2600), pic = images.length ? 'Read from your picture by the AI, not from your files' : '';
         onWords(body, true);
-        return { ok: true, text: body, say: spoken(body, x.voice ? 320 : 480), smart: true, intent: 'smart', provider: cur && cur.p, model: cur && cur.id, kind, from: froms.filter((f, i) => froms.indexOf(f) === i).concat(pic || []).slice(0, 3).join('; ') || (about && coreText ? coreFrom : ''), links: links.slice(0, 3), visual, steps, private: priv, tokens: made, ...(opened || {}), ...(more || {}) };
+        return { ok: true, text: body, say: spoken(body, x.voice ? 320 : 480), smart: true, intent: 'smart', provider: cur && cur.p, model: cur && cur.id, kind, from: froms.filter((f, i) => froms.indexOf(f) === i).concat(pic || []).slice(0, 3).join('; ') || (coreText && (HIS_RX.test(text) || (about && /\d/.test(body))) ? coreFrom : ''), links: links.slice(0, 3), visual, steps, private: priv, tokens: made, ...(opened || {}), ...(more || {}) };
       };
       // the tools already have the exact answer: that is the answer when no model can finish
       const exact = () => (shown.length || toolText.length ? finish(toolText.join('\n'), { intent: 'tools' }) : null);

@@ -231,6 +231,7 @@ export function createJarvis(opts) {
       if (tools) deps.tools = tools;
       // the AI behind the brain's own rules: through agentAsk, so a private question and a second try never reach a model
       if (agent) deps.agent = { ask: (t, x) => agentAsk(t, x), testKey: (x) => agent.testKey(x), get active() { return agent.active; } };
+      else if (!isObj(o.brainOpts)) deps.agent = { ask: async () => ({ ok: false, reason: 'failed', error: 'The AI part did not load' }), active: true };      // agent.js missing (no signal): the brain's older AI path sends more than it may (notes, Planner), so no AI at all
       if (isObj(o.brainOpts)) Object.assign(deps, o.brainOpts);
       try { const b = m.brain.createBrain(deps); if (b && typeof b.ask === 'function') brain = b; } catch (_) { brain = null; }
     }
@@ -285,7 +286,7 @@ export function createJarvis(opts) {
       if (tools && Array.isArray(tools.defs)) out.push(AG.worldPack(tools, () => (brain && typeof brain.agentEnv === 'function' ? brain.agentEnv() : { assistant }), { skip: (has('act') ? ['add_task', 'set_reminder', 'list_tasks', 'obsidian_append_note', 'obsidian_create_note'] : []).concat(has('reach') ? ['open_app'] : []) }));
     } catch (_) { /* the dashboards alone */ }
     if (Array.isArray(o.packs)) out = o.packs.concat(out);
-    packs = out; return out;
+    packs = out; J.act = out.find((p) => p.id === 'act') || null; return out;
   }
   // one AI question. A private one is never sent; a question that failed is not sent twice in the same turn.
   async function agentAsk(text, x) {
@@ -417,7 +418,7 @@ export function createJarvis(opts) {
     let noData = null, navA = null, fixLast = null, gone = null;
     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
-    try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
+    try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below

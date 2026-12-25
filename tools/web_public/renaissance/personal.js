@@ -842,7 +842,7 @@ F('fPass').addEventListener('submit', async (e) => {
   if (a.length < 4) return formErr(f, 'Use at least 4 characters.');
   if (a !== b) return formErr(f, 'The two passcodes do not match.');
   const was = !!LK;
-  try { await saving; await setPasscode(a); f.reset(); formErr(f, ''); toast(was ? 'Passcode changed' : 'Lock on: your data is encrypted'); render(); } catch (err) { formErr(f, 'Could not turn on the lock on this device.'); }
+  try { await saving; await setPasscode(a); try { W.localStorage.removeItem('jarvis.undo.secret.v1'); } catch (_) { /* none kept */ } f.reset(); formErr(f, ''); toast(was ? 'Passcode changed' : 'Lock on: your data is encrypted'); render(); } catch (err) { formErr(f, 'Could not turn on the lock on this device.'); }
 });
 $('#pLockNow').addEventListener('click', async () => { await saving; lockNow(); });
 $('#pUnlockOff').addEventListener('click', async () => {

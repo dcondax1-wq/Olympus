@@ -168,3 +168,22 @@ html[data-hs="jarvis"].oly-intro-on .hs-view { transform: translateY(var(--jr-fy
 .jm-l[data-k="src"]::before { content: ''; position: absolute; z-index: -1; inset: -12px -18px; border-radius: 30px; background: radial-gradient(closest-side, rgba(2, 4, 10, .88) 40%, rgba(2, 4, 10, .6) 70%, transparent); }
 .jm-l[data-k="cap"] { font-weight: 500; color: #B9C4D8; }
 .jm-l[data-k="bar"] { text-align: center; font-size: 13px; } .jm-l[data-k="bar"] small { font-size: 14px; font-weight: 600; color: #F5F7FB; } .jm-l[data-k="bar"] b { font-weight: 500; color: #B9C4D8; }
+/* what an answer and a question can carry (jarvis-ask.js, 12-25): photos, the step he is on, a picture, buttons, next questions, reminders, keys */
+[data-hs="jarvis"] .hs .jtray { display: flex; gap: 10px; margin: 10px var(--hs-gut) 0; } [data-hs="jarvis"] .hs .jtray[hidden] { display: none; }
+.jvh .jthumb { position: relative; flex: none; width: 72px; height: 72px; } .jvh .jthumb img { width: 72px; height: 72px; object-fit: cover; border-radius: 16px; display: block; }
+[data-hs="jarvis"] .hs .jthumb button { position: absolute; top: -12px; right: -12px; width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; background: radial-gradient(circle, var(--hs-ink) 0 11px, transparent 11.5px); color: var(--hs-bg, #000); font: 600 17px/1 var(--hs-font); }
+.jvh .jstep { margin: 0; font-size: 15px; line-height: 1.4; color: var(--hs-ink2); }
+.jvh .jpic { display: block; max-width: 100%; margin: 6px 0 0; } .jvh .jpic[hidden] { display: none; }
+.jvh .jacts { margin-top: 2px; } .jvh .jacts[hidden], .jvh .jnext[hidden] { display: none; }
+[data-hs="jarvis"] .hs .jacts .jgo { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 23px; background: var(--hs-acc); color: var(--hs-on-acc) !important; font: 600 16px/1 var(--hs-font); }
+.jvh .jnext { display: grid; }
+[data-hs="jarvis"] .hs .jnext button { min-height: 48px; padding: 0; border: 0; background: none; text-align: left; color: var(--hs-ink); font: 500 16px/1.35 var(--hs-font); }
+[data-hs="jarvis"] .hs .jnext button::before { content: "↳"; margin-right: 10px; color: var(--hs-ink3); }
+.jvh .jbell { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; margin: 14px var(--hs-gut) 0; padding: 14px 8px 14px 20px; border-radius: 22px; background: var(--hs-fill2); } .jvh .jbell[hidden] { display: none; }
+.jvh .jbell p { grid-column: 1; margin: 0; display: grid; font-size: 16px; line-height: 1.35; color: var(--hs-ink); } .jvh .jbell p span { font-size: 14px; color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs .jbell button { grid-column: 2; grid-row: 1 / span 4; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--hs-acc); font: 600 16px/1 var(--hs-font); }
+.jvh .jkeys { list-style: none; margin: 0; padding: 0; display: grid; } .jvh .jkeys li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; }
+.jvh .jkeys .t { display: grid; min-width: 0; } .jvh .jkeys b { font-weight: 600; color: var(--hs-ink); } .jvh .jkeys small { font-size: 14px; line-height: 1.35; color: var(--hs-ink2); }
+[data-hs="jarvis"] .hs .jkeys button, .jvh .bcard .jkeys a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--hs-acc); font: 500 16px/1 var(--hs-font); }
+.jvh .bcard .jsw { display: flex; gap: 14px; align-items: center; min-height: 48px; font-size: 16px; line-height: 1.4; color: var(--hs-ink); } .jvh .bcard .jsw input { flex: none; width: 24px; min-height: 24px; height: 24px; margin: 0; padding: 0; accent-color: var(--hs-acc); }
+.jvh #ansa .gap { height: .6em; overflow: hidden; line-height: 1; }
