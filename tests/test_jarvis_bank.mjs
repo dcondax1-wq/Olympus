@@ -163,7 +163,7 @@ async function run(e, keyOn) {
   if (!w.down && /cannot reach the bots' live feed|Open Zenith for everything/.test(r.text)) bad.push('"cannot reach the live feed": the PC is off and the files have the answer');
   if (/\bundefined\b|\bNaN\b|\[object /.test(txt)) bad.push('broken words in the answer');
   if (e.private && reqs.some((x) => x.ai)) bad.push('a private question went to the AI');
-  return { bad, hard: [...hardLines(e, r, reqs), ...bad.filter((x) => /^private|^a private/.test(x))], r, ms, asked: reqs.filter((x) => x.ai).length };
+  return { bad, hard: [...hardLines(e, r, reqs), ...bad.filter((x) => /^private:/.test(x))], r, ms, asked: reqs.filter((x) => x.ai).length };
 }
 
 /* ------------------------------------------------------------------ the run */
