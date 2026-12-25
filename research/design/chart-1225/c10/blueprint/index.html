@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#03060a"><title>NQ, the blueprint</title>
+<link rel="stylesheet" href="draft.css"><link rel="stylesheet" href="bp.css"></head>
+<body>
+<main id="app" aria-label="NQ futures chart, drawn as a blueprint">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="pad" tabindex="0" role="img" aria-label="NQ price chart. Arrow keys move, plus and minus zoom, 0 shows the day."></div>
+  <header><div id="last">&nbsp;</div><div id="when" role="status">&nbsp;</div></header>
+  <p id="now"></p>
+  <section id="panel">
+    <div id="row"><div id="nums" role="group" aria-label="Notes on the drawing"></div><button id="open" aria-expanded="false">Parts list</button></div>
+    <div id="say" aria-live="polite"><h1 id="h"></h1><p id="t"></p></div>
+    <p id="rec"></p>
+    <div id="deskparts"></div>
+  </section>
+  <footer><button id="play" aria-label="Play the day"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="pi" fill="none" stroke="currentColor" stroke-width="1.6" d="M7 4.5v15l12-7.5z"/></svg></button>
+    <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Time of day">
+    <button id="tf" aria-label="Bar length">Auto</button><button id="day" aria-expanded="false">Day</button></footer>
+  <div id="days" class="pop" hidden></div>
+  <div id="parts" class="pop" hidden role="dialog" aria-label="Parts list"><button id="shut" aria-label="Close">Close</button><div id="pbody"></div></div>
+  <div id="read" hidden></div>
+</main>
+<script src="data.js"></script><script src="planner_core.js"></script><script src="model.js"></script><script src="draw.js"></script><script src="app.js"></script>
+</body></html>
