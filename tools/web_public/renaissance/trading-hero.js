@@ -91,14 +91,19 @@ function build() {
 function draw(c, w, h, t) {
   const L = S.lay; if (!L) return;
   const { s, ox } = scaleOf(w, h), W = IW * s, H = IH * s, now = performance.now();
-  let k = 1; if (S.born != null) { if (HSK().held && HSK().held()) S.born = now; k = Math.min(1, Math.max(0, (now - S.born) / 1300)); k = k * k * (3 - 2 * k); if (k >= 1) S.born = null; }
+  let k = 1; if (S.born != null) { if (HSK().held && HSK().held()) S.born = 0; else if (!S.born) S.born = now; k = Math.min(1, Math.max(0, (now - (S.born || now)) / 1300)); k = k * k * (3 - 2 * k); if (k >= 1) S.born = null; }
   const put = (im, a) => { c.globalAlpha = a; c.drawImage(im, ox, 0, W, H); };
   const pass = (x0, x1, a) => { if (x1 <= x0) return; c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip(); c.globalCompositeOperation = 'lighter'; put(L.G, a); put(L.b2, 0.85 * a); put(L.b1, 0.55 * a); c.globalCompositeOperation = 'source-over'; put(L.R, a); c.restore(); };
   const at = (g, z) => { const q = project([g.x, RIDGE, z]); return [ox + q[0] * s, q[1] * s]; };
-  const P = S.pick == null ? null : S.grid.find((g) => S.pick <= g.b) || S.grid[COLS - 1], cut = P ? at(P, P.z)[0] + 2 : w * k;
+  const P = S.pick == null ? null : S.grid.find((g) => S.pick <= g.b) || S.grid[COLS - 1], cut = P ? at(P, P.z)[0] + 2 : w;
   pass(0, cut, 1); if (P) pass(cut, w, 0.32);
   const last = S.grid[COLS - 1], e = P || last, q = at(e, e.z);
-  if (k < 1) return;
+  if (k < 1) {      // the uncovering: a soft edge with the film's light at its head
+    const x = w * k, m = c.createLinearGradient(x - 90, 0, x, 0); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-in'; c.fillStyle = m; c.fillRect(0, 0, w, h);
+    const p = S.grid.map((g) => at(g, g.z)).filter((v) => v[0] < x - 34).pop(); c.globalCompositeOperation = 'lighter';
+    if (p) { const o = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 46); o.addColorStop(0, rgba(HOT, 0.95)); o.addColorStop(0.14, rgba(ICE, 0.42)); o.addColorStop(0.45, rgba(ICE, 0.09)); o.addColorStop(1, rgba(ICE, 0)); c.fillStyle = o; c.fillRect(p[0] - 46, p[1] - 46, 92, 92); }
+    c.globalCompositeOperation = 'source-over'; return;
+  }
   const beat = P ? 1 : S.open ? 0.72 + 0.28 * Math.sin(t * 2.1) : 0.5, r = P ? 34 : 26, g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
   g.addColorStop(0, rgba(HOT, 0.9 * beat)); g.addColorStop(0.22, rgba(ICE, 0.42 * beat)); g.addColorStop(1, rgba(ICE, 0));
   c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); c.restore();
@@ -108,7 +113,7 @@ function words() {
   const W = S.words; if (!W) return;
   const px = $('twPx'), k = $('twLast'), m = $('twMkt'), pts = $('twPts'); if (!px) return;
   if (S.pick != null && S.bars[S.pick]) { const r = readOf(S.bars, S.pick); say(k, `NQ, ${r.day}, ${r.at}`); say(px, fmt(r.px, 2)); say(pts, points(r.pts)); pts.dataset.dir = r.pts < 0 ? 'dn' : 'up'; say(m, `from ${readOf(S.bars, 0).at}`); return; }
-  say(k, W.stamp ? `NQ, ${W.stamp}` : 'NQ'); say(px, W.px == null ? '—' : fmt(W.px)); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, W.main);
+  say(k, W.stamp ? `NQ, ${W.stamp}` : 'NQ'); say(px, W.px == null ? 'No price yet' : fmt(W.px)); px.classList.toggle('is-none', W.px == null); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
 }
 export function drawHero(m, file, nowS) {
   const box = $('nqLine'); if (!box) return;
@@ -119,7 +124,7 @@ export function drawHero(m, file, nowS) {
     const hi = Math.max(...B.bars.map((b) => num(b[2]) ?? b[1])), lo = Math.min(...B.bars.map((b) => num(b[3]) ?? b[1])), n = B.bars.length - 1;
     say($('nlA'), `${readOf(B.bars, 0).at}`); say($('nlHi'), `High ${fmt(hi)}`); say($('nlLo'), `Low ${fmt(lo)}`); say($('nlB'), clock(etParts(B.t).min));
     box.setAttribute('aria-valuemax', String(n)); aria(n); box.classList.remove('is-empty');
-    if (HSK().once) HSK().once('ridge', () => { S.born = performance.now(); });
+    if (HSK().once) HSK().once('ridge', () => { S.born = 0; });
     if (S.view) S.view.redraw();
   }
   words();

@@ -26,7 +26,7 @@ export const isPractice = (lite) => { const p = obj(obj(lite).pc); return p.runn
 
 export function clocksOf(lite, review, nowS) {
   const now = num(nowS) || Date.now() / 1000, today = etParts(now).ymd, by = {};
-  const put = (key, last, hard) => { if (!ORDER.includes(key) || !isDay(hard)) return; const l = isDay(last) && last <= today ? last : ''; const o = by[key]; if (!o || (l && l > o.last)) by[key] = { key, last: l, hard }; };
+  const put = (key, last, hard) => { if (!ORDER.includes(key) || !isDay(hard) || gap(today, hard) > 7 || (isDay(last) && last > today)) return; const l = isDay(last) ? last : ''; const o = by[key]; if (!o || (l && l > o.last)) by[key] = { key, last: l, hard }; };
   const wk = arr(obj(review).weeks).find((w) => arr(obj(w).clock).length), week = () => arr(obj(wk).clock).forEach((c) => put(keyOf(obj(c).name), obj(c).last_fill, obj(c).hard));
   const post = (only) => arr(obj(obj(lite).k7).a).forEach((a) => { const k = PC[obj(a).id]; if (k && !(only && by[k])) put(k, obj(a).lf, obj(a).hard); });
   if (isPractice(lite)) { week(); post(true); } else { post(false); week(); }
@@ -36,11 +36,11 @@ export function clocksOf(lite, review, nowS) {
 const list = (a) => (a.length < 2 ? a.join('') : a.length > 3 ? `${a.length} accounts` : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export function aliveOf(clocks, nowS, bot, pcOff) {
-  if (!clocks.length) return { head: 'No 7-day clock in the report yet', sub: 'MFFU closes an account after 7 days with no trade.', big: '', unit: '', lvl: 'none', note: '' };
+  if (!clocks.length) return { head: 'No 7-day clock in the report yet', sub: 'The calendar fills in with the next report.', big: '', unit: '', lvl: 'none', note: '' };
   const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot))), off = pcOff ? ' The bot is off right now, so no keep-alive trade can happen until it is back.' : '';
   if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: off.trim() };
   const day = LONG[wd(f.hard)], one = f.sessions === 1 && f.left > 0 ? `${day} is the only market day left on ${due.length > 1 ? 'those clocks' : 'that clock'}.` : '';
-  return { head: `Next 7-day limit: ${dayWord(f.hard)}`, sub: who, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: (one + off).trim() };
+  return { head: `Alive until ${dayWord(f.hard)}`, sub: who, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: (one + off).trim() };
 }
 export function lanesOf(m, board, nowS, bot) {
   const now = num(nowS) || Date.now() / 1000, rows = {}, out = [];
@@ -83,7 +83,7 @@ export function paintOthers(lanes, box) {
   for (const l of rows) {
     const a = el('a', 'tw-acc tr-lane'); a.href = 'mffu.html'; const h = el('span', 'tr-lh'); h.append(el('b', '', l.name), el('small', '', l.stage));
     const f = el('span', 'tr-ends tnum'), cell = (v, k) => { const c = el('span', 'cell'); c.append(el('b', '', v), el('small', 'k', k ? ' ' + k : '')); return c; };
-    f.append(cell(usd0(l.room), 'room'), l.toGo != null && l.toGo <= 0 ? cell('At target', '') : cell(usd0(l.toGo), l.goal));
+    f.append(l.room == null ? el('span') : cell(usd0(l.room), 'room'), l.toGo != null && l.toGo <= 0 ? cell('At target', '') : cell(usd0(l.toGo), l.goal));
     a.append(h, track(l), f); box.appendChild(a);
   }
 }

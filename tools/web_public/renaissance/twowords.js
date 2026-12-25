@@ -269,7 +269,7 @@ export function start() {
   get('trading_state.json').then((s) => { STATE = s; draw(null); });
   get('../pc_off.json').then((o) => { DAYS = (o && o.days) || []; draw(null); });
   get('../board/board.json').then((b) => { BOARD = b; draw(null); });
-  get('../nq/week_review.json').then((w) => { REVIEW = w; draw(null); });
+  get('../nq/week_review.json').then((w) => { REVIEW = w || {}; draw(null); });
   get('../nq/dataroom.json').then((f) => { FILE = f; draw(null); });
   wireRidge();
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);

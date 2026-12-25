@@ -320,8 +320,8 @@ def node_part():
     k = o["k7"]
     check("b. 7-day clocks: a stopped bot's post never moves ATLAS's last trade (practice), it only fills in an account the week file lacks; the hidden slot is never listed; soonest first; Monday = the only market day (Fri 12-25 is shut)",
           k["prac"] == [["atlas", "2026-12-21", 3, 1], ["rapid", "2026-12-21", 3, 1], ["lit", "2026-12-22", 4, 2], ["rapid2", "2026-12-22", 4, 2]] and ["atlas", "2026-12-24"] in k["live"], k)
-    check("b. the countdown says dates and facts: 'Next 7-day limit: Mon, Dec 28', 3 days, who, the bot is off; last day = Today (amber); past = says so (red); no clock = says so",
-          k["a"]["head"] == "Next 7-day limit: Mon, Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K and Rapid 25K" and k["a"]["lvl"] == "ok" and "Monday is the only market day left" in k["a"]["note"] and "The bot is off" in k["a"]["note"]
+    check("b. the countdown says dates and facts: 'Alive until Mon, Dec 28', 3 days, who, the bot is off; last day = Today (amber); past = says so (red); no clock = says so",
+          k["a"]["head"] == "Alive until Mon, Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K and Rapid 25K" and k["a"]["lvl"] == "ok" and "Monday is the only market day left" in k["a"]["note"] and "The bot is off" in k["a"]["note"]
           and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu, Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
     L = {x["key"]: x for x in o["lanes"]["last"]}
     V = {x["key"]: x for x in o["lanes"]["live"]}
