@@ -1,0 +1,81 @@
+flow/r01: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r02: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r03: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r04: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r05: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r06: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r07: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r08: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r09: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r10: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r11: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r12: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r13: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r14: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r15: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r16: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r17: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r18: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r19: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+flow/r20: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r01: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r02: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r03: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r04: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r05: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r06: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r07: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r08: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r09: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r10: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r11: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r12: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r13: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r14: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r15: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r16: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r17: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r18: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r19: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+guide/r20: 7 calls; Read prompt.txt; Read GUIDE.md; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r01: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r02: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r03: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r04: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r05: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r06: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r07: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r08: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r09: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r10: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r11: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r12: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r13: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r14: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r15: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r16: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r17: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r18: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r19: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+price/r20: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r01: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r02: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r03: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r04: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r05: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r06: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r07: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r08: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r09: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r10: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r11: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r12: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r13: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r14: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r15: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r16: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r17: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r18: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r19: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+slow/r20: 6 calls; Read prompt.txt; Read part1.txt; Read part2.txt; Read part3.txt; Write answers.json; final line
+80 readers, 0 calls outside the rules
