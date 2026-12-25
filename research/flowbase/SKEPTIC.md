@@ -132,6 +132,15 @@ Source: Binance's own 1-minute klines, which hold the taker buys, so not the lan
 - One minute late changes little for D08 and the twins (US): the holds are hours long. It is trend after a shock, not a fast flow signal.
 - BTC and ETH: the lane's shared coin flip per date is right. The explained kline gate does not matter: my source is the klines, and D08 is the same.
 
+## TOP.md, the owner's page (read at 09152b25)
+Every number was matched to its claim. All figures are right; these lines say more than the evidence:
+- **15** calls ideas "closed" that the 23 frozen rules still have to test on NQ (S01, S02, S04, S11, D02, D07 fade flow; D12 is ES leading NQ). Biggest problem.
+- **14** the "no market order in the last 10 seconds" step rests on one S&P study (spread +5.3%), no cost of ours.
+- **1** "all agree" is too wide: China commodities did show a next-minute effect, about 15 times too small to trade.
+- **10** the $300 set is about five years of weekly files, not comparable to 90 free days.
+- **3** these are blind sweep fades, not LIT's trades. **5 / 6** two different LIT cost numbers (sizes from the trade list, against a flat 5 micros).
+- **8, 11, 12, 4** small wording.
+
 ## m-learn, final 8890732d (check_m_learn.py 40 seconds, check_m_learn_trees.py 2 minutes)
 | claim | lane | own rebuild |
 |---|---|---|
