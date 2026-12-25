@@ -96,6 +96,12 @@ export function within(rows, range, day = (r) => r.day, min = 1) {
   if (k.length) return { rows: k, note: `${date(a || day(k[0]), 1)} to ${date(b || day(k[k.length - 1]), 1)}` };
   return { rows, note: rows.length ? `This record runs ${date(day(rows[0]), 1)} to ${date(day(rows[rows.length - 1]), 1)}. The dates you picked are outside it, so all of it is shown.` : null };
 }
+/** the shell's Compare: the dates picked against the same stretch before them, one sentence. say(rows) -> words */
+export function versus(ctx, rows, say, day = (r) => r.day) {
+  if (!ctx.compare) return null; const p = ctx.range?.prev, [a, b] = span(ctx.range), cut = (x, y) => rows.filter((r) => day(r) >= x && day(r) <= y);
+  if (!p || !a) return h('p.sm', { style: 'margin-top:10px' }, 'Pick a range with a start to compare it with the stretch before.');
+  const n = cut(a, b || '9999'), o = cut(...span(p)); return h('p.lead', { style: 'margin-top:10px' }, n.length && o.length ? `These dates: ${say(n)}. The stretch before: ${say(o)}.` : `Nothing to compare: ${n.length ? 'the stretch before' : 'the range you picked'} holds no trade in this record.`);
+}
 export const rangeNote = (w) => w.note && h('p.sm', { style: 'margin-top:10px' }, w.note);
 
 // ---------------------------------------------------------------- charts
@@ -214,7 +220,7 @@ export function hub(id, o) {
     off.forEach((f) => f()); off = []; live = off; box.replaceChildren();
     if (o.wide && !only) ctx.wide?.(true);
     try { await o.view(box, d, ctx); } catch (e) { console.error(e); box.append(none('This part could not be drawn', 'One of its files is missing or has a new shape. The rest of the Data page works.')); }
-    if (only) { const x = charts(box).find((s) => slug(s.querySelector('h2').textContent) === only); box.replaceChildren(x || none('This chart is gone', 'Open its hub to pick another one.')); } else pins(box, ctx.core);
+    if (only) { const x = charts(box).find((s) => slug(s.querySelector('h2').textContent) === only); box.replaceChildren(x || none('This chart is gone', 'Open its hub to pick another one.')); } else { pins(box, ctx.core); again = () => pins(box, ctx.core); off.push(() => { again = null; }); }
   }
   return {
     id, range: o.range !== false,
@@ -227,5 +233,8 @@ export function hub(id, o) {
     unmount() { tok++; off.forEach((f) => f()); off = []; },
   };
 }
+/** a part that was drawn again gets its Pin buttons back */
+let again = null;
+export const repin = () => again?.();
 /** something to undo when the hub closes */
 export function off(f) { live?.push(f); }
