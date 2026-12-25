@@ -22,7 +22,9 @@ How it works
   Rows of the same kind (a table with 300 rows) are sampled once there are more than 8: 3 per state; the links among them are all checked for their address.
 
 Verdicts: ok | dead | covered (something else is on top) | broken link | error (the tap threw) | on already (the tab you are on) | off
-(disabled) | behind (page under an open sheet: right) | small (works, but under 44 px). BROKEN.md lists the bad ones by the lane that owns the page; results.json has every tap.
+(disabled) | behind (page under an open sheet: right) | picture
+(a chart: only its points answer, the robot tapped between them) | small (works, but under 44 px). BROKEN.md lists the bad ones by the lane that owns the page; results.json (only with --out elsewhere: it holds live numbers) has every tap.
+A page that moves by itself can make a dead button look alive: that is why Reduce Motion is the default and --motion only a second look.
 Exit code 1 when anything is dead, covered or broken.
 """
 from __future__ import annotations
@@ -336,7 +338,8 @@ INIT = r"""(() => {
       }
     };
     probe();
-    for (const block of ['center', 'start', 'end']) { if (hit) break; e.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); await beat(); probe(); }     // under a bar: scroll it clear, as a thumb would
+    for (const block of ['center', 'start', 'end']) { if (hit) break; e.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); await beat(); probe(); }
+    if (!hit) { scrollTo({ top: 0, behavior: 'instant' }); await beat(); probe(); }     // under a bar: scroll it clear, as a thumb would
     const layer = (n) => { for (; n && n !== document.documentElement; n = n.parentElement) if (n.tagName === 'DIALOG' || getComputedStyle(n).position === 'fixed') return n; return null; };
     const behind = !hit && !!over && !!layer(over) && layer(over) !== layer(e);
     const at = (dx, dy) => { const x = cx + dx, y = cy + dy; return x < 0 || y < 0 || x >= innerWidth || y >= innerHeight ? false : mine(document.elementFromPoint(x, y)); };
@@ -421,6 +424,8 @@ class Tab:
                 break
             p.touchscreen.tap(*a["hit"])
             self.settle(1.2)
+        if path:
+            p.evaluate("__br.amb.clear()")              # what the opening taps drew is not background
 
     def route(self, r):
         q = r.request
@@ -576,10 +581,12 @@ def run_job(br, base, job, opt):
                 continue
             row.update(small=bool(t.get("small")) and not c.get("inline"), w=t["w"], h=t["h"])
             if not t.get("hit"):
-                res["rows"].append({**row, "v": "behind" if path and t.get("behind") else "covered", "over": t["over"]})
+                res["rows"].append({**row, "v": "behind" if path and (t.get("behind") or (c["soft"] and t["over"] == "off screen")) else "covered", "over": t["over"]})
                 again()
                 continue
             v = "ok" if set(t["eff"]) - SILENT else ("on already" if c.get("on") else "dead")
+            if v == "dead" and c["soft"] and c["tag"] in ("svg", "canvas"):
+                v = "picture"
             if t["errs"]:
                 v = "error"
             res["rows"].append({**row, "v": v, "eff": t["eff"], "ms": t["ms"], "nav": t["nav"].replace(base, "") if t["nav"] else "", "errs": t["errs"]})
@@ -780,11 +787,34 @@ def crawl(pages, web=WEB, jobs=5, budget=330, live=False, theme=None, hop=True, 
 BAD = ("dead", "covered", "error", "robot error")
 
 
+def merge(files):
+    """several runs in one list, later runs win: a page tapped again replaces its older taps, control by control"""
+    out = {"pages": {}, "left": [], "seconds": 0, "when": ""}
+    for f in files:
+        with open(f, encoding="utf-8") as fh:
+            r = json.load(fh)
+        out["seconds"] += r["seconds"]
+        out["when"] = max(out["when"], r["when"])
+        for page, p in r["pages"].items():
+            old = out["pages"].get(page)
+            if old:
+                rows = {x["k"]: x for x in old["rows"]}
+                rows.update({x["k"]: x for x in p["rows"]})
+                p = {**p, "rows": list(rows.values()), "load": p["load"] or old["load"], "bad_links": p["bad_links"] or ([] if p["load"] else old["bad_links"])}
+            out["pages"][page] = p
+    out["left"] = [(f, "all") for f, p in out["pages"].items() if not p["rows"]]
+    return out
+
+
+def no_money(t):
+    return re.sub(r"[-+]?\$[\d,.]+", "$..", t)                 # the list is committed to a public repo
+
+
 def label(x):
-    lab = (x["lab"] or x["id"] or x["cls"] or x["tag"]).replace("|", "/").replace("`", "")
+    lab = no_money((x["lab"] or x["id"] or x["cls"] or x["tag"]).replace("|", "/").replace("`", ""))
     where = x["tag"] + ("#" + x["id"] if x["id"] else "." + x["cls"].split()[0] if x["cls"].split() else "")
     via = " after " + " > ".join('"' + (k.split("|")[2] or k.split("|")[1] or k.split("|")[0])[:26] + '"' for k in x["path"]) if x["path"] else ""
-    return f'"{lab[:48]}" (`{where}`){via}'
+    return f'"{lab[:48]}" (`{where}`){no_money(via)}'
 
 
 def verdict(x):
@@ -832,7 +862,7 @@ def report(res):
                 body += [f"- **{p['page']}**"] + lines
             s = [x for x in p["rows"] if x.get("small") and x["v"] not in ("off", "gone")]
             if s:
-                small.append(f"  - {p['page']}: " + ", ".join(f'"{(x["lab"] or x["id"] or x["tag"])[:22]}" {x["w"]}x{x["h"]}' for x in s[:8]) + (f" and {len(s) - 8} more" if len(s) > 8 else ""))
+                small.append(f"  - {p['page']}: " + ", ".join(f'"{no_money(x["lab"] or x["id"] or x["tag"])[:22]}" {x["w"]}x{x["h"]}' for x in s[:8]) + (f" and {len(s) - 8} more" if len(s) > 8 else ""))
         n = sum(line.startswith("  - ") for line in body)
         out += [f"## {lane}: {n} to fix", ""] + (body or ["- nothing dead or broken"])
         if small:
@@ -848,6 +878,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pages")
     ap.add_argument("--lane")
+    ap.add_argument("--merge", nargs="+", metavar="results.json", help="no run: put several runs' results.json into one list")
     ap.add_argument("--linked", action="store_true", help="only the pages the menu's pages link to")
     ap.add_argument("--motion", action="store_true", help="with the animations on (default: Reduce Motion)")
     ap.add_argument("--web", default=WEB)
@@ -868,12 +899,13 @@ def main(argv=None):
             kinds[os.path.dirname(g)] += 1
             if not g.startswith("agency/audit/") or kinds["agency/audit"] <= 2:
                 pages.append(g)
-    res = crawl(pages, a.web, a.jobs, a.budget, a.live_data, a.theme, hop, motion=a.motion)
+    res = merge(a.merge) if a.merge else crawl(pages, a.web, a.jobs, a.budget, a.live_data, a.theme, hop, motion=a.motion)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, a.name), "w", encoding="utf-8") as fh:
         fh.write(report(res))
-    with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as fh:
-        json.dump(res, fh, separators=(",", ":"), ensure_ascii=False)
+    if os.path.abspath(a.out) != OUT:                      # every tap with its label: live numbers, so never into the public repo
+        with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as fh:
+            json.dump(res, fh, separators=(",", ":"), ensure_ascii=False)
     c = totals(res)
     print(dict(c), f"{res['seconds']} s ->", os.path.join(a.out, a.name))
     return 1 if c["dead"] + c["covered"] + c["error"] + c["broken link"] else 0
