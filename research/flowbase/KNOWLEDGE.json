@@ -1,17 +1,17 @@
 {
  "asof": "2026-12-25",
  "stats": {
-  "claims": 448,
+  "claims": 472,
   "grades": {
-   "A": 14,
-   "B": 145,
-   "C": 181,
-   "D": 108
+   "A": 8,
+   "B": 147,
+   "C": 199,
+   "D": 118
   },
   "status": {
-   "kept": 130,
-   "rejected": 129,
-   "waiting": 57,
+   "kept": 138,
+   "rejected": 139,
+   "waiting": 63,
    "known": 132
   },
   "lanes": {
@@ -25,11 +25,12 @@
    "k-options": 41,
    "k-papers": 51,
    "k-pros": 32,
-   "library": 129
+   "library": 129,
+   "m-futures": 24
   },
-  "corrected": 41,
-  "tests_run": 482,
-  "tests_standing": 8,
+  "corrected": 61,
+  "tests_run": 603,
+  "tests_standing": 13,
   "tests_aside": 156
  },
  "tests_run": {
@@ -39,7 +40,8 @@
   "d-nqflow": 50,
   "k-ai": 14,
   "k-options": 36,
-  "k-pros": 5
+  "k-pros": 5,
+  "m-futures": 121
  },
  "findings": [
   {
@@ -73,36 +75,6 @@
    "lane": "b-stops"
   },
   {
-   "id": "b-stops-26",
-   "region": "mind",
-   "claim": "A control group that peeks at later highs and lows invents an edge: ours made random prices continue 54-59% of the time.",
-   "grade": "A",
-   "status": "kept",
-   "market": "NQ",
-   "n": 14284,
-   "effect": "false edge of about $5 a micro trade in 2021-25, gone after the fix",
-   "so_what": "Check that random entries sit near 50/50 before believing any level study.",
-   "money": "saved us from trading a $0 edge",
-   "source": "research/flowbase/b-stops/PREREG.md",
-   "asof": "2026-12-25",
-   "lane": "b-stops"
-  },
-  {
-   "id": "b-stops-11",
-   "region": "levels",
-   "claim": "The second or later sweep of a level comes back slightly more often than at a random price.",
-   "grade": "A",
-   "status": "kept",
-   "market": "NQ",
-   "n": 7079,
-   "effect": "83.4% vs 81.8% (2021-25), 83.5% vs 81.0% (2026, p 0.0498)",
-   "so_what": "Too small to trade; barely passes, so treat it as a hint.",
-   "money": "no profitable direction found",
-   "source": "research/flowbase/b-stops/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "b-stops"
-  },
-  {
    "id": "b-stops-10",
    "region": "levels",
    "claim": "Heavy-volume sweeps of real levels come back a little less often than heavy-volume moves elsewhere.",
@@ -118,21 +90,6 @@
    "lane": "b-stops"
   },
   {
-   "id": "b-stops-05",
-   "region": "levels",
-   "claim": "Round hundreds in NQ are swept a little farther than other prices.",
-   "grade": "A",
-   "status": "kept",
-   "market": "NQ",
-   "n": 5335,
-   "effect": "+0.15 ATR in 60 min (2021-25, p<0.001), +0.07 ATR (2026, p 0.048); 00 is first of 20 endings in both",
-   "so_what": "Give a stop near a round hundred a few points more thought; do not trade the number itself.",
-   "money": "none found: going with it made +$2.21 then -$1.38 a micro",
-   "source": "research/flowbase/b-stops/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "b-stops"
-  },
-  {
    "id": "b-stops-06",
    "region": "levels",
    "claim": "After running through a round hundred, NQ comes back within 30 minutes a bit less often than elsewhere.",
@@ -140,12 +97,16 @@
    "status": "kept",
    "market": "NQ",
    "n": 5335,
-   "effect": "76.5% vs 79.9% (2021-25), 76.7% vs 80.4% (2026)",
+   "effect": "76.5% vs 79.9% (2021-25), 76.7% vs 80.4% (2026); a second control gives 2 points less in both (p 0.002, 0.02)",
    "so_what": "Do not fade a break of a round hundred just because it is round.",
    "money": "fading it: -$7.08 / -$3.02 a micro after costs",
    "source": "research/flowbase/b-stops/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "b-stops"
+   "lane": "b-stops",
+   "before": {
+    "effect": "76.5% vs 79.9% (2021-25), 76.7% vs 80.4% (2026)"
+   },
+   "corrected": "holds in my own rebuild, but smaller"
   },
   {
    "id": "b-stops-19",
@@ -193,21 +154,6 @@
    "lane": "b-stops"
   },
   {
-   "id": "b-stops-20",
-   "region": "risk",
-   "claim": "One more ATR of stop room cuts the one-hour stop-out rate from about 65% to 39%, the same as at random prices.",
-   "grade": "A",
-   "status": "known",
-   "market": "NQ",
-   "n": 2861,
-   "effect": "65% to 39% (2026); random 65% to 40%",
-   "so_what": "Room is bought, never free: compare its cost with what it saves.",
-   "money": "about $52 more risk a micro (median ATR 26 points)",
-   "source": "research/flowbase/b-stops/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "b-stops"
-  },
-  {
    "id": "b-stops-16",
    "region": "clock",
    "claim": "Sweeps between 09:30 and 10:30 go about three times as far as those between 02:00 and 05:00.",
@@ -218,36 +164,6 @@
    "effect": "middle 29.5 vs 9.5 points (2026); 15.8 vs 6.0 (2021-25)",
    "so_what": "Size by the clock: the same stop in points means a different risk at the open.",
    "money": "about $40 a micro more at the open in 2026",
-   "source": "research/flowbase/b-stops/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "b-stops"
-  },
-  {
-   "id": "b-stops-15",
-   "region": "levels",
-   "claim": "In 2026 the middle first sweep went 13 to 31 points past the level; one in four went 41 to 80 points.",
-   "grade": "A",
-   "status": "known",
-   "market": "NQ",
-   "n": 4380,
-   "effect": "middle 12.5 (Asia) to 31.4 (overnight) points, prior day / overnight / Asia / London / equal / round",
-   "so_what": "Use the size to judge what is normal, not to pick a side.",
-   "money": null,
-   "source": "research/flowbase/b-stops/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "b-stops"
-  },
-  {
-   "id": "b-stops-27",
-   "region": "data",
-   "claim": "Bars cannot show where stops rest; they only show volume and speed after a level breaks.",
-   "grade": "A",
-   "status": "known",
-   "market": "NQ",
-   "n": null,
-   "effect": "no resting-order data in 5m or 1m bars",
-   "so_what": "Stop clusters need order-by-order data: compare with lane d-nqbook.",
-   "money": null,
    "source": "research/flowbase/b-stops/RESULT.md",
    "asof": "2026-12-25",
    "lane": "b-stops"
@@ -266,6 +182,25 @@
    "source": "research/flowbase/d-fills/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-fills"
+  },
+  {
+   "id": "b-stops-26",
+   "region": "mind",
+   "claim": "A control group that peeks at later highs and lows invents an edge: ours made random prices continue 54-59% of the time.",
+   "grade": "B",
+   "status": "kept",
+   "market": "NQ",
+   "n": 14284,
+   "effect": "false edge of about $5 a micro trade in 2021-25, gone after the fix",
+   "so_what": "Check that random entries sit near 50/50 before believing any level study.",
+   "money": "saved us from trading a $0 edge",
+   "source": "research/flowbase/b-stops/PREREG.md",
+   "asof": "2026-12-25",
+   "lane": "b-stops",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "description or method, not a tested difference; A is for a result that repeated out of sample"
   },
   {
    "id": "k-pros-01",
@@ -554,12 +489,16 @@
    "status": "kept",
    "market": "NQ",
    "n": 3622049,
-   "effect": "closes within 1 tick 94-98%, volume 97-101%",
+   "effect": "closes within 1 tick 94-98% after removing one constant a day, volume 97-101%",
    "so_what": "Use as the out-of-sample judge once the lead accepts the source",
    "money": null,
    "source": "https://huggingface.co/datasets/syncster-data/historical-market-data",
    "asof": "2026-12-25",
-   "lane": "k-data"
+   "lane": "k-data",
+   "before": {
+    "effect": "closes within 1 tick 94-98%, volume 97-101%"
+   },
+   "corrected": "the daily constant is the contract roll shift, but the claim must name it: raw prices do not match"
   },
   {
    "id": "d-fills-29",
@@ -649,42 +588,37 @@
    "status": "kept",
    "market": "NQ",
    "n": 4000,
-   "effect": "0 to 1.6%, before the ES and neighbour checks",
+   "effect": "0 to 1.6%, or up to 4.3% without its 2-4 trades a week line; before the ES and neighbour checks",
    "so_what": "Report the CG-1 parts next to it; the rules themselves stay frozen",
    "money": null,
    "source": "research/flowbase/d-nqflow/TABLES.md",
    "asof": "2026-12-25",
-   "lane": "d-nqflow"
-  },
-  {
-   "id": "d-nqflow-10",
-   "region": "levels",
-   "claim": "Whether strong bars at highs go on flips from year to year: 47% in 2024, 53% in 2026",
-   "grade": "B",
-   "status": "kept",
-   "market": "NQ",
-   "n": 3180,
-   "effect": "47.2% (44.7 to 49.5) against 52.6% (50.0 to 55.3)",
-   "so_what": "A four-month sample speaks for its own months only",
-   "money": null,
-   "source": "research/flowbase/d-nqflow/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-nqflow"
+   "lane": "d-nqflow",
+   "before": {
+    "effect": "0 to 1.6%, before the ES and neighbour checks"
+   },
+   "corrected": "own redo: 1 to 3.5% for a daily rule without that line. The owner dropped trade-count rules on 12-21, so that is the number to use"
   },
   {
    "id": "k-data-06",
    "region": "tape",
-   "claim": "A simple tick rule rebuilds NQ 5-minute delta close to what our PC recorded",
+   "claim": "On complete bars, a simple tick rule rebuilds NQ 5-minute delta close to what our PC recorded, but it follows price more than real flow",
    "grade": "B",
    "status": "kept",
    "market": "NQ",
    "n": 2728,
-   "effect": "correlation 0.91, same sign 82%",
-   "so_what": "Good enough for minute delta, not for footprint cells",
+   "effect": "correlation 0.91, same sign 82%; 17 days, and only the 70% of bars with matching volume. Link with the bar's own move: 0.77 rebuilt, 0.71 real",
+   "so_what": "Good enough for delta size and direction. Not for divergence or absorption rules (S01, S02): 1 bar in 5 has the wrong sign",
    "money": null,
    "source": "research/flowbase/k-data/check_side.json",
    "asof": "2026-12-25",
-   "lane": "k-data"
+   "lane": "k-data",
+   "before": {
+    "claim": "A simple tick rule rebuilds NQ 5-minute delta close to what our PC recorded",
+    "effect": "correlation 0.91, same sign 82%",
+    "so_what": "Good enough for minute delta, not for footprint cells"
+   },
+   "corrected": "the lane's own file shows the rebuilt side leans on price, which is just what a divergence rule must not do"
   },
   {
    "id": "k-options-03",
@@ -1054,6 +988,25 @@
    "source": "https://arxiv.org/abs/2609.05663",
    "asof": "2026-12-25",
    "lane": "k-ai"
+  },
+  {
+   "id": "b-stops-20",
+   "region": "risk",
+   "claim": "One more ATR of stop room cuts the one-hour stop-out rate from about 65% to 39%, the same as at random prices.",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": 2861,
+   "effect": "65% to 39% (2026); random 65% to 40%",
+   "so_what": "Room is bought, never free: compare its cost with what it saves.",
+   "money": "about $52 more risk a micro (median ATR 26 points)",
+   "source": "research/flowbase/b-stops/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "b-stops",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "description or method, not a tested difference; A is for a result that repeated out of sample"
   },
   {
    "id": "d-fills-16",
@@ -1600,6 +1553,25 @@
    "source": "https://cdn.cboe.com/api/global/delayed_quotes/options/_NDX.json",
    "asof": "2026-12-25",
    "lane": "k-options"
+  },
+  {
+   "id": "b-stops-27",
+   "region": "data",
+   "claim": "Bars cannot show where stops rest; they only show volume and speed after a level breaks.",
+   "grade": "B",
+   "status": "known",
+   "market": "NQ",
+   "n": null,
+   "effect": "no resting-order data in 5m or 1m bars",
+   "so_what": "Stop clusters need order-by-order data: compare with lane d-nqbook.",
+   "money": null,
+   "source": "research/flowbase/b-stops/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "b-stops",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "description or method, not a tested difference; A is for a result that repeated out of sample"
   },
   {
    "id": "k-ai-13",
@@ -2451,12 +2423,16 @@
    "status": "waiting",
    "market": "NQ",
    "n": 194,
-   "effect": "194 of 278 sessions complete and before 2026-07-23",
+   "effect": "194 of 278 sessions within 2% of our volume and before 2026-07-23; volume was the only check",
    "so_what": "Could judge the 23 waiting rules if the lead approves",
    "money": null,
    "source": "research/flowbase/k-data/fresh_days.json",
    "asof": "2026-12-25",
-   "lane": "k-data"
+   "lane": "k-data",
+   "before": {
+    "effect": "194 of 278 sessions complete and before 2026-07-23"
+   },
+   "corrected": "a session can match in volume and still have holes inside; check bar by bar before a test"
   },
   {
    "id": "library-117",
@@ -2658,6 +2634,25 @@
    "lane": "d-fills"
   },
   {
+   "id": "b-stops-11",
+   "region": "levels",
+   "claim": "The second or later sweep of a level comes back slightly more often than at a random price.",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 7079,
+   "effect": "83.4% vs 81.8% (2021-25), 83.5% vs 81.0% (2026, p 0.0498)",
+   "so_what": "Too small to trade; barely passes, so treat it as a hint.",
+   "money": "no profitable direction found",
+   "source": "research/flowbase/b-stops/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "b-stops",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "1 to 2.5 points, 2026 p 0.0498, one of 17 cells: too thin for A"
+  },
+  {
    "id": "d-nqbook-34",
    "region": "fills",
    "claim": "Small stop orders filled within 1 tick of the last trade 95% of the time (one day)",
@@ -2666,11 +2661,15 @@
    "market": "NQ",
    "n": 5974,
    "effect": "1-lot mean 0.13 pts, worst 1.0; 20+ lots mean 1.28, worst 8 (floor, trigger price unseen) (one day 2026-08-24)",
-   "so_what": "1 tick stop slippage is a fair assumption for small size in calm to normal minutes",
+   "so_what": "This is a floor: slippage from the stop price itself was larger the same day (2 ticks typical, 3.8 on average, 14 at 09:30-10:00). Size from d-fills, not from this",
    "money": "$0.26 per micro on average",
    "source": "research/flowbase/d-nqbook/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "d-nqbook"
+   "lane": "d-nqbook",
+   "before": {
+    "so_what": "1 tick stop slippage is a fair assumption for small size in calm to normal minutes"
+   },
+   "corrected": "in my own book stops on this same NQ day filled a median 2 and an average 3.8 ticks past the stop price"
   },
   {
    "id": "d-leadlag-04",
@@ -2825,32 +2824,44 @@
   {
    "id": "d-fills-26",
    "region": "fills",
-   "claim": "ATLAS's tests are too kind by about $32-68 a month at the trade-list size (3 micros)",
+   "claim": "ATLAS's tests are too kind by very roughly $25-95 a month at the trade-list size (3 micros), before the cost of being late",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
    "n": 160,
-   "effect": "$32-68 a month",
+   "effect": "$25-95 a month from one calm day's book",
    "so_what": "1-2% of its 2026 test profit; its thin 2021-25 edge would shrink",
-   "money": "-$32 to -$68 a month",
+   "money": "-$25 to -$95 a month",
    "source": "research/flowbase/d-fills/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "d-fills"
+   "lane": "d-fills",
+   "before": {
+    "claim": "ATLAS's tests are too kind by about $32-68 a month at the trade-list size (3 micros)",
+    "effect": "$32-68 a month",
+    "money": "-$32 to -$68 a month"
+   },
+   "corrected": "same two choices as for LIT"
   },
   {
    "id": "d-fills-25",
    "region": "fills",
-   "claim": "LIT's tests are too kind by about $100-140 a month at the trade-list size (5 micros)",
+   "claim": "LIT's tests are too kind by very roughly $90-165 a month at the trade-list size (5 micros), before the cost of being late",
    "grade": "C",
    "status": "kept",
    "market": "NQ",
    "n": 120,
-   "effect": "$100-141 a month",
+   "effect": "$90-165 a month from one calm day's book; the biggest part is stops, and a few jumps make most of that",
    "so_what": "2-3% of LIT's 2026 test profit; no change needed",
-   "money": "-$100 to -$141 a month",
+   "money": "-$90 to -$165 a month",
    "source": "research/flowbase/d-fills/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "d-fills"
+   "lane": "d-fills",
+   "before": {
+    "claim": "LIT's tests are too kind by about $100-140 a month at the trade-list size (5 micros)",
+    "effect": "$100-141 a month",
+    "money": "-$100 to -$141 a month"
+   },
+   "corrected": "own order book gives the same costs. Two choices were missing: the tests also charge a tick on targets that a limit does not pay (-$9), and LIT's stops sit past swings, where slips were bigger (+$31 at the high end)"
   },
   {
    "id": "d-fills-27",
@@ -3121,6 +3132,36 @@
    "lane": "d-nqbook"
   },
   {
+   "id": "m-futures-07",
+   "region": "book",
+   "claim": "A lopsided best bid / ask predicts the next minute in 35 China commodities, but by 0.21 bp against a 3.1 bp spread",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 99620,
+   "effect": "+0.21 bp, t 13.7",
+   "so_what": "A real effect about 15 times too small to trade by crossing the spread; at most a hint for placing limit orders",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-08",
+   "region": "book",
+   "claim": "The book-imbalance effect in China commodities is gone if we enter one minute later (0.21 bp becomes 0.02 bp)",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 99620,
+   "effect": "0.21 to 0.02 bp",
+   "so_what": "It is worthless at our 3 to 15 second speed on a one-minute signal",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "d-nqbook-35",
    "region": "fills",
    "claim": "Taking 10 NQ at once costs 0.5 to 1.3 points from the middle depending on the hour (one day)",
@@ -3149,6 +3190,21 @@
    "source": "research/flowbase/d-leadlag/robust.json",
    "asof": "2026-12-25",
    "lane": "d-leadlag"
+  },
+  {
+   "id": "m-futures-12",
+   "region": "tape",
+   "claim": "Heavy one-sided delta with price agreeing slightly reverses in the next minute in China commodities (-0.07 bp)",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 71576,
+   "effect": "-0.07 bp, t -3.5",
+   "so_what": "Do not chase a delta burst; the effect is too small to fade either",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "d-nqbook-14",
@@ -3256,6 +3312,21 @@
    "lane": "d-nqbook"
   },
   {
+   "id": "m-futures-09",
+   "region": "book",
+   "claim": "In China index futures the lopsided book points slightly the WRONG way for the next minute",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 7397,
+   "effect": "-0.21 bp, t -3.7",
+   "so_what": "The sign is not stable across markets: never assume it for NQ",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "d-leadlag-06",
    "region": "cross",
    "claim": "When ES jumps 2+ ticks MNQ has done 84% of its move at that instant; when MNQ jumps the same size ES has done 91% (one day)",
@@ -3269,6 +3340,27 @@
    "source": "research/flowbase/d-leadlag/events.json",
    "asof": "2026-12-25",
    "lane": "d-leadlag"
+  },
+  {
+   "id": "d-nqflow-10",
+   "region": "levels",
+   "claim": "Whether strong bars at highs go on seems to move from year to year: 47% to 53% over 2021-26",
+   "grade": "C",
+   "status": "kept",
+   "market": "NQ",
+   "n": 3180,
+   "effect": "49.5, 51.9, 52.4, 47.2, 50.2, 52.6% (2021 to 2026); years differ at p 0.02, but a gap this wide between the best and worst of six years comes by luck 1 time in 4",
+   "so_what": "A four-month sample speaks for its own months only",
+   "money": null,
+   "source": "research/flowbase/d-nqflow/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-nqflow",
+   "before": {
+    "grade": "B",
+    "claim": "Whether strong bars at highs go on flips from year to year: 47% in 2024, 53% in 2026",
+    "effect": "47.2% (44.7 to 49.5) against 52.6% (50.0 to 55.3)"
+   },
+   "corrected": "the claim named the lowest and the highest of six years"
   },
   {
    "id": "d-fills-09",
@@ -3436,6 +3528,66 @@
    "lane": "d-nqbook"
   },
   {
+   "id": "m-futures-02",
+   "region": "data",
+   "claim": "An MIT-tagged set has 67 China futures with price, size, best bid and ask up to every 0.5 s, Jan-Aug 2025; the original vendor is not named",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 67,
+   "effect": "8 months",
+   "so_what": "Usable as a method lab only: one regime, no year-by-year answer",
+   "money": null,
+   "source": "https://huggingface.co/datasets/EdisonFU2025/Domestic_Futures_ticks",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-04",
+   "region": "data",
+   "claim": "That MIT set has no trades after midnight on Saturdays; unfixed, Monday's first snapshot shows a fake volume burst (117 x normal in silver)",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 39,
+   "effect": "117 x before, 14 x after the fix",
+   "so_what": "Count flow only between two snapshots of the same session",
+   "money": null,
+   "source": "research/flowbase/m-futures/build.py",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-05",
+   "region": "tape",
+   "claim": "In 39 China futures, Jan-Aug 2025, inferred buying and selling explains its own minute (r +0.37 to +0.65), much like NQ",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 39,
+   "effect": "r +0.37 to +0.65",
+   "so_what": "Flow tells us what is happening, not what comes next",
+   "money": null,
+   "source": "research/flowbase/m-futures/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-17",
+   "region": "fills",
+   "claim": "In China futures, Jan-Aug 2025, crossing the spread cost 1.3 bp a round trip in index and 1.8 to 3.2 bp in commodity tests",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 39,
+   "effect": "1.3 bp index, 2.9 bp commodity mean",
+   "so_what": "Costs, not signals, decide short holds: longer holds and fewer trades",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "d-nqbook-31",
    "region": "levels",
    "claim": "Nothing in the book in the last minute warned of a 20-point move (one day)",
@@ -3449,6 +3601,21 @@
    "source": "research/flowbase/d-nqbook/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqbook"
+  },
+  {
+   "id": "m-futures-24",
+   "region": "mind",
+   "claim": "How a flow rule ranked in China index futures said nothing about how it ranked in commodities (rank correlation -0.1)",
+   "grade": "C",
+   "status": "kept",
+   "market": "china",
+   "n": 22,
+   "effect": "-0.1",
+   "so_what": "Do not move a flow rule from one market to another on faith, and not from China to NQ either",
+   "money": null,
+   "source": "research/flowbase/m-futures/rank.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "k-pros-08",
@@ -3698,6 +3865,25 @@
    "source": "https://chatwithtraders.com/episode/331-jeff-holden",
    "asof": "2026-12-25",
    "lane": "k-pros"
+  },
+  {
+   "id": "b-stops-15",
+   "region": "levels",
+   "claim": "In 2026 the middle first sweep went 13 to 31 points past the level; one in four went 41 to 80 points.",
+   "grade": "C",
+   "status": "known",
+   "market": "NQ",
+   "n": 4380,
+   "effect": "middle 12.5 (Asia) to 31.4 (overnight) points, prior day / overnight / Asia / London / equal / round",
+   "so_what": "Use the size to judge what is normal, not to pick a side.",
+   "money": null,
+   "source": "research/flowbase/b-stops/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "b-stops",
+   "before": {
+    "grade": "A"
+   },
+   "corrected": "2026 only: description or method, not a tested difference; A is for a result that repeated out of sample"
   },
   {
    "id": "k-options-30",
@@ -4290,6 +4476,27 @@
    "lane": "k-papers"
   },
   {
+   "id": "b-stops-05",
+   "region": "levels",
+   "claim": "Round hundreds in NQ are swept a little farther than other prices.",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 5335,
+   "effect": "+0.15 ATR in 60 min (2021-25, p<0.001), +0.07 ATR (2026, p 0.048); with a second control +0.11 and +0.01 (2026 p 0.56, 4th of 20 endings)",
+   "so_what": "Give a stop near a round hundred a few points more thought; do not trade the number itself.",
+   "money": "none found: going with it made +$2.21 then -$1.38 a micro",
+   "source": "research/flowbase/b-stops/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "b-stops",
+   "before": {
+    "grade": "A",
+    "status": "kept",
+    "effect": "+0.15 ATR in 60 min (2021-25, p<0.001), +0.07 ATR (2026, p 0.048); 00 is first of 20 endings in both"
+   },
+   "corrected": "the 2026 half does not repeat in my own rebuild with another set of ordinary prices"
+  },
+  {
    "id": "library-073",
    "region": "clock",
    "claim": "A first-hour range break in the gap's direction pays",
@@ -4309,6 +4516,25 @@
     "money": "about $320 a month at $250 risk"
    },
    "corrected": "411 is the older cell with news days in; the tested rule has 456 trades, and the $320 average leans on two very good months in Oct-Dec 2026"
+  },
+  {
+   "id": "d-nqflow-01",
+   "region": "levels",
+   "claim": "Heavy buying at a high (or selling at a low) goes on 53 times in 100; the honest range is 47 to 59, so it is not told from a coin",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 409,
+   "effect": "53.4% continue, 95% band 47.4 to 59.4, 84 sessions",
+   "so_what": "Do not trade because flow is heavy at a high",
+   "money": "about 0 after costs, not proven either way",
+   "source": "research/flowbase/d-nqflow/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-nqflow",
+   "before": {
+    "status": "rejected"
+   },
+   "corrected": "the range 47 to 59 cannot tell; 'rejected' says more than the data"
   },
   {
    "id": "d-fills-07",
@@ -4426,21 +4652,6 @@
    "source": "research/day-1215-flow/RESULT.md",
    "asof": "2026-12-15",
    "lane": "library"
-  },
-  {
-   "id": "d-nqbook-33",
-   "region": "levels",
-   "claim": "After 20 points in a minute price came back on this day instead of going on (one day)",
-   "grade": "C",
-   "status": "waiting",
-   "market": "NQ",
-   "n": 30,
-   "effect": "-3.7 pts at 1 min, -11.5 at 5 min (raw p 0.09, 0.22) (one day 2026-08-24)",
-   "so_what": "Do not chase; test the fade on years of 1-minute bars",
-   "money": "chasing lost about $26 per micro trade on that day",
-   "source": "research/flowbase/d-nqbook/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-nqbook"
   },
   {
    "id": "library-016",
@@ -4628,6 +4839,21 @@
    "lane": "d-nqflow"
   },
   {
+   "id": "m-futures-23",
+   "region": "memory",
+   "claim": "D08, one-sided-flow shock continues, was the only rule near break-even in commodities (PF 1.01), from 700 trades, p 0.12",
+   "grade": "C",
+   "status": "waiting",
+   "market": "china",
+   "n": 700,
+   "effect": "+0.3 bp net",
+   "so_what": "Weak lead: too few index trades (5) to say anything there",
+   "money": null,
+   "source": "research/flowbase/m-futures/rules.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "b-stops-25",
    "region": "risk",
    "claim": "LIT may do better when 5-minute volatility is high for the day's range.",
@@ -4641,6 +4867,21 @@
    "source": "research/flowbase/b-stops/RESULT.md",
    "asof": "2026-12-25",
    "lane": "b-stops"
+  },
+  {
+   "id": "m-futures-19",
+   "region": "memory",
+   "claim": "S03 stacked imbalances was the best rule in China index futures (+4.5 bp, p 0.02) but failed in 35 commodities (-0.6 bp)",
+   "grade": "C",
+   "status": "waiting",
+   "market": "china",
+   "n": 608,
+   "effect": "PF 1.04 after costs index, 0.75 commodities",
+   "so_what": "A lead at most: may be one of the few rules judged on the NQ year, with no change",
+   "money": null,
+   "source": "research/flowbase/m-futures/rules.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "k-ai-02",
@@ -4671,6 +4912,59 @@
    "source": "research/flowbase/d-nqflow/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
+  },
+  {
+   "id": "d-nqflow-04",
+   "region": "levels",
+   "claim": "Closing through a level or only touching it makes no visible difference to what comes next",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 409,
+   "effect": "+1.9 points, band -10.1 to +13.5; five years of price bars +1.4 (-1.5 to +4.1)",
+   "so_what": "Do not wait for a 5-minute close as proof of a break",
+   "money": null,
+   "source": "research/flowbase/d-nqflow/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-nqflow",
+   "before": {
+    "status": "rejected"
+   },
+   "corrected": "range -10 to +14 points: not shown, not disproved"
+  },
+  {
+   "id": "d-nqflow-08",
+   "region": "options",
+   "claim": "High or low VIX and dealer gamma do not change what happens after heavy flow at a high in a way we can see",
+   "grade": "C",
+   "status": "waiting",
+   "market": "NQ",
+   "n": 409,
+   "effect": "VIX 54.2 / 53.1%, gamma 57.8 / 49.8%, all bands hold 50%",
+   "so_what": "No regime switch from this sample",
+   "money": null,
+   "source": "research/flowbase/d-nqflow/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-nqflow",
+   "before": {
+    "status": "rejected"
+   },
+   "corrected": "all ranges contain 50% and are wide: not shown, not disproved"
+  },
+  {
+   "id": "m-futures-16",
+   "region": "tape",
+   "claim": "Absorption (heavy flow, price not moving) in China index futures: +3.2 bp in 30 minutes, too few cases and gone in the second half",
+   "grade": "C",
+   "status": "waiting",
+   "market": "china",
+   "n": 297,
+   "effect": "+3.2 bp, p 0.13; H1 +5.7, H2 -0.1",
+   "so_what": "Unproven: more sessions needed before any use",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "k-data-14",
@@ -5023,21 +5317,6 @@
    "lane": "k-pros"
   },
   {
-   "id": "d-nqflow-01",
-   "region": "levels",
-   "claim": "Heavy buying at a high (or selling at a low) goes on 53 times in 100; the honest range is 47 to 59, so it is not told from a coin",
-   "grade": "C",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 409,
-   "effect": "53.4% continue, 95% band 47.4 to 59.4, 84 sessions",
-   "so_what": "Do not trade because flow is heavy at a high",
-   "money": "about 0 after costs, not proven either way",
-   "source": "research/flowbase/d-nqflow/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-nqflow"
-  },
-  {
    "id": "k-options-11",
    "region": "clock",
    "claim": "NQ did not drift up into monthly option settlement in 2021-26 and the morning give-back is not provable",
@@ -5192,6 +5471,21 @@
    "lane": "b-stops"
   },
   {
+   "id": "m-futures-10",
+   "region": "tape",
+   "claim": "5-minute order flow imbalance in China index futures: +1.0 bp over 5 minutes, but following price alone gave +1.1 bp",
+   "grade": "C",
+   "status": "rejected",
+   "market": "china",
+   "n": 8669,
+   "effect": "+1.0 bp vs +1.1 bp for price alone",
+   "so_what": "Flow adds nothing a price chart does not show; compare each flow idea with a price-only twin",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "k-options-08",
    "region": "cross",
    "claim": "60/40 funds' rebalancing leans on NQ the next session, but not provably in five years",
@@ -5237,39 +5531,9 @@
    "lane": "b-stops"
   },
   {
-   "id": "d-nqflow-04",
-   "region": "levels",
-   "claim": "Closing through a level or only touching it makes no visible difference to what comes next",
-   "grade": "C",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 409,
-   "effect": "+1.9 points, band -10.1 to +13.5; five years of price bars +1.4 (-1.5 to +4.1)",
-   "so_what": "Do not wait for a 5-minute close as proof of a break",
-   "money": null,
-   "source": "research/flowbase/d-nqflow/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-nqflow"
-  },
-  {
-   "id": "d-nqflow-08",
-   "region": "options",
-   "claim": "High or low VIX and dealer gamma do not change what happens after heavy flow at a high in a way we can see",
-   "grade": "C",
-   "status": "rejected",
-   "market": "NQ",
-   "n": 409,
-   "effect": "VIX 54.2 / 53.1%, gamma 57.8 / 49.8%, all bands hold 50%",
-   "so_what": "No regime switch from this sample",
-   "money": null,
-   "source": "research/flowbase/d-nqflow/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "d-nqflow"
-  },
-  {
    "id": "d-nqflow-05",
    "region": "clock",
-   "claim": "The good hours for flow at a high (10:00 at 61%, noon at 65%) are luck: five years of price bars give 51% in both",
+   "claim": "The good hours for flow at a high (10:00 at 61%, noon at 65%) are not shown: they fail the count of 50 looks, and price bars give 51%",
    "grade": "C",
    "status": "rejected",
    "market": "NQ",
@@ -5279,7 +5543,11 @@
    "money": null,
    "source": "research/flowbase/d-nqflow/RESULT.md",
    "asof": "2026-12-25",
-   "lane": "d-nqflow"
+   "lane": "d-nqflow",
+   "before": {
+    "claim": "The good hours for flow at a high (10:00 at 61%, noon at 65%) are luck: five years of price bars give 51% in both"
+   },
+   "corrected": "'are luck' is stronger than the test; the five-year control is price bars, not flow"
   },
   {
    "id": "d-nqflow-07",
@@ -5325,6 +5593,36 @@
    "source": "docs/TESTED_AND_REJECTED.md",
    "asof": "2026-12-20",
    "lane": "library"
+  },
+  {
+   "id": "m-futures-01",
+   "region": "data",
+   "claim": "The 2018-2026 China futures tick set has licence 'other' and no terms anywhere, so we may not use it",
+   "grade": "C",
+   "status": "rejected",
+   "market": "general",
+   "n": null,
+   "effect": "0 tick files used",
+   "so_what": "No lane uses it unless the owner of the set publishes terms",
+   "money": null,
+   "source": "https://huggingface.co/datasets/dwjoeikr/cn-futures-ticks",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-03",
+   "region": "data",
+   "claim": "The free 2019 multi-market set on Zenodo has no order flow: size is always 1 and there is no bid or ask in the files sampled",
+   "grade": "C",
+   "status": "rejected",
+   "market": "general",
+   "n": null,
+   "effect": "size = 1 on every sampled row",
+   "so_what": "Do not download its 6 GB for flow work",
+   "money": null,
+   "source": "https://zenodo.org/records/3886895",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "d-leadlag-14",
@@ -5415,6 +5713,31 @@
    "source": "research/flowbase/d-nqflow/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
+  },
+  {
+   "id": "d-nqbook-33",
+   "region": "levels",
+   "claim": "After a 20-point minute NQ does not come back enough to pay: the 11.5-point give-back of one day is about 2 points over a year",
+   "grade": "D",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 5332,
+   "effect": "2026 1-minute bars: 1.7 pts back after 5 min (0.5 to 2.9); nothing after 30- or 40-point minutes",
+   "so_what": "Do not chase and do not fade; no need to test it again on 1-minute bars",
+   "money": "+$0.49 a micro after costs in the best of 9 looks, the other 8 lose",
+   "source": "research/flowbase/d-nqbook/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "d-nqbook",
+   "before": {
+    "grade": "C",
+    "status": "waiting",
+    "claim": "After 20 points in a minute price came back on this day instead of going on (one day)",
+    "n": 30,
+    "effect": "-3.7 pts at 1 min, -11.5 at 5 min (raw p 0.09, 0.22) (one day 2026-08-24)",
+    "so_what": "Do not chase; test the fade on years of 1-minute bars",
+    "money": "chasing lost about $26 per micro trade on that day"
+   },
+   "corrected": "checked on our own 1-minute bars, 256 sessions, bar close to close (z-skeptic/check_spike.py)"
   },
   {
    "id": "d-nqbook-09",
@@ -6246,6 +6569,21 @@
    "lane": "library"
   },
   {
+   "id": "m-futures-11",
+   "region": "tape",
+   "claim": "Following 5-minute flow imbalance in China commodities gave +1.3 bp over 30 minutes; the spread alone is about 3.1 bp",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 89970,
+   "effect": "+1.35 bp gross, -2.7 bp net",
+   "so_what": "Even the best large-sample flow number loses after costs",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "k-options-04",
    "region": "options",
    "claim": "Dealer gamma does not make NQ half hours follow through or give back",
@@ -6259,6 +6597,21 @@
    "source": "research/flowbase/k-options/RESULT.md",
    "asof": "2026-12-25",
    "lane": "k-options"
+  },
+  {
+   "id": "m-futures-13",
+   "region": "tape",
+   "claim": "Following unusually large prints did not beat following price in China index futures at 1 to 60 minutes",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 9256,
+   "effect": "-0.70 to +0.16 bp",
+   "so_what": "Large-print alerts are not a reason to enter (large = top 1% of 0.5 s volume, not single orders)",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "b-stops-12",
@@ -6291,6 +6644,36 @@
    "lane": "b-stops"
   },
   {
+   "id": "m-futures-20",
+   "region": "memory",
+   "claim": "S06, the order flow imbalance burst rule, lost after costs in China index and commodity futures (PF 0.41 in both)",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 5566,
+   "effect": "PF 0.41 net",
+   "so_what": "Give it last priority for the NQ year",
+   "money": null,
+   "source": "research/flowbase/m-futures/rules.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-14",
+   "region": "tape",
+   "claim": "Delta divergence at a new 60-minute extreme showed no edge that survives costs in China futures",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 2598,
+   "effect": "-0.6 to +2.1 bp gross, always negative net",
+   "so_what": "Matches our own dead list; no new test needed",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "d-nqbook-20",
    "region": "tape",
    "claim": "On one day, order flow imbalance explained the move it was in, not enough of the next one to pay",
@@ -6319,6 +6702,36 @@
    "source": "research/flowbase/d-nqbook/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqbook"
+  },
+  {
+   "id": "m-futures-22",
+   "region": "memory",
+   "claim": "D05, first-half-hour move confirmed by flow into the close, lost in China futures (PF 0.25 index, 0.53 commodities)",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 2244,
+   "effect": "-5.5 bp index, -0.8 bp commodities",
+   "so_what": "Last priority for the NQ year",
+   "money": null,
+   "source": "research/flowbase/m-futures/rules.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
+   "id": "m-futures-15",
+   "region": "tape",
+   "claim": "Exhaustion (new 60-minute extreme on low volume) does not reverse in China commodities; over 30 minutes the fade lost 2.2 bp",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 2170,
+   "effect": "-2.2 bp gross, t -2.2",
+   "so_what": "Quiet new highs are not a short signal",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "library-099",
@@ -6411,6 +6824,21 @@
    "lane": "k-papers"
   },
   {
+   "id": "m-futures-21",
+   "region": "memory",
+   "claim": "S04, fading an exhaustion print, lost before costs in China index futures (-2.3 bp, p 0.04)",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 446,
+   "effect": "-2.3 bp gross, PF 0.47 net",
+   "so_what": "Last priority for the NQ year",
+   "money": null,
+   "source": "research/flowbase/m-futures/rules.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "library-076",
    "region": "clock",
    "claim": "Turn-of-month, expiry week and quarter-end flows give an NQ day trade",
@@ -6501,6 +6929,21 @@
    "lane": "library"
   },
   {
+   "id": "m-futures-06",
+   "region": "tape",
+   "claim": "None of 78 flow signal and horizon tests (1 to 60 minutes) made money after spread and fees in China futures, Jan-Aug 2025",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 78,
+   "effect": "0 of 78 net above 0",
+   "so_what": "Do not build a bot that trades a raw flow signal on a 1 to 60 minute hold",
+   "money": null,
+   "source": "research/flowbase/m-futures/scan.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
+  },
+  {
    "id": "library-114",
    "region": "news",
    "claim": "Fading or following the second move after CPI and jobs works",
@@ -6529,6 +6972,21 @@
    "source": "docs/TESTED_AND_REJECTED.md",
    "asof": "2026-12-07",
    "lane": "library"
+  },
+  {
+   "id": "m-futures-18",
+   "region": "memory",
+   "claim": "None of the 22 frozen flow rules we could run on China futures passes the luck correction (43 tests)",
+   "grade": "D",
+   "status": "rejected",
+   "market": "china",
+   "n": 43,
+   "effect": "0 of 43 pass",
+   "so_what": "Expect most of the 23 to fail on the NQ year too; judge few, not all",
+   "money": null,
+   "source": "research/flowbase/m-futures/rules.csv",
+   "asof": "2026-12-25",
+   "lane": "m-futures"
   },
   {
    "id": "library-063",
