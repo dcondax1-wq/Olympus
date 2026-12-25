@@ -1,0 +1,68 @@
+{
+ "0": {
+  "30": {
+   "better": 1,
+   "worse": 31
+  },
+  "60": {
+   "better": 0,
+   "worse": 48
+  },
+  "125": {
+   "better": 0,
+   "worse": 70
+  },
+  "250": {
+   "better": 0,
+   "worse": 92
+  },
+  "500": {
+   "better": 0,
+   "worse": 100
+  }
+ },
+ "0.5": {
+  "30": {
+   "better": 6,
+   "worse": 3
+  },
+  "60": {
+   "better": 5,
+   "worse": 6
+  },
+  "125": {
+   "better": 6,
+   "worse": 6
+  },
+  "250": {
+   "better": 6,
+   "worse": 5
+  },
+  "500": {
+   "better": 5,
+   "worse": 6
+  }
+ },
+ "1": {
+  "30": {
+   "better": 30,
+   "worse": 0
+  },
+  "60": {
+   "better": 49,
+   "worse": 0
+  },
+  "125": {
+   "better": 71,
+   "worse": 0
+  },
+  "250": {
+   "better": 94,
+   "worse": 0
+  },
+  "500": {
+   "better": 100,
+   "worse": 0
+  }
+ }
+}
