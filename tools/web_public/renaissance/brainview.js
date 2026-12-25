@@ -876,24 +876,15 @@ function buildList() {
     b.style.setProperty('--c', gm(D.groups[g][0]).c);
     const i = document.createElement('i'), nm = document.createElement('b'), ct = document.createElement('em');
     const full = String(D.groups[g][1]); nm.textContent = full.length > 12 ? full.split(' ').pop().replace(/^./, (c) => c.toUpperCase()) : full; b.title = full;
-    ct.textContent = fmt(D.gcount[g]);
+    ct.textContent = fmt(D.gcount[g]);              // the real total from the first frame: only the picture grows
     b.append(i, nm, ct); li.append(b); el.groups.append(li);
     b.addEventListener('click', () => pickGroup(g));
-    groupBtns.push({ g, b, ct, last: D.gcount[g] });
+    groupBtns.push({ g, b });
   }
   const f = el.foot; f.replaceChildren();
   const B = (t) => { const x = document.createElement('b'); x.textContent = t; return x; };
   f.append(B(fmt(D.N)), ' notes. Each one is real. ', B(fmt(D.E)), ' links. Bigger dot = more links.');
   el.sub.textContent = D.asof ? 'As of ' + fmtDate(D.asof).replace(/, \d{4}$/, '') : 'ZEUS Brain vault';
-}
-function listCounts(grow) {
-  const done = grow >= 1 + SOFT * 0.5;
-  if (!D.gBirth) { D.gBirth = D.groups.map(() => []); for (let i = 0; i < D.N; i++) D.gBirth[D.grp[i]].push(D.birth[i]); D.gBirth.forEach((a) => a.sort((x, y) => x - y)); }
-  for (const r of groupBtns) {
-    let n = D.gcount[r.g];
-    if (!done) { const arr = D.gBirth[r.g]; let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= grow) lo = m + 1; else hi = m; } n = lo; }
-    if (n !== r.last) { r.last = n; r.ct.textContent = fmt(n); }
-  }
 }
 function hud(grow, a) {
   el.hud.style.opacity = String(a);
@@ -1043,7 +1034,6 @@ function frame(st, dt) {
   if (st.sel >= 0) fillCard(st.sel);
   showCard(st.card); showList(st.list);
   hud(st.grow, st.hud);
-  listCounts(st.grow);
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
 

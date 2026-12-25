@@ -126,6 +126,8 @@ def browser_checks(d):
                 check("b. a hub is on screen to tap", False, "no hub found in front")
             p.click("#bvGrow")
             p.wait_for_timeout(900)
+            grown = p.evaluate("[...document.querySelectorAll('.bv-g')].map(b => [b.title || b.querySelector('b').textContent, b.querySelector('em').textContent])")
+            check("b. while the picture grows the list keeps the real totals (never a 0 that reads as no data)", grown == rows and all(x[1] != "0" for x in grown), grown)
             st = p.evaluate("[__bv.state().mode, document.getElementById('bvHudN').textContent, document.getElementById('bvHudDate').textContent]")
             m = re.match(r"([\d,]+) / ([\d,]+) notes", st[1])
             check("b. Watch it grow: grow mode, the counter counts real notes up to the total", st[0] == "grow" and m and m.group(2) == f"{len(n):,}" and int(m.group(1).replace(",", "")) < len(n), st)
