@@ -2,7 +2,7 @@
 
 Built by `python -X utf8 research/flowbase/tools/build.py` from the lanes of the 2026-12-25 study. Do not edit by hand.
 
-**488 claims:** 8 proven, 152 likely, 205 ideas, 123 tested and false. 69 corrected by the skeptic.
+**488 claims:** 8 proven, 152 likely, 205 ideas, 123 tested and false. 70 corrected by the skeptic.
 
 How to read a grade: **proven** = held up on NQ on days it had not seen. **Likely** = strong public evidence, years of other markets, or our own measurement, but not a proven NQ edge. **Idea** = plausible, not shown. **False** = the sentence was tested and is wrong. Numbers from stocks, crypto or China teach method; they are never an NQ result. Effect sizes quoted from papers are order of magnitude until lane k-papers has checked them.
 
@@ -18,7 +18,7 @@ Luck check over the whole study: 610 tests run, 13 still stand at 5% after corre
 | Other markets | 31 | 0 | 5 | 16 | 10 | 4 |
 | Fills and costs | 33 | 0 | 8 | 23 | 2 | 3 |
 | Size and rules | 36 | 1 | 12 | 17 | 6 | 4 |
-| The mind | 64 | 0 | 30 | 20 | 14 | 2 |
+| The mind | 64 | 0 | 30 | 20 | 14 | 1 |
 | News | 10 | 0 | 4 | 2 | 4 | 0 |
 | The data | 30 | 0 | 23 | 7 | 0 | 4 |
 | The memory | 31 | 0 | 10 | 3 | 18 | 4 |
@@ -487,7 +487,7 @@ How an AI should read, decide and pass.
 | Every school of tape reading agrees: pick the level first, then read the flow | idea, known from outside | general | 5 schools, no audited results from any | Flow with no level is noise: no level, no trade |  | library-108, `research/discretion/d-flow/SOURCES.md` |
 | Footprint thresholds (300%, 3 stacked, 9 lots) are habits, not research | idea, known from outside | general | no published test found | Never tune around them |  | library-109, `research/discretion/d-flow/SOURCES.md` |
 | Writing the best case for both sides before the odds improves the score a little | idea, waits for data | general, n 600 | Brier better by 0.0011, p 0.065 | Make it a habit in the daily read; repeat before calling it proven |  | a-reader-07, `research/flowbase/a-reader/RESULT.md` |
-| When Claude is surest, it is right more often | idea, waits for data | NQ, n 32 | +0.44R at confidence 4 (32 trades) | Not planned beforehand: only a question for the next exam |  | library-103, `research/quant/x-blind/RESULT.md` |
+| When Claude is surest, it is right more often | idea, tested, dropped (corrected) | NQ, n 32 | +0.44R at confidence 4 (32 trades) | The next exam answered it: the boldest 20% of NQ calls were right 49% of the time (a-reader) |  | library-103, `research/quant/x-blind/RESULT.md` |
 | Claude's blind chart reading at 10:00 showed no edge on NQ | false, tested, dropped | NQ, n 207 | +0.13 R (95% -0.06 to +0.33), failed 2 of 6 checks; -0.15 R in 2025-26 | Claude's eye alone is no reason to trade | +$12 a trade overall, but a plain opening range made +$31 on the same days | k-ai-04, `research/quant/x-blind/RESULT.md` |
 | Claude can read an NQ chart better than a simple breakout rule | false, tested, dropped | NQ, n 207 | +0.13R vs +0.14R for the opening range; p 0.042 vs coin flip | Do not let Claude trade charts by eye | $12 a trade vs $31, 1 micro | library-101, `research/quant/x-blind/RESULT.md` |
 | Claude's chart reading held up in the recent market | false, tested, dropped | NQ, n 76 | -0.15R in 2025-26 | The recent market is the one we would trade | -$20 a trade | library-102, `research/quant/x-blind/RESULT.md` |
@@ -668,6 +668,7 @@ What was tested before, so it is not tested twice.
 | library-043 | effect: FX order book data -> FX: after a round number breaks 0.061% against 0.054% in 15 minutes; bounces about 3.4 points in 100 more often; source: research/orderflow/LITERATURE.md -> https://doi.org/10.1016/j.jimonfin.2004.12.002 | numbers read in the papers (k-papers) |
 | a-reader-14 | grade: A -> B | a checked fact about a file; A is kept for things proven on NQ out of sample |
 | a-reader-15 | grade: A -> B | a checked fact about a file; A is kept for things proven on NQ out of sample |
+| library-103 | status: waiting -> rejected; so_what: Not planned beforehand: only a question for the next exam -> The next exam answered it: the boldest 20% of NQ calls were right 49% of the time (a-reader) | a-reader, 60 boldest NQ calls: 49% right, -$30 a trade (-$86 to +$26) |
 
 ## Lanes in this build
 

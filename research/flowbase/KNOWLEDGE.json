@@ -10,8 +10,8 @@
   },
   "status": {
    "kept": 146,
-   "rejected": 145,
-   "waiting": 65,
+   "rejected": 146,
+   "waiting": 64,
    "known": 132
   },
   "lanes": {
@@ -29,7 +29,7 @@
    "library": 129,
    "m-futures": 24
   },
-  "corrected": 69,
+  "corrected": 70,
   "tests_run": 610,
   "tests_standing": 13,
   "tests_aside": 156
@@ -5195,21 +5195,6 @@
    "lane": "k-papers"
   },
   {
-   "id": "library-103",
-   "region": "mind",
-   "claim": "When Claude is surest, it is right more often",
-   "grade": "C",
-   "status": "waiting",
-   "market": "NQ",
-   "n": 32,
-   "effect": "+0.44R at confidence 4 (32 trades)",
-   "so_what": "Not planned beforehand: only a question for the next exam",
-   "money": null,
-   "source": "research/quant/x-blind/RESULT.md",
-   "asof": "2026-12-25",
-   "lane": "library"
-  },
-  {
    "id": "d-nqbook-25",
    "region": "levels",
    "claim": "Heavy one-minute buying with no price progress is too rare on one day to judge",
@@ -5776,6 +5761,26 @@
    "source": "research/flowbase/d-nqflow/RESULT.md",
    "asof": "2026-12-25",
    "lane": "d-nqflow"
+  },
+  {
+   "id": "library-103",
+   "region": "mind",
+   "claim": "When Claude is surest, it is right more often",
+   "grade": "C",
+   "status": "rejected",
+   "market": "NQ",
+   "n": 32,
+   "effect": "+0.44R at confidence 4 (32 trades)",
+   "so_what": "The next exam answered it: the boldest 20% of NQ calls were right 49% of the time (a-reader)",
+   "money": null,
+   "source": "research/quant/x-blind/RESULT.md",
+   "asof": "2026-12-25",
+   "lane": "library",
+   "before": {
+    "status": "waiting",
+    "so_what": "Not planned beforehand: only a question for the next exam"
+   },
+   "corrected": "a-reader, 60 boldest NQ calls: 49% right, -$30 a trade (-$86 to +$26)"
   },
   {
    "id": "library-113",
