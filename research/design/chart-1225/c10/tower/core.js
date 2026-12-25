@@ -116,7 +116,7 @@
       const last = five[five.length - 1]; let b = '';
       if (last && last.rec) { const s = Math.sign(last.b - last.s); let n = 0; for (let i = five.length - 1; i >= 0 && five[i].rec && Math.sign(five[i].b - five[i].s) === s; i--) n++; b = `${s > 0 ? 'Buyers' : 'Sellers'} led ${n === 1 ? 'the last 5 minutes' : `the last ${n} bars`}.`; }
       else if (last) { const s = Math.sign(last.c - last.o); let n = 0; for (let i = five.length - 1; i >= 0 && Math.sign(five[i].c - five[i].o) === s; i--) n++; b = s ? `${n === 1 ? 'The last bar' : `The last ${n} bars`} closed ${s > 0 ? 'up' : 'down'}.` : ''; }
-      const nw = this.news.find(x => T >= x[0] && T < x[0] + 900); const ag = f ? this.agree(f.px, T) : ''; return [a, nw ? '' : ag, !nw && (a + ag + b).length > 88 ? '' : nw ? `${nw[1]} came out at ${clock(nw[0])}.` : b];
+      const nw = this.news.find(x => T >= x[0] && T < x[0] + 900); const ag = f ? this.agree(f.px, T) : ''; return [a, nw ? '' : ag, !nw && (a + ag + b).length > 94 ? '' : nw ? `${nw[1]} came out at ${clock(nw[0])}.` : b];
     }
     sessionName(t) { return t < this.london ? 'Asia' : t < this.ny ? 'London' : t < this.close ? 'New York' : 'After the close'; }
   }
