@@ -356,7 +356,7 @@ export function createJarvis(opts) {
     const cid = cidOf(q);
     if (PRIVATE_C.test(cid || '')) { const p = await within(Con.ask(q), 8000); return p && p.text ? { ...norm(p, 'connect'), private: true } : null; }
     const go = [() => (Now && Now.match(q) ? Now.ask(q) : null), () => (cid ? Con.ask(q) : null), () => (A && A.match(q) && A.match(q) !== 'nav' ? A.ask(q) : null), () => (Biz && bizDeps && Biz.match(q) ? Biz.ask(q, bizDeps) : null)], src = ['now', 'connect', 'answers', 'biz'];
-    for (let i = 0; i < go.length; i++) { let r = null; try { r = await within(go[i](), 8000); } catch (_) { r = null; } if (r && r.text && !r.nodata) return norm(r, src[i]); }
+    for (let i = 0; i < go.length; i++) { let r = null; try { r = await within(go[i](), 8000); } catch (_) { r = null; } if (r && r.text && !r.nodata && kindOk(q, r, src[i])) return norm(r, src[i]); }
     return null;
   }
   async function makePacks(tools, assistant) {
@@ -435,7 +435,7 @@ export function createJarvis(opts) {
   // every exact answer, pages first (no AI, nothing sent)
   async function lookup(q) {
     const R = packs.find((p) => p.id === 'reach');
-    if (!PRIVATE_C.test(cidOf(q) || '')) { try { if (R && R.match(q)) { const r = await within(R.ask(q), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } } catch (_) { /* the others */ } }
+    if (!PRIVATE_C.test(cidOf(q) || '')) { try { if (R && R.match(q)) { const r = await within(R.ask(q), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } } catch (_) { /* the others */ } const k = await knows(q); if (k) return k; }
     return exact(q);
   }
   async function ask(text0, opt) {
@@ -482,7 +482,12 @@ export function createJarvis(opts) {
     if (why.reason === 'numbers') return norm({ text: why.error, intent: 'ai_down', smartError: why.error, links: r.links }, 'agent');
     return norm({ text: `${str(why.error, 160).replace(/[.]?$/, '.')} I cannot answer that one without the AI brain; your accounts, payouts and pages still work.`, intent: 'ai_down', smartError: why.error, links: r.links }, 'agent');
   }
-  const fits = (q, r) => { const R = extra && extra.reach, k = R && typeof R.fits === 'function' ? R.fits : null; try { return k ? k(q, r) !== false && fitsCard(q, r) : fitsCard(q, r); } catch (_) { return true; } };
+  const reachP = () => packs.find((p) => p.id === 'reach') || null;                  // the reach pack: its rules, know.js and the guard
+  const fits = (q, r) => { const R = reachP(), k = R && typeof R.fits === 'function' && r.src !== 'reach' && !r.private && !r.smart ? R.fits : null; try { return k ? k(q, r) === true && fitsCard(q, r) : fitsCard(q, r); } catch (_) { return true; } };
+  // know.js: is this the kind of thing he asked for (a date for "when", his account, his month)? A misfit is dropped, the next module tries; never on private replies
+  const kindOk = (q, r, src) => { const R = reachP(); if (!R || typeof R.fits !== 'function' || r.private || r.smart) return true; try { return R.fits(q, { ...r, intent: r.intent || r.intentId, src }) === true; } catch (_) { return true; } };
+  // know.js: the fact he means, however he words it (no key, no outside host)
+  async function knows(q) { const R = reachP(); if (!R || !R.know || isPrivate(q)) return null; try { const k = await within(R.know.ask(q), 12e3); return k && k.text ? norm(k, 'reach') : null; } catch (_) { return null; } }
   // he named a page: is what came back that page? (its name or the other names it goes by)
   function wrongPage(t, r) {
     const want = pageAsked(t), P = extra && extra.reach && Array.isArray(extra.reach.PAGES) ? extra.reach.PAGES : null; if (!want || !P || !/^(r_open|nav)$/.test(r.intentId || r.intent)) return '';
@@ -556,8 +561,10 @@ export function createJarvis(opts) {
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below
     try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; } } catch (_) { /* the order below answers */ }
+    if (!PRIVATE_C.test(cidOf(text) || '')) { const k = await knows(text); if (k) return k; }
+    let missed = false;
     // 0. where he stands (now.js): his own numbers and dates, before anything that would guess; null = the order below
-    try { if (Now && Now.match(text)) { const r = await within(Now.ask(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
+    try { if (Now && Now.match(text)) { const r = await within(Now.ask(text), 9000); if (r && r.text) { if (kindOk(text, r, 'now')) return norm(r, 'now'); missed = true; } } } catch (_) { /* the order below answers */ }
     // 0a. fix-it mode (Phase 3): "why aren't the Rapids trading?" runs the bot light's own checks: the cause, the fix, the $ at stake, a request
     //     Claude can pick up. When no check could run (the bot light did not load) the order below answers and this is the last line.
     try {
@@ -577,7 +584,7 @@ export function createJarvis(opts) {
     const conAsk = async () => {
       try {
         const r = await within(Con.ask(text), 12e3);
-        if (r && typeof r.text === 'string' && r.text) { if (!r.nodata) return norm(Object.assign({}, r, { private: !!r.private || PRIVATE_C.test(cid) }), 'connect'); if (!noData) noData = r; }
+        if (r && typeof r.text === 'string' && r.text) { if (!r.nodata) { if (PRIVATE_C.test(cid) || kindOk(text, r, 'connect')) return norm(Object.assign({}, r, { private: !!r.private || PRIVATE_C.test(cid) }), 'connect'); missed = true; } else if (!noData) noData = r; }
       } catch (_) { /* the order below answers */ }
       return null;
     };
@@ -603,14 +610,14 @@ export function createJarvis(opts) {
       const id = A ? A.match(text) : null;
       if (id) {
         const r = await within(A.ask(text), 15e3);
-        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (!r.nodata) return norm(Object.assign({ intentId: id }, r), 'answers'); else noData = r; }
+        if (r && typeof r.text === 'string' && r.text) { if (id === 'nav') navA = r; else if (r.nodata) noData = r; else if (kindOk(text, r, 'answers')) return norm(Object.assign({ intentId: id }, r), 'answers'); else missed = true; }
       }
     } catch (_) { /* biz.js and the brain answer */ }
     if (navA) return norm(navA, 'answers');            // "open X": the link to the current page (never a jump)
     await within(refresh(50e3), 4000);                   // the numbers the next two read: at most 50 s old (4 s at most)
     // 2. the business questions (biz.js): the real feeds, $ first, source + age
     try {
-      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) return norm(r, 'biz'); }
+      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) { if (kindOk(text, r, 'biz')) return norm(r, 'biz'); missed = true; } }
     } catch (_) { /* the brain answers */ }
     if (gone) return norm(gone, 'reach');                 // the page he named has no file right now, and nobody else had it: say that
     // 3. the brain (its rules over every feed, the assistant, the tools, smart mode with the owner's key)
@@ -626,12 +633,13 @@ export function createJarvis(opts) {
             if (s && s.text && (found || (Array.isArray(s.links) && s.links.length))) return norm(s, 'search');
           }
         }
-        if (r && typeof r.text === 'string' && r.text && !(noData && FALLBACK_INTENTS.indexOf(r.intent) >= 0)) return norm(r, 'brain');
+        if (r && typeof r.text === 'string' && r.text && !(noData && FALLBACK_INTENTS.indexOf(r.intent) >= 0)) { if (kindOk(text, r, 'brain')) return norm(r, 'brain'); missed = true; }
       } else if (A && !noData) {
         const s = await within(A.ask(text), 9000);
         if (s && s.text) return norm(s, 'search');
       }
     } catch (_) { /* the last line */ }
+    if (missed && !noData) return norm({ text: 'That is not in your files, so I will not guess.', intent: 'unknown' }, 'search');      // every answer here was about something else
     return noData ? norm(noData, noData.intent && /^c_/.test(noData.intent) ? 'connect' : 'answers') : fixLast ? norm(fixLast, 'fixit') : offline();
   }
   async function briefing() {
