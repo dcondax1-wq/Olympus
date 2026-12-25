@@ -5,6 +5,7 @@
  *   ROOM.mount(canvas, opts) -> room
  *     opts.still            one still picture per change, no loop (reduced motion does this by itself)
  *     opts.mini             only the machine (no room, no monitors), for a small canvas
+ *     opts.slice            a wide, short canvas (about 402x270): the machine in the middle, monitors at its sides, no floor
  *     opts.onTap(id|null)   a monitor was tapped (null = beside the front one). Without it a tap brings the monitor by itself
  *     opts.onReady()        the first picture is on the glass          opts.wake: false = skip the opening (it plays once per app open anyway)
  *   room.set('idle'|'listen'|'think'|'answer'|'speak'|'alert')        eased, any order, any time
@@ -14,6 +15,7 @@
  *     INK: red = pale ice, in front; green = a dim ice grid behind the glass; blue = violet. Draw 'lighter' on black. window.ROOM.ink has the helpers
  *   room.focus(id|null, visual?)   that monitor flies to him and unfolds; `visual` = jarvis/visuals.js shape, drawn by ROOM.paint (jarvis-screens.js).
  *     kind 'path' becomes the climb: glass steps from the start to the goal with the light on where he is
+ *     Without `visual` a monitor may bring its own (screens[].visual); null = its plain picture
  *   room.read(id|text|null) the monitor being read lights up; the room also hears window 'jarvis:step' { text, page }
  *   room.space({ top, bottom })    CSS px of the canvas kept free for the page's own words and field
  *   room.rect() -> { x, y, w, h }  where the front monitor is (or will be), in viewport px
@@ -236,8 +238,8 @@ const DUST = []; { let s = 9; const r = () => (s = s * 48271 % 2147483647) / 214
 const money = (v, unit) => { const a = Math.abs(v), s = a.toLocaleString('en-US', Number.isInteger(a) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (v < 0 && a ? '-' : '') + (unit === '$' ? '$' : '') + s + (unit === '%' ? '%' : ''); };
 
 function mount(cv, opts = {}) {
-  const MINI = !!opts.mini, RM = matchMedia('(prefers-reduced-motion:reduce)').matches, STILL = !!opts.still || RM;
-  let W = 0, HH = 0, cw = 402, ch = 874, maxD = Math.min(2, window.devicePixelRatio || 1), DPR = maxD, F = 693, PPX = .5, PPY = .33;
+  const SLICE = !!opts.slice, MINI = !!opts.mini, RM = matchMedia('(prefers-reduced-motion:reduce)').matches, STILL = !!opts.still || RM;
+  let W = 0, HH = 0, cw = 402, ch = 874, maxD = Math.min(SLICE ? 1.5 : 2, window.devicePixelRatio || 1), DPR = maxD, F = 693, PPX = .5, PPY = .33;
   let gl = null, P = {}, TX = {}, VA = {}, BF = {}, tex = null, mips = [], HF = null, lost = false, flat = false;
   let list = [], PAN = [], front = null, visual = null, reading = null, pad = null, safeB = 0, safeT = 0, dead = false;
   const eye = [0, 0, 0], PV = new Float32Array(16), VM = new Float32Array(16), PM = new Float32Array(16); let RX = [1, 0, 0], RY = [0, 1, 0], RZ = [0, 0, 1], NOM = null;
@@ -268,7 +270,7 @@ function mount(cv, opts = {}) {
   function basis(y, ey, dist, py) { const p = Math.atan2(ey - .4, dist) * .96, cy = Math.cos(y), sy = Math.sin(y), cq = Math.cos(p), sq = Math.sin(p); return { e: [dist * sy * cq, .4 + dist * sq, dist * cy * cq], Z: [sy * cq, sq, cy * cq], X: [cy, 0, -sy], Y: [-sq * sy, cq, -sq * cy], x: .5, y: py }; }
   const pyOf = (py) => (py + Math.min(safeT * .42, 28)) / 874;
   function camera() {
-    const n = .3, r = 40, asp = W / HH; let fpx = 693 * Math.min(cw / 402, ch / 874), py = pyOf(S.py); if (MINI) { fpx = .47 * Math.min(cw, ch) * S.dist / 1.38; py = .5; }
+    const n = .3, r = 40, asp = W / HH; let fpx = 693 * Math.min(cw / 402, ch / (cw > ch ? 720 : 874)), py = pyOf(S.py); if (MINI) { fpx = .47 * Math.min(cw, ch) * S.dist / 1.38; py = .5 - .4 * fpx / (S.dist * ch); } if (SLICE) { fpx = 693 * .92 * ch / 300; py = .5 - .4 * fpx / (S.dist * ch); }
     F = fpx * DPR; const f = fpx / (ch / 2), C = basis(S.yaw + S.drag, S.ey, S.dist, py); PPX = .5; PPY = py; eye[0] = C.e[0]; eye[1] = C.e[1]; eye[2] = C.e[2]; RX = C.X; RY = C.Y; RZ = C.Z; NOM = basis(-.05, 1.75, 7.35, pyOf(316));
     const T = (a) => -(a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]);
     VM.set([RX[0], RY[0], RZ[0], 0, RX[1], RY[1], RZ[1], 0, RX[2], RY[2], RZ[2], 0, T(RX), T(RY), T(RZ), 1]);
@@ -315,13 +317,13 @@ function mount(cv, opts = {}) {
       pp(p, fx, 1, .05, A); pp(p, fx, -1, .05, B); line(A[0], A[1], A[2], B[0], B[1], B[2], -.7, .55 * act, .55 * act, .005);
     });
     const fp = PAN.find((p) => p.fly > .5 && p.way === 'flat');
-    if (fp) { const k = ss(.5, 1, fp.fly) * S.ans, go = 1 - ss(.7, 1.1, S.draw); for (const u of [-.98, -.6, -.2, .2, .6, .98]) { pp(fp, u, 1, .01, B); let X = c[0] + u * .5 * core.s, Y = c[1] - .7 * core.s, Z = c[2], I = 0; const x0 = X, y0 = Y, z0 = Z; for (let i = 1; i <= 14; i++) { const q = i / 14, x = lerp(x0, B[0], q), y = lerp(y0, B[1], q * q * .4 + q * .6), z = lerp(z0, B[2], q), h = ((t * .9 + u * .3) % 1 + 1) % 1, k2 = (.045 + go * .5 * Math.exp(-((q - h) ** 2) * 50)) * k * q; line(X, Y, Z, x, y, z, -.3, I, k2, .004); X = x; Y = y; Z = z; I = k2; } } pp(fp, -.97, 1, .012, A); pp(fp, .97, 1, .012, B); line(A[0], A[1], A[2], B[0], B[1], B[2], -.6, .34 * k, .34 * k, .005); }
+    if (fp) { const k = ss(.6, 1, fp.unf) * S.ans, go = 1 - ss(.7, 1.1, S.draw); for (const u of [-.98, -.6, -.2, .2, .6, .98]) { pp(fp, u, 1, .01, B); let X = c[0] + u * .5 * core.s, Y = c[1] - .7 * core.s, Z = c[2], I = 0; const x0 = X, y0 = Y, z0 = Z; for (let i = 1; i <= 14; i++) { const q = i / 14, x = lerp(x0, B[0], q), y = lerp(y0, B[1], q * q * .4 + q * .6), z = lerp(z0, B[2], q), h = ((t * .9 + u * .3) % 1 + 1) % 1, k2 = (.045 + go * .5 * Math.exp(-((q - h) ** 2) * 50)) * k * q; line(X, Y, Z, x, y, z, -.3, I, k2, .004); X = x; Y = y; Z = z; I = k2; } } pp(fp, -.97, 1, .012, A); pp(fp, .97, 1, .012, B); line(A[0], A[1], A[2], B[0], B[1], B[2], -.6, .34 * k, .34 * k, .005); }
     if (S.fold > .03) {                                          // the climb: start to goal, the light on where he is
       const f = ss(.35, 1, S.fold), lt = S.lit, n = 54, dx = P1[0] - P0[0], dz = P1[2] - P0[2], dl = Math.hypot(dx, dz) || 1, nn = [-dz / dl, 0, dx / dl], dd = [dx / dl, 0, dz / dl];
       for (let i = 1; i <= n; i++) { const s0 = (i - 1) / n, s1 = i / n; cp(s0, A); cp(s1, B); const sh = ss(s0 * .7, s0 * .7 + .3, S.fold), up = .05; line(A[0], A[1] + up, A[2], B[0], B[1] + up, B[2], .55, .20 * sh, .20 * sh, .005); if (lt > s0) { const e = Math.min(1, (lt - s0) * n); for (let m = 0; m < 3; m++) B[m] = lerp(A[m], B[m], e); line(A[0], A[1] + up, A[2], B[0], B[1] + up, B[2], -.95, 1.15 * sh, 1.15 * sh, .012); } }
       for (let i = 0; i <= 27; i++) { const s = i / 27; cp(s, A); const on = s <= lt + .001 && lt > 0, sh = ss(s * .7, s * .7 + .3, S.fold), k = (on ? .34 : i % 3 === 0 ? .10 : .035) * sh; line(A[0], A[1] - TH - .02, A[2], A[0], FLY, A[2], on ? .1 : .6, k, k * .16, .004); }
       cp(0, A); cp(1, B); line(A[0], FLY + .005, A[2], B[0], FLY + .005, B[2], .3, .30 * f, .12 * f, .006);
-      cp(lt, A); const k = ss(.12, .45, S.fold) * S.lab; pt(A[0], A[1] + .06, A[2], 1.2, -.85, .70 * k, 1); pt(A[0], A[1] + .06, A[2], .38, -1, .9 * k, 1); line(A[0], A[1] + .06, A[2], A[0], A[1] + .06 + .92 * S.lab, A[2], -.8, .62 * k, .05 * k, .005);
+      cp(lt, A); const k = ss(.12, .45, S.fold) * S.lab; pt(A[0], A[1] + .06, A[2], 1.2, -.85, .70 * k, 1); pt(A[0], A[1] + .06, A[2], .38, -1, .9 * k, 1); if (under()) line(A[0], A[1] - TH, A[2], A[0], A[1] - TH - .30 * S.lab, A[2], -.8, .62 * k, .05 * k, .005); else line(A[0], A[1] + .06, A[2], A[0], A[1] + .06 + .92 * S.lab, A[2], -.8, .62 * k, .05 * k, .005);
       { let X = c[0], Y = c[1] - .55 * core.s, Z = c[2] + .1, I = 0; for (let i = 1; i <= 20; i++) { const q = i / 20, x = lerp(c[0], A[0], q * q * .5 + q * .5), y = lerp(c[1] - .55 * core.s, A[1] + .1, q), z = lerp(c[2] + .1, A[2], q), p = (t * .42) % 1, k2 = (.09 + .30 * Math.exp(-((q - p) ** 2) * 60)) * S.lab; line(X, Y, Z, x, y, z, .2, I, k2, .004); X = x; Y = y; Z = z; I = k2; } }   // JARVIS holds the light on it
       cp(1, A); const g = ss(.75, 1, S.fold), gy = A[1] + .05;
       for (const [r, q, h, seg] of [[.40, .85, 1.45, 64], [.455, .22, .7, 64], [.30, .12, .3, 64]]) for (let i = 0; i < seg * g; i++) { const a = i / seg * 6.2832 + 1.57, b = (i + 1) / seg * 6.2832 + 1.57, at = (an, o) => { const x = Math.cos(an) * r; o[0] = A[0] + nn[0] * x; o[1] = gy + Math.sin(an) * r; o[2] = A[2] + nn[2] * x; return o; }; at(a, B); at(b, D); const e = q * (.8 + .2 * Math.sin(t * .8 + a)); line(B[0], B[1], B[2], D[0], D[1], D[2], h, e, e, .007); }
@@ -356,7 +358,7 @@ function mount(cv, opts = {}) {
     spr('yaw', Math.sin(S.t * .21) * .062 + Math.sin(S.t * .083 + 1) * .022 + lead + (fr ? -.05 : 0), 1.4, dt);
     if (!S.dragging) { S.held += dt; S.dv *= Math.exp(-2.4 * dt); S.drag = cl(S.drag + S.dv * dt, -1.02, 1.02); if (fr || !quiet || S.held > 5) S.drag *= Math.exp(-(fr ? 3 : 1.1) * dt); }
     // the machine: in the middle; beside the climb; behind the top of the front monitor
-    let tx = 0, ty = 0, tz = 0, ts = .90; if (s === 'listen' && !fr) { ts = .96; tz = .35; }
+    let tx = 0, ty = 0, tz = 0, ts = .90; if (s === 'listen' && !fr) { ts = MINI ? .70 : SLICE ? .78 : .94; tz = MINI || SLICE ? 0 : .28; }
     if (fr && !MINI && NOM) { const L = place(); if (path) { const q = unproj(NOM, cw * .5 - Math.min(cw * .155, 90), L.top + Math.min(140, L.av * .27), 8.35); tx = q[0]; ty = q[1]; tz = q[2]; ts = .52 * Math.min(1, L.av / 430); } else { const r = cl((L.y - L.top) * .5, 34, 104), q = unproj(NOM, cw * .5, L.y - r * .86, 8.2); tx = q[0]; ty = q[1]; tz = q[2]; ts = r / (F / DPR / 8.2) / 1.34; } }
     if (!S.set) { S.set = 1; S.cx = tx; S.cy = ty; S.cz = tz; S.cs = ts; }
     spr('cx', tx, 2.9, dt); spr('cy', ty, 2.9, dt); spr('cz', tz, 2.9, dt); spr('cs', ts, 2.9, dt);
@@ -390,7 +392,7 @@ function mount(cv, opts = {}) {
     for (const q of o) {
       let vis = q.on; if (q.way === 'path' && S.fp === q.id) vis *= 1 - ss(.02, .09, S.fold); if (vis < .01 || !q.tex) continue; pp(q, 0, 0, 0, A); const d = depth(A[0], A[1], A[2]); if (d < .5) continue; const fl = q.way === 'flat', own = front === q.id && fl && q.fly > .5 && TX.front, bl = Math.log2(1 + blurAt(d) * 1.5) * (1 - q.fly) + (MIR ? 1.6 : 0), g = lerp(S.wall * .80 + .08 + .35 * q.rd, 1, q.fly) * lerp(1.7, 1, ss(.1, 1, q.on));
       gl.uniform4f(p.u('uA'), q.th, q.y, q.hw, q.hh); gl.uniform4f(p.u('uB'), RW, q.tl, q.fly, vis); gl.uniform3fv(p.u('uF0'), q.f.o); gl.uniform3fv(p.u('uF1'), q.f.x); gl.uniform3fv(p.u('uF2'), q.f.y);
-      gl.uniform2f(p.u('uFo'), fl ? 2.95 * ss(.02, .45, q.fly) * (1 - ss(0, 1, q.unf)) : 0, (fl && !own ? 1 - ss(.05, .5, q.fly) : 1) * ss(.25, 1, q.on)); gl.uniform4f(p.u('uL'), g, q.rd * (1 - S.ans), q.sx, bl); bindT(p, 'uX', own ? TX.front : q.tex, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 130);
+      gl.uniform2f(p.u('uFo'), fl ? 2.95 * ss(.02, .45, q.fly) * (1 - ss(0, 1, q.unf)) : 0, (fl ? (own ? ss(.35, .95, q.unf) : 1 - ss(.02, .22, q.fly)) : 1) * ss(.25, 1, q.on)); gl.uniform4f(p.u('uL'), g, q.rd * (1 - S.ans), q.sx, bl); bindT(p, 'uX', own ? TX.front : q.tex, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 130);
     }
   }
   const off = (i) => { gl.bindBuffer(gl.ARRAY_BUFFER, BF.bd); for (let l = 0; l < 4; l++) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 64, i * 64 + l * 16); };
@@ -417,10 +419,12 @@ function mount(cv, opts = {}) {
   // words on the climb: small sheets of text laid on the finished picture, sharp and never bent
   const words = new Map();
   function word(a, b, al) { const key = `${a}|${b}|${al}`; let x = words.get(key); if (x) return x; const z = 19, y2 = 15, c = sheet(8, 8), g0 = c.getContext('2d'); g0.font = `600 ${z}px ${FONT}`; let w = g0.measureText(a).width; g0.font = `500 ${y2}px ${FONT}`; w = Math.ceil(Math.max(w, b ? g0.measureText(b).width : 0)) + 24; const h = b ? 54 : 34; c.width = w * maxD; c.height = h * maxD; const g = c.getContext('2d'); g.scale(maxD, maxD); g.textAlign = al; g.textBaseline = 'alphabetic'; const X = al === 'left' ? 12 : al === 'right' ? w - 12 : w / 2; g.shadowColor = '#000'; g.shadowBlur = 10 * maxD; for (let i = 0; i < 2; i++) { g.fillStyle = '#fff'; g.font = `600 ${z}px ${FONT}`; g.fillText(a, X, 23); if (b) { g.fillStyle = '#c3cae6'; g.font = `500 ${y2}px ${FONT}`; g.fillText(b, X, 43); } } if (words.size > 24) { for (const v of words.values()) if (v.t) gl.deleteTexture(v.t); words.clear(); } x = { w, h, c, t: gl ? texOf(c, { one: true, top: true, pm: true }) : null }; words.set(key, x); return x; }
+  const under = () => pathOf() > .08;   // past the first steps his number hangs below them: above, it would lie on the machine or on the goal
   function labels(put) {
     if (S.fold < .05 || !S.path) return; const d = S.path, u = (visual && visual.unit) || S.unit || '$', f = S.ans * ss(.5, 1, S.fold); S.unit = u;
     cp(1, A); let q = project(A[0], A[1] + .52, A[2]); const why = visual && /payout/i.test(visual.title || '') ? 'first payout' : 'to pass'; let x = word(money(d.goal, u), why, 'right'); put(x, Math.min(cw - 4 - x.w, q[0] + 52 - x.w), q[1] - x.h - 4, ss(.8, 1, S.fold) * f);
-    cp(S.lit, A); q = project(A[0], A[1] + .98, A[2]); x = word(`${money(d.now, u)} now`, '', 'center'); put(x, cl(q[0] - x.w / 2, 4, cw - x.w - 4), q[1] - x.h + 2, S.lab * f);
+    cp(S.lit, A); q = project(A[0], A[1] + .98, A[2]); if (under()) { x = word(`${money(d.now, u)} now`, '', 'left'); cp(0, A); const a = project(A[0], A[1] - TH, A[2]); cp(1, A); const b = project(A[0], A[1] - TH, A[2]); cp(S.lit, A); q = project(A[0], A[1] - TH, A[2]); const X = Math.min(q[0] - 2, cw - x.w - 4); put(x, X, q[1] + 4 + (q[0] - 2 - X) * Math.max(0, (a[1] - b[1]) / Math.max(1, b[0] - a[0])), S.lab * f); }
+    else { x = word(`${money(d.now, u)} now`, '', 'center'); put(x, cl(q[0] - x.w / 2, 4, cw - x.w - 4), q[1] - x.h + 2, S.lab * f); }
     cp(0, A); q = project(A[0], A[1] - TH, A[2]); x = word(d.now < d.start ? `start ${money(d.start, u)}` : money(d.start, u), d.floor != null ? `floor ${money(d.floor, u)}` : '', 'left'); put(x, cl(q[0] - 26, 4, cw - x.w), q[1] + 2, ss(.4, .8, S.fold) * f * .95);
   }
   function drawWords() { const p = P.tx; let on = false; labels((x, X, Y, a) => { if (a < .01) return; if (!on) { on = true; gl.useProgram(p); gl.bindVertexArray(VA.em); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } X = Math.round(X * DPR) / DPR; Y = Math.round(Y * DPR) / DPR; gl.uniform4f(p.u('uR'), X / cw * 2 - 1, 1 - Y / ch * 2, x.w / cw * 2, x.h / ch * 2); gl.uniform1f(p.u('a'), a); bindT(p, 't', x.t, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); if (on) gl.disable(gl.BLEND); }
@@ -434,7 +438,7 @@ function mount(cv, opts = {}) {
     lights(); gl.bindBuffer(gl.ARRAY_BUFFER, BF.ln); gl.bufferSubData(gl.ARRAY_BUFFER, 0, LN, 0, ln * LS); gl.bindBuffer(gl.ARRAY_BUFFER, BF.pt); gl.bufferSubData(gl.ARRAY_BUFFER, 0, PTA, 0, pn * 8);
     gl.bindFramebuffer(gl.FRAMEBUFFER, tex.f); gl.viewport(0, 0, W, HH); gl.disable(gl.BLEND); MIR = 0; let p = use(P.bg); const bc = project(...core.c); gl.uniform2f(p.u('uBc'), bc[0] / cw, 1 - bc[1] / ch); gl.uniform4f(p.u('uGl'), (1 + .5 * S.think + .4 * VW[0] + .4 * S.al) * lerp(1, .55, S.ans), MINI ? 0 : .35 + .65 * S.wall, 0, 0); gl.bindVertexArray(VA.em); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (!MINI) { MIR = 1; seg(0, lA); panels(0); seg(lA, lB); machine(); panels(1); fins(); strokes(); MIR = 0; p = use(P.fl); gl.uniform3fv(p.u('uC'), core.c); gl.uniform2f(p.u('uGl'), (1 - S.ans) * (1 + .5 * S.think), 1); gl.bindVertexArray(VA.em); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    if (!MINI && !SLICE) { MIR = 1; seg(0, lA); panels(0); seg(lA, lB); machine(); panels(1); fins(); strokes(); MIR = 0; p = use(P.fl); gl.uniform3fv(p.u('uC'), core.c); gl.uniform2f(p.u('uGl'), (1 - S.ans) * (1 + .5 * S.think), 1); gl.bindVertexArray(VA.em); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     seg(0, lA); panels(0); seg(lA, lB); machine(); if (PAN.some((q) => q.fly > .25 && q.way === 'flat')) { strokes(); panels(1); fins(); } else { panels(1); fins(); strokes(); }
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); let src = tex; gl.bindVertexArray(VA.em); gl.useProgram(P.dn);    // bloom and the film curve
     mips.forEach((m, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.w, m.h); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(P.dn.u('h'), .5 / m.w, .5 / m.h); gl.uniform1f(P.dn.u('th'), i ? 0 : .62); gl.drawArrays(gl.TRIANGLES, 0, 3); src = m; });
@@ -457,7 +461,7 @@ function mount(cv, opts = {}) {
   }
   const later = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { if (dead) return; if (flat || STILL || !raf) settle(); }); };
   const settle = () => { S.boot = Math.max(S.boot, 9); size0(); for (let i = 0; i < 420; i++) step(1 / 60); for (const p of PAN) p.on = 1; draw(); };
-  const size0 = () => { cw = cv.clientWidth || cw; ch = cv.clientHeight || ch; if (!NOM) NOM = basis(-.05, 1.75, 7.35, pyOf(316)); F = 693 * Math.min(cw / 402, ch / 874) * DPR; };
+  const size0 = () => { cw = cv.clientWidth || cw; ch = cv.clientHeight || ch; if (!NOM) NOM = basis(-.05, 1.75, 7.35, pyOf(316)); F = 693 * Math.min(cw / 402, ch / (cw > ch ? 720 : 874)) * DPR; };
   let told = false; const ready = () => { if (told) return; told = true; setTimeout(() => { if (opts.onReady) opts.onReady(); }, 0); };
 
   // ---------------------------------------------------------------- run
@@ -506,18 +510,18 @@ function mount(cv, opts = {}) {
       PAN = list.map((scr, i) => { const [th, y, hw, hh, tl] = SLOTS[i], sig = (() => { try { return JSON.stringify(scr.data); } catch (_) { return Math.random(); } })(), was = old.find((p) => p.id === scr.id); if (was && was.i === i) { if (was.sig !== sig || was.scr.draw !== scr.draw) { was.dirty = true; was.ver += 1; } was.sig = sig; was.scr = { ...scr }; return was; } return { id: scr.id, scr: { ...scr }, i, th, y, w0: hw, h0: hh, hw, hh, tl, fly: was ? was.fly : 0, fv: was ? was.fv : 0, unf: was ? was.unf : 0, way: 'flat', f: { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0] }, rd: 0, ra: 0, sx: -9, on: 0, born: woke ? S.boot - .02 : Math.max(S.boot, .28) + .10 * n++, dirty: true, ver: 0, sig, tex: null }; });
       if (gl && !lost) for (const p of old) if (!PAN.includes(p) && p.tex) gl.deleteTexture(p.tex); if (front && !reg(front)) room.focus(null); if (STILL || flat) later();
     },
-    focus(id, v) { const p = id ? reg(id) : null, nv = p && v && v.kind ? v : null, k = nv ? JSON.stringify(nv) : ''; if ((p ? p.id : null) === front && k === vkey) return; if (front !== (p ? p.id : null) || k !== vkey) S.draw = 0; front = p ? p.id : null; visual = nv; vkey = k; if (p) reading = null; if (STILL || flat) later(); },
+    focus(id, v) { const p = id ? reg(id) : null, nv = p && v && v.kind ? v : p && v === undefined && p.scr.visual ? p.scr.visual : null, k = nv ? JSON.stringify(nv) : ''; if ((p ? p.id : null) === front && k === vkey) return; if (front !== (p ? p.id : null) || k !== vkey) S.draw = 0; front = p ? p.id : null; visual = nv; vkey = k; if (p) reading = null; if (STILL || flat) later(); },
     read(x) { if (!x) { reading = null; return; } const s = String(x), p = reg(s) || PAN.find((q) => q.scr.reads instanceof RegExp && q.scr.reads.test(s)) || PAN.find((q) => s.toLowerCase().includes(q.scr.name.toLowerCase())); if (!p || p.id === reading) return; const w = reg(reading); if (w) w.was = true; reading = p.id; p.ra = 0; },
     space(p) { pad = { ...(pad || {}), ...(p || {}) }; if (STILL || flat) later(); },
     rect() { const b = cv.getBoundingClientRect(); cw = cv.clientWidth || cw; ch = cv.clientHeight || ch; const L = place(); return isPath() && !flat ? { x: b.left + 14, y: b.top + L.top, w: cw - 28, h: L.av } : { x: b.left + L.x, y: b.top + L.y, w: L.w, h: L.h }; },
     stop() { want = false; halt(); }, start() { want = true; if (STILL || flat) later(); else go(); },
     destroy() { dead = true; halt(); removeEventListener('resize', fit); removeEventListener('jarvis:step', onStep); document.removeEventListener('visibilitychange', vis); if (io) io.disconnect(); if (ro) ro.disconnect(); for (const k in L0) cv.removeEventListener(k, L0[k]); probe.remove(); if (over) over.remove(); const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     /* tests and stills: run the room forward by so many seconds at 60 steps a second and draw once */
-    run(sec) { halt(); size0(); for (let i = 0, n = Math.round(sec * 60); i < n; i++) step(1 / 60); draw(); draw(); },
-    get lost() { return lost; }, get state() { return S.s; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get stats() { return { ms: Math.round(em * 10) / 10, dpr: DPR, frames, running: on, flat, lines: ln, at: PAN.map((p) => ({ id: p.id, on: p.on, fly: p.fly, rd: p.rd })) }; },
+    run(sec) { halt(); size0(); for (let i = 0, n = Math.round(sec * 60); i < n; i++) step(1 / 60); draw(); for (let i = 0; i < 10 && PAN.some((p) => p.dirty); i++) draw(); draw(); },
+    get slice() { return SLICE; }, get frames() { return frames; }, get lost() { return lost; }, get state() { return S.s; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get stats() { return { ms: Math.round(em * 10) / 10, dpr: DPR, frames, running: on, flat, lines: ln, at: PAN.map((p) => ({ id: p.id, on: p.on, fly: p.fly, rd: p.rd })) }; },
     where(id) { const p = reg(id); if (!p) return null; const b = cv.getBoundingClientRect(), q = project(...pp(p, 0, 0, 0, [0, 0, 0])); return { x: b.left + q[0], y: b.top + q[1] }; },
   };
-  let woke = opts.wake === false || MINI; try { if (sessionStorage.getItem('room.woke')) woke = true; else if (!MINI) sessionStorage.setItem('room.woke', '1'); } catch (_) { /* private mode: it wakes every time */ } if (woke) { S.boot = 1.2; S.k = .6; }
+  let woke = opts.wake === false || MINI; try { if (sessionStorage.getItem('room.woke')) woke = true; else if (!MINI && opts.wake !== false) sessionStorage.setItem('room.woke', '1'); } catch (_) { /* private mode: it wakes every time */ } if (woke) { S.boot = 1.2; S.k = .6; }
   S.draw = 0;
   if (!opts.flat) try { gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (gl) boot(); } catch (e) { console.warn('room:', e && e.message); gl = null; }
   if (!gl) plain(); else {
