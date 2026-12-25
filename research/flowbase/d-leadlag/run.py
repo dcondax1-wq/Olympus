@@ -22,6 +22,6 @@ def full(w):
         sp.check_call(PY+[H+'/build.py',f,f'{w}/b_{k}/b.npz']); sp.check_call(PY+[H+'/prep.py',f'{w}/b_{k}/b.npz',f'{w}/b_{k}'])
     e,m,so=f'{w}/b_es',f'{w}/b_mnq',f'{w}/b_es/book.so'
     jobs=[sp.Popen([sys.executable,H+'/bars.py',H+'/bars.json'])]   # independent, so side by side
-    for c in (['clock.py',e+'/b.npz',m+'/b.npz',H+'/clock.json'],['lag.py',e,m,so,H+'/lag.json'],['jump.py',e,m,so,H+'/jump.json'],['events.py',e,m,H+'/events.json']): jobs.append(sp.Popen(PY+[H+'/'+c[0]]+c[1:]))
+    for c in (['clock.py',e+'/b.npz',m+'/b.npz',H+'/clock.json'],['lag.py',e,m,so,H+'/lag.json'],['jump.py',e,m,so,H+'/jump.json'],['events.py',e,m,H+'/events.json'],['robust.py',e,m,so,H+'/robust.json']): jobs.append(sp.Popen(PY+[H+'/'+c[0]]+c[1:]))
     assert not any([j.wait() for j in jobs])
 if __name__=='__main__': smoke() if '--smoke' in sys.argv else full(sys.argv[1])

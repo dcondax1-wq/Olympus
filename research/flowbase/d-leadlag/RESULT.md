@@ -3,7 +3,7 @@
 **In plain words.** ES and MNQ move as one market. On the one real day we have (Mon 2026-11-09), 78% of a joint move happened within one
 thousandth of a second in both markets and 93% within a hundredth. Neither is a real leader: inside that thousandth ES was first 57% of the time,
 MNQ 43%; over a full second it is 50/50. After an ordinary ES jump (2 ticks), the part of the MNQ move still to come was worth about **$0.48 a micro**, and all but 2 cents of it
-was gone after 0.1 second. A round trip costs $1.90 plus about $0.87 of spread. Only the rare big jumps (4 ticks, 258 that day) reached $2.79: break-even, and only with zero delay. All 24 timed versions lost $2.30 to $8 a trade. On 5-minute and
+was gone after 0.1 second. A round trip costs $1.90 plus about $0.87 of spread. Only the rare big jumps (4 ticks, 258 that day) reached $2.79: break-even, and only with zero delay. All 24 timed versions lost money, $2.30 to $8 a trade on average. On 5-minute and
 1-minute bars (2025-04 to 2026-12) none of 11 tests passed. **Meaning: drop "ES leads NQ" as an entry or a filter at any speed we can reach.**
 
 One day describes how the machine works. It does not prove an edge, and here it does not need to: there is nothing left to trade.
@@ -47,8 +47,12 @@ The open and close look like the rest of the day. The night leans most to ES, bu
 | 1 s | -2.96 / -3.25 / -3.82 | -2.99 / -2.96 / -7.99 |
 | 5 s | -3.06 / -3.22 / -3.77 | -3.12 / -3.82 / -7.06 |
 
-With the repo's extra tick per fill, each is $1 worse. After 60 s the move had partly come back (-$0.85 before costs, p about 0.02 to 0.04):
-one day only, not a finding.
+With the repo's extra tick per fill, each is $1 worse. **Stricter count** (no overlapping trades, error bars by 30-minute block, `robust.json`): all 24 still
+average a loss, -$1.47 to -$9.39. The 1 s holds are clear losses. The 60 s holds have only 306 and 76 separate trades, so their ranges include zero:
+there the honest answer is "no sign of an edge", not "proven loss". The first count also hinted that the move fades after 60 s; that vanished, so ignore it.
+
+**On trade prices instead of quotes** the two look slower: 34% of the joint move within 1 ms, 80% within 0.1 s, ES first 71% within 1 ms but 37% within 1 s.
+Last-trade prices jump between bid and ask and go stale between trades, so quotes are the better clock. The fast answer above is about quotes.
 
 **The "NQ still owes a move" gap** (beta x ES minus MNQ over 1 s or 5 s; 8 cells, fitted on odd half hours, judged on even ones): explains
 0.01% of the next move at best, sometimes less than nothing; no p below 0.15. Seven of 8 cells lose; the last is +$0.64 with a range of -$5.67 to +$9.14.
@@ -71,8 +75,12 @@ one day only, not a finding.
 - **The one to be careful with:** after a big ES bar in the first hour, NQ went on in that direction, positive in all four periods. It still fails:
   p 0.018 against the 0.0045 needed for 11 tests, a typical (median) trade makes $10, 53% win, 62% of the profit came from one month, and 2025 (the largest
   slice) made $1.16. The same rule on NQ's own big bars, 2021-26 (n 279, checked afterwards, so test 12), makes nothing (-$0.07).
-  It needs the PC's ES history for 2021-25. Until then it is an idea, not a rule.
-- **The night:** ES -> NQ was visible in 2025 (p 0.005) and 2026 H1 (p 0.015), then turned negative in both later periods. It never paid the costs.
+  Without the weeks after 2026-10-16 (NQ file changes to MNQ bars, ES has a hole) it shrinks to
+  +$11.09, p 0.20 (n 86). It needs the PC's ES history for 2021-25. Until then it is a weak idea, not a rule.
+- **The night:** ES -> NQ was visible in 2025 (p 0.005) and 2026 H1 (p 0.015), then turned negative in both later periods. Up to 2026-10-16 taken together it is
+  statistically visible (p 0.0003) but still loses $1.94 a trade after costs. It never paid.
+- No other test changes its verdict when the weeks after 2026-10-16 are left out (`ALL_TO_OCT16` in `bars.json`). The 5-minute "no lag" itself was
+  already known (`research/foundry/s-leadlag`); the 1 and 2 minute, big-bar and night readings are new.
 - The 1-minute test could have seen a catch-up of about 4.4% of the gap (80% power), so a useful lag there is ruled out, a tiny one is not.
 - No ES 1-minute history exists in the repo, so ES 1m against NQ 1m over months is still untested. Part 1 says the lag is far shorter than a minute.
 
@@ -92,7 +100,7 @@ print of an event is at our best bid or ask 99.997% (ES) and 99.95% (MNQ) of the
 Changes from PREREG.md: (1) Hayashi-Yoshida was run as planned (`lag.json`) but is not the headline, because it failed the control above; `jump.py` was
 added after that was seen; (2) test 12 was added afterwards; (3) capture time repeated: 57% ES first within 1 ms, the same answer, but MNQ's feed
 is slower in busy moments (slowest 1%: 2.3 ms against 0.65 ms for ES), which blurs the microseconds.
-**Tests: 43 planned (24 + 8 + 11) + 1 afterwards = 44.** Raw p values: `tests.csv`.
+**Tests: 43 planned (24 + 8 + 11) + 1 afterwards = 44, plus 36 stricter repeats of the same tests (24 + 12).** Raw p values of all 80: `tests.csv`.
 
 Rerun: `python run.py --smoke` (seconds, no download: finds a planted 300 us lag in both directions) or `python run.py <temp folder>` (everything).
 Only statistics are committed; raw records and rebuilt books stayed in the temp folder (license).
