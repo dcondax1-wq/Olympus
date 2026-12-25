@@ -31,7 +31,8 @@ void trade(int64_t p,double q,int64_t ms,bool sell){
   if(sell){m.sell+=v;m.ns++;B[k-kb]+=v;if(v>=10)m.v1s+=v;if(v>=50)m.v2s+=v;}else{m.buy+=v;m.nb++;A[k-kb]+=v;if(v>=10)m.v1b+=v;if(v>=50)m.v2b+=v;}
 }
 static double num(const char*&c){double x=0;while(*c>='0'&&*c<='9')x=x*10+(*c++-'0');if(*c=='.'){c++;double f=.1;while(*c>='0'&&*c<='9'){x+=(*c++-'0')*f;f*=.1;}}return x;}
-void line(const char*c){ if(*c<'0'||*c>'9')return; while(*c!=',')c++;c++; double p=num(c);c++;double q=num(c);c++;
+int64_t last=-1;long long ndup=0;   // some source files repeat rows (2022-09-12/13): a trade id already seen is skipped
+void line(const char*c){ if(*c<'0'||*c>'9')return; int64_t id=0;while(*c!=',')id=id*10+(*c++-'0');c++; if(id<=last){ndup++;return;}last=id; double p=num(c);c++;double q=num(c);c++;
   while(*c!=',')c++;c++;while(*c!=',')c++;c++; int64_t t=0;while(*c>='0'&&*c<='9')t=t*10+(*c++-'0');c++; if(t>100000000000000LL)t/=1000;
   trade(llround(p*100),q,t,*c=='t'||*c=='T'); }
 int main(int ac,char**av){
@@ -49,4 +50,4 @@ int main(int ac,char**av){
   fseek(z,-70000,SEEK_END);std::vector<unsigned char> tl(70000);if(ftell(z)<0)return 5;size_t g=fread(tl.data(),1,70000,z);uint32_t c2=0;bool ok=false;
   for(size_t i=0;i+46<g;i++)if(!memcmp(&tl[i],"PK\1\2",4)){memcpy(&c2,&tl[i+16],4);ok=true;}
   if(!ok||c2!=crc){fprintf(stderr,"crc mismatch\n");return 6;}
-  fclose(fm);fclose(ff);printf("%s rows %lld ok\n",av[1],N);return 0;}
+  fclose(fm);fclose(ff);printf("%s rows %lld repeated %lld ok\n",av[1],N,ndup);return 0;}

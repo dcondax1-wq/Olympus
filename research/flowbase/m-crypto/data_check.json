@@ -1,16 +1,16 @@
 {
  "BTCUSDT": {
-  "months": 29,
-  "minutes": 712807,
-  "ohlc_equal_pct": 93.884,
-  "volume_equal_pct": 97.255,
-  "within_1_scaled_tick_and_2pct_volume_pct": 98.738,
-  "volume_total_ratio": 0.999972,
+  "months": 83,
+  "minutes": 2080459,
+  "ohlc_equal_pct": 93.229,
+  "volume_equal_pct": 96.007,
+  "within_1_scaled_tick_and_2pct_volume_pct": 99.025,
+  "volume_total_ratio": 1.003381,
   "price_error_ticks_p99_p999": [
-   1.22,
-   5.62
+   0.67,
+   4.0
   ],
-  "months_under_99.9": 26,
+  "months_under_99.9": 80,
   "share_10lot_50lot_by_year": {
    "2020": [
     0.62,
@@ -21,23 +21,39 @@
     0.07
    ],
    "2022": [
-    0.37,
-    0.1
+    0.4,
+    0.11
+   ],
+   "2023": [
+    0.54,
+    0.18
+   ],
+   "2024": [
+    0.46,
+    0.15
+   ],
+   "2025": [
+    0.58,
+    0.24
+   ],
+   "2026": [
+    0.62,
+    0.26
    ]
   }
  },
  "ETHUSDT": {
-  "months": 30,
-  "minutes": 755696,
-  "ohlc_equal_pct": 95.892,
-  "volume_equal_pct": 97.568,
-  "within_1_scaled_tick_and_2pct_volume_pct": 98.842,
-  "volume_total_ratio": 0.999999,
+  "months": 83,
+  "minutes": 2097603,
+  "ohlc_equal_pct": 94.453,
+  "volume_equal_pct": 96.406,
+  "within_1_scaled_tick_and_2pct_volume_pct": 99.065,
+  "volume_total_ratio": 1.006858,
   "price_error_ticks_p99_p999": [
-   1.11,
-   5.43
+   0.8,
+   4.0
   ],
-  "months_under_99.9": 27,
+  "months_under_99.9": 80,
   "share_10lot_50lot_by_year": {
    "2020": [
     0.81,
@@ -48,8 +64,24 @@
     0.08
    ],
    "2022": [
-    0.44,
+    0.4,
+    0.11
+   ],
+   "2023": [
+    0.6,
+    0.21
+   ],
+   "2024": [
+    0.48,
+    0.15
+   ],
+   "2025": [
+    0.45,
     0.13
+   ],
+   "2026": [
+    0.59,
+    0.22
    ]
   }
  }

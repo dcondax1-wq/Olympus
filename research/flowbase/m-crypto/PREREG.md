@@ -64,3 +64,13 @@ one extra sensitivity each with the >= 50-lot columns (v2b - v2s), reported, nev
 The 99.9% gate FAILED as worded: 94-96% of minutes have all four prices equal to Binance's klines (98.7% within 1 scaled tick and 2% of volume; total
 volume ratio 0.99997 to 1.00000). Cause, checked on raw rows: trades stamped up to about 65 ms before a minute ends are counted by Binance's kline in the next
 minute. The trade files have no time disorder and no missing volume. We keep the trade's own timestamp (the stricter choice). Decision: go on, no rule or loader change.
+
+## Addendum C: controls added AFTER seeing the main table (post-hoc, can only lower a claim, never raise a class)
+S10, D04 and D08 passed every registered check. Before anyone believes it, for every rule (main parameter, all sessions):
+1. **Price twin**: is it the flow, or only the price move that comes with it? For each trade take the 5 closest look-alikes by PRICE ONLY among the same coin and
+   session, other days within +-45 calendar days, minutes within +-30 of the signal, both directions allowed. Closeness = signed 1, 5 and 30-minute move, move since the
+   session open and place in the day's range, each divided by its spread in the pool. Same stop distance, target and exit. Flow's added value = rule's gross R minus twins' mean gross R, clustered by date.
+   A rule whose added value is not above zero (one-sided p < 0.05, US and replication pooled) is "price, not flow".
+2. **One minute late**: same stop price, entry one minute later.
+3. **Three eras**: 2020-22, 2023-24, 2025-26.
+Data repair logged here: Binance's files for 2022-09-12/13 repeat rows (BTC x2, ETH x4); repeated trade ids are now skipped and 2022 was rerun before the main table.
