@@ -1,5 +1,6 @@
 """Builds data.js for the glass chart (look A) from the repo's recorded files. Nothing is made up:
 bars   data/NQ_1m.csv (one-minute, CME futures); checked against data/NQ_5m.csv
+       after 2026-10-16 the bars are the PC's MNQ chart: volume is MNQ contracts (data/SEAMS.md); the bought / sold cells are NQ
 cells  tools/web_public/nq/of_strip.json (bought / sold at each 2-point price, only for the day it was recorded)
 mock   ATLAS's own rules: engine/second.py macd_sweep on the same bars; history = its costs-in backtest (md_best.json)
 Run from anywhere: python build_data.py"""
@@ -123,7 +124,7 @@ def build(day):
             cells[W(f"{day} {x['t']}")] = {"v": x["v"], "d": x["d"], "cells": x["cells"]}
     last = m.iloc[-1]
     return {"day": day, "t0": a, "base": base, "mins": mins, "tick": .25, "levels": lv, "mock": mocks, "flow": cells,
-            "tLast": int(last.w) + 60, "last": float(last.close), "name": d0.strftime("%A"), "full": bool(last.w >= b - 600)}
+            "tLast": int(last.w) + 60, "last": float(last.close), "unit": "MNQ traded" if day > "2026-10-16" else "NQ traded", "name": d0.strftime("%A"), "full": bool(last.w >= b - 600)}
 
 
 out = {d: build(d) for d in ("2026-12-02", "2026-12-23")}

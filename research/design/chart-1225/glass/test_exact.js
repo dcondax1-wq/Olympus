@@ -1,0 +1,22 @@
+// node test_exact.js : in the flat view every body edge, wick end and level line must sit within 1 px of its true price.
+// Same geometry, vertex shaders and camera as the real picture, in flat test colours, read back from the graphics card.
+// Neighbours touch when the whole day is on a phone, so bars are drawn four at a time apart and bodies / wicks separately.
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0, worst = 0;
+  const run = async ([s, w, h, d]) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: d }); p.on('pageerror', e => { bad++; console.log('ERR', e.message); });
+    await p.goto('file://' + __dirname + `/index.html?s=${s}&still&dpr=${d}`); await p.waitForFunction(() => window.look && document.getElementById('last').textContent.length > 4);
+    const r = await p.evaluate(() => { const L = window.look, st = L.tune.st; st.leanTo = 0; for (let i = 0; i < 240; i++) L.frame(1 / 20, false);
+      const cv = document.getElementById('gl'), gl = cv.getContext('webgl2'), W = cv.width, H = cv.height, px = new Uint8Array(W * H * 4), shot = () => { L.frame(1 / 60); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+      const at = (x, y, c) => px[((H - 1 - y) * W + x) * 4 + c], out = []; let n = 0, small = 0, unseen = 0, k, M = 4; const Y = q => k.B.pcY - (q - k.v.pc) * k.v.ppt;
+      for (const kind of [0, 1]) for (let g = 0; g < M; g++) { st.only = { m: M, k: g, kind, i: 0 }; L.debug(2); shot(); k = L.probe(); const d = k.dpr;
+        for (const z of k.bars) { if (Math.round(z.t / (st.tf * 60)) % M !== g || z.x < k.B.l + 16 || z.x > k.B.r - 8) continue; const top = Y(Math.max(z.o, z.c)), bot = Y(Math.min(z.o, z.c));
+          for (const [y0, y1] of kind ? [[Y(z.h), top], [bot, Y(z.l)]] : [[top, bot]]) { if (y1 - y0 < 2) { small++; continue; }
+            const upper = kind && y1 === top, mid = kind ? Math.round((upper ? Math.min(y0 + 1.5, (y0 + y1) / 2) : Math.max(y1 - 1.5, (y0 + y1) / 2)) * d) : Math.round((y0 + y1) / 2 * d); /* a wick's inner end is the body's edge: its outer end is the high or the low */ let x = 0, f = 0; for (let q = -1; q <= 1; q++) { const v = at(Math.floor(z.x * d) + q, mid, 0); if (v > f) { f = v; x = Math.floor(z.x * d) + q; } } if (f < 40) { unseen++; continue; }
+            let a = mid, e = mid; while (a > 0 && at(x, a - 1, 0) > f * .9) a--; while (e < H - 1 && at(x, e + 1, 0) > f * .9) e++; // whole pixels, then the part-covered one
+            const A = (a - Math.min(1, at(x, a - 1, 0) / f)) / d, E = (e + 1 + Math.min(1, at(x, e + 1, 0) / f)) / d; if (!kind || upper) { n++; out.push([kind ? 'high' : 'body top', z.t, Math.abs(A - y0)]); } if (!kind || !upper) { n++; out.push([kind ? 'low' : 'body bottom', z.t, Math.abs(E - y1)]); } } } }
+      st.only = null; L.debug(1); shot(); const lv = [], d = k.dpr; for (const l of k.levels) { const y = Y(l.px); let best = null; for (let x = Math.round((k.B.r - 30) * d); x > (k.B.r - 160) * d; x -= 7) { let s = 0, c = 0; for (let yy = Math.round((y - 4) * d); yy < (y + 4) * d; yy++) if (at(x, yy, 1) > 100 && at(x, yy, 0) < 60) { s += yy + .5; c++; } if (c) { const e = Math.abs(s / c / d - y); best = best == null ? e : Math.max(best, e); } } lv.push([l.px, best]); }
+      out.sort((a, b) => b[2] - a[2]); return { n, small, unseen, top: out.slice(0, 3).map(o => `${o[0]} ${o[1]} ${o[2].toFixed(3)}`), max: out[0][2], lv, lean: k.lean, bars: k.bars.length }; });
+    const m = Math.max(r.max, ...r.lv.map(l => l[1] ?? 99)), ok = m <= 1 && r.n >= 20 && r.unseen === 0 && r.lean < 1e-3; worst = Math.max(worst, m); if (!ok) bad++;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${s} ${w}x${h}@${d}: ${r.bars} bars, ${r.n} edges, worst ${r.max.toFixed(3)} px [${r.top.join(', ')}]; levels ${r.lv.map(l => l[0] + ':' + (l[1] == null ? 'NOT FOUND' : l[1].toFixed(3))).join(' ')}; under 2 px tall, not measured ${r.small}; not found ${r.unseen}`); await p.close(); };
+  await Promise.all([[['calm', 402, 874, 2], ['wide', 402, 874, 2]], [['on', 402, 874, 2], ['calm', 1440, 900, 1]], [['wide', 1440, 900, 2]]].map(async q => { for (const j of q) await run(j); }));
+  await b.close(); console.log(bad ? `FAILED (${bad})` : `ALL PASS, worst ${worst.toFixed(3)} px`); process.exit(bad ? 1 : 0); })();

@@ -1,12 +1,19 @@
 /* Glass chart, part 1: the numbers. No drawing here. Times are New York wall time as unix seconds. */
 (function (G) {
   'use strict';
-  const MIN = 60;
+  /* the shape every lane shares (docs/CHART_1225.md, nq/chartdata.js): bars, levels, mock, words */
+  function fromFeed(f) {
+    const step = f.tf * 60, b = f.bars, t0 = b[0].t, flow = {};
+    for (const x of b) if (x.cells) flow[x.t] = { v: x.cells.reduce((a, c) => a + c[1] + c[2], 0), d: x.d, cells: x.cells };
+    return { day: f.day, name: '', t0, tLast: b[b.length - 1].t + step, step, flow, live: f.mode !== 'last', words: f.words, rows: b.map(x => ({ t: x.t, o: x.o, h: x.h, l: x.l, c: x.c, v: x.v })),
+      levels: f.levels.map(l => ({ ...l, from: l.from ?? t0 })), mock: f.mock || [] };
+  }
   class Day {
     constructor(raw) {
-      Object.assign(this, { day: raw.day, name: raw.name, t0: raw.t0, tLast: raw.tLast, levels: raw.levels, mock: raw.mock, flow: raw.flow || {}, full: raw.full });
+      if (raw.bars) raw = fromFeed(raw);
+      Object.assign(this, { day: raw.day, name: raw.name, t0: raw.t0, tLast: raw.tLast, levels: raw.levels, mock: raw.mock, flow: raw.flow || {}, full: raw.full, live: !!raw.live, words: raw.words, unit: raw.unit || 'Contracts', step: raw.step || 60 });
       const p = v => raw.base + v / 4;
-      this.min = raw.mins.map(m => ({ t: raw.t0 + m[0] * MIN, o: p(m[1]), h: p(m[2]), l: p(m[3]), c: p(m[4]), v: m[5] }));
+      this.min = raw.rows || raw.mins.map(m => ({ t: raw.t0 + m[0] * 60, o: p(m[1]), h: p(m[2]), l: p(m[3]), c: p(m[4]), v: m[5] }));
       this.lo = Math.min(...this.min.map(m => m.l)); this.hi = Math.max(...this.min.map(m => m.h));
       this.full5 = {};
       for (const tf of [5, 15, 60]) this.full5[tf] = this._group(tf);
@@ -32,7 +39,7 @@
     /* the minute that is forming at T, walked open -> near extreme -> far extreme -> close */
     partial(T) {
       const i = this.idx(T) - 1; if (i < 0) return null;
-      const m = this.min[i], f = Math.min(1, (T - m.t) / MIN), up = m.c >= m.o, w = up ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c];
+      const m = this.min[i], f = Math.min(1, (T - m.t) / this.step), up = m.c >= m.o, w = up ? [m.o, m.l, m.h, m.c] : [m.o, m.h, m.l, m.c];
       const len = [Math.abs(w[1] - w[0]), Math.abs(w[2] - w[1]), Math.abs(w[3] - w[2])], tot = len[0] + len[1] + len[2] || 1;
       let d = f * tot, px = w[0], h = m.o, l = m.o;
       for (let k = 0; k < 3; k++) {
@@ -61,6 +68,10 @@
     }
     /* what a plan looks like at time T: only what the rules knew by then */
     plan(m, T) {
+      if (m.state) { // the shared feed says the state itself
+        const s = m.side === 'long' ? 1 : -1, end = m.state === 'won' || m.state === 'lost' || m.state === 'cancelled', px = this.price(T), p = end && m.tEnd ? (m.state === 'won' ? m.target : m.stop) : px;
+        return { m, s, px, dist: (px - m.level) * s, state: m.state, swept: m.state === 'on' || end, est: m.state === 'waiting' || m.state === 'close', nums: m, rNow: (p - m.entry) * s / Math.abs(m.entry - m.stop), usd: (p - m.entry) * s * 2 };
+      }
       if (T < m.tSeen) return null;
       const px = this.price(T), s = m.side === 'long' ? 1 : -1, r = { m, s, px, dist: (px - m.level) * s, state: 'waiting', swept: false, est: true, nums: m.est };
       if (m.tOn && T >= m.tOn) {

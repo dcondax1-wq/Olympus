@@ -27,7 +27,7 @@
   function wantView(T, plans, bars) {
     const f = plans.find(p => p.m.id === st.focus), s = st.tf * 60; let n = u.bars || (wide ? 88 : 34), pad = 2.5;
     if (st.mode === 'wide' && !u.bars) { n = bars.length + 4; pad = 3; }
-    if (f && !u.bars) { pad = wide ? 30 : 13; n = (wide ? 84 : 36); if (f.state === 'on' || f.state === 'won' || f.state === 'lost') { const b = (Math.min(T, f.m.tEnd + 1500) - f.m.tOn) / s; n = Math.max(n, b + (wide ? 44 : 14) + pad * .6); pad = Math.max(wide ? 14 : 6, pad - b * .35); } }
+    if (f && !u.bars) { pad = wide ? 30 : 13; n = (wide ? 84 : 36); if (f.state === 'on' || f.state === 'won' || f.state === 'lost') { const b = (Math.min(T, f.m.tEnd + 1500) - f.m.tOn) / s; n = Math.max(n, b + (wide ? 44 : 14) + pad * .6); pad = Math.max(6, pad - b * .35); } if (wide) pad = n * (f.est ? 660 : f.state === 'on' ? 560 : 400) / B.w; }
     to.spx = n * s / B.w; to.tr = T + pad * s + (u.dx || 0);
     const a = to.tr - n * s; let hi = -1e9, lo = 1e9; for (const b of bars) if (b.t >= a - s && b.t < to.tr) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); }
     if (hi < lo) { hi = D.price(T) + 20; lo = hi - 40; }
@@ -48,10 +48,10 @@
   let said = '', saidPick = '';
   function words(plans, T) {
     const px = D.price(T); $('last').textContent = G.fmt(Math.round(px * 4) / 4);
-    $('words').textContent = T >= D.tLast ? (D.day === LASTDAY ? `Closed. ${D.name}'s session, to ${G.clock(D.tLast)}` : `${G.date(T)}. Session over`) : `${st.play ? 'Replay' : 'Paused'}. ${G.date(T)}, ${G.clock(T)} ET`;
+    $('words').textContent = D.words && T >= D.tLast ? D.words : T >= D.tLast ? (D.day === LASTDAY ? `Closed. ${D.name}'s session, to ${G.clock(D.tLast)}` : `${G.date(T)}. Session over`) : `${st.play ? 'Replay' : 'Paused'}. ${G.date(T)}, ${G.clock(T)} ET`;
     const f = plans.find(p => p.m.id === st.focus), h = f ? f.m.hist : null, name = f ? `ATLAS, ${f.s > 0 ? 'buy' : 'sell'}` : '';
     const key = f ? name + text(f) : ''; $('plan').classList.toggle('on', !!f);
-    if (key && key !== said) { said = key; $('pname').textContent = name; $('ptext').textContent = text(f); $('phist').textContent = h ? `Since ${h.since} this setup made money ${h.won} of ${h.n} times: $${h.avgR.toFixed(2)} per $1 risked on average, after costs.` : ''; }
+    if (key && key !== said) { said = key; $('pname').textContent = name; $('ptext').textContent = text(f); $('phist').textContent = h ? `Since ${h.since} this setup made money ${h.won} of ${h.n} times, averaging ${h.avgR < 0 ? '-' : '+'}$${Math.abs(h.avgR).toFixed(2)} per $1 risked, after costs.` : ''; }
     const pk = plans.map(p => p.m.id + p.state + (p.m.id === st.focus)).join(); if (pk !== saidPick) { saidPick = pk; $('picks').innerHTML = '';
       for (const p of plans) { const b = document.createElement('button'); b.setAttribute('aria-pressed', p.m.id === st.focus); b.innerHTML = '<i></i>'; const nm = { waiting: '', close: ' (close)', on: ' (on)', won: ' (won)', lost: ' (lost)', cancelled: ' (dropped)' }[p.state]; b.append(`${p.s > 0 ? 'Buy' : 'Sell'} ${G.fmt(p.est ? p.m.level : p.m.entry, 0)}${nm}`); b.onclick = () => { st.focus = st.focus === p.m.id ? null : p.m.id; st.leanTo = st.focus ? 1 : 0; u.bars = u.dx = u.dy = 0; st.story = st.story && !!st.focus; kick(); }; $('picks').append(b); } }
     const k = (T - D.t0) / (D.tLast - D.t0) * 1000; if (document.activeElement !== $('scrub') || st.play) $('scrub').value = k; $('scrub').style.setProperty('--p', k / 10 + '%'); $('scrub').setAttribute('aria-valuetext', G.clock(T) + ' Eastern');
@@ -66,14 +66,14 @@
     chase(st, 'tall', st.focus || D.mock.some(m => m.tOn && T < m.tEnd && T >= m.tSeen) ? 0 : 1, 2.2, dt); box(ease(st.tall)); wantView(T, plans, bars); const rt = st.drag ? 30 : st.play ? 3.2 : 5; for (const k of ['spx', 'tr', 'pc', 'ppt']) chase(v, k, to[k], k === 'tr' && st.play && !snap ? 6 : rt, dt);
     chase(st, 'lean', still && false ? 0 : st.leanTo, 1.9, dt); const L = ease(cl(st.lean, 0, 1));
     // the bar that is forming slides to its price, never jumps
-    const lb = bars[bars.length - 1]; if (lb && T < D.tLast) { if (live.t !== lb.t || snap) Object.assign(live, { t: lb.t, h: snap ? lb.h : lb.o, l: snap ? lb.l : lb.o, c: snap ? lb.c : lb.o, v: snap ? lb.v : 0 }); for (const k of ['h', 'l', 'c', 'v']) chase(live, k, lb[k], k === 'v' ? 7 : 16, dt); bars[bars.length - 1] = { ...lb, h: Math.max(live.h, live.c, lb.o), l: Math.min(live.l, live.c, lb.o), c: live.c, v: live.v }; }
-    const px = lb && T < D.tLast ? live.c : D.price(T);
+    const lb = bars[bars.length - 1]; if (lb && (T < D.tLast || D.live)) { if (live.t !== lb.t || snap) Object.assign(live, { t: lb.t, h: snap ? lb.h : lb.o, l: snap ? lb.l : lb.o, c: snap ? lb.c : lb.o, v: snap ? lb.v : 0 }); for (const k of ['h', 'l', 'c', 'v']) chase(live, k, lb[k], k === 'v' ? 6 : 11, dt); bars[bars.length - 1] = { ...lb, live: true, h: Math.max(live.h, live.c, lb.o), l: Math.min(live.l, live.c, lb.o), c: live.c, v: live.v }; }
+    const px = lb && (T < D.tLast || D.live) ? live.c : D.price(T);
     const cx = t => X(t) - B.cx, cy = p => Y(p) - B.cy, bw = s / v.spx, hw = Math.max(.6, bw * .34), floor = B.b - B.cy, a = new Float32Array(bars.length * 32); let n = 0;
     let vm = 1; for (const b of bars) { const x = X(b.t + s / 2); if (x > -40 && x < W + 40) vm = Math.max(vm, b.v); } chase(st, 'vm', vm, 4, dt);
-    const put = (...z) => { a.set(z, n); n += 8; }, vis = [];
-    for (const b of bars) { const x = cx(b.t + s / 2), sx = x + B.cx; if (sx < B.l - 30 || sx > B.r + 8) continue;
+    const ok = st.only, put = (...z) => { if (ok && (z[6] !== ok.kind || ok.i % ok.m !== ok.k)) return; a.set(z, n); n += 8; }, vis = [];
+    for (const b of bars) { if (ok) ok.i = Math.round(b.t / s); const x = cx(b.t + s / 2), sx = x + B.cx; if (sx < B.l - 30 || sx > B.r + 8) continue;
       const up = b.c >= b.o ? 1 : -1, r = b.h - b.l, str = b.rec ? cl(Math.abs(b.bought - b.sold) / (b.bought + b.sold || 1) / .10, .04, 1) : cl(r ? Math.pow(Math.abs(b.c - b.o) / r, 1.3) : 0, .04, 1);
-      let y0 = cy(Math.max(b.o, b.c)), y1 = cy(Math.min(b.o, b.c)); if (y1 - y0 < 1) { const m = (y0 + y1) / 2; y0 = m - .5; y1 = m + .5; } const fade = cl((B.r + 8 - sx) / 14, 0, 1) * (wide ? cl((sx - B.l + 20) / 40, 0, 1) : 1), ww = cl(hw * .20, .55, 1.6), yh = cy(b.h), yl = cy(b.l);
+      let y0 = cy(Math.max(b.o, b.c)), y1 = cy(Math.min(b.o, b.c)); if (y1 - y0 < 1) { const m = (y0 + y1) / 2; y0 = m - .5; y1 = m + .5; } const fade = cl((B.r + 8 - sx) / 14, 0, 1) * (wide ? cl((sx - B.l + 20) / 40, 0, 1) : 1), ww = Math.min(cl(hw * .20, .55, 1.6), hw * .5), yh = cy(b.h), yl = cy(b.l);
       if (y0 - yh > .3) put(x, ww, yh, y0, up, str, 1, fade); if (yl - y1 > .3) put(x, ww, y1, yl, up, str, 1, fade); put(x, hw, y0, y1, up, str, 0, fade);
       const vh = Math.max(1.5, b.v / st.vm * B.vol); put(x, hw, floor - vh, floor, up, Math.sqrt(b.v / st.vm), 2, fade); vis.push({ b, x: sx, y0: y0 + B.cy, y1: y1 + B.cy, yh: yh + B.cy, yl: yl + B.cy, up }); }
     // levels
@@ -86,9 +86,9 @@
     // the mock-ups
     const vols = [], planes = [], paths = [], dots = []; st.hit = [];
     for (const p of plans) { const m = p.m, e = fx[m.id] || (fx[m.id] = { a: 0, open: 0, on: 0, ghost: 0, end: 0 }), F = p === foc, end = p.state === 'won' || p.state === 'lost' || p.state === 'cancelled';
-      chase(e, 'a', p.state === 'cancelled' ? 0 : F ? 1 : .34, 2.2, dt); chase(e, 'ghost', p.est && !end ? 1 : 0, 1.0, dt); chase(e, 'open', e.ghost > .55 || !p.est ? 1 : 0, 1.5, dt); chase(e, 'on', p.est ? 0 : 1, 2, dt); chase(e, 'end', end && p.state !== 'cancelled' ? 1 : 0, 1.2, dt); if (e.a < .012) continue;
+      chase(e, 'a', p.state === 'cancelled' ? 0 : F ? 1 : .34, 2.2, dt); chase(e, 'ghost', p.est && !end ? 1 : 0, 1.0, dt); chase(e, 'open', e.ghost > .55 || !p.est ? 1 : 0, 1.5, dt); chase(e, 'on', p.est ? 0 : 1, 2, dt); chase(e, 'end', end && p.state !== 'cancelled' ? 1 : 0, 1.2, dt); if (e.a < .012) continue; if (!F && (Y(m.level) < B.t || Y(m.level) > B.pb)) continue;
       const k = p.est ? { entry: m.level, stop: p.swept ? p.ext - p.s * .25 : p.nums.stop, target: p.nums.target } : m; for (const z of ['entry', 'stop', 'target']) chase(e, z, k[z], 4, dt);
-      const nx = cx(T), x0 = p.est ? nx + (p.swept ? 1.6 : 4.6) * bw : cx(m.tOn), x1 = p.est || p.state === 'on' ? Math.max(B.r - B.cx - 4, x0 + 60) : cx(m.tEnd), ye = cy(e.entry), ys = cy(e.stop), yt = cy(e.target);
+      const nx = cx(T), x0 = p.est ? nx + (p.swept ? 1.6 : 4.6) * bw : cx(m.tOn), x1 = p.est || p.state === 'on' ? Math.max(B.r - B.cx - (wide && F ? 350 : 4), x0 + 60) : cx(m.tEnd), ye = cy(e.entry), ys = cy(e.stop), yt = cy(e.target);
       const sol = e.on, str = e.a * mix(.55, 1, sol) * mix(1, .42, e.end) * (p.state === 'close' ? 1.25 : 1), o = ease(e.open), bx = (y0, y1) => { const y = mix(y0, y1, o); return [x0, Math.min(y0, y), x1, Math.max(y0, y)]; };
       if (o > .01) { const won = p.state === 'won', lost = p.state === 'lost'; vols.push({ box: bx(ye, ys), v: [0, str * (won ? .35 : lost ? 1.6 : 1), ye, sol] }, { box: bx(ye, yt), v: [1, str * (won ? 1.8 : lost ? .3 : 1), ye, sol] }); }
       planes.push({ L: [x0, x1, ye, e.a * mix(1, .5, e.end) * cl(e.ghost + e.on, 0, 1)], solid: sol }); st.hit.push({ id: m.id, x0: x0 + B.cx, x1: x1 + B.cx, y0: Math.min(ys, yt) + B.cy, y1: Math.max(ys, yt) + B.cy });
@@ -97,9 +97,9 @@
         if (p.est && e.ghost > .02) { // the ghost of the setup: the sweep, the turn back
           const dip = cy(p.swept ? p.ext : e.stop + p.s * .25), P = p.swept ? [[nx, y0], [x0, ye]] : [[nx, y0], [nx + 1.5 * bw, mix(y0, yl, .72)], [nx + 3 * bw, dip], [x0, ye]];
           paths.push({ pts: curve(P), w: 9, col: [.72, .84, 1], P: [cl(e.ghost * 1.15, 0, 1), -1, e.a * .75, 1] }); }
-        if (!end) { const xs = p.est ? x0 : Math.max(nx, x0), y1 = p.est ? ye : y0, xe = x1 - 7, dy = yt - y1; if (xe - xs > 14) paths.push({ pts: curve([[xs, y1], [mix(xs, xe, .24), y1 + dy * .20], [mix(xs, xe, .42), y1 + dy * .17], [mix(xs, xe, .68), y1 + dy * .62], [mix(xs, xe, .80), y1 + dy * .60], [xe, yt]], 26), w: 11, col: [.42, .80, 1], P: [cl(e.open * 1.15, 0, 1), e.open > .97 ? run : -1, e.a * mix(.62, 1, sol), 0] }); dots.push({ d: [xe, yt, 2.6, e.a * o], col: [.5, .85, 1] }); }
+        if (!end) { const xs = p.est ? x0 : Math.max(nx, x0), y1 = p.est ? ye : y0, xe = x1 - 7, dy = yt - y1; if (xe - xs > 14) paths.push({ pts: curve([[xs, y1], [mix(xs, xe, .34), y1 + dy * .13], [mix(xs, xe, .70), y1 + dy * .56], [xe, yt]], 26), w: 11, col: [.42, .80, 1], P: [cl(e.open * 1.15, 0, 1), e.open > .97 ? run : -1, e.a * mix(.62, 1, sol), 0] }); dots.push({ d: [xe, yt, 2.6, e.a * o], col: [.5, .85, 1] }); }
         else if (p.state === 'won') dots.push({ d: [x1, yt, 3.2, e.a], col: [.5, .85, 1] }); else if (p.state === 'lost') dots.push({ d: [x1, ys, 3.2, e.a], col: [.6, .4, 1] }); }
-      p.g = { x0, x1, ye, ys, yt, o, e }; }
+      p.g = { x0, x1, ye, ys, yt, o, e, k }; }
     dots.push({ d: [cx(Math.min(T, D.tLast)), cy(px), 1.9, st.reader ? .3 : 1], col: [.6, .85, 1] });
     // the camera
     const fg = foc && foc.g, FX = fg ? mix(mix(cx(T), fg.x0, .5), fg.x1, .25) : (cam.FX ?? 0), FY = fg ? mix(fg.ye, fg.yt, .25) : (cam.FY ?? 0); chase(cam, 'FX', FX, 3, dt); chase(cam, 'FY', FY, 3, dt);
@@ -107,7 +107,7 @@
     cam.c = [B.cx, B.cy]; cam.D = DD; cam.R = rot(yaw, pit); cam.F = [cam.FX, cam.FY, 0]; cam.F2 = [cam.FX * (1 - .10 * L), cam.FY * (1 - .10 * L), (wide ? 34 : 18) * L]; cam.dof = L;
     if (L === 0) { cam.R = rot(0, 0); cam.F2 = cam.F; }
     const prof = D.profile(T); if (prof !== st.pf || st.pn !== D._pi) { st.pf = prof; st.pn = D._pi; R.setProfile(prof); }
-    frame = { bars: a.subarray(0, n), cam, floor, depth: cl(bw * .9, 4, wide ? 20 : 16), time: st.time, vols, planes, paths, dots, levels, relief: { box: [B.l - B.cx - 30, B.t - B.cy - 40, B.r - B.cx + 6, floor], pm: [v.pc + (B.pcY - B.cy) / v.ppt, v.ppt, D.lo, D.rows], w: B.w * .40, show: 1 } };
+    frame = { bars: a.subarray(0, n), cam, floor, depth: cl(bw * 1.7, 6, wide ? 30 : 26), time: st.time, vols, planes, paths, dots, levels, relief: { box: [B.l - B.cx - 30, B.t - B.cy - 40, B.r - B.cx + 6, floor], pm: [v.pc + (B.pcY - B.cy) / v.ppt, v.ppt, D.lo, D.rows], w: B.w * .40, show: wide ? 1 - .55 * L : 1 } };
     return { bars, plans, foc, tags, vis, px, T };
   }
   const P3 = (x, y, z = 0) => { const p = [x - cam.F[0], y - cam.F[1], z - cam.F[2]], m = cam.R, a = m[0] * p[0] + m[3] * p[1] + m[6] * p[2] + cam.F2[0], b = m[1] * p[0] + m[4] * p[1] + m[7] * p[2] + cam.F2[1], c = m[2] * p[0] + m[5] * p[1] + m[8] * p[2] + cam.F2[2], w = (cam.D - c) / cam.D; return [a / w + B.cx, b / w + B.cy]; };
@@ -116,13 +116,13 @@
   function inkDraw(s) {
     const c = ink; c.clearRect(0, 0, W, H); if (R.debug) return; c.font = F1; c.textBaseline = 'middle'; const lastY = P3(B.r - B.cx, Y(s.px) - B.cy)[1], busy = [[lastY - 13, lastY + 13]], put = (t, x, y, col, al, a = 1) => { c.globalAlpha = a; c.fillStyle = col; c.textAlign = al; c.shadowColor = '#000'; c.shadowBlur = 5; c.fillText(t, x, y); c.shadowBlur = 0; c.globalAlpha = 1; };
     const free = (y, h = 9) => !busy.some(b => y + h > b[0] && y - h < b[1]), rx = W - (wide ? 14 : 8);
-    if (s.foc && s.foc.g && s.foc.state !== 'cancelled') { const p = s.foc, g = p.g, k = p.est ? { entry: g.e.entry, stop: g.e.stop, target: g.e.target } : p.m; for (const [n, pr, y] of [['target', k.target, g.yt], ['entry', k.entry, g.ye], ['stop', k.stop, g.ys]]) { const sy = P3(B.r - B.cx, y)[1]; if (g.o > .5 && free(sy)) { put(G.fmt(pr, 0), rx, sy, n === 'stop' ? '#c9b8ff' : '#bfe6ff', 'right', g.e.a); busy.push([sy - 9, sy + 9]); }
-        const nx = Math.max(g.x0 + 8, -B.cx + 10), q0 = P3(nx, y), nm = n === 'entry' ? (p.est ? '' : (p.s > 0 ? 'Buy' : 'Sell')) : n === 'stop' ? 'Stop' : 'Target'; if (nm && g.o > .6) { const off = (n === 'target' ? 13 : n === 'stop' ? 13 : -11) * (p.s > 0 ? 1 : -1); put(nm, q0[0], q0[1] + off, n === 'stop' ? '#c9b8ff' : '#d8efff', 'left', cl((g.o - .6) * 2.5, 0, 1) * g.e.a); } } }
+    if (s.foc && s.foc.g && s.foc.state !== 'cancelled') { const p = s.foc, g = p.g, k = g.k; for (const [n, pr, y] of [['target', k.target, g.yt], ['entry', k.entry, g.ye], ['stop', k.stop, g.ys]]) { const sy = P3(B.r - B.cx, y)[1]; if (g.o > .5 && free(sy)) { put(G.fmt(pr, 0), rx, sy, n === 'stop' ? '#c9b8ff' : '#bfe6ff', 'right', g.e.a); busy.push([sy - 9, sy + 9]); }
+        const rt = n === 'entry', nx = rt ? g.x1 - 12 : Math.max(g.x0 + 8, -B.cx + 10), q0 = P3(nx, y), nm = n === 'entry' ? (p.est ? '' : (p.s > 0 ? 'Buy' : 'Sell')) : n === 'stop' ? 'Stop' : 'Target'; if (nm && g.o > .6) { const off = (n === 'target' ? 13 : n === 'stop' ? 13 : 13) * (p.s > 0 ? 1 : -1); put(nm, q0[0], q0[1] + off, n === 'stop' ? '#c9b8ff' : '#d8efff', rt ? 'right' : 'left', cl((g.o - .6) * 2.5, 0, 1) * g.e.a); } } }
     const step = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(z => z * v.ppt >= (wide ? 46 : 50)) || 1000, p0 = v.pc - (B.pb + 20 - B.pcY) / v.ppt, p1 = v.pc + (B.pcY - B.t) / v.ppt;
     for (let p = Math.ceil(p0 / step) * step; p < p1; p += step) { const y = P3(B.r - B.cx, Y(p) - B.cy)[1]; if (free(y)) put(G.fmt(p, 0), rx, y, '#a3b1c8', 'right'); }
     // last price
-    c.fillStyle = '#d9f0ff'; const tw = c.measureText(G.fmt(s.px)).width; c.beginPath(); c.roundRect(rx - tw - 5, lastY - 11, tw + 10, 22, 5); c.fill(); c.fillStyle = '#04101c'; c.textAlign = 'right'; c.fillText(G.fmt(Math.round(s.px * 4) / 4), rx, lastY + .5);
-    const lp = P3(X(Math.min(s.T, D.tLast)) - B.cx + 5, Y(s.px) - B.cy); c.strokeStyle = 'rgba(200,232,255,.42)'; c.setLineDash([1.5, 4]); c.beginPath(); c.moveTo(lp[0], lp[1]); c.lineTo(rx - tw - 7, lastY); c.stroke(); c.setLineDash([]);
+    const lt = G.fmt(Math.round(D.price(s.T) * 4) / 4); c.fillStyle = '#d9f0ff'; const tw = c.measureText(lt).width; c.beginPath(); c.roundRect(rx - tw - 5, lastY - 11, tw + 10, 22, 5); c.fill(); c.fillStyle = '#04101c'; c.textAlign = 'right'; c.fillText(lt, rx, lastY + .5);
+    const lp = P3(X(Math.min(s.T, D.tLast)) - B.cx + 5, Y(s.px) - B.cy); c.strokeStyle = 'rgba(200,232,255,.42)'; c.setLineDash([1.5, 4]); c.beginPath(); c.moveTo(lp[0], lp[1]); const le = wide && s.foc && s.foc.g ? P3(s.foc.g.x1, Y(s.px) - B.cy) : [rx - tw - 7, lastY]; if (le[0] > lp[0]) { c.lineTo(le[0], le[1]); c.stroke(); } c.setLineDash([]);
     // level names, never on top of each other
     const nb = []; for (const t of s.tags.slice().sort((a, b) => b.g - a.g || a.hit - b.hit)) { const left = Math.max(t.xa, B.l - B.cx) + 14; const q0 = P3(left, t.y); q0[0] = Math.max(q0[0], wide ? 26 : 14); let y = q0[1] - 11; const nm = `${t.l.name} ${G.fmt(t.l.px, t.l.px % 1 ? 2 : 0)}`, w = c.measureText(nm).width; if (q0[0] + w > B.r - 6) q0[0] = B.r - 6 - w;
       const over = yy => nb.some(b => Math.abs(b.y - yy) < 17 && q0[0] < b.x + b.w + 8 && b.x < q0[0] + w + 8), bars = yy => s.vis.some(b => b.x > q0[0] - 6 && b.x < q0[0] + w + 6 && b.yh < yy + 9 && b.yl > yy - 9); let ys = [y, y + 24]; ys = ys.filter(z => !over(z) && z > B.t - 4); if (!ys.length) continue; y = ys.find(z => !bars(z)) ?? ys[0]; nb.push({ x: q0[0], y, w }); put(nm, q0[0], y, t.g > .3 ? '#eef7ff' : '#b4c3da', 'left', t.a * (t.hit && t.g < .2 ? .82 : 1)); }
@@ -131,10 +131,10 @@
     if (st.reader) reader(s);
   }
   function reader(s) {
-    const r = st.reader, z = s.vis.reduce((a, b) => Math.abs(b.x - r.x) < Math.abs(a.x - r.x) ? b : a, s.vis[0]); if (!z) return; const c = ink, b = z.b, src = b.live ? D.bars(s.T, st.tf).pop() : b;
+    const r = st.reader, z = s.vis.reduce((a, b) => Math.abs(b.x - r.x) < Math.abs(a.x - r.x) ? b : a, s.vis[0]); if (!z) return; const c = ink, b = z.b, src = b.live ? D.bars(s.T, st.tf).slice(-1)[0] : b;
     c.strokeStyle = 'rgba(215,238,255,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(z.x, B.t); c.lineTo(z.x, B.b); const y = cl(r.y, B.t, B.pb + 20); c.moveTo(B.l, y); c.lineTo(B.r, y); c.stroke();
     const p = G.fmt(Math.round((v.pc + (B.pcY - y) / v.ppt) * 4) / 4), tw = c.measureText(p).width, rx = W - (wide ? 14 : 8); c.fillStyle = '#10192a'; c.beginPath(); c.roundRect(rx - tw - 5, y - 11, tw + 10, 22, 5); c.fill(); c.fillStyle = '#eef7ff'; c.textAlign = 'right'; c.fillText(p, rx, y);
-    const e = $('read'), row = (a, d) => `<div><span>${a}</span>${d}</div>`, i = x => Math.round(x).toLocaleString('en-US'); e.innerHTML = `<b>${G.clock(src.t)} ET</b>` + row('Open', G.fmt(src.o)) + row('High', G.fmt(src.h)) + row('Low', G.fmt(src.l)) + row('Close', G.fmt(src.c)) + row('Contracts', i(src.v)) + (src.rec ? row('Bought', i(src.bought)) + row('Sold', i(src.sold)) : row('Bought, sold', 'not recorded'));
+    const e = $('read'), row = (a, d) => `<div><span>${a}</span>${d}</div>`, i = x => Math.round(x).toLocaleString('en-US'); e.innerHTML = `<b>${G.clock(src.t)} ET</b>` + row('Open', G.fmt(src.o)) + row('High', G.fmt(src.h)) + row('Low', G.fmt(src.l)) + row('Close', G.fmt(src.c)) + row(D.unit, i(src.v)) + (src.rec ? row('NQ bought', i(src.bought)) + row('NQ sold', i(src.sold)) : row('Bought, sold', 'not recorded'));
     e.hidden = false; const bw = e.offsetWidth, L = z.x > W / 2 ? z.x - bw - 22 : z.x + 22; e.style.transform = `translate(${cl(L, 8, W - bw - 8)}px,${B.t + 6}px)`;
   }
   /* ---- the clock of the replay */
@@ -149,7 +149,7 @@
   }
   let prev = 0, raf = 0, slow = 0, n60 = 0, lastS = null;
   function tick(now) {
-    raf = 0; if (document.hidden) return; const dt = prev ? Math.min(.05, (now - prev) / 1000) : .016; const raw = prev ? now - prev : 16; prev = now; moving = Math.max(0, moving - 1);
+    raf = 0; if (st.manual) return; if (document.hidden) return; const dt = prev ? Math.min(.05, (now - prev) / 1000) : .016; const raw = prev ? now - prev : 16; prev = now; moving = Math.max(0, moving - 1);
     step(dt); lastS = build(dt); snap = false; R.draw(frame); inkDraw(lastS); words(lastS.plans, st.T);
     if (moving && !q.has('dpr') && ++n60 > 30) { slow = slow * .94 + raw * .06; if (n60 > 90 && slow > 21 && dprCap > 1.25) { dprCap = Math.max(1.25, dprCap - .25); n60 = 0; slow = 16; layout(); } }
     if (moving || (!still && (st.focus || st.lean > 0))) raf = requestAnimationFrame(tick); else prev = 0;
@@ -165,11 +165,11 @@
   /* ---- the hand */
   const pad = $('pad'), pt = new Map(); let g0 = null, lp = 0, tap = 0;
   const mine = () => { st.auto = false; }, flat = () => { st.leanTo = 0; };
-  pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.offsetX, e.offsetY]); const a = [...pt.values()]; g0 = { a: a.map(p => [...p]), bars: B.w * v.spx / (st.tf * 60), dx: u.dx, dy: u.dy, moved: false, spx: v.spx, ppt: v.ppt }; clearTimeout(lp); st.reader = null; $('read').hidden = true; if (a.length === 1) lp = setTimeout(() => { if (g0 && !g0.moved) { st.reader = { x: g0.a[0][0], y: g0.a[0][1] }; flat(); kick(); } }, 260); kick(); });
-  pad.addEventListener('pointermove', e => { if (!pt.has(e.pointerId)) return; pt.set(e.pointerId, [e.offsetX, e.offsetY]); const a = [...pt.values()]; if (st.reader) { st.reader = { x: a[0][0], y: a[0][1] }; kick(); return; }
+  pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.offsetX, e.offsetY]); const a = [...pt.values()]; g0 = { a: a.map(p => [...p]), bars: B.w * v.spx / (st.tf * 60), dx: u.dx, dy: u.dy, moved: false, spx: v.spx, ppt: v.ppt, t: e.timeStamp }; clearTimeout(lp); st.reader = null; $('read').hidden = true; if (a.length === 1) lp = setTimeout(() => { if (g0 && !g0.moved) { st.reader = { x: g0.a[0][0], y: g0.a[0][1] }; flat(); kick(); } }, 260); kick(); });
+  pad.addEventListener('pointermove', e => { if (!pt.has(e.pointerId)) return; pt.set(e.pointerId, [e.offsetX, e.offsetY]); const a = [...pt.values()]; if (st.reader && g0 && e.timeStamp - g0.t < 260 && Math.hypot(a[0][0] - g0.a[0][0], a[0][1] - g0.a[0][1]) > 7) { st.reader = null; $('read').hidden = true; } if (st.reader) { st.reader = { x: a[0][0], y: a[0][1] }; kick(); return; }
     if (a.length === 2 && g0.a.length === 2) { const d = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); u.bars = cl(g0.bars * d(g0.a) / Math.max(20, d(a)), 10, 290); g0.moved = true; flat(); mine(); st.drag = true; }
     else if (a.length === 1) { const dx = a[0][0] - g0.a[0][0], dy = a[0][1] - g0.a[0][1]; if (!g0.moved && Math.hypot(dx, dy) < 7) return; g0.moved = true; clearTimeout(lp); if (!u.bars) u.bars = g0.bars; const span = st.T - D.t0; u.dx = cl(g0.dx - dx * g0.spx, -span, B.w * g0.spx * .6); u.dy = cl(g0.dy + dy / g0.ppt, -300, 300); mine(); st.drag = true; } kick(); });
-  const up = e => { clearTimeout(lp); const was = g0 && !g0.moved && !st.reader; pt.delete(e.pointerId); st.drag = false; if (st.reader) { st.reader = null; $('read').hidden = true; } else if (was && e.type === 'pointerup') { const n = performance.now(); if (n - tap < 320) { fit(); tap = 0; } else { tap = n; const h = (st.hit || []).filter(z => e.offsetX > z.x0 - 6 && e.offsetX < z.x1 + 6 && e.offsetY > z.y0 - 10 && e.offsetY < z.y1 + 10).sort((a, b) => (a.y1 - a.y0) - (b.y1 - b.y0))[0]; if (h) { st.focus = h.id; st.leanTo = 1; u.bars = u.dx = u.dy = 0; } } }
+  const up = e => { clearTimeout(lp); if (st.reader && g0 && e.timeStamp - g0.t < 260) { st.reader = null; $('read').hidden = true; } const was = g0 && !g0.moved && !st.reader; pt.delete(e.pointerId); st.drag = false; if (st.reader) { st.reader = null; $('read').hidden = true; } else if (was && e.type === 'pointerup') { const n = e.timeStamp; if (n - tap < 320) { fit(); tap = 0; } else { tap = n; const h = (st.hit || []).filter(z => e.offsetX > z.x0 - 6 && e.offsetX < z.x1 + 6 && e.offsetY > z.y0 - 10 && e.offsetY < z.y1 + 10).sort((a, b) => (a.y1 - a.y0) - (b.y1 - b.y0))[0]; if (h) { st.focus = h.id; st.leanTo = 1; u.bars = u.dx = u.dy = 0; } } }
     if (pt.size) { const a = [...pt.values()]; g0 = { a: a.map(p => [...p]), bars: B.w * v.spx / (st.tf * 60), dx: u.dx, dy: u.dy, moved: true, spx: v.spx, ppt: v.ppt }; } kick(); };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
   pad.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) { u.bars = cl((u.bars || B.w * to.spx / (st.tf * 60)) * Math.exp(e.deltaY * .0015), 10, 290); flat(); } else u.dx = cl(u.dx + e.deltaX * v.spx, D.t0 - st.T, B.w * v.spx * .6); kick(); }, { passive: false });
@@ -182,10 +182,10 @@
   addEventListener('resize', () => { layout(); kick(); }); document.addEventListener('visibilitychange', () => { prev = 0; kick(); });
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
   /* desktop: the words sit beside the hologram */
-  const place = () => { if (!wide) { $('plan').style.cssText = ''; return; } const f = lastS && lastS.foc; if (f && f.g) { const p = P3(f.g.x0, Math.min(f.g.yt, f.g.ys)); $('plan').style.left = cl(p[0] - 372, 30, W - 440) + 'px'; $('plan').style.top = cl(p[1] + 6, 110, H - 420) + 'px'; } };
+  const place = () => { if (!wide) { $('plan').style.cssText = ''; return; } const f = lastS && lastS.foc; if (f && f.g) { const p = P3(f.g.x1, mix(f.g.ye, f.g.yt, .5)); $('plan').style.left = cl(p[0] + 30, 30, B.r - 312) + 'px'; $('plan').style.top = cl(p[1] - 70, 110, H - 420) + 'px'; } };
   const _w = words; words = (a, b) => { _w(a, b); place(); };
-  window.look = { set, setData(raw) { days[raw.day] = D = new G.Day(raw); st.T = D.tLast; kick(); },
+  window.look = { set, setData(raw) { const same = D.live && D.day === raw.day; days[raw.day] = D = new G.Day(raw); st.T = D.tLast; st.play = st.story = false; if (!same) { st.focus = null; st.leanTo = 0; st.mode = ''; live.t = 0; snap = true; } kick(); },
     probe() { return { bars: lastS.vis.map(z => ({ t: z.b.t, x: z.x, o: z.b.o, h: z.b.h, l: z.b.l, c: z.b.c, up: z.up })), levels: lastS.tags.map(t => ({ px: t.l.px, name: t.l.name })), v: { ...v }, B: { ...B }, lean: st.lean, T: st.T, dpr }; },
-    debug(n) { R.debug = n; kick(); }, tune: { st, fx, cam, kick, view: v, at }, frame() { step(1 / 60); lastS = build(1 / 60); snap = false; R.draw(frame); inkDraw(lastS); words(lastS.plans, st.T); } };
+    debug(n) { R.debug = n; kick(); }, tune: { st, fx, cam, kick, view: v, at }, frame(dt = 1 / 60, draw = true) { st.manual = true; step(dt); lastS = build(dt); snap = false; if (draw) { R.draw(frame); inkDraw(lastS); words(lastS.plans, st.T); R.gl.finish(); } return { T: st.T, y: Y(lastS.px), x: X(st.T), lean: st.lean, focus: st.focus, play: st.play }; } };
   layout(); set(q.get('s') || 'story');
 })(window.Glass);

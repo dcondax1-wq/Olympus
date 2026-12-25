@@ -12,7 +12,7 @@ float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return n2(p)*.55+n2(p*2.1+7.)*.28+n2(p*4.3+3.)*.17; }
-const vec3 ICE=vec3(.17,.58,1.), PALE=vec3(.66,.88,1.), VIO=vec3(.25,.08,.95), LAV=vec3(.50,.34,1.);
+const vec3 ICE=vec3(.10,.48,1.), PALE=vec3(.60,.86,1.), VIO=vec3(.25,.08,.95), LAV=vec3(.50,.34,1.);
 // the studio: one very large softbox high on the left, one tall strip on the right, black flags between, nothing else
 float box(vec2 d,vec2 c,vec2 s,float e){ vec2 q=smoothstep(s+e,s-e,abs(d-c)); return q.x*q.y; }
 float studio(vec3 r){ vec2 d=r.xy/(1.15+r.z*.15);
@@ -40,7 +40,7 @@ void main(){
   vec3 col=vec3(0); float px=1./uDpr;
   vec3 V=normalize(vec3(0,0,uD)-toView(vP));
   if(kind==1.){                                                    // wick: a drawn rod, one line of light down its middle
-    float r=abs(vQ.x)/hw; float n=sqrt(max(0.,1.-r*r*.8)); col=mix(body,hot,.55)*(.30+.55*n)*(up?.95:1.1); 
+    float r=abs(vQ.x)/hw; float n=sqrt(max(0.,1.-r*r*.8)); col=mix(body,hot,.5)*(.16+.40*n)*(up?.95:1.15); 
     o=vec4(col*fade,coc(vP)); return; }
   if(vN.z>.5){
     vec2 e=vec2(hw,hh)-abs(vQ); float b=clamp(hw*.42,1.,5.); float ed=min(e.x,e.y);
@@ -60,8 +60,10 @@ void main(){
       col+=body*hold*(.35+.65*core)*(.42+.75*toClose*toClose);     // the light it holds
       col+=hot*hold*.55*core*smoothstep(.45,1.,toClose);
       float rim=smoothstep(b*.55,0.,ed);                           // dark-field: the edges carry the drawing
-      float flag=.35+.65*smoothstep(-.2,.9,-vQ.y/hh*.6-vQ.x/hw*.7);
-      col+=mix(hot,vec3(1),.25)*rim*flag*(up?.95:.72);
+      float lx=vQ.x/hw, ly=vQ.y/hh; float flag=.10+.90*smoothstep(-.35,.95,-ly*.65-lx*.75)+.30*smoothstep(.55,1.,ly*.6+lx*.6);  // black flags: the lit edge is the one facing the softbox
+      col+=mix(hot,vec3(1),.3)*rim*flag*(up?1.05:.82);
+      float facet=smoothstep(b,b*.55,ed)*(1.-rim); col=mix(col,col*.45+body*.10*(lx<0.?1.:.35),facet*.8);                    // the bevel turns dark before the edge lights
+      float st=smoothstep(.13,.04,abs(lx+.36))*step(3.,hw)*smoothstep(1.,.75,abs(ly)); col+=vec3(.75,.90,1.)*st*(up?.26:.20)*(.35+.65*smoothstep(.8,-.8,ly)); // the softbox, long and thin, down the left third
       col+=vec3(.9,.96,1.)*studio(R)*(fr+.05)*(up?1.:.85);
     }
   } else {
@@ -76,13 +78,13 @@ void main(){
   /* ---- the black studio behind everything */
   S.back = [FS_QUAD, COMMON + `
 in vec2 uv; out vec4 o; void main(){ vec2 s=vec2(uv.x,1.-uv.y)*uWH; vec2 q=(s-vec2(uWH.x*.22,uC.y*.55))/max(uWH.x,uWH.y);
-  float g=exp(-dot(q,q)*7.); vec3 c=vec3(.0003,.0004,.0008)+vec3(.0016,.0030,.0062)*g; vec2 r=(s-vec2(uWH.x*.95,uC.y*1.25))/max(uWH.x,uWH.y); c+=vec3(.0014,.0006,.0036)*exp(-dot(r,r)*9.);
+  float g=exp(-dot(q,q)*7.); vec3 c=vec3(.0002,.0002,.0005)+vec3(.0008,.0017,.0040)*g; vec2 r=(s-vec2(uWH.x*.95,uC.y*1.25))/max(uWH.x,uWH.y); c+=vec3(.0014,.0006,.0036)*exp(-dot(r,r)*9.);
   o=vec4(c,uDof); }`];
   S.floor = [COMMON + `
 in vec2 p; out vec3 vP; void main(){ vP=vec3(p.x*2600.,uFloor,mix(-620.,uD*.55,p.y*.5+.5)); gl_Position=proj(vP); }`, COMMON + `
 in vec3 vP; out vec4 o; uniform sampler2D uB,uR1,uR2; void main(){ vec2 uv=gl_FragCoord.xy/(uWH*uDpr); vec3 V=normalize(vec3(0,0,uD)-toView(vP));
   float near=max(vP.z,0.), k=near/70.; vec3 r=mix(texture(uB,uv).rgb,texture(uR1,uv).rgb,clamp(k*1.6+.25,0.,1.)); r=mix(r,texture(uR2,uv).rgb,clamp(k-.35,0.,1.));
-  float fr=.42+.58*pow(1.-abs(V.y),3.); vec3 c=vec3(.0002,.0003,.0006)+r*fr*exp(-near/95.)*1.05;
+  float fr=.42+.58*pow(1.-abs(V.y),3.); vec3 c=vec3(.0002,.0003,.0006)+r*fr*exp(-near/62.)*1.15;
   c+=ICE*exp(-abs(vP.z)*.16)*.022*exp(-abs(vP.x)/700.);
   float sheen=exp(-pow((vP.x+60.)/300.,2.)); c+=vec3(.0020,.0036,.0080)*sheen*exp(-abs(vP.z+60.)/110.);
   float a=smoothstep(-600.,-160.,vP.z); o=vec4(c*a,a); }`];
@@ -98,7 +100,7 @@ void main(){ float w=prof(vS.y)*uW, x=uBox.z-vS.x; float dy=1.5; float g=(prof(v
   float m=smoothstep(-.6,.6,d); float dens=clamp(w/max(uW,1.),0.,1.);
   vec3 c=mix(vec3(.010,.012,.040),vec3(.010,.026,.062),dens)*(.12+1.1*key*key)+vec3(.045,.085,.20)*strip*.55*(.35+dens);
   c*=mix(1.,.30,smoothstep(0.,uW*.75,w-x))*smoothstep(-4.,34.,x);
-  float a=m*uShow*smoothstep(uFloor,uFloor-46.,vS.y); o=vec4(c*a,a*0.+0.); o.a=a; }`];
+  float a=m*uShow*smoothstep(uFloor,uFloor-46.,vS.y)*smoothstep(uBox.y+8.,uBox.y+90.,vS.y); o=vec4(c*a,0.); o.a=a; }`];
   /* ---- a level: a sheet of glass; its front edge is the exact price */
   S.sheet = [COMMON + `
 in vec2 p; uniform vec4 uL; uniform float uSd; out vec3 vP; out vec2 q; void main(){ q=p*.5+.5; vP=vec3(mix(uL.x,uL.y,q.x),uL.z,-uSd*(1.-q.y)); gl_Position=proj(vP); }`, COMMON + `
@@ -128,7 +130,7 @@ void main(){ float dy=vP.y-uL.z, x=vP.x-uK.x; float aa=.5/uDpr;
       float q=min(seg(vec2(x,dy),a0,b0),seg(vec2(x,dy),b0,c0)); fine+=.55/(1.+q*q*9.)*step(6.,L); }
     fine*=on*exp(-abs(x)/190.);
     float down=dy*uK.w; float ray=pow(n1((x-dy*.22)*.085+3.),2.)*.75+pow(n1((x+dy*.12)*.21+8.),3.)*.5+.12;
-    float spill=ray*exp(-max(down,0.)/38.)*smoothstep(-5.,3.,down)*exp(-abs(x)/(24.+80.*uK.y))*on;
+    float spill=ray*exp(-max(down,0.)/38.)*smoothstep(-5.,3.,down)*exp(-abs(x)/(14.+44.*uK.y))*on*smoothstep(108.,60.,down);
     c+=mix(PALE,vec3(1),.3)*fine*(.06+1.35*lit)+mix(ICE,PALE,.35)*spill*lit*1.05; }
   o=vec4(c*ends*uL.w,0.); }`];
   /* ---- the mock-up: volumes of light. five faces of a box, seen from the front */
@@ -136,12 +138,13 @@ void main(){ float dy=vP.y-uL.z, x=vP.x-uK.x; float aa=.5/uDpr;
 in vec3 v; in vec3 fn; uniform vec4 uBox; uniform float uVd; out vec3 vP; out vec3 vN; void main(){ vN=fn; vec3 u=v*.5+.5; vP=vec3(mix(uBox.x,uBox.z,u.x),mix(uBox.y,uBox.w,u.y),-uVd*(1.-u.z)); gl_Position=proj(vP); }`, COMMON + `
 in vec3 vP; in vec3 vN; out vec4 o; uniform vec4 uBox; uniform vec4 uV; uniform float uVd; // uV: kind (0 risk, 1 reward), strength, y of entry, solid
 void main(){ vec2 sz=uBox.zw-uBox.xy; vec2 u=(vP.xy-uBox.xy)/sz; float d=-vP.z/uVd; float far=clamp(abs(vP.y-uV.z)/max(abs(sz.y),1.),0.,1.);
+  vec2 fu=abs(vN.y)>.5?vec2(u.x,d):abs(vN.x)>.5?vec2(d,u.y):u, fw=fwidth(fu)*1.6+1e-6, fe=smoothstep(vec2(0),fw,min(fu,1.-fu)); float soft=fe.x*fe.y;
   float right=1.-smoothstep(.55,1.,u.x)*.75; vec3 c; float a;
   if(uV.x<.5){ float s=fbm(vec2(vP.x*.017+uT*.05,vP.y*.024-uT*.035+vP.z*.03)); s=smoothstep(.25,.85,s); c=mix(vec3(.12,.04,.40),vec3(.36,.17,.90),s*s); a=(.07+.42*s*s)*(.6+.5*far); }
   else { float s=fbm(vec2(vP.x*.010-uT*.03,vP.y*.006+vP.z*.02)); c=mix(vec3(.02,.13,.40),vec3(.14,.52,1.),far); a=(.035+.16*far*far)*(.55+.9*s); }
   float e=0.; if(vN.z>.5){ vec2 q=min(vP.xy-uBox.xy,uBox.zw-vP.xy); q=abs(q); float t=vP.y<vP.y?0.:min(q.y,q.x+(vP.x>uBox.z-40.?50.:0.)); e=smoothstep(1.1,.2,t)*.42; a*=.42; }
   else if(abs(vN.y)>.5) a*=1.5*(1.-d*.5); else if(abs(vN.x)>.5) a*=.9; else a*=.75;
-  vec3 lc=uV.x<.5?LAV:ICE; o=vec4((c*a*(.45+.75*uV.w)+lc*e*(.35+.65*uV.w))*uV.y*right,.4*uV.y); }`];
+  vec3 lc=uV.x<.5?LAV:ICE; o=vec4((c*a*(.45+.75*uV.w)+lc*e*(.35+.65*uV.w))*uV.y*right*soft,.4*uV.y*soft); }`];
   /* the entry: a thin bright plane */
   S.plane = [COMMON + `
 in vec2 p; uniform vec4 uL; uniform float uSd; uniform int uUp; out vec3 vP; out vec2 q; void main(){ q=p*.5+.5; vP=uUp==0?vec3(mix(uL.x,uL.y,q.x),uL.z,-uSd*(1.-q.y)):vec3(mix(uL.x,uL.y,q.x),uL.z+p.y*9.,0.); gl_Position=proj(vP); }`, COMMON + `
@@ -166,8 +169,8 @@ in vec2 q; out vec4 o; uniform vec4 uDt; uniform vec3 uCol; void main(){ float d
   S.down = [FS_QUAD, COMMON + `in vec2 uv; out vec4 o; uniform sampler2D uB; uniform vec2 uPx; uniform float uTh; void main(){ vec3 c=vec3(0); for(int i=0;i<4;i++){ vec2 k=vec2(i&1,i>>1)*2.-1.; vec3 s=min(texture(uB,uv+k*uPx).rgb,vec3(6.)); float l=max(s.r,max(s.g,s.b)); s*=uTh>0.?smoothstep(uTh,uTh*3.,l):1.; c+=s; } o=vec4(c*.25,1.); }`];
   S.up = [FS_QUAD, COMMON + `in vec2 uv; out vec4 o; uniform sampler2D uB; uniform vec2 uPx; uniform float uAmt; void main(){ vec3 c=texture(uB,uv).rgb*4.; for(int i=0;i<4;i++){ vec2 k=vec2(i&1,i>>1)*2.-1.; c+=texture(uB,uv+k*uPx).rgb*2.; vec2 j=i<2?vec2(float(i)*2.-1.,0):vec2(0,float(i)*2.-5.); c+=texture(uB,uv+j*uPx).rgb; } o=vec4(c/16.*uAmt,0.); }`];
   S.dof = [FS_QUAD, COMMON + `in vec2 uv; out vec4 o; uniform sampler2D uB; void main(){ vec4 c=texture(uB,uv);
-    if(uDof>.02){ vec3 s=c.rgb; float w=1.; vec2 px=1./(uWH*uDpr); float a=h2(gl_FragCoord.xy)*.6; float rad=4.6*uDpr*uDof;
-      for(int i=1;i<=18;i++){ float f=float(i); float r=sqrt(f/18.)*rad; float th=f*2.39996+a; vec4 t=texture(uB,uv+vec2(cos(th),sin(th))*r*px); float k=smoothstep(r-1.5,r+1.5,min(t.a,max(c.a,t.a))*4.6*uDpr*(t.a>c.a+.1?.8:1.)); k*=c.a>.02||t.a>.02?1.:0.; s+=t.rgb*k; w+=k; } c.rgb=s/w; }
+    if(uDof>.02){ vec3 s=c.rgb; float w=1.; vec2 px=1./(uWH*uDpr); float a=0.; float rad=4.6*uDpr*uDof;
+      for(int i=1;i<=24;i++){ float f=float(i); float r=sqrt(f/24.)*rad; float th=f*2.39996+a; vec4 t=texture(uB,uv+vec2(cos(th),sin(th))*r*px); float k=smoothstep(r-1.5,r+1.5,min(t.a,max(c.a,t.a))*4.6*uDpr*(t.a>c.a+.1?.8:1.)); k*=c.a>.02||t.a>.02?1.:0.; s+=t.rgb*k; w+=k; } c.rgb=s/w; }
     o=vec4(c.rgb,c.a); }`];
   S.final = [FS_QUAD, COMMON + `in vec2 uv; out vec4 o; uniform sampler2D uB,uG; uniform int uDebug; void main(){ vec4 c=texture(uB,uv);
     if(uDebug==1){ o=vec4(c.rgb,1); return; }
@@ -215,7 +218,7 @@ in vec2 q; out vec4 o; uniform vec4 uDt; uniform vec3 uCol; void main(){ float d
     /* f: everything for one frame, in plot-centred pixels */
     draw(f) {
       const gl = this.gl, T = this.T, dbg = this.debug, c = f.cam;
-      this.U = { uWH: [this.w, this.h], uC: c.c, uD: c.D, uT: f.time % 1000, uFloor: f.floor, uR: c.R, uF: c.F, uF2: c.F2, uDof: dbg ? 0 : c.dof, uDpr: this.dpr, uMirror: 0, uDebug: dbg, uDepth: f.depth, uProf: this.prof };
+      this.U = { uWH: [this.w, this.h], uC: c.c, uD: c.D, uT: f.time % 1000, uFloor: f.floor, uR: c.R, uF: c.F, uF2: c.F2, uDof: dbg ? 0 : c.dof, uDpr: this.dpr, uMirror: 0, uDebug: dbg ? 1 : 0, uDepth: f.depth, uProf: this.prof };
       const nb = f.bars.length / 8; gl.bindBuffer(gl.ARRAY_BUFFER, this.inst); gl.bufferData(gl.ARRAY_BUFFER, f.bars, gl.DYNAMIC_DRAW);
       const add = () => { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); };
       gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthFunc(gl.LEQUAL);
@@ -229,14 +232,14 @@ in vec2 q; out vec4 o; uniform vec4 uDt; uniform vec3 uCol; void main(){ float d
       add(); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
       for (const v of f.vols) { this.use('vol', { uBox: v.box, uV: v.v, uVd: 64 }); gl.drawArrays(gl.TRIANGLES, 0, 36); }
       add(); const half = l => [l.L[0], l.L[1], l.L[2], l.L[3] * .5];
-      for (const l of f.levels) { if (!dbg) this.q('sheet', { uL: l.L, uK: l.K, uM: l.M, uSd: 46 }); this.q('edge', { uL: half(l), uK: l.K, uM: l.M }); }
+      if (dbg !== 2) for (const l of f.levels) { if (!dbg) this.q('sheet', { uL: l.L, uK: l.K, uM: l.M, uSd: 46 }); this.q('edge', { uL: half(l), uK: l.K, uM: l.M }); }
       for (const p of f.planes) this.q('plane', { uL: p.L, uSd: 64, uUp: 0, uSolid: p.solid });
       // 3 the glass itself
       gl.disable(gl.BLEND); this.to(T.ms, true); this.q('copy', { uB: T.back.t }); gl.enable(gl.DEPTH_TEST); this.use('bar', { uB: T.back.t }); if (nb) gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, nb);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.main.f); gl.blitFramebuffer(0, 0, T.main.w, T.main.h, 0, 0, T.main.w, T.main.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
       // 4 the lens, then everything drawn in light stays sharp
-      this.to(T.sharp); this.q('dof', { uB: T.main.t }); add(); for (const l of f.levels) this.q('edge', { uL: half(l), uK: l.K, uM: l.M });
+      this.to(T.sharp); this.q('dof', { uB: T.main.t }); add(); if (dbg !== 2) for (const l of f.levels) this.q('edge', { uL: half(l), uK: l.K, uM: l.M });
       if (!dbg) { for (const p of f.planes) this.q('plane', { uL: p.L, uSd: 64, uUp: 1, uSolid: p.solid });
         for (const p of f.paths) { const b = this.path(p.pts, p.w); this.use('path', { uP: p.P, uCol: p.col, uWd: p.w, uLen: b.L }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, b.n); }
         for (const d of f.dots) this.q('dot', { uDt: d.d, uCol: d.col }); }
