@@ -6,8 +6,8 @@ import * as C from './agencybotcore.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 let MODEL = null;
-const SHOW = { queue: 3, top: 3 };          // long lists start short (phone first; design wave 12-22: 3 each); 'Show all' opens them
-const OPEN = { queue: false, top: false };
+const SHOW = { queue: 3, top: 3, calls: 3 };          // long lists start short (phone first; design wave 12-22: 3 each); 'Show all' opens them
+const OPEN = { queue: false, top: false, calls: false };
 const EXPORTED = 'agency.bot.exported';     // when he last exported, on this phone only (the "Ready to send" list)
 
 function h(tag, attrs, ...kids) {
@@ -129,7 +129,7 @@ function renderHero(m) {
   pill.textContent = ' \u00b7 ' + m.area.label + (m.money.clients ? ' \u00b7 ' + C.plural(m.money.clients, 'client') : '')
     + (m.status === 'stale' ? ' \u00b7 list from ' + m.madeText.split(',')[0] : '');
   setText('ab-line', !n ? 'No new shops tonight' : c.open ? C.plural(c.open, 'shop') + ' to decide' : 'Every window is lit');
-  setText('ab-sub', !n ? 'The bot looks for more every night.' : !done ? 'Each yes or no lights a window.' : c.approve + ' approved, ' + c.skip + ' skipped.');
+  setText('ab-sub', !n ? 'The bot looks for more every night.' : !done ? 'Worth a call? Each answer lights a window.' : c.approve + ' approved, ' + c.skip + ' skipped.');
   lightStreet(done, n);
 }
 
@@ -242,6 +242,39 @@ function wireDeck() {
   });
 }
 
+// ---------------------------------------------------------------------------------------------- to call
+// What happened on each call, on this phone only and in its own key: the file for the PC ('agency.bot.v1') keeps its shape.
+const CALLS = 'agency.bot.calls';
+const RESULTS = [['none', 'No answer'], ['no', 'Not now'], ['yes', 'Yes']];
+function readCalls() { try { const o = JSON.parse(localStorage.getItem(CALLS) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } }
+function renderCalls(m) {
+  const st = readStore(), done = readCalls(), ul = $('ab-calls'), find = ul.getAttribute('data-find');
+  const all = m.queue.filter((q) => (st.decisions[q.id] || {}).s === 'approve' && q.channel === 'call');
+  const n = all.filter((q) => done[q.id]).length, wait = all.filter((q) => !done[q.id]).concat(all.filter((q) => done[q.id]));
+  const pay = m.steps.find((s) => s.id === 'deposit');
+  setText('ready-h', all.length ? 'To call' : 'Next');
+  setText('calls-n', all.length ? n + ' of ' + all.length + ' called' : '');
+  ul.hidden = !all.length;
+  ul.replaceChildren(...(OPEN.calls ? wait : wait.slice(0, SHOW.calls)).map((q) => h('li', { class: 'ab-call', 'data-id': q.id },
+    h('p', { class: 'ab-q-name', text: q.name }),
+    h('a', { class: 'ab-web', href: find + encodeURIComponent([q.name, q.town, 'phone number'].filter(Boolean).join(' ')), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Find the number of ' + q.name, text: 'Find number' }),
+    h('p', { class: 'ab-q-meta', text: [q.trade, q.town].filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(' \u00b7 ') }),
+    h('div', { class: 'ab-res', role: 'group', 'aria-label': 'How the call to ' + q.name + ' went' }, ...RESULTS.map(([k, t]) =>
+      h('button', { class: 'hs-btn', type: 'button', 'data-res': k, 'aria-pressed': done[q.id] === k ? 'true' : 'false', text: t }))),
+    done[q.id] === 'yes' && pay ? h('p', { class: 'ab-call-next', text: pay.text }) : null)));
+  more('calls-more', 'calls', all.length, SHOW.calls, 'to call');
+}
+function onCallClick(e) {
+  const b = e.target.closest('button[data-res]');
+  if (!b || !MODEL) return;
+  const id = b.closest('li').getAttribute('data-id'), k = b.getAttribute('data-res'), o = readCalls();
+  if (o[id] === k) delete o[id]; else o[id] = k;                  // a second tap takes it back
+  try { localStorage.setItem(CALLS, JSON.stringify(o)); } catch (_) { /* this browser cannot save it */ }
+  renderCalls(MODEL);
+  const again = document.querySelector('#ab-calls li[data-id="' + CSS.escape(id) + '"] button[data-res="' + k + '"]');
+  if (again) again.focus({ preventScroll: true });
+}
+
 // ---------------------------------------------------------------------------------------------- ready to send
 function exportedAt() { try { return localStorage.getItem(EXPORTED) || ''; } catch (_) { return ''; } }
 function renderReady(m) {
@@ -252,7 +285,8 @@ function renderReady(m) {
     [ts.length > 0 && exportedAt() >= ts[ts.length - 1], 'Your choices in a file', 'Export them below, then bring the file to the PC'],
     [m.senderReady, 'Your name and address on the emails', m.senderReady ? 'Set on the PC' : 'The law asks for them. Set once on the PC'],
     [sent > 0, 'Your word to start', 'Nothing goes out by itself. You send each one']];
-  $('ab-ready-sec').hidden = !c.approve;     // nothing to get ready before the first yes
+  $('ab-ready-sec').hidden = !c.approve;     // nothing to call or send before the first yes
+  renderCalls(m);
   setText('ready-n', rows.filter((r) => r[0]).length + ' of ' + rows.length);
   $('ab-ready').replaceChildren(...rows.map(([ok, t, d]) => h('li', { class: 'hs-row' + (ok ? ' done' : '') },
     h('b', {}, h('span', { class: 'sr-only', text: ok ? 'Done: ' : 'To do: ' }), t), h('small', { text: d }), h('i', { class: 'ab-tick', 'aria-hidden': 'true', text: ok ? '\u2713' : '' }))));
@@ -469,6 +503,8 @@ async function start() {
   $('ab-export').addEventListener('click', onExport);
   $('deck-export').addEventListener('click', onExport);
   $('queue-more').addEventListener('click', () => { OPEN.queue = !OPEN.queue; if (MODEL) renderQueue(MODEL); });
+  $('ab-calls').addEventListener('click', onCallClick);
+  $('calls-more').addEventListener('click', () => { OPEN.calls = !OPEN.calls; if (MODEL) renderCalls(MODEL); });
   $('top-more').addEventListener('click', () => { OPEN.top = !OPEN.top; if (MODEL) renderTop(MODEL); });
   const doc = await load();
   MODEL = C.buildModel(doc, new Date());

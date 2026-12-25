@@ -44,8 +44,17 @@ html[data-scheme="light"] .ab-deck { padding-top: 18px; }
 .ab-undo:disabled { opacity: .45; }
 .ab-hint { margin-top: 12px !important; text-align: center; }
 
-/* ---------- ready to send ---------- */
-.ab-ready, .ab-queue, .ab-steps, .ab-stages, .ab-leads, .ab-funnel, .ab-sites, .ab-sources { list-style: none; margin: 0; padding: 0; }
+/* ---------- after a yes: call them; then what an email still needs ---------- */
+.ab-call { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0 14px; border-top: 1px solid var(--hs-line); }
+.ab-call:first-child { border-top: 0; }
+.ab-call .ab-q-name { padding: 6px 0 2px; }
+.ab-call .ab-q-meta { grid-column: 1 / -1; }
+.ab-res { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.ab-res .hs-btn { min-height: 44px; padding: 0 6px; font-weight: 500; font-size: 15px; }
+.ab-res .hs-btn[aria-pressed="true"] { background: var(--hs-acc); color: var(--hs-on-acc); font-weight: 600; }
+.ab-call-next { grid-column: 1 / -1; margin-top: 10px !important; font: 500 15px/1.4 var(--hs-font); }
+#ab-ready-fold { margin-top: 8px; }
+.ab-calls, .ab-ready, .ab-queue, .ab-steps, .ab-stages, .ab-leads, .ab-funnel, .ab-sites, .ab-sources { list-style: none; margin: 0; padding: 0; }
 .ab-tick { grid-column: 2; grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--hs-ink3); font: 700 15px/1 var(--hs-font); }
 .done > .ab-tick { border-color: var(--hs-acc); background: var(--hs-acc); color: var(--hs-on-acc); }
 .ab-ready .done b { color: var(--hs-ink2); }
