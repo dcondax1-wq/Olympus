@@ -103,3 +103,4 @@ html[data-pl="today"].dw-top body.pl.wc .wc-fab { position: absolute; z-index: 4
 html[data-pl="today"] .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 68px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4) + 2px); } html[data-pl="today"] .wc-undo.away { transform: translateX(68px); }
 html.dw-on .wc-fab, html.dw-on .wc-undo { opacity: 0; pointer-events: none; }
 html[data-pl="today"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }
+html.un-said body:has(#toast:not([hidden])) .wc-undo { visibility: hidden; }

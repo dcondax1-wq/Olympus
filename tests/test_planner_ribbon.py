@@ -94,7 +94,17 @@ class Phone:
         self.touch("touchEnd")
         self.p.wait_for_timeout(450)
 
+    def quiet(self):
+        """the message after a change goes away (it carries its own Undo; the round button waits for it)"""
+        self.p.evaluate("() => { const t = document.getElementById('toast'), b = t && t.querySelector('button'); if (b && b.textContent === 'Undo') t.remove(); }")
+        self.p.wait_for_timeout(60)
+
+    def can_undo(self):
+        self.quiet()
+        return self.p.is_visible("#wcUndo")
+
     def undo(self):
+        self.quiet()
         self.p.click("#wcUndo")
         self.p.wait_for_timeout(120)
 
@@ -138,7 +148,7 @@ def horizon(br, origin):
     check("f. the arrow keys walk the hours and say them", "PM" in (p.get_attribute("#dwDrag", "aria-valuetext") or "") or "AM" in (p.get_attribute("#dwDrag", "aria-valuetext") or ""), p.get_attribute("#dwDrag", "aria-valuetext"))
     p.keyboard.press("Escape")
     k = 0
-    while p.is_visible("#wcUndo") and k < 9:
+    while f.can_undo() and k < 9:
         f.undo()
         k += 1
     d = f.data()
@@ -169,8 +179,10 @@ def empty_day(br, origin):
     if calls >= 3:
         p.click("#wcSlot .dw-go")
         p.wait_for_timeout(250)
+        check("f. after a change there is one Undo, in the message; the round one comes when it is gone", p.is_visible("#toast button") and not p.is_visible("#wcUndo") and f.can_undo())
+        check("f. what he just booked is not suggested as his focus or in the top 3", "agency leads" not in p.inner_text("#wcTop3") and "Pick your one thing for today" in p.inner_text("#wcFocus"), p.inner_text("#wcTop3"))
         T = f.data()["t"]
-        check("f. Book it: one task, today at 10:45, an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["time"], T[0]["est"]) == (DAY, "10:45", 60) and "agency leads" not in p.inner_text("#wcSlot"), T)
+        check("f. Book it: one task, today at 10:45, an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["est"], T[0]["block"]) == (DAY, 60, {"day": DAY, "start": "10:45", "end": "11:45"}) and "agency leads" not in p.inner_text("#wcSlot"), T)
         f.undo()
         check("f. after Undo nothing is saved", f.data()["t"] == [], f.data()["t"])
     r = p.evaluate("async () => { const D = await import(new URL((await (await fetch('wcday.js')).text()).match(/wcdawn\\.js\\?v=\\d+/)[0], location.href).href), o = (d, h, l = 60) => D.shopsOpen(d, h * 60, l); return ["
@@ -291,11 +303,12 @@ def browser():
             p.wait_for_timeout(150)
             p.evaluate("() => scrollTo(0, 500)")
             p.wait_for_timeout(450)
+            f.quiet()
             u = p.evaluate("() => { const r = document.getElementById('wcUndo').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { ok: !!(e && e.closest('#wcUndo')), away: document.getElementById('wcAdd').classList.contains('away') }; }")
             check("d. scrolled down Add tucks away and Undo stays, tappable", u["ok"] and u["away"], u)
             f.open()
             n = 0
-            while p.is_visible("#wcUndo") and n < 30:
+            while f.can_undo() and n < 30:
                 f.undo()
                 n += 1
             d = f.data()

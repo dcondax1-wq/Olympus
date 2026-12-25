@@ -16,7 +16,7 @@ import { renderCal, openEvent, openItem } from './plancal.js?v=9';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
-import { renderDaily } from './wcday.js?v=10';
+import { renderDaily } from './wcday.js?v=11';
 import { gestures, arm } from './wcgest.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
@@ -310,6 +310,8 @@ function boot() {
   /* back from another page (JARVIS adds tasks here too): a page restored from the back-forward cache missed the storage events, so it
      reads the store again before he can change anything (a stale copy would otherwise be saved over what the other page wrote) */
   addEventListener('pageshow', (e) => { if (e.persisted) { load(); render(); } });
+  /* the message after a change already carries Undo: the round button waits until it is gone (wcdawn.css) */
+  new MutationObserver(() => { const b = document.querySelector('#toast button'); document.documentElement.classList.toggle('un-said', !!b && b.textContent === 'Undo'); }).observe(document.body, { childList: true });
   render();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);

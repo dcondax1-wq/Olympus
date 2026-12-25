@@ -12,7 +12,7 @@ import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.j
 import { dateBar, newHabit } from './wcweek.js?v=7';
 import { heroCard } from './wchero.js?v=5';
 import { ribbon, placeNext } from './wcribbon.js?v=2';
-import { dawn, slotCard } from './wcdawn.js?v=3';
+import { dawn, slotCard } from './wcdawn.js?v=4';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -93,6 +93,11 @@ function botsBlock(day, T) {
 }
 
 /* ------------------------------------------------------------------ the page */
+/** what can still be suggested: a task with its hour booked on this day (and that hour not over) is settled. */
+const unbooked = (day, T) => A.tasks.filter((t) => {
+  const b = t.block && t.block.day === day ? C.toMin(t.block.end || t.block.start) : null;
+  return b == null || (day === T.day && b <= T.min);
+});
 export function renderDaily(root) {
   const T = now(); if (!C.validDay(A.day || '')) A.day = T.day;
   const day = A.day, focus = A.sub === 'focus';
@@ -102,7 +107,7 @@ export function renderDaily(root) {
   if (focus) root.appendChild(bar);
   if (focus) { focusDay(root, day, T); return; }
   const it = itemsFor(day, { today: true }), D = dayTasks(day, T), top = C.dayTop3(A.st, A.tasks, day);
-  const fsug = day >= T.day ? C.suggestFocus(A.st, A.tasks, day, C.dayFocusOf(A.st, day)) : null;
+  const fsug = day >= T.day ? C.suggestFocus(A.st, unbooked(day, T), day, C.dayFocusOf(A.st, day)) : null;
   dawn(day, T, it.timed, nextCard(day, T), bar);   // the horizon over the page (planner.html #wcDawn): his blocks on the hours, the sun at now
   if (day >= T.day) root.appendChild(slotCard(day, T));   // the one next thing: the next free block, or the hour he picked on the horizon
   root.appendChild(top3Panel(day, T, top, fsug));
@@ -126,7 +131,7 @@ function focusPanel(day, T, sug) {
   if (sug && !f && !dismissed.has(day + '|f|' + sug.task)) {
     p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested focus' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.replace(/ · /g, ', ') }),
       h('div', { class: 'wc-btns' }, wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }), wcBtn('Not now', () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'soft'))));
-  } else if (!f) p.appendChild(wcEmpty('The one outcome that would make this day count.', 'Set focus', () => editFocus(day)));
+  } else if (!f) p.appendChild(wcEmpty(day === T.day ? 'Pick your one thing for today.' : 'Pick the one thing for this day.', 'Set focus', () => editFocus(day)));
   return p;
 }
 function top3Panel(day, T, top, fsug) {
@@ -143,7 +148,7 @@ function top3Panel(day, T, top, fsug) {
   if (top.length < 3 && day >= T.day) {
     /* never the same task twice on the page: the focus suggestion (while it waits for Accept) is left out here */
     const have = new Set(top.map((x) => x.task).filter(Boolean)), showF = fsug && !C.dayFocusOf(A.st, day) && !dismissed.has(day + '|f|' + fsug.task) ? fsug.task : '';
-    sugs = C.top3(A.tasks, day).suggested.filter((s) => !have.has(s.t.id) && s.t.id !== showF && !dismissed.has(day + '|t|' + s.t.id)).slice(0, 3 - top.length);
+    sugs = C.top3(unbooked(day, T), day).suggested.filter((s) => !have.has(s.t.id) && s.t.id !== showF && !dismissed.has(day + '|t|' + s.t.id)).slice(0, 3 - top.length);
     for (const s of sugs) ul.appendChild(h('li', { class: 'wc-row sug sug2' }, h('span', { class: 'main' }, h('span', { class: 't', text: s.t.text }), h('span', { class: 'wc-meta', text: 'Suggested: ' + s.why.replace(/ · /g, ', ') })),
       h('div', { class: 'wc-btns' },
         h('button', { type: 'button', class: 'x', onclick: () => { dismissed.add(day + '|t|' + s.t.id); A.render(); }, 'aria-label': 'Not now: ' + s.t.text, title: 'Not now' }, icon('x')),
