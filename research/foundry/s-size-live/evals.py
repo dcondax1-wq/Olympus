@@ -92,12 +92,13 @@ if __name__ == "__main__":
     json.dump(out, open(os.path.join(HERE, "evals.json"), "w", encoding="utf-8"), indent=1)
     # live_odds.json = what the Goals page shows (tools/money/goals_build.py hold_odds): [first payout or pass, account lost or stuck] in 100 by
     # Jan 31, from the bot's own size functions. ATLAS funded = part 1's CODED version; the Rapids' rule already skips (engine/rapid.stack_qty)
-    # so they keep the s-jan-start x0.75 row. Rerun this file after any sizing change.
+    # and come from the real RapidAtlas.size at 2,000 runs with $2 slippage (research/quant/x-team/check_18.json, '...|18|raw'; 12-24 fix: the
+    # s-jan-start x0.75 row used before had no slippage and 22.5 % of the room, so it read 9.0 / 5.5 in 100). Rerun both after a sizing change.
     import importlib.util
     spec = importlib.util.spec_from_file_location("part1", os.path.join(HERE, "run.py"))
     P1 = importlib.util.module_from_spec(spec); spec.loader.exec_module(P1)
     R.SPLITS.update(R.JAN_POOLS)
-    jo = json.load(open("research/foundry/s-jan-start/jan_odds.json", encoding="utf-8"))
+    xt = json.load(open("research/quant/x-team/check_18.json", encoding="utf-8"))
     odds = {n: {} for n in ("ATLAS funded", *R.NOW)}
     for p in R.JAN_POOLS:
         f = P1.job((p, "CODED", H))[1]
@@ -107,8 +108,8 @@ if __name__ == "__main__":
                 a = out[f"{p}|{n}|slip2|real"]
                 odds[n][p] = [a[0], round(a[1] + a[2], 1)]
             else:
-                a = jo[f"{p}|18|atlas_only"][f"A30|{n}"]
-                odds[n][p] = [round(100 * a[0], 1), round(100 * a[1], 1)]
+                a = xt[f"{p}|A|18|raw"]["each"][n]
+                odds[n][p] = [a[0], a[1]]
     doc = {"made": "2026-12-24", "from": "Jan 5", "by": "Jan 31", "atlas_only": True, "odds": odds}
     json.dump(doc, open(os.path.join(HERE, "live_odds.json"), "w", encoding="utf-8"), indent=1)
     print(json.dumps(odds, indent=0))
