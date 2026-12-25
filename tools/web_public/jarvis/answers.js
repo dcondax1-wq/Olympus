@@ -280,7 +280,7 @@ A.agency = async (q) => {
   const priceOf = (p) => `${p.name} ${usd(num(p.price) != null ? p.price : p.setup)} setup + ${usd(p.monthly)}/mo care plan`;
   const town = towns.find((t) => n.includes(' ' + String(t.town || '').toLowerCase() + ' '));
   if (town && has(n, '\\bleads?\\b')) return done(`${town.town}, ${town.state}: ${town.leads} leads (${town.hot} hot) out of ${town.businesses} businesses on the map.`, link('leads'));
-  if (has(n, '\\b(price|prices|pricing|offers?|packages?|charge)\\b') && !has(n, '\\bdeposit\\b')) return done(`Your price list: ${pk.map(priceOf).join('; ')}. Month to month, cancel any time.`, link('offers'));
+  if (has(n, '\\b(price|prices|pricing|offers?|packages?|charge)\\b') && !has(n, '\\bdeposit\\b')) return done(`Your price list: ${pk.map(priceOf).join('; ')}. The care plan runs 12 months from launch day, then month to month with 30 days notice.`, link('offers'));
   if (has(n, '\\bstarter\\b') && !has(n, '\\b(long|days|take)\\b')) { const p = pkg(/starter/i); return done(p ? `${priceOf(p)}. ${txt(p.pitch, 160)}` : 'No Starter price published.', link('offers')); }
   if (has(n, '\\b(3d|signature)\\b')) { const p = pkg(/3d|signature/i); return done(p ? `${priceOf(p)}. ${txt(p.pitch, 160)}` : 'No 3D price published.', link('offers')); }
   if (has(n, '\\bcall engine\\b')) { const p = pkg(/call ?engine/i); return done(p ? `${priceOf(p)}. ${txt(p.pitch, 160)}` : 'No Call engine price published.', link('offers')); }
