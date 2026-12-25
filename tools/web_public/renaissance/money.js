@@ -4,7 +4,7 @@
  * payroad.js PAYROAD.parse / .next: never the raw PC post), the "$ a week" slider with the tested odds, real cash in one row; the rest is
  * folded with its key figure; every entry can be added, edited and deleted (with Undo) in place. */
 import * as F from './fincore.js?v=1';
-import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=3';
+import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL('../', import.meta.url).href;
@@ -78,17 +78,17 @@ function draw() {
   const t = now(), ov = F.overview(T, E, t), R = ov.repo, cur = ov.cur, prev = ov.prev;
   $('lead').textContent = R.has ? `Money file of ${/^\d{4}-\d\d-\d\d/.test(R.asof) ? day(R.asof.slice(0, 10), 1) : 'an unknown date'}, plus what you typed on this phone.` : 'The money file did not load: showing only what you entered on this phone.';
   /* as-of stamp (night-d-ops 2026-12-10): which money these numbers are, and when it was written; a $0 is never presented as a real zero without it */
-  $('oStamp').textContent = R.has ? `Real money file as of ${R.asof.slice(0, 10) || 'a date it does not give'}, plus ${E.income.length + E.spend.length + E.recur.length} rows entered on this phone. Trades are sim, not cash.` : 'The money file did not load, so $0 below means nothing entered on this phone, not a confirmed zero.';
+  $('oStamp').textContent = R.has ? `Real money file as of ${/^\d{4}-\d\d-\d\d/.test(R.asof) ? day(R.asof.slice(0, 10), 1) : 'a date it does not give'}, plus ${E.income.length + E.spend.length + E.recur.length} rows entered on this phone. Trades are sim, not cash.` : 'The money file did not load, so $0 below means nothing entered on this phone, not a confirmed zero.';
   $('oAsof').textContent = cur.partial ? `${cur.label} so far` : cur.label;
   $('evN').textContent = R.has ? `Evals so far: ${F.money(R.feesTotal)} spent, ${F.money(R.paid)} paid out.` : T === undefined ? '' : 'The money file did not load, so evals and payouts are missing here.';
   /* cash flow, this month */
-  const none = !R.has; fig('oIn', none && !cur.allIn ? null : cur.allIn); $('oInN').textContent = cur.payout ? `${F.money(cur.payout)} payouts` : cur.allIn ? 'entered by you' : 'nothing yet';
-  fig('oOut', none && !cur.allOut ? null : cur.allOut); $('oOutN').textContent = cur.allOut ? `${F.money(cur.bizCost)} business · ${F.money(cur.personal)} personal` : 'nothing yet';
-  fig('oNet', none && !cur.allIn && !cur.allOut ? null : cur.net); $('oNetN').textContent = 'in − out';
+  const none = !R.has; fig('oIn', none && !cur.allIn ? null : cur.allIn); $('oInN').textContent = cur.payout ? `${F.money(cur.payout)} payouts` : cur.allIn ? 'entered by you' : '';
+  fig('oOut', none && !cur.allOut ? null : cur.allOut); $('oOutN').textContent = cur.allOut ? (!cur.personal ? 'all business' : !cur.bizCost ? 'all personal' : `${F.money(cur.personal)} personal`) : '';
+  fig('oNet', none && !cur.allIn && !cur.allOut ? null : cur.net); $('oNetN').textContent = '';
   fig('oOp', ov.year.operating);
   const twelve = ov.months.slice(-12);
   monthBars($('oChart'), twelve.map((m) => ({ label: m.label, inn: m.allIn, out: m.allOut, draft: m.draft,
-    tip: [`${m.label} ${m.ym.slice(0, 4)}${m.partial ? ' (so far)' : ''}`, `In: ${F.money(m.allIn)}`, `Out: ${F.money(m.allOut)} (business ${F.money(m.bizCost)}, personal ${F.money(m.personal)})`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] })), { id: 'm', h: 160, label: 'Last 12 months: money in and money out' });
+    tip: [`${m.label} ${m.ym.slice(0, 4)}${m.partial ? ' (so far)' : ''}`, `In: ${F.money(m.allIn)}`, `Out: ${F.money(m.allOut)} (business ${F.money(m.bizCost)}, personal ${F.money(m.personal)})`, ...(m.draft ? [`Waiting for your yes: ${F.money(m.draft)}`] : [])] })), { id: 'm', w: 552, h: 240, label: 'Last 12 months: money in and money out' });
   legend($('oLegend'), [[ACC, 'Money in (real + entered)'], ['#7a7d80', 'Money out'], ['hatch', 'Draft fees waiting for your yes']]);
   const cmp = $('oCmp'); cmp.textContent = '';
   const tr = (a, b, c, d) => { const r = el('tr'); [a, b, c, d].forEach((v) => r.appendChild(el('td', '', v))); cmp.appendChild(r); };
@@ -215,7 +215,7 @@ fetch(ROOT + 'money/truth.json?t=' + Math.floor(Date.now() / 60000), { cache: 'n
 /* ------------------------------------------------------------------ the coin, its ring of light, the next date, "$ a week" */
 const SPLIT = 0.8;                                                 // MFFU Builder: 80% of a request reaches you (docs/ACCOUNT_RULES.md)
 const COIN = { ar: 1206 / 1626, cy: 0.5038, r: 0.2805, floor: 0.7816 };   // the picture's own geometry, parts of its width (tools/films/intros/money_hs.py)
-let G = null, X = null, A = null, CLK = null, wk = 0, lit = 0, hold = 0;                  // lit = how much of the ring is on (0 to 1, the entrance); hold = beads brighten under the finger
+let G = null, X = null, CLK = null, wk = 0, lit = 0, hold = 0;                  // lit = how much of the ring is on (0 to 1, the entrance); hold = beads brighten under the finger
 const GLOW = Array.from({ length: 16 }, (_, i) => [40 - i * 2.2, '126,66,255', .007 + .034 * (i / 15) ** 2]).concat([[4.6, '196,162,255', .9], [1.9, '255,255,255', .9]]);   // a smooth fall-off, no bands
 const frac = (v) => Math.max(0, Math.min(1, v / X.goal));
 /** the trading day (Mon to Fri) the profit gets there at `perWeek`, counting `start` as the first one */
@@ -223,10 +223,10 @@ export function reachDay(togo, perWeek, start) {
   let n = Math.max(1, Math.ceil(togo / (perWeek / 5) - 1e-9)); const d = new Date(start + 'T12:00:00Z');
   for (;;) { const w = d.getUTCDay(); if (w && w !== 6 && !--n) return d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 1); }
 }
-/** business/atlas_only.json (tools/money/atlas_only.py, the one source for these odds) -> the ATLAS row of each market, or null */
-export function odds(A) {
-  const g = (k) => { const x = A && A.rows && A.rows[k] && A.rows[k].accounts && A.rows[k].accounts['ATLAS funded']; return x && [x.pay_jan, x.pay_6m, x.lost_6m].every(Number.isFinite) ? x : null; };
-  const m = ['H2', 'H1', 'REF'].map(g); return m.every(Boolean) && /^\d{4}-\d\d-\d\d$/.test(A.from || '') ? { from: A.from, n: A.n, sessions: A.sessions || 126, fair: m[0], good: m[1], bad: m[2] } : null;
+/** the odds sentence of business/goals.json (tools/money/goals_build.py, the one source here): paid / lost first by Jan 31, [like 2026, like 2021-25], or null */
+export function odds(txt) {
+  const p = /(\d+) in 100 to get there by Jan 31 in a 2026-like market, (\d+) in 100 in a 2021-25-like/.exec(txt || ''), l = /lost first: (\d+) and (\d+) in 100/.exec(txt || '');
+  return p && l ? { paid: [p[1], p[2]], lost: [l[1], l[2]] } : null;
 }
 function ring(x, w, h, t) {
   if (!X) return;
@@ -259,15 +259,18 @@ const VIEW = HS ? HS.view($('coin'), { still: 'assets/hs-money-coin.webp', loop:
   if (X && lit < 1 && !HS.held()) lit = Math.min(1, lit + dt / 1.1); hold += ((held ? 1 : 0) - hold) * Math.min(1, dt * 9);
   const k = lit; lit = 1 - Math.pow(1 - k, 3); ring(x, w, h, t); lit = k; } }) : { redraw() {} };
 
-/** the last day ATLAS may go without a trade (nq/week_review.json, this week's clock, `hard` only) */
-function lastDay(w) { const k = ((w && w.weeks) || []).filter((x) => x && x.current)[0], a = ((k && k.clock) || []).filter((c) => c && /^ATLAS/.test(c.name))[0]; return a && /^\d{4}-\d\d-\d\d$/.test(a.hard || '') ? a.hard : ''; }
+/** the nearest last day without a trade and how many accounts share it (nq/week_review.json, this week's clock, `hard` only) */
+export function lastDay(w, t) {
+  const k = ((w && w.weeks) || []).filter((x) => x && x.current)[0], h = ((k && k.clock) || []).map((c) => (c && /^\d{4}-\d\d-\d\d$/.test(c.hard || '') ? c.hard : '')).filter((d) => d && d >= t).sort();
+  return h.length ? { day: h[0], n: h.filter((d) => d === h[0]).length } : null;
+}
 
 function road() {
   const P = window.PAYROAD, t = today();
   X = P && G ? P.parse(G) : null;
   const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
-  const ka = CLK && CLK >= t ? CLK : '';
-  if (ka) { $('nT').textContent = `Keep ATLAS alive by ${day(ka, true)}`; $('nS').textContent = 'MFFU can close it after 7 days without a trade. Needs the bot on.'; }
+  const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
+  if (ka) { const wd = new Date(ka.day + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }); $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = `Needs the bot on by ${wd}${at ? ` ${at}` : ''}.`; }
   else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; $('nS').textContent = nx.text.split(/(?<=\.)\s+/)[0]; }
   $('next').href = ROOT + 'business/goals.html#weekH'; $('next').hidden = !(ka || nx);
   $('when').hidden = !(X && X.togo > 0);
@@ -286,7 +289,7 @@ function road() {
   VIEW.redraw();
 }
 function slider(name, t) {
-  const S = $('wk'), until = G.hold && G.hold.until, start = until && until > t ? until : t, O = odds(A), end6 = O ? reachDay(O.sessions, 5, O.from) : '', jan = O ? `${O.from.slice(0, 4)}-01-31` : '';
+  const S = $('wk'), until = G.hold && G.hold.until, start = until && until > t ? until : t, O = odds(X.odds);
   /* its own pace: profit so far over the weeks from the day it was funded to the PC's report */
   const from = ((G.ladder || []).filter((s) => s.id === 'atlas_funded')[0] || {}).date, up = String(G.updated || '').slice(0, 10), rp = /report, ([A-Z][a-z]{2}) (\d+)/.exec(X.asof || '');
   let end = up; if (rp && up) { const mm = F.MON.indexOf(rp[1]) + 1, y = Number(up.slice(0, 4)) - (mm > Number(up.slice(5, 7)) ? 1 : 0); end = `${y}-${String(mm).padStart(2, '0')}-${rp[2].padStart(2, '0')}`; }
@@ -295,19 +298,16 @@ function slider(name, t) {
     wk = Number(S.value); const d = reachDay(X.togo, wk, start), far = d.slice(0, 4) !== start.slice(0, 4), txt = day(d, true) + (far ? `, ${d.slice(0, 4)}` : '');
     $('wkUsd').textContent = F.money(wk); $('wkDate').textContent = txt; S.setAttribute('aria-valuetext', `${F.money(wk)} a week: ${txt}`);
     S.style.setProperty('--k', String((wk - S.min) / (S.max - S.min))); $('wkOwn').setAttribute('aria-pressed', String(wk === Number(S.dataset.own)));
-    if (O) { const k = d <= jan ? 'pay_jan' : d <= end6 ? 'pay_6m' : '';   // the tested number that belongs to the date he is looking at
-      $('odB').textContent = k ? `${O.fair[k]} in 100` : 'Not tested'; $('odBn').textContent = k ? `tests paid ${k === 'pay_jan' ? 'by Jan 31' : 'in 6 months'}, ${O.bad[k]} in a bad market` : 'that far out'; }
     VIEW.redraw();
   };
-  if (own) { const v = Math.max(+S.min, Math.min(+S.max, Math.round(own / 5) * 5)); S.dataset.own = v; S.value = v; $('wkOwn').hidden = false; $('wkOwn').textContent = `Own pace: ${F.money(own)}`; $('wkOwn').onclick = () => { S.value = v; put(); }; }
-  $('wkFrom').textContent = `${start > t ? `Counted from ${day(start, true)}, when the pause ends, if trading is back on.` : `Counted from today, if ${name} is trading.`} MFFU also wants 2 traded days and no day above half the profit.`;
-  if (O) {
-    [['pay_jan', 'J'], ['pay_6m', 'S'], ['lost_6m', 'L']].forEach(([k, id]) => ['fair', 'good', 'bad'].forEach((m, i) => { $(`od${id}${i}`).textContent = String(O[m][k]); }));
-    $('odN').textContent = `If trading restarts ${day(O.from)}. ${Number(O.n).toLocaleString('en-US')} test runs a market: fair is Jul to Dec 2026, good Jan to Jun 2026, bad 2021 to 2025. Not a promise.`;
-  } else $('odN').textContent = 'The tested odds did not load, so this date is only arithmetic.';
-  $('odds').hidden = $('odBox').hidden = !O;
+  if (own) { const v = Math.max(+S.min, Math.min(+S.max, Math.round(own / 5) * 5)); S.dataset.own = v; S.value = v; const k = (v - S.min) / (S.max - S.min); $('wkTr').style.setProperty('--o', String(k)); $('wkOwn').className = k > .5 ? 'r' : ''; $('wkOwn').hidden = false; $('wkOwn').textContent = `${name}\u2019s own pace: ${F.money(own)}`; $('wkOwn').onclick = () => { S.value = v; put(); }; }
+  $('wkIf').textContent = start > t ? `, if trading restarts ${day(start)}` : `, if ${name} is trading`;
+  $('wkFrom').textContent = `Tests are not a promise. MFFU also wants 2 traded days and no day above half the profit.`;
+  if (O) [['paid', 'J'], ['lost', 'L']].forEach(([k, id]) => O[k].forEach((v, i) => { $(`od${id}${i}`).textContent = v; }));
+  $('odBox').textContent = O ? `${O.paid[0]} in 100 by Jan 31 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
+  $('odds').hidden = !O;
   S.oninput = put; put();
 }
 for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) $('wk').addEventListener(e, () => { held = v; });
 const get = (p) => fetch(ROOT + p, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-Promise.all([get('business/goals.json'), get('business/atlas_only.json'), get('nq/week_review.json')]).then(([g, a, w]) => { G = g; A = a; CLK = lastDay(w); road(); });
+Promise.all([get('business/goals.json'), get('nq/week_review.json')]).then(([g, w]) => { G = g; CLK = w; road(); });

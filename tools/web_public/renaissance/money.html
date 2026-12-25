@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="payroad.css?v=1">
 <link rel="stylesheet" href="hs.css?v=2">
-<link rel="stylesheet" href="money-hs.css?v=2">
+<link rel="stylesheet" href="money-hs.css?v=3">
 <link rel="preload" as="image" href="assets/hs-money-coin.webp" fetchpriority="high">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps -->
 </head>
@@ -54,16 +54,15 @@
 
   <!-- drag "$ a week": the date the first payout could be asked for, with the tested odds beside it -->
   <section class="hs-sec mo-when" id="when" aria-labelledby="wkDate" hidden>
-    <p class="mo-at"><label for="wk">At <b id="wkUsd"></b> a week it could come</label><button type="button" id="wkOwn" hidden></button></p>
-    <div class="mo-dl"><h2 id="wkDate"></h2><p id="odBox" hidden><b id="odB"></b><span id="odBn"></span></p></div>
-    <input class="mo-range" id="wk" type="range" min="20" max="600" step="5" value="100">
-    <p class="hs-quiet" id="wkFrom"></p>
-    <div class="mo-odds" id="odds" hidden>
-      <h3>Out of 100 test runs</h3>
-      <table><thead><tr><th scope="col">If the market is</th><th scope="col">Fair</th><th scope="col">Good</th><th scope="col">Bad</th></tr></thead>
-        <tbody><tr><th scope="row">Paid by Jan 31</th><td id="odJ0"></td><td id="odJ1"></td><td id="odJ2"></td></tr><tr><th scope="row">Paid in 6 months</th><td id="odS0"></td><td id="odS1"></td><td id="odS2"></td></tr><tr><th scope="row">Account lost in 6 months</th><td id="odL0"></td><td id="odL1"></td><td id="odL2"></td></tr></tbody></table>
-    </div>
-    <p class="hs-quiet" id="odN"></p>
+    <p class="mo-at"><label for="wk">At <b id="wkUsd"></b> a week<span id="wkIf"></span></label></p>
+    <h2 id="wkDate"></h2>
+    <p class="mo-od" id="odBox"></p>
+    <div class="mo-tr" id="wkTr"><input class="mo-range" id="wk" type="range" min="20" max="600" step="5" value="100"><button type="button" id="wkOwn" hidden></button></div>
+    <details class="hs-fold" id="odds" hidden><summary><h3>The tested odds</h3></summary>
+      <table class="mo-odds"><thead><tr><th scope="col">Out of 100 test runs</th><th scope="col">Like 2026</th><th scope="col">Like 2021-25</th></tr></thead>
+        <tbody><tr><th scope="row">Paid by Jan 31</th><td id="odJ0"></td><td id="odJ1"></td></tr><tr><th scope="row">Account lost first</th><td id="odL0"></td><td id="odL1"></td></tr></tbody></table>
+      <p class="hs-quiet" id="wkFrom"></p>
+    </details>
   </section>
 
   <!-- real cash this month, one row; one tap to add -->
@@ -268,7 +267,7 @@
     </details>
   </section>
     <p class="hs-quiet mo-src" id="lead">Loading your money file…</p>
-    <p class="hs-quiet mo-src">Real money: research/business/payouts.csv and expenses.csv, published as money/truth.json. Draft expenses wait for your yes on the <a href="../ledger/">Ledger</a>.</p>
+    <p class="hs-quiet mo-src">Real money comes from your payout and expense files. Draft expenses wait for your yes on the <a href="../ledger/">Ledger</a>.</p>
     <div class="mo-light" data-botlight></div><!-- the bot light (botlight.js): one quiet line, last -->
   </div>
 </main>
@@ -286,7 +285,7 @@
 </nav>
 <script src="hs.js?v=1" defer></script>
 <script src="payroad.js?v=1" defer></script><!-- the road to the first payout; money.js reads PAYROAD.parse / .next -->
-<script type="module" src="money.js?v=7"></script>
+<script type="module" src="money.js?v=8"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="depth.js?v=1" data-depth=".hs-sec" defer></script><!-- depth: 3D settle, no colour (owner 12-18) -->
 </body>
