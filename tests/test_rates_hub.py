@@ -35,9 +35,9 @@ def check(name, ok, why=""):
 def static():
     js = open(os.path.join(HUB, "s_rates.js"), encoding="utf-8").read()
     html = open(os.path.join(HUB, "rates.html"), encoding="utf-8").read()
-    check("s_rates.js: smoother surface (5-day binomial fading out at the front + monotone cubic across maturities)",
-          "[1, 4, 6, 4, 1]" in js and "Fritsch-Carlson" in js and "H.smooth(n - 5, n - 1, i)" in js)
-    check("s_rates.js: 'today' tube = core + halo with a running light", "tubeMat(true)" in js and "tubeMat(false)" in js and "fract(uT * 0.16)" in js)
+    # team-1225: the surface became a rack of glass plates, each one a real day's curve (no smoothing over days), and the running light left
+    check("s_rates.js: each plate is one real day's curve, a monotone cubic across maturities (never past a real yield)", "Fritsch-Carlson" in js)
+    check("s_rates.js: film kit (studio light, polished floor, the grade pass) and a year slider", "from './film.js" in js and "studio(" in js and "Grade" in js and "scrub" in js)
     check("s_rates.js: TIPS curtain from rates.json real.rows", "(r.real || {}).rows" in js and "realT" in js and "0x3fe0c5" in js)
     check("s_rates.js: live Fed countdown (fomc.next_at, paused while hidden)", "function countdown" in js and "f.next_at" in js and "if (DOC.hidden) return;" in js)
     check("s_rates.js: Today line from rates.json story", "r.story" in js)
@@ -78,7 +78,8 @@ def browser():
             check("TIPS: 10-yr after inflation + inflation priced in", g("r10").endswith("%") and g("be10").endswith("%"), (g("r10"), g("be10")))
             check("3-month to 10-yr gap", g("s3m").endswith("bp"), g("s3m"))
             one = pg.evaluate("() => (document.querySelector('.hub-one') || {}).innerText || ''")
-            check("Today = 'the curve says ...'", "The curve says" in one, one[:100])
+            check("the line under the title says what it means for NQ", "NQ" in one and len(one) > 40, one[:100])
+            check("'the curve says ...' is kept in the longer text", "The curve says" in pg.evaluate("() => (document.querySelector('.hub-cap') || {}).textContent || ''"))
             tags = pg.evaluate("() => [...document.querySelectorAll('.hub-tag')].map(t => t.innerText).join(' | ')")
             check("3D labels: 'Real 10Y' and the 2s10s state", "REAL 10Y" in tags.upper() and ("2S10S" in tags.upper()), tags[:200])
             txt = pg.evaluate("() => document.body.innerText")

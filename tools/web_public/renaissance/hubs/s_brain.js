@@ -7,7 +7,7 @@
  * constellation line runs through the findings behind the live strategy (oldest to newest), tap a star = the finding in plain words,
  * search lights the matching stars, and a comet circles the rim carrying what was learned this week. The words come from
  * nq/hubs/research.json (tools/hubs/research_build.py, nightly: public-safe, no $, no names); without it the page works as before. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=7';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,
