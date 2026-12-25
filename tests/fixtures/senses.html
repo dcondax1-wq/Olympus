@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Senses test page</title>
+<!-- A plain test page for jarvis/eyes.js + the conversation (voice-mode.js, voice-engines.js). Not linked or loaded from anywhere on the site.
+     Serve the repo root, open /tests/fixtures/senses.html (https or localhost: the mic needs it). It uses the keys this phone already keeps. -->
+<style>body{font:17px/1.4 system-ui;margin:16px;max-width:640px}button,input{font:inherit;min-height:48px;margin:4px 0}i{display:block;height:14px;background:#4baff1;width:0}pre{white-space:pre-wrap}</style>
+<h1>Senses test</h1>
+<button id="talk">Talk</button> <label><input type="checkbox" id="loud"> loud (cut in by tap only)</label>
+<p id="line"></p><p>You: <b id="you"></b></p><p>JARVIS: <b id="said"></b></p>mic<i id="in"></i>voice<i id="out"></i>
+<p><button id="cam">Camera</button> <button id="lib">Photos</button> or paste a picture</p><div id="pics"></div><pre id="log"></pre>
+<script type="module">
+import { createConversation } from '../../tools/web_public/jarvis/voice-mode.js';
+import * as E from '../../tools/web_public/jarvis/voice-engines.js';
+import * as Eye from '../../tools/web_public/jarvis/eyes.js';
+const $ = (i) => document.getElementById(i), log = (t) => { $('log').textContent += t + '\n'; };
+const T = window.T = { ev: [], lv: [], E, Eye };
+const keys = () => { try { const s = JSON.parse(localStorage.getItem('senses.test.keys') || '{}'); return s; } catch (_) { return {}; } };   // { "groq": "...", "gemini": "..." } typed in by hand on the test phone
+const words = async function* () { for (const w of ('Your Zlarior account has $1,158.90 of room left. That is two losing days. ' + 'The next payout step is far away, so nothing to do today. Ask me about the plan if you want it.').match(/\S+\s*/g)) { await new Promise((k) => setTimeout(k, 40)); yield w; } };
+const make = () => { const talker = E.createTalker({ engines: E.createVoiceEngines({ keys }) });
+  T.talker = talker; T.talk = createConversation({ talker, hearing: E.createHearing({ keys }), wavOf: E.wavOf, createLevels: E.createLevels, loud: $('loud').checked, quietMs: T.quietMs, answer: (t) => { T.asked = (T.asked || []).concat(t); return words(); } }); };
+$('talk').onclick = () => { if (!T.talk || !T.talk.active()) make(); T.talk.tap(); };
+addEventListener('jarvis:talk', (e) => { const d = e.detail; T.ev.push({ ...d, t: performance.now() }); $('line').textContent = d.phase + ': ' + d.line; $('you').textContent = d.you; $('said').textContent = d.said; });
+addEventListener('jarvis:level', (e) => { T.lv.push({ ...e.detail, t: performance.now() }); $('in').style.width = e.detail.in * 100 + '%'; $('out').style.width = e.detail.out * 100 + '%'; });
+const show = async (files) => { const r = await Eye.prepareAll(files); T.pics = r.pics; r.errors.forEach(log); for (const p of r.pics) { log(`${p.w} x ${p.h}, ${p.kb} KB`); const im = new Image(); im.src = 'data:image/jpeg;base64,' + p.jpeg; im.style.width = '100%'; $('pics').append(im); } };
+$('cam').onclick = async () => show(await Eye.pickImage({ from: 'camera' })); $('lib').onclick = async () => show(await Eye.pickImage({ from: 'library' }));
+addEventListener('paste', (e) => show(Eye.pasted(e)));
+T.ready = true;
+</script></html>
