@@ -175,6 +175,12 @@ Every number was matched to its claim. All figures are right; these lines say mo
 Same trades and the same net $ in all 24 cells (nq_rules.json at 810c3f6a). No rule is positive in 2021-25, 2026 H1 and Jul-Oct together, so all six are rejected by the lane's own bar.
 The nice "fresh" numbers (Oct 17 on: N3 +$1,378, N4 +$1,613, N6 +$2,148 a micro) are 29 to 45 trades after years of losses: not a lead.
 
+## d-close, auctions, first look at 87567202 (5 of 12 days, not graded)
+- **The 15:50 jump is real on NQ too** (check_d_close_1550.py, 247 days of 2026 1-minute bars): the 15:50 minute moves 6.5 bp against 2.4 the minute before, on 2.7 times the volume.
+- **Nothing left a minute later:** going with it from 15:51 gives -0.4 bp to 15:55 (t -0.8) and +0.5 bp to 16:00 (t 0.5): -$5.17 and +$0.34 a micro after costs. One look, 2026 only.
+- With 12 days and a spread of 18 bp a day, the auction tests can only see an average of about 15 bp. "Not shown" is the most they can say.
+- BIG15 and ALL gave the same side on all days for C1 and C2, so 30 tests are fewer than 30 separate ones.
+
 ## Data traps found on the way (tick-recorder store of night-1215-ofdata, against data/NQ_5m.csv)
 - Contract change at 00:00 New York time on 2026-09-11 (+299 points). Only the evening part of that session is in the old contract: overnight high / low of 09-11 are wrong if mixed. d-nqflow moves
   the night by one median, so its 09-11 overnight level was off (1 of 84 sessions). 09-14 is clean. **Fixed by the lane** (bedbd2c36: both days out, six Friday bars from NQ_5m, 53.4% became 53.3%).
