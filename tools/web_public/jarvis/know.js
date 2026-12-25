@@ -1,6 +1,5 @@
 /* JARVIS KNOW (12-25): finds the one fact he means, however he types it, and the guard that stops a wrong number.
  * WIRING (chain.js, the lead's; Reach = the reach pack, which carries both):
- *   docs/know_chain.patch is the whole change for chain.js (git apply docs/know_chain.patch):
  *   1. right after the exact rules, in lookup() and in order(): Reach.know.ask(q), never for private words
  *   2. before norm() of every reply of now, connect, answers, biz and the no-key brain: reach.js's fits(question, reply) (true / false); a misfit
  *      goes on to the next module, and with nobody left it is "That is not in your files, so I will not guess."
