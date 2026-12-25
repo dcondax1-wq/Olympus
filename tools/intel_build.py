@@ -6,7 +6,7 @@
 events.json   { v, built, from, to, total, days: [[day, commits, { area: n }]], src: [names], events: [[id, t, kind, area, w, title, src#, href, note]] }
   Built from the site's own published files and this repo's git history. APPEND ONLY for history: a shallow clone (or a file that keeps only the
   last 90 rows) never erases what an earlier build knew: old events and old days are merged back in by id.
-sources.json  { v, built, sources: [{ id, path, name, area, at, kind: 'file' | 'git', maxH, by, kb }] }: the page works out the age itself.
+sources.json  { v, built, mods: [hub ids that have their own page file], sources: [{ id, path, name, area, at, kind: 'file' | 'git', maxH, by, kb }] }: the page works out the age itself.
 
 Public files in, public files out: no name, email, account id or balance is ever written here; the hidden paper bot is left out (counted, not named).
 """
@@ -83,7 +83,8 @@ def from_git():
             continue
         if len(subj) > 90:                                             # the long ones lose their brackets first
             subj = re.sub(r"\s*\([^()]*\)", "", subj)
-        title = clean(re.sub(r"^(?:night|day|wave)-[\w-]+[:,]?\s*", "", re.sub(r"\((?:[\w./-]+\.py|[0-9a-f]{7,})\)", "", subj)))
+        title = clean(re.sub(r"^(?:(?:night|day|wave)-[\w-]+[:,]?|[a-z]-[\w-]+:)\s*", "", re.sub(r"\((?:[\w./-]+\.py|[0-9a-f]{7,})\)", "", subj)))
+        title = title[:1].upper() + title[1:]
         kind = "fixed" if FIX.search(subj) else "research" if a == "research" else "jarvis" if a == "jarvis" else "shipped"
         rows.append([eid("git", sha), t.strftime("%Y-%m-%dT%H:%MZ"), kind, a, 1, title, "Project history", "", "", d])
     by, seen, out = {}, set(), []
@@ -282,7 +283,8 @@ def build(now=None):
     dl = [dd[d] for d in sorted(dd)]
     events = {"v": 1, "about": "What happened in Olympus, typed, newest first (tools/intel_build.py). Public facts only.", "built": now.strftime("%Y-%m-%dT%H:%MZ"),
               "from": dl[0][0] if dl else "", "to": dl[-1][0] if dl else "", "total": sum(d[1] for d in dl), "days": dl, "src": src, "events": [[*e[:6], src.index(e[6]), *e[7:9]] for e in ev]}
-    return events, {"v": 1, "about": "The date inside every data file of the site (tools/intel_build.py). kind git = the file carries no date, so its last change is used.", "built": events["built"], "sources": sources()}
+    return events, {"v": 1, "about": "The date inside every data file of the site (tools/intel_build.py). kind git = the file carries no date, so its last change is used.", "built": events["built"],
+                    "mods": sorted(f[:-3] for f in (os.listdir(os.path.join(OUT, "hubs")) if os.path.isdir(os.path.join(OUT, "hubs")) else []) if f.endswith(".js")), "sources": sources()}
 
 
 def dump(name, obj, key):
