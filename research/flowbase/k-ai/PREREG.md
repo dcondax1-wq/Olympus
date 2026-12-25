@@ -29,3 +29,10 @@ Builder 25K shape (+$1,500 target, $1,000 end-of-day trailing loss that stops at
 results, true edge 0 / 0.10 / 0.20 R, risk $50 / $100 / $150 / $250 a trade, 250 days at most. Reports pass, fail, still open, median days.
 
 Tests with a p-value: 2 (A1, A2).
+
+## Addendum (after run.py's first result, before the two items below were run)
+- Seen first: A2's fill bar is unfair on 5m bars (the bar's low often printed before the touch). `check_1m.py` measures that. It is POST-HOC and changes no verdict.
+- Calculation C uses the real Builder 25K floor lock ($25,100), not "start balance".
+- **Table D (0 tests):** odds that the 09:30-16:00 session touches yesterday's RTH high / low / close, by distance from the 08:40 price in ADR. Counted on
+  2021-24, checked on 2025-26 (Brier against always saying the average). It is d-read's known result moved to the time the daily plan is written.
+- **Calculation E (simulation, 0 tests):** days of odds (5 questions a day) needed to tell a reader who really improves on the formula from one who only adds noise.
