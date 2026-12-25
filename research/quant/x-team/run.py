@@ -174,8 +174,8 @@ def table(split, clean):
 
 
 def job(a):
-    split, var, H, n, gate = a
-    days, ns, info = table(split, not gate)
+    split, var, H, n, gate, *raw_list = a                # a 6th item True = the raw trade list with the real Rapid function (check.py)
+    days, ns, info = table(split, not (gate or (raw_list and raw_list[0])))
     rng = np.random.default_rng(SEED)
     bench = float(var[1:]) if var[0] == "C" else 0
     rows, per = [], {m: [0, 0, 0, 0.0] for m in NAMES}
@@ -210,14 +210,17 @@ def job(a):
                 x.end()
         lost = [x for x in F if x.lost]
         cash = sum(x.cash for x in F)
-        parked = sum(1 for x in F if bench and not x.lost and not x.done and (x.e or x.f) and x.room0() < bench)
-        rows.append((any(x.good for x in F), cash, cash - sum(PRICE[x.name] for x in lost), len(lost), parked, sum(x.passed for x in F)))
+        pk = [x for x in F if bench and not x.lost and not x.done and (x.e or x.f) and x.room0() < bench]
+        parked = len(pk)
+        rows.append((any(x.good for x in F), cash, cash - sum(PRICE[x.name] for x in lost), len(lost), parked, sum(x.passed for x in F),
+                     cash - sum(PRICE[x.name] for x in lost + pk)))
         for x in F:
             p = per[x.name]; p[0] += x.good; p[1] += x.lost; p[2] += x.passed; p[3] += x.cash
     z = np.array(rows, float)
     return f"{split}|{var}|{H}", {"good": round(100 * z[:, 0].mean(), 1), "usd": round(z[:, 1].mean(), 1), "net": round(z[:, 2].mean(), 1),
         "net_se": round(z[:, 2].std() / n ** .5, 1), "lost2": round(100 * (z[:, 3] >= 2).mean(), 1), "lost": round(z[:, 3].mean(), 2),
         "parked": round(z[:, 4].mean(), 2), "passes": round(z[:, 5].mean(), 2),
+        "out2": round(100 * (z[:, 3] + z[:, 4] >= 2).mean(), 1), "net_out": round(z[:, 6].mean(), 1),    # post-hoc: parked = out of play
         "each": {m: [round(100 * p[0] / n, 1), round(100 * p[1] / n, 1), round(100 * p[2] / n, 1), round(p[3] / n)] for m, p in per.items()}}
 
 
