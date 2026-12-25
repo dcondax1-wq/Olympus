@@ -57,7 +57,8 @@ html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 .hs .ha-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hs-acc); font-weight: 500; }
 
 @media (min-width: 560px) {
-  html[data-hs="home"] .hs-view { height: auto; aspect-ratio: 1206 / 2622; min-height: 0; --hs-lift: -34%; }
+  html[data-hs="home"] .hs-view { height: auto; aspect-ratio: 1206 / 2622; min-height: 0; --hs-lift: -18%; }
+  html[data-hs="home"] .hs-hero { height: clamp(540px, 62svh, 620px); }
   .hs-tiles { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .hs-view, .hs-say, .hs > * { transition: none !important; } }
@@ -65,3 +66,4 @@ html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 /* light: the picture ends in a clean cut (kit), so the shade under the words stops short of black */
 html[data-hs="home"][data-scheme="light"] .hs-hero::after { background: linear-gradient(to bottom, transparent, rgba(0,0,0,.36) 34%, rgba(0,0,0,.66) 74%, rgba(0,0,0,.8)); }
 .ha-body .hs-h a { min-width: 44px; min-height: 44px; }
+@media (max-width: 359px) { .ha-find { gap: 8px; } .hs .ha-chart { padding: 0 13px; gap: 6px; } .ha-find label { padding-left: 13px !important; padding-right: 6px !important; gap: 7px !important; } }

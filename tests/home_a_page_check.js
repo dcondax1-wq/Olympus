@@ -1,0 +1,55 @@
+/* the browser half of tests/test_home_a.py: node tests/home_a_page_check.js <site folder>. One JSON line per check: [name, ok, info] */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const WEB = path.resolve(process.argv[2] || 'tools/web_public'), IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal'];
+const say = (n, ok, info) => console.log(JSON.stringify([n, !!ok, info === undefined ? '' : info]));
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', woff2: 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); let b; try { b = fs.readFileSync(f); } catch (e) { r.writeHead(404); return r.end(); }
+  const h = { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'accept-ranges': 'bytes' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
+  if (m) { const s = +m[1], e = m[2] ? +m[2] : b.length - 1; r.writeHead(206, { ...h, 'content-range': `bytes ${s}-${e}/${b.length}` }); r.end(b.subarray(s, e + 1)); } else { r.writeHead(200, h); r.end(b); }
+});
+const audit = () => {
+  const V = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; }, S = (e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; };
+  return { side: document.documentElement.scrollWidth - innerWidth, tiles: [...document.querySelectorAll('.hs-tile')].map((a) => [a.dataset.id, a.querySelector('span').textContent, a.getAttribute('href')]),
+    taps: [...document.querySelectorAll('.hs a[href], .hs button, .hs summary, .hs input')].filter((e) => V(e) && S(e)).map((e) => e.outerHTML.slice(0, 80)) };
+};
+const vids = () => [...document.querySelectorAll('video')].filter((v) => !v.paused && v.readyState > 1).map((v) => v.currentSrc.split('/').pop().split('?')[0]);
+srv.listen(0, '127.0.0.1', async () => {
+  const url = `http://127.0.0.1:${srv.address().port}/renaissance/home-a.html`, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
+  const page = async (w = 402, theme = 'dark', k = {}) => {
+    const c = await b.newContext({ viewport: { width: w, height: 874 }, hasTouch: true, serviceWorkers: 'block', timezoneId: 'America/New_York', ...k });
+    await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await c.addInitScript((t) => { try { localStorage.setItem('ren.theme', t); } catch (e) { /* */ } }, theme);
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); return p;
+  };
+  const main = async () => {
+    const p = await page(); await p.goto(url + '?intro=0'); await p.waitForFunction(() => window.WALLET && WALLET.ready(), null, { timeout: 15000 }); await p.waitForTimeout(1500);
+    const a = await p.evaluate(audit);
+    say('c. seven tiles in order, each with one fact and a real page', a.tiles.map((t) => t[0]).join() === IDS.join() && a.tiles.every((t) => t[1] && !/undefined|NaN|null/.test(t[1]) && fs.existsSync(path.join(WEB, 'renaissance', t[2]))), a.tiles);
+    say('c. every tap is 44 px or more', !a.taps.length, a.taps);
+    const v0 = await p.evaluate(vids); await p.evaluate(() => document.querySelector('#card-planner').scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500); const v1 = await p.evaluate(vids);
+    say('c. one video at a time: the summit, then the tile in the middle', v0.join() === 'hs-home-a.mp4' && v1.length === 1 && /^hs-home-a-/.test(v1[0]), [v0, v1]);
+    await p.fill('#wfind', 'payout'); const n = await p.locator('#wres a').count(); await p.fill('#wfind', 'zzqq'); const none = await p.innerText('#wres'); await p.fill('#wfind', '');
+    say('c. find: a word finds pages, nonsense says so, empty closes it', n > 0 && /Nothing called/.test(none) && await p.evaluate(() => document.querySelector('#wres').hidden), [n, none]);
+    const d = await p.evaluate(() => WALLET.diffOf({ acc: { A: 400 }, dec: 1, ag: 30 }, { acc: { A: 460, B: 10 }, dec: 2, ag: 28 }).map((x) => x.v)), same = await p.evaluate(() => WALLET.diffOf({ acc: { A: 1 }, dec: 1, ag: 3 }, { acc: { A: 1 }, dec: 1, ag: 3 }).length);
+    say('c. since you last looked: a balance, a decision, drafts; a new account is not a gain; the same = nothing', d.join('|') === '+$60||\u22122' && same === 0, d);
+    await p.evaluate(() => localStorage.setItem('oly.home.seen.v1', JSON.stringify({ t: 1, acc: {}, dec: 0, ag: 1 }))); await p.reload(); await p.waitForFunction(() => window.WALLET && WALLET.ready(), null, { timeout: 15000 }); await p.waitForTimeout(1500);
+    const nw = await p.evaluate(() => [document.querySelector('#haNew').hidden, document.querySelector('#haNewL').innerText]); say('c. a real change since the last visit is shown', nw[0] === false && /Agency drafts/.test(nw[1]), nw);
+    await p.click('#card-money'); await p.waitForLoadState('load'); const at = p.url(); await p.goBack(); await p.waitForTimeout(1500);
+    const y = await p.evaluate(() => scrollY); say('c. a tile opens its page; Back returns to the same place, not the top', /money\.html/.test(at) && y > 100, [at, y]);
+    await p.context().close();
+  };
+  const width = async ([w, th]) => {
+    const p = await page(w, th); await p.goto(url + '?intro=0#data'); await p.waitForTimeout(1800); const a = await p.evaluate(audit), o = await p.evaluate(() => [document.querySelector('#pages-data').open, document.documentElement.dataset.scheme]);
+    say(`c. ${w} px ${th}: no sideways scroll, 44 px taps, #data opens Data's pages`, a.side <= 0 && !a.taps.length && o[0] && o[1] === th, [a.side, a.taps, o]); if (process.argv[3]) { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await p.screenshot({ path: `${process.argv[3]}/w${w}.png` }); } await p.context().close();
+  };
+  const calm = async () => { const p = await page(402, 'dark', { reducedMotion: 'reduce' }); await p.goto(url + '?intro=0'); await p.waitForTimeout(1500); const v = await p.evaluate(vids); say('c. reduced motion: the picture stays still', !v.length, v); await p.context().close(); };
+  const film = async () => {
+    const p = await page(); await p.goto(url + '?intro=1'); await p.waitForFunction(() => document.documentElement.classList.contains('forge-on'), null, { timeout: 8000 }); const during = await p.evaluate(() => document.documentElement.className);
+    await p.waitForFunction(() => !document.documentElement.classList.contains('forge-on'), null, { timeout: 60000 }); await p.waitForTimeout(2600);
+    const o = await p.evaluate(() => ({ c: document.documentElement.className, fly: document.querySelectorAll('.ha-fly').length, op: ['.hs-say', '.hs-next', '.ha-body', '#wname', '#haView'].map((s) => getComputedStyle(document.querySelector(s)).opacity) }));
+    say('c. the whole film plays, then the page is there: nothing left hidden, the flying word is gone', /ha-rest/.test(during) && !/ha-/.test(o.c) && !o.fly && o.op.every((x) => x === '1'), [during, o]); await p.context().close();
+  };
+  let bad = 0; const safe = (n, f) => f().catch((e) => { bad = 1; say('c. ' + n, false, e.message.slice(0, 300)); });
+  await safe('main', main); await Promise.all([safe('film', film), (async () => { for (const w of [[320, 'light'], [402, 'light'], [768, 'dark'], [1280, 'light']]) await safe('width', () => width(w)); await safe('calm', calm); })()]);
+  say('c. no page error anywhere', !errs.length, errs); await b.close(); srv.close(); process.exit(bad);
+});
