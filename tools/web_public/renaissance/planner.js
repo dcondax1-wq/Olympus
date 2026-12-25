@@ -16,7 +16,7 @@ import { renderCal, openEvent, openItem } from './plancal.js?v=9';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=7';
-import { renderDaily } from './wcday.js?v=8';
+import { renderDaily } from './wcday.js?v=9';
 import { gestures, arm } from './wcgest.js?v=2';
 
 /* ------------------------------------------------------------------ routes */
@@ -314,6 +314,7 @@ function boot() {
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
   getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });
+  getJSON('agency_bot.json').then((j) => { const n = j && Array.isArray(j.queue) ? j.queue.filter((x) => x && x.channel === 'call').length : 0; A.calls = n; if (n && A.route === 'daily' && calm()) render(); });   // the agency bot's call list: what a free hour is offered when his own list has nothing for it (wcdawn.js)
   getJSON('../nq/news_week.json').then((j) => { A.econ = j; if (['weekly', 'daily'].includes(A.route) && calm()) render(); });
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);

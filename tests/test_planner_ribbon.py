@@ -11,7 +11,7 @@ c. THUMB (real touch events): the grip drags a block to a new time; hold + drag 
 d. UNDO: on screen whenever there is something to take back (also scrolled down), survives a reload, brings back exactly the first state;
    Redo works; a row another page wrote meanwhile (JARVIS, Home) is never wiped by it.
 f. THE HORIZON (wcdawn.js, h-planner 2026-12-25): x -> minute -> x agree; the day film is wound to the time it is now; the sun, his blocks and
-   the next free block; Fill it = one block and nothing else touched; drag + let go = that hour, typed or tapped; the past plans nothing; a
+   the next free block; Book it = one block and nothing else touched; drag + let go = that hour, typed or tapped; the past plans nothing; a
    stroke up scrolls; the keys work; late at night it offers tomorrow; Undo brings back exactly the first save.
 e. 0 console errors, taps >= 44 px, no sideways scroll, in the dark and the light theme; three things at once stay readable.
 """
@@ -114,7 +114,7 @@ def horizon(br, origin):
     p.click("#wcSlot .dw-go")
     p.wait_for_timeout(250)
     d = f.data()
-    check("f. Fill it: that task gets the block, no other field of any row changes", f.task("t5")["block"] == {"day": DAY, "start": "10:45", "end": "11:15"} and not [x for x in lost(TASKS, d["t"]) if x != "t5.block"]
+    check("f. Book it: that task gets the block, no other field of any row changes", f.task("t5")["block"] == {"day": DAY, "start": "10:45", "end": "11:15"} and not [x for x in lost(TASKS, d["t"]) if x != "t5.block"]
           and not lost(STATE["events"], d["s"]["events"]), [f.task("t5"), lost(TASKS, d["t"])])
     q = p.evaluate("() => { const r = document.getElementById('dwDrag').getBoundingClientRect(); return [r.left, r.top + r.height * .6, r.width]; }")
     x = lambda m: p.evaluate("async (a) => { const D = await (" + st + ")(); return D.edge(a[0], a[1], 500)[0]; }", [m, q[2]]) + q[0]  # noqa: E731
@@ -151,7 +151,29 @@ def horizon(br, origin):
     p.click("#wcSlot .dw-go")
     p.wait_for_timeout(250)
     t5 = f.task("t5")
-    check("f. late at night it offers tomorrow, and the task goes there whole (due and block)", "Tomorrow" in txt and t5["block"]["day"] == t5["due"] == "2026-12-25" and not f.errs, [txt, t5])
+    check("f. late at night it offers tomorrow, and the task goes there whole (due and block)", "tomorrow" in txt and t5["block"]["day"] == t5["due"] == "2026-12-25" and not f.errs, [txt, t5])
+    f.ctx.close()
+
+
+def empty_day(br, origin):
+    """nothing planned: one line instead of blank hours, and the free block offers a real thing (the agency bot's call list), never an invented one"""
+    f = Phone(br, origin, {})
+    p = f.p
+    p.wait_for_timeout(800)
+    check("f. an empty day is one line, no ribbon; the ribbon opens on a tap", "Free until 10 PM" in p.inner_text("#wcSched") and not p.query_selector(".wc-rb"), p.inner_text("#wcSched"))
+    n = p.evaluate("async () => { try { return (await (await fetch('agency_bot.json')).json()).queue.filter((x) => x.channel === 'call').length; } catch (e) { return 0; } }")
+    txt = p.inner_text("#wcSlot")
+    check("f. with nothing of his own to do it offers the calls that really wait on the agency list, else asks what goes there", (f"Do: Call {min(10, n)} agency leads, 1 h" in txt) if n >= 3 else "What goes there" in txt, [n, txt])
+    if n >= 3:
+        p.click("#wcSlot .dw-go")
+        p.wait_for_timeout(250)
+        T = f.data()["t"]
+        check("f. Book it: one task, today at 10:45, an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["time"], T[0]["est"]) == (DAY, "10:45", 60) and "agency leads" not in p.inner_text("#wcSlot"), T)
+        f.undo()
+        check("f. after Undo nothing is saved", f.data()["t"] == [], f.data()["t"])
+    p.click("#wcSched .dw-open")
+    p.wait_for_timeout(250)
+    check("f. a tap shows the hours, free time to tap", p.query_selector(".wc-rb .rb-free button") is not None and not f.errs and not AK.taps(p), [f.errs[:3], AK.taps(p)[:4]])
     f.ctx.close()
 
 
@@ -185,6 +207,7 @@ def browser():
     try:
         with AK.browser() as br:
             horizon(br, origin)
+            empty_day(br, origin)
             sky(br, origin)
             f = Phone(br, origin, SAVE)
             p = f.p

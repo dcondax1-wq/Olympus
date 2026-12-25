@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="wc.css?v=8">
 <link rel="stylesheet" href="wcdepts.css?v=3">
 <link rel="stylesheet" href="hs.css?v=1"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="wcdawn.css?v=1"><!-- Today: the dawn horizon and everything under it -->
+<link rel="stylesheet" href="wcdawn.css?v=2"><!-- Today: the dawn horizon and everything under it -->
 <script src="hs.js?v=1"></script>
 </head>
 <body class="t-zen pl wc">
@@ -47,7 +47,8 @@
   <header class="wc-head">
     <div class="wc-ttl">
       <a class="wc-back" id="wcBack" href="#more" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>More</span></a>
-      <h1 id="wcTitle">Today</h1>
+      <a class="hs-back" id="dwBack" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <h1><span class="dw-name">Planner</span><span id="wcTitle">Today</span></h1><!-- on Today the page is called Planner, the day beside it; wcTitle stays for a screen reader -->
       <p class="wc-sub" id="wcSub"></p>
     </div>
     <div class="wc-acts">
@@ -67,15 +68,15 @@
   <div class="view" id="view" aria-live="off">
     <noscript><p class="empty">The planner needs JavaScript.</p></noscript>
   </div>
-  <p class="saved" id="wcSaved" data-saved></p>
-  <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
+  <div class="dw-foot"><p class="saved" id="wcSaved" data-saved></p>
+  <div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js, night-botlight) -->
 </main>
 <!-- the one-thumb add (quick create: task, event, priority, goal, win, waiting-on); bottom right above the site's tab bar, not a bar -->
 <button type="button" class="wc-undo" id="wcUndo" aria-label="Undo" title="Undo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><!-- one step back, there as long as there is something to undo -->
 <button type="button" class="wc-fab" id="wcAdd" aria-label="Add: a task, event, priority or goal" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
 
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="planner.js?v=11"></script>
+<script type="module" src="planner.js?v=12"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>
