@@ -47,55 +47,86 @@ async function load() {
 }
 
 // ---------------------------------------------------------------------------------------------- the street (hero)
-// The picture and its loop are the last frame of the film tools/films/intros/street.py, where the shop that is next is already lit.
-// GLOW = the light each of the other 29 windows adds, cut out of real renders (street_hero.py glow): [x, y, w, h in the sheet, x, y in
-// the 1080 px wide picture]; the sheet is stored at 3/4 size. One lead decided = one more window.
+// The picture and its loop are the last frame of the film tools/films/intros/street.py: street lamps only, every window dark. GLOW = the
+// light each of the 30 windows adds, cut out of real renders (street_hero.py glow): [x, y, w, h in the sheet, x, y in the 1080 px wide
+// picture]; the sheet is stored at 3/4 size. One lead decided = one window. The canvas paints only while a window changes.
 const GLOW = [
-  [0, 2510, 964, 1024, 0, 592], [542, 4522, 480, 696, 212, 560], [0, 4522, 540, 716, 212, 628], [674, 5240, 272, 560, 300, 484],
-  [396, 5240, 276, 564, 340, 532], [0, 5240, 160, 628, 180, 196], [580, 1372, 152, 1032, 248, 160], [130, 1372, 128, 1124, 324, 108],
-  [162, 5240, 232, 588, 280, 440], [0, 5870, 136, 484, 156, 248], [138, 5870, 132, 428, 320, 380], [272, 5870, 128, 284, 332, 428],
-  [0, 0, 240, 1370, 788, 296], [786, 0, 172, 1154, 0, 512], [612, 3536, 164, 928, 508, 424], [680, 0, 104, 1156, 248, 96],
-  [778, 3536, 172, 928, 596, 464], [242, 0, 236, 1366, 712, 300], [474, 1372, 104, 1036, 216, 136], [312, 3536, 136, 960, 424, 364],
-  [402, 5870, 192, 224, 12, 300], [194, 3536, 116, 980, 156, 168], [480, 0, 96, 1184, 340, 48], [0, 3536, 192, 984, 652, 508],
-  [260, 1372, 212, 1118, 76, 548], [0, 1372, 128, 1136, 388, 216], [450, 3536, 160, 936, 472, 396], [966, 2510, 100, 1000, 192, 140],
-  [578, 0, 100, 1168, 288, 100],
+  [0, 4134, 908, 1044, 72, 452], [0, 1630, 972, 1252, 0, 448], [170, 6186, 484, 768, 208, 560], [0, 6988, 552, 728, 208, 624],
+  [0, 6186, 168, 800, 396, 484], [656, 6186, 176, 740, 428, 532], [910, 4134, 120, 1016, 200, 208], [766, 2884, 124, 1084, 264, 168],
+  [456, 2884, 104, 1148, 336, 120], [936, 5180, 140, 804, 364, 444], [554, 6988, 108, 720, 168, 252], [664, 6988, 104, 428, 344, 384],
+  [770, 6988, 108, 284, 348, 428], [0, 0, 220, 1628, 796, 292], [432, 0, 180, 1456, 0, 520], [774, 5180, 160, 928, 512, 428],
+  [974, 1630, 92, 1252, 260, 104], [438, 5180, 192, 944, 592, 464], [222, 0, 208, 1572, 720, 300], [562, 2884, 92, 1148, 228, 148],
+  [312, 5180, 124, 968, 432, 368], [880, 6988, 172, 208, 28, 312], [210, 5180, 100, 980, 172, 180], [194, 2884, 80, 1168, 352, 64],
+  [0, 5180, 208, 1004, 636, 492], [0, 2884, 192, 1248, 84, 544], [656, 2884, 108, 1136, 396, 220], [632, 5180, 140, 940, 484, 400],
+  [366, 2884, 88, 1152, 200, 148], [276, 2884, 88, 1168, 300, 108],
 ];
-const STREET = { img: null, lv: GLOW.map(() => 0), want: 0, view: null };
-function drawStreet(x, w, hgt, t, dt) {
-  const S = STREET;
-  if (!S.img) return;
-  const k = Math.max(w / 1080, hgt / 1666), ox = (w - 1080 * k) / 2, calm = window.HS.calm;
-  x.globalCompositeOperation = 'screen';
-  for (let i = 0; i < GLOW.length; i++) {
-    const to = i < S.want ? 1 : 0;
-    if (calm) S.lv[i] = to;
-    else if (S.lv[i] !== to && (to === 0 || i === 0 || S.lv[i - 1] > 0.25)) S.lv[i] = to ? Math.min(1, S.lv[i] + dt / 0.32) : Math.max(0, S.lv[i] - dt / 0.32);
-    if (S.lv[i] <= 0) continue;
-    const g = GLOW[i], v = S.lv[i];
-    x.globalAlpha = v * v * (3 - 2 * v);
-    x.drawImage(S.img, g[0] * 0.75, g[1] * 0.75, g[2] * 0.75, g[3] * 0.75, ox + g[4] * k, g[5] * k, g[2] * k, g[3] * k);
-  }
-  x.globalAlpha = 1;
+const STREET = { img: null, lv: GLOW.map(() => 0), age: GLOW.map(() => 0), want: -1, c: null, x: null, w: 0, h: 0, raf: 0, last: 0 };
+function flick(k) { return k >= 1 ? 1 : k < 0.14 ? 0.55 : k < 0.3 ? 0.08 : k < 0.46 ? 0.8 : k < 0.6 ? 0.3 : 0.3 + 0.7 * (k - 0.6) / 0.4; }   // a shop's tubes coming on
+function paintStreet() {
+  const S = STREET, x = S.x;
+  if (!S.img || !S.w) return;
+  const k = Math.max(S.w / 1080, S.h / 2348), ox = (S.w - 1080 * k) / 2;
   x.globalCompositeOperation = 'source-over';
+  x.clearRect(0, 0, S.w, S.h);
+  x.globalCompositeOperation = 'screen';
+  GLOW.forEach((g, i) => {
+    if (S.lv[i] <= 0) return;
+    x.globalAlpha = S.lv[i];
+    x.drawImage(S.img, g[0] * 0.75, g[1] * 0.75, g[2] * 0.75, g[3] * 0.75, ox + g[4] * k, g[5] * k, g[2] * k, g[3] * k);
+  });
+  x.globalAlpha = 1;
+}
+function stepStreet(n) {
+  const S = STREET, dt = Math.min(0.05, (n - S.last) / 1000 || 0);
+  S.last = n;
+  S.raf = 0;
+  if (window.HS.held()) { S.raf = requestAnimationFrame(stepStreet); return; }      // the film first
+  let moving = false;
+  for (let i = 0; i < GLOW.length; i++) {
+    const on = i < S.want;
+    if (S.lv[i] === (on ? 1 : 0)) continue;
+    moving = true;
+    if (!on) { S.lv[i] = Math.max(0, S.lv[i] - dt / 0.3); S.age[i] = 0; continue; }
+    if (i && S.age[i - 1] < 0.09 && S.lv[i - 1] < 1) break;                         // several at once: up the street, one after another
+    S.age[i] += dt;
+    S.lv[i] = i ? Math.min(1, S.age[i] / 0.32) : flick(S.age[i] / 0.6);
+  }
+  paintStreet();
+  if (moving) S.raf = requestAnimationFrame(stepStreet);
 }
 function startStreet() {
+  const box = $('ab-view'), S = STREET;
   if (!window.HS) return;
-  STREET.view = window.HS.view($('ab-view'), { still: 'assets/hs-agency-street.webp?v=1', loop: 'assets/hs-agency-street.mp4?v=1', draw: drawStreet });
+  window.HS.view(box, { still: 'assets/hs-agency-street.webp?v=2', loop: 'assets/hs-agency-street.mp4?v=2' });
+  S.c = h('canvas', { 'aria-hidden': 'true' });
+  S.x = S.c.getContext('2d');
+  box.append(S.c);
+  const size = () => {
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    S.w = box.clientWidth; S.h = box.clientHeight;
+    S.c.width = Math.round(S.w * d); S.c.height = Math.round(S.h * d);
+    S.x.setTransform(d, 0, 0, d, 0, 0);
+    paintStreet();
+  };
+  size();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(size).observe(box);
   const im = new Image();
-  im.onload = () => { STREET.img = im; STREET.view.redraw(); };
-  im.src = 'assets/hs-agency-glow.webp?v=1';
+  im.onload = () => { S.img = im; paintStreet(); };
+  im.src = 'assets/hs-agency-glow.webp?v=2';
 }
 function lightStreet(decided, total) {
-  const n = total <= GLOW.length + 1 ? decided : Math.ceil(decided * (GLOW.length + 1) / total);
-  STREET.want = Math.min(GLOW.length, n);
-  if (STREET.view) STREET.view.redraw();
+  const S = STREET, first = S.want < 0;
+  S.want = Math.min(GLOW.length, total <= GLOW.length ? decided : Math.ceil(decided * GLOW.length / total));
+  if (!S.c) return;
+  if (first || window.HS.calm) { S.lv = GLOW.map((g, i) => (i < S.want ? 1 : 0)); paintStreet(); return; }     // what he did before is simply lit
+  if (!S.raf) { S.last = performance.now(); S.raf = requestAnimationFrame(stepStreet); }
 }
 
 function renderHero(m) {
   const pill = $('ab-pill');
   if (!m.ok) { setText('ab-line', 'Websites for local shops'); setText('ab-sub', 'No shops to look at yet.'); return; }
   const c = C.decisionCounts(readStore(), m.queue), n = m.queue.length, done = c.approve + c.skip;
-  pill.textContent = (m.money.clients ? C.plural(m.money.clients, 'client') : 'Not started') + ' \u00b7 ' + m.area.label
+  pill.textContent = ' \u00b7 ' + m.area.label + (m.money.clients ? ' \u00b7 ' + C.plural(m.money.clients, 'client') : '')
     + (m.status === 'stale' ? ' \u00b7 list from ' + m.madeText.split(',')[0] : '');
   setText('ab-line', !n ? 'No new shops tonight' : c.open ? C.plural(c.open, 'shop') + ' to decide' : 'Every window is lit');
   setText('ab-sub', !n ? 'The bot looks for more every night.' : !done ? 'Each yes or no lights a window.' : c.approve + ' approved, ' + c.skip + ' skipped.');
@@ -119,7 +150,7 @@ function card(m, q, top) {
     h('p', { class: 'ab-card-k' }, h('b', { text: q.siteWord }), [q.trade, q.town].filter(Boolean).map((x) => ' \u00b7 ' + x.charAt(0).toUpperCase() + x.slice(1)).join('')),
     h('h2', { class: 'ab-card-n', text: q.name }),
     say ? h('p', { class: 'ab-card-w', text: say + '.' }) : null,
-    h('p', { class: 'ab-card-p' }, (q.package || 'Package') + (of ? ' ' + C.money(of.setup) + ' + ' + C.money(of.monthly) + '/mo' : '') + ' \u00b7 ' + (q.channel === 'call' ? 'by phone' : q.channel === 'email' ? 'by email' : 'no contact yet')),
+    h('p', { class: 'ab-card-p' }, (q.package || 'Package') + (of ? ' ' + C.money(of.setup) + ' + ' + C.money(of.monthly) + '/mo' : '') + ' \u00b7 ' + (q.channel === 'call' ? 'Call them' : q.channel === 'email' ? 'Email them' : 'No contact yet')),
     q.href ? h('a', { class: 'ab-web', href: q.href, rel: 'noopener noreferrer', target: '_blank', text: q.domain }) : null,
     h('span', { class: 'ab-stamp yes', 'aria-hidden': 'true', text: 'Approve' }), h('span', { class: 'ab-stamp no', 'aria-hidden': 'true', text: 'Skip' }));
 }
@@ -139,7 +170,8 @@ function renderDeck(m) {
       h('h2', { class: 'ab-card-n', text: m.queue.length ? 'You have been through all ' + m.queue.length : 'Nothing waiting' }),
       h('p', { class: 'ab-card-w', text: m.queue.length ? c.approve + ' approved, ' + c.skip + ' skipped. Export them so the PC has your choices.' : 'The bot adds the best new shops every night.' })));
   }
-  setText('deck-hint', top ? 'Swipe right to approve, left to skip.' : 'New shops arrive with the bot\u2019s next run.');
+  $('deck-hint').hidden = !!top && c.approve + c.skip > 0;          // he knows how after the first one
+  setText('deck-hint', top ? 'Swipe right to approve, left to skip. Nothing is sent.' : 'New shops arrive with the bot\u2019s next run.');
 }
 function lean(el, dx) {
   const k = Math.min(1, Math.abs(dx) / 96);
@@ -220,6 +252,7 @@ function renderReady(m) {
     [ts.length > 0 && exportedAt() >= ts[ts.length - 1], 'Your choices in a file', 'Export them below, then bring the file to the PC'],
     [m.senderReady, 'Your name and address on the emails', m.senderReady ? 'Set on the PC' : 'The law asks for them. Set once on the PC'],
     [sent > 0, 'Your word to start', 'Nothing goes out by itself. You send each one']];
+  $('ab-ready-sec').hidden = !c.approve;     // nothing to get ready before the first yes
   setText('ready-n', rows.filter((r) => r[0]).length + ' of ' + rows.length);
   $('ab-ready').replaceChildren(...rows.map(([ok, t, d]) => h('li', { class: 'hs-row' + (ok ? ' done' : '') },
     h('b', {}, h('span', { class: 'sr-only', text: ok ? 'Done: ' : 'To do: ' }), t), h('small', { text: d }), h('i', { class: 'ab-tick', 'aria-hidden': 'true', text: ok ? '\u2713' : '' }))));
@@ -243,7 +276,7 @@ function renderStatus(m) {
   sub.hidden = false;
   sub.textContent = m.status === 'stale'
     ? 'These numbers are more than ' + C.STALE_HOURS + ' hours old. They update when the PC is on again and the nightly run works.'
-    : (m.area.about ? 'Area: ' + m.area.about + '.' : '');
+    : '';
   if (!sub.textContent) sub.hidden = true;
 }
 
@@ -360,7 +393,7 @@ function renderOffers(m) {
 function renderSources(m) {
   const p = m.pool;
   setText('fold-src', p.businesses.toLocaleString('en-US') + ' shops');
-  setText('src-cap', 'Free, public map data. No paid lists, no logins, nobody contacted by the bot.');
+  setText('src-cap', (m.area.about ? 'Area: ' + m.area.about + '. ' : '') + 'Free, public map data. No paid lists, no logins, nobody contacted by the bot.');
   const funnel = [['Found', p.found], ['Different businesses', p.businesses], ['Can be contacted', p.eligible]];
   $('ab-funnel').replaceChildren(...funnel.map(([k, v]) => h('li', {}, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v.toLocaleString('en-US') }))),
     ...p.excluded.map((e) => h('li', { class: 'minor' }, h('span', { class: 'k', text: 'Left out: ' + e.why }), h('span', { class: 'v', text: e.n.toLocaleString('en-US') }))),

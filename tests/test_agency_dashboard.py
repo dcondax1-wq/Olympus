@@ -195,6 +195,8 @@ def _open(p, origin):
 
 TOP = "(document.querySelector('#ab-cards .ab-card:not([inert]):not(.end)') || { getAttribute: () => null }).getAttribute('data-id')"
 STORE = "JSON.parse(localStorage.getItem('agency.bot.v1') || '{\"decisions\":{}}').decisions"
+LIT = """(() => { const c = document.querySelector('#ab-view canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
+  for (let i = 3; i < d.length; i += 64) if (d[i] > 8) n++; return n; })()"""      # painted light on the hero's canvas
 READY = "[...document.querySelectorAll('#ab-ready li')].map((e) => e.classList.contains('done'))"
 
 
@@ -214,6 +216,9 @@ def deck(p, origin, q):
     ids = [x["id"] for x in q]
     check("d. the deck starts on the first draft, Undo off, 0 of 4 ready", p.evaluate(TOP) == ids[0] and p.evaluate("document.getElementById('deck-undo').disabled")
           and p.evaluate(READY) == [False] * 4 and p.evaluate(f"Object.keys({STORE}).length") == 0)
+    up = "({ ready: document.getElementById('ab-ready-sec').offsetParent !== null, hint: document.getElementById('deck-hint').offsetParent !== null })"
+    check("d. before the first choice: how to swipe is said, Ready to send waits for a yes", p.evaluate(up) == {"ready": False, "hint": True}, p.evaluate(up))
+    dark = p.evaluate(LIT)
     _drag(p, 24)
     a = p.evaluate(f"Object.keys({STORE}).length")
     _drag(p, 20, 150)
@@ -225,6 +230,10 @@ def deck(p, origin, q):
     check("d. right = approve, left = skip, one shop at a time, in the bot's import shape ({id: {s, t}})",
           d1.get(ids[0], {}).get("s") == "approve" and len(d1) == 1 and d2.get(ids[1], {}).get("s") == "skip" and len(d2) == 2 and re.match(r"\d{4}-\d\d-\d\dT", d2[ids[1]]["t"])
           and p.evaluate(TOP) == ids[2], (d1, d2))
+    check("d. after the first yes: Ready to send is there, the swipe hint is gone", p.evaluate(up) == {"ready": True, "hint": False}, p.evaluate(up))
+    p.wait_for_timeout(900)
+    lit = p.evaluate(LIT)
+    check("d. no choice = no window lit; every choice lights the street up more", dark == 0 and lit > 0, (dark, lit))
     check("d. the hero counts along", p.evaluate("document.getElementById('ab-line').textContent") == f"{len(ids) - 2} shops to decide" and p.evaluate(READY)[0] is True,
           p.evaluate("document.getElementById('ab-line').textContent"))
     p.click("#deck-undo")

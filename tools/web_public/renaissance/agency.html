@@ -20,8 +20,8 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="modern.css">
 <link rel="stylesheet" href="hs.css?v=1"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="agencybot.css?v=5">
-<link rel="preload" as="image" href="assets/hs-agency-street.webp?v=1" fetchpriority="high">
+<link rel="stylesheet" href="agencybot.css?v=6">
+<link rel="preload" as="image" href="assets/hs-agency-street.webp?v=2" fetchpriority="high">
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
 <body class="t-modern" data-agency="Mercury">
@@ -48,14 +48,14 @@
 
     <!-- the hero: a street at night (tools/films/intros/street.py). Every window that lights up is one lead he has said yes or no to -->
     <header class="hs-hero" id="ab-hero">
-      <div class="hs-view" id="ab-view" aria-hidden="true"></div>
+      <div class="hs-view" id="ab-view" data-film style="--hs-lift:-56px" aria-hidden="true"></div>
       <div class="hs-top">
         <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></a>
-        <h1 data-agency-name>Mercury</h1>
+        <h1>Agency</h1>
         <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
       <div class="hs-say">
-        <p class="hs-k" id="ab-pill">Not started</p>
+        <p class="hs-k"><span data-agency-name>Mercury</span><span id="ab-pill"></span></p>
         <p class="hs-line" id="ab-line">Websites for local shops</p>
         <p class="hs-sub" id="ab-sub">Nothing is sent until you say start.</p>
       </div>
@@ -70,12 +70,12 @@
         <button class="hs-btn" type="button" id="deck-yes" data-main>Approve</button>
         <button class="hs-btn" type="button" id="deck-export" data-main>Export my decisions</button>
       </div>
-      <p class="hs-quiet ab-hint" id="deck-hint">Swipe right to approve, left to skip.</p>
+      <p class="hs-quiet ab-hint" id="deck-hint">Swipe right to approve, left to skip. Nothing is sent.</p>
     </section>
     <p class="sr-only" id="ab-live" aria-live="polite"></p>
 
-    <!-- what still stands between his yeses and a first email -->
-    <section class="hs-sec ab-data" aria-labelledby="ready-h" hidden>
+    <!-- what still stands between his yeses and a first email; comes up with the first yes -->
+    <section class="hs-sec" id="ab-ready-sec" aria-labelledby="ready-h" hidden>
       <div class="hs-h"><h2 id="ready-h">Ready to send</h2><span class="hs-quiet" id="ready-n"></span></div>
       <ul class="ab-ready" id="ab-ready"></ul>
       <div class="ab-export">
@@ -111,13 +111,16 @@
     <!-- the numbers and the lists, folded -->
     <section class="hs-sec ab-folds" aria-label="Numbers and lists">
       <div class="hs-h"><h2>The business</h2></div>
-      <details class="hs-fold ab-data" hidden><summary><span>Money</span><small id="fold-money"></small></summary>
+      <details class="hs-fold ab-data" hidden><summary><span>Money and prices</span><small id="fold-money"></small></summary>
       <div class="ab-data" id="ab-kpis" aria-label="Key numbers" hidden>
         <div class="hs-row"><b>If every open lead signed</b><small id="k-pipe-cap"></small><em class="ab-kpi" id="k-pipe"></em></div>
         <div class="hs-row"><b>Collected</b><small id="k-collected-cap"></small><em class="ab-kpi" id="k-collected"></em></div>
         <div class="hs-row"><b>Monthly</b><small id="k-mrr-cap">care plans, per month</small><em class="ab-kpi" id="k-mrr"></em></div>
         <div class="hs-row"><b>Clients</b><small id="k-clients-cap"></small><em class="ab-kpi" id="k-clients"></em></div>
       </div>
+      <h3 class="ab-h3">Offers <small id="fold-offers"></small></h3>
+        <p class="hs-quiet">Your price list (agency/pricebook.json)</p>
+        <div class="ab-offers ab-data" id="ab-offers" aria-label="Packages" hidden></div>
       </details>
       <details class="hs-fold ab-data" hidden><summary><span>First client</span><small id="fold-steps"></small></summary>
         <h3 class="ab-h3" id="steps-h">Next steps to the first $</h3>
@@ -132,21 +135,16 @@
         <p class="ab-forecast-v" id="pipe-ias"></p>
         <p class="ab-note" id="pipe-forecast"></p>
       </details>
-      <details class="hs-fold ab-data" hidden><summary><span>All drafts</span><small id="fold-queue"></small></summary>
+      <details class="hs-fold ab-data" hidden><summary><span>Drafts and top leads</span><small id="fold-queue"></small></summary>
         <p class="hs-quiet" id="queue-cap"></p>
         <p class="ab-note">The draft words, phone numbers and emails stay private: open <b id="queue-sheet">today.html</b> on the computer that ran the bot to read them. Your Approve and Skip taps stay on this device until you export them, then on the PC: <code>python -m agency.bot import &lt;the file&gt;</code></p>
         <p class="ab-note" id="queue-ready" hidden></p>
         <ul class="ab-queue" id="ab-queue"></ul>
         <button class="hs-btn ab-more" type="button" id="queue-more" aria-controls="ab-queue" hidden>Show all</button>
-      </details>
-      <details class="hs-fold ab-data" hidden><summary><span>Top leads</span><small id="fold-top"></small></summary>
+        <h3 class="ab-h3">Top leads <small id="fold-top"></small></h3>
         <p class="hs-quiet" id="top-cap"></p>
         <ol class="ab-leads" id="ab-top"></ol>
         <button class="hs-btn ab-more" type="button" id="top-more" aria-controls="ab-top" hidden>Show all</button>
-      </details>
-      <details class="hs-fold ab-data" hidden><summary><span>Offers and prices</span><small id="fold-offers"></small></summary>
-        <p class="hs-quiet">Your price list (agency/pricebook.json)</p>
-        <div class="ab-offers ab-data" id="ab-offers" aria-label="Packages" hidden></div>
       </details>
       <details class="hs-fold ab-data" hidden><summary><span>Where the leads come from</span><small id="fold-src"></small></summary>
         <p class="hs-quiet" id="src-cap"></p>
@@ -156,12 +154,9 @@
         <h3 class="ab-h3">Sources (free and public)</h3>
         <ul class="ab-sources" id="ab-sources"></ul>
         <p class="ab-note" id="ab-never"></p>
+        <p class="ab-note" id="ab-foot">Numbers from agency_bot.json, written by the nightly agency bot (agency/bot.py).</p>
       </details>
-    </section>
-
-    <!-- every Agency page -->
-    <section class="hs-sec" aria-label="Agency pages">
-      <div class="hs-h"><h2>Every page</h2></div>
+      <details class="hs-fold"><summary><span>Every page</span><small>6</small></summary>
       <nav class="ab-pages" aria-label="Agency sections">
         <a class="hs-row" href="../agency/"><b>Agency HQ</b><small>The whole website business</small></a>
         <a class="hs-row" href="../agency/call.html"><b>Call script</b><small>What to say on a call</small></a>
@@ -170,7 +165,9 @@
         <a class="hs-row" href="../agency/expert/"><b>Website expert</b><small>Answers on sites and search</small></a>
         <a class="hs-row" href="../ledger/"><b>Finance</b><small>Money in and out</small></a>
       </nav>
+      </details>
     </section>
+
 
     <!-- how fresh this is (agencybot.js) + the bot light, one quiet line each -->
     <section class="hs-sec ab-foot" aria-label="The agency bot's last run">
@@ -180,7 +177,6 @@
         <noscript><p class="ab-status-main">This page needs JavaScript to show the agency bot's numbers.</p></noscript>
       </div>
       <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
-      <p class="hs-quiet" id="ab-foot">Numbers from agency_bot.json, written by the nightly agency bot (agency/bot.py).</p>
     </section>
   </main>
 </div>
@@ -198,11 +194,11 @@
 (function () {
   var n = document.body.getAttribute('data-agency') || 'Your agency';
   document.querySelectorAll('[data-agency-name]').forEach(function (el) { el.textContent = n; });
-  document.title = n + ' · Olympus';
+  document.title = 'Agency · Olympus';
 })();
 </script>
 <script src="hs.js?v=1"></script>
-<script type="module" src="agencybot.js?v=4"></script>
+<script type="module" src="agencybot.js?v=5"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>
