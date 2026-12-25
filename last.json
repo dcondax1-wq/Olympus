@@ -1,0 +1,13 @@
+﻿{
+    "removed":  8,
+    "memory":  "This PC has 16 GB of memory and no empty slot.",
+    "slots_used":  2,
+    "left":  [
+
+             ],
+    "t":  "2026-12-25T17:25:24",
+    "free_gb":  22.9,
+    "freed_gb":  1.5,
+    "slots":  2,
+    "ram_gb":  16
+}
