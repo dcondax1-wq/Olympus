@@ -45,7 +45,7 @@
       c.appendChild(h);
     }
     const n = el('div', 'ag-n'), l = el('div'), r = el('div');
-    l.appendChild(el('b', '', (v.about && v.room != null ? '≈' : '') + usd(v.room))); l.appendChild(el('span', '', v.low ? 'low room to floor' : 'room to floor'));
+    l.appendChild(el('b', '', (v.about && v.room != null ? '≈' : '') + usd(v.room))); l.appendChild(el('span', '', v.low ? 'low room' : 'room to floor'));
     r.appendChild(el('b', '', v.done ? 'Reached' : usd(v.toGo))); r.appendChild(el('span', '', v.goalWord));
     n.appendChild(l); n.appendChild(r); c.appendChild(n);
     const t = el('div', 'ag-t'); t.setAttribute('role', 'img'); t.dataset.ocKeep = '';   // chrome.css: never shown as its negative (its own daylight glass instead)

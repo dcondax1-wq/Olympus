@@ -129,7 +129,7 @@ function k7Box(c) {
   const big = el('div', 'k7-num', k.left < 0 ? '!' : String(k.left)); big.appendChild(el('small', null, k.left === 1 ? 'day' : 'days'));
   dial.appendChild(big);
   const txt = el('div', 'k7-txt');
-  txt.append(el('div', 't strong', k.leftText + (k.ses != null && k.left >= 0 ? ` · ${k.ses} session${k.ses === 1 ? '' : 's'}` : '')), el('div', 't', `${k.lastText} · ${k.hardText}`));
+  txt.append(el('div', 't strong', k.leftText + (k.left > 0 && / left$/.test(k.leftText) ? ' to trade safely' : '') + (k.ses != null && k.left >= 0 ? ` · ${k.ses} session${k.ses === 1 ? '' : 's'}` : '')), el('div', 't', `${k.lastText} · ${k.hardText}`));
   const ka = el('div', 't'); ka.appendChild(el('span', 'ka ' + (k.on === true ? 'on' : k.on === false ? 'off' : 'unk'), k.kaText));
   if (k.actText) ka.appendChild(document.createTextNode(' · ' + k.actText));
   txt.appendChild(ka);

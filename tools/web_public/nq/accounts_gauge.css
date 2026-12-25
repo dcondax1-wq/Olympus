@@ -8,7 +8,7 @@
 .ag-h > :first-child { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--ag-ink); min-width: 0; }
 .ag-s { font-size: 13px; line-height: 20px; color: var(--ag-mut); white-space: nowrap; }
 .ag-b { margin-left: auto; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ag-mut); }
-.ag-n { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; }
+.ag-n { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; }
 .ag-n div { min-width: 0; white-space: nowrap; }
 .ag-n span { margin-left: 5px; }
 .ag-n b { font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--ag-ink); }
@@ -81,3 +81,5 @@ a.ag:focus-visible { outline: 2px solid #4baff1; outline-offset: 4px; border-rad
 .ac-pc[data-level="off"], .ac-age.off { color: #a7acb3; }
 .po-next { margin-bottom: 14px; }
 .po-hero .po-next b { font-size: 24px; line-height: 30px; }
+@media (max-width: 400px) { .ag-n { gap: 6px; } .ag-n span { margin-left: 4px; letter-spacing: -.01em; } .ag-n b { font-size: 22px; } }
+@media (max-width: 350px) { .ag-n b { font-size: 19px; } }
