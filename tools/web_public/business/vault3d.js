@@ -52,7 +52,7 @@
     host.hidden = false;
     stage.setAttribute('aria-label', 'The vault: ' + summary());
     if (!list.length) cap.textContent = 'No account numbers yet: the PC has not posted, nothing is made up.';
-    else if (!cap.getAttribute('data-pick')) cap.textContent = 'Tap a tower. Height = the way to ' + (list.some(function (a) { return !a.funded; }) ? 'pass' : 'payout') + ', foot ring = drawdown room left, top ring = payout checks.';
+    else if (!cap.getAttribute('data-pick')) cap.textContent = 'Left to right: ' + list.map(function (a) { return a.name; }).join(', ') + '. Tap a tower. Height = the way to ' + (list.some(function (a) { return !a.funded; }) ? 'pass' : 'payout') + ', foot ring = drawdown room left, top ring = payout checks.';
     if (H) H.data(list); if (FB) FB(list);
   }
   function capFor(a) {
@@ -161,8 +161,10 @@
           tw.fill.scale.y = hh; tw.fill.position.y = hh / 2; tw.glow.position.y = hh;
           tw.glow.scale.setScalar(0.6 + (k.still ? 0 : Math.sin(t * 3 + i) * 0.06) + tw.lift * 0.3);
           if (tw.crown) tw.crown.rotation.z = k.still ? 0 : t * 0.6;
+          var slim = Wd < 520, ti = towers.indexOf(tw);   // a phone: five names do not fit under the towers, the line below lists them; the $ step up and down
+          tw.nm.style.display = slim ? 'none' : '';
           lb.place(tw.nm, v.set(tw.g.position.x, -0.05, tw.g.position.z).applyMatrix4(world.matrixWorld), cam, Wd, Ht, 0, 4);
-          lb.place(tw.bl, v.set(tw.g.position.x, tw.g.position.y + hh + 0.15, tw.g.position.z).applyMatrix4(world.matrixWorld), cam, Wd, Ht, 0, -22);
+          lb.place(tw.bl, v.set(tw.g.position.x, tw.g.position.y + hh + 0.15, tw.g.position.z).applyMatrix4(world.matrixWorld), cam, Wd, Ht, 0, slim && ti % 2 ? -62 : -22);
         });
         if (coins) coins.material.uniforms.t.value = t;
         return true;
