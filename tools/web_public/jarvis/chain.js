@@ -522,7 +522,7 @@ export function createJarvis(opts) {
   }
   /* ------------------------------------------------------------------------------------ the finder by meaning (meaning.js) */
  // how much nearer the line has to be than the rule's own answer, and how good by itself. The dashboards' own rules (reach) name one fact each: hardest to beat
-  const BEATS = { reach: 0.3, other: 0.12, score: 0.7 }, DOUBTS = 0.1;                                  // how much nearer the line has to be than the rule's own answer (set on the tuning questions)
+  const BEATS = { reach: 0.3, other: 0.12, score: 0.7 }, DOUBTS = { rule: 0.1, soft: -0.1 }, SOFT = /^(brain|answers|now|connect|biz)$/;                                  // how much nearer the line has to be than the rule's own answer (set on the tuning questions)
   let near = null, also = '';
   let Mean = null, meanP = Promise.resolve(null), Phone = null;
   async function makeMeaning(m) {
@@ -546,14 +546,15 @@ export function createJarvis(opts) {
   async function settle(t, r) {
     if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || HUSH.test(t) && !ASKS.test(t)) return null;
     const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question'); const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
-    if (leans && !none) return null;                                 // "and the bottom", "when does it come back": the rules know what "it" was
+    const toAi = async () => { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t).catch(() => null); also = ''; return x && x.smart ? { said: x } : null; }, soft = agentOn() && SOFT.test(r.src) && !/\b(say|script|opener|pitch|read out)\b/i.test(t);      // a status card, not a rule made for one fact: with a key the AI reads the card and the nearest lines
+    if (leans && !none) return soft && !r.asked ? toAi() : null;     // "and the bottom", "when does it come back": the rules know what "it" was
     if (r.asked) t = r.asked; let a = await within(M.answer(t), 4000); if (leans && !(a && a.sure)) { const b = await within(M.answer(`${t.replace(/^(and|so|ok|what about|how about) /i, '')} ${lastQ}`), 4000); if (b && b.sure) a = b; }
     if (!a || !a.hits.length) return null; const top = a.hits[0].line;
     if (none) { if (a.sure) return { said: lineOf(a.hits, t, a.head) }; near = agentOn() ? null : { t, r: lineOf(a.hits, t, a.head) }; return null; }
     const j = await within(M.judge(t, r.text, top), 3000); if (typeof o.onJudge === 'function') o.onJudge({ t, r, a, j });
     if (!j || j.holds || j.rule == null) return null; const off = j.line - j.rule;
     if (a.sure && off > (r.src === 'reach' ? BEATS.reach : BEATS.other) && a.hits[0].score >= BEATS.score) return { said: lineOf(a.hits, t, a.head) };
-    if (agentOn() && off > DOUBTS) { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t); also = ''; if (x && x.smart) return { said: x }; }
+    if (agentOn() && off > (soft ? DOUBTS.soft : DOUBTS.rule)) return toAi();
     return null;
   }
   const reachP = () => packs.find((p) => p.id === 'reach') || null;                  // the reach pack: its rules, know.js and the guard
@@ -635,6 +636,7 @@ export function createJarvis(opts) {
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
+    text = text.replace(/^\W*(?:so |hey |jarvis,? )*am i (?:off|working|free|on shift|scheduled)(?: work)?(?: on| this)? ((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow)\W*$/i, 'do i work $1');
     text = said(text);                                    // "zlarrior 25" = the 25K #2, "the big one" = the 50K, "wut" = what: the same names for every module
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below
     try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; } } catch (_) { /* the order below answers */ }

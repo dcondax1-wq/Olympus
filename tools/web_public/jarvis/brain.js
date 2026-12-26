@@ -611,7 +611,7 @@ export function appAsk(text) {
   return newWords(x.replace(/\$?\d[\d,.]*%?/g, ' ').replace(/\b(?:drops?|falls?|loses?|out of|how|dead|over|done|die|dies|blown|lost|survives?|fails?|pass|passes|passed|times|makes?|hits?|climbs?|gains?|another|small|big|out)\b/gi, ' ')).length === 0;
 }
 export function staysHere(text) {
-  if (ordinary(text) || appAsk(text)) return false;
+  if (ordinary(text) || appAsk(text)) return false; if (/\b(?:am|was|will) i (?:be )?(?:off|working|free|busy|on shift|scheduled)\b/i.test(String(text || ''))) return true;      // his shifts
   const x = bareOf(String(text == null ? '' : text).slice(0, 2000)).replace(/[\u2018\u2019]/g, "'").trim(); if (!x) return false; if (looksPrivate(x) && !giftAsk(x)) return true;
   if (/^[^.!?;\n]{1,60}\?$/.test(x) && !TELLS.test(x) && !CLOSE_TO_HIM.test(x) && !SIDEWAYS.test(x)) return false;      // "and 2022?": a short question about nobody
   return x.split(/(?:[.!?;\n]+(?=\s|$)|,\s+|\s+[-\u2013\u2014]+\s+|\s+(?:and|but|so|because|cuz|bc)\s+(?=(?:i|im|i'm|my|we|he|she|they)\b))/i).some(clauseStays);

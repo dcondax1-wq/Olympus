@@ -135,7 +135,7 @@ export function createMeaning(o) {
       if (kind === 'date' && !PAST.test(Q.plain) && /\bsince (Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(x.line.say)) s -= 0.14;      // "when does it come back" is not "since when"
       if (x.isDef && x.g.w.every((w) => [...qw].some((k) => !w.has(k) && X.known(k) && !/^(what|mean|explain)$/.test(k)))) s -= 0.2;      // "trailing drawdown" is not "drawdown"
       if (/^(Decision "|If you do not answer)/.test(x.line.say) && !DECIDE.test(Q.plain)) s -= 0.15;
-      rows.push({ line: x.line, g: x.g.i, far: (S.a.length > 0 && !x.acct.length) || (per.any && !(d || w || m || x.monthIn)), score: s, c: g.c, lex: g.lex, dated: !!(d || w || m) });
+      rows.push({ line: x.line, g: x.g.i, far: (S.a.length > 0 && !x.acct.length) || (per.any && !(d || w || m || x.monthIn) && !(per.month && new RegExp(`\\b${MON[+per.month.slice(5) - 1]}`, 'i').test(x.line.say))), score: s, c: g.c, lex: g.lex, dated: !!(d || w || m) });
     }
     if (per.any && !per.month && rows.some((r) => r.dated)) rows.forEach((r) => { if (!r.dated) r.score -= 0.12; });      // he names a day that is on file: the lines of that day first
     rows.sort((a, b) => b.score - a.score); const odd = / (my|our) /.test(Q.plain) && Q.text.split(' ').some((w) => w.length > 3 && X.words(w).size > 0 && [...X.words(w)].every((k) => !X.known(k)));      // "my locker code": a thing of his that no line speaks of
@@ -145,7 +145,7 @@ export function createMeaning(o) {
   const sameSay = (a, b) => { const f = figures(a.say), g = figures(b.say); return f.length > 0 && g.length > 0 && (f.every((x) => g.includes(x)) || g.every((x) => f.includes(x))); };
   async function find(q, op) {
     const r = await score(str(q).slice(0, 400), op), n = (op && op.n) || 5, k = LIMITS, m = r.by === 'meaning', top = r.rows[0], out = r.rows.slice(0, n).map((x) => ({ line: x.line, score: +x.score.toFixed(4), sure: false, c: x.c, lex: x.lex })); if (!top) return Object.assign(out, { by: r.by });
-    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = !r.bare && top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = !(r.odd && !(top.c > 0.6)) && top.score >= (m ? k.near : k.wordsNear) + (top.far ? 0.12 : 0);      // he named an account or a day and the line has neither: it has to be nearer
+    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = !r.bare && top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = !(r.odd && !(top.c > 0.6)) && top.score >= (m ? k.near : k.wordsNear) + (top.far ? 0.2 : 0);      // he named an account or a day and the line has neither: it has to be nearer
     return Object.assign(out, { by: r.by, S: r.S, sides: r.sides, kind: r.kind, per: r.per });
   }
   async function pack(q, maxTokens, op) {
