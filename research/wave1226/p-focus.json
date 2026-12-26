@@ -1,0 +1,2 @@
+{"lane":"p-focus","done":false,"summary":"A full-screen focus timer in the planner: one line on Today, 25, 50 or 90 minutes, then a ring of light that gathers as your minutes pass.","items":[],
+"wire":["plx/manifest.json (p-cap): {\"id\":\"focus\",\"title\":\"Focus\",\"line\":\"One task, one timer, full screen\",\"src\":\"./focus.js?v=1\",\"slots\":[\"today-mid\"],\"order\":10,\"page\":true,\"fold\":false}"],"left":[]}
