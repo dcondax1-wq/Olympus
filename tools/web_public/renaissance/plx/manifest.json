@@ -38,7 +38,7 @@
    "id": "goals",
    "title": "Goal roads",
    "line": "What to do today to reach each goal",
-   "src": "./goals.js?v=161429505",
+   "src": "./goals.js?v=62684301",
    "slots": [
     "goals-top"
    ],

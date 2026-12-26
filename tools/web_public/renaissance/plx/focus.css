@@ -18,7 +18,7 @@
 [data-plx-mod="focus"] button:focus-visible, [data-plx-mod="focus"] input:focus-visible { outline: 3px solid var(--wc-focus-ring); outline-offset: 2px; }
 
 /* the page */
-[data-plx-mod="focus"] .fx-page { max-width: 640px; margin: 0 auto; padding: var(--wc-s3) 0 120px; display: grid; gap: var(--wc-s6); }
+[data-plx-mod="focus"] .fx-page { width: 100%; box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: var(--wc-s3) 0 120px; display: grid; gap: var(--wc-s6); }
 [data-plx-mod="focus"] .fx-set { display: grid; gap: var(--wc-s4); min-width: 0; }
 [data-plx-mod="focus"] .fx-set h2 { margin: 0; font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -.02em; color: var(--wc-text); }
 [data-plx-mod="focus"] .fx-picks { border-top: 1px solid var(--wc-hair); }

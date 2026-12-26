@@ -17,7 +17,7 @@ function at(u, W, H) {
 export function labels(items, W, H) {
   const out = [];
   for (const it of items) {
-    const gap = it.gap || 12, p = point(clamp(it.at, LOW, 100) / 100, W, H), y = clamp(p.y, 16, H - 16), wid = (it.wide || 60) + 14, L = p.x - p.w - gap, R = W - p.x - p.w - gap, tall = it.tall || 20;
+    const p = point(clamp(it.at, LOW, 100) / 100, W, H), gap = Math.max(it.gap || 12, it.over ? p.w * it.over + 9 : 0), y = clamp(p.y, 16, H - 16), wid = (it.wide || 60) + 14, L = p.x - p.w - gap, R = W - p.x - p.w - gap, tall = it.tall || 20;
     for (const side of it.side ? [it.side] : R >= L ? ['r', 'l'] : ['l', 'r']) {
       if ((side === 'r' ? R : L) < wid) continue; const x0 = side === 'r' ? p.x + p.w + gap : p.x - p.w - gap - wid, box = [x0, y - tall / 2, x0 + wid, y + tall / 2];
       if (out.some((o) => box[0] < o.box[2] && box[2] > o.box[0] && box[1] < o.box[3] && box[3] > o.box[1])) continue;
