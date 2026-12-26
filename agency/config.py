@@ -17,6 +17,7 @@ from . import HERE
 
 EXAMPLE = os.path.join(HERE, "config.example.json")
 OWNER = os.path.join(HERE, "config.json")
+BRAND = os.path.join(os.path.dirname(HERE), "tools", "web_public", "agency", "showcase", "brand.json")
 PLACEHOLDER = re.compile(r"\bYOUR\b|example\.com|555-01\d\d|\b00000\b")
 
 
@@ -73,6 +74,35 @@ def sender_ready(cfg: dict) -> bool:
     """CAN-SPAM needs a real sender name, email and a valid postal address before any email goes out."""
     ph = set(cfg.get("_placeholders") or placeholders(cfg))
     return not ph & {"agency.name", "agency.your_name", "agency.email", "agency.postal_address"}
+
+
+def identity(cfg: dict | None = None) -> dict:
+    """WHO THE AGENCY IS, for every page and paper: each field from agency/config.json when the owner filled it in, else from
+    tools/web_public/agency/showcase/brand.json, else calm: name "Your Studio", the rest empty (a page leaves a line to fill in).
+    -> {name, your_name, phone, email, postal_address, website, tagline, ready, missing: [field], source: {field: "config" | "brand" | ""}}
+    ready = a real name, email and phone. Never shows a placeholder phone or address as if it were real."""
+    cfg = cfg if cfg is not None else load()
+    mine, ph = cfg.get("agency") or {}, set(cfg.get("_placeholders") or placeholders(cfg))
+    try:
+        with open(BRAND, encoding="utf-8") as fh:
+            b = json.load(fh)
+    except (OSError, ValueError):
+        b = {}
+    brand = {"name": b.get("name"), "phone": b.get("phone"), "email": b.get("email"), "website": b.get("site_url"), "tagline": b.get("tagline"), "your_name": b.get("your_name"), "postal_address": b.get("postal_address")}
+    fake = re.compile(r"^your (studio|agency|business|name|city)\b|example\.com|555-?01\d\d\b", re.I)
+    out, src = {}, {}
+    for k in ("name", "your_name", "phone", "email", "postal_address", "website", "tagline"):
+        a, c = str(mine.get(k) or "").strip(), str(brand.get(k) or "").strip()
+        ok_a = a and f"agency.{k}" not in ph and not PLACEHOLDER.search(a) and not fake.search(a)
+        if k == "tagline" and ok_a and cfg.get("_path") == EXAMPLE and c:
+            ok_a = False                                                            # the example's own line is not his choice
+        ok_c = c and not fake.search(c)
+        out[k], src[k] = (a, "config") if ok_a else (c, "brand") if ok_c else ("", "")
+    out["missing"] = [k for k in ("name", "your_name", "phone", "email", "postal_address") if not out[k]]
+    out["ready"] = not {"name", "phone", "email"} & set(out["missing"])
+    out["name"] = out["name"] or "Your Studio"
+    out["source"] = src
+    return out
 
 
 def prices(cfg: dict | None = None) -> dict:
