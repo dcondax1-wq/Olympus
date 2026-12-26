@@ -149,7 +149,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `datacity/fixture.json` | `tools/datacity/report.py` | - | cities/athens-villages.js, datacity/city.js, datacity/map.html |
 | `datacity/jarvis.json` | `tools/cronos/registry.py` | - | datacity/city.js, observatory/app.js |
 | `datacity/plugins.json` | `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | datacity/data.js |
-| `deepfield/data/skeptic.json` | **NONE FOUND** | - | jarvis/reach.js |
+| `deepfield/data/skeptic.json` | hand: python -m deepfield run (deepfield/engine/export.py) | - | jarvis/reach.js |
 | `deepfield/data/status.json` | `tools/intel_build.py` | - | jarvis/reach.js |
 | `delphi/fixture.json` | `tools/olympus_map_build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | delphi/delphi.js |
 | `demeter/fixture.json` | `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | demeter/demeter.js |
@@ -201,7 +201,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `kalshicity/ledger.json` | `tools/kalshi_scan.py`, `tools/money/sibyl_results.py` | GitHub Actions (NOT running: workflows only run from main); PC; site publish: tools/build_web_dashboard.py | jarvis/jdata.js |
 | `kalshicity/suggestions.json` | `tools/kalshi_suggestions_build.py` | - | cities/hellas-data.js, dionysus/dionysus.js, sibyl/sibyl.js |
 | `kalshicity/whatif.json` | `tools/kalshi_whatif.py` | GitHub Actions (NOT running: workflows only run from main) | dionysus/dionysus.js |
-| `kalshilab/data/paper.json` | **NONE FOUND** | - | jarvis/reach.js |
+| `kalshilab/data/paper.json` | hand: python -m kalshilab run (kalshilab/store + report) | - | jarvis/reach.js |
 | `kalshilab/data/scan.json` | `tools/intel_build.py` | - | jarvis/reach.js |
 | `kalshilab/data/state.json` | `tools/intel_build.py` | - | jarvis/reach.js |
 | `kratos/fixture.json` | `tools/olympus_map_build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | kratos/kratos.js |
@@ -316,9 +316,9 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `pythia/fixture.json` | `tools/herald_build.py`, `tools/jarvis_search_build.py`, `tools/olympus_map_build.py` | site publish: tools/build_web_dashboard.py | cities/athens-villages.js, pythia/pythia.js |
 | `renaissance/agency_bot.json` | `agency/bot.py` | - | jarvis/reach.js, renaissance/agencybot.js, renaissance/home-a.js +5 |
 | `renaissance/databrain.json` | `tools/data_brain_build.py` | - | jarvis/reach.js, renaissance/data.js, renaissance/intel/mind.js |
-| `renaissance/hubs/giant/brain.json` | **NONE FOUND** | - | jarvis/reach.js |
-| `renaissance/intel/data/trade-events.json` | **NONE FOUND** | - | renaissance/intel/hubs/_trade.js |
-| `renaissance/intel/data/trade-form.json` | **NONE FOUND** | - | renaissance/intel/hubs/_trade.js |
+| `renaissance/hubs/giant/brain.json` | hand: copy of research/flowbase/brain.json (order flow study, 12-25) | - | jarvis/reach.js |
+| `renaissance/intel/data/trade-events.json` | hand: tools/intel_trade_build.py | - | renaissance/intel/hubs/_trade.js |
+| `renaissance/intel/data/trade-form.json` | hand: tools/intel_trade_build.py | - | renaissance/intel/hubs/_trade.js |
 | `renaissance/intel/events.json` | `tools/intel_build.py` | - | renaissance/intel/core.js, renaissance/intel/metrics.js, renaissance/intel/mind.js +1 |
 | `renaissance/intel/registry.json` | `tools/intel_build.py` | - | jarvis/reach.js, renaissance/intel/core.js, renaissance/intel/observatory.js +1 |
 | `renaissance/intel/sources.json` | `tools/intel_build.py` | - | renaissance/intel/core.js, renaissance/intel/landing.js, renaissance/intel/metrics.js +1 |
