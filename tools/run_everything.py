@@ -167,6 +167,9 @@ def _check(post, now, off_days, hide, code=None) -> dict:
 
     t = L.get("t") or _d(L.get("pc")).get("t")
     age = now - int(t) if isinstance(t, (int, float)) else None
+    # wave 12-26: the first day after days he switched the PC off (Mon 12-28): his Stop cleared the armed state, so BOTS_BACK would
+    # bring back an unarmed bot = no keep-alive on the last day. START_BOT is right there, and leaves a running bot alone.
+    back = (dt.date.fromisoformat(today) - dt.timedelta(days=1)).isoformat() in off_days
     if not L or age is None or age >= SILENT_S:
         heard = f"last heard {_hm(t)}" if age is not None else "nothing heard in the last 70 minutes"
         if today in off_days:
@@ -176,6 +179,8 @@ def _check(post, now, off_days, hide, code=None) -> dict:
             return out
         out["pc"] = f"PC SILENT, {heard}"
         need("pc", "the PC is not posting")
+        if back:
+            clicks[:] = ["Turn the PC on, then " + CLICK["start"][0].lower() + CLICK["start"][1:]]
         out["next"], out["then"] = clicks[0], clicks[1:]
         return out
 
@@ -209,7 +214,7 @@ def _check(post, now, off_days, hide, code=None) -> dict:
         pass
     stopped = "bot stopped" in off and "bot server down" not in off      # the server answers, the bot stays off: his Stop
     for o in off:
-        need("connect" if o == "NinjaTrader disconnected" else "start" if stopped else "bot", o)
+        need("connect" if o == "NinjaTrader disconnected" else "start" if stopped or back else "bot", o)
 
     pv = _d(L.get("pc_verdict"))
     stale = mkt is True and (str(pv.get("code") or "") == "FEED" or "feed_stale" in probs)

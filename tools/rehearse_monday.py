@@ -42,7 +42,7 @@ NAME = {"lit": "Builder 50K", "atlas": "ATLAS 25K funded", "rapid": "Rapid EOD 2
 ACCT = {"lit": RD.N50, "atlas": RD.NBF, "rapid": RD.NR, "rapid2": NR25_2, "x:b25k_2": RD.N25}
 LAST_FILL = {"lit": "2026-12-22", "atlas": "2026-12-21", "rapid": "2026-12-21", "rapid2": "2026-12-22", "x:b25k_2": "2026-12-22"}
 HARD_MONDAY = ("atlas", "rapid")                # MFFU's literal last day is this Monday; the other three: Tue 12-29
-CASH = {"lit": 51238.0, "atlas": 25429.0, "rapid": 25238.0, "rapid2": 24886.0, "x:b25k_2": 25155.0}   # PC's last report, 12-23 15:11 ET
+CASH = {"lit": 51000.0, "atlas": 25500.0, "rapid": 25250.0, "rapid2": 25000.0, "x:b25k_2": 25250.0}   # made up, round
 LABEL = {"lit": "Zlarior 50K", "atlas": "ATLAS 25K", "rapid": "Rapid EOD 25K", "rapid2": "Rapid EOD 25K (#2)", "x:b25k_2": "Zlarior Builder 25K #2"}
 _FRAMES = None
 
@@ -164,7 +164,7 @@ class Day:
         return do(ln)
 
     def files(self):
-        """What LE_BarFeed writes each minute: the newest 1m bars and the account list with each account's real balance."""
+        """What LE_BarFeed writes each minute: the newest 1m bars and the account list with a made-up balance."""
         rig, d = self.rig, os.path.join(self.rig.folder, "le_feed")
         os.makedirs(d, exist_ok=True)
         if self.freeze is None and rig.fake.running:
@@ -413,7 +413,7 @@ def patched_copy(patches=()):
         for d in ("engine", "tools", "data", "tests", "research/props", "research/lit"):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d), ignore=ig)
         for f in os.listdir(ROOT):
-            if f.endswith((".json", ".py")) and os.path.isfile(os.path.join(ROOT, f)):
+            if f.endswith((".json", ".py", ".bat", ".md")) and os.path.isfile(os.path.join(ROOT, f)):
                 shutil.copy2(os.path.join(ROOT, f), tmp)
         subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)          # so git apply works on the copy, not on a parent repo
         if patches:

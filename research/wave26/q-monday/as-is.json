@@ -76,7 +76,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Start at 11:00, nothing goes wrong",
-   "secs": 95.8,
+   "secs": 133.2,
    "want": [
     "atlas",
     "lit",
@@ -168,7 +168,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Start at 8:00 in the morning",
-   "secs": 147.7,
+   "secs": 201.4,
    "want": [
     "atlas",
     "lit",
@@ -260,7 +260,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Start at 3:15 PM",
-   "secs": 30.0,
+   "secs": 36.8,
    "want": [
     "atlas",
     "lit",
@@ -352,7 +352,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 3:32 PM",
-   "secs": 22.0,
+   "secs": 29.5,
    "want": [
     "atlas",
     "lit",
@@ -370,6 +370,185 @@
    "untold": [],
    "ok": true,
    "alerts": 20
+  },
+  {
+   "name": "quiet_1539",
+   "rows": {
+    "lit": {
+     "filled": true,
+     "in": "15:39:02",
+     "out": "15:41:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "atlas": {
+     "filled": true,
+     "in": "15:41:02",
+     "out": "15:43:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "rapid": {
+     "filled": true,
+     "in": "15:43:02",
+     "out": "15:45:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "rapid2": {
+     "filled": true,
+     "in": "15:45:02",
+     "out": "15:47:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "x:b25k_2": {
+     "filled": true,
+     "in": "15:47:02",
+     "out": "15:49:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    }
+   },
+   "strategy_entries": [],
+   "most_open": 1,
+   "hedges": [],
+   "open_end": {},
+   "by_hand": [],
+   "working_end": 0,
+   "errors": [],
+   "bad_lines": [],
+   "words": "Bot up at 3:39 PM, market dead still (slowest case)",
+   "secs": 13.2,
+   "want": [
+    "atlas",
+    "lit",
+    "rapid",
+    "rapid2",
+    "x:b25k_2"
+   ],
+   "alive": [
+    "atlas",
+    "lit",
+    "rapid",
+    "rapid2",
+    "x:b25k_2"
+   ],
+   "untold": [],
+   "ok": true,
+   "alerts": 20
+  },
+  {
+   "name": "quiet_1540",
+   "rows": {
+    "lit": {
+     "filled": true,
+     "in": "15:40:02",
+     "out": "15:42:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "atlas": {
+     "filled": true,
+     "in": "15:42:02",
+     "out": "15:44:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "rapid": {
+     "filled": true,
+     "in": "15:44:02",
+     "out": "15:46:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "rapid2": {
+     "filled": true,
+     "in": "15:46:02",
+     "out": "15:48:02",
+     "usd": -2.4,
+     "tries": 1,
+     "phase": "done",
+     "fills": 2,
+     "side": "BUY",
+     "error": null,
+     "told": false
+    },
+    "x:b25k_2": {
+     "filled": false,
+     "in": null,
+     "out": null,
+     "usd": null,
+     "tries": null,
+     "phase": null,
+     "fills": 0,
+     "side": null,
+     "error": null,
+     "told": false
+    }
+   },
+   "strategy_entries": [],
+   "most_open": 1,
+   "hedges": [],
+   "open_end": {},
+   "by_hand": [],
+   "working_end": 0,
+   "errors": [],
+   "bad_lines": [],
+   "words": "Bot up at 3:40 PM, market dead still (slowest case)",
+   "secs": 17.6,
+   "want": null,
+   "alive": [
+    "atlas",
+    "lit",
+    "rapid",
+    "rapid2"
+   ],
+   "untold": [
+    "x:b25k_2"
+   ],
+   "ok": false,
+   "alerts": 17
   },
   {
    "name": "late_1540",
@@ -444,13 +623,8 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 3:40 PM",
-   "secs": 14.9,
-   "want": [
-    "atlas",
-    "lit",
-    "rapid",
-    "rapid2"
-   ],
+   "secs": 19.3,
+   "want": null,
    "alive": [
     "atlas",
     "lit",
@@ -459,7 +633,7 @@
     "x:b25k_2"
    ],
    "untold": [],
-   "ok": false,
+   "ok": true,
    "alerts": 20
   },
   {
@@ -535,7 +709,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 3:44 PM",
-   "secs": 10.8,
+   "secs": 16.0,
    "want": null,
    "alive": [
     "atlas",
@@ -622,7 +796,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 3:46 PM",
-   "secs": 7.9,
+   "secs": 14.3,
    "want": [
     "atlas",
     "rapid"
@@ -712,7 +886,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 3:47 PM",
-   "secs": 7.8,
+   "secs": 15.7,
    "want": [
     "atlas"
    ],
@@ -801,7 +975,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 3:50 PM, after the window",
-   "secs": 6.9,
+   "secs": 14.6,
    "want": [],
    "alive": [],
    "untold": [
@@ -887,7 +1061,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot up at 4:00 PM, after the window",
-   "secs": 3.8,
+   "secs": 8.7,
    "want": [],
    "alive": [],
    "untold": [
@@ -973,7 +1147,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Bot on but the phrase was never typed (not armed)",
-   "secs": 25.7,
+   "secs": 36.7,
    "want": [],
    "alive": [],
    "untold": [],
@@ -1053,7 +1227,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "The pause has lost its keep-alive permission",
-   "secs": 25.7,
+   "secs": 37.5,
    "want": [],
    "alive": [],
    "untold": [],
@@ -1133,7 +1307,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "The pause file is gone",
-   "secs": 22.8,
+   "secs": 38.0,
    "want": [
     "atlas",
     "lit",
@@ -1225,7 +1399,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Keep-alive switch off on ATLAS",
-   "secs": 24.3,
+   "secs": 38.9,
    "want": [
     "lit",
     "rapid",
@@ -1317,7 +1491,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "He trades 1 MNQ by hand on ATLAS at 2:00 PM",
-   "secs": 46.9,
+   "secs": 65.4,
    "want": [
     "lit",
     "rapid",
@@ -1409,8 +1583,13 @@
    "errors": [],
    "bad_lines": [],
    "words": "He is still SHORT by hand on the 25K #2",
-   "secs": 19.8,
-   "want": [],
+   "secs": 27.9,
+   "want": [
+    "atlas",
+    "lit",
+    "rapid",
+    "rapid2"
+   ],
    "alive": [
     "atlas",
     "lit",
@@ -1418,7 +1597,7 @@
     "rapid2"
    ],
    "untold": [],
-   "ok": false,
+   "ok": true,
    "alerts": 17
   },
   {
@@ -1496,7 +1675,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "He is still LONG by hand on the 25K #2",
-   "secs": 20.4,
+   "secs": 26.0,
    "want": [
     "atlas",
     "lit",
@@ -1588,7 +1767,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "He is still LONG by hand on the 50K (the bot's own account)",
-   "secs": 27.5,
+   "secs": 34.1,
    "want": [
     "atlas",
     "rapid",
@@ -1678,7 +1857,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "NinjaTrader refuses orders on ATLAS",
-   "secs": 29.6,
+   "secs": 36.3,
    "want": [
     "lit",
     "rapid",
@@ -1768,7 +1947,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Rapid EOD 25K is not connected: its orders vanish",
-   "secs": 29.5,
+   "secs": 38.1,
    "want": [
     "atlas",
     "lit",
@@ -1858,7 +2037,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Both Rapids drop out of NinjaTrader at 3:00 PM",
-   "secs": 39.7,
+   "secs": 56.6,
    "want": [
     "atlas",
     "lit",
@@ -1897,7 +2076,7 @@
      "phase": "failed",
      "fills": 0,
      "side": null,
-     "error": "NinjaTrader did not pick up oif_le_acctb_1798324699418_2.txt within 4s, so it was withdrawn and NOT executed. Is NinjaTrader running, connected, with Tools > Options > Automated trading interface > AT",
+     "error": "NinjaTrader did not pick up oif_le_acctb_1798325538786_2.txt within 4s, so it was withdrawn and NOT executed. Is NinjaTrader running, connected, with Tools > Options > Automated trading interface > AT",
      "told": true
     },
     "rapid": {
@@ -1946,7 +2125,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "NinjaTrader is minutes late on ATLAS's order",
-   "secs": 30.5,
+   "secs": 43.1,
    "want": null,
    "alive": [
     "lit",
@@ -2031,7 +2210,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Connection lost 3:30 to 3:40 PM",
-   "secs": 31.0,
+   "secs": 45.9,
    "want": null,
    "alive": [
     "atlas",
@@ -2117,7 +2296,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Connection lost from 3:30 PM on",
-   "secs": 20.3,
+   "secs": 30.4,
    "want": [],
    "alive": [],
    "untold": [],
@@ -2197,7 +2376,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Connection lost with a keep-alive open (3:34 to 3:38)",
-   "secs": 28.1,
+   "secs": 51.9,
    "want": [
     "atlas",
     "lit",
@@ -2289,7 +2468,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Prices freeze at 3:20 PM",
-   "secs": 19.9,
+   "secs": 34.4,
    "want": [],
    "alive": [],
    "untold": [],
@@ -2369,7 +2548,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "PC restarts with a keep-alive open, back in 4 minutes",
-   "secs": 24.9,
+   "secs": 42.5,
    "want": [
     "atlas",
     "lit",
@@ -2461,7 +2640,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "PC restarts at 3:34, back at 3:43",
-   "secs": 21.9,
+   "secs": 38.4,
    "want": null,
    "alive": [
     "atlas",
@@ -2550,7 +2729,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Power cut at 3:35 PM, PC never comes back",
-   "secs": 8.1,
+   "secs": 9.6,
    "want": null,
    "alive": [
     "lit"
@@ -2636,7 +2815,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Flatten sent from the phone at 2:00 PM",
-   "secs": 49.7,
+   "secs": 71.1,
    "want": [],
    "alive": [],
    "untold": [],
@@ -2716,7 +2895,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "Kill switch pressed at 2:00 PM",
-   "secs": 21.7,
+   "secs": 39.0,
    "want": [],
    "alive": [],
    "untold": [],
@@ -2796,7 +2975,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "The phone alerts do not go out",
-   "secs": 26.8,
+   "secs": 46.9,
    "want": [
     "atlas",
     "lit",
@@ -2888,7 +3067,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "NQ drops 60 points in every minute of the window",
-   "secs": 26.5,
+   "secs": 45.2,
    "want": [
     "atlas",
     "lit",
@@ -2980,7 +3159,7 @@
    "errors": [],
    "bad_lines": [],
    "words": "NQ jumps 60 points in every minute of the window",
-   "secs": 22.5,
+   "secs": 24.8,
    "want": [
     "atlas",
     "lit",
