@@ -47,10 +47,11 @@ def main():
     while d <= dt.date(2026, 12, 24):
         if d.weekday() < 5 and d.isoformat() not in OFF: cts += [int(dt.datetime(d.year, d.month, d.day, h, tzinfo=ET).timestamp()) for h in range(10, HALF.get(d.isoformat(), 16) + 1)]
         d += dt.timedelta(1)
-    p = os.path.join(HERE, "data", "fresh_events.json"); EV = json.load(open(p)) if os.path.exists(p) else {}
+    p = os.path.join(HERE, "data", "fresh_events.json"); EV = {k: {s: v for s, v in e.items() if v[1]} for k, e in (json.load(open(p)) if os.path.exists(p) else {}).items()}
     dl = {s: [m for m in daily_list(s) if ts(m["close_time"]) >= cts[0]] for s in ("KXINX", "KXNASDAQ100")}; print({s: len(v) for s, v in dl.items()}, flush=True)
     for s, v in dl.items():
-        for m in v: EV.setdefault(str(ts(m["close_time"])), {})[s] = [m["event_ticker"], m["expiration_value"], m.get("settlement_ts"), 0]
+        for m in v:
+            if m.get("expiration_value"): EV.setdefault(str(ts(m["close_time"])), {})[s] = [m["event_ticker"], m["expiration_value"], m.get("settlement_ts"), 0]
     # settle value of every hourly event: a strike near the previous evening's level exists in all of them
     need = []
     for ct in cts:
@@ -74,9 +75,10 @@ def main():
     D = {ct: [m for s in v for _, m in sorted(v[s], key=lambda x: x[0])[:13]] for ct, v in D.items()}; key = sorted(D); bad = 0
     for i in range(0, len(key), 3):
         g = key[i:i + 3]; r = candles([m["ticker"] for ct in g for m in D[ct]], g[0] - 26 * 3600, g[-1], 60)
+        print("daily hours", i // 3 + 1, "held" if r else "missing", dt.datetime.now(ET).strftime("%H:%M"), flush=True)
         for ct in g:
             for m in D[ct]:
-                if m["result"] not in ("yes", "no"): continue
+                if m["ticker"].split("-")[0] not in EV.get(str(ct), {}): continue
                 x = put(m["ticker"].split("-")[0], m["ticker"], ct, m["strike_type"], m.get("floor_strike"), m.get("cap_strike"), float(m.get("volume_fp") or 0)); bad += x["res"] != m["result"]
                 x["h"] = {str((ct - k) // 3600): q for k, q in ((r or {}).get(m["ticker"]) or {}).items() if 0 <= ct - k <= 26 * 3600}
     print("daily markets", len(rows), "result differs from the settle value:", bad, flush=True)
@@ -98,7 +100,7 @@ def main():
     random.Random(26).shuffle(rest)
     for tk, lo, hi in jobs + rest:
         done += minutes(tk, lo, hi)
-        if done % 10 == 0: print("minutes", done, "of", len(jobs) + len(rest), dt.datetime.now(ET).strftime("%H:%M"), len(rows), flush=True)
+        if done % 3 == 0 and not BUILD: print("minutes", done, "of", len(jobs) + len(rest), dt.datetime.now(ET).strftime("%H:%M"), len(rows), flush=True)
     rr = [r for r in rows.values() if r["m"] or r["h"]]
     with gzip.open(os.path.join(HERE, "data", "fresh.jsonl.gz"), "wt") as f:
         for r in sorted(rr, key=lambda r: (r["ct"], r["t"])): f.write(json.dumps(r, separators=(",", ":")) + "\n")

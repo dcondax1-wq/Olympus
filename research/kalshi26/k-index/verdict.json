@@ -1,6 +1,6 @@
 {
- "variants": 166,
- "luck_t95": 10.48,
+ "variants": 172,
+ "luck_t95": 2.67,
  "survivors": [
   {
    "rule": "A KXNASDAQ100U 30 3c tail",
@@ -64,22 +64,28 @@
     "t": 0.17
    },
    "F": {
-    "n": 0
+    "n": 11,
+    "days": 6,
+    "won": 0.455,
+    "price": 0.442,
+    "cents": 0.14,
+    "roi": 0.0031,
+    "t": 0.01
    },
    "all": {
-    "n": 92,
-    "days": 69,
-    "won": 0.478,
+    "n": 103,
+    "days": 75,
+    "won": 0.476,
     "price": 0.446,
-    "cents": 1.92,
-    "roi": 0.0419,
-    "t": 0.42
+    "cents": 1.73,
+    "roi": 0.0378,
+    "t": 0.4
    },
    "boot": [
-    0.0419,
-    -0.1533,
-    0.2432,
-    0.331
+    0.0378,
+    -0.1521,
+    0.2239,
+    0.3438
    ],
    "beats_luck": false,
    "pass_": false
@@ -126,6 +132,67 @@
    "pass_": false
   }
  ],
- "same_value_twice": {},
- "fresh": false
+ "same_value_twice": {
+  "C KXINX 60": {
+   "sets": 4,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -5.71,
+   "median_c": -6.97,
+   "gap_c": 0.5,
+   "pays_as_said": true
+  },
+  "C KXINX 30": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -2.28,
+   "median_c": -6.83,
+   "gap_c": 0.8,
+   "pays_as_said": true
+  },
+  "C KXINX 10": {
+   "sets": 4,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -1.07,
+   "median_c": -4.45,
+   "gap_c": 1.75,
+   "pays_as_said": true
+  },
+  "C KXNASDAQ100 60": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -4.8,
+   "median_c": -8.29,
+   "gap_c": 0.8,
+   "pays_as_said": true
+  },
+  "C KXNASDAQ100 30": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -3.34,
+   "median_c": -7.48,
+   "gap_c": 0.9,
+   "pays_as_said": true
+  },
+  "C KXNASDAQ100 10": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -1.07,
+   "median_c": -4.97,
+   "gap_c": 1.8,
+   "pays_as_said": true
+  }
+ },
+ "fresh": true
 }

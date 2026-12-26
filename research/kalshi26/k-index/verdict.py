@@ -31,8 +31,8 @@ def luck(V, A, B, sims, seed=26):
     for x in B: bk[(x["s"], x["ct"], x["k"])].append(x)
     cum = {}
     for key, v in bk.items():
-        v.sort(key=lambda x: x["t"].split("-B")[-1] if "-B" in x["t"] else x["t"]); c = 0
-        for x in v: m = (x["bid"] + x["ask"]) / 2; cum[(x["t"], x["at"])] = (c, c + m); c += m
+        v = list({x["t"]: x for x in v}.values()); v.sort(key=lambda x: float(x["t"].split("-")[-1][1:])); c = 0; tot = max(1, sum((x["bid"] + x["ask"]) / 2 for x in v))
+        for x in v: m = (x["bid"] + x["ask"]) / 2 / tot; cum[(x["t"], x["at"])] = (c, c + m); c += m
     prep = []
     for k, b in keep.items():
         ev = sorted({(M.SYM[x["s"]], x["t"].split("-")[1]) for x in b}); prep.append((b, ev))
