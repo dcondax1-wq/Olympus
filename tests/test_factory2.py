@@ -60,9 +60,9 @@ def main() -> int:
         j = {}
     check("a. schema.org LocalBusiness: the brand's name, the 16 towns; no phone or email claimed while they are placeholders",
           j.get("@type") == "LocalBusiness" and j.get("name") == "Your Studio" and "telephone" not in j and "email" not in j and len(j.get("areaServed", [])) == 16, j)
-    real = AS.build_files({"phone": "(301) 555-7010", "agency_name": "Main St Web", "agency_email": "hi@mainst.dev"}, prefix="", base="https://x.example/")["contact.html"]
+    real = AS.build_files({"phone": "(301) 555-7700", "agency_name": "Main St Web", "agency_email": "hi@mainst.dev"}, prefix="", base="https://x.example/")["contact.html"]
     check("a. contact needs no paid service: the form has no action, only our own script, the visitor's mail / phone app sends it",
-          "mailto:hi@mainst.dev" in real and "tel:+13015557010" in real and not re.search(r"<form[^>]*(action|method)=", allh) and not re.search(r'<script[^>]+src="(?:https?:)?//', allh)
+          "mailto:hi@mainst.dev" in real and "tel:+13015557700" in real and not re.search(r"<form[^>]*(action|method)=", allh) and not re.search(r'<script[^>]+src="(?:https?:)?//', allh)
           and "mailto:" not in fs["contact.html"] and "555-0100" not in allh and "example.com" not in allh)
     sm = fs["sitemap.xml"]
     check("a. sitemap lists every page (24) on the public base", sm.count("<loc>") == 8 + 16 and "https://neutral.example/areas/" in sm)

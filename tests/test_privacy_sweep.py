@@ -34,7 +34,8 @@ EMAIL_OK = {"demo.owner@gmail.com", "jane.doe@gmail.com",           # a calendar
             "zorblax.trader@gmail.com"}                               # test_deadman h1: the fake user the deadman mask must hide
 PATH_OK = {                                                          # kind -> path prefixes where a match is not the owner's
     "email": ("tools/web_public/olympus/three-addons/",),            # a vendored library's author line
-    "phone": ("tests/test_agency", "money_machines/fonts/", "research/design/icon_concepts/", "tests/fixtures/money_import/"),
+    "phone": ("tests/test_agency", "money_machines/fonts/", "research/design/icon_concepts/", "tests/fixtures/money_import/",
+              "tools/web_public/jarvis/bizpack/calllist.json"),   # 12-26: a cut of the public lead list (checked in test_w26_v-private)
     # (the agency lead lists - research/web_leads, agency/, tools/web_public/agency - hold public business numbers: not scanned)
     # tests of the agency leads, glyph / icon coordinates, a fake card statement's merchant line
 }

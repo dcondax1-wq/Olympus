@@ -321,6 +321,13 @@ def allow_reviewed(f):
     # the same OpenStreetMap business listings, split per town (tools/web_leads.py since 2026-11-21: agency/leads/leads.json + towns/<town>.json)
     if re.fullmatch(r"agency/leads/(leads|towns/[a-z0-9_-]+)\.json", f["file"]) and f["kind"] in ("street address", "state + ZIP", "phone"):
         return True
+    # 12-26 v-private: JARVIS's 120-call starter list, a cut of the same public listings (tests/test_w26_v-private.py: every number is in them)
+    if f["file"] == "jarvis/bizpack/calllist.json" and f["kind"] in ("street address", "state + ZIP", "phone"):
+        return True
+    if f["file"] == "agency/email/art.js" and f["kind"] == "phone":
+        return True                           # drawing coordinates ("800 1000 1160"), not a number anyone can call
+    if f["file"] == "renaissance/assets/olympus-intro-hdr.mp4" and f["kind"] == "email" and len(f["value"]) <= 20:
+        return True                           # 8 bytes of compressed film that happen to look like an address
     # the Website Factory's concept sites (tools/site_factory.py, agency/f/<id>/): each shows ONE business's own public phone and
     # street address (OpenStreetMap listing) so its click-to-call works; never the owner (test_site_factory checks the facts come from the lead)
     if re.fullmatch(r"agency/f/[a-z2-9]{8}/index\.html", f["file"]) and f["kind"] in ("street address", "state + ZIP", "phone", "email"):

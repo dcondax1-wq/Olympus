@@ -383,6 +383,13 @@ def build_files(cfg=None, prefix="../", base=""):
     st, ce, sg, cp, nu = c.pk["starter"], c.pk["callengine"], c.pk["signature3d"], c.book["care_plan"], c.book["no_upfront"]
     dm = demos()
     files = {}
+    if not prefix:                                 # the neutral host has no demos/ folder: a demo's own thumb goes along as img/demo-<id>
+        for i, (d, label, line, pic) in enumerate(dm):
+            if pic.startswith("../"):
+                to = f"img/demo-{d}{os.path.splitext(pic)[1]}"
+                with open(os.path.join(DEMOS, d, os.path.basename(pic)), "rb") as fh:
+                    files[to] = fh.read()
+                dm[i] = (d, label, line, to)
 
     # ---- home
     week = "".join(f"<li><b>{esc(a)}</b><span>{esc(b)}</span></li>" for a, b in c.week)
