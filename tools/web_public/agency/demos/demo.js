@@ -138,3 +138,15 @@
   var y = D.querySelectorAll('[data-year]');
   for (var i = 0; i < y.length; i++) y[i].textContent = String(new Date().getFullYear());
 })();
+
+/* opened from his own Agency screen: a way back. A client who opens the demo by its link never sees it. */
+(function () {
+  var from = '';
+  try { from = new URL(document.referrer).pathname; } catch (e) { return; }
+  if (!/\/renaissance\/agency\.html$/.test(from) || !document.body) return;
+  var a = document.createElement('a');
+  a.href = '../../../renaissance/agency.html'; a.textContent = '\u2039 Agency'; a.setAttribute('aria-label', 'Back to Agency');
+  a.style.cssText = 'display:flex;align-items:center;min-height:44px;padding:env(safe-area-inset-top,0px) 20px 0;font:600 16px/1 system-ui,sans-serif;color:#fff;background:#0b0b10;text-decoration:none;position:relative;z-index:5';
+  a.addEventListener('click', function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
+  document.body.insertBefore(a, document.body.firstChild);
+})();
