@@ -33,5 +33,10 @@ The numbers are in `proof.json` (from the spread of the past results at $25 a co
 - And even then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse.
 - Fewer trades than that = "not proven", whatever the total says. A desk that is stopped at -30% has failed as an account; the chain desk goes on counting coins after that, as evidence, never as money.
 
+## Operator-run coins
+Most of the past plus is one operator's script buying its own coins and then emptying the pool (m-odds, `memelab/odds/crowd.py`). A paper trade cannot show what that script does with a stranger's money, so **even enough good trades would not prove it can be earned**.
+The line `rule` in each ledger, written before the first coin trade was closed, says how a coin is labelled; the lines `crowd` hold the first 8 signs of its first-hour buyers. `groups` in the state counts operator-run, others and not read yet apart. An early coin can get its label later, when more coins are known.
+`why` in the state starts with that warning. `settings.json` was not touched, because the ledger started with it.
+
 ## Needs
 `memelab/odds` (reads births and pools from public nodes). Not there = "not available" in `problems`, the other desks go on. `MEMELAB_EXTRA=<another memelab folder>` lends it before the branches are merged.

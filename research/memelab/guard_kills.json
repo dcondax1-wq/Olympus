@@ -11,27 +11,27 @@
    "plain": "Up 20% or more over 30 days: buy. Sell when the 30-day change turns negative.",
    "old_fee": {
     "verdict": "killed",
-    "avg": 2.4816,
+    "avg": 2.5152,
     "killed_by": [
-     "Without its best 5%: -$9.80 a trade, 28 trades taken out",
-     "Without any one coin: -$0.68 a trade, worst case: DOGE out",
-     "Both halves of the time: first half +$47.21, second half -$0.81 a trade",
-     "Against random entries, same coins, same holding time: random buys made +$0.12 a trade; chance that luck does as well: 16.39% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$3.76 a trade"
+     "Without its best 5%: -$9.78 a trade, 28 trades taken out",
+     "Without any one coin: -$0.65 a trade, worst case: DOGE out",
+     "Both halves of the time: first half +$47.21, second half -$0.78 a trade",
+     "Against random entries, same coins, same holding time: random buys made +$0.19 a trade; cannot be told from luck when the chance is high: 16.24% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$3.71 a trade"
     ],
     "not_run": []
    },
    "today": {
     "verdict": "killed",
     "killed_by": [
-     "Costs doubled: -$0.20 a trade",
-     "Without its best trade: -$0.52 a trade",
-     "Without its best 5%: -$10.34 a trade, 28 trades taken out",
-     "Without any one coin: -$1.28 a trade, worst case: DOGE out",
-     "Without any one week: -$0.52 a trade, worst case: one week out",
-     "Both halves of the time: first half +$46.33, second half -$1.41 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$0.48 a trade; chance that luck does as well: 16.39% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$4.34 a trade"
+     "Costs doubled: -$0.17 a trade",
+     "Without its best trade: -$0.49 a trade",
+     "Without its best 5%: -$10.33 a trade, 28 trades taken out",
+     "Without any one coin: -$1.25 a trade, worst case: DOGE out",
+     "Without any one week: -$0.49 a trade, worst case: one week out",
+     "Both halves of the time: first half +$46.33, second half -$1.38 a trade",
+     "Against random entries, same coins, same holding time: random buys made -$0.42 a trade; cannot be told from luck when the chance is high: 16.24% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$4.29 a trade"
     ],
     "not_run": [],
     "attacks": [
@@ -39,108 +39,108 @@
       "attack": "count",
       "name": "Enough trades to judge",
       "state": "ok",
-      "why": "554 trades, 150 weeks, 78 coins"
+      "why": "553 trades, 150 weeks, 77 coins"
      },
      {
       "attack": "prices",
       "name": "Were those prices really there",
       "state": "ok",
-      "why": "0 of 1108 prices were outside the bar"
+      "why": "0 of 1106 prices were outside the bar"
      },
      {
       "attack": "clean",
       "name": "Without doubtful prices",
       "state": "ok",
-      "why": "+$1.86 a trade, 0 trades taken out",
-      "avg": 1.8639,
+      "why": "+$1.90 a trade, 0 trades taken out",
+      "avg": 1.8973,
       "taken_out": 0
      },
      {
       "attack": "costs",
       "name": "After normal costs",
       "state": "ok",
-      "why": "+$1.86 a trade, middle trade -$11.16",
-      "avg": 1.8639,
-      "median": -11.1589,
-      "win": 0.2292
+      "why": "+$1.90 a trade, middle trade -$11.14",
+      "avg": 1.8973,
+      "median": -11.1411,
+      "win": 0.2297
      },
      {
       "attack": "costs2",
       "name": "Costs doubled",
       "state": "killed",
-      "why": "-$0.20 a trade",
-      "avg": -0.2025
+      "why": "-$0.17 a trade",
+      "avg": -0.1697
      },
      {
       "attack": "best1",
       "name": "Without its best trade",
       "state": "killed",
-      "why": "-$0.52 a trade",
-      "avg": -0.524
+      "why": "-$0.49 a trade",
+      "avg": -0.4948
      },
      {
       "attack": "best5",
       "name": "Without its best 5%",
       "state": "killed",
-      "why": "-$10.34 a trade, 28 trades taken out",
-      "avg": -10.3388
+      "why": "-$10.33 a trade, 28 trades taken out",
+      "avg": -10.3268
      },
      {
       "attack": "later",
       "name": "Bought one bar later",
       "state": "ok",
-      "why": "+$1.58 a trade",
-      "avg": 1.5827
+      "why": "+$1.63 a trade",
+      "avg": 1.6312
      },
      {
       "attack": "coin",
       "name": "Without any one coin",
       "state": "killed",
-      "why": "-$1.28 a trade, worst case: DOGE out",
-      "avg": -1.2783,
+      "why": "-$1.25 a trade, worst case: DOGE out",
+      "avg": -1.249,
       "without": "DOGE"
      },
      {
       "attack": "week",
       "name": "Without any one week",
       "state": "killed",
-      "why": "-$0.52 a trade, worst case: one week out",
-      "avg": -0.524,
+      "why": "-$0.49 a trade, worst case: one week out",
+      "avg": -0.4948,
       "without": "2655"
      },
      {
       "attack": "halves",
       "name": "Both halves of the time",
       "state": "killed",
-      "why": "first half +$46.33, second half -$1.41 a trade",
-      "avg": -1.4104,
+      "why": "first half +$46.33, second half -$1.38 a trade",
+      "avg": -1.3809,
       "n_halves": [
        38,
-       516
+       515
       ]
      },
      {
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$0.48 a trade; chance that luck does as well: 16.39% (must be under 0.24% after 21 tests)",
-      "p": 0.16392,
+      "why": "random buys made -$0.42 a trade; cannot be told from luck when the chance is high: 16.24% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+      "p": 0.16242,
       "need": 0.00238,
-      "random_avg": -0.4816
+      "random_avg": -0.4183
      },
      {
       "attack": "boot",
       "name": "Weeks reshuffled",
       "state": "killed",
-      "why": "bad-luck case (1 in 20) -$4.34 a trade",
-      "avg": -4.3449
+      "why": "bad-luck case (1 in 20) -$4.29 a trade",
+      "avg": -4.2861
      },
      {
       "attack": "dead",
       "name": "Some coins die",
       "state": "ok",
-      "why": "+$1.13 a trade, 4 full losses added (it breaks at 11)",
-      "avg": 1.1337,
+      "why": "+$1.17 a trade, 4 full losses added (it breaks at 11)",
+      "avg": 1.1656,
       "added": 4,
       "already_dead": 0
      },
@@ -148,16 +148,16 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$2.58 a trade more than bitcoin",
-      "avg": 2.5808
+      "why": "+$2.63 a trade more than bitcoin",
+      "avg": 2.6253
      }
     ],
-    "n": 554,
+    "n": 553,
     "weeks": 150,
-    "coins": 78,
+    "coins": 77,
     "tried": 21,
     "usd": 100.0,
-    "avg": 1.8639
+    "avg": 1.8973
    }
   },
   {
@@ -167,31 +167,29 @@
    "plain": "Close above the highest price of the 20 days before: buy. Sell on a close below the lowest price of the 10 days before.",
    "old_fee": {
     "verdict": "killed",
-    "avg": 1.3714,
+    "avg": 1.4624,
     "killed_by": [
-     "Costs doubled: -$0.06 a trade",
-     "Without its best trade: -$0.36 a trade",
-     "Without its best 5%: -$10.24 a trade, 25 trades taken out",
-     "Without any one coin: -$0.37 a trade, worst case: \u5e01\u5b89\u4eba\u751f out",
-     "Without any one week: -$1.12 a trade, worst case: one week out",
-     "Both halves of the time: first half +$24.39, second half -$0.10 a trade",
-     "Against random entries, same coins, same holding time: random buys made +$0.09 a trade; chance that luck does as well: 27.79% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$4.91 a trade"
+     "Without its best trade: -$0.27 a trade",
+     "Without its best 5%: -$10.14 a trade, 25 trades taken out",
+     "Without any one coin: -$0.27 a trade, worst case: \u5e01\u5b89\u4eba\u751f out",
+     "Without any one week: -$1.03 a trade, worst case: one week out",
+     "Both halves of the time: first half +$24.39, second half -$0.00 a trade",
+     "Against random entries, same coins, same holding time: random buys made +$0.09 a trade; cannot be told from luck when the chance is high: 26.64% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$4.88 a trade"
     ],
     "not_run": []
    },
    "today": {
     "verdict": "killed",
     "killed_by": [
-     "Costs doubled: -$1.28 a trade",
-     "Without its best trade: -$0.96 a trade",
-     "Without its best 5%: -$10.78 a trade, 25 trades taken out",
-     "Without any one coin: -$0.97 a trade, worst case: \u5e01\u5b89\u4eba\u751f out",
-     "Without any one week: -$1.72 a trade, worst case: one week out",
-     "Both halves of the time: first half +$23.64, second half -$0.70 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$0.52 a trade; chance that luck does as well: 27.79% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$5.48 a trade",
-     "Some coins die: -$0.04 a trade, 4 full losses added (it breaks at 4)"
+     "Costs doubled: -$1.19 a trade",
+     "Without its best trade: -$0.87 a trade",
+     "Without its best 5%: -$10.69 a trade, 25 trades taken out",
+     "Without any one coin: -$0.88 a trade, worst case: \u5e01\u5b89\u4eba\u751f out",
+     "Without any one week: -$1.63 a trade, worst case: one week out",
+     "Both halves of the time: first half +$23.64, second half -$0.60 a trade",
+     "Against random entries, same coins, same holding time: random buys made -$0.52 a trade; cannot be told from luck when the chance is high: 26.64% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$5.45 a trade"
     ],
     "not_run": [],
     "attacks": [
@@ -205,22 +203,22 @@
       "attack": "prices",
       "name": "Were those prices really there",
       "state": "ok",
-      "why": "0 of 999 prices were outside the bar"
+      "why": "0 of 1000 prices were outside the bar"
      },
      {
       "attack": "clean",
       "name": "Without doubtful prices",
       "state": "ok",
-      "why": "+$0.76 a trade, 0 trades taken out",
-      "avg": 0.7604,
+      "why": "+$0.85 a trade, 0 trades taken out",
+      "avg": 0.8509,
       "taken_out": 0
      },
      {
       "attack": "costs",
       "name": "After normal costs",
       "state": "ok",
-      "why": "+$0.76 a trade, middle trade -$13.00",
-      "avg": 0.7604,
+      "why": "+$0.85 a trade, middle trade -$13.00",
+      "avg": 0.8509,
       "median": -13.0011,
       "win": 0.256
      },
@@ -228,52 +226,52 @@
       "attack": "costs2",
       "name": "Costs doubled",
       "state": "killed",
-      "why": "-$1.28 a trade",
-      "avg": -1.2836
+      "why": "-$1.19 a trade",
+      "avg": -1.195
      },
      {
       "attack": "best1",
       "name": "Without its best trade",
       "state": "killed",
-      "why": "-$0.96 a trade",
-      "avg": -0.9569
+      "why": "-$0.87 a trade",
+      "avg": -0.8663
      },
      {
       "attack": "best5",
       "name": "Without its best 5%",
       "state": "killed",
-      "why": "-$10.78 a trade, 25 trades taken out",
-      "avg": -10.7817
+      "why": "-$10.69 a trade, 25 trades taken out",
+      "avg": -10.6864
      },
      {
       "attack": "later",
       "name": "Bought one bar later",
       "state": "ok",
-      "why": "+$0.46 a trade",
-      "avg": 0.4582
+      "why": "+$0.57 a trade",
+      "avg": 0.5653
      },
      {
       "attack": "coin",
       "name": "Without any one coin",
       "state": "killed",
-      "why": "-$0.97 a trade, worst case: \u5e01\u5b89\u4eba\u751f out",
-      "avg": -0.9667,
+      "why": "-$0.88 a trade, worst case: \u5e01\u5b89\u4eba\u751f out",
+      "avg": -0.8759,
       "without": "\u5e01\u5b89\u4eba\u751f"
      },
      {
       "attack": "week",
       "name": "Without any one week",
       "state": "killed",
-      "why": "-$1.72 a trade, worst case: one week out",
-      "avg": -1.7173,
+      "why": "-$1.63 a trade, worst case: one week out",
+      "avg": -1.626,
       "without": "2936"
      },
      {
       "attack": "halves",
       "name": "Both halves of the time",
       "state": "killed",
-      "why": "first half +$23.64, second half -$0.70 a trade",
-      "avg": -0.7002,
+      "why": "first half +$23.64, second half -$0.60 a trade",
+      "avg": -0.6039,
       "n_halves": [
        30,
        470
@@ -283,8 +281,8 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$0.52 a trade; chance that luck does as well: 27.79% (must be under 0.24% after 21 tests)",
-      "p": 0.27786,
+      "why": "random buys made -$0.52 a trade; cannot be told from luck when the chance is high: 26.64% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+      "p": 0.26637,
       "need": 0.00238,
       "random_avg": -0.515
      },
@@ -292,24 +290,24 @@
       "attack": "boot",
       "name": "Weeks reshuffled",
       "state": "killed",
-      "why": "bad-luck case (1 in 20) -$5.48 a trade",
-      "avg": -5.4784
+      "why": "bad-luck case (1 in 20) -$5.45 a trade",
+      "avg": -5.4514
      },
      {
       "attack": "dead",
       "name": "Some coins die",
-      "state": "killed",
-      "why": "-$0.04 a trade, 4 full losses added (it breaks at 4)",
-      "avg": -0.0393,
+      "state": "ok",
+      "why": "+$0.05 a trade, 4 full losses added (it breaks at 5)",
+      "avg": 0.0504,
       "added": 4,
-      "already_dead": 1
+      "already_dead": 0
      },
      {
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$1.04 a trade more than bitcoin",
-      "avg": 1.0386
+      "why": "+$1.13 a trade more than bitcoin",
+      "avg": 1.1309
      }
     ],
     "n": 500,
@@ -317,7 +315,7 @@
     "coins": 70,
     "tried": 21,
     "usd": 100.0,
-    "avg": 0.7604
+    "avg": 0.8509
    }
   },
   {
@@ -327,21 +325,21 @@
    "plain": "Down 20% or more in one day: buy, sell 3 days later.",
    "old_fee": {
     "verdict": "killed",
-    "avg": 3.2446,
+    "avg": 3.4273,
     "killed_by": [
-     "Without its best 5%: -$0.88 a trade, 16 trades taken out",
-     "Against random entries, same coins, same holding time: random buys made -$1.37 a trade; chance that luck does as well: 2.40% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$1.95 a trade"
+     "Without its best 5%: -$0.69 a trade, 16 trades taken out",
+     "Against random entries, same coins, same holding time: random buys made -$1.37 a trade; cannot be told from luck when the chance is high: 2.30% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$1.72 a trade"
     ],
     "not_run": []
    },
    "today": {
     "verdict": "killed",
     "killed_by": [
-     "Without its best 5%: -$1.48 a trade, 16 trades taken out",
-     "Without any one week: -$0.27 a trade, worst case: one week out",
-     "Against random entries, same coins, same holding time: random buys made -$1.96 a trade; chance that luck does as well: 2.40% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$2.54 a trade"
+     "Without its best 5%: -$1.29 a trade, 16 trades taken out",
+     "Without any one week: -$0.06 a trade, worst case: one week out",
+     "Against random entries, same coins, same holding time: random buys made -$1.96 a trade; cannot be told from luck when the chance is high: 2.30% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$2.31 a trade"
     ],
     "not_run": [],
     "attacks": [
@@ -355,22 +353,22 @@
       "attack": "prices",
       "name": "Were those prices really there",
       "state": "ok",
-      "why": "0 of 631 prices were outside the bar"
+      "why": "0 of 632 prices were outside the bar"
      },
      {
       "attack": "clean",
       "name": "Without doubtful prices",
       "state": "ok",
-      "why": "+$2.62 a trade, 0 trades taken out",
-      "avg": 2.6223,
+      "why": "+$2.80 a trade, 0 trades taken out",
+      "avg": 2.804,
       "taken_out": 0
      },
      {
       "attack": "costs",
       "name": "After normal costs",
       "state": "ok",
-      "why": "+$2.62 a trade, middle trade +$1.18",
-      "avg": 2.6223,
+      "why": "+$2.80 a trade, middle trade +$1.18",
+      "avg": 2.804,
       "median": 1.1786,
       "win": 0.5253
      },
@@ -378,22 +376,22 @@
       "attack": "costs2",
       "name": "Costs doubled",
       "state": "ok",
-      "why": "+$0.54 a trade",
-      "avg": 0.5406
+      "why": "+$0.72 a trade",
+      "avg": 0.7185
      },
      {
       "attack": "best1",
       "name": "Without its best trade",
       "state": "ok",
-      "why": "+$1.85 a trade",
-      "avg": 1.8508
+      "why": "+$2.03 a trade",
+      "avg": 2.0331
      },
      {
       "attack": "best5",
       "name": "Without its best 5%",
       "state": "killed",
-      "why": "-$1.48 a trade, 16 trades taken out",
-      "avg": -1.4767
+      "why": "-$1.29 a trade, 16 trades taken out",
+      "avg": -1.2853
      },
      {
       "attack": "later",
@@ -406,23 +404,23 @@
       "attack": "coin",
       "name": "Without any one coin",
       "state": "ok",
-      "why": "+$2.01 a trade, worst case: WAR out",
-      "avg": 2.0118,
+      "why": "+$2.20 a trade, worst case: WAR out",
+      "avg": 2.1976,
       "without": "WAR"
      },
      {
       "attack": "week",
       "name": "Without any one week",
       "state": "killed",
-      "why": "-$0.27 a trade, worst case: one week out",
-      "avg": -0.2734,
+      "why": "-$0.06 a trade, worst case: one week out",
+      "avg": -0.0576,
       "without": "2910"
      },
      {
       "attack": "halves",
       "name": "Both halves of the time",
       "state": "ok",
-      "why": "first half +$0.60, second half +$2.74 a trade",
+      "why": "first half +$0.60, second half +$2.94 a trade",
       "avg": 0.6018,
       "n_halves": [
        18,
@@ -433,8 +431,8 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.96 a trade; chance that luck does as well: 2.40% (must be under 0.24% after 21 tests)",
-      "p": 0.02399,
+      "why": "random buys made -$1.96 a trade; cannot be told from luck when the chance is high: 2.30% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+      "p": 0.02299,
       "need": 0.00238,
       "random_avg": -1.9632
      },
@@ -442,24 +440,24 @@
       "attack": "boot",
       "name": "Weeks reshuffled",
       "state": "killed",
-      "why": "bad-luck case (1 in 20) -$2.54 a trade",
-      "avg": -2.5429
+      "why": "bad-luck case (1 in 20) -$2.31 a trade",
+      "avg": -2.3137
      },
      {
       "attack": "dead",
       "name": "Some coins die",
       "state": "ok",
-      "why": "+$2.30 a trade, 1 full losses added (it breaks at 9)",
-      "avg": 2.2986,
+      "why": "+$2.48 a trade, 1 full losses added (it breaks at 9)",
+      "avg": 2.4797,
       "added": 1,
-      "already_dead": 1
+      "already_dead": 0
      },
      {
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$3.97 a trade more than bitcoin",
-      "avg": 3.9703
+      "why": "+$4.15 a trade more than bitcoin",
+      "avg": 4.1525
      }
     ],
     "n": 316,
@@ -467,7 +465,7 @@
     "coins": 76,
     "tried": 21,
     "usd": 100.0,
-    "avg": 2.6223
+    "avg": 2.804
    }
   },
   {
@@ -486,7 +484,7 @@
      "Without any one coin: -$0.04 a trade, worst case: DOGE out",
      "Without any one week: -$0.05 a trade, worst case: one week out",
      "Both halves of the time: first half +$13.01, second half -$0.12 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.21 a trade; chance that luck does as well: 8.65% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.21 a trade; cannot be told from luck when the chance is high: 8.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.12 a trade"
     ],
     "not_run": []
@@ -501,7 +499,7 @@
      "Without any one coin: -$0.64 a trade, worst case: DOGE out",
      "Without any one week: -$0.65 a trade, worst case: one week out",
      "Both halves of the time: first half +$12.33, second half -$0.72 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.81 a trade; chance that luck does as well: 8.65% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.81 a trade; cannot be told from luck when the chance is high: 8.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.72 a trade",
      "Some coins die: -$0.06 a trade, 1 full losses added (it breaks at 1)"
     ],
@@ -595,7 +593,7 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.81 a trade; chance that luck does as well: 8.65% (must be under 0.24% after 21 tests)",
+      "why": "random buys made -$1.81 a trade; cannot be told from luck when the chance is high: 8.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.08646,
       "need": 0.00238,
       "random_avg": -1.8102
@@ -643,7 +641,7 @@
     "killed_by": [
      "Costs doubled: -$0.17 a trade",
      "Without its best 5%: -$3.65 a trade, 42 trades taken out",
-     "Against random entries, same coins, same holding time: random buys made -$1.36 a trade; chance that luck does as well: 2.70% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.36 a trade; cannot be told from luck when the chance is high: 2.70% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.60 a trade"
     ],
     "not_run": []
@@ -655,7 +653,7 @@
      "Without its best 5%: -$4.23 a trade, 42 trades taken out",
      "Without any one coin: -$0.00 a trade, worst case: DOGE out",
      "Without any one week: -$0.34 a trade, worst case: one week out",
-     "Against random entries, same coins, same holding time: random buys made -$1.95 a trade; chance that luck does as well: 2.70% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.95 a trade; cannot be told from luck when the chance is high: 2.70% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$2.19 a trade"
     ],
     "not_run": [],
@@ -748,7 +746,7 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.95 a trade; chance that luck does as well: 2.70% (must be under 0.24% after 21 tests)",
+      "why": "random buys made -$1.95 a trade; cannot be told from luck when the chance is high: 2.70% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.02699,
       "need": 0.00238,
       "random_avg": -1.9549
@@ -792,36 +790,36 @@
    "plain": "Buy when Saturday starts (UTC), sell when Monday starts.",
    "old_fee": {
     "verdict": "killed",
-    "avg": -1.19,
+    "avg": -1.1847,
     "killed_by": [
-     "Without doubtful prices: -$1.19 a trade, 0 trades taken out",
-     "After normal costs: -$1.19 a trade, middle trade -$1.90",
-     "Costs doubled: -$2.59 a trade",
-     "Without its best trade: -$1.25 a trade",
+     "Without doubtful prices: -$1.18 a trade, 0 trades taken out",
+     "After normal costs: -$1.18 a trade, middle trade -$1.90",
+     "Costs doubled: -$2.58 a trade",
+     "Without its best trade: -$1.24 a trade",
      "Without its best 5%: -$2.76 a trade, 345 trades taken out",
      "Bought one bar later: -$1.36 a trade",
-     "Without any one coin: -$1.26 a trade, worst case: TUT out",
+     "Without any one coin: -$1.25 a trade, worst case: TUT out",
      "Without any one week: -$1.32 a trade, worst case: one week out",
-     "Both halves of the time: first half -$0.49, second half -$1.23 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.26 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
+     "Both halves of the time: first half -$0.49, second half -$1.22 a trade",
+     "Against random entries, same coins, same holding time: random buys made -$1.25 a trade; cannot be told from luck when the chance is high: 38.18% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.98 a trade",
-     "Some coins die: -$1.25 a trade, 4 full losses added (it breaks at 0)"
+     "Some coins die: -$1.24 a trade, 4 full losses added (it breaks at 0)"
     ],
     "not_run": []
    },
    "today": {
     "verdict": "killed",
     "killed_by": [
-     "Without doubtful prices: -$1.79 a trade, 0 trades taken out",
-     "After normal costs: -$1.79 a trade, middle trade -$2.49",
-     "Costs doubled: -$3.78 a trade",
+     "Without doubtful prices: -$1.78 a trade, 0 trades taken out",
+     "After normal costs: -$1.78 a trade, middle trade -$2.49",
+     "Costs doubled: -$3.77 a trade",
      "Without its best trade: -$1.84 a trade",
      "Without its best 5%: -$3.35 a trade, 345 trades taken out",
-     "Bought one bar later: -$1.96 a trade",
+     "Bought one bar later: -$1.95 a trade",
      "Without any one coin: -$1.85 a trade, worst case: TUT out",
-     "Without any one week: -$1.92 a trade, worst case: one week out",
+     "Without any one week: -$1.91 a trade, worst case: one week out",
      "Both halves of the time: first half -$1.09, second half -$1.82 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; cannot be told from luck when the chance is high: 38.18% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$2.57 a trade",
      "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)"
     ],
@@ -831,73 +829,73 @@
       "attack": "count",
       "name": "Enough trades to judge",
       "state": "ok",
-      "why": "6895 trades, 390 weeks, 89 coins"
+      "why": "6885 trades, 390 weeks, 88 coins"
      },
      {
       "attack": "prices",
       "name": "Were those prices really there",
       "state": "ok",
-      "why": "0 of 13790 prices were outside the bar"
+      "why": "0 of 13770 prices were outside the bar"
      },
      {
       "attack": "clean",
       "name": "Without doubtful prices",
       "state": "killed",
-      "why": "-$1.79 a trade, 0 trades taken out",
-      "avg": -1.7856,
+      "why": "-$1.78 a trade, 0 trades taken out",
+      "avg": -1.7803,
       "taken_out": 0
      },
      {
       "attack": "costs",
       "name": "After normal costs",
       "state": "killed",
-      "why": "-$1.79 a trade, middle trade -$2.49",
-      "avg": -1.7856,
-      "median": -2.489,
-      "win": 0.3236
+      "why": "-$1.78 a trade, middle trade -$2.49",
+      "avg": -1.7803,
+      "median": -2.4889,
+      "win": 0.3235
      },
      {
       "attack": "costs2",
       "name": "Costs doubled",
       "state": "killed",
-      "why": "-$3.78 a trade",
-      "avg": -3.7779
+      "why": "-$3.77 a trade",
+      "avg": -3.7727
      },
      {
       "attack": "best1",
       "name": "Without its best trade",
       "state": "killed",
       "why": "-$1.84 a trade",
-      "avg": -1.8447
+      "avg": -1.8395
      },
      {
       "attack": "best5",
       "name": "Without its best 5%",
       "state": "killed",
       "why": "-$3.35 a trade, 345 trades taken out",
-      "avg": -3.3509
+      "avg": -3.3477
      },
      {
       "attack": "later",
       "name": "Bought one bar later",
       "state": "killed",
-      "why": "-$1.96 a trade",
-      "avg": -1.9553
+      "why": "-$1.95 a trade",
+      "avg": -1.9536
      },
      {
       "attack": "coin",
       "name": "Without any one coin",
       "state": "killed",
       "why": "-$1.85 a trade, worst case: TUT out",
-      "avg": -1.8506,
+      "avg": -1.8453,
       "without": "TUT"
      },
      {
       "attack": "week",
       "name": "Without any one week",
       "state": "killed",
-      "why": "-$1.92 a trade, worst case: one week out",
-      "avg": -1.9167,
+      "why": "-$1.91 a trade, worst case: one week out",
+      "avg": -1.9116,
       "without": "2953"
      },
      {
@@ -905,34 +903,34 @@
       "name": "Both halves of the time",
       "state": "killed",
       "why": "first half -$1.09, second half -$1.82 a trade",
-      "avg": -1.8248,
+      "avg": -1.8193,
       "n_halves": [
        370,
-       6525
+       6515
       ]
      },
      {
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.85 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
-      "p": 0.38631,
+      "why": "random buys made -$1.85 a trade; cannot be told from luck when the chance is high: 38.18% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+      "p": 0.38181,
       "need": 0.00238,
-      "random_avg": -1.8537
+      "random_avg": -1.8484
      },
      {
       "attack": "boot",
       "name": "Weeks reshuffled",
       "state": "killed",
       "why": "bad-luck case (1 in 20) -$2.57 a trade",
-      "avg": -2.567
+      "avg": -2.5676
      },
      {
       "attack": "dead",
       "name": "Some coins die",
       "state": "killed",
       "why": "-$1.84 a trade, 4 full losses added (it breaks at 0)",
-      "avg": -1.8425,
+      "avg": -1.8373,
       "added": 4,
       "already_dead": 0
      },
@@ -940,16 +938,16 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$0.06 a trade more than bitcoin",
-      "avg": 0.0632
+      "why": "+$0.07 a trade more than bitcoin",
+      "avg": 0.067
      }
     ],
-    "n": 6895,
+    "n": 6885,
     "weeks": 390,
-    "coins": 89,
+    "coins": 88,
     "tried": 21,
     "usd": 100.0,
-    "avg": -1.7856
+    "avg": -1.7803
    }
   },
   {
@@ -970,7 +968,7 @@
      "Without any one coin: -$0.93 a trade, worst case: NEIRO out",
      "Without any one week: -$0.95 a trade, worst case: one week out",
      "Both halves of the time: first half -$0.84, second half -$0.90 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.39 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.39 a trade; cannot be told from luck when the chance is high: 0.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.22 a trade",
      "Some coins die: -$0.94 a trade, 1 full losses added (it breaks at 0)"
     ],
@@ -988,7 +986,7 @@
      "Without any one coin: -$1.53 a trade, worst case: NEIRO out",
      "Without any one week: -$1.55 a trade, worst case: one week out",
      "Both halves of the time: first half -$1.44, second half -$1.50 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; cannot be told from luck when the chance is high: 0.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.82 a trade",
      "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)"
     ],
@@ -1082,7 +1080,7 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.98 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
+      "why": "random buys made -$1.98 a trade; cannot be told from luck when the chance is high: 0.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.0065,
       "need": 0.00238,
       "random_avg": -1.9827
@@ -1126,28 +1124,28 @@
    "plain": "Hold the coin while bitcoin closes above its 50-day average, cash otherwise.",
    "old_fee": {
     "verdict": "killed",
-    "avg": 5.9913,
+    "avg": 6.1147,
     "killed_by": [
-     "Without its best trade: -$2.07 a trade",
-     "Without its best 5%: -$8.66 a trade, 75 trades taken out",
-     "Without any one coin: -$2.24 a trade, worst case: DOGE out",
-     "Without any one week: -$2.07 a trade, worst case: one week out",
-     "Both halves of the time: first half +$196.07, second half -$2.34 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$0.33 a trade; chance that luck does as well: 1.85% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$5.01 a trade"
+     "Without its best trade: -$1.97 a trade",
+     "Without its best 5%: -$8.58 a trade, 75 trades taken out",
+     "Without any one coin: -$2.14 a trade, worst case: DOGE out",
+     "Without any one week: -$1.97 a trade, worst case: one week out",
+     "Both halves of the time: first half +$196.07, second half -$2.24 a trade",
+     "Against random entries, same coins, same holding time: random buys made -$0.31 a trade; cannot be told from luck when the chance is high: 1.90% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$4.88 a trade"
     ],
     "not_run": []
    },
    "today": {
     "verdict": "killed",
     "killed_by": [
-     "Without its best trade: -$2.66 a trade",
-     "Without its best 5%: -$9.21 a trade, 75 trades taken out",
-     "Without any one coin: -$2.83 a trade, worst case: DOGE out",
-     "Without any one week: -$2.66 a trade, worst case: one week out",
-     "Both halves of the time: first half +$194.29, second half -$2.93 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$0.93 a trade; chance that luck does as well: 1.85% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$5.59 a trade"
+     "Without its best trade: -$2.56 a trade",
+     "Without its best 5%: -$9.13 a trade, 75 trades taken out",
+     "Without any one coin: -$2.73 a trade, worst case: DOGE out",
+     "Without any one week: -$2.56 a trade, worst case: one week out",
+     "Both halves of the time: first half +$194.29, second half -$2.83 a trade",
+     "Against random entries, same coins, same holding time: random buys made -$0.91 a trade; cannot be told from luck when the chance is high: 1.90% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$5.46 a trade"
     ],
     "not_run": [],
     "attacks": [
@@ -1155,125 +1153,125 @@
       "attack": "count",
       "name": "Enough trades to judge",
       "state": "ok",
-      "why": "1500 trades, 109 weeks, 89 coins"
+      "why": "1495 trades, 108 weeks, 88 coins"
      },
      {
       "attack": "prices",
       "name": "Were those prices really there",
       "state": "ok",
-      "why": "0 of 2999 prices were outside the bar"
+      "why": "0 of 2990 prices were outside the bar"
      },
      {
       "attack": "clean",
       "name": "Without doubtful prices",
       "state": "ok",
-      "why": "+$5.35 a trade, 0 trades taken out",
-      "avg": 5.3525,
+      "why": "+$5.48 a trade, 0 trades taken out",
+      "avg": 5.4751,
       "taken_out": 0
      },
      {
       "attack": "costs",
       "name": "After normal costs",
       "state": "ok",
-      "why": "+$5.35 a trade, middle trade -$6.41",
-      "avg": 5.3525,
-      "median": -6.4071,
-      "win": 0.208
+      "why": "+$5.48 a trade, middle trade -$6.39",
+      "avg": 5.4751,
+      "median": -6.3947,
+      "win": 0.2087
      },
      {
       "attack": "costs2",
       "name": "Costs doubled",
       "state": "ok",
-      "why": "+$3.22 a trade",
-      "avg": 3.2153
+      "why": "+$3.34 a trade",
+      "avg": 3.3355
      },
      {
       "attack": "best1",
       "name": "Without its best trade",
       "state": "killed",
-      "why": "-$2.66 a trade",
-      "avg": -2.6597
+      "why": "-$2.56 a trade",
+      "avg": -2.5638
      },
      {
       "attack": "best5",
       "name": "Without its best 5%",
       "state": "killed",
-      "why": "-$9.21 a trade, 75 trades taken out",
-      "avg": -9.2087
+      "why": "-$9.13 a trade, 75 trades taken out",
+      "avg": -9.1309
      },
      {
       "attack": "later",
       "name": "Bought one bar later",
       "state": "ok",
-      "why": "+$4.88 a trade",
-      "avg": 4.8768
+      "why": "+$5.00 a trade",
+      "avg": 5.0011
      },
      {
       "attack": "coin",
       "name": "Without any one coin",
       "state": "killed",
-      "why": "-$2.83 a trade, worst case: DOGE out",
-      "avg": -2.8286,
+      "why": "-$2.73 a trade, worst case: DOGE out",
+      "avg": -2.7284,
       "without": "DOGE"
      },
      {
       "attack": "week",
       "name": "Without any one week",
       "state": "killed",
-      "why": "-$2.66 a trade, worst case: one week out",
-      "avg": -2.6597,
+      "why": "-$2.56 a trade, worst case: one week out",
+      "avg": -2.5638,
       "without": "2649"
      },
      {
       "attack": "halves",
       "name": "Both halves of the time",
       "state": "killed",
-      "why": "first half +$194.29, second half -$2.93 a trade",
-      "avg": -2.9306,
+      "why": "first half +$194.29, second half -$2.83 a trade",
+      "avg": -2.8315,
       "n_halves": [
        63,
-       1437
+       1432
       ]
      },
      {
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$0.93 a trade; chance that luck does as well: 1.85% (must be under 0.24% after 21 tests)",
-      "p": 0.01849,
+      "why": "random buys made -$0.91 a trade; cannot be told from luck when the chance is high: 1.90% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+      "p": 0.01899,
       "need": 0.00238,
-      "random_avg": -0.927
+      "random_avg": -0.9115
      },
      {
       "attack": "boot",
       "name": "Weeks reshuffled",
       "state": "killed",
-      "why": "bad-luck case (1 in 20) -$5.59 a trade",
-      "avg": -5.5858
+      "why": "bad-luck case (1 in 20) -$5.46 a trade",
+      "avg": -5.456
      },
      {
       "attack": "dead",
       "name": "Some coins die",
       "state": "ok",
-      "why": "+$4.86 a trade, 7 full losses added (it breaks at 81)",
-      "avg": 4.8631,
+      "why": "+$4.98 a trade, 7 full losses added (it breaks at 82)",
+      "avg": 4.9836,
       "added": 7,
-      "already_dead": 1
+      "already_dead": 0
      },
      {
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$5.35 a trade more than bitcoin",
-      "avg": 5.3518
+      "why": "+$5.46 a trade more than bitcoin",
+      "avg": 5.4648
      }
     ],
-    "n": 1500,
-    "weeks": 109,
-    "coins": 89,
+    "n": 1495,
+    "weeks": 108,
+    "coins": 88,
     "tried": 21,
     "usd": 100.0,
-    "avg": 5.3525
+    "avg": 5.4751
    }
   },
   {
@@ -1283,20 +1281,20 @@
    "plain": "Every Monday hold the 3 coins that rose most over 14 days (only if they rose). A coin that stays in the top 3 is kept.",
    "old_fee": {
     "verdict": "killed",
-    "avg": 4.0605,
+    "avg": 4.0976,
     "killed_by": [
-     "Without its best 5%: -$8.42 a trade, 13 trades taken out",
-     "Against random entries, same coins, same holding time: random buys made -$0.50 a trade; chance that luck does as well: 5.25% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$2.92 a trade"
+     "Without its best 5%: -$8.38 a trade, 13 trades taken out",
+     "Against random entries, same coins, same holding time: random buys made -$0.49 a trade; cannot be told from luck when the chance is high: 5.25% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$2.89 a trade"
     ],
     "not_run": []
    },
    "today": {
     "verdict": "killed",
     "killed_by": [
-     "Without its best 5%: -$8.97 a trade, 13 trades taken out",
-     "Against random entries, same coins, same holding time: random buys made -$1.10 a trade; chance that luck does as well: 5.25% (must be under 0.24% after 21 tests)",
-     "Weeks reshuffled: bad-luck case (1 in 20) -$3.51 a trade"
+     "Without its best 5%: -$8.93 a trade, 13 trades taken out",
+     "Against random entries, same coins, same holding time: random buys made -$1.09 a trade; cannot be told from luck when the chance is high: 5.25% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+     "Weeks reshuffled: bad-luck case (1 in 20) -$3.48 a trade"
     ],
     "not_run": [],
     "attacks": [
@@ -1304,7 +1302,7 @@
       "attack": "count",
       "name": "Enough trades to judge",
       "state": "ok",
-      "why": "254 trades, 133 weeks, 76 coins"
+      "why": "254 trades, 133 weeks, 75 coins"
      },
      {
       "attack": "prices",
@@ -1316,68 +1314,68 @@
       "attack": "clean",
       "name": "Without doubtful prices",
       "state": "ok",
-      "why": "+$3.43 a trade, 0 trades taken out",
-      "avg": 3.4333,
+      "why": "+$3.47 a trade, 0 trades taken out",
+      "avg": 3.4702,
       "taken_out": 0
      },
      {
       "attack": "costs",
       "name": "After normal costs",
       "state": "ok",
-      "why": "+$3.43 a trade, middle trade -$10.15",
-      "avg": 3.4333,
-      "median": -10.1513,
+      "why": "+$3.47 a trade, middle trade -$10.00",
+      "avg": 3.4702,
+      "median": -9.9998,
       "win": 0.2913
      },
      {
       "attack": "costs2",
       "name": "Costs doubled",
       "state": "ok",
-      "why": "+$1.34 a trade",
-      "avg": 1.3351
+      "why": "+$1.37 a trade",
+      "avg": 1.3713
      },
      {
       "attack": "best1",
       "name": "Without its best trade",
       "state": "ok",
-      "why": "+$1.31 a trade",
-      "avg": 1.3099
+      "why": "+$1.35 a trade",
+      "avg": 1.3469
      },
      {
       "attack": "best5",
       "name": "Without its best 5%",
       "state": "killed",
-      "why": "-$8.97 a trade, 13 trades taken out",
-      "avg": -8.97
+      "why": "-$8.93 a trade, 13 trades taken out",
+      "avg": -8.9311
      },
      {
       "attack": "later",
       "name": "Bought one bar later",
       "state": "ok",
-      "why": "+$2.83 a trade",
-      "avg": 2.8265
+      "why": "+$2.86 a trade",
+      "avg": 2.8604
      },
      {
       "attack": "coin",
       "name": "Without any one coin",
       "state": "ok",
-      "why": "+$1.27 a trade, worst case: PEPE out",
-      "avg": 1.2748,
+      "why": "+$1.31 a trade, worst case: PEPE out",
+      "avg": 1.3127,
       "without": "PEPE"
      },
      {
       "attack": "week",
       "name": "Without any one week",
       "state": "ok",
-      "why": "+$0.98 a trade, worst case: one week out",
-      "avg": 0.9778,
+      "why": "+$1.01 a trade, worst case: one week out",
+      "avg": 1.015,
       "without": "2826"
      },
      {
       "attack": "halves",
       "name": "Both halves of the time",
       "state": "ok",
-      "why": "first half +$6.59, second half +$0.87 a trade",
+      "why": "first half +$6.67, second half +$0.87 a trade",
       "avg": 0.8653,
       "n_halves": [
        114,
@@ -1388,24 +1386,24 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.10 a trade; chance that luck does as well: 5.25% (must be under 0.24% after 21 tests)",
+      "why": "random buys made -$1.09 a trade; cannot be told from luck when the chance is high: 5.25% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.05247,
       "need": 0.00238,
-      "random_avg": -1.0991
+      "random_avg": -1.0894
      },
      {
       "attack": "boot",
       "name": "Weeks reshuffled",
       "state": "killed",
-      "why": "bad-luck case (1 in 20) -$3.51 a trade",
-      "avg": -3.5089
+      "why": "bad-luck case (1 in 20) -$3.48 a trade",
+      "avg": -3.4788
      },
      {
       "attack": "dead",
       "name": "Some coins die",
       "state": "ok",
-      "why": "+$3.03 a trade, 1 full losses added (it breaks at 9)",
-      "avg": 3.0277,
+      "why": "+$3.06 a trade, 1 full losses added (it breaks at 9)",
+      "avg": 3.0644,
       "added": 1,
       "already_dead": 0
      },
@@ -1413,16 +1411,16 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$4.89 a trade more than bitcoin",
-      "avg": 4.8912
+      "why": "+$4.93 a trade more than bitcoin",
+      "avg": 4.9285
      }
     ],
     "n": 254,
     "weeks": 133,
-    "coins": 76,
+    "coins": 75,
     "tried": 21,
     "usd": 100.0,
-    "avg": 3.4333
+    "avg": 3.4702
    }
   },
   {
@@ -1440,7 +1438,7 @@
      "Without any one coin: -$8.80 a trade, worst case: M out",
      "Without any one week: -$8.25 a trade, worst case: one week out",
      "Both halves of the time: first half -$25.00, second half +$1.76 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; chance that luck does as well: 18.44% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; cannot be told from luck when the chance is high: 18.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$16.47 a trade",
      "Some coins die: -$0.96 a trade, 1 full losses added (it breaks at 1)"
     ],
@@ -1457,7 +1455,7 @@
      "Without any one coin: -$9.35 a trade, worst case: M out",
      "Without any one week: -$8.80 a trade, worst case: one week out",
      "Both halves of the time: first half -$25.45, second half +$1.14 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$2.23 a trade; chance that luck does as well: 18.44% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$2.23 a trade; cannot be told from luck when the chance is high: 18.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$16.97 a trade",
      "Some coins die: -$1.55 a trade, 1 full losses added (it breaks at 0)"
     ],
@@ -1551,7 +1549,7 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$2.23 a trade; chance that luck does as well: 18.44% (must be under 0.24% after 21 tests)",
+      "why": "random buys made -$2.23 a trade; cannot be told from luck when the chance is high: 18.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.18441,
       "need": 0.00238,
       "random_avg": -2.2278
@@ -1606,7 +1604,7 @@
      "Without any one coin: -$0.89 a trade, worst case: DOGE out",
      "Without any one week: -$1.07 a trade, worst case: one week out",
      "Both halves of the time: first half +$5.18, second half -$0.85 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.03 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.03 a trade; cannot be told from luck when the chance is high: 22.59% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$2.65 a trade",
      "Some coins die: -$0.67 a trade, 2 full losses added (it breaks at 0)"
     ],
@@ -1624,7 +1622,7 @@
      "Without any one coin: -$1.49 a trade, worst case: DOGE out",
      "Without any one week: -$1.66 a trade, worst case: one week out",
      "Both halves of the time: first half +$4.55, second half -$1.45 a trade",
-     "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; cannot be told from luck when the chance is high: 22.59% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$3.24 a trade",
      "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)"
     ],
@@ -1718,7 +1716,7 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made -$1.63 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
+      "why": "random buys made -$1.63 a trade; cannot be told from luck when the chance is high: 22.59% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.22589,
       "need": 0.00238,
       "random_avg": -1.6283
@@ -1765,7 +1763,7 @@
     "avg": 4.8206,
     "killed_by": [
      "Without its best 5%: -$9.06 a trade, 22 trades taken out",
-     "Against random entries, same coins, same holding time: random buys made +$0.73 a trade; chance that luck does as well: 11.44% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made +$0.73 a trade; cannot be told from luck when the chance is high: 11.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$3.35 a trade"
     ],
     "not_run": []
@@ -1774,7 +1772,7 @@
     "verdict": "killed",
     "killed_by": [
      "Without its best 5%: -$9.61 a trade, 22 trades taken out",
-     "Against random entries, same coins, same holding time: random buys made +$0.13 a trade; chance that luck does as well: 11.44% (must be under 0.24% after 21 tests)",
+     "Against random entries, same coins, same holding time: random buys made +$0.13 a trade; cannot be told from luck when the chance is high: 11.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$3.94 a trade"
     ],
     "not_run": [],
@@ -1867,7 +1865,7 @@
       "attack": "random",
       "name": "Against random entries, same coins, same holding time",
       "state": "killed",
-      "why": "random buys made +$0.13 a trade; chance that luck does as well: 11.44% (must be under 0.24% after 21 tests)",
+      "why": "random buys made +$0.13 a trade; cannot be told from luck when the chance is high: 11.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
       "p": 0.11444,
       "need": 0.00238,
       "random_avg": 0.1271

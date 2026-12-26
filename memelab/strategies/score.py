@@ -103,6 +103,7 @@ def card(trades, closes, clock, split):
         half_costs=r2(np.mean([E.pnl(r, 0.5) for r in trades])), double_costs=r2(np.mean([E.pnl(r, 2.0) for r in trades])),
         stopped=sum(r["why"] == "stopped" for r in trades), still_open=sum(r["why"] == "open" for r in trades),
         stopped_at_last_price=r2(np.mean([E.pnl(r, stopped_zero=False) for r in trades])),
+        left=sum(r["why"] == "left" for r in trades), net_if_left_is_zero=r2(np.mean([E.money(r["p0"], 0) if r["why"] == "left" else r["pnl"] for r in trades])),
         coins=len({r["coin"] for r in trades}), coins_up=sum(sum(r["pnl"] for r in trades if r["coin"] == n) > 0 for n in {r["coin"] for r in trades}))
     return out, by_week(me), by_week(me - btc)
 
@@ -126,8 +127,28 @@ def luck(weeks, block=4, n=10000, seed=1226):
     return alone, counted
 
 
-def net_range(trades, clock, block=4, n=5000, seed=1226):
+def could_see(trades, clock, tries_z, block=4, n=5000, seed=1226):
+    """How big the true net per $100 had to be for this test to notice it: (half the time, 8 times in 10), counting all tries. Same shuffles as net_range."""
+    x = shuffles(trades, clock, block, n, seed)
+    return [r2(tries_z * x.std()), r2((tries_z + 0.84) * x.std())]
+
+
+def needed(weeks, block=4, n=10000, seed=1226):
+    """How many standard errors the best of all rules reaches by luck 1 time in 20."""
+    w = np.asarray(weeks, float)
+    T = w.shape[1]
+    ix = (np.random.default_rng(seed).integers(0, T, (n, -(-T // block)))[:, :, None] + np.arange(block)).reshape(n, -1)[:, :T] % T
+    b = np.stack([r[ix].mean(1) for r in w if r.std() > 0])
+    return float(np.percentile(((b - b.mean(1, keepdims=True)) / b.std(1, keepdims=True)).max(0), 95))
+
+
+def net_range(trades, clock):
     """90% range of the net per $100 trade, whole weeks shuffled in blocks."""
+    x = shuffles(trades, clock)
+    return [r2(np.percentile(x, 5)), r2(np.percentile(x, 95))] if len(x) else None
+
+
+def shuffles(trades, clock, block=4, n=5000, seed=1226):
     s, c = np.zeros(clock.weeks), np.zeros(clock.weeks)
     for r in trades:
         w = min(clock.weeks - 1, (r["t0"] - clock.d0) // E.WEEK)
@@ -136,8 +157,7 @@ def net_range(trades, clock, block=4, n=5000, seed=1226):
     T = clock.weeks
     ix = (np.random.default_rng(seed).integers(0, T, (n, -(-T // block)))[:, :, None] + np.arange(block)).reshape(n, -1)[:, :T] % T
     a, b = s[ix].sum(1), c[ix].sum(1)
-    x = a[b > 0] / b[b > 0]
-    return [r2(np.percentile(x, 5)), r2(np.percentile(x, 95))] if len(x) else None
+    return a[b > 0] / b[b > 0]
 
 
 def marks(c):

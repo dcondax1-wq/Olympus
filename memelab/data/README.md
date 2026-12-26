@@ -4,17 +4,17 @@ Read it through `memelab.loader`. Prices USD, times UTC seconds. Nothing here ca
 
 ## 1. Graduates, straight from the chain (`how: "graduated"`, source `solana-chain`): use this for base rates
 Every pump.fun coin that sells out its launch curve is moved into a real pool by ONE public address, so its transactions list every graduate, dead ones too.
-- **Sample:** a random draw per UTC day, about 40 a day, last 8 days (fixed shuffle, nobody picks). Today's are taken in order.
+- **Sample:** a random draw per UTC day, about 50 a day, last 10 days (fixed shuffle, nobody picks). Today's are taken in order.
 - **Looks:** the pool's own cash and coins at +1 min, +5 min, then +1 h, +6 h, +1 d, +3 d, +7 d counted from the +1 min look, read from the last trade before that moment.
   The **first look is 1 minute after opening**: nobody by hand gets the opening price. `loader.outcome(id, 3600 | 21600 | 86400 | 259200 | 604800)` works as is.
 - **Most of them are tiny.** A large part opens with under $50 of cash in the pool. Those come back as `unknown: no good first look` because nobody can put $100 in: always print how many.
 - It is NOT all launches: most pump.fun coins never graduate. It is one launch site on one chain, in one holiday week.
-- `null` volume / buys / sells = not measured, not zero. Missing look = the node did not answer (unknown).
+- `null` volume / buys / sells = not measured, not zero. Missing look = the node did not answer (unknown). Very busy pools (thousands of trades in the first minutes) are read by jumping to the exact block, so they are not left out.
 - Priced in SOL (or a dollar coin); pools priced in anything else have no USD looks. `store/vaults.json` = each pool's coin account, cash account, quote coin, pretend cash. SOL in USD: Binance hourly close.
 
 - **Pretend cash (found and fixed 12-26).** Newer pump.fun pools count about 17.58 SOL (~$1,050) in their price that is NOT in the pool. Price = (real + pretend) / coins, the same as
   the charts show. `liq` here = twice the REAL cash, so an emptied pool reads as empty. DexScreener's own number still shows ~$1,000 for such a pool: our DexScreener looks are
-  corrected too (`dex: "pumpswap"`). Checked against GeckoTerminal's 1-minute bars on 6 pools, at 1 minute and at 1 hour: same prices.
+  corrected too (`dex: "pumpswap"`). Checked against GeckoTerminal's 1-minute bars (`python -m memelab.data.check`): 398 of 400 looks agree.
 
 ## 1b. ALL launches (`how: "launch_chain"`): "what if I buy a brand new coin"
 Random moments on the chain, one random launch each, graduated or not. Looks at +1 min, then +1 h, +6 h, +1 d, and one look "now" that serves 3 d / 7 d.
@@ -37,7 +37,10 @@ The pool's real cash is not in the bars: at +1 min and +1 h it is in the looks. 
 
 ## 1c. The live lists (from the evening of 12-26, one evening only)
 `launch` (rugcheck's newest), `new_pools` (GeckoTerminal), `profile` / `boosted` / `takeover` (people paid or asked to be shown: adverts, not a fair sample), `big` (big today = survivors).
+On the first evening 411 `launch` coins were met before we could read their real money: their first look has `liq: null`. Leave them out of any $ result.
 Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far as the collector was running. Never add different lists together.
+**Suspicious winners:** 26 of the 33 live `launch` coins that were "up" after an hour sit on one exchange (`dex: "fluxbeam"`) and all ended at the same $28,900 to $28,970 of liquidity: that
+looks automated, but the cause was not checked, nor whether they can be sold. `summary.json` keeps them apart (`launch_fluxbeam`): never count them as winners.
 `store/summary.json` = every list, how many had money in them, and what $100 became after costs. Rebuild: `python -m memelab.data summary`.
 
 ## 2. Listed coins (`listed/`)
@@ -47,6 +50,9 @@ Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far 
 - Very wide bars are real: Oct 10 2025 was a flash crash (TUT's high was 173 times its low that day), and first listing days swing 10x and more. A stop on such a day does not fill at the stop.
 - Hourly bars are all from Binance (Coinbase's hourly answers can hide a whole week in one hour on thin coins, found by the m-tests lane).
 - Kraken-only coins go back 720 days at most. The first bar is the first day of THAT source, not the coin's birth.
+
+## Size
+The store must stay under 15 MB (12 MB after the first evening, about 0.3 MB more a night). When it gets close: drop the oldest hourly bars first, never the dead pools.
 
 ## Commands
 `python -m memelab.data listed` | `graduated [per day] [days] [seconds]` | `looks [seconds]` | `now` | `launches <n> <from hours ago> <to hours ago> [seconds]` |

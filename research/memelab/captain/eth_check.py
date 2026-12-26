@@ -51,6 +51,6 @@ for wait in (60, 300):
                 if x is not None:
                     v.append((u["moment"], x))
             out.append(dict(row(name, v), bought_s=wait, sold_s=end))
-json.dump(out, open(os.path.join(HERE, "eth_check.json"), "w"), indent=0)
+json.dump(out, open(os.path.join(HERE, sys.argv[2] if len(sys.argv) > 2 else "eth_check.json"), "w"), indent=0)
 for o in out:
     print(o)

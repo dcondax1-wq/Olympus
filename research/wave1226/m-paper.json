@@ -1,7 +1,59 @@
-{"lane": "m-paper", "done": false, "summary": "A paper desk with simulated money now tests the meme coin ideas forward in time; it began tonight, so nothing is proven yet.",
+{
+ "lane": "m-paper",
+ "done": true,
+ "summary": "A paper desk with simulated money now tests the meme coin ideas forward in time. It began tonight, so nothing is proven. It needs at least 670 closed trades over 30 days, and even then a plus would not prove the money can be earned: most of the past plus is one script buying its own coins.",
  "items": [
-  {"t": "Paper desk with seven desks, each a simulated $1,000: new coins for an hour (live, and read from the chain), a random-coin control, cash, bitcoin, and two rules that failed the test", "k": "new", "p": "memelab/paper/desk.py"},
-  {"t": "A ledger where every line carries the hash of the line before it: a changed, lost or swapped line stops the desk", "k": "new", "p": "memelab/paper/ledger.py"},
-  {"t": "26 checks without network: no price from before the decision, dead = $0, limits hold, run twice = same ledger, nothing can reach a wallet", "k": "test", "p": "memelab/tests/test_paper.py"}],
- "wire": ["nightly run (cloud or PC, needs memelab/odds merged): python -X utf8 -m memelab.paper nightly", "commit after each run: memelab/paper/ledger/*.jsonl and research/memelab/paper_state.json"],
- "left": []}
+  {
+   "t": "Paper desk: seven desks with a simulated $1,000 each. New coins held one hour (live, and read back from the chain), a random-coin control, cash, bitcoin, and two rules that failed the test and are only watched",
+   "k": "new",
+   "p": "memelab/paper/desk.py"
+  },
+  {
+   "t": "A ledger where every line carries the hash of the line before it. A changed, lost, swapped or cut-off line is found, and then nothing more is written",
+   "k": "new",
+   "p": "memelab/paper/ledger.py"
+  },
+  {
+   "t": "First recorded looks: 27 of 30 random Ethereum coins one to seven days old could not even be bought, less than $100 was left in the pool",
+   "k": "found",
+   "p": "research/memelab/paper.md"
+  },
+  {
+   "t": "At $25 a coin the Ethereum network fee takes $6.67 there and back (estimate), so a coin must rise more than a quarter just to give the money back",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "How long until somebody may say it works: 670 trades over 30 days, from the spread of the past results. With a 10% tax each way there is no plus left to prove",
+   "k": "result",
+   "p": "memelab/paper/proof.json"
+  },
+  {
+   "t": "One look a night can never settle the new-coin idea (about 1630 nights). So the chain desk follows every coin born after the rule was written, in its own ledger file",
+   "k": "found",
+   "p": "memelab/paper/README.md"
+  },
+  {
+   "t": "Every closed coin trade is labelled operator-run or not from its first-hour buyers, and both groups are counted apart. The rule went into the ledger before the first coin trade was closed",
+   "k": "new",
+   "p": "memelab/paper/desk.py"
+  },
+  {
+   "t": "30 checks without network: no price from before the decision, dead = $0, unknown stays open then $0, limits hold, run twice = same ledger, a changed line is caught, nothing can reach a wallet",
+   "k": "test",
+   "p": "memelab/tests/test_paper.py"
+  }
+ ],
+ "wire": [
+  "nightly run, on ONE machine only (two writers would split the ledger): python -X utf8 -m memelab.paper nightly   (under 5 minutes; needs memelab/odds merged; two or three times a day keeps the chain desk up to date)",
+  "after each run commit: memelab/paper/ledger/live.jsonl, memelab/paper/ledger/chain.jsonl, research/memelab/paper_state.json; then rebuild the page data (memelab/desk_build.py reads paper_state.json)",
+  "never edit memelab/paper/settings.json: the ledger started with it, a changed file stops all buying"
+ ],
+ "left": [
+  "No closed trade yet: the first ones can be booked by any run after 19:10 New York on 12-26",
+  "New coins bought live tonight: 0. Chain desk read up to its start line only; its first coins need an hour and a half",
+  "The page shows open and closed trades; the seven desks (desks[] with equity_line and groups) and the proof rule are in paper_state.json but not drawn yet",
+  "A paper trade does not touch the pool, so it can never show what the operator's script does with a stranger's money",
+  "Sell taxes and coins that cannot be sold are not seen, only guessed at with the second 10% result"
+ ]
+}

@@ -240,6 +240,9 @@ def run(rule, daily, hourly, x):
         out = f(daily, s, x)
     else:
         out = [t for k in (hourly if rule["key"] == "bitcoin_lead" else daily) for t in f(k, s, x)]
+    for r in out:                     # the pair closed here but the coin still trades elsewhere: the last price, not $0
+        if r["why"] == "stopped" and r["coin"] in x.get("left", ()):
+            r["why"] = "left"
     return sorted(out, key=lambda r: (r["t0"], r["coin"]))
 
 

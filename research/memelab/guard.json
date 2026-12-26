@@ -118,6 +118,11 @@
     "src": "ic3_2025"
    },
    {
+    "name": "The one-man market",
+    "see": "A new coin's first hour is one smooth climb: dozens of small buys on a steady beat.",
+    "do": "One operator can draw that with dozens of own wallets. Leave it. Recorded: we opened 12 such pools, mostly the same wallets again and again, all worth $0 a day later."
+   },
+   {
     "name": "The guaranteed profit",
     "see": "Anybody promising a profit.",
     "do": "The FTC says it plainly: that is a scam.",
@@ -285,6 +290,14 @@
      "fee_kraken",
      "fee_coinbase"
     ]
+   },
+   {
+    "const": "LISTED_SLIP",
+    "now": 0.001,
+    "found": "recorded on Kraken, Dec 26 about 18:25 New York, gap between best buy and best sell price on 32 meme coins: under 0.3% on most, 1.1% to 5.2% on 7 small ones (PNUT, FWOG, BODEN, SAMO, PONKE, VINE, GOAT), no real market in SUNDOG. Lane m-tests put $100 through 34 small coins' order books at 18:16: $2.14 a round trip for the middle one",
+    "verdict": "fair for the big ones, too kind for small Kraken coins",
+    "use": "keep, and say that results on small Kraken coins are too kind",
+    "effect": "small ones: $1 to $5 a round trip on $100 instead of $0.20"
    },
    {
     "const": "POOL_FEE",
@@ -607,49 +620,48 @@
   {
    "rule": "Momentum",
    "plain": "Up 20% or more over 30 days: buy. Sell when the 30-day change turns negative.",
-   "n": 554,
-   "avg": 1.8639,
+   "n": 553,
+   "avg": 1.8973,
    "verdict": "killed",
    "killed_by": [
-    "Costs doubled: -$0.20 a trade",
-    "Without its best trade: -$0.52 a trade",
-    "Without its best 5%: -$10.34 a trade, 28 trades taken out",
-    "Without any one coin: -$1.28 a trade, worst case: DOGE out",
-    "Without any one week: -$0.52 a trade, worst case: one week out",
-    "Both halves of the time: first half +$46.33, second half -$1.41 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$0.48 a trade; chance that luck does as well: 16.39% (must be under 0.24% after 21 tests)",
-    "Weeks reshuffled: bad-luck case (1 in 20) -$4.34 a trade"
+    "Costs doubled: -$0.17 a trade",
+    "Without its best trade: -$0.49 a trade",
+    "Without its best 5%: -$10.33 a trade, 28 trades taken out",
+    "Without any one coin: -$1.25 a trade, worst case: DOGE out",
+    "Without any one week: -$0.49 a trade, worst case: one week out",
+    "Both halves of the time: first half +$46.33, second half -$1.38 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$0.42 a trade; cannot be told from luck when the chance is high: 16.24% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$4.29 a trade"
    ]
   },
   {
    "rule": "Breakout",
    "plain": "Close above the highest price of the 20 days before: buy. Sell on a close below the lowest price of the 10 days before.",
    "n": 500,
-   "avg": 0.7604,
+   "avg": 0.8509,
    "verdict": "killed",
    "killed_by": [
-    "Costs doubled: -$1.28 a trade",
-    "Without its best trade: -$0.96 a trade",
-    "Without its best 5%: -$10.78 a trade, 25 trades taken out",
-    "Without any one coin: -$0.97 a trade, worst case: 币安人生 out",
-    "Without any one week: -$1.72 a trade, worst case: one week out",
-    "Both halves of the time: first half +$23.64, second half -$0.70 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$0.52 a trade; chance that luck does as well: 27.79% (must be under 0.24% after 21 tests)",
-    "Weeks reshuffled: bad-luck case (1 in 20) -$5.48 a trade",
-    "Some coins die: -$0.04 a trade, 4 full losses added (it breaks at 4)"
+    "Costs doubled: -$1.19 a trade",
+    "Without its best trade: -$0.87 a trade",
+    "Without its best 5%: -$10.69 a trade, 25 trades taken out",
+    "Without any one coin: -$0.88 a trade, worst case: 币安人生 out",
+    "Without any one week: -$1.63 a trade, worst case: one week out",
+    "Both halves of the time: first half +$23.64, second half -$0.60 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$0.52 a trade; cannot be told from luck when the chance is high: 26.64% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$5.45 a trade"
    ]
   },
   {
    "rule": "Buy the crash",
    "plain": "Down 20% or more in one day: buy, sell 3 days later.",
    "n": 316,
-   "avg": 2.6223,
+   "avg": 2.804,
    "verdict": "killed",
    "killed_by": [
-    "Without its best 5%: -$1.48 a trade, 16 trades taken out",
-    "Without any one week: -$0.27 a trade, worst case: one week out",
-    "Against random entries, same coins, same holding time: random buys made -$1.96 a trade; chance that luck does as well: 2.40% (must be under 0.24% after 21 tests)",
-    "Weeks reshuffled: bad-luck case (1 in 20) -$2.54 a trade"
+    "Without its best 5%: -$1.29 a trade, 16 trades taken out",
+    "Without any one week: -$0.06 a trade, worst case: one week out",
+    "Against random entries, same coins, same holding time: random buys made -$1.96 a trade; cannot be told from luck when the chance is high: 2.30% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$2.31 a trade"
    ]
   },
   {
@@ -666,7 +678,7 @@
     "Without any one coin: -$0.64 a trade, worst case: DOGE out",
     "Without any one week: -$0.65 a trade, worst case: one week out",
     "Both halves of the time: first half +$12.33, second half -$0.72 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$1.81 a trade; chance that luck does as well: 8.65% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made -$1.81 a trade; cannot be told from luck when the chance is high: 8.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$1.72 a trade",
     "Some coins die: -$0.06 a trade, 1 full losses added (it breaks at 1)"
    ]
@@ -682,27 +694,27 @@
     "Without its best 5%: -$4.23 a trade, 42 trades taken out",
     "Without any one coin: -$0.00 a trade, worst case: DOGE out",
     "Without any one week: -$0.34 a trade, worst case: one week out",
-    "Against random entries, same coins, same holding time: random buys made -$1.95 a trade; chance that luck does as well: 2.70% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made -$1.95 a trade; cannot be told from luck when the chance is high: 2.70% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$2.19 a trade"
    ]
   },
   {
    "rule": "Weekend",
    "plain": "Buy when Saturday starts (UTC), sell when Monday starts.",
-   "n": 6895,
-   "avg": -1.7856,
+   "n": 6885,
+   "avg": -1.7803,
    "verdict": "killed",
    "killed_by": [
-    "Without doubtful prices: -$1.79 a trade, 0 trades taken out",
-    "After normal costs: -$1.79 a trade, middle trade -$2.49",
-    "Costs doubled: -$3.78 a trade",
+    "Without doubtful prices: -$1.78 a trade, 0 trades taken out",
+    "After normal costs: -$1.78 a trade, middle trade -$2.49",
+    "Costs doubled: -$3.77 a trade",
     "Without its best trade: -$1.84 a trade",
     "Without its best 5%: -$3.35 a trade, 345 trades taken out",
-    "Bought one bar later: -$1.96 a trade",
+    "Bought one bar later: -$1.95 a trade",
     "Without any one coin: -$1.85 a trade, worst case: TUT out",
-    "Without any one week: -$1.92 a trade, worst case: one week out",
+    "Without any one week: -$1.91 a trade, worst case: one week out",
     "Both halves of the time: first half -$1.09, second half -$1.82 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; cannot be told from luck when the chance is high: 38.18% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$2.57 a trade",
     "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)"
    ]
@@ -723,7 +735,7 @@
     "Without any one coin: -$1.53 a trade, worst case: NEIRO out",
     "Without any one week: -$1.55 a trade, worst case: one week out",
     "Both halves of the time: first half -$1.44, second half -$1.50 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; cannot be told from luck when the chance is high: 0.65% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$1.82 a trade",
     "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)"
    ]
@@ -731,29 +743,29 @@
   {
    "rule": "Only in bitcoin sunshine",
    "plain": "Hold the coin while bitcoin closes above its 50-day average, cash otherwise.",
-   "n": 1500,
-   "avg": 5.3525,
+   "n": 1495,
+   "avg": 5.4751,
    "verdict": "killed",
    "killed_by": [
-    "Without its best trade: -$2.66 a trade",
-    "Without its best 5%: -$9.21 a trade, 75 trades taken out",
-    "Without any one coin: -$2.83 a trade, worst case: DOGE out",
-    "Without any one week: -$2.66 a trade, worst case: one week out",
-    "Both halves of the time: first half +$194.29, second half -$2.93 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$0.93 a trade; chance that luck does as well: 1.85% (must be under 0.24% after 21 tests)",
-    "Weeks reshuffled: bad-luck case (1 in 20) -$5.59 a trade"
+    "Without its best trade: -$2.56 a trade",
+    "Without its best 5%: -$9.13 a trade, 75 trades taken out",
+    "Without any one coin: -$2.73 a trade, worst case: DOGE out",
+    "Without any one week: -$2.56 a trade, worst case: one week out",
+    "Both halves of the time: first half +$194.29, second half -$2.83 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$0.91 a trade; cannot be told from luck when the chance is high: 1.90% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$5.46 a trade"
    ]
   },
   {
    "rule": "Weekly leaders",
    "plain": "Every Monday hold the 3 coins that rose most over 14 days (only if they rose). A coin that stays in the top 3 is kept.",
    "n": 254,
-   "avg": 3.4333,
+   "avg": 3.4702,
    "verdict": "killed",
    "killed_by": [
-    "Without its best 5%: -$8.97 a trade, 13 trades taken out",
-    "Against random entries, same coins, same holding time: random buys made -$1.10 a trade; chance that luck does as well: 5.25% (must be under 0.24% after 21 tests)",
-    "Weeks reshuffled: bad-luck case (1 in 20) -$3.51 a trade"
+    "Without its best 5%: -$8.93 a trade, 13 trades taken out",
+    "Against random entries, same coins, same holding time: random buys made -$1.09 a trade; cannot be told from luck when the chance is high: 5.25% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$3.48 a trade"
    ]
   },
   {
@@ -771,7 +783,7 @@
     "Without any one coin: -$9.35 a trade, worst case: M out",
     "Without any one week: -$8.80 a trade, worst case: one week out",
     "Both halves of the time: first half -$25.45, second half +$1.14 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$2.23 a trade; chance that luck does as well: 18.44% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made -$2.23 a trade; cannot be told from luck when the chance is high: 18.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$16.97 a trade",
     "Some coins die: -$1.55 a trade, 1 full losses added (it breaks at 0)"
    ]
@@ -792,7 +804,7 @@
     "Without any one coin: -$1.49 a trade, worst case: DOGE out",
     "Without any one week: -$1.66 a trade, worst case: one week out",
     "Both halves of the time: first half +$4.55, second half -$1.45 a trade",
-    "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; cannot be told from luck when the chance is high: 22.59% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$3.24 a trade",
     "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)"
    ]
@@ -805,136 +817,136 @@
    "verdict": "killed",
    "killed_by": [
     "Without its best 5%: -$9.61 a trade, 22 trades taken out",
-    "Against random entries, same coins, same holding time: random buys made +$0.13 a trade; chance that luck does as well: 11.44% (must be under 0.24% after 21 tests)",
+    "Against random entries, same coins, same holding time: random buys made +$0.13 a trade; cannot be told from luck when the chance is high: 11.44% of lucky draws reach this or more (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$3.94 a trade"
    ]
   }
  ],
  "score_check": {
-  "after_s": 1800,
-  "coins": 424,
-  "ripe": 133,
-  "known": 133,
-  "died": 59,
+  "after_s": 3600,
+  "coins": 473,
+  "ripe": 98,
+  "known": 98,
+  "died": 45,
   "checks": [
    {
     "check": "alive",
     "say": "Every coin was alive at the look it was scored on",
     "ok": true,
-    "why": "0 of 424 coins break it"
+    "why": "0 of 473 coins break it"
    },
    {
     "check": "toss",
     "say": "Better than a coin toss",
     "ok": false,
-    "why": "51% right pairs, range 37% to 68%"
+    "why": "47% right pairs, range 36% to 60%"
    },
    {
     "check": "pool",
     "say": "Beats the pool size alone",
     "ok": false,
-    "why": "score 46%, the fact alone 51% right pairs on 118 coins, range of the difference -30 to +24 points"
+    "why": "score 40%, the fact alone 38% right pairs on 86 coins, range of the difference -20 to +25 points"
    },
    {
     "check": "best_fact",
     "say": "Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test)",
     "ok": false,
-    "why": "score 46%, the fact alone 74% right pairs on 118 coins, range of the difference -48 to -4 points"
+    "why": "score 40%, the fact alone 75% right pairs on 86 coins, range of the difference -51 to -17 points"
    },
    {
     "check": "chain",
     "say": "Still works inside one chain (else it only knows which chain is worse)",
     "ok": false,
-    "why": "54% right pairs when only coins of the same chain are compared"
+    "why": "50% right pairs when only coins of the same chain are compared"
    },
    {
     "check": "same_count",
     "say": "Flagging as many coins by smallest pool would do worse",
     "ok": true,
-    "why": "flagged by score: 54% died against 35%; the 65 smallest pools: 42% against 60%"
+    "why": "flagged by score: 58% died against 38%; the 38 smallest pools: 39% against 62%"
    },
    {
     "check": "unknown",
     "say": "Still better than a toss when every unread coin counts as dead",
-    "ok": true,
-    "why": "0 unread coins, 51% right pairs"
+    "ok": false,
+    "why": "0 unread coins, 47% right pairs"
    }
   ],
   "enough": true,
-  "score": 0.512,
+  "score": 0.467,
   "score_range": [
-   0.368,
-   0.675
+   0.357,
+   0.596
   ],
   "simple": [
    {
     "fact": "liq_usd",
     "say": "little money in the pool",
-    "n": 118,
-    "alone": 0.506,
-    "score_same_coins": 0.456,
+    "n": 86,
+    "alone": 0.378,
+    "score_same_coins": 0.402,
     "gap_range": [
-     -0.303,
-     0.241
+     -0.195,
+     0.248
     ]
    },
    {
     "fact": "age_min",
     "say": "very young",
-    "n": 133,
-    "alone": 0.599,
-    "score_same_coins": 0.512,
+    "n": 98,
+    "alone": 0.619,
+    "score_same_coins": 0.467,
     "gap_range": [
-     -0.227,
-     0.09
+     -0.288,
+     0.009
     ]
    },
    {
     "fact": "turnover",
     "say": "much trading for its pool",
-    "n": 118,
-    "alone": 0.737,
-    "score_same_coins": 0.456,
+    "n": 86,
+    "alone": 0.753,
+    "score_same_coins": 0.402,
     "gap_range": [
-     -0.481,
-     -0.045
+     -0.514,
+     -0.169
     ]
    },
    {
     "fact": "paper_ratio",
     "say": "paper value far above the pool",
-    "n": 118,
-    "alone": 0.623,
-    "score_same_coins": 0.456,
+    "n": 86,
+    "alone": 0.698,
+    "score_same_coins": 0.402,
     "gap_range": [
-     -0.278,
-     -0.025
+     -0.427,
+     -0.166
     ]
    },
    {
     "fact": "buys_no_sell",
     "say": "buys and no sale yet",
-    "n": 133,
-    "alone": 0.501,
-    "score_same_coins": 0.512,
+    "n": 98,
+    "alone": 0.554,
+    "score_same_coins": 0.467,
     "gap_range": [
-     -0.083,
-     0.113
+     -0.2,
+     0.023
     ]
    }
   ],
   "chains": [
    {
     "chain": "base",
-    "n": 8,
-    "died": 0.875,
-    "right_pairs": 0.929
+    "n": 5,
+    "died": 1.0,
+    "right_pairs": null
    },
    {
     "chain": "bsc",
-    "n": 55,
-    "died": 0.418,
-    "right_pairs": 0.524
+    "n": 50,
+    "died": 0.44,
+    "right_pairs": 0.425
    },
    {
     "chain": "ethereum",
@@ -944,124 +956,316 @@
    },
    {
     "chain": "solana",
-    "n": 67,
-    "died": 0.418,
-    "right_pairs": 0.547
+    "n": 40,
+    "died": 0.425,
+    "right_pairs": 0.632
    }
   ],
   "verdict": "killed"
  },
  "new_coins": [
   {
-   "chain": "base",
-   "births": 2301,
+   "chain": "solana",
+   "births": 289,
+   "pools": "all",
    "say": "bought at 1 minute, sold after 1 hour",
-   "n": 247,
-   "moments": 38,
+   "n": 34,
+   "moments": 11,
    "unknown": 0,
-   "unknown_as_dead": -60.07,
-   "fake": 402,
-   "avg": -60.07,
+   "unknown_as_dead": -92.64,
+   "fake": 0,
+   "avg": -92.64,
    "median": -100.0,
-   "made_money": 0.065,
+   "range95": [
+    -100.0,
+    -85.92
+   ],
+   "made_money": 0.029,
    "verdict": "killed"
   },
   {
-   "chain": "base",
-   "births": 2301,
+   "chain": "solana",
+   "births": 289,
+   "pools": "all",
    "say": "bought at 5 minutes, sold after 1 hour",
-   "n": 232,
-   "moments": 38,
+   "n": 16,
+   "moments": 8,
    "unknown": 0,
-   "unknown_as_dead": -76.11,
-   "fake": 402,
-   "avg": -76.11,
+   "unknown_as_dead": -85.96,
+   "fake": 0,
+   "avg": -85.96,
    "median": -100.0,
-   "made_money": 0.065,
+   "range95": [
+    -100.0,
+    -68.02
+   ],
+   "made_money": 0.0,
+   "verdict": "killed"
+  },
+  {
+   "chain": "solana",
+   "births": 289,
+   "pools": "all",
+   "say": "bought at 5 minutes, sold after 1 day",
+   "n": 16,
+   "moments": 8,
+   "unknown": 0,
+   "unknown_as_dead": -91.6,
+   "fake": 0,
+   "avg": -91.6,
+   "median": -100.0,
+   "range95": [
+    -100.0,
+    -73.11
+   ],
+   "made_money": 0.0,
+   "verdict": "killed"
+  },
+  {
+   "chain": "solana",
+   "births": 289,
+   "pools": "all",
+   "say": "bought at 5 minutes, sold after 7 days",
+   "n": 16,
+   "moments": 8,
+   "unknown": 0,
+   "unknown_as_dead": -91.85,
+   "fake": 0,
+   "avg": -91.85,
+   "median": -100.0,
+   "range95": [
+    -100.0,
+    -73.92
+   ],
+   "made_money": 0.0,
    "verdict": "killed"
   },
   {
    "chain": "base",
-   "births": 2301,
-   "say": "bought at 5 minutes, sold after 1 day",
-   "n": 232,
+   "births": 2274,
+   "pools": "all",
+   "say": "bought at 1 minute, sold after 1 hour",
+   "n": 242,
    "moments": 38,
    "unknown": 0,
-   "unknown_as_dead": -87.9,
-   "fake": 402,
-   "avg": -87.9,
+   "unknown_as_dead": -59.25,
+   "fake": 393,
+   "avg": -59.25,
    "median": -100.0,
+   "range95": [
+    -83.58,
+    -24.1
+   ],
+   "made_money": 0.066,
+   "verdict": "killed"
+  },
+  {
+   "chain": "base",
+   "births": 2274,
+   "pools": "all",
+   "say": "bought at 5 minutes, sold after 1 hour",
+   "n": 228,
+   "moments": 38,
+   "unknown": 0,
+   "unknown_as_dead": -75.7,
+   "fake": 393,
+   "avg": -75.7,
+   "median": -100.0,
+   "range95": [
+    -87.28,
+    -61.15
+   ],
+   "made_money": 0.066,
+   "verdict": "killed"
+  },
+  {
+   "chain": "base",
+   "births": 2274,
+   "pools": "all",
+   "say": "bought at 5 minutes, sold after 1 day",
+   "n": 228,
+   "moments": 38,
+   "unknown": 0,
+   "unknown_as_dead": -87.68,
+   "fake": 393,
+   "avg": -87.68,
+   "median": -100.0,
+   "range95": [
+    -95.85,
+    -77.03
+   ],
    "made_money": 0.026,
    "verdict": "killed"
   },
   {
    "chain": "base",
-   "births": 2301,
+   "births": 2274,
+   "pools": "all",
    "say": "bought at 5 minutes, sold after 7 days",
-   "n": 232,
+   "n": 228,
    "moments": 38,
    "unknown": 0,
-   "unknown_as_dead": -97.51,
-   "fake": 402,
-   "avg": -97.51,
+   "unknown_as_dead": -97.46,
+   "fake": 393,
+   "avg": -97.46,
    "median": -100.0,
+   "range95": [
+    -99.93,
+    -94.9
+   ],
    "made_money": 0.0,
    "verdict": "killed"
   },
   {
    "chain": "ethereum",
-   "births": 350,
+   "births": 935,
+   "pools": "all",
    "say": "bought at 1 minute, sold after 1 hour",
-   "n": 163,
-   "moments": 27,
+   "n": 419,
+   "moments": 75,
    "unknown": 0,
-   "unknown_as_dead": 42.56,
+   "unknown_as_dead": 22.97,
    "fake": 0,
-   "avg": 42.56,
+   "avg": 22.97,
    "median": -100.0,
-   "made_money": 0.258,
+   "range95": [
+    -11.24,
+    71.57
+   ],
+   "made_money": 0.263,
    "verdict": "killed"
   },
   {
    "chain": "ethereum",
-   "births": 350,
+   "births": 935,
+   "pools": "all",
    "say": "bought at 5 minutes, sold after 1 hour",
-   "n": 139,
-   "moments": 27,
+   "n": 344,
+   "moments": 74,
    "unknown": 0,
-   "unknown_as_dead": 33.15,
+   "unknown_as_dead": 14.23,
    "fake": 0,
-   "avg": 33.15,
-   "median": -57.04,
-   "made_money": 0.324,
+   "avg": 14.23,
+   "median": -70.23,
+   "range95": [
+    -9.12,
+    41.97
+   ],
+   "made_money": 0.334,
    "verdict": "killed"
   },
   {
    "chain": "ethereum",
-   "births": 350,
+   "births": 935,
+   "pools": "all",
    "say": "bought at 5 minutes, sold after 1 day",
-   "n": 139,
-   "moments": 27,
+   "n": 344,
+   "moments": 74,
    "unknown": 0,
-   "unknown_as_dead": -12.76,
+   "unknown_as_dead": -52.37,
    "fake": 0,
-   "avg": -12.76,
+   "avg": -52.37,
    "median": -100.0,
-   "made_money": 0.079,
+   "range95": [
+    -84.84,
+    -7.91
+   ],
+   "made_money": 0.047,
    "verdict": "killed"
   },
   {
    "chain": "ethereum",
-   "births": 350,
+   "births": 935,
+   "pools": "all",
    "say": "bought at 5 minutes, sold after 7 days",
-   "n": 139,
-   "moments": 27,
+   "n": 344,
+   "moments": 74,
    "unknown": 0,
-   "unknown_as_dead": -47.52,
+   "unknown_as_dead": -77.48,
    "fake": 0,
-   "avg": -47.52,
+   "avg": -77.48,
    "median": -100.0,
-   "made_money": 0.014,
+   "range95": [
+    -98.36,
+    -34.34
+   ],
+   "made_money": 0.009,
+   "verdict": "killed"
+  },
+  {
+   "chain": "ethereum",
+   "births": 346,
+   "pools": "plain v2 and v3 pools only",
+   "say": "plain v2 and v3 pools only, bought at 1 minute, sold after 1 hour",
+   "n": 208,
+   "moments": 66,
+   "unknown": 0,
+   "unknown_as_dead": 62.32,
+   "fake": 0,
+   "avg": 62.32,
+   "median": -100.0,
+   "range95": [
+    23.7,
+    110.8
+   ],
+   "made_money": 0.38,
+   "verdict": "killed"
+  },
+  {
+   "chain": "ethereum",
+   "births": 346,
+   "pools": "plain v2 and v3 pools only",
+   "say": "plain v2 and v3 pools only, bought at 5 minutes, sold after 1 hour",
+   "n": 179,
+   "moments": 66,
+   "unknown": 0,
+   "unknown_as_dead": 31.48,
+   "fake": 0,
+   "avg": 31.48,
+   "median": -41.55,
+   "range95": [
+    4.02,
+    65.87
+   ],
+   "made_money": 0.43,
+   "verdict": "killed"
+  },
+  {
+   "chain": "ethereum",
+   "births": 346,
+   "pools": "plain v2 and v3 pools only",
+   "say": "plain v2 and v3 pools only, bought at 5 minutes, sold after 1 day",
+   "n": 179,
+   "moments": 66,
+   "unknown": 0,
+   "unknown_as_dead": -56.8,
+   "fake": 0,
+   "avg": -56.8,
+   "median": -100.0,
+   "range95": [
+    -97.74,
+    19.37
+   ],
+   "made_money": 0.028,
+   "verdict": "killed"
+  },
+  {
+   "chain": "ethereum",
+   "births": 346,
+   "pools": "plain v2 and v3 pools only",
+   "say": "plain v2 and v3 pools only, bought at 5 minutes, sold after 7 days",
+   "n": 179,
+   "moments": 66,
+   "unknown": 0,
+   "unknown_as_dead": -61.69,
+   "fake": 0,
+   "avg": -61.69,
+   "median": -100.0,
+   "range95": [
+    -99.68,
+    21.64
+   ],
+   "made_money": 0.011,
    "verdict": "killed"
   },
   {
@@ -1076,6 +1280,10 @@
    "fake": 0,
    "avg": -39.44,
    "median": -93.67,
+   "range95": [
+    -69.36,
+    3.17
+   ],
    "made_money": 0.122,
    "verdict": "killed"
   },
@@ -1091,6 +1299,10 @@
    "fake": 0,
    "avg": -73.82,
    "median": -96.35,
+   "range95": [
+    -89.99,
+    -53.06
+   ],
    "made_money": 0.082,
    "verdict": "killed"
   }

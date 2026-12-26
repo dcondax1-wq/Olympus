@@ -52,6 +52,13 @@ class Fake:
             out.append({"t": int(x) - self.early, "block": 1, "ok": True, "why": None, "price": price, "liq": liq, "fee": .003, "source": "test"})
         return out
 
+    def buyers(self, c):
+        return {"buys": 12, "wallets": ["w%d" % i for i in range(12)] if "bot" in c["pool"] else [c["pool"]]}
+
+    def same_hands(self, books, need, part):
+        n = {w: sum(w in b["wallets"] for b in books.values()) for b in books.values() for w in b["wallets"]}
+        return {i for i, b in books.items() if len(b["wallets"]) >= need and sum(n[w] > 1 for w in b["wallets"]) >= part * len(b["wallets"])}
+
     def bars(self, s):
         return self.daily.get(s) or [[(int(self.t // DAY) - 40 + i) * DAY, 1, 1, 1, 1, 9] for i in range(40)]
 
@@ -236,6 +243,23 @@ class ChainBook(Case):
         self.assertEqual(len(self.ev("buy", "new_hour_chain", "chain")), 1)
 
 
+class Operator(Case):
+    def test_both_groups_counted_apart_and_the_rule_came_first(self):
+        self.m.new = [coin(k, T0 - 100) for k in ("bot1", "bot2", "free")]
+        self.run_it()
+        self.m.t += 4000
+        g = self.desk(self.run_it())["groups"]
+        self.assertEqual([g[k]["trades"] for k in ("operator_run", "others", "not_read_yet")], [2, 1, 0])
+        rows = self.rows()
+        self.assertLess(next(r["n"] for r in rows if r["ev"] == "rule"), next(r["n"] for r in rows if r["ev"] == "sell"))
+
+    def test_buyers_not_readable_is_said(self):
+        self.m.new, self.m.buyers = [coin(1, T0 - 100)], lambda c: (_ for _ in ()).throw(Down("test"))
+        self.run_it()
+        self.m.t += 4000
+        self.assertEqual(self.desk(self.run_it())["groups"]["not_read_yet"]["trades"], 1)
+
+
 class Listed(Case):
     def up(self, last):
         n = int(self.m.t // DAY)
@@ -254,6 +278,27 @@ class Listed(Case):
         self.run_it()
         s, w = self.ev("sell", "trail")[0], self.ev("wish_sell", "trail")[0]
         self.assertGreaterEqual(s["t"], w["at"] + 60)
+
+    def test_a_delisted_coin_is_zero(self):
+        self.m.daily["DOGE"] = self.up(2)
+        self.run_it()
+        self.m.t += DAY
+        real, self.m.bars = self.m.bars, lambda s: None if s == "DOGE" else real(s)
+        self.m.gone.add("DOGE")
+        s = self.run_it()
+        d = self.desk(s, "trail")
+        self.assertEqual((d["trades"], d["dead"], d["net"]), (1, 1, -25.0))
+
+    def test_no_price_for_days_is_zero_with_the_reason(self):
+        self.m.daily["DOGE"] = self.up(2)
+        self.run_it()
+        real, self.m.bars = self.m.bars, lambda s: None if s == "DOGE" else real(s)
+        self.m.down.add("quote")
+        for _ in range(5):
+            self.m.t += DAY
+            s = self.run_it()
+        self.assertEqual((self.desk(s, "trail")["trades"], self.desk(s, "trail")["net"]), (1, -25.0))
+        self.assertIn("unknown for 72 hours", self.ev("sell", "trail")[0]["why"])
 
     def test_leaders_wait_for_a_new_week(self):
         self.m.daily = {"DOGE": self.up(2), "WIF": self.up(3)}

@@ -1,0 +1,57 @@
+{
+ "lane": "m-cap",
+ "done": true,
+ "summary": "Meme coins: no honest money found, plan on $0. The middle $100 in a brand-new coin became $0 in a day; held on big exchanges it became $7 against $52 in bitcoin. The one average that looked like a plus appears to be bait.",
+ "items": [
+  {
+   "t": "The answer in one page: is there money in meme coins, how much ($0 to plan on), and how most people lose",
+   "k": "new",
+   "p": "research/memelab/REPORT.md"
+  },
+  {
+   "t": "One shared data format, cost formula and rule book for eight lanes, with a test that fails if trading code ever appears",
+   "k": "new",
+   "p": "memelab/"
+  },
+  {
+   "t": "$100 into each of 18 famous memes on Coinbase, bought on day two: the middle one is $5.54 today, bitcoin over the same days $50. 0 of 18 ended up",
+   "k": "test",
+   "p": "research/memelab/captain/listed_hold.json"
+  },
+  {
+   "t": "The Ethereum one-hour plus redone with separate code on two samples: average $161 in older pool types with the middle coin at $0. Most of those coins are traded by the same wallets, so it looks like bait",
+   "k": "test",
+   "p": "research/memelab/captain/eth_check.py"
+  },
+  {
+   "t": "A separate sample of tonight's new coins: 65 of 65 on BNB chain dead after an hour, no chain with an average above $100",
+   "k": "test",
+   "p": "research/memelab/captain/pool_check.json"
+  },
+  {
+   "t": "Exchange fee in every test was too low (0.6%), now 0.9% a side",
+   "k": "fix",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "Bulk price files kept out of the merged public branch",
+   "k": "fix",
+   "p": ".gitignore"
+  }
+ ],
+ "wire": [
+  "tools/build_web_dashboard.py line 1249, the app list: add \"memelab\" right after \"kalshilab\"",
+  "tools/web_public/renaissance/rooms.js, trading list, under the Kalshi Lab line: { \"t\": \"Meme Coin Lab\", \"d\": \"What new coins really paid, a danger checker, paper only\", \"href\": \"../memelab/\", \"added\": \"2026-12-26\" },",
+  "tests/test_apps_list.py line 81: add \"memelab\" to the allowed names next to \"kalshilab\"",
+  "tests/test_theme_switch.py line 35: add \"memelab/index.html\", right after \"kalshilab/index.html\",",
+  "tests/run_area.py line 69: AREAS[\"memelab\"] = [\"w26_m_cap\", \"w26_m_desk\", \"w26_m_data\", \"w26_m_odds\", \"w26_m_safe\", \"w26_m_tests\", \"w26_m_paper\", \"w26_m_attention\", \"w26_m_guard\"]",
+  "sw.js: only the usual CACHE bump",
+  "nightly, ONE machine only, in this order: python -X utf8 -m memelab.data nightly ; python -X utf8 -m memelab.odds.nightly --minutes 20 ; python -X utf8 -m memelab.paper nightly ; python -X utf8 memelab/desk_build.py ; then commit memelab/paper/ledger/*.jsonl, research/memelab/*.json, memelab/store (bars are ignored) and tools/web_public/memelab/data",
+  "never edit memelab/paper/settings.json: a changed file stops the paper desk",
+  "STATE.md: Meme Coin Lab built 12-26 (paper only). Answer: no honest money found, REPORT.md. Next: nightly paper run; nobody may say 'it works' before 670 closed trades over 30 days"
+ ],
+ "left": [
+  "branch night-1226-m-data still holds the bulk price files (97 files) in its public history; the merged branch does not. Do not merge that branch; delete it if wanted",
+  "1-day and 7-day odds for coins met tonight; BNB chain past one hour; sell taxes; no closed paper trade yet"
+ ]
+}

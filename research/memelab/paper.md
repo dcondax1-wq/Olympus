@@ -26,6 +26,14 @@ At most $25 a coin, 10 coins, 30% of the money in at once. Down 30% = that desk 
 The average is a plus because of a few coins; the middle coin loses. Coins from 75 separate hours of the last 38 days (m-odds' two draws from the chain, v2 and v3 pools). At $25 the network fee alone takes $6.67 a round trip.
 <!-- /PAST -->
 
+## Where that plus comes from: mostly one script's bait
+m-odds read who bought in the first hour of 137 of these coins (`odds.md`, "Where that plus comes from"). In **96 of 137** at least half of the buyers were the same wallets that bought other coins of the sample: one operator buying his own coins.
+In the six they opened up, the script stopped after about 96 minutes and then the pool was emptied. In the second sample, bought at 5 minutes, $100 became $159 on average in the operator's coins and $43 in all the others.
+
+**So a plus on this desk can never prove that the money can be earned.** A simulated trade does not touch the pool. Nobody knows what the script does when a stranger's money arrives, and the person who sets the price is the one who empties the pool.
+
+From now on every closed coin trade is labelled operator-run or not, and both groups are counted apart. That rule was written into the ledger before the first coin trade was closed. It is only a label: it changes nothing that is bought or sold.
+
 ## When may anybody say "it works"?
 <!-- RULE -->
 - **At least 670 closed trades on one desk, over at least 30 days.** The count alone could be there after 12 days (about 59 coins a day can be bought), but the past result was drawn from 30 days, and a shorter test would be thinner than the one we already have. The live desk, one look a night, would need about 1,630 nights: alone it can never settle this.
@@ -40,14 +48,14 @@ The average is a plus because of a few coins; the middle coin loses. Coins from 
 | Desk | Closed | Open | Could not be bought | Simulated money |
 |---|---|---|---|---|
 | Buys every new coin, sells after one hour | 0 | 0 | 0 | $1000.00 |
-| Random coin, sells after one hour | 0 | 1 | 11 | $1000.00 |
+| Random coin, sells after one hour | 0 | 3 | 27 | $1000.00 |
 | Holds cash | 0 | 0 | 0 | $1000.00 |
-| Holds bitcoin | 0 | 1 | 0 | $980.21 |
+| Holds bitcoin | 0 | 1 | 0 | $980.50 |
 | Breakout, trailing stop | 0 | 0 | 0 | $1000.00 |
 | Weekly leaders | 0 | 0 | 0 | $1000.00 |
 | Every new coin, one hour, read from the chain | 0 | 0 | 0 | $1000.00 |
 
-State of 2026-12-26 18:11 New York. Bitcoin starts below $1,000 because buying and selling costs about 1% each way. The first new-coin results need an hour, and the next nightly run books them.
+State of 2026-12-26 18:41 New York. Bitcoin starts below $1,000 because buying and selling costs about 1% each way. The first new-coin results need an hour, and the next nightly run books them.
 <!-- /FIRST -->
 
 ## What stays unknown

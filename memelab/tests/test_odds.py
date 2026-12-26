@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from memelab import costs
-from memelab.odds import base, net, nightly, pump, report, stats
+from memelab.odds import base, crowd, net, nightly, pump, report, stats
 
 GRID = [60, 300, 3900, 90300]
 
@@ -112,6 +112,14 @@ class Readers(unittest.TestCase):
         with self.assertRaises(AssertionError):
             net.rpc(net.BASE, "eth_accounts", [])
         self.assertFalse([m for m in net.READ_ONLY if not m.startswith(("get", "eth_get", "eth_call", "eth_block"))])
+
+
+class Hands(unittest.TestCase):
+    def test_same_wallets_are_found_and_a_shared_doorway_is_not(self):
+        ring = ["w%d" % i for i in range(20)]
+        books = {"a": {"wallets": ring}, "b": {"wallets": ring[:15] + ["door"]}}
+        books.update({"c%d" % k: {"wallets": ["door"] + ["p%d_%d" % (k, i) for i in range(12)]} for k in range(12)})
+        self.assertEqual(crowd.same_hands(books), {"a", "b"})
 
 
 class Night(unittest.TestCase):

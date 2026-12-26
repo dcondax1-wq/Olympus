@@ -597,13 +597,6 @@
    "why": "last trade early Dec 2026"
   },
   {
-   "coin": "SBR",
-   "source": "kraken",
-   "pair": "SBRUSD",
-   "id": null,
-   "why": "last trade Sep 2026"
-  },
-  {
    "coin": "M",
    "source": "kraken",
    "pair": "MUSD",
@@ -1663,7 +1656,38 @@
   }
  ],
  "removed_by_hand": {
+  "SBR": "Kraken's SBR is Saber, an exchange token (price matched to CoinGecko's saber on two dates), not the Strategic Bitcoin Reserve meme",
   "SC": "this pair is Siacoin (listed 2020), only the price was close to Shark Cat",
   "BABY": "this pair is Babylon (listed Apr 2025), only the price was close to a cat coin"
+ },
+ "left_exchange": {
+  "why": "These pairs stopped on the exchange our bars come from, but the coin still trades elsewhere, so it is not dead: a holder keeps the coin. Booked at the last price on our exchange, not at $0.",
+  "checked": "2026-12-26 23:13 UTC, CoinGecko price and 24 hour volume in USD (PNUT also Coinbase ticker)",
+  "coins": {
+   "M": [
+    0.494465,
+    1367113
+   ],
+   "PNUT": [
+    0.01282927,
+    8602632
+   ],
+   "MOG": [
+    5.242e-08,
+    2265301
+   ],
+   "APU": [
+    8.12e-06,
+    38087
+   ],
+   "SUNDOG": [
+    0.00059036,
+    38240
+   ],
+   "NOBODY": [
+    0.0002036,
+    1742
+   ]
+  }
  }
 }
