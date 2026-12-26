@@ -102,6 +102,16 @@
    "t": "Exchange fee raised from 0.6% to 0.9% a side after the first run (red team's finding): a $100 round trip now costs $1.99 instead of $1.39. All 12 rules rerun, no rule or mark changed, 0 still pass.",
    "k": "fix",
    "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "First count on pools (graduated), Buy every new pool: -$36.56 per $100 after an hour, middle buy -$92.34, 47 sold, 4 gone. Too few days to prove anything.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "First count on pools (launch_chain), Buy every new pool: -$73.12 per $100 after an hour, middle buy -$100.00, 3 sold, 2 gone. Too few days to prove anything.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
   }
  ],
  "wire": [],
@@ -110,6 +120,6 @@
   "For m-data: check Coinbase hourly bars for whole weeks or months in one hour (memelab/strategies/fetch.py clean_hours), and DefiLlama daily prices for broken prints (second.py repair). The daily file is already mended.",
   "For m-paper: if paper rules are wanted, 'Buy the crash' and 'Weekly leaders' with the exact settings in rules.json are the two worth recording forward. Paper only.",
   "Costs are the shared estimates, not quotes; a thin Kraken coin costs more than 2.0% a round trip.",
-  "New pools: not enough looks one hour apart yet; the code is ready (memelab/strategies/pools.py)."
+  "New pools: a few days is not proof. Run again after some weeks of looks."
  ]
 }
