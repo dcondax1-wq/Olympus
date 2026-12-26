@@ -3,7 +3,7 @@
    gbp = the Google Business Profile main category to pick; more = extra categories worth a look; schema = the schema.org type.
    van = 1: they go to the customer (service area), 0: the customer comes to them. */
 export const TRADES = {
-  plumber: { label: 'Plumber', many: 'plumbers', schema: 'Plumber', gbp: 'Plumber', more: ['Drainage service', 'Water heater installation service'], van: 1, main: ['plumber', 'plumbing company'],
+  plumber: { label: 'Plumber', many: 'plumbers', schema: 'Plumber', gbp: 'Plumber', more: ['Drainage service', 'Hot water system supplier'], van: 1, main: ['plumber', 'plumbing company'],
     s: [['Leak repair', 'leak-repair', ['leak repair', 'pipe leak repair', 'burst pipe repair'], 1, ['What should I do before the plumber arrives?', 'How do I turn off my water?']],
       ['Drain cleaning', 'drain-cleaning', ['drain cleaning', 'clogged drain', 'sewer line cleaning'], 1, ['Why does my drain keep clogging?', 'Is a slow drain urgent?']],
       ['Water heaters', 'water-heaters', ['water heater repair', 'water heater replacement', 'no hot water'], 1, ['Should I repair or replace my water heater?', 'How long does a water heater last?']],
@@ -24,7 +24,7 @@ export const TRADES = {
       ['Lighting', 'lighting', ['recessed lighting installation', 'ceiling fan installation'], 0, ['Can you add lights without opening the ceiling?']],
       ['Generators', 'generators', ['generator installation', 'whole house generator'], 0, ['What size generator do I need?']],
       ['Safety checks', 'safety-checks', ['electrical inspection', 'knob and tube replacement'], 0, ['What does a home inspection miss?']]] },
-  roofer: { label: 'Roofer', many: 'roofers', schema: 'RoofingContractor', gbp: 'Roofing contractor', more: ['Gutter service', 'Siding contractor'], van: 1, main: ['roofer', 'roofing company'],
+  roofer: { label: 'Roofer', many: 'roofers', schema: 'RoofingContractor', gbp: 'Roofing contractor', more: ['Gutter cleaning service', 'Siding contractor'], van: 1, main: ['roofer', 'roofing company'],
     s: [['Roof repair', 'roof-repair', ['roof repair', 'roof leak repair', 'emergency roof repair'], 1, ['How do I find where the roof leaks?', 'Can a leak wait until spring?']],
       ['Roof replacement', 'roof-replacement', ['roof replacement', 'new roof cost', 'shingle roof replacement'], 0, ['Repair or replace?', 'How long does a new roof take?']],
       ['Storm damage', 'storm-damage', ['storm damage roof repair', 'hail damage roof'], 1, ['What should I photograph for insurance?']],
@@ -57,7 +57,7 @@ export const TRADES = {
       ['Clean-ups', 'clean-ups', ['yard clean up', 'leaf removal', 'mulch installation'], 0, ['Do you take the debris away?']],
       ['Tree and shrub care', 'tree-and-shrub-care', ['shrub trimming', 'tree trimming'], 0, ['When should I prune?']],
       ['Irrigation', 'irrigation', ['sprinkler repair', 'irrigation installation'], 0, ['When should sprinklers be winterized?']]] },
-  cleaner: { label: 'Cleaner', many: 'cleaners', schema: 'DryCleaningOrLaundry', gbp: 'Dry cleaner', more: ['Laundry service', 'Alteration service'], van: 0, main: ['dry cleaner', 'dry cleaning'],
+  cleaner: { label: 'Cleaner', many: 'cleaners', schema: 'DryCleaningOrLaundry', gbp: 'Dry cleaner', more: ['Laundry service', 'Clothing alteration service'], van: 0, main: ['dry cleaner', 'dry cleaning'],
     s: [['Dry cleaning', 'dry-cleaning', ['dry cleaning', 'same day dry cleaning'], 0, ['When will it be ready?']],
       ['Wash and fold', 'wash-and-fold', ['wash and fold', 'laundry service'], 0, ['Do you charge by the pound?']],
       ['Alterations', 'alterations', ['clothing alterations', 'pants hemming', 'tailor'], 0, ['Do I need a fitting?']],
@@ -147,7 +147,7 @@ export const TRADES = {
       ['Bread', 'bread', ['fresh bread', 'sourdough bread'], 0, ['What time does the bread come out?']],
       ['Pastries', 'pastries', ['croissants', 'donuts'], 0, ['Can I order a box for the office?']],
       ['Gluten-free', 'gluten-free', ['gluten free bakery'], 0, ['Is it a separate kitchen?']]] },
-  barber: { label: 'Barbershop', many: 'barbershops', schema: 'HairSalon', gbp: 'Barber shop', more: ["Men's hair salon"], van: 0, main: ['barber', 'barbershop'],
+  barber: { label: 'Barbershop', many: 'barbershops', schema: 'HairSalon', gbp: 'Barber shop', more: ['Hair salon'], van: 0, main: ['barber', 'barbershop'],
     s: [["Men's haircuts", 'haircuts', ['mens haircut', 'walk in barber'], 0, ['Do I need an appointment?']],
       ['Fades', 'fades', ['skin fade', 'taper fade'], 0, ['How often should a fade be redone?']],
       ['Beard trims', 'beard-trims', ['beard trim', 'hot towel shave'], 0, ['Can you shape a patchy beard?']],
@@ -194,7 +194,7 @@ export const PROFILE = [
   { g: 'The facts', items: [
     ['name', 'Name exactly as on the sign', 'No town or service added to the name: Google can suspend a profile for it.', 'you', 2, 'name'],
     ['cat', 'Main category', 'The strongest single choice on the profile. Pick the exact one.', 'you', 2, 'cat'],
-    ['cats', 'Extra categories, only true ones', 'Two or three that they really do.', 'you', 3, 'cats'],
+    ['cats', 'Extra categories, only true ones', 'Two or three that they really do. If Google’s list has no exact match, take the closest or skip it.', 'you', 3, 'cats'],
     ['nap', 'Name, address, phone the same everywhere', 'Letter for letter the same on the site, the profile and Facebook.', 'you', 10, 'nap'],
     ['area', 'Service area or address', 'If customers never come to them, hide the address and list the towns.', 'you', 4, 'area'],
     ['hours', 'Opening hours and holidays', 'Add the next holidays now: "may be closed" costs calls.', 'you', 5, 'hours'],

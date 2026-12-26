@@ -12,7 +12,7 @@ put('searches.csv', C.searchesCsv(B));
 put('robots.txt', C.robots(B));
 put('sitemap.xml', C.sitemap(B, true));
 const RANK = { 5: 'needs it now', 4: 'ready to call', 3: 'comparing', 2: 'asking' };
-put('page-plan.md', `# Page plan: ${b.name}\n\n${b.sample ? 'SAMPLE: a made-up business.\n\n' : ''}Build the pages marked FIRST now. The order is a rule (urgent services first), not search numbers.\n` + plan.map((p) => `\n## ${p.name} (${p.path})${p.first ? ' FIRST' : ''}\n\n- Title: ${p.title}\n- Description: ${p.desc}\n- Headline: ${p.h1}\n- Parts: ${p.parts.join('; ')}\n${p.ask.length ? `- Answer: ${p.ask.join(' / ')}\n` : ''}- Links to: ${p.links.join(', ')}\n- Needs: ${p.needs.join('; ')}\n${p.searches.length ? '- Searches: ' + p.searches.map((s) => `${s.q} (${RANK[s.rank]})`).join('; ') + '\n' : ''}`).join(''));
+put('page-plan.md', `# Page plan: ${b.name}\n\n${b.sample ? 'SAMPLE: a made-up business.\n\n' : ''}Build the pages marked FIRST now. The order is a rule (urgent services first), not search numbers.\n` + plan.map((p) => `\n## ${p.name} (${p.path})${p.first ? ' FIRST' : ''}\n\n- Title: ${p.title}\n- Description: ${p.desc}\n- Headline: ${p.h1}\n- Parts: ${p.parts.join('; ')}\n${p.ask.length ? p.ask.map((q) => `- Question: ${q} ${C.answerFor(q) ? 'Draft for the client to check: ' + C.answerFor(q) : 'Ask them: only they know this.'}\n`).join('') : ''}- Links to: ${p.links.join(', ')}\n- Needs: ${p.needs.join('; ')}\n${p.searches.length ? '- Searches: ' + p.searches.map((s) => `${s.q} (${RANK[s.rank]})`).join('; ') + '\n' : ''}`).join(''));
 put('google-profile.md', `# Google profile: ${b.name}\n` + C.PROFILE.map((g) => `\n## ${g.g}\n` + g.items.map(([, name, why, who, min, key]) => `- [ ] **${name}** (${who === 'client' ? 'the client' : 'you'}, ${min} min). ${why}${key && prof[key] ? '\n\n  ```\n' + prof[key].split('\n').map((l) => '  ' + l).join('\n') + '\n  ```\n' : ''}`).join('\n')).join('\n') + '\n');
 if (job.before) {
   const src = fs.readFileSync(job.before, 'utf8'), a = C.audit(src, B); let after, fx = null;
@@ -20,6 +20,7 @@ if (job.before) {
   const all = job.more && job.more.length ? C.siteCheck([{ name: 'Home', html: src }, ...job.more.map((f) => ({ name: path.basename(f).replace(/\.html?$/i, ''), html: fs.readFileSync(f, 'utf8') }))]) : null; if (all) res.site = all.issues.map((c) => c.name + ': ' + c.saw);
   put('report.html', reportHtml({ all: job.after ? null : all, biz: B, before: a, after, afterKind: job.after ? 'live' : 'copy', beforeWhen: job.when, afterWhen: job.now, agency: job.agency, numbers: job.numbers }));
   put('checks.csv', 'check,before,after,seen before,fix\n' + a.checks.filter((c) => c.ok !== null).map((c) => [c.name, c.ok, after.checks.find((k) => k.id === c.id).ok, c.saw, c.fix].map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n') + '\n');
+  put('note.txt', C.note(B, a, job.agency) + '\n');
   Object.assign(res, { before: a.score, after: after.score, empty: a.empty, worst: C.worst(a, 3).map((c) => c.name + ': ' + c.saw) });
 }
 console.log(JSON.stringify(res));
