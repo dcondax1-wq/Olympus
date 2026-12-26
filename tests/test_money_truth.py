@@ -107,9 +107,21 @@ def part_builder():
     check("a. open profit = balance - start (50K / 25K); a funded NinjaTrader balance ($25,500.50) and an MFFU-from-$0 one ($300) both right; total in whole $",
           prof == {"Zlarior": 1000.25, "ATLAS": 500.5, "Funded from zero": 300.0, "Rapid EOD 25K": -100.0} and op["total"] == 1701 and op["sim"] is True
           and "NOT money" in op["label"], (prof, op["total"]))
-    pj = T["projections"]
+    G = {"hold": {"until": "2027-01-05"}}
+    was, held = TB.projections(P["payout1"], P["payout_plan"], goals={}, day="2026-12-10"), TB.projections(P["payout1"], P["payout_plan"], goals=G, day="2026-12-26")
+    after = TB.projections(P["payout1"], P["payout_plan"], goals={}, day="2027-02-01")
+    new = json.load(open(P["payout_plan"], encoding="utf-8"))
+    with open(os.path.join(TMP, "pp-new.json"), "w", encoding="utf-8") as fh:
+        json.dump({**new, "built": "2027-01-20 02:00"}, fh)
+    back = TB.projections(P["payout1"], os.path.join(TMP, "pp-new.json"), goals={}, day="2027-02-01")
+    A = json.load(open(TB.H.ATLAS, encoding="utf-8"))
+    check("a. while trading is on hold (12-26: $2,441 in 6 months from Dec 7 beside the Money plan's $1,126): one estimate, the ATLAS-only month, id kept, its typical run next to the average",
+          [p["id"] for p in held] == ["atlas_month"] and held[0]["usd"] == A["rows"]["H2"]["usd_month"] and held[0]["typical"] == round(A["rows"]["H2"]["p50_6m"] / 6)
+          and held[0]["asof"] == A["made"] and held[0]["range"]["bad_market"] == A["rows"]["REF"]["usd_month"], held)
+    check("a. the old runs stay out after the hold too, and a run made after it comes back by itself", after == held and [p["usd"] for p in back] == [382.0] and back[0]["asof"] == "2027-01-20", (after, back))
+    pj = was
     check("a. every projection: label starts 'ESTIMATE', has source + asof (a date) + basis; never a total key in the file",
-          len(pj) == 3 and all(p["label"].startswith("ESTIMATE") and p["source"] and DATE.match(str(p["asof"])) and "Not a promise" in p["basis"] for p in pj)
+          len(pj) == 3 and all(p["label"].startswith("ESTIMATE") and p["source"] and DATE.match(str(p["asof"])) and "Not a promise" in p["basis"] for p in pj + held)
           and "total" not in json.dumps(pj), pj)
     check("a. the four buckets live apart: realized / spent / open / projections + net, kind + built + stale_after_h",
           T["kind"] == "olympus-money-truth" and T["built"] == 1796673000 and T["stale_after_h"] == 36 and set(T) >= {"realized", "spent", "open", "projections", "net"})
