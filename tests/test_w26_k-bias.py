@@ -4,9 +4,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.
 import common, study  # noqa: E402
 
 
+def watcher():
+    """the plugin only watches: no range (so never sized), right side, silent on wide books and on words without a record"""
+    sys.path.insert(0, ROOT)
+    from kalshilab.base import Ctx, load_strategies
+    from kalshilab.strategies.bias_say import SaidBefore
+    q = lambda t, w, b, a: dict(ticker=t, status="active", close_time="2027-01-01T12:00:00Z", custom_strike={"Word": w}, yes_bid_dollars=b, yes_ask_dollars=a, yes_bid_size_fp="50", yes_ask_size_fp="50")
+    e = dict(event_ticker="KXT-1", series_ticker="KXT", markets=[q("A", "Often", ".40", ".43"), q("B", "Rare", ".40", ".43"), q("C", "New", ".40", ".43"), q("D", "Often", ".20", ".43"), q("E", "Even", ".40", ".43")])
+    import datetime as dt
+    ctx = Ctx(None, None, {"scan": {"min_close_min": 1, "max_days": 60}}, now=dt.datetime(2026, 12, 27, tzinfo=dt.timezone.utc), events=[e])
+    S = {s["ticker"]: s for s in SaidBefore({"KXT": {"often": [9, 10], "rare": [0, 10], "even": [4, 10]}}).scan(ctx)}
+    assert set(S) == {"A", "B"} and S["A"]["side"] == "YES" and S["B"]["side"] == "NO" and all("lo" not in s for s in S.values()), S
+    found, bad = load_strategies(); assert "bias_say" in {s.id for s in found} and not bad, bad
+
+
 def main():
     H = 3600; o = calendar.timegm((2026, 10, 6, 12, 0, 0))
-    m = dict(e="KXTRUMPMENTION-26OCT07", ot=o, ct=o + 30 * H, early=True)
+    m = dict(e="KXTRUMPMENTION-26OCT07", ot=o, ct=o + 30 * H, early=True, k="say: politics")
     T = common.dec_times(m)
     assert T["1 h after it opened"] == o + H and T["1 day after it opened"] == o + 24 * H and "7 days after it opened" not in T
     assert T["8 AM NY on the day in its name"] == calendar.timegm((2026, 10, 7, 12, 0, 0)), "8 AM summer time = 12:00 UTC"
@@ -26,7 +40,7 @@ def main():
     if os.path.exists(f"{D}/bets.json"):
         B = json.load(open(f"{D}/bets.json"))["rows"]; assert 0 < len(B) <= 1500
         for b in B: assert .03 <= b["price"] < .9701 and b["side"] in ("YES", "NO") and b["result"] in (0, 1) and abs(b["fee"] - .07 * b["price"] * (1 - b["price"])) < 2e-4
-    print("k-bias ok")
+    watcher(); print("k-bias ok")
 
 
 if __name__ == "__main__": main()

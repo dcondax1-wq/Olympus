@@ -6,8 +6,12 @@ import kx
 LO = calendar.timegm((2026, 11, 5, 0, 0, 0)); H = 3600
 M = [json.loads(l) for l in gzip.open(f"{OUT}/live.jsonl.gz", "rt")]
 M = [m for m in M if m["ct"] >= LO and m["vol"] > 0 and "qualify" not in m["word"].lower()]
+SAYONLY = "say" in sys.argv      # second pass: whole life of the "say" markets, the rest is kept
+if SAYONLY: M = [m for m in M if m["k"].startswith("say")]
 units = []
 for m in M:
+    if m["k"].startswith("say"):
+        a, b = life(m); units.append((a, b, m["t"])); continue
     seg = []
     for t in sorted(dec_times(m).values()):
         a, b = t // H * H - H, t // H * H + 3 * H
@@ -25,6 +29,8 @@ while i < len(units):
 print("markets", len(M), "events", len({m["e"] for m in M}), "windows", len(units), "requests", len(req), flush=True)
 if "dry" in sys.argv: sys.exit()
 K, lock, n = {}, threading.Lock(), [0]
+if SAYONLY:
+    say = {m["t"] for m in M}; K = {k: v for k, v in json.load(gzip.open(f"{OUT}/candles.json.gz", "rt")).items() if k not in say}
 def save(): json.dump(K, gzip.open(f"{OUT}/candles.tmp", "wt")); os.replace(f"{OUT}/candles.tmp", f"{OUT}/candles.json.gz")
 def one(r):
     d = kx.get("markets/candlesticks", market_tickers=",".join(r[2]), start_ts=r[0], end_ts=r[1], period_interval=60, include_latest_before_start="true") or {}

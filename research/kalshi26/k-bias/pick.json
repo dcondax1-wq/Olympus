@@ -1,0 +1,107 @@
+{
+ "at": "2026-12-26T22:58Z",
+ "markets": {
+  "say: politics": 23,
+  "say: sports broadcast": 12,
+  "say: other": 15,
+  "entertainment": 218,
+  "politics": 2,
+  "science and tech": 57
+ },
+ "bets": 527,
+ "defined": 172,
+ "counted": 2,
+ "bar": 1.96,
+ "carried": [],
+ "placebo": {
+  "runs": 200,
+  "share_with_a_false_find": 0.045,
+  "best_t_middle": 0.29,
+  "best_t_95": 1.82
+ },
+ "calibration": {
+  "entertainment": [
+   {
+    "band": "0-10c",
+    "n": 28,
+    "events": 13,
+    "price": 0.051,
+    "happened": 0.036
+   },
+   {
+    "band": "10-25c",
+    "n": 19,
+    "events": 11,
+    "price": 0.18,
+    "happened": 0.053
+   },
+   {
+    "band": "25-50c",
+    "n": 31,
+    "events": 12,
+    "price": 0.381,
+    "happened": 0.194
+   },
+   {
+    "band": "50-75c",
+    "n": 24,
+    "events": 9,
+    "price": 0.632,
+    "happened": 0.375
+   },
+   {
+    "band": "75-90c",
+    "n": 19,
+    "events": 12,
+    "price": 0.826,
+    "happened": 0.632
+   },
+   {
+    "band": "90-100c",
+    "n": 18,
+    "events": 13,
+    "price": 0.932,
+    "happened": 1.0
+   }
+  ],
+  "politics": [],
+  "say: other": [],
+  "say: politics": [],
+  "say: sports broadcast": [],
+  "science and tech": []
+ },
+ "cells": [
+  {
+   "cell": "entertainment | 1 day after it opened | buy NO | all prices",
+   "n": 83,
+   "events": 16,
+   "days": 5,
+   "won": 0.6386,
+   "price": 0.5176,
+   "cents": 11.07,
+   "per1": 0.2098,
+   "lo": -0.0771,
+   "hi": 0.3998,
+   "t": 1.81,
+   "streak": 6,
+   "fall": 2.71,
+   "carried": false
+  },
+  {
+   "cell": "entertainment | 1 day after it opened | buy YES | all prices",
+   "n": 83,
+   "events": 16,
+   "days": 5,
+   "won": 0.3373,
+   "price": 0.4805,
+   "cents": -15.33,
+   "per1": -0.3125,
+   "lo": -0.5209,
+   "hi": -0.0125,
+   "t": -2.51,
+   "streak": 15,
+   "fall": 13.82,
+   "carried": false
+  }
+ ]
+}
