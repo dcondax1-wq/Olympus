@@ -79,5 +79,9 @@
  "left": [
   "FRED refuses this container's reader, so there is no longer check on the cash index before 2021",
   "The auction 'tail' traders quote needs the price just before the sale; no free source has it"
- ]
+ ],
+ "tested_and_rejected_line": {
+  "file": "docs/TESTED_AND_REJECTED.md",
+  "add": "2026-12-26 LIT on Treasury sale days (2 to 30-year sales, 1 look, no tuning; saved run lit_live, costs in): sale days 220 trades, avg +0.169R, PF 1.38; other days 411 trades, +0.164R, PF 1.37; p 0.98 (day labels shuffled). By span sale / other: 2021-25 +0.128 / -0.048 (p 0.21), 2026 Jan-Jun +0.061 / +1.182 (p 0.08, 24 trades), Jul-Oct +0.794 / +0.710 (p 0.91): the sign flips. 53 of 631 trades were open at 1 PM. No filter: leave LIT alone on sale days."
+ }
 }
