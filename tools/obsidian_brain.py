@@ -21,6 +21,7 @@ What it writes (only inside <vault>/<SUB>/; plus, standalone, <vault>/.obsidian/
     ZEUS State                     STATE.md
     ZEUS Markets / Findings / Business   tools/obsidian_world.py (day-1220-brain): Scout facts per source, the Data hubs, the finder
                                    ledger by day, the money machines + agency; and the PUBLIC nq/hubs/brain_summary.json (main / --check)
+    ZEUS Kalshi Lab / Deep Field / Data hubs / Order flow / JARVIS   tools/obsidian_parts.py (night-1225): one hub note per part + its findings
 Rules: deterministic (no clock: the same inputs give the same bytes), idempotent (a file is rewritten only when its text changed;
 a note this tool made earlier and no longer makes is removed, using its own manifest .zeus_brain.json; nothing else is ever
 deleted); Inbox/ is the owner's: never written once it exists; every [[link]] resolves to a note of the vault; no plugins needed
@@ -45,12 +46,14 @@ if ROOT not in sys.path:
 
 from tools import obsidian_more  # noqa: E402  the big layer: trades, lessons, news, weeks, Decide cards, rules, Dataview
 from tools import obsidian_world  # noqa: E402  day-1220-brain: markets (Scout + hubs), findings, business, brain_summary.json
+from tools import obsidian_parts  # noqa: E402  night-1225: Kalshi Lab, Deep Field, the Data hubs, order flow, JARVIS
 
 SUB = "ZEUS Brain"                      # standalone: <vault>/ZEUS Brain; inside the owner's vault: <vault>/OLYMPUS/ZEUS Brain
 PC_SUB = os.path.join("OLYMPUS", "ZEUS Brain")
 REPO_VAULT = os.path.join(ROOT, "vault")
 MANIFEST = ".zeus_brain.json"
 INBOX = "Inbox"
+CLAUDE_PAGES = [("Claude Home", "what Claude did, what is open, what you decided"), ("State now", "what is live right now"), ("MONEY", "what is due and what is paid")]
 CSS_MARK = "/* ZEUS Brain snippet (tools/obsidian_brain.py) */"
 DAYS_ON_HOME = 14
 RESEARCH_ON_HOME = 15
@@ -386,6 +389,7 @@ class Brain:
         self.explain = read_json(os.path.join(root, "research", "anatomy", "explain.json"), {}) or {}
         self.second = read_json(os.path.join(root, "second_model.json"), {}) or {}
         self.inbox = []
+        self.claude = []                    # [(note, what it is)] of <vault>/Claude/, set by build() in the private vault only
 
     # -- registry
     def add(self, folder: str, name: str, text: str):
@@ -762,6 +766,9 @@ class Brain:
                  "## Accounts", "", md_table(["Account", "Plan", "Stage", "Balance", "Room", "To pass"], accts) or "_no accounts published_", ""]
         lines += self.more.home_block()
         lines += self.world.home_block()
+        lines += self.parts.home_block()
+        if self.claude:                                    # only in the private vault: Claude's own pages (tools/obsidian_claude.py)
+            lines += ["## Claude", ""] + [f"- [[Claude/{n}|{n}]]: {w}" for n, w in self.claude] + [""]
         lines += [
                  "## Strategies and bots", ""] + strat + ["",
                  "## The big notes", "",
@@ -784,6 +791,7 @@ class Brain:
         self.inbox = sorted(inbox_names)
         self.more = obsidian_more.More(self, sys.modules[__name__])
         self.world = obsidian_world.World(self, sys.modules[__name__])
+        self.parts = obsidian_parts.Parts(self, sys.modules[__name__])
         self.plan_names()
         self.research()
         self.families_notes()
@@ -806,6 +814,7 @@ class Brain:
         self.apps()
         self.kalshi()
         self.state()
+        self.parts.build()             # after every other note, so its links to them resolve
         self.home()
         self.summary = self.world.summary(self.notes)
         return self.notes
@@ -890,6 +899,7 @@ def build(vault: str, root: str = ROOT, standalone: bool = True, sub: str | None
     names = sorted(os.path.basename(p)[:-3] for p in glob.glob(os.path.join(inbox, "**", "*.md"), recursive=True)) if os.path.isdir(inbox) else []
     names = [n for n in names if n == fname(n)]
     brain = Brain(root)
+    brain.claude = [(n, w) for n, w in CLAUDE_PAGES if os.path.isfile(os.path.join(vault, "Claude", n + ".md"))]
     notes = brain.build(names)
     for rel, text in sorted(notes.items()):
         _put(os.path.join(base, rel), text, wrote, vault)

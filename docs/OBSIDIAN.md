@@ -39,6 +39,7 @@ Don't edit notes inside `ZEUS Brain/`: they are rebuilt every night.
 
 | Note | What it tells you |
 |---|---|
+| Claude/Claude Home | what Claude did each day, open questions, what you decided |
 | ZEUS Home | accounts, this week in $, the real (live + paper) trades, what the losses teach, every hub |
 | ZEUS Weeks → Week ... | the weekly review: each bot's trades and $, best / worst, why the losers lost, the news |
 | Days → Day ... | the daily note: what each bot did, every trade, the day's lessons, the news, the research |
@@ -57,6 +58,10 @@ the Git plugin. Don't put the vault in iCloud on Windows: Obsidian's own help wa
 
 ## For Claude
 
+- **Every chat:** start with `python tools/obsidian_claude.py read` (Claude Home, the last 2 log days, his new notes); end with
+  `python tools/obsidian_claude.py log "what was done" --next "..."` (also `--ask`, `--decided`) and `python tools/obsidian_claude.py state`.
+  Look something up: `python tools/obsidian_claude.py ask "words"`. It writes only its own notes in `Claude/` of the PRIVATE vault.
+- The parts of Olympus (Kalshi Lab, Deep Field, Data hubs, Order flow, JARVIS) are notes too: `tools/obsidian_parts.py`.
 - Push: `python tools/obsidian_push.py` (`--dry-run` first; `--repo-dir PATH` for a checkout). Runs every night in
   `tools/learn_night.py` right after the vault/ rebuild (soft, `--skip obsidian`). Repo: env `LE_OBSIDIAN_REPO`
   (default `dcondax1-wq/obsidian-vault`); the cloud needs it attached (add_repo, push access), no token in code.
