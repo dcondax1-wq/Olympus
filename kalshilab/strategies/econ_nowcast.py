@@ -98,4 +98,4 @@ class EconNowcast(Strategy):
         return [r for _, r in sorted(out, key=lambda x: -x[0])[:12]]
 
 
-EVIDENCE = "The same rule made -2.4% per $1 (range -17.0% to +12.5%), 360 bets on 69 release days: the price already knows the nowcast."
+EVIDENCE = "The same rule made -2.1% per $1 (range -16.1% to +12.2%), 367 bets on 74 release days: the price already knows the nowcast."

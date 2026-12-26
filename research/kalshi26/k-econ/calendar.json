@@ -837,8 +837,9 @@
     "value": 0.02,
     "published": "2026-12-24",
     "source": "Cleveland Fed",
-    "typical_miss": 0.1,
-    "odds_same_strike": 0.779,
+    "typical_miss_this_early": 0.16,
+    "from_past_releases": 147,
+    "odds_same_strike": 0.706,
     "who_was_closer": {
      "price": 0.1016,
      "nowcast": 0.1662,
@@ -972,8 +973,9 @@
     "value": 0.24,
     "published": "2026-12-24",
     "source": "Cleveland Fed",
-    "typical_miss": 0.12,
-    "odds_same_strike": 0.767,
+    "typical_miss_this_early": 0.14,
+    "from_past_releases": 147,
+    "odds_same_strike": 0.751,
     "who_was_closer": {
      "price": 0.1196,
      "nowcast": 0.1379,
@@ -1143,13 +1145,10 @@
     "value": 2.93,
     "published": "2026-12-24",
     "source": "Cleveland Fed",
-    "typical_miss": 0.13,
-    "odds_same_strike": 0.722,
-    "who_was_closer": {
-     "price": 0.0302,
-     "nowcast": 0.0603,
-     "releases": 1
-    }
+    "typical_miss_this_early": 0.15,
+    "from_past_releases": 147,
+    "odds_same_strike": 0.712,
+    "who_was_closer": null
    },
    "usual_move_cents_last_day": null
   },
@@ -1368,8 +1367,9 @@
     "value": 3.4,
     "published": "2026-12-24",
     "source": "Cleveland Fed",
-    "typical_miss": 0.11,
-    "odds_same_strike": 0.714,
+    "typical_miss_this_early": 0.16,
+    "from_past_releases": 147,
+    "odds_same_strike": 0.662,
     "who_was_closer": {
      "price": 0.0971,
      "nowcast": 0.1691,
@@ -1800,13 +1800,10 @@
     "value": 0.78,
     "published": "2026-12-23",
     "source": "Atlanta Fed GDPNow",
-    "typical_miss": 0.75,
-    "odds_same_strike": 0.153,
-    "who_was_closer": {
-     "price": 0.1355,
-     "nowcast": 0.1478,
-     "releases": 6
-    }
+    "typical_miss_this_early": 1.15,
+    "from_past_releases": 57,
+    "odds_same_strike": 0.197,
+    "who_was_closer": null
    },
    "usual_move_cents_last_day": null
   },
@@ -1881,12 +1878,13 @@
     "value": 0.28,
     "published": "2026-12-24",
     "source": "Cleveland Fed",
-    "typical_miss": 0.06,
-    "odds_same_strike": 0.65,
+    "typical_miss_this_early": 0.11,
+    "from_past_releases": 148,
+    "odds_same_strike": 0.612,
     "who_was_closer": {
-     "price": 0.1787,
-     "nowcast": 0.1597,
-     "releases": 5
+     "price": 0.1366,
+     "nowcast": 0.1727,
+     "releases": 10
     }
    },
    "usual_move_cents_last_day": null

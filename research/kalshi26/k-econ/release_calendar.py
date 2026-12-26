@@ -29,6 +29,16 @@ def middle(L, h=.5):
     return None
 
 
+def miss(vint, days):
+    """(average miss, spread of the miss, n) of the nowcast this many days before its release, over every past release: a forecast five weeks early misses by more than the last one"""
+    e = []
+    for k, v in vint.items():
+        if v["a"] is None or not v["d"] or k[:4] == "2020": continue
+        rel = dt.date.fromisoformat(v["rel"] if v.get("rel") else v["d"][-1][0]); x = [d for d in v["d"] if d[0] <= str(rel - dt.timedelta(days=days))]
+        if x: e.append(v["a"] - x[-1][1])
+    return study.st.mean(e), study.st.pstdev(e), len(e)
+
+
 def entry(s, e, V, acc, now):
     name, unit, dec, src = SERIES[s]; M = [m for m in e.get("markets") or [] if m.get("status") in ("active", "open", None)]
     if not M: return None
@@ -53,11 +63,11 @@ def entry(s, e, V, acc, now):
         top = sorted(good, key=lambda r: -(r["bid"] + r["ask"])); out["choices"] = [{"ticker": r["ticker"], "label": r["label"], "bid": r["bid"], "ask": r["ask"], "ask_size": r["ask_size"]} for r in top]; out["says"] = f"{round(50 * (top[0]['bid'] + top[0]['ask']))}% {top[0]['label']}"
     fam = study.FAM.get(s)
     if fam and lad:
-        n = study.known(V[fam], study.month_key({"s": s, "e": e["event_ticker"], "ct": int(ct.timestamp())}), now.timestamp()); er = study.errors(V[fam], fam)[72]
+        n = study.known(V[fam], study.month_key({"s": s, "e": e["event_ticker"], "ct": int(ct.timestamp())}), now.timestamp()); er = miss(V[fam], min(40, (ct - now).days))
         if n:
-            out["nowcast"] = {"value": round(n[1], 2), "published": n[0], "source": "Atlanta Fed GDPNow" if fam == "gdp" else "Cleveland Fed", "typical_miss": round(er[1], 2)}
+            out["nowcast"] = {"value": round(n[1], 2), "published": n[0], "source": "Atlanta Fed GDPNow" if fam == "gdp" else "Cleveland Fed", "typical_miss_this_early": round(er[1], 2), "from_past_releases": er[2]}
             if near: out["nowcast"]["odds_same_strike"] = round(1 - study.cdf((near["strike"] + .05 - n[1] - er[0]) / er[1]), 3)
-            h = acc.get(f"{fam} 12h", {}); out["nowcast"]["who_was_closer"] = {"price": h.get("brier_price"), "nowcast": h.get("brier_nowcast"), "releases": h.get("releases")}
+            h = acc.get(f"{fam} 12h", {}); out["nowcast"]["who_was_closer"] = None if (h.get("releases") or 0) < 10 else {"price": h.get("brier_price"), "nowcast": h.get("brier_nowcast"), "releases": h.get("releases")}
     return out
 
 
