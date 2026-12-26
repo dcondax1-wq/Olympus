@@ -62,8 +62,10 @@
     const prop = c.proposed || 0;
     $('big').textContent = (c.ready ? c.ready + ' READY for your yes. ' : '') + live + ' being tested, ' + ((c.rejected || 0) + (c.blocked || 0)) + ' rejected, ' + (c.parked || 0) + ' not built' + (prop ? ', ' + prop + ' new from the bot' : '');
     const sf = D.safety || {};
-    $('safe').textContent = sf.say || '';
-    $('safe').className = 'safe ' + String(sf.light || '').toLowerCase();
+    // the nightly edge check (dash.json) is newer than the Lab's last run: show the newest light, say how old the other one is
+    const E = DASH && DASH.edge && DASH.edge.light && String(DASH.edge.data_to || '') > String(sf.data_to || '') ? DASH.edge : null;
+    $('safe').textContent = E ? 'Edge light ' + E.light + ' (data to ' + day(E.data_to) + '): ' + String(E.line || '').replace(/^Edge health: \w+ · /, '').replace(/ · data to .*$/, '') + '. Zlarior (LIT) is paused.' : sf.say || '';
+    $('safe').className = 'safe ' + String((E || sf).light || '').toLowerCase();
     $('sumNote').textContent = 'Last run ' + (D.built || '-') + ' on data to ' + day(D.data_to) + ' (' + (D.where === 'pc' ? 'your PC' : 'Claude') + '). ' +
       D.cells + ' ideas tested so far, so each must beat luck at p <= ' + D.p_needed + '. Live settings untouched: ' + (D.protected_ok ? 'yes' : 'NO - check') + '.';
     const fb = $('flt'); fb.textContent = '';
@@ -86,8 +88,10 @@
     $('status').textContent = '';
   }
 
+  let DASH = null;
   async function load() {
-    for (const f of ['lab_pc.json', 'lab.json']) {
+    try { const r = await fetch('dash.json', { cache: 'no-cache' }); DASH = r.ok ? await r.json() : null; } catch (e) { DASH = null; }
+    for (const f of /^(localhost|127\.|10\.|192\.168\.|100\.)|\.ts\.net$/.test(location.hostname) ? ['lab_pc.json', 'lab.json'] : ['lab.json']) {
       try {
         const r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' });
         if (r.ok) { D = await r.json(); if (D && D.rows) { draw(); return; } }

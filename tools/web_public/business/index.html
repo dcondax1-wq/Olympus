@@ -27,7 +27,7 @@
 <script src="../olympus/gate-nav.js?v=g39" defer></script>
 <link rel="prefetch" href="../olympus/sfx.js?v=s5" as="script"><!-- the sound engine loads after the page (olympus.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4baff1'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas: the one design layer, loaded last -->
 <link rel="stylesheet" href="../renaissance/payroad.css?v=1">
@@ -47,7 +47,7 @@
     <a class="door2" href="goals.html"><h2>Goals &rarr;</h2><p class="note">This week's steps, the money ladder with dates, the rules, your decisions.</p></a>
     <a class="door2" href="plan.html"><h2>Money plan &rarr;</h2><p class="note">Each account: chance to pass and when, the first payout and how much, the next buy, $ a month; every decision in $.</p></a>
     <a class="door2" href="taxes.html"><h2>Taxes &rarr;</h2><p class="note">What to set aside, and when to pay.</p></a>
-    <a class="door2" href="week.html"><h2>ZEUS this week &rarr;</h2><p class="note">Friday review: $ per account, Zlarior and ATLAS vs 2026, next week's news and decisions.</p></a>
+    <a class="door2" href="week.html"><h2>Your trading week &rarr;</h2><p class="note">Friday review: $ per account, Zlarior and ATLAS vs 2026, next week's news and decisions.</p></a>
   </nav>
   <details class="ag-card card mfold" id="morePages"><summary><h2>More money pages</h2><span class="fv">14 pages</span></summary>
   <nav class="doors" aria-label="More business pages">
@@ -56,11 +56,11 @@
     <a class="door2" href="schedule.html"><h2>Work week &rarr;</h2><p class="note">When to check the PC, review, ask for payouts.</p></a>
     <a class="door2" href="handclose.html"><h2>Hand-close cost &rarr;</h2><p class="note">What closing by hand cost or saved you, in $, against the bot's own stop and target.</p></a>
     <a class="door2" href="shadow.html"><h2>Paper shadow &rarr;</h2><p class="note">Forward paper trades of the research strategies, 1 micro each. Real results before any real money.</p></a>
-    <a class="door2" href="lab.html"><h2>ZEUS Lab &rarr;</h2><p class="note">Ideas the bots test on their own. Nothing changes without your yes.</p></a>
+    <a class="door2" href="lab.html"><h2>Strategy Lab &rarr;</h2><p class="note">Ideas the bots test on their own. Nothing changes without your yes.</p></a>
     <a class="door2" href="work.html"><h2>More work &rarr;</h2><p class="note">Side income ranked by $ a month, the website plan, scams to skip.</p></a>
     <a class="door2" href="../widget/"><h2>iPhone widget &rarr;</h2><p class="note">Your accounts on the Home Screen (small, medium, large), free. Or the big Glance page.</p></a>
   </nav>
-  <nav class="links mlinks" aria-label="The other money pages"><a href="../ledger/">Ledger: real money</a><a href="../hera/">12-month money plan</a><a href="../plutus/">Accounts and payouts</a><a href="../oikos/">Household money</a><a href="../pnyx/">Rules and risk calculator</a><a href="../agency/">Agency: calls</a></nav>
+  <nav class="links mlinks" aria-label="The other money pages"><a href="../ledger/">Ledger: real money</a><a href="../hera/">12-month money plan</a><a href="accounts.html">Accounts and payouts</a><a href="../oikos/">Household money</a><a href="../pnyx/">Rules and risk calculator</a><a href="../agency/">Agency: calls</a></nav>
   </details>
 
   <details class="ag-card card mfold" aria-labelledby="readyH">
@@ -86,7 +86,7 @@
     <div class="row"><h2 id="tradeH">Trading: when the money comes</h2><span class="pill" id="tradeSrc">plan</span></div>
     <div id="trade"></div>
     <p class="lead" id="acct4"></p>
-    <p class="note">Estimate from past trades, not a promise. An eval can fail. "Slow" means it takes about twice as long. Money reaches your bank about 4 business days after you ask.</p>
+    <p class="note" id="slowNote">Estimate from past trades, not a promise. An eval can fail. "Slow" means it takes about twice as long. Money reaches your bank about 4 business days after you ask.</p>
   </section>
 
   <!-- design wave 12-22 (owner 12-21 "over congested"): the long tail folds away; every section, id and number stays inside -->
@@ -145,13 +145,12 @@
   </details>
 
   <p class="foot">This page only reads. It never trades, posts, emails or calls anyone.</p>
-  <nav class="folded" aria-label="Money views folded into Business"><a href="../harmonia/">Harmonia: balance</a><a href="../mint/">Mint: five streams</a></nav>
 </main>
 <script type="module" src="business.js?v=4g"></script>
 <script src="payoutcoach.js?v=4"></script><!-- day-1222-f-truth: the funded card's "to payout" (was "— to payout": no coach on this page) -->
 <script src="../widget/olympus-widget.js?v=w7"></script><!-- live accounts: the PC post, else the site copy -->
-<script src="dashkit.js?v=3"></script>
-<script type="module" src="../olympus/pulse.js?v=p18"></script>
+<script src="dashkit.js?v=4"></script>
+<script type="module" src="../olympus/pulse.js?v=p19"></script>
 <script src="../olympus/nqfx.js?v=n9" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='business';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- the motion kit (rolling numbers), loaded on its own since 2026-12-15 -->
 <script src="../renaissance/payroad.js?v=1" defer></script>

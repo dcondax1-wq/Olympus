@@ -55,6 +55,7 @@ function knownAccounts() {
 // their fee too, at the owner's price for that plan (rules.json plans), so the Ledger's net matches Hera and the money cards ($197.80, not $134.80)
 function extraFees(today) {
   const out = [];
+  if (C.truthEntries(S.truth, today)) return out;      // the confirmed purchases already have every eval
   for (const a of S.extra || []) {
     const plan = S.rules && S.rules.plans ? S.rules.plans[a.size === '50K' ? 'builder_50k' : 'builder_25k'] : null, price = plan ? C.num(plan.price_owner) : null;
     if (price == null || price <= 0 || (S.rules && S.rules.accounts && S.rules.accounts[a.id])) continue;
@@ -63,8 +64,9 @@ function extraFees(today) {
   return out;
 }
 function recalc() {
-  const today = S.today, auto = C.autoEntries({ home: S.home, rules: S.rules }, today).concat(extraFees(today)), merged = C.merge(S.st, auto, today);
+  const today = S.today, auto = C.autoEntries({ home: S.home, rules: S.rules, truth: S.truth }, today).concat(extraFees(today)), merged = C.merge(S.st, auto, today);
   let list = merged.list, feed = S.feed, known = knownAccounts();
+  for (const a of auto) if (a.name && a.kind === 'fee' && !known.some((x) => x.id === a.acct)) known.push({ id: a.acct, name: a.name, stage: 'eval', profit: null, status: '' });
   S.demo = S.st.entries.length === 0 && merged.auto.length === 0 && !feed && !!S.fixture;
   if (S.demo) {
     const fx = S.fixture, off = (o) => C.addDays(today, o);
@@ -130,6 +132,14 @@ function snapCard(m, t) {
 /** the Scoreboard (2026-11-13): the site's money/scoreboard.json (tools/money_scoreboard.py) = every money source in one place, read only, with ages */
 function scoreCard() {
   const v = SB.view(S.score, Date.now() / 1000), title = 'Every money source, in real $';
+  if (!v.ok && S.truth) {                                       // the published money file has the same four numbers, never added together
+    const T = S.truth, okv = (b, k) => (b && b.state === 'ok' ? C.num(b[k]) : null), m = (x) => (x == null ? 'waiting' : C.money(x));
+    const net = okv(T.net, 'usd'), open = okv(T.open, 'total');
+    const c = foldCard(title, m(net), h('p', 'strong', 'Only real cash counts here. Practice profit is shown but never added in.'),
+      kv([['Paid to you', m(okv(T.realized, 'total')), ''], ['Spent on evals', m(okv(T.spent, 'confirmed_total')), ''], ['Net real money', m(net), net < 0 ? 'neg' : 'pos'], ['Practice account profit (not money)', m(open), '']]),
+      h('p', '', `From the confirmed purchase and payout files, built ${String(T.asof || '').slice(0, 10) || 'date unknown'}.`));
+    c.id = 'score'; return c;
+  }
   if (!v.ok) { const c = foldCard(title, 'not here yet', h('p', '', v.text)); c.id = 'score'; return c; }
   const tile = (x) => { const d = h('div', 'snapt'); d.append(h('span', 'ag-cap', x.k), h('b', 'ag-money ' + x.cls, x.v), h('small', 'ag-cap', x.note)); return d; };
   const grid = h('div', 'snap'); grid.append(...v.tiles.map(tile));
@@ -180,7 +190,7 @@ function overView() {
     const ul = h('ul', 'list');
     for (const a of m.auto) {
       const li = h('li'), row = h('div', 'erow'); row.style.gridTemplateColumns = 'minmax(0,1fr) auto';
-      const tt = h('div', 't'); tt.append(document.createTextNode(`${a.note.split(' (')[0]}: ${C.money(-a.amount)}`), h('small', '', `${a.date} · from the site, confirm the date`));
+      const tt = h('div', 't'); tt.append(document.createTextNode(`${a.note.split(' (')[0]}: ${C.money(-a.amount)}`), h('small', '', a.confirmed ? `${a.date} · confirmed` : `${a.date} · from the site, confirm the date`));
       const bt = h('div', 'row2'); bt.style.marginTop = '0';
       const keep = h('button', 'btn sm gold', 'Keep'); keep.type = 'button'; keep.dataset.act = 'keep'; keep.dataset.key = a.key;
       const hide = h('button', 'btn sm', 'Not mine'); hide.type = 'button'; hide.dataset.act = 'hide'; hide.dataset.key = a.key;
@@ -515,9 +525,14 @@ async function main() {
   const p = new URLSearchParams(location.search), t = p.get('today');
   if (t && C.isDate(t)) S.today = t;
   S.st = store.read();
-  const [home, rules, feed, fixture, roadmap, score] = await Promise.all([getJSON('../home.json'), getJSON('rules.json'), getFeed(7000), getJSON('fixture.json'), getJSON('../plutus/roadmap.json'), getJSON('../money/scoreboard.json')]);
+  // the Kalshi feed and the scoreboard are only on the PC's own copy (never published: they answered 404 on every open of the public site)
+  const own = /^(localhost|127\.|10\.|192\.168\.|100\.)|\.ts\.net$/.test(location.hostname) || p.get('own') === '1';
+  const [home, rules, feed, fixture, roadmap, score, truth] = await Promise.all([getJSON('../home.json'), getJSON('rules.json'), own ? getFeed(7000) : null, getJSON('fixture.json'), getJSON('../plutus/roadmap.json'), own ? getJSON('../money/scoreboard.json') : null, getJSON('../money/truth.json')]);
+  S.truth = truth && truth.kind === 'olympus-money-truth' ? truth : null;
   S.score = SB.ok(score) ? score : null;     // the Scoreboard card (read only); without the file the card says so
-  S.roadmap = C.roadmapOk(roadmap) ? roadmap : null;       // the Money plan (read only); without it the tracker is as before
+  const planAge = roadmap && C.isDate(roadmap.updated) ? (Date.parse(S.today) - Date.parse(roadmap.updated)) / 864e5 : 0;
+  S.roadmap = C.roadmapOk(roadmap) && planAge <= 45 ? roadmap : null;      // a plan older than 45 days is not "what you should have by now" (Nov 4's: three bots trading every day)
+  // the Money plan (read only); without it the tracker is as before
   S.home = home && typeof home === 'object' ? home : null; S.rules = rules && rules.plans ? rules : null; S.fixture = fixture && Array.isArray(fixture.entries) ? fixture : null;
   S.feed = feed && feed.kind === 'kalshi' ? feed : null;
   { const el = document.getElementById('asof'); if (el) el.textContent = S.home ? asOf(S.home.built, 'Accounts file') + ' Entries are the ones saved on this phone.' : 'No accounts file loaded: only what you entered on this phone.'; }

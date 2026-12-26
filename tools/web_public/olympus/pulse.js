@@ -87,12 +87,15 @@ export function tradeStats(trades) {
 }
 
 /** Ledger (this phone) -> fees paid and payouts received; the price list when the Ledger is empty */
-export function feesOf(ledgerRaw, rules, accts) {
+export function feesOf(ledgerRaw, rules, accts, truth) {
   let entries = [];
   try { const s = typeof ledgerRaw === 'string' ? JSON.parse(ledgerRaw) : ledgerRaw; if (isObj(s) && Array.isArray(s.entries)) entries = s.entries; } catch (e) { entries = []; }
   const sum = (kinds) => Math.round(entries.filter((e) => isObj(e) && kinds.includes(e.kind) && num(e.amount) != null).reduce((s, e) => s + Math.abs(num(e.amount)), 0) * 100) / 100;
   let fees = sum(['fee', 'reset', 'activation']), payouts = sum(['payout_in']), src = 'your Ledger';
-  if (!entries.length) {
+  const ok = (b) => isObj(truth) && isObj(truth[b]) && truth[b].state === 'ok' ? truth[b] : null, SP = ok('spent'), RE = ok('realized');
+  if (!entries.length && SP && RE && num(SP.confirmed_total) != null && num(RE.total) != null) {   // his confirmed receipts (money/truth.json) beat a price-list guess: it said $135 for 5 evals that cost $392.20
+    fees = num(SP.confirmed_total); payouts = num(RE.total); src = 'your confirmed receipts';
+  } else if (!entries.length) {
     src = 'price list (add yours in Ledger)';
     const R = isObj(rules) && isObj(rules.accounts) ? Object.values(rules.accounts).filter(isObj) : [];
     fees = R.reduce((s, r) => s + (num(r.price) || 0), 0);
@@ -133,7 +136,7 @@ export function model(inp, nowS) {
   const funded = real.filter((a) => a.kind === 'funded').map((a) => ({ a, p: payoutOf(a, rules) })).filter((x) => x.p);
   const pay = funded.sort((x, y) => (y.p.ready - x.p.ready) || x.p.need - y.p.need)[0] || null;
   const ages = isObj(home) ? T.agesOf(home, now) : null;
-  return { accts: real, today, tight, pass: evals[0] || null, pay, bots: botsOf(home, now), stats: tradeStats(i.trades), fees: feesOf(i.ledger, rules, real), ages, has: real.length > 0 };
+  return { accts: real, today, tight, pass: evals[0] || null, pay, bots: botsOf(home, now), stats: tradeStats(i.trades), fees: feesOf(i.ledger, rules, real, i.truth), ages, has: real.length > 0 };
 }
 
 /** the headline for a hero kind: { label, value, sub, tone } */
@@ -235,10 +238,10 @@ let loadP = null;
 export function load(force) {
   if (!loadP || force) {
     loadP = (async () => {
-      const [home, trades, rules] = await Promise.all([getJSON(base + 'home.json'), getJSON(base + 'trading/trades.json'), getJSON(base + 'ledger/rules.json')]);
+      const [home, trades, rules, truth] = await Promise.all([getJSON(base + 'home.json'), getJSON(base + 'trading/trades.json'), getJSON(base + 'ledger/rules.json'), getJSON(base + 'money/truth.json')]);
       let ledger = null; try { ledger = localStorage.getItem('ledger.v1'); } catch (e) { ledger = null; }
       const live = home ? await T.withPcFeed(home) : null;
-      return { home: live, trades, rules, ledger };
+      return { home: live, trades, rules, ledger, truth };
     })();
   }
   return loadP;

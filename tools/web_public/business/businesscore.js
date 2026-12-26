@@ -212,6 +212,25 @@ export function cleanPlan(t) {
     account4: { text: str(a4.text), buy_on: ymd(a4.buy_on), in_sale: !!a4.in_sale, price: pair(a4.price), adds_month: num(a4.adds_month) } };
 }
 
+// Trading is off (goals.json hold.until in the future): {day, month, accounts, basis} from atlas_only.json (tools/money/atlas_only.py,
+// ATLAS alone on the accounts he holds, 2026 Jul-Dec-like), else null
+export function onHold(goals, only, today) {
+  const until = goals && goals.hold && ymd(goals.hold.until);
+  if (!until || !(until > today)) return null;
+  const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], day = (d) => `${MN[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
+  const r = only && only.rows && only.rows.H2;
+  const accounts = r && r.accounts && typeof r.accounts === 'object' ? Object.values(r.accounts).filter((a) => a && str(a.name) && num(a.usd_6m) !== null && num(a.pay_6m) !== null) : [];
+  return { day: day(until), month: r ? num(r.usd_month) : null, accounts,
+    basis: accounts.length ? `Estimate: ${only.n} runs of past trades in a market like Jul-Dec 2026, from the ${day(String(only.balances))} balances. In a market like 2021-25 it is about ${money(only.rows.REF ? only.rows.REF.usd_month : 0)} a month.` : '' };
+}
+// his confirmed real money (money/truth.json, tools/money/truth_build.py): {spent, paid, n}, or null
+export function truthMoney(t) {
+  const s = t && t.spent, r = t && t.realized;
+  if (!s || !r || s.state !== 'ok' || r.state !== 'ok' || num(s.confirmed_total) === null || num(r.total) === null) return null;
+  return { spent: num(s.confirmed_total), paid: num(r.total), n: num(s.n) || 0 };
+}
+export const money2 = (v) => (num(v) === null ? '-' : `$${num(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(num(v)) ? 0 : 2, maximumFractionDigits: 2 })}`);
+
 // the front door's numbers
 export function summary(doc, plan, costs) {
   const t = (doc && doc.total) || { usd_m3: [0, 0], real: 0 };

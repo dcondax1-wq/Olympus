@@ -57,7 +57,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "status": "live",
-   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
+   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $187 a trade once trading is back on)",
    "next": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). PC last report, Dec 23 15:11 ET: $1,262 to pass, $852.42 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "~$1,000",
@@ -73,7 +73,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "status": "live",
-   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
+   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $187 a trade once trading is back on)",
    "next": "Bought Dec 3, started Dec 4. PC last report, Dec 23 15:11 ET: $1,614 to pass, $866.14 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
    "cost": "$97.20 (CLUB)"
   },

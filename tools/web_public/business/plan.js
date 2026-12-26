@@ -111,7 +111,7 @@
     if (!k) { box.textContent = 'No Kalshi data in this plan.'; dl.textContent = ''; return; }
     box.textContent = k.status + '. Not counted in any number above. Proven only after ' + k.proof_bar + '.';
     const m = Array.isArray(k.month_if_held) ? k.month_if_held : [];
-    kv(dl, [['If it holds up, at ' + usd(k.bet) + ' a bet', (m.length ? usd(m[0]) + '-' + usd(m[1]) + ' a month' : '-') + ' (past weeks: ' + usd(k.week_in_sample) + ' a week, the last 4 weeks ' + usd(k.week_last4) + ')'],
+    kv(dl, [['If it held up, at ' + usd(k.bet) + ' a bet', (m.length ? usd(m[0]) + '-' + usd(m[1]) + ' a month' : '-') + ' (past weeks: ' + usd(k.week_in_sample) + ' a week, the last 4 weeks ' + usd(k.week_last4) + ')'],
       ['Normal bad stretch', usd(k.deepest_dip) + ' (worst day ' + usd(k.worst_day) + ', the newest week ' + usd(k.newest_week) + ')'],
       ['Keep in the Kalshi account', 'at least ' + usd(k.bankroll)]]);
     hook.k8 = true;
@@ -156,7 +156,7 @@
     const big = $('aoBig'); big.textContent = usd(r.usd_month); big.appendChild(el('small', null, ' a month'));
     $('aoNote').textContent = 'Average over 6 months if you say yes to ATLAS. After MFFU\'s cut, no new evals bought. ' + usd(r.net_month) + ' a month is left after the 30% tax pot.';
     kv($('aoSum'), [['6 months in all: bad 10 in 100 / middle / good 10 in 100', usd(r.p10_6m) + ' / ' + usd(r.p50_6m) + ' / ' + usd(r.p90_6m)],
-      ['Any payout by Jan 31', pct(r.pay_jan)], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
+      ['Any payout by Jan 31', pct(r.pay_jan) + (mkt !== 'REF' && AO.rows.H1 && AO.rows.H2 ? ' (Jan-Jun and Jul-Dec 2026 together: the 39 in 100 above)' : '')], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
     const box = $('aoAcc'); box.textContent = '';
     for (const [, a] of A) {
       const s = el('section'); s.appendChild(el('h3', null, a.name)); s.appendChild(el('p', 'usd', usd(a.usd_6m) + ' in 6 months'));
