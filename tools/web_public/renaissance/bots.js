@@ -260,22 +260,22 @@
   function missedBox(v, ctx) {
     const box = U.clear($('bMissed')), M = v.missed;
     head(box, '06', 'Missed trades', 'hMs', M.age != null ? ageChip(M.age, 'review') : null);
-    if (!M.has) { accent(box, ''); empty(box, 'The week review (nq/week_review.json) is not published right now.'); return; }
+    if (!M.has) { accent(box, ''); empty(box, 'The week review is not published right now.'); return; }
     accent(box, M.missedN > 0 ? 'hud-red' : 'hud-green');
-    note(box, 'Week ' + M.label + ': live against its backtest twin on the same bars.');
+    note(box, 'Week ' + M.label + ': what live did against a replay of the same rules on the same prices.');
     if (M.verdicts.length) {
       nums(box, [
         { v: String(M.missedN), u: 'missed', accent: true },
         { v: M.matched + '/' + M.expected, u: 'matched' },
-        { v: H.usd(M.missedUsd, true), u: 'twin $', s: 'not money', roll: true },
+        { v: H.usd(M.missedUsd, true), u: 'replay $', s: 'not money', roll: true },
       ], 'Missed and matched trades this week');
       kv(box, M.verdicts.map((x) => [x.acct, x.v, /missed/.test(x.v) && !/ 0 missed/.test(x.v) ? 'warn' : '', true]));
-    } else empty(box, 'The review has no twin rows for this bot\'s accounts.');
+    } else empty(box, 'The review has no replay for this bot\'s accounts this week.');
     if (M.rows.length) {
       const r = el('div', 'bh-rows');
       for (const x of M.rows.slice(0, 6)) row(r, side(x.side), x.acct + ' · ' + H.dayText(x.day, true) + ' ' + (x.hm || ''), x.text, H.usd(x.twinUsd, true), H.tone(x.twinUsd));
       box.appendChild(r);
-      note(box, 'Missed = the twin traded and live did not: ' + H.usd(M.missedUsd, true) + ' at the twin\'s size (not money).');
+      note(box, 'Missed = the replay traded and live did not: ' + H.usd(M.missedUsd, true) + ' at the replay\'s size (not money).');
     }
     if (M.rejected && M.rejected.n) note(box, M.rejected.n + ' setups the bot looked at and passed on: ' + M.rejected.why.slice(0, 4).map((x) => x.why + ' ' + x.n).join(', ') + '.');
     btn(box, 'Week review', '../nq/week.html');

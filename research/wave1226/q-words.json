@@ -172,13 +172,84 @@
    "t": "Data room ring: 'next Tier-1 FOMC' is now 'next big news' and Fed",
    "k": "fix",
    "p": "renaissance/dataroom.html"
+  },
+  {
+   "t": "News reactions: \"no reaction history in the repo\" became \"not enough past releases to say\", with a plain reason (builder and published file)",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "News reactions: \"60-min run p50 / p80\" became \"in the first hour half ran less than \u2026 and 4 in 5 less than \u2026\"",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "News reactions: \"$-3/trade\" and \"$+43/trade\" now read -$3 and +$43",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "The strategy test calls the strategy \"Sweep + delta flip\", not the code name TRIDENT",
+   "k": "fix",
+   "p": "nq/orderflow.html"
+  },
+  {
+   "t": "\"POSEIDON Sim lane\" and its code name for missing numbers became \"Practice on a Sim account\" / \"The PC has not sent the Sim practice numbers yet\"",
+   "k": "fix",
+   "p": "nq/orderflow-live.html"
+  },
+  {
+   "t": "Missing order flow numbers no longer quote a status block name; the room link says Order flow room",
+   "k": "fix",
+   "p": "nq/ready.html"
+  },
+  {
+   "t": "Strategy tiles (here and on the strategy room) say \"Order flow, paper bot\"; the page they open has that name",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The account source lines no longer mention the retired ZEUS card",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "Order flow, size and level notes say what the PC did not send instead of \"this post\" and \"ofp block\"",
+   "k": "fix",
+   "p": "nq/brains.html"
+  },
+  {
+   "t": "Backtest twin, clock and payout notes in plain words; \"No Tier-1 US news\" now says which news (CPI, jobs report, Fed)",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "Missed trades: \"backtest twin\" became \"a replay of the same rules on the same prices\"",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "\"NinjaTrader rows not in the post\" and a repo file path in the rule history replaced with plain words",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "\"Open the Board or ZEUS from your PC link\" named two retired pages; it now says open this page",
+   "k": "fix",
+   "p": "business/decide.html"
+  },
+  {
+   "t": "Three \"in the repo\" source notes on missing market data cleaned up",
+   "k": "fix",
+   "p": "nq/markets.html"
   }
  ],
  "wire": [
-  "python tools/bump_versions.py --apply --base origin/pc after the merge: jarvis/answers.js, jarvis/biz.js, nq/marketcore.js, nq/nqbars.js renaissance/ren-live.js, kalshi/kalshi.js and kalshi/kcloud.js changed here and are NOT bumped (each re-tags about 240 files and olympus.js / the workers)"
+  "python tools/bump_versions.py --apply --base origin/pc after the merge: jarvis/answers.js, jarvis/biz.js, nq/marketcore.js, nq/nqbars.js, renaissance/ren-live.js, kalshi/kalshi.js and kalshi/kcloud.js changed here and are NOT bumped (each re-tags about 240 files and olympus.js / the workers)"
  ],
  "left": [
-  "Only the text shown on opening each page was read, on phone width; text behind taps was searched in the code, not read page by page.",
-  "kalshi/kalshi.js (about line 1230) can still print the old Kalshi server's typed go-live line if that retired server ever posts one; it shows nothing today."
+  "The page text and the text behind taps were read as served without the published files (home.json, money, Kalshi kit), on phone width; sentences that only appear with a live PC report were searched in the code, not seen on screen.",
+  "kalshi/kalshi.js (about line 1230) can still print the old Kalshi server's typed go-live line if that retired server ever posts one; it shows nothing today.",
+  "Trades of the order flow paper bot are still labelled POSEIDON (its bot name, used by the pillars and tests); only page names, links and notes were changed."
  ]
 }

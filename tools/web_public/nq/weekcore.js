@@ -111,7 +111,7 @@
   function rejectedEmpty(w) {
     var rj = (w && w.rejected) || {};
     if (rj.replay_n || (rj.live && rj.live.length)) return '';
-    return 'No setups formed this week, or the twin file for it is not in the repo yet.';
+    return 'No setups formed this week, or its replay has not been made yet.';
   }
   function whyBar(rows) {
     var mx = 0;

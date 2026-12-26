@@ -118,7 +118,7 @@ function litBrain(src, nowS) {
     const dist = num(d) !== null ? num(d) : px !== null ? num(p) - px : null;
     return { name: str(nm, 40), px: num(p), dist, side: dist === null ? '' : dist > 0 ? 'above' : 'below', text: dist === null ? '' : `${pts(dist)} ${dist > 0 ? 'above' : 'below'} · ${usd(Math.abs(dist) * MNQ)} a micro` };
   });
-  if (!levels.length) notes.push('No levels in the PC\'s glance this post.');
+  if (!levels.length) notes.push('No price levels in the PC\'s last report.');
   const skipped = S.filter((s) => s[2] !== 'filled' && s[2] !== 'armed' && s[2] !== 'tapped' && s[2] !== 'entering').map((s) => {
     const c = arr(s[4]).find((x) => Array.isArray(x) && x[0] === s[3]);
     return { hm: s[0], side: s[1] === 'L' ? 'LONG' : 'SHORT', status: s[2], why: `${SKIP_WHY[s[3]] || s[3] || s[2]}${c && c[2] ? `: ${c[2]}` : ''}` };
@@ -128,7 +128,7 @@ function litBrain(src, nowS) {
     risk.push({ k: 'Next trade', v: `${sz[0] ?? '-'} micro${sz[0] === 1 ? '' : 's'}`, sub: str(sz[4], 120) });
     risk.push({ k: '$ at risk', v: usd(sz[1]), sub: num(sz[2]) !== null ? `${pts(sz[2])} stop x $2 x ${sz[0]}` : '' });
     risk.push({ k: '$ at target', v: usd(sz[3]), sub: '' });
-  } else notes.push('The size of the next trade is not in this post.');
+  } else notes.push('The PC\'s last report does not give the size of the next trade.');
   const rm = roomOf(L, 'lit', gb);
   if (rm) risk.push({ k: 'Room left', v: usd(rm.room), sub: rm.mll !== null ? `of ${usd(rm.mll)} before the account fails` : '' });
   const nS = X && Array.isArray(X.n) ? X.n : null;
@@ -202,13 +202,13 @@ function poseidonBrain(src, nowS) {
     { k: 4, key: 'decide', label: 'Take / skip', rule: 'take only an absorbed push', value: lb.length ? `${taken.length} taken, ${lb.length - taken.length} skipped` : '', state: taken.length ? 'pass' : lb.length ? 'fail' : 'wait' },
     { k: 5, key: 'trade', label: 'Paper trade', rule: 'PAPER: never an account', value: O && num(O.R) !== null ? `${num(O.R) >= 0 ? '+' : ''}${num(O.R).toFixed(2)}R today` : '', state: O && O.o ? 'now' : O && num(O.n) ? 'pass' : 'wait' },
   ];
-  if (!O) notes.push('POSEIDON\'s paper bot posted nothing for today (the "ofp" block: no paper day yet, or the recorder is off).');
+  if (!O) notes.push('The order flow paper bot sent nothing for today: no paper day yet, or its recorder is off.');
   return { has: !!(O || bf), on: null, armed: false, mode: 'PAPER', stage: O ? str(O.ln, 160) : '',
     flow, now: { line: O && O.ln ? str(O.ln, 200) : (bf && bf.next && bf.next.waiting_for) ? str(bf.next.waiting_for, 200) : 'Nothing reported.', detail: [] },
     levels: lv.map((x) => ({ name: str(x[0], 12), px: num(x[1]), dist: null, side: '', text: READ[x[2]] || '' })),
     thoughts: [...thoughtsOf(L, 'of'), ...(bf ? arr(bf.think).map((t) => ({ hm: '', text: str(t, 200), tone: 'calm' })) : [])],
     skipped: lb.filter((x) => x[1] !== 'take').map((x) => ({ hm: str(x[0], 5), side: '', status: str(x[1], 10), why: x[1] === 'skip' ? 'the push was not absorbed' : str(x[1], 40) })),
-    skippedN: lb.length ? `${lb.length} LIT-level reads today` : '', risk: [{ k: 'Money', v: 'PAPER', sub: 'POSEIDON learns on paper; no account' }, ...(O && num(O.n) !== null ? [{ k: 'Paper trades', v: String(O.n), sub: O.o ? 'one open' : '' }] : [])],
+    skippedN: lb.length ? `${lb.length} LIT-level reads today` : '', risk: [{ k: 'Money', v: 'PAPER', sub: 'learns on paper, no account' }, ...(O && num(O.n) !== null ? [{ k: 'Paper trades', v: String(O.n), sub: O.o ? 'one open' : '' }] : [])],
     health: healthOf(L, nowS, 'of', []), notes };
 }
 

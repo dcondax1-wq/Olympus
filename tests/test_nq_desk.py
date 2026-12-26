@@ -241,7 +241,7 @@ def test_core():
     check("d. quality on a fresh feed: report 4 min (ok), heartbeat 2 min (ok), last alert 30 min ago from the PC's reporter.na",
           q["report"][1] == "ok" and q["report"][2] == "updated 4 min ago" and q["beat"][1] == "ok" and q["alert"][1] == "ok" and q["alert"][2].startswith("30 min ago"), o["q"])
     check("d. twins: 1 match, 1 differ (live STOP vs twin TARGET), 1 no twin -> red; the worst level wins",
-          q["twin"][2] == "1 match · 1 differ · 1 no twin yet" and q["twin"][1] == "bad" and o["qlevel"] == "bad", (q["twin"], o["qlevel"]))
+          q["twin"][2] == "1 match · 1 differ · 1 no replay yet" and q["twin"][1] == "bad" and o["qlevel"] == "bad", (q["twin"], o["qlevel"]))
     check("d. the edge check's data: LIT to Nov 19, ATLAS to Oct 16 (35 days) -> red, and it says ATLAS's PF is old; no edge.json -> no row",
           o["qe"]["value"] == "LIT to 2026-11-19 · ATLAS to 2026-10-16" and o["qe"]["level"] == "bad" and "35 days ago" in o["qe"]["note"]
           and "edge" not in q, o["qe"])
@@ -275,7 +275,7 @@ def test_core():
     check("d. a 2-hour-old report: report red (over 1 h, age.js), a 2-hour-old heartbeat red (the bot beats every 5 min); without reporter.na the last alert is the "
           "newest trade event (ATLAS's entry 25 min ago); no news file -> amber",
           q2["report"][1] == "bad" and q2["beat"][1] == "bad" and q2["alert"][1] == "ok" and q2["alert"][2].startswith("25 min ago") and q2["news"][1] == "warn"
-          and q2["twin"][2] == "no LIVE trade in trades.json", o["q2"])
+          and q2["twin"][2] == "no live trade on file", o["q2"])
     R = o["real"]
     check("c. the real open trade (ATLAS short 1 MNQ @ 26,380.75, 03:45 ET): from the chart post the stop as it is NOW (26,379.50) says 'moved to break-even' "
           "(+$2.50 locked), target 26,122.75 (+$516), open $ at the last bar 26,283.75 = +$194, 85 min in trade; the lean card says it is in this SHORT",

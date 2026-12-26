@@ -172,7 +172,7 @@
     const s = fold(col, 'Same trade, many accounts', X.signals ? X.shared + ' of ' + X.signals + ' signals went to 2 or more accounts' : 'How often accounts win and lose together');
     s.appendChild(el('p', 'note', 'Every account trades NQ (MNQ micros) and one signal is often copied to several accounts: a bad day hits them together.'));
     const t = el('div', 'tiles');
-    U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'NinjaTrader rows not in the post');
+    U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'the PC did not send NinjaTrader's positions');
     U.tile(t, 'Shared signals', X.signals ? X.shared + ' of ' + X.signals : '-', '', X.maxAccts ? 'up to ' + X.maxAccts + ' accounts at once' : '');
     s.appendChild(t);
     if (X.worst) s.appendChild(el('p', 'note', 'Worst shared signal: ' + H.dayText(H.etDate(X.worst.t), true) + ' ' + X.worst.side.toLowerCase() + ' on ' + X.worst.n + ' accounts, ' + H.usd(X.worst.usd, true) + ' together (sim).'));

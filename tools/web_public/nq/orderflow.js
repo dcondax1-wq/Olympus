@@ -123,7 +123,7 @@ export function model({ room, lite, nowS }) {
 
 // day-ofstrat 2026-12-07: the ORDER-FLOW STRATEGY TEST the PC runs on its own tick year (engine/of_cands.tiny, status core
 // "ods" -> "c": TRIDENT + the 3 pre-registered of2 candidates; [verdict P/F/W, trades, PF, net $, halves '+-.', pick]). Pure.
-export const OFC_ROWS = [['S', 'TRIDENT: sweep + delta flip (the strategy)', 'at $250 a trade'], ['DF', 'Delta flip after a sweep', 'per micro'],
+export const OFC_ROWS = [['S', 'Sweep + delta flip (the strategy)', 'at $250 a trade'], ['DF', 'Delta flip after a sweep', 'per micro'],
   ['LF', 'Large-lot fade', 'per micro'], ['HC', 'First-hour CVD (must beat price alone)', 'per micro']];
 const halfWord = (ch) => (ch === '+' ? 'up' : ch === '-' ? 'down' : 'too few');
 // day-ofcont 2026-12-09: the 6 order-flow CONTINUATION rules (engine/of_cont_night.tiny, status core "ods" -> "k"), each one string
@@ -143,7 +143,7 @@ export function ofcModel(L, nowS) {
   const c = ods && ods.c && typeof ods.c === 'object' ? ods.c : (k || null);
   if (!c) {
     return { pending: true, big: 'No result on the site yet', chip: 'no result yet', level: 'warn', rows: [],
-      note: 'TRIDENT (the order-flow strategy), 3 order-flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks; the verdict shows here once it posts one. Paper only.' };
+      note: 'The order flow strategy, 3 order flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks; the verdict shows here once it posts one. Paper only.' };
   }
   const p = Array.isArray(c.p) && c.p.length === 2 && num(c.p[0]) !== null && num(c.p[1]) !== null ? c.p : null;
   const rows = [];

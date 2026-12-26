@@ -24,9 +24,13 @@ for (const [name, re] of [
   ['no file path as a source on the MFFU, payouts, call and plan pages', /Source: docs\/|\(docs\/ACCOUNT_RULES\.md\)\.<|dates: docs\/COLD|DESIGN_paper\.md\)\. <|Rebuilt by /],
   ['no retired "NQ Galaxy" area name', /nq: 'NQ Galaxy'/],
   ['paper Kalshi bets are not called real-money', /Real-money legs/],
+  ['no status-block code names in the order flow words', /status block "ck\.og"|the "ofp" block|TRIDENT/],
+  ['missing PC numbers read "the PC has not sent", not "in the feed" / "this post"', /glance this post|clock data in the feed|payout data in the feed|rows not in the post|thought lines in this post/],
+  ['no "ZEUS from your PC link"', /Board or ZEUS|the ZEUS card reads/],
   ['no "gold" beacon where the beacon is blue', /gold an open one/],
 ]) ok(name, !find(re).length, find(re));
 ok('news names: Fed, not FOMC, on the trading model, the planner, the news strip and the event clock', ['renaissance/ren-live.js', 'renaissance/plancal.js', 'nq/newsstrip.js', 'renaissance/hubs/s_calendar.js'].every((f) => /FOMC\\b\/, ["']Fed/.test(read(f))));
+ok('the news page never says "in the repo" and writes a loss as -$3, not $-3', !/in the repo|repo calendar|\$[+-]\d/.test(read('nq/hubs/news.json')), read('nq/hubs/news.json').match(/in the repo|repo calendar|\$[+-]\d/));
 
 /* the strategy-health note, in words */
 const sc = read('nq/stratcard.js'), plain = new Function(sc.slice(sc.indexOf('function plain'), sc.indexOf('function draw')) + '; return plain;')();

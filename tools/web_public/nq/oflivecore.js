@@ -115,8 +115,8 @@
       pf: P.pf != null ? P.pf : null, pfText: P.reported ? (pfBar ? pfBar.text : '-') : 'not reported', pfTone: pfBar ? pfBar.tone : 'grey',
       net: P.net, netText: P.reported ? P.netText : 'not reported', status: P.status, statusWord: P.statusWord, today: today,
       run: og ? (num(og.run) === 1 ? 'runner alive' : 'runner not seen') : null, left: (P.left || []).slice(0, 2),
-      line: P.reported ? 'POSEIDON Sim lane: ' + P.f + ' of ' + P.need + ' trades, PF ' + (pfBar ? pfBar.text : '-') + ', ' + P.netText + ' (Sim money).'
-        : 'The PC has not sent POSEIDON\'s Sim lane numbers yet (status block "ck.og").' };
+      line: P.reported ? 'Sim practice: ' + P.f + ' of ' + P.need + ' trades, PF ' + (pfBar ? pfBar.text : '-') + ', ' + P.netText + ' (Sim money).'
+        : 'The PC has not sent the Sim practice numbers yet.' };
   }
 
   // ------------------------------------------------------------------------------------------------ chart geometry (pure)

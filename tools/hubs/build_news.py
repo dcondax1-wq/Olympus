@@ -467,17 +467,17 @@ def build(asof=None) -> dict:
             e15, e60 = band(s, 15, atr_now), band(s, 60, atr_now)
             c = s["cont"]
             v = f"15 min: half the time it runs {e15[0]:.0f}+ pts, 4 in 5 under {e15[1]:.0f}; 60 min: {e60[0]:.0f} / {e60[1]:.0f} pts"
-            why = (f"{s['n']} past releases. 60-min run p50 {_pts(e60[0])}, p80 {_pts(e60[1])}. First 5-min move continued "
+            why = (f"{s['n']} past releases. In the first hour half ran less than {_pts(e60[0])} and 4 in 5 less than {_pts(e60[1])}. First 5-min move continued "
                    f"{c['continues']:.0f}% / faded {c['fades']:.0f}% by 60 min; settles in ~{s['settle_med']:.0f} min; both sides "
                    f"of the pre-news 30-min range taken {s['sweep2']:.0f}%; day range {s['day_x_med']:.2f}x ATR. Direction: not "
                    f"forecast (no surprise data).")
         else:
-            v = "no reaction history in the repo"
-            why = ("Fewer than 8 past dated releases of this kind in the repo calendar, so no band is stated; treat it as "
-                   "a live-risk minute and do not assume a size.")
+            v = "not enough past releases to say"
+            why = ("Fewer than 8 past releases of this kind on file, so no usual size is given. Expect a jump, but do not "
+                   "assume how big.")
         today.append({"k": lbl, "v": v, "why": why})
     if not today:
-        today.append({"k": "Next 5 trading days", "v": "no scheduled US release in the repo calendar", "why": "data/news/events.csv + data/econ_calendar.json + DOL/ISM rules"})
+        today.append({"k": "Next 5 trading days", "v": "no scheduled US release", "why": "From the official US release calendar"})
     today.append({"k": "Bot news window", "v": "LIT and ATLAS: none (they trade through releases)", "why": bot_window()})
 
     # ---- stats
@@ -522,8 +522,8 @@ def build(asof=None) -> dict:
     hi_days = {e["date"]: e["kind"] for e in ev if e["kind"] in HIGH}
     for t in trade_split(hi_days):
         stats.append({"k": f"{t['bot']} backtest on {t['set']} (since {t['from']}, costs in)",
-                      "v": f"win {t['win']:.0f}%, {t['avg_r']:+.2f}R, ${t['usd_per_trade']:+,.0f}/trade, PF {t['pf']}", "n": t["n"]})
-    stats.append({"k": "Surprise (actual vs consensus)", "v": "not in the repo: reaction size only, no direction call",
+                      "v": f"win {t['win']:.0f}%, {t['avg_r']:+.2f}R, {'-' if t['usd_per_trade'] < 0 else '+'}${abs(t['usd_per_trade']):,.0f}/trade, PF {t['pf']}", "n": t["n"]})
+    stats.append({"k": "Surprise (actual vs consensus)", "v": "no free history of it: size of the move only, no direction call",
                   "n": 0})
 
     s60, s15 = sc[60], sc[15]
@@ -549,13 +549,13 @@ def build(asof=None) -> dict:
                         f"4 times in 5 NQ runs less than {e60:.0f} pts (${e60 * MNQ_PV:,.0f} per MNQ) within the hour; size it, "
                         f"don't guess its direction.")
         else:
-            headline = f"Next up: {LABEL.get(k, k)} {first['date']} {first['time']} ET - no reaction history for it in the repo."
+            headline = f"Next up: {LABEL.get(k, k)} {first['date']} {first['time']} ET - not enough past releases to say how NQ reacts."
     else:
-        headline = "No scheduled US release in the next 5 trading days of the repo calendar."
+        headline = "No scheduled US release in the next 5 trading days."
     hub = {"id": "news", "title": "News reactions", "asof": now.strftime("%Y-%m-%dT%H:%M ET"), "headline": headline,
            "today": today, "stats": stats, "score": score,
            "src": SRC,
-           "method": ("Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); "
+           "method": ("Event study on NQ 1m/5m futures bars at every dated US release on the calendar (Oct 2021 ->); "
                       "bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14)."),
            "atr14": _r(atr_now), "kinds": {k: per[k] for k in kinds}, "baseline": bstat,
            "next": [{"date": e["date"], "time": e["time"], "kind": e["kind"], "also": e["also"], "src": e["src"]} for e in upcoming],
@@ -567,7 +567,7 @@ def build(asof=None) -> dict:
            "data_gaps": ["no actual-vs-consensus history (no paid feed): direction is not forecast",
                          "CPI / NFP / PPI dated from Sep 2023; FOMC from Oct 2021 (5m bars start there)",
                          "jobless claims and ISM dates are rule-derived, not official",
-                         "retail sales / GDP / PCE / JOLTS / Powell speeches: too few dated past releases in the repo"]}
+                         "retail sales / GDP / PCE / JOLTS / Powell speeches: too few dated past releases on file"]}
     bk = {}
     for k in kinds:
         r = [x for x in wf[60] if x["kind"] == k]

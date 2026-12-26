@@ -7,7 +7,7 @@ import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=13';
 import * as B from './nqbars.js?v=b4';
 import * as L from './livecore.js?v=6';
-import { pauseFrom } from '../renaissance/bots-path.js?v=1';
+import { pauseFrom } from '../renaissance/bots-path.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, off: [], feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };

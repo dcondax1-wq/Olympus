@@ -352,7 +352,7 @@ export function quality(home, file, news, nowS, edge, chart) {
   }
   rows.push({ k: 'alert', label: 'Last trade alert', value: alertT ? `${ageText(nowS - alertT)} (${hmET(alertT)})` : 'none in the last report', level: alertT ? 'ok' : 'warn', note: how });
   const tw = twinCheck(file);
-  rows.push({ k: 'twin', label: 'PC vs backtest twin', value: tw.n ? `${tw.match} match · ${tw.miss} differ · ${tw.none} no twin yet` : 'no LIVE trade in trades.json',
+  rows.push({ k: 'twin', label: 'PC vs replay of the rules', value: tw.n ? `${tw.match} match · ${tw.miss} differ · ${tw.none} no replay yet` : 'no live trade on file',
     level: tw.miss ? 'bad' : tw.n && tw.match ? 'ok' : 'warn', note: tw.bad[0] || 'same side and same exit as the replay = the bot does what the backtest does', bad: tw.bad });
   const news0 = isObj(news) && news.to ? news.to : null;
   rows.push({ k: 'news', label: 'News calendar', value: news0 ? `covers to ${news0}` : 'missing', level: news0 && news0 >= etParts(nowS).day ? 'ok' : 'warn', note: "the bot's high-impact US list" });
