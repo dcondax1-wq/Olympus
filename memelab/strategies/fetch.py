@@ -32,10 +32,10 @@ KR = "https://api.kraken.com/0/public/OHLC?pair=%s&interval=1440"
 EXTRA = {
     "binance": {"1000SATS": "ordinals meme, not on the list any more", "BROCCOLI714": "named after a dog, Feb 2025", "PNUT": "delisted here 2026-12-16, so its price no longer matches"},
     "coinbase": {"MOG": "trading stopped 2026-12-19; longer history here than on Kraken"},
-    "kraken": {"APU": "last trade Oct 2026", "NOBODY": "last trade Oct 2026", "SUNDOG": "last trade early Dec 2026", "SBR": "last trade Sep 2026", "M": "last trade Sep 2026",
+    "kraken": {"APU": "last trade Oct 2026", "NOBODY": "last trade Oct 2026", "SUNDOG": "last trade early Dec 2026", "M": "last trade Sep 2026",
                "JAILSTOOL": "Barstool joke coin, not on the list any more", "HPOS10I": "joke coin, other ticker on the list", "BABYSHARK": "meme, not on the list"},
 }
-WRONG = {"SC": "this pair is Siacoin (listed 2020), only the price was close to Shark Cat", "BABY": "this pair is Babylon (listed Apr 2025), only the price was close to a cat coin"}
+WRONG = {"SBR": "Kraken's SBR is Saber, an exchange token (price matched to CoinGecko's saber on two dates), not the Strategic Bitcoin Reserve meme", "SC": "this pair is Siacoin (listed 2020), only the price was close to Shark Cat", "BABY": "this pair is Babylon (listed Apr 2025), only the price was close to a cat coin"}
 
 
 def get(url, tries=5):

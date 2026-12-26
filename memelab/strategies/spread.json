@@ -1,0 +1,147 @@
+{
+ "at": "2026-12-26T23:16:14Z",
+ "n": 34,
+ "too_thin": 0,
+ "middle": 2.14,
+ "low": 0.13,
+ "high": 13.62,
+ "charged": 0.2,
+ "rows": [
+  {
+   "coin": "BERT",
+   "cost": 5.56
+  },
+  {
+   "coin": "BILLY",
+   "cost": 0.89
+  },
+  {
+   "coin": "BODEN",
+   "cost": 3.76
+  },
+  {
+   "coin": "CHILLHOUSE",
+   "cost": 7.35
+  },
+  {
+   "coin": "COQ",
+   "cost": 2.83
+  },
+  {
+   "coin": "DOG",
+   "cost": 0.69
+  },
+  {
+   "coin": "FWOG",
+   "cost": 4.01
+  },
+  {
+   "coin": "GIB",
+   "cost": 1.25
+  },
+  {
+   "coin": "GOAT",
+   "cost": 1.12
+  },
+  {
+   "coin": "GRIFFAIN",
+   "cost": 0.27
+  },
+  {
+   "coin": "LAPTOP",
+   "cost": 0.62
+  },
+  {
+   "coin": "LION",
+   "cost": 13.62
+  },
+  {
+   "coin": "LOFI",
+   "cost": 0.8
+  },
+  {
+   "coin": "MELANIA",
+   "cost": 0.17
+  },
+  {
+   "coin": "MEW",
+   "cost": 0.13
+  },
+  {
+   "coin": "MIM",
+   "cost": 3.56
+  },
+  {
+   "coin": "NPC",
+   "cost": 0.27
+  },
+  {
+   "coin": "PEP",
+   "cost": 2.19
+  },
+  {
+   "coin": "PEPECOIN",
+   "cost": 2.7
+  },
+  {
+   "coin": "PONKE",
+   "cost": 2.19
+  },
+  {
+   "coin": "PUPS",
+   "cost": 8.57
+  },
+  {
+   "coin": "REKT",
+   "cost": 0.2
+  },
+  {
+   "coin": "SAMO",
+   "cost": 2.92
+  },
+  {
+   "coin": "SIGMA",
+   "cost": 10.81
+  },
+  {
+   "coin": "SNEK",
+   "cost": 2.09
+  },
+  {
+   "coin": "UFD",
+   "cost": 5.27
+  },
+  {
+   "coin": "USDUC",
+   "cost": 0.83
+  },
+  {
+   "coin": "VINE",
+   "cost": 1.59
+  },
+  {
+   "coin": "WAR",
+   "cost": 5.41
+  },
+  {
+   "coin": "WOJAK",
+   "cost": 0.84
+  },
+  {
+   "coin": "ZEREBRO",
+   "cost": 0.14
+  },
+  {
+   "coin": "JAILSTOOL",
+   "cost": 8.3
+  },
+  {
+   "coin": "HPOS10I",
+   "cost": 1.34
+  },
+  {
+   "coin": "BABYSHARK",
+   "cost": 7.76
+  }
+ ]
+}
