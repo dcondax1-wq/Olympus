@@ -5,7 +5,7 @@ lanes use the nicknames the public `trades.json` already uses (z50k = Zlarior 50
 funded, rapid25 / rapid2 = the Rapids, paper = the cloud's paper twin, journal = LIT replay).
 
 Re-run: `python -X utf8 research/discretion/d-review/review.py` then `leaks.py` (2 s). Files: `trades_labeled.csv` (158 rows,
-one per trade), `review.json` (same, all fields), `leaks.json` (every number below).
+one per trade) and `review.json` (same, all fields): real fills, so both stay on the machine that runs it (.gitignore), `leaks.json` (every number below).
 
 ## What was reviewed
 

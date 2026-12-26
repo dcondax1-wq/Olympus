@@ -521,3 +521,7 @@ research/aegis/litbase/nt_NQNT/
 research/aegis/litbase/nt_NQNT_tol1/
 
 kalshilab/.store/
+
+# real fills (exact entries, exits, $): made again by research/discretion/d-review/review.py, never in the public repo
+research/discretion/d-review/trades_labeled.csv
+research/discretion/d-review/review.json
