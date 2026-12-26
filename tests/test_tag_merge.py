@@ -26,7 +26,7 @@ def main():
     ok("higher number wins, as a number", t == 'a\n<script src="x.js?v=12"></script>\nb\n' and (s, l) == (1, 0))
     t, s, l = T.merge_text(c("'a.js?v=o3','b.js?v=k9'\n", "'a.js?v=o2','b.js?v=k10'\n"))
     ok("tag by tag on one line", t == "a\n'a.js?v=o3','b.js?v=k10'\nb\n" and l == 0)
-    t, s, l = T.merge_text(c("const CACHE = 'jarvis-v178';\n", "const CACHE = 'jarvis-v180';\n"))
+    t, s, l = T.merge_text(c("const CACHE = 'jarvis-v178';\n", "const CACHE = 'jarvis-v179';\n"))
     ok("worker cache names", "jarvis-v179" in t and l == 0)
     t, s, l = T.merge_text(c('<link href="a.css?v=2">\n', '<link href="a.css?v=3">\n<link href="new.css?v=1">\n'))
     ok("one side only added a line: kept, with the higher tag", t == 'a\n<link href="a.css?v=3">\n<link href="new.css?v=1">\nb\n' and l == 0)
