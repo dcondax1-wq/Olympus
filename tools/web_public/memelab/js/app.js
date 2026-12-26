@@ -2,7 +2,7 @@
 import { field } from './field.js?v=1';
 import { score } from './score.js?v=1';
 
-const FILES = ['money', 'field', 'check', 'tests', 'paper', 'house', 'sources'], D = {};
+const FILES = ['money', 'field', 'check', 'tests', 'attention', 'paper', 'house', 'sources'], D = {};
 const NAV = [['money', 'Money'], ['field', 'Coins'], ['check', 'Checker'], ['rules', 'Rules'], ['paper', 'Paper'], ['plan', 'Plan']];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = q => document.querySelector(q);
@@ -32,10 +32,10 @@ function answer() {
   const dayRow = k => k && k.rows.find(r => r.after_s === 86400), born = on(m) ? m.kinds.filter(k => k.births && dayRow(k) && k.id !== 'graduated') : [];
   const med = born.map(k => dayRow(k).median), lo = Math.min(...med), hi = Math.max(...med), back = usd(lo) === usd(hi) ? usd(lo) : usd(lo) + ' to ' + usd(hi);
   const rules = s === null ? null : (s ? of(s, t.tested) : 'None of the ' + t.tested) + ' tested rules survived';
-  const coins = born.length ? usd(m.usd) + ' in brand-new coins became ' + back : null;
-  const line = rules && coins ? rules + ', and ' + coins + '.' : rules ? rules + '.' : coins ? coins + '.' : 'The results are not connected yet.';
+  const coins = born.length ? 'the middle ' + usd(m.usd) + ' in a brand-new coin became ' + back + ' in a day' : null;
+  const line = rules && coins ? rules + ', and ' + coins + '.' : rules ? rules + '.' : coins ? coins.replace(/^t/, 'T') + '.' : 'The results are not connected yet.';
   const btc = on(m) && m.bitcoin['86400'];
-  const more = born.length > 0 && 'That is the middle coin a day later, with costs.' + born.map(k => { const r = dayRow(k); return r.mean > m.usd ? ' ' + k.name + '\'s average looks like ' + usd(r.mean) + ', but a few rare coins made nearly all of it: without the best 5% it is ' + usd(r.no_best_5pct) + '.' : ' The average on ' + k.name + ' was ' + usd(r.mean) + '.'; }).join('') + (btc ? ' Bitcoin kept ' + usd(btc.mean) + ' over the same days.' : '');
+  const more = born.length > 0 && 'The typical buyer loses' + (btc && isN(btc.median) ? '. The middle ' + usd(m.usd) + ' in bitcoin was ' + usd(btc.median) + ' over the same day' : '') + '.' + born.map(k => { const r = dayRow(k); return r.mean > m.usd ? ' ' + k.name + '\'s average looks like ' + usd(r.mean) + ', but a few rare coins made nearly all of it: without the best 5% it is ' + usd(r.no_best_5pct) + '. Not proven, sell taxes not counted.' : ' The average on ' + k.name + ' was ' + usd(r.mean) + (btc ? ', against ' + usd(btc.mean) + ' for bitcoin' : '') + '.'; }).join('');
   box.append(h('div', 'h-t', h('h2', '', line), more && h('p', '', more)));
   const b = born[0] && dayRow(born[0]);
   if (b) {
@@ -61,13 +61,14 @@ function kindRow(k, m) {
     h('div', 'k-n', h('p', '', h('b', r.median < m.usd ? 'dn' : 'up', usd(r.median)), h('span', '', 'middle coin')), h('p', '', h('b', 'soft', usd(r.mean)), h('span', '', 'average')))), h('div', 'k-r', strip(r.steps, r.n),
     h('p', 'k-f', h('b', '', of(r.zero, r.n) + ' went to zero.'), ' ' + int(r.ahead) + ' came out ahead. The average is somewhere from ' + usd(r.range[0]) + ' to ' + usd(r.range[1]) + ' (95% range).' +
       (r.unknown ? ' ' + int(r.unknown) + ' more could not be looked at.' : ''))));
-  if (r.mean > m.usd) li.lastChild.append(h('p', 'warn', h('b', '', 'Not proven.'), ' The average looks like a plus, but the middle coin lost. Take away the best 5% of coins and it is ' + usd(r.no_best_5pct) + '. Nobody can pick those few in advance.' +
+  if (r.mean > m.usd) li.lastChild.append(h('p', 'warn', h('b', '', 'Not proven, sell taxes not counted.'), ' The average looks like a plus, but the middle coin lost. Take away the best 5% of coins and it is ' + usd(r.no_best_5pct) + '. Nobody can pick those few in advance.' +
     (isN(r.median_kind) && usd(r.median_kind) !== usd(r.median) ? ' Counted the kinder way, the middle coin kept ' + usd(r.median_kind) + ': still a loss.' : '')));
   return li;
 }
 function listed(l) {
-  const li = h('li', '', h('div', 'k-l', h('div', 'k-h', h('h3', '', int(l.n) + ' listed memes'), h('small', '', 'Bought when an exchange listed them, held to today. All still trade, so the truth is worse')),
-    h('div', 'k-n', h('p', '', h('b', 'dn', usd(l.median)), h('span', '', 'middle coin')), h('p', '', h('b', 'soft', usd(l.mean)), h('span', '', 'average')), h('p', '', h('b', 'btc', usd(l.btc)), h('span', '', 'bitcoin, same days')))));
+  const mo = Math.round(l.days / 30.4);
+  const li = h('li', '', h('div', 'k-l', h('div', 'k-h', h('h3', '', int(l.n) + ' listed memes'), h('small', '', 'Bought on their second day on the exchange, held to ' + when(l.held_to) + '. The middle one: ' + mo + ' months, bought ' + when(l.bought[1]) + '. All still trade, so the truth is worse.')),
+    h('dl', 'versus', h('div', 'vh', h('span', '', ''), h('span', '', 'middle'), h('span', '', 'average')), ...[['The coins', l.median, l.mean, 'dn'], ['Bitcoin, same days', l.btc_median, l.btc, 'up']].map(([w, x, y, c]) => h('div', '', h('dt', '', w), h('dd', c, usd(x)), h('dd', c, usd(y)))))));
   const max = Math.max(...l.rows.flatMap(r => [r[0], r[1]])), c = h('div', 'pairs'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Each coin next to bitcoin over the same days. ' + of(l.beat_btc, l.n) + ' beat bitcoin.');
   for (const r of l.rows.slice().sort((a, b) => b[1] - a[1])) { const p = h('span', ''), a = h('i', 'b'), z = h('i', 'c'); a.style.height = r[1] / max * 100 + '%'; z.style.height = Math.max(1.5, r[0] / max * 100) + '%'; p.append(a, z); c.append(p); }
   li.append(h('div', 'k-r', c, h('p', 'key', h('span', '', h('i', 'c'), 'the coin'), h('span', '', h('i', 'b'), 'bitcoin, same days')),
@@ -82,7 +83,7 @@ function moneySec() {
   const key = h('p', 'key', [['s0', 'nothing back'], ['s2', 'a loss'], ['s5', 'a gain']].map(([c, w]) => h('span', '', h('i', c), w)));
   fill();
   return sec('money', 'What ' + usd(m.usd) + ' became', 'Recorded prices, simulated buys, costs in. Dead coins stay in the count.', m.kinds.length ? seg : null, m.kinds.length ? key : null, list,
-    fold('How this was counted', h('ul', 'plain', m.pass_mark && h('li', '', m.pass_mark + ' It passed ' + (m.passes ? int(m.passes) + ' times.' : 'nowhere.')), m.kinds.map(k => k.bias && h('li', '', h('b', '', k.name + '. '), k.bias)),
+    fold('How this was counted', h('ul', 'plain', m.listed && m.listed.note && h('li', '', h('b', '', 'Listed memes. '), m.listed.note + '.'), m.pass_mark && h('li', '', m.pass_mark + ' It passed ' + (m.passes ? int(m.passes) + ' times.' : 'nowhere.')), m.kinds.map(k => k.bias && h('li', '', h('b', '', k.name + '. '), k.bias)),
       m.kinds.filter(k => k.one_maker).map(k => h('li', '', of(k.one_maker.births, k.one_maker.of) + ' births on ' + k.name + ' came from one robot whose pool money is not real. They are left out here.')), (m.not_known || []).map(x => h('li', '', x)))),
     (m.others || []).length ? fold('What others counted', h('ul', 'plain', m.others.map(o => h('li', '', h('b', '', o.who + ' (' + o.published + '): '), o.says + ' Counted: ' + o.counted + '.')))) : null);
 }
@@ -159,9 +160,15 @@ function checkSec() {
   }
   const main = R.rules.filter(r => r.fact in R.doubt), rest = R.rules.filter(r => !(r.fact in R.doubt)), res = k.result, p = [];
   const rate = (w, x) => x && x.n ? [w, h('span', '', of(x.died, x.n) + ' died, ' + pct(x.rate), x.range95 ? h('small', '', '95% range ' + pct(x.range95[0]) + ' to ' + pct(x.range95[1])) : null)] : null;
-  const rows = res ? [rate('Flagged coins', res.flagged), rate('No flag', res.unflagged), rate('All coins', res.all)].filter(Boolean) : [];
-  p.push(h('h3', '', 'Does the score work?'), h('p', '', h('b', res && res.passed ? 'up' : 'warnT', res && res.passed ? 'It passed its first test.' : rows.length ? 'Not proven.' : 'Not proven yet.'), ' ' + ((res && res.verdict) || 'No test result is connected.')));
-  if (rows.length) p.push(kv(rows), h('p', 'quiet', 'Died means dead or down 90% within the hour after we met the coin.')); if (res && res.sample) p.push(h('p', 'quiet', res.sample));
+  const table3 = x => kv([rate('Flagged coins', x.flagged), rate('Not flagged', x.unflagged), rate('All coins', x.all)]);
+  p.push(h('h3', '', 'Does the score work?'));
+  if (!res) p.push(h('p', '', h('b', 'warnT', 'Not proven yet.'), ' No test result is connected.'));
+  else {
+    const e = res.early, main1 = res.n > 0, x = main1 ? { ...res } : e, top = x && x.bands && x.bands.length > 1 ? x.bands.slice(-2) : null, odd = top && top[1].n && top[0].n && top[1].rate < top[0].rate;
+    p.push(h('p', '', h('b', res.passed ? 'up' : 'warnT', res.passed ? 'It passed its main test.' : x ? 'Weak, not proven.' : 'Not proven yet.'), ' ' + (main1 ? res.verdict || '' : 'The main test, one hour after we met each coin, is still open.')));
+    if (x) p.push(h('p', '', (main1 ? 'After one hour' : 'After ' + int(x.minutes) + ' minutes') + ', dead or down 90%:'), table3(x), h('p', '', [isN(x.rank) ? 'As a ranking it scores ' + x.rank.toFixed(2) + ', where a coin toss scores 0.5.' : '', odd ? 'The highest band (' + top[1].from + ' and up) died less often than the one below it: ' + pct(top[1].rate) + ' against ' + pct(top[0].rate) + '.' : ''].filter(Boolean).join(' ')));
+    if (res.sample) p.push(h('p', 'quiet', res.sample));
+  }
   sum();
   const reset = h('button', 'ghost', 'Start over'); reset.type = 'button'; reset.onclick = () => { for (const x in facts) delete facts[x]; for (const s of box.querySelectorAll('select')) s.value = ''; for (const b of box.querySelectorAll('.yn button')) b.setAttribute('aria-pressed', b.dataset.v === 'null'); sum(); };
   const box = h('div', 'ck', h('div', 'ck-q', bar, main.map(q), fold(rest.length + ' more checks', rest.map(q))), h('div', 'ck-a', h('h3', '', 'What adds to the score'), why, reset, h('div', 'proof', ...p)));
@@ -176,24 +183,34 @@ function rulesSec() {
     const line = h('span', 'db'), a = h('i', 'was'), b = h('i', 'is ' + (r.newer > 0 ? 'pos' : 'neg')), w = h('em', ''), l = Math.min(r.older, r.newer), g = Math.max(r.older, r.newer);
     a.style.left = at(r.older); b.style.left = at(r.newer); w.style.left = at(l); w.style.width = (g - l) / max * 48 + '%'; line.append(w, a, b); line.setAttribute('aria-hidden', 'true');
     const verdict = r.killed === 'killed' ? 'Killed' : r.verdict === 'LOSES' ? 'Loses' : r.verdict === 'NOT PROVEN' ? 'Not proven' : 'Passed';
-    ul.append(h('details', 'rule', h('summary', '', h('b', '', r.name), h('span', 'vd', verdict), line), h('div', 'fb', h('p', '', r.plain), kv([['Per ' + usd(t.usd) + ' buy, after costs', usd(r.net, true)], ['Middle buy', usd(r.median, true)], ['Older half, then newer half', usd(r.older, true) + ', then ' + usd(r.newer, true)], ['Without its best 5% of buys', usd(r.no_best_5pct, true)], ['Bitcoin on the same days', usd(r.btc, true)], ['Buys, separate weeks', int(r.n) + ', ' + int(r.weeks)], isN(r.luck) && ['Chance that pure luck looks this good', pct(r.luck)]]),
+    ul.append(h('details', 'rule', h('summary', '', h('b', '', r.name), h('span', 'vd', verdict), line), h('div', 'fb', h('p', '', r.plain), kv([['Average per ' + usd(t.usd) + ' buy, after costs', usd(r.net, true)], ['Bitcoin\'s average, same days', usd(r.btc, true)], ['Middle buy', usd(r.median, true)], ['Older half, then newer half', usd(r.older, true) + ', then ' + usd(r.newer, true)], ['Without its best 5% of buys', usd(r.no_best_5pct, true)], ['Buys, separate weeks', int(r.n) + ', ' + int(r.weeks)], isN(r.luck) && ['Chance that pure luck looks this good', pct(r.luck)]]),
       r.by.length ? [h('h4', '', 'What the red team found'), h('p', 'quiet', 'It cuts the years at its own date, so its two halves differ from the ones above.'), h('ul', 'plain', r.by.map(x => h('li', '', x)))] : null)));
   }
-  const say = (s ? of(s, t.tested) + ' passed every mark.' : 'None of ' + t.tested + ' passed every mark.') + (t.made_money ? ' ' + int(t.made_money) + ' show a plus in total, and none can be told from luck.' : '') + (t.red_team ? ' The red team killed ' + of(t.killed, t.tested) + '.' : '');
-  return sec('rules', 'The rules we tested', say, h('details', 'fold open12', h('summary', '', 'All ' + t.tested + ' rules and what killed each'),
+  const say = (s ? of(s, t.tested) + ' passed every mark.' : 'None of ' + t.tested + ' passed every mark.') + (t.made_money ? ' ' + int(t.made_money) + ' show a plus in total, but none of the ' + t.tested + ' can be told from luck.' : ' None can be told from luck.') + (t.red_team ? ' The red team killed ' + of(t.killed, t.tested) + '.' : '');
+  return sec('rules', 'The rules we tested', say, h('p', 'quiet', 'Real spreads on small coins are wider than the model charged, so these rules look a little too good.'), h('details', 'fold open12', h('summary', '', 'All ' + t.tested + ' rules and what killed each'),
     h('div', 'fb', h('p', 'key', h('span', '', h('i', 'was'), 'older half'), h('span', '', h('i', 'is neg'), 'newer half'), h('span', '', 'left of the line = a loss per ' + usd(t.usd) + ' buy')), ul)),
     fold('The marks a rule had to pass', h('ul', 'plain', t.marks.map(x => h('li', '', x))), h('p', 'quiet', int(t.coins) + ' coins, ' + when(t.first_day) + ' to ' + when(t.last_day) + '. A buy and a sale together cost ' + usd(t.cost) + ' per ' + usd(t.usd) + '. The halves split on ' + when(t.split) + '.')));
+}
+
+/* ---- attention: folded */
+function attentionSec() {
+  const a = D.attention, s = h('section', 'att'); if (!on(a)) { s.append(fold('Does attention come before the price?', nil('Attention', a))); return s; }
+  const max = Math.max(...a.days.map(Math.abs)), c = h('div', 'days'), z = -a.day_from; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Average price change on each day around a jump in views. On the day itself ' + a.days[z].toFixed(1) + '%.');
+  const m = Math.min(0, ...a.days), span = max - m;
+  a.days.forEach((v, i) => { const d = h('i', v < 0 ? 'neg' : i === z ? 'on' : i < z ? 'pre' : ''); d.style.height = Math.max(1, Math.abs(v) / span * 100) + '%'; d.style.bottom = (v < 0 ? (-m + v) : -m) / span * 100 + '%'; c.append(h('span', '', d)); });
+  s.append(fold('Does attention come before the price?', h('p', '', a.answer), c, h('p', 'axis', h('span', '', z + ' days before'), h('span', '', 'the day views jump: ' + a.days[z].toFixed(1) + '%'), h('span', '', a.days.length - 1 - z + ' days after')),
+    h('p', 'quiet', 'Average price change per day around ' + int(a.n) + ' jumps in Wikipedia views. ' + (a.passed ? int(a.passed) : 'None') + ' of ' + int(a.tested) + ' ways to buy on attention passed.' + (isN(a.luck_beats_best_pct) ? ' Luck alone beats the best one ' + a.luck_beats_best_pct + '% of the time.' : '')), h('ul', 'plain', a.tilt.slice(0, 2).map(x => h('li', '', x))))); return s;
 }
 
 /* ---- 6. the paper desk */
 function paperSec() {
   const p = D.paper; if (!on(p)) return sec('paper', 'Paper desk', 'Pretend money, real recorded prices.', nil('The paper desk', p));
   const row = r => h('li', '', h('div', '', h('b', '', r.name), h('small', '', [r.desk, when(r.t), r.why, r.unknown && 'price not found last time'].filter(Boolean).join(', '))), h('span', isN(r.pnl) ? r.pnl > 0 ? 'up' : r.pnl < 0 ? 'dn' : '' : '', isN(r.pnl) ? usd(r.pnl, true) : usd(isN(r.now) ? r.now : r.in)));
-  const need = p.proof.trades, most = Math.max(0, ...p.desks.map(d => d.trades || 0)), L = p.limits;
+  const busy = p.desks.filter(d => d.trades > 0), idle = p.desks.filter(d => !d.trades), need = p.proof.trades, most = Math.max(0, ...p.desks.map(d => d.trades || 0)), L = p.limits;
   const desk = d => h('li', '', h('div', '', h('b', '', d.name), h('small', '', [int(d.trades) + ' closed', d.open ? int(d.open) + ' open' : null, d.dead ? int(d.dead) + ' died' : null, d.stopped ? 'stopped for good' : null, d.tag, d.trades && d.net > 0 && !(need && d.trades >= need) ? 'not proven' : null].filter(Boolean).join(', '))), h('span', d.equity < p.start ? 'dn' : d.equity > p.start ? 'up' : '', usd(d.equity)));
   return sec('paper', 'Paper desk', 'Simulated money, real recorded prices, costs in. Each desk began with its own ' + usd(p.start) + '.' + (p.at ? ' Last run ' + when(p.at) + '.' : ''),
     need ? h('div', 'proofbar', h('p', '', h('b', 'warnT', 'Nothing is proven yet. '), 'The busiest desk has ' + int(most) + ' of the ' + int(need) + ' closed trades it takes before anybody may judge it.'), h('div', 'meter', Object.assign(h('i', ''), { style: 'transform:scaleX(' + Math.min(1, most / need) + ')' }))) : null,
-    p.desks.length ? h('ul', 'tl', p.desks.map(desk)) : null, h('h3', '', 'Open now'), p.positions.length ? h('ul', 'tl', p.positions.map(row)) : h('p', 'quiet', 'Nothing open.'), h('h3', '', 'Closed'), p.trades.length ? h('ul', 'tl', p.trades.slice(0, 12).map(row)) : h('p', 'quiet', 'No closed paper trade yet.'),
+    busy.length ? h('ul', 'tl', busy.map(desk)) : null, idle.length ? fold(int(idle.length) + ' desks with no closed trade yet', h('ul', 'tl', idle.map(desk))) : null, fold('Open now: ' + (int(p.positions.length)), p.positions.length ? h('ul', 'tl', p.positions.map(row)) : h('p', 'quiet', 'Nothing open.')), fold('Closed: ' + int(p.trades.length), p.trades.length ? h('ul', 'tl', p.trades.slice(0, 30).map(row)) : h('p', 'quiet', 'No closed paper trade yet.')),
     p.desks.length ? fold('What each desk does', h('ul', 'plain', p.desks.map(d => h('li', '', h('b', '', d.name + '. '), d.why)))) : null,
     fold('The limits', h('ul', 'plain', isN(L.max_usd_a_coin) && h('li', '', 'At most ' + usd(L.max_usd_a_coin) + ' in one coin, ' + int(L.max_open) + ' coins, ' + pct(L.max_in_share) + ' of the money in at once.'), isN(L.stop_loss_share) && h('li', '', 'Down ' + pct(L.stop_loss_share) + ': that desk never buys again.'), p.proof.words && h('li', '', p.proof.words))));
 }
@@ -208,9 +225,9 @@ function planSec() {
   const S = g.shares, draw = () => { const v = parseFloat(inp.value.replace(/[$,\s]/g, '')), ok = v > 0 && v < 1e8; save(ok ? v : null); const f = (k, w) => h('div', '', h('dt', '', w), h('dd', '', ok ? usd(v * S[k]) : pct(S[k]))); if (S) out.replaceChildren(f('each', 'One buy, at most'), f('day_stop', 'Lost in a day: stop for the day'), f('pause_at', 'Lost in all: stop for a month')); }; inp.oninput = draw; draw();
   const src = k => { const s = g.sources[k]; return s ? [' ', h('small', '', s.by.split(/[,(;]/)[0] + (s.date ? ', ' + s.date : '') + '.')] : null; };
   return sec('plan', 'House rules and your limit', g.one_line, h('div', 'max', lab, inp, h('small', '', 'Stays on this phone. Nothing is sent. Zero is a fine number.')), out, g.plan_note && h('p', 'quiet', g.plan_note),
-    h('h3', '', 'Never'), h('ol', 'never', g.never.map(x => h('li', '', x))),
+    h('h3', '', 'Never'), h('ol', 'never', g.never.slice(0, 3).map(x => h('li', '', x))), fold(g.never.length - 3 + ' more things never to do', h('ol', 'never rest', g.never.slice(3).map(x => h('li', '', x)))),
     fold(g.scams.length + ' traps and how to see them', h('ul', 'traps', g.scams.map(x => h('li', '', h('b', '', x.name), h('p', '', x.see), h('p', 'do', x.do, x.src ? src(x.src) : null))))),
-    g.costs.pools.length ? fold('What costs alone do to ' + usd(g.costs.start), h('p', 'quiet', 'A brand-new coin whose price never moves. ' + g.costs.note.split(';')[0].replace(/^./, c => c.toUpperCase()) + '.'), table(['Money in the pool', ...g.costs.trips.map(t => t + (t === 1 ? ' round trip' : ' trips'))], g.costs.pools.map(p => [usd(p[0]), ...p[1].map(x => usd(x))]))) : null,
+    g.costs.pools.length ? fold('What costs alone do to ' + usd(g.costs.start) + ', by pool size', h('p', 'quiet', (() => { const p = g.costs.pools[1] || g.costs.pools[0]; return 'In a ' + usd(p[0]) + ' pool one buy and one sale leave ' + usd(p[1][0]) + '. A brand-new coin whose price never moves. '; })() + g.costs.note.split(';')[0].replace(/^./, c => c.toUpperCase()) + '.'), table(['Money in the pool', ...g.costs.trips.map(t => t + (t === 1 ? ' round trip' : ' trips'))], g.costs.pools.map(p => [usd(p[0]), ...p[1].map(x => usd(x))]))) : null,
     fold('Tax, in plain words', h('ul', 'plain', g.tax.map(x => h('li', '', x.say, src(x.src)))), h('p', 'quiet', g.not_advice)), fold('What people reported losing', h('ul', 'plain', g.facts.map(x => h('li', '', h('b', '', x.n + ' '), x.say, src(x.src)))), h('p', 'quiet', g.facts_note)));
 }
 const table = (head, rows) => h('div', 'tbw', h('table', 'tb', h('thead', '', h('tr', '', head.map(x => h('th', '', x)))), h('tbody', '', rows.map(r => h('tr', '', r.map((x, i) => h(i ? 'td' : 'th', '', x)))))));
@@ -219,14 +236,13 @@ const table = (head, rows) => h('div', 'tbw', h('table', 'tb', h('thead', '', h(
 function srcSec() {
   const s = D.sources, g = D.house, off = on(g) ? Object.values(g.sources) : [];
   const line = x => h('li', '', x.url ? Object.assign(h('a', '', x.by), { href: x.url, target: '_blank', rel: 'noopener noreferrer' }) : h('span', '', x.by), h('small', '', [x.date, 'read ' + when(x.read)].filter(Boolean).join(', ')));
-  return sec('sources', 'Sources', on(s) ? 'This page was built ' + when(s.built) + '.' : null, on(s) ? h('ul', 'src', s.results.map(r => h('li', '', h('span', '', r.name), h('small', '', r.made ? 'made ' + when(r.made) : 'not connected yet')))) : nil('Sources', s),
-    on(s) && s.reads.length ? fold('Public data we read', h('ul', 'src', s.reads.map(r => h('li', '', h('span', '', r.name + (r.ok ? '' : ' (did not answer)')), h('small', '', [r.at && 'read ' + when(r.at), r.note].filter(Boolean).join('. ')))))) : null, off.length ? fold('Official pages and fee pages', h('ul', 'src', off.map(line))) : null);
+  const s1 = h('section', 'sec last', on(s) ? fold('Sources and dates, page built ' + when(s.built), h('ul', 'src', s.results.map(r => h('li', '', h('span', '', r.name), h('small', '', r.made ? 'made ' + when(r.made) : 'not connected yet')))), s.reads.length ? [h('h4', '', 'Public data we read'), h('ul', 'src', s.reads.map(r => h('li', '', h('span', '', r.name + (r.ok ? '' : ' (did not answer)')), h('small', '', [r.at && 'read ' + when(r.at), r.note].filter(Boolean).join('. ')))))] : null, off.length ? [h('h4', '', 'Official pages and fee pages'), h('ul', 'src', off.map(line))] : null) : nil('Sources', s)); s1.id = 'sources'; return s1;
 }
 
 async function get(f) { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch('data/' + f + '.json', { cache: 'no-cache', signal: c.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); } }
 async function start() {
   await Promise.all(FILES.map(async f => { D[f] = await get(f); }));
-  const main = $('#main'), made = [answer, moneySec, fieldSec, checkSec, rulesSec, paperSec, planSec, srcSec].map(f => { try { return f(); } catch (e) { console.error(e); return nil('This part', { needs: 'a result file it can read' }); } });
+  const main = $('#main'), made = [answer, moneySec, fieldSec, checkSec, rulesSec, attentionSec, paperSec, planSec, srcSec].map(f => { try { return f(); } catch (e) { console.error(e); return nil('This part', { needs: 'a result file it can read' }); } });
   main.replaceChildren(...made); for (const s of made) if (s.ready) s.ready();
   const nav = $('#nav'); for (const [id, w] of NAV) { const a = h('a', '', w); a.href = '#' + id; nav.append(a); }
   const mark = id => { for (const a of nav.children) if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };

@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public", "memelab")
 REPO = "https://github.com/dcondax1-wq/Olympus"
-LANES = ("odds", "safe", "tests", "guard", "paper", "data", "all")
+LANES = ("odds", "safe", "tests", "guard", "paper", "attention", "data", "all")
 R = "research/memelab/"
 STOPS = ((60, "1 minute"), (300, "5 minutes"), (3900, "1 hour"), (90300, "1 day"), (608700, "7 days"))   # the ages the odds lane looked at
 ROBOT = "0xbdf938149ac6a781f94faa0ed45e6a0e984c6544"                                                    # odds/report.py: pools whose money is not real
@@ -93,7 +93,7 @@ def money(i):
     if o:
         out["made"], out["answer"], out["pass_mark"] = o.get("made"), o.get("answer"), o.get("pass_mark")
         out["passes"] = sum(1 for p in o.get("passes", []) if p.get("pass"))
-        out["bitcoin"] = {k: {"mean": round(v["mean"], 2), "n": v.get("n_moments")} for k, v in (o.get("bitcoin") or {}).items() if v.get("mean") is not None}
+        out["bitcoin"] = {k: {"mean": round(v["mean"], 2), "median": round(v["median"], 2) if v.get("median") is not None else None, "n": v.get("n_moments")} for k, v in (o.get("bitcoin") or {}).items() if v.get("mean") is not None}
         by = {c["id"]: c for c in o.get("cohorts", [])}
         for cid, name, what in KINDS:
             c = by.get(cid)
@@ -117,7 +117,7 @@ def money(i):
     if l:
         v = [r["back_100"] for r in l["rows"]]
         out["listed"] = {"name": "Listed memes", "n": l["n"], "median": l["median_back_100"], "mean": l["mean_back_100"], "range": span(v), "zero": sum(1 for x in v if x <= 0), "ahead": l["ended_up"],
-                         "btc": l["btc_mean_back_100"], "beat_btc": l["beat_btc"], "source": l.get("source"), "made": l.get("made"), "note": l.get("note"),
+                         "btc": l["btc_mean_back_100"], "btc_median": l.get("btc_median_back_100"), "days": l.get("median_days"), "held_to": max(r["held_to"] for r in l["rows"]), "bought": [f(sorted(r["bought"] for r in l["rows"])) for f in (lambda x: x[0], lambda x: x[len(x) // 2], lambda x: x[-1])], "beat_btc": l["beat_btc"], "source": l.get("source"), "made": l.get("made"), "note": l.get("note"),
                          "rows": sorted([[r["back_100"], r["btc_back_100"], r["days"]] for r in l["rows"]], reverse=True)}
     return out
 
@@ -187,7 +187,10 @@ def check(i):
     if s:
         h = s.get("hour") or {}
         m = h.get("main") or {}
-        res = {"passed": bool(s.get("passed")), "verdict": s.get("verdict"), "made": s.get("made_at"), "sample": (s.get("sample") or {}).get("text"), "n": h.get("coins") or 0, "p": m.get("p"),
+        half = s.get("half_hour") or {}
+        hm, auc = half.get("main") or {}, half.get("auc") or {}
+        early = {"n": half["coins"], "minutes": round((half.get("after_s") or 1800) / 60), "flagged": hm.get("flagged"), "unflagged": hm.get("unflagged"), "all": hm.get("all"), "bands": half.get("bands"), "rank": auc.get("score"), "rank_range": auc.get("score_range95")} if half.get("coins") else None
+        res = {"early": early, "answer": s.get("answer"), "rank": (h.get("auc") or {}).get("score"), "passed": bool(s.get("passed")), "verdict": s.get("verdict"), "made": s.get("made_at"), "sample": (s.get("sample") or {}).get("text"), "n": h.get("coins") or 0, "p": m.get("p"),
                "pass_mark": s.get("pass_mark"), "flagged": m.get("flagged"), "unflagged": m.get("unflagged"), "all": m.get("all"), "bands": h.get("bands"), "enough": m.get("enough"), "levels": s.get("levels")}
     return {"connected": True, "rules": rules, "result": res}
 
@@ -206,6 +209,16 @@ def tested(i):
     return {"connected": True, "made": t["made"], "tested": len(rows), "passed": t["passed"], "made_money": t.get("made_money"), "usd": t["usd"], "cost": t["round_trip_cost"], "first_day": t["first_day"], "last_day": t["last_day"],
             "split": t["split"], "marks": t["pass_marks"], "coins": (t.get("universe") or {}).get("n"), "rows": rows, "red_team": bool(kills), "killed": sum(1 for r in rows if r["killed"] == "killed"),
             "survivors": [r["name"] for r in rows if r["killed"] == "survived"], "hold": {k: (t.get("hold_every_coin") or {}).get(k) for k in ("trades", "median", "win", "btc", "what")}}
+
+
+# ---- does attention come before the price?
+def attention(i):
+    a = i.json(R + "attention.json", "attention")
+    if not a:
+        return gone("the attention lane's result file")
+    j, k = a["around_a_view_jump"], a.get("luck") or {}
+    return {"connected": True, "made": a.get("made"), "answer": a["answer"], "day_from": j["day_from"], "days": j["average_day_return_pct"], "n": j["n"], "passed": a.get("passed"), "tested": len(a.get("trades") or []),
+            "luck_beats_best_pct": k.get("luck_beats_best_pct"), "tilt": a.get("tilt") or [], "boosts": (a.get("boosts") or {}).get("note")}
 
 
 # ---- the paper desk (the paper lane's own state file; several spellings are read)
@@ -252,7 +265,7 @@ def sources(i, parts):
     names = {"dexscreener": "DexScreener", "geckoterminal": "GeckoTerminal", "rugcheck": "RugCheck", "listed": "Exchange daily prices", "solana-chain": "Solana's own record", "base-chain": "Base's own record"}
     for k, v in s.items():
         rows.append({"name": names.get(k, k.replace("-", " ").replace("_", " ").capitalize())[:40], "ok": bool(v.get("ok")), "at": v.get("at"), "note": str(v.get("note") or "")[:220]})
-    made = {"The odds": parts["money"].get("made"), "The 12 rules": parts["tests"].get("made"), "The danger checker": ((parts["check"].get("result") or {}).get("made")), "House rules": parts["house"].get("made"), "Paper desk": parts["paper"].get("at")}
+    made = {"The odds": parts["money"].get("made"), "The 12 rules": parts["tests"].get("made"), "Attention": parts["attention"].get("made"), "The danger checker": ((parts["check"].get("result") or {}).get("made")), "House rules": parts["house"].get("made"), "Paper desk": parts["paper"].get("at")}
     return {"connected": True, "built": int(time.time()), "reads": rows, "results": [{"name": k, "made": v} for k, v in made.items()]}
 
 
@@ -265,7 +278,7 @@ def build(base, out=None, out_js=None):
     OUT_JS = out_js or os.path.join(WEB, "js")
     os.makedirs(out, exist_ok=True), os.makedirs(OUT_JS, exist_ok=True)
     i, parts = Inputs(base), {}
-    for name, fn in (("money", money), ("field", field), ("check", check), ("tests", tested), ("paper", paper), ("house", house)):
+    for name, fn in (("money", money), ("field", field), ("check", check), ("tests", tested), ("attention", attention), ("paper", paper), ("house", house)):
         try:
             parts[name] = fn(i)
         except (KeyError, TypeError, IndexError, ValueError, AttributeError) as e:      # another lane changed its shape: say "not connected", never half a table
