@@ -80,3 +80,10 @@ Halves: 1971-1998 and 1999-2026. "After publication" = from 1 January of the yea
 3. Start-year luck: T1, T2, L1 and M5 against holding from every start year 1972 to 2016 to today.
 4. T1 and L1 on NIK, NDX and SPX beside holding: same worst-drop cut?
 5. L1 against holding 2 micros on NQ, and L1 paying a 2x fund's yearly fee of 1% more.
+
+## Addendum D (after addendum C: two near misses keep beating holding, "out in September" and "double size above the 200-day"; attack both)
+1. September: the same rule for each of the 12 months. Is September still special when the best of 12 months is allowed to win by luck (2,000 shifts, best of 12)?
+   Also on NIK, and before / after 1999.
+2. Double size as a real 2x fund: daily reset, T-bill + 1% financing, 1% fund fee, every sale taxed as in "after tax". In $ against holding after tax.
+3. One micro with a small account: from every start day since 1972, how often would 1 MNQ at today's size have lost $10,000 / $20,000 / $30,000 / $40,000
+   at some point within 1 year and 3 years of simply holding?
