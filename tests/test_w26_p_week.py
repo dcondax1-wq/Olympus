@@ -123,6 +123,10 @@ def week(br, origin):
         at(f, day, "21:10")
         f.open("daily")
         end = p.locator('[data-plx="today-end"]')
+        try:
+            p.wait_for_function("() => /Close the day/.test((document.querySelector('[data-plx=\"today-end\"]') || {}).innerText || '')", timeout=6000)
+        except Exception:
+            pass
         if "Close the day" not in end.inner_text():
             why.append("no evening card at 21:10: " + end.inner_text()[:60])
         f.open("x/review/tonight")

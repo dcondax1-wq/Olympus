@@ -399,7 +399,7 @@ function deptGrowth(root) {
 /* ------------------------------------------------------------------ Settings: day hours, week start, backup of EVERY planner key, data sources */
 function plannerEntries() {
   const out = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(W.PLANNER_PREFIX)) out.push([k, localStorage.getItem(k)]); } } catch (e) { /* private mode */ }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))) out.push([k, localStorage.getItem(k)]); } } catch (e) { /* private mode */ }
   return out;
 }
 function writeEntries(keys) {
@@ -462,7 +462,7 @@ function deptSettings(root) {
   const M = A.M, ec = econInfo(), R = repoDec();
   const srcRow = (name, state, text) => h('li', { class: 'wc-row' }, h('div', { class: 'main' }, t1(name, true), meta(text)), chip(state[0], state[1]));
   root.appendChild(sec({ title: 'Data sources', icon: 'link' }, h('ul', { class: 'wc-list' },
-    srcRow('This phone', ['saved', 'green'], 'Tasks, plan, reviews, notes, decision log, opportunities, development (ren.planner.*). Never uploaded.'),
+    srcRow('This phone', ['saved', 'green'], 'Tasks, plan, reviews, notes, decision log, opportunities, development (ren.planner.*) and the planner parts (olympus.plx.*). Never uploaded.'),
     srcRow('Live PC report', M ? ['live', 'green'] : ['waiting', 'amber'], M ? 'Account progress for the payout goals and Goals (simulated $).' : 'Not loaded yet: payout goals wait for it.'),
     srcRow('Economic calendar', ec.ok ? ['loaded', 'green'] : ['not loaded', 'amber'], ec.text),
     srcRow('Money truth', M && M.money && M.money.has ? ['loaded', 'green'] : ['not loaded', 'amber'], 'money/truth.json: real payouts, eval costs, net (read only).'),
