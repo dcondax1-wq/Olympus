@@ -1,0 +1,190 @@
+{
+ "lane": "s-exit",
+ "done": true,
+ "summary": "New ways to exit ATLAS trades were tested 56 times after costs and none beats today's exits, so nothing changes; taking half off at +1R would have cost $7,215 in Jan-Jun 2026.",
+ "items": [
+  {
+   "t": "Best 5% of ATLAS trades made $113,750 and all the others together lost $63,540: that is why every exit that banks early loses",
+   "k": "found",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "1/3 off at +1R: -8,055 / -3,307 / -728 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "1/2 off at +1R: -9,324 / -7,215 / -880 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "1/2 off at +1R, rest breakeven, no goal: -1,877 / -6,940 / +1,297 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "1/2 off at +1R, rest behind the 60-min low: -21,793 / -9,822 / -342 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Stop behind the 30-min low after +1R: -25,473 / -10,331 / +648 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Stop behind the 60-min low after +1R: -22,467 / -6,229 / -126 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Stop behind the 2-hour low after +1R: -13,757 / -2,277 / +38 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Stop behind the 60-min low after +2R: -19,000 / -5,735 / +1,345 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Trail by 2 hourly ranges: -1,153 / -614 / +218 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Trail by 3 hourly ranges: +1,524 / +470 / +92 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Out on a shock bar against: +1,681 / -382 / +732 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Trail by 1R when the market gets wild: -14,591 / -2,524 / -31 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Goal shrinks from the entry: -13,382 / -1,929 / +2,008 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Goal shrinks from 11:00: -1,354 / -743 / +23 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Goal shrinks from 14:00: -2,447 / +50 / +138 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Half the goal from 12:00: -2,282 / -623 / +1,247 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Goal shrinks with the root of time: -6,762 / -2,464 / +2,028 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Out on an opposite sweep: -15,780 / -5,914 / -1,403 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Out on an opposite sweep after +1R: -7,459 / -1,854 / -196 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Half out on an opposite sweep: -4,040 / -2,360 / -725 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Breakeven on an opposite sweep: +707 / +338 / -1,360 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Overnight trades flat at 09:25: -7,198 / -4,238 / +1,546 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Overnight losers flat at 09:25: -2,678 / +0 / -48 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Overnight trades under +1R flat at 09:25: -2,862 / -1,957 / -969 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "All flat at 12:00: -352 / -1,451 / +567 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "All flat at 14:00: -80 / -1,056 / +278 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Overnight winners to breakeven at 09:25: +3,514 / -1,274 / +0 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Re-pick every quarter, all history: -4,602 / -1,274 / +0 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Re-pick every quarter, last 12 months: -145 / -2,862 / -663 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Calmer exits for a sooner first payout, 10 tried on three markets: none holds",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "Calmer exit only until the first payout, 4 tried from $0 and from ATLAS's last reported balance: none passes",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "London EMA trade after midday, 12 versions: looked good in all periods, but it is 13 trades, mostly 2024, and ES loses. Luck",
+   "k": "test",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "3 more ticks of cost per market fill cut today's 2021-25 profit from $19,000 to $3,854: better fills are worth more than any new exit found",
+   "k": "found",
+   "p": "research/wave26/s-exit/REPORT.md"
+  },
+  {
+   "t": "A second, separately written simulator gives the same $ on all 1,439 trades for 7 exits",
+   "k": "result",
+   "p": "research/wave26/s-exit/second_look.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md (s-cap, new line at the top of the list): - 2026-12-26 WAVE 1226 s-exit, ATLAS exits (`research/wave26/s-exit/`, PREREG 4e876c7a + addenda A-C, 56 tries, live-route entries, $250 a trade, costs in; book net vs today 2021-25 / Jan-Jun / Jul-Oct16): 1/3 off at +1R -8,055 / -3,307 / -728 $; 1/2 off at +1R -9,324 / -7,215 / -880 $; 30 / 60-min-low trail -25,473 / -10,331 / +648 $, -22,467 / -6,229 / -126 $; 3 x ATR1h trail (nearest miss) +1,524 / +470 / +92 $, 53 trades, family p 0.81, moved-day p 0.27; shrinking goal -13,382 / -1,929 / +2,008 $; opposite sweep -15,780 / -5,914 / -1,403 $; overnight flat 09:25 -7,198 / -4,238 / +1,546 $; flat 12:00 -352 / -1,451 / +567 $. Calmer exit until the first payout 0 of 4; EMA after midday 12 cells: 13 trades, family p 0.24, ES loses. 0 pass. Best 64 trades = $113,750, the rest -$63,540."
+ ],
+ "left": [
+  "Small gains under roughly $138 a month cannot be ruled out with five years of data",
+  "The payout paths use a flat $250 a trade, not the bot's real size cut near the floor",
+  "No untouched NQ history is left to check any exit on; ES is the only half-independent judge"
+ ]
+}
