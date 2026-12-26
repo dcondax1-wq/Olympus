@@ -3,7 +3,7 @@
 **In plain words.** I rebuilt the claims with my own code. **I found no look-ahead, no clock error and no fake trades.** But most claims are worth less than they sound.
 Of 14 claims, **2 stand, 12 are weaker than written, 0 are broken**. Nothing here is ready for real money, and nothing live changes.
 
-- **The one trade rule that stands is the opening-range break in the direction of the gap ("IBX")**: about **$319 a month** at $250 a trade over five years, worst drop $1,940. One catch: in 2026 half of its trades
+- **The one trade rule that survived every attack is the first-hour break in the direction of the gap ("IBX"). It is the best of about 300 tries, not proven**: about **$319 a month** at $250 a trade over five years, worst drop $1,940. One catch: in 2026 half of its trades
   needed **more than $250 of risk on a single micro**. With a true $250 limit, 2026 falls from +$6,518 to **+$1,001**, and to -$290 without its best 3 trades.
 - **It would not speed up a payout.** Alone it passed a 50K eval 46 to 48% of the time in about 6 months, against 81 to 86% for ATLAS in 2026. Added to ATLAS it changes nothing useful.
 - **ATLAS is good in 2026 and thin before.** The $248 a month for 2021-25 becomes **$225** once 132 trades the bot could not have taken are removed, and about **$28** with 4 ticks more slippage per round trip.
@@ -84,7 +84,7 @@ I added both checks after seeing the results, so they were not in the plan and d
 - **Williams breakout** (a quarter of C6): 932 of its 933 trades matched. But 2021-25 is +$23,909 or +$13,889 depending on whether the stop could be hit inside the entry bar. 5-minute bars cannot tell.
 
 ## Yes / no card for the owner
-> **Keep the opening-range break with the gap on paper only?** It is the only trade rule that survived (about $319 a month over five years), but in 2026 half its trades were too big for $250 of risk. **Yes** = Claude tracks it on paper at 1 micro a trade, and also counts the trades that fit $250. **No** = drop it. No account is touched either way.
+> **Keep the opening-range break with the gap on paper only?** It is the only trade rule that survived, though not proven (about $319 a month over five years), but in 2026 half its trades were too big for $250 of risk. **Yes** = Claude tracks it on paper at 1 micro a trade, and also counts the trades that fit $250. **No** = drop it. No account is touched either way.
 
 ## Limits, said straight
 - **Tests:** 8 trade rules through 10 attacks, 240 nearby settings of C1, 1,590 cells in the luck check, 8 extra checks. The $250 limit, the sizing table, the account test, the order flow rebuild and the Williams check came after the plan.

@@ -1,7 +1,7 @@
 {
  "lane": "s-redteam",
  "done": true,
- "summary": "Of 14 trading claims made since Dec 12, 2 stand, 12 are weaker than written and none is broken; the one trade rule that stands made about $319 a month over five years, but in 2026 half its trades needed more than $250 of risk.",
+ "summary": "Of 14 trading claims made since Dec 12, 2 survived, 12 are weaker than written and none is broken; the one trade rule that survived is the best of about 300 tries, not proven, and needs more than $250 of risk on half its 2026 trades.",
  "items": [
   {
    "t": "Red team report on 14 claims, with grades, $ a month, worst drop, eval and first-payout odds",
