@@ -65,7 +65,7 @@ const hub = {
     const box = DOC.getElementById('fvWho');
     for (const m of j.members) {
       const li = el('li'), b = el('i'); b.style.setProperty('--x', String(m.tone)); b.className = m.tone >= 0 ? 'is-hot' : 'is-cool';
-      li.append(el('span', '', m.who), b, el('b', '', sgn(m.tone)), el('em', '', m.n + (m.n === 1 ? ' speech' : ' speeches'))); box.append(li);
+      li.append(el('span', '', m.who), b, el('b', '', sgn(m.tone)), el('em', '', m.n + (m.n === 1 ? ' speech' : ' speeches') + (m.n < 3 ? ', too few to rank' : ''))); box.append(li);
     }
     /* what NQ did */
     const t = j.tests, a = t.nq30, n4 = t.next4;

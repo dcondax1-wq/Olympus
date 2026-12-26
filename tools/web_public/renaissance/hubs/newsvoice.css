@@ -22,7 +22,7 @@ body.hub { --nv-hot: #FF8E9A; --nv-cool: #7FCFFF; --nv-loud: #FF9DBB; }
 .fv-text .fv-note { color: var(--hub-dim); font-size: 14px; }
 
 .fv-who { margin: 0; padding: 0; list-style: none; }
-.fv-who li { display: grid; grid-template-columns: minmax(0, 1fr) 88px 40px; align-items: center; column-gap: 12px; padding: 8px 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.fv-who li { display: grid; grid-template-columns: minmax(0, 1fr) 120px 40px; align-items: center; column-gap: 12px; padding: 8px 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
 .fv-who b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .fv-who em { grid-column: 1; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
 .fv-who i { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(var(--hub-hair2), var(--hub-hair2)) 50% 50% / 1px 14px no-repeat, var(--hub-hair); }
