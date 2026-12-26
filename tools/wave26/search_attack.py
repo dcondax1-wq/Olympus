@@ -1,4 +1,4 @@
-"""s-search addendum: attack the book of 20 (PREREG.md, addendum A1-A4). python -X utf8 tools/wave26/search_attack.py splits|fills|vote|voteplus|lookback"""
+"""s-search addendum: attack the book of 20 (PREREG.md, addendum A1-A4). python -X utf8 tools/wave26/search_attack.py splits|fills|vote|voteplus|lookback|monthly"""
 import json, os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -94,6 +94,19 @@ elif what == "lookback":
             u, v = Y[p[0], te] * E.RISK, Y[p][:, te].mean(0) * E.RISK; one.append(u); bk.append(v); L1.append(round(float(u.sum()))); L20.append(round(float(v.sum()))); pr.append((float(Y[p[0], tr].mean() * K), float(Y[p][:, tr].mean() * K)))
         for nm, q, L, i in (("best rule", one, L1, 0), ("book of 20", bk, L20, 1)):
             q = np.concatenate(q); out[f"{nm}, last {back or 'all'} days"] = dict(promised_usd_month=round(float(np.mean([v[i] for v in pr]))), positive=f"{sum(v > 0 for v in L)} of {len(L)}", halves=L, **R.per(q, (q != 0).sum()))
+elif what == "monthly":
+    import multiprocessing as mp
+    full = np.concatenate([rows, un]); Y = R.matrix(mk, F, full); d = mk.days[full]; mon = np.array([str(v)[:7] for v in d]); months = [m for m in np.unique(mon) if m >= "2023-07"]
+
+    def job(a):
+        m, back = a; te = np.flatnonzero(mon == m); hi = te[0] - 5; tr = np.arange(max(0, hi - back) if back else 0, hi); p = pick(Y[:, tr[0]:hi], full[tr])
+        return m, back or 0, float(Y[p[0], te].sum() * E.RISK), float(Y[p][:, te].mean(0).sum() * E.RISK), float(Y[p[0], tr[0]:hi].mean() * K), float(Y[p][:, tr[0]:hi].mean() * K)
+    with mp.get_context("fork").Pool(4) as pool: o = pool.map(job, [(m, b) for m in months for b in (125, 250, 400, None)], chunksize=1)
+    t = pd.DataFrame(o, columns=["m", "back", "one", "book", "p1", "p20"]); rng = np.random.default_rng(6); n = len(months); W = R.sb_counts(n, 10000, 3, rng) / n; out = dict(months=n)
+    for c, pc in (("one", "p1"), ("book", "p20")):
+        q = t.pivot(index="m", columns="back", values=c); x = (q[125] - q[400]).to_numpy(); r_ = np.quantile(W @ x, [.05, .95])
+        out[c] = {("all" if b == 0 else str(b)): dict(promised=round(float(t[t.back == b][pc].mean())), delivered=round(float(q[b].mean())), range90=[round(float(v)) for v in np.quantile(W @ q[b].to_numpy(), [.05, .95])], positive=int((q[b] > 0).sum())) for b in (125, 250, 400, 0)}
+        out[c]["125 minus 400"] = dict(mean=round(float(x.mean())), range90=[round(float(v)) for v in r_])
 elif what == "vote":
     es = E.Market("ES"); FE = es.firsts(); er = E.day_rows(es, E.UNSEEN[0][1], E.UNSEEN[-1][2]); T = lambda y: round(float(R.tstat(y[None])[0][0]), 2)
     s = {N: vote(mk, F, rows, N) for N in (2, 3, 5)}; best = max(s, key=lambda N: T(s[N])); u, x = vote(mk, F, un, best) * E.RISK, vote(es, FE, er, best) * E.RISK; dd = mk.days[un]

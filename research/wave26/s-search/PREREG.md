@@ -69,3 +69,7 @@ All four are second looks at months already opened, so even a clean sweep is "wo
 ## Addendum 3, before its run
 **C1 how far back should you look?** Every half year from 2023-07 (7 periods; the first has about 400 days of past), pick on the last 125 / 250 / 400 days or on everything before, 5 days dropped,
 trade the next half year. For each look-back: the single best rule, and the book of 20. Eight results, all reported. Good = 6+ of 7 positive and pooled PF >= 1.15.
+
+## Addendum 4, before its run
+**C2 the look-back question again, with more tries:** same as C1 but re-picked at the start of every month from 2023-07 to 2026-12 (42 months), each pick trades that month only.
+Compare 125 days against 400 days by the paired monthly difference (bootstrap 90% range, blocks of 3 months). "Short tuning is worse" counts as shown only if the range stays below 0.

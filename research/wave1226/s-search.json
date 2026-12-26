@@ -1,0 +1,70 @@
+{
+ "lane": "s-search",
+ "done": false,
+ "summary": "A machine tried 287,928 simple NQ rules: none of the 20 best passes on months it never saw, and the best tradable version made -$11 a month when re-picked honestly, so there is nothing to trade.",
+ "items": [
+  {
+   "t": "287,928 rules tested jointly against luck: best rule p 0.128, fails the 0.05 bar set before the run",
+   "k": "test",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "Same search on 200 shuffled markets: luck alone finds a rule scoring 3.5 on average; the real best is 4.35 and 4 of 200 did as well",
+   "k": "test",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "Top 20 rules on 20 unseen months and on ES: 0 pass, 15 still positive, all 20 made less than on the months they were picked on",
+   "k": "result",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "The only pattern found is following the move already under way: $185 a month unseen as a book of 20, $90 a month when re-picked on past data only (6 of 9 half years positive, needed 7)",
+   "k": "result",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "One trade when 3 of the 20 agree looked like $1,043 a month on unseen NQ, but walk-forward it makes -$11 a month with a $20,193 drawdown: rejected",
+   "k": "result",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "That trade passes his Builder 50K 27.7% of the time, the same trades with no edge 28.1%: it adds nothing to evals or the first payout",
+   "k": "result",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "Tuning on the last 6 months promised $1,544 a month and delivered -$185 (2 of 7 half years positive); all past data promised $328 and delivered $42",
+   "k": "found",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "Search run backwards (picked on 2025-26, checked on 2021-25): the 20 picks lose $157 a month, 3 of 20 positive",
+   "k": "test",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "The luck test itself checked on 60 luck-only markets: 0 false alarms, so it is strict, and a true $500 a month edge would be found only 16% of the time, a $1,000 one 64%",
+   "k": "test",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "New tool: scores the frozen 20 rules and their vote on every new day, paper only",
+   "k": "new",
+   "p": "tools/wave26/search_forward.py"
+  },
+  {
+   "t": "New search engine checked for look-ahead and matched to the shared simulator on 716 trades",
+   "k": "new",
+   "p": "tools/wave26/search_engine.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, first line of the list: - 2026-12-26 WAVE 26 s-search machine search on NQ 5m (`research/wave26/s-search/`, PREREG 5ace6e25, 287,928 rules = 31 states alone / paired / with 12 day types x follow-fade x side x 6 windows x 6 exits, 201,540 ranked, $250 risk, $1.90 + 1 tick; picked 2021-11..2025-03, unseen 2025-04..2026-12 NQ + ES): SPA p 0.128, shuffled-market p 0.025, 0 of 20 finalists pass. All 20 = follow the move; book of 20 $185/mo unseen NQ, $162 ES, walk-forward $90/mo, 6 of 9 halves; vote of 3 $1,043/mo unseen, walk-forward -$11/mo, PF 1.00, max DD $20,193. REJECTED. Picking on the last 6 months promised $1,544/mo, delivered -$185 (2 of 7 halves): do not tune on half a year."
+ ],
+ "left": [
+  "The frozen 20 have no forward days yet; about 485 trading days would be needed to judge the vote",
+  "Small edges (about $500 a month at $250 a trade) cannot be ruled out with 3.4 years of data",
+  "Simple 5-minute price rules only: no order flow, no news, one trade a day"
+ ]
+}
