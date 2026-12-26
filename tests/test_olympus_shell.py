@@ -33,7 +33,7 @@ def test_static():
     for page, href in MAIN.items():
         html = AK.read(os.path.join(WEB, page))
         i = html.find(href + "?v=")
-        after = [ln for ln in html[i:html.find("</head>")].split("\n")[1:] if "home-fx.css" not in ln]   # night-effects: only the home's effects layer may sit on top
+        after = [ln for ln in html[i:html.find("</head>")].split("\n")[1:] if not any(k in ln for k in ("home-fx.css", "../renaissance/chrome.css", "../renaissance/skin/"))]   # on top by design: the home's effects layer, and since 12-18 the current chrome + the area skin
         check(f"a. {page} loads the shell layer after its own sheets (last stylesheet in <head>, the home-fx effects layer aside)",
               i > 0 and '<link rel="stylesheet"' not in "\n".join(after), href)
     z, css2 = AK.read(os.path.join(WEB, "index.html")), re.sub(r"/\*.*?\*/", "", css, flags=re.S)
