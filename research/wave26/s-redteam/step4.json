@@ -1,0 +1,52 @@
+{
+ "rows": 1972,
+ "duplicates": 16,
+ "atlas": {
+  "n": 1316,
+  "net_1micro": 20287,
+  "entry_not_on_chart": 0,
+  "exit_not_on_chart": 0,
+  "won_more_than_price_gave": 0,
+  "stop_was_hit_first": 0,
+  "across_switch": 0,
+  "day_label_wrong": 0,
+  "two_at_once": 118,
+  "over_2_a_day": 49,
+  "too_good": {
+   "by_exit": {},
+   "by_year": {},
+   "booked_1micro": 0,
+   "if_stopped_1micro": 0
+  },
+  "stop_first": {
+   "by_exit": {},
+   "by_year": {},
+   "booked_1micro": 0,
+   "if_stopped_1micro": 0
+  }
+ },
+ "lit": {
+  "n": 656,
+  "net_1micro": 6721,
+  "entry_not_on_chart": 0,
+  "exit_not_on_chart": 1,
+  "won_more_than_price_gave": 0,
+  "stop_was_hit_first": 0,
+  "across_switch": 0,
+  "day_label_wrong": 0,
+  "two_at_once": 0,
+  "over_2_a_day": 0,
+  "too_good": {
+   "by_exit": {},
+   "by_year": {},
+   "booked_1micro": 0,
+   "if_stopped_1micro": 0
+  },
+  "stop_first": {
+   "by_exit": {},
+   "by_year": {},
+   "booked_1micro": 0,
+   "if_stopped_1micro": 0
+  }
+ }
+}
