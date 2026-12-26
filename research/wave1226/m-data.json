@@ -1,0 +1,4 @@
+{"lane":"m-data","done":false,"summary":"The meme coin data store is up: 81 listed coins with daily history, dead ones kept, and new launches read straight from the Solana chain so no dead coin can hide.","items":[
+{"t":"Daily prices for 78 meme coins plus bitcoin, ether and solana, delisted ones kept","k":"new","p":"memelab/store/listed/"},
+{"t":"New coin pools are read from the public chain itself, not from a website's list, so coins that died are counted too","k":"new","p":"memelab/data/chain.py"}
+],"wire":[],"left":["Looks at the new pools are still being filled in"]}
