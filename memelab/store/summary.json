@@ -1,5 +1,5 @@
 {
- "at": 1798327803,
+ "at": 1798328545,
  "note": "Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). The lists are different samples: never add them together.",
  "lists": {
   "base_v2_chain": {
@@ -96,9 +96,9 @@
    }
   },
   "boosted": {
-   "pools": 23,
+   "pools": 24,
    "first_look": {
-    "money": 19,
+    "money": 20,
     "no_value": 4
    },
    "after": {
@@ -204,26 +204,27 @@
    }
   },
   "launch": {
-   "pools": 900,
+   "pools": 866,
    "first_look": {
     "no_value": 411,
-    "money": 100,
+    "money": 66,
     "tiny": 389
    },
    "after": {
     "1h": {
-     "n": 12,
+     "n": 33,
      "states": {
       "up": 7,
-      "dead": 4,
-      "down90": 1
+      "dead": 24,
+      "down90": 1,
+      "down": 1
      },
-     "median_price_x": 1.2313,
-     "n_costed": 12,
-     "usd100_median": 119.25,
-     "usd100_mean": 79.64,
-     "usd100_mean_without_best": 72.82,
-     "ended_ahead": 7
+     "median_price_x": 0.0,
+     "n_costed": 33,
+     "usd100_median": 0.0,
+     "usd100_mean": 49.97,
+     "usd100_mean_without_best": 28.19,
+     "ended_ahead": 4
     }
    }
   },
@@ -238,31 +239,32 @@
     "1h": {
      "n": 81,
      "states": {
-      "dead": 24,
-      "unknown": 49,
+      "dead": 65,
+      "unknown": 2,
       "up": 2,
-      "down": 6
+      "down": 11,
+      "down90": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 32,
-     "usd100_median": 6.15,
-     "usd100_mean": 12.84,
-     "usd100_mean_without_best": 10.65,
+     "n_costed": 79,
+     "usd100_median": 3.0,
+     "usd100_mean": 9.58,
+     "usd100_mean_without_best": 8.67,
      "ended_ahead": 0
     },
     "6h": {
-     "n": 70,
+     "n": 71,
      "states": {
-      "unknown": 57,
-      "dead": 10,
+      "dead": 27,
       "down90": 1,
-      "down": 2
+      "down": 4,
+      "unknown": 39
      },
      "median_price_x": 0.0,
-     "n_costed": 13,
-     "usd100_median": 3.35,
-     "usd100_mean": 8.96,
-     "usd100_mean_without_best": 6.88,
+     "n_costed": 32,
+     "usd100_median": 2.02,
+     "usd100_mean": 6.92,
+     "usd100_mean_without_best": 6.05,
      "ended_ahead": 0
     },
     "1d": {
@@ -306,50 +308,71 @@
     }
    }
   },
-  "new_pools": {
-   "pools": 158,
+  "launch_fluxbeam_robot": {
+   "pools": 34,
    "first_look": {
-    "money": 81,
-    "tiny": 46,
-    "no_value": 31
+    "money": 34
    },
    "after": {
     "1h": {
      "n": 29,
      "states": {
-      "up": 3,
-      "down": 13,
-      "dead": 13
+      "up": 26,
+      "down": 3
      },
-     "median_price_x": 0.999,
+     "median_price_x": 1.499,
      "n_costed": 29,
-     "usd100_median": 80.97,
-     "usd100_mean": 74.42,
-     "usd100_mean_without_best": 50.96,
-     "ended_ahead": 2
+     "usd100_median": 143.73,
+     "usd100_mean": 147.5,
+     "usd100_mean_without_best": 143.94,
+     "ended_ahead": 26
+    }
+   }
+  },
+  "new_pools": {
+   "pools": 167,
+   "first_look": {
+    "money": 87,
+    "tiny": 46,
+    "no_value": 34
+   },
+   "after": {
+    "1h": {
+     "n": 44,
+     "states": {
+      "up": 5,
+      "down": 18,
+      "dead": 21
+     },
+     "median_price_x": 0.9987,
+     "n_costed": 44,
+     "usd100_median": 56.56,
+     "usd100_mean": 64.04,
+     "usd100_mean_without_best": 48.52,
+     "ended_ahead": 3
     }
    }
   },
   "profile": {
-   "pools": 33,
+   "pools": 35,
    "first_look": {
-    "money": 23,
+    "money": 25,
     "no_value": 10
    },
    "after": {
     "1h": {
-     "n": 16,
+     "n": 18,
      "states": {
-      "up": 5,
-      "down": 10,
+      "up": 6,
+      "down": 11,
       "down90": 1
      },
-     "median_price_x": 0.8377,
-     "n_costed": 16,
-     "usd100_median": 67.6,
-     "usd100_mean": 70.2,
-     "usd100_mean_without_best": 65.42,
-     "ended_ahead": 4
+     "median_price_x": 0.8854,
+     "n_costed": 18,
+     "usd100_median": 70.54,
+     "usd100_mean": 73.71,
+     "usd100_mean_without_best": 69.7,
+     "ended_ahead": 5
     }
    }
   },

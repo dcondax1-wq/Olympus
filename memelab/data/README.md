@@ -39,6 +39,8 @@ The pool's real cash is not in the bars: at +1 min and +1 h it is in the looks. 
 `launch` (rugcheck's newest), `new_pools` (GeckoTerminal), `profile` / `boosted` / `takeover` (people paid or asked to be shown: adverts, not a fair sample), `big` (big today = survivors).
 On the first evening 411 `launch` coins were met before we could read their real money: their first look has `liq: null`. Leave them out of any $ result.
 Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far as the collector was running. Never add different lists together.
+**Painted charts:** 26 of the 33 live `launch` coins that were "up" after an hour sit on one exchange (`dex: "fluxbeam"`) and all ended at the same $28,900 to $28,970 of liquidity: one
+robot, not a market. We never proved they can be sold. `summary.json` keeps them apart (`launch_fluxbeam_robot`): never count them as winners.
 `store/summary.json` = every list, how many had money in them, and what $100 became after costs. Rebuild: `python -m memelab.data summary`.
 
 ## 2. Listed coins (`listed/`)

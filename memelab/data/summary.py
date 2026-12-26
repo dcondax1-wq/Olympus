@@ -48,8 +48,10 @@ def famous(wait=7):
 
 def run():
     by, now, out = loader.snaps_by_pool(), time.time(), {}
-    for how in sorted({p["how"] for p in loader.pools()}):
-        ps = loader.pools(how)
+    groups = {}
+    for p in loader.pools():                                # one robot's painted charts on FluxBeam would pass for winners: shown on their own
+        groups.setdefault(p["how"] + ("_fluxbeam_robot" if p["how"] == "launch" and p["dex"] == "fluxbeam" else ""), []).append(p)
+    for how, ps in sorted(groups.items()):
         c, res = {}, {}
         for p in ps:
             k = opening(by.get(p["id"], []), p)

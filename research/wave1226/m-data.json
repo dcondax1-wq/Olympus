@@ -1,7 +1,7 @@
 {
  "lane": "m-data",
- "done": false,
- "summary": "The meme coin data store is up and honest: famous coins with full history and new coins read straight from the public chains, dead ones counted. The first answer is plain: $100 put into a random new coin is almost always gone within an hour.",
+ "done": true,
+ "summary": "The meme coin data is up, with the dead coins counted, and the answer is plain: $100 in a random new coin was worth about $7 after one hour and $4 after a day (half did worse), and most brand new coins never held real money at all.",
  "items": [
   {
    "t": "Daily prices for 77 meme coins plus bitcoin, ether and solana, delisted ones kept",
@@ -16,16 +16,6 @@
   {
    "t": "A random draw of ALL pump.fun launches, including the ones that never became a real pool",
    "k": "new",
-   "p": "memelab/data/launches.py"
-  },
-  {
-   "t": "Pump.fun pools count about 17.58 SOL (around $1,000) that is not in the pool: a site can show $1,000 of liquidity in a coin that would pay you almost nothing. Found, corrected everywhere, checked on 6 pools against a second source",
-   "k": "found",
-   "p": "memelab/data/chain.py"
-  },
-  {
-   "t": "Spam transactions were hiding the busier coins from the sample (85 of 315): now read from the balances instead, so the result does not lean to the dead ones",
-   "k": "fix",
    "p": "memelab/data/launches.py"
   },
   {
@@ -64,7 +54,32 @@
    "p": "memelab/store/listed/index.json"
   },
   {
-   "t": "Our chain prices were checked against a second source on 49 pools at 1 minute, 1 hour and 6 hours: 146 of 147 agree",
+   "t": "Random new pump.fun pools, 10 days, 241 with $100 or more in them after a minute: $100 became $7 in the middle case after 1 hour (45 of 241 ended ahead) and $4 after 1 day (23 of 214 ahead). The average looks better only because of a few big winners: at 1 day $58, without the best one $34",
+   "k": "result",
+   "p": "memelab/store/summary.json"
+  },
+  {
+   "t": "Of 615 random pump.fun launches we could price, only 81 had even $100 of real money in them after one minute. Of those, 79 were read after an hour and none ended ahead",
+   "k": "result",
+   "p": "memelab/data/launches.py"
+  },
+  {
+   "t": "Pump.fun pools count about 17.58 SOL (around $1,000) that is not in the pool: a site can show $1,000 of liquidity in a coin that would pay you almost nothing. Found on the chain and corrected everywhere",
+   "k": "found",
+   "p": "memelab/data/chain.py"
+  },
+  {
+   "t": "The busiest coins were missing from the sample (spam and thousands of trades in minutes hid them), which made the result look worse than it is. Fixed two ways, they are in now",
+   "k": "fix",
+   "p": "memelab/data/chain.py"
+  },
+  {
+   "t": "26 of 33 live new coins that looked up after an hour were one robot painting the same chart on one exchange: kept apart, not counted as winners",
+   "k": "found",
+   "p": "memelab/data/summary.py"
+  },
+  {
+   "t": "Our chain prices against a second source: 679 of 681 looks agree",
    "k": "test",
    "p": "memelab/data/check.py"
   }
@@ -73,6 +88,11 @@
   "nightly run (paper data only, about 12 minutes): python -m memelab.data nightly"
  ],
  "left": [
-  "Looks are still being filled in tonight"
+  "The 6 hour and 1 day looks of the random launches are half filled (39 of 71 and 33 of 47 missing): use the 1 hour and 7 day numbers",
+  "Ten days in one holiday season, one launch site on Solana and one pool type on Base: not proof for all coins or all months",
+  "70 of 485 sampled pools are priced in another coin than SOL, so they have no $ value here",
+  "Many Base pairs come from the same few operators, so 339 pairs are far fewer separate cases",
+  "For m-cap: costs.sell is a little too strict on pump.fun pools with money in them (it ignores the pretend part that softens the price push)",
+  "The full nightly command was only tested in parts (again, now, summary); the store grows about 0.3 MB a night (estimate), limit 15 MB"
  ]
 }
