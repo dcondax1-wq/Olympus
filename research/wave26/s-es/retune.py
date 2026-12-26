@@ -11,9 +11,10 @@ def stat(day, r):
     o = []
     for a, z in (H1, LATE): x = r[(day >= a) & (day <= z)]; o += [len(x), float(x.sum()), float(x.mean()) if len(x) else 0.]
     return o
+RAW = {}
 def summary(rows, live):
     """rows: [key, n1, sum1, mean1, n2, sum2, mean2]. Rank = share of the grid the live rule beats, 0-100."""
-    ok = [r for r in rows if r[1] >= 15]; s1 = np.array([r[2] for r in ok]); s2 = np.array([r[5] for r in ok]); o = np.argsort(-s1); b = ok[o[0]]; top = [ok[i] for i in o[:max(1, len(ok) // 100)]]
+    RAW["EMA" if len(live[0]) == 6 else "SR"] = {str(r[0]): r[1:] for r in rows}; ok = [r for r in rows if r[1] >= 15]; s1 = np.array([r[2] for r in ok]); s2 = np.array([r[5] for r in ok]); o = np.argsort(-s1); b = ok[o[0]]; top = [ok[i] for i in o[:max(1, len(ok) // 100)]]
     L = next(r for r in rows if r[0] == live); f = lambda r: dict(jan_jun=[r[1], round(r[2], 1), round(r[3], 2)], jul_dec=[r[4], round(r[5], 1), round(r[6], 2)])
     return dict(rules=len(ok), best=dict(rule=str(b[0]), **f(b)), top1pct_mean_r=[round(float(np.mean([r[3] for r in top])), 2), round(float(np.mean([r[6] for r in top])), 2)], grid_mean_r=[round(float(np.mean([r[3] for r in ok])), 3), round(float(np.mean([r[6] for r in ok if r[4]])), 3)],
                 live=f(L), live_rank=[round(100 * float((s1 < L[2]).mean())), round(100 * float((s2 < L[5]).mean()))], rank_corr=round(float(pd.Series(s1).rank().corr(pd.Series(s2).rank())), 2))
@@ -43,4 +44,4 @@ def sr():
 
 if __name__ == "__main__":
     h, S = sys.argv[1:3]; t0 = time.time(); d = gen.altered(h); RS.load_frame(d[d.time >= 1759269600].reset_index(drop=True))      # from 2025-10-01: warm-up only
-    R = {"EMA": ema()}; print(h, "EMA", R["EMA"], f"{time.time() - t0:.0f}s", flush=True); R["SR"] = sr(); print(h, "SR", R["SR"], f"{time.time() - t0:.0f}s"); json.dump(R, open(f"{S}/n{h}.json", "w"))
+    R = {"EMA": ema()}; print(h, "EMA", R["EMA"], f"{time.time() - t0:.0f}s", flush=True); R["SR"] = sr(); print(h, "SR", R["SR"], f"{time.time() - t0:.0f}s"); json.dump(R, open(f"{S}/n{h}.json", "w")); json.dump(RAW, open(f"{S}/raw{h}.json", "w"))

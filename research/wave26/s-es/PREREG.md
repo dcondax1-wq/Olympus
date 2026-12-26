@@ -79,3 +79,8 @@ offsets, the drop has another cause. These grid rules are never candidates for t
 N: EMA's live rule ranks 84-100 of 100 (Jan-Jun) at every offset; every S/R rule, not just the live one, is good only at offset 0. That could be an opening effect my shift destroys.
 - P "opening-safe shift" (4 books, +1..+4): same shift, but a candle always ends at 02:00 and at 09:30 and the first candle after each is the long one (5 + h minutes, 09:30 to 09:35 + h). No candle mixes prices from before and after an opening.
 Reading fixed now, on 2026 R a trade before costs, kept share against offset 0: 2/3 or more = the plain shift was unfair; under 1/3 = the opening is not the excuse; between = partly. Count: 47 + 4 = 51.
+
+## Addendum 6 (after seeing P, before running Q): the mirror test
+Q On the part-N grids, tune on each candle set in turn (top 1% by Jan-Jun net R, 15+ trades) and score those same rules in Jan-Jun on the other four sets. Kept share = R a trade there / R a trade where tuned.
+Reading fixed now: if rules tuned on normal candles keep about as much as rules tuned on shifted candles (within 15 points), normal candles are not special and the loss is tuning luck. If rules tuned on normal candles keep
+clearly less, the clock itself matters. Second check without any tuning: the average grid rule at each offset, Jan-Jun and Jul-Dec. Diagnostic only; reuses the part-N looks, no new variants.
