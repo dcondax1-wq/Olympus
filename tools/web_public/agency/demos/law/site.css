@@ -6,7 +6,7 @@
 h1{font-size:clamp(2.6rem,10.6vw,5.6rem);line-height:1;letter-spacing:-.045em}h2{font-size:clamp(2rem,7.6vw,3.5rem);line-height:1.05;letter-spacing:-.035em}h3{font-size:1.3125rem;line-height:1.25;letter-spacing:-.015em;font-weight:600}
 .head .wrap{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap;padding-top:12px}.logo{margin-right:auto;min-height:44px;display:flex;align-items:center;font-size:1.375rem;font-weight:600;letter-spacing:-.03em;text-decoration:none}.logo span{background:linear-gradient(var(--mark),var(--mark)) 0 70%/100% 38% no-repeat}
 [data-t=dark] .logo span{background-size:100% 14%;background-position:0 92%}
-.nav{order:9;width:100%;display:flex;gap:24px}.nav a{min-height:44px;display:flex;align-items:center;text-decoration:none;color:var(--soft)}.nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.nav{order:9;width:100%;display:flex;gap:24px}.nav a{min-width:44px;min-height:44px;display:flex;align-items:center;text-decoration:none;color:var(--soft)}.nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
 @media(hover:hover){.nav a:hover{color:var(--ink)}}@media(min-width:800px){.nav{order:0;width:auto;margin-right:12px}.head .wrap{padding-block:16px}}
 .small{min-height:44px;padding:8px 18px;font-size:.9375rem}
 section{padding:64px 0}@media(min-width:800px){section{padding:112px 0}}

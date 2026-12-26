@@ -1,4 +1,4 @@
-/* 18 trades, 8 cuts each: [scene, look, name, zoom, x, y]. The first cut is the site hero; the other seven are for posts, reels and inner pages.
+/* 20 trades, 8 cuts each: [scene, look, name, zoom, x, y]. The first cut is the site hero; the other seven are for posts, reels and inner pages.
    Words are drafts a client can keep: nothing here claims a year, a rating, a price, a licence or an opening hour. */
 const T = (name, area, head, line, cta, cuts) => ({ name, area, head, line, cta, cuts: cuts.map(([scene, look, title, zoom = 1, x = 0, y = 0]) => ({ scene, look, title, zoom, x, y })) });
 export const TRADES = {
@@ -14,6 +14,8 @@ export const TRADES = {
     ['wood', 'oak', 'Morning light'], ['steel', 'saw', 'The blade'], ['wood', 'bone', 'Herringbone'], ['bulbs', 'warm', 'Lights on'], ['paint', 'green', 'Last coat'], ['snow', 'night', 'Home for winter'], ['wood', 'walnut', 'Walnut'], ['steel', 'saw', 'Close on the teeth', 1.8, -.4, -.5]]),
   painter: T('Painter', 'Home', ['One room can change a house.', 'Clean edges. Even coats.', 'Color, done properly.'], 'Inside and out, taped, covered and cleaned up every day.', 'Get a color quote', [
     ['paint', 'blue', 'Deep blue'], ['paint', 'green', 'Sage'], ['cocoa', 'cream', 'Thick white'], ['wood', 'oak', 'The finished room'], ['paint', 'coral', 'Coral'], ['wood', 'ash', 'Pale floor'], ['paint', 'night', 'White over navy'], ['paint', 'blue', 'Close on the roller', 1.7]]),
+  cleaner: T('Cleaning', 'Home', ['See the difference.', 'Come home to clean.', 'Every corner. Every time.'], 'Homes, offices and windows, inside and out.', 'Book a cleaning', [
+    ['window', 'day', 'Clear window'], ['bubbles', 'sky', 'Soap'], ['wood', 'oak', 'Clean floor'], ['water', 'mint', 'Fresh water'], ['window', 'evening', 'Office at night'], ['silk', 'pearl', 'Fresh sheets'], ['bubbles', 'aqua', 'Aqua'], ['window', 'day', 'Close on the blade', 1.6]]),
   landscaper: T('Landscaping', 'Outdoors', ['Come home to green.', 'The yard, handled.', 'Mornings look better here.'], 'Lawns, beds and stonework, looked after week by week.', 'Plan my yard', [
     ['grass', 'lawn', 'First light'], ['grass', 'deep', 'Deep green'], ['wood', 'cedar', 'The deck'], ['grass', 'autumn', 'Autumn'], ['water', 'pool', 'The pond'], ['embers', 'hearth', 'Fire pit'], ['beads', 'green', 'After rain'], ['grass', 'lawn', 'Down in the grass', 1.7, 0, .7]]),
   poolcare: T('Pool care', 'Outdoors', ['Clear water. No work.', 'Ready when you are.', 'Just swim.'], 'Weekly cleaning, water balance and repairs.', 'Book a cleaning', [

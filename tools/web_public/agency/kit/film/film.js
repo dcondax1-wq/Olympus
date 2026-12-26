@@ -10,7 +10,7 @@
    screen or the tab is hidden, it lowers its own resolution when a phone cannot hold the frame rate, "reduce motion" gives one still frame,
    and without WebGL2 the poster (or the plain colour) stays. Words never sit on a moving picture: `calm` fades the text side to a flat colour. */
 
-export const SCENES = ['water', 'steam', 'steel', 'wood', 'cocoa', 'bulbs', 'flame', 'embers', 'grass', 'silk', 'beads', 'rain', 'pole', 'bubbles', 'paint', 'donut', 'snow'];
+export const SCENES = ['water', 'steam', 'steel', 'wood', 'cocoa', 'bulbs', 'flame', 'embers', 'grass', 'silk', 'beads', 'rain', 'pole', 'bubbles', 'paint', 'donut', 'snow', 'window'];
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int;
@@ -23,6 +23,7 @@ mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 uint uh(uvec3 v){ v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; return v.x ^ (v.x >> 15u); }
 float h3(vec3 p){ return float(uh(uvec3(ivec3(p) + 9000)) & 0xffffffu) / 16777215.; }
 float h1(float n){ return h3(vec3(n, 7., 3.)); }
+float q1(float n){ n = fract(n * .1031); n *= n + 33.33; n *= n + n; return fract(n); }   /* the cheap one, for lists of sparks and lights */
 float h2(vec2 p){ return h3(vec3(p, 11.)); }
 /* value noise that repeats every per.x / per.y / per.z cells: a moving noise with a whole number of cells per loop has no seam */
 float pn(vec3 p, vec3 per){ vec3 i = floor(p), f = p - i; f = f*f*f*(f*(f*6. - 15.) + 10.); vec3 a = mod(i, per), b = mod(i + 1., per);
@@ -109,8 +110,8 @@ export async function createFilm(canvas, opt = {}) {
   let scene = await loadScene(opt.scene || 'water'), look = scene.looks[opt.look] || Object.values(scene.looks)[0];
   const paint = createPainter(canvas); if (!paint) return null;
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
-  let o = { calm: true, ...opt }, P = opt.at ?? scene.still, last = 0, raf = 0, want = true, seen = true, dead = false, q = 1, slow = 0, fast = 0, frames = 0, first = null;
-  const size = () => { const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, o.maxDpr || 2), cap = Math.sqrt((o.maxPixels || 1.5e6) / Math.max(1, r.width * r.height * d * d));
+  let o = { calm: true, samples: (devicePixelRatio || 1) < 1.5 ? 2 : 1, ...opt }, P = opt.at ?? scene.still, last = 0, raf = 0, want = true, seen = true, dead = false, q = 1, slow = 0, fast = 0, frames = 0, first = null;
+  const size = () => { const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, o.maxDpr || 2), cap = Math.sqrt((o.maxPixels || (matchMedia('(pointer: coarse)').matches ? 9e5 : 1.6e6)) / Math.max(1, r.width * r.height * d * d));
     const k = d * Math.min(1, cap) * q, w = Math.max(2, Math.round(r.width * k)), h = Math.max(2, Math.round(r.height * k));
     if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; } };
   const once = () => { if (dead) return; size(); if (paint.draw(scene, look, P, o)) { frames++; if (first) { first(); first = null; } } };
@@ -118,7 +119,7 @@ export async function createFilm(canvas, opt = {}) {
     raf = 0; if (dead) return;
     const dt = last ? Math.min(100, t - last) : 16; last = t; P = (P + dt / 1000 / scene.loop * (o.speed || 1)) % 1;
     if (frames > 8) { if (dt > 22) { slow++; fast = 0; } else { fast++; slow = Math.max(0, slow - .25); }
-      if (slow > 14 && q > .4) { q = Math.max(.4, q * .8); slow = 0; } else if (fast > 600 && q < 1) { q = Math.min(1, q * 1.12); fast = 0; } }
+      if (slow > 14 && o.samples > 1) { o.samples = 1; slow = 0; } else if (slow > 14 && q > .4) { q = Math.max(.4, q * .8); slow = 0; } else if (fast > 600 && q < 1) { q = Math.min(1, q * 1.12); fast = 0; } }
     once(); run();
   };
   const run = () => { if (!raf && !dead && want && seen && !document.hidden && !mq.matches) raf = requestAnimationFrame(tick); };

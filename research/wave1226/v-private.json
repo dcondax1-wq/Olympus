@@ -19,11 +19,6 @@
    "p": "tools/agency_site.py"
   },
   {
-   "t": "The first 100 calls and the next 500 were stale after the trade mix-up fix: rebuilt",
-   "k": "fix",
-   "p": "tools/web_public/agency/portal/first100.json"
-  },
-  {
    "t": "Made-up phone numbers in four tests could have been a stranger's: now 555 numbers",
    "k": "fix",
    "p": "tests/test_factory2.py"

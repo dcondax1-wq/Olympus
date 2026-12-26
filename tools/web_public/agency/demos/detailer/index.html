@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-own="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2338bdf8'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="red_before.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/krona-one.woff2" crossorigin>
-<link rel="stylesheet" href="../demo.css?v=d6">
+<link rel="stylesheet" href="../demo.css?v=d7">
+<script>try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-t',t)}catch(e){}</script>
 <style>
 /* the look: a dark studio with one car in it. The page takes the color of the paint you pick; the lettering is set wide like a badge on a boot lid */
 @font-face { font-family: "Krona One"; font-weight: 400; font-display: swap; src: url(../fonts/krona-one.woff2) format("woff2"); }
@@ -40,12 +41,17 @@ h2 { font-size: clamp(1.4rem, 5.8vw, 2.1rem); line-height: 1.2; } h3 { font-size
 .pkg.best { border-top: 3px solid var(--accent) !important; } .pkg .flag { grid-column: 1 / -1; color: var(--accent-text); font-size: .9375rem; font-weight: 600; }
 .pins { color: var(--accent-text); }
 @media (min-width: 900px) { .show { grid-row: 1 / span 5 !important; } h1 { padding-top: 5vh; } .grid.three { gap: 36px; } .reviews { gap: 32px; } }
+html[data-t="light"] :is(main > section:not(.hero), footer, .dock, dialog.sheet) { --bg: #f4f7fa; --ink: #0d1218; --soft: #46535f; --card: #ffffff; --line: rgba(13, 18, 24, .16); --line-strong: rgba(13, 18, 24, .42); --accent-text: #a5161f; --star: #0d1218; color-scheme: light; color: var(--ink); }
+html[data-t="light"] :is(main > section:not(.hero), footer) { background: var(--bg); }
+html[data-t="light"][data-paint="black"] :is(main > section:not(.hero), .dock, dialog.sheet) { --accent: #0d1218; --on-accent: #ffffff; --accent-text: #0d1218; }
+html[data-t="light"][data-paint="green"] main > section:not(.hero) { --accent-text: #0c6239; }
+html[data-t="light"][data-paint="blue"] main > section:not(.hero) { --accent-text: #2450b4; }
 </style>
-<script src="../demo.js?v=d6" defer></script>
+<script src="../demo.js?v=d7" defer></script>
 <script src="../../../olympus/lazy3d.js?v=l2" data-src="scene.js?v=s1" data-near="#stage" data-event="demo3d" defer></script>
 </head>
 <body class="art">
-<div class="demo-strip"><span data-strip>Demo site · fictional detailer</span><a href="../">All demos</a></div>
+<div class="demo-strip"><span data-strip>Demo site · fictional detailer</span><a href="../../launch/work.html">All samples</a></div>
 
 <header class="site-head"><div class="wrap">
   <a class="logo" href="#top" aria-label="Glossworks Detail Studio, top of page">
@@ -76,7 +82,7 @@ h2 { font-size: clamp(1.4rem, 5.8vw, 2.1rem); line-height: 1.2; } h3 { font-size
       <a class="btn primary" href="#book" data-book="Full detail">Book a detail</a>
       <a class="btn ghost" href="tel:+15550100155">Call</a>
     </div>
-    <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span><span data-sample="Sample: your star rating here">5.0 from 207 drivers (sample)</span></p>
+    <p class="rating"><span data-sample="Your star rating here">Your star rating here</span></p>
   </div></section>
 
   <section id="packages"><div class="wrap">
@@ -90,12 +96,12 @@ h2 { font-size: clamp(1.4rem, 5.8vw, 2.1rem); line-height: 1.2; } h3 { font-size
   </div></section>
 
   <section id="reviews"><div class="wrap">
-    <h2>Drivers who came back</h2>
-    <p class="fine" data-reviews style="margin-top:6px">Reviews</p>
+    <h2>What drivers say</h2>
+    <p class="fine" data-reviews style="margin-top:6px">Your real reviews go here</p>
     <div class="reviews">
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"My six-year-old car looks better than the day I bought it. Rain just slides off."</p><span class="who">Chris A. (sample review)</span></article>
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"Booked from my phone in a minute, picked up on time, spotless inside."</p><span class="who">Tasha B. (sample review)</span></article>
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"I rubbed the hood on the site for five minutes. Then I booked the ceramic."</p><span class="who">Omar K. (sample review)</span></article>
+      <article class="card review slot"><p>A real review goes here, word for word, about how the car looks.</p><span class="who">Your customer's first name (empty slot)</span></article>
+      <article class="card review slot"><p>A second one, from a customer who had a question or a problem first.</p><span class="who">Your customer's first name (empty slot)</span></article>
+      <article class="card review slot"><p>A third, the newest. We never write, edit or buy reviews.</p><span class="who">Your customer's first name (empty slot)</span></article>
     </div>
   </div></section>
 
@@ -114,12 +120,12 @@ h2 { font-size: clamp(1.4rem, 5.8vw, 2.1rem); line-height: 1.2; } h3 { font-size
     </div>
   </div></section>
 
-  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Glossworks Detail Studio</span> <span data-fict>(a fictional business)</span>.</p><p>Sample website by Olympus Agency. The car is our own drawing, not a photo.</p></div></footer>
+  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Glossworks Detail Studio</span> <span data-fict>(a fictional business)</span>.</p><p>Sample website. The car is our own drawing, not a photo.</p></div></footer>
 </main>
 
 <nav class="dock" aria-label="Quick actions"><a class="btn ghost" href="tel:+15550100155">Call</a><a class="btn primary" href="#book" data-book="Full detail">Book a detail</a></nav>
 
-<dialog id="book" class="sheet" aria-labelledby="bookH"><div class="sheet-in">
+<dialog id="book" class="sheet" data-closed="0" aria-labelledby="bookH"><div class="sheet-in">
   <div class="sheet-head"><h2 id="bookH">Book a detail</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
   <form>
     <label class="field">Package<select name="what"><option>Clean</option><option>Full detail</option><option>Ceramic</option></select></label>

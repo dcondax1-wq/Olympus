@@ -48,18 +48,21 @@ function wall() {
   <div class="posters">${M.TRADES.map((t) => { const L = M.LOOKS[t]; return `<button type="button" class="poster" data-trade="${t}" style="background:${L.band};color:${L.on}"><b>${L.name}</b><span class="art">${poster(t)}</span></button>`; }).join('')}</div></div>`;
   slot(); scrollTo(0, 0);
 }
-function slot() { const b = $('#thm-btn'), s = $('[data-theme-slot]'); if (b && s && b.parentNode !== s) s.appendChild(b); }
-function openShop(shop) { S.shop = shop; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; db.cur = shop.id; const h = '#' + shop.id; if (location.hash !== h) history.pushState({ in: 1 }, '', h); save(); }
-function startTrade(t) { let s = db.shops.find((x) => x.trade === t && !x.name); if (!s) { s = { id: t + '-' + Date.now().toString(36), trade: t }; db.shops.push(s); } openShop(s); }
+let thm = null;   // theme.js makes one button; a redraw must not lose it
+function slot() { const b = thm = $('#thm-btn') || thm, s = $('[data-theme-slot]'); if (b && s && b.parentNode !== s) s.appendChild(b); }
+function openShop(shop, here) { S.shop = shop; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; db.cur = shop.id; const h = '#' + shop.id; if (location.hash !== h) history[here ? 'replaceState' : 'pushState'](here ? null : { in: 1 }, '', h); save(); }
+function startTrade(t, here) { let s = db.shops.find((x) => x.trade === t && !x.name); if (!s) { s = { id: t + '-' + Date.now().toString(36), trade: t }; db.shops.push(s); } openShop(s, here); }
 function go(fn, from) {   // the poster becomes the email's picture
-  if (document.startViewTransition && !calm.matches && from) { from.classList.add('vt-art'); document.startViewTransition(() => { from.classList.remove('vt-art'); fn(); }); } else fn();
+  if (document.startViewTransition && !calm.matches && from) { from.classList.add('vt-art'); document.startViewTransition(() => { from.classList.remove('vt-art'); fn(); }).finished.then(settle, settle); } else fn();
 }
+
+const settle = () => dispatchEvent(new Event('resize'));   // the JARVIS button looks for a free spot again
 
 /* ---------- the studio ---------- */
 function studio() {
   const list = msgs(); S.at = Math.min(S.at, list.length - 1); document.title = shopName() + ' · Campaigns';
   const f = M.FLOWS.find((x) => x.id === S.flow);
-  const line = `<div class="line" role="tablist" aria-label="Messages in this flow">${list.map((m, i) => `<button type="button" role="tab" class="stop ${m.kind === 'text' ? 't' : ''}" data-at="${i}" aria-selected="${i === S.at}"><i></i><b>${m.kind === 'text' ? 'Text' : 'Email'}</b><span>${M.dayWord(m.day)}</span></button>`).join('')}<button type="button" class="addstop" data-do="addmsg" aria-label="Add a message">${IC.plus}</button></div>`;
+  const line = `<div class="line" role="tablist" aria-label="Messages in this flow">${list.map((m, i) => `<button type="button" role="tab" class="stop ${m.kind === 'text' ? 't' : ''}" data-at="${i}" aria-selected="${i === S.at}"><i></i><b>${m.kind === 'text' ? 'Text' : 'Email'}</b><span>${M.dayWord(m.day, fid())}</span></button>`).join('')}<button type="button" class="addstop" data-do="addmsg" aria-label="Add a message">${IC.plus}</button></div>`;
   const seas = S.flow === 'seasonal' ? M.SEASONS.map((s) => `<button type="button" class="chip s" data-season="${s}" aria-pressed="${s === S.season}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('') : '';
   const who = `<p class="who">${f.who}. ${f.stop}.</p>`;
   app.innerHTML = `<header class="bar"><button type="button" class="b" data-do="wall" aria-label="All trades">${IC.back}</button><h1><button type="button" data-do="shop" aria-label="${esc(shopName())}: business details"><span>${esc(shopName())}</span>${IC.pen}</button></h1><button type="button" class="b" id="undo" data-do="undo" aria-label="Undo" ${S.undo.length ? '' : 'disabled'}>${IC.undo}</button><span data-theme-slot></span></header>
@@ -71,7 +74,8 @@ function studio() {
   <div class="dock mobdock"></div>`;
   if (desk.matches) $('.mobdock').remove();
   slot(); stage(); dock(); if (desk.matches) panel();
-  $$('.flows, .mob .line').forEach((r) => { const on = $('[aria-selected="true"],[aria-pressed="true"]', r); if (on) r.scrollLeft = on.offsetLeft - r.offsetLeft - 16; });
+  $$('.flows, .mob .line').forEach((r) => { const on = $('[aria-selected="true"],[aria-pressed="true"]', r); if (on && on.offsetLeft + on.offsetWidth > r.offsetLeft + r.clientWidth - 24) r.scrollLeft = on.offsetLeft - r.offsetLeft - 60; });
+  settle();
 }
 function dock() {
   const n = checks().filter((c) => c.level === 'stop').length, html = `<button type="button" class="btn" data-do="check">Checks <span class="n ${n ? '' : 'ok'}">${n || '✓'}</span></button><button type="button" class="btn go" data-do="export">Save the pack</button>`;
@@ -86,7 +90,7 @@ const merge = (s) => esc(String(s || '')).replace(/\{(\w+)\}/g, (_, k) => esc({ 
 function stage() {
   const m = msg(), mid = $('#mid');
   if (m.kind === 'text') {
-    mid.innerHTML = `<div class="sms"><div class="top">${av()}${esc(shopName())}<br>${M.dayWord(m.day)}, ${M.clock(m.hour)}</div><button type="button" class="bub" data-do="msg" aria-label="Edit the text"></button><p class="meta"></p></div>`; smsPaint(); return;
+    mid.innerHTML = `<div class="sms"><div class="top">${av()}${esc(shopName())}<br>${M.when(m, fid())}</div><button type="button" class="bub" data-do="msg" aria-label="Edit the text"></button><p class="meta"></p></div>`; smsPaint(); return;
   }
   mid.innerHTML = `<div class="viewbar"><div class="seg"><button type="button" data-view="wide" aria-pressed="${S.wide}">Computer</button><button type="button" data-view="phone" aria-pressed="${!S.wide}">Phone</button></div><button type="button" class="quiet" data-do="dark">${S.dark ? 'Show it in light mode' : 'Show it in dark mode'}</button></div>
   <button type="button" class="inbox" data-do="msg" aria-label="Edit the subject and preview line"></button><div class="paper"><iframe id="mail" title="The email" sandbox="allow-same-origin"></iframe></div>`;
@@ -132,7 +136,8 @@ const PANEL = {
     return { t: m.kind === 'text' ? 'This text' : 'This email', h: `
     ${m.kind === 'text' ? fld('Words', 'body', m.body, { area: 1, rows: 4, max: 600, help: '{name} is their first name, {link} is the booking page, {phone} is the phone number.' }) : fld('Subject', 'subject', m.subject, { max: 120 }) + fld('Preview line', 'pre', m.pre, { max: 160, help: 'The grey words next to the subject in the inbox.' })}
     <div class="two">${fld('Day', 'day', m.day, { type: 'number', mode: 'numeric' })}<label class="fld">Time<select data-k="hour">${hours.map((h) => `<option value="${h}" ${h === m.hour ? 'selected' : ''}>${M.clock(h)}</option>`).join('')}</select></label></div>
-    ${m.kind === 'email' ? `<div class="grp"><h3>Parts</h3><div class="list">${m.blocks.map((b, i) => `<button type="button" class="it" data-block="${i}">${IC.pen}<span>${BLOCKS[b.type] || b.type}<small>${esc((b.t || (b.rows ? b.rows.map((r) => r.k || r.v).join(', ') : '') || (b.type === 'sign' ? shopName() : '')).slice(0, 60))}</small></span>${IC.next}</button>`).join('')}</div><button type="button" class="quiet" data-do="add">${IC.plus}Add a part</button></div>` : ''}
+    ${m.kind === 'email' && S.shop.offer && S.shop.offer.on && !m.blocks.some((b) => b.to === 'rev') ? `<label class="tick"><input type="checkbox" data-k="nooffer" data-not ${m.nooffer ? '' : 'checked'}><span>Show the offer in this email</span></label>` : ''}
+    ${m.kind === 'email' ? `<div class="grp"><h3>Parts</h3><div class="list">${m.blocks.map((b, i) => `<button type="button" class="it" data-block="${i}">${IC.pen}<span>${BLOCKS[b.type] || b.type}<small>${esc((b.t || (b.rows ? b.rows.map((r) => r.k || r.v).join(', ') : '') || (b.type === 'sign' ? shopName() : '')).replace(/^(.{56}\S*)\s.+$/s, '$1...'))}</small></span>${IC.next}</button>`).join('')}</div><button type="button" class="quiet" data-do="add">${IC.plus}Add a part</button></div>` : ''}
     <div class="acts">${m.kind === 'email' && !desk.matches ? `<button type="button" class="quiet" data-do="dark">${IC.eye}${S.dark ? 'Light mode' : 'Dark mode'}</button>` : ''}${(S.shop.edits || {})[fid()] ? `<button type="button" class="quiet" data-do="reset">${IC.undo}Back to the original words</button>` : ''}${n > 1 ? `<button type="button" class="quiet bad" data-do="delmsg">${IC.bin}Delete this ${m.kind}</button>` : ''}</div>` };
   },
   block() {
@@ -179,11 +184,11 @@ const PANEL = {
     <p>Always in, and locked: the ad line, the postal address and the way out in every email, the name and STOP in every text. These checks are not legal advice.</p>` };
   },
   export() {
-    const n = M.planFor(S.shop, S.all ? M.FLOWS.map((f) => f.id) : [S.flow]), e = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'email').length, 0), t = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'text').length, 0), k = checks().filter((c) => c.level === 'stop').length, m = msg();
+    const n = M.planFor(S.shop, S.all ? M.FLOWS.map((f) => f.id) : [S.flow]), e = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'email').length, 0), t = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'text').length, 0), open = n.map((p) => [p, M.check(S.shop, p.id, p.msgs).filter((c) => c.level === 'stop').length]).filter((x) => x[1]), m = msg();
     return { t: 'Save the pack', h: `<div class="fld">What<div class="seg"><button type="button" data-all="0" aria-pressed="${!S.all}">${M.flowName(S.flow)}</button><button type="button" data-all="1" aria-pressed="${S.all}">All six flows</button></div></div>
     <div class="fld">Made for<div class="seg">${Object.entries(M.PLATFORMS).map(([id, p]) => `<button type="button" data-pf="${id}" aria-pressed="${id === S.platform}">${p.name}</button>`).join('')}</div><small>${S.platform === 'plain' ? 'Drafts for your own mail app, one person at a time.' : `First names and the unsubscribe link in the way ${M.PLATFORMS[S.platform].name} wants them.`}</small></div>
     <button type="button" class="btn go" data-do="zip">${IC.save}Save ${e} email${e === 1 ? '' : 's'}${t ? ` and ${t} text${t === 1 ? '' : 's'}` : ''}</button>
-    <p>${k ? `${k} thing${k === 1 ? ' is' : 's are'} still open in this flow, so the files say <b>sample</b>. ` : ''}In the pack: a page for the client to approve, the emails, the texts, the pictures, the schedule and a one-page how-to.</p>
+    ${open.length ? `<p>These checks are still open, so the files say <b style="color:var(--text)">sample</b>:</p><div class="list">${open.map(([p, k]) => `<button type="button" class="it stopx" data-openflow="${p.id}">${IC.stop}<span>${esc(p.name)}<small>${M.count(k, 'thing')} to settle</small></span>${IC.next}</button>`).join('')}</div>` : ''}<p>In the pack: a page for the client to approve, the emails, the texts, the pictures, the schedule and a one-page how-to.</p>
     <div class="list">${`<button type="button" class="it" data-do="proof">${IC.page}<span>Open the approval page<small>Print it or save it as a PDF</small></span>${IC.next}</button>`}
     ${m.kind === 'email' ? `<button type="button" class="it" data-do="copyhtml">${IC.copy}<span>Copy this email as code</span><span></span></button>` : ''}<button type="button" class="it" data-do="copytext">${IC.copy}<span>Copy this ${m.kind === 'text' ? 'text' : 'email as plain words'}</span><span></span></button>
     <button type="button" class="it" data-do="draft">${m.kind === 'text' ? IC.text : IC.mail}<span>Open as a draft on this device<small>You choose who gets it, and you press send</small></span>${IC.next}</button></div>` };
@@ -279,6 +284,7 @@ document.addEventListener('click', (e) => {
   else if (d.delrow) { edit((l) => { const b = l[S.at].blocks[S.sel.i]; b.rows.splice(+d.delrow, 1); if (!b.rows.length) b.rows.push({ k: '', v: '' }); }); repaint(); redraw(); }
   else if (d.color) { snap(); S.shop.color = d.color === M.LOOKS[S.shop.trade].accent ? '' : d.color; save(); repaint(); $$('[data-color]').forEach((b) => b.setAttribute('aria-pressed', b === t)); }
   else if (d.all) { S.all = d.all === '1'; redraw(); }
+  else if (d.openflow) { const q = M.SEASONS.includes(d.openflow); S.flow = q ? 'seasonal' : d.openflow; if (q) S.season = d.openflow; S.at = 0; closeSheet(); studio(); open({ kind: 'check' }); }
   else if (d.pf) { S.platform = d.pf; redraw(); }
   else if (d.fix) { if (d.fix === 'msg') { S.at = +d.n || 0; closeSheet(); studio(); open({ kind: 'msg' }); } else open({ kind: d.fix === 'shop' ? 'shop' : 'check' }); }
 });
@@ -288,7 +294,7 @@ document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.m
 document.addEventListener('input', (e) => {
   const t = e.target, k = t.dataset.k;
   if (t.dataset.colorIn != null) { if (field !== t) { snap(); field = t; } S.shop.color = t.value; save(); repaint(); return; }
-  if (t.dataset.ask != null) { snap(); S.shop.asks = S.shop.asks || {}; if (t.checked) S.shop.asks[t.dataset.ask] = true; else delete S.shop.asks[t.dataset.ask]; save(); dock(); return; }
+  if (t.dataset.ask != null) { snap(); S.shop.asks = S.shop.asks || {}; if (t.checked) S.shop.asks[t.dataset.ask] = true; else delete S.shop.asks[t.dataset.ask]; save(); redraw(); dock(); const b = $$('[data-ask]').find((x) => x.dataset.ask === t.dataset.ask); if (b) b.focus({ preventScroll: true }); return; }
   if (!k || k === 'paste') return;
   if (field !== t) { snap(); field = t; }
   let v = t.type === 'checkbox' ? t.checked : t.value;
@@ -299,7 +305,7 @@ document.addEventListener('input', (e) => {
   if (t.dataset.not != null) v = !v;
   if (k === 'day') v = Math.max(0, Math.min(365, parseInt(v, 10) || 0)); if (k === 'hour') v = +v;
   edit((l) => { const m = l[S.at]; if (S.sel.kind === 'block') { const b = m.blocks[S.sel.i]; if (t.dataset.row != null) b.rows[+t.dataset.row][k] = v; else b[k] = v; } else m[k] = v; }, { quiet: true });
-  if (k === 'day' || k === 'hour') $$(`.stop[data-at="${S.at}"] span`).forEach((x) => { x.textContent = M.dayWord(msg().day); });
+  if (k === 'day' || k === 'hour') $$(`.stop[data-at="${S.at}"] span`).forEach((x) => { x.textContent = M.dayWord(msg().day, fid()); });
   repaint(); if (k === 'to') redraw();
 });
 document.addEventListener('change', async (e) => {
@@ -314,7 +320,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && S.shop) { e.preventDefault(); undo(); }
   if (e.target.getAttribute && e.target.getAttribute('role') === 'tab' && /Arrow(Left|Right|Up|Down)/.test(e.key)) { const l = $$('[role="tab"]', e.target.parentNode), n = l[(l.indexOf(e.target) + (/Right|Down/.test(e.key) ? 1 : -1) + l.length) % l.length]; if (n) { e.preventDefault(); const q = n.dataset.at != null ? `[data-at="${n.dataset.at}"]` : `[role="tab"][data-flow="${n.dataset.flow}"]`; n.click(); const m = $$(q).find((x) => x.offsetParent); if (m) m.focus(); } }
 });
-function route() { const s = db.shops.find((x) => '#' + x.id === location.hash); if (s) { if (S.shop !== s) { S.shop = s; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; } studio(); } else if (M.LOOKS[location.hash.slice(1)]) { startTrade(location.hash.slice(1)); studio(); } else wall(); }
+function route() { const s = db.shops.find((x) => '#' + x.id === location.hash); if (s) { if (S.shop !== s) { S.shop = s; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; } studio(); } else if (M.LOOKS[location.hash.slice(1)]) { startTrade(location.hash.slice(1), true); studio(); } else wall(); }
 addEventListener('popstate', () => { sheet.hidden = true; sheet.innerHTML = ''; app.inert = false; document.documentElement.style.overflow = ''; route(); });
 desk.addEventListener('change', () => { if (S.shop) { sheet.hidden = true; sheet.innerHTML = ''; app.inert = false; document.documentElement.style.overflow = ''; studio(); } });
 route();

@@ -4,7 +4,7 @@ const root = document.documentElement, calm = matchMedia('(prefers-reduced-motio
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const keep = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 
-const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
+const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample') || $('.top')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
 barTint();
 $$('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => {
   const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -34,14 +34,14 @@ if (hoursEl) {
 
 // their own name on the sample: ?biz=Name&town=Town&phone=5551234567
 const ask = new URLSearchParams(location.search), clean = (v, n) => (v || '').replace(/[<>{}]/g, '').trim().slice(0, n);
-const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town'), 30), tel = clean(ask.get('phone'), 20).replace(/[^\d+() -]/g, '');
+const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town') || ask.get('city'), 30), ten = (ask.get('phone') || ask.get('tel') || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), tel = ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : '';
 if (biz) {
   $$('[data-biz]').forEach((e) => { e.textContent = biz; });
-  $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
+  if ($('.sample')) $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
   document.title = `${biz} · sample site`;
 }
 if (town) $$('[data-town]').forEach((e) => { e.textContent = town; });
-if (tel) $$('a[href^="tel:"]').forEach((e) => { e.href = 'tel:' + tel.replace(/[^\d+]/g, ''); if (/\d{3}/.test(e.textContent)) e.textContent = tel; });
+if (tel) $$('a[href^="tel:"]').forEach((e) => { e.href = 'tel:+1' + ten; if (/\d{3}/.test(e.textContent)) e.textContent = tel; });
 if (biz || town || tel) $$('a[href]').forEach((a) => { const h = a.getAttribute('href'); if (/^[\w-]*\.html/.test(h) || h === './') { const [p, x] = h.split('#'); a.href = p + location.search + (x ? '#' + x : ''); } });
 
 // the form: says what is missing next to the field, never sends anything from a sample
@@ -51,16 +51,19 @@ if (form) {
   if (carried && about && !about.value) about.value = carried;
   const day = form.elements.day;
   if (day) { const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); day.min = n.toISOString().slice(0, 10); }
-  const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : '';
+  const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : f.name === 'day' && closed(f.value) ? `We are closed on ${closed(f.value)}s. Pick another day.` : '';
+  const closed = (v) => { const h = $('.hours'), d = v && h ? new Date(v + 'T12:00') : null; return d && !JSON.parse(h.dataset.hours)[d.getDay()] ? d.toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
   const show = (f) => { const m = bad(f), e = $('#' + f.id + '-e'); if (!e) return m; e.textContent = m; m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); return m; };
   form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) show(e.target); });   // never on blur: the button would move away from under the finger
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const wrong = [...form.elements].filter((f) => f.name && show(f));
     if (wrong[0]) return wrong[0].focus();
+    if (form.hasAttribute('data-live')) return form.submit();                  // a client's real site: the host's own form inbox takes it
     const done = $('.done'); $('[data-first]').textContent = form.elements.name.value.trim().split(' ')[0];
     form.hidden = true; done.hidden = false; $('h2', done).focus(); done.scrollIntoView({ block: 'center' });
   });
+  if (form.hasAttribute('data-live') && /[?&]sent/.test(location.search)) { form.hidden = true; $('.done').hidden = false; }
   $('[data-again]').addEventListener('click', () => { form.hidden = false; $('.done').hidden = true; form.elements.name.focus(); });
 }
 const carry = (text) => keep.set('site.note:' + location.pathname.split('/').slice(-2)[0], text);
@@ -90,10 +93,10 @@ if (plot) {
     ['Tired, unless you planned for it', 'Most gardens sag here. Grasses and coneflowers are why ours don\'t.', ['Check watering, not guess it', 'Order bulbs for spring', 'Leave the seed heads for birds']],
     ['The best month to plant', 'Warm soil, cool air, more rain. Roots get a head start on next year.', ['Move and divide big clumps', 'Seed the thin parts of the lawn', 'Plant trees and shrubs']],
     ['Color, one last time', 'We choose trees for this month as much as for spring.', ['Leaves off the lawn, onto the beds', 'Bulbs in the ground', 'Last feed for the lawn']],
-    ['Put it to bed', 'The grasses go copper and hold their shape until the snow.', ['Drain hoses and outside taps', 'Wrap young trunks', 'Sharpen everything']],
+    ['Put it to bed', 'The grasses go copper and hold their shape until the snow.', ['Drain hoses and outdoor faucets', 'Wrap young trunks', 'Sharpen everything']],
     ['Lights, berries, frost', 'Five warm lights do more than fifty bright ones.', ['Light the tree from below', 'Cut holly for the door', 'Walk round and plan the spring']]];
   // where each picture is at its fullest
-  const KEYS = [['winter', .4], ['spring', 3.6], ['summer', 6.4], ['autumn', 9.8], ['winter', 12.4]], SKY = { light: { winter: [221, 230, 240], spring: [245, 222, 230], summer: [214, 233, 206], autumn: [247, 219, 200] }, dark: { winter: [22, 32, 46], spring: [46, 27, 38], summer: [16, 40, 26], autumn: [52, 28, 18] } };
+  const KEYS = [['winter', .4], ['spring', 3.6], ['summer', 6.4], ['autumn', 9.8], ['winter', 12.4]], SKY = { light: { winter: [221, 230, 240], spring: [245, 222, 230], summer: [214, 233, 206], autumn: [247, 219, 200] }, dark: { winter: [22, 32, 46], spring: [20, 44, 34], summer: [16, 40, 26], autumn: [52, 28, 18] } };
   const im = {}; for (const k of ['spring', 'summer', 'autumn', 'winter']) { const i = im[k] = new Image(); i.alt = ''; i.dataset.k = k; plot.prepend(i); }
   im.spring.fetchPriority = 'high'; im.spring.src = 'spring.webp'; const more = () => { for (const k in im) if (!im[k].src) im[k].src = k + '.webp'; }; document.readyState === 'complete' ? more() : addEventListener('load', more);
   const range = $('#m'), letters = $('.letters'), cv = $('canvas', plot), c = cv.getContext('2d');

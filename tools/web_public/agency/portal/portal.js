@@ -41,7 +41,7 @@ async function open() {
   $('identify').textContent = '"' + P.identify(st.caller, conf.agency) + '"';
   try { book = await getJSON('price.json'); } catch (e) { book = null; }
   try { const j = await getJSON('calllist.json'); list = Array.isArray(j.leads) ? j.leads : []; price = j.price || null;
-    const chk = await getJSON('../leads/checked.json').catch(() => null); if (chk && chk.sites) list = list.filter((L) => !chk.sites[L.id]); }   // shops the website check found to have a site are not called (a-leads 12-26)
+    const chk = await getJSON('checked.json').catch(() => null); if (chk && chk.sites) list = list.filter((L) => !chk.sites[L.id]); }   // shops the website check found to have a site are not called (a-leads 12-26)
   catch (e) { list = []; $('status').textContent = 'Could not load the list. Pull down to try again.'; }
   wire(); render();
   setInterval(render, 60000);

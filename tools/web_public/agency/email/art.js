@@ -15,7 +15,7 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 /* header colour, ink on it, accent (buttons), and how the email is laid out: see mailcore.js render() */
 export const LOOKS = {
   dentist:     { name: 'Dentist',        band: '#BFE8DF', on: '#0B3B3A', accent: '#0B6B66', soft: '#E9F6F2', layout: 'top',   caps: 0, align: 'left',   list: 'num',   btn: 'pill',   radius: 22 },
-  hvac:        { name: 'Heating + air',  band: '#10264A', on: '#FFFFFF', accent: '#E2482A', soft: '#EEF3FA', layout: 'under', caps: 0, align: 'left',   list: 'rows',  btn: 'round',  radius: 10 },
+  hvac:        { name: 'Heating + air',  band: '#10264A', on: '#FFFFFF', accent: '#C5371A', soft: '#EEF3FA', layout: 'under', caps: 0, align: 'left',   list: 'rows',  btn: 'round',  radius: 10 },
   barber:      { name: 'Barber',         band: '#BF2A22', on: '#FFFFFF', accent: '#16294F', soft: '#F4F2EF', layout: 'top',   caps: 1, align: 'left',   list: 'rows',  btn: 'square', radius: 0 },
   auto:        { name: 'Auto repair',    band: '#1A1C20', on: '#FFFFFF', accent: '#D93A12', soft: '#F1F1F2', layout: 'top',   caps: 1, align: 'left',   list: 'check', btn: 'square', radius: 2 },
   landscaping: { name: 'Landscaping',    band: '#BFE3F2', on: '#12361F', accent: '#1F6B38', soft: '#EDF6EC', layout: 'top',   caps: 0, align: 'center', list: 'cards', btn: 'pill',   radius: 18 },
@@ -41,7 +41,7 @@ const DRAW = {
     }
     const mouth = 'M96 300C230 262 380 330 600 330S970 262 1104 300C1080 620 880 850 600 850S120 620 96 300Z';
     return `<defs><clipPath id="m"><path d="${mouth}"/></clipPath></defs>`
-      + P('M40 286C200 210 400 262 600 292 800 262 1000 210 1160 286 1150 660 920 900 600 900S50 660 40 286Z', '#EE5F62')
+      + P('M40 286C200 210 400 262 600 292 800 262,1000 210 1160 286 1150 660 920 900 600 900S50 660 40 286Z', '#EE5F62')
       + P(mouth, '#6B1530')
       + `<g clip-path="url(#m)">${P('M250 900C300 730 450 690 600 720 750 690 900 730 950 900Z', '#EE5F62')}${P('M590 730C596 790 598 840 598 900L604 900C606 840 608 790 612 730Z', '#C8404B')}${G('translate(0 -168)', up)}${P('M60 250H1140V330C900 300 760 372 600 372S300 300 60 330Z', '#D94B52', 'opacity="0"')}</g>`
       + G('translate(905 250) rotate(-28)', R(-60, 62, 620, 44, 22, a) + R(-96, 56, 190, 56, 26, a) + [0, 1, 2, 3, 4, 5].map((i) => R(-86 + i * 30, 4, 22, 58, 7, i % 2 ? '#FFFFFF' : '#8FD8CB')).join('')
@@ -67,24 +67,24 @@ const DRAW = {
     let st = '';
     for (let i = -4; i < 14; i++) st += P(`M330 ${i * 150}L870 ${i * 150 - 300}V${i * 150 - 236}L330 ${i * 150 + 64}Z`, i % 2 ? '#16294F' : '#BF2A22');
     return `<defs><clipPath id="p"><rect x="372" y="96" width="330" height="840"/></clipPath></defs>`
-      + R(420, 60, 330, 900, 0, '#8E1912', 'opacity=".55"')
-      + R(372, 96, 330, 840, 0, '#FFFFFF') + `<g clip-path="url(#p)">${G('translate(-60 0)', st)}${R(372, 96, 74, 840, 0, '#FFFFFF', 'opacity=".34"')}${R(628, 96, 74, 840, 0, '#0A1430', 'opacity=".26"')}</g>`
-      + R(336, 40, 402, 78, 12, '#16294F') + R(336, 40, 402, 26, 12, '#2B4478') + P('M398 40C398-60 676-60 676 40Z', '#FFFFFF') + P('M560-32C640-20 676 0 676 40H590Z', '#D9DEE8')
-      + G('translate(764 250) rotate(24)', P('M26 40H168V470C168 500 26 500 26 470Z', '#8E1912', 'opacity=".5" transform="translate(-34 26)"')
+      + R(420, 150, 330, 900, 0, '#8E1912', 'opacity=".55"')
+      + G('translate(0 104)', R(372, 96, 330, 840, 0, '#FFFFFF') + `<g clip-path="url(#p)">${G('translate(-60 0)', st)}${R(372, 96, 74, 840, 0, '#FFFFFF', 'opacity=".34"')}${R(628, 96, 74, 840, 0, '#0A1430', 'opacity=".26"')}</g>`
+      + R(336, 40, 402, 78, 12, '#16294F') + R(336, 40, 402, 26, 12, '#2B4478') + P('M398 40C398-60 676-60 676 40Z', '#FFFFFF') + P('M560-32C640-20 676 0 676 40H590Z', '#D9DEE8'))
+      + G('translate(764 330) rotate(24)', P('M26 40H168V470C168 500 26 500 26 470Z', '#8E1912', 'opacity=".5" transform="translate(-34 26)"')
         + P('M0 0H146C158 160 158 300 146 452H22C6 300 0 150 0 0Z', '#EDF1F6') + P('M0 0H40C46 150 50 300 58 452H22C6 300 0 150 0 0Z', '#FFFFFF') + P('M128 0H146C158 160 158 300 146 452H132C142 300 142 150 128 0Z', '#AEB9CA')
-        + P('M52-6H150V40H52Z', '#AEB9CA') + C(100, -20, 40, '#16294F') + G('translate(100 -20) rotate(-118)', R(-34, -30, 520, 68, 34, '#16294F') + R(-14, -16, 470, 14, 7, '#2B4478')) + C(100, -20, 13, '#EDF1F6'))
+        + P('M52-6H150V40H52Z', '#AEB9CA') + C(100, -20, 40, '#16294F') + G('translate(100 -20) rotate(-62)', R(-34, -30, 330, 68, 34, '#16294F') + R(-14, -16, 280, 14, 7, '#2B4478')) + C(100, -20, 13, '#EDF1F6'))
       + G('translate(70 300) rotate(-10)', R(14, 18, 150, 480, 14, '#8E1912', 'opacity=".5"') + R(0, 0, 60, 480, 12, '#FFFFFF') + Array.from({ length: 22 }, (_, i) => R(54, 12 + i * 21, 96, 11, 5, '#FFFFFF')).join(''));
   },
   auto(b, a) {                                               // the car up on the lift, seen from the side
     const wheel = (x, y) => C(x, y, 92, '#0A0B0D') + C(x, y, 92, 'none', 'stroke="#33373F" stroke-width="10"') + C(x, y, 56, '#D9DDE3') + Array.from({ length: 5 }, (_, i) => { const [p, q] = pol(x, y, 34, (i * 2 * Math.PI) / 5 - 1.57); return C(n1(p), n1(q), 13, '#1A1C20'); }).join('') + C(x, y, 12, a);
     return P('M0 0H1200V900H0Z', b)
-      + P('M330 0H870L1080 900H120Z', '#23262C') + P('M430 0H770L900 900H300Z', '#2B2F36')
-      + R(420, 0, 360, 16, 0, '#FFFFFF') + R(0, 792, 1200, 108, 0, '#101114') + R(0, 792, 1200, 6, 0, '#3A3F48')
+      + `<defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A505B"/><stop offset=".8" stop-color="#202329"/></linearGradient></defs>`
+      + P('M440 78H760L980 900H220Z', 'url(#l)') + R(420, 62, 360, 16, 8, '#FFFFFF') + R(480, 0, 6, 62, 0, '#3A3F48') + R(714, 0, 6, 62, 0, '#3A3F48') + R(0, 792, 1200, 108, 0, '#101114') + R(0, 792, 1200, 6, 0, '#3A3F48')
       + R(332, 600, 54, 200, 4, '#3A3F48') + R(812, 600, 54, 200, 4, '#3A3F48') + R(332, 600, 16, 200, 4, '#565D69') + R(812, 600, 16, 200, 4, '#565D69')
       + R(250, 578, 700, 34, 6, a) + R(250, 578, 700, 10, 5, '#FF8A66') + R(290, 780, 138, 22, 4, a) + R(770, 780, 138, 22, 4, a)
       + P('M132 470C128 392 176 352 262 340L382 226C402 206 430 196 462 196H712C752 196 782 208 808 234L914 334C1010 344 1072 372 1078 436L1084 500C1084 520 1072 530 1052 530H158C140 530 132 512 132 470Z', a)
       + P('M132 470H1082L1084 500C1084 520 1072 530 1052 530H158C140 530 132 512 132 470Z', '#8F230A')
-      + P('M262 340C400 330 780 326 914 334 1010 344 1052 360 1068 392 900 372 320 372 160 396 182 362 216 346 262 340Z', '#FF7A52')
+      + P('M262 340C400 330 780 326 914 334,1010 344 1052 360 1068 392 900 372 320 372 160 396 182 362 216 346 262 340Z', '#FF7A52')
       + P('M414 246C426 234 444 228 464 228H566V330H330Z', '#BFE6F5') + P('M596 228H708C742 228 764 236 784 256L856 330H596Z', '#BFE6F5')
       + P('M414 246C426 234 444 228 464 228H500L400 330H330Z', '#FFFFFF', 'opacity=".7"') + P('M650 228H690L620 330H596V306Z', '#FFFFFF', 'opacity=".7"')
       + R(604, 404, 74, 14, 7, '#5E1605') + R(360, 404, 74, 14, 7, '#5E1605') + L('M582 340V524', '#8F230A', 5) + L('M330 344C326 400 330 470 344 524', '#8F230A', 5)
@@ -98,8 +98,8 @@ const DRAW = {
     const tree = (x, y, r, c, d, e) => R(x - r * 0.08, y, r * 0.16, r * 1.5, 0, '#5B3527') + C(x, y, r, c) + P(`M${x} ${y - r}A${r} ${r} 0 0 1 ${x} ${y + r}A${r * 1.25} ${r * 1.25} 0 0 0 ${x} ${y - r}Z`, d) + (e || '');
     const cone = (x, y, w, h) => P(`M${x} ${y - h}L${x + w} ${y}H${x - w}Z`, '#1C5E36') + P(`M${x} ${y - h}L${x + w} ${y}H${x}Z`, '#134628');
     return C(930, 210, 120, '#FFFFFF') + C(930, 210, 92, '#FF8D6B')
-      + P('M0 330C150 250 300 250 430 320 560 250 720 260 860 330 980 280 1090 290 1200 330V460H0Z', '#9CCFBE')
-      + P('M0 392C260 340 520 360 780 392 940 372 1080 372 1200 384V900H0Z', '#2C7C41') + `<defs><clipPath id="g"><path d="M0 392C260 340 520 360 780 392 940 372 1080 372 1200 384V900H0Z"/></clipPath></defs><g clip-path="url(#g)">${s}</g>`
+      + P('M0 330C150 250 300 250 430 320 560 250 720 260 860 330 980 280,1090 290 1200 330V460H0Z', '#9CCFBE')
+      + P('M0 392C260 340 520 360 780 392 940 372,1080 372 1200 384V900H0Z', '#2C7C41') + `<defs><clipPath id="g"><path d="M0 392C260 340 520 360 780 392 940 372,1080 372 1200 384V900H0Z"/></clipPath></defs><g clip-path="url(#g)">${s}</g>`
       + cone(1010, 400, 34, 150) + cone(1072, 404, 40, 190) + cone(1140, 408, 36, 160)
       + tree(560, 318, 46, '#3F9350', '#2C7C41') + tree(478, 316, 60, '#5DB063', '#3F9350')
       + P('M0 640C40 470 190 430 280 520 360 480 440 560 430 660 380 760 120 800 0 780Z', '#134628') + P('M0 600C60 480 190 462 260 548 330 520 392 580 384 650 300 720 100 740 0 720Z', '#1F6B38')
@@ -119,7 +119,7 @@ const DRAW = {
   gym(b, a) {                                                // plates, close up, hard light
     const Y = '#D6FF3F', plate = (x, y, r, c, d, h) => C(x + 26, y + 26, r, '#000000', 'opacity=".5"') + C(x, y, r, c) + C(x, y, r * 0.86, 'none', `stroke="${d}" stroke-width="${n1(r * 0.05)}"`) + C(x, y, r * 0.5, 'none', `stroke="${d}" stroke-width="${n1(r * 0.04)}"`)
       + Array.from({ length: 5 }, (_, i) => { const t = (i * 2 * Math.PI) / 5 - 1.2, q = [t - 0.26, t + 0.26].map((z) => pol(x, y, r * 0.68, z)); return L(`M${n1(q[0][0])} ${n1(q[0][1])}A${n1(r * 0.68)} ${n1(r * 0.68)} 0 0 1 ${n1(q[1][0])} ${n1(q[1][1])}`, h, r * 0.13); }).join('');
-    return P('M0 900 520 0H900L380 900Z', '#1A1D1B') + P('M620 900 1140 0H1200V500L970 900Z', '#1A1D1B')
+    return `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset=".05" stop-color="#0E100F"/><stop offset=".6" stop-color="#1D201E"/></linearGradient></defs>` + P('M0 900 520 0H900L380 900Z', 'url(#s)') + P('M620 900 1140 0H1200V500L970 900Z', 'url(#s)')
       + plate(470, 480, 392, Y, '#A9D01A', '#0E100F') + plate(826, 556, 270, '#F3F5F0', '#C3C9BD', '#0E100F') + plate(1060, 640, 176, '#FF5A36', '#C93A1A', '#0E100F')
       + G('translate(470 480)', C(0, 0, 92, '#2A2E2B') + C(0, 0, 66, '#C9CFC6') + C(-8, -8, 50, '#EDF0EA') + Array.from({ length: 6 }, (_, i) => { const t = i * 1.047; return L(`M${n1(pol(0, 0, 18, t)[0])} ${n1(pol(0, 0, 18, t)[1])}L${n1(pol(0, 0, 44, t)[0])} ${n1(pol(0, 0, 44, t)[1])}`, '#9EA69A', 5); }).join('') + C(0, 0, 14, '#2A2E2B'))
       + C(826, 556, 34, '#0E100F') + C(1060, 640, 24, '#0E100F');
@@ -127,7 +127,7 @@ const DRAW = {
   law(b, a) {                                                // the page, the pen and the signature
     const line = (y, w) => R(0, y, w, 13, 6, '#C5CFDE');
     return P('M0 620 1200 380V900H0Z', '#CBD5E4')
-      + G('translate(400 -30) rotate(9)', P('M40 60H640V900H40Z', '#8FA0BC', 'opacity=".45" transform="translate(40 34)"') + R(26, 30, 600, 900, 6, '#F1F4F9') + R(0, 0, 600, 900, 6, '#FFFFFF')
+      + G('translate(420 60) rotate(9)', P('M40 60H640V900H40Z', '#8FA0BC', 'opacity=".45" transform="translate(40 34)"') + R(26, 30, 600, 900, 6, '#F1F4F9') + R(0, 0, 600, 900, 6, '#FFFFFF')
         + G('translate(70 90)', R(0, 0, 230, 26, 6, '#14213D') + R(0, 48, 130, 13, 6, a) + [112, 144, 176, 208, 262, 294, 326, 358, 412, 444, 476].map((y, i) => line(y, [460, 440, 455, 300, 460, 430, 450, 210, 460, 446, 260][i])).join('')
           + R(-14, 254, 6, 124, 3, a) + R(0, 640, 300, 5, 2, '#14213D') + L('M10 616C40 540 78 520 70 580 62 640 44 640 60 600 80 556 104 566 100 600 98 624 118 610 132 588 146 566 158 590 154 608 176 600 180 570 200 578 216 588 200 616 226 610 250 604 262 588 288 592', a, 8)))
       + G('translate(708 620) rotate(-34)', P('M40 44H600V96H40Z', '#6F82A3', 'opacity=".5" transform="translate(-6 34)"') + P('M0 26 96-10H150V62H96Z', '#C3CEDD') + P('M0 26 60 4V48Z', '#14213D') + L('M4 26H70', '#FFFFFF', 4) + R(146, -16, 440, 84, 30, '#14213D') + R(146, -16, 440, 28, 14, '#2C3F6B') + R(146, -16, 30, 84, 0, '#C3CEDD') + R(330, -16, 14, 84, 0, '#C3CEDD') + R(344, -28, 210, 14, 7, '#C3CEDD'))
@@ -139,7 +139,7 @@ const DRAW = {
     const st = (x1, y1, x2, y2, w = 26) => { const an = Math.atan2(y2 - y1, x2 - x1), px = (Math.sin(an) * w) / 2, py = (-Math.cos(an) * w) / 2; return P(`M${n1(x1 + px)} ${n1(y1 + py)}L${n1(x2 + px)} ${n1(y2 + py)}L${n1(x2 - px)} ${n1(y2 - py)}L${n1(x1 - px)} ${n1(y1 - py)}Z`, '#F0B48E') + L(`M${n1(x1 + px)} ${n1(y1 + py)}L${n1(x2 + px)} ${n1(y2 + py)}`, '#FFDCC5', 5); };
     let fr = '';
     for (let x = 640; x <= 1010; x += 74) { const top = 430 - 0; fr += st(x, top, x, 770, 24); }
-    return gr
+    return `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></linearGradient></defs>` + gr + R(0, 0, 1200, 260, 0, 'url(#f)')
       + `<g stroke-dasharray="16 14">${L('M600 150 180 430V770H600', '#FFFFFF', 7)}${L('M270 770V560H400V770M456 540H560V640H456Z', '#FFFFFF', 6)}</g>`
       + L('M180 830H600M180 812V848M600 812V848', '#FFFFFF', 5) + L('M130 430V770M112 430H148M112 770H148', '#FFFFFF', 5)
       + P('M600 150V770H1020V430Z', '#163789', 'opacity=".55"')
@@ -191,21 +191,21 @@ const DRAW = {
 };
 
 /* the seasons: a light layer in front, thin in the middle so it never sits on the subject */
-function season(id) {
+function season(id, trade) {
   const r = rng(id.length * 7919 + 11); let s = '';
   const spot = () => { let x, y; do { x = r() * 1200; y = r() * 900; } while (Math.hypot(x - 600, (y - 460) * 1.2) < 330); return [n1(x), n1(y)]; };
   if (id === 'winter') { for (let i = 0; i < 46; i++) { const [x, y] = spot(), q = 6 + r() * 15; s += C(x, y, n1(q), '#FFFFFF', `opacity="${n1(0.6 + r() * 0.4)}"`); } }
   if (id === 'spring') { for (let i = 0; i < 20; i++) { const [x, y] = spot(); s += G(`translate(${x} ${y}) rotate(${Math.round(r() * 360)}) scale(${n1(0.7 + r() * 0.8)})`, P('M0-26C20-22 22 6 0 24-22 6-20-22 0-26Z', i % 3 ? '#FFD3DF' : '#FFFFFF') + P('M0-26C20-22 22 6 0 24 8 6 8-10 0-26Z', '#F7A8BE')); } }
-  if (id === 'summer') { s += G('translate(1130 70)', Array.from({ length: 12 }, (_, i) => G(`rotate(${i * 30})`, P('M-15-150H15L6-250H-6Z', '#FF7F50'))).join('') + C(0, 0, 128, '#FF7F50') + C(0, 0, 100, '#FF9E79')); }
+  if (id === 'summer' && trade !== 'landscaping') { s += G('translate(1150 40) scale(.86)', Array.from({ length: 12 }, (_, i) => G(`rotate(${i * 30})`, P('M-15-150H15L6-250H-6Z', '#FF7F50'))).join('') + C(0, 0, 128, '#FF7F50') + C(0, 0, 100, '#FF9E79')); }
   if (id === 'fall') { for (let i = 0; i < 18; i++) { const [x, y] = spot(), c = [['#D9481C', '#A93210'], ['#8F2A1C', '#6B1B11'], ['#E9763F', '#C2531F']][i % 3]; s += G(`translate(${x} ${y}) rotate(${Math.round(r() * 360)}) scale(${n1(0.8 + r() * 0.8)})`, P('M0-44C30-24 34 12 0 40-34 12-30-24 0-44Z', c[0]) + P('M0-44C30-24 34 12 0 40Z', c[1]) + L('M0-30V58', c[1], 4)); } }
   return s;
 }
 /* the camera: each flow frames the same drawing its own way, so a customer never gets the same picture twice in a row */
-const CAM = { welcome: '0 0 1200 900', quote: '120 90 960 720', winback: '260 160 800 600', reminder: '40 180 960 720', thanks: '200 60 960 720' };
+const CAM = { welcome: '0 0 1200 900', quote: '170 0 1000 750', winback: '30 0 940 705', reminder: '240 0 960 720', thanks: '100 0 1040 780' };   // always from the top edge: the email's header sits right on it
 
 export function art(trade, o = {}) {
   const k = DRAW[trade] ? trade : 'barber', look = LOOKS[k], a = o.accent || look.accent, vb = CAM[o.flow] || CAM.welcome;
   const uid = o.uid || (k + (o.flow || '') + (o.n || ''));
-  const body = R(-60, -60, 1320, 1020, 0, look.band) + DRAW[k](look.band, k === 'gym' ? look.on : (k === 'auto' && !o.accent ? '#F04A1C' : a)) + season(o.flow || '');
+  const body = R(-60, -60, 1320, 1020, 0, look.band) + DRAW[k](look.band, k === 'gym' ? look.on : (k === 'auto' && !o.accent ? '#F04A1C' : a)) + season(o.flow || '', k);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="1200" height="900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${look.name}">${body.replace(/id="([a-z]\d*)"/g, `id="$1-${uid}"`).replace(/url\(#([a-z]\d*)\)/g, `url(#$1-${uid})`)}</svg>`;
 }

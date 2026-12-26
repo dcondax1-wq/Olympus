@@ -136,7 +136,7 @@ def build_website(job, out, s) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ local search
-def seo(job, out) -> str:
+def seo(job, out, pack=None) -> str:
     town, st, label = job.town, job.state, job.trade["label"]
     rows = []
     for n, l in job.services:
@@ -152,6 +152,10 @@ def seo(job, out) -> str:
         if a.lower() != town.lower():
             pages.append((f"{label} in {a}", slug(a), title(f"{label} in {a}, {st} | {job.name}", f"{label} in {a}, {st}"), cut(f"{job.name} works in {a}. {', '.join(n for n, _ in job.services[:3])}. Call {job.phone}.", 158)))
     base = job.url or "https://your-domain/"
+    if pack:                                                              # the SEO builder's words: ours step back
+        path = {p["path"]: p["name"] for p in pack["pages"]}
+        rows = [(w, path.get(u, u), town, "First" if next((p["first"] for p in pack["pages"] if p["path"] == u), False) else "After the main pages") for w, u in pack["words"]]
+        pages = [(p["name"] + ("" if p["first"] else " (later)"), p["path"].strip("/"), p["title"], p["desc"]) for p in pack["pages"]]
     addr = {"@type": "PostalAddress", "streetAddress": job.address, "addressLocality": town, "addressRegion": st, "postalCode": job.zip, "addressCountry": "US"}
     ld = {"@context": "https://schema.org", "@type": job.trade["schema"], "name": job.name, "telephone": job.e164, "address": {k: v for k, v in addr.items() if v}, "areaServed": job.areas,
           "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, **({"description": l} if l else {})}} for n, l in job.services]}
@@ -164,19 +168,22 @@ def seo(job, out) -> str:
     same = [x for x in (job.google_url, job.facebook, job.instagram) if x]
     if same:
         ld["sameAs"] = same
-    S.put(out, "schema.json", json.dumps(ld, indent=1, ensure_ascii=False) + "\n")
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(["phrase", "page", "town", "when"])
-    w.writerows(rows)
-    S.put(out, "word-map.csv", buf.getvalue())
+    if not pack:
+        S.put(out, "schema.json", json.dumps(ld, indent=1, ensure_ascii=False) + "\n")
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(["phrase", "page", "town", "when"])
+        w.writerows(rows)
+        S.put(out, "word-map.csv", buf.getvalue())
+    table, code = ("searches.csv", "schema-code.txt") if pack else ("word-map.csv", "schema.json")
     where = ["Google Business Profile", "Bing Places", "Apple Business Connect", "Facebook page", "Yelp", "Nextdoor", "The town's chamber of commerce", "The state license lookup, if your trade has one"]
     body = (S.sec("Words to be found for", "<p>What people nearby type. There are no search counts here: we have not measured them.</p>" + S.table(["Phrase", "Page", "When"], [(r[0], r[1], r[3]) for r in rows[:16]])
-                  + (f'<p class="soft" style="margin-top:16px">{len(rows) - 16} more in <a href="word-map.csv">word-map.csv</a>.</p>' if len(rows) > 16 else ""), f"{len(rows)} phrases")
-            + S.sec("One page, one question", "".join(S.copy(n, f"{t}\n{d}", f"{base}{sl + '/' if sl else ''}") for n, sl, t, d in pages), "First line: the title. Second line: the text Google may show under it.")
+                  + (f'<p class="soft" style="margin-top:16px">{len(rows) - 16} more in <a href="{table}">{table}</a>.</p>' if len(rows) > 16 else ""), f"{len(rows)} phrases")
+            + S.sec("One page, one question", "".join(S.copy(n, f"{t}\n{d}", f"{base}{sl + '/' if sl else ''}") for n, sl, t, d in pages), "The pages to have in the end, one for each question. First line: the title. Second line: the text Google may show under it. Not on your site yet? Until then, use the words on the page that covers it.")
+            + (S.sec("Answers for the site", "".join(S.copy(q, a) for q, a in pack["qa"]), "Drafts. Change every line that is not how you see it.") if pack and pack["qa"] else "")
             + S.sec("Before a town page", "<p>A town page needs something true about that town: a job done there, the drive time, a local rule. With nothing to say, one line on the home page is better.</p>")
             + S.sec("Same name, same number", S.copy("Use exactly this everywhere", f"{job.name}\n{job.address_line}\n{job.phone}" + (f"\n{job.url}" if job.url else "")) + S.checks(where, "w"))
-            + S.sec("For the website's code", '<p>Search engines read your facts from <a href="schema.json">schema.json</a>. It holds only what you told us.</p>')
+            + S.sec("For the website's code", f'<p>Search engines read your facts from <a href="{code}">{code}</a>. It holds only what you told us.</p>')
             + S.sec("How we will know", S.ul(["Search Console: which phrases showed the site, and how often people tapped.", "The Google listing: calls and requests for directions.", "Compare the same month with the year before. Give new pages 3 to 6 months."])))
     S.put(out, "local-search.html", S.page(job, "Local search", body, h1=f"Be the answer in {town}", lede=f"{len(rows)} phrases, {len(pages)} pages, and one list of places where your name must match."))
     return f"{len(rows)} phrases, {len(pages)} page titles, schema file"
@@ -191,7 +198,7 @@ def google(job, out) -> str:
     names = [n for n, _ in job.services]
     lst = (", ".join(n.lower() for n in names[:-1]) + " and " + names[-1].lower()) if len(names) > 1 else names[0].lower()
     where = f"{', '.join(job.areas[:-1])} and {job.areas[-1]}" if len(job.areas) > 1 else job.town
-    desc = cut(f"{dot(job.about)}Our services: {lst}. We work in {where}. " + (f"Open {job.hours_line}." if job.hours["ok"] else ""), 750)
+    desc = job.google_desc if 0 < len(job.google_desc) <= 750 else cut(f"{dot(job.about)}Our services: {lst}. We work in {where}. " + (f"Open {job.hours_line}." if job.hours["ok"] else ""), 750)
     st, sl = job.trade[season_of(job.start.month)]
     posts = [(names[0], f"{names[0]} in {job.town}. {dot(job.services[0][1])}Call {job.name} and tell us what you need.")]
     posts += [(n, f"We also do {n.lower()}. {dot(l)}Ask us about it.") for n, l in job.services[1:2]]
@@ -237,9 +244,9 @@ def brand(job, out) -> str:
            ".bc{width:100%;max-width:440px;aspect-ratio:3.5/2;border-radius:10px;background:#fff;color:#11161c;border:1px solid var(--line);padding:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bc b{display:block;font-size:1.25rem;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}.bc.fr b{white-space:normal;font-size:1.5rem}.bc span{display:block;font-size:.8125rem;margin-top:4px;overflow-wrap:anywhere}"
            f".bc.fr{{background:{p['fill']};color:{p['ink']};flex-direction:column;align-items:flex-start;border:0}}.bc.fr span{{font-size:.9375rem}}.bc .q{{flex:none}}.bc .q svg{{width:104px;height:104px;display:block}}@media print{{.bc{{width:3.5in;height:2in}}}}.mk{{display:flex;gap:24px;align-items:end;flex-wrap:wrap}}")
     ratio = K.contrast(p["fill"], p["ink"])
-    body = (S.sec("The mark", (f'<p>Your own logo comes first: <a href="{logo}">{logo}</a>. The letter mark is for tiny places.</p>' if logo else "<p>A letter mark, until there is a real logo. It holds its shape down to 32 pixels.</p>") + f'<div class="mk">{S.mark(job, 128)}{S.mark(job, 64)}{S.mark(job, 32)}{S.mark(job, 64, "#11161c", "#ffffff")}</div><p style="margin-top:16px">Files: <a href="mark.svg">in color</a>, <a href="mark-one-color.svg">one color</a></p>')
+    body = (S.sec("The mark", (f'<p style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px"><img src="{logo}" alt="{E(job.name)} logo" style="display:block;max-width:min(100%,280px);max-height:120px"></p><p>Your own logo comes first: <a href="{logo}">{logo}</a>. The letter mark is for tiny places.</p>' if logo else "<p>A letter mark, until there is a real logo. It holds its shape down to 32 pixels.</p>") + f'<div class="mk">{S.mark(job, 128)}{S.mark(job, 64)}{S.mark(job, 32)}{S.mark(job, 64, "#11161c", "#ffffff")}</div><p style="margin-top:16px">Files: <a href="mark.svg">in color</a>, <a href="mark-one-color.svg">one color</a></p>')
             + S.sec("Colors", '<div class="pal">' + "".join(f'<div style="background:{c};color:{i}"><b>{n}</b><span class="num">{c}</span></div>' for n, c, i in colors) + f'</div><p class="soft" style="margin-top:16px">Text on the main color reads at {ratio:.1f} to 1. The minimum is 4.5.</p>', "From your brand color." if job.own_color else "A starting point. Tell us the color of your van or sign.")
-            + S.sec("Business card", front + back + '<button class="btn np" type="button" data-print>Print</button>', "3.5 by 2 inches. The code saves you as a contact.")
+            + S.sec("Business card", front + back + '<button class="btn np" type="button" data-print=".bc">Print the business card</button>', "3.5 by 2 inches. The code saves you as a contact.")
             + S.sec("Email signature", f'<div style="background:#fff;padding:16px;border-radius:10px;overflow-x:auto">{sig}</div><p style="margin-top:16px">Open <a href="email-signature.html">the signature page</a>, select it all, copy, and paste it into your mail settings.</p>')
             + S.sec("How you sound", S.ul(["Say what you do, then how to reach you.", "Say \"we\" and \"you\". Skip words like premier, trusted or quality: everyone uses them.", "Never print a claim you cannot show a paper for."])))
     S.put(out, "brand-kit.html", S.page(job, "Brand kit", body, h1="One look, everywhere", lede="A mark, four colors, a card and a signature that belong together.", css=css))

@@ -3,12 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as C from '../tools/web_public/agency/seo/seocore.js';
+import { offerHtml } from '../tools/web_public/agency/seo/seooffer.js';
 import { reportHtml } from '../tools/web_public/agency/seo/seoreport.js';
 const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), B = job.biz, out = job.out, made = [], res = { made };
 const put = (f, s) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); made.push(f); };
 const b = C.biz(B), plan = C.pagePlan(B), prof = C.profileText(B);
 put('schema.html', C.schemaTag(B) + '\n');
 put('searches.csv', C.searchesCsv(B));
+put('what-you-get.html', offerHtml({ biz: B, agency: job.agency }));
 put('robots.txt', C.robots(B));
 put('sitemap.xml', C.sitemap(B, true));
 const RANK = { 5: 'needs it now', 4: 'ready to call', 3: 'comparing', 2: 'asking' };

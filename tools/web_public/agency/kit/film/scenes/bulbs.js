@@ -20,8 +20,8 @@ vec4 bulb(vec2 p, float bl, float ph){ /* rgb light, a = covers what is behind *
   float cord = max(abs(p.x) - .011, .79 - p.y); float co = smoothstep(px, -px, cord); c = mix(c, uA * 1.4 + uL * .03, co); a = max(a, co); a = max(a, in_ * .22); return vec4(c, a); }
 vec3 film(vec2 p){
   vec3 c = uA * (.45 + .4 * exp(-dot(p, p) * .5)); c += uC * .025 * exp(-length(p - vec2(.6, -.7)) * 1.2);
-  for (int i = 0; i < 34; i++) { float k = float(i); vec2 o = vec2(h1(k + 40.) * 5.2 - 2.6 + .05 * wave(1., h1(k)), h1(k + 80.) * 3.4 - 1.9 + .04 * wave(1., h1(k + 4.))); float r = .07 + .13 * h1(k + 120.), d = length(p - o); vec3 t = mix(uB, k > 12. ? uC : uL, h1(k + 160.) * .55);
-    float disc = smoothstep(r, r * .86, d) * (.55 + .6 * smoothstep(r * .55, r, d)); c += t * disc * (.07 + .20 * h1(k + 200.)) * (.8 + .2 * wave(1. + floor(h1(k + 7.) * 2.), h1(k + 2.))); }
+  for (int i = 0; i < 34; i++) { float k = float(i); vec2 o = vec2(q1(k + 40.) * 5.2 - 2.6 + .05 * wave(1., q1(k)), q1(k + 80.) * 3.4 - 1.9 + .04 * wave(1., q1(k + 4.))); float r = .07 + .13 * q1(k + 120.), d = length(p - o); vec3 t = mix(uB, k > 12. ? uC : uL, q1(k + 160.) * .55);
+    float disc = smoothstep(r, r * .86, d) * (.55 + .6 * smoothstep(r * .55, r, d)); c += t * disc * (.07 + .20 * q1(k + 200.)) * (.8 + .2 * wave(1. + floor(q1(k + 7.) * 2.), q1(k + 2.))); }
   for (int i = 0; i < 4; i++) { float k = float(i); vec2 o = i == 0 ? vec2(1.18, .52) : i == 1 ? vec2(-1.02, .36) : i == 2 ? vec2(-.52, .78) : vec2(.10, -.10); float z = i == 0 ? .62 : i == 1 ? .74 : i == 2 ? .42 : 1.32, bl = i == 3 ? 0. : i == 0 ? .035 : i == 1 ? .02 : .06;
     vec2 q = p - o; float L = 3.2; q.y -= L; q = rot(.018 * wave(1., k * .27)) * q; q.y += L; q /= z; vec4 b = bulb(q, bl, k * .21); c = c * (1. - b.a) + b.rgb * (i == 3 ? 1. : .8); }
   return c; }` };

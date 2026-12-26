@@ -34,7 +34,7 @@ import { loadScene, branded } from './film.js?v=1';
 import { TRADES } from './trades.js?v=1';
 const q = new URLSearchParams(location.search), t = TRADES[q.get('trade')] || TRADES.plumber, first = Math.min(7, Math.max(0, +q.get('cut') || 0)), pick = [first];
 for (let i = 0; pick.length < 3 && i < 8; i++) if (!pick.some(k => t.cuts[k].scene === t.cuts[i].scene)) pick.push(i);
-const name = (q.get('name') || '').slice(0, 40) || 'Your ' + t.name.toLowerCase(), head = (q.get('head') || '').slice(0, 70) || t.head[0], heads = [head, ...t.head.filter(h => h !== head)];
+const name = (q.get('name') || '').slice(0, 40) || 'Your business name', head = (q.get('head') || '').slice(0, 70) || t.head[0], heads = [head, ...t.head.filter(h => h !== head)];
 document.getElementById('biz').textContent = name; document.title = name + ' (sample)';
 const add = (p, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; p.append(e); return e; };
 for (const [i, k] of pick.entries()) { const c = t.cuts[k], f = document.createElement('film-hero'), box = document.createElement('div'); box.className = 'in'; f.setAttribute('scene', c.scene); f.setAttribute('look', c.look); if (/^#[0-9a-f]{6}$/i.test(q.get('color') || '')) f.setAttribute('color', q.get('color'));

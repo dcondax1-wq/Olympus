@@ -61,6 +61,23 @@ def part_look():
     e.verify_message = "certificate has expired"
     check("3. an expired certificate is its own fact", site(err=urllib.error.URLError(e)).get("cert") == "expired")
     check("4. a parked page is not a site", site(b"<title>x</title>This domain is parked")["up"] is False)
+    ap = "https://www.exampleplumbing.com/"
+    f = LC.check_site(lead(), ap, DAY, lambda u: (u, 200, NEW, .2), lambda u: True, lambda h: not h.startswith("www."))
+    check("4b. www.x.com does not exist but x.com works = up, never 'gone' (12-26: a tax office would have been told its site is dead)", f["up"] is True, f)
+
+    def half(u):
+        if u.startswith("https://ex"):
+            return u, 200, NEW, .2
+        raise urllib.error.HTTPError("u", 404, "x", {}, io.BytesIO())
+    check("4c. 404 on one spelling while another opens = not dead", LC.check_site(lead(), ap, DAY, half, lambda u: True, lambda h: True)["up"] is None and LC.proven_dead(ap, half, lambda h: True) == "")
+    wall = b'<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2F"></head></html>'
+    check("4d. a robot test (12-26: 169 bytes scored as a dentist's 'home page with no title') is never judged", site(wall)["up"] is None and LC.is_wall(202, NEW) and not LC.is_wall(200, NEW), site(wall))
+    g = LC.check_site(lead(), "http://exampleplumbing.com/", DAY, lambda u: (u, 200, NEW, .2), lambda u: True, lambda h: True)
+    check("4e. 'no padlock' is said only when https does not work either", g["https"] is True, g)
+    from agency import redesign_score as RS
+    x = {"url": ap}
+    check("4f. the site scorer follows the same rules", RS.check_one(x, 2026, lambda u: ("u", 200, wall, .1), lambda h: True).get("unclear") and not RS.check_one(x, 2026, half, lambda h: True).get("down")
+          and RS.check_one(x, 2026, lambda u: half("http:"), lambda h: False).get("down"))
     check("5. a page with neither their name nor their phone is not judged", T.judge(lead(), {"site": {**site(NEW.replace(b"Example Plumbing Co", b"Other").replace(b"3015550101", b""), final="https://other.com/"), "url": "https://other.com/"}}, 2026)["kind"] == "unknown")
     check("6. nothing personal is kept: only flags, numbers and the address", set(map(type, site(OLD).values())) <= {bool, int, float, str, type(None)} and "555" not in json.dumps(site(OLD)), site(OLD))
     L = lead(3, "Example Plumbing Co")
@@ -68,6 +85,15 @@ def part_look():
     m = []
     LC._guess_only(L, ["exampleplumbing.com"], DAY, lambda u: ("https://exampleplumbing.com/", 200, NEW.replace(b"3015550101", b"2125550199"), .2), lambda u: True, m)
     check("7. a guessed address counts only with THEIR phone on it; the same name with another phone = 'look yourself'", g and "phone" in g["how"] and m == ["exampleplumbing.com"], (g, m))
+    N = lambda n: LC.likely_names(lead(3, n))  # noqa: E731
+    check("7b. the short address owners like is tried too (12-26: a plumber with njmyers.com was ranked 'no website')", "njmyers.com" in N("N J Myers & Son Inc") and "rolyn.com" in N("Rolyn Contractor LLC") and "bethesda.com" not in N("Bethesda Refrigeration Services"), N("N J Myers & Son Inc"))
+
+    def shut(u):
+        raise urllib.error.HTTPError(u, 451, "x", {}, io.BytesIO())
+    m = []
+    LC._guess_only(L, ["exampleplumbing.com"], DAY, shut, lambda u: True, m)
+    LC._guess_only(L, ["exampleplumbing.com"], DAY, lambda u: (u, 202, wall, .1), lambda u: True, m)
+    check("7c. an address with their name that will not show itself = 'may have a site', never 'no website'", m == ["exampleplumbing.com"] * 2, m)
     check("8. 'maybe' is never ranked as 'no website'", T.judge(L, {"map": MAP, "look": {"d": "2026-12-26", "maybe": "exampleplumbing.com", "tried": 2}}, 2026)["kind"] == "maybe")
 
 
@@ -93,11 +119,11 @@ def part_rank():
     d3, _ = T.build([D, X], ev, DAY, NOBODY, {"leads": {"x5": {"stage": "dnc"}}})
     check("13b. ... and by the bot's own pipeline mark", [r["id"] for r in d3["leads"]] == ["x1"])
     P = T.may_be_a_person
-    check("14. a listing that may carry a person's own name stays off; a trade name stays on", all(P(n) for n in ("Donald B Smith", "Heather Nguyen, Dds", "Sam Poole Heating & Cooling", "Law Office of Jane Doe")) and not any(
+    check("14. a listing that may carry a person's own name stays off; a trade name stays on", all(P(n) for n in ("Donald B Smith", "Heather Nguyen, Dds", "Sam Poole Heating & Cooling", "Law Office of Jane Doe", "A-Bcd S. Sample", "J. Lee Sample, M.d., P.a.", "J F Sample & Associates Pa")) and not any(
         P(n) for n in ("Crenshaw's Auto Repair", "Ricketts Electric", "Frederick Family Dentistry", "Dave's Garage")), [n for n in ("Crenshaw's Auto Repair", "Ricketts Electric", "Frederick Family Dentistry", "Dave's Garage") if P(n)])
     many = [lead(i, f"Pipe {chr(65 + i // 26)}{chr(65 + i % 26)}works Plumbing") for i in range(10, 60)]
     d4, _ = T.build(many, {**ev, "leads": {L["id"]: NONE for L in many}}, DAY, NOBODY)
-    check("15. at most 15 of one trade", len(d4["leads"]) == 15 and d4["held_by_cap"] == 35, (len(d4["leads"]), d4["held_by_cap"]))
+    check("15. at most 20 of one trade", len(d4["leads"]) == 20 and d4["held_by_cap"] == 30, (len(d4["leads"]), d4["held_by_cap"]))
 
 
 def part_files():

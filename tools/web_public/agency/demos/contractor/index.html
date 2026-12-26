@@ -20,7 +20,7 @@
 .hero .rng{--track:#5f82dc;--fill:#fff;--thumb:#fff;--tb:#fff;--th:3px;--tr:4px;margin-top:4px}
 .ticks{display:flex;justify-content:space-between;font:500 .8125rem/1 var(--mono);color:#d5e0ff}
 .hero .acts{margin-top:28px}.hero .btn.line{color:#fff;box-shadow:inset 0 0 0 1.5px #fff}[data-t=light] .hero .btn:not(.line){background:#fff;color:#12357f}
-@media(min-width:900px){.hero{position:relative;padding:0;height:min(84vh,780px);min-height:640px}.lot{position:absolute;inset:0;height:auto;margin:0}.hero .cp{position:relative;z-index:2;padding-top:64px;pointer-events:none}.hero .cp>*{max-width:500px;pointer-events:auto}.hero h1{font-size:clamp(4rem,6vw,5.6rem)}.ctl{position:absolute;z-index:2;left:max(20px,calc((100% - 1160px)/2));bottom:44px;width:470px;margin:0}}
+@media(min-width:900px){.hero{position:relative;padding:0;height:min(84vh,780px);min-height:640px}.lot{position:absolute;inset:0;height:auto;margin:0}.lot canvas{-webkit-mask:linear-gradient(90deg,transparent 41%,#000 46%);mask:linear-gradient(90deg,transparent 41%,#000 46%)}.hero .cp{position:relative;z-index:2;padding-top:64px;pointer-events:none}.hero .cp>*{max-width:500px;pointer-events:auto}.hero h1{font-size:clamp(4rem,6vw,5.6rem)}.ctl{position:absolute;z-index:2;left:max(20px,calc((100% - 1160px)/2));bottom:44px;width:470px;margin:0}}
 .job{display:grid;gap:40px;margin-top:40px}.job li{display:grid;gap:8px;align-content:start}.job svg{width:100%;background:var(--sheet) linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/100% 20px;border-radius:6px;padding:28px 20px 20px;margin-bottom:12px;max-height:250px}.job path,.job circle{fill:none;stroke:#fff;stroke-width:1.4;stroke-linejoin:round}.job .n{stroke-width:2.600}.job p{color:var(--soft);max-width:34em}.job span{font:600 .9375rem/1.4 var(--mono)}
 @media(min-width:760px){.job{grid-template-columns:1fr 1fr;gap:56px 40px}}@media(min-width:1100px){.job{grid-template-columns:repeat(4,1fr);gap:28px}.job svg{padding:24px 14px 14px}.job h3{min-height:0}}
 @media(prefers-reduced-motion:no-preference){.job.wait path,.job.wait circle{stroke-dasharray:400;stroke-dashoffset:400}.job.draw path,.job.draw circle{stroke-dasharray:400;animation:ink 1.300s cubic-bezier(.4,0,.2,1) backwards}@keyframes ink{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}}
@@ -30,7 +30,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="strip"><span data-strip>Sample site: the builder, prices and weeks are made up.</span><a href="../">All samples</a></div>
+<div class="strip"><span data-strip>Sample site: the builder, prices and weeks are made up.</span><a href="../../launch/work.html">All samples</a></div>
 <header class="head"><div class="wrap"><a class="logo" href="./"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.6" aria-hidden="true"><path d="M4 29V14L17 4l13 10v15z"/><path d="M4 19.500h26M17 19.500V29" stroke-width="1.6"/></svg><span data-biz>Oxbow Build</span></a>
   <nav class="nav" aria-label="Main"><a href="./" aria-current="page">What we build</a><a href="budget.html">Budget</a></nav><a class="btn small" href="#book" data-book="Site visit">Site visit</a><span data-theme-slot></span></div></header>
 <main id="main">
@@ -58,7 +58,7 @@
   <div class="acts"><a class="btn" href="#book" data-book="Site visit">Book a site visit</a><a class="btn line" href="tel:+15550100145">Call <span data-tel>(555) 010-0145</span></a></div></div></section>
 </main>
 <footer class="foot"><div class="wrap"><h2>Built once.</h2><p><a href="tel:+15550100145"><span data-tel>(555) 010-0145</span></a><br>Yard: 31 Quarry Road, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Oxbow Build</span></p></div></footer>
-<dialog id="book" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a site visit</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+<dialog id="book" data-days="12345" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a site visit</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
   <form><p class="note" data-extra hidden style="margin:0 0 16px"></p><label class="f">What are you planning?<select name="what"><option>Site visit</option><option>Room addition</option><option>Kitchen</option><option>Porch or deck</option><option>Whole floor</option></select></label>
   <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>8 am</option><option>10 am</option><option>1 pm</option><option>4 pm</option></select></label></div>
   <label class="f">Address of the house<input name="addr" autocomplete="street-address" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>

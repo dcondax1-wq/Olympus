@@ -13,7 +13,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('site.theme')}catch(e){}var q=/[?&]theme=(light|dark)/.exec(location.search);document.documentElement.setAttribute('data-theme',q?q[1]:t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <link rel="preload" as="font" type="font/woff2" href="onest.woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=5326324">
-<script src="site.js?v=11438975" type="module"></script>
+<script src="site.js?v=13313792" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -33,7 +33,7 @@
 <div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required data-miss="Tell us what to call you."><p class="err" id="f-name-e" role="alert"></p></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-miss="We call this number to confirm."><p class="err" id="f-phone-e" role="alert"></p></div></div>
 <div class="two"><div class="field"><label for="f-what">What do you need?</label><select id="f-what" name="what"><option>A check-up and cleaning</option><option>Something hurts</option><option>A chipped or broken tooth</option><option>A second opinion</option><option>I&#x27;m nervous, let&#x27;s just talk</option></select></div>
-<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"></div></div>
+<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"><p class="err" id="f-day-e" role="alert"></p></div></div>
 <div class="field"><label for="f-about">Anything we should know?</label><textarea id="f-about" name="about" rows="3"></textarea></div>
 <button class="btn go" type="submit">Ask for this visit</button>
 <p class="note">We call back the same working day to agree on a time.</p></form>

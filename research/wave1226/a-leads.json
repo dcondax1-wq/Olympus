@@ -1,7 +1,7 @@
 {
  "lane": "a-leads",
  "done": false,
- "summary": "100 best local prospects, picked from 1,365 businesses checked today, each with a one-page audit and one next move; nobody was contacted.",
+ "summary": "100 best local prospects, picked from 1,363 businesses checked today, each with a one-page audit and one next move; nobody was contacted.",
  "items": [
   {
    "t": "Top 100 page: one next move first, then the ranked list with the reason, the points and the day to call",
@@ -34,21 +34,6 @@
    "p": "agency/leads_top.py"
   },
   {
-   "t": "81 of the 1,365 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
-   "k": "found",
-   "p": "agency/leads/checked.json"
-  },
-  {
-   "t": "269 more may have a website under their name: left out instead of being called 'no website'",
-   "k": "found",
-   "p": "agency/leads_top.py"
-  },
-  {
-   "t": "On the caller list's first 600, 44 first lines are wrong today: 21 'you have no website' (they do) and 23 'your site is down' (it is up again); 195 could not be told",
-   "k": "found",
-   "p": "agency/portal/"
-  },
-  {
    "t": "The big leads page called all 4,529 businesses 'no website' though 706 were already known to have one; they are no longer counted or shown",
    "k": "fix",
    "p": "agency/leads/"
@@ -74,12 +59,47 @@
    "p": "tools/lead_value.py"
   },
   {
-   "t": "Listings that may carry a person's own name (337 of 1,365) stay off the public top 100",
+   "t": "The Do Not Call scrub test failed by itself 31 days after it was written (fixed date); it now passes on any day",
+   "k": "fix",
+   "p": "tests/test_dnc_scrub.py"
+  },
+  {
+   "t": "The first pushed list was wrong on 3 of its 9 website rows (a tax office with a working site called gone, two dentists judged on a robot-check page); a second look caught it, fixed and tested",
+   "k": "fix",
+   "p": "agency/leads_check.py"
+  },
+  {
+   "t": "77 of the 1,363 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
+   "k": "found",
+   "p": "agency/leads/checked.json"
+  },
+  {
+   "t": "489 more may have a website under their name: left out instead of being called 'no website'",
+   "k": "found",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "On the caller list's first 600, 42 first lines are wrong today: 19 'you have no website' (they do) and 23 'your site is down' (it is up again); 247 could not be told",
+   "k": "found",
+   "p": "agency/portal/"
+  },
+  {
+   "t": "Listings that may carry a person's own name (365) stay off the public top 100",
    "k": "new",
    "p": "agency/leads_top.py"
   },
   {
-   "t": "52 checks: 16 of them prove do-not-contact wins",
+   "t": "The site scorer called 134 of 710 sites 'down' though most had only turned our check away; checked again: 3 proven down, 214 could not tell",
+   "k": "fix",
+   "p": "agency/redesign_score.py"
+  },
+  {
+   "t": "Hand check of 16 'no website found' rows: web search showed no site for any, but trying shorter addresses found one plumber's working site and several unreadable ones; the search was widened, the list rebuilt, those rows are gone",
+   "k": "result",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "59 checks, 16 of them that do-not-contact always wins",
    "k": "test",
    "p": "tests/test_w26_a_leads.py"
   }
@@ -88,12 +108,13 @@
   "Nightly or weekly on the PC, before tools/agency_bot.py: python -m agency.leads_check && python -m agency.leads_check --callers && python -m agency.leads_top (about 6 minutes, contacts nobody)",
   "tools/web_public/agency/portal/portal.js, in load after calllist.json is read: const chk = await getJSON('../leads/checked.json').catch(() => null); if (chk && chk.sites) list = list.filter((L) => !chk.sites[L.id]);",
   "tools/web_public/agency/index.html (a-hq): <a href=\"leads/top100.html\">Top 100 prospects</a>",
-  "tests/test_theme_switch.py PAGES may add agency/leads/top100.html and agency/leads/audit.html"
+  "tests/test_theme_switch.py PAGES may add agency/leads/top100.html and agency/leads/audit.html",
+  "agency/calls/BIG40.csv is old and most of its 'does not load' rows could not be proven today: rebuild with python tools/big40.py before anyone dials from it"
  ],
  "left": [
   "The National Do Not Call list was not applied: this machine has no copy. On the PC the build applies it and agency/suppress.txt.",
-  "91 of the 100 are 'no website found', which is never certain: the page asks him to search the name on Google first.",
-  "Looked at from a cloud machine: 34 of 186 home pages could not be told (they block tools or did not answer).",
+  "95 of the 100 are 'no website found', which is never certain (1 of 16 checked by hand had a site before the last fix): the page asks him to search the name first.",
+  "Checked from a cloud machine: about 1 in 4 home pages could not be told (they block tools or did not answer).",
   "No reviews, ratings or revenue in the ranking: no free source for them."
  ]
 }

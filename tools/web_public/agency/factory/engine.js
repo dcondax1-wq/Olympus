@@ -162,7 +162,8 @@ function brandPalette(p, color) {
   p = { ...p };
   p.accent = toward(color, p.ink, 3, [p.bg, p.surface]); p.accent_ink = ink(p.accent);
   p.accent_text = toward(color, p.ink, 4.5, [p.bg, p.surface]);
-  p.hero_accent = toward(color, p.hero_ink, 3, [p.hero_bg]); p.hero_accent_ink = ink(p.hero_accent);
+  const rgb = [1, 3, 5].map((i) => parseInt(p.hero_bg.slice(i, i + 2), 16)), loud = Math.max(...rgb) - Math.min(...rgb) > 90 && contrast(color, p.hero_bg) < 3;
+  p.hero_accent = loud ? p.hero_ink : toward(color, p.hero_ink, 3, [p.hero_bg]); p.hero_accent_ink = ink(p.hero_accent);
   return p;
 }
 function brandOf(id, color, name) {
@@ -413,8 +414,8 @@ export function render(s, mode, opts) {
     extra: v.faq.length ? { ld2: { '@context': 'https://schema.org', '@type': 'FAQPage', name: `Quick answers from ${n}`, mainEntity: v.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } } : {} });
   for (const [key, h1, sb, legal] of legalPages(s)) page(key, 'legal', firstFit([`${h1} | ${n}`, h1], 62), clip(sb, 158), { h1, sub: sb, crumb: home, extra: { legal }, body: 'legal' });
   page('thanks', 'simple', firstFit([`Thank you | ${n}`, 'Thank you'], 62), `Your message to ${n} was sent.`, { h1: 'Thank you', sub: `Your message is on its way to ${n}.` + (v.phone ? ` In a hurry? Call ${v.phone}.` : ''), index: false, body: 'simple' });
-  page('404', 'simple', firstFit([`Page not found | ${n}`, 'Page not found'], 62), 'This page does not exist.', { h1: 'Page not found', sub: 'The address may have changed. The home page has everything.', index: false, body: 'simple', extra: { root: '/' } });
-  files['404.html'] = files['404.html'].replace(/href="((?:contact|index|services)\.html)/g, 'href="/$1');
+  page('404', 'simple', firstFit([`Page not found | ${n}`, 'Page not found'], 62), 'This page does not exist.', { h1: 'Page not found', sub: 'The address may have changed. The home page has everything.', index: false, body: 'simple', extra: { root: demo ? '' : '/' } });
+  if (!demo) files['404.html'] = files['404.html'].replace(/href="((?:contact|index|services)\.html)/g, 'href="/$1');
   files['site.css'] = cssFor(s);
   files['site.js'] = B.js;
   const pal = s.brand_color ? brandPalette(lk[lk.native], s.brand_color) : lk[lk.native];

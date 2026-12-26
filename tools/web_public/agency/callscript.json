@@ -60,8 +60,19 @@
     "t2": "Hi {contactName}, {me} from {myBiz} here. Did you get a chance to look at the website preview? Happy to change anything: {demoOrOffer}"
   },
   "textFooter": " Reply STOP to opt out.",
+  "noDemo_about": "No preview was made for this business yet (no demo link on the lead): these words are swapped, so nobody is told about a page that does not exist.",
+  "noDemo": [
+    ["I already made a free preview", "I can make a free preview"],
+    ["The preview fixes that: {hook}.", "A preview would show you the difference: {hook}."],
+    ["I made the preview because {issue}. Let me send you both side by side: if yours is better, you lost one minute.", "I called because {issue}. I can make a free preview and send you both side by side: if yours is better, you lost one minute."],
+    ["You can look at the preview first and decide after.", "I make the preview first, and you decide after."],
+    ["I made the preview for {biz} before I called, so you can see exactly what you would get.", "I can make a preview for {biz} first, for free, so you see exactly what you would get."],
+    ["I made a free preview", "I can make a free preview"],
+    [", and I think you will like it.", "."],
+    ["Can I send you the link so you can look at it today?", "I will make it and send you the link."]
+  ],
   "fallback": {
-    "me": "[your name]", "myBiz": "[your business]", "myCity": "your area", "myPhone": "[your number]", "myAddress": "[your postal address]",
+    "me": "[your name]", "myBiz": "[your business]", "myCity": "[your town]", "myPhone": "[your number]", "myAddress": "[your postal address]",
     "contactName": "there", "contactOrOwner": "the owner", "city": "your area", "source": "Google Maps", "day": "tomorrow",
     "demoOrOffer": "(reply to this and I will send you the link)",
     "priceLine": "The price is fixed, and you see it in writing before you decide."

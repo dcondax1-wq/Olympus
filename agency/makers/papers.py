@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 
 from agency import config as CFG
 from agency.makers import shell as S
@@ -155,8 +156,14 @@ document.querySelectorAll('.f input').forEach(function(i){i.addEventListener('in
 """
 
 
+def offer_days(pid: str) -> int:
+    """The bigger packages' days to launch, from the published offers (the price book only gives the Starter's), so this page and the client desk agree."""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "web_public", "agency", "offers", "offers.json"), encoding="utf-8") as f:
+        return next((p["days"] for p in json.load(f)["packages"] if p["id"] == pid), 7)
+
+
 def portal(job, out) -> str:
-    d = job.package.get("days") or 7
+    d = job.package.get("days") or offer_days(job.package["id"])
     steps = [("Yes in writing, " + ("first month" if job.pay == "none" else "deposit") + " paid", 0), ("Logo, photos and words received", 1), ("First version ready to see", max(2, d - 4)), ("Your changes are in", max(3, d - 2)), ("Live on your own address", d)]
     rows = "".join(f'<label class="ck"><input type="checkbox" data-s="p{i}"><span><b>{E(x)}</b><br><span class="soft">{day(job.start + dt.timedelta(days=n))}</span></span></label>' for i, (x, n) in enumerate(steps))
     need = [x for x, ok in (("Your logo, or a photo of your sign or van", job.raw.get("logo")), ("5 to 10 photos of real work", job.raw.get("photos")), ("The link customers use to leave a Google review", job.review_url), ("Who holds the login of your domain", False),
@@ -169,7 +176,7 @@ def portal(job, out) -> str:
     css = (".enter .f{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.enter .f>div{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.enter label{grid-column:1/-1}.kp{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--line)}.kp:first-child{border-top:0;padding-top:0}.kp strong{font:700 2rem/1 var(--dis);font-variant-numeric:tabular-nums;letter-spacing:-.03em;grid-row:span 2;align-self:center;grid-column:2;grid-row:1/3}"
            ".kp span{color:var(--soft);font-size:.9375rem}.kp i{grid-column:1/-1;height:12px;border-radius:3px;background:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp i.o{opacity:.35;height:6px}@media print{.enter{display:none}}")
     body = ('<div class="btns np"><button class="btn p" type="button" data-print>Save as PDF</button></div><div class="enter">' + S.sec("The numbers", f'<div class="f">{f}</div>', "From the Google listing, Search Console and you. This part does not print.") + "</div>"
-            + S.sec("What happened", '<div id="out"></div><p class="soft" id="has" style="margin-top:16px"></p>')
+            + S.sec("What happened", '<div id="out"></div><p class="soft np" id="has" style="margin-top:16px"></p>')
             + S.sec("In words", '<label for="did">What we did</label><textarea id="did" data-s="did"></textarea><label for="nx" style="margin-top:16px">The one next step</label><textarea id="nx" data-s="nx"></textarea>'))
     S.put(out, "monthly-report.html", S.page(job, "Monthly report", body, h1="Your month, in plain numbers", lede="Calls, messages and views, next to the month before.", css=css, js=REPORT_JS))
     return f"progress page with {len(steps)} dates, monthly report you type into"

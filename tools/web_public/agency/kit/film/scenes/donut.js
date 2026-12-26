@@ -16,7 +16,7 @@ vec3 M(vec3 p){ /* distance, part, sprinkle id */
   return m; }
 vec3 film(vec2 p){
   vec3 ro = vec3(0., 0., 5.), rd = normalize(vec3(p, -3.55)); vec2 g = p - vec2(-.5, .7); vec3 bg = mix(uA * .55, uB, .10 + .16 * exp(-dot(g, g) * .8)) * .8 + uA * .35; vec3 c = bg; float bob = .025 * wave(1., 0.); 
-  mat2 T = rot(.92 + .05 * wave(1., .3)), S = rot(.16), Y = rot(uP * TAU); float b = 5. - 1.15, t = b; vec3 m; bool hit = false; for (int i = 0; i < 88; i++) { vec3 q = ro + rd*t; q.y -= bob; q.yz = T * q.yz; q.xy = S * q.xy; q.xz = Y * q.xz; m = M(q); if (m.x < .0012) { hit = true; break; } t += m.x * .72; if (t > b + 2.6) break; }
+  mat2 T = rot(.92 + .05 * wave(1., .3)), S = rot(.16), Y = rot(uP * TAU); float b = 5. - 1.15, t = b; vec3 m; bool hit = false; if (length(p * 5. / 3.55 - vec2(0., bob)) < 1.22) for (int i = 0; i < 88; i++) { vec3 q = ro + rd*t; q.y -= bob; q.yz = T * q.yz; q.xy = S * q.xy; q.xz = Y * q.xz; m = M(q); if (m.x < .0012) { hit = true; break; } t += m.x * .72; if (t > b + 2.6) break; }
   if (!hit) return c;
   vec3 q = ro + rd*t; q.y -= bob; q.yz = T * q.yz; q.xy = S * q.xy; q.xz = Y * q.xz; vec2 e = vec2(.0016, -.0016); vec3 n = normalize(e.xyy*M(q+e.xyy).x + e.yyx*M(q+e.yyx).x + e.yxy*M(q+e.yxy).x + e.xxx*M(q+e.xxx).x);
   float ao = sat(.3 + .7 * M(q + n * .12).x / .12); vec3 w = n; w.xz = w.xz * Y; w.xy = w.xy * S; w.yz = w.yz * T; vec3 L = normalize(vec3(-.55, .75, .65)); float df = sat(dot(w, L)), wrap = sat(dot(w, L) * .6 + .4), fr = .04 + .96 * pow(1. - sat(dot(w, -rd)), 5.); vec3 rf = reflect(rd, w);

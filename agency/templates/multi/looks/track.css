@@ -7,7 +7,7 @@
 .tr b{font:700 .95rem/1 var(--display);letter-spacing:-.03em}.tr small{font-size:.9375rem;font-weight:600;text-align:right;white-space:nowrap}
 .lane{position:relative;height:100%}
 .lane i{position:absolute;top:22%;bottom:22%;border-radius:6px;background:color-mix(in srgb,var(--hero-ink) 34%,transparent);transform-origin:0 50%;animation:run .7s cubic-bezier(.2,.7,.2,1) both}
-.tr .today .lane i{background:var(--hero-accent)}.tr .today b,.tr .today small{color:var(--hero-accent)}
+.tr .today .lane i{background:var(--hero-accent)}.tr .today b,.tr .today small{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .tr li:nth-child(2) i{animation-delay:.05s}.tr li:nth-child(3) i{animation-delay:.1s}.tr li:nth-child(4) i{animation-delay:.15s}.tr li:nth-child(5) i{animation-delay:.2s}.tr li:nth-child(6) i{animation-delay:.25s}.tr li:nth-child(7) i{animation-delay:.3s}
 @keyframes run{from{transform:scaleX(0)}}
 .direct .big:not(.mail){font-size:clamp(1.4rem,2.6vw,2rem)}

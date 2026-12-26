@@ -4,7 +4,7 @@ const root = document.documentElement, calm = matchMedia('(prefers-reduced-motio
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const keep = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 
-const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
+const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample') || $('.top')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
 barTint();
 $$('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => {
   const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -34,14 +34,14 @@ if (hoursEl) {
 
 // their own name on the sample: ?biz=Name&town=Town&phone=5551234567
 const ask = new URLSearchParams(location.search), clean = (v, n) => (v || '').replace(/[<>{}]/g, '').trim().slice(0, n);
-const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town'), 30), tel = clean(ask.get('phone'), 20).replace(/[^\d+() -]/g, '');
+const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town') || ask.get('city'), 30), ten = (ask.get('phone') || ask.get('tel') || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), tel = ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : '';
 if (biz) {
   $$('[data-biz]').forEach((e) => { e.textContent = biz; });
-  $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
+  if ($('.sample')) $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
   document.title = `${biz} · sample site`;
 }
 if (town) $$('[data-town]').forEach((e) => { e.textContent = town; });
-if (tel) $$('a[href^="tel:"]').forEach((e) => { e.href = 'tel:' + tel.replace(/[^\d+]/g, ''); if (/\d{3}/.test(e.textContent)) e.textContent = tel; });
+if (tel) $$('a[href^="tel:"]').forEach((e) => { e.href = 'tel:+1' + ten; if (/\d{3}/.test(e.textContent)) e.textContent = tel; });
 if (biz || town || tel) $$('a[href]').forEach((a) => { const h = a.getAttribute('href'); if (/^[\w-]*\.html/.test(h) || h === './') { const [p, x] = h.split('#'); a.href = p + location.search + (x ? '#' + x : ''); } });
 
 // the form: says what is missing next to the field, never sends anything from a sample
@@ -51,16 +51,19 @@ if (form) {
   if (carried && about && !about.value) about.value = carried;
   const day = form.elements.day;
   if (day) { const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); day.min = n.toISOString().slice(0, 10); }
-  const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : '';
+  const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : f.name === 'day' && closed(f.value) ? `We are closed on ${closed(f.value)}s. Pick another day.` : '';
+  const closed = (v) => { const h = $('.hours'), d = v && h ? new Date(v + 'T12:00') : null; return d && !JSON.parse(h.dataset.hours)[d.getDay()] ? d.toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
   const show = (f) => { const m = bad(f), e = $('#' + f.id + '-e'); if (!e) return m; e.textContent = m; m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); return m; };
   form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) show(e.target); });   // never on blur: the button would move away from under the finger
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const wrong = [...form.elements].filter((f) => f.name && show(f));
     if (wrong[0]) return wrong[0].focus();
+    if (form.hasAttribute('data-live')) return form.submit();                  // a client's real site: the host's own form inbox takes it
     const done = $('.done'); $('[data-first]').textContent = form.elements.name.value.trim().split(' ')[0];
     form.hidden = true; done.hidden = false; $('h2', done).focus(); done.scrollIntoView({ block: 'center' });
   });
+  if (form.hasAttribute('data-live') && /[?&]sent/.test(location.search)) { form.hidden = true; $('.done').hidden = false; }
   $('[data-again]').addEventListener('click', () => { form.hidden = false; $('.done').hidden = true; form.elements.name.focus(); });
 }
 const carry = (text) => keep.set('site.note:' + location.pathname.split('/').slice(-2)[0], text);
@@ -99,12 +102,21 @@ if (floor) {
     const d = b.getImageData(0, 0, W * R, H * R).data, on = (x, yy) => x > 0 && yy > 0 && x < W && yy < H && d[((Math.floor(yy * R) * W * R + Math.floor(x * R)) * 4) + 3] > 120;
     const r = rnd(7), step = Math.sqrt(W * H / (W < 800 ? 15500 : 30000)), len = Math.max(17, W < 800 ? W * .052 : 25); S = []; ground = []; fall = []; done = false;
     for (let gy = 0; gy < H; gy += step) for (let gx = 0; gx < W; gx += step) { const x = gx + r() * step, yy = gy + r() * step; if (!on(x, yy)) continue; const n = Math.sin(x * .013 + 1) + Math.cos(yy * .017 + x * .004); S.push({ x, y: yy, a: 1.5 + n * .62 + (r() - .5) * .7, l: len * (.65 + r() * .6), k: (r() - .5) * .9, t: Math.floor(r() * 4), on: true }); }
-    left = total = S.length; blade = clip.offsetWidth * .5; dirty = true;
+    left = total = S.length; blade = clip.offsetWidth * .5; dirty = true; patchR = null;
     at.x = at.px = W * (W < 800 ? .74 : .62); at.y = at.py = boxes[boxes.length - 1][1] - 10; grow.first = boxes[0];
   }
   const strand = (g, x, y, a, l, k) => { const ex = x + Math.cos(a + k * .5) * l, ey = y + Math.sin(a + k * .5) * l; g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a - k * .5) * l * .55, y + Math.sin(a - k * .5) * l * .55, ex, ey); };
-  const hairDraw = () => { h.clearRect(0, 0, W, H); h.lineWidth = W < 800 ? 1.35 : 1.6; for (let t = 3; t >= 0; t--) { h.strokeStyle = T[t]; h.beginPath(); for (const s of S) if (s.on && s.t === t) strand(h, s.x, s.y, s.a, s.l, s.k); h.stroke(); } dirty = false; };
-  const drop = (s, vx = 0) => { s.on = false; left--; dirty = true; if (fall.length < 900) fall.push({ x: s.x, y: s.y, a: s.a, l: s.l, k: s.k, t: s.t, vx: vx * .22 + (Math.random() - .5) * 60, vy: -30 - Math.random() * 60, w: (Math.random() - .5) * 7, g: H - 5 - Math.random() * 16 }); };
+  // only the patch that was just cut is drawn again, so a phone keeps up with the finger
+  let patchR = null; const REACH = 44;
+  const hairDraw = () => {
+    const q = patchR; patchR = null; dirty = false; h.save();
+    if (q) { h.beginPath(); h.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); h.clip(); h.clearRect(q[0], q[1], q[2] - q[0], q[3] - q[1]); } else h.clearRect(0, 0, W, H);
+    h.lineWidth = W < 800 ? 1.35 : 1.6; const near = q ? S.filter((s) => s.on && s.x > q[0] - REACH && s.x < q[2] + REACH && s.y > q[1] - REACH && s.y < q[3] + REACH) : S.filter((s) => s.on);
+    for (let t = 3; t >= 0; t--) { h.strokeStyle = T[t]; h.beginPath(); for (const s of near) if (s.t === t) strand(h, s.x, s.y, s.a, s.l, s.k); h.stroke(); }
+    h.restore();
+  };
+  const cutAt = (s) => { if (dirty && !patchR) return; const p = patchR || (patchR = [1e9, 1e9, -1e9, -1e9]); p[0] = Math.min(p[0], s.x - REACH); p[1] = Math.min(p[1], s.y - REACH); p[2] = Math.max(p[2], s.x + REACH); p[3] = Math.max(p[3], s.y + REACH); };
+  const drop = (s, vx = 0) => { cutAt(s); s.on = false; left--; dirty = true; if (fall.length < 900) fall.push({ x: s.x, y: s.y, a: s.a, l: s.l, k: s.k, t: s.t, vx: vx * .22 + (Math.random() - .5) * 60, vy: -30 - Math.random() * 60, w: (Math.random() - .5) * 7, g: H - 5 - Math.random() * 16 }); };
   const cutLine = (x0, y0, x1, y1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 10)); for (let i = 1; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); for (const s of S) if (s.on && Math.abs(s.x - x) < blade && s.y > y - 12 && s.y < y + 34) drop(s, (x1 - x0) * 14); } check(); };
   const check = () => { if (!done && left / total < .1) { done = true; for (const s of S) if (s.on) drop(s); hint.textContent = "Much better. Now the real one."; again.textContent = 'Grow it back'; } };
   const move = (x, y) => { at.x = clamp(x, 0, W); at.y = clamp(y, 6, H - 20); cutLine(at.px, at.py, at.x, at.y); at.a = clamp((at.x - at.px) * .8, -14, 14); at.px = at.x; at.py = at.y; wake(); };
@@ -120,14 +132,14 @@ if (floor) {
   const stopFilm = () => { cancelAnimationFrame(film); film = 0; };
   const pass = (pts, ms, end) => { stopFilm(); const t0 = performance.now(), L = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), sum = L.reduce((x, y) => x + y, 0); const f = (t) => { let k = clamp((t - t0) / ms, 0, 1); const q = k; let s = q * sum, i = 0; while (i < L.length - 1 && s > L[i]) s -= L[i++]; const u = clamp(s / (L[i] || 1), 0, 1); move(lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)); film = q < 1 && !done ? requestAnimationFrame(f) : 0; if (!film && end) end(); }; [at.px, at.py] = pts[0]; film = requestAnimationFrame(f); wake(); };
   again.addEventListener('click', () => {
-    if (done) { stopFilm(); grow(); paint(); again.textContent = 'Shave it for me'; hint.textContent = 'Drag the clippers across.'; return; }
-    if (calm.matches) { for (const s of S) if (s.on) { s.on = false; left--; } dirty = true; fall = []; check(); return paint(); }
+    if (done) { stopFilm(); grow(); paint(); again.textContent = 'Shave it all'; hint.textContent = 'Drag the clippers across.'; return; }
+    if (calm.matches) { for (const s of S) if (s.on) { s.on = false; left--; } dirty = true; patchR = null; fall = []; check(); return paint(); }
     const pts = []; let y = 24, dir = 1; while (y < H - 40) { pts.push([dir > 0 ? 0 : W, y], [dir > 0 ? W : 0, y]); y += 40; dir *= -1; } pass(pts, 2600);
   });
   let seen = 0; const start = () => { grow(); T = tone(); paint(); if (!calm.matches && !keep.get('chair4') && !mine) { keep.set('chair4', 1); setTimeout(() => { if (mine) return; const [t, bt] = grow.first, x = W * .17, mid = (t + bt) / 2; pass([[W * .74, at.y], [x + blade, bt - 6], [x, mid], [x, t - 10]], 1500, () => { at.y = at.py = t; }); }, 800); } };
   document.fonts.load('40px "Bowlby One"').then(start, start);
   addEventListener('resize', () => { if (floor.clientWidth !== W) { clearTimeout(seen); seen = setTimeout(() => { grow(); paint(); }, 150); } });
-  addEventListener('themechange', () => { T = tone(); const was = S; grow(); if (was.length === S.length) S.forEach((s, i) => { s.on = was[i].on; }); left = S.filter((s) => s.on).length; done = left === 0; dirty = true; paint(); });
+  addEventListener('themechange', () => { T = tone(); const was = S; grow(); if (was.length === S.length) S.forEach((s, i) => { s.on = was[i].on; }); left = S.filter((s) => s.on).length; done = left === 0; dirty = true; patchR = null; paint(); });
 }
 const groups = $('.groups');
 if (groups) {

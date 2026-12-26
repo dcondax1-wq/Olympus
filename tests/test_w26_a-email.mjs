@@ -34,7 +34,9 @@ t('the checks stop what must not go out', () => {
   const has = (s, f, l, re) => assert.ok(M.check(s, f, l, { today: '2026-12-26' }).some((c) => c.level === 'stop' && re.test(c.t)), String(re));
   const w = M.clone(M.flowsOf('barber').welcome); has({ trade: 'barber' }, 'welcome', w, /postal address/); has(full('barber', { consent: false }), 'welcome', w, /in writing/); has(full('barber', { asks: {} }), 'welcome', w, /is this true/);
   w[0].subject = 'Re: your visit'; w[1].hour = 21; has(full('barber'), 'welcome', w, /pretends/); has(full('barber'), 'welcome', w, /8 in the morning/);
-  has(full('barber', { offer: { on: 1, t: '$5 off' } }), 'welcome', w, /end date/); has(full('barber', { offer: { on: 1, t: '$5 off', ends: '2026-12-01' } }), 'welcome', w, /has ended/); has(full('barber', { offer: { on: 1, t: '$5 off', ends: '2027-02-01' } }), 'thanks', M.flowsOf('barber').thanks, /review/);
+  has(full('barber', { offer: { on: 1, t: '$5 off' } }), 'welcome', w, /end date/); has(full('barber', { offer: { on: 1, t: '$5 off', ends: '2026-12-01' } }), 'welcome', w, /has ended/); 
+  const of = full('barber', { offer: { on: 1, t: '$5 off', ends: '2027-02-01' } }), th = M.flowsOf('barber').thanks.find((m) => m.kind === 'email');   // never an offer next to a review request
+  assert.ok(M.renderEmail(M.flowsOf('barber').winter[0], of).includes('$5 off')); assert.ok(!M.renderEmail({ ...M.flowsOf('barber').winter[0], nooffer: true }, of).includes('$5 off')); assert.ok(!M.renderEmail(th, of).includes('$5 off') && !M.renderPlain(th, of).includes('$5 off'));
 });
 t('typed text cannot break out of an email', () => {
   const m = M.clone(M.flowsOf('cafe').welcome[0]); m.blocks.push({ type: 'btn', t: '<img src=x onerror=1>', to: 'url', url: 'javascript:alert(1)' });
@@ -49,6 +51,7 @@ t('the pack: a real zip with the proof, the schedule, the texts and the drafts',
   const p = join(mkdtempSync(join(tmpdir(), 'mail-')), 'a.zip'); writeFileSync(p, M.zip(files)); const py = process.platform === 'win32' ? 'python' : 'python3';
   assert.equal(execFileSync(py, ['-c', 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip(),len(z.namelist()))', p]).toString().trim(), `None ${files.length}`);
 });
-t('the command line takes an intake file', () => { assert.equal(toShop({ trade: 'Pet grooming', business: 'X', town: 'Y' }).trade, 'grooming'); assert.throws(() => toShop({ trade: 'florist' }), /no campaigns/); });
+t('the command line takes an intake file', () => { assert.equal(toShop({ trade: 'Pet grooming', business: 'X', town: 'Y' }).trade, 'grooming'); assert.equal(toShop({ trade: 'Heating and air' }).trade, 'hvac'); assert.equal(toShop({ trade: 'Landscaper' }).trade, 'landscaping');
+  assert.equal(toShop({ trade: 'cafe', address: '1 Main St', town: 'Frederick', state: 'MD', zip: '21701' }).address, '1 Main St, Frederick, MD 21701'); assert.throws(() => toShop({ trade: 'florist' }), /no campaigns/); });
 t('the page never sends: no request code in any file', () => { for (const f of ['email.js', 'mailcore.js', 'art.js', 'copy.js', 'cli.mjs']) assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|smtp/i.test(readFileSync(join(HERE, f), 'utf8')), f); });
 console.log(`${n} passed`);

@@ -127,6 +127,49 @@ def page_facts(L: dict, final: str, st: int, body: bytes, secs: float, year: int
     return f
 
 
+WALL = re.compile(rb"sgcaptcha|captcha|cf-chl|challenge-platform|just a moment|checking your browser|verify you are human|enable javascript|http-equiv=[\"']?refresh", re.I)
+
+
+def is_wall(st: int, body: bytes) -> bool:
+    """a robot check, a redirect stub or an empty shell instead of the page a person sees: nothing on it may be judged"""
+    b = body or b""
+    if st == 202 or (len(b) < 6000 and WALL.search(b)):
+        return True
+    text = re.sub(rb"<[^>]+>", b" ", re.sub(rb"<(script|style)\b.*?</\1>", b" ", b, flags=re.S | re.I))
+    return len(text.split()) < 15
+
+
+def spellings(url: str) -> list:
+    """the four ways a visitor can type it: with and without www, https and http"""
+    h = (urllib.parse.urlsplit(url).hostname or "").lower()
+    bare = h[4:] if h.startswith("www.") else h
+    hosts = [h, bare if h != bare else "www." + bare]
+    return [f"{sch}://{x}/" for x in hosts for sch in ("https", "http")]
+
+
+def proven_dead(url: str, get, dns) -> str:
+    """'' unless EVERY spelling is gone (12-26: www.x.com did not exist while x.com worked). One answer we cannot read = not proven"""
+    names = {urllib.parse.urlsplit(u).hostname for u in spellings(url)}
+    ex = {n: dns(n) for n in names}
+    if all(v is False for v in ex.values()):
+        return "no such address"
+    codes = []
+    for u in spellings(url):
+        if ex[urllib.parse.urlsplit(u).hostname] is False:
+            continue
+        try:
+            get(u)
+            return ""
+        except urllib.error.HTTPError as e:
+            if e.code not in (404, 410):
+                return ""
+            codes.append(e.code)
+        except Exception as e:  # noqa: BLE001
+            if not cert_problem(e) and u.startswith("http:"):
+                return ""                       # plain http did not answer us: could be blocking tools
+    return f"error {codes[0]}" if codes else ""
+
+
 def check_site(L: dict, url: str, today: dt.date, get=B._get_page, robots=B._robots_ok, dns=dns_exists) -> dict:
     """one polite look -> {"d", "url", "up": True|False|None, ...}; up False needs proof: no such name / 404 / parked"""
     out = {"d": today.isoformat(), "url": url}
@@ -135,14 +178,21 @@ def check_site(L: dict, url: str, today: dt.date, get=B._get_page, robots=B._rob
     hostn = p.hostname or ""
     ex = dns(hostn)
     if ex is False:
-        return {**out, "up": False, "how": "no such address"}
+        how = proven_dead(url, get, dns)
+        if how:
+            return {**out, "up": False, "how": how}
+        other = next((x for x in spellings(url) if urllib.parse.urlsplit(x).hostname != hostn), "")
+        if dns(urllib.parse.urlsplit(other).hostname) is not True:
+            return {**out, "up": None, "how": "could not reach it from here"}
+        home = other
     try:
         if not robots(home):
             return {**out, "up": None, "how": "robots.txt asks tools not to look"}
         final, st, body, secs = get(home)
     except urllib.error.HTTPError as e:
         if e.code in (404, 410):
-            return {**out, "up": False, "how": f"error {e.code}"}
+            how = proven_dead(url, get, dns)
+            return {**out, "up": False, "how": how} if how else {**out, "up": None, "how": "one spelling of the address fails, another answers"}
         return {**out, "up": None, "how": f"answered {e.code} to our check"}
     except Exception as e:  # noqa: BLE001
         c = cert_problem(e)
@@ -151,6 +201,15 @@ def check_site(L: dict, url: str, today: dt.date, get=B._get_page, robots=B._rob
         return {**out, "up": None, "how": "could not reach it from here"}
     if st not in B.UP_CODES:
         return {**out, "up": None, "how": f"answered {st}"}
+    if is_wall(st, body) and not B.PARKED_RX.search(body[:B.SITE_CAP].decode("utf-8", "replace")):
+        return {**out, "up": None, "how": "showed our check a robot test or an empty page"}
+    if final.lower().startswith("http:"):          # 'no padlock' only if the https spelling does not work either
+        try:
+            f2, st2, body2, secs2 = get("https:" + final.split(":", 1)[1])
+            if st2 in B.UP_CODES and f2.lower().startswith("https:") and not is_wall(st2, body2):
+                final, st, body, secs = f2, st2, body2, secs2
+        except Exception:  # noqa: BLE001
+            pass
     f = page_facts(L, final, st, body, secs, today.year)
     fh = B.host(final)
     if fh and fh != B.host(url):
@@ -190,11 +249,28 @@ def likely_names(L: dict) -> list:
             short = "".join(toks[:-1])
             if len(short) >= 8:
                 out += [short + ".com", short + "md.com"]
-    return list(dict.fromkeys(d for d in out if len(d) >= 9))[:9]
+        # the short form owners like: every trailing plain word dropped (N J Myers & Son -> njmyers.com, Rolyn Contractor -> rolyn.com; 12-26)
+        core = list(toks)
+        while len(core) > 1 and (core[-1] in B.BIZ_WORDS or core[-1] in PLAIN):
+            core.pop()
+            w = "".join(core)
+            if len(w) >= 5 and w not in PLACES:
+                out += [w + ".com", w + "md.com"]
+    return list(dict.fromkeys(d for d in out if len(d) >= 9))[:16]
+
+
+PLACES = {"bethesda", "frederick", "hagerstown", "rockville", "gaithersburg", "germantown", "columbia", "westminster", "damascus", "clarksburg", "middletown", "walkersville", "maryland", "carroll", "montgomery", "potomac", "washington", "ellicott", "ellicottcity", "mountairy", "thurmont", "urbana"}
+PLAIN = {"son", "sons", "associated", "contractor", "contractors", "contracting", "services", "service", "company", "co", "group", "experts", "llc", "inc", "home", "general", "roofing", "mechanical", "refrigeration"}
+MARYLAND = re.compile(r"maryland|,\s*md\b|\bmd\s+2[01]\d{3}", re.I)
 
 
 def _guess_only(L, names, today, get, robots, maybe=None):
     maybe = maybe if maybe is not None else []
+    lead_key = B.name_key(L["name"])
+
+    def full(dom):                                  # the address carries enough of their name to be theirs
+        w = dom.split(".")[0]
+        return len(w) >= 8 or w == lead_key or (len(w) >= 5 and lead_key.startswith(w))
     for dom in names:
         for scheme in ("https", "http"):
             u = f"{scheme}://{dom}/"
@@ -203,12 +279,18 @@ def _guess_only(L, names, today, get, robots, maybe=None):
                     break
                 final, st, body, secs = get(u)
             except urllib.error.HTTPError as e:
-                if e.code in (401, 403, 406, 429, 503) and len(B.name_key(L["name"])) >= 8:
+                if e.code not in (404, 410) and full(dom):
                     maybe.append(dom)              # something is there and turns tools away
                 break
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                if scheme == "http" and full(dom) and isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+                    maybe.append(dom)
                 continue
             if st not in B.UP_CODES:
+                break
+            if is_wall(st, body):
+                if full(dom):
+                    maybe.append(dom)              # a robot check or an empty shell: something may be there
                 break
             text = body[:B.SITE_CAP].decode("utf-8", "replace")
             low = text.lower()
@@ -224,7 +306,7 @@ def _guess_only(L, names, today, get, robots, maybe=None):
             elif named and L["town"] and L["town"].lower() in low:
                 how = "their name and town are on the page"
             else:
-                if named or (len(key) >= 8 and dom.split(".")[0].startswith(key[:14]) and not f.get("thin")):
+                if named or (len(key) >= 8 and dom.split(".")[0].startswith(key[:14])) or MARYLAND.search(text[:200000]):
                     maybe.append(dom)              # a site with their name, but no phone or town of theirs on the first page: he looks himself
                 break
             if is_listing(final):
