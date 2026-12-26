@@ -308,5 +308,6 @@ export default {
   closePage() { page = null; shut(); },
   glance() { if (!A) return ''; const tm = tmr(); return tm ? `${K.clock(K.leftMs(tm, T().ms))} left on ${name(tm)}` : ''; },
   fold: false,
-  async page(el, a) { take(a); el.dataset.plxMod = 'focus'; page = el; page.replaceChildren(); if (dlg) dlg.__key = ''; on(); warm(); settle(); draw(); },
+  async page(el, a) { take(a); el.dataset.plxMod = 'focus'; page = el; const want = String(a.path || '').split('/')[0]; if (want && task(want) && !task(want).done) pick = want;   // x/focus/<task id>
+    page.replaceChildren(); if (dlg) dlg.__key = ''; on(); warm(); settle(); draw(); },
 };
