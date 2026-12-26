@@ -98,7 +98,7 @@ const MORE = {                                            // the second time the
 };
 const EASY = { busy: 'Alright, you have one minute.', price: 'Okay. That is less scary by the month.', word_of_mouth: 'Hm. I guess they do look me up.', facebook: 'True, my dad is not on there.', have_site: 'On my phone? Not in a long time.', not_interested: 'It is the timing, I suppose. Go on.', send_info: 'Fine, a day is fine.', think: 'I just do not want another thing to look after.', partner: 'She is here in the mornings.', burned: 'He took the money and stopped answering. Alright, keep talking.', scam: 'Okay. You sound like a person, at least.', number: 'Right, the map thing. Okay.', guarantee: 'Good. The last one promised me everything.', diy: 'I have been saying next weekend for two years.', contract: 'Okay, as long as the name stays mine.', closing: 'My son might take it over, actually.', gatekeeper: 'Okay, I can tell her that.', family: 'He started in spring.', references: 'At least you are honest about it.' };
 export function startCall(id, o) {
-  const w = OWNERS.find((x) => x.id === id) || OWNERS[0], c = { owner: w, book: (o && o.book) || null, warm: w.warm, left: w.push.slice(), open: null, raised: [], told: {}, seen: { who: 0, why: 0, asked: 0, close: 0 }, lines: [{ who: 'owner', text: w.hello }], tries: 0, idle: 0, end: null, yes: '' };
+  const w = OWNERS.find((x) => x.id === id) || OWNERS[0], c = { owner: w, book: (o && o.book) || null, warm: w.warm, left: w.push.slice(), open: null, raised: [], told: {}, seen: { who: 0, why: 0, asked: 0, close: 0 }, lines: [{ who: 'owner', text: w.hello }], tries: 0, idle: 0, priced: 0, cost: 0, end: null, yes: '' };
   return c;
 }
 const FACT = [['find', / (find|found|hear about|heard|reach|come from|get (your|new|most)|where do) /], ['see', / (search|google|online|website|site|see when|look you up|show up|open) /], ['want', / (want|more of|goal|wish|kind of (work|jobs?)|which jobs|like to|favorite|best jobs?|help|hard\w*|slow) /], ['worth', / (worth|average|bring|one (new|extra|more)|pays?|value) /], ['who', / (decide|decision|partner|anyone else|who else|owner|run) /], ['photos', / (photos?|pictures?|before and after|show people|your work) /]];
@@ -111,12 +111,14 @@ export function say(c, text) {
   c.lines.push({ who: 'you', text: h.raw, h, turn });
   let d = 0, tip = '', out = '';
   const fin = (how, t) => { c.end = how; return finish(t); }, finish = (t) => { c.warm = clampW(c.warm + d); c.lines.push({ who: 'owner', text: t }); return { text: t, warm: c.warm, tip, ended: !!c.end, end: c.end }; };
-  const raise = () => { const k = c.left.shift(); if (!k) return ''; const o = OBJECTIONS.find((x) => x.key === k); c.open = { key: k, tries: 0 }; c.raised.push({ key: k, name: o.name, says: o.says, got: 0, heard: '', why: [] }); tip = k === 'remove' ? 'They said stop. One sentence, then goodbye.' : `${o.name}: agree, answer, ask.`; return o.says; };
+  const raise = () => { const k = c.left.shift(); if (!k) return ''; if (k === 'price' && !c.priced) { c.left.unshift('price'); c.cost = 1; tip = 'Say the price in one breath, then stop talking.'; return 'And what does it cost me?'; } const o = OBJECTIONS.find((x) => x.key === k); c.open = { key: k, tries: 0 }; c.raised.push({ key: k, name: o.name, says: o.says, got: 0, heard: '', why: [] }); tip = k === 'remove' ? 'They said stop. One sentence, then goodbye.' : `${o.name}: agree, answer, ask.`; return o.says; };
   if (h.who) c.seen.who = 1; if (h.reason) c.seen.why = 1; if (h.open) c.seen.asked++; if (h.close) c.seen.close = 1;
   // the mood
   if (h.who && turn === 1) d += 4; if (h.honest) d += 5; if (h.leave && turn < 3) d += 4; if (h.reason) d += 5; if (h.ack) d += 3; if (h.open) d += 6; if (h.benefit) d += 3;
   if (h.words > 60) d -= 9; if (h.jargon.length) d -= 5; if (h.push) d -= 12; if (h.promise) d -= 8; if (h.insult) d -= 14; if (h.invented) d -= 6; if (h.discount) d -= 4;
-  // what no owner lets pass
+  // what no owner lets pass: no patience left, or a call that goes round and round
+  if (turn > 1 && c.warm + d <= 0 && !(c.open && c.open.key === 'remove')) { tip = 'They ran out of patience.'; return fin('hangup', h.promise ? 'Nobody can promise that. Goodbye.' : 'I have to go.'); }
+  if (turn > 22 && !c.yes) return fin('no', 'Look, I have to get back to work. Bye.');
   if (h.insult) { c.idle++; tip = 'Never talk down what they have.'; if (c.warm + d < 14) return fin('hangup', 'You know what? Goodbye.'); return finish('Excuse me? Somebody worked hard on that.'); }
   // a worry is on the table: was it met?
   if (c.open) {
@@ -136,6 +138,9 @@ export function say(c, text) {
     if (c.open.tries > 2 || c.warm + d < 10) return fin(c.warm + d < 10 ? 'hangup' : 'no', c.warm + d < 10 ? 'I have to go.' : 'This is not for me. Have a good one.');
     return finish(h.push ? 'Do not push me.' : MORE[c.open.key] || 'You did not answer me.');
   }
+  if (h.price) c.priced = 1;
+  if (c.cost && !h.price) { d -= 4; c.cost++; tip = 'They asked the price. Say it, both ways to pay.'; if (c.cost > 3) { c.cost = 0; c.left = c.left.filter((k) => k !== 'price'); return fin('no', 'If you will not say it, I am out. Bye.'); } return finish('You did not say what it costs.'); }
+  c.cost = 0;
   if (h.promise) { tip = 'Never promise results. Promise the work and the date.'; if (c.left.indexOf('guarantee') >= 0) { c.left.splice(c.left.indexOf('guarantee'), 1); c.left.unshift('guarantee'); return finish(raise()); } return finish('Nobody can promise that.'); }
   if (h.invented) { tip = 'Only name clients you really have.'; return finish('Really? Like who?'); }
   if (h.push) { tip = 'Pressure loses the call. Ask a question instead.'; if (c.warm + d < 12) return fin('hangup', 'No. Goodbye.'); return finish('Do not push me.'); }

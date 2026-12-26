@@ -1,1 +1,54 @@
-{"lane":"j-biz","done":false,"summary":"JARVIS knows who to call, what to charge and what to say, and he can practice a sales call with you.","items":[{"t":"Who should I call? names the best business with the reason, the best hour, the first question and the offer","k":"new","p":"jarvis/bizpack/leads.js"}],"wire":[],"left":["the Sales room page"]}
+{
+ "lane": "j-biz",
+ "done": false,
+ "summary": "JARVIS can now coach your website sales: who to call first and why, exact prices from your sheet, answers to 20 pushbacks, ready drafts, and practice calls out loud with a score.",
+ "items": [
+  {
+   "t": "Sales room: call one of 9 made-up shop owners and talk out loud. A door on screen opens as they trust you and shuts when they hang up",
+   "k": "new",
+   "p": "jarvis/bizpack/room.html"
+  },
+  {
+   "t": "After each practice call: a score out of 100, the one line to fix, and the better line to say. Scores stay on the phone",
+   "k": "new",
+   "p": "jarvis/bizpack/room.html"
+  },
+  {
+   "t": "Who to call first and why: 120 real Maryland shops picked from 1,325 that fit, each with the first question, the offer and the best hour",
+   "k": "new",
+   "p": "jarvis/bizpack/calllist.json"
+  },
+  {
+   "t": "Answers to 20 pushbacks such as too expensive, already have a site, call me later. Type yours and it is marked out of 10",
+   "k": "new",
+   "p": "jarvis/bizpack/room.html?tab=drill"
+  },
+  {
+   "t": "Exact quotes from your price sheet (Starter $1,500 + $79 a month) and 10 kinds of draft to copy. JARVIS never sends them",
+   "k": "new",
+   "p": "jarvis/biz.js"
+  },
+  {
+   "t": "A practice owner never hung up on a caller who kept promising number one on Google. Now they do",
+   "k": "fix",
+   "p": "jarvis/bizpack/owner.js"
+  },
+  {
+   "t": "The five JARVIS question banks still pass with the sales pack wired in; 0 hard rules broken",
+   "k": "test",
+   "p": "tests/test_jarvis_bank.mjs"
+  }
+ ],
+ "wire": [
+  "jarvis/agent.js: In PACK_FILES, after `eyes: ['./eyes.js', 'createEyesPack']` add `, biz: ['./bizpack/index.js?v=1', 'createBizPack']`",
+  "jarvis/chain.js answerOne, directly before `const q = t && !pics ? QUICK.find(`: if (t && !pics) { const Z = packs.find((p) => p.id === 'biz'); if (Z && Z.holding) { const r = await within(Z.ask(t, { hold: true }), 9000); if (r && r.text) return norm(r, 'biz'); } }",
+  "jarvis/chain.js answerOne, directly before `if (t && !pics && !(held && /send it/i.test(t))) { const e = await plainly(t, open);`: if (open && !(held && /send it/i.test(t))) { await within(ready, 6000); await within(packsP, 4000); const Z = packs.find((p) => p.id === 'biz'); if (Z && Z.match(t)) { const r = await within(Z.ask(t, { hold: true }), 9000); if (r && r.text && !r.nodata) { held = ''; return norm(r, 'biz'); } } }",
+  "sw.js and jarvis/sw.js precache: jarvis/bizpack/room.html, room.css, room.js, door.js, door.webp, index.js, owner.js, sell.js, leads.js, core.js, calllist.json, agency/callcore.js",
+  "renaissance/rooms.js: a door named Sales room to jarvis/bizpack/room.html (subtitle: Practice a sales call out loud)",
+  "Refresh the call list when the lead files change: python -X utf8 tools/bizpack_list.py"
+ ],
+ "left": [
+  "The new chat answers and the door to the room need the wire lines above",
+  "Not tried on a real iPhone: the voice loop was tested with stand-in voices and dictation"
+ ]
+}
