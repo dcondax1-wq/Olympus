@@ -7,6 +7,7 @@
 [data-plx-mod="focus"] .fx-w small, [data-plx-mod="focus"] .fx-w b { display: block; overflow-wrap: anywhere; }
 [data-plx-mod="focus"] .fx-w small { font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); }
 [data-plx-mod="focus"] .fx-w b { font-size: 16px; line-height: 20px; font-weight: 600; }
+[data-plx-mod="focus"] .fx-w.flow { font-size: 15px; line-height: 20px; } [data-plx-mod="focus"] .fx-w.flow small, [data-plx-mod="focus"] .fx-w.flow b { display: inline; font-size: 15px; line-height: 20px; } /* a long name runs on after the words: still two lines */
 [data-plx-mod="focus"] .tnum { font-variant-numeric: tabular-nums; }
 [data-plx-mod="focus"] .fx-dot { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--wc-blue); color: var(--wc-on-blue); }
 [data-plx-mod="focus"] .fx-ico { flex: 0 0 auto; width: 48px; height: 48px; margin-right: 4px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); border-radius: 50%; cursor: pointer; }
@@ -89,7 +90,7 @@ dialog.plx-focus::backdrop { background: #000; }
 .plx-focus .fx-th { display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--wc-border); font-size: 16px; line-height: 22px; } .plx-focus .fx-th > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; padding: 6px 0; } .plx-focus .fx-ico { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); }
 .plx-focus .fx-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin-top: -8px; } .plx-focus .fx-small .fx-b { color: var(--wc-text2); font-weight: 500; }
 .plx-focus .fx-pop { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 60px); right: 12px; width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 16px; display: grid; gap: 12px; border-radius: 24px; border: 1px solid #3A3E44; background: #101317; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
-.plx-focus .fx-snds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .plx-focus .fx-snds [aria-checked="true"] { background: #16324A; border-color: var(--wc-blue-t); color: #D6EBFC; }
+.plx-focus .fx-snds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .plx-focus .fx-snds button:first-child { grid-column: 1 / -1; } .plx-focus .fx-snds [aria-checked="true"] { background: #16324A; border-color: var(--wc-blue-t); color: #D6EBFC; }
 .plx-focus .fx-vol { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; } .plx-focus .fx-vol input { flex: 1; min-width: 0; height: 44px; accent-color: var(--wc-blue-t); }
 .plx-focus .fx-note { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 22px; background: #2A2D32; font-size: 15px; white-space: nowrap; }
 /* nobody touches it: only the clock, the task and the ring stay */

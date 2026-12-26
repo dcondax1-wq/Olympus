@@ -56,6 +56,7 @@ const g = K.grains(3000); T('the ring: every grain has its second, in order, ins
 
 // the files keep the house rules
 const read = (f) => fs.readFileSync(path.join(R, 'plx', f), 'utf8'), js = read('focus.js') + read('focus-core.js') + read('focus-scene.js') + read('focus-sound.js'), css = read('focus.css');
-T('no markup from data, no network, no storage of its own but the pick', !/innerHTML|insertAdjacentHTML|fetch\(|https?:\/\/(?!www\.w3\.org)|localStorage/.test(js));
+T('no markup from data, no network, no storage of its own', !/innerHTML|insertAdjacentHTML|fetch\(|https?:\/\/(?!www\.w3\.org)|localStorage|sessionStorage/.test(js));
+T('the line on Today never offers a start: only a running timer, a break or an open question', !/Start \$\{o\.mins\} min on/.test(read('focus.js')) && !/K\.offer/.test(read('focus.js').split('function line(el)')[1].split('\nfunction toggle')[0]));
 T('no text under 13 px', !/font-size:\s*(?:[0-9]|1[0-2])px/.test(css));
 console.log(`\n${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

@@ -1,22 +1,22 @@
 {
  "lane": "p-focus",
- "done": false,
- "summary": "The planner has a real focus timer now: one line on Today, 25, 50 or 90 minutes, then a full black screen where loose dust gathers into a ring of light as your minutes pass.",
+ "done": true,
+ "summary": "The planner has a real focus timer now: pick a task, 25, 50 or 90 minutes, then a full black screen where loose dust gathers into a ring of light as your minutes pass.",
  "items": [
   {
-   "t": "Today shows one line: Start 25 min on your next task. It is the same task Today suggests, and it hides while something is on or when there is no room before the next thing",
+   "t": "Today stays clean: nothing about focus unless a timer or break is on. Then it is one line: time left, the task, pause",
    "k": "new",
    "p": "planner.html#daily"
   },
   {
-   "t": "If only 15 minutes are free before the next thing, the line offers 15, not 25",
+   "t": "A session that ended while you were away asks how it went, in that same line, until you answer",
    "k": "new",
    "p": "planner.html#daily"
   },
   {
-   "t": "A running timer is that same line: time left, the task, pause",
-   "k": "new",
-   "p": "planner.html#daily"
+   "t": "The first task offered is always the one Today already names",
+   "k": "fix",
+   "p": "planner.html#x/focus"
   },
   {
    "t": "Full-screen timer: up to 6,000 grains of light, and the lit part of the ring is exactly the part of the session that is done",
@@ -64,7 +64,7 @@
    "p": "planner.html#x/focus"
   },
   {
-   "t": "Focus on it on any task opens the timer with that task picked",
+   "t": "Focus on it, or play on a task, opens the timer page with that task picked and one big Start button",
    "k": "new",
    "p": "planner.html#x/focus"
   },
@@ -94,7 +94,7 @@
    "p": "planner.html#x/focus"
   },
   {
-   "t": "Checked: 30 fast tests, and the real planner tapped through on 4 screen sizes, with two pages open at once, with 0 errors",
+   "t": "Checked: 31 fast tests, and the real planner tapped through on 4 screen sizes, with two pages open at once, with 0 errors",
    "k": "test",
    "p": "tests/test_w26_p-focus.mjs"
   }

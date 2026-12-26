@@ -43,3 +43,6 @@ ST=dict(events=E,goals=G,habits=H,habitLog=L,projects=[dict(id="p1",name="Harbor
  waiting=[dict(id="q1",text="Logo files",who="Harbor Dental",since="2026-12-23",due=W[2])],
  prefs=dict(wake="06:30",sleep="22:30",daySet=True,peak="morning"))
 SAVE={"ren.planner.tasks":json.dumps(T),"ren.planner.v2":json.dumps(ST)}
+for _i, _t in enumerate(T):   # written over the last two weeks (not in 1970: Goal roads counts from the first task)
+    _t["created"] = 1797000000000 + _i * 7000000
+SAVE["ren.planner.tasks"] = json.dumps(T)

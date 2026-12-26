@@ -59,7 +59,7 @@ export function nextTask(C, st, tasks, day, min) {
   const L = C.lists(tasks, day), due = [...L.overdue, ...L.today].filter(free);
   return due.sort((a, b) => C.score(b, day) - C.score(a, day) || a.created - b.created)[0] || null;
 }
-/** the one line on Today when no timer runs: { task, mins, why } or null (nothing to do, something is on now, or no room before the next thing) */
+/** what to start after a break: { task, mins, why } or null (nothing to do, something is on now, or no room before the next thing) */
 export function offer(C, st, tasks, day, min, prefer) {   // prefer: the task he was on before the break
   const p = prefer && tasks.find((x) => x.id === prefer && !x.done), t = p || nextTask(C, st, tasks, day, min); if (!t) return null;
   const r = room(C, st, tasks, day, min); if (r.on) return null;

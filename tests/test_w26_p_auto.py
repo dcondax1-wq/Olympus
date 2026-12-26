@@ -52,7 +52,7 @@ def page():
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.on("console", lambda m: errs.append(m.text) if m.type == "error" and "Failed to load" not in m.text and "net::ERR" not in m.text else None)
             p.goto(o + "/renaissance/base.css")
-            p.evaluate("""([t, s, d]) => { const L = localStorage; L['plxdev.ren.planner.tasks'] = t; L['plxdev.ren.planner.v2'] = s; L['plxdev.plx.dev.kind'] = 'normal|' + d }""", [json.dumps(TASKS), json.dumps(STATE), DAY])
+            p.evaluate("""([t, s, d]) => { const L = localStorage; L['plxdev.ren.planner.tasks'] = t; L['plxdev.ren.planner.v2'] = s; L['plxdev.plx.dev.kind'] = 'normal|' + d; L['plxdev.olympus.plx.habits'] = JSON.stringify({ checks: { [d]: { energy: 2 } } }) }""", [json.dumps(TASKS), json.dumps(STATE), DAY])
             url = o + f"/renaissance/plx/dev.html?m=auto&panel=0&now={DAY}T08:10"
             p.goto(url + "#weekly")
             line = p.locator('[data-mod="auto"] .au-line')
@@ -72,6 +72,7 @@ def page():
             p.locator(".au-row.p").first.wait_for()
             shown = p.eval_on_selector_all(".au-row.p", "e => e.map(x => [x.dataset.id, x.querySelector('.tm').textContent])")
             check(f"the page shows a plan for the four open tasks ({len(shown)})", {x[0] for x in shown} == {"t1", "t2", "t3", "t4"})
+            check("a low day written in Habits is asked about first, not switched on", p.locator(".au-chips button").first.inner_text() == "I am tired" and p.locator('.au-chips [aria-pressed="true"]').count() == 0)
             p.locator(".au-chips button").first.tap()
             p.wait_for_timeout(350)
             check("a what-if says what changes", len(p.locator(".au-then").inner_text()) > 8)

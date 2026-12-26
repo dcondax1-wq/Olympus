@@ -87,6 +87,11 @@
    "t": "Re-plan it all: starts the day over from now and shows each task's old time; if nothing better exists it says so",
    "k": "new",
    "p": "planner.html#x/auto"
+  },
+  {
+   "t": "When you wrote low energy or a short night in Habits, the plan asks first if you want the lighter version (hard work moves to another day); it never switches it on itself",
+   "k": "new",
+   "p": "planner.html#x/auto"
   }
  ],
  "wire": [
