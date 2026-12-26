@@ -50,11 +50,9 @@ def test_builder_and_shapes():
 NODE = r"""
 import * as K from '%s';
 const eq = (a, b, t) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error(t, a, b); process.exit(1); } };
-const W = { weeks: [{ key: 'w', accounts: [{ id: 'a', name: 'A', trades: [
-  { mode: 'live', day: '2026-12-01', bot: 'LIT', in_hm: '04:00', out_hm: '04:30', entry: 100, stop: 90, qty: 2, usd: -40, in_t: 2 },
-  { mode: 'live', day: '2026-12-01', bot: 'LIT', in_hm: '04:00', out_hm: '04:30', entry: 100, stop: 90, qty: null, usd: 80, in_t: 1 },
-  { mode: 'paper', day: '2026-12-01', bot: 'LIT', in_hm: '05:00', entry: 1, stop: 2, qty: 1, usd: 999, in_t: 3 }] }] }] };
-const L = K.liveTrades(W); eq(L.length, 2, 'paper never counts as live'); eq(L[0].R, -1, 'R from size and first stop'); eq(L[1].R, null, 'unknown size = unknown R'); eq(K.signals(L), 1, 'copies are one signal');
+const row = (o) => ({ src: 'live', id: 'x', an: 'A', day: '2026-12-01', bot: 'LIT', hm: '04:00', e: 100, s: 90, q: 2, usd: -40, t: 2, xt: 1802, ...o });
+const W = { trades: [row(), row({ q: null, usd: 80, t: 1 }), row({ src: 'paper', usd: 999 }), row({ src: 'backtest', usd: 999 })] };
+const L = K.liveTrades(W); eq(L.length, 2, 'paper and backtest never count as live'); eq(L[0].R, -1, 'R from size and first stop'); eq(L[1].R, null, 'unknown size = unknown R'); eq(K.signals(L), 1, 'copies are one signal');
 const A = K.accounts({ accounts: [{ stage: 'funded', plan: 'MFFU 25K', balance: 25429, floor: 24883 }, { stage: 'eval', plan: 'MFFU Builder 50K', balance: 51000, floor: 50000, target_balance: 53000 }] });
 eq([A[0].bal, A[0].floor, A[0].goal], [429, -117, 1350], 'funded starts at $0'); eq([A[1].bal, A[1].togo], [51000, 2000], 'eval keeps its balance');
 const S = K.stats([1, -1, 2, -1]); eq([S.n, S.sum, S.win, S.pf, S.dd], [4, 1, 50, 1.5, 1], 'stats');

@@ -1,6 +1,6 @@
 // 19 TRADING BEHAVIOR: a quiet page about process. What was done by hand, what was missed and why, what comes after losses. Counts only: no mind reading.
-import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, stats, trades, within, rangeNote, bars, liveTrades, seg, int, corr, sparkbars, none, fill, signals } from './_trade.js?v=1';
-const ML = 'nq/missed_ledger.json', WR = 'nq/week_review.json';
+import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, stats, trades, within, rangeNote, bars, liveTrades, seg, int, corr, sparkbars, none, fill, signals, LIVE } from './_trade.js?v=1';
+const ML = 'nq/missed_ledger.json', WR = LIVE;
 const mine = () => { try { return Object.values(JSON.parse(localStorage.getItem('journal.v1') || 'null')?.entries || {}); } catch { return []; } };
 export default hub('trading-behavior', {
   files: [ML, WR, '~trades'], pfiles: [ML],
@@ -24,7 +24,7 @@ export default hub('trading-behavior', {
     el.append(sect('Does a losing streak change the next trade?', null, rangeNote(w), seg('Which bot', [['LIT', 'LIT'], ['ATLAS', 'ATLAS']], bot, (v) => { bot = v; draw(); }), slot, source('tested', d['~trades']?.source, d['~trades']?.asof, 'Average result of the next trade, in R, with the range the true average likely sits in (95%).')));
     const L = liveTrades(d[WR]), P = (f) => { const x = L.filter(f), s = x.reduce((a, t) => a + t.usd, 0); return { n: x.length, s }; };
     if (L.length) { const slots = [['2 to 5 AM', (t) => t.mod < 300], ['5 to 9:30 AM', (t) => t.mod >= 300 && t.mod < 570], ['9:30 AM to noon', (t) => t.mod >= 570 && t.mod < 720], ['Afternoon', (t) => t.mod >= 720]].map(([k, f]) => ({ k, ...P(f) })).filter((x) => x.n);
-      el.append(sect('Your live trades by the clock', `${L.length} trades in four weeks, but only ${signals(L)} separate signals: the same trade is copied to several accounts. Too few to judge an hour; shown so it can be watched as it grows.`, bars(slots.map((x) => ({ k: x.k, n: x.n, v: x.s, few: true })), (v) => usd(v, 1)), source('live', 'nq/week_review.json', d[WR].today, 'Net dollars of every live trade in the last four weeks, by entry time in New York.'))); }
+      el.append(sect('Your live trades by the clock', `${L.length} trades since ${date(L[L.length - 1].day)}, but only ${signals(L)} separate signals: the same trade is copied to several accounts. Too few to judge an hour; shown so it can be watched as it grows.`, bars(slots.map((x) => ({ k: x.k, n: x.n, v: x.s, few: true })), (v) => usd(v, 1)), source('live', 'trading/trades.json, live rows only', L[0].day, 'Booked dollars of every listed live trade, by entry time in New York.'))); }
     const J = mine(), cnt = (k, v) => J.filter((e) => e[k] === v).length;
     el.append(sect('What you wrote down', null, J.length ? nums([['Trades rated', J.length, 'on this phone'], ['Followed the plan', cnt('rating', 'plan')], ['Hesitated', cnt('rating', 'hesitated')], ['Interfered', cnt('rating', 'interfered')]]) : none('No ratings on this phone yet', 'Rate a trade in the Journal (followed the plan, hesitated, interfered) and this part compares the three in dollars. It stays on your phone.'), link('journal/index.html', 'Rate trades in the Journal')));
     el.append(sect('Not measured yet', null, h('p.lead', 'Sleep, preparation and how busy the day was could matter. Nothing records them next to a trade, so nothing is claimed. They need one tap a day in the Planner.')));

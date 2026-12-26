@@ -35,7 +35,7 @@ export function h(tag, at, ...kids) {
 export function s(tag, at, ...kids) {
   const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const k in at || {}) if (at[k] != null) { if (k === 'style') e.style.cssText = at[k]; else e.setAttribute(k, at[k]); }
-  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : String(c));
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : String(c));
   return e;
 }
 export const kind = (k) => h('span.kd', { 'data-k': k }, { live: 'Live', recorded: 'Recorded', tested: 'Tested', simulated: 'Simulated', paper: 'Paper', estimate: 'Estimate', yours: 'Yours', planned: 'Planned' }[k] || k);
@@ -162,18 +162,17 @@ export function sparkbars(y, col = (v) => (v >= 0 ? 'var(--t-up)' : 'var(--t-dn)
 }
 
 // ---------------------------------------------------------------- facts several hubs share
-/** the live trades the PC reported, newest first (nq/week_review.json, four weeks), each with its result in R */
-export function liveTrades(W) {
-  const o = [];
-  for (const w of W?.weeks || []) for (const a of w.accounts || []) for (const t of a.trades || []) {
-    if (t.mode !== 'live') continue;
-    const risk = t.entry && t.stop && t.qty ? Math.abs(t.entry - t.stop) * 2 * t.qty : 0; const [H, M] = String(t.in_hm || '0:0').split(':'), [H2, M2] = String(t.out_hm || t.in_hm || '0:0').split(':');
-    o.push({ ...t, account: a.name, R: risk ? t.usd / risk : null, mod: H * 60 + +M, mins: (((H2 * 60 + +M2) - (H * 60 + +M)) + 1440) % 1440, week: w.key, id: `live.${t.day}.${t.in_hm}.${a.id}` });
-  }
-  return o.sort((a, b) => (a.in_t < b.in_t ? 1 : -1));
+/** the live trades, newest first: only the rows marked live of trading/trades.json (real MFFU fills, all accounts). nq/week_review.json holds the same trades: never added to this */
+export const LIVE = 'trading/trades.json';
+export function liveTrades(T) {
+  const m = (h) => { const [a, b] = String(h || '0:0').split(':'); return a * 60 + +b; };
+  return (T?.trades || []).filter((t) => t.src === 'live').map((t) => { const risk = t.e && t.s && t.q ? Math.abs(t.e - t.s) * 2 * t.q : 0;
+    return { id: t.id, day: t.day, bot: t.bot, side: t.side, account: t.an, qty: t.q, entry: t.e, stop: t.s, target: t.tg, exit: t.k, usd: t.usd, R: risk ? t.usd / risk : null, mod: m(t.hm), mins: t.xt && t.t ? Math.max(0, Math.round((t.xt - t.t) / 60)) : null, in_t: t.t }; }).sort((a, b) => b.in_t - a.in_t);
 }
+/** the NQ research app (owner's name, 2026-12-25). One place for its folder */
+export const DEEP = 'atlaslab/', DEEPNAME = 'Deep Field';
 /** one signal copied to three accounts is one decision, not three */
-export const signals = (L) => new Set(L.map((t) => `${t.day} ${t.in_hm} ${t.bot}`)).size;
+export const signals = (L) => new Set(L.map((t) => `${t.day} ${t.mod} ${t.bot}`)).size;
 /** replaceChildren that skips what is not there */
 export const fill = (el, ...k) => el.replaceChildren(...k.flat(2).filter((x) => x != null && x !== false && x !== ''));
 /** MFFU funded accounts start at $0: the balance shown is the profit. Evals keep their account balance. */

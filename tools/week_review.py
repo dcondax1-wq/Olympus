@@ -11,6 +11,7 @@ Sources, every one optional (a missing one is NAMED in "sources.missing", never 
   live feed   tools/board.py fetch_lite (the PC's public status post: accounts, trades, at, mf, k7, arm, glog, ofp, p4) - network, optional
   twins       tools/web_public/nq/replay/<day>.json (tools/build_replay.py: the bots' backtest twins: entries, exits, rejected setups, notes)
   live days   research/livegap/daily.json (the pulled PC day folders: live trades + $ per account per day) + research/livegap/missed_*.json (causes)
+  live fills  tools/web_public/trading/trades.json, src "live" rows (every account's own fill): a trade the feed no longer holds
   PC ledgers  tools/weekly_review.pc_rows / day_rows when this machine has them (the PC, or after tools/data_pull.py)
   calendar    nq/ports.json if present, else nq/news_week.json; engine/cme_calendar (holiday / early close)
   order flow  the 'of' notes of the replay days + the feed's "ofp" block; BLITZ: research/forward/forward.json (bot BLITZ rules) + the feed's p4
@@ -56,11 +57,14 @@ FEED_TO_ID = {a["feed"]: a["id"] for a in ACCTS}
 FEED_TO_ID.update({"lit": "z50k", "zlarior": "z50k", "atlas": "atlas25", "acctb": "atlas25", "acct_b": "atlas25", "x:b25k_2": "z25k2"})
 
 
+HIDDEN_TAG = re.compile(r"acct_?rb\d*(?![a-z])|blitz|acct_?c(?![a-z])")
+
+
 def acct_id(acct, src="") -> str:
     """A PC account id / order tag -> this page's account id; "unknown" (not shown) when it is none of them. e6-rapid23 (lead 12-03):
     never a default of the 50K (a Rapid's ATLAS trade was booked to it); BLITZ on a Rapid ("acctrb*") is hidden BLITZ money."""
     a, s = str(acct or "").strip().lower(), str(src or "").strip().lower()
-    if re.search(r"acct_?rb\d*(?![a-z])|blitz|acct_?c(?![a-z])", a + " " + s):
+    if HIDDEN_TAG.search(a + " " + s):
         return "unknown"
     if a in FEED_TO_ID:
         return FEED_TO_ID[a]
@@ -476,6 +480,37 @@ def cards_from_ledger(rows: list, fills: list | None = None) -> list:
     return out
 
 
+FILL_AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas25f": "atlas25", "rapid25": "rapid", "rapid2": "rapid2", "rapid3": "rapid3"}
+FILL_BOTS = ("LIT", "ATLAS")
+
+
+def fill_acct(f: dict) -> str:
+    """A live fill's account key (tools/live_trades.ACCOUNTS) -> this page's account id. The same rule as acct_id: a hidden bot's tag
+    anywhere on the row, another strategy or an unknown account = "unknown", never shown."""
+    if f.get("src") != "live" or f.get("bot") not in FILL_BOTS or HIDDEN_TAG.search(" ".join(str(f.get(k) or "") for k in ("ak", "acct", "an", "id", "m")).lower()):
+        return "unknown"
+    return FILL_AK.get(str(f.get("ak") or ""), "unknown")
+
+
+def cards_from_fills(fills: list, days: list, cards: list) -> list:
+    """12-25: the feed's "at" block holds only the last few trades per account, so a trade no build happened to see was lost for good
+    (Dec 2, 3, 4, 9: the ATLAS trades on Zlarior 50K and 25K #2; Dec 2 read +$1,014 instead of +$2,367). Every live fill of
+    trading/trades.json without a card becomes one: one signal copied to three accounts = three fills. Same account + entry within
+    2 minutes = already there."""
+    have = [(c.get("acct"), c["in_t"]) for c in cards if c.get("in_t")]
+    out = []
+    for f in fills:
+        aid, t, u = fill_acct(f), _f(f.get("t")), _f(f.get("usd"))
+        if aid not in BY_ID or t is None or u is None or tday(t) not in days or any(a == aid and abs(x - t) <= 120 for a, x in have):
+            continue
+        have.append((aid, t))
+        out.append(_card({"acct": aid, "day": tday(t), "bot": f["bot"], "setup": MEMBER_WORDS.get(f.get("m")) if f.get("m") else None,
+                          "side": str(f.get("side") or "").upper(), "qty": f.get("q"), "in_hm": hm(t), "out_hm": hm(f["xt"]) if f.get("xt") else None,
+                          "entry": f.get("e"), "stop": f.get("s"), "target": f.get("tg"), "usd": u, "r": _f(f.get("r")), "exit": f.get("k"),
+                          "mode": "live", "src": "fills", "in_t": int(t)}))
+    return out
+
+
 def fill_from_daily(cards: list, rows: dict, twins_by_day: dict, days: list) -> list:
     """A live trade the feed / ledger has no detail for (the feed holds only the last few) but the pulled day folders count: a card from
     the matching twin trade (same bot family + side), $ = the live $, flagged src 'twin' (entry / stop / target are the twin's)."""
@@ -871,6 +906,7 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
         if (c["acct"], c["day"], c.get("in_t")) not in have and not any(x["acct"] == c["acct"] and x["day"] == c["day"] and abs((x.get("usd") or 0) - (c.get("usd") or 0)) < 1 for x in led):
             cards.append(c)
     cards += carried_cards(prev, alldays, today, cards)
+    cards += cards_from_fills(live_fills(), alldays, cards)
     name_bots(cards)
     add_reviews(cards)
     session_over = now_et.hour * 60 + now_et.minute >= 16 * 60 or now_et.weekday() >= 5
