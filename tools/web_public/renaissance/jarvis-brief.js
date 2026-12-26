@@ -66,7 +66,7 @@ export function questionsOf(W, night, asked) {
   const Q = [], add = (w, q, why) => { if (why) Q.push({ w, q, why: safe(why) }); }, done = arr(asked).map((x) => String(x).toLowerCase());
   if (W) {
     const n = nextHis(W, night), t = tight(W), a = atlas(W), e = arr(W.news).find((x) => x.date >= W.today), dc = night && night.dec;
-    if (n && n.keep) { const d = gap(W.today, n.date); add(d <= 1 ? 100 : d <= 4 ? 80 : 40, n.clock ? `Which accounts need a trade by ${d === 0 ? 'today' : d < 7 ? DAYS[n.day.slice(0, 3)] : n.day}?` : 'When is the next keep-alive?', n.clock ? botOn(n) : `${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : n.day} is the last day for some of them`); }
+    if (n && n.keep) { const d = gap(W.today, n.date); add(d <= 1 ? 100 : d <= 4 ? 80 : 40, n.clock ? `Which accounts need a trade ${d === 0 ? 'today' : d < 7 ? 'by ' + DAYS[n.day.slice(0, 3)] : 'by ' + n.day}?` : 'When is the next keep-alive?', n.clock ? botOn(n) : `${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : n.day} is the last day for some of them`); }
     if (t) { const f = t.room / t.max; add(f < 0.15 ? 95 : f < 0.35 ? 70 : 25, `Is ${t.name} in danger?`, `${usd(t.room)} of its ${usd(t.max)} room is left`); }
     if (dc && dc.q) add(60, 'What is waiting on me?', dc.n > 1 ? `${dc.n} yes-or-no decisions` : 'One yes-or-no decision');
     if (W.paused) add(50, 'When does trading come back?', `Paused until ${W.pause.label}`);

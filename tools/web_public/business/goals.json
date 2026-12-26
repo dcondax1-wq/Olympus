@@ -59,7 +59,7 @@
    "date": "2026-12-29",
    "when": "Dec 29",
    "what": "Only if Monday's trades were missed: bot on before 3:15 PM ET",
-   "why": "Then it is the last of the 7 days for the 50K, 25K #2 and Rapid #2. If the bot traded on Monday, nothing to do.",
+   "why": "If Monday's trades were missed, this is the last day for the 50K, 25K #2 and Rapid #2. If the bot traded on Monday, nothing to do.",
    "status": "later",
    "k7": {
     "names": [
@@ -93,7 +93,7 @@
    "date": "2027-01-04",
    "when": "Jan 4",
    "what": "Only if Thursday's trades were missed: bot on before 3:15 PM ET",
-   "why": "Then it is the last of the 7 days for all 5 accounts. If the bot traded on Thursday, nothing to do.",
+   "why": "If Thursday's trades were missed, this is the last day for all 5 accounts. If the bot traded on Thursday, nothing to do.",
    "status": "later",
    "k7": {
     "names": [
