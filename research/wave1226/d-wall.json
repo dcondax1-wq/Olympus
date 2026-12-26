@@ -9,6 +9,11 @@
    "p": "renaissance/data.html, intel/today3.js"
   },
   {
+   "t": "New: Coming up. Every dated thing the hubs know for three weeks in one list (releases, debt sales, earnings, closed and short NQ days) with how far NQ usually went after each, where that was measured",
+   "k": "new",
+   "p": "renaissance/data.html"
+  },
+  {
    "t": "The wall: every data hub as a picture with one live fact, on nine shelves (price, who is trading, fear, economy, companies, world, history, research, you)",
    "k": "new",
    "p": "renaissance/intel/wall.js"

@@ -3,7 +3,7 @@
 // "Flip through" (one hub at a time, full screen, the real 3D view running), and on a computer the real view inside the tile while the mouse
 // rests on it. Text only, never markup from data. The ten plain links in data.html stay for a phone without a script. Test hook: window.WALL.
 import core from './core.js?v=1';
-import { etNow, three, reason, nextUp, isNew } from './today3.js?v=1';
+import { etNow, three, reason, nextUp, isNew, ahead, clock } from './today3.js?v=1';
 const { h, icon, prefs } = core, $ = (s) => document.getElementById(s), here = (rel) => new URL(rel, document.baseURI).href;
 const W = window.WALL = { ready: false, hubs: 0, three: [], shelf: '', err: '', live: 0 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || (window.OlyPerf && window.OlyPerf.tier === 'off');
@@ -68,6 +68,13 @@ function drawThree() {
   const next = $('dtNext'); if (next && list.some((x) => x.hub.id === 'calendar')) next.hidden = true;                                       // the clock is already up there
 }
 
+/* ---------------------------------------------------------------- coming up: the dated things of all hubs in one list */
+function drawSoon() {
+  const box = $('wlSoon'), days = ahead(wall.soon, now), all = days.flatMap((g) => g.list.map((x) => [g, x])); W.soon = all.length; if (!box) return; box.hidden = !all.length; if (!all.length) return;
+  const [g, x] = all.find(([, y]) => y.big) || all[0]; $('wlSoonS').textContent = `${x.t}, ${g.word.replace(',', '')}`;
+  $('wlSoonL').replaceChildren(...days.map((d) => h('li', {}, h('h3', {}, d.word.split(', ').map((t) => h('span', { text: t }))), h('ul', {}, d.list.map((y) => { const hub = wall.hubs.find((z) => z.id === y.hub); return h('li', {}, h('a', { class: 'wl-when', href: here(hub.href), 'data-big': !!y.big, onclick: () => opened(hub.id) }, h('b', { text: y.t }), h('small', { text: [y.all ? '' : clock(y.at.slice(11, 16)), y.n].filter(Boolean).join(', ') }))); })))));
+}
+
 /* ---------------------------------------------------------------- the shelves */
 const shelfOf = (id) => wall.hubs.filter((x) => x.shelf === id);
 function shelf(id, name, line, list, whole) {
@@ -120,12 +127,12 @@ export const about = (id) => { const x = wall && wall.hubs.find((y) => y.id === 
 
 async function start() {
   wall = await core.json('nq/hubs/wall.json'); if (!wall || !wall.hubs || !wall.hubs.length) { document.body.removeAttribute('data-wall'); W.ready = true; return; }                  // no file: the plain links stay
-  W.hubs = wall.hubs.length; drawThree(); choose('');
+  W.hubs = wall.hubs.length; drawThree(); drawSoon(); choose('');
   $('wlN').textContent = String(wall.hubs.length); $('wlPick').addEventListener('change', (e) => choose(e.target.value)); $('wlFlip').addEventListener('click', () => flip());
   $('wlTop').hidden = false; document.body.setAttribute('data-wall', '');   // set again: a slow network may have brought the plain links back
   core.on('prefs', () => { for (const b of document.querySelectorAll('.wl-star')) b.setAttribute('aria-pressed', prefs.isFav(b.dataset.id)); });
   addEventListener('pagehide', stopLive); document.addEventListener('visibilitychange', () => { if (document.hidden) stopLive(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) { now = etNow(); drawThree(); choose(pick); } });                                  // back from a hub: the clock moved, what he opened steps back
+  addEventListener('pageshow', (e) => { if (e.persisted) { now = etNow(); drawThree(); drawSoon(); choose(pick); } });                                  // back from a hub: the clock moved, what he opened steps back
   if (new URLSearchParams(location.search).get('flip') != null) flip(new URLSearchParams(location.search).get('flip')); W.ready = true;
 }
 W.start = start().catch((e) => { document.body.removeAttribute('data-wall'); W.err = String(e && e.stack || e); W.ready = true; });

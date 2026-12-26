@@ -18,7 +18,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "tools", "web_public")
@@ -411,6 +411,42 @@ def sync(today):
     return new
 
 
+def coming(hubs):
+    """every dated thing the hubs know, one list in time order: what, when (ET) and how far NQ usually went after it, only where that was measured"""
+    out, on = [], {h["href"].split("/")[-1][:-5]: h["id"] for h in hubs}
+
+    def add(hub, at, t, n="", big=0, **more):
+        if hub in on:
+            out.append({"at": at[:16], "t": t, **({"n": n} if n else {}), **({"big": 1} if big else {}), "hub": on[hub], **more})
+    d = load(DATA, "events.json") or {}
+    name = {"fomc_minutes": "Fed minutes", "nfp": "Jobs report", "cpi": "CPI, inflation", "ppi": "PPI, producer prices", "claims": "Jobless claims"}
+    for e in d.get("events") or []:
+        if e.get("impact") not in ("high", "medium") or not re.match(r"\d\d:\d\d$", e.get("time") or ""):
+            continue
+        r = (d.get("reactions") or {}).get(e.get("react") or "")
+        t = {"fomc": "The Fed decides", "fomc_pc": "The Fed press conference"}.get(e.get("react")) or name.get(e.get("kind")) or re.sub(r"\s*\(.*?\)", "", e["title"]).strip()
+        add("calendar", f"{e['date']}T{e['time']}", t, f"about {r['m5']} points in 5 minutes" if r and r.get("m5") else "", e["impact"] == "high")
+    for a in (load(DATA, "auctions.json") or {}).get("next") or []:
+        m = re.match(r"(\d+):(\d\d) (AM|PM)", a["at"])
+        add("auctions", f"{a['d']}T{int(m.group(1)) % 12 + (12 if m.group(3) == 'PM' else 0):02d}:{m.group(2)}", f"{a['t'].lower()} debt sale, ${a['size']:,.0f}bn", "", a["t"] in ("10-Year", "30-Year"))
+    for c in (load(DATA, "earnings.json") or {}).get("cos") or []:
+        if c.get("next"):
+            t = "16:05" if c.get("bell") == "after" else "08:00"
+            add("earnings", f"{c['next']}T{t}", f"{c['name']} reports" + (", expected date" if c.get("next_label") == "expected" else ""), f"about {c['abs_pts']:,.0f} points the next day" if c.get("abs_pts") and c.get("prints") else "", 1)
+    try:                                                           # the exchange's own closed and short days: one table, in nqline.js
+        with open(os.path.join(REN, "nqline.js"), encoding="utf-8") as fh:
+            js = fh.read()
+    except OSError:
+        js = ""
+    shut, halt = re.search(r"SHUT = \[(.*?)\]", js), re.search(r"HALTS = \{(.*?)\}", js)
+    for x in re.findall(r"\d{4}-\d\d-\d\d", shut.group(1) if shut else ""):
+        add("calendar", x + "T00:00", "NQ is closed all day", "", 1, all=1)
+    for x, m in re.findall(r"'(\d{4}-\d\d-\d\d)': (\d+)", halt.group(1) if halt else ""):
+        add("calendar", f"{x}T{int(m) // 60:02d}:{int(m) % 60:02d}", "NQ stops early", "", 1)
+    today = datetime.now().strftime("%Y-%m-%d")                    # a few weeks is a plan, more is a list nobody reads
+    return [x for x in sorted(out, key=lambda x: (x["at"], x["t"])) if today <= x["at"][:10] <= (datetime.now() + timedelta(days=45)).strftime("%Y-%m-%d")]
+
+
 def build(write=True):
     reg = load(REG)
     hubs, notes, newest = [], [], ""
@@ -444,7 +480,7 @@ def build(write=True):
         hubs.append(h)
     used = {h["shelf"] for h in hubs}
     shelves = [{"id": a, "name": b, "line": c} for a, b, c in SHELVES if a in used] + ([{"id": "new", "name": "Just added", "line": "Not on a shelf yet"}] if "new" in used else [])
-    return {"id": "wall", "v": 1, "asof": newest, "shelves": shelves, "hubs": hubs, "src": "tools/hubs/wall_build.py, from the site's own published files"}, notes
+    return {"id": "wall", "v": 1, "asof": newest, "shelves": shelves, "hubs": hubs, "soon": coming(hubs), "src": "tools/hubs/wall_build.py, from the site's own published files"}, notes
 
 
 def main(argv=None):

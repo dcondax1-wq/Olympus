@@ -21,6 +21,21 @@ body[data-wall] #cat-market { padding-top: 0; }
 #wlThreeL li:first-child small { font-size: 15px; margin-top: 8px; }
 #wlWhy { padding-top: 12px; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink3); }
 
+/* coming up: the day on the left, its things beside it; a big one is written heavier */
+.hs-sec.wl-soon { padding-top: 0; }
+.dt-page .wl-soon .hs-fold { border-top: 0; }
+#wlSoonS { text-align: right; min-width: 0; }
+#wlSoonL > li { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 6px 0; }
+#wlSoonL h3 { margin: 0; padding: 6px 0; font: 600 16px/1.35 var(--hs-font); color: var(--hs-ink); }
+#wlSoonL h3 span { display: block; }
+#wlSoonL h3 span + span { font-weight: 400; font-size: 14px; color: var(--hs-ink2); }
+.wl-when { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 6px 0; color: var(--hs-ink); }
+.wl-when b { font: 400 16px/1.35 var(--hs-font); }
+.wl-when[data-big] b { font-weight: 600; }
+.wl-when small { font: 400 14px/1.35 var(--hs-font); color: var(--hs-ink2); }
+.wl-when small:empty { display: none; }
+#wlSoon .hs-quiet { padding-top: 6px; }
+
 /* the head of the wall */
 .wl-top { padding: 22px 0 0; scroll-margin-top: 118px; }
 .wl-top-h { display: flex; align-items: baseline; gap: 10px; }

@@ -18,6 +18,11 @@ const T = await import(pathToFileURL(path.join(REN, 'intel/today3.js')).href), J
   check('a. one he opened today steps back', ids(at('2026-12-24', 700, 3))[0] === 'vol' && ids(at('2026-12-30', 570, 2), { calendar: '2026-12-30' })[0] === 'rates');
   check('a. New York time, winter and summer', T.etNow(Date.parse('2026-12-27T03:30:00Z')).day === '2026-12-26' && T.etNow(Date.parse('2026-12-27T03:30:00Z')).wd === 5 && T.etNow(Date.parse('2026-07-01T13:30:00Z')).min === 570);
 }
+{ // coming up
+  const s = [{ at: '2026-12-28T11:30', t: 'a' }, { at: '2026-12-28T13:00', t: 'b' }, { at: '2026-12-29T00:00', t: 'shut', all: 1 }, { at: '2027-01-27T14:00', t: 'far' }], n = { day: '2026-12-28', min: 720, wd: 0 }, g = T.ahead(s, n);
+  check('a. coming up: what passed is gone, a closed day stays all day, far away waits', JSON.stringify(g.map((x) => [x.word, x.list.length])) === '[["Today",1],["Tomorrow",1]]' && T.ahead(s, { day: '2026-12-29', min: 900, wd: 1 })[0].list[0].t === 'shut' && T.ahead(null, n).length === 0, g);
+  const w = J('nq/hubs/wall.json'), ids = new Set(w.hubs.map((x) => x.id)); check('b. coming up: in time order, every line opens a hub that is there', w.soon.every((x, i) => ids.has(x.hub) && x.t && (!i || x.at >= w.soon[i - 1].at)));
+}
 { // the rail
   const R = await import(pathToFileURL(path.join(REN, 'hubs/rail.js')).href), w = { shelves: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], hubs: [{ id: '1', shelf: 'b', href: 'hubs/one.html' }, { id: '2', shelf: 'a', href: 'hubs/two.html' }, { id: '3', shelf: 'a', href: 'hubs/three.html' }] }, p = R.place(w, 'three.html');
   check('a. the rail: before and after in the order of the wall, going round', p.prev.id === '2' && p.next.id === '1' && p.k === 2 && p.n === 2 && R.place(w, 'one.html').next.id === '2' && R.place(w, 'nope.html') === null, p);
@@ -43,6 +48,7 @@ if (!process.argv.includes('--static')) { // c
     check('c. three with a reason, then every hub once', await p.evaluate((n) => WALL.three.length === 3 && !WALL.err && !LANDING.err && document.querySelectorAll('.wl-day b').length === 3 && new Set([...document.querySelectorAll('#wlShelves .wl-t')].map((a) => a.dataset.id)).size === n, n), await p.evaluate('[WALL, LANDING.err]'));
     check('c. the way in never reads the heavy files', !big.some((u) => /kgraph\.json|odeon\/trades|plancore|poster-(giant|scout)\.jpg/.test(u)), big.filter((u) => /kgraph|odeon|plancore|poster-/.test(u)));
     check('c. fits, and every tap is 44 px', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll('.wl a, .wl button, .wl select')].some((e) => { const r = e.getBoundingClientRect(); return r.width && (r.width < 43.5 || r.height < 43.5); })));
+    if (await p.evaluate('WALL.soon')) { await p.click('#wlSoon summary'); check('c. coming up opens, taps are 44 px', await p.evaluate(() => { const a = [...document.querySelectorAll('.wl-when')]; return a.length === WALL.soon && a.every((e) => e.getBoundingClientRect().height >= 44) && document.documentElement.scrollWidth <= innerWidth; })); await p.click('#wlSoon summary'); }
     await p.selectOption('#wlPick', 'economy'); check('c. the picker shows one shelf whole', await p.evaluate(() => document.querySelectorAll('.wl-s').length === 1 && WALL.shelf === 'economy')); await p.click('.wl-back');
     await p.click('[data-s="economy"] .wl-star'); check('c. a star makes the favorites shelf, first', await p.evaluate(() => document.querySelector('.wl-s').dataset.s === 'fav' && document.querySelectorAll('[data-s="fav"] .wl-t').length === 1));
     for (const [q, id] of [['apple', 'earnings'], ['yield', 'rates'], ['stops', 'liquidity']]) { await p.fill('#lxQ', q); await p.waitForFunction((id) => document.querySelector(`#lxFound a[href*="hubs/${id}.html"] img`), id, { timeout: 8000 }).then(() => check(`c. search "${q}" finds ${id}, with its picture`, true), () => check(`c. search "${q}" finds ${id}`, false)); }

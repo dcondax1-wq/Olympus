@@ -40,6 +40,16 @@ export function three(wall, now, seen = {}) {
   for (const x of all) if (out.length < 3 && !out.some((y) => y.hub.shelf === x.hub.shelf)) out.push(x);
   return out;
 }
+/** what is still ahead, by day: [{ day: '2026-12-28', word: 'Mon, Dec 28', list }]; today and tomorrow are called that */
+export function ahead(soon, now, days = 21) {
+  const out = [];
+  for (const x of soon || []) {
+    const day = x.at.slice(0, 10), n = num(day) - num(now.day); if (n < 0 || n > days || (n === 0 && !x.all && mins(x.at.slice(11, 16)) < now.min)) continue;
+    let g = out[out.length - 1]; if (!g || g.day !== day) out.push(g = { day, word: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${DAYS[new Date(day + 'T12:00:00Z').getUTCDay()].slice(0, 3)}, ${nice(day)}`, list: [] });
+    g.list.push(x);
+  }
+  return out;
+}
 /** the next dated thing of a hub, for its tile: "Fed minutes, Wed Dec 30" */
 export function nextUp(h, now) {
   const x = (h.sig || []).filter((s) => s.at && read({ ...s, k: 0 }, now)).sort((a, b) => (a.at < b.at ? -1 : 1))[0];
