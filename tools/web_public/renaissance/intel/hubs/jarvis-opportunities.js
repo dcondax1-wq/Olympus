@@ -4,6 +4,7 @@ import { h, hub, ops, own, phone, T, ago, n0, pl, usd, src, sec, lead, peek, dDa
 import { links, wires } from './integrations.js';
 import { items } from './jarvis-memory.js';
 import { due } from './automation.js';
+import { merge } from './jarvis-learning.js';
 export async function ideas() {
   const [S, A, J, C, W] = await Promise.all([ops('sources'), ops('auto'), ops('jarvis'), ops('cost'), wires()]), L = links(), out = [], add = (o) => out.push(o);
   const wrong = S.facts.filter((f) => !f.same), files = [...new Set(wrong.map((f) => f.fb))];
@@ -16,6 +17,7 @@ export async function ideas() {
   add({ id: 'exam', v: 4, e: 3, t: 'Teach JARVIS the subject, not the test', why: `Old exams: ${J.older.length ? J.older[J.older.length - 1].slice(1).join(' of ') : 'high'}. New exam: ${J.exam.script.join(' of ')}. ${J.miss ? J.miss[1] : 45} answers were beside the question.`, gain: 'Fewer true sentences that answer something else', need: 'A better way to pick the page before he answers', cost: '$0', who: 'Claude', f: 'docs/JARVIS_PROOF.md', at: J.exam_day, go: 'jarvis-performance' });
   if (items().length < 5) add({ id: 'mem', v: 2, e: 1, t: 'Tell him five things about you', why: `He holds ${pl(items().length, 'memory', 'memories')} on this phone.`, gain: 'Answers that fit you', need: 'Three minutes', cost: '$0', who: 'You', f: 'this phone', at: Date.now(), go: 'jarvis-memory' });
   const late = A.jobs.filter((j) => j.id !== 'publish' && due(j).late); if (late.length) add({ id: 'late', v: 4, e: 1, t: `Look at ${late.map((j) => j.name).join(' and ')}`, why: `Two planned runs with nothing saved. Last one ${late[0].runs[0] ? ago(late[0].runs[0]) : 'never'}.`, gain: 'The morning numbers stay fresh', need: 'A check of the job', cost: '$0', who: 'Claude', f: late[0].proof, at: A.at, go: 'automation' });
+  const flip = merge(J.learn).journal.filter((x) => x.flips); if (flip.length) add({ id: 'flips', v: 4, e: 2, t: 'Make the night learner stop arguing with itself', why: `${pl(flip.length, 'lesson')} were dropped and taken back on the same day, night after night, with the same numbers.`, gain: 'A lesson you see is one that really held', need: 'A look at how two night runs write one journal', cost: '$0', who: 'Claude', f: 'brain/learn.json', at: J.learn.journal[0].d, go: 'jarvis-learning' });
   const hid = own.get('noidea', []); return { list: out.filter((x) => !hid.includes(x.id)).sort((a, b) => b.v / b.e - a.v / a.e || b.v - a.v), hid: out.filter((x) => hid.includes(x.id)) };
 }
 const E = ['', 'Minutes', 'An evening', 'A few days'];

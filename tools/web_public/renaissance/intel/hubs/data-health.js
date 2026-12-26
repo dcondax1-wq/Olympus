@@ -3,7 +3,7 @@
 import { h, s, hub, ops, T, ago, dDay, n0, pl, src, sec, lead, light, chips, search, more, peek, usd, bytes, span } from './ops-kit.js';
 const RUN = { nightly: 'Every night', pc: 'From the PC', publish: 'At each publish', hand: 'By hand', never: 'Nothing refreshes it' };
 const limit = { nightly: 36, pc: 36, publish: 24 * 7, hand: null, never: 0 };
-const state = (r) => (!r[1] ? 'none' : r[3] === 'never' ? 'bad' : limit[r[3]] && Date.now() - T(r[1]) > limit[r[3]] * 36e5 ? 'warn' : 'ok');
+const state = (r) => (r[3] === 'never' ? 'bad' : !r[1] ? 'none' : limit[r[3]] && Date.now() - T(r[1]) > limit[r[3]] * 36e5 ? 'warn' : 'ok');
 const when = (t) => (typeof t === 'string' && !/^\d{4}/.test(t) ? t : dDay(t));
 export default hub('data-health', 'Data health', 'olympus', 'data', async (el) => {
   const S = await ops('sources'), rows = S.rows.map((r) => ({ r, st: state(r), age: r[1] ? Math.max(0.02, (Date.now() - T(r[1])) / 36e5) : null })), by = (x) => rows.filter((q) => q.st === x).length, wrong = S.facts.filter((f) => !f.same);

@@ -6,7 +6,7 @@ export default hub('system-health', 'System health', 'olympus', 'health', async 
   const [C, A, off, post] = await Promise.all([ops('health'), ops('auto'), site('pc_off.json'), pcPost()]), N = A.night, bad = N.steps.filter((x) => !x.ok), planned = off && off.days.includes(today());
   const pt = post && T((post.reporter && post.reporter.t) || post.t), jobs = A.jobs.filter((j) => j.when.length && !['land'].includes(j.when[0][0]));
   const late = jobs.filter((j) => due(j).late);
-  el.append(lead(bad.length ? `${pl(bad.length, 'night step')} failed` : late.length ? `${pl(late.length, 'job')} running late` : 'The machines are doing their work', bad.length ? bad.map((x) => x.n).join(', ') : late.length ? late.map((j) => j.name).join(', ') : `Last night: ${N.steps.length} of ${N.steps.length} steps worked.`));
+  el.append(lead(bad.length ? `${pl(bad.length, 'night step')} failed` : late.length ? `${pl(late.length, 'job')} quiet for two runs` : 'The machines are doing their work', bad.length ? bad.map((x) => x.n).join(', ') : late.length ? late.map((j) => j.name).join(', ') : `Last night: ${N.steps.length} of ${N.steps.length} steps worked.`));
   // the wall: vital signs
   const online = navigator.onLine !== false, sw = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
   let store = null; try { store = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (_) { /* not told */ }
