@@ -34,7 +34,7 @@ def past(files, usd, tax, wait):
                 r = costs.pool_round_trip(usd, a["liq"], a["price"], b["liq"] if live else 0, b["price"] if live else 0, fee, "ethereum", tax, tax)
                 if r:
                     out.append((u["moment"], r["pnl"]))
-    return out, len(hours)
+    return out, hours
 
 
 def needed(v, hours, seed=1):
@@ -70,8 +70,8 @@ def main(files):
     usd, out = a["max_usd_a_coin"], {}
     for wait in (60, 300):
         for tax in (0.0, 0.10):
-            v, h = past(files, usd, tax, wait)
-            r = needed(v, h)
+            v, hs = past(files, usd, tax, wait)
+            r, span = needed(v, len(hs)), math.ceil((max(hs) - min(hs)) / 86400)
             if r["trades_needed"]:
                 r["stopped_first"] = stopped_first(v, r["trades_needed"], a)
             out["bought at %d s, tax %d%%" % (wait, 100 * tax)] = r
@@ -79,9 +79,9 @@ def main(files):
     hard = max((out[k] for k in out if k.endswith("tax 10%")), key=lambda r: r["trades_needed"] or 10 ** 9)
     born = settings()["desks"][0]["born_within_s"]
     n = pick["trades_needed"]
-    rule = {"trades": n, "days_chain_desk": n and math.ceil(n / pick["a_day"]), "nights_live_desk": n and math.ceil(n / (pick["a_day"] * born / 86400)), "trades_if_tax_10": hard["trades_needed"], "stopped_first": pick.get("stopped_first"),
-            "words": "Nobody may say it works before that many closed trades on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."}
-    d = {"kind": "tested on past coins, not paper trades", "source": "memelab/odds cohorts: " + ", ".join(os.path.basename(f) for f in files), "usd": usd, "how": "trades = (1.96 + 0.84)^2 x (spread / mean)^2 x clump, the harder of the two buy moments", "rule": rule, "past": out}
+    rule = {"trades": n, "days_for_the_count": n and math.ceil(n / pick["a_day"]), "days": n and max(span, math.ceil(n / pick["a_day"])), "nights_live_desk": n and math.ceil(n / (pick["a_day"] * born / 86400)), "trades_if_tax_10": hard["trades_needed"], "stopped_first": pick.get("stopped_first"),
+            "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."}
+    d = {"kind": "tested on past coins, not paper trades", "source": "memelab/odds cohorts: " + ", ".join(os.path.basename(f) for f in files), "usd": usd, "how": "trades = (1.96 + 0.84)^2 x (spread / mean)^2 x clump, the harder of the two buy moments. days = the longer of: the days that takes, and the span of the past sample (a shorter test would be thinner than the one we already have)", "rule": rule, "past": out}
     with open(os.path.join(HERE, "proof.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(d, f, indent=1)
     print(json.dumps(d, indent=1))

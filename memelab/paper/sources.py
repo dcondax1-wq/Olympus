@@ -64,23 +64,41 @@ class Public:
         n = int(net.rpc(base.N["state"], "eth_blockNumber", []), 16)
         return n, self._time(net, base, n)
 
-    def _block(self, net, base, t):
-        """The first block at or after `t`. Down when there is none yet."""
-        if not self._b or max(self._b.values()) < t:
-            n, tn = self._head(net, base)
-            if tn < t:
+    def _times(self, net, base, ns):
+        """Reads the clock of many blocks in few questions."""
+        ns = sorted(set(ns) - set(self._b))
+        for n, r in zip(ns, net.many(base.N["state"], [("eth_getBlockByNumber", [hex(n), False]) for n in ns], base.N["batch"]) if ns else []):
+            if not r:
+                raise Down("block %d not there yet" % n)
+            self._b[n] = int(r["timestamp"], 16)
+
+    def _blocks(self, net, base, ts):
+        """{t: (block, its time)}: the first block at or after each moment. Down when there is none yet."""
+        ts, out = set(ts), {}
+        if ts and (not self._b or max(self._b.values()) < max(ts)):
+            if self._head(net, base)[1] < max(ts):
                 raise Down("no block after that moment yet")
         for _ in range(30):
-            n, tn = min(self._b.items(), key=lambda p: abs(p[1] - t))
-            if tn < t:
-                if self._b.get(n + 1, 0) >= t:
-                    return n + 1, self._b[n + 1]
-                self._time(net, base, n + max(1, int((t - tn) / 12.1)))
-            else:
-                if self._b.get(n - 1, t) < t:
-                    return n, tn
-                self._time(net, base, n - max(1, int((tn - t) / 12.1)))
+            todo = []
+            for t in ts - set(out):
+                n, tn = min(list(self._b.items()), key=lambda p: abs(p[1] - t))
+                if tn < t:
+                    if self._b.get(n + 1, 0) >= t:
+                        out[t] = (n + 1, self._b[n + 1])
+                    else:
+                        k = max(1, int((t - tn) / 12.1))
+                        todo += [n + k] + ([n + 2] if k == 1 and self._b.get(n + 1) is None and max(self._b) > n + 1 else [])
+                elif self._b.get(n - 1, t) < t:
+                    out[t] = (n, tn)
+                else:
+                    todo.append(n - max(1, int((tn - t) / 12.1)))
+            if len(out) == len(ts):
+                return out
+            self._times(net, base, todo)
         raise Down("block search")
+
+    def _block(self, net, base, t):
+        return self._blocks(net, base, [t])[t]
 
     def _births(self, net, base, n0, n1):
         out = []
@@ -106,9 +124,8 @@ class Public:
             for r, d in zip(good, dec):
                 w = (base.words(d) or [18])[0]
                 r["dec"] = w if w < 40 else 18
-        t0 = {n: self._time(net, base, n) for n in {r["block"] for r in good}} if len(good) <= 8 else {}
-        a, ta = n0, self._time(net, base, n0)
-        return [dict(r, born=t0.get(r["block"], ta + 12 * (r["block"] - a))) for r in good]
+        self._times(net, base, [r["block"] for r in good])
+        return [dict(r, born=self._b[r["block"]]) for r in good]
 
     def births(self, t0, t1=None):
         """Every new v2 / v3 coin born in (t0, t1]; t1 None = up to the newest block. -> (coins, the moment read up to)"""
@@ -137,7 +154,9 @@ class Public:
         """What each pool held at the first block at or after `t` (one moment for all, or a list). t None = now. Each look says when and which block."""
         def go(net, base):
             when = t if isinstance(t, list) else [t] * len(coins)
-            at = {x: (self._head(net, base) if x is None else self._block(net, base, x)) for x in set(when)}
+            at = self._blocks(net, base, [x for x in when if x is not None])
+            if None in when:
+                at[None] = self._head(net, base)
             todo, cut = [], []
             for c, x in zip(coins, when):
                 q = base.calls_for(c, at[x][0])

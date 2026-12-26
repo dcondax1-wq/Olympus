@@ -51,7 +51,7 @@ class Run:
         self.end = src.now() + budget
         self.f, self.a = self.cfg["fills"], self.cfg["account"]
         self.usd, self.tax = self.a["max_usd_a_coin"], self.f["tax_each_way_shown_too"]
-        self.problems = []
+        self.problems, self.meanwhile = [], None
 
     def left(self):
         return self.end - self.s.now()
@@ -134,10 +134,10 @@ class Run:
         for c in self.cfg["listed_coins"]:
             if self.left() < 120:
                 break
-            r = self.ask(c + " bars", lambda c=c: self.s.bars(c), 25)
-            if r:
+            r = self.ask(c + " bars", lambda c=c: self.s.bars(c) or [], 25)
+            if r is not None:                        # None = could not ask, [] = the exchange has no such pair any more
                 bars[c] = r
-        fresh = {c: r for c, r in bars.items() if r[-1][0] >= (day - 1) * 86400}
+        fresh = {c: r for c, r in bars.items() if r and r[-1][0] >= (day - 1) * 86400}
         if len(fresh) < len(self.cfg["listed_coins"]) / 2:
             self.problems.append("listed desks: bars of only %d coins, no signal today" % len(fresh))
             return buys, sells
@@ -147,10 +147,12 @@ class Run:
                 continue
             b, want, extra = self.book(led, d), [], {}
             held = {x["coin"]: x for x in b.open()}
+            off = [c for c in held if c in bars and (not bars[c] or bars[c][-1][0] < (day - 4) * 86400)]
+            sells += [(held[c], "it stopped trading") for c in off]
             if "trail" in d:
                 for c, x in held.items():
                     since = [r[4] for r in bars.get(c, []) if r[0] + 86400 > x["t"]]
-                    if since and since[-1] <= (1 - d["trail"]) * max(since):
+                    if c not in off and since and since[-1] <= (1 - d["trail"]) * max(since):
                         sells.append((x, "closed %d%% under its best close" % round(100 * d["trail"])))
                 want = [c for c, r in fresh.items() if len(r) > d["high"] and c not in held and r[-1][4] > max(q[2] for q in r[-1 - d["high"]:-1])]
             else:
@@ -159,16 +161,26 @@ class Run:
                     up = sorted(((r[-1][4] / r[-1 - d["look"]][4] - 1, c) for c, r in fresh.items() if len(r) > d["look"]), reverse=True)
                     top = [c for u, c in up[:d["top"]] if u > 0]
                     want = [c for c in top if c not in held]
-                    sells += [(x, "no longer in the top %d" % d["top"]) for c, x in held.items() if c not in top]
+                    sells += [(x, "no longer in the top %d" % d["top"]) for c, x in held.items() if c not in top and c not in off]
                     extra = {"ranked": True}
             buys[d["id"]] = want
             led.add("signal", self.s.now(), desk=d["id"], day=day, week=week if extra else "", coins=len(fresh), want=want)
         return buys, sells
 
     def wait_after(self, t):
-        gap = t + self.f["delay_s"] + 1 - self.s.now()
-        if gap > 0:
-            self.s.sleep(gap)
+        """The minute between the decision and the look is used to read the chain book, on a short leash."""
+        due = t + self.f["delay_s"] + 1
+        led, end = self.meanwhile, self.end
+        if led and led.rows and due - self.s.now() > 30:
+            self.meanwhile, self.end = None, min(end, due + 15)
+            try:
+                self.chain(led, 15, 1)
+            except Exception as e:                   # noqa: BLE001 - the looks that are due come first
+                self.problems.append("chain book: %s %s" % (type(e).__name__, str(e)[:80]))
+            finally:
+                self.end = end
+        if due > self.s.now():
+            self.s.sleep(due - self.s.now())
 
     def quote_after(self, sym, t):
         q = self.ask(sym + " price", lambda: self.s.quote(sym), 25)
@@ -226,7 +238,7 @@ class Run:
         for x, w in out:
             q = self.quote_after(x["coin"], w["at"])
             if not q:
-                self.no_look(led, x, w["at"], "no price", self.s.now())
+                self.no_look(led, x, x.get("due", w["at"]), "no price", self.s.now())
                 continue
             back = [0.0, 0.0] if q["gone"] else B.sell_listed(x, q["bid"])
             led.add("sell", self.s.now(), desk=x["desk"], key=x["key"], coin=x["coin"], t=q["t"], decided=w["at"], look=q, back=back[0], back_tax=back[1], dead=q["gone"], why="dead: not traded any more" if q["gone"] else w["why"])
@@ -248,27 +260,28 @@ class Run:
                 led.add("buy", now, usd=r["usd"], t=look["t"], decided=int(decided), delay_s=int(look["t"] - decided), look=look, pool=r["pool"], **base, **got)
 
     # --- the chain book: the rule first, the coins born after it later
-    def chain(self, led):
+    def chain(self, led, keep=55, most=99):
         self.settle_chain(led, "chain")
         self.halt(led, "chain")
         for d in self.desks("chain") if not self.changed(led) else []:
             wait, slack = d["decide_after_birth_s"] + self.f["delay_s"], 120
-            while self.left() > 75:
+            while self.left() > keep and most > 0:
+                most -= 1
                 upto = next((r["upto"] for r in reversed(led.rows) if r["ev"] == "read" and r["desk"] == d["id"]), led.rows[0]["at"])
-                last = min(upto + 7200, int(self.s.now() - wait - d["hold_s"] - self.f["delay_s"] - 60 - slack))
+                last = min(upto + 14400, int(self.s.now() - wait - d["hold_s"] - self.f["delay_s"] - 60 - slack))
                 if last - upto < 600:
                     break
-                r = self.ask("coins born since the last run", lambda: self.s.births(upto, last), 75, 20)
+                r = self.ask("coins born since the last run", lambda: self.s.births(upto, last), 75, 5)
                 if r is None:
                     break
                 known = {x["coin"] for x in led.rows if x["ev"] in ("buy", "miss") and x["desk"] == d["id"]}
                 tokens = {x["pool"]["token"] for x in led.rows if x["ev"] == "buy" and x["desk"] == d["id"]}
                 cs = [c for c in r[0] if CHAIN + ":" + c["pool"] not in known and c["token"] not in tokens]
-                a = self.ask("their pools at the buy", lambda: self.s.looks(cs, [int(c["born"]) + wait for c in cs]), 60, 15) if cs else []
+                a = self.ask("their pools at the buy", lambda: self.s.looks(cs, [int(c["born"]) + wait for c in cs]), 60, 4) if cs else []
                 if a is None:
                     break
                 back = [(i, k["t"] + d["hold_s"] + self.f["delay_s"]) for i, k in enumerate(a) if k["ok"] and k["price"] and k["liq"] >= self.f["min_pool_usd"]]
-                z = self.ask("their pools an hour later", lambda: self.s.looks([cs[i] for i, _ in back], [t for _, t in back]), 60, 10) if back else []
+                z = self.ask("their pools an hour later", lambda: self.s.looks([cs[i] for i, _ in back], [t for _, t in back]), 60, 2) if back else []
                 if z is None:
                     break
                 later = {i: k for (i, _), k in zip(back, z)}
@@ -326,10 +339,10 @@ class Run:
                 else:
                     bad.append(words)
                     self.problems.append("LEDGER: " + words)
-            for which, led in leds.items():
-                if bad:                              # one broken file = nothing is written anywhere until somebody looked
-                    break
+            for which, led in leds.items() if not bad else []:       # one broken file = nothing is written anywhere until somebody looked
                 self.start(led, which)
+            self.meanwhile = leds.get("chain")
+            for which, led in leds.items() if not bad else []:
                 try:
                     getattr(self, which)(led)
                 except Broken:
@@ -387,7 +400,7 @@ class Run:
             if d["book"] == "chain":
                 sh = [x for x in b.closed(True) if x.get("shadow")]
                 up = next((r["upto"] for r in reversed(led.rows) if r["ev"] == "read"), led.rows[0]["at"])
-                row.update(read_up_to=up, after_the_stop={"trades": len(sh), "net": round(sum(x["back"] - x["usd"] for x in sh), 2), "note": "coins the rule would have bought after the desk was stopped: counted as evidence, never as money"})
+                row.update(read_up_to=up, hours_behind=round(max(0, self.s.now() - up - d["hold_s"] - 480) / 3600, 1), after_the_stop={"trades": len(sh), "net": round(sum(x["back"] - x["usd"] for x in sh), 2), "note": "coins the rule would have bought after the desk was stopped: counted as evidence, never as money"})
             out.append(row)
             slim = lambda x, d=d: {"desk": d["id"], "coin": x["coin"], "symbol": x["coin"].split(":")[-1][:10], "chain": CHAIN if d["kind"] == "chain" else None, "t": x["sold"] or x["t"], "bought": x["t"], "usd": x["usd"], "price": x["look"].get("price") or x["look"].get("ask"), "pool_usd": x["look"].get("liq"), "delay_s": x["delay_s"], "simulated": True}
             op += [dict(slim(x), state="unknown" if x["unknown"] else "open") for x in b.open()]
