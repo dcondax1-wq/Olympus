@@ -1,0 +1,50 @@
+{
+ "v": 1,
+ "from": "agency/pricebook.json (python -m agency.proposal)",
+ "as_of": "2026-11-21",
+ "packages": [
+  {
+   "id": "starter",
+   "config_id": "starter",
+   "name": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "pages": 5,
+   "days": 7
+  },
+  {
+   "id": "callengine",
+   "config_id": "growth",
+   "name": "Call engine",
+   "setup": 500,
+   "monthly": 299,
+   "min_months": 3
+  },
+  {
+   "id": "signature3d",
+   "config_id": "pro",
+   "name": "3D Signature",
+   "setup": 2500,
+   "monthly": 79
+  }
+ ],
+ "no_upfront": {
+  "monthly": 149,
+  "months": 12,
+  "then": "care_plan"
+ },
+ "deposit_pct": 50,
+ "care_plan": {
+  "monthly": 79,
+  "term_months": 12,
+  "notice_days": 30,
+  "edit_minutes": 30
+ },
+ "invoice": {
+  "due_days": 14,
+  "pause_after_days": 30
+ },
+ "revision_rounds": 2,
+ "md_sales_tax_pct": 3,
+ "valid_days": 14
+}
