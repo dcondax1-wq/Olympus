@@ -124,7 +124,7 @@
    "p": "tests/test_public_build_privacy.py"
   },
   {
-   "t": "The live 3D brain page was broken: hiding the paper bot removed 9 of its dots but left lines pointing at them. The cleaning step now renumbers the lines.",
+   "t": "The live 3D brain page was broken: hiding the paper bot removed 9 of its dots but left lines pointing at them, and gave others the wrong group name. The cleaning step now renumbers both.",
    "k": "fix",
    "p": "tools/site_privacy.py, cities/brain-data.json"
   }
