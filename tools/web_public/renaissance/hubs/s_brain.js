@@ -254,12 +254,15 @@ const hub = {
     /* day-1220: search: typing lights the matching stars (the rest dim); a result opens its card */
     const sIn = document.getElementById('brQ'), sRes = document.getElementById('brRes'), sOut = document.querySelector('[data-k="found"]');
     const txt = keep.map((n) => ((n.f ? (n.f.t || '') + ' ' + (n.f.s || '') : '') + ' ' + ((ctx.safe || ((x) => x))(n.name) || '') + ' ' + (n.f || (ctx.safe || ((x) => x))(n.sum) ? (ctx.safe || ((x) => x))(gist(n.sum)) || '' : '')).toLowerCase());
+    // hubs/brain.html?note=<write-up name> (JARVIS's research answers, q-links 12-26): that one star lights up and its row opens the card
+    const want = (/[?&]note=([\w.%-]+)/.exec(location.search) || [])[1], only = want == null ? -1 : keep.findIndex((n) => n.k === 'research' && n.name === want);
+    let asked = only >= 0;
     const doSearch = () => {
       const q = String(sIn.value || '').trim().toLowerCase();
       sRes.textContent = '';
-      if (q.length < 2) { hl.set(hl0); U.uSearch.value = 0; hlA.needsUpdate = true; if (sOut) sOut.textContent = ''; sRes.hidden = true; ctx.redraw(); return; }
+      if (q.length < 2 && !asked) { hl.set(hl0); U.uSearch.value = 0; hlA.needsUpdate = true; if (sOut) sOut.textContent = ''; sRes.hidden = true; ctx.redraw(); return; }
       const hits = [];
-      for (let i = 0; i < N; i++) { const on = txt[i].includes(q); hl[i] = on ? 1 : 0; if (on) hits.push(i); }
+      for (let i = 0; i < N; i++) { const on = asked ? i === only : txt[i].includes(q); hl[i] = on ? 1 : 0; if (on) hits.push(i); }
       hlA.needsUpdate = true; U.uSearch.value = 1;
       if (sOut) sOut.textContent = hits.length ? H.int(hits.length) + (hits.length === 1 ? ' star' : ' stars') : 'nothing found';
       hits.sort((a, b) => (keep[b].f ? 1 : 0) - (keep[a].f ? 1 : 0) || (keep[b].t || 0) - (keep[a].t || 0));
@@ -275,7 +278,7 @@ const hub = {
       }
       sRes.hidden = !hits.length; ctx.redraw();
     };
-    if (sIn && sRes) { sIn.addEventListener('input', doSearch); sIn.form && sIn.form.addEventListener('submit', (ev) => { ev.preventDefault(); const f = sRes.querySelector('button'); if (f) f.click(); }); }
+    if (sIn && sRes) { sIn.addEventListener('input', () => { asked = false; doSearch(); }); if (asked) { doSearch(); const m = document.querySelector('.hub-more[aria-expanded="false"]'); if (m) m.click(); } sIn.form && sIn.form.addEventListener('submit', (ev) => { ev.preventDefault(); const f = sRes.querySelector('button'); if (f) f.click(); }); }
 
     return filmed({
       scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks,

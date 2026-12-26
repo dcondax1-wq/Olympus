@@ -22,8 +22,10 @@ import json
 import os
 import posixpath
 import re
+import ssl
 import subprocess
 import sys
+import tempfile
 import threading
 from urllib.parse import unquote, urlsplit
 
@@ -103,6 +105,12 @@ def strip_js(text):
             prev = c
         i += 1
     return "".join(out)
+
+
+def keep_of(tree):
+    """The app folders a person may open; olympus/gate-nav.js sends every other page that loads it to Home."""
+    m = re.search(r"KEEP = /\^\(([\w|]+)\)\$/", tree.text("olympus/gate-nav.js"))
+    return set(m.group(1).split("|")) if m else None
 
 
 class Tree:
@@ -210,7 +218,7 @@ def redirect_of(text):
 
 def crawl(tree, start=START, skip=(), stay=False):
     """Follow every link from the start pages. -> (pages he can see {path: parent}, dead [{page, ref, to, how, via}], stubs {old page: where it goes})"""
-    pages, dead, queue, cache, stubs = {}, [], [], {}, {}
+    pages, dead, queue, cache, stubs, keep = {}, [], [], {}, {}, keep_of(tree)
 
     def push(p, parent):
         if p not in pages and not p.startswith(tuple(skip) or ("\0",)):
@@ -268,6 +276,10 @@ def crawl(tree, start=START, skip=(), stay=False):
         text = tree.text(page)
         base, seen = base_of(page, text), set()
         go = redirect_of(text)
+        if keep and "/" in page and page.split("/")[0] not in keep and re.search(r"gate-nav\.js|olympus/olympus\.js", text) and not stay:
+            stubs[page] = "renaissance/home.html"
+            push("renaissance/home.html", page)
+            continue
         if go and "navigator.webdriver" in text and not stay:                          # he never sees the old page: only where it sends him counts
             hit = check(page, base, go, "redirect")
             stubs[page] = hit
@@ -305,6 +317,35 @@ def crawl(tree, start=START, skip=(), stay=False):
     return {p: v for p, v in pages.items() if p not in stubs}, list(uniq.values()), stubs
 
 
+def wrong_doors(tree, pages, stubs):
+    """Links written on a page he can see that open an old page, so he lands on Home (or its new page) instead of what the link says.
+    Pages that load gate-nav.js are left out: it points such links at the new page by itself."""
+    out = []
+    for page in pages:
+        text = tree.text(page)
+        if re.search(r"gate-nav\.js|olympus/olympus\.js", text) or page.startswith("agency/demos/"):
+            continue
+        base, todo, seen = base_of(page, text), [(page, val) for tag, _, val, _ in html_refs(text) if tag == "a"], set()
+        queue = [r[0] for tag, _, val, _ in html_refs(text) if tag == "script" for r in [resolve(base, val)] if r]
+        for m in SCRIPT.finditer(COMMENT_HTML.sub("", text)):
+            mods, links = js_refs(m.group(2)) if m.group(2).strip() and "json" not in m.group(1) else ([], [])
+            todo += [(page, x) for x in links]
+            queue += [r[0] for x in mods for r in [resolve(base, x)] if r]
+        while queue:
+            hit = tree.find(queue.pop())
+            if hit and hit not in seen and hit.endswith((".js", ".mjs")):
+                seen.add(hit)
+                mods, links = js_refs(tree.text(hit))
+                todo += [(hit, x) for x in links]
+                queue += [r[0] for x in mods for r in [resolve(hit, x)] if r]
+        for via, ref in todo:
+            r = resolve(base, ref)
+            hit = tree.find(r[0]) if r and not r[0].startswith("!up") else None
+            if hit in stubs:
+                out.append((page, via, ref, stubs[hit]))
+    return sorted(set(out))
+
+
 def rooms(tree):
     """Every entry of the site's one map (renaissance/rooms.js) -> [(name, page path, hash)]"""
     m = re.search(r"/\*ROOMS\*/(.*?)/\*END ROOMS\*/", tree.text("renaissance/rooms.js"), re.S)
@@ -333,7 +374,8 @@ def worker_lists(tree):
     m = re.search(r"const OTHER_APPS = \[(.*?)\]", tree.text("sw.js"), re.S)
     names = set(re.findall(r"'([\w-]+)/'", m.group(1))) if m else set()
     tops = {f.split("/")[0] for f in tree.files | tree.live_files if f.count("/") == 1 and f.endswith("/index.html")}
-    for n in sorted(tops - names - {"renaissance", "runs"}):
+    soft = "SOFT_WAIT_MS" in tree.text("sw.js")                  # the 12-26 rule: files without a ?v= ask the site first, listed folder or not
+    for n in [] if soft else sorted(tops - names - {"renaissance", "runs"}):
         out.append({"sw": "sw.js", "kind": "folder not on OTHER_APPS", "ref": n + "/"})
     alltops = {f.split("/")[0] for f in tree.files | tree.live_files if "/" in f}
     for n in sorted(names - alltops):
@@ -380,16 +422,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def serve(tree):
+def serve(tree, tls=False):
     h = type("H", (Handler,), {"tree": tree})
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
     srv.daemon_threads = True
+    srv.handle_error = lambda *a: None                    # a page closed while a file was on its way: not a fault
+    if tls:                                               # the pages save themselves for offline only over https, as on the real site
+        d = tempfile.mkdtemp(prefix="le_robotcert_")
+        key, crt = os.path.join(d, "k.pem"), os.path.join(d, "c.pem")
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", crt, "-days", "1", "-subj", "/CN=127.0.0.1"],
+                       capture_output=True, check=True, timeout=60)
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(crt, key)
+        srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+    return srv, f"http{'s' if tls else ''}://127.0.0.1:{srv.server_address[1]}"
 
 
 def browser(tree, pages, mode, extra=()):
-    srv, origin = serve(tree)
+    srv, origin = serve(tree, tls=mode == "offline")
     try:
         env = dict(os.environ)
         env["NODE_PATH"] = os.pathsep.join(x for x in (env.get("NODE_PATH"), "/opt/node22/lib/node_modules") if x)
@@ -428,7 +479,7 @@ def main(argv=None):
             r["problems"] = [x for x in r["problems"] if not (x.startswith("missing file") and x.split('": /')[-1].split("?")[0].split(" ")[0] in OPTIONAL)]
         for r in res:                                            # the links the page drew itself (from data): does each one exist?
             for h in [*r.get("hrefs", []), *r.get("links", [])]:
-                to = resolve(r["page"], h)
+                to = resolve(r.get("landed") or r["page"], h)
                 if to and not tree.find(to[0]) and to[0] not in OPTIONAL:
                     r["problems"].append(f"dead link on the page: {h}")
         for r in res:
@@ -446,10 +497,13 @@ def main(argv=None):
             print(f"DEAD  {d['page']}  ->  {d['to']}   [{d['how']}{' in ' + d['via'] if d['via'] else ''}]")
         for w in sw:
             print(f"SW    {w['sw']}: {w['kind']}: {w['ref']}")
+        doors = wrong_doors(tree, pages, stubs)
+        for pg, via, ref, to in doors:
+            print(f"DOOR  {pg}  ->  {ref}   opens {to}" + (f"   [in {via}]" if via != pg else ""))
         missing = [(t, p) for t, p, _ in rooms(tree) if not tree.find(p)]
         for t, p in missing:
             print(f"MAP   rooms.js '{t}' -> {p} does not exist")
-        print(f"\n{len(pages)} pages reached (and {len(stubs)} old ones that send him on), {len(dead)} dead references, {len(sw)} service-worker notes, {len(missing)} dead map entries")
+        print(f"\n{len(pages)} pages reached (and {len(stubs)} old ones that send him on), {len(dead)} dead references, {len(sw)} service-worker notes, {len(doors)} links into old pages, {len(missing)} dead map entries")
         bad = len(dead) + len(sw) + len(missing)
         rec = {"mode": "paper", "pages": pages, "dead": dead, "sw": sw, "stubs": stubs}
     if a.json:

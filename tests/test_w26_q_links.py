@@ -29,7 +29,7 @@ def check(name, cond, detail=""):
 def site():
     t = B.Tree()
     pages, dead, stubs = B.crawl(t, skip=("agency/demos/",))
-    check(f"a. {len(pages)} pages reached, no dead link, script, picture or import", len(pages) > 100 and not dead,
+    check(f"a. {len(pages)} pages reached, no dead link, script, picture or import", len(pages) + len(stubs) > 120 and not dead,
           [(d["page"], d["to"], d["via"]) for d in dead[:6]])
     check("a. every old page sends him to a page that exists", stubs and all(stubs.values()), stubs)
     gone = [(n, p) for n, p, _ in B.rooms(t) if not t.find(p)]

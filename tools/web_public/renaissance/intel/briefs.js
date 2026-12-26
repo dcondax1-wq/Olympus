@@ -85,7 +85,7 @@ const MAKE = {
 export function todaySum(W, day) { const d = day || W.today, s = (l) => l.filter((x) => x.date === d).reduce((a, x) => a + x.usd, 0); return { in: s(W.me.money.income), out: s(W.me.money.spend) }; }
 export function researchNews(W, from) {
   const out = W.events.filter((e) => e.t >= from && /^(research|discovery)$/.test(e.kind) && (e.src !== 'Project history' || /\b(nq|backtest|strateg|edge|sessions?|trades?|hypoth|kalshi|lit|atlas|sweep|bars|contracts?|odds|r a day)/i.test(e.title))).map((e) => ({ ...e, src: src(W, 'events') }));
-  for (const x of arr(W.files.research && W.files.research.items)) { const t = Date.parse((x.date || '') + 'T17:00:00Z'); if (Number.isFinite(t) && t >= from) out.push({ t, day: x.date, title: cut(x.title, 110), href: x.url || 'hubs/brain.html', src: src(W, 'research') }); }
+  for (const x of arr(W.files.research && W.files.research.items)) { const t = Date.parse((x.date || '') + 'T17:00:00Z'); if (Number.isFinite(t) && t >= from) out.push({ t, day: x.date, title: cut(x.title, 110), href: J.noteHref(x), src: src(W, 'research') }); }
   return out.sort((a, b) => b.t - a.t);
 }
 /** clients and leads that need him, with the evidence: late invoices, call-backs due, warm leads left alone */
