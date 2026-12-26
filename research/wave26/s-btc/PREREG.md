@@ -49,3 +49,9 @@ Hourly lows are floored at half, and highs capped at double, the hour's open / c
 2. 2024-01-11 on (first US spot bitcoin ETFs, so a small account can really pay about 0.10%): every main rule against holding. Under three years: a look, not proof.
 3. Holding less of the coin, rebalanced, sized to the same worst drop as A2, A4, F1, F2.
 4. Coins that did not win: the five next-oldest Coinbase dollar coins with daily candles (LTC, BCH, ETC, ZRX, XLM), rules A1 to A5 unchanged, 0.85% a side, fill at the next daily close.
+
+## Addendum C (after addendum B: A2 and F2 beat holding in both periods on both coins once a side costs 0.45% or less)
+1. The luck check of all 33 variants again at 0.45% and 0.10% a side.
+2. After tax (24% / 15%) against holding at each fee, full span and from 2021.
+3. A2 the way an ETF holder would have to do it: decision at the daily close, fill at the first weekday 15:00 UTC after it, 0.10% a side.
+A2 "holds up" only if it beats holding on both coins in both periods, family luck < 0.05, AND after tax. The five other coins stay on the record: A2 beat holding on 2 of 5.

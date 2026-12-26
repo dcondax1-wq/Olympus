@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); C = os.environ.get("BTC_CACHE") or os.path.join(HERE, "_cache"); SW = os.path.join(HERE, "..", "s-swing")
-FEE, NS, PY = .0085, 2000, 365.25 * 6
+FEE, NS, PY = float(os.environ.get("BTC_FEE", ".0085")), 2000, 365.25 * 6
 START = {"BTC": "2016-04-01", "ETH": "2017-02-01"}; MID = "2021-01-01"
 RULES = {"A1": ("Hold only above the 200-day average", [200, 150, 250]), "A2": ("Hold only above the 50-day average", [50, 40, 60]),
          "A3": ("Hold next week if the last 4 weeks were up", [4, 3, 6]), "A4": ("Buy 55-day highs, sell 20-day lows", [(55, 20), (40, 15), (70, 25)]),
