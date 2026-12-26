@@ -702,7 +702,14 @@ html.dw-top[data-route="x"] .wc-undo { right: calc(max(0px, (100vw - var(--mw)) 
 @media (min-width: 900px) { html[data-pl="page"] .wc-undo { --mw: 680px; } }
 html.un-on[data-pl="page"] .wc .wc-head .wc-acts { padding-left: 96px; } html.un-on[data-route="x"] .wc .wc-head .wc-acts { padding-left: 48px; }
 html:is([data-route="weekly"], [data-route="goals"], [data-route="tasks"]) .wc .wc-head .wc-sub { white-space: nowrap; }
-html.un-on[data-pl="page"]:not(.dw-top) .wc .wc-dnav { padding-right: calc(var(--pad) + 46px); }
+/* scrolled: Add and Undo stand at the right end of the bar that stays on top, so both work from the middle of a long page and neither covers a row */
+html:not(.dw-top) body.pl.wc .wc-fab, html:not(.dw-top) body.pl.wc .wc-fab.away { --mw: 640px; position: fixed; top: calc(var(--safe-t) + 6px); bottom: auto; right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad)); width: 44px; min-width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center;
+  background: none; box-shadow: none; color: var(--wc-text); opacity: 1; transform: none; pointer-events: auto; transition: none; }
+@media (min-width: 900px) { html[data-pl="page"]:not(.dw-top) body.pl.wc .wc-fab { --mw: 680px; } }
+html:not(.dw-top):not([data-route="x"]) .wc-undo { right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 46px); }
+html[data-route="x"] body.pl.wc .wc-fab { display: none; }
+html:not(.dw-top):not([data-route="x"]) .wc .wc-dnav, html.un-on[data-route="x"]:not(.dw-top) .wc .wc-dnav { padding-right: calc(var(--pad) + 46px); }
+html.un-on:not(.dw-top):not([data-route="x"]) .wc .wc-dnav { padding-right: calc(var(--pad) + 92px); }
 body.wc:has(dialog.sheet[open], .rb-new) .wc-undo, body.wc:has(.rb-new) .wc-fab, body.wc:has(.wc-dock) .toast, html.wc-dragging .wc-undo, html.wc-dragging .wc-fab { display: none; }
 body.wc .toast { bottom: calc(var(--tab-h) + var(--safe-b) + 78px); }
 /* Next up, one compact line of light over the ribbon */

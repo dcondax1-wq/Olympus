@@ -133,6 +133,9 @@ function loadHost() {
   import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
     import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   // ahead of time: the tap itself opens it, so the iPhone keyboard comes up
     hostCall('start', { C, ui: UI, A, go, toast, sheet, render, cold: X.cold }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
+    /* opened straight on #more/focus, /habits or /reviews: the part's page takes over as soon as the list of parts is here */
+    const at = A.route === 'more' ? A.sub : ''; let n = 0;
+    const take = () => { if (!TAKES[at] || A.route !== 'more' || A.sub !== at || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return; if (!part(TAKES[at]) && ++n < 30) setTimeout(take, 100); }; take();
   });
 }
 function xPage(root) {
@@ -343,13 +346,12 @@ function boot() {
   const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; document.documentElement.classList.toggle('un-on', !!x); if (A.route !== 'daily') navInd(true); und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
   A.onUndo(undoTop()); und.addEventListener('click', () => { undoLast(); });
   gestures($('view'));
-  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back when he scrolls back up a
-     little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
+  /* 'away' = he is reading down the page: Add stands small in the bar on top (wc.css, wave 12-26). It ends when he scrolls back up a little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
      direction and the state flips only after 48 px down / 24 px up, so slow scrolling works too. */
   const fab = $('wcAdd'); let anchor = window.scrollY || 0;
   const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
-  const top = () => { const H = document.documentElement, was = H.classList.contains('dw-top'), on = (window.scrollY || 0) < 40; H.classList.toggle('dw-top', on); if (was !== on && H.classList.contains('un-on') && H.dataset.pl === 'page') navInd(true); }; top();   // Today: where Add sits (wcdawn.css)
+  const top = () => { const H = document.documentElement, was = H.classList.contains('dw-top'), on = (window.scrollY || 0) < 40; H.classList.toggle('dw-top', on); if (was !== on && H.dataset.pl === 'page') navInd(true); }; top();   // Today: where Add sits (wcdawn.css)
   new MutationObserver(() => jarSoon(260)).observe($('main'), { childList: true, subtree: true });   // a part changed what it shows
   [2500, 5000, 9000].forEach((ms) => setTimeout(() => jarSoon(), ms));   // it comes when the page is idle
   addEventListener('scroll', () => {
