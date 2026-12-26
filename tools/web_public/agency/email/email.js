@@ -42,7 +42,7 @@ const poster = (t, flow) => art(t, { flow, uid: 'w' + t + (flow || '') });
 function wall() {
   document.title = 'Campaigns · Agency'; S.shop = null; closeSheet();
   const mine = db.shops.filter((s) => s.name);
-  app.innerHTML = `<header class="bar"><a class="b" href="../../renaissance/agency.html" aria-label="Back to Agency">${IC.back}</a><h1>Campaigns</h1><span data-theme-slot></span></header>
+  app.innerHTML = `<header class="bar rm-bar"><a class="b rm-back" href="../../renaissance/agency.html">${IC.back}Agency</a><h1 class="rm-t">Campaigns</h1><span data-theme-slot></span></header>
   <div class="wall"><div class="lede"><h2>Emails and texts a shop can use this week</h2><p>Pick a trade. You get six ready flows, change what you like, and hand over the pack. Nothing is sent from here.</p></div>
   ${mine.length ? `<section class="mine" aria-label="Your shops"><h3>Your shops</h3>${mine.map((s) => `<button type="button" class="row1" data-shop="${esc(s.id)}"><span class="th">${art(s.trade, { accent: s.color, uid: 'm' + s.id })}</span><span><b>${esc(s.name)}</b><small>${M.LOOKS[s.trade].name}</small></span>${IC.next}</button>`).join('')}</section><h3>Start another</h3>` : ''}
   <div class="posters">${M.TRADES.map((t) => { const L = M.LOOKS[t]; return `<button type="button" class="poster" data-trade="${t}" style="background:${L.band};color:${L.on}"><b>${L.name}</b><span class="art">${poster(t)}</span></button>`; }).join('')}</div></div>`;

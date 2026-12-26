@@ -61,11 +61,12 @@ html.client .owner-only { display: none !important; }
 </style>
 <script>try { if (localStorage.getItem('agency.demos.client') === '1') document.documentElement.classList.add('client'); } catch (e) { /* private mode */ }</script>
 <link rel="stylesheet" href="demo.css?v=d7">
+<link rel="stylesheet" href="../rooms.css?v=1">
 </head>
 <body>
 <main class="wrap">
   <div class="top">
-    <div class="bar1"><a class="back owner-only" href="../../renaissance/agency.html">‹ Agency</a><span data-theme-slot></span></div>
+    <div class="bar1 rm-bar rm-in"><a class="back rm-back owner-only" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></div>
     <h1>Hand them your phone.</h1>
     <p class="lead soft" style="margin-top:10px">Seventeen sample sites for local shops. Open one and let the owner touch the picture. Every business here is made up.</p>
     <label class="mode"><span>Client mode: hide prices and pitch lines</span><input type="checkbox" id="client"></label>
