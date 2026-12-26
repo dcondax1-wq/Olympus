@@ -2,7 +2,7 @@
    glass panels, system mono labels, one accent per hub (--hub-acc). The 3D view stays dark in both modes (a cinema screen); light mode
    turns the glass panels white. Phone first: 390 x 844, safe areas, 44 px targets, nothing scrolls sideways. */
 body.hub {
-  --hub-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --hub-mono: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;   /* one typeface on all eleven hubs (q-charts 12-26); the name stays for the rules below */
   --hub-ink: #F4F6F8; --hub-dim: #A3AAB6; --hub-faint: #7D8592;
   --hub-glass: rgba(6, 8, 11, 0.58); --hub-hair: rgba(255, 255, 255, 0.12); --hub-hair2: rgba(255, 255, 255, 0.2);
   --hub-acc: #F4F6F8; --hub-acc-ink: #F4F6F8;

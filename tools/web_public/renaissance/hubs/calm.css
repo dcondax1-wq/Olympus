@@ -14,7 +14,10 @@ body.hub {
 /* solid glass: no blur over the moving 3D view */
 body.hub :is(.hub-back, .hub-card, a.hub-scout, .hub-detail, .hub-hint) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.hub .hub-card { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
-body.hub .hub-back { background: var(--hub-glass); }
+body.hub .hub-back { background: var(--hub-glass); font-size: 14px; letter-spacing: 0; text-transform: none; padding-right: 16px; }
+body.hub .hub-big { font-weight: 600; letter-spacing: -.02em; text-align: right; }
+body.hub .hub-row { justify-content: space-between; }
+body.hub :is(.hub-tag, .hub-kick, .hub-one b, .hub-means b, .hub-hint) { letter-spacing: 0; text-transform: none; }
 
 /* top bar: where you are, readable */
 body.hub .hub-where { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }

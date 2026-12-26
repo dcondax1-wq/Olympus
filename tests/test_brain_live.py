@@ -192,7 +192,7 @@ def node():
           R["news"]["text"].startswith("Next: Jobless claims in 2 h 15 min (13:00 ET).") and "half the time 90+ pts, 4 in 5 under 150 ($180 / $300 per MNQ)" in R["news"]["text"],
           R["news"]["text"])
     check("b. news: 12 min after -> 'came out 12 min ago', next day -> NFP with its date", o["newsJust"]["text"].startswith("Jobless claims came out 12 min ago.")
-          and o["newsLate"]["text"].startswith("Next: Jobs report (NFP) in 22 h 30 min (08:30 ET, 12/04)."), (o["newsJust"]["text"], o["newsLate"]["text"]))
+          and o["newsLate"]["text"].startswith("Next: Jobs report (NFP) in 22 h 30 min (08:30 ET, Dec 4)."), (o["newsJust"]["text"], o["newsLate"]["text"]))
     P = o["pre"]
     check("b. pre-market 08:00: range = whole session vs the 800-pt forecast, RTH calls wait for 09:30, gap counts from 09:30",
           P["range"]["from"] == "Other markets" and P["range"]["text"].startswith("Used 320 of ~800 pts (40%)") and P["gap"]["status"] == "pre"

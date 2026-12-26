@@ -13,6 +13,23 @@
   function num(v) { if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v === 'string' && /^\s*-?[\d,]*\.?\d+\s*$/.test(v)) { var n = +v.replace(/,/g, ''); return isFinite(n) ? n : null; } return null; }
   function str(v, n) { if (v == null) return ''; if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return ''; var s = String(v).replace(/\s+/g, ' ').trim(); return s.length > (n || 200) ? s.slice(0, (n || 200) - 1) + '…' : s; }
   function arr(v) { return Array.isArray(v) ? v : []; }
+  var MO3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayShort(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(iso || '')); return m && MO3[+m[2] - 1] ? MO3[+m[2] - 1] + ' ' + +m[3] : String(iso || ''); }
+  /** the hub files' shorthand in plain words (q-charts 12-26): dates a person reads, points and one MNQ spelled out, no test jargon */
+  function plain(t) {
+    return String(t || '').replace(/^Latest data is \d{4}-\d\d-\d\d \(no newer bars here\)\.\s*/, '')
+      .replace(/\b(\d{4})-(\d\d)-(\d\d)(?![\d-])/g, function (d) { return dayShort(d); })
+      .replace(/\b(Mon|Tue|Wed|Thu|Fri) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) NY:/g, '$1 $3 $2, New York hours:')
+      .replace(/a ~(\d+)-pt day \(\$([\d,]+)\/MNQ\)/g, 'about $1 points from high to low ($$$2 for one MNQ)').replace(/\/MNQ/g, ' for one MNQ')
+      .replace(/(\d+)% the overnight high gets taken, (\d+)% the low, gap fill (\d+)%/, 'overnight high reached $1% of the time, overnight low $2%, gap filled $3%')
+      .replace(/which side goes first and trend-vs-rotation have no edge \(coin flip\)/, 'which side goes first is a coin flip')
+      .replace(/~(?=\d)/g, 'about ').replace(/\bpts\b/g, 'points').replace(/(\d)-pt\b/g, '$1-point')
+      .replace(/ \(pinball, out-of-sample\)/g, ' on days it had not seen').replace(/model Brier \+(\d+)% better \(out-of-sample\)/g, 'this guess is $1% sharper, on days it had not seen')
+      .replace(/model did not beat the base rate in every span/g, 'no better than the usual rate').replace(/\bRTH\b/g, 'day session')
+      .replace(/\bNY day session\b/g, 'New York session').replace(/\bday session days\b/g, 'day sessions').replace(/\bPDH\b/g, 'Prior-day high').replace(/\bPDL\b/g, 'Prior-day low')
+      .replace(/ for it in the repo\b| in the repo calendar\b| in the repo\b/g, ' on file').replace(/^Next up: FOMC minutes/, 'Next up: Fed minutes, ').replace(/minutes,  /, 'minutes, ').replace(/middle half (\d+)-(\d+)/g, 'half of all days land between $1 and $2');
+  }
+  function plainStr(v, n) { var s = plain(str(v, 2000)); if (s.length <= n) return s; var c = s.slice(0, n), e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return e > n * 0.45 ? c.slice(0, e) + '.' : c.slice(0, c.lastIndexOf(' ')) + '…'; }
 
   /** ISO (with or without zone; no zone = ET) / epoch s / epoch ms -> epoch seconds, else null */
   function when(v) {
@@ -91,7 +108,7 @@
     order.some(function (id) {
       var h = hubs[id]; if (!h) return false;
       var x = findToday(h.raw, /\b(expected )?range\b/i); if (!x) return false;
-      out = { text: str(x.v, 60), why: str(x.why, 160), from: NAMES[id] || id }; return true;
+      out = { text: plainStr(x.v, 80), why: plainStr(x.why, 160), from: NAMES[id] || id }; return true;
     });
     return out;
   }
@@ -156,8 +173,8 @@
     c.ageText = ageText(c.age); c.asofText = asofText(raw.asof);
     c.stale = c.age == null || c.age > STALE_S;
     c.state = c.stale ? 'stale' : 'ok';
-    c.headline = str(raw.headline, 220) || 'No headline in the file.';
-    c.today = arr(raw.today).filter(isObj).slice(0, 8).map(function (x) { return { k: str(x.k, 40), v: str(x.v, 60), why: str(x.why, 160) }; }).filter(function (x) { return x.k || x.v; });
+    c.headline = plainStr(raw.headline, 260) || 'No headline in the file.';
+    c.today = arr(raw.today).filter(isObj).slice(0, 8).map(function (x) { return { k: plainStr(x.k, 60), v: plainStr(x.v, 80), why: plainStr(x.why, 180) }; }).filter(function (x) { return x.k || x.v; });
     c.stats = arr(raw.stats).filter(isObj).slice(0, 6).map(function (x) { var n = num(x.n); return { k: str(x.k, 50), v: str(x.v, 40), n: n, nText: n == null ? '' : 'n = ' + Math.round(n) }; }).filter(function (x) { return x.k || x.v; });
     c.score = score(raw.score);
     c.method = str(raw.method, 200); c.src = str(raw.src, 80);
@@ -397,7 +414,7 @@
     if (!o.b) {
       o.used = null; o.pct = null;
       o.text = o.forToday ? (ph === 'pre' && o.what.indexOf('NY') === 0 ? 'NY range forecast ' + o.fcText + ': counting starts 09:30 ET.' : 'Range forecast ' + o.fcText + '; no high / low for today yet.')
-        : 'Range forecast is for ' + (o.fcDay || 'another day') + ', not today (' + today + '): the next forecast is not built yet.';
+        : 'The newest range forecast is for ' + (o.fcDay ? dayShort(o.fcDay) : 'another day') + '. The one for ' + dayShort(today) + ' is made before the open.';
       return o;
     }
     o.used = o.b.hi - o.b.lo; o.pct = o.used / o.fc.mid; o.room = Math.max(0, o.fc.mid - o.used);
@@ -423,7 +440,7 @@
     function bandText(e) { return e.b60 ? '60-min run: half the time ' + pts(e.b60.p50) + '+ pts, 4 in 5 under ' + pts(e.b60.p80) + ' (' + usd(e.b60.p50) + ' / ' + usd(e.b60.p80) + ' per MNQ)' : 'No past moves on file for it'; }
     var o = { ok: true, next: next, just: just };
     if (just) o.text = just.name + ' came out ' + durText(now - just.t) + ' ago. ' + bandText(just) + '. Direction is not forecast.';
-    else if (next) { o.inS = next.t - now; o.text = 'Next: ' + next.name + ' in ' + durText(o.inS) + ' (' + next.time + ' ET' + (sessionDay(next.t) !== sessionDay(now) ? ', ' + next.date.slice(5).replace('-', '/') : '') + '). ' + bandText(next) + '.'; }
+    else if (next) { o.inS = next.t - now; o.text = 'Next: ' + next.name + ' in ' + durText(o.inS) + ' (' + next.time + ' ET' + (sessionDay(next.t) !== sessionDay(now) ? ', ' + dayShort(next.date) : '') + '). ' + bandText(next) + '.'; }
     else o.text = 'No release left in the news hub\'s list.';
     return o;
   }
@@ -435,7 +452,7 @@
     var pr = g ? pFrom(g.v) : null, odds = pr && pr.p != null ? ' (fill odds ' + pct(pr.p) + ')' : '', ph = phase(now), fresh = forDay(dp, 'dayplan') === today;
     var o = { ok: true, price: price, priceText: px(price), p: pr ? pr.p : null, fresh: fresh, status: 'pre' };
     var away = tk ? tk.price - price : null;
-    if (!fresh) { o.status = 'old'; o.text = 'Gap to settle ' + px(price) + ': that settle is from ' + (forDay(dp, 'dayplan') || 'an older day') + '.'; return o; }
+    if (!fresh) { o.status = 'old'; o.text = 'The close to fill was ' + px(price) + ' for the ' + (forDay(dp, 'dayplan') ? dayShort(forDay(dp, 'dayplan')) : 'older') + ' session. The next one is not made yet.'; return o; }
     if (ph === 'pre') { o.text = 'Gap: ' + (away == null ? '' : (away >= 0 ? '+' : '') + pts(away) + ' pts vs ') + 'settle ' + px(price) + odds + '; it counts from 09:30 ET.'; return o; }
     if (trk && trk.day === today && touched(trk.rth, price)) { o.status = 'filled'; o.text = 'Gap filled: price traded back to settle ' + px(price) + odds + '.'; return o; }
     if (ph === 'rth') { o.status = 'open'; o.text = 'Gap not filled yet: ' + (away == null ? 'settle ' : pts(Math.abs(away)) + ' pts from settle ') + px(price) + odds + '.'; return o; }

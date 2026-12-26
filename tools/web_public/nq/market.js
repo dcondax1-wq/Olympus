@@ -65,7 +65,7 @@
     // polish 2026-12-10: an as-of stamp on the headline itself (it used to live only in the footer): newest hub time, red when no hub is fresh
     var st = $('stamp'), newest = null, fresh = 0;
     v.cards.forEach(function (c) { if (c.raw && c.age != null && (newest == null || c.age < newest.age)) newest = c; if (c.raw && !c.stale) fresh++; });
-    if (newest) { st.textContent = (fresh ? 'Updated ' : 'Last read ') + newest.asofText + ' (' + newest.ageText + ') \u00b7 ' + fresh + ' of ' + v.cards.length + ' hubs fresh'; st.className = 'stamp ' + (fresh && DAY.open ? 'ok' : 'old'); }
+    if (newest) { st.textContent = (fresh ? 'Updated ' : 'Last read ') + newest.asofText + ' (' + newest.ageText + ') \u00b7 ' + (fresh ? fresh + ' of ' + v.cards.length + ' parts are fresh' : 'every part waits for the next session'); st.className = 'stamp ' + (fresh && DAY.open ? 'ok' : 'old'); }
     else { st.textContent = 'No hub update yet: nothing below is a live read'; st.className = 'stamp old'; }
     // the market itself first: on a closed day the brain's words are its last read, never today's
     var dl = $('dayLine'); dl.hidden = DAY.open || !DAY.opens;
@@ -79,7 +79,7 @@
     var r = $('range');
     if (v.range) { r.hidden = false; r.textContent = 'Range ' + v.range.text; } else r.hidden = true;
     $('biasWhy').textContent = v.bias.why ? 'Why: ' + v.bias.why + (v.range && v.range.why ? '. Range: ' + v.range.why + '.' : '.') : '';
-    $('state').textContent = v.stateText + (v.headFrom ? ' · headline from ' + v.headFrom : '');
+    $('state').textContent = v.headFrom ? 'From: ' + v.headFrom : '';
 
     var hubs = $('hubs'); clear(hubs);
     v.cards.forEach(function (c) { hubs.appendChild(hubCard(c)); });
@@ -92,7 +92,7 @@
       var now = el('div', 'now'); now.appendChild(el('span', null, L.price != null ? 'NQ ' + L.priceText : 'price not in the hubs')); lad.appendChild(now);
       L.below.forEach(function (l, i) { lad.appendChild(far(row(l), i > 2)); });
       $('lvAll').hidden = !lad.querySelector('.far');
-      $('lvlSub').textContent = 'Every hub’s levels on one ladder (' + L.shown + ' of ' + L.total + ' nearest). Bar = chance price touches it today.';
+      $('lvlSub').textContent = 'The ' + L.shown + ' nearest of ' + L.total + ' levels. The bar is the chance that price touches it in that session.';
     }
 
     $('sureSay').textContent = v.honest.say;

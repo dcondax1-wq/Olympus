@@ -45,7 +45,7 @@ export function volExtras(v) {
     tr.setAttribute('role', 'img');
     tb.hidden = false;
   }
-  const fb = DOC.getElementById('tvFc'), fr = DOC.getElementById('tvFcRow'), F = v.forecast || [];
+  const fb = DOC.getElementById('tvFc'), fr = DOC.getElementById('tvFcRow'), today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()), F = (v.forecast || []).filter((f) => String(f.d || '') >= today);   // a day that is over is not an outlook
   if (fb && fr && F.length) {
     fr.textContent = '';
     for (const f of F.slice(0, 5)) {

@@ -399,6 +399,8 @@ body.hub-crawl .hub-strip.is-head .hub-fresh { font: 500 13px/17px var(--hub-mon
 .cr-one { margin: 0; width: 100%; max-width: 560px; box-sizing: border-box; font: 500 15px/21px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
 .cr-one b { font: 600 13px/21px var(--hub-mono); margin-right: 6px; }
 .cr-one[hidden] { display: none; }
+@media (max-width: 899px) { .cr-hud > .cr-one { padding-right: 68px; text-align: left; text-wrap: pretty; } }   /* the JARVIS button floats here: the sentence wraps beside it */
+body.hub-crawl .hub-back { font-size: 14px; letter-spacing: 0; text-transform: none; }
 .cr-b, .cr-speed button, body.hub-crawl .w3-b3d, body.hub-crawl .cr-grb, .cr-pill { font-size: 14px; font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; }
 .cr-pillrow { flex-wrap: nowrap; }
 .cr-pillrow > *, .cr-hud .cr-row > .cr-b { flex: 1 1 0; }
