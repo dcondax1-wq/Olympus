@@ -3,6 +3,7 @@
  *   the room        jarvis-room.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
  *   four places     home (his line and the first questions), think (the monitors light as he reads), answer (one monitor in front, the words UNDER it),
  *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself)
+ *   back            the back swipe closes what is open; coming back to the page brings the answer back
  *   the keyboard    the field rides on it, the words move up, the room steps into the dark: nothing he needs is ever covered
  *   "Brief me"      about 20 seconds out loud with captions: the words light up as he says them, one light bar per line; a second tap stops
  *                   it. Voice off or refused = the same captions at reading speed. The whole brief stays as a card to read again.
@@ -12,7 +13,7 @@
  * No 3D on this phone, or it was lost: the still picture stays and an answer's picture is drawn in the page (jarvis-ask.js). Reduce Motion: one picture per state.
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
-import { hourly, hourOf } from './jarvis-log.js?v=1';
+import { hourly, hourOf, timeOf } from './jarvis-log.js?v=1';
 import './jarvis-thread.js?v=1';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=4';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
@@ -84,7 +85,8 @@ export function wallOf(r, q) {
   for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t))); if (k) return k[0]; } return null;
 }
 /** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
-function show(r, q) { $('mon').hidden = true; const id = wallOf(r, q); if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
+const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
+function show(r, q) { $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
 let lastV;
 function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
 
@@ -95,7 +97,21 @@ function mode() {
   place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
   host.dataset.mode = place; R.dataset.jm = place;
   if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
-  if (was !== place) lay();
+  if (was !== place) lay(); holdSoon();
+}
+/* the iPhone's back swipe closes what is open (an answer, a monitor, Your talks) instead of leaving the page; back from a page an answer opened = that answer is still here */
+let held = false, mine = 0, holdT = 0; const talksOn = () => R.classList.contains('talks-on'), holdSoon = () => { clearTimeout(holdT); holdT = setTimeout(hold, 250); };
+function hold() {
+  const open = place !== 'home' || talksOn() || (H.state === 'listening' && card.dataset.empty !== '1'); try {
+    if (open && !held) { held = true; history.pushState({ jr: 1 }, ''); } else if (!open && held) { held = false; if (history.state && history.state.jr) { mine++; history.back(); } return; }
+    if (held && history.state && history.state.jr) { const id = place === 'answer' && window.JTALKS ? window.JTALKS.idOf($('ansq').textContent) : null; if ((history.state.id || null) !== id) history.replaceState({ jr: 1, id }, ''); }
+  } catch (e) { /* no history here */ }
+}
+addEventListener('popstate', () => { if (mine) { mine--; return; } if (!held) return; held = false; if (talksOn()) { window.JTALKS.shut(); if (place !== 'home') holdSoon(); } else if (place === 'mon') back(); else $('ansX').click(); });
+addEventListener('jarvis:reply', holdSoon); addEventListener('jarvis:talks', holdSoon);
+function again() {
+  let s = null; try { s = history.state; } catch (e) { /* none */ } if (!s || !s.jr) return; held = true; const x = s.id && window.JTALKS && window.JTALKS.at(s.id);
+  if (!x || !window.JPAGE || card.dataset.empty !== '1' || Date.now() - x.t > 12 * 36e5) { holdSoon(); return; } window.JPAGE.card(x.q, x.a, [x.f, `asked ${timeOf(x.t)}`].filter(Boolean).join(' \u00b7 '), x.l, true); show({ links: x.l }, x.q);
 }
 /** the words start where the front monitor ends */
 function lay() {
@@ -233,4 +249,4 @@ addEventListener('hashchange', toHash); toHash();
 let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { if (Date.now() - at > 60e3) refresh(); else draw(); }, 200); };
 addEventListener('ren:data', later); addEventListener('pageshow', later); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } } else { awake(); said(); later(); } });
 addEventListener('jarvis:smart', refresh); draw(); if (window.JARVIS_SMART) refresh();
-mount(); mode(); said(); walls(); dim();
+mount(); mode(); said(); walls().then(again); dim();

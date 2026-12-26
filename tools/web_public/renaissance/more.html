@@ -108,7 +108,7 @@
 
     <!-- the desk: scroll up (or the button top right) and everything else is here -->
     <div class="hs-sec rm-desk" id="desk">
-      <h2 id="deskH" tabindex="-1">On the walls</h2>
+      <h2 id="deskH" tabindex="-1">Your numbers</h2>
       <ul class="mons" id="mons" aria-label="The monitors"></ul>
       <div class="jlight"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line -->
       <details class="hs-fold jfold" id="factsBox"><summary>Right now<small id="factsHint"></small></summary><div class="jcore-facts" id="jfacts" aria-label="Your accounts, the bots and what is next"></div></details>
@@ -476,7 +476,7 @@
   setTimeout(ready, 6000);
   /* for jarvis-home.js (Brief me): the same voice, the same card, the same list of earlier answers */
   window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: function () { heard = ""; if (rec) stop(); }, speaker: speaker, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); if (rec) stop(); }, show: show, say: say, early: function () { return early.splice(0); }, asked: function () { return window.JTALKS ? window.JTALKS.recent() : []; },
-    card: function (q, text, src, list) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); lastR = { from: src }; remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
+    card: function (q, text, src, list, kept) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); lastR = { from: src }; if (!kept) remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
