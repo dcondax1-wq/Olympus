@@ -353,8 +353,7 @@ if (Task-Exists $PublishTask) {
                 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
                 $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
                     -Description "OLYMPUS: rebuild the phone site on this PC for the private live link (builds only, sends nothing). Installed from $Root"
-                if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-                Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+                Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
                 $made = $true
             } catch {
                 Line 'SKIP' "could not create the task $TaskName ($($_.Exception.Message)): the live numbers still work"

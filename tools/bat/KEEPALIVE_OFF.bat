@@ -9,6 +9,8 @@ cd /d "%LE_HOME%"
 title Liquidity Engine - 7-DAY KEEP-ALIVE OFF
 set "PY=python"
 if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
+if errorlevel 1 goto :nopy
 echo.
 "%PY%" -X utf8 -m engine.keepalive --off all || goto :fail
 echo.
@@ -20,3 +22,11 @@ echo  [NOT CHANGED] See the line above.
 :end
 echo.
 pause
+exit /b
+
+:nopy
+echo  [FIX] Python was not found, so nothing changed. Install Python 3.12 from python.org and tick
+echo        "Add python.exe to PATH", then double-click KEEPALIVE_OFF.bat again.
+echo.
+pause
+exit /b 1

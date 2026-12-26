@@ -152,7 +152,7 @@ try {
         elseif ($hbAge -gt 900) { Line '..' 'BOT' ($t + ' (market closed)') }
         elseif (-not $running -and $trading) { Line 'FIX' 'BOT' $t; $next += ,@('FIX', 'The bot is stopped during market hours: on the bot PC double-click START_BOT.bat.') }
         elseif (-not $running) { Line '..' 'BOT' $t }
-        elseif (-not $armed -and $trading) { Line 'SKIP' 'BOT' $t; $next += ,@('SKIP', 'The bot runs but is not armed: arm it in the LE START window on the bot PC (or ignore it if you want it paused).') }
+        elseif (-not $armed -and $trading) { Line 'SKIP' 'BOT' $t; $next += ,@('SKIP', 'The bot runs but is not armed, so it places no trades. Nothing to do while trading is off.') }
         else { Line 'OK' 'BOT' $t }
     }
 } catch { Line '..' 'BOT' 'not readable' }

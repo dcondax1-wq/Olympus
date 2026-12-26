@@ -8,11 +8,11 @@ rem First run: it makes agency\config.json (your agency name, phone, email, post
 rem Another city for one run:  AGENCY_DAY.bat --city "Boise, ID"
 setlocal EnableExtensions
 cd /d "%LE_HOME%"
-where python >nul 2>&1
+python --version >nul 2>&1
 if errorlevel 1 goto :nopy
 if not exist "agency\config.json" goto :first
 python -X utf8 -m agency.day %*
-if errorlevel 2 goto :fix
+if errorlevel 1 goto :fix
 echo.
 echo  Done. 1) Drag each "site" folder onto app.netlify.com/drop, press Publish.
 echo  2) Open the Agency page on your phone (Call today).  3) Call by hand, in business hours.
@@ -31,7 +31,7 @@ pause
 exit /b 0
 
 :fix
-echo  [FIX] The agency day stopped: read the [STOP] line above. Usually the city in agency\config.json
+echo  [FIX] The agency day stopped: read the last lines above. Usually the city in agency\config.json
 echo  needs its state ("Boise, ID"), or the free map server is busy: try again in an hour.
 pause
 exit /b 2

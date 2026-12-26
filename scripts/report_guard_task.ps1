@@ -66,8 +66,7 @@ try {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
         -Description "OLYMPUS: keeps the phone report running (engine\report_guard.py). Installed from $Root"
-    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
     Write-Host "  [OK] report guard task ${TaskName}: every 5 minutes"
 } catch {
     Write-Host "  [FIX] could not create the report guard task: $($_.Exception.Message)"

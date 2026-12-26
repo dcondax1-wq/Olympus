@@ -1,0 +1,124 @@
+"""Wave 12-26, lane q-pc: the double-click files read as a Windows user runs them. Static only: nothing is started.
+
+  python -X utf8 -m tests.test_w26_q_pc
+"""
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES: list = []
+
+
+def check(name, cond, detail=""):
+    RES.append(bool(cond))
+    print(f"[{'PASS' if cond else 'FAIL'}] {name}" + (f"  ({str(detail)[:400]})" if detail and not cond else ""))
+
+
+def raw(rel):
+    with open(os.path.join(ROOT, rel), "rb") as fh:
+        return fh.read()
+
+
+def text(rel):
+    return raw(rel).decode("utf-8-sig").replace("\r\n", "\n")
+
+
+def code(rel):
+    """A .ps1 without its help block and whole-line comments."""
+    t = re.sub(r"<#.*?#>", "", text(rel), flags=re.S)
+    return "\n".join(ln for ln in t.split("\n") if not ln.lstrip().startswith("#"))
+
+
+def rels(*pats):
+    out = []
+    for p in pats:
+        out += [os.path.relpath(f, ROOT).replace("\\", "/") for f in glob.glob(os.path.join(ROOT, p))]
+    return sorted(set(out))
+
+
+BATS = rels("*.bat", "tools/bat/*.bat", "agency/content/*.bat", "tools/web_public/pc/*.bat")
+PS1 = rels("scripts/*.ps1", "scripts/desk/*.ps1", "tools/kalshi_kit/*.ps1", "tools/web_public/pc/*.ps1")
+
+
+def main() -> int:
+    # ---- every .bat
+    bad = [b for b in BATS if raw(b).count(b"\n") != raw(b).count(b"\r\n") or not raw(b).endswith(b"\r\n")]
+    check("bat: CRLF everywhere, also the last line", not bad, bad)
+    bad = []
+    for b in BATS:
+        ls = [ln.strip() for ln in text(b).split("\n") if ln.strip() and not re.match(r"(?i)\s*(rem\b|echo\b|::)", ln)]
+        run = [i for i, ln in enumerate(ls) if re.search(r'(?i)(^|[\s(&])("%PY%"|python)\s+-(X|m)\s', ln)]
+        ver = [i for i, ln in enumerate(ls) if re.search(r'(?i)("%PY%"|python) --version', ln)]
+        if run and (not ver or ver[0] > run[0]):
+            bad.append(b)
+    check("bat: Python is asked for its version before the first use (a new PC's empty Store 'python' does not count)", not bad, bad)
+    check("bat: 'where python' alone is not trusted anywhere", not [b for b in BATS if re.search(r"(?im)^\s*where python\s", text(b))])
+    bad = []
+    for b in BATS:
+        t = text(b)
+        labels = {m.lower() for m in re.findall(r"(?m)^:(\w+)", t)}
+        gone = {m.lower() for m in re.findall(r"(?i)\b(?:goto|call)\s+:(\w+)", t)} - labels - {"eof"}
+        if gone:
+            bad.append((b, sorted(gone)))
+    check("bat: every goto / call has its label", not bad, bad)
+    for f in ("tools/bat/PC_SETUP.bat", "tools/bat/UNDO_PC_SETUP.bat"):
+        t = text(f)
+        check(f"{f}: the Administrator restart keeps --undo and survives an apostrophe in the path",
+              'set "LE_ARGS=%*"' in t and "$env:LE_ARGS" in t and "'%~f0'" not in t)
+    t = text("agency/content/CLIENT_REPORT.bat")
+    check("CLIENT_REPORT: a dragged CSV with spaces keeps one pair of quotes", 'set "LEADS=%LEADS:"=%"' in t and '--leads "%LEADS%"' in t)
+    t = text("STOP_BOT.bat")
+    check("STOP_BOT: says stopped only when it is", t.index("if errorlevel 1 goto :notstopped") < t.index("[OK]"))
+    check("no .bat waits with timeout before a retry (it stops at once without a keyboard)", "timeout /t" not in text("START_DASHBOARD.bat"))
+
+    # ---- every .ps1
+    old = [p for p in PS1 + BATS if p != "tools/kalshi_kit/install_windows.ps1" and "demetrades2000-coder" in text(p)]
+    check("no PC script points at the retired GitHub account", not old, old)
+    bad = [(p, ln.strip()[:120]) for p in PS1 for ln in code(p).split("\n") if "Register-ScheduledTask -" in ln and "-ErrorAction Stop" not in ln]
+    check("ps1: a refused task is an error, not an [OK] (Register-ScheduledTask -ErrorAction Stop)", not bad, bad)
+    bad = [p for p in PS1 if re.search(r"-File'?,\s*\(Join-Path", code(p)) and "Start-Process" in code(p)
+           and re.search(r"Start-Process[^\n]*(\n[^\n]*)?-File',\s*\(Join-Path", code(p))]
+    check("ps1: Start-Process never gets an unquoted script path (a folder with a space)", not bad, bad)
+    bad = [p for p in PS1 if not raw(p).startswith(b"\xef\xbb\xbf") and any(c > 127 for c in raw(p))]
+    check("ps1: ASCII, or UTF-8 with its mark (PowerShell 5.1 misreads the rest)", not bad, bad)
+
+    # ---- the new-PC way
+    src = json.loads(text("update_source.json"))
+    m = text("scripts/move_bot.ps1")
+    check("move_bot: gets the bot from the one home, as the auto-update expects it",
+          f"$Repo = '{src['url']}'" in m and f"$RepoBranch = '{src['branch']}'" in m and f"-o {src['remote']} " in m
+          and "checkout -q -B main --track" in m)
+    check("move_bot: a failed package install stops, a real Python is asked for its version",
+          m.count("if (-not (Install-Packages $py $bot)) { exit 1 }") == 2 and "Test-RealPython" in m)
+    pack = m[m.index("if ($Pack) {\n"):m.index("if ($Fresh) {\n")]
+    check("move_bot -Pack: no 2 GB zip limit, the zip is counted, a task that stayed is red",
+          "Compress-Archive" not in pack and "CreateFromDirectory" in pack and "$inZip -ge $want" in pack and "$bad -gt 0" in pack)
+    o = code("scripts/one_time_setup.ps1")
+    check("one_time_setup: never a git pull / checkout of its own (the home's main branch is a README)",
+          not re.search(r"& git (pull|checkout|fetch)", o) and "engine.autoupdate --pull" in o and "engine.autoupdate --connect" in o)
+
+    # ---- stop / sleep
+    s = code("scripts/stop_bot.ps1")
+    check("stop_bot: a reused process number is never killed, and a server that stayed is exit 1",
+          "Win32_Process" in s and s.index("Win32_Process") < s.index("Stop-Process -Id $supPid") and "still listens" in s)
+    r = code("scripts/schedule_pc_run.ps1")
+    check("the PC never hibernates on top of any account's trade (or when it cannot tell)", "--update-guard" in r and "staying awake" in r)
+
+    # ---- downloaded alone
+    for ps, bt in (("pc_status", "STATUS"), ("pc_care", "PC_CARE"), ("clean_storage", "CLEAN_STORAGE")):
+        h = hashlib.sha256(raw(f"scripts/{ps}.ps1").replace(b"\r\n", b"\n")).hexdigest()
+        two = [text(f"{d}{bt}.bat") for d in ("tools/bat/", "tools/web_public/pc/")]
+        check(f"{bt}.bat: pins the script it downloads and passes its options on", all(h in t and "-File $t %*" in t for t in two)
+              and raw(f"scripts/{ps}.ps1") == raw(f"tools/web_public/pc/{ps}.ps1"))
+    print(f"\n{sum(RES)}/{len(RES)} passed")
+    return 0 if all(RES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

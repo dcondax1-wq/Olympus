@@ -99,7 +99,7 @@ try {
 }
 if ($pick) {
     try {
-        Move-Item -LiteralPath $pick.FullName -Destination $KeyFile -Force
+        Move-Item -LiteralPath $pick.FullName -Destination $KeyFile -Force -ErrorAction Stop
     } catch {
         Stop-WithFix 'Windows would not move the key file (is it open in another window?): close it, then double-click tools\bat\KALSHI_KEY_SETUP.bat again.'
     }
@@ -110,7 +110,8 @@ if ($pick) {
 }
 try {
     & icacls "$KeyDir" /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F" 2>&1 | Out-Null
-} catch { }
+    if ($LASTEXITCODE -ne 0) { throw 'icacls' }
+} catch { Write-Host "  [FIX] Windows did not lock the key folder to your account ($KeyDir). The key works; send a photo of this window to Claude." -ForegroundColor Red }
 Write-Host ''
 
 # ---- 2/3 the Key ID ------------------------------------------------------------------------------------------------------

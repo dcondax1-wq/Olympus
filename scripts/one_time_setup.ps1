@@ -186,7 +186,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 if ($DryRun) {
     Write-Host "DRY RUN - nothing changed. Would run, in order:"
-    Write-Host "  a. scripts\stop_bot.ps1 -KeepAutostart; git checkout main (only when no local changes); git pull --ff-only origin main; pip install -r requirements.txt"
+    Write-Host "  a. scripts\stop_bot.ps1 -KeepAutostart; $Py -m engine.autoupdate --pull (or --connect the first time); pip install -r requirements.txt"
     Write-Host "  b+c+d. ask Windows for Administrator (UAC) once: powercfg (no sleep / hibernate on AC, lid = nothing, USB suspend off),"
     Write-Host "         Windows Update paused 5 weeks + active hours 00:00-18:00 ET + no restart while signed in, logon tasks for $Me"
     Write-Host "  d. NinjaTrader Startup shortcut: $(Find-NinjaTrader)"
@@ -206,31 +206,19 @@ if ($LASTEXITCODE -eq 1 -or $LASTEXITCODE -eq 2) {
 }
 & $PsExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'stop_bot.ps1') -KeepAutostart | Out-Host
 Say-Ok "Bot stopped (it restarts at the end of this setup)"
-$br = (& git rev-parse --abbrev-ref HEAD 2>$null | Out-String).Trim()
-# bot-made tracked files (cache/dash, GEX/VIX, check reports: engine/generated_files.py) never block the switch or the pull
-$HasGen = Test-Path (Join-Path $Root 'engine\generated_files.py')
-if ($br -ne 'main') {
-    if ($HasGen) {
-        & $Py -X utf8 -m engine.generated_files --discard-all 2>&1 | ForEach-Object { "$_" } | Out-Host
-        $dirty = (& $Py -X utf8 -m engine.generated_files --dirty 2>$null | Out-String).Trim()
-    } else {
-        $dirty = (& git status --porcelain --untracked-files=no 2>$null | Out-String).Trim()
-    }
-    if ($dirty) {
-        Say-Fix "The bot folder is on branch '$br' with files changed by hand, so it was not switched to main. Send a photo of this window to Claude."
-        Say-Info ((($dirty -split "`n") | Select-Object -First 5) -join '; ')
-        exit 1
-    }
-    & git fetch -q origin main 2>&1 | ForEach-Object { "$_" } | Out-Host
-    & git checkout main 2>&1 | ForEach-Object { "$_" } | Out-Host
-    $br = (& git rev-parse --abbrev-ref HEAD 2>$null | Out-String).Trim()
-    if ($br -eq 'main') { Say-Ok "Switched the bot folder to the main branch" }
-    else { Say-Fix "Could not switch to main (still on '$br'). Send a photo of this window to Claude."; exit 1 }
+# the new version comes the way every update comes (engine\autoupdate.py, update_source.json: the one home, branch pc). Never a plain
+# "git pull origin main": that is the retired account, and the main branch of the home holds only a README.
+& $Py -X utf8 -m engine.autoupdate --source-status 2>$null | Out-Host
+if ($LASTEXITCODE -eq 0) {
+    & $Py -X utf8 -m engine.autoupdate --pull 2>&1 | ForEach-Object { "$_" } | Out-Host
+    if ($LASTEXITCODE -eq 0) { Say-Ok "Code is up to date" }
+    else { Say-Fix "The update did not go through: the version you have stays. Send a photo of this window to Claude (the rest of the setup still runs)" }
+} else {
+    Write-Host "  Connecting this PC to its updates. If a GitHub window opens, sign in as dcondax1-wq."
+    & $Py -X utf8 -m engine.autoupdate --connect --port $Port 2>&1 | ForEach-Object { "$_" } | Out-Host
+    if ($LASTEXITCODE -eq 0) { Say-Ok "Code is up to date, and this PC now updates itself" }
+    else { Say-Fix "This PC is not connected to its updates yet (the line above says why): the version you have stays. SETUP_EVERYTHING tries again" }
 }
-if ($HasGen) { & $Py -X utf8 -m engine.generated_files --prepare-pull 2>&1 | ForEach-Object { "$_" } | Out-Host }
-& git pull --ff-only origin main 2>&1 | ForEach-Object { "$_" } | Out-Host
-if ($LASTEXITCODE -eq 0) { Say-Ok "Code is up to date (main)" }
-else { Say-Fix "git pull failed: the version you have stays. Send a photo of this window to Claude (the rest of the setup still runs)" }
 & $Py -m pip install -r requirements.txt --disable-pip-version-check -q 2>&1 | ForEach-Object { "$_" } | Out-Host
 if ($LASTEXITCODE -eq 0) { Say-Ok "Packages installed" } else { Say-Fix "pip install failed: check the internet, then run ONE_TIME_SETUP again" }
 

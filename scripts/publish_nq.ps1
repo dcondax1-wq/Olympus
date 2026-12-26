@@ -82,8 +82,7 @@ if (-not $Now) {
         $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
         $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
             -Description "OLYMPUS: build the NQ state and site on this PC and publish it (no GitHub). Installed from $Root"
-        if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-        Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+        Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
         Write-Host "[OK]  task ${TaskName}: publishes every 15 minutes while you are signed in"
     } catch {
         Write-Host "[FIX] could not create the task: $($_.Exception.Message)"

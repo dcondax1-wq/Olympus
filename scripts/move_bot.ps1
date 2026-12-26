@@ -12,7 +12,7 @@ OLD PC (the Surface), double-click tools\bat\MOVE_BOT.bat, choose 1 = "pack and 
     plus this script and tools\bat\MOVE_BOT.bat so the new PC has them (the repo is private)
 NEW PC (the main PC), double-click MOVE_BOT.bat from OneDrive\BOT_MOVE, choose 2 = "set this PC up":
   - installs Git and Python 3.12 with winget when missing
-  - clones the bot into %USERPROFILE%\nq-liquidity-engine (GitHub asks you to sign in once)
+  - downloads the bot into %USERPROFILE%\nq-liquidity-engine (GitHub asks you to sign in once)
   - restores the packed state into it, installs the Python packages and starts tools\bat\ONE_TIME_SETUP.bat (power, logon tasks,
     icons, auto-update, the bot)
 Still by hand on the new PC: NinjaTrader 8 installed and logged in, the MFFU connection, AT Interface on, then
@@ -44,7 +44,8 @@ trap {
     exit 1
 }
 if ($env:LE_T_BOOM) { throw 'test: unexpected failure' }
-$Repo = 'https://github.com/demetrades2000-coder/nq-liquidity-engine.git'
+$Repo = 'https://dcondax1-wq@github.com/dcondax1-wq/olympus.git'      # the one home (update_source.json); the old repo is gone
+$RepoBranch = 'pc'
 $SiteHome = 'https://dcondax1-wq.github.io/home.json'
 $BeatFreshS = 360       # a heartbeat from ANOTHER PC newer than 6 minutes = that PC is still running the bot
 $SiteLagS = 1200        # the site is rebuilt every ~15 minutes: a copy this young can hide a PC that stopped a moment ago
@@ -67,9 +68,33 @@ function Is-BotFolder([string]$Dir) { return ($Dir -and (Test-Path -LiteralPath 
 function Find-Python([string]$BotDir) {
     $c = @((Join-Path $BotDir '.venv\Scripts\python.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'))
     foreach ($p in $c) { if ($p -and (Test-Path -LiteralPath $p)) { return $p } }
-    $g = Get-Command python -ErrorAction SilentlyContinue; if ($g) { return $g.Source }
-    $g = Get-Command py -ErrorAction SilentlyContinue; if ($g) { return $g.Source }
+    # a new Windows PC has an empty "python" that only opens the Microsoft Store: one that cannot say its version does not count
+    foreach ($n in @('python', 'py')) { $g = Get-Command $n -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1; if ($g -and (Test-RealPython $g.Source)) { return $g.Source } }
     return $null
+}
+function Test-RealPython([string]$Exe) {
+    try { $v = (& $Exe --version 2>&1 | Out-String).Trim(); return ($LASTEXITCODE -eq 0 -and $v -match '^Python 3') } catch { return $false }
+}
+# the bot's code from the one home, on a local branch named main with the remote named olympus: what the auto-update expects
+function Get-BotCode([string]$Bot) {
+    if ((Test-Path -LiteralPath $Bot) -and @(Get-ChildItem -LiteralPath $Bot -Force -ErrorAction SilentlyContinue).Count -gt 0) {
+        Say 'FIX' "$Bot is there but it is not a whole bot folder (an earlier try stopped half way?). Rename it, then run this again."; return $false
+    }
+    Say '..' 'Getting the bot from GitHub: more than 1 GB, so it can take 10 minutes or more. If a GitHub window opens, sign in as dcondax1-wq.'
+    & git clone -c core.longpaths=true -o olympus -b $RepoBranch $Repo $Bot | Out-Host
+    if ($LASTEXITCODE -ne 0 -or -not (Is-BotFolder $Bot)) { Say 'FIX' 'The download did not work (sign-in or internet?). Run this again; if it stops at the same place, send Claude a photo of this window.'; return $false }
+    & git -C $Bot checkout -q -B main --track "olympus/$RepoBranch" | Out-Host
+    if ($LASTEXITCODE -ne 0) { Say 'SKIP' 'The bot folder is there, but the auto-update is not connected yet: SETUP_EVERYTHING connects it.' }
+    Say 'OK' "Bot downloaded into $Bot"
+    return $true
+}
+function Install-Packages([string]$Py, [string]$Bot) {
+    Push-Location $Bot
+    try { & $Py -m pip install -r requirements.txt --disable-pip-version-check | Out-Host; $c = $LASTEXITCODE } catch { $c = 1 }
+    Pop-Location
+    if ($c -eq 0) { Say 'OK' 'Packages installed'; return $true }
+    Say 'FIX' 'The Python packages did not install (internet?), so the bot cannot start yet. Run this again: it carries on from here.'
+    return $false
 }
 function Get-MyHost { if ($env:LE_FAKE_HOST) { return $env:LE_FAKE_HOST }; if ($env:COMPUTERNAME) { return $env:COMPUTERNAME }; return [Environment]::MachineName }
 function Get-UnixNow { return [int64][DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
@@ -103,15 +128,18 @@ function Get-BeatVerdict($Beat, [string]$Me, [int64]$Now) {
 # what the pack holds: the bot's own state only, i.e. data\ files git does not track (accounts, eval anchor, ledgers,
 # journal, bar archive, auto-resume record) and the live switch .env.local.ps1. Never the code or the tracked price history:
 # the new PC clones those.
+# Not packed: raw market recordings, old archives and the publish copies (gigabytes the bot never needs to start; Windows'
+# zip stops at 2 GB). They stay on this PC, untouched.
+$PackSkip = '^"?data/(_pre_clean_backup|_cfd_archive|duka_cache|of_store|nt_export|ticks|depth|[a-z_]*_pub\.git)/'
 function Pack-Items([string]$BotDir) {
     $rel = @()
     Push-Location $BotDir
     try {
-        $rel += @(& git ls-files --others --exclude-standard -- data 2>$null)
-        $rel += @(& git ls-files --others --ignored --exclude-standard -- data 2>$null)
+        $rel += @(& git -c core.quotepath=off ls-files --others --exclude-standard -- data 2>$null)
+        $rel += @(& git -c core.quotepath=off ls-files --others --ignored --exclude-standard -- data 2>$null)
     } finally { Pop-Location }
     if (Test-Path -LiteralPath (Join-Path $BotDir '.env.local.ps1')) { $rel += '.env.local.ps1' }
-    return ,@($rel | Where-Object { $_ -and $_ -notmatch '__pycache__|\.pyc$' } | Sort-Object -Unique)
+    return ,@($rel | Where-Object { $_ -and $_ -notmatch '__pycache__|\.pyc$' -and $_ -notmatch $PackSkip } | Sort-Object -Unique)
 }
 function Stage-Pack([string]$BotDir, [string[]]$Rel, [string]$Stage) {
     foreach ($r in $Rel) {
@@ -131,13 +159,20 @@ if (-not $Pack -and -not $NewPC -and -not $Fresh) {
     if ($a -eq '1') { $Pack = $true } elseif ($a -eq '2') { $NewPC = $true } elseif ($a -eq '3') { $Fresh = $true } else { Say 'SKIP' 'Nothing chosen: nothing changed.'; exit 0 }
 }
 
+function Test-Tool([string]$Name) {
+    if ($Name -eq 'python') { return [bool](Find-Python (Join-Path $env:USERPROFILE 'nq-liquidity-engine')) }
+    return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
+}
 function Install-Tools {
-    foreach ($w in @(@('git', 'Git.Git'), @('python', 'Python.Python.3.12'))) {
-        if (Get-Command $w[0] -ErrorAction SilentlyContinue) { Say 'OK' "$($w[0]) is installed"; continue }
+    foreach ($w in @(@('git', 'Git.Git', 'git-scm.com'), @('python', 'Python.Python.3.12', 'python.org (tick "Add python.exe to PATH")'))) {
+        if (Test-Tool $w[0]) { Say 'OK' "$($w[0]) is installed"; continue }
         if ($DryRun) { Say '..' "Would install $($w[1]) with winget"; continue }
+        if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+            Say 'FIX' "Windows' own installer (winget) is missing here. Install $($w[0]) by hand from $($w[2]), then run this again."; exit 1
+        }
         & winget install -e --id $w[1] --accept-package-agreements --accept-source-agreements
         $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-        if (Get-Command $w[0] -ErrorAction SilentlyContinue) { Say 'OK' "$($w[1]) installed" } else { Say 'FIX' "$($w[1]) not found after installing: close this window, open a new one and run tools\bat\MOVE_BOT.bat again" ; exit 1 }
+        if (Test-Tool $w[0]) { Say 'OK' "$($w[1]) installed" } else { Say 'FIX' "$($w[1]) not found after installing: close this window, open a new one and run tools\bat\MOVE_BOT.bat again" ; exit 1 }
     }
 }
 
@@ -149,12 +184,16 @@ if ($Pack) {
     $dir = Get-MoveDir
     Say '..' "Retiring this PC as the trading PC and packing its state into $dir"
     if (-not $DryRun) {
+        $bad = 0
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Bot 'scripts\stop_bot.ps1')
-        Say 'OK' 'Bot stopped (auto-start cleared)'
+        if ($LASTEXITCODE -eq 0) { Say 'OK' 'Bot stopped (auto-start cleared)' }
+        else { Say 'FIX' 'The bot could not be stopped, so nothing was packed. Restart this PC, then run this again.'; exit 1 }
         $py = Find-Python $Bot
-        if ($py) { Push-Location $Bot; & $py -m engine.ninjatrader --disable-auto-resume; Pop-Location; Say 'OK' 'Auto-resume off' } else { Say 'FIX' 'Python not found: auto-resume could not be turned off' }
+        if ($py) { Push-Location $Bot; & $py -m engine.ninjatrader --disable-auto-resume; $c = $LASTEXITCODE; Pop-Location; if ($c -eq 0) { Say 'OK' 'Auto-resume off' } else { $bad++; Say 'FIX' 'Auto-resume could not be turned off' } } else { $bad++; Say 'FIX' 'Python not found: auto-resume could not be turned off' }
         foreach ($t in @('LiquidityEngine', 'LiquidityEngineOps')) {
-            try { Unregister-ScheduledTask -TaskName $t -Confirm:$false -ErrorAction Stop; Say 'OK' "Start-at-logon task $t removed" } catch { Say 'SKIP' "Task $t not there (or needs Administrator)" }
+            if (-not (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue)) { Say '..' "Start-at-logon task $t was not there"; continue }
+            try { Unregister-ScheduledTask -TaskName $t -Confirm:$false -ErrorAction Stop; Say 'OK' "Start-at-logon task $t removed" }
+            catch { $bad++; Say 'FIX' "The start-at-logon task $t is STILL there (it needs Administrator): right-click MOVE_BOT.bat > Run as administrator and choose 1 again." }
         }
         $su = [Environment]::GetFolderPath('Startup')
         if ($su) { Get-ChildItem -LiteralPath $su -Filter '*LE START*' -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force; Say 'OK' "Startup shortcut $($_.Name) removed" } }
@@ -162,13 +201,23 @@ if ($Pack) {
         $zipPath = Join-Path $dir ("le-bot-state-" + (Get-Date -Format 'yyyyMMdd-HHmm') + ".zip")
         $rel = Pack-Items $Bot
         $stage = Join-Path ([IO.Path]::GetTempPath()) ('le-move-' + [guid]::NewGuid())
-        Stage-Pack $Bot $rel $stage
-        Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
+        $zipOk = $false; $why = ''
+        try {
+            Stage-Pack $Bot $rel $stage
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zipPath)          # streams: no 2 GB limit, little memory
+            $za = [IO.Compression.ZipFile]::OpenRead($zipPath); $inZip = $za.Entries.Count; $za.Dispose()
+            $want = @(Get-ChildItem -LiteralPath $stage -Recurse -File -Force).Count
+            $zipOk = ($inZip -ge $want -and $want -ge $rel.Count)
+            if (-not $zipOk) { $why = "$inZip of $($rel.Count) files" }
+        } catch { $why = $_.Exception.Message }
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+        if (-not $zipOk) { Say 'FIX' "The pack is not complete ($why). Is the disk full, or a file open? Nothing on this PC was deleted: free some space and choose 1 again."; exit 1 }
         Say 'OK' "$($rel.Count) state files packed"
         Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $dir 'move_bot.ps1') -Force
         Copy-Item -LiteralPath (Join-Path $Bot 'tools\bat\MOVE_BOT.bat') -Destination (Join-Path $dir 'MOVE_BOT.bat') -Force
-        Say 'OK' "Packed: $zipPath ($([math]::Round((Get-Item $zipPath).Length / 1MB, 1)) MB)"
+        Say 'OK' "Packed: $zipPath ($([math]::Round((Get-Item -LiteralPath $zipPath).Length / 1MB, 1)) MB)"
+        if ($bad -gt 0) { Say 'FIX' 'This PC may still start the bot by itself (red lines above). Fix those BEFORE you set up the new PC: two PCs on the same accounts would double every order.'; exit 1 }
     } else { $rel = Pack-Items $Bot; Say '..' ("Dry run: would stop the bot, turn auto-resume off, remove the logon tasks and pack $($rel.Count) state files: " + (($rel | Select-Object -First 12) -join ', ')) }
     Say 'OK' 'This PC no longer starts or resumes the bot. On the main PC: open the BOT_MOVE folder, double-click MOVE_BOT.bat, choose 2.'
     exit 0
@@ -214,10 +263,7 @@ if ($Fresh) {
     if (Is-BotFolder $bot) { Say 'OK' "Bot folder already here: $bot" }
     elseif ($DryRun) { Say '..' "Would clone $Repo into $bot" }
     else {
-        Say '..' 'Getting the bot from GitHub (a GitHub sign-in window may open: sign in)'
-        & git clone $Repo $bot
-        if (-not (Is-BotFolder $bot)) { Say 'FIX' 'The clone did not work (sign-in?). Send Claude a photo of this window.'; exit 1 }
-        Say 'OK' "Bot cloned into $bot"
+        if (-not (Get-BotCode $bot)) { exit 1 }
     }
     if ($DryRun) {
         Say '..' "Would pip install -r requirements.txt, run python -m engine.eval_life --anchor-from-site, NO_CHART_MODE and start tools\bat\ONE_TIME_SETUP.bat in $bot"
@@ -226,9 +272,8 @@ if ($Fresh) {
     }
     $py = Find-Python $bot
     if (-not $py) { Say 'FIX' 'Python not found: close this window, open a new one and run this again'; exit 1 }
+    if (-not (Install-Packages $py $bot)) { exit 1 }
     Push-Location $bot
-    & $py -m pip install -r requirements.txt
-    Say 'OK' 'Packages installed'
     Say '..' 'Your eval numbers: compare them with the MFFU dashboard, then answer Y or N.'
     & $py -m engine.eval_life --anchor-from-site
     if ($LASTEXITCODE -ne 0) { Say 'SKIP' 'Eval numbers not set. You can set them later: python -m engine.eval_life --anchor-from-site' } else { Say 'OK' 'Eval numbers set' }
@@ -251,18 +296,15 @@ if ($NewPC) {
     if (Is-BotFolder $bot) { Say 'OK' "Bot folder already here: $bot" }
     elseif ($DryRun) { Say '..' "Would clone $Repo into $bot" }
     else {
-        Say '..' 'Getting the bot from GitHub (a GitHub sign-in window may open: sign in)'
-        & git clone $Repo $bot
-        if (-not (Is-BotFolder $bot)) { Say 'FIX' 'The clone did not work (sign-in?). Send Claude a photo of this window.'; exit 1 }
-        Say 'OK' "Bot cloned into $bot"
+        if (-not (Get-BotCode $bot)) { exit 1 }
     }
     if ($DryRun) { Say '..' "Would restore $Zip into $bot, pip install, start tools\bat\ONE_TIME_SETUP.bat"; exit 0 }
-    Expand-Archive -LiteralPath $Zip -DestinationPath $bot -Force
+    try { Expand-Archive -LiteralPath $Zip -DestinationPath $bot -Force -ErrorAction Stop }
+    catch { Say 'FIX' "The state pack could not be opened ($($_.Exception.Message)). If OneDrive is still syncing it, wait for the green tick, then run this again."; exit 1 }
     Say 'OK' 'State restored (data\ and the live switch)'
     $py = Find-Python $bot
     if (-not $py) { Say 'FIX' 'Python not found: close this window, open a new one and run tools\bat\MOVE_BOT.bat again'; exit 1 }
-    Push-Location $bot; & $py -m pip install -r requirements.txt; Pop-Location
-    Say 'OK' 'Packages installed'
+    if (-not (Install-Packages $py $bot)) { exit 1 }
     Say '..' 'Next: NinjaTrader on this PC must be logged in with the MFFU connection and AT Interface on. Then run tools\bat\NO_CHART_MODE.bat and press F5 in NinjaTrader (no chart needed). The setup starts the bot.'
     Start-Process -FilePath (Join-Path $bot 'tools\bat\ONE_TIME_SETUP.bat') -WorkingDirectory $bot
     exit 0

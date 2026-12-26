@@ -72,12 +72,8 @@ if ($DryRun) {
     exit 0
 }
 
-if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
-    Write-Host "Task $TaskName exists: replacing it"
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-}
 try {
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
 } catch {
     Write-Host "Register-ScheduledTask failed: $($_.Exception.Message)"
     Write-Host "If it says 'Access is denied', run this script once from PowerShell opened with 'Run as administrator' (the task still runs as you, not elevated)."

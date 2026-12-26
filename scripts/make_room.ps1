@@ -254,5 +254,6 @@ $to = 'the other disk'; if ($Dest) { $to = $Dest.Substring(0, 2) }
 Head ("Freed " + (GB $freed) + " on " + $BotDrive + ", moved " + (GB $script:Moved) + " to " + $to + ". " + $BotDrive + " now has " + (GB $FreeAfter) + " free.")
 if ($script:Later -ge 1GB) { Say 'FIX' ("For about " + [math]::Round($script:Later / 1GB) + " GB more: after 5 PM, close NinjaTrader and stop the bot, run Make room (TRADE HOME d) again, then START the bot.") }
 Say '..' ("Log: " + $script:Log + ". The next PC status shows the new free space.")
-if ($Elevated) { try { [void](Read-Host '  Press Enter to close this window') } catch { } }
+# -NoExit keeps this window open after a plain exit, and the first window waits for it: end the program itself
+if ($Elevated) { try { [void](Read-Host '  Press Enter to close this window') } catch { }; [Environment]::Exit(0) }
 exit 0

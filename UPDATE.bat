@@ -58,8 +58,11 @@ if not defined PULLFAIL echo  [OK]  Code is up to date
 rem ---- 5. packages
 echo  [..] Installing packages (pip)
 "%PY%" -m pip install -r requirements.txt --disable-pip-version-check -q
-if errorlevel 1 echo  [FIX] pip install failed: check the internet, then run UPDATE again.
-if not errorlevel 1 echo  [OK]  Packages installed
+set "PIPFAIL="
+if errorlevel 1 set "PIPFAIL=1"
+if defined PIPFAIL set "RC=1"
+if defined PIPFAIL echo  [FIX] pip install failed: check the internet, then run UPDATE again.
+if not defined PIPFAIL echo  [OK]  Packages installed
 
 rem ---- 6. start the server again in its own window
 echo  [..] Starting the bot server in its own window

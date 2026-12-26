@@ -66,11 +66,8 @@ if ($DryRun) {
     exit 0
 }
 
-if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-}
 try {
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
 } catch {
     Write-Host "[FIX] could not create the task: $($_.Exception.Message)"
     Write-Host "      If it says 'Access is denied', run SETUP_SHORTCUTS once with right-click > Run as administrator."

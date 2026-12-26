@@ -16,7 +16,11 @@ if /i not "%ANS%"=="Y" goto :cancel
 set "PY=python"
 if defined LE_PYTHON set "PY=%LE_PYTHON%"
 set "PYTHONIOENCODING=utf-8"
+"%PY%" --version >nul 2>&1
+if errorlevel 1 goto :nopy
 "%PY%" -X utf8 -m engine.kalshi_live --stop
+if errorlevel 1 echo.
+if errorlevel 1 echo  [FIX] That did not finish cleanly: read the line above, and check on kalshi.com that no order is still open.
 goto :end
 
 :cancel
@@ -26,3 +30,11 @@ echo  Nothing stopped.
 echo.
 pause
 endlocal
+exit /b
+
+:nopy
+echo  [FIX] Kalshi is NOT stopped: Python was not found on this PC. Cancel your open orders on kalshi.com yourself now,
+echo        then send a photo of this window to Claude.
+echo.
+pause
+exit /b 1

@@ -13,13 +13,18 @@ set "TS=tailscale"
 where tailscale >nul 2>&1
 if errorlevel 1 set "TS=%ProgramFiles%\Tailscale\tailscale.exe"
 if /I "%~1"=="off" goto :off
-where python >nul 2>&1
+python --version >nul 2>&1
 if errorlevel 1 goto :nopy
 if /I "%~1"=="run" goto :run
 rem the sign-in task runs this file through tools\bat\hidden.vbs (wscript): no black window flash at sign-in
 set "MI_TR=\"%~f0\" run"
 if exist "%LE_HOME%tools\bat\hidden.vbs" set "MI_TR=wscript.exe //B //Nologo \"%LE_HOME%tools\bat\hidden.vbs\" \"%~f0\" run"
-schtasks /Create /SC ONLOGON /TN "OlympusMoneyInbox" /TR "%MI_TR%" /F >nul 2>&1
+rem "at every sign-in" needs Administrator with schtasks, not with PowerShell when it is for this account only: that one first
+set "NOTASK="
+set "MI_ARG=//B //Nologo "%LE_HOME%tools\bat\hidden.vbs" "%~f0" run"
+powershell -NoProfile -Command "try { $a = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument $env:MI_ARG; $u = $env:USERDOMAIN + '\' + $env:USERNAME; $t = New-ScheduledTaskTrigger -AtLogOn -User $u; $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries; $p = New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Limited; Register-ScheduledTask -TaskName 'OlympusMoneyInbox' -Action $a -Trigger $t -Settings $s -Principal $p -Force -ErrorAction Stop | Out-Null; exit 0 } catch { exit 1 }" >nul 2>&1
+if errorlevel 1 schtasks /Create /SC ONLOGON /TN "OlympusMoneyInbox" /TR "%MI_TR%" /F >nul 2>&1
+if errorlevel 1 set "NOTASK=1"
 call :start
 if not exist "%TS%" if /I not "%TS%"=="tailscale" goto :nots
 "%TS%" serve --bg --yes --https=8443 http://127.0.0.1:8767
@@ -28,6 +33,7 @@ echo.
 echo  [OK] Money inbox is on. On the iPhone, the Shortcut posts to:
 echo       https://YOUR-PC.YOUR-TAILNET.ts.net:8443/inbox
 echo       (the same address as your live link, with :8443/inbox at the end)
+if defined NOTASK echo  [FIX] It does not start by itself at sign-in yet: right-click MONEY_INBOX.bat ^> Run as administrator, once.
 echo.
 pause
 exit /b 0
@@ -37,6 +43,9 @@ call :start
 exit /b 0
 
 :start
+rem already listening: a second copy on the same port would take turns with the first one
+netstat -an | findstr /R /C:"127\.0\.0\.1:8767  *0\.0\.0\.0:0" >nul 2>&1
+if not errorlevel 1 exit /b 0
 where pythonw >nul 2>&1
 if errorlevel 1 (start "Money inbox" /min python -X utf8 tools\money_inbox_server.py) else (start "" pythonw -X utf8 tools\money_inbox_server.py)
 exit /b 0

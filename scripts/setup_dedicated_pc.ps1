@@ -49,8 +49,6 @@ foreach ($tool in @('git', 'python')) {
     else { $warn += "$tool not found (or only the Store alias): install it and re-run (git: git-scm.com, python: python.org, tick 'Add to PATH')." }
 }
 if ($NinjaTrader -and -not (Test-Path -LiteralPath $NinjaTrader)) { $warn += "NinjaTrader.exe not found at $NinjaTrader (install NinjaTrader 8 first, then re-run with the right path)." }
-$push = & git -C $Root push --dry-run origin HEAD 2>&1 | Out-String
-if ($LASTEXITCODE -ne 0) { $warn += "git cannot push from this PC (needed for the heartbeat): sign in once with 'git push' in this folder (Git Credential Manager pops up a browser login)." }
 if (-not $isAdmin) { $warn += "Not an Administrator PowerShell: the power and Windows Update settings below will be skipped. Right-click PowerShell > Run as administrator and re-run." }
 foreach ($w in $warn) { Write-Warning $w }
 if ($DryRun) { Write-Host "Dry run: nothing changed."; exit 0 }

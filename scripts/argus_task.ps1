@@ -65,8 +65,7 @@ try {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
         -Description "OLYMPUS ARGUS: the independent health watchdog (read only). Installed from $Root"
-    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
     Write-Host "  [OK] ARGUS task ${TaskName}: every 5 minutes (read only)"
 } catch {
     Write-Host "  [FIX] could not create the ARGUS task: $($_.Exception.Message)"

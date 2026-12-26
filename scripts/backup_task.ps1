@@ -64,8 +64,7 @@ try {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($weekly) -Settings $settings -Principal $principal `
         -Description "OLYMPUS: weekly code zip to the synced folder + git mirror push. Installed by tools\bat\BACKUP_SETUP.bat from $Root"
-    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
     Write-Host "  [OK] weekly backup task ${TaskName}: every Sunday 11:37 (zip + mirror, then a phone push)"
 } catch {
     Write-Host "  [FIX] could not create the weekly backup task: $($_.Exception.Message)"

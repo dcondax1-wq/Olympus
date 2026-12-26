@@ -64,8 +64,7 @@ try {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($daily) -Settings $settings -Principal $principal `
         -Description "OLYMPUS: the Website Factory email autopilot (OFF until tools\bat\EMAIL_SETUP.bat + SEND EMAILS). Installed by tools\bat\EMAIL_SETUP.bat from $Root"
-    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
     Write-Host "  [OK] email task ${TaskName}: every 30 minutes (it only sends Mon-Fri 9-16 ET)"
 } catch {
     Write-Host "  [FIX] could not create the email task: $($_.Exception.Message)"

@@ -43,10 +43,23 @@ if ($Mode -eq 'wake') {
 # sleep: never hibernate on top of an open position
 $et = [TimeZoneInfo]::FindSystemTimeZoneById('Eastern Standard Time')
 $deadline = [TimeZoneInfo]::ConvertTimeToUtc([DateTime]::SpecifyKind((Get-Date).Date.AddHours(18), 'Unspecified'), $et)
-while ($true) {
+# every account counts, not only the first one, and also when the server does not answer: engine.ops_checks --update-guard reads
+# the state files of all of them (exit 1 = a trade or a setup is open, 0 / 2 = flat). No answer at all = treat it as open.
+function Test-AnyTradeOpen {
     $s = Get-BotState
-    $open = $false
-    if ($s -and $s.state -and $s.state.position) { $open = $true }
+    if ($s -and $s.state -and $s.state.position) { return $true }
+    $py = $env:LE_PYTHON
+    if (-not $py) { $py = Join-Path $Root '.venv\Scripts\python.exe'; if (-not (Test-Path -LiteralPath $py)) { $py = 'python' } }
+    Push-Location $Root
+    $code = 99
+    try { $global:LASTEXITCODE = 99; & $py -X utf8 -m engine.ops_checks --update-guard 2>$null | Out-Null; $code = $global:LASTEXITCODE } catch { $code = 99 }
+    Pop-Location
+    if ($code -eq 0 -or $code -eq 2) { return $false }
+    if ($code -ne 1) { Log "sleep: could not check the accounts (code $code): staying awake" }
+    return $true
+}
+while ($true) {
+    $open = Test-AnyTradeOpen
     if (-not $open) { break }
     if ((Get-Date).ToUniversalTime() -ge $deadline) { Log "sleep: position still open at 18:00 ET, giving up (PC stays on)"; exit 0 }
     Log "sleep: position open, retrying in 10 min"

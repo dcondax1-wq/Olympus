@@ -14,6 +14,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
+$script:Bad = $false
 $Root = Split-Path -Parent $PSScriptRoot
 $LogDir = Join-Path $Root 'logs'
 $PidFile = Join-Path $LogDir 'supervisor.pid'
@@ -24,7 +25,18 @@ $Base = "http://127.0.0.1:$Port"
 $serverPids = @()
 try { $serverPids = @(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess -Unique) } catch { }
 $supPid = $null
-if (Test-Path -LiteralPath $PidFile) { $supPid = [int](Get-Content -LiteralPath $PidFile -TotalCount 1) }
+if (Test-Path -LiteralPath $PidFile) { try { $supPid = [int](Get-Content -LiteralPath $PidFile -TotalCount 1) } catch { } }
+# after a power cut the pid file stays, and Windows may have given that number to another program (NinjaTrader, a browser):
+# only a PowerShell that runs run_bot.ps1 is the supervisor, anything else is left alone
+if ($supPid) {
+    $w = $null
+    try { $w = Get-CimInstance Win32_Process -Filter "ProcessId=$supPid" -ErrorAction Stop } catch { }
+    if ($w -and -not ($w.Name -match '^(powershell|pwsh)(\.exe)?$' -and (-not $w.CommandLine -or $w.CommandLine -match 'run_bot'))) {
+        Write-Host "old pid file: $supPid is now $($w.Name), not the bot's supervisor: left alone"
+        $supPid = $null
+        if (-not $DryRun) { Remove-Item -LiteralPath $PidFile -ErrorAction SilentlyContinue }
+    }
+}
 
 if ($DryRun) {
     Write-Host "DRY RUN - nothing stopped"
@@ -40,7 +52,15 @@ if (-not $KeepAutostart -and -not $RestartServer) {
     try {
         $r = Invoke-RestMethod -Method Post -Uri "$Base/api/live/stop" -TimeoutSec 10 -ContentType 'application/json' -Body '{}'
         Write-Host "bot stopped via API (ok=$($r.ok)); auto-resume cleared"
-    } catch { Write-Host "API stop failed ($($_.Exception.Message)); continuing" }
+    } catch {
+        Write-Host "API stop failed ($($_.Exception.Message)); continuing"
+        # the server was not there to forget its start record, and STOP must stay stopped at the next sign-in
+        $rec = Join-Path $Root 'data\autostart.json'
+        if (Test-Path -LiteralPath $rec) {
+            try { Remove-Item -LiteralPath $rec -Force -ErrorAction Stop; Write-Host "auto-resume cleared (the server was not running)" }
+            catch { Write-Host "[FIX] could not clear data\autostart.json: the bot may start again by itself"; $script:Bad = $true }
+        }
+    }
 }
 
 if (-not $RestartServer) {
@@ -77,3 +97,11 @@ if ($supPid) {
     Write-Host "no supervisor pid file (was it started by run_bot.ps1?)"
     Remove-Item -LiteralPath $StopFile -ErrorAction SilentlyContinue
 }
+
+# the truth for the caller (STOP_BOT, MOVE_BOT): exit 1 when the server still answers or the record could not be cleared
+Start-Sleep -Milliseconds 700
+$still = @()
+try { $still = @(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction Stop) } catch { }
+if ($still.Count -gt 0) { Write-Host "[FIX] something still listens on port ${Port}: the bot server did not stop"; exit 1 }
+if ($script:Bad) { exit 1 }
+exit 0
