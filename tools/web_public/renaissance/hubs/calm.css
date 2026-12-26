@@ -107,7 +107,7 @@ body.hub .hub-scrub-b:active, body.hub .hub-back:active, body.hub .hub-nav a:act
   body.hub .hub-more[aria-expanded="true"] svg { transform: rotate(180deg); }
   body.has-fold .hub-dots { display: none; }                   /* 'Hub 6 / 10' in the top bar says where you are */
   body.has-fold .hub-nav { margin-top: 4px; }
-  body.has-fold .hub-nav a { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+  body.has-fold .hub-nav a { flex: 1 1 0; min-width: 44px; white-space: nowrap; }
   body.has-fold .hub-nav a:last-child { justify-content: flex-end; }
   body.has-fold .hub-card { padding-top: 14px; scroll-behavior: auto; }
   body.has-fold .hub-card:not(.is-open) > :not(.hub-strip, .hub-row, .hub-one, .hub-scrub, .hub-keep, .hub-nav) { display: none !important; }
