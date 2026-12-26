@@ -571,7 +571,7 @@ export function createJarvis(opts) {
   const NOANS = (r) => WEAK.test(r.intent) || r.src === 'search' || /^no_answer$/.test(r.intent);
   /** one right answer (meaning.js exact): sums on an account, payout levels, who is first, a month's money. It replaces whatever the older rules said, a follow-up's answer too; a hands question gets only its dates */
   async function sureOne(t, r) {
-    if (r.private || r.smart || /^(act|agent|eyes)$/.test(r.src) || (r.src === 'rules' && r.intent !== 'not_here') || (OWN.test(r.intent) && !/^(n_hands|not_here)$/.test(r.intent))) return null;
+    if (r.private || r.smart || /^(act|agent|eyes|coach|bizpack|memory|watch)$/.test(r.src) || (r.src === 'rules' && r.intent !== 'not_here') || (OWN.test(r.intent) && !/^(n_hands|not_here)$/.test(r.intent))) return null;
     if (/^No\. (I|That is your word)\b/.test(r.text) || /\bI do not turn bots\b|your word to Claude/i.test(r.text) || /^refuse/.test(r.intent) && !/^\W*(so |and |ok )*(what time|when|what day)\b/i.test(t)) return null;      // a refusal stays a refusal
     const E = await within(meanP, 6000); if (!E || !E.exact) return null; let x = await within(E.exact(t, before()), 6000), q = (x && x.asked) || ''; if (!x && r.asked) { x = await within(E.exact(r.asked, before()), 3000); q = r.asked; }
     if (!x || (r.intent === 'not_here' && /^no\.(rapid3|zlarior3|atlas2|50k2)$/.test(x.id)) || (r.intent === 'n_hands' && !/^(clock|rule)\./.test(x.id))) return null;
@@ -590,7 +590,7 @@ export function createJarvis(opts) {
   /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
   async function settle(t, r) {
     const sure = await sureOne(t, r); if (sure) return { said: sure };
-    if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || /^No\. I (do not|cannot|never)\b/.test(r.text) || HUSH.test(t) && !ASKS.test(t)) return null;
+    if (r.private || r.smart || /^(act|agent|eyes|rules|coach|bizpack|memory|watch)$/.test(r.src) || OWN.test(r.intent) || /^No\. I (do not|cannot|never)\b/.test(r.text) || HUSH.test(t) && !ASKS.test(t)) return null;
     const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question');
     const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
     const toAi = async () => { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t).catch(() => null); also = ''; return x && x.smart ? { said: x } : null; }, soft = agentOn() && SOFT.test(r.src) && !/\b(say|script|opener|pitch|read out)\b/i.test(t);      // a status card, not a rule made for one fact: with a key the AI reads the card and the nearest lines
