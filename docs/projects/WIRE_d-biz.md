@@ -24,3 +24,10 @@ They import `plancore.js`, `fincore.js`, `agency/{agencycore,callcore}.js`, `age
 - `money/truth.json` is not in the repo or on the site today, so payouts read "no payout on file" until the publisher writes it.
 - Money sits per month, so "in and out" cannot be split by day.
 - Clients who pay monthly are counted as paid each month since they started (the Offers page keeps only the last payment day); Profitability says so.
+
+**Two steps for the lead**
+1. Run `python tools/intel_build.py` after merging: the Data page only shows a hub's live preview once `sources.json` lists its module (checked: previews then draw, empty and filled).
+2. Fix three rows of the Data page in `registry.json` (d-core's file, not edited here), after calling `register(core)`:
+   - Revenue shows "$5,000, agency goal a month", a goal that reads like income. Use `["revenue.mrr", "revenue.owed"]`.
+   - Profitability shows all "Money in, this month" (job included), which is not client profit. Use `[]`.
+   - Agency headquarters says "0 paying clients" from the public file even when the phone's Offers page has some. Put `revenue.mrr` first.
