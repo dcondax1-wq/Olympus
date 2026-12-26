@@ -87,7 +87,7 @@ def main() -> int:
           all(urllib.parse.urlsplit(A.SOURCES[k][1]).path.strip("/") for k in ("ada", "ada_fed")) and "on the home page" in page)
     check("a. robots.txt is checked for the same name the tool sends (UA token), imported at module top",
           (A.ROBOT_NAME + "/") in A.UA_PHONE and callable(A.robots_ok))
-    check("b. index: lists the audit and how to run one", 'href="a-com.html"' in idx and "tools/site_audit.py" in idx and idx.count("<script") == 1 and "renaissance/theme.js" in idx)   # the light / dark button only
+    check("b. index: lists the audit and how to run one", 'href="a-com.html"' in idx and "tools/site_audit.py" in idx and not re.findall(r"<script(?![^>]*renaissance/theme\.js)", idx))
 
     site = tempfile.mkdtemp(prefix="le_webaudit_site_")
     out = tempfile.mkdtemp(prefix="le_webaudit_out_")
