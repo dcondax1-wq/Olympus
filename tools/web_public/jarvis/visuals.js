@@ -114,15 +114,16 @@ export function topicOf(q0, reply) {
 }
 
 /* the picture must show what the words say: [topic it would be, words in the answer, the topic to show instead ('' = none)]. First hit wins */
-const SAYS = [[/./, /^I find no\b|\bsetups turned down\b/, ''], [/^(accounts|payout)$/, /\breal prices?\b|\bpurchases you confirmed\b|\brisk up to\b/, ''], [/^(accounts|payout)$/, /\bneeds? (a|one) trade by\b|\bwith no trade by\b/, 'clocks'], [/^accounts$/, /\bin 100\b.*\bin 100\b/, 'odds'],
-  [/^week$/, /\b7 (calendar )?days\b.*\bclose\b/, 'clocks'], [/^research$/, /^Yes, on "/, ''], [/^nqrange$/, /\bof the NQ\b/, ''], [/^nq$/, /^NQ was last at\b|^NQ on \w+ \w+ \d+: close/, 'candles'], [/^nq$/, /^On .{2,30}, NQ usually moves\b/, 'news'], [/^next$/, /^Restart\b/, ''], [/^news/, /^Core CPI\b/, ''], [/^news$/, /^The Fed's range\b/, 'curve'], [/^nq$/, /^After [\w ]+'s report\b/, 'earnings'], [/^nq$/, /\bby the VXN\b/, 'vxn'], [/^nq$/, /^NQ vs ES\b|\bhigh is\b|\blow is\b/, ''],
+const SAYS = [[/./, /^I (find no|do not have)\b|\bsetups turned down\b/, ''], [/^(accounts|payout)$/, /\breal prices?\b|\bpurchases you confirmed\b|\brisk up to\b|\bcosts \$|\byou keep \d+%, so\b|^\d+ hours after\b/, ''], [/^(accounts|payout)$/, /\bneeds? (a|one) trade by\b|\bwith no trade by\b|\b7-day rule\b/, 'clocks'], [/^earnings$/, /\breports around\b/, 'earnings_dates'], [/^odds$/, /\bovernight (high|low) taken\b/i, ''], [/^accounts$/, /\bin 100\b.*\bin 100\b/, 'odds'],
+  [/^week$/, /\b7 (calendar )?days\b.*\bclose\b/, 'clocks'], [/^research$/, /^Yes, on "/, ''], [/^nqrange$/, /\bof the NQ\b/, ''], [/^nq$/, /^NQ was last at\b|^NQ on \w+ \w+ \d+: (close|high|low)/, 'candles'], [/^nq$/, /^On .{2,30}, NQ usually moves\b/, 'news'], [/^next$/, /^Restart\b/, ''], [/^news/, /^Core CPI\b/, ''], [/^news$/, /^The Fed's range\b/, 'curve'], [/^nq$/, /^After [\w ]+'s report\b/, 'earnings'], [/^nq$/, /\bby the VXN\b/, 'vxn'], [/^nq$/, /^NQ vs ES\b|\bhigh is\b|\blow is\b|^POC\b|\bmarket (is )?closed\b/, ''], [/^(next|today)$/, /\bfull \$1,000\b/, 'payout'],
   [/^levels$/, /\bthree-candle\b/, ''], [/^news_next$/, /^No news-day trade|\bdo not stop\b|^CPI: \d/, '']];
 function agree(T, text) {
   const x = String(text || '').replace(/\s+/g, ' '), s = x && SAYS.find((r) => r[0].test(T.t) && r[1].test(x)), t = s ? s[2] && { ...T, t: s[2] } : T; if (!t || !x) return t || null;
-  if (t.t === 'news' && T.t === 'nq') return { ...t, rel: (REL.find((r) => r[1].test(N(x.split(',')[0]))) || [])[0] }; const on = /^NQ on (\w+ \w+ \d+): close/.exec(x); if (on && t.t === 'candles') return { ...t, day: on[1] };
-  if (/^(accounts|payout)$/.test(t.t) && /^\d accounts\b/.test(x)) return { t: 'accounts', ks: [] }; const who = accountsIn(x.split(/ (?:needs|is at|can|has|at) /)[0]); if (/^(accounts|payout)$/.test(t.t) && !t.steps && who.length === 1 && arr(t.ks).length === 1 && who[0] !== t.ks[0]) return { t: 'accounts', ks: who };
-  const w = /\bweek of ([A-Z][a-z]{2} \d{1,2})\b/.exec(x); if (w && t.t === 'week') return { ...t, of: w[1] };
-  if (/^(accounts|payout)$/.test(t.t) && !t.steps && arr(t.ks).length === 1 && /^[^.]*(\bof room left of\b|\bcan lose \$)/.test(x)) return { ...t, t: 'accounts', room: true };
+  if (/^(next|today)$/.test(T.t) && t.t === 'payout') return { t: 'payout', steps: true };
+  if (t.t === 'news' && T.t === 'nq') return { ...t, rel: (REL.find((r) => r[1].test(N(x.split(',')[0]))) || [])[0] }; const on = /^NQ on (\w+ \w+ \d+): (?:close|high|low)/.exec(x); if (on && t.t === 'candles') return { ...t, day: on[1] };
+  if (/^(accounts|payout)$/.test(t.t) && /^\d accounts\b/.test(x)) return { t: 'accounts', ks: [] }; const who = accountsIn(x.split(/: | (?:needs|is at|can|has|at) /)[0]); if (t.t === 'odds' && who.length === 1 && arr(t.ks).length < 2) return { ...t, ks: who }; if (/^(accounts|payout|clocks)$/.test(t.t) && !t.steps && who.length === 1 && arr(t.ks).length === 1 && who[0] !== t.ks[0]) return { t: t.t === 'clocks' ? 'clocks' : 'accounts', ks: who };
+  const w = /\b[Ww]eek of ([A-Z][a-z]{2} \d{1,2})\b/.exec(x); if (w && t.t === 'week') return { ...t, of: w[1] };
+  if (/^(accounts|payout)$/.test(t.t) && !t.steps && arr(t.ks).length === 1 && /^[^.]*(\bof room left of\b|\bcan lose \$|'s floor is\b|\bends if it touches\b)/.test(x)) return { ...t, t: 'accounts', room: true };
   return t;
 }
 
