@@ -324,7 +324,7 @@ export function createJarvis(opts) {
     try { Con = m.connect ? m.connect.createConnect(isObj(o.connectOpts) ? o.connectOpts : {}) : null; } catch (_) { Con = null; }
     try { Fix = m.fixit ? m.fixit.createFixit(isObj(o.fixitOpts) ? o.fixitOpts : {}) : null; } catch (_) { Fix = null; }
     try { Now = m.now ? m.now.createNow(isObj(o.nowOpts) ? o.nowOpts : {}) : null; } catch (_) { Now = null; }
-    try { Talk = m.talk && Now ? m.talk.createTalk({ now: Now, storage: o.storage, netLine: () => lineIn('net so far real money', /-?\$[\d,.]+ so far: [^.]*/), spentLine: () => lineIn('how much have i spent on evals', /\$[\d,.]+\d/) }) : null; } catch (_) { Talk = null; }
+    try { Talk = m.talk && Now ? m.talk.createTalk({ now: Now, storage: o.storage, netLine: () => lineIn('net so far real money', /-?\$[\d,.]+ so far: .*?evals/), spentLine: () => lineIn('how much have i spent on evals', /\$[\d,.]+\d/) }) : null; } catch (_) { Talk = null; }
     J.connect = Con; J.fixit = Fix; J.now = Now; J.talk = Talk; VaultM = m.vault; vaultOf();
     if (Now && typeof document !== 'undefined') Promise.resolve(Now.chips()).then((c) => { calm = Array.isArray(c) ? c : []; if (calm.length) window.dispatchEvent(new Event('jarvis:chips')); }).catch(() => {});
     let assistant = null, tools = null;
@@ -521,7 +521,7 @@ export function createJarvis(opts) {
     if ((agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending))) return null;
     try { if (m.id !== 'simple' && packs.some((p) => !OLD_PACKS.test(p.id) && typeof p.match === 'function' && p.match(t))) return null; } catch (_) { /* ours */ }
     const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (m.id !== 'track' && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
-    if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); return r && r.text && !NOANS(r) ? { ...r, asked: m.to } : null; }
+    if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); if (r && r.text && !NOANS(r)) return { ...r, asked: m.to }; const e = Talk.emptyOf(m.to); return e ? norm(e, 'talk') : null; }
     const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
     return r && r.text ? norm(r, 'talk') : null;
   }
@@ -543,6 +543,8 @@ export function createJarvis(opts) {
     // with a key on, a question about his money looks private to the AI's guard ("total damage on the 17th"): the sums on this phone answer it from the site's own files, nothing leaves
     if (open && state !== 'offline' && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '')) { const s2 = await sureOne(t, { text: '', intent: '', src: 'search' }); if (s2) return s2; }
     const r1 = await order(text0, opt), mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
+    // his own things (bills, shifts, mail, dates) that are not saved on this phone: say so, never a pile of search hits
+    if (Talk && !pics && (NOANS(r) || (r.intent === 'plan' && /cannot see your Planner/.test(r.text)))) { const e = Talk.emptyOf(t); if (e) { near = null; return norm(e, 'talk'); } }
     // private words no part of this phone understood: kept here, his word first
     if (t && !pics && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '') && r.src !== 'act' && (r.intent === 'kept_private' || r.src === 'search' || WEAK.test(r.intent))) { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }
     const gonePage = r.src !== 'act' ? wrongPage(t, r) : '';
