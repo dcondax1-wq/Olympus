@@ -81,7 +81,7 @@
     const k = w.k7, n = k.names.length, gap = H.diffDays(w.date, today), nx = k.act ? W.find((x) => !x.k7.act && x.date > w.date) : null, many = n + ' account' + (n === 1 ? '' : 's');
     if (!gap && min >= 948) return { t: 'Check ' + many + ' in the MFFU app', s: (k.if ? 'If ' + k.if + ', today' : 'Today') + ' was the last day to trade. No trade is reported.', days: gap };
     return { t: many + (k.if ? ' may need' : n === 1 ? ' needs' : ' need') + ' a trade ' + (gap === 0 ? 'today' : gap === 1 ? 'tomorrow' : 'by ' + WD(w.date)),
-      s: (k.if ? 'Only if ' + k.if + '. ' : n <= 3 ? k.names.join(' and ') + '. ' : '') + (k.before ? 'Bot on before ' + k.before + '.' : 'Needs the bot on.') + (nx ? ' Last day: ' + WD(nx.date) + '.' : ''), days: gap };
+      s: (k.if ? 'Only if ' + k.if + '. ' : n <= 3 ? k.names.join(' and ') + '. ' : '') + (!k.before ? 'Needs the bot on.' : !gap && min >= 915 ? 'Bot on right now: the trades stop at 3:48 PM ET.' : 'Bot on before ' + k.before + (gap === 1 ? ' tomorrow.' : '.')) + (nx ? ' Last day: ' + WD(nx.date) + '.' : ''), days: gap };
   }
   /** the one line above the gauges: which clocks run out first */
   function lead(accounts, now, goals) {
