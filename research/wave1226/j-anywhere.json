@@ -1,0 +1,85 @@
+{
+ "lane": "j-anywhere",
+ "done": false,
+ "summary": "Tap any number on any page and JARVIS explains it in place: what it is, good or bad, how much luck is in it, what it was last time, and which file it comes from.",
+ "items": [
+  {
+   "t": "Tap any number on a page and a small card explains it right there; it stands beside the number, never on it",
+   "k": "new",
+   "p": "every page with the JARVIS button"
+  },
+  {
+   "t": "Hold a finger on a number for half a second: its card opens without opening JARVIS first",
+   "k": "new",
+   "p": "every page with the JARVIS button"
+  },
+  {
+   "t": "A verdict where MFFU's own rule gives one: '$274 is tight, 27% of the $1,000 this plan starts with'",
+   "k": "new",
+   "p": "renaissance/mffu.html, nq/live.html, nq/accounts.html, renaissance/trading.html"
+  },
+  {
+   "t": "The card names the file the exact number was found in and how old it is ('From the PC's last report, Wed 3:11 PM ET, 3 days old')",
+   "k": "new",
+   "p": "jarvis/anywhere-source.js"
+  },
+  {
+   "t": "Percentages with a count beside them show how far luck moves them: 9 of 12 right can really be anywhere from 47% to 91%",
+   "k": "new",
+   "p": "jarvis/anywhere-terms.js"
+  },
+  {
+   "t": "He remembers what a number was the last time you tapped it and says how far it moved, on this phone only",
+   "k": "new",
+   "p": "jarvis/anywhere-point.js"
+  },
+  {
+   "t": "Compare: tap two numbers, get the exact difference and how many times bigger one is",
+   "k": "new",
+   "p": "jarvis/anywhere-point.js"
+  },
+  {
+   "t": "Ask about it: 'is it good?', 'what moves it?', 'where does it come from?' are answered about the number you tapped",
+   "k": "new",
+   "p": "jarvis/anywhere-ask.js"
+  },
+  {
+   "t": "'What is on my screen' reads out where you are and the biggest numbers in view",
+   "k": "new",
+   "p": "jarvis/anywhere-ask.js"
+  },
+  {
+   "t": "'How much room does ATLAS have on this page' answers with the number standing on the page",
+   "k": "new",
+   "p": "jarvis/anywhere-ask.js"
+  },
+  {
+   "t": "A speaker button reads the card aloud",
+   "k": "new",
+   "p": "jarvis/anywhere-point.js"
+  },
+  {
+   "t": "On a computer the arrow keys walk from number to number, Escape closes",
+   "k": "new",
+   "p": "jarvis/anywhere-point.js"
+  },
+  {
+   "t": "The JARVIS button's own test was red since the Supercomputer page came: its list of pages without the button was out of date",
+   "k": "fix",
+   "p": "tests/test_jarvis_anywhere.py"
+  },
+  {
+   "t": "Personal: numbers are explained on the phone, never kept, never looked up in a file",
+   "k": "test",
+   "p": "renaissance/personal.html"
+  }
+ ],
+ "wire": [
+  "sw.js precache (optional, for no signal): add jarvis/anywhere-point.js?v=1, jarvis/anywhere-numbers.js?v=1, jarvis/anywhere-terms.js?v=1, jarvis/anywhere-source.js?v=1 next to jarvis/anywhere.js",
+  "tests/run_area.py, area jarvis: tests/test_w26_j-anywhere.mjs (1 s) and `node tests/jarvis_anywhere_point.cjs one` + `walk` (2 min, takes the browser lock from the caller)"
+ ],
+ "left": [
+  "Not tried on a real iPhone: the finger-hold and the iOS text selection were only tested in Chromium's phone mode",
+  "Numbers drawn inside a picture or a 3D scene cannot be tapped one by one: he says what the picture is instead"
+ ]
+}
