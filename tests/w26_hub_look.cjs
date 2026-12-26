@@ -63,7 +63,7 @@ const twice = async (p, when) => { const a = await p.evaluate(orb, when); if (!a
         await p.goto(base + pg, { waitUntil: 'load', timeout: 60000 });
         const ok = await p.waitForFunction(() => window.HUB && window.HUB.ready, null, { timeout: faults.some((f) => /^404.*\.js/.test(f)) ? 500 : 30000 }).then(() => 1, () => 0);
         const ready = Date.now() - t0; if (!ok) faults.push('never ready (window.HUB.ready)');
-        await p.waitForTimeout(2000); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
+        for (let k = 0; k < 12; k++) { faults.push(...(await p.evaluate(orb, 'arriving')).filter((x) => / on the card/.test(x))); await p.waitForTimeout(160); } const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
         const st = path.join(shots || path.join(ROOT, 'scratch'), id + '-' + name + '.jpg'); const buf = await p.screenshot({ type: 'jpeg', quality: 80 }); if (shots) fs.writeFileSync(st, buf);
         faults.push(...await p.evaluate(audit));
         await p.waitForTimeout(700); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await twice(p, 'closed'));

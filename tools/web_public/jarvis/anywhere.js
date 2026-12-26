@@ -101,6 +101,7 @@
     if (!s) host.style.setProperty('--y', -y + 'px');
     away(!!s); wake();
   }
+  if (/\bhub\b/.test(D.body ? D.body.className : '')) { away(true); soon(220); }   // a hub: never seen before it has its place
   A.place = place;
   A.card = function (c) {   // hubs.js says it the moment a hub's card changes size: out of the way at once, back when it stands still
     var h = Math.round(c.getBoundingClientRect().height); if (opened || host.hidden || Math.abs(h - cardH) < 3) return;   // a changed word is not a growing card
