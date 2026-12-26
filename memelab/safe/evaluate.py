@@ -132,7 +132,7 @@ def money(rows, usd):
         if buy is None or buy is last or loader.is_dead(buy) or not buy["liq"] or (r["state"] != "unknown" and r["state"] != "dead" and not last["liq"]):
             skipped += 1
             continue
-        dead = r["state"] in ("dead", "unknown")               # not looked at in time = $0 here, the careful way
+        dead = r["state"] in ("dead", "unknown") or r["facts"].get("cannot_sell") is True      # not looked at in time, or a failed test sale at the first look = $0
         t = costs.pool_round_trip(usd, buy["liq"], buy["price"], None if dead else last["liq"], None if dead else last["price"], chain=r["chain"])
         back.append(t["back"])
     n = len(back)
@@ -170,8 +170,24 @@ def horizon(rows, after, now):
     out["money"] = [{"group": g, **money([r for r in everyone if want(r)], usd)} for usd in (100, 25, 500) for g, want in
                     (("no flag", lambda r: not r["flagged"]), ("flagged", lambda r: r["flagged"]), ("all", lambda r: True))]
     out["up"] = sum(r["state"] == "up" for r in known)
+    out["traps"] = traps(known)
     xs = [r["x"] for r in known if r["x"] is not None]
     out["median_x"] = round(statistics.median(xs), 3) if xs else None
+    return out
+
+
+def traps(known):
+    """Coins that look alive on the price page and still are a trap."""
+    stuck = [r for r in known if r["facts"].get("cannot_sell") is True]
+    makers = collections.defaultdict(list)
+    for r in known:
+        if r["maker"]:
+            makers[r["maker"]].append(r)
+    out = {"cannot_sell": len(stuck), "cannot_sell_price_up": sum(r["state"] == "up" for r in stuck), "cannot_sell_best_x": max((round(r["x"], 2) for r in stuck if r["x"]), default=None), "factory": None}
+    big = max(makers.values(), key=len, default=[])
+    if len(big) >= 5:
+        out["factory"] = {"coins": len(big), "no_sale": sum(r["sells"] == 0 for r in big), "buys": statistics.median(r["buys"] or 0 for r in big), "pool_usd": round(statistics.median(r["liq"] or 0 for r in big)),
+                          "flagged": sum(r["flagged"] for r in big), "died": sum(r["died"] for r in big)}
     return out
 
 
@@ -277,6 +293,17 @@ def page(d):
         if k == "hour":
             out += ["| single flag | coins with it | died | share | base rate |", "|---|---|---|---|---|"] + ["| %s | %d | %d | %s | %s |" % (v["id"], v["n"], v["died"], pct(v["rate"]), pct(v["base"])) for v in x["single_flags"]]
             out += ["", "Many flags are looked at here, so one or two will look good or bad by luck.", ""]
+    q = h["traps"]
+    if h["main"]["all"]["n"]:
+        out += ["## Traps the price page does not show", ""]
+        if q["cannot_sell"]:
+            out += ["- A test sale failed on %d coin(s) at the first look. %d of them showed a HIGHER price an hour later (best: %s times). On the screen a win, in the hand $0. The main test counts them as alive, because it only looks at price and pool."
+                    % (q["cannot_sell"], q["cannot_sell_price_up"], q["cannot_sell_best_x"])]
+        if q["factory"]:
+            v = q["factory"]
+            out += ["- One maker put out %d coins of this sample: about $%s in each pool, about %d buys, and no sale at all in %d of them at the first look. %d were flagged, %d died within the hour. A row of copies like this is a machine, not a crowd."
+                    % (v["coins"], format(v["pool_usd"], ","), v["buys"], v["no_sale"], v["flagged"], v["died"])]
+        out += [""]
     t = d["second_test"]
     out += ["## Side test 2: does the first look hold any warning at all?", ""]
     out += ["One small model learned on %d older coins, checked once on %d newer ones: ranking power %s, against %s for the danger score and %s for \"less money in the pool\". Its mark was 0.65: %s. What it leaned on most: %s."
