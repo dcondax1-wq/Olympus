@@ -245,7 +245,7 @@ export function createCoachPack(opts) {
     const s = load(); s.last = { k: 'lesson', id: l.id, at: now() }; save(s);
     if (!l.ok) { const v = await live(l); return { text: [`No test of ours says yes or no on "${low(l.t)}" as a way to make money. ${l.d}`, v ? v.t : ''].filter(Boolean).join('\n'), say: l.d, from: v ? v.f : l.src, links: [L('jarvis/coach/index.html#' + l.id, 'Open the lesson')], follow: [`Teach me about ${short(l)}`, 'What does not work?'], intent: 'coach_works', lesson: l.id }; }
     const d = l.ok.ref ? await when(l.ok.ref) : '', a = { yes: 'Yes, in our tests.', no: 'Not in our tests.', context: 'As background, not as a signal.', rule: '' }[l.ok.v];
-    return { text: [`${a} ${l.ok.s}`, l.bot || '', 'A test covers the versions we tried on NQ, not every way someone may use it.'].filter(Boolean).join('\n'), say: `${a} ${l.ok.s}`, from: `${l.ok.ref ? 'Research archive' : 'Tested ideas list'}${d ? ' · tested ' + dn(d) : ''}`, links: [L('research/index.html', 'Open the research')], follow: [`Teach me about ${short(l)}`, 'What does not work?', 'Quiz me'], intent: 'coach_works', lesson: l.id };
+    return { text: [`${l.t.replace(/^The /, '')}: ${low(a)} ${l.ok.s}`, l.bot || '', 'A test covers the versions we tried on NQ, not every way someone may use it.'].filter(Boolean).join('\n'), say: `${a} ${l.ok.s}`, from: `${l.ok.ref ? 'Research archive' : 'Tested ideas list'}${d ? ' · tested ' + dn(d) : ''}`, links: [L('research/index.html', 'Open the research')], follow: [`Teach me about ${short(l)}`, 'What does not work?', 'Quiz me'], intent: 'coach_works', lesson: l.id };
   }
   /** an idea the book has no lesson for: the archive's write-ups, every word must be in the title */
   async function idea(s) {
