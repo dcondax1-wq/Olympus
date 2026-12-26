@@ -66,7 +66,7 @@ async function fillPayout(card) {
   const { a, v } = list[0], G = v.goal, E = v.earliest, frac = Math.max(0, Math.min(1, v.balance / G.at)), early = Math.max(0, Math.min(1, v.balance / E.at));
   const ages = T.agesOf(fed, Date.now() / 1000), age = rep && a.t ? ` From the PC's last report, ${new Date(a.t * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' })}.` : ages && ages.pc && ages.pc.t ? ` From the PC's report ${ages.pc.words} ago.` : '';
   const label = `${usd(v.balance)} of ${usd(G.at)}`;
-  if (note) note.textContent = `${a.name} funded: MFFU shows ${usd(v.balance)}. Goal ${usd(G.ask)} at ${usd(G.at)} (${usd(G.need)} to go); earliest ${usd(E.ask)} at ${usd(E.at)}.${age}`;
+  if (note) note.textContent = `${a.name} funded: MFFU shows ${usd(v.balance)}. First payout ${usd(E.ask)} at ${usd(E.at)}${E.at > v.balance ? ` (${usd(E.at - v.balance)} to go)` : ' (reached)'}, then ${usd(G.ask)} at ${usd(G.at)}.${age}`;
   if (pct) pct.textContent = `${Math.round(early * 100)}%`;
   if (ring) ring.setAttribute('aria-label', `Earliest payout: ${Math.round(early * 100)}% of ${usd(E.at)}`);
   card.dataset.mfxReady = '1';

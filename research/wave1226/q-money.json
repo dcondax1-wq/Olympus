@@ -269,6 +269,11 @@
    "p": "tools/web_public/business/accounts.json"
   },
   {
+   "t": "Payouts and fees card led with the second payout and was cut to '$1,671 to ...'; it now leads with $921 to the first payout, the same as the road card, and account names are no longer cut",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js"
+  },
+  {
    "t": "Test: every dollar above against its source file (26 checks, no network)",
    "k": "test",
    "p": "tests/test_w26_q_money.py"
