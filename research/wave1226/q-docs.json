@@ -1,7 +1,7 @@
 {
  "lane": "q-docs",
- "done": false,
- "summary": "One index now tells any helper which of the 188 documents is true today, tool-made or old; wrong commands, dead paths and outdated facts are fixed.",
+ "done": true,
+ "summary": "One index of every doc with its state (live / reference / made / old), a true README, wrong commands, sizes, payout lines, prices and machine names fixed in the docs, skills and three bat texts, and a 15-check test that keeps them right. Two things the docs called running do not run: the PC-silent push and the evening data branch.",
  "items": [
   {
    "t": "New docs index: every document in one line with a mark (live, reference, tool-made, old), a 5-minute start, and an 'I need to...' table",
@@ -217,6 +217,51 @@
    "t": "The simple plan now says which of its 10 changes are built",
    "k": "fix",
    "p": "docs/SIMPLE_PLAN.md"
+  },
+  {
+   "t": "Agency plan still used prices from before Nov 21. Redone with the tool: 3 new clients a month reach $5,000 a month in month 3 (was 4 clients, month 8). Call rates in it are guesses",
+   "k": "fix",
+   "p": "docs/AGENCY.md, docs/BUSINESS.md"
+  },
+  {
+   "t": "The 30-day agency plan counted 7 clients at $149; at today's prices $1,000 a month is 4 Call engine clients",
+   "k": "fix",
+   "p": "docs/AGENCY_BUSINESS_SETUP.md"
+  },
+  {
+   "t": "Two pages showed the old Starter price ($499 + $49); now $1,500 + $79 from the one price book",
+   "k": "fix",
+   "p": "docs/AGENCY_STOREFRONT.md, docs/MONEY_MACHINES.md"
+  },
+  {
+   "t": "Five tool-written docs were rebuilt (engine map, risk list, data flow, gig pack, app map): all were already up to date",
+   "k": "test",
+   "p": "docs/"
+  },
+  {
+   "t": "Three places in the reference said 'README' but meant the page the cloud monitor writes: named",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "The emergency page and the top-15 problems page sent him to the Surface; the bot runs on the main PC. Fixed, and the phone's flatten / kill command is listed as one more way",
+   "k": "fix",
+   "p": "docs/PANIC.md, docs/TROUBLESHOOTING.md"
+  },
+  {
+   "t": "Every phone-site link and every page path named in the docs was checked against the files: no dead link",
+   "k": "test",
+   "p": "docs/"
+  },
+  {
+   "t": "The bot waits up to 22 one-minute bars for the entry confirmation since Oct 24; the playbook and the reference still said 20. Fixed, and a test now compares eight such numbers with the live file",
+   "k": "fix",
+   "p": "docs/PLAYBOOK.md, docs/CLAUDE_REFERENCE.md, tests/test_w26_q_docs.py"
+  },
+  {
+   "t": "The reference's payout ask lines were the old ones ($53,600 / $26,850); today's are beside them",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
   }
  ],
  "wire": [
@@ -232,12 +277,18 @@
   "scripts/no_chart_mode.ps1:30, scripts/one_time_setup.ps1:365, scripts/setup_dedicated_pc.ps1:106 still print 'tick Connect on startup': his NinjaTrader has no such menu (lane q-pc)",
   "tools/web_public/hub/manual.html (lane q-home): same account and payout facts as docs/OWNER_MANUAL.md now has: 5 accounts, first payout $250 at $26,350, Builder 25K daily limit $600; then tests/test_owner_manual.py account count 4 -> 5",
   "Lead decision: engine/pc_dock.py is built to push each day's trades and fills (account names replaced by lane names) to branch pc-data of a repo that is public today; docs/DATA_PIPE.md says trades must not go there. The branch does not exist, so nothing leaked this way. Make the repo private first, or keep it off (LE_PCDOCK=0)",
-  "engine/playbook.py line 54 (bot code, not this lane): says 'inside 80% of the room'; the live eval setting is 40% (live_model_lit.json two_week.room_f 0.4)"
+  "engine/playbook.py line 54 (bot code, not this lane): says 'inside 80% of the room'; the live eval setting is 40% (live_model_lit.json two_week.room_f 0.4)",
+  "money_machines/products/listing_kit.py lines 84, 93, 117 say '5 digital products' / '5 zips'; the kit holds 8. Change the words, then rerun it (it writes docs/BUSINESS_LISTING_KIT.md)",
+  "tests/test_biz_models.py is 50/51: the committed business fixture is stale; rerun `python tools/biz_publish.py --fixture` (web file, not this lane; the tool does not read the docs changed here)",
+  "tools/other_markets.py TPW still demands 2-4 trades a week for a pass; the owner dropped that limit 12-21 (same as engine/learn_loop.py TPW)",
+  "Entry confirmation is 22 one-minute bars in live_model.json and live_model_lit.json (cisd1m, adopted 2026-10-24, research/writeups/lit-ablation.md change 1), but these still say 20: STRATEGY.md lines 48 and 51, engine/playbook.py lines 37 and 45, tools/web_public/nq/braincore.js line 29, tools/web_public/nq/brainviewcore.js line 102. Text only, no setting changes"
  ],
  "left": [
   "tests.test_bat_menu is 15 of 18 until the menu row and the moved-file names in engine/, scripts/ and STATE.md are fixed (not this lane's files)",
-  "tests.test_owner_manual is 18 of 19, the same as before: the manual still names the two accounts of November; the phone copy hub/manual.html belongs to another lane",
+  "tests.test_owner_manual is 18 of 19, the same as before: the test expects 4 accounts and accounts.json has 5; the manual text itself is fixed, the phone copy hub/manual.html belongs to another lane",
   "Red before and after, not docs: tests.test_argus (1), tests.test_zerotouch2 (1), tests.test_privacy_sweep (1), tests.test_ops (fastapi is not installed here)",
-  "No file was deleted: old plans are marked, not removed"
+  "No file was deleted: old plans are marked, not removed",
+  "Files nothing points to except docs/INDEX.md (grep over the repo, vault left out); not deleted, the lead decides: docs/projects/WIRE_a-analyst, a-engine, a-market, a-pages, a-shell, d-biz, d-ops, d-trade, d-view, k-dash, k-edge, k-engine (.md), docs/perf/JVCLEAN_1215.md, the paper scalper's boundary review of 2026-11-04 (in docs/), docs/perf/after/ (12 pictures, 1 MB)",
+  "PC-only claims (what the PC really has set, whether a sign-in is saved) could not be checked from here"
  ]
 }

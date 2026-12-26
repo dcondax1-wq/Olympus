@@ -17,7 +17,7 @@ Owner: "how are the other business models doing, build those". All $ are **ESTIM
 | **All** | | | **$0-1,160** | **$0-3,250** | **20-32** |
 
 Why the agency month 3 is $0-2,000: one Starter sale is $1,500 + $79 a month; the range assumes 0-2 sales a month. The docs'
-plan (4 sales a month, $5,000 a month by month 8) needs about 6 calls every working day and call rates that are still guesses.
+plan (3 sales a month, $5,000 a month by month 3 at the Nov 21 prices, `python -m agency.money`) needs about 5 calls every working day and call rates that are still guesses.
 
 ## The ONE money place (night team B, 2026-11-16)
 Owner: "we need to start making money; anything about money should be on there". The Business page is now the front door for every dollar:
@@ -31,7 +31,7 @@ Owner: "we need to start making money; anything about money should be on there".
 | New money ideas, ranked | 6 researched ideas by $ an hour and time to first $, risks, the 2 new starter kits | `money_machines/money_door.json` |
 | Costs | evals bought ($197.80), subscriptions (none), next buys | `money_machines/money_door.json` (edit it when you buy) |
 
-Payout plan (ESTIMATE, research pace: 50K target in a median 9 sessions, 25K $150 a session; funded ask line = MFFU buffer + $1,500 / $750, so
+Payout plan (ESTIMATE from Nov 16; the ask lines changed since: first $250 on the 25K, then $1,000 at $27,100; $2,000 at $54,100 on the 50K, `docs/ACCOUNT_RULES.md`. Then, research pace: 50K target in a median 9 sessions, 25K $150 a session; funded ask line = MFFU buffer + $1,500 / $750, so
 the first ask is $1,500 = $1,200 to you on the 50K and $750 = $600 on the 25K; funded $ a month = research/props/roadmap.json net12 / 12, H2:
 LIT 50K $546, ATLAS 25K $338; account #4 LucidPro 50K adds about $810). `python -X utf8 -m engine.payout_plan` prints it on the PC.
 Privacy: `business.json` stays private (site_privacy removes it from the public build); the page reads only the already-public `home.json`
@@ -48,7 +48,7 @@ Default (agency/pricebook.json, 2026-11-21): Starter site $1,500 + $79 a month (
 |---|---|
 | Business page (phone) | `tools/web_public/business/`: every model's next action, money range and the 7-day checklist. Reads `business.json` (made on the PC by `python tools/biz_publish.py`, gitignored) else `fixture.json` (DEMO) |
 | The agency day in one double-click | **`tools/bat/AGENCY_DAY.bat`** = `python -m agency.day`: leads in your city -> 3 demo sites + pitch kits -> the call list -> the Business page -> `agency/out/TODAY.txt` |
-| Listing kit | `docs/BUSINESS_LISTING_KIT.md` (`python -m money_machines.products.listing_kit`): the 5 products' titles, descriptions, tags, prices, covers and where to list free |
+| Listing kit | `docs/BUSINESS_LISTING_KIT.md` (`python -m money_machines.products.listing_kit`): the 8 products' titles, descriptions, tags, prices, covers and where to list free |
 | Tests | `python -X utf8 -m tests.test_biz_models` |
 
 ## 7-day launch checklist
