@@ -66,7 +66,8 @@ def local_links(p: str) -> list:
     for u in LINK.findall(t):
         if re.match(r"^(https?:|mailto:|tel:|sms:|data:|javascript:|blob:|about:|//)", u) or re.search(r"[${}+<>]|'\s*\+|\(", u) or not u.strip():
             continue
-        r = os.path.normpath(os.path.join("" if rooted else base, u)).replace(os.sep, "/")
+        # "/x" = from the top of the site (GitHub Pages serves it at the root): 404.html is shown at any depth, so all its links are written so
+        r = os.path.normpath(os.path.join("" if rooted or u.startswith("/") else base, u.lstrip("/"))).replace(os.sep, "/")
         out.append((u, r))
     return out
 
