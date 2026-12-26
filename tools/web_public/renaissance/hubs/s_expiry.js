@@ -61,7 +61,7 @@ const HUB = {
   build(ctx, D) {
     const { lite, tag } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 700), root = new THREE.Group(); scene.add(root);
     const T = D.tower, N = T.length, M = T[N - 1][0] + 1, PIT = 1.02, R0 = 6, K = 4.2, hy = (m, u) => (m + u - M / 2) * PIT;
-    const ang = (u) => -TAU * u - Math.PI / 2 + Math.PI, UP = new THREE.Color(0x4FE0B0), DN = new THREE.Color(0xFF6A88), ACC = new THREE.Color(0x8FB4FF);
+    const ang = (u) => -TAU * u - Math.PI / 2 + Math.PI, UP = new THREE.Color(0x2FD6A0), DN = new THREE.Color(0xFF4F74), ACC = new THREE.Color(0x8FB4FF);
     const box = new THREE.BoxGeometry(1, 1, 1, 3, 1, 1), g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.setAttribute('position', box.attributes.position); g.setAttribute('normal', box.attributes.normal);
     const pos = new Float32Array(N * 4), col = new Float32Array(N * 3), lit = new Float32Array(N), goal = new Float32Array(N);
     T.forEach((s, i) => { pos.set([ang(s[1]), hy(s[0], s[1]), Math.min(2.6, s[2]) * K, i / N], 4 * i); const c = s[3] >= 0 ? UP : DN; col.set([c.r, c.g, c.b], 3 * i); });
@@ -73,8 +73,8 @@ const HUB = {
           vec4 w = modelMatrix * vec4(p, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * q); vC = aC; vL = aL; vE = vec2((1. - y) * aP.z, .5 - abs(position.x)); gl_Position = projectionMatrix * viewMatrix * w; if (k < .001) gl_Position = vec4(2., 2., 2., 1.); }`,
       fragmentShader: GLSL + `uniform float uSel; varying vec3 vW; varying vec3 vN; varying vec3 vC; varying float vL; varying vec2 vE;
         void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); if (dot(n, V) < 0.) n = -n; float nv = max(dot(n, V), 0.), on = mix(1., vL, uSel); vec3 b = mix(vec3(.10, .13, .20), vC * vC, .12 + .88 * on);
-          vec3 F = mix(vec3(.05), b, .5) + .6 * pow(1. - nv, 5.); vec3 c = studio(reflect(-V, n), mix(vec3(1.), vC, .3), .3) * F * (.30 + .25 * on) + b * (.10 + .42 * max(dot(n, vec3(-.55, .72, .42)), 0.) + .16 * max(n.y, 0.)) * (.45 + .55 * on);
-          float tip = smoothstep(.55, .0, vE.x); c += vC * vC * tip * (.18 + .5 * on) * (1. - .75 * uSel * (1. - vL)); c += vC * vL * uSel * (.55 + .5 * tip); gl_FragColor = vec4(film(c), 1.); }`, side: THREE.DoubleSide });
+          vec3 F = mix(vec3(.05), b, .5) + .6 * pow(1. - nv, 5.); vec3 c = studio(reflect(-V, n), mix(vec3(1.), vC, .3), .3) * F * (.16 + .16 * on) + b * (.10 + .42 * max(dot(n, vec3(-.55, .72, .42)), 0.) + .16 * max(n.y, 0.)) * (.35 + .45 * on);
+          float tip = smoothstep(.55, .0, vE.x); c += vC * vC * tip * (.06 + .16 * on) * (1. - .75 * uSel * (1. - vL)); c += vC * vC * vL * uSel * (.42 + .35 * tip); gl_FragColor = vec4(film(c), 1.); }`, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; root.add(mesh);
     /* the normal day: one thin line up the whole tower */
     const h = [], st = lite ? 40 : 72; for (let i = 0; i <= M * st; i++) { const u = i / st, a = ang(u % 1); h.push(Math.cos(a) * (R0 + K), hy(0, u), -Math.sin(a) * (R0 + K)); }
@@ -88,7 +88,7 @@ const HUB = {
     S.paint = () => {
       const bit = S.i < 0 ? 0 : 1 << S.i; let sx = 0, sy = 0;
       T.forEach((s, i) => { const on = bit && (s[4] & bit) ? 1 : 0; goal[i] = on; if (on) { const a = ang(s[1]); sx += Math.cos(a); sy += -Math.sin(a); } });
-      to = bit ? Math.atan2(-sx, sy) : 0; to = turn + Math.atan2(Math.sin(to - turn), Math.cos(to - turn)); if (ctx.still) { lit.set(goal); aL.needsUpdate = true; turn = to; m.uniforms.uSel.value = bit ? 1 : 0; if (S.up) ctx.redraw(); }
+      to = bit ? Math.atan2(-sx, sy) + 0.95 : 0; to = turn + Math.atan2(Math.sin(to - turn), Math.cos(to - turn)); if (ctx.still) { lit.set(goal); aL.needsUpdate = true; turn = to; m.uniforms.uSel.value = bit ? 1 : 0; if (S.up) ctx.redraw(); }
     };
     const fresh = !ctx.still && !(window.OlyOnce && !window.OlyOnce.first('hub-expiry-rise')), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; S.paint();
     const B = {

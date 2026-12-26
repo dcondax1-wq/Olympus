@@ -159,7 +159,7 @@ def paths(x, A, lv, levels, cap=240):
     for a, L, s, r, d in pick:
         y = np.r_[c[a - 12:a - 2:3], np.nan, c[a + 3:a + 25:3]]             # -60 -45 -30 -15 | the level | +15 … +120
         y = np.where(np.isnan(y), L, y)
-        P.append({"d": str(x["day"].iloc[a].date())[:7], "L": int(L), "s": int(s), "r": int(r), "y": [round(float(v), 1) for v in np.clip((y - L) / d, -6, 6)]})
+        P.append({"d": str(x["day"].iloc[a].date())[:7], "L": int(L), "s": int(s), "r": int(r), "y": [round(float(v), 1) for v in np.clip((y - L) / d, -8, 8)]})
     return P
 
 
