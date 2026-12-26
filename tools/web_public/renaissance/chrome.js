@@ -92,8 +92,12 @@
   }
   function topRow() {
     var row = el('div', 'oc-top'); row.setAttribute('data-oc', 'top');
-    var a = el('a', 'oc-back'); a.href = BASE + A[2]; a.setAttribute('data-oc', 'back'); a.setAttribute('aria-label', 'Back to ' + A[1]);
-    a.appendChild(backIcon()); a.appendChild(el('span', null, A[1]));
+    // opened from a tile on a home screen: back goes to that screen, and says so
+    var up = [A[1], A[2]], m = null;
+    try { m = new URL(d.referrer).origin === location.origin && /\/renaissance\/(home|trading|data|more|planner|money|agency|personal)\.html$/.exec(new URL(d.referrer).pathname); } catch (e) { m = null; }
+    if (m) up = [{ home: 'Home', trading: 'Trading', data: 'Data', more: 'JARVIS', planner: 'Planner', money: 'Money', agency: 'Agency', personal: 'Personal' }[m[1]], m[1] + '.html'];
+    var a = el('a', 'oc-back'); a.href = BASE + up[1]; a.setAttribute('data-oc', 'back'); a.setAttribute('aria-label', 'Back to ' + up[0]);
+    a.appendChild(backIcon()); a.appendChild(el('span', null, up[0]));
     var slot = el('span', 'thm-slot'); slot.setAttribute('data-theme-slot', '');
     row.appendChild(a); row.appendChild(slot);
     return row;
