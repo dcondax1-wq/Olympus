@@ -233,7 +233,7 @@ def attack(trades, bars=None, btc=None, tried=1, usd=100.0, dead_rate=None, runs
         # twice: every buy anywhere, and the whole pattern slid along the calendar (keeps buys that came together together). The kinder one to luck counts.
         p = max((1 + int((x >= me - 1e-12).sum())) / (runs + 1) for x in (r, moved / len(used)))
         need = LUCK / max(1, tried)
-        out.append(_r("random", "ok" if p <= need else "killed", "random buys made %s a trade; chance that luck does as well: %.2f%% (must be under %.2f%% after %d tests)" % (
+        out.append(_r("random", "ok" if p <= need else "killed", "random buys made %s a trade; cannot be told from luck when the chance is high: %.2f%% of lucky draws reach this or more (must be under %.2f%% after %d tests)" % (
             _money(float(r.mean()), usd), 100 * p, 100 * need, tried), p=round(p, 5), need=round(need, 5), random_avg=round(float(r.mean()) * usd, 4)))
     else:
         out.append(_r("random", "not run", "bars for only %d of %d trades" % (len(used), n)))

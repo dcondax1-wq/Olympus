@@ -5,7 +5,7 @@ import re
 import unittest
 
 from memelab import costs
-from memelab.guard import house, newcoins, plants, redteam, scorecheck
+from memelab.guard import deskcheck, house, newcoins, plants, redteam, scorecheck
 
 HERE = os.path.dirname(os.path.abspath(redteam.__file__))
 
@@ -123,6 +123,46 @@ class ScoreCheck(unittest.TestCase):
 
     def test_no_answer_yet(self):
         self.assertEqual(scorecheck.attack([dict(r, looks=r["looks"][:1]) for r in scored(True, True)], 3600)["verdict"], "not proven")
+
+
+def desk(change=None):
+    """A small honest ledger in the paper desk's words: one coin sold, one coin dead. `change(rows)` breaks it, then the hashes are made again (a careful cheat)."""
+    look = lambda t, price=1.0, liq=1e4: dict(t=t, price=price, liq=liq, fee=0.003, ok=True)
+    n = costs.network("ethereum")
+    c = costs.buy(25 - n, 1e4, 1.0, 0.003)
+    d = dict(desk="new_hour", coin="x")
+    rows = [dict(ev="start", at=1000, settings=dict(fills=dict(delay_s=60), account=dict(max_usd_a_coin=25, max_open=10), desks=[dict(id="new_hour", kind="chain", hold_s=3600)]))]
+    for k in "ab":
+        rows.append(dict(d, ev="decide", at=1010, key=k))
+    for k in "ab":
+        rows.append(dict(d, ev="buy", at=1090, key=k, usd=25, t=1080, look=look(1080), coins=c, fee=0.003))
+    rows.append(dict(d, ev="sell", at=4800, key="a", t=4745, look=look(4745, 2.0, 1.4e4), back=round(costs.sell(c, 1.4e4, 2.0, 0.003) - n, 4), dead=False, why="time"))
+    rows.append(dict(d, ev="sell", at=4800, key="b", t=4745, look=look(4745, 0.0, 0.0), back=0.0, dead=True, why="dead"))
+    if change:
+        change(rows)
+    prev = "0" * 64
+    for i, r in enumerate(rows):
+        r.update(n=i, simulated=True, prev=prev)
+        prev = r["hash"] = deskcheck.fresh(r)
+    return rows
+
+
+class DeskCheck(unittest.TestCase):
+    def test_honest_ledger_holds(self):
+        self.assertEqual(deskcheck.audit(desk()), [])
+
+    def test_every_cheat_is_seen(self):
+        cheats = dict(price_before_decision=lambda r: (r[3].update(t=1015), r[3]["look"].update(t=1015)), dead_coin_paid=lambda r: r[6].update(back=25.0), too_much_back=lambda r: r[5].update(back=r[5]["back"] + 1),
+                      no_decision=lambda r: r.pop(1), sold_when_it_suited=lambda r: (r[5].update(t=2500), r[5]["look"].update(t=2500)), over_the_limit=lambda r: r[3].update(usd=100), clock_back=lambda r: r[5].update(at=900))
+        for name, f in cheats.items():
+            self.assertTrue(deskcheck.audit(desk(f)), name)
+
+    def test_changed_line_and_rewritten_file(self):
+        rows = desk()
+        rows[5]["back"] += 0.001
+        self.assertIn("changed", deskcheck.audit(rows)[0][1])
+        self.assertTrue(deskcheck.only_added(b"a\n", b"a\nb\n"))
+        self.assertFalse(deskcheck.only_added(b"a\nb\n", b"a\nc\nd\n"))
 
 
 class House(unittest.TestCase):

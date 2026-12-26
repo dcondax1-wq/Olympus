@@ -1,0 +1,45 @@
+{
+ "kind": "simulated trades, recorded prices",
+ "rows": [
+  {
+   "file": "chain.jsonl",
+   "lines": 1,
+   "first": 1798326424,
+   "last": 1798326424,
+   "events": {
+    "start": 1
+   },
+   "wrong": [],
+   "saved_versions": 1,
+   "rewritten": 0,
+   "sold": 0,
+   "dead": 0,
+   "net": 0,
+   "still_open": 0,
+   "verdict": "holds"
+  },
+  {
+   "file": "live.jsonl",
+   "lines": 33,
+   "first": 1798326298,
+   "last": 1798326719,
+   "events": {
+    "start": 1,
+    "slot": 2,
+    "signal": 2,
+    "decide": 13,
+    "miss": 11,
+    "buy": 2,
+    "mark": 2
+   },
+   "wrong": [],
+   "saved_versions": 2,
+   "rewritten": 0,
+   "sold": 0,
+   "dead": 0,
+   "net": 0,
+   "still_open": 2,
+   "verdict": "holds"
+  }
+ ]
+}

@@ -1,9 +1,9 @@
 # Does anything make money in meme coins? What our attacks say
 
-**No. Nothing we tested makes money you could count on.** All 18 trading rules failed, and so did buying new coins blind.
-Fees alone hurt: $100 in and out 20 times in a small pool leaves $38, even if the price never moves.
-The best looking trick, buying every new Ethereum coin and selling after an hour, wins on paper only because of a few giants; the middle buyer has $43 left of $100.
-Everything here is paper: old prices and made-up $100 buys. No real money, no advice to buy.
+**Nothing we tested is proven to make money.** All 18 trading rules failed: their results cannot be told from luck, or they lose.
+**Fees alone:** a price that never moves turns $100 into about $38 after 20 round trips in a $10,000 pool, about $67 on Coinbase or Kraken, about $26 on a new pump.fun coin in a wallet app.
+**One plus is left on paper, not proven:** every new Ethereum coin, sold after an hour: average +14$ per $100, middle coin -70$, average could be -9 to +42. Much of it is one operator trading with himself (below).
+Everything here is paper: recorded prices and made-up $100 buys. Real results would be worse. Not a tip.
 
 House rules in plain words: `docs/memelab/RULES.md`. How the attacks work: `docs/memelab/RED_TEAM.md`. Numbers for the page: `guard.json`.
 
@@ -28,6 +28,7 @@ So a "survived" is wrong a few times in 100, and a thin real edge is thrown away
 ## The shared cost model against today's fee pages
 `rules.json` -> `cost_check` has the sources. The exchange fee was 0.60% a side, **too low**; since 18:00 on Dec 26 the shared model uses 0.90% (Coinbase US, trade press; its own page refused us; Kraken Pro 0.80%, official).
 A $100 round trip costs $1.99, not $1.39. New pump.fun coins cost 1.25% a side, 2.10% inside a wallet app, not the model's 1%. Network fees are set on the safe side.
+**Too kind for small Kraken coins:** the gap between buy and sell price was 1.1% to 5.2% on 7 small memes on Dec 26 about 18:25 New York (under 0.3% on most of the 32 we read); the model counts 0.2%.
 
 ## Six popular rules, written down before the run (tested, $100 a trade, 0.90% a side)
 Commit 6ffa16e8 holds the rules, the results came after. Exchange-listed memes only, a list of coins that got famous, so the truth is worse. After the run two attacks got stricter (whole patterns slid
@@ -59,54 +60,68 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
 - 14 of the best new Ethereum coins were checked for sales: in all 14 somebody did sell within the hour (4 to 369 sales). Their own sell taxes are not in the sums.
 
 ## The danger score of m-safe, attacked (recorded, brand-new coins of one evening)
-**After 30 minutes: killed.** 424 coins, 133 with an answer, 59 of them died. "Right pairs" = how often the coin that died had the higher danger than the one that lived; 50% is a coin toss.
+**After 60 minutes: killed.** 473 coins, 98 with an answer, 45 of them died. "Right pairs" = how often the coin that died had the higher danger than the one that lived; 50% is a coin toss.
 
 | question | answer | numbers |
 |---|---|---|
-| Every coin was alive at the look it was scored on | yes | 0 of 424 coins break it |
-| Better than a coin toss | no | 51% right pairs, range 37% to 68% |
-| Beats the pool size alone | no | score 46%, the fact alone 51% right pairs on 118 coins, range of the difference -30 to +24 points |
-| Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test) | no | score 46%, the fact alone 74% right pairs on 118 coins, range of the difference -48 to -4 points |
-| Still works inside one chain (else it only knows which chain is worse) | no | 54% right pairs when only coins of the same chain are compared |
-| Flagging as many coins by smallest pool would do worse | yes | flagged by score: 54% died against 35%; the 65 smallest pools: 42% against 60% |
-| Still better than a toss when every unread coin counts as dead | yes | 0 unread coins, 51% right pairs |
+| Every coin was alive at the look it was scored on | yes | 0 of 473 coins break it |
+| Better than a coin toss | no | 47% right pairs, range 36% to 60% |
+| Beats the pool size alone | no | score 40%, the fact alone 38% right pairs on 86 coins, range of the difference -20 to +25 points |
+| Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test) | no | score 40%, the fact alone 75% right pairs on 86 coins, range of the difference -51 to -17 points |
+| Still works inside one chain (else it only knows which chain is worse) | no | 50% right pairs when only coins of the same chain are compared |
+| Flagging as many coins by smallest pool would do worse | yes | flagged by score: 58% died against 38%; the 38 smallest pools: 39% against 62% |
+| Still better than a toss when every unread coin counts as dead | no | 0 unread coins, 47% right pairs |
 
 Checked in the raw answers too: every checker was asked within 7 seconds of the look that is scored, so nothing in the score was read after a coin died.
 
-## Buying every brand-new coin (recorded prices, simulated $100 each; dead ones in, the false pools out; births drawn by m-odds, the 'sold out their launch' rows from m-data's store)
-| chain, when | coins | average $ | middle $ | made money | best 5% out | answer |
-|---|---|---|---|---|---|---|
-| base, bought at 1 minute, sold after 1 hour | 247 | -60.07 | -100.00 | 6% | -91.35 | killed |
-| base, bought at 5 minutes, sold after 1 hour | 232 | -76.11 | -100.00 | 6% | -89.30 | killed |
-| base, bought at 5 minutes, sold after 1 day | 232 | -87.90 | -100.00 | 3% | -97.52 | killed |
-| base, bought at 5 minutes, sold after 7 days | 232 | -97.51 | -100.00 | 0% | -100.00 | killed |
-| ethereum, bought at 1 minute, sold after 1 hour | 163 | +42.56 | -100.00 | 26% | -37.87 | killed |
-| ethereum, bought at 5 minutes, sold after 1 hour | 139 | +33.15 | -57.04 | 32% | -18.77 | killed |
-| ethereum, bought at 5 minutes, sold after 1 day | 139 | -12.76 | -100.00 | 8% | -92.31 | killed |
-| ethereum, bought at 5 minutes, sold after 7 days | 139 | -47.52 | -100.00 | 1% | -98.73 | killed |
-| solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 hour | 49 | -39.44 | -93.67 | 12% | -65.52 | killed |
-| solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 day | 49 | -73.82 | -96.35 | 8% | -89.43 | killed |
+## Buying every brand-new coin (recorded prices, simulated $100 each; dead ones in, false pools out; births drawn by m-odds, "sold out their launch" rows from m-data's store)
+| chain, when | coins | average $ | middle $ | average could be (95%) | made money | best 5% out | answer |
+|---|---|---|---|---|---|---|---|
+| solana, bought at 1 minute, sold after 1 hour | 27 | -94.27 | -100.00 | -100 to -86 | 4% | -100.00 | loses |
+| solana, bought at 5 minutes, sold after 1 hour | 13 | -90.19 | -100.00 | -100 to -68 | 0% | -97.23 | loses |
+| solana, bought at 5 minutes, sold after 1 day | 13 | -89.66 | -100.00 | -100 to -66 | 0% | -97.10 | loses |
+| solana, bought at 5 minutes, sold after 7 days | 13 | -89.97 | -100.00 | -100 to -67 | 0% | -97.18 | loses |
+| base, bought at 1 minute, sold after 1 hour | 242 | -59.25 | -100.00 | -84 to -24 | 7% | -91.16 | loses |
+| base, bought at 5 minutes, sold after 1 hour | 228 | -75.70 | -100.00 | -87 to -61 | 7% | -89.10 | loses |
+| base, bought at 5 minutes, sold after 1 day | 228 | -87.68 | -100.00 | -96 to -77 | 3% | -97.47 | loses |
+| base, bought at 5 minutes, sold after 7 days | 228 | -97.46 | -100.00 | -100 to -95 | 0% | -100.00 | loses |
+| ethereum, bought at 1 minute, sold after 1 hour | 419 | +22.97 | -100.00 | -11 to +72 | 26% | -31.09 | not proven |
+| ethereum, bought at 5 minutes, sold after 1 hour | 344 | +14.23 | -70.23 | -9 to +42 | 33% | -22.11 | not proven |
+| ethereum, bought at 5 minutes, sold after 1 day | 344 | -52.37 | -100.00 | -85 to -8 | 5% | -97.05 | loses |
+| ethereum, bought at 5 minutes, sold after 7 days | 344 | -77.48 | -100.00 | -98 to -34 | 1% | -99.91 | loses |
+| ethereum, plain v2 and v3 pools only, bought at 1 minute, sold after 1 hour | 208 | +62.32 | -100.00 | +24 to +111 | 38% | +7.33 | not proven |
+| ethereum, plain v2 and v3 pools only, bought at 5 minutes, sold after 1 hour | 179 | +31.48 | -41.55 | +4 to +66 | 43% | -1.45 | not proven |
+| ethereum, plain v2 and v3 pools only, bought at 5 minutes, sold after 1 day | 179 | -56.80 | -100.00 | -98 to +19 | 3% | -99.64 | loses |
+| ethereum, plain v2 and v3 pools only, bought at 5 minutes, sold after 7 days | 179 | -61.69 | -100.00 | -100 to +22 | 1% | -99.98 | loses |
+| solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 hour | 49 | -39.44 | -93.67 | -69 to +3 | 12% | -65.52 | loses |
+| solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 day | 49 | -73.82 | -96.35 | -90 to -53 | 8% | -89.43 | loses |
 
-**The trap to know:** on Ethereum the average coin bought minutes after birth shows a big gain after one hour. Take out the best 1 in 20 and it is a loss; the middle coin loses more than half.
-After a day the average is gone too. The average is made by a few giants nobody can pick, and sell taxes and being traded ahead of are not even in it.
+### New Ethereum coins, sold after one hour: a plus on paper, NOT PROVEN, and most of it is a stage play
+- All pools, bought at 1 minute: average +23$, middle coin -100$, average could be -11 to +72 (419 coins, two samples, the second one drawn after its rules were written). At 5 minutes: average +14$, middle -70$, -9 to +42.
+- Only the plain v2 and v3 pools at 1 minute: average +62$, middle -100$, +24 to +111 (208 coins). This row got through all eight usual attacks, best 5% out included. So we opened the pools.
+- **What we found on the chain:** 76 programs behind 208 coins. Two coin programs make up 95 of the first 210 of these coins. In 3 of 3 opened pools of the one, the same 34 wallets make the same 59 trades with nearly the same amounts, the price goes
+  up 3 times, and a day later the pool is worth $0. In 4 of 4 opened pools of the other, exactly 50 wallets trade on the same beat, some of them the same wallets again. 26 of 27 coins of the first program "pay" about $300 for that reason.
+  Nobody from outside is seen selling there. What happens when one does, no price record can say.
+- With copies counted as one story, the 1-in-20 bad case is -1$. Without the scripted coins: the other 114 make +11.08 on average, middle -100.00.
+- The two programs were found after seeing the result, and only 7 pools were opened: strong reason for doubt, not a proof about every coin. **Not a tip.** After one day the average is a loss everywhere.
 
 ## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)
 **12 of 12 killed** at today's fee, 12 of 12 at the old 0.60% too, so the fee does not decide it.
 
-| rule | trades | average $ | middle $ | best 5% out | luck does as well | killed by |
+| rule | trades | average $ | middle $ | best 5% out | reached by luck | killed by |
 |---|---|---|---|---|---|---|
-| Momentum | 554 | +1.86 | -11.16 | -10.34 | 16.4% | costs doubled, best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
-| Breakout | 500 | +0.76 | -13.00 | -10.78 | 27.8% | costs doubled, best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled, some coins die |
-| Buy the crash | 316 | +2.62 | +1.18 | -1.48 | 2.4% | best 5% out, one week out, could be luck, weeks reshuffled |
+| Momentum | 553 | +1.90 | -11.14 | -10.33 | 16.2% | costs doubled, best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
+| Breakout | 500 | +0.85 | -13.00 | -10.69 | 26.6% | costs doubled, best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
+| Buy the crash | 316 | +2.80 | +1.18 | -1.29 | 2.3% | best 5% out, one week out, could be luck, weeks reshuffled |
 | Dip in an uptrend | 484 | +0.14 | +0.27 | -1.75 | 8.6% | costs doubled, best trade out, best 5% out, one day later, one coin out, one week out, one half loses, could be luck, weeks reshuffled, some coins die |
 | Volume burst | 825 | +0.65 | -4.50 | -4.23 | 2.7% | costs doubled, best 5% out, one coin out, one week out, could be luck, weeks reshuffled |
-| Weekend | 6895 | -1.79 | -2.49 | -3.35 | 38.6% | loses after costs (12 of 15) |
+| Weekend | 6885 | -1.78 | -2.49 | -3.35 | 38.2% | loses after costs (12 of 15) |
 | Bitcoin moves first | 1806 | -1.49 | -1.86 | -2.11 | 0.7% | loses after costs (12 of 15) |
-| Only in bitcoin sunshine | 1500 | +5.35 | -6.41 | -9.21 | 1.8% | best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
-| Weekly leaders | 254 | +3.43 | -10.15 | -8.97 | 5.2% | best 5% out, could be luck, weeks reshuffled |
+| Only in bitcoin sunshine | 1495 | +5.48 | -6.39 | -9.13 | 1.9% | best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
+| Weekly leaders | 254 | +3.47 | -10.00 | -8.93 | 5.2% | best 5% out, could be luck, weeks reshuffled |
 | Fresh listing | 76 | -0.26 | -17.81 | -18.41 | 18.4% | loses after costs (11 of 15) |
 | Breakout, stop and target | 808 | -1.02 | -16.69 | -2.54 | 22.6% | loses after costs (12 of 15) |
 | Breakout, trailing stop | 440 | +4.19 | -16.08 | -9.61 | 11.4% | best 5% out, could be luck, weeks reshuffled |
 
-No rule beats buying the same coins on random days by more than luck explains after 21 tries, and none survives its weeks being reshuffled or its best 5% taken out. At the old fee our averages match theirs to the cent.
+No rule can be told from luck after 21 tries (against buying the same coins on random days), and none survives its weeks being reshuffled or its best 5% taken out. Our averages match theirs to the cent. Results on small Kraken coins are too kind: the gap between buy and sell price there was $1 to $5 per $100, the model counts $0.20.
 Their engine was read line by line: it decides on closed bars and fills at the next open, no look-ahead found. The trades hold up (every price lies inside its bar); the edge does not.

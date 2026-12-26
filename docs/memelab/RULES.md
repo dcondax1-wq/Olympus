@@ -25,7 +25,9 @@ Paper only. Not tax advice. Read Dec 26, 2026. Every source with its date: `meme
 | Kraken Pro, smallest account | $98.21 | $91.36 | $69.68 | 1.8% |
 | Coinbase Advanced, smallest US account | $98.01 | $90.45 | $66.92 | 2.0% |
 
-20 round trips in the best pool still eat $37 of every $100. Trading less is the only sure saving.
+20 round trips leave about $38 of $100 **in a $10,000 pool**, about $67 to $70 on Coinbase or Kraken (about $2 a round trip), and about $26 on a brand-new pump.fun coin bought in a wallet app ($10,000 pool).
+**On thin exchange coins it is worse:** the gap between the buy and the sell price costs extra. Recorded on Kraken, Dec 26 about 18:25 New York: under $0.30 per $100 on most of 32 meme coins, but $1.10 to $5.20 on 7 small ones (and one with no real market at all). The table counts $0.20.
+ Trading less is the only sure saving.
 
 ## 3. The max-loss plan
 Write one number on your own phone: money you could lose **completely**. Then:
@@ -50,6 +52,7 @@ These shares are house rules, not a tested result. In a pool a stop order does n
 | free coins you never asked for | bait with a link (FBI alert, June 2025) |
 | a chat that added you | delete and block (US regulator CFTC) |
 | a coin's first day on an exchange | the price can be far off: SHIB cost 8 times more on Coinbase than elsewhere on Sep 10, 2021 |
+| the first hour is one smooth climb, many small buys, hardly a sale | one person with dozens of wallets can draw that. We opened 7 such coins: the same wallets again and again, all worth $0 a day later |
 | "guaranteed" | a scam (FTC) |
 
 Recorded: people reported **$11.37 billion** of crypto-related losses to the FBI for 2025, in 181,565 reports. That is reported cases, not your odds.
