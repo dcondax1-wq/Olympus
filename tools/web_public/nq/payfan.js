@@ -68,7 +68,7 @@ const when = (sess, d) => (sess ? [nice(d) + ' ', N('small', null, `(session ${M
 /** one card's node tree: the headline date first, then the chart, then a few plain numbers */
 export function cardNode(name, a, dates) {
   const ev = a.stage === 'eval', blow = num(a.blowup_pct);
-  const head = ev ? `Pass ${nice(a.pass_median_session_date)}, first payout ${nice(a.first_median_session_date) || 'later'}` : `First payout about ${nice(a.first_median_session_date) || 'later'}`;
+  const head = ev ? `Pass ${nice(a.pass_median_session_date)}, first payout ${nice(a.first_median_session_date) || 'later'}` : `First payout about ${nice(a.line_min_median_session_date) || 'later'}`;
   const rows = ev
     ? [['Chance to pass in 60 sessions', (a.p_pass_by_end ?? '-') + '%'], ['Pass, the typical day', when(a.pass_median_session, a.pass_median_session_date)],
        ['First payout, the typical day', when(a.first_median_session, a.first_median_session_date)], ['First payout, the middle half', a.first_p25_session_date ? nice(a.first_p25_session_date) + ' to ' + nice(a.first_p75_session_date) : '-'],
@@ -76,7 +76,7 @@ export function cardNode(name, a, dates) {
     : [['First payout line', usd(a.lines && a.lines.first_min) + ' of profit, typical day ' + nice(a.line_min_median_session_date)],
        ['Full ask ' + usd(a.lines && a.lines.first_max), 'typical day ' + nice(a.first_median_session_date)],
        ['Middle half of paths', a.first_p25_session_date ? nice(a.first_p25_session_date) + ' to ' + nice(a.first_p75_session_date) : '-'],
-       ['Chance of a payout in 60 sessions', (a.p_first_by_end ?? '-') + '%']];
+       ['Chance of a payout in 60 sessions', (a.p_line_min_by_end ?? a.p_first_by_end ?? '-') + '%']];
   rows.push(['Chance the account blows up', (blow === null ? '-' : blow) + '%']);
   return N('article', { class: 'pf-card', 'data-stage': a.stage == null ? '' : a.stage },
     N('div', { class: 'pf-row' }, N('h3', { class: 'pf-name' }, name), N('span', { class: `pf-badge ${blow > 10 ? 'bad' : blow > 3 ? 'warn' : 'ok'}` }, `blow-up ${blow === null ? '-' : blow}%`)),
@@ -94,6 +94,13 @@ export function cardsNodes(data) {
     ...Object.keys(data.accounts).map((k) => cardNode(k, data.accounts[k], d)),
     N('p', { class: 'pf-lab' }, `Fan = profit on the account plus payouts already taken. Built ${nice(String(data.built).slice(0, 10))}. Read only.`)];
 }
+/** 12-26: while the owner's pause runs (renaissance/trading_state.json) no fan: it runs the old sizes and the paused LIT, so it read far above the tested odds on Goals */
+export function heldUntil(ts, day) {
+  const p = ts && ts.pause; return p && /^\d{4}-\d\d-\d\d$/.test(p.until || '') && day >= p.from && day < p.until ? p.until : '';
+}
+export function heldNodes(until) {
+  return [N('h2', { class: 'pf-h' }, 'Payout fan'), N('p', { class: 'pf-lab' }, `On hold until ${nice(until)}: trading is off (your call), so there is no date to show. `, N('a', { href: '../business/goals.html' }, 'The tested odds are on Goals'))];
+}
 export function cards(data) { return html(cardsNodes(data)); }
 export async function mount(doc = document, fetcher = fetch) {
   const host = doc.getElementById('roiCard') || doc.getElementById('biz');
@@ -101,6 +108,9 @@ export async function mount(doc = document, fetcher = fetch) {
   const sec = doc.createElement('section');
   sec.id = 'payfan'; sec.className = 'pf'; sec.setAttribute('aria-label', 'Payout fan chart per account');
   host.parentNode.insertBefore(sec, host);
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  let held = ''; try { const h = await fetcher('../renaissance/trading_state.json', { cache: 'no-cache' }); held = heldUntil(h.ok ? await h.json() : null, day); } catch (_) { /* no file: no pause known */ }
+  if (held) { sec.appendChild(dom(doc, heldNodes(held))); return true; }
   try { const r = await fetcher('payfan.json', { cache: 'no-cache' }); const nodes = cardsNodes(await r.json()); sec.textContent = ''; sec.appendChild(dom(doc, nodes)); if (!nodes.length) sec.hidden = true; } catch (e) { sec.hidden = true; }
   return true;
 }
