@@ -1,26 +1,61 @@
 {
  "lane": "k-bias",
- "done": false,
- "summary": "Kalshi 'will X say Y' bets: 20,689 past words read; the word's own past tells a lot. Whether the price already knows it is being tested now.",
+ "done": true,
+ "summary": "No Kalshi price pattern worth a bet: 29 were tested on 'will X say Y', film scores and tech questions, none passed, and the one near miss lost money on 65 other films.",
  "items": [
   {
-   "t": "Why the old study saw no 'say' bets: it looked 24 h before Kalshi's paper end date, two weeks after the speech, when every one of those markets was already closed. The new clock starts at the open.",
+   "t": "Why the old study saw no 'say' bets: it looked 24 h before Kalshi's paper end date, two weeks after the speech, when those markets were already closed. The new clock starts at the open.",
    "k": "found",
    "p": "research/kalshi26/k-bias/PREREG.md"
   },
   {
-   "t": "20,689 listed words in 941 speeches and broadcasts: only 43% were really said",
+   "t": "20,689 listed words in 941 speeches and broadcasts: about 43% were really said",
    "k": "result",
    "p": "research/kalshi26/k-bias/words.json"
   },
   {
-   "t": "A word said in under 1 of 5 earlier events was said 15% of the time next time (n 2,615); one said in over 4 of 5 came again 79% (n 1,327)",
+   "t": "A word said in under 1 of 5 earlier events came up 15% of the time (n 2,615); one said in over 4 of 5 came up 79% (n 1,327)",
    "k": "result",
    "p": "research/kalshi26/k-bias/words.json"
+  },
+  {
+   "t": "Buying NO on every 'say' word: +6.0c a contract on older events (n 204), -1.8c on newer ones (n 568). No edge.",
+   "k": "test",
+   "p": "research/kalshi26/k-bias/REPORT.md"
+  },
+  {
+   "t": "Best cell (NO on talk-show and news words): +15.2c older, -4.1c newer. It was luck.",
+   "k": "test",
+   "p": "research/kalshi26/k-bias/bets.json"
+  },
+  {
+   "t": "Betting on a word's own past at the real price: +11.0c older (n 46), +3.5c newer (n 78), range -20% to +35%. Not proven.",
+   "k": "test",
+   "p": "research/kalshi26/k-bias/REPORT.md"
+  },
+  {
+   "t": "Film review scores, NO side, looked good twice; on 64 older films it made -1.7c a contract (n 124). Dropped.",
+   "k": "test",
+   "p": "research/kalshi26/k-bias/third.json"
+  },
+  {
+   "t": "In the first hour after a 'say' market opens the gap between buy and sell price is often 30c or more: never buy then",
+   "k": "found",
+   "p": "research/kalshi26/k-bias/PREREG.md"
+  },
+  {
+   "t": "Watcher 'Said it before': lists words whose past and price differ by 10c or more. It only watches, it can never size a bet.",
+   "k": "new",
+   "p": "kalshilab/strategies/bias_say.py"
   }
  ],
- "wire": [],
+ "wire": [
+  "kalshilab/strategies/bias_say.py loads by itself; research/kalshilab/strategies.json has no page text for id bias_say yet (captain: add it, or drop the file if no watcher is wanted)"
+ ],
  "left": [
-  "price test still running"
+  "Older 'say' prices are a random sample of 250 markets, not all",
+  "Politics, elections, companies and science: too few priced markets to judge",
+  "How many contracts were on offer was not measured",
+  "The word snapshot (words.json) must be refreshed by hand with words.py"
  ]
 }

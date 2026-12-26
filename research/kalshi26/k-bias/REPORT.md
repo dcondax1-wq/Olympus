@@ -24,6 +24,16 @@ Written by `report.py`, 2026-12-26T23:32Z. Paper study. Rules set first in `PRER
 | say: all four, 4 PM NY on the day in its name, buy NO, all prices | +3.9c (+7% per $1, -10% to +23%), n 71, 44 events, t 0.8 | -0.4c (-1% per $1, -22% to +16%), n 208, 15 events, t -0.07 | luck range |
 | say: all four, 8 AM NY on the day in its name, buy NO, all prices | +3.9c (+7% per $1, -11% to +23%), n 63, 43 events, t 0.74 | -0.4c (-1% per $1, -23% to +23%), n 209, 14 events, t -0.05 | luck range |
 
+## The one near miss, read a third time
+Film review scores (KXRT): buy NO in the first hour with a real book. It was noticed after both parts were read, so only new data counts: older films, none seen before.
+
+| Side | Older films (closed before Nov 5) |
+|---|---|
+| NO | -1.7c (-4% per $1, -22% to +15%), n 124, 64 events, t -0.38 |
+| YES | -3.8c (-6% per $1, -22% to +8%), n 123, 64 events, t -0.79 |
+
+It does not hold: the range includes a loss. Dropped.
+
 ## The word's own record
 20,689 listed words in 941 speeches and broadcasts (results only, no prices needed).
 
