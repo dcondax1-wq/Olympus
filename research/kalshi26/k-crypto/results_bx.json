@@ -1,0 +1,1375 @@
+{
+ "rows": [
+  {
+   "name": "NO long shot BTC 1 (D = older days)",
+   "disc": {
+    "n": 6,
+    "days": 5,
+    "won": 1.0,
+    "paid": 0.9689,
+    "cents": 3.11,
+    "roi": 0.0321,
+    "lo": 0.019,
+    "hi": 0.0464,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 44,
+    "days": 35,
+    "won": 0.9773,
+    "paid": 0.9567,
+    "cents": 2.05,
+    "roi": 0.0215,
+    "lo": -0.0296,
+    "hi": 0.0495,
+    "p_le0": 0.2092,
+    "worst_streak": 1
+   },
+   "all": {
+    "n": 50,
+    "days": 40,
+    "won": 0.98,
+    "paid": 0.9582,
+    "cents": 2.18,
+    "roi": 0.0228,
+    "lo": -0.0226,
+    "hi": 0.0474,
+    "p_le0": 0.1348,
+    "worst_streak": 1
+   },
+   "yes_hits": 1,
+   "yes_expected_at_mid": 2.5,
+   "median_hour_volume": 21246.485
+  },
+  {
+   "name": "NO long shot BTC 12 (D = older days)",
+   "disc": {
+    "n": 24,
+    "days": 11,
+    "won": 1.0,
+    "paid": 0.9513,
+    "cents": 4.87,
+    "roi": 0.0512,
+    "lo": 0.0431,
+    "hi": 0.0577,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 140,
+    "days": 31,
+    "won": 0.9571,
+    "paid": 0.9518,
+    "cents": 0.53,
+    "roi": 0.0056,
+    "lo": -0.0644,
+    "hi": 0.0516,
+    "p_le0": 0.3367,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 164,
+    "days": 42,
+    "won": 0.9634,
+    "paid": 0.9518,
+    "cents": 1.16,
+    "roi": 0.0122,
+    "lo": -0.0443,
+    "hi": 0.0517,
+    "p_le0": 0.3142,
+    "worst_streak": 3
+   },
+   "yes_hits": 6,
+   "yes_expected_at_mid": 9.4,
+   "median_hour_volume": 661.9649999999999
+  },
+  {
+   "name": "NO long shot BTC 20 (D = older days)",
+   "disc": {
+    "n": 34,
+    "days": 15,
+    "won": 1.0,
+    "paid": 0.9558,
+    "cents": 4.42,
+    "roi": 0.0463,
+    "lo": 0.0394,
+    "hi": 0.0538,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 189,
+    "days": 38,
+    "won": 0.9735,
+    "paid": 0.9458,
+    "cents": 2.77,
+    "roi": 0.0293,
+    "lo": -0.0178,
+    "hi": 0.0569,
+    "p_le0": 0.0838,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 223,
+    "days": 53,
+    "won": 0.9776,
+    "paid": 0.9473,
+    "cents": 3.02,
+    "roi": 0.0319,
+    "lo": -0.0051,
+    "hi": 0.0547,
+    "p_le0": 0.0395,
+    "worst_streak": 3
+   },
+   "yes_hits": 5,
+   "yes_expected_at_mid": 13.8,
+   "median_hour_volume": 1005.0
+  },
+  {
+   "name": "NO long shot BTC 3 (D = older days)",
+   "disc": {
+    "n": 17,
+    "days": 11,
+    "won": 1.0,
+    "paid": 0.955,
+    "cents": 4.5,
+    "roi": 0.0472,
+    "lo": 0.04,
+    "hi": 0.0538,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 95,
+    "days": 37,
+    "won": 0.9789,
+    "paid": 0.9549,
+    "cents": 2.41,
+    "roi": 0.0252,
+    "lo": -0.0263,
+    "hi": 0.0495,
+    "p_le0": 0.119,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 112,
+    "days": 48,
+    "won": 0.9821,
+    "paid": 0.9549,
+    "cents": 2.72,
+    "roi": 0.0285,
+    "lo": -0.0152,
+    "hi": 0.0493,
+    "p_le0": 0.0745,
+    "worst_streak": 2
+   },
+   "yes_hits": 2,
+   "yes_expected_at_mid": 6.0,
+   "median_hour_volume": 7789.75
+  },
+  {
+   "name": "NO long shot BTC 6 (D = older days)",
+   "disc": {
+    "n": 26,
+    "days": 12,
+    "won": 1.0,
+    "paid": 0.9562,
+    "cents": 4.38,
+    "roi": 0.0458,
+    "lo": 0.038,
+    "hi": 0.0542,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 135,
+    "days": 35,
+    "won": 0.963,
+    "paid": 0.9529,
+    "cents": 1.01,
+    "roi": 0.0106,
+    "lo": -0.0555,
+    "hi": 0.0507,
+    "p_le0": 0.3132,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 161,
+    "days": 47,
+    "won": 0.9689,
+    "paid": 0.9534,
+    "cents": 1.55,
+    "roi": 0.0163,
+    "lo": -0.0366,
+    "hi": 0.0501,
+    "p_le0": 0.2135,
+    "worst_streak": 3
+   },
+   "yes_hits": 5,
+   "yes_expected_at_mid": 8.9,
+   "median_hour_volume": 4966.15
+  },
+  {
+   "name": "NO long shot ETH 1 (D = older days)",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 4,
+    "days": 4,
+    "won": 0.75,
+    "paid": 0.9369,
+    "cents": -18.69,
+    "roi": -0.1995,
+    "lo": -0.7263,
+    "hi": 0.0754,
+    "p_le0": 0.6825,
+    "worst_streak": 1
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.75,
+    "paid": 0.9369,
+    "cents": -18.69,
+    "roi": -0.1995,
+    "lo": -0.7263,
+    "hi": 0.0754,
+    "p_le0": 0.6825,
+    "worst_streak": 1
+   },
+   "yes_hits": 1,
+   "yes_expected_at_mid": 0.3,
+   "median_hour_volume": 4128.13
+  },
+  {
+   "name": "NO long shot ETH 12 (D = older days)",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 7,
+    "days": 6,
+    "won": 1.0,
+    "paid": 0.9614,
+    "cents": 3.86,
+    "roi": 0.0402,
+    "lo": 0.0312,
+    "hi": 0.0541,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 7,
+    "days": 6,
+    "won": 1.0,
+    "paid": 0.9614,
+    "cents": 3.86,
+    "roi": 0.0402,
+    "lo": 0.0312,
+    "hi": 0.0541,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "yes_hits": 0,
+   "yes_expected_at_mid": 0.3,
+   "median_hour_volume": 390.52
+  },
+  {
+   "name": "NO long shot ETH 20 (D = older days)",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 17,
+    "days": 9,
+    "won": 1.0,
+    "paid": 0.9511,
+    "cents": 4.89,
+    "roi": 0.0514,
+    "lo": 0.0412,
+    "hi": 0.0623,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 17,
+    "days": 9,
+    "won": 1.0,
+    "paid": 0.9511,
+    "cents": 4.89,
+    "roi": 0.0514,
+    "lo": 0.0412,
+    "hi": 0.0623,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "yes_hits": 0,
+   "yes_expected_at_mid": 1.0,
+   "median_hour_volume": 25.0
+  },
+  {
+   "name": "NO long shot ETH 3 (D = older days)",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 4,
+    "days": 4,
+    "won": 1.0,
+    "paid": 0.9533,
+    "cents": 4.67,
+    "roi": 0.0489,
+    "lo": 0.0263,
+    "hi": 0.0727,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 1.0,
+    "paid": 0.9533,
+    "cents": 4.67,
+    "roi": 0.0489,
+    "lo": 0.0263,
+    "hi": 0.0727,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "yes_hits": 0,
+   "yes_expected_at_mid": 0.2,
+   "median_hour_volume": 2220.355
+  },
+  {
+   "name": "NO long shot ETH 6 (D = older days)",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 9,
+    "days": 9,
+    "won": 1.0,
+    "paid": 0.9512,
+    "cents": 4.88,
+    "roi": 0.0513,
+    "lo": 0.0331,
+    "hi": 0.0713,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 9,
+    "days": 9,
+    "won": 1.0,
+    "paid": 0.9512,
+    "cents": 4.88,
+    "roi": 0.0513,
+    "lo": 0.0331,
+    "hi": 0.0713,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "yes_hits": 0,
+   "yes_expected_at_mid": 0.5,
+   "median_hour_volume": 1005.02
+  },
+  {
+   "name": "NO long shot 1 (D = older days)",
+   "disc": {
+    "n": 6,
+    "days": 5,
+    "won": 1.0,
+    "paid": 0.9689,
+    "cents": 3.11,
+    "roi": 0.0321,
+    "lo": 0.019,
+    "hi": 0.0464,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 48,
+    "days": 36,
+    "won": 0.9583,
+    "paid": 0.9551,
+    "cents": 0.33,
+    "roi": 0.0034,
+    "lo": -0.0809,
+    "hi": 0.0501,
+    "p_le0": 0.3255,
+    "worst_streak": 1
+   },
+   "all": {
+    "n": 54,
+    "days": 41,
+    "won": 0.963,
+    "paid": 0.9566,
+    "cents": 0.63,
+    "roi": 0.0066,
+    "lo": -0.0688,
+    "hi": 0.0481,
+    "p_le0": 0.283,
+    "worst_streak": 1
+   },
+   "yes_hits": 2,
+   "yes_expected_at_mid": 2.8,
+   "median_hour_volume": 20452.18
+  },
+  {
+   "name": "NO long shot 12 (D = older days)",
+   "disc": {
+    "n": 24,
+    "days": 11,
+    "won": 1.0,
+    "paid": 0.9513,
+    "cents": 4.87,
+    "roi": 0.0512,
+    "lo": 0.0431,
+    "hi": 0.0577,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 147,
+    "days": 33,
+    "won": 0.9592,
+    "paid": 0.9523,
+    "cents": 0.69,
+    "roi": 0.0072,
+    "lo": -0.0564,
+    "hi": 0.051,
+    "p_le0": 0.3227,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 171,
+    "days": 44,
+    "won": 0.9649,
+    "paid": 0.9522,
+    "cents": 1.28,
+    "roi": 0.0134,
+    "lo": -0.041,
+    "hi": 0.0512,
+    "p_le0": 0.3058,
+    "worst_streak": 3
+   },
+   "yes_hits": 6,
+   "yes_expected_at_mid": 9.7,
+   "median_hour_volume": 660.25
+  },
+  {
+   "name": "NO long shot 20 (D = older days)",
+   "disc": {
+    "n": 34,
+    "days": 15,
+    "won": 1.0,
+    "paid": 0.9558,
+    "cents": 4.42,
+    "roi": 0.0463,
+    "lo": 0.0394,
+    "hi": 0.0538,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 206,
+    "days": 38,
+    "won": 0.9757,
+    "paid": 0.9463,
+    "cents": 2.95,
+    "roi": 0.0311,
+    "lo": -0.012,
+    "hi": 0.0564,
+    "p_le0": 0.059,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 240,
+    "days": 53,
+    "won": 0.9792,
+    "paid": 0.9476,
+    "cents": 3.16,
+    "roi": 0.0333,
+    "lo": -0.0011,
+    "hi": 0.0545,
+    "p_le0": 0.0293,
+    "worst_streak": 3
+   },
+   "yes_hits": 5,
+   "yes_expected_at_mid": 14.8,
+   "median_hour_volume": 908.06
+  },
+  {
+   "name": "NO long shot 3 (D = older days)",
+   "disc": {
+    "n": 17,
+    "days": 11,
+    "won": 1.0,
+    "paid": 0.955,
+    "cents": 4.5,
+    "roi": 0.0472,
+    "lo": 0.04,
+    "hi": 0.0538,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 99,
+    "days": 37,
+    "won": 0.9798,
+    "paid": 0.9548,
+    "cents": 2.5,
+    "roi": 0.0261,
+    "lo": -0.0232,
+    "hi": 0.0494,
+    "p_le0": 0.0983,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 116,
+    "days": 48,
+    "won": 0.9828,
+    "paid": 0.9548,
+    "cents": 2.79,
+    "roi": 0.0292,
+    "lo": -0.013,
+    "hi": 0.0492,
+    "p_le0": 0.0732,
+    "worst_streak": 2
+   },
+   "yes_hits": 2,
+   "yes_expected_at_mid": 6.2,
+   "median_hour_volume": 7546.48
+  },
+  {
+   "name": "NO long shot 6 (D = older days)",
+   "disc": {
+    "n": 26,
+    "days": 12,
+    "won": 1.0,
+    "paid": 0.9562,
+    "cents": 4.38,
+    "roi": 0.0458,
+    "lo": 0.038,
+    "hi": 0.0542,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 144,
+    "days": 37,
+    "won": 0.9653,
+    "paid": 0.9528,
+    "cents": 1.25,
+    "roi": 0.0131,
+    "lo": -0.0476,
+    "hi": 0.0508,
+    "p_le0": 0.2802,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 170,
+    "days": 49,
+    "won": 0.9706,
+    "paid": 0.9533,
+    "cents": 1.73,
+    "roi": 0.0181,
+    "lo": -0.0305,
+    "hi": 0.0502,
+    "p_le0": 0.1963,
+    "worst_streak": 3
+   },
+   "yes_hits": 5,
+   "yes_expected_at_mid": 9.4,
+   "median_hour_volume": 4454.875
+  },
+  {
+   "name": "YES long shot (mirror) 1 (D = older days)",
+   "disc": {
+    "n": 6,
+    "days": 5,
+    "won": 0.0,
+    "paid": 0.0462,
+    "cents": -4.62,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "check": {
+    "n": 48,
+    "days": 36,
+    "won": 0.0417,
+    "paid": 0.0624,
+    "cents": -2.07,
+    "roi": -0.3324,
+    "lo": -1.0,
+    "hi": 0.9477,
+    "p_le0": 0.7345,
+    "worst_streak": 23
+   },
+   "all": {
+    "n": 54,
+    "days": 41,
+    "won": 0.037,
+    "paid": 0.0606,
+    "cents": -2.36,
+    "roi": -0.389,
+    "lo": -1.0,
+    "hi": 0.7926,
+    "p_le0": 0.7298,
+    "worst_streak": 28
+   }
+  },
+  {
+   "name": "YES long shot (mirror) 12 (D = older days)",
+   "disc": {
+    "n": 24,
+    "days": 11,
+    "won": 0.0,
+    "paid": 0.0675,
+    "cents": -6.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 24
+   },
+   "check": {
+    "n": 147,
+    "days": 33,
+    "won": 0.0408,
+    "paid": 0.0663,
+    "cents": -2.54,
+    "roi": -0.3839,
+    "lo": -1.0,
+    "hi": 0.5238,
+    "p_le0": 0.847,
+    "worst_streak": 110
+   },
+   "all": {
+    "n": 171,
+    "days": 44,
+    "won": 0.0351,
+    "paid": 0.0664,
+    "cents": -3.13,
+    "roi": -0.4717,
+    "lo": -1.0,
+    "hi": 0.3052,
+    "p_le0": 0.8852,
+    "worst_streak": 110
+   }
+  },
+  {
+   "name": "YES long shot (mirror) 20 (D = older days)",
+   "disc": {
+    "n": 34,
+    "days": 15,
+    "won": 0.0,
+    "paid": 0.0624,
+    "cents": -6.24,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 34
+   },
+   "check": {
+    "n": 206,
+    "days": 38,
+    "won": 0.0243,
+    "paid": 0.0732,
+    "cents": -4.89,
+    "roi": -0.6684,
+    "lo": -1.0,
+    "hi": -0.1085,
+    "p_le0": 0.9892,
+    "worst_streak": 135
+   },
+   "all": {
+    "n": 240,
+    "days": 53,
+    "won": 0.0208,
+    "paid": 0.0717,
+    "cents": -5.08,
+    "roi": -0.7093,
+    "lo": -1.0,
+    "hi": -0.2542,
+    "p_le0": 0.9965,
+    "worst_streak": 169
+   }
+  },
+  {
+   "name": "YES long shot (mirror) 3 (D = older days)",
+   "disc": {
+    "n": 17,
+    "days": 11,
+    "won": 0.0,
+    "paid": 0.0627,
+    "cents": -6.27,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 17
+   },
+   "check": {
+    "n": 99,
+    "days": 37,
+    "won": 0.0202,
+    "paid": 0.0624,
+    "cents": -4.22,
+    "roi": -0.6765,
+    "lo": -1.0,
+    "hi": 0.0802,
+    "p_le0": 0.9575,
+    "worst_streak": 92
+   },
+   "all": {
+    "n": 116,
+    "days": 48,
+    "won": 0.0172,
+    "paid": 0.0625,
+    "cents": -4.52,
+    "roi": -0.724,
+    "lo": -1.0,
+    "hi": -0.0801,
+    "p_le0": 0.9792,
+    "worst_streak": 109
+   }
+  },
+  {
+   "name": "YES long shot (mirror) 6 (D = older days)",
+   "disc": {
+    "n": 26,
+    "days": 12,
+    "won": 0.0,
+    "paid": 0.0623,
+    "cents": -6.23,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 26
+   },
+   "check": {
+    "n": 144,
+    "days": 37,
+    "won": 0.0347,
+    "paid": 0.0653,
+    "cents": -3.05,
+    "roi": -0.468,
+    "lo": -1.0,
+    "hi": 0.4116,
+    "p_le0": 0.878,
+    "worst_streak": 84
+   },
+   "all": {
+    "n": 170,
+    "days": 49,
+    "won": 0.0294,
+    "paid": 0.0648,
+    "cents": -3.54,
+    "roi": -0.5462,
+    "lo": -1.0,
+    "hi": 0.1691,
+    "p_le0": 0.944,
+    "worst_streak": 84
+   }
+  },
+  {
+   "name": "both tails 1 (D = older days)",
+   "disc": {
+    "n": 11,
+    "days": 8,
+    "won": 0.9091,
+    "paid": 0.9516,
+    "cents": -4.25,
+    "roi": -0.0447,
+    "lo": -0.2937,
+    "hi": 0.0588,
+    "p_le0": 0.6495,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 110,
+    "days": 39,
+    "won": 0.9545,
+    "paid": 0.9579,
+    "cents": -0.34,
+    "roi": -0.0035,
+    "lo": -0.0526,
+    "hi": 0.0359,
+    "p_le0": 0.5262,
+    "worst_streak": 1
+   },
+   "all": {
+    "n": 121,
+    "days": 47,
+    "won": 0.9504,
+    "paid": 0.9573,
+    "cents": -0.69,
+    "roi": -0.0072,
+    "lo": -0.0546,
+    "hi": 0.0323,
+    "p_le0": 0.5855,
+    "worst_streak": 1
+   }
+  },
+  {
+   "name": "both tails 12 (D = older days)",
+   "disc": {
+    "n": 51,
+    "days": 14,
+    "won": 0.8824,
+    "paid": 0.9542,
+    "cents": -7.19,
+    "roi": -0.0753,
+    "lo": -0.2522,
+    "hi": 0.0476,
+    "p_le0": 0.8528,
+    "worst_streak": 2
+   },
+   "check": {
+    "n": 311,
+    "days": 37,
+    "won": 0.9614,
+    "paid": 0.9513,
+    "cents": 1.01,
+    "roi": 0.0106,
+    "lo": -0.0291,
+    "hi": 0.0438,
+    "p_le0": 0.2848,
+    "worst_streak": 4
+   },
+   "all": {
+    "n": 362,
+    "days": 51,
+    "won": 0.9503,
+    "paid": 0.9517,
+    "cents": -0.15,
+    "roi": -0.0015,
+    "lo": -0.0418,
+    "hi": 0.0327,
+    "p_le0": 0.5152,
+    "worst_streak": 4
+   }
+  },
+  {
+   "name": "both tails 20 (D = older days)",
+   "disc": {
+    "n": 76,
+    "days": 16,
+    "won": 0.8289,
+    "paid": 0.9558,
+    "cents": -12.68,
+    "roi": -0.1327,
+    "lo": -0.2665,
+    "hi": -0.0164,
+    "p_le0": 0.987,
+    "worst_streak": 4
+   },
+   "check": {
+    "n": 398,
+    "days": 41,
+    "won": 0.9623,
+    "paid": 0.9467,
+    "cents": 1.56,
+    "roi": 0.0164,
+    "lo": -0.0312,
+    "hi": 0.0491,
+    "p_le0": 0.1978,
+    "worst_streak": 7
+   },
+   "all": {
+    "n": 474,
+    "days": 57,
+    "won": 0.9409,
+    "paid": 0.9482,
+    "cents": -0.73,
+    "roi": -0.0077,
+    "lo": -0.0555,
+    "hi": 0.0295,
+    "p_le0": 0.6262,
+    "worst_streak": 7
+   }
+  },
+  {
+   "name": "both tails 3 (D = older days)",
+   "disc": {
+    "n": 31,
+    "days": 11,
+    "won": 0.9355,
+    "paid": 0.9536,
+    "cents": -1.81,
+    "roi": -0.019,
+    "lo": -0.1105,
+    "hi": 0.05,
+    "p_le0": 0.6242,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 212,
+    "days": 40,
+    "won": 0.9623,
+    "paid": 0.954,
+    "cents": 0.82,
+    "roi": 0.0086,
+    "lo": -0.0343,
+    "hi": 0.0433,
+    "p_le0": 0.315,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 243,
+    "days": 51,
+    "won": 0.9588,
+    "paid": 0.954,
+    "cents": 0.49,
+    "roi": 0.0051,
+    "lo": -0.0333,
+    "hi": 0.0367,
+    "p_le0": 0.365,
+    "worst_streak": 3
+   }
+  },
+  {
+   "name": "both tails 6 (D = older days)",
+   "disc": {
+    "n": 50,
+    "days": 14,
+    "won": 0.98,
+    "paid": 0.9565,
+    "cents": 2.35,
+    "roi": 0.0246,
+    "lo": -0.0256,
+    "hi": 0.05,
+    "p_le0": 0.134,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 321,
+    "days": 41,
+    "won": 0.9751,
+    "paid": 0.9541,
+    "cents": 2.1,
+    "roi": 0.022,
+    "lo": -0.0069,
+    "hi": 0.044,
+    "p_le0": 0.0615,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 371,
+    "days": 55,
+    "won": 0.9757,
+    "paid": 0.9544,
+    "cents": 2.13,
+    "roi": 0.0224,
+    "lo": -0.0037,
+    "hi": 0.0424,
+    "p_le0": 0.0365,
+    "worst_streak": 3
+   }
+  },
+  {
+   "name": "favourite 1 (D = older days)",
+   "disc": {
+    "n": 10,
+    "days": 8,
+    "won": 0.8,
+    "paid": 0.8988,
+    "cents": -9.88,
+    "roi": -0.1099,
+    "lo": -0.4454,
+    "hi": 0.115,
+    "p_le0": 0.736,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 64,
+    "days": 36,
+    "won": 0.9219,
+    "paid": 0.9145,
+    "cents": 0.73,
+    "roi": 0.008,
+    "lo": -0.0843,
+    "hi": 0.0807,
+    "p_le0": 0.3957,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 74,
+    "days": 44,
+    "won": 0.9054,
+    "paid": 0.9124,
+    "cents": -0.7,
+    "roi": -0.0077,
+    "lo": -0.0887,
+    "hi": 0.0648,
+    "p_le0": 0.5435,
+    "worst_streak": 2
+   }
+  },
+  {
+   "name": "favourite 12 (D = older days)",
+   "disc": {
+    "n": 33,
+    "days": 12,
+    "won": 0.8788,
+    "paid": 0.9163,
+    "cents": -3.75,
+    "roi": -0.0409,
+    "lo": -0.2298,
+    "hi": 0.0895,
+    "p_le0": 0.695,
+    "worst_streak": 2
+   },
+   "check": {
+    "n": 222,
+    "days": 35,
+    "won": 0.9324,
+    "paid": 0.9157,
+    "cents": 1.68,
+    "roi": 0.0183,
+    "lo": -0.0473,
+    "hi": 0.0743,
+    "p_le0": 0.277,
+    "worst_streak": 4
+   },
+   "all": {
+    "n": 255,
+    "days": 47,
+    "won": 0.9255,
+    "paid": 0.9158,
+    "cents": 0.97,
+    "roi": 0.0106,
+    "lo": -0.054,
+    "hi": 0.0642,
+    "p_le0": 0.3302,
+    "worst_streak": 4
+   }
+  },
+  {
+   "name": "favourite 20 (D = older days)",
+   "disc": {
+    "n": 45,
+    "days": 12,
+    "won": 0.8222,
+    "paid": 0.918,
+    "cents": -9.58,
+    "roi": -0.1044,
+    "lo": -0.2672,
+    "hi": 0.0297,
+    "p_le0": 0.935,
+    "worst_streak": 2
+   },
+   "check": {
+    "n": 328,
+    "days": 41,
+    "won": 0.9421,
+    "paid": 0.9135,
+    "cents": 2.85,
+    "roi": 0.0312,
+    "lo": -0.0153,
+    "hi": 0.0688,
+    "p_le0": 0.081,
+    "worst_streak": 4
+   },
+   "all": {
+    "n": 373,
+    "days": 53,
+    "won": 0.9276,
+    "paid": 0.9141,
+    "cents": 1.35,
+    "roi": 0.0148,
+    "lo": -0.0328,
+    "hi": 0.0542,
+    "p_le0": 0.2555,
+    "worst_streak": 4
+   }
+  },
+  {
+   "name": "favourite 3 (D = older days)",
+   "disc": {
+    "n": 18,
+    "days": 11,
+    "won": 0.8333,
+    "paid": 0.9136,
+    "cents": -8.03,
+    "roi": -0.0879,
+    "lo": -0.2894,
+    "hi": 0.083,
+    "p_le0": 0.85,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 132,
+    "days": 40,
+    "won": 0.947,
+    "paid": 0.9166,
+    "cents": 3.04,
+    "roi": 0.0332,
+    "lo": -0.023,
+    "hi": 0.0823,
+    "p_le0": 0.1283,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 150,
+    "days": 51,
+    "won": 0.9333,
+    "paid": 0.9162,
+    "cents": 1.71,
+    "roi": 0.0187,
+    "lo": -0.0379,
+    "hi": 0.067,
+    "p_le0": 0.2397,
+    "worst_streak": 2
+   }
+  },
+  {
+   "name": "favourite 6 (D = older days)",
+   "disc": {
+    "n": 26,
+    "days": 11,
+    "won": 0.9231,
+    "paid": 0.9168,
+    "cents": 0.63,
+    "roi": 0.0068,
+    "lo": -0.1049,
+    "hi": 0.0895,
+    "p_le0": 0.3987,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 188,
+    "days": 41,
+    "won": 0.9415,
+    "paid": 0.9181,
+    "cents": 2.34,
+    "roi": 0.0254,
+    "lo": -0.0297,
+    "hi": 0.0725,
+    "p_le0": 0.1695,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 214,
+    "days": 52,
+    "won": 0.9393,
+    "paid": 0.918,
+    "cents": 2.13,
+    "roi": 0.0232,
+    "lo": -0.0283,
+    "hi": 0.067,
+    "p_le0": 0.1722,
+    "worst_streak": 3
+   }
+  },
+  {
+   "name": "same rule, strikes BELOW (buy YES) 1 (D = older days)",
+   "disc": {
+    "n": 5,
+    "days": 5,
+    "won": 0.8,
+    "paid": 0.9308,
+    "cents": -13.08,
+    "roi": -0.1405,
+    "lo": -0.5703,
+    "hi": 0.0942,
+    "p_le0": 0.6713,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 62,
+    "days": 35,
+    "won": 0.9516,
+    "paid": 0.9601,
+    "cents": -0.85,
+    "roi": -0.0089,
+    "lo": -0.0691,
+    "hi": 0.0415,
+    "p_le0": 0.5775,
+    "worst_streak": 1
+   },
+   "all": {
+    "n": 67,
+    "days": 40,
+    "won": 0.9403,
+    "paid": 0.9579,
+    "cents": -1.76,
+    "roi": -0.0184,
+    "lo": -0.0802,
+    "hi": 0.031,
+    "p_le0": 0.7278,
+    "worst_streak": 1
+   }
+  },
+  {
+   "name": "same rule, strikes BELOW (buy YES) 12 (D = older days)",
+   "disc": {
+    "n": 27,
+    "days": 13,
+    "won": 0.7778,
+    "paid": 0.9568,
+    "cents": -17.9,
+    "roi": -0.1871,
+    "lo": -0.4777,
+    "hi": 0.0436,
+    "p_le0": 0.969,
+    "worst_streak": 2
+   },
+   "check": {
+    "n": 164,
+    "days": 31,
+    "won": 0.9634,
+    "paid": 0.9504,
+    "cents": 1.3,
+    "roi": 0.0136,
+    "lo": -0.0497,
+    "hi": 0.0543,
+    "p_le0": 0.285,
+    "worst_streak": 4
+   },
+   "all": {
+    "n": 191,
+    "days": 44,
+    "won": 0.9372,
+    "paid": 0.9513,
+    "cents": -1.42,
+    "roi": -0.0149,
+    "lo": -0.083,
+    "hi": 0.0376,
+    "p_le0": 0.678,
+    "worst_streak": 4
+   }
+  },
+  {
+   "name": "same rule, strikes BELOW (buy YES) 20 (D = older days)",
+   "disc": {
+    "n": 42,
+    "days": 15,
+    "won": 0.6905,
+    "paid": 0.9558,
+    "cents": -26.53,
+    "roi": -0.2776,
+    "lo": -0.5157,
+    "hi": -0.0605,
+    "p_le0": 0.9968,
+    "worst_streak": 5
+   },
+   "check": {
+    "n": 192,
+    "days": 36,
+    "won": 0.9479,
+    "paid": 0.9473,
+    "cents": 0.07,
+    "roi": 0.0007,
+    "lo": -0.0866,
+    "hi": 0.0565,
+    "p_le0": 0.4293,
+    "worst_streak": 7
+   },
+   "all": {
+    "n": 234,
+    "days": 51,
+    "won": 0.9017,
+    "paid": 0.9488,
+    "cents": -4.71,
+    "roi": -0.0496,
+    "lo": -0.1361,
+    "hi": 0.0197,
+    "p_le0": 0.9035,
+    "worst_streak": 7
+   }
+  },
+  {
+   "name": "same rule, strikes BELOW (buy YES) 3 (D = older days)",
+   "disc": {
+    "n": 14,
+    "days": 8,
+    "won": 0.8571,
+    "paid": 0.952,
+    "cents": -9.48,
+    "roi": -0.0996,
+    "lo": -0.3261,
+    "hi": 0.0497,
+    "p_le0": 0.902,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 113,
+    "days": 37,
+    "won": 0.9469,
+    "paid": 0.9533,
+    "cents": -0.64,
+    "roi": -0.0067,
+    "lo": -0.0815,
+    "hi": 0.0495,
+    "p_le0": 0.5423,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 127,
+    "days": 45,
+    "won": 0.937,
+    "paid": 0.9532,
+    "cents": -1.62,
+    "roi": -0.017,
+    "lo": -0.0852,
+    "hi": 0.0346,
+    "p_le0": 0.6745,
+    "worst_streak": 3
+   }
+  },
+  {
+   "name": "same rule, strikes BELOW (buy YES) 6 (D = older days)",
+   "disc": {
+    "n": 24,
+    "days": 13,
+    "won": 0.9583,
+    "paid": 0.9568,
+    "cents": 0.15,
+    "roi": 0.0016,
+    "lo": -0.1209,
+    "hi": 0.0536,
+    "p_le0": 0.441,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 177,
+    "days": 36,
+    "won": 0.9831,
+    "paid": 0.9551,
+    "cents": 2.79,
+    "roi": 0.0292,
+    "lo": 0.0002,
+    "hi": 0.0482,
+    "p_le0": 0.0245,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 201,
+    "days": 49,
+    "won": 0.9801,
+    "paid": 0.9553,
+    "cents": 2.48,
+    "roi": 0.0259,
+    "lo": -0.0012,
+    "hi": 0.0462,
+    "p_le0": 0.0293,
+    "worst_streak": 2
+   }
+  }
+ ],
+ "per_day": {
+  "n": 53,
+  "mean": 0.010900684726931932,
+  "worst": -1.0,
+  "losing_days": 3
+ }
+}
