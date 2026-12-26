@@ -14,7 +14,7 @@ html[data-hs="jarvis"], html[data-hs="jarvis"][data-scheme="light"] {
 html[data-hs="jarvis"][data-scheme="light"]::after { display: none !important; }
 [data-hs="jarvis"] body.t-room { margin: 0; background: #000 !important; color: var(--hs-ink); overflow-x: clip; -webkit-text-size-adjust: 100%; }
 [data-hs="jarvis"] [hidden] { display: none !important; }
-html[data-hs="jarvis"] body nav.tabbar, html[data-hs="jarvis"][data-scheme="light"] body nav.tabbar { background: #000 !important; border-top-color: transparent !important; }
+html[data-hs="jarvis"][data-hs][data-scheme] body nav.tabbar { background: #000 !important; border-top-color: transparent !important; }
 html[data-hs="jarvis"] body nav.tabbar a[aria-current="page"] { color: var(--hs-acc) !important; }
 
 /* the room */
