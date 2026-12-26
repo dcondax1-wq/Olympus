@@ -5,7 +5,7 @@ import { reportHtml } from '../tools/web_public/agency/seo/seoreport.js';
 import { offerHtml, PRICE } from '../tools/web_public/agency/seo/seooffer.js';
 import { SAMPLE } from '../tools/web_public/agency/seo/seostore.js';
 const X_ = '<img src=x onerror=alert(1)>'; let n = 0, bad = 0; const ck = (name, ok, x = '') => { n++; if (!ok) { bad++; console.log('[FAIL] ' + name + '  ' + x); } };
-const D = new URL('../tools/web_public/agency/seo/', import.meta.url), page = fs.readFileSync(new URL('sample.html', D), 'utf8'), at = (a, id) => a.checks.find((c) => c.id === id);
+const D = new URL('../tools/web_public/agency/seo/', import.meta.url), page = fs.readFileSync(new URL('sample.txt', D), 'utf8'), at = (a, id) => a.checks.find((c) => c.id === id);
 const A = C.audit(page, SAMPLE), fx = C.fixPage(page, SAMPLE), Z = C.audit(fx.html, SAMPLE);
 /* the check */
 ck('the sample is bad and the copy is better', A.score < 40 && Z.score > A.score + 20, A.score + ' ' + Z.score);

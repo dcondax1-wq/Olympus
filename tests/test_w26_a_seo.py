@@ -37,7 +37,7 @@ def main():
     sys.path.insert(0, ROOT)
     from agency import seo
     with tempfile.TemporaryDirectory() as tmp:
-        got = seo.make(CLIENT, tmp, os.path.join(SEO, "sample.html"))
+        got = seo.make(CLIENT, tmp, os.path.join(SEO, "sample.txt"))
         ck("one client gives the whole folder", {"report.html", "page-plan.md", "google-profile.md", "searches.csv", "schema.html", "sitemap.xml", "robots.txt", "home-corrected.html"} <= set(got["made"]), str(got))
         ck("the after score is measured and higher", got["after"] > got["before"], str(got))
         txt = {f: open(os.path.join(tmp, f), encoding="utf-8").read() for f in got["made"]}
