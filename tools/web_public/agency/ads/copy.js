@@ -18,8 +18,8 @@ export function searchAds(raw) {
     const headlines = pick([`${s.n} in ${town}`, s.h[0], s.n, s.h[1], `${s.n} Near You`, biz, `${town} ${t.noun}`, ...facts.map(f => f.h), i.offer,
       `Call ${biz}`, `${t.noun} in ${town}`, 'Tell Us What You Need', `Local to ${town}`, `${s.n}: Call or Write`, 'Call or Send a Message', `${t.name} in ${town}`, 'Ask Us a Question', 'See How It Works', 'Two Minutes to Ask', 'Talk to Us First', 'Pick a Time That Suits'], 'headline', 15);
     const extra = facts.map(f => f.s).join(' ');
-    const descriptions = pick([s.does + ` In ${town} and nearby.`, s.does, `${s.say}? Call ${biz} and say what you see.`, `${s.say}? Call us and say what you need.`, extra, ...facts.map(f => f.s), 'Call, or send a short message with what you need. You hear back from us directly.', `Serving ${town} and the towns around it. Call to ask a question or to book.`, 'Ask a question or book a time. Two minutes on the phone is enough.'], 'description', 4);
-    const paths = pick([slug(town), slug(s.n)], 'path', 2);
+    const descriptions = pick([s.does + ` In ${town} and nearby.`, ...(fits(s.does + ` In ${town} and nearby.`, 'description') ? [] : [s.does]), `${s.say}? Call ${biz} and say what you see.`, extra, ...facts.map(f => f.s), 'Call, or send a short message with what you need. You hear back from us directly.', `Serving ${town} and the towns around it. Call to ask a question or to book.`, 'Ask a question or book a time. Two minutes on the phone is enough.'], 'description', 4);
+    const short = v => slug(v).split('-').reduce((a, w) => { const n = a ? a + '-' + w : w; return n.length <= LIMIT.path ? n : a; }, '').replace(/-(and|of|the)$/, ''), paths = pick([short(town), short(s.n)], 'path', 2);
     return {id: s.id, name: s.n, say: s.say, does: s.does, headlines, descriptions, paths, url: page(i, s), keywords: s.kw, pin: headlines[0]};
   });
 }
@@ -56,7 +56,7 @@ export function socialAds(raw) {
     ].map(a => ({...a, text: a.text.replace(/([.?!])\1+/g, '$1')}));
   });
 }
-export const SIZES = {square: [1080, 1080, 'Feed, square'], tall: [1080, 1350, 'Feed, tall'], story: [1080, 1920, 'Story and reel']};
+export const SIZES = {square: [1080, 1080, 'Square'], tall: [1080, 1350, 'Tall'], story: [1080, 1920, 'Story']};
 
 /* the whole plan as text a person can read, for the pack and for "copy all" */
 export function planText(raw) {

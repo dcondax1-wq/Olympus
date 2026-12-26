@@ -4,9 +4,12 @@ import {trade, SOURCES} from './trades.js?v=1';
 import {searchAds, socialAds, editorCsv, planText, negatives} from './copy.js?v=1';
 import {landing, landingName} from './landing.js?v=1';
 
+import {proposal} from './proposal.js?v=1';
+
 export function files(raw) {
   const i = clean(raw), t = trade(i.trade), out = [];
   out.push({name: 'START-HERE.txt', data: startHere(i)});
+  out.push({name: 'proposal.html', data: proposal(raw)});
   out.push({name: 'plan.txt', data: planText(i)});
   out.push({name: 'google-ads-editor.csv', data: editorCsv(i)});
   out.push({name: 'words-to-leave-out.txt', data: negatives(i).join('\n') + '\n'});

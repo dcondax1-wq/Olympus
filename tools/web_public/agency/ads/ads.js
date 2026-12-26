@@ -1,9 +1,10 @@
 /* ADS SERVICE · the page. One brief on the left, six results on the right. Everything stays in this browser ('agency.ads.v1'); nothing is sent. */
-import {clean, month, verdict, usd, pct, tests, report, cleanWeeks, total, zip, esc, LIMIT, MONTH} from './adscore.js?v=1';
+import {clean, month, verdict, usd, pct, tests, report, cleanWeeks, total, zip, readReport, waste, esc, LIMIT, MONTH} from './adscore.js?v=1';
 import {TRADES, FACTS, SOURCES, trade} from './trades.js?v=1';
 import {searchAds, negatives, callouts, socialAds, editorCsv, planText, SIZES} from './copy.js?v=1';
 import {poster} from './art.js?v=1';
 import {landing, landingName} from './landing.js?v=1';
+import {proposal} from './proposal.js?v=1';
 import {files, packName} from './pack.js?v=1';
 
 const KEY = 'agency.ads.v1', $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -15,6 +16,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.brief) { raw =
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({brief: raw, weeks})); } catch { say('This browser cannot keep the brief. Save it as a file.'); } };
 let sayT; const say = t => { const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 2600); };
 const down = (name, data, type) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type})), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+const tab = html => { const u = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'})); if (!open(u, '_blank')) say('The browser blocked the new tab'); setTimeout(() => URL.revokeObjectURL(u), 60000); };
 const copy = async t => { try { await navigator.clipboard.writeText(t); say('Copied'); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); say(ok ? 'Copied' : 'Copy did not work here'); } };
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`, about = n => n >= 10 ? Math.round(n) : n >= 1 ? Math.round(n * 2) / 2 : Math.round(n * 10) / 10;
 const tagS = i => i.sample ? '<p class="smp"><span class="ag-sample">Sample business</span></p>' : '';
@@ -47,12 +49,13 @@ $('#form').addEventListener('input', e => {
   if (el.dataset.fact) { put('facts.' + el.dataset.fact, el.checked); const x = $(`[data-x="${el.dataset.fact}"]`); if (x) { x.hidden = !el.checked; if (el.checked) x.focus(); } return changed(); }
   if (el.dataset.x) { put('facts.' + el.dataset.x, el.value.trim() || true); return changed(); }
   if (el.name === 'trade') { put('trade', el.value); put('services', null); ui.svc = ''; brief(); return changed(1); }
-  if (el.name) { put(el.name, el.value); if (el.name === 'business') put('sample', false); changed(); }
+  if (el.name === 'business' && raw.sample) { raw = {business: el.value, trade: clean(raw).trade, services: raw.services, money: raw.money}; brief(); const b = $('[name=business]'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); say('Sample facts cleared. This is a real client now.'); return changed(); }   // a sample's ticks and phone never end up in a real client's ads
+  if (el.name) { put(el.name, el.value); changed(); }
 });
 $('#form').addEventListener('click', e => { const d = e.target.dataset.do; if (!d) return;
   if (d === 'save') down(packName(raw) + '-brief.json', JSON.stringify({...clean(raw), money: raw.money || {}}, null, 1), 'application/json');
   if (d === 'open') $('#openf').click();
-  if (d === 'new') { if (!raw.sample && !confirm('Start a new client? Save this brief first if you want to keep it. The weekly numbers are cleared too.')) return; raw = {trade: clean(raw).trade, money: {budget: 600}}; weeks = []; photo = ''; brief(); changed(1); $('[name=business]').focus(); } });
+  if (d === 'new') { rep = null; if (!raw.sample && !confirm('Start a new client? Save this brief first if you want to keep it. The weekly numbers are cleared too.')) return; raw = {trade: clean(raw).trade, money: {budget: 600}}; weeks = []; photo = ''; brief(); changed(1); $('[name=business]').focus(); } });
 $('#form').addEventListener('change', async e => { if (e.target.id !== 'openf') return; const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || typeof j !== 'object' || Array.isArray(j)) throw 0; const b = j.brief || j; clean(b); raw = b; if (j.weeks) weeks = cleanWeeks(j.weeks); brief(); changed(1); say('Brief opened'); } catch { say('That file is not a brief'); } e.target.value = ''; });
 
 /* ---- 1. the budget ---- */
@@ -66,22 +69,24 @@ function even(x) {
   const nx = X(x.need), end = nx > W * .62, w = x.luckJobs, lo = X(w.lo), wd = Math.max(16, X(w.hi) - lo);
   return `<svg class="even" viewBox="0 0 ${W} 120" role="img" aria-label="Break-even is ${plural(x.need, 'new customer')}. 8 months in 10 bring ${w.lo} to ${w.hi}."><rect x="16" y="66" width="${W - 32}" height="20" rx="10" fill="var(--ag-sunk)"/><rect x="${lo - (w.lo === 0 ? 0 : 8)}" y="66" width="${wd + 8}" height="20" rx="10" fill="var(--ag-line-strong)"/><circle cx="${X(x.jobs)}" cy="76" r="12" fill="var(--ag-ink)" stroke="var(--ag-bg)" stroke-width="3"/><path d="M${nx} 34v60" stroke="var(--ag-accent)" stroke-width="4" stroke-linecap="round"/><text class="k" x="${end ? nx + 2 : nx - 2}" y="22" text-anchor="${end ? 'end' : 'start'}">Break-even: ${plural(x.need, 'new customer')}</text>${t}</svg>`;
 }
+const at = (v, a, b) => Math.min(100, Math.max(0, (v - a) / (b - a) * 100)).toFixed(1) + '%';
 const srcs = keys => `<details class="more"><summary>Where the numbers come from</summary><ul>${keys.map(k => `<li><a href="${SOURCES[k].u}" target="_blank" rel="noopener">${esc(SOURCES[k].t)}</a></li>`).join('')}<li>Real ads in one town can cost far more or less than these averages. Real numbers replace them after the first month.</li></ul></details>`;
 function plan(i) {
   const x = month(i), v = verdict(x), d = dots(x), m = raw.money || {}, left = ['job', 'margin', 'close'].filter(k => !m[k]).length, lj = x.luckJobs;
   return `<div class="sec">${tagS(i)}<h2 class="big" id="p-big">${planHead(x)}</h2><p class="lead" id="p-lead">${v.t}</p>
-<label class="slide"><span>Ad budget a month<output id="p-out">${usd(i.money.budget)}</output></span><input type="range" id="p-bud" min="150" max="5000" step="50" value="${Math.min(5000, Math.max(150, i.money.budget))}" aria-valuetext="${usd(i.money.budget)}"></label>
+<label class="slide"><span>Ad budget a month<output id="p-out">${usd(i.money.budget)}</output></span><input type="range" id="p-bud" min="150" max="5000" step="50" value="${Math.min(5000, Math.max(150, i.money.budget))}" style="--at:${at(i.money.budget, 150, 5000)}" aria-valuetext="${usd(i.money.budget)}"></label>
 <div id="p-dots">${dotsBlock(x, d)}</div></div>
 <div class="cols" id="p-cols">${planCols(i, x, lj, left)}</div>
+<div class="sec noprint"><h2>Show it to the client</h2><p class="q">One sheet with the cost, the odds and what they get. The bad months are on it too.</p><div class="acts" style="margin-top:16px"><button class="ag-btn" type="button" data-do="sheet">Open the client's page</button></div></div>
 <div class="sec">${srcs([x.bench.src, 'social', 'budget'])}</div>`;
 }
-const planHead = x => x.cost <= 0 ? 'No budget set.' : x.jobs < .05 ? `${usd(x.cost)} a month is too little to bring a customer.` : x.jobs < .75 ? `${usd(x.cost)} a month brings a customer about <em>every ${Math.max(2, Math.round(1 / x.jobs))} months</em>.` : `${usd(x.cost)} a month brings about <em>${x.jobs < 5 && about(x.jobs) % 1 ? `${Math.floor(x.jobs)} or ${Math.floor(x.jobs) + 1} new customers` : plural(Math.round(x.jobs), 'new customer')}</em>.`;
+const planHead = x => x.cost <= 0 ? 'No budget set.' : x.jobs < .05 ? `${usd(x.cost)} a month is too little to bring a customer.` : x.jobs < .75 ? `${usd(x.cost)} a month brings a customer about <em>every ${Math.max(2, Math.round(1 / x.jobs))} months</em>.` : `${usd(x.cost)} a month brings <em>${x.jobs < 5 && about(x.jobs) % 1 ? `${Math.floor(x.jobs)} or ${Math.floor(x.jobs) + 1} new\u00a0customers` : 'about ' + plural(Math.round(x.jobs), 'new customer')}</em>.`;
 const dotsBlock = (x, d) => x.clicks < 1 ? '<p class="empty">No search clicks at this split.</p>' : `${d.svg}<dl class="key"><div><dt>search clicks${d.k > 1 ? `, a dot is ${d.k}` : ''}</dt><dd>${Math.round(x.clicks)}</dd></div><div class="l"><dt>calls and forms</dt><dd>${about(x.searchLeads)}</dd></div><div class="j"><dt>customers</dt><dd>${about(x.searchLeads * clean(raw).money.close / 100)}</dd></div></dl>`;
 function planCols(i, x, lj, left) {
   return `<section class="sec"><h2>Luck is part of it</h2><p class="q">The dot is the average month. 8 months in 10 bring ${lj.lo === lj.hi ? lj.lo : `${lj.lo} to ${lj.hi}`} new customers${x.jobs < 5 ? `, and ${Math.max(1, Math.round(lj.none * 100))} in 100 bring none` : ''}.</p>${even(x)}
 <dl class="rows"><div${x.profit < 0 ? ' class="bad"' : ''}><dt>Left after ads and costs, average month</dt><dd>${usd(x.profit)}</dd></div><div><dt>A new customer is worth, first year</dt><dd>${usd(x.keep)}</dd></div></dl>${left && !i.sample ? `<p class="hint" style="margin-top:12px">${plural(left, 'number')} in the brief ${left === 1 ? 'is still an example' : 'are still examples'}. The answer is only as good as those.</p>` : ''}</section>
 <section class="sec"><h2>The limits to stay under</h2><p class="q">Above these prices the ads cost more than they bring.</p><dl class="rows"><div${x.leadCost > x.leadMax ? ' class="bad"' : ''}><dt>A lead</dt><dd>${usd(x.leadCost)} now, ${usd(x.leadMax)} at most</dd></div><div${x.cpc > x.clickMax ? ' class="bad"' : ''}><dt>A search click</dt><dd>${usd(x.cpc, true)} now, ${usd(x.clickMax, true)} at most</dd></div><div><dt>Sales needed per ad dollar</dt><dd>${usd(x.perDollar, true)}</dd></div><div><dt>Daily budget</dt><dd>${usd(x.day, true)}, some days up to ${usd(x.dayMax, true)}</dd></div></dl>
-<label class="slide"><span>Search or social<output id="p-sp">${i.money.split}% search</output></span><input type="range" id="p-split" min="0" max="100" step="10" value="${i.money.split}"></label>${x.unknownSocial ? '<p class="hint">No price for social leads is published for this trade, so that share counts as zero. Type their own number in the brief.</p>' : ''}</section>`;
+<label class="slide"><span>Search or social<output id="p-sp">${i.money.split}% search</output></span><input type="range" id="p-split" min="0" max="100" step="10" value="${i.money.split}" style="--at:${i.money.split}%"></label>${x.unknownSocial ? '<p class="hint">No price for social leads is published for this trade, so that share counts as zero. Type their own number in the brief.</p>' : i.money.split < 100 ? '<p class="hint">People on social were not looking for this, so fewer of them usually buy. The page counts both kinds the same, which flatters social.</p>' : ''}</section>`;
 }
 function planLive() { const i = clean(raw), x = month(i); $('#p-big').innerHTML = planHead(x); $('#p-lead').textContent = verdict(x).t; $('#p-out').textContent = usd(i.money.budget); $('#p-dots').innerHTML = dotsBlock(x, dots(x)); }
 
@@ -104,7 +109,7 @@ function social(i) {
   const pick = svcPick(i), list = socialAds(i).filter(a => a.sid === ui.svc);
   return `<div class="sec">${tagS(i)}<h2 class="big">Three angles, one picture each.</h2><p class="lead">The problem, the answer, and the ${i.offer ? 'offer' : 'neighbor'}. Run all three and keep the one people act on.</p></div>
 <div class="sec" style="display:grid;gap:16px">${pick}<div class="acts"><div class="pick" role="group" aria-label="Shape">${Object.entries(SIZES).map(([k, v]) => `<button type="button" data-size="${k}" aria-pressed="${k === ui.size}">${v[2]}</button>`).join('')}</div><button class="ag-btn quiet" type="button" data-do="photo">${photo ? 'Take the photo out' : 'Use the client\'s photo'}</button><input type="file" id="photof" accept="image/*" hidden></div></div>
-<div class="set ${ui.size === 'story' ? 'story' : ''}">${list.map(a => `<article class="ad"><p class="who">${esc(i.business || 'Your business')}<span>${a.angle}</span></p><p class="txt">${esc(a.text)}</p><div class="pic">${poster(i, a, {size: ui.size, photo})}</div><div class="bot"><span>${esc(a.head)}</span><button class="mini" type="button" data-png="${a.id}">Save picture</button></div><div class="bot" style="padding-top:0"><button class="mini" type="button" data-cap="${a.id}">Copy the words</button></div></article>`).join('')}</div>
+<div class="set ${ui.size === 'story' ? 'story' : ''}">${list.map(a => `<article class="ad"><p class="who">${esc(i.business || 'Your business')}<span>${a.angle}</span></p><p class="txt">${esc(a.text)}</p><div class="pic">${poster(i, a, {size: ui.size, photo})}</div><div class="bot"><span>${esc(a.head)}</span><button class="mini" type="button" data-png="${a.id}">Save picture</button><button class="mini" type="button" data-cap="${a.id}">Copy the words</button></div></article>`).join('')}</div>
 <p class="hint">A real photo of their own work usually says more than a drawing. Ask for three from their phone. The photo stays in this browser.</p>`;
 }
 
@@ -130,7 +135,19 @@ function testPlan(i) {
 const EX = [[148, 212, 11, 1, 0, 0, 0], [151, 230, 11, 1, 1, 1, 2900], [139, 198, 10, 0, 1, 0, 0], [150, 246, 13, 2, 0, 1, 3400]];
 const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
 const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-let example = false;
+let example = false, rep = null;
+function terms(i) {
+  if (!rep) return `<div class="drop" id="drop"><p>In Google Ads open Insights and reports, Search terms, then Download, CSV.</p><button class="ag-btn quiet" type="button" data-do="csvin">Open the file</button><input type="file" id="csvf" accept=".csv,.tsv,.txt,text/csv" hidden></div>`;
+  const w = waste(rep, i, negatives(i)), shown = w.rows.slice(0, 20), add = [...new Set(w.rows.map(r => r.add))];
+  return `<p class="lead" style="margin-top:12px">${w.rows.length ? `${usd(w.cost)} of ${usd(w.spent)} went to searches that look wrong.` : `Nothing stands out in ${plural(rep.list.length, 'search term')}.`}</p><p class="q s" style="margin-top:8px">${rep.hasConv ? `A term needs about ${w.need} clicks without a lead before that means anything.` : 'The file has no conversions column, so only words on the leave-out list are checked.'}</p>
+${shown.length ? `<ul class="waste">${shown.map(r => `<li><b>${esc(r.name)}</b><b class="n">${usd(r.cost, true)}</b><span>${esc(r.why)}</span></li>`).join('')}</ul>` : ''}<div class="acts" style="margin-top:16px">${add.length ? '<button class="ag-btn quiet" type="button" data-do="addneg">Copy the words to leave out</button>' : ''}<button class="ag-btn quiet" type="button" data-do="csvout">Close the file</button></div>`;
+}
+async function openCsv(f) {
+  if (!f) return; let r = null; try { const buf = new Uint8Array(await f.arrayBuffer()); r = readReport(new TextDecoder(buf[0] === 0xFF && buf[1] === 0xFE ? 'utf-16le' : 'utf-8').decode(buf)); } catch { /* said below */ }
+  if (!r || !r.list.length) return say('No Clicks and Cost columns in that file');
+  if (r.kind === 'terms') { rep = r; draw(); $('#terms').scrollIntoView({block: 'start'}); return; }
+  const F = $('#wkf'); F.spend.value = r.sum.cost.toFixed(2); F.views.value = r.sum.views; F.clicks.value = r.sum.clicks; F.spend.focus(); say('Spend, views and clicks filled in. Add the calls and jobs.');
+}
 function exWeeks() { const s = new Date(monday() + 'T12:00:00'); return EX.map((r, k) => { const d = new Date(s); d.setDate(d.getDate() - 7 * (EX.length - 1 - k)); return {week: d.toISOString().slice(0, 10), spend: r[0], views: r[1], clicks: r[2], calls: r[3], forms: r[4], jobs: r[5], sales: r[6]}; }); }
 function bars(ws) {
   const l = ws.slice(innerWidth < 700 ? -6 : -12), W = innerWidth < 700 ? 320 : 440, H = 200, st = Math.min(80, W / l.length), mx = Math.max(1, ...l.map(w => w.calls + w.forms)), bw = Math.min(56, st * .62);
@@ -146,8 +163,9 @@ ${r.say.length ? `<section class="sec"><h3>What it means</h3><ul class="do" styl
 <p class="q s">Counted from the numbers entered by hand. "Left" uses ${pct(i.money.margin / 100)} kept after costs${i.money.fee ? ` and the ${usd(i.money.fee)} monthly fee` : ''}.</p></article>`;
   return `<div class="sec noprint">${tagS(i)}<h2 class="big">${ws.length ? 'The report, one page.' : 'Seven numbers, one page.'}</h2><p class="lead">Copy last week from the ad account and the client. The page writes what it means.</p>${ws.length ? '' : '<div class="acts" style="margin-top:20px"><button class="ag-btn quiet" type="button" data-do="example">See it with example numbers</button></div>'}</div>
 ${sheet}${sheet ? `<div class="acts">${example ? '<button class="ag-btn quiet" type="button" data-do="noexample">Take the example away</button>' : ''}<button class="ag-btn" type="button" data-do="print">Print or save as PDF</button></div>` : ''}
-<section class="sec noprint"><h2>${example ? 'Enter a real week' : ws.length ? 'Add a week' : 'Last week'}</h2><form class="wkf" id="wkf"><label class="f w2">Week starting Monday<input class="ag-field" type="date" name="week" value="${monday()}" required></label>${F.map(([k, t]) => `<label class="f">${t}<input class="ag-field" name="${k}" inputmode="decimal" maxlength="12"></label>`).join('')}<label class="f w2">What was done this week<input class="ag-field" name="note" maxlength="240"></label><button class="ag-btn ${sheet ? 'quiet' : ''} w2">Save the week</button></form>
-${weeks.length && !example ? `<ul class="weeks" style="margin-top:24px">${weeks.slice().reverse().map(w => `<li><span>${day(w.week)}: ${usd(w.spend)}, ${plural(w.calls + w.forms, 'lead')}</span><button class="mini" type="button" data-del="${w.week}">Delete</button></li>`).join('')}</ul>` : ''}</section>`;
+<section class="sec noprint"><h2>${example ? 'Enter a real week' : ws.length ? 'Add a week' : 'Last week'}</h2><form class="wkf" id="wkf"><label class="f w2">Week starting Monday<input class="ag-field" type="date" name="week" value="${monday()}" required></label>${F.map(([k, t]) => `<label class="f">${t}<input class="ag-field" name="${k}" inputmode="decimal" maxlength="12"></label>`).join('')}<label class="f w2">What was done this week<input class="ag-field" name="note" maxlength="240"></label><div class="acts w2"><button class="ag-btn ${sheet ? 'quiet' : ''}">Save the week</button><button class="ag-btn quiet" type="button" data-do="csvin">Fill from a Google file</button></div></form>
+${weeks.length && !example ? `<ul class="weeks" style="margin-top:24px">${weeks.slice().reverse().map(w => `<li><span>${day(w.week)}: ${usd(w.spend)}, ${plural(w.calls + w.forms, 'lead')}</span><button class="mini" type="button" data-del="${w.week}">Delete</button></li>`).join('')}</ul>` : ''}</section>
+<section class="sec noprint" id="terms"><h2>Find the wasted clicks</h2><p class="q">What people really typed before they clicked. The file is read here and goes nowhere.</p>${terms(i)}</section>`;
 }
 
 /* ---- the frame ---- */
@@ -156,7 +174,7 @@ const VIEW = {plan, search, social, pages, tests: testPlan, week};
 function draw() {
   const i = clean(raw); $$('.tabs button').forEach(b => { const on = b.dataset.tab === ui.tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   $('#view').setAttribute('aria-labelledby', 't-' + ui.tab);
-  $('#view').innerHTML = VIEW[ui.tab](i) + (ui.tab === 'week' ? '' : `<div class="sec noprint"><div class="acts"><button class="ag-btn quiet" type="button" data-do="pack">Download the whole pack</button><button class="ag-btn quiet" type="button" data-do="text">Copy the plan as text</button></div><p class="hint" style="margin-top:12px">Google file, landing pages, pictures, captions and the steps to go live. Nothing is live until the client says yes.</p></div>`);
+  $('#view').innerHTML = VIEW[ui.tab](i) + (ui.tab === 'week' ? '' : `<div class="sec noprint"><div class="acts"><button class="ag-btn quiet" type="button" data-do="pack">Download the whole pack</button><button class="ag-btn quiet" type="button" data-do="text">Copy the plan as text</button>${ui.tab === 'plan' || ui.tab === 'tests' ? '<button class="ag-btn quiet" type="button" data-do="print">Print this page</button>' : ''}</div><p class="hint" style="margin-top:12px">Google file, landing pages, pictures, captions and the steps to go live. Nothing is live until the client says yes.</p></div>`);
   if (ui.tab === 'pages') frames();
 }
 const go = (t, focus) => { ui.tab = t; try { history.replaceState(null, '', '#' + t); } catch { /* framed */ } draw(); if (focus) $('#t-' + t).focus(); };
@@ -184,12 +202,13 @@ $('#view').addEventListener('click', async e => {
   if (d.cap) { const a = socialAds(raw).find(q => q.id === d.cap); return copy(`${a.text}\n\n${a.head}`); }
   if (d.del) { const w = weeks.find(q => q.week === d.del); if (w && confirm(`Delete the week of ${day(w.week)}?`)) { weeks = weeks.filter(q => q !== w); save(); draw(); } return; }
   const f = {csv: () => { down(packName(raw) + '-google.csv', editorCsv(raw), 'text/csv'); say('Saved. Everything in it is paused.'); }, spin: () => { ui.spin++; $('#serp').innerHTML = serp(i, searchAds(i).find(q => q.id === ui.svc)); },
-    photo: () => { if (photo) { photo = ''; draw(); } else $('#photof').click(); }, page: () => down(landingName(i, ui.svc), landing(raw, ui.svc), 'text/html'), openpage: () => { const u = URL.createObjectURL(new Blob([landing(raw, ui.svc)], {type: 'text/html'})); if (!open(u, '_blank')) say('The browser blocked the new tab'); setTimeout(() => URL.revokeObjectURL(u), 60000); },
-    example: () => { example = true; draw(); }, noexample: () => { example = false; draw(); }, print: () => print(), pack: () => pack(b), text: () => copy(planText(raw))}[d.do]; if (f) f();
+    photo: () => { if (photo) { photo = ''; draw(); } else $('#photof').click(); }, page: () => down(landingName(i, ui.svc), landing(raw, ui.svc), 'text/html'), sheet: () => tab(proposal(raw)), openpage: () => tab(landing(raw, ui.svc)),
+    example: () => { example = true; draw(); }, noexample: () => { example = false; draw(); }, print: () => print(), csvin: () => $('#csvf') ? $('#csvf').click() : (rep = null, draw(), $('#csvf').click()), csvout: () => { rep = null; draw(); $('#terms').scrollIntoView(); }, addneg: () => copy([...new Set(waste(rep, i, negatives(i)).rows.map(r => r.add))].join('\n')), pack: () => pack(b), text: () => copy(planText(raw))}[d.do]; if (f) f();
 });
-$('#view').addEventListener('change', async e => { if (e.target.id === 'photof') { const f = e.target.files[0]; if (!f) return; try { photo = await shrink(f); draw(); } catch { say('That file is not a picture this browser can read'); } } if (e.target.id === 'p-bud' || e.target.id === 'p-split') { const id = e.target.id; draw(); $('#' + id).focus({preventScroll: true}); } });
-$('#view').addEventListener('input', e => { if (e.target.id === 'p-bud') { put('money.budget', +e.target.value); e.target.setAttribute('aria-valuetext', usd(+e.target.value)); save(); planLive(); } if (e.target.id === 'p-split') { put('money.split', +e.target.value || '0'); $('#p-sp').textContent = e.target.value + '% search'; save(); planLive(); } });
+$('#view').addEventListener('change', async e => { if (e.target.id === 'csvf') { await openCsv(e.target.files[0]); return; } if (e.target.id === 'photof') { const f = e.target.files[0]; if (!f) return; try { photo = await shrink(f); draw(); } catch { say('That file is not a picture this browser can read'); } } if (e.target.id === 'p-bud' || e.target.id === 'p-split') { const id = e.target.id; draw(); $('#' + id).focus({preventScroll: true}); } });
+$('#view').addEventListener('input', e => { if (e.target.type === 'range') e.target.style.setProperty('--at', at(+e.target.value, +e.target.min, +e.target.max)); if (e.target.id === 'p-bud') { put('money.budget', +e.target.value); e.target.setAttribute('aria-valuetext', usd(+e.target.value)); save(); planLive(); } if (e.target.id === 'p-split') { put('money.split', +e.target.value || '0'); $('#p-sp').textContent = e.target.value + '% search'; save(); planLive(); } });
 $('#view').addEventListener('submit', e => { e.preventDefault(); const w = Object.fromEntries(new FormData(e.target)); if (![w.spend, w.clicks, w.calls, w.forms].some(v => v.trim())) return say('Type at least what was spent'); weeks = cleanWeeks([...weeks.filter(q => q.week !== w.week), w]); example = false; save(); draw(); say('Week saved'); scrollTo(0, 0); });
+for (const t of ['dragover', 'dragleave', 'drop']) $('#view').addEventListener(t, e => { const d = e.target.closest?.('#drop'); if (!d) return; e.preventDefault(); d.classList.toggle('over', t === 'dragover'); if (t === 'drop') openCsv(e.dataTransfer.files[0]); });
 addEventListener('resize', () => { if (ui.tab === 'pages') { const w = $('.wide'); if (w && w.clientWidth) { const k = w.clientWidth / 1280; $('iframe', w).style.transform = `scale(${k})`; w.style.height = 900 * k + 'px'; } } });
 const mq = matchMedia('(min-width:1000px)'), fold = () => { $('#brief').open = mq.matches; }; mq.addEventListener('change', fold); fold();
 brief(); head(); draw();

@@ -64,6 +64,21 @@
    "p": "tools/web_public/agency/ads/index.html#week"
   },
   {
+   "t": "Wasted-click finder: open the search terms file from Google Ads and it lists the searches that cost money and look wrong, with the words to leave out ready to copy",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#week"
+  },
+  {
+   "t": "A one-page ads plan to show the client: cost, odds, bad months, what they get. An empty fee prints as to agree",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/proposal.js"
+  },
+  {
+   "t": "Typing a real business name over the sample clears the sample ticks and phone, so a sample fact can never reach a real client's ad",
+   "k": "fix",
+   "p": "tools/web_public/agency/ads/ads.js"
+  },
+  {
    "t": "The whole pack in one zip, or from one line on the PC: node tools/web_public/agency/ads/build.mjs intake.json folder",
    "k": "new",
    "p": "tools/web_public/agency/ads/build.mjs"

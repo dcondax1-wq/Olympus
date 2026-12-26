@@ -93,7 +93,7 @@ export function report(inp, weeks) {
   const profit = all.sales * i.money.margin / 100 - all.spend - i.money.fee * all.n * 7 / MONTH, say = [];
   if (!ws.length) return {weeks: ws, all, last, prev, profit: 0, say, head: 'No week entered yet.'};
   const expect = all.clicks * x.cvr;
-  if (all.clicks && all.leads === 0 && Math.exp(-expect) < .1) say.push({k: 'fix', t: `${all.clicks} clicks and no call or form. That is unlikely to be bad luck (about ${Math.max(1, Math.round(Math.exp(-expect) * 100))} in 100). Test the call button and the form first, then the page.`});
+  if (all.clicks && all.leads === 0 && Math.exp(-expect) < .1) say.push({k: 'fix', t: `${all.clicks} clicks and no call or form. That is unlikely to be bad luck (${Math.exp(-expect) < .01 ? 'less than 1' : 'about ' + Math.round(Math.exp(-expect) * 100)} in 100). Test the call button and the form first, then the page.`});
   else if (all.leads < 10) say.push({k: 'wait', t: `${all.leads} ${all.leads === 1 ? 'lead' : 'leads'} so far. Under 10 is too few to judge the ads, so change nothing big yet.`});
   if (all.leads >= 10 && all.leadCost > x.leadMax) say.push({k: 'fix', t: `A lead costs ${usd(all.leadCost)}. It can cost ${usd(x.leadMax)} before the ads lose money. Pause the service with the dearest leads.`});
   if (all.leads >= 10 && all.leadCost <= x.leadMax) say.push({k: 'good', t: `A lead costs ${usd(all.leadCost)}, under the ${usd(x.leadMax)} it is allowed to cost.`});
@@ -104,6 +104,27 @@ export function report(inp, weeks) {
   return {weeks: ws, all, last, prev, profit, say, head, leadMax: x.leadMax};
 }
 export const pct = (v, d = 1) => (v * 100).toFixed(d).replace(/\.0$/, '') + '%';
+
+/* ---- a report saved from Google Ads (CSV, comma, semicolon or tab; titles above the header and total rows are skipped) ---- */
+export function readCsv(text) {
+  let s = String(text || ''); if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1); if (s.length > 2e7) return [];
+  const first = s.split(/\r?\n/).find(l => /clicks/i.test(l)) || '', sep = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0], rows = []; let row = [], c = '', q = false;
+  for (let k = 0; k < s.length; k++) { const ch = s[k]; if (q) { if (ch === '"') { if (s[k + 1] === '"') { c += '"'; k++; } else q = false; } else c += ch; } else if (ch === '"' && !c) q = true; else if (ch === sep) { row.push(c); c = ''; } else if (ch === '\n') { row.push(c.replace(/\r$/, '')); rows.push(row); row = []; c = ''; } else c += ch; }
+  if (c || row.length) { row.push(c); rows.push(row); } return rows;
+}
+export function readReport(text) {
+  const rows = readCsv(text), norm = v => String(v).toLowerCase().replace(/[^a-z]/g, ''), at = rows.findIndex(r => { const h = r.map(norm); return h.includes('clicks') && (h.includes('cost') || h.includes('spend') || h.includes('amountspentusd')); }); if (at < 0) return null;
+  const h = rows[at].map(norm), col = (...n) => h.findIndex(v => n.includes(v)), C = {term: col('searchterm'), camp: col('campaign', 'campaignname', 'adset', 'adsetname'), cost: col('cost', 'spend', 'amountspentusd'), views: col('impr', 'impressions'), clicks: col('clicks'), conv: col('conversions', 'conv', 'results')}, N = (r, k) => C[k] < 0 ? 0 : num(r[C[k]], 0, 0, 1e9);
+  const list = rows.slice(at + 1).filter(r => r.length >= 2 && !/^\s*total/i.test(r[0] || '') && !(C.term >= 0 && /^\s*(total|--)/i.test(r[C.term] || ''))).map(r => ({name: txt(C.term >= 0 ? r[C.term] : r[Math.max(0, C.camp)], 120), cost: N(r, 'cost'), views: N(r, 'views'), clicks: N(r, 'clicks'), conv: N(r, 'conv')})).filter(r => r.name && (r.clicks || r.cost || r.views));
+  return {kind: C.term >= 0 ? 'terms' : 'totals', hasConv: C.conv >= 0, list, sum: list.reduce((a, r) => ({cost: a.cost + r.cost, views: a.views + r.views, clicks: a.clicks + r.clicks, conv: a.conv + r.conv}), {cost: 0, views: 0, clicks: 0, conv: 0})};
+}
+/* where the search money went: words already on the leave-out list that still cost money, and terms with clicks and no lead. A term is only called
+   "unlikely to work" when that many clicks without a lead would happen by luck less than 1 time in 10 at the expected rate. */
+export function waste(rep, inp, neg) {
+  const x = month(inp), i = clean(inp), out = [], word = (t, n) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${n} `);
+  for (const r of rep.list) { const n = neg.find(v => word(r.name, v)); if (n && !r.conv) out.push({...r, why: `has "${n}" in it`, add: n, sure: 2}); else if (!r.conv && r.clicks && rep.hasConv && Math.exp(-r.clicks * x.cvr) < .1) out.push({...r, why: `${r.clicks} clicks, no lead`, add: r.name.toLowerCase(), sure: 1}); }
+  out.sort((a, b) => b.cost - a.cost); return {rows: out, cost: out.reduce((s, r) => s + r.cost, 0), spent: rep.sum.cost, need: Math.ceil(Math.log(10) / x.cvr), town: i.town};
+}
 
 /* ---- files ---- */
 const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };

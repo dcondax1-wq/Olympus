@@ -41,9 +41,10 @@ export function poster(raw, ad, opt = {}) {
   const cta = i.phone && ad.button === 'Call now' ? `Call ${i.phone}` : ad.button;
   const sign = (y, fill) => { const f = fit(biz, W - P * 2 - 420, 2, 40, 28); return lines(f.w, P, y + 40 - (f.w.length - 1) * f.z * .55, f.z, 1.1, fill, 650, -.01); };
   if (photo) {
-    const cut = Math.round(H * (story ? .56 : .6)), f = fit(ad.big, W - P * 2, story ? 4 : 2, story ? 116 : 96, 52);
-    g += `<image href="${photo}" x="0" y="0" width="${W}" height="${cut}" preserveAspectRatio="xMidYMid slice"/><rect x="0" y="${cut}" width="${W}" height="14" fill="${p.hot}"/>`;
-    g += lines(f.w, P, cut + 56 + f.z, f.z, 1.04, ink, 700); const y = H - foot - 88; g += sign(y, ink) + pill(W - P - Math.ceil(wide(cta, 38, .56) + 72), y, cta, p.hot, hot);
+    if (kind !== 'problem' && kind !== 'answer') { bg = p.hot; ink = hot; }                                    // the third one keeps the sign colour
+    const cut = Math.round(H * (story ? .56 : tall ? .58 : .54)), f = fit(ad.big, W - P * 2, tall ? 3 : 2, story ? 132 : 112, 52), on = bg === p.hot;
+    g += `<image href="${photo}" x="0" y="0" width="${W}" height="${cut}" preserveAspectRatio="xMidYMid slice"/><rect x="0" y="${cut}" width="${W}" height="14" fill="${on ? p.bg : p.hot}"/>`;
+    g += lines(f.w, P, cut + 56 + f.z, f.z, 1.04, ink, 700); const y = H - foot - 88; g += sign(y, ink) + pill(W - P - Math.ceil(wide(cta, 38, .56) + 72), y, cta, on ? p.bg : p.hot, on ? p.ink : hot);
   } else if (kind === 'problem') {
     /* the words fill the sheet, the mark is cut off by the bottom right corner */
     const f = fit(ad.big, W - P * 2, tall ? 5 : 4, story ? 176 : tall ? 172 : 150, 76), ms = story ? 860 : tall ? 700 : 520;
