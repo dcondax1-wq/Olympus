@@ -97,6 +97,21 @@
    "t": "The money figures are out of a saved test copy of the home page too; the eight tests that use it still pass, bar one that already failed.",
    "k": "fix",
    "p": "tests/fixtures/argus/home_real.json"
+  },
+  {
+   "t": "A family and health-insurance detail was on three live pages, a ledger and a write-up. Reworded as a general tax tip, the money fact kept.",
+   "k": "fix",
+   "p": "clio/hub.json, research/hub.json, cities/brain-data.json, research/findings/LEDGER.md, research/writeups"
+  },
+  {
+   "t": "The data catalogue page showed 8 real business phone numbers as examples. Contact columns are now named without their values.",
+   "k": "fix",
+   "p": "tools/pinakes_build.py"
+  },
+  {
+   "t": "Two notes said where he lives. Taken out.",
+   "k": "fix",
+   "p": "docs/STATE_HISTORY.md, research/writeups"
   }
  ],
  "wire": [

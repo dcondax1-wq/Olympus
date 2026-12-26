@@ -147,6 +147,10 @@ def ages():
         with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as fh:
             t = fh.read()
         bad += [f"{rel}:{t.count(chr(10), 0, m.start()) + 1}" for m in SP.OWNER_AGE_RX.finditer(t)]
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import pinakes_build as PB
+    check("f2. the data catalogue shows no contact value, and still shows a name and a town",
+          all(PB.CONTACT_RX.search(k) for k in ("phone", "biz.email", "address")) and not any(PB.CONTACT_RX.search(k) for k in ("name", "town", "telemetry_t.x", "kind")))
     check("f1. nothing in the repo says his age (path and line only)", not bad, bad[:20])
 
 

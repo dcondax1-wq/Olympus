@@ -40,7 +40,7 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 | 2026-11-20 | Finder loop: no quiet hours (8 rounds a day, 8-12 agents each, 1.7M tokens this round) | usage quota | FIXED: cadence 9:30/12:30/15:30/18:30/21:30 ET only |
 | 2026-11-20 | Taxes: a payout possible Dec 24-31 should be taken in December, not 'ask on Jan 1' (writeup) | ~$113-162 per $800 payout if no day job | FIX taxes page/writeup (taxes team) |
 | 2026-11-20 | Taxes page says pay the whole tax pot by Jan 15 as a 2026 payment, even for payouts landing in Jan 2027 | mis-filed payment | FIX (taxes team) |
-| 2026-11-20 | Parents' plan: if it is an HSA-type high-deductible plan and he is NOT their tax dependent, he can fund the FAMILY HSA limit ($9,000 in 2027) himself | ~$1,600-2,300/yr from 2027 if both true | CARD: owner question (HDHP? dependent?) |
+| 2026-11-20 | Family health plan: if it is an HSA-type high-deductible plan and the member is NOT a tax dependent, the member can fund the FAMILY HSA limit ($9,000 in 2027) | ~$1,600-2,300/yr from 2027 if both true | CARD: owner question (HDHP? dependent?) |
 | 2026-11-20 | Paid through Rise (stablecoin): likely 'Yes' on the 1040 digital-asset question; the page never says so | compliance only, $0 tax | FIX taxes page note (or choose MFFU ACH/Plaid) |
 | 2026-11-20 | REFUTED: a one-day MFFU soft pause read as a permanent LOCK (needs a hand-trade loss to the soft limit + a later bot entry; <1%/wk; LOCKED push + --clear) | ~$20-50 if it ever happens | REFUTED (low); note for the weekend red-team |
 | 2026-11-20 | REFUTED: ATLAS on the idle 25K #2 eval too (real fills -> +$50-150/mo at best, more eval deaths, links to ATLAS funded) | - | REFUTED |
