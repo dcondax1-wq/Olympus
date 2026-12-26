@@ -563,6 +563,100 @@
    }
   }
  },
+ "F2": {
+  "all": {
+   "B50": {
+    "p_pass": 0.367,
+    "pass_days_med": 14.0,
+    "p_first_payout": 0.108,
+    "days_to_first_payout_med": 54.0,
+    "p_blown_first": 0.879,
+    "owner_usd_6mo_mean": 243.0,
+    "owner_usd_month": 41.0,
+    "payouts_mean": 0.15,
+    "ev_per_eval": 151.0
+   },
+   "B25": {
+    "p_pass": 0.384,
+    "pass_days_med": 15.0,
+    "p_first_payout": 0.094,
+    "days_to_first_payout_med": 60.0,
+    "p_blown_first": 0.891,
+    "owner_usd_6mo_mean": 101.0,
+    "owner_usd_month": 17.0,
+    "payouts_mean": 0.13,
+    "ev_per_eval": 38.0
+   },
+   "R25": {
+    "p_pass": 0.038,
+    "pass_days_med": 49.0,
+    "p_first_payout": 0.01,
+    "days_to_first_payout_med": 75.0,
+    "p_blown_first": 0.714,
+    "owner_usd_6mo_mean": 36.0,
+    "owner_usd_month": 6.0,
+    "payouts_mean": 0.04,
+    "ev_per_eval": -61.0
+   },
+   "F25": {
+    "p_pass": 1.0,
+    "pass_days_med": null,
+    "p_first_payout": 0.27,
+    "days_to_first_payout_med": 35.0,
+    "p_blown_first": 0.706,
+    "owner_usd_6mo_mean": 282.0,
+    "owner_usd_month": 47.0,
+    "payouts_mean": 0.36,
+    "ev_per_eval": 282.0
+   }
+  },
+  "2026": {
+   "B50": {
+    "p_pass": 0.702,
+    "pass_days_med": 17.0,
+    "p_first_payout": 0.457,
+    "days_to_first_payout_med": 68.0,
+    "p_blown_first": 0.455,
+    "owner_usd_6mo_mean": 1331.0,
+    "owner_usd_month": 222.0,
+    "payouts_mean": 0.83,
+    "ev_per_eval": 1239.0
+   },
+   "B25": {
+    "p_pass": 0.7,
+    "pass_days_med": 22.0,
+    "p_first_payout": 0.454,
+    "days_to_first_payout_med": 74.0,
+    "p_blown_first": 0.412,
+    "owner_usd_6mo_mean": 648.0,
+    "owner_usd_month": 108.0,
+    "payouts_mean": 0.82,
+    "ev_per_eval": 585.0
+   },
+   "R25": {
+    "p_pass": 0.115,
+    "pass_days_med": 47.0,
+    "p_first_payout": 0.078,
+    "days_to_first_payout_med": 79.0,
+    "p_blown_first": 0.262,
+    "owner_usd_6mo_mean": 375.0,
+    "owner_usd_month": 62.0,
+    "payouts_mean": 0.41,
+    "ev_per_eval": 278.0
+   },
+   "F25": {
+    "p_pass": 1.0,
+    "pass_days_med": null,
+    "p_first_payout": 0.674,
+    "days_to_first_payout_med": 47.0,
+    "p_blown_first": 0.281,
+    "owner_usd_6mo_mean": 945.0,
+    "owner_usd_month": 157.0,
+    "payouts_mean": 1.21,
+    "ev_per_eval": 945.0
+   }
+  }
+ },
  "L4": {
   "all": {
    "B50": {

@@ -70,6 +70,12 @@ ES is weak for ATLAS whatever the entry: today's entry -$1,040. Some variants ar
    thin the 2021-25 profit is.
 4. **The quick push after a signal is a 2026 thing.** 30 minutes after the signal price had moved +0.40R (standard error 0.16) in Jan-Jun, +0.27R (0.17) in
    Jul-Oct, +0.04R (0.04) in 2021-25 and +0.01R (0.33) in the fresh months. ATLAS was picked on early 2026, so this is a warning about the edge itself.
+5. **Entering at once against a random moment in the next hour** (1,000 draws, own random delay per signal). NQ: at once is better in every period
+   (p 0.057 in 2021-25, 0.001, 0.023, 0.037 after). Part of that is mechanical, because a late signal can be cancelled. **ES: no better than random in
+   any period** (p 0.39 to 0.86), so the second market does not confirm that ATLAS's timing is special.
+6. **F2 is the only variant with profit in every calendar year**, 2021 to 2026, and it is positive on ES. It still made $26,449 less than today, lost
+   $505 in Jul-Oct and reaches the funded payout less often (67% against 76% on 2026 days). Picked after looking at 23, so not a lead.
+   Today by year: 2021 $4,266, 2022 $522, 2023 $6,941, 2024 -$3,316, 2025 $10,588, 2026 $31,210.
 
 ## What 1-minute data can and cannot prove
 - It exists only from Dec 28, 2025: 179 ATLAS signals up to Oct 16, in the same year ATLAS was picked on.
@@ -84,4 +90,4 @@ Signals are fixed: a variant can skip or delay one, not find a new one later tha
 The eval figures use the shared s-prop simulator with its default open-loss guess and 1,000 to 1,500 paths. Pass rates move by 1 to 3 points from run to run.
 
 ## Run again (about 2 minutes)
-`signals.py`, `entry.py check`, `entry.py run`, `after.py`, `evals.py`, `jitter.py` in this folder; test: `python -X utf8 tests/test_w26_s_entry.py`.
+`signals.py`, `entry.py check`, `entry.py run`, `after.py`, `evals.py`, `jitter.py`, `placebo.py` in this folder; test: `python -X utf8 tests/test_w26_s_entry.py`.

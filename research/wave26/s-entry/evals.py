@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import entry as E  # noqa: E402
 
-SHOW = ("TODAY", "C3", "C4", "E1", "E4", "F1", "L4", "M1")
+SHOW = ("TODAY", "C3", "C4", "E1", "E4", "F1", "F2", "L4", "M1")
 
 
 def sprop():
