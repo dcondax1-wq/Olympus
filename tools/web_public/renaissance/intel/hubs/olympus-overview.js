@@ -1,5 +1,5 @@
 // 01 Olympus overview: the condition of the whole operation as one line, then each part with its own light, last sign of life and way in.
-import { h, s, hub, ops, site, pcPost, T, ago, dDay, n0, pl, src, sec, lead, light, cols, peek, range, href, today, plus, phone, bytes } from './ops-kit.js';
+import { h, s, hub, ops, site, pcPost, T, ago, dDay, n0, pl, src, sec, lead, light, cols, peek, range, href, today, plus, phone, bytes, plain, chore } from './ops-kit.js';
 
 async function parts() {
   const [H, A, S, J, R, home, off, post, C] = await Promise.all([ops('history'), ops('auto'), ops('sources'), ops('jarvis'), ops('research'), site('home.json'), site('pc_off.json'), pcPost(), ops('health')]);
@@ -38,7 +38,7 @@ export default hub('olympus-overview', 'Olympus overview', 'olympus', 'overview'
       h('dl.ox-split', rank.slice(0, 5).map(([n, v]) => [h('dt', n), h('dd', h('i', { style: { width: (v / (rank[0][1] || 1)) * 100 + '%' } }), h('span', n0(v)))])),
       src('recorded', 'the repository\'s history', H.at, 'A saved change counts once, for the area most of its files sit in. More changes is more work, not better work.')));
     const last = H.days.slice(-3).reverse();
-    el.append(sec('Finished lately', null, h('div.ox-rows', last.flatMap((d) => d.s.slice(0, 3).map(([a, t]) => h('p.ox-row', h('small', dDay(d.d)), h('span', t))))), src('recorded', 'the repository\'s history', H.at)));
+    el.append(sec('Finished lately', null, h('div.ox-rows', last.flatMap((d) => d.s.filter((x) => !chore(x[1])).slice(0, 3).map(([, t]) => h('p.ox-row', h('time', dDay(d.d)), h('span', plain(t)))))), src('recorded', 'the repository\'s history', H.at)));
   }
   if (A && A.forward.length) {
     const t = A.forward.reduce((a, x) => a + x.t, 0);
@@ -47,4 +47,4 @@ export default hub('olympus-overview', 'Olympus overview', 'olympus', 'overview'
 }, async (el) => {
   const { p } = await parts(), ok = p.filter((x) => x.st === 'ok').length, w = p.find((x) => x.st === 'bad' || x.st === 'warn');
   peek(el, 'olympus', `${ok} of ${p.length} fine`, w ? `${w.n}: ${w.say.toLowerCase()}` : 'Nothing needs a look', h('div.ox-lamps', p.map((x) => light(x.st, x.n))));
-});
+}, true);

@@ -1,6 +1,6 @@
 // 10 JARVIS activity: his log book on this phone. What was asked in this visit, what he saved, bot news he told you, requests he sent.
 // Honest about its edge: finished chats are not kept anywhere, so they cannot be shown.
-import { h, hub, phone, T, ago, clock, dLong, dayET, today, pl, n0, src, sec, lead, chips, search, find, peek, ops, range } from './ops-kit.js';
+import { h, hub, phone, T, ago, clock, dLong, dDay, plain, dayET, today, pl, n0, src, sec, lead, chips, search, find, peek, ops, range } from './ops-kit.js';
 const arr = (x) => (Array.isArray(x) ? x : []);
 const N = { asked: 'Asked', saved: 'Remembered', news: 'Bot news', sent: 'Sent for you', reminder: 'Reminders', brain: 'AI calls' };
 export function log() {
@@ -28,5 +28,5 @@ export default hub('jarvis-activity', 'JARVIS activity', 'jarvis', 'log', async 
   el.append(src('live', 'this phone only', Date.now(), 'Nothing here is sent anywhere.'));
   el.append(sec('What is not kept', null, h('p.ox-p', 'A chat is forgotten when you close the app, on purpose. How long he took and which skill he used are not written down either, so this page cannot show them.')));
   const w = J.log.filter((x) => R.has(x.d)).slice(0, 8);
-  el.append(sec('Work on JARVIS himself', null, h('div.ox-rows', (w.length ? w : J.log.slice(0, 8)).map((x) => h('p.ox-row', h('time', dLong(x.d).replace(/^\w+, /, '')), h('span', x.t)))), src('recorded', 'the repository\'s history', J.at)));
+  el.append(sec('Work on JARVIS himself', null, h('div.ox-rows', (w.length ? w : J.log.slice(0, 8)).map((x) => h('p.ox-row', h('time', dDay(x.d)), h('span', plain(x.t, 110))))), src('recorded', 'the repository\'s history', J.at)));
 }, async (el) => { const a = log(), t = a.filter((e) => dayET(e.t) === today()).length; peek(el, 'jarvis', a.length ? `${pl(t, 'entry', 'entries')} today` : 'Log is empty', a[0] ? a[0].x.slice(0, 80) : 'On this phone'); }, true);

@@ -5,10 +5,10 @@ let G = null;
 async function load() {
   if (G) return G; const k = await site('renaissance/kgraph.json'), adj = k.n.map(() => []);
   for (let i = 0; i + 1 < k.e.length; i += 2) { const a = k.e[i], b = k.e[i + 1]; if (adj[a] && adj[b] && a !== b) { adj[a].push(b); adj[b].push(a); } }
-  return (G = { k, adj: adj.map((x) => [...new Set(x)]), name: (i) => k.n[i][0], grp: (i) => k.g[k.n[i][2]] || ['', 'Other'] });
+  return (G = { k, adj: adj.map((x) => [...new Set(x)]), name: (i) => (k.g[k.n[i][2]][0] === 'hub' ? k.n[i][0].replace(/^[A-Z]{3,} (?=\S)/, '') : k.n[i][0]), grp: (i) => k.g[k.n[i][2]] || ['', 'Other'] });
 }
-// days, weeks and months touch everything, so a chain through them says nothing: they are used only when there is no other way
-export function chain(g, a, b) { for (const strict of [true, false]) { const from = new Map([[a, -1]]), q = [a]; while (q.length) { const x = q.shift(); if (x === b) { const o = []; for (let i = b; i !== -1; i = from.get(i)) o.unshift(i); return o; } for (const y of g.adj[x]) { if (from.has(y)) continue; if (strict && y !== b && /^(day|week|month)$/.test(g.grp(y)[0])) continue; from.set(y, x); q.push(y); } } } return null; }
+// calendar and page notes touch everything, so a chain through them says nothing: they are used only when there is no other way
+export function chain(g, a, b) { for (const strict of [true, false]) { const from = new Map([[a, -1]]), q = [a]; while (q.length) { const x = q.shift(); if (x === b) { const o = []; for (let i = b; i !== -1; i = from.get(i)) o.unshift(i); return o; } for (const y of g.adj[x]) { if (from.has(y)) continue; if (strict && y !== b && /^(day|week|month|hub|app)$/.test(g.grp(y)[0])) continue; from.set(y, x); q.push(y); } } } return null; }
 export default hub('knowledge-graph', 'Knowledge graph', 'know', 'graph', async (el, ctx) => {
   const g = await load(), ids = g.k.n.map((_, i) => i), map = h('div'), info = h('div'), hits = h('div.ox-hits'), trail = h('div.ox-trail');
   let at = ids.slice().filter((i) => /strategy|finding/.test(g.grp(i)[0])).sort((a, b) => g.adj[b].length - g.adj[a].length)[0] || 0, grp = null, hist = [];
@@ -22,7 +22,7 @@ export default hub('knowledge-graph', 'Knowledge graph', 'know', 'graph', async 
     svg.append(s('circle', { cx, cy, r: 30, class: 'me' }), s('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', class: 'num' }, String(nb.length)));
     map.replaceChildren(svg); const N = g.k.n[at], l = grp == null ? nb.slice(0, 6) : by[grp] || [];
     trail.replaceChildren(...hist.map((i) => h('button', { type: 'button', onclick: () => { hist = hist.slice(0, hist.indexOf(i)); at = i; grp = null; draw(); } }, cut(g.name(i), 26))));
-    info.replaceChildren(h('h2.ox-here', N[0]), h('p.ox-sub', `${g.grp(at)[1]}, joined to ${pl(nb.length, 'note')}`), N[6] ? h('p.ox-p', N[6]) : '', h('h3', grp == null ? 'Most connected neighbours' : g.k.g[grp][1]), h('div.ox-rows', l.slice(0, 30).map((i) => h('button.ox-row', { type: 'button', onclick: () => step(i) }, h('span', g.name(i)), h('small', String(g.adj[i].length))))));
+    info.replaceChildren(h('h2.ox-here', g.name(at)), h('p.ox-sub', `${g.grp(at)[1]}, joined to ${pl(nb.length, 'note')}`), N[6] ? h('p.ox-p', N[6]) : '', h('h3', grp == null ? 'Most connected neighbours' : g.k.g[grp][1]), h('div.ox-rows', l.slice(0, 30).map((i) => h('button.ox-row', { type: 'button', onclick: () => step(i) }, h('span', g.name(i)), h('small', String(g.adj[i].length))))));
   }
   const pick = (q, f, box) => { box.replaceChildren(...(q.trim() ? find(ids, q, (i) => [g.name(i), g.k.n[i][6]]).slice(0, 6) : []).map((i) => h('button.ox-row', { type: 'button', onclick: () => { box.replaceChildren(); f(i); } }, h('span', g.name(i)), h('small', g.grp(i)[1])))); };
   const find1 = search(`Go to one of ${n0(ids.length)} notes`, (v) => pick(v, (i) => { find1.value = ''; step(i); }, hits));

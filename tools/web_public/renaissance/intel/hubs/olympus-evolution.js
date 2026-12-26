@@ -1,7 +1,7 @@
 // 03 Evolution: Olympus as a river. Every day since the first saved change is one slice, thick = more work, split by area. Drag along it to
 // read what was built that day; below, the pages in the order they were born, the decisions, and what still does not work.
-import { h, s, hub, ops, dDay, dLong, n0, pl, src, sec, lead, peek, range, cols, href, more, reduced } from './ops-kit.js';
-const SHADE = [1, 0.82, 0.68, 0.56, 0.46, 0.37, 0.29, 0.22];
+import { h, s, hub, ops, dDay, dLong, n0, pl, src, sec, lead, peek, range, cols, href, more, reduced, plain, chore } from './ops-kit.js';
+const SHADE = [1, 1, 1, 1, 1, 1, 1, 1];
 function river(days, areas, pick) {
   const W = 1000, H = 300, n = days.length, mid = H / 2, keys = areas.map((a) => a[0]);
   // three-day average so the shape reads; the numbers below stay the real ones
@@ -28,7 +28,7 @@ export default hub('olympus-evolution', 'Olympus evolution', 'olympus', 'evoluti
   const rv = river(days, H.areas, (d) => {
     const top = Object.entries(d.a).sort((a, b) => b[1] - a[1]).slice(0, 3), born = H.pages.filter((p) => p.d === d.d);
     out.replaceChildren(h('p.ox-k', dLong(d.d)), h('p.ox-line2', pl(d.n, 'change')), h('p.ox-sub', 'Mostly ' + top.map(([k, v]) => `${names[k].toLowerCase().replace('jarvis', 'JARVIS')} (${v})`).join(', ')),
-      born.length ? h('p.ox-p', h('b', 'New pages: '), born.map((p) => p.t).join(', ')) : '', h('div.ox-rows', d.s.slice(0, 4).map(([, t]) => h('p.ox-row1', t))));
+      born.length ? h('p.ox-p', h('b', 'New pages: '), born.map((p) => p.t).join(', ')) : '', h('div.ox-rows', d.s.filter((x) => !chore(x[1])).slice(0, 4).map(([, t]) => h('p.ox-row1', plain(t)))));
   });
   el.append(rv.box, h('div.ox-ends', h('span', dDay(days[0].d)), h('span', 'Drag to go back'), h('span', dDay(days[days.length - 1].d))), out,
     h('ul.ox-key', H.areas.map(([, n], i) => h('li', h('i.ox-r' + i, { style: { opacity: SHADE[i] } }), n))), src('recorded', 'the repository\'s history', H.at, 'The river uses a three-day average and a square-root height so quiet days stay visible. The numbers are exact.'));

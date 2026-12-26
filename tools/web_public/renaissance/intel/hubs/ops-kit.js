@@ -31,7 +31,8 @@ export function s(tag, a, ...kids) { const e = document.createElementNS(NS, tag)
 const cache = new Map();
 const pull = (u) => { if (!cache.has(u)) cache.set(u, fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return cache.get(u); };
 /** ops('history') = intel/data/ops-history.json · site('nq/x.json') = a file of the site; null when it cannot be read */
-export const ops = (n) => pull(new URL('../data/ops-' + n + '.json', HERE).href);
+const BUILT = new Set();                                                   // when our own files were made: a source line then says "read", not "fresh"
+export const ops = (n) => pull(new URL('../data/ops-' + n + '.json', HERE).href).then((d) => { if (d && d.at) BUILT.add(d.at); return d; });
 export const site = (p) => pull(new URL(p, SITE).href);
 export const href = (p) => new URL(p, SITE).href;
 /** what the PC said last (the same reader every account page uses); null when it is off or cannot be heard */
@@ -79,7 +80,7 @@ export const bytes = (b) => (b > 1e6 ? (b / 1e6).toFixed(b > 2e7 ? 0 : 1) + ' MB
 // ---------------------------------------------------------------- pieces
 const KIND = { live: 'Live', recorded: 'Recorded', tested: 'Tested', simulated: 'Simulated', estimate: 'Estimate', yours: 'Yours, on this phone', hand: 'Written by hand' };
 /** the line under every number: what kind of number, which file, how old */
-export const src = (kind, file, at, how) => h('p.ox-src', h('b', KIND[kind] || kind), ' ' + [file, at ? ago(at) : null].filter(Boolean).join(', '), how ? h('span.ox-how', how) : null);
+export const src = (kind, file, at, how) => h('p.ox-src', h('b', KIND[kind] || kind), ' ' + [file, at ? (BUILT.has(at) ? 'read ' : '') + ago(at) : null].filter(Boolean).join(', '), how ? h('span.ox-how', how) : null);
 export const sec = (title, note, ...kids) => h('section.ox-sec', h('div.ox-h', h('h2', title), note ? h('span', note) : null), ...kids);
 export const lead = (line, sub) => h('header.ox-lead', h('p.ox-line', line), sub ? h('p.ox-sub', sub) : null);
 export const empty = (t, x) => h('div.ox-empty', h('b', t), h('p', x));
@@ -106,6 +107,10 @@ export function range(ctx) {
   const from = v.from != null ? dayET(v.from) : '2000-01-01', to = v.to != null ? dayET(v.to) : '2100-01-01';
   return { from, to, words: v.label || v.name || '', has: (d) => { const x = d && String(d).length === 10 ? d : d ? dayET(d) : null; return !!x && x >= from && x <= to; } };
 }
+/** a saved change's title in plain words: its first clause, without lane names, file names and brackets */
+export const plain = (t, n = 90) => { let x = String(t || '').replace(/^FLOW BASE [\w-]+ /, '').replace(/^[a-z]-[a-z-]+: /, '').replace(/^Owner yes [\d-]+: /, 'You said yes: ').replace(/\s*\([^)]*\.(py|md|js|json)[^)]*\)/g, '').split(/; /)[0].trim(); if (x.lastIndexOf('(') > x.lastIndexOf(')')) x = x.slice(0, x.lastIndexOf('(')).trim(); if (x.length > n) x = x.slice(0, n).replace(/[\s,:]+\S*$/, '') + '…'; return x ? x[0].toUpperCase() + x.slice(1) : ''; };
+/** true for housekeeping that says nothing to the owner */
+export const chore = (t) => /version tags|rebuilt for|checkpoint|^nightly |^merge|bump/i.test(t);
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9$%.]+/g, ' ').trim();
 const STOP = new Set('a an the and or of to in on at for with by is it as be was were this that from into not no vs per my i me do does did what when how if than then any more'.split(' '));
 const stem = (w) => (w.length > 5 ? w.replace(/(ing|ed|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w);
@@ -127,10 +132,10 @@ export function cols(vals, o = {}) {
 export const bar = (v, max, label) => h('span.ox-bar', { role: 'img', 'aria-label': label || `${v} of ${max}` }, h('i', { style: { width: Math.max(0, Math.min(100, (v / (max || 1)) * 100)) + '%' } }));
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** every hub: read first, then draw; a failure says so in plain words instead of an empty page */
-export function hub(id, title, cat, name, draw, preview) {
+export function hub(id, title, cat, name, draw, preview, ranged = false) {
   let live = 0, off = [];
   return {
-    id, title,
+    id, title, range: ranged,
     async preview(el, core) { try { await preview(el, core); } catch (_) { peek(el, cat, title, 'Not readable right now'); } },
     async mount(el, ctx) {
       const my = ++live; off = []; dress(el, cat, name); el.append(wait());

@@ -1,5 +1,5 @@
 // 95 Lessons learned: "before you try it again". Type an idea and see whether it was tried, how it ended and by how much; below, the lessons by theme.
-import { h, hub, ops, dDay, n0, pl, src, sec, lead, chips, search, find, peek, more, words, norm, range } from './ops-kit.js';
+import { h, hub, ops, dDay, n0, pl, src, sec, lead, chips, search, find, peek, more, words, plain, range } from './ops-kit.js';
 const K = { tested: 'Ideas that failed', incident: 'Problems fixed', trade: 'From trades' };
 /** near matches: rare words count more than common ones, a title word more than a text word */
 export function near(items, q) {
@@ -9,7 +9,7 @@ export function near(items, q) {
 }
 export default hub('lessons', 'Lessons learned', 'know', 'lessons', async (el, ctx) => {
   const L = await ops('lessons'), I = L.items, nt = I.filter((x) => x.k === 'tested').length, res = h('div', { role: 'status' });
-  const row = (x) => h('details.ox-ev', { data: { k: x.k } }, h('summary', h('time', x.d ? dDay(x.d) : ''), h('span', x.t)), h('div', h('p.ox-p', x.x), src(x.k === 'tested' ? 'tested' : 'recorded', x.f, x.d)));
+  const row = (x) => h('details.ox-ev', { data: { k: x.k } }, h('summary', h('time', x.d ? dDay(x.d) : ''), h('span', plain(x.t, 140))), h('div', h('p.ox-p', x.x), src(x.k === 'tested' ? 'tested' : 'recorded', x.f, x.d)));
   const inp = h('input', { type: 'text', placeholder: 'e.g. bigger size on Mondays', 'aria-label': 'Your idea', maxlength: 160 });
   const ask = () => { const q = inp.value.trim(); if (!q) return res.replaceChildren(); const r = near(I.filter((x) => x.k === 'tested'), q); res.replaceChildren(h('p.ox-verdict', { data: { s: r.length ? 'warn' : 'ok' } }, r.length ? `${pl(r.length, 'test')} already came close to this` : 'Nothing close on file. It may be new.'), h('div.ox-rows', r.map((k) => row(k.x)))); };
   el.append(h('form.ox-before', { onsubmit: (e) => { e.preventDefault(); ask(); } }, h('h2', 'Before you try it again'), h('p.ox-sub', `${n0(nt)} ideas were tested and thrown out. Type yours and see.`), h('div.ox-form.is-row', inp, h('button.ox-btn.is-main', 'Check')), h('div.ox-try', ['bigger size on Mondays', 'trail the stop', 'trade the overnight session', 'skip high VIX'].map((t) => h('button', { type: 'button', onclick: () => { inp.value = t; ask(); } }, t))), res));
