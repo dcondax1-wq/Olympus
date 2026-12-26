@@ -18,8 +18,12 @@ const T = await import(pathToFileURL(path.join(REN, 'intel/today3.js')).href), J
   check('a. one he opened today steps back', ids(at('2026-12-24', 700, 3))[0] === 'vol' && ids(at('2026-12-30', 570, 2), { calendar: '2026-12-30' })[0] === 'rates');
   check('a. New York time, winter and summer', T.etNow(Date.parse('2026-12-27T03:30:00Z')).day === '2026-12-26' && T.etNow(Date.parse('2026-12-27T03:30:00Z')).wd === 5 && T.etNow(Date.parse('2026-07-01T13:30:00Z')).min === 570);
 }
+{ // the rail
+  const R = await import(pathToFileURL(path.join(REN, 'hubs/rail.js')).href), w = { shelves: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], hubs: [{ id: '1', shelf: 'b', href: 'hubs/one.html' }, { id: '2', shelf: 'a', href: 'hubs/two.html' }, { id: '3', shelf: 'a', href: 'hubs/three.html' }] }, p = R.place(w, 'three.html');
+  check('a. the rail: before and after in the order of the wall, going round', p.prev.id === '2' && p.next.id === '1' && p.k === 2 && p.n === 2 && R.place(w, 'one.html').next.id === '2' && R.place(w, 'nope.html') === null, p);
+}
 { // b
-  const w = J('nq/hubs/wall.json'), pages = fs.readdirSync(path.join(REN, 'hubs')).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)), on = new Set(w.hubs.map((x) => x.id)), reg = new Set(J('renaissance/intel/registry.json').hubs.map((x) => x.id)), left = pages.filter((p) => !on.has(p) || !reg.has(p));
+  const w = J('nq/hubs/wall.json'), pages = fs.readdirSync(path.join(REN, 'hubs')).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)), on = new Map(w.hubs.map((x) => [x.href, x.id])), reg = new Map(J('renaissance/intel/registry.json').hubs.map((x) => [x.href, x.id])), left = pages.filter((p) => !on.has(`hubs/${p}.html`) || reg.get(`renaissance/hubs/${p}.html`) !== on.get(`hubs/${p}.html`));
   check('b. every hub page is on the wall and in the registry (python tools/hubs/wall_build.py --sync)', !left.length, left);
   check('b. every picture is on disk and small', !w.hubs.filter((x) => x.img && (!fs.existsSync(path.join(REN, x.img)) || fs.statSync(path.join(REN, x.img)).size > 90000)).length);
   check('b. every hub: a name, a line, a shelf that exists; the file stays small', w.hubs.every((x) => x.name && x.line && w.shelves.some((s) => s.id === x.shelf)) && fs.statSync(path.join(WEB, 'nq/hubs/wall.json')).size < 60000);

@@ -30,9 +30,9 @@ OUT = os.path.join(DATA, "wall.json")
 THUMB_W = 480
 
 SHELVES = [
-    ("day", "Price and the day", "Where NQ is, and what a normal day looks like"),
+    ("day", "Price and the day", "Where NQ is, and what is normal"),
     ("flow", "Who is trading", "Big players, dealers, buyers and sellers"),
-    ("fear", "Fear and odds", "How nervous the market is, and what it bets on"),
+    ("fear", "Fear and odds", "How nervous the market is"),
     ("economy", "Economy and the Fed", "Releases, rates and the money behind them"),
     ("companies", "Companies", "The few names that move the Nasdaq"),
     ("world", "The world", "Other markets that pull on NQ"),
@@ -85,8 +85,8 @@ MAP = {
     "evals": ("proof", "Eval machine", "10,000 tries at an MFFU eval, with sliders", "#FF7FD0", "#A81E78", "mffu prop pass fail simulator funded"),
     "scout": ("proof", "Scout, the crawler", "Spiders read filings, the Fed and NQ", "#B18CFF", "#5B2FC2", "crawler spiders filings"),
     "dataroom": ("proof", "Data room", "11 full-screen scenes of the bot's own data", "#8AA2FF", "#3550B8", "film scenes bot"),
-    "lifemap": ("you", "Life map", "Your time, habits, money and goals as one map. Only on this phone", "#5FE6D8", "#0B6F63", "time goals habits personal"),
-    "streaks": ("you", "Streaks", "Every good habit as a growing crystal. Only on this phone", "#8BF0FF", "#0B6A7A", "habits crystal days"),
+    "lifemap": ("you", "Life map", "Your time, habits and goals as one map", "#5FE6D8", "#0B6F63", "time goals habits personal"),
+    "streaks": ("you", "Streaks", "Every good habit as a growing crystal", "#8BF0FF", "#0B6A7A", "habits crystal days"),
     "localmap": ("you", "Local map", "Towns and trades where the best website clients are", "#FF8A78", "#B4391F", "leads clients websites towns agency"),
     "closemath": ("you", "Close math", "From calls to clients to dollars a month", "#62E59B", "#0B7A45", "sales calls revenue agency money"),
 }
@@ -99,7 +99,7 @@ WEEK = {
     "opening": [{"wd": [0, 1, 2, 3, 4], "a": "09:00", "b": "10:15", "s": 84, "t": "The first 30 minutes decide a lot. See what each type became"}],
     "overnight": [{"wd": [0, 1, 2, 3, 4], "a": "05:00", "b": "09:00", "s": 66, "t": "Before the open: what days did after a night like this"}],
     "heartbeat": [{"wd": [0, 1, 2, 3, 4], "a": "10:15", "b": "16:00", "s": 50, "t": "NQ is open: is this minute fast or slow for the hour?"}],
-    "bigmoney": [{"wd": [4], "a": "15:45", "b": "23:59", "s": 64, "t": "The weekly position report comes out Fridays at 3:30 PM"}, {"wd": [5, 6], "a": "00:00", "b": "23:59", "s": 58, "t": "Weekend read: who is long and short, from Friday's report"}],
+    "bigmoney": [{"wd": [4], "a": "15:45", "b": "23:59", "s": 64, "t": "The weekly position report comes out Fridays at 3:30 PM"}, {"wd": [5, 6], "a": "00:00", "b": "23:59", "s": 58, "t": "Weekend read: who is long and who is short"}],
     "worldclock": [{"wd": [6], "a": "15:00", "b": "23:59", "s": 60, "t": "NQ opens at 6 PM ET. Asia trades first"}],
     "evals": [{"wd": [5, 6], "a": "00:00", "b": "23:59", "s": 48, "t": "Market closed: a quiet day to see what passing really takes"}],
     "graveyard": [{"wd": [5], "a": "00:00", "b": "23:59", "s": 40, "t": "Weekend read: ideas already paid for, so you never pay twice"}],
@@ -266,12 +266,38 @@ def f_dataroom():
     return {"fact": f"NQ last on file {c[-1]:,.0f}", "d": th["days"][-1]["d"], "spark": c[-60:], "sparkOf": "NQ, daily"}
 
 
+def f_bigmoney():
+    d = load(DATA, "bigmoney.json")
+    g = {x["k"]: x for x in d["groups"]}
+    far = max(d["groups"], key=lambda x: abs(x["rank"] - 50))
+    am, sig = g["am"], []
+    if far["rank"] >= 90 or far["rank"] <= 10:
+        side = "more long" if far["rank"] >= 90 else "more short"
+        n = far["rank"] if far["rank"] >= 90 else 100 - far["rank"]
+        sig.append({"s": 74, "d": d["asof"], "t": f"{far['name']} are {side} Nasdaq futures than in {n}% of the last three years"})
+    return {"fact": f"{am['name']} net {'long' if am['net'] > 0 else 'short'} {abs(am['net']):,} contracts", "d": d["asof"], "spark": [w[2] - w[3] for w in d["weeks"]][-60:], "sparkOf": "Asset managers, net contracts", "sig": sig}
+
+
+def f_auctions():
+    d = load(DATA, "auctions.json")
+    sig = []
+    for a in d.get("next") or []:                                  # the 10 and 30-year move rates most; a 2-year sale is a quiet one
+        m = re.match(r"(\d+):(\d\d) (AM|PM)", a["at"])
+        hh = int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)
+        sig.append({"at": f"{a['d']}T{hh:02d}:{m.group(2)}:00", "base": 80 if a["t"] in ("10-Year", "30-Year") else 62, "k": 10, "t": f"The Treasury sells ${a['size']:,.0f}bn of {a['t'].lower()} debt {{in}}"})
+    out = f_any("auctions")
+    n = (d.get("next") or [None])[0]
+    if n:
+        out["fact"] = f"Next: {n['t'].lower()}, {nice(n['d'])}"
+    return {**out, "sig": sig}
+
+
 def f_any(hub_id):
     """a hub without its own reader here: its file says its finding itself (first of these keys that is a sentence)"""
     d = load(DATA, hub_id + ".json")
     if not isinstance(d, dict):
         return {}
-    out = {"d": day_of(d.get("asof") or d.get("updated") or d.get("built") or d.get("generated"))}
+    out = {"d": day_of(d.get("asof") or d.get("asof_et") or d.get("to") or d.get("updated") or d.get("built") or d.get("generated"))}
     if isinstance(d.get("asof"), dict):
         out["d"] = max([day_of(x) for x in d["asof"].values()] or [""])
     for k in ("fact", "finding", "headline", "one", "line", "say", "summary"):
@@ -290,7 +316,22 @@ def f_any(hub_id):
 
 
 READ = {"terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
-        "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
+        "bigmoney": f_bigmoney, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
+
+
+def own_colours(hub_id):
+    """the two colours the page itself wears (--hub-acc / --hub-acc-l), so its tile and its page are the same thing"""
+    try:
+        with open(os.path.join(HUBS, hub_id + ".html"), encoding="utf-8") as fh:
+            t = fh.read(9000)
+    except OSError:
+        return {}
+    a, b = re.search(r"--hub-acc:\s*(#[0-9a-fA-F]{6})", t), re.search(r"--hub-acc-l:\s*(#[0-9a-fA-F]{6})", t)
+    if a:                                                          # no gold anywhere: a colour that leans to it keeps the one in MAP
+        r, g, bl = (int(a.group(1)[k:k + 2], 16) for k in (1, 3, 5))
+        if r > bl and r >= g and (r - bl) > 40 and 0.42 < (g - bl) / max(1, r - bl) < 0.98:
+            return {}
+    return {**({"c": a.group(1)} if a else {}), **({"cl": b.group(1)} if b else {})}
 
 
 def poster(hub_id):
@@ -333,16 +374,22 @@ def write_registry(reg):
         fh.write(t)
 
 
+def row_of(reg, i):
+    """a hub page's own registry row. By its link, not its id: 'economy' was already the name of a hub without a 3D page"""
+    href = "renaissance/dataroom.html" if i == "dataroom" else f"renaissance/hubs/{i}.html"
+    return next((h for h in reg["hubs"] if h.get("href") == href), None)
+
+
 def sync(today):
     """a registry row for every hub page that has none, so search, favorites, the map and the Observatory know it"""
     reg = load(REG)
     have, n, new = {h["id"] for h in reg["hubs"]}, max(h["n"] for h in reg["hubs"]), []
     for i in pages():
-        if i in have:
+        if row_of(reg, i):
             continue
         shelf, name, line, _c, _cl, words = MAP.get(i) or ("", i.replace("-", " ").capitalize(), "A new hub", "", "", "")
         n += 1
-        row = {"id": i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "", "metrics": [], "areas": ["data"],
+        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "", "metrics": [], "areas": ["data"],
                "links": [x for x in LINKS.get(shelf, []) if x != i], "perm": "phone" if i in PRIVATE else "public", "words": words.split() + ["3d", "hub"], "href": f"renaissance/hubs/{i}.html"}
         if poster(i):
             row["img"] = "renaissance/" + poster(i)
@@ -350,31 +397,32 @@ def sync(today):
         reg["hubs"].append(row)
         new.append(i)
     more = 0
-    for h in reg["hubs"]:                                            # the words he might type: "bitcoin", "apple", "yield" must find a hub
-        add = [w for w in (MAP.get(h["id"]) or [""] * 6)[5].split() if w not in h["words"]]
+    for i in pages():                                                # the words he might type: "bitcoin", "apple", "yield" must find a hub
+        h = row_of(reg, i)
+        add = [w for w in (MAP.get(i) or [""] * 6)[5].split() if w not in h["words"]]
         if add and h.get("layout") == "film":
             h["words"], more = add + h["words"], more + 1
-        if h["id"] in new or h.get("layout") != "film" or h.get("img") or not poster(h["id"]):
+        if h.get("img") or not poster(i):
             continue
-        h["img"], more = "renaissance/" + poster(h["id"]), more + 1       # the poster came after the row
+        h["img"], more = "renaissance/" + poster(i), more + 1       # the poster came after the row
     if new or more:
         write_registry(reg)
     return new
 
 
 def build(write=True):
-    reg = {h["id"]: h for h in load(REG)["hubs"]}
+    reg = load(REG)
     hubs, notes, newest = [], [], ""
     order = [i for i in MAP if exists(i)] + [i for i in pages() if i not in MAP]
     for i in order:
         shelf, name, line, c, cl, _w = MAP.get(i) or ("new", "", "", "#A9B8D4", "#3E4C68", "")
-        row = reg.get(i) or {}
+        row = row_of(reg, i) or {}
         try:
             say = READ[i]() if i in READ else f_any(i)
         except (KeyError, TypeError, ValueError, IndexError, StopIteration, ZeroDivisionError) as e:
             say = f_any(i)
             notes.append(f"{i}: its file changed shape ({type(e).__name__} {e}), the plain line stays")
-        h = {"id": i, "shelf": shelf, "name": row.get("name") or name or i, "line": row.get("line") or line, "href": "dataroom.html" if i == "dataroom" else f"hubs/{i}.html", "c": c, "cl": cl}
+        h = {"id": row.get("id") or i, "shelf": shelf, "name": row.get("name") or name or i, "line": row.get("line") or line, "href": "dataroom.html" if i == "dataroom" else f"hubs/{i}.html", "c": c, "cl": cl, **own_colours(i)}
         p = poster(i)
         if p:
             h["img"], h["big"] = thumb(i, p, write), p
@@ -409,8 +457,8 @@ def main(argv=None):
         print("registry: " + (f"{len(new)} added: {', '.join(new)}" if new else "every hub page has a row"))
     d, notes = build(write=not a.check)
     if a.check:
-        reg = {h["id"] for h in load(REG)["hubs"]}
-        notes += [f"{i}: no registry row (run --sync)" for i in pages() if i not in reg] + [f"{i}: no shelf in MAP" for i in pages() if i not in MAP]
+        reg = load(REG)
+        notes += [f"{i}: no registry row (run --sync)" for i in pages() if not row_of(reg, i)] + [f"{i}: no shelf in MAP" for i in pages() if i not in MAP]
         old = load(OUT)
         if not old or [h["id"] for h in old["hubs"]] != [h["id"] for h in d["hubs"]]:
             notes.append("wall.json does not list the same hubs as the disk (run the build)")

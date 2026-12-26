@@ -72,6 +72,7 @@ html.fl-on, html.fl-on body { overflow: hidden; }
 .fl-pic, .fl-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fl-pic img { object-fit: cover; object-position: 50% 40%; -webkit-user-drag: none; }
 .fl::after { content: ""; position: absolute; inset: 44% 0 0; background: linear-gradient(transparent, color-mix(in srgb, black 82%, transparent) 52%, black); pointer-events: none; }
+.fl::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 120px; background: linear-gradient(color-mix(in srgb, black 70%, transparent), transparent); pointer-events: none; }
 .fl-top { position: absolute; z-index: 2; left: 20px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); display: flex; align-items: center; min-height: 48px; }
 .fl-n { margin-right: auto; font: 500 15px/1 var(--hs-font); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px black; }
 .fl .wl-star { position: static; width: 48px; height: 48px; }
