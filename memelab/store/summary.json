@@ -1,5 +1,5 @@
 {
- "at": 1798328545,
+ "at": 1798328595,
  "note": "Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). The lists are different samples: never add them together.",
  "lists": {
   "base_v2_chain": {
@@ -308,7 +308,7 @@
     }
    }
   },
-  "launch_fluxbeam_robot": {
+  "launch_fluxbeam": {
    "pools": 34,
    "first_look": {
     "money": 34

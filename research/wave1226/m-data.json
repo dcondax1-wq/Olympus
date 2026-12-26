@@ -1,7 +1,7 @@
 {
  "lane": "m-data",
  "done": true,
- "summary": "The meme coin data is up, with the dead coins counted, and the answer is plain: $100 in a random new coin was worth about $7 after one hour and $4 after a day (half did worse), and most brand new coins never held real money at all.",
+ "summary": "The meme coin data is up, with the dead coins counted, and the answer is plain: $100 in a random pump.fun coin that reached the open market with at least $100 in its pool was worth about $7 after one hour and $4 after a day (half did worse), and most brand new launches we could price had under $100 in them after a minute.",
  "items": [
   {
    "t": "Daily prices for 77 meme coins plus bitcoin, ether and solana, delisted ones kept",
@@ -54,7 +54,7 @@
    "p": "memelab/store/listed/index.json"
   },
   {
-   "t": "Random new pump.fun pools, 10 days, 241 with $100 or more in them after a minute: $100 became $7 in the middle case after 1 hour (45 of 241 ended ahead) and $4 after 1 day (23 of 214 ahead). The average looks better only because of a few big winners: at 1 day $58, without the best one $34",
+   "t": "Random new pump.fun pools, 10 days, 241 with $100 or more in them after a minute: $100 became $7 in the middle case after 1 hour (45 of 241 ended ahead) and $4 after 1 day (23 of 214 ahead). The average is pulled up by a few big winners: at 1 day $58, without the best one $34",
    "k": "result",
    "p": "memelab/store/summary.json"
   },
@@ -74,7 +74,7 @@
    "p": "memelab/data/chain.py"
   },
   {
-   "t": "26 of 33 live new coins that looked up after an hour were one robot painting the same chart on one exchange: kept apart, not counted as winners",
+   "t": "26 of 33 live new coins that looked up after an hour sit on one exchange and all ended at nearly the same liquidity. It looks automated (our guess, cause not checked): kept apart, not counted as winners",
    "k": "found",
    "p": "memelab/data/summary.py"
   },

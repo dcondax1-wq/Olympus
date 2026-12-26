@@ -49,8 +49,8 @@ def famous(wait=7):
 def run():
     by, now, out = loader.snaps_by_pool(), time.time(), {}
     groups = {}
-    for p in loader.pools():                                # one robot's painted charts on FluxBeam would pass for winners: shown on their own
-        groups.setdefault(p["how"] + ("_fluxbeam_robot" if p["how"] == "launch" and p["dex"] == "fluxbeam" else ""), []).append(p)
+    for p in loader.pools():                                # FluxBeam pools nearly all end at the same liquidity (cause not checked): shown on their own
+        groups.setdefault(p["how"] + ("_fluxbeam" if p["how"] == "launch" and p["dex"] == "fluxbeam" else ""), []).append(p)
     for how, ps in sorted(groups.items()):
         c, res = {}, {}
         for p in ps:
