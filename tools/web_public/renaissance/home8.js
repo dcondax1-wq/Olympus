@@ -118,7 +118,7 @@ export function nowCard(m, P, nowS, bot) {
   const j = (...xs) => xs.filter(Boolean).join(' · ');
   if (!m || (!m.has && st === 'none')) return { title: 'Waiting for the PC report', sub: j(hol, px) || 'Nothing heard from the PC yet', tone: 'wait' };
   if (st === 'down' && pc.planned) return { title: 'PC off (your choice)', sub: 'No trades today', tone: 'idle' };
-  if (st === 'down') return { title: String(pc.label || 'Bot down').replace(/ on the PC$/, ''), sub: pc.code === 'DOWN' ? 'At the PC: double-click START_BOT.bat, type your phrase' : 'Check the PC is on and the bot is running', tone: 'bad' };
+  if (st === 'down') return { title: String(pc.label || 'Bot down').replace(/ on the PC$/, ''), sub: pc.code === 'DOWN' ? 'At the PC: double-click START_BOT.bat, type your phrase' : 'Check the PC is on, then double-click START_BOT.bat and type your phrase', tone: 'bad' };
   if (st === 'trade') {
     const o = (Array.isArray(m.trades) ? m.trades : []).find((x) => x && x.open);
     const who = o ? `${o.bot === 'lit' ? bot || 'Zlarior' : o.who || 'A bot'} ${o.side || ''}`.trim() : '';

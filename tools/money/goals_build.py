@@ -57,7 +57,7 @@ WEEK = [
      "why": "No trades until Tue Jan 5 (your call). Every account is flat.", "done": False, "auto": True},
     {"date": "2026-12-28", "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
-            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
+            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
     {"date": "2026-12-31", "what": "Leave the PC and bot on until Thursday 4 PM ET",
      "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. "
             "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.", "done": False},
