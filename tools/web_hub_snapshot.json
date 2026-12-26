@@ -777,124 +777,124 @@
  },
  "changelog": [
   {
-   "t": 1798199704,
-   "date": "2026-12-25",
-   "title": "Board: scripts deferred, 44 KB less before the first paint"
-  },
-  {
-   "t": 1798199487,
-   "date": "2026-12-25",
+   "t": 1798285663,
+   "date": "2026-12-26",
    "title": "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)"
   },
   {
-   "t": 1798199443,
-   "date": "2026-12-25",
+   "t": 1798285637,
+   "date": "2026-12-26",
    "title": "vault: rebuilt for this landing (tools/obsidian_brain.py)"
   },
   {
-   "t": 1798199432,
-   "date": "2026-12-25",
-   "title": "Money plan: real dollars for ATLAS alone; one to-do list on the Board"
+   "t": 1798285620,
+   "date": "2026-12-26",
+   "title": "Learning journal stops dropping lessons every night; My Accounts balances follow the PC's last report; help page tax date"
   },
   {
-   "t": 1798192712,
-   "date": "2026-12-25",
-   "title": "Kalshi cloud paper: 2026-12-25 (27 live-leg bets +$12.39; all legs 46 bets +$2.17)"
+   "t": 1798260270,
+   "date": "2026-12-26",
+   "title": "STATE: JARVIS money answers live; publish limit is 10 a day everywhere"
   },
   {
-   "t": 1798173788,
-   "date": "2026-12-25",
-   "title": "Forecast card: a funded ATLAS says funded, the odds say what they assume"
+   "t": 1798257748,
+   "date": "2026-12-26",
+   "title": "STATE: one report page for Dec 25"
   },
   {
-   "t": 1798173478,
-   "date": "2026-12-25",
-   "title": "Forecast: a stopped bot's paper money never seeds the nightly odds, the last real report does"
+   "t": 1798255109,
+   "date": "2026-12-26",
+   "title": "JARVIS money answers: evals never pay, LIT's real total, Black Friday, no trade counted twice; tags, ledger, state"
   },
   {
-   "t": 1798168626,
-   "date": "2026-12-25",
-   "title": "STATE: team wave live, dashboard intro preview"
+   "t": 1798254933,
+   "date": "2026-12-26",
+   "title": "Agency bot 2026-12-25"
   },
   {
-   "t": 1798168552,
-   "date": "2026-12-25",
-   "title": "Agency bot 2026-12-24"
+   "t": 1798254497,
+   "date": "2026-12-26",
+   "title": "JARVIS money: a solver for sums, rules, dates and results, and a strict judge"
   },
   {
-   "t": 1798168514,
-   "date": "2026-12-25",
-   "title": "Site data as published 22:20 ET; pc_feed under its size budget"
+   "t": 1798252514,
+   "date": "2026-12-26",
+   "title": "Ledger: six ATLAS signals after 12-04, not five"
   },
   {
-   "t": 1798168357,
-   "date": "2026-12-25",
-   "title": "pc_feed: back under the size budget"
+   "t": 1798252445,
+   "date": "2026-12-26",
+   "title": "Trades: ATLAS's Dec 22 signal on the Zlarior accounts counts as ATLAS, not LIT; finder round 21:31 ET"
   },
   {
-   "t": 1798168275,
-   "date": "2026-12-25",
-   "title": "Team wave 12-25 landed: a stopped bot's paper money never reaches a page, Home counts every account due, worker caches v414"
+   "t": 1798250763,
+   "date": "2026-12-26",
+   "title": "JARVIS bank 7: 30 new money questions, checked against the files, written before the code changes"
   },
   {
-   "t": 1798167088,
-   "date": "2026-12-25",
-   "title": "Hubs nightly 12-24 landed: phone cache tag v413"
+   "t": 1798250762,
+   "date": "2026-12-26",
+   "title": "Nightly learning 2026-12-25"
   },
   {
-   "t": 1798166996,
-   "date": "2026-12-25",
-   "title": "Hubs nightly 2026-12-24: rebuild 7 hubs (12-23 not gradable yet)"
+   "t": 1798250518,
+   "date": "2026-12-26",
+   "title": "Site data as published 20:59 ET"
   },
   {
-   "t": 1798166086,
-   "date": "2026-12-25",
-   "title": "Test: the market globe is measured where it now sits on the page"
+   "t": 1798250517,
+   "date": "2026-12-26",
+   "title": "Vault test: any version of the file"
   },
   {
-   "t": 1798166013,
-   "date": "2026-12-25",
-   "title": "Button robot: final list, 0 dead buttons on the merge"
+   "t": 1798250298,
+   "date": "2026-12-26",
+   "title": "Supercomputer: all five accounts on the live page, plain words for connecting Obsidian"
   },
   {
-   "t": 1798165980,
-   "date": "2026-12-25",
-   "title": "Goals: the Rapid January odds from the bot's real size function (4 and 1 in 100, not 9 and 5.5); x-team landed; finder round 21:31"
+   "t": 1798249761,
+   "date": "2026-12-26",
+   "title": "Version tags for the supercomputer landing"
   },
   {
-   "t": 1798165842,
-   "date": "2026-12-25",
-   "title": "Speed: newest tip 9c2eb9db, Trading and Bots fixes confirmed"
+   "t": 1798249657,
+   "date": "2026-12-26",
+   "title": "Supercomputer: no small JARVIS button on his own page; Brief me stays first"
   },
   {
-   "t": 1798165474,
-   "date": "2026-12-25",
-   "title": "Speed: the final build a295add1, changed pages measured again"
+   "t": 1798249594,
+   "date": "2026-12-26",
+   "title": "JARVIS reads and writes his Obsidian: the vault folder on the computer, the private GitHub copy on the phone"
   },
   {
-   "t": 1798165043,
-   "date": "2026-12-25",
-   "title": "Data hubs: picture and glow drawn in one last pass; the kit loads the same shared runtime as the pages"
+   "t": 1798249181,
+   "date": "2026-12-26",
+   "title": "Supercomputer: phone can connect to the vault, solid sheets; STATE"
   },
   {
-   "t": 1798164562,
-   "date": "2026-12-25",
-   "title": "Captain: the lead's service-worker patch, tested on this branch"
+   "t": 1798249066,
+   "date": "2026-12-26",
+   "title": "Site data as published 20:25 ET"
   },
   {
-   "t": 1798164448,
-   "date": "2026-12-25",
-   "title": "Bots HQ: no layout jump on open (0.72 to 0.001 on a phone); no report is called no report"
+   "t": 1798249066,
+   "date": "2026-12-26",
+   "title": "JARVIS supercomputer: a full-screen machine hall you talk to (renaissance/super.html), answers printed out, accounts live, the Obsidian picture lights up with e"
   },
   {
-   "t": 1798164374,
-   "date": "2026-12-25",
-   "title": "Tests: the press test does not measure mid-scroll; the NQ desk check does not wait for a kit that page dropped"
+   "t": 1798248998,
+   "date": "2026-12-26",
+   "title": "Obsidian: Claude's side of the private vault + the new parts of Olympus in ZEUS Brain"
   },
   {
-   "t": 1798164314,
-   "date": "2026-12-25",
-   "title": "Button robot: list after the wave; a page's Pause really stops in the robot"
+   "t": 1798248210,
+   "date": "2026-12-26",
+   "title": "JARVIS search index rebuilt for the new brain"
+  },
+  {
+   "t": 1798247798,
+   "date": "2026-12-26",
+   "title": "STATE + proof: JARVIS' new brain"
   }
  ],
  "props": {

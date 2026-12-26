@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-25 20:58 ET",
+ "built": "2026-12-26 06:48 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 25 20:53 ET",
+ "pc": "PC last reported Dec 26 1:23 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 20:53 ET",
+   "src": "PC board, Dec 26 1:07 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -34,7 +34,7 @@
     "rule": "Builder eval: no best-day rule",
     "line": "No trading day this week."
    },
-   "status_line": "Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card sho"
+   "status_line": "Balance $51,238 (PC last report, Dec 23 15:11 ET): $1,762 to pass, $1,158.90 of room above the floor ($50,079.10). The live card shows today"
   },
   {
    "key": "atlas",
@@ -42,7 +42,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "PASSED",
    "end": 26946.0,
-   "src": "PC board, Dec 25 20:53 ET",
+   "src": "PC board, Dec 26 1:07 ET",
    "room": null,
    "to_pass": 0.0,
    "trades": 0,
@@ -67,7 +67,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 20:53 ET",
+   "src": "PC board, Dec 26 1:07 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -83,7 +83,7 @@
     "rule": "Rapid EOD eval: best day at most 30% of the profit",
     "line": "No trading day this week."
    },
-   "status_line": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a "
+   "status_line": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). PC last report, Dec 23 15:11 ET: $1,262 to pass, $852.42 of room."
   },
   {
    "key": "rapid2",
@@ -91,7 +91,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 20:53 ET",
+   "src": "PC board, Dec 26 1:07 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -107,7 +107,7 @@
     "rule": "Rapid EOD eval: best day at most 30% of the profit",
     "line": "No trading day this week."
    },
-   "status_line": "Bought Dec 3, started Dec 4. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live ca"
+   "status_line": "Bought Dec 3, started Dec 4. PC last report, Dec 23 15:11 ET: $1,614 to pass, $866.14 of room. Pass: +$1,500 in 4+ days, no day over 30% ($4"
   },
   {
    "key": "fresh25",
@@ -115,7 +115,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 20:53 ET",
+   "src": "PC board, Dec 26 1:07 ET",
    "room": 457.0,
    "to_pass": null,
    "trades": 2,
@@ -135,7 +135,7 @@
     "rule": "Builder eval: no best-day rule",
     "line": "No winning day this week."
    },
-   "status_line": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report (Dec 17): $1,161.82 to pass, only $457 of room"
+   "status_line": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report, Dec 23 15:11 ET: $1,345 to pass, $273.82 of room"
   }
  ],
  "strategies": [
@@ -189,14 +189,14 @@
  "changes": {
   "n": 200,
   "items": [
-   "Supercomputer: all five accounts on the live page, plain words for connecting Obsidian",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Version tags for the supercomputer landing",
-   "Supercomputer: no small JARVIS button on his own page; Brief me stays first",
-   "JARVIS reads and writes his Obsidian: the vault folder on the computer, the private GitHub copy on...",
-   "Supercomputer: phone can connect to the vault, solid sheets; STATE",
-   "Site data as published 20:25 ET"
+   "Learning journal stops dropping lessons every night; My Accounts balances follow the PC's last...",
+   "JARVIS money answers: evals never pay, LIT's real total, Black Friday, no trade counted twice;...",
+   "Agency bot 2026-12-25",
+   "JARVIS money: a solver for sums, rules, dates and results, and a strict judge",
+   "Ledger: six ATLAS signals after 12-04, not five",
+   "Trades: ATLAS's Dec 22 signal on the Zlarior accounts counts as ATLAS, not LIT; finder round 21:31..."
   ]
  },
  "next": {
@@ -404,10 +404,12 @@
    "src": "Decide card"
   }
  ],
- "missing": [],
+ "missing": [
+  "PC live numbers: last report Dec 26 1:23 ET (5 h ago)"
+ ],
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 25 20:53 ET"
+  "board_pc": "Dec 26 1:23 ET"
  }
 }
