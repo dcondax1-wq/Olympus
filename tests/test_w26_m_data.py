@@ -67,6 +67,13 @@ class Chain(unittest.TestCase):
         s = watch.to_snap("solana:Aa", {"dexId": "pumpswap", "priceUsd": "0.0000011", "priceNative": "0.0000000183", "liquidity": {"usd": 1060, "base": 9.6e8, "quote": 0.02}}, 1)
         self.assertLess(s["liq"], 3)
 
+    def test_two_sources_agree(self):
+        from memelab.data import check
+        got = check.run()
+        n, ok = sum(v[0] for v in got.values()), sum(v[1] for v in got.values())
+        self.assertGreater(n, 100)
+        self.assertGreater(ok / n, 0.95)
+
     def test_first_look_is_not_the_opening(self):
         for p in loader.pools():
             if p["how"] in ("graduated", "launch_chain", "base_v2_chain"):
