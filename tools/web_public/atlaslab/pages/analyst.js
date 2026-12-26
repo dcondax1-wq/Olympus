@@ -1,4 +1,4 @@
-// ATLAS Research: the analyst page. A question in plain words -> a real test on every recorded session -> the answer, kept on this phone.
+// Deep Field: the analyst page. A question in plain words -> a real test on every recorded session -> the answer, kept on this phone.
 // The thinking is core/analyst.js, run in the worker (core/research.js). This file only draws. Everything from a file goes in as text.
 import research from '../core/research.js';
 import * as A from '../core/analyst.js?v=1';
@@ -73,7 +73,7 @@ async function bring(file) {
     m.textContent = `${r.bars.toLocaleString('en-US')} bars of ${r.step} minutes became ${r.sessions} sessions, ${r.first} to ${r.last}. ${own} of them are new to the table and are now in every test.${r.thin ? ` ${r.thin} days were left out (not a full day, or the 14 days needed first).` : ''}${r.skipped ? ` ${r.skipped} lines could not be read.` : ''}${r.local ? ' I read the times as New York time.' : ''}`; kept();
   } catch (e) { m.textContent = String(e.message || e); }
 }
-async function save() { const m = await open(), o = { made: new Date().toISOString(), exps: await m.all('exps'), queue: await m.all('queue'), asks: await m.all('asks'), kv: await m.all('kv') }, a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })), download: 'atlas-research.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+async function save() { const m = await open(), o = { made: new Date().toISOString(), exps: await m.all('exps'), queue: await m.all('queue'), asks: await m.all('asks'), kv: await m.all('kv') }, a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })), download: 'deep-field-research.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 let clearArm = 0;
 async function wipe(b) { if (Date.now() - clearArm > 5000) { clearArm = Date.now(); b.textContent = 'Tap again to delete your imported bars'; return; } clearArm = 0; await (await open()).clear('bars'); await research.reload(); b.textContent = 'Remove my imported bars'; els.msg.textContent = 'Your imported bars are gone. The published table is untouched.'; kept(); }
 

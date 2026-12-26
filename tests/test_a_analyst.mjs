@@ -1,7 +1,7 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const W = new URL('../tools/web_public/atlaslab/', import.meta.url);
 const { run } = await import(new URL('core/exp.js', W));
-const G = JSON.parse(fs.readFileSync(new URL('data/golden_exp.json', W)));
+const G = JSON.parse(fs.readFileSync(new URL('data/golden_exp_browser.json', W)));
 const near = (a, b, at) => {
   if (typeof b === 'number' && typeof a === 'number') return assert.ok(Math.abs(a - b) <= 2e-6, `${at}: ${a} vs ${b}`);
   if (b && typeof b === 'object') { assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(), at); for (const k in b) near(a[k], b[k], at + '.' + k); return; }
@@ -9,6 +9,10 @@ const near = (a, b, at) => {
 };
 const PART = process.env.PART || 'all', on = (p) => PART === 'all' || PART === p;
 if (on('gold')) for (const c of G.cases) { near(run(G.table, c.spec), c.result, c.spec.id); console.log('ok', c.spec.id, c.result.verdict, c.result.n, c.result.p, c.result.pShift, c.result.pBy); }
+
+// the research engine's own pinned cases (its lane writes them): same numbers here; its verdict and p use fewer tests of luck, so those get room
+const G2 = new URL('data/golden_exp.json', W);
+if (on('gold') && fs.existsSync(G2)) { const E = JSON.parse(fs.readFileSync(G2)); for (const c of E.cases) { const r = run(E.table, c.spec), w = c.result; for (const k of ['n', 'val', 'diff']) if (w[k] != null) assert.ok(Math.abs(r[k] - w[k]) <= 1e-3, `engine ${k}: ${r[k]} vs ${w[k]}`); assert.ok(Math.abs(r.base.val - w.base.val) <= 1e-3); if (w.ci && r.ci) w.ci.forEach((v, i) => assert.ok(Math.abs(r.ci[i] - v) <= 1e-3, `engine ci ${r.ci} vs ${w.ci}`)); if (w.p != null && r.p != null) assert.ok(Math.abs(r.p - w.p) <= 0.02, `engine p ${r.p} vs ${w.p}`); if (w.years) assert.equal(r.years.length, w.years.length); console.log('ok engine case', w.verdict, r.verdict); } }
 
 // ---- the question bank: 60 questions, what each must turn into (written before the first run; score printed as it is)
 const A = await import(new URL('core/analyst.js', W)), I = await import(new URL('core/import.js', W)), { createLoop } = await import(new URL('core/loop.js', W)), { memory } = await import(new URL('core/mem.js', W)), { hash } = await import(new URL('core/exp.js', W));
@@ -28,11 +32,19 @@ const [n1, b1] = score('./a_analyst_bank.json'), [n2, b2] = score('./a_analyst_b
 assert.ok(n1 >= 58, 'question bank fell'); assert.ok(n2 >= +(process.env.BANK2_MIN || 0), 'second bank fell');
 
 // ---- every question gets a full answer: a title, marked lines, no NaN / undefined, and no condition that was not known yet
+const D = {}; for (const f of ['journal', 'experiments', 'strategies', 'skeptic', 'unknown', 'regimes', 'briefing', 'queue', 'inbox', 'status']) { const u = new URL(`data/${f}.json`, W); D[f] = fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : null; }
 const KINDS = ['fact', 'estimate', 'idea', 'unknown'], step = +(process.env.BANK_STEP || 1);
-for (const b of b1.concat(b2).filter((_, i) => on('answers') && i % step === 0)) {
-  const r = A.answer(b.q, { T, seed: 3 }), all = JSON.stringify([r.title, r.lines, r.follow.map((f) => f.q), r.table && r.table.rows]);
+for (const data of [{}, D].filter((_, i) => PART !== 'answers' + (2 - i))) for (const b of b1.concat(b2).filter((_, i) => (on('answers1') || on('answers2')) && i % step === 0)) {
+  const r = A.answer(b.q, { T, seed: 3, data }), all = JSON.stringify([r.title, r.lines, r.follow.map((f) => f.q), r.table && r.table.rows]);
   assert.ok(r.title && r.lines.length, b.q); assert.ok(r.lines.every((l) => KINDS.includes(l.k) && l.t), b.q); assert.ok(!/NaN|undefined|\[object|Infinity/.test(all), b.q + ' ' + all.slice(0, 400));
   if (r.kind === 'exp' && A.leaks(T, r.spec).length) assert.ok(r.lines.some((l) => /not a signal/.test(l.t)), 'look-ahead not said: ' + b.q);
+}
+// ---- the inbox's ideas run as their own test; the AI's words only ever become a checked test, and the question fits its limit
+if (on('gold')) {
+  for (const x of (D.inbox && D.inbox.items) || []) { const r = A.answer(x.idea.text, { T, data: D }); if (x.idea.spec) assert.equal(hash(r.spec), hash(x.idea.spec), x.idea.text); else assert.ok(r.kind === 'needs' && r.needs, x.idea.text); }
+  const { aiSpec } = await import(new URL('core/ai.js', W)); let seen = ''; const fake = (text) => ({ ask: async (p) => { seen = p; return { ok: true, text }; } });
+  const s = await aiSpec('is a quiet night followed by a wide day', T, fake('Sure: {"where":[{"f":"on_rng_atr","op":"<","v":0.4}],"outcome":{"f":"rth_rng_atr","stat":"mean"}}')); assert.equal(s.where[0].f, 'on_rng_atr'); assert.ok(seen.length < 2000 && seen.includes('quiet night') && seen.trim().endsWith(T.cols[T.cols.length - 1]), `prompt ${seen.length}`);
+  assert.equal(await aiSpec('x', T, fake('{"where":[{"f":"account","op":">","v":1}],"outcome":{"f":"up","stat":"mean"}}')), null); assert.equal(await aiSpec('x', T, fake('buy now')), null);
 }
 // ---- the loop: real tests, never the same twice, remembered, stops at its budget
 if (on('loop')) {
@@ -41,6 +53,7 @@ if (on('loop')) {
   const L2 = createLoop({ T, mem, budget: 5 }); await L2.ready; assert.equal(L2.state().tries, 25); while (await L2.step()); assert.equal((await mem.all('exps')).length, 30);
   const r = await L2.ask('Which day of the week has the biggest range?', {}); assert.ok(r.hash && r.queued > 0); assert.equal((await mem.all('asks')).length, 1); assert.ok((await mem.all('queue')).length > 0);
   const e = E.find((x) => (x.spec.where || []).length); assert.deepEqual(run(T, e.spec, { draws: e.result.verdict === 'holds up' ? 20000 : 2000 }).val, e.result.val);
+  L2.budget(7, true); assert.equal(L2.state().left, 7); await L2.step(); L2.budget(3); assert.equal(L2.state().left, 2); L2.budget(1); assert.equal(await L2.step(), null);
   await assert.rejects(L2.runSpec({ where: [{ f: 'nope', op: '>', v: 1 }], outcome: { f: 'up', stat: 'mean' } }));
 }
 assert.equal(hash({ where: [{ f: 'a', op: '>', v: 1 }, { f: 'b', op: '<', v: 2 }], outcome: { f: 'c', stat: 'mean' } }), hash({ id: 5, q: 'x', where: [{ f: 'b', op: '<', v: 2 }, { f: 'a', op: '>', v: 1 }], outcome: { f: 'c', stat: 'mean' } }));

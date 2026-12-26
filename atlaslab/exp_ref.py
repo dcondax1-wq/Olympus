@@ -1,5 +1,5 @@
-"""ATLAS Research: the experiment, in Python. The browser runs the same maths in tools/web_public/atlaslab/core/exp.js.
-data/golden_exp.json pins both: `python -m atlaslab.exp_ref golden` writes it, tests/test_a_analyst.py and .mjs check it.
+"""Deep Field: the experiment, in Python. The browser runs the same maths in tools/web_public/atlaslab/core/exp.js.
+data/golden_exp_browser.json pins both: `python -m atlaslab.exp_ref golden` writes it, tests/test_a_analyst.py and .mjs check it.
 
 A table is {cols: [ids], rows: [[...]]}, date ("YYYY-MM-DD") first, one row a session, null = not known.
 Spec   {id, q, where: [{f, op, v}], outcome: {f, stat: mean|median|prob, op?, v?}, by?, from?, to?}
@@ -177,7 +177,7 @@ def verdict(r, cond, n, N, same, tot, gsame, gtot):
     return "weak" if p < 0.05 else "no edge"
 
 
-GOLD = "tools/web_public/atlaslab/data/golden_exp.json"
+GOLD = "tools/web_public/atlaslab/data/golden_exp_browser.json"
 
 
 def golden():

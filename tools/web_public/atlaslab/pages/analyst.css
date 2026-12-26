@@ -1,4 +1,4 @@
-/* ATLAS Research: the analyst page. Uses the shell's tokens. */
+/* Deep Field: the analyst page. Uses the shell's tokens. */
 .p-analyst{max-width:1360px}
 .an{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px 20px;align-items:start}
 .an-ask{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ai)}

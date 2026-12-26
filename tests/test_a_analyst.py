@@ -1,4 +1,4 @@
-"""ATLAS Research, the analyst lane: Python and browser give the same experiment, the question bank, the phone's loop, his CSV, the inbox.
+"""Deep Field, the analyst lane: Python and browser give the same experiment, the question bank, the phone's loop, his CSV, the inbox.
 No network. `python tests/test_a_analyst.py` (about 20 s)."""
 import json, os, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
@@ -7,15 +7,15 @@ WEB = ROOT / "tools/web_public/atlaslab"
 
 def test_golden_python():
     from atlaslab import exp_ref
-    g = json.loads((WEB / "data/golden_exp.json").read_text())
+    g = json.loads((WEB / "data/golden_exp_browser.json").read_text())
     for c in g["cases"]: assert json.loads(json.dumps(exp_ref.run(g["table"], c["spec"]))) == c["result"], c["spec"]["id"]
 
 
 def test_browser_engine():
-    ps = [(p, subprocess.Popen(["node", str(ROOT / "tests/test_a_analyst.mjs")], env={**os.environ, "PART": p}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")) for p in ("gold", "answers", "loop", "csv")]
+    ps = [(p, subprocess.Popen(["node", str(ROOT / "tests/test_a_analyst.mjs")], env={**os.environ, "PART": p}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")) for p in ("gold", "answers1", "answers2", "loop", "csv")]
     for p, x in ps:
         out, _ = x.communicate(timeout=170); assert x.returncode == 0, f"{p}\n{out[-3000:]}"
-        if p == "answers": print("\n".join(l for l in out.splitlines() if "bank" in l or "miss" in l))
+        if p == "answers1": print("\n".join(l for l in out.splitlines() if "bank" in l or "miss" in l))
 
 
 def test_same_numbers_on_the_real_table():

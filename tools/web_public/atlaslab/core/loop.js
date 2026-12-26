@@ -1,4 +1,4 @@
-// ATLAS Research: the phone's own research loop. It really runs tests, one at a time, while the page is open, and keeps every one.
+// Deep Field: the phone's own research loop. It really runs tests, one at a time, while the page is open, and keeps every one.
 // Used by exp.worker.js (normal) and by research.js on the page when a phone has no module workers. node tests it directly.
 //   createLoop({ T, mem, post, budget }) -> { step(), ask(text, data), runSpec(spec), add(items), state(), ready }
 // How it picks: his own follow-ups first, then follow-ups of its finds, then features where earlier tests found something (and, one time in
@@ -11,7 +11,7 @@ const OUTS = [['rth_rng_atr', 'mean'], ['ret_atr', 'mean'], ['trend_day', 'prob'
 export const BUDGET = 600;
 
 export function createLoop(o) {
-  const T = o.T, mem = o.mem, post = o.post || (() => {}), left = { n: o.budget || BUDGET };
+  const T = o.T, mem = o.mem, post = o.post || (() => {}), left = { n: o.budget || BUDGET, of: o.budget || BUDGET };
   let exps = [], queue = [], C = [], S = { k: 'state', tries: 0, holds: 0, weak: 0, none: 0, few: 0, first: 0, last: 0 }, last = null; const seen = new Set();
   const perOut = {}; const score = {};                                    // feature -> [tests, finds]
   const learn = (e) => { for (const f of (e.spec.where || []).map((c) => c.f).concat(e.spec.by || [])) { const s = score[f] || (score[f] = [0, 0]); s[0]++; if (e.result.verdict === 'holds up') s[1]++; } perOut[e.spec.outcome.f] = (perOut[e.spec.outcome.f] || 0) + 1; };
@@ -21,7 +21,7 @@ export function createLoop(o) {
     sort();
   })();
   const sort = () => queue.sort((a, b) => (b.prio || 0) - (a.prio || 0) || a.at - b.at);
-  const state = () => ({ ...S, left: left.n, queue: queue.length, kept: exps.length, saved: mem.kept !== false });
+  const state = () => ({ ...S, left: left.n, visit: left.of - left.n, queue: queue.length, kept: exps.length, saved: mem.kept !== false });
   function pickNew() {
     let best = null;
     for (let i = 0; i < 60; i++) {
@@ -75,7 +75,7 @@ export function createLoop(o) {
     r.queued = await add(r.follow.filter((f) => f.spec || f.needs).map((f) => ({ ...f, prio: f.needs ? 0 : 3, why: 'follow-up of your question' }))); r.id = id; r.state = state();
     return r;
   }
-  return { ready, step, state, add, exps: () => exps, queue: () => queue,
+  return { ready, step, state, add, budget: (k, fresh) => { left.n = fresh ? k : Math.max(0, k - (left.of - left.n)); left.of = k; }, exps: () => exps, queue: () => queue,
     ask: async (text, data) => { await ready; return finish(A.answer(text, ctx(data)), text); },
     runSpec: async (spec0, data) => { await ready; const spec = A.vet(T, spec0); if (!spec) throw new Error('That test uses something the table does not have.'); return finish(A.answer(spec.q, { ...ctx(data), spec }), spec.q || A.sayQ(T, spec)); } };
 }

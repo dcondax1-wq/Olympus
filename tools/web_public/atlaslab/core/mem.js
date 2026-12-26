@@ -1,4 +1,4 @@
-// ATLAS Research: what this phone remembers. IndexedDB 'atlas-research' (page and worker share it); a plain Map in node.
+// Deep Field: what this phone remembers. IndexedDB 'atlas-research' (page and worker share it); a plain Map in node.
 //   open() -> { all(store), get(store, key), put(store, row), del(store, key), clear(store), count(store) }
 // Stores: exps (key hash) every test · queue (hash) tests waiting · asks (id) his questions with their answers · kv (k) counters ·
 //         bars (date) session rows made from his own file · Nothing here ever leaves the phone.
