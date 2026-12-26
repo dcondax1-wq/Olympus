@@ -51,6 +51,7 @@ def git(*a, raw=False):
 
 def names_hidden(line: str, hide) -> bool:
     """the line names a hidden bot, other than the switch itself ("hidden_bots", OLY_HIDDEN, a filter)"""
+    line = re.sub(r"[\w./-]+\.(?:js|css)\b", "", line)                      # a script's file name is not a page that names it
     if not hide or not HB.mentions(line, hide):
         return False
     return not re.search(r"hidden_bots|OLY_HIDDEN|hidden\s*[.(]|/[a-z|]*blitz[a-z|]*/i?\.test", line, re.I)
