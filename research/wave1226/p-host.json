@@ -98,12 +98,13 @@
   "captain, after merging the parts and after bump_versions: python tools/plx_manifest.py --apply",
   "renaissance/wccore.js keyOk: replace !k.startsWith(PLANNER_PREFIX) with !(k.startsWith(PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
   "renaissance/wcmore.js plannerEntries: replace k.startsWith(W.PLANNER_PREFIX) with (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
-  "optional, only if this part is folded: renaissance/plx/auto.js, in export default after the id line (its tile's summary; tried, works), if p-auto has not added its own glance: glance(a) { boot(a); const l = K.line(ctx({ draft: {}, what: null, start: clock().day }), a.slot); return l ? l.t.replace(/ ha(ve|s) no time yet/, ' to place') : 'Nothing to place'; },",
-  "optional, only if this part is folded: renaissance/plx/habits.js, in export default after the id line (its tile's summary; tried, works), if p-habits has not added its own glance: glance(a) { use(a); const t = T(), l = K.slotLine(live(), A.st.habitLog, S(), t.day, t.min); return l ? `${l.done} of ${l.n} done` : 'All done'; },"
+  "renaissance/plx/habits.js, before closePage: updatePage(a) { use(a); redraw(); }, (its open page then follows an Undo; tried, works)",
+  "renaissance/plx/focus.js, before closePage: updatePage(a) { this.update(a); }, (same; tried, works)",
+  "p-goals, p-review and p-remind ran as helpers of this lane: their own wire lines are in their ledgers. The OlyPlx.ask line p-remind asks for is already in host.js"
  ],
  "left": [
   "The planner's own Export on Settings leaves the parts out until the two wccore / wcmore lines are in; the backup on Planner parts already has them",
   "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only",
-  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass on night-1226-p-all at c78b0c7f (17:46): length, clean pages, nothing written, a broken part, an empty phone"
+  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass at 18:07 with all seven parts together (add, focus, plan, goals, habits, review, remind) on the captain's planner"
  ]
 }
