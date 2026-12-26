@@ -117,7 +117,7 @@ def page():
     check("d. private stores are read, never written", not [f for f, t in js.items() for k in re.findall(r"localStorage\.setItem\(([^,]+),", t) if k.strip() != "PKEY"])
     css = "".join(read(REN, "intel", f) for f in ("core.css", "hub.css", "landing.css"))
     check("d. text 13 px or larger", not [x for x in re.findall(r"font(?:-size)?:[^;}]*?\b([\d.]+)px(?:/|;| |\})", css) if float(x) < 13], [x for x in re.findall(r"font(?:-size)?:[^;}]*?\b([\d.]+)px(?:/|;| |\})", css) if float(x) < 13])
-    check("d. both pages: theme first, no old nav", all('<script src="theme.js?v=4"></script>' in x and "data-ag-nonav" in x for x in (html, hub)))
+    check("d. both pages: theme first, no old nav", all('<script src="theme.js?v=5"></script>' in x and "data-ag-nonav" in x for x in (html, hub)))
 
 
 def phone():

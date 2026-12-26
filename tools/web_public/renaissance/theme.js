@@ -173,9 +173,9 @@
     } catch (e) { /* */ }
   }
   var base = (D.currentScript && D.currentScript.src) || L.href;
-  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=6', true);
-  load('feel.js?v=2', api.kind === 'pop' || api.kind === 'tab');
+  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=7', true);
+  load('feel.js?v=3', api.kind === 'pop' || api.kind === 'tab');
   /* JARVIS on every page (jarvis/anywhere.js, which keeps the list of pages without him): after the load, in an idle moment */
-  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=3'); }, { timeout: 3000 }); }, 700); }
+  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=4'); }, { timeout: 3000 }); }, 700); }
   if (D.readyState === 'complete') ask(); else W.addEventListener('load', ask);
 })();
