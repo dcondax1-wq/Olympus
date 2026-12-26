@@ -1,0 +1,25 @@
+{
+ "EMA": {
+  "stored": 656,
+  "here": 656,
+  "same": 656,
+  "pts_off": 0
+ },
+ "MD": {
+  "stored": 400,
+  "here": 400,
+  "same": 400,
+  "pts_off": 0
+ },
+ "SR": {
+  "stored": 383,
+  "here": 383,
+  "same": 383,
+  "pts_off": 0
+ },
+ "book": {
+  "n": 1186,
+  "net_C1": 37905,
+  "published_net_C1": 37906
+ }
+}
