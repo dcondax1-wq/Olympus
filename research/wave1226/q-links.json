@@ -6,7 +6,7 @@
   {
    "t": "The button robot: one command follows every link and presses every button on the site, and names what is dead",
    "k": "new",
-   "p": "tools/button_robot.py"
+   "p": "tools/link_robot.py"
   },
   {
    "t": "Every wrong or old address now shows an Olympus page with a way Home, a search box and the closest pages; before it was GitHub's own white error page",
@@ -96,12 +96,12 @@
   {
    "t": "60 pages of the site's map opened once, then again with no signal: 57 complete, More and JARVIS full screen fixed since, Kalshi waits for the lead",
    "k": "test",
-   "p": "tools/button_robot.py --offline"
+   "p": "tools/link_robot.py --offline"
   },
   {
    "t": "Taxes: the Maryland fee link was dead (the state moved it); it opens the state's page with the current list. The other links to outside sites open",
    "k": "fix",
-   "p": "business/taxes.html, tools/button_robot.py --outside"
+   "p": "business/taxes.html, tools/link_robot.py --outside"
   },
   {
    "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",

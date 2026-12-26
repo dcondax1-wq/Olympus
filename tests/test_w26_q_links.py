@@ -2,7 +2,7 @@
 
     python -X utf8 -m tests.test_w26_q_links
 
-a. the paper check of tools/button_robot.py over the real site: every link, script, picture and import on every page he can reach has a file,
+a. the paper check of tools/link_robot.py over the real site: every link, script, picture and import on every page he can reach has a file,
    every entry of the site's map (renaissance/rooms.js) opens, every file the service workers save for offline exists
 b. the robot on a made-up site with one of each fault: it must find them (a robot that finds nothing proves nothing)
 c. what q-links fixed stays fixed: the site's own 404 page, JARVIS reading his files from any folder depth, research answers that open a page
@@ -16,7 +16,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-import button_robot as B  # noqa: E402
+import link_robot as B  # noqa: E402
 
 RES = []
 
