@@ -236,6 +236,6 @@ export default {
   },
   unmount() {},
   /** the folded tile: the next step of the main goal */
-  glance(api) { const V = look(api); if (!V.list.length) return 'No goal yet'; const S = V.list.map((g) => K.nextStep(g, V.X, api.C)), s = S.find((q) => q.kind !== 'none') || S[0], t = s.kind === 'none' ? 'Write the next step' : 'Next: ' + s.text; return t.length > 24 ? t.slice(0, 23).trimEnd() + '…' : t; },
+  glance(api) { const V = look(api); if (!V.list.length) return 'No goal yet'; const S = V.list.map((g) => K.nextStep(g, V.X, api.C)), s = S.find((q) => q.kind !== 'none') || S[0], t = s.kind === 'none' ? 'Write the next step' : 'Next: ' + s.text; return t; },
   page(el, api) { drawPage(el, api); let was = sig(api); const again = () => { const s = sig(api); if (s === was || document.hidden) return; const a = document.activeElement; if (a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; was = s; drawPage(el, api); }; api.every(400, again); api.bus.on('show', again); },
 };

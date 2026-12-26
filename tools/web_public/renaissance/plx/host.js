@@ -213,7 +213,7 @@ function endPage() {
 }
 function drawPage(path) {
   const { id, el } = pageNow; endPage(); clear(el); el.classList.add('plx-body');
-  const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
+  const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash.split('?')[0] !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
   bus.emit('open', { id, path });
   if (id === 'parts') { partsPage(el, ac.signal); return; }
   const api = mine.api = makeApi(mod, 'page', el, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(el).appendChild(sorry(id, mod.title, e, () => again(id), true)); };
