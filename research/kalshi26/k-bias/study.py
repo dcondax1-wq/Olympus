@@ -19,15 +19,16 @@ def rows(fn):
 
 def load():
     fees = json.load(open(f"{OUT}/fees.json")); K = {}
-    for fn in ("hist_candles.json.gz", "hist_candles2.json.gz", "candles.json.gz"):
+    for fn in ("hist_candles.json.gz", "candles.json.gz"):
         if os.path.exists(f"{OUT}/{fn}"): K.update(json.load(gzip.open(f"{OUT}/{fn}", "rt")))
     A = {}
-    for fn in ("live.jsonl.gz", "hist.jsonl.gz", "hist2.jsonl.gz"):
+    for fn in ("live.jsonl.gz", "hist.jsonl.gz"):
         for m in rows(fn): A.setdefault(m["t"], m)
     return A, K, fees
 
 
-def part(m): return "pick" if m["ct"] < NOV5 else "check"
+DEC8 = calendar.timegm((2026, 12, 8, 5, 0, 0))
+def part(m): return ("pick" if m["ct"] < NOV5 else "check") if m["k"].startswith("say") else None if m["ct"] < NOV5 else "pick" if m["ct"] < DEC8 else "check"
 
 
 def quote(k, t):

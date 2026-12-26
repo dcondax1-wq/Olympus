@@ -7,9 +7,10 @@ so at that clock it was already gone. Here the clock runs from what was public a
 
 **Data.** Kalshi public API, settled yes / no markets, series picked by all-time volume inside each category (never by result). Hourly bid and ask.
 - Seen before writing this: names, open / close times and counts only. "Say" markets are nearly gone from the live store after mid November (17 events in five weeks), so their past sits in `historical/...`,
-  where prices cost one request a market. Politics and entertainment are thin in the live store too. One split for every kind, older = pick, newer = check:
-  - PICK = closed before Nov 5 2026: a random sample (seed 26, two markets an event, series in turn), target 420 "say" markets and 150 of the other kinds; the evening's request budget may stop it early,
-    the order is random so an early stop is not a choice. CHECK = every market closed Nov 5 - Dec 26 from the live store, read once.
+  where prices cost one request a market. Politics and entertainment are thin in the live store too. Older = pick, newer = check:
+  - "say" kinds: PICK = closed before Nov 5 2026, a random sample (seed 26, two words an event, series in turn), target 420; the evening's request budget may stop it early, the order is random so an early
+    stop is not a choice. CHECK = every market closed Nov 5 - Dec 26 from the live store, read once.
+  - other kinds: PICK = live store, closed Nov 5 - Dec 7. CHECK = Dec 8 - Dec 26, read once. (5:51 PM: back to the first version. Older prices for these came at 3 a minute, too few to judge; none was used.)
 - If requests are left, a second random draw of older "say" markets (never in PICK) is a third reading of the best cell.
 
 **Decision times** (all known when the market opens; a market already closed is not bet): 1 h, 1 day, 7 days after it opened; 8 AM New York on the date in the event's ticker; 1 day and 6 h before the end for markets that cannot close early.
