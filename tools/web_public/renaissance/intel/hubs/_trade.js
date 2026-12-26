@@ -1,5 +1,6 @@
 // The trading hubs' shared kit (lane d-trade): files, words for the kind of number, statistics, charts. No library, no markup from data: every value goes in as text.
 //   hub(id, { files, preview(el, d, k), view(el, d, ctx) })  -> { id, preview, mount, unmount } (docs/projects/PLAN.md section 3)
+import { where } from './_names.js?v=1';
 const HERE = import.meta.url, SITE = new URL('../../../', HERE), cache = new Map();
 /** a file of the site ('nq/brief.json'), or one of this lane's own ('~trades' -> intel/data/trade-trades.json); null when it is not there */
 export function load(name, core) {
@@ -20,7 +21,7 @@ function scrub(o) {
 }
 function css() {
   if (document.querySelector('link[data-trade-css]')) return Promise.resolve();
-  return new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.tradeCss = ''; l.href = new URL('_trade.css?v=1', HERE); l.onload = l.onerror = ok; document.head.append(l); });
+  return new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.tradeCss = ''; l.href = new URL('_trade.css?v=2', HERE); l.onload = l.onerror = ok; document.head.append(l); });
 }
 
 // ---------------------------------------------------------------- elements
@@ -40,7 +41,7 @@ export function s(tag, at, ...kids) {
 }
 export const kind = (k) => h('span.kd', { 'data-k': k }, { live: 'Live', recorded: 'Recorded', tested: 'Tested', simulated: 'Simulated', paper: 'Paper', estimate: 'Estimate', yours: 'Yours', planned: 'Planned' }[k] || k);
 export const link = (href, text) => h('a.go', { href: new URL(href, SITE).href }, text);
-export function source(k, from, at, how) { return h('details.src', h('summary', kind(k), at ? `to ${date(at)}` : '', ' '), h('p', how || '', ' Source: ', from, '.')); }
+export function source(k, from, at, how) { return h('details.src', h('summary', kind(k), at ? `to ${date(at)}` : '', ' '), h('p', how || '', ' Source: ', where(from), '.')); }
 export const sect = (title, lead, ...k) => h('section', h('h2', title), lead && h('p.lead', lead), ...k);
 export const none = (t, s) => h('div.none', h('b', t), s);
 export function seg(label, opts, val, cb) {

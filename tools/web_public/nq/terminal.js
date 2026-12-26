@@ -580,7 +580,7 @@
       x.fillStyle = isLast ? P.white : (S.prof && Math.abs(p + step / 2 - S.prof.poc) < 1e-9) ? P.ice : P.text;
       x.fillText(T.fmt(p, 2), pc[0] + pc[1] / 2, ym);
       var vc = col('VOL'), tot = T0[0] + T0[1];
-      if (tot) { var vw = tot / (mx * 2) * (vc[1] - 8) * (P.ph ? 0.55 : 1); x.fillStyle = rgba(P.ice2, 0.55); x.fillRect(vc[0] + 4, y + 4, Math.max(1, vw), rh - 8); }
+      if (tot) { var vw = tot / (mx * 2) * (vc[1] - 8) * 0.55; x.fillStyle = rgba(P.ice2, 0.55); x.fillRect(vc[0] + 4, y + 4, Math.max(1, vw), rh - 8); }
       var bd = bar[kk]; if (bd) { x.fillStyle = bd > 0 ? P.up : P.down; x.font = P.font(9, 600); x.textAlign = 'right'; x.fillText(T.signed(bd), vc[0] + vc[1] - 4, ym); }
     }
     X.slice(1).forEach(function (c) { s.vl(c[0], 20, h, P.line); });
