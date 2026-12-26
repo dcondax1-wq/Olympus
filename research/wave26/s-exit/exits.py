@@ -270,6 +270,14 @@ def sim(M, mem, v, k, dr, e, stop, tgt, q, pv, use1, xs=0.0):
                         half, parted = rem // 2, True
                 elif C[i] > E + BEO:
                     cur, moved = max(cur, E + BEO), True
+        if "pin" in v and M.pin[dr][kk] >= v["pin"]:             # s-highin: the extreme on the goal side is probably already in
+            how = v["how"]
+            if how == "goal":
+                g = max(M.ext[dr][kk] - TICK, E + risk)
+                if T2 is not None and g < T2 and g > C5[kk]:
+                    T2, shrunk = g, True
+            elif how == "out" or C[i] >= E + risk:
+                pend = "HIGH IN"
         if clock and m >= clock:
             clock = None
             up = C[i] - E
