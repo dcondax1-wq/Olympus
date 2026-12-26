@@ -1,0 +1,30 @@
+/* LIGHT MODE of the eight home screens (12-26). Every rule is under data-scheme="light": the dark view cannot change. Linked last. */
+
+/* the tab bar: page text no longer shows through under the labels */
+html[data-scheme="light"][data-hs]:not([data-hs="jarvis"]) body nav:is(.tabbar, .oc-tabbar) { background: #fff !important; }   /* JARVIS stays black by design */
+@media (min-width: 900px) { html[data-scheme="light"][data-hs]:not([data-hs="jarvis"]) body nav:is(.tabbar, .oc-tabbar) { box-shadow: 0 1px 2px rgba(10, 14, 24, .08), 0 14px 34px -10px rgba(10, 14, 24, .26); } }
+
+/* pictures sit on the white page instead of being cut out of it */
+html[data-scheme="light"] .hs-tile { box-shadow: 0 1px 2px rgba(10, 14, 24, .1), 0 12px 22px -14px rgba(10, 14, 24, .42); }
+
+/* Trading: a glow is light on black; on white it is a stain. Clean ring and a small shadow instead */
+html[data-scheme="light"][data-hs="trading"] main .tr-track > i.pt { box-shadow: 0 0 0 3px #fff, 0 1px 5px 2px rgba(10, 14, 24, .28); }
+html[data-scheme="light"][data-hs="trading"] main .bar > i.rest { box-shadow: none; }
+html[data-scheme="light"][data-hs="trading"] main .bar > i.end { box-shadow: 0 0 0 3px #fff, 0 1px 5px 2px rgba(10, 14, 24, .28); }
+
+/* Planner: the review button wears the page's own blue, like the card above it */
+html[data-scheme="light"][data-hs="planner"] body.pl #view .wc-btn.rv-go { background: #2a55c9 !important; color: #fff !important; }
+
+/* Agency on a computer: a white rail, not a black bar beside a white page */
+@media (min-width: 900px) {
+  html[data-scheme="light"][data-hs="agency"] body .m-logo,
+  html[data-scheme="light"][data-hs="agency"] body .m-rail { background: #fff; color: #14151f; box-shadow: 0 0 0 1px rgba(10, 14, 24, .13), 0 16px 34px -18px rgba(10, 14, 24, .3); }
+  html[data-scheme="light"][data-hs="agency"] body .m-rail a { color: #4a5060; }
+  html[data-scheme="light"][data-hs="agency"] body .m-rail a:hover { color: #0a0c11; background: #eceef3; }
+  html[data-scheme="light"][data-hs="agency"] body .m-rail a[aria-current="page"] { background: #b5371f; color: #fff; box-shadow: none; }
+  html[data-scheme="light"][data-hs="agency"] body .m-rail hr { border-top-color: rgba(10, 14, 24, .13); }
+  html[data-scheme="light"][data-hs="agency"] body .m-rail a:focus-visible { outline-color: #b5371f; }
+}
+
+/* Personal: the Google "Setup guide" button wears the page's teal, not black with a purple edge */
+html[data-scheme="light"][data-hs="personal"] body #pgGuide.pg-btn.pri { background: #0b7565 !important; color: #fff !important; border-color: transparent !important; box-shadow: none !important; }
