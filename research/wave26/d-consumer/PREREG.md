@@ -20,3 +20,7 @@ Signal: the week's change less the average change of the same week of the year i
 ## Changed after the first run (17:53 ET), and why
 Wallet look 3 has a new month every month but a 3-month wait, so neighbours share most of their days and a plain shuffle (p 0.003) makes it look far better than it is. Its luck is now every slide of the
 saving figure along the calendar (3 or more months), and the page also gives the count on months that do not overlap. This can only make the look harder to pass. The other seven looks stand as written.
+
+## The next question (18:09 ET, written before running): do the two figures say anything about LIT's own trades?
+Saved LIT run (costs in), no tuning, 2 looks, Holm 2, luck = the flag slid along the trade list, split 2021-25 / 2026 H1 / H2:
+A. trades entered 10:25 to 11:30 on usual report Wednesdays against all other trades. B. trades in months after the saving rate rose over 3 months (known two months after the month began) against after it fell.

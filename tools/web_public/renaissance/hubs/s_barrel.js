@@ -98,7 +98,7 @@ const hub = {
     let cur = N - 1, goal = N - 1, sel = -1;
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 2.6, 2.7) })); scene.add(dot);
     const T = (h, c, s) => ctx.tag('<span class="dc-tag">' + h + '</span>', c, s), now = T('<b></b><i></i>', ACC), nb = now.querySelector('b'), ni = now.querySelector('i');
-    const tags = [{ el: now, p: new THREE.Vector3(), key: true }], step = top - base > 90 ? 20 : 10;
+    const tags = [{ el: now, p: new THREE.Vector3(), key: true }], step = (top - base > 90 ? 20 : 10) * (phone ? 2 : 1);
     for (let v = base + step; v < top - 3; v += step) tags.push({ el: T('<b>' + v + '</b>', '#C5D0D8'), p: at(-2.4, Y(v)), g: true });
     W.forEach((w, i) => { if (i && ['01', '04', '07', '10'].includes(w.d.slice(5, 7)) && w.d.slice(5, 7) !== W[i - 1].d.slice(5, 7) && i < N - 3) tags.push({ el: T('<b>' + H.md(w.d).split(' ')[0] + '</b>', '#C5D0D8'), p: at(i, TALL + 0.42, R + 0.2) }); });
     const label = () => { const i = Math.round(cur), w = W[i]; if (label.i !== i) { label.i = i; nb.textContent = mb(w.v); ni.textContent = H.md(w.d); tags[0].w = null; } };

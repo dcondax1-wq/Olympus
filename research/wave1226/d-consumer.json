@@ -1,6 +1,6 @@
 {
  "lane": "d-consumer",
- "done": false,
+ "done": true,
  "summary": "Two new data hubs. Barrel: oil storage as an open tank; the Wednesday 10:30 report does not move NQ. Wallet: the American shopper as 143 cards; people save $4.20 of every $100 (normal $5.60) but only 2.8% of card loans are late (6.8% in 2009). 0 of 8 NQ looks pass, one slow lead.",
  "items": [
   {
@@ -29,6 +29,11 @@
    "p": "tools/web_public/nq/hubs/wallet.json"
   },
   {
+   "t": "LIT's own 631 saved trades: only 2 were entered in the oil report hour, and a rising saving rate separates nothing (+0.08R against +0.23R, luck 43%, 2026 leans the other way). No filter: leave LIT alone",
+   "k": "result",
+   "p": "research/wave26/d-consumer/lit_look.json"
+  },
+  {
    "t": "Eight looks written down before the first run, with the one change made after it and why",
    "k": "result",
    "p": "research/wave26/d-consumer/PREREG.md"
@@ -42,6 +47,11 @@
    "t": "Parsers, the holiday calendar, the odds and both pages are covered without network or browser",
    "k": "test",
    "p": "tests/test_w26_d_consumer.py"
+  },
+  {
+   "t": "Looked at on phone and desktop, dark and light, open sheet, slider, tapped card, reduced motion and missing data: no console errors, no sideways scroll, no text under 13 px, no tap target under 44 px; 26 and 22 draws a frame. Not measured on a real iPhone",
+   "k": "test",
+   "p": "research/design/wave-1226/d-consumer/"
   }
  ],
  "wire": [
@@ -58,6 +68,6 @@
  ],
  "tested_and_rejected_line": {
   "file": "docs/TESTED_AND_REJECTED.md",
-  "add": "2026-12-26 NQ after the weekly oil stocks report and shop sales (8 looks written first, no trade rule, NQ 5m / 1d from Oct 2021): Wed 10:30 ET oil, more vs less than the 5-year season, 5 min / 1 h / to 16:00 p 0.13 / 0.29 / 0.30 (232 reports), 5-min range 0.94x the days beside it; shop sales 8:30 range 1.08x p 0.18, rose vs fell p 0.30; card late payments p 0.41 (20 quarters); saving rate up over 3 months then NQ 3 months p 0.037, Holm 0.15, non-overlapping p 0.18 (a lead only). 0 of 8 pass."
+  "add": "2026-12-26 NQ after the weekly oil stocks report and shop sales (8 looks written first, no trade rule, NQ 5m / 1d from Oct 2021): Wed 10:30 ET oil, more vs less than the 5-year season, 5 min / 1 h / to 16:00 p 0.13 / 0.29 / 0.30 (232 reports), 5-min range 0.94x the days beside it; shop sales 8:30 range 1.08x p 0.18, rose vs fell p 0.30; card late payments p 0.41 (20 quarters); saving rate up over 3 months then NQ 3 months p 0.037, Holm 0.15, non-overlapping p 0.18 (a lead only). 0 of 8 pass. LIT's saved run: 2 of 631 trades entered in the oil report hour; saving rate rising 268 trades +0.083R PF 1.17, falling 363 +0.227R PF 1.55, p 0.43. No filter."
  }
 }
