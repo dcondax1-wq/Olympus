@@ -42,7 +42,7 @@ const view = h('main#view', { tabindex: -1 });
 const crumbs = h('div.crumb');
 const clock = h('b.num'), session = h('span'), engine = h('button.pill', { type: 'button', onclick: () => go('datacenter') }), dataPill = h('button.pill', { type: 'button', onclick: () => go('datacenter') }), tape = h('button.tape', { type: 'button', title: 'NQ futures', onclick: () => go('command') });
 const askIn = h('input', { type: 'text', id: 'ask-in', autocomplete: 'off', enterkeyhint: 'send', placeholder: 'Ask anything about NQ', 'aria-label': 'Ask the analyst about NQ' });
-const askBar = h('form.ask', { onsubmit: (e) => { e.preventDefault(); const t = askIn.value.trim(); if (t) { askIn.value = ''; askIn.blur(); ask(t); } } }, icon('analyst'), askIn, h('kbd.wide', '/'), h('button.ask-go', { type: 'submit', 'aria-label': 'Ask' }, icon('send')));
+const askBar = h('form.ask', { onsubmit: (e) => { e.preventDefault(); const t = askIn.value.trim(); if (t) { askIn.value = ''; askIn.blur(); ask(t); } else askIn.focus(); } }, icon('analyst'), askIn, h('kbd.wide', '/'), h('button.ask-go', { type: 'submit', 'aria-label': 'Ask' }, icon('send')));
 const side = h('nav.side', { 'aria-label': 'Pages' }, h('a.brand', { href: '#/command' }, MARK(), h('span', h('b', 'Deep Field'), h('small', 'NQ research'))),
   h('div.side-l', PAGES.map(([g, ps]) => h('div.side-g', h('p', g), ps.map((p) => link(...p))))),
   h('div.side-f', h('a.nav', { href: '../renaissance/home.html' }, icon('back'), h('span', 'Olympus')), h('button.nav.fold', { type: 'button', title: 'Fold the menu  ([)', onclick: () => foldSide() }, icon('side'), h('span', 'Fold'))));
