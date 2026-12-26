@@ -93,7 +93,7 @@
     const level = room <= 0 ? 'gone' : room < FLOOR_RED ? 'red' : mll && room < mll * 0.5 ? 'gold' : 'ok';
     return { has: true, room: r2(room), mll, frac: mll ? Math.max(0, Math.min(1, room / mll)) : null, level, floor: num(m.floor), locked: !!m.locked,
       text: room <= 0 ? 'At the floor: the account is gone' : `${usd(room)} from the floor${level === 'red' ? ' · UNDER $300' : ''}`,
-      sub: (num(m.floor) !== null ? `floor ${usd(m.floor, true)}` : '') + (mll ? ` · max loss ${usd(mll)}` : '') + (m.locked ? ' · locked' : '') + (num(m.room_now) !== null && num(m.room) !== null && num(m.room_now) !== num(m.room) ? ' · open trade counted' : '') };
+      sub: (num(m.floor) !== null ? `floor ${usd(m.floor)}` : '') + (mll ? ` · max loss ${usd(mll)}` : '') + (m.locked ? ' · locked' : '') + (num(m.room_now) !== null && num(m.room) !== null && num(m.room_now) !== num(m.room) ? ' · open trade counted' : '') };
   }
 
   /** one gauge per account: an eval -> $ to pass + the forecast; sim funded -> $ to the payout goal + when it can ask */

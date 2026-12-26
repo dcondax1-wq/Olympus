@@ -54,4 +54,11 @@ const v0 = HQ.botView('lit', ctx), v1 = HQ.botView('lit', { ...ctx, pause: PAUSE
 check('bots: the pause takes its trades off the missed count; without the dates nothing changes', v1.missed.missedN + v1.missed.offN === v0.missed.missedN && v1.missed.expected + v1.missed.offN === v0.missed.expected, [v0.missed.missedN, v1.missed.missedN]);
 check("bots: the $ by setup adds up to the accounts' $", Math.abs(v0.signals.reduce((s, x) => s + x.usd, 0) - ctx.trades.filter((t) => ['z50k', 'z25k2'].includes(t.slug) && t.usd != null).reduce((s, t) => s + t.usd, 0)) < 0.02, v0.signals);
 check('accounts: with the PC silent the pause still holds every forecast (trading_state.json)', /pauseLabel\(S\.tstate/.test(rd('nq', 'accounts.js')) && J(W, 'renaissance', 'trading_state.json').pause.until === '2027-01-05');
+{ const { money } = await import(pathToFileURL(join(W, 'journal', 'journalcore.js')).href);
+  check('journal: the week reads -$469 like the week page (-468.5 is not -$468); a cent reads $0', money(-468.5) === '-$469' && money(468.5) === '+$469' && money(-0.2) === '$0', [money(-468.5)]); }
+{ const src = rd('business', 'mffu.js'), wc = Function('X', src.match(/const CLOCK = [\s\S]*?\n  function weekClock[\s\S]*?\n  \}/)[0] + '\nreturn weekClock;')({ dayText: (d) => d });
+  const A = ['zlarior', 'atlas', 'rapid1', 'rapid2', 'fresh25'].map((key) => ({ key, rules: [{ key: 'idle', state: 'info', text: '' }] })), wk = JSON.parse(rd('nq', 'week_review.json'));
+  wc(A, wk, '2026-12-26'); const clock = wk.weeks[0].clock;
+  check('MFFU accounts: the 7-day rule names each last fill and last day from the week file, on all 5 accounts', !clock || clock.length < 5 || clock[0].last_fill > '2026-12-22' || A.every((a) => /^Last fill 2026-12-2[12]/.test(a.rules[0].text)) && A[1].rules[0].state === 'close' && A[0].rules[0].state === 'ok', A.map((a) => a.rules[0])); }
+{ const e = JSON.parse(rd('edge.json')).bots.lit, j = rd('journal', 'edge.js'); check('edge page: the last 40 sessions (../edge.json) stand beside the 2026 numbers', Number.isFinite(e.usd_month) && /getJSON\('\.\.\/edge\.json'\)/.test(j) && /over the last \$\{n4\.sessions\} sessions/.test(j), e); }
 console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

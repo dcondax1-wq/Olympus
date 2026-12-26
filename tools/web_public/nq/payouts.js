@@ -106,11 +106,18 @@ function render() {
   if (S.snap) hero.append(el('p', 'po-sub warn', `The bot is off: last PC report, ${when(S.snap)}. ${fileLine(M)}`));
   const F = $('funded'), V = $('evals'); F.textContent = ''; V.textContent = '';
   if (!M.funded.length) F.append(el('p', 'po-sub', S.lite ? `No funded account in the ${S.snap ? 'last PC report' : 'PC post'}.` : 'Waiting for the PC post…'));
-  M.funded.forEach((f, i) => F.append(fundedCard(f, i)));
+  M.funded.forEach((f, i) => F.append(fundedCard(withFile(f), i)));
   if (!M.evals.length) V.append(el('p', 'po-sub', S.lite ? `No eval in the ${S.snap ? 'last PC report' : 'PC post'}.` : 'Waiting for the PC post…'));
   M.evals.forEach((v, i) => V.append(evalCard(v, i + M.funded.length)));
 }
 
+/** the last report carries no days and no best day: the trades on file do (ATLAS, trading/trades.json) */
+function withFile(f) {
+  const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), t = a && f.snap && f.name === a.name ? C.onFile(S.trades, a.funded.as_of) : null;
+  if (!t || !(f.profit > 0)) return f;
+  const cons = Math.round(100 * t.best_day / f.profit);
+  return { ...f, days: t.days, cons, cons_ok: cons <= 50, missing: (f.missing || []).filter((x) => x !== 'days traded this cycle' && x !== 'the best day') };
+}
 /** the 50% rule from the trades on file while the PC is silent: the one fact that can move the payout line */
 function fileLine(M) {
   const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), f = a && M.funded.length ? C.onFile(S.trades, a.funded.as_of) : null;

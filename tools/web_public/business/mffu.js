@@ -175,7 +175,7 @@
     if (a.start_date) kv(dl, 'Started', X.dayText(a.start_date) + (a.stats && a.stats.td ? ' · ' + a.stats.td + ' trading day' + (a.stats.td === 1 ? '' : 's') : ''));
     box.appendChild(dl);
     // the rules right now
-    const rs = section(box, 'MFFU rules right now · ' + summaryOf(a.rules), true, 'rules-sec');
+    const rs = section(box, (a.src && a.src.kind === 'snapshot' ? 'MFFU rules at the last PC report · ' : 'MFFU rules right now · ') + summaryOf(a.rules), true, 'rules-sec');
     rs.appendChild(rulesList(a.rules, now));
     // today's trades + the newest ones
     const ts = section(box, 'Trades today' + (a.today.length ? ' · ' + a.today.length + ' closed · ' + sgn(a.today_closed, true) : a.position ? ' · 1 open, none closed' : ' · none yet')
@@ -199,7 +199,7 @@
       kv(g, 'Trading days', String(s.td) + (a.last_trade ? ' · last ' + X.dayText(a.last_trade, true) : ''));
       ss.appendChild(g);
       ss.appendChild(el('p', 'note', 'From the bot\'s own ledger ' + asof(s.t, now) + '. MFFU also counts trades the bot did not place.'));
-    } else ss.appendChild(el('p', 'note', 'The stats come with the PC\'s next update (its "mf" post).'));
+    } else ss.appendChild(el('p', 'note', 'The stats come with the PC\'s next report.'));
     if (a.equity.length >= 2) { ss.appendChild(equity(a.equity)); ss.appendChild(el('p', 'note', 'P&L at each day\'s close')); }
     return box;
   }
@@ -209,6 +209,18 @@
     return b ? 'BROKEN: ' + b.label : c ? 'watch: ' + c.label : 'rules OK';
   }
 
+  /** the 7-day rule while the PC is silent: the weekly file's own clock (it counts the 1-micro keep-alive fills, trades.json does not) */
+  const CLOCK = { zlarior: ['Zlarior 50K', 'zlarior'], atlas: ['ATLAS 25K', 'atlas'], rapid1: ['Rapid EOD 25K', 'rapid1'], rapid2: ['Rapid EOD 25K #2', 'rapid2'], fresh25: ['Zlarior 25K #2', 'fresh25'] };
+  function weekClock(accounts, week, today) {
+    const w = ((week && week.weeks) || []).find((x) => x && x.clock && x.clock.length); if (!w) return;
+    for (const a of accounts) {
+      const x = (a.rules || []).find((q) => q.key === 'idle' && q.state === 'info'), c = w.clock.find((q) => (CLOCK[a.key] || []).includes(q.name));
+      if (!x || !c || !c.hard || c.last_fill > today || c.hard < today) continue;
+      const left = Math.round((Date.parse(c.hard) - Date.parse(today)) / 864e5);
+      x.state = left <= 2 ? 'close' : 'ok';
+      x.text = 'Last fill ' + X.dayText(c.last_fill, true) + ' · MFFU\'s last day is ' + X.dayText(c.hard, true) + '. The 1-micro keep-alive fills it when the PC is on.';
+    }
+  }
   function summaryOf(rules) {
     const n = (k) => rules.filter((r) => r.state === k).length;
     const b = n('broken'), c = n('close');
@@ -221,7 +233,7 @@
     if (a.target && a.target.left != null) return a.target.left > 0 ? ' · ' + usd(a.target.left) + ' to pass' : ' · target reached';
     const c = a.payout && a.payout.coach;
     if (c && c.request_today > 0) return ' · payout ready ' + usd(c.request_today);
-    if (c && c.need_more > 0) return ' · ' + usd(c.need_more) + ' to the payout';
+    if (c && c.need_more > 0) return ' · ' + usd(c.need_more) + ' to the payout' + (c.best_pct > 50 && !c.cons_ok ? ' (best day must be half the profit)' : '');
     return '';
   }
 
@@ -269,7 +281,7 @@
   }
   function nowCard(r, now) {
     const box = $('now'); box.textContent = '';
-    const h2 = el('h2', null, 'Right now'); box.appendChild(h2);
+    const h2 = el('h2', null, r.feed.kind === 'snapshot' ? 'At the last PC report' : 'Right now'); box.appendChild(h2);
     if (r.feed && r.feed.t) h2.appendChild(el('small', 'mf-asof ' + r.feed.kind, X.asOf(numT(r, now), now) + ' \u00b7 ' + X.ago(now - numT(r, now))));
     else h2.appendChild(el('small', 'mf-asof none', 'no live time: numbers are not live'));
     const ul = el('ul', 'acct-list');
@@ -314,7 +326,7 @@
   }
 
   async function load() {
-    const [plan0, board, home, payday, forecast, file, ts] = await Promise.all([getJSON('accounts.json'), getJSON('../board/board.json'), getJSON('../home.json'), getJSON('payday.json'), getJSON('forecast.json'), getJSON('../trading/trades.json'), getJSON('../renaissance/trading_state.json')]);
+    const [plan0, board, home, payday, forecast, file, ts, off, week] = await Promise.all([getJSON('accounts.json'), getJSON('../board/board.json'), getJSON('../home.json'), getJSON('payday.json'), getJSON('forecast.json'), getJSON('../trading/trades.json'), getJSON('../renaissance/trading_state.json'), getJSON('../pc_off.json'), getJSON('../nq/week_review.json')]);
     const plan = M && M.fromTrades ? M.fromTrades(plan0, file) : plan0;
     window.MFFU_PAGE.pause = ts && ts.pause && todayET(nowS()) >= ts.pause.from && todayET(nowS()) < ts.pause.until ? ts.pause.until : '';
     window.MFFU_PAGE.payday = payday; window.MFFU_PAGE.forecast = forecast;
@@ -323,8 +335,11 @@
     try { if (window.EDGE_CHIP) window.EDGE_CHIP.update(lite); } catch (e) { /* never the page */ }
     const now = nowS();
     const r = X.center({ lite, plan, board, home, coach: window.PAYOUT_COACH, today: todayET(now), M }, now);
+    weekClock(r.accounts, week, todayET(now));
     const st = $('status');
-    st.textContent = r.feed.text;
+    // a PC he switched off himself is no fault: say so, with the date of the numbers
+    const chose = r.feed.kind === 'snapshot' && off && Array.isArray(off.days) && off.days.includes(todayET(now));
+    st.textContent = chose ? 'PC off today, your choice. NOT LIVE: these are the numbers of its last report, ' + X.asOf(numT(r, now), now).replace(/^as of /, '') + '.' : r.feed.text;
     st.className = 'note feed ' + r.feed.kind;
     nowCard(r, now);
     const list = $('list'); list.textContent = '';

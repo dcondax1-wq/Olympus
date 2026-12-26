@@ -167,10 +167,37 @@
    "t": "The payout page's footer no longer names a file or 'NT'.",
    "k": "fix",
    "p": "nq/payouts.html"
+  },
+  {
+   "t": "My MFFU Accounts blamed the PC feed on a day you switched the PC off; it says so and dates the numbers. 'Right now' and 'rules right now' are headed as the last PC report.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The 7-day rule said 'needs the PC's ledger' on all five accounts; it names each last fill and MFFU's last day (Dec 28 or 29).",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "$923 beside $921 to the same payout: the extra $2 is the half-the-profit rule on the best day ($676), now said.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout card's days (7) and best day (158% of the profit) were 'not in the last PC report'; they come from the trades on file.",
+   "k": "fix",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "The journal's week said -$468 where the week page says -$469; both say -$469, with the date in words.",
+   "k": "fix",
+   "p": "journal/index.html"
   }
  ],
  "wire": [],
  "left": [
+  "olympus/pulse.js tradeStats counts a signal once per account: the journal page's streak card says 8 losses where 3 signals in a row lost (then two break-evens); shared file, not changed",
+  "edge_chip.js still says ZEUS edge on My MFFU Accounts; shared file, not changed",
   "tests that need Python's playwright could not run here",
   "tools/week_review.py still writes the paper balance and the third Rapid that was never bought; the page corrects both, the builder is outside this lane",
   "ATLAS's 7 traded days and best day come from the published trades, not from MFFU's own dashboard: check there before asking for money"

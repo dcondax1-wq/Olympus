@@ -19,7 +19,7 @@ export const moodLabel = (k) => (MOODS.find((m) => m[0] === k) || [0, ''])[1];
 
 // ------------------------------------------------------------------------------------------------ numbers and words
 const fin = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
-export const money = (v) => (fin(v) && Math.round(v) !== 0 ? (v < 0 ? '-' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US') : '$0');
+export const money = (v) => { const a = fin(v) ? Math.round(Math.abs(v)) : 0; return a ? (v < 0 ? '-' : '+') + '$' + a.toLocaleString('en-US') : '$0'; };   // -468.5 reads -$469, as on the week page
 export const plainMoney = (v) => '$' + Math.abs(Math.round(+v || 0)).toLocaleString('en-US');
 export const pad2 = (x) => String(x).padStart(2, '0');
 
@@ -192,7 +192,7 @@ export function weekly(trades, store) {
   const last = trades.reduce((m, t) => (t.day > m ? t.day : m), ''), from = mondayOf(last), to = addDays(from, 6);
   const wk = trades.filter((t) => t.day >= from && t.day <= to), ins = insights(wk, store);
   const wins = wk.filter((t) => t.usd > 0).length;
-  const lines = [`Week of ${from}: ${wk.length} trade${wk.length === 1 ? '' : 's'}, ${money(ins.net)} in all (${wins} won), ${ins.rated} of ${wk.length} rated.`];
+  const lines = [`Week of ${new Date(from + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}: ${wk.length} trade${wk.length === 1 ? '' : 's'}, ${money(ins.net)} in all (${wins} won), ${ins.rated} of ${wk.length} rated.`];
   const I = ins.byRating.interfered, P = ins.byRating.plan;
   if (I.n) lines.push(`You interfered ${I.n} time${I.n === 1 ? '' : 's'}: ${money(I.usd)}.${P.n ? ` Following the plan: ${money(P.usd)} (${P.n}).` : ''}`);
   else if (P.n) lines.push(`You followed the plan on ${P.n} trade${P.n === 1 ? '' : 's'}: ${money(P.usd)}.`);

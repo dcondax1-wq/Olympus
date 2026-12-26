@@ -206,7 +206,7 @@ def test_maths():
     check("b. the streak: days in a row where every trade of the day is 'followed plan' (newest first; an unrated day ends it); none on an empty journal",
           o["streak"][0]["streak"] == 3 and o["streak"][0]["best"] == 3 and o["streak"][1]["streak"] == 0 and o["streak"][2]["days"] == 0, o["streak"])
     w = o["week"]
-    check("b. the weekly review is the week (Monday to Sunday) of the latest trade, in plain words, with ONE rule", w["from"] == "2026-10-26" and w["to"] == "2026-11-01" and w["n"] == 7 and w["lines"][0].startswith("Week of 2026-10-26: 7 trades")
+    check("b. the weekly review is the week (Monday to Sunday) of the latest trade, in plain words, with ONE rule", w["from"] == "2026-10-26" and w["to"] == "2026-11-01" and w["n"] == 7 and w["lines"][0].startswith("Week of Oct 26: 7 trades")
           and o["monday"] == ["2026-10-26", "2026-10-26", "2026-10-26", "2026-11-02"] and w["rule"] == "interfered" and "$350" in w["why"], w)
     check("b. the rule ladder: interfering first, then the costliest mood, then hesitating, 'rate every trade' when little is rated, 'keep going' when nothing costs money; the same journal always gives the same rule",
           o["rules"] == {"interfered": "interfered", "mood": "revenge", "hesitated": "hesitated", "rate": "rate", "keep": "keep", "again": "interfered"}, o["rules"])
@@ -336,7 +336,7 @@ def test_page():
               meta: document.querySelector('#tlist .trade .tmeta').textContent, labels: [...document.querySelectorAll('#tlist .what')].map((e) => e.textContent.split(' · ')[1]), hero: document.querySelector('#tInt').textContent, h: document.querySelector('#lead').textContent,
               first_id: document.querySelector('#tlist .trade').dataset.id }) """)
             check(f"c. the real trades: {d['n']} (the bot's latest, newest first), the first is '{d['first']}' {d['usd']}, labelled MFFU eval / paper / replay, no DEMO chip, odeon/trades.json read",
-                  d["demo"] and 20 <= d["n"] <= 30 and d["first"].startswith("SHORT 5 micros · MFFU eval") and d["usd"] == "-$437" and {"MFFU eval", "paper", "replay"} <= set(d["labels"]) and any("odeon/trades" in u for u in seen) and d["first_id"].startswith("real."), d)
+                  d["demo"] and 20 <= d["n"] <= 30 and d["first"].startswith("ATLAS LONG 2 micros · real, MFFU") and d["usd"] == "-$172" and "real, MFFU" in d["labels"] and any("odeon/trades" in u for u in seen) and d["first_id"].startswith("real."), d)
             check("c. a fresh journal is not blank: it says to rate a few trades and shows $0 for both habits", "Rate a few trades" in d["h"] and d["hero"] == "$0", d)
             first = "#tlist .trade:nth-child(1)"
             p.click(f"{first} [role=radiogroup][aria-label='How did you trade it?'] button[data-v=interfered]")
@@ -349,12 +349,12 @@ def test_page():
             e = list(s["ls"]["entries"].values())[0]
             check("c. the 10-second flow: tap a rating, tap a mood, write a line: saved by itself in localStorage['journal.v1'] only, the note cut to 140 characters",
                   len(s["ls"]["entries"]) == 1 and e["rating"] == "interfered" and e["mood"] == "fomo" and len(e["note"]) == 140 and e["note"].startswith("Moved my stop") and sorted(s["keys"]) == ["journal.card.v1", "journal.v1"] and s["pressed"] == ["interfered", "fomo"] and "Saved" in s["status"], s)
-            check("c. the dollars update at once: 'Interfered -$437 (1 trade)', the sentence says what interfering cost, the worst mood is FOMO", s["tInt"] == "-$437" and s["tIntN"] == "1 trade" and "interfered: -$437 (1)" in s["lead"] and "FOMO" in s["lead"], s)
+            check("c. the dollars update at once: 'Interfered -$172 (1 trade)', the sentence says what interfering cost, the worst mood is FOMO", s["tInt"] == "-$172" and s["tIntN"] == "1 trade" and "interfered: -$172 (1)" in s["lead"] and "FOMO" in s["lead"], s)
             p.reload()
             p.wait_for_function("window.JOURNAL && window.JOURNAL.ready()", timeout=120000, polling=300)
             p.evaluate("() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); document.getElementById('moreTrades').click(); }")   # the folds + the older trades (t-accounts 12-25)
             r = p.evaluate("""() => ({ pressed: [...document.querySelectorAll('#tlist .trade:nth-child(1) [aria-checked=true]')].map((b) => b.dataset.v), note: document.querySelector('#tlist .trade:nth-child(1) input').value.length, tInt: document.querySelector('#tInt').textContent })""")
-            check("c. it survives a reload (rating, mood, note, the dollars)", r["pressed"] == ["interfered", "fomo"] and r["note"] == 140 and r["tInt"] == "-$437", r)
+            check("c. it survives a reload (rating, mood, note, the dollars)", r["pressed"] == ["interfered", "fomo"] and r["note"] == 140 and r["tInt"] == "-$172", r)
             p.click(f"{first} button[data-v=interfered]")
             p.wait_for_timeout(300)
             check("c. tapping the chosen rating again clears it (and the dollars go back)", p.evaluate("JSON.parse(localStorage.getItem('journal.v1')).entries[document.querySelector('#tlist .trade').dataset.id].rating") is None and p.evaluate("document.querySelector('#tInt').textContent") == "$0")
@@ -365,11 +365,11 @@ def test_page():
             k = p.evaluate("""() => ({ streak: document.querySelector('#streak').textContent, lbl: document.querySelector('#streakLbl').textContent, week: document.querySelector('#weekLines').innerText, rule: document.querySelector('#ruleText').textContent, why: document.querySelector('#ruleWhy').textContent,
               moods: [...document.querySelectorAll('#mlist li')].map((e) => e.innerText.replace(/\\n/g, ' ')) })""")
             check("c. the streak counts the days following the plan (2 trades on the latest day, both 'followed plan': 1 day) and the moods list shows the dollars per mood", k["streak"] == "1" and "following the plan" in k["lbl"] and len(k["moods"]) == 5 and any("FOMO" in m for m in k["moods"]), k)
-            check("c. the weekly review is in plain words ('Week of 2026-10-26 ...') with ONE rule and why it matters in dollars or in rating", k["week"].startswith("Week of 2026-10-26") and len(k["rule"]) > 20 and len(k["why"]) > 10, k)
+            check("c. the weekly review is in plain words ('Week of Dec 21 ...') with ONE rule and why it matters in dollars or in rating", k["week"].startswith("Week of Dec 21") and len(k["rule"]) > 20 and len(k["why"]) > 10, k)
             p.click("#ruleBtn")
             p.wait_for_timeout(300)
             rr = p.evaluate("""() => ({ pressed: document.querySelector('#ruleBtn').getAttribute('aria-pressed'), rule: JSON.parse(localStorage.getItem('journal.v1')).rule, txt: document.querySelector('#ruleBtn').textContent })""")
-            check("c. 'Try this rule next week' is a switch (aria-pressed) and is kept with the week it was picked", rr["pressed"] == "true" and rr["rule"]["on"] is True and rr["rule"]["week"] == "2026-10-26" and "I will try" in rr["txt"], rr)
+            check("c. 'Try this rule next week' is a switch (aria-pressed) and is kept with the week it was picked", rr["pressed"] == "true" and rr["rule"]["on"] is True and rr["rule"]["week"] == "2026-12-21" and "I will try" in rr["txt"], rr)
             # tools
             p.click("#exportBtn")
             ex = json.loads(p.input_value("#box"))
