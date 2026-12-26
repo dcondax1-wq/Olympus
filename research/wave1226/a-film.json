@@ -1,7 +1,7 @@
 {
  "lane": "a-film",
  "done": false,
- "summary": "A film studio for the agency: 17 looping films drawn in code for 19 trades, which he can put his client's words on, save as a clip or a 15 second reel on his phone, or show as a full-screen sample site.",
+ "summary": "A film studio for the agency: 18 looping films drawn in code for 20 trades, which he can put his client's words on, save as a clip or a 15 second reel on his phone, or show as a full-screen sample site.",
  "items": [
   {
    "t": "New film: A drop falls, the crown jumps, rings bend the tiles and the light on the floor",
@@ -89,7 +89,12 @@
    "p": "agency/kit/film/scenes/snow.js"
   },
   {
-   "t": "Film studio: pick one of 19 trades, tap one of 8 cuts, see it with the client's own words on it",
+   "t": "New film: a squeegee pulled down a soapy window with a clear view behind it, for the new Cleaning trade",
+   "k": "new",
+   "p": "agency/kit/film/scenes/window.js"
+  },
+  {
+   "t": "Film studio: pick one of 20 trades, tap one of 8 cuts, see it with the client's own words on it",
    "k": "new",
    "p": "agency/kit/film/index.html"
   },
@@ -119,17 +124,17 @@
    "p": "agency/kit/film/pack.js"
   },
   {
-   "t": "57 headlines and 19 one-line drafts, checked by a test for claims (no years, ratings, licences, prices, hours)",
+   "t": "60 headlines and 20 one-line drafts, checked by a test for claims (no years, ratings, licences, prices, hours)",
    "k": "new",
    "p": "agency/kit/film/trades.js"
   },
   {
-   "t": "Words never sit on a moving picture: the words' side of every film is one flat colour, pixel for pixel the same through the loop, in all 74 looks",
+   "t": "Words never sit on a moving picture: the words' side of every film is one flat colour, pixel for pixel the same through the loop, in all 76 looks",
    "k": "test",
    "p": "tests/test_w26_a-film.mjs"
   },
   {
-   "t": "All 74 looks measured for a jump at the loop point: two (the iron plates) had one and were fixed, none left",
+   "t": "All 76 looks measured for a jump at the loop point: two (the iron plates) had one and were fixed, none left",
    "k": "fix",
    "p": "agency/kit/film/scenes/steel.js"
   },
@@ -144,12 +149,12 @@
    "p": "agency/kit/film/mp4.js"
   },
   {
-   "t": "Ready clips and pictures of all 17 films for posts, made by one command on the PC",
+   "t": "Ready clips and pictures of all 18 films for posts, made by one command on the PC",
    "k": "new",
    "p": "tools/film_export.mjs"
   },
   {
-   "t": "Their color: pick the shop's own color once and the caliper, wall paint, silk, water, cup or paint takes it, in the film, the reel and the sample site (11 of 17 films can carry it)",
+   "t": "Their color: pick the shop's own color once and the caliper, wall paint, silk, water, cup or paint takes it, in the film, the reel and the sample site (10 of 18 films can carry it)",
    "k": "new",
    "p": "agency/kit/film/film.js"
   },
@@ -167,6 +172,11 @@
    "t": "A finished reel was made and saved with two taps in a real browser run: 450 of 450 frames, 15.0 seconds, standard video color",
    "k": "test",
    "p": "agency/kit/film/export.js"
+  },
+  {
+   "t": "The studio warns when typed words make a promise (best, licensed, free, 5 stars, 24/7): use it only if the shop can show it is true",
+   "k": "new",
+   "p": "agency/kit/film/studio.js"
   }
  ],
  "wire": [

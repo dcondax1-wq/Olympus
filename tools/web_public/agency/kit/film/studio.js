@@ -12,6 +12,8 @@ const say = (t, bad) => { $('say').textContent = t; $('say').classList.toggle('b
 let film = null, busy = null, typing = 0;
 
 /* ---- the stage ---- */
+const CLAIM = /\b(best|no\.? ?1|guarante\w*|licen[sc]ed|insured|certified|award\w*|cheapest|lowest|free|same.day|24\/7|\d+ ?(%|percent|years?|stars?|minutes?|hours?))|#1|\$\d/i;   /* a promise the shop has to be able to keep */
+function claims() { const w = words() || {}, m = CLAIM.exec([w.name, w.head, w.line].join(' ')); $('claim').hidden = !m; if (m) $('claim').textContent = `"${m[0]}" is a promise. Use it only if the shop can show it is true.`; }
 function paintWords() { const c = $('words'), r = c.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); drawWords(x, c.width, c.height, words()); }
 const opts = () => { const c = C(), w = words(); return { scene: c.scene, look: c.look, zoom: c.zoom, x: c.x, y: c.y, color: c.color, calm: !!(w && (w.head || w.name)) }; };
 /* the reel: this cut and the next two that look different, one headline each */
@@ -26,7 +28,7 @@ async function reelOn(keepTime) {
 async function show() {
   const sh = SHAPES[S.shape]; $('stage').style.setProperty('--r', sh.w / sh.h); $('stage').style.setProperty('--mh', S.shape === 'reel' ? '64svh' : '56svh');
   const c = C(), s = await loadScene(c.scene); $('cutname').textContent = c.title; $('cutinfo').textContent = `${s.loop} second loop`; $('colornote').textContent = s.tint ? 'Shown on the film above.' : 'This film keeps its own color. Others in the row use it.'; $('film').setAttribute('aria-label', c.title);
-  paintWords(); [...$('strip').children].forEach((b, i) => b.setAttribute('aria-selected', i === S.cut));
+  paintWords(); claims(); [...$('strip').children].forEach((b, i) => b.setAttribute('aria-selected', i === S.cut));
   const isReel = S.kind === 'reel'; $('reel').hidden = !isReel; $('film').hidden = $('words').hidden = isReel; $('desk').dataset.kind = S.kind; document.querySelector(`#kind [value=${isReel ? 'reel' : 'loop'}]`).checked = true;
   if (isReel) { $('cutname').textContent = 'Three shots and a last card'; $('cutinfo').textContent = '15 seconds'; if (film) film.pause(); $('stage').classList.add('ready'); keep(); try { await reelOn(); } catch (e) { say(e.message, true); } links(); return; } reelOff();
   if (film) await film.set(opts()); else { film = await createFilm($('film'), opts()); if (!film) { $('off').hidden = false; $('off').textContent = 'This browser cannot draw films. Open this page in Safari or Chrome.'; $('save').disabled = $('stillb').disabled = true; $('play').hidden = true; return; } film.ready.then(() => $('stage').classList.add('ready')); window.__film = film; }
