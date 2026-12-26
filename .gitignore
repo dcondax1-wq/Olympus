@@ -525,3 +525,4 @@ kalshilab/.store/
 # memelab: price bars are made again by python -m memelab.data, never published
 memelab/store/listed/*.csv
 memelab/store/pool_bars*
+memelab/.cache/
