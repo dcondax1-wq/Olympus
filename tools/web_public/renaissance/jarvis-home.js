@@ -82,7 +82,7 @@ const KNOW = [['planner', /\bplanner\b|\btasks?\b|to-?do|remind|my (day|list|cal
   ['accounts', /accounts?\b|balance|\broom\b|danger|draw ?down|to pass|\b(25|50)k\b|rapid|atlas|zlarior|\bodds\b/i], ['bots', /\bbots?\b|\bpc\b|paused?|trading come back|keep-?alive|armed|bots\.html/i], ['trading', /\btrades?\b|\bnq\b|session|candle|journal|strategy|chart|trading\.html/i], ['personal', /personal\.html/i]];
 export function wallOf(r, q) {
   const v = (r && r.visual) || {}, tries = [q, v.title, ((r && r.links) || []).map((l) => l && l.href).join(' '), r && r.from];
-  for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t))); if (k) return k[0]; } return null;
+  for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t))); if (k) return k[0]; } return v.data && v.data.holo ? 'data' : null;      // a shape with no wall of its own (notes, a timeline) is drawn on the data monitor
 }
 /** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
 const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
@@ -95,7 +95,7 @@ const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
   place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
-  host.dataset.mode = place; R.dataset.jm = place;
+  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : 'Ask anything';
   if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }

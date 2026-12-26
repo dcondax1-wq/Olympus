@@ -50,7 +50,7 @@ $('voice').addEventListener('click', () => { put('jarvis.speak', voiceOn() ? 'of
 const asked = []; let ai = -1;
 async function ask(q, o) {
   q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!q) return null; const op = o || {}, SW = window.SUPERWALL, cmd = SW ? SW.command(q) : null; hush(); sheet(null);
-  if (cmd) { const me = ++seq; asked.unshift(q); ai = -1; $('live').textContent = cmd.text; HALL.kick(); set('speaking'); if (!op.talk) say(cmd.say, me); return cmd; }   // about the screens themselves (super-wall.js)
+  if (cmd) { const me = ++seq; asked.unshift(q); ai = -1; $('live').textContent = cmd.text; HALL.kick(); set('speaking'); if (!op.talk && !cmd.own) say(cmd.say, me); return cmd; }   // about the screens themselves (super-wall.js)
   const my = ++seq; B.classList.add('asked');
   asked.unshift(q); ai = -1; $('sugg').hidden = true; $('out').hidden = false; if (HALL.lift) HALL.lift(1); $('q0').textContent = '> ' + q; $('from').hidden = $('acts').hidden = true; $('save').hidden = true; pr++; $('a0').textContent = ''; $('a0').append(el('span', 'cur')); $('a0').classList.add('done'); set('thinking'); HALL.kick(); light([]);
   let r = null; try { await brain(); const j = J(), E = window.JARVIS_ANSWERS; r = j ? await j.ask(q, { voice: !!op.voice }) : E ? await E.ask(q) : null; } catch (_) { r = null; }
@@ -73,7 +73,7 @@ function more(r) {
 }
 $('ask').addEventListener('submit', (e) => { e.preventDefault(); const v = $('q').value; $('q').value = ''; if (!wide()) $('q').blur(); wake(); ask(v); });
 $('q').addEventListener('keydown', (e) => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); ai = Math.max(-1, Math.min(asked.length - 1, ai + (e.key === 'ArrowUp' ? 1 : -1))); $('q').value = ai < 0 ? '' : asked[ai]; });
-['How are my accounts?', 'What should I do today?', 'How close is ATLAS to payout?', 'Show me everything'].forEach((q) => { const b = el('button', 'ib', q); b.type = 'button'; b.addEventListener('click', () => { wake(); ask(q); }); $('sugg').append(b); });
+['How are my accounts?', 'What should I do today?', 'Walk me through it', 'Show me everything'].forEach((q) => { const b = el('button', 'ib', q); b.type = 'button'; b.addEventListener('click', () => { wake(); ask(q); }); $('sugg').append(b); });
 
 /* ------------------------------------------------------------------ talk: tap once, then just talk back and forth */
 let VM = null, VE = null; const ears = () => Promise.all([import('../jarvis/voice-mode.js'), import('../jarvis/voice-engines.js')]).then(([a, b]) => { VM = a; VE = b; }).catch(() => { /* typing still works */ });
@@ -152,7 +152,7 @@ function vstate() {
   $('gh').hidden = s.on || s.canFolder; b.hidden = !(s.needsClick || s.on || s.canFolder); b.textContent = s.on ? 'Disconnect my Obsidian' : s.needsClick ? 'Open my Obsidian again' : 'Connect my Obsidian';
   $('obsM').textContent = s.error ? s.error : s.on ? `Connected to ${s.name || 'your vault'}. Your notes stay on this device.` : s.canFolder ? 'Pick your vault folder once. Your notes stay on this computer.' : 'Save sends an answer to the Obsidian app on this phone.'; count();
 }
-import('../jarvis/vault-link.js?v=2').then(async (V) => { await brain(); try { if (J()) await J().ready; } catch (_) { /* the page's own link then */ } vault = (J() && J().vault) || V.createVaultLink({}); if (vault.onChange) vault.onChange(vstate); await vault.ready; vstate(); }).catch(() => { $('obsM').textContent = ''; });
+import('../jarvis/vault-link.js?v=3').then(async (V) => { await brain(); try { if (J()) await J().ready; } catch (_) { /* the page's own link then */ } vault = (J() && J().vault) || V.createVaultLink({}); if (vault.onChange) vault.onChange(vstate); await vault.ready; vstate(); }).catch(() => { $('obsM').textContent = ''; });
 $('link').addEventListener('click', async () => { if (!vault) return; const s = vault.status(); $('obsM').textContent = s.on ? '' : 'Reading your notes...'; try { if (s.on) await vault.disconnect(); else if (s.needsClick) await vault.resume(); else await vault.connectFolder(); } catch (e) { $('obsM').textContent = e && e.name === 'AbortError' ? 'No folder picked.' : 'That folder did not open. Try again.'; return; } vstate(); });
 $('gh').addEventListener('submit', async (e) => { e.preventDefault(); const k = $('ghK').value.trim(); $('ghK').value = ''; if (!vault || !k) { $('obsM').textContent = 'Paste the key first.'; return; } $('obsM').textContent = 'Reading your notes...'; try { await vault.connectGitHub({ repo: $('ghR').value.trim(), token: k }); } catch (_) { /* its status says why */ } vstate(); });
 $('save').addEventListener('click', async () => { if (!last || !vault) return; const r = await vault.save({ title: last.q, text: last.text }); if (r && r.ok) { $('obsM').textContent = `Saved to ${r.path}.`; HALL.kick(); return; } if (r && r.uri) { $('obsM').textContent = 'Opening Obsidian to save it.'; location.href = r.uri; return; } $('obsM').textContent = (r && r.error) || 'It did not save.'; });
@@ -174,4 +174,9 @@ function start(tap) {
 const p0 = new URLSearchParams(location.search), touch = !wide() || !canFS; if (touch) { $('gate').hidden = true; } $('gate').addEventListener('click', () => { $('gate').hidden = true; start(true); }); HALL.boot(touch ? 1 : .34); brain(); if (touch || p0.has('ask') || p0.has('q') || p0.get('wall') === '1') { $('gate').hidden = true; start(false); }
 /** an answer given in another window of this browser (the desk) shown here on the wall: printed, never said twice */
 function show(q, text) { const my = ++seq; hush(); $('out').hidden = false; $('q0').textContent = '> ' + q; $('from').hidden = $('acts').hidden = true; last = { q, text, r: {} }; set('speaking'); HALL.kick(); if (window.SUPERWALL) window.SUPERWALL.answered(q, { text }, true); print(text, () => { if (my === seq) set('idle'); }); }
-window.SUPER = { ask, set, start, wake, full, show, data: () => ({ M, five }), quiet: () => { seq++; hush(); set('idle'); }, status: () => ({ state, ready: !!window.__superReady, notes: G ? G.N.length : 0, lit: lit.size, vault: vault ? vault.status() : null }) };
+/** say one thing and wait for the end of it (the walk through the screens): true = said (or, with the voice off, time enough to read it), false = something else began */
+async function speak(text) {
+  const my = ++seq; hush(); set('speaking'); $('live').textContent = text; const read = () => new Promise((r) => setTimeout(r, 1800 + text.length * 48)), s = voiceOn() && window.speechSynthesis && B.dataset.awake ? await speaker() : null; if (my !== seq) return false;
+  if (s) await Promise.race([new Promise((r) => { said = s.speak(text.slice(0, 600), { onend: r, onstall: () => read().then(r), onboundary: () => HALL.word() }); }), new Promise((r) => setTimeout(r, 9000 + text.length * 110))]); else await read(); if (my !== seq) return false; set('idle'); return true;
+}
+window.SUPER = { speak, ask, set, start, wake, full, show, data: () => ({ M, five }), quiet: () => { seq++; hush(); set('idle'); }, status: () => ({ state, ready: !!window.__superReady, notes: G ? G.N.length : 0, lit: lit.size, vault: vault ? vault.status() : null }) };

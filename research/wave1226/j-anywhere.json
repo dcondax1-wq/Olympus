@@ -1,6 +1,6 @@
 {
  "lane": "j-anywhere",
- "done": false,
+ "done": true,
  "summary": "Tap any number on any page and JARVIS explains it in place: what it is, good or bad, how much luck is in it, what it was last time, and which file it comes from.",
  "items": [
   {
@@ -72,10 +72,49 @@
    "t": "Personal: numbers are explained on the phone, never kept, never looked up in a file",
    "k": "test",
    "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Mark a word on a page, open JARVIS, and the first question is about that word: fair-value gap, sweep, eval, tick and 20 more answered in one plain line",
+   "k": "new",
+   "p": "jarvis/anywhere-ask.js"
+  },
+  {
+   "t": "NQ points are turned into money: '195 points is $390 on one micro contract'",
+   "k": "new",
+   "p": "renaissance/trading.html, renaissance/data.html, renaissance/hubs/calendar.html"
+  },
+  {
+   "t": "Tapping a number inside a link opened the link on Home, Activity and Trading; now the page stays put while you tap numbers",
+   "k": "fix",
+   "p": "jarvis/anywhere-point.js"
+  },
+  {
+   "t": "Example numbers are called out: when the Trading day page or the Agency page shows its demo data, the card and the screen answer say so instead of explaining it as your money",
+   "k": "new",
+   "p": "nq/index.html, agency/index.html"
+  },
+  {
+   "t": "$921 to a payout now also says how far along that is: 32% of the way, $429 made of the $1,350 where a 25K can first ask for $250",
+   "k": "new",
+   "p": "nq/accounts.html, renaissance/trading.html"
+  },
+  {
+   "t": "Checked every number's meaning against its kind: about 300 numbers that only stood near a known word no longer get that word's explanation; they show their own sentence",
+   "k": "fix",
+   "p": "jarvis/anywhere-terms.js"
+  },
+  {
+   "t": "141 numbers tapped on 50 pages, on a phone and on a computer: all 141 named, 82 with a known meaning, 30 traced to their file, the card never on the number and no page left by accident",
+   "k": "test",
+   "p": "tests/jarvis_anywhere_point.cjs"
+  },
+  {
+   "t": "Scrolling by finger still works while tapping numbers, checked on 38 pages",
+   "k": "test",
+   "p": "every page with the JARVIS button"
   }
  ],
  "wire": [
-  "sw.js precache (optional, for no signal): add jarvis/anywhere-point.js?v=1, jarvis/anywhere-numbers.js?v=1, jarvis/anywhere-terms.js?v=1, jarvis/anywhere-source.js?v=1 next to jarvis/anywhere.js",
   "tests/run_area.py, area jarvis: tests/test_w26_j-anywhere.mjs (1 s) and `node tests/jarvis_anywhere_point.cjs one` + `walk` (2 min, takes the browser lock from the caller)"
  ],
  "left": [

@@ -1,6 +1,6 @@
 {
  "lane": "j-coach",
- "done": false,
+ "done": true,
  "summary": "JARVIS now has a trading coach: a 3-minute lesson a day, a quiz that remembers what you got wrong, and a plain why for any trade, day or level.",
  "items": [
   {
@@ -37,12 +37,19 @@
    "t": "The strategy file counts ATLAS's Dec 22 signal as LIT (LIT -$1,164 over 7); the right live record is LIT -$992 over 5, ATLAS +$2,035 over 31, and the coach uses that",
    "k": "found",
    "p": "nq/strats/lit.json"
+  },
+  {
+   "t": "Checks: 3,600+ in the coach's own test, all 58 lessons opened on a phone screen, and the 7 older bank questions he now answers are still right",
+   "k": "test",
+   "p": "tests/test_w26_j-coach.mjs"
   }
  ],
  "wire": [
-  "jarvis/agent.js PACK_FILES: coach: ['./coach/coach.js', 'createCoachPack']",
-  "jarvis/chain.js (captain has it): coach right after act.js when match(text) is true; before act.js while pack.holding",
-  "jarvis/sw.js offline list: coach/index.html, coach/coach.css, coach/page.js, coach/coach.js, coach/lessons.js"
+  "done by the captain: agent.js PACK_FILES + chain.js FRONT",
+  "jarvis/sw.js offline list: coach/index.html, coach/coach.css, coach/page.js, coach/coach.js, coach/lessons.js",
+  "a door to jarvis/coach/index.html from the JARVIS page or menu (today only the links under his answers open it)"
  ],
- "left": []
+ "left": [
+  "bank 8 misses seen in the joined build that belong to other lanes: 'whats my worst strategy', 'which account is safest', 'who should i call today'"
+ ]
 }

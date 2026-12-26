@@ -92,6 +92,9 @@ export function readMore(seg, W, P, today) {
     return null;
   }
   if (is(/^(?:how (?:long|much time|much longer|many minutes)(?: is| do i have| have i got)?(?: left| remaining)?(?: (?:on|for|in))?|what(?:'?s| is)(?: left)?(?: on)?|check|show(?: me)?|read|time left(?: on)?|when (?:does|is|will))(?: (?:my|the|all))?(?: (.{2,30}?))? ?timers?\b(?:'s)?.*$/i) && !readDur(s)) return { v: 'tread', read: true, q: unq((m[1] || '').replace(/^(?:my|the|all) /i, '')) };
+  if (is(/^(?:(?:what|which|how many|do i have(?: any)?|are there any|any) (?:(?:my|other) )?timers?(?: (?:do i have|are (?:there|running|on|going)|have i got|running|on|going))?(?: (?:on|running|going|right now|now))*|(?:is|are) (?:my|the|any) (.{2,30}? )?timers? (?:still )?(?:running|on|going)(?: still)?)$/i)) return { v: 'tread', read: true, q: unq(m[1] || '') };
+  if (/^(?:remind|tell|alert|ping|ring|buzz) me when (?:my |the |that |this )?(?:.{2,30} )?timer (?:ends|is up|is done|goes off|finishes|runs out|rings)$/i.test(s)) return { v: 'tread', read: true, q: '', rings: true };
+  if (is(/^(add|take off|take away) (\d+ (?:more )?(?:minutes?|mins?|seconds?|secs?)|a minute|an hour|half an hour|(?:one|two|three|five|ten) (?:more )?minutes?)(?: more)?$/i)) { const d = readDur(m[2].replace(/ more /i, ' ')); if (d) return { v: 'tmod', now: true, act: 'by', by: /^take/i.test(m[1]) ? -d.ms : d.ms, q: '' }; }
   if (is(/^(?:how much time(?: is)? left|how long (?:is )?left|time left)$/i)) return { v: 'tread', read: true, q: '', soft: true };
   if (is(/^(stop|cancel|end|kill|delete|clear|turn off|dismiss|remove|pause|hold|resume|continue|unpause|restart|reset)(?: (all)(?: of)?)?(?: (?:my|the|that|this))?(?: (.{2,30}?))? ?(timers?)$/i)) { const a = m[1].toLowerCase(); return { v: 'tmod', now: true, act: /^(?:pause|hold)$/.test(a) ? 'pause' : /^(?:resume|continue|unpause)$/.test(a) ? 'resume' : /^re(?:start|set)$/.test(a) ? 'restart' : 'stop', all: !!m[2] || /^timers$/i.test(m[4]) && !m[3], q: unq(m[3] || '') }; }
   if (is(/^(add|put|give(?: me)?|take|knock|remove|cut) (.+?) (?:more )?(?:to|on|onto|off|from|off of) (?:my |the |that )?(?:(.{2,30}?) )?timer$/i)) { const d = readDur(m[2]); if (d && !d.rest.replace(/\b(?:another|more|an?)\b/gi, '').trim()) return { v: 'tmod', now: true, act: 'by', by: /^(?:take|knock|remove|cut)/i.test(m[1]) ? -d.ms : d.ms, q: unq(m[3] || '') }; }
@@ -109,9 +112,11 @@ export function readMore(seg, W, P, today) {
   if (is(/^(?:pick|choose|decide)(?: (?:for me|one|between|from|one of|one for me))*\s*[:,]?\s+(.+ or .+|.+,.+)$/i)) { const l = m[1].split(/\s*(?:,|\bor\b)\s*(?:or )?/i).map(unq).filter(Boolean); if (l.length > 1 && l.every((x) => x.split(' ').length < 7) && !NOTCASH.test(m[1])) return { v: 'choose', read: true, l }; }
 
   /* named lists */
-  if (is(/^(?:what(?:'?s| is| are)?(?: (?:left|still))?(?: on)?|show(?: me)?|read(?: me)?|open|check|how many (?:things|items) (?:are )?(?:left )?on|list) ?(?:my|the|our)? ?(.{2,30}?) list(?: look like)?$/i) && !PLAINLIST.test(m[1].trim()) && !/\b(?:on|my|the)$/i.test(m[1])) return { v: 'lread', read: true, name: m[1] };
+  if (is(/^(?:what(?:'?s| is| are| did i have| do i have| else is)?(?: (?:left|still))?(?: on)?|show(?: me)?|read(?: me)?|open|check(?! off| .+ off\b)|how many (?:things|items) (?:are )?(?:left )?on|list) ?(?:my|the|our)? ?(.{2,30}?) list(?: look like)?$/i) && !/^(?:did|do|does|was|were|have|has|can|should|would)\b/i.test(m[1]) && !PLAINLIST.test(m[1].trim()) && !/\b(?:on|my|the)$/i.test(m[1])) return { v: 'lread', read: true, name: m[1] };
   if (is(/^(?:the |my )?(grocery|groceries|shopping|packing) list$/i) || is(/^what (?:do (?:i|we) (?:still )?need|should i get|am i getting) (?:from |at )the (store|supermarket|grocery store)$/i) || is(/^what (?:groceries )?(?:do|should) (?:i|we) (?:need to |have to )?(buy)$/i)) return { v: 'lread', read: true, name: /pack/i.test(m[1]) ? m[1] : 'grocery' };
   if (is(/^(?:what|which|show(?: me)?|how many)(?: all)?(?: of)?(?: my)? lists(?: do i have| have i got)?$/i)) return { v: 'lread', read: true, name: '', all: true };
+  if (is(/^(?:check|tick|cross) (?:off )?(?:everything|all(?: of (?:it|them))?)(?: off)? (?:on|from|off) (?:my |the |our )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[1])) return { v: 'lall', name: m[1] };
+  if (is(/^(?:put|add) (.+?) back (?:on|onto|to|in) (?:my |the |our )?(?:(.{2,30}?) )?list$/i) && !PLAINLIST.test(m[2] || 'x')) { const l = splitItems(m[1]); if (m[2] || isFood(l)) return { v: 'ladd', name: m[2] || 'grocery', items: l }; }
   if (is(/^(?:clear|empty|wipe|reset)(?: out)? (?:my |the |our )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[1])) return { v: 'lclear', name: m[1] };
   if (is(/^(?:clear|remove|delete) (?:the )?(?:done|checked|finished|crossed)(?: off)?(?: ones| items| things)? (?:from|on|off) (?:my |the )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[1])) return { v: 'lclear', name: m[1], done: true };
   if (is(/^(?:delete|remove|scrap|get rid of) (?:my |the )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[1])) return { v: 'ldel', name: m[1] };
@@ -135,14 +140,15 @@ export function readMore(seg, W, P, today) {
     if (is(new RegExp(`^(?:what(?:'?s| is| was) my (?:income|biggest expense|side income)|how much income(?: (?:did|have) i (?:log|logged|have|make))?|show(?: me)? my income|my income|biggest expense|what was my biggest expense)${SPANX}?$`, 'i'))) return { v: 'mread', read: true, kind: /biggest/i.test(s) ? 'big' : 'income', q: '', sp: span(s, P, today, 'month') };
     if (is(/^(?:how much (?:have|did) i saved?|how(?:'?s| is| are)? my savings?|how(?:'?s| is) (?:my |the )?(.{2,30}?) (?:fund|savings(?: goal)?)|how close am i to (?:my |the )?(.{2,30}?) (?:fund|savings goal))(?: (?:for|toward|towards) (?:my |the |a )?(.{2,30}))?(?: (?:doing|going|coming along|looking))?$/i)) return { v: 'mread', read: true, kind: 'goal', q: unq(m[1] || m[2] || m[3] || ''), sp: span('', P, today), soft: true };
     if (is(new RegExp(`^(?:add|put|move|save|set aside|log|stash) ${AMB} (?:more )?(?:to|toward|towards|in|into|for|on) (?:my |the )?(.{2,30}?) (?:fund|savings goal|savings|goal|stash)$`, 'i')) || is(new RegExp(`^(?:i )?saved ${AMB} (?:to|toward|towards|for) (?:my |the |a )?(.{2,30}?)(?: fund| goal)?$`, 'i'))) return { v: 'gput', usd: money(m[1], m[2]), q: unq(m[3]) };
+    if (is(new RegExp(`^(?:(?:add|put|set aside|stash|log) ${AM} (?:more )?(?:to|toward|towards|in|into) (?:my |the )?savings|(?:i |we )?(?:just )?saved ${AM}(?: today| this week)?)$`, 'i'))) return { v: 'gput', usd: money(m[1] || m[3] || m[5] || m[7], m[2] || m[4] || m[6] || m[8]), q: '' };
     if (is(new RegExp(`^(?:(?:add|make|create|start|set|new)(?: me)?(?: up)? )?(?:a |an |my )?(?:new )?savings goal(?: (?:of|for|called))?\\s*[:,-]?\\s*(.+)$`, 'i')) || is(new RegExp(`^(?:i (?:want|need|'d like) to )?save (?:up )?${AM} (?:for|to buy) (?:my |the |a |an )?(.{2,40})$`, 'i'))) {
       if (m.length > 3) return { v: 'gnew', usd: money(m[1] || m[3], m[2] || m[4]), label: cap(unq(m[5])) };
       const a = new RegExp(AMB, 'i').exec(m[1]); if (a) return { v: 'gnew', usd: money(a[1], a[2]), label: label(m[1].replace(a[0], ' ').replace(/\b(?:by|of|worth)\b/gi, ' ')) }; return { v: 'gnew', usd: 0, label: label(m[1]) };
     }
     if (is(/^(?:delete|remove|cancel|scrap) (?:my |the |that )?(last|latest|.{2,40}?) (expense|spending|purchase|income|charge)(?: (?:entry|line))?(?: (.+))?$/i)) return { v: 'mdel', kind: /income/i.test(m[2]) ? 'income' : 'spend', q: /^(?:last|latest)$/i.test(m[1]) ? '' : unq(m[1]) };
     if (is(new RegExp(`^(?:change|fix|correct|make|update) (?:my |the |that )?(last|latest|.{2,40}?) (?:expense|spending|purchase|charge) (?:to|was|is) ${AMB}$`, 'i'))) return { v: 'mfix', q: /^(?:last|latest)$/i.test(m[1]) ? '' : unq(m[1]), usd: money(m[2], m[3]) };
-    const inc = /\b(?:income|paycheck|pay ?check|tips)\b/i.test(s) && !/\b(?:tax|goal)\b/i.test(s) || /^(?:i |we |just |i just )*(?:got paid|received|earned|was paid|made)\b/i.test(s) && !/^(?:i |we |just )*made\b(?!.*\bfrom\b)/i.test(s) || /^(?:i |just )*(?:sam|\w+) paid me\b/i.test(s);
-    const isLog = /^(?:log|record|track|enter|add|put|spent|paid|bought|got|received|earned|made|i|we|just|new|expense|income|spend|\$)/i.test(s) || CAT.test(s.split(/\s+\$?\d/)[0]);
+    const inc = /\b(?:income|paycheck|pay ?check|tips)\b/i.test(s) && !/\b(?:tax|goal)\b/i.test(s) || /^(?:i |we |just |i just )*(?:got paid|received|earned|was paid|made)\b/i.test(s) && !/^(?:i |we |just )*made\b(?!.*\bfrom\b)/i.test(s) || /^(?:i |just )*(?!sam owes)(?:\w+) paid me\b/i.test(s) || /^(?:i |we |just )*got\b.*\bfrom (?!the store|the shop|target|walmart|amazon)/i.test(s) && !/\bfor\b/i.test(s);
+    const isLog = /^(?:log|record|track|enter|add|put|spent|paid|bought|got|received|earned|made|(?:i|we)(?:'ve| have)? (?:just )?(?:spent|paid|bought|got|received|earned|made|was paid)|just (?:spent|paid|bought|got)|new|expense|income|spend|\w+ paid me)\b/i.test(s) || /^\$ ?\d/.test(s) && !/\b(?:website|site|payout|goal|budget|left|short|off|deposit)\b/i.test(s) || CAT.test(s.split(/\s+\$?\d/)[0]);
     const a = new RegExp(AM, 'i').exec(s) || (/^(?:(?:i|we|just|have|'ve) )*(?:log|record|track|spent|spend|bought|expense|income|add (?:an? )?(?:expense|income)|new expense)\b/i.test(s) ? new RegExp(`(?:^|\\s)${AMB}(?=\\s|$)(?! ?(?:minutes?|mins?|hours?|hrs?|pages?|reps?|miles?|steps?|pounds?|lbs?|calories|days?|weeks?|times?|people|am|pm|%|percent))`, 'i').exec(s) : null);
     if (a && isLog && !/\b(?:remind|note|remember|bill|goal|if|should|budget|owe|owes)\b/i.test(s) && !/^(?:add|put) .*\b(?:to|on|in) (?:my |the )?(?:list|planner|calendar|journal|notes?)\b/i.test(s) && !/\b(?:a|per|every|each) (?:month|week|year)\b|\bmonthly\b/i.test(s)) {
       const usd = a.length > 4 ? money(a[1] || a[3], a[2] || a[4]) : money(a[1], a[2]); if (!usd) return null;
@@ -161,8 +167,11 @@ export function readMore(seg, W, P, today) {
     let t = m[1] + (m[2] || ''), n = 0; const w = /\s*,?\s*(\d|once|twice|three|four|five|six)(?: ?x| times)?(?: times)? (?:a|per|each|every) week\b/i.exec(t); if (w) { n = /once/i.test(w[1]) ? 1 : /twice/i.test(w[1]) ? 2 : nOf(w[1]); t = t.replace(w[0], ''); }
     return { v: 'hadd', name: cap(unq(t.replace(/\s*,?\s*\b(?:every ?day|daily|each day)\b/i, ''))), n };
   }
+  if (/^(?:what|which) notes (?:do i have|did i (?:write|take|make))(?: today)?$/i.test(s)) return readMore('read my notes', W, P, today);
+  if (/^(?:did i (?:do|finish|hit) (?:all )?my habits?(?: today)?|(?:my |all my |show (?:me )?my |what are my )?habit streaks?|how are my habits(?: going| looking| doing)?)$/i.test(s)) return { v: 'hread', read: true, q: '' };
   if (is(/^(?:what|which|any|show(?: me)?|how (?:are|many))?\s*(?:of )?(?:my )?habits?(?: (?:are |do i have |have i )?(?:left|due|doing|going|open|today|still to do|done|to do))*(?: (?:for )?today| this week)?$/i) && !/^habit$/i.test(s)) return { v: 'hread', read: true, q: '' };
   if (is(/^(?:what(?:'?s| is)|how(?:'?s| is| long is)|show(?: me)?)?\s*(?:my |the )?(.{2,30}?) (?:streak|habit)(?: (?:at|now|going|looking))?$/i) && !/^(?:delete|remove|stop|drop|mark|check|log|did|i|finish|win|winning|losing|bot|new|add|start)\b/i.test(m[1]) && !NOTCASH.test(m[1])) return { v: 'hread', read: true, q: unq(m[1]), soft: true };
+  if (is(/^stop tracking (?:my |the )?(.+)$/i) && !NOTCASH.test(m[1])) return { v: 'hdel', q: unq(m[1].replace(/ habit$/i, '')) };
   if (is(/^(?:delete|remove|drop|stop tracking|quit) (?:my |the )?(.+?) habit$/i)) return { v: 'hdel', q: unq(m[1]) };
   if (is(/^(?:log|mark|check off|tick|did|i did|finish|complete|done with)(?: off)? (?:my |the )?(.+?) habit(?: (?:as )?done)?(?: (?:for )?today)?$/i)) return { v: 'hdone', q: unq(m[1]) };
 
@@ -195,10 +204,18 @@ export function readMore(seg, W, P, today) {
   if (is(/^(?:when(?:'?s| am i| is my| do i have| will i be)?(?: my| the)? (?:next )?free(?: time| hour| slot)?|(?:what(?:'?s| is)|show(?: me)?) my (?:next )?free (?:time|hour|slot)s?|how much (?:free )?time do i have(?: left)?)\s*(.*)$/i)) { const w = W(m[1] || 'today'); if (!w.rest && !w.t) return { v: 'gaps', read: true, day: w.day || today }; }
   if (is(new RegExp(`^(?:what (?:did|have) i (?:get|gotten|got|finish|finished|do|done|accomplish|accomplished|complete|completed)(?: done| accomplished)?|what(?:'?s| is| was) done)${SPANX}?$`, 'i'))) return { v: 'didread', read: true, sp: span(s, P, today), soft: true };
   if (is(/^(?:what(?:'?s| is)|anything|show(?: me)?(?: what'?s)?|what tasks are|which tasks are) (?:over ?due|late)$|^what am i behind on$/i)) return { v: 'late', read: true };
+  /* his Personal page (no passcode on it): a pinned note, the next bill, what comes out on a day */
+  if (is(/^what did i (?:pin|write|save|note|put)(?: down)? (?:about|on|for) (?:my |the )?(.{2,40})$/i)) return { v: 'pinq', read: true, q: unq(m[1]), soft: true };
+  if (is(/^what(?:'?s| is) my (\w+(?: \w+){1,3})$/i) && !NOTCASH.test(m[1]) && !FIRM.test(m[1])) return { v: 'pinq', read: true, q: unq(m[1]), soft: true, all: true };
+  if (/^(?:(?:what|which) bill (?:is|comes|do i have) next|what(?:'?s| is) (?:my|the) next bill|(?:my )?next bill|when is my next bill)(?: due)?$/i.test(s)) return { v: 'billq', read: true, day: '', soft: true };
+  if (is(/^what(?:'?s| is|s)? (?:coming|going) out(?: of my (?:bank )?account)? (?:on )?(.+)$/i) || is(/^(?:what|which|any) bills? (?:is|are|do i have) (?:due )?(?:on )?(.+)$/i)) { const w = W(m[1]); if (w.day && !w.rest) return { v: 'billq', read: true, day: w.day, soft: true }; }
+  if (is(/^what (?:am i (?:supposed to (?:do|be doing)|doing)|do i have(?: (?:to do|going on|planned|on))?|do i (?:gotta|got to|need to|have to) do)(?: on| for)? (tomorrow|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|before (?:i (?:go to )?(?:sleep|bed)|bed))$/i)) { const w = /^before/i.test(m[1]) ? { day: today } : W(m[1]); if (w.day) return { v: 'dayq', read: true, day: w.day, soft: true }; }
+  if (is(/^what(?:'?s| is| do i have)(?: (?:on|happening|going on|planned))? at (\d{1,2}(?::\d\d)?(?: ?[ap]m)?|noon)(?: (?:on )?(.+))?$/i)) { const w = W(`at ${m[1]} ${m[2] || 'today'}`); if (w.any && !w.rest) return { v: 'atq', read: true, w, soft: true }; }
+  if (is(/^(?:did i|have i) (?:already )?(?:finish(?:ed)?|done?|complete[d]?|check(?:ed)? off) (?:my |the )?(.{2,60}?)(?: yet| already)?$/i) && !/\b(?:habits?|today|this week)\b/i.test(m[1])) return { v: 'didq', read: true, q: unq(m[1]), soft: true };
   if (is(/^(?:when(?:'?s| is| are| do i have)|what (?:time|day) (?:is|do i have)|how (?:long|many days|much longer) (?:until|till|til|before|to)|where is) (?:my |the )?(?:next )?(.{2,40}?)(?: again| on my (?:planner|calendar))?$/i)) return { v: 'when', read: true, q: unq(m[1]), left: /^how/i.test(s), soft: true };
   if (is(/^(?:read(?: me)?|show(?: me)?|what(?:'?s| is)(?: in)?|open) (?:my |today'?s |yesterday'?s )?(?:(today|yesterday)'?s )?(notes?|journal|diary)(?: (?:for |from )?(today|yesterday))?$/i) || is(/^what did i (?:write|journal|note)(?: down)?()()(?: (today|yesterday))?$/i)) return { v: 'nread', read: true, day: /yesterday/i.test(s) ? P.addDays(today, -1) : today, journal: /journal|diary/i.test(s) };
   if (is(/^snooze(?: (?:it|that|this|the reminder|my reminder|the alarm|(?:my |the )?(.+?)(?: reminder)?))?(?: (?:for|by|until|till|to))? ?((?:for |until |till |to )?(?:\d|an?\b|half|five|ten|fifteen|twenty|thirty|tomorrow|tonight|noon).*)?$/i)) { const d = readDur((m[2] || '').replace(/^(?:for|until|till|to) /i, '')); return { v: 'snooze', q: unq(m[1] || ''), ms: d && !d.rest ? d.ms : m[2] ? 0 : 10 * 60e3, w: W((m[2] || '').replace(/^for /i, '')) }; }
-  if (is(/^(?:call|phone|ring|dial|facetime) (?:my |the )?(\+?[\d() -]{7,}|[a-z][\w' -]{1,30}?)(?: (?:now|for me))?$/i) && !/\b(?:back|it|me|day|tomorrow|today|at|on|in|a|about)\b/i.test(m[1]) && !/^(?:script|sheet|list|page)/i.test(m[1])) return { v: 'dial', read: true, q: unq(m[1]), soft: true };
+  if (is(/^(?:call|phone|ring|dial|facetime) (?:my |the )?(\+?[\d() -]{7,}|[a-z][\w' -]{1,30}?)(?: (?:now|for me))?$/i) && !/\b(?:back|it|me|day|tomorrow|today|at|on|in|a|about)\b/i.test(m[1]) && !/^(?:script|sheet|list|page)/i.test(m[1]) && !/\b(?:is|as|done|finished)\b/i.test(m[1])) return { v: 'dial', read: true, q: unq(m[1]), soft: true };
   return null;
 }
 /** the words a chained ask may start its next step with (act.js splitSteps) */
@@ -217,7 +234,7 @@ export function createMore(h) {
   const listOf = (S, raw) => { const k = listName(raw), l = listTasks(S), key = (t) => listName(t.text).key; return l.find((t) => key(t) === k.key) || (k.key !== 'groceries' && (best(k.key, l, (t) => t.text.replace(/ list$/i, ''), 0.99)[0] || {}).x) || null; };
   const openItems = (t) => t.checklist.filter((c) => !c.done);
   const said = (t) => /^groceries$/i.test(t) ? 'your grocery list' : 'your ' + t.toLowerCase();
-  const setList = (S, t, nx, say, title, rep) => ({ k: 'swap', path: 'task:' + t.id, was: t, item: S.P.normTask(nx), ref: { k: 'task', id: t.id }, say, title: title || t.text, rep: (S2) => { const x = S2.tasks.find((y) => y.id === t.id); return x ? rep(x) : ''; } });
+  const setList = (S, t, nx, say, title, rep) => ({ k: 'swap', path: 'task:' + t.id, was: t, item: S.P.normTask(nx), ref: { k: 'task', id: t.id }, say, title: title || t.text, rep: (S2) => { const x = S2.tasks.find((y) => y.id === t.id); used(x); return x ? rep(x) : ''; } });
   const leftText = (x) => { const n = openItems(x).length; return n ? `${n} left: ${openItems(x).slice(0, 8).map((c) => c.text).join(', ')}${n > 8 ? '…' : ''}` : 'nothing left on it'; };
   /** "milk" crossed off, wherever it stands on a list */
   function tick(S, q, name, off) {
@@ -248,6 +265,14 @@ export function createMore(h) {
     return { k: 'set', path: 'hlog:' + S.today, was: S.st.habitLog[S.today] ? cur : null, item: { ...cur, [x.id]: 1 }, say: `Check off the habit "${x.name}" for today`, title: x.name, rep: (S2) => { const y = S2.st.habits.find((z) => z.id === x.id), r = S2.P.habitStats(y, S2.st.habitLog, S2.today); return `"${x.name}" is checked off today: ${r.label}${y.per === 'week' ? `, ${r.week} of ${r.target} this week` : ''}`; } };
   }
 
+  /** the list he used in the last 10 minutes: "add Heat to it", "take Dune off", "mark Dune as watched" */
+  let lastL = null; const used = (t) => { if (t && t.text) lastL = { name: t.text.replace(/ list$/i, ''), at: nowMs() }; };
+  function onIt(text) {
+    if (!lastL || nowMs() - lastL.at > 600e3) return text; let m; const n = lastL.name === 'Groceries' ? 'grocery' : lastL.name, t = String(text).trim().replace(/[.!?]+$/, '');
+    if ((m = /^(?:also )?(?:add|put) (.+?) (?:to|on|onto) (?:it|that|that list|this list|there)(?: too)?$/i.exec(t)) || (m = /^(?:also )?(?:add|put) (.+?) (?:on there|in there)(?: too)?$/i.exec(t))) return `add ${m[1]} to my ${n} list`;
+    if ((m = /^(?:take|remove|delete) (.+?) (?:off|from)(?: it| there| that list| the list)$|^take (.+?) off$/i.exec(t)) && !/\b(?:day|week|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today)\b/i.test(t)) return `take ${m[1] || m[2]} off my ${n} list`;
+    if ((m = /^(?:mark|check) (.+?) (?:as )?(?:watched|read|packed|bought|seen|got)$/i.exec(t))) return `check ${m[1]} off my ${n} list`; return text;
+  }
   /** one of today's top three, checked off */
   function topDone(S, q) { const cur = S.st.days[S.today] ? S.P.normDayPlan(S.st.days[S.today]) : null, b = cur ? best(q, cur.top3.map((x, i) => ({ ...x, i })).filter((x) => x.text && !x.done), (x) => x.text, 0.7)[0] : null; if (!b) return null; const nx = clone(cur); nx.top3[b.x.i].done = true; return { k: 'set', path: 'day:' + S.today, was: cur, item: nx, say: `Check "${b.x.text}" off today's top three`, title: b.x.text, rep: (S2) => { const l = S2.P.dayPlan(S2.st, S2.today).top3.filter((x) => x.text), n = l.filter((x) => !x.done).length; return `"${b.x.text}" is done, ${n ? `${n} of your top ${l.length} left` : 'that was the last of your top ' + l.length}`; } }; }
 
@@ -259,7 +284,7 @@ export function createMore(h) {
       case 'madd': { const L = d.items.map((x) => P.makeTask({ text: guard(x), status: 'today' }, T)); if (d.day && d.day !== S.today) P.moveTasks(L, L.map((t) => t.id), d.day, T); return { k: 'puts', items: L.map((t) => ({ path: 'task:' + t.id, item: t })), say: `Add ${plural(L.length, 'task')} for ${day0(S, d.day || S.today)}: ${L.map((t) => t.text).join('; ')}`, title: '', rep: (S2) => `${L.filter((t) => S2.tasks.some((x) => x.id === t.id)).length} tasks added: ${L.map((t) => t.text).join('; ')}` }; }
       case 'ladd': {
         const nm = listName(d.name), t = listOf(S, d.name), items = arr(d.items).map((x) => guard(cap(x)));
-        if (!t) { if (!items.length && !d.asked) throw new Ask(`What goes on ${said(nm.title)}?`, 'things'); const nt = P.makeTask({ text: guard(nm.title), status: '', checklist: items.map((x, i) => ({ id: 'c' + (i + 1), text: x })) }, T); return put('task:' + nt.id, nt, { ref: { k: 'task', id: nt.id }, say: `Start ${said(nm.title)} with ${items.join(', ')}`, title: nm.title, rep: (S2) => { const x = S2.tasks.find((y) => y.id === nt.id); return `${nt.text}: ${leftText(x)}`; } }); }
+        if (!t) { if (!items.length && !d.asked) throw new Ask(`What goes on ${said(nm.title)}?`, 'things'); const nt = P.makeTask({ text: guard(nm.title), status: '', checklist: items.map((x, i) => ({ id: 'c' + (i + 1), text: x })) }, T); return put('task:' + nt.id, nt, { ref: { k: 'task', id: nt.id }, say: `Start ${said(nm.title)} with ${items.join(', ')}`, title: nm.title, rep: (S2) => { const x = S2.tasks.find((y) => y.id === nt.id); used(x); return `${nt.text}: ${leftText(x)}`; } }); }
         if (!items.length) throw new Ask(`What should I add to ${said(t.text)}?`, 'things');
         const nx = clone(t), add = [], had = []; let n = Math.max(0, ...nx.checklist.map((c) => +String(c.id).replace(/\D/g, '') || 0));
         for (const x of items) { const c = nx.checklist.find((y) => y.text.toLowerCase() === x.toLowerCase()); if (c && !c.done) had.push(x); else if (c) { c.done = false; add.push(x); } else { nx.checklist.push({ id: 'c' + (++n), text: x, done: false }); add.push(x); } }
@@ -268,6 +293,7 @@ export function createMore(h) {
         return setList(S, t, nx, `Add ${andList(add)} to ${said(t.text)}${had.length ? ` (already on it: ${had.join(', ')})` : ''}`, add.join(', '), (x) => `${t.text}: ${leftText(x)}`);
       }
       case 'ltick': case 'loff': return tickOp(S, d);
+      case 'lall': { const t = listOf(S, d.name); if (!t || !openItems(t).length) throw new Stop(`Nothing is left on ${said(listName(d.name).title)}. Nothing was changed.`); const nx = clone(t), n = openItems(t).length; nx.checklist = nx.checklist.map((c) => ({ ...c, done: true })); return setList(S, t, nx, `Check off all ${plural(n, 'thing')} left on ${said(t.text)}`, t.text, (x) => `${t.text}: ${leftText(x)}`); }
       case 'lclear': { const t = listOf(S, d.name); if (!t || !t.checklist.length) throw new Stop(`There is nothing on ${said(listName(d.name).title)}. Nothing was changed.`); const nx = clone(t), gone = d.done ? t.checklist.filter((c) => c.done) : t.checklist; if (!gone.length) throw new Stop('Nothing on it is checked off yet. Nothing was changed.'); nx.checklist = d.done ? openItems(t) : []; return setList(S, t, nx, `Clear ${plural(gone.length, 'thing')} from ${said(t.text)}`, t.text, (x) => `${t.text}: ${leftText(x)}`); }
       case 'ldel': { const t = listOf(S, d.name); if (!t) throw new Stop(`You have no ${listName(d.name).title.toLowerCase()}. Nothing was changed.`, { missing: true }); return { k: 'cut', path: 'task:' + t.id, was: t, say: `Delete ${said(t.text)}${t.checklist.length ? ` (${plural(t.checklist.length, 'thing')} on it)` : ''}`, title: t.text }; }
 
@@ -362,11 +388,11 @@ export function createMore(h) {
       case 'dice': { const l = Array.from({ length: Math.max(1, d.n) }, () => 1 + Math.floor(rand() * d.of)); return R(l.length === 1 ? `${l[0]}.` : `${l.join(', ')}: ${l.reduce((a, b) => a + b, 0)} in all.`, { from: '', links: [] }); }
       case 'rnd': return R(`${d.a + Math.floor(rand() * (d.b - d.a + 1))}.`, { from: '', links: [] });
       case 'choose': return R(`${cap(d.l[Math.floor(rand() * d.l.length)])}. That was a coin toss, not advice.`, { from: '', links: [] });
-      case 'tread': { const L = S.tm.timers.filter((t) => t.left != null || t.end > T).filter((t) => !d.q || !t.label || score(d.q, t.label) >= 0.6 || readDur(d.q)); if (!L.length) return d.soft ? null : R(S.tm.timers.length ? `I have no "${d.q}" timer.` : 'No timer is running. Say "set a timer for 10 minutes".', { from: ph, links: [] }); const lf = (t) => (t.left != null ? t.left : t.end - T), l = L.slice().sort((a, b) => lf(a) - lf(b)); return R(l.map((t) => `${l.length > 1 || t.label ? cap(tname(t)) + ': ' : ''}${leftWords(lf(t))} left${t.left != null ? ' (paused)' : `, until ${clock(S, t.end)}`}`).join('\n') + (l.length === 1 ? '.' : ''), { from: ph, links: [], visual: gauge(S, l[0], lf(l[0])) }); }
+      case 'tread': { const L = S.tm.timers.filter((t) => t.left != null || t.end > T).filter((t) => !d.q || !t.label || score(d.q, t.label) >= 0.6 || readDur(d.q)); if (!L.length) return d.soft ? null : R(S.tm.timers.length ? `I have no "${d.q}" timer.` : 'No timer is running. Say "set a timer for 10 minutes".', { from: ph, links: [] }); const lf = (t) => (t.left != null ? t.left : t.end - T), l = L.slice().sort((a, b) => lf(a) - lf(b)); return R((d.rings ? 'It rings by itself while this page is open.\n' : '') + l.map((t) => `${l.length > 1 || t.label ? cap(tname(t)) + ': ' : ''}${leftWords(lf(t))} left${t.left != null ? ' (paused)' : `, until ${clock(S, t.end)}`}`).join('\n') + (l.length === 1 ? '.' : ''), { from: ph, links: [], visual: gauge(S, l[0], lf(l[0])) }); }
       case 'watchread': { const w = S.tm.watch[0]; return R(w ? `${durWords(w.acc + (w.run ? T - w.start : 0))}${w.run ? '' : ' (stopped)'}.` : 'The stopwatch is not running.', { from: ph, links: [] }); }
       case 'lread': {
         const L = listTasks(S); if (d.all) return R(L.length ? `${plural(L.length, 'list')}:\n${L.map((t) => `${t.text}: ${leftText(t)}`).join('\n')}` : 'You have no lists yet. Say "add milk and eggs to my grocery list".');
-        const t = listOf(S, d.name), nm = listName(d.name); if (!t) return R(`You have no ${nm.title === 'Groceries' ? 'grocery list' : nm.title.toLowerCase()} yet. Say "add ... to my ${nm.title === 'Groceries' ? 'grocery list' : nm.title.toLowerCase()}".`);
+        const t = listOf(S, d.name), nm = listName(d.name); used(t); if (!t) return R(`You have no ${nm.title === 'Groceries' ? 'grocery list' : nm.title.toLowerCase()} yet. Say "add ... to my ${nm.title === 'Groceries' ? 'grocery list' : nm.title.toLowerCase()}".`);
         const o = openItems(t); return R(o.length ? `${t.text}, ${plural(o.length, 'thing')}:\n${o.map((c) => `- ${c.text}`).join('\n')}` : `${t.text}: nothing left on it.`, { say: o.length ? `${plural(o.length, 'thing')}: ${o.map((c) => c.text).join(', ')}.` : 'Nothing left on it.', copy: o.length ? o.map((c) => c.text).join('\n') : undefined });
       }
       case 'mread': {
@@ -401,6 +427,24 @@ export function createMore(h) {
         const win = { morning: [0, 720], afternoon: [720, 1020], evening: [1020, 1440], night: [1020, 1440] }[w.part] || [0, 1440], from = day === today ? Math.max(win[0], S.min) : win[0], l = busy.filter((x) => x.b > from && x.a < win[1]), ad = P.expand(S.st.events, day, day).filter((e) => !e.start).map((e) => e.title), nm = w.part && day === today ? (w.part === 'night' ? 'tonight' : 'this ' + w.part) : day0(S, day) + (w.part ? ' ' + w.part : '');
         return R(l.length || ad.length ? `${cap(nm)} you have ${andList(l.slice(0, 4).map((x) => `${x.t} at ${P.fmtTime(P.toHm(x.a))}`).concat(ad.map((x) => `${x} (all day)`)))}.${l.length ? ` ${gapText(S, day, busy)}` : ''}` : `${cap(nm)} is free. Nothing on your Planner.`);
       }
+      case 'pinq': {
+        const q = tokens(d.q).filter((x) => x.length > 2), l = arr(S.per && S.per.notes).filter((n) => n && typeof n.text === 'string' && n.text && q.length && (d.all ? q.length > 1 : true) && q.every((a) => tokens(n.text).some((b) => fuzzyEq(a, b)))); if (!l.length) return null;
+        return R(l.slice(0, 3).map((n) => cut(n.text, 300)).join('\n'), { from: 'Your Personal page, this phone only', links: [LINK.personal] });
+      }
+      case 'billq': {
+        const l = h.billsNext(S), X = { from: 'Your Personal page, this phone only', links: [LINK.personal] }; if (!l.length) return null; const say1 = (x) => `${x.b.name}${+x.b.amount ? `, ${usd(+x.b.amount)}` : ''}`;
+        if (d.day) { const k = l.filter((x) => x.day === d.day); return k.length ? R(`${cap(day0(S, d.day))}: ${k.map(say1).join('; ')}.`, X) : null; }
+        const x = l[0], n = P.daysBetween(today, x.day); return R(`${say1(x)}, ${day0(S, x.day)}${n > 1 ? `, in ${n} days` : ''}.`, X);
+      }
+      case 'dayq': {                                                  // only his own things; none = the others answer
+        const T1 = S.tasks.filter((x) => !x.done && (x.due === d.day || (d.day === today && (P.isToday(x, today) || P.isOverdue(x, today))))), E = P.expand(S.st.events, d.day, d.day).filter((e) => d.day !== today || !e.start || P.toMin(e.start) > S.min); if (!T1.length && !E.length) return null;
+        return R(`${cap(day0(S, d.day))}:\n${E.map((e) => `- ${e.title}${e.start ? `, ${P.fmtTime(e.start)}` : ', all day'}`).concat(T1.map((x) => `- ${x.text}${x.time ? `, ${P.fmtTime(x.time)}` : ''}`)).slice(0, 10).join('\n')}`);
+      }
+      case 'atq': { const w = d.w; if (w.t && !w.t.ap && !w.part && w.t.h <= 12) w.t = { ...w.t, ap: w.t.h === 12 || w.t.h < 8 ? 'pm' : 'am' }; const r = when(S, w, {}), a = P.toMin(r.hm), hit = busyOf(S, r.day).filter((x) => x.a < a + 60 && a < x.b); return hit.length ? R(hit.slice(0, 3).map((x) => `${x.t}, ${day0(S, r.day)}, ${P.fmtTime(P.toHm(x.a))} to ${P.fmtTime(P.toHm(x.b % 1440))}.`).join('\n')) : null; }
+      case 'didq': {
+        const open = S.tasks.filter((x) => !x.done), done = S.tasks.filter((x) => x.done), a = best(d.q, open, (x) => x.text, 0.6)[0], b = best(d.q, done, (x) => x.text, 0.6)[0]; if (!a && !b) return null;
+        if (a && (!b || a.s >= b.s)) return R(`Not yet: "${a.x.text}" is still open${a.x.due ? `, due ${day0(S, a.x.due)}` : ''}. Say "finish ${a.x.text}" when it is done.`); return R(`Yes, "${b.x.text}" is done${b.x.doneAt ? `, ${day0(S, P.dayOf(new Date(b.x.doneAt)))}` : ''}.`);
+      }
       case 'gaps': return R(`${cap(day0(S, d.day))}: ${gapText(S, d.day, busyOf(S, d.day))}`);
       case 'when': {
         let hit = null; try { hit = find(S, { rest: d.q }, ['event', 'task', 'rem'], 'find', 0.99); } catch (e) { if (e instanceof Ask) { const l = String(e.message).split('\n').slice(1); return R(l.map((x) => x.replace(/^\d\. /, '')).join('\n')); } throw e; }
@@ -430,6 +474,6 @@ export function createMore(h) {
   }
   /** a number he told JARVIS once ("remember Sam's number is 410 555 0137"), for his own Messages app */
   const numberOf = (S, who) => { const w = tokens(who); if (!w.length) return ''; for (const x of [...S.mem.items, ...S.asst.facts]) { const t = String(x.text || ''), m = /(\+?\d[\d() .-]{8,}\d)/.exec(t); if (m && w.every((a) => tokens(t).some((b) => a === b))) return m[1].replace(/[^\d+]/g, ''); } return ''; };
-  return { build, read, instant, numberOf, topDone, tick: (S, q) => tick(S, splitItems(q)), tickOp, habitHit, habitDone, openItems, listTasks, tname };
+  return { build, read, instant, numberOf, topDone, onIt, tick: (S, q) => tick(S, splitItems(q)), tickOp, habitHit, habitDone, openItems, listTasks, tname };
 }
 export default createMore;

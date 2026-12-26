@@ -5,14 +5,16 @@
 //   numbers(doc, opt)  -> [{ value, n, unit, kind, label, head, node, i, rect(), el }]   what can be seen now (opt.all: the whole page)
 //   at(doc, x, y)      -> the number under the finger, or the nearest one within 26 px
 //   name(node, raw, i) -> { label, head, line }           the words that belong to it: the table's heads, the caption beside it, its card's title
-//   screen(doc)        -> { title, heads, shows, picked }  what he is looking at right now
+//   screen(doc)        -> { title, heads, shows }  what he is looking at right now
 // Pure parts (parse, tidy) run in node. Test: tests/test_w26_j-anywhere.mjs, tests/jarvis_anywhere_point.cjs
 const NUM = /(?:[+\-−–](?=\$?\d))?\$?\d[\d,]*(?:\.\d+)?(?::\d\d(?!\d))?(?:\s?(?:%|[kKMB]\b(?!\w)|R\b|x\b|×|bp\b|pts?\b|points?\b|pt\b|AM\b|PM\b|ET\b|min\b|h\b|d\b))*/g;
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?', MONTH = new RegExp('\\b' + MON + ' $', 'i');
-const DATE = new RegExp('(?:\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?\\b' + MON + ' \\d{1,2}(?:,? 20\\d\\d)?(?![\\d:])|\\b20\\d\\d-\\d\\d(?:-\\d\\d)?(?!\\d)|\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d\\d?[-/]\\d\\d?(?![\\d:])', 'gi');
+const DATE = new RegExp('(?:\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?\\b' + MON + ' \\d{1,2}(?:,? 20\\d\\d)?(?!\\d|:\\d)|\\b20\\d\\d-\\d\\d(?:-\\d\\d)?(?!\\d)|\\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? )?\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b|\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d\\d?[-/]\\d\\d?(?![\\d:])', 'gi');
 const SIZE = /^(?:25|50|100|150)K$/;                                    // 25K, 50K: the size in an account's name
 export const one = (v, n) => { const s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u200b-\u200f\u00a0]/g, ' ').replace(/\s+/g, ' ').trim(); return n && s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 
+/** where a piece of text stands: its first line, when it runs over two */
+export function rectOf(node, i, n) { const r = node.ownerDocument.createRange(); try { r.setStart(node, Math.min(i, node.data.length)); r.setEnd(node, Math.min(node.data.length, i + n)); } catch (_) { r.selectNodeContents(node); } const l = [...r.getClientRects()].filter((b) => b.width > 1); return l[0] || r.getBoundingClientRect(); }
 /** every number in a piece of text, as written, with what kind it is */
 export function parse(text) {
   const t0 = String(text || '').replace(/\u00a0/g, ' '), out = []; let m; NUM.lastIndex = DATE.lastIndex = 0;
@@ -36,7 +38,7 @@ export function parse(text) {
 export const tidy = (s, max) => { const t = one(s).replace(/^[\s·|:,;.()\-–−+/▲▼↑↓→●•]+|[\s·|:,;(\-–−+/▲▼↑↓→●•]+$/g, ''); const u = t && t === t.toUpperCase() && t.length > 5 ? t.toLowerCase().replace(/^[a-z]/, (x) => x.toUpperCase()).replace(/\b(\d+k|nq|es|pc|lit|atlas|vix|vxn|mffu|et|cpi|fed|pf|gdp|eod|us)\b/gi, (x) => x.toUpperCase()) : t; return one(u, max || 60); };
 
 const SKIP = 'script,style,noscript,template,input,textarea,select,[hidden],[data-private-value],.tabbar,.oc-top,#jarvis-any';
-const letters = (s) => /[a-z]{2}/i.test(String(s).replace(/\b(AM|PM|ET|min|pts?|bp)\b/g, ''));
+const letters = (s) => /[a-z]{2}|\d[YMS]\b/i.test(String(s).replace(/\b(AM|PM|ET|min|pts?|bp)\b/g, ''));
 const shown = (e, W) => { const c = W.getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > .15; };
 const isBlock = (e, W) => !/^(inline|contents)/.test(W.getComputedStyle(e).display);
 function block(n, W) { let e = n.parentElement; while (e && e.parentElement && !isBlock(e, W)) e = e.parentElement; return e; }
@@ -83,7 +85,8 @@ export function name(node, raw, at0) {
     let i = at0 || 0; if (node.nodeType === 3) { const r = doc.createRange(); r.setStart(B, 0); try { r.setEnd(node, Math.min(at0 || 0, node.data.length)); i = r.toString().length; } catch (_) { /* the start */ } }
     out.line = sentence(full, i); const s = out.line;
     /* the nearest words: those before it, else those after it */
-    const cut = s.indexOf(raw), near = cut < 0 ? s : (tidy(s.slice(0, cut).split(/[.;:,(]\s|\s[–-]\s| · /).filter(letters).pop() || '', 60) || tidy(s.slice(cut + raw.length).split(/[.;,)]\s| · /)[0] || '', 60));
+    const flat = one(full), want = one(full.slice(0, i) + '|').length - 1 - flat.indexOf(s.slice(0, 40)); let cut = -1; for (let k = s.indexOf(raw); k >= 0; k = s.indexOf(raw, k + 1)) if (cut < 0 || Math.abs(k - want) < Math.abs(cut - want)) cut = k;
+    out.at = cut; const near = cut < 0 ? s : (tidy(s.slice(0, cut).split(' · ').pop().split(/[.;:,]\s|\(|\s[–-]\s/).filter(letters).pop() || '', 60) || tidy(s.slice(cut + raw.length).split(/[.;,)]\s| · /)[0] || '', 60));
     out.label = one(near || s, 60); out.prose = true; return;
   }
   /* a tile: the caption beside, above or under it. The smallest box round it that has words; of its captions the nearest one */
@@ -107,10 +110,19 @@ export function name(node, raw, at0) {
   }
 }
 const full = (o) => { const l = o.label, h = o.head; return h && !o.prose && l && h.length < 34 && l.toLowerCase().indexOf(h.toLowerCase()) < 0 && h.toLowerCase().indexOf(l.toLowerCase()) < 0 ? `${h}: ${l}` : l || h; };
+/* a step's number: it stands alone, and the row before it carries the number before it */
+function ordinal(node, p) {
+  if (one(node.data) !== p.raw) return false;
+  for (let c = node.parentElement, up = 0; c && up < 4; c = c.parentElement, up++) {
+    const b = p.n > 1 ? c.previousElementSibling : c.nextElementSibling; if (!b || b.tagName !== c.tagName) continue;
+    const t = one(b.textContent), k = parseInt(t, 10); return k === (p.n > 1 ? p.n - 1 : 2) && /[a-z]/i.test(t);
+  }
+  return false;
+}
 function make(node, p) {
-  const nm = name(node, p.raw, p.i), doc = node.ownerDocument;
-  return { value: p.raw, n: p.n, unit: p.unit, kind: p.kind, label: nm.label, head: nm.head, line: nm.line, prose: !!nm.prose, full: full(nm), node, i: p.i, el: node.parentElement,
-    rect() { const r = doc.createRange(); try { r.setStart(node, p.i); r.setEnd(node, Math.min(node.data.length, p.i + p.raw.length)); } catch (_) { r.selectNodeContents(node); } return r.getBoundingClientRect(); } };
+  const nm = name(node, p.raw, p.i);
+  return { value: p.raw, n: p.n, unit: p.unit, kind: p.kind, label: nm.label, head: nm.head, line: nm.line, prose: !!nm.prose, at: nm.at, ord: p.kind === 'count' && p.n > 0 && p.n < 40 && ordinal(node, p), full: full(nm), node, i: p.i, el: node.parentElement,
+    rect: () => rectOf(node, p.i, p.raw.length) };
 }
 /* a number split over several tags ("$" "401") is read as one piece: the text of its small line */
 function texts(doc, seen, max) {
@@ -131,8 +143,7 @@ export const read = (m) => make(m.node, m.p);
 export function at(doc, x, y, near) {
   let best = null, d0 = near == null ? 26 : near;
   for (const m of marks(doc, 400)) {
-    const r = doc.createRange(); try { r.setStart(m.node, m.p.i); r.setEnd(m.node, m.p.i + m.p.raw.length); } catch (_) { continue; }
-    const b = r.getBoundingClientRect(), dx = Math.max(0, b.left - x, x - b.right), dy = Math.max(0, b.top - y, y - b.bottom), d = Math.hypot(dx, dy);
+    const b = rectOf(m.node, m.p.i, m.p.raw.length), dx = Math.max(0, b.left - x, x - b.right), dy = Math.max(0, b.top - y, y - b.bottom), d = Math.hypot(dx, dy);
     if (d <= d0 && b.width && top(doc, m.node.parentElement, b)) { best = m; d0 = d - .01; }
   }
   return best && make(best.node, best.p);
@@ -146,12 +157,16 @@ export function top(doc, e, b) {
   for (const n of over) { if (kin(n)) return true; const c = W.getComputedStyle(n), m = /rgba?\(([^)]+)\)/.exec(c.backgroundColor), al = m ? (m[1].split(',')[3] == null ? 1 : +m[1].split(',')[3]) : 0; if ((al > .5 || /^(IMG|VIDEO)$/.test(n.tagName)) && (!ghost || n.closest('[role=dialog],.tabbar,.hub-sheet'))) return false; }
   return true;
 }
-/** what is on the screen now: its part, its biggest numbers, the words he picked */
+/** what is on the screen now: its part, its biggest numbers */
 export function screen(doc, max) {
   const W = doc.defaultView, heads = [], list = numbers(doc, { max: 160 }).filter((x) => x.full && !/^(date|clock|name)$/.test(x.kind) && (!x.prose || parseFloat(W.getComputedStyle(x.el).fontSize) >= 24) && top(doc, x.el, x.rect()));
   doc.querySelectorAll('h1,h2,h3').forEach((h) => { const r = h.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < W.innerHeight * .9 && shown(h, W) && !h.closest(SKIP) && letters(h.textContent)) { const t = tidy(h.innerText, 60); if (t && heads.indexOf(t) < 0) heads.push(t); } });
   const size = (x) => parseFloat(W.getComputedStyle(x.el).fontSize), seen = new Set();
   const shows = list.map((x) => ({ label: x.full, value: x.value, s: size(x) })).sort((a, b) => b.s - a.s).filter((x) => { const k = x.label + '|' + x.value; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max || 8).map(({ label, value }) => ({ label, value }));
-  let picked = ''; try { picked = one(W.getSelection(), 200); } catch (_) { /* none */ }
-  return { heads: heads.slice(0, 6), shows, picked };
+  return { heads: heads.slice(0, 6), shows };
+}
+/** is this number made up for practice? A "Sample city" mark counts for the whole page, a bare "Sample" only for the card it stands in */
+export function sample(el) {
+  const doc = el.ownerDocument, W = doc.defaultView, card = el.closest('section,article,[class*=card]');
+  return [...doc.querySelectorAll('span,b,i,em,small,p,div,button')].some((n) => { if (n.children.length > 1 || n.textContent.length > 36) return false; const m = /^(sample|demo|practice|example)(?:\b.{0,14}\b(city|data|numbers|mode))?\.?$/i.exec(one(n.textContent)); return !!m && (!!m[2] || !!card && card.contains(n)) && n.getClientRects().length > 0 && shown(n, W); });
 }

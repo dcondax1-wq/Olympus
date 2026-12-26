@@ -121,6 +121,7 @@ RUNNER = r"""
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const [brainPath, scenPath] = process.argv.slice(2);
+globalThis.OLY_HIDDEN = new Set();      // this suite checks every bot, also the ones the site hides (hidden is the default since 12-26)
 const mod = await import(pathToFileURL(brainPath).href);
 const D = await import(pathToFileURL(brainPath.replace(/brain\.js$/, 'data.js')).href);      // the shell's MFFU rules and System view
 const scen = JSON.parse(fs.readFileSync(scenPath, 'utf8'));

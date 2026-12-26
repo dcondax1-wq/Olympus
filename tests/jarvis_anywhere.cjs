@@ -78,7 +78,7 @@ const tapB = async (p) => { await p.waitForFunction(() => !JARVIS_ANY.root.host.
 const said = async (p, q) => {
   await ui(p, `($) => { $('input').value = ${JSON.stringify(q)}; $('form').requestSubmit(); }`);
   await p.waitForFunction((q) => { const r = JARVIS_ANY.root; return r.querySelector('.q').textContent === q && r.querySelector('.a').textContent !== 'Thinking…'; }, q, { timeout: 30000 });
-  return ui(p, `($) => [$('.a').textContent, $('.f').textContent, [...$('.c').children].map((x) => x.textContent), [...$('.l').children].map((x) => x.textContent)]`);
+  return ui(p, `($) => [$('.a').textContent, $('.f').textContent, [...$('.c').querySelectorAll('button:not(.num)')].map((x) => x.textContent), [...$('.l').children].map((x) => x.textContent)]`);
 };
 async function sheet(br, b) {
   const cx = await ctx(br, PHONE, 'dark'), p = await cx.newPage();
@@ -88,7 +88,7 @@ async function sheet(br, b) {
   const y = await p.evaluate(() => scrollY);
   await tapB(p); await p.waitForTimeout(600);
   const o = await ui(p, `($, r) => ({ open: r.host.hasAttribute('data-open'), role: $('.s').getAttribute('role'), modal: $('.s').getAttribute('aria-modal'), name: r.getElementById($('.s').getAttribute('aria-labelledby')).textContent, focus: r.activeElement === $('.s'), inert: document.body.inert, bottom: Math.round($('.s').getBoundingClientRect().bottom), chips: [...$('.c').children].map((x) => x.textContent), small: [...r.querySelectorAll('.s button, .s a')].filter((x) => x.offsetHeight && x.offsetHeight < 44).length })`);
-  check('sheet: a tap opens it: a modal dialog named JARVIS, focus in it, the page behind is inert, three questions, every target 44 px or more', o.open && o.role === 'dialog' && o.modal === 'true' && o.name === 'JARVIS' && o.focus && o.inert && o.bottom === 874 && o.chips.length === 3 && !o.small, o);
+  check('sheet: a tap opens it: a modal dialog named JARVIS, focus in it, the page behind is inert, three questions and "Tap a number", every target 44 px or more', o.open && o.role === 'dialog' && o.modal === 'true' && o.name === 'JARVIS' && o.focus && o.inert && o.bottom === 874 && o.chips.length === 4 && o.chips[0] === 'Tap a number' && !o.small, o);
   await p.mouse.move(200, 100); await p.mouse.wheel(0, 500); await p.waitForTimeout(200);
   check('sheet: the page behind keeps its place', await p.evaluate(() => scrollY) === y && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.keyboard.press('Escape'); await p.waitForTimeout(450);
@@ -148,7 +148,7 @@ async function ask(br, b) {
   const next = await ui(p, `($) => [$('.q').textContent, $('.a').textContent]`);
   check('one JARVIS: the last answer is still there on the next page', next[0] === 'What changed here?' && next[1] === c2[0].slice(0, 1500), next);
   await p.goto(b + 'renaissance/more.html'); await p.waitForTimeout(600);
-  const more = await p.evaluate(() => document.getElementById('hist').textContent);
+  await p.waitForFunction(() => document.getElementById('toLog') && window.JPAGE); await p.evaluate(() => document.getElementById('toLog').click()); await p.waitForTimeout(900); const more = await p.evaluate(() => document.body.innerText);      // Your talks (jarvis-log.js)
   check('one JARVIS: the JARVIS page lists the same answers', more.includes('What changed here?') && more.includes('Is this good or bad?'), more);
   /* Personal: a smart key is on, and still nothing leaves */
   await p.evaluate(() => { localStorage.setItem('ren.personal.v1', JSON.stringify({ secret: 'zq9' })); });

@@ -209,5 +209,5 @@ export function score(c) {
   const g = parts.filter((p) => p.got != null), max = g.reduce((a, p) => a + p.max, 0), total = max ? Math.round(100 * g.reduce((a, p) => a + p.got, 0) / max) : 0;
   const fix = g.filter((p) => p.got < p.max * 0.8).sort((a, b) => (b.max - b.got) - (a.max - a.got))[0] || null;
   const lost = /^(no|hangup|dnc)$/.test(c.end || '') && !stopCall;
-  return { total, word: total >= 85 && !lost ? 'Ready to dial' : total >= 70 ? 'Nearly there' : total >= 45 ? 'Good start' : 'Try it again', parts, fix, end: c.end || 'you', words: H.reduce((a, h) => a + h.words, 0), turns: you.length };
+  return { total, word: total >= 85 && !lost && !g.some((p) => p.id === 'close' && !p.got) ? 'Ready to dial' : total >= 70 ? 'Nearly there' : total >= 45 ? 'Good start' : 'Try it again', parts, fix, end: c.end || 'you', words: H.reduce((a, h) => a + h.words, 0), turns: you.length };
 }

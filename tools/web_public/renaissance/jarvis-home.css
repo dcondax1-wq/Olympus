@@ -119,6 +119,8 @@ html[data-hs="jarvis"] .jstep { font: 600 24px/1.22 var(--hs-disp); letter-spaci
 [data-hs="jarvis"] .hs .bbtns button.pri, [data-hs="jarvis"] .hs .bbtns .jgo { background: var(--hs-acc); color: var(--hs-on-acc) !important; } [data-hs="jarvis"] .hs .bbtns button:active { opacity: .7; } .bbtns button:disabled { opacity: .5; }
 [data-hs="jarvis"] .hs .jacts[data-yn="1"] { display: grid; grid-template-columns: 1fr 1fr; } [data-hs="jarvis"] .hs .jacts[data-yn="1"] button { min-height: 56px; border-radius: 28px; font-size: 18px; }
 .jvh .jlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; } .jvh .jlink { display: inline-flex; align-items: center; min-height: 48px; font: 500 16px/1.2 var(--hs-font); color: var(--hs-acc) !important; }
+.jvh .jhow { border-top: 1px solid var(--hs-line); } .jvh .jhow summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; color: #B9CADB; font: 500 15px/1.35 var(--hs-font); cursor: pointer; list-style: none; } .jvh .jhow summary::-webkit-details-marker { display: none; } .jvh .jhow summary::after { content: ""; width: 7px; height: 7px; margin: 0 5px 4px 12px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); } .jvh .jhow[open] summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+.jvh .jhow ol { margin: 0; padding: 0 0 16px 24px; display: grid; gap: 8px; color: #C9D8E6; font: 400 15px/1.45 var(--hs-font); }
 .jvh .jnext { display: grid; border-top: 1px solid var(--hs-line); } [data-hs="jarvis"] .hs .jnext button { min-height: 52px; padding: 0; border-bottom: 1px solid var(--hs-line); color: #EAF4FF; font: 500 17px/1.35 var(--hs-font); }
 .jvh .fix { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hs-line); } html[data-hs="jarvis"] .fix .req { font: 400 16px/1.45 var(--hs-font); color: #C6D2EA; overflow-wrap: anywhere; }
 html[data-hs="jarvis"] .bmsg { font: 400 15px/1.4 var(--hs-font); color: var(--hs-ink2); } .bmsg:empty { display: none; } html[data-hs="jarvis"] .bmsg[data-ok="1"] { color: var(--hs-good); } html[data-hs="jarvis"] .bmsg[data-ok="0"] { color: var(--hs-bad); }
@@ -144,7 +146,7 @@ html[data-hs="jarvis"] .bmsg { font: 400 15px/1.4 var(--hs-font); color: var(--h
 /* what he may mean, over the field */
 .rm-pick { margin: 0 16px; border-radius: 24px; background: #0A1022; box-shadow: inset 0 0 0 1px rgba(143, 211, 255, .2); overflow: hidden; pointer-events: auto; }
 [data-hs="jarvis"] .hs .rm-pick button { display: grid; align-content: center; gap: 1px; width: 100%; min-height: 52px; padding: 7px 20px; } .rm-pick button + button { border-top: 1px solid var(--hs-line) !important; } .rm-pick b { font: 500 17px/1.3 var(--hs-font); color: #FFF; } .rm-pick small { font: 400 15px/1.3 var(--hs-font); color: var(--hs-ink2); } [data-hs="jarvis"] .hs .rm-pick button:is(:active, :focus-visible) { background: rgba(143, 211, 255, .12); }
-html.picking .rm-dock > :is(#jsay, #first, .jbell) { display: none; } html.picking .rm-shade::after { opacity: .6; }
+html.picking .rm-dock > :is(#jsay, #first, .jbell) { display: none; } html.picking .rm-shade::after { opacity: .6; } html.picking:not([data-jm="home"]) .rm-dock::before { top: -40px; height: auto; }   /* the answer does not shine through between the list and the field */
 
 /* the desk */
 [data-hs="jarvis"] .hs .rm-desk { position: relative; max-width: 640px; margin: 0 auto; padding: 40px var(--hs-gut) calc(var(--tab) + 96px); }
@@ -177,4 +179,4 @@ html[data-hs="jarvis"] body .bl-sheet { --bl-bg: #0B1120; --bl-ink: #F4F8FF; --b
 
 @media (max-height: 720px) { html[data-hs="jarvis"] .rm-line { font-size: 26px; } .rm-dock { gap: 11px; } .jvh .lead { font-size: 23px !important; } }
 @media (min-width: 900px) { html[data-hs="jarvis"] { --tab: 96px; } }
-@media (prefers-reduced-motion: reduce) { .jvh .answer.in > * { animation: none; } .rm > canvas, .rm-say { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .jvh .answer.in > *, .talks[open] { animation: none; } .rm > canvas, .rm-say { transition: none; } }

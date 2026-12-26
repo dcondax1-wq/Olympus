@@ -173,6 +173,7 @@ export function command(q0) {
   if (c && !/^wall/.test(ci)) { const k = command(ci) || command('show ' + ci); if (k && k.do !== 'cast') return { do: 'cast', q: command(ci) ? ci : 'show ' + ci }; }
   if (is('(?:start |go to |turn on |open )?(?:the )?wall(?: mode)?(?: on)?|(?:start |turn on )?tv mode|run the wall')) return { do: 'wall', on: true };
   if (is('(?:stop|leave|exit|close|turn off|end) (?:the )?(?:wall|tv)(?: mode)?|wall(?: mode)? off')) return { do: 'wall', on: false };
+  if (is('(?:walk|take|talk|guide) me through(?: (?:it|the (?:screens|wall|market|day)|everything|today))?|(?:give me |start )?(?:the |a )?tour|read (?:me )?(?:the|my) (?:screens|wall)')) return { do: 'tour' };
   if (is('next(?: screen| one)?')) return { do: 'step', by: 1 };
   if (is('(?:previous|last|go back one)(?: screen| one)?')) return { do: 'step', by: -1 };
   if (is('(?:go )?back|close(?: it| that| this)?(?: screen)?|clear(?: the)?(?: screen)?|hide (?:it|that|this)|smaller')) return { do: 'close' };

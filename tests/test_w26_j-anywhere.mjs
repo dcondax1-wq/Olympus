@@ -6,7 +6,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), J = 
 const N = await mod('anywhere-numbers.js'), T = await mod('anywhere-terms.js'), S = await mod('anywhere-source.js'), A = await mod('anywhere-ask.js');
 let bad = 0; const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); console.log((ok ? '[PASS] ' : '[FAIL] ') + name + (ok ? '' : `   got ${JSON.stringify(got)} want ${JSON.stringify(want)}`)); if (!ok) bad++; };
 const p = (s) => N.parse(s).map((x) => `${x.raw}:${x.kind}`).join(' ');
-eq('dates are one thing, not three numbers', [p('Paused until Tue Jan 5'), p('2026-10-28 · Wed 03:43 ET · -1.03R'), p('last day Mon 12-28')], ['Tue Jan 5:date', '2026-10-28:date 03:43 ET:clock -1.03R:r', 'Mon 12-28:date']);
+eq('dates are one thing, not three numbers', [p('Paused until Tue Jan 5'), p('2026-10-28 · Wed 03:43 ET · -1.03R'), p('last day Mon 12-28'), p('Wed 23 Dec NY: 5 Marlins'), p('paper Dec 23: 1 trade')], ['Tue Jan 5:date', '2026-10-28:date 03:43 ET:clock -1.03R:r', 'Mon 12-28:date', 'Wed 23 Dec:date 5:count', 'Dec 23:date 1:count']);
 eq('names are not numbers', [p('Q3 NQ1! P6 3D'), p('Rapid EOD 25K #2')], ['', '25K:name 2:name']);
 eq('a range is not a minus', p('9:30-10:00, 8 to 80 points'), '9:30:clock 10:00:clock 8:count 80 points:count');
 eq('money, signs, thousands', N.parse('−$1,204.50 and $1.2M and +3.4%').map((x) => x.n), [-1204.5, 1200000, 3.4]);
@@ -15,7 +15,7 @@ const j = (...a) => { const v = T.judge(x(...a)); return v ? v.w + ' ' + v.t : n
 eq('room: against the plan\'s own max loss', [j('$1,159', 'room to floor', 'Zlarior 50K'), j('$274', 'low room', 'Zlarior 25K #2'), j('$274', 'room', 'ATLAS')], ['watch Fair: 58% of the $2,000 this plan starts with.', 'bad Tight: 27% of the $1,000 this plan starts with.', null]);
 eq('a balance beside the word room gets no verdict', j('$51,238', '$1,159 room', 'Zlarior 50K'), null);
 eq('to pass: the way done, and an account under its start', [j('$1,262', 'to pass', 'Rapid EOD 25K'), j('$1,614', 'to pass', 'Rapid EOD 25K #2')], ['info 16% of the way: $238 made of the $1,500 this plan needs.', 'watch Not started: this plan needs $1,500, and the account is $114 under its start.']);
-eq('profit factor: only a real one', [j('0.79', 'PF'), j('1.35', 'PF'), j('+0.2R', 'trapped, PF 1.61'), j('1.0', 'PF')], ['bad Below 1.00: it lost money.', 'good $135 won for every $100 lost.', null, 'watch Break-even: it made what it lost.']);
+eq('profit factor: only a real one', [j('0.79', 'PF'), j('1.35', 'PF'), j('+0.2R', 'trapped, PF 1.61'), j('1.0', 'PF')], ['bad Below 1.00: it lost money.', 'info Above break-even: $135 won for every $100 lost.', null, 'watch Break-even: it made what it lost.']);
 eq('VIX: today, not an old peak', [j('14.82', 'VIX'), j('35.89', 'VIX 30-day high')], ['good Calm: under 15.', null]);
 eq('few trades are called few; a day in a list is left alone', [j('15', 'Trades', 'Risk cap'), j('2', 'trades', 'Tue, Dec 22')], ['watch Very few: treat every result here as luck until there are more.', null]);
 eq('no verdict without a rule', [j('$4,000', 'net'), j('28,075', 'NQ'), j('41', 'things')], [null, null, null]);
@@ -26,8 +26,11 @@ eq('share: what is missing', T.share(x('$429', 'ATLAS', '', '$429 of $1,350')).t
 eq('share: never for pages, fractions or dates', [T.share(x('2', 'Hub', '', 'Hub 2 / 10')), T.share(x('1', 'day', '', 'about 59 1/2 years')), T.share(x('0', 'x', '', '0 of 6'))], [null, null, null]);
 const t = (...a) => (T.term(x(...a)) || {}).id || null;
 eq('in a sentence only the words beside it count', [t('$429', '', '', 'ATLAS has $429, needs $921 to go', 1), t('$921', '', '', 'ATLAS has $429, needs $921 to go', 1)], [null, 'topayout']);
+eq('a chance is never called a level', [t('64%', 'the overnight high gets taken'), t('73%', 'gap fill'), t('27,585', 'Overnight low')], ['visit', 'gapfill', 'pdh']);
+eq('whole words come before number labels', ['eval', 'sell-side liquidity', 'MNQ', 'drawdown'].map((w) => T.word(w).name), ['Eval', 'Liquidity', 'MNQ, the micro', T.word('worst drawdown').name]);
+eq('a word nearby is not a meaning: the kind of number has to fit', [T.term({ kind: 'count', value: '2', n: 2, unit: '', label: 'Room', head: '', line: 'Room for about 2 losing trades' })?.id || null, T.term({ kind: 'money', value: '$11,179', n: 11179, unit: '$', label: 'PF 1.21', head: '', line: '' })?.id || null, T.term({ kind: 'count', value: '+18.5 pts', n: 18.5, unit: 'pts', label: 'Prev day high', head: '', line: '' }).id], [null, null, 'dist']);
 eq('words he can tap', ['VIX', 'Profit factor', 'Room left', 'Tuesday lunch'].map((w) => (T.word(w) || {}).id || null), ['vix', 'pf', 'room', null]);
-eq('compare: difference and times; different kinds refused', [T.compare(x('$546', 'room', 'ATLAS'), x('$1,159', 'room', 'Zlarior')).t, T.compare(x('$546', 'room'), x('62%', 'won')).ok], ['$613 apart: room is higher. That is 2.1 times as much.', false]);
+eq('compare: difference and times; different kinds refused', [T.compare(x('$546', 'room', 'ATLAS'), x('$1,159', 'room', 'Zlarior')).t, T.compare(x('$546', 'room'), x('62%', 'won')).ok], ['$613 apart. $1,159 is the higher one, 2.1 times as much.', false]);
 const board = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/web_public/board/board.json'), 'utf8')), acc = board.accounts.find((a) => a.room), money = '$' + Math.round(acc.room).toLocaleString('en-US');
 const hit = S.seek(board, x(money, 'room', acc.name));
 eq('source: his room is found in the PC\'s report, at the right place', [!!hit && hit.score >= 3.5, /accounts\.\d+\.room$/.test(hit && hit.path)], [true, true]);

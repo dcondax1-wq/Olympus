@@ -289,6 +289,41 @@
    "p": "tools/web_public/jarvis/timer-ring.js"
   },
   {
+   "t": "\"Add Dune to it\" and \"take Heat off\" go to the list he just used",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Log $40 gas, $12 lunch and $8 parking\" makes three entries; \"timers for 5, 10 and 15 minutes\" makes three timers",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Plan my day, set a timer and read my list\" does all three; before, all but the first were dropped without a word",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "Plans with no verb: \"dentist monday at 2\", \"gym every tuesday and thursday at 6pm\", \"work friday 9 to 5\"",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Move the first one to monday\" and \"push it to monday\" point at what he was just shown",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Block off 2 hours sunday for the gym\", \"did i finish the roofer call\", \"whats at 2 tomorrow\", and common typos are understood",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "The next bill, what comes out on a day, and his pinned notes, from his own Personal page (never when it has a passcode)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
    "t": "Finish or move every open task at once",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"
@@ -296,6 +331,21 @@
   {
    "t": "Several things in one sentence: a timer starts at once and the saves share one yes and one undo",
    "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "One damaged saved file (Personal) made JARVIS fail on every ask; it now answers and leaves that file alone",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "43 kinds of save tested: undo puts the phone back exactly as it was, redo brings the change again",
+   "k": "test",
+   "p": "tests/test_w26_j-act.mjs"
+  },
+  {
+   "t": "11,264 asks against damaged and full storage: no crash, and it never says saved when it was not",
+   "k": "result",
    "p": "tools/web_public/jarvis/act.js"
   }
  ],

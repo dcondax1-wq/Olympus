@@ -1,6 +1,6 @@
 {
  "lane": "j-biz",
- "done": false,
+ "done": true,
  "summary": "JARVIS can now coach your website sales: who to call first and why, exact prices from your sheet, answers to 20 pushbacks, ready drafts, and practice calls out loud with a score.",
  "items": [
   {
@@ -29,12 +29,12 @@
    "p": "jarvis/biz.js"
   },
   {
-   "t": "A practice owner never hung up on a caller who kept promising number one on Google. Now they do",
+   "t": "Practice owners now understand spoken words with no punctuation, count half answers, never repeat a line, and hang up on a caller who keeps promising results",
    "k": "fix",
    "p": "jarvis/bizpack/owner.js"
   },
   {
-   "t": "The five JARVIS question banks still pass with the sales pack wired in; 0 hard rules broken",
+   "t": "The five JARVIS question banks score the same with the sales pack wired in as without it: 392 of 397, 197 of 200, 195 of 200, 105 of 150, 95 of 150. No hard rule broken",
    "k": "test",
    "p": "tests/test_jarvis_bank.mjs"
   }
@@ -49,6 +49,7 @@
  ],
  "left": [
   "The new chat answers and the door to the room need the wire lines above",
-  "Not tried on a real iPhone: the voice loop was tested with stand-in voices and dictation"
+  "Not tried on a real iPhone: the voice loop was tested with stand-in voices and dictation",
+  "Banks 4 and 5 were already weak before this lane (70% and 63%); not caused or fixed here"
  ]
 }

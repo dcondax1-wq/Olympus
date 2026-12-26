@@ -1,0 +1,47 @@
+{
+ "lane": "v-jarvis",
+ "done": true,
+ "summary": "More than 300 plain phone questions asked on the merged JARVIS. The wrong, off-topic and needlessly refused answers were fixed at the root and re-asked. On questions I had not tuned for, about 72 in 100 were right first time early on and about 80 in 100 in the last set of 30 (my own grading, small sets).",
+ "items": [
+  {
+   "t": "How far NQ moves in a day was wrong: JARVIS said 356 points, which is the options market's close-to-close move. It now says about 694 points from low to high (20-day average, traced to the 5-minute bars), and explains the 356.",
+   "k": "found",
+   "p": "tools/web_public/jarvis/reach.js"
+  },
+  {
+   "t": "About 60 questions now get a true, short answer: which account to give up on, 50K or 25K, what a client pays, what kills an account, losing streak, ATLAS on a date, Kalshi, meme coins, tired and angry days.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/talk.js"
+  },
+  {
+   "t": "\"Move everything from today to tomorrow\" and \"take me to the planner\" work; the first still asks yes or no.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"What was Wednesday's high\" gave next-session levels. It now gives that day's high and low, or says the daily file ends earlier.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/talk.js"
+  },
+  {
+   "t": "New answers: Rapid or Builder, can I lose more than the fee, do I need to be awake, is my phone listening, what 5 clients pay, do I charge sales tax (Maryland's 3% tax on some computer services checked on the state's own site), I called someone.",
+   "k": "new",
+   "p": "tools/web_public/jarvis/talk.js"
+  },
+  {
+   "t": "The research answer owns \"is LIT dead\": two lanes' tests wanted different answers, so the sourced one stays and the j-brain check was updated to match.",
+   "k": "fix",
+   "p": "tests/test_w26_j-brain.mjs"
+  },
+  {
+   "t": "33 of these questions are now a test that works out its numbers from the files.",
+   "k": "test",
+   "p": "tests/test_w26_v-jarvis.mjs"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "nq/markets_daily.json ends Tue Dec 22 while other files have Wed Dec 23, so the \"prior-day high\" 28,283 in the levels for Dec 24 is Tuesday's high; Wednesday's was 28,075.75. Rebuild the daily file and label the levels with their date.",
+  "Whether building websites falls under Maryland's 3% tax is not settled here: the owner should ask the state tax office or an accountant before the first invoice."
+ ]
+}
