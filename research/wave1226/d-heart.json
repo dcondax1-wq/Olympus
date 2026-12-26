@@ -96,7 +96,7 @@
  ],
  "wire": [
   "tools/hubs/nightly.py DATA_HUBS: (\"heartbeat\", \"heartbeat_build.py\"), (\"daydna\", \"daydna_build.py\")",
-  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: heartbeat: { files: ['nq/hubs/heartbeat.json'] }, daydna: { files: ['nq/hubs/daydna.json'] },",
+  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: heartbeat: { files: ['nq/hubs/nqbeat.json'] }, daydna: { files: ['nq/hubs/daydna.json'] },",
   "landing: heartbeat.html | NQ heartbeat | How far NQ usually moves in any minute, and is this one fast | poster-heartbeat.jpg",
   "landing: daydna.html | Day DNA | When the day's high and low form, next to pure luck | poster-daydna.jpg",
   "tools/web_public/sw.js: add renaissance/hubs/{heartbeat.html,daydna.html,s_heartbeat.js?v=1,s_daydna.js?v=1,dheart.css?v=1} if hubs are listed there"

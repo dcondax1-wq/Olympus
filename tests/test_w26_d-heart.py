@@ -30,7 +30,7 @@ def test_clock_and_session():
 
 
 def test_heartbeat_file():
-    d = load("heartbeat")
+    d = load("nqbeat")
     q = np.array(d["q"])
     assert q.shape == (7, 1380) and (np.diff(q, axis=0) >= 0).all() and d["n"] >= 100
     days, g = B.grid(B.load("1m"), 1, 0.97)
@@ -47,7 +47,7 @@ def test_stops():
     g = {k: np.full((1, 6), 100.0) for k in ("open", "high", "low", "close")}
     g["low"][0, 2], g["high"][0, 3] = 96, 103
     assert B.against(g, 0, 5).tolist() == [[4.0, 3.0]]
-    s = load("heartbeat")["stops"]
+    s = load("nqbeat")["stops"]
     assert [len(r) for r in s["q"]] == [138] * 4 and s["q"][3][-1] is None and abs(s["check"]["p50"] - 50) < 6 and abs(s["check"]["p80"] - 80) < 6
     for r in s["q"]:
         assert all(x is None or x == sorted(x) for x in r)
@@ -84,7 +84,7 @@ def test_hold_by_hand():
 
 def test_pages_clean():
     for i in ("heartbeat", "daydna"):
-        assert os.path.getsize(os.path.join(HUB, i + ".json")) < 200_000
+        assert os.path.getsize(os.path.join(HUB, {"heartbeat": "nqbeat"}.get(i, i) + ".json")) < 200_000
         h = open(os.path.join(WEB, "renaissance", "hubs", i + ".html"), encoding="utf-8").read()
         s = open(os.path.join(WEB, "renaissance", "hubs", "s_%s.js" % i), encoding="utf-8").read()
         assert "theme.js" in h and "data-theme-slot" in h and "http" not in re.sub(r"http://www.w3.org\S*", "", s)

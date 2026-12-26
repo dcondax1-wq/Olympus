@@ -24,6 +24,22 @@ export const STRIP_HUBS = {
   scout: { files: ['nq/hubs/crawler.json', 'nq/hubs/brain_summary.json'] },
   earnings: { files: ['nq/hubs/earnings.json'] },
   rates: { files: ['nq/hubs/rates.json'] },
+  // wave 12-26 (quiet: the hub says its own finding, the strip shows only how fresh the file is)
+  heartbeat: { files: ['nq/hubs/nqbeat.json'], quiet: true },
+  daydna: { files: ['nq/hubs/daydna.json'], quiet: true },
+  canyon: { files: ['nq/hubs/canyon.json'], quiet: true },
+  seasons: { files: ['nq/hubs/seasons.json'], quiet: true },
+  engine: { files: ['nq/hubs/engine.json'], quiet: true },
+  titans: { files: ['nq/hubs/titans.json'], quiet: true },
+  fedvoice: { files: ['nq/hubs/fedvoice.json'], quiet: true },
+  headlines: { files: ['nq/hubs/headlines.json'], quiet: true },
+  oddsboard: { files: ['nq/hubs/oddsboard.json'], quiet: true },
+  river: { files: ['nq/hubs/river.json'], quiet: true },
+  opening: { files: ['nq/hubs/opening.json'], quiet: true },
+  web: { files: ['nq/hubs/web.json'], quiet: true },
+  mood: { files: ['nq/hubs/mood.json'], quiet: true },
+  worldclock: { files: ['nq/hubs/worldclock.json'], quiet: true },
+  overnight: { files: ['nq/hubs/overnight.json'], quiet: true },
 };
 const DATE_KEYS = ['data_day', 'asof_et', 'asof', 'built', 'asof_t', 'bars_to', 'day'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -124,6 +140,7 @@ export async function strip(id) {
   for (const j of files) { if (!day) day = fileDay(j); if (!head && j && typeof j.headline === 'string') head = stripSafe(j.headline); }
   const one = W.HUB && W.HUB.one;
   if (head && one && head.replace(/\W/g, '') === String(one).replace(/\W/g, '')) head = null;      // the same words are already under the title
+  if (cfg.quiet) head = null;
   const fr = freshness(day);
   const sc = cfg.grade ? score(scores, today, cfg.grade) : null;
 

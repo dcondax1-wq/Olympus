@@ -397,7 +397,7 @@ def f_power():
 
 def f_any(hub_id):
     """a hub without its own reader here: its file says its finding itself (first of these keys that is a sentence)"""
-    d = load(DATA, hub_id + ".json")
+    d = load(DATA, {"heartbeat": "nqbeat"}.get(hub_id, hub_id) + ".json")      # heartbeat.json is the PC's private file name
     if not isinstance(d, dict):
         return {}
     out = {"d": day_of(d.get("asof") or d.get("asof_et") or d.get("to") or d.get("updated") or d.get("built") or d.get("generated"))}
