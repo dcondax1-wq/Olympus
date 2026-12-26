@@ -8,6 +8,7 @@
            broke later, how far the whole day ran in opening ranges; by-day bootstrap ranges and the count.
   coin     the same days with every later 5-minute bar flipped by a coin (same sizes, same 10:00 spot): what plain luck gives from there.
   check    the same count with other cuts (25%, 35%) and in two halves of the years, so a lucky cut shows.
+  trade    going with the opening from 10:00 to 4 PM on one micro, costs in, next to buying every day: is there money in it?
   paths    every day as a line from its own open, in opening ranges: 9:30 to 10:00 every 5 minutes, then every 15 (2 characters a point).
 
     python -X utf8 tools/hubs/opening_build.py              # writes the file
@@ -120,6 +121,23 @@ def build(path: str | None = None, tosses: int = 60) -> dict:
     prior = pd.Series(r).rolling(20).median().shift(1).to_numpy()
     wide, nar = r > 1.3 * prior, r < prior / 1.3
     width = [{"k": q, "n": int(m.sum()), "size": [round(float(x), 1) for x in np.percentile(size[m], [10, 50, 90])]} for q, m in (("narrow", nar), ("usual", ~np.isnan(prior) & ~wide & ~nar), ("wide", wide))]
+    # follow the opening: buy (up kinds) or sell (down kinds) at the 10:00 close, out at 4 PM, one micro, costs in; next to holding every day
+    cost = 3.6                                                         # dollars a round trip: fees 2.60 and one tick of slip on each side
+    rest = c[:, -1] - c[:, 5]
+
+    def follow(m, sign):
+        x = sign * rest[m] * 2 - cost
+        eq = np.cumsum(x)
+        return {"n": int(m.sum()), "avg": round(float(x.mean()), 1), "halves": [round(float(x[s[m]].mean()), 1) for s in (half, ~half)], "win": pct(x > 0),
+                "ci": [round(float(v)) for v in np.percentile(x[rng.integers(0, len(x), (2000, len(x)))].mean(1), [2.5, 97.5])], "dd": int(round(float((np.maximum.accumulate(np.r_[0, eq])[1:] - eq).max())))}
+    trade = {"cost": cost, "kinds": [follow(k == i, 1 if i in (0, 2) else -1) for i in range(4)], "hold": follow(np.ones(len(days), bool), 1)}
+    # does the size rule hold on days it has not seen? percent points from the older half, counted on the newer one
+    out, tot = 0, 0
+    for m in (wide, nar, ~np.isnan(prior) & ~wide & ~nar):
+        lo, hi = np.percentile(size[m & half], [10, 90])
+        z = size[m & ~half]
+        out, tot = out + int(((z >= lo) & (z <= hi)).sum()), tot + len(z)
+    chk["size"] = {"n": tot, "in": round(100 * out / tot)}
     paths = []
     for i in range(len(days)):
         v = np.array([(0.0 if a < 0 else c[i, a] - o[i, 0]) / r[i] for a in AT])
@@ -127,7 +145,7 @@ def build(path: str | None = None, tosses: int = 60) -> dict:
     e = np.where(B["above"], 2, np.where(B["below"], 0, 1))
     late = r[-20:]
     return {"v": 1, "made": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%MZ"), "from": days[0], "to": days[-1], "n": len(days), "kinds": kinds, "all": everyone,
-            "check": chk, "width": width, "lately": round(float(np.median(late)), 1), "abc": ABC, "lim": LIM, "at": AT,
+            "check": chk, "trade": trade, "width": width, "lately": round(float(np.median(late)), 1), "abc": ABC, "lim": LIM, "at": AT,
             "days": [d[2:].replace("-", "") for d in days], "k": "".join(map(str, k)), "e": "".join(map(str, e)), "r": [int(round(x)) for x in r],
             "rest": [int(round(x)) for x in c[:, -1] - c[:, 5]], "paths": paths,
             "source": "NQ futures 5-minute bars, 9:30 AM to 4 PM New York, full days only"}

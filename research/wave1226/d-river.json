@@ -1,0 +1,99 @@
+{
+ "lane": "d-river",
+ "done": false,
+ "summary": "Two new data hubs: Order river shows bought minus sold as a river you can float down, and First 30 minutes shows what 1,290 days became after five kinds of open. The honest answer in both: neither one tells you where the day goes.",
+ "items": [
+  {
+   "t": "New hub Order river: 51 recorded days as one 3D river. It bends right when buyers push, left when sellers push, falls when NQ falls, turns white when price is faster than usual",
+   "k": "new",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Float down: the camera rides the water through the days, over the Nov 5 waterfall (NQ -1,449 points)",
+   "k": "new",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Any day by slider or tap: bought minus sold, NQ points, volume, and both lines drawn through the day",
+   "k": "new",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Buying pressure moves price inside 5 minutes (77 in 100 go the same way, 3,333 pieces, 43 days) but not over a day: 20 of 49 days, about a coin toss",
+   "k": "test",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Bought minus sold does not call the next move: the next 15 minutes went the same way 46% (1,072 pairs), after the strongest pushes 43%, the next day 17 of 46",
+   "k": "test",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Days against the current: Oct 8 had 9,331 more contracts bought than sold and NQ fell 258 points",
+   "k": "found",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Days without a recording are cut out of the river and said so (11 trading days Nov 27 to Dec 11, and Dec 17); 8 days have only their total and are drawn as a straight line",
+   "k": "found",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "New hub First 30 minutes: 1,290 days since Oct 2021 as a flower of light, five petals for five kinds of open, the part above the glass is the share of days that ended higher",
+   "k": "new",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "Five kinds of open next to any day: ended higher after 10 AM on 57 (straight up), 46 (straight down), 59 (turned up), 55 (turned down), 56 (no winner) of 100 days; any day 55",
+   "k": "test",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "Only one tilt held in both halves: after a straight-down open NQ was lower by 4 PM on 54 of 100 days, any day 45 (252 days). Five kinds were tried, so it can still be chance",
+   "k": "test",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "A break of the opening high after a straight-up open (92 of 100 days) sounds like a signal, but a coin toss from the same spot gives 92 too",
+   "k": "test",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "The low of a straight-up open is no safe line: it still broke later on 43 of 100 days",
+   "k": "result",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "Money check, one micro, costs in, 10 AM to 4 PM: straight down made about $45 a day, likely range $0 to $90, worst losing stretch $2,678: not proven. Straight up $13, turned up -$28, turned down -$36, buying every day -$6",
+   "k": "test",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "How big can the day get: type the points of the first 30 minutes, get the usual whole-day range in points and $ on one micro. A usual opening becomes 2.2 times itself, a narrow one 2.8, a wide one 1.8",
+   "k": "new",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "That size rule was checked on 616 later days: 76 in 100 landed inside the 8-in-10 range",
+   "k": "test",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
+   "t": "Both hubs keep every number and calculator when 3D is off, and say it plainly when the data file is missing",
+   "k": "new",
+   "p": "renaissance/hubs/river.html"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"river\", \"river_build.py\"), (\"opening\", \"opening_build.py\")   (river after tools/build_of_days.py, on the machine that has data/pc_days, so new days get their inside shape)",
+  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: river: { files: ['nq/hubs/river.json'] }, opening: { files: ['nq/hubs/opening.json'] },",
+  "landing: river.html | Order river | Bought minus sold day by day, and does price follow it | poster-river.jpg",
+  "landing: opening.html | First 30 minutes | Five kinds of open and what 1,290 days became | poster-opening.jpg",
+  "tools/web_public/sw.js: add renaissance/hubs/{river.html,opening.html,s_river.js?v=1,s_opening.js?v=1,driver.css?v=1} if hubs are listed there"
+ ],
+ "left": [
+  "Order flow is only 51 days from one stretch of market: the river's answers are early.",
+  "The straight-down tilt is a lead for the strategy lanes, not a plan: it needs a stop, other years and a test against the news days.",
+  "Not seen on a real iPhone yet: checked in Chromium at 375, 402 and 1440 wide; frame rate on the phone is not measured."
+ ]
+}

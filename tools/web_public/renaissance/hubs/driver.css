@@ -55,3 +55,5 @@ body.dr-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.dr-nodata .
 body.hub-nogl.fk .hub-fallback { padding-top: 72px; font: 500 14px/20px "Inter", system-ui, sans-serif; }
 body.hub-nogl.fk .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
 body.dr-nodata .hub-still { opacity: .35; }
+/* a short phone: the five kinds keep their names, the little drawings wait */
+@media (max-height: 740px) and (max-width: 899px) { body:not(.sheet-open) .dr-kinds svg, body.hub-opening:not(.sheet-open) .hub-scrub-k { display: none; } body:not(.sheet-open) .dr-kinds button { min-height: 44px; padding: 4px 0; } body.hub-opening .dr-kinds { margin-top: 4px; } }

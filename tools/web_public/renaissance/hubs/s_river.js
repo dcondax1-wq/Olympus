@@ -9,13 +9,14 @@ import { GLSL, lines, filmed, noiseTile, NOISE } from './filmkit.js?v=2';
 
 const FOV = 24, DAYZ = 4.4, NIGHT = 0.7, KX = 1 / 1500, KY = 1 / 170, Q = 26;
 const day = (s) => H.md(s), sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + H.int(Math.abs(x));
+const move = (r) => Math.sign(r.c - r.o) * Math.round(Math.abs(r.c - r.o));
 const wd = (s) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(s + 'T12:00:00Z').getUTCDay()];
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const S = { i: 0, set: null, paint: null, redraw: null, sc: null };
 
 /** what a day did, in plain words */
 export function words(r) {
-  const mv = r.c - r.o, side = r.net > 0 ? 'Buyers' : 'Sellers', big = Math.abs(r.net) / r.vol;
+  const mv = move(r), side = r.net > 0 ? 'Buyers' : 'Sellers', big = Math.abs(r.net) / r.vol;
   const push = big < 0.002 ? 'Buyers and sellers were even' : side + ' pushed ' + (big > 0.01 ? 'hard' : 'a little') + ' (' + sgn(r.net) + ')';
   const did = Math.abs(mv) < 20 ? 'NQ ended flat' : 'NQ ' + (mv > 0 ? 'rose ' : 'fell ') + H.int(Math.abs(mv)) + ' points';
   const same = Math.abs(mv) < 20 || big < 0.002 ? '' : (mv > 0) === (r.net > 0) ? ', the same way' : ', the other way';
@@ -45,7 +46,7 @@ function sheet(D) {
     g.textAlign = 'left'; g.fillText('9:30 AM', 0, h - 4); g.textAlign = 'center'; g.fillText('12:45 PM', W / 2, h - 4); g.textAlign = 'right'; g.fillText('4 PM', W, h - 4);
   };
   const show = () => {
-    const r = D.days[S.i], mv = Math.round(r.c - r.o);
+    const r = D.days[S.i], mv = move(r);
     put('big', sgn(r.net)); put('asof', r.net >= 0 ? 'more bought, ' + day(r.d) : 'more sold, ' + day(r.d));
     put('net', sgn(r.net)); put('nq', sgn(mv) + ' pts'); put('vol', H.int(r.vol)); put('dayT', wd(r.d) + ', ' + day(r.d));
     put('dayLine', words(r) + (r.cum ? '' : ' Only the total of this day was recorded, so its line is drawn straight.') + (r.short ? ' A short holiday session or an unfinished recording.' : ''));
@@ -78,7 +79,7 @@ const HUB = {
     put('nextN', 'How often the next piece went the way of the push before it. ' + H.int(n15.n) + ' pairs of 15 minutes; the strongest 10% are ' + n15.bigN + '. Four sizes tested, so one odd number is expected by luck.');
     const odd = D.days.map((r, i) => ({ r, i })).filter((x) => !x.r.short && x.r.net * (x.r.c - x.r.o) < 0).sort((p, q) => Math.abs(q.r.net) / q.r.vol * Math.abs(q.r.c - q.r.o) - Math.abs(p.r.net) / p.r.vol * Math.abs(p.r.c - p.r.o)).slice(0, 4);
     const box = document.getElementById('odd');
-    for (const { r, i } of odd) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = day(r.d); b.lastChild.textContent = sgn(r.net) + ' net, NQ ' + sgn(Math.round(r.c - r.o)); b.addEventListener('click', () => { if (S.stop) S.stop(i); S.set(i); }); box.appendChild(b); }
+    for (const { r, i } of odd) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = day(r.d); b.lastChild.textContent = sgn(r.net) + ' net, NQ ' + sgn(move(r)); b.addEventListener('click', () => { if (S.stop) S.stop(i); S.set(i); }); box.appendChild(b); }
     const gone = D.miss.reduce((s, m) => s + m.n, 0);
     put('cant', 'Who was buying, or why. ' + D.n + ' days is a small sample from one stretch of market. ' + gone + ' trading days in between were not recorded and are left out, never guessed; ' + (D.n - D.shaped) + ' days have only their total.');
     put('src', 'Source: ' + D.source + '. ' + D.notes.join(' ') + ' Built ' + D.made.slice(0, 10) + '.');
@@ -105,7 +106,7 @@ const HUB = {
       const X = smooth(pc.map((p) => (p.x - xm) * KX), 5), Y = smooth(pc.map((p) => (p.y - mid) * KY), 3.2), V = smooth(pc.map((p) => p.vol), 8), N0 = smooth(pc.map((p) => p.net), 3), F = smooth(pc.map((p) => p.fast), 2), n = (pc.length - 1) * dens + 1, C = [];
       const at = (a, u) => { const i = Math.min(pc.length - 2, Math.floor(u)), f = u - i, p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[Math.min(pc.length - 1, i + 2)]; return .5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
       const Z = pc.map((p) => p.z - LZ / 2);
-      for (let i = 0; i < n; i++) { const u = i / dens; C.push({ x: at(X, u), y: at(Y, u), z: at(Z, u), w: 1.3 + 1.9 * Math.min(1.6, at(V, u) / 5.2e5), net: at(N0, u), fast: at(F, u), d: pc[Math.min(pc.length - 1, Math.round(u))].d }); }
+      for (let i = 0; i < n; i++) { const u = i / dens; C.push({ x: at(X, u), y: at(Y, u), z: at(Z, u), w: 1.7 + 2.5 * Math.min(1.6, at(V, u) / 5.2e5), net: at(N0, u), fast: at(F, u), d: pc[Math.min(pc.length - 1, Math.round(u))].d }); }
       let s = 0; C.forEach((c, i) => { const a = C[Math.max(0, i - 1)], b = C[Math.min(n - 1, i + 1)], tx = b.x - a.x, tz = b.z - a.z, L = Math.hypot(tx, tz) || 1; c.bx = -tz / L; c.bz = tx / L; c.tx = tx / L; c.tz = tz / L; c.slope = (b.y - a.y) / L; if (i) s += Math.hypot(c.x - C[i - 1].x, c.y - C[i - 1].y, c.z - C[i - 1].z); c.s = s; });
       { const sp = smooth(C.map((c) => 1.2 + 1.3 * H.clamp(c.fast - 0.6, 0, 3) + 2.6 * Math.min(2.5, Math.abs(c.slope))), 4 * dens); let q = 0; C.forEach((c, i) => { if (i) q += (c.s - C[i - 1].s) / sp[i]; c.tau = q; }); }      // the time the water needs to get here: fast water = far in little time
       const m = smooth(C.map((c) => c.bx), 3 * dens), k = smooth(C.map((c) => c.bz), 3 * dens); C.forEach((c, i) => { const L = Math.hypot(m[i], k[i]) || 1; c.bx = m[i] / L; c.bz = k[i] / L; c.tx = c.bz; c.tz = -c.bx; });
@@ -148,7 +149,7 @@ const HUB = {
     const noise = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
     const soft = (i, k, s) => { const a = Math.floor(i / s), f = i / s - a, u = f * f * (3 - 2 * f); return noise(a, k) * (1 - u) + noise(a + 1, k) * u; };
     const rock = new THREE.Mesh(sweep((c, i, C) => {
-      const end = Math.min(1, Math.min(i, C.length - 1 - i) / (10 * dens)), e = 0.35 + 0.65 * end, l = 0.5 + 1.1 * soft(i, 1, 6 * dens), r = 0.5 + 1.1 * soft(i, 2, 6 * dens), dp = (3 + 5 * soft(i, 3, 9 * dens) + 1.6 * soft(i, 4, 2 * dens)) * e, u1 = .16 + .34 * soft(i, 5, 3 * dens), u2 = .16 + .34 * soft(i, 6, 3 * dens);
+      const end = Math.min(1, Math.min(i, C.length - 1 - i) / (10 * dens)), e = 0.35 + 0.65 * end, l = 0.5 + 1.1 * soft(i, 1, 6 * dens), r = 0.5 + 1.1 * soft(i, 2, 6 * dens), dp = (4 + 6 * soft(i, 3, 9 * dens) + 1.6 * soft(i, 4, 2 * dens)) * e, u1 = .16 + .34 * soft(i, 5, 3 * dens), u2 = .16 + .34 * soft(i, 6, 3 * dens);
       return [[-c.w * .15, -dp], [-c.w * .75, -dp * .72], [-c.w - l * .72, -dp * .34], [-c.w - l, -.3], [-c.w - l * .85, u1], [-c.w - .12, u1 * .7], [-c.w + .02, -.12], [c.w - .02, -.12], [c.w + .12, u2 * .7], [c.w + r * .85, u2], [c.w + r, -.3], [c.w + r * .72, -dp * .34], [c.w * .75, -dp * .72], [c.w * .15, -dp]];
     }, (c, j, m, q) => [c.s, q[1], c.d, c.net]), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uNt: nt, uSel: selU, uMid: { value: mid } }, vertexShader: VERT,
       fragmentShader: GLSL + NOISE + FOG + `uniform vec2 uSel; uniform float uMid; varying vec4 vD; varying vec3 vW; varying vec3 vN;
@@ -178,7 +179,7 @@ const HUB = {
 
     /* spray over the white water: more of it where the quarter hour was faster */
     { const rnd = H.rng(1226), pts = [], hot = course.flat().filter((c) => c.fast > 1.35 || Math.abs(c.slope) > 1.2), NP = lite ? 900 : 2600, w = hot.map((c) => Math.max(0, c.fast - 1.2) + Math.min(3, Math.abs(c.slope)) * .5), sum = w.reduce((a, b) => a + b, 0) || 1;
-      hot.forEach((c, i) => { for (let k = Math.round(NP * w[i] / sum); k > 0; k--) { const v = rnd() * 2 - 1; pts.push(c.x + c.bx * v * c.w, c.y + .05, c.z + c.bz * v * c.w, rnd()); } });
+      hot.forEach((c, i) => { for (let k = Math.round(NP * w[i] / sum); k > 0; k--) { const v = rnd() * 2 - 1, l = rnd() - .5; pts.push(c.x + c.bx * v * c.w + c.tx * l, c.y + .05 + c.slope * l, c.z + c.bz * v * c.w + c.tz * l, rnd()); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.filter((_, i) => i % 4 < 3), 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(pts.filter((_, i) => i % 4 === 3), 1));
       const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: time, uP: { value: 1 } }, vertexShader: 'attribute float aR; uniform float uT; uniform float uP; varying float vA; void main(){ float t = fract(aR * 7.3 + uT * (.35 + .4 * aR)); vec3 p = position + vec3(sin(aR * 90.) * .5 * t, (.4 + 1.3 * aR) * (t - t * t * .75), cos(aR * 70.) * .5 * t + t * .6); vec4 v = viewMatrix * vec4(p, 1.); vA = (1. - t) * smoothstep(0., .1, t) * mix(.35, 1., smoothstep(500., 90., -v.z)); gl_PointSize = clamp(uP * (.05 + .16 * t) / -v.z, 1., 40.); gl_Position = projectionMatrix * v; }',
         fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(.80,.88,.90), vA * .34 * smoothstep(1., .1, d)); }' }));
@@ -198,7 +199,7 @@ const HUB = {
     const sTag = mk('<b></b> <i></i>', new THREE.Vector3(), true, '#FFFFFF');
     mk('sellers', new THREE.Vector3(zero - 16, low, LZ / 2 - 4), false, '#FF8A66'); mk('buyers', new THREE.Vector3(zero + 9, low, LZ / 2 - 4), false, '#45D9C8'); mk('even', new THREE.Vector3(zero, low, LZ / 2 + 4), false);
     { let m0 = ''; R.forEach((r, i) => { const m = r.d.slice(5, 7); if (m !== m0) { m0 = m; const c = mids[i]; mk(H.MON[+m - 1] + ' · NQ ' + H.int(r.o), new THREE.Vector3(c.x + c.bx * (c.w + 1.5), c.y + .6, c.z), false); } }); }
-    const worst = R.map((r, i) => ({ i, v: r.c - r.o })).sort((a, b) => a.v - b.v)[0]; mk('<b>' + day(R[worst.i].d) + '</b> <i>NQ ' + sgn(Math.round(worst.v)) + '</i>', new THREE.Vector3(mids[worst.i].x, mids[worst.i].y + 1.2, mids[worst.i].z), true, '#FF8A66');
+    const worst = R.map((r, i) => ({ i, v: move(r) })).sort((a, b) => a.v - b.v)[0]; mk('<b>' + day(R[worst.i].d) + '</b> <i>NQ ' + sgn(worst.v) + '</i>', new THREE.Vector3(mids[worst.i].x, mids[worst.i].y + 1.2, mids[worst.i].z), true, '#FF8A66');
     D.miss.filter((m) => m.n > 3).forEach((m) => { const i = R.findIndex((r) => r.d === m.before), a = mids[i - 1], b = mids[i]; mk(m.n + ' days not recorded', new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), false); });
 
     /* the raft: the camera on the water, a day every 1.1 seconds, slower through the falls */
@@ -221,7 +222,7 @@ const HUB = {
     const B = {
       scene, camera: cam, target: new THREE.Vector3(-3, ty - 6, 34), tags,
       picks: () => R.map((r, i) => ({ p: new THREE.Vector3(mids[i].x, mids[i].y, mids[i].z), title: wd(r.d) + ', ' + day(r.d), kick: r.net >= 0 ? 'More bought' : 'More sold', color: r.net >= 0 ? '#45D9C8' : '#FF8A66', i,
-        rows: [['Bought minus sold', sgn(r.net)], ['Traded', H.int(r.vol)], ['NQ', sgn(Math.round(r.c - r.o)) + ' points'], ['Fastest 15 min', Math.max(...r.fast).toFixed(1) + 'x its usual']], note: words(r) })),
+        rows: [['Bought minus sold', sgn(r.net)], ['Traded', H.int(r.vol)], ['NQ', sgn(move(r)) + ' points'], ['Fastest 15 min', Math.max(...r.fast).toFixed(1) + 'x its usual']], note: words(r) })),
       onPick(it) { if (it) S.set(it.i); },
       resize(w, h, dpr) { if (S.spray) S.spray.value = h * dpr * 1.6; },
       update(t, dt) {

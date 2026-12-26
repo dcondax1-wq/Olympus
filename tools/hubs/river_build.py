@@ -88,6 +88,8 @@ def agree(net: np.ndarray, o: np.ndarray, c: np.ndarray) -> list:
         r = np.stack([c[:, (i + 1) * k - 1] - o[:, i * k] for i in range(n)], 1)
         use = (d != 0) & (r != 0)
         a = np.sign(d) == np.sign(r)
+        if not use.any():
+            continue
         row = {"min": k * 5, "n": int(use.sum()), "same": round(100 * float(a[use].mean())), "ci": boot(a, use), "r": round(float(np.corrcoef(d[use], r[use])[0, 1]), 2)}
         if n > 2:
             u2 = (d[:, :-1] != 0) & (r[:, 1:] != 0)
