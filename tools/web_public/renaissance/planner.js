@@ -8,7 +8,7 @@
  * placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page); the Add button above it.
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data'), nq/news_week.json (the economic
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import * as F from './fincore.js?v=1';
 import * as UI from './planui.js?v=9';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
@@ -357,7 +357,7 @@ function boot() {
   new MutationObserver(() => jarSoon(260)).observe($('main'), { childList: true, subtree: true });   // a part changed what it shows
   [2500, 5000, 9000].forEach((ms) => setTimeout(() => jarSoon(), ms));   // it comes when the page is idle
   addEventListener('scroll', () => {
-    jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
+    document.documentElement.classList.add('wc-jhide'); jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
     if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
     if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
     else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;

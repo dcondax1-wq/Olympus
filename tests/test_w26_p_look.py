@@ -93,6 +93,25 @@ def main():
             p.click("#wcBack")
             p.wait_for_timeout(300)
             check("c. back: Week again, the part was told", p.evaluate("() => [location.hash, window.LEFT]") == ["#weekly", "foo"] and not errs, errs)
+
+            # Add and Undo in the header row, and in the bar on top while scrolled: tappable, apart, over no words
+            HIT = """() => ['wcAdd', 'wcUndo'].map((i) => { const e = document.getElementById(i), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return { ok: !!(t && t.closest('#' + i)) && r.width >= 44 && r.height >= 44, l: r.left, r: r.right, t: r.top, b: r.bottom }; })"""
+            for width in (402, 375):
+                p.set_viewport_size({"width": width, "height": 874})
+                for r in ("daily", "weekly"):
+                    p.evaluate("(r) => { scrollTo(0, 0); PLANNER.go(r); if (document.getElementById('wcUndo').hidden) { PLANNER.A.tasks[0].note = 'x'; PLANNER.A.commit ? PLANNER.A.commit() : 0; } PLANNER.A.onUndo({ label: 'the test' }); }", r)
+                    seen = []
+                    for y in (0, 600):
+                        p.evaluate("(y) => scrollTo(0, y)", y)
+                        p.wait_for_timeout(500)
+                        p.evaluate("() => { const t = document.getElementById('toast'); if (t) t.remove(); }")
+                        a, u = p.evaluate(HIT)
+                        seen.append(a["ok"] and u["ok"] and u["r"] <= a["l"] + 1 and a["b"] <= 60 and u["b"] <= 60)
+                    p.evaluate("() => scrollTo(0, 0)")
+                    p.wait_for_timeout(300)
+                    clear = p.evaluate("() => { const u = document.getElementById('wcUndo').getBoundingClientRect(), g = document.createRange(); return ['wcTitle', 'wcSub'].every((i) => { const e = document.getElementById(i); if (!e.offsetWidth || e.offsetWidth < 3) return true; g.selectNodeContents(e); const q = g.getBoundingClientRect(); return q.right <= u.left || q.bottom <= u.bottom - 8 - 30 || q.top >= u.bottom - 8; }); }")
+                    check(f"f. {r} at {width}: Add and Undo stand side by side on top, also from the middle of the page, both tappable, clear of the title and the date", all(seen) and clear, (seen, clear))
     finally:
         srv.shutdown()
 
