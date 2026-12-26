@@ -5,7 +5,7 @@ import re
 import unittest
 
 from memelab import costs
-from memelab.guard import house, plants, redteam
+from memelab.guard import house, newcoins, plants, redteam
 
 HERE = os.path.dirname(os.path.abspath(redteam.__file__))
 
@@ -66,6 +66,32 @@ class RedTeam(unittest.TestCase):
     def test_backwards_trade_is_refused(self):
         with self.assertRaises(ValueError):
             redteam.attack([dict(coin="A", t_in=2, t_out=1, p_in=1, p_out=1)])
+
+
+def births(back, n=120, liq=1e6):
+    """n births over 30 moments: price 1 at two looks, then back[k] times that."""
+    L = lambda t, p: dict(t=t, price=p, liq=liq if p else 0.0, depth=liq if p else 0.0, fee=0.003)
+    return [dict(moment=k % 30, looks=[L(60, 1.0), L(300, 1.0), L(3900, back(k))]) for k in range(n)]
+
+
+class NewCoins(unittest.TestCase):
+    def test_a_few_giants_do_not_count(self):
+        r = newcoins.attack(births(lambda k: 60.0 if k % 40 == 0 else 0.4), 0, 2, "base")
+        self.assertGreater(r["avg"], 0)
+        self.assertEqual(r["verdict"], "killed")
+
+    def test_real_and_dead(self):
+        self.assertEqual(newcoins.attack(births(lambda k: 1.6 if k % 3 else 0.7), 0, 2, "base")["verdict"], "survived")
+        r = newcoins.attack(births(lambda k: 0), 0, 2, "base")
+        self.assertEqual((r["avg"], r["verdict"]), (-100, "killed"))
+
+    def test_false_pools_are_left_out_and_counted(self):
+        r = newcoins.attack(births(lambda k: 1.1, liq=2e8), 0, 2, "base")
+        self.assertEqual((r["n"], r["fake"]), (0, 120))
+
+    def test_never_more_than_the_pool_holds(self):
+        a, b = dict(price=1.0, liq=500, depth=1e9, fee=0), dict(price=9.0, liq=300, depth=1e9, fee=0)
+        self.assertLessEqual(newcoins.pnl(a, b, "base"), 50)
 
 
 class House(unittest.TestCase):

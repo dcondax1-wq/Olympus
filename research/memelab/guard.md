@@ -45,10 +45,29 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
 - Only 3 of the 79 memes are marked dead, but 68 of 79 are down 90% or more from their highest close and 23 are down 99% or more (wrong prints left out). The middle one is down 98%.
 - The 'graduated' pools in the store are only coins that already sold out their launch: winners of the first round. Never call a result on them "new coins".
 
-""- The captain's SHIB row ($5.58 back from $100) is true for Coinbase only: on Sep 10, 2021 SHIB cost about 8 times more there than on Binance, for a day. Bought at the Binance price the same day it is $43.
+- The captain's SHIB row ($5.58 back from $100) is true for Coinbase only: on Sep 10, 2021 SHIB cost about 8 times more there than on Binance, for a day. Bought at the Binance price the same day it is $43.
   The other 17 rows agree with m-tests' bars (BONK $10 instead of $8, PNUT $1.31 instead of $0.85, the rest within a few cents).
 
-## Kill list
+- **388 of the 613 Base coins one could "buy" at 5 minutes (about 17:36 New York, m-odds still collecting) are not real.** One pool program (hook 0xbdf938149a...) opens them all. The size estimate says $170 to $200 million;
+  in the three we opened only 0.2 to 7 ETH stayed in, while 10 to 100 ETH went back and forth. All 388 were worth $0 after a day, yet 19 of the 33 Base coins that made money after an hour were these, up about 2.5% each.
+  Any Base result by pool size, and any "share that went up", has to be shown without them.
+- 14 of the best new Ethereum coins were checked for sales: in all 14 somebody did sell within the hour (4 to 369 sales). Their own sell taxes are not in the sums.
+
+## Buying every brand-new coin (recorded prices, simulated $100 each; births drawn by m-odds, dead ones in, the false pools out)
+| chain, when | coins | average $ | middle $ | made money | best 5% out | answer |
+|---|---|---|---|---|---|---|
+| base, bought at 1 minute, sold after 1 hour | 247 | -60.07 | -100.00 | 6% | -91.35 | killed |
+| base, bought at 5 minutes, sold after 1 hour | 232 | -76.11 | -100.00 | 6% | -89.30 | killed |
+| base, bought at 5 minutes, sold after 1 day | 232 | -87.90 | -100.00 | 3% | -97.52 | killed |
+| base, bought at 5 minutes, sold after 7 days | 232 | -97.51 | -100.00 | 0% | -100.00 | killed |
+| ethereum, bought at 1 minute, sold after 1 hour | 163 | +42.56 | -100.00 | 26% | -37.87 | killed |
+| ethereum, bought at 5 minutes, sold after 1 hour | 139 | +33.15 | -57.04 | 32% | -18.77 | killed |
+| ethereum, bought at 5 minutes, sold after 1 day | 139 | -12.76 | -100.00 | 8% | -92.31 | killed |
+| ethereum, bought at 5 minutes, sold after 7 days | 139 | -47.52 | -100.00 | 1% | -98.73 | killed |
+
+**The trap to know:** on Ethereum the average coin bought minutes after birth shows a big gain after one hour. Take out the best 1 in 20 and it is a loss; the middle coin loses more than half.
+After a day the average is gone too. The average is made by a few giants nobody can pick, and sell taxes and being traded ahead of are not even in it.
+
 ## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)
 **12 of 12 killed** at today's fee, 12 of 12 at the shared 0.60%.
 
