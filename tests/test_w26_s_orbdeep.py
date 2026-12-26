@@ -3,11 +3,13 @@ import os, sys, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "research", "wave26", "s-orbdeep"))
 import deep as X
+OLD = X.nd                       # the list the report's main tables use; paper.py switches to the steady one
 import paper as P
 
 
 class OrbDeep(unittest.TestCase):
     def test_numbers(self):
+        new, X.nd = X.nd, OLD; self.addCleanup(setattr, X, "nd", new)
         for kw, a, y in (({}, 9786, 6637), ({"shrink": 250}, 9581, 6721)):
             t = X.tab(X.book(X.m, X.BASE, **kw)); self.assertEqual((t["21-25"][1], t["2026"][1]), (a, y))
         self.assertLessEqual(max(t["risk"] for t in X.book(X.m, X.BASE, shrink=250)), 250)

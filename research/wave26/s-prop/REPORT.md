@@ -1,5 +1,8 @@
 # The eval business as math (lane s-prop, 12-26)
 
+> **Captain's correction (s-cap, 12-26).** The $ below charge 1 tick a fill. The bot's measured entries cost about 4 to 8 ticks more (s-fillcost), and at that cost **a market like 2021-25 loses money on both plans**:
+> the 50K gives back $1.06 to $0.72 per $1 of fees (not $1.61), the 25K $0.60 to $0.38 (not $0.83). With a quarter of 2026: 50K $4.83 to $3.63, 25K $3.23 to $2.29. Same account model, `research/wave26/s-cap/prop_fills.py`. "No change to the sizes" is not affected.
+
 **All simulated.** Real tested ATLAS / LIT trades, costs in, his real prices, the bot's real sizes, 50,000 one-year paths per cell. Nothing live changed.
 
 ## Short answer

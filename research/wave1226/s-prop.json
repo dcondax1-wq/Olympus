@@ -1,7 +1,7 @@
 {
  "lane": "s-prop",
  "done": true,
- "summary": "Simulated: the Builder 50K gives back about $1.61 per $1 of eval fees in a market like 2021-25 and $6.53 if a quarter of it is like 2026; the 25K gives back $0.83 and $4.22. The bot's sizes stay as they are.",
+ "summary": "At the bot's real fills a market like 2021-25 loses on evals: about $0.72 back per $1 of fees on the 50K and $0.38 on the 25K. With a quarter of the weeks like 2026 it is about $3.63 and $2.29. The bot's sizes stay as they are.",
  "items": [
   {
    "t": "Table of $ back per $1 of fees, $ a month, pass rate, first payout and cash needed for all 4 plans at 6 market levels (50,000 simulated years each, his real prices)",

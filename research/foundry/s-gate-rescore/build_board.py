@@ -42,9 +42,11 @@ def main():
     src = open(BOARD, encoding="utf-8").read()
     if MARK in src:                                   # re-run: start from the original part
         src = src.split(MARK)[0].rstrip() + "\n"
-    out = []
+    out, fresh = [], "CG-1 (12-23)" not in src         # the column is added once: a second run used to add it again
     for line in src.split("\n"):
-        if line.startswith("| # | strategy | lane |") and "CG-1" not in line:
+        if not fresh:
+            pass
+        elif line.startswith("| # | strategy | lane |") and "CG-1" not in line:
             line = line + " CG-1 (12-23) |"
         elif line.startswith("|---|") and out and "CG-1 (12-23)" in out[-1]:
             line = line + "---|"

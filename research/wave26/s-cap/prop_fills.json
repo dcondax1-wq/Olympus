@@ -1,0 +1,242 @@
+[
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 0.0,
+  "market": "2021-25",
+  "back_per_fee": 1.62,
+  "usd_month": 42.3,
+  "losing_pct": 53.3,
+  "first_pay_pct": 47.8
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 0.0,
+  "market": "+10% 2026",
+  "back_per_fee": 3.04,
+  "usd_month": 121.1,
+  "losing_pct": 36.8,
+  "first_pay_pct": 64.1
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 0.0,
+  "market": "+25% 2026",
+  "back_per_fee": 6.6,
+  "usd_month": 267.1,
+  "losing_pct": 18.0,
+  "first_pay_pct": 82.6
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 2.0,
+  "market": "2021-25",
+  "back_per_fee": 1.06,
+  "usd_month": 4.5,
+  "losing_pct": 62.1,
+  "first_pay_pct": 39.2
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 2.0,
+  "market": "+10% 2026",
+  "back_per_fee": 2.06,
+  "usd_month": 72.1,
+  "losing_pct": 45.2,
+  "first_pay_pct": 56.0
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 2.0,
+  "market": "+25% 2026",
+  "back_per_fee": 4.83,
+  "usd_month": 208.0,
+  "losing_pct": 23.9,
+  "first_pay_pct": 76.9
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 3.85,
+  "market": "2021-25",
+  "back_per_fee": 0.72,
+  "usd_month": -24.1,
+  "losing_pct": 69.1,
+  "first_pay_pct": 32.7
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 3.85,
+  "market": "+10% 2026",
+  "back_per_fee": 1.48,
+  "usd_month": 36.3,
+  "losing_pct": 52.2,
+  "first_pay_pct": 49.3
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 3.85,
+  "market": "+25% 2026",
+  "back_per_fee": 3.63,
+  "usd_month": 160.6,
+  "losing_pct": 29.1,
+  "first_pay_pct": 71.9
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 5.0,
+  "market": "2021-25",
+  "back_per_fee": 0.58,
+  "usd_month": -38.4,
+  "losing_pct": 72.6,
+  "first_pay_pct": 29.5
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 5.0,
+  "market": "+10% 2026",
+  "back_per_fee": 1.21,
+  "usd_month": 16.9,
+  "losing_pct": 56.2,
+  "first_pay_pct": 45.6
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "extra_usd_a_micro": 5.0,
+  "market": "+25% 2026",
+  "back_per_fee": 3.04,
+  "usd_month": 133.6,
+  "losing_pct": 32.7,
+  "first_pay_pct": 68.6
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 0.0,
+  "market": "2021-25",
+  "back_per_fee": 0.85,
+  "usd_month": -4.4,
+  "losing_pct": 71.8,
+  "first_pay_pct": 29.8
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 0.0,
+  "market": "+10% 2026",
+  "back_per_fee": 1.71,
+  "usd_month": 17.5,
+  "losing_pct": 57.4,
+  "first_pay_pct": 44.3
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 0.0,
+  "market": "+25% 2026",
+  "back_per_fee": 4.21,
+  "usd_month": 62.0,
+  "losing_pct": 33.9,
+  "first_pay_pct": 67.7
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 2.0,
+  "market": "2021-25",
+  "back_per_fee": 0.6,
+  "usd_month": -13.0,
+  "losing_pct": 76.3,
+  "first_pay_pct": 25.3
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 2.0,
+  "market": "+10% 2026",
+  "back_per_fee": 1.24,
+  "usd_month": 6.4,
+  "losing_pct": 63.1,
+  "first_pay_pct": 39.2
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 2.0,
+  "market": "+25% 2026",
+  "back_per_fee": 3.23,
+  "usd_month": 46.0,
+  "losing_pct": 39.7,
+  "first_pay_pct": 62.4
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 3.85,
+  "market": "2021-25",
+  "back_per_fee": 0.38,
+  "usd_month": -22.5,
+  "losing_pct": 82.1,
+  "first_pay_pct": 19.7
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 3.85,
+  "market": "+10% 2026",
+  "back_per_fee": 0.83,
+  "usd_month": -5.2,
+  "losing_pct": 69.8,
+  "first_pay_pct": 32.3
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 3.85,
+  "market": "+25% 2026",
+  "back_per_fee": 2.29,
+  "usd_month": 30.6,
+  "losing_pct": 47.4,
+  "first_pay_pct": 55.0
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 5.0,
+  "market": "2021-25",
+  "back_per_fee": 0.3,
+  "usd_month": -27.7,
+  "losing_pct": 85.2,
+  "first_pay_pct": 16.4
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 5.0,
+  "market": "+10% 2026",
+  "back_per_fee": 0.65,
+  "usd_month": -11.8,
+  "losing_pct": 74.1,
+  "first_pay_pct": 28.2
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "extra_usd_a_micro": 5.0,
+  "market": "+25% 2026",
+  "back_per_fee": 1.86,
+  "usd_month": 22.1,
+  "losing_pct": 52.0,
+  "first_pay_pct": 50.8
+ }
+]
