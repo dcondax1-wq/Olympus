@@ -63,14 +63,15 @@ DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), (
              ("events", "events_build.py"), ("research", "research_build.py"),
              ("liq_walls", "liq_walls_build.py"),
              ("portfolio", os.path.join("..", "money", "portfolio.py"))]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events; liq_walls: day-1220-hubs-liquidity, the walls' touch history from data/NQ_5m.csv)
-DATA_HUBS += [(h, {"nqbeat": "heartbeat"}.get(h, h) + "_build.py") for h in (        # wave 12-26: each lane's own builder; a network one that fails keeps its last good file
+_SCRIPT = {"nqbeat": "heartbeat"}      # the hub whose data file has another name than its page (heartbeat.json is the PC's private file)
+DATA_HUBS += [(h, _SCRIPT.get(h, h) + "_build.py") for h in (        # wave 12-26: each lane's own builder; a network one that fails keeps its last good file
     # from data/ only
     "skyline", "magnets", "nqbeat", "daydna", "seasons", "river", "opening", "overnight", "worldclock", "tradesky", "graveyard", "evals",
     # official free sources (web before mood, rates before auctions: they read each other)
     "bigmoney", "auctions", "economy", "release", "tide", "stress", "web", "mood", "engine", "titans", "canyon", "oddsboard", "fedvoice", "headlines",
     "shortside", "insiders", "cryptopulse", "dollar", "localmap", "closemath",
     # second round
-    "expiry", "roundnum", "newbiz", "trades", "margin", "flood", "storm", "bubble", "chips", "power", "wallet", "barrel") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", h + "_build.py"))]
+    "expiry", "roundnum", "newbiz", "trades", "margin", "flood", "storm", "bubble", "chips", "power", "wallet", "barrel") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", _SCRIPT.get(h, h) + "_build.py"))]
 DATA_HUBS.append(("wall", "wall_build.py"))          # LAST: the Data page's one small file, read from every hub's own file (no network)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120

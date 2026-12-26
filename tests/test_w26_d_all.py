@@ -73,7 +73,7 @@ def main() -> int:
                 f.append("the data names the hidden bot or an address")
             if not re.search(r'"(source|sources|src)"', raw):
                 f.append("the data says no source")
-            if not N.valid_hub(p, i):
+            if not N.valid_hub(p, FILE.get(i, i)):
                 f.append("the nightly would refuse this data (its id must be its own)")
         elif i not in PHONE_ONLY:
             f.append("no data file")
