@@ -29,6 +29,7 @@ So a "survived" is wrong a few times in 100, and a thin real edge is thrown away
 `rules.json` -> `cost_check` has the sources. The exchange fee was 0.60% a side, **too low**; since 18:00 on Dec 26 the shared model uses 0.90% (Coinbase US, trade press; its own page refused us; Kraken Pro 0.80%, official).
 A $100 round trip costs $1.99, not $1.39. New pump.fun coins cost 1.25% a side, 2.10% inside a wallet app, not the model's 1%. Network fees are set on the safe side.
 **Too kind for small Kraken coins:** the gap between buy and sell price was 1.1% to 5.2% on 7 small memes on Dec 26 about 18:25 New York (under 0.3% on most of the 32 we read); the model counts 0.2%.
+m-tests put $100 through the order books of its 34 small Kraken memes at 18:16: the middle one cost $2.14 a round trip (their reading, one look).
 
 ## Six popular rules, written down before the run (tested, $100 a trade, 0.90% a side)
 Commit 6ffa16e8 holds the rules, the results came after. Exchange-listed memes only, a list of coins that got famous, so the truth is worse. After the run two attacks got stricter (whole patterns slid
@@ -77,10 +78,10 @@ Checked in the raw answers too: every checker was asked within 7 seconds of the 
 ## Buying every brand-new coin (recorded prices, simulated $100 each; dead ones in, false pools out; births drawn by m-odds, "sold out their launch" rows from m-data's store)
 | chain, when | coins | average $ | middle $ | average could be (95%) | made money | best 5% out | answer |
 |---|---|---|---|---|---|---|---|
-| solana, bought at 1 minute, sold after 1 hour | 27 | -94.27 | -100.00 | -100 to -86 | 4% | -100.00 | loses |
-| solana, bought at 5 minutes, sold after 1 hour | 13 | -90.19 | -100.00 | -100 to -68 | 0% | -97.23 | loses |
-| solana, bought at 5 minutes, sold after 1 day | 13 | -89.66 | -100.00 | -100 to -66 | 0% | -97.10 | loses |
-| solana, bought at 5 minutes, sold after 7 days | 13 | -89.97 | -100.00 | -100 to -67 | 0% | -97.18 | loses |
+| solana, bought at 1 minute, sold after 1 hour | 34 | -92.64 | -100.00 | -100 to -86 | 3% | -98.66 | loses |
+| solana, bought at 5 minutes, sold after 1 hour | 16 | -85.96 | -100.00 | -100 to -68 | 0% | -91.50 | loses |
+| solana, bought at 5 minutes, sold after 1 day | 16 | -91.60 | -100.00 | -100 to -73 | 0% | -97.68 | loses |
+| solana, bought at 5 minutes, sold after 7 days | 16 | -91.85 | -100.00 | -100 to -74 | 0% | -97.74 | loses |
 | base, bought at 1 minute, sold after 1 hour | 242 | -59.25 | -100.00 | -84 to -24 | 7% | -91.16 | loses |
 | base, bought at 5 minutes, sold after 1 hour | 228 | -75.70 | -100.00 | -87 to -61 | 7% | -89.10 | loses |
 | base, bought at 5 minutes, sold after 1 day | 228 | -87.68 | -100.00 | -96 to -77 | 3% | -97.47 | loses |
@@ -102,8 +103,8 @@ Checked in the raw answers too: every checker was asked within 7 seconds of the 
 - **What we found on the chain:** 76 programs behind 208 coins. Two programs make up 95 of the first 210 coins. We opened 6 paying pools of each, spread over the month (recorded).
   First program: 57 to 59 trades in the first hour in every pool, 34 or 35 wallets, and **33 of those wallets are in all 6 pools**. 26 of its 27 coins "pay" about $300. Second program: up to 50 wallets a pool, and in 4 of the 6 pools
   nearly every wallet (23 of 23, 40 of 50, 50 of 50, 50 of 50) was already in another pool we opened. All 12 pools were worth $0 a day later.
-  That looks like one operator per program buying and selling with his own wallets. Real people are at most a handful. What happens when a stranger with $100 sells there, no price record can say.
-- With copies counted as one story, the 1-in-20 bad case is -$1. Without the scripted coins: the other 114 make +11.08 on average, middle -100.00.
+  That looks like one operator per program buying and selling with his own wallets. In the first program at most 3 of about 35 wallets a pool could be strangers. What happens when a stranger with $100 sells there, no price record can say.
+- With copies counted as one story, the 1-in-20 bad case is -$1. Without these two programs: the other 114 make +11.08 on average, middle -100.00.
 - The two programs were found after seeing the result, and 12 pools were opened: strong reason for doubt, not a proof about every coin. **Not a tip.** After one day the average is a loss everywhere.
 
 ## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)
@@ -124,5 +125,5 @@ Checked in the raw answers too: every checker was asked within 7 seconds of the 
 | Breakout, stop and target | 808 | -1.02 | -16.69 | -2.54 | 22.6% | loses after costs (12 of 15) |
 | Breakout, trailing stop | 440 | +4.19 | -16.08 | -9.61 | 11.4% | best 5% out, could be luck, weeks reshuffled |
 
-No rule can be told from luck after 21 tries (against buying the same coins on random days), and none survives its weeks being reshuffled or its best 5% taken out. Our averages match theirs to the cent. Results on small Kraken coins are too kind: the gap between buy and sell price there was $1 to $5 per $100, the model counts $0.20.
+No rule can be told from luck after 21 tries (against buying the same coins on random days), and none survives its weeks being reshuffled or its best 5% taken out. Our averages match theirs to the cent. Results on small Kraken coins are too kind: m-tests read a middle cost of $2.14 per $100 round trip from 34 order books tonight, the model counts $0.20. Trades are the corrected ones of 18:35 (coin M sold at its last Kraken price, Saber out).
 Their engine was read line by line: it decides on closed bars and fills at the next open, no look-ahead found. The trades hold up (every price lies inside its bar); the edge does not.

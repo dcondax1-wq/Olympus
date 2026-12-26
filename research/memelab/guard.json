@@ -294,7 +294,7 @@
    {
     "const": "LISTED_SLIP",
     "now": 0.001,
-    "found": "recorded on Kraken, Dec 26 about 18:25 New York, gap between best buy and best sell price on 32 meme coins: under 0.3% on most, 1.1% to 5.2% on 7 small ones (PNUT, FWOG, BODEN, SAMO, PONKE, VINE, GOAT), no real market in SUNDOG",
+    "found": "recorded on Kraken, Dec 26 about 18:25 New York, gap between best buy and best sell price on 32 meme coins: under 0.3% on most, 1.1% to 5.2% on 7 small ones (PNUT, FWOG, BODEN, SAMO, PONKE, VINE, GOAT), no real market in SUNDOG. Lane m-tests put $100 through 34 small coins' order books at 18:16: $2.14 a round trip for the middle one",
     "verdict": "fair for the big ones, too kind for small Kraken coins",
     "use": "keep, and say that results on small Kraken coins are too kind",
     "effect": "small ones: $1 to $5 a round trip on $100 instead of $0.20"
@@ -966,76 +966,76 @@
  "new_coins": [
   {
    "chain": "solana",
-   "births": 228,
+   "births": 289,
    "pools": "all",
    "say": "bought at 1 minute, sold after 1 hour",
-   "n": 27,
-   "moments": 9,
+   "n": 34,
+   "moments": 11,
    "unknown": 0,
-   "unknown_as_dead": -94.27,
+   "unknown_as_dead": -92.64,
    "fake": 0,
-   "avg": -94.27,
+   "avg": -92.64,
    "median": -100.0,
    "range95": [
     -100.0,
     -85.92
    ],
-   "made_money": 0.037,
+   "made_money": 0.029,
    "verdict": "killed"
   },
   {
    "chain": "solana",
-   "births": 228,
+   "births": 289,
    "pools": "all",
    "say": "bought at 5 minutes, sold after 1 hour",
-   "n": 13,
-   "moments": 7,
+   "n": 16,
+   "moments": 8,
    "unknown": 0,
-   "unknown_as_dead": -90.19,
+   "unknown_as_dead": -85.96,
    "fake": 0,
-   "avg": -90.19,
+   "avg": -85.96,
    "median": -100.0,
    "range95": [
     -100.0,
-    -68.12
+    -68.02
    ],
    "made_money": 0.0,
    "verdict": "killed"
   },
   {
    "chain": "solana",
-   "births": 228,
+   "births": 289,
    "pools": "all",
    "say": "bought at 5 minutes, sold after 1 day",
-   "n": 13,
-   "moments": 7,
+   "n": 16,
+   "moments": 8,
    "unknown": 0,
-   "unknown_as_dead": -89.66,
+   "unknown_as_dead": -91.6,
    "fake": 0,
-   "avg": -89.66,
+   "avg": -91.6,
    "median": -100.0,
    "range95": [
     -100.0,
-    -66.39
+    -73.11
    ],
    "made_money": 0.0,
    "verdict": "killed"
   },
   {
    "chain": "solana",
-   "births": 228,
+   "births": 289,
    "pools": "all",
    "say": "bought at 5 minutes, sold after 7 days",
-   "n": 13,
-   "moments": 7,
+   "n": 16,
+   "moments": 8,
    "unknown": 0,
-   "unknown_as_dead": -89.97,
+   "unknown_as_dead": -91.85,
    "fake": 0,
-   "avg": -89.97,
+   "avg": -91.85,
    "median": -100.0,
    "range95": [
     -100.0,
-    -67.4
+    -73.92
    ],
    "made_money": 0.0,
    "verdict": "killed"

@@ -20,25 +20,25 @@
   },
   {
    "file": "live.jsonl",
-   "lines": 33,
+   "lines": 61,
    "first": 1798326298,
-   "last": 1798326719,
+   "last": 1798327909,
    "events": {
     "start": 1,
-    "slot": 2,
+    "slot": 4,
     "signal": 2,
-    "decide": 13,
-    "miss": 11,
-    "buy": 2,
-    "mark": 2
+    "decide": 25,
+    "miss": 21,
+    "buy": 4,
+    "mark": 4
    },
    "wrong": [],
-   "saved_versions": 2,
+   "saved_versions": 3,
    "rewritten": 0,
    "sold": 0,
    "dead": 0,
    "net": 0,
-   "still_open": 2,
+   "still_open": 4,
    "verdict": "holds"
   }
  ]

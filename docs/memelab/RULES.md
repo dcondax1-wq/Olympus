@@ -26,7 +26,7 @@ Paper only. Not tax advice. Read Dec 26, 2026. Every source with its date: `meme
 | Coinbase Advanced, smallest US account | $98.01 | $90.45 | $66.92 | 2.0% |
 
 20 round trips leave about $38 of $100 **in a $10,000 pool**, about $67 to $70 on Coinbase or Kraken (about $2 a round trip), and about $26 on a brand-new pump.fun coin bought in a wallet app ($10,000 pool).
-**On thin exchange coins it is worse:** the gap between the buy and the sell price costs extra. Recorded on Kraken, Dec 26 about 18:25 New York: under $0.30 per $100 on most of 32 meme coins, but $1.10 to $5.20 on 7 small ones (and one with no real market at all). The table counts $0.20.
+**On thin exchange coins it is worse:** the gap between the buy and the sell price costs extra. Recorded on Kraken, Dec 26 about 18:25 New York: under $0.30 per $100 on most of 32 meme coins, but $1.10 to $5.20 on 7 small ones (and one with no real market at all). m-tests put $100 through 34 small coins' order books: $2.14 a round trip for the middle one. The table counts $0.20.
  Trading less is the only sure saving.
 
 ## 3. The max-loss plan
