@@ -14,6 +14,11 @@
    "p": "tools/wave_privacy.py"
   },
   {
+   "t": "The first-30-minutes page: the build's email mask would have overwritten parts of its packed day lines (they looked like emails); repacked without the @ sign, same numbers",
+   "k": "fix",
+   "p": "tools/hubs/opening_build.py"
+  },
+  {
    "t": "The agency site could not be exported to its own address (its safety check refused it): 11 demo pictures pointed outside the site; they now travel with it",
    "k": "fix",
    "p": "tools/agency_site.py"
@@ -42,7 +47,7 @@
  "wire": [
   "Before pushing the landing: git fetch the wave branches to refs/remotes/w/*, then python -X utf8 tools/wave_privacy.py 'w/*' (about 1 minute)",
   "tests/run_area.py: add w26_v-private to the privacy area",
-  "This branch holds a-all and q-privacy merged: q-privacy's version was kept where both fixed the same thing"
+  "This branch holds a-all, d-all and q-privacy merged: q-privacy's version was kept where both fixed the same thing"
  ],
  "left": [
   "The owner's first name could not be checked: this copy of the repo does not hold his old commits. On the PC: python -X utf8 -m tests.test_privacy_sweep",

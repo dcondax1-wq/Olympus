@@ -49,4 +49,10 @@ for f in ("test_factory2.py", "test_web_showcase.py", "test_w26_a-sales.py", "te
 # d.
 a = rd("tools", "web_public", "agency", "leads", "audit.js")
 ck("d. the audit page does not claim to be private on a public site", "Private: for you only" not in a)
+# e. packed chart data must survive the build's email mask (7 of 1,290 mornings would have been overwritten)
+sys.path.insert(0, ROOT)
+from tools import site_privacy as SP  # noqa: E402
+for f in ("opening.json",):
+    t = rd("tools", "web_public", "nq", "hubs", f)
+    ck(f"e. {f}: the build leaves every packed path alone", bool(t) and SP.mask_emails(t) == t)
 print(f"{len(fails)} failed" if fails else "all passed"); sys.exit(bool(fails))

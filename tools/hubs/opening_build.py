@@ -31,7 +31,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "opening.json")
 KINDS = ["up", "down", "turnup", "turndown", "none"]
-ABC = "".join(chr(c) for c in range(35, 127) if c not in (92, 60))      # 90 safe characters
+ABC = "".join(chr(c) for c in range(35, 127) if c not in (92, 60)).replace("@", "!")      # 90 safe characters; no @: the site build masks anything shaped like an email
 LIM = 8.0                                                             # paths are held at 8 opening ranges either way
 AT = [-1, 0, 1, 2, 3, 4, 5] + list(range(8, 78, 3))                    # bar closes a path is read at (-1 = the open)
 
