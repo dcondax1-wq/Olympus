@@ -222,13 +222,15 @@ const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (cons
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
+/* a rolling number writes into its one text node: a new node per frame made the phone restyle the whole page (the theme's :has() rules) */
+const put = (el, s) => { const c = el.firstChild; if (c && c.nodeType === 3 && !c.nextSibling) c.data = s; else el.textContent = s; };
 /** a number that rolls up to its value (once per element and value; reduced motion: at once) */
 export function roll(el, to, fmt, ms) {
   const n = num(to); if (n === null) { el.textContent = fmt(to); return; }
   const from = num(el.dataset.v) ?? 0; el.dataset.v = String(n);
   if (reduced() || from === n || typeof requestAnimationFrame !== 'function') { el.textContent = fmt(n); return; }
   const t0 = performance.now(), d = ms || 900;
-  const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (n - from) * e); if (k < 1) requestAnimationFrame(step); };
+  const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); put(el, fmt(from + (n - from) * e)); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
