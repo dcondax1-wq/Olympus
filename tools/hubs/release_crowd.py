@@ -173,14 +173,16 @@ def refresh() -> dict:
             if r and m and (m not in have or r["n"] > have[m]["n"]):
                 have[m] = r
         out[kind] = dict(sorted(have.items()))
-    out["next"] = {}
+    was, out["next"] = out.get("next") or {}, {}
     for kind in SERIES:
         try:
             q = coming(kind, time.strftime("%Y-%m-%d", time.gmtime()))
             if q:
                 out["next"][kind] = q
         except (Busy, OSError, ValueError) as e:
-            print("no forecast for the next %s report:" % kind, e)
+            print("no new forecast for the next %s report, the last one stays:" % kind, e)
+            if was.get(kind):                                                 # release_build drops it once its day has passed
+                out["next"][kind] = was[kind]
     M.save(OUT, out)
     return out
 

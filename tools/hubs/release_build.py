@@ -210,6 +210,11 @@ def main(argv=None) -> int:
             fed = [r for r in M.parse_fed(M.fetch(M.FED).decode("utf-8", "ignore")) if r[0] >= "2020"] or fed
         except Exception as e:  # noqa: BLE001  (the last good table stays)
             print("the Fed's page failed, the last good rates stay:", e)
+        try:                                                                   # what the crowd expected: nothing else runs this at night
+            from tools.hubs import release_crowd
+            release_crowd.refresh()
+        except Exception as e:  # noqa: BLE001  (the last good crowd file stays)
+            print("the crowd's numbers failed, the last good ones stay:", e)
     if not fed:
         print("no Fed rate table on file"); return 1
     days, bars, bls = M.release_days(), M.read_bars("NQ", 500, 959), M.bls()

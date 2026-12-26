@@ -30,8 +30,8 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PAS
 const ET = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h + 5, mi) / 1000;      // December: New York = UTC-5
 const MON10 = ET(2026, 12, 21, 10, 0), SUN14 = ET(2026, 12, 20, 14, 0), SAT14 = ET(2026, 12, 19, 14, 0), TUE11 = ET(2026, 12, 22, 11, 0), TUE1630 = ET(2026, 12, 22, 16, 30);
 const OFF = ['2026-12-16', '2026-12-18', '2026-12-19', '2026-12-20'];        // pc_off.json's planned days (the site's copy on 12-20)
-const NT3 = [['6016', 'mffu50k_eval', 'F'], ['6019', 'b25k_2', 'F'], ['6018', 'atlas', 'F']];
-const NT5 = [...NT3, ['6020', 'rapid', 'F'], ['6021', 'rapid2', 'F']];
+const NT3 = [['7316', 'mffu50k_eval', 'F'], ['7350', 'b25k_2', 'F'], ['7338', 'atlas', 'F']];
+const NT5 = [...NT3, ['7361', 'rapid', 'F'], ['6021', 'rapid2', 'F']];
 const addD = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const k7 = (lfs, on) => Object.entries(lfs).map(([id, lf]) => ({ id, nm: { mffu50k_eval: 'Zlarior 50K', b25k_2: 'Zlarior 25K #2', atlas: 'ATLAS 25K funded', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2' }[id],
   lf, base: 'fill', dl: addD(lf, 6), hard: addD(lf, 7), act: addD(lf, 6), on: on && id in on ? on[id] : true }));
