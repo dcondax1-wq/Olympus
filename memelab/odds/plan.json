@@ -1,0 +1,86 @@
+{
+ "written": "2026-12-26 17:19 New York",
+ "question": "If I buy a brand new coin minutes after it is born, what is my money worth 1 hour, 1 day and 7 days later?",
+ "seed": 122626,
+ "how_coins_are_chosen": "From the chain's own creation log, never from a price site. We draw random moments in the past, take every coin created then (or a random part of them), and only afterwards look at what became of each. A coin that died the same minute is as likely to be in the sample as one that went up 100 times.",
+ "cohorts": {
+  "pump": {
+   "chain": "solana",
+   "what": "coins created on the biggest launch site on Solana, paid in SOL",
+   "moments": 24,
+   "coins_per_moment": 25,
+   "days_ago": [
+    9,
+    38
+   ],
+   "stretch": 100
+  },
+  "base": {
+   "chain": "base",
+   "what": "coins whose first Uniswap (v2, v3 or v4) pool opened on Base, paid in ETH, USDC, VIRTUAL or ZORA; the coin's contract did not exist a day earlier",
+   "moments": 40,
+   "minutes_per_moment": 30,
+   "days_ago": [
+    8.6,
+    28
+   ],
+   "coins_per_moment": 60
+  },
+  "ethereum": {
+   "chain": "ethereum",
+   "what": "coins whose first Uniswap (v2, v3 or v4) pool opened on Ethereum, paid in ETH, USDC or USDT; the coin's contract did not exist a day earlier",
+   "moments": 30,
+   "minutes_per_moment": 60,
+   "days_ago": [
+    8.6,
+    38
+   ],
+   "coins_per_moment": 40
+  },
+  "ethereum2": {
+   "chain": "ethereum",
+   "what": "coins whose first Uniswap (v2, v3 or v4) pool opened on Ethereum, paid in ETH, USDC or USDT; the coin's contract did not exist a day earlier",
+   "moments": 60,
+   "minutes_per_moment": 60,
+   "days_ago": [
+    8.6,
+    38
+   ],
+   "coins_per_moment": 40,
+   "seed": 987001
+  }
+ },
+ "looks_after_birth_s": [
+  60,
+  300,
+  3900,
+  7500,
+  90300,
+  176700,
+  608700,
+  695100
+ ],
+ "buy_at_s": [
+  60,
+  300
+ ],
+ "horizons_s": [
+  3600,
+  86400,
+  604800
+ ],
+ "states": "up / down (0 to -90%) / down90 (-90% or worse) / dead (gone, or under $100 of money in the whole pool) / unknown (could not look). From memelab.loader.outcome.",
+ "not_buyable": "Coins with under $100 in the pool at the buy moment are counted and shown, then left out of the odds: nobody could have bought them, or nobody else was there.",
+ "money": "memelab.costs.pool_round_trip at $25, $100, $500 with the pool's own fee when the chain says it. Median, mean, mean without the best coin, mean without the best 5%.",
+ "range": "95%: the wider of Wilson (each coin counted once) and a bootstrap that redraws whole moments, because coins born together die together.",
+ "splits": "money in the pool at the buy, trades in the first 5 minutes, age at the buy (5 minutes, 1 hour, 1 day, 7 days), chain, pool type. All shown, none picked. A split with fewer than 30 coins is shown as too few.",
+ "pass_mark": "Buying new coins blind has honest money in it only if, at $100, the mean without the best 5% AND the median are above $100 at some horizon, in both the older and the newer half of the moments.",
+ "changed_before_the_run": "17:21: test pulls on other seeds (22 coins, thrown away) showed that most coins are already empty after 5 minutes and that the free Base node only answers for the last 30 days. So: a second buy moment at 1 minute was added, Base goes back 28 days and takes 60 coins a moment, and coins paid for in some other coin are shown as unknown. 17:32: Ethereum added (a free node with full history was found) before any of its coins was read. BNB chain: no free node gives old records, so it stays not known.",
+ "second_sample": {
+  "written": "2026-12-26, after the first Ethereum sample was read and before one coin of this one was drawn",
+  "why": "In the first Ethereum sample the average $100 was worth more than $100 after 1 hour, while the median was below it. That is the only plus in the whole study, so it gets a fresh test.",
+  "only_question": "Bought at 1 minute or 5 minutes old and sold 1 hour later on Ethereum: is the average really above $100?",
+  "holds_only_if": "in this new sample alone, at $100, the average is above $100 with the low end of its 95% range (redrawn by moment) above $100 too, AND the average without the best 5% is above $100. Anything else = not proven.",
+  "reported": "whichever way it falls, all pools and v2/v3 only (there the money in the pool is read, not estimated)"
+ }
+}
