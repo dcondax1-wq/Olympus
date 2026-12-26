@@ -87,20 +87,31 @@
    "t": "The old day briefing said \"Letting the bots work is the plan\" while trading is off; removed",
    "k": "fix",
    "p": "tools/web_public/jarvis/jbrief.js"
+  },
+  {
+   "t": "In the merged JARVIS screen he stayed silent because the screen asked before his parts were loaded; the two-line fix is written out under wire and works on the phone screen",
+   "k": "found",
+   "p": "tools/web_public/renaissance/jarvis-home.js"
+  },
+  {
+   "t": "In light mode the JARVIS room keeps its dark background but the bottom bar turns light grey with pale words that are hard to read (lane j-room's page)",
+   "k": "found",
+   "p": "tools/web_public/renaissance/more.html"
   }
  ],
  "wire": [
   "tools/web_public/jarvis/agent.js, PACK_FILES: after  eyes: ['./eyes.js', 'createEyesPack']  add  , watch: ['./watch.js', 'createWatchPack']",
   "tools/web_public/jarvis/chain.js, order(), the line just before  text = said(text);  add:  try { const Wt = packs.find((p) => p.id === 'watch'); if (Wt && Wt.match(text)) { const r = await within(Wt.ask(text), 9000); if (r && r.text) return norm(r, 'watch'); } } catch (_) { /* the order below answers */ }",
   "tools/web_public/jarvis/chain.js, makePacks(), last line: before  return out;  add  J.watch = out.find((p) => p.id === 'watch') || null;",
-  "tools/web_public/renaissance/jarvis-home.js: change  let W = null, N = null,  to  let SAY = null, W = null, N = null,",
-  "tools/web_public/renaissance/jarvis-home.js, read(): after  at = Date.now();  add  if (J.watch && !SAY) { SAY = await J.watch.speak().catch(() => null); J.watch.visit(); }",
-  "tools/web_public/renaissance/jarvis-home.js, draw(): after the try line with headOf / questionsOf add  if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: SAY.label }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }",
+  "DONE already, thank you: agent.js PACK_FILES, chain.js makePacks and the SAY lines of jarvis-home.js",
+  "NEEDED FIX in tools/web_public/renaissance/jarvis-home.js (JARVIS never speaks first in the merged page: J.ready does not wait for the packs, so J.watch is still empty on the first read). In read() replace   if (J.watch && !SAY) { SAY = await J.watch.speak().catch(() => null); J.watch.visit(); }   with   if (SAY && SAY.day !== W.today) SAY = null; if (!SAY) hearWatch(J);",
+  "same file, just before  function read(force) {  add:  let hearing = false; async function hearWatch(J) { if (hearing) return; hearing = true; try { for (let i = 0; i < 40 && !J.watch; i++) await new Promise((r) => setTimeout(r, 250)); if (J.watch && !SAY) { const x = await J.watch.speak(); J.watch.visit(); if (x) { SAY = { ...x, day: W && W.today }; draw(); } } } catch (e) { /* the plain line stays */ } hearing = false; }",
+  "at landing run  python tools/bump_versions.py --apply --base origin/pc : jarvis-brief.js 4 to 5, jarvis-home.js 4 to 5 and the jarvis/sw.js cache go up (not pushed here, not my files)",
   "optional, a \"Not now\" on that line:  window.JARVIS_SMART.watch.hush(SAY.key); SAY = null; draw();",
   "jarvis/sw.js (the lead): add  './watch.js'  to the JARVIS offline list beside './act.js'"
  ],
  "left": [
-  "He is heard only after the captain adds the lines under wire (tried here on a copy: works on the phone screen)",
+  "He speaks first on the JARVIS screen only after the jarvis-home.js fix under wire is in (tried on the merged copy: works)",
   "The $ in a next move come from his own files; a task without a price gets a plain reason, not a made-up number"
  ]
 }
