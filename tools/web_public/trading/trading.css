@@ -221,3 +221,7 @@ main#app .ag-card .note { font-size: 0.9375rem; }
   #acctStrip:has(> .dk-acct:nth-child(5):last-child) > .dk-acct { grid-column: span 2; }
   #acctStrip:has(> .dk-acct:nth-child(5):last-child) > .dk-acct:nth-child(n+4) { grid-column: span 3; }
 }
+/* 12-26: the colour key stands still and clear of its word; the band card's small print at 13 px */
+.dk-legend .dk-dot.live::after { display: none; }
+.hb-w, .hb-ref, .hb-why, .hb-sc { font-size: 13px; }
+.hb-ref { opacity: .75; } .hb-sc { opacity: .8; }
