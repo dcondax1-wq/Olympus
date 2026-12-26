@@ -146,7 +146,7 @@
     $('mName').textContent = 'MFFU center'; $('mSub').textContent = F.n + ' account' + (F.n === 1 ? '' : 's') + ' · ' + F.evals + ' eval' + (F.evals === 1 ? '' : 's') + ' · ' + F.funded + ' sim funded';
     const s0 = card(A, 'gauges'), mv = ctx.accounts.length ? G.mayMove('mffu') : false;
     if (ctx.accounts.length) {
-      const L = G.lead(ctx.accounts, ctx.now), ld = el('div', 'ag-lead'); ld.appendChild(el('b', '', L.t)); if (L.s) ld.appendChild(el('span', '', L.s)); s0.appendChild(ld);
+      const L = G.lead(ctx.accounts, ctx.now, S.goals), ld = el('div', 'ag-lead'); ld.appendChild(el('b', '', L.t)); if (L.s) ld.appendChild(el('span', '', L.s)); s0.appendChild(ld);
       const gl = el('div', 'ag-list');
       ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
       s0.appendChild(gl); s0.appendChild(el('p', 'ag-src', G.source(ctx.accounts, ctx.feed)));
@@ -325,8 +325,8 @@
   }
   async function run() {
     try {
-      const raw = await U.load(['trades', 'money', 'news', 'review', 'board']);
-      S.ctx = H.context(raw, Date.now() / 1000);
+      const raw = await U.load(['trades', 'money', 'news', 'review', 'board', 'goals']);
+      S.ctx = H.context(raw, Date.now() / 1000); S.goals = raw.goals;
       U.fresh(S.ctx.feed);
       show(S.key);
     } catch (e) { const A = U.clear($('colA')); A.appendChild(el('p', 'empty2', 'Could not draw this page: ' + String(e && e.message || e).slice(0, 120))); }

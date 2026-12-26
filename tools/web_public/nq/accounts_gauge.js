@@ -3,7 +3,7 @@
 // the way to go. Input = an account of ../renaissance/hqcore.js accounts() (the PC's post, or its last real report when the bot is stopped);
 // nothing is guessed: a missing number is a dash and the tube stays empty. Classic script: window.ACCT_GAUGE (+ CommonJS for node tests).
 //   view(a, now)  -> {name, stage, bal, room, toGo, goalWord, p, p0, ticks, low, last, days, clock, tone}   pure
-//   card(a, now, {href, onOpen, tag, static}) -> element     lead(accounts, now) -> one line     source(ctx) -> where the numbers come from
+//   card(a, now, {href, onOpen, tag, static}) -> element     lead(accounts, now, goals) -> one line     source(ctx) -> where the numbers come from
 // Text only through textContent. No storage, no network. Motion: the bead glides once from the start line to today (once.js), transform only.
 (function (root) {
   'use strict';
@@ -71,10 +71,23 @@
     if (moved[page]) return false; moved[page] = 1;
     const O = root.OlyOnce; return !O || (!O.instant && O.first('gauge:' + page));
   }
+  /** 12-26: the bot is off, so the last report stands still while the days run out: the plan's own dates (../business/goals.json week[].k7) say who needs a
+   *  trade, by when, and 'only if' the trades before were missed. The same rules as renaissance/ren-live.js k7Card. A report that shows newer trades wins. */
+  function plan(accounts, now, goals, first) {
+    if (!(accounts || []).some((a) => a.balance && a.balance.src === 'last PC report')) return null;
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(now * 1000)), get = (k) => +p.find((x) => x.type === k).value, min = (get('hour') % 24) * 60 + get('minute');
+    const today = H.etDate(now), W = ((goals && goals.week) || []).filter((w) => w && w.k7 && Array.isArray(w.k7.names) && w.k7.names.length && w.date >= today && w.status !== 'done').sort((a, b) => a.date.localeCompare(b.date));
+    const open = W.filter((w) => (w.k7.act ? H.diffDays(w.date, today) <= 1 && !(w.date === today && min >= 948) : w.date >= first)), w = open.find((x) => x.k7.act || first <= x.date); if (!w) return null;
+    const k = w.k7, n = k.names.length, gap = H.diffDays(w.date, today), nx = k.act ? W.find((x) => !x.k7.act && x.date > w.date) : null, many = n + ' account' + (n === 1 ? '' : 's');
+    if (!gap && min >= 948) return { t: 'Check ' + many + ' in the MFFU app', s: (k.if ? 'If ' + k.if + ', today' : 'Today') + ' was the last day to trade. No trade is reported.', days: gap };
+    return { t: many + (k.if ? ' may need' : n === 1 ? ' needs' : ' need') + ' a trade ' + (gap === 0 ? 'today' : gap === 1 ? 'tomorrow' : 'by ' + WD(w.date)),
+      s: (k.if ? 'Only if ' + k.if + '. ' : n <= 3 ? k.names.join(' and ') + '. ' : '') + (k.before ? 'Bot on before ' + k.before + '.' : 'Needs the bot on.') + (nx ? ' Last day: ' + WD(nx.date) + '.' : ''), days: gap };
+  }
   /** the one line above the gauges: which clocks run out first */
-  function lead(accounts, now) {
+  function lead(accounts, now, goals) {
     const L = (accounts || []).map((a) => view(a, now)).filter((v) => v.last); if (!L.length) return { t: 'Last days not reported yet', s: '' };
-    const d = L.reduce((m, v) => (v.last < m ? v.last : m), L[0].last), W = L.filter((v) => v.last === d), n = W[0].days;
+    const d = L.reduce((m, v) => (v.last < m ? v.last : m), L[0].last), P = plan(accounts, now, goals, d); if (P) return P;
+    const W = L.filter((v) => v.last === d), n = W[0].days;
     return { t: (W.length === 1 ? W[0].name + ' needs a trade by ' : W.length + ' accounts need a trade by ') + WD(d), s: (W.length === 1 ? '' : W.map((v) => v.name).join(' and ') + ' · ') + inDays(n), days: n };
   }
   /** where the numbers come from, in one line */

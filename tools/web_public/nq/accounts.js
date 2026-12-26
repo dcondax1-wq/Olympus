@@ -9,7 +9,7 @@ import * as A from './acctcore.js?v=13';
 import { model as payModel } from './payready.js?v=10';
 
 const $ = (id) => document.getElementById(id);
-const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set(), all: new Set(), board: null, review: null };
+const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set(), all: new Set(), board: null, review: null, goals: null };
 const AT = (() => { try { const v = new URLSearchParams(location.search).get('at'); const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t / 1000 : null; } catch (_) { return null; } })();
 const T0 = Date.now() / 1000;
 const nowS = () => (AT ? AT + (Date.now() / 1000 - T0) : Date.now() / 1000);
@@ -284,7 +284,7 @@ function render() {
   M.mv = !!(M.hq && GA() && M.hq.accounts.length && GA().mayMove('accounts'));
   M.cards.forEach((card, i) => box.appendChild(drawCard(card, M, i)));
   const ld = $('lead'), gs = $('gsrc');
-  if (ld) { ld.textContent = ''; if (M.hq && GA() && M.hq.accounts.length) { const w = GA().lead(M.hq.accounts, M.hq.now); ld.append(el('b', null, w.t)); if (w.s) ld.append(el('span', null, w.s)); gs.textContent = GA().source(M.hq.accounts, M.hq.feed); } }
+  if (ld) { ld.textContent = ''; if (M.hq && GA() && M.hq.accounts.length) { const w = GA().lead(M.hq.accounts, M.hq.now, S.goals); ld.append(el('b', null, w.t)); if (w.s) ld.append(el('span', null, w.s)); gs.textContent = GA().source(M.hq.accounts, M.hq.feed); } }
   if (!S.counted && T.n) { S.counted = true; countUp(box); }
   drawBiz(M.biz);
   const en = $('estNote'); if (en) en.textContent = M.hold ? `Made before the pause. Their dates are on hold until ${M.hold}.` : 'Payout replays, the next buy, 12 months. Not a promise.';
@@ -344,9 +344,9 @@ function feedOn() {
 }
 
 async function load(first) {
-  const [home, biz, payday, fc, plan, board, review] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
-    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review]);
-  S.board = board || S.board; S.review = review || S.review;
+  const [home, biz, payday, fc, plan, board, review, goals] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
+    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review, getJSON('../business/goals.json')]);
+  S.board = board || S.board; S.review = review || S.review; S.goals = goals || S.goals;
   S.home = home; S.biz = biz; S.payday = payday; S.forecast = fc || S.forecast; S.plan = plan || S.plan;
   if (first || !S.roi) S.roi = (await getJSON('./roi.json')) || S.roi;
   if (first) render();                 // the plan rows at once; the PC's numbers a moment later
