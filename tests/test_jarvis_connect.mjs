@@ -178,18 +178,29 @@ const IX = J('nq/hubs/index.json');
 r = keep(await R.ask('data hubs status'));
 ok(r.text.includes(`${IX.hubs.length} Market Brain hubs`) && /^Data hubs nightly run/.test(r.from), 'hubs: the nightly run and its hubs', r.text);
 
-const PL = J('business/plan.json'), H2 = PL.rows.H2, Z = H2.accounts.Z50;
-r = keep(await R.ask('pass chances'));
+/* 12-26: while trading is on hold the plan (made with both bots trading) is not quoted at all: what is left, the goals file's odds, the ATLAS-only month */
+const PL = J('business/plan.json'), H2 = PL.rows.H2, Z = H2.accounts.Z50, HELD = Date.parse('2026-12-26T18:00:00Z');
+const planAs = (o) => async (p) => (p === 'business/plan.json' ? { ...(await disk(p)), ...o } : p === 'business/goals.json' ? { ...(await disk(p)), hold: o.hold } : disk(p));
+const RH = createConnect({ getJSON: planAs({ date: '2026-12-18', hold: { until: '2027-01-05' } }), storage: mkStore(), now: () => HELD, model: async () => null, botName: 'Zlarior' }), AO = J('business/atlas_only.json').rows;
+for (const q of ['pass chances', "what's the money plan", 'how much this month', 'next payout in the plan']) {
+  r = keep(await RH.ask(q));
+  ok(/^Trading is paused until Tue Jan 5/.test(r.text) && !r.text.includes('$' + fmt(Math.round(H2.fleet.four.cash_m), 0)) && !/simulated runs|likely ~|First payout ~/.test(r.text), `plan on hold: "${q}" quotes no old date or $`, r.text);
+}
+r = keep(await RH.ask("what's the money plan"));
+ok(r.text.includes(`$${fmt(AO.H2.usd_month, 0)} a month on average`) && r.text.includes(`nearer $${fmt(Math.round(AO.H2.p50_6m / 6), 0)}`), 'plan on hold: the ATLAS-only month, average and typical', r.text);
+/* the hold is over and a newer plan exists: it is quoted again by itself */
+const NOWP = Date.parse('2027-01-07T15:00:00Z'), newPlan = planAs({ date: '2027-01-06', hold: undefined }), RP = createConnect({ getJSON: newPlan, storage: mkStore(), now: () => NOWP, model: async () => null, botName: 'Zlarior' });
+r = keep(await RP.ask('pass chances'));
 ok(r.text.includes(`${PL.names.Z50} ${fmt(Z.eval.p60, 0)}%`) && /simulated runs/.test(r.text) && /not a promise/.test(r.text) && /^Money plan/.test(r.from), 'plan: pass chances from plan.json (an estimate, said so)', r.text);
-r = keep(await R.ask("what's the money plan"));
+r = keep(await RP.ask("what's the money plan"));
 ok(r.text.includes('$' + fmt(Math.round(H2.fleet.four.cash_m), 0)) && r.text.includes('$' + fmt(Math.round(H2.fleet.four.net_m), 0)), 'plan: $ a month (and after the tax pot)', r.text);
-const mrow = H2.fleet.four.months.find((x) => x.month === TODAY.slice(0, 7));
-r = keep(await R.ask('how much this month'));
+const mrow = H2.fleet.four.months.find((x) => x.month === etYmd(NOWP).slice(0, 7));
+r = keep(await RP.ask('how much this month'));
 ok(mrow ? r.text.includes('$' + fmt(Math.round(mrow.cash_mean), 0)) && /how much did I make this month/.test(r.text) : /no row for this month/.test(r.text), 'plan: this month\'s row + where the real P&L is', r.text);
-r = keep(await R.ask('next payout in the plan'));
+r = keep(await RP.ask('next payout in the plan'));
 const firstK = ['A25', 'N25', 'Z50', 'R25'].filter((k) => H2.accounts[k] && H2.accounts[k].first_pay).sort((a, b) => H2.accounts[a].first_pay.localeCompare(H2.accounts[b].first_pay))[0];
 ok(firstK && r.text.includes('$' + fmt(Math.round(H2.accounts[firstK].first_pay_usd), 0)) && r.text.includes(PL.names[firstK]), 'plan: the first payout with its $ and account', r.text);
-const RREF = createConnect({ getJSON: disk, storage: mkStore({ 'plan.mkt': 'REF' }), now: () => NOW, model: async () => null });
+const RREF = createConnect({ getJSON: newPlan, storage: mkStore({ 'plan.mkt': 'REF' }), now: () => NOWP, model: async () => null });
 r = keep(await RREF.ask('pass chances'));
 ok(/2021-25-like market \(bad\)/.test(r.text) && r.text.includes(`${PL.names.Z50} ${fmt(PL.rows.REF.accounts.Z50.eval.p60, 0)}%`), 'plan: the market the owner picked on the Money plan page (plan.mkt)', r.text);
 

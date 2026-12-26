@@ -17,6 +17,8 @@
  *   await A.ask(q) -> { text, say, link: { href, label } | null, links: [{ href, label }], intent, src }
  * iPhone Safari 16: plain ES2020, no regex lookbehind. */
 
+import * as HOLD from '../olympus/hold.js?v=1';     // the one rule: no old forecast while trading is on hold
+
 const ROOT = new URL('../', import.meta.url).href;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
@@ -322,10 +324,17 @@ A.agency = async (q) => {
 A.money = async (q) => {
   const W = await live(), n = N(q), M = W ? W.m.money : null, src = obj(W && W.m.src && W.m.src.money);
   if (!M || !M.has) return none('The money file (money/truth.json) did not load, so I have no real-money numbers right now.', link('money'));
-  const proj = arr(src.projections).filter(isObj)[0];
+  const proj = arr(src.projections).filter((p) => isObj(p) && p.id === 'atlas_month' && num(p.usd) != null)[0];     // 12-26: only the row that IS a month (the first row was a 6-month total: "$2,441 a month")
   if (has(n, '\\b(drafts?|approve|waiting)\\b') || has(n, '\\bexpenses? to\\b')) return done(M.drafts.n ? `${plural(M.drafts.n, 'draft expense')} (${usd(M.drafts.total)}) wait for your OK on the Ledger.` : 'No expenses waiting for you.', link('ledger'));
   if (has(n, '\\b(sim profit|sim)\\b')) return done(`Eval and sim profit: ${usd(M.sim, true)}. It is not money until it is paid out.`, link('money'));
-  if (has(n, '\\b(make a month|per month|a month|monthly income)\\b')) return done(proj ? `${txt(proj.label, 80)}: ${usd(proj.usd)} a month (an estimate, not a promise). Real money so far: ${usd(M.paid)} paid.` : `No monthly estimate published. Real money so far: ${usd(M.paid)} paid.`, link('money'));
+  if (has(n, '\\b(make a month|per month|a month|monthly income)\\b')) {
+    const G = await getJSON('business/goals.json'), day = etDay(Date.now());
+    if (HOLD.oldForecast(proj && proj.asof, G, day)) {
+      const line = HOLD.atlasLine(await getJSON('business/atlas_only.json')), on = HOLD.onHold(G, day);
+      return done(`${on ? `Nothing right now: trading is paused until ${HOLD.dayWord(HOLD.holdEnd(G))}. ` : ''}${line || 'No newer monthly estimate published.'} Real money so far: ${usd(M.paid)} paid.`, link('money'));
+    }
+    return done(proj ? `${txt(proj.label, 80)}: ${usd(proj.usd)} a month (an estimate, not a promise). Real money so far: ${usd(M.paid)} paid.` : `No monthly estimate published. Real money so far: ${usd(M.paid)} paid.`, link('money'));
+  }
   if (has(n, '\\b(spent|spend|expenses?|costs?)\\b')) return done(`Spent ${usd(M.spent)} (eval purchases and costs)${M.drafts.n ? `, plus ${plural(M.drafts.n, 'draft')} (${usd(M.drafts.total)}) to approve` : ''}.`, link('money'), [link('ledger')]);
   if (has(n, '\\bnet\\b')) return done(`Net real money: ${usd(M.net)} (paid ${usd(M.paid)} minus spent ${usd(M.spent)}).`, link('money'));
   if (has(n, '\\b(paid|made|money|earned|summary)\\b')) return done(`Real money: paid out ${usd(M.paid)}, spent ${usd(M.spent)}, net ${usd(M.net)}. Eval and sim profit ${usd(M.sim, true)} is not money until paid out.`, link('money'), [link('ledger')]);
@@ -393,7 +402,13 @@ A.plan = async (q, o) => {
     return done(e ? `${txt(e.title, 60)}: ${md(e.date)} at ${hm12(e.time)} ET.` : `No ${k.toUpperCase()} on the bot's calendar from today on.`, L);
   }
   if (has(n, '\\b(payouts?|paid|pass|payout dates?)\\b')) {
-    const P = obj(obj(obj(await getJSON('business/payday.json')).rows).H2), acc = obj(P.accounts), a25 = obj(acc.A25), z50 = obj(acc.Z50);
+    const PD = obj(await getJSON('business/payday.json')), G = await getJSON('business/goals.json'), step = (id) => txt(obj(arr(obj(G).ladder).find((x) => isObj(x) && x.id === id)).detail, 420);
+    if (HOLD.oldForecast(PD.date, G, today)) {                      // the plan's dates were made with trading on: what is left and the goals file's own odds instead
+      const pass = has(n, '\\bpass\\b'), r25 = has(n, '\\brapid\\b'), s25 = !r25 && has(n, '\\b25 ?k\\b'), say = pass ? step(r25 ? 'r25_pass' : s25 ? 'z25_pass' : 'z50_pass') : ACC_LIT.test(n) ? step('z50_pay') : step('pay1');
+      const who = pass ? (r25 ? 'Rapid EOD 25K: ' : s25 ? 'Zlarior 25K #2: ' : 'Zlarior 50K: ') : '';
+      return done(`No ${pass ? 'pass' : 'payout'} date${HOLD.onHold(G, today) ? `: trading is paused until ${HOLD.dayWord(HOLD.holdEnd(G))}` : ' yet: the plan is older than the pause'}. ${who}${say || 'The goals file did not load.'}`, link('mffu'), [L]);
+    }
+    const P = obj(obj(PD.rows).H2), acc = obj(P.accounts), a25 = obj(acc.A25), z50 = obj(acc.Z50);
     const atl = m && m.atlas;
     if (ACC_LIT.test(n) || has(n, '\\bpass\\b')) {
       const lit = m && m.lit;

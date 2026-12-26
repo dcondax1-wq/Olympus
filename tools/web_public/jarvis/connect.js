@@ -40,13 +40,15 @@ const TTL = 60e3;          // one fetch of a file per minute at most
 const FACTS_MAX = 4800;    // facts() fits the chain's 5,000-character slot for the smart brain
 const OLD_H = 96;          // a file older than 4 days says so (a weekend + a holiday is not old)
 
+import * as HOLD from '../olympus/hold.js?v=1';     // the one rule: no old forecast while trading is on hold
+
 /* the files (paths from the site root) */
 export const FILES = {
   index: 'nq/hubs/index.json', dayplan: 'nq/hubs/dayplan.json', grade: 'nq/hubs/today_grade.json', scores: 'nq/hubs/scores.json',
   gamma: 'nq/hubs/gamma.json', liquidity: 'nq/hubs/liquidity.json', orderflow: 'nq/hubs/orderflow.json', intermarket: 'nq/hubs/intermarket.json',
   twins: 'nq/hubs/twins.json', twin_days: 'nq/hubs/twin_days.json', edge: 'nq/hubs/edge.json', news: 'nq/hubs/news.json', vol: 'nq/hubs/vol.json',
   earnings: 'nq/hubs/earnings.json', rates: 'nq/hubs/rates.json', crawler: 'nq/hubs/crawler.json', bell: 'nq/hubs/bell.json',
-  plan: 'business/plan.json', brain: 'nq/hubs/brain_summary.json',
+  plan: 'business/plan.json', goals: 'business/goals.json', atlasonly: 'business/atlas_only.json', brain: 'nq/hubs/brain_summary.json',
 };
 /* this phone's keys (read only) */
 export const KEYS = {
@@ -675,6 +677,12 @@ export function createConnect(opts) {
   A.plan = async (q, n) => {
     const P = await load('plan');
     if (!P) return missing('plan', 'the money plan', FILES.plan, ['plan', 'payouts'], 'Money plan');
+    const held = { hold: P.hold };                                     // plan.json carries the hold too (goals_build.stamp_plan)
+    if (HOLD.oldForecast(P.date, held, today())) {                     // 12-26: a plan with both bots trading is not the plan while trading is on hold
+      const G = await load('goals'), A1 = await load('atlasonly'), on = HOLD.onHold(held, today()), step = (id) => txt(obj(arr(obj(G).ladder).find((x) => isObj(x) && x.id === id)).detail, 420), line = HOLD.atlasLine(A1);
+      const rows = /\bpass\w*\b|\bchances?\b|\bodds\b|\blikely\b/.test(n) ? [['z50_pass', 'Zlarior 50K'], ['z25_pass', 'Zlarior 25K #2'], ['r25_pass', 'Rapid EOD 25K']].filter(([id]) => (/\b(zlarior|lit|50 ?k)\b/.test(n) && !/\b25 ?k\b/.test(n) ? id === 'z50_pass' : /\brapid\b/.test(n) ? id === 'r25_pass' : /\b25 ?k\b/.test(n) ? id === 'z25_pass' : true)).map(([id, nm]) => step(id) && `${nm}: ${step(id)}`).filter(Boolean) : /\bpayout\b/.test(n) ? [step('pay1')].filter(Boolean) : [line].filter(Boolean);
+      return reply('plan', `${on ? `Trading is paused until ${HOLD.dayWord(HOLD.holdEnd(held))}, so nothing comes in now and no date holds. ` : ''}The old plan (${md(P.date)}) had both bots trading: do not use it. ${rows.join(' ')}`.trim(), fromOf('The goals file and the ATLAS-only estimate', when(obj(A1).made), { verb: 'made' }), ['plan', 'payouts']);
+    }
     const saved = sget(KEYS.planMkt), mk = obj(P.rows)[saved] ? saved : obj(P.rows).H2 ? 'H2' : Object.keys(obj(P.rows))[0];
     const R2 = obj(obj(P.rows)[mk]), AC = obj(R2.accounts), F = obj(obj(R2.fleet).four), names = obj(P.names), t = today(), tax = num(P.tax) != null ? P.tax : 0.3;
     const nm = (k) => rename(txt(names[k] || k, 40)), w = when(P.date), runs = num(P.n) || 1000;
