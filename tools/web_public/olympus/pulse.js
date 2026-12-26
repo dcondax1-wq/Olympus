@@ -162,6 +162,8 @@ function head(title, app, part) {
 function tile(label, value, sub, tone) {
   const t = el('div', 'pu-tile'); t.appendChild(el('span', 'pu-tl', label)); const v = el('span', 'pu-tv' + (tone ? ' ' + tone : ''), value); t.appendChild(v); if (sub != null) t.appendChild(el('span', 'pu-ts', sub)); return t;
 }
+/** the day of the PC's last report, when the cards stand on one (the PC is off) */
+const repDay = (m) => (m.report ? new Date(m.report * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) : '');
 const label = (a) => (a ? `${a.name}${a.size && !String(a.name).includes(a.size) ? ' ' + a.size : ''}` : '');
 const toneOf = (v) => (v > 0.5 ? 'good' : v < -0.5 ? 'bad' : '');
 
@@ -172,12 +174,12 @@ export function render(root, m, parts, app) {
     const box = el('div', `pu-part pu-${part}`); box.dataset.part = part;
     if (part === 'strip') {
       const r = m.tight, p = m.pass;
-      box.append(tile('Today', m.today == null ? '-' : usdS(m.today), m.report ? 'PC is off' : 'all accounts', toneOf(m.today)),
+      box.append(tile('Today', m.today == null ? '-' : usdS(m.today), m.report ? `Report ${repDay(m)}` : 'all accounts', toneOf(m.today)),
         tile('Drawdown left', r ? usd(r.room) : '-', label(r), r && r.room / r.mll < 0.35 ? 'bad' : ''),
         tile('To pass', p ? usd(Math.max(0, p.toTarget)) : '-', p ? label(p) : 'no eval'));
     } else if (part === 'hero') {
       const h = hero(m, arg || 'room');
-      box.append(el('p', 'pu-hl', h.label), el('p', 'pu-hv ag-num' + (h.tone ? ' ' + h.tone : ''), h.value), el('p', 'pu-hs', h.sub));
+      box.append(el('p', 'pu-hl', h.label), el('p', 'pu-hv ag-num' + (h.tone ? ' ' + h.tone : ''), h.value), el('p', 'pu-hs', m.report && /^(room|pass|payout)$/.test(arg || 'room') ? `Report ${repDay(m)} · ${h.sub}` : h.sub));
     } else if (part === 'accounts') {
       box.appendChild(head('Every account', app, part));
       const ul = el('ul', 'pu-list');
@@ -214,13 +216,14 @@ export function render(root, m, parts, app) {
     } else if (part === 'money') {
       box.appendChild(head('Payouts and fees', app, part));
       const g = el('div', 'pu-grid'), x = m.pay, F = m.fees;
-      g.append(tile('Payout goal', x ? (x.p.ready ? usd(x.p.ask) : `${usd(x.p.goal.need)} to go`) : '-', x ? (x.p.ready ? `ready now · ${x.a.name}` : `Goal ${usd(x.p.goal.ask)} at ${usd(x.p.goal.at)} · earliest ${usd(x.p.min)} at ${usd(x.p.line)}`) : 'after an eval passes', x && x.p.ready ? 'good' : ''),
+      const first = x && !x.p.ready && !(F.payouts > 0);              // no payout yet: his rule is MFFU's minimum first, so the way to THAT leads (the same $ as the road card)
+      g.append(first ? tile('To first payout', usd(x.p.need), `${usd(x.p.min)} at ${usd(x.p.line)} profit`)
+        : tile(x && !x.p.ready ? 'To payout goal' : 'Payout goal', x ? (x.p.ready ? usd(x.p.ask) : usd(x.p.goal.need)) : '-', x ? (x.p.ready ? `ready now · ${x.a.name}` : `Goal ${usd(x.p.goal.ask)} at ${usd(x.p.goal.at)} · earliest ${usd(x.p.min)} at ${usd(x.p.line)}`) : 'after an eval passes', x && x.p.ready ? 'good' : ''),
         tile('To you', x && x.p.ready ? usd(x.p.toYou) : '-', '80% split, before tax'),
         tile('Fees paid', usd(F.fees), F.src, 'bad'),
         tile('Net so far', usdS(F.net), `payouts ${usd(F.payouts)}`, toneOf(F.net)));
       box.appendChild(g);
     } else continue;
-    if (m.report && /^(strip|hero|accounts|money)$/.test(part) && (part !== 'hero' || /^(room|pass|payout)$/.test(arg || 'room'))) box.appendChild(el('p', 'pu-note', `Account numbers: the PC's last report, ${new Date(m.report * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET.`));
     root.appendChild(box);
   }
   if (m.ages && parts.some((p) => /^(accounts|bots)/.test(p))) {
