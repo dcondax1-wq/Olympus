@@ -3,7 +3,8 @@ import json, os
 import numpy as np
 import sim as S
 RULE = {"B50": dict(ek=1, eusd=500, fk=1, fusd=300), "B25": dict(ek=1, eusd=250, fk=1, fusd=150), "B25f": dict(fk=1, fusd=150)}
-t, s = S.load(); L, n = S.pools(t, s); base = L["O"][0]
+import sys; BOT = sys.argv[1] if len(sys.argv) > 1 else "atlas"
+t, s = S.load_both(1, 1) if BOT == "both" else S.load(); L, n = S.pools(t, s); base = L["O"][0]
 out = {}
 
 def pick(days, N, D, rng, block=5):
@@ -34,4 +35,4 @@ for y in ("2022", "2023", "2024", "2025", "2026"):              # each calendar 
     for p in ("B25", "B50"):
         r[p] = [round(S.go(p, (base, 0, None), I)[:, 0].mean() / 12), round(S.go(p, (base, 0, None), I, S.policy(p, **RULE[p]))[:, 0].mean() / 12)]
     out["year " + y] = r; print(y, r, flush=True)
-json.dump(out, open(os.path.join(S.HERE, "stress.json"), "w"), indent=1)
+json.dump(out, open(os.path.join(S.HERE, f"stress_{BOT}.json"), "w"), indent=1)

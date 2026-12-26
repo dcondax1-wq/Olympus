@@ -71,6 +71,17 @@ ok("Rapid pays day 3 then again", o[1], 585 + 0.9 * 1500)
 a = one("B25", [[W], [L], [W]], turn_n=2, turn_i=0)
 ok("turns: account A passes on its own 2 wins", a[5] * 10 + a[6], 13)
 
+# the bot's own sizes: never 0 micros while the account can trade; parity with the real functions is recorded in parity.json
+ok("bot takes 1 micro when the stop is over its share", S.bot_eval(100.0, 150.0, 500.0, 0.0, 0.0, 1500.0, 500.0, 20.0), 1)
+PAR = json.load(open(os.path.join(ROOT, "research/wave26/s-prop/parity.json"), encoding="utf-8"))
+ok("parity: 0 different sizes on record", sum(PAR["different"].values()), 0)
+# a solved table brings its own size: $250 = 5 micros at $50, whatever the bot would do (this was a bug on 12-26)
+Z3, Z4, Z5 = (np.zeros((60, 60, 60), np.int64), np.zeros((60, 60, 60, 1), np.int64), np.zeros((3, 60, 60, 60, 3), np.int64))
+tab = {"e": Z3, "f": Z4, "p": Z5, "acts": np.array([250.0]), "G": 50.0}
+D1 = np.array([[50.0, 150.0, 0.0, 1, 1, 23.8, 75.0, 0]])
+two = S.go("B25", ((np.array([0, 1, 2], np.int64), np.vstack([D1, D1])), 0, None), np.array([[0, 1]], np.int32), tab=tab)[0]
+ok("table at $250 passes in 2 wins", two[5] * 10 + two[6], 12)
+
 R = json.load(open(os.path.join(ROOT, "research/lit/mffu_rules.json"), encoding="utf-8"))
 P = {k: dict(zip(S.PCOL, v)) for k, v in S.PLANS.items()}
 b25, f25 = R["builder_25k"], R["builder_25k"]["funded"]["value"]

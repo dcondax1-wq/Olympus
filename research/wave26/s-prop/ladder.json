@@ -1,0 +1,2560 @@
+{
+ "ladder": [
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -1500,
+   "room": 300,
+   "Z": {
+    "worth": 9,
+    "pass": 2,
+    "paid": 0
+   },
+   "O": {
+    "worth": 21,
+    "pass": 4,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 52,
+    "pass": 5,
+    "paid": 2
+   },
+   "M25": {
+    "worth": 165,
+    "pass": 9,
+    "paid": 4
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -1500,
+   "room": 500,
+   "Z": {
+    "worth": 22,
+    "pass": 6,
+    "paid": 1
+   },
+   "O": {
+    "worth": 47,
+    "pass": 8,
+    "paid": 2
+   },
+   "M10": {
+    "worth": 110,
+    "pass": 12,
+    "paid": 3
+   },
+   "M25": {
+    "worth": 313,
+    "pass": 18,
+    "paid": 7
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -1000,
+   "room": 300,
+   "Z": {
+    "worth": 13,
+    "pass": 3,
+    "paid": 0
+   },
+   "O": {
+    "worth": 23,
+    "pass": 4,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 63,
+    "pass": 6,
+    "paid": 2
+   },
+   "M25": {
+    "worth": 180,
+    "pass": 10,
+    "paid": 4
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -1000,
+   "room": 500,
+   "Z": {
+    "worth": 27,
+    "pass": 7,
+    "paid": 1
+   },
+   "O": {
+    "worth": 60,
+    "pass": 9,
+    "paid": 2
+   },
+   "M10": {
+    "worth": 126,
+    "pass": 13,
+    "paid": 4
+   },
+   "M25": {
+    "worth": 347,
+    "pass": 20,
+    "paid": 8
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -1000,
+   "room": 1000,
+   "Z": {
+    "worth": 52,
+    "pass": 14,
+    "paid": 2
+   },
+   "O": {
+    "worth": 99,
+    "pass": 18,
+    "paid": 3
+   },
+   "M10": {
+    "worth": 211,
+    "pass": 23,
+    "paid": 6
+   },
+   "M25": {
+    "worth": 559,
+    "pass": 32,
+    "paid": 13
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -500,
+   "room": 300,
+   "Z": {
+    "worth": 14,
+    "pass": 4,
+    "paid": 1
+   },
+   "O": {
+    "worth": 28,
+    "pass": 5,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 72,
+    "pass": 7,
+    "paid": 2
+   },
+   "M25": {
+    "worth": 199,
+    "pass": 11,
+    "paid": 4
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -500,
+   "room": 500,
+   "Z": {
+    "worth": 32,
+    "pass": 8,
+    "paid": 1
+   },
+   "O": {
+    "worth": 67,
+    "pass": 11,
+    "paid": 2
+   },
+   "M10": {
+    "worth": 144,
+    "pass": 15,
+    "paid": 4
+   },
+   "M25": {
+    "worth": 375,
+    "pass": 21,
+    "paid": 9
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -500,
+   "room": 1000,
+   "Z": {
+    "worth": 67,
+    "pass": 16,
+    "paid": 3
+   },
+   "O": {
+    "worth": 123,
+    "pass": 20,
+    "paid": 4
+   },
+   "M10": {
+    "worth": 248,
+    "pass": 26,
+    "paid": 7
+   },
+   "M25": {
+    "worth": 612,
+    "pass": 35,
+    "paid": 14
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": -500,
+   "room": 1500,
+   "Z": {
+    "worth": 86,
+    "pass": 22,
+    "paid": 3
+   },
+   "O": {
+    "worth": 152,
+    "pass": 26,
+    "paid": 5
+   },
+   "M10": {
+    "worth": 312,
+    "pass": 32,
+    "paid": 9
+   },
+   "M25": {
+    "worth": 750,
+    "pass": 43,
+    "paid": 17
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 0,
+   "room": 300,
+   "Z": {
+    "worth": 17,
+    "pass": 4,
+    "paid": 1
+   },
+   "O": {
+    "worth": 32,
+    "pass": 5,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 82,
+    "pass": 8,
+    "paid": 2
+   },
+   "M25": {
+    "worth": 221,
+    "pass": 12,
+    "paid": 5
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 0,
+   "room": 500,
+   "Z": {
+    "worth": 35,
+    "pass": 9,
+    "paid": 2
+   },
+   "O": {
+    "worth": 71,
+    "pass": 13,
+    "paid": 2
+   },
+   "M10": {
+    "worth": 155,
+    "pass": 17,
+    "paid": 5
+   },
+   "M25": {
+    "worth": 412,
+    "pass": 24,
+    "paid": 9
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 0,
+   "room": 1000,
+   "Z": {
+    "worth": 78,
+    "pass": 19,
+    "paid": 3
+   },
+   "O": {
+    "worth": 138,
+    "pass": 24,
+    "paid": 5
+   },
+   "M10": {
+    "worth": 283,
+    "pass": 29,
+    "paid": 8
+   },
+   "M25": {
+    "worth": 667,
+    "pass": 39,
+    "paid": 15
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 0,
+   "room": 1500,
+   "Z": {
+    "worth": 104,
+    "pass": 26,
+    "paid": 4
+   },
+   "O": {
+    "worth": 182,
+    "pass": 31,
+    "paid": 6
+   },
+   "M10": {
+    "worth": 357,
+    "pass": 37,
+    "paid": 10
+   },
+   "M25": {
+    "worth": 823,
+    "pass": 47,
+    "paid": 18
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 0,
+   "room": 2000,
+   "Z": {
+    "worth": 116,
+    "pass": 30,
+    "paid": 5
+   },
+   "O": {
+    "worth": 208,
+    "pass": 35,
+    "paid": 7
+   },
+   "M10": {
+    "worth": 398,
+    "pass": 41,
+    "paid": 11
+   },
+   "M25": {
+    "worth": 895,
+    "pass": 52,
+    "paid": 20
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 500,
+   "room": 500,
+   "Z": {
+    "worth": 42,
+    "pass": 12,
+    "paid": 2
+   },
+   "O": {
+    "worth": 86,
+    "pass": 15,
+    "paid": 3
+   },
+   "M10": {
+    "worth": 185,
+    "pass": 19,
+    "paid": 5
+   },
+   "M25": {
+    "worth": 457,
+    "pass": 27,
+    "paid": 10
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 500,
+   "room": 1000,
+   "Z": {
+    "worth": 92,
+    "pass": 23,
+    "paid": 4
+   },
+   "O": {
+    "worth": 169,
+    "pass": 28,
+    "paid": 6
+   },
+   "M10": {
+    "worth": 327,
+    "pass": 33,
+    "paid": 9
+   },
+   "M25": {
+    "worth": 744,
+    "pass": 43,
+    "paid": 17
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 500,
+   "room": 1500,
+   "Z": {
+    "worth": 120,
+    "pass": 30,
+    "paid": 5
+   },
+   "O": {
+    "worth": 208,
+    "pass": 36,
+    "paid": 7
+   },
+   "M10": {
+    "worth": 398,
+    "pass": 42,
+    "paid": 12
+   },
+   "M25": {
+    "worth": 886,
+    "pass": 52,
+    "paid": 20
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 500,
+   "room": 2000,
+   "Z": {
+    "worth": 137,
+    "pass": 35,
+    "paid": 5
+   },
+   "O": {
+    "worth": 247,
+    "pass": 40,
+    "paid": 8
+   },
+   "M10": {
+    "worth": 453,
+    "pass": 47,
+    "paid": 13
+   },
+   "M25": {
+    "worth": 983,
+    "pass": 57,
+    "paid": 22
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 1000,
+   "room": 1000,
+   "Z": {
+    "worth": 116,
+    "pass": 29,
+    "paid": 5
+   },
+   "O": {
+    "worth": 200,
+    "pass": 33,
+    "paid": 7
+   },
+   "M10": {
+    "worth": 375,
+    "pass": 39,
+    "paid": 11
+   },
+   "M25": {
+    "worth": 834,
+    "pass": 48,
+    "paid": 19
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 1000,
+   "room": 1500,
+   "Z": {
+    "worth": 146,
+    "pass": 37,
+    "paid": 6
+   },
+   "O": {
+    "worth": 250,
+    "pass": 42,
+    "paid": 8
+   },
+   "M10": {
+    "worth": 455,
+    "pass": 48,
+    "paid": 13
+   },
+   "M25": {
+    "worth": 981,
+    "pass": 57,
+    "paid": 22
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 1000,
+   "room": 2000,
+   "Z": {
+    "worth": 164,
+    "pass": 42,
+    "paid": 7
+   },
+   "O": {
+    "worth": 284,
+    "pass": 47,
+    "paid": 10
+   },
+   "M10": {
+    "worth": 516,
+    "pass": 54,
+    "paid": 15
+   },
+   "M25": {
+    "worth": 1081,
+    "pass": 63,
+    "paid": 24
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 1500,
+   "room": 1500,
+   "Z": {
+    "worth": 178,
+    "pass": 44,
+    "paid": 7
+   },
+   "O": {
+    "worth": 313,
+    "pass": 51,
+    "paid": 10
+   },
+   "M10": {
+    "worth": 529,
+    "pass": 56,
+    "paid": 15
+   },
+   "M25": {
+    "worth": 1107,
+    "pass": 64,
+    "paid": 25
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 1500,
+   "room": 2000,
+   "Z": {
+    "worth": 200,
+    "pass": 50,
+    "paid": 8
+   },
+   "O": {
+    "worth": 342,
+    "pass": 55,
+    "paid": 12
+   },
+   "M10": {
+    "worth": 584,
+    "pass": 61,
+    "paid": 16
+   },
+   "M25": {
+    "worth": 1193,
+    "pass": 70,
+    "paid": 27
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "eval",
+   "profit": 2000,
+   "room": 2000,
+   "Z": {
+    "worth": 247,
+    "pass": 61,
+    "paid": 10
+   },
+   "O": {
+    "worth": 415,
+    "pass": 66,
+    "paid": 14
+   },
+   "M10": {
+    "worth": 704,
+    "pass": 72,
+    "paid": 20
+   },
+   "M25": {
+    "worth": 1338,
+    "pass": 78,
+    "paid": 30
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": -1000,
+   "room": 300,
+   "Z": {
+    "worth": 74,
+    "pass": 0,
+    "paid": 3
+   },
+   "O": {
+    "worth": 119,
+    "pass": 0,
+    "paid": 4
+   },
+   "M10": {
+    "worth": 218,
+    "pass": 0,
+    "paid": 6
+   },
+   "M25": {
+    "worth": 481,
+    "pass": 0,
+    "paid": 11
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": -1000,
+   "room": 500,
+   "Z": {
+    "worth": 115,
+    "pass": 0,
+    "paid": 4
+   },
+   "O": {
+    "worth": 193,
+    "pass": 0,
+    "paid": 6
+   },
+   "M10": {
+    "worth": 343,
+    "pass": 0,
+    "paid": 9
+   },
+   "M25": {
+    "worth": 711,
+    "pass": 0,
+    "paid": 16
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": -1000,
+   "room": 1000,
+   "Z": {
+    "worth": 202,
+    "pass": 0,
+    "paid": 8
+   },
+   "O": {
+    "worth": 331,
+    "pass": 0,
+    "paid": 11
+   },
+   "M10": {
+    "worth": 548,
+    "pass": 0,
+    "paid": 15
+   },
+   "M25": {
+    "worth": 1077,
+    "pass": 0,
+    "paid": 23
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 0,
+   "room": 300,
+   "Z": {
+    "worth": 107,
+    "pass": 0,
+    "paid": 4
+   },
+   "O": {
+    "worth": 166,
+    "pass": 0,
+    "paid": 5
+   },
+   "M10": {
+    "worth": 278,
+    "pass": 0,
+    "paid": 8
+   },
+   "M25": {
+    "worth": 566,
+    "pass": 0,
+    "paid": 13
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 0,
+   "room": 500,
+   "Z": {
+    "worth": 167,
+    "pass": 0,
+    "paid": 7
+   },
+   "O": {
+    "worth": 267,
+    "pass": 0,
+    "paid": 9
+   },
+   "M10": {
+    "worth": 440,
+    "pass": 0,
+    "paid": 12
+   },
+   "M25": {
+    "worth": 853,
+    "pass": 0,
+    "paid": 19
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 0,
+   "room": 1000,
+   "Z": {
+    "worth": 309,
+    "pass": 0,
+    "paid": 12
+   },
+   "O": {
+    "worth": 463,
+    "pass": 0,
+    "paid": 15
+   },
+   "M10": {
+    "worth": 721,
+    "pass": 0,
+    "paid": 20
+   },
+   "M25": {
+    "worth": 1295,
+    "pass": 0,
+    "paid": 29
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 0,
+   "room": 1500,
+   "Z": {
+    "worth": 394,
+    "pass": 0,
+    "paid": 15
+   },
+   "O": {
+    "worth": 589,
+    "pass": 0,
+    "paid": 19
+   },
+   "M10": {
+    "worth": 895,
+    "pass": 0,
+    "paid": 25
+   },
+   "M25": {
+    "worth": 1556,
+    "pass": 0,
+    "paid": 35
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 0,
+   "room": 2000,
+   "Z": {
+    "worth": 438,
+    "pass": 0,
+    "paid": 17
+   },
+   "O": {
+    "worth": 667,
+    "pass": 0,
+    "paid": 22
+   },
+   "M10": {
+    "worth": 1001,
+    "pass": 0,
+    "paid": 28
+   },
+   "M25": {
+    "worth": 1714,
+    "pass": 0,
+    "paid": 38
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 1000,
+   "room": 1000,
+   "Z": {
+    "worth": 448,
+    "pass": 0,
+    "paid": 19
+   },
+   "O": {
+    "worth": 629,
+    "pass": 0,
+    "paid": 22
+   },
+   "M10": {
+    "worth": 933,
+    "pass": 0,
+    "paid": 28
+   },
+   "M25": {
+    "worth": 1562,
+    "pass": 0,
+    "paid": 37
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 1000,
+   "room": 1500,
+   "Z": {
+    "worth": 573,
+    "pass": 0,
+    "paid": 24
+   },
+   "O": {
+    "worth": 808,
+    "pass": 0,
+    "paid": 28
+   },
+   "M10": {
+    "worth": 1163,
+    "pass": 0,
+    "paid": 34
+   },
+   "M25": {
+    "worth": 1878,
+    "pass": 0,
+    "paid": 44
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 1000,
+   "room": 2000,
+   "Z": {
+    "worth": 637,
+    "pass": 0,
+    "paid": 27
+   },
+   "O": {
+    "worth": 908,
+    "pass": 0,
+    "paid": 32
+   },
+   "M10": {
+    "worth": 1304,
+    "pass": 0,
+    "paid": 38
+   },
+   "M25": {
+    "worth": 2066,
+    "pass": 0,
+    "paid": 49
+   }
+  },
+  {
+   "plan": "B50",
+   "stage": "funded",
+   "profit": 2000,
+   "room": 2000,
+   "Z": {
+    "worth": 943,
+    "pass": 0,
+    "paid": 48
+   },
+   "O": {
+    "worth": 1238,
+    "pass": 0,
+    "paid": 53
+   },
+   "M10": {
+    "worth": 1654,
+    "pass": 0,
+    "paid": 58
+   },
+   "M25": {
+    "worth": 2422,
+    "pass": 0,
+    "paid": 65
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -750,
+   "room": 150,
+   "Z": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "O": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M10": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M25": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -750,
+   "room": 250,
+   "Z": {
+    "worth": 6,
+    "pass": 2,
+    "paid": 1
+   },
+   "O": {
+    "worth": 12,
+    "pass": 4,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 32,
+    "pass": 6,
+    "paid": 2
+   },
+   "M25": {
+    "worth": 89,
+    "pass": 9,
+    "paid": 5
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -500,
+   "room": 150,
+   "Z": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "O": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M10": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M25": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -500,
+   "room": 250,
+   "Z": {
+    "worth": 7,
+    "pass": 3,
+    "paid": 1
+   },
+   "O": {
+    "worth": 14,
+    "pass": 4,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 34,
+    "pass": 6,
+    "paid": 2
+   },
+   "M25": {
+    "worth": 99,
+    "pass": 10,
+    "paid": 5
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -500,
+   "room": 500,
+   "Z": {
+    "worth": 22,
+    "pass": 10,
+    "paid": 2
+   },
+   "O": {
+    "worth": 42,
+    "pass": 14,
+    "paid": 4
+   },
+   "M10": {
+    "worth": 94,
+    "pass": 19,
+    "paid": 7
+   },
+   "M25": {
+    "worth": 269,
+    "pass": 28,
+    "paid": 14
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -250,
+   "room": 150,
+   "Z": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "O": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M10": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M25": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -250,
+   "room": 250,
+   "Z": {
+    "worth": 8,
+    "pass": 4,
+    "paid": 1
+   },
+   "O": {
+    "worth": 16,
+    "pass": 5,
+    "paid": 1
+   },
+   "M10": {
+    "worth": 38,
+    "pass": 7,
+    "paid": 3
+   },
+   "M25": {
+    "worth": 110,
+    "pass": 11,
+    "paid": 6
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -250,
+   "room": 500,
+   "Z": {
+    "worth": 26,
+    "pass": 12,
+    "paid": 3
+   },
+   "O": {
+    "worth": 51,
+    "pass": 17,
+    "paid": 4
+   },
+   "M10": {
+    "worth": 109,
+    "pass": 22,
+    "paid": 8
+   },
+   "M25": {
+    "worth": 309,
+    "pass": 32,
+    "paid": 16
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": -250,
+   "room": 750,
+   "Z": {
+    "worth": 37,
+    "pass": 16,
+    "paid": 4
+   },
+   "O": {
+    "worth": 69,
+    "pass": 23,
+    "paid": 6
+   },
+   "M10": {
+    "worth": 147,
+    "pass": 30,
+    "paid": 10
+   },
+   "M25": {
+    "worth": 394,
+    "pass": 41,
+    "paid": 21
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 0,
+   "room": 150,
+   "Z": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "O": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M10": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M25": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 0,
+   "room": 250,
+   "Z": {
+    "worth": 10,
+    "pass": 5,
+    "paid": 1
+   },
+   "O": {
+    "worth": 19,
+    "pass": 6,
+    "paid": 2
+   },
+   "M10": {
+    "worth": 42,
+    "pass": 9,
+    "paid": 3
+   },
+   "M25": {
+    "worth": 118,
+    "pass": 13,
+    "paid": 6
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 0,
+   "room": 500,
+   "Z": {
+    "worth": 32,
+    "pass": 15,
+    "paid": 3
+   },
+   "O": {
+    "worth": 61,
+    "pass": 20,
+    "paid": 5
+   },
+   "M10": {
+    "worth": 127,
+    "pass": 26,
+    "paid": 9
+   },
+   "M25": {
+    "worth": 341,
+    "pass": 36,
+    "paid": 18
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 0,
+   "room": 750,
+   "Z": {
+    "worth": 43,
+    "pass": 20,
+    "paid": 4
+   },
+   "O": {
+    "worth": 81,
+    "pass": 26,
+    "paid": 7
+   },
+   "M10": {
+    "worth": 167,
+    "pass": 34,
+    "paid": 12
+   },
+   "M25": {
+    "worth": 434,
+    "pass": 46,
+    "paid": 23
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 0,
+   "room": 1000,
+   "Z": {
+    "worth": 49,
+    "pass": 23,
+    "paid": 5
+   },
+   "O": {
+    "worth": 93,
+    "pass": 30,
+    "paid": 8
+   },
+   "M10": {
+    "worth": 187,
+    "pass": 39,
+    "paid": 13
+   },
+   "M25": {
+    "worth": 477,
+    "pass": 51,
+    "paid": 25
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 250,
+   "room": 150,
+   "Z": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "O": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M10": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   },
+   "M25": {
+    "worth": 0,
+    "pass": 0,
+    "paid": 0
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 250,
+   "room": 250,
+   "Z": {
+    "worth": 14,
+    "pass": 6,
+    "paid": 1
+   },
+   "O": {
+    "worth": 24,
+    "pass": 8,
+    "paid": 2
+   },
+   "M10": {
+    "worth": 53,
+    "pass": 10,
+    "paid": 4
+   },
+   "M25": {
+    "worth": 140,
+    "pass": 14,
+    "paid": 7
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 250,
+   "room": 500,
+   "Z": {
+    "worth": 42,
+    "pass": 19,
+    "paid": 4
+   },
+   "O": {
+    "worth": 76,
+    "pass": 25,
+    "paid": 6
+   },
+   "M10": {
+    "worth": 156,
+    "pass": 31,
+    "paid": 11
+   },
+   "M25": {
+    "worth": 388,
+    "pass": 40,
+    "paid": 20
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 250,
+   "room": 750,
+   "Z": {
+    "worth": 55,
+    "pass": 25,
+    "paid": 6
+   },
+   "O": {
+    "worth": 98,
+    "pass": 33,
+    "paid": 8
+   },
+   "M10": {
+    "worth": 203,
+    "pass": 41,
+    "paid": 14
+   },
+   "M25": {
+    "worth": 492,
+    "pass": 52,
+    "paid": 26
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 250,
+   "room": 1000,
+   "Z": {
+    "worth": 63,
+    "pass": 28,
+    "paid": 6
+   },
+   "O": {
+    "worth": 110,
+    "pass": 36,
+    "paid": 9
+   },
+   "M10": {
+    "worth": 223,
+    "pass": 45,
+    "paid": 16
+   },
+   "M25": {
+    "worth": 538,
+    "pass": 57,
+    "paid": 28
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 500,
+   "room": 500,
+   "Z": {
+    "worth": 53,
+    "pass": 24,
+    "paid": 5
+   },
+   "O": {
+    "worth": 93,
+    "pass": 30,
+    "paid": 8
+   },
+   "M10": {
+    "worth": 181,
+    "pass": 37,
+    "paid": 13
+   },
+   "M25": {
+    "worth": 437,
+    "pass": 46,
+    "paid": 23
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 500,
+   "room": 750,
+   "Z": {
+    "worth": 70,
+    "pass": 32,
+    "paid": 7
+   },
+   "O": {
+    "worth": 122,
+    "pass": 40,
+    "paid": 10
+   },
+   "M10": {
+    "worth": 243,
+    "pass": 48,
+    "paid": 17
+   },
+   "M25": {
+    "worth": 551,
+    "pass": 58,
+    "paid": 29
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 500,
+   "room": 1000,
+   "Z": {
+    "worth": 78,
+    "pass": 36,
+    "paid": 8
+   },
+   "O": {
+    "worth": 133,
+    "pass": 44,
+    "paid": 11
+   },
+   "M10": {
+    "worth": 263,
+    "pass": 53,
+    "paid": 18
+   },
+   "M25": {
+    "worth": 598,
+    "pass": 64,
+    "paid": 31
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 750,
+   "room": 750,
+   "Z": {
+    "worth": 91,
+    "pass": 42,
+    "paid": 9
+   },
+   "O": {
+    "worth": 152,
+    "pass": 49,
+    "paid": 13
+   },
+   "M10": {
+    "worth": 284,
+    "pass": 56,
+    "paid": 20
+   },
+   "M25": {
+    "worth": 629,
+    "pass": 66,
+    "paid": 33
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 750,
+   "room": 1000,
+   "Z": {
+    "worth": 99,
+    "pass": 46,
+    "paid": 10
+   },
+   "O": {
+    "worth": 162,
+    "pass": 54,
+    "paid": 14
+   },
+   "M10": {
+    "worth": 312,
+    "pass": 62,
+    "paid": 22
+   },
+   "M25": {
+    "worth": 676,
+    "pass": 72,
+    "paid": 35
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "eval",
+   "profit": 1000,
+   "room": 1000,
+   "Z": {
+    "worth": 131,
+    "pass": 59,
+    "paid": 13
+   },
+   "O": {
+    "worth": 203,
+    "pass": 66,
+    "paid": 17
+   },
+   "M10": {
+    "worth": 363,
+    "pass": 72,
+    "paid": 25
+   },
+   "M25": {
+    "worth": 754,
+    "pass": 80,
+    "paid": 39
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": -500,
+   "room": 150,
+   "Z": {
+    "worth": 26,
+    "pass": 0,
+    "paid": 3
+   },
+   "O": {
+    "worth": 40,
+    "pass": 0,
+    "paid": 3
+   },
+   "M10": {
+    "worth": 76,
+    "pass": 0,
+    "paid": 5
+   },
+   "M25": {
+    "worth": 182,
+    "pass": 0,
+    "paid": 10
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": -500,
+   "room": 250,
+   "Z": {
+    "worth": 56,
+    "pass": 0,
+    "paid": 5
+   },
+   "O": {
+    "worth": 85,
+    "pass": 0,
+    "paid": 7
+   },
+   "M10": {
+    "worth": 155,
+    "pass": 0,
+    "paid": 11
+   },
+   "M25": {
+    "worth": 350,
+    "pass": 0,
+    "paid": 18
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": -500,
+   "room": 500,
+   "Z": {
+    "worth": 103,
+    "pass": 0,
+    "paid": 10
+   },
+   "O": {
+    "worth": 157,
+    "pass": 0,
+    "paid": 13
+   },
+   "M10": {
+    "worth": 284,
+    "pass": 0,
+    "paid": 19
+   },
+   "M25": {
+    "worth": 601,
+    "pass": 0,
+    "paid": 30
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 0,
+   "room": 150,
+   "Z": {
+    "worth": 40,
+    "pass": 0,
+    "paid": 4
+   },
+   "O": {
+    "worth": 57,
+    "pass": 0,
+    "paid": 5
+   },
+   "M10": {
+    "worth": 100,
+    "pass": 0,
+    "paid": 7
+   },
+   "M25": {
+    "worth": 217,
+    "pass": 0,
+    "paid": 12
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 0,
+   "room": 250,
+   "Z": {
+    "worth": 81,
+    "pass": 0,
+    "paid": 8
+   },
+   "O": {
+    "worth": 119,
+    "pass": 0,
+    "paid": 11
+   },
+   "M10": {
+    "worth": 206,
+    "pass": 0,
+    "paid": 15
+   },
+   "M25": {
+    "worth": 419,
+    "pass": 0,
+    "paid": 22
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 0,
+   "room": 500,
+   "Z": {
+    "worth": 150,
+    "pass": 0,
+    "paid": 15
+   },
+   "O": {
+    "worth": 222,
+    "pass": 0,
+    "paid": 19
+   },
+   "M10": {
+    "worth": 373,
+    "pass": 0,
+    "paid": 26
+   },
+   "M25": {
+    "worth": 717,
+    "pass": 0,
+    "paid": 38
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 0,
+   "room": 750,
+   "Z": {
+    "worth": 195,
+    "pass": 0,
+    "paid": 19
+   },
+   "O": {
+    "worth": 276,
+    "pass": 0,
+    "paid": 23
+   },
+   "M10": {
+    "worth": 458,
+    "pass": 0,
+    "paid": 32
+   },
+   "M25": {
+    "worth": 865,
+    "pass": 0,
+    "paid": 45
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 0,
+   "room": 1000,
+   "Z": {
+    "worth": 216,
+    "pass": 0,
+    "paid": 21
+   },
+   "O": {
+    "worth": 303,
+    "pass": 0,
+    "paid": 25
+   },
+   "M10": {
+    "worth": 498,
+    "pass": 0,
+    "paid": 34
+   },
+   "M25": {
+    "worth": 934,
+    "pass": 0,
+    "paid": 48
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 500,
+   "room": 500,
+   "Z": {
+    "worth": 222,
+    "pass": 0,
+    "paid": 25
+   },
+   "O": {
+    "worth": 308,
+    "pass": 0,
+    "paid": 29
+   },
+   "M10": {
+    "worth": 483,
+    "pass": 0,
+    "paid": 36
+   },
+   "M25": {
+    "worth": 852,
+    "pass": 0,
+    "paid": 47
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 500,
+   "room": 750,
+   "Z": {
+    "worth": 287,
+    "pass": 0,
+    "paid": 30
+   },
+   "O": {
+    "worth": 383,
+    "pass": 0,
+    "paid": 35
+   },
+   "M10": {
+    "worth": 600,
+    "pass": 0,
+    "paid": 44
+   },
+   "M25": {
+    "worth": 1038,
+    "pass": 0,
+    "paid": 56
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 500,
+   "room": 1000,
+   "Z": {
+    "worth": 319,
+    "pass": 0,
+    "paid": 33
+   },
+   "O": {
+    "worth": 424,
+    "pass": 0,
+    "paid": 37
+   },
+   "M10": {
+    "worth": 652,
+    "pass": 0,
+    "paid": 47
+   },
+   "M25": {
+    "worth": 1122,
+    "pass": 0,
+    "paid": 60
+   }
+  },
+  {
+   "plan": "B25",
+   "stage": "funded",
+   "profit": 1000,
+   "room": 1000,
+   "Z": {
+    "worth": 465,
+    "pass": 0,
+    "paid": 54
+   },
+   "O": {
+    "worth": 590,
+    "pass": 0,
+    "paid": 58
+   },
+   "M10": {
+    "worth": 838,
+    "pass": 0,
+    "paid": 65
+   },
+   "M25": {
+    "worth": 1319,
+    "pass": 0,
+    "paid": 75
+   }
+  }
+ ],
+ "stop": [
+  {
+   "plan": "B50",
+   "dead_in_a_row": 0,
+   "next_eval_worth": 538,
+   "spent": 0,
+   "chance_no_edge": 40,
+   "luck_if_old": 100
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 1,
+   "next_eval_worth": 310,
+   "spent": 92,
+   "chance_no_edge": 45,
+   "luck_if_old": 93
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 2,
+   "next_eval_worth": 231,
+   "spent": 184,
+   "chance_no_edge": 48,
+   "luck_if_old": 86
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 3,
+   "next_eval_worth": 193,
+   "spent": 275,
+   "chance_no_edge": 50,
+   "luck_if_old": 80
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 4,
+   "next_eval_worth": 167,
+   "spent": 367,
+   "chance_no_edge": 52,
+   "luck_if_old": 75
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 5,
+   "next_eval_worth": 147,
+   "spent": 459,
+   "chance_no_edge": 55,
+   "luck_if_old": 69
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 6,
+   "next_eval_worth": 131,
+   "spent": 551,
+   "chance_no_edge": 56,
+   "luck_if_old": 65
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 7,
+   "next_eval_worth": 118,
+   "spent": 643,
+   "chance_no_edge": 58,
+   "luck_if_old": 60
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 8,
+   "next_eval_worth": 107,
+   "spent": 734,
+   "chance_no_edge": 60,
+   "luck_if_old": 56
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 9,
+   "next_eval_worth": 97,
+   "spent": 826,
+   "chance_no_edge": 62,
+   "luck_if_old": 52
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 10,
+   "next_eval_worth": 89,
+   "spent": 918,
+   "chance_no_edge": 63,
+   "luck_if_old": 48
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 11,
+   "next_eval_worth": 81,
+   "spent": 1010,
+   "chance_no_edge": 65,
+   "luck_if_old": 45
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 12,
+   "next_eval_worth": 75,
+   "spent": 1102,
+   "chance_no_edge": 66,
+   "luck_if_old": 42
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 13,
+   "next_eval_worth": 69,
+   "spent": 1193,
+   "chance_no_edge": 67,
+   "luck_if_old": 39
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 14,
+   "next_eval_worth": 64,
+   "spent": 1285,
+   "chance_no_edge": 69,
+   "luck_if_old": 36
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 15,
+   "next_eval_worth": 59,
+   "spent": 1377,
+   "chance_no_edge": 70,
+   "luck_if_old": 34
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 16,
+   "next_eval_worth": 55,
+   "spent": 1469,
+   "chance_no_edge": 71,
+   "luck_if_old": 31
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 17,
+   "next_eval_worth": 51,
+   "spent": 1561,
+   "chance_no_edge": 72,
+   "luck_if_old": 29
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 18,
+   "next_eval_worth": 47,
+   "spent": 1652,
+   "chance_no_edge": 73,
+   "luck_if_old": 27
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 19,
+   "next_eval_worth": 44,
+   "spent": 1744,
+   "chance_no_edge": 74,
+   "luck_if_old": 25
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 20,
+   "next_eval_worth": 41,
+   "spent": 1836,
+   "chance_no_edge": 75,
+   "luck_if_old": 23
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 21,
+   "next_eval_worth": 39,
+   "spent": 1928,
+   "chance_no_edge": 76,
+   "luck_if_old": 22
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 22,
+   "next_eval_worth": 36,
+   "spent": 2020,
+   "chance_no_edge": 77,
+   "luck_if_old": 20
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 23,
+   "next_eval_worth": 34,
+   "spent": 2111,
+   "chance_no_edge": 78,
+   "luck_if_old": 19
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 24,
+   "next_eval_worth": 32,
+   "spent": 2203,
+   "chance_no_edge": 78,
+   "luck_if_old": 17
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 25,
+   "next_eval_worth": 30,
+   "spent": 2295,
+   "chance_no_edge": 79,
+   "luck_if_old": 16
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 26,
+   "next_eval_worth": 28,
+   "spent": 2387,
+   "chance_no_edge": 80,
+   "luck_if_old": 15
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 27,
+   "next_eval_worth": 26,
+   "spent": 2479,
+   "chance_no_edge": 81,
+   "luck_if_old": 14
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 28,
+   "next_eval_worth": 24,
+   "spent": 2570,
+   "chance_no_edge": 81,
+   "luck_if_old": 13
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 29,
+   "next_eval_worth": 23,
+   "spent": 2662,
+   "chance_no_edge": 82,
+   "luck_if_old": 12
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 30,
+   "next_eval_worth": 21,
+   "spent": 2754,
+   "chance_no_edge": 83,
+   "luck_if_old": 11
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 31,
+   "next_eval_worth": 20,
+   "spent": 2846,
+   "chance_no_edge": 83,
+   "luck_if_old": 10
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 32,
+   "next_eval_worth": 19,
+   "spent": 2938,
+   "chance_no_edge": 84,
+   "luck_if_old": 10
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 33,
+   "next_eval_worth": 17,
+   "spent": 3029,
+   "chance_no_edge": 84,
+   "luck_if_old": 9
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 34,
+   "next_eval_worth": 16,
+   "spent": 3121,
+   "chance_no_edge": 85,
+   "luck_if_old": 8
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 35,
+   "next_eval_worth": 15,
+   "spent": 3213,
+   "chance_no_edge": 85,
+   "luck_if_old": 8
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 36,
+   "next_eval_worth": 14,
+   "spent": 3305,
+   "chance_no_edge": 86,
+   "luck_if_old": 7
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 37,
+   "next_eval_worth": 13,
+   "spent": 3397,
+   "chance_no_edge": 86,
+   "luck_if_old": 7
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 38,
+   "next_eval_worth": 12,
+   "spent": 3488,
+   "chance_no_edge": 87,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 39,
+   "next_eval_worth": 11,
+   "spent": 3580,
+   "chance_no_edge": 87,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 40,
+   "next_eval_worth": 10,
+   "spent": 3672,
+   "chance_no_edge": 88,
+   "luck_if_old": 5
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 0,
+   "next_eval_worth": 266,
+   "spent": 0,
+   "chance_no_edge": 40,
+   "luck_if_old": 100
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 1,
+   "next_eval_worth": 125,
+   "spent": 63,
+   "chance_no_edge": 46,
+   "luck_if_old": 92
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 2,
+   "next_eval_worth": 83,
+   "spent": 126,
+   "chance_no_edge": 49,
+   "luck_if_old": 85
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 3,
+   "next_eval_worth": 63,
+   "spent": 189,
+   "chance_no_edge": 52,
+   "luck_if_old": 78
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 4,
+   "next_eval_worth": 49,
+   "spent": 252,
+   "chance_no_edge": 55,
+   "luck_if_old": 72
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 5,
+   "next_eval_worth": 38,
+   "spent": 315,
+   "chance_no_edge": 57,
+   "luck_if_old": 66
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 6,
+   "next_eval_worth": 30,
+   "spent": 378,
+   "chance_no_edge": 59,
+   "luck_if_old": 61
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 7,
+   "next_eval_worth": 24,
+   "spent": 441,
+   "chance_no_edge": 62,
+   "luck_if_old": 56
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 8,
+   "next_eval_worth": 18,
+   "spent": 504,
+   "chance_no_edge": 63,
+   "luck_if_old": 52
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 9,
+   "next_eval_worth": 14,
+   "spent": 567,
+   "chance_no_edge": 65,
+   "luck_if_old": 48
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 10,
+   "next_eval_worth": 10,
+   "spent": 630,
+   "chance_no_edge": 67,
+   "luck_if_old": 44
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 11,
+   "next_eval_worth": 7,
+   "spent": 693,
+   "chance_no_edge": 68,
+   "luck_if_old": 41
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 12,
+   "next_eval_worth": 4,
+   "spent": 756,
+   "chance_no_edge": 70,
+   "luck_if_old": 38
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 13,
+   "next_eval_worth": 2,
+   "spent": 819,
+   "chance_no_edge": 71,
+   "luck_if_old": 35
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 14,
+   "next_eval_worth": 0,
+   "spent": 882,
+   "chance_no_edge": 72,
+   "luck_if_old": 32
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 15,
+   "next_eval_worth": -2,
+   "spent": 945,
+   "chance_no_edge": 74,
+   "luck_if_old": 29
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 16,
+   "next_eval_worth": -4,
+   "spent": 1008,
+   "chance_no_edge": 75,
+   "luck_if_old": 27
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 17,
+   "next_eval_worth": -5,
+   "spent": 1071,
+   "chance_no_edge": 76,
+   "luck_if_old": 25
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 18,
+   "next_eval_worth": -7,
+   "spent": 1134,
+   "chance_no_edge": 77,
+   "luck_if_old": 23
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 19,
+   "next_eval_worth": -8,
+   "spent": 1197,
+   "chance_no_edge": 78,
+   "luck_if_old": 21
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 20,
+   "next_eval_worth": -9,
+   "spent": 1260,
+   "chance_no_edge": 79,
+   "luck_if_old": 20
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 21,
+   "next_eval_worth": -10,
+   "spent": 1323,
+   "chance_no_edge": 80,
+   "luck_if_old": 18
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 22,
+   "next_eval_worth": -11,
+   "spent": 1386,
+   "chance_no_edge": 81,
+   "luck_if_old": 17
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 23,
+   "next_eval_worth": -12,
+   "spent": 1449,
+   "chance_no_edge": 81,
+   "luck_if_old": 15
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 24,
+   "next_eval_worth": -13,
+   "spent": 1512,
+   "chance_no_edge": 82,
+   "luck_if_old": 14
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 25,
+   "next_eval_worth": -14,
+   "spent": 1575,
+   "chance_no_edge": 83,
+   "luck_if_old": 13
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 26,
+   "next_eval_worth": -14,
+   "spent": 1638,
+   "chance_no_edge": 84,
+   "luck_if_old": 12
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 27,
+   "next_eval_worth": -15,
+   "spent": 1701,
+   "chance_no_edge": 84,
+   "luck_if_old": 11
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 28,
+   "next_eval_worth": -16,
+   "spent": 1764,
+   "chance_no_edge": 85,
+   "luck_if_old": 10
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 29,
+   "next_eval_worth": -16,
+   "spent": 1827,
+   "chance_no_edge": 86,
+   "luck_if_old": 9
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 30,
+   "next_eval_worth": -17,
+   "spent": 1890,
+   "chance_no_edge": 86,
+   "luck_if_old": 9
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 31,
+   "next_eval_worth": -17,
+   "spent": 1953,
+   "chance_no_edge": 87,
+   "luck_if_old": 8
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 32,
+   "next_eval_worth": -18,
+   "spent": 2016,
+   "chance_no_edge": 87,
+   "luck_if_old": 7
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 33,
+   "next_eval_worth": -18,
+   "spent": 2079,
+   "chance_no_edge": 88,
+   "luck_if_old": 7
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 34,
+   "next_eval_worth": -19,
+   "spent": 2142,
+   "chance_no_edge": 89,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 35,
+   "next_eval_worth": -19,
+   "spent": 2205,
+   "chance_no_edge": 89,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 36,
+   "next_eval_worth": -20,
+   "spent": 2268,
+   "chance_no_edge": 89,
+   "luck_if_old": 5
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 37,
+   "next_eval_worth": -20,
+   "spent": 2331,
+   "chance_no_edge": 90,
+   "luck_if_old": 5
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 38,
+   "next_eval_worth": -21,
+   "spent": 2394,
+   "chance_no_edge": 90,
+   "luck_if_old": 4
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 39,
+   "next_eval_worth": -21,
+   "spent": 2457,
+   "chance_no_edge": 91,
+   "luck_if_old": 4
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 40,
+   "next_eval_worth": -21,
+   "spent": 2520,
+   "chance_no_edge": 91,
+   "luck_if_old": 4
+  }
+ ]
+}

@@ -424,7 +424,7 @@ E5 = np.zeros((1, 1, 1, 1, 1), np.int64)
 def go(plan, lvl, I, Q=None, tab=None, eq=False, P=None):
     (ptr, T), _, _ = lvl
     P = np.array(PLANS[plan], float) if P is None else P
-    Q = policy(plan, live=True) if Q is None else Q
+    Q = policy(plan, live=tab is None) if Q is None else Q        # a solved table brings its own sizes: never the bot's on top
     f = run_eq if eq else run
     if tab is None:
         return f(I, ptr, T, P, Q, E3, E4, E5, 25.0, np.zeros(1), False)

@@ -1,0 +1,74 @@
+[
+ {
+  "plan": "R25",
+  "trades": "atlas",
+  "level": "O",
+  "solver_says": 15,
+  "solved_252": -13,
+  "live_252": 2,
+  "solved_1260": 17,
+  "live_1260": 9,
+  "solved_2520": 19,
+  "live_2520": 9
+ },
+ {
+  "plan": "R25",
+  "trades": "atlas",
+  "level": "M25",
+  "solver_says": 282,
+  "solved_252": 36,
+  "live_252": 54,
+  "solved_1260": 229,
+  "live_1260": 74,
+  "solved_2520": 271,
+  "live_2520": 77
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "level": "O",
+  "solver_says": 97,
+  "solved_252": 65,
+  "live_252": 45,
+  "solved_1260": 98,
+  "live_1260": 70,
+  "solved_2520": 104,
+  "live_2520": 73
+ },
+ {
+  "plan": "B50",
+  "trades": "both",
+  "level": "M25",
+  "solver_says": 326,
+  "solved_252": 296,
+  "live_252": 268,
+  "solved_1260": 332,
+  "live_1260": 307,
+  "solved_2520": 337,
+  "live_2520": 314
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "level": "O",
+  "solver_says": 26,
+  "solved_252": 8,
+  "live_252": -4,
+  "solved_1260": 25,
+  "live_1260": 9,
+  "solved_2520": 28,
+  "live_2520": 10
+ },
+ {
+  "plan": "B25",
+  "trades": "atlas",
+  "level": "M25",
+  "solver_says": 103,
+  "solved_252": 87,
+  "live_252": 64,
+  "solved_1260": 106,
+  "live_1260": 86,
+  "solved_2520": 110,
+  "live_2520": 90
+ }
+]

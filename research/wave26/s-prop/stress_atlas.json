@@ -1,66 +1,66 @@
 {
  "B50 2021-25": {
-  "live": -7,
+  "live": 22,
   "rule": 57,
-  "diff": 64,
-  "diff_p5": -26,
-  "diff_p95": 160,
-  "share_better": 0.87,
+  "diff": 35,
+  "diff_p5": -25,
+  "diff_p95": 96,
+  "share_better": 0.823,
   "rule_p5": -43,
   "rule_p95": 176,
   "rule_above_0": 0.807
  },
  "B25 2021-25": {
-  "live": -2,
-  "rule": 4,
+  "live": -4,
+  "rule": 2,
   "diff": 6,
-  "diff_p5": -39,
-  "diff_p95": 55,
-  "share_better": 0.557,
-  "rule_p5": -43,
-  "rule_p95": 58,
-  "rule_above_0": 0.513
+  "diff_p5": -19,
+  "diff_p95": 36,
+  "share_better": 0.61,
+  "rule_p5": -45,
+  "rule_p95": 56,
+  "rule_above_0": 0.493
  },
  "B25f 2021-25": {
   "live": -2,
-  "rule": 3,
+  "rule": 2,
   "diff": 4,
-  "diff_p5": 1,
-  "diff_p95": 12,
-  "share_better": 0.99,
+  "diff_p5": -18,
+  "diff_p95": 22,
+  "share_better": 0.68,
   "rule_p5": -4,
   "rule_p95": 18,
-  "rule_above_0": 0.577
+  "rule_above_0": 0.557
  },
  "B50 2026": {
-  "live": 703,
+  "live": 873,
   "rule": 1074,
-  "diff": 372,
-  "diff_p5": 257,
-  "diff_p95": 484,
-  "share_better": 1.0,
+  "diff": 201,
+  "diff_p5": 40,
+  "diff_p95": 349,
+  "share_better": 0.993,
   "rule_p5": 773,
   "rule_p95": 1376,
   "rule_above_0": 1.0
  },
  "B25 2026": {
-  "live": 322,
+  "live": 376,
   "rule": 487,
-  "diff": 165,
-  "diff_p5": 105,
-  "diff_p95": 234,
+  "diff": 111,
+  "diff_p5": 56,
+  "diff_p95": 166,
   "share_better": 1.0,
-  "rule_p5": 338,
-  "rule_p95": 656,
+  "rule_p5": 339,
+  "rule_p95": 655,
   "rule_above_0": 1.0
  },
  "B25f 2026": {
-  "live": 312,
+  "live": 366,
   "rule": 410,
-  "diff": 99,
-  "diff_p5": 59,
-  "diff_p95": 143,
-  "share_better": 1.0,
+  "diff": 44,
+  "diff_p5": -18,
+  "diff_p95": 107,
+  "share_better": 0.847,
   "rule_p5": 262,
   "rule_p95": 554,
   "rule_above_0": 1.0
@@ -68,50 +68,50 @@
  "year 2022": {
   "B25": [
    -4,
-   -25
+   -26
   ],
   "B50": [
-   -11,
+   0,
    3
   ]
  },
  "year 2023": {
   "B25": [
-   0,
-   23
+   -23,
+   21
   ],
   "B50": [
-   -1,
+   12,
    91
   ]
  },
  "year 2024": {
   "B25": [
-   -4,
-   -9
+   -8,
+   -11
   ],
   "B50": [
-   -16,
+   6,
    10
   ]
  },
  "year 2025": {
   "B25": [
-   -1,
-   11
+   30,
+   10
   ],
   "B50": [
-   1,
+   60,
    87
   ]
  },
  "year 2026": {
   "B25": [
-   289,
+   345,
    455
   ],
   "B50": [
-   631,
+   802,
    996
   ]
  }
