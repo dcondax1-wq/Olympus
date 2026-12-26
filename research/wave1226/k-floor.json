@@ -1,6 +1,6 @@
 {
  "lane": "k-floor",
- "done": false,
+ "done": true,
  "summary": "Kalshi Lab opens on an agency floor: one desk a strategy, honest dollars a week, today's paper bets and the road to a proven edge. Today it says plainly: 0 settled bets, no proven edge.",
  "items": [
   {
@@ -54,7 +54,7 @@
    "p": "kalshilab/#/floor"
   },
   {
-   "t": "The gold and silver clock now shows the rebuilt result, +16% per $1 with a range of -4% to +37%, instead of the older +24%, on the floor, in Evidence and in the reports; the old figure is only kept as 'published before'",
+   "t": "The gold and silver clock shows the rebuilt result, +16% per $1 with a range of -4% to +37%, in the captain's words; the older +24% is only kept as 'published before'",
    "k": "fix",
    "p": "kalshilab/#/evidence"
   },
@@ -62,15 +62,28 @@
    "t": "The coming clock tests are listed with their New York times; a test holds them equal to the engine's own calendar for 120 days",
    "k": "new",
    "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Next releases: the coming 15 economic reports with New York time, what the price says and the public nowcast beside it, with how old the prices are. A release that is out drops off",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Paper bets made under an older version of a rule are shown apart on the floor, in the desk's sheet and in Results by strategy, and never count toward the 100",
+   "k": "new",
+   "p": "kalshilab/#/floor"
   }
  ],
  "wire": [
-  "tests/run_area.py: AREAS[\"kalshilab\"].append(\"w26_k_floor\")"
+  "none left if tests/run_area.py already runs w26_k_floor (k-cap merged that)",
+  "kalshilab/export.py paper_json: add \"version\" to `keep`"
  ],
  "left": [
   "No strategy is proven: 0 settled paper bets. The floor fills by itself when the paper engine runs.",
-  "data/ranking.json is the captain's first version (2 strategies rated); the board shows 'Not rated' for the rest until the final one is copied in.",
-  "docs/kalshilab/EXECUTIVE_SUMMARY.md and strategies.json still hold the older +24%; the page puts the rebuilt figure over them. The level 3 label ('held on unseen data') of the clock should be reviewed by the captain.",
+  "data/ranking.json rates 2 strategies; the board shows 'Not rated' for the rest until a fuller one is copied in.",
+  "docs/kalshilab/EXECUTIVE_SUMMARY.md still says +24%; the page puts the rebuilt figure above it.",
+  "data/econ_calendar.json is a copy of research/kalshi26/k-econ/calendar.json: it needs a fresh copy when release_calendar.py runs again.",
+  "kalshilab/export.py does not write a bet's version into paper.json trades; the page works out the older ones from the counts in byStrategy and the time they were opened (it uses version when it is there).",
   "The kalshi.com market links were not opened tonight (no Kalshi requests from this lane)."
  ]
 }

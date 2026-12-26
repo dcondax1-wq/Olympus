@@ -82,3 +82,8 @@ def test_paper_strategy_loads_and_finds_a_linked_gap():
     assert len(got) == 1 and got[0]["payout"] == 1 and {"ticker": "KXNBASPREAD-27JAN05AAABBB-AAA3", "side": "NO"} in got[0]["legs"]
     spread["markets"][0].update(yes_bid_dollars="0.38", yes_ask_dollars="0.40")
     assert st.scan(ctx) == []
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))

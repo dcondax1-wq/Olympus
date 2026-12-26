@@ -12,7 +12,7 @@ from .pricing import evaluate, max_price
 
 KEYS = ("id", "ticker", "event", "title", "contract", "side", "price", "fair", "lo", "hi", "breakeven", "gross", "fee", "slip", "net", "netLo", "roi",
         "maxLoss", "maxGain", "riskPct", "qty", "limit", "liq", "growth", "closes", "settles", "strategy", "level", "category", "group", "decision",
-        "why", "evidence", "fails", "reason", "maxPrice", "order", "cancel", "source", "at", "set", "payout", "legs", "bookAt", "mid", "until")
+        "why", "evidence", "fails", "reason", "maxPrice", "order", "cancel", "source", "at", "set", "payout", "legs", "bookAt", "mid", "until", "test", "version")
 
 
 def discover(api, store, cfg, seconds=None):
@@ -142,7 +142,7 @@ def complete(raw, strat, ctx, pf, cfg):
         s["maxPrice"] = round(s["fair"] - x["fee"] - pol["min_net_edge"], 4)
         depth = min(int(b.ask_size(g["side"])) for g, b in zip(s["legs"], books))
     else:
-        s["maxPrice"] = max_price(risk.careful_p(s["fair"], s["lo"], pol), ctx.fees(e), pol["min_net_edge"])
+        s["maxPrice"] = s["test"]["cap"] if s.get("test") else max_price(risk.careful_p(s["fair"], s["lo"], pol), ctx.fees(e), pol["min_net_edge"])
         depth = books[0].depth(s["side"], max(s["maxPrice"], x["price"]))
         s["mid"] = ((books[0].bid(s["side"]) or 0.0) + books[0].ask(s["side"])) / 2      # what the market thinks: our forecast is scored against this, not the ask
     z = risk.size({**s, "cost": x["cost"]}, pf, pol, depth)
@@ -150,12 +150,15 @@ def complete(raw, strat, ctx, pf, cfg):
         n = z["count"]
         while n >= 1:
             y, _ = price_it(s, ctx, n, limit=None if s.get("legs") else max(s["maxPrice"], x["price"]))
-            if y and y["net"] >= pol["min_net_edge"]:
+            if y and (s.get("test") or y["net"] >= pol["min_net_edge"]):
                 x = y
                 break
             n //= 2
         z = {**z, "count": max(n, 0), "dollars": max(n, 0) * x["cost"] * pay}
-    if x["net"] <= 0:
+    if s.get("test"):                                    # a frozen rule on trial: the record must hold every bet the rule makes, not only the ones we like
+        dec, reason = (("PASS", f"over the tested rule's highest price of {100 * s['maxPrice']:.0f}c") if x["price"] > s["maxPrice"] else ("WATCH", z["limit"]) if z["count"] < 1 else
+                       ("PAPER", "paper test of the frozen rule: one contract for every $100, at any price up to its limit"))
+    elif x["net"] <= 0:
         gap = 100 * (1 - x["cost"])
         dec, reason = "PASS", (f"costs {-x['net'] * 100:.1f}c more than it is worth after the fee" if not s.get("legs") else
                                f"costs {-gap:.2f}c more than it must pay, fees in" if gap <= 0 else

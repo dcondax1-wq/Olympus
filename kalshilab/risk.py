@@ -78,11 +78,15 @@ def size(sig, pf: Portfolio, pol: dict, depth: int | None = None) -> dict:
     if lvl <= 0:
         return none("evidence level 0: ideas are watched, not traded")
     want = policy_fraction(sig["fair"], sig["lo"], c, pf.drawdown, pol) * lvl
+    cap = pol["max_trade"] if int(sig.get("level") or 0) >= 4 else pol["max_trade_unproven"]
+    test = sig.get("test")                                    # a frozen rule being measured on paper: one contract for every $100, whatever our own estimate says
+    if test:
+        want = max(1, int(E // 100)) * c / E
     if want <= 0:
         return none("no edge left at the careful end of the range")
     room = {
         "sizing rule": want,
-        "trade cap": pol["max_trade"],
+        "trade cap": cap,
         "event cap": pol["max_event"] - pf.by_event.get(sig.get("event"), 0.0) / E,
         "correlated cap": pol["max_group"] - pf.by_group.get(sig.get("group"), 0.0) / E,
         "category cap": pol["max_category"] - pf.by_category.get(sig.get("category"), 0.0) / E,
@@ -93,6 +97,10 @@ def size(sig, pf: Portfolio, pol: dict, depth: int | None = None) -> dict:
     f = max(0.0, room[why])
     unit = c * (sig.get("payout") or 1)                       # dollars one contract (or one whole set) ties up
     n = int(f * E / unit + 1e-9)
+    if n < 1 and why == "sizing rule" and not test:           # a drawdown alone must not silence a bet for good: one contract stays while it fits every cap
+        whole = policy_fraction(sig["fair"], sig["lo"], c, 0.0, pol) * lvl
+        if min(whole, *(v for k, v in room.items() if k != "sizing rule")) * E / unit >= 1:
+            n, why, f = 1, "one contract", unit / E
     if depth is not None and int(depth * pol["max_depth"]) < n:
         n, why = int(depth * pol["max_depth"]), "size on offer"
     if n < 1:

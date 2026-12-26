@@ -13,8 +13,23 @@ const said = v => { const t = text(v); return t && /\d/.test(t) ? t.replace(/ by
 const money = p => { const n = num(p && p.mid); return n === null ? null : { mid: n, low: num(p.low), contracts: num(p.contracts) }; };
 const banks = o => { const a = money(o && o['100']), b = money(o && o['1000']); return a || b ? { 100: a, 1000: b } : null; };
 
+/* a rule that changed: paper.json counts its older bets under "<id> (before <version>)". Those bets were all opened before the new rule's first one, so the
+ * oldest ones take that name here too and are counted apart everywhere */
+const OLD = /^(.+) \(before (.+)\)$/;
+export const oldName = id => { const m = OLD.exec(String(id)); return m ? m[1] : null; };
+export function split(rows, by, open = false) {
+  const names = Object.keys(by || {}).filter(k => OLD.test(k)); if (!names.length) return rows;
+  const was = new Map(); for (const k of names) {
+    const [, id, now] = OLD.exec(k), mine = rows.filter(t => t.strategy === id), keep = num(by[id] && by[id][open ? 'open' : 'n']) || 0;
+    const v = t => t.raw && text(t.raw.version), l = mine.some(v) ? mine.filter(t => v(t) !== now) : [...mine].sort((a, b) => (a.opened || 0) - (b.opened || 0)).slice(0, Math.max(0, mine.length - keep));
+    for (const t of l) was.set(t, k);
+  }
+  return rows.map(t => was.has(t) ? { ...t, strategy: was.get(t) } : t);
+}
+
 /* one desk a strategy, best first. A field nobody wrote stays null, it never becomes 0 */
 export function desks(strats, ranking, trades, positions, byStrategy) {
+  trades = split(trades, byStrategy); positions = split(positions, byStrategy, true); const olds = Object.keys(byStrategy || {}).filter(oldName);
   const R = arr(ranking && ranking.strategies).filter(r => r && first(r, 'id', 'name')), out = new Map();
   const rows = new Map(R.map(r => [String(first(r, 'id', 'name')), r]));
   for (const x of arr(strats)) { if (!x || !x.id) continue; out.set(String(x.id), { s: rebuilt(x, rows.get(String(x.id))), r: null }); }
@@ -27,7 +42,8 @@ export function desks(strats, ranking, trades, positions, byStrategy) {
     const seen = test === null && num(n.hits) !== null ? { n: num(n.hits), c: num(n.medianCents) } : null;
     return { id, seen, half: test && test.unit === '%' && num(n.olderHalf) < 0, name: String(first(q, 'name') || s.name || id), raw: s, verdict: v, ranked: r !== null, rank: num(q.rank) ?? num(s.rank), running: s.running === true, level: lv, test,
       n: num(q.n) ?? num(n.bets), days: num(q.days) ?? num(n.days), win: num(q.winRate) ?? num(n.winRate), price: num(q.price) ?? num(n.avgPrice), week: num(q.week) ?? (id === CLOCK ? S.CLOCK.perWeek : null), room: num(q.room), streak: num(q.streak),
-      perWeek: banks(q.perWeek), ifReal: banks(q.ifReal), why: text(q.why) || text(s.hypothesis), kill: text(q.kill) || text(s.fails), says: said(q.check) || text(q.note) || text(s.verdict),
+      perWeek: banks(q.perWeek), ifReal: banks(q.ifReal), why: text(q.why) || text(s.hypothesis), kill: text(q.kill) || text(s.fails), says: text(s.check) || text(s.verdict) || said(q.check) || text(q.note),
+      older: olds.filter(k => oldName(k) === id).map(k => ({ n: num(byStrategy[k].n) || 0, net: num(byStrategy[k].net) || 0, open: num(byStrategy[k].open) || 0 })).reduce((a, b) => a ? { n: a.n + b.n, net: a.net + b.net, open: a.open + b.open } : b, null),
       settled: mine.length, events: new Set(mine.map(t => t.event)).size, won: mine.filter(t => t.won).length, net: mine.reduce((a, t) => a + t.pnl, 0), results: [...mine].sort((a, b) => (a.settled || 0) - (b.settled || 0)).map(t => t.pnl > 0),
       rangeLo: num(st.perEventLo), open: positions.filter(t => t.strategy === id) };
   });
@@ -73,6 +89,7 @@ export const record = d => d && d.price !== null && d.price < S.RULE.h1 && d.id 
 export function rebuilt(s, r) {
   const c = num(r && r.cents), p = num(r && r.price); if (!r || c === null || !p || num(r.lo) === null || num(r.hi) === null) return s;
   const m = /([+\u2212-]?\d+(?:\.\d+)?)% per \$1 \(([+\u2212-]?\d+(?:\.\d+)?)% to ([+\u2212-]?\d+(?:\.\d+)?)%\)/.exec(String(r.check || '')), f = x => +x.replace('\u2212', '-') / 100, cost = p + .07 * p * (1 - p), k = m ? [f(m[1]), f(m[2]), f(m[3])] : [c, r.lo, r.hi].map(x => x / 100 / cost);
+  if (num(s.numbers && s.numbers.netPer$1) !== null && Math.abs(s.numbers.netPer$1 - k[0]) < .005) return s;            // strategies.json has the rebuilt result itself: its words stand
   const w = num(r.winRate); return { ...s, check: said(r.check), verdict: said(r.check) || s.verdict, evidence: [said(r.check), text(s.evidence) && 'Published before that: ' + s.evidence].filter(Boolean).join(' '),
     level: k[1] > 0 ? s.level : Math.min(level(s.level) ?? 0, 2),
     numbers: { bets: num(r.n), days: num(r.days), ...(w === null ? {} : { winRate: w }), avgPrice: p, netPer$1: k[0], ciLow: k[1], ciHigh: k[2] } };
@@ -99,6 +116,18 @@ export function today(trades, positions, now) {
   const k = dayKey(now), on = t => t !== null && t !== undefined && dayKey(t) === k;
   return { open: positions, done: trades.filter(t => on(t.settled) || on(t.opened)) };
 }
+
+/* the coming releases (data/econ_calendar.json, research/kalshi26/k-econ), soonest first; one that is out drops off. chance = the price of the middle line,
+ * near = the public nowcast's chance of the same line */
+export function releases(cal, now) {
+  return arr(cal && cal.releases).map(r => {
+    const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(String(r && r.release_ny)), says = /^(\d+(?:\.\d+)?)% (?:that it is )?(.+)$/.exec(String(r && r.says)); if (!m || !text(r.name)) return null;
+    const c = r.nowcast || {}, w = c.who_was_closer || {}, a = num(w.price), b = num(w.nowcast), near = num(c.odds_same_strike);
+    return { at: zoned(+m[1], +m[2], +m[3], +m[4], +m[5], 'America/New_York'), name: text(r.name), about: text(r.about), series: series(r.series), chance: says ? +says[1] : null, line: says ? plainMove(says[2]) : null,
+      now: num(c.value) === null ? null : { value: num(c.value) + (typeof r.unit === 'string' ? r.unit : ''), source: text(c.source), date: text(c.published), chance: near === null ? null : near * 100, n: num(w.releases), closer: a === null || b === null ? null : a < b ? 'price' : 'nowcast' } };
+  }).filter(r => r && r.at > now).sort((a, b) => a.at - b.at);
+}
+const plainMove = t => { const m = /^(Hike|Cut) (>?)(\d+)bps$/.exec(t); return m ? `rates go ${m[1] === 'Hike' ? 'up' : 'down'} ${m[2] ? 'more than ' : ''}${m[3] / 100} points` : /^Fed maintains rate$/.test(t) ? 'rates stay the same' : t; };
 
 /* the market's public page on kalshi.com (its live price is only there: Kalshi answers no other website) */
 export function series(ticker) { const s = String(ticker || '').split('-')[0].toLowerCase(); return /^[a-z0-9]{3,40}$/.test(s) ? s : null; }

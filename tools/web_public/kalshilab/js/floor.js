@@ -22,7 +22,7 @@ export function data(D) {
   const F = D.files, st = (F.paper && F.paper.stats) || {}, l = K.desks(F.strategies && F.strategies.strategies, F.ranking, D.trades, D.positions, F.paper && F.paper.byStrategy);
   for (const d of l) d.tag = [status(d), d.running && d.verdict !== 'dead' ? 'in the scanner' : null, plural(d.settled, 'settled paper bet')].filter(Boolean).join(', ');
   for (const d of l) d.big = d.test ? val(d.test, d.test.v) : '';
-  const top = K.lead(l); return { l, top, fc: st.forecast, settled: D.trades.length, paper: l.filter(d => d.verdict === 'paper'), proven: l.filter(d => d.verdict === 'paper' && K.proven(d, st.forecast)) };
+  const top = K.lead(l); return { l, top, fc: st.forecast, settled: l.reduce((a, d) => a + d.settled, 0), older: l.reduce((a, d) => a + (d.older ? d.older.n : 0), 0), net: l.reduce((a, d) => a + d.net, 0), paper: l.filter(d => d.verdict === 'paper'), proven: l.filter(d => d.verdict === 'paper' && K.proven(d, st.forecast)) };
 }
 
 /* the bar of a tested result against zero */
@@ -44,15 +44,15 @@ function board(X, redraw, ctx) {
   const m = scaleOf(X.l), B = UI.bank, money = X.l.some(d => d.perWeek), live = X.l.filter(d => d.verdict !== 'dead'), dead = X.l.filter(d => d.verdict === 'dead');
   const row = d => {
     const w = d.perWeek && d.perWeek[B], r = d.ifReal && d.ifReal[B], a = h('a', 'desk ' + d.verdict); a.href = '#/floor/' + encodeURIComponent(d.id);
-    const rec = d.settled ? `${plural(d.settled, 'paper bet')}, ${d.won} won` : d.verdict === 'paper' ? '0 bets settled' : null;
-    a.append(h('span', 'd-l' + (d.running ? ' on' : '')), h('span', 'd-n', h('b', '', d.name), h('small', '', [status(d), rec].filter(Boolean).join('. '))),
+    const rec = d.settled ? `${plural(d.settled, 'paper bet')}, ${d.won} won` : d.verdict === 'paper' ? '0 bets settled' : null, old = d.older && d.older.n + d.older.open ? `${plural(d.older.n + d.older.open, 'older-version bet')}, counted apart` : null;
+    a.append(h('span', 'd-l' + (d.running ? ' on' : '')), h('span', 'd-n', h('b', '', d.name), h('small', '', [status(d), rec, old].filter(Boolean).join('. '))),
       h('span', 'd-m', money ? [h('b', w ? tone(w.mid) : 'nil', w ? usd(w.mid, true) : 'Not rated'), r && !(w && w.mid) ? h('small', '', usd(r.mid) + ' if real') : null] : d.test ? [h('b', '', val(d.test, d.test.v)), h('small', '', 'in tests')] : [h('b', 'nil', d.seen ? 'Rare' : 'Not tested')]),
       h('span', 'd-b', bar(d.test, d.test ? m[d.test.unit] : 1), h('small', '', d.test ? (money ? `Tested ${val(d.test, d.test.v)} ${each(d.test)}` : each(d.test).replace(/^./, c => c.toUpperCase())) + (range(d.test) ? `, range ${range(d.test)}` : '') + (d.half ? '. Newer half only, the older half lost' : '') : d.seen ? `Seen ${int(d.seen.n)} times${d.seen.c === null ? '' : `, usually ${d.seen.c}¢ each`}` : 'No tested result recorded')));
     a.setAttribute('aria-label', `${d.name}. ${d.tag}. ${money ? (w ? usd(w.mid, true) + ' a week on $' + B : 'Not rated in dollars') + '. ' : ''}${d.test ? `Tested ${val(d.test, d.test.v)} ${each(d.test)}${range(d.test) ? ', range ' + range(d.test) : ''}` : 'No tested result'}. Open the desk`); return a;
   };
   const sum = X.paper.reduce((q, d) => { const w = d.perWeek && d.perWeek[B]; return w ? { mid: q.mid + w.mid, low: q.low + (w.low ?? w.mid), n: q.n + 1 } : q; }, { mid: 0, low: 0, n: 0 });
   const top = h('div', 'b-top', h('div', '', h('h2', '', money ? 'Honest dollars a week' : 'What each desk has shown'),
-    money ? h('p', 'b-say', h('strong', tone(sum.mid), usd(sum.mid, true)), h('span', '', ` a week on $${int(+B)} is our estimate for ${sum.n === 1 ? 'the one desk' : `the ${int(sum.n)} desks`} ${sum.n < X.paper.length ? 'rated so far' : 'still in the test'}. The low end says `), h('span', 'nb', usd(sum.low, true)), h('span', '', `. Earned so far: ${X.settled && ctx.D.acc && ctx.D.acc.real !== null ? `${usd(ctx.D.acc.real / 100 * +B, true)} on paper` : '$0.00'}.`)) : h('p', 'quiet', 'Past tests, after fees. Dollars a week are not worked out yet.')),
+    money ? h('p', 'b-say', h('strong', tone(sum.mid), usd(sum.mid, true)), h('span', '', ` a week on $${int(+B)} is our estimate for ${sum.n === 1 ? 'the one desk' : `the ${int(sum.n)} desks`} ${sum.n < X.paper.length ? 'rated so far' : 'still in the test'}. The low end says `), h('span', 'nb', usd(sum.low, true)), h('span', '', `. Earned so far: ${X.settled && ctx.D.acc && ctx.D.acc.start ? `${usd(X.net / ctx.D.acc.start * +B, true)} on paper` : '$0.00'}.`)) : h('p', 'quiet', 'Past tests, after fees. Dollars a week are not worked out yet.')),
     money ? seg('bank', 'Bankroll', [['100', '$100'], ['1000', '$1,000']], B, k => { UI.bank = k; redraw(); }) : null);
   const c = h('section', 'card wide board', top), paper = live.filter(d => d.verdict === 'paper').length, cut = Math.max(paper, 5), rest = live.length - cut > 1 ? live.slice(cut) : [];
   const fold = (key, t, l) => { const x = h('details', 'shut', h('summary', '', t), h('div', 'desks', l.map(row))); x.open = !!UI[key]; x.addEventListener('toggle', () => { UI[key] = x.open; }); return x; };
@@ -84,7 +84,7 @@ function day(D, X, ctx) {
   const cl = X.l.find(d => d.id === K.CLOCK && d.verdict !== 'dead' && d.running), w = cl ? K.windows(D.now) : [];
   if (w.length) {
     const ats = [...new Set(w.map(q => q.at))].slice(0, 4), dayOf = a => K.dayKey(a) === K.dayKey(D.now) ? 'Today' : new Date(a).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-    c.append(h('div', 'next', h('h3', '', 'Next clock tests'), h('ol', '', ats.map(a => h('li', '', h('time', '', h('b', '', C.clock(a) + ' ET'), h('small', '', dayOf(a))), h('span', '', upper(w.filter(q => q.at === a).map(q => lower(q.t)).join(', ')))))), h('p', 'quiet', 'Bought on paper only if the scanner runs then and the price and size rules allow it. Held 15 minutes.')));
+    c.append(h('div', 'next', h('h3', '', 'Next clock tests'), h('ol', '', ats.map(a => h('li', '', h('time', '', h('b', '', C.clock(a) + ' ET'), h('small', '', dayOf(a))), h('span', '', upper(w.filter(q => q.at === a).map(q => lower(q.t)).join(', ')))))), h('p', 'quiet', 'Bought on paper up to 70¢, one contract for every $100, if the scanner runs then. Held 15 minutes.')));
   }
   return c;
 }
@@ -94,6 +94,18 @@ function close(D, ctx) {
   if (l.length) c.append(h('div', 'opps', l.map(o => ctx.row(o, ctx.spanOf(l)))), ctx.gaugeKey(ctx.spanOf(l)), ctx.link('Open the scanner', 'scan'));
   else c.append(h('div', 'empty', h('b', '', 'No open odds recorded'), h('p', '', 'They come back with the next scan.')));
   return c;
+}
+
+/* ---- the next releases: what the price says, and the public nowcast beside it */
+function next(D) {
+  const cal = D.files.econ_calendar, l = K.releases(cal, D.now); if (!l.length) return null;
+  const say = (n, big, t) => h('span', 'r-v', h('small', '', n), h('b', '', big), h('span', '', t));
+  const row = r => h('li', '', h('time', '', h('b', '', new Date(r.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' })), h('small', '', C.clock(r.at) + ' ET')), h('span', 'r-n', h('b', '', r.name), h('small', '', r.about)),
+    r.chance === null ? say('The price', '–', 'no price recorded') : say('The price', pct(r.chance, 0), 'chance: ' + r.line.replace(/ -(?=\d)/g, ' −')),
+    r.now ? say('The nowcast', r.now.chance === null ? r.now.value : pct(r.now.chance, 0), (r.now.chance === null ? '' : `chance of the same. It expects ${r.now.value}. `) + (r.now.closer === 'price' ? `On average over ${int(r.now.n)} past releases, the price was closer.` : r.now.closer ? `On average over ${int(r.now.n)} past releases, it was closer than the price.` : 'Not compared with past prices.')) : h('span', 'r-v r-0', h('small', '', 'No nowcast in our file')));
+  const c = h('section', 'card wide rel', h('div', 'ch', h('h2', '', 'Next releases'), h('p', '', `Prices recorded ${M.ago(K.when(cal.at), D.now)}, not live.`)), h('ol', '', l.slice(0, 3).map(row)));
+  if (l.length > 3) { const x = h('details', 'shut', h('summary', '', plural(l.length - 3, 'more release')), h('ol', '', l.slice(3).map(row))); x.open = !!UI.rel; x.addEventListener('toggle', () => { UI.rel = x.open; }); c.append(x); }
+  const src = [...new Set(l.filter(r => r.now && r.now.source).map(r => r.now.source))]; c.append(h('p', 'quiet fine', `A nowcast is a public running estimate${src.length ? ` (${src.join(', ')})` : ''}. ${typeof cal.note === 'string' ? cal.note : ''}`)); return c;
 }
 
 /* ---- the road */
@@ -152,9 +164,9 @@ export function view(ctx) {
   if (!X.l.length) return [h('section', 'f-hero', h('h2', '', 'The floor is empty'), h('p', '', 'Every strategy gets a desk here once the paper engine has written its files.')), day(D, X, ctx)].map(e => { e.classList.add('card', 'wide'); return e; });
   const t = X.proven.length ? (X.proven.length === 1 ? `${X.proven[0].name} passed its paper test.` : `${int(X.proven.length)} desks passed their paper test.`) : n ? 'Still no proven edge.' : 'No proven edge yet.';
   const stale = D.scanAt !== null && D.now - D.scanAt > 6 * 36e5 ? ` The last scan is ${M.ago(D.scanAt, D.now).replace(' ago', '')} old.` : '';
-  const hero = h('section', 'f-hero wide', h('div', 'f-t', h('h2', '', t), h('p', '', `${plural(n, 'settled paper bet')}. ${on ? `${int(on)} of ${plural(X.l.length, 'desk')} ${on === 1 ? 'is' : 'are'} in the scanner.` : 'No desk is in the scanner.'} No real money is in play.${stale}`)), show3d(X, ctx));
+  const hero = h('section', 'f-hero wide', h('div', 'f-t', h('h2', '', t), h('p', '', `${plural(n, 'settled paper bet')}${X.older ? `, and ${int(X.older)} under an older version, counted apart` : ''}. ${on ? `${int(on)} of ${plural(X.l.length, 'desk')} ${on === 1 ? 'is' : 'are'} in the scanner.` : 'No desk is in the scanner.'} No real money is in play.${stale}`)), show3d(X, ctx));
   if (X.l.length) hero.append(h('p', 'cap', h('span', '', 'Lamp on: in the scanner.'), h('span', '', 'Steps: how strong the proof is.'), h('span', '', X.top ? `Wall: ${int(X.top.settled)} of 100 bets for ${X.top.name}.` : 'Wall: 0 of 100 bets.')));
-  return [hero, board(X, redraw, ctx), day(D, X, ctx), close(D, ctx), road(D, X, ctx, redraw)];
+  return [hero, board(X, redraw, ctx), day(D, X, ctx), close(D, ctx), next(D), road(D, X, ctx, redraw)].filter(Boolean);
 }
 
 /* ---- one desk, in the sheet */
@@ -165,6 +177,7 @@ export function desk(ctx, id) {
   const sec = (n, ...k) => h('section', '', h('h3', '', n), ...k);
   return { title: d.name, sub: d.tag.split(', ').slice(0, -1).join(', '), body: [
     h('div', 's-dec', h('strong', '', d.settled ? plural(d.settled, 'settled paper bet') : 'No settled paper bet yet'), h('span', tone(d.net), d.settled ? pct(d.net / E * 100, 2, true) + ' of the account' : 'Nothing earned, nothing lost'), d.says ? h('p', '', ct(d.says)) : null),
+    d.older && d.older.n + d.older.open ? h('p', 'note', `Older version, counted apart: ${plural(d.older.n, 'settled bet')}${d.older.n ? `, ${pct(d.older.net / E * 100, 2, true)} of the account` : ''}${d.older.open ? `, ${int(d.older.open)} still open` : ''}. Never added to the numbers here.`) : null,
     d.verdict === 'paper' ? sec('Its paper test', lamps(d), h('p', 'quiet', `${int(d.settled)} of ${K.GOAL.bets} bets, ${int(d.events)} of ${K.GOAL.events} separate events${d.settled ? `, ${int(d.won)} won` : ''}.`)) : null,
     bets.length ? sec('Today', h('ul', 'bets', bets.map(q => bet(D, q, X)))) : null,
     sec('What past tests said', d.seen ? h('p', 'quiet', `Seen ${int(d.seen.n)} times${d.seen.c === null ? '' : `, usually worth ${d.seen.c}¢ each`}.`) : null, t ? h('div', 'big', h('strong', tone(t.v), val(t, t.v)), h('span', '', each(t) + ' after fees')) : null, t ? bar(t, m[t.unit]) : null,

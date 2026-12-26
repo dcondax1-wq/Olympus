@@ -8,7 +8,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "research", "kalshi26", "k-cap"))
+sys.path[:0] = [os.path.join(ROOT, "research", "kalshi26", "k-cap"), os.path.join(ROOT, "tests")]
 from kalshilab import base, execution, store  # noqa: E402
 import kx  # noqa: E402
 
@@ -75,3 +75,83 @@ def test_the_ranking_adds_up():
             assert x["perWeek"]["100"]["mid"] <= 0, x["id"]
     mids = [x["perWeek"]["1000"]["mid"] for x in rows if x["verdict"] == "paper"]
     assert mids == sorted(mids, reverse=True)
+
+
+# ------------------------------------------------------------------ the wire lines, applied (12-26)
+from kalshilab import config, export, risk  # noqa: E402
+from kalshilab.models import clock  # noqa: E402
+POL = config.load()["policy"]
+
+
+def test_the_clock_range_is_halved_like_its_estimate():
+    f, lo, hi = clock.prob()
+    raw, se = clock.WON / clock.N, ((clock.WON / clock.N) * (1 - clock.WON / clock.N) / (clock.N * 2 / 3)) ** .5
+    assert abs(f - (raw + clock.PRICE) / 2) < 1e-4 and abs((hi - lo) - 1.96 * se) < 2e-4 and config.load()["versions"]["metals_clock"] == clock.VERSION
+
+
+def test_a_drawdown_alone_never_silences_a_bet():
+    s = dict(fair=.65, lo=.62, cost=.55, level=3, event="e", group="g", category="c")
+    dd = lambda e: risk.size(s, risk.Portfolio(e, e, 100.0), POL)  # noqa: E731
+    assert dd(100)["count"] == 1 and dd(88)["count"] == 1 and dd(82)["count"] == 1 and dd(82)["limit"] == "one contract"
+    assert dd(79)["count"] == 0 and "drawdown stop" in dd(79)["limit"]
+    assert risk.size(s, risk.Portfolio(30, 30, 30), POL)["count"] == 0                       # too small an account is still never rounded up
+    assert risk.size({**s, "fair": .5, "lo": .45}, risk.Portfolio(88, 88, 100), POL)["count"] == 0      # no edge, no bet
+
+
+def _clock_lab(tmp_path, ask):
+    """the real strategy on a fake exchange at 16:45:20 New York"""
+    import datetime as dt
+    from test_kalshilab import CFG, Fake
+    from kalshilab.strategies.metals_clock import MetalsClock
+    now = dt.datetime(2027, 1, 5, 21, 45, 20, tzinfo=dt.timezone.utc)
+    ev = []
+    for s in ("KXGOLD15M", "KXSILVER15M"):
+        t = f"{s}-27JAN051700-00"
+        ev.append({"event_ticker": t[:-3], "series_ticker": s, "category": "Commodities", "title": s, "markets": [
+            {"ticker": t, "event_ticker": t[:-3], "title": s, "status": "active", "market_type": "binary", "close_time": "2027-01-05T22:00:00Z", "yes_bid_dollars": f"{ask - .02:.4f}",
+             "yes_ask_dollars": f"{ask:.4f}", "yes_bid_size_fp": "500", "yes_ask_size_fp": "500"}]})
+    fk = Fake(ev)
+    fk.market = lambda t: next(m for e in ev for m in e["markets"] if m["ticker"] == t)
+    return fk, MetalsClock, now, CFG
+
+
+def test_the_paper_clock_follows_the_tested_rule_to_70c(tmp_path):
+    from kalshilab.base import Ctx
+    from kalshilab.pricing import Book, FeeModel
+    from kalshilab.scanner import complete
+    for ask, want in ((.50, "PAPER"), (.62, "PAPER"), (.70, "PAPER"), (.71, "PASS")):
+        fk, MC, now, cfg = _clock_lab(tmp_path, ask)
+        import time
+        c = Ctx(fk, None, cfg, now=now, events=fk.ev)
+        c.fees = lambda e: FeeModel()
+        for t in c.by_market:
+            c.books[t] = Book.parse({"orderbook_fp": {"yes_dollars": [[f"{ask - .02:.4f}", "500"]], "no_dollars": [[f"{1 - ask:.4f}", "500"]]}}, t, time.time())
+        rows = MC().scan(c)
+        assert len(rows) == 2 and all(r["version"] == "clock-2" and r["test"]["cap"] == .70 for r in rows)
+        s = complete(rows[0], MC(), c, risk.Portfolio(100, 100, 100), cfg)
+        assert s["decision"] == want, (ask, s["reason"])
+        assert s["qty"] == (1 if want == "PAPER" else 0)
+        big = complete(rows[0], MC(), c, risk.Portfolio(1000, 1000, 1000), cfg)
+        assert big["qty"] == (10 if want == "PAPER" else 0)
+        assert complete(rows[0], MC(), c, risk.Portfolio(79, 79, 100), cfg)["qty"] == 0          # the -20% stop beats the test
+
+
+def test_older_versions_keep_their_own_record():
+    row = lambda v, pnl: dict(pos="P", sid="s", strategy="metals_clock", event="e" + str(v), group="g" + str(v), category="C", qty=1, cost=.5, fee=.01, ev=.01, slip=0, pnl=pnl, paid=0,  # noqa: E731
+                              closedAt="2026-12-28T00:00:00+00:00", results=[1], **({"version": v} if v else {}))
+
+    class P:
+        cfg, marks = config.load(), {}
+
+        class led:  # noqa: N801
+            kind = staticmethod(lambda k: [])
+
+        def state(self):
+            return dict(open={}, closed=[row(None, 1), row("clock-2", -1)], equity=100, curve=[], fees=0, start=100)
+    by = export.paper_json(P(), "2026-12-28T00:00:00+00:00")["byStrategy"]
+    assert by["metals_clock"]["net"] == -1 and by["metals_clock (before clock-2)"]["net"] == 1
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))
