@@ -52,7 +52,7 @@ const hub = {
     bars(box('stRough'), f.map((x) => [x.k, x.range, x.range.toFixed(2) + '%']), 'NQ average daily range by stress level: ' + f.map((x) => x.k + ' ' + x.range + '%').join(', '));
     put('roughN', 'NQ high to low, average day over the next five. Calm = lower than 60% of days since 2000 (' + f[0].n + ' days), strained = higher than 60% (' + f[2].n + ' days in ' + f[2].spells + ' spells). All ' + st.n + ' days: ' + st.all.toFixed(2) + '%. Luck ' + st.p.toFixed(3) + ', and it held in both halves of the file. Much of this is the VIX, which sits inside the index; without the volatility part the link drops from ' + st.link.toFixed(2) + ' to ' + st.novol.toFixed(2) + ' but stays. NQ’s own last five days say more (' + st.own.toFixed(2) + '); once you know those, stress adds ' + (st.extra < 0.1 ? 'next to nothing' : 'a little') + ' (' + sign(st.extra, 2) + ').');
     const L = { low: 'Very calm', high: 'Very strained', jump: 'Jumping' }, bestP = Math.min(...st.looks.map((q) => q.p));
-    put('find', 'No. Six looks, and none beats luck (the closest is ' + bestP.toFixed(2) + '). NQ was up more often than usual after stress jumped, but that is what a rising market does.');
+    put('find', 'No. Six looks, and none beats luck (the closest is ' + bestP.toFixed(2) + '). NQ was up more often than usual after stress jumped, but not by more than chance alone gives.');
     box('stTab').append(table(['NQ up after', '5 days', '21 days', 'Spells'], Object.keys(L).map((k) => { const q = st.looks.filter((x) => x.k === k); return { c: [[L[k], q[0].on.n + ' days'], [q[0].on.up + '%', sign(q[0].on.avg, 1, '%')], [q[1].on.up + '%', sign(q[1].on.avg, 1, '%')], String(q[0].on.spells)] }; }).concat([{ hot: true, c: [['Any day', st.looks[0].all.n + ' days'], [st.looks[0].all.up + '%', sign(st.looks[0].all.avg, 1, '%')], [st.looks[1].all.up + '%', sign(st.looks[1].all.avg, 1, '%')], ''] }])));
     put('findN', 'Very calm = lowest fifth of all days since 2000 known by then, very strained = highest fifth, jumping = a five-day rise in the top tenth. Two spells is one or two stories, not a pattern.');
     put('gz', 'Big companies pay ' + G[1].toFixed(2) + ' points more than the government to borrow (' + H.MON[+G[0].slice(5) - 1] + ' ' + G[0].slice(0, 4) + '). That is higher than in ' + gr + '% of months since 2000. In ' + H.MON[+gMax[0].slice(5) - 1] + ' ' + gMax[0].slice(0, 4) + ' it was ' + gMax[1].toFixed(2) + '.');
@@ -68,8 +68,8 @@ const hub = {
   build(ctx, { r, rank }) {
     const scene = new THREE.Scene(), phone = innerWidth < 900, camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), W = r.weeks, n = W.length, keys = r.parts, rnd = H.rng(1226);
     backdrop(scene, 0x080b10, 0x010203);
-    scene.environment = studio(ctx.renderer, { keyK: 1.7, rim: 0xc9ddff, rimK: 11, fill: 0x7a94c0, fillK: 2.4, room: 0x040609 });
-    const sun = new THREE.DirectionalLight(0xdfeaff, 0.7); sun.position.set(-5, 6, 9); scene.add(sun);
+    scene.environment = studio(ctx.renderer, { keyK: 3, rim: 0xc9ddff, rimK: 11, fill: 0x7a94c0, fillK: 2.4, room: 0x040609 });
+    const sun = new THREE.DirectionalLight(0xdfeaff, 0.06); sun.position.set(-5, 6, 9); scene.add(sun);
     /* a part's reading -> how far its cracks reach: the broken area grows evenly from the calmest day to the worst */
     const reach = (i, v) => Math.sqrt(H.clamp((v - r.min[i + 1]) / (r.max[i + 1] - r.min[i + 1]), 0.004, 1));
     const lv = (w) => keys.map((_k, i) => reach(i, w[i + 2] / 100)), rk = (w) => keys.map((_k, i) => rank(i + 1, w[i + 2]));

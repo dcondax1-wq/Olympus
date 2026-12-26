@@ -52,7 +52,7 @@ const hub = {
     line(box('tdLine'), { v: W.map((w) => w.nq), cls: 'b', name: 'NQ', last: H.int(L.nq), marks: m, h: 132, label: 'NQ from ' + H.int(W[i0].nq) + ' in October 2021 to ' + H.int(L.nq) });
     const yr = Object.entries(s.years).map(([y, v]) => y + ' ' + sign(v, 2)).join(', ');
     put('same', 'The famous chart says NQ follows this cash. Since October 2021 the two levels went opposite ways (link ' + sign(s.level, 2) + '): NQ climbed while the cash stood still. Over 13-week steps they lean the same way (' + sign(s.chg13, 2) + '), but unevenly: ' + yr + '. 1 = always together, 0 = nothing.');
-    const row = (n, k, q) => { const a = L[k], c = q * (a - P[k]); return { c: [n, a < 1 ? 'under 1 billion' : tr(a), [sign(c) + ' billion', '', c > 0.5 ? 'up' : c < -0.5 ? 'dn' : '']] }; };
+    const row = (n, k, q) => { const a = L[k], c = q * (a - P[k]); return { c: [n, a < 1 ? 'under 1 billion' : a < 1000 ? bn(a) : tr(a), [sign(c) + ' billion', '', c > 0.5 ? 'up' : c < -0.5 ? 'dn' : '']] }; };
     box('tdWhy').append(table(['', 'Now', 'Effect, 13 weeks'], [row('Fed assets', 'fed', 1), row('Treasury’s cash', 'tga', -1), row('Reverse repo', 'rrp', -1), { hot: true, ...row('Cash in the system', 'net', 1) }]));
     put('now', (r.now ? 'Newer daily figures: the Treasury held ' + bn(r.now.tga) + ' on ' + H.md(r.now.tga_d) + ', so the cash is now about ' + tr(r.now.net) + ' (estimate, the Fed’s own total is from ' + H.md(L.d) + '). ' : '') + 'When the Treasury fills its account, or money parks in the reverse repo, that cash leaves the market. Bank reserves: ' + tr(L.res) + '.');
     const q = (r.cal || []).find((x) => x.k === 'quarter'), t = (r.cal || []).find((x) => x.k === 'april');
