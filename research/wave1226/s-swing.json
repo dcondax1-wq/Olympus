@@ -1,0 +1,79 @@
+{
+ "lane": "s-swing",
+ "done": false,
+ "summary": "0 of 18 well-known swing rules beat simply holding the Nasdaq: $10,000 held since 1972 became $1.99M after tax, the 200-day rule $1.38M.",
+ "items": [
+  {
+   "t": "18 swing rules (54 variants) tested against simply holding since 1972: 0 pass",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "200-day average rule: $3.59M against $2.33M before tax, but $1.38M against $1.99M after tax; behind holding from every start year since 1990 (0 of 27)",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "The 200-day rule does cut crashes: worst drop -52% against -78%, less loss in all 7 big drops, Japan -41% against -82%. Not proven (luck check 14%)",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Buying dips for a few days made $56k to $131k where holding made $2.33M",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Turn of the month was worth +4.8% a year until published in 1988, then fell 5.4% a year behind holding",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Skipping September looks good but is luck: the best of 12 months does as well by chance 21% of the time",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Double size above the 200-day made more money ($205k against $121k after tax since 1999) but fell 82% on the way; fails the luck check at 0.42",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Saving $500 a month: waiting for dips gained nothing; waiting for a 20% dip ended 12% behind in the middle 20-year case",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "All at once beat spreading over 12 months in 66% of 643 starts, with a worse worst year (-60% against -46%)",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Holding 1 MNQ made $281 a month since Oct 2021 with a $12,426 drop; past crashes repeated today would cost $15,560 to $45,950",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "ES daily data starts April 2025, not 2021 as the wave brief says",
+   "k": "found",
+   "p": "data/ES_1d.csv"
+  },
+  {
+   "t": "The official Nasdaq total-return files are off by up to 1.8% on single days in 2003-04; dividends used from 2005 only",
+   "k": "found",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Test: no rule sees the future in any of the 54 variants, money maths checked by separate code",
+   "k": "test",
+   "p": "tests/test_w26_s-swing.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, new top line: - 2026-12-26 WAVE26 s-swing holding for days against simply holding, own money (`research/wave26/s-swing/`, PREREG a3709da1, 54 variants, Nasdaq Composite 1972-2026 + NQ 2021-26, costs in): 0 of 18 rules pass. 200-day rule $1.38M against $1.99M held after tax from $10,000, 0 of 27 start years since 1990 ahead, worst drop -52% against -78% (family luck 0.14); turn of the month -5.4% a year after 1988; dips $56k-$131k against $2.33M; out in September = luck (best of 12 p 0.21); 2x above the 200-day beats holding but drops 82% (luck 0.42). REJECTED as a money maker; trend rule = crash insurance, unproven."
+ ],
+ "left": [
+  "ES since 2021 cannot be tested: the daily file starts in April 2025",
+  "Tax numbers are one example (24% / 15%), not his own"
+ ]
+}
