@@ -58,6 +58,7 @@ const OK = {
 // the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
 export const PRIVATE_C = /^c_(gcal|gmail|work|bills|dates|personal)$/;
 const NAMES = Object.keys(PATHS);
+export const FRONT = ['coach', 'bizpack', 'memory', 'watch'];         // asked right after act.js, in this order
 // where a dashboards answer came from (12-25: every answer names its source on the card)
 export const FROM = { acct: 'The PC report', bots: 'The PC report', pc: 'The PC report', home: 'The PC report', rules: 'MFFU rules on file', plan: 'Your Planner and the news calendar', nq: 'The news calendar and market hours',
   money: 'Money page', tax: 'Money rules on file', agency: 'Agency files', kalshi: 'The Kalshi card' };
@@ -682,6 +683,9 @@ export function createJarvis(opts) {
     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
+    // the packs that answer with no key (12-26: the coach, the sales practice, his memory, the watch): each only for its own questions (pack.match); a yes / no that waits for the AI stays the AI's
+    if (!(agent && agent.pending)) for (const id of FRONT) { const p = packs.find((x) => x.id === id); if (!p || typeof p.ask !== 'function' || typeof p.match !== 'function') continue;
+      try { if (p.match(text)) { const r = await within(p.ask(text), 9000); if (r && r.text && !r.nodata) return norm(r, id); } } catch (_) { /* the order below answers */ } }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     text = text.replace(/^\W*(?:so |hey |jarvis,? )*am i (?:off|working|free|on shift|scheduled)(?: work)?(?: on| this)? ((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow)\W*$/i, 'do i work $1');
