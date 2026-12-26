@@ -33,7 +33,7 @@ function whatIf(d) {
   const L = d.days[d.days.length - 1]; d.cos.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = c.name; co.append(o); }); co.value = String(d.lead[0][0]);
   const run = () => {
     const c = d.cos[+co.value], m = +pcEl.value, w = L.w[+co.value] ?? c.w, pts = w / 100 * m / 100 * L.nq, b = document.createElement('b'); out.textContent = sg(m) + '%'; pcEl.setAttribute('aria-valuetext', sg(m) + ' percent');
-    b.textContent = 'about ' + sg(Math.round(pts)) + ' NQ points'; say.replaceChildren(c.name + ' ' + (m === 0 ? 'standing still' : (m > 0 ? 'up ' : 'down ') + Math.abs(m) + '%') + ' alone is ', b, ' (' + H.pts(w, 1) + '% of an index at ' + H.int(L.nq) + '). The others usually move with it, so the real move is often bigger.');
+    b.textContent = 'about ' + sg(Math.round(pts)) + ' NQ points'; say.replaceChildren(c.name + ' ' + (m === 0 ? 'standing still' : (m > 0 ? 'up ' : 'down ') + Math.abs(m) + '%') + ' alone is ', b, ' (' + H.pts(w, 1) + '% of an index at ' + H.int(L.nq) + '). Big moves come together: of the ' + d.jump.n + ' times one of them moved 3% or more in these sessions, NQ went the same way and further ' + d.jump.more + ' times.');
   };
   co.addEventListener('change', run); pcEl.addEventListener('input', run); run();
 }

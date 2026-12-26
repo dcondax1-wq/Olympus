@@ -41,8 +41,8 @@ const hub = {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 1, 1400), n = d.qs.length, tags = [], T = [];
     /* tall ones at the back in the middle, small ones in front: every tower is seen */
     const order = d.cos.map((c, i) => [i, (c.q[n - 1] || [0])[0]]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
-    const mid = (k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2);
-    const place = order.map((_, r) => (r < 4 ? [[9.5, -9.5, -28.5, 28.5][r], -20] : r < 9 ? [[19, -19, 0, -38, 38][r - 4], 1] : [(mid(r - 9) + .5) * 19, 22]));
+    const place = order.map((_, r) => (r < 4 ? [[9.5, -9.5, -28.5, 28.5][r], -20] : r < 9 ? [[19, -19, 0, -38, 38][r - 4], 1] : [[-48, 60, -31, 44][r - 9] ?? 60 + (r - 12) * 17, 20]));      // the front four stand clear of the deep foundations behind them
+
     const box = new THREE.BoxGeometry(2 * S, 1, 2 * S);
     const vert = 'varying vec3 vW; varying vec3 vN; varying vec3 vL; void main(){ vL = position; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }';
     const F = (FLOOR * K).toFixed(4);
@@ -74,7 +74,7 @@ const hub = {
     /* the ground: a thin dark glass sheet with a hairline grid; light spills round each foot */
     const G = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uF: { value: T.map((q) => new THREE.Vector4(q.x, q.z, 0, 0)) } },
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: GLSL + `varying vec3 vW; uniform vec4 uF[${T.length}]; void main(){ vec2 p = vW.xz; float r = length(p * vec2(.9, 1.)); float fade = exp(-r * r / 3400.); vec2 g = abs(fract(p / 9.5 - .5) - .5), w = fwidth(p / 9.5); float l = max(smoothstep(w.x * 1.4, 0., g.x), smoothstep(w.y * 1.4, 0., g.y)) * smoothstep(.6, .1, max(w.x, w.y));
+      fragmentShader: GLSL + `varying vec3 vW; uniform vec4 uF[${T.length}]; void main(){ vec2 p = vW.xz; float r = length(p * vec2(.9, 1.)); float fade = exp(-r * r / 4600.); vec2 g = abs(fract(p / 9.5 - .5) - .5), w = fwidth(p / 9.5); float l = max(smoothstep(w.x * 1.4, 0., g.x), smoothstep(w.y * 1.4, 0., g.y)) * smoothstep(.6, .1, max(w.x, w.y));
           vec3 c = vec3(.10,.14,.18) * l; for (int i = 0; i < ${T.length}; i++) { vec2 q = abs(p - uF[i].xy) - ${S.toFixed(1)}; float e = length(max(q, 0.)); c += vec3(.10,.75,.66) * uF[i].z * exp(-e * .35) * .30 + vec3(1.,.36,.14) * uF[i].w * exp(-e * .5) * .16; }
           gl_FragColor = vec4(film(c * fade), (.42 + l * .2) * fade); }` }));
     G.rotation.x = -Math.PI / 2; G.renderOrder = 2; scene.add(G);
@@ -108,7 +108,7 @@ const hub = {
         const k = dt ? 1 - Math.exp(-dt * 8) : 1; for (const q of T) for (let j = 0; j < 3; j++) q.v[j] += (q.to[j] - q.v[j]) * k;
         pose(); const more = labelsOn(); for (const q of T) q.tg.hide = !q.has || !(more || q.tg.key);
       },
-    }, { redraw: ctx.redraw, dist: 260, hw: 53, hh: 74 });
+    }, { redraw: ctx.redraw, dist: 260, hw: 61, hh: 74 });
   },
 };
 boot(hub);
