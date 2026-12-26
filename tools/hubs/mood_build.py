@@ -95,6 +95,10 @@ def score(close: pd.Series, mv: pd.DataFrame) -> dict:
     return dict(v=v, z=z, c=c, A=A, B=B, C=C, D=own - A, E=E, own=own)
 
 
+def _r(x):
+    return round(float(x), 3) if np.isfinite(x) else None
+
+
 def side(s: pd.Series) -> pd.Series:
     return pd.Series(np.select([s >= CUT, s <= -CUT], [1, -1], 0), index=s.index).where(s.notna())
 
@@ -128,7 +132,7 @@ def table(sd: pd.Series, o: pd.DataFrame, lo: str, hi: str) -> dict:
         a, f = x[q], x[q & every]["d5"].dropna()
         res[name] = dict(n=int(len(a)), up=int((a["d1"] > 0).sum()), avg=round(float(a["d1"].mean() * 100), 3) if len(a) else None,
                          n5=int(len(f)), up5=int((f > 0).sum()), avg5=round(float(f.mean() * 100), 2) if len(f) else None,
-                         rng=round(float(a["rng"].mean()), 3) if "rng" in a and len(a) else None)
+                         rng=_r(a["rng"].mean()) if "rng" in a and len(a) else None)
     return res
 
 
@@ -188,12 +192,12 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
         hits += abs(gap(q)) >= abs(real_gap)
         hits3 += abs(np.mean(gaps3(q))) >= abs(np.mean(three))
     p_block = (hits + 1) / 2001
-    rng = dict(on=round(float(a.mean()), 3), off=round(float(b.mean()), 3), p=round(p_block, 4),
+    rng = dict(on=_r(a.mean()), off=_r(b.mean()), p=round(p_block, 4),
                spans=[[x["on"]["rng"], x["off"]["rng"]] for x in tabs["A"][:3]])
     rng["real"] = bool(rng["p"] * (nt + 2) < 0.05 and len({x[1] > x[0] for x in rng["spans"] if None not in x}) == 1)
     p3 = (hits3 + 1) / 2001
-    rng["thirds"], rng["p3"] = [round(float(x), 3) for x in three], round(p3, 4)
-    rng["adds"] = bool(p3 * (nt + 2) < 0.05 and (min(three) > 0 or max(three) < 0))
+    rng["thirds"], rng["p3"] = [round(float(x), 3) if np.isfinite(x) else None for x in three], round(p3, 4)
+    rng["adds"] = bool(np.isfinite(three).all() and p3 * (nt + 2) < 0.05 and (min(three) > 0 or max(three) < 0))
     same = (S["E"] * S["own"])[(S["E"].abs() >= CUT) & S["own"].notna()]        # same days on both sides: a description
     A = S["A"].dropna()
     days = list(A.index[-KEEP:])

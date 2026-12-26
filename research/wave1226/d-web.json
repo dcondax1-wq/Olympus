@@ -1,6 +1,6 @@
 {
  "lane": "d-web",
- "done": false,
+ "done": true,
  "summary": "Two new data hubs: The web shows how tightly NQ hangs on 12 other markets, and Market mood shows risk-on or risk-off; tested honestly, the mood cannot call tomorrow up or down, but it does tell how big the day may be.",
  "items": [
   {
