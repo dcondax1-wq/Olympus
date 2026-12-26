@@ -58,7 +58,7 @@ console.log(JSON.stringify(out));
     mk = read("nq/mkt.css")
     check("Markets: no text under 13 px", not [x for x in re.findall(r"font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px", mk) if float(x) < 13])
     of = read("nq/ofstrip.js")
-    check("footprint: the price scale fits the bars on screen", "windowNow(" in of and "if (stay) return;" in of)
+    check("footprint: the price scale fits the bars on screen", "windowNow(" in of and "if (quiet) return;" in of)
     H = os.path.join(ROOT, "tools", "web_public", "renaissance", "intel", "hubs")
     src = read("renaissance/intel/hubs/market-discoveries.js"); i, j = src.index("const OUT"), src.index("/** the feed")
     code = ("const cap=(s)=>s?s[0].toUpperCase()+s.slice(1):s,int=String;" + src[i:j].replace("export function", "function") + ";const W=await import(process.argv[1]);const A=JSON.parse((await import('fs')).readFileSync(process.argv[2],'utf8')).anomalies;"
