@@ -1,0 +1,51 @@
+{
+ "atlas|good|average": {
+  "red_nights": 1.34,
+  "red_by_1_month": 6.2,
+  "red_by_3_months": 12.8,
+  "median_sessions": 9999.0
+ },
+ "atlas|2021-25|average": {
+  "red_nights": 46.59,
+  "red_by_1_month": 36.2,
+  "red_by_3_months": 86.2,
+  "median_sessions": 28.0
+ },
+ "atlas|good|winners": {
+  "red_nights": 1.31,
+  "red_by_1_month": 5.8,
+  "red_by_3_months": 12.5,
+  "median_sessions": 9999.0
+ },
+ "atlas|2021-25|winners": {
+  "red_nights": 59.88,
+  "red_by_1_month": 38.0,
+  "red_by_3_months": 88.2,
+  "median_sessions": 28.0
+ },
+ "lit|good|average": {
+  "red_nights": 1.09,
+  "red_by_1_month": 2.5,
+  "red_by_3_months": 7.0,
+  "median_sessions": 9999.0
+ },
+ "lit|2021-25|average": {
+  "red_nights": 25.78,
+  "red_by_1_month": 4.8,
+  "red_by_3_months": 19.2,
+  "median_sessions": 119.0
+ },
+ "lit|good|winners": {
+  "red_nights": 1.23,
+  "red_by_1_month": 2.2,
+  "red_by_3_months": 7.0,
+  "median_sessions": 9999.0
+ },
+ "lit|2021-25|winners": {
+  "red_nights": 13.42,
+  "red_by_1_month": 5.0,
+  "red_by_3_months": 17.2,
+  "median_sessions": 151.0
+ },
+ "swap": false
+}

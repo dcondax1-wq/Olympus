@@ -1,0 +1,146 @@
+{
+ "1m H1": {
+  "n": 79,
+  "of": 79,
+  "real_R": 0.77,
+  "random_R": -0.03,
+  "random_p5_p95": [
+   -0.34,
+   0.31
+  ],
+  "p": 0.0002,
+  "opposite_side_R": 0.14,
+  "engine_R": 0.79,
+  "self_check_max_diff_R": 0.061,
+  "self_check_share_same": 0.987,
+  "holm_p": 0.0018
+ },
+ "1m H2": {
+  "n": 40,
+  "of": 40,
+  "real_R": 0.73,
+  "random_R": -0.06,
+  "random_p5_p95": [
+   -0.42,
+   0.37
+  ],
+  "p": 0.0028,
+  "opposite_side_R": 0.1,
+  "engine_R": 0.75,
+  "self_check_max_diff_R": 0.048,
+  "self_check_share_same": 1.0,
+  "holm_p": 0.0224
+ },
+ "1m FRESH": {
+  "n": 15,
+  "of": 15,
+  "real_R": -0.59,
+  "random_R": 0.0,
+  "random_p5_p95": [
+   -0.61,
+   0.83
+  ],
+  "p": 0.9428,
+  "opposite_side_R": 1.08,
+  "engine_R": -0.58,
+  "self_check_max_diff_R": 0.017,
+  "self_check_share_same": 1.0,
+  "holm_p": 1
+ },
+ "5m 2021": {
+  "n": 22,
+  "of": 22,
+  "real_R": -0.37,
+  "random_R": -0.18,
+  "random_p5_p95": [
+   -0.61,
+   0.36
+  ],
+  "p": 0.7117,
+  "opposite_side_R": -0.35,
+  "engine_R": -0.35,
+  "self_check_max_diff_R": 0.058,
+  "self_check_share_same": 1.0,
+  "holm_p": 1
+ },
+ "5m 2022": {
+  "n": 117,
+  "of": 117,
+  "real_R": 0.29,
+  "random_R": 0.0,
+  "random_p5_p95": [
+   -0.25,
+   0.27
+  ],
+  "p": 0.0372,
+  "opposite_side_R": -0.2,
+  "engine_R": 0.31,
+  "self_check_max_diff_R": 0.048,
+  "self_check_share_same": 1.0,
+  "holm_p": 0.2604
+ },
+ "5m 2023": {
+  "n": 124,
+  "of": 124,
+  "real_R": -0.24,
+  "random_R": -0.04,
+  "random_p5_p95": [
+   -0.27,
+   0.2
+  ],
+  "p": 0.9244,
+  "opposite_side_R": 0.02,
+  "engine_R": -0.22,
+  "self_check_max_diff_R": 0.051,
+  "self_check_share_same": 1.0,
+  "holm_p": 1
+ },
+ "5m 2024": {
+  "n": 135,
+  "of": 135,
+  "real_R": 0.03,
+  "random_R": -0.03,
+  "random_p5_p95": [
+   -0.25,
+   0.2
+  ],
+  "p": 0.3145,
+  "opposite_side_R": -0.04,
+  "engine_R": 0.06,
+  "self_check_max_diff_R": 0.058,
+  "self_check_share_same": 1.0,
+  "holm_p": 1
+ },
+ "5m 2025": {
+  "n": 113,
+  "of": 113,
+  "real_R": -0.0,
+  "random_R": -0.03,
+  "random_p5_p95": [
+   -0.28,
+   0.23
+  ],
+  "p": 0.4011,
+  "opposite_side_R": -0.23,
+  "engine_R": 0.02,
+  "self_check_max_diff_R": 0.063,
+  "self_check_share_same": 0.991,
+  "holm_p": 1
+ },
+ "5m 2026": {
+  "n": 85,
+  "of": 85,
+  "real_R": 0.1,
+  "random_R": -0.02,
+  "random_p5_p95": [
+   -0.29,
+   0.29
+  ],
+  "p": 0.2482,
+  "opposite_side_R": 0.11,
+  "engine_R": 0.11,
+  "self_check_max_diff_R": 0.036,
+  "self_check_share_same": 1.0,
+  "holm_p": 1
+ }
+}

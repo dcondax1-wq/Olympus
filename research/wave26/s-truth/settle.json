@@ -1,0 +1,97 @@
+{
+ "C1": {
+  "2021-25": {
+   "n": 997,
+   "avg_r": 0.066,
+   "sd": 1.98,
+   "t": 1.05
+  },
+  "2026 Jan-Jun": {
+   "n": 104,
+   "avg_r": 0.907,
+   "sd": 2.74,
+   "t": 3.38
+  },
+  "2026 Jul-Oct16": {
+   "n": 46,
+   "avg_r": 0.654,
+   "sd": 2.08,
+   "t": 2.14
+  },
+  "UNSEEN": {
+   "n": 30,
+   "avg_r": 0.676,
+   "sd": 2.72,
+   "t": 1.36
+  },
+  "2026 Jul-Dec": {
+   "n": 76,
+   "avg_r": 0.663,
+   "sd": 2.33,
+   "t": 2.48
+  },
+  "t_2026_JulDec_vs_2021_25": 2.17,
+  "trades_to_tell_from_zero_80pct": {
+   "if as good as 2026 Jul-Dec": 77,
+   "if half as good": 307,
+   "if a quarter as good": 1228
+  }
+ },
+ "CM": {
+  "2021-25": {
+   "n": 997,
+   "avg_r": -0.012,
+   "sd": 1.99,
+   "t": -0.18
+  },
+  "2026 Jan-Jun": {
+   "n": 104,
+   "avg_r": 0.856,
+   "sd": 2.74,
+   "t": 3.19
+  },
+  "2026 Jul-Oct16": {
+   "n": 46,
+   "avg_r": 0.608,
+   "sd": 2.07,
+   "t": 1.99
+  },
+  "UNSEEN": {
+   "n": 30,
+   "avg_r": 0.637,
+   "sd": 2.71,
+   "t": 1.29
+  },
+  "2026 Jul-Dec": {
+   "n": 76,
+   "avg_r": 0.619,
+   "sd": 2.33,
+   "t": 2.32
+  },
+  "t_2026_JulDec_vs_2021_25": 2.3,
+  "trades_to_tell_from_zero_80pct": {
+   "if as good as 2026 Jul-Dec": 88,
+   "if half as good": 350,
+   "if a quarter as good": 1398
+  }
+ },
+ "six_months_2021_25": {
+  "best": 8762,
+  "best_ended": "2022-06-02",
+  "then_next_six": -4717,
+  "worst": -7065,
+  "top_fifth_past_mean": 5988,
+  "top_fifth_next_mean": -2007,
+  "all_next_mean": 427,
+  "correlation_past_next": -0.45,
+  "note": "overlapping windows, about 7 separate ones: a hint, not proof"
+ },
+ "last_126_sessions": 9164,
+ "usd_month_per_entry_tick": {
+  "2021-25": 50,
+  "2026 Jan-Jun": 28,
+  "2026 Jul-Oct16": 18,
+  "UNSEEN": 15,
+  "2026 Jul-Dec": 17
+ }
+}

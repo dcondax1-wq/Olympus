@@ -961,6 +961,7 @@ AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   #
 AREAS["pc"].append("hermes_exec")   # botland 12-15: night-1215-hermes execution engine (OFF, Sim only) was not registered
 AREAS["pc"].append("chronos_feed")  # botland 12-15: night-1215-chronos bar-feed journal + hook (trace OFF) was not registered
 
+AREAS.setdefault("research", []).extend(["w26_placebo", "w26_s-bars", "w26_s-btc", "w26_s-days", "w26_s-decay", "w26_s-lit", "w26_s-own", "w26_s-range", "w26_s-search", "w26_s-search2", "w26_s-swing", "w26_s_all", "w26_s_allfive", "w26_s_book", "w26_s_entry", "w26_s_es", "w26_s_exit", "w26_s_fillcost", "w26_s_highin", "w26_s_mix", "w26_s_nightly", "w26_s_orbdeep", "w26_s_phase", "w26_s_prop", "w26_s_rangegate", "w26_s_redteam", "w26_s_relearn", "w26_s_stress", "w26_s_truth"])   # strategy wave 12-26 (research/wave26/): each lane's own check, no browser, 1 to 40 s each
 AREAS.setdefault("research", []).append("regime_trend")   # day-1215-regime-trend: ODR + quiet overnight paper module (OFF, not wired) = backtest
 AREAS["research"].append("discretion_grade")   # day-1222-discretion: daily pre-open plan -> 1m grader -> scorecard (tools/discretion/, research/discretion/journal/; paper only, ~1 s)
 AREAS["olympus"].append("data_hubs")   # day-1218-hubs: the 4 Data hubs (renaissance/hubs/, 3D, market + research files only; browser, ~1 min)

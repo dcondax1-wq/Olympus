@@ -1,0 +1,118 @@
+{
+ "2021-25": {
+  "P2": {
+   "payout_up_share": 0.97,
+   "money_up_share": 0.885,
+   "payout_gain_90": [
+    0.005,
+    0.045,
+    0.093
+   ],
+   "money_gain_90": [
+    -4,
+    7,
+    19
+   ]
+  },
+  "V1": {
+   "payout_up_share": 0.49,
+   "money_up_share": 0.395,
+   "payout_gain_90": [
+    -0.05,
+    0.0,
+    0.05
+   ],
+   "money_gain_90": [
+    -15,
+    -1,
+    10
+   ]
+  },
+  "V2": {
+   "payout_up_share": 0.635,
+   "money_up_share": 0.645,
+   "payout_gain_90": [
+    -0.025,
+    0.008,
+    0.042
+   ],
+   "money_gain_90": [
+    -6,
+    2,
+    10
+   ]
+  },
+  "D1": {
+   "payout_up_share": 0.52,
+   "money_up_share": 0.295,
+   "payout_gain_90": [
+    -0.052,
+    0.003,
+    0.05
+   ],
+   "money_gain_90": [
+    -19,
+    -4,
+    7
+   ]
+  }
+ },
+ "2026": {
+  "P2": {
+   "payout_up_share": 0.68,
+   "money_up_share": 0.795,
+   "payout_gain_90": [
+    -0.033,
+    0.018,
+    0.073
+   ],
+   "money_gain_90": [
+    -17,
+    18,
+    53
+   ]
+  },
+  "V1": {
+   "payout_up_share": 0.695,
+   "money_up_share": 0.685,
+   "payout_gain_90": [
+    -0.027,
+    0.02,
+    0.08
+   ],
+   "money_gain_90": [
+    -22,
+    10,
+    40
+   ]
+  },
+  "V2": {
+   "payout_up_share": 0.68,
+   "money_up_share": 0.78,
+   "payout_gain_90": [
+    -0.023,
+    0.012,
+    0.052
+   ],
+   "money_gain_90": [
+    -9,
+    9,
+    31
+   ]
+  },
+  "D1": {
+   "payout_up_share": 0.88,
+   "money_up_share": 0.93,
+   "payout_gain_90": [
+    -0.013,
+    0.037,
+    0.103
+   ],
+   "money_gain_90": [
+    -5,
+    41,
+    98
+   ]
+  }
+ }
+}

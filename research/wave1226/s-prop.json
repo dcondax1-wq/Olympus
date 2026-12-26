@@ -1,0 +1,71 @@
+{
+ "lane": "s-prop",
+ "done": true,
+ "summary": "Simulated: the Builder 50K gives back about $1.61 per $1 of eval fees in a market like 2021-25 and $6.53 if a quarter of it is like 2026; the 25K gives back $0.83 and $4.22. The bot's sizes stay as they are.",
+ "items": [
+  {
+   "t": "Table of $ back per $1 of fees, $ a month, pass rate, first payout and cash needed for all 4 plans at 6 market levels (50,000 simulated years each, his real prices)",
+   "k": "new",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "The 25K Builder loses about $5 a month in its first year in a market like 2021-25; it needs 0.061R a trade to break even and ATLAS made 0.054R then",
+   "k": "result",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Best possible play solved for every account state: at most $12 to $30 a month better than the bot on the Builders, and it does worse when the market changes. Rejected",
+   "k": "test",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Giving up early on an eval: quitting the 50K at half its room costs $36 a month in a 2021-25 market. Keep every eval that can still trade",
+   "k": "test",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Payout timing: ask as soon as MFFU allows; waiting for the maximum costs about $1 to $3 a month in a 2021-25 market",
+   "k": "test",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Accounts trading together beat taking turns: two 25Ks $126 against $36 a month (a quarter of 2026); turns only cut the cash needed from $756 to $441",
+   "k": "test",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "When to stop buying: a 25K eval is no longer worth its price after about 13 dead in a row (about $820; 5 to 28 depending on the starting guess); 5 to 10 dead in a row is normal luck",
+   "k": "result",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Flat $500 eval / $300 funded on the 50K looks good on ATLAS alone but is a coin flip (50% of 300 reshuffled histories) with LIT + ATLAS. Rejected",
+   "k": "test",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Skip rule for the ATLAS funded 25K (his open question): costs about $30 per funded account in a 2021-25 market, about even in 2026",
+   "k": "result",
+   "p": "research/wave26/s-prop/REPORT.md"
+  },
+  {
+   "t": "Two bugs of my own found and fixed before reporting: the bot copy skipped 1-micro trades it really takes, and the solver's sizes were overwritten; a test now covers both",
+   "k": "fix",
+   "p": "tests/test_w26_s_prop.py"
+  },
+  {
+   "t": "The simulator now sizes LIT and ATLAS exactly like the bot: 13,500 of 13,500 random cases match, weekly stop included",
+   "k": "test",
+   "p": "research/wave26/s-prop/parity_lit.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, add after the 2026-12-23 s-prop line: - 2026-12-26 s-prop (research/wave26/s-prop/, 660 rule rows + ~90 follow-ups, bot's real sizes, 50,000 paths): flat $ or room-share sizes, giving up evals early, waiting for the max payout, taking turns, and the solved best play. None beats the bot on LIT + ATLAS across 2021-25 and both 2026 halves by more than about $1 a month. Do not redo without new trades."
+ ],
+ "left": [
+  "Which market comes next is unknown: every $ figure is a range, not a forecast",
+  "The stop-buying numbers rest on a starting guess about that market",
+  "Refused payouts, price changes, the Rapid news rule and the live stage are not modelled",
+  "Nothing was changed on the bot; no yes / no card came out of this lane"
+ ]
+}

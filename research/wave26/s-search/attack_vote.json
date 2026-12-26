@@ -1,0 +1,79 @@
+{
+ "search": {
+  "2": {
+   "t": 3.38,
+   "trades": 814,
+   "pf": 1.38,
+   "net": 49511,
+   "usd_month": 1192,
+   "max_dd": 4584,
+   "win": 36
+  },
+  "3": {
+   "t": 3.93,
+   "trades": 719,
+   "pf": 1.48,
+   "net": 51599,
+   "usd_month": 1243,
+   "max_dd": 5045,
+   "win": 39
+  },
+  "5": {
+   "t": 3.84,
+   "trades": 496,
+   "pf": 1.57,
+   "net": 37325,
+   "usd_month": 899,
+   "max_dd": 2520,
+   "win": 46
+  }
+ },
+ "chosen": 3,
+ "untouched": {
+  "t": 2.36,
+  "trades": 372,
+  "pf": 1.42,
+  "net": 21810,
+  "usd_month": 1043,
+  "max_dd": 4221,
+  "win": 40
+ },
+ "es": {
+  "t": 1.53,
+  "trades": 359,
+  "pf": 1.26,
+  "net": 13472,
+  "usd_month": 649,
+  "max_dd": 4018,
+  "win": 40
+ },
+ "pieces": [
+  {
+   "name": "2025 Apr-Dec",
+   "trades": 163,
+   "pf": 1.22,
+   "net": 5317,
+   "usd_month": 600,
+   "max_dd": 4221,
+   "win": 38
+  },
+  {
+   "name": "2026 Jan-Jun",
+   "trades": 108,
+   "pf": 1.55,
+   "net": 7937,
+   "usd_month": 1302,
+   "max_dd": 1785,
+   "win": 42
+  },
+  {
+   "name": "2026 Jul-Dec",
+   "trades": 101,
+   "pf": 1.6,
+   "net": 8557,
+   "usd_month": 1437,
+   "max_dd": 2419,
+   "win": 42
+  }
+ ]
+}

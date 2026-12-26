@@ -1,0 +1,482 @@
+{
+ "ATLAS|2021-25|50K|0.2": {
+  "pass": 26.6,
+  "days_to_pass": 14,
+  "first_payout": 2.9,
+  "days_to_payout": 45,
+  "blown": 32.4,
+  "setups_too_big": 51
+ },
+ "ATLAS|2021-25|50K|0.4": {
+  "pass": 26.4,
+  "days_to_pass": 6,
+  "first_payout": 1.8,
+  "days_to_payout": 34,
+  "blown": 98.0,
+  "setups_too_big": 20
+ },
+ "ATLAS|2021-25|25K|0.2": {
+  "pass": 23.6,
+  "days_to_pass": 14,
+  "first_payout": 2.4,
+  "days_to_payout": 49,
+  "blown": 42.1,
+  "setups_too_big": 62
+ },
+ "ATLAS|2021-25|25K|0.4": {
+  "pass": 24.8,
+  "days_to_pass": 5,
+  "first_payout": 1.6,
+  "days_to_payout": 34,
+  "blown": 98.5,
+  "setups_too_big": 24
+ },
+ "ATLAS|2026|50K|0.2": {
+  "pass": 96.5,
+  "days_to_pass": 20,
+  "first_payout": 86.2,
+  "days_to_payout": 54,
+  "blown": 0.0,
+  "setups_too_big": 7
+ },
+ "ATLAS|2026|50K|0.4": {
+  "pass": 85.8,
+  "days_to_pass": 10,
+  "first_payout": 61.1,
+  "days_to_payout": 48,
+  "blown": 26.2,
+  "setups_too_big": 18
+ },
+ "ATLAS|2026|25K|0.2": {
+  "pass": 91.5,
+  "days_to_pass": 21,
+  "first_payout": 75.3,
+  "days_to_payout": 55,
+  "blown": 0.0,
+  "setups_too_big": 30
+ },
+ "ATLAS|2026|25K|0.4": {
+  "pass": 80.1,
+  "days_to_pass": 10,
+  "first_payout": 53.2,
+  "days_to_payout": 46,
+  "blown": 37.0,
+  "setups_too_big": 29
+ },
+ "ATLAS|Jul-Dec 2026|50K|0.2": {
+  "pass": 93.2,
+  "days_to_pass": 26,
+  "first_payout": 72.3,
+  "days_to_payout": 65,
+  "blown": 0.0,
+  "setups_too_big": 8
+ },
+ "ATLAS|Jul-Dec 2026|50K|0.4": {
+  "pass": 80.9,
+  "days_to_pass": 12,
+  "first_payout": 49.6,
+  "days_to_payout": 49,
+  "blown": 29.7,
+  "setups_too_big": 24
+ },
+ "ATLAS|Jul-Dec 2026|25K|0.2": {
+  "pass": 85.5,
+  "days_to_pass": 26,
+  "first_payout": 59.0,
+  "days_to_payout": 65,
+  "blown": 0.0,
+  "setups_too_big": 32
+ },
+ "ATLAS|Jul-Dec 2026|25K|0.4": {
+  "pass": 73.3,
+  "days_to_pass": 12,
+  "first_payout": 40.1,
+  "days_to_payout": 49,
+  "blown": 42.2,
+  "setups_too_big": 36
+ },
+ "C1_IBX|2021-25|50K|0.2": {
+  "pass": 29.9,
+  "days_to_pass": 75,
+  "first_payout": 3.5,
+  "days_to_payout": 101,
+  "blown": 0.0,
+  "setups_too_big": 15
+ },
+ "C1_IBX|2021-25|50K|0.4": {
+  "pass": 48.1,
+  "days_to_pass": 38,
+  "first_payout": 18.1,
+  "days_to_payout": 70,
+  "blown": 1.3,
+  "setups_too_big": 27
+ },
+ "C1_IBX|2021-25|25K|0.2": {
+  "pass": 16.4,
+  "days_to_pass": 80,
+  "first_payout": 0.8,
+  "days_to_payout": 115,
+  "blown": 0.0,
+  "setups_too_big": 54
+ },
+ "C1_IBX|2021-25|25K|0.4": {
+  "pass": 41.8,
+  "days_to_pass": 39,
+  "first_payout": 14.0,
+  "days_to_payout": 70,
+  "blown": 2.7,
+  "setups_too_big": 46
+ },
+ "C1_IBX|2026|50K|0.2": {
+  "pass": 21.4,
+  "days_to_pass": 75,
+  "first_payout": 2.0,
+  "days_to_payout": 99,
+  "blown": 0.0,
+  "setups_too_big": 45
+ },
+ "C1_IBX|2026|50K|0.4": {
+  "pass": 45.6,
+  "days_to_pass": 33,
+  "first_payout": 17.8,
+  "days_to_payout": 63,
+  "blown": 0.0,
+  "setups_too_big": 46
+ },
+ "C1_IBX|2026|25K|0.2": {
+  "pass": 9.0,
+  "days_to_pass": 80,
+  "first_payout": 0.1,
+  "days_to_payout": 83,
+  "blown": 0.0,
+  "setups_too_big": 87
+ },
+ "C1_IBX|2026|25K|0.4": {
+  "pass": 32.9,
+  "days_to_pass": 34,
+  "first_payout": 9.4,
+  "days_to_payout": 64,
+  "blown": 0.0,
+  "setups_too_big": 71
+ },
+ "C1_IBX|Jul-Dec 2026|50K|0.2": {
+  "pass": 3.5,
+  "days_to_pass": 82,
+  "first_payout": 0.1,
+  "days_to_payout": 115,
+  "blown": 0.0,
+  "setups_too_big": 67
+ },
+ "C1_IBX|Jul-Dec 2026|50K|0.4": {
+  "pass": 23.6,
+  "days_to_pass": 33,
+  "first_payout": 6.0,
+  "days_to_payout": 60,
+  "blown": 0.0,
+  "setups_too_big": 62
+ },
+ "C1_IBX|Jul-Dec 2026|25K|0.2": {
+  "pass": 0.0,
+  "days_to_pass": null,
+  "first_payout": 0.0,
+  "days_to_payout": null,
+  "blown": 0.0,
+  "setups_too_big": 93
+ },
+ "C1_IBX|Jul-Dec 2026|25K|0.4": {
+  "pass": 8.0,
+  "days_to_pass": 31,
+  "first_payout": 0.8,
+  "days_to_payout": 68,
+  "blown": 0.0,
+  "setups_too_big": 84
+ },
+ "C7_O5|2021-25|50K|0.2": {
+  "pass": 34.3,
+  "days_to_pass": 61,
+  "first_payout": 4.8,
+  "days_to_payout": 101,
+  "blown": 0.0,
+  "setups_too_big": 21
+ },
+ "C7_O5|2021-25|50K|0.4": {
+  "pass": 47.8,
+  "days_to_pass": 31,
+  "first_payout": 9.3,
+  "days_to_payout": 80,
+  "blown": 1.9,
+  "setups_too_big": 29
+ },
+ "C7_O5|2021-25|25K|0.2": {
+  "pass": 22.6,
+  "days_to_pass": 62,
+  "first_payout": 1.4,
+  "days_to_payout": 100,
+  "blown": 0.0,
+  "setups_too_big": 58
+ },
+ "C7_O5|2021-25|25K|0.4": {
+  "pass": 42.7,
+  "days_to_pass": 32,
+  "first_payout": 7.2,
+  "days_to_payout": 74,
+  "blown": 4.1,
+  "setups_too_big": 48
+ },
+ "C7_O5|2026|50K|0.2": {
+  "pass": 0.9,
+  "days_to_pass": 54,
+  "first_payout": 0.0,
+  "days_to_payout": null,
+  "blown": 0.0,
+  "setups_too_big": 68
+ },
+ "C7_O5|2026|50K|0.4": {
+  "pass": 9.2,
+  "days_to_pass": 33,
+  "first_payout": 0.8,
+  "days_to_payout": 65,
+  "blown": 0.8,
+  "setups_too_big": 69
+ },
+ "C7_O5|2026|25K|0.2": {
+  "pass": 0.1,
+  "days_to_pass": 87,
+  "first_payout": 0.0,
+  "days_to_payout": null,
+  "blown": 0.0,
+  "setups_too_big": 86
+ },
+ "C7_O5|2026|25K|0.4": {
+  "pass": 4.8,
+  "days_to_pass": 24,
+  "first_payout": 0.1,
+  "days_to_payout": 33,
+  "blown": 0.9,
+  "setups_too_big": 82
+ },
+ "C7_O5|Jul-Dec 2026|50K|0.2": {
+  "pass": 0.3,
+  "days_to_pass": 67,
+  "first_payout": 0.0,
+  "days_to_payout": null,
+  "blown": 0.0,
+  "setups_too_big": 67
+ },
+ "C7_O5|Jul-Dec 2026|50K|0.4": {
+  "pass": 10.8,
+  "days_to_pass": 31,
+  "first_payout": 0.8,
+  "days_to_payout": 50,
+  "blown": 0.0,
+  "setups_too_big": 68
+ },
+ "C7_O5|Jul-Dec 2026|25K|0.2": {
+  "pass": 0.1,
+  "days_to_pass": 52,
+  "first_payout": 0.1,
+  "days_to_payout": 103,
+  "blown": 0.0,
+  "setups_too_big": 83
+ },
+ "C7_O5|Jul-Dec 2026|25K|0.4": {
+  "pass": 4.0,
+  "days_to_pass": 26,
+  "first_payout": 0.1,
+  "days_to_payout": 63,
+  "blown": 0.0,
+  "setups_too_big": 82
+ },
+ "C5_PO3|2021-25|50K|0.2": {
+  "pass": 28.8,
+  "days_to_pass": 58,
+  "first_payout": 5.0,
+  "days_to_payout": 96,
+  "blown": 0.0,
+  "setups_too_big": 24
+ },
+ "C5_PO3|2021-25|50K|0.4": {
+  "pass": 42.4,
+  "days_to_pass": 23,
+  "first_payout": 14.9,
+  "days_to_payout": 48,
+  "blown": 10.1,
+  "setups_too_big": 45
+ },
+ "C5_PO3|2021-25|25K|0.2": {
+  "pass": 15.4,
+  "days_to_pass": 62,
+  "first_payout": 1.1,
+  "days_to_payout": 104,
+  "blown": 0.0,
+  "setups_too_big": 57
+ },
+ "C5_PO3|2021-25|25K|0.4": {
+  "pass": 36.5,
+  "days_to_pass": 24,
+  "first_payout": 12.3,
+  "days_to_payout": 52,
+  "blown": 13.2,
+  "setups_too_big": 57
+ },
+ "C5_PO3|2026|50K|0.2": {
+  "pass": 42.5,
+  "days_to_pass": 80,
+  "first_payout": 5.2,
+  "days_to_payout": 107,
+  "blown": 0.0,
+  "setups_too_big": 5
+ },
+ "C5_PO3|2026|50K|0.4": {
+  "pass": 65.0,
+  "days_to_pass": 42,
+  "first_payout": 28.0,
+  "days_to_payout": 77,
+  "blown": 0.0,
+  "setups_too_big": 12
+ },
+ "C5_PO3|2026|25K|0.2": {
+  "pass": 21.9,
+  "days_to_pass": 94,
+  "first_payout": 0.8,
+  "days_to_payout": 110,
+  "blown": 0.0,
+  "setups_too_big": 54
+ },
+ "C5_PO3|2026|25K|0.4": {
+  "pass": 59.5,
+  "days_to_pass": 45,
+  "first_payout": 24.2,
+  "days_to_payout": 82,
+  "blown": 0.0,
+  "setups_too_big": 29
+ },
+ "C5_PO3|Jul-Dec 2026|50K|0.2": {
+  "pass": 9.8,
+  "days_to_pass": 93,
+  "first_payout": 0.1,
+  "days_to_payout": 97,
+  "blown": 0.0,
+  "setups_too_big": 11
+ },
+ "C5_PO3|Jul-Dec 2026|50K|0.4": {
+  "pass": 41.9,
+  "days_to_pass": 58,
+  "first_payout": 9.5,
+  "days_to_payout": 96,
+  "blown": 0.0,
+  "setups_too_big": 16
+ },
+ "C5_PO3|Jul-Dec 2026|25K|0.2": {
+  "pass": 1.3,
+  "days_to_pass": 112,
+  "first_payout": 0.0,
+  "days_to_payout": null,
+  "blown": 0.0,
+  "setups_too_big": 69
+ },
+ "C5_PO3|Jul-Dec 2026|25K|0.4": {
+  "pass": 33.1,
+  "days_to_pass": 62,
+  "first_payout": 5.2,
+  "days_to_payout": 96,
+  "blown": 0.0,
+  "setups_too_big": 33
+ },
+ "ATLAS+IBX|2021-25|50K|0.2": {
+  "pass": 30.4,
+  "days_to_pass": 14,
+  "first_payout": 3.9,
+  "days_to_payout": 47,
+  "blown": 33.9,
+  "setups_too_big": 57
+ },
+ "ATLAS+IBX|2021-25|50K|0.4": {
+  "pass": 29.9,
+  "days_to_pass": 5,
+  "first_payout": 2.8,
+  "days_to_payout": 22,
+  "blown": 97.2,
+  "setups_too_big": 27
+ },
+ "ATLAS+IBX|2021-25|25K|0.2": {
+  "pass": 27.1,
+  "days_to_pass": 16,
+  "first_payout": 2.9,
+  "days_to_payout": 48,
+  "blown": 44.0,
+  "setups_too_big": 70
+ },
+ "ATLAS+IBX|2021-25|25K|0.4": {
+  "pass": 28.7,
+  "days_to_pass": 5,
+  "first_payout": 2.3,
+  "days_to_payout": 20,
+  "blown": 97.7,
+  "setups_too_big": 33
+ },
+ "ATLAS+IBX|2026|50K|0.2": {
+  "pass": 96.3,
+  "days_to_pass": 18,
+  "first_payout": 88.7,
+  "days_to_payout": 51,
+  "blown": 0.0,
+  "setups_too_big": 18
+ },
+ "ATLAS+IBX|2026|50K|0.4": {
+  "pass": 84.5,
+  "days_to_pass": 9,
+  "first_payout": 59.2,
+  "days_to_payout": 44,
+  "blown": 28.4,
+  "setups_too_big": 29
+ },
+ "ATLAS+IBX|2026|25K|0.2": {
+  "pass": 91.3,
+  "days_to_pass": 21,
+  "first_payout": 74.8,
+  "days_to_payout": 54,
+  "blown": 0.0,
+  "setups_too_big": 48
+ },
+ "ATLAS+IBX|2026|25K|0.4": {
+  "pass": 80.1,
+  "days_to_pass": 9,
+  "first_payout": 52.5,
+  "days_to_payout": 42,
+  "blown": 38.9,
+  "setups_too_big": 41
+ },
+ "ATLAS+IBX|Jul-Dec 2026|50K|0.2": {
+  "pass": 90.8,
+  "days_to_pass": 24,
+  "first_payout": 70.2,
+  "days_to_payout": 62,
+  "blown": 0.0,
+  "setups_too_big": 25
+ },
+ "ATLAS+IBX|Jul-Dec 2026|50K|0.4": {
+  "pass": 78.3,
+  "days_to_pass": 11,
+  "first_payout": 45.3,
+  "days_to_payout": 43,
+  "blown": 34.3,
+  "setups_too_big": 39
+ },
+ "ATLAS+IBX|Jul-Dec 2026|25K|0.2": {
+  "pass": 82.5,
+  "days_to_pass": 27,
+  "first_payout": 54.7,
+  "days_to_payout": 65,
+  "blown": 0.0,
+  "setups_too_big": 54
+ },
+ "ATLAS+IBX|Jul-Dec 2026|25K|0.4": {
+  "pass": 68.3,
+  "days_to_pass": 12,
+  "first_payout": 36.8,
+  "days_to_payout": 44,
+  "blown": 46.7,
+  "setups_too_big": 53
+ }
+}

@@ -1,0 +1,82 @@
+[
+ {
+  "plan": "B50",
+  "guess": "used in the report",
+  "first_eval_worth": 534,
+  "stop_after_dead": 48,
+  "worth_after_10": 85,
+  "worth_after_20": 38
+ },
+ {
+  "plan": "B50",
+  "guess": "gloomy",
+  "first_eval_worth": 88,
+  "stop_after_dead": 35,
+  "worth_after_10": 36,
+  "worth_after_20": 15
+ },
+ {
+  "plan": "B50",
+  "guess": "all levels equal",
+  "first_eval_worth": 1168,
+  "stop_after_dead": 49,
+  "worth_after_10": 106,
+  "worth_after_20": 45
+ },
+ {
+  "plan": "B50",
+  "guess": "mostly like 2021-25",
+  "first_eval_worth": 181,
+  "stop_after_dead": 82,
+  "worth_after_10": 106,
+  "worth_after_20": 74
+ },
+ {
+  "plan": "B50",
+  "guess": "hopeful",
+  "first_eval_worth": 980,
+  "stop_after_dead": 81,
+  "worth_after_10": 185,
+  "worth_after_20": 100
+ },
+ {
+  "plan": "B25",
+  "guess": "used in the report",
+  "first_eval_worth": 265,
+  "stop_after_dead": 13,
+  "worth_after_10": 8,
+  "worth_after_20": -12
+ },
+ {
+  "plan": "B25",
+  "guess": "gloomy",
+  "first_eval_worth": 21,
+  "stop_after_dead": 5,
+  "worth_after_10": -10,
+  "worth_after_20": -19
+ },
+ {
+  "plan": "B25",
+  "guess": "all levels equal",
+  "first_eval_worth": 615,
+  "stop_after_dead": 15,
+  "worth_after_10": 14,
+  "worth_after_20": -10
+ },
+ {
+  "plan": "B25",
+  "guess": "mostly like 2021-25",
+  "first_eval_worth": 66,
+  "stop_after_dead": 25,
+  "worth_after_10": 19,
+  "worth_after_20": 5
+ },
+ {
+  "plan": "B25",
+  "guess": "hopeful",
+  "first_eval_worth": 509,
+  "stop_after_dead": 28,
+  "worth_after_10": 47,
+  "worth_after_20": 11
+ }
+]

@@ -1,0 +1,33 @@
+{
+ "like Jan-Jun 2026": {
+  "in63": 75.3,
+  "in126": 97.7,
+  "in252": 100.0,
+  "median_days": 42
+ },
+ "like Jul-Dec 2026": {
+  "in63": 29.8,
+  "in126": 71.1,
+  "in252": 96.1,
+  "median_days": 89
+ },
+ "half as good": {
+  "in63": 21.6,
+  "in126": 46.7,
+  "in252": 75.5,
+  "median_days": 136
+ },
+ "dead": {
+  "in63": 4.4,
+  "in126": 10.7,
+  "in252": 22.8,
+  "median_days": null
+ },
+ "bad": {
+  "in63": 0.8,
+  "in126": 2.1,
+  "in252": 4.4,
+  "median_days": null
+ },
+ "line": 4.1018895915699645
+}

@@ -1,0 +1,16 @@
+{"lane": "s-nightly", "done": true,
+ "summary": "One command now says in 5 plain lines and 9 seconds whether the bots still behave as tested. Tonight: ATLAS is normal, LIT finds only half the trades it did when tested.",
+ "items": [
+  {"t": "New read-only command, python tools/nightly_strategy.py: 15 checks in 5 lines (data, rules, ATLAS, LIT, market and safety), about 9 seconds", "k": "new", "p": "tools/nightly_strategy.py"},
+  {"t": "LIT found 11 trades in the last 40 sessions, the tested months usually 23. Setups are as common as before (6.6 a session against 6.5); a stricter outcome of the 1-minute confirmation explains about half of the drop", "k": "found", "p": "research/wave26/s-nightly/REPORT.md"},
+  {"t": "Replayed at $250 risk since the tests ended on Oct 16: ATLAS +$6,243 on 32 trades, LIT -$2,181 on 14 trades. Not real fills", "k": "result", "p": "research/wave26/s-nightly/REPORT.md"},
+  {"t": "The alarm is measured: red on 1.2 (ATLAS) and 1.0 (LIT) nights in 100 when nothing is wrong. With the profit gone it is red within 3 months in 88 and 59 of 100 cases", "k": "test", "p": "research/wave26/s-nightly/study.json"},
+  {"t": "One red night proves little: with nothing wrong, 37 of 100 ATLAS years and 24 of 100 LIT years still have one", "k": "found", "p": "research/wave26/s-nightly/study.json"},
+  {"t": "Counting real winners instead of the 60-trade average: catches ATLAS a little sooner (88 against 86 in 100) but LIT later (17 against 19), so not used", "k": "test", "p": "research/wave26/s-nightly/winners.json"},
+  {"t": "A test with 22 checks: missing files, old bars, a lost day, a changed setting and a pause that is off never show green", "k": "test", "p": "tests/test_w26_s_nightly.py"}
+ ],
+ "wire": [
+  "nightly learning step: python -X utf8 tools/nightly_strategy.py --json > research/lab/nightly_strategy.json (exit code 1, 2 or 3 is a light, not a failure)",
+  "after an approved change to live_model*.json or second_model.json: python -X utf8 tools/nightly_strategy.py --rebase"
+ ],
+ "left": ["Not run on the trading PC yet; the pause line says 'not checked' anywhere else", "Why LIT's 1-minute confirmation passes fewer setups is a lead from 14 trades, not proven", "'Tested' means Jan 1 to Oct 16 2026, the months the rules were chosen on"]}

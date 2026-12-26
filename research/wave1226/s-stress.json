@@ -1,0 +1,33 @@
+{
+ "lane": "s-stress",
+ "done": true,
+ "summary": "In the 20 worst ATLAS weeks since 2021 the five accounts lose about $1,830 together and only the small 25K #2 goes out that week; none of 7 extra brakes was worth it.",
+ "items": [
+  {
+   "t": "20 worst weeks replayed on today's five accounts, 7 brakes tested: NO to all",
+   "k": "result",
+   "p": "research/wave26/s-stress/REPORT.md"
+  },
+  {
+   "t": "The Builder 25K #2 has room for about one losing trade: out of play in 177 of 271 replayed weeks",
+   "k": "found",
+   "p": "research/wave26/s-stress/check.json"
+  },
+  {
+   "t": "The replay repeats the x-team study's six-month numbers exactly",
+   "k": "test",
+   "p": "research/wave26/s-stress/check.json"
+  },
+  {
+   "t": "Test for the replay and the brakes",
+   "k": "test",
+   "p": "tests/test_w26_s_stress.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 Fleet brakes in the 20 worst ATLAS weeks (research/wave26/s-stress/, PREREG 9052362a, five accounts, real size functions): first loss ends the day, 2 in a row / 3 losses / -2R end the week, top 3 accounts after 2 losses, VIX above 30, 3 in a row then 2 days off. Six-month cash 2026 Jan-Jun: now $15,760, brakes $7,681 to $13,224 (VIX: no change). REJECTED: all 7."
+ ],
+ "left": [
+  "After a worst week the next 15 sessions averaged -1.6R against +2.0R otherwise: 20 weeks, seen after the run, needs its own test"
+ ]
+}

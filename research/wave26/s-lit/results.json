@@ -1,0 +1,4089 @@
+{
+ "variants": 37,
+ "live": {
+  "H1": {
+   "n": 80,
+   "net": 31640,
+   "pf": 4.56,
+   "month": 5191,
+   "dd": -2247,
+   "badweeks": 14,
+   "badsum": -6670,
+   "worst_week": -1527,
+   "per_week": 3.12
+  },
+  "H2": {
+   "n": 40,
+   "net": 9739,
+   "pf": 2.82,
+   "month": 2622,
+   "dd": -1466,
+   "badweeks": 9,
+   "badsum": -3876,
+   "worst_week": -895,
+   "per_week": 2.56
+  },
+  "FRESH": {
+   "n": 15,
+   "net": -1910,
+   "pf": 0.01,
+   "month": -836,
+   "dd": -1910,
+   "badweeks": 6,
+   "badsum": -1936,
+   "worst_week": -525,
+   "per_week": 1.56
+  },
+  "REF": {
+   "n": 512,
+   "net": -3802,
+   "pf": 0.96,
+   "month": -74,
+   "dd": -22141,
+   "badweeks": 148,
+   "badsum": -81079,
+   "worst_week": -2174,
+   "per_week": 2.39
+  }
+ },
+ "live_5m": {
+  "H1": {
+   "n": 54,
+   "net": 5009,
+   "pf": 1.65,
+   "month": 822,
+   "dd": -3433,
+   "badweeks": 18,
+   "badsum": -7016,
+   "worst_week": -1087,
+   "per_week": 2.11
+  },
+  "H2": {
+   "n": 23,
+   "net": 1444,
+   "pf": 1.36,
+   "month": 389,
+   "dd": -1335,
+   "badweeks": 8,
+   "badsum": -3244,
+   "worst_week": -761,
+   "per_week": 1.47
+  },
+  "FRESH": {
+   "n": 8,
+   "net": -619,
+   "pf": 0.0,
+   "month": -271,
+   "dd": -619,
+   "badweeks": 5,
+   "badsum": -619,
+   "worst_week": -303,
+   "per_week": 0.83
+  },
+  "REF": {
+   "n": 511,
+   "net": -3283,
+   "pf": 0.97,
+   "month": -64,
+   "dd": -22141,
+   "badweeks": 147,
+   "badsum": -80683,
+   "worst_week": -2174,
+   "per_week": 2.38
+  }
+ },
+ "trades_without_features": 0,
+ "rules": {
+  "d1_T": {
+   "rule": "skip VXN level: top third",
+   "keep80": false,
+   "badcut": true,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 32,
+     "net": 20204,
+     "pf": 6.16,
+     "month": 3315,
+     "dd": -1898,
+     "badweeks": 9,
+     "badsum": -3321,
+     "worst_week": -1527,
+     "per_week": 1.25
+    },
+    "H2": {
+     "n": 30,
+     "net": 9527,
+     "pf": 3.64,
+     "month": 2565,
+     "dd": -1255,
+     "badweeks": 4,
+     "badsum": -2140,
+     "worst_week": -895,
+     "per_week": 1.92
+    },
+    "FRESH": {
+     "n": 4,
+     "net": -794,
+     "pf": 0.0,
+     "month": -347,
+     "dd": -794,
+     "badweeks": 3,
+     "badsum": -794,
+     "worst_week": -354,
+     "per_week": 0.42
+    },
+    "REF": {
+     "n": 395,
+     "net": -8265,
+     "pf": 0.91,
+     "month": -162,
+     "dd": -21870,
+     "badweeks": 121,
+     "badsum": -69710,
+     "worst_week": -2174,
+     "per_week": 1.84
+    }
+   },
+   "kept": {
+    "H1": 64,
+    "H2": 98
+   }
+  },
+  "d1_B": {
+   "rule": "skip VXN level: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 76,
+     "net": 27652,
+     "pf": 4.19,
+     "month": 4537,
+     "dd": -2247,
+     "badweeks": 13,
+     "badsum": -6432,
+     "worst_week": -1320,
+     "per_week": 2.97
+    },
+    "H2": {
+     "n": 21,
+     "net": 4348,
+     "pf": 2.47,
+     "month": 1171,
+     "dd": -1109,
+     "badweeks": 9,
+     "badsum": -2961,
+     "worst_week": -664,
+     "per_week": 1.35
+    },
+    "FRESH": {
+     "n": 15,
+     "net": -1910,
+     "pf": 0.01,
+     "month": -836,
+     "dd": -1910,
+     "badweeks": 6,
+     "badsum": -1936,
+     "worst_week": -525,
+     "per_week": 1.56
+    },
+    "REF": {
+     "n": 281,
+     "net": 13421,
+     "pf": 1.32,
+     "month": 263,
+     "dd": -9935,
+     "badweeks": 89,
+     "badsum": -33470,
+     "worst_week": -1376,
+     "per_week": 1.31
+    }
+   },
+   "kept": {
+    "H1": 87,
+    "H2": 45
+   }
+  },
+  "d2_T": {
+   "rule": "skip week range vs month: top third",
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 48,
+     "net": 29407,
+     "pf": 6.9,
+     "month": 4825,
+     "dd": -1970,
+     "badweeks": 11,
+     "badsum": -4376,
+     "worst_week": -1251,
+     "per_week": 1.88
+    },
+    "H2": {
+     "n": 34,
+     "net": 9675,
+     "pf": 3.32,
+     "month": 2605,
+     "dd": -1083,
+     "badweeks": 8,
+     "badsum": -3222,
+     "worst_week": -894,
+     "per_week": 2.18
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1658,
+     "pf": 0.0,
+     "month": -725,
+     "dd": -1658,
+     "badweeks": 5,
+     "badsum": -1658,
+     "worst_week": -525,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 375,
+     "net": -130,
+     "pf": 1.0,
+     "month": -3,
+     "dd": -9948,
+     "badweeks": 133,
+     "badsum": -61378,
+     "worst_week": -2174,
+     "per_week": 1.75
+    }
+   },
+   "kept": {
+    "H1": 93,
+    "H2": 99
+   }
+  },
+  "d2_B": {
+   "rule": "skip week range vs month: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 58,
+     "net": 20264,
+     "pf": 4.04,
+     "month": 3325,
+     "dd": -1899,
+     "badweeks": 13,
+     "badsum": -4943,
+     "worst_week": -1527,
+     "per_week": 2.27
+    },
+    "H2": {
+     "n": 24,
+     "net": 7524,
+     "pf": 3.18,
+     "month": 2026,
+     "dd": -2328,
+     "badweeks": 5,
+     "badsum": -2564,
+     "worst_week": -895,
+     "per_week": 1.54
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1385,
+     "pf": 0.02,
+     "month": -606,
+     "dd": -1385,
+     "badweeks": 5,
+     "badsum": -1411,
+     "worst_week": -493,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 354,
+     "net": -13925,
+     "pf": 0.8,
+     "month": -273,
+     "dd": -24617,
+     "badweeks": 118,
+     "badsum": -60349,
+     "worst_week": -1634,
+     "per_week": 1.65
+    }
+   },
+   "kept": {
+    "H1": 64,
+    "H2": 77
+   }
+  },
+  "d3_T": {
+   "rule": "skip 20-day range %: top third",
+   "keep80": false,
+   "badcut": true,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 40,
+     "net": 15969,
+     "pf": 4.59,
+     "month": 2620,
+     "dd": -1899,
+     "badweeks": 6,
+     "badsum": -3630,
+     "worst_week": -1527,
+     "per_week": 1.56
+    },
+    "H2": {
+     "n": 25,
+     "net": 10339,
+     "pf": 4.69,
+     "month": 2784,
+     "dd": -1255,
+     "badweeks": 2,
+     "badsum": -1327,
+     "worst_week": -895,
+     "per_week": 1.6
+    },
+    "FRESH": {
+     "n": 4,
+     "net": -467,
+     "pf": 0.05,
+     "month": -204,
+     "dd": -493,
+     "badweeks": 1,
+     "badsum": -493,
+     "worst_week": -493,
+     "per_week": 0.42
+    },
+    "REF": {
+     "n": 399,
+     "net": -12935,
+     "pf": 0.85,
+     "month": -253,
+     "dd": -21101,
+     "badweeks": 118,
+     "badsum": -69783,
+     "worst_week": -2174,
+     "per_week": 1.86
+    }
+   },
+   "kept": {
+    "H1": 50,
+    "H2": 106
+   }
+  },
+  "d3_B": {
+   "rule": "skip 20-day range %: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 66,
+     "net": 22111,
+     "pf": 4.17,
+     "month": 3628,
+     "dd": -2247,
+     "badweeks": 12,
+     "badsum": -5113,
+     "worst_week": -1251,
+     "per_week": 2.58
+    },
+    "H2": {
+     "n": 17,
+     "net": 1244,
+     "pf": 1.49,
+     "month": 335,
+     "dd": -1466,
+     "badweeks": 7,
+     "badsum": -2549,
+     "worst_week": -662,
+     "per_week": 1.09
+    },
+    "FRESH": {
+     "n": 15,
+     "net": -1910,
+     "pf": 0.01,
+     "month": -836,
+     "dd": -1910,
+     "badweeks": 6,
+     "badsum": -1936,
+     "worst_week": -525,
+     "per_week": 1.56
+    },
+    "REF": {
+     "n": 302,
+     "net": 4728,
+     "pf": 1.09,
+     "month": 93,
+     "dd": -13208,
+     "badweeks": 95,
+     "badsum": -39965,
+     "worst_week": -1753,
+     "per_week": 1.41
+    }
+   },
+   "kept": {
+    "H1": 70,
+    "H2": 13
+   }
+  },
+  "d4_T": {
+   "rule": "skip prior day trendiness: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 50,
+     "net": 13721,
+     "pf": 3.24,
+     "month": 2251,
+     "dd": -2137,
+     "badweeks": 16,
+     "badsum": -5742,
+     "worst_week": -1527,
+     "per_week": 1.95
+    },
+    "H2": {
+     "n": 28,
+     "net": 11275,
+     "pf": 4.4,
+     "month": 3036,
+     "dd": -1186,
+     "badweeks": 8,
+     "badsum": -2790,
+     "worst_week": -787,
+     "per_week": 1.79
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1295,
+     "pf": 0.02,
+     "month": -566,
+     "dd": -1295,
+     "badweeks": 6,
+     "badsum": -1321,
+     "worst_week": -524,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 365,
+     "net": 1457,
+     "pf": 1.02,
+     "month": 29,
+     "dd": -10339,
+     "badweeks": 140,
+     "badsum": -55439,
+     "worst_week": -1747,
+     "per_week": 1.7
+    }
+   },
+   "kept": {
+    "H1": 43,
+    "H2": 116
+   }
+  },
+  "d4_B": {
+   "rule": "skip prior day trendiness: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 59,
+     "net": 37333,
+     "pf": 8.02,
+     "month": 6125,
+     "dd": -1901,
+     "badweeks": 14,
+     "badsum": -4923,
+     "worst_week": -1251,
+     "per_week": 2.3
+    },
+    "H2": {
+     "n": 28,
+     "net": 4801,
+     "pf": 2.28,
+     "month": 1293,
+     "dd": -1843,
+     "badweeks": 10,
+     "badsum": -2864,
+     "worst_week": -895,
+     "per_week": 1.79
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1651,
+     "pf": 0.02,
+     "month": -722,
+     "dd": -1651,
+     "badweeks": 6,
+     "badsum": -1677,
+     "worst_week": -492,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 354,
+     "net": -12577,
+     "pf": 0.84,
+     "month": -246,
+     "dd": -24446,
+     "badweeks": 144,
+     "badsum": -68442,
+     "worst_week": -2174,
+     "per_week": 1.65
+    }
+   },
+   "kept": {
+    "H1": 118,
+    "H2": 49
+   }
+  },
+  "d7_T": {
+   "rule": "skip overnight range: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 56,
+     "net": 33689,
+     "pf": 6.69,
+     "month": 5527,
+     "dd": -1530,
+     "badweeks": 12,
+     "badsum": -4376,
+     "worst_week": -1251,
+     "per_week": 2.19
+    },
+    "H2": {
+     "n": 32,
+     "net": 4610,
+     "pf": 1.97,
+     "month": 1241,
+     "dd": -1465,
+     "badweeks": 8,
+     "badsum": -3829,
+     "worst_week": -894,
+     "per_week": 2.05
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1735,
+     "pf": 0.01,
+     "month": -759,
+     "dd": -1735,
+     "badweeks": 5,
+     "badsum": -1761,
+     "worst_week": -525,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 390,
+     "net": 4146,
+     "pf": 1.05,
+     "month": 81,
+     "dd": -13151,
+     "badweeks": 136,
+     "badsum": -64710,
+     "worst_week": -2174,
+     "per_week": 1.82
+    }
+   },
+   "kept": {
+    "H1": 106,
+    "H2": 47
+   }
+  },
+  "d7_B": {
+   "rule": "skip overnight range: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 59,
+     "net": 21795,
+     "pf": 4.45,
+     "month": 3576,
+     "dd": -1899,
+     "badweeks": 15,
+     "badsum": -4951,
+     "worst_week": -1527,
+     "per_week": 2.3
+    },
+    "H2": {
+     "n": 25,
+     "net": 8238,
+     "pf": 3.63,
+     "month": 2218,
+     "dd": -1192,
+     "badweeks": 7,
+     "badsum": -2550,
+     "worst_week": -665,
+     "per_week": 1.6
+    },
+    "FRESH": {
+     "n": 8,
+     "net": -628,
+     "pf": 0.04,
+     "month": -275,
+     "dd": -628,
+     "badweeks": 6,
+     "badsum": -654,
+     "worst_week": -215,
+     "per_week": 0.83
+    },
+    "REF": {
+     "n": 345,
+     "net": 9658,
+     "pf": 1.15,
+     "month": 189,
+     "dd": -10058,
+     "badweeks": 125,
+     "badsum": -52520,
+     "worst_week": -1522,
+     "per_week": 1.61
+    }
+   },
+   "kept": {
+    "H1": 69,
+    "H2": 85
+   }
+  },
+  "d9_T": {
+   "rule": "skip follow-through, all setups: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 59,
+     "net": 31766,
+     "pf": 6.08,
+     "month": 5212,
+     "dd": -1852,
+     "badweeks": 12,
+     "badsum": -3807,
+     "worst_week": -980,
+     "per_week": 2.3
+    },
+    "H2": {
+     "n": 31,
+     "net": 7266,
+     "pf": 2.86,
+     "month": 1956,
+     "dd": -1839,
+     "badweeks": 7,
+     "badsum": -2791,
+     "worst_week": -895,
+     "per_week": 1.99
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1405,
+     "pf": 0.02,
+     "month": -615,
+     "dd": -1405,
+     "badweeks": 5,
+     "badsum": -1431,
+     "worst_week": -525,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 394,
+     "net": -12648,
+     "pf": 0.84,
+     "month": -248,
+     "dd": -23177,
+     "badweeks": 136,
+     "badsum": -66578,
+     "worst_week": -2174,
+     "per_week": 1.84
+    }
+   },
+   "kept": {
+    "H1": 100,
+    "H2": 75
+   }
+  },
+  "d9_B": {
+   "rule": "skip follow-through, all setups: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 52,
+     "net": 28190,
+     "pf": 5.92,
+     "month": 4625,
+     "dd": -1961,
+     "badweeks": 13,
+     "badsum": -4015,
+     "worst_week": -1251,
+     "per_week": 2.03
+    },
+    "H2": {
+     "n": 22,
+     "net": 7398,
+     "pf": 3.12,
+     "month": 1992,
+     "dd": -1132,
+     "badweeks": 7,
+     "badsum": -3130,
+     "worst_week": -894,
+     "per_week": 1.41
+    },
+    "FRESH": {
+     "n": 7,
+     "net": -999,
+     "pf": 0.0,
+     "month": -437,
+     "dd": -999,
+     "badweeks": 3,
+     "badsum": -999,
+     "worst_week": -493,
+     "per_week": 0.73
+    },
+    "REF": {
+     "n": 311,
+     "net": 5668,
+     "pf": 1.09,
+     "month": 111,
+     "dd": -7966,
+     "badweeks": 103,
+     "badsum": -49517,
+     "worst_week": -1746,
+     "per_week": 1.45
+    }
+   },
+   "kept": {
+    "H1": 89,
+    "H2": 76
+   }
+  },
+  "d10_T": {
+   "rule": "skip follow-through, valid setups: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 69,
+     "net": 16281,
+     "pf": 3.02,
+     "month": 2671,
+     "dd": -2144,
+     "badweeks": 14,
+     "badsum": -5936,
+     "worst_week": -1527,
+     "per_week": 2.7
+    },
+    "H2": {
+     "n": 29,
+     "net": 3716,
+     "pf": 1.99,
+     "month": 1001,
+     "dd": -1255,
+     "badweeks": 8,
+     "badsum": -2642,
+     "worst_week": -895,
+     "per_week": 1.86
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1405,
+     "pf": 0.02,
+     "month": -615,
+     "dd": -1405,
+     "badweeks": 5,
+     "badsum": -1431,
+     "worst_week": -525,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 387,
+     "net": -2515,
+     "pf": 0.97,
+     "month": -49,
+     "dd": -24977,
+     "badweeks": 132,
+     "badsum": -65689,
+     "worst_week": -1809,
+     "per_week": 1.81
+    }
+   },
+   "kept": {
+    "H1": 51,
+    "H2": 38
+   }
+  },
+  "d10_B": {
+   "rule": "skip follow-through, valid setups: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 33,
+     "net": 15054,
+     "pf": 4.04,
+     "month": 2470,
+     "dd": -3354,
+     "badweeks": 12,
+     "badsum": -4858,
+     "worst_week": -1251,
+     "per_week": 1.29
+    },
+    "H2": {
+     "n": 23,
+     "net": 6255,
+     "pf": 2.89,
+     "month": 1684,
+     "dd": -1482,
+     "badweeks": 7,
+     "badsum": -2950,
+     "worst_week": -662,
+     "per_week": 1.47
+    },
+    "FRESH": {
+     "n": 9,
+     "net": -900,
+     "pf": 0.03,
+     "month": -394,
+     "dd": -900,
+     "badweeks": 4,
+     "badsum": -926,
+     "worst_week": -284,
+     "per_week": 0.94
+    },
+    "REF": {
+     "n": 311,
+     "net": -3851,
+     "pf": 0.94,
+     "month": -75,
+     "dd": -14221,
+     "badweeks": 108,
+     "badsum": -53180,
+     "worst_week": -1746,
+     "per_week": 1.45
+    }
+   },
+   "kept": {
+    "H1": 48,
+    "H2": 64
+   }
+  },
+  "s2_T": {
+   "rule": "skip stop size in ATR: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 55,
+     "net": 20559,
+     "pf": 3.7,
+     "month": 3373,
+     "dd": -2079,
+     "badweeks": 16,
+     "badsum": -6546,
+     "worst_week": -1624,
+     "per_week": 2.15
+    },
+    "H2": {
+     "n": 27,
+     "net": 6879,
+     "pf": 2.27,
+     "month": 1852,
+     "dd": -1913,
+     "badweeks": 8,
+     "badsum": -4329,
+     "worst_week": -1018,
+     "per_week": 1.73
+    },
+    "FRESH": {
+     "n": 13,
+     "net": -1143,
+     "pf": 0.02,
+     "month": -500,
+     "dd": -1143,
+     "badweeks": 5,
+     "badsum": -1169,
+     "worst_week": -525,
+     "per_week": 1.35
+    },
+    "REF": {
+     "n": 373,
+     "net": -1895,
+     "pf": 0.98,
+     "month": -37,
+     "dd": -16319,
+     "badweeks": 137,
+     "badsum": -68631,
+     "worst_week": -2174,
+     "per_week": 1.74
+    }
+   },
+   "kept": {
+    "H1": 65,
+    "H2": 71
+   }
+  },
+  "s2_B": {
+   "rule": "skip stop size in ATR: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 70,
+     "net": 23884,
+     "pf": 3.82,
+     "month": 3918,
+     "dd": -3584,
+     "badweeks": 16,
+     "badsum": -7408,
+     "worst_week": -1527,
+     "per_week": 2.73
+    },
+    "H2": {
+     "n": 26,
+     "net": 2072,
+     "pf": 1.7,
+     "month": 558,
+     "dd": -1607,
+     "badweeks": 7,
+     "badsum": -1647,
+     "worst_week": -466,
+     "per_week": 1.67
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1692,
+     "pf": 0.02,
+     "month": -740,
+     "dd": -1692,
+     "badweeks": 6,
+     "badsum": -1718,
+     "worst_week": -492,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 386,
+     "net": -14422,
+     "pf": 0.8,
+     "month": -283,
+     "dd": -20903,
+     "badweeks": 145,
+     "badsum": -61141,
+     "worst_week": -2174,
+     "per_week": 1.8
+    }
+   },
+   "kept": {
+    "H1": 75,
+    "H2": 21
+   }
+  },
+  "s3_T": {
+   "rule": "skip stop size vs daily range: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 57,
+     "net": 32783,
+     "pf": 5.16,
+     "month": 5379,
+     "dd": -1741,
+     "badweeks": 12,
+     "badsum": -5763,
+     "worst_week": -1624,
+     "per_week": 2.23
+    },
+    "H2": {
+     "n": 29,
+     "net": 5624,
+     "pf": 1.94,
+     "month": 1514,
+     "dd": -1913,
+     "badweeks": 9,
+     "badsum": -5542,
+     "worst_week": -1018,
+     "per_week": 1.86
+    },
+    "FRESH": {
+     "n": 14,
+     "net": -1936,
+     "pf": 0.0,
+     "month": -847,
+     "dd": -1936,
+     "badweeks": 6,
+     "badsum": -1936,
+     "worst_week": -525,
+     "per_week": 1.46
+    },
+    "REF": {
+     "n": 406,
+     "net": 928,
+     "pf": 1.01,
+     "month": 18,
+     "dd": -21921,
+     "badweeks": 144,
+     "badsum": -75215,
+     "worst_week": -2174,
+     "per_week": 1.89
+    }
+   },
+   "kept": {
+    "H1": 104,
+    "H2": 58
+   }
+  },
+  "s3_B": {
+   "rule": "skip stop size vs daily range: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 67,
+     "net": 11387,
+     "pf": 2.37,
+     "month": 1868,
+     "dd": -2524,
+     "badweeks": 17,
+     "badsum": -7003,
+     "worst_week": -1409,
+     "per_week": 2.62
+    },
+    "H2": {
+     "n": 30,
+     "net": 3108,
+     "pf": 1.95,
+     "month": 837,
+     "dd": -936,
+     "badweeks": 6,
+     "badsum": -1741,
+     "worst_week": -577,
+     "per_week": 1.92
+    },
+    "FRESH": {
+     "n": 7,
+     "net": -550,
+     "pf": 0.05,
+     "month": -240,
+     "dd": -550,
+     "badweeks": 3,
+     "badsum": -576,
+     "worst_week": -277,
+     "per_week": 0.73
+    },
+    "REF": {
+     "n": 369,
+     "net": -14314,
+     "pf": 0.76,
+     "month": -280,
+     "dd": -17246,
+     "badweeks": 138,
+     "badsum": -51881,
+     "worst_week": -1439,
+     "per_week": 1.72
+    }
+   },
+   "kept": {
+    "H1": 36,
+    "H2": 32
+   }
+  },
+  "s4_T": {
+   "rule": "skip target distance R: top third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 71,
+     "net": 10820,
+     "pf": 2.23,
+     "month": 1775,
+     "dd": -3948,
+     "badweeks": 18,
+     "badsum": -7727,
+     "worst_week": -1354,
+     "per_week": 2.77
+    },
+    "H2": {
+     "n": 33,
+     "net": 5537,
+     "pf": 2.24,
+     "month": 1491,
+     "dd": -1470,
+     "badweeks": 9,
+     "badsum": -3539,
+     "worst_week": -789,
+     "per_week": 2.12
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1303,
+     "pf": 0.02,
+     "month": -570,
+     "dd": -1303,
+     "badweeks": 5,
+     "badsum": -1329,
+     "worst_week": -524,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 366,
+     "net": -8084,
+     "pf": 0.87,
+     "month": -158,
+     "dd": -10564,
+     "badweeks": 143,
+     "badsum": -52820,
+     "worst_week": -1531,
+     "per_week": 1.71
+    }
+   },
+   "kept": {
+    "H1": 34,
+    "H2": 57
+   }
+  },
+  "s4_B": {
+   "rule": "skip target distance R: bottom third",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 58,
+     "net": 34304,
+     "pf": 5.9,
+     "month": 5628,
+     "dd": -2041,
+     "badweeks": 15,
+     "badsum": -4867,
+     "worst_week": -1527,
+     "per_week": 2.27
+    },
+    "H2": {
+     "n": 29,
+     "net": 4995,
+     "pf": 1.88,
+     "month": 1345,
+     "dd": -2279,
+     "badweeks": 9,
+     "badsum": -4713,
+     "worst_week": -1185,
+     "per_week": 1.86
+    },
+    "FRESH": {
+     "n": 10,
+     "net": -885,
+     "pf": 0.0,
+     "month": -387,
+     "dd": -885,
+     "badweeks": 6,
+     "badsum": -885,
+     "worst_week": -354,
+     "per_week": 1.04
+    },
+    "REF": {
+     "n": 396,
+     "net": -5751,
+     "pf": 0.94,
+     "month": -113,
+     "dd": -19101,
+     "badweeks": 141,
+     "badsum": -75177,
+     "worst_week": -2174,
+     "per_week": 1.85
+    }
+   },
+   "kept": {
+    "H1": 108,
+    "H2": 51
+   }
+  },
+  "d5_with": {
+   "rule": "skip setups with yesterday's direction",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 49,
+     "net": 12925,
+     "pf": 2.64,
+     "month": 2121,
+     "dd": -3318,
+     "badweeks": 17,
+     "badsum": -6282,
+     "worst_week": -1251,
+     "per_week": 1.91
+    },
+    "H2": {
+     "n": 24,
+     "net": 2675,
+     "pf": 1.54,
+     "month": 720,
+     "dd": -2650,
+     "badweeks": 9,
+     "badsum": -3834,
+     "worst_week": -1088,
+     "per_week": 1.54
+    },
+    "FRESH": {
+     "n": 11,
+     "net": 451,
+     "pf": 1.34,
+     "month": 197,
+     "dd": -722,
+     "badweeks": 4,
+     "badsum": -1131,
+     "worst_week": -493,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 297,
+     "net": -4522,
+     "pf": 0.93,
+     "month": -89,
+     "dd": -11811,
+     "badweeks": 134,
+     "badsum": -57436,
+     "worst_week": -1612,
+     "per_week": 1.39
+    }
+   },
+   "kept": {
+    "H1": 41,
+    "H2": 27
+   }
+  },
+  "d5_against": {
+   "rule": "skip setups against yesterday's direction",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 48,
+     "net": 18703,
+     "pf": 4.92,
+     "month": 3068,
+     "dd": -1590,
+     "badweeks": 17,
+     "badsum": -4255,
+     "worst_week": -1422,
+     "per_week": 1.88
+    },
+    "H2": {
+     "n": 24,
+     "net": 4269,
+     "pf": 2.34,
+     "month": 1149,
+     "dd": -1413,
+     "badweeks": 9,
+     "badsum": -2719,
+     "worst_week": -659,
+     "per_week": 1.54
+    },
+    "FRESH": {
+     "n": 7,
+     "net": -611,
+     "pf": 0.0,
+     "month": -267,
+     "dd": -611,
+     "badweeks": 5,
+     "badsum": -611,
+     "worst_week": -310,
+     "per_week": 0.73
+    },
+    "REF": {
+     "n": 297,
+     "net": -9352,
+     "pf": 0.86,
+     "month": -183,
+     "dd": -21709,
+     "badweeks": 131,
+     "badsum": -57386,
+     "worst_week": -1756,
+     "per_week": 1.39
+    }
+   },
+   "kept": {
+    "H1": 59,
+    "H2": 44
+   }
+  },
+  "d6_with": {
+   "rule": "skip setups with the 20-day trend",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 46,
+     "net": 12152,
+     "pf": 2.92,
+     "month": 1994,
+     "dd": -3500,
+     "badweeks": 16,
+     "badsum": -5939,
+     "worst_week": -1443,
+     "per_week": 1.8
+    },
+    "H2": {
+     "n": 25,
+     "net": 5316,
+     "pf": 2.07,
+     "month": 1431,
+     "dd": -2394,
+     "badweeks": 10,
+     "badsum": -3658,
+     "worst_week": -789,
+     "per_week": 1.6
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1269,
+     "pf": 0.02,
+     "month": -555,
+     "dd": -1276,
+     "badweeks": 6,
+     "badsum": -1295,
+     "worst_week": -525,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 321,
+     "net": -6949,
+     "pf": 0.9,
+     "month": -136,
+     "dd": -16475,
+     "badweeks": 137,
+     "badsum": -59326,
+     "worst_week": -1747,
+     "per_week": 1.5
+    }
+   },
+   "kept": {
+    "H1": 38,
+    "H2": 55
+   }
+  },
+  "d6_against": {
+   "rule": "skip setups against the 20-day trend",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 51,
+     "net": 20057,
+     "pf": 4.24,
+     "month": 3291,
+     "dd": -2016,
+     "badweeks": 16,
+     "badsum": -4349,
+     "worst_week": -1148,
+     "per_week": 1.99
+    },
+    "H2": {
+     "n": 23,
+     "net": 1652,
+     "pf": 1.53,
+     "month": 445,
+     "dd": -1490,
+     "badweeks": 7,
+     "badsum": -3139,
+     "worst_week": -825,
+     "per_week": 1.47
+    },
+    "FRESH": {
+     "n": 7,
+     "net": 1109,
+     "pf": 2.68,
+     "month": 485,
+     "dd": -537,
+     "badweeks": 3,
+     "badsum": -661,
+     "worst_week": -493,
+     "per_week": 0.73
+    },
+    "REF": {
+     "n": 273,
+     "net": -4755,
+     "pf": 0.92,
+     "month": -93,
+     "dd": -14394,
+     "badweeks": 122,
+     "badsum": -53056,
+     "worst_week": -1525,
+     "per_week": 1.27
+    }
+   },
+   "kept": {
+    "H1": 63,
+    "H2": 17
+   }
+  },
+  "d8_Mon": {
+   "rule": "skip Mon",
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 68,
+     "net": 30098,
+     "pf": 4.52,
+     "month": 4938,
+     "dd": -2247,
+     "badweeks": 14,
+     "badsum": -6557,
+     "worst_week": -1624,
+     "per_week": 2.66
+    },
+    "H2": {
+     "n": 32,
+     "net": 9887,
+     "pf": 3.76,
+     "month": 2662,
+     "dd": -1044,
+     "badweeks": 8,
+     "badsum": -2467,
+     "worst_week": -665,
+     "per_week": 2.05
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1556,
+     "pf": 0.02,
+     "month": -681,
+     "dd": -1556,
+     "badweeks": 5,
+     "badsum": -1582,
+     "worst_week": -525,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 420,
+     "net": -2000,
+     "pf": 0.98,
+     "month": -39,
+     "dd": -16089,
+     "badweeks": 144,
+     "badsum": -71096,
+     "worst_week": -2174,
+     "per_week": 1.96
+    }
+   },
+   "kept": {
+    "H1": 95,
+    "H2": 102
+   }
+  },
+  "d8_Tue": {
+   "rule": "skip Tue",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 63,
+     "net": 27559,
+     "pf": 5.48,
+     "month": 4521,
+     "dd": -1672,
+     "badweeks": 15,
+     "badsum": -5071,
+     "worst_week": -1251,
+     "per_week": 2.46
+    },
+    "H2": {
+     "n": 31,
+     "net": 4669,
+     "pf": 2.01,
+     "month": 1257,
+     "dd": -1597,
+     "badweeks": 9,
+     "badsum": -3720,
+     "worst_week": -653,
+     "per_week": 1.99
+    },
+    "FRESH": {
+     "n": 10,
+     "net": -1250,
+     "pf": 0.0,
+     "month": -547,
+     "dd": -1250,
+     "badweeks": 6,
+     "badsum": -1250,
+     "worst_week": -354,
+     "per_week": 1.04
+    },
+    "REF": {
+     "n": 389,
+     "net": -10780,
+     "pf": 0.86,
+     "month": -211,
+     "dd": -24627,
+     "badweeks": 152,
+     "badsum": -65787,
+     "worst_week": -1746,
+     "per_week": 1.81
+    }
+   },
+   "kept": {
+    "H1": 87,
+    "H2": 48
+   }
+  },
+  "d8_Wed": {
+   "rule": "skip Wed",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 60,
+     "net": 23748,
+     "pf": 4.39,
+     "month": 3896,
+     "dd": -1634,
+     "badweeks": 15,
+     "badsum": -5295,
+     "worst_week": -1263,
+     "per_week": 2.34
+    },
+    "H2": {
+     "n": 29,
+     "net": 5795,
+     "pf": 2.17,
+     "month": 1560,
+     "dd": -1629,
+     "badweeks": 9,
+     "badsum": -4476,
+     "worst_week": -789,
+     "per_week": 1.86
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1508,
+     "pf": 0.02,
+     "month": -660,
+     "dd": -1508,
+     "badweeks": 6,
+     "badsum": -1534,
+     "worst_week": -524,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 401,
+     "net": -13072,
+     "pf": 0.84,
+     "month": -256,
+     "dd": -22918,
+     "badweeks": 150,
+     "badsum": -67861,
+     "worst_week": -2174,
+     "per_week": 1.87
+    }
+   },
+   "kept": {
+    "H1": 75,
+    "H2": 60
+   }
+  },
+  "d8_Thu": {
+   "rule": "skip Thu",
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 67,
+     "net": 28772,
+     "pf": 4.83,
+     "month": 4720,
+     "dd": -1944,
+     "badweeks": 16,
+     "badsum": -6488,
+     "worst_week": -1276,
+     "per_week": 2.62
+    },
+    "H2": {
+     "n": 34,
+     "net": 8343,
+     "pf": 2.99,
+     "month": 2246,
+     "dd": -1368,
+     "badweeks": 9,
+     "badsum": -2893,
+     "worst_week": -895,
+     "per_week": 2.18
+    },
+    "FRESH": {
+     "n": 13,
+     "net": -1572,
+     "pf": 0.02,
+     "month": -688,
+     "dd": -1572,
+     "badweeks": 6,
+     "badsum": -1598,
+     "worst_week": -493,
+     "per_week": 1.35
+    },
+    "REF": {
+     "n": 421,
+     "net": 8822,
+     "pf": 1.1,
+     "month": 173,
+     "dd": -15890,
+     "badweeks": 144,
+     "badsum": -71423,
+     "worst_week": -1809,
+     "per_week": 1.96
+    }
+   },
+   "kept": {
+    "H1": 91,
+    "H2": 86
+   }
+  },
+  "d8_Fri": {
+   "rule": "skip Fri",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 62,
+     "net": 19531,
+     "pf": 3.63,
+     "month": 3204,
+     "dd": -2519,
+     "badweeks": 15,
+     "badsum": -6555,
+     "worst_week": -1353,
+     "per_week": 2.42
+    },
+    "H2": {
+     "n": 34,
+     "net": 9787,
+     "pf": 3.17,
+     "month": 2635,
+     "dd": -1337,
+     "badweeks": 9,
+     "badsum": -3530,
+     "worst_week": -894,
+     "per_week": 2.18
+    },
+    "FRESH": {
+     "n": 14,
+     "net": -1753,
+     "pf": 0.01,
+     "month": -767,
+     "dd": -1753,
+     "badweeks": 6,
+     "badsum": -1779,
+     "worst_week": -525,
+     "per_week": 1.46
+    },
+    "REF": {
+     "n": 417,
+     "net": -871,
+     "pf": 0.99,
+     "month": -17,
+     "dd": -20076,
+     "badweeks": 150,
+     "badsum": -75019,
+     "worst_week": -1753,
+     "per_week": 1.94
+    }
+   },
+   "kept": {
+    "H1": 62,
+    "H2": 100
+   }
+  },
+  "s1_0205": {
+   "rule": "only 02:00-05:00",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 46,
+     "net": 22365,
+     "pf": 5.88,
+     "month": 3669,
+     "dd": -2049,
+     "badweeks": 17,
+     "badsum": -4545,
+     "worst_week": -1527,
+     "per_week": 1.8
+    },
+    "H2": {
+     "n": 21,
+     "net": 7615,
+     "pf": 3.72,
+     "month": 2050,
+     "dd": -934,
+     "badweeks": 7,
+     "badsum": -2048,
+     "worst_week": -653,
+     "per_week": 1.35
+    },
+    "FRESH": {
+     "n": 7,
+     "net": -1194,
+     "pf": 0.0,
+     "month": -522,
+     "dd": -1194,
+     "badweeks": 5,
+     "badsum": -1194,
+     "worst_week": -354,
+     "per_week": 0.73
+    },
+    "REF": {
+     "n": 217,
+     "net": -9162,
+     "pf": 0.83,
+     "month": -179,
+     "dd": -14048,
+     "badweeks": 121,
+     "badsum": -48566,
+     "worst_week": -1756,
+     "per_week": 1.01
+    }
+   },
+   "kept": {
+    "H1": 71,
+    "H2": 78
+   }
+  },
+  "s1_0208": {
+   "rule": "only 02:00-08:00",
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 65,
+     "net": 25923,
+     "pf": 4.23,
+     "month": 4253,
+     "dd": -2188,
+     "badweeks": 17,
+     "badsum": -7161,
+     "worst_week": -1527,
+     "per_week": 2.54
+    },
+    "H2": {
+     "n": 32,
+     "net": 9786,
+     "pf": 3.29,
+     "month": 2635,
+     "dd": -1337,
+     "badweeks": 9,
+     "badsum": -3167,
+     "worst_week": -653,
+     "per_week": 2.05
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1626,
+     "pf": 0.0,
+     "month": -712,
+     "dd": -1626,
+     "badweeks": 6,
+     "badsum": -1626,
+     "worst_week": -492,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 355,
+     "net": 2514,
+     "pf": 1.03,
+     "month": 49,
+     "dd": -14472,
+     "badweeks": 152,
+     "badsum": -67970,
+     "worst_week": -1809,
+     "per_week": 1.66
+    }
+   },
+   "kept": {
+    "H1": 82,
+    "H2": 100
+   }
+  },
+  "s1_0508": {
+   "rule": "only 05:00-08:00",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 33,
+     "net": 2635,
+     "pf": 1.47,
+     "month": 432,
+     "dd": -3488,
+     "badweeks": 17,
+     "badsum": -5585,
+     "worst_week": -1098,
+     "per_week": 1.29
+    },
+    "H2": {
+     "n": 16,
+     "net": 1324,
+     "pf": 1.48,
+     "month": 356,
+     "dd": -2258,
+     "badweeks": 10,
+     "badsum": -2750,
+     "worst_week": -609,
+     "per_week": 1.03
+    },
+    "FRESH": {
+     "n": 6,
+     "net": -434,
+     "pf": 0.0,
+     "month": -190,
+     "dd": -434,
+     "badweeks": 4,
+     "badsum": -434,
+     "worst_week": -161,
+     "per_week": 0.62
+    },
+    "REF": {
+     "n": 167,
+     "net": 3707,
+     "pf": 1.1,
+     "month": 73,
+     "dd": -9630,
+     "badweeks": 105,
+     "badsum": -34786,
+     "worst_week": -1340,
+     "per_week": 0.78
+    }
+   },
+   "kept": {
+    "H1": 8,
+    "H2": 14
+   }
+  },
+  "s1_no02": {
+   "rule": "skip 02:00-03:00",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 68,
+     "net": 20253,
+     "pf": 3.35,
+     "month": 3323,
+     "dd": -1902,
+     "badweeks": 15,
+     "badsum": -6187,
+     "worst_week": -1297,
+     "per_week": 2.66
+    },
+    "H2": {
+     "n": 34,
+     "net": 4268,
+     "pf": 1.86,
+     "month": 1149,
+     "dd": -1956,
+     "badweeks": 9,
+     "badsum": -3919,
+     "worst_week": -665,
+     "per_week": 2.18
+    },
+    "FRESH": {
+     "n": 14,
+     "net": -1787,
+     "pf": 0.01,
+     "month": -782,
+     "dd": -1787,
+     "badweeks": 6,
+     "badsum": -1813,
+     "worst_week": -525,
+     "per_week": 1.46
+    },
+    "REF": {
+     "n": 477,
+     "net": -1929,
+     "pf": 0.98,
+     "month": -38,
+     "dd": -19882,
+     "badweeks": 147,
+     "badsum": -72919,
+     "worst_week": -1900,
+     "per_week": 2.22
+    }
+   },
+   "kept": {
+    "H1": 64,
+    "H2": 44
+   }
+  },
+  "s5": {
+   "rule": "only the day's first valid setup",
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 66,
+     "net": 25858,
+     "pf": 4.43,
+     "month": 4242,
+     "dd": -2571,
+     "badweeks": 16,
+     "badsum": -6394,
+     "worst_week": -1353,
+     "per_week": 2.58
+    },
+    "H2": {
+     "n": 33,
+     "net": 7425,
+     "pf": 2.47,
+     "month": 1999,
+     "dd": -1255,
+     "badweeks": 9,
+     "badsum": -3576,
+     "worst_week": -895,
+     "per_week": 2.12
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1762,
+     "pf": 0.0,
+     "month": -771,
+     "dd": -1762,
+     "badweeks": 5,
+     "badsum": -1762,
+     "worst_week": -525,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 290,
+     "net": 4986,
+     "pf": 1.08,
+     "month": 98,
+     "dd": -14181,
+     "badweeks": 131,
+     "badsum": -53271,
+     "worst_week": -1756,
+     "per_week": 1.35
+    }
+   },
+   "kept": {
+    "H1": 82,
+    "H2": 76
+   }
+  },
+  "s6": {
+   "rule": "skip when no major level was swept",
+   "keep80": false,
+   "badcut": true,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 43,
+     "net": 16317,
+     "pf": 3.78,
+     "month": 2677,
+     "dd": -2734,
+     "badweeks": 15,
+     "badsum": -4297,
+     "worst_week": -1353,
+     "per_week": 1.68
+    },
+    "H2": {
+     "n": 12,
+     "net": 4097,
+     "pf": 3.09,
+     "month": 1103,
+     "dd": -1088,
+     "badweeks": 4,
+     "badsum": -709,
+     "worst_week": -552,
+     "per_week": 0.77
+    },
+    "FRESH": {
+     "n": 5,
+     "net": -703,
+     "pf": 0.0,
+     "month": -307,
+     "dd": -703,
+     "badweeks": 3,
+     "badsum": -703,
+     "worst_week": -354,
+     "per_week": 0.52
+    },
+    "REF": {
+     "n": 225,
+     "net": -21182,
+     "pf": 0.6,
+     "month": -415,
+     "dd": -25430,
+     "badweeks": 136,
+     "badsum": -51817,
+     "worst_week": -1746,
+     "per_week": 1.05
+    }
+   },
+   "kept": {
+    "H1": 52,
+    "H2": 42
+   }
+  },
+  "s7_long": {
+   "rule": "longs only",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 45,
+     "net": 15499,
+     "pf": 4.27,
+     "month": 2543,
+     "dd": -1639,
+     "badweeks": 17,
+     "badsum": -4504,
+     "worst_week": -984,
+     "per_week": 1.76
+    },
+    "H2": {
+     "n": 23,
+     "net": 40,
+     "pf": 1.01,
+     "month": 11,
+     "dd": -2392,
+     "badweeks": 9,
+     "badsum": -4044,
+     "worst_week": -825,
+     "per_week": 1.47
+    },
+    "FRESH": {
+     "n": 9,
+     "net": -889,
+     "pf": 0.03,
+     "month": -389,
+     "dd": -896,
+     "badweeks": 5,
+     "badsum": -915,
+     "worst_week": -525,
+     "per_week": 0.94
+    },
+    "REF": {
+     "n": 281,
+     "net": -5334,
+     "pf": 0.91,
+     "month": -104,
+     "dd": -14107,
+     "badweeks": 119,
+     "badsum": -50350,
+     "worst_week": -1525,
+     "per_week": 1.31
+    }
+   },
+   "kept": {
+    "H1": 49,
+    "H2": 0
+   }
+  },
+  "s7_short": {
+   "rule": "shorts only",
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": false,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 52,
+     "net": 18474,
+     "pf": 3.28,
+     "month": 3031,
+     "dd": -3127,
+     "badweeks": 15,
+     "badsum": -6497,
+     "worst_week": -1692,
+     "per_week": 2.03
+    },
+    "H2": {
+     "n": 25,
+     "net": 6928,
+     "pf": 2.86,
+     "month": 1865,
+     "dd": -1025,
+     "badweeks": 8,
+     "badsum": -2778,
+     "worst_week": -789,
+     "per_week": 1.6
+    },
+    "FRESH": {
+     "n": 9,
+     "net": 728,
+     "pf": 1.7,
+     "month": 319,
+     "dd": -537,
+     "badweeks": 4,
+     "badsum": -1042,
+     "worst_week": -493,
+     "per_week": 0.94
+    },
+    "REF": {
+     "n": 309,
+     "net": -4815,
+     "pf": 0.93,
+     "month": -94,
+     "dd": -14772,
+     "badweeks": 134,
+     "badsum": -59856,
+     "worst_week": -1747,
+     "per_week": 1.44
+    }
+   },
+   "kept": {
+    "H1": 58,
+    "H2": 71
+   }
+  }
+ },
+ "chance": {
+  "draws": 5000,
+  "static_close": [],
+  "static_yes": [],
+  "p_any_close": 0.232,
+  "p_any_yes": 0.073,
+  "mean_close_by_luck": 0.28
+ },
+ "power": {
+  "rules_skipping_about_a_third": 14,
+  "worse_half_kept_pct_by_luck_p5_p50_p95": [
+   20,
+   57,
+   86
+  ]
+ },
+ "concentration": {
+  "H1": {
+   "n": 80,
+   "net": 31640,
+   "best5_pct": 76,
+   "best10_pct": 110,
+   "best15_pct": 126,
+   "trades_for_80pct_of_net": 6
+  },
+  "H2": {
+   "n": 40,
+   "net": 9739,
+   "best5_pct": 102,
+   "best10_pct": 144,
+   "best15_pct": 155,
+   "trades_for_80pct_of_net": 4
+  },
+  "2026 to Oct 16": {
+   "n": 120,
+   "net": 41379,
+   "best5_pct": 58,
+   "best10_pct": 90,
+   "best15_pct": 109,
+   "trades_for_80pct_of_net": 8
+  },
+  "2026 all": {
+   "n": 135,
+   "net": 39469,
+   "best5_pct": 61,
+   "best10_pct": 95,
+   "best15_pct": 114,
+   "trades_for_80pct_of_net": 8
+  }
+ },
+ "bootstrap_month": {
+  "H1": {
+   "mean": 4922,
+   "p5": 2440,
+   "p95": 7321,
+   "p_le_0": 0.0
+  },
+  "H2": {
+   "mean": 2556,
+   "p5": 799,
+   "p95": 4632,
+   "p_le_0": 0.005
+  },
+  "FRESH": {
+   "mean": -802,
+   "p5": -1009,
+   "p95": -568,
+   "p_le_0": 1.0
+  },
+  "REF 5m": {
+   "mean": -74,
+   "p5": -557,
+   "p95": 408,
+   "p_le_0": 0.602
+  },
+  "2026 all": {
+   "mean": 3188,
+   "p5": 1526,
+   "p95": 4906,
+   "p_le_0": 0.0
+  }
+ },
+ "map_live": {
+  "session": {
+   "H1": {
+    "02-05": {
+     "n": 46,
+     "win": 17,
+     "r": 0.84,
+     "net": 22380
+    },
+    "05-08": {
+     "n": 19,
+     "win": 16,
+     "r": 0.37,
+     "net": 3555
+    },
+    "08-09:30": {
+     "n": 9,
+     "win": 33,
+     "r": 1.43,
+     "net": 4088
+    },
+    "09:30-15:30": {
+     "n": 6,
+     "win": 33,
+     "r": 0.45,
+     "net": 1617
+    }
+   },
+   "H2": {
+    "02-05": {
+     "n": 21,
+     "win": 38,
+     "r": 1.29,
+     "net": 7723
+    },
+    "05-08": {
+     "n": 11,
+     "win": 18,
+     "r": 0.16,
+     "net": 2171
+    },
+    "08-09:30": {
+     "n": 4,
+     "win": 0,
+     "r": -1.02,
+     "net": -1173
+    },
+    "09:30-15:30": {
+     "n": 4,
+     "win": 100,
+     "r": 1.31,
+     "net": 1018
+    }
+   },
+   "FRESH": {
+    "02-05": {
+     "n": 7,
+     "win": 0,
+     "r": -0.7,
+     "net": -1194
+    },
+    "05-08": {
+     "n": 5,
+     "win": 0,
+     "r": -0.61,
+     "net": -432
+    },
+    "08-09:30": {
+     "n": 2,
+     "win": 0,
+     "r": -0.51,
+     "net": -310
+    },
+    "09:30-15:30": {
+     "n": 1,
+     "win": 100,
+     "r": 0.2,
+     "net": 26
+    }
+   },
+   "REF": {
+    "02-05": {
+     "n": 217,
+     "win": 12,
+     "r": -0.04,
+     "net": -6630
+    },
+    "05-08": {
+     "n": 138,
+     "win": 12,
+     "r": 0.12,
+     "net": 9837
+    },
+    "08-09:30": {
+     "n": 71,
+     "win": 17,
+     "r": 0.02,
+     "net": -4560
+    },
+    "09:30-15:30": {
+     "n": 86,
+     "win": 36,
+     "r": 0.01,
+     "net": -2449
+    }
+   }
+  },
+  "stop points": {
+   "H1": {
+    "1 under 25": {
+     "n": 16,
+     "win": 25,
+     "r": 1.22,
+     "net": 12005
+    },
+    "2 25-40": {
+     "n": 24,
+     "win": 17,
+     "r": 0.61,
+     "net": 10494
+    },
+    "3 40-60": {
+     "n": 25,
+     "win": 24,
+     "r": 0.81,
+     "net": 8051
+    },
+    "4 60-80": {
+     "n": 15,
+     "win": 13,
+     "r": 0.46,
+     "net": 1090
+    }
+   },
+   "H2": {
+    "1 under 25": {
+     "n": 7,
+     "win": 57,
+     "r": 2.23,
+     "net": 7257
+    },
+    "2 25-40": {
+     "n": 13,
+     "win": 31,
+     "r": 0.29,
+     "net": 598
+    },
+    "3 40-60": {
+     "n": 13,
+     "win": 31,
+     "r": 0.72,
+     "net": 1698
+    },
+    "4 60-80": {
+     "n": 7,
+     "win": 29,
+     "r": 0.19,
+     "net": 185
+    }
+   },
+   "FRESH": {
+    "1 under 25": {
+     "n": 1,
+     "win": 0,
+     "r": 0.01,
+     "net": -3
+    },
+    "2 25-40": {
+     "n": 1,
+     "win": 0,
+     "r": -1.02,
+     "net": -354
+    },
+    "3 40-60": {
+     "n": 8,
+     "win": 0,
+     "r": -0.57,
+     "net": -837
+    },
+    "4 60-80": {
+     "n": 5,
+     "win": 20,
+     "r": -0.63,
+     "net": -717
+    }
+   },
+   "REF": {
+    "1 under 25": {
+     "n": 245,
+     "win": 14,
+     "r": -0.0,
+     "net": -6224
+    },
+    "2 25-40": {
+     "n": 155,
+     "win": 17,
+     "r": 0.13,
+     "net": 4744
+    },
+    "3 40-60": {
+     "n": 93,
+     "win": 18,
+     "r": -0.12,
+     "net": -2837
+    },
+    "4 60-80": {
+     "n": 19,
+     "win": 42,
+     "r": 0.09,
+     "net": 515
+    }
+   }
+  },
+  "stop in ATR": {
+   "H1": {
+    "1 low": {
+     "n": 13,
+     "win": 31,
+     "r": 1.38,
+     "net": 6793
+    },
+    "2 mid": {
+     "n": 31,
+     "win": 19,
+     "r": 0.56,
+     "net": 10155
+    },
+    "3 high": {
+     "n": 36,
+     "win": 17,
+     "r": 0.72,
+     "net": 14692
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 18,
+     "win": 39,
+     "r": 0.98,
+     "net": 7286
+    },
+    "2 mid": {
+     "n": 5,
+     "win": 60,
+     "r": 0.78,
+     "net": 971
+    },
+    "3 high": {
+     "n": 17,
+     "win": 24,
+     "r": 0.5,
+     "net": 1482
+    }
+   },
+   "FRESH": {
+    "1 low": {
+     "n": 3,
+     "win": 0,
+     "r": -0.34,
+     "net": -218
+    },
+    "2 mid": {
+     "n": 8,
+     "win": 12,
+     "r": -0.54,
+     "net": -904
+    },
+    "3 high": {
+     "n": 4,
+     "win": 0,
+     "r": -0.84,
+     "net": -788
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 145,
+     "win": 19,
+     "r": 0.15,
+     "net": 8565
+    },
+    "2 mid": {
+     "n": 170,
+     "win": 16,
+     "r": -0.02,
+     "net": -6770
+    },
+    "3 high": {
+     "n": 177,
+     "win": 16,
+     "r": -0.01,
+     "net": -2685
+    },
+    "?": {
+     "n": 20,
+     "win": 10,
+     "r": -0.33,
+     "net": -2912
+    }
+   }
+  },
+  "direction": {
+   "H1": {
+    "long": {
+     "n": 39,
+     "win": 21,
+     "r": 0.81,
+     "net": 16318
+    },
+    "short": {
+     "n": 41,
+     "win": 20,
+     "r": 0.73,
+     "net": 15322
+    }
+   },
+   "H2": {
+    "long": {
+     "n": 16,
+     "win": 31,
+     "r": 0.46,
+     "net": 2272
+    },
+    "short": {
+     "n": 24,
+     "win": 38,
+     "r": 0.94,
+     "net": 7467
+    }
+   },
+   "FRESH": {
+    "long": {
+     "n": 7,
+     "win": 14,
+     "r": -0.55,
+     "net": -868
+    },
+    "short": {
+     "n": 8,
+     "win": 0,
+     "r": -0.61,
+     "net": -1042
+    }
+   },
+   "REF": {
+    "long": {
+     "n": 245,
+     "win": 18,
+     "r": -0.0,
+     "net": -3403
+    },
+    "short": {
+     "n": 267,
+     "win": 16,
+     "r": 0.04,
+     "net": -398
+    }
+   }
+  },
+  "weekday": {
+   "H1": {
+    "1Mon": {
+     "n": 12,
+     "win": 33,
+     "r": 1.21,
+     "net": 3334
+    },
+    "2Tue": {
+     "n": 17,
+     "win": 12,
+     "r": 0.34,
+     "net": 6179
+    },
+    "3Wed": {
+     "n": 20,
+     "win": 15,
+     "r": 0.56,
+     "net": 7357
+    },
+    "4Thu": {
+     "n": 13,
+     "win": 15,
+     "r": 0.6,
+     "net": 2662
+    },
+    "5Fri": {
+     "n": 18,
+     "win": 28,
+     "r": 1.22,
+     "net": 12109
+    }
+   },
+   "H2": {
+    "1Mon": {
+     "n": 8,
+     "win": 25,
+     "r": -0.14,
+     "net": -256
+    },
+    "2Tue": {
+     "n": 9,
+     "win": 33,
+     "r": 1.29,
+     "net": 4833
+    },
+    "3Wed": {
+     "n": 11,
+     "win": 64,
+     "r": 1.64,
+     "net": 3944
+    },
+    "4Thu": {
+     "n": 6,
+     "win": 17,
+     "r": 0.07,
+     "net": 1266
+    },
+    "5Fri": {
+     "n": 6,
+     "win": 17,
+     "r": 0.17,
+     "net": -48
+    }
+   },
+   "FRESH": {
+    "1Mon": {
+     "n": 3,
+     "win": 0,
+     "r": -0.68,
+     "net": -354
+    },
+    "2Tue": {
+     "n": 5,
+     "win": 20,
+     "r": -0.57,
+     "net": -660
+    },
+    "3Wed": {
+     "n": 4,
+     "win": 0,
+     "r": -0.33,
+     "net": -402
+    },
+    "4Thu": {
+     "n": 2,
+     "win": 0,
+     "r": -0.76,
+     "net": -338
+    },
+    "5Fri": {
+     "n": 1,
+     "win": 0,
+     "r": -1.01,
+     "net": -157
+    }
+   },
+   "REF": {
+    "1Mon": {
+     "n": 92,
+     "win": 16,
+     "r": -0.12,
+     "net": -2048
+    },
+    "2Tue": {
+     "n": 123,
+     "win": 20,
+     "r": 0.12,
+     "net": 4977
+    },
+    "3Wed": {
+     "n": 111,
+     "win": 18,
+     "r": 0.17,
+     "net": 7805
+    },
+    "4Thu": {
+     "n": 91,
+     "win": 9,
+     "r": -0.28,
+     "net": -11606
+    },
+    "5Fri": {
+     "n": 95,
+     "win": 19,
+     "r": 0.14,
+     "net": -2931
+    }
+   }
+  },
+  "VXN level": {
+   "H1": {
+    "1 low": {
+     "n": 4,
+     "win": 25,
+     "r": 1.15,
+     "net": 3673
+    },
+    "2 mid": {
+     "n": 26,
+     "win": 23,
+     "r": 1.11,
+     "net": 17165
+    },
+    "3 high": {
+     "n": 50,
+     "win": 18,
+     "r": 0.56,
+     "net": 10802
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 19,
+     "win": 37,
+     "r": 0.95,
+     "net": 5284
+    },
+    "2 mid": {
+     "n": 11,
+     "win": 45,
+     "r": 1.0,
+     "net": 4243
+    },
+    "3 high": {
+     "n": 10,
+     "win": 20,
+     "r": 0.09,
+     "net": 212
+    }
+   },
+   "FRESH": {
+    "2 mid": {
+     "n": 4,
+     "win": 0,
+     "r": -0.76,
+     "net": -794
+    },
+    "3 high": {
+     "n": 11,
+     "win": 9,
+     "r": -0.52,
+     "net": -1116
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 231,
+     "win": 16,
+     "r": -0.13,
+     "net": -17225
+    },
+    "2 mid": {
+     "n": 113,
+     "win": 19,
+     "r": 0.2,
+     "net": 8217
+    },
+    "3 high": {
+     "n": 118,
+     "win": 16,
+     "r": 0.14,
+     "net": 4461
+    },
+    "?": {
+     "n": 50,
+     "win": 16,
+     "r": 0.03,
+     "net": 745
+    }
+   }
+  },
+  "20-day range": {
+   "H1": {
+    "1 low": {
+     "n": 14,
+     "win": 21,
+     "r": 0.92,
+     "net": 9529
+    },
+    "2 mid": {
+     "n": 26,
+     "win": 15,
+     "r": 0.72,
+     "net": 6440
+    },
+    "3 high": {
+     "n": 40,
+     "win": 22,
+     "r": 0.74,
+     "net": 15671
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 23,
+     "win": 43,
+     "r": 1.2,
+     "net": 8495
+    },
+    "2 mid": {
+     "n": 2,
+     "win": 100,
+     "r": 2.75,
+     "net": 1844
+    },
+    "3 high": {
+     "n": 15,
+     "win": 13,
+     "r": -0.21,
+     "net": -600
+    }
+   },
+   "FRESH": {
+    "2 mid": {
+     "n": 4,
+     "win": 25,
+     "r": -0.46,
+     "net": -467
+    },
+    "3 high": {
+     "n": 11,
+     "win": 0,
+     "r": -0.63,
+     "net": -1443
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 210,
+     "win": 17,
+     "r": -0.06,
+     "net": -8962
+    },
+    "2 mid": {
+     "n": 128,
+     "win": 17,
+     "r": -0.03,
+     "net": -5025
+    },
+    "3 high": {
+     "n": 117,
+     "win": 17,
+     "r": 0.25,
+     "net": 10257
+    },
+    "?": {
+     "n": 57,
+     "win": 14,
+     "r": -0.03,
+     "net": -70
+    }
+   }
+  },
+  "prior day trendiness": {
+   "H1": {
+    "1 low": {
+     "n": 21,
+     "win": 0,
+     "r": -0.55,
+     "net": -3900
+    },
+    "2 mid": {
+     "n": 29,
+     "win": 21,
+     "r": 0.94,
+     "net": 17631
+    },
+    "3 high": {
+     "n": 30,
+     "win": 33,
+     "r": 1.52,
+     "net": 17909
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 12,
+     "win": 58,
+     "r": 1.58,
+     "net": 4809
+    },
+    "2 mid": {
+     "n": 15,
+     "win": 33,
+     "r": 0.78,
+     "net": 3308
+    },
+    "3 high": {
+     "n": 13,
+     "win": 15,
+     "r": -0.05,
+     "net": 1622
+    }
+   },
+   "FRESH": {
+    "1 low": {
+     "n": 3,
+     "win": 0,
+     "r": -0.44,
+     "net": -259
+    },
+    "2 mid": {
+     "n": 8,
+     "win": 12,
+     "r": -0.54,
+     "net": -1036
+    },
+    "3 high": {
+     "n": 4,
+     "win": 0,
+     "r": -0.76,
+     "net": -615
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 158,
+     "win": 18,
+     "r": 0.14,
+     "net": 11505
+    },
+    "2 mid": {
+     "n": 149,
+     "win": 17,
+     "r": -0.02,
+     "net": -7795
+    },
+    "3 high": {
+     "n": 148,
+     "win": 16,
+     "r": -0.05,
+     "net": -7442
+    },
+    "?": {
+     "n": 57,
+     "win": 14,
+     "r": -0.03,
+     "net": -70
+    }
+   }
+  },
+  "follow-through meter": {
+   "H1": {
+    "1 low": {
+     "n": 29,
+     "win": 17,
+     "r": 0.53,
+     "net": 5806
+    },
+    "2 mid": {
+     "n": 28,
+     "win": 29,
+     "r": 1.41,
+     "net": 25579
+    },
+    "3 high": {
+     "n": 23,
+     "win": 13,
+     "r": 0.27,
+     "net": 255
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 18,
+     "win": 22,
+     "r": 0.45,
+     "net": 2341
+    },
+    "2 mid": {
+     "n": 13,
+     "win": 38,
+     "r": 0.89,
+     "net": 4925
+    },
+    "3 high": {
+     "n": 9,
+     "win": 56,
+     "r": 1.14,
+     "net": 2473
+    }
+   },
+   "FRESH": {
+    "1 low": {
+     "n": 8,
+     "win": 12,
+     "r": -0.52,
+     "net": -911
+    },
+    "2 mid": {
+     "n": 3,
+     "win": 0,
+     "r": -0.68,
+     "net": -493
+    },
+    "3 high": {
+     "n": 4,
+     "win": 0,
+     "r": -0.63,
+     "net": -505
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 209,
+     "win": 16,
+     "r": -0.06,
+     "net": -12029
+    },
+    "2 mid": {
+     "n": 153,
+     "win": 16,
+     "r": 0.01,
+     "net": -844
+    },
+    "3 high": {
+     "n": 126,
+     "win": 21,
+     "r": 0.2,
+     "net": 10184
+    },
+    "?": {
+     "n": 24,
+     "win": 12,
+     "r": -0.17,
+     "net": -1113
+    }
+   }
+  }
+ },
+ "map_5m": {
+  "session": {
+   "H1": {
+    "02-05": {
+     "n": 28,
+     "win": 14,
+     "r": 0.36,
+     "net": 5846
+    },
+    "05-08": {
+     "n": 17,
+     "win": 12,
+     "r": -0.19,
+     "net": -964
+    },
+    "08-09:30": {
+     "n": 5,
+     "win": 0,
+     "r": -0.41,
+     "net": -444
+    },
+    "09:30-15:30": {
+     "n": 4,
+     "win": 25,
+     "r": 0.52,
+     "net": 571
+    }
+   },
+   "H2": {
+    "02-05": {
+     "n": 11,
+     "win": 45,
+     "r": 1.25,
+     "net": 3360
+    },
+    "05-08": {
+     "n": 8,
+     "win": 12,
+     "r": -0.57,
+     "net": -1532
+    },
+    "08-09:30": {
+     "n": 2,
+     "win": 0,
+     "r": -1.01,
+     "net": -321
+    },
+    "09:30-15:30": {
+     "n": 2,
+     "win": 50,
+     "r": -0.2,
+     "net": -64
+    }
+   },
+   "FRESH": {
+    "02-05": {
+     "n": 2,
+     "win": 0,
+     "r": -0.51,
+     "net": -137
+    },
+    "05-08": {
+     "n": 4,
+     "win": 0,
+     "r": -0.76,
+     "net": -480
+    },
+    "08-09:30": {
+     "n": 2,
+     "win": 0,
+     "r": 0.0,
+     "net": -2
+    }
+   },
+   "REF": {
+    "02-05": {
+     "n": 216,
+     "win": 12,
+     "r": -0.04,
+     "net": -6235
+    },
+    "05-08": {
+     "n": 138,
+     "win": 12,
+     "r": 0.12,
+     "net": 9837
+    },
+    "08-09:30": {
+     "n": 71,
+     "win": 17,
+     "r": 0.02,
+     "net": -4560
+    },
+    "09:30-15:30": {
+     "n": 86,
+     "win": 37,
+     "r": 0.02,
+     "net": -2325
+    }
+   }
+  },
+  "stop points": {
+   "H1": {
+    "1 under 25": {
+     "n": 10,
+     "win": 20,
+     "r": 0.63,
+     "net": 5407
+    },
+    "2 25-40": {
+     "n": 20,
+     "win": 10,
+     "r": -0.18,
+     "net": -974
+    },
+    "3 40-60": {
+     "n": 17,
+     "win": 12,
+     "r": -0.02,
+     "net": -111
+    },
+    "4 60-80": {
+     "n": 7,
+     "win": 14,
+     "r": 0.65,
+     "net": 687
+    }
+   },
+   "H2": {
+    "1 under 25": {
+     "n": 4,
+     "win": 50,
+     "r": 0.86,
+     "net": 353
+    },
+    "2 25-40": {
+     "n": 8,
+     "win": 38,
+     "r": 0.1,
+     "net": -57
+    },
+    "3 40-60": {
+     "n": 7,
+     "win": 14,
+     "r": 0.33,
+     "net": 1118
+    },
+    "4 60-80": {
+     "n": 4,
+     "win": 25,
+     "r": 0.06,
+     "net": 29
+    }
+   },
+   "FRESH": {
+    "1 under 25": {
+     "n": 2,
+     "win": 0,
+     "r": 0.0,
+     "net": -2
+    },
+    "3 40-60": {
+     "n": 4,
+     "win": 0,
+     "r": -0.76,
+     "net": -450
+    },
+    "4 60-80": {
+     "n": 2,
+     "win": 0,
+     "r": -0.5,
+     "net": -167
+    }
+   },
+   "REF": {
+    "1 under 25": {
+     "n": 244,
+     "win": 14,
+     "r": 0.0,
+     "net": -5829
+    },
+    "2 25-40": {
+     "n": 154,
+     "win": 18,
+     "r": 0.13,
+     "net": 4746
+    },
+    "3 40-60": {
+     "n": 94,
+     "win": 19,
+     "r": -0.11,
+     "net": -2715
+    },
+    "4 60-80": {
+     "n": 19,
+     "win": 42,
+     "r": 0.09,
+     "net": 515
+    }
+   }
+  },
+  "stop in ATR": {
+   "H1": {
+    "1 low": {
+     "n": 13,
+     "win": 15,
+     "r": 0.06,
+     "net": -611
+    },
+    "2 mid": {
+     "n": 19,
+     "win": 21,
+     "r": 0.45,
+     "net": 6942
+    },
+    "3 high": {
+     "n": 22,
+     "win": 5,
+     "r": -0.12,
+     "net": -1322
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 9,
+     "win": 33,
+     "r": 0.34,
+     "net": 216
+    },
+    "2 mid": {
+     "n": 5,
+     "win": 40,
+     "r": -0.18,
+     "net": -315
+    },
+    "3 high": {
+     "n": 9,
+     "win": 22,
+     "r": 0.51,
+     "net": 1543
+    }
+   },
+   "FRESH": {
+    "1 low": {
+     "n": 3,
+     "win": 0,
+     "r": 0.0,
+     "net": -3
+    },
+    "2 mid": {
+     "n": 4,
+     "win": 0,
+     "r": -0.76,
+     "net": -450
+    },
+    "3 high": {
+     "n": 1,
+     "win": 0,
+     "r": -1.01,
+     "net": -166
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 145,
+     "win": 19,
+     "r": 0.15,
+     "net": 8565
+    },
+    "2 mid": {
+     "n": 168,
+     "win": 17,
+     "r": -0.02,
+     "net": -6373
+    },
+    "3 high": {
+     "n": 178,
+     "win": 17,
+     "r": -0.0,
+     "net": -2562
+    },
+    "?": {
+     "n": 20,
+     "win": 10,
+     "r": -0.33,
+     "net": -2912
+    }
+   }
+  },
+  "direction": {
+   "H1": {
+    "long": {
+     "n": 24,
+     "win": 12,
+     "r": 0.1,
+     "net": 3954
+    },
+    "short": {
+     "n": 30,
+     "win": 13,
+     "r": 0.15,
+     "net": 1055
+    }
+   },
+   "H2": {
+    "long": {
+     "n": 11,
+     "win": 18,
+     "r": -0.24,
+     "net": -996
+    },
+    "short": {
+     "n": 12,
+     "win": 42,
+     "r": 0.79,
+     "net": 2440
+    }
+   },
+   "FRESH": {
+    "long": {
+     "n": 1,
+     "win": 0,
+     "r": -1.01,
+     "net": -170
+    },
+    "short": {
+     "n": 7,
+     "win": 0,
+     "r": -0.43,
+     "net": -449
+    }
+   },
+   "REF": {
+    "long": {
+     "n": 244,
+     "win": 18,
+     "r": 0.0,
+     "net": -2885
+    },
+    "short": {
+     "n": 267,
+     "win": 16,
+     "r": 0.04,
+     "net": -398
+    }
+   }
+  },
+  "weekday": {
+   "H1": {
+    "1Mon": {
+     "n": 6,
+     "win": 33,
+     "r": 0.81,
+     "net": 769
+    },
+    "2Tue": {
+     "n": 11,
+     "win": 9,
+     "r": -0.52,
+     "net": -231
+    },
+    "3Wed": {
+     "n": 13,
+     "win": 15,
+     "r": 0.46,
+     "net": 4957
+    },
+    "4Thu": {
+     "n": 10,
+     "win": 10,
+     "r": 0.23,
+     "net": 1285
+    },
+    "5Fri": {
+     "n": 14,
+     "win": 7,
+     "r": -0.04,
+     "net": -1771
+    }
+   },
+   "H2": {
+    "1Mon": {
+     "n": 6,
+     "win": 17,
+     "r": -0.08,
+     "net": -445
+    },
+    "2Tue": {
+     "n": 4,
+     "win": 25,
+     "r": -0.29,
+     "net": -544
+    },
+    "3Wed": {
+     "n": 7,
+     "win": 71,
+     "r": 1.93,
+     "net": 3696
+    },
+    "4Thu": {
+     "n": 3,
+     "win": 0,
+     "r": -1.01,
+     "net": -569
+    },
+    "5Fri": {
+     "n": 3,
+     "win": 0,
+     "r": -0.68,
+     "net": -694
+    }
+   },
+   "FRESH": {
+    "1Mon": {
+     "n": 2,
+     "win": 0,
+     "r": -0.5,
+     "net": -171
+    },
+    "2Tue": {
+     "n": 1,
+     "win": 0,
+     "r": -1.01,
+     "net": -142
+    },
+    "3Wed": {
+     "n": 2,
+     "win": 0,
+     "r": 0.0,
+     "net": -2
+    },
+    "4Thu": {
+     "n": 2,
+     "win": 0,
+     "r": -0.51,
+     "net": -137
+    },
+    "5Fri": {
+     "n": 1,
+     "win": 0,
+     "r": -1.01,
+     "net": -166
+    }
+   },
+   "REF": {
+    "1Mon": {
+     "n": 92,
+     "win": 17,
+     "r": -0.12,
+     "net": -1924
+    },
+    "2Tue": {
+     "n": 123,
+     "win": 20,
+     "r": 0.12,
+     "net": 4977
+    },
+    "3Wed": {
+     "n": 110,
+     "win": 18,
+     "r": 0.18,
+     "net": 8200
+    },
+    "4Thu": {
+     "n": 91,
+     "win": 9,
+     "r": -0.28,
+     "net": -11606
+    },
+    "5Fri": {
+     "n": 95,
+     "win": 19,
+     "r": 0.14,
+     "net": -2931
+    }
+   }
+  },
+  "VXN level": {
+   "H1": {
+    "1 low": {
+     "n": 3,
+     "win": 33,
+     "r": 1.55,
+     "net": 4038
+    },
+    "2 mid": {
+     "n": 14,
+     "win": 7,
+     "r": -0.17,
+     "net": 344
+    },
+    "3 high": {
+     "n": 37,
+     "win": 14,
+     "r": 0.12,
+     "net": 627
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 11,
+     "win": 27,
+     "r": 0.66,
+     "net": 2076
+    },
+    "2 mid": {
+     "n": 6,
+     "win": 33,
+     "r": -0.26,
+     "net": -402
+    },
+    "3 high": {
+     "n": 6,
+     "win": 33,
+     "r": 0.18,
+     "net": -230
+    }
+   },
+   "FRESH": {
+    "2 mid": {
+     "n": 2,
+     "win": 0,
+     "r": 0.0,
+     "net": -2
+    },
+    "3 high": {
+     "n": 6,
+     "win": 0,
+     "r": -0.67,
+     "net": -617
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 230,
+     "win": 17,
+     "r": -0.13,
+     "net": -16706
+    },
+    "2 mid": {
+     "n": 113,
+     "win": 19,
+     "r": 0.2,
+     "net": 8217
+    },
+    "3 high": {
+     "n": 118,
+     "win": 16,
+     "r": 0.14,
+     "net": 4461
+    },
+    "?": {
+     "n": 50,
+     "win": 16,
+     "r": 0.03,
+     "net": 745
+    }
+   }
+  },
+  "20-day range": {
+   "H1": {
+    "1 low": {
+     "n": 10,
+     "win": 20,
+     "r": 0.63,
+     "net": 5512
+    },
+    "2 mid": {
+     "n": 16,
+     "win": 6,
+     "r": -0.11,
+     "net": 187
+    },
+    "3 high": {
+     "n": 28,
+     "win": 14,
+     "r": 0.08,
+     "net": -690
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 11,
+     "win": 27,
+     "r": 0.66,
+     "net": 2110
+    },
+    "2 mid": {
+     "n": 1,
+     "win": 100,
+     "r": 1.9,
+     "net": 252
+    },
+    "3 high": {
+     "n": 11,
+     "win": 27,
+     "r": -0.22,
+     "net": -918
+    }
+   },
+   "FRESH": {
+    "2 mid": {
+     "n": 3,
+     "win": 0,
+     "r": -0.34,
+     "net": -144
+    },
+    "3 high": {
+     "n": 5,
+     "win": 0,
+     "r": -0.61,
+     "net": -475
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 209,
+     "win": 18,
+     "r": -0.06,
+     "net": -8444
+    },
+    "2 mid": {
+     "n": 128,
+     "win": 17,
+     "r": -0.03,
+     "net": -5025
+    },
+    "3 high": {
+     "n": 117,
+     "win": 17,
+     "r": 0.25,
+     "net": 10257
+    },
+    "?": {
+     "n": 57,
+     "win": 14,
+     "r": -0.03,
+     "net": -70
+    }
+   }
+  },
+  "prior day trendiness": {
+   "H1": {
+    "1 low": {
+     "n": 17,
+     "win": 0,
+     "r": -0.6,
+     "net": -3339
+    },
+    "2 mid": {
+     "n": 16,
+     "win": 12,
+     "r": -0.07,
+     "net": 1352
+    },
+    "3 high": {
+     "n": 21,
+     "win": 24,
+     "r": 0.86,
+     "net": 6996
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 5,
+     "win": 40,
+     "r": 0.78,
+     "net": 490
+    },
+    "2 mid": {
+     "n": 11,
+     "win": 36,
+     "r": 0.58,
+     "net": 1686
+    },
+    "3 high": {
+     "n": 7,
+     "win": 14,
+     "r": -0.5,
+     "net": -733
+    }
+   },
+   "FRESH": {
+    "1 low": {
+     "n": 2,
+     "win": 0,
+     "r": 0.0,
+     "net": -2
+    },
+    "2 mid": {
+     "n": 4,
+     "win": 0,
+     "r": -0.76,
+     "net": -450
+    },
+    "3 high": {
+     "n": 2,
+     "win": 0,
+     "r": -0.5,
+     "net": -167
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 158,
+     "win": 19,
+     "r": 0.14,
+     "net": 11629
+    },
+    "2 mid": {
+     "n": 148,
+     "win": 17,
+     "r": -0.01,
+     "net": -7400
+    },
+    "3 high": {
+     "n": 148,
+     "win": 16,
+     "r": -0.05,
+     "net": -7442
+    },
+    "?": {
+     "n": 57,
+     "win": 14,
+     "r": -0.03,
+     "net": -70
+    }
+   }
+  },
+  "follow-through meter": {
+   "H1": {
+    "1 low": {
+     "n": 23,
+     "win": 9,
+     "r": -0.04,
+     "net": -933
+    },
+    "2 mid": {
+     "n": 22,
+     "win": 23,
+     "r": 0.58,
+     "net": 8112
+    },
+    "3 high": {
+     "n": 9,
+     "win": 0,
+     "r": -0.57,
+     "net": -2169
+    }
+   },
+   "H2": {
+    "1 low": {
+     "n": 12,
+     "win": 25,
+     "r": 0.15,
+     "net": 662
+    },
+    "2 mid": {
+     "n": 7,
+     "win": 29,
+     "r": -0.04,
+     "net": -685
+    },
+    "3 high": {
+     "n": 4,
+     "win": 50,
+     "r": 1.32,
+     "net": 1467
+    }
+   },
+   "FRESH": {
+    "1 low": {
+     "n": 2,
+     "win": 0,
+     "r": -0.5,
+     "net": -171
+    },
+    "2 mid": {
+     "n": 3,
+     "win": 0,
+     "r": -0.34,
+     "net": -144
+    },
+    "3 high": {
+     "n": 3,
+     "win": 0,
+     "r": -0.67,
+     "net": -304
+    }
+   },
+   "REF": {
+    "1 low": {
+     "n": 207,
+     "win": 16,
+     "r": -0.06,
+     "net": -11632
+    },
+    "2 mid": {
+     "n": 154,
+     "win": 16,
+     "r": 0.02,
+     "net": -722
+    },
+    "3 high": {
+     "n": 126,
+     "win": 21,
+     "r": 0.2,
+     "net": 10184
+    },
+    "?": {
+     "n": 24,
+     "win": 12,
+     "r": -0.17,
+     "net": -1113
+    }
+   }
+  }
+ },
+ "years_5m": {
+  "2021": {
+   "n": 22,
+   "r": -0.35,
+   "net": -3749
+  },
+  "2022": {
+   "n": 117,
+   "r": 0.31,
+   "net": 13326
+  },
+  "2023": {
+   "n": 124,
+   "r": -0.22,
+   "net": -14910
+  },
+  "2024": {
+   "n": 135,
+   "r": 0.06,
+   "net": -651
+  },
+  "2025": {
+   "n": 113,
+   "r": 0.02,
+   "net": 2701
+  },
+  "2026": {
+   "n": 85,
+   "r": 0.11,
+   "net": 5834
+  }
+ },
+ "evals": {
+  "LIVE": {
+   "H1": {
+    "eval": {
+     "starts": 69,
+     "pass": 91.3,
+     "fail": 8.7,
+     "days": 14.0
+    },
+    "payout": {
+     "starts": 69,
+     "pass": 91.3,
+     "fail": 8.7,
+     "days": 10.0
+    }
+   },
+   "H2": {
+    "eval": {
+     "starts": 19,
+     "pass": 100.0,
+     "fail": 0.0,
+     "days": 41.0
+    },
+    "payout": {
+     "starts": 19,
+     "pass": 100.0,
+     "fail": 0.0,
+     "days": 39.0
+    }
+   },
+   "REF": {
+    "eval": {
+     "starts": 1013,
+     "pass": 23.7,
+     "fail": 65.4,
+     "days": 21.0
+    },
+    "payout": {
+     "starts": 1013,
+     "pass": 30.4,
+     "fail": 62.0,
+     "days": 20.0
+    }
+   }
+  }
+ }
+}

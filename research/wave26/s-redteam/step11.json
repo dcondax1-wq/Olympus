@@ -1,0 +1,56 @@
+{
+ "2021-25 real level": {
+  "sweeps": 4074,
+  "back_in_30min_%": 77.4,
+  "stop_1_tick_hit_%": 62.1,
+  "stop_1_ATR_more_hit_%": 40.5,
+  "extra_risk_$": 40,
+  "fade_60min_$_after_cost": -4.37,
+  "se": 2.43
+ },
+ "2021-25 random price": {
+  "sweeps": 10826,
+  "back_in_30min_%": 80.4,
+  "stop_1_tick_hit_%": 66.1,
+  "stop_1_ATR_more_hit_%": 42.2,
+  "extra_risk_$": 42,
+  "fade_60min_$_after_cost": -3.21,
+  "se": 1.5
+ },
+ "2026 real level": {
+  "sweeps": 914,
+  "back_in_30min_%": 80.2,
+  "stop_1_tick_hit_%": 62.0,
+  "stop_1_ATR_more_hit_%": 38.9,
+  "extra_risk_$": 72,
+  "fade_60min_$_after_cost": -0.97,
+  "se": 8.53
+ },
+ "2026 random price": {
+  "sweeps": 2341,
+  "back_in_30min_%": 80.0,
+  "stop_1_tick_hit_%": 66.4,
+  "stop_1_ATR_more_hit_%": 43.9,
+  "extra_risk_$": 73,
+  "fade_60min_$_after_cost": -12.36,
+  "se": 5.36
+ },
+ "clock 2021-25": {
+  "hour range from 10:00 / 11:30 / 13:00 / 14:00, pts": [
+   124.1,
+   86.8,
+   81.8,
+   82.9
+  ],
+  "20pt stop hit within the hour from 10:00 %": 75.9
+ },
+ "clock 2026": {
+  "hour range from 10:00 / 11:30 / 13:00 / 14:00, pts": [
+   215.4,
+   142.2,
+   117.9,
+   111.8
+  ],
+  "20pt stop hit within the hour from 10:00 %": 86.9
+ }
+}

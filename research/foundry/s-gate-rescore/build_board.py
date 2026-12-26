@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 BOARD = os.path.join(ROOT, "research", "foundry", "LEADERBOARD.md")
 MARK = "<!-- CG-1 (s-gate-rescore) -->"
+REDTEAM = ("**Red team 12-26** (`research/wave26/s-redteam/`): the 5 passes are about 3 ideas. Only the opening-range break with the gap keeps its grade, and it was the best of 300 cells, so it is a candidate, not a proven edge. Taking only trades that fit $250, its 2026 is +$1,001, not +$6,518. The book of four in whole micros: $52,550 / $10,070.")   # wave 12-26, kept when the board is rebuilt
 
 
 def gatecheck_rows():
@@ -63,6 +64,7 @@ def main():
             f"**{len(allrows)} strategies scored, {n_pass} pass**: waves 1-2 {sum(r['pass'] for r in w12)} of {len(w12)} "
             f"(s-gatecheck), tonight {sum(r['pass'] for r in w4)} of {len(w4)} (s-gate-rescore). A pass = forward paper tracking, "
             "never a live change. $ at the lane's sizing ($250 risk a trade for the new lanes).", "",
+            REDTEAM, "",
             "| # | strategy | lane | wave | /wk | 2021-25 net | 2026 net (H1+Jul-Oct+fresh) | CG-1 |", "|---|---|---|---|---|---|---|---|"]
     for i, r in enumerate(allrows, 1):
         out.append(f"| {i} | {r['name']} | {r['lane']} | {r['wave']} | {r.get('per_week') or '?'} | {money(r.get('net_2125'))} | "

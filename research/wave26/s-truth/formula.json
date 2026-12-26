@@ -1,0 +1,169 @@
+{
+ "C1": {
+  "as pre-registered": {
+   "mean_mo": 446,
+   "long_run_5_95": [
+    -18,
+    909
+   ],
+   "tau": 456,
+   "blocks": 10
+  },
+  "blocks of quarters": {
+   "mean_mo": 286,
+   "long_run_5_95": [
+    -129,
+    701
+   ],
+   "tau": 468,
+   "blocks": 19
+  },
+  "blocks of years": {
+   "mean_mo": 466,
+   "long_run_5_95": [
+    11,
+    921
+   ],
+   "tau": 299,
+   "blocks": 6
+  },
+  "one block left out, lowest / highest": [
+   290,
+   666
+  ],
+  "every day counts the same": 383,
+  "Jan-Jun 2026 put back at 25%": {
+   "mean_mo": 464,
+   "long_run_5_95": [
+    34,
+    893
+   ],
+   "tau": 394,
+   "blocks": 11
+  },
+  "Jan-Jun 2026 put back at 50%": {
+   "mean_mo": 526,
+   "long_run_5_95": [
+    78,
+    973
+   ],
+   "tau": 460,
+   "blocks": 11
+  },
+  "Jan-Jun 2026 put back at 100%": {
+   "mean_mo": 650,
+   "long_run_5_95": [
+    98,
+    1202
+   ],
+   "tau": 784,
+   "blocks": 11
+  },
+  "only days nobody searched (after Oct 16 2026)": {
+   "mean_mo": 1788,
+   "p5_95": [
+    -64,
+    3769
+   ],
+   "days": 47
+  }
+ },
+ "CM": {
+  "as pre-registered": {
+   "mean_mo": 147,
+   "long_run_5_95": [
+    -354,
+    647
+   ],
+   "tau": 574,
+   "blocks": 10
+  },
+  "blocks of quarters": {
+   "mean_mo": -10,
+   "long_run_5_95": [
+    -452,
+    431
+   ],
+   "tau": 599,
+   "blocks": 19
+  },
+  "blocks of years": {
+   "mean_mo": 217,
+   "long_run_5_95": [
+    -324,
+    759
+   ],
+   "tau": 509,
+   "blocks": 6
+  },
+  "one block left out, lowest / highest": [
+   -5,
+   355
+  ],
+  "every day counts the same": 68,
+  "Jan-Jun 2026 put back at 25%": {
+   "mean_mo": 183,
+   "long_run_5_95": [
+    -278,
+    643
+   ],
+   "tau": 509,
+   "blocks": 11
+  },
+  "Jan-Jun 2026 put back at 50%": {
+   "mean_mo": 247,
+   "long_run_5_95": [
+    -243,
+    738
+   ],
+   "tau": 605,
+   "blocks": 11
+  },
+  "Jan-Jun 2026 put back at 100%": {
+   "mean_mo": 364,
+   "long_run_5_95": [
+    -221,
+    950
+   ],
+   "tau": 875,
+   "blocks": 11
+  },
+  "only days nobody searched (after Oct 16 2026)": {
+   "mean_mo": 1685,
+   "p5_95": [
+    -158,
+    3641
+   ],
+   "days": 47
+  }
+ },
+ "old trades at today's stop size": {
+  "trades_a_month": 19.3,
+  "gross_R": 0.128,
+  "usd_risk_today": 195,
+  "median_stop_old_new": [
+   27.5,
+   49.4
+  ],
+  "C1": {
+   "cost_R_old": 0.063,
+   "cost_R_today": 0.034,
+   "usd_mo": 354,
+   "p5_95": [
+    -27,
+    745
+   ],
+   "above0_pct": 94
+  },
+  "CM": {
+   "cost_R_old": 0.14,
+   "cost_R_today": 0.077,
+   "usd_mo": 192,
+   "p5_95": [
+    -188,
+    586
+   ],
+   "above0_pct": 79
+  }
+ }
+}

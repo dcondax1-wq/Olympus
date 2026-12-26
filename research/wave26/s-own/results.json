@@ -1,0 +1,2617 @@
+{
+ "cash": {
+  "all": {
+   "1000": {
+    "ATLAS 2% risk": {
+     "middle": -483.0,
+     "p10": -613.0,
+     "p90": 34.0,
+     "mean": -304.0,
+     "lose_money_pct": 89.3,
+     "lose_half_pct": 54.8,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 4.4,
+     "after_tax_12%": {
+      "middle": -483,
+      "p10": -613,
+      "mean": -309
+     },
+     "after_tax_22%": {
+      "middle": -483,
+      "p10": -613,
+      "mean": -324
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 209.0,
+     "p10": -915.0,
+     "p90": 4224.0,
+     "mean": 1018.0,
+     "lose_money_pct": 49.0,
+     "lose_half_pct": 66.8,
+     "knocked_out_pct": 46.6,
+     "trades_a_month": 12.3,
+     "after_tax_12%": {
+      "middle": 199,
+      "p10": -915,
+      "mean": 949
+     },
+     "after_tax_22%": {
+      "middle": 172,
+      "p10": -915,
+      "mean": 762
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -501.0,
+     "p10": -524.0,
+     "p90": 26.0,
+     "mean": -285.0,
+     "lose_money_pct": 89.4,
+     "lose_half_pct": 54.8,
+     "knocked_out_pct": 53.3,
+     "trades_a_month": 4.2,
+     "after_tax_12%": {
+      "middle": -501,
+      "p10": -524,
+      "mean": -290
+     },
+     "after_tax_22%": {
+      "middle": -501,
+      "p10": -524,
+      "mean": -304
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": -513.0,
+     "p10": -574.0,
+     "p90": 3907.0,
+     "mean": 720.0,
+     "lose_money_pct": 64.9,
+     "lose_half_pct": 66.8,
+     "knocked_out_pct": 64.3,
+     "trades_a_month": 8.8,
+     "after_tax_12%": {
+      "middle": -513,
+      "p10": -574,
+      "mean": 668
+     },
+     "after_tax_22%": {
+      "middle": -513,
+      "p10": -574,
+      "mean": 529
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -4.0,
+     "p10": -242.0,
+     "p90": 941.0,
+     "mean": 224.0,
+     "lose_money_pct": 50.5,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 2.2,
+     "after_tax_12%": {
+      "middle": -4,
+      "p10": -242,
+      "mean": 209
+     },
+     "after_tax_22%": {
+      "middle": -4,
+      "p10": -242,
+      "mean": 170
+     }
+    },
+    "index fund": {
+     "middle": 102.0,
+     "p10": -161.0,
+     "p90": 436.0,
+     "mean": 123.0,
+     "lose_money_pct": 32.3,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 102,
+      "p10": -161,
+      "mean": 123
+     },
+     "after_tax_22%": {
+      "middle": 87,
+      "p10": -161,
+      "mean": 98
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": -368.0,
+     "p10": -945.0,
+     "p90": 1239.0,
+     "mean": -101.0,
+     "lose_money_pct": 62.9,
+     "lose_half_pct": 64.1,
+     "after_tax_12%": {
+      "middle": -368,
+      "p10": -945,
+      "mean": -186
+     },
+     "after_tax_22%": {
+      "middle": -368,
+      "p10": -945,
+      "mean": -217
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": -945.0,
+     "p10": -945.0,
+     "p90": 2318.0,
+     "mean": -61.0,
+     "lose_money_pct": 71.3,
+     "lose_half_pct": 84.4,
+     "after_tax_12%": {
+      "middle": -945,
+      "p10": -945,
+      "mean": -205
+     },
+     "after_tax_22%": {
+      "middle": -945,
+      "p10": -945,
+      "mean": -258
+     }
+    }
+   },
+   "5000": {
+    "ATLAS 2% risk": {
+     "middle": -73.0,
+     "p10": -2875.0,
+     "p90": 3610.0,
+     "mean": 282.0,
+     "lose_money_pct": 51.4,
+     "lose_half_pct": 23.1,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 18.2,
+     "after_tax_12%": {
+      "middle": -73,
+      "p10": -2875,
+      "mean": 227
+     },
+     "after_tax_22%": {
+      "middle": -73,
+      "p10": -2875,
+      "mean": 77
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 1475.0,
+     "p10": -1287.0,
+     "p90": 4398.0,
+     "mean": 1530.0,
+     "lose_money_pct": 25.2,
+     "lose_half_pct": 8.6,
+     "knocked_out_pct": 0.2,
+     "trades_a_month": 18.6,
+     "after_tax_12%": {
+      "middle": 1404,
+      "p10": -1287,
+      "mean": 1441
+     },
+     "after_tax_22%": {
+      "middle": 1212,
+      "p10": -1287,
+      "mean": 1202
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -73.0,
+     "p10": -2875.0,
+     "p90": 3610.0,
+     "mean": 282.0,
+     "lose_money_pct": 51.4,
+     "lose_half_pct": 23.1,
+     "knocked_out_pct": 0.1,
+     "trades_a_month": 18.2,
+     "after_tax_12%": {
+      "middle": -73,
+      "p10": -2875,
+      "mean": 227
+     },
+     "after_tax_22%": {
+      "middle": -73,
+      "p10": -2875,
+      "mean": 77
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 1475.0,
+     "p10": -1287.0,
+     "p90": 4398.0,
+     "mean": 1529.0,
+     "lose_money_pct": 25.2,
+     "lose_half_pct": 8.6,
+     "knocked_out_pct": 0.4,
+     "trades_a_month": 18.5,
+     "after_tax_12%": {
+      "middle": 1404,
+      "p10": -1287,
+      "mean": 1441
+     },
+     "after_tax_22%": {
+      "middle": 1212,
+      "p10": -1287,
+      "mean": 1201
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 1279.0,
+     "p10": -914.0,
+     "p90": 4467.0,
+     "mean": 1600.0,
+     "lose_money_pct": 24.2,
+     "lose_half_pct": 1.9,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 10.2,
+     "after_tax_12%": {
+      "middle": 1218,
+      "p10": -914,
+      "mean": 1513
+     },
+     "after_tax_22%": {
+      "middle": 1052,
+      "p10": -914,
+      "mean": 1276
+     }
+    },
+    "index fund": {
+     "middle": 510.0,
+     "p10": -806.0,
+     "p90": 2180.0,
+     "mean": 613.0,
+     "lose_money_pct": 32.3,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 510,
+      "p10": -806,
+      "mean": 613
+     },
+     "after_tax_22%": {
+      "middle": 434,
+      "p10": -806,
+      "mean": 491
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": -323.0,
+     "p10": -1134.0,
+     "p90": 1277.0,
+     "mean": -124.0,
+     "lose_money_pct": 62.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": -323,
+      "p10": -1134,
+      "mean": -210
+     },
+     "after_tax_22%": {
+      "middle": -323,
+      "p10": -1134,
+      "mean": -242
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": -647.0,
+     "p10": -2268.0,
+     "p90": 2553.0,
+     "mean": -248.0,
+     "lose_money_pct": 62.1,
+     "lose_half_pct": 6.8,
+     "after_tax_12%": {
+      "middle": -647,
+      "p10": -2268,
+      "mean": -420
+     },
+     "after_tax_22%": {
+      "middle": -647,
+      "p10": -2268,
+      "mean": -483
+     }
+    }
+   },
+   "10000": {
+    "ATLAS 2% risk": {
+     "middle": -2041.0,
+     "p10": -5437.0,
+     "p90": 5424.0,
+     "mean": -711.0,
+     "lose_money_pct": 68.7,
+     "lose_half_pct": 27.2,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 18.5,
+     "after_tax_12%": {
+      "middle": -2041,
+      "p10": -5437,
+      "mean": -789
+     },
+     "after_tax_22%": {
+      "middle": -2041,
+      "p10": -5437,
+      "mean": -999
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 1475.0,
+     "p10": -1287.0,
+     "p90": 4398.0,
+     "mean": 1530.0,
+     "lose_money_pct": 25.2,
+     "lose_half_pct": 0.2,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 18.6,
+     "after_tax_12%": {
+      "middle": 1404,
+      "p10": -1287,
+      "mean": 1442
+     },
+     "after_tax_22%": {
+      "middle": 1212,
+      "p10": -1287,
+      "mean": 1202
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -2041.0,
+     "p10": -5437.0,
+     "p90": 5424.0,
+     "mean": -711.0,
+     "lose_money_pct": 68.7,
+     "lose_half_pct": 27.2,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 18.5,
+     "after_tax_12%": {
+      "middle": -2041,
+      "p10": -5437,
+      "mean": -789
+     },
+     "after_tax_22%": {
+      "middle": -2041,
+      "p10": -5437,
+      "mean": -999
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 1475.0,
+     "p10": -1287.0,
+     "p90": 4398.0,
+     "mean": 1530.0,
+     "lose_money_pct": 25.2,
+     "lose_half_pct": 0.2,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 18.6,
+     "after_tax_12%": {
+      "middle": 1404,
+      "p10": -1287,
+      "mean": 1442
+     },
+     "after_tax_22%": {
+      "middle": 1212,
+      "p10": -1287,
+      "mean": 1202
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 2340.0,
+     "p10": -1491.0,
+     "p90": 9095.0,
+     "mean": 3259.0,
+     "lose_money_pct": 24.2,
+     "lose_half_pct": 0.1,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 10.2,
+     "after_tax_12%": {
+      "middle": 2228,
+      "p10": -1491,
+      "mean": 3086
+     },
+     "after_tax_22%": {
+      "middle": 1924,
+      "p10": -1491,
+      "mean": 2618
+     }
+    },
+    "index fund": {
+     "middle": 1020.0,
+     "p10": -1611.0,
+     "p90": 4360.0,
+     "mean": 1226.0,
+     "lose_money_pct": 32.3,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 1020,
+      "p10": -1611,
+      "mean": 1226
+     },
+     "after_tax_22%": {
+      "middle": 867,
+      "p10": -1611,
+      "mean": 981
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": -323.0,
+     "p10": -1134.0,
+     "p90": 1277.0,
+     "mean": -124.0,
+     "lose_money_pct": 62.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": -323,
+      "p10": -1134,
+      "mean": -210
+     },
+     "after_tax_22%": {
+      "middle": -323,
+      "p10": -1134,
+      "mean": -242
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": -647.0,
+     "p10": -2268.0,
+     "p90": 2553.0,
+     "mean": -248.0,
+     "lose_money_pct": 62.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": -647,
+      "p10": -2268,
+      "mean": -420
+     },
+     "after_tax_22%": {
+      "middle": -647,
+      "p10": -2268,
+      "mean": -483
+     }
+    }
+   }
+  },
+  "2021-25": {
+   "1000": {
+    "ATLAS 2% risk": {
+     "middle": -553.0,
+     "p10": -650.0,
+     "p90": -231.0,
+     "mean": -459.0,
+     "lose_money_pct": 94.9,
+     "lose_half_pct": 73.5,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 4.2,
+     "after_tax_12%": {
+      "middle": -553,
+      "p10": -650,
+      "mean": -461
+     },
+     "after_tax_22%": {
+      "middle": -553,
+      "p10": -650,
+      "mean": -465
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": -870.0,
+     "p10": -925.0,
+     "p90": 1517.0,
+     "mean": -321.0,
+     "lose_money_pct": 78.3,
+     "lose_half_pct": 86.2,
+     "knocked_out_pct": 74.4,
+     "trades_a_month": 9.4,
+     "after_tax_12%": {
+      "middle": -870,
+      "p10": -925,
+      "mean": -338
+     },
+     "after_tax_22%": {
+      "middle": -870,
+      "p10": -925,
+      "mean": -384
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -507.0,
+     "p10": -525.0,
+     "p90": -250.0,
+     "mean": -415.0,
+     "lose_money_pct": 95.0,
+     "lose_half_pct": 73.5,
+     "knocked_out_pct": 72.4,
+     "trades_a_month": 3.9,
+     "after_tax_12%": {
+      "middle": -507,
+      "p10": -525,
+      "mean": -416
+     },
+     "after_tax_22%": {
+      "middle": -507,
+      "p10": -525,
+      "mean": -421
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": -525.0,
+     "p10": -578.0,
+     "p90": 914.0,
+     "mean": -214.0,
+     "lose_money_pct": 86.2,
+     "lose_half_pct": 86.2,
+     "knocked_out_pct": 85.1,
+     "trades_a_month": 6.1,
+     "after_tax_12%": {
+      "middle": -525,
+      "p10": -578,
+      "mean": -226
+     },
+     "after_tax_22%": {
+      "middle": -525,
+      "p10": -578,
+      "mean": -258
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -116.0,
+     "p10": -297.0,
+     "p90": 280.0,
+     "mean": -42.0,
+     "lose_money_pct": 71.2,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 1.8,
+     "after_tax_12%": {
+      "middle": -116,
+      "p10": -297,
+      "mean": -46
+     },
+     "after_tax_22%": {
+      "middle": -116,
+      "p10": -297,
+      "mean": -57
+     }
+    },
+    "index fund": {
+     "middle": 121.0,
+     "p10": -147.0,
+     "p90": 444.0,
+     "mean": 138.0,
+     "lose_money_pct": 29.2,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 121,
+      "p10": -147,
+      "mean": 138
+     },
+     "after_tax_22%": {
+      "middle": 103,
+      "p10": -147,
+      "mean": 112
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": -945.0,
+     "p10": -945.0,
+     "p90": 170.0,
+     "mean": -612.0,
+     "lose_money_pct": 87.1,
+     "lose_half_pct": 84.7,
+     "after_tax_12%": {
+      "middle": -945,
+      "p10": -945,
+      "mean": -635
+     },
+     "after_tax_22%": {
+      "middle": -945,
+      "p10": -945,
+      "mean": -644
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": -945.0,
+     "p10": -945.0,
+     "p90": -136.0,
+     "mean": -680.0,
+     "lose_money_pct": 90.5,
+     "lose_half_pct": 95.1,
+     "after_tax_12%": {
+      "middle": -945,
+      "p10": -945,
+      "mean": -717
+     },
+     "after_tax_22%": {
+      "middle": -945,
+      "p10": -945,
+      "mean": -730
+     }
+    }
+   },
+   "5000": {
+    "ATLAS 2% risk": {
+     "middle": -2127.0,
+     "p10": -4042.0,
+     "p90": 429.0,
+     "mean": -1902.0,
+     "lose_money_pct": 86.0,
+     "lose_half_pct": 57.4,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 18.3,
+     "after_tax_12%": {
+      "middle": -2127,
+      "p10": -4042,
+      "mean": -1911
+     },
+     "after_tax_22%": {
+      "middle": -2127,
+      "p10": -4042,
+      "mean": -1936
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": -671.0,
+     "p10": -3097.0,
+     "p90": 1849.0,
+     "mean": -638.0,
+     "lose_money_pct": 63.8,
+     "lose_half_pct": 28.5,
+     "knocked_out_pct": 1.7,
+     "trades_a_month": 19.3,
+     "after_tax_12%": {
+      "middle": -671,
+      "p10": -3097,
+      "mean": -662
+     },
+     "after_tax_22%": {
+      "middle": -671,
+      "p10": -3097,
+      "mean": -726
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -2127.0,
+     "p10": -4042.0,
+     "p90": 429.0,
+     "mean": -1902.0,
+     "lose_money_pct": 86.0,
+     "lose_half_pct": 57.4,
+     "knocked_out_pct": 0.5,
+     "trades_a_month": 18.3,
+     "after_tax_12%": {
+      "middle": -2127,
+      "p10": -4042,
+      "mean": -1911
+     },
+     "after_tax_22%": {
+      "middle": -2127,
+      "p10": -4042,
+      "mean": -1936
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": -671.0,
+     "p10": -3107.0,
+     "p90": 1849.0,
+     "mean": -638.0,
+     "lose_money_pct": 63.8,
+     "lose_half_pct": 28.5,
+     "knocked_out_pct": 3.2,
+     "trades_a_month": 19.3,
+     "after_tax_12%": {
+      "middle": -671,
+      "p10": -3107,
+      "mean": -662
+     },
+     "after_tax_22%": {
+      "middle": -671,
+      "p10": -3107,
+      "mean": -726
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -232.0,
+     "p10": -1796.0,
+     "p90": 1663.0,
+     "mean": -121.0,
+     "lose_money_pct": 57.1,
+     "lose_half_pct": 5.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 9.9,
+     "after_tax_12%": {
+      "middle": -232,
+      "p10": -1796,
+      "mean": -144
+     },
+     "after_tax_22%": {
+      "middle": -232,
+      "p10": -1796,
+      "mean": -208
+     }
+    },
+    "index fund": {
+     "middle": 606.0,
+     "p10": -733.0,
+     "p90": 2220.0,
+     "mean": 691.0,
+     "lose_money_pct": 29.2,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 606,
+      "p10": -733,
+      "mean": 691
+     },
+     "after_tax_22%": {
+      "middle": 515,
+      "p10": -733,
+      "mean": 560
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": -945.0,
+     "p10": -1449.0,
+     "p90": 170.0,
+     "mean": -755.0,
+     "lose_money_pct": 86.9,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": -945,
+      "p10": -1449,
+      "mean": -778
+     },
+     "after_tax_22%": {
+      "middle": -945,
+      "p10": -1449,
+      "mean": -787
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": -1890.0,
+     "p10": -2898.0,
+     "p90": 340.0,
+     "mean": -1510.0,
+     "lose_money_pct": 86.9,
+     "lose_half_pct": 27.7,
+     "after_tax_12%": {
+      "middle": -1890,
+      "p10": -2898,
+      "mean": -1556
+     },
+     "after_tax_22%": {
+      "middle": -1890,
+      "p10": -2898,
+      "mean": -1573
+     }
+    }
+   },
+   "10000": {
+    "ATLAS 2% risk": {
+     "middle": -4848.0,
+     "p10": -7190.0,
+     "p90": -604.0,
+     "mean": -4241.0,
+     "lose_money_pct": 91.9,
+     "lose_half_pct": 63.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 19.3,
+     "after_tax_12%": {
+      "middle": -4848,
+      "p10": -7190,
+      "mean": -4253
+     },
+     "after_tax_22%": {
+      "middle": -4848,
+      "p10": -7190,
+      "mean": -4286
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": -671.0,
+     "p10": -3095.0,
+     "p90": 1849.0,
+     "mean": -640.0,
+     "lose_money_pct": 63.8,
+     "lose_half_pct": 1.4,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 19.4,
+     "after_tax_12%": {
+      "middle": -671,
+      "p10": -3095,
+      "mean": -664
+     },
+     "after_tax_22%": {
+      "middle": -671,
+      "p10": -3095,
+      "mean": -728
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -4848.0,
+     "p10": -7190.0,
+     "p90": -604.0,
+     "mean": -4241.0,
+     "lose_money_pct": 91.9,
+     "lose_half_pct": 63.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 19.3,
+     "after_tax_12%": {
+      "middle": -4848,
+      "p10": -7190,
+      "mean": -4253
+     },
+     "after_tax_22%": {
+      "middle": -4848,
+      "p10": -7190,
+      "mean": -4286
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": -671.0,
+     "p10": -3095.0,
+     "p90": 1849.0,
+     "mean": -640.0,
+     "lose_money_pct": 63.8,
+     "lose_half_pct": 1.4,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 19.4,
+     "after_tax_12%": {
+      "middle": -671,
+      "p10": -3095,
+      "mean": -664
+     },
+     "after_tax_22%": {
+      "middle": -671,
+      "p10": -3095,
+      "mean": -728
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -422.0,
+     "p10": -2885.0,
+     "p90": 3470.0,
+     "mean": 23.0,
+     "lose_money_pct": 56.4,
+     "lose_half_pct": 0.4,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 10.0,
+     "after_tax_12%": {
+      "middle": -422,
+      "p10": -2885,
+      "mean": -27
+     },
+     "after_tax_22%": {
+      "middle": -422,
+      "p10": -2885,
+      "mean": -162
+     }
+    },
+    "index fund": {
+     "middle": 1212.0,
+     "p10": -1466.0,
+     "p90": 4439.0,
+     "mean": 1381.0,
+     "lose_money_pct": 29.2,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 1212,
+      "p10": -1466,
+      "mean": 1381
+     },
+     "after_tax_22%": {
+      "middle": 1030,
+      "p10": -1466,
+      "mean": 1121
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": -945.0,
+     "p10": -1449.0,
+     "p90": 170.0,
+     "mean": -755.0,
+     "lose_money_pct": 86.9,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": -945,
+      "p10": -1449,
+      "mean": -778
+     },
+     "after_tax_22%": {
+      "middle": -945,
+      "p10": -1449,
+      "mean": -787
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": -1890.0,
+     "p10": -2898.0,
+     "p90": 340.0,
+     "mean": -1510.0,
+     "lose_money_pct": 86.9,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": -1890,
+      "p10": -2898,
+      "mean": -1556
+     },
+     "after_tax_22%": {
+      "middle": -1890,
+      "p10": -2898,
+      "mean": -1573
+     }
+    }
+   }
+  },
+  "2026 Jan-Jun": {
+   "1000": {
+    "ATLAS 2% risk": {
+     "middle": 5804.0,
+     "p10": -35.0,
+     "p90": 23913.0,
+     "mean": 9587.0,
+     "lose_money_pct": 11.8,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 8.4,
+     "after_tax_12%": {
+      "middle": 5526,
+      "p10": -35,
+      "mean": 9126
+     },
+     "after_tax_22%": {
+      "middle": 4771,
+      "p10": -35,
+      "mean": 7878
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 13439.0,
+     "p10": 9421.0,
+     "p90": 17375.0,
+     "mean": 13258.0,
+     "lose_money_pct": 2.1,
+     "lose_half_pct": 11.8,
+     "knocked_out_pct": 2.1,
+     "trades_a_month": 16.8,
+     "after_tax_12%": {
+      "middle": 12794,
+      "p10": 8969,
+      "mean": 12620
+     },
+     "after_tax_22%": {
+      "middle": 11047,
+      "p10": 7744,
+      "mean": 10894
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 5804.0,
+     "p10": -35.0,
+     "p90": 23913.0,
+     "mean": 9587.0,
+     "lose_money_pct": 11.8,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 8.4,
+     "after_tax_12%": {
+      "middle": 5526,
+      "p10": -35,
+      "mean": 9126
+     },
+     "after_tax_22%": {
+      "middle": 4771,
+      "p10": -35,
+      "mean": 7878
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 13201.0,
+     "p10": 6688.0,
+     "p90": 17293.0,
+     "mean": 12327.0,
+     "lose_money_pct": 9.3,
+     "lose_half_pct": 11.8,
+     "knocked_out_pct": 9.3,
+     "trades_a_month": 15.6,
+     "after_tax_12%": {
+      "middle": 12567,
+      "p10": 6367,
+      "mean": 11733
+     },
+     "after_tax_22%": {
+      "middle": 10851,
+      "p10": 5497,
+      "mean": 10124
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 6491.0,
+     "p10": 1674.0,
+     "p90": 15769.0,
+     "mean": 8020.0,
+     "lose_money_pct": 1.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 8.2,
+     "after_tax_12%": {
+      "middle": 6179,
+      "p10": 1594,
+      "mean": 7635
+     },
+     "after_tax_22%": {
+      "middle": 5335,
+      "p10": 1376,
+      "mean": 6592
+     }
+    },
+    "index fund": {
+     "middle": 420.0,
+     "p10": 71.0,
+     "p90": 923.0,
+     "mean": 466.0,
+     "lose_money_pct": 5.5,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 420,
+      "p10": 71,
+      "mean": 466
+     },
+     "after_tax_22%": {
+      "middle": 357,
+      "p10": 60,
+      "mean": 395
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 5439.0,
+     "p10": 3276.0,
+     "p90": 7016.0,
+     "mean": 5273.0,
+     "lose_money_pct": 0.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 4064,
+      "p10": 2448,
+      "mean": 3940
+     },
+     "after_tax_22%": {
+      "middle": 3559,
+      "p10": 2143,
+      "mean": 3450
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 10879.0,
+     "p10": 6552.0,
+     "p90": 14031.0,
+     "mean": 10546.0,
+     "lose_money_pct": 0.1,
+     "lose_half_pct": 2.6,
+     "after_tax_12%": {
+      "middle": 8129,
+      "p10": 4896,
+      "mean": 7880
+     },
+     "after_tax_22%": {
+      "middle": 7118,
+      "p10": 4287,
+      "mean": 6899
+     }
+    }
+   },
+   "5000": {
+    "ATLAS 2% risk": {
+     "middle": 63223.0,
+     "p10": 25084.0,
+     "p90": 158321.0,
+     "mean": 82033.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 60188,
+      "p10": 23880,
+      "mean": 78096
+     },
+     "after_tax_22%": {
+      "middle": 51969,
+      "p10": 20619,
+      "mean": 67431
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 13481.0,
+     "p10": 9689.0,
+     "p90": 17385.0,
+     "mean": 13510.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 12834,
+      "p10": 9224,
+      "mean": 12861
+     },
+     "after_tax_22%": {
+      "middle": 11082,
+      "p10": 7964,
+      "mean": 11105
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 63223.0,
+     "p10": 25084.0,
+     "p90": 158321.0,
+     "mean": 82033.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 60188,
+      "p10": 23880,
+      "mean": 78096
+     },
+     "after_tax_22%": {
+      "middle": 51969,
+      "p10": 20619,
+      "mean": 67431
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 13481.0,
+     "p10": 9689.0,
+     "p90": 17385.0,
+     "mean": 13510.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 12834,
+      "p10": 9224,
+      "mean": 12861
+     },
+     "after_tax_22%": {
+      "middle": 11082,
+      "p10": 7964,
+      "mean": 11105
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 29778.0,
+     "p10": 11999.0,
+     "p90": 71135.0,
+     "mean": 37382.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.2,
+     "after_tax_12%": {
+      "middle": 28349,
+      "p10": 11423,
+      "mean": 35587
+     },
+     "after_tax_22%": {
+      "middle": 24478,
+      "p10": 9863,
+      "mean": 30728
+     }
+    },
+    "index fund": {
+     "middle": 2102.0,
+     "p10": 354.0,
+     "p90": 4615.0,
+     "mean": 2328.0,
+     "lose_money_pct": 5.5,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 2102,
+      "p10": 354,
+      "mean": 2328
+     },
+     "after_tax_22%": {
+      "middle": 1787,
+      "p10": 301,
+      "mean": 1976
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 5439.0,
+     "p10": 3276.0,
+     "p90": 7016.0,
+     "mean": 5273.0,
+     "lose_money_pct": 0.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 4064,
+      "p10": 2448,
+      "mean": 3940
+     },
+     "after_tax_22%": {
+      "middle": 3559,
+      "p10": 2143,
+      "mean": 3450
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 10879.0,
+     "p10": 6552.0,
+     "p90": 14031.0,
+     "mean": 10546.0,
+     "lose_money_pct": 0.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 8129,
+      "p10": 4896,
+      "mean": 7880
+     },
+     "after_tax_22%": {
+      "middle": 7118,
+      "p10": 4287,
+      "mean": 6899
+     }
+    }
+   },
+   "10000": {
+    "ATLAS 2% risk": {
+     "middle": 141595.0,
+     "p10": 54627.0,
+     "p90": 356864.0,
+     "mean": 184478.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 134799,
+      "p10": 52005,
+      "mean": 175623
+     },
+     "after_tax_22%": {
+      "middle": 116391,
+      "p10": 44903,
+      "mean": 151641
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 13481.0,
+     "p10": 9689.0,
+     "p90": 17385.0,
+     "mean": 13510.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 12834,
+      "p10": 9224,
+      "mean": 12861
+     },
+     "after_tax_22%": {
+      "middle": 11082,
+      "p10": 7964,
+      "mean": 11105
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 141595.0,
+     "p10": 54627.0,
+     "p90": 356864.0,
+     "mean": 184478.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 134799,
+      "p10": 52005,
+      "mean": 175623
+     },
+     "after_tax_22%": {
+      "middle": 116391,
+      "p10": 44903,
+      "mean": 151641
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 13481.0,
+     "p10": 9689.0,
+     "p90": 17385.0,
+     "mean": 13510.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 17.1,
+     "after_tax_12%": {
+      "middle": 12834,
+      "p10": 9224,
+      "mean": 12861
+     },
+     "after_tax_22%": {
+      "middle": 11082,
+      "p10": 7964,
+      "mean": 11105
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 64857.0,
+     "p10": 25230.0,
+     "p90": 155435.0,
+     "mean": 81044.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.2,
+     "after_tax_12%": {
+      "middle": 61744,
+      "p10": 24019,
+      "mean": 77153
+     },
+     "after_tax_22%": {
+      "middle": 53312,
+      "p10": 20739,
+      "mean": 66618
+     }
+    },
+    "index fund": {
+     "middle": 4204.0,
+     "p10": 709.0,
+     "p90": 9229.0,
+     "mean": 4657.0,
+     "lose_money_pct": 5.5,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 4204,
+      "p10": 709,
+      "mean": 4657
+     },
+     "after_tax_22%": {
+      "middle": 3574,
+      "p10": 603,
+      "mean": 3952
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 5439.0,
+     "p10": 3276.0,
+     "p90": 7016.0,
+     "mean": 5273.0,
+     "lose_money_pct": 0.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 4064,
+      "p10": 2448,
+      "mean": 3940
+     },
+     "after_tax_22%": {
+      "middle": 3559,
+      "p10": 2143,
+      "mean": 3450
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 10879.0,
+     "p10": 6552.0,
+     "p90": 14031.0,
+     "mean": 10546.0,
+     "lose_money_pct": 0.1,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 8129,
+      "p10": 4896,
+      "mean": 7880
+     },
+     "after_tax_22%": {
+      "middle": 7118,
+      "p10": 4287,
+      "mean": 6899
+     }
+    }
+   }
+  },
+  "2026 Jul-Oct 16": {
+   "1000": {
+    "ATLAS 2% risk": {
+     "middle": -94.0,
+     "p10": -251.0,
+     "p90": 77.0,
+     "mean": -88.0,
+     "lose_money_pct": 78.3,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 1.3,
+     "after_tax_12%": {
+      "middle": -94,
+      "p10": -251,
+      "mean": -89
+     },
+     "after_tax_22%": {
+      "middle": -94,
+      "p10": -251,
+      "mean": -92
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 9117.0,
+     "p10": 6101.0,
+     "p90": 12217.0,
+     "mean": 9083.0,
+     "lose_money_pct": 1.2,
+     "lose_half_pct": 10.3,
+     "knocked_out_pct": 1.2,
+     "trades_a_month": 12.9,
+     "after_tax_12%": {
+      "middle": 8679,
+      "p10": 5808,
+      "mean": 8647
+     },
+     "after_tax_22%": {
+      "middle": 7494,
+      "p10": 5015,
+      "mean": 7464
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": -94.0,
+     "p10": -251.0,
+     "p90": 77.0,
+     "mean": -88.0,
+     "lose_money_pct": 78.3,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 1.3,
+     "after_tax_12%": {
+      "middle": -94,
+      "p10": -251,
+      "mean": -89
+     },
+     "after_tax_22%": {
+      "middle": -94,
+      "p10": -251,
+      "mean": -92
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 9002.0,
+     "p10": 5048.0,
+     "p90": 12191.0,
+     "mean": 8572.0,
+     "lose_money_pct": 7.3,
+     "lose_half_pct": 10.3,
+     "knocked_out_pct": 7.3,
+     "trades_a_month": 12.1,
+     "after_tax_12%": {
+      "middle": 8570,
+      "p10": 4805,
+      "mean": 8159
+     },
+     "after_tax_22%": {
+      "middle": 7400,
+      "p10": 4149,
+      "mean": 7039
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -1.0,
+     "p10": -2.0,
+     "p90": -0.0,
+     "mean": -1.0,
+     "lose_money_pct": 97.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 0.3,
+     "after_tax_12%": {
+      "middle": -1,
+      "p10": -2,
+      "mean": -1
+     },
+     "after_tax_22%": {
+      "middle": -1,
+      "p10": -2,
+      "mean": -1
+     }
+    },
+    "index fund": {
+     "middle": 231.0,
+     "p10": 39.0,
+     "p90": 429.0,
+     "mean": 234.0,
+     "lose_money_pct": 5.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 231,
+      "p10": 39,
+      "mean": 234
+     },
+     "after_tax_22%": {
+      "middle": 196,
+      "p10": 33,
+      "mean": 198
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 3493.0,
+     "p10": 2337.0,
+     "p90": 5567.0,
+     "mean": 3693.0,
+     "lose_money_pct": 0.4,
+     "lose_half_pct": 0.1,
+     "after_tax_12%": {
+      "middle": 2610,
+      "p10": 1746,
+      "mean": 2759
+     },
+     "after_tax_22%": {
+      "middle": 2285,
+      "p10": 1529,
+      "mean": 2416
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 6986.0,
+     "p10": 4674.0,
+     "p90": 11133.0,
+     "mean": 7385.0,
+     "lose_money_pct": 0.4,
+     "lose_half_pct": 4.7,
+     "after_tax_12%": {
+      "middle": 5220,
+      "p10": 3492,
+      "mean": 5517
+     },
+     "after_tax_22%": {
+      "middle": 4571,
+      "p10": 3058,
+      "mean": 4831
+     }
+    }
+   },
+   "5000": {
+    "ATLAS 2% risk": {
+     "middle": 13958.0,
+     "p10": 7350.0,
+     "p90": 26013.0,
+     "mean": 15575.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 13288,
+      "p10": 6997,
+      "mean": 14827
+     },
+     "after_tax_22%": {
+      "middle": 11474,
+      "p10": 6042,
+      "mean": 12802
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 9128.0,
+     "p10": 6189.0,
+     "p90": 12220.0,
+     "mean": 9177.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 8690,
+      "p10": 5892,
+      "mean": 8737
+     },
+     "after_tax_22%": {
+      "middle": 7503,
+      "p10": 5088,
+      "mean": 7544
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 13958.0,
+     "p10": 7350.0,
+     "p90": 26013.0,
+     "mean": 15575.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 13288,
+      "p10": 6997,
+      "mean": 14827
+     },
+     "after_tax_22%": {
+      "middle": 11474,
+      "p10": 6042,
+      "mean": 12802
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 9128.0,
+     "p10": 6189.0,
+     "p90": 12220.0,
+     "mean": 9177.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 8690,
+      "p10": 5892,
+      "mean": 8737
+     },
+     "after_tax_22%": {
+      "middle": 7503,
+      "p10": 5088,
+      "mean": 7544
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 15280.0,
+     "p10": 6721.0,
+     "p90": 31902.0,
+     "mean": 17825.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 10.8,
+     "after_tax_12%": {
+      "middle": 14547,
+      "p10": 6398,
+      "mean": 16970
+     },
+     "after_tax_22%": {
+      "middle": 12560,
+      "p10": 5524,
+      "mean": 14653
+     }
+    },
+    "index fund": {
+     "middle": 1153.0,
+     "p10": 193.0,
+     "p90": 2147.0,
+     "mean": 1171.0,
+     "lose_money_pct": 5.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 1153,
+      "p10": 193,
+      "mean": 1171
+     },
+     "after_tax_22%": {
+      "middle": 980,
+      "p10": 164,
+      "mean": 992
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 3493.0,
+     "p10": 2337.0,
+     "p90": 5567.0,
+     "mean": 3693.0,
+     "lose_money_pct": 0.4,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 2610,
+      "p10": 1746,
+      "mean": 2759
+     },
+     "after_tax_22%": {
+      "middle": 2285,
+      "p10": 1529,
+      "mean": 2416
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 6986.0,
+     "p10": 4674.0,
+     "p90": 11133.0,
+     "mean": 7385.0,
+     "lose_money_pct": 0.4,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 5220,
+      "p10": 3492,
+      "mean": 5518
+     },
+     "after_tax_22%": {
+      "middle": 4571,
+      "p10": 3058,
+      "mean": 4831
+     }
+    }
+   },
+   "10000": {
+    "ATLAS 2% risk": {
+     "middle": 25037.0,
+     "p10": 11191.0,
+     "p90": 50039.0,
+     "mean": 28565.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 23835,
+      "p10": 10654,
+      "mean": 27194
+     },
+     "after_tax_22%": {
+      "middle": 20581,
+      "p10": 9199,
+      "mean": 23480
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 9128.0,
+     "p10": 6189.0,
+     "p90": 12220.0,
+     "mean": 9177.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 8690,
+      "p10": 5892,
+      "mean": 8737
+     },
+     "after_tax_22%": {
+      "middle": 7503,
+      "p10": 5088,
+      "mean": 7544
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 25037.0,
+     "p10": 11191.0,
+     "p90": 50039.0,
+     "mean": 28565.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 23835,
+      "p10": 10654,
+      "mean": 27194
+     },
+     "after_tax_22%": {
+      "middle": 20581,
+      "p10": 9199,
+      "mean": 23480
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 9128.0,
+     "p10": 6189.0,
+     "p90": 12220.0,
+     "mean": 9177.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.0,
+     "after_tax_12%": {
+      "middle": 8690,
+      "p10": 5892,
+      "mean": 8737
+     },
+     "after_tax_22%": {
+      "middle": 7503,
+      "p10": 5088,
+      "mean": 7544
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 33571.0,
+     "p10": 14218.0,
+     "p90": 71962.0,
+     "mean": 39540.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 10.8,
+     "after_tax_12%": {
+      "middle": 31959,
+      "p10": 13535,
+      "mean": 37642
+     },
+     "after_tax_22%": {
+      "middle": 27595,
+      "p10": 11687,
+      "mean": 32502
+     }
+    },
+    "index fund": {
+     "middle": 2306.0,
+     "p10": 385.0,
+     "p90": 4295.0,
+     "mean": 2341.0,
+     "lose_money_pct": 5.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 2306,
+      "p10": 385,
+      "mean": 2341
+     },
+     "after_tax_22%": {
+      "middle": 1960,
+      "p10": 327,
+      "mean": 1985
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 3493.0,
+     "p10": 2337.0,
+     "p90": 5567.0,
+     "mean": 3693.0,
+     "lose_money_pct": 0.4,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 2610,
+      "p10": 1746,
+      "mean": 2759
+     },
+     "after_tax_22%": {
+      "middle": 2285,
+      "p10": 1529,
+      "mean": 2416
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 6986.0,
+     "p10": 4674.0,
+     "p90": 11133.0,
+     "mean": 7385.0,
+     "lose_money_pct": 0.4,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 5220,
+      "p10": 3492,
+      "mean": 5518
+     },
+     "after_tax_22%": {
+      "middle": 4571,
+      "p10": 3058,
+      "mean": 4831
+     }
+    }
+   }
+  },
+  "Oct 19-Dec 17": {
+   "1000": {
+    "ATLAS 2% risk": {
+     "middle": 3150.0,
+     "p10": 1013.0,
+     "p90": 9319.0,
+     "mean": 4305.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 6.3,
+     "after_tax_12%": {
+      "middle": 2999,
+      "p10": 964,
+      "mean": 4098
+     },
+     "after_tax_22%": {
+      "middle": 2589,
+      "p10": 832,
+      "mean": 3539
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 6537.0,
+     "p10": -907.0,
+     "p90": 11056.0,
+     "mean": 5859.0,
+     "lose_money_pct": 20.8,
+     "lose_half_pct": 45.1,
+     "knocked_out_pct": 20.8,
+     "trades_a_month": 11.1,
+     "after_tax_12%": {
+      "middle": 6224,
+      "p10": -907,
+      "mean": 5568
+     },
+     "after_tax_22%": {
+      "middle": 5374,
+      "p10": -907,
+      "mean": 4782
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 3150.0,
+     "p10": 1013.0,
+     "p90": 9319.0,
+     "mean": 4305.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 6.3,
+     "after_tax_12%": {
+      "middle": 2999,
+      "p10": 964,
+      "mean": 4098
+     },
+     "after_tax_22%": {
+      "middle": 2589,
+      "p10": 832,
+      "mean": 3539
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 5393.0,
+     "p10": -592.0,
+     "p90": 10795.0,
+     "mean": 4748.0,
+     "lose_money_pct": 36.9,
+     "lose_half_pct": 45.1,
+     "knocked_out_pct": 36.9,
+     "trades_a_month": 9.0,
+     "after_tax_12%": {
+      "middle": 5134,
+      "p10": -592,
+      "mean": 4510
+     },
+     "after_tax_22%": {
+      "middle": 4433,
+      "p10": -592,
+      "mean": 3866
+     }
+    },
+    "LIT 2% risk": {
+     "middle": 0.0,
+     "p10": 0.0,
+     "p90": 0.0,
+     "mean": 0.0,
+     "lose_money_pct": 0.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 0.0,
+     "after_tax_12%": {
+      "middle": 0,
+      "p10": 0,
+      "mean": 0
+     },
+     "after_tax_22%": {
+      "middle": 0,
+      "p10": 0,
+      "mean": 0
+     }
+    },
+    "index fund": {
+     "middle": -549.0,
+     "p10": -628.0,
+     "p90": -452.0,
+     "mean": -544.0,
+     "lose_money_pct": 100.0,
+     "lose_half_pct": 84.4,
+     "after_tax_12%": {
+      "middle": -549,
+      "p10": -628,
+      "mean": -544
+     },
+     "after_tax_22%": {
+      "middle": -549,
+      "p10": -628,
+      "mean": -544
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 2716.0,
+     "p10": 996.0,
+     "p90": 4177.0,
+     "mean": 2600.0,
+     "lose_money_pct": 1.8,
+     "lose_half_pct": 1.1,
+     "after_tax_12%": {
+      "middle": 2029,
+      "p10": 744,
+      "mean": 1941
+     },
+     "after_tax_22%": {
+      "middle": 1777,
+      "p10": 652,
+      "mean": 1699
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 5432.0,
+     "p10": 1979.0,
+     "p90": 8354.0,
+     "mean": 5192.0,
+     "lose_money_pct": 2.1,
+     "lose_half_pct": 18.5,
+     "after_tax_12%": {
+      "middle": 4059,
+      "p10": 1479,
+      "mean": 3876
+     },
+     "after_tax_22%": {
+      "middle": 3554,
+      "p10": 1295,
+      "mean": 3392
+     }
+    }
+   },
+   "5000": {
+    "ATLAS 2% risk": {
+     "middle": 15723.0,
+     "p10": 5891.0,
+     "p90": 37819.0,
+     "mean": 19588.0,
+     "lose_money_pct": 0.8,
+     "lose_half_pct": 1.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 14968,
+      "p10": 5608,
+      "mean": 18647
+     },
+     "after_tax_22%": {
+      "middle": 12924,
+      "p10": 4842,
+      "mean": 16099
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 7074.0,
+     "p10": 3141.0,
+     "p90": 11172.0,
+     "mean": 7115.0,
+     "lose_money_pct": 1.0,
+     "lose_half_pct": 1.2,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 6734,
+      "p10": 2990,
+      "mean": 6773
+     },
+     "after_tax_22%": {
+      "middle": 5815,
+      "p10": 2582,
+      "mean": 5847
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 15723.0,
+     "p10": 5891.0,
+     "p90": 37819.0,
+     "mean": 19588.0,
+     "lose_money_pct": 0.8,
+     "lose_half_pct": 1.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 14968,
+      "p10": 5608,
+      "mean": 18647
+     },
+     "after_tax_22%": {
+      "middle": 12924,
+      "p10": 4842,
+      "mean": 16099
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 7074.0,
+     "p10": 3141.0,
+     "p90": 11172.0,
+     "mean": 7115.0,
+     "lose_money_pct": 1.0,
+     "lose_half_pct": 1.2,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 6734,
+      "p10": 2990,
+      "mean": 6773
+     },
+     "after_tax_22%": {
+      "middle": 5815,
+      "p10": 2582,
+      "mean": 5846
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -3069.0,
+     "p10": -3257.0,
+     "p90": -2914.0,
+     "mean": -3075.0,
+     "lose_money_pct": 100.0,
+     "lose_half_pct": 99.8,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 3.8,
+     "after_tax_12%": {
+      "middle": -3069,
+      "p10": -3257,
+      "mean": -3075
+     },
+     "after_tax_22%": {
+      "middle": -3069,
+      "p10": -3257,
+      "mean": -3075
+     }
+    },
+    "index fund": {
+     "middle": -2746.0,
+     "p10": -3139.0,
+     "p90": -2261.0,
+     "mean": -2718.0,
+     "lose_money_pct": 100.0,
+     "lose_half_pct": 84.4,
+     "after_tax_12%": {
+      "middle": -2746,
+      "p10": -3139,
+      "mean": -2718
+     },
+     "after_tax_22%": {
+      "middle": -2746,
+      "p10": -3139,
+      "mean": -2718
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 2716.0,
+     "p10": 996.0,
+     "p90": 4177.0,
+     "mean": 2600.0,
+     "lose_money_pct": 1.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 2029,
+      "p10": 744,
+      "mean": 1941
+     },
+     "after_tax_22%": {
+      "middle": 1777,
+      "p10": 652,
+      "mean": 1699
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 5432.0,
+     "p10": 1993.0,
+     "p90": 8354.0,
+     "mean": 5201.0,
+     "lose_money_pct": 1.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 4059,
+      "p10": 1489,
+      "mean": 3883
+     },
+     "after_tax_22%": {
+      "middle": 3554,
+      "p10": 1304,
+      "mean": 3399
+     }
+    }
+   },
+   "10000": {
+    "ATLAS 2% risk": {
+     "middle": 32607.0,
+     "p10": 11417.0,
+     "p90": 80070.0,
+     "mean": 41038.0,
+     "lose_money_pct": 0.2,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 31042,
+      "p10": 10869,
+      "mean": 39068
+     },
+     "after_tax_22%": {
+      "middle": 26803,
+      "p10": 9385,
+      "mean": 33733
+     }
+    },
+    "ATLAS always 1 micro": {
+     "middle": 7074.0,
+     "p10": 3141.0,
+     "p90": 11172.0,
+     "mean": 7115.0,
+     "lose_money_pct": 1.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 6734,
+      "p10": 2990,
+      "mean": 6773
+     },
+     "after_tax_22%": {
+      "middle": 5815,
+      "p10": 2582,
+      "mean": 5847
+     }
+    },
+    "ATLAS 2% risk, $500 margin": {
+     "middle": 32607.0,
+     "p10": 11417.0,
+     "p90": 80070.0,
+     "mean": 41038.0,
+     "lose_money_pct": 0.2,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 31042,
+      "p10": 10869,
+      "mean": 39068
+     },
+     "after_tax_22%": {
+      "middle": 26803,
+      "p10": 9385,
+      "mean": 33733
+     }
+    },
+    "ATLAS always 1 micro, $500 margin": {
+     "middle": 7074.0,
+     "p10": 3141.0,
+     "p90": 11172.0,
+     "mean": 7115.0,
+     "lose_money_pct": 1.0,
+     "lose_half_pct": 0.0,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 13.4,
+     "after_tax_12%": {
+      "middle": 6734,
+      "p10": 2990,
+      "mean": 6773
+     },
+     "after_tax_22%": {
+      "middle": 5815,
+      "p10": 2582,
+      "mean": 5847
+     }
+    },
+    "LIT 2% risk": {
+     "middle": -4607.0,
+     "p10": -5472.0,
+     "p90": -3776.0,
+     "mean": -4616.0,
+     "lose_money_pct": 100.0,
+     "lose_half_pct": 29.6,
+     "knocked_out_pct": 0.0,
+     "trades_a_month": 5.7,
+     "after_tax_12%": {
+      "middle": -4607,
+      "p10": -5472,
+      "mean": -4616
+     },
+     "after_tax_22%": {
+      "middle": -4607,
+      "p10": -5472,
+      "mean": -4616
+     }
+    },
+    "index fund": {
+     "middle": -5492.0,
+     "p10": -6278.0,
+     "p90": -4523.0,
+     "mean": -5436.0,
+     "lose_money_pct": 100.0,
+     "lose_half_pct": 84.4,
+     "after_tax_12%": {
+      "middle": -5492,
+      "p10": -6278,
+      "mean": -5436
+     },
+     "after_tax_22%": {
+      "middle": -5492,
+      "p10": -6278,
+      "mean": -5436
+     }
+    },
+    "evals, 1 at a time": {
+     "middle": 2716.0,
+     "p10": 996.0,
+     "p90": 4177.0,
+     "mean": 2600.0,
+     "lose_money_pct": 1.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 2029,
+      "p10": 744,
+      "mean": 1941
+     },
+     "after_tax_22%": {
+      "middle": 1777,
+      "p10": 652,
+      "mean": 1699
+     }
+    },
+    "evals, 2 at a time": {
+     "middle": 5432.0,
+     "p10": 1993.0,
+     "p90": 8354.0,
+     "mean": 5201.0,
+     "lose_money_pct": 1.8,
+     "lose_half_pct": 0.0,
+     "after_tax_12%": {
+      "middle": 4059,
+      "p10": 1489,
+      "mean": 3883
+     },
+     "after_tax_22%": {
+      "middle": 3554,
+      "p10": 1304,
+      "mean": 3399
+     }
+    }
+   }
+  }
+ },
+ "evals_detail": {
+  "all": {
+   "10000, 1 at a time": {
+    "bought": 12.1,
+    "passed": 3.2,
+    "payouts": 0.9,
+    "no_payout_pct": 43.7,
+    "fees": 764
+   },
+   "1000, 1 at a time": {
+    "bought": 11.3,
+    "passed": 3.0,
+    "payouts": 0.9,
+    "no_payout_pct": 46.5,
+    "fees": 713
+   },
+   "5000, 1 at a time": {
+    "bought": 12.1,
+    "passed": 3.2,
+    "payouts": 0.9,
+    "no_payout_pct": 43.7,
+    "fees": 764
+   },
+   "10000, 2 at a time": {
+    "bought": 24.2,
+    "passed": 6.4,
+    "payouts": 1.8,
+    "no_payout_pct": 43.7,
+    "fees": 1527
+   },
+   "1000, 2 at a time": {
+    "bought": 15.6,
+    "passed": 4.1,
+    "payouts": 1.3,
+    "no_payout_pct": 61.3,
+    "fees": 981
+   },
+   "5000, 2 at a time": {
+    "bought": 24.2,
+    "passed": 6.4,
+    "payouts": 1.8,
+    "no_payout_pct": 43.7,
+    "fees": 1527
+   }
+  },
+  "2021-25": {
+   "10000, 1 at a time": {
+    "bought": 16.6,
+    "passed": 3.4,
+    "payouts": 0.4,
+    "no_payout_pct": 66.8,
+    "fees": 1047
+   },
+   "1000, 1 at a time": {
+    "bought": 13.9,
+    "passed": 2.8,
+    "payouts": 0.4,
+    "no_payout_pct": 70.9,
+    "fees": 877
+   },
+   "5000, 1 at a time": {
+    "bought": 16.6,
+    "passed": 3.4,
+    "payouts": 0.4,
+    "no_payout_pct": 66.8,
+    "fees": 1047
+   },
+   "10000, 2 at a time": {
+    "bought": 33.3,
+    "passed": 6.8,
+    "payouts": 0.9,
+    "no_payout_pct": 66.8,
+    "fees": 2095
+   },
+   "1000, 2 at a time": {
+    "bought": 16.3,
+    "passed": 3.4,
+    "payouts": 0.5,
+    "no_payout_pct": 81.5,
+    "fees": 1029
+   },
+   "5000, 2 at a time": {
+    "bought": 33.3,
+    "passed": 6.8,
+    "payouts": 0.9,
+    "no_payout_pct": 66.8,
+    "fees": 2095
+   }
+  },
+  "2026 Jan-Jun": {
+   "10000, 1 at a time": {
+    "bought": 3.8,
+    "passed": 2.7,
+    "payouts": 7.4,
+    "no_payout_pct": 0.1,
+    "fees": 238
+   },
+   "1000, 1 at a time": {
+    "bought": 3.8,
+    "passed": 2.7,
+    "payouts": 7.4,
+    "no_payout_pct": 0.1,
+    "fees": 238
+   },
+   "5000, 1 at a time": {
+    "bought": 3.8,
+    "passed": 2.7,
+    "payouts": 7.4,
+    "no_payout_pct": 0.1,
+    "fees": 238
+   },
+   "10000, 2 at a time": {
+    "bought": 7.6,
+    "passed": 5.3,
+    "payouts": 14.8,
+    "no_payout_pct": 0.1,
+    "fees": 477
+   },
+   "1000, 2 at a time": {
+    "bought": 7.6,
+    "passed": 5.3,
+    "payouts": 14.8,
+    "no_payout_pct": 0.1,
+    "fees": 477
+   },
+   "5000, 2 at a time": {
+    "bought": 7.6,
+    "passed": 5.3,
+    "payouts": 14.8,
+    "no_payout_pct": 0.1,
+    "fees": 477
+   }
+  },
+  "2026 Jul-Oct 16": {
+   "10000, 1 at a time": {
+    "bought": 3.1,
+    "passed": 2.0,
+    "payouts": 5.3,
+    "no_payout_pct": 0.3,
+    "fees": 197
+   },
+   "1000, 1 at a time": {
+    "bought": 3.1,
+    "passed": 2.0,
+    "payouts": 5.3,
+    "no_payout_pct": 0.3,
+    "fees": 197
+   },
+   "5000, 1 at a time": {
+    "bought": 3.1,
+    "passed": 2.0,
+    "payouts": 5.3,
+    "no_payout_pct": 0.3,
+    "fees": 197
+   },
+   "10000, 2 at a time": {
+    "bought": 6.2,
+    "passed": 4.1,
+    "payouts": 10.5,
+    "no_payout_pct": 0.3,
+    "fees": 393
+   },
+   "1000, 2 at a time": {
+    "bought": 6.2,
+    "passed": 4.1,
+    "payouts": 10.5,
+    "no_payout_pct": 0.3,
+    "fees": 393
+   },
+   "5000, 2 at a time": {
+    "bought": 6.2,
+    "passed": 4.1,
+    "payouts": 10.5,
+    "no_payout_pct": 0.3,
+    "fees": 393
+   }
+  },
+  "Oct 19-Dec 17": {
+   "10000, 1 at a time": {
+    "bought": 3.8,
+    "passed": 2.2,
+    "payouts": 3.9,
+    "no_payout_pct": 1.0,
+    "fees": 237
+   },
+   "1000, 1 at a time": {
+    "bought": 3.8,
+    "passed": 2.2,
+    "payouts": 3.9,
+    "no_payout_pct": 1.0,
+    "fees": 237
+   },
+   "5000, 1 at a time": {
+    "bought": 3.8,
+    "passed": 2.2,
+    "payouts": 3.9,
+    "no_payout_pct": 1.0,
+    "fees": 237
+   },
+   "10000, 2 at a time": {
+    "bought": 7.5,
+    "passed": 4.4,
+    "payouts": 7.7,
+    "no_payout_pct": 1.0,
+    "fees": 474
+   },
+   "1000, 2 at a time": {
+    "bought": 7.5,
+    "passed": 4.3,
+    "payouts": 7.7,
+    "no_payout_pct": 1.4,
+    "fees": 471
+   },
+   "5000, 2 at a time": {
+    "bought": 7.5,
+    "passed": 4.4,
+    "payouts": 7.7,
+    "no_payout_pct": 1.0,
+    "fees": 474
+   }
+  }
+ },
+ "index_check": {
+  "first_real_close": 15288.75,
+  "last_real_close": 27883.0,
+  "growth_from_returns": 1.824,
+  "growth_from_levels": 1.824
+ },
+ "verdict": {
+  "1000: ATLAS 2% risk beats index fund": "NO (0 of 8)",
+  "1000: ATLAS 2% risk beats evals, 1 at a time": "NO (6 of 8)",
+  "1000: ATLAS 2% risk beats evals, 2 at a time": "NO (6 of 8)",
+  "1000: ATLAS always 1 micro beats index fund": "NO (2 of 8)",
+  "1000: ATLAS always 1 micro beats evals, 1 at a time": "YES",
+  "1000: ATLAS always 1 micro beats evals, 2 at a time": "YES",
+  "1000: LIT 2% risk beats index fund": "NO (2 of 8)",
+  "1000: LIT 2% risk beats evals, 1 at a time": "YES",
+  "1000: LIT 2% risk beats evals, 2 at a time": "YES",
+  "1000: evals, 1 at a time beats index fund": "NO (0 of 8)",
+  "1000: evals, 2 at a time beats index fund": "NO (0 of 8)",
+  "5000: ATLAS 2% risk beats index fund": "NO (0 of 8)",
+  "5000: ATLAS 2% risk beats evals, 1 at a time": "NO (2 of 8)",
+  "5000: ATLAS 2% risk beats evals, 2 at a time": "NO (2 of 8)",
+  "5000: ATLAS always 1 micro beats index fund": "NO (2 of 8)",
+  "5000: ATLAS always 1 micro beats evals, 1 at a time": "NO (4 of 8)",
+  "5000: ATLAS always 1 micro beats evals, 2 at a time": "NO (6 of 8)",
+  "5000: LIT 2% risk beats index fund": "NO (2 of 8)",
+  "5000: LIT 2% risk beats evals, 1 at a time": "NO (6 of 8)",
+  "5000: LIT 2% risk beats evals, 2 at a time": "YES",
+  "5000: evals, 1 at a time beats index fund": "NO (0 of 8)",
+  "5000: evals, 2 at a time beats index fund": "NO (0 of 8)",
+  "10000: ATLAS 2% risk beats index fund": "NO (0 of 8)",
+  "10000: ATLAS 2% risk beats evals, 1 at a time": "NO (0 of 8)",
+  "10000: ATLAS 2% risk beats evals, 2 at a time": "NO (0 of 8)",
+  "10000: ATLAS always 1 micro beats index fund": "NO (4 of 8)",
+  "10000: ATLAS always 1 micro beats evals, 1 at a time": "NO (4 of 8)",
+  "10000: ATLAS always 1 micro beats evals, 2 at a time": "NO (6 of 8)",
+  "10000: LIT 2% risk beats index fund": "NO (4 of 8)",
+  "10000: LIT 2% risk beats evals, 1 at a time": "NO (4 of 8)",
+  "10000: LIT 2% risk beats evals, 2 at a time": "YES",
+  "10000: evals, 1 at a time beats index fund": "NO (4 of 8)",
+  "10000: evals, 2 at a time beats index fund": "NO (0 of 8)"
+ }
+}

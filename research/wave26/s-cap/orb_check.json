@@ -1,0 +1,198 @@
+{
+ "no limit": {
+  "1_micro": [
+   {
+    "period": "2021-25",
+    "n": 367,
+    "pf": 1.42,
+    "net": 9786,
+    "usd_month": 198,
+    "max_dd": 1213
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.51,
+    "net": 2303,
+    "usd_month": 389,
+    "max_dd": 930
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 2.06,
+    "net": 4124,
+    "usd_month": 721,
+    "max_dd": 1134
+   }
+  ],
+  "bad_fills_net": 14613,
+  "random_later_days": {
+   "actual": 16213,
+   "random_mean": 35,
+   "random_95": 8643,
+   "p": 0.005
+  },
+  "month": {
+   "mean": 256,
+   "low5": 137,
+   "high95": 381,
+   "p_not_positive": 0.0
+  },
+  "one 25K eval, 1 year": {
+   "2021-25": {
+    "pass%": 62,
+    "fail%": 34,
+    "first_payout%": 29,
+    "avg_paid": 202,
+    "back_per_$1_fee": 3.2
+   },
+   "2026": {
+    "pass%": 68,
+    "fail%": 32,
+    "first_payout%": 46,
+    "avg_paid": 1054,
+    "back_per_$1_fee": 16.73
+   }
+  }
+ },
+ "$250 closer stop": {
+  "1_micro": [
+   {
+    "period": "2021-25",
+    "n": 367,
+    "pf": 1.41,
+    "net": 9581,
+    "usd_month": 194,
+    "max_dd": 1166
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.68,
+    "net": 2756,
+    "usd_month": 466,
+    "max_dd": 759
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 1.93,
+    "net": 3754,
+    "usd_month": 657,
+    "max_dd": 1188
+   }
+  ],
+  "bad_fills_net": 14492,
+  "random_later_days": {
+   "actual": 16091,
+   "random_mean": -311,
+   "random_95": 7862,
+   "p": 0.005
+  },
+  "month": {
+   "mean": 254,
+   "low5": 137,
+   "high95": 375,
+   "p_not_positive": 0.0
+  },
+  "one 25K eval, 1 year": {
+   "2021-25": {
+    "pass%": 62,
+    "fail%": 34,
+    "first_payout%": 28,
+    "avg_paid": 191,
+    "back_per_$1_fee": 3.03
+   },
+   "2026": {
+    "pass%": 72,
+    "fail%": 28,
+    "first_payout%": 51,
+    "avg_paid": 1153,
+    "back_per_$1_fee": 18.3
+   }
+  }
+ },
+ "$150 closer stop": {
+  "1_micro": [
+   {
+    "period": "2021-25",
+    "n": 367,
+    "pf": 1.43,
+    "net": 9485,
+    "usd_month": 192,
+    "max_dd": 979
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.87,
+    "net": 2746,
+    "usd_month": 464,
+    "max_dd": 612
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 2.26,
+    "net": 4197,
+    "usd_month": 734,
+    "max_dd": 898
+   }
+  ],
+  "bad_fills_net": 14829,
+  "random_later_days": {
+   "actual": 16428,
+   "random_mean": -348,
+   "random_95": 7174,
+   "p": 0.005
+  },
+  "month": {
+   "mean": 260,
+   "low5": 155,
+   "high95": 371,
+   "p_not_positive": 0.0
+  },
+  "one 25K eval, 1 year": {
+   "2021-25": {
+    "pass%": 63,
+    "fail%": 30,
+    "first_payout%": 28,
+    "avg_paid": 175,
+    "back_per_$1_fee": 2.78
+   },
+   "2026": {
+    "pass%": 83,
+    "fail%": 17,
+    "first_payout%": 67,
+    "avg_paid": 1558,
+    "back_per_$1_fee": 24.73
+   }
+  }
+ },
+ "ATLAS 1 micro, same model": {
+  "2021-25": {
+   "pass%": 33,
+   "fail%": 67,
+   "first_payout%": 11,
+   "avg_paid": 74,
+   "back_per_$1_fee": 1.17
+  },
+  "2026": {
+   "pass%": 95,
+   "fail%": 5,
+   "first_payout%": 89,
+   "avg_paid": 2942,
+   "back_per_$1_fee": 46.69
+  }
+ },
+ "$250 closer stop, edge removed": {
+  "all years": {
+   "pass%": 27,
+   "fail%": 72,
+   "first_payout%": 6,
+   "avg_paid": 34,
+   "back_per_$1_fee": 0.54
+  }
+ }
+}

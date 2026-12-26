@@ -1,0 +1,18 @@
+all years B25 eval same path result 100.0 % | mine 1.0 theirs 1.0 [ 1.64 10.66] [ 1.64 10.66]
+all years B25 funded same path result 100.0 % | mine 0.236 theirs 0.236 [357.87   6.24] [357.87   6.24]
+all years B50 eval same path result 100.0 % | mine 1.0 theirs 1.0 [1.63 9.53] [1.63 9.53]
+all years B50 funded same path result 99.87 % | mine 0.239 theirs 0.239 [733.52   5.94] [735.65   5.94]
+all years R25 eval same path result 100.0 % | mine 0.982 theirs 0.982 [ 1.77 27.87] [ 1.77 27.87]
+all years R25 funded same path result 96.27 % | mine 0.309 theirs 0.309 [1037.08    4.25] [1015.85    4.22]
+all years B25 funded from $0: first payout 25.9 %, median session 22 , $ 62.0 a month
+all years B50 funded from $0: first payout 25.8 %, median session 21 , $ 127.9 a month
+all years R25 funded from $0: first payout 31.4 %, median session 12 , $ 176.0 a month
+2026 B25 eval same path result 100.0 % | mine 1.0 theirs 1.0 [ 1.17 13.54] [ 1.17 13.54]
+2026 B25 funded same path result 99.8 % | mine 0.813 theirs 0.813 [2328.03   19.63] [2329.63   19.63]
+2026 B50 eval same path result 100.0 % | mine 1.0 theirs 1.0 [ 1.2  11.18] [ 1.2  11.18]
+2026 B50 funded same path result 100.0 % | mine 0.785 theirs 0.785 [4647.8   17.4] [4647.8   17.4]
+2026 R25 eval same path result 100.0 % | mine 1.0 theirs 1.0 [ 1.19 40.59] [ 1.19 40.59]
+2026 R25 funded same path result 95.87 % | mine 0.814 theirs 0.814 [9436.55   14.46] [9436.25   14.46]
+2026 B25 funded from $0: first payout 81.3 %, median session 21 , $ 386.1 a month
+2026 B50 funded from $0: first payout 78.0 %, median session 18 , $ 763.7 a month
+2026 R25 funded from $0: first payout 81.3 %, median session 15 , $ 1604.6 a month

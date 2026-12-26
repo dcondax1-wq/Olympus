@@ -1,0 +1,621 @@
+{
+ "publication": {
+  "T1": {
+   "name": "Hold only above the 200-day average",
+   "year": 1992,
+   "before": 0.045,
+   "after": -0.0133
+  },
+  "T2": {
+   "name": "Hold only above the 10-month average, checked monthly",
+   "year": 2007,
+   "before": 0.0217,
+   "after": -0.035
+  },
+  "T3": {
+   "name": "Hold only when the last 12 months beat T-bills",
+   "year": 2012,
+   "before": 0.0062,
+   "after": -0.0483
+  },
+  "T4": {
+   "name": "Golden cross: 50-day above 200-day",
+   "year": 1992,
+   "before": -0.0091,
+   "after": 0.0015
+  },
+  "T5": {
+   "name": "Buy 55-day highs, sell 20-day lows",
+   "year": 2007,
+   "before": 0.0357,
+   "after": -0.0699
+  },
+  "V1": {
+   "name": "Hold less when it gets wild (15% volatility)",
+   "year": 2017,
+   "before": 0.0033,
+   "after": -0.0367
+  },
+  "L1": {
+   "name": "Double size above the 200-day average, else out",
+   "year": 2016,
+   "before": 0.0423,
+   "after": 0.0905
+  },
+  "D1": {
+   "name": "Buy sharp 2-day dips in an uptrend",
+   "year": 2008,
+   "before": -0.033,
+   "after": -0.1302
+  },
+  "D2": {
+   "name": "Buy 3 red days in an uptrend",
+   "year": 2008,
+   "before": -0.037,
+   "after": -0.1493
+  },
+  "D3": {
+   "name": "Wait for a 10% drop, then hold a year",
+   "year": 1998,
+   "before": -0.0031,
+   "after": -0.0241
+  },
+  "D4": {
+   "name": "Buy after a -3% day, hold 5 days",
+   "year": 1998,
+   "before": -0.0416,
+   "after": -0.071
+  },
+  "M1": {
+   "name": "Turn of the month only (4 days)",
+   "year": 1988,
+   "before": 0.0478,
+   "after": -0.0545
+  },
+  "M2": {
+   "name": "November to April only",
+   "year": 2002,
+   "before": 0.0388,
+   "after": -0.0685
+  },
+  "M3": {
+   "name": "First half of the month only",
+   "year": 1987,
+   "before": 0.0585,
+   "after": -0.0466
+  },
+  "M4": {
+   "name": "Out on Mondays",
+   "year": 1980,
+   "before": 0.0915,
+   "after": -0.0141
+  },
+  "M5": {
+   "name": "Out in September",
+   "year": 1998,
+   "before": 0.0056,
+   "after": 0.0199
+  },
+  "M6": {
+   "name": "Only years 3 and 4 of a president's term",
+   "year": 1967,
+   "before": null,
+   "after": -0.0018
+  },
+  "C1": {
+   "name": "Winter always, summer only above the 200-day",
+   "year": 1998,
+   "before": 0.0187,
+   "after": -0.0013
+  }
+ },
+ "leverage": {
+  "avg_size": 1.414,
+  "L1": {
+   "cagr": 0.1556,
+   "x": 2667.2342,
+   "dd": -0.8173,
+   "sharpe": 0.5071,
+   "vol": 0.2715,
+   "under_years": 15.2381
+  },
+  "constant": {
+   "cagr": 0.1118,
+   "x": 324.2197,
+   "dd": -0.9031,
+   "sharpe": 0.3588,
+   "vol": 0.2894,
+   "under_years": 17.5238
+  },
+  "halves": {
+   "1972-98": {
+    "L1": {
+     "cagr": 0.1774,
+     "x": 76.8449,
+     "dd": -0.3489,
+     "sharpe": 0.5612,
+     "vol": 0.2058,
+     "under_years": 3.2659
+    },
+    "constant": {
+     "cagr": 0.1165,
+     "x": 18.7262,
+     "dd": -0.745,
+     "sharpe": 0.3073,
+     "vol": 0.1994,
+     "under_years": 7.5278
+    },
+    "hold": {
+     "cagr": 0.1113,
+     "x": 16.5449,
+     "dd": -0.599,
+     "sharpe": 0.3303,
+     "vol": 0.1409,
+     "under_years": 5.6627
+    }
+   },
+   "1999-26": {
+    "L1": {
+     "cagr": 0.1352,
+     "x": 34.7093,
+     "dd": -0.8173,
+     "sharpe": 0.4932,
+     "vol": 0.3219,
+     "under_years": 15.2381
+    },
+    "constant": {
+     "cagr": 0.1073,
+     "x": 17.3137,
+     "dd": -0.9031,
+     "sharpe": 0.4073,
+     "vol": 0.3546,
+     "under_years": 17.5238
+    },
+    "hold": {
+     "cagr": 0.0993,
+     "x": 14.1096,
+     "dd": -0.7793,
+     "sharpe": 0.4212,
+     "vol": 0.2508,
+     "under_years": 14.4444
+    }
+   },
+   "2017-26": {
+    "L1": {
+     "cagr": 0.2678,
+     "x": 10.6561,
+     "dd": -0.368,
+     "sharpe": 0.8241,
+     "vol": 0.3208,
+     "under_years": 1.5556
+    },
+    "constant": {
+     "cagr": 0.2219,
+     "x": 7.3784,
+     "dd": -0.4897,
+     "sharpe": 0.7097,
+     "vol": 0.3194,
+     "under_years": 2.4841
+    },
+    "hold": {
+     "cagr": 0.1773,
+     "x": 5.0902,
+     "dd": -0.3583,
+     "sharpe": 0.7249,
+     "vol": 0.2259,
+     "under_years": 2.2024
+    }
+   }
+  }
+ },
+ "hold_less": {
+  "T1": {
+   "all": {
+    "rule": 0.1139,
+    "hold_less": 0.0836,
+    "share": 0.56,
+    "dd": -0.522
+   },
+   "1972-98": {
+    "rule": 0.1336,
+    "hold_less": 0.0865,
+    "share": 0.33,
+    "dd": -0.186
+   },
+   "1999-26": {
+    "rule": 0.0955,
+    "hold_less": 0.072,
+    "share": 0.56,
+    "dd": -0.522
+   }
+  },
+  "T2": {
+   "all": {
+    "rule": 0.1073,
+    "hold_less": 0.0815,
+    "share": 0.52,
+    "dd": -0.494
+   },
+   "1972-98": {
+    "rule": 0.1161,
+    "hold_less": 0.0961,
+    "share": 0.56,
+    "dd": -0.359
+   },
+   "1999-26": {
+    "rule": 0.0991,
+    "hold_less": 0.0693,
+    "share": 0.52,
+    "dd": -0.494
+   }
+  },
+  "T3": {
+   "all": {
+    "rule": 0.098,
+    "hold_less": 0.081,
+    "share": 0.51,
+    "dd": -0.485
+   },
+   "1972-98": {
+    "rule": 0.1072,
+    "hold_less": 0.096,
+    "share": 0.56,
+    "dd": -0.359
+   },
+   "1999-26": {
+    "rule": 0.0893,
+    "hold_less": 0.0685,
+    "share": 0.51,
+    "dd": -0.485
+   }
+  },
+  "T4": {
+   "all": {
+    "rule": 0.1025,
+    "hold_less": 0.0744,
+    "share": 0.4,
+    "dd": -0.391
+   },
+   "1972-98": {
+    "rule": 0.0936,
+    "hold_less": 0.0979,
+    "share": 0.6,
+    "dd": -0.391
+   },
+   "1999-26": {
+    "rule": 0.111,
+    "hold_less": 0.0582,
+    "share": 0.39,
+    "dd": -0.373
+   }
+  },
+  "T5": {
+   "all": {
+    "rule": 0.104,
+    "hold_less": 0.0672,
+    "share": 0.3,
+    "dd": -0.283
+   },
+   "1972-98": {
+    "rule": 0.1538,
+    "hold_less": 0.0826,
+    "share": 0.24,
+    "dd": -0.11
+   },
+   "1999-26": {
+    "rule": 0.0586,
+    "hold_less": 0.0504,
+    "share": 0.3,
+    "dd": -0.283
+   }
+  },
+  "V1": {
+   "all": {
+    "rule": 0.1021,
+    "hold_less": 0.0865,
+    "share": 0.61,
+    "dd": -0.56
+   },
+   "1972-98": {
+    "rule": 0.1058,
+    "hold_less": 0.1087,
+    "share": 0.91,
+    "dd": -0.56
+   },
+   "1999-26": {
+    "rule": 0.0986,
+    "hold_less": 0.0647,
+    "share": 0.46,
+    "dd": -0.444
+   }
+  }
+ },
+ "drops": {
+  "1973-74": {
+   "hold": -0.599,
+   "T1": 0.031,
+   "T2": 0.051,
+   "T3": -0.014,
+   "T4": -0.007,
+   "T5": 0.02,
+   "V1": -0.56,
+   "L1": -0.067
+  },
+  "1987": {
+   "hold": -0.359,
+   "T1": -0.106,
+   "T2": -0.359,
+   "T3": -0.359,
+   "T4": -0.359,
+   "T5": -0.027,
+   "V1": -0.283,
+   "L1": -0.214
+  },
+  "1990": {
+   "hold": -0.307,
+   "T1": -0.042,
+   "T2": -0.058,
+   "T3": 0.019,
+   "T4": -0.21,
+   "T5": -0.027,
+   "V1": -0.25,
+   "L1": -0.1
+  },
+  "2000-02": {
+   "hold": -0.779,
+   "T1": -0.482,
+   "T2": -0.463,
+   "T3": -0.448,
+   "T4": -0.274,
+   "T5": -0.228,
+   "V1": -0.444,
+   "L1": -0.782
+  },
+  "2007-09": {
+   "hold": -0.551,
+   "T1": -0.172,
+   "T2": -0.145,
+   "T3": -0.145,
+   "T4": -0.17,
+   "T5": -0.073,
+   "V1": -0.293,
+   "L1": -0.335
+  },
+  "2020": {
+   "hold": -0.3,
+   "T1": -0.15,
+   "T2": -0.3,
+   "T3": -0.3,
+   "T4": -0.3,
+   "T5": -0.085,
+   "V1": -0.155,
+   "L1": -0.292
+  },
+  "2021-22": {
+   "hold": -0.358,
+   "T1": -0.089,
+   "T2": -0.089,
+   "T3": -0.203,
+   "T4": -0.149,
+   "T5": -0.028,
+   "V1": -0.218,
+   "L1": -0.196
+  }
+ },
+ "power": {
+  "T1": {
+   "gap_year": 0.0079,
+   "noise_year": 0.1532,
+   "t": 0.38,
+   "years_for_1pct": 1452
+  },
+  "T2": {
+   "gap_year": 0.002,
+   "noise_year": 0.1398,
+   "t": 0.11,
+   "years_for_1pct": 1209
+  },
+  "T3": {
+   "gap_year": -0.0065,
+   "noise_year": 0.1308,
+   "t": -0.37,
+   "years_for_1pct": 1058
+  },
+  "T4": {
+   "gap_year": -0.0024,
+   "noise_year": 0.1385,
+   "t": -0.13,
+   "years_for_1pct": 1186
+  },
+  "T5": {
+   "gap_year": -0.001,
+   "noise_year": 0.1774,
+   "t": -0.04,
+   "years_for_1pct": 1947
+  },
+  "V1": {
+   "gap_year": -0.0027,
+   "noise_year": 0.0992,
+   "t": -0.2,
+   "years_for_1pct": 609
+  },
+  "L1": {
+   "gap_year": 0.0446,
+   "noise_year": 0.2058,
+   "t": 1.6,
+   "years_for_1pct": 2619
+  },
+  "D1": {
+   "gap_year": -0.0595,
+   "noise_year": 0.1903,
+   "t": -2.31,
+   "years_for_1pct": 2239
+  },
+  "D2": {
+   "gap_year": -0.0682,
+   "noise_year": 0.1904,
+   "t": -2.65,
+   "years_for_1pct": 2243
+  },
+  "D3": {
+   "gap_year": -0.0127,
+   "noise_year": 0.0811,
+   "t": -1.16,
+   "years_for_1pct": 407
+  },
+  "D4": {
+   "gap_year": -0.0528,
+   "noise_year": 0.1646,
+   "t": -2.37,
+   "years_for_1pct": 1676
+  },
+  "M1": {
+   "gap_year": -0.0213,
+   "noise_year": 0.1839,
+   "t": -0.85,
+   "years_for_1pct": 2093
+  },
+  "M2": {
+   "gap_year": -0.0074,
+   "noise_year": 0.1417,
+   "t": -0.39,
+   "years_for_1pct": 1241
+  },
+  "M3": {
+   "gap_year": -0.0149,
+   "noise_year": 0.1469,
+   "t": -0.75,
+   "years_for_1pct": 1334
+  },
+  "M4": {
+   "gap_year": 0.0025,
+   "noise_year": 0.0959,
+   "t": 0.19,
+   "years_for_1pct": 569
+  },
+  "M5": {
+   "gap_year": 0.0117,
+   "noise_year": 0.0557,
+   "t": 1.55,
+   "years_for_1pct": 192
+  },
+  "M6": {
+   "gap_year": -0.0016,
+   "noise_year": 0.1404,
+   "t": -0.08,
+   "years_for_1pct": 1220
+  },
+  "C1": {
+   "gap_year": 0.0075,
+   "noise_year": 0.1055,
+   "t": 0.53,
+   "years_for_1pct": 688
+  }
+ },
+ "hold_windows": {
+  "1": {
+   "lost": 0.231,
+   "below_tbills": 0.283,
+   "worst": -0.629
+  },
+  "3": {
+   "lost": 0.127,
+   "below_tbills": 0.233,
+   "worst": -0.742
+  },
+  "5": {
+   "lost": 0.103,
+   "below_tbills": 0.227,
+   "worst": -0.6
+  },
+  "10": {
+   "lost": 0.048,
+   "below_tbills": 0.1,
+   "worst": -0.51
+  },
+  "15": {
+   "lost": 0.0,
+   "below_tbills": 0.024,
+   "worst": 0.094
+  },
+  "20": {
+   "lost": 0.0,
+   "below_tbills": 0.014,
+   "worst": 0.589
+  }
+ },
+ "one_mnq": {
+  "nq": 27883.0,
+  "worth": 55766,
+  "repeat": {
+   "1987": -21114,
+   "1990": -18278,
+   "2000-02": -45950,
+   "2007-09": -29766,
+   "2020": -15560,
+   "2021-22": -19832
+  }
+ },
+ "save": {
+  "paid": 327500,
+  "all": {
+   "0.00": {
+    "end": 25144926,
+    "time_waiting": 0.0
+   },
+   "0.05": {
+    "end": 25173848,
+    "time_waiting": 0.42
+   },
+   "0.10": {
+    "end": 24884457,
+    "time_waiting": 0.63
+   },
+   "0.20": {
+    "end": 25039658,
+    "time_waiting": 0.82
+   }
+  },
+  "win20": {
+   "0.05": {
+    "starts": 70,
+    "waiting_won": 0.543,
+    "median_gap": 0.0002
+   },
+   "0.10": {
+    "starts": 70,
+    "waiting_won": 0.3,
+    "median_gap": -0.0087
+   },
+   "0.20": {
+    "starts": 70,
+    "waiting_won": 0.257,
+    "median_gap": -0.1185
+   }
+  },
+  "win10": {
+   "0.05": {
+    "starts": 90,
+    "waiting_won": 0.344,
+    "median_gap": -0.0023
+   },
+   "0.10": {
+    "starts": 90,
+    "waiting_won": 0.378,
+    "median_gap": -0.0079
+   },
+   "0.20": {
+    "starts": 90,
+    "waiting_won": 0.333,
+    "median_gap": -0.0588
+   }
+  }
+ },
+ "lump": {
+  "starts": 643,
+  "lump_won": 0.661,
+  "mean_gap": 0.0413,
+  "worst_lump": -0.604,
+  "worst_parts": -0.46
+ }
+}

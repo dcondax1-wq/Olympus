@@ -1,0 +1,162 @@
+[
+ {
+  "level": "Z",
+  "accounts": "50K + 0 x 25K",
+  "usd_month": -1,
+  "losing_year": 63.3,
+  "cash_need_90": 1285,
+  "back_per_fee": 0.99
+ },
+ {
+  "level": "Z",
+  "accounts": "50K + 1 x 25K",
+  "usd_month": -18,
+  "losing_year": 66.5,
+  "cash_need_90": 1789,
+  "back_per_fee": 0.84
+ },
+ {
+  "level": "Z",
+  "accounts": "50K + 2 x 25K",
+  "usd_month": -36,
+  "losing_year": 70.2,
+  "cash_need_90": 2352,
+  "back_per_fee": 0.76
+ },
+ {
+  "level": "Z",
+  "accounts": "50K + 3 x 25K",
+  "usd_month": -54,
+  "losing_year": 71.7,
+  "cash_need_90": 2900,
+  "back_per_fee": 0.7
+ },
+ {
+  "level": "O",
+  "accounts": "50K + 0 x 25K",
+  "usd_month": 43,
+  "losing_year": 53.1,
+  "cash_need_90": 1102,
+  "back_per_fee": 1.64
+ },
+ {
+  "level": "O",
+  "accounts": "50K + 1 x 25K",
+  "usd_month": 39,
+  "losing_year": 53.8,
+  "cash_need_90": 1577,
+  "back_per_fee": 1.4
+ },
+ {
+  "level": "O",
+  "accounts": "50K + 2 x 25K",
+  "usd_month": 35,
+  "losing_year": 56.6,
+  "cash_need_90": 2052,
+  "back_per_fee": 1.28
+ },
+ {
+  "level": "O",
+  "accounts": "50K + 3 x 25K",
+  "usd_month": 31,
+  "losing_year": 59.1,
+  "cash_need_90": 2522,
+  "back_per_fee": 1.2
+ },
+ {
+  "level": "M10",
+  "accounts": "50K + 0 x 25K",
+  "usd_month": 123,
+  "losing_year": 36.8,
+  "cash_need_90": 1010,
+  "back_per_fee": 3.08
+ },
+ {
+  "level": "M10",
+  "accounts": "50K + 1 x 25K",
+  "usd_month": 142,
+  "losing_year": 36.3,
+  "cash_need_90": 1417,
+  "back_per_fee": 2.69
+ },
+ {
+  "level": "M10",
+  "accounts": "50K + 2 x 25K",
+  "usd_month": 161,
+  "losing_year": 37.4,
+  "cash_need_90": 1823,
+  "back_per_fee": 2.48
+ },
+ {
+  "level": "M10",
+  "accounts": "50K + 3 x 25K",
+  "usd_month": 180,
+  "losing_year": 39.9,
+  "cash_need_90": 2241,
+  "back_per_fee": 2.35
+ },
+ {
+  "level": "M25",
+  "accounts": "50K + 0 x 25K",
+  "usd_month": 270,
+  "losing_year": 17.3,
+  "cash_need_90": 826,
+  "back_per_fee": 6.67
+ },
+ {
+  "level": "M25",
+  "accounts": "50K + 1 x 25K",
+  "usd_month": 333,
+  "losing_year": 15.7,
+  "cash_need_90": 1112,
+  "back_per_fee": 5.97
+ },
+ {
+  "level": "M25",
+  "accounts": "50K + 2 x 25K",
+  "usd_month": 396,
+  "losing_year": 15.9,
+  "cash_need_90": 1456,
+  "back_per_fee": 5.59
+ },
+ {
+  "level": "M25",
+  "accounts": "50K + 3 x 25K",
+  "usd_month": 458,
+  "losing_year": 17.7,
+  "cash_need_90": 1771,
+  "back_per_fee": 5.34
+ },
+ {
+  "level": "Y26",
+  "accounts": "50K + 0 x 25K",
+  "usd_month": 1199,
+  "losing_year": 0.0,
+  "cash_need_90": 184,
+  "back_per_fee": 43.21
+ },
+ {
+  "level": "Y26",
+  "accounts": "50K + 1 x 25K",
+  "usd_month": 1545,
+  "losing_year": 0.0,
+  "cash_need_90": 247,
+  "back_per_fee": 38.72
+ },
+ {
+  "level": "Y26",
+  "accounts": "50K + 2 x 25K",
+  "usd_month": 1890,
+  "losing_year": 0.0,
+  "cash_need_90": 344,
+  "back_per_fee": 36.33
+ },
+ {
+  "level": "Y26",
+  "accounts": "50K + 3 x 25K",
+  "usd_month": 2235,
+  "losing_year": 0.0,
+  "cash_need_90": 464,
+  "back_per_fee": 34.85
+ }
+]

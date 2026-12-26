@@ -1,0 +1,93 @@
+{
+ "months": 42,
+ "one": {
+  "125": {
+   "promised": 1292,
+   "delivered": -23,
+   "range90": [
+    -194,
+    149
+   ],
+   "positive": 18
+  },
+  "250": {
+   "promised": 880,
+   "delivered": -67,
+   "range90": [
+    -265,
+    141
+   ],
+   "positive": 17
+  },
+  "400": {
+   "promised": 693,
+   "delivered": -4,
+   "range90": [
+    -180,
+    163
+   ],
+   "positive": 19
+  },
+  "all": {
+   "promised": 474,
+   "delivered": 158,
+   "range90": [
+    -68,
+    443
+   ],
+   "positive": 18
+  },
+  "125 minus 400": {
+   "mean": -19,
+   "range90": [
+    -292,
+    257
+   ]
+  }
+ },
+ "book": {
+  "125": {
+   "promised": 1158,
+   "delivered": -135,
+   "range90": [
+    -202,
+    -66
+   ],
+   "positive": 13
+  },
+  "250": {
+   "promised": 803,
+   "delivered": -8,
+   "range90": [
+    -62,
+    45
+   ],
+   "positive": 20
+  },
+  "400": {
+   "promised": 667,
+   "delivered": 51,
+   "range90": [
+    -15,
+    116
+   ],
+   "positive": 27
+  },
+  "all": {
+   "promised": 552,
+   "delivered": 124,
+   "range90": [
+    21,
+    226
+   ],
+   "positive": 23
+  },
+  "125 minus 400": {
+   "mean": -186,
+   "range90": [
+    -270,
+    -102
+   ]
+  }
+ }
+}

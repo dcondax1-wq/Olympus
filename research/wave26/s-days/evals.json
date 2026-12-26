@@ -1,0 +1,68 @@
+{
+ "live": {
+  "2021-10..2025-12": {
+   "starts": 1087,
+   "pass": 23.6,
+   "med_days": 4
+  },
+  "2026 Jan-Jun": {
+   "starts": 128,
+   "pass": 99.2,
+   "med_days": 11
+  },
+  "2026 Jul1-Oct16": {
+   "starts": 78,
+   "pass": 92.3,
+   "med_days": 11
+  },
+  "FRESH Oct17-Dec17": {
+   "starts": 33,
+   "pass": 97.0,
+   "med_days": 10
+  }
+ },
+ "month_last3": {
+  "2021-10..2025-12": {
+   "starts": 1087,
+   "pass": 29.4,
+   "med_days": 7
+  },
+  "2026 Jan-Jun": {
+   "starts": 128,
+   "pass": 98.4,
+   "med_days": 10
+  },
+  "2026 Jul1-Oct16": {
+   "starts": 78,
+   "pass": 100.0,
+   "med_days": 13
+  },
+  "FRESH Oct17-Dec17": {
+   "starts": 33,
+   "pass": 100.0,
+   "med_days": 11
+  }
+ },
+ "selector": {
+  "2021-10..2025-12": {
+   "starts": 1087,
+   "pass": 25.5,
+   "med_days": 123
+  },
+  "2026 Jan-Jun": {
+   "starts": 128,
+   "pass": 100.0,
+   "med_days": 19
+  },
+  "2026 Jul1-Oct16": {
+   "starts": 78,
+   "pass": 100.0,
+   "med_days": 16
+  },
+  "FRESH Oct17-Dec17": {
+   "starts": 33,
+   "pass": 100.0,
+   "med_days": 11
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "lane": "s-book",
+ "done": true,
+ "summary": "Piling up many small edges does not work: the honest monthly book lost $1,809 over four years and most likely lowers ATLAS's 2026 payout odds, so nothing changes.",
+ "items": [
+  {
+   "t": "A book of the 8 best-looking rules, re-picked every month with only past data, lost $1,809 over 2023-26 on a 25K account (worst drop $14,974). Do not add it.",
+   "k": "result",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "Next to ATLAS the book most likely hurts: 2026-like first-payout odds go from 60% to 53% (fresh 25K eval) and 78% to 71% (funded 25K). The range includes zero (-29 to +11 points on the eval), so likely, not proven",
+   "k": "result",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "The near-miss book looks like +$19,280, but its rules were named after seeing every year. Picking the same way in coin-flip worlds earns +$22,532 on average before account limits (the book's own figure there: +$40,322; luck does that well 16% of the time)",
+   "k": "test",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "Rules with a winning record made $14.78 a trade before and $0.65 the month after; losing rules stayed losers (-$15.51). A record says what to avoid, not what to buy",
+   "k": "test",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "Waiting for stronger proof before a rule may trade (5 stricter versions) does not fix it: +$906 at best for the main one, luck p 0.22",
+   "k": "test",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "Eight rules picked at random each month lose $37,867 on average; the machine beats 98.6% of them, mostly by skipping bad rules",
+   "k": "test",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "43% of the book's trades need more than $250 of room on one micro. They hold more profit ($11,051) than the whole book makes on paper ($9,676), so a small account misses it",
+   "k": "found",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "Across 131 rules, stops of 30 NQ points or less lost money in both 2021-25 and 2026: costs alone eat $16 to $43 of each $250 trade",
+   "k": "found",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "How good a book must be: a yearly Sharpe of about 3 for a coin-flip chance at a first payout from a fresh 25K eval; the near misses reach 0.85",
+   "k": "result",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "The shared random-day luck test (tools/quant/harness.py placebo, mode time) uses days before the signal, which helped create it: too hard on breakouts, too easy on some fades. 3 rules change sides of 5%",
+   "k": "found",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "The earlier passes s-ibext, Power of Three and ACD C hold with the fair version of that test (p 0.001, 0.005, 0.032)",
+   "k": "test",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "s-vix/V5 is the s-ibext rule trade for trade (457 of 457): it must not count as a second, independent edge",
+   "k": "found",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "The book on a second funded 25K: any-payout chance 78% to 88% on 2026-like days, but $2,579 on average against $4,149 for ATLAS on both",
+   "k": "result",
+   "p": "research/wave26/s-book/REPORT.md"
+  },
+  {
+   "t": "The book's picks traded on ES made +$5,966 since April 2025 (PF 1.05), all of it from 2026: too thin to prove anything",
+   "k": "test",
+   "p": "research/wave26/s-book/REPORT.md"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, top of the list: - 2026-12-26 s-book WALK-FORWARD BOOK of small edges (`research/wave26/s-book/`, PREREG c22ad414 + second registration fb6e518a, 28 books): 133 published rules, best 8 by record re-picked monthly 2023-01..2026-12 on past data only, one MFFU 25K account, $250 a trade: 2023-25 -$7,217 PF 0.96 / 2026 H1 +$4,669 / Jul 1-Oct 16 -$131 / Oct 17-Dec 23 +$870; luck p 0.14 (side), 0.60 (day); 4 / 12 rules +$15,276 / -$13,865. t>=2 entry bar +$906, every-year-positive bar -$7,605. Near-miss pool +$19,280 but p 0.16 / 0.36 once its hindsight is copied in the luck runs. With ATLAS 2026-like first payout 60% -> 53% (25K eval), 78% -> 71% (funded). NO.",
+  "tools/quant/harness.py placebo() and placebo_1m(), mode time: draw the random day from the 1-20 days AFTER the signal only (proof: research/wave26/s-book/donor.json)"
+ ],
+ "left": [
+  "No book passed, so there is no yes / no card",
+  "The rule list itself was chosen from books in December 2026 (mild hindsight, in the book's favor)",
+  "ATLAS's own row used days its rules had seen; lane s-truth covers that",
+  "The harness fix is proposed, not made: other lanes use that file tonight"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "cells": 216,
+ "mean_rank_corr": 0.244,
+ "share_positive": 0.759,
+ "top1pct_untouched_usd_month": -13,
+ "cell_average_untouched_usd_month": -213,
+ "by_window": {
+  "18:00-02:00": -272,
+  "02:00-08:00": -226,
+  "09:30-11:30": -202,
+  "11:30-13:30": -158,
+  "13:30-15:30": -188,
+  "09:30-15:30": -249
+ },
+ "by_exit": {
+  "hour extreme / 1R": -527,
+  "hour extreme / 2R": -407,
+  "hour extreme / hold to 15:55": -243,
+  "2 ATR / 2R": -63,
+  "2 ATR / 1 hour": -33,
+  "2 ATR / hold to 15:55": -20
+ }
+}

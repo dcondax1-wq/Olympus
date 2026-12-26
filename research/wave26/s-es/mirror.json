@@ -1,0 +1,130 @@
+{
+ "EMA": {
+  "tuned on +0": {
+   "rules": 175,
+   "r_where_tuned": 0.472,
+   "r_on_other_four": 0.228,
+   "kept": 0.48,
+   "later_same": 0.096,
+   "later_other": 0.085
+  },
+  "tuned on +1": {
+   "rules": 166,
+   "r_where_tuned": 0.376,
+   "r_on_other_four": 0.218,
+   "kept": 0.58,
+   "later_same": -0.037,
+   "later_other": 0.031
+  },
+  "tuned on +2": {
+   "rules": 160,
+   "r_where_tuned": 0.417,
+   "r_on_other_four": 0.159,
+   "kept": 0.38,
+   "later_same": -0.045,
+   "later_other": -0.011
+  },
+  "tuned on +3": {
+   "rules": 155,
+   "r_where_tuned": 0.583,
+   "r_on_other_four": 0.311,
+   "kept": 0.53,
+   "later_same": 0.12,
+   "later_other": 0.201
+  },
+  "tuned on +4": {
+   "rules": 157,
+   "r_where_tuned": 0.683,
+   "r_on_other_four": 0.235,
+   "kept": 0.34,
+   "later_same": 0.184,
+   "later_other": 0.135
+  },
+  "average rule": {
+   "+0": [
+    0.039,
+    -0.054
+   ],
+   "+1": [
+    -0.029,
+    -0.018
+   ],
+   "+2": [
+    0.041,
+    -0.049
+   ],
+   "+3": [
+    0.037,
+    -0.116
+   ],
+   "+4": [
+    0.098,
+    -0.005
+   ]
+  }
+ },
+ "SR": {
+  "tuned on +0": {
+   "rules": 8,
+   "r_where_tuned": 0.901,
+   "r_on_other_four": -0.054,
+   "kept": -0.06,
+   "later_same": 0.483,
+   "later_other": -0.245
+  },
+  "tuned on +1": {
+   "rules": 8,
+   "r_where_tuned": 0.629,
+   "r_on_other_four": 0.194,
+   "kept": 0.31,
+   "later_same": -0.402,
+   "later_other": -0.252
+  },
+  "tuned on +2": {
+   "rules": 9,
+   "r_where_tuned": 0.48,
+   "r_on_other_four": 0.163,
+   "kept": 0.34,
+   "later_same": -0.235,
+   "later_other": -0.198
+  },
+  "tuned on +3": {
+   "rules": 7,
+   "r_where_tuned": 0.378,
+   "r_on_other_four": -0.154,
+   "kept": -0.41,
+   "later_same": -0.615,
+   "later_other": 0.003
+  },
+  "tuned on +4": {
+   "rules": 8,
+   "r_where_tuned": 0.427,
+   "r_on_other_four": 0.24,
+   "kept": 0.56,
+   "later_same": 0.28,
+   "later_other": -0.007
+  },
+  "average rule": {
+   "+0": [
+    0.378,
+    0.141
+   ],
+   "+1": [
+    -0.073,
+    -0.237
+   ],
+   "+2": [
+    -0.052,
+    -0.091
+   ],
+   "+3": [
+    -0.03,
+    -0.504
+   ],
+   "+4": [
+    -0.183,
+    0.094
+   ]
+  }
+ }
+}

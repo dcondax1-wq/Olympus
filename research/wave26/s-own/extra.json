@@ -1,0 +1,141 @@
+{
+ "rolling": {
+  "windows": 1076,
+  "note": "overlapping: only about 5 separate years",
+  "1000 ATLAS always 1 micro": {
+   "middle": -866,
+   "worst": -1009,
+   "best": 11353,
+   "lose_money_pct": 71,
+   "lose_money_pct_ending_by_2025": 78
+  },
+  "1000 ATLAS 2% risk": {
+   "middle": -536,
+   "worst": -724,
+   "best": 1768,
+   "lose_money_pct": 92,
+   "lose_money_pct_ending_by_2025": 100
+  },
+  "1000 index fund": {
+   "middle": 232,
+   "worst": -343,
+   "best": 577,
+   "lose_money_pct": 13
+  },
+  "5000 ATLAS always 1 micro": {
+   "middle": -19,
+   "worst": -4927,
+   "best": 11353,
+   "lose_money_pct": 50,
+   "lose_money_pct_ending_by_2025": 65
+  },
+  "5000 ATLAS 2% risk": {
+   "middle": -1779,
+   "worst": -4660,
+   "best": 39231,
+   "lose_money_pct": 76,
+   "lose_money_pct_ending_by_2025": 96
+  },
+  "5000 index fund": {
+   "middle": 1160,
+   "worst": -1715,
+   "best": 2885,
+   "lose_money_pct": 13
+  },
+  "10000 ATLAS always 1 micro": {
+   "middle": -19,
+   "worst": -4688,
+   "best": 11353,
+   "lose_money_pct": 50,
+   "lose_money_pct_ending_by_2025": 65
+  },
+  "10000 ATLAS 2% risk": {
+   "middle": -4657,
+   "worst": -8388,
+   "best": 61200,
+   "lose_money_pct": 82,
+   "lose_money_pct_ending_by_2025": 100
+  },
+  "10000 index fund": {
+   "middle": 2321,
+   "worst": -3431,
+   "best": 5770,
+   "lose_money_pct": 13
+  }
+ },
+ "plan_6_months_stuck_100": {
+  "2021-25 | A": {
+   "payouts": 402,
+   "fees": 624,
+   "net": -222
+  },
+  "2021-25 | B1": {
+   "payouts": 426,
+   "fees": 695,
+   "net": -269
+  },
+  "2021-25 | B3": {
+   "payouts": 564,
+   "fees": 1185,
+   "net": -621
+  },
+  "all 2026 | A": {
+   "payouts": 10253,
+   "fees": 211,
+   "net": 10042
+  },
+  "all 2026 | B1": {
+   "payouts": 10563,
+   "fees": 269,
+   "net": 10294
+  },
+  "all 2026 | B3": {
+   "payouts": 11101,
+   "fees": 449,
+   "net": 10652
+  }
+ },
+ "plan_6_months_stuck_200": {
+  "2021-25 | A": {
+   "payouts": 407,
+   "fees": 796,
+   "net": -389
+  },
+  "2021-25 | B1": {
+   "payouts": 515,
+   "fees": 1320,
+   "net": -805
+  },
+  "2021-25 | B3": {
+   "payouts": 727,
+   "fees": 2204,
+   "net": -1477
+  },
+  "all 2026 | A": {
+   "payouts": 10272,
+   "fees": 216,
+   "net": 10056
+  },
+  "all 2026 | B1": {
+   "payouts": 10718,
+   "fees": 303,
+   "net": 10415
+  },
+  "all 2026 | B3": {
+   "payouts": 11239,
+   "fees": 506,
+   "net": 10733
+  }
+ },
+ "how_sure_2026_goes_on_pct": {
+  "1000 ATLAS always 1 micro": 6,
+  "1000 ATLAS 2% risk": null,
+  "1000 evals, 1 at a time": 24,
+  "5000 ATLAS always 1 micro": 15,
+  "5000 ATLAS 2% risk": 16,
+  "5000 evals, 1 at a time": 40,
+  "10000 ATLAS always 1 micro": 21,
+  "10000 ATLAS 2% risk": 19,
+  "10000 evals, 1 at a time": 55
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "lane": "s-days",
+ "done": true,
+ "summary": "No kind of day we can name before 09:30 is worth sitting out: 0 of 62 day rules beat trading ATLAS every day in 2021-25 and both halves of 2026 (simulated, $250 a trade, costs in).",
+ "items": [
+  {
+   "t": "62 sit-out rules on ATLAS (overnight range, gap, VIX and VXN, dealer gamma, weekday, month cycle, yesterday's type): 0 helped in all three periods",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Closest rule, skip the last 3 trading days of the month: +$9,777 in 2021-25 but -$1,846 in Jan-Jun 2026 and -$9 in Jul-Dec; a best rule this good is luck in 34 of 100 lists",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Letting a machine pick the sit-out days every month from past trades only would have cost $17,009; learning from the last year only costs $15,120",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "802 of ATLAS's 1,186 trades start before 09:30 and made $31,115 of its $37,905, so a decision at 09:30 comes too late for most of the money",
+   "k": "found",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Rules that looked best in 2021-23 (+$6,745 each) then cost $5,249 in Jan-Jun 2026 and $2,667 in Jul-Dec: rule rankings do not carry over",
+   "k": "found",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Two facts together: 8 of 694 pairs helped in all three periods, plain luck gives 13",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Trading 1.5x on ATLAS's best days: the best day type is luck in 86 of 100 lists and the monthly picker did worse than most shuffles",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Skipping days only to cut the worst drawdown: $12,620 to $7,059 is possible, but it gives up $12,003 of 2026 profit and is luck in 56 of 100 lists",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Three-day trading cycle (buy day, sell day, short day): none of 9 versions helps in both 2026 halves",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Same 62 rules on ES: no link to what they did on NQ (rank correlation -0.03), so no market-wide bad day type shows up",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "Funded 25K: skipping month end keeps the January first payout at 46 in 100 on Jan-Jun-like days (47 now) but drops it from 27 to 20 on Jul-Dec-like days",
+   "k": "result",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "ATLAS with heavy fills (10 to 12 ticks) loses $37,482 in 2021-25 and $14,170 over the whole five years: fills and the period matter far more than the day",
+   "k": "found",
+   "p": "research/wave26/s-days/REPORT.md"
+  },
+  {
+   "t": "No peeking proved: 1,760 day facts rebuilt from data cut off at the decision time, 0 different",
+   "k": "test",
+   "p": "tests/test_w26_s-days.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md (top of the list): - 2026-12-26 WAVE 1226 s-days which days ATLAS should sit out, known before 09:30 (`research/wave26/s-days/`, PREREG d4de1c35, 62 day cells with the clock each fact is known at, 958 tries with follow-ups; whole live ATLAS book, $250 a trade, $1.90 + 1 tick; net $ change 2021-25 / 2026 Jan-Jun / 2026 Jul-Dec 22): 0 of 62 better in all three. Nearest: skip the last 3 trading days of the month +$9,777 / -$1,846 / -$9 (list-wide luck p 0.34); overnight range low third +$1,268 / -$1,026 / +$770; big gap +$740 / -$1,798 / -$1,700; gamma negative +$552 / -$2,880 / -$1,375; Friday +$9,914 / -$5,654 / -$4,634. Monthly no-hindsight picker -$5,700 / -$10,929 / -$379 (p 0.60), one-year memory -$15,120 in all. Pairs: 8 of 694 better in all three, luck gives 13. 1.5x on good days p 0.84, drawdown-only p 0.56, three-day cycle p 0.90, single members p 0.73; ES rank correlation -0.03. 802 of 1,186 trades start before 09:30, so 09:30 facts reach only $6,791 of $37,905. NO. Don't gate ATLAS on day facts again without new data. Write-up research/writeups/atlas-days-2026-12-26.md."
+ ],
+ "left": [
+  "A day type covering 1 day in 5 must lose about $81 a trade before this much history can show it: smaller effects stay unknown",
+  "ES has 5-minute bars only from Apr 2025, so the ES check covers the same dates as NQ and is not independent",
+  "Event days (CPI, jobs, Fed) not repeated: already rejected three times"
+ ]
+}

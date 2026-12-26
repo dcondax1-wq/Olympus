@@ -1,0 +1,223 @@
+{
+ "CLEAN: 2 ticks a fill": [
+  {
+   "period": "2023-25",
+   "net": -4819,
+   "month": -134,
+   "dd": 14938,
+   "trades": 1278,
+   "wk": 8.2,
+   "pf": 0.97,
+   "win": 37
+  },
+  {
+   "period": "2026 H1",
+   "net": 2493,
+   "month": 419,
+   "dd": 1833,
+   "trades": 52,
+   "wk": 2.0,
+   "pf": 1.41,
+   "win": 44
+  },
+  {
+   "period": "2026 Jul 1-Oct 16",
+   "net": 1754,
+   "month": 494,
+   "dd": 1416,
+   "trades": 23,
+   "wk": 1.5,
+   "pf": 1.7,
+   "win": 48
+  },
+  {
+   "period": "2026 Oct 17-Dec",
+   "net": 564,
+   "month": 253,
+   "dd": 421,
+   "trades": 10,
+   "wk": 1.0,
+   "pf": 1.51,
+   "win": 40
+  },
+  {
+   "period": "2026",
+   "net": 4812,
+   "month": 410,
+   "dd": 1833,
+   "trades": 85,
+   "wk": 1.7,
+   "pf": 1.5,
+   "win": 45
+  },
+  {
+   "period": "ALL",
+   "net": -8,
+   "month": 0,
+   "dd": 14938,
+   "trades": 1363,
+   "wk": 6.6,
+   "pf": 1.0,
+   "win": 37
+  }
+ ],
+ "CLEAN years to t=2": 500.8,
+ "NM: 2 ticks a fill": [
+  {
+   "period": "2023-25",
+   "net": 10320,
+   "month": 287,
+   "dd": 9031,
+   "trades": 919,
+   "wk": 5.9,
+   "pf": 1.11,
+   "win": 43
+  },
+  {
+   "period": "2026 H1",
+   "net": 3885,
+   "month": 653,
+   "dd": 1125,
+   "trades": 43,
+   "wk": 1.7,
+   "pf": 1.93,
+   "win": 53
+  },
+  {
+   "period": "2026 Jul 1-Oct 16",
+   "net": 1235,
+   "month": 348,
+   "dd": 1416,
+   "trades": 25,
+   "wk": 1.6,
+   "pf": 1.43,
+   "win": 44
+  },
+  {
+   "period": "2026 Oct 17-Dec",
+   "net": 795,
+   "month": 356,
+   "dd": 957,
+   "trades": 11,
+   "wk": 1.1,
+   "pf": 1.69,
+   "win": 45
+  },
+  {
+   "period": "2026",
+   "net": 5914,
+   "month": 504,
+   "dd": 1416,
+   "trades": 79,
+   "wk": 1.5,
+   "pf": 1.72,
+   "win": 49
+  },
+  {
+   "period": "ALL",
+   "net": 16234,
+   "month": 340,
+   "dd": 9031,
+   "trades": 998,
+   "wk": 4.8,
+   "pf": 1.16,
+   "win": 43
+  }
+ ],
+ "NM years to t=2": 3.7,
+ "ATLAS years to t=2": 2.6,
+ "by_year": {
+  "CLEAN": {
+   "2023": -11378,
+   "2024": 12639,
+   "2025": -2921,
+   "2026": 4061
+  },
+  "NM": {
+   "2023": -1078,
+   "2024": 14306,
+   "2025": 4345,
+   "2026": 3807
+  },
+  "ATLAS": {
+   "2023": 1691,
+   "2024": -1698,
+   "2025": 6538,
+   "2026": 28863
+  }
+ },
+ "two_accounts [% any first payout, owner $ in ~9 months]": {
+  "2023-25 B25": {
+   "one ATLAS": [
+    4.0,
+    47
+   ],
+   "ATLAS on two accounts": [
+    4.0,
+    95
+   ],
+   "ATLAS + CLEAN book on the 2nd account": [
+    7.6,
+    87
+   ],
+   "ATLAS + NM book on the 2nd account": [
+    14.4,
+    171
+   ]
+  },
+  "2023-25 F25": {
+   "one ATLAS": [
+    14.7,
+    172
+   ],
+   "ATLAS on two accounts": [
+    14.7,
+    344
+   ],
+   "ATLAS + CLEAN book on the 2nd account": [
+    26.3,
+    325
+   ],
+   "ATLAS + NM book on the 2nd account": [
+    39.9,
+    520
+   ]
+  },
+  "2026 B25": {
+   "one ATLAS": [
+    59.9,
+    1594
+   ],
+   "ATLAS on two accounts": [
+    59.9,
+    3187
+   ],
+   "ATLAS + CLEAN book on the 2nd account": [
+    67.4,
+    1780
+   ],
+   "ATLAS + NM book on the 2nd account": [
+    66.4,
+    1773
+   ]
+  },
+  "2026 F25": {
+   "one ATLAS": [
+    77.7,
+    2075
+   ],
+   "ATLAS on two accounts": [
+    77.7,
+    4149
+   ],
+   "ATLAS + CLEAN book on the 2nd account": [
+    88.2,
+    2579
+   ],
+   "ATLAS + NM book on the 2nd account": [
+    87.0,
+    2553
+   ]
+  }
+ }
+}

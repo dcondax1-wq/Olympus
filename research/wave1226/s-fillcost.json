@@ -1,0 +1,59 @@
+{
+ "lane": "s-fillcost",
+ "done": true,
+ "summary": "ATLAS's real entries cost about 8 ticks more than the backtest charges, about $184 a month in 2026 at $250 a trade. None of 6 new order types wins it back, so nothing changes.",
+ "items": [
+  {
+   "t": "Real entry cost: 7.7 ticks more than the backtest (90% range 2.7 to 12.8), from 31 live fills on 11 signals, after taking out the luck of which minutes were filled.",
+   "k": "result",
+   "p": "research/wave26/s-fillcost/measure.json"
+  },
+  {
+   "t": "In money at $250 a trade: $184 a month in 2026, $415 in 2021-25. About $300 is a fair middle.",
+   "k": "result",
+   "p": "research/wave26/s-fillcost/measure.json"
+  },
+  {
+   "t": "One order that went out late on Dec 22 cost 54 ticks. Without it the average is about 4 ticks instead of 8.",
+   "k": "found",
+   "p": "research/wave26/s-fillcost/after.json"
+  },
+  {
+   "t": "Correction: two Dec 22 fills were filed under LIT in the older fill study. They are ATLAS's.",
+   "k": "fix",
+   "p": "research/wave26/s-fillcost/measure.py"
+  },
+  {
+   "t": "Goal 2, 4 or 8 ticks nearer: less money in all three periods. No.",
+   "k": "test",
+   "p": "research/wave26/s-fillcost/variants.json"
+  },
+  {
+   "t": "Buy stop 4 or 8 ticks past the open: better in 2021-25, worse since July. No.",
+   "k": "test",
+   "p": "research/wave26/s-fillcost/variants.json"
+  },
+  {
+   "t": "Buy stop 12 ticks past the open, an old paper lead: $838 a month since July against $1,669 today. Closed.",
+   "k": "test",
+   "p": "research/wave26/s-fillcost/variants.json"
+  },
+  {
+   "t": "Waiting one minute for the rush to pass, then paying only 2 ticks: $2,849 against $3,384 a month in Jan-Jun, $1,212 against $1,669 since July. No.",
+   "k": "test",
+   "p": "research/wave26/s-fillcost/after.json"
+  },
+  {
+   "t": "Exit costs cannot be measured in the cloud: the exit prices in the public list are worked back from the booked dollars, not real fills.",
+   "k": "found",
+   "p": "research/wave26/s-fillcost/REPORT.md"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE26 s-fillcost ATLAS fills (`research/wave26/s-fillcost/`, PREREG 913fc150): entry cost redone, 31 live fills / 11 signals, +7.7 ticks past the 1-tick backtest at a normal minute (90% 2.7 to 12.8; 4.0 without one late order) = $184 a month in 2026, $415 in 2021-25 at $250. 6 new entries / goals against market at 8 ticks ($/month 2021-25 / 2026 H1 / Jul-Dec 22: $0 / $3,384 / $1,669): goal 2 / 4 / 8 ticks nearer worse everywhere; stop entry +4 $162 / $3,339 / $1,560, +8 $167 / $3,494 / $1,272, +12 $330 / $3,389 / $838 (edge2 A3 paper lead: CLOSED). Holm >= 0.67. Do not re-test limits, caps, time-outs, waits, stop entries or nearer goals: only send speed is left, and that needs the PC's send / ack / fill times."
+ ],
+ "left": [
+  "Send, ack and fill times per account from the PC (logs/exec_audit, day packs): shows why orders go out late and what stops really cost",
+  "About 23 more live signals pin the entry cost to within 3 ticks"
+ ]
+}

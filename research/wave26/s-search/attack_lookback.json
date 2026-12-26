@@ -1,0 +1,154 @@
+{
+ "best rule, last 125 days": {
+  "promised_usd_month": 1544,
+  "positive": "2 of 7",
+  "halves": [
+   -1811,
+   -2329,
+   292,
+   -2153,
+   -4121,
+   -2223,
+   4499
+  ],
+  "trades": 468,
+  "pf": 0.89,
+  "net": -7846,
+  "usd_month": -185,
+  "max_dd": 15169,
+  "win": 39
+ },
+ "book of 20, last 125 days": {
+  "promised_usd_month": 1241,
+  "positive": "3 of 7",
+  "halves": [
+   363,
+   -1879,
+   37,
+   46,
+   -771,
+   -237,
+   -1143
+  ],
+  "trades": 890,
+  "pf": 0.86,
+  "net": -3586,
+  "usd_month": -85,
+  "max_dd": 4762,
+  "win": 43
+ },
+ "best rule, last 250 days": {
+  "promised_usd_month": 888,
+  "positive": "3 of 7",
+  "halves": [
+   -952,
+   1698,
+   292,
+   -817,
+   -200,
+   -914,
+   2429
+  ],
+  "trades": 326,
+  "pf": 1.04,
+  "net": 1535,
+  "usd_month": 36,
+  "max_dd": 4365,
+  "win": 45
+ },
+ "book of 20, last 250 days": {
+  "promised_usd_month": 809,
+  "positive": "4 of 7",
+  "halves": [
+   266,
+   -391,
+   -609,
+   508,
+   -691,
+   1164,
+   229
+  ],
+  "trades": 884,
+  "pf": 1.02,
+  "net": 475,
+  "usd_month": 11,
+  "max_dd": 1811,
+  "win": 43
+ },
+ "best rule, last 400 days": {
+  "promised_usd_month": 518,
+  "positive": "4 of 7",
+  "halves": [
+   1366,
+   443,
+   -1084,
+   -607,
+   -123,
+   4736,
+   137
+  ],
+  "trades": 204,
+  "pf": 1.2,
+  "net": 4868,
+  "usd_month": 115,
+  "max_dd": 2985,
+  "win": 48
+ },
+ "book of 20, last 400 days": {
+  "promised_usd_month": 643,
+  "positive": "5 of 7",
+  "halves": [
+   609,
+   697,
+   115,
+   741,
+   -408,
+   588,
+   -229
+  ],
+  "trades": 855,
+  "pf": 1.1,
+  "net": 2113,
+  "usd_month": 50,
+  "max_dd": 1529,
+  "win": 41
+ },
+ "best rule, last all days": {
+  "promised_usd_month": 328,
+  "positive": "4 of 7",
+  "halves": [
+   1366,
+   443,
+   1015,
+   -677,
+   -52,
+   -914,
+   585
+  ],
+  "trades": 184,
+  "pf": 1.1,
+  "net": 1764,
+  "usd_month": 42,
+  "max_dd": 2394,
+  "win": 51
+ },
+ "book of 20, last all days": {
+  "promised_usd_month": 554,
+  "positive": "5 of 7",
+  "halves": [
+   145,
+   -517,
+   122,
+   -804,
+   1514,
+   1878,
+   2193
+  ],
+  "trades": 869,
+  "pf": 1.18,
+  "net": 4530,
+  "usd_month": 107,
+  "max_dd": 2471,
+  "win": 37
+ }
+}

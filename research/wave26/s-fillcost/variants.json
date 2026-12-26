@@ -1,0 +1,847 @@
+{
+ "prereg": "PREREG.md",
+ "base": {
+  "1t": {
+   "2021-25": {
+    "trades": 1092,
+    "wk": 4.98,
+    "net": 19000,
+    "month": 377,
+    "pf": 1.13,
+    "dd": 12810,
+    "win": 37.1
+   },
+   "2026 Jan-Jun": {
+    "trades": 109,
+    "wk": 4.22,
+    "net": 21326,
+    "month": 3586,
+    "pf": 3.06,
+    "dd": 1062,
+    "win": 54.1
+   },
+   "2026 Jul-Dec": {
+    "trades": 83,
+    "wk": 3.32,
+    "net": 10343,
+    "month": 1799,
+    "pf": 2.34,
+    "dd": 1321,
+    "win": 50.6
+   },
+   "unseen Nov 21-Dec 22": {
+    "trades": 14,
+    "wk": 3.06,
+    "net": 1384,
+    "month": 1317,
+    "pf": 2.01,
+    "dd": 1121,
+    "win": 50.0
+   }
+  },
+  "4t": {
+   "2021-25": {
+    "trades": 1092,
+    "wk": 4.98,
+    "net": 10856,
+    "month": 215,
+    "pf": 1.07,
+    "dd": 15636,
+    "win": 19.3
+   },
+   "2026 Jan-Jun": {
+    "trades": 109,
+    "wk": 4.22,
+    "net": 20810,
+    "month": 3500,
+    "pf": 2.95,
+    "dd": 1145,
+    "win": 34.9
+   },
+   "2026 Jul-Dec": {
+    "trades": 83,
+    "wk": 3.32,
+    "net": 10023,
+    "month": 1743,
+    "pf": 2.26,
+    "dd": 1418,
+    "win": 32.5
+   },
+   "unseen Nov 21-Dec 22": {
+    "trades": 14,
+    "wk": 3.06,
+    "net": 1342,
+    "month": 1277,
+    "pf": 1.96,
+    "dd": 1142,
+    "win": 28.6
+   }
+  },
+  "8t": {
+   "2021-25": {
+    "trades": 1092,
+    "wk": 4.98,
+    "net": -2,
+    "month": 0,
+    "pf": 1.0,
+    "dd": 20318,
+    "win": 19.2
+   },
+   "2026 Jan-Jun": {
+    "trades": 109,
+    "wk": 4.22,
+    "net": 20122,
+    "month": 3384,
+    "pf": 2.81,
+    "dd": 1283,
+    "win": 34.9
+   },
+   "2026 Jul-Dec": {
+    "trades": 83,
+    "wk": 3.32,
+    "net": 9597,
+    "month": 1669,
+    "pf": 2.17,
+    "dd": 1548,
+    "win": 32.5
+   },
+   "unseen Nov 21-Dec 22": {
+    "trades": 14,
+    "wk": 3.06,
+    "net": 1286,
+    "month": 1224,
+    "pf": 1.9,
+    "dd": 1170,
+    "win": 28.6
+   }
+  }
+ },
+ "variants": {
+  "G2": {
+   "vs_8t": {
+    "2021-25": {
+     "trades": 1092,
+     "wk": 4.98,
+     "net": -35,
+     "month": -1,
+     "pf": 1.0,
+     "dd": 20724,
+     "win": 19.3
+    },
+    "2026 Jan-Jun": {
+     "trades": 109,
+     "wk": 4.22,
+     "net": 20018,
+     "month": 3367,
+     "pf": 2.8,
+     "dd": 1289,
+     "win": 34.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 83,
+     "wk": 3.32,
+     "net": 9537,
+     "month": 1659,
+     "pf": 2.16,
+     "dd": 1552,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1276,
+     "month": 1214,
+     "pf": 1.89,
+     "dd": 1170,
+     "win": 28.6
+    }
+   },
+   "beats_8t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": false
+   },
+   "vs_4t": {
+    "2021-25": {
+     "trades": 1092,
+     "wk": 4.98,
+     "net": 10823,
+     "month": 214,
+     "pf": 1.07,
+     "dd": 15824,
+     "win": 19.4
+    },
+    "2026 Jan-Jun": {
+     "trades": 109,
+     "wk": 4.22,
+     "net": 20706,
+     "month": 3482,
+     "pf": 2.94,
+     "dd": 1151,
+     "win": 34.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 83,
+     "wk": 3.32,
+     "net": 9963,
+     "month": 1733,
+     "pf": 2.25,
+     "dd": 1422,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1332,
+     "month": 1267,
+     "pf": 1.96,
+     "dd": 1142,
+     "win": 28.6
+    }
+   },
+   "beats_4t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": false
+   },
+   "boot": {
+    "diff": -197,
+    "p": 0.7383,
+    "lo": -1005,
+    "hi": 1258,
+    "sd": 731
+   },
+   "skipped": {
+    "2021-25": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "2026 Jan-Jun": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "2026 Jul-Dec": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "unseen Nov 21-Dec 22": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    }
+   },
+   "holm": 1.0,
+   "pass": false
+  },
+  "G4": {
+   "vs_8t": {
+    "2021-25": {
+     "trades": 1092,
+     "wk": 4.98,
+     "net": -804,
+     "month": -16,
+     "pf": 1.0,
+     "dd": 21130,
+     "win": 19.3
+    },
+    "2026 Jan-Jun": {
+     "trades": 109,
+     "wk": 4.22,
+     "net": 19914,
+     "month": 3349,
+     "pf": 2.79,
+     "dd": 1296,
+     "win": 34.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 83,
+     "wk": 3.32,
+     "net": 9477,
+     "month": 1648,
+     "pf": 2.15,
+     "dd": 1556,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1266,
+     "month": 1205,
+     "pf": 1.89,
+     "dd": 1170,
+     "win": 28.6
+    }
+   },
+   "beats_8t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": false
+   },
+   "vs_4t": {
+    "2021-25": {
+     "trades": 1092,
+     "wk": 4.98,
+     "net": 10054,
+     "month": 199,
+     "pf": 1.07,
+     "dd": 16012,
+     "win": 19.4
+    },
+    "2026 Jan-Jun": {
+     "trades": 109,
+     "wk": 4.22,
+     "net": 20602,
+     "month": 3465,
+     "pf": 2.93,
+     "dd": 1157,
+     "win": 34.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 83,
+     "wk": 3.32,
+     "net": 9903,
+     "month": 1723,
+     "pf": 2.25,
+     "dd": 1426,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1322,
+     "month": 1258,
+     "pf": 1.95,
+     "dd": 1142,
+     "win": 28.6
+    }
+   },
+   "beats_4t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": false
+   },
+   "boot": {
+    "diff": -1130,
+    "p": 0.9211,
+    "lo": -2010,
+    "hi": 308,
+    "sd": 735
+   },
+   "skipped": {
+    "2021-25": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "2026 Jan-Jun": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "2026 Jul-Dec": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "unseen Nov 21-Dec 22": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    }
+   },
+   "holm": 1.0,
+   "pass": false
+  },
+  "G8": {
+   "vs_8t": {
+    "2021-25": {
+     "trades": 1092,
+     "wk": 4.98,
+     "net": -754,
+     "month": -15,
+     "pf": 1.0,
+     "dd": 20354,
+     "win": 19.4
+    },
+    "2026 Jan-Jun": {
+     "trades": 109,
+     "wk": 4.22,
+     "net": 19706,
+     "month": 3314,
+     "pf": 2.77,
+     "dd": 1310,
+     "win": 34.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 83,
+     "wk": 3.32,
+     "net": 9357,
+     "month": 1628,
+     "pf": 2.14,
+     "dd": 1564,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1246,
+     "month": 1186,
+     "pf": 1.87,
+     "dd": 1170,
+     "win": 28.6
+    }
+   },
+   "beats_8t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": false
+   },
+   "vs_4t": {
+    "2021-25": {
+     "trades": 1092,
+     "wk": 4.98,
+     "net": 10104,
+     "month": 200,
+     "pf": 1.07,
+     "dd": 14801,
+     "win": 19.5
+    },
+    "2026 Jan-Jun": {
+     "trades": 109,
+     "wk": 4.22,
+     "net": 20394,
+     "month": 3430,
+     "pf": 2.91,
+     "dd": 1169,
+     "win": 34.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 83,
+     "wk": 3.32,
+     "net": 9783,
+     "month": 1702,
+     "pf": 2.23,
+     "dd": 1434,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1302,
+     "month": 1239,
+     "pf": 1.93,
+     "dd": 1142,
+     "win": 28.6
+    }
+   },
+   "beats_4t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": false
+   },
+   "boot": {
+    "diff": -1408,
+    "p": 0.8032,
+    "lo": -3804,
+    "hi": 1851,
+    "sd": 1772
+   },
+   "skipped": {
+    "2021-25": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "2026 Jan-Jun": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "2026 Jul-Dec": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    },
+    "unseen Nov 21-Dec 22": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    }
+   },
+   "holm": 1.0,
+   "pass": false
+  },
+  "S4": {
+   "vs_8t": {
+    "2021-25": {
+     "trades": 990,
+     "wk": 4.51,
+     "net": 8191,
+     "month": 162,
+     "pf": 1.06,
+     "dd": 13894,
+     "win": 19.9
+    },
+    "2026 Jan-Jun": {
+     "trades": 99,
+     "wk": 3.83,
+     "net": 19852,
+     "month": 3339,
+     "pf": 3.14,
+     "dd": 1092,
+     "win": 35.4
+    },
+    "2026 Jul-Dec": {
+     "trades": 81,
+     "wk": 3.24,
+     "net": 8971,
+     "month": 1560,
+     "pf": 2.2,
+     "dd": 1157,
+     "win": 32.1
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1398,
+     "month": 1330,
+     "pf": 1.99,
+     "dd": 1157,
+     "win": 28.6
+    }
+   },
+   "beats_8t": {
+    "2021-25": true,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": true
+   },
+   "vs_4t": {
+    "2021-25": {
+     "trades": 990,
+     "wk": 4.51,
+     "net": 8191,
+     "month": 162,
+     "pf": 1.06,
+     "dd": 13894,
+     "win": 19.9
+    },
+    "2026 Jan-Jun": {
+     "trades": 99,
+     "wk": 3.83,
+     "net": 19852,
+     "month": 3339,
+     "pf": 3.14,
+     "dd": 1092,
+     "win": 35.4
+    },
+    "2026 Jul-Dec": {
+     "trades": 81,
+     "wk": 3.24,
+     "net": 8971,
+     "month": 1560,
+     "pf": 2.2,
+     "dd": 1157,
+     "win": 32.1
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 14,
+     "wk": 3.06,
+     "net": 1398,
+     "month": 1330,
+     "pf": 1.99,
+     "dd": 1157,
+     "win": 28.6
+    }
+   },
+   "beats_4t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": true
+   },
+   "boot": {
+    "diff": 7297,
+    "p": 0.1385,
+    "lo": -4059,
+    "hi": 17854,
+    "sd": 6681
+   },
+   "skipped": {
+    "2021-25": {
+     "skipped": 119,
+     "worth_usd": -8945,
+     "winners": 12
+    },
+    "2026 Jan-Jun": {
+     "skipped": 11,
+     "worth_usd": 334,
+     "winners": 2
+    },
+    "2026 Jul-Dec": {
+     "skipped": 3,
+     "worth_usd": -218,
+     "winners": 1
+    },
+    "unseen Nov 21-Dec 22": {
+     "skipped": 0,
+     "worth_usd": 0,
+     "winners": 0
+    }
+   },
+   "holm": 0.6925,
+   "pass": false
+  },
+  "S8": {
+   "vs_8t": {
+    "2021-25": {
+     "trades": 903,
+     "wk": 4.12,
+     "net": 8430,
+     "month": 167,
+     "pf": 1.07,
+     "dd": 14149,
+     "win": 20.3
+    },
+    "2026 Jan-Jun": {
+     "trades": 90,
+     "wk": 3.48,
+     "net": 20774,
+     "month": 3494,
+     "pf": 3.75,
+     "dd": 1023,
+     "win": 38.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 77,
+     "wk": 3.08,
+     "net": 7314,
+     "month": 1272,
+     "pf": 1.99,
+     "dd": 1467,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 12,
+     "wk": 2.62,
+     "net": 1476,
+     "month": 1404,
+     "pf": 2.03,
+     "dd": 1174,
+     "win": 33.3
+    }
+   },
+   "beats_8t": {
+    "2021-25": true,
+    "2026 Jan-Jun": true,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": true
+   },
+   "vs_4t": {
+    "2021-25": {
+     "trades": 903,
+     "wk": 4.12,
+     "net": 8430,
+     "month": 167,
+     "pf": 1.07,
+     "dd": 14149,
+     "win": 20.3
+    },
+    "2026 Jan-Jun": {
+     "trades": 90,
+     "wk": 3.48,
+     "net": 20774,
+     "month": 3494,
+     "pf": 3.75,
+     "dd": 1023,
+     "win": 38.9
+    },
+    "2026 Jul-Dec": {
+     "trades": 77,
+     "wk": 3.08,
+     "net": 7314,
+     "month": 1272,
+     "pf": 1.99,
+     "dd": 1467,
+     "win": 32.5
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 12,
+     "wk": 2.62,
+     "net": 1476,
+     "month": 1404,
+     "pf": 2.03,
+     "dd": 1174,
+     "win": 33.3
+    }
+   },
+   "beats_4t": {
+    "2021-25": false,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": true
+   },
+   "boot": {
+    "diff": 6801,
+    "p": 0.2079,
+    "lo": -7512,
+    "hi": 20385,
+    "sd": 8449
+   },
+   "skipped": {
+    "2021-25": {
+     "skipped": 220,
+     "worth_usd": -21569,
+     "winners": 24
+    },
+    "2026 Jan-Jun": {
+     "skipped": 20,
+     "worth_usd": -1238,
+     "winners": 2
+    },
+    "2026 Jul-Dec": {
+     "skipped": 7,
+     "worth_usd": 1162,
+     "winners": 2
+    },
+    "unseen Nov 21-Dec 22": {
+     "skipped": 2,
+     "worth_usd": -10,
+     "winners": 0
+    }
+   },
+   "holm": 0.8316,
+   "pass": false
+  },
+  "S12": {
+   "vs_8t": {
+    "2021-25": {
+     "trades": 817,
+     "wk": 3.72,
+     "net": 16640,
+     "month": 330,
+     "pf": 1.15,
+     "dd": 8000,
+     "win": 21.7
+    },
+    "2026 Jan-Jun": {
+     "trades": 84,
+     "wk": 3.25,
+     "net": 20154,
+     "month": 3389,
+     "pf": 4.06,
+     "dd": 908,
+     "win": 39.3
+    },
+    "2026 Jul-Dec": {
+     "trades": 74,
+     "wk": 2.96,
+     "net": 4818,
+     "month": 838,
+     "pf": 1.65,
+     "dd": 1505,
+     "win": 28.4
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 11,
+     "wk": 2.41,
+     "net": 1639,
+     "month": 1559,
+     "pf": 2.36,
+     "dd": 1030,
+     "win": 36.4
+    }
+   },
+   "beats_8t": {
+    "2021-25": true,
+    "2026 Jan-Jun": true,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": true
+   },
+   "vs_4t": {
+    "2021-25": {
+     "trades": 817,
+     "wk": 3.72,
+     "net": 16640,
+     "month": 330,
+     "pf": 1.15,
+     "dd": 8000,
+     "win": 21.7
+    },
+    "2026 Jan-Jun": {
+     "trades": 84,
+     "wk": 3.25,
+     "net": 20154,
+     "month": 3389,
+     "pf": 4.06,
+     "dd": 908,
+     "win": 39.3
+    },
+    "2026 Jul-Dec": {
+     "trades": 74,
+     "wk": 2.96,
+     "net": 4818,
+     "month": 838,
+     "pf": 1.65,
+     "dd": 1505,
+     "win": 28.4
+    },
+    "unseen Nov 21-Dec 22": {
+     "trades": 11,
+     "wk": 2.41,
+     "net": 1639,
+     "month": 1559,
+     "pf": 2.36,
+     "dd": 1030,
+     "win": 36.4
+    }
+   },
+   "beats_4t": {
+    "2021-25": true,
+    "2026 Jan-Jun": false,
+    "2026 Jul-Dec": false,
+    "unseen Nov 21-Dec 22": true
+   },
+   "boot": {
+    "diff": 11895,
+    "p": 0.1123,
+    "lo": -4550,
+    "hi": 27682,
+    "sd": 9769
+   },
+   "skipped": {
+    "2021-25": {
+     "skipped": 322,
+     "worth_usd": -31343,
+     "winners": 33
+    },
+    "2026 Jan-Jun": {
+     "skipped": 29,
+     "worth_usd": -2202,
+     "winners": 3
+    },
+    "2026 Jul-Dec": {
+     "skipped": 10,
+     "worth_usd": 1382,
+     "winners": 4
+    },
+    "unseen Nov 21-Dec 22": {
+     "skipped": 3,
+     "worth_usd": -171,
+     "winners": 0
+    }
+   },
+   "holm": 0.6738,
+   "pass": false
+  }
+ }
+}

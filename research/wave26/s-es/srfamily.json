@@ -1,0 +1,63 @@
+{
+ "NQ": {
+  "rules": 1152,
+  "2021-22": {
+   "avg_net_r": -0.035,
+   "trades_a_rule": 88,
+   "rules_positive_pct": 42
+  },
+  "2023": {
+   "avg_net_r": -0.105,
+   "trades_a_rule": 72,
+   "rules_positive_pct": 24
+  },
+  "2024": {
+   "avg_net_r": 0.069,
+   "trades_a_rule": 73,
+   "rules_positive_pct": 74
+  },
+  "2025 to Apr 13": {
+   "avg_net_r": 0.006,
+   "trades_a_rule": 20,
+   "rules_positive_pct": 50
+  },
+  "2021-10..2025-04": {
+   "avg_net_r": -0.022,
+   "trades_a_rule": 254,
+   "rules_positive_pct": 39
+  },
+  "2025 Apr 14-Dec": {
+   "avg_net_r": 0.188,
+   "trades_a_rule": 44,
+   "rules_positive_pct": 89
+  },
+  "2026 Jan-Jun": {
+   "avg_net_r": 0.41,
+   "trades_a_rule": 24,
+   "rules_positive_pct": 87
+  },
+  "2026 Jul-Dec 23": {
+   "avg_net_r": 0.141,
+   "trades_a_rule": 18,
+   "rules_positive_pct": 68
+  }
+ },
+ "ES": {
+  "rules": 1152,
+  "2025 Apr 14-Dec": {
+   "avg_net_r": 0.122,
+   "trades_a_rule": 51,
+   "rules_positive_pct": 78
+  },
+  "2026 Jan-Jun": {
+   "avg_net_r": 0.117,
+   "trades_a_rule": 32,
+   "rules_positive_pct": 60
+  },
+  "2026 Jul-Dec 23": {
+   "avg_net_r": -0.233,
+   "trades_a_rule": 35,
+   "rules_positive_pct": 6
+  }
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "max_resim_gap_R": 0.0,
+ "draws": 1000,
+ "tests": {
+  "EMA": {
+   "2021-25": {
+    "n": 555,
+    "real_R": 20.3,
+    "opposite_side_R": -0.3,
+    "coin_side_mean_R": 9.9,
+    "p_side": 0.3946,
+    "coin_day_mean_R": -48.3,
+    "p_day": 0.0589
+   },
+   "2026 Jan-Jun": {
+    "n": 60,
+    "real_R": 39.5,
+    "opposite_side_R": -9.3,
+    "coin_side_mean_R": 14.5,
+    "p_side": 0.0509,
+    "coin_day_mean_R": -0.1,
+    "p_day": 0.011
+   },
+   "2026 Jul-Oct16": {
+    "n": 26,
+    "real_R": 17.5,
+    "opposite_side_R": -15.4,
+    "coin_side_mean_R": 1.0,
+    "p_side": 0.005,
+    "coin_day_mean_R": -5.0,
+    "p_day": 0.008
+   },
+   "UNSEEN": {
+    "n": 15,
+    "real_R": 12.4,
+    "opposite_side_R": -5.8,
+    "coin_side_mean_R": 3.5,
+    "p_side": 0.1199,
+    "coin_day_mean_R": -0.9,
+    "p_day": 0.046
+   },
+   "2026 Jul-Dec": {
+    "n": 41,
+    "real_R": 29.8,
+    "opposite_side_R": -21.2,
+    "coin_side_mean_R": 4.7,
+    "p_side": 0.009,
+    "coin_day_mean_R": -6.2,
+    "p_day": 0.003
+   },
+   "all": {
+    "n": 656,
+    "real_R": 89.6,
+    "opposite_side_R": -30.8,
+    "coin_side_mean_R": 30.2,
+    "p_side": 0.0789,
+    "coin_day_mean_R": -56.5,
+    "p_day": 0.001
+   }
+  },
+  "MD": {
+   "2021-25": {
+    "n": 344,
+    "real_R": 44.2,
+    "opposite_side_R": -24.4,
+    "coin_side_mean_R": 9.0,
+    "p_side": 0.1459,
+    "coin_day_mean_R": -9.7,
+    "p_day": 0.1089
+   },
+   "2026 Jan-Jun": {
+    "n": 29,
+    "real_R": 48.8,
+    "opposite_side_R": 6.2,
+    "coin_side_mean_R": 26.7,
+    "p_side": 0.0699,
+    "coin_day_mean_R": -0.3,
+    "p_day": 0.002
+   },
+   "2026 Jul-Oct16": {
+    "n": 15,
+    "real_R": 6.2,
+    "opposite_side_R": -7.9,
+    "coin_side_mean_R": -1.1,
+    "p_side": 0.0669,
+    "coin_day_mean_R": -1.4,
+    "p_day": 0.1908
+   },
+   "UNSEEN": {
+    "n": 12,
+    "real_R": 5.7,
+    "opposite_side_R": -6.6,
+    "coin_side_mean_R": -0.6,
+    "p_side": 0.2517,
+    "coin_day_mean_R": 0.7,
+    "p_day": 0.3147
+   },
+   "2026 Jul-Dec": {
+    "n": 27,
+    "real_R": 11.9,
+    "opposite_side_R": -14.5,
+    "coin_side_mean_R": -1.8,
+    "p_side": 0.0509,
+    "coin_day_mean_R": -0.6,
+    "p_day": 0.1698
+   },
+   "all": {
+    "n": 400,
+    "real_R": 104.9,
+    "opposite_side_R": -32.7,
+    "coin_side_mean_R": 36.6,
+    "p_side": 0.04,
+    "coin_day_mean_R": -6.4,
+    "p_day": 0.011
+   }
+  },
+  "SR": {
+   "2021-25": {
+    "n": 329,
+    "real_R": 22.8,
+    "opposite_side_R": -65.4,
+    "coin_side_mean_R": -20.9,
+    "p_side": 0.019,
+    "coin_day_mean_R": -15.3,
+    "p_day": 0.0659
+   },
+   "2026 Jan-Jun": {
+    "n": 29,
+    "real_R": 27.4,
+    "opposite_side_R": -8.9,
+    "coin_side_mean_R": 9.4,
+    "p_side": 0.001,
+    "coin_day_mean_R": -1.4,
+    "p_day": 0.001
+   },
+   "2026 Jul-Oct16": {
+    "n": 16,
+    "real_R": 6.8,
+    "opposite_side_R": -7.5,
+    "coin_side_mean_R": -0.4,
+    "p_side": 0.0589,
+    "coin_day_mean_R": -1.0,
+    "p_day": 0.0769
+   },
+   "UNSEEN": {
+    "n": 9,
+    "real_R": 2.8,
+    "opposite_side_R": -6.2,
+    "coin_side_mean_R": -1.6,
+    "p_side": 0.1359,
+    "coin_day_mean_R": 0.8,
+    "p_day": 0.2597
+   },
+   "2026 Jul-Dec": {
+    "n": 25,
+    "real_R": 9.6,
+    "opposite_side_R": -13.7,
+    "coin_side_mean_R": -2.2,
+    "p_side": 0.025,
+    "coin_day_mean_R": -0.1,
+    "p_day": 0.0839
+   },
+   "all": {
+    "n": 383,
+    "real_R": 59.7,
+    "opposite_side_R": -88.0,
+    "coin_side_mean_R": -13.8,
+    "p_side": 0.001,
+    "coin_day_mean_R": -16.6,
+    "p_day": 0.001
+   }
+  },
+  "BOOK": {
+   "2021-25": {
+    "n": 1072,
+    "real_R": 80.7,
+    "opposite_side_R": -112.9,
+    "coin_side_mean_R": -13.5,
+    "p_side": 0.033,
+    "coin_day_mean_R": -65.4,
+    "p_day": 0.013
+   },
+   "2026 Jan-Jun": {
+    "n": 107,
+    "real_R": 100.1,
+    "opposite_side_R": -7.2,
+    "coin_side_mean_R": 45.3,
+    "p_side": 0.005,
+    "coin_day_mean_R": -2.5,
+    "p_day": 0.001
+   },
+   "2026 Jul-Oct16": {
+    "n": 50,
+    "real_R": 27.0,
+    "opposite_side_R": -31.5,
+    "coin_side_mean_R": -2.3,
+    "p_side": 0.001,
+    "coin_day_mean_R": -5.9,
+    "p_day": 0.012
+   },
+   "UNSEEN": {
+    "n": 32,
+    "real_R": 25.0,
+    "opposite_side_R": -19.6,
+    "coin_side_mean_R": 3.4,
+    "p_side": 0.02,
+    "coin_day_mean_R": 1.0,
+    "p_day": 0.035
+   },
+   "2026 Jul-Dec": {
+    "n": 82,
+    "real_R": 52.0,
+    "opposite_side_R": -51.1,
+    "coin_side_mean_R": 0.5,
+    "p_side": 0.001,
+    "coin_day_mean_R": -6.0,
+    "p_day": 0.001
+   },
+   "all": {
+    "n": 1261,
+    "real_R": 232.7,
+    "opposite_side_R": -171.1,
+    "coin_side_mean_R": 28.6,
+    "p_side": 0.002,
+    "coin_day_mean_R": -72.4,
+    "p_day": 0.001
+   }
+  }
+ }
+}

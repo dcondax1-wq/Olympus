@@ -396,10 +396,18 @@ def corr_with_current(dly: pd.Series):
 
 
 # ============================================================================================ placebo / deflation
-def placebo(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col="usd", sim_kw=None, metric="net"):
+def _other_day(rng, k, days="after"):
+    """How many calendar days to move k trades: 1 to 20 LATER. The days before a signal hold the move that made it, so they are no fair
+    coin: breakouts faced too hard a test, some fades too easy a one (research/wave26/s-book, 2026-12-26). "both" = the old test, only
+    to reproduce p values published before that day."""
+    d = rng.integers(1, 21, k)
+    return d if days == "after" else d * rng.choice([-1, 1], k)
+
+
+def placebo(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col="usd", sim_kw=None, metric="net", days="after"):
     """Null tests on the SAME simulator. Stops/targets become distances from the original entry bar open.
     mode "direction": same times, random side.  mode "time": same side/distances, entry moved to the SAME time of day on a
-    random other day within +-20 calendar days (tests the day/setup selection, keeps intraday seasonality).  Returns dict(actual, p, null mean/p95).
+    random day 1 to 20 calendar days LATER (tests the day/setup selection, keeps intraday seasonality).  Returns dict(actual, p, null mean/p95).
     p = (1 + #null >= actual) / (n + 1)."""
     sim_kw = sim_kw or {}
     rng = np.random.default_rng(seed)
@@ -431,11 +439,11 @@ def placebo(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col="u
         if mode == "direction":
             p["side"] = rng.choice([-1, 1], len(p))
         else:
-            # same time of day, a random other day within +-20 calendar days (retry until the bar is within 10 min)
+            # same time of day, a random day 1 to 20 days later (retry until the bar is within 10 min)
             j = ii.copy()
             todo = np.ones(len(p), bool)
             for _try in range(12):
-                k = rng.integers(1, 21, todo.sum()) * rng.choice([-1, 1], todo.sum())
+                k = _other_day(rng, int(todo.sum()), days)
                 cand = np.clip(np.searchsorted(T, times[todo] + k * 86400), 0, len(T) - 2)
                 ok = (np.abs(T[cand] - (times[todo] + k * 86400)) <= 600) & (rth[cand] == rth[ii[todo]])
                 idx = np.flatnonzero(todo)
@@ -713,7 +721,7 @@ def simulate_1m(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS
     return _simulate_on(A, 60, s, sym, slip_ticks, comm, eod_mod, one_at_a_time, limit_minutes)
 
 
-def placebo_1m(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col="usd", sim_kw=None):
+def placebo_1m(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col="usd", sim_kw=None, days="after"):
     """placebo() (same nulls, same p) on the 1-minute simulator; net $ metric."""
     sim_kw = sim_kw or {}
     rng = np.random.default_rng(seed)
@@ -744,7 +752,7 @@ def placebo_1m(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col
             for _try in range(12):
                 if not todo.any():
                     break
-                k = rng.integers(1, 21, todo.sum()) * rng.choice([-1, 1], todo.sum())
+                k = _other_day(rng, int(todo.sum()), days)
                 cand = np.clip(np.searchsorted(T, times[todo] + k * 86400), 0, len(T) - 2)
                 ok = (np.abs(T[cand] - (times[todo] + k * 86400)) <= 120) & (rth[cand] == rth[ii[todo]])
                 idx = np.flatnonzero(todo)

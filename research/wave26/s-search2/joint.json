@@ -1,0 +1,53 @@
+{
+ "rules": 422280,
+ "ranked": 226008,
+ "search_days": 872,
+ "best_t": 3.77,
+ "positive_share": 0.389,
+ "median_usd_month": -36,
+ "joint": [
+  {
+   "block": 5,
+   "draws": 2000,
+   "rules": 226008,
+   "days": 872,
+   "best_mean_usd_month": 2461,
+   "rc_p": 0.6767,
+   "best_t": 3.71,
+   "spa_p": 0.9815,
+   "spa_lower_p": 0.9365,
+   "spa_bar_t": 5.44,
+   "rw_bar_t": 5.48,
+   "rw_count": 0
+  },
+  {
+   "block": 10,
+   "draws": 1000,
+   "rules": 226008,
+   "days": 872,
+   "best_mean_usd_month": 2461,
+   "rc_p": 0.6813,
+   "best_t": 3.84,
+   "spa_p": 0.8941,
+   "spa_lower_p": 0.7912,
+   "spa_bar_t": 5.37,
+   "rw_bar_t": 5.38,
+   "rw_count": 0
+  },
+  {
+   "block": 20,
+   "draws": 1000,
+   "rules": 226008,
+   "days": 872,
+   "best_mean_usd_month": 2461,
+   "rc_p": 0.6294,
+   "best_t": 4.24,
+   "spa_p": 0.4416,
+   "spa_lower_p": 0.3347,
+   "spa_bar_t": 5.26,
+   "rw_bar_t": 5.29,
+   "rw_count": 0
+  }
+ ],
+ "median_rule_for_80pct_power_usd_month": 731
+}

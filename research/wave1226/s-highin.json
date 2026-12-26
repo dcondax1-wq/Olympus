@@ -1,0 +1,97 @@
+{
+ "lane": "s-highin",
+ "done": true,
+ "summary": "By 11:00 the day's high or low is already in on 86% of days, but random prices do the same, and none of 9 ATLAS exits built on it passed, so nothing changes.",
+ "items": [
+  {
+   "t": "By 11:00 the day's high or low is already in on 86% of days; by 10:00 62%, by noon 94% (1,290 days since 2021)",
+   "k": "result",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "Distance from the high tells far more than the clock: 0.25 to 0.5 of a normal further move away, the high was beaten about 3 times in 4",
+   "k": "result",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "The odds hold on months they never saw: said 85%, happened 86%",
+   "k": "result",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "It is arithmetic, not an edge: 0 of 89 clock and distance cells differ from coin-flip prices",
+   "k": "found",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "Range so far against normal: helps in two of three check periods, not proven",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "Trend or balance day: adds next to nothing to these odds",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS out when the odds are 80% that the day's high is in: -1,486 / -1,592 / -204 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS out when the odds are 90% that the day's high is in: -170 / -893 / -528 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS out when the odds are 95% that the day's high is in: +726 / +836 / -376 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS out if at +1R or more when the odds are 80% that the day's high is in: -748 / -992 / +14 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS out if at +1R or more when the odds are 90% that the day's high is in: -1,480 / -1,224 / +76 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS out if at +1R or more when the odds are 95% that the day's high is in: +1,067 / +214 / +58 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS goal pulled in to that high when the odds are 80% that the day's high is in: -804 / -412 / +0 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS goal pulled in to that high when the odds are 90% that the day's high is in: -415 / -412 / +0 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "ATLAS goal pulled in to that high when the odds are 95% that the day's high is in: -72 / +0 / +0 $ against today (2021-25 / Jan-Jun / Jul-Oct 2026). No",
+   "k": "test",
+   "p": "research/wave26/s-highin/REPORT.md"
+  },
+  {
+   "t": "Small derived file with the odds, ready for the chart",
+   "k": "new",
+   "p": "tools/web_public/nq/highin.json"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md (s-cap, new line at the top of the list): - 2026-12-26 WAVE 1226 s-highin, ATLAS exits from the odds that the day's high / low is already in (`research/wave26/s-highin/`, PREREG 62b9a10f, 9 variants, quarterly refit on earlier days, $250 a trade, costs in; book net vs today 2021-25 / Jan-Jun / Jul-Oct16): out at 80 / 90 / 95% -1,486 / -1,592 / -204; -170 / -893 / -528; +726 / +836 / -376; only from +1R -748 / -992 / +14; -1,480 / -1,224 / +76; +1,067 / +214 / +58 (closest, 20 trades, family p 0.284); goal pulled in to the high -804 / -412 / +0; -415 / -412 / +0; -72 / +0 / +0. 0 pass. The odds are calibrated but equal to coin-flip prices (0 of 89 cells differ).",
+  "nightly (optional, after new NQ bars): python -X utf8 research/wave26/s-highin/highin.py facts && python -X utf8 research/wave26/s-highin/highin.py table",
+  "chart (c-desk / c-next, optional): nq/highin.json = odds that the high or low so far holds, by half hour and distance; show it with the words in its `honest` field"
+ ],
+ "left": [
+  "No screen shows the odds yet: the file is ready for the chart lanes",
+  "ES only starts in April 2025 and moves with NQ, so it is a weak second check",
+  "Gaps of a few points per cell cannot be ruled out"
+ ]
+}
