@@ -162,6 +162,12 @@ def test_cases():
           and R.CLICK["autostart"] not in [unk["next"]] + unk["then"] and R.CLICK["update"] not in [unk["next"]] + unk["then"], unk)
     check("g. BOTS_BACK is named by its real place (tools\\bat, or TRADE_HOME M -> 7), not 'on the desktop'",
           "on the desktop" not in R.CLICK["pc"] + R.CLICK["bot"] and "tools\\bat\\BOTS_BACK.bat" in R.CLICK["bot"])
+    x = copy.deepcopy(a)
+    x["pw"] = [[NOW - 3600, "x"], [NOW - 40000, "x"], [NOW - 90000, "b"], [NOW - 400000, "x"], "junk", [None, "x"]]
+    px, p1 = R.check(x, NOW, off_days=(), hide=("hiddenbot",), code={}), R.check({**x, "pw": [[NOW - 3600, "x"], [NOW - 50, "s7"]]}, NOW, off_days=(), hide=("hiddenbot",), code={})
+    check("h. two unclean PC restarts in 3 days are said, never an issue or a click; one, a sleep or an old one is not",
+          "2 times in 3 days" in px["power"] and px["power"] in R.render(px) and px["issues"] == p1["issues"] and px["next"] == p1["next"] and p1["power"] == "", (px, p1))
+    check("h. a silent PC still shows it", "2 times" in R.check({**x, "t": NOW - 30000}, NOW, off_days=(), hide=("hiddenbot",), code={})["power"])
     ci = R.code_info("zzz-not-a-sha")
     check("g. code_info: a junk sha = {} (unknown), never raises", ci == {}, ci)
 

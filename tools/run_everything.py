@@ -127,6 +127,17 @@ def _act(c: dict, now: int):
     return c.get("act")
 
 
+def power_line(post, now: int) -> str:
+    """The PC's own Windows log (report "pw", 'x' = came back without a clean shutdown): two or more in 3 days = the bot can die in the
+    middle of a trade or before the keep-alive. Information only: no click fixes it, so it never blocks ALL GREEN. "" = nothing to say."""
+    ts = sorted({int(r[0]) for r in _l(_d(post).get("pw")) if isinstance(r, (list, tuple)) and len(r) == 2
+                 and isinstance(r[0], (int, float)) and not isinstance(r[0], bool) and str(r[1])[:1] == "x" and 0 <= now - r[0] <= 3 * 86400})
+    if len(ts) < 2:
+        return ""
+    return (f"PC POWER: it came back {len(ts)} times in 3 days without a clean shutdown (last {_hm(ts[-1])}): a held power button, a wall "
+            "switch, a power cut or a crash. If the bot is on when it happens, it stops")
+
+
 def check(post, now=None, off_days=None, hide=None, code=None) -> dict:
     """Pure: the newest PC post (None = nothing heard in the feed window) -> {"pc", "data", "accounts": [...], "autostart",
     "issues": [...], "next": the one click (or ""), "then": [later clicks], "green": bool}. Never raises.
@@ -145,7 +156,8 @@ def _check(post, now, off_days, hide, code=None) -> dict:
     off_days = list(off_days) if off_days is not None else _off_days()
     today = dt.datetime.fromtimestamp(now, ET).date().isoformat()
     L = _d(post)
-    out = {"pc": "", "data": "", "accounts": [], "autostart": None, "issues": [], "next": "", "then": [], "green": False}
+    out = {"pc": "", "data": "", "accounts": [], "autostart": None, "issues": [], "next": "", "then": [], "green": False,
+           "power": power_line(L, now)}
     clicks = []
 
     def need(key, why):
@@ -289,6 +301,8 @@ def render(r: dict) -> str:
                          + (f" · {a['clock']}" if a["clock"] else ""))
     if r.get("autostart") is not None:
         lines.append("Connect on startup: " + ("on" if r["autostart"] else "OFF"))
+    if r.get("power"):
+        lines.append(r["power"])
     if r.get("green"):
         lines.append("ALL GREEN: nothing to click.")
     else:
