@@ -36,7 +36,7 @@ t('the checks stop what must not go out', () => {
   w[0].subject = 'Re: your visit'; w[1].hour = 21; has(full('barber'), 'welcome', w, /pretends/); has(full('barber'), 'welcome', w, /8 in the morning/);
   has(full('barber', { offer: { on: 1, t: '$5 off' } }), 'welcome', w, /end date/); has(full('barber', { offer: { on: 1, t: '$5 off', ends: '2026-12-01' } }), 'welcome', w, /has ended/); 
   const of = full('barber', { offer: { on: 1, t: '$5 off', ends: '2027-02-01' } }), th = M.flowsOf('barber').thanks.find((m) => m.kind === 'email');   // never an offer next to a review request
-  assert.ok(M.renderEmail(M.flowsOf('barber').winter[0], of).includes('$5 off')); assert.ok(!M.renderEmail(th, of).includes('$5 off') && !M.renderPlain(th, of).includes('$5 off'));
+  assert.ok(M.renderEmail(M.flowsOf('barber').winter[0], of).includes('$5 off')); assert.ok(!M.renderEmail({ ...M.flowsOf('barber').winter[0], nooffer: true }, of).includes('$5 off')); assert.ok(!M.renderEmail(th, of).includes('$5 off') && !M.renderPlain(th, of).includes('$5 off'));
 });
 t('typed text cannot break out of an email', () => {
   const m = M.clone(M.flowsOf('cafe').welcome[0]); m.blocks.push({ type: 'btn', t: '<img src=x onerror=1>', to: 'url', url: 'javascript:alert(1)' });

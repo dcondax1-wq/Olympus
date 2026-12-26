@@ -79,7 +79,7 @@ export const inkOn = (h) => (contrast(h, '#FFFFFF') >= 4.5 ? '#FFFFFF' : contras
 export function readable(h, on = '#FFFFFF') { let c = rgb(h), hex = h; for (let i = 0; i < 24 && contrast(hex, on) < 4.5; i++) { c = c.map((v) => Math.round(v * 0.9)); hex = '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); } return hex; }
 
 /* an offer never sits next to a review request: paying for reviews is not allowed */
-const offerOn = (shop, msg) => !!(shop.offer && shop.offer.on && shop.offer.t && !(msg.blocks || []).some((b) => b.to === 'rev'));
+const offerOn = (shop, msg) => !!(shop.offer && shop.offer.on && shop.offer.t && !msg.nooffer && !(msg.blocks || []).some((b) => b.to === 'rev'));
 
 /* ---------- the email ---------- */
 const FONT = "'Avenir Next',Avenir,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -309,7 +309,7 @@ export function proofHtml(plan, shop, o = {}) {
   const S = fill(shop), K = LOOKS[shop.trade], acc = readable(shop.color || K.accent);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(S.name)}: campaigns to approve</title><style>
 body{margin:0;background:#fff;color:#1b1d22;font:16px/1.55 'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif}main{max-width:760px;margin:0 auto;padding:32px 20px 64px}h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:24px;letter-spacing:-.01em;margin:56px 0 4px;color:${acc}}h3{font-size:16px;margin:32px 0 8px}p{margin:0 0 8px}.m{color:#565b66}
-.f{width:100%;border:1px solid #d9dce3;border-radius:8px;display:block}.t{background:#eceef2;border-radius:18px;padding:12px 16px;max-width:380px}.ok{margin-top:48px;border-top:2px solid #1b1d22;padding-top:16px}.ok p{margin:0 0 28px}@media print{h2{break-before:page}h3,.t{break-inside:avoid}.f{break-inside:avoid}}</style></head><body><main>
+.f{width:100%;border:1px solid #d9dce3;border-radius:8px;display:block}.t{background:#eceef2;border-radius:18px;padding:12px 16px;max-width:380px}.ok{margin-top:48px;border-top:2px solid #1b1d22;padding-top:16px}.ok p{margin:0 0 28px}@media print{main{padding:0}h2{margin-top:0}h2~h2{break-before:page}h2,h3,h3+p{break-after:avoid}.t,.ok{break-inside:avoid}.f{break-inside:avoid;width:700px;zoom:.62}}</style></head><body><main>
 <h1>${esc(S.name)}: your campaigns</h1><p class="m">${o.sample ? 'Sample. Some details are placeholders. ' : ''}Drafts. Nothing has been sent. Read each one, then approve or change it at the end.</p>
 ${plan.map((p) => `<h2>${esc(p.name)}</h2><p class="m">For: ${esc(p.who)}. ${esc(p.stop)}.</p>${p.msgs.map((m, i) => `<h3>${i + 1}. ${m.kind === 'email' ? 'Email' : 'Text'}, ${when(m, p.id).toLowerCase()}</h3>` + (m.kind === 'email' ? `<p><strong>${esc(sub(m.subject, shop, PREVIEW_FIRST))}</strong><br><span class="m">${esc(sub(m.pre, shop, PREVIEW_FIRST))}</span></p>${o.frame ? o.frame(p, m, i) : ''}` : `<p class="t">${esc(textOut(m, shop, { first: PREVIEW_FIRST }))}</p>`)).join('')}`).join('')}
 <div class="ok"><p><strong>Approve</strong></p><p>I have read these messages. They are true for my business, and they may be sent to people who agreed to hear from us.</p><p>Name ______________________________ &nbsp; Date ________________</p><p>Changes _______________________________________________________</p></div></main></body></html>`;
