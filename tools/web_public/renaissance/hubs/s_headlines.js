@@ -35,7 +35,7 @@ const hub = {
   },
   text({ j, by, next }) {
     const top = j.kinds[0], stat = (k) => { put('s1', pts(k) + ' points'); put('s2', times(k.hi) + ' normal'); put('s3', times(k.after) + ' normal'); }, all = () => { put('big', times(top.loud)); put('bigK', 'normal, on ' + top.name + ' day'); stat(top); };
-    all(); put('src', j.source); put('method', j.method); put('asof', H.md(j.data_day) + ', ' + j.data_day.slice(0, 4));
+    all(); put('src', j.source); put('method', j.method); put('asof', H.md(j.data_day) + ', ' + j.data_day.slice(0, 4)); put('where', 'Releases to ' + H.md(j.data_day));
     const about = (k) => {
       const v = j.events.filter((e) => e.k === k.id), up = v.filter((e) => e.p5 > 0).length, a = next.find((x) => x.k === k.id);
       return k.what + '. ' + (a ? 'Next: ' + wd(a.d) + ' ' + H.md(a.d) + ' at ' + clock(a.t) + '. ' : '') + 'The last ' + k.near_n + ' went ' + k.near[0] + ' to ' + k.near[1] + ' points high to low in 5 minutes, the middle ' + pts(k) + '. ' + 'NQ was higher after 5 minutes ' + up + ' of ' + v.length + ' times.';

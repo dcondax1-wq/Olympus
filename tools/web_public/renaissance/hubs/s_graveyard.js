@@ -37,7 +37,7 @@ const hub = {
   async data() { const d = await json('../../nq/hubs/graveyard.json'); if (!d.ideas || !d.ideas.length) throw new Error('no ideas in graveyard.json'); return d; },
   one: (d) => d.one,
   text(d) {
-    put('big', H.int(d.n)); put('asof', day(d.asof));
+    put('big', H.int(d.n)); put('asof', day(d.asof)); put('where', 'Tested to ' + H.md(d.asof));
     const c = d.causes.map((x) => x[2]), book = d.ideas.filter((r) => r[4] > 1).length;
     put('mean', 'Easy edges are gone. In the biggest round, ' + d.round[0] + ' known strategies from books and papers, in ' + H.int(d.round[1]) + ' versions, took the same exam: ' + (d.round[2] || 'none') + ' passed. '
       + c[1] + ' ideas lost once costs were in and ' + c[2] + ' worked in one stretch only, so a good half year proves little. And ' + c[0] + ' changes to our own rules did not improve them: leaving them alone has been the better choice.');

@@ -57,7 +57,7 @@ body.is-riding :is(.hub-where, .hub-hint, .fk-lab) { visibility: hidden; }
 body.fk.is-riding .hub-card, body.fk.is-riding .hub-back { background: var(--fk-solid); }
 /* no data file yet: the name, the reason and the way back, no dead buttons */
 body.dh-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.dh-nodata .hub-big { display: none !important; }
-body.hub-nogl.fk .hub-fallback { padding-top: 72px; font: 500 14px/20px "Inter", system-ui, sans-serif; }
+body.hub-nogl.fk:not(.hub-nodata) .hub-fallback { padding-top: 72px; font: 500 14px/20px "Inter", system-ui, sans-serif; }
 body.hub-nogl.fk .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
 body.dh-nodata .hub-still { opacity: .35; }
 @media (min-width: 900px) { body:is(.hub-heartbeat, .hub-daydna) .fk-lab { right: 96px; } .dh-ride { right: 192px; } }      /* the JARVIS button has the corner */

@@ -3,7 +3,7 @@
   cams     one value a month since January 2021:
            jobs      payrolls added, average of 3 months (thousands); unemployment rate (%)                     BLS
            prices    all prices and prices without food and energy, % against a year earlier                    BLS
-           growth    what people buy after inflation, % on a year (BEA); factory output, % on a year (Federal Reserve G.17);
+           growth    what people buy after inflation, % on a year (BEA); industrial output, % on a year (Federal Reserve G.17);
                      the whole economy, % a year against the quarter before (BEA, the quarter's figure on its 3 months)
            fed       the middle of the Fed's target range at the end of the month                                Federal Reserve
            All are today's official figures: jobs, spending, output and growth get revised, so an old month can differ from its first print.
@@ -33,7 +33,7 @@ OUT = os.path.join(M.HUBS, "economy.json")
 START = "2021-01"
 #       id        group     name                          unit  dead band for "flat"
 CAMS = [("jobs", "jobs", "Jobs added", "k", 20), ("unemp", "jobs", "Unemployment", "%", 0.07), ("cpi", "prices", "Inflation", "%", 0.15), ("core", "prices", "Core inflation", "%", 0.15),
-        ("spend", "growth", "Spending", "%", 0.2), ("fact", "growth", "Factory output", "%", 0.3), ("gdp", "growth", "Whole economy", "%", 0.3), ("rate", "fed", "Fed rate", "%", 0.05)]
+        ("spend", "growth", "Spending", "%", 0.2), ("fact", "growth", "Industrial output", "%", 0.3), ("gdp", "growth", "Whole economy", "%", 0.3), ("rate", "fed", "Fed rate", "%", 0.05)]
 
 
 def months(a: str, b: str) -> list:
@@ -164,7 +164,7 @@ def main(argv=None) -> int:
     add = round(bls["pay"][max(bls["pay"])] - bls["pay"][M.prev_month(max(bls["pay"]))])
     days = M.release_days()
     out = {"id": "economy", "built": now.strftime("%Y-%m-%dT%H:%M:%SZ") if not a.offline else old.get("built"), "asof": ms[-1], "months": ms,
-           "src": "Jobs and prices: BLS. Spending and the whole economy: BEA. Factory output and the target rate: Federal Reserve. NQ futures daily bars",
+           "src": "Jobs and prices: BLS. Spending and the whole economy: BEA. Industrial output and the target rate: Federal Reserve. NQ futures daily bars",
            "headline": headline(by, add, max(bls["pay"])), "cams": cs, "last_jobs": add, "next": sorted([[d, k] for k in days for d in days[k] if d >= today])[:4], "study": study(bls, avg3), "raw": raw}
     print(out["headline"], "|", M.save(OUT, out), "bytes")
     return 0
