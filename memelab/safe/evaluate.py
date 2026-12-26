@@ -17,11 +17,13 @@ import zoneinfo
 
 from memelab import loader
 from memelab.safe import facts as F
+from memelab.safe import learn as L
 from memelab.safe import score as S
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "research", "memelab", "safe.json")
 DIED = ("dead", "down90")
+CUT = 1798324920                    # 2026-12-26 17:42 New York: older coins teach, newer coins check (README.md, side test 2)
 PASS = {"gap": 0.10, "p": 0.05, "n": 30}
 
 
@@ -107,7 +109,7 @@ def load(run):
         ls = [{"id": pid, "t": x["t"], "found": x["found"], "price": x.get("price"), "liq": x.get("liq")} for x in sorted(looks[key], key=lambda x: x["t"])]
         rug = d["raw"].get("rugcheck") or {}
         rows.append({"chain": d["chain"], "token": d["token"], "facts": f, "score": s["score"], "points": s["points"], "flagged": s["flagged"], "level": s["level"], "ids": [x["id"] for x in s["reasons"]],
-                     "unchecked": len(s["unchecked"]), "maker": rug.get("creator") or next(iter(((d["raw"].get("goplus") or {}).get("result") or {}).values()), {}).get("creator_address"), "rugcheck": rug.get("score_normalised"), "liq": look.get("liq"), "looks": ls, "t": look["t"]})
+                     "unchecked": len(s["unchecked"]), "buys": look.get("buys_h1"), "sells": look.get("sells_h1"), "maker": rug.get("creator") or next(iter(((d["raw"].get("goplus") or {}).get("result") or {}).values()), {}).get("creator_address"), "rugcheck": rug.get("score_normalised"), "liq": look.get("liq"), "looks": ls, "t": look["t"]})
     return rows, seen, looks
 
 
@@ -149,6 +151,22 @@ def horizon(rows, after, now):
     return out
 
 
+def second(rows, cut=CUT):
+    known = judge([r for r in rows], 1800)[0]
+    vec = lambda r: L.row(dict(r["facts"], points=r["points"], buys=r["buys"], sells=r["sells"]), r["chain"])
+    old, new = [r for r in known if r["t"] < cut], [r for r in known if r["t"] >= cut]
+    out = {"cut": cut, "learned_on": side(old), "checked_on": side(new), "auc_model": None, "auc_score": None, "auc_pool_money": None, "passed": False, "weights": []}
+    if min(sum(r["died"] for r in g) for g in (old, new)) < 5 or min(sum(not r["died"] for r in g) for g in (old, new)) < 5:
+        return out
+    m = L.fit([vec(r) for r in old], [float(r["died"]) for r in old])
+    out["auc_model"], out["auc_learned_on"] = auc([(L.danger(m, vec(r)), r["died"]) for r in new]), auc([(L.danger(m, vec(r)), r["died"]) for r in old])
+    out["auc_score"], out["auc_pool_money"] = auc([(r["score"], r["died"]) for r in new]), auc([(-(r["liq"] or 0), r["died"]) for r in new])
+    out["weights"] = sorted(([c, round(w, 2)] for c, w in zip(L.COLS, m["w"])), key=lambda x: -abs(x[1]))
+    k = out["checked_on"]
+    out["passed"] = out["auc_model"] >= 0.65 and min(k["died"], k["n"] - k["died"]) >= 30
+    return out
+
+
 def ny(t):
     return datetime.datetime.fromtimestamp(t, zoneinfo.ZoneInfo("America/New_York")).strftime("%H:%M")
 
@@ -182,13 +200,21 @@ def report(run, now):
     empty = collections.Counter(c for (c, _), x in first.items() if x["found"] and x["liq"] is not None and x["liq"] < loader.DEAD_LIQ)
     met = collections.Counter(c for (c, _) in first)
     sol = [x["t"] for (c, _), x in first.items() if c == "solana"]
+    gone = [x for (c, _), x in first.items() if c == "solana" and x["found"] and x["liq"] is not None and x["liq"] < loader.DEAD_LIQ]
+    busy = [x for (c, _), x in first.items() if c == "solana" and x["found"] and x["liq"] is not None and (x.get("buys_h1") or 0) >= 10]
+    sym = [F.clean(x["symbol"]) for x in seen if x.get("symbol")]
+    twice = collections.Counter(sym)
     main = horizon(rows, 3600, now)
     return {
         "made_at": int(now), "kind": "recorded and tested, paper only", "rules_version": S.rules()["version"], "flag_at": S.rules()["flag_at"], "pass_mark": PASS, "verdict": words(main), "passed": main["passed"],
         "sample": {"from": min((r["t"] for r in rows), default=None), "to": max((r["t"] for r in rows), default=None),
                    "text": "Brand-new coins met on Dec 26, 2026 from %s New York: Solana from RugCheck's newest list, BNB chain, Ethereum and Base from new pairs on PancakeSwap and Uniswap. Not all coins, one evening only."
                            % (ny(min(r["t"] for r in rows)) if rows else "?"),
-                   "met": len(seen), "with_a_pool": dict(met), "already_empty_at_first_look": dict(empty), "in_the_test": dict(collections.Counter(r["chain"] for r in rows)), "solana_first_look_min": 4 if sol else None},
+                   "met": len(seen), "with_a_pool": dict(met), "already_empty_at_first_look": dict(empty), "in_the_test": dict(collections.Counter(r["chain"] for r in rows)), 
+                   "solana_first_looks": len(sol), "solana_empty": len(gone), "solana_with_10_buys": len(busy), "solana_with_10_buys_empty": sum(x["liq"] < loader.DEAD_LIQ for x in busy)},
+        "names": {"solana_coins": len(sym), "famous_name": sum(s.translate(F.LOOKS) in F.FAMOUS for s in sym), "name_used_twice": sum(twice[s] > 1 for s in sym), "most_copied": twice.most_common(1)[0][1] if twice else 0,
+                  "fake_letters": sum(F.fake_letters(x["symbol"]) for x in seen if x.get("symbol"))},
+        "second_test": second(rows),
         "hour": main, "half_hour": horizon(rows, 1800, now),
         "levels": dict(collections.Counter(r["level"] for r in rows)),
     }, rows

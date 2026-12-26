@@ -30,3 +30,8 @@ against two plain rivals, "less money in the pool = worse" and RugCheck's own sc
 ## Files
 `rules.json` all numbers and words. `score.py` = `score.js` the same sums. `facts.py` = `facts.js` reads the public answers. `facts.js` also has `checkCoin(address, rules)`: a live check from the
 phone (DexScreener, RugCheck, GoPlus, honeypot.is all allow it; no key, it only reads). `collect.py` meets coins, `evaluate.py` does the test, `cases.json` real answers for the tests.
+
+## Side test 2, written 17:30 (before any 30-minute look was opened)
+Question: does the first look hold any warning at all, whatever weights one picks? One small model (`learn.py`, 11 plain facts), learned on the coins met before 17:42 New York with what became of them
+30 minutes later, checked ONCE on the coins met from 17:42 on. Reported: how well it ranks the newer coins (AUC; 0.5 = coin toss) next to the danger score and next to "less money in the pool" on
+the same coins. It passes only if its AUC on the newer coins is 0.65 or more, with at least 30 dead and 30 alive there. Whatever comes out, the page keeps version 1: a new version needs its own new test.
