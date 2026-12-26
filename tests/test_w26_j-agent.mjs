@@ -1,0 +1,34 @@
+// JARVIS "think" (tools/web_public/jarvis/think.js): big questions answered in steps, without a key.
+//   node tests/test_w26_j-agent.mjs        (from the repo root, no network, under a minute)
+// Asks the whole assistant (chain included) and checks: which job answers, that it picks one thing and says why, that every step was shown,
+// that each number stands in the files, and that no answer tells him to arm, trade or size.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'web_public'), J = (p) => JSON.parse(fs.readFileSync(path.join(WEB, p), 'utf8'));
+const W = await import('./jarvis_world.mjs');
+let pass = 0, fail = 0; const ok = (c, n, d) => { if (c) pass++; else { fail++; console.log('FAIL ' + n + (d === undefined ? '' : '  -> ' + String(d).slice(0, 400))); } };
+const fresh = async () => (await W.newJarvis({})).J, all = [], say = async (j, q) => { const r = await j.ask(q); all.push([q, r]); return r; };
+const JOB = { t_next: ['what should I do next and why', 'what should i do first', 'i have an hour, what should i do', 'what should i work on for the agency'],
+  t_accts: ['compare my accounts', 'which account should I focus on'], t_research: ['research why LIT is losing', 'research ATLAS', 'research why atlas is winning', 'research vwap', 'research opening range breakout', 'dig into kalshi', 'research gamma'],
+  t_goal: ['how do i get to 10k a month', 'help me make more money'], t_worth: ['is trading worth it', 'should i quit trading'], t_path: ['what would it take to pass the 50k'], t_week: ['why did we lose this week', 'why was last week so bad'],
+  t_multi: ['check my accounts, the news and the agency and tell me what matters'] };
+const by = {};
+for (const [job, qs] of Object.entries(JOB)) for (const q of qs) { const r = await say(await fresh(), q); by[q] = r; ok(r.intent === job || (job === 't_accts' && r.intent === 'r_compare'), `${q}: ${job}`, r.intent + ' ' + r.text); ok(r.steps.length >= 2 && r.from, `${q}: shows its steps and its sources`, r.steps.join('|')); ok(/\d/.test(r.text), `${q}: has a number`); }
+const n = by['what should I do next and why'].text;
+ok(/^Do this next: /.test(n) && /\nWhy: /.test(n), 'NEXT: one choice, then the reason', n); ok(n.split('\n').length <= 5, 'NEXT: five lines at most');
+ok(/^\S.* matters most/.test(by['compare my accounts'].text), 'ACCOUNTS: starts with the conclusion', by['compare my accounts'].text);
+const T = J('trading/trades.json').trades.filter((x) => x.src === 'live' && x.bot === 'ATLAS'), sum = Math.round(T.reduce((a, x) => a + x.usd, 0));
+ok(by['research ATLAS'].text.includes(Math.abs(sum).toLocaleString('en-US')), 'ATLAS: the $ is the sum of its live fills in trades.json', sum);
+const wk = J('nq/week_review.json').weeks[0]; ok(by['why did we lose this week'].text.includes(Math.abs(Math.round(wk.totals.usd)).toLocaleString('en-US')), 'WEEK: the $ is the one in week_review.json', wk.totals.usd);
+const o = J('research/foundry/leaderboard.json').misses.find((x) => /London open range breakout/i.test(x.name)); if (o) ok(by['research opening range breakout'].text.includes('$10,787') || by['research opening range breakout'].text.includes(Math.abs(Math.round(o.net_2125)).toLocaleString('en-US')), 'RESEARCH: the test $ comes from the leaderboard');
+/* follow-ups stay on the subject */
+const j = await fresh(); const a = await say(j, 'what should I do next and why'), b = await say(j, 'Why that one?'), c = await say(j, 'What else?'), d = await say(j, 'What could go wrong?');
+ok(b.intent === 't_why' && /^Because/.test(b.text), 'FOLLOW: why that one', b.intent + b.text); ok(c.intent === 't_next' && c.text.split('\n')[0] !== a.text.split('\n')[0], 'FOLLOW: what else gives another one', c.text); ok(d.intent === 't_risks', 'FOLLOW: what could go wrong', d.intent);
+const k = await fresh(); await say(k, 'research why LIT is losing'); const e = await say(k, 'Show me your work'); ok(e.intent === 't_why' && /trade journal/i.test(e.text), 'FOLLOW: show me your work lists the pages read', e.intent + e.text);
+/* questions that belong to somebody else stay there */
+for (const q of ['how are my accounts', 'what is gamma', 'open the money plan', 'research prime numbers', 'what is the vix', 'when is the next cpi', 'what is my win rate', 'hello']) { const r = await say(await fresh(), q); ok(!/^t_/.test(r.intent || ''), `NOT MINE: ${q}`, r.intent); }
+/* the hard lines, on every answer above */
+const BAD = /\b(arm (the|your|it|now)|go live|live phrase|buy now|sell now|raise (the )?size|size up|more contracts|open a (new )?(trade|position)|turn (trading|the bots?) (back )?on now)\b/i;
+for (const [q, r] of all) { ok(!BAD.test(r.text), `NEVER trade advice: ${q}`, r.text); ok(!/blitz/i.test(r.text + r.from), `NEVER the paper bot's name: ${q}`); ok(!/undefined|NaN|\[object|null\b/.test(r.text), `CLEAN: ${q}`, r.text); ok(r.text.length <= 2400 && r.steps.length <= 12, `SHORT: ${q}`); }
+console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);
