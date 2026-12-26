@@ -120,7 +120,7 @@
     "170,312",
     "192,292"
    ],
-   "usual_move_cents_last_day": 4.2
+   "usual_move_cents_last_day": 4.1
   },
   {
    "event": "KXISMPMI-26DEC",
@@ -1803,7 +1803,11 @@
     "typical_miss_this_early": 1.15,
     "from_past_releases": 57,
     "odds_same_strike": 0.197,
-    "who_was_closer": null
+    "who_was_closer": {
+     "price": 0.1291,
+     "nowcast": 0.1537,
+     "releases": 11
+    }
    },
    "usual_move_cents_last_day": null
   },
@@ -1882,9 +1886,9 @@
     "from_past_releases": 148,
     "odds_same_strike": 0.612,
     "who_was_closer": {
-     "price": 0.1366,
-     "nowcast": 0.1727,
-     "releases": 10
+     "price": 0.1269,
+     "nowcast": 0.2775,
+     "releases": 12
     }
    },
    "usual_move_cents_last_day": null
