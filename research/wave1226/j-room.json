@@ -127,10 +127,17 @@
 "t": "No signal: 15 data files are now saved on the phone after two visits instead of 4; six everyday questions answered with the site switched off",
 "k": "test",
 "p": "renaissance/more.html"
+},
+{
+"t": "The page was joined with the other JARVIS lanes and tested as one: 29 + 44 + 20 + 23 + 24 browser checks pass",
+"k": "test",
+"p": "renaissance/more.html"
 }
 ],
 "wire": [],
 "left": [
-"Speed was measured on a computer imitating a phone, not on the iPhone itself"
+"Speed was measured on a computer imitating a phone, not on the iPhone itself",
+"The 190-question run through this page in a browser did not finish here (over 10 minutes on a busy machine); the 40 suggested questions were run and all answered",
+"The trading monitor's chart costs about 150 ms on a slow phone when it is first drawn (jarvis-screens.js etMin, one time-zone lookup per candle)"
 ]
 }
