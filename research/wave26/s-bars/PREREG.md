@@ -1,0 +1,55 @@
+# s-bars PREREG (wave 12-26). Written and committed BEFORE any run of this lane.
+
+Research only: no bot, model, size or account is touched.
+
+**Question.** Do ATLAS's three rules, and the five nearest misses that read bars, make more money when the chart is drawn
+with range, volume, tick-proxy, Renko or Heikin-Ashi bars instead of 5-minute bars?
+
+**Checked first.** `docs/TESTED_AND_REJECTED.md`: only a Heikin-Ashi *color change* rule was tested (12-17, rejected). Never tested:
+an existing rule replayed on another bar type. So this is new.
+
+## Charts (built from data/NQ_5m.csv, so nothing finer than 5 minutes is claimed)
+Every bar starts fresh at 18:00 ET. A bar is KNOWN only when its last 5-minute source bar has closed; entry = the next 5m open.
+No guess about the path inside a 5-minute bar is made anywhere.
+
+| id | how it closes | main size | neighbours |
+|---|---|---|---|
+| C5 | clock, the control (= ATLAS today) | 5 min | - |
+| C10, C15 | clock, slower: is any gain just "slower"? | 10, 15 min | - |
+| HA | Heikin-Ashi open / close on the 5m bars; real high / low for sweeps, stops, fills | 5m | HA on C10, C15 |
+| VOL | volume since the bar opened >= mean daily volume of the prior 20 sessions / N | N 138 | 92, 207 |
+| TICK | tick proxy: least number of ticks price must have walked, sum of 2(H-L) - abs(C-O); threshold = prior-20-session mean per day / N (we have no tick count) | N 138 | 92, 207 |
+| RANGE | bar's high - low >= f x prior-20-session mean daily range | f so that 2021-25 averages 138 bars a day | 92, 207 |
+| RENKO | bricks of f x the same mean range, printed on 5m closes, reversal = 2 bricks, real wicks | f so that 2021-25 averages 138 bricks a day | 92, 207 |
+
+f is set by COUNTING bars only (no profit is looked at). If a target count cannot be reached from 5m data, the nearest reachable size is
+used and said. 138 a day = as many bars as a 10-minute chart.
+
+## Rules, unchanged
+- **ATLAS**: S/R `sr_nyreclaim`, MACD `macd_sweep`, EMA `ema_lon_vix` exactly as `second_model.json`. All bar counts, ATR multiples and
+  EMA lengths are read on the new chart. Unchanged by design: levels, hours, higher-time-frame trend, VIX target, 15-minute check, breakeven,
+  1 trade a day, stop 1 tick beyond the real sweep extreme, exits walked on 5m bars. BOOK = the three together, one position at a time, max 2 a day.
+- **Gate before any result counts:** on C5 my code must reproduce the repo's own generator (`tools/atlas_es.members`, 5m path) at
+  >= 99% of the trades for each member.
+- **Five nearest misses whose trigger reads bars** (foundry LEADERBOARD order; Dual Thrust, Williams, overnight inventory, Open-Drive are
+  touch or clock rules, a bar type cannot change them): AMD (ict S4), Turtle 20/10 on 1h (s-trend, multi-day form), ACD A, ACD C (orb), IB
+  extension with the gap, no news (s-ibext). "5m close" becomes "bar close". Turtle's charts have 1h-like counts: 23 a day (15, 35), control C60, slower C120.
+
+## Money and periods
+$1.90 a micro + 1 tick on every market fill. $250 risk a trade in whole micros, 1 to 20 (one micro when the stop is wider). Per-micro $ shown too.
+Periods = harness PERIODS: 2021-10..2025-12, 2026 H1, 2026 Jul 1-Oct 16, fresh Oct 17-Dec 17. ES 5m from 2025-04 = second market.
+
+## A chart is called BETTER for a strategy only if ALL hold (main size only)
+1. net $ and PF above the control in 2021-25, 2026 H1 and 2026 Jul-Oct, and net > 0 in each;
+2. both neighbour sizes above the control's net in 2021-25;
+3. beats 95% of **random-chop charts**: 100 charts whose bars close at random (same average count, seeds 0-99), whole-span net $;
+4. White reality check (stationary bootstrap of daily $ difference to the control, 5-day blocks, 2,000 draws) over ALL strategies x charts: p < 0.05;
+5. ES: above the control's net on ES.
+Winner of 1-5 also gets the random-side and random-time placebo, deflated Sharpe at the full count and MFFU eval odds. Otherwise the answer is NO.
+
+## Count
+Charts other than the control: 17 (C10, C15, HA x3, VOL x3, TICK x3, RANGE x3, RENKO x3). ATLAS 3 members + book = 4 x 17 = 68;
+misses 4 x 17 + Turtle 16 (C120, HA x3, 12) = 84. **152 variants.** ES repeats them, not counted as new picks.
+
+## 1-minute look (2026 only, cannot prove 2021-25, never a reason to say yes)
+The same bar types built from data/NQ_1m.csv at N = 276 a day (as many as the 5m chart), ATLAS only, against C5 on the same days: 4 more variants x 4 = 16, total 168.
