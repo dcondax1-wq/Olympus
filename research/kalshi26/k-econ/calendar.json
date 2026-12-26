@@ -1804,9 +1804,9 @@
     "from_past_releases": 57,
     "odds_same_strike": 0.197,
     "who_was_closer": {
-     "price": 0.1291,
-     "nowcast": 0.1537,
-     "releases": 11
+     "price": 0.1296,
+     "nowcast": 0.1486,
+     "releases": 12
     }
    },
    "usual_move_cents_last_day": null
@@ -1886,9 +1886,9 @@
     "from_past_releases": 148,
     "odds_same_strike": 0.612,
     "who_was_closer": {
-     "price": 0.1269,
-     "nowcast": 0.2775,
-     "releases": 12
+     "price": 0.1259,
+     "nowcast": 0.2684,
+     "releases": 13
     }
    },
    "usual_move_cents_last_day": null
