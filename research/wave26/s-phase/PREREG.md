@@ -18,3 +18,8 @@ If it holds, on 2021-10..2025-12 (A+B+C): kept share by member, with the same wo
 ## What a shift-proof ATLAS would earn
 SP1 EMA alone, SP2 all three members, both as the average of all five starts: $ a month, max drawdown, 25K eval passed and first payout per start (same account code as s-es). SP2 is a yardstick, not something one account can trade.
 No pass / fail and no card: this lane measures. Count: 5 candle builds + 20 fills = 25 looks at one unchanged rule set.
+
+## Addendum 1 (before looking at any result; only a crash was seen)
+Shifted candles put the first minutes after 18:00 ET in a stamp inside the 17:00-18:00 halt (17:55). s-es did that too. Here those minutes join the first candle of the new session. The real 2026 benchmark of the gate is
+re-made the same way from the true 1-minute bars (4 starts), and any change against s-es is reported and corrected there. The gate tolerances stay 0.12R and 0.25R, now around the re-made benchmark.
+Known before running: the filled minutes swing back a little more than real ones (lag-1 autocorrelation -0.07 against 0.01).
