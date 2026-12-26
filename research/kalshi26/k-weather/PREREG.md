@@ -38,3 +38,13 @@ The first signal of a rule in a market counts, nothing after it.
 | E new cities | The newer Celsius cities abroad (thin, started lately): the airport report is in whole degrees C, so a passed bucket is known at once. Buy the known side 5 / 15 / 60 min after the report's stamp; and the C model there | high, low x 3 = 6 |
 
 Total planned: **72 variants**. Any added later is written under "Added" with the time and counted.
+
+## Clarified after seeing the data's shape (17:25, before any FINAL number)
+- Quotes for lows start Sep 4, so lows have no FIT prices: a low rule must be positive in both halves of CHECK (Sep 4 - Oct 7, Oct 8 - Nov 9). The late-day mix for lows is fitted on Sep 4 - Oct 7.
+- The 7 biggest cities have highs from May 26; the other 13 from Sep 4. B2 can only be judged in September (one month).
+- The archive of 1-minute quotes before Nov 14 costs one request a market, too many for the shared budget: C2 / C3 use the first hourly quote after the message on CHECK.
+
+## Added (counted)
+- 17:25 F "what did the market miss": one regression on FIT of (settled - market centre) on: blend minus centre, blend revision in the last 6-12 h, temperature now minus the blend's path,
+  yesterday's market miss in that city, yesterday's average miss in the other cities. Bet when the shifted distribution beats ask + fee by 3c / 6c. Evening, morning, high = 4 variants
+  (lows: fitted on Sep 4 - Oct 7, judged on Oct 8 - Nov 9 = 4 more).

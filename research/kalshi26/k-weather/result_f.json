@@ -1,0 +1,582 @@
+{
+"info": {
+"evening high": {
+"n": 644,
+"weights": {
+"constant": [
+-0.028,
+-0.4
+],
+"blend minus market": [
+-0.135,
+-1.8
+],
+"blend revision": [
+-0.163,
+-1.4
+],
+"warmer now than the blend's path": [
+0.025,
+1.1
+],
+"own miss yesterday": [
+-0.015,
+-0.4
+],
+"others' miss yesterday": [
+-0.125,
+-1.3
+]
+},
+"r2_fit": 0.0246,
+"r2_check": -0.0077,
+"n_check": 1339
+},
+"evening low": {
+"n": 210,
+"weights": {
+"constant": [
+0.092,
+0.7
+],
+"blend minus market": [
+-0.065,
+-0.7
+],
+"blend revision": [
+0.196,
+1.0
+],
+"warmer now than the blend's path": [
+-0.026,
+-0.5
+],
+"own miss yesterday": [
+0.008,
+0.1
+],
+"others' miss yesterday": [
+-0.063,
+-0.4
+]
+},
+"r2_fit": 0.0111,
+"r2_check": -0.0419,
+"n_check": 217
+},
+"morning high": {
+"n": 651,
+"weights": {
+"constant": [
+0.054,
+0.7
+],
+"blend minus market": [
+-0.023,
+-0.4
+],
+"blend revision": [
+0.021,
+0.2
+],
+"warmer now than the blend's path": [
+0.021,
+1.4
+],
+"own miss yesterday": [
+-0.008,
+-0.2
+],
+"others' miss yesterday": [
+-0.032,
+-0.3
+]
+},
+"r2_fit": 0.004,
+"r2_check": -0.011,
+"n_check": 1361
+},
+"morning low": {
+"n": 207,
+"weights": {
+"constant": [
+-0.434,
+-2.2
+],
+"blend minus market": [
+0.311,
+7.2
+],
+"blend revision": [
+-0.166,
+-1.0
+],
+"warmer now than the blend's path": [
+-0.05,
+-1.6
+],
+"own miss yesterday": [
+-0.08,
+-1.4
+],
+"others' miss yesterday": [
+0.094,
+0.6
+]
+},
+"r2_fit": 0.3855,
+"r2_check": 0.1678,
+"n_check": 199
+}
+},
+"rules": {
+"F what it missed evening high gap 3c": {
+"fit": {
+"n": 629,
+"days": 92,
+"won": 0.4658,
+"price": 0.4324,
+"cents": 2.14,
+"roi": 0.0482,
+"ci": [
+-0.0338,
+0.1314
+],
+"p0": 0.135,
+"worst_streak": 8,
+"worst_fall": 5.65
+},
+"check": {
+"n": 1444,
+"days": 70,
+"won": 0.4224,
+"price": 0.4155,
+"cents": -0.47,
+"roi": -0.011,
+"ci": [
+-0.0635,
+0.0428
+],
+"p0": 0.6509,
+"worst_streak": 11,
+"worst_fall": 26.51
+},
+"check_a": {
+"n": 731,
+"days": 37,
+"won": 0.4405,
+"price": 0.4327,
+"cents": -0.38,
+"roi": -0.0086,
+"ci": [
+-0.0801,
+0.0624
+],
+"p0": 0.5881,
+"worst_streak": 11,
+"worst_fall": 12.48
+},
+"check_b": {
+"n": 713,
+"days": 33,
+"won": 0.4039,
+"price": 0.3977,
+"cents": -0.56,
+"roi": -0.0137,
+"ci": [
+-0.0907,
+0.0688
+],
+"p0": 0.6345,
+"worst_streak": 10,
+"worst_fall": 20.25
+}
+},
+"F what it missed evening high gap 6c": {
+"fit": {
+"n": 185,
+"days": 70,
+"won": 0.4054,
+"price": 0.4119,
+"cents": -1.99,
+"roi": -0.0467,
+"ci": [
+-0.1977,
+0.1016
+],
+"p0": 0.7283,
+"worst_streak": 6,
+"worst_fall": 6.23
+},
+"check": {
+"n": 536,
+"days": 69,
+"won": 0.3974,
+"price": 0.3761,
+"cents": 0.86,
+"roi": 0.0221,
+"ci": [
+-0.0894,
+0.1376
+],
+"p0": 0.351,
+"worst_streak": 14,
+"worst_fall": 13.69
+},
+"check_a": {
+"n": 239,
+"days": 36,
+"won": 0.4268,
+"price": 0.3933,
+"cents": 2.09,
+"roi": 0.0515,
+"ci": [
+-0.1004,
+0.2002
+],
+"p0": 0.271,
+"worst_streak": 9,
+"worst_fall": 6.22
+},
+"check_b": {
+"n": 297,
+"days": 33,
+"won": 0.3737,
+"price": 0.3623,
+"cents": -0.13,
+"roi": -0.0035,
+"ci": [
+-0.1778,
+0.1666
+],
+"p0": 0.524,
+"worst_streak": 14,
+"worst_fall": 12.58
+}
+},
+"F what it missed evening low gap 3c": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 77,
+"days": 44,
+"won": 0.3247,
+"price": 0.2916,
+"cents": 2.4,
+"roi": 0.0797,
+"ci": [
+-0.1878,
+0.3492
+],
+"p0": 0.2893,
+"worst_streak": 8,
+"worst_fall": 2.05
+},
+"check_a": {
+"n": 35,
+"days": 22,
+"won": 0.2857,
+"price": 0.2431,
+"cents": 3.36,
+"roi": 0.1333,
+"ci": [
+-0.3208,
+0.4912
+],
+"p0": 0.2757,
+"worst_streak": 6,
+"worst_fall": 1.43
+},
+"check_b": {
+"n": 42,
+"days": 22,
+"won": 0.3571,
+"price": 0.3319,
+"cents": 1.59,
+"roi": 0.0467,
+"ci": [
+-0.3057,
+0.4448
+],
+"p0": 0.3969,
+"worst_streak": 8,
+"worst_fall": 2.05
+}
+},
+"F what it missed evening low gap 6c": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 23,
+"days": 17,
+"won": 0.3913,
+"price": 0.3804,
+"cents": -0.06,
+"roi": -0.0016,
+"ci": [
+-0.4858,
+0.442
+],
+"p0": 0.5057,
+"worst_streak": 4,
+"worst_fall": 1.97
+},
+"check_a": {
+"n": 8,
+"days": 8,
+"won": 0.375,
+"price": 0.2725,
+"cents": 9.13,
+"roi": 0.322,
+"ci": [
+-0.5648,
+1.4761
+],
+"p0": 0.2623,
+"worst_streak": 2,
+"worst_fall": 0.34
+},
+"check_b": {
+"n": 15,
+"days": 9,
+"won": 0.4,
+"price": 0.438,
+"cents": -4.97,
+"roi": -0.1105,
+"ci": [
+-0.7005,
+0.3391
+],
+"p0": 0.6591,
+"worst_streak": 4,
+"worst_fall": 1.97
+}
+},
+"F what it missed morning high gap 3c": {
+"fit": {
+"n": 308,
+"days": 85,
+"won": 0.4448,
+"price": 0.4124,
+"cents": 2.03,
+"roi": 0.0477,
+"ci": [
+-0.0735,
+0.1714
+],
+"p0": 0.224,
+"worst_streak": 9,
+"worst_fall": 8.09
+},
+"check": {
+"n": 681,
+"days": 70,
+"won": 0.3921,
+"price": 0.3826,
+"cents": -0.27,
+"roi": -0.0067,
+"ci": [
+-0.0939,
+0.0781
+],
+"p0": 0.5701,
+"worst_streak": 15,
+"worst_fall": 19.66
+},
+"check_a": {
+"n": 390,
+"days": 37,
+"won": 0.4179,
+"price": 0.4027,
+"cents": 0.28,
+"roi": 0.0067,
+"ci": [
+-0.099,
+0.1129
+],
+"p0": 0.4559,
+"worst_streak": 11,
+"worst_fall": 7.87
+},
+"check_b": {
+"n": 291,
+"days": 33,
+"won": 0.3574,
+"price": 0.3555,
+"cents": -0.99,
+"roi": -0.0271,
+"ci": [
+-0.1719,
+0.1072
+],
+"p0": 0.6495,
+"worst_streak": 15,
+"worst_fall": 12.39
+}
+},
+"F what it missed morning high gap 6c": {
+"fit": {
+"n": 61,
+"days": 37,
+"won": 0.4426,
+"price": 0.4352,
+"cents": -0.68,
+"roi": -0.0151,
+"ci": [
+-0.3283,
+0.3115
+],
+"p0": 0.5407,
+"worst_streak": 6,
+"worst_fall": 4.31
+},
+"check": {
+"n": 122,
+"days": 52,
+"won": 0.3361,
+"price": 0.3409,
+"cents": -1.79,
+"roi": -0.0506,
+"ci": [
+-0.2858,
+0.1707
+],
+"p0": 0.6716,
+"worst_streak": 7,
+"worst_fall": 7.91
+},
+"check_a": {
+"n": 79,
+"days": 31,
+"won": 0.3671,
+"price": 0.3801,
+"cents": -2.72,
+"roi": -0.0689,
+"ci": [
+-0.3457,
+0.1862
+],
+"p0": 0.7099,
+"worst_streak": 7,
+"worst_fall": 5.59
+},
+"check_b": {
+"n": 43,
+"days": 21,
+"won": 0.2791,
+"price": 0.2688,
+"cents": -0.09,
+"roi": -0.0032,
+"ci": [
+-0.4711,
+0.4669
+],
+"p0": 0.5112,
+"worst_streak": 7,
+"worst_fall": 2.32
+}
+},
+"F what it missed morning low gap 3c": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 256,
+"days": 64,
+"won": 0.168,
+"price": 0.1998,
+"cents": -3.72,
+"roi": -0.1814,
+"ci": [
+-0.3364,
+-0.0157
+],
+"p0": 0.984,
+"worst_streak": 25,
+"worst_fall": 11.4
+},
+"check_a": {
+"n": 128,
+"days": 33,
+"won": 0.1875,
+"price": 0.2011,
+"cents": -1.93,
+"roi": -0.0935,
+"ci": [
+-0.3582,
+0.206
+],
+"p0": 0.7476,
+"worst_streak": 14,
+"worst_fall": 5.32
+},
+"check_b": {
+"n": 128,
+"days": 31,
+"won": 0.1484,
+"price": 0.1986,
+"cents": -5.51,
+"roi": -0.2708,
+"ci": [
+-0.4479,
+-0.1042
+],
+"p0": 0.9994,
+"worst_streak": 25,
+"worst_fall": 7.06
+}
+},
+"F what it missed morning low gap 6c": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 185,
+"days": 59,
+"won": 0.1189,
+"price": 0.1592,
+"cents": -4.58,
+"roi": -0.2779,
+"ci": [
+-0.4841,
+-0.0508
+],
+"p0": 0.9903,
+"worst_streak": 37,
+"worst_fall": 9.72
+},
+"check_a": {
+"n": 92,
+"days": 31,
+"won": 0.1413,
+"price": 0.1737,
+"cents": -3.83,
+"roi": -0.2134,
+"ci": [
+-0.5304,
+0.1674
+],
+"p0": 0.8772,
+"worst_streak": 16,
+"worst_fall": 5.37
+},
+"check_b": {
+"n": 93,
+"days": 28,
+"won": 0.0968,
+"price": 0.1449,
+"cents": -5.31,
+"roi": -0.3544,
+"ci": [
+-0.6187,
+-0.1017
+],
+"p0": 0.9959,
+"worst_streak": 37,
+"worst_fall": 4.94
+}
+}
+}
+}
