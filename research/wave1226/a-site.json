@@ -1,12 +1,17 @@
 {
  "lane": "a-site",
- "done": false,
+ "done": true,
  "summary": "The agency has its own public website: a street at dusk where the visitor types his shop's name and sees it light up on a sign, then real sample sites, the four problems it fixes, every price and a contact form. Plus a personal page you can send to one business with its name already on the sign.",
  "items": [
   {
    "t": "New public website, 8 pages, 16 town pages and their list, light and dark, phone first; the opening is a street of five shops whose lights come on",
    "k": "new",
    "p": "agency/launch/"
+  },
+  {
+   "t": "First second already sells: your shop lights up by itself at once, then the neighbours; the words always stay on the sky, checked from 320 to 1920 wide",
+   "k": "fix",
+   "p": "agency/launch/index.html"
   },
   {
    "t": "Type a business name and it lights up on the sign in the middle of the street; tap a shop to switch its lights, drag to walk",
@@ -30,6 +35,11 @@
   },
   {
    "t": "Sample sites open live inside a phone on a big screen, and simply open on a phone",
+   "k": "new",
+   "p": "agency/launch/work.html"
+  },
+  {
+   "t": "Work page takes its samples from whatever is in the demos folder: pictures and words for the 12 new trades are already in place, they appear at the merge (checked with all 16 showing)",
    "k": "new",
    "p": "agency/launch/work.html"
   },
@@ -99,7 +109,7 @@
    "p": "agency/launch/"
   },
   {
-   "t": "First load 132 KB before compression, no 3D library any more (the old page loaded a 3D city)",
+   "t": "First load about 136 KB before compression, no 3D library any more (the old page loaded a 3D city)",
    "k": "result",
    "p": "agency/launch/"
   },
@@ -117,17 +127,23 @@
    "t": "The settings example still says 'Month to month: cancel any time', against the 12-month care plan",
    "k": "found",
    "p": "agency/config.example.json"
+  },
+  {
+   "t": "Personal page and website in a real browser: 26 of 26 checks; website content 6 of 6; site factory 24 of 24; prices agree with the price book",
+   "k": "test",
+   "p": "tests/test_web_showcase.py"
   }
  ],
  "wire": [
+  "AFTER merging a-demos1 and a-demos2: python tools/agency_site.py  (rebuilds launch/ and showcase/ with all 16 samples; tests/test_w26_a_site.py fails until this is run). --shots only if a sample's first screen changed",
   "sw.js cache number: left alone on this branch, bump_versions raises it at the merge",
-  "After the demo lanes are merged: python tools/agency_site.py --shots  (takes a phone picture of every demo folder and rebuilds the site; words come from a \"demos\" list in agency/demos/summary.json or each demo's own description)",
   "agency/demos/*/index.html: the 'All demos' link should go to ../../launch/work.html, not the owner's gallery",
   "tools/web_public/agency/index.html tile 'showcase': point 'Your own agency website' at launch/ and add a second tile 'Link maker' to showcase/make.html",
   "agency/config.example.json terms: '12 months, then month to month with 30 days notice'"
  ],
  "left": [
   "Agency name, phone, email and web address are yours to pick (agency/showcase/brand.json); the site stays hidden from search until then",
-  "Frame rate on a real iPhone not measured, only in a software browser"
+  "Frame rate on a real iPhone not measured, only in a software browser",
+  "Gold check run on the files only, not its ten-minute browser pass"
  ]
 }
