@@ -44,3 +44,14 @@ Yes only if F1 beats F0 on net / max DD in P1, P2 and P3+P4.
 
 ## Count
 A 9, C 20, D 1, E 2, F 2 = 34 variants. Nothing is tuned; any extra run goes in an addendum marked "after seeing". A pass = text for a yes / no card, never a live change.
+
+## Addendum 1 (written AFTER seeing A-F, before running G and H)
+A-F showed: ES fails before costs too (+0.11R a trade against NQ's +0.55R on the same dates), and that +0.11R equals NQ's own +0.12R of 2021-10..2025-04. Two follow-ups.
+- G "NQ in ES clothes" (1 variant): NQ 5m bars rounded to a tick as coarse, relative to price range, as ES's (0.25 / 0.181316 = 1.38 pt, the 5m ATR ratio already used), same rules, NQ point limits. Scored in R before costs.
+  Edge kept = the coarse ES tick is not the reason. Edge gone = the rules live on fine tick detail.
+- H "same market, other candles" (5 variants per book, ATLAS and LIT on 5m): 2026 NQ 5m candles rebuilt from the 1-minute file, starting 0, 1, 2, 3, 4 minutes later (0 = control and must match the normal run closely;
+  bars before 2026 stay as they are, they only warm up the indicators). A real effect should not care where a candle starts. Reading fixed now, on ATLAS R a trade before costs over 2026-01-05..12-23:
+  the average of offsets 1-4 at least 2/3 of offset 0 = robust; 1/3 to 2/3 = partly candle luck; under 1/3 = mostly candle luck. Also by period and by member.
+  Limits: 2026 only (no older 1-minute data); clock windows move by up to 4 minutes; the 02:00 and 09:30 openings fall inside a candle for offsets 1-4, a real handicap for an opening-range or open-sweep rule.
+- I per-period table of C2, and the chance that NQ's own 2021-10..2025-04 edge produces NQ's 2026 result by luck (week bootstrap). C2 is NOT independent proof: ES moves with NQ, so it inherits any luck in the NQ picks.
+Count: 34 + 1 + 10 = 45.
