@@ -390,6 +390,8 @@ def run(a, runner=None, say=print, root: str = ROOT, days_dir: str = PC_DAYS, ca
             and os.environ.get("LE_OBSIDIAN", "1") != "0"):
         try:                                   # day-1215-obsidian: the same brain to the owner's private obsidian-vault repo (his iPhone); soft
             from tools import obsidian_push
+            from tools import obsidian_claude
+            obsidian_claude.write(state=True, root=root, say=lambda *_: None)   # night-1225: Claude/State now + Claude Home, same private repo; soft
             res["obsidian"] = obsidian_push.push(root=root, say=lambda *_: None)
         except Exception as e:  # noqa: BLE001
             res["obsidian"] = {"ok": False, "why": f"{e.__class__.__name__}: {e}"[:200]}

@@ -64,6 +64,8 @@ AREA_OF = {   # top folder (or top note) -> area
     "Lessons": "trading", "Rules": "trading", "ZEUS Trades": "trading", "ZEUS Weeks": "trading", "ZEUS Lessons": "trading", "ZEUS Rules": "trading",
     "Research": "research", "Families": "research", "Findings": "research", "ZEUS Findings": "research", "ZEUS Kalshi": "research",
     "Business": "business", "Decide": "business", "ZEUS Business": "business", "ZEUS Decisions": "business",
+    "Kalshi Lab": "research", "Deep Field": "research", "Order flow": "research", "ZEUS Kalshi Lab": "research", "ZEUS Deep Field": "research",
+    "ZEUS Order flow": "research",   # tools/obsidian_parts.py; Data hubs + JARVIS = system
 }
 
 # ------------------------------------------------------------------------------------------------ the public summary's words
