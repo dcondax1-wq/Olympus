@@ -112,7 +112,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [PANIC](PANIC.md) | **live** | the flat-now buttons and what to do in each emergency |
 | [PC_DOCTOR](PC_DOCTOR.md) | **live** | why the phone hears nothing from the PC |
 | [PC_SETUP](PC_SETUP.md) | **ref** | the one-click Windows settings (menu M -> 47) |
-| [PC_WATCH](PC_WATCH.md) | **live** | the push when the PC goes silent |
+| [PC_WATCH](PC_WATCH.md) | **ref** | the push when the PC goes silent: built, NOT running (needs a file on `main`) |
 | [PC_DATA_DOCK](PC_DATA_DOCK.md) | **live** | what the PC pushes to branch `pc-data` |
 | [HANDS_FREE](HANDS_FREE.md) | **ref** | what comes back by itself after a restart. His NinjaTrader has no "Connect on startup" (12-21): that step does not apply |
 | [NO_CMD_MAP](NO_CMD_MAP.md) | **ref** | every PC step and its phone way |

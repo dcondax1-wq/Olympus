@@ -1,9 +1,9 @@
 # NQ Liquidity Engine: full reference for Claude sessions
 
 > **Contents (line numbers in this file; `sed -n 'START,+80p' docs/CLAUDE_REFERENCE.md`)**
-> One chat / where each thing ships L36 | Hard rules L105 | Live strategy LIT L138 | Second strategies ATLAS/BLITZ L257 | Trade pictures L652
-> AI watch L667 | Previous strategy (shadow) L679 | Rejected ideas summary (full list: `docs/TESTED_AND_REJECTED.md`) L708 | Key commands L718
-> Infrastructure L801 | OLYMPUS apps and tools L1898 | Alerts, payouts, fleet, rules modules L2161 | Open work L2252 | Full old brief L2284
+> One chat / where each thing ships L36 | Hard rules L105 | Live strategy LIT L142 | Second strategies ATLAS/BLITZ L261 | Trade pictures L659
+> AI watch L674 | Previous strategy (shadow) L686 | Rejected ideas summary (full list: `docs/TESTED_AND_REJECTED.md`) L715 | Key commands L725
+> Infrastructure L808 | OLYMPUS apps and tools L1905 | Alerts, payouts, fleet, rules modules L2168 | Open work L2259 | Full old brief L2291
 >
 > **Where things are (2026-11-18)** (grep the name here, or open the file)
 > - ZEUS = the trading system: Zlarior = LIT (`engine/lit.py`, `engine/lit_live.py`, `STRATEGY.md`, `live_model.json` = `live_model_lit.json`), ATLAS (`engine/second.py`, `engine/account_b.py`), BLITZ hidden/paper. Sections: Live strategy, Second strategies.
@@ -103,6 +103,9 @@ project is changed from this repo; this map saves the search.
   paper ledger (`live.eval`: its own trail, floor $48,000 / room $389 on 11-03 while the real 50K had $1,133 left).
 
 ## Hard rules (never break)
+> **`CLAUDE.md` holds today's rules and wins over this section** (trading off except the keep-alive, remote commands, the look, the splits a
+> strategy change must pass). Below is the longer text from October, still right except where a line says it was replaced.
+> The cloud monitor (GitHub Actions) does not run in the home repo: its default branch `main` holds only a README (`docs/CRONOS.md`, last part).
 - **Futures data only:** TradingView CME `NQ1!` / `ES1!` exports in `data/` (5m 2021-11 → 2026-10-16; 1m for 2026). Never CFD,
   never Yahoo for testing. **No Yahoo live either (owner 2026-10-19, `live_model.json` `"no_yahoo": true`, `engine/pcbars.py`):**
   the PC bot trades on NinjaTrader MNQ bars (LE_BarFeed) + the TradingView exports + its own archive `data/nt_bars/`
@@ -132,7 +135,8 @@ project is changed from this repo; this map saves the search.
   one clear target (the VIX-band objective, banked at 8R), no greed; size follows the stop and the target. Under two_week
   sizing (fresh eval, 2026) micros fall from a median 14 at <20-pt stops to 4 at 60+ pts; $ at risk stays $450-$660 median,
   capped near $1,000 by the 60% room and the soft daily loss.
-- Every result is judged on 2026 **and** on 2021-25 (5 years). A change is adopted only if it holds in both and keeps 2+/week.
+- Every result is judged on 2026 **and** on 2021-25 (5 years). A change is adopted only if it holds in both (replaced for LIT on 2026-10-18:
+  picked on Jan-Jun 2026, checked on Jul-Oct; the "keeps 2+/week" part was dropped 2026-12-21).
   Report trades/week, % weeks with 2+, PF, net, max DD, and MFFU eval pass/fail within 2 weeks and 1 month.
 
 ## Live strategy (locked 2026-10-18): LIT, `live_model.json` (= `live_model_lit.json`) + `STRATEGY.md`
@@ -255,6 +259,9 @@ project is changed from this repo; this map saves the search.
 - **Prop-firm prices: use the owner's real prices, not list prices.** MFFU runs discount codes; the owner pays Builder 25K $63 and Builder 50K $91.80 (2026-10-18, one-time, $0 activation). Look for current codes before quoting any firm's price. LIT on 60 plans: `research/writeups/lit-prop-firms.md` (eval best-day rules fail LIT; Builder 50K ~$116 per funded account).
 
 ## Second strategies (paper, 2026-10-22): `engine/second.py` + `second_model.json`
+> **Since then:** ATLAS trades real accounts (funded 25K since 2026-11-17, both Rapid EOD 25K evals). Its size since 2026-12-23 (owner's yes):
+> 20% of the room on the funded 25K (`engine/account_b.py` `funded_room_pct`), at most $187.50 a trade in a Rapid 25K eval (`engine/rapid.py`
+> `atlas_eval_f`). Pause switches: `engine/entry_pause.py` (every bot), `engine/lit_pause.py` (LIT only). Every rule: `docs/ACCOUNT_RULES.md`.
 - **Name: ATLAS (owner 2026-10-22 evening: "LIT on the 50K, the new one on the 25K, then we scale")** = EMA + MACD + S/R pooled
   on account B. Display name only (internal keys stay `second` / `account_b`): phone bottom tab ATLAS (Home · Brain · ATLAS ·
   Trades · Money · More; Strategy folded into More), PC top-level ATLAS, Home/Today two cards "LIT · 50K" / "ATLAS · 25K",

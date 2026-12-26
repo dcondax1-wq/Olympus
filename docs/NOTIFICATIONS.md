@@ -126,7 +126,8 @@ do not go through these settings and still ring.
 | **week report** (`weekly_report`, ON) Friday 17:00 ET | $ per account this week; per bot the week's trades live vs the backtest twin (missed / extra, $ gap, fills), winners live vs backtest; what the learning journal noticed |
 | **PC silent** (the cloud, PC off is fine) | `Your PC stopped reporting at 09:14 ET. Check it: STOP BOT, START BOT.` once, one reminder after 2 h, `PC reporting again` when back |
 
-The PC silent check is a step of the cloud monitor (`tools/pc_silent_check.py`, every run: about every 30 min on weekdays
+**Not running today (checked 2026-12-26):** no GitHub job runs in the home repo (`docs/PC_WATCH.md`, first lines), so this push does not come.
+As built, the PC silent check is a step of the cloud monitor (`tools/pc_silent_check.py`, every run: about every 30 min on weekdays
 01:30-16:00 ET). It reads the heartbeat branch and the PC's posts on the status topic; silent = neither is newer than 20 min.
 It pushes to your private ntfy topic when the GitHub secret **LE_NTFY_TOPIC** holds it (GitHub -> Settings -> Secrets and
 variables -> Actions -> New secret, the topic name your ntfy app follows); without it the plain alert (no $, no names, no ids)

@@ -1,5 +1,9 @@
 # Live dashboard on the iPhone (2026-11-12)
 
+> **Changed since this was written:** the dashboard link itself is still read only, but a few pages made later may also send, each behind
+> its own check (your Tailscale devices only): `/safety/` flatten / kill (once switched on at the PC), `/add-account/` (starting real
+> money still needs your typed phrase), `/alerts/`, `/kalshi-live/` and the inbox. The list in the code: every `allow_post(...)` in `engine/`.
+
 ## Your 3 steps
 1. **On the PC** double-click `tools/bat/LIVE_LINK.bat` in the bot folder. If it opens a Tailscale page, do what the page says (install, sign in, or click **Enable HTTPS**), then double-click `tools/bat/LIVE_LINK.bat` again. It ends with your link, like `https://your-pc.tail1234.ts.net/`.
 2. **On the iPhone** install the free **Tailscale** app from the App Store, sign in with the **same** account, allow the VPN.

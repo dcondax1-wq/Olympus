@@ -1,5 +1,10 @@
 # PC WATCH: a phone push when the trading PC goes silent (owner YES 2026-11-20, card cloud-alerts)
 
+> **NOT RUNNING (checked 2026-12-26).** GitHub runs a schedule only from the default branch, and `main` holds only a README: `pc-watch.yml` was
+> never put there (`docs/DATA_FLOW.md`: 0 workflows, 0 runs). So today no phone push comes from here when the PC goes silent. What does notice:
+> the hourly cloud watch (`tools/claude_watch.py`) writes a line in the site's Updates feed, and the pages show the age of the PC's last post.
+> Below = how it was built, for the day it is switched on.
+
 **What it does:** every 30 minutes on weekdays, GitHub's free cloud runs one small check (`tools/pc_silent_check.py`). If your
 PC has not posted its status for 20+ minutes between 01:30 and 16:00 ET, you get ONE push: "Your PC stopped reporting at
 HH:MM ET. Check it: STOP BOT, START BOT." One reminder 2 hours later, then quiet for the day; "PC reporting again" when it is back.

@@ -137,9 +137,55 @@
    "t": "The holiday table for Nov to Jan was checked line by line against the bot's calendar: right",
    "k": "test",
    "p": "docs/DAILY_CHECKLIST.md"
+  },
+  {
+   "t": "The page about the 'PC went silent' phone push said it runs every 30 minutes. It does not run at all: its file was never put where GitHub needs it. Four pages now say so",
+   "k": "found",
+   "p": "docs/PC_WATCH.md, NOTIFICATIONS.md, ALERTS.md, INDEX.md"
+  },
+  {
+   "t": "Owner manual: 5 accounts with the right goals, first payout $250 at $26,350 (his choice of Nov 23), Builder 25K daily limit $600 (it said $1,000)",
+   "k": "fix",
+   "p": "docs/OWNER_MANUAL.md"
+  },
+  {
+   "t": "The Rapid setup page said 2 slots and $250 a trade for ATLAS: it is 3 slots and $187.50 in the eval",
+   "k": "fix",
+   "p": "docs/RAPID_EOD_SETUP.md"
+  },
+  {
+   "t": "The phone-link page said nothing on the phone can send a command; five pages made later can, each behind its own check: listed",
+   "k": "fix",
+   "p": "docs/LIVE_DASHBOARD.md"
+  },
+  {
+   "t": "The alerts page said the Telegram bot ignores messages; it takes commands since November",
+   "k": "fix",
+   "p": "docs/ALERTS.md"
+  },
+  {
+   "t": "The reference still called ATLAS paper only: a line now gives its real accounts and the Dec 23 sizes",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "Five pages described GitHub jobs as running; none run in the home repo",
+   "k": "fix",
+   "p": "docs/CRONOS.md, PC_OFF_PLAN.md, AUTOPILOT.md, DISASTER_RECOVERY.md, CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "Every 'menu M, number' next to a .bat name in the docs was checked against the real menu: all right, and a test keeps it so",
+   "k": "test",
+   "p": "tests/test_w26_q_docs.py"
+  },
+  {
+   "t": "The Board page missed two kinds of events the bot writes (nightly review, morning brief)",
+   "k": "fix",
+   "p": "docs/BOARD.md"
   }
  ],
  "wire": [
+  "PC-silent push is NOT running: .github/workflows/pc-watch.yml is not on main (README only). Either the owner OKs that one file on main plus the secret LE_NTFY_TOPIC (docs/PC_WATCH.md), or the hourly cloud watch session also runs tools/pc_silent_check.py. Not switched on by this lane",
   "tools/module_tags.json: python tools/module_map.py --seed && python tools/module_map.py --write (5 modules without a tag: alert_samples, chartlink, export_hook, lit_pause, report_guard; tests.test_module_map is red until then)",
   "engine/trade_home.py MORE_TOOLS: add a row for tools/bat/BIG_CLEAN.bat with the next free number, then docs/BAT_FILES.md the same number, and tests/test_bat_menu.py count 58 -> 59",
   ".claude/skills/run-everything/SKILL.md line 'never send a remote command to the PC unasked' contradicts CLAUDE.md (owner 12-22: update / restart / status / pause allowed, after hours and flat). Not changed: the lead decides",
@@ -148,7 +194,8 @@
   "STRATEGY.md lines 12 and 88: 'eval room cap 80%' is old: live_model_lit.json two_week room_f is 0.4 (line 134 of the same page already says so)",
   "PC_OFF_SETUP.md points at the retired repo: mark it old or move its link to dcondax1-wq/Olympus",
   "docs/PANIC.md 'never trade by hand on the bot's account while the bot runs' vs the 1-MNQ keep-alive by hand in the run-everything skill and docs/DAILY_CHECKLIST.md (only when the bot is down): the skill should say 'bot stopped'. Not changed: the lead decides",
-  "scripts/no_chart_mode.ps1:30, scripts/one_time_setup.ps1:365, scripts/setup_dedicated_pc.ps1:106 still print 'tick Connect on startup': his NinjaTrader has no such menu (lane q-pc)"
+  "scripts/no_chart_mode.ps1:30, scripts/one_time_setup.ps1:365, scripts/setup_dedicated_pc.ps1:106 still print 'tick Connect on startup': his NinjaTrader has no such menu (lane q-pc)",
+  "tools/web_public/hub/manual.html (lane q-home): same account and payout facts as docs/OWNER_MANUAL.md now has: 5 accounts, first payout $250 at $26,350, Builder 25K daily limit $600; then tests/test_owner_manual.py account count 4 -> 5"
  ],
  "left": [
   "tests.test_bat_menu is 15 of 18 until the menu row and the moved-file names in engine/, scripts/ and STATE.md are fixed (not this lane's files)",

@@ -23,7 +23,7 @@ resuming itself.
 | 7 | Remove a fake P&L after NinjaTrader refused every order | **automatic** | at start the bot voids an earlier day that NinjaTrader's log proves filled nothing (50K since 10-28, ATLAS since 10-29) |
 | 8 | File locks (OneDrive / antivirus) on state saves | **automatic** | every state file save retries the lock for ~2 s |
 | 9 | Log / disk growth | **automatic** | logs gzipped after a day, deleted after 30; the narrator's feeds after 3 / 120 days; the bar archive keeps 40 / 120 days; the pre-session check warns on low disk |
-| 10 | GitHub Actions minutes running out | **automatic** | near 85% of the free 2,000 the cloud monitor drops to one run an hour (night check kept) until the month resets; the PC's trading never depends on it |
+| 10 | GitHub Actions minutes running out | **automatic** | nothing to do: no GitHub job runs in the home repo. Before Nov 2026: near 85% of the free 2,000 the cloud monitor drops to one run an hour (night check kept) until the month resets; the PC's trading never depends on it |
 | 11 | Check the MFFU balance (17:05 push "Check MFFU: bot thinks ...") | manual, a glance | becomes automatic once LE_BarFeed's account writer is compiled on the PC (it reads the real balance from NinjaTrader: `engine/broker_balance.py`); until then type the MFFU numbers on the Start page only when they differ |
 | 12 | Reload the NinjaTrader chart when the bars stop | manual, rare | a push and a red Start page line with the exact click; no bars = no new entries |
 | 13 | Sync the PC clock | manual, rare | one tap (Sync the clock) only when the clock guard turns red |
