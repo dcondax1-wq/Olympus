@@ -7,10 +7,10 @@
   const RULE = { soakPct: 0.05, soakPts: 12, near: 0.1, back: 3, away: 0.5, pokeBack: 0.25, big: 1.5, bigBody: 0.6, tugBody: 0.2, tugSize: 0.8, quiet: 0.6, worn: 3, wornBack: 12 };
   const RANK = { pwh: 6, pwl: 6, pdh: 5, pdl: 5, onh: 4, onl: 4, orh: 3, orl: 3, loh: 2, lol: 2, ash: 1, asl: 1 };
   const KINDS = ['Breakout', 'Fake-out', 'Bounce', 'Big push', 'Soaked up', 'Tug of war', 'Quiet', 'Steady'];
-  const n0 = (x) => Math.round(Math.abs(x)).toLocaleString('en-US'), sg = Math.sign, times = (x) => (Math.round(x * 10) / 10).toFixed(1);
+  const n0 = (x) => Math.max(0, Math.ceil(Math.abs(x) - 0.5)).toLocaleString('en-US'), sg = Math.sign, times = (x) => (Math.round(x * 10) / 10).toFixed(1);
   const clock = (t) => { const m = Math.floor(t / 60) % 1440, h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
   const pts = (x) => n0(x) + (n0(x) === '1' ? ' point' : ' points');
-  let H = null; const cache = {};
+  let H = null, T = null; const cache = {};
 
   /** the levels one candle met. ev: broke (closed past it) | back (closed back past it within 3 candles of a break) | poke (traded past, closed back) | near (came close, did not trade past) */
   function events(bars, i, levels, med) {
@@ -48,11 +48,11 @@
   }
   const nm = (e) => /'s /.test(e.name) || /^the /.test(e.name) ? e.name : 'the ' + e.name;
   function sentence(r) {
-    const up = r.move > 0, went = r.move === 0 ? 'ended where it began' : `${up ? 'up' : 'down'} ${pts(r.move)}`, size = r.size == null ? '' : r.size > 0.85 && r.size < 1.15 ? ', a usual size' : `, ${times(r.size)} times the usual size`;
-    const e = r.at, same = e ? r.levels.filter((q) => q.ev === e.ev && q.dir === e.dir).length - 1 : 0, more = same > 0 ? ` and ${same} more level${same > 1 ? 's' : ''}` : '';
+    const up = r.move > 0, went = n0(r.move) === '0' ? 'ended where it began' : `${up ? 'up' : 'down'} ${pts(r.move)}`, size = r.size == null ? '' : r.size > 0.85 && r.size < 1.15 ? ', a usual size' : `, ${times(r.size)} times the usual size`;
+    const e = r.at, same = e ? r.levels.filter((q) => q.ev === e.ev && q.dir === e.dir && !q.worn).length - 1 : 0, more = same > 0 ? ` and ${same} more level${same > 1 ? 's' : ''}` : '';
     switch (r.kind) {
       case 'Soaked up': return `${r.flow.d > 0 ? 'Buyers bought' : 'Sellers sold'} ${n0(r.flow.d)} more, yet price ${up ? 'rose' : 'fell'} ${pts(r.move)}. The push was soaked up.`;
-      case 'Breakout': return e.ev === 'back' ? `Back ${e.dir > 0 ? 'above' : 'under'} ${nm(e)} after ${e.age * 5} minutes on the other side: ${went}${size}.` : `Closed ${e.dir > 0 ? 'above' : 'under'} ${nm(e)}${more}: ${went}${size}.`;
+      case 'Breakout': return e.ev === 'back' ? `Back ${e.dir > 0 ? 'above' : 'under'} ${nm(e)} after ${e.age * 5} minutes on the other side: ${went}.` : `Closed ${e.dir > 0 ? 'above' : 'under'} ${nm(e)}${more}: ${went}${size}.`;
       case 'Fake-out': return e.ev === 'back' ? `Back ${e.dir > 0 ? 'above' : 'under'} ${nm(e)}, ${e.age * 5} minutes after breaking it. The break did not hold.`
         : `Poked ${e.dir > 0 ? 'above' : 'under'} ${nm(e)} by ${pts(Math.max(1, e.over))} and closed back.`;
       case 'Bounce': return e.ev === 'poke' ? `Dipped back ${e.dir > 0 ? 'above' : 'under'} ${nm(e)} by ${pts(Math.max(1, e.over))} and closed ${e.dir > 0 ? 'under' : 'above'} it again.` : `${-e.over < 0.5 ? 'Touched' : `Came within ${pts(Math.max(1, -e.over))} of`} ${nm(e)} and turned ${r.dir > 0 ? 'up' : 'down'} ${pts(r.move)}.`;
@@ -60,6 +60,17 @@
       case 'Tug of war': return `Tug of war: moved over ${pts(r.range)}, ended ${n0(r.move) === '0' ? 'where it began' : `${pts(r.move)} from where it began`}.`;
       case 'Quiet': return `Quiet: only ${pts(r.range)} from top to bottom${size}.`;
       default: return `Steady: ${went}${size}.`;
+    }
+  }
+  /** the same in at most 44 letters, for a tight spot on a phone */
+  function short(r) {
+    const e = r.at, m = n0(r.move) === '0' ? 'flat' : (r.move > 0 ? 'up ' : 'down ') + n0(r.move), N = e && nm(e).replace(/^the /, '').replace("first half hour's", 'first 30 min'), side = e && (e.dir > 0 ? 'over' : 'under');
+    switch (r.kind) {
+      case 'Soaked up': return `${r.flow.d > 0 ? 'Buyers' : 'Sellers'} soaked up, ${m}`;
+      case 'Breakout': return `${e.ev === 'back' ? 'Back' : 'Broke'} ${side} ${N}, ${m}`;
+      case 'Fake-out': return e.ev === 'back' ? `Back ${side} ${N}, ${m}` : `Fake poke ${side} ${N}`;
+      case 'Bounce': return `Bounced off ${N}, ${m}`;
+      default: return `${r.kind}, ${m}`;
     }
   }
   /** one closed candle. ctx {day, t0 (18:00 wall), bars [{t,o,h,l,c, b?, s?, nq? [o,h,l,c], m1?}], levels [{id,name,px,from}], med [per 5-minute slot since 18:00]} . Reads bars 0..i only. */
@@ -71,9 +82,9 @@
     const v = [f.h1, f.m15, f.m5, f.m1], up = v.filter((x) => x > 0).length, dn = v.filter((x) => x < 0).length, known = v.filter((x) => x != null).length;
     const r = { i, day: ctx.day, t: b.t, end: b.t + 300, clock: clock(b.t), o: q[0], h: q[1], l: q[2], c: q[3], move, range, med, size, flow, soaked: k.kind === 'Soaked up', levels: ev, kind: k.kind, dir: k.dir, at: k.at,
       agree: { ...f, up, dn, known, all: known === 4 && (up === 4 || dn === 4), text: known < 2 ? 'Too early to compare.' : up === known ? `All ${known} time frames point up.` : dn === known ? `All ${known} time frames point down.` : `${up} of ${known} time frames point up, ${dn} down.` } };
-    r.text = sentence(r); return r;
+    r.text = sentence(r); r.short = short(r); return r;
   }
-  function load(h) { H = h; for (const k in cache) delete cache[k]; return api; }
+  function load(h) { H = h; for (const k in cache) delete cache[k]; T = null; return api; }
   /** the packed day of history.json -> ctx */
   function ctxOf(day) {
     if (cache[day]) return cache[day]; const D = H && H.days[day]; if (!D) return null; const p = (v) => D.base + v / 4;
@@ -92,9 +103,23 @@
     const luck = b.pct >= k.lo && b.pct <= k.hi, o = { kind, n: k.n, on: k.on, pct: k.pct, lo: k.lo, hi: k.hi, base: { n: b.n, on: b.on }, basePct: b.pct, luck, since: kind === 'Soaked up' ? H.flowSince : H.since };
     o.text = k.n < 30 ? `Only ${k.n} like it: too few to say.` : `${o.kind}: went on for 30 minutes ${Math.round(k.pct)}% of ${k.n.toLocaleString('en-US')} times. Any candle: ${Math.round(b.pct)}%.${luck ? ' No real difference.' : ''}`; return o;
   }
-  let T = null;
+  /** how far NQ moved in the next 30 minutes, top to bottom, against the usual for that clock time (1 = usual). size = the candle's own size. Direction is not in it */
+  function reachOdds(size, part) {
+    const G = H.reach[part === 'night' ? 'night' : 'day'], g = G.find((x) => size >= x.from && (x.to == null || size < x.to)); if (!g) return null;
+    return { ...g, text: `After a candle ${g.to == null ? `${g.from} times the usual size or more` : g.from ? `${g.from} to ${g.to} times the usual size` : `under ${g.to} times the usual size`}, the next 30 minutes covered ${times(g.mid)} times the usual ground (${g.n.toLocaleString('en-US')} times). It says how far, not which way.` };
+  }
+  /** the short list of clues behind a reading: [{k, text, for: 1 up, -1 down, 0 neither}] */
+  function clues(r) {
+    const o = [], up = r.move > 0 ? 1 : r.move < 0 ? -1 : 0;
+    if (r.size != null) o.push({ k: 'size', for: 0, text: `Range ${pts(r.range)}. Usual at ${r.clock}: ${n0(r.med)}. That is ${times(r.size)} times.` });
+    o.push({ k: 'body', for: up, text: r.range ? `Closed ${pts(r.move)} ${up >= 0 ? 'up' : 'down'}, ${Math.round((r.c - r.l) / r.range * 100)}% of the way from its low to its high.` : 'Did not move.' });
+    o.push(r.flow ? { k: 'flow', for: sg(r.flow.d), text: r.flow.d ? `${r.flow.d > 0 ? 'Buyers bought' : 'Sellers sold'} ${n0(r.flow.d)} more: ${(Math.abs(r.flow.pct) * 100).toFixed(1)}% of ${n0(r.flow.b + r.flow.s)} contracts.` : 'Bought and sold were even.' } : { k: 'flow', for: 0, text: 'Bought and sold were not recorded here.' });
+    if (r.soaked) o.push({ k: 'soaked', for: up, text: `The other side took it all: price went ${up > 0 ? 'up' : 'down'} against the push.` });
+    for (const e of r.levels.filter((x) => !x.worn).slice(0, 3)) o.push({ k: 'level', for: e.ev === 'broke' || e.ev === 'back' ? e.dir : -e.dir, id: e.id, text: e.ev === 'broke' || e.ev === 'back' ? `Closed ${e.dir > 0 ? 'above' : 'under'} ${nm(e)} (${P2(e.px)}).` : e.ev === 'poke' ? `Traded ${pts(Math.max(1, e.over))} ${e.dir > 0 ? 'above' : 'under'} ${nm(e)} (${P2(e.px)}), closed back.` : `Came close to ${nm(e)} (${P2(e.px)}), did not trade past.` });
+    o.push({ k: 'agree', for: r.agree.all ? (r.agree.up ? 1 : -1) : 0, text: r.agree.text }); return o;
+  }
   function touches() {
-    if (T) return T; const P = H.touch, raw = typeof atob === 'function' ? Uint8Array.from(atob(P.paths), (c) => c.charCodeAt(0)) : Uint8Array.from(Buffer.from(P.paths, 'base64')), a = new Int8Array(raw.buffer, raw.byteOffset, raw.length), W = P.width;
+    if (T) return T; const P = H.touch, raw = typeof atob === 'function' ? Uint8Array.from(atob(P.paths), (z) => z.charCodeAt(0)) : Uint8Array.from(Buffer.from(P.paths, 'base64')), a = new Int8Array(raw.buffer, raw.byteOffset, raw.length), W = P.width;
     T = P.rows.map((r, k) => ({ k, date: P.dates[r[0]], id: P.ids[r[1]], side: /h$/.test(P.ids[r[1]]) ? 1 : -1, slot: r[2], hour: Math.floor(((r[2] * 5) / 60 + 18) % 24), speed: r[3] / 10, fast: r[3] / 10 >= P.fast, past: !!r[4], u: r[5] / 100, path: () => { const o = new Array(W); for (let j = 0; j < W; j++) o[j] = a[k * W + j] * r[5] / 100; return o; } }));
     return T;
   }
@@ -111,18 +136,23 @@
   const paths = (f) => pick(f || {});
 
   // ---------------------------------------------------------------- ATLAS's next step (from the shared planner's plans; a drawing, never an order)
-  const STEPS = ['Get there', 'Poke through', 'Close back', 'Trade'];
-  /** plans = planner.day(day, realT) (or FrontModel's day.plans(T)); px = the last price. The nearest living plan: {plan, lit (0..4 steps done), steps, next, gap (points to the next step or null), text} or null */
+  const STEPS = { sr: ['Get there', 'Poke through', 'Close back', 'Trade'], macd: ['Get there', 'Poke through', 'Close back', 'Trade'], ema: ['Get there', 'Touch it', 'Turn back', 'Trade'] };
+  const far = (g) => (g < 1 ? 'less than a point away' : pts(g) + ' away'), P2 = (x) => x.toLocaleString('en-US', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  /** plans = planner.day(day, realT) (or FrontModel's day.plans(T)); px = the last price. The living plan that is furthest along; one the rules refuse as it stands comes last.
+      {plan, lit (0..4 steps done), steps, next, to (price of the next step), gap (points to it, or null), refused, text} or null */
   function atlas(plans, px) {
-    let best = null;
+    let best = null; const better = (a, b) => a.refused !== b.refused ? b.refused : a.lit !== b.lit ? a.lit > b.lit : (a.gap || 0) < (b.gap || 0);
     for (const m of plans || []) {
-      if (!['waiting', 'close', 'on'].includes(m.state)) continue; const c = m.code || '', L = m.side === 'long', on = m.state === 'on', sr = m.kind === 'sr';
-      const swept = /swept|deep|signal/.test(c) || (c === 'nogoal' && m.state === 'close'), sig = c === 'signal', lit = on ? 4 : sig ? 3 : swept ? 2 : m.state === 'close' ? 1 : 0, to = m.px, gap = on || sig ? null : lit === 2 ? Math.max(0, L ? to - px : px - to) : Math.max(0, L ? px - to : to - px);
-      const name = m.level, text = on ? `ATLAS's plan is running: ${L ? 'bought' : 'sold'} at ${m.entry.toLocaleString('en-US')}.` : sig ? 'All its checks are done. The next candle would open the trade.' : lit === 2 ? `Next: a close back ${L ? 'above' : 'under'} ${name}, ${pts(gap)} away.` : `Next: a ${L ? 'dip under' : 'poke above'} ${name}, ${pts(gap)} away.`;
-      const o = { plan: m, lit, steps: STEPS.map((s, i) => ({ name: s, lit: i < lit })), next: STEPS[lit] || null, gap, text, exact: sr }; if (!best || o.lit > best.lit || (o.lit === best.lit && (o.gap || 0) < (best.gap || 0))) best = o;
+      if (!['waiting', 'close', 'on'].includes(m.state)) continue; const c = m.code || '', L = m.side === 'long', on = m.state === 'on', ema = m.kind === 'ema', refused = !on && (c === 'deep' || c === 'nogoal');
+      const beyond = L ? px < m.px : px > m.px, trail = (m.steps || []).map((z) => z.code), done = ema ? trail.includes('ema.touch') && m.state === 'close' : /swept|deep/.test(c) || (c === 'nogoal' && m.state === 'close') || (m.kind === 'macd' && m.state === 'close');
+      const lit = on ? 4 : c === 'signal' ? 3 : done ? 2 : m.state === 'close' ? 1 : 0, back = ema || m.kind === 'macd' ? (m.entry != null ? m.entry : m.px) : m.px, to = lit >= 3 ? null : lit === 2 ? back : m.px;
+      const gap = to == null ? null : Math.max(0, lit === 2 ? (L ? to - px : px - to) : ema ? (L ? px - to : to - px) : beyond ? 0 : Math.abs(px - to)), where = to == null ? '' : lit === 2 && to !== m.px ? P2(Math.round(to * 4) / 4) : m.level;
+      const text = on ? `ATLAS's plan is running: ${L ? 'bought' : 'sold'} at ${P2(m.entry)}.` : refused ? m.when : lit === 3 ? 'All its checks are done. The next candle would open the trade.'
+        : lit === 2 ? `Next: a 5-minute close back ${L ? 'above' : 'under'} ${where}, ${far(gap)}.` : ema ? `Next: price ${L ? 'eases back' : 'bounces back'} to ${where}, ${far(gap)}.` : `Next: a ${L ? 'dip under' : 'poke above'} ${where}, ${far(gap)}.`;
+      const names = STEPS[m.kind] || STEPS.sr, o = { plan: m, lit, steps: names.map((s, i) => ({ name: s, lit: i < lit })), next: names[lit] || null, to, gap, refused, text }; if (!best || better(o, best)) best = o;
     }
     return best;
   }
-  const api = { load, day, at, near, read, events, classify, sentence, ctx: ctxOf, kindOdds, touchOdds, paths, atlas, KINDS, RULE, clock, get history() { return H; } };
+  const api = { load, day, at, near, read, events, classify, sentence, ctx: ctxOf, kindOdds, reachOdds, clues, touchOdds, paths, atlas, KINDS, RULE, clock, get history() { return H; } };
   return api;
 });

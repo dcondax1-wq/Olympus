@@ -102,6 +102,17 @@ for part in ("day", "night"):
     if (f.kind == "Soaked up").any(): kinds[part]["Soaked up"] = rate(f[f.kind == "Soaked up"])
     kinds[part]["_all"], kinds[part]["_flow"] = rate(a), rate(f)
 
+# ---- how far it went next: the 30 minutes after each candle, top to bottom, against the usual for that clock (60 sessions before)
+P = {c: five.pivot(index="sess", columns="m", values=c).reindex(columns=range(SLOTS)) for c in ("high", "low")}
+roll = lambda c, f: f([P[c].shift(-k, axis=1).values for k in range(1, 7)])
+ahead = pd.DataFrame(roll("high", np.maximum.reduce) - roll("low", np.minimum.reduce), index=piv.index, columns=piv.columns)   # a missing candle = no answer
+ratio, size = ahead / ahead.shift(1).rolling(60, min_periods=30).median(), piv / med
+reach = {}; EDGE = [0, .6, 1, 1.5, 2, 3, None]
+for part, (x, y) in dict(day=(186, 258), night=(0, 180)).items():
+    z, t = size.loc[:, x:y - 1].values.ravel(), ratio.loc[:, x:y - 1].values.ravel(); ok = np.isfinite(z) & np.isfinite(t); z, t = z[ok], t[ok]
+    reach[part] = [{"from": a, "to": b, "n": int(g.sum()), "mid": round(float(np.median(t[g])), 2), "lo": round(float(np.quantile(t[g], .1)), 2), "hi": round(float(np.quantile(t[g], .9)), 2)}
+        for a, b in zip(EDGE, EDGE[1:]) for g in [(z >= a) & (z < (b or 1e9))]]
+
 # ---- the first touch of each level, and one hour later. The same for random prices
 X = {s: tuple(G[s][c].values.astype(float) for c in ("open", "high", "low", "close")) + (G[s].m.values.astype(int),) for s in use}
 def first(s, side, px, k0):
@@ -140,6 +151,12 @@ for s, i, side, px, j, past, sp in T:
     c, m = X[s][3], X[s][4]; v = np.array([(c[max(0, q)] - px) * side for q in range(j - BEFORE, j + AFTER + 1)]); u = max(1, int(np.ceil(np.abs(v).max() / 127 * 100)))
     buf += np.round(v / (u / 100)).astype(np.int8).tobytes(); rowsT.append([di[s], IDS.index(i), int(m[j]), int(round(sp * 10)), int(past), u])
 
+years = {}                                                                  # does any number hold year after year?
+for y in sorted({date(s)[:4] for s in use}):
+    yy = np.array([date(s)[:4] == y for s in piv.index]); z, w = size.loc[yy, 186:257].values.ravel(), ratio.loc[yy, 186:257].values.ravel(); ok = np.isfinite(z) & np.isfinite(w)
+    k = R[(R.set == 0) & (R.part == "day") & (R.s.map(lambda s: date(s)[:4]) == y)]; t = [z for z in T if date(z[0])[:4] == y]
+    years[y] = {"reach2": round(float(np.median(w[ok & (z >= 2)])), 2), "reachAny": round(float(np.median(w[ok])), 2), "touches": len(t), "past": round(float(np.mean([z[5] for z in t])) * 100, 1), "kinds": {q: [int((k.kind == q).sum()), round(float(k[k.kind == q].on.mean()) * 100, 1)] for q in KIND if (k.kind == q).any()}}
+
 # ---- the four recorded days
 one = load("data/NQ_1m.csv", 60); days = {}
 for day in DAYS:
@@ -150,9 +167,11 @@ for day in DAYS:
     print(day, len(g), "candles,", sum(r.w in flow for r in g.itertuples()), "with bought and sold")
 fs = sorted(t for t in flow)
 doc = {"v": 1, "about": "Recorded NQ history for the candle reader. Counts of what happened, never a forecast.", "since": date(use[0]), "to": date(use[-1]), "sessions": len(use), "flowSince": date(fs[0] // 86400), "flowDays": int(R[R.set == 1].s.nunique()),
-       "kinds": kinds, "touch": {"ids": IDS, "before": BEFORE, "after": AFTER, "width": BEFORE + AFTER + 1, "fast": FAST, "dates": [date(d) for d in dates], "rows": rowsT, "paths": base64.b64encode(bytes(buf)).decode(),
+       "kinds": kinds, "years": years, "reach": reach, "touch": {"ids": IDS, "before": BEFORE, "after": AFTER, "width": BEFORE + AFTER + 1, "fast": FAST, "dates": [date(d) for d in dates], "rows": rowsT, "paths": base64.b64encode(bytes(buf)).decode(),
        "random": [[*k, *v] for k, v in sorted(cnt.items())]}, "days": days}
 txt = json.dumps(doc, separators=(",", ":"))
 open(os.path.join(HERE, "history.json"), "w").write(txt); open(os.path.join(HERE, "history.js"), "w").write("/* made by build_history.py: history.json for pages opened from a folder */\nwindow.CHART_HISTORY=" + txt + ";\n")
 print(len(txt) // 1024, "KB", len(use), "sessions", seen, "levels", len(T), "first touches, past", round(np.mean([t[5] for t in T]) * 100, 1), "% random", round(sum(v[1] for v in cnt.values()) / sum(v[0] for v in cnt.values()) * 100, 1), "%", "fast from", FAST)
 for p in kinds: print(p, {k: (v["n"], v["pct"], v["lo"], v["hi"]) for k, v in kinds[p].items()})
+for p in reach: print("reach", p, [(g["from"], g["n"], g["mid"], g["lo"], g["hi"]) for g in reach[p]])
+for y in years: print(y, years[y])

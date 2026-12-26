@@ -27,6 +27,21 @@
    "t": "Checks against the recorded files, including that no reading uses the future",
    "k": "test",
    "p": "tests/test_w26_c_brain.mjs"
+  },
+  {
+   "t": "Size carries on, direction does not: after a candle 2 to 3 times the usual size (7,243 cases, 9:30 to 4) the next 30 minutes covered 1.7 times the usual ground, any candle about 1.0. Higher than any candle in each year 2021 to 2026. How far, not which way",
+   "k": "result",
+   "p": "research/design/chart-1226/shared/history.json"
+  },
+  {
+   "t": "A clue list and a short line for tight phone spots for every candle",
+   "k": "new",
+   "p": "research/design/chart-1226/shared/reader.js"
+  },
+  {
+   "t": "ATLAS step helper: plans its rules would refuse no longer light any step as if a trade were near",
+   "k": "fix",
+   "p": "research/design/chart-1226/shared/reader.js"
   }
  ],
  "wire": [],
