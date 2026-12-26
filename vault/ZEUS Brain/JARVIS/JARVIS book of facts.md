@@ -10,7 +10,7 @@ areas: 24
 > [!abstract] 24 areas
 > Every number the dashboards show, as a full sentence that names the account, the day and the source. Read fresh from the site's files; nothing is typed in.
 
-The finder by meaning knows 3,553 ways to ask, with everyday wordings for 758 topics. It runs on the phone: a question never leaves it for this.
+The finder by meaning knows 3,611 ways to ask, with everyday wordings for 758 topics. It runs on the phone: a question never leaves it for this.
 
 | Area | What it answers | Note |
 |---|---|---|
