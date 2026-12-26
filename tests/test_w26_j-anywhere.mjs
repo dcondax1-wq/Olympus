@@ -6,7 +6,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), J = 
 const N = await mod('anywhere-numbers.js'), T = await mod('anywhere-terms.js'), S = await mod('anywhere-source.js'), A = await mod('anywhere-ask.js');
 let bad = 0; const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); console.log((ok ? '[PASS] ' : '[FAIL] ') + name + (ok ? '' : `   got ${JSON.stringify(got)} want ${JSON.stringify(want)}`)); if (!ok) bad++; };
 const p = (s) => N.parse(s).map((x) => `${x.raw}:${x.kind}`).join(' ');
-eq('dates are one thing, not three numbers', [p('Paused until Tue Jan 5'), p('2026-10-28 · Wed 03:43 ET · -1.03R'), p('last day Mon 12-28'), p('Wed 23 Dec NY: 5 Marlins')], ['Tue Jan 5:date', '2026-10-28:date 03:43 ET:clock -1.03R:r', 'Mon 12-28:date', 'Wed 23 Dec:date 5:count']);
+eq('dates are one thing, not three numbers', [p('Paused until Tue Jan 5'), p('2026-10-28 · Wed 03:43 ET · -1.03R'), p('last day Mon 12-28'), p('Wed 23 Dec NY: 5 Marlins'), p('paper Dec 23: 1 trade')], ['Tue Jan 5:date', '2026-10-28:date 03:43 ET:clock -1.03R:r', 'Mon 12-28:date', 'Wed 23 Dec:date 5:count', 'Dec 23:date 1:count']);
 eq('names are not numbers', [p('Q3 NQ1! P6 3D'), p('Rapid EOD 25K #2')], ['', '25K:name 2:name']);
 eq('a range is not a minus', p('9:30-10:00, 8 to 80 points'), '9:30:clock 10:00:clock 8:count 80 points:count');
 eq('money, signs, thousands', N.parse('−$1,204.50 and $1.2M and +3.4%').map((x) => x.n), [-1204.5, 1200000, 3.4]);
@@ -30,7 +30,7 @@ eq('a chance is never called a level', [t('64%', 'the overnight high gets taken'
 eq('whole words come before number labels', ['eval', 'sell-side liquidity', 'MNQ', 'drawdown'].map((w) => T.word(w).name), ['Eval', 'Liquidity', 'MNQ, the micro', T.word('worst drawdown').name]);
 eq('a word nearby is not a meaning: the kind of number has to fit', [T.term({ kind: 'count', value: '2', n: 2, unit: '', label: 'Room', head: '', line: 'Room for about 2 losing trades' })?.id || null, T.term({ kind: 'money', value: '$11,179', n: 11179, unit: '$', label: 'PF 1.21', head: '', line: '' })?.id || null, T.term({ kind: 'count', value: '+18.5 pts', n: 18.5, unit: 'pts', label: 'Prev day high', head: '', line: '' }).id], [null, null, 'dist']);
 eq('words he can tap', ['VIX', 'Profit factor', 'Room left', 'Tuesday lunch'].map((w) => (T.word(w) || {}).id || null), ['vix', 'pf', 'room', null]);
-eq('compare: difference and times; different kinds refused', [T.compare(x('$546', 'room', 'ATLAS'), x('$1,159', 'room', 'Zlarior')).t, T.compare(x('$546', 'room'), x('62%', 'won')).ok], ['$613 apart: room is higher. That is 2.1 times as much.', false]);
+eq('compare: difference and times; different kinds refused', [T.compare(x('$546', 'room', 'ATLAS'), x('$1,159', 'room', 'Zlarior')).t, T.compare(x('$546', 'room'), x('62%', 'won')).ok], ['$613 apart. $1,159 is the higher one, 2.1 times as much.', false]);
 const board = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/web_public/board/board.json'), 'utf8')), acc = board.accounts.find((a) => a.room), money = '$' + Math.round(acc.room).toLocaleString('en-US');
 const hit = S.seek(board, x(money, 'room', acc.name));
 eq('source: his room is found in the PC\'s report, at the right place', [!!hit && hit.score >= 3.5, /accounts\.\d+\.room$/.test(hit && hit.path)], [true, true]);
