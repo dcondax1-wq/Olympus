@@ -51,8 +51,9 @@ import * as C from "%s";
 const doc = JSON.parse(process.argv[2]), lite = JSON.parse(process.argv[3]), roi = JSON.parse(process.argv[4]);
 const L = C.ledger(doc, lite);
 const doc2 = JSON.parse(JSON.stringify(doc)); doc2.accounts[0].resets = [{ day: '2026-11-30', usd: 91.8 }];
+const buy = { best: { line: 'Best next buy: a Rapid EOD 50K at $165.00.' } }, rule = { rule: 'No new eval until one is lost (your rule).' };
 const lite2 = JSON.parse(JSON.stringify(lite)); lite2.mf.a.find((r) => r.id === 'atlas').f.pt = 800; lite2.mf.a.find((r) => r.id === 'atlas').f.pn = 1;
-console.log(JSON.stringify({ L, reset: C.ledger(doc2, lite).rows[0], paid: C.ledger(doc, lite2), fl: C.buyNext(lite, roi), nofl: C.buyNext({}, roi), none: C.buyNext(null, null), empty: C.ledger(null, null).total }));
+console.log(JSON.stringify({ L, reset: C.ledger(doc2, lite).rows[0], paid: C.ledger(doc, lite2), fl: C.buyNext(lite, buy), nofl: C.buyNext({}, buy), rule: C.buyNext(lite, rule), real: C.buyNext(lite, roi), none: C.buyNext(null, null), empty: C.ledger(null, null).total }));
 """
 
 
@@ -105,6 +106,8 @@ def part_b():
     check("b. buy next = the PC's fleet line (with slots), else roi.json's best, else an honest 'not sent'",
           o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] == "roi"
           and "Rapid EOD 50K" in o["nofl"]["text"] and o["none"]["src"] is None, (o["fl"], o["nofl"]))
+    check("b. while he may not buy (12-26: roi.json holds his rule, no best buy), the rule wins over an old 'buy next' line from the PC",
+          o["rule"] == {"src": "rule", "text": "No new eval until one is lost (your rule).", "slots": None} and (o["real"]["src"] == "rule") == ("best" not in roi), (o["rule"], o["real"]))
     check("b. no ledger = empty totals, no throw", o["empty"]["n"] == 0)
 
 
@@ -122,12 +125,12 @@ def part_c():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={"json?poll=1": TA.ndjson(core, exts)})
                 p.add_init_script(f"Date.now = () => {TA.NOW * 1000};")
                 p.goto(f"{origin}/nq/roi.html#ledger")
-                p.wait_for_function("document.querySelectorAll('#ledger .lg-row').length === 5 && /fleet plan/.test(document.getElementById('ledger').textContent)"
+                p.wait_for_function("document.querySelectorAll('#ledger .lg-row').length === 5 && /No new eval until one is lost/.test(document.getElementById('ledger').textContent)"
                                     " && window.NQ_ROI && window.NQ_ROI.ready()", timeout=60000, polling=250)
                 o = p.evaluate("""() => ({ txt: document.getElementById('ledger').textContent, plans: document.querySelectorAll('#plans .rp').length,
                     best: document.getElementById('best').textContent })""")
-                check(f"c. {name}: 6 ledger rows (ATLAS FUNDED $883 NT), the live fleet buy-next line, the eval-economics cards still drawn",
-                      "ATLAS 25K" in o["txt"] and "FUNDED" in o["txt"] and "$883 NT" in o["txt"] and "Funded slots planned: 4/5" in o["txt"] and o["plans"] >= 4
+                check(f"c. {name}: 6 ledger rows (ATLAS FUNDED $883 NT), his no-buy rule (no old 'buy next' line), the eval-economics cards still drawn",
+                      "ATLAS 25K" in o["txt"] and "FUNDED" in o["txt"] and "$883 NT" in o["txt"] and "Funded slots planned" not in o["txt"] and "Rapid EOD 50K ($165" not in o["txt"] and o["plans"] >= 4
                       and "You hold 5 accounts (1 funded)" in o["best"] and "in use" not in o["best"], (o["txt"][:300], o["plans"]))
                 check(f"c. {name}: no account id on the page", not re.search(r"MFFU(EV|SF)\d|\b\d{6,}\b", o["txt"]))
                 check(f"c. {name}: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
