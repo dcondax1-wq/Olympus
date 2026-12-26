@@ -988,10 +988,10 @@
     },
     {
      "attack": "scripted",
-     "name": "Without coins whose trades are one operator's script",
+     "name": "Without the two programs whose trades look staged",
      "state": "killed",
      "avg": -50.29,
-     "why": "-$50.29 a coin with the best 5% out too; 94 scripted coins left out, the other 114 make +11.08 on average, middle -100.00"
+     "why": "-$50.29 a coin with the best 5% out too; 94 such coins left out, the other 114 make +11.08 on average, middle -100.00"
     }
    ],
    "verdict": "killed"
@@ -1072,10 +1072,10 @@
     },
     {
      "attack": "scripted",
-     "name": "Without coins whose trades are one operator's script",
+     "name": "Without the two programs whose trades look staged",
      "state": "killed",
      "avg": -68.34,
-     "why": "-$68.34 a coin with the best 5% out too; 72 scripted coins left out, the other 107 make -29.66 on average, middle -100.00"
+     "why": "-$68.34 a coin with the best 5% out too; 72 such coins left out, the other 107 make -29.66 on average, middle -100.00"
     }
    ],
    "verdict": "killed"
@@ -1163,10 +1163,10 @@
     },
     {
      "attack": "scripted",
-     "name": "Without coins whose trades are one operator's script",
+     "name": "Without the two programs whose trades look staged",
      "state": "killed",
      "avg": -99.14,
-     "why": "-$99.14 a coin with the best 5% out too; 72 scripted coins left out, the other 107 make -44.87 on average, middle -100.00"
+     "why": "-$99.14 a coin with the best 5% out too; 72 such coins left out, the other 107 make -44.87 on average, middle -100.00"
     }
    ],
    "verdict": "killed"
@@ -1254,10 +1254,10 @@
     },
     {
      "attack": "scripted",
-     "name": "Without coins whose trades are one operator's script",
+     "name": "Without the two programs whose trades look staged",
      "state": "killed",
      "avg": -99.69,
-     "why": "-$99.69 a coin with the best 5% out too; 72 scripted coins left out, the other 107 make -35.91 on average, middle -100.00"
+     "why": "-$99.69 a coin with the best 5% out too; 72 such coins left out, the other 107 make -35.91 on average, middle -100.00"
     }
    ],
    "verdict": "killed"

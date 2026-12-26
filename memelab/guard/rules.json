@@ -36,7 +36,7 @@
   {"name": "The connect-your-wallet page", "see": "A page that looks real, a countdown, 'limited supply'. One approval lets a program empty the wallet.", "do": "Type addresses yourself. Reject any approval you do not understand.", "src": "fbi_drainer"},
   {"name": "The friendly stranger or trading group", "see": "You were added to a chat, or met somebody online who trades well.", "do": "Do not reply. Delete and block.", "src": "cftc_chat"},
   {"name": "The money-back helper", "see": "After a loss somebody offers to recover it for a fee.", "do": "Second scam on the same person. Report to ic3.gov, pay nobody.", "src": "ic3_2025"},
-  {"name": "The one-man market", "see": "A new coin's first hour is one smooth climb: many small buys on a steady beat, hardly a sale.", "do": "One operator can draw that with dozens of own wallets. Leave it. Recorded: 7 of 7 such coins we opened had the same wallets again and again and were worth $0 a day later."},
+  {"name": "The one-man market", "see": "A new coin's first hour is one smooth climb: dozens of small buys on a steady beat.", "do": "One operator can draw that with dozens of own wallets. Leave it. Recorded: we opened 12 such pools, mostly the same wallets again and again, all worth $0 a day later."},
   {"name": "The guaranteed profit", "see": "Anybody promising a profit.", "do": "The FTC says it plainly: that is a scam.", "src": "ftc"}
  ],
  "facts": [

@@ -1,8 +1,8 @@
 {
-"about": "Which plain Ethereum pools of the two m-odds samples sell the same copied coin program (code read from the chain, numbers inside it ignored). scripted = pools of that program were opened and the same trades by reused wallets were found",
+"about": "Which plain Ethereum pools of the two m-odds samples sell the same copied coin program (code read from the chain, numbers inside it ignored). scripted = pools of that program were opened and mostly the same wallets were found trading in them",
 "scripted": {
-"53f22313:1847": "3 of 3 pools opened: the same 34 wallets make the same 59 trades, no outsider",
-"2ec77c9b:1721": "4 of 4 pools opened: 53 to 55 trades by exactly 50 wallets on the same blocks, wallets shared between coins"
+"53f22313:1847": "6 paying pools opened: 57 to 59 trades each, 34 or 35 wallets, 33 of them in all 6",
+"2ec77c9b:1721": "6 paying pools opened: up to 50 wallets each; in 4 of the 6 nearly every wallet was already in another opened pool"
 },
 "family": {
 "ethereum:0xcae12e3859814a5f97aa01e4bb330cb139e8e990": "53f22313:1847",

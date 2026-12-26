@@ -23,7 +23,7 @@ OUT = os.path.join(house.ROOT, "research", "memelab", "guard_newcoins.json")
 FAKE, MIN_MOMENTS, MIN_COINS = 5e6, 20, 50
 NAMES = {"costs": "After normal costs", "app": "Bought in a wallet app (0.85% more a side)", "best1": "Without its best coin", "best5": "Without its best 5%",
          "later": "Bought at the next look", "moment": "Without its best moment", "halves": "Both halves of the time", "boot": "Moments reshuffled",
-         "copies": "Copies of one coin program counted as one story", "scripted": "Without coins whose trades are one operator's script"}
+         "copies": "Copies of one coin program counted as one story", "scripted": "Without the two programs whose trades look staged"}
 COPIES = os.path.join(house.ROOT, "research", "memelab", "guard_copies.json")
 
 
@@ -95,7 +95,7 @@ def attack(rows, i, j, chain, seed=7, copies=None):
         own = np.array([k not in copies["scripted"] for k in fam])
         if own.any() and not own.all():
             q = np.sort(p[own])
-            add("scripted", q[:-max(1, -(-len(q) * 5 // 100))].mean(), " with the best 5%% out too; %d scripted coins left out, the other %d make %+.2f on average, middle %+.2f" % ((~own).sum(), len(q), q.mean(), np.median(q)))
+            add("scripted", q[:-max(1, -(-len(q) * 5 // 100))].mean(), " with the best 5%% out too; %d such coins left out, the other %d make %+.2f on average, middle %+.2f" % ((~own).sum(), len(q), q.mean(), np.median(q)))
     dead = any(x["state"] == "killed" for x in out)
     return dict(n=len(p), moments=len(ks), unknown=len(unknown), unknown_as_dead=round(float((p.sum() - 100 * len(unknown)) / (len(p) + len(unknown))), 2), fake=fake, avg=round(float(p.mean()), 2),
                 median=round(float(np.median(p)), 2), range95=band, made_money=round(float((p > 0).mean()), 3), attacks=out,

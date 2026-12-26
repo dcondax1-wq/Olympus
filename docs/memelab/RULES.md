@@ -52,7 +52,7 @@ These shares are house rules, not a tested result. In a pool a stop order does n
 | free coins you never asked for | bait with a link (FBI alert, June 2025) |
 | a chat that added you | delete and block (US regulator CFTC) |
 | a coin's first day on an exchange | the price can be far off: SHIB cost 8 times more on Coinbase than elsewhere on Sep 10, 2021 |
-| the first hour is one smooth climb, many small buys, hardly a sale | one person with dozens of wallets can draw that. We opened 7 such coins: the same wallets again and again, all worth $0 a day later |
+| a new coin's first hour is one smooth climb with dozens of small buys | one operator with many wallets can draw that. We opened 12 such pools: mostly the same wallets again and again, all worth $0 a day later |
 | "guaranteed" | a scam (FTC) |
 
 Recorded: people reported **$11.37 billion** of crypto-related losses to the FBI for 2025, in 181,565 reports. That is reported cases, not your odds.

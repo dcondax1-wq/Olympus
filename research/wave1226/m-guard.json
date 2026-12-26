@@ -1,7 +1,7 @@
 {
  "lane": "m-guard",
  "done": false,
- "summary": "Nothing is proven to make money yet: all 18 trading rules we attacked failed. The one plus on paper (new Ethereum coins, sold after an hour) is not proven and partly one operator trading with himself.",
+ "summary": "Nothing is proven to make money yet: all 18 trading rules we attacked failed. The one plus on paper (new Ethereum coins, sold after an hour) is not proven and looks partly staged.",
  "items": [
   {
    "t": "House rules in plain words: 8 nevers, 12 traps to spot, taxes, a max-loss plan from one number you type yourself, every source with its date",
@@ -39,7 +39,7 @@
    "p": "research/memelab/guard_newcoins.json"
   },
   {
-   "t": "Why that plus is doubtful: in 7 of 7 pools we opened, one operator's wallets trade with each other (the same 34 wallets, the same 59 trades, in coin after coin). All worth $0 a day later",
+   "t": "Why that plus is doubtful: two copied coin programs make up nearly half of the plain pools. In 6 opened pools of one, the same 33 wallets do the trading every time. It looks like an operator trading with himself; all 12 pools we opened were worth $0 a day later",
    "k": "found",
    "p": "research/memelab/guard_copies.json"
   },
@@ -69,7 +69,7 @@
    "p": "research/memelab/guard.md"
   },
   {
-   "t": "m-safe's danger score, attacked after 60 minutes: killed. 47% right pairs, range 36% to 60%; score 40%, the fact alone 38% right pairs on 86 coins, range of the difference -20 to +25 points",
+   "t": "m-safe's danger score, attacked after 60 minutes (98 coins): no better than a coin toss, 47% right pairs, range 36% to 60%. Nothing in it was read after a coin died",
    "k": "test",
    "p": "research/memelab/guard_score.json"
   },

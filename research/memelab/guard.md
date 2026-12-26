@@ -2,7 +2,7 @@
 
 **Nothing we tested is proven to make money.** All 18 trading rules failed: their results cannot be told from luck, or they lose.
 **Fees alone:** a price that never moves turns $100 into about $38 after 20 round trips in a $10,000 pool, about $67 on Coinbase or Kraken, about $26 on a new pump.fun coin in a wallet app.
-**One plus is left on paper, not proven:** every new Ethereum coin, sold after an hour: average +14$ per $100, middle coin -70$, average could be -9 to +42. Much of it is one operator trading with himself (below).
+**One plus is left on paper, not proven:** every new Ethereum coin, sold after an hour: average +$14 per $100, middle coin -$70, average could be -9 to +42 dollars. Much of it looks like operators trading with themselves (below).
 Everything here is paper: recorded prices and made-up $100 buys. Real results would be worse. Not a tip.
 
 House rules in plain words: `docs/memelab/RULES.md`. How the attacks work: `docs/memelab/RED_TEAM.md`. Numbers for the page: `guard.json`.
@@ -96,14 +96,15 @@ Checked in the raw answers too: every checker was asked within 7 seconds of the 
 | solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 hour | 49 | -39.44 | -93.67 | -69 to +3 | 12% | -65.52 | loses |
 | solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 day | 49 | -73.82 | -96.35 | -90 to -53 | 8% | -89.43 | loses |
 
-### New Ethereum coins, sold after one hour: a plus on paper, NOT PROVEN, and most of it is a stage play
-- All pools, bought at 1 minute: average +23$, middle coin -100$, average could be -11 to +72 (419 coins, two samples, the second one drawn after its rules were written). At 5 minutes: average +14$, middle -70$, -9 to +42.
-- Only the plain v2 and v3 pools at 1 minute: average +62$, middle -100$, +24 to +111 (208 coins). This row got through all eight usual attacks, best 5% out included. So we opened the pools.
-- **What we found on the chain:** 76 programs behind 208 coins. Two coin programs make up 95 of the first 210 of these coins. In 3 of 3 opened pools of the one, the same 34 wallets make the same 59 trades with nearly the same amounts, the price goes
-  up 3 times, and a day later the pool is worth $0. In 4 of 4 opened pools of the other, exactly 50 wallets trade on the same beat, some of them the same wallets again. 26 of 27 coins of the first program "pay" about $300 for that reason.
-  Nobody from outside is seen selling there. What happens when one does, no price record can say.
-- With copies counted as one story, the 1-in-20 bad case is -1$. Without the scripted coins: the other 114 make +11.08 on average, middle -100.00.
-- The two programs were found after seeing the result, and only 7 pools were opened: strong reason for doubt, not a proof about every coin. **Not a tip.** After one day the average is a loss everywhere.
+### New Ethereum coins, sold after one hour: a plus on paper, NOT PROVEN, and much of it looks staged
+- All pools, bought at 1 minute: average +$23, middle coin -$100, average could be -11 to +72 (419 coins, two samples, the second one drawn after its rules were written). At 5 minutes: average +$14, middle -$70, -9 to +42.
+- Only the plain v2 and v3 pools at 1 minute: average +$62, middle -$100, +24 to +111 (208 coins). This row got through all eight usual attacks, best 5% out included. So we opened the pools.
+- **What we found on the chain:** 76 programs behind 208 coins. Two programs make up 95 of the first 210 coins. We opened 6 paying pools of each, spread over the month (recorded).
+  First program: 57 to 59 trades in the first hour in every pool, 34 or 35 wallets, and **33 of those wallets are in all 6 pools**. 26 of its 27 coins "pay" about $300. Second program: up to 50 wallets a pool, and in 4 of the 6 pools
+  nearly every wallet (23 of 23, 40 of 50, 50 of 50, 50 of 50) was already in another pool we opened. All 12 pools were worth $0 a day later.
+  That looks like one operator per program buying and selling with his own wallets. Real people are at most a handful. What happens when a stranger with $100 sells there, no price record can say.
+- With copies counted as one story, the 1-in-20 bad case is -$1. Without the scripted coins: the other 114 make +11.08 on average, middle -100.00.
+- The two programs were found after seeing the result, and 12 pools were opened: strong reason for doubt, not a proof about every coin. **Not a tip.** After one day the average is a loss everywhere.
 
 ## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)
 **12 of 12 killed** at today's fee, 12 of 12 at the old 0.60% too, so the fee does not decide it.
