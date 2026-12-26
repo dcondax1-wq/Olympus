@@ -4,6 +4,8 @@ from __future__ import annotations
 import unicodedata
 
 BURNT = {"0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dead"}
+POOL_OWNERS = {"FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM", "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC", "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh",
+               "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL"}      # programs that hold coins for a pool: not a person
 FAMOUS = {"BTC", "BITCOIN", "ETH", "ETHEREUM", "SOL", "SOLANA", "USDT", "TETHER", "USDC", "BNB", "XRP", "DOGE", "DOGECOIN", "SHIB", "SHIBAINU", "PEPE", "BONK", "WIF", "DOGWIFHAT", "FLOKI",
           "TRUMP", "OFFICIALTRUMP", "MELANIA", "FARTCOIN", "PENGU", "PUMP", "POPCAT", "BRETT", "MOG", "TURBO", "BOME", "GOAT", "PNUT", "MOODENG", "GIGA", "SPX6900", "SPX", "JUP", "JUPITER", "RAY"}
 LOOKS = str.maketrans({"А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "І": "I", "Ј": "J", "К": "K", "М": "M", "О": "O", "Р": "P", "Ѕ": "S", "Т": "T", "Х": "X", "У": "Y", "Α": "A", "Β": "B", "Ε": "E",
@@ -47,7 +49,7 @@ def _solana(r):
         return {}
     tok, ext = r["token"], r.get("token_extensions") or {}
     known = r.get("knownAccounts") or {}
-    skip = {a for a, k in known.items() if k.get("type") in ("AMM", "LOCKER")}
+    skip = POOL_OWNERS | {a for a, k in known.items() if k.get("type") in ("AMM", "LOCKER")}
     for m in r.get("markets") or []:
         skip |= {m.get("pubkey"), m.get("liquidityA"), m.get("liquidityB")}
     out = {"mint_open": bool(tok.get("mintAuthority")), "freeze_open": bool(tok.get("freezeAuthority")), "seize": bool(ext.get("permanentDelegate")),
@@ -61,9 +63,11 @@ def _solana(r):
     lock = [m["lp"] for m in r.get("markets") or [] if m.get("lp") and _f(m["lp"].get("lpLockedPct")) is not None]
     if lock:
         out["lp_locked_pct"] = round(max(lock, key=lambda x: (_f(x.get("quoteUSD")) or 0) + (_f(x.get("baseUSD")) or 0))["lpLockedPct"], 2)
-    if r.get("creator"):
-        out["maker_rugs"] = any("rugged" in (x.get("name") or "").lower() for x in r.get("risks") or [])
-        out["maker_coins"] = len(r.get("creatorTokens") or [])
+    bad = any("rugged" in (x.get("name") or "").lower() for x in r.get("risks") or [])
+    if bad or r.get("creatorTokens") is not None:         # an empty answer is "we do not know the maker's past", not "he has none"
+        out["maker_rugs"] = bad
+    if r.get("creatorTokens") is not None:
+        out["maker_coins"] = len(r["creatorTokens"])
     if r.get("graphInsidersDetected") is not None:
         out["insiders"] = r["graphInsidersDetected"]
     return out

@@ -19,3 +19,7 @@ Coins already empty at the first look are counted beside it, never credited to t
 against two plain rivals, "less money in the pool = worse" and RugCheck's own score; each single flag alone with its n. Many side questions, so some will look good by luck.
 
 **If the pass mark is missed** the result says so in the first line. A low score is never "safe": the words are "no red flag found. That does not mean safe."
+
+## Changes after the first commit (all before 18:15, when the first one-hour look can exist)
+- 17:22: two reading mistakes in `facts.py`, found on the raw answers of the first looks only: the programs that hold coins for a pool are no longer taken for a big wallet, and an empty
+  maker history now means "not checked" instead of "clean". Weights and pass mark untouched.
