@@ -375,7 +375,7 @@ body.hub-crawl .hub-where { line-height: 17px; }
 .cr-ans li b, .cr-ans li time { font-size: 12px; }
 .cr-ans li small, .cr-vwhere, .cr-recl div span, .cr-vrh span { font-size: 13px; line-height: 18px; }
 .cr-obnum b { text-shadow: none; }
-.cr-obnum span, .cr-obcard h3, .cr-obfh h3, .cr-obsk, .cr-vlh { font-size: 12px; letter-spacing: .06em; }
+.cr-obnum span, .cr-obcard h3, .cr-obfh h3, .cr-obsk, .cr-vlh { font-size: 13px; letter-spacing: .06em; }
 .cr-oblessons i { box-shadow: inset 0 0 0 1.5px var(--cr-violet); }
 .cr-vtabs button[aria-pressed="true"], .cr-obread[aria-pressed="true"], .cr-ico[aria-pressed="true"], .cr-recl li.is-best { box-shadow: none; }
 .cr-vfacts .is-got button::before { box-shadow: none; }

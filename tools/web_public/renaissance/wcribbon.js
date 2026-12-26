@@ -7,7 +7,7 @@
  *   finish  swipe right (tasks and planned blocks; wcgest.js) or tap the box
  * News, Google and fixed hours are read only and never move. Storage only through planui commit(): every change can be undone. */
 import * as C from './plancore.js?v=6';
-import { A, h, now, commit, snap, sheet, closeAll, toast, icon, toggleDone, wcCheck, wcBtn, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
+import { A, h, now, commit, snap, sheet, closeAll, toast, icon, toggleDone, wcCheck, wcBtn, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
 import { openItem } from './plancal.js?v=11';
 
 const STEP = 15, MINH = 46, GAP = 4;

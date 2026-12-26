@@ -1,6 +1,6 @@
 /* NQ Week in Review (day-weekreview 2026-11-27): OLYMPUS NIGHT: black, cards #121519, violet outlines + glow, gold accents, mint up. 390x844 first. */
 :root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --red: #ff6b7a;
-  --ink: #eef1f5; --dim: #abaeb2; --faint: #818488; color-scheme: dark; }
+  --ink: #eef1f5; --dim: #abaeb2; --faint: #9498a0; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; min-height: 100vh; overflow-x: hidden;

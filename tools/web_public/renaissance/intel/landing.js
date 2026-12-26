@@ -62,8 +62,8 @@ async function room(cat) {
     wait.length ? h('details', { class: 'hs-fold lx-wait-f' }, h('summary', {}, h('span', { text: `${wait.length} wait for data` }), h('small', { text: `${names.slice(0, 2).join(', ')}` })), h('div', { class: 'lx-list' }, wait)) : null)].filter(Boolean));
 }
 function head(cat) {
-  const n = REG.hubs.filter((x) => x.cat === cat.id).length, b = h('button', { type: 'button', class: 'lx-head', 'aria-expanded': !shut(cat.id), 'aria-controls': `cat-${cat.id}-b` }, h('span', {}, h('h2', { text: cat.name }), h('small', { text: cat.line })), h('em', { text: String(n), 'aria-label': `${n} hubs` }), icon('go'));
-  b.addEventListener('click', () => { const s = prefs.get('shut'), off = !s.includes(cat.id); prefs.set('shut', off ? s.concat(cat.id) : s.filter((x) => x !== cat.id)); $(`cat-${cat.id}`).toggleAttribute('data-shut', off); b.setAttribute('aria-expanded', !off); if (!off && !$(`cat-${cat.id}`).querySelector('.lx-body > *')) fill(cat); });
+  const n = REG.hubs.filter((x) => x.cat === cat.id).length, b = h('button', { type: 'button', class: 'lx-head', 'aria-expanded': String(!shut(cat.id)), 'aria-controls': `cat-${cat.id}-b` }, h('span', {}, h('h2', { text: cat.name }), h('small', { text: cat.line })), h('em', { text: String(n), 'aria-label': `${n} hubs` }), icon('go'));
+  b.addEventListener('click', () => { const s = prefs.get('shut'), off = !s.includes(cat.id); prefs.set('shut', off ? s.concat(cat.id) : s.filter((x) => x !== cat.id)); $(`cat-${cat.id}`).toggleAttribute('data-shut', off); b.setAttribute('aria-expanded', String(!off)); if (!off && !$(`cat-${cat.id}`).querySelector('.lx-body > *')) fill(cat); });
   return b;
 }
 const fill = (cat) => room(cat).catch((e) => { L.err = L.err || String(e); });

@@ -4,7 +4,7 @@
  * payroad.js PAYROAD.parse / .next: never the raw PC post), the "$ a week" slider with the tested odds, real cash in one row; the rest is
  * folded with its key figure; every entry can be added, edited and deleted (with Undo) in place. */
 import * as F from './fincore.js?v=1';
-import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=4';
+import { el, row, list, monthBars, legend, hbars, barsWithLine } from './ob2ui.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL('../', import.meta.url).href;

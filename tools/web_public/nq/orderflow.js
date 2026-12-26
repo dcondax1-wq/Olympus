@@ -2,7 +2,7 @@
 // Reads of_room.json (tools/build_of_room.py) and the PC's public status post (../pc_feed.js fetchLatest: core "price" + "t", ext "ofp" =
 // today's paper bot, engine/oflive.paper_tiny), every 30 s while the screen is visible. model() is pure (node-tested: tests/test_nq_of.py);
 // draw() uses textContent / createElement(NS) only. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests / screenshots).
-import { mount as mountStrip } from './ofstrip.js?v=1';
+import { mount as mountStrip } from './ofstrip.js?v=2';
 export const NAMES = { pdh: 'Prior-day high', pdl: 'Prior-day low', onh: 'Overnight high', onl: 'Overnight low', orh: 'Opening-range high', orl: 'Opening-range low' };
 const READ = { a: 'absorbed', n: 'not absorbed', u: 'untouched' };
 const POLL_MS = 30000, LIVE_MAX_S = 3 * 3600;

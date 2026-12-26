@@ -74,7 +74,7 @@ nav.oc-tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 600p
 nav.oc-tabbar li { margin: 0; padding: 0; list-style: none; }
 nav.oc-tabbar li::before, nav.oc-tabbar li::marker { content: none; }
 nav.oc-tabbar a { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box;
-  font: 500 12px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
+  font: 500 13px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
   text-decoration: none !important; background: none !important; border: 0 !important; box-shadow: none !important; letter-spacing: 0; text-transform: none;
   -webkit-tap-highlight-color: transparent; transition: color .18s cubic-bezier(.2, .7, .2, 1); }
 nav.oc-tabbar a svg { width: 24px; height: 24px; display: block; flex: none; }
@@ -105,6 +105,9 @@ nav.oc-tabbar a:focus-visible { outline: 2px solid var(--oc-on); outline-offset:
 /* ---------------------------------------------------------------- the other scheme: the page as its negative (on screen; paper prints as drawn) */
 @media screen {
   :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { filter: invert(1) hue-rotate(180deg); color-scheme: dark !important; }
+  /* the negative turns bright blue / red / amber into mid tones: too weak on the tinted light cards (3.0 to 4.2:1). Brighter going in = darker coming out, 5:1 or more (q-a11y 12-26) */
+  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { --gold: #70bff4; --red: #ff9ead; --bad: #ff9ead; --warn: #efa76b; --faint: #a3a7ad;
+    --tab-on: #70bff4; --ag-gold: #70bff4; --ag-gold-hi: #70bff4; --ag-sun: #70bff4; --ag-accent: #70bff4; --ag-terra-text: #ff9ead; --ag-warn: #efa76b; }
   :root[data-oc][data-oc-base="light"]:not([data-oc-native])[data-scheme="dark"] { filter: invert(1) hue-rotate(180deg); color-scheme: light !important; }
   /* turned back (shown as drawn): pictures, films, canvases, frames, the 3D cards, anything marked data-oc-keep (once: not inside one) */
   :root[data-oc]:not([data-oc-native]):is(:not([data-oc-base="light"])[data-scheme="light"], [data-oc-base="light"][data-scheme="dark"])

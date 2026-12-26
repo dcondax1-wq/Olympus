@@ -16,7 +16,7 @@ function css() {
 }
 const STATE_WORD = { pass: 'passed', fail: 'failed', now: 'now', wait: 'waiting', off: 'off' };
 
-function section(box, title, sub) { const s = el('section', 'bv-sec'); const h = el('h4', 'bv-h', title); if (sub) h.appendChild(el('span', 'bv-hs', sub)); s.appendChild(h); box.appendChild(s); return s; }
+function section(box, title, sub) { const s = el('section', 'bv-sec'); const h = el('h3', 'bv-h', title); if (sub) h.appendChild(el('span', 'bv-hs', sub)); s.appendChild(h); box.appendChild(s); return s; }
 
 function draw(root, m, compact) {
   clear(root);

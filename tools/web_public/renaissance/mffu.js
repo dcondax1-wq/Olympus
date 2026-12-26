@@ -148,7 +148,7 @@
     if (ctx.accounts.length) {
       const L = G.lead(ctx.accounts, ctx.now), ld = el('div', 'ag-lead'); ld.appendChild(el('b', '', L.t)); if (L.s) ld.appendChild(el('span', '', L.s)); s0.appendChild(ld);
       const gl = el('div', 'ag-list');
-      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
+      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { tag: 'h2', href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
       s0.appendChild(gl); s0.appendChild(el('p', 'ag-src', G.source(ctx.accounts, ctx.feed)));
     } else s0.appendChild(el('p', 'empty2', 'Accounts appear when the PC reports.'));
     const s1 = card(A); U.head(s1, 'Money', U.badge('sim', 'sim / eval'));

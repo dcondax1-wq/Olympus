@@ -116,7 +116,7 @@
     && !d.documentElement.hasAttribute('data-oc-off');   // the NQ lab frame (v5) keeps its own
   function newChrome() {
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;
-    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=12'; s.async = true; (d.head || d.documentElement).appendChild(s);
+    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=13'; s.async = true; (d.head || d.documentElement).appendChild(s);
   }
   if (appId !== 'hub' && appId !== 'arena-page') remember(appId);
   w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; }, person: PERSON, oldTo: oldTo, newChrome: NEWCHROME };

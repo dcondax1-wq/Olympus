@@ -7,10 +7,10 @@
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
 import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=11';
 import { dateBar, newHabit } from './wcweek.js?v=9';
-import { heroCard } from './wchero.js?v=5';
+import { heroCard } from './wchero.js?v=6';
 import { ribbon, placeNext } from './wcribbon.js?v=4';
 import { dawn, slotCard } from './wcdawn.js?v=6';
 

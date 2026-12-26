@@ -6,7 +6,7 @@
  *   slotCard      the one next thing: the next free block and the task that fits it best, one tap fills it
  * Storage only through planui commit(): the same task fields the ribbon writes, every change can be undone. */
 import * as C from './plancore.js?v=6';
-import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=8';
+import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=9';
 import { openItem } from './plancal.js?v=11';
 import { addAt, endOf, times } from './wcribbon.js?v=4';
 
