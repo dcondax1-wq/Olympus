@@ -110,6 +110,8 @@ PLANT = [("a key", "engine/x.py", "t = 'ghp_" + "Q7mZ2vK9pL4xR8tN1wB6yH3jF5dC0sG
          ("an account id", "docs/x.md", "account MFFUEVBLDR" + "618293570"),
          ("a phone", "docs/x.md", "call 410-" + "867-5309"),
          ("a card", W + "money/x.json", '{"n": "4539 1488 0343 ' + '6467"}'),
+         ("his age in a page's code", W + "jarvis/x.js", "`He is " + "19 and building a bot`"),
+         ("his age beside a date", "docs/x.md", "before he " + "turns 23 (2030-01-02)"),
          ("a folder", "docs/x.md", "C:\\Users\\" + "patquill\\Desktop\\a.txt"),
          ("the hidden bot in a page", W + "nq/x.html", "<b>BLITZ</b> made two trades"),
          ("the hidden bot in data", W + "nq/x.json", '{"bot": "BLITZ", "n": 2}')]
@@ -121,6 +123,7 @@ FINE = [("a fake key in a test", "tests/test_x.py", "k = 'ghp_" + "x" * 36 + "'"
         ("a plain result line", "research/x.json", '{"n": 1184, "pf": 1.32, "usd": 4120.5, "from": "2021-01-04"}'),
         ("a coin's price table", "memelab/x.csv", "2024-01-02,0.0000104,4539148803436467,77"),
         ("a font's licence", W + "f/x-OFL.txt", "Copyright (c) A Maker, a.maker.fonts" + "@gmail.com"),
+        ("ages of other things", "docs/x.md", "median age 19 s, idm age 24, he is 2 trades behind, a 20-year bond"),
         ("a library's name for a time zone", W + "x.js", "const z = 'America/New_York';")]
 
 
@@ -133,6 +136,18 @@ def branch():
     check("c3. files: raw ticks, fills, a private name and a place in a photo stop; a big file is a look; a result file passes",
           f("data/pc/NQ_ticks_2026-12-24.csv.gz") == ["STOP"] and f("research/x/nt_fills.csv") == ["STOP"] and f(W + "money/household.json", 10, b"{}") == ["STOP"]
           and f("docs/a.jpg", 10, b"..GPSLatitude..") == ["STOP"] and f("research/x.json", 5_000_000) == ["LOOK"] and f("research/x/results.json") == [])
+
+
+def ages():
+    """no file of the public site, no doc and no builder says how old he is (seconds: git grep first)"""
+    r = subprocess.run(["git", "-C", ROOT, "grep", "-lIiE", r"year[- ]old|turns? (1[6-9]|2[0-9]|30)|(he is|he's|i am|i'm|owner is) (1[6-9]|2[0-9])|age[- ](1[6-9]|2[0-9])",
+                        "--", "*.md", "*.js", "*.json", "*.html", "*.py", ":!tests", ":!agency", ":!tools/web_public/agency", ":!*.min.js"], capture_output=True, text=True)
+    bad = []
+    for rel in r.stdout.splitlines():
+        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as fh:
+            t = fh.read()
+        bad += [f"{rel}:{t.count(chr(10), 0, m.start()) + 1}" for m in SP.OWNER_AGE_RX.finditer(t)]
+    check("f1. nothing in the repo says his age (path and line only)", not bad, bad[:20])
 
 
 def diff():
@@ -173,6 +188,7 @@ def main() -> int:
     owner()
     own_money()
     branch()
+    ages()
     diff()
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")

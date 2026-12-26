@@ -76,7 +76,7 @@ def check_line(line: str, rel: str, vals=(), hide=()) -> list:
         table = rel.endswith((".csv", ".jsonl", ".svg")) or line.count(",") > 40
         if any((not table or re.search(r"\d[ -]\d", m.group(1))) and SP.luhn(re.sub(r"\D", "", m.group(1))) and len(set(re.sub(r"\D", "", m.group(1)))) > 1 for m in SP.CARD_RX.finditer(line)):
             out.append(("STOP", "a card number"))
-        if SP.AGE_RX.search(line) and not rel.endswith((".js", ".mjs", ".py")):
+        if (SP.AGE_RX.search(line) and not rel.endswith((".js", ".mjs", ".py"))) or SP.OWNER_AGE_RX.search(line):
             out.append(("STOP", "an age or birthday"))
     if not rel.startswith(LEADS) and not rel.endswith((".svg", ".csv")) and any(m.group(3) != "555" for m in SP.PHONE_RX.finditer(line)):
         out.append(("STOP", "a phone number"))
