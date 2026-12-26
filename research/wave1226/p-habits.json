@@ -54,7 +54,7 @@
    "p": "planner.html#x/habits"
   },
   {
-   "t": "Undo checked by hand in the browser: a deleted habit comes back in its routine, a deleted routine comes back with its steps",
+   "t": "Undo tried in a scripted browser run: a deleted habit comes back first in its routine, a deleted routine comes back",
    "k": "test",
    "p": "planner.html#x/habits"
   }
