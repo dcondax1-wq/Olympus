@@ -14,7 +14,7 @@
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf } from './jarvis-log.js?v=1';
 import './jarvis-thread.js?v=1';
-import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=4';
+import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=5';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -53,7 +53,7 @@ host.dataset.motion = H.motion;
 let scr = null, scrAt = 0, scrT = 0;
 async function walls() {
   if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
-  if (!scr) scr = await import('./jarvis-screens.js?v=2').catch(() => null); if (!scr) return;
+  if (!scr) scr = await import('./jarvis-screens.js?v=3').catch(() => null); if (!scr) return;
   try { list = (await scr.screens()) || []; } catch (e) { return; }
   if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
   list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
@@ -139,13 +139,13 @@ function mount() {
 new MutationObserver(() => { mount(); run1(); }).observe(R, { attributes: true, attributeFilter: ['class'] }); D.addEventListener('visibilitychange', run1);
 
 /* ------------------------------------------------------------------ today's files (now.js of the page's one JARVIS, asked once a minute) */
-let W = null, N = null, at = 0, busy = null;
+let SAY = null, W = null, N = null, at = 0, busy = null;
 const model = () => (window.REN && window.REN.last ? window.REN.last.m : null);
 function read(force) {
   if (busy) return busy; if (!force && W && Date.now() - at < 60e3) return Promise.resolve();
   busy = (async () => {
     const J = window.JARVIS_SMART; if (!J) return; await J.ready; if (!J.now) return;
-    const r = await Promise.all([J.now.world(), J.now.night()]); W = r[0]; N = r[1]; at = Date.now();
+    const r = await Promise.all([J.now.world(), J.now.night()]); W = r[0]; N = r[1]; at = Date.now(); if (J.watch && !SAY) { SAY = await J.watch.speak().catch(() => null); J.watch.visit(); }
   })().catch(() => {}).then(() => { busy = null; });
   return busy;
 }
@@ -154,6 +154,7 @@ function planner() {                                                // today's o
 }
 function draw() {
   let h = null, qs = []; try { h = headOf(W, N, model()); qs = questionsOf(W, N, window.JPAGE ? window.JPAGE.asked() : []); } catch (e) { /* the page's own three stay */ }
+  if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: SAY.label }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
   if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
   else { delete host.dataset.said; const b = H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }
