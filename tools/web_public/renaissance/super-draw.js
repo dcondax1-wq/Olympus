@@ -16,7 +16,7 @@ const slim = (w, f) => w < f * 44;   // a phone: 28 letters across, so the capti
 export const DRAW = {
   /* room behind him, road ahead of him, one $ scale */
   accounts(g, w, h, d, o) {
-    const n = d.length, f = o.fs, L = o.big ? f * 10.5 : Math.min(w * .47, f * 8.7), pad = o.big ? f * 5 : 4, max = Math.max(...d.map((a) => a.room || 0)) + Math.max(...d.map((a) => a.go)), W = w - L - pad * 2, k = W / max, x0 = L + pad + Math.max(...d.map((a) => a.room || 0)) * k, top = o.big ? f * 2.6 : 2, R = (h - top - 2) / n, p = ease(o.p);
+    const n = d.length, f = o.fs, L = o.big ? f * 10.5 : Math.min(w * .52, f * 8.8), pad = o.big ? f * 5 : 4, max = Math.max(...d.map((a) => a.room || 0)) + Math.max(...d.map((a) => a.go)), W = w - L - pad * 2, k = W / max, x0 = L + pad + Math.max(...d.map((a) => a.room || 0)) * k, top = o.big ? f * 2.6 : 2, R = (h - top - 2) / n, p = ease(o.p);
     if (o.big) { txt(g, 'room left', x0 - f, f, { s: f, a: 'right', c: VIO }); txt(g, 'still to make', x0 + f, f, { s: f, c: ICE }); }
     line(g, x0, o.big ? f * 2 : 0, x0, h, ice(.55), 1.5);
     d.forEach((a, i) => { const y = top + R * (i + .5), b = Math.min(R * .42, o.big ? 34 : 11), wr = (a.room || 0) * k * p, wg = a.go * k * p;
