@@ -72,16 +72,27 @@
    "t": "Trading only when shifted candles agree: $9,142 instead of $30,419. Dropped",
    "k": "result",
    "p": "research/wave26/s-es/REPORT.md"
+  },
+  {
+   "t": "EMA rules tuned on normal candles keep 48% on shifted ones; tuned on shifted candles they keep 34-58%. So the extra 2026 shine is tuning luck",
+   "k": "test",
+   "p": "research/wave26/s-es/REPORT.md"
+  },
+  {
+   "t": "S/R's whole family (1,152 rules, nothing picked) made about zero from Oct 2021 to Apr 2025 and only works on NQ since then; ES lost in Jul-Dec 2026. A mood, not a proven edge",
+   "k": "found",
+   "p": "research/wave26/s-es/REPORT.md"
   }
  ],
  "wire": [
-  "docs/TESTED_AND_REJECTED.md, first line of the list: - 2026-12-26 WAVE s-es ATLAS and LIT rules unchanged on ES, again, plus why (`research/wave26/s-es/`, PREREG 35115bad2, 51 variants, $250 a trade, $1.90 + 1 tick, 5m; 2025 Apr-Dec / 2026H1 / Jul1-Oct16 / Oct17-Dec23): ES ATLAS -$65 / -$2,817 / +$2,058 / -$920, ES LIT -$3,666 / -$3,200 / +$2,495 / -$831; before costs ES 0.11R vs NQ 0.55R. ES signals on MNQ -$6,292 (placebo 0.52 / 0.76), ES agreement as a filter 0.55R vs 0.55R, NQ $125 + ES $125 $560 vs $1,783 a month: all NO. Candle-start test on NQ 2026: ATLAS keeps 40% of its R when 5m candles start 1-4 min later (36% with clean opens), S/R 0%, EMA 57%.",
+  "docs/TESTED_AND_REJECTED.md, first line of the list: - 2026-12-26 WAVE s-es ATLAS and LIT rules unchanged on ES, again, plus why (`research/wave26/s-es/`, PREREG 35115bad2, 51 variants, $250 a trade, $1.90 + 1 tick, 5m; 2025 Apr-Dec / 2026H1 / Jul1-Oct16 / Oct17-Dec23): ES ATLAS -$65 / -$2,817 / +$2,058 / -$920, ES LIT -$3,666 / -$3,200 / +$2,495 / -$831; before costs ES 0.11R vs NQ 0.55R. ES signals on MNQ -$6,292 (placebo 0.52 / 0.76), ES agreement as a filter 0.55R vs 0.55R, NQ $125 + ES $125 $560 vs $1,783 a month: all NO. Candle-start test on NQ 2026: ATLAS keeps 40% of its R when 5m candles start 1-4 min later (36% with clean opens), S/R 0%, EMA 57%. Average of 1,152 S/R rules net of costs: NQ -0.02R 2021-10..2025-04, +0.19R / +0.41R / +0.14R since; ES +0.12R / +0.12R / -0.23R.",
   "captain s-cap / s-truth: part 5 of research/wave26/s-es/REPORT.md belongs next to the ATLAS headline $ in the wave summary"
  ],
  "left": [
   "No 1-minute NQ data before 2026 here, so the candle test cannot be run on 2021-25: needs the PC's 5-year history",
   "ES starts April 2025, so there is no 2021-24 check on ES",
   "The live LIT uses 1-minute entries; there is no ES 1-minute file, so LIT was compared in its 5-minute form",
-  "S/R has 9 fresh trades: too few to drop it"
+  "S/R has 9 fresh trades: too few to drop it",
+  "MACD was not re-tuned on shifted candles"
  ]
 }

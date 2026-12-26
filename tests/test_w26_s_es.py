@@ -4,7 +4,8 @@ import json, os, sys, unittest
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); L = os.path.join(ROOT, "research", "wave26", "s-es"); sys.path.insert(0, L); sys.path.insert(0, ROOT)
 import gen, study as Y  # noqa: E402
-J = lambda f: json.load(open(os.path.join(L, f), encoding="utf-8"))
+import pathlib
+J = lambda f: json.loads(pathlib.Path(L, f).read_text(encoding="utf-8"))
 
 
 def fake(bars, mod0=600):
@@ -35,12 +36,13 @@ class T(unittest.TestCase):
         self.assertEqual(s.loc[t].tolist(), want(t, t + 480)); self.assertEqual(s.loc[t - 300].tolist(), want(t - 120, t))
 
     def test_report_matches_results(self):
-        R, A, P, S = J("results.json"), J("addendum.json"), J("addendum3.json"), J("safe.json"); rep = open(os.path.join(L, "REPORT.md"), encoding="utf-8").read()
+        R, A, P, S = J("results.json"), J("addendum.json"), J("addendum3.json"), J("safe.json"); rep = pathlib.Path(L, "REPORT.md").read_text(encoding="utf-8"); Q, F = J("mirror.json"), J("srfamily.json")
+        self.assertIn(f"keeps {round(100 * Q['EMA']['tuned on +0']['kept'])}%", rep); self.assertIn(f"{F['NQ']['2021-10..2025-04']['avg_net_r']:.2f}R in Oct 2021", rep)
         for v in (A["H"]["ATLAS"]["kept"], S["ATLAS"]["2026"]["kept"]): self.assertIn(f"{round(100 * v)}%", rep)
         for m in ("EMA", "MD", "SR", "ATLAS", "LIT"):
             for p in ("P1", "P2", "P3", "P4"): self.assertIn(f"{R['A']['ES'][m][p]['net']:,}".replace("-", "-$") if R["A"]["ES"][m][p]["net"] < 0 else f"${R['A']['ES'][m][p]['net']:,}", rep, (m, p))
         for h in range(5): self.assertIn(f"${P[f'+{h} min']['net']:,.0f}", rep); self.assertEqual(P[f"+{h} min"]["entry_price_off"], 0)
-        self.assertEqual(json.load(open(os.path.join(ROOT, "research", "wave1226", "s-es.json"), encoding="utf-8"))["lane"], "s-es")
+        self.assertEqual(json.loads(pathlib.Path(ROOT, "research", "wave1226", "s-es.json").read_text(encoding="utf-8"))["lane"], "s-es")
 
 
 if __name__ == "__main__": unittest.main()
