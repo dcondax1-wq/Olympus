@@ -1,5 +1,5 @@
 {
- "written": "2026-12-26 about 17:36 New York, after seeing which kinds of pools m-data collects and how many looks each has, before any pool result was computed",
+ "written": "2026-12-26 about 17:33 New York, after seeing which kinds of pools m-data collects and how many looks each has, before any pool result was computed",
  "why": "rules.json named only how = new_pools. m-data's store also holds pump.fun graduates of the last 8 days (a random draw per day, read from the chain) and random launches. They are different samples, so each kind gets its own row and they are never mixed.",
  "groups": {"new_pools": "newest pools on GeckoTerminal's page tonight", "graduated": "pump.fun coins that reached a real pool, a random draw per day over about 8 days", "launch_chain": "random pump.fun launches read from the chain"},
  "rules": "P1, P2 and P3 of rules.json on each kind, settings unchanged. Graduates have looks at +1 minute, +5 minutes and +1 hour only: P2 and P3 decide at +5 minutes and would pay the +1 hour price, then have no look an hour later, so they mostly cannot be done there. Whatever number of buys is left is printed.",

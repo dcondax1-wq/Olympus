@@ -23,7 +23,7 @@ def main(done):
         dict(t="Coinbase hourly candles sometimes hold a whole month in one hour, which leaks the future into any test: found, filtered, test added.", k="found", p=js + "fetch.py"),
         dict(t="Free daily prices of dead coins hold broken prints (a $100 buy \"became\" $1 billion): %d removed, 2 coins left out." % s["broken_prices_removed"], k="found", p=js + "second.py"),
         dict(t="A list of %d memes with dead and delisted ones kept in (%d stopped trading), and who is missing said out loud." % (d["universe"]["n"], d["universe"]["stopped"]), k="new", p=js + "universe.json"),
-        dict(t="The rules were saved before the test ran, a test proves no rule can see the future, and two rules were written twice in different code: all trades matched.", k="new", p="memelab/tests/test_strategies.py")]
+        dict(t="The rules were saved before the test ran, a test proves no rule can see the future, and four rules were written twice in different code: all trades matched.", k="new", p="memelab/tests/test_strategies.py")]
     P = d.get("pools")
     left = ["Nothing is proven: the best looking rule would need about %d years of the same results (estimate)." % min(a["years_to_prove"] for a in A.values() if a.get("years_to_prove")),
             "For m-data: check Coinbase hourly bars for whole weeks or months in one hour (memelab/strategies/fetch.py clean_hours), and DefiLlama daily prices for broken prints (second.py repair). DOBO, PIT, SAITAMA, SQUID and WOJAK have them.",

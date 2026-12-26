@@ -5230,5 +5230,126 @@
    "btc": 8.31,
    "total": -2166.71
   }
+ },
+ "pools": {
+  "kind": "first count",
+  "at": "2026-12-26T22:33:05Z",
+  "from": "branch night-1226-m-data at 747c7fb6",
+  "groups": {
+   "new_pools": "newest pools on GeckoTerminal's page tonight",
+   "graduated": "pump.fun coins that reached a real pool, a random draw per day over about 8 days",
+   "launch_chain": "random pump.fun launches read from the chain"
+  },
+  "note": "too few days: this cannot prove or kill a rule",
+  "rules": [
+   {
+    "id": "P1",
+    "name": "Buy every new pool",
+    "plain": "Buy at the first good look.",
+    "how": "new_pools",
+    "pools_seen": 54,
+    "bought": 28,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 28
+   },
+   {
+    "id": "P2",
+    "name": "New pool going up",
+    "plain": "Up 20% or more since the first look: buy at the next look.",
+    "how": "new_pools",
+    "pools_seen": 54,
+    "bought": 0,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 0
+   },
+   {
+    "id": "P3",
+    "name": "New pool that halved",
+    "plain": "Down 50% or more since the first look: buy at the next look.",
+    "how": "new_pools",
+    "pools_seen": 54,
+    "bought": 0,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 0
+   },
+   {
+    "id": "P1",
+    "name": "Buy every new pool",
+    "plain": "Buy at the first good look.",
+    "how": "graduated",
+    "pools_seen": 133,
+    "bought": 1,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 1,
+    "too_early": 0
+   },
+   {
+    "id": "P2",
+    "name": "New pool going up",
+    "plain": "Up 20% or more since the first look: buy at the next look.",
+    "how": "graduated",
+    "pools_seen": 133,
+    "bought": 0,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 0
+   },
+   {
+    "id": "P3",
+    "name": "New pool that halved",
+    "plain": "Down 50% or more since the first look: buy at the next look.",
+    "how": "graduated",
+    "pools_seen": 133,
+    "bought": 0,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 0
+   },
+   {
+    "id": "P1",
+    "name": "Buy every new pool",
+    "plain": "Buy at the first good look.",
+    "how": "launch_chain",
+    "pools_seen": 315,
+    "bought": 2,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 2
+   },
+   {
+    "id": "P2",
+    "name": "New pool going up",
+    "plain": "Up 20% or more since the first look: buy at the next look.",
+    "how": "launch_chain",
+    "pools_seen": 315,
+    "bought": 0,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 0
+   },
+   {
+    "id": "P3",
+    "name": "New pool that halved",
+    "plain": "Down 50% or more since the first look: buy at the next look.",
+    "how": "launch_chain",
+    "pools_seen": 315,
+    "bought": 0,
+    "sold": 0,
+    "dead": 0,
+    "unknown": 0,
+    "too_early": 0
+   }
+  ]
  }
 }

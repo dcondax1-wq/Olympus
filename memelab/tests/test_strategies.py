@@ -173,6 +173,7 @@ class Pools(unittest.TestCase):
         self.assertEqual(P.one("P1", p, [self.look(0, 1.0), self.look(4000, None, None, False)])["pnl"], -100)
         self.assertEqual(P.one("P1", p, [self.look(0, 1.0), self.look(9000, 1.0)])["state"], "unknown")
         self.assertEqual(P.one("P1", p, [self.look(0, 1.0), self.look(900, 1.0)])["state"], "too early")
+        self.assertEqual(P.one("P1", p, [self.look(0, 1.0), self.look(900, 1.0)], now=9000)["state"], "unknown")
 
 
 class CoinbaseTrap(unittest.TestCase):

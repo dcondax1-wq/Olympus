@@ -95,7 +95,7 @@ def main():
           "- **Luck:** weekly money, shuffled in 4-week blocks for all 12 rules together (coins that move together stay together), best of 12 at each of 10,000 shuffles.",
           "- **Tries in total:** 12 here, 3 on pools, 8 repeats on the forgotten coins, plus %d nearby settings looked at afterwards." % sum(len(a.get("near", [])) for a in A.values()),
           "- **No shorts:** a small spot account cannot do them, so none was tested.",
-          "- **Checked twice:** rules 3 and 6 were written again from scratch in different code: every trade matched.", "",
+          "- **Checked twice:** rules 3, 6, 9 and 12 were written again from scratch in different code: every finished trade matched.", "",
           "## Who is missing, and which way it tilts", "",
           "- Stopped trading and still in the test: %s. Fallen 90%% or more from the top and still in: %d of %d." % (", ".join(st), sum(q["below_peak"] <= -0.9 for q in d["coins"]), u["n"]),
           "- Missing: coins an exchange removed and wiped (Kraken deletes the history), and every coin that never reached an exchange, which is nearly all of them.",

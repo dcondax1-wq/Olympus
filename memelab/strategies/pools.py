@@ -23,15 +23,16 @@ def buy_look(rule, looks):
     return None
 
 
-def one(rule, pool, looks):
+def one(rule, pool, looks, now=None):
+    """now = the newest look at any pool: once it is past our selling window, a missing look is unknown, not early."""
     b = buy_look(rule, looks)
     if b is None or not b["found"] or not b["price"] or not b["liq"] or b["liq"] < MIN_LIQ:
         return None
     s = next((s for s in looks if b["t"] + HOLD <= s["t"] <= b["t"] + HOLD * (1 + SLACK)), None)
-    last = max(x["t"] for x in looks)
+    late = max(x["t"] for x in looks) >= b["t"] + HOLD or (now or 0) > b["t"] + HOLD * (1 + SLACK)
     out = dict(id=pool["id"], t=b["t"], liq=b["liq"])
     if s is None:
-        return dict(out, pnl=None, state="unknown" if last >= b["t"] + HOLD else "too early")
+        return dict(out, pnl=None, state="unknown" if late else "too early")
     dead = loader.is_dead(s)
     r = costs.pool_round_trip(100, b["liq"], b["price"], 0 if dead else s["liq"], 0 if dead else s["price"], chain=pool["chain"])
     if not dead and (s["liq"] is None or s["price"] is None):
@@ -42,7 +43,8 @@ def one(rule, pool, looks):
 def score(rule, how="new_pools", by=None):
     by = loader.snaps_by_pool() if by is None else by
     pools = loader.pools(how)
-    rows = [r for p in pools for r in [one(rule, p, by.get(p["id"], []))] if r]
+    now = max((v[-1]["t"] for v in by.values()), default=0)
+    rows = [r for p in pools for r in [one(rule, p, by.get(p["id"], []), now)] if r]
     got = [r["pnl"] for r in rows if r["pnl"] is not None]
     unk = sum(r["state"] == "unknown" for r in rows)
     out = dict(id=rule, how=how, pools_seen=len(pools), bought=len(rows), sold=len(got), dead=sum(r["state"] == "dead" for r in rows), unknown=unk, too_early=sum(r["state"] == "too early" for r in rows))
