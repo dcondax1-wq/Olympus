@@ -23,6 +23,11 @@ import sys
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 WEB = os.path.join(ROOT, "tools", "web_public")
 OUT = os.path.join(WEB, "renaissance", "intel")
 UTC, NY = dt.timezone.utc, ZoneInfo("America/New_York")

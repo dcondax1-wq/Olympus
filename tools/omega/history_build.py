@@ -11,8 +11,14 @@ import json
 import os
 import re
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 PATH = re.compile(r"`?((?:research|docs|tools|engine|tests)/[\w./\-]+?)`?(?=[\s,;:)`]|$)")
 
