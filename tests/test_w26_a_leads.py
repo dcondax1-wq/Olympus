@@ -85,6 +85,15 @@ def part_look():
     m = []
     LC._guess_only(L, ["exampleplumbing.com"], DAY, lambda u: ("https://exampleplumbing.com/", 200, NEW.replace(b"3015550101", b"2125550199"), .2), lambda u: True, m)
     check("7. a guessed address counts only with THEIR phone on it; the same name with another phone = 'look yourself'", g and "phone" in g["how"] and m == ["exampleplumbing.com"], (g, m))
+    N = lambda n: LC.likely_names(lead(3, n))  # noqa: E731
+    check("7b. the short address owners like is tried too (12-26: a plumber with njmyers.com was ranked 'no website')", "njmyers.com" in N("N J Myers & Son Inc") and "rolyn.com" in N("Rolyn Contractor LLC") and "bethesda.com" not in N("Bethesda Refrigeration Services"), N("N J Myers & Son Inc"))
+
+    def shut(u):
+        raise urllib.error.HTTPError(u, 451, "x", {}, io.BytesIO())
+    m = []
+    LC._guess_only(L, ["exampleplumbing.com"], DAY, shut, lambda u: True, m)
+    LC._guess_only(L, ["exampleplumbing.com"], DAY, lambda u: (u, 202, wall, .1), lambda u: True, m)
+    check("7c. an address with their name that will not show itself = 'may have a site', never 'no website'", m == ["exampleplumbing.com"] * 2, m)
     check("8. 'maybe' is never ranked as 'no website'", T.judge(L, {"map": MAP, "look": {"d": "2026-12-26", "maybe": "exampleplumbing.com", "tried": 2}}, 2026)["kind"] == "maybe")
 
 
@@ -110,11 +119,11 @@ def part_rank():
     d3, _ = T.build([D, X], ev, DAY, NOBODY, {"leads": {"x5": {"stage": "dnc"}}})
     check("13b. ... and by the bot's own pipeline mark", [r["id"] for r in d3["leads"]] == ["x1"])
     P = T.may_be_a_person
-    check("14. a listing that may carry a person's own name stays off; a trade name stays on", all(P(n) for n in ("Donald B Smith", "Heather Nguyen, Dds", "Sam Poole Heating & Cooling", "Law Office of Jane Doe")) and not any(
+    check("14. a listing that may carry a person's own name stays off; a trade name stays on", all(P(n) for n in ("Donald B Smith", "Heather Nguyen, Dds", "Sam Poole Heating & Cooling", "Law Office of Jane Doe", "A-Bcd S. Sample", "J. Lee Sample, M.d., P.a.", "J F Sample & Associates Pa")) and not any(
         P(n) for n in ("Crenshaw's Auto Repair", "Ricketts Electric", "Frederick Family Dentistry", "Dave's Garage")), [n for n in ("Crenshaw's Auto Repair", "Ricketts Electric", "Frederick Family Dentistry", "Dave's Garage") if P(n)])
     many = [lead(i, f"Pipe {chr(65 + i // 26)}{chr(65 + i % 26)}works Plumbing") for i in range(10, 60)]
     d4, _ = T.build(many, {**ev, "leads": {L["id"]: NONE for L in many}}, DAY, NOBODY)
-    check("15. at most 15 of one trade", len(d4["leads"]) == 15 and d4["held_by_cap"] == 35, (len(d4["leads"]), d4["held_by_cap"]))
+    check("15. at most 20 of one trade", len(d4["leads"]) == 20 and d4["held_by_cap"] == 30, (len(d4["leads"]), d4["held_by_cap"]))
 
 
 def part_files():
