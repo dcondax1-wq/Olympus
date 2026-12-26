@@ -44,6 +44,8 @@ Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far 
 `loader.listed()` / `loader.bars("DOGE", "1d")`; `"1h"` exists for 14 symbols, last 180 days. BTC, ETH, SOL are `kind: "bench"`: leave them out of a meme average.
 - **Survivor lean, say it on every result:** typed by hand from coins findable in Dec 2026. Stopped ones are kept (`dead: true`), many others sit 95%+ under their high (`from_high`).
 - `close_only: true` = one price a day (DefiLlama): open = high = low = close, volume 0. Do not test stops, breakouts of a high, or volume on those.
+- Very wide bars are real: Oct 10 2025 was a flash crash (TUT's high was 173 times its low that day), and first listing days swing 10x and more. A stop on such a day does not fill at the stop.
+- Hourly bars are all from Binance (Coinbase's hourly answers can hide a whole week in one hour on thin coins, found by the m-tests lane).
 - Kraken-only coins go back 720 days at most. The first bar is the first day of THAT source, not the coin's birth.
 
 ## Commands
