@@ -1,5 +1,5 @@
 {
- "at": 1798327062,
+ "at": 1798327473,
  "note": "Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). The lists are different samples: never add them together.",
  "lists": {
   "base_v2_chain": {
@@ -115,66 +115,63 @@
     "6h": {
      "n": 241,
      "states": {
-      "down90": 24,
-      "dead": 10,
-      "unknown": 191,
-      "down": 13,
-      "up": 3
+      "down90": 134,
+      "dead": 32,
+      "down": 51,
+      "up": 24
      },
-     "median_price_x": 0.0439,
-     "n_costed": 50,
-     "usd100_median": 3.84,
-     "usd100_mean": 20.5,
-     "usd100_mean_without_best": 18.78,
-     "ended_ahead": 2
+     "median_price_x": 0.0456,
+     "n_costed": 241,
+     "usd100_median": 4.07,
+     "usd100_mean": 41.2,
+     "usd100_mean_without_best": 35.28,
+     "ended_ahead": 20
     },
     "1d": {
      "n": 214,
      "states": {
-      "down90": 77,
-      "dead": 17,
-      "unknown": 96,
-      "down": 14,
-      "up": 10
+      "down90": 133,
+      "dead": 33,
+      "down": 25,
+      "up": 23
      },
-     "median_price_x": 0.0426,
-     "n_costed": 118,
-     "usd100_median": 3.77,
-     "usd100_mean": 85.19,
-     "usd100_mean_without_best": 42.01,
-     "ended_ahead": 10
+     "median_price_x": 0.0435,
+     "n_costed": 214,
+     "usd100_median": 3.84,
+     "usd100_mean": 58.22,
+     "usd100_mean_without_best": 34.38,
+     "ended_ahead": 23
     },
     "3d": {
      "n": 174,
      "states": {
-      "down90": 54,
-      "unknown": 96,
-      "down": 8,
-      "dead": 13,
-      "up": 3
+      "down90": 117,
+      "down": 17,
+      "dead": 27,
+      "up": 12,
+      "unknown": 1
      },
-     "median_price_x": 0.0397,
-     "n_costed": 78,
-     "usd100_median": 3.51,
-     "usd100_mean": 11.23,
-     "usd100_mean_without_best": 9.56,
-     "ended_ahead": 3
+     "median_price_x": 0.0433,
+     "n_costed": 173,
+     "usd100_median": 3.84,
+     "usd100_mean": 56.57,
+     "usd100_mean_without_best": 20.01,
+     "ended_ahead": 11
     },
     "7d": {
-     "n": 90,
+     "n": 91,
      "states": {
-      "down90": 47,
-      "down": 8,
-      "dead": 11,
-      "up": 5,
-      "unknown": 19
+      "down90": 62,
+      "down": 11,
+      "dead": 12,
+      "up": 6
      },
-     "median_price_x": 0.0435,
-     "n_costed": 71,
-     "usd100_median": 3.85,
-     "usd100_mean": 34.86,
-     "usd100_mean_without_best": 23.59,
-     "ended_ahead": 5
+     "median_price_x": 0.0448,
+     "n_costed": 91,
+     "usd100_median": 4.01,
+     "usd100_mean": 32.75,
+     "usd100_mean_without_best": 23.95,
+     "ended_ahead": 6
     }
    }
   },
@@ -190,15 +187,15 @@
   "launch_chain": {
    "pools": 667,
    "first_look": {
-    "tiny": 440,
-    "not_looked": 164,
-    "money": 63
+    "tiny": 495,
+    "not_looked": 97,
+    "money": 75
    },
    "after": {
     "1h": {
-     "n": 63,
+     "n": 75,
      "states": {
-      "unknown": 41,
+      "unknown": 53,
       "dead": 19,
       "up": 1,
       "down": 2
@@ -211,9 +208,9 @@
      "ended_ahead": 0
     },
     "6h": {
-     "n": 52,
+     "n": 64,
      "states": {
-      "unknown": 39,
+      "unknown": 51,
       "dead": 10,
       "down90": 1,
       "down": 2
@@ -226,22 +223,22 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 29,
+     "n": 41,
      "states": {
-      "unknown": 22,
-      "dead": 7
+      "unknown": 30,
+      "dead": 11
      },
      "median_price_x": 0.0,
-     "n_costed": 7,
+     "n_costed": 11,
      "usd100_median": 0.0,
-     "usd100_mean": 0.46,
-     "usd100_mean_without_best": 0.19,
+     "usd100_mean": 0.73,
+     "usd100_mean_without_best": 0.32,
      "ended_ahead": 0
     },
     "3d": {
-     "n": 22,
+     "n": 30,
      "states": {
-      "unknown": 22
+      "unknown": 30
      },
      "median_price_x": null,
      "n_costed": 0,
@@ -251,16 +248,16 @@
      "ended_ahead": 0
     },
     "7d": {
-     "n": 22,
+     "n": 30,
      "states": {
-      "dead": 21,
+      "dead": 29,
       "up": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 22,
+     "n_costed": 30,
      "usd100_median": 0.0,
-     "usd100_mean": 3.16,
-     "usd100_mean_without_best": 1.4,
+     "usd100_mean": 2.33,
+     "usd100_mean_without_best": 1.02,
      "ended_ahead": 0
     }
    }

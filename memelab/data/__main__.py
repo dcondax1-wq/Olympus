@@ -39,8 +39,10 @@ def main(a):
         from memelab.data import poolbars
         print("pools with bars added, in file, no bars:", poolbars.run(float(a[1]) if len(a) > 1 else 600))
     elif what == "nightly":                                 # about 12 minutes; one source failing never stops the next
-        import subprocess
+        import subprocess                                   # "nightly listed again" runs only those steps
         for step in (["listed"], ["again"], ["watch", "3"], ["graduated", "40", "2", "120"], ["now"], ["looks", "150"], ["launches", "40", "26", "2", "120"], ["base", "40", "2", "100"], ["summary"]):
+            if len(a) > 1 and step[0] not in a[1:]:
+                continue
             try:
                 r = subprocess.run([sys.executable, "-m", "memelab.data"] + step, timeout=300, capture_output=True, text=True)
                 print(step[0], "ok" if r.returncode == 0 else "FAILED: " + r.stderr.strip()[-200:], flush=True)
