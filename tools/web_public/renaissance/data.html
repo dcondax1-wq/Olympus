@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=10"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon: Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -156,10 +156,10 @@ html.oly-intro-on::after { display: none !important; }
   <div class="lx-hall" id="lxHall">
 
   <!-- THE HUBS (day-1218-hubs, owner 12-18: "Each data hub should look unique"): a picture of each 3D hub and its one live fact (data-fact) -->
-  <section class="hs-sec lx-cat" id="cat-market" aria-labelledby="dtHubsH">
+  <section class="hs-sec lx-cat" id="cat-market" aria-label="Market data hubs">
   <!-- the giant (owner 12-25): the largest picture on the page -->
   <a class="dt-room dt-giant" href="hubs/giant.html" id="dtGiant"><img src="hubs/poster-giant.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><b>The giant</b><span>587 order flow findings inside a standing person of light</span></a>
-  <div class="dt-hubs">
+  <div class="dt-hubs" id="cat-market-b">
     <div class="hs-h" data-old-head><h2 id="dtHubsH">Data hubs</h2></div>
     <ul class="hs-tiles">
       <li><a class="hs-tile" href="hubs/terrain.html" style="--hub-c:#FFB46A;--hub-cl:#9A4A0B"><img src="hubs/poster-terrain.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">01</i><b>Market terrain</b><span data-fact="terrain">NQ sessions as a 3D landscape</span></a></li>
@@ -220,7 +220,7 @@ html.oly-intro-on::after { display: none !important; }
 <script src="hud.js?v=5" defer></script>
 <script src="hs.js?v=1" defer></script>
 <script type="module" src="data.js?v=10"></script>
-<script type="module" src="intel/landing.js?v=1"></script>
+<script type="module" src="intel/landing.js?v=2"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

@@ -1,7 +1,7 @@
 // OF STRIP (day-ofroom2 2026-11-27): the day's FOOTPRINT as a heat strip, one column per 5-minute bar. A reusable module for any page
 // (orderflow.html demo; the live chart can put it under its candles). Market data only, PAPER research view; never trades.
 //
-//   import { mount } from './ofstrip.js?v=1';          // or window.OFSTRIP.mount (also set when loaded as a module)
+//   import { mount } from './ofstrip.js?v=2';          // or window.OFSTRIP.mount (also set when loaded as a module)
 //   const strip = mount(el, data, { height: 230, onSelect: (bar, i) => {} });
 //   strip.update(newData); strip.select(i); strip.destroy();
 //
@@ -61,7 +61,7 @@ export function mount(root, data, opts) {
   const body = el('div', 'ofs-body');
   const axis = el('div', 'ofs-axis');
   const scroll = el('div', 'ofs-scroll');
-  scroll.setAttribute('role', 'img');
+  scroll.setAttribute('role', 'img'); scroll.tabIndex = 0;
   body.append(axis, scroll);
   const info = el('p', 'ofs-info'); info.setAttribute('aria-live', 'polite');
   const slider = el('input', 'ofs-slider'); slider.type = 'range'; slider.min = '0'; slider.step = '1'; slider.setAttribute('aria-label', 'Pick a 5-minute bar');

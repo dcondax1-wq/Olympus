@@ -9,7 +9,7 @@
 .nws li.done{opacity:.55}
 .nws-t{font-weight:800;color:#4baff1;font-variant-numeric:tabular-nums}
 .nws-e{font-size:15px;overflow-wrap:anywhere}
-.nws-i{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid #3c3f43;color:#77db89;white-space:nowrap}
+.nws-i{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid #3c3f43;color:#77db89;white-space:nowrap}
 .nws li.hi .nws-i{color:#000;background:#4baff1;border-color:#4baff1}
 .nws-empty{margin:0;color:#77db89;font-weight:700}
 .nws-next{margin:6px 0 0;color:#a0a3a7;font-size:14px}
@@ -19,6 +19,6 @@
 .nws summary::before{content:"\25B8";margin-right:8px;transition:transform .2s}
 .nws details[open] summary::before{transform:rotate(90deg)}
 .nws-wk li{grid-template-columns:92px 1fr auto}
-.nws-src{margin:8px 0 0;color:#696c70;font-size:12px}
+.nws-src{margin:8px 0 0;color:#696c70;font-size:13px}
 @media (prefers-reduced-motion:reduce){.nws{transform:none}.nws summary::before{transition:none}}
 .nws summary:focus-visible{outline:2px solid #7a7d81;outline-offset:2px;border-radius:8px}

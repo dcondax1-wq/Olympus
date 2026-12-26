@@ -40,7 +40,7 @@ function draw(J) {
   box.appendChild(row);
   const od = el('div', 'dc-odds'); od.setAttribute('role', 'list');
   for (const a of M.accts) {
-    const c = el('article', 'dc-acc'); c.setAttribute('role', 'listitem');
+    const c = el('div', 'dc-acc'); c.setAttribute('role', 'listitem');
     c.setAttribute('aria-label', `${a.name}: ${a.what} ${a.good ?? '-'}% if December trades like 2026, ${a.bad ?? '-'}% if it trades like 2021-25`);
     const t = el('div', 'dc-at'); t.appendChild(el('b', '', a.name)); t.appendChild(el('span', 'dc-ab', a.bots)); c.appendChild(t);
     c.appendChild(el('span', 'dc-aw', a.what));

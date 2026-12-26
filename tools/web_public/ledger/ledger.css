@@ -101,7 +101,7 @@ label.f.amt input { font: 800 24px/1 var(--oly-display, sans-serif); }
 .sheet[hidden] { display: none; }
 .sheet header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .sheet h2 { margin: 0; font: 700 14px/1.2 var(--oly-ui, -apple-system, system-ui, sans-serif); letter-spacing: .01em; text-transform: none; color: var(--g-gold); }
-.more { margin: 0 0 10px; } .more summary { min-height: 44px; display: flex; align-items: center; color: var(--oly-dim); font-size: 12.5px; cursor: pointer; }
+.more { margin: 0 0 10px; } .more summary { min-height: 44px; display: flex; align-items: center; color: var(--oly-dim); font-size: 13px; cursor: pointer; }
 .err { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(var(--oly-th-r7-rgb, 192, 96, 63), .12); border: 1px solid rgba(var(--oly-th-r7-rgb, 192, 96, 63), .5); color: var(--oly-th-r8, #c96a4a); font-size: 12.5px; } .err[hidden] { display: none; }
 .row-b { display: flex; gap: 10px; }
 .go { flex: 1; min-height: 52px; border-radius: 14px; border: 1px solid rgba(var(--oly-th-warn-rgb, 226, 156, 94), .8); background: linear-gradient(var(--oly-th-warn, #e29c5e), var(--oly-th-a8, #dc8336)); color: var(--oly-th-n9, #43392f); font: 800 16px/1 var(--oly-display, sans-serif); letter-spacing: .01em; }

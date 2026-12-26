@@ -41,7 +41,7 @@ svg text { font-family: var(--ag-sans); }
 .big { margin: 0; font: 700 clamp(30px, 10vw, 44px)/1.1 var(--ag-num); font-variant-numeric: tabular-nums; color: var(--ag-gold); }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .tbl th, .tbl td { padding: 8px 4px; border-bottom: 1px solid var(--ag-line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.tbl th { font: 700 12px var(--ag-sans); color: var(--ag-soft); }
+.tbl th { font: 700 13px var(--ag-sans); color: var(--ag-soft); }
 .tbl td.n, .tbl th.n { text-align: right; font-family: var(--ag-num); font-variant-numeric: tabular-nums; }
 .model .next { margin: 0; font-weight: 700; color: var(--ag-text); }
 .model ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ag-soft); }

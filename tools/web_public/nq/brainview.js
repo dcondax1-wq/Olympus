@@ -1,5 +1,5 @@
 // STRATEGY BRAIN view (day-brains 2026-11-27): the live brain of one strategy, mountable anywhere.
-//   import { mount } from './brainview.js?v=6';  const h = mount(el, { s: 'lit' | 'atlas' | 'blitz' | 'poseidon', getState, compact });
+//   import { mount } from './brainview.js?v=7';  const h = mount(el, { s: 'lit' | 'atlas' | 'blitz' | 'poseidon', getState, compact });
 //   h.update(state?) redraws now; h.setStrategy(s); h.destroy() (timers + listeners off, el emptied).
 // Contract (agreed with the chart helper for nq/strat.html #brainMount, 2026-11-27): touches only el's children, loads its own CSS (brainview.css
 // from import.meta.url), fluid (min 320 px), no position:fixed. Data: with opts.getState() -> { lite, home, bars } that is the ONLY source (no
@@ -16,7 +16,7 @@ function css() {
 }
 const STATE_WORD = { pass: 'passed', fail: 'failed', now: 'now', wait: 'waiting', off: 'off' };
 
-function section(box, title, sub) { const s = el('section', 'bv-sec'); const h = el('h4', 'bv-h', title); if (sub) h.appendChild(el('span', 'bv-hs', sub)); s.appendChild(h); box.appendChild(s); return s; }
+function section(box, title, sub) { const s = el('section', 'bv-sec'); const h = el('h3', 'bv-h', title); if (sub) h.appendChild(el('span', 'bv-hs', sub)); s.appendChild(h); box.appendChild(s); return s; }
 
 function draw(root, m, compact) {
   clear(root);

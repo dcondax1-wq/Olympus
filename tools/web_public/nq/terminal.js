@@ -1019,14 +1019,14 @@
   }
   function phone() { return matchMedia('(max-width: 820px), (max-height: 500px) and (pointer: coarse)').matches; }
   function setTab(id) {
-    document.querySelectorAll('.tq-tabs button[data-p]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-p') === id)); });
+    document.querySelectorAll('.tq-tabs button[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-p') === id)); });
     document.querySelectorAll('.tq-pane').forEach(function (n) { n.classList.toggle('cur', n.getAttribute('data-p') === id); });
     if (phone()) { Object.keys(visible).forEach(function (k) { visible[k] = k === id; }); dirtyAll(); }
   }
   var wasPhone = null;
   function applyPhone() {
     var ph = phone(); if (ph === wasPhone) return; wasPhone = ph; pal();
-    if (ph) { var sel = document.querySelector('.tq-tabs button[aria-selected="true"]'); setTab(sel ? sel.getAttribute('data-p') : 'dom'); }
+    if (ph) { var sel = document.querySelector('.tq-tabs button[data-p][aria-pressed="true"]'); setTab(sel ? sel.getAttribute('data-p') : 'dom'); }
     else Object.keys(visible).forEach(function (k) { visible[k] = k !== 'fp'; });
     if (main) main.reset();
   }

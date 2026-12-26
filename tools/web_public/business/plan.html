@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../renaissance/theme.js?v=10"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
+<script src="../renaissance/theme.js?v=11"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
 <title>Money Plan</title>
 <meta name="description" content="Your MFFU accounts tonight, the next 6 months in dollars: the chance each one passes and when, the first payout and how much, the next buy, and what every open decision is worth.">
 <meta name="theme-color" content="#000000">
@@ -19,7 +19,7 @@
 <script src="../olympus/themes.js?v=o14"></script>
 <script>try { window.OLYMPUS_THEMES && OLYMPUS_THEMES.apply('page'); } catch (e) { /* the default look */ }</script><!-- day-arenas: no kit engine on this page, so it paints the chosen look itself (light looks were never applied here) -->
 <script src="../olympus/a11y.js" defer></script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <style>
   /* day-arenas DESIGN 2026-11-20 (layout shift 0.92 on a phone line): the cards are laid out but not drawn until the plan and the Decide
      list have both filled them (or 8 s), so nothing jumps; the title and the status line show at once */
@@ -62,7 +62,7 @@
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas DESIGN: the one design layer, loaded last -->
 <link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
-<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=5">
 </head>
 <body>
 <main id="app">
@@ -143,9 +143,9 @@
 
   <p class="note" id="foot"></p>
 </main>
-<script src="decide.js?v=8"></script>
+<script src="decide.js?v=9"></script>
 <script src="plan.js?v=5"></script>
-<script src="../olympus/asof.js?v=1" defer></script><script src="ninety.js?v=1"></script>
+<script src="../olympus/asof.js?v=2" defer></script><script src="ninety.js?v=1"></script>
 <script>(function () { var d = document.documentElement, t0 = Date.now();   /* show the cards once plan.js and decide.js are done (or 8 s) */
   (function check() { var P = window.MONEY_PLAN, D = window.DECIDE; if ((P && P.ok != null && D && D.last) || Date.now() - t0 > 8000) { d.removeAttribute('data-oly-veil'); return; } setTimeout(check, 100); })(); })();</script>
 <script src="../renaissance/payroad.js?v=1" defer></script>

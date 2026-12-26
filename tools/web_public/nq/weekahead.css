@@ -2,7 +2,7 @@
 .wa{background:#121519;border:1px solid #2f3236;border-radius:16px;padding:14px;box-shadow:0 0 18px rgba(0, 0, 0, .22);color:#e7eaee}
 .wa .wa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .wa .wa-h{margin:0;font-size:18px;color:#4baff1}
-.wa .wa-pill{font-size:12px;padding:2px 9px;border:1px solid #3c3f43;border-radius:99px;color:#77db89}
+.wa .wa-pill{font-size:13px;padding:2px 9px;border:1px solid #3c3f43;border-radius:99px;color:#77db89}
 .wa .wa-sub{margin:6px 0 10px;font-size:13px;color:#c8cbcf}
 .wa .wa-days{display:grid;gap:8px;grid-template-columns:1fr}
 .wa .wa-day{border:1px solid #2f3236;border-radius:12px;padding:10px;background:#0f1012}

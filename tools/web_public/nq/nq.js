@@ -196,7 +196,7 @@ function loadPorts() {
 // the December card (december.js + decore.js): code-split like plan.js, added near its card or when idle
 function loadDec() {
   if (S.decAsked) return; S.decAsked = true;
-  const go = () => { if (S.decIn) return; S.decIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./december.js?v=1', import.meta.url).href; document.head.appendChild(t); };
+  const go = () => { if (S.decIn) return; S.decIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./december.js?v=2', import.meta.url).href; document.head.appendChild(t); };
   const card = $('decCard');
   if (card && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' }); io.observe(card); }
   (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(go, { timeout: 5000 });

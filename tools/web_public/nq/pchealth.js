@@ -18,7 +18,7 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function card(c, i) {
     var li = el('li', 'ck ' + c.state); li.setAttribute('data-id', c.id); li.style.setProperty('--i', i);
-    var d = el('span', 'dot'); d.setAttribute('aria-label', c.state);
+    var d = el('span', 'dot'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', c.state);
     li.appendChild(d); li.appendChild(el('div', 'tt', c.title)); li.appendChild(el('div', 'sy', c.say));
     if (c.fix) li.appendChild(el('div', 'fx', c.fix));
     return li;
