@@ -33,7 +33,7 @@ export function marketOf(nowS) {
   const eve = addDays(e.ymd, i), when = i === 0 ? 'at 6:00 PM' : `${WD3[wdOf(eve)]} 6:00 PM`;
   let hol = ''; for (let k = 0; k <= i + 1 && !hol; k += 1) { const d = addDays(e.ymd, k); if (SHUT.includes(d)) hol = NAMES[d.slice(5)] || 'the holiday'; }
   if (!hol && HALTS[e.ymd]) hol = 'the holiday';
-  const why = hol ? `Closed for ${hol}` : i > 0 ? 'Closed for the weekend' : 'Closed for the daily break';
+  const why = hol ? `Closed for ${hol}` : i > 0 || wdOf(e.ymd) % 6 === 0 ? 'Closed for the weekend' : 'Closed for the daily break';
   return { open: false, words: `${why}. Reopens ${when}.` };
 }
 
