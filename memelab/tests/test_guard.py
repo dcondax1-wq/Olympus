@@ -25,7 +25,7 @@ class RedTeam(unittest.TestCase):
             self.assertEqual(run(plants.real, s, 40)["verdict"], "survived")
 
     def test_fakes_are_killed_for_the_right_reason(self):
-        for make, why, tried in ((plants.noise, "boot", 1), (plants.peek, "later", 1), (plants.ghost, "prices", 1), (plants.lucky, "best5", 1), (plants.tide, "random", 1), (plants.fluke, "random", 40)):
+        for make, why, tried in ((plants.noise, "boot", 1), (plants.peek, "later", 1), (plants.ghost, "prices", 1), (plants.lucky, "best5", 1), (plants.misprint, "clean", 1), (plants.tide, "random", 1), (plants.fluke, "random", 40)):
             r = run(make, 1, tried)
             self.assertEqual((r["verdict"], state(r, why)), ("killed", "killed"), make.__name__)
 

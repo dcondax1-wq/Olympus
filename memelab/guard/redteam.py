@@ -30,7 +30,7 @@ MIN_TRADES, MIN_WEEKS, MIN_COINS = 30, 8, 3
 LUCK = 0.05                                                  # shared by all tests tried
 DEATHS_PER_COIN_YEAR = 0.10                                  # ASSUMPTION
 NAMES = {
-    "count": "Enough trades to judge", "prices": "Were those prices really there", "costs": "After normal costs", "costs2": "Costs doubled",
+    "count": "Enough trades to judge", "prices": "Were those prices really there", "clean": "Without doubtful prices", "costs": "After normal costs", "costs2": "Costs doubled",
     "later": "Bought one bar later", "best1": "Without its best trade", "best5": "Without its best 5%", "coin": "Without any one coin",
     "week": "Without any one week", "halves": "Both halves of the time", "random": "Against random entries, same coins, same holding time",
     "boot": "Weeks reshuffled", "dead": "Some coins die", "btc": "Against holding bitcoin over the same hours",
@@ -73,6 +73,25 @@ def _open_at(b, t):
     """(time, open) of the first bar starting at or after t, else None."""
     i = int(np.searchsorted(b[:, 0], t))
     return (b[i, 0], b[i, 1]) if i < len(b) else None
+
+
+def spikes(b):
+    """Bars whose price jumped 3 times or more and was back within two bars: more often a wrong print than a price anybody got."""
+    c, out = np.asarray(b, float)[:, 4], set()
+    for i in range(1, len(c) - 1):
+        x = c[i] / c[i - 1]
+        if (x >= 3 or x <= 1 / 3) and any(1 / 1.6 < y / c[i - 1] < 1.6 for y in c[i + 1:i + 3]):
+            out.add(i)
+    return out
+
+
+def doubtful(b, bad, when, p):
+    """Is this fill a wrong print, a coin's very first bar, or the tip of a needle (a bar with high / low over 5) far outside where it opened and closed?"""
+    i = int(np.searchsorted(b[:, 0], when, "right")) - 1
+    if i < 0 or not p:
+        return False
+    _, o, h, l, c = b[i]
+    return i in bad or i == 0 or (h / l > 5 and not min(o, c) * 0.7 <= p <= max(o, c) * 1.4)
 
 
 def _r(name, state, why, **num):
@@ -119,6 +138,14 @@ def attack(trades, bars=None, btc=None, tried=1, usd=100.0, dead_rate=None, runs
             wrong += not (b[i, 3] * (1 - 1e-6) <= p <= b[i, 2] * (1 + 1e-6))
     share = wrong / seen if seen else 0
     out.append(_r("prices", "not run" if not seen else "killed" if share > 0.01 else "ok", "no bars to check against" if not seen else "%d of %d prices were outside the bar" % (wrong, seen)))
+
+    have = {c: B(c) for c in set(coins.tolist())}
+    bad = {c: spikes(b) for c, b in have.items() if b is not None}
+    odd = np.array([t["coin"] in bad and any(doubtful(have[t["coin"]], bad[t["coin"]], w, p) for w, p in ((t["t_in"], t["p_in"]), (t["t_out"], t["p_out"]))) for t in trades])
+    if not bad or odd.all():
+        out.append(_r("clean", "not run", "no bars to check against" if not bad else "every price is doubtful"))
+    else:
+        add("clean", float(net[~odd].mean()), ", %d trades taken out" % odd.sum(), taken_out=int(odd.sum()))
 
     # 3 to 6. costs, best trades
     add("costs", m, ", middle trade %s" % _money(float(np.median(net)), usd), median=round(float(np.median(net)) * usd, 4), win=round(float((net > 0).mean()), 4))

@@ -70,6 +70,17 @@ def lucky(seed):
     return t, b
 
 
+def misprint(seed):
+    """No edge, but the price file has wrong prints (a tenth of the price for one day) and the rule buys them."""
+    t, b = noise(seed)
+    for k, x in enumerate(t[:24:3]):
+        c, i = x["coin"], next(j for j, r in enumerate(b[x["coin"]]) if r[0] == x["t_in"])
+        r = b[c][i]
+        b[c][i] = (r[0],) + tuple(v / 10 for v in r[1:5]) + (r[5],)
+        t[k * 3] = dict(x, p_in=x["p_in"] / 10)
+    return t, b
+
+
 def tide(seed):
     """No timing at all: everything went up, any buy won."""
     b, s, h = market(seed, drift=0.03)
@@ -89,7 +100,7 @@ def fluke(seed, tries=40):
 
 
 PLANTS = {"real edge": (real, True, 40), "no edge": (noise, False, 1), "peeks one day ahead": (peek, False, 1), "prices that were not there": (ghost, False, 1),
-          "one lucky trade": (lucky, False, 1), "everything went up": (tide, False, 1), "best of 40 useless rules": (fluke, False, 40)}
+          "buys wrong prints": (misprint, False, 1), "one lucky trade": (lucky, False, 1), "everything went up": (tide, False, 1), "best of 40 useless rules": (fluke, False, 40)}
 
 
 def score(times=20):

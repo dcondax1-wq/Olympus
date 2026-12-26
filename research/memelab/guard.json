@@ -474,6 +474,7 @@
     "should": "be killed",
     "of": 100,
     "killed_by": {
+     "clean": 91,
      "costs": 91,
      "costs2": 100,
      "best1": 93,
@@ -510,6 +511,20 @@
     },
     "survived": 0,
     "killed": 100,
+    "not proven": 0
+   },
+   "buys wrong prints": {
+    "should": "be killed",
+    "of": 100,
+    "killed_by": {
+     "clean": 91,
+     "best5": 97,
+     "later": 84,
+     "coin": 85,
+     "halves": 4
+    },
+    "survived": 2,
+    "killed": 98,
     "not proven": 0
    },
    "one lucky trade": {

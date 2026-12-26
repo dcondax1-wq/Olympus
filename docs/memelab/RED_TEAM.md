@@ -5,6 +5,7 @@
 | attack | killed when |
 |---|---|
 | prices really there | more than 1% of the prices lie outside their bar |
+| doubtful prices taken out (a jump of 3 times that is undone in two bars, a coin's first bar, the tip of a needle) | the average trade loses without them |
 | normal costs, then doubled | the average trade loses |
 | bought one bar later | the average trade loses (it was peeking, or too fast for a person) |
 | without the best trade, without the best 5% | the average trade loses (luck, not skill) |
