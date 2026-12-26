@@ -14,7 +14,7 @@
     /^$/, /^(gate|hub|jarvis)\//,                                                                        // the opening film, the old doors, JARVIS
     /^renaissance\/(|(more|super)\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
     /^deepfield\//, /^renaissance\/(hub|observatory|hubs\/giant)\.html$/,                                              // their own ask bar / full-screen 3D (12-25)
-    /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//                                   // what a client may see (chrome.js PUBLIC)
+    /^agency\/((demos|audit|showcase|factory|portal|f|launch|intake|ads)\/|(reviews\/show|seo\/(report|sample)|kit\/film\/hero|leads\/audit)\.html)/                                   // what a client may see (chrome.js PUBLIC)
   ];
   function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
   function never(p) { p = clean(p); return NEVER.some(function (r) { return r.test(p); }); }
