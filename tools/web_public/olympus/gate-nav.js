@@ -490,7 +490,7 @@
       if (!me || !me.src || d.querySelector('script[src*="a11y.js"]') || d.documentElement.getAttribute('data-btn3d') === 'off') return;
       var add = function () {
         if (w.OLYMPUS_BTN3D || d.querySelector('script[src*="btn3d.js"]')) return;
-        var s = el('script', ''); s.src = new w.URL('btn3d.js?v=b3', me.src).href; s.async = true; (d.head || d.documentElement).appendChild(s);
+        var s = el('script', ''); s.src = new w.URL('btn3d.js?v=b4', me.src).href; s.async = true; (d.head || d.documentElement).appendChild(s);
       };
       var later = function () { if (w.requestIdleCallback) w.requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 200); };
       if (d.readyState === 'complete') later(); else w.addEventListener('load', later, { once: true });

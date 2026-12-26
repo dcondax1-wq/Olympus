@@ -96,13 +96,14 @@ function drawAlerts() {
   }
   box.hidden = false;
   box.querySelector('.bp-sum').textContent = A.length ? `${A.length} newest · last ${age(A[0].ageS)}` : 'none in the last report';
-  clear(list);
+  clear(list); const all = document.createDocumentFragment();   // in one piece: each row by itself restyled the whole page
   for (const a of A) {
     const li = el('li', 'bp-al ' + (a.tone || ''));
     li.appendChild(el('i', 'bp-ic', a.icon)); const t = el('div'); t.appendChild(el('span', 'bp-at', a.text));
     const d = new Date(a.t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    t.appendChild(el('span', 'bp-aw', `${d} ET · ${age(a.ageS)}${a.acct ? ' · ' + a.acct : ''}`)); li.appendChild(t); list.appendChild(li);
+    t.appendChild(el('span', 'bp-aw', `${d} ET · ${age(a.ageS)}${a.acct ? ' · ' + a.acct : ''}`)); li.appendChild(t); all.appendChild(li);
   }
+  list.appendChild(all);
   if (!A.length) list.appendChild(el('li', 'bp-note', 'No event in the last report or the published log yet.'));
 }
 function draw() { try { drawPlan(); } catch (_) { /* the page keeps the rest */ } try { drawAlerts(); } catch (_) { /* nothing */ } }
