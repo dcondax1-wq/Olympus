@@ -52,7 +52,7 @@ html[data-scheme="light"] .tx { --t-vio: #6338D6; }
 .tx .read { min-height: 40px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--t-2); }
 .tx .read b { color: var(--t-ink); font-weight: 600; }
 .tx .src { margin-top: 12px; font-size: 13px; line-height: 19px; color: var(--t-3); overflow-wrap: anywhere; }
-.tx .src summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
+.tx .src summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
 .tx .src summary::-webkit-details-marker { display: none; }
 .tx .src summary::after { content: "How it is made"; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--t-line); }
 .tx .src p { max-width: 70ch; padding: 4px 0 8px; }
