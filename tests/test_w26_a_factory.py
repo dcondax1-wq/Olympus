@@ -172,7 +172,7 @@ def main():
         made = json.load(f)["samples"]
     check("site maker: 6 or more made-up trades, each marked and with reserved numbers only", len({x["trade"] for x in made}) >= 6 and all(
         x["sample"] is True and re.search(r"555-01\d\d$", x["phone"]) and x["email"].endswith("@example.com") for x in made))
-    check("site maker: each made-up trade builds in all 12 looks", all("index.html" in M.render(M.site_from_intake(x, lk), "demo", {"today": TODAY}) for x in made for lk in M.LOOKS))
+    check("site maker: each made-up trade builds in all 12 looks", all("index.html" in M.render(M.site_from_intake(x, lk), "demo", {"today": TODAY}, bdl) for x in made for lk in M.LOOKS))
     print(f"\n{'ALL PASS' if not BAD else str(len(BAD)) + ' FAILED'}")
     return 1 if BAD else 0
 

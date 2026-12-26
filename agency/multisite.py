@@ -246,7 +246,9 @@ def brand_palette(p: dict, color: str) -> dict:
     p["accent"] = _toward(color, p["ink"], 3, [p["bg"], p["surface"]])
     p["accent_ink"] = ink(p["accent"])
     p["accent_text"] = _toward(color, p["ink"], 4.5, [p["bg"], p["surface"]])
-    p["hero_accent"] = _toward(color, p["hero_ink"], 3, [p["hero_bg"]])
+    rgb = [int(p["hero_bg"][i:i + 2], 16) for i in (1, 3, 5)]
+    loud = max(rgb) - min(rgb) > 90 and sitecheck.contrast(color, p["hero_bg"]) < 3                 # a mixed-down brand color on a bright wall looks muddy: use the plain ink
+    p["hero_accent"] = p["hero_ink"] if loud else _toward(color, p["hero_ink"], 3, [p["hero_bg"]])
     p["hero_accent_ink"] = ink(p["hero_accent"])
     return p
 
