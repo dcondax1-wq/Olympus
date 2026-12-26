@@ -41,7 +41,7 @@ def test_static():
 
 
 def test_page():
-    srv, origin = AK.serve({"/agency/showcase/brand.json": json.dumps({**json.load(open(os.path.join(D, "brand.json"), encoding="utf-8")), "name": "Bright Pixel", "email": "hi@brightpixel.dev", "phone": "(301) 777-0100", "sms": "(301) 777-0100"})})
+    srv, origin = AK.serve({"/agency/showcase/brand.json": json.dumps({**json.load(open(os.path.join(D, "brand.json"), encoding="utf-8")), "name": "Bright Pixel", "email": "hi@brightpixel.dev", "phone": "(301) 555-7010", "sms": "(301) 555-7010"})})
     with AK.browser() as br:
         for w, h in ((402, 874), (1440, 900)):
             ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, reduced=True)
@@ -67,7 +67,7 @@ def test_page():
         sms = p.evaluate("window.__site.form")
         check("b. a missing name is asked for in plain words and nothing opens", "Add your name" in miss[0] and miss[1] == "", miss)
         check("b. the form opens the mail app with everything written", mail.startswith("mailto:hi@brightpixel.dev?subject=Sample%20site%20for%20Ana's%20Tacos") and all(x in mail for x in ("Call%20engine", "Urbana", "More%20calls", "online%20menu")), mail)
-        check("b. or the text app", sms.startswith("sms:+13017770100") and "body=Hello" in sms, sms)
+        check("b. or the text app", sms.startswith("sms:+13015557010") and "body=Hello" in sms, sms)
         ctx.close()
         for path in ("index", "work", "services", "pricing", "faq", "contact", "privacy", "areas/index"):
             ctx, p, errs, seen, off = AK.page(br, origin, w=320, h=640, reduced=True)
