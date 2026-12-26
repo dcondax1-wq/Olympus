@@ -49,11 +49,14 @@ $('voice').addEventListener('click', () => { put('jarvis.speak', voiceOn() ? 'of
 /* ------------------------------------------------------------------ one question */
 const asked = []; let ai = -1;
 async function ask(q, o) {
-  q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!q) return null; const my = ++seq, op = o || {}; hush(); sheet(null);
+  q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!q) return null; const op = o || {}, SW = window.SUPERWALL, cmd = SW ? SW.command(q) : null; hush(); sheet(null);
+  if (cmd) { const me = ++seq; asked.unshift(q); ai = -1; $('live').textContent = cmd.text; HALL.kick(); set('speaking'); if (!op.talk) say(cmd.say, me); return cmd; }   // about the screens themselves (super-wall.js)
+  const my = ++seq; B.classList.add('asked');
   asked.unshift(q); ai = -1; $('sugg').hidden = true; $('out').hidden = false; if (HALL.lift) HALL.lift(1); $('q0').textContent = '> ' + q; $('from').hidden = $('acts').hidden = true; $('save').hidden = true; pr++; $('a0').textContent = ''; $('a0').append(el('span', 'cur')); $('a0').classList.add('done'); set('thinking'); HALL.kick(); light([]);
   let r = null; try { await brain(); const j = J(), E = window.JARVIS_ANSWERS; r = j ? await j.ask(q, { voice: !!op.voice }) : E ? await E.ask(q) : null; } catch (_) { r = null; }
   if (my !== seq) return null;
-  const text = r && r.text ? r.text : 'I could not reach my brain. Check the signal and ask again.'; last = { q, text, r }; set('speaking'); HALL.kick();
+  if (r && r.private && B.dataset.view === 'wall') r = { text: 'That answer is private, so it stays off the wall. Leave the wall and ask again.' };
+  const text = r && r.text ? r.text : 'I could not reach my brain. Check the signal and ask again.'; last = { q, text, r }; set('speaking'); HALL.kick(); if (window.SUPERWALL) window.SUPERWALL.answered(q, r || { text });
   if (r && r.control === 'mute') { put('jarvis.speak', 'off'); vbtn(); } if (r && r.control === 'unmute') { put('jarvis.speak', 'on'); vbtn(); }
   print(text, () => { if (my !== seq) return; more(r); }); related(q, text, r);
   if (!op.talk) say((r && (r.say || r.text)) || text, my);
@@ -69,7 +72,7 @@ function more(r) {
 }
 $('ask').addEventListener('submit', (e) => { e.preventDefault(); const v = $('q').value; $('q').value = ''; if (!wide()) $('q').blur(); wake(); ask(v); });
 $('q').addEventListener('keydown', (e) => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); ai = Math.max(-1, Math.min(asked.length - 1, ai + (e.key === 'ArrowUp' ? 1 : -1))); $('q').value = ai < 0 ? '' : asked[ai]; });
-['How are my accounts?', 'What should I do today?', 'How close is ATLAS to payout?', 'What did we learn about order flow?'].forEach((q) => { const b = el('button', 'ib', q); b.type = 'button'; b.addEventListener('click', () => { wake(); ask(q); }); $('sugg').append(b); });
+['How are my accounts?', 'What should I do today?', 'How close is ATLAS to payout?', 'Show me everything'].forEach((q) => { const b = el('button', 'ib', q); b.type = 'button'; b.addEventListener('click', () => { wake(); ask(q); }); $('sugg').append(b); });
 
 /* ------------------------------------------------------------------ talk: tap once, then just talk back and forth */
 let VM = null, VE = null; const ears = () => Promise.all([import('../jarvis/voice-mode.js'), import('../jarvis/voice-engines.js')]).then(([a, b]) => { VM = a; VE = b; }).catch(() => { /* typing still works */ });
@@ -88,7 +91,7 @@ let five = [];   // every account as the answer engine reads them from the PC's 
 async function read5() {
   if (five.length) return; const n = (x) => Number(String(x).replace(/[^\d.-]/g, '')); await brain(); try { if (J()) await J().ready; } catch (_) { /* the live block stays */ } const N = J() && J().now; if (!N || five.length) return;
   const r = await Promise.resolve(N.ask('How are my accounts?')).catch(() => null);
-  five = [...String((r && r.text) || '').matchAll(/([A-Z][\w #]+?):? ([+-]?\$[\d,]+)(?: \([^)]*\))?, (\$[\d,]+) (to (?:pass|(?:its|the) first payout)), (\$[\d,]+) room/g)].map((m) => ({ name: m[1].trim(), balance: n(m[2]), toGo: n(m[3]), goalWord: m[4].replace(/its |the /, ''), room: n(m[5]), goal: /payout/.test(m[4]) ? n(m[2]) + n(m[3]) : /50K/.test(m[1]) ? 3000 : 1500 })); sys();
+  five = [...String((r && r.text) || '').matchAll(/([A-Z][\w #]+?):? ([+-]?\$[\d,]+)(?: \([^)]*\))?, (\$[\d,]+) (to (?:pass|(?:its|the) first payout)), (\$[\d,]+) room/g)].map((m) => ({ name: m[1].trim(), balance: n(m[2]), toGo: n(m[3]), goalWord: m[4].replace(/its |the /, ''), room: n(m[5]), goal: /payout/.test(m[4]) ? n(m[2]) + n(m[3]) : /50K/.test(m[1]) ? 3000 : 1500 })); sys(); dispatchEvent(new Event('super:five'));
 }
 read5(); setTimeout(read5, 6000);
 addEventListener('ren:data', (e) => { M = e.detail; sys(); });
@@ -102,7 +105,7 @@ function sys() {
   });
   $('pc').textContent = M.pc && M.pc.label ? M.pc.label : ''; const K = $('kv'); K.textContent = '';
   const row = (k, v) => { if (!v) return; const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); K.append(d); };
-  if (M.today) row('Today', M.today.text); const ev = (M.events || [])[0]; if (ev) row('Next up', ev.title.replace(/\s*\(.*\)$/, '') + ', ' + ev.dayLc + ' ' + ev.at);
+  if (M.today) row('Today', M.today.v == null ? 'No trades reported' : M.today.text); const ev = (M.events || [])[0]; if (ev) row('Next up', ev.title.replace(/\s*\(.*\)$/, '') + ', ' + ev.dayLc + ' ' + ev.at);
 }
 const clock = () => { const d = new Date(), f = (o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, o)).format(d); $('clock').textContent = ''; $('clock').append(el('b', '', f({ hour: 'numeric', minute: '2-digit', second: '2-digit' })), ' ET, ' + f({ weekday: 'short', month: 'short', day: 'numeric' })); }; clock(); setInterval(clock, 1000);
 
@@ -168,4 +171,4 @@ function start(tap) {
   const iv = setInterval(() => { for (let i = 0; i < L.length; i++) if (!seen.has(i)) { const x = L[i](); if (x) { seen.add(i); b.textContent += (b.textContent ? '\n' : '') + '> ' + x; break; } } const t = performance.now() - t0; if (t > (calm ? 300 : 2300)) B.classList.remove('off'); if (t > 3000) { b.style.opacity = 0; clearInterval(iv); if (wide()) $('q').focus({ preventScroll: true }); } }, 240);
 }
 const p0 = new URLSearchParams(location.search), touch = !wide() || !canFS; if (touch) { $('gate').hidden = true; } $('gate').addEventListener('click', () => { $('gate').hidden = true; start(true); }); HALL.boot(touch ? 1 : .34); brain(); if (touch || p0.has('ask') || p0.has('q')) { $('gate').hidden = true; start(false); }
-window.SUPER = { ask, set, start, status: () => ({ state, ready: !!window.__superReady, notes: G ? G.N.length : 0, lit: lit.size, vault: vault ? vault.status() : null }) };
+window.SUPER = { ask, set, start, wake, data: () => ({ M, five }), quiet: () => { seq++; hush(); set('idle'); }, status: () => ({ state, ready: !!window.__superReady, notes: G ? G.N.length : 0, lit: lit.size, vault: vault ? vault.status() : null }) };

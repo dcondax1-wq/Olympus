@@ -684,13 +684,13 @@ export function createAgent(opts) {
 
 /* ------------------------------------------------------------------------------------------------ the packs of the other lanes */
 // each one optional: a file that is not there (or broken) = JARVIS without that skill, never an error
-export const PACK_FILES = { reach: ['./reach.js', 'createReachPack'], act: ['./act.js', 'createActPack'], visuals: ['./visuals.js', 'createVisualsPack'], eyes: ['./eyes.js', 'createEyesPack'] };
+export const PACK_FILES = { reach: ['./reach.js', 'createReachPack'], act: ['./act.js', 'createActPack'], visuals: ['./visuals.js', 'createVisualsPack'], eyes: ['./eyes.js', 'createEyesPack'], biz: ['./bizpack/index.js', 'createBizPack'], watch: ['./watch.js', 'createWatchPack'] };
 /** -> { packs: [pack], mods: { reach, act, visuals, eyes } }; given = { name: module | null } (tests) */
 export async function loadPacks(opts, given) {
   const packs = [], mods = {};
   await Promise.all(Object.keys(PACK_FILES).map(async (n) => {
     const [file, make] = PACK_FILES[n]; let m = null; try { m = given && n in given ? given[n] : await import(file); } catch (_) { m = null; } mods[n] = m || null; if (!m) return;
-    const f = m[make] || m.createPack; try { const p = typeof f === 'function' ? await f(isObj(opts) ? opts : {}) : null; if (isObj(p) && Array.isArray(p.defs) && typeof p.run === 'function') packs.push(p); } catch (_) { /* without it */ }
+    const f = m[make] || m.createPack; try { const p = typeof f === 'function' ? await f(isObj(opts) ? opts : {}) : null; if (isObj(p) && Array.isArray(p.defs) && typeof p.run === 'function') { packs.push(p); if (n === 'reach' && isObj(p.think) && Array.isArray(p.think.defs)) packs.push(p.think); } } catch (_) { /* without it */ }
   }));
   const rank = Object.keys(PACK_FILES); packs.sort((a, b) => rank.indexOf(a.id) - rank.indexOf(b.id)); return { packs, mods };
 }

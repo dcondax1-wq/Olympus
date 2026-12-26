@@ -9,6 +9,7 @@
  * PRIVATE: the Planner is read from this phone's own storage and only drawn; it is never sent. Personal is a closed lock: nothing of it is read here.
  * Trading is his call: no monitor invites a trade. Ink: red = pale ice, green = grid behind the glass, blue = violet. Test: tests/test_jarvis_room.cjs */
 import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=6';
+import { paintHolo } from '../jarvis/viz/holo.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const SITE = new URL('../', import.meta.url).href, lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seq = (t, i, n, s = .55) => { const x = cl((t - (n > 1 ? i / (n - 1) : 0) * (1 - s)) / s); return x * x * (3 - 2 * x); };
@@ -178,11 +179,14 @@ export function attach(room, o = {}) {
 }
 export default screens;
 
+const hue3 = (h, a) => (h === 1 ? `rgba(0,0,255,${a})` : h === 2 ? `rgba(0,255,0,${a})` : h === 3 ? `rgba(96,255,40,${a})` : `rgba(255,0,0,${a})`);
 /* ------------------------------------------------------------------ any answer's picture, in the room's ink. Numbers come in whole and are never counted up */
 const minOf = (s) => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; }, unitOf = (u) => (u === '$' || u === '%' ? u : '');
 export function paint(g, w, h, t, v) {
   const I = ink(g), d = obj(v && v.data), u = unitOf(v && v.unit), P = 18, W = w - 2 * P; if (!v || !v.kind) return false; const T = I.wrap(v.title || '', W, 18, 600, 2); T.forEach((s, i) => I.text(s, P, 31 + i * 22, 18, 'r', 1, 600, 'left', W)); const y0 = 31 + (T.length - 1) * 22 + 14, y1 = h - 36, H = y1 - y0;
   const list = (n) => Math.max(1, Math.min(n, Math.floor(H / 25))), rest = (n, k) => { const s = n > k ? `and ${n - k} more` : ''; more = s ? I.width(s, 15) + 14 : 0; if (s) I.text(s, w - P, h - 13, 15, 'r', .8, 500, 'right'); }; let more = 0;
+  /* as a hologram where there is room for it (jarvis/viz/); a shape it does not know, or a pane too low, is drawn flat as before */
+  let holo = null; if (H >= 92) { try { holo = paintHolo(I, g, hue3, v, P, y0, W, H, t); } catch (_) { holo = null; } } if (holo) { if (holo.more) rest(holo.more, 0); foot(I, w, h, v.from, more); return true; }
   const ok = shape(); if (ok) foot(I, w, h, v.from, more); return ok;
   function shape() {
   switch (v.kind) {
