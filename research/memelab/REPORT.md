@@ -10,6 +10,7 @@ What to put in: $0. The only thing worth running is the paper desk, which costs 
 |---|---|---|---|---|
 | a new Base coin 5 minutes old, one day later | **$0** (91 in 100 dead) | $12 to $18 | 224 coins | `odds.md` |
 | a new Ethereum coin 5 minutes old, one day later | **$0** (83 in 100 dead) | $82 to $95, but $6 to $20 without the best 5% | 148 | `odds.md` |
+| the same, second sample | **$0** (90 in 100 dead) | $21 to $32 | 223 | `odds.md` |
 | a Solana coin that made it past its launch, one hour later | **$7** | $65 | 241 | `odds.md` |
 | each of 89 meme coins on big exchanges, held about 22 months to Dec 25, 2026 | **$7** (bitcoin, same days: $52) | $55 (bitcoin $69); one coin makes $24 of the $55 | 4 of 89 ended up | `tests.md` |
 | each of 18 famous ones on Coinbase, held about 24 months | **$5.54** (bitcoin $50) | $8.15 (bitcoin $61) | 0 of 18 ended up | `captain/listed_hold.json` |

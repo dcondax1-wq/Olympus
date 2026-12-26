@@ -66,6 +66,7 @@ AREAS["inventory"] = ["inventory"]   # night-1215-inventory: the permanent syste
 AREAS["pc"] += ["start_api", "launch_checklist", "nt_outgoing", "nt_exec_audit", "selfheal", "ops", "run_switch", "new_accounts", "go",
                 "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename", "tick_retention"]
 AREAS["olympus"] += ["d_core", "d_ops", "d_trade", "d_biz"]   # the Data hubs (12-25); node: test_d_mind.mjs, test_observatory.mjs
+AREAS["memelab"] = ["w26_m_" + x for x in ("cap", "desk", "data", "odds", "safe", "tests", "paper", "attention", "guard")]
 AREAS["kalshilab"] = ["kalshilab", "k_edge", "k_dash"]; AREAS["deepfield"] = ["a_engine", "a_market", "a_analyst"]   # node: test_a_shell.mjs, test_a_pages.mjs
 AREAS["money"] += ["widget", "money_dash"]      # night-revamp-dash 2026-11-20: the Scriptable widget + Glance page (tools/web_public/widget/)
 AREAS["money"].append("ren_skin")      # day-skin-money 2026-12-15: the Renaissance skin on the old AGORA-shell pages (tools/build_skin.py, tools/web_public/renaissance/skin/)
