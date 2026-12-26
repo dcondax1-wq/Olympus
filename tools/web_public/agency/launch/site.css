@@ -167,3 +167,4 @@ table.year td,table.year th+th{padding-left:12px!important;white-space:nowrap}ta
 /* the personal page (showcase/) and its link maker */
 @media (max-width:859px){.pitch .hero h1{font-size:2.375rem}.pitch .hero .quiet{display:none}}@media (min-width:860px){.pitch .hero h1{font-size:clamp(3rem,1.2rem + 3.4vw,4.25rem)}}
 .linkbox{display:block;overflow-wrap:anywhere;background:var(--ag-sunk);border-radius:var(--ag-r1);padding:16px;font-size:var(--ag-t2);color:var(--ag-soft)}
+.row>a:not(.ag-btn){display:inline-flex;align-items:center;min-height:44px}

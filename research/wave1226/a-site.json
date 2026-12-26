@@ -4,7 +4,7 @@
  "summary": "The agency has its own public website: a street at dusk where the visitor types his shop's name and sees it light up on a sign, then real sample sites, the four problems it fixes, every price and a contact form. Plus a personal page you can send to one business with its name already on the sign.",
  "items": [
   {
-   "t": "New public website, 9 pages and 17 town pages, light and dark, phone first; the opening is a street of five shops whose lights come on",
+   "t": "New public website, 8 pages, 16 town pages and their list, light and dark, phone first; the opening is a street of five shops whose lights come on",
    "k": "new",
    "p": "agency/launch/"
   },
@@ -64,7 +64,7 @@
    "p": "tools/agency_site.py"
   },
   {
-   "t": "17 town pages now give advice for that trade, a sample to try and the towns close by, not only a count",
+   "t": "16 town pages now give advice for that trade, a sample to try and the towns close by, not only a count",
    "k": "fix",
    "p": "agency/launch/areas/"
   },
@@ -120,6 +120,7 @@
   }
  ],
  "wire": [
+  "sw.js cache number: left alone on this branch, bump_versions raises it at the merge",
   "After the demo lanes are merged: python tools/agency_site.py --shots  (takes a phone picture of every demo folder and rebuilds the site; words come from a \"demos\" list in agency/demos/summary.json or each demo's own description)",
   "agency/demos/*/index.html: the 'All demos' link should go to ../../launch/work.html, not the owner's gallery",
   "tools/web_public/agency/index.html tile 'showcase': point 'Your own agency website' at launch/ and add a second tile 'Link maker' to showcase/make.html",
