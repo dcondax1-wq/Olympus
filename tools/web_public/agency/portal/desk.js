@@ -3,9 +3,10 @@ import { $, $$, esc, getJSON, brand, themeButton, toast, copy, download, bars } 
 import * as K from './clientcore.js?v=1';
 import * as C from '../intake/intakecore.js?v=1';
 import { sample } from './sample.js?v=1';
+import { find, merge, setPlan } from './deskstore.js?v=1';
 
 const KEY = 'agency.clients.v1', app = $('#app'), day = K.today();
-let form = '', B = null, ME = { name: '' }, L = [], cur = '', tab = 'steps', mon = K.prevMonth(day.slice(0, 7)), undo = null, broken = false, link = '';   // link = the open client's private link, made ahead: Safari only copies inside the tap itself
+let tools = [], form = '', B = null, ME = { name: '' }, L = [], cur = '', tab = 'steps', mon = K.prevMonth(day.slice(0, 7)), undo = null, broken = false, link = '';   // link = the open client's private link, made ahead: Safari only copies inside the tap itself
 themeButton($('#theme'));
 function load() { try { const raw = localStorage.getItem(KEY); if (!raw) return; const o = JSON.parse(raw); L = (Array.isArray(o.list) ? o.list : []).map(K.clean).filter(Boolean); } catch { broken = true; } }
 function save(note) { if (P()) relink(P()); try { localStorage.setItem(KEY, JSON.stringify({ v: 1, t: Date.now(), list: L })); if (note) toast(note); return true; } catch { toast('This phone could not save it'); return false; } }
@@ -35,7 +36,7 @@ function oneView(p) {
   app.innerHTML = `<section class="head"><p class="soft">${esc([K.pkgOf(B, p.pkg).name, p.intake.town].filter(Boolean).join(', '))}${p.sample ? ' <span class="tag">Sample</span>' : ''}</p><h1>${esc(p.intake.name)}</h1><p class="soft">${esc(t.live ? `Live since ${K.niceDay(t.live, true)}.` : t.line)}${t.shiftLine ? ` Late so far: ${[t.by.you && `${t.by.you} on their side`, t.by.us && `${t.by.us} on ours`].filter(Boolean).join(', ')} (days).` : ''}</p>
 <div class="move"><h2>${esc(m.title)}</h2><p class="soft">${esc(m.why)}</p><div class="row">${m.draft ? `<button class="btn main" data-draft="${m.draft}" type="button">${D[m.draft]}</button>` : m.tab !== 'steps' && m.tab !== tab ? `<button class="btn main" data-t="${m.tab}" type="button">Open it</button>` : t.now && t.now.who === 'us' && !t.live ? `<button class="btn main" data-tick="${t.now.id}" type="button">Mark as done</button>` : ''}<button class="btn" data-do="link" type="button">Copy their link</button><button class="btn quiet" data-do="see" type="button">See their page</button></div></div></section>
 <div class="tabs" role="tablist" aria-label="Client" style="margin-top:32px">${TABS.map(([id, n]) => `<button role="tab" type="button" id="t-${id}" aria-controls="pane" aria-selected="${id === tab}" tabindex="${id === tab ? 0 : -1}" data-t="${id}">${n}</button>`).join('')}</div>
-<section class="pane" id="pane" role="tabpanel" aria-labelledby="t-${tab}">${{ steps, files, months, plan, words, info }[tab](p, t)}</section>`;
+<section class="pane" id="pane" role="tabpanel" aria-labelledby="t-${tab}">${{ steps, files, months, plan, words, info }[tab](p, t)}</section>${tools.length ? `<section class="mk"><h2>Make their work</h2><p class="soft">Each one opens with ${esc(p.intake.name)} filled in.</p><ul>${tools.map((x) => `<li><a href="../${x.href}?client=${p.id}"><b>${esc(x.title)}</b><small>${esc(x.line)}</small></a></li>`).join('')}</ul></section>` : ''}`;
   if (tab === 'months') chart(p);
   const sel = $('#t-' + tab); sel.parentElement.scrollLeft = sel.offsetLeft - 120;
 }
@@ -84,10 +85,10 @@ function route() { const [id, t] = location.hash.slice(1).split('/'); cur = L.so
 function snap(text) { undo = JSON.stringify(L); const e = $('#undo') || document.createElement('button'); e.id = 'undo'; e.type = 'button'; e.className = 'btn sm'; e.textContent = 'Undo: ' + text; e.style.cssText = 'position:fixed;z-index:50;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--panel)'; document.body.append(e); clearTimeout(snap.t); snap.t = setTimeout(() => e.remove(), 7000); }
 function add(it) {
   if (!it) { $('#adderr').textContent = 'No client details found in there. Paste the whole message, down to the last line.'; $('#adderr').hidden = false; return; }
-  const old = L.find((p) => !p.sample && !it.sample && C.slug(p.intake.name) === C.slug(it.name) && (!it.phone || p.intake.phone === it.phone));
+  const old = it.sample ? null : find(L, it);
   snap(old ? 'new details' : 'new client');
-  if (old) { old.intake = it; cur = old.id; } else { const p = K.newProject(it, B, day); L.push(p); cur = p.id; }
-  save(old ? 'Details updated' : 'Client added'); $('#add').close(); $('#paste').value = ''; tab = 'steps'; location.hash = cur; draw(true);
+  if (old) { const said = it.package; old.intake = merge(it, old.intake); setPlan(old, old.pkg, old.pay); it = { ...it, package: said }; cur = old.id; } else { const p = K.newProject(it, B, day); L.push(p); cur = p.id; }
+  save(!old ? 'Client added' : it.package !== old.pkg ? `Details updated. Their form says ${K.pkgOf(B, it.package).name}: change it under Plan if you agreed that` : 'Details updated'); $('#add').close(); $('#paste').value = ''; tab = 'steps'; location.hash = cur; draw(true);
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, p = P();
@@ -110,7 +111,7 @@ document.addEventListener('click', async (e) => {
     case 'ics': download(C.slug(p.intake.name) + '-dates.ics', K.ics(p, B, day), 'text/calendar'); break;
     case 'ifile': download(C.fileName(p.intake), C.toFile(p.intake)); toast('Client file saved'); break;
     case 'icopy': copy(C.toFile(p.intake), 'Client file copied'); break;
-    case 'raw': { const it = C.fromText($('#raw').value); if (!it) { $('#rawerr').textContent = 'That text is not complete: a quote, comma or bracket is missing.'; $('#rawerr').hidden = false; break; } snap('details'); p.intake = it; save('Details saved'); draw(); break; }
+    case 'raw': { const it = C.fromText($('#raw').value); if (!it) { $('#rawerr').textContent = 'That text is not complete: a quote, comma or bracket is missing.'; $('#rawerr').hidden = false; break; } snap('details'); p.intake = it; setPlan(p, B.packages.some((k) => k.id === it.package) ? it.package : p.pkg, it.package === p.pkg && it.pay !== 'none' ? p.pay : it.pay === 'none' ? 'no_upfront' : 'standard'); save('Details saved'); draw(); break; }
     case 'del': snap(`${p.intake.name} removed`); L = L.filter((x) => x !== p); cur = ''; save(); location.hash = ''; draw(true); break;
     case 'backup': download(`clients-backup-${day}.json`, JSON.stringify({ v: 1, kind: 'agency-clients', day, list: L }, null, 1)); toast('Backup saved'); break;
     default:
@@ -128,7 +129,7 @@ document.addEventListener('change', async (e) => {
   if (d.step) { snap('step'); K.setStep(p, d.step, t.checked, day); save(); re(`[data-step="${d.step}"]`); } else if (d.when) { if (K.isDay(t.value)) { p.done[d.when] = t.value; if (d.when === 'deposit') p.start = t.value; save('Date saved'); re(); } } else if (d.link) { const u = K.safeUrl(t.value); if (t.value && !u) toast('That link does not look right'); else { p.links[d.link] = u; t.value = u; save('Link saved'); } } else if (d.fi) { const f = p.files[+d.fi]; if (d.k === 'url') { const u = K.safeUrl(t.value); if (t.value && !u) { toast('That link does not look right'); return; } f.url = u; t.value = u; } else f[d.k] = t.value; f.d = day; save('Saved'); } else if (d.p) { if (d.p === 'domain_renews') { p.domain_renews = K.isDay(t.value) ? t.value : ''; save('Date saved'); re(); } else { p[d.p] = t.value.trim(); save('Saved'); } } else if (d.m) {
     const v = {}; $$('[data-m]').forEach((x) => { v[x.dataset.m] = x.value; });
     if (K.METRICS.some((k) => k.id === d.m) || d.m === 'rating') { if (t.value.trim() && (K.num(t.value) === null || (d.m === 'rating' && (K.num(t.value) < 1 || K.num(t.value) > 5)))) toast(d.m === 'rating' ? 'A rating is between 1 and 5' : 'Only numbers here'); }
-    K.setMonth(p, mon, v); save(); chart(p); } else if (t.id === 'mon') { mon = t.value; re('#mon'); } else if (t.id === 'pkg') { snap('package'); const [a, c] = t.value.split('|'); p.pkg = a; p.pay = c; p.intake.package = a; if (c === 'no_upfront') p.intake.pay = 'none'; else delete p.intake.pay; save('Package changed'); re('#pkg'); }
+    K.setMonth(p, mon, v); save(); chart(p); } else if (t.id === 'mon') { mon = t.value; re('#mon'); } else if (t.id === 'pkg') { snap('package'); const [a, c] = t.value.split('|'); setPlan(p, a, c); save('Package changed'); re('#pkg'); }
 });
 app.addEventListener('keydown', (e) => { if (e.target.getAttribute('role') !== 'tab' || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const i = TABS.findIndex((x) => x[0] === tab); tab = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0]; draw(); $('#t-' + tab).focus({ preventScroll: true }); });
 $('#up').addEventListener('click', (e) => { if (cur) { e.preventDefault(); location.hash = ''; } });
@@ -136,5 +137,7 @@ addEventListener('hashchange', route);
 addEventListener('storage', (e) => { if (e.key === KEY) { L = []; load(); draw(); } });
 (async () => {
   try { [B, ME] = await Promise.all([getJSON('book.json'), brand()]); } catch { app.innerHTML = '<section class="open"><h1>No connection</h1><p class="soft">Your clients are safe on this phone. Check your signal and open this page again.</p></section>'; return; }
+  try { const S = (await getJSON('../sections.json')).sections; tools = ['close', 'offers', 'make', 'seo', 'ads', 'reviews', 'email', 'social', 'ops'].map((k) => S[k]).filter((x) => x && x.live); } catch { tools = []; }   // the same switches as Agency HQ
+  if (!ME.name) try { const n = String((JSON.parse(localStorage.getItem('agency.close.v1') || '{}').me || {}).name || '').trim(); if (n) ME = { ...ME, name: n.slice(0, 80) }; } catch { /* the closing room has no name yet */ }   // typed there once, used here too
   load(); route();
 })();

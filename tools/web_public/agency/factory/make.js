@@ -185,7 +185,7 @@ $('#photos').onchange = async (e) => { photos = []; let bad = 0; for (const f of
 $('#logo').onchange = async (e) => { try { logo = e.target.files[0] ? await shrink(e.target.files[0], 600, 'image/png', 'img/logo.png') : null; } catch (x) { logo = null; say('That logo could not be read.'); } wall(); };
 
 // ---------- start
-(async () => {
+const ready = (async () => {
   try {
     const [b, s] = await Promise.all(['engine-data.json?v=1', 'samples.json?v=1'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
     bundle = b; samples = s.samples; E.setBundle(bundle);
@@ -199,4 +199,4 @@ $('#logo').onchange = async (e) => { try { logo = e.target.files[0] ? await shri
 })();
 /* one client, every tool (../oneclient.js, agency captain 12-26) */
 import { offer } from '../oneclient.js?v=1';
-offer('sitemaker', (j) => { use(j); keep(); }, 'main');
+ready.then(() => offer('sitemaker', (j) => { use(j); keep(); }, 'main'));   // after the looks loaded, or his client would be drawn over by the sample
