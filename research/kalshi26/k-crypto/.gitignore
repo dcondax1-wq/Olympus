@@ -1,0 +1,7 @@
+data/last*.jsonl
+data/list15_*.json
+data/spot1m_*.json.gz
+data/daily_raw*
+__pycache__/
+data/bets_cd_raw.json.gz
+data/bets_*_raw.json.gz

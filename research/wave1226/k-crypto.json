@@ -1,0 +1,3 @@
+{"lane":"k-crypto","done":false,"summary":"Bitcoin and ether bets on Kalshi: 11,000 more markets checked by hour and volatility, still no edge; the last-minute and daily tests are running.","items":[
+{"t":"15-minute bitcoin and ether markets, priced with volatility shaped by the hour of day: loses 2.4c a contract over 42 days, looks like +1.2c in the next 20 days, so luck","k":"test","p":"research/kalshi26/k-crypto/results_cd.json"},
+{"t":"Hourly bitcoin and ether ladders, same idea: loses 3 to 5c a contract","k":"test","p":"research/kalshi26/k-crypto/results_cd.json"}],"wire":[],"left":["last minute with real prints","daily 5 PM markets"]}
