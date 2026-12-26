@@ -12,6 +12,7 @@ const fresh = async () => (await W.newJarvis({})).J, all = [], say = async (j, q
 const JOB = { t_next: ['what should I do next and why', 'what should i do first', 'i have an hour, what should i do', 'what should i work on for the agency'],
   t_accts: ['compare my accounts', 'which account should I focus on'], t_research: ['research why LIT is losing', 'research ATLAS', 'research why atlas is winning', 'research vwap', 'research opening range breakout', 'dig into kalshi', 'research gamma'],
   t_goal: ['how do i get to 10k a month', 'help me make more money'], t_worth: ['is trading worth it', 'should i quit trading'], t_path: ['what would it take to pass the 50k'], t_week: ['why did we lose this week', 'why was last week so bad'],
+  t_state: ['where do i stand', 'why am i not making money', 'whats holding me back'], t_plan: ['give me a plan for this week'], t_decide: ['should I turn atlas back on', 'pros and cons of turning trading back on'], t_weeks: ['compare this week with last week'], t_first: ['how long until i make 1000 dollars'],
   t_multi: ['check my accounts, the news and the agency and tell me what matters'] };
 const by = {};
 for (const [job, qs] of Object.entries(JOB)) for (const q of qs) { const r = await say(await fresh(), q); by[q] = r; ok(r.intent === job || (job === 't_accts' && r.intent === 'r_compare'), `${q}: ${job}`, r.intent + ' ' + r.text); ok(r.steps.length >= 2 && r.from, `${q}: shows its steps and its sources`, r.steps.join('|')); ok(/\d/.test(r.text), `${q}: has a number`); }
