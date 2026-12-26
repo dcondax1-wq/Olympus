@@ -5,7 +5,7 @@ import { prepare } from './analyst.js?v=1';
 import { open } from './mem.js?v=1';
 import { merge } from './import.js?v=1';
 
-let L = null, on = false, busy = false, timer = 0, T = null;
+let L = null, on = false, busy = false, timer = 0, every = 3000, T = null;
 const post = (m) => self.postMessage(m), base = new URL('../data/', import.meta.url);
 const get = async (f) => { const r = await fetch(new URL(f, base), { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f} is not there yet`); return r.json(); };
 async function load() {
@@ -18,13 +18,13 @@ async function tick() {
   try { await ready(); e = await L.step(); } catch (x) { on = false; post({ type: 'state', state: 'waiting', why: String(x.message || x) }); }
   busy = false;
   if (on && !e) { on = false; post({ type: 'state', state: 'rested', why: 'This visit\'s tests are used up.', s: L.state() }); }
-  if (on && !timer) timer = setTimeout(tick, 600);
+  if (on && !timer) timer = setTimeout(tick, every);
 }
 self.onmessage = async (ev) => {
   const m = ev.data || {};
   try {
     let r = null;
-    if (m.cmd === 'start') { await ready(); on = true; post({ type: 'state', state: 'running', s: L.state() }); if (!timer) timer = setTimeout(tick, 50); r = L.state(); }
+    if (m.cmd === 'start') { await ready(); if (m.every) every = Math.max(300, m.every); if (m.max) L.budget(m.max, m.fresh); on = true; post({ type: 'state', state: 'running', s: L.state() }); if (!timer) timer = setTimeout(tick, 50); r = L.state(); }
     else if (m.cmd === 'stop') { on = false; if (timer) { clearTimeout(timer); timer = 0; } r = L ? L.state() : null; post({ type: 'state', state: 'paused', s: r }); }
     else if (m.cmd === 'reload') { const was = on; on = false; R = null; await ready(); on = was; if (on && !timer) timer = setTimeout(tick, 50); r = { rows: T.rows.length, last: T.last }; }
     else { await ready();

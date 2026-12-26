@@ -1,4 +1,4 @@
-// ATLAS Research: the experiment engine in the browser. Same numbers as atlaslab/exp_ref.py (pinned by data/golden_exp.json; read
+// ATLAS Research: the experiment engine in the browser. Same numbers as atlaslab/exp_ref.py (pinned by data/golden_exp_browser.json; read
 // that file's head for what each number means). No page needed: runs in the page, in exp.worker.js and in node.
 //   run(table, spec, { draws }) -> result     table = { cols, rows }, date first
 //   check(table, spec, features) -> [plain words]   what is wrong with a spec before it runs (unknown column, look-ahead)
