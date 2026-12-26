@@ -23,3 +23,10 @@ against two plain rivals, "less money in the pool = worse" and RugCheck's own sc
 ## Changes after the first commit (all before 18:15, when the first one-hour look can exist)
 - 17:22: two reading mistakes in `facts.py`, found on the raw answers of the first looks only: the programs that hold coins for a pool are no longer taken for a big wallet, and an empty
   maker history now means "not checked" instead of "clean". Weights and pass mark untouched.
+- 17:24: while trying the live check on one BNB chain coin (its first look: 48 buys, no sale, $82,464 in the pool, already flagged) its pool was seen at $0. One outcome seen after the weights
+  were committed; nothing was changed because of it.
+- 17:24: a famous name on a coin older than 90 days is now "not checked" (it may be the real one). No coin of this test is that old.
+
+## Files
+`rules.json` all numbers and words. `score.py` = `score.js` the same sums. `facts.py` = `facts.js` reads the public answers. `facts.js` also has `checkCoin(address, rules)`: a live check from the
+phone (DexScreener, RugCheck, GoPlus, honeypot.is all allow it; no key, it only reads). `collect.py` meets coins, `evaluate.py` does the test, `cases.json` real answers for the tests.

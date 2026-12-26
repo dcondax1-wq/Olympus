@@ -8,6 +8,7 @@ POOL_OWNERS = {"FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM", "HLnpSz9h2S4hiLQ4
                "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL"}      # programs that hold coins for a pool: not a person
 FAMOUS = {"BTC", "BITCOIN", "ETH", "ETHEREUM", "SOL", "SOLANA", "USDT", "TETHER", "USDC", "BNB", "XRP", "DOGE", "DOGECOIN", "SHIB", "SHIBAINU", "PEPE", "BONK", "WIF", "DOGWIFHAT", "FLOKI",
           "TRUMP", "OFFICIALTRUMP", "MELANIA", "FARTCOIN", "PENGU", "PUMP", "POPCAT", "BRETT", "MOG", "TURBO", "BOME", "GOAT", "PNUT", "MOODENG", "GIGA", "SPX6900", "SPX", "JUP", "JUPITER", "RAY"}
+OLD_MIN = 90 * 1440
 LOOKS = str.maketrans({"А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "І": "I", "Ј": "J", "К": "K", "М": "M", "О": "O", "Р": "P", "Ѕ": "S", "Т": "T", "Х": "X", "У": "Y", "Α": "A", "Β": "B", "Ε": "E",
                        "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X", "Ս": "U", "Տ": "S", "Օ": "O", "Լ": "L", "Ꭰ": "D", "Ꭲ": "T", "Ꮪ": "S", "Ꮯ": "C",
                        "Ꭼ": "E", "Ᏼ": "B", "Ꮲ": "P", "Ꭺ": "A", "Ꮋ": "H", "Ꮶ": "K", "Ꮮ": "L", "Ꮇ": "M", "Ꮓ": "Z", "Ꮃ": "W", "Ꮩ": "V", "Ꮐ": "G", "Ꭻ": "J", "Ꮢ": "R"})
@@ -125,7 +126,8 @@ def facts(chain, token, look, raw, made=None, copies=None):
     if look.get("symbol") is not None:
         names = (look["symbol"], look.get("name"))
         f["fake_letters"] = any(fake_letters(n) for n in names)
-        f["famous_name"] = any(clean(n).translate(LOOKS) in FAMOUS for n in names)
+        famous = any(clean(n).translate(LOOKS) in FAMOUS for n in names)
+        f["famous_name"] = None if famous and f.get("age_min", 0) > OLD_MIN else famous        # an old one may be the real one: we cannot tell
     if copies is not None:
         f["copies"] = copies
     return f
