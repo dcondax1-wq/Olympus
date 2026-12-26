@@ -14,7 +14,7 @@ def stat(day, r):
 RAW = {}
 def summary(rows, live):
     """rows: [key, n1, sum1, mean1, n2, sum2, mean2]. Rank = share of the grid the live rule beats, 0-100."""
-    RAW["EMA" if len(live[0]) == 6 else "SR"] = {str(r[0]): r[1:] for r in rows}; ok = [r for r in rows if r[1] >= 15]; s1 = np.array([r[2] for r in ok]); s2 = np.array([r[5] for r in ok]); o = np.argsort(-s1); b = ok[o[0]]; top = [ok[i] for i in o[:max(1, len(ok) // 100)]]
+    RAW["SR" if live[0] == "all_or" else "EMA"] = {str(r[0]): r[1:] for r in rows}; ok = [r for r in rows if r[1] >= 15]; s1 = np.array([r[2] for r in ok]); s2 = np.array([r[5] for r in ok]); o = np.argsort(-s1); b = ok[o[0]]; top = [ok[i] for i in o[:max(1, len(ok) // 100)]]
     L = next(r for r in rows if r[0] == live); f = lambda r: dict(jan_jun=[r[1], round(r[2], 1), round(r[3], 2)], jul_dec=[r[4], round(r[5], 1), round(r[6], 2)])
     return dict(rules=len(ok), best=dict(rule=str(b[0]), **f(b)), top1pct_mean_r=[round(float(np.mean([r[3] for r in top])), 2), round(float(np.mean([r[6] for r in top])), 2)], grid_mean_r=[round(float(np.mean([r[3] for r in ok])), 3), round(float(np.mean([r[6] for r in ok if r[4]])), 3)],
                 live=f(L), live_rank=[round(100 * float((s1 < L[2]).mean())), round(100 * float((s2 < L[5]).mean()))], rank_corr=round(float(pd.Series(s1).rank().corr(pd.Series(s2).rank())), 2))

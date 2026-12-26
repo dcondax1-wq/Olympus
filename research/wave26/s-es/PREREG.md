@@ -84,3 +84,9 @@ Reading fixed now, on 2026 R a trade before costs, kept share against offset 0: 
 Q On the part-N grids, tune on each candle set in turn (top 1% by Jan-Jun net R, 15+ trades) and score those same rules in Jan-Jun on the other four sets. Kept share = R a trade there / R a trade where tuned.
 Reading fixed now: if rules tuned on normal candles keep about as much as rules tuned on shifted candles (within 15 points), normal candles are not special and the loss is tuning luck. If rules tuned on normal candles keep
 clearly less, the clock itself matters. Second check without any tuning: the average grid rule at each offset, Jan-Jun and Jul-Dec. Diagnostic only; reuses the part-N looks, no new variants.
+
+## Addendum 7 (after seeing Q, before running R): is S/R's clock-candle effect real?
+Q: EMA tuned on normal candles keeps 48%, tuned on shifted ones 34-58%: normal is not special. S/R: every rule of the family is good on normal candles in both 2026 halves (0.38R / 0.14R net), bad on shifted ones.
+- R The AVERAGE of the same 96 x 12 S/R rules, no picking, normal candles, net of costs: NQ 2021-10..2025-04-13 by year, NQ 2025-04-14..12-31, and ES (k 0.28) in its four periods.
+Reading fixed now: average above +0.05R in NQ 2021-25/04 AND NQ 2025 AND ES 2025 AND ES 2026 = a real clock effect worth more work. Positive only in NQ 2026 = that year's luck or a passing market mood. Between = said as it is.
+Diagnostic, no new candidate.
