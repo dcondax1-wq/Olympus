@@ -164,6 +164,16 @@ def media():
     check("g3. in a text file the short one still counts", "email" in kinds(noise, False))
 
 
+def graph():
+    hid = "bli" + "tz"
+    doc = {"n": [{"i": k, "t": f"{hid} test" if k == 1 else f"test {k}"} for k in range(4)], "e": [[0, 1], [0, 2], [2, 3]]}
+    out = SP.hide_bots_doc("cities/brain-data.json", doc, (hid,))
+    names = [x["t"] for x in out["n"]]
+    check("h1. a hidden node leaves the brain page's graph and every link still joins the same two nodes",
+          names == ["test 0", "test 2", "test 3"] and [[names[a], names[b]] for a, b in out["e"]] == [["test 0", "test 2"], ["test 2", "test 3"]]
+          and [x["i"] for x in out["n"]] == [0, 1, 2], out)
+
+
 def diff():
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     with tempfile.TemporaryDirectory() as d:
@@ -204,6 +214,7 @@ def main() -> int:
     branch()
     ages()
     media()
+    graph()
     diff()
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")

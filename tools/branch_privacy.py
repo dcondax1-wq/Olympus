@@ -149,6 +149,11 @@ def scan(ref: str, base: str) -> dict:
             for level, kind in check_line(s[1:HS.MAX_LINE], rel, vals, hide):
                 add(level, kind, rel, no)
     p.wait()
+    # a data file is often one long line: touch one word and all of it is "new". The hidden bot's name counts only when there is more of it
+    for k in [k for k in hits if k[1] == "the hidden bot's name" and k[2].endswith(".json")]:
+        had, has = (len(re.findall("|".join(map(re.escape, hide)), git("show", f"{r}:{k[2]}"), re.I)) for r in (mb, ref))
+        if had and has <= had:
+            del hits[k]
     # an address this site already talks to is no news
     known = set()
     for k in [k for k in hits if k[1].startswith("talks to ")]:
