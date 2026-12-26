@@ -1,4 +1,4 @@
-/* ATLAS Research, the nine pages of lane a-pages. Colours come from the shell's ui.css; --c-* are short names the canvases read too. */
+/* Deep Field, the nine pages of lane a-pages. Colours come from the shell's ui.css; --c-* are short names the canvases read too. */
 .ap{--c-bg:var(--bg,#090B10);--c-panel:var(--panel,#131720);--c-line:var(--line,#232936);--c-ink:var(--text,#E6EBF2);--c-dim:var(--mute,#8792A5);--c-blue:var(--accent,#70A5FF);--c-violet:var(--ai,#A78BFA);--c-good:var(--up,#38D9A9);--c-bad:var(--down,#F87171);--c-warn:var(--warn,#F59A5C);--c-h7:#4CC3E0;--c-h8:#E08BC1;--c-sans:var(--sans,sans-serif);--c-mono:var(--mono,monospace);max-width:1400px;margin:0 auto;color:var(--c-ink)}
 html[data-scheme=light] .ap{--c-h7:#0E7C97;--c-h8:#A8437F}
 .ap *,.ap{box-sizing:border-box}.ap [hidden]{display:none!important}

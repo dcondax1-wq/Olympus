@@ -1,4 +1,4 @@
-# WIRE: a-pages (nine research pages)
+# WIRE: a-pages (the nine Deep Field research pages)
 
 Files: `tools/web_public/atlaslab/pages/` `_kit.js _strategy.js pages.css` + one module a page. The shell already routes to them by id; nothing to add there.
 
@@ -14,7 +14,9 @@ Files: `tools/web_public/atlaslab/pages/` `_kit.js _strategy.js pages.css` + one
 | Research Journal | `#/journal` | Everything learned, in order, failures included. |
 | Research Inbox | `#/inbox` | Outside papers, unproven until tested here on NQ. |
 
-**Reads** `atlaslab/data/`: sessions, features, regimes, similar, strategies, skeptic, unknown, graph, journal, inbox. Replay reads the site's existing `nq/replay/index.json` + `<day>.json`. A missing file gives a calm empty page.
+All paths are relative, so the folder can be renamed (it must stay one level under `tools/web_public/`); the test finds it by content.
+
+**Reads** `data/`: sessions, features, regimes, similar, strategies, skeptic, unknown, graph, journal, inbox. Replay reads the site's existing `nq/replay/index.json` + `<day>.json`. A missing file gives a calm empty page.
 **Saves on this device only:** `atlaslab.replay.v1`, `atlaslab.inbox.v1`.
 **Precache (sw.js):** the twelve files in the folder that are ours: `_kit.js _strategy.js pages.css evolution.js market.js memory.js replay.js unknown.js skeptic.js graph.js journal.js inbox.js`. Leave the big data files to the network-first path.
 **Test:** `node tests/test_atlas_pages.mjs` (about 5 s, own small page, shell not needed). Fixtures: `tests/atlas_pages_fixtures.mjs` (test data only, never on the site).
