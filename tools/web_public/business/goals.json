@@ -44,7 +44,7 @@
   {
    "date": "2026-12-28",
    "when": "Dec 28",
-   "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
+   "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC and follow its window",
    "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
    "status": "later"
   },
@@ -158,7 +158,7 @@
   ]
  ],
  "decisions": [
-  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
   "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
   "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",

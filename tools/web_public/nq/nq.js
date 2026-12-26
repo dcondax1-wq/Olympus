@@ -40,14 +40,26 @@ async function withPost(home) {
     const RL = window.NQ_REAL, known = RL ? RL.ready : null;   // nqreal.js: the last REAL report when the bot is stopped or silent
     const post = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]);
     if (known) await Promise.race([known, new Promise((r) => setTimeout(r, 5000))]);
-    const lite = RL ? RL.of(post) : post;
-    if (!lite) return home;
-    S.lite = lite;                                // v4: the funded tracker (mf) for the goals
-    // the last real report is older than the site file's own PC heartbeat, and homeOver() keeps the newer of the two, which holds no
-    // balance: the film said "No PC numbers yet" five times under "Balances from the last report". The heartbeat steps aside for it.
-    const base = RL && RL.last && home.live && home.live.pc ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home;
-    return F.homeOver(base, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
+    return layPost(home, RL ? RL.of(post) : post);
   } catch (_) { return home; }
+}
+function layPost(home, lite) {
+  const F = window.PC_FEED, RL = window.NQ_REAL;
+  if (!lite) return home;
+  S.lite = lite;                                  // v4: the funded tracker (mf) for the goals
+  // the last real report is older than the site file's own PC heartbeat, and homeOver() keeps the newer of the two, which holds no
+  // balance: the film said "No PC numbers yet" five times under "Balances from the last report". The heartbeat steps aside for it.
+  const base = RL && RL.last && home.live && home.live.pc ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home;
+  return F.homeOver(base, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
+}
+// while the PC's newest post is on its way (up to 20 s when ntfy is slow or the PC is off): the last real report, already on the site
+// (board.json). Before 2026-12-26 the page said "No PC numbers yet", "0%" and "+$3,000 to pass" for all that time.
+async function lastReport(home) {
+  try {
+    const RL = window.NQ_REAL, F = window.PC_FEED; if (!home || S.forced || !RL || !F || !F.homeOver) return null;
+    if (!(await RL.ready)) return null;
+    const lite = RL.of(null); return lite ? layPost(home, lite) : null;
+  } catch (_) { return null; }
 }
 // where the numbers come from, with their age or date: the PC's report, or the cloud's copy said to be one
 function srcLine() {
@@ -659,11 +671,12 @@ async function boot() {
   const [fx, home, howto, news, learned, biz, tfile, edge, brief, goals] = await Promise.all([getJSON('./fixture.json'), S.forced ? null : getJSON('../home.json'), getJSON('./howto.json'), getJSON('./news_week.json'), null /* QA #14: ../hub/learned.json is never published (a 404 on every load): off until the lead publishes it (LEAD_WIRES) */,
     getJSON('../business/accounts.json'), getJSON('../trading/trades.json'), getJSON('../edge.json'), getJSON('./brief.json'), getJSON('../business/goals.json')]);
   S.fixture = fx; S.howto = howto; S.news = news; S.learned = learned; S.biz = biz; S.tfile = tfile; S.edge = edge; S.brief = brief; S.goals = goals;   // brief.json: the day-brief helper's pre-market brief (optional)
-  // the PC's 15-minute status (no GitHub) first, up to 3.5 s, so the first numbers on screen are the real ones; when it is later than
-  // that the cloud's copy shows (its source line says so) and the post is laid over it when it arrives, however long ntfy takes
+  // the PC's 15-minute status (no GitHub) first, up to 1.5 s, so the first numbers on screen are the real ones; when it is later than
+  // that the last real report shows with its date (else the cloud's copy, its source line says so) and the post is laid over it when it arrives, however long ntfy takes
   const post = home ? withPost(home) : Promise.resolve(home);
-  const early = await Promise.race([post, new Promise((r) => setTimeout(() => r(null), 3500))]);
-  S.home = early || home;
+  let early = await Promise.race([post, new Promise((r) => setTimeout(() => r(null), 1500))]);
+  const last = early ? null : await Promise.race([lastReport(home), post.then((h) => { early = h; return null; }), new Promise((r) => setTimeout(() => r(null), 2000))]);
+  S.home = early || last || home;
   render();
   if (!early && home) post.then((h) => { if (h && h !== home && !S.forced) { S.home = h; render(); } });
   if (q.get('howto') === '1') openSheet($('howBtn'));
