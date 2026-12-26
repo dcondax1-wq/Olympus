@@ -1,6 +1,6 @@
 {
  "lane": "a-social",
- "done": false,
+ "done": true,
  "summary": "A month of social posts for one client, written, drawn and dated on one page for 14 kinds of local business, ready to download and hand over.",
  "items": [
   {
@@ -100,6 +100,16 @@
   },
   {
    "t": "The page still works when the browser blocks storage, has no signal message with a try again button, and does not move by itself with reduced motion on",
+   "k": "test",
+   "p": "agency/social/index.html"
+  },
+  {
+   "t": "The whole month as moving clips plus the reel in one pack: 13 MP4 files for a 12 post month in 88 seconds on this machine; stopping half way saves nothing",
+   "k": "test",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "All 14 trades clicked through in a real browser at phone width in four sizes: no errors, no taps under 44 px, no sideways scroll",
    "k": "test",
    "p": "agency/social/index.html"
   }
