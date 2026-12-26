@@ -112,7 +112,7 @@ def marks(words: list) -> dict:
             for rx, s in _T:
                 if rx.match(low[j]):
                     s = -1 if low[j] == "rate" and j and low[j - 1] == "unemployment" else s
-                    k = abs(i - j) + (0.5 if s > 0 else 0)
+                    k = abs(i - j) + (0.5 if j > i else 0)                # a tie goes to the subject in front
                     if best is None or k < best[0]:
                         best = (k, s)
                     break

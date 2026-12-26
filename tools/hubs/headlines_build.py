@@ -304,7 +304,8 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
         if not v:
             continue
         ls = sorted(e["loud"] for e in v)
-        kinds.append({"id": k, "name": name, "what": what, "time": t or "varies", "n": len(v), "loud": round(statistics.median(ls), 2),
+        q0 = L.quiet(today, t, 1) if t else []                               # today's normal size of those 5 minutes x how loud it usually is
+        kinds.append({"id": k, "now": round(statistics.median(q0) * statistics.median(ls)) if len(q0) >= 20 else None, "name": name, "what": what, "time": t or "varies", "n": len(v), "loud": round(statistics.median(ls), 2),
                       "hi": round(ls[int(0.9 * (len(ls) - 1))], 2), "after": round(statistics.median(e["after"] for e in v), 2),
                       "pts": round(statistics.median(e["pts"] for e in v), 1), "x2": sum(a >= 2 for a in ls),
                       "up60": sum(e["p60"] > 0 for e in v), "go": sum((e["p5"] > 0) == (e["p60"] > e["p5"]) for e in v if e["p5"] and e["p60"] != e["p5"]),
