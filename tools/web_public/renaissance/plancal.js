@@ -94,10 +94,10 @@ export function openItem(it) {
   if (it.kind === 'fixed') return A.go('settings');
   sheet(it.title, (b) => {
     b.appendChild(h('p', { class: 'lead', text: `${C.fmtTime(it.start)} (your phone's time) · ${it.sub || ''}` }));
-    if (it.kind === 'google') b.appendChild(h('p', { class: 'src', text: 'From your own Google Calendar, read only. Connect on the Personal page; the title and time are kept on this phone for one hour.' }), h('a', { class: 'btn soft', href: 'personal.html' }, 'Open Personal'));
+    if (it.kind === 'google') b.append(h('p', { class: 'src', text: 'From your own Google Calendar, read only. Connect on the Personal page; the title and time are kept on this phone for one hour.' }), h('a', { class: 'btn soft', href: 'personal.html' }, 'Open Personal'));
     if (it.kind === 'econ') b.appendChild(h('p', { class: 'src', text: econInfo().text }));
     if (it.kind === 'market') b.appendChild(h('p', { class: 'src', text: 'Shown so you can plan around the session. It does not block your free time: the bots trade on their own.' }));
-    if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
+    if (it.kind === 'k7') b.append(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
   });
 }
 
@@ -119,11 +119,11 @@ export function openEvent(id, preset, occ) {
     const nxt = h('span', { class: 'ev-next', 'aria-live': 'polite' }), times = h('div', { class: 'f2', hidden: !d.start }, field('Starts', f.start), field('Ends', f.end), nxt);
     const over = () => { nxt.textContent = f.start.value && f.end.value && f.end.value < f.start.value ? 'Ends the next day' : ''; }; over(); f.start.addEventListener('input', over); f.end.addEventListener('input', over);
     f.all.addEventListener('change', () => { times.hidden = f.all.checked; });
-    b.appendChild(h('label', { class: 'ck' }, f.all, 'All day'), times);
+    b.append(h('label', { class: 'ck' }, f.all, 'All day'), times);
     f.repeat = select(C.REPEATS, d.repeat); f.until = h('input', { type: 'date', value: d.until });
     const until = field('Repeat until (optional)', f.until); until.hidden = d.repeat === 'none';
     f.repeat.addEventListener('change', () => { until.hidden = f.repeat.value === 'none'; });
-    b.appendChild(h('div', { class: 'f2' }, field('Repeat', f.repeat), field('Reminder', (f.remind = select(C.REMINDS, d.remind)))), until);
+    b.append(h('div', { class: 'f2' }, field('Repeat', f.repeat), field('Reminder', (f.remind = select(C.REMINDS, d.remind)))), until);
     b.appendChild(h('p', { class: 'hint', text: 'Reminders show while the Planner is open on this phone (in-page, and as a notification if you allow alerts in More, Settings). There is no server push yet.' }));
     f.loc = h('input', { type: 'text', maxlength: '120', value: d.loc, placeholder: 'Address, room or link' }); b.appendChild(field('Location', f.loc));
     f.note = h('textarea', { rows: '3', maxlength: '1000', value: d.note }); b.appendChild(field('Notes', f.note));

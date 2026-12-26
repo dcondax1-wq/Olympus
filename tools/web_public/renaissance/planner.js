@@ -357,7 +357,7 @@ function boot() {
   new MutationObserver(() => jarSoon(260)).observe($('main'), { childList: true, subtree: true });   // a part changed what it shows
   [2500, 5000, 9000].forEach((ms) => setTimeout(() => jarSoon(), ms));   // it comes when the page is idle
   addEventListener('scroll', () => {
-    jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
+    document.documentElement.classList.add('wc-jhide'); jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
     if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
     if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
     else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;
