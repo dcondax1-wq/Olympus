@@ -87,7 +87,7 @@ def test_belief_and_evidence():
 
 def test_contracts_says_no_when_it_should():
     z = js("[{balance:100,won:45,bets:69},{balance:1000,won:45,bets:69},{balance:99,won:45,bets:69},{balance:79,peak:100,won:45,bets:69},{balance:1000,won:300,bets:450},{balance:1000,won:300,bets:450,depth:12},"
-           "{balance:1000,won:45,bets:69,price:.58},{balance:1000,won:20,bets:60},{balance:NaN},{}].map(S.contracts)")
+           "{balance:1000,won:45,bets:69,price:.59},{balance:1000,won:20,bets:60},{balance:NaN},{}].map(S.contracts)")
     assert [x["count"] for x in z] == [1, 10, 0, 0, 20, 3, 0, 0, 0, 0]
     assert abs(z[0]["dollars"] - .5475) < 1e-9 and z[4]["pct"] <= 1.2 and all(x["why"] for x in z)
     # a loss never raises the next bet
@@ -110,6 +110,38 @@ def test_the_paper_engine_never_bets_the_clock_at_its_usual_price():
     n = lambda q, low: risk.size(dict(fair=fair, lo=low, cost=q + float(W.fee(1, q)), level=3, event="e", group="g", category="c"), risk.Portfolio(1000, 1000, 1000), pol)["count"]  # noqa: E731
     assert n(.53, lo) == 0 and n(.51, lo) == 0 and n(.49, lo) > 0
     assert n(.53, (fair + lo) / 2) > 0
+
+
+def test_worse_worlds():
+    with open(os.path.join(HERE, "stress.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    runs = [w for q in d["play"].values() for s in q.values() for w in s.values()] + list(d["no_edge"].values())
+    assert len(runs) == 16 and all(w["guard"]["156"]["halved"] == 0 for w in runs)
+    assert all(v["156"]["mean"] < float(s) for s, w in d["no_edge"].items() for v in w.values())     # no edge: every size loses on average
+    # the plain world of stress.py is the world of study.py
+    import stress
+    a = stress.play(100, true=0.06, weeks=52, paths=3000)["one"]["52"]
+    b = RES["play"]["100"]["0.59"]["one"]["52"]
+    assert abs(a["mid"] - b["mid"]) < 2 and abs(a["p5"] - b["p5"]) < 3
+    assert stress.play(100, true=0.0, weeks=52, paths=500)["guard"]["52"]["mean"] < 100
+
+
+def test_replay_is_the_recorded_days():
+    import replay
+    with open(os.path.join(HERE, "replay.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    rs = replay.bets()
+    assert (d["bets"], d["won"]) == (len(rs), sum(r["won"] for r in rs)) and str(rs[0]["day"]) >= "2026-11-19"
+    end = 100 + sum(r["won"] - r["price"] - float(W.fee(1, r["price"])) for r in rs)          # 1 contract always, by hand
+    assert abs(d["play"]["100"]["one"]["end"] - end) < .01 and d["play"]["100"]["house"]["bets"] == 21
+
+
+def test_bets_that_move_together():
+    import study
+    for w in (.57, .59, .61):                                  # the exact best pair against the short formula
+        k = float(study.kelly(w))
+        assert abs(study.pair_kelly(w) / k - js("S.crowd(2)")) < .02
+    assert js("[S.crowd(1),S.crowd(5,.25)]") == [1, .5]
 
 
 def test_module_is_pure():

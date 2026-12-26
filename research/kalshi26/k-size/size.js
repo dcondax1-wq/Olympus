@@ -8,7 +8,8 @@
  *   belief(won, bets, {price})              {real, win}: what a record is worth once luck is allowed for
  *   evidence(won, bets, {price})            {state: 'stop' | 'go' | 'open', stopAt, goAt, line}
  *   watch(results)                          {swing, stop}: has a rule that was good died?
- *   contracts({balance, peak, price, won, bets, depth})   {count, dollars, pct, why}
+ *   contracts({balance, peak, price, won, bets, paid, depth})   {count, dollars, pct, why}     paid = average price of the record
+ *   crowd(k, phi)                           what share of a lone bet each of k bets may be when they win and lose together
  *   race({win, balance, count, price, weeks})             exact {doubled, halved, neither}, percent
  *   road({win, balance, count | perHundred | pct, weeks}) {weeks, bad, mid, good, fallMid, fallBad, fell20, down}   simulated
  *   needed(win, against)                    {bets, weeks} before luck and skill can be told apart
@@ -74,15 +75,16 @@ export function watch(results, { price = CLOCK.price, phi = CLOCK.phi, limit = 3
 }
 
 /* ---------- how many contracts (paper) */
-export function contracts({ balance, peak, price = CLOCK.price, won = 0, bets = 0, depth = null } = {}) {
+export function contracts({ balance, peak, price = CLOCK.price, won = 0, bets = 0, paid = CLOCK.price, depth = null } = {}) {
   const no = why => ({ count: 0, dollars: 0, pct: 0, why });
   if (!ok(balance) || balance <= 0) return no('No balance typed yet.');
   if (!ok(price) || price <= 0 || price >= 1) return no('No price yet.');
-  const top = ok(peak) ? Math.max(peak, balance) : balance, cost = unitCost(price), b = belief(won, bets, { price });
+  const top = ok(peak) ? Math.max(peak, balance) : balance, cost = unitCost(price), b = belief(won, bets, { price: paid });
   if (balance <= top * (1 - RULE.stop) + 1e-9) return no('Down 20% from the best point: stop and look at it before any new bet.');
   if (b.win === null) return no('The record does not add up.');
-  if (evidence(won, bets, { price }).state === 'stop') return no('The record says there is no edge. No size fixes that.');
-  if (b.win <= cost) return no(`One contract costs ${(cost * 100).toFixed(1)}c and the record is worth ${(b.win * 100).toFixed(1)}c. No bet.`);
+  if (evidence(won, bets, { price: paid }).state === 'stop') return no('The record says there is no edge. No size fixes that.');
+  const worth = Math.min(b.win, price + b.win - paid);                     // a cheap price is partly a worse bet, a dear one is not a better bet
+  if (worth <= cost) return no(`One contract costs ${(cost * 100).toFixed(1)}c and the record is worth ${(worth * 100).toFixed(1)}c. No bet.`);
   if (balance < 100) return no('Under $100 one contract is already more than the rule allows.');
   let count = Math.floor(balance / 100 + 1e-9) * (b.real >= RULE.proven ? RULE.provenPerHundred : RULE.perHundred), why = b.real >= RULE.proven ? '2 contracts for every $100: the record is proven.' : '1 contract for every $100 until the record is proven.';
   if (ok(depth) && Math.floor(depth * RULE.share) < count) { count = Math.floor(depth * RULE.share); why = 'Only a quarter of what is on offer.'; }
@@ -90,6 +92,9 @@ export function contracts({ balance, peak, price = CLOCK.price, won = 0, bets = 
   const dollars = count * price + fee(price, count);
   return { count, dollars, pct: 100 * dollars / balance, why };
 }
+
+/* k bets that agree this often are not k chances: each may be this share of what one alone may be (two at 0.58: 63%; five at 0.25: 50%). */
+export const crowd = (k, phi = CLOCK.phi) => k > 1 ? 1 / (1 + (k - 1) * Math.max(0, phi)) : 1;
 
 /* ---------- double or half first: exact, always the same number of contracts, no simulation */
 export function race({ win, balance, count = 1, price = CLOCK.price, phi = CLOCK.phi, weeks = 156, up = 2, down = 0.5 } = {}) {

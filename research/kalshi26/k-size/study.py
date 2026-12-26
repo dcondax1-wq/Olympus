@@ -244,14 +244,17 @@ def answers(r):                                                # r = the cleaned
         ["Luck or skill?", f"If 65% is true: {nd['beats_the_price']['0.65']['bets']} bets ({nd['beats_the_price']['0.65']['weeks']} weeks). If 59%: {nd['beats_the_price']['0.59']['bets']} bets ({nd['beats_the_price']['0.59']['weeks']} weeks), and "
          f"{nd['makes_money']['0.59']['bets']:,} ({nd['makes_money']['0.59']['weeks']} weeks) to show it earns its fee. At 57% it takes {nd['makes_money']['0.57']['weeks'] / 52:.1f} years, at 55% no lifetime is long enough. "
          f"After 12 weeks a rule with no edge is still ahead {r['early']['0.53']['ahead']['12']:.0f}% of the time."],
+        ["What is a normal losing run?", f"In a year at 59%: {r['early']['0.59']['losing_run']['middle']:.0f} losses in a row is usual, {r['early']['0.59']['losing_run']['bad']:.0f} happens 1 year in 20. "
+         f"With no edge: {r['early']['0.53']['losing_run']['middle']:.0f} and {r['early']['0.53']['losing_run']['bad']:.0f}. So a losing run alone proves nothing."],
         ["The rule I would use on paper", f"1 contract for every $100; 2 once the record is 95% sure to be real; none while the record is worth less than the cost; stop at -20% from the best. After a year from $100: "
          f"{d(one('100', '0.53', 'guard')['mid'])} with no edge, {d(one('100', '0.59', 'guard')['mid'])} at 59%, {d(one('100', '0.65', 'guard')['mid'])} at 65%. From $1,000: {d(one('1000', '0.53', 'guard')['mid'])}, "
          f"{d(one('1000', '0.59', 'guard')['mid'])}, {d(one('1000', '0.65', 'guard')['mid'])}. It halved the money in none of the {16000:,} no-edge runs within three years."],
-        ["What the lab's own rule does today", "Nothing: at 53c it sizes the gold and silver clock at zero, because the clock's range is as wide as if its estimate had not been cut in half. It only bets at 50c or less. "
+        ["What the lab's own rule does today", "Nothing: at 53c it sizes the gold and silver clock at zero, because the clock's range is as wide as if its estimate had not been cut in half. It only bets at 50c or less (21 of 60 replayed bets from $100). "
          f"With the range halved too it bets, but from $100 it is frozen after a year in {one('100', '0.59', 'house_range')['silent']:.0f} of 100 runs even at 59%: a 5% to 7% fall makes one contract too big, and it can never win its way back."],
         ["When to stop?", f"The old line (under 58% won after 60 bets) stops a true 59% rule {st['0.59']['under58_after60']['fires_52w']:.0f}% of the time in a year and a true 65% rule {st['0.65']['under58_after60']['fires_52w']:.0f}%. "
          f"The evidence line does it {st['0.59']['evidence_stop']['fires_52w']:.0f}% and {st['0.65']['evidence_stop']['fires_52w']:.1f}%, and still stops a no-edge rule {st['0.53']['evidence_stop']['fires_52w']:.0f}% of the time, after about "
-         f"{st['0.53']['evidence_stop']['median_bets']:.0f} bets and ${-st['0.53']['evidence_stop']['pnl_1_contract']:.2f} lost at 1 contract."],
+         f"{st['0.53']['evidence_stop']['median_bets']:.0f} bets and ${-st['0.53']['evidence_stop']['pnl_1_contract']:.2f} lost at 1 contract. "
+         f"The old line loses less when there is no edge (${-st['0.53']['under58_after60']['pnl_1_contract']:.2f}): it stops nearly everything."],
     ]
 
 

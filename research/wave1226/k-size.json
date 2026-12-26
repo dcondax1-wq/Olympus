@@ -1,6 +1,6 @@
 {
  "lane": "k-size",
- "done": false,
+ "done": true,
  "summary": "Paper only: at $100 one contract a bet is the whole answer until the gold and silver clock has about 40 more weeks of record; if there is no edge, no bet size makes it a winner.",
  "items": [
   {
@@ -14,7 +14,7 @@
    "p": "research/kalshi26/k-size/results.json"
   },
   {
-   "t": "The paper lab never bets its best idea at the usual price: at 53c the gold and silver clock is sized at zero, because its range is twice as wide as its halved estimate allows. It bets only at 50c or less, so its paper record would hold just the cheap days",
+   "t": "The paper lab sizes its best idea, the gold and silver clock, at zero at its usual price of 53c: the range is twice as wide as its halved estimate allows. It bets only at 50c or less, 21 of 60 replayed bets, so the paper record would hold just the cheap days",
    "k": "found",
    "p": "kalshilab/models/clock.py"
   },
@@ -44,7 +44,7 @@
    "p": "research/kalshi26/k-size/results.json"
   },
   {
-   "t": "The old line (under 58% won after 60 bets) stops a true 59% rule 83% of the time in a year and a true 65% rule 30%. The evidence line does it 15% and 0.3%, and still stops a no-edge rule 92% of the time, after about 221 bets and $5.27 lost at 1 contract.",
+   "t": "The old line (under 58% won after 60 bets) stops a true 59% rule 83% of the time in a year and a true 65% rule 30%. The evidence line does it 15% and 0.3%, and still stops a no-edge rule 92% of the time, after about 221 bets and $5.27 lost at 1 contract. The old line loses less when there is no edge ($1.36): it stops nearly everything.",
    "k": "result",
    "p": "engine/kalshi_clock.py"
   },
@@ -69,7 +69,37 @@
    "p": "research/kalshi_cloud/ledger.json"
   },
   {
-   "t": "9 checks: the fee matches the lab's to the last digit, the page module matches python exactly, no edge loses at every size, the module stores nothing",
+   "t": "Is the edge real? Unknown. If you gave it a 50% chance before the 69 newest bets, it is 78% now. If you gave it 10% (sensible after 146 looks), it is 28%.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/stress.json"
+  },
+  {
+   "t": "Simulated: $100, one year, every possible edge weighed by the record, 1 order in 10 missed. Proposed rule: $89 / $150 / $281 (bad 5% / middle / good 5%). 2% of what is left: $45 / $274 / $1,146. Quarter Kelly: $8 / $922 / $9,404.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/stress.json"
+  },
+  {
+   "t": "Simulated: Proposed rule 0%, 2% a bet 23%, quarter Kelly 31%. For a doubter: 0%, 64%, 62%. Doubled first: 62%, 73%, 69%; doubter 23%, 30%, 38%.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/stress.json"
+  },
+  {
+   "t": "Simulated: From $100 after three years, middle result: proposed rule $105, 2% a bet $48, quarter Kelly $8. If others copy it (1c gone every 8 weeks): $107, $63, $8.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/stress.json"
+  },
+  {
+   "t": "Replay on 60 recorded clock bets, 2026-11-19 to 2026-12-18 (prices real, bets invented, 38 won): $100 becomes $105 at 1 contract, $106 with the proposed rule, $120 at 2% a bet. A short good stretch, no proof",
+   "k": "result",
+   "p": "research/kalshi26/k-size/replay.json"
+  },
+  {
+   "t": "Cheap clock bets are not clearly better ones. Win rate minus price, months the rule was found in: +23c at 50c or less (n 103), +18c at 51c to 55c (n 59), +24c at over 55c (n 68). Later days: +22c at 50c or less (n 25), +11c at 51c to 55c (n 14), -4c at over 55c (n 21): too few to say",
+   "k": "found",
+   "p": "research/kalshi26/k-size/replay.json"
+  },
+  {
+   "t": "12 checks: the fee matches the lab's to the last digit, the page module matches python exactly, no edge loses at every size, the replay adds up by hand, the module stores nothing",
    "k": "test",
    "p": "tests/test_w26_k-size.py"
   }
