@@ -87,7 +87,7 @@ export function boot(mod) {
 
   (async () => {
     let data;
-    try { data = await mod.data(); } catch (e) { W.HUB.error = String(e && e.message || e); fail('Waiting for data: ' + W.HUB.error); return; }
+    try { data = await mod.data(); } catch (e) { W.HUB.error = String(e && e.message || e); DOC.body.classList.add('hub-nodata'); fail('The numbers did not load. This is an older picture. Check the signal and open the page again.'); return; }
     if (mod.text) { try { mod.text(data); } catch (e) { /* the sheet keeps its plain words */ } }
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
@@ -238,6 +238,7 @@ function draw(S, t, dt) {
   const yaw = O.yaw + Math.sin(t * 0.07) * O.drift, pitch = H.clamp(O.pitch + Math.sin(t * 0.05 + 1.3) * O.drift * 0.25, O.minP, O.maxP);
   const d = O.dist * fit, tg = B.target;
   cam.position.set(tg.x + d * Math.cos(pitch) * Math.sin(yaw), tg.y + d * Math.sin(pitch), tg.z + d * Math.cos(pitch) * Math.cos(yaw));
+  if (d * 1.8 > cam.far) { cam.far = d * 2.4; cam.updateProjectionMatrix(); }      // an open sheet pulls the camera back: the scene must not fall behind its far limit (insiders went black)
   cam.lookAt(tg);
   B.update(t, dt || 0, cam);
   S.composer.render(dt || 0.016);

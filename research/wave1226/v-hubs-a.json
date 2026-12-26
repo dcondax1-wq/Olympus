@@ -1,5 +1,59 @@
-{"lane":"v-hubs-a","done":false,"summary":"Review of the new data hubs A to M: two pages that went black with effects off are fixed, six missing pictures added.",
-"items":[
-{"t":"Day DNA and Fed voice showed 'no 3D' with effects off. Both draw now.","k":"fix","p":1},
-{"t":"Six hubs had no still picture (engine, Fed voice, graveyard, headlines, insiders, mood). Added.","k":"fix","p":2}],
-"wire":[],"left":[]}
+{
+ "lane": "v-hubs-a",
+ "done": false,
+ "summary": "Review of the 11 new data hubs A to M: four real bugs fixed (two pages black with effects off, Insiders black behind More, labels under the sheet, broken no-signal page), six missing pictures added, main numbers recomputed and right.",
+ "items": [
+  {
+   "t": "Day DNA and Fed voice said '3D could not start' with effects off. Both draw now.",
+   "k": "fix",
+   "p": 1
+  },
+  {
+   "t": "Insiders: opening More turned the 3D view black for everyone. Fixed for all hubs at once.",
+   "k": "fix",
+   "p": 1
+  },
+  {
+   "t": "No signal: hubs showed a file path and empty headings. Now one plain line, the older picture and the way on.",
+   "k": "fix",
+   "p": 1
+  },
+  {
+   "t": "Six hubs had no still picture: Engine, Fed voice, Graveyard, Headlines, Insiders, Mood. Added.",
+   "k": "fix",
+   "p": 2
+  },
+  {
+   "t": "Wide screens drew labels under the sheet (Headlines). They now stop at its edge.",
+   "k": "fix",
+   "p": 2
+  },
+  {
+   "t": "One typeface on every hub, numbers on the right, mood labels readable on the bright drop.",
+   "k": "fix",
+   "p": 3
+  },
+  {
+   "t": "Day DNA, Heartbeat, Graveyard and Headlines show their data date at the top of the closed page.",
+   "k": "fix",
+   "p": 2
+  },
+  {
+   "t": "Recomputed from the source: big money (CFTC), auctions (Treasury), Fed text, Day DNA 80 in 100, heartbeat 6.2x, CPI 9.2x against 9.3x shown. All hold.",
+   "k": "result",
+   "p": 1
+  },
+  {
+   "t": "All 11 hubs: ready in 0.7 to 2.4 s on the test machine, drag and play work, no text under 13 px, no tap under 44 px, JARVIS button settles clear of links and numbers.",
+   "k": "test",
+   "p": 2
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Insiders' filing counts, Mood's history and Titans-style prices were not recounted from the source.",
+  "Speed was not measured on a real iPhone.",
+  "On Day DNA and Heartbeat the JARVIS button hides on phones: their closed sheet is too tall to leave it a free spot.",
+  "The new hubs still need their rows in renaissance/intel/registry.json (tests.test_w26_d_all shows which)."
+ ]
+}
