@@ -1,0 +1,28 @@
+# s-own PREREG (committed before the first run; claims the lane)
+
+Question: if he had $1,000, $5,000 or $10,000 of his OWN money: honest $ and risk of ruin for ATLAS on micros, an index fund and simple swing rules, after costs and tax;
+and when does own money beat buying evals? Research only. No account, no sign-up, no order, no advice to start: numbers only.
+
+## Money streams
+- A ATLAS live rules, 1 position at a time, max 2 a day (tools/quant/money_plan.py streams: live costs, 12 ticks in, 10 ticks non-target exits), $1.90 a micro. Size: 1 micro when the full stop
+  costs <= 5% of the balance, more only at 2% risk a trade (floor), else no trade. Variant: always 1 micro. Broker rule: trading stops for good under $150 (cannot hold 1 MNQ intraday).
+  Intraday margin $100 a micro and flat by the close, so no overnight margin is needed. A broker may ask for more: shown at $500 a micro.
+- L LIT live rules, same sizing (shown for completeness).
+- I index fund: buy and hold the Nasdaq-100 / S&P through data/NQ_1d.csv and ES_1d.csv returns 2021-26 (futures carry noted: back-adjusted futures return = index return minus cash rate, so the
+  cash rate is added from FRED DTB3) and the Nasdaq Composite daily since 1971 (FRED NASDAQCOM, price only, no dividends) for the long view.
+- S swing rule on the same series, one canonical rule from the literature: hold only while the close is above its 200-day average (checked daily, traded next close, 0.02% cost), cash rate otherwise.
+- E evals: his real prices and plans; result taken from the fleet engine for ONE Builder 25K ATLAS account bought and re-bought with the same starting cash (stops when the cash is gone).
+
+## Periods and draws
+ATLAS / LIT / evals: 2021-25, 2026 Jan-Jun, 2026 Jul-Oct 16, Oct 19-Dec 17, and "all" (every session, real mix by length). 12 months = 252 sessions, 20,000 draws of 5-session blocks (evals 2,000).
+The headline is "all" and 2021-25. 2026 alone is a tuned stretch and never the headline.
+Index and swing: 252-day block draws in 21-day blocks plus every real rolling 12 months.
+
+## Reported per start amount
+Middle result, 10th and 90th percentile, chance of losing money, chance of losing half, chance of being knocked out, mean, after tax. Tax: federal, single filer, a rate he can change; shown at
+12% and 22% ordinary with the 60/40 rule for futures (Section 1256: 60% long-term, 40% short-term), long-term rate for an index fund held over a year (0% / 15%). Prop payouts are taxed as ordinary
+self-employment income (rate + 15.3% x 0.9235). State tax not included. A sketch, not tax advice.
+
+## Verdict rule
+"Own money beats evals" at an amount only if the mean AND the 10th percentile after tax are both better in "all" and in 2021-25. "ATLAS on own money beats the index fund" needs the same.
+Variants counted: ATLAS 2 sizes x 2 margins, LIT 1, index 2, swing 1, eval 1 = 9, x 3 amounts.
