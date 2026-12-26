@@ -72,6 +72,11 @@
    "t": "Fast test: official dates, shutdown months, no look-ahead in the price before the news, no money or bot words",
    "k": "test",
    "p": "tests/test_w26_d-macro.py"
+  },
+  {
+   "t": "Core inflation surprises: NQ leaned back against the first jump on 16 of 22 days (avg 0.61%, luck 0.011), seen in the data first, best of several looks. Headline inflation 12 of 21 and jobs 19 of 29 are within luck",
+   "k": "lead",
+   "p": "nq/hubs/release.json"
   }
  ],
  "wire": [
@@ -85,5 +90,12 @@
  "left": [
   "The forecasts are a betting crowd's, from Dec 2022 (inflation) and Mar 2023 (jobs), not the bank survey the news quotes",
   "Jobs, spending and growth figures are today's revised ones, not what the screen said that morning"
- ]
+ ],
+ "prereg": {
+  "written": "2026-12-26 17:58 ET, before any report older than Dec 2022 was fetched",
+  "test": "Older Kalshi inflation markets (reports Nov 2021 to Dec 2022), same rules, no change to steps or times",
+  "q1": "Headline cooler by 0.05+ = NQ up after 5 minutes, hotter = down",
+  "q2": "Core surprise of 0.05+: from 5 minutes to 4 PM NQ goes against the surprise's first push, on more than half of the days and on average",
+  "verdict": "The lead stays only if q2 holds in the older reports on both counts; otherwise the page says it failed"
+ }
 }

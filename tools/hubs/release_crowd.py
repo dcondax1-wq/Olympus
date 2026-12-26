@@ -26,7 +26,7 @@ from tools.hubs import macro_core as M  # noqa: E402
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 OUT = os.path.join(M.HERE, "release_crowd.json")
-SERIES = {"cpi": "KXCPI", "jobs": "KXPAYROLLS"}
+SERIES = {"cpi": "KXCPI", "core": "KXCPICORE", "jobs": "KXPAYROLLS"}         # core = inflation without food and energy
 MON = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 
 
@@ -90,11 +90,11 @@ def read_event(kind: str, ev: str, ms: list) -> dict | None:
     fig = next((figure(m.get("expiration_value")) for m in ms if figure(m.get("expiration_value")) is not None), None)
     if not ms:
         return None
-    e = expected([[float(m["floor_strike"]), float(m["last_price_dollars"])] for m in traded], 0.1 if kind == "cpi" else 0)
-    k = 1 if kind == "cpi" else 1000                                     # jobs in thousands
+    e = expected([[float(m["floor_strike"]), float(m["last_price_dollars"])] for m in traded], 0 if kind == "jobs" else 0.1)
+    k = 1000 if kind == "jobs" else 1                                     # jobs in thousands
     yes, no = [float(m["floor_strike"]) for m in ms if m["result"] == "yes"], [float(m["floor_strike"]) for m in ms if m["result"] == "no"]
     ok = fig is not None and (not yes or fig > max(yes) - 1e-9) and (not no or fig <= min(no) + 1e-9)      # the figure must agree with how the bets were paid
-    return {"exp": None if e is None else round(e / k, 3 if kind == "cpi" else 1), "first": fig / k if ok else None, "n": len(traded), "closed": max(m["close_time"] for m in ms), "ev": ev}
+    return {"exp": None if e is None else round(e / k, 1 if kind == "jobs" else 3), "first": fig / k if ok else None, "n": len(traded), "closed": max(m["close_time"] for m in ms), "ev": ev}
 
 
 def coming(kind: str, today: str) -> dict | None:
@@ -105,8 +105,8 @@ def coming(kind: str, today: str) -> dict | None:
         if m.get("strike_type") == "greater" and m.get("floor_strike") is not None and m["close_time"][:10] >= today and a - b <= 0.15:       # a wide gap is no opinion
             by.setdefault((m["close_time"], m["event_ticker"]), []).append([float(m["floor_strike"]), (a + b) / 2])
     for (close, ev), q in sorted(by.items())[:1]:
-        e = expected(q, 0.1 if kind == "cpi" else 0)
-        return None if e is None else {"month": month_of(ev), "exp": round(e, 2) if kind == "cpi" else round(e / 1000), "n": len(q), "day": close[:10], "asof": today}
+        e = expected(q, 0 if kind == "jobs" else 0.1)
+        return None if e is None else {"month": month_of(ev), "exp": round(e / 1000) if kind == "jobs" else round(e, 2), "n": len(q), "day": close[:10], "asof": today}
     return None
 
 

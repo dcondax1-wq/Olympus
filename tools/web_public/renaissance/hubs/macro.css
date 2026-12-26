@@ -36,3 +36,5 @@ body.hub-nogl:not(.has-one) .mc-box { display: none; }   /* nothing loaded: no e
 .mc-nm { white-space: nowrap; } .mc-t small, .mc-t td:not(:first-child) { white-space: nowrap; } .mc-t td:first-child small { white-space: normal; }
 @media (max-width: 899px) { body.has-fold .hub-card:not(.is-open) .mc-leg { display: none; } }   /* folded: the labels in the 3D view say it */
 .mc-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font: 400 13px/19px var(--mc-f); color: var(--hub-dim); }
+body.hub-nogl .hub-fallback { box-sizing: border-box; inset: 84px 16px auto; margin: 0 auto; width: max-content; max-width: min(340px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; background: rgba(2, 6, 10, .88); color: #F4F6F8; font: 500 14px/20px var(--mc-f); letter-spacing: 0; text-transform: none; }
+.mc-gap { margin-top: 16px; }

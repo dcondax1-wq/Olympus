@@ -1,7 +1,7 @@
 /* Economy (wave 12-26, d-macro). The economy as one machine: a steel shaft with eight cams. The outline of a cam IS five years of one number
  * (one month = one step around it, far from the shaft = high), and a rod rides on it, so turning the shaft plays the months. Groups: jobs,
  * prices, growth, the Fed. Data: nq/hubs/economy.json (BLS, BEA, Federal Reserve; tools/hubs/economy_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');
@@ -29,14 +29,20 @@ const hub = {
   orbit: { yaw: 0.28, pitch: 0.42, dist: 26, minPitch: 0.08, maxPitch: 1.2, drift: 0.06 },
   oneK: 'Now',
   one: ({ r }) => r.headline,
-  async data() { const r = await json('../../nq/hubs/economy.json').catch(() => { throw new Error('the economy figures did not load. Check the signal and open this page again.'); }); return { r, C: r.cams }; },
-  text({ r, C }) {
+  async data() { const r = await json('../../nq/hubs/economy.json').catch(() => { throw new Error('the economy figures did not load. Check the signal and open this page again.'); }); const R = await maybe('../../nq/hubs/release.json'); return { r, R, C: r.cams }; },
+  text({ r, R, C }) {
     const by = Object.fromEntries(C.map((c) => [c.id, c])), M = r.months, i = by.cpi, s = r.study;
     put('span', 'to ' + mName(r.asof)); put('big', i.now.toFixed(1) + '%'); put('bigK', 'inflation, ' + mShort(M[i.at]) + ' on a year');
     put('cap', 'One shaft, eight cams. The outline of a cam is one number since January 2021, a month at a time: far from the shaft means high. The rod rides on it and points at the month you pick. Press play and the shaft turns through the years.');
     const t = table(['', 'Now', '3 mo. ago', 'Since 2021'], C.map((c) => [[c.name, c.id === 'gdp' ? 'quarter to ' + mShort(M[c.at]) : c.id === 'rate' ? 'since ' + H.md(c.set) : mShort(M[c.at]), '', CSS[c.g]], c.id === 'rate' ? c.now.toFixed(2) + '%' : val(c, c.now), val(c, c.was), spark(c)]));
     DOC.getElementById('ecTab').append(t);
     put('tabN', 'Jobs is the average of 3 months; the latest single month was ' + (r.last_jobs >= 0 ? '+' : '−') + Math.abs(r.last_jobs) + 'k. Inflation, core, spending and output are against a year earlier. The Fed rate is the middle of ' + rate(by.rate.now) + '. The small lines stop at the range since 2022, because the 2021 reopening is far off the scale. October 2025 prices and unemployment were never published (government shutdown), so October 2026 has no 12-month inflation either.');
+    /* the next reports; what the crowd expects comes from the Release days file when that is there */
+    const LN = { cpi: ['Inflation', '8:30 AM'], jobs: ['Jobs report', '8:30 AM'], fed: ['Fed decision', '2:00 PM'] }, day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const nx = r.next.filter((q) => q[0] >= day), sg = (v, d) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
+    const exp = ([d, k]) => { const q = (R && R.crowd_next || {})[k]; return !q || q.day !== d ? '—' : k === 'jobs' ? [sg(q.exp, 0) + 'k', 'last ' + (r.last_jobs < 0 ? '−' : '+') + Math.abs(r.last_jobs) + 'k'] : [sg(q.exp, 2) + '%', 'on the month']; };
+    if (nx.length) DOC.getElementById('ecNext').append(table(['', 'Crowd expects', 'Time ET'], nx.map((q) => [[LN[q[1]][0], H.md(q[0])], exp(q), LN[q[1]][1]])));
+    put('nextN', nx.length ? 'Crowd = what Kalshi’s prices add up to, when there is a market open. Release days shows what NQ does with a surprise.' : 'No dates on file yet.');
     const row = (nm, q, a, b) => [[nm, q.a.n + ' + ' + q.b.n + ' reports'], [q.a.up + '%', (q.a.avg >= 0 ? '+' : '−') + Math.abs(q.a.avg).toFixed(1) + '%'], [q.b.up + '%', (q.b.avg >= 0 ? '+' : '−') + Math.abs(q.b.avg).toFixed(1) + '%'], q.p.toFixed(2)];
     DOC.getElementById('ecNq').append(table(['NQ up a month later', 'Good', 'Bad', 'Luck'], [row('Inflation lower / higher', s.cpi), row('Job growth faster / slower', s.jobs), row('Jobless rate lower / higher', s.unemp)]));
     const pm = Math.min(s.cpi.p, s.jobs.p, s.unemp.p);

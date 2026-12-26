@@ -12,7 +12,8 @@ WRITTEN DOWN BEFORE THE NUMBERS WERE SEEN, 5 questions:
   luck = how often the same number of other days, drawn blind 4,000 times, land as far from the base rate. The page counts every look.
 ADDED LATER THE SAME DAY, again written down before its numbers were seen:
   6 surprise  the figure as first printed less what Kalshi's crowd expected (release_crowd.py). Inflation over the month: hotter from +0.05,
-            cooler from -0.05; jobs: strong from +30 thousand, weak from -30. Four looks: does the surprise go with (a) the first 5 minutes and
+            cooler from -0.05; jobs: strong from +30 thousand, weak from -30. Core inflation (no food and energy) the same way as inflation, added after those two were
+            seen. Six looks, two for each: does the surprise go with (a) the first 5 minutes and
             (b) the rest of the day, 5 minutes to 4 PM? luck = the surprises shuffled among the days 4,000 times.
 
     python -X utf8 tools/hubs/release_build.py             # the Fed's rate table -> nq/hubs/release.json
@@ -142,7 +143,7 @@ def study(ev: list, other: dict) -> dict:
     return out
 
 
-STEP = {"cpi": 0.05, "jobs": 30}
+STEP = {"cpi": 0.05, "core": 0.05, "jobs": 30}
 
 
 def surprise(ev: list, crowd: dict) -> dict:
@@ -150,11 +151,12 @@ def surprise(ev: list, crowd: dict) -> dict:
     for k, step in STEP.items():
         rows = []
         for e in ev:
-            c = (crowd.get(k) or {}).get(M.data_month(k, e["d"])) if e["k"] == k else None
+            kind = "cpi" if k == "core" else k                                # core inflation comes in the same report
+            c = (crowd.get(k) or {}).get(M.data_month(kind, e["d"])) if e["k"] == kind else None
             if c and c["exp"] is not None and c["first"] is not None and c["closed"][:10] == e["d"]:          # the crowd's market shut that very morning
                 s = c["first"] - c["exp"]
-                e["s"] = [c["exp"], c["first"], round(s, 3)]
-                rows.append((round(s, 3), e["m5"], None if e["day"] is None else e["day"] - e["m5"], e["day"]))
+                e["sc" if k == "core" else "s"] = [c["exp"], c["first"], round(s, 3)]
+                rows.append((round(s, 3), e["m5"], None if e["day"] is None else e["day"] - e["m5"], e["day"], e["d"]))
         if len(rows) < 20:
             out[k] = {"n": len(rows)}; continue
         o = {"n": len(rows), "miss": round(float(np.median([abs(q[0]) for q in rows])), 3)}
@@ -163,6 +165,13 @@ def surprise(ev: list, crowd: dict) -> dict:
             o[name] = {"n": len(q)} if len(d) < 5 else {"n": len(q), "nd": len(d), "up5": round(100 * upshare([w[1] for w in q])), "avg5": round(float(np.mean([w[1] for w in q])), 2),
                        "size5": round(med([w[1] for w in q]), 2), "rest": round(100 * upshare([w[2] for w in d])), "avgRest": round(float(np.mean([w[2] for w in d])), 2), "day": round(100 * upshare([w[3] for w in d]))}
         rank = lambda v: np.argsort(np.argsort(v)).astype(float)  # noqa: E731
+        # LOOKED AT AFTER the groups above were seen: does the day lean back? + = from 5 minutes to 4 PM NQ went against the surprise's first push
+        a = np.array([(1 if w[0] > 0 else -1) * w[2] for w in rows if abs(w[0]) >= step and w[2] is not None])
+        flip = [abs(float(np.mean(a * rng.choice([-1, 1], len(a))))) for _ in range(4000)]
+        o["back"] = {"n": len(a), "yes": int(np.sum(a > 0)), "avg": round(float(a.mean()), 2), "p": round(float((1 + np.sum(np.array(flip) >= abs(a.mean()))) / 4001), 3)}
+        # the same groups again in two halves of the years: times up after 5 minutes, of how many
+        o["halves"] = [[lab, *[[sum(w[1] > 0 for w in q), len(q)] for q in ([w for w in rows if lo <= w[4][:4] <= hi and w[0] >= step], [w for w in rows if lo <= w[4][:4] <= hi and w[0] <= -step])]]
+                       for lab, lo, hi in (("2023-24", "2022", "2024"), ("2025-26", "2025", "2026"))]
         for name, i in (("r5", 1), ("rRest", 2)):
             q = [w for w in rows if w[i] is not None]; a, b = rank([w[0] for w in q]), rank([w[i] for w in q])
             c = float(np.corrcoef(a, b)[0, 1]); sim = [np.corrcoef(rng.permutation(a), b)[0, 1] for _ in range(4000)]
@@ -222,7 +231,7 @@ def main(argv=None) -> int:
     out = {"id": "release", "built": now.strftime("%Y-%m-%dT%H:%M:%SZ") if not a.offline else old.get("built"), "asof": ev[-1]["d"], "bars_to": last,
            "src": "Dates: bls.gov, the White House budget office's yearly schedule, federalreserve.gov. Numbers: BLS and the Federal Reserve. NQ futures 5-minute bars",
            "headline": headline(st), "at": AT, "grid": {"am": grid(510), "fed": grid(840)}, "looks": [n, hit, best], "study": st, "m1": m1, "surprise": sur, "crowd_next": ahead, "level": round(M.daily()[1][-1]), "next": nxt, "rate": fed,
-           "events": [[e["k"], e["d"], e["m5"], e["h1"], e["day"], e["c"], e["path"], e.get("s")] for e in ev]}
+           "events": [[e["k"], e["d"], e["m5"], e["h1"], e["day"], e["c"], e["path"], e.get("s"), e.get("sc")] for e in ev]}
     print(out["headline"], "|", M.save(OUT, out), "bytes,", len(ev), "releases; looks", out["looks"])
     return 0
 
