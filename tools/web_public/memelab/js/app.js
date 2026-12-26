@@ -35,7 +35,7 @@ function answer() {
   const coins = born.length ? 'the middle ' + usd(m.usd) + ' in a brand-new coin became ' + back + ' in a day' : null;
   const line = rules && coins ? rules + ', and ' + coins + '.' : rules ? rules + '.' : coins ? coins.replace(/^t/, 'T') + '.' : 'The results are not connected yet.';
   const btc = on(m) && m.bitcoin['86400'];
-  const more = born.length > 0 && 'The typical buyer loses' + (btc && isN(btc.median) ? '. The middle ' + usd(m.usd) + ' in bitcoin was ' + usd(btc.median) + ' over the same day' : '') + '.' + born.map(k => { const r = dayRow(k); return r.mean > m.usd ? ' ' + k.name + '\'s average looks like ' + usd(r.mean) + ', but a few rare coins made nearly all of it: without the best 5% it is ' + usd(r.no_best_5pct) + '. Not proven, sell taxes not counted.' : ' The average on ' + k.name + ' was ' + usd(r.mean) + (btc ? ', against ' + usd(btc.mean) + ' for bitcoin' : '') + '.'; }).join('');
+  const more = born.length > 0 && 'The typical buyer loses' + (btc && isN(btc.median) ? '. The middle ' + usd(m.usd) + ' in bitcoin was ' + usd(btc.median) + ' over the same day' : '') + '.' + born.map(k => { const r = dayRow(k); return r.mean > m.usd ? ' ' + k.name + '\'s average looks like ' + usd(r.mean) + ', but a few rare coins made nearly all of it: without the best 5% it is ' + usd(r.no_best_5pct) + (r.second ? ', and a second draw of ' + int(r.second.n) + ' coins averaged ' + usd(r.second.mean) : '') + '. Not proven, sell taxes not counted.' : ' The average on ' + k.name + ' was ' + usd(r.mean) + (btc ? ', against ' + usd(btc.mean) + ' for bitcoin' : '') + '.'; }).join('');
   box.append(h('div', 'h-t', h('h2', '', line), more && h('p', '', more)));
   const b = born[0] && dayRow(born[0]);
   if (b) {
@@ -61,7 +61,11 @@ function kindRow(k, m) {
     h('div', 'k-n', h('p', '', h('b', r.median < m.usd ? 'dn' : 'up', usd(r.median)), h('span', '', 'middle coin')), h('p', '', h('b', 'soft', usd(r.mean)), h('span', '', 'average')))), h('div', 'k-r', strip(r.steps, r.n),
     h('p', 'k-f', h('b', '', of(r.zero, r.n) + ' went to zero.'), ' ' + int(r.ahead) + ' came out ahead. The average is somewhere from ' + usd(r.range[0]) + ' to ' + usd(r.range[1]) + ' (95% range).' +
       (r.unknown ? ' ' + int(r.unknown) + ' more could not be looked at.' : ''))));
-  if (r.mean > m.usd) li.lastChild.append(h('p', 'warn', h('b', '', 'Not proven, sell taxes not counted.'), ' The average looks like a plus, but the middle coin lost. Take away the best 5% of coins and it is ' + usd(r.no_best_5pct) + '. Nobody can pick those few in advance.' +
+  const bait = k.id === 'ethereum' && m.ethereum_hour, again = r.second ? ' A second draw of ' + int(r.second.n) + ' coins: middle ' + usd(r.second.median) + ', average ' + usd(r.second.mean) + '.' : '';
+  if (r.mean > m.usd && bait) li.lastChild.append(h('div', 'warn', h('p', '', h('b', '', 'This plus is the bait. Not proven, not a plan.'), ' One script buys its own coins to push the price, then takes the pool. We cannot know what it does with a stranger\'s ' + usd(m.usd) + '. Sell taxes are not counted.'),
+    h('p', '', 'We read the buyers of ' + int(bait.read) + ' coins: in ' + int(bait.same) + ' of them at least half were the same wallets, coin after coin.'),
+    h('p', '', 'Without the best 5% of coins the average is ' + usd(r.no_best_5pct) + '.' + again + (after === 3600 ? ' Only pools whose money can be read exactly, second draw: middle ' + usd(bait.median) + ', average ' + usd(bait.mean) + ' (95% range ' + usd(bait.range[0]) + ' to ' + usd(bait.range[1]) + ').' : ''))));
+  else if (r.mean > m.usd) li.lastChild.append(h('p', 'warn', h('b', '', 'Not proven, sell taxes not counted.'), ' The average looks like a plus, but the middle coin lost. Take away the best 5% of coins and it is ' + usd(r.no_best_5pct) + '. Nobody can pick those few in advance.' +
     (isN(r.median_kind) && usd(r.median_kind) !== usd(r.median) ? ' Counted the kinder way, the middle coin kept ' + usd(r.median_kind) + ': still a loss.' : '')));
   return li;
 }
@@ -164,8 +168,8 @@ function checkSec() {
   p.push(h('h3', '', 'Does the score work?'));
   if (!res) p.push(h('p', '', h('b', 'warnT', 'Not proven yet.'), ' No test result is connected.'));
   else {
-    const e = res.early, main1 = res.n > 0, x = main1 ? { ...res } : e, top = x && x.bands && x.bands.length > 1 ? x.bands.slice(-2) : null, odd = top && top[1].n && top[0].n && top[1].rate < top[0].rate;
-    p.push(h('p', '', h('b', res.passed ? 'up' : 'warnT', res.passed ? 'It passed its main test.' : x ? 'Weak, not proven.' : 'Not proven yet.'), ' ' + (main1 ? res.verdict || '' : 'The main test, one hour after we met each coin, is still open.')));
+    const e = res.early, main1 = res.n > 0, x = main1 ? { ...res } : e, top = x && x.bands && x.bands.length > 1 ? x.bands.slice(-2) : null, works = res.passed && res.rank_range && res.rank_range[0] > .5, odd = top && top[1].n && top[0].n && top[1].rate < top[0].rate;
+    p.push(h('p', '', h('b', works ? 'up' : 'warnT', works ? 'It passed its tests.' : !x ? 'Not proven yet.' : main1 && !res.passed ? 'Weak, not proven. It failed its main test.' : 'Weak, not proven.'), ' ' + (main1 ? (res.passed && !works ? 'The flag met its pass mark after one hour, but the ranking by points is a coin toss.' : '') + (res.earlier && res.earlier.passed !== res.passed ? ' An earlier count, ' + int(res.earlier.n) + ' coins, ' + (res.earlier.passed ? 'met' : 'missed') + ' that same mark, so it does not hold steady.' : '') : 'The main test, one hour after we met each coin, is still open.')));
     if (x) p.push(h('p', '', (main1 ? 'After one hour' : 'After ' + int(x.minutes) + ' minutes') + ', dead or down 90%:'), table3(x), h('p', '', [isN(x.rank) ? 'As a ranking it scores ' + x.rank.toFixed(2) + ', where a coin toss scores 0.5.' : '', odd ? 'The highest band (' + top[1].from + ' and up) died less often than the one below it: ' + pct(top[1].rate) + ' against ' + pct(top[0].rate) + '.' : ''].filter(Boolean).join(' ')));
     if (res.sample) p.push(h('p', 'quiet', res.sample));
   }
@@ -187,7 +191,10 @@ function rulesSec() {
       r.by.length ? [h('h4', '', 'What the red team found'), h('p', 'quiet', 'It cuts the years at its own date, so its two halves differ from the ones above.'), h('ul', 'plain', r.by.map(x => h('li', '', x)))] : null)));
   }
   const say = (s ? of(s, t.tested) + ' passed every mark.' : 'None of ' + t.tested + ' passed every mark.') + (t.made_money ? ' ' + int(t.made_money) + ' show a plus in total, but none of the ' + t.tested + ' can be told from luck.' : ' None can be told from luck.') + (t.red_team ? ' The red team killed ' + of(t.killed, t.tested) + '.' : '');
-  return sec('rules', 'The rules we tested', say, h('p', 'quiet', 'Real spreads on small coins are wider than the model charged, so these rules look a little too good.'), h('details', 'fold open12', h('summary', '', 'All ' + t.tested + ' rules and what killed each'),
+  const H = t.hold, held = H && isN(H.up) && h('div', 'heldall', h('h3', '', 'Just holding all ' + int(H.trades)), h('p', '', h('b', '', of(H.up, H.trades) + ' ended up, ' + of(H.beat_btc, H.trades) + ' beat bitcoin.'), ' Bought on the second day we have a price for, held to ' + when(H.to) + ', ' + Math.round(H.months_middle) + ' months for the middle one. ' + of(H.bought_by_year[2025], H.trades) + ' were bought in 2025.'),
+    h('dl', 'versus', h('div', 'vh', h('span', '', ''), h('span', '', 'middle'), h('span', '', 'average')), ...[['The coins', H.median, H.net, 'dn'], ['Bitcoin, same days', H.btc_median, H.btc, 'up']].map(([w, x, y, c]) => h('div', '', h('dt', '', w), h('dd', c, usd(t.usd + x)), h('dd', c, usd(t.usd + y))))),
+    h('p', 'quiet', 'What ' + usd(t.usd) + ' became. One coin at ' + usd(H.best.back) + ' lifts the average: without it, ' + usd((t.usd + H.net) * H.trades / (H.trades - 1) - H.best.back / (H.trades - 1)) + '.'));
+  return sec('rules', 'The rules we tested', say, held, h('p', 'quiet', 'Real spreads on small coins are wider than the model charged, so these rules look a little too good.'), h('details', 'fold open12', h('summary', '', 'All ' + t.tested + ' rules and what killed each'),
     h('div', 'fb', h('p', 'key', h('span', '', h('i', 'was'), 'older half'), h('span', '', h('i', 'is neg'), 'newer half'), h('span', '', 'left of the line = a loss per ' + usd(t.usd) + ' buy')), ul)),
     fold('The marks a rule had to pass', h('ul', 'plain', t.marks.map(x => h('li', '', x))), h('p', 'quiet', int(t.coins) + ' coins, ' + when(t.first_day) + ' to ' + when(t.last_day) + '. A buy and a sale together cost ' + usd(t.cost) + ' per ' + usd(t.usd) + '. The halves split on ' + when(t.split) + '.')));
 }
