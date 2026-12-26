@@ -311,6 +311,14 @@ def sample_streets(rel):
     return all(re.search(r"\b(?:Sample|Example)\b", m.group(0)) for m in SP.STREET_RX.finditer(t))
 
 
+def sample_masks():
+    out = set()
+    for rel in AGENCY_SAMPLES:
+        t = open(os.path.join(ROOT, "tools", "web_public", *rel.split("/")), encoding="utf-8").read()
+        out |= {SP.masked(m.group(0)) for m in SP.STREET_RX.finditer(t) if re.search(r"\b(?:Sample|Example)\b", m.group(0))}
+    return out
+
+
 def allow_reviewed(f):
     # the agency's committed demo files list BUSINESSES (invented ones, and the public OpenStreetMap sample city), never the owner:
     # their street addresses / ZIPs / phones are the product's sample. The owner's own batch (agency/my_leads.json) is NOT allowed.
@@ -328,6 +336,10 @@ def allow_reviewed(f):
     # 12-26 v-private: the agency tools' sample business ("100 Sample Creek Road", "18 Example Street"): only a street that says it is one
     if f["file"] in AGENCY_SAMPLES and f["kind"] == "street address" and sample_streets(f["file"]):
         return True
+    if f["file"] == "pinakes/catalog.json" and f["kind"] == "street address" and f["value"] in sample_masks():
+        return True                           # the site's own search index, holding those same sample streets
+    if f["file"] == "renaissance/assets/olympus-intro-hdr.mp4" and f["kind"] == "email" and len(f["value"]) <= 20:
+        return True                           # 8 bytes of compressed film that happen to look like an address
     if f["file"] == "agency/email/art.js" and f["kind"] == "phone":
         return True                           # drawing coordinates ("800 1000 1160"), not a number anyone can call
     # the Website Factory's concept sites (tools/site_factory.py, agency/f/<id>/): each shows ONE business's own public phone and
