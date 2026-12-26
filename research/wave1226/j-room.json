@@ -112,6 +112,21 @@
 "t": "Two old drawing files no page has loaded since 12-25 are deleted (33 KB)",
 "k": "fix",
 "p": "renaissance/jarvis-rings.js, jarvis-mind.js"
+},
+{
+"t": "With the keyboard open, only as many suggestions show as fit, also on a small iPhone, and the answer behind them no longer shines through",
+"k": "fix",
+"p": "renaissance/jarvis-home.css"
+},
+{
+"t": "Under an answer the field says Ask a follow-up, so it is clear he keeps the thread",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "No signal: 15 data files are now saved on the phone after two visits instead of 4; six everyday questions answered with the site switched off",
+"k": "test",
+"p": "renaissance/more.html"
 }
 ],
 "wire": [],
