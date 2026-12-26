@@ -14,6 +14,11 @@
    "p": "renaissance/data.html"
   },
   {
+   "t": "Changed since you looked: a hub whose number moved since you last opened it is marked, and the picker shows only those",
+   "k": "new",
+   "p": "renaissance/data.html"
+  },
+  {
    "t": "The wall: every data hub as a picture with one live fact, on nine shelves (price, who is trading, fear, economy, companies, world, history, research, you)",
    "k": "new",
    "p": "renaissance/intel/wall.js"

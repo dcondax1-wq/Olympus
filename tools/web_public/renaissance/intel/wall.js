@@ -12,7 +12,9 @@ let wall = null, now = etNow(), pick = '', redraw = () => {};
 
 /* ---------------------------------------------------------------- pieces */
 const seen = () => (prefs.get('wall') || {});
-function opened(id) { const s = { ...seen(), [id]: now.day }; prefs.set('wall', s); if (prefs.visit) prefs.visit(id); }
+/** what a tile said when he last opened it; a hub he never opened is not "changed", it is just there */
+const told = () => (prefs.get('told') || {}), changed = (x) => { const t = told()[x.id]; return !!t && !!x.fact && t !== x.fact; };
+function opened(id) { const x = wall.hubs.find((y) => y.id === id); if (x && x.fact) prefs.set('told', { ...told(), [id]: x.fact }); const s = { ...seen(), [id]: now.day }; prefs.set('wall', s); if (prefs.visit) prefs.visit(id); }
 /** his favorites are one list for the whole Data page: the star here and the star in Arrange are the same star */
 function star(x, cls) {
   const b = h('button', { type: 'button', class: `wl-star ${cls || ''}`, 'aria-pressed': prefs.isFav(x.id), 'aria-label': `Favorite: ${x.name}`, onclick: (e) => { e.preventDefault(); e.stopPropagation(); prefs.fav(x.id); for (const o of document.querySelectorAll('.wl-star')) if (o.dataset.id === x.id) o.setAttribute('aria-pressed', prefs.isFav(x.id)); mine(); } }, icon('star'));
@@ -34,7 +36,7 @@ const paint = (el, x) => { el.style.setProperty('--c', x.c); el.style.setPropert
 function tile(x) {
   const pic = picture(x), a = h('a', { class: 'wl-t', href: here(x.href), 'data-id': x.id, onclick: () => opened(x.id) }, pic, h('b', { text: x.name }), h('span', { class: 'wl-say', text: says(x) }));
   if (x.spark && x.img) pic.append(spark(x.spark));
-  if (isNew(x, now) && !seen()[x.id]) pic.append(h('em', { class: 'wl-new', text: 'New' }));
+  if (isNew(x, now) && !seen()[x.id]) pic.append(h('em', { class: 'wl-new', text: 'New' })); else if (changed(x)) pic.append(h('em', { class: 'wl-new', text: 'Changed' }));
   peek(a, pic, x); return paint(h('li', {}, a, star(x)), x);
 }
 
@@ -86,13 +88,15 @@ function mine() {   // favorites first, there only when he has some
   if (old) old.remove(); if (fav.length && !pick) at.prepend(shelf('fav', 'Your favorites', '', fav)); options();
 }
 function options() {
-  const s = $('wlPick'), fav = prefs.get('fav').filter((id) => wall.hubs.some((x) => x.id === id)).length, fresh = wall.hubs.filter((x) => isNew(x, now)).length, o = [['', `All ${wall.hubs.length} hubs`]];
+  const s = $('wlPick'), fav = prefs.get('fav').filter((id) => wall.hubs.some((x) => x.id === id)).length, fresh = wall.hubs.filter((x) => isNew(x, now)).length, moved = wall.hubs.filter(changed).length, o = [['', `All ${wall.hubs.length} hubs`]];
+  if (moved) o.push(['moved', `Changed since you looked (${moved})`]);
   if (fav) o.push(['fav', `Favorites (${fav})`]); if (fresh) o.push(['new7', `New this week (${fresh})`]); for (const x of wall.shelves) o.push([x.id, `${x.name} (${shelfOf(x.id).length})`]);
   s.replaceChildren(...o.map(([v, t]) => h('option', { value: v, text: t }))); s.value = o.some((x) => x[0] === pick) ? pick : '';
 }
 export function choose(id, jump) {
   pick = id; W.shelf = id; const at = $('wlShelves'), x = wall.shelves.find((s) => s.id === id);
   if (id === 'fav') at.replaceChildren(shelf('fav', 'Your favorites', '', prefs.get('fav').map((i) => wall.hubs.find((y) => y.id === i)).filter(Boolean), true));
+  else if (id === 'moved') at.replaceChildren(shelf('moved', 'Changed since you looked', 'A new number since you last opened it', wall.hubs.filter(changed), true));
   else if (id === 'new7') at.replaceChildren(shelf('new7', 'New this week', 'Built in the last seven days', wall.hubs.filter((y) => isNew(y, now)), true));
   else if (x) at.replaceChildren(shelf(id, x.name, x.line, shelfOf(id), true));
   else { pick = W.shelf = ''; at.replaceChildren(...wall.shelves.map((s) => shelf(s.id, s.name, s.line, shelfOf(s.id)))); }
@@ -102,7 +106,7 @@ export function choose(id, jump) {
 
 /* ---------------------------------------------------------------- flip through: one hub at a time, full screen, its real view running */
 export function flip(from) {
-  const order = [...three(wall, now, seen()).map((x) => x.hub), ...wall.hubs].filter((x, i, a) => a.indexOf(x) === i && x.img), base = pick && pick !== 'fav' && pick !== 'new7' ? shelfOf(pick).filter((x) => x.img) : order;
+  const order = [...three(wall, now, seen()).map((x) => x.hub), ...wall.hubs].filter((x, i, a) => a.indexOf(x) === i && x.img), base = pick && pick !== 'fav' && pick !== 'new7' && pick !== 'moved' ? shelfOf(pick).filter((x) => x.img) : order;
   let i = Math.max(0, base.findIndex((x) => x.id === from)), t = 0, y0 = null, busy = 0; const back = document.activeElement;
   const pic = h('div', { class: 'fl-pic' }), name = h('h2', {}), say = h('p', {}), count = h('span', { class: 'fl-n', 'aria-live': 'polite' }), slot = h('span', {}), go = h('a', { class: 'fl-go', text: 'Open it' });
   const box = h('div', { class: 'fl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Flip through the data hubs' }, pic,
