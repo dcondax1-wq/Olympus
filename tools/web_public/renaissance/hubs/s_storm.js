@@ -32,7 +32,7 @@ const hub = {
   },
   text({ r }) {
     const s = r.s30, a = r.all, f = r.first, se = r.season, M = H.MON;
-    put('span', 'close of ' + day(r.asof)); put('big', r.last.toFixed(1));
+    put('span', 'close of ' + day(r.asof)); put('big', r.last.toFixed(1)); put('bigK', 'VIX, close of ' + H.md(r.asof));
     put('cap', r.band + ': fear was higher than this on ' + r.calmer_than + '% of days since 1990. The storm winds in from 1990 at the rim to today at the eye, one turn a year. The taller the cloud, the higher the VIX.');
     put('find', 'Days above 30 look like a gift: ' + pct(s.y1.avg) + ' in a year, normally ' + pct(a.y1.avg) + '. It is mostly an illusion. Long crashes hand you many days near the bottom. Count each storm once, from its first close above 30, and the year after made ' + pct(s.once.y1.avg) + ' (' + s.once.ups + ' of ' + s.once.y1.n + ' up): no better than any day.');
     box('stBands').append(table(['VIX close', 'Days', '1 month', '1 year', 'Up in a year'], [...r.bands.map((b) => ({ hot: b.name === r.band, c: [[b.name + (b.name === r.band ? ', now' : ''), b.hi ? b.lo + ' to ' + b.hi : b.lo + ' and up'], H.int(b.days), pct(b.m1.avg), pct(b.y1.avg), b.y1.up + '%'] })), { c: ['Any day', H.int(a.m1.n), pct(a.m1.avg), pct(a.y1.avg), a.y1.up + '%'] }]));
