@@ -29,7 +29,7 @@ export function plannedDays(t) {
 export const timesMoved = (t) => (t.history || []).filter((x) => x.a === 'moved' && DAY.test(x.d)).length;
 
 /** a week: seven days of planned tasks, each once, on the first day it was planned for.
- *  kept = done by that day · late = done later in the week · moved = left the week · open = its days are over and it is still open · ahead = still to come */
+ *  kept = done by that day (in time) · late = done later in the week · moved = left the week · open = its days are over and it is still open · ahead = still to come */
 export function week(C, tasks, st, ws, today) {
   const we = C.addDays(ws, 6), days = Array.from({ length: 7 }, (_, i) => ({ day: C.addDays(ws, i), items: [], extra: [], future: C.addDays(ws, i) > today })), at = (d) => days[C.daysBetween(ws, d)], tops = new Map();
   for (const x of days) for (const p of C.dayPlan(st, x.day).top3) if (p.text && p.task) tops.set(p.task, (tops.get(p.task) || []).concat(x.day));
@@ -149,7 +149,7 @@ export function draft(C, tasks, st, own, W, T, ctx, today, nowMin) {
   if (W.finished.length) {
     const big = W.finished.filter((t) => t.prio === 1 || t.goal || t.project).concat(W.finished.filter((t) => t.prio === 2)).map((t) => t.text), names = [...new Set(big.length ? big : W.finished.slice().sort((x, y) => (y.est || 0) - (x.est || 0)).map((t) => t.text))];
     q.push(`Finished ${pl(W.finished.length, 'task')}${W.due ? `, and ${W.done} of the ${W.due} I had planned (${W.pct}%)` : ''}. ${big.length ? 'What counted' : 'Among them'}: ${list(names, 3)}.`);
-  } else if (W.due) q.push(`Planned ${pl(W.due, 'task')}, finished none of them.`);
+  } else if (W.due) q.push(`Planned ${pl(W.due, 'task')}, finished none of them${W.we >= today ? ' yet' : ''}.`);
   const last = T[T.length - 2]; if (last && last.due >= 5 && W.due >= 5 && last.pct !== W.pct) q.push(`${W.pct > last.pct ? 'Better' : 'Less'} than the week before (${last.pct}%).`);
   if (A.focus >= 30) { const f = A.rows.slice().sort((x, y) => y.focus - x.focus)[0]; q.push(`${C.fmtDur(A.focus)} of timed focus${f.id && f.focus ? `, most of it on ${f.name}` : ''}.`); }
   a.done = q.join('\n');
