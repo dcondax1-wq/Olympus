@@ -1680,8 +1680,12 @@ class AccountB:
                 vk = (last5, int(df1["time"].max()) if df1 is not None and len(df1) else 0, tuple(mk))
                 if vk != self.view_key or self.view is None:
                     sub_v = {**sub, "strategies": {k: v for k, v in sub["strategies"].items() if k in live_prov}}
-                    self.view = _second.run(df5, one_min=df1, now=now, cfg=sub_v, lit=[])
-                    self.view_key = vk
+                    try:
+                        self.view = _second.run(df5, one_min=df1, now=now, cfg=sub_v, lit=[])
+                        self.view_key = vk
+                    except Exception as e:                # q-engine 12-26: manage() still closes the trade at its flat time
+                        self.view, self.view_key = None, None
+                        self.log("error", f"strategy view failed: {e.__class__.__name__}: {e} (the open trade keeps its stop / target)")
                 self.manage(self.view, sym, now, last5)
             self._lifecycle(now)
             self.broker_tick(now)

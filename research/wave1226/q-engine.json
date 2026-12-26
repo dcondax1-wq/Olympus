@@ -1,0 +1,135 @@
+{
+ "lane": "q-engine",
+ "done": false,
+ "summary": "23 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
+ "items": [
+  {
+   "t": "Kill switch: it always answered OK. Now it says which account was not confirmed flat, so the phone can warn you",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Kill switch: an error on one account skipped every account after it and left the bot running. Now each one is tried and the bot always stops",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Kill switch: it left out the eval lanes the phone FLATTEN already closes",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Kill switch with a second-strategy trade open: it was sent for one account only, not as the global kill",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Kill switch: an entry that was blocked and never sent got a made-up P&L. Now nothing is booked for it",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Phone FLATTEN and the before-the-close safety exit booked $0. A losing trade now counts in the day's loss and the next size",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Two parts of the bot could write today's state file at the same moment and lose a save. Now one at a time",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "A refused start followed by Stop wiped today's trades and kill flag from disk. Now they stay",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Orders already sent: the list saved to disk dropped random ones once it was long. Now the oldest go first, so none is sent twice after a restart",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "The 'check the broker' desync warning never went away until a restart. Now it ends when the trade is over",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "If another safety check crashed, your pause was skipped too and the main account could enter. Now the pause still holds",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Stop pressed while the bot was still deciding: it could open a trade nobody managed. Now refused",
+   "k": "fix",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "Switching off one lane gave the whole account's lock away while another lane still traded it. Now the last lane gives it back",
+   "k": "fix",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "Kill or flatten right after an entry NinjaTrader had not reported yet: the order stayed alive and could fill with no stop. Now it is cancelled, and closed if it fills anyway",
+   "k": "fix",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "An error on one open trade skipped the checks of the next trade and of late fills. Now each is checked",
+   "k": "fix",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "If ATLAS's model failed, its open trade was not closed by its own 15:55 exit. Now it is",
+   "k": "fix",
+   "p": "engine/account_b.py"
+  },
+  {
+   "t": "PC disk full or file locked: phone kill, flatten, stop and pause never ran. Now they run, once",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "A phone command that crashed (a pause that could not be saved) said nothing. Now you hear it failed",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "Phone FLATTEN said fine when another account was not closed, and 'no open position' when only another account had one",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "One missing or too large command file hid every one-tap button press, kill included. Now they are read",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "A command with a broken time never expired, or blocked the commands after it. Now ignored",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "One badly named command made the PC push a status every minute. Now it does not",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "A Telegram command sent while the PC was busy was lost without a word. Now it waits, or tells you to send it again",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "47 checks, about 1 second, offline; 38 of them fail on the code before these fixes",
+   "k": "test",
+   "p": "tests/test_w26_q-engine.py"
+  }
+ ],
+ "wire": [
+  "web_next/js/next/botctl.js line 203 and web/js/page-live.js line 168: the kill toast says 'flattened' whatever the answer. Read the reply: if ok is false show 'Kill NOT confirmed: ' + error + ', flatten in NinjaTrader now'"
+ ],
+ "left": [
+  "Not run against a real NinjaTrader, only the simulated one",
+  "Owner decision: a new shorter phone pause replaces a longer one (a 'tomorrow' pause would end a pause set until January). Today's tests want it that way, so it is unchanged",
+  "engine/entry_pause.py: a damaged pause file counts as no pause, so entries are allowed. Outside this lane's files, not changed"
+ ]
+}
