@@ -55,4 +55,18 @@ ok('Settings: no frozen status card, no 57-day-old numbers', !/data-dash3d/.test
 const SC = await mod('settings/settingscore.js');
 ok('Settings: the planner, personal and money records are named, and clearing them is not called a mere choice', ['ren.planner.v2', 'ren.planner.tasks', 'ren.personal.v1', 'ren.money.v1'].every((k) => SC.KNOWN_KEYS.some((x) => x[0] === k) && SC.CURRENT_KEYS.includes(k)) && /export before you clear/.test(SC.aboutOf('ren')) && SC.groupOf('ren.planner.v2').name !== 'Ren');
 ok('Settings: nothing tells him to go live', !/go live yourself/.test(read('settings/index.html')));
+// Home on a deadline day and on a Sunday
+const { marketOf } = await mod('renaissance/nqline.js'), at = (t) => Date.parse(t) / 1000;
+ok('Sunday afternoon is still the weekend; Monday 5:30 PM is the daily break', /for the weekend/.test(marketOf(at('2026-12-27T21:00:00Z')).words) && /daily break/.test(marketOf(at('2026-12-28T22:30:00Z')).words), marketOf(at('2026-12-27T21:00:00Z')));
+const pureNow = ha.slice(ha.indexOf('const $0 ='), ha.indexOf('/*END NOW*/'));
+const nowLine = new Function('const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);' + pureNow + '; return nowLine;')();
+const day = (t, st) => ({ now: at(t), pc: { state: st, planned: false, label: 'PC silent' }, k7: { hard: '2026-12-28', due: 2, n: 5, on: true } });
+let nl = nowLine(day('2026-12-28T14:40:00Z', 'down'), [], 'LIT', '3:15 PM ET', false);
+ok('a silent PC on the deadline day: the deadline leads, the silence is the reason', nl.t === '2 accounts need a trade today' && /PC is silent/.test(nl.s), nl);
+nl = nowLine(day('2026-12-28T20:30:00Z', 'down'), [], 'LIT', '3:15 PM ET', true);
+ok('after the last time to start the bot it stops asking for it', /needed a trade today/.test(nl.t) && /last time/.test(nl.s), nl);
+nl = nowLine(day('2026-12-28T01:00:00Z', 'down'), [], 'LIT', '3:15 PM ET', false);
+ok('Sunday 8 PM in New York is still the day before', nl.t === '2 accounts need a trade tomorrow', nl);
+const hoursOf = new Function(/const hoursOf = [^\n]+/.exec(read('renaissance/personal.js'))[0] + '; return hoursOf;')(), H = (s, e) => ({ s: s * 36e5, e: e * 36e5 });
+ok('Personal: overlapping shifts count the shared hours once (9-5 with 9-2 = 8 h; 9-12 with 13-17 = 7 h)', hoursOf([H(9, 17), H(9, 14)]) === 8 && hoursOf([H(13, 17), H(9, 12)]) === 7 && hoursOf([]) === 0, hoursOf([H(9, 17), H(9, 14)]));
 console.log(bad ? `${bad} FAILED` : 'q-home: all passed'); process.exit(bad ? 1 : 0);

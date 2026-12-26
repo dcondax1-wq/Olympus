@@ -39,7 +39,7 @@ export function dayWords(ymd, nowS) {
   if (ymd === today) return 'Today';
   const diff = Math.round((dayOf(ymd) - dayOf(today)) / 86400);
   if (diff === 1) return 'Tomorrow';
-  const e = et(dayOf(ymd)); return diff > 1 && diff < 7 ? `${e.wd} ${e.md.split(' ')[1]}` : `${e.wd} ${e.md}`;
+  const e = et(dayOf(ymd)); return `${e.wd} ${e.md}`;
 }
 const hm12 = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${m[2]} ${ap}`; };
 export function ago(sec) {
@@ -380,7 +380,7 @@ export function brief(m) {
   const B2 = [];
   if (m.nq.price != null) B2.push({ t: `NQ ${m.nq.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`, s: m.nq.live ? `Live bars from your PC · last ${et(m.nq.lastT).hm} ET` : 'From the PC report', tone: 'info' });
   const nx = m.events.filter((e) => e.kind === 'news').slice(0, 2);
-  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: m.pc.planned || (m.ops && m.ops.armed && m.ops.armed.paused) ? 'Big news · prices can jump' : 'Big news · the bots trade through these', tone: 'warn' });
+  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: m.pc.planned || m.pc.state === 'down' || (m.ops && m.ops.armed && m.ops.armed.paused) ? 'Big news · prices can jump' : 'Big news · the bots trade through these', tone: 'warn' });
   if (m.atlas && m.atlas.toGo != null) B2.push({ t: m.atlas.toGo > 0 ? `ATLAS is ${usd0(m.atlas.toGo)} from its first payout ($250 at $1,350).` : 'ATLAS can ask for its first payout now.', s: `Sim-funded balance ${usd0(m.atlas.balance)} · MFFU counts from $0`, tone: 'good' });
   if (m.lit && m.lit.toGo != null) B2.push({ t: `${(window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'} 50K is ${usd0(m.lit.toGo)} from passing.`, s: `${usd0(m.lit.room)} drawdown room left`, tone: 'good' });
   return B2;

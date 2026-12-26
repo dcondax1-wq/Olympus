@@ -366,12 +366,14 @@ function renderTry(on) {
 
 /* ------------------------------------------------------------------ the week ahead: seven glass columns, his days as light in them */
 let weekPick = '', GL = null;
+/** hours on the clock: two shifts that overlap (the weekly one and a short holiday one) count the shared hours once */
+const hoursOf = (list) => { let sum = 0, end = 0; for (const o of [...list].sort((a, b) => a.s - b.s)) { if (o.e > end) { sum += o.e - Math.max(o.s, end); end = o.e; } } return sum / 36e5; };
 /** one day of the next seven: { day, shifts, hours, bills, dates, late, level 0..1 }. The light is his hours (12 h of work fills a column); each bill or date
  *  floats on it as one thin bright layer; an overdue bill stays in today's column, red, until it is paid */
 function weekDays(t) {
   const occ = occurrences(S.shifts, epoch(t, '00:00'), 7), bills = billRows(t), dates = dateRows(t), out = [];
   for (let i = 0; i < 7; i++) {
-    const day = addDays(t, i), shifts = occ.filter((o) => o.day === day), hours = shifts.reduce((a, o) => a + (o.e - o.s) / 36e5, 0);
+    const day = addDays(t, i), shifts = occ.filter((o) => o.day === day), hours = hoursOf(shifts);
     const b = bills.filter((r) => r.due === day), d = dates.filter((r) => r.d === day), late = i ? [] : bills.filter((r) => r.inDays < 0);
     out.push({ day, shifts, hours, bills: b, dates: d, late, level: Math.min(1, hours / 12) });
   }
