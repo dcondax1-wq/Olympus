@@ -94,8 +94,8 @@ function renderDoor(doc, ticks) {
   const S = C.summary(doc, plan, X.costs), H = doc.onHold, T = doc.truth;
   const dl = $('door'); dl.textContent = '';
   if (H) {                                  // trading is off: the dates and "$1,600 about Feb 8" of the both-bots plan are not his plan any more
-    kv(dl, 'Trading', `off until ${H.day} at the earliest (your call)`);
-    if (H.month != null) kv(dl, 'All 5 accounts, ATLAS alone', `about ${C.money(H.month)} a month after that (estimate)`);
+    kv(dl, 'Trading', `off until ${H.day}`);
+    if (H.month != null) kv(dl, 'After that: ATLAS alone, 5 accounts', `~${C.money(H.month)} a month`);
   } else {
     kv(dl, 'First trading payout to you', S.firstPayout);
     kv(dl, 'Once funded, all accounts', S.funded);

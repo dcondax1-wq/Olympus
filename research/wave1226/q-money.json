@@ -209,7 +209,32 @@
    "p": "tools/web_public/renaissance/money.html"
   },
   {
-   "t": "Test: every dollar above against its source file (20 checks, no network)",
+   "t": "Business, Goals and My Accounts also asked the public site for /kalshi.json on every load (404) and never showed it; no longer asked",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js"
+  },
+  {
+   "t": "Business linked to a second, older money plan and two retired pages under other names; they point at the current ones",
+   "k": "fix",
+   "p": "tools/web_public/business/index.html"
+  },
+  {
+   "t": "Ledger's account cards: ATLAS read 'planned, not started' and Zlarior read -$100; they now read funded +$429 and +$1,238 from the PC's last report, and all five accounts show their practice profit",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js"
+  },
+  {
+   "t": "Ledger's payout calculator had no Rapid EOD plan although he owns two: $500 minimum, no cap, 90% to him, $1,100 buffer, from MFFU's confirmed rules",
+   "k": "new",
+   "p": "tools/ledger_rules.py"
+  },
+  {
+   "t": "Ledger's payout calendar painted 'requested' and 'received' almost the same colour; now blue and green",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.css"
+  },
+  {
+   "t": "Test: every dollar above against its source file (23 checks, no network)",
    "k": "test",
    "p": "tests/test_w26_q_money.py"
   }

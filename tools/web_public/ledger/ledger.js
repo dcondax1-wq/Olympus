@@ -67,6 +67,7 @@ function recalc() {
   const today = S.today, auto = C.autoEntries({ home: S.home, rules: S.rules, truth: S.truth }, today).concat(extraFees(today)), merged = C.merge(S.st, auto, today);
   let list = merged.list, feed = S.feed, known = knownAccounts();
   for (const a of auto) if (a.name && a.kind === 'fee' && !known.some((x) => x.id === a.acct)) known.push({ id: a.acct, name: a.name, stage: 'eval', profit: null, status: '' });
+  for (const t of C.truthAccounts(S.truth)) { const k = known.find((x) => x.id === t.id); if (k) { k.stage = t.stage; k.profit = t.profit; k.status = ''; k.day = t.day; if (t.stage === 'funded') k.name = k.name.replace(' eval (', ' funded ('); } }
   S.demo = S.st.entries.length === 0 && merged.auto.length === 0 && !feed && !!S.fixture;
   if (S.demo) {
     const fx = S.fixture, off = (o) => C.addDays(today, o);
@@ -207,7 +208,7 @@ function acctView() {
   for (const a of m.accounts) {
     const e = h('article', 'card'); e.setAttribute('data-oly-fx', 'glassSpecular');
     const head = h('h2', '', acctName(a.id)); e.append(head);
-    const chips = h('p'); chips.append(Object.assign(h('span', `chip ${a.payback === 'paid back' ? 'ok' : a.payback === 'partly paid back' ? 'warn' : a.payback === 'no cost yet' ? 'info' : 'bad'}`, a.payback.toUpperCase())));
+    const chips = h('p'); chips.append(Object.assign(h('span', `chip ${a.payback === 'paid back' ? 'ok' : a.payback === 'partly paid back' ? 'warn' : a.payback === 'no cost yet' ? 'info' : 'bad'}`, (a.payback === 'not yet' ? 'not paid back yet' : a.payback).toUpperCase())));
     if (a.stage) chips.append(document.createTextNode(' '), h('span', 'chip info', `${a.stage}${a.status ? ' · ' + a.status : ''}`.toUpperCase()));
     e.append(chips);
     const rows = [['Cost to date', C.money(-a.cost), a.cost ? 'neg' : 'dim'], a.fees ? ['  eval fees', C.money(-a.fees), 'dim'] : null, a.resets ? ['  resets', C.money(-a.resets), 'dim'] : null, a.activation ? ['  activation', C.money(-a.activation), 'dim'] : null, a.expenses ? ['  expenses', C.money(-a.expenses), 'dim'] : null,
@@ -219,7 +220,7 @@ function acctView() {
     rows.push(['Net so far', C.moneyS(a.net), sign(a.net), 'tot']);
     e.append(kv(rows));
     if (a.id === 'kalshi' && a.kalshi) e.append(h('p', '', a.kalshi.basis === 'balance' ? 'Result = balance + what you took out - what you put in.' : a.kalshi.basis === 'bot' ? 'No deposits recorded, so this is the bot\'s own total P&L from its public feed. Add your deposits and withdrawals for the real result.' : 'No Kalshi data yet.'));
-    if (a.sim != null && a.id !== 'kalshi') e.append(h('p', '', `Simulated eval P&L ${C.moneyS(a.sim)}: performance on the account, not cash. Cash is what MFFU pays you.`));
+    if (a.sim != null && a.id !== 'kalshi') e.append(h('p', '', `Practice profit ${C.moneyS(a.sim)}${((k) => (k && k.day ? ` (PC report, ${new Date(k.day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })})` : ''))(m.known.find((x) => x.id === a.id))}: performance on the account, not cash. Cash is what MFFU pays you.`));
     if (a.togo > 0 && a.cost > 0) e.append(h('p', 'strong', `${C.money(a.togo)} to pay back.`));
     out.push(e);
   }
@@ -286,7 +287,7 @@ function cashView() {
   const nav = h('div', 'mnav'), prev = h('button', 'btn sm', '‹'), next = h('button', 'btn sm', '›'), lab = h('b', '', `${C.monthName(cm).replace("'", '20')}`.replace(/(\w{3}) 20(\d\d)/, (a, b, c) => `${b} 20${c}`));
   prev.type = 'button'; prev.dataset.act = 'cal'; prev.dataset.d = '-1'; prev.setAttribute('aria-label', 'Previous month'); next.type = 'button'; next.dataset.act = 'cal'; next.dataset.d = '1'; next.setAttribute('aria-label', 'Next month'); nav.append(prev, lab, next);
   const pc = card('Payout calendar', nav, calGrid(cm, m), h('div', 'legend', null));
-  const lg2 = pc.lastChild; for (const [c, l] of [['rgba(96, 173, 224,.6)', 'requested'], ['rgba(96, 173, 224,.6)', 'received'], ['rgba(75, 122, 153,.8)', 'a repeating cost is due']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); lg2.append(s); }
+  const lg2 = pc.lastChild; for (const [c, l] of [['rgba(96, 173, 224,.6)', 'requested'], ['rgba(74, 170, 120,.75)', 'received'], ['rgba(75, 122, 153,.8)', 'a repeating cost is due']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); lg2.append(s); }
   if (pay.pending.length) pc.append(kv(pay.pending.map((p) => [`${acctName(p.acct)} · asked ${p.date}`, `${C.money(p.amount)} · waiting ${p.waiting} day${p.waiting === 1 ? '' : 's'}`, p.waiting > 7 ? 'neg' : ''])), h('p', '', 'MFFU\'s payout time is not in the rulebook, so Ledger only shows how long each request has waited. Check your MFFU dashboard if it feels long.'));
   else pc.append(h('p', '', pay.requested.length ? 'No payout is waiting: every request has a matching payout received.' : 'No payout requested yet.'));
   const plans = pay.plans;
@@ -297,8 +298,8 @@ function cashView() {
     const upd = () => { const r = C.payoutMath(inp.value, plans[+sel.value]); res.textContent = r ? `Request ${C.money(r.request)} → you receive about ${C.money(r.receive)} (${Math.round(r.split * 100)}% split, ${C.money(r.kept)} stays with MFFU).${r.warn ? ' ' + r.warn : ''}` : 'Type an amount to see what you would receive.'; };
     inp.addEventListener('input', upd); sel.addEventListener('change', upd);
     const ir = h('div', 'input-row'); ir.append(sel, inp);
-    pc.append(h('h3', '', 'MFFU payout rules'), kv(plans.flatMap((p) => [[`${p.name}: request`, `${C.money(p.min, 0)} to ${C.money(p.max, 0)}`], [`${p.name}: split`, `${Math.round(p.split * 100)}% to you`], [`${p.name}: cycle`, `every ${p.cycle_days} days, at most ${p.max_payouts} sim payouts`], [`${p.name}: buffer`, `${C.money(p.buffer, 0)} above start`]])), ir, res,
-      h('p', '', 'Rules are MFFU\'s as read from its help pages on 2026-10-18 (one-time plans). They change: check MFFU before you request.'));
+    pc.append(h('h3', '', 'MFFU payout rules'), kv(plans.flatMap((p) => [[`${p.name}: request`, p.max == null ? `${C.money(p.min, 0)} or more, no cap` : `${C.money(p.min, 0)} to ${C.money(p.max, 0)}`], [`${p.name}: split`, `${Math.round(p.split * 100)}% to you`], [`${p.name}: cycle`, `every ${p.cycle_days === 1 ? 'day' : p.cycle_days + ' days'}, ${p.max_payouts == null ? 'no limit on how many' : `at most ${p.max_payouts} sim payouts`}`], [`${p.name}: buffer`, `${C.money(p.buffer, 0)} above start`]])), ir, res,
+      h('p', '', 'Rules are MFFU\'s as read from its help pages (Builder Oct 18, Rapid Nov 22; one-time plans). They change: check MFFU before you request.'));
   }
   out.push(pc);
   return out;

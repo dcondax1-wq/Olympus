@@ -170,6 +170,13 @@ export function truthEntries(T, today) {
   }
   return out;
 }
+/** stage and practice profit of each account from money/truth.json (the PC's last report), keyed by the same ids as its purchases; [] when it is not there.
+ *  home.json's goals list is a simulated twin that still says "not started" for the funded ATLAS account, so this one wins. */
+export function truthAccounts(T) {
+  if (!isObj(T) || T.kind !== 'olympus-money-truth' || !isObj(T.open) || T.open.state !== 'ok') return [];
+  const ID = { 'Zlarior': 'lit50k', 'ATLAS': 'atlas25k', 'Rapid EOD 25K': 'rapid-eod-25k-1', 'Rapid EOD 25K #2': 'rapid-eod-25k-2', 'Zlarior 25K #2': 'zlarior-25k-2-builder-25k-' };
+  return arr(T.open.items).filter((i) => isObj(i) && ID[i.name] && num(i.profit) != null).map((i) => ({ id: ID[i.name], stage: str(i.stage, 20), profit: num(i.profit), day: str(i.asof || T.open.asof, 10) }));
+}
 export function merge(state, auto, today) {
   const have = new Set(state.entries.filter((e) => e.kind === 'fee' || e.kind === 'reset' || e.kind === 'activation').map((e) => e.kind + ':' + e.acct));
   const shown = [], suppressed = [];

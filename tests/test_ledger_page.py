@@ -199,8 +199,8 @@ def part_b():
           p["ok"]["receive"] == 800 and p["ok"]["kept"] == 200 and p["ok"]["warn"] == "" and "minimum" in p["low"]["warn"] and p["high"]["counted"] == 2000 and p["high"]["receive"] == 1600 and "maximum" in p["high"]["warn"] and p["bad"] == [None, None, None]
           and p["p25"]["receive"] == 200 and p["p25"]["warn"] == "", p)
     y = js["pay"]
-    check("b. the payout calendar: the 1,000 requested on 30 Oct is received as 800 (80%) so it does not wait; the 500 asked for on 3 Nov waits 1 day, and stops waiting when 400 (80%) arrives; both plans' rules are listed",
-          y["got"] == 1 and y["req"] == 2 and y["plans"] == ["Builder 50K", "Builder 25K"] and y["pend"] == [[500, 1]] and y["after"] == 0 and y["count"] == {"a": 1}, y)
+    check("b. the payout calendar: the 1,000 requested on 30 Oct is received as 800 (80%) so it does not wait; the 500 asked for on 3 Nov waits 1 day, and stops waiting when 400 (80%) arrives; all three plans' rules are listed",
+          y["got"] == 1 and y["req"] == 2 and y["plans"] == ["Builder 50K", "Builder 25K", "Rapid EOD 25K"] and y["pend"] == [[500, 1]] and y["after"] == 0 and y["count"] == {"a": 1}, y)
     wf = js["wf"]
     check("b. the waterfall: 4 months, each net = in - out + Kalshi, and the running total ends at the all-time net (597.43 with the bot's total)... months before the bot's first day add nothing; the sum of the months' nets is the cumulative end",
           [r[0] for r in wf] == ["2026-08", "2026-09", "2026-10", "2026-11"] and abs(sum(r[4] for r in wf) - wf[-1][5]) < 1e-9 and wf[-1][5] > 0 and wf[1][2] == 12 and wf[2][1] == 0, wf)
