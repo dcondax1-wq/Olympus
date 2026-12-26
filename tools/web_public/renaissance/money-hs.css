@@ -114,3 +114,8 @@ html[data-hs="money"] body.t-obsidian .mo-light .bl-pill { --bl-bg: transparent;
 .mo-toast { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 4px 4px 18px; border-radius: 18px;
   background: var(--hs-fill2); color: var(--hs-ink); box-shadow: 0 12px 32px rgba(0,0,0,.4); font: 500 15px/1.35 var(--hs-font); }
 .mo-toast span { min-width: 0; padding: 8px 0; overflow-wrap: anywhere; } .mo-toast button { flex: none; min-width: 64px; min-height: 44px; border: 0; background: none; color: var(--hs-acc); font: 600 15px/1 var(--hs-font); }
+
+/* while the plan file is on its way its blocks keep their place, so nothing below them jumps when it lands (money.js road() ends it) */
+.mo-wait #next[hidden] { display: flex !important; visibility: hidden; min-height: 76px; box-sizing: border-box; }
+.mo-wait #when[hidden] { display: block !important; visibility: hidden; min-height: 282px; box-sizing: border-box; }
+.mo-wait #overview { min-height: 245px; box-sizing: border-box; }

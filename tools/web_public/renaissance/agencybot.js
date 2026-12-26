@@ -102,7 +102,7 @@ function startStreet() {
   S.x = S.c.getContext('2d');
   box.append(S.c);
   const size = () => {
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.min(3, window.devicePixelRatio || 1);      // a phone's own sharpness; it only draws while a light comes on
     S.w = box.clientWidth; S.h = box.clientHeight;
     S.c.width = Math.round(S.w * d); S.c.height = Math.round(S.h * d);
     S.x.setTransform(d, 0, 0, d, 0, 0);
