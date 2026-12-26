@@ -99,11 +99,19 @@ def main():
                 better.append(f"{s} on {nm}")
         out["table"].append(row)
     out["better"] = better
-    for f in ("one", "phase"):
+    for f in ("one", "phase", "starts"):
         p = os.path.join(Q.CACHE, f + ".pkl")
         if os.path.exists(p):
             out[f] = globals()["add_" + f](pickle.load(open(p, "rb")))
-    json.dump(out, open(os.path.join(Q.HERE, "results.json"), "w"), indent=1, default=float)
+    for sym, X in (("NQ", N), ("ES", E)):
+        if any(f.startswith(f"shake_{sym}") for f in os.listdir(Q.CACHE)):
+            sh, r = add_shake(sym, X)
+            if sym == "NQ":
+                out["shake"] = sh
+            out["robust_filter_" + sym] = robust_filter(sym, X, r)
+    out["accounts"] = add_accounts(N, days)
+    out["unseen_weeks"] = add_unseen()
+    json.dump(out, open(os.path.join(Q.HERE, "results.json"), "w"), separators=(",", ":"), default=float)
     show(out)
 
 
@@ -130,6 +138,154 @@ def add_phase(r):
                   "random": {"n": n, "mean": round(x.mean()), "p5": round(np.percentile(x, 5)), "p95": round(np.percentile(x, 95)), "max": round(x.max())},
                   "clock_trades_also_taken_pct": round(100 * ov[:, 0].mean()), "shared_net": round(ov[:, 1].mean()), "only_clock_net": round(ov[:, 2].mean()),
                   "shared_avg_r": round(ov[:, 3].mean(), 2), "only_clock_avg_r": round(ov[:, 4].mean(), 2)}
+    return out
+
+
+SPANS = [("2021-25", R.START, "2025-12-31"), ("2026", "2026-01-01", H.END)]
+F3 = [("2021-25", R.START, "2025-12-31"), ("2026 H1", "2026-01-01", "2026-06-30"), ("2026 Jul-Oct", "2026-07-01", "2026-10-16"), ("fresh Oct17-Dec17", "2026-10-17", H.END)]
+
+
+def cut(t, a, z):
+    return t[(t.day >= a) & (t.day <= z)]
+
+
+def add_shake(sym, N):
+    import glob
+    r = {}
+    for f in glob.glob(os.path.join(Q.CACHE, f"shake_{sym}_*.pkl")):
+        r.update(pickle.load(open(f, "rb")))
+    kinds = sorted({k[0] for k in r})
+    out = {}
+    for s in Q.STRATS[:-1]:
+        out[s] = {}
+        for nm, a, z in SPANS:
+            base = cut(N["T"][(s, "C5")], a, z).usd.sum()
+            q = {"real": round(base)}
+            for kd in kinds:
+                x = np.array([cut(v[s], a, z).usd.sum() if len(v[s]) else 0.0 for k, v in r.items() if k[0] == kd])
+                q[f"{kd[0]} {kd[1]}"] = {"median": round(np.median(x)), "p5": round(np.percentile(x, 5)), "p95": round(np.percentile(x, 95)),
+                                         "positive_pct": round(100 * (x > 0).mean()), "real_beats_pct": round(100 * (base > x).mean())}
+            out[s][nm] = q
+    return out, r
+
+
+def agree(tr, shakes, s):
+    """share of the shaken charts that take the same trade: same rule, day, side, entry within 15 minutes."""
+    hit = np.zeros(len(tr))
+    for v in shakes:
+        t = v[s]
+        by = {}
+        for d, sd, e in zip(t.day, t.side, t.entry_t):
+            by.setdefault((d, sd), []).append(e)
+        hit += [any(abs(e - q) <= 900 for q in by.get((d, sd), ())) for d, sd, e in zip(tr.day, tr.side, tr.entry_t)]
+    return hit / len(shakes)
+
+
+def robust_filter(sym, N, r):
+    ch = [v for k, v in r.items() if k[0] == ("merge", 0.10)]
+    rng = np.random.default_rng(5)
+    parts, out = [], {}
+    for s in ("SR", "MD", "EMA"):
+        t = N["T"][(s, "C5")]
+        parts.append(t.assign(share=agree(t, ch, s)))
+    rows = pd.concat(parts).sort_values(["entry_t", "m"])
+    keep = pd.DataFrame(R.book(rows[rows.share >= 0.5].to_dict("records")))
+    allb = pd.DataFrame(R.book(rows.to_dict("records")))
+    for s, base, kept in [(p.m.iloc[0], p, p[p.share >= 0.5]) for p in parts] + [("BOOK", allb, keep)]:
+        q = {}
+        for nm, a, z in F3:
+            b, k = cut(base, a, z), cut(kept, a, z)
+            g = lambda x: round(x.usd[x.usd > 0].sum() / -x.usd[x.usd < 0].sum(), 2) if (x.usd < 0).any() else None
+            q[nm] = {"n": len(b), "net": round(b.usd.sum()), "pf": g(b), "avg_r": round(b.r.mean(), 3), "kept": len(k), "kept_net": round(k.usd.sum()), "kept_pf": g(k),
+                     "kept_avg_r": round(k.r.mean(), 3) if len(k) else None, "dd": round(H._dd(b.usd.to_numpy())), "kept_dd": round(H._dd(k.usd.to_numpy()))}
+        x = base[base.day <= H.END].r.to_numpy()
+        n = int((kept.day <= H.END).sum())
+        act = kept.r[kept.day <= H.END].mean()
+        null = np.array([rng.choice(x, n, replace=False).mean() for _ in range(5000)])
+        q["p_random_drop"] = round(float((1 + (null >= act).sum()) / 5001), 4)
+        out[s] = q
+    # does agreement rank trades? thirds of the share, all three rules together
+    rows = rows[rows.day <= H.END]
+    b = pd.cut(rows.share, [-0.01, 0.25, 0.5, 0.75, 1.0], labels=["0-25%", "25-50%", "50-75%", "75-100%"])
+    out["by_agreement"] = {str(k): {"n": len(g), "avg_r": round(g.r.mean(), 3), "avg_r_2021_25": round(g.r[g.day < "2026"].mean(), 3), "avg_r_2026": round(g.r[g.day >= "2026"].mean(), 3)}
+                           for k, g in rows.groupby(b, observed=True)}
+    out["trades_2021_25_share"] = round(float(rows.share.mean()), 3)
+    return out
+
+
+def add_unseen():
+    """addendum D: the :00 clock against shifted and random clocks, before and after the last day ATLAS was chosen on."""
+    r = pickle.load(open(os.path.join(Q.CACHE, "phase.pkl"), "rb"))
+    out = {}
+    for s in Q.STRATS[:4]:
+        out[s] = {}
+        for nm, a, z in (("seen Jan 1-Oct 16", "2026-01-01", "2026-10-16"), ("unseen Oct 17-Dec 17", "2026-10-17", H.END)):
+            m = (pd.Timestamp(z) - pd.Timestamp(a)).days / 30.44
+            v = {k: cut(t[s], a, z).usd.sum() / m for k, t in r.items()}
+            x = np.array([q for k, q in v.items() if k[0] == "rand"])
+            sh = [v[("shift", k)] for k in range(1, 5)]
+            out[s][nm] = {"clock_month": round(v[("shift", 0)]), "shifted_month_mean": round(np.mean(sh)), "shifted_each": [round(q) for q in sh], "random_month_mean": round(x.mean()),
+                          "clock_beats_random_pct": round(100 * float((v[("shift", 0)] > x).mean())), "clock_trades": len(cut(r[("shift", 0)][s], a, z))}
+    return out
+
+
+def add_starts(r):
+    a, b = r["one"], r["five"]
+    out = {"2026, 5-minute candles by start minute": {s: {f":0{k}": {"n": len(a[k][s]), "net": round(a[k][s].usd.sum())} for k in range(5)} for s in a[0]}}
+    out["slower candles by start minute"] = {s: {f"{m} min from :{k:02d}": {nm: round(cut(b[(m, k)][s], x, z).usd.sum()) for nm, x, z in SPANS} for m, k in sorted(b)} for s in Q.STRATS[:-1]}
+    return out
+
+
+def low_water(tr):
+    """worst open $ of each trade (5m bars), so an account test sees dips, not only closed results."""
+    T, _, Hh, L, *_ = H.arrays("NQ")
+    i, j = np.searchsorted(T, tr.entry_t), np.searchsorted(T, tr.exit_t)
+    out = []
+    for a, b, sd, q, st, rk, u in zip(i, j, tr.side, tr.qty, tr.stop, tr.risk_pts, tr.usd):
+        e = st + sd * rk
+        w = (L[a:max(b, a + 1)].min() - e) if sd > 0 else (e - Hh[a:max(b, a + 1)].max())
+        out.append(min(q * (max(w, -rk - 0.25) * 2.0 - R.COMM), u, 0.0))
+    return np.array(out)
+
+
+def account(tr, goal, a, z, days, horizon=60, mll=1000.0):
+    """chance to be up `goal` $ before the end-of-day trailing floor (stops at +$100), started on every session of the span."""
+    dd = days[(days >= pd.Timestamp(a)) & (days <= pd.Timestamp(z))]
+    t = cut(tr, a, z)
+    low = low_water(t)
+    by = {}
+    for d, u, w in zip(t.day, t.usd, low):
+        by.setdefault(d, []).append((u, w))
+    seq = [by.get(d, ()) for d in dd]
+    n = win = lose = 0
+    took = []
+    for k in range(max(0, len(seq) - horizon + 1)):
+        eq = peak = 0.0
+        n += 1
+        done = False
+        for q in range(horizon):
+            floor = min(peak - mll, 100.0)
+            for u, w in seq[k + q]:
+                if eq + w <= floor:
+                    lose += 1; done = True; break
+                eq += u
+                if eq >= goal:
+                    win += 1; took.append(q + 1); done = True; break
+            if done:
+                break
+            peak = max(peak, eq)
+    return {"starts": n, "yes_pct": round(100 * win / n, 1) if n else None, "blown_pct": round(100 * lose / n, 1) if n else None, "median_days": float(np.median(took)) if took else None}
+
+
+def add_accounts(N, days):
+    ph = pickle.load(open(os.path.join(Q.CACHE, "phase.pkl"), "rb"))
+    out = {}
+    T = {f"chart {c}": N["T"][("BOOK", c)] for c in ["C5"] + Q.MAIN}
+    for nm, t in T.items():
+        out[nm] = {sp: {"eval 25K": account(t, 1500, a, z, days), "first payout 25K": account(t, 1350, a, z, days)} for sp, a, z in SPANS}
+    for k in range(5):
+        t = ph[("shift", k)]["BOOK"]
+        out[f"1m start :0{k}"] = {"2026": {"eval 25K": account(t, 1500, "2026-01-01", H.END, days), "first payout 25K": account(t, 1350, "2026-01-01", H.END, days)}}
     return out
 
 

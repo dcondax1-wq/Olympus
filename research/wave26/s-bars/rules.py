@@ -45,7 +45,7 @@ class World:
         from tools import second_ema as SE
         from tools import second_md as SM
         from tools import second_sr as SR
-        self.sym, self.pv = sym, PV[sym]
+        self.sym, self.pv, self.bar_s = sym, PV[sym], 300
         k = 1.0 if sym == "NQ" else A.K
         lit.BU_TOL_MIN = 1.5 * k
         cfg = json.load(open(os.path.join(ROOT, "second_model.json"), encoding="utf-8"))["strategies"]
@@ -63,6 +63,7 @@ class World:
         if sym != "NQ":
             self.EX["beo"] = A.BEO_ES
         self.key = dict(cfg["sr_nyreclaim"]["key"]); self.key["max_stop"] = 80.0 * k
+        SR.TGTS, SR.BES, SR.TCS = (self.key["tg"],), (self.key["be"],), (self.key["tc"],)      # only the live exit, not the old research grid (speed)
         self.mc = cfg["macd_sweep"]
         d = self.d
         assert self.M.n == d["n"] and (self.M.t == d["t"]).all(), "the generators must share one 5m file"
@@ -344,7 +345,7 @@ class World:
             for j in range(a, b):
                 if V["ma"][j] < 510 or V["ma"][j] >= 1080 or V["mz"][j] < 510:
                     continue
-                if V["mz"][j] + 5 > 660:
+                if V["mz"][j] + self.bar_s // 60 > 660:
                     break
                 if (V["c"][j] - Mo) * dr > 0:
                     z = int(V["z"][j])
@@ -354,7 +355,7 @@ class World:
                     st = ll - TICK if dr > 0 else lh + TICK
                     risk = (ref - st) * dr
                     if 0 < risk <= 125.0 * k:
-                        out.append({"time": int(S.t[z]) + 300, "side": dr, "stop": st, "target": ref + dr * 2 * risk})
+                        out.append({"time": int(S.t[z]) + self.bar_s, "side": dr, "stop": st, "target": ref + dr * 2 * risk})
                     break
         return self._sim(out, "AMD")
 
@@ -376,7 +377,7 @@ class World:
             if ku == kd:
                 continue
             f, kf = (1, ku) if ku < kd else (-1, kd)
-            mk = lambda k, d: {"time": int(S.t[V["z"][idx[k]]]) + 300, "side": d, "stop": orl - TICK if d > 0 else orh + TICK, "target": np.nan}
+            mk = lambda k, d: {"time": int(S.t[V["z"][idx[k]]]) + self.bar_s, "side": d, "stop": orl - TICK if d > 0 else orh + TICK, "target": np.nan}
             outA.append(mk(kf, f))
             later = np.flatnonzero((cd if f > 0 else cu)[kf + 1:])
             if len(later):
@@ -409,7 +410,7 @@ class World:
                     break
                 c = V["c"][j]
                 if (dr > 0 and c > hi) or (dr < 0 and c < lo):
-                    out.append({"time": int(S.t[V["z"][j]]) + 300, "side": dr, "stop": mid, "target": c + dr * 2 * abs(c - mid)})
+                    out.append({"time": int(S.t[V["z"][j]]) + self.bar_s, "side": dr, "stop": mid, "target": c + dr * 2 * abs(c - mid)})
                     break
         return self._sim(out, "IBX")
 

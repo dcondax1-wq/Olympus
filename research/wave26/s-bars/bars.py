@@ -133,3 +133,18 @@ def calibrate(S, fn, target, upto, lo=0.002, hi=1.0, it=14):
         else:
             hi = mid
     return (lo * hi) ** 0.5
+
+
+def merge(S: Src, p, seed):
+    """Shake 1: the 5m clock chart with each candle glued to the next one with chance p (never across 18:00 ET)."""
+    m = np.random.default_rng(seed).random(S.n) >= p
+    m[S.en - 1] = True
+    return _group(S, np.flatnonzero(m))
+
+
+def nudge(S: Src, ticks, seed):
+    """Shake 2: the 5m clock chart with every price moved by a whole number of ticks in [-ticks, ticks]; high / low stay outside the body."""
+    r = np.random.default_rng(seed).integers(-ticks, ticks + 1, (4, S.n)) * 0.25
+    o, h, l, c = S.o + r[0], S.h + r[1], S.l + r[2], S.c + r[3]
+    i = np.arange(S.n)
+    return {"o": o, "h": np.maximum(h, np.maximum(o, c)), "l": np.minimum(l, np.minimum(o, c)), "c": c, "a": i, "z": i, "sid": S.sid}

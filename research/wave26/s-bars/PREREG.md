@@ -63,7 +63,7 @@ about nothing. Either 5-minute clock closes are special, or the rules were fitte
 - **Overlap:** of the 5-minute clock's trades, how many does the shifted clock also take (same day, same side, entry within 15 minutes), and what do shared and unshared trades earn?
 - Same for LEVEL-only information: none (no other rule is touched). These are checks of the control, not new picks: 4 more charts x 4 = 16 variants, total 184.
 
-## Addendum B (17:17 ET, written after the main table and the $ of the shifted clock; the overlap numbers were not looked at yet)
+## Addendum B (17:14 ET, written after the main table and the $ of the shifted clock; the overlap numbers were not looked at yet)
 Main result so far: no chart type is better (0 pass), and ATLAS alone falls apart when the candles change. The random charts of mark 3 are half as fast as the 5-minute
 chart, so they mix "slower" with "different". Two gentler shakes that keep the speed, on ALL years:
 - **Merge a few:** each 5m candle is glued to the next with chance 5%, 10%, 20%, 30% (30 seeds each). Entries, exits, costs stay on real 5m prices.
@@ -73,3 +73,16 @@ chart, so they mix "slower" with "different". Two gentler shakes that keep the s
 - **Robust-only filter (one rule, no tuning):** for each real 5m ATLAS trade, the share of the 30 charts of the 10% merge that also take it (same rule, same day, same side, entry
   within 15 minutes). Take the trade only when at least half agree. It can be computed live. Marks: average R AND net $ of the book better in 2021-25, 2026 H1 and
   2026 Jul-Oct, and beats dropping the same number of trades at random (p < 0.05, 5,000 draws). ES must not disagree. 1 more variant per member + book = 4, total 188.
+
+## Addendum C (17:19 ET, written after A and B were read, before these ran)
+B says small price noise does not hurt ATLAS, but gluing 10% of the candles takes the 2021-25 profit away. Next questions:
+1. **Is the :00 / :05 clock special for everybody, or only for ATLAS?** AMD, ACD A, ACD C and IB extension on the same five start minutes (2026, 1m source, same exits
+   walked on 1m bars). If untuned rules also do best on :00, the clock is special (everyone watches those closes). If only ATLAS does, the likelier reason is fitting.
+2. **Same check on 2021-25, where only 5m data exists:** 10-minute candles started at :00 or :05, 15-minute candles started at :00, :05, :10, all strategies but Turtle.
+3. **What it means for his accounts:** 25K eval (+$1,500 before the $1,000 end-of-day trailing floor, 60 sessions) and first payout on a funded 25K (+$1,350 first), started on
+   every session, open losses counted, $250 risk: ATLAS on the clock, on each main chart, and on the shifted clocks. The 50% best-day rule and the daily pause are left out.
+Diagnostics only: no pick can come from these. 4 strategies x 4 starts + 8 strategies x 3 extra starts = 40 more looks, total 228.
+
+## Addendum D (17:20 ET, before running)
+ATLAS's settings were chosen on data up to 2026-10-16. If the :00 clock's lead over the shifted clocks is fitting, it should shrink on the unseen weeks after that
+(Oct 17-Dec 17). Reported from the runs of addendum A, nothing new is picked: book $ per month for :00, mean of :01-:04 and the 100 random 5m-speed charts, before / after Oct 17.

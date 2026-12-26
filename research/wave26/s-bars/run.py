@@ -5,6 +5,8 @@
     python -X utf8 research/wave26/s-bars/run.py chop 100     # random-chop placebo charts
     python -X utf8 research/wave26/s-bars/run.py one          # 2026 look on 1-minute source bars
     python -X utf8 research/wave26/s-bars/run.py phase 100    # addendum A: the 5m clock started 1-4 minutes later, and random 5m-speed charts
+    python -X utf8 research/wave26/s-bars/run.py shake NQ 30 0-3   # addendum B: glue / nudge a few candles (parts 0-3 and 4-6; ES: 1-1)
+    python -X utf8 research/wave26/s-bars/run.py starts       # addendum C: start minutes for the other rules, 10 / 15 min candles
     python -X utf8 research/wave26/s-bars/run.py score        # tables, reality check, verdicts -> results.json
 Research only. Caches (trades) go to research/runs/_cache/s-bars, never committed."""
 from __future__ import annotations
@@ -97,6 +99,26 @@ def chop(n):
         res = dict(p.imap_unordered(_chop, range(n), chunksize=1))
     pickle.dump(res, open(os.path.join(CACHE, "chop.pkl"), "wb"))
     print("random charts", len(res))
+
+
+SHAKES = [("merge", x) for x in (0.05, 0.10, 0.20, 0.30)] + [("nudge", x) for x in (1, 2, 4)]
+
+
+def _shake(job):
+    (kind, x), seed = job
+    T = slim(fast(getattr(B, kind)(W.S, x, 30000 + seed)))
+    return job, {k: v[["entry_t", "day", "side", "usd", "r"]] if len(v) else v for k, v in T.items()}
+
+
+def shake(sym, n, part):
+    """part: which shakes ("0-3" etc.), so parts can run side by side."""
+    global W
+    W = R.World(sym)
+    a, z = map(int, part.split("-"))
+    with get_context("fork").Pool(2) as p:
+        res = dict(p.imap_unordered(_shake, [(s, k) for s in SHAKES[a:z + 1] for k in range(n)], chunksize=1))
+    pickle.dump(res, open(os.path.join(CACHE, f"shake_{sym}_{part}.pkl"), "wb"))
+    print(sym, part, len(res))
 
 
 # ------------------------------------------------------------------------------------------------ 2026, 1-minute source
@@ -213,6 +235,70 @@ def _shift(S, k):
     return B._group(S, np.r_[np.flatnonzero(np.diff(b)), S.n - 1])
 
 
+def others1(C):
+    """AMD, ACD A / C, IB extension on a 1m-source chart: signals known at the minute close, exits walked on 1m bars, same rules."""
+    S, S5 = W.S1, W.S5
+    sig = {}
+    sim = W._sim
+    W._sim = lambda s, nm: sig.setdefault(nm, s) or []
+    W.S = S                                             # the detectors read levels and entry prices from W.S
+    try:
+        V = W.view(C, S)
+        shift = int(V["sess"][0][0])                    # their session loops index S.st / S.en by session number
+        st, en = S.st, S.en
+        S.st, S.en = np.r_[np.zeros(shift, np.int64), st], np.r_[np.zeros(shift, np.int64), en]
+        W.bar_s = 60
+        W.amd(V); W.acd(V); W.ibx(V)
+    finally:
+        W.S, W._sim, W.bar_s = S5, sim, 300
+        S.st, S.en = st, en
+    out = {}
+    for nm, q in sig.items():
+        rows = []
+        for x in q:
+            i = int(np.searchsorted(S.t, x["time"]))
+            dr = x["side"]
+            if i >= S.n or not (S.mod[i] < 955):
+                continue
+            e, stop = dr * S.o[i] + 0.25, dr * x["stop"]
+            if e - 0.25 <= stop:
+                continue
+            tgt = dr * x["target"] if np.isfinite(x["target"]) else np.inf
+            j, pts = W.walk(i, dr, e, stop, tgt)
+            if np.isfinite(tgt) and pts >= tgt - e:
+                pts -= 0.25                             # harness rule for these: one tick on the target fill too
+            rows.append({"entry_t": int(S.t[i]), "exit_t": int(W.end1[j]), "day": W.days[S.sid[i]], "side": dr, "stop": x["stop"], "pts": pts, "risk_pts": e - 0.25 - stop, "m": nm})
+        out[nm] = rows
+    return out
+
+
+def _o1(k):
+    return k, {s: R.frame(t, 2.0, start="2026-01-01") for s, t in others1(_shift(W.S1, k)).items()}
+
+
+def _o5(job):
+    m, k = job
+    return job, slim(fast(_shift5(W.S, m, k)))
+
+
+def _shift5(S, m, k):
+    """m-minute candles started k minutes after the clock ones (5m source)."""
+    b = S.sid.astype(np.int64) * 10000 + ((S.mod - 1080) % 1440 - k + m) // m
+    return B._group(S, np.r_[np.flatnonzero(np.diff(b)), S.n - 1])
+
+
+def starts():
+    global W
+    W = World1()
+    with get_context("fork").Pool(4) as p:
+        a = dict(p.imap_unordered(_o1, range(5)))
+    W = R.World("NQ")
+    with get_context("fork").Pool(4) as p:
+        b = dict(p.imap_unordered(_o5, [(10, 0), (10, 5), (15, 0), (15, 5), (15, 10)]))
+    pickle.dump({"one": a, "five": b}, open(os.path.join(CACHE, "starts.pkl"), "wb"))
+    print({s: [(len(a[k][s]), round(a[k][s].usd.sum())) for k in range(5)] for s in a[0]})
+
+
 def _p1(job):
     kind, k = job
     C = _shift(W.S1, k) if kind == "shift" else B.chop(W.S1, 276, 20000 + k)
@@ -258,4 +344,5 @@ if __name__ == "__main__":
         import score
         score.main()
     else:
-        {"parity": parity, "one": one, "charts": lambda: charts(sys.argv[2]), "chop": lambda: chop(int(sys.argv[2])), "phase": lambda: phase(int(sys.argv[2]))}[c]()
+        {"parity": parity, "one": one, "charts": lambda: charts(sys.argv[2]), "chop": lambda: chop(int(sys.argv[2])), "phase": lambda: phase(int(sys.argv[2])), "starts": starts,
+         "shake": lambda: shake(sys.argv[2], int(sys.argv[3]), sys.argv[4])}[c]()
