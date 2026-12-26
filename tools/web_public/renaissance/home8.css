@@ -246,3 +246,12 @@ html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-bots { border-color: var(--pz-vio)
 @media (max-width: 560px) { html.h8 #money .mo-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.h8 #money .mo-top .kp:last-child { grid-column: 1 / -1; } }
 .h8-tl > li[hidden] { display: none; }
 .h8-tl > li:not(.is-now) .tm b { white-space: nowrap; }
+
+/* wave 12-26 (q-home): nothing on this page is smaller than 13 px, and a losing account's bar is not drawn in the profit colour */
+.h8-tl .tm small, .h8-acc .hd, .h8-ar .nm small, .h8-arm .pl, .pz-h, .pz-note, .pz-l, .pz-s, .ops-t, .ops-k, .tag2, .kp .l, .kp .n, .box .l, .box .n, .legend, .t-cap, .rw .tx span, .hbar .v { font-size: 13px; line-height: 17px; }
+.pz-s { height: 17px; }
+.pz-h, .ops-k, .tag2, .h8-acc .hd { letter-spacing: .06em; }
+.chart .axl, .chart .vl { font-size: 13px; }
+.hbar.loss .bar i { background: var(--neg); }
+.h8-tl .tm small { white-space: nowrap; }
+#h8Today[hidden] { display: none; }

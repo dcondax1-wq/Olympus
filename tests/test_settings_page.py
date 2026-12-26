@@ -143,8 +143,8 @@ def part_b2():
     w = r["why"]
     check("b. the quality explainer: four levels (Battery, High, Ultra 4K, Still: perf v2) in the same order as the picker, each with what you see, what it costs and who it is for",
           [l[0] for l in r["levels"]] == r["keep"] == ["low", "high", "ultra", "off"] and all(l[1] == 5 and l[2] for l in r["levels"]), r["levels"])
-    check("b. 'why this level now' in one plain sentence: battery saver first, then the phone's less-motion setting, then your own choice, else Auto (and Auto explains the slow-phone hold to LITE)",
-          "Battery saver" in w[0] and "less motion" in w[1] and "you chose it" in w[2] and "Auto picked it" in w[3] and "LITE" in w[3] and "Auto picked it" in w[4] and "you chose it" in w[5], w)
+    check("b. 'why this level now' in one plain sentence: battery saver first, then the phone's less-motion setting, then your own choice, else Auto (and Auto explains the slow-phone hold to Battery)",
+          "Battery saver" in w[0] and "less motion" in w[1] and "you chose it" in w[2] and "Auto picked it" in w[3] and "held to Battery" in w[3] and "Auto picked it" in w[4] and "you chose it" in w[5], w)
     removed, kept, left, smart, vault, mind, tok = r["clear"]
     check("b. clear everything: every non-secret key goes (6 here, the token-named one counts as a secret), the secrets stay untouched with their values",
           removed == ["arena.save", "jarvis.mode", "kalshicity.v1", "mind.x", "oly.intro", "olympus.a11y"] and kept == ["apiToken.y", "jarvis.smart", "jarvis.vault"] and left == 3 and smart == "v-jarvis.smart" and vault == "v-jarvis.vault" and mind is None and tok == "v-apiToken.y", r["clear"])
@@ -212,13 +212,13 @@ def part_c():
             names = p.evaluate("[...document.querySelectorAll('#fxSeg [role=radio]')].map((b) => [b.getAttribute('data-v'), b.textContent])")
             check("c. the Quality picker (perf v2): Auto / Battery / High / Ultra 4K / Still, all in the one 3D-quality key jfx (Auto = no key)",
                   names == [["auto", "Auto"], ["low", "Battery"], ["high", "High"], ["ultra", "Ultra 4K"], ["off", "Still"]], names)
-            check("c. 3D quality: picking Battery writes jfx=low (the one key) and shows LITE",
+            check("c. 3D quality: picking Battery writes jfx=low (the one key) and shows Battery",
                   p.locator("#fxSeg [role=radio]").count() == 5 and (p.click("#fxSeg [data-v=low]") or True) and p.evaluate("localStorage.getItem('jfx')") == "low"
-                  and p.get_attribute("#fxSeg [data-v=low]", "aria-checked") == "true" and not p.is_hidden("#lite") and "LITE" in p.inner_text("#fxTag").upper())
+                  and p.get_attribute("#fxSeg [data-v=low]", "aria-checked") == "true" and not p.is_hidden("#lite") and "BATTERY" in p.inner_text("#fxTag").upper())
             p.click("#fxSeg [data-v=ultra]")
-            check("c. the live preview follows the choice (Ultra: 90 motes)", "90 motes" in p.inner_text("#fxTag") and p.evaluate("localStorage.getItem('jfx')") == "ultra")
+            check("c. the live preview follows the choice (Ultra: 90 dots)", "90 dots" in p.inner_text("#fxTag") and p.evaluate("localStorage.getItem('jfx')") == "ultra")
             p.click("#fxSeg [data-v=off]")
-            check("c. Still: nothing moves (0 motes, page marked LITE / STILL)", "0 motes" in p.inner_text("#fxTag") and p.inner_text("#lite").upper() == "STILL")
+            check("c. Still: nothing moves (no dots, page marked Still)", p.inner_text("#fxTag").strip().upper() == "STILL" and p.inner_text("#lite").upper() == "STILL")
             p.click("#fxSeg [data-v=auto]")
             check("c. Auto removes the key", p.evaluate("localStorage.getItem('jfx')") is None)
             why = p.inner_text("#fxWhy")
@@ -226,7 +226,7 @@ def part_c():
             check("c. the quality explainer: one plain sentence says why this level (Auto picked it), four cards say what each level shows, costs and is for, and the current one is marked NOW",
                   "because Auto picked it" in why and len(lv) == 4 and p.locator("#fxLevels li.now").count() == 1 and all("Costs:" in t and "Best for:" in t for t in lv) and "Still" in lv[3], (why, lv))
             p.click("#fxSeg [data-v=low]")
-            check("c. ...it follows the choice: LITE 'because you chose it', and the NOW mark moves to LITE", "you chose it" in p.inner_text("#fxWhy") and "LITE" in p.inner_text("#fxLevels li.now b").upper())
+            check("c. ...it follows the choice: Battery 'because you chose it', and the NOW mark moves to Battery", "you chose it" in p.inner_text("#fxWhy") and "BATTERY" in p.inner_text("#fxLevels li.now b").upper())
             p.click("#fxSeg [data-v=auto]")
             # ---- Reading: the kit's Big text toggle
             bt0 = p.evaluate("[document.getElementById('bigText').getAttribute('aria-pressed'), document.getElementById('bigText').getAttribute('data-oly-a11y'), document.documentElement.getAttribute('data-oly-text')]")

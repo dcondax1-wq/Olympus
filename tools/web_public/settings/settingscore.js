@@ -165,7 +165,7 @@ export const FX_LEVELS = [['low', 'Battery', 'Lighter: fewer effects, 1.5x pixel
   ['ultra', 'Ultra 4K', 'Everything, at your screen\'s full resolution (3x on an iPhone, 4K on a PC)'], ['off', 'Still', 'Nothing moves']];
 /** the quality levels explained: [id, name, what you see, what it costs, who it is for] */
 export const FX_EXPLAIN = [
-  ['low', 'Battery (LITE)', 'The same scenes with fewer effects: no glow pass, fewer particles and cars, a thinner skyline, drawn at 1.5x pixels', 'Light on the battery; stays smooth on older phones', 'Old phones, a long day away from a charger, hot days'],
+  ['low', 'Battery', 'The same scenes with fewer effects: no glow pass, fewer particles and cars, a thinner skyline, drawn at 1.5x pixels', 'Light on the battery; stays smooth on older phones', 'Old phones, a long day away from a charger, hot days'],
   ['high', 'High', 'The full look: glow, reflections and effects, drawn at up to 2x pixels', 'Normal battery use for a 3D app', 'The usual choice'],
   ['ultra', 'Ultra 4K', 'Glow and bloom, reflections, rain, the most particles, drawn at your screen\'s full resolution: 3x on an iPhone, true 4K on a 4K screen', 'Uses the most battery and warms the phone; if a scene cannot keep up, Olympus lowers its resolution a little instead of stuttering', 'A PC with a 4K screen, or a new iPhone plugged in'],
   ['off', 'Still', 'Nothing moves: every scene is drawn once and redrawn only when you touch it', 'Almost no battery use', 'Motion sickness, or when you only want to read the numbers'],
@@ -176,11 +176,11 @@ export function fxWhy(flags) {
   if (f.saver) return 'You are on ' + name + ' because Battery saver is on. Turn it off to get your old choice back.';
   if (f.reduced && f.level !== 'ultra' && f.level !== 'high') return 'You are on ' + name + ' because your phone asks for less motion, and Olympus follows it.';
   if (f.chosen) return 'You are on ' + name + ' because you chose it. Pick Auto and Olympus decides for you.';
-  return 'You are on ' + name + ' because Auto picked it. Auto sharpens each scene up to your screen\'s full resolution while it stays smooth; a phone that draws 3D slowly is held to LITE so the apps stay smooth.';
+  return 'You are on ' + name + ' because Auto picked it. Auto sharpens each scene up to your screen\'s full resolution while it stays smooth; a phone that draws 3D slowly is held to Battery so the apps stay smooth.';
 }
 export const fxGet = (st) => { try { const v = st.getItem(KEYS.fx); return FX_LEVELS.some((l) => l[0] === v) ? v : null; } catch (_) { return null; } };
 /** the Sound switch (OLYMPUS.sound): 'auto' (the stored key 's' absent: on, silent in LITE / reduced motion / saver), 'on' (true) or 'off' (false) */
-export const SOUND_MODES = [['auto', 'Auto', 'On, but silent in LITE, reduced motion and battery saver'], ['on', 'On', 'Always, even in LITE'], ['off', 'Off', 'No beds and no UI cues']];
+export const SOUND_MODES = [['auto', 'Auto', 'On, but silent on Battery quality, with reduced motion and battery saver'], ['on', 'On', 'Always, even on Battery quality'], ['off', 'Off', 'No background sound, no tap sounds']];
 export const soundGet = (st) => { const o = jget(st, KEYS.sfx, {}); return o && o.s === true ? 'on' : o && o.s === false ? 'off' : 'auto'; };
 export function soundSet(st, mode) {
   const o = Object.assign({}, jget(st, KEYS.sfx, {}));

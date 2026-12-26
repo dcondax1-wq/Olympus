@@ -1,0 +1,169 @@
+{
+ "lane": "q-home",
+ "done": false,
+ "summary": "Home, the old Home, Settings, the iPhone widgets and Personal: false alarms, stale numbers and dead ends fixed.",
+ "items": [
+  {
+   "t": "iPhone widget: when the PC had been quiet for over 70 minutes the widget had no account at all; now it shows the PC's last report with its age (LAST REPORT)",
+   "k": "fix",
+   "p": "widget/olympus-widget.js"
+  },
+  {
+   "t": "iPhone widget: a day you switched the PC off on purpose showed a red 'PC silent'; now a calm 'PC off (your choice)'",
+   "k": "fix",
+   "p": "widget/olympus-widget.js"
+  },
+  {
+   "t": "NQ NOW widget (Home Screen, lock screen): same false red alarm on your PC-off days, now grey 'PC off'",
+   "k": "fix",
+   "p": "widget/nq-now.js"
+  },
+  {
+   "t": "NQ NOW by Siri: says 'the PC is off today, your choice' instead of 'has been quiet since'",
+   "k": "fix",
+   "p": "widget/nq-now.js"
+  },
+  {
+   "t": "iPhone widget: the Cities button opened a retired page; it is now Data",
+   "k": "fix",
+   "p": "widget/olympus-widget.js"
+  },
+  {
+   "t": "Widgets: a paper Kalshi result 39 days old was shown as current; older than 7 days is now left out",
+   "k": "fix",
+   "p": "widget/olympus-widget.js"
+  },
+  {
+   "t": "Glance: asked the site for kalshi.json on every refresh, a file that is not published (404)",
+   "k": "fix",
+   "p": "widget/glance.html"
+  },
+  {
+   "t": "Glance: money written as '1.06 $ a day' is now '$1.06 a day'",
+   "k": "fix",
+   "p": "widget/glance.js"
+  },
+  {
+   "t": "Glance: 'Checked' time had no zone and used the device's clock; now New York time with ET",
+   "k": "fix",
+   "p": "widget/glance.js"
+  },
+  {
+   "t": "Glance: an account below its start said '0% of the way to the pass'; now '$114 under its start'",
+   "k": "fix",
+   "p": "widget/glance.js"
+  },
+  {
+   "t": "Glance: the ZEUS card (retired name, went through a redirect) is now Trading and opens it directly",
+   "k": "fix",
+   "p": "widget/glance.html"
+  },
+  {
+   "t": "The three widget pages said Back = Money while the map of pages files them under JARVIS; Back and the lit tab now agree",
+   "k": "fix",
+   "p": "widget/index.html"
+  },
+  {
+   "t": "Home: home.html#map, where the old map, the old hub and others send you, landed at the top; now it opens at Every page",
+   "k": "fix",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Home without signal: 'Reading the latest report' stayed for ever; after 12 seconds it says there is no report yet",
+   "k": "fix",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Home search understands everyday words: news, calendar, backtest, password, losses, evals, client, reminder, theme, and plurals like charts",
+   "k": "new",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Old Home: the agency block was typed-in text ('no real leads, 20-business sample list') while the agency bot has 30 drafts; now it reads the bot's file",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: 'Recent wins' led with a $0 break-even trade; now real wins only, biggest first",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: three wins on one day looked identical; each now names its account",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: 'Coming up' missed the second 7-day deadline (Tue Dec 29, 3 accounts); it is listed now",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: 'the bots trade through these' was shown under the Fed minutes while the PC is off; now 'Big news, prices can jump'",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: the pill said 'No report yet' on a planned PC-off day; it now says PC off (your choice)",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: a big empty dash and 'waiting for the PC report' on a day the PC is off by choice; now 'No trades, the PC is off today'",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: the bar of a losing account had the profit colour; it is red now",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: 24 lines of text were 10.5 to 12.5 px; everything is 13 px or larger",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: dates like '2026-12-26' and 'Wed 30' now read 'Sat Dec 26', 'Wed Dec 30'",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home: deadlines under 'Coming up' opened the planner; now they open the accounts, and news opens the event clock",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Activity feed: long questions were cut in the middle of a word or bracket; they end at a word with dots",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Personal quick add: 'Shift Friday noon to 8' was read as an $8 bill; noon and midnight now work in shifts",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'first of the month', 'end of the month' and 'last day of the month' are understood for bills",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Settings: the status card at the bottom was frozen ('3D quality HIGH' while on Battery, 'updated 57 d ago'); removed, and with it the 3D code it loaded",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Settings: 'LITE', '22 motes', 'UI cues' and 'beds' are plain words now (Battery, dots, tap sounds)",
+   "k": "fix",
+   "p": "settings/index.html"
+  }
+ ],
+ "wire": [
+  "sw.js, jarvis/sw.js: run python tools/bump_versions.py --apply --base origin/pc after the merge (this lane left sw.js alone)"
+ ],
+ "left": [
+  "The two iPhone widgets are scripts copied into Scriptable: the fixes reach the phone only after Copy the script and paste again.",
+  "Not seen on a real iPhone or in the real Scriptable app; checked with the fake Scriptable of tests/test_widget.py."
+ ]
+}

@@ -77,8 +77,8 @@ export function todayOf(m) {
 /** the banner pill: how many accounts are armed (ops() from ren-live.js: the PC's own "ar" block) */
 export function pill(m) {
   const o = m && m.ops;
+  if (m && m.pc && m.pc.planned) return { text: 'PC off (your choice)', lvl: 'idle' };   // a planned PC-off day is calm, never red, and never 'no report'
   if (!m || !m.has || !o || !o.has) return { text: 'No report yet', lvl: 'wait' };
-  if (m.pc && m.pc.planned) return { text: 'PC off (your choice)', lvl: 'idle' };   // a planned PC-off day is calm, never red
   if (o.bot && !o.bot.ok) return { text: o.bot.text, lvl: 'bad' };
   const a = o.armed || {};
   if (a.paused) return { text: `Paused until ${a.paused}`, lvl: 'ok' };   // day-1222-f-truth: the owner's entry pause
@@ -215,7 +215,8 @@ function paintPill(p, cached) {
 function paintToday(P, v, cached) {
   text($('h8T'), P.title);
   text($('h8Today'), usdC(v, true));
-  text($('h8TodayW'), P.mode === 'today' ? 'so far' : 'today');
+  text($('h8TodayW'), num(v) == null ? 'no result today' : P.mode === 'today' ? 'so far' : 'today');
+  const h8v = $('h8Today'); if (h8v) h8v.hidden = num(v) == null;
   const s = $('h8Sofar'); if (s) s.classList.toggle('cached', !!cached);
 }
 
