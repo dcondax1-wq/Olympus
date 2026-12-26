@@ -4,6 +4,8 @@ description: Run a comprehensive SEO audit — keyword research, on-page analysi
 argument-hint: "<url or topic> [audit type]"
 ---
 
+> **In this repo only this page was copied.** The `CONNECTORS.md` it links to is not here. If the `marketing` plugin is installed, use `marketing:seo-audit` (it has it); if not, work from the steps below.
+
 # /seo-audit
 
 > If you see unfamiliar placeholders or need to check which tools are connected, see [CONNECTORS.md](../../CONNECTORS.md).

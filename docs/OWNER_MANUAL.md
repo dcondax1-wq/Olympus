@@ -1,4 +1,6 @@
 # Owner manual: everything in one place (2026-11-20)
+
+> **Check the date.** Balances, "your week" and "new this week" are from Nov 20-22. The emergency cards still hold. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
 Owner (2026-11-19): "It's getting confusing ... I need to know exactly what's happening, how much, or what I need to do."
 Phone copy: **hub/manual.html** (works offline once opened; same facts as this file; tests.test_owner_manual keeps them equal).
 Numbers below are from the PC's report on Nov 20, 6:00 ET. Live numbers: the ZEUS page (hub/zeus.html) or the Board.

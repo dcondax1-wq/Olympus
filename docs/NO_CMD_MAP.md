@@ -14,7 +14,7 @@ Shared code for the new pieces: `engine/nocmd.py`. Test: `python -X utf8 -m test
 | GITHUB_SIGNIN / GITHUB_TOKEN / BACKUP_SETUP / KALSHI_KEY_SETUP / EMAIL_SETUP / POSTCARD_SETUP / CLOUDFLARE_SETUP | Secrets or a sign-in window; a secret is never typed through chat or the repo |
 | UPDATE_FROM_ZIP, UNDO_* (UNDO_UPDATE, UNDO_LIVE_LINK, UNDO_PC_TUNE, UNDO_BOTS_BACK, UNDO_PUBLISH_NQ), FIX_CLOCK_OFF | Rescue / uninstall paths for when the bot or GitHub is down (the phone ways need the bot up) |
 | NT_OFF_ONEDRIVE, NO_CHART_MODE, SETUP of Windows tasks, CLEAN_PC / CLEAN_STORAGE / MAKE_ROOM / PC_CARE / PC_DOCTOR | Move or clean files on the PC disk, or change Windows settings (MISSING on the phone, not built: not safe to do blind from a phone) |
-| ROLL.bat (contract roll, next Wed Dec 9 after 16:00 ET) | MISSING on the phone: it changes the NinjaTrader chart contract and waits until flat. Do it at the PC, or tell Claude before Dec 9 |
+| tools/bat/ROLL.bat (contract roll, every quarter; the December one is done) | MISSING on the phone: it changes the NinjaTrader chart contract and waits until flat. Do it at the PC when the phone reminds you (a week and a day before the roll) |
 | Starting a REAL account | Never remote: the owner types I ACCEPT LIVE RISK himself (the page on his PC or Tailscale link is allowed; Telegram and the control branch refuse) |
 | Keep-alive ON | Places real 1-MNQ orders: needs the typed phrase KEEP ALIVE ON on the page; Telegram refuses it |
 

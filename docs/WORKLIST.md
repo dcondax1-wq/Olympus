@@ -1,5 +1,7 @@
 # WORKLIST: the next 25 jobs, ranked by $ (find-money helper, 2026-12-02 ~13:00 ET)
 
+> **OLD: 25 jobs ranked on Dec 2. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 The queue for the next teams. Source: a walk of every money event of Dec 2 -> Dec 23 through the real code (scratch simulations
 of engine/funded_life, payout_autopilot, combo50k.atlas_qty, rapid.RapidAtlas, multi_account, account_cli, cme_calendar) and
 docs/ACCOUNT_RULES.md. Size: S = under 2 h, M = half a day, L = a day or more. Jobs already owned today by other helpers

@@ -5,7 +5,7 @@ updating the files every time we make changes, so do it now."
 
 | What | How it works |
 |---|---|
-| Backup | A copy of everything on your second GitHub account: repo `dcondax1-wq/olympus` (meant to be private; on 2026-11-20 GitHub showed it **public**: research/handoff/2026-11-20/security/REPORT.md, step 1). The code the PC runs is on its branch `pc`. |
+| The main repo | Everything lives in `dcondax1-wq/olympus` (the backup until 2026-11-20, the one home since) (meant to be private; on 2026-11-20 GitHub showed it **public**: research/handoff/2026-11-20/security/REPORT.md, step 1). The code the PC runs is on its branch `pc`. |
 | New code reaches the PC | By itself. The PC checks the backup once a day in the 17:02 ET pause and once an hour outside trading time. |
 | When it never updates | During trading hours (01:50-16:00 ET on weekdays), with a trade open, or with a LIT entry waiting. |
 | Your evals | An eval bot without auto-resume only updates at the weekend (the **Friday or Saturday** 17:02 ET pause), so an update never stops it in the middle of the week. If it does update, your phone says so; start it again before Sunday 6 PM ET. Starting the bot yourself (START BOT) always takes the newest code first. |

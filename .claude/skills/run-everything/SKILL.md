@@ -13,7 +13,7 @@ the only live actions. Reply rules as CLAUDE.md: one short table, $ where it mat
 
 1. Read (one command each):
    ```bash
-   cd /home/user/olympus && git pull -q https://github.com/dcondax1-wq/Olympus pc
+   cd "$(git rev-parse --show-toplevel)" && git pull -q https://github.com/dcondax1-wq/Olympus pc
    python tools/board.py read | head -40                  # owner notes, events, Decide taps
    python3 tools/run_everything.py                         # the PC's newest post -> PC, data, accounts, THE next click
    ```

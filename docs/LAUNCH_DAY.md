@@ -1,5 +1,7 @@
 # Launch day: Monday Nov 16 (2026-11-16)
 
+> **OLD: a plan for Nov 16. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Zlarior (MFFU 50K eval, LIT) and ATLAS (25K eval) trade for real from 02:00 ET. You arm them yourself at the PC (tools/bat/GO_LIVE_EVAL.bat, you type the phrase); nothing on the phone can trade, start or stop a bot.
 
 ## Your 3 steps

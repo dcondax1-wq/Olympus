@@ -1,9 +1,9 @@
 # NQ Liquidity Engine: full reference for Claude sessions
 
 > **Contents (line numbers in this file; `sed -n 'START,+80p' docs/CLAUDE_REFERENCE.md`)**
-> One chat / where each thing ships L29 | Hard rules L93 | Live strategy LIT L126 | Second strategies ATLAS/BLITZ L236 | Trade pictures L585
-> AI watch L600 | Previous strategy (shadow) L612 | Rejected ideas summary L641 (full list: `docs/TESTED_AND_REJECTED.md`) | Key commands L651
-> Infrastructure L734 | OLYMPUS apps and tools L1786 | Open work L2048 | Full old brief L2080
+> One chat / where each thing ships L36 | Hard rules L105 | Live strategy LIT L138 | Second strategies ATLAS/BLITZ L257 | Trade pictures L652
+> AI watch L667 | Previous strategy (shadow) L679 | Rejected ideas summary (full list: `docs/TESTED_AND_REJECTED.md`) L708 | Key commands L718
+> Infrastructure L801 | OLYMPUS apps and tools L1898 | Alerts, payouts, fleet, rules modules L2161 | Open work L2252 | Full old brief L2284
 >
 > **Where things are (2026-11-18)** (grep the name here, or open the file)
 > - ZEUS = the trading system: Zlarior = LIT (`engine/lit.py`, `engine/lit_live.py`, `STRATEGY.md`, `live_model.json` = `live_model_lit.json`), ATLAS (`engine/second.py`, `engine/account_b.py`), BLITZ hidden/paper. Sections: Live strategy, Second strategies.
@@ -38,7 +38,12 @@ part yourself or fold it into a script.**
 **The system's name is OLYMPUS (owner 2026-11-03; NEXUS was dropped).** Shown on Jarvis's header (`.hpanel::after`),
 the orb switcher's title (switcher.js) and the System section (current workers: `jarvis/sw.js` jarvis-v24, `kalshi/sw.js` kalshi-k19, root `sw.js` le-public-v59).
 The owner: "I want this chat to be the one I make all changes to, for anything. It's gonna save me time and usage." Every
-project is changed from this repo; this map saves the search. Ship = PR on the session branch, squash-merge to main.
+project is changed from this repo; this map saves the search.
+
+> **How a change ships since 2026-11-20 (this replaces the "How a change ships" column below):** code goes to `dcondax1-wq/Olympus`
+> branch `pc` only (lead: `python tools/ship.py`, skill `land-helper`); the PC updates itself from there. The phone site is published by
+> `python tools/gh_publish.py` (skill `publish-site`) to https://dcondax1-wq.github.io/. Where a row says "main", "cloud-monitor.yml",
+> "nq-dashboard Pages" or "same as Zenith", read: `pc` + `gh_publish`. The Oracle server's Kalshi bot is retired; Kalshi is paper only.
 
 | Thing | Where it lives | How a change ships | Tests to run (only these) |
 |---|---|---|---|
@@ -109,10 +114,10 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
 - **Paper only.** Never arm live trading or place real orders. MFFU requires the owner to be present for live trading.
 - **No secrets in the repo or chat.** `data/alerts.json`, `tv.json`, `tv_device.json`, `autostart.json`, `live_state.json`, `memory.db`
   and `.env*` are gitignored. Telegram/Discord keys live in GitHub Secrets only.
-- **Frequency:** **2-4 trades a week** (owner, 2026-10-17; before: at least 2). Never make a filter that pauses trading for weeks the
+- **Frequency:** any trade count (owner 2026-12-21: "if it's profitable, it's profitable"; until then the target was 2-4 a week). Never make a filter that pauses trading for weeks the
   default; prefer size changes over skipping.
 - **Owner requirements (2026-10-17), keep them in every report and on the dashboard:**
-  - Implement what the research proves (better in 2026 AND 2021-25, 2-4 trades a week); store every experiment with its data
+  - Implement what the research proves (the splits per strategy: `CLAUDE.md` "Strategy changes", skill `strategy-test`); store every experiment with its data
     (`tools/runlib.py` → `research/runs/`) and write it up in plain language (`research/writeups/`).
   - **Money, not only R:** every result shows net $ and $ per month next to PF / R.
   - **Eval speed on the MFFU 50K:** an eval should be passed or failed within **2 weeks** and never take more than **3 weeks** to
@@ -1539,7 +1544,8 @@ The long list moved on 2026-11-18 to `docs/TESTED_AND_REJECTED.md` (heading "## 
   **At PC boot (2026-10-26):** Startup folder (`go.startup_shortcuts`): NinjaTrader + "LE bot server" -> START_DASHBOARD.bat
   (starts run_bot.ps1 when the server is down, waits up to 5 min, opens `/?page=start`); the server's autostart resumes the
   bot through the opt-in (`autoresume.resume_live`, waits 30 min for NinjaTrader CONNECTED; after that "Start trading"
-  resumes it without the phrase). NinjaTrader connects by itself only with Connections > Configure > "Connect on startup".
+  resumes it without the phrase). NinjaTrader connects by itself only with "Connect on startup"; his copy has no such menu (12-15, 12-21),
+  so after a reopen he clicks the connection by hand.
   Desktop: three icons, **LE START** (START_DASHBOARD.bat = the Start page), **LE STOP BOT** and **Olympus** (12-19: the phone
   site's Home full screen: Edge/Chrome `--app=<Home> --start-fullscreen` with its own profile folder `%LOCALAPPDATA%\Olympus\app`,
   because an Edge already running in the background drops `--start-fullscreen`; no browser = no icon, exit 0; icon

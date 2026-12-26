@@ -1,5 +1,7 @@
 # The playbook: how each bot trades, written like a trader would
 
+> **Check the date.** The exact rules are `STRATEGY.md` and the model files. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 This is the rule book the bots follow, in plain words. It is the same rules as the code; nothing here changes how a bot
 trades. Each rule has an id (Z = Zlarior / LIT, A = ATLAS, B = BLITZ). The bot quotes these ids when it says what it is
 doing ("Z6: limit working at 29,945 until 04:12"); the machine-readable copy is `engine/playbook.py`.

@@ -39,7 +39,8 @@ arms an account, places an order or changes sizing / strategy; the live phrase s
 
 ## The one-time settings (do once, then never again)
 1. **Windows auto sign-in** (your choice; without it a reboot waits at the sign-in screen): docs/PC_ALWAYS_ON.md step 2 (Autologon or netplwiz).
-2. **NinjaTrader > Connections > Configure > your MFFU connection > tick "Connect on startup"** (MONDAY_SETUP prints whether it is on).
+2. **NinjaTrader > Connections > Configure > your MFFU connection > tick "Connect on startup"** (MONDAY_SETUP prints whether it is on). His NinjaTrader has no Connections > Configure
+   (owner 12-15, 12-21): there, click the connection by hand after a restart. Do not ask him for this setting again.
 3. **Windows Update active hours** 00:00-18:00 + no restart while signed in (scripts/one_time_setup.ps1 step c).
 4. **FIX_CLOCK.bat** once, right-click > Run as administrator.
 5. **A UPS** (a small battery box under the desk, ~$60-90): a power blip no longer reboots the PC mid-trade. Plus BIOS "restore on AC power

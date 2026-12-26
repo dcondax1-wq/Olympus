@@ -1,5 +1,7 @@
 # Funded 25K playbook (ATLAS passed, 2026-11-17)
 
+> **Check the date.** Balances and dates are from Nov 17; the payout plan now is in `docs/ACCOUNT_RULES.md` section 3. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Short version: **upgrade in MFFU, run one line, START BOT, trade every week, ask for $1,000 at $27,100.**
 
 ## 1. What changes after the pass

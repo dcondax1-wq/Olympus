@@ -4,6 +4,8 @@ description: Get structured design feedback on usability, hierarchy, and consist
 argument-hint: "<Figma URL, screenshot, or description>"
 ---
 
+> **In this repo only this page was copied.** The `CONNECTORS.md` it links to is not here. If the `design` plugin is installed, use `design:design-critique` (it has it); if not, work from the steps below.
+
 # /design-critique
 
 > If you see unfamiliar placeholders or need to check which tools are connected, see [CONNECTORS.md](../../CONNECTORS.md).

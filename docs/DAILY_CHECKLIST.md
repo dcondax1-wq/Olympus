@@ -1,5 +1,7 @@
 # Daily checklist (MFFU 50K eval, LIT bot)
 
+> **Check the date.** Written for the first eval in October; the short card is `docs/WORKFLOWS.md`. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 One page for every day. The long first-time steps are in `docs/GO_LIVE_TONIGHT.md`. Something red?
 `docs/TROUBLESHOOTING.md`.
 

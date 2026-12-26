@@ -1,5 +1,7 @@
 # Plan to Sunday 2026-11-29 (owner 2026-11-25 12:45 ET)
 
+> **OLD: a plan for Nov 25-29. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Owner: "By Sunday I want this perfect ... an easier process ... more trades ... test it other ways ... pillars more 3D, more data, organized. Get a ton of help."
 
 | # | Track | Helper (cloud session) | Today 19:00 ET | By Sunday |

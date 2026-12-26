@@ -1,5 +1,7 @@
 # Kalshi: going live with real money (risk rules)
 
+> **OLD: rules for the retired crypto bot (Nov 13). Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 2026-11-13, team K1. For the owner's real-money Kalshi account and the bot on the Oracle VM. Paper research only from
 here: nothing in this repo can reach the VM, place an order or read a key. **You apply these rules yourself**, through the
 "kalshi-server" chat on the VM.

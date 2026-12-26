@@ -16,6 +16,8 @@ description: >
 allowed-tools: Read, WebFetch
 ---
 
+> **In this repo only this page was copied.** The `reference/...` and `../../shared/...` files it names are not here. If the `small-business` plugin is installed, use `small-business:lead-finder` (it has them); if not, work from the steps below.
+
 # Lead Finder
 
 Turn "I need more customers" into a ranked list of named companies and people, with a reason attached to each one.
