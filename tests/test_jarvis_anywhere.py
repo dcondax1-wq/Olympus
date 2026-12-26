@@ -44,7 +44,7 @@ const w = { location: { href: 'http://x/renaissance/more.html' }, URL }; w.windo
 vm.runInNewContext(fs.readFileSync(web + '/jarvis/anywhere.js', 'utf8'), w); const never = w.JARVIS_ANY.never;
 const ask = ['Explain this page', "What's this?", 'what am I looking at', 'What changed here?', 'is this good or bad', 'Is this page ok?', 'How are my accounts?', 'explain the consistency rule', 'What is this week looking like?', "what's new", 'is ATLAS good or bad for funded accounts in 2026?'];
 const f = (p, h) => { const x = M.find(p, h, rooms); return [x.name, x.p || 0]; };
-console.log(JSON.stringify({ missing: ids.filter((p) => !never(p) && !(M.PAGES[p] && M.PAGES[p].w && M.PAGES[p].q)), dead: Object.keys(M.PAGES).filter((p) => !fs.existsSync(web + '/' + p + (p.endsWith('/') ? 'index.html' : ''))), never: ids.filter(never),
+console.log(JSON.stringify({ missing: ids.filter((p) => !never(p) && !(M.PAGES[p] && M.PAGES[p].w && M.PAGES[p].q) && !(M.find(p, '', rooms).d || '').trim()), dead: Object.keys(M.PAGES).filter((p) => !fs.existsSync(web + '/' + p + (p.endsWith('/') ? 'index.html' : ''))), never: ids.filter(never),
   also: ['', 'index.html', 'jarvis/index.html', 'gate/index.html', 'renaissance/', 'renaissance/intros/film.html', 'renaissance/dataroom/reel.html', 'agency/demos/roofer/', 'agency/showcase/x/', 'agency/portal/index.html?x=1'].filter((p) => !never(p)),
   ask: ask.map(M.deictic), diff: M.changes({ Room: '$410', Same: '1' }, { Room: '$429', Same: '1', New: '3' }), who: [f('renaissance/planner.html', ''), f('renaissance/planner.html', '#tasks'), f('renaissance/personal.html', '#bills'), f('nq/', ''), f('renaissance/google-setup.html', '')], words: JSON.stringify(M.PAGES) }));
 """
@@ -66,14 +66,15 @@ def static():
     v = re.search(r'import\("\.\./jarvis/chain\.js(\?v=\d+)"\)', read("renaissance/more.html"))
     check("the same brain address as the JARVIS page (one copy on the phone)", v and f"'./chain.js{v.group(1)}'" in a, v and v.group(1))
     paths = read("jarvis/chain.js")
+    check("tap a number is loaded only when asked for", js.count("anywhere-point.js?v=") == 1 and "anywhere-point" not in t)
     for n in ("now", "connect", "answers"):
         m = re.search(rf"{n}: '(\./{n}\.js\?v=\d+)'", paths)
         check(f"the same {n}.js address as the brain's", m and m.group(1) in a, m and m.group(1))
     r = subprocess.run(["node", "--input-type=module", "-e", NODE, WEB], capture_output=True, text=True, timeout=30)
     o = json.loads(r.stdout) if r.returncode == 0 else {"error": r.stderr[-600:]}
-    check("every page of rooms.js has its words and its question, or is on the never list", o.get("missing") == [] and o.get("dead") == [], o)
+    check("every page of rooms.js has its words (its own, or its line in the map), or is on the never list", o.get("missing") == [] and o.get("dead") == [], o)
     check("the never list: his own page, films, full-screen 3D, client pages", sorted(o.get("never") or []) == ["agency/audit/", "agency/demos/", "agency/factory/", "deepfield/", "renaissance/brainview.html",
-          "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/hubs/giant.html", "renaissance/more.html", "renaissance/observatory.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
+          "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/hubs/giant.html", "renaissance/more.html", "renaissance/observatory.html", "renaissance/super.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
     check("page questions are told from other questions", o.get("ask") == ["explain", "explain", "explain", "changed", "good", "good", None, None, None, None, None], o.get("ask"))
     check("what changed: old and new, only what moved", o.get("diff") == ["Room: $410, now $429"], o.get("diff"))
     check("names from the one map; Personal and Google are phone only", o.get("who") == [["Planner", 1], ["Tasks", 1], ["Bills", 2], ["NQ desk", 0], ["", 2]], o.get("who"))

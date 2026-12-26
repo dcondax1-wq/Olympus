@@ -44,7 +44,7 @@ h2 { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: .34em
 .l, .c { display: flex; flex-wrap: wrap; gap: 8px; }
 .c { margin-top: auto; }
 .l a, .c button { min-height: 44px; padding: 10px 14px; border-radius: 22px; background: var(--c); color: var(--t); font-size: 15px; line-height: 22px; text-decoration: none; text-align: left; }
-.l a { border: 1px solid var(--a); background: none; }
+.l a, .c .num { border: 1px solid var(--a); background: none; }
 form { display: flex; gap: 8px; align-items: center; border: 1px solid var(--e); border-radius: 26px; padding: 3px 4px 3px 18px; }
 form:focus-within { border-color: var(--a); box-shadow: 0 0 26px rgba(90,150,255,.18); }
 input { flex: 1; min-width: 0; height: 44px; font: inherit; color: inherit; background: none; border: 0; outline: none; }

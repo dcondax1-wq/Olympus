@@ -1,8 +1,9 @@
 /* JARVIS ON EVERY PAGE (owner 2026-12-25). Loaded by renaissance/theme.js after the page is idle. This file = the round button and the sheet
  * (with anywhere.css and renaissance/jarvis-mini.js, the small machine, under 12 KB); on the tap: anywhere-ask.js (what he answers) and
  * anywhere-stage.js (the slice of the command room). No numbers and no network here.
- * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), root }
+ * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), point(), root }
  *   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
+ *   point(x, y): tap any number (anywhere-point.js, loaded then); also a finger held on a number. busy = that is on, the button stays away
  *   At rest the button draws nothing: one slow turn when it comes back into view, then still.
  *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
 (function () {
@@ -28,7 +29,7 @@
   var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
-  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=2'; css.onload = function () { host.hidden = false; look(); place(); };
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=3'; css.onload = function () { host.hidden = false; look(); place(); };
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
@@ -78,7 +79,7 @@
   var timer = 0, opened = false;
   function away(on) { host.toggleAttribute('data-away', on); btn.tabIndex = on ? -1 : 0; }
   function place() {
-    if (opened || host.hidden) return;
+    if (opened || A.busy || host.hidden) return;
     var f = D.activeElement, y, s = 1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
     if (/\b(forge-on|oly-intro-on)\b/.test(H.className) || D.fullscreenElement || (f && f.matches('input,textarea,select,[contenteditable=true]'))) return away(true);
     D.querySelectorAll('.tabbar').forEach(function (t) {
@@ -128,22 +129,6 @@
     stage();
     ui.form.addEventListener('submit', function (e) { e.preventDefault(); var q = ui.input.value.trim(); if (q) { ui.input.value = ''; brain().then(function (m) { if (m) m.ask(q); }); } });
     ui.mic.addEventListener('click', function () { brain().then(function (m) { if (m) m.mic(); }); });
-    drag($('.m'));
-  }
-  /* it follows the finger down; past a third or a flick it closes. The page behind never scrolls. */
-  function drag(mid) {
-    var y0, x0, t0, d, on;
-    ui.w.addEventListener('touchstart', function (e) { var t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; t0 = e.timeStamp; d = 0; on = 0; }, { passive: true });
-    ui.w.addEventListener('touchmove', function (e) {
-      var t = e.touches[0], dy = t.clientY - y0, inside = mid.contains(e.target) && mid.scrollHeight > mid.clientHeight;
-      if (!on) on = inside && (dy < 0 || mid.scrollTop > 0) ? 2 : Math.abs(t.clientX - x0) > Math.abs(dy) ? 0 : 1;
-      if (on === 2) return;
-      e.preventDefault(); if (on !== 1) return;
-      d = Math.max(0, dy); ui.s.style.transition = 'none'; ui.s.style.transform = 'translate3d(0,calc(var(--k, 0px) + ' + d + 'px),0)';
-    }, { passive: false });
-    var end = function (e) { if (on !== 1) return; on = 0; ui.s.style.transition = ui.s.style.transform = ''; if (d > ui.s.offsetHeight / 3 || d > 24 && d / (e.timeStamp - t0) > .5) close(); };
-    ui.w.addEventListener('touchend', end); ui.w.addEventListener('touchcancel', end);
-    ui.w.addEventListener('wheel', function (e) { if (!mid.contains(e.target) || mid.scrollHeight <= mid.clientHeight) e.preventDefault(); }, { passive: false });
   }
   /* the iPhone keyboard: the sheet stands on top of it */
   var vv = W.visualViewport;
@@ -170,6 +155,20 @@
     place(); btn.focus({ preventScroll: true });
   }
   A.open = open; A.close = close;
+  /* ---- tap a number, anywhere: a finger held on one (not on a control: those have their own hold), or "Tap a number" in the sheet */
+  var pt = null, held = 0;
+  A.point = function (x, y) {
+    if (!pt) pt = import(BASE + 'anywhere-point.js?v=1').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });
+    return pt.then(function (p) { return x == null ? p.on() : p.at(x, y); }, function () { pt = null; });
+  };
+  if (!/planner|terminal|replay|trainer|^kalshi\/$/.test(path)) D.addEventListener('touchstart', function (e) {
+    var t = e.touches[0], n = e.target, txt = n.textContent || '', c, off; clearTimeout(held);
+    if (A.busy || opened || e.touches[1] || txt.length > 300 || !/\d/.test(txt) || (c = n.closest(CTRL)) && (!/^(A|BUTTON|SUMMARY)$/.test(c.tagName) || c.offsetWidth < 200 || c.offsetHeight < 60)) return;
+    n.style.webkitUserSelect = n.style.userSelect = 'none'; if (c) c.style.webkitTouchCallout = 'none';
+    held = setTimeout(function () { off(); A.point(t.clientX, t.clientY); }, 430);
+    off = function (m) { if (m && m.type === 'touchmove' && Math.hypot(m.touches[0].clientX - t.clientX, m.touches[0].clientY - t.clientY) < 9) return; clearTimeout(held); n.style.webkitUserSelect = n.style.userSelect = ''; ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { W.removeEventListener(k, off, true); }); };
+    ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { W.addEventListener(k, off, { passive: true, capture: true }); });
+  }, { passive: true });
   btn.addEventListener('pointerdown', function () { if (!ui) build(); brain(); }, { passive: true });   // he answers sooner: loading starts with the finger
   btn.addEventListener('click', open);
   W.addEventListener('keydown', function (e) { if (opened && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }, true);
