@@ -4,7 +4,7 @@
  "summary": "Kalshi's S&P and Nasdaq markets are priced right: 172 rules built on five years of futures moves, none is proven to make money after fees. No bet from this lane.",
  "items": [
   {
-   "t": "One lead frozen before its test: S&P hourly markets still slow a minute after a quick futures move (our odds 8c better than the price). When it was picked +8.3c on 57 bets, in 70 new settle hours -16.5c on 43 bets over 5 days. It failed, so it is dropped (few days, but the rule was fixed first)",
+   "t": "One lead frozen before its test: S&P hourly markets still slow a minute after a quick futures move (our odds 8c better than the price). On the older months +8.3c on 57 bets, in 70 new settle hours -16.5c on 43 bets over 5 days. It failed, so it is dropped (few days, but the rule was fixed first)",
    "k": "test",
    "p": "research/kalshi26/k-index/lead.py, lead.json"
   },
