@@ -228,7 +228,7 @@ function Remove-Part([string]$Kind, $D, [string]$Name) {
 }
 
 # ------------------------------------------------------------------ the window
-$script:W = $null; $script:Phase = 'choose'
+$script:W = $null; $script:Phase = 'choose'; $script:Gone = $false
 function Pump { if ($null -eq $script:W) { return }; try { $f = New-Object System.Windows.Threading.DispatcherFrame; [void][System.Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Background, [System.Windows.Threading.DispatcherOperationCallback] { param($a) $a.Continue = $false; return $null }, $f); [System.Windows.Threading.Dispatcher]::PushFrame($f) } catch { } }
 function Tell([string]$T) { Note $T; if ($script:W) { $script:W.FindName('Now').Text = $T; Pump } }
 $Xaml = @'
@@ -252,7 +252,7 @@ function Open-Window {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     $script:W = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$Xaml)))
     $wa = [System.Windows.SystemParameters]::WorkArea; $script:W.MinHeight = 400; $script:W.Height = [Math]::Min([double]800, [double]($wa.Height - 16)); $script:W.Width = [Math]::Min([double]940, [double]($wa.Width - 16))      # never under the taskbar
-    $script:W.Add_Closed({ if ($script:Phase -eq 'choose') { $script:Phase = 'no' } elseif ($script:Phase -eq 'done') { $script:Phase = 'closed' } })
+    $script:W.Add_Closed({ $script:Gone = $true; if ($script:Phase -eq 'choose') { $script:Phase = 'no' } elseif ($script:Phase -eq 'done') { $script:Phase = 'closed' } })
     $script:W.FindName('No').Add_Click({ if ($script:Phase -eq 'choose') { $script:Phase = 'no' } else { $script:Phase = 'closed' } })
     $script:W.FindName('Yes').Add_Click({ if ($script:Phase -eq 'choose') { $script:Phase = 'go' } elseif ($script:Phase -eq 'done') { $script:Phase = 'restart' } })
 }
@@ -366,7 +366,8 @@ if ($left.Count) { Add-Head 'Still there' 'Open Settings, Apps, Installed apps, 
 if ($big.Count) { Add-Head 'Your biggest folders' 'Your own files. I did not touch them.'; foreach ($b in $big) { Add-Line $b.Name (GB $b.Size) '#FFD8D5DF' } }
 Add-Head 'Memory' (Get-MemAdvice $F1)
 $script:W.FindName('Now').Text = 'Restart to finish'; $script:W.FindName('Small').Text = 'Restarting frees the memory.'; $y = $script:W.FindName('Yes'); $y.Content = 'Restart now'; $y.Visibility = 'Visible'; $n = $script:W.FindName('No'); $n.Content = 'Later'; $n.Visibility = 'Visible'
-$script:Phase = 'done'; while ($script:Phase -eq 'done') { Pump; Start-Sleep -Milliseconds 25 }
+$script:Phase = 'done'; if ($script:Gone) { $script:Phase = 'closed' }      # he closed the window while it worked: nothing would ever end the wait
+while ($script:Phase -eq 'done') { Pump; Start-Sleep -Milliseconds 25 }
 $go = ($script:Phase -eq 'restart'); try { $script:W.Close() } catch { }
 if ($go) { Restart-Computer }
 exit 0

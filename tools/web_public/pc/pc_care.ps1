@@ -321,6 +321,8 @@ function Invoke-IndexPause {
             $act = New-ScheduledTaskAction -Execute $ps -Argument ("-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"" + $t[2] + "`"")
             $tr = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $t[1]
             $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
+            # a missed PAUSE is never made up: a PC switched on in the evening or on Saturday would lose Windows search until Monday
+            if ($t[0] -eq $IdxPause) { $set.StartWhenAvailable = $false }
             $pr = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
             Register-ScheduledTask -Force -TaskName $t[0] -InputObject (New-ScheduledTask -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'PC Care: search indexing pauses in market hours. Undo: tools\bat\UNDO_PC_TUNE.bat') -ErrorAction Stop | Out-Null
             Say 'OK' "Task $($t[0]): weekdays $($t[1])"
