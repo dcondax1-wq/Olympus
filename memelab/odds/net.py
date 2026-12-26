@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 READ_ONLY = {"eth_blockNumber", "eth_getBlockByNumber", "eth_getLogs", "eth_call", "eth_getCode", "getSlot", "getBlock", "getBlockTime", "getSignaturesForAddress",
-             "getTransaction"}
+             "getTransaction", "getMultipleAccounts"}
 BASE = "https://base-rpc.publicnode.com"
 ETH_LOGS, ETH_STATE = "https://eth.drpc.org", "https://eth-mainnet.public.blastapi.io"
 SOLANA = "https://api.mainnet-beta.solana.com"

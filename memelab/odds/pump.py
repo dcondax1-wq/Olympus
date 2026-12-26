@@ -54,7 +54,23 @@ def events(tx):
 
 
 def get_tx(sig):
-    return rpc(S, "getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1, "commitment": "finalized"}])
+    for k in range(4):
+        try:
+            tx = rpc(S, "getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1, "commitment": "finalized"}])
+            if tx and tx.get("meta"):
+                return tx
+        except net.Down as e:
+            if "storage" not in str(e):             # the old records' store is slow and says so: ask again
+                raise
+        time.sleep(3 * k)
+    raise net.Down("no record")
+
+
+def pretend(pool):
+    """Newer pools of this site count some SOL in their price that is not in the pool (found by m-data). It moves the price, but can never be paid out."""
+    d = rpc(S, "getMultipleAccounts", [[pool], {"encoding": "base64"}])["value"][0]
+    b = base64.b64decode(d["data"][0]) if d else b""
+    return max(0, int.from_bytes(b[245:261], "little", signed=True)) / 1e9 if len(b) >= 261 else 0.0
 
 
 def sigs(addr, before=None, limit=1000):
@@ -191,7 +207,11 @@ def look(c, t, hist, cache, clock):
             return dict(s, why="graduated, pool not readable")
         if not p["tok"] or not p["sol"]:
             return dict(s, price=0.0, liq=0.0, depth=0.0, grad=True)
-        return dict(s, price=p["sol"] / p["tok"] * px, liq=2 * p["sol"] * px, depth=2 * p["sol"] * px, fee=0.01, last=p["t"], grad=True)
+        key = "pretend " + st[1]
+        if key not in cache:
+            cache[key] = pretend(st[1])
+        cash = p["sol"] + cache[key]
+        return dict(s, price=cash / p["tok"] * px, liq=2 * p["sol"] * px, depth=2 * cash * px, fee=0.0125, last=p["t"], grad=True)
     if not st["vtok"]:
         return dict(s, why="empty record")
     return dict(s, price=st["vsol"] / st["vtok"] * px, liq=2 * st["rsol"] * px, depth=2 * st["vsol"] * px, fee=st["fee"], last=st["t"])
@@ -209,7 +229,7 @@ def one(c, grid, clock):
             if g == 300:
                 out["early"] = sum(1 for x in hist if not x["err"] and x["blockTime"] <= t) - 1
             out["looks"].append(look(c, t, hist, cache, clock))
-    except (net.Down, KeyError, TypeError, IndexError) as e:
+    except (net.Down, KeyError, TypeError, IndexError, AttributeError) as e:
         out["why"] = "%s %s" % (type(e).__name__, str(e)[:80])
     if os.environ.get("ODDS_TALK"):
         print(int(time.time()), "done", c["mint"], out.get("why"), out["early"], len(out["looks"]), dict(net.calls), flush=True)
@@ -241,7 +261,7 @@ def run(plan, now, save, done=(), workers=14):
             def job(x):
                 try:
                     c = birth(x["signature"])
-                except (net.Down, TypeError, KeyError) as e:
+                except (net.Down, TypeError, KeyError, AttributeError) as e:
                     return {"pool": None, "moment": m, "looks": [], "why": "birth not readable: " + str(e)[:60], "sig": x["signature"]}
                 if c is None:
                     return {"pool": None, "moment": m, "looks": [], "why": "not a birth", "sig": x["signature"]}

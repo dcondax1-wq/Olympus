@@ -1,6 +1,6 @@
 # What happens if you buy brand new coins
 
-Made 2026-12-26 22:44 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
+Made 2026-12-26 22:48 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
 
 **Not known yet: too few coins read.**
 
@@ -10,24 +10,7 @@ Made 2026-12-26 22:44 UTC. Recorded on public chains; money is simulated with th
 
 Still $100 or more in the pool: 1 min: 32% (16 to 53), 5 min: 9% (3 to 28), 1 h: 9% (3 to 28), 2 h: 9% (3 to 28), 1 day: 9% (3 to 28), 2 days: 9% (3 to 28), 7 days: 9% (3 to 28), 8 days: 9% (3 to 28). Of all births, dead ones in.
 
-| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 minute old, 1 hour | 7 | too few to say | | | | | | | | |
-| 1 minute old, 1 day | 7 | too few to say | | | | | | | | |
-| 1 minute old, 7 days | 7 | too few to say | | | | | | | | |
-| 5 minutes old, 1 hour | 2 | too few to say | | | | | | | | |
-| 5 minutes old, 1 day | 2 | too few to say | | | | | | | | |
-| 5 minutes old, 7 days | 2 | too few to say | | | | | | | | |
-
-Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 15 of 25 at 1 minute old, 20 of 25 at 5 minutes old.
-
-Fewer than 30 coins, too few to say (age at the buy): 1 day old, 1 hour old, 1 minute old, 5 minutes old, 7 days old.
-
-Fewer than 30 coins, too few to say (money in the pool at the buy): $100 to $1,000, $5,000 to $20,000.
-
-Fewer than 30 coins, too few to say (trading at the start): 11 to 50 trades, over 200 trades.
-
-Fewer than 30 coins, too few to say (pool type): launch-site.
+Too few to say at every wait so far: 1 hour, 7 coins with an answer; 1 day, 7 coins with an answer; 7 days, 7 coins with an answer; 1 hour, 2 coins with an answer; 1 day, 2 coins with an answer; 7 days, 2 coins with an answer. 15 of 25 had under $100 in the pool at first sight.
 
 ## Base, Uniswap
 
@@ -198,9 +181,45 @@ Fewer than 30 coins, too few to say (trading at the start): over 200 trades.
 
 Fewer than 30 coins, too few to say (pool type): uniswap-v3.
 
-## Price-site new pools list
+## Solana coins that sold out their launch and got a real pool
 
-Not known yet: no pools in the store here.
+133 births, 110 random moments, born Dec 16 to Dec 25. 0 could not be read at all. Bias: None from dead coins: every coin that leaves the launch site is moved by one public address, and m-data draws from that list at random. But these are the few winners of the launch: most coins never get here. One site, about a week.
+
+| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| when first seen, 1 hour | 49 | 20% (11 to 34) | 27% (16 to 40) | 41% (27 to 55) | 12% (2 to 24) | 1 (14% (4 to 26)) | **$6.36** to $6.36 | $61 to $61 | $43 to $43 | $35 to $35 |
+| when first seen, 1 day | 49 | 8% (2 to 19) | 16% (6 to 29) | 55% (40 to 69) | 20% (10 to 34) | 1 (22% (11 to 35)) | **$3.66** to $3.66 | $26 to $27 | $19 to $19 | $11 to $11 |
+| when first seen, 7 days | 1 | too few to say | | | | | | | | |
+
+Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 55 of 133 at first sight.
+
+Other sizes (when first seen, 1 hour): $25 becomes $1.65 to $1.65 median, $16 to $16 mean; $100 becomes $6.36 to $6.36 median, $61 to $61 mean; $500 becomes $22 to $22 median, $254 to $255 mean. The $100 mean's 95% range: $31 to $104.
+
+| money in the pool at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| $5,000 to $20,000, 1 hour later | 40 | 18% (7 to 32) | 22% (11 to 38) | 50% (34 to 65) | 10% (0 to 23) | 0 (10% (0 to 23)) | **$4.39** to $4.39 | $62 to $62 | $39 to $39 | $34 to $34 |
+| $5,000 to $20,000, 1 day later | 40 | 5% (0 to 17) | 12% (3 to 26) | 65% (50 to 79) | 18% (8 to 32) | 0 (18% (8 to 32)) | **$3.59** to $3.63 | $19 to $20 | $10 to $11 | $4.92 to $5.52 |
+
+Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $100 to $1,000, $20,000 to $100,000, $5,000 to $20,000, over $100,000.
+
+| chain | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| solana, 1 hour later | 49 | 20% (11 to 34) | 27% (16 to 40) | 41% (27 to 55) | 12% (2 to 24) | 1 (14% (4 to 26)) | **$6.36** to $6.36 | $61 to $61 | $43 to $43 | $35 to $35 |
+| solana, 1 day later | 49 | 8% (2 to 19) | 16% (6 to 29) | 55% (40 to 69) | 20% (10 to 34) | 1 (22% (11 to 35)) | **$3.66** to $3.66 | $26 to $27 | $19 to $19 | $11 to $11 |
+
+Fewer than 30 coins, too few to say (chain): solana.
+
+## Solana launches, m-data's own separate draw
+
+315 births, 102 random moments, born Dec 26 to Dec 26. 0 could not be read at all. Bias: None from dead coins: random moments, one random launch each, drawn and read by m-data with separate code. Priced only when paid for in SOL or a dollar coin.
+
+Too few to say at every wait so far: 1 hour, 5 coins with an answer; 1 day, 0 coins with an answer; 7 days, 0 coins with an answer. 254 of 315 had under $100 in the pool at first sight.
+
+## Price site's new pools list, all chains
+
+85 births, 2 random moments, born May 16 to Dec 26. 0 could not be read at all. Bias: A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. It began tonight: 1 day and 7 days are not known yet.
+
+Too few to say at every wait so far: 1 hour, 0 coins with an answer; 1 day, 0 coins with an answer; 7 days, 0 coins with an answer. 23 of 85 had under $100 in the pool at first sight.
 
 ## Second opinion
 
@@ -217,6 +236,11 @@ Doing nothing: $100. Bitcoin, exchange fees in: 1 hour $99 on average (69 moment
 Buying new coins blind has honest money in it only if, at $100, the mean without the best 5% AND the median are above $100 at some horizon, in both the older and the newer half of the moments.
 
 0 of 12 judged buy-and-wait pairs pass.
+
+## What others published (their counts, not ours)
+
+- Solidus Labs, The 2025 Rug Pull Report (May 2025). Counted: launch-site coins with at least five trades, made January 2024 to March 2025 (over 7 million). Says: only 97,000 still had over $1,000 in the pool (98.6% fell under it). Coins that moved to a full pool were counted apart.
+- Protos, from an outside analyst's Dune query (March 2026). Counted: launch-site traders in one month (number of wallets not given; not clear if unsold coins count). Says: 50.6% lost money, 45.6% made up to $500.
 
 ## Not known yet
 

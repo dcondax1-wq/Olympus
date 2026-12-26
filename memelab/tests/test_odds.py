@@ -144,8 +144,8 @@ class Store(unittest.TestCase):
                         g.write(json.dumps(snap(i, 1000)) + "\n")
                         if k < 35:
                             g.write(json.dumps(snap(i, 4700, found=k % 2 == 0, price=None if k % 2 else .5, liq=None if k % 2 else 8e3)) + "\n")
-                u = report.store_units()
-                c = report.cohort("store", u, {})
+                u = report.store_units("new_pools")
+                c = report.cohort("new_pools", u, {})
                 x = c["odds"][0]
                 self.assertEqual((x["n"], x["known"], x["states"]["unknown"]["k"], x["states"]["dead"]["k"]), (40, 35, 5, 17))
                 self.assertTrue(c["odds"][1]["too_few"])                 # nobody has waited a day yet: no number

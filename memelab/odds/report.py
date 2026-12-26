@@ -21,12 +21,16 @@ AFTER = {HOUR: "1 hour", DAY: "1 day", WEEK: "7 days"}
 LIQ = [(100, 1e3, "$100 to $1,000"), (1e3, 5e3, "$1,000 to $5,000"), (5e3, 2e4, "$5,000 to $20,000"), (2e4, 1e5, "$20,000 to $100,000"), (1e5, 1e18, "over $100,000")]
 EARLY = [(0, 11, "0 to 10 trades"), (11, 51, "11 to 50 trades"), (51, 201, "51 to 200 trades"), (201, 10 ** 9, "over 200 trades")]
 VOL = [(0, 1e3, "under $1,000 an hour"), (1e3, 1e4, "$1,000 to $10,000 an hour"), (1e4, 1e5, "$10,000 to $100,000 an hour"), (1e5, 1e18, "over $100,000 an hour")]
-NAMES = {"pump": "Solana, the big launch site", "base": "Base, Uniswap", "ethereum": "Ethereum, Uniswap", "store": "Price-site new pools list"}
+NAMES = {"pump": "Solana, the big launch site", "base": "Base, Uniswap", "ethereum": "Ethereum, Uniswap", "new_pools": "Price site's new pools list, all chains", "graduated": "Solana coins that sold out their launch and got a real pool",
+         "launch_chain": "Solana launches, m-data's own separate draw"}
+LISTS = ("graduated", "launch_chain", "new_pools")
 BIAS = {
     "pump": "None from dead coins: the list is the launch site's own birth record. It covers one site only (the biggest), and only coins paid for in SOL are priced.",
     "base": "None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Base and coins paid for in a coin we cannot price. Money in v4 pools is an estimate.",
     "ethereum": "None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Ethereum. Money in v4 pools is an estimate.",
-    "store": "A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. Hours old, so 1 day and 7 days are not known yet.",
+    "graduated": "None from dead coins: every coin that leaves the launch site is moved by one public address, and m-data draws from that list at random. But these are the few winners of the launch: most coins never get here. One site, about a week.",
+    "launch_chain": "None from dead coins: random moments, one random launch each, drawn and read by m-data with separate code. Priced only when paid for in SOL or a dollar coin.",
+    "new_pools": "A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. It began tonight: 1 day and 7 days are not known yet.",
 }
 
 
@@ -49,7 +53,7 @@ def store_units(how="new_pools"):
         k = next((i for i, s in enumerate(looks) if s["found"] and s["price"]), None)
         looks = looks[k:] if k is not None else looks
         age = looks[0]["t"] - p["created"] if looks and p["created"] else None
-        out.append({"id": p["id"], "chain": p["chain"], "kind": p["dex"], "cohort": "store", "moment": p["first_seen"] // 600, "early": None, "vol": looks[0]["vol_h1"] if looks else None,
+        out.append({"id": p["id"], "chain": p["chain"], "kind": p["dex"], "cohort": how, "moment": p["first_seen"] // 600, "early": None, "vol": looks[0]["vol_h1"] if looks else None,
                     "looks": looks, "ages": [], "full": True, "born": p["created"], "age": age})
     return out
 
@@ -85,12 +89,12 @@ def halves(units):
 
 
 def cohort(name, units, plan, lost=0):
-    buys = [60, 300] if name != "store" else [None]
+    buys = [None] if name in LISTS else [60, 300]
     c = {"id": name, "name": NAMES[name], "births": len(units) + lost, "not_read": lost, "moments": len({u["moment"] for u in units}), "bias": BIAS[name], "chains": sorted({u["chain"] for u in units})}
     if units:
         c["first"], c["last"] = min(u["born"] or 9e9 for u in units), max(u["born"] or 0 for u in units)
     c["odds"] = [cell(units, b, h) for b in buys for h in AFTER]
-    if name == "store":
+    if name in LISTS:
         c["by_chain"] = [cell([u for u in units if u["chain"] == ch], None, h, ch) for ch in c["chains"] for h in AFTER]
         c["by_liquidity"] = [cell([u for u in units if band(liq_at(u, None) if u["looks"] else None, LIQ) == lab], None, h, lab) for _, _, lab in LIQ for h in AFTER]
         c["by_volume"] = [cell([u for u in units if band(u["vol"], VOL) == lab], None, h, lab) for _, _, lab in VOL for h in AFTER]
@@ -204,12 +208,16 @@ def md(o):
     for c in o["cohorts"]:
         L += ["## " + c["name"], ""]
         if not c["births"]:
-            L += ["Not known yet: no pools in the store here.", ""]
+            L += ["Not known yet: no such pools in the shared store here.", ""]
             continue
         L += ["%d births, %d random moments, born %s to %s. %d could not be read at all. Bias: %s" % (c["births"], c["moments"], day(c["first"]), day(c["last"]), c["not_read"], c["bias"]), ""]
         if c.get("alive"):
             L += ["Still $100 or more in the pool: " + ", ".join("%s: %s" % (nice(a["age_s"]), pc(a["alive"])) for a in c["alive"]) + ". Of all births, dead ones in.", ""]
         L += [HEAD % "bought, then waited"]
+        if not any(x.get("money") for x in c["odds"]):
+            L = L[:-1] + ["Too few to say at every wait so far: " + "; ".join("%s, %d coins with an answer" % (AFTER[x["after_s"]], x["known"]) for x in c["odds"]) + ". %d of %d had under $100 in the pool at first sight." % (
+                c["odds"][0]["not_buyable"], c["odds"][0]["seen"]), ""]
+            continue
         L += [line(x, ("%s, %s" % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]))) for x in c["odds"]]
         L += ["", "Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): " + ", ".join("%d of %d at %s" % (x["not_buyable"], x["seen"], AGES.get(x["buy_age_s"], "first sight"))
               for x in c["odds"] if x["after_s"] == HOUR) + ".", ""]
@@ -243,7 +251,7 @@ def md(o):
     L += ["## The plain choices, same days", ""]
     L += ["Doing nothing: $100. Bitcoin, exchange fees in: " + (", ".join("%s %s on average (%d moments)" % (AFTER[int(h)], usd(v["mean"]), v["n_moments"]) for h, v in o["bitcoin"].items()) if o["bitcoin"] else
           "not fetched yet") + ".", "", "## The pass mark, written first", "", o["pass_mark"], "",
-          "%d of %d judged buy-and-wait pairs pass." % (sum(x["pass"] for x in o["passes"]), sum(x["judged"] for x in o["passes"])), "", "## Not known yet", ""]
+          "%d of %d judged buy-and-wait pairs pass." % (sum(x["pass"] for x in o["passes"]), sum(x["judged"] for x in o["passes"])), "", "## What others published (their counts, not ours)", "", *("- %s (%s). Counted: %s. Says: %s" % (x["who"], x["published"], x["counted"], x["says"]) for x in o["by_others"]), "", "## Not known yet", ""]
     L += ["- " + x for x in o["not_known"]] + ["", "## How it was done", ""] + ["- " + x for x in o["method"]] + [""]
     return "\n".join(L)
 
@@ -271,8 +279,9 @@ def build(plan):
         u, lost = chain_units(name, plan)
         allu += u
         made.append(cohort(name, u, plan, lost) if u else {"id": name, "name": NAMES[name], "births": 0, "odds": [], "bias": BIAS[name]})
-    s = store_units()
-    made.append(cohort("store", s, plan) if s else {"id": "store", "name": NAMES["store"], "births": 0, "odds": [], "bias": BIAS["store"]})
+    for how in LISTS:
+        s = store_units(how)
+        made.append(cohort(how, s, plan) if s else {"id": how, "name": NAMES[how], "births": 0, "odds": [], "bias": BIAS[how]})
     return made, allu
 
 
@@ -283,7 +292,7 @@ def main(argv):
     if "--prices" in argv:
         get_prices(units)
     o = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "kind": "recorded prices, simulated money", "paper_only": True, "answer": answer(made), "cohorts": made, "bitcoin": plain(units),
-         "pass_mark": plan["pass_mark"], "passes": passes(made), "second_opinion": second_opinion(), "not_known": NOT_KNOWN, "method": METHOD, "plan": {k: plan[k] for k in ("written", "changed_before_the_run", "how_coins_are_chosen", "states", "range")}}
+         "pass_mark": plan["pass_mark"], "passes": passes(made), "second_opinion": second_opinion(), "by_others": OTHERS, "not_known": NOT_KNOWN, "method": METHOD, "plan": {k: plan[k] for k in ("written", "changed_before_the_run", "how_coins_are_chosen", "states", "range")}}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "odds.json"), "w", encoding="utf-8") as f:
         json.dump(tidy(o), f, separators=(",", ":"))
@@ -293,6 +302,12 @@ def main(argv):
     return o
 
 
+OTHERS = [
+    {"who": "Solidus Labs, The 2025 Rug Pull Report", "published": "May 2025", "counted": "launch-site coins with at least five trades, made January 2024 to March 2025 (over 7 million)",
+     "says": "only 97,000 still had over $1,000 in the pool (98.6% fell under it). Coins that moved to a full pool were counted apart.", "url": "https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance"},
+    {"who": "Protos, from an outside analyst's Dune query", "published": "March 2026", "counted": "launch-site traders in one month (number of wallets not given; not clear if unsold coins count)",
+     "says": "50.6% lost money, 45.6% made up to $500.", "url": "https://protos.com/over-50-of-pump-fun-token-traders-lost-money-this-month-report"},
+]
 NOT_KNOWN = [
     "BNB chain: the free nodes only answer for the last hour or two, so 1 day and 7 day odds cannot be read back. They will come from the nightly looks at pools we saw being born.",
     "Whether a coin could really be sold: some contracts block or tax selling, and a price cannot show it. Where that happened, the true result is worse than here.",

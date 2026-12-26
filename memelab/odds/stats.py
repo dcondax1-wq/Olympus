@@ -80,6 +80,9 @@ def one(unit, buy, after):
     return r
 
 
+STEPS = ((0, .01, "nothing"), (.01, .1, "under a tenth"), (.1, .5, "a tenth to half"), (.5, 1, "half to nearly all"), (1, 2, "a gain, under double"), (2, 10, "2 to 10 times"), (10, 1e18, "over 10 times"))
+
+
 def _sums(known, all_n, usd, back):
     v = [back(r) for r in known]
     s = sorted(v)
@@ -88,7 +91,8 @@ def _sums(known, all_n, usd, back):
     for r, x in zip(known, v):
         by.setdefault(r["moment"], []).append(x)
     lo, hi = redraw(by.values(), mean)
-    return {"mean": mean(v), "mean_lo": lo, "mean_hi": hi, "median": median(v), "mean_without_best": mean(s[:-1]), "mean_without_best_5pct": mean(s[:-cut]), "best": s[-1],
+    steps = [{"what": w, "k": sum(a * usd <= x < b * usd for x in v)} for a, b, w in STEPS]
+    return {"steps": steps, "mean": mean(v), "mean_lo": lo, "mean_hi": hi, "median": median(v), "mean_without_best": mean(s[:-1]), "mean_without_best_5pct": mean(s[:-cut]), "best": s[-1],
             "got_more_back": sum(x > usd for x in v), "lost_half_or_more": sum(x <= usd / 2 for x in v), "p10": quantile(v, .1), "p25": quantile(v, .25), "p75": quantile(v, .75), "p90": quantile(v, .9),
             "mean_if_unknown_is_zero": sum(v) / all_n, "median_if_unknown_is_zero": median(v + [0.0] * (all_n - len(v)))}
 
