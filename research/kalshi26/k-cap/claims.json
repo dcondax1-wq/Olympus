@@ -99,7 +99,7 @@
   "name": "Sets that must add up",
   "lane": "k-struct",
   "verdict": "watch",
-  "n": null,
+  "n": 0,
   "days": null,
   "winRate": null,
   "price": null,

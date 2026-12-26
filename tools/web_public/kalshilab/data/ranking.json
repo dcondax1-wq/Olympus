@@ -38,35 +38,227 @@
   },
   {
    "id": "econ_nowcast",
-   "name": "Economic releases against the nowcast",
+   "name": "US releases: against the middle line, three days before",
    "lane": "k-econ",
-   "verdict": "dead",
-   "n": 351,
-   "days": 65,
-   "winRate": null,
-   "price": 0.5,
-   "cents": -1.6,
-   "lo": -9.2,
-   "hi": 6.1,
-   "week": 3,
-   "room": 100,
+   "verdict": "watch",
+   "n": 183,
+   "days": 121,
+   "winRate": 0.628,
+   "price": 0.539,
+   "cents": 7.5,
+   "lo": 0.3,
+   "hi": 14.4,
+   "week": 0.6,
+   "room": null,
    "streak": null,
-   "why": "The public nowcast could know more than the price.",
-   "kill": "Killed: the price beat the nowcast on every ladder.",
-   "check": "preliminary",
+   "why": "Buyers may pay too much for \"above\" before a release.",
+   "kill": "Not above zero after 100 more releases.",
+   "check": "Best of 40 rules. +13.5% per $1 (+0.5% to +26.0%), less than luck reaches over 40 tries. Nothing proven.",
    "perWeek": {
     "100": {
-     "mid": -0.05,
-     "low": -0.28,
-     "contracts": 1
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
     },
     "1000": {
-     "mid": -0.48,
-     "low": -2.76,
-     "contracts": 10
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
     }
    },
    "rank": 2
+  },
+  {
+   "id": "ladder",
+   "name": "Sets that must add up",
+   "lane": "k-struct",
+   "verdict": "watch",
+   "n": 0,
+   "days": null,
+   "winRate": null,
+   "price": null,
+   "cents": null,
+   "lo": null,
+   "hi": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "why": "Each leg is quoted alone, so a full set can briefly cost less than it must pay.",
+   "kill": "Nothing worth $1 after months of looks.",
+   "check": "One look at 12,164 events: 1 real gap on Kalshi, 5 cents on $42, gone at the next look. Gaps against Polymarket are real, but the bigger ones lock the money one to two years at about 0.5 to 2.4% a year.",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 3
+  },
+  {
+   "id": "late_public_number",
+   "name": "The answer is already half public",
+   "lane": "k-red",
+   "verdict": "watch",
+   "n": 275,
+   "days": null,
+   "winRate": null,
+   "price": null,
+   "cents": null,
+   "lo": null,
+   "hi": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "why": "Small traders are slow to finish the sum.",
+   "kill": "Not above zero on new markets.",
+   "check": "All 275 old bets together: about +1% per $1 (-1.5% to +3.5%). The +4.4% was the newer half only.",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 4
+  },
+  {
+   "id": "k_index_moves",
+   "name": "S&P hourly markets, a minute after a quick futures move",
+   "lane": "k-index",
+   "verdict": "dead",
+   "n": 43,
+   "days": 5,
+   "winRate": null,
+   "price": null,
+   "cents": -16.5,
+   "lo": null,
+   "hi": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "why": "Quotes may follow a quick futures move a minute late.",
+   "kill": "Killed: +8.3c when picked, -16.5c on 43 new bets.",
+   "check": "Best of 172 rules. Frozen, then read on 70 new settle hours: lost 16.5c a contract (few days, but the rule was fixed first).",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 5
+  },
+  {
+   "id": "k_weather_calm",
+   "name": "Calm-day favourite (temperature)",
+   "lane": "k-weather",
+   "verdict": "dead",
+   "n": 175,
+   "days": 45,
+   "winRate": 0.623,
+   "price": 0.609,
+   "cents": -0.2,
+   "lo": -6.5,
+   "hi": 6.4,
+   "week": 27,
+   "room": null,
+   "streak": null,
+   "why": "When all forecast runs agree the favourite could be too cheap.",
+   "kill": "Killed: +6.5c on 305 old bets, nothing on 175 new ones.",
+   "check": "Scored again with separate code on days nobody had read: -0.3% per $1 (-10.5% to +10.2%).",
+   "perWeek": {
+    "100": {
+     "mid": -0.0,
+     "low": -0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": -0.0,
+     "low": -0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 6
+  },
+  {
+   "id": "short_crypto",
+   "name": "Bitcoin and ether, minutes to a day",
+   "lane": "k-crypto",
+   "verdict": "dead",
+   "n": 152,
+   "days": null,
+   "winRate": null,
+   "price": null,
+   "cents": -1.3,
+   "lo": -5.6,
+   "hi": 2.2,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "why": "Volatility by the hour, or the average locked in during the last minute, could beat the price.",
+   "kill": "Killed: 68 settings tried, none holds after fees.",
+   "check": "The last candidate made +2.2c on bitcoin and ether, then lost 1.3c a contract on three other coins. In the last minute the crowd is already right.",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 7
+  },
+  {
+   "id": "carry",
+   "name": "Near-certain contracts held for weeks",
+   "lane": "k-red",
+   "verdict": "dead",
+   "n": 49,
+   "days": null,
+   "winRate": null,
+   "price": null,
+   "cents": null,
+   "lo": null,
+   "hi": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "why": "Waiting money could be paid a little.",
+   "kill": "Killed: 2 of 49 new ones lost.",
+   "check": "98 of 98 had won before. On new markets 2 of 49 lost: -2.6% per $1 (-12.9% to +1.8%).",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 8
   }
  ]
 }
