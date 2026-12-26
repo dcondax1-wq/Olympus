@@ -232,17 +232,17 @@ V.evidence = () => {
   if (S.length) {
     const by = M.LEVELS.map((x, i) => S.filter(q => q.lv === i));
     o.push(h('section', 'ladder', M.LEVELS.map(([n, d], i) => h('div', 'rg' + (by[i].length ? ' has' : ''), h('b', '', i), h('div', '', h('h3', '', n), h('p', '', d)), h('strong', '', by[i].length ? by[i].length + (by[i].length === 1 ? ' idea' : ' ideas') : 'None'))).reverse()));
-    const fr = S.map(x => ({ name: String(x.name || x.id) + (num(first(x.numbers, 'olderHalf')) < 0 ? ' (newer half; the older half lost)' : ''), v: num(first(x.numbers, 'netPer$1')), lo: num(first(x.numbers, 'ciLow')), hi: num(first(x.numbers, 'ciHigh')) })).filter(r => r.v !== null && r.lo !== null && r.hi !== null).map(r => ({ ...r, v: r.v * 100, lo: r.lo * 100, hi: r.hi * 100 }));
+    const fr = S.map(x => ({ name: String(x.name || x.id) + (num(first(x.numbers, 'olderHalf')) < 0 ? ' (newer half only)' : ''), v: num(first(x.numbers, 'netPer$1')), lo: num(first(x.numbers, 'ciLow')), hi: num(first(x.numbers, 'ciHigh')) })).filter(r => r.v !== null && r.lo !== null && r.hi !== null).map(r => ({ ...r, v: r.v * 100, lo: r.lo * 100, hi: r.hi * 100 }));
     if (fr.length) o.push(wide(card('Did it make money in the tests?', 'Tested on past markets, after costs: profit per $1 bet. If the bar touches 0%, it could be luck.', C.forest(fr, { label: 'Tested profit per dollar with its 95% range' }), C.table(['Idea', 'Per $1', '95% range'], fr.map(r => [r.name, pct(r.v, 1, true), pct(r.lo, 0, true) + ' to ' + pct(r.hi, 0, true)])))));
     o.push(h('section', 'strats wide', S.map(strat)));
   } else o.push(wide(card('Strategies', null, empty('No strategies rated yet', 'Each idea gets a level from 0 to 5 here, with the test behind it.'))));
-  const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')); o.push(wide(card('Research summary', 'Written by the research side of this project.', box)));
+  const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')), at = o.findIndex(x => x.classList.contains('strats')); o.splice(at < 0 ? o.length : at, 0, wide(card('Research summary', 'Written by the research side of this project.', box)));
   summary().then(b => { box.replaceChildren(...(b && b.length ? sumNodes(b) : [empty('Not written yet', 'The answers to the ten questions show here after the first research run.')])); });
   return o;
 };
 function sumNodes(b) {
   const o = []; let ul = null, sec = null; const put = n => (sec || o).push(n);
-  const flush = () => { if (sec) { o.push(h('div', 's-q', sec)); sec = null; } };
+  const flush = () => { if (!sec) return; const q = sec[0]; o.push(/\?$/.test(q.textContent) ? h('details', 's-q qa', h('summary', '', q.textContent), ...sec.slice(1)) : h('div', 's-q', sec)); sec = null; };
   for (const x of b) { if (x.k !== 'li') ul = null;
     if (x.k === 'h') { if (x.n === 1) continue; flush(); sec = [h('h3', '', x.t)]; } else if (x.k === 'li') { if (!ul) put(ul = h('ul', 'plain')); ul.append(h('li', '', x.t)); }
     else if (x.k === 'table') put(h('div', 'tbw', h('table', 'tb', h('thead', '', h('tr', '', x.rows[0].map(c => h('th', '', c)))), h('tbody', '', x.rows.slice(1).map(r => h('tr', '', r.map(c => h('td', '', c)))))))); else put(h('p', '', x.t)); }
@@ -280,7 +280,7 @@ function openSheet(o) {
   const t = h('h2', '', o.title); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', ''); const why = txt(first(o.raw, 'reason', 'reasoning', 'why'));
   const say = { PAPER: 'Paper trade it', TRADE: 'Trade', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
   sheet.replaceChildren(h('div', 'sh', h('div', 's-top', h('div', '', t, h('p', '', [o.contract, o.side === '–' ? null : buy(o.side) + ' at ' + cents(o.price, 1)].filter(Boolean).join(', '))), x),
-    h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + (o.set ? ' per $1 after costs' : ' a contract after costs')), why ? h('p', '', why) : null),
+    h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + (o.set ? ' per $1 after costs' : ' a contract after costs')), why ? h('p', '', why.charAt(0).toUpperCase() + why.slice(1)) : null),
     C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How to do it' ? 'prose' : 'list'))), cp));
   if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0;
 }

@@ -240,7 +240,7 @@ export function md(src) {
     if (!l.trim()) { para = null; continue; }
     if ((m = /^(#{1,6})\s+(.*)/.exec(l))) { out.push({ k: 'h', n: m[1].length, t: clean(m[2]) }); para = null; }
     else if (/^\s*\|/.test(l)) { if (/^\s*\|[\s:|-]+\|?\s*$/.test(l)) continue; const c = l.trim().replace(/^\||\|$/g, '').split('|').map(clean); const last = out[out.length - 1]; if (last && last.k === 'table' && para === 'table') last.rows.push(c); else { out.push({ k: 'table', rows: [c] }); para = 'table'; } }
-    else if ((m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)/.exec(l))) { const q = /^\s*\d+[.)]\s+(.*\?)\W*$/.exec(l); out.push(q ? { k: 'h', n: 3, t: clean(m[1]) } : { k: 'li', t: clean(m[1]) }); para = q ? null : 'li'; }
+    else if ((m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)/.exec(l))) { const q = /^\s*\d+[.)]\s+([^?]*\?)(.*)$/.exec(l); if (q) { out.push({ k: 'h', n: 3, t: clean(q[1].replace(/\*\*/g, '')) }); const a = clean(q[2].replace(/^\s*\*\*/, '')); if (a) out.push({ k: 'p', t: a }); para = a ? 'p' : null; } else { out.push({ k: 'li', t: clean(m[1]) }); para = 'li'; } }
     else if (/^\s*(-{3,}|={3,}|\*{3,})\s*$/.test(l)) para = null;
     else { const last = out[out.length - 1]; if (last && (para === 'p' || para === 'li')) last.t += ' ' + clean(l); else { out.push({ k: 'p', t: clean(l) }); para = 'p'; } }
   }

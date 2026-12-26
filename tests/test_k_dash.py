@@ -68,6 +68,7 @@ const a = M.policy({ max_trade: .02, maxTrade: .02, min_cash: .5, min_net_edge: 
 out.limits_same_in_both_units = near(a.get('trade'), 2) && near(b.get('trade'), 2) && near(a.get('cash'), b.get('cash')) && JSON.stringify(a.rules) === JSON.stringify(b.rules) && a.provisional && b.provisional && !a.inPct && b.inPct;
 out.sim_chances_in_both_units = M.simScale({ policies: [{ dd: { 10: 1 }, ruin: .2 }] }) === 100 && M.simScale({ policies: [{ dd: { 10: 98 }, ruin: .2 }] }) === 1 && M.simScale({ units: 'chances in percent', policies: [{ dd: { 10: 98 } }] }) === 1;
 const st = M.opp({ side: 'SET', contract: 'every-NO: NO a, NO b', price: .9975, fair: .995, breakeven: 1, net: -.005, roi: -.005, payout: 4, riskPct: 2, fee: .0025, slip: 0 }, now); out.set_costs_its_payout = st.contract === 'NO a, NO b' && near(st.roi, -.5) && M.contracts(st, 1000) === 5 && M.contracts(st, 100) === 0;
+const qa = M.md('1. **Where is it?** The clock.\n2. **Why?** Because.'); out.md_questions = qa.map(x => x.k + ':' + x.t).join('|') === 'h:Where is it?|p:The clock.|h:Why?|p:Because.';
 out.facts = JSON.stringify(M.facts({ bets: 69, 'netPer$1': .24, ciLow: .04, ciHigh: .44 })) === JSON.stringify([['Bets', '69'], ['Profit per $1', '+24.0%%'], ['95%% range', '+4%% to +44%%']]);
 out.words = M.words('maxPerTradePct') === 'Max per trade' && M.words('no_edge_after_costs') === 'No edge after costs';
 console.log(JSON.stringify(out));

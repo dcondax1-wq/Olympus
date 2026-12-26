@@ -140,7 +140,7 @@ export function ruler(o) {
   let a = Math.min(...v), b = Math.max(...v); const p = Math.max(.02, (b - a) * .18); a = Math.max(0, a - p); b = Math.min(1, b + p);
   return box(132, (g, w) => {
     const X = x => 14 + (x - a) / (b - a) * (w - 28), y = 62;
-    for (const t of ticks(a, b, w > 460 ? 7 : 5)) g.append(s('line', { x1: X(t), x2: X(t), y1: y - 14, y2: y + 14, class: 'grid' }), s('text', { x: Math.max(18, Math.min(w - 18, X(t))), y: 124, class: 'ax', 'text-anchor': 'middle' }, cents(t, (b - a) < .06 ? 1 : 0)));
+    for (const t of ticks(a, b, w > 460 ? 7 : 5)) g.append(s('line', { x1: X(t), x2: X(t), y1: y - 14, y2: y + 14, class: 'grid' }), s('text', { x: Math.max(22, Math.min(w - 22, X(t))), y: 124, class: 'ax', 'text-anchor': 'middle' }, cents(t, (b - a) < .06 ? 1 : 0)));
     g.append(s('line', { x1: 0, x2: w, y1: y, y2: y, class: 'g-base' }));
     if (o.breakeven !== null && o.fair !== null) {
       const lo = o.lo ?? o.fair, hi = o.hi ?? o.fair, z = X(o.breakeven), seg = (u, q, c) => q - u > .5 && g.append(s('line', { x1: u, x2: q, y1: y, y2: y, class: 'r-band ' + c }));
