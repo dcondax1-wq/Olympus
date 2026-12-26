@@ -1,6 +1,6 @@
 # Kalshi Lab: executive summary (2026-12-26)
 
-**Bottom line: no proven edge yet, one good lead.** Tested on 17,052 settled markets nobody here had looked at, fees in, paper only.
+**Bottom line: no proven edge yet, one good lead.** Tested on 18,931 settled markets nobody here had looked at, fees in, paper only.
 
 1. **Where is the most promising potential edge?** The gold and silver clock: three 15-minute bets a weekday. Nothing else we tested is ahead.
 2. **What evidence supports it?** 69 settled windows after it was found: 65% won at 53c, +24% per $1 after fees (range +4% to +44%).
@@ -11,7 +11,7 @@
 7. **What is the most efficient next step?** Record every clock window on paper. If it truly wins 65%, about 155 bets (11 weeks) prove it.
 8. **What would make this system scalable?** Several proven edges that do not depend on each other. Today there is none proven; the clock alone takes only tens of dollars a bet.
 9. **Does adding more capital currently provide a meaningful advantage?** No. The limit is proof and thin books, not money.
-10. **What would you do differently if you were independently responsible?** Record order books from day one, test ideas only on markets that settle later, and drop weather now. 141 variants were counted tonight, 0 of the 95 price patterns survived.
+10. **What would you do differently if you were independently responsible?** Record order books from day one, test ideas only on markets that settle later, and drop weather now. 146 variants were counted tonight, 0 of the 100 price patterns survived.
 
 ## Tonight's surprises
 - The forecast strategy did not just fail, it lost 15% per $1: when the public forecast and the price disagree, the price is usually right.

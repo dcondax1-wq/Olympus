@@ -96,3 +96,9 @@ def test_research_files():
     for fam in (res["weather"], res["broad"]):
         for k in ("taker_cells", "maker_cells"):
             assert fam[k]["cells_counted"] == len(fam[k]["cells"])           # every variant is in the file
+
+
+if __name__ == "__main__":   # python -m tests.test_k_edge (run_area) must really run them: these are pytest functions
+    import sys
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))

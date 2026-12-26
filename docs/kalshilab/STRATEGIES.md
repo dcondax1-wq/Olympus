@@ -38,7 +38,7 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 2. Sets that must add up (`ladder`), level 2
 - **Idea:** Each range or step is quoted alone, so a full set can briefly cost less than it must pay.
 - **What to do:** Buy every leg of a set for less than its smallest payout, fees in.
-- **Evidence:** Temperature ranges: 28 moments in 55,267 event-hours, usually 0.4c a set. Steps (above X against above Y): 0 in 5,765 pair-hours. Hourly quotes, so size and speed are not proven.
+- **Evidence:** Temperature ranges: 28 moments in 55,267 event-hours, usually 0.4c a set. Steps (above X against above Y): 1 in 21,049 pair-hours. Hourly quotes, so size and speed are not proven.
 - **Data:** Kalshi's public order books. Free.
 - **Risk:** A leg does not fill; a corrected reading. **Capital:** The whole set is paid up front. **Scale:** Cents a day at the sizes seen.
 - **Competition:** Fast market makers check the same sums. **Difficulty:** low to build, low to prove. **Automation:** full.
@@ -68,7 +68,7 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 5. Resting orders instead of buying (`resting_orders`), level 1
 - **Idea:** Most series charge a resting order no fee, so waiting at the bid saves both the spread and the fee.
 - **What to do:** Post at the best bid and wait.
-- **Evidence:** Counting only orders the market traded through: weather -3.1% (-3.6% to -2.6%), n 19,454; all other kinds, 24 h before the end -5.0% (-8.6% to -1.2%), n 2,054. If every touch filled: +0.4% (-0.9% to +1.9%), n 3,705. The truth is in between: you are filled when you are wrong.
+- **Evidence:** Counting only orders the market traded through: weather -3.1% (-3.6% to -2.6%), n 19,454; all other kinds, 24 h before the end -5.5% (-8.1% to -2.7%), n 2,667. If every touch filled: -0.4% (-1.4% to +0.7%), n 4,896. The truth is in between: you are filled when you are wrong.
 - **Data:** Order book recordings, which we do not have yet.
 - **Risk:** Bad fills right before the price moves. **Capital:** Money is tied up in waiting orders. **Scale:** Limited by the queue.
 - **Competition:** Professional market makers. **Difficulty:** high to build, high to prove. **Automation:** full.
@@ -88,7 +88,7 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 7. Cheap longshots cost too much (`favorite_longshot`), level 1
 - **Idea:** People overpay for a small chance at a big win.
 - **What to do:** Sell the longshot, buy the favourite.
-- **Evidence:** 24 h before the end, all kinds: buying at 5 to 10c -50.0% (-97.2% to +7.0%), n 168; at 90 to 95c +0.7% (-6.6% to +6.6%), n 160. Published studies find the same tilt, larger in older data.
+- **Evidence:** 24 h before the end, all kinds: buying at 5 to 10c -21.4% (-64.2% to +28.4%), n 300; at 90 to 95c -0.6% (-6.7% to +4.2%), n 214. Published studies find the same tilt, larger in older data.
 - **Data:** Kalshi prices. Free.
 - **Risk:** A rare loss takes back many wins. **Capital:** Capital sits for a day or more to earn 1 to 5c. **Scale:** Large.
 - **Competition:** Everybody knows it. **Difficulty:** low to build, medium to prove. **Automation:** full.

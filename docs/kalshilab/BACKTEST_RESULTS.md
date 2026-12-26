@@ -1,12 +1,12 @@
-# Kalshi Lab: test results (2026-12-26T00:00Z)
+# Kalshi Lab: test results (2026-12-26T00:14Z)
 
 Written by `research/kalshilab/gen.py` from the result files beside it. Profit is per $1 paid, after the exact fee and the spread. Brackets = 95% range (whole days redrawn 4,000 times).
 
 ## In plain words
-- **17,052 settled markets** that no earlier study here had seen (closed Nov 11 - Dec 25 2026): 12,918 temperature, 4,134 of 2 other kinds.
-- **95 price / time / kind cells were counted. 0 beat the luck bar on the older part, 0 survived the newer part.** So no price pattern is worth buying.
-- Every variant counts: 95 price cells + 25 temperature rules + 15 checks on older data + 6 other-metal cells = **141 looks**.
-- Buying at random costs -4.3% (temperature) and -4.0% (the rest, 24 h before the end): that is the bill any idea must beat.
+- **18,931 settled markets** that no earlier study here had seen (closed Nov 11 - Dec 25 2026): 12,918 temperature, 6,013 of 10 other kinds.
+- **100 price / time / kind cells were counted. 0 beat the luck bar on the older part, 0 survived the newer part.** So no price pattern is worth buying.
+- Every variant counts: 100 price cells + 25 temperature rules + 15 checks on older data + 6 other-metal cells = **146 looks**.
+- Buying at random costs -4.3% (temperature) and -4.3% (the rest, 24 h before the end): that is the bill any idea must beat.
 - The one rule still ahead on days after it was found is the gold and silver clock, and it is small.
 
 ## 1. Gold and silver clock (rule frozen before; three bets a weekday)
@@ -97,37 +97,45 @@ So it roughly pays its own costs and no more. Resting the order looks 1 to 2 poi
 
 **Sets that must add up.** 28 moments (on 25 city-days) in 55,267 event-hours cost less than they must pay after fees: middle 0.40c, best 5.1c a set. Every leg traded that hour in 17 of them. One set at every moment = $0.30 in six weeks.
 
-**Steps (above X must cost at least above Y), other kinds.** 0 hits in 5,765 pair-hours.
+**Steps (above X must cost at least above Y), other kinds.** 1 hits in 21,049 pair-hours, 1 with both legs trading that hour, middle 0.63c.
 
 ## 3. All other kinds: is the price right?
-Markets: Sports 4,125, Crypto 9.
+Markets: Sports 4,125, Commodities 488, Economics 411, Financials 279, Entertainment 265, Climate and Weather 220, Mentions 120, Science and Technology 90, Crypto 9, Politics 6.
 
 | 24 h before the end, all kinds | Buy at the ask | Rest at the bid (filled only if traded through) |
 |---|---|---|
-| 1-5c | -68.4% (-106.8% to +26.4%), n 131 | no bets |
-| 5-10c | -50.0% (-97.2% to +7.0%), n 168 | no bets |
-| 10-25c | -20.9% (-38.8% to +0.4%), n 605 | -6.2% (-35.6% to +23.8%), n 256 |
-| 25-50c | +2.2% (-8.5% to +11.5%), n 1,281 | -1.3% (-15.5% to +13.3%), n 644 |
-| 50-75c | -8.9% (-14.4% to -3.0%), n 1,278 | -10.5% (-16.2% to -4.3%), n 690 |
-| 75-90c | +0.1% (-3.9% to +3.6%), n 646 | +0.9% (-5.0% to +6.7%), n 261 |
-| 90-95c | +0.7% (-6.6% to +6.6%), n 160 | no bets |
-| 95-99.5c | +0.1% (-3.9% to +2.8%), n 152 | +1.2% (-3.7% to +3.2%), n 60 |
-| all prices | -4.0% (-4.1% to -3.9%), n 4,421 | -5.0% (-8.6% to -1.2%), n 2,054 |
+| 1-5c | -95.0% (-106.9% to -74.7%), n 1,097 | -36.1% (-100.8% to +60.7%), n 114 |
+| 5-10c | -21.4% (-64.2% to +28.4%), n 300 | -12.3% (-88.1% to +85.1%), n 113 |
+| 10-25c | -13.7% (-31.1% to +8.3%), n 716 | -0.9% (-24.9% to +23.4%), n 344 |
+| 25-50c | +2.9% (-7.2% to +12.0%), n 1,371 | -1.8% (-15.2% to +11.7%), n 718 |
+| 50-75c | -9.3% (-14.5% to -3.6%), n 1,364 | -11.5% (-16.5% to -5.8%), n 770 |
+| 75-90c | -1.5% (-5.6% to +2.2%), n 752 | -3.5% (-10.2% to +2.5%), n 341 |
+| 90-95c | -0.6% (-6.7% to +4.2%), n 214 | -3.1% (-9.6% to +2.2%), n 103 |
+| 95-99.5c | -1.5% (-4.2% to +0.6%), n 370 | +0.4% (-3.3% to +2.9%), n 164 |
+| all prices | -4.3% (-4.5% to -4.2%), n 6,184 | -5.5% (-8.1% to -2.7%), n 2,667 |
 
 | Kind (all prices) | Buy at the ask, 24 h | Rest at the bid, 24 h | Buy at the ask, 6 h |
 |---|---|---|---|
-| Sports | -4.0% (-4.1% to -3.9%), n 4,415 | -5.0% (-8.7% to -1.2%), n 2,050 | -3.8% (-4.0% to -3.6%), n 7,223 |
+| Sports | -4.0% (-4.1% to -3.9%), n 4,415 | -5.7% (-9.3% to -1.9%), n 2,050 | -3.8% (-4.0% to -3.6%), n 7,223 |
+| Commodities | -4.8% (-5.5% to -4.1%), n 751 | -7.4% (-13.1% to -2.7%), n 425 | -5.2% (-5.5% to -4.8%), n 669 |
+| Economics | -6.8% (-8.4% to -5.6%), n 449 | -0.2% (-6.0% to +7.2%), n 108 | no bets |
+| Financials | no bets | no bets | -6.1% (-6.8% to -5.5%), n 218 |
+| Entertainment | -10.5% (-11.8% to -9.1%), n 228 | no bets | -17.0% (-21.2% to -14.0%), n 220 |
+| Climate and Weather | -14.8% (-22.0% to -11.0%), n 235 | no bets | no bets |
+| Mentions | no bets | no bets | no bets |
+| Science and Technology | no bets | no bets | no bets |
 | Crypto | no bets | no bets | no bets |
+| Politics | no bets | no bets | no bets |
 
-If every order that was only touched had filled, resting 24 h before the end would be +0.4% (-0.9% to +1.9%), n 3,705. Real fills lie between that and the strict column.
+If every order that was only touched had filled, resting 24 h before the end would be -0.4% (-1.4% to +0.7%), n 4,896. Real fills lie between that and the strict column.
 
 ## 4. Every family, every variant
 | Family | Cells defined | With enough bets | Luck bar (t) | Beat it | Positive in both parts | Survived |
 |---|---|---|---|---|---|---|
 | Temperature, buy at the ask | 63 | 36 | 2.99 | 0 | 1 | 0 |
 | Temperature, rest at the bid | 62 | 35 | 2.98 | 0 | 3 | 0 |
-| Other kinds, buy at the ask | 27 | 16 | 2.73 | 0 | 1 | 0 |
-| Other kinds, rest at the bid | 23 | 8 | 2.5 | 0 | 0 | 0 |
+| Other kinds, buy at the ask | 101 | 21 | 2.82 | 0 | 2 | 0 |
+| Other kinds, rest at the bid | 83 | 8 | 2.5 | 0 | 0 | 0 |
 
 The five best cells of each family on the older part, and what they did next:
 
@@ -147,17 +155,20 @@ The five best cells of each family on the older part, and what they did next:
 | taker, Sports, 24 h, 90-95c | +2.7% (-4.6% to +7.9%), n 102 | -2.9% (-15.4% to +8.5%), n 58 |
 | taker, Sports, 24 h, 95-99.5c | +1.0% (-3.8% to +3.0%), n 116 | -2.6% (-9.7% to +3.4%), n 36 |
 | taker, Sports, 6 h, 90-95c | +0.7% (-4.8% to +5.3%), n 196 | -8.0% (-16.7% to +0.4%), n 101 |
-| taker, Sports, 24 h, 25-50c | +0.4% (-14.9% to +14.6%), n 803 | +5.4% (-6.9% to +18.1%), n 477 |
-| maker, Sports, 6 h, 50-75c | -0.2% (-11.3% to +7.7%), n 340 | +3.1% (-24.1% to +23.4%), n 62 |
-| maker, Sports, 6 h, 75-90c | -0.4% (-10.1% to +10.7%), n 140 | -4.3% (-27.1% to +13.4%), n 30 |
-| maker, Sports, 6 h, 10-25c | -6.2% (-57.2% to +31.9%), n 144 | -39.4% (-100.0% to +77.8%), n 27 |
-| maker, Sports, 24 h, 10-25c | -11.8% (-51.4% to +23.7%), n 165 | +4.5% (-43.1% to +58.2%), n 90 |
-| maker, Sports, 6 h, 25-50c | -5.0% (-18.4% to +15.0%), n 362 | +26.2% (-1.8% to +48.3%), n 86 |
+| taker, Commodities, 24 h, 5-10c | +13.7% (-78.9% to +120.8%), n 66 | +77.0% (-79.2% to +402.0%), n 33 |
+| maker, Sports, 6 h, 75-90c | -0.5% (-10.2% to +10.6%), n 140 | -4.6% (-27.4% to +13.2%), n 30 |
+| maker, Sports, 6 h, 50-75c | -0.4% (-11.6% to +7.5%), n 340 | +2.6% (-24.6% to +22.8%), n 62 |
+| maker, Sports, 6 h, 10-25c | -6.6% (-57.8% to +31.4%), n 144 | -40.2% (-100.9% to +76.7%), n 27 |
+| maker, Sports, 6 h, 25-50c | -5.4% (-18.8% to +14.3%), n 362 | +25.4% (-2.6% to +47.5%), n 86 |
+| maker, Sports, 24 h, 10-25c | -13.3% (-52.8% to +22.3%), n 165 | +3.1% (-44.5% to +56.8%), n 90 |
+
+**The one cell to keep watching: overnight-low ranges already at 95 to 99.5c in the morning.** 205 of 205 won, about 2c each. If the price were exactly fair, a clean run that long still happens 2% of the time, and we looked at 100 cells. One loss costs about 50 wins. Not proof; watch-only.
 
 Every cell is in `research/kalshilab/results.json`.
 
 ## 5. What these numbers cannot tell
 - Quotes are the last ones of each hour, not fills. Real orders in thin books do worse.
+- Thin or missing kinds: crypto, politics, mentions and science have too few usable bets to judge; elections and companies gave no usable market; two requests failed for good.
 - Six weeks of one winter. The other kinds are a sample of the busiest series, not all of Kalshi.
 - A 95-99c bucket that never lost has a range that is too narrow: it has not met its first loss.
 - Decision times use the scheduled end, known in advance. Markets already closed by then are left out, as they would be live.

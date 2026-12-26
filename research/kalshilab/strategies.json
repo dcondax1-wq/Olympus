@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T00:00Z",
+ "at": "2026-12-26T00:14Z",
  "source": "research/kalshilab (settled Kalshi markets, public data)",
  "strategies": [
   {
@@ -39,7 +39,7 @@
    "level": 2,
    "hypothesis": "Each range or step is quoted alone, so a full set can briefly cost less than it must pay.",
    "edge": "Buy every leg of a set for less than its smallest payout, fees in.",
-   "evidence": "Temperature ranges: 28 moments in 55,267 event-hours, usually 0.4c a set. Steps (above X against above Y): 0 in 5,765 pair-hours. Hourly quotes, so size and speed are not proven.",
+   "evidence": "Temperature ranges: 28 moments in 55,267 event-hours, usually 0.4c a set. Steps (above X against above Y): 1 in 21,049 pair-hours. Hourly quotes, so size and speed are not proven.",
    "data": "Kalshi's public order books. Free.",
    "risk": "A leg does not fill; a corrected reading.",
    "capital": "The whole set is paid up front.",
@@ -121,7 +121,7 @@
    "level": 1,
    "hypothesis": "Most series charge a resting order no fee, so waiting at the bid saves both the spread and the fee.",
    "edge": "Post at the best bid and wait.",
-   "evidence": "Counting only orders the market traded through: weather -3.1% (-3.6% to -2.6%), n 19,454; all other kinds, 24 h before the end -5.0% (-8.6% to -1.2%), n 2,054. If every touch filled: +0.4% (-0.9% to +1.9%), n 3,705. The truth is in between: you are filled when you are wrong.",
+   "evidence": "Counting only orders the market traded through: weather -3.1% (-3.6% to -2.6%), n 19,454; all other kinds, 24 h before the end -5.5% (-8.1% to -2.7%), n 2,667. If every touch filled: -0.4% (-1.4% to +0.7%), n 4,896. The truth is in between: you are filled when you are wrong.",
    "data": "Order book recordings, which we do not have yet.",
    "risk": "Bad fills right before the price moves.",
    "capital": "Money is tied up in waiting orders.",
@@ -180,7 +180,7 @@
    "level": 1,
    "hypothesis": "People overpay for a small chance at a big win.",
    "edge": "Sell the longshot, buy the favourite.",
-   "evidence": "24 h before the end, all kinds: buying at 5 to 10c -50.0% (-97.2% to +7.0%), n 168; at 90 to 95c +0.7% (-6.6% to +6.6%), n 160. Published studies find the same tilt, larger in older data.",
+   "evidence": "24 h before the end, all kinds: buying at 5 to 10c -21.4% (-64.2% to +28.4%), n 300; at 90 to 95c -0.6% (-6.7% to +4.2%), n 214. Published studies find the same tilt, larger in older data.",
    "data": "Kalshi prices. Free.",
    "risk": "A rare loss takes back many wins.",
    "capital": "Capital sits for a day or more to earn 1 to 5c.",
@@ -189,13 +189,13 @@
    "fails": "The tilt is smaller than the spread and the fee.",
    "verdict": "A reason never to buy longshots, not a way to earn.",
    "numbers": {
-    "bets": 160,
-    "days": 25,
-    "winRate": 0.9313,
-    "avgPrice": 0.9196,
-    "netPer$1": 0.0071,
-    "ciLow": -0.0657,
-    "ciHigh": 0.0662
+    "bets": 214,
+    "days": 39,
+    "winRate": 0.9206,
+    "avgPrice": 0.9206,
+    "netPer$1": -0.0056,
+    "ciLow": -0.0667,
+    "ciHigh": 0.042
    },
    "complexity": "Low",
    "automation": "Full",

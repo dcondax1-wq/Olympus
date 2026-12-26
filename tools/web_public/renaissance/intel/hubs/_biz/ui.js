@@ -43,7 +43,7 @@ export function first({ title, line, steps, see, actions, art }) {
 }
 /* ------------------------------------------------------------------ outlines for the first steps */
 export const ART = {
-  bars: () => s('svg', { viewBox: '0 0 320 110' }, [30, 46, 38, 62, 56, 78, 70, 92].map((v, i) => s('rect', { x: 8 + i * 39, y: 104 - v, width: 24, height: v, rx: 4, class: 'gh', style: `--i:${i}` })), s('path', { d: 'M0 105H320', class: 'ax' })),
+  bars: () => s('svg', { viewBox: '0 0 320 110' }, Array(8).fill(58).map((v, i) => s('rect', { x: 8 + i * 39, y: 104 - v, width: 24, height: v, rx: 4, class: 'go', style: `--i:${i}` })), s('path', { d: 'M0 105H320', class: 'ax' })),
   fan: () => s('svg', { viewBox: '0 0 320 110' }, s('path', { d: 'M4 84C90 80 200 60 316 8L316 92C200 90 90 88 4 84Z', class: 'gf' }), s('path', { d: 'M4 84C90 80 200 72 316 50', class: 'gl' })),
   dots: () => s('svg', { viewBox: '0 0 320 110' }, Array.from({ length: 84 }, (_, i) => s('circle', { cx: 12 + Math.floor(i / 7) * 27, cy: 10 + (i % 7) * 15, r: 4.5, class: (i * 7) % 5 > 1 ? 'gh' : 'go', style: `--i:${i / 9}` }))),
   lanes: () => s('svg', { viewBox: '0 0 320 110' }, [[6, 250], [60, 254], [120, 110], [170, 146]].map(([x, w], i) => s('rect', { x, y: 10 + i * 25, width: w, height: 12, rx: 6, class: 'gh', style: `--i:${i}` }))),
