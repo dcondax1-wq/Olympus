@@ -3,7 +3,7 @@ import gzip, json, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 from common import *
 import kx
-LO = calendar.timegm((2026, 11, 14, 0, 0, 0)); H = 3600
+LO = calendar.timegm((2026, 11, 5, 0, 0, 0)); H = 3600
 M = [json.loads(l) for l in gzip.open(f"{OUT}/live.jsonl.gz", "rt")]
 M = [m for m in M if m["ct"] >= LO and m["vol"] > 0 and "qualify" not in m["word"].lower()]
 units = []
@@ -13,7 +13,7 @@ for m in M:
         a, b = t // H * H - H, t // H * H + 3 * H
         if seg and a - seg[-1][1] < 6 * H: seg[-1][1] = max(b, seg[-1][1])
         else: seg.append([a, b])
-    units += [(a, b, m["t"]) for a, b in seg if a > LO - 5 * 86400]        # the live store reaches back to about Nov 6
+    units += [(a, b, m["t"]) for a, b in seg if a > LO - 40 * 86400]
 units.sort(); req = []; i = 0
 while i < len(units):
     lo, hi, j = units[i][0], units[i][1], i; seen = set()

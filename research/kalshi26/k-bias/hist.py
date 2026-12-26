@@ -7,7 +7,7 @@ import kx
 H = 3600; HI = calendar.timegm((2026, 11, 5, 0, 0, 0))
 S = kx.get("series", include_volume="true")["series"]
 SAY = "other" not in sys.argv; TAG = "" if SAY else "2"
-TAKE = {"Mentions": 34} if SAY else {"Politics": 9, "Entertainment": 12, "Science and Technology": 5, "Companies": 3}
+TAKE = {"Mentions": 18} if SAY else {"Politics": 5, "Entertainment": 7, "Science and Technology": 3}
 by = lambda c: [s["ticker"] for s in sorted((s for s in S if s["category"] == c), key=lambda s: -(f(s.get("volume_fp")) or 0))]
 cat = {t: c for c, n in TAKE.items() for t in by(c)[:n]}; ser = list(cat)
 def listing(tk):
