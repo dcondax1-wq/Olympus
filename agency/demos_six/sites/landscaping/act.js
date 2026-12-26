@@ -18,7 +18,7 @@ if (plot) {
   // where each picture is at its fullest
   const KEYS = [['winter', .4], ['spring', 3.6], ['summer', 6.4], ['autumn', 9.8], ['winter', 12.4]], SKY = { light: { winter: [221, 230, 240], spring: [245, 222, 230], summer: [214, 233, 206], autumn: [247, 219, 200] }, dark: { winter: [22, 32, 46], spring: [46, 27, 38], summer: [16, 40, 26], autumn: [52, 28, 18] } };
   const im = {}; for (const k of ['spring', 'summer', 'autumn', 'winter']) { const i = im[k] = new Image(); i.alt = ''; i.dataset.k = k; plot.prepend(i); }
-  im.spring.fetchPriority = 'high'; im.spring.src = 'spring.webp'; addEventListener('load', () => { for (const k in im) if (!im[k].src) im[k].src = k + '.webp'; });
+  im.spring.fetchPriority = 'high'; im.spring.src = 'spring.webp'; const more = () => { for (const k in im) if (!im[k].src) im[k].src = k + '.webp'; }; document.readyState === 'complete' ? more() : addEventListener('load', more);
   const range = $('#m'), letters = $('.letters'), cv = $('canvas', plot), c = cv.getContext('2d');
   MONTHS.forEach((m) => letters.append(Object.assign(document.createElement('span'), { textContent: m[0] })));
   let shown = -1, now = 3.5, to = 3.5, id = 0, mood = { a: 'spring', b: 'spring', t: 0 };
@@ -27,7 +27,7 @@ if (plot) {
     const [a, x] = KEYS[i], [b, y] = KEYS[i + 1], raw = clamp((m - x) / (y - x), 0, 1), t = clamp((raw - .22) / .56, 0, 1), s = t * t * (3 - 2 * t); mood = { a, b, t: s };
     for (const k in im) { im[k].style.opacity = k === a ? clamp((1 - s) / .3, 0, 1) : k === b ? s : 0; im[k].style.zIndex = k === b ? 2 : 1; }
     const S = SKY[root.dataset.theme]; root.style.setProperty('--sky', `rgb(${S[a].map((v, j) => Math.round(lerp(v, S[b][j], s)))})`);
-    const mi = Math.min(11, Math.floor(now)); if (mi !== shown) { shown = mi; $('.mon').textContent = MONTHS[mi]; range.setAttribute('aria-valuetext', MONTHS[mi]); $$('span', letters).forEach((e, j) => e.classList.toggle('on', j === mi)); const [h, see, jobs] = YEAR[mi]; $('.now h2').textContent = h; $('.see').textContent = see; $('.now .jobs').innerHTML = jobs.map((j) => `<li>${j}</li>`).join(''); }
+    const mi = Math.min(11, Math.floor(now)); if (mi !== shown) { shown = mi; $('.mon').textContent = MONTHS[mi]; range.setAttribute('aria-valuetext', MONTHS[mi]); $$('span', letters).forEach((e, j) => e.classList.toggle('on', j === mi)); const [h, see, jobs] = YEAR[mi]; $('.monthly h2').textContent = h; $('.see').textContent = see; $('.monthly .jobs').innerHTML = jobs.map((j) => `<li>${j}</li>`).join(''); }
   };
   const run = () => { id = 0; const g = to - now; now = calm.matches || Math.abs(g) < .01 ? to : now + g * .2; paint(); if (now !== to) id = requestAnimationFrame(run); };
   range.addEventListener('input', () => { to = +range.value; if (!id) id = requestAnimationFrame(run); });
@@ -38,9 +38,9 @@ if (plot) {
   const KIND = { spring: ['#ee9fba', '#f6c6d6'], autumn: ['#cf4a20', '#e2702f'], winter: ['#ffffff', '#f2f7ff'] }, P = [], trees = [[.24, .22, .17], [.60, .14, .13]]; let debt = 0;
   if (!calm.matches) loop(plot, (dt) => {
     const near = mood.t > .5 ? mood.b : mood.a, power = Math.abs(mood.t - .5) * 2, k = KIND[near];
-    if (k) { debt += dt * (near === 'winter' ? 26 : 5) * power; while (debt > 1) { debt--; const s = near === 'winter', q = trees[Math.random() < .6 ? 0 : 1]; P.push({ s, x: s ? (.05 + Math.random() * .9) * W : (q[0] + (Math.random() - .5) * 2 * q[2]) * W, y: s ? 0 : (q[1] + Math.random() * .16) * H, g: s ? 0 : 0, r: s ? 1.2 + Math.random() * 2 : W * .0056 * (.8 + Math.random() * .5), w: Math.random() * 7, v: s ? H * (.12 + Math.random() * .08) : H * (.07 + Math.random() * .04), c: k[Math.random() * 2 | 0], a: 0, end: s ? 0 : 0 }); } }
+    if (k) { debt += dt * (near === 'winter' ? 26 : 5) * power; while (debt > 1) { debt--; const s = near === 'winter', q = trees[Math.random() < .6 ? 0 : 1]; P.push({ n: near, s, x: s ? (.05 + Math.random() * .9) * W : (q[0] + (Math.random() - .5) * 2 * q[2]) * W, y: s ? 0 : (q[1] + Math.random() * .16) * H, g: s ? 0 : 0, r: s ? 1.2 + Math.random() * 2 : W * .0056 * (.8 + Math.random() * .5), w: Math.random() * 7, v: s ? H * (.12 + Math.random() * .08) : H * (.07 + Math.random() * .04), c: k[Math.random() * 2 | 0], a: 0, end: s ? 0 : 0 }); } }
     c.clearRect(0, 0, W, H);
-    for (let i = P.length; i--;) { const p = P[i]; p.a += dt; p.y += p.v * dt; p.x += Math.sin(p.a * 1.7 + p.w) * W * .022 * dt + W * .008 * dt; if (!p.f) p.f = p.s ? H * (.62 + Math.random() * .3) - Math.abs(p.x / W - .42) * H * .5 : p.y + H * (.34 + Math.random() * .16); if (p.y > p.f) { P.splice(i, 1); continue; } c.globalAlpha = Math.min(1, p.a * 3, (p.f - p.y) / (H * .04)); c.fillStyle = p.c; c.beginPath(); if (p.s) c.arc(p.x, p.y, p.r, 0, 7); else c.ellipse(p.x, p.y, p.r, p.r * (.25 + .75 * Math.abs(Math.sin(p.a * 2.6 + p.w))) * .7, p.a * 1.4 + p.w, 0, 7); c.fill(); }
+    for (let i = P.length; i--;) { const p = P[i]; p.a += dt; p.y += p.v * dt; p.x += Math.sin(p.a * 1.7 + p.w) * W * .022 * dt + W * .008 * dt; if (!p.f) p.f = p.s ? H * (.62 + Math.random() * .3) - Math.abs(p.x / W - .42) * H * .5 : p.y + H * (.34 + Math.random() * .16); if (p.n !== near) p.a = Math.min(p.a, .3) - dt * 2; if (p.y > p.f || p.a < 0) { P.splice(i, 1); continue; } c.globalAlpha = Math.min(1, p.a * 3, (p.f - p.y) / (H * .04)); c.fillStyle = p.c; c.beginPath(); if (p.s) c.arc(p.x, p.y, p.r, 0, 7); else c.ellipse(p.x, p.y, p.r, p.r * (.25 + .75 * Math.abs(Math.sin(p.a * 2.6 + p.w))) * .7, p.a * 1.4 + p.w, 0, 7); c.fill(); }
     c.globalAlpha = 1;
   });
 }

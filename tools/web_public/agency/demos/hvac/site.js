@@ -51,7 +51,7 @@ if (form) {
   if (day) { const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); day.min = n.toISOString().slice(0, 10); }
   const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : '';
   const show = (f) => { const m = bad(f), e = $('#' + f.id + '-e'); if (!e) return m; e.textContent = m; m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); return m; };
-  form.addEventListener('focusout', (e) => { if (e.target.value) show(e.target); });
+  form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) show(e.target); });   // never on blur: the button would move away from under the finger
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const wrong = [...form.elements].filter((f) => f.name && show(f));
@@ -78,6 +78,7 @@ const house = $('.house');
 if (house) {
   const G = {"vents":{"Living room":[0.2748,0.7421],"Kitchen":[0.6027,0.7305],"Bedroom":[0.1242,0.4286],"Bath":[0.4701,0.4163],"Office":[0.706,0.4079],"Basement":[0.3027,0.8216]},"rooms":{"Living room":[[0.1364,0.5248],[0.4855,0.7594]],"Kitchen":[[0.4855,0.5124],[0.7711,0.7492]],"Bedroom":[[0.1364,0.266],[0.3797,0.4867]],"Bath":[[0.3797,0.2574],[0.5278,0.4815]],"Office":[[0.5278,0.2521],[0.7711,0.4728]],"Basement":[[0.1364,0.8012],[0.7711,0.9551]]},"duct":[[0.1806,0.8007],[0.6883,0.7827]],"furnace":[0.4945,0.8576],"cond":[0.8686,0.7309],"thermo":[0.4126,0.558]};
   const OFF = { 'Living room': 0, Kitchen: 3, Bedroom: -5, Bath: -2, Office: -9, Basement: 2 }, FLOW = { 'Living room': 1, Kitchen: 1.35, Bedroom: .4, Bath: .7, Office: .12, Basement: 1.1 };
+  const more = () => $$('[data-src]', house).forEach((i) => { i.src = i.dataset.src; }); document.readyState === 'complete' ? more() : addEventListener('load', more);   // the cold and the hot picture come after the page
   const tags = $('.tags'), el = {}, range = $('#t'), sw = $('.bal'), deg = $('.deg'), cv = $('canvas', house), c = cv.getContext('2d');
   for (const [n, [[x0, y0], [x1]]] of Object.entries(G.rooms)) { const s = el[n] = document.createElement('span'); s.style.left = (x0 + x1) / 2 * 100 + '%'; s.style.top = (y0 + .018) * 100 + '%'; tags.append(s); }
   let set = 68, bal = 0, balTo = 0, shown = 68, id = 0;

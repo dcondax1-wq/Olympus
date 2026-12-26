@@ -24,9 +24,9 @@ if (cup) {
   const stop = () => { clearTimeout(film); film = 0; };
   // recipes: exactly the moves a barista makes
   const R = {
-    heart: [['p', 500, 440, 105], ['p', 500, 440, 95], ['p', 500, 445, 90], ['g', 500, 200, 500, 820, 70]],
+    heart: [['p', 500, 470, 150], ['p', 500, 455, 112], ['p', 500, 445, 78], ['g', 500, 255, 500, 800, 40]],
     tulip: [['p', 500, 660, 100], ['p', 500, 600, 92], ['p', 500, 530, 88], ['p', 500, 440, 84], ['p', 500, 340, 74], ['g', 500, 200, 500, 860, 58]],
-    leaf: [...Array.from({ length: 11 }, (_, i) => ['p', 500 + (i % 2 ? 26 : -26), 730 - i * 44, 58 - i * 1.3]), ['g', 500, 160, 500, 880, 44]],
+    leaf: [...Array.from({ length: 9 }, (_, i) => ['p', 500 + (i % 2 ? 12 : -12), 700 - i * 44, 88 - i * 4.4]), ['g', 500, 190, 500, 850, 40]],
   };
   const play = (name, slow = 1) => { stop(); D = []; paint(); if (name === 'clear') return; const L = R[name]; let i = 0;
     const next = () => { if (i >= L.length) { film = 0; return; } const s = L[i++];
@@ -42,7 +42,7 @@ if (cup) {
   $$('.shapes button').forEach((b) => b.addEventListener('click', () => { own = true; play(b.dataset.s); $('.how').textContent = b.dataset.s === 'clear' ? 'Tap to pour milk. Drag to pull it.' : 'Now drag through it and make it yours.'; }));
   $('[data-save]').addEventListener('click', () => { const s = document.createElement('canvas'); s.width = s.height = 1080; const g = s.getContext('2d'), t = document.createElement('canvas'); t.width = t.height = 1000; draw(t, t.getContext('2d'), 1000); const im = $('.scene img'); g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, -1080 * .62, -1080 * .62, 1080 * 2.24, 1080 * 2.24); g.save(); g.beginPath(); const rr = 1080 * 2.24 * .166; g.arc(540, 540, rr, 0, 7); g.clip(); g.drawImage(t, 540 - rr, 540 - rr, rr * 2, rr * 2); g.restore(); s.toBlob(async (b) => { const f = new File([b], 'my-cup.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { await navigator.share({ files: [f] }); return; } } catch (err) { if (err.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-cup.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); $('.how').textContent = 'Saved. Show it at the counter.'; }); });
   size(); new ResizeObserver(size).observe(cup); draw();
-  if (keep.get('tile')) play('leaf', 0); else { keep.set('tile', 1); setTimeout(() => { if (!own) play('leaf', 1.4); }, 600); }
+  if (keep.get('tile')) play('tulip', 0); else { keep.set('tile', 1); setTimeout(() => { if (!own) play('tulip', 1.4); }, 600); }
 
   // a normal week at the counter (example figures for the sample)
   const B = { Mon: [55, 90, 70, 40, 30, 45, 40, 25, 20, 15], Tue: [50, 85, 65, 35, 25, 40, 40, 20, 15, 15], Wed: [50, 85, 65, 40, 30, 45, 40, 25, 20, 15], Thu: [55, 90, 70, 40, 30, 45, 45, 25, 20, 20], Fri: [60, 95, 80, 55, 45, 60, 55, 40, 35, 30], Sat: [0, 40, 70, 95, 100, 90, 70, 55, 45, 35], Sun: [0, 0, 55, 85, 100, 90, 65, 45, 30, 0] }, names = Object.keys(B);

@@ -20,7 +20,7 @@
   {"t": "Any of the six opens with a prospect's own name: add ?biz=Their Name&town=Town&phone=Number to the link; the top line then says it is a sample made for them", "k": "new", "p": "agency/demos/dentist/?biz=Miller+Dental&town=Frederick"}
  ],
  "wire": [
-  "tools/web_public/agency/demos/index.html: six cards linking dentist/, hvac/, barber/, autorepair/, landscaping/, cafe/ (each has thumb.jpg, 800 x 1000)",
+  "tools/web_public/agency/demos/index.html: six cards linking dentist/, hvac/, barber/, autorepair/, landscaping/, cafe/ (each has thumb.jpg, 560 x 476)",
   "tools/web_public/agency/demos/summary.json: n 5 -> 11, label '11 sample sites to show', next 'Open one on your phone: cafe, barber or dentist'"
  ],
  "left": []}
