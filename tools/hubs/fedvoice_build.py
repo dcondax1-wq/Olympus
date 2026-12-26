@@ -85,7 +85,7 @@ def marks(words: list) -> dict:
     """{word index: +1 hot / -1 cool} for one sentence given as a list of words"""
     out, low = {}, [bare(w) for w in words]
     pos, text = [], ""
-    for w in low:                                      # whole phrases first: they own their words
+    for w in low:                                      # whole phrases first: they own their words, their longest one carries the mark
         pos.append(len(text)); text += w + " "
     owned = set()
     for rx, s in _PH:
@@ -93,7 +93,7 @@ def marks(words: list) -> dict:
             i0, i1 = bisect.bisect_right(pos, m.start()) - 1, bisect.bisect_right(pos, m.end() - 1) - 1
             if any(i in owned for i in range(i0, i1 + 1)):
                 continue
-            owned.update(range(i0, i1 + 1)); out[i1] = s
+            owned.update(range(i0, i1 + 1)); out[max(range(i0, i1 + 1), key=lambda i: (len(low[i]) if not any(rx2.match(low[i]) for rx2, _ in _T) else 0, i))] = s
     clause, c = [], 0
     for w in words:
         clause.append(c)
@@ -429,7 +429,7 @@ def members(sp: list, today: dt.date) -> list:
     for who, rs in by.items():
         h, c = sum(r["hot"] for r in rs), sum(r["cool"] for r in rs)
         out.append({"who": who, "n": len(rs), "tone": tone(h, c), "last": rs[-1]["d"]})
-    return sorted(out, key=lambda r: -r["tone"])
+    return sorted(out, key=lambda r: (r["n"] < 3, -r["tone"]))        # one or two speeches say little: they go last
 
 
 def tests(rows: list, b: dict, today: dt.date) -> dict:

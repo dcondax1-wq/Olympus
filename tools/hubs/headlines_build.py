@@ -71,6 +71,23 @@ KINDS = {
 }
 
 
+# ALFRED days that were table updates, not a GDP report; and the 2025 shutdown, when BEA moved PCE to other days and hours:
+# those two come from BEA's own release pages (FIXED)
+DROP = {"gdp": {"2022-10-06", "2024-10-02"}}
+UNSURE = {"pce": ("2025-10-01", "2026-02-15")}
+# past days read once on the official pages: bea.gov/news/2025 and /2026 "embargoed until" lines; federalreserve.gov beigebook2023xx / 2024xx
+FIXED = {"pce": [[d, "10:00", ""] for d in ("2025-12-05", "2026-01-22")],
+         "beige": [[d, "14:00", ""] for d in (
+             "2023-01-18", "2023-03-08", "2023-04-19", "2023-05-31", "2023-07-12", "2023-09-06", "2023-10-18", "2023-11-29",
+             "2024-01-17", "2024-03-06", "2024-04-17", "2024-05-29", "2024-07-17", "2024-09-04", "2024-10-23", "2024-12-04")]}
+
+
+def merge_repo(days: list, repo: list) -> list:
+    """the repo's own copy of the bls.gov schedule wins in every month it covers (it knows both prints of a doubled month)"""
+    months = {d[:7] for d in repo}
+    return sorted({d for d in days if d[:7] not in months} | {d for d in repo if d >= FIRST})
+
+
 def clean(kind: str, days: list) -> list:
     """ALFRED's days -> the scheduled prints. A second day in the same month is a revision of old numbers: a jobs print is on a Friday, the
     advance durable goods report comes late in the month, everything else is the entry nearest to the kind's usual day of the month."""
@@ -79,6 +96,8 @@ def clean(kind: str, days: list) -> list:
         return days
     if kind == "durable":
         days = [d for d in days if int(d[8:]) >= 22]
+    a, z = UNSURE.get(kind, ("9", "0"))
+    days = [d for d in days if d not in DROP.get(kind, ()) and not a <= d <= z]
     usual = statistics.median(int(d[8:]) for d in days) if days else 15
     by = {}
     for d in days:
@@ -130,9 +149,9 @@ def feed(txt: str, src: str) -> list:
         except (TypeError, ValueError, IndexError):
             continue
         x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(g("description")))).strip()
-        m = re.match(r"(.{40,260}?[a-z0-9%)][.])(?=\s+[A-Z]|$)", x)
+        m = re.match(r"(.{40,420}?[a-z0-9%)][.])(?=\s+[A-Z]|$)", x)
         out.append({"t": t.isoformat(timespec="minutes"), "src": src, "h": re.sub(r"\s+", " ", g("title"))[:110],
-                    "x": (m.group(1) if m else x[:200]).replace(" , ", ", "), "url": g("link")})
+                    "x": (m.group(1) if m else x[:420]).replace(" , ", ", "), "url": g("link")})
     return out
 
 
@@ -162,7 +181,10 @@ def repo_next(path: str, today: str) -> list:
 
 
 def clip(s: str) -> str:
-    return re.sub(r"\s*\([^)]*\)\*?", "", s)[:230]
+    """one plain sentence: no brackets, no 'according to ... released today by', never cut inside a word"""
+    s = re.sub(r"\s*\([^)]*\)\*?", "", s)
+    s = re.sub(r",? according to (?:(?!, ).){0,60}? released today by the U\.?S?\.? ?Bur.*$", ".", s)
+    return s if len(s) <= 230 else re.sub(r"[\s,;]+\S*$", "", s[:226]) + " ..."
 
 
 # ---------------------------------------------------------------- how loud
@@ -207,6 +229,22 @@ class Loud:
                 "p5": round((w5[2] - w5[1]) / w5[3] * 100, 2), "p60": round((w60[2] - w60[1]) / w60[3] * 100, 2)}
 
 
+LAST = 8                                                                   # "about N points" = the middle of this many latest releases of the kind
+
+
+def forecast_check(ev: list, need: int = LAST) -> dict:
+    """is 'about N points' any good? For each release: guess = the middle of the `need` releases of its kind BEFORE it, in points high to low.
+    Right = the real move was between half and double the guess; `plain` = the same for guessing that minute's normal quiet size."""
+    past, n, ok, plain, over = {}, 0, 0, 0, 0
+    for e in ev:
+        v = past.setdefault(e["k"], [])
+        if len(v) >= need and e["loud"] > 0 and statistics.median(v[-need:]) > 0:
+            r = e["pts"] / statistics.median(v[-need:])
+            n += 1; ok += 0.5 <= r <= 2; over += r > 2; plain += 0.5 <= e["loud"] <= 2
+        v.append(e["pts"])
+    return {"n": n, "ok": ok, "over": over, "plain": plain}
+
+
 def build(old: dict | None, offline: bool = False, now: dt.datetime | None = None, cache: str = "", get=None, bars: dict | None = None) -> dict:
     now = now or dt.datetime.now(ET)
     today, old, src = now.date(), old or {}, {}
@@ -219,6 +257,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
                 continue
             try:
                 ds = clean(k, alfred_days(get(ALFRED.format(rid=rid), "python-urllib")))
+                ds = merge_repo(ds, [d for kk, d, _ in repo_next(EVENTS, FIRST) if kk == k and d <= today.isoformat()])
                 if len(ds) < 10:
                     raise ValueError("too few days")
                 dates[k] = [[d, t, ""] for d in ds]
@@ -260,6 +299,9 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
         landed = sorted(got, key=lambda x: x["t"], reverse=True)[:14]
     else:
         src = {"all": "offline (kept)"}
+    for k, rs in FIXED.items():
+        have = {r[0] for r in dates.get(k, [])}
+        dates[k] = sorted(dates.get(k, []) + [r for r in rs if r[0] not in have])
     soon = old.get("soon") or []
     if not offline:
         try:
@@ -304,8 +346,8 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
         if not v:
             continue
         ls = sorted(e["loud"] for e in v)
-        q0 = L.quiet(today, t, 1) if t else []                               # today's normal size of those 5 minutes x how loud it usually is
-        kinds.append({"id": k, "now": round(statistics.median(q0) * statistics.median(ls)) if len(q0) >= 20 else None, "name": name, "what": what, "time": t or "varies", "n": len(v), "loud": round(statistics.median(ls), 2),
+        near = [e["pts"] for e in v[-LAST:]]                                  # high to low in points, the latest releases of this kind
+        kinds.append({"id": k, "now": round(statistics.median(near)), "near": [round(min(near)), round(max(near))], "near_n": len(near), "name": name, "what": what, "time": t or "varies", "n": len(v), "loud": round(statistics.median(ls), 2),
                       "hi": round(ls[int(0.9 * (len(ls) - 1))], 2), "after": round(statistics.median(e["after"] for e in v), 2),
                       "pts": round(statistics.median(e["pts"] for e in v), 1), "x2": sum(a >= 2 for a in ls),
                       "up60": sum(e["p60"] > 0 for e in v), "go": sum((e["p5"] > 0) == (e["p60"] > e["p5"]) for e in v if e["p5"] and e["p60"] != e["p5"]),
@@ -326,6 +368,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
            "method": "Loud = NQ's high to low in the first 5 minutes / the usual size of those same 5 minutes on the last 60 weekdays without a release.",
            "data_day": ev[-1]["d"] if ev else None, "kinds": kinds, "events": ev, "dates": {k: [r for r in v] for k, v in dates.items()}, "landed": landed,
            "soon": soon, "next": nxt[:14], "base": {"n": len(q), "x2": sum(a >= 2 for a in q), "p90": round(sorted(q)[int(0.9 * (len(q) - 1))], 2) if q else None},
+           "check": forecast_check(ev), "loud_check": forecast_check([e for e in ev if e["k"] in {k["id"] for k in kinds if k["loud"] >= 2.5}]),
            "sources": src}
     if kinds:
         k, lo = kinds[0], kinds[-1]

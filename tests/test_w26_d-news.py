@@ -69,6 +69,7 @@ def test_fedvoice_file():
 def test_release_days():
     assert L.clean("cpi", ["2024-02-09", "2024-02-13", "2024-03-12", "2024-04-10", "2024-05-15"])[0] == "2024-02-13"
     assert L.clean("jobs", ["2024-01-05", "2024-01-10", "2024-02-02"]) == ["2024-01-05", "2024-02-02"]
+    assert L.merge_repo(["2024-01-12", "2024-02-14"], ["2024-02-16"]) == ["2024-01-12", "2024-02-16"]
     assert L.hm("2:00 p.m.") == "14:00" and L.hm("12:15 a.m.") == "00:15" and L.hm("TBD") == ""
 
 
@@ -96,6 +97,25 @@ def test_headlines_file():
     assert k["cpi"]["loud"] > k["claims"]["loud"] > k["homes"]["loud"] and d["base"]["n"] > 2000
     assert all(dt.date.fromisoformat(e["d"]).weekday() < 5 for e in d["events"])
     assert not re.search(r"pc_live|account", json.dumps(d).lower().replace("current-account", ""))
+
+
+def test_estimate_check_never_looks_ahead():
+    ev = [{"k": "a", "loud": 1.0, "pts": 10}] * 8 + [{"k": "a", "loud": 10.0, "pts": 100}]
+    assert L.forecast_check(ev) == {"n": 1, "ok": 0, "over": 1, "plain": 0}
+
+
+def test_points_are_the_last_real_ones():
+    j = load("headlines")
+    for k in j["kinds"]:
+        v = sorted(e["pts"] for e in [e for e in j["events"] if e["k"] == k["id"]][-L.LAST:])
+        assert abs(k["now"] - (v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2) <= 0.51, k["id"]
+
+
+def test_fixed_days_are_in():
+    d = load("headlines")["dates"]
+    assert ["2025-12-05", "10:00", ""] in d["pce"] and sum(r[0][:4] in ("2023", "2024") for r in d["beige"]) == 16
+    for rs in d.values():
+        assert len({r[0] + r[1] for r in rs}) == len(rs)
 
 
 def test_pages():
