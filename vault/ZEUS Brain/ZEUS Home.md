@@ -58,7 +58,7 @@ _2026 losing trades (backtests at account size + paper + live), one main reason 
 
 ## The parts of Olympus
 
-- [[ZEUS JARVIS]]: Exam 5: new build 80 of 150, live build 58 of 150 (by hand)
+- [[ZEUS JARVIS]]: Exam 6 (money only): new build 14 of 60, live build 7 of 60 (by hand)
 - [[ZEUS Data hubs]]: 84 hubs, 47 live
 - [[ZEUS Deep Field]]: 4,248 NQ rules tried, none proven
 - [[ZEUS Order flow]]: 587 graded findings, 8 proven

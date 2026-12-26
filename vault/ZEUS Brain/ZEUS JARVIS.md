@@ -13,7 +13,7 @@ type: "part"
 ## Notes
 
 - [[JARVIS book of facts]]: 24 areas
-- [[JARVIS exams]]: Exam 5: new build 80 of 150, live build 58 of 150 (by hand)
+- [[JARVIS exams]]: Exam 6 (money only): new build 14 of 60, live build 7 of 60 (by hand)
 
 ## Where
 
