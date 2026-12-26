@@ -30,3 +30,10 @@ bought, how long is the money locked, and is the gap still there minutes later? 
 **Placebo.** Same code with the logic turned round (YES on the HARDER + NO on the EASIER step: no guaranteed payout) must show many "gaps"; and mid-price instead of ask, to show how many false gaps a careless scan reports.
 **No tuning.** Thresholds above are fixed. A rule reading that later proves wrong moves a gap to BET, with the reason.
 **Known from before.** K3 (Nov 13): 9 real gaps in 21,700 events, $288, locked to 2028. K4 (Nov 17): Polymarket 15-min crypto settles differently 1.3% of the time. Polymarket is not open to US users: V8-V10 are information, not something to do.
+
+## Added 17:46 ET, before running it
+**V7h, past hours.** The live look covers one hour of crypto. So also: the hourly BTC and ETH ladders, ranges and the 15-minute market of the last 48 hours (newest first, as many as the
+request budget allows), one-minute closing bid and ask of the ~99 contracts nearest the price. Same finder, same fees. Counted: minutes with a gap, gap size, how many minutes in a row
+(the life). Minute closes of different contracts can be up to 60 seconds apart, so this OVERSTATES gaps: it is a ceiling. A gap is only believed when it also stands the next minute.
+**V1b** (top-N events), **V5 path** (above X at the end of the hour implies "ever above X"), **V6b** (champion implies conference implies playoffs) and **V10 chains** were added while the
+first list was loading, before their own first run on the full list. All are counted.
