@@ -1,6 +1,6 @@
 {
  "lane": "d-mega",
- "done": false,
+ "done": true,
  "summary": "Two new data hubs: the 15 companies that pull NQ as an engine, and what big tech sells, keeps and spends as towers with foundations.",
  "items": [
   {
@@ -14,7 +14,7 @@
    "p": "renaissance/hubs/titans.html"
   },
   {
-   "t": "The index weights were a year old: the 8 giants on the Earnings radar are 38.8% of NQ, not the 50.3% it says. New weights in, checked by shares x price; the Earnings page corrects itself at the next nightly build",
+   "t": "The index weights were a year old: the Earnings radar said its 8 giants are 50% of NQ; they are 38.8%. New weights in, checked by shares x price, and the Earnings page rebuilt",
    "k": "fix",
    "p": "tools/hubs/ndx_weights.json"
   },
@@ -43,8 +43,8 @@
   "tools/hubs/nightly.py DATA_HUBS: (\"engine\", \"engine_build.py\") and (\"titans\", \"titans_build.py\"), about 25 s each",
   "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: engine: { files: ['nq/hubs/engine.json'] }, titans: { files: ['nq/hubs/titans.json'] },",
   "landing / registry: engine = 'Engine room', 'The 15 companies that pull NQ, and how many points each one pulled'; titans = 'Titans', 'What big tech sells, keeps and spends, from its own filings'",
-  "tools/hubs/hub_posters.py HUBS: add \"engine\", \"titans\" (WAIT 12000 each)",
-  "after each index rebalance (third Friday of Mar, Jun, Sep, Dec): refresh tools/hubs/ndx_weights.json"
+  "after each index rebalance (third Friday of Mar, Jun, Sep, Dec): refresh tools/hubs/ndx_weights.json",
+  "tools/hubs/hub_posters.py HUBS: add \"engine\", \"titans\" (their view is lower on the page: clip from y 110)"
  ],
  "left": [
   "Walmart has no free price, so its piston rests",

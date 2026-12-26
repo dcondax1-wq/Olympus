@@ -69,7 +69,7 @@ const hub = {
     order.forEach((ci, r) => {
       const c = d.cos[ci], [x, z] = place[r], tw = new THREE.Mesh(box, towerM(r + 1)), rt = new THREE.Mesh(box, rootM(r + 1)); rt.renderOrder = 3; tw.position.set(x, 0, z); rt.position.set(x, 0, z); scene.add(tw, rt);
       const el = ctx.tag('<b>' + c.name + '</b> <i></i>', '#DCE8F4'), tg = { el, p: new THREE.Vector3(x, 0, z), key: r < 4, own: true, hide: true }; tags.push(tg);
-      const rl = ctx.tag('<b>' + c.name + '</b> <i></i>', '#FF9468'), rg = { el: rl, p: new THREE.Vector3(x > 25 ? x + S * 2 : x, 0, z), own: true, hide: true }; rl.classList.add('ti-root'); tags.push(rg);      // whose foundation this is: the deepest three
+      const rl = ctx.tag('<b>' + c.name + '</b> <i></i>', '#FF9468'), rg = { el: rl, p: new THREE.Vector3(x > 25 ? x + S : x > 0 ? x - S * 1.6 : x, 0, z), own: true, hide: true }; rl.classList.add('ti-root'); tags.push(rg);      // whose foundation this is: the deepest three
       T.push({ c, x, z, rg, rnum: rl.querySelector('i'), tw, rt, tg, num: el.querySelector('i'), v: [0, 0, 0], to: [0, 0, 0], r });
     });
     /* the ground: a thin dark glass sheet with a hairline grid; light spills round each foot */

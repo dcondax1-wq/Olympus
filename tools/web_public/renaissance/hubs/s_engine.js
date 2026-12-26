@@ -126,7 +126,7 @@ const hub = {
       const b0 = PLATE + plate + 2.4, t0 = y - 5, len = Math.max(.5, t0 - b0); q.rod.scale.set(Math.max(.7, q.R * .2), len, Math.max(.7, q.R * .2)); q.rod.position.y = b0 + len / 2;
       q.tg.p.y = TALL + 1.5; q.glass.material.uniforms.uSel.value = picked === k ? 1.6 : 0;
     };
-    let held = false;
+    let held = false, all = false;
     const scr = ctx.scrub({ label: 'Day', walk: true, n: nD, value: nD - 1, fmt: (i) => day(d.days[i].d), on: (i) => { held = true; setDay(i); if (ctx.still || !ctx.redraw) { snap(); ctx.redraw && ctx.redraw(); } } });
     const snap = () => { cur.set(tgt); kOn.set(kTo); plate = plateT; };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.OlyOnce && window.OlyOnce.instant), RUN = 10; setDay(ctx.still || calm ? nD - 1 : nD - RUN - 1); if (ctx.still || calm) snap();
@@ -146,7 +146,8 @@ const hub = {
         plate += (plateT - plate) * k; for (let i = 0; i < N; i++) pose(i);
         pl.position.y = PLATE + plate; edge.mesh.position.y = PLATE + plate; edgeC.copy(plate >= 0 ? UP : DN); const e = eA.array; if (e[0] !== edgeC.r) { for (let i = 0; i < e.length; i += 3) { e[i] = edgeC.r; e[i + 1] = edgeC.g; e[i + 2] = edgeC.b; } eA.needsUpdate = true; }
         floor.material.uniforms.uC.value.copy(edgeC); nqT.p.y = PLATE + plate - 2; nqT.hide = false;
-        const more = labelsOn(); for (const q of pist) q.tg.hide = !(more || q.tg.key);
+        const more = labelsOn(); if (more !== all) { all = more; document.body.classList.toggle('en-all', more); for (const q of pist) { q.tg.el.querySelector('b').textContent = more ? q.c.t : q.c.name; q.tg.w = null; } }      // all 15 at once: the short names
+        for (const q of pist) q.tg.hide = !(more || q.tg.key);
       },
     }, { redraw: ctx.redraw, dist: 190, hw: 54, hh: 44 });
   },
