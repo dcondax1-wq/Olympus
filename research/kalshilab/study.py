@@ -5,6 +5,7 @@ Protocol, fixed before any number was read:
    maker fee 0 unless the series charges it (then 0.0175 p (1-p)). 'touch' fills are shown as the optimistic bound, never used to choose.
  * PICK = closed Nov 11 - Dec 4, CHECK = Dec 5 - Dec 25, read once. A cell is carried only if its PICK t beats the one-sided Bonferroni bar over ALL cells of its family.
  * rules frozen by earlier work (weather forecast 5c rule) use the whole new period as check.
+ * resting orders live until the close (temperature) or 5 h before the scheduled end (other kinds).
  * clusters = settlement day; ranges = 4,000 bootstrap draws of whole days, seed 7."""
 import bisect, calendar, collections, datetime as dt, gzip, json, math, os, sys
 from statistics import NormalDist
@@ -25,10 +26,10 @@ def load(fn):
     return out
 
 
-def quote(m, t):
-    """last hourly quote at or before t, not older than 6 h"""
+def quote(m, t, age=6 * 3600):
+    """last hourly quote at or before t, not older than 6 h (age 0 = the quote of exactly that hour, needed when legs are compared)"""
     k = m["k"]; i = bisect.bisect_right([c[0] for c in k], t) - 1
-    if i < 0 or t - k[i][0] > 6 * 3600 or k[i][1] is None or k[i][2] is None: return None
+    if i < 0 or t - k[i][0] > age or k[i][1] is None or k[i][2] is None: return None
     return k[i][1], k[i][2], i
 
 
@@ -56,14 +57,14 @@ def family(cells, minpick=60):
                 survive=[c["cell"] for c in ca if c["check"]["n"] and c["check"]["ci95"][0] > 0], cells=out)
 
 
-def bets(m, t, mult=1.0, makerfee=False):
+def bets(m, t, mult=1.0, makerfee=False, until=9e18):
     """all four bets at decision time t: (kind, side, cost, pnl, win) + mid"""
     q = quote(m, t)
     if not q: return None
     b, a, i = q
     if not (0 <= b < a <= 1) or a - b > MAXS: return None
     y = m["res"] == "yes"; out = []
-    later = [c for c in m["k"][i + 1:] if c[4] is not None]
+    later = [c for c in m["k"][i + 1:] if c[4] is not None and c[0] <= until]
     lo = min((c[4] for c in later), default=9); hi = max((c[5] for c in later), default=-9)
     for side, ask, bid, w, thru, touch in (("yes", a, b, y, lo < b - 1e-9, lo <= b + 1e-9), ("no", 1 - b, 1 - a, not y, hi > a + 1e-9, hi >= a - 1e-9)):
         if .01 <= ask <= .99: out.append(("taker", side, ask, w - ask - .07 * mult * ask * (1 - ask), w))
@@ -92,7 +93,7 @@ def calib(rows, nb=10):
         n = len(r); w = sum(x[2] for x in r); s = stat([(x[0], .5, x[2] - .5, x[2]) for x in r])      # day-cluster range of the win rate
         lo, hi = [.5 + .5 * z for z in s["ci95"]]
         ph = w / n; z = 1.96; d = 1 + z * z / n; wl = (ph + z * z / 2 / n - z * math.sqrt(ph * (1 - ph) / n + z * z / 4 / n / n)) / d; wh = (ph + z * z / 2 / n + z * math.sqrt(ph * (1 - ph) / n + z * z / 4 / n / n)) / d
-        out.append(dict(p=round(sum(x[1] for x in r) / n, 4), n=n, won=round(ph, 4), lo=round(max(0, min(lo, wl)), 4), hi=round(min(1, max(hi, wh)), 4)))
+        out.append(dict(p=round(sum(x[1] for x in r) / n, 4), n=n, won=int(w), lo=round(max(0, min(lo, wl)), 4), hi=round(min(1, max(hi, wh)), 4)))
     return out
 
 
@@ -137,8 +138,8 @@ def weather():
         # --- set consistency, every hour: buy one YES of every bucket, or one NO of every bucket
         tiled = len(ms) >= 4 and rng_of(ms[0])[0] == -99 and rng_of(ms[-1])[1] == 199 and all(rng_of(a)[1] + 1 == rng_of(b)[0] for a, b in zip(ms, ms[1:]))
         if tiled:
-            for t in range(ms[0]["ct"] - 37 * 3600, ms[0]["ct"], 3600):
-                q = [quote(m, t) for m in ms]
+            for t in range((ms[0]["ct"] - 37 * 3600) // 3600 * 3600, ms[0]["ct"], 3600):
+                q = [quote(m, t, 0) for m in ms]
                 if any(x is None for x in q): continue
                 hours += 1; fe = lambda p: .07 * p * (1 - p)
                 ya = [x[1] for x in q]; na = [1 - x[0] for x in q]
@@ -173,6 +174,14 @@ def weather():
                     cells[f"{k} | {lab} | buy {side} | {band(p)}"].append(row)
                     if k == "taker": rules["buy everything (control)"].append(row)
                     if k == "maker": rules["maker: rest at every best bid (through fills)"].append(row)
+                    if pm is not None and k == "taker":      # idea found in THIS data (the forecast side loses): so this table is not proof, see fade_check.py
+                        oth = next((z[2] for z in B if z[0] == "taker" and z[1] != side), None); g2 = None if oth is None else (1 - pm if side == "yes" else pm) - oth - .07 * oth * (1 - oth)
+                        for th in (.05, .10, .15):
+                            if g2 is not None and g2 >= th: rules[f"fade the forecast by {int(th*100)}c+, {T}"].append(row)
+                    if pm is not None and k == "maker":
+                        g3 = (1 - pm if side == "yes" else pm) - (1 - p)      # the forecast likes the other side by this much
+                        for th in (.05, .10, .15):
+                            if g3 >= th: rules[f"fade the forecast by {int(th*100)}c+ with a resting order, {T}"].append(row)
                     if pm is not None:
                         g = (pm if side == "yes" else 1 - pm) - p
                         for th in (.05, .10, .15):
@@ -204,7 +213,7 @@ def broad():
         for T, off in (("24 h", 24), ("6 h", 6)):
             t = m["xt"] - off * 3600
             if not (m["ot"] < t < m["ct"]): continue
-            r = bets(m, t, fm, ft == "quadratic_with_maker_fees")
+            r = bets(m, t, fm, ft == "quadratic_with_maker_fees", m["xt"] - 5 * 3600)
             if not r: continue
             b, mid, y = r; dy = dayof(m["xt"]); cal.append((dy, mid, float(y), m["cat"], T))
             for k, side, p, pnl, w in b:
@@ -219,8 +228,8 @@ def broad():
         ms.sort(key=lambda m: m["fs"])
         for a, b in zip(ms, ms[1:]):
             if a["fs"] == b["fs"] or a["ttl"][:12] != b["ttl"][:12]: continue
-            for t in range(max(a["ot"], b["ot"], a["xt"] - 30 * 3600), min(a["ct"], b["ct"]), 3600):
-                qa, qb = quote(a, t), quote(b, t)
+            for t in range(max(a["ot"], b["ot"], a["xt"] - 30 * 3600) // 3600 * 3600 + 3600, min(a["ct"], b["ct"]), 3600):
+                qa, qb = quote(a, t, 0), quote(b, t, 0)
                 if not qa or not qb: continue
                 lad[0] += 1; ya, nb = qa[1], 1 - qb[0]
                 if ya >= 1 or nb >= 1: continue
