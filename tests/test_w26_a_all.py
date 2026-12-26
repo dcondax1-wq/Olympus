@@ -42,7 +42,7 @@ def words(raw, ext):
 
 
 def allowed_money():
-    """Every number the price book holds, plus the deposit it implies."""
+    """Every number the price book holds, plus the deposit and the Maryland tax it implies."""
     book = json.load(open(os.path.join(ROOT, "agency", "pricebook.json"), encoding="utf-8"))
     out = set()
 
@@ -54,7 +54,9 @@ def allowed_money():
         elif isinstance(v, (int, float)) and not isinstance(v, bool):
             out.add(float(v))
     walk(book)
-    return out | {p["setup"] * book["deposit_pct"] / 100 for p in book["packages"]}
+    for p in book["packages"]:
+        out |= {p["setup"] * book["deposit_pct"] / 100, p["setup"] * book["md_sales_tax_pct"] / 100}
+    return out
 
 
 def files(top):
