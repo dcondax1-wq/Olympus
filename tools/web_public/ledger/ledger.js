@@ -5,12 +5,13 @@ import { asOf } from '../olympus/asofline.js';
 import * as C from './ledgercore.js';
 import * as SB from './scoreboardcore.js';
 import * as T from '../olympus/truth.js';
+import { oldForecast } from '../olympus/hold.js?v=1';     // the one rule: no old forecast while trading is on hold
 
 const O = window.OLYMPUS || null;
 const KEY = 'ledger.v1';
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
-const S = { st: C.emptyState(), score: null, home: null, rules: null, feed: null, fixture: null, roadmap: null, demo: false, tab: 'over', model: null, scene: null, prev: null, editing: null, filter: 'all', calMonth: null, saveOk: true, ready: false, error: null, undoTimer: 0, today: C.todayET(), clearArmed: 0 };
+const S = { st: C.emptyState(), score: null, home: null, rules: null, feed: null, fixture: null, roadmap: null, goals: null, demo: false, tab: 'over', model: null, scene: null, prev: null, editing: null, filter: 'all', calMonth: null, saveOk: true, ready: false, error: null, undoTimer: 0, today: C.todayET(), clearArmed: 0 };
 const reduced = () => (O ? O.reduced() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
 function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 const kids = (el, ...c) => { el.replaceChildren(...c.flat().filter(Boolean)); return el; };
@@ -170,7 +171,7 @@ function overView() {
   else if (be.state === 'on_track') lines.push(`At the pace of your last ${Math.min(3, be.monthsOfData)} full month${be.monthsOfData === 1 ? '' : 's'} (${C.moneyS(be.rate)} a month) you are ${be.months} month${be.months === 1 ? '' : 's'} from paying back the ${C.money(be.deficit)} still open.`);
   else if (be.state === 'stalled') lines.push(`You still need ${C.money(be.deficit)}, and at the pace of your recent months (${C.moneyS(be.rate)} a month) you do not get there.`);
   else lines.push(`${C.money(be.deficit == null ? 0 : be.deficit)} still to pay back. There are not enough full months yet to give a pace.`);
-  const rv = S.roadmap ? C.roadmapVsActual(m.list, S.roadmap, m.today) : null, planLines = rv ? planCheck(rv) : [];
+  const rv = S.roadmap && !oldForecast(S.roadmap.updated, S.goals, m.today) ? C.roadmapVsActual(m.list, S.roadmap, m.today) : null, planLines = rv ? planCheck(rv) : [];
   out.push(foldCard('Break-even tracker', `${pct0(paid)} back`, h('p', 'strong', `${C.money(t.income + Math.max(0, t.kalshiAll))} back of ${C.money(t.costs)} spent (${pct0(paid)})`), bar, ...lines.map((x) => h('p', '', x)),
     h('p', 'warn', be.early ? `Only ${be.monthsOfData} full month${be.monthsOfData === 1 ? '' : 's'} of data: treat this as a rough guess, not a forecast.` : 'A pace from the recent past, not a promise. Payouts come in lumps; one month can swing it.'), ...planLines));
   const mo = t.month;
@@ -515,9 +516,9 @@ async function main() {
   const p = new URLSearchParams(location.search), t = p.get('today');
   if (t && C.isDate(t)) S.today = t;
   S.st = store.read();
-  const [home, rules, feed, fixture, roadmap, score] = await Promise.all([getJSON('../home.json'), getJSON('rules.json'), getFeed(7000), getJSON('fixture.json'), getJSON('../plutus/roadmap.json'), getJSON('../money/scoreboard.json')]);
+  const [home, rules, feed, fixture, roadmap, score, goals] = await Promise.all([getJSON('../home.json'), getJSON('rules.json'), getFeed(7000), getJSON('fixture.json'), getJSON('../plutus/roadmap.json'), getJSON('../money/scoreboard.json'), getJSON('../business/goals.json')]);
   S.score = SB.ok(score) ? score : null;     // the Scoreboard card (read only); without the file the card says so
-  S.roadmap = C.roadmapOk(roadmap) ? roadmap : null;       // the Money plan (read only); without it the tracker is as before
+  S.goals = goals; S.roadmap = C.roadmapOk(roadmap) ? roadmap : null;       // the Money plan (read only); without it the tracker is as before
   S.home = home && typeof home === 'object' ? home : null; S.rules = rules && rules.plans ? rules : null; S.fixture = fixture && Array.isArray(fixture.entries) ? fixture : null;
   S.feed = feed && feed.kind === 'kalshi' ? feed : null;
   { const el = document.getElementById('asof'); if (el) el.textContent = S.home ? asOf(S.home.built, 'Accounts file') + ' Entries are the ones saved on this phone.' : 'No accounts file loaded: only what you entered on this phone.'; }

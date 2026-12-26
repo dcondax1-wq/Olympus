@@ -20,6 +20,7 @@ export default {
   id: 'field', kicker: 'Accounts / Pass odds', title: 'Confidence', accent: 'white', reelAt: 2.5,
   hud(D) {
     const m = model(D), H = D.H;
+    if (!m && D.held) return { caption: D.held, nums: [] };
     if (!m) return { caption: 'waiting for data: the nightly pass-odds run is not loaded yet.', nums: [] };
     const ev = m.lanes.filter((L) => !L.funded), main = ev[0] || null, f = m.lanes.find((L) => L.funded);
     const pc = (x) => (x == null ? '—' : Math.round(x) + '%');
@@ -256,7 +257,7 @@ export default {
     }
     const mkHeader = () => {
       if (header) { hud.remove(header); header.material.dispose(); header.userData.tex.dispose(); texs.splice(texs.indexOf(header.userData.tex), 1); }
-      header = mkSprite(headTex(THREE, m, Math.min(W - 32, 560), H), 1001);
+      header = mkSprite(headTex(THREE, m, Math.min(W - 32, 560), H, !!D.held), 1001);
     };
     mkHeader();
 
@@ -458,12 +459,12 @@ function tagTex(THREE, lines, st) {
   return { tex, w: c.width / S, h: c.height / S };
 }
 /** the panel's header strip (the reference's "/ CONFIDENCE FIELD · MONO" row): title left, the run's own numbers right */
-function headTex(THREE, m, wpx, H) {
+function headTex(THREE, m, wpx, H, held) {
   const S = 2, hpx = 24, c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = Math.round(wpx * S); c.height = hpx * S; g.scale(S, S); g.textBaseline = 'middle';
   g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, hpx - 1, wpx, 1);
   g.font = `600 9.5px ${MONO}`; g.fillStyle = '#f2f2f2'; g.fillText('/ CONFIDENCE FIELD · MONO', 0, 9);
-  const cols = m ? [['runs', m.runs ? H.int(m.runs) : '—'], ['paths', String(m.paths)], ['horizon', `${m.days} sess`], ['run', m.made || '—']] : [['status', 'waiting for data']];
+  const cols = m ? [['runs', m.runs ? H.int(m.runs) : '—'], ['paths', String(m.paths)], ['horizon', `${m.days} sess`], ['run', m.made || '—']] : [['status', held ? 'on hold' : 'waiting for data']];
   let x = wpx; g.textAlign = 'right';
   for (let i = cols.length - 1; i >= 0; i--) {
     const [k, v] = cols[i];

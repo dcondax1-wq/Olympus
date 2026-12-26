@@ -70,6 +70,11 @@ out.sim_chances_in_both_units = M.simScale({ policies: [{ dd: { 10: 1 }, ruin: .
 const st = M.opp({ side: 'SET', contract: 'every-NO: NO a, NO b', price: .9975, fair: .995, breakeven: 1, net: -.005, roi: -.005, payout: 4, riskPct: 2, fee: .0025, slip: 0 }, now); out.set_costs_its_payout = st.contract === 'NO a, NO b' && near(st.roi, -.5) && M.contracts(st, 1000) === 5 && M.contracts(st, 100) === 0;
 const qa = M.md('1. **Where is it?** The clock.\n2. **Why?** Because.'); out.md_questions = qa.map(x => x.k + ':' + x.t).join('|') === 'h:Where is it?|p:The clock.|h:Why?|p:Because.';
 out.facts = JSON.stringify(M.facts({ bets: 69, 'netPer$1': .24, ciLow: .04, ciHigh: .44 })) === JSON.stringify([['Bets', '69'], ['Profit per $1', '+24.0%%'], ['95%% range', '+4%% to +44%%']]);
+const ck = M.clock({ windows: 4, stake: 5, cap: .58, settled: 1, winRate: 1, net: 4.16, no_buy: 1, skipped: 1, missed: 1, rows: [{ day: '2026-12-29', leg: 'gold_up_pm', state: 'buy', ask: .52, avg: .52, qty: 9, pnl: 4.1627 },
+  { day: '2026-12-29', leg: 'silver_up_pm', state: 'no_buy', why: '62c is over the highest price of 58c', ask: .62, won: 1, pnl: 0 }, { day: '2026-12-28', leg: 'gold_down_am', state: 'skipped', why: 'no London gold auction that day' }, null, {}] });
+out.clock_none_before_the_first_window = M.clock(null) === null && M.clock({}) === null && M.clock({ windows: 0 }) === null;
+out.clock_rows_in_plain_words = ck.rate === 100 && ck.rows[0].title === 'Gold up, 4:45 PM, Tue, Dec 29' && ck.rows[0].note === 'Bought 9 at 52¢' && ck.rows[0].pnl === 4.1627 && ck.rows[1].pnl === null && ck.rows[1].state === 'Not bought'
+  && ck.rows[1].note.endsWith('It would have won.') && ck.rows[2].note === 'no London gold auction that day' && ck.rows.length === 4 && !/undefined|NaN/.test(JSON.stringify(ck));
 out.words = M.words('maxPerTradePct') === 'Max per trade' && M.words('no_edge_after_costs') === 'No edge after costs';
 console.log(JSON.stringify(out));
 """

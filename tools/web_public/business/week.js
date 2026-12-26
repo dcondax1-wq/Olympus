@@ -134,6 +134,7 @@
     $('wk').textContent = 'Week of ' + (W.label || '?') + (W.complete ? '' : ' (so far: ' + (W.sessions_done || '?') + ' of 5 days)');
     $('status').textContent = 'Built ' + (D.built || '?') + '. ' + (D.pc || '');
     $('pace').textContent = (D.pace && D.pace.line) || 'On pace: unknown.';
+    if ($('paceH') && $('paceH').nextElementSibling) $('paceH').nextElementSibling.hidden = !!D.pace && D.pace.basis === 'paused';   // no "ESTIMATE" tag on a line that estimates nothing
     const ac = $('accts'); ac.textContent = '';
     for (const a of D.accounts || []) ac.appendChild(account(a));
     if (!(D.accounts || []).length) ac.appendChild(el('p', 'note', 'No account on the board.'));

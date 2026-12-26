@@ -41,6 +41,7 @@ const [dataPath, scenPath] = process.argv.slice(2);
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const scen = JSON.parse(fs.readFileSync(scenPath, 'utf8'));
+globalThis.location = { hostname: '127.0.0.1', href: 'http://127.0.0.1/jarvis/', origin: 'http://127.0.0.1' };      // a local test server: the test feed answers
 let liveBody = null;
 const calls = [];
 globalThis.fetch = async (url, init) => {
@@ -105,6 +106,19 @@ const pn = calls.length; await D.refreshPlanner(); out.planner1.cached = calls.l
 // g. data.js MFFU rules and the slim live view keeps the Mind for an offline start
 out.mffu = D.MFFU_RULES;
 out.slimMind = (JSON.parse(localStorage.getItem('jarvis.lastLive')).board || {}).mind;
+// h (2026-12-26): the REAL site with the PC off (no PC post): nothing but this site is asked, never a GitHub live.json, and it says "no signal"
+{
+  globalThis.location = { hostname: 'dcondax1-wq.github.io', href: 'https://dcondax1-wq.github.io/jarvis/', origin: 'https://dcondax1-wq.github.io' };
+  liveBody = { t: Math.floor(Date.now() / 1000) + 999, board: { lit: { balance: 99999 } } };                     // what a stranger could serve there
+  localStorage.removeItem('jarvis.lastLive');
+  const D3 = await import(pathToFileURL(dataPath).href + '?realsite'), n0 = calls.length;
+  await D3.refreshLive();
+  const v = D3.liveView();
+  globalThis.PC_FEED = { fetchLatest: async () => null, toLive: (x) => x };                                       // the PC feed is there, with nothing in it
+  await D3.refreshLive();
+  delete globalThis.PC_FEED;
+  out.realSite = { asked: calls.slice(n0).map((c) => c.url), view: v, err: D3.liveError(), pc: D3.systemStatus(D3.getFacts()).rows.find((r) => r.id === 'pc') };
+}
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -326,6 +340,12 @@ def main() -> int:
           and p1["calls"] == ["https://api.github.com/repos/owner/planner-data/contents/planner.json"] and p1["auth"] == ["Bearer ghp_PLANNERFAKE"]
           and p1["row"]["level"] == "ok" and p1["day"]["source"] == "planner-sync" and p1["cached"], p1)
     check("f. the Planner's token never enters getFacts() (what Jarvis answers from or sends a model)", p1["linked"] and not p1["factsHasToken"], p1["factsHasToken"])
+    rs = O["realSite"]
+    check("h. the real site with the PC off: no GitHub live.json is ever asked (2026-12-26: a stranger could take the old account's name and show fake balances)",
+          not [u for u in rs["asked"] if "github" in u or "live.json" in u], rs["asked"])
+    check("h. ... and it says so: no numbers, 'NO SIGNAL' on the PC row", rs["view"] is None and rs["err"] and rs["pc"]["value"] == "NO SIGNAL", rs)
+    src = open(DATA, encoding="utf-8").read()
+    check("h. data.js does not name the old GitHub account at all", "demetrades" not in src, [ln[:120] for ln in src.splitlines() if "demetrades" in ln])
     m = O["mffu"]
     check("g. MFFU_RULES: the 50K and 25K numbers, the 7-day inactivity rule, flat by 16:10 ET", m["b50"]["target"] == 3000 and m["b50"]["mll"] == 2000 and m["b50"]["dll"] == 1000
           and m["b25"]["target"] == 1500 and m["b25"]["dll"] == 600 and "7 calendar days" in m["inactivity"] and "16:10 ET" in m["flat"], m["b50"])

@@ -2,7 +2,8 @@
 
     python -X utf8 -m tests.test_evalroi [--static]
 
-  a. roi.json = tools/roi_build.build() from the stored sims (same rows, same best); the owner's REAL prices ($91.80 / $63 / $97.20 / $165,
+  a. roi.json = tools/roi_build.build() from the stored sims (same rows); no best buy while trading is on hold, while all 5 accounts live, or for
+     a plan he said no to (12-26); the owner's REAL prices ($91.80 / $63 / $97.20 / $165,
      never list); MFFU slots: only the Rapid EOD 25K / 50K have a free funded slot today; best next buy = the free plan with the most
      2026-like $ (Rapid EOD 50K), its line names the 2025-like loss; every plan loses money in a 2025-like market (the caveat is true)
   b. roicore (node): $ per $1 good / bad, payback months, the slot line; earned = the PC's funded trackers' "pt" (none = "no payout
@@ -30,7 +31,7 @@ NQ = os.path.join(ROOT, "tools", "web_public", "nq")
 
 def part_a():
     F = json.load(open(os.path.join(NQ, "roi.json"), encoding="utf-8"))
-    B = RB.build()
+    B = RB.build(day=F["made"])
     strip = lambda d: {k: v for k, v in d.items() if k != "made"}  # noqa: E731
     check("a. roi.json = roi_build.build() from the stored sims (rebuild it after a new run)", strip(F) == strip(B))
     P = {r["name"]: r for r in F["rows"]}
@@ -39,9 +40,16 @@ def part_a():
     check("a. MFFU sim-funded slots today (e6-walk 2026-12-03, lead: funded accounts only, an eval uses none): ATLAS 25K is the one funded -> "
           "Builder 50K 1 free, Builder 25K 1, Rapid EOD 25K 3, Rapid EOD 50K 3; 1 of 5 used",
           [P[n]["free"] for n in ("Builder 50K", "Builder 25K", "Rapid EOD 25K", "Rapid EOD 50K")] == [1, 1, 3, 3] and F["slots"] == {"used": 1, "cap": 5})
-    b = F["best"]
-    check("a. best next buy = the free plan with the most 2026-like $ (Rapid EOD 50K); the line names its 2025-like loss and the card to decide",
+    # 12-26: the page told him to buy a $165 eval he had said no to, while trading was off. Now: his rule first, a buy only when he may buy
+    G, ON, OFF = {"hold": {"until": "2027-01-05"}}, "2026-12-26", "2027-02-01"
+    bs = [RB.build(G, 5, day=ON), RB.build(G, 4, day=ON), RB.build({}, 5, day=OFF)]
+    check("a. no 'best next buy' while trading is on hold, or while all 5 accounts he made the rule with are alive: his rule instead",
+          "best" not in F and F["rule"].startswith("No new eval until one is lost") and all("best" not in x and x["rule"] == F["rule"] for x in bs)
+          and "on hold until Tue Jan 5" in bs[0]["note"] and "on hold" not in bs[2]["note"], [x.get("best") for x in bs])
+    b, c = RB.build({}, 4, no=set(), day=OFF)["best"], RB.build({}, 4, day=OFF)["best"]
+    check("a. trading back on and one account lost: best next buy = the free plan with the most 2026-like $; the line names its 2025-like loss and the card to decide",
           b["key"] == "mffu_rapid_eod_50k" and "2025-like market it loses" in b["line"] and "plan-rapid50k" in b["card"], b)
+    check("a. ... and never the plan he said no to (Rapid EOD 50K, business/decisions.json)", RB.said_no() == {"mffu_rapid_eod_50k"} and c["key"] != "mffu_rapid_eod_50k", c)
     check("a. the caveat is true: every plan's 6-month net is negative in a 2025-like market (and positive in a 2026-like one)",
           all(r["markets"]["Y25"]["net6"] < 0 < r["markets"]["H2"]["net6"] for r in F["rows"]), [(r["name"], r["markets"]["Y25"]["net6"]) for r in F["rows"]])
 
@@ -58,9 +66,10 @@ def part_b():
 import * as C from './roicore.js'; import fs from 'fs';
 const roi = JSON.parse(fs.readFileSync('roi.json'));
 const none = C.model(roi, null), paid = C.model(roi, { mf: { a: [{ id: 'atlas', f: { pt: 800, pn: 1 } }, { id: 'x', f: { pn: 0 } }] } }), zero = C.model(roi, { mf: { a: [{ id: 'atlas', f: { pn: 0, pt: 0 } }] } });
-console.log(JSON.stringify({ none: { e: none.earnedText, spent: none.spent.text, net: none.net, rows: none.rows }, paid: { e: paid.earnedText, net: paid.net }, zero: zero.earnedText, cav: none.caveat }));
+console.log(JSON.stringify({ rule: none.best === null ? none.rule : '', none: { e: none.earnedText, spent: none.spent.text, net: none.net, rows: none.rows }, paid: { e: paid.earnedText, net: paid.net }, zero: zero.earnedText, cav: none.caveat }));
 """)
     R = {r["name"]: r for r in o["none"]["rows"]}
+    check("b. no best buy in the file: the page's line is his rule", o["rule"] == "No new eval until one is lost (your rule).", o["rule"])
     z = R["Builder 50K"]
     check("b. a plan card: $38 per $1 (2026-like) vs $0.29 (2025-like), payback at the first payout ~1.6 months, its funded slot free (the 50K is an eval)",
           z["goodPer"] == 37.78 and z["badPer"] == 0.29 and any("about 1.6 months" in l for l in z["lines"]) and z["slot"] == "1 free MFFU slot"
@@ -92,10 +101,10 @@ def part_c():
             p.wait_for_timeout(300)
             o = p.evaluate("""() => ({ best: document.getElementById('best').textContent, plans: document.querySelectorAll('.rp').length,
                 bestCard: (document.querySelector('.rp.best h2') || {}).textContent, so: document.getElementById('sofar').textContent, cav: document.getElementById('caveat').textContent })""")
-            check("c. roi.html 390: 'You hold 5 accounts (1 funded)', the best move (Rapid EOD 50K), spent on today's 5 accounts $392-$412, "
-                  "4 plan cards (the best one marked), the caveat",
-                  "You hold 5 accounts (1 funded). If you buy again" in o["best"] and "Rapid EOD 50K" in o["best"] and o["plans"] == 4
-                  and o["bestCard"] == "Rapid EOD 50K" and "Spent on today's 5 accounts" in o["so"] and "$392-$412" in o["so"] and "2025-like" in o["cav"], o)
+            check("c. roi.html 390: 'You hold 5 accounts (1 funded)', his rule (no best move), spent on today's 5 accounts $392-$412, "
+                  "4 plan cards (none marked), the caveat",
+                  "You hold 5 accounts (1 funded). No new eval until one is lost" in o["best"] and "Rapid EOD 50K" not in o["best"] and o["plans"] == 4
+                  and not o["bestCard"] and "Spent on today's 5 accounts" in o["so"] and "$392-$412" in o["so"] and "2025-like" in o["cav"], o)
             check("c. roi.html: taps >= 44 px, no sideways scroll, no text under 12 px, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not p.evaluate(SMALL) and not off and not errs, (AK.taps(p)[:3], p.evaluate(SMALL)[:3], off[:2], errs[:2]))
             if "--shots" in sys.argv:
@@ -106,8 +115,7 @@ def part_c():
             p.goto(f"{origin}/nq/accounts.html?at={at}")
             p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
             c = p.evaluate("() => { const a = document.getElementById('roiCard'); return a ? { hidden: a.hidden, href: a.getAttribute('href'), t: a.textContent } : null; }")
-            check("c. Accounts: the eval economics card links to roi.html with the best next buy", c and not c["hidden"] and c["href"] == "roi.html"
-                  and "Rapid EOD 50K at $165.00" in c["t"] and not errs, c)
+            check("c. Accounts: no 'best next money move' card while there is nothing to buy", c and c["hidden"] and not c["t"] and not errs, c)
             ctx.close()
     finally:
         srv.shutdown()

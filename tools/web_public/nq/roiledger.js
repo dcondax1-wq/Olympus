@@ -53,6 +53,7 @@ export function ledger(doc, lite) {
 
 /** the fleet plan's line (PC "fl": {s, n, sl}) or roi.json's best buy; never an id */
 export function buyNext(lite, roi) {
+  if (isObj(roi) && !isObj(roi.best) && roi.rule) return { src: 'rule', text: String(roi.rule), slots: null };   // his own rule beats an old plan line from the PC
   const fl = isObj(lite) && isObj(lite.fl) ? lite.fl : null;
   if (fl && typeof fl.s === 'string' && fl.s.trim()) return { src: 'fleet', text: fl.s.slice(0, 200), slots: typeof fl.sl === 'string' ? fl.sl : null };
   const b = isObj(roi) && isObj(roi.best) ? roi.best : null;

@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from . import config, export, sim
 from .api import ApiError, Client, OutOfTime
 from .base import load_strategies
+from .clocktest import ClockTest
 from .paper import Paper
 from .report import opportunity
 from .scanner import discover, load_overrides, load_series, public, scan
@@ -33,6 +34,8 @@ class Lab:
         self.store, self.ledger = store or Store(), ledger or Ledger()
         self.paper = Paper(self.ledger, cfg)
         self.strats, self.plug_bad = load_strategies() if strategies is None else (strategies, [])
+        # the clock rule on trial: only when the clock strategy is loaded, in rows of its own (the paper account never reads them)
+        self.clock = ClockTest(self.ledger, cfg) if any(x.id == "metals_clock" for x in self.strats) else None
         self.events, self.whole, self.eventsAt, self.eventsT = [], False, None, None
         self.no_list = False
         self.series, self.overrides, self.last, self.sources = {}, {}, None, {}
@@ -76,11 +79,20 @@ class Lab:
 
     def settle(self):
         n = self.paper.settle(self.api, iso())
+        if self.clock:
+            try:
+                self.clock.settle(self.api, iso())
+            except OutOfTime:
+                raise
+            except ApiError as e:                            # the results can wait for the next run; the window coming up cannot
+                self.say(f"  clock results not read: {e}")
         self.src("settle", "Kalshi results", True, f"{n} closed this time")
         return n
 
     def trade(self):
         sigs, ctx = self.last[0], self.last[1]
+        if self.clock:                                       # first: the rule's price is the one seen 20 seconds after the open
+            self.clock.record(ctx)
         new = self.paper.record(sigs, iso())
         opened, missed = self.paper.enter(sigs, ctx)
         self.paper.mark(ctx, iso())
@@ -107,6 +119,8 @@ class Lab:
         src = list(self.sources.values()) + [{"id": "ledger", "name": "Signal ledger", "ok": True, "at": at, "note": f"{len(self.ledger.rows)} rows, chain checked"}]
         export.write("state.json", export.state(self.paper, self.cfg, at, src, warn), self.out)
         export.write("paper.json", export.paper_json(self.paper, at), self.out)
+        if self.clock:
+            export.write("clock.json", self.clock.report(at), self.out)
         if not self.no_list:
             export.write("strategies.json", export.strategies_json(self.strats, self.plug_bad, at), self.out)
         export.write("calib.json", export.calib_json(self.paper, at), self.out)

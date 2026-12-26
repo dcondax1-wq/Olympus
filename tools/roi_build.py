@@ -20,8 +20,12 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from tools import hold as H  # noqa: E402  (the one rule for forecasts while trading is on hold)
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "roi.json")
 LEDGER = os.path.join(ROOT, "tools", "web_public", "nq", "roi_ledger.json")   # every account bought, with its stage (eval / funded)
 PLAN_OF = {"Builder 50K": "mffu_builder_50k", "Builder 25K": "mffu_builder_25k", "Rapid EOD 25K": "mffu_rapid_eod_25k", "Rapid EOD 50K": "mffu_rapid_eod_50k"}
@@ -53,6 +57,9 @@ PLANS = [  # key, name, owner's real price, MFFU sim-funded cap, how many of tod
     ("mffu_rapid_eod_25k", "Rapid EOD 25K", 97.20, 3, FUNDED.get("mffu_rapid_eod_25k", 0)),
     ("mffu_rapid_eod_50k", "Rapid EOD 50K", 165.00, 3, FUNDED.get("mffu_rapid_eod_50k", 0)),
 ]
+# owner 12-21: "no new eval until one is lost" (he held 5), and no Rapid EOD 50K (both cards answered no in business/decisions.json)
+RULE_HELD, RULE = 5, "No new eval until one is lost (your rule)."
+CARDS = {"mffu_rapid_eod_50k": ("plan-rapid50k-max2-rebuys", "rapid-eod-50k")}
 TOTAL_CAP, USED_TOTAL = 5, sum(FUNDED.values())     # MFFU: 5 sim-funded in all; used = funded accounts only (evals use none)
 SESSIONS_A_MONTH = 21
 SPENT = [  # what the owner paid for today's accounts (docs/ACCOUNT_RULES.md, STATE.md); earlier failed evals are not recorded anywhere
@@ -83,7 +90,17 @@ def market(row: dict | None) -> dict | None:
             "first_pay_months": round(fp / SESSIONS_A_MONTH, 1) if fp else None, "lost": s.get("p_lost"), "no_pay": s.get("no_pay", s.get("no_pay_pct"))}
 
 
-def build() -> dict:
+def said_no(path: str | None = None) -> set:
+    """the plans whose own yes / no card he answered no"""
+    j = H.load(path or os.path.join(ROOT, "tools", "web_public", "business", "decisions.json")) or {}
+    st = {i.get("id"): i.get("status") for i in j.get("items") or [] if isinstance(i, dict)}
+    return {k for k, ids in CARDS.items() if any(st.get(i) == "no" for i in ids)}
+
+
+def build(goals: dict | None = None, held_now: int | None = None, no: set | None = None, day: str | None = None) -> dict:
+    """goals / held_now / no / day = the test's own (default: goals.json, the ledger, decisions.json, today)"""
+    goals, held_now = H.load() if goals is None else goals, HELD if held_now is None else held_now
+    no, paused = said_no() if no is None else no, H.on_hold(goals, day)
     rank = _j("research", "plans", "results.json")["rows"]
     bad = _j("research", "badcase", "results.json")["plans"]
     r50 = _j("research", "evalroi", "rapid50_y25.json")
@@ -97,15 +114,19 @@ def build() -> dict:
         g = M["H2"]
         rows.append({"key": key, "name": name, "price": price, "cap": cap, "used": used, "free": free,
                      "markets": M, "break_even_months": g["first_pay_months"] if g and (g["net6"] or 0) > 0 else None})
-    buy = [r for r in rows if r["free"] > 0]
+    # a "best buy" only when he may buy at all: trading is on, one of the 5 is lost, and he has not said no to that plan
+    buy = [r for r in rows if r["free"] > 0 and r["key"] not in no] if not paused and held_now < RULE_HELD else []
     best = max(buy, key=lambda r: r["markets"]["H2"]["net6"]) if buy else None
     spent_lo = round(sum(x["usd"] for x in SPENT), 2)
     spent_hi = round(sum(x.get("usd_hi", x["usd"]) for x in SPENT), 2)
     out = {"v": 1, "made": dt.date.today().isoformat(), "rows": rows, "spent": SPENT, "spent_lo": spent_lo, "spent_hi": spent_hi,
-           "slots": {"used": USED_TOTAL, "cap": TOTAL_CAP}, "held": HELD, "funded": USED_TOTAL,
+           "slots": {"used": USED_TOTAL, "cap": TOTAL_CAP}, "held": held_now, "funded": USED_TOTAL,
            "markets": {"H2": "2026 Jul-Oct-like (the fair test)", "H1": "2026 Jan-Jun-like (good)", "REF": "2021-25 mix", "Y25": "2025-like"},
            "src": "research/plans/results.json + research/badcase/results.json + research/evalroi/rapid50_y25.json (1,000 runs each, real engine)",
            "consfix": "Builder runs predate the 2026-11-26 pass-count fix: their pass % / $ are slightly low (0.1-2.2 points, $4-145 a slot)"}
+    if not best:
+        out["rule"] = RULE
+        out["note"] = (f"Trading is on hold until {H.words(H.end(goals))} and LIT is paused. " if paused else "") + "The numbers below only hold if LIT trades like 2026 again."
     if best:
         g, b = best["markets"]["H2"], best["markets"]["Y25"] or best["markets"]["REF"]
         out["best"] = {"key": best["key"], "name": best["name"], "price": best["price"],
@@ -120,7 +141,7 @@ def main() -> int:
     d = build()
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(d, fh, indent=1)
-    print(d.get("best", {}).get("line", "no free slot"))
+    print(d.get("best", {}).get("line") or d["rule"])
     return 0
 
 

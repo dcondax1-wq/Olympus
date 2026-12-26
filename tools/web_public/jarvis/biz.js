@@ -27,9 +27,11 @@
 //   deps = { facts: () => getFacts(), refreshLive?: () => Promise, refreshKalshi?: () => Promise, kalshiView?: () => obj, now?: () => Date, fetch?, storage? }
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_biz.mjs runs it in node.
 
+import * as HOLD from '../olympus/hold.js?v=1';   // the one rule: no old forecast while trading is on hold
+
 export const FILES = {
   payday: '../business/payday.json', goals: '../business/goals.json', steps: '../hub/steps.json', decisions: '../business/decisions.json', news: '../nq/news_week.json',
-  events: '../pythia/events.json', status: '../status_feed.json', dash: '../business/dash.json', playbook: '../agency/expert/playbook.json',
+  events: '../pythia/events.json', status: '../status_feed.json', dash: '../business/dash.json', atlasonly: '../business/atlas_only.json', playbook: '../agency/expert/playbook.json',
 };
 // the Market Brain hubs (brain-page 2026-12-02, nq/market.html): nq/hubs/index.json + one small file per hub
 export const HUB_IDS = ['dayplan', 'news', 'liquidity', 'twins', 'intermarket', 'orderflow', 'edge'];
@@ -134,8 +136,10 @@ export function match(text) {
 function store(deps) { return deps && deps.storage !== undefined ? deps.storage : (typeof localStorage !== 'undefined' ? localStorage : null); }
 function keep(deps, name, j) { const s = store(deps); if (!s) return; try { s.setItem(PREFIX + name, JSON.stringify({ at: Date.now(), j })); } catch (_) { /* full / private */ } }
 function kept(deps, name) { const s = store(deps); if (!s) return null; try { const o = JSON.parse(s.getItem(PREFIX + name) || 'null'); return isObj(o) && o.j ? o : null; } catch (_) { return null; } }
+const obj1 = (x) => (isObj(x) ? x : {});
 const SLIM = {
-  goals: (j) => ({ date: j.updated, hold: arr(j.ladder).filter((x) => isObj(x) && x.when === 'on hold').map((x) => x.id), pay1: txt((arr(j.ladder).find((x) => isObj(x) && x.id === 'pay1') || {}).detail, 400) }),
+  goals: (j) => ({ date: j.updated, until: isObj(j.hold) ? txt(j.hold.until, 10) : '', step: Object.fromEntries(arr(j.ladder).filter((x) => isObj(x) && /_pass$/.test(x.id) && x.when === 'on hold').map((x) => [x.id, { what: txt(x.what, 40), detail: txt(x.detail, 400) }])), hold: arr(j.ladder).filter((x) => isObj(x) && x.when === 'on hold').map((x) => x.id), pay1: txt((arr(j.ladder).find((x) => isObj(x) && x.id === 'pay1') || {}).detail, 400) }),
+  atlasonly: (j) => ({ from: j.from, made: j.made, rows: { H2: { usd_month: num(obj1(j.rows).H2 && j.rows.H2.usd_month), net_month: num(obj1(j.rows).H2 && j.rows.H2.net_month), p50_6m: num(obj1(j.rows).H2 && j.rows.H2.p50_6m) }, REF: { usd_month: num(obj1(j.rows).REF && j.rows.REF.usd_month) } } }),
   payday: (j) => ({ date: j.date, what: txt(j.what, 160), markets: j.markets, rows: j.rows }),
   steps: (j) => ({ updated: j.updated, items: arr(j.items).slice(0, 12).map((i) => ({ id: i.id, n: i.n, title: txt(i.title, 90), what: txt(i.what, 200), where: txt(i.where, 20), optional: !!i.optional, copy: txt(i.copy, 60) })) }),
   decisions: (j) => ({ updated: j.updated, items: arr(j.items).filter(isObj).slice(0, 24).map((i) => ({ id: i.id, status: txt(i.status, 10), question: txt(i.question, 160), recommend: txt(i.recommend, 10), why: txt(i.recommend_why, 160), usd_month: num(i.usd_month) })) }),
@@ -570,9 +574,23 @@ A.window = async (deps, nowD) => {
   if (!rows.length) return { text: 'Zlarior (LIT) enters 02:00 to 15:30 ET and is flat by 15:55; ATLAS trades its members\' own hours. No live window line from the PC right now.', src: liveSrc(L, +nowD) };
   return { text: rows.join('\n'), src: liveSrc(L, +nowD) };
 };
-A.month = async (deps, nowD) => {
-  const f = await getFile('dash', deps), d = f && f.j;
-  const h2 = d && d.plan && d.plan.h2, lines = [];
+/* the hold (olympus/hold.js) as biz's slim goals file keeps it: { G: what the rule reads, on, until } */
+async function holdNow(deps, nowD) {
+  const f = await getFile('goals', deps).catch(() => null), j = f && isObj(f.j) ? f.j : null, day = etNow(nowD).ymd;
+  const G = j ? { hold: j.until ? { until: j.until } : null } : null;                        // a copy saved by an older version has no date: read as "no hold in the file"
+  return { G, day, on: HOLD.onHold(G, day), until: HOLD.holdEnd(G), steps: j ? obj1(j.step) : {}, file: f };
+}
+A.month = async (deps, nowD, text) => {
+  const f = await getFile('dash', deps), d = f && f.j, H = await holdNow(deps, nowD);
+  const h2 = d && d.plan && !HOLD.oldForecast(d.plan.built || d.built, H.G, H.day) && d.plan.h2, lines = [];
+  if (!h2 && HOLD.oldForecast(d && d.plan && (d.plan.built || d.built), H.G, H.day)) {      // 12-26: "$1,857 a month, first month in the plus Dec 2026" was a plan with both bots on
+    const F = await getFile('atlasonly', deps), say = HOLD.atlasLine(F && F.j), x = HOLD.atlasOnly(F && F.j), year = /\b(year|12 months|twelve months|20\d\d)\b/.test(String(text || '').toLowerCase());
+    if (H.on) lines.push(`Nothing right now: trading is paused until ${HOLD.dayWord(H.until)}, and an account's profit is not money until MFFU pays it.`);
+    if (say) lines.push(say);
+    if (say && year && x.half != null) lines.push(`I have no honest number for a whole year. That run covers the first 6 months: a typical one pays ${usd(x.half)} in all, before tax.`);
+    if (!say) lines.push('I have no newer estimate to give you: the ATLAS-only file did not load, and the old plan was made before the pause.');
+    return { text: lines.join('\n'), src: srcLine(`the ATLAS-only estimate${x && x.made ? ', made ' + x.made : ''}`, F, +nowD) };
+  }
   if (h2 && h2.accounts.length) {
     const plan = (x) => /next buy|plan|planned/i.test(x.name), have = h2.accounts.filter((x) => x.net_m != null && !plan(x)), later = h2.accounts.filter((x) => x.net_m != null && plan(x));
     const tot = have.reduce((a, x) => a + (x.net_m || 0), 0), mon = (m) => { const k = /^(\d{4})-(\d{2})$/.exec(String(m || '')); return k ? `${MON[+k[2] - 1]} ${k[1]}` : String(m || ''); };
@@ -581,7 +599,7 @@ A.month = async (deps, nowD) => {
     const nx = h2.fleet.find((x) => x.net_mean != null && x.net_mean > 0);
     if (nx) lines.push(`First month in the plus: ${mon(nx.month)} (about ${usd(nx.net_mean)}).`);
   }
-  if (d && d.edge && d.edge.now && num(d.edge.now.usd_month) != null) lines.push(`Zlarior's last 40 sessions replayed: ${usd(d.edge.now.usd_month)} a month (BACKTEST on real bars, costs in, not a promise).`);
+  if (lines.length && d.edge && d.edge.now && num(d.edge.now.usd_month) != null) lines.push(`Zlarior's last 40 sessions replayed: ${usd(d.edge.now.usd_month)} a month (BACKTEST on real bars, costs in, not a promise).`);
   if (!lines.length) return { text: 'I cannot read the money plan (business/dash.json) right now.', src: srcLine('business/dash.json', f, +nowD) };
   return { text: lines.join('\n'), src: srcLine(`business/dash.json${d && d.built ? ', built ' + String(d.built).slice(0, 10) : ''}`, f, +nowD) };
 };
@@ -589,7 +607,12 @@ A.pass = async (deps, nowD, text) => {
   const L = await freshLive(deps), q = String(text || '').toLowerCase(), et = etNow(nowD);
   const want = /\batlas\b/.test(q) ? /atlas/i : /\b25k\b|#2/.test(q) ? /25K #2/ : /\b50k\b|zlarior|lit\b/.test(q) ? /Zlarior/ : null;
   const evals = accountsOf(L).filter((a) => a.stage === 'eval' && (!want || want.test(a.name)));
-  const f = await getFile('dash', deps), h2 = f && f.j && f.j.plan && f.j.plan.h2;
+  const f = await getFile('dash', deps), H = await holdNow(deps, nowD), old = HOLD.oldForecast(f && f.j && f.j.plan && (f.j.plan.built || f.j.built), H.G, H.day), h2 = !old && f && f.j && f.j.plan && f.j.plan.h2;
+  if (H.on) {                                                         // no pass date while trading is on hold: what is left, and the goals file's own odds
+    const r25 = /\brapid\b/.test(q), id = r25 ? 'r25_pass' : /\b25k\b|#2/.test(q) ? 'z25_pass' : /\b50k\b|zlarior|lit\b/.test(q) ? 'z50_pass' : null;
+    const rows = want && /atlas/i.test(String(want)) ? [] : (id ? [id] : ['z50_pass', 'z25_pass', 'r25_pass']).map((k) => H.steps[k]).filter(isObj);
+    if (rows.length) return { text: [`No pass date: trading is paused until ${HOLD.dayWord(H.until)}.`, ...rows.map((x) => `${x.what.replace(/ passes$/, '')}: ${x.detail}`), 'Estimates, not a promise.'].join('\n'), src: srcLine('business/goals.json', H.file, +nowD) };
+  }
   const est = (nm) => { if (!h2) return null; const x = h2.accounts.find((y) => (/50K/.test(nm) && y.key === 'Z50') || (/25K #2/.test(nm) && y.key === 'N25')); return x && x.pass_date ? x.pass_date : null; };
   if (!evals.length) return { text: want && /atlas/i.test(String(want)) ? 'ATLAS already passed: it trades the funded 25K.' : 'No eval account on the PC report right now.', src: liveSrc(L, +nowD) };
   const rows = evals.map((a) => { const pd = est(a.name); return `${a.name}: ${usd(a.toTarget)} to pass (balance ${usd(a.balance)}, ${usd(a.room)} room)${pd ? `; most likely passes around ${dayText(pd, et.ymd)} (estimate)` : ''}.`; });

@@ -7,8 +7,9 @@
 //   setAppsSource(mod)      the apps list getFacts() reports (apps.js when it loaded, else fallbackApps below)
 //   markManualTrade(ids) / manualTrades() / withManualTrades(live, marks, now)   the owner's own keep-alive trades (below)
 // Sources (read-only; nothing here ever writes to a bot):
-//   live.json   the NQ bots (the PC's heartbeat publish, branch `live` of nq-dashboard): the GitHub API first (fresh), then
-//               raw.githubusercontent (GitHub's CDN keeps it ~5 min); after a 403 / 429 the API rests 15 min.
+//   the PC feed the NQ bots (../pc_feed.js: the PC's own status post) and nothing else. The old GitHub live.json was dropped on 2026-12-26:
+//               it sat on the closed first account, unsigned, so whoever took that name could have shown fake balances while the PC is off.
+//               Only on a local test server (DEV_ONLY, like ../live.js) a stand-in live.json is asked: the browser tests answer it.
 //   kalshi.json the Kalshi bot's status: ONLY this site's own copy (../kalshi.json, put next to the pages by pc_publish when the VM's kit
 //               left one). The bot's old feed repo (kalshi-feed) lives on the suspended GitHub account: never asked (night-bugsweep
 //               2026-11-19: it was a 404 in the console on every Jarvis load). When the PC feed carries Kalshi's cards (the paper tests,
@@ -22,11 +23,10 @@
 //   extras      the old Jarvis add-ons: BTC / ETH / SOL from CoinGecko's public price API (CORS open, no key; cached 5 min),
 //               the verse and the quote of the day (bundled here, so they work offline).
 
-export const OWNER = 'demetrades2000-coder';
-export const REPO = 'nq-dashboard';
+const DEV_ONLY = /^(127\.0\.0\.1|localhost)$/.test((globalThis.location && globalThis.location.hostname) || '');
 export const URLS = {
-  liveApi: `https://api.github.com/repos/${OWNER}/${REPO}/contents/live.json?ref=live`,
-  liveRaw: `https://raw.githubusercontent.com/${OWNER}/${REPO}/live/live.json`,
+  // the browser tests' stand-in for the PC's numbers, asked on a local test server only (the name is not a legal GitHub account, so nobody can own it)
+  liveTest: DEV_ONLY ? 'https://raw.githubusercontent.com/_local_test_/none/live/live.json' : null,
   // the Kalshi bot's feed: this site's own copy only (its old repo kalshi-feed is on the suspended account: never asked)
   kalshiLocal: '../kalshi.json',
 };
@@ -124,7 +124,7 @@ export function whenLine(d = new Date()) {
 }
 
 // ------------------------------------------------------------------------------------------------ live.json: the NQ bots
-const L = { j: null, at: 0, okAt: 0, err: null, busy: null, apiUntil: 0 };
+const L = { j: null, at: 0, okAt: 0, err: null, busy: null };
 // Hidden bots (owner 2026-11-15: "Zlarior and ATLAS only for now"): the switch is dashboard_view.json "hidden_bots" in the repo
 // (engine/hidden_bots.py, default ["blitz"]); the builders take those bots out of every published file and stamp "hidden_bots", and every
 // page asks window.OLY_HIDDEN.has(bot) before it draws a bot. The last list a file carried is kept (localStorage oly.hiddenBots) so the
@@ -227,7 +227,7 @@ export function kalshiPaper(j) {
 }
 // SYNC (night A 2026-11-16): the PC feed (../pc_feed.js, the ntfy report tools/pc_report.py posts every 15 min, what the Gate, the hubs and
 // Zenith lay over home.json) wins when it is newer, so Jarvis says the same drawdown / today's $ / data age as every other page, also when
-// the PC runs without GitHub (then live.json on GitHub stays old). Runs after each GitHub read; one at a time; 4 s at most.
+// the PC runs without GitHub. One at a time; 4 s at most.
 let feedBusy = null;
 function pcFeedOver() {
   const F = globalThis.PC_FEED;
@@ -243,7 +243,7 @@ function pcFeedOver() {
       } else if (lite && base && base.src === 'pc_feed') { L.okAt = Date.now(); L.err = null; }   // the same post again: still live
       feedBusy = null;
       return lite || null;
-    } catch (_) { /* the GitHub copy stays */ }
+    } catch (_) { /* what is on screen stays */ }
     feedBusy = null;
     return null;
   })();
@@ -263,8 +263,7 @@ export const pcFeedReady = () => feedBusy || Promise.resolve();
 export function refreshLive() {
   if (L.busy) return L.busy;
   L.busy = (async () => {
-    // the PC's own feed FIRST (night-feedsA 2026-11-18): the GitHub live.json below lives on the old, suspended account (every read
-    // was a 404 in the console); it is asked only when the PC feed has nothing (no status_feed.json, ntfy down, a test site)
+    // the PC's own feed is the only source (2026-12-26); no post = the last numbers this phone saw, marked as such, or "no signal"
     let F0 = null;
     try { F0 = await feedLib(); } catch (_) { F0 = null; }
     if (F0) {
@@ -273,22 +272,14 @@ export function refreshLive() {
       if (lite) { L.at = Date.now(); L.busy = null; emit('live'); return; }
     }
     try {
-      let j = null;
-      if (Date.now() > L.apiUntil) {
-        try {
-          const r = await get(URLS.liveApi, { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } });
-          if (r.ok) j = await r.json(); else if (r.status === 403 || r.status === 429) L.apiUntil = Date.now() + 15 * 60e3;
-        } catch (_) { /* fall back to raw */ }
-      }
-      let gerr = null;
-      if (!j) { try { const r = await get(URLS.liveRaw + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' }); if (r.ok) j = await r.json(); else gerr = new Error('live feed ' + r.status); } catch (e2) { gerr = e2; } }
-      if (j && typeof j === 'object' && (!L.j || (+j.t || 0) >= (+L.j.t || 0))) { L.j = j; L.okAt = Date.now(); L.err = null; LS.set('jarvis.lastLive', { t: j.t, board: slim(j) }); }
-      else if (!j && gerr && !globalThis.PC_FEED) throw gerr;
-      else if (!j && gerr) L.err = String(gerr.message || gerr);
+      if (!URLS.liveTest) throw new Error('no status post from the PC');
+      const r = await get(URLS.liveTest + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' }), j = r.ok ? await r.json() : null;
+      if (!j || typeof j !== 'object') throw new Error('live feed ' + r.status);
+      if (!L.j || (+j.t || 0) >= (+L.j.t || 0)) { L.j = j; L.okAt = Date.now(); L.err = null; LS.set('jarvis.lastLive', { t: j.t, board: slim(j) }); }
     } catch (e) { L.err = String((e && e.message) || e); }
     L.at = Date.now(); L.busy = null;
     emit('live');
-    if (!F0) pcFeedOver();                          // pc_feed.js came late: the PC feed now, never holding the GitHub answer up
+    if (!F0) pcFeedOver();                          // pc_feed.js came late: the PC feed now
   })();
   return L.busy;
 }

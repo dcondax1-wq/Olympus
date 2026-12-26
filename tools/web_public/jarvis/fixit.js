@@ -44,7 +44,7 @@ export const CODES = {
   room_stuck: 'under $100 of room above the floor', room_low: 'a quarter of the max loss or less left above the floor',
   pc_ok: 'PC heard on time', bot_ok: 'bot and bot server running', nt_ok: 'NinjaTrader open, connected, lists every armed account',
   armed_ok: 'every account that is on is armed', bars_ok: 'price bars fresh', k7_ok: '7-day clocks fine', room_ok: 'room fine', acct_ok: 'the account is fine',
-  all_ok: 'everything checked is fine',
+  all_ok: 'everything checked is fine', emergency: 'a stuck trade, the PC off with a trade open, or "emergency": the steps, no checks',
 };
 
 /* ------------------------------------------------------------------------------------------------ words */
@@ -121,7 +121,33 @@ const WHY_STRAT = R('\\b(more|less|fewer|so few|so little|often|usually|strateg\
 /* never ours: the personal assistant, settings, page design, money numbers (answers.js and the brain own those) */
 const GUARD = R('\\b(remind|reminder|remember|note|notes|weather|forecast|timer|alarm|define|translate|joke|my name|bot name|agency name|rename|theme|layout|design|colou?rs?|font|page|screen|button|typo|spelling|how much|balance|payouts?|profit|price(?! bars?\\b)|levels?|tax|taxes|planner|calendar|kalshi|agency|leads?|website)\\b');
 
+/* an emergency (12-26): a trade that hangs, the PC / the internet / NinjaTrader gone with a trade open, "emergency", "flatten everything". The steps are
+   the owner manual's (renaissance/mffu.html #emergency), at once: no feed, no checks. Status questions ("is a trade open") stay with answers.js. */
+const SOS = [
+  R('\\bemergency\\b'),
+  R('\\b(trade|position) (is |looks |seems |got |just )?(stuck|frozen|froze|hanging|hung|wont close|cant close|not closing)\\b|\\b(stuck|frozen|froze|hung|crashed|died) (in|with|during) (a|the|my|this|an open) (open )?(trade|position)\\b'),
+  R('(?=.*\\b(pc|computer|laptop|bot|internet|wifi|power|ninjatrader|nt8?)( \\w+)? (off|dead|down|died|out|silent|gone|crashed|froze|frozen)\\b)(?=.*\\b((trade|position)( is| still| is still)? open|open (trade|position)|in a trade)\\b)'),
+  R('^ ((please|jarvis|how do i|how can i|can i|i need to|i want to) )*(flatten|get (me )?out of (a|the|my|this) (trade|position))\\b'),
+];
+const SOS_NOT = R('\\b(fund|funds|savings?|remind|contacts?|kalshi|agency|leads?|websites?|any|how (much|many)|yesterday|last (week|month))\\b');
+export function emergency(q) { const n = N(q); return n.length < 300 && !SOS_NOT.test(n) && SOS.some((rx) => rx.test(n)); }
+function sosReply() {
+  const fix = 'Want out now, PC on: your PC link, the safety page, FLATTEN (tap twice). PC off, or that page does not open: Tradovate / MFFU app on the phone > the account > Flatten.';
+  return {
+    text: ["An open trade's stop and target sit at the broker. They still work if the PC, NinjaTrader or the internet dies.", 'Do nothing first: the stop and target close the trade even if the bot is frozen.',
+      '1. Want out now, PC on: your PC link, the safety page, FLATTEN (tap twice). The bot keeps running, no new entry today.',
+      '2. PC off, or that page does not open: Tradovate / MFFU app on the phone > the account > Flatten.',
+      '3. Never add a stop yourself. Tell Claude what you saw.',
+      '4. PC off or silent: at the PC, double-click tools/bat/PC_DOCTOR.bat. It only looks. Read MOST LIKELY CAUSE and run the line under NEXT STEP.',
+      'Every step is on the MFFU center page, under Emergency.'].join('\n'),
+    say: "Do nothing first: an open trade's stop and target sit at the broker and still work if the PC dies. To get out now: with the PC on, the safety page, then flatten. With the PC off, the Tradovate or MFFU app on your phone, the account, then flatten.",
+    links: [{ href: link('mffu').href + '#emergency', label: 'Emergency steps' }], intent: 'fixit', from: "your owner manual's Emergency card · no live check",
+    findings: [{ code: 'emergency', level: 'info', who: 'Open trade', text: "The steps for a stuck trade or a dead PC. This is not a live check.", fix }], request: null,
+  };
+}
+
 export function match(q) {
+  if (emergency(q)) return true;
   const n = N(q);
   if (n.length < 4 || n.length > 300 || GUARD.test(n)) return false;
   if (POS.some((rx) => rx.test(n))) return true;
@@ -151,13 +177,17 @@ const FEE = { lit: 91.8, b25k_2: 63, rapid: 97.2, rapid2: 97.2, rapid3: 97.2 }; 
 const RANK = { bad: 0, warn: 1, info: 2, ok: 3 };
 const HAND_BY = 16 * 60 + 5;                                                // engine/keepalive HAND_BY: "place 1 MNQ by hand before 16:05 ET"
 const KA_WIN = '3:33-3:48 PM ET';                                           // engine/keepalive FULL_WINDOW (a full CME day)
+// BOTS_BACK.bat never arms a real account: after his own Stop the bot looks back while it takes no trade, not even the 7-day keep-alive
+const UNARMED = ' A bot you stopped yourself comes back unarmed and takes no trade, not even the 7-day keep-alive: ask Claude for the next click.';
 const STEP = {
-  restart: 'At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server). The bot light should turn green within 15 minutes.',
-  pcOn: 'At the PC: make sure it is on, awake, online and signed in to Windows (the reports need a signed-in user), then double-click BOTS_BACK.bat.',
+  restart: 'At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server). The bot light should turn green within 15 minutes.'
+    + UNARMED,
+  pcOn: 'At the PC: make sure it is on, awake, online and signed in to Windows (the reports need a signed-in user), then double-click BOTS_BACK.bat.'
+    + UNARMED,
   ntOpen: 'At the PC: open NinjaTrader and log in, then check its Accounts tab lists every account (BOTS_BACK.bat also opens it and waits for the price bars).',
   ntConnect: 'In NinjaTrader: Control Center > Connections, connect your account logins, then check the Accounts tab lists every account.',
   bars: 'At the PC, in NinjaTrader: re-add LE_BarFeed on the MNQ 5-minute chart (BOTS_BACK.bat also checks the bars and waits for them).',
-  green: 'The bot light should then turn green within 15 minutes (no "not in NinjaTrader"); if it does not, double-click BOTS_BACK.bat.',
+  green: 'The bot light should then turn green within 15 minutes (no "not in NinjaTrader"); if it does not, double-click BOTS_BACK.bat.' + UNARMED,
   yours: 'If that is on purpose, nothing to do. Arming and switching accounts stay yours at the PC: JARVIS never arms an account.',
   claude: 'Not on purpose? Send this to Claude: it checks the PC report and tells you why (Claude never arms an account either).',
   wait: 'Usually just a slow post. If it is still late in 15 minutes, check the PC is on and online.',
@@ -204,8 +234,8 @@ export function analyze(I) {
     if (late) add('pc_late', 'warn', 'PC', '', G(`The PC's check-in is late: last heard ${ago(age)}, its next post was due ${span(Math.max(60, num(light.over) || 0))} ago.`, [], `PC check-in late (heard ${ago(age)})`), '', { fix: STEP.wait });
     if (off.includes('stopped')) {
       const why = Array.isArray(core.stop) ? scrub(core.stop[1], 80) : '';
-      add('bot_stopped', 'bad', 'Bot', '', G(`The bot is stopped on the PC${why ? ` (${why})` : ''}, so no account can trade.`, ['If you stopped it on purpose, nothing to do. To bring it back: ' + STEP.restart.charAt(0).toLowerCase() + STEP.restart.slice(1) + ' If it stays off, ask Claude for the next click.'], 'bot stopped on the PC'));
-    } else if (off.includes('bot stopped')) add('bot_stopped', 'bad', 'Bot', '', G('The bot server runs, but the bot is stopped, so no account can trade.', [STEP.restart + ' A bot you stopped yourself stays off after that: ask Claude for the next click.'], 'bot stopped (server running)'));
+      add('bot_stopped', 'bad', 'Bot', '', G(`The bot is stopped on the PC${why ? ` (${why})` : ''}, so no account can trade.`, ['If you stopped it on purpose, nothing to do. To bring it back: ' + STEP.restart.charAt(0).toLowerCase() + STEP.restart.slice(1)], 'bot stopped on the PC'));
+    } else if (off.includes('bot stopped')) add('bot_stopped', 'bad', 'Bot', '', G('The bot server runs, but the bot is stopped, so no account can trade.', [STEP.restart], 'bot stopped (server running)'));
     if (off.includes('bot server down')) add('bot_down', 'bad', 'Bot', '', G('The bot server on the PC is not answering, so no account can trade.', [STEP.restart], 'bot server not answering'));
     if (ntClosed) add('nt_closed', mkt === false ? 'warn' : 'bad', 'NinjaTrader', '', G(mkt === false ? `NinjaTrader is closed on the PC. The market is closed too${re ? ` (NQ reopens ${re})` : ''}, so nothing is missed yet.` : 'NinjaTrader is closed on the PC, so no order can go out.',
       [STEP.ntOpen], mkt === false ? 'NinjaTrader closed (market closed)' : 'NinjaTrader closed in the session'));
@@ -539,6 +569,7 @@ export function createFixit(opts) {
     return { BL: ok ? BL : null, lite, core, heardT, m, off: await offDays(raw) };
   }
   async function diagnose(q) {
+    if (emergency(q)) return sosReply();
     const now = nowS();
     try {
       const g = await gather(now);
@@ -594,6 +625,6 @@ export function createFixit(opts) {
     writeLog(l.concat([{ t: nowMs, h }]));
     return { ok: true };
   }
-  return { match, diagnose, send, sentToday, CODES };
+  return { match, emergency, diagnose, send, sentToday, CODES };
 }
 export default createFixit;

@@ -74,6 +74,12 @@ for (const q of ['what is my zip code', 'whats the gate code', 'what is the lock
   const t = Date.now(), now = Date.parse('2026-12-25T20:00:00-05:00'), a = await B.first(now), ta = Date.now() - t, all = await B.lines(now); check('the payout rules come before the rest', a.some((l) => l.id === 'pay.builder_25k.min') && a.length < all.length, [ta, a.length, all.length]); check('the first lines are the first lines of the whole book', a.every((l, i) => all[i].id === l.id)); }
 { const W = await import('./jarvis_world.mjs'), f0 = globalThis.fetch; W.useStorage(W.phone()); globalThis.fetch = W.fakeFetch; const y = await W.newJarvis({}), J = y.J || y; await J.ask('can atlas survive a 300 dollar loss'); const r = await J.ask('how did we do this month'); check('a follow-up gets the month\'s total too, not the plan', r.intent === 'm_line' && /trade log/.test(r.text), r.text); const z = await J.ask('arm the bot'); check('an order is still refused', z.intent === 'refuse', z.intent); globalThis.fetch = f0; }
 
+/* ---- an emergency goes first: the whole of JARVIS, not only fixit.js on its own, gives the steps (it used to say "Nothing for the bots today") */
+{ const W = await import('./jarvis_world.mjs'), f0 = globalThis.fetch; W.useStorage(W.phone()); globalThis.fetch = W.fakeFetch; const y = await W.newJarvis({}), J = y.J || y;
+  for (const q of ['a trade is stuck', 'a trade is stuck what do I do', 'the pc is off and a trade is open', 'the pc is off and a trade is open what do I do', 'emergency']) { const r = await J.ask(q); check('emergency steps: ' + q, /still work if the PC/.test(r.text) && /Tradovate \/ MFFU app/.test(r.text) && /mffu\.html#emergency$/.test(((r.links || [])[0] || {}).href), r.text.slice(0, 160)); }
+  for (const q of ['is a trade open', 'what is my emergency fund']) { const r = await J.ask(q); check('no emergency: ' + q, !/still work if the PC/.test(r.text), r.text.slice(0, 160)); }
+  globalThis.fetch = f0; }
+
 /* ---- the money solver on its own: every figure from a book line, and nothing when the book has no line for it */
 { const { createMoney } = await import(pathToFileURL(path.join(JV, 'money.js')).href);
   const W = await import('./jarvis_world.mjs'), f0 = globalThis.fetch; W.useStorage(W.phone()); globalThis.fetch = W.fakeFetch; const say = async (L) => { const y = await W.newJarvis({}), J = y.J || y; let r = null; for (const q of L) r = await J.ask(q); return r.text; };

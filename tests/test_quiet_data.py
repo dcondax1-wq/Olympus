@@ -121,11 +121,26 @@ def node_part():
         h = os.path.join(tmp, "h.cjs")
         with open(h, "w", encoding="utf-8") as fh:
             fh.write(HARNESS)
-        r = subprocess.run([exe, h, os.path.join(WEB, "olympus", "quiet-net.js")], capture_output=True, text=True, timeout=60)
-        if r.returncode:
-            check("a. the node harness runs", False, r.stderr[-800:])
-            return
-        o = json.loads(r.stdout)
+        # 2026-12-26: the old account's PC feed (nq-dashboard) is retired in the real file; the ask-once / 4 s / tap rules are still tested
+        # on a copy where that one source is a normal one, and the real file must never put it on the network
+        real = open(os.path.join(WEB, "olympus", "quiet-net.js"), encoding="utf-8").read()
+        lab, cut = re.subn(r"(/nq-dashboard/'), retired: true, why: '[^']*'", r"\1", real)
+        check("a. quiet-net.js marks the old account's PC live feed (raw + API) retired", cut == 2, cut)
+        copy = os.path.join(tmp, "quiet-lab.js")
+        with open(copy, "w", encoding="utf-8") as fh:
+            fh.write(lab)
+        got = []
+        for src in (copy, os.path.join(WEB, "olympus", "quiet-net.js")):
+            r = subprocess.run([exe, h, src], capture_output=True, text=True, timeout=60)
+            if r.returncode:
+                check("a. the node harness runs", False, r.stderr[-800:])
+                return
+            got.append(json.loads(r.stdout))
+        o, rl = got
+        check("a. the real file: the old account's PC feed is never asked (raw, API, not after a tap); an instant local 404 and a plain 'retired' line",
+              rl["raw"]["calls"] == 0 and rl["api"]["calls"] == 0 and rl["hang"]["calls"] == 0 and rl["gesture"]["tried"] == 0 and rl["gesture"]["status"] == 404
+              and set(rl["raw"]["status"]) == {404} and rl["raw"]["quiet"] and rl["raw"]["line"] == "PC live feed (raw): retired (the PC posts its own status now), never asked",
+              [rl["raw"], rl["api"], rl["hang"], rl["gesture"]])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     R = o["raw"]
