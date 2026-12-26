@@ -124,6 +124,14 @@ def part_a():
                                                      ex("2026-11-18", 600.0, acct="atlas", bot="atlas")])
     check("a. ahead: far above the expected $ a week", {s["name"]: s for s in big["strategies"]}["ATLAS"]["verdict"] == "ahead",
           big["strategies"])
+    G = {"hold": {"until": "2027-01-05"}}
+    st = [{"usd": -468.0, "plan_usd_month": 3156}]
+    off, on = (W.pace(st, [], True, {"sessions_done": 5}, {}, G, d) for d in ("2026-12-26", "2026-12-18"))
+    check("a. no pace while trading is paused (12-26: it read 'On pace for -$2,030 a month'); a week before the pause keeps its pace",
+          off == {"usd_month": None, "basis": "paused", "line": "Trading is paused until Tue Jan 5, so there is no pace."} and on["line"].startswith("On pace for -$2,030 a month"), (off, on))
+    check("a. ... and none in week.json as published while the pause is on", not W.H.on_hold(W.H.load(), json.load(open(W.OUT, encoding="utf-8"))["built"][:10])
+          or json.load(open(W.OUT, encoding="utf-8"))["pace"]["basis"] == "paused")
+    check("a. the board line reads clean with it", "so there is no pace. Business" in W.summary({**doc, "pace": off}), W.summary({**doc, "pace": off}))
     p = doc["pace"]["line"]
     check("a. one honest pace line: $ a month, 'estimate', one week is noise",
           p.startswith("On pace for $") and "a month" in p and "estimate" in p and "noise" in p and doc["pace"]["usd_month"] > 0, p)

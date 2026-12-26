@@ -42,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+from tools import hold as H  # noqa: E402  (the one rule for forecasts while trading is on hold)
 
 OUT = os.path.join(ROOT, "tools", "web_public", "business", "week.json")
 ET = ZoneInfo("America/New_York")
@@ -549,7 +550,9 @@ def next_week(week: dict, plan: dict, goals: dict) -> dict:
     return {"from": week["next_from"], "to": week["next_to"], "news": news, "holidays": hol, "decisions": dec[:6], "steps": steps[:4]}
 
 
-def pace(strats: list, accts: list, have_trades: bool, week: dict, plan: dict) -> dict:
+def pace(strats: list, accts: list, have_trades: bool, week: dict, plan: dict, goals: dict | None = None, day: str | None = None) -> dict:
+    if H.on_hold(goals, day):                    # 12-26: "On pace for -$2,030 a month" while nothing trades: one week x 4.3 is not a pace
+        return {"usd_month": None, "basis": "paused", "line": f"Trading is paused until {H.words(H.end(goals))}, so there is no pace."}
     plan_m = sum(_f(s.get("plan_usd_month")) or 0 for s in strats) or None
     if have_trades:
         wk = sum(_f(s.get("usd")) or 0 for s in strats)
@@ -656,7 +659,7 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
            "built_by": "tools/weekly_review.py" + (" on the PC" if on_pc else ""),
            "week": {k: week[k] for k in ("from", "to", "label", "complete", "sessions_done")},
            "pc": pc_line, "accounts": accts, "strategies": strats, "light": exp.get("light"), "changes": ch, "next": nxt,
-           "pace": pace(strats, accts, have, week, plan), **more, "missing": missing,
+           "pace": pace(strats, accts, have, week, plan, goals, H.et_day(now)), **more, "missing": missing,
            "sources": {"trades": src_tr or "none", "plan_updated": plan.get("updated"),
                        "board_pc": B.et_text(pc_t) if pc_t else None}}
     return doc
@@ -682,7 +685,7 @@ def summary(doc: dict) -> str:
             bits.append(f"{s['name']} {usd(s.get('usd'), True)} ({s['trades']} trades, {s['verdict']})")
     head = "Weekly review ready (" + doc["week"]["label"] + ")"
     body = "; ".join(bits) if bits else "no trade list this week"
-    return _clean(f"{head}: {body}. {doc['pace']['line'].split(' (')[0]}. Business: ZEUS this week.", 290)
+    return _clean(f"{head}: {body}. {doc['pace']['line'].split(' (')[0].rstrip('.')}. Business: ZEUS this week.", 290)
 
 
 def lines(doc: dict) -> list:
