@@ -46,12 +46,12 @@ function board(X, redraw, ctx) {
     const rec = d.settled ? `${plural(d.settled, 'paper bet')}, ${d.won} won` : d.verdict === 'paper' ? '0 bets settled' : null;
     a.append(h('span', 'd-l' + (d.running ? ' on' : '')), h('span', 'd-n', h('b', '', d.name), h('small', '', [status(d), rec].filter(Boolean).join('. '))),
       h('span', 'd-m', money ? [h('b', w ? tone(w.mid) : 'nil', w ? usd(w.mid, true) : 'Not rated'), r && !(w && w.mid) ? h('small', '', usd(r.mid) + ' if real') : null] : d.test ? [h('b', '', val(d.test, d.test.v)), h('small', '', 'in tests')] : [h('b', 'nil', d.seen ? 'Rare' : 'Not tested')]),
-      h('span', 'd-b', bar(d.test, d.test ? m[d.test.unit] : 1), h('small', '', d.test ? (money ? `Tested ${val(d.test, d.test.v)} ${each(d.test)}` : each(d.test).replace(/^./, c => c.toUpperCase())) + (range(d.test) ? `, range ${range(d.test)}` : '') : d.seen ? `Seen ${int(d.seen.n)} times${d.seen.c === null ? '' : `, usually ${d.seen.c}¢ each`}` : 'No tested result recorded')));
+      h('span', 'd-b', bar(d.test, d.test ? m[d.test.unit] : 1), h('small', '', d.test ? (money ? `Tested ${val(d.test, d.test.v)} ${each(d.test)}` : each(d.test).replace(/^./, c => c.toUpperCase())) + (range(d.test) ? `, range ${range(d.test)}` : '') + (d.half ? '. Newer half only, the older half lost' : '') : d.seen ? `Seen ${int(d.seen.n)} times${d.seen.c === null ? '' : `, usually ${d.seen.c}¢ each`}` : 'No tested result recorded')));
     a.setAttribute('aria-label', `${d.name}. ${d.tag}. ${money ? (w ? usd(w.mid, true) + ' a week on $' + B : 'Not rated in dollars') + '. ' : ''}${d.test ? `Tested ${val(d.test, d.test.v)} ${each(d.test)}${range(d.test) ? ', range ' + range(d.test) : ''}` : 'No tested result'}. Open the desk`); return a;
   };
   const sum = X.paper.reduce((q, d) => { const w = d.perWeek && d.perWeek[B]; return w ? { mid: q.mid + w.mid, low: q.low + (w.low ?? w.mid), n: q.n + 1 } : q; }, { mid: 0, low: 0, n: 0 });
-  const top = h('div', 'b-top', h('div', '', h('h2', '', 'Honest dollars a week'),
-    money ? h('p', 'b-say', h('strong', tone(sum.mid), usd(sum.mid, true)), h('span', '', ` a week on $${int(+B)} is our estimate for ${sum.n === 1 ? 'the one desk' : `the ${int(sum.n)} desks`} still in the test. The low end says `), h('span', 'nb', usd(sum.low, true)), h('span', '', `. Earned so far: ${X.settled && ctx.D.acc && ctx.D.acc.real !== null ? `${usd(ctx.D.acc.real / 100 * +B, true)} on paper` : '$0.00'}.`)) : h('p', 'quiet', 'Not worked out yet. Until then the desks show what past tests said, after fees.')),
+  const top = h('div', 'b-top', h('div', '', h('h2', '', money ? 'Honest dollars a week' : 'What each desk has shown'),
+    money ? h('p', 'b-say', h('strong', tone(sum.mid), usd(sum.mid, true)), h('span', '', ` a week on $${int(+B)} is our estimate for ${sum.n === 1 ? 'the one desk' : `the ${int(sum.n)} desks`} still in the test. The low end says `), h('span', 'nb', usd(sum.low, true)), h('span', '', `. Earned so far: ${X.settled && ctx.D.acc && ctx.D.acc.real !== null ? `${usd(ctx.D.acc.real / 100 * +B, true)} on paper` : '$0.00'}.`)) : h('p', 'quiet', 'Past tests, after fees. Dollars a week are not worked out yet.')),
     money ? seg('bank', 'Bankroll', [['100', '$100'], ['1000', '$1,000']], B, k => { UI.bank = k; redraw(); }) : null);
   const c = h('section', 'card wide board', top), paper = live.filter(d => d.verdict === 'paper').length, cut = Math.max(paper, 5), rest = live.length - cut > 1 ? live.slice(cut) : [];
   const fold = (key, t, l) => { const x = h('details', 'shut', h('summary', '', t), h('div', 'desks', l.map(row))); x.open = !!UI[key]; x.addEventListener('toggle', () => { UI[key] = x.open; }); return x; };
@@ -81,8 +81,10 @@ function day(D, X, ctx) {
     c.append(h('p', 'lead', 'No paper bet today.'), h('p', 'quiet', n ? `The last scan checked ${int(n)} contracts, ${M.ago(D.scanAt, D.now)}. ${k ? `${int(k)} came close and ${D.opps.some(o => o.decision === 'PAPER') ? 'the rest ' : 'all of them '}lost to costs or doubt.` : 'None came close.'}` : 'The scanner has not written a scan yet.'));
   }
   const cl = X.l.find(d => d.id === K.CLOCK && d.verdict !== 'dead' && d.running), w = cl ? K.windows(D.now) : [];
-  if (w.length) { const at = w[0].at, same = w.filter(q => q.at === at); c.append(h('div', 'next', h('time', '', h('b', '', C.clock(at) + ' ET'), h('span', '', K.dayKey(at) === K.dayKey(D.now) ? 'Today' : new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' }))),
-    h('div', '', h('b', '', 'Next clock test: ' + same.map(q => lower(q.t)).join(', ')), h('small', '', 'Bought on paper only if the scanner is running then and the price is under its limit. Held 15 minutes.')))); }
+  if (w.length) {
+    const ats = [...new Set(w.map(q => q.at))].slice(0, 4), dayOf = a => K.dayKey(a) === K.dayKey(D.now) ? 'Today' : new Date(a).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    c.append(h('div', 'next', h('h3', '', 'Next clock tests'), h('ol', '', ats.map(a => h('li', '', h('time', '', h('b', '', C.clock(a) + ' ET'), h('small', '', dayOf(a))), h('span', '', upper(w.filter(q => q.at === a).map(q => lower(q.t)).join(', ')))))), h('p', 'quiet', 'Bought on paper only if the scanner is running then and the price is under its limit. Held 15 minutes.')));
+  }
   return c;
 }
 function close(D, ctx) {
