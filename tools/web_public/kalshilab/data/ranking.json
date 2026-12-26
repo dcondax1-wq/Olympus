@@ -165,6 +165,38 @@
    "rank": 5
   },
   {
+   "id": "bias_say",
+   "name": "Will X say Y",
+   "lane": "k-bias",
+   "verdict": "watch",
+   "n": 277,
+   "days": null,
+   "winRate": null,
+   "price": null,
+   "cents": -4.1,
+   "lo": null,
+   "hi": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "why": "What a speaker said before could be worth more than the price knows.",
+   "kill": "Not above zero on 100 more events.",
+   "check": "The best cell made +15.2c on 47 older bets, then lost 4.1c on 277 newer ones. 29 cells counted, 0 passed. Betting on the word's own past: +3.5c on 78 newer bets (-20% to +35% per $1), not proven.",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 6
+  },
+  {
    "id": "k_index_moves",
    "name": "S&P hourly markets, a minute after a quick futures move",
    "lane": "k-index",
@@ -194,7 +226,7 @@
      "contracts": 0
     }
    },
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "k_weather_calm",
@@ -226,7 +258,7 @@
      "contracts": 0
     }
    },
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "short_crypto",
@@ -258,7 +290,7 @@
      "contracts": 0
     }
    },
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "carry",
@@ -290,7 +322,7 @@
      "contracts": 0
     }
    },
-   "rank": 9
+   "rank": 10
   },
   {
    "days": 28,
@@ -322,7 +354,7 @@
      "contracts": 0
     }
    },
-   "rank": 10
+   "rank": 11
   }
  ]
 }
