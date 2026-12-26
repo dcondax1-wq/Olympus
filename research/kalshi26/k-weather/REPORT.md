@@ -3,11 +3,12 @@
 Paper only. Prices are the real ask, fee in, one contract, hold to the end. Brackets = 95% range, whole days redrawn 10,000 times. Rules were written first: `PREREG.md`.
 
 ## In plain words
-- **No bet here makes money.** 83 variants counted, 16 carried to six weeks nobody had looked at with these rules (Nov 11 - Dec 25), none passed.
+- **No bet here makes money.** 87 variants counted, 16 carried to six weeks nobody had looked at with these rules (Nov 11 - Dec 25), none passed.
 - **The best lead died honestly.** On evenings when the forecast runs agree within 1 degree, buying the favourite high made +6.5c a contract on May 26 - Nov 9 (305 bets). On the new six weeks: **-0.8c** (175 bets). It costs money to find out, so it stays watch-only.
 - The pattern behind it (the wider the runs disagree, the worse the favourite does) points the same way in both periods: -3.9c a degree before, -1.5c after. The new part alone could be luck (p 0.1865). Even if real, it is smaller than the fee and spread.
 - **The price already knows:** the blend's forecast, its newest change, the thermometer, yesterday's miss, the city's own bias. A regression on all of them explains -0.8% of the market's miss on later days (below zero = worse than nothing).
-- **Waiting for the official daily summary does not help.** In 2,296 cases with a quote after the message, only 7 could still be bought under 98c. The message itself was beyond the final result 16 times in 4,735.
+- **Waiting for the official daily summary does not help.** In 2,296 cases with a quote after the message, only 7 could still be bought at 98c or less, and 4 of those 7 lost: when a settled bucket is still cheap, the market knows something is wrong with the reading. The message itself was beyond the final result 16 times in 4,735.
+- **The new cities abroad** (London, Seoul, Tokyo, Brussels): the airport report settles a bucket 147 times in 53 settled days; only 14 could be bought at 98c or less, all won, about 2c each. The middle spread is 49c. Too thin to matter today, worth another look in a month.
 - Rough guide for a person: in 1F-spread evenings the favourite wins about 6 in 10, at 3F about half, at 4F+ fewer. That is what the price says too.
 
 ## The primary test
@@ -112,6 +113,24 @@ Error = Brier score, lower is better. Our model uses the extreme so far, the tem
 
 ## Settled by The Weather Company
 Its number differed from the National Weather Service report on 2 of 3,397 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and "87 or lower" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,700.
+
+## The new cities abroad (Celsius)
+53 settled days, 318 markets, 13,299 contracts traded in all of them together, middle spread 49c. Settled value minus our highest / lowest report: KXHIGHCRKSI +0: 9; KXHIGHCRJTT +0: 9; KXHIGHCEBBR -1: 1, +0: 8; KXHIGHCEGLL +0: 9; KXLOWCEGLL +0: 8; KXLOWCRKSI +0: 9.
+
+| Rule | Result | Cents a contract |
+|---|---|---|
+| E2 peak in high | - | - |
+| E2 peak in low | - | - |
+| E1 passed bucket high 5+ min | +1.9% (+1.9% to +1.9%), n 1 | 1.86 |
+| E1 passed bucket high 5+ min, any spread | +2.2% (+1.9% to +3.4%), n 9 | 2.17 |
+| E1 passed bucket high 60+ min | - | - |
+| E1 passed bucket high 60+ min, any spread | +2.2% (+1.9% to +2.9%), n 3 | 2.17 |
+| E1 passed bucket low 5+ min | - | - |
+| E1 passed bucket low 5+ min, any spread | +2.7% (+1.9% to +4.9%), n 5 | 2.61 |
+| E1 passed bucket low 60+ min | - | - |
+| E1 passed bucket low 60+ min, any spread | +1.9% (+1.9% to +1.9%), n 4 | 1.86 |
+
+Planned as 6 variants with 1-minute quotes; the request budget only allowed hourly quotes and six of the twenty series, so this is a first look.
 
 ## Every variant on May 26 - Nov 9
 | Rule | FIT | CHECK |

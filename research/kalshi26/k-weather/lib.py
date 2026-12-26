@@ -111,7 +111,7 @@ def shape(m):
     try: m["day"] = f"20{e[:2]}-{MON[e[2:5]]:02d}-{int(e[5:7]):02d}"
     except (KeyError, ValueError): return
     m["stn"], m["kind"] = s; m["y"] = m["res"] == "yes"
-    m["lo"], m["hi"] = (-999, m["cs"] - 1) if m["st"] == "less" else (m["fs"] + 1, 999) if m["st"] == "greater" else (m["fs"], m["cs"])
+    m["lo"], m["hi"] = (-999, math.ceil(m["cs"]) - 1) if m["st"] == "less" else (math.floor(m["fs"]) + 1, 999) if m["st"] == "greater" else (math.ceil(m["fs"]), math.floor(m["cs"]))      # abroad: 3 to 4.9 C = 3 and 4
     try: m["val"] = float(m["ev"])
     except (TypeError, ValueError): m["val"] = None
     return m
@@ -156,10 +156,10 @@ def quote(m, t, age=7200):
 fee = lambda p: math.ceil(.07 * p * (1 - p) * 1e4 - 1e-9) / 1e4
 
 
-def bet(m, side, q, t, rule):
+def bet(m, side, q, t, rule, wide=.0601):
     """one contract at the ask, or None when it could not be bought under the rules"""
     b, a = q; p = round(a if side == "yes" else 1 - b, 4)
-    if a - b > .0601 or not .02 <= p <= .98 or a <= b: return None
+    if a - b > wide or not .02 <= p <= .98 or a <= b: return None
     w = m["y"] == (side == "yes")
     return dict(ticker=m["t"], side=side, t=int(t), price=p, fee=fee(p), won=bool(w), day=m["day"], pnl=round(w - p - fee(p), 4), rule=rule, e=m["e"], s=m["s"])
 
