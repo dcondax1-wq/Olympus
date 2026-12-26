@@ -1,6 +1,6 @@
 {
  "lane": "a-hq",
- "done": false,
+ "done": true,
  "summary": "The Agency HQ is now one calm cockpit: the road to $5,000 a month as a street of shop windows, today's 3 moves, the pipeline in dollars, and every tool behind one door.",
  "items": [
   {
@@ -24,7 +24,7 @@
    "p": "agency/index.html"
   },
   {
-   "t": "A client you add on the client desk or on Offers, or a shop you mark Interested or Won on the Top 100, shows up in this pipeline by itself and counts once; a sample client never counts",
+   "t": "One pipeline for the whole agency: a client on the client desk, in Offers, in the closing room or marked Won in the Top 100 shows up by itself and counts once, dollars too; a sample client never counts",
    "k": "new",
    "p": "agency/index.html"
   },
@@ -99,9 +99,14 @@
    "p": "agency/agency.js"
   },
   {
-   "t": "The make-everything line refuses a real client when it ends in --out client, because that folder is inside the public project; the page says to leave that part off",
+   "t": "A real client's files must never land inside the public project: the make-everything line now has no folder in it, so they go to a private one",
    "k": "found",
    "p": "agency/index.html"
+  },
+  {
+   "t": "Agency HQ is one tap under the shops to decide on the Agency tab; before it was a small link far down",
+   "k": "fix",
+   "p": "renaissance/agency.html"
   }
  ],
  "wire": [
@@ -110,7 +115,6 @@
   "agency/pricebook.py check(): want(\"hq_data.json\", hq_data.main([\"--check\"]) == 0, \"run python -m agency.hq_data\")",
   "captain: a page goes live by setting its \"live\" to true in tools/web_public/agency/sections.json",
   "renaissance/chrome.css: nav.oc-tabbar a font 500 11px -> 500 13px (Agency HQ already does it for itself in hq.css; it fits at 360 px), then drop the override in hq.css",
-  "agency.deliver lives on night-1226-a-ops: land that branch with this one, the HQ shows its command",
   "olympus/olympus.js APPS: the opening screen of /agency/ still says Websites: Agency",
   "later: renaissance/intel/metrics.js, intel/mind.js, intel/hubs/_biz/data.js and gate/arenas.js still read only agency.crm.v1 (the practice list); his real pipeline is agency.hq.deals.v1 (hqcore.js normDeals), money = window.AGENCY_HQ.last"
  ],

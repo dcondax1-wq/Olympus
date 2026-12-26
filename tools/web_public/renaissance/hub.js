@@ -1,6 +1,6 @@
 // THE HUB SHELL (hub.html?id=<registry id>). Contract for a hub's own module: intel/README.md. Text only, never markup from data.
 // Test hook: window.HUBPAGE (ready, id, own, error).
-import core, { RANGES } from './intel/core.js?v=1';
+import core, { RANGES } from './intel/core.js?v=2';
 const $ = (s) => document.getElementById(s), { h, icon, fmt } = core, q = new URLSearchParams(location.search), id = q.get('id') || q.get('h') || location.hash.slice(1) || 'olympus-overview';
 const S = window.HUBPAGE = { ready: false, id, own: false, error: '' };
 const STATE = { live: 'Live: it runs on real data now', partial: 'Partly live', needs: 'Waiting for data', planned: 'Planned' };
