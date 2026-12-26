@@ -52,8 +52,8 @@ Existing, read first: docs/KALSHI.md, tools/kalshi_*.py, research/kalshi_*, docs
 - `data/paper.json` {positions:[], trades:[], equity:[[t,eq]], byStrategy:{}, byCategory:{}, stats:{}} · `data/strategies.json` {strategies:[{id,name,rank,level,hypothesis,edge,evidence,
   data,risk,capital,scale,competition,fails,verdict,numbers:{}}]} · `data/calib.json` {bins:[{p,n,won,lo,hi}],byCategory:{}} · `data/sims.json` {policies:[{id,name,median,p5,p10,p90,p95,dd:{10:,25:,50:,75:,90:},ruin,double}],note}
 
-## 2. ATLAS research hub: package `atlaslab/`, page `tools/web_public/atlaslab/`, docs `docs/atlaslab/`
-On screen: "ATLAS Research" (ATLAS is also one of his bots; say "the ATLAS bot" when you mean that one). Existing, read first: research/kit (use it: fills, costs, stats,
+## 2. DEEP FIELD, the NQ research hub (was ATLAS in the brief): package `atlaslab/`, page `tools/web_public/atlaslab/`, docs `docs/atlaslab/`
+On screen: "Deep Field" (owner 2026-12-25: not ATLAS). ATLAS is only his bot. Folder names stay atlaslab until the lead renames them at landing. Existing, read first: research/kit (use it: fills, costs, stats,
 placebo, deflated Sharpe), research/foundry, docs/TESTED_AND_REJECTED.md, research/flowbase/KNOWLEDGE.json, tools/mnemosyne.py. Never present an old rejected idea as new.
 Colors: the brief's palette. Fonts: Inter + JetBrains Mono with system fallbacks.
 - **a-engine** owns `atlaslab/engine/`, `atlaslab/__main__.py`, `atlaslab/memory/`: hypothesis grammar, research queue (priority, dedupe by hash, budgets), experiment runner, Strategy

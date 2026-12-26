@@ -20,7 +20,7 @@
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=8';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=3';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=4';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
 import { canon, createKnow, fits as why } from './know.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
@@ -96,6 +96,7 @@ const T = [
   ['terrain', 'data', 'Market terrain', 'renaissance/hubs/terrain.html', ['market terrain', 'terrain hub', 'terrain page', 'sessions in 3d', 'session ranges'], ['terrain'], ['nq/hubs/terrain.json'], 'NQ sessions in 3D: how far each day ran, by weekday, and the expected range'],
   ['vol', 'data', 'Volatility weather', 'renaissance/hubs/vol.html', ['volatility weather', 'volatility page', 'volatility hub', 'vix page', 'vix storm', 'vxn page', 'fear page'], ['volatility', 'vix', 'vxn', 'weather'], ['nq/hubs/vol.json'], 'VIX and VXN as a storm: how calm or wild NQ should be'],
   ['calendar', 'data', 'Event clock', 'renaissance/hubs/calendar.html', ['event clock', 'events page', 'economic calendar page', 'news calendar page', 'fed calendar', 'release calendar', 'event calendar', 'economic calendar'], ['events', 'calendar', 'releases', 'news'], ['nq/hubs/events.json', 'nq/news_week.json'], 'the next big US releases: Fed, CPI, jobs, with how NQ moved before'],
+  ['giant', 'data', 'The giant', 'renaissance/hubs/giant.html', ['the giant', 'giant brain', 'giant person', 'person of light', 'order flow brain', 'giant'], ['giant'], ['renaissance/hubs/giant/brain.json'], '587 order flow findings inside a standing person of light: tap the brain, then a region'],
   ['galaxy', 'data', 'Research galaxy', 'renaissance/hubs/brain.html', ['research galaxy', 'research page', 'research pages', 'research hub', 'research library', 'research notes page', 'research dashboard'], ['research', 'galaxy'], ['nq/hubs/research.json'], 'every research write-up: kept, rejected or still testing'],
   ['liquidity', 'data', 'Liquidity map', 'renaissance/hubs/liquidity.html', ['liquidity map', 'liquidity page', 'liquidity hub', 'stop pools page', 'stop pool map'], ['liquidity', 'stop pools'], ['nq/hubs/liquidity.json', 'nq/hubs/liq_walls.json'], 'stop pools as walls: the levels price is most likely to visit next'],
   ['gamma', 'data', 'Gamma field', 'renaissance/hubs/gamma.html', ['gamma field', 'gamma page', 'gamma hub', 'dealer gamma page', 'gex page'], ['gamma', 'gex', 'dix'], ['nq/hubs/gamma.json'], 'dealer gamma: calm or storm, and dark-pool buying'],
@@ -468,6 +469,11 @@ export function createReachPack(opts) {
       const p = etParts(now()), hm = String(p.h).padStart(2, '0') + ':' + String(p.mi).padStart(2, '0'), all = arr(obj(j).events).length ? j.events : arr(obj(nw).events), nx = all.filter((e) => e.date > p.ymd || (e.date === p.ymd && String(e.time || '99') >= hm)), big = nx.filter((e) => e.impact === 'high');
       const w = (e) => `${e.title}, ${dn(e.date)} at ${from('', `${e.date} ${e.time || '00:00'} ET`).ms ? stamp(parseWhen(`${e.date} ${e.time || '00:00'} ET`).ms, parseWhen(`${e.date} 00:00 ET`).ms).replace(/^today /, '') : e.time}`;
       return { text: big.length ? `Next big US release: ${w(big[0])}.${big.length > 1 ? ` Then ${big.slice(1, 4).map(w).join('; ')}.` : ''}` : 'No high-impact US release on the calendar right now.', facts: { next: nx.slice(0, 8).map((e) => ({ day: e.date, time_et: e.time, what: e.title, impact: e.impact })), nq_move_after_5_min_pts: Object.fromEntries(Object.values(obj(obj(j).reactions)).map((r) => [r.name, r.m5])) }, ...from('Event clock (official calendars)', j ? j.asof : nw.built), visual: { kind: 'steps', title: 'Next big releases', unit: '', data: { items: big.slice(0, 5).map((e) => ({ t: w(e), done: false })) }, from: 'Event clock' } };
+    },
+    async giant() {
+      const j = await get('renaissance/hubs/giant/brain.json'), st = obj(obj(j).stats), k = obj(st.status); if (!j || !st.claims) return gone('The giant', 'renaissance/hubs/giant/brain.json');
+      const best = arr(j.regions).map((r) => ({ part: r.name, findings: r.count, best: obj(arr(r.best)[0]).claim }));
+      return { text: `${n0(st.claims)} order flow findings in ${best.length} parts: ${n0(k.kept)} kept, ${n0(k.rejected)} rejected, ${n0(k.waiting)} waiting for data. No order flow trade we tested pays on NQ.`, facts: { findings: st.claims, kept: k.kept, rejected: k.rejected, waiting: k.waiting, tests_counted: st.tests_run, parts: best }, ...from('The giant', '2026-12-25') };
     },
     async galaxy() {
       const j = await get('nq/hubs/research.json'), c = obj(obj(j).counts); if (!j) return gone('the Research galaxy', 'nq/hubs/research.json');

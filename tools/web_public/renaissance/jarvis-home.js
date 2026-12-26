@@ -1,17 +1,134 @@
-/* THE JARVIS HOME SCREEN (home wave 12-25): what is alive on more.html beside the ask box (which stays the page's own script).
- *   the rings       jarvis-rings.js (window.__jhud), fed by the page's live model
- *   the sentence    one line over the rings from today's files (jarvis-brief.js headOf); the live greeting while the PC talks
+/* THE JARVIS PAGE IN THE COMMAND ROOM (more.html; the look the owner picked 2026-12-25, docs/JARVIS_ROOM.md): what is alive beside the ask box
+ * (which stays the page's own script) and jarvis-ask.js (what an answer carries).
+ *   the room        jarvis-room.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
+ *   four places     home (his line and the first questions), think (the monitors light as he reads), answer (one monitor in front, the words UNDER it),
+ *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself)
+ *   the keyboard    the field rides on it, the words move up, the room steps into the dark: nothing he needs is ever covered
  *   "Brief me"      about 20 seconds out loud with captions: the words light up as he says them, one light bar per line; a second tap stops
  *                   it. Voice off or refused = the same captions at reading speed. The whole brief stays as a card to read again.
- *   the questions   three, from what is true right now, each with its reason
- *   the folds       a link to #settings / #alerts / #tools opens its fold
- * window.JHOME = { refresh, brief, stop }. Test: tests/test_jarvis_brief.mjs, tests/test_jarvis_core_live.cjs. */
-import { mountRings } from './jarvis-rings.js?v=1';
-import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=2';
-const $ = (id) => document.getElementById(id), host = $('jhud');
-let H = null; try { H = mountRings(host, { view: $('jview'), facts: $('jfacts') }); } catch (e) { /* the still and the ask box stay */ }
-if (H) window.__jhud = H;
-const state = (s) => { if (H) H.setState(s); };
+ *   the questions   three, from what is true right now       the desk   every monitor as a list, the numbers, tools, settings (#settings #alerts #tools open it)
+ * No 3D on this phone, or it was lost: the still picture stays and an answer's picture is drawn in the page (jarvis-ask.js). Reduce Motion: one picture per state.
+ * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
+import { dataOf } from '../jarvis/hud.js?v=11';
+import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=3';
+const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* ------------------------------------------------------------------ the room, and the handle the rest of the page holds it by */
+const WORDS = { idle: 'Standing by', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking', alert: 'For you, now' };
+const TO = { listening: 'listen', thinking: 'think', speaking: 'speak', alert: 'alert' };
+let room = null, front = null, list = [], place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
+const alive = () => !!room && view.dataset.on === '1';   // with no 3D the engine paints the same room, still, by itself
+const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const t = room && room.stats, x = t ? (typeof t === 'function' ? room.stats() : t).frames : NaN; return Number.isFinite(x) && x > 0 ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
+  setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); mode(); },
+  setLevel(v) { H.level = clamp(+v || 0, 0, 1); decay(); }, hear() { if (H.state === 'listening') { H.level = Math.min(0.85, 0.45 + H.level * 0.5); decay(); } },
+  word() { H.level = Math.min(1, 0.5 + 0.4 * Math.abs(Math.sin(performance.now() * 0.013))); decay(); }, heard(t) { if (H.state === 'listening' && t) { heardT = 1; host.dataset.heard = '1'; $('jline').textContent = t; mode(); } }, setData, setSmall() {} };
+window.__jhud = H;
+function send(v) { if (room) { try { room.level(v); } catch (e) { /* the picture stays */ } } }
+/** the last word's light fades by itself (a real microphone sends 'jarvis:level' every frame and simply keeps it up) */
+function decay() { if (H.motion === 'off') { send(H.level); return; } if (!raf) { lastT = 0; raf = requestAnimationFrame(fade); } }
+function fade(t) { const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0.016; lastT = t; send(H.level); H.level *= Math.exp(-dt * 4); if (H.level < 0.012) { H.level = 0; send(0); raf = 0; return; } raf = requestAnimationFrame(fade); }
+addEventListener('jarvis:level', (e) => { const d = e.detail || {}; H.level = Math.max(H.level * 0.9, +d.in || 0, +d.out || 0); decay(); });
+function said() { const off = navigator.onLine === false; host.dataset.net = off ? '0' : '1'; host.querySelector('.jcore-s').textContent = off && H.state === 'idle' ? 'No signal. I answer from what is saved here.' : WORDS[H.state]; }
+addEventListener('online', said); addEventListener('offline', said);
+
+/* the numbers in "Right now" (the page's live model, ren-live.js) */
+const P = {}; { const fh = $('jfacts'); for (const k of ['z', 'a', 'b', 'n', 'p']) { const p = el('div', 'jhud-p'), l = el('span', 'jhud-pl'), v = el('b', 'jhud-pv'), s = el('span', 'jhud-ps'); p.dataset.k = k; p.append(l, v, s); if (k === 'p') p.hidden = true; fh.append(p); P[k] = { p, l, v, s }; } }
+function setData(d) {
+  if (!d || !Array.isArray(d.arcs)) return; H.data = d; let rest = 0;
+  for (const a of d.arcs) { const p = P[a.k]; if (p) { p.l.textContent = a.label; p.v.textContent = a.big; p.s.textContent = a.sub; p.p.dataset.tone = a.tone; } if (a.k === 'b') rest = a.tone === 'off' || /PAUSED|OFF|CLOSED/.test(a.big) ? 1 : 0; }
+  P.p.p.hidden = !d.price || d.price === '—'; P.p.l.textContent = 'NQ'; P.p.v.textContent = d.price; P.p.s.textContent = 'last price from the PC'; P.p.p.dataset.tone = 'ice';
+  if (!host.dataset.said && H.state !== 'listening') host.querySelector('.jcore-b').textContent = d.boot; host.dataset.level = d.level; host.dataset.live = d.has ? '1' : '0'; host.dataset.rest = String(rest);
+}
+const onData = (e) => { try { setData(dataOf(e.detail)); } catch (err) { /* the last numbers stay */ } };
+addEventListener('ren:data', onData); if (window.REN && window.REN.last) onData({ detail: window.REN.last.m });
+host.dataset.motion = H.motion;
+
+/* ------------------------------------------------------------------ what hangs on the walls */
+let scr = null, scrAt = 0, scrT = 0;
+async function walls() {
+  if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
+  if (!scr) scr = await import('./jarvis-screens.js?v=1').catch(() => null); if (!scr) return;
+  try { list = (await scr.screens()) || []; } catch (e) { return; }
+  if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
+  list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
+  if (!open.hidden && open.dataset.id) fill(open.dataset.id);
+}
+addEventListener('ren:data', walls); addEventListener('jarvis:smart', walls);
+
+const ASK = { trading: 'How did my last trades go?', accounts: 'How are my accounts?', payout: 'How close is ATLAS to payout?', planner: 'What is on my planner?', data: 'What does the gamma hub say?', agency: 'How many hot leads do I have?', bots: 'Is the bot running?', news: "What's on this week?" };
+function fill(id) {
+  const s = list.find((x) => x.id === id); if (!s) return false; $('mon').dataset.id = id; $('monN').textContent = s.name; $('monS').textContent = s.say || 'Nothing on file for this one right now.';
+  const o = $('monO'); o.hidden = !s.href; if (s.href) o.href = s.href; o.textContent = `Open ${s.name === 'News and events' ? 'the news' : s.name}`; $('monQ').hidden = !ASK[id]; return true;
+}
+/** a tap on a monitor (or on its line in the desk): it comes to him, with its numbers and one Open button */
+function tapped(id) {
+  if (!id || (place === 'mon' && $('mon').dataset.id === id)) { if (place === 'mon') back(); return; } if (place === 'answer' && front === id) return;
+  if (window.JPAGE) window.JPAGE.hush(); stop(); if (!fill(id)) return; card.dataset.empty = '1'; $('mon').hidden = false; H.setState('idle'); fly(id); toTop();
+}
+function back() { $('mon').hidden = true; fly(null); H.setState('idle'); draw(); }
+$('monX').addEventListener('click', back); $('monQ').addEventListener('click', () => { const q = ASK[$('mon').dataset.id]; if (q && window.JPAGE) window.JPAGE.show(q, null, false); });
+addEventListener('jarvis:ask', () => { $('mon').hidden = true; fly(null); });
+
+/* which monitor an answer belongs to: his question first, then the pages it links to, then the file it came from */
+const KNOW = [['planner', /\bplanner\b|\btasks?\b|to-?do|remind|my (day|list|calendar)|calendar\/|what should i do/i], ['payout', /payout|pay ?out|first \$?250|my cut|mffu\.html/i], ['news', /\bnews\b|\bcpi\b|\bnfp\b|\bfed\b|\bfomc\b|earnings|on this week|economic/i],
+  ['agency', /\bleads?\b|agency|clients?\b|call first|web ?sites?|proposal/i], ['data', /gamma|\bgex\b|vix|vxn|volatil|liquidity|\bdix\b|dark ?pool|regime|curve|\blevels?\b|hubs\//i],
+  ['accounts', /accounts?\b|balance|\broom\b|danger|draw ?down|to pass|\b(25|50)k\b|rapid|atlas|zlarior|\bodds\b/i], ['bots', /\bbots?\b|\bpc\b|paused?|trading come back|keep-?alive|armed|bots\.html/i], ['trading', /\btrades?\b|\bnq\b|session|candle|journal|strategy|chart|trading\.html/i], ['personal', /personal\.html/i]];
+export function wallOf(r, q) {
+  const v = (r && r.visual) || {}, tries = [q, v.title, ((r && r.links) || []).map((l) => l && l.href).join(' '), r && r.from];
+  for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t))); if (k) return k[0]; } return null;
+}
+/** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
+function show(r, q) { $('mon').hidden = true; const id = wallOf(r, q); if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
+let lastV;
+function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
+
+/* ------------------------------------------------------------------ where things are */
+const vh = () => innerHeight;
+function mode() {
+  const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
+  place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
+  host.dataset.mode = place; R.dataset.jm = place;
+  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
+  if (was !== place) lay();
+}
+/** the words start where the front monitor ends */
+function lay() {
+  const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = $('dock').getBoundingClientRect().top + kb();
+  let top = place === 'think' ? h * 0.6 : head + band;
+  R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
+  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
+  if (place !== 'think' && !(front && alive())) top = h * (alive() ? 0.47 : 0.4);
+  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
+}
+const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
+function dim() { const y = Math.max(0, scrollY), h = vh(); R.style.setProperty('--dim', clamp((y - (place === 'home' ? 0 : 6)) / (h * (place === 'home' ? 0.34 : 0.2)), 0, 1).toFixed(3)); const d = $('desk').getBoundingClientRect().top < h * 0.55; if (d !== deskIn) { deskIn = d; $('toDesk').setAttribute('aria-label', d ? 'Back to the room' : 'Monitors, tools and settings'); R.classList.toggle('desk', d); run1(); } }
+let deskIn = false; addEventListener('scroll', dim, { passive: true });
+const toTop = () => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+$('toDesk').addEventListener('click', () => { if (deskIn) { toTop(); return; } $('desk').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); $('deskH').focus({ preventScroll: true }); });
+
+/* the keyboard: iPhone keeps the page's size and slides it, so the field is lifted by what the keyboard covers */
+let kbd = 0; const kb = () => kbd;
+function keys() {
+  const v = window.visualViewport, on = !!v && v.scale < 1.05 && innerHeight - v.height > 120, mine = D.activeElement === $('q');
+  kbd = on && mine ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; R.classList.toggle('kb', on && mine); R.classList.toggle('kbo', on && !mine);
+  R.style.setProperty('--kb', kbd + 'px'); R.style.setProperty('--vt', (on && mine ? Math.round(v.offsetTop) : 0) + 'px');
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', keys); visualViewport.addEventListener('scroll', keys); } $('q').addEventListener('focus', () => { if ($('q').value && $('q').value.trim() === $('ansq').textContent.trim()) $('q').value = ''; setTimeout(keys, 60); });   /* his spoken question is above the answer: a tap starts a new one */ $('q').addEventListener('blur', () => setTimeout(keys, 60));
+addEventListener('resize', later1); if (window.ResizeObserver) new ResizeObserver(() => lay()).observe($('dock'));
+
+/* ------------------------------------------------------------------ the engine: after the film, asleep when nobody sees it */
+const film = () => R.classList.contains('oly-intro-on') || R.classList.contains('forge-on');
+function run1() { if (!room) return; try { if (D.hidden || film() || (deskIn && H.state === 'idle')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
+function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : '1'; lay(); }
+function mount() {
+  if (room || film() || !window.ROOM) return;
+  try { room = window.ROOM.mount(cv, { still: calm(), onTap: tapped, onReady: () => { lost(false); later1(); } }); } catch (e) { room = null; }
+  if (!room) { lost(true); return; } cv.addEventListener('room:lost', later1); cv.addEventListener('room:back', () => { lost(false); if (front) fly(front, lastV); });
+  try { if (list.length) room.screens(list); } catch (e) { /* bare glass */ } mode(); later1(); run1();
+}
+new MutationObserver(() => { mount(); run1(); }).observe(R, { attributes: true, attributeFilter: ['class'] }); D.addEventListener('visibilitychange', run1);
 
 /* ------------------------------------------------------------------ today's files (now.js of the page's one JARVIS, asked once a minute) */
 let W = null, N = null, at = 0, busy = null;
@@ -29,31 +146,32 @@ function planner() {                                                // today's o
 }
 function draw() {
   let h = null, qs = []; try { h = headOf(W, N, model()); qs = questionsOf(W, N, window.JPAGE ? window.JPAGE.asked() : []); } catch (e) { /* the page's own three stay */ }
-  const line = $('jline'), sub = host.querySelector('.jcore-b');
+  if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
-  else { delete host.dataset.said; const b = H && H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }
+  else { delete host.dataset.said; const b = H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }
   if (qs.length === 3 && W) {
     const S = $('sugg'), key = JSON.stringify(qs); if (S.dataset.k !== key) {
       S.dataset.k = key; S.textContent = '';
-      qs.forEach((x) => { const b = document.createElement('button'), t = document.createElement('b'), w = document.createElement('small'); b.type = 'button'; b.className = 'hs-row'; b.dataset.q = x.q; t.textContent = x.q; w.textContent = x.why; b.append(t, w); S.append(b); });
+      qs.forEach((x) => { const b = document.createElement('button'), t = document.createElement('b'), w = document.createElement('small'); b.type = 'button'; b.className = 'rm-chip'; b.dataset.q = x.q; t.textContent = x.q; w.textContent = x.why; b.append(t, w); S.append(b); });
     }
   }
   const f = $('factsHint'); if (f && N) f.textContent = N.fresh ? 'live' : N.asOf ? 'as of ' + N.asOf.replace(/,.*$/, '') : '';
 }
 const refresh = () => read().then(draw);
 
-/* an answer on the page: the rings step back and the hero gets short, so he reads it while they still react */
-const card = $('ans'), page = document.querySelector('.jv');
-function mode() { const a = card.dataset.empty !== '1' && $('jcap').hidden; page.dataset.mode = a ? 'answer' : 'home'; if (H) H.setSmall(a); }
-new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['data-empty'] });
-$('ansX').addEventListener('click', () => { if (window.JPAGE) window.JPAGE.hush(); state('idle'); card.dataset.empty = '1'; draw(); });
+/* what the answer card says about itself moves the page */
+new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['data-empty', 'data-busy'] }); new MutationObserver(mode).observe($('ansa'), { attributes: true, attributeFilter: ['data-wait'] });
+$('ansX').addEventListener('click', () => { if (window.JPAGE) window.JPAGE.hush(); card.dataset.empty = '1'; fly(null); H.setState('idle'); draw(); toTop(); });
 
 /* ------------------------------------------------------------------ Brief me */
 let run = 0, talk = null, tick = 0;
 const btn = $('brief');
 function face(on, line, of) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); $('briefb').textContent = on ? 'Stop' : 'Brief me'; $('briefs').textContent = on ? (of ? `Line ${line} of ${of}` : 'Reading your files') : '20 seconds'; }
+/* while he reads it out, the monitor each line comes from is the one that is lit */
+const LINE = { 'Right now': 'bots', Today: 'planner', 'Next for you': 'planner', 'First payout': 'payout', 'Tightest account': 'accounts', 'Your planner': 'planner', 'Next big news': 'news' };
+function look(id) { if (room && room.read) { try { room.read(id || null); } catch (e) { /* no light */ } } }
 function caption(l, i, n) {
-  $('jsay').hidden = true; $('jcap').hidden = false; mode(); $('capk').textContent = l.k; const t = $('capt'); t.textContent = ''; t.dataset.long = l.cap.length > 62 ? '1' : '0';
+  $('jsay').hidden = true; $('jcap').hidden = false; mode(); look(LINE[l.k]); $('capk').textContent = l.k; const t = $('capt'); t.textContent = ''; t.dataset.long = l.cap.length > 62 ? '1' : '0';
   const ws = l.cap.split(' ').map((w, k) => { const s = document.createElement('span'); s.textContent = w; if (k) t.append(' '); t.append(s); return s; });
   const b = $('capbar'); if (b.children.length !== n) { b.textContent = ''; for (let k = 0; k < n; k++) b.append(document.createElement('i')); }
   [...b.children].forEach((x, k) => { x.style.setProperty('--p', k < i ? 1 : 0); });
@@ -70,35 +188,35 @@ function sayLine(l, i, n, sp, mine) {
     const step = (now) => {
       if (over) return; if (mine !== run) { end(false); return; }
       if (!begun && now - t0 > 4000) quiet();                       // no voice came: the captions go on by themselves
-      if (begun) { f = Math.max(f, Math.min(sp ? 0.96 : 1, (now - t0) / est)); lit(f); if (!sp && H && now - last > 330) { last = now; H.word(); } if (!sp && now - t0 > est + 250) { end(false); return; } if (sp && now - t0 > est * 2.4 + 4000) { quiet(); end(false); return; } }
+      if (begun) { f = Math.max(f, Math.min(sp ? 0.96 : 1, (now - t0) / est)); lit(f); if (!sp && now - last > 330) { last = now; H.word(); } if (!sp && now - t0 > est + 250) { end(false); return; } if (sp && now - t0 > est * 2.4 + 4000) { quiet(); end(false); return; } }
       tick = requestAnimationFrame(step);
     };
     if (sp) {
       try {
         talk = sp.speak(l.say, { onstart: () => { if (!begun) { begun = true; t0 = performance.now(); } }, onend: () => end(true), onstall: quiet,
-          onboundary: (c) => { if (!begun) { begun = true; t0 = performance.now(); } if (H) H.word(); if (typeof c === 'number' && talk && talk.text) f = Math.max(f, Math.min(1, (c + 4) / talk.text.length)); } });
+          onboundary: (c) => { if (!begun) { begun = true; t0 = performance.now(); } H.word(); if (typeof c === 'number' && talk && talk.text) f = Math.max(f, Math.min(1, (c + 4) / talk.text.length)); } });
       } catch (e) { quiet(); }
     }
     tick = requestAnimationFrame(step);
   });
 }
-function rest() { cancelAnimationFrame(tick); try { if (talk) talk.cancel(); } catch (e) { /* done */ } talk = null; $('jcap').hidden = true; $('jsay').hidden = false; face(false); mode(); }
-function stop() { if (btn.getAttribute('aria-pressed') !== 'true') return; run++; rest(); state('idle'); }
+function rest() { cancelAnimationFrame(tick); look(null); try { if (talk) talk.cancel(); } catch (e) { /* done */ } talk = null; $('jcap').hidden = true; $('jsay').hidden = false; face(false); mode(); }
+function stop() { if (btn.getAttribute('aria-pressed') !== 'true') return; run++; rest(); H.setState('idle'); }
 async function brief() {
-  const P = window.JPAGE; if (!P) return; stop(); P.hush(); const mine = ++run, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P = window.JPAGE; if (!P) return; stop(); P.hush(); const mine = ++run;
   if (P.speakOn()) P.prime();                                       // inside the tap: the iPhone's word for "this page may talk"
-  face(true); state('thinking'); card.dataset.empty = '1'; scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  face(true); H.setState('thinking'); card.dataset.empty = '1'; $('mon').hidden = true; fly(null); toTop();
   await Promise.race([read(), wait(9000)]); if (mine !== run) return;
   let b = null; try { b = briefOf(W, N, model(), planner()); } catch (e) { b = null; }
-  if (!b) { rest(); state('idle'); P.card('Brief me', "I can't read your files right now. Check the signal and tap Brief me again.", ''); return; }
+  if (!b) { rest(); H.setState('idle'); P.card('Brief me', "I can't read your files right now. Check the signal and tap Brief me again.", ''); return; }
   let sp = P.speakOn() && window.speechSynthesis ? await P.speaker() : null; if (mine !== run) return;
-  state('speaking');
+  H.setState('speaking');
   for (let i = 0; i < b.lines.length; i++) { face(true, i + 1, b.lines.length); const v = await sayLine(b.lines[i], i, b.lines.length, sp, mine); if (mine !== run) return; if (sp && !v) sp = null; await wait(sp ? 160 : 260); if (mine !== run) return; }
   await wait(500); if (mine !== run) return;
-  rest(); state('idle'); P.card('Brief me', b.lines.map((l) => `${l.k}: ${l.cap}`).join('\n'), b.from); draw();
+  rest(); H.setState('idle'); P.card('Brief me', b.lines.map((l) => `${l.k}: ${l.cap}`).join('\n'), b.from); draw();
 }
 btn.addEventListener('click', () => { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } else brief(); });
-window.JHOME = { refresh, brief, stop };
+window.JHOME = { refresh, brief, stop, front: show, get room() { return room; }, get place() { return place; } };
 
 /* ------------------------------------------------------------------ the folds, the feeds */
 function toHash() { const id = location.hash.slice(1), box = { settings: 'setBox', alerts: 'setBox', tools: 'toolsBox' }[id]; if (!box) return; $(box).open = true; setTimeout(() => { try { $(id === 'tools' ? 'toolsBox' : id).scrollIntoView({ block: 'start' }); scrollBy(0, -16); } catch (e) { /* stays */ } }, 60); }
@@ -106,3 +224,4 @@ addEventListener('hashchange', toHash); toHash();
 let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { if (Date.now() - at > 60e3) refresh(); else draw(); }, 200); };
 addEventListener('ren:data', later); addEventListener('pageshow', later); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } } else later(); });
 addEventListener('jarvis:smart', refresh); draw(); if (window.JARVIS_SMART) refresh();
+mount(); mode(); said(); walls(); dim();

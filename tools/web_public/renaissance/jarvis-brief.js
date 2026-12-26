@@ -5,7 +5,7 @@
  *   headOf(W, night, M) -> { line, sub } | null      the one sentence over the rings (null = the live greeting stays)
  *   questionsOf(W, night, asked) -> [{ q, why }]     three, the most pressing first; one he already asked makes room for the next
  * He is never told to arm, start the bot, change a size or place an order: every line goes through now.js safe(). Test: tests/test_jarvis_brief.mjs. */
-import { safe, dayName, needs } from '../jarvis/now.js?v=3';
+import { safe, dayName, needs } from '../jarvis/now.js?v=4';
 export const WPS = 2.75, LIMIT = 56;                                   // words a second at JARVIS's pace; 56 words = 20 seconds
 const arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const usd = (v) => (num(v) == null ? '' : '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));

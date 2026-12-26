@@ -1,12 +1,13 @@
 """JARVIS ON EVERY PAGE (owner 2026-12-25): jarvis/anywhere.js + anywhere.css (the button, the sheet) + anywhere-ask.js (what he answers).
 
-    python -X utf8 -m tests.test_jarvis_anywhere            (static + four browser parts side by side, about a minute)
+    python -X utf8 -m tests.test_jarvis_anywhere            (static + five browser parts side by side, about a minute)
     python -X utf8 -m tests.test_jarvis_anywhere --static   (a second)
 
 static : loaded once, late, by theme.js; the never list; under 12 KB before he taps; every page of rooms.js has its words; the same brain
          address as the JARVIS page; the page-question reader and "what changed" (node).
 phone / desk : every page of rooms.js at 402x874 and 1440 wide, light and dark: the button or the never list; it covers no control at five
          scroll places; no page errors, no sideways scroll, no layout shift; only the two small files before a tap.
+stage  : the button is still at rest and turns when woken; the glass shows the reply's own numbers; no WebGL and Reduce Motion still work.
 sheet  : opens, closes (swipe, outside, Escape), focus, the page's place, the keyboard, films, print, frames, Reduce Motion.
 ask    : the three page questions without a key, one history with the JARVIS page, Personal stays on the phone, voice.
 The browser is the pre-installed Node Playwright (tests/jarvis_anywhere.cjs); no Python Playwright needed.
@@ -51,13 +52,17 @@ console.log(JSON.stringify({ missing: ids.filter((p) => !never(p) && !(M.PAGES[p
 
 def static():
     t, js, css, a = read("renaissance/theme.js"), read("jarvis/anywhere.js"), read("jarvis/anywhere.css"), read("jarvis/anywhere-ask.js")
+    mini, stage = read("renaissance/jarvis-mini.js"), read("jarvis/anywhere-stage.js")
     check("theme.js loads it once, after the load event and an idle moment", t.count("anywhere.js") == 2 and "requestIdleCallback" in t and "W.addEventListener('load', ask)" in t)
-    syn = [f for f in ("anywhere.js", "anywhere-ask.js") if subprocess.run(["node", "--check", os.path.join(WEB, "jarvis", f)], capture_output=True).returncode]
-    check("both scripts parse", not syn, syn)
-    kb = sum(len(gzip.compress(x.encode())) for x in (js, css)) / 1024
-    check(f"under 12 KB before he taps ({kb:.1f} KB as sent)", kb < 12, kb)
-    check("no outside address in any of the three", not re.search(r"https?://(?!x/)", js + css + a))
-    check("a data page's words go in as text, never as markup", "innerHTML" not in a and js.count("innerHTML") == 1)
+    syn = [f for f in ("anywhere.js", "anywhere-ask.js", "anywhere-stage.js", "../renaissance/jarvis-mini.js") if subprocess.run(["node", "--check", os.path.join(WEB, "jarvis", f)], capture_output=True).returncode]
+    check("all four scripts parse", not syn, syn)
+    kb = sum(len(gzip.compress(x.encode())) for x in (js, css, mini)) / 1024
+    check(f"button, sheet and small machine: under 12 KB before he taps ({kb:.1f} KB as sent)", kb < 12, kb)
+    check("no outside address in any of the five", not re.search(r"https?://(?!x/)", js + css + a + mini + stage))
+    check("a data page's words go in as text, never as markup", "innerHTML" not in a + mini + stage and js.count("innerHTML") == 1)
+    check("the machine sleeps at rest: no timer, no endless CSS animation on the button", "setInterval" not in js + mini and "infinite" not in css)
+    check("WebGL only from the sheet, given back when it closes", "webgl" not in (js + mini).lower().replace("no webgl", "").replace("without webgl", "") and "r.destroy || r.stop" in stage and "jm.close()" in js)
+    check("the still room is small", os.path.getsize(os.path.join(WEB, "renaissance", "jarvis-mini-room.webp")) < 12000)
     v = re.search(r'import\("\.\./jarvis/chain\.js(\?v=\d+)"\)', read("renaissance/more.html"))
     check("the same brain address as the JARVIS page (one copy on the phone)", v and f"'./chain.js{v.group(1)}'" in a, v and v.group(1))
     paths = read("jarvis/chain.js")
@@ -78,8 +83,8 @@ def static():
 
 def browser():
     lock = ["flock", "-w", "2400", "/tmp/olympus_browser.lock"] if os.path.exists("/usr/bin/flock") and not os.environ.get("OLY_BROWSER_LOCKED") else []
-    # one lock for the four parts: they run side by side
-    parts = ("phone", "desk", "sheet", "ask")
+    # one lock for the five parts: they run side by side
+    parts = ("phone", "desk", "sheet", "ask", "stage")
     cmd = "; ".join(f"node tests/jarvis_anywhere.cjs {p} & p{i}=$!" for i, p in enumerate(parts)) + "; r=0; " + "; ".join(f"wait $p{i} || r=1" for i in range(len(parts))) + "; exit $r"
     r = subprocess.run(lock + ["bash", "-c", cmd], cwd=ROOT, capture_output=True, text=True, timeout=2700)
     print(r.stdout.strip())
