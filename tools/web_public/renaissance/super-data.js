@@ -72,7 +72,7 @@ export const SCREENS = [
   { id: 'clock', title: 'Market clock', ask: 'Is the market open?', href: 'hubs/calendar.html', words: ['clock', 'market clock', 'sessions?', 'market hours', 'hours'],
     model(D, nowMs) {
       const s = session(nowMs, daysOff(D.vol)), today = et(nowMs).ymd;
-      return { ok: true, big: s.open ? s.part : 'Closed', line: s.line + '.', mean: 'One turn is 24 hours, New York time. The lit arc is the session he is in; dots on the ring are today\'s releases.', not: 'Holidays come from the site\'s calendar file for the days it covers. Later holidays are not in it.',
+      return { ok: true, big: s.open ? s.part : 'Closed', line: s.line + '.', mean: 'One turn is 24 hours, New York time. The lit arc is the session running now; dots on the ring are today\'s releases.', not: 'Holidays come from the site\'s calendar file for the days it covers. Later holidays are not in it.',
         src: 'CME regular hours, New York time', day: '', d: { s, ev: arr(obj(D.events).events).filter((e) => e.date === today).map((e) => ({ min: hm(e.time), t: e.title, hi: e.impact === 'high' })) } };
     } },
   { id: 'news', title: 'News ahead', ask: 'What news is coming up?', href: 'hubs/calendar.html', words: ['news', 'calendar', 'releases?', 'events?', 'economic calendar'],
@@ -82,11 +82,11 @@ export const SCREENS = [
       return { ok: true, big: left(m), line: `${n.title}, ${dayName(n.date)} at ${clock12(n.min)}.${r}`, mean: 'A tall line is a release that usually moves NQ a lot in its first hour. An open ring means no history is kept.', not: 'It cannot tell which way a release moves price.',
         src: 'Federal Reserve, Census, BLS dates; NQ reactions since 2021', day: String(E.asof || '').slice(0, 10), d: { from: e.w, L: L.slice(0, 12).map((x) => ({ w: utc(x.date) + x.min * 6e4, t: x.title, day: dayName(x.date), at: clock12(x.min), hi: x.impact === 'high', m60: x.r ? num(x.r.m60) : null, n: x.r ? x.r.n : 0 })) } };
     } },
-  { id: 'levels', title: 'Price magnets', ask: 'What are the key NQ levels?', href: 'hubs/liquidity.html', words: ['levels?', 'magnets?', 'price magnets?', 'liquidity', 'liquidity map', 'key levels'],
-    model(D) {
-      const L = obj(D.liquidity), V = arr(L.levels).filter((x) => num(x.price) != null && num(x.p_touch) != null); if (!V.length || num(L.price) == null) return none(FILES.liquidity);
+  { id: 'levels', title: 'Price magnets', ask: 'Where are the key levels?', href: 'hubs/liquidity.html', words: ['levels?', 'magnets?', 'price magnets?', 'liquidity', 'liquidity map', 'key levels'],
+    model(D, nowMs) {
+      const L = obj(D.liquidity), day = String(L.for_session || L.asof || '').slice(0, 10), over = nowMs != null && dayGap(day, nowMs) > 0, V = arr(L.levels).filter((x) => num(x.price) != null && num(x.p_touch) != null); if (!V.length || num(L.price) == null) return none(FILES.liquidity);
       const far = V.filter((x) => Math.abs(x.dist) >= .2 * (num(L.adr) || 0)).sort((a, b) => b.p_touch - a.p_touch), t = far[0] || V[0], s = obj(L.score);
-      return { ok: true, big: pts(t.price), line: `${Math.round(t.p_touch * 100)}% likely to be touched on ${dayName(L.for_session || L.asof)}: ${plain(t.name)}, ${pts(t.dist)} points ${t.side} the last price ${pts(L.price)}.`, mean: 'A long bar is a price NQ is likely to touch that day. Distance decides most of it, not the kind of level.',
+      return { ok: true, big: pts(t.price), line: `${over ? `The last map was for ${dayName(day)}, that day is over. It gave this price a ${Math.round(t.p_touch * 100)}% chance` : `${Math.round(t.p_touch * 100)}% likely to be touched on ${dayName(day)}`}: ${plain(t.name)}, ${pts(t.dist)} points ${t.side} the last price ${pts(L.price)}.`, mean: 'A long bar is a price NQ is likely to touch that day. Distance decides most of it, not the kind of level.',
         not: `It does not say price will turn there: about half the first touches go straight through.` + (num(s.tries) ? ` Its named level was reached ${s.hits} of ${s.tries} days.` : ''), src: 'NQ futures bars, tested walk-forward', day: String(L.for_session || L.asof || '').slice(0, 10), dayWord: 'for',
         d: { px: L.price, L: V.map((x) => ({ px: x.price, name: plain(x.name), p: x.p_touch, up: x.side === 'above' })).sort((a, b) => b.px - a.px) } };
     } },
@@ -102,7 +102,7 @@ export const SCREENS = [
       return { ok: true, big: (c > 0 ? '+' : '') + pts(c), line: `NQ closed at ${pts(a[4])} on ${dayName(a[0])}, ${c >= 0 ? 'up' : 'down'} ${pts(Math.abs(c))} points: ${usd(Math.abs(c) * MNQ)} on one micro.`, mean: 'Each bar is one full day, high to low. The bright part is open to close.', not: 'Daily closes only, never a live price.',
         src: 'CME NQ futures, daily bars', day: a[0], d: { R, atr: num(obj(obj(D.daily).nq).atr14) } };
     } },
-  { id: 'flow', title: 'Buyers against sellers', ask: 'What is order flow saying?', href: '../nq/orderflow.html', words: ['order ?flow', 'flow', 'buyers(?: against sellers)?', 'sellers', 'delta'],
+  { id: 'flow', title: 'Buyers against sellers', ask: 'Were buyers or sellers stronger?', href: '../nq/orderflow.html', words: ['order ?flow', 'flow', 'buyers(?: against sellers)?', 'sellers', 'delta'],
     model(D) {
       const F = arr(obj(D.flow).days).filter((r) => num(r[1]) != null); if (F.length < 3) return none(FILES.flow); const a = F[F.length - 1], w = F.slice(-5).reduce((s, r) => s + r[1], 0);
       return { ok: true, big: (a[1] > 0 ? '+' : '') + pts(a[1]), line: `${pts(Math.abs(a[1]))} more contracts ${a[1] >= 0 ? 'bought than sold' : 'sold than bought'} at market on ${dayName(a[0])}. Last 5 days: ${w > 0 ? '+' : ''}${pts(w)}.`, mean: 'Bars up are days when buyers pushed harder, down when sellers did. The line adds the days up.',
@@ -111,13 +111,13 @@ export const SCREENS = [
   { id: 'gamma', title: 'Dealer gamma', ask: 'What is dealer gamma?', href: 'hubs/gamma.html', words: ['gamma', 'dealers?', 'dealer gamma', 'gex'],
     model(D) {
       const G = obj(D.gamma), l = obj(G.last), R = arr(G.rows), x = obj(G.next_range); if (num(l.gex) == null || R.length < 10) return none(FILES.gamma);
-      return { ok: true, big: (l.gex > 0 ? '+' : '') + pts(l.gex, 1) + ' bn', line: `${obj(G.regime).say || ''}. ` + (num(x.lo) != null ? `After readings like this the next day usually ranged ${pts(x.lo)} to ${pts(x.hi)} points (${x.n} days).` : ''), mean: 'Above the line dealers trade against the move and calm it. Below it they chase and days get wild.',
+      return { ok: true, big: (l.gex > 0 ? '+' : '') + pts(l.gex, 1) + ' bn', line: `${l.gex >= 0 ? 'Dealers are damping the moves' : 'Dealers are chasing the moves'}. ` + (num(x.lo) != null ? `After readings like this the next day usually ranged ${pts(x.lo)} to ${pts(x.hi)} points (${x.n} days).` : ''), mean: 'Above the line dealers trade against the move and calm it. Below it they chase and days get wild.',
         not: 'It speaks about the size of a day, not its direction.', src: 'SqueezeMetrics, end of day', day: String(G.asof || ''), d: { R, neg: G.neg_days, days: G.days } };
     } },
-  { id: 'rates', title: 'Interest rates', ask: 'What are interest rates doing?', href: 'hubs/rates.html', words: ['interest rates?', 'rates', 'yields?', 'yield curve', 'treasur(?:y|ies)', 'bonds?', 'curve'],
+  { id: 'rates', title: 'Interest rates', ask: 'What is the 10-year yield?', href: 'hubs/rates.html', words: ['interest rates?', 'rates', 'yields?', 'yield curve', 'treasur(?:y|ies)', 'bonds?', 'curve'],
     model(D) {
       const R = obj(D.rates), s = obj(R.summary), C = arr(R.curve); if (num(s.y10) == null || C.length < 10) return none(FILES.rates); const b = num(s.bp10_mo);
-      return { ok: true, big: s.y10.toFixed(2) + '%', line: `The 10-year pays ${s.y10.toFixed(2)}%` + (b != null ? `, ${b === 0 ? 'the same as' : pts(Math.abs(b)) + ' hundredths of a point ' + (b > 0 ? 'more than' : 'less than')} a month ago.` : '.') + ` The 2-year pays ${num(s.y2) != null ? s.y2.toFixed(2) + '%' : 'no word'}.`, mean: 'Each line is one day\'s rates from 1 month to 30 years, newest in front. Rising rates weigh on big tech.',
+      return { ok: true, big: s.y10.toFixed(2) + '%', line: `The 10-year pays ${s.y10.toFixed(2)}%` + (b != null ? `, ${b === 0 ? 'the same as' : (Math.abs(b) / 100).toFixed(2) + (b > 0 ? ' more than' : ' less than')} a month ago.` : '.') + ` The 2-year pays ${num(s.y2) != null ? s.y2.toFixed(2) + '%' : 'no word'}.`, mean: 'Each line is one day\'s rates from 1 month to 30 years, newest in front. Rising rates weigh on big tech.',
         not: 'It is background for weeks, not a signal for a day.', src: 'US Treasury par yields', day: String(s.d || ''), d: { C, y: arr(R.mats) } };
     } },
   { id: 'weeks', title: 'What the bots made', ask: 'How did the bots do this week?', href: '../nq/week.html', words: ['weeks?', 'bot results', 'results', 'bots', 'trades', 'what the bots made'],
@@ -142,11 +142,11 @@ export const SCREENS = [
       const A = obj(D.agency), P = obj(A.pipeline), L = arr(P.stages).filter((s) => !['lost', 'skipped', 'dnc'].includes(s.id)); if (!L.length) return none(FILES.agency); const c = obj(A.money).clients || 0, w = P.waiting || 0;
       return { ok: true, big: `${w} waiting`, line: `${w} first messages wait for your OK. Clients: ${c}. Monthly income: ${usd(obj(A.money).mrr || 0)} of the ${usd(A.goal_month || 0)} goal.`, mean: 'Every business moves left to right, from found to won. The money starts when messages are sent.', not: 'The odds of winning are guesses until your own calls replace them.', src: 'The agency file', day: String(A.day || ''), d: { L: L.map((s) => ({ t: s.label.replace('Draft ready', 'Ready').replace('Call booked', 'Call'), n: s.n })), mrr: obj(A.money).mrr || 0, goal: A.goal_month || 0 } };
     } },
-  { id: 'systems', title: 'Machine room', ask: 'Is the trading PC on?', href: 'more.html?room=1', words: ['systems?', 'machine room', 'machines?', 'health', 'feeds?', 'data health'],
+  { id: 'systems', title: 'Machine room', ask: 'Is the PC connected?', href: 'more.html?room=1', words: ['systems?', 'machine room', 'machines?', 'health', 'feeds?', 'data health'],
     model(D, nowMs) {
       const L = SCREENS.filter((s) => s.id !== 'systems' && s.id !== 'accounts' && s.id !== 'clock' && s.id !== 'day').map((s) => { const m = s.model(D, nowMs); return { name: s.title, ok: m.ok, day: m.day, gap: m.ok && YMD.test(m.day) ? Math.max(0, dayGap(m.day, nowMs)) : null }; });
       const good = L.filter((x) => x.gap != null && x.gap <= 4).length, old = L.filter((x) => x.gap != null && x.gap > 4).sort((a, b) => b.gap - a.gap)[0], off = L.filter((x) => !x.ok), pc = obj(obj(D.M).pc).label;
-      return { ok: true, big: `${good} of ${L.length}`, line: `${good} of ${L.length} data files are from the last 4 days.` + (off.length ? ` Missing: ${off.map((x) => x.name).join(', ')}.` : old ? ` Oldest: ${old.name}, ${old.gap} days.` : '') + (pc ? ` Trading PC: ${pc}.` : ''), mean: 'The longer the bar, the older the file. Weekends and holidays add days on their own.', not: 'A fresh file can still hold a wrong number.', src: 'The dates written in each file', day: '', d: { L } };
+      return { ok: true, big: `${good} of ${L.length}`, line: `${good} of ${L.length} data files are from the last 4 days.` + (off.length ? ` Missing: ${off.map((x) => x.name).join(', ')}.` : old ? ` Oldest: ${old.name}, ${old.gap} days.` : '') + (pc ? ` Trading PC: ${pc.replace(/^PC /, '')}.` : ''), mean: 'The longer the bar, the older the file. Weekends and holidays add days on their own.', not: 'A fresh file can still hold a wrong number.', src: 'The dates written in each file', day: '', d: { L } };
     } },
 ];
 export const byId = (id) => SCREENS.find((s) => s.id === id) || null;
