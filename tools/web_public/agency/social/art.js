@@ -75,7 +75,7 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
   if (lay === 'hero') {
     if (wide) { prop(g, brand, look.prop, w * .77, h * .47, h * .36, c, T); head(g, F, up, post.h, M, top, w * .44, fy - top - 40 * u, 190 * u, S.t, S.em, T, { mid: 1 }); footer(); }
     else {
-      const f = fit(g, F, up, post.h, W, h * (tall ? .24 : .37), (F === 'Anton' ? 250 : 178) * u), py = top + f.h + 20 * u, room = fy - 14 * u - py, s = Math.min(w * .5, room * .47);
+      const f = fit(g, F, up, post.h, W, h * (tall ? .24 : .37), (F === 'Anton' ? 250 : 178) * u), py = top + f.h + 20 * u, room = fy - 14 * u - py, s = Math.min(w * .5, room * .44);
       prop(g, brand, look.prop, w * .5 + (tall ? 0 : w * .1), py + room * .52, s, c, T); head(g, F, up, post.h, M, top, W, f.h + 2, f.px * 1.0001, S.t, S.em, T); footer();
     }
   } else if (lay === 'split') {
@@ -91,7 +91,7 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
     if (lay === 'type') { const H = (tall ? h * .66 : h * .72) - 260 * u - top - 100 * u; head(g, F, up, post.h, M, top + 100 * u, wide ? W * .6 : W, wide ? fy - top - 150 * u : Math.max(H, 260 * u), (F === 'Anton' ? 290 : 200) * u, S.t, S.em, T); footer(); }
     else {
       const y0 = top + 104 * u, cw = wide ? W * .62 : W, f = head(g, F, up, post.h, M, y0, cw, h * (wide ? .36 : tall ? .19 : .25), (F === 'Anton' ? 190 : 138) * u, S.t, S.em, T), py = f.y + f.h + 26 * u, ph = para(g, post.short || post.b, M, py, cw * .97, 39 * u, S.t, T, { max: wide ? 6 : 6 });
-      if (wide) prop(g, brand, look.prop, w * .81, h * .46, h * .3, c, T); else { const a = py + ph + 24 * u, room = fy - 24 * u - a; prop(g, brand, look.prop, w * .5, a + room / 2, Math.min(room * .47, w * .36), c, T); } footer();
+      if (wide) prop(g, brand, look.prop, w * .81, h * .46, h * .3, c, T); else { const a = py + ph + 24 * u, room = fy - 24 * u - a; prop(g, brand, look.prop, w * .5, a + room / 2, Math.min(room * .42, w * .36), c, T); } footer();
     }
   } else if (lay === 'list') {
     const li = (post.li || []).slice(0, 5), f = head(g, F, up, post.h, M, top, W, h * (wide ? .3 : .24), (F === 'Anton' ? 190 : 136) * u, S.t, S.em, T), y0 = f.y + f.h + 44 * u, rh = Math.min((fy - 40 * u - y0) / li.length, 172 * u), cardC = look.surf === 'bg' ? '#FFFFFF' : S2bg(p, look.surf), inkC = best(cardC, p.ink, '#FFFFFF');
@@ -133,3 +133,30 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
   g.restore();
 }
 const S2bg = (p, surf) => surf === 'ink' ? mix(p.ink, '#FFFFFF', .1) : surf === 'main' ? '#FFFFFF' : '#FFFFFF';
+
+/* ---- a checklist as a swipe post: cover, one slide per point, the last one asks to save it ---- */
+export const slideCount = post => post.li ? post.li.length + 2 : 0;
+export function renderSlide(g, w, h, post, brand, i, opt = {}) {
+  const n = slideCount(post), names = propNames(brand.trade), pal = palette(brand), F = LOOK[brand.trade].face, up = LOOK[brand.trade].up, u = Math.min(w, h) / 1080, M = 76 * u;
+  if (i === 0) { render(g, w, h, { ...post, k: 'tip', look: { layout: 'hero', surf: 'main', prop: post.look.prop } }, brand, null, { logo: opt.logo }); }
+  else if (i === n - 1) { render(g, w, h, { ...post, li: null, k: 'book', h: 'Save it for *later*', look: { layout: 'pattern', surf: 'soft', prop: post.look.prop } }, brand, null, {}); return; }
+  else {
+    const S = scheme(pal, ['bg', 'soft'][(i - 1) % 2]); g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = S.f; g.fillRect(0, 0, w, h); const big = contrast(pal.main, S.f) >= 2.2 ? pal.main : S.t;
+    setFace(g, F, 420 * u); g.fillStyle = big; g.fillText(String(i), M - 14 * u, M + 350 * u); prop(g, brand, names[(names.indexOf(post.look.prop) + i + names.length) % names.length], w * .72, h * .775, w * .23, S.prop, null);
+    head(g, F, up, post.li[i - 1], M, M + 400 * u, w - M * 2, h * .24, (F === 'Anton' ? 200 : 136) * u, S.t, S.em, null); setBody(g, 30 * u, 800); g.fillStyle = S.t; g.fillText(brand.name || 'Your business', M, h - M - 12 * u); g.restore();
+  }
+  // the dots say how far along
+  const S = scheme(pal, i ? ['bg', 'soft'][(i - 1) % 2] : 'main'); g.save(); for (let k = 0; k < n; k++) { g.globalAlpha = k === i ? 1 : .35; box(g, w - M - (n - k) * 24 * u, M - 24 * u, 14 * u, 14 * u, 7 * u, S.t); } g.restore();
+}
+
+/* ---- the reel: title, three tips, a last card. 15 seconds, and the end rolls into the start ---- */
+const SC = 3, IN = .38;
+export function reelScenes(posts, brand, pack) {
+  const names = propNames(brand.trade), use = posts.filter(p => p.k === 'tip' && !(p.ask && (brand.answers || {})[p.ask] !== 'yes')); for (const p of posts) if (use.length < 3 && p.k === 'service' && !p.ask) use.push(p); const tips = use.slice(0, 3); if (tips.length < 2) return null; const only = tips.every(p => p.k === 'tip'), nn = tips.length;
+  return [{ k: 'tip', h: `${nn} ${only ? 'tips' : 'things'} from your *${pack.pro}*`, look: { layout: 'hero', surf: 'main', prop: names[0] } }, ...tips.map((p, i) => ({ ...p, label: `${i + 1} of ${nn}`, li: null, look: { layout: 'card', surf: ['bg', 'soft', 'ink'][i], prop: names[(i + 1) % names.length] } })), { k: 'book', h: 'Save it. *Send* it to a friend.', look: { layout: 'pattern', surf: 'soft', prop: names[0] } }];
+}
+export function renderReel(g, w, h, scenes, brand, T, opt = {}) {
+  const n = scenes.length, len = n * SC, t = (T % 1) * len, i = Math.floor(t / SC) % n, local = t - i * SC, next = (i + 1) % n, one = (k, s) => render(g, w, h, scenes[k], brand, .001 + s / 6, { logo: opt.logo });
+  one(i, local + IN); const q = local - (SC - IN); if (q > 0) { const e = 1 - (1 - q / IN) ** 3, y = h * (1 - e); g.save(); g.beginPath(); g.rect(0, y, w, h); g.clip(); g.translate(0, y); one(next, q); g.restore(); }
+}
+export const reelMs = scenes => scenes.length * SC * 1000;

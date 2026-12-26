@@ -293,6 +293,32 @@ MORE = {
         ]},
 }
 
+# more checklists: each one is also a swipe post in the studio (one point per slide)
+LISTS = {
+    "barber": [("Tell your *barber*", ["When your last cut was", "What bugs you about it", "How you style it", "How short is too short"]), ("Beard *basics*", ["Wash it twice a week", "Oil it every day", "Brush it down", "Trim the neckline"]),
+               ("Time for a *cut*?", ["It sticks out over the ears", "The neckline is gone", "Hats fit better than hair", "You have a photo coming up"])],
+    "salon": [("Before your *color*", ["Bring two photos", "Tell us your last color", "Skip heavy oils that day", "Wear a dark top"]), ("Save your *ends*", ["Cooler water", "Detangle from the bottom", "Heat protectant first", "A soft hair tie"]),
+              ("Ask your *stylist*", ["Will this suit my hair?", "How often will I be back?", "What do I need at home?", "What does it cost to keep?"])],
+    "restaurant": [("Order like a *regular*", ["Ask what is fresh today", "Share the first plate", "Try one new thing", "Leave room for dessert"]), ("Planning a *dinner*?", ["The date and time", "How many people", "Allergies", "Quiet table or lively one"]),
+                   ("Leftovers, *done right*", ["In the fridge within two hours", "Shallow containers", "Eat within three to four days", "Reheat until steaming"])],
+    "plumber": [("Before you *call*", ["Where is the water coming from?", "Is the shut-off closed?", "Take a photo", "Clear the space"]), ("Never down the *drain*", ["Cooking grease", "Wipes, even flushable ones", "Coffee grounds", "Paint"]),
+                ("Know your *home*", ["Main water shut-off", "Water heater age", "Filter size", "Breaker for the furnace"])],
+    "landscaper": [("Before we *start*", ["Mark the sprinkler heads", "Unlock the gate", "Pets inside", "Tell us what to keep"]), ("New plant, *first weeks*", ["Water deep, not daily", "Mulch, off the stem", "No fertilizer yet", "Look at it every day"]),
+                   ("A yard that *sells*", ["Clean edges", "Fresh mulch", "Trimmed shrubs", "A clear path to the door"])],
+    "auto": [("Before you *book*", ["When does it happen?", "What does it sound like?", "Which light is on?", "What was done last?"]), ("Keep it in the *trunk*", ["Jumper cables", "Flashlight", "Tire gauge", "Blanket and water"]),
+             ("Buying *used*?", ["Service records", "A cold start", "Even tire wear", "An inspection first"])],
+    "gym": [("Your first *week*", ["Two or three short visits", "Learn five moves", "Leave some in the tank", "Book the next one"]), ("A simple *warm-up*", ["Five easy minutes", "Hips and shoulders", "The move, no weight", "Then add a little"]),
+            ("Progress is *more than* weight", ["One more rep", "Better sleep", "Stairs feel easy", "You came back"])],
+    "dentist": [("First visit: *bring*", ["Insurance card", "List of medicines", "Your last X-rays", "Your questions"]), ("Call us *soon* if", ["Pain that wakes you", "Swelling", "A broken tooth", "Gums that keep bleeding"]),
+                ("Kids and *teeth*", ["First visit by age one", "A smear of paste, then a pea", "You help until about seven", "Water at bedtime"])],
+    "roofer": [("After a *storm*", ["Stay off the roof", "Photos from the ground", "Look in the attic", "Call before you sign"])],
+    "cafe": [("Beans, *read the bag*", ["Roast date", "Where it grew", "Light or dark", "Whole or ground"])],
+    "bakery": [("How to eat a *croissant*", ["Over a plate", "Better: over the bag", "No knife", "No regrets"])],
+    "groomer": [("Tools for *home*", ["A slicker brush", "A metal comb", "Dog shampoo, not yours", "Treats, many"])],
+    "medspa": [("Before you *book* anywhere", ["Who does the treatment?", "What are the risks?", "What if I do nothing?", "Who do I call after?"])],
+    "law": [("Before you sign a *lease*", ["How does it end?", "Who fixes what?", "Can the rent go up?", "Is it all in writing?"])],
+}
+
 SURE = re.compile(r"fills? up|filling up|good times left|taken|booked", re.I)          # "we are nearly full" is a claim: the client says if it is true
 CLOSED = {"law": ("book",)}
 
@@ -329,6 +355,8 @@ def from_pack(key: str) -> dict:
 
 
 def tidy(pack: dict) -> dict:
+    pack["items"] += [C(h, li) for h, li in LISTS.get(pack.get("_key"), [])]
+    pack.pop("_key", None)
     for i, x in enumerate(pack["items"]):
         if x["k"] == "book" and SURE.search(x["h"] + x["b"]) and not x.get("ask"):
             x["ask"] = "Is your calendar really filling up? (this post says so)"
@@ -350,9 +378,9 @@ def common() -> dict:
 def build() -> dict:
     files = {"common": common()}
     for k in packs.PACKS:
-        files[k] = tidy(from_pack(k))
+        files[k] = tidy(dict(from_pack(k), _key=k))
     for k, p in MORE.items():
-        files[k] = tidy(json.loads(json.dumps(p)))
+        files[k] = tidy(dict(json.loads(json.dumps(p)), _key=k))
     return {k + ".json": json.dumps(dict(v, id=k), ensure_ascii=False, separators=(",", ":"), default=sorted) + "\n" for k, v in files.items()}
 
 
