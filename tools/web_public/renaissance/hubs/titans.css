@@ -12,3 +12,5 @@ body.hub-titans { --ti-p: #6FE3D2; --ti-c: #FF9468; --ti-s: #B9C6D6; }
 .ti-t small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hub-dim); }
 .ti-t .p { color: var(--ti-p); } .ti-t .c { color: var(--ti-c); }
 body.hub-titans .hub-tag > span { transform: translate(-50%, -18px); margin-left: -8px; }
+body.hub-titans .hub-tag.ti-root > span { transform: translate(-50%, 6px); }
+body.hub-titans .hub-tag.ti-root b { color: #FFB294; }

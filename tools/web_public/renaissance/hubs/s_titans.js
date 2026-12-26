@@ -69,7 +69,8 @@ const hub = {
     order.forEach((ci, r) => {
       const c = d.cos[ci], [x, z] = place[r], tw = new THREE.Mesh(box, towerM(r + 1)), rt = new THREE.Mesh(box, rootM(r + 1)); rt.renderOrder = 3; tw.position.set(x, 0, z); rt.position.set(x, 0, z); scene.add(tw, rt);
       const el = ctx.tag('<b>' + c.name + '</b> <i></i>', '#DCE8F4'), tg = { el, p: new THREE.Vector3(x, 0, z), key: r < 4, own: true, hide: true }; tags.push(tg);
-      T.push({ c, x, z, tw, rt, tg, num: el.querySelector('i'), v: [0, 0, 0], to: [0, 0, 0], r });
+      const rl = ctx.tag('<b>' + c.name + '</b> <i></i>', '#FF9468'), rg = { el: rl, p: new THREE.Vector3(x > 25 ? x + S * 2 : x, 0, z), own: true, hide: true }; rl.classList.add('ti-root'); tags.push(rg);      // whose foundation this is: the deepest three
+      T.push({ c, x, z, rg, rnum: rl.querySelector('i'), tw, rt, tg, num: el.querySelector('i'), v: [0, 0, 0], to: [0, 0, 0], r });
     });
     /* the ground: a thin dark glass sheet with a hairline grid; light spills round each foot */
     const G = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uF: { value: T.map((q) => new THREE.Vector4(q.x, q.z, 0, 0)) } },
@@ -83,6 +84,7 @@ const hub = {
     const setQ = (i) => {
       i = H.clamp(i, 0, n - 1); if (i === at) return; at = i;
       for (const q of T) { const v = q.c.q[i]; q.to = v ? [Math.max(0, v[0]) * K, Math.max(0, v[1]) * K, Math.max(0, v[2] || 0) * K] : [0, 0, 0]; q.has = !!v; q.num.textContent = v ? '$' + bn(v[0]) + 'B' : ''; q.tg.w = null; }
+      const deep = T.map((q) => q.to[2]).sort((a, b) => b - a)[2]; for (const q of T) { q.deep = q.to[2] > 2 && q.to[2] >= deep; q.rnum.textContent = '$' + bn(q.to[2] / K) + 'B'; q.rg.key = q.deep; q.rg.w = null; }
       head(d, i);
     };
     const pose = () => {
@@ -90,7 +92,7 @@ const hub = {
       T.forEach((q, i) => {
         const [h, p, c] = q.v; q.tw.visible = h > .05; q.tw.scale.y = Math.max(.05, h); q.tw.position.y = h / 2; q.tw.material.uniforms.uP.value = p; q.tw.material.uniforms.uSel.value = picked === i ? 1 : 0;
         q.rt.visible = c > .05; q.rt.scale.y = Math.max(.05, c); q.rt.position.y = -c / 2; q.rt.material.uniforms.uD.value = Math.max(.1, c); q.rt.material.uniforms.uSel.value = picked === i ? 1 : 0;
-        q.tg.p.y = h + 1; f[i].z = Math.min(1, p / 12); f[i].w = Math.min(1, c / 8);
+        q.tg.p.y = h + 1; q.rg.p.y = -c - 1; q.rg.p.z = q.z + S; f[i].z = Math.min(1, p / 12); f[i].w = Math.min(1, c / 8);
       });
     };
     const snap = () => { for (const q of T) q.v = q.to.slice(); pose(); };
@@ -106,7 +108,7 @@ const hub = {
       update(t, dt) {
         if (!held && go) { const i = Math.min(n - 1, Math.max(0, Math.floor((t - .6) / 5 * n))); if (i !== at) { setQ(i); if (scr) scr.value(i); } }      // once on opening: 2017 to now in five seconds
         const k = dt ? 1 - Math.exp(-dt * 8) : 1; for (const q of T) for (let j = 0; j < 3; j++) q.v[j] += (q.to[j] - q.v[j]) * k;
-        pose(); const more = labelsOn(); for (const q of T) q.tg.hide = !q.has || !(more || q.tg.key);
+        pose(); const more = labelsOn(); for (const q of T) { q.tg.hide = !q.has || !(more || q.tg.key); q.rg.hide = !q.has || !q.deep; }
       },
     }, { redraw: ctx.redraw, dist: 260, hw: 61, hh: 74 });
   },
