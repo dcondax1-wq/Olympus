@@ -22,5 +22,26 @@
  },
  "ladder": {
   "verdict": "Real but tiny. On Dec 26 no set was under its payout after fees in 14,201 events, but that scan ran out of time and was one look on a Saturday, so it proves little. The scanner keeps watching because looking costs nothing."
+ },
+ "carry": {
+  "level": 0,
+  "evidence": "98 of 98 won in the first study (42 events). On new markets 2 of 49 lost: -2.6% per $1 (-12.9% to +1.8%).",
+  "verdict": "Dead. One loss eats about 60 wins.",
+  "numbers": {
+   "bets": 49,
+   "netPer$1": -0.026,
+   "ciLow": -0.129,
+   "ciHigh": 0.018
+  }
+ },
+ "late_public_number": {
+  "evidence": "All 275 bets together: about +1% per $1 (-1.5% to +3.5%). The newer half alone looked like +4.4%, the older half lost 1.3%.",
+  "verdict": "Not proven: the range includes zero.",
+  "numbers": {
+   "bets": 275,
+   "netPer$1": 0.01,
+   "ciLow": -0.015,
+   "ciHigh": 0.035
+  }
  }
 }

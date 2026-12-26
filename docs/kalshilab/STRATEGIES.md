@@ -6,12 +6,12 @@ Written by `research/kalshilab/gen.py`. Rank = where the next hour of work pays 
 |---|---|---|---|
 | 1 | Gold and silver clock | 3 out-of-sample supported | Best lead we have. Paper only: the newest stretch alone still includes zero, and it fails on the sister metals. |
 | 2 | Sets that must add up | 2 historically supported | Real but tiny. The scanner watches it because it costs nothing to look. |
-| 3 | The answer is already half public | 2 historically supported | Third to research: the reason is good, the proof is thin. |
+| 3 | The answer is already half public | 2 historically supported | Not proven: all 275 bets together made about +1%, range includes zero. |
 | 4 | Against the weather forecast, with resting orders | 1 theoretically valid | Not proven: the range includes zero. The best use of weather data we found, worth recording on paper once the engine can rest orders. |
 | 5 | Resting orders instead of buying | 1 theoretically valid | No edge from resting blindly. Only useful to enter a bet that is already good. |
 | 6 | Weather forecast against the price | 0 speculative | Tested twice, loses twice. Kept only as a measuring stick. |
 | 7 | Cheap longshots cost too much | 1 theoretically valid | A reason never to buy longshots, not a way to earn. |
-| 8 | Near-certain contracts, held for weeks | 2 historically supported | Watch only. Needs about 3,000 bets to prove. |
+| 8 | Near-certain contracts, held for weeks | 0 speculative | Dead: 2 of 49 lost on new markets. |
 | 9 | Inflation and jobs releases | 1 theoretically valid | Nothing proven. |
 | 10 | Sportsbook consensus against Kalshi | 1 theoretically valid | Open question. Needs data we do not pay for. |
 | 11 | Watching the thermometer during the day | 0 speculative | Rejected. |
@@ -21,7 +21,7 @@ Written by `research/kalshilab/gen.py`. Rank = where the next hour of work pays 
 ## The three we go on with
 1. **Gold and silver clock, first.** The only rule still ahead on days after it was found, back in 15 minutes, and quick to disprove: about 14 bets a week.
 2. **Sets that must add up.** Arithmetic, no forecast. Tiny so far, but the scanner can look at every event for free and will catch a bad day in the books.
-3. **The answer is already half public.** The one idea with a clear reason (small, slow markets) and a positive newer half. It needs one collector a series.
+3. **The answer is already half public.** A clear reason (small, slow markets), but both halves together make about +1% with zero inside the range.
 
 Weather was the obvious first choice and got the most data. It lost, twice, so it is not in the three.
 
@@ -48,12 +48,12 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 3. The answer is already half public (`late_public_number`), level 2
 - **Idea:** Some markets close after most of their number is out (weekly counts, weekly averages), and small traders are slow to finish the sum.
 - **What to do:** Buy the late favourite at 80 to 98c when the rest cannot change it.
-- **Evidence:** Study of Nov 17 in this repo: +4.4% per $1 on the newer half (+2.2% to +6.0%, 110 bets, 1 loss), but -1.3% on the older half. Not repeated tonight.
+- **Evidence:** All 275 bets together: about +1% per $1 (-1.5% to +3.5%). The newer half alone looked like +4.4%, the older half lost 1.3%.
 - **Data:** Public counters and Kalshi prices. Free, but one collector a series.
 - **Risk:** One loss takes back 20 to 30 wins. **Capital:** Days, not minutes. **Scale:** About $3 a month at $10 a bet.
 - **Competition:** Low: too small for professionals. **Difficulty:** medium to build, medium to prove. **Automation:** full.
 - **Fails when:** A revision or a counting rule nobody read.
-- **Verdict:** Third to research: the reason is good, the proof is thin.
+- **Verdict:** Not proven: the range includes zero.
 
 ## 4. Against the weather forecast, with resting orders (`fade_forecast`), level 1
 - **Idea:** People bet the public forecast too hard, so the other side is a little too cheap the evening before.
@@ -95,15 +95,15 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 - **Fails when:** The tilt is smaller than the spread and the fee.
 - **Verdict:** A reason never to buy longshots, not a way to earn.
 
-## 8. Near-certain contracts, held for weeks (`carry`), level 2
+## 8. Near-certain contracts, held for weeks (`carry`), level 0
 - **Idea:** Money locked for weeks wants a reward.
 - **What to do:** Buy at 97 to 99c, 7 to 60 days before the end.
-- **Evidence:** Study of Nov 18 in this repo: 98 of 98 won, +1.6% per $1. With no loss seen, the true loss rate could still be 3%, and 1.5% is enough to lose.
+- **Evidence:** 98 of 98 won in the first study (42 events). On new markets 2 of 49 lost: -2.6% per $1 (-12.9% to +1.8%).
 - **Data:** Kalshi prices. Free.
 - **Risk:** One surprise takes back 60 wins. **Capital:** Locked for about three weeks. **Scale:** Medium.
 - **Competition:** Idle cash earns interest anyway. **Difficulty:** low to build, very high to prove. **Automation:** full.
 - **Fails when:** The first loss.
-- **Verdict:** Watch only. Needs about 3,000 bets to prove.
+- **Verdict:** Dead. One loss eats about 60 wins.
 
 ## 9. Inflation and jobs releases (`econ_nowcast`), level 1
 - **Idea:** A public nowcast could beat the crowd.
