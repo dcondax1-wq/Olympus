@@ -1,11 +1,11 @@
 {
  "lane": "q-cap",
  "done": true,
- "summary": "431 real fixes and additions on the site, docs and tests: every page shows the same five accounts, ATLAS is $921 from its first $250 payout, and the trading pages say plainly that trading is off.",
+ "summary": "433 real fixes and additions on the site, docs and tests: every page shows the same five accounts, ATLAS is $921 from its first $250 payout, and the trading pages say plainly that trading is off.",
  "counts": {
-  "improvements": 431,
+  "improvements": 433,
   "by_kind": {
-   "fix": 415,
+   "fix": 417,
    "new": 16,
    "test": 59,
    "result": 9,
@@ -14,7 +14,7 @@
   },
   "raw_in_lane_ledgers": 539,
   "bot_branch": 123,
-  "together": 554
+  "together": 556
  },
  "items": [
   {
@@ -654,7 +654,7 @@
    "lane": "q-accounts"
   },
   {
-   "t": "ATLAS's best day (+$676.20 on Dec 2) is more than half its $429 profit. MFFU wants half or less, so the first payout opens at about $1,352, not $1,350. The page called this check OK with a best day of $0.",
+   "t": "ATLAS's best-day check no longer says OK with a best day of $0. The +$676 on Dec 2 was only the bot's own book (the account made about -$1 after a hand-moved stop), so the best day is left to the MFFU dashboard; the first payout stays $250 at $1,350.",
    "k": "found",
    "p": "business/mffu.html",
    "lane": "q-accounts"
@@ -726,7 +726,7 @@
    "lane": "q-accounts"
   },
   {
-   "t": "The payout page tells the 50% rule from the trades on file: at least 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
+   "t": "The payout page says at least 7 days traded since funding (from the trades on file), so the 2-day and 48-hour rules are met; the best day is to be checked on the MFFU dashboard.",
    "k": "new",
    "p": "nq/payouts.html",
    "lane": "q-accounts"
@@ -810,9 +810,15 @@
    "lane": "q-accounts"
   },
   {
-   "t": "$923 beside $921 to the same payout: the extra $2 is the half-the-profit rule on the best day ($676), now said.",
+   "t": "$923 beside $921 to the same payout: the extra $2 came from a $676 day the account never made. Every page now says $921.",
    "k": "fix",
    "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The payout card's day count (7 or more) was 'not in the last PC report'; it comes from the trades on file. The best day is not claimed from that file.",
+   "k": "fix",
+   "p": "nq/payouts.html",
    "lane": "q-accounts"
   },
   {
@@ -841,6 +847,12 @@
   },
   {
    "t": "The MFFU center said '0 of at least 4' trading days when the count was simply not in the report. It now says at least 3 (4 needed), or at least 7 for ATLAS, from the trades on file.",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "ATLAS's payout list left out the 50% best-day rule; it is listed now, to be checked on the MFFU dashboard.",
    "k": "fix",
    "p": "renaissance/mffu.html",
    "lane": "q-accounts"

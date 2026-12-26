@@ -280,7 +280,7 @@ async function getJSON(path, ms) {
 let feedLib = null;
 function pcFeed() {
   if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
-  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n16'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
+  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n17'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
   return feedLib;
 }
 async function liveBars(feed) {

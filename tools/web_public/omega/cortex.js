@@ -53,7 +53,7 @@ function pcFeedScript() {
   if (!feedP) {
     feedP = new Promise((res) => {
       try {
-        const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n16'; s.async = true;   // the same file + version truth.js loads
+        const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n17'; s.async = true;   // the same file + version truth.js loads
         s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s);
       } catch (e) { res(null); }
     });
