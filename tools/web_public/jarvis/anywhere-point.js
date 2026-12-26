@@ -54,14 +54,14 @@ const put = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch
 
 /** everything the card says about one number. Pure but for the page it reads: also used by the sheet ("Ask about it") */
 export function explain(x) {
-  const t = T.term(x), j = T.judge(x), sh = T.share(x), lk = T.luck(x), more = [];
-  if (sh && !(j && /%/.test(j.t))) more.push(sh.t); if (lk) more.push(lk.t); const usd = T.dollars(x); if (usd) more.push(usd);
+  const t = T.term(x), j = T.judge(x), sh = T.share(x), lk = T.luck(x), more = []; let demo = false;
+  if (sh && !(j && /%/.test(j.t))) more.push(sh.t); if (lk) more.push(lk.t); const usd = T.dollars(x); if (usd) more.push(usd); if (x.el && x.el.nodeType === 1 && N.sample(x.el)) { more.unshift('Practice data: the page shows example numbers here, not yours.'); demo = true; }
   const words = x.prose && x.line && x.line.length > 12 ? x.line : '';
   let what = t ? t.what : '';
   if (!what && words) what = words === N.one(x.full, 150) ? 'That line is all the page says about it.' : `The page says: “${words}”`;
   if (!what) what = x.kind === 'pct' ? `A share out of 100, for “${x.full || x.value}”.` : x.kind === 'clock' ? 'A time of day in New York.' : x.kind === 'date' ? 'A date.' : x.kind === 'name' ? 'Part of a name. On an account, 25K or 50K is the size MFFU calls it by, not money it holds.' : (String(x.line).match(/[a-z]{3,}/gi) || []).length > 4 ? (N.one(x.line, 150) === N.one(x.full, 150) ? 'That line is all the page says about it.' : `It stands here: “${N.one(x.line, 150)}”`) : x.full ? `This page calls it “${x.full}”.` : 'The page puts no words next to this number, so I will not guess what it is.';
   const label = x.prose ? (t ? t.name : N.tidy(sh || (x.label.match(/[a-z]{3,}/gi) || []).length < 2 ? x.line : x.label, 48)) : x.label || (t && t.name) || '', head = x.prose || (x.head || '').length > 30 ? '' : x.head;
-  return { label, head: head && head !== label ? head : '', what, j, more, share: sh, moves: t ? t.moves : '', term: t, known: !!t, title: !head || label.indexOf(head) === 0 ? label : label ? `${head}, ${label}` : head };
+  return { demo, label, head: head && head !== label ? head : '', what, j, more, share: sh, moves: t ? t.moves : '', term: t, known: !!t, title: !head || label.indexOf(head) === 0 ? label : label && head.indexOf(label) < 0 ? `${head}, ${label}` : head };
 }
 
 export function start(any, cfg) {
@@ -155,7 +155,7 @@ export function start(any, cfg) {
       cmp: () => { first = x; picking = true; card.hidden = true; cur = null; if (live === 2) { live = 1; pill.hidden = false; } tell(`Now tap the number to compare with ${x.value}`); soon(); } });
     if (!phone) S.source(x, { root: cfg.root }).then((s) => {
       if (my !== seq) return;
-      ui.src.textContent = s && s.found ? s.t : plainKind(x.kind) ? 'No file this page reads holds this exact number, so most likely the page worked it out.' : '';
+      ui.src.textContent = s && s.found ? s.t : plainKind(x.kind) && !e.demo ? 'No file this page reads holds this exact number, so most likely the page worked it out.' : '';
       if (s && s.found && s.old >= 1 && s.old < 400 && !x.prose && x.kind !== 'clock') ui.src.textContent += '. Read it as history.';
       card.dataset.file = s && s.file || ''; place();
     }).catch(() => { if (my === seq) ui.src.textContent = ''; });
