@@ -9,6 +9,9 @@ LIVE, ts = fetch.OUT + "/live", fetch.ts
 J = lambda n: json.load(open(f"{LIVE}/{n}.json"))        # noqa: E731
 
 
+def timed(T): return sorted(((ts(x["created_time"]), x) for x in T), key=lambda x: x[0])
+
+
 def best(x):
     x = [(float(p), float(s)) for p, s in x if float(s) >= 1]
     return max(x) if x else None
@@ -18,7 +21,7 @@ def part_d(every=4, size=10):
     B = [json.load(open(f)) for f in sorted(glob.glob(LIVE + "/fw_*.json"))]; tape, S, M = J("tape"), fetch.series(), J("mk1"); out = []
     for tk in B[0]:
         if tk not in tape or tk not in M: continue
-        snaps = [b[tk] for b in B if tk in b]; at = [x[1] for x in snaps]; tr = sorted((ts(x["created_time"]), x) for x in tape[tk]) if tape[tk] else []; close = ts(M[tk]["close_time"])
+        snaps = [b[tk] for b in B if tk in b]; at = [x[1] for x in snaps]; tr = timed(tape[tk]) if tape[tk] else []; close = ts(M[tk]["close_time"])
         s = S.get(tk.split("-")[0], ("?", "", 1)); g = sim.GROUP.get(s[0], "politics+rest")
         mids = [((best(x[2])[0] + 1 - best(x[3])[0]) / 2 if best(x[2]) and best(x[3]) else None) for x in snaps]
         for i in range(0, len(snaps) - 1, every):
@@ -58,19 +61,21 @@ def part_c2():
             q.append({"minutes_later": round((now - t00) / 60), "markets": len(k0), "usd_day": round(sum(rewards.rate(B[k], pot[k], G[k][2]) for k in k0), 2), "same_at_first": round(sum(G[k][1] for k in k0), 2)})
         d = {1: [0, 0.0], 2: [0, 0.0], 3: [0, 0.0]}; tn = [0, 0.0]; cost = orders = seen = 0; loss_mark = 0.0
         for k, o in G.items():
-            full = len(hist.get(k, [])) >= 1000
             for side, c in (("yes", 2), ("no", 3)):
                 for p, n in o[2][side]:
                     orders += 1; ahead = sum(float(s) for pp, s in first[k][c] if float(pp) >= p - 1e-9)
-                    if k in hist and not full:
-                        seen += 1; cost += p * n; tr = sorted((ts(x["created_time"]), x) for x in hist[k])
+                    if k in hist:                             # a very busy market's tape (1,000 trades) can end before 3 days: that part is then simply empty
+                        seen += 1; cost += p * n; tr = timed(hist[k])
                         for j in d:                       # a fresh order at the start of each of the 3 days, at the back of today's queue
                             a = t00 - j * 86400; r = mk.fill([x for x in tr if a < x[0] <= a + 86400], side, p, n, ahead); got = sum(x[1] for x in r["fills"])
                             d[j][0] += got > 0; d[j][1] += got * p
                     if k in since:
-                        r = mk.fill([x for x in sorted((ts(x["created_time"]), x) for x in since[k]) if x[0] > first[k][1]], side, p, n, ahead); got = sum(x[1] for x in r["fills"]); tn[0] += got > 0; tn[1] += got * p
+                        r = mk.fill([x for x in timed(since[k]) if x[0] > first[k][1]], side, p, n, ahead); got = sum(x[1] for x in r["fills"]); tn[0] += got > 0; tn[1] += got * p
                         b = best(json.load(open(later[-1]))[k][c]) if got and later and k in json.load(open(later[-1])) else None; loss_mark += got * ((b[0] if b else 0) - p) if got else 0
-        R[name] = {"parked": round(sum(o[0] for o in G.values()), 2), "usd_day_first": round(sum(o[1] for o in G.values()), 2), "later": q, "orders": orders, "orders_with_3_days_of_trades": seen, "cost_of_those": round(cost, 2),
+        pot0 = rewards.pots(P, t00); left = {k: min(7, pot0[k][1]) for k in G}; whole = sum(o[1] * left[k] for k, o in G.items()); paid0 = sum(o[0] for o in G.values())
+        nobig = sorted((o[1] for o in G.values()), reverse=True)
+        R[name] = {"to_the_end_of_each_program": {"days_left_average": round(sum(left.values()) / len(left), 1), "reward": round(whole, 2), "net_if_every_order_is_filled_worthless_at_the_end": round(whole - paid0, 2), "net_if_that_happens_halfway": round(whole / 2 - paid0, 2)},
+                   "usd_day_without_the_3_best_markets": round(sum(nobig[3:]), 2), "parked": round(sum(o[0] for o in G.values()), 2), "usd_day_first": round(sum(o[1] for o in G.values()), 2), "later": q, "orders": orders, "orders_with_3_days_of_trades": seen, "cost_of_those": round(cost, 2),
                    "filled_per_day_back": {str(j): {"orders": v[0], "usd_lost_if_worthless": round(v[1], 2)} for j, v in d.items()}, "tonight": {"orders_filled": tn[0], "usd_lost_if_worthless": round(tn[1], 2), "at_the_later_bid": round(loss_mark, 2)}}
     return R
 

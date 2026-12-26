@@ -54,3 +54,8 @@ The first books say $100 could collect about $120 a day before fills: too good t
 (1) the same orders scored on every later book tonight (does the share hold?); (2) the public trades of the 3 days before and of tonight: how often a bid at that price, behind the size shown, would have been filled
 within a day; every filled contract counts as a TOTAL loss of its price (the hardest case) and, softer, at the later bid; (3) the same sum on the 150 random reward markets;
 (4) believed only if (reward x share kept) minus fills is positive on the random set too. Nobody has seen a real payout: that stays an open point.
+
+## Added 18:16 ET: a blind spot found in part C
+Half of the best-looking orders go where NOBODY rests now (for example a 1c NO bid in a market whose YES bid is 98c). Such a bid offers the near-certain side at 99c, and a taker who knows the answer eats it at once;
+the old trades cannot show that, because nobody was there to be eaten. So a stricter set is judged as the main one: `crowd` = only at prices where at least 1,000 contracts of others already rest at that price or better
+(they survive there, and the tape shows how fast they get eaten). Picked from the same first books, before its trades were read. The free choice stays listed as "cannot be believed".

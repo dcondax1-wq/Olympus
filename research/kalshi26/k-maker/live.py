@@ -80,21 +80,30 @@ def main():
         if n == "0": json.dump(rest[:150], open(LIVE + "/random.json", "w"))
         books(use, "rw_" + n); print("reward books", n, len(use), "of", len(L), "listed", len(P), flush=True)
     if w in ("rtape", "rlate"):                                      # trades in the chosen reward markets since the first books, and over the 3 days before
-        T, t0 = {}, json.load(open(LIVE + "/rw_0.json"))
-        for tk in json.load(open(LIVE + "/again.json"))[:int(sys.argv[2])]:
-            T[tk] = (kx.get("markets/trades", fresh=True, ticker=tk, min_ts=int(t0[tk][0]) - (0 if w == "rlate" else 3 * 86400), limit=1000) or {}).get("trades", []); print(tk, len(T[tk]), flush=True); json.dump(T, open(f"{LIVE}/{w}.json", "w"))
+        f = f"{LIVE}/{w}.json"; T, t0 = json.load(open(f)) if os.path.exists(f) and w == "rtape" else {}, json.load(open(LIVE + "/rw_0.json"))
+        ch = json.load(open(LIVE + "/chosen.json")); order = list(dict.fromkeys(k for n in ("100|crowd", "100|crowd, random 150 markets", "1000|crowd", "1000|crowd, random 150 markets", "100|today", "100|random 150 markets", "1000|random 150 markets", "1000|today") for k in ch[n]))
+        from concurrent.futures import ThreadPoolExecutor
+        lock = threading.Lock()
+
+        def one(tk):
+            r = (kx.get("markets/trades", fresh=True, ticker=tk, min_ts=int(t0[tk][0]) - (0 if w == "rlate" else 3 * 86400), limit=1000) or {}).get("trades", [])
+            with lock: T[tk] = r; json.dump(T, open(f, "w")); print(tk, len(r), flush=True)
+        with ThreadPoolExecutor(5) as ex: list(ex.map(one, [k for k in order if k not in T][:int(sys.argv[2])]))
     if w == "tape":
         got = json.load(open(LIVE + "/list.json")); random.Random(8).shuffle(got); got = got[:int(sys.argv[2])]; a = json.load(open(LIVE + "/mk0.json")); b = markets(got, "mk1"); t0 = json.load(open(LIVE + "/fw_000.json")); T = {}
-        for tk in got:
-            if tk in a and tk in b and a[tk]["volume_fp"] == b[tk]["volume_fp"]: T[tk] = []; continue
-            cur, out = None, []
-            for _ in range(5):
-                q = dict(ticker=tk, min_ts=int(t0[tk][0]) - 60, limit=1000)
-                if cur: q["cursor"] = cur
-                r = kx.get("markets/trades", fresh=True, **q) or {}; out += r.get("trades", []); cur = r.get("cursor")
-                if not cur or not r.get("trades"): break
-            T[tk] = out; print(tk, len(out), flush=True)
-            json.dump(T, open(LIVE + "/tape.json", "w"))
+        from concurrent.futures import ThreadPoolExecutor
+        lock = threading.Lock(); a = {k: a[k] for k in got if k in a}
+
+        def one(tk):
+            out, cur = [], None
+            if not (tk in a and tk in b and a[tk]["volume_fp"] == b[tk]["volume_fp"]):       # no volume since the start: nothing to ask
+                for _ in range(5):
+                    q = dict(ticker=tk, min_ts=int(t0[tk][0]) - 60, limit=1000)
+                    if cur: q["cursor"] = cur
+                    r = kx.get("markets/trades", fresh=True, **q) or {}; out += r.get("trades", []); cur = r.get("cursor")
+                    if not cur or not r.get("trades"): break
+            with lock: T[tk] = out; print(tk, len(out), flush=True); json.dump(T, open(LIVE + "/tape.json", "w"))
+        with ThreadPoolExecutor(5) as ex: list(ex.map(one, [k for k in got if k in t0]))
 
 
 if __name__ == "__main__":

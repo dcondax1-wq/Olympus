@@ -110,6 +110,7 @@ def part_a(M, S):
     if rows:
         out["by_size"] = round(100 * sum(r["pnl"] * r["n"] for r in rows) / sum(r["n"] for r in rows), 2)
         for k in ("group", "band", "side"): out[k] = {v: summ([r for r in rows if r[k] == v]) for v in sorted({r[k] for r in rows})}
+        out["resting_at_2c_or_less"] = summ([r for r in rows if r["price"] <= .02])
         out["cells"] = {f"{g}|{b}|{s}": summ(q) for g in sorted({r["group"] for r in rows}) for _, _, b in BANDS for s in ("yes", "no") if len(q := [r for r in rows if (r["group"], r["band"], r["side"]) == (g, b, s)]) >= 100}
     return out
 
