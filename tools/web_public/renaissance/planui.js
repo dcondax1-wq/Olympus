@@ -460,7 +460,7 @@ export function whereOf(x) {
   if (loc && /^(https?:|www\.)|\b(online|zoom|meet|teams|video|call|webex|facetime|skype)\b/i.test(loc)) return { icon: 'video', text: /^(https?:|www\.)/i.test(loc) ? 'Online' : loc.slice(0, 60) };
   if (loc) return { icon: 'pin', text: loc.slice(0, 60) };
   const cal = C.CALS.find((c) => c.id === (x && x.cal));
-  return { icon: CAT_ICON[(x && x.kind === 'task') ? 'task' : (x && x.cal)] || 'calendar', text: x && x.kind === 'econ' ? 'High-impact news' : x && x.kind === 'k7' ? 'MFFU 7-day rule (PC report)' : x && x.kind === 'task' ? 'Task' : x && x.kind === 'block' ? 'Planned block' : cal ? cal.label : '' };
+  return { icon: CAT_ICON[(x && x.kind === 'task') ? 'task' : (x && x.cal)] || 'calendar', text: x && x.kind === 'econ' ? 'High-impact news' : x && x.kind === 'k7' ? 'MFFU 7-day rule' : x && x.kind === 'task' ? 'Task' : x && x.kind === 'block' ? 'Planned block' : cal ? cal.label : '' };
 }
 /** a text sheet: fields [{ k, label, value, rows, max, placeholder }] -> onsave(values) */
 export function textSheet(title, fields, onsave, opts) {

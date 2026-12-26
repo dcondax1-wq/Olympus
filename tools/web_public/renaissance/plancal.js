@@ -31,7 +31,7 @@ function marketOn(day) {
 }
 function k7On(day) {
   const M = A.M; if (!M || !Array.isArray(M.events)) return [];
-  return M.events.filter((e) => e.kind === 'own' && e.date).map((e) => { const L = C.etToLocal(e.date, e.time || '16:00'); return L.day === day ? { start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: e.title, cal: 'deadlines', kind: 'k7', sub: 'From the PC report (MFFU 7-day rule)' } : null; }).filter(Boolean);
+  return M.events.filter((e) => e.kind === 'own' && e.date).map((e) => { const L = C.etToLocal(e.date, e.time || '15:15'), z = e.end ? C.etToLocal(e.date, e.end) : null; return L.day === day ? { start: L.time, end: z && z.day === day ? z.time : C.toHm(C.toMin(L.time) + 30), title: e.title, cal: 'deadlines', kind: 'k7', sub: 'MFFU 7-day rule' } : null; }).filter(Boolean);
 }
 /* Google (day-1219-google): the read-only 'Google' calendar comes from the 1-hour title + time cache that personal_google.js fills on the Personal
  * page ('ren.personal.google.events'; titles and times only). Nothing is fetched here; an expired or odd cache shows nothing. */
@@ -93,7 +93,7 @@ export function openItem(it) {
     if (it.kind === 'google') b.appendChild(h('p', { class: 'src', text: 'From your own Google Calendar, read only. Connect on the Personal page; the title and time are kept on this phone for one hour.' }), h('a', { class: 'btn soft', href: 'personal.html' }, 'Open Personal'));
     if (it.kind === 'econ') b.appendChild(h('p', { class: 'src', text: econInfo().text }));
     if (it.kind === 'market') b.appendChild(h('p', { class: 'src', text: 'Shown so you can plan around the session. It does not block your free time: the bots trade on their own.' }));
-    if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
+    if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the last PC report and your plan. The bot trades 1 micro on each account by itself if it is on before the time above.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
   });
 }
 

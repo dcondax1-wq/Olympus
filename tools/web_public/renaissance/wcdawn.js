@@ -7,7 +7,7 @@
  * Storage only through planui commit(): the same task fields the ribbon writes, every change can be undone. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=8';
-import { openItem } from './plancal.js?v=10';
+import { openItem, itemsFor } from './plancal.js?v=10';
 import { addAt, endOf, times } from './wcribbon.js?v=3';
 
 /* the camera of dawnday.py (print them there when it changes) */
@@ -81,12 +81,12 @@ export function shopsOpen(day, min, len) {
   if (wd === 1 && ((P.month === 1 && nth === 3) || (P.month === 2 && nth === 3) || (P.month === 5 && last) || (P.month === 9 && nth === 1) || (P.month === 10 && nth === 2))) return false;
   return !(P.month === 11 && ((wd === 4 && nth === 4) || (wd === 5 && Math.ceil((P.day - 1) / 7) === 4)));
 }
-/** nothing of his own fits: the agency bot's real list (agency_bot.json queue), each once a day. Calls while the shops are open, else its desk half:
- *  the drafts still waiting for his OK */
+/** nothing of his own fits: the agency bot's drafts still waiting for his OK (agency_bot.json queue), once a day. Never cold calls (his rule), and
+ *  nothing at all on a day a last day to trade is still open: the bot comes first (12-26: it offered 'Call 10 agency leads' 25 minutes before it) */
 function offer(slot) {
-  const T = now(), Q = A.agency || [], n = Math.min(10, Q.filter((x) => x.channel === 'call').length), k = Q.filter((x) => x.stage === 'drafted' && !x.said).length, room = slot.to - slot.s;
+  const T = now(), Q = A.agency || [], k = Q.filter((x) => x.stage === 'drafted' && !x.said).length, room = slot.to - slot.s;
   const had = (re) => A.tasks.some((t) => re.test(t.text) && (t.due === slot.day || (t.block && t.block.day === slot.day) || (t.doneAt && C.dayOf(new Date(t.doneAt)) === T.day)));
-  if (n >= 3 && room >= 60 && shopsOpen(slot.day, slot.s, 60) && !had(/^Call \d+ agency leads$/)) return { text: `Call ${n} agency leads`, est: 60 };
+  if (itemsFor(slot.day, { today: true }).timed.some((x) => x.kind === 'k7' && (slot.day > T.day || C.toMin(x.end) > T.min))) return null;
   return k >= 3 && room >= 30 && !had(/^Approve \d+ agency drafts$/) ? { text: `Approve ${k} agency drafts`, est: 30 } : null;
 }
 /** t = one of his tasks, or an offer that becomes one */

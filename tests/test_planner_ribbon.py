@@ -166,23 +166,24 @@ def horizon(br, origin):
 
 
 def empty_day(br, origin):
-    """nothing planned: one line instead of blank hours, and the free block offers a real thing (the agency bot's call list), never an invented one"""
+    """nothing planned: one line instead of blank hours, and the free block offers a real thing (the agency bot's drafts to approve), never an invented one,
+    never cold calls (12-26: he does not dial strangers) and nothing at all while a last day to trade is still open"""
     f = Phone(br, origin, {})
     p = f.p
     p.wait_for_timeout(800)
     check("f. an empty day is one line, no ribbon; the ribbon opens on a tap", "Free until 10 PM" in p.inner_text("#wcSched") and not p.query_selector(".wc-rb"), p.inner_text("#wcSched"))
     Q = p.evaluate("async () => { try { return (await (await fetch('agency_bot.json')).json()).queue.map((x) => [x.channel, x.stage]); } catch (e) { return []; } }")
-    calls, drafts = min(10, sum(x[0] == "call" for x in Q)), sum(x[1] == "drafted" for x in Q)
-    want = lambda open_: f"Do: Call {calls} agency leads, 1 h" if open_ and calls >= 3 else f"Do: Approve {drafts} agency drafts, 30 min" if drafts >= 3 else "What goes there"  # noqa: E731
+    drafts = sum(x[1] == "drafted" for x in Q)
+    want = f"Do: Approve {drafts} agency drafts, 30 min" if drafts >= 3 else "What goes there"
     txt = p.inner_text("#wcSlot")
-    check("f. a Thursday 10:42 with nothing of his own to do: the calls that really wait on the agency list, else its drafts, else what goes there", want(True) in txt, [calls, drafts, txt])
-    if calls >= 3:
+    check("f. a Thursday 10:42 with nothing of his own to do: the agency drafts that really wait for his yes, else what goes there; no cold calls", want in txt and "Call " not in txt, [drafts, txt])
+    if drafts >= 3:
         p.click("#wcSlot .dw-go")
         p.wait_for_timeout(250)
         check("f. after a change there is one Undo, in the message; the round one comes when it is gone", p.is_visible("#toast button") and not p.is_visible("#wcUndo") and f.can_undo())
-        check("f. what he just booked is not suggested as his focus or in the top 3", "agency leads" not in p.inner_text("#wcTop3") and "Pick your one thing for today" in p.inner_text("#wcFocus"), p.inner_text("#wcTop3"))
+        check("f. what he just booked is not suggested as his focus or in the top 3", "agency drafts" not in p.inner_text("#wcTop3") and "Pick your one thing for today" in p.inner_text("#wcFocus"), p.inner_text("#wcTop3"))
         T = f.data()["t"]
-        check("f. Book it: one task, today at 10:45, an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["est"], T[0]["block"]) == (DAY, 60, {"day": DAY, "start": "10:45", "end": "11:45"}) and "agency leads" not in p.inner_text("#wcSlot"), T)
+        check("f. Book it: one task, today at 10:45, half an hour; not offered twice; Undo takes it back", len(T) == 1 and (T[0]["due"], T[0]["est"], T[0]["block"]) == (DAY, 30, {"day": DAY, "start": "10:45", "end": "11:15"}) and "agency drafts" not in p.inner_text("#wcSlot"), T)
         f.undo()
         check("f. after Undo nothing is saved", f.data()["t"] == [], f.data()["t"])
     r = p.evaluate("async () => { const D = await import(new URL((await (await fetch('wcday.js')).text()).match(/wcdawn\\.js\\?v=\\d+/)[0], location.href).href), o = (d, h, l = 60) => D.shopsOpen(d, h * 60, l); return ["
@@ -193,11 +194,11 @@ def empty_day(br, origin):
     p.wait_for_timeout(250)
     check("f. a tap shows the hours, free time to tap", p.query_selector(".wc-rb .rb-free button") is not None and not f.errs and not AK.taps(p), [f.errs[:3], AK.taps(p)[:4]])
     f.ctx.close()
-    for name, at, open_ in (("Christmas Day", "2026-12-25T10:00:00-05:00", False), ("a Saturday", "2026-12-26T10:00:00-05:00", False), ("a Tuesday 10 AM", "2026-12-29T10:00:00-05:00", True)):
+    for name, at, due in (("Christmas Day", "2026-12-25T10:00:00-05:00", False), ("a Saturday", "2026-12-26T10:00:00-05:00", False), ("Tue Dec 29, 10 AM", "2026-12-29T10:00:00-05:00", True)):
         f = Phone(br, origin, {}, at=at)
         f.p.wait_for_timeout(600)
         txt = f.p.inner_text("#wcSlot")
-        check(f"f. {name}: " + ("calls" if open_ else "no calls, the desk half of the work"), want(open_) in txt and not f.errs, [txt, f.errs[:2]])
+        check(f"f. {name}: " + ("a last day to trade is open, so nothing else is pushed at him" if due else "the desk work, no calls"), ("What goes there" if due else want) in txt and "Call " not in txt and not f.errs, [txt, f.errs[:2]])
         f.ctx.close()
 
 

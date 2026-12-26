@@ -30,7 +30,7 @@ export function dateBar(label, prev, next, back, words, names) {
 /** live deadlines from the PC report (the MFFU 7-day rule), in the phone's time */
 export function liveDeadlines() {
   const M = A.M; if (!M || !Array.isArray(M.events)) return [];
-  return M.events.filter((e) => e && e.kind === 'own' && C.validDay(e.date)).map((e) => { const L = C.etToLocal(e.date, C.hmOk(e.time) ? e.time : '16:00'); return { title: String(e.title || '').slice(0, 120), day: L.day, time: L.time, src: 'PC report' }; });
+  return M.events.filter((e) => e && e.kind === 'own' && C.validDay(e.date)).map((e) => { const L = C.etToLocal(e.date, C.hmOk(e.time) ? e.time : '15:15'); return { title: String(e.title || '').slice(0, 120), day: L.day, time: L.time, src: 'PC report' }; });
 }
 /** the day marks of the strip: an appointment dot, a deadline mark */
 export function stripMarks(T) {
@@ -174,7 +174,7 @@ function openDeadline(x) {
   if (x.kind === 'goal' && A.openGoal) return A.openGoal(x.id);
   if ((x.kind === 'project' || x.kind === 'milestone') && A.openProject) return A.openProject(x.id);
   if (x.kind === 'task') return openTask(x.id);
-  sheet(x.title, (b) => { b.appendChild(h('p', { class: 'lead', text: `${C.dayLong(x.day)}${x.time ? ' · ' + C.fmtTime(x.time) : ''} (your phone's time)` })); b.appendChild(h('p', { class: 'src', text: 'From the live PC report (the MFFU 7-day rule). The accounts are on the MFFU page.' })); b.appendChild(h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open MFFU accounts')); });
+  sheet(x.title, (b) => { b.appendChild(h('p', { class: 'lead', text: `${C.dayLong(x.day)}${x.time ? ' · ' + C.fmtTime(x.time) : ''} (your phone's time)` })); b.appendChild(h('p', { class: 'src', text: 'From the last PC report and your plan (the MFFU 7-day rule). The accounts are on the MFFU page.' })); b.appendChild(h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open MFFU accounts')); });
 }
 function allDeadlines(T) {
   sheet('Key deadlines', (b) => {
