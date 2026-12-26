@@ -302,18 +302,18 @@ def browser():
                 return c
             br.new_context = _pinned
             S = seed()
-            for w, h in ((390, 844), (375, 667)):
-                ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, storage=S)
+            for w, h, parts in ((390, 844, False), (375, 667, False), (390, 844, True)):   # parts: the plx/ parts that took over Add, Focus, Habits, Reviews are on; off = the older screens, the way back
+                ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, storage=S if parts else {**S, **AK.PLANNER_OLD})
                 for v in VIEWS:
                     opened(p, origin, v)
                     offs = [u for u in off if not u.startswith(FONTS)]
                     pe = [x for x in errs if "Failed to load" not in x]
                     tp = AK.taps(p)
-                    check(f"c. {v} {w}x{h}: 0 page errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
+                    check(f"c. {v} {w}x{h}{' with the parts on' if parts else ''}: 0 page errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
                           not pe and AK.no_sideways(p) and not tp and not offs, (pe[:3], tp[:5], offs[:3]))
-                    if shots and w == 390:
+                    if shots and w == 390 and not parts:
                         p.screenshot(path=os.path.join(shots, f"planner-{v.replace('/', '_')}.png"), full_page=True)
-                if w == 390:
+                if w == 390 and not parts:
                     flows(p, origin)
                 ctx.close()
             migration(br, origin)
@@ -325,12 +325,16 @@ def browser():
 
 def flows(p, origin):
     opened(p, origin, "daily")
+    if p.query_selector("#wcTop3 details.wc-subfold > summary"):   # 12-26 p-look: while the focus waits for his yes, the other ideas sit behind one line (a tap away)
+        p.click("#wcTop3 details.wc-subfold > summary")
+    if p.query_selector("#wcChecklist details.wc-subfold > summary"):   # and a task the page already shows above (the horizon card, the ribbon) waits behind one line of the list
+        p.click("#wcChecklist details.wc-subfold > summary")
     r = p.evaluate("""() => { const tb = document.querySelector('.tabbar').getBoundingClientRect();
       const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0)
         .filter((e) => !(/^wc(Add|Undo)$/.test(e.id) && e.getBoundingClientRect().bottom <= tb.top - 8 && e.getBoundingClientRect().height <= 60)).map((e) => e.className);
       const t = (id) => (document.getElementById(id) || { innerText: '' }).innerText;
       return { fixed, sched: t('wcSched'), top3: t('wcTop3'), focus: t('wcFocus'), list: t('wcChecklist') }; }""")
-    check("c. Today: nothing fixed over the page but the tab bar, the one-thumb Add button and Undo beside it (t-planner 12-25; night 12-17: bottom right, above the tab bar, never a bar)", not r["fixed"], r["fixed"])
+    check("c. Today: nothing fixed over the page but the tab bar, the one-thumb Add button and Undo in the header row (t-planner 12-25, wave 12-26; night 12-17: bottom right, above the tab bar, never a bar)", not r["fixed"], r["fixed"])
     check("c. Daily: the schedule shows his event, the timed task, the bot's high-impact news (FIXTURE CPI at 2:00 PM, from nq/news_week.json) and a Plan my day button",
           "FIXTURE dentist" in r["sched"] and "FIXTURE call Joe" in r["sched"] and "FIXTURE CPI release" in r["sched"] and "2:00 PM" in r["sched"] and "Plan my day" in r["sched"], r["sched"][:600])
     check("c. Today: top 3 suggestions carry their reason ('Suggested:'), the suggested focus says 'Why:', the overdue task is on the checklist marked Overdue",

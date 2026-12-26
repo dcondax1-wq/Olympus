@@ -376,7 +376,7 @@ export function createActPack(opts) {
     cache[path] = { at: Date.now(), p }; p.then((v) => { if (!v) delete cache[path]; }); return p;
   };
   let PM = o.planner || null, QM = o.quick || null;
-  const planner = async () => PM || (PM = await import('../renaissance/plancore.js?v=6'));
+  const planner = async () => PM || (PM = await import('../renaissance/plancore.js?v=7'));
   const quick = async () => QM || (QM = await import('../renaissance/personal_quick.js?v=2'));
   let pending = null, question = null, lapsed = null, last = null, lastText = '';
   const LINK = { planner: { href: SITE + 'renaissance/planner.html', label: 'Planner' }, personal: { href: SITE + 'renaissance/personal.html', label: 'Personal' } };

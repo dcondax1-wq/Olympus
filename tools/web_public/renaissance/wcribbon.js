@@ -6,17 +6,19 @@
  *           grip for buttons, or arrow keys on it.
  *   finish  swipe right (tasks and planned blocks; wcgest.js) or tap the box
  * News, Google and fixed hours are read only and never move. Storage only through planui commit(): every change can be undone. */
-import * as C from './plancore.js?v=6';
-import { A, h, now, commit, snap, sheet, closeAll, toast, icon, toggleDone, wcCheck, wcBtn, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { openItem } from './plancal.js?v=10';
+import * as C from './plancore.js?v=7';
+import { A, h, now, commit, snap, sheet, closeAll, toast, icon, toggleDone, wcCheck, wcBtn, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
+import { openItem } from './plancal.js?v=11';
 
 const STEP = 15, MINH = 46, GAP = 4;
 export const endOf = (x) => { const s = C.toMin(x.start), e = x.end ? C.toMin(x.end) : s + 30; return e > s ? e : s + 30; };
 const calm = () => { try { return document.documentElement.classList.contains('oly-off') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 /** a long name takes two lines (about 22 letters fit on one beside its box and grip) */
-const leastOf = (y) => (y.x.title.length > (y.of > 1 ? 9 : 22) ? 64 : MINH);
-const canMove = (x) => !x.done && (x.kind === 'event' || x.kind === 'task' || x.kind === 'block');
-const keyOf = (x) => `${x.kind}:${x.id || x.title + x.start}`;
+const leastOf = (y) => (y.of > 1 && y.x.title.length > 30 ? 100 : y.of > 1 && y.x.title.length > 20 ? 84 : y.x.title.length > (y.of > 1 ? 9 : 22) ? 64 : MINH);
+const canMove = (x) => !x.done && !x.cont && (x.kind === 'event' || x.kind === 'task' || x.kind === 'block');
+const keyOf = (x) => `${x.kind}:${x.id || x.title + x.start}${x.cont ? ':cont' : ''}`;   // the rest of last night's shift is its own row
+/** the hours of an item: a night shift shows its real end, not midnight */
+const hours = (x, s, e) => (x.ends ? `${C.fmtTime(C.toHm(s))} – ${C.fmtTime(x.ends)}` : times(s, e));
 export const times = (s, e) => { const a = C.fmtTime(C.toHm(s)), b = C.fmtTime(C.toHm(Math.min(1439, e))); return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`; };
 
 /** the hours the ribbon covers: his day (Settings), stretched to every item and to now, whole hours */
@@ -35,10 +37,10 @@ export function scaleOf(a, z, busy, need, past) {
   for (let m = Math.ceil(a / 60) * 60; m < z; m += 60) P.add(m);
   for (const [s, e] of [...busy, ...need]) { if (s > a && s < z) P.add(s); if (e > a && e < z) P.add(e); }
   if (past > a && past < z) P.add(past);
-  const p = [...P].sort((x, y) => x - y), segs = [];
+  const p = [...P].sort((x, y) => x - y), segs = [], last = busy.length ? Math.max(...busy.map((q) => q[1])) : z;   // the free evening after the last block takes the least room
   for (let i = 1; i < p.length; i++) {
     const s = p[i - 1], e = p[i], on = busy.some(([x, y]) => x < e && y > s);
-    segs.push({ s, e, px: (e - s) * (on ? 0.9 : e <= past ? 0.16 : 0.5) });
+    segs.push({ s, e, px: (e - s) * (on ? 0.6 : e <= past ? 0.12 : s >= last ? 0.2 : 0.32) });
   }
   for (const [s, e, least] of need) {
     const L = segs.filter((g) => g.s >= s && g.e <= e), sum = L.reduce((n, g) => n + g.px, 0);
@@ -55,7 +57,8 @@ export function scaleOf(a, z, busy, need, past) {
 /* ------------------------------------------------------------------ the changes: each one is one undoable commit */
 /** put an item at another time (min) or day; returns the key it has afterwards. A repeating event moves for this day only */
 function place(x, day, toDay, min) {
-  const dur = endOf(x) - C.toMin(x.start), s = Math.max(0, Math.min(1439 - dur, min)), start = C.toHm(s), end = C.toHm(s + dur), T = now();
+  const dur = endOf(x) - C.toMin(x.start), night = !!x.ends, len = night ? C.toMin(x.ends) + 1440 - C.toMin(x.start) : dur;   // a night shift keeps its whole length
+  const s = Math.max(0, Math.min(night ? 1439 : 1439 - dur, min)), start = C.toHm(s), end = C.toHm(s + len), T = now();
   if (x.kind === 'event') {
     const e = A.st.events.find((y) => y.id === x.id); if (!e) return '';
     if (e.repeat !== 'none') {
@@ -108,9 +111,11 @@ export function ribbon(day, T, rows) {
   fg.forEach((y) => { let k = lanes.findIndex((end) => end <= y.s); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = y.e; y.lane = k; });
   fg.forEach((y) => { y.of = 1 + Math.max(...fg.filter((q) => q.s < y.e && q.e > y.s).map((q) => q.lane)); });
   /* the free gaps still ahead (from now, today) */
-  const free = day < T.day ? [] : C.freeSlots([...fg.map((y) => ({ s: y.s, e: y.e })), ...bg.map((x) => ({ s: C.toMin(x.start), e: endOf(x) }))], Math.max(a, isT ? T.min : a), z).filter(([p, q]) => q - p >= 30);
+  const free = day < T.day ? [] : C.freeSlots([...fg.map((y) => ({ s: y.s, e: y.e })), ...bg.map((x) => ({ s: C.toMin(x.start), e: endOf(x) }))], Math.max(a, isT ? T.min : a), z).filter(([p, q]) => q - p >= 45);   // a shorter gap shows as a gap; the + adds there too
+  /* a short item beside a long one may reach down into its own empty lane; it stretches the day only when something follows close by */
+  const reach = (y) => { const next = fg.filter((q) => q !== y && q.s >= y.e && (q.lane === y.lane || q.of === 1)).map((q) => q.s), over = fg.filter((q) => q !== y && q.s < y.e && q.e > y.s).map((q) => q.e); return y.of > 1 ? Math.min(Math.max(y.e, ...over), ...next) : y.e; };
   const bgs = bg.map((x) => ({ x, s: Math.max(a, C.toMin(x.start)), e: Math.min(z, endOf(x)) })).filter((y) => y.e > y.s);
-  const S = scaleOf(a, z, fg.map((y) => [y.s, y.e]), [...fg.map((y) => [y.s, y.e, leastOf(y) + GAP]), ...free.map(([p, q]) => [p, q, MINH + GAP]), ...bgs.map((y) => [y.s, y.e, 34])], past);
+  const S = scaleOf(a, z, fg.map((y) => [y.s, y.e]), [...fg.map((y) => [y.s, reach(y), leastOf(y) + GAP]), ...free.map(([p, q]) => [p, q, MINH + GAP]), ...bgs.map((y) => [y.s, y.e, 34])], past);
 
   const ol = h('ol', { class: 'wc-rb', 'aria-label': 'The day in order' });
   ol.style.height = Math.ceil(S.height) + 'px';
@@ -147,13 +152,13 @@ export function ribbon(day, T, rows) {
 function item(y, day, T, S, at) {
   const { x, s, e } = y, isT = day === T.day, cur = isT && s <= T.min && e > T.min && !x.done, over = !cur && (day < T.day || (isT && e <= T.min)), task = x.kind === 'task' || x.kind === 'block';
   const mv = canMove(x), w = whereOf(x), narrow = y.of > 1;
-  const word = x.done ? 'Done' : cur ? 'Now' : x.missed ? 'Missed' : x.kind === 'task' || x.kind === 'block' ? '' : x.kind === 'event' && w.icon !== 'pin' && w.icon !== 'video' ? '' : w.text;
-  const li = at(h('li', { class: 'rb-it' + (task ? ' tk' : '') + (cur ? ' cur' : '') + (over ? ' past' : '') + (x.done ? ' done' : '') + (x.missed ? ' missed' : '') + (narrow ? ' nar' : '') + (y.of > 2 ? ' tri' : '') + (leastOf(y) > MINH ? ' two' : '') + (mv ? ' mv' : ''), 'data-key': keyOf(x), 'data-id': task ? x.id : null },
+  const word = x.done ? 'Done' : cur ? 'Now' : x.missed ? 'Missed' : x.kind === 'task' || x.kind === 'block' ? '' : x.kind === 'event' && w.icon !== 'pin' && w.icon !== 'video' ? '' : x.kind === 'k7' ? 'PC report' : w.text;
+  const li = at(h('li', { class: 'rb-it' + (task ? ' tk' : '') + (cur ? ' cur' : '') + (over ? ' past' : '') + (x.done ? ' done' : '') + (x.missed ? ' missed' : '') + (narrow ? ' nar' : '') + (y.of > 2 ? ' tri' : '') + (leastOf(y) > 84 ? ' four' : leastOf(y) > 64 ? ' three' : leastOf(y) > MINH ? ' two' : '') + (mv ? ' mv' : ''), 'data-key': keyOf(x), 'data-id': task ? x.id : null },
     h('span', { class: 'rb-under', 'aria-hidden': 'true' }),
     h('div', { class: 'rb-card' },
       task && !narrow ? wcCheck(x.done, (x.done ? 'Mark not done: ' : 'Done: ') + x.title, () => toggleDone(x.id)) : narrow ? null : h('span', { class: 'rb-ic', 'aria-hidden': 'true' }, icon(CAT_ICON[x.kind === 'econ' ? 'economic' : x.cal] || 'calendar')),
-      h('button', { type: 'button', class: 'main', onclick: () => openItem(x), 'aria-label': `${x.title}, ${times(s, e)}${word ? ', ' + word : ''}` },
-        h('b', { text: x.title }), h('span', { class: 'wc-meta' }, h('span', { class: 'nw', text: x.kind === 'econ' ? C.fmtTime(x.start) : narrow ? C.fmtTime(C.toHm(s)) : times(s, e) }), word && !narrow ? h('span', { class: 'wd', text: word }) : null)),
+      h('button', { type: 'button', class: 'main', onclick: () => openItem(x), 'aria-label': `${x.title}, ${hours(x, s, e)}${word ? ', ' + word : ''}` },
+        h('b', { text: x.title }), h('span', { class: 'wc-meta' }, h('span', { class: 'nw', text: x.kind === 'econ' ? C.fmtTime(x.start) : narrow ? C.fmtTime(C.toHm(s)) : hours(x, s, e) }), word && !narrow ? h('span', { class: 'wd', text: word }) : null)),
       mv ? h('button', { type: 'button', class: 'rb-grip', 'aria-label': `Move ${x.title}: drag, or press for choices`, title: 'Drag to move', onclick: () => moveSheet(x, day),
         onkeydown: (ev) => { const d = ev.key === 'ArrowUp' ? -STEP : ev.key === 'ArrowDown' ? STEP : 0; if (!d) return; ev.preventDefault(); const m = s + d; if (m < 0 || m + (e - s) > 1439) return; focusGrip(moveTo(x, day, day, m)); } }, h('i'), h('i'), h('i')) : null)),
   S.y(s), Math.max(leastOf(y), S.y(e) - S.y(s) - GAP));

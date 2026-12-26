@@ -5,7 +5,7 @@
 
     python -X utf8 -m tests.test_weekly_command          (about 2 min; no network: every request off the local port is aborted)
 
-a. static: the page (light by default, dark when picked with the app-wide switch, wc.css after plan.css, Inter, the header with search, the one-thumb Add button, the 5-destination nav in
+a. static: the page (dark by default, light when picked with the app-wide switch, wc.css after plan.css, Inter, the header with search, the one-thumb Add button, the 5-destination nav in
    the order Today · Week · Goals · Later · More, the ONE bottom bar = the site's 6-tab bar, botlight), the SPEC colour tokens and their
    contrast, no outside host but Google Fonts, no innerHTML, no 'BLITZ', no account-like number, no sample entries, storage only in planui.js,
    one copy of the store (every import of a module carries the same ?v).
@@ -69,10 +69,10 @@ def ratio(a, b):
 def static():
     h = read("planner.html")
     head = h[:h.find("</head>")]
-    check("a. planner.html: light by default, dark only when he picks it (owner 2026-12-17: <html data-theme-default=\"light\">, the app-wide theme.js?v= in <head> before any stylesheet, its button slot in the header, no planner-only theme key, status bar #FAFAFA), base.css < plan.css < wc.css, body 't-zen pl wc', Inter (no Fraunces)",
-          re.search(r'<html[^>]*data-ag-nonav[^>]*data-theme-default="light"', h) and not re.search(r'<html[^>]*\sdata-theme="', h)
+    check("a. planner.html: dark by default like every page (12-25, his approved picture), light only when he picks it (the app-wide theme.js?v= in <head> before any stylesheet, its button slot in the header, no planner-only theme key, status bar #000000), base.css < plan.css < wc.css, body 't-zen pl wc', Inter (no Fraunces)",
+          re.search(r'<html[^>]*data-ag-nonav', h) and 'data-theme-default' not in h and not re.search(r'<html[^>]*\sdata-theme="', h)
           and re.search(r'<script src="theme\.js\?v=\w+"></script>', head) and -1 < head.find('src="theme.js') < head.find('rel="stylesheet"') and h.count("data-theme-slot") == 1
-          and "ren.planner.theme" not in h and '<meta name="theme-color" content="#FAFAFA">' in h
+          and "ren.planner.theme" not in h and '<meta name="theme-color" content="#000000">' in h
           and h.find('href="base.css') < h.find('href="plan.css') < h.find('href="wc.css?v=') and 'class="t-zen pl wc"' in h and "family=Inter" in h and "Fraunces" not in h)
     nav = re.search(r'<nav class="wc-dnav"[^>]*>(.*?)</nav>', h, re.S)
     hrefs = re.findall(r'<a href="#(\w+)" data-r="\1"', nav.group(1) if nav else "")
@@ -317,14 +317,14 @@ def browser():
                     bars = p.evaluate(BARS)
                     check(f"c. EMPTY {route} {w}x{hh}: title '{title}', 0 errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
                           bars["title"] == title and not pe and side and not tp and not [u for u in off if not u.startswith(FONTS)], (bars["title"], pe[:3], tp[:4], side, off[:3]))
-                    check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: white, the kit's accent on the active tab), no other fixed bar at the bottom; the nav marks the destination",
-                          bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] == "rgba(255, 255, 255, 0.94)" and bars["on"] == "rgb(42, 85, 201)"
+                    check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: black since the dark default of 12-25, the kit's accent on the active tab), no other fixed bar at the bottom; the nav marks the destination",
+                          bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] == "rgba(0, 0, 0, 0.9)" and bars["on"] == "rgb(207, 224, 255)"
                           and len(bars["nav"]) == 5 and bars["nav"][0 if route.startswith("daily") else 1].endswith("*"), bars)
                     empty = p.evaluate("""(ids) => ids.map((id) => { const e = document.getElementById(id); return [id, !!e, !!(e && e.querySelector('.wc-empty button, .wc-btn, .wc-more')),
-                      e ? e.querySelectorAll('.wc-row:not(.sug), .wc-appt, .wc-dl, .wc-hab').length : -1]; })""",
+                      e ? [...e.querySelectorAll('.wc-row:not(.sug), .wc-appt, .wc-dl, .wc-hab')].filter((x) => !(x.closest('li[data-src="PC report"]') && /PC report/.test(x.textContent))).length : -1]; })""",
                                        {"weekly": ["wcAppts", "wcGoals", "wcPrios", "wcTasks", "wcHabits", "wcWins", "wcDeadlines", "wcWaiting", "wcReview"],
                                         "daily": ["wcFocus", "wcTop3", "wcSched", "wcChecklist"], "daily/focus": ["wcBlocks", "wcPTasks", "wcHabitsDay"]}[route])
-                    check(f"c. EMPTY {route} {w}x{hh}: every panel is there with an empty state and its add button, and shows no rows (nothing invented)",
+                    check(f"c. EMPTY {route} {w}x{hh}: every panel is there with an empty state and its add button, and shows no rows (nothing invented; a real 7-day-rule deadline from the live PC report may stand there, it says 'PC report')",
                           all(x[1] and x[2] and x[3] == 0 for x in empty), empty)
                 if w == 390:
                     opened(p, "daily")
@@ -337,7 +337,7 @@ def browser():
                 ctx.close()
 
             # 2. routes: old hashes redirect, every department opens (B's modules, or a clean placeholder)
-            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
             red = {}
             for old, new in (("today", "#daily"), ("cal", "#more/calendar"), ("review", "#more/reviews"), ("settings", "#more/settings"), ("week", "#weekly"), ("nonsense", "#daily"), ("", "#daily")):
                 opened(p, old)
@@ -365,8 +365,37 @@ def browser():
             offs_all += off
             ctx.close()
 
-            # 3. add -> appears -> survives a reload (no seeding: what he types is all there is)
+            # 2b. the same with the parts on (12-26): Focus, Habits and Reviews open the part's own page; Add is one box with six kinds
             ctx, p, errs, seen, off = AK.page(br, origin)
+            got = {}
+            for old, want, title in (("more/focus", "#x/focus", "Focus"), ("more/habits", "#x/habits", "Habits"), ("more/reviews", "#x/review", "Review"), ("review", "#x/review", "Review")):
+                errs.clear()
+                opened(p, old)
+                b = p.evaluate(BARS)
+                if not (b["hash"] == want and b["title"] == title and "More*" in b["nav"] and b["tabbars"] == 1 and p.inner_text("#view").strip() and AK.no_sideways(p) and not errs):
+                    got[old] = (b, errs[:2])
+            check("c. with the parts on, #more/focus, #more/habits, #more/reviews and the old #review open the part's page (#x/focus, #x/habits, #x/review): title, content, More marked, one bottom bar, no sideways scroll, 0 errors", not got, got)
+            opened(p, "daily")
+            p.click("#wcSched >> text=Plan my day")
+            p.wait_for_timeout(700)
+            check("c. with the parts on, 'Plan my day' opens the Plan part on that day (#x/auto/<day>); with it off, the older plan sheet (test_ascend_planner)", p.evaluate("() => location.hash") == "#x/auto/" + ny_day(), p.evaluate("() => location.hash"))
+            opened(p, "weekly")
+            p.click("#wcAdd")
+            p.wait_for_selector("#sheet #plxAddText", timeout=8000)
+            kinds = p.eval_on_selector_all("#sheet .pa-kinds button", "(b) => b.map((x) => x.textContent.trim())")
+            fields = p.locator("#sheet input[type=text]:visible, #sheet textarea:visible").count()
+            p.fill("#plxAddText", "send the box quote tomorrow 4pm")
+            p.wait_for_timeout(300)
+            p.press("#plxAddText", "Enter")
+            p.wait_for_timeout(500)
+            t = [x for x in p.evaluate("() => JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]')") if "box quote" in x["text"]]
+            check("c. with the parts on, Add is one text field with six kinds, and Enter saves the sentence as one task with its day and time",
+                  kinds == ["Task", "Event", "Priority", "Goal", "Win", "Waiting"] and fields == 1 and len(t) == 1 and t[0]["text"] == "send the box quote" and bool(t[0]["due"]) and t[0]["time"] == "16:00", (kinds, fields, t))
+            offs_all += off
+            ctx.close()
+
+            # 3. add -> appears -> survives a reload (no seeding: what he types is all there is)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
             opened(p, "weekly")
 
             def save_sheet(fields):
@@ -481,12 +510,12 @@ def browser():
                     "return [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor, "
                     "getComputedStyle(document.querySelector('.wc-panel')).backgroundColor, b ? b.getAttribute('aria-label') : null, k, "
                     "document.querySelector('meta[name=theme-color]').content]; }")
-            ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.theme": "dark"})
-            p.emulate_media(color_scheme="dark")
+            ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.theme": "light"})
+            p.emulate_media(color_scheme="light")
             opened(p, "weekly")
             look = p.evaluate(LOOK)
-            check("c. light by default: a phone in dark mode (and an old planner-only 'dark' key) with no light / dark choice made still gets the light page (white page and panels since the home-screen kit 12-25, status bar #FFFFFF, the moon button)",
-                  look == ["light", "rgb(255, 255, 255)", "rgb(255, 255, 255)", "Switch to dark mode", None, "#FFFFFF"], look)
+            check("c. dark by default (12-25): a phone in light mode (and an old planner-only 'light' key) with no light / dark choice made still gets the dark page (black page, #17181B panels, status bar #000000, the sun button)",
+                  look == ["dark", "rgb(0, 0, 0)", "rgb(23, 24, 27)", "Switch to light mode", None, "#000000"], look)
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.theme": "dark"})
             opened(p, "weekly")
@@ -508,9 +537,9 @@ def browser():
               bots: [...document.querySelectorAll('#wcSched .wc-bots li')].map((li) => li.innerText.replace(/\\s+/g, ' ').trim()),
               sug: [...document.querySelectorAll('#wcFocus .wc-sug b, #wcTop3 .wc-row.sug .t')].map((e) => e.textContent),
               later: [...document.querySelectorAll('#wcChecklist .wc-later button')].map((b) => b.textContent),
-              order: [...document.querySelectorAll('#view > section, #view > div, #view > button')].map((e) => e.id || e.className) })""")
+              order: [...document.querySelectorAll('#view > section:not([data-plx]), #view > div:not([data-plx]), #view > button')].map((e) => e.id || e.className) })""")
             weekday = D.datetime.now(ZoneInfo(TZ)).weekday() < 5
-            check("c. Today reads top to bottom: the horizon with Next up on it (h-planner 12-25), the next free block, Top 3, his focus on top of it, Your day (the ribbon), Tasks (the last)", p.query_selector("#wcDawn #wcNext") is not None and r["order"] == ["wcSlot", "wcTop3", "wcSched", "wcChecklist"] and p.query_selector("#wcTop3 > #wcFocus") is not None, r["order"])
+            check("c. Today reads top to bottom: the horizon with Next up on it (h-planner 12-25), the next free block, Top 3, his focus on top of it, Your day (the ribbon), Tasks (the last); the places of plx/ parts are not counted", p.query_selector("#wcDawn #wcNext") is not None and r["order"] == ["wcSlot", "wcTop3", "wcSched", "wcChecklist"] and p.query_selector("#wcTop3 > #wcFocus") is not None, r["order"])
             check("c. Today's Next up names the next event and how soon (the weekly team sync at 1:30 PM, 2 h 48 min after 10:42)",
                   "FIXTURE team sync" in r["next"] and "1:30 PM" in r["next"] and "in 2 h 48 min" in r["next"], r["next"])
             check("c. Today's ribbon keeps the bots in one fold under it, closed (t-planner 12-25): the 50K bot's usual hours 2:00 AM - 3:30 PM (no PC report here) and the cash session on a weekday, 'Market closed' on a weekend",
@@ -549,7 +578,7 @@ def browser():
             ctx.close()
             # 7. planner.today.v1 as its readers parse it (night 12-17): the gate and the hubs (olympus/hub-status.js planOf) and JARVIS
             #    (jarvis/data.js plannerDay), on the same phone; and never written in a ?demo / ?shot=1 run
-            ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.v2": json.dumps({"events": [{"id": "e13", "title": "QA 1:30 call", "day": ny_day(), "start": "13:30", "end": "14:00"}]})})
+            ctx, p, errs, seen, off = AK.page(br, origin, storage={**AK.PLANNER_OLD, "ren.planner.v2": json.dumps({"events": [{"id": "e13", "title": "QA 1:30 call", "day": ny_day(), "start": "13:30", "end": "14:00"}]})})
             opened(p, "daily")
             p.click("#wcAdd")
             p.wait_for_timeout(300)
@@ -574,7 +603,7 @@ def browser():
             ctx.close()
             quiet = {}
             for q in ("shot=1", "demo"):
-                ctx, p, errs, seen, off = AK.page(br, origin)
+                ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
                 p.goto(f"{origin}/renaissance/planner.html?{q}#daily", wait_until="load")
                 p.wait_for_function("window.PLANNER && window.PLANNER.ready()", timeout=30000)
                 p.wait_for_timeout(600)
@@ -593,7 +622,7 @@ def browser():
             # 8. JARVIS's planner actions write the Weekly Command's stores (night 12-17, planner3; they used to write the old planner.agora.v2):
             #    his JARVIS "add task" shows on Today, live in an open Weekly Command (the storage event) and after a reload; planner.today.v1 is
             #    rebuilt from the new state, never from the old store; a change made in the open Weekly Command afterwards keeps the JARVIS task
-            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
             p.goto(f"{origin}/jarvis/actions.js", wait_until="load")
             OLD = json.dumps({"v": 2, "tasks": [{"id": "o9", "text": "QA OLD ONLY", "day": ny_day(), "done": False, "slot": ""}], "events": [], "notes": [], "habits": [], "habitLog": {}, "projects": [], "goals": []})
             p.evaluate("""([d, old]) => {

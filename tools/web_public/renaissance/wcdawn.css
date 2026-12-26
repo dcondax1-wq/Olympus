@@ -81,6 +81,9 @@ html[data-pl="today"] #view .wc-empty { display: grid; grid-template-columns: mi
 html[data-pl="today"] #view .wc-empty p { margin: 0; max-width: none; text-align: left; color: var(--hs-ink2); }
 /* buttons: filled, no outline, the kit's .hs-btn */
 html[data-pl="today"] body.pl.wc #view :is(.wc-btn, .wc-empty .wc-btn) { min-height: 44px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--hs-fill2); color: var(--hs-ink); box-shadow: none; font: 600 15px/1 var(--hs-font); }
+/* a button inside a part's card on Today: the first one is the accent, the second has an edge (the page's own fill is the card's colour) */
+html[data-pl="today"] body.pl.wc #view [data-plx] .wc-panel .wc-btn { border: 1px solid var(--wc-border); }
+html[data-pl="today"] body.pl.wc #view [data-plx] .wc-panel .wc-btn:not(.ghost, .soft) { background: var(--wc-blue); color: var(--wc-on-blue); border-color: transparent; }
 html[data-pl="today"] body.pl.wc #view .wc-btn svg { color: inherit; stroke: currentColor; }
 /* the focus is the first line of Top 3 */
 .dw-focus + .wc-list, .dw-focus + .wc-empty { margin-top: 0; }
@@ -100,7 +103,28 @@ html[data-pl="today"] body.pl.wc .wc-fab { background: var(--hs-fill2); color: v
 html[data-pl="today"] .wc-fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 28px; } html[data-pl="today"] .wc-fab span { display: none; }
 /* at the top of the page Add sits in the sky beside Search, so it covers nothing he wants to tap; scrolled, it is back under his thumb */
 html[data-pl="today"].dw-top body.pl.wc .wc-fab { position: absolute; z-index: 4; top: calc(var(--safe-t) + 8px); bottom: auto; min-height: 0; padding: 0; right: calc(max(0px, (100vw - 640px) / 2) + 108px); width: 44px; min-width: 44px; height: 44px; background: none; box-shadow: none; color: #F5F7FB; transition: none; }
-html[data-pl="today"] .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 68px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4) + 2px); } html[data-pl="today"] .wc-undo.away { transform: translateX(68px); }
+html.dw-top[data-pl="today"] .wc-undo { top: calc(var(--safe-t) + 8px); right: calc(max(0px, (100vw - 640px) / 2) + 154px); color: #F5F7FB; } html[data-pl="today"].un-on .wc-sub .mo { display: none; }
+/* scrolled on Today: a small bar with its name, Undo and Add */
+html[data-pl="today"]:not(.dw-top) body::before { content: "Planner"; position: fixed; z-index: 39; top: 0; left: 0; right: 0; height: calc(var(--safe-t) + 56px); padding: calc(var(--safe-t) + 17px) max(20px, calc((100vw - 600px) / 2)) 0; box-sizing: border-box; font: 600 17px/22px var(--wc-font, inherit); color: var(--wc-text);
+  background: var(--wc-nav-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--wc-hair); }
+html[data-pl="today"].dw-on:not(.dw-top) body::before { opacity: 0; }
+@media (max-width: 385px) { html[data-pl="today"].un-on .wc .wc-head .wc-ttl { gap: 0; } html[data-pl="today"].un-on .wc .wc-head .wc-sub { margin-left: 4px; } }
 html.dw-on .wc-fab, html.dw-on .wc-undo { opacity: 0; pointer-events: none; }
-html[data-pl="today"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }
 html.un-said body:has(#toast:not([hidden])) .wc-undo { visibility: hidden; }
+
+/* the suggested focus: play | the words | yes, and 'not now' in the corner (wave 12-26) */
+html[data-pl="today"] body.pl.wc .dw-focus .wc-sug { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; align-items: center; margin: 0; padding: 0 0 6px; }
+.wc .dw-focus .wc-sug .k { grid-column: 1 / -1; line-height: 32px; } .wc .dw-focus .wc-sug :is(b, .why) { grid-column: 2; }
+.wc .dw-focus .wc-sug b { align-self: end; } .wc .dw-focus .wc-sug .why { align-self: start; font-size: 14px; color: var(--wc-text2); }
+.wc .dw-focus .wc-sug .dw-play { grid-row: 2 / span 2; grid-column: 1; }
+.wc .dw-focus .wc-sug .wc-btns { grid-column: 3; grid-row: 2 / span 2; margin: 0; }
+.wc .dw-focus .wc-sug .x { position: absolute; top: -6px; right: -10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); } .wc .dw-focus .wc-sug .x svg { width: 18px; height: 18px; }
+.dw-focus.set { display: flex; align-items: center; gap: 12px; } .dw-focus.set .dw-f { flex: 1; min-width: 0; padding-bottom: 6px; }
+.dw-play { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0 0 0 2px; border: 0; border-radius: 50%; background: var(--wc-blue); color: var(--wc-on-blue); cursor: pointer; transition: transform .16s; } .dw-play svg { width: 20px; height: 20px; fill: currentColor; } .dw-play:active { transform: scale(.94); }
+html[data-pl="today"] #view > .wc-panel { padding-top: 26px; }
+.wc .wc-later { gap: 6px; } .wc .wc-later button { padding: 0 9px; font-size: 14px; }
+.wc .wc-later { flex-wrap: wrap; align-items: center; margin-top: 8px; padding-top: 10px; } .wc .wc-later > span { flex: 0 0 auto; margin-right: 2px; color: var(--wc-text2); font-weight: 500; }
+html[data-pl="today"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
+html[data-pl="today"] .dw { height: clamp(470px, 57svh, 620px); }
+html[data-pl="today"] body.pl.wc .dw-foot { margin-top: 14px; }
+html[data-pl="today"] body.pl.wc #view .wc-subfold > summary { border-top: 0; }

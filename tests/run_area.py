@@ -165,6 +165,7 @@ AREAS["olympus"].append("olyfx")       # day-olyfx 2026-12-07: the shared MOTION
 AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/map.html, gate-nav g17 breadcrumbs, OLYMPUS OS boot
 AREAS["olympus"].append("ascend_home") # day-ascend-home 2026-12-09: Obsidian 2.0 Home, money center + Project Freedom, Activity Center (renaissance/)
 AREAS["olympus"].append("ascend_planner")  # day-ascend-planner 2026-12-09: PROJECT MOMENTUM planner (renaissance/planner.html + plan*.js, one task store)
+AREAS["olympus"] += ["w26_p_cap", "w26_p_week", "w26_p_look", "w26_p_auto"]   # wave 12-26: the planner's parts (renaissance/plx/): the group, one whole week by touch, the look, the day plan (browser, ~4 min); node: test_node_suites.py planner
 AREAS["olympus"].append("planner_pro")     # night-planner 2026-12-13: executive Planner + light/dark switch (renaissance/planner.html, plan.css)
 AREAS["olympus"].append("ren_intro")     # night-d-intro 2026-12-10: the opener film (<= 2.2 s, once per launch) + the RIGHT NOW money line + Ops pill (renaissance/pulse.*)
 AREAS["olympus"].append("dash_entry")    # day-w1211-dash-entry 2026-12-11: every way in lands on Home (renaissance/home.html) + iPhone full screen (manifest, hint)

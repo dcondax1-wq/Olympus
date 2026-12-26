@@ -1,0 +1,152 @@
+/* GOALS (plx/goals.js): the planner's own colours and sizes; nothing here has a colour of its own (the picture's are in goals-scene.js) */
+.plx-goals { display: grid; gap: var(--wc-gap); min-width: 0; }
+.plx-goals > *, .plx-goals .gr-card > * { min-width: 0; }
+.plx-goals .gr-head { display: flex; align-items: center; gap: var(--wc-s2); width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: var(--wc-text); text-align: left; }
+.plx-goals .gr-head .tt { flex: 1; min-width: 0; }
+.plx-goals .gr-head b { display: block; font-size: var(--wc-fs-row); line-height: 24px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.plx-goals .gr-head .wc-meta { display: block; }
+.plx-goals .gr-head > svg { color: var(--wc-text2); }
+.plx-goals .gr-head > .wc-chip, .plx-goals .gr-ttl > .wc-chip { flex: none; }
+.plx-goals .gr-card { display: grid; gap: var(--wc-s3); align-content: start; align-self: start; }
+.plx-goals .gr-card.first .gr-head b { font-size: 21px; line-height: 27px; }
+.plx-goals.gr-mini { gap: var(--wc-s2); padding-bottom: var(--wc-s2); }
+
+/* the road from the side */
+.plx-goals .gr-lane { position: relative; height: 10px; margin: 7px 0; border-radius: 5px; background: var(--wc-track); }
+.plx-goals .gr-lane i { position: absolute; display: block; }
+.plx-goals .gr-lane .fill { inset: 0 auto 0 0; border-radius: 5px; background: var(--wc-blue); }
+.plx-goals .gr-lane .gate { top: 0; bottom: 0; width: 1px; background: var(--wc-surface); opacity: .8; }
+.plx-goals .gr-lane .now { top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--wc-text); box-shadow: 0 0 0 2px var(--wc-surface); }
+.plx-goals .gr-lane .stop { top: -1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--wc-box); background: var(--wc-surface); }
+.plx-goals .gr-lane .stop.on { background: var(--wc-done); border-color: var(--wc-done); }
+
+/* the road to the horizon */
+.plx-goals .gr-scene { position: relative; height: 270px; margin: 0 calc(var(--wc-pad) * -1); overflow: hidden; }
+.plx-goals .gr-scene.tall { height: 330px; }
+.plx-goals .gr-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plx-goals .gr-w { position: absolute; transform: translateY(-50%); font-size: 13px; line-height: 20px; font-weight: 500; color: var(--wc-text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plx-goals .gr-w.fin { font-size: 15px; font-weight: 650; color: var(--wc-text); }
+.plx-goals .gr-w.now { font-size: 15px; font-weight: 650; color: var(--wc-text); }
+.plx-goals .gr-w.you { font-size: 15px; font-weight: 650; color: var(--wc-blue-t); }
+.plx-goals .gr-need { margin: 0; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
+
+/* the next step */
+.plx-goals .gr-next { display: flex; align-items: center; gap: var(--wc-s1); min-height: 60px; padding: var(--wc-s2) 0 0; border-top: 1px solid var(--wc-hair); }
+.plx-goals .gr-next .tx { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; color: var(--wc-text); display: block; }
+.plx-goals .gr-next small { display: block; font-size: var(--wc-fs-small); line-height: 18px; font-weight: 600; color: var(--wc-blue-t); }
+.plx-goals .gr-next b { display: block; font-size: var(--wc-fs-row); line-height: 23px; font-weight: 600; overflow-wrap: anywhere; }
+.plx-goals .gr-next .wc-meta { display: block; }
+.plx-goals .gr-next > .wc-btn { flex: none; }
+.plx-goals .gr-dot { flex: none; width: 23px; height: 44px; display: grid; align-items: center; justify-items: start; color: var(--wc-blue-i); }
+.plx-goals .wc-meta.late { color: var(--wc-red-t); }
+.plx-goals .gr-stick { position: sticky; top: calc(var(--safe-t, 0px) + 72px); bottom: calc(var(--tab-h, 0px) + var(--safe-b, 0px) + 10px); z-index: 6; }
+.plx-goals .gr-next.big { padding: var(--wc-s2) var(--wc-s3) var(--wc-s2) var(--wc-s3); border: 1px solid var(--wc-blue-line); border-radius: var(--wc-r); background: var(--wc-surface); box-shadow: var(--wc-shadow), 0 10px 26px -12px rgba(0, 0, 0, .35); }
+
+.plx-goals .gr-same { display: flex; align-items: center; gap: var(--wc-s2); margin: 0; padding: var(--wc-s2) 0 0; border-top: 1px solid var(--wc-hair); font-size: var(--wc-fs-meta); line-height: 21px; color: var(--wc-text2); }
+
+/* all dates on one calendar */
+.plx-goals .gr-cal { display: grid; }
+.plx-goals .gr-cal .ax { position: relative; height: 20px; }
+.plx-goals .gr-cal .ax span { position: absolute; font-size: 13px; line-height: 20px; color: var(--wc-text2); }
+.plx-goals .gr-cal button { display: block; width: 100%; min-height: 56px; padding: 8px 0 10px; border: 0; border-top: 1px solid var(--wc-hair); background: none; color: var(--wc-text); text-align: left; }
+.plx-goals .gr-cal .n { display: flex; align-items: baseline; justify-content: space-between; gap: var(--wc-s3); }
+.plx-goals .gr-cal .n b { min-width: 0; font-size: var(--wc-fs-meta); line-height: 22px; font-weight: 550; overflow-wrap: anywhere; }
+.plx-goals .gr-cal .n small { flex: none; font-size: var(--wc-fs-small); color: var(--wc-text2); font-variant-numeric: tabular-nums; }
+.plx-goals .gr-cal .tr { position: relative; display: block; height: 14px; margin-top: 4px; }
+.plx-goals .gr-cal .tr i { position: absolute; display: block; }
+.plx-goals .gr-cal .m { top: 0; bottom: 0; width: 1px; background: var(--wc-border); }
+.plx-goals .gr-cal .bar { top: 4px; height: 6px; border-radius: 3px; background: var(--wc-blue-i); }
+.plx-goals .gr-cal .bar.open { border-radius: 3px 0 0 3px; -webkit-mask: linear-gradient(90deg, #000 82%, transparent); mask: linear-gradient(90deg, #000 82%, transparent); }
+.plx-goals .gr-cal .stop { top: 2px; width: 10px; height: 10px; box-sizing: border-box; margin-left: -5px; border-radius: 50%; border: 2px solid var(--wc-text); background: var(--wc-surface); }
+.plx-goals .gr-cal .stop.on { background: var(--wc-done); border-color: var(--wc-done); }
+.plx-goals .gr-cal .now { top: -2px; bottom: -2px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--wc-text); }
+
+/* one goal */
+.plx-goals .gr-ladder { margin: var(--wc-s3) 0 0; }
+.plx-goals .plx-btns > .ghost:first-child { margin-left: calc(var(--wc-s2) * -1); }
+.plx-goals .gr-nav { margin: -6px 0 -8px -4px; }
+.plx-goals .gr-two, .plx-goals .gr-col, .plx-goals .gr-rest, .plx-goals .gr-grid { display: grid; gap: var(--wc-gap); min-width: 0; align-content: start; }
+.plx-goals .gr-col > *, .plx-goals .gr-rest > *, .plx-goals .gr-two > *, .plx-goals .gr-grid > * { min-width: 0; }
+.plx-goals .gr-top { padding-bottom: 0; overflow: hidden; }
+.plx-goals .gr-ttl { display: flex; align-items: flex-start; gap: var(--wc-s3); padding-bottom: var(--wc-s3); }
+.plx-goals .gr-ttl > div { flex: 1; min-width: 0; }
+.plx-goals .gr-ttl small { display: block; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); overflow-wrap: anywhere; }
+.plx-goals .gr-ttl h2 { margin: 2px 0 0; font-size: 24px; line-height: 30px; font-weight: 680; letter-spacing: -.018em; color: var(--wc-text); overflow-wrap: anywhere; text-wrap: balance; }
+.plx-goals .gr-ttl p { margin: 4px 0 0; }
+.plx-goals .gr-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px var(--wc-s2); }
+.plx-goals .gr-now b { font-size: 36px; line-height: 44px; font-weight: 680; letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: var(--wc-text); }
+.plx-goals .gr-now > span { flex: 1; font-size: var(--wc-fs-row); color: var(--wc-text2); }
+.plx-goals .gr-facts { list-style: none; margin: var(--wc-s2) 0 0; padding: 0; }
+.plx-goals .gr-facts li { display: flex; gap: var(--wc-s3); padding: 10px 0; border-top: 1px solid var(--wc-hair); }
+.plx-goals .gr-facts li > svg { margin-top: 4px; color: var(--wc-blue-i); }
+.plx-goals .gr-facts li.amber > svg { color: var(--wc-amber-t); } .plx-goals .gr-facts li.green > svg { color: var(--wc-green-t); }
+.plx-goals .gr-facts b { display: block; font-size: var(--wc-fs-meta); line-height: 22px; font-weight: 550; color: var(--wc-text); }
+.plx-goals .gr-facts small { display: block; font-size: var(--wc-fs-meta); line-height: 21px; color: var(--wc-text2); }
+.plx-goals .gr-sync { display: flex; align-items: center; flex-wrap: wrap; gap: var(--wc-s2); padding: var(--wc-s2) 0; border-top: 1px solid var(--wc-hair); font-size: var(--wc-fs-meta); line-height: 21px; color: var(--wc-text2); }
+.plx-goals .gr-sync span { flex: 1 1 180px; }
+.plx-goals .gr-bars { position: relative; display: flex; align-items: flex-end; gap: var(--wc-s2); height: 132px; margin-top: var(--wc-s2); padding-top: 20px; }
+.plx-goals .gr-bars .b { flex: 1; display: grid; justify-items: center; gap: 4px; }
+.plx-goals .gr-bars .b i { display: block; width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: var(--wc-blue); }
+.plx-goals .gr-bars .b.cur i { opacity: .55; }
+.plx-goals .gr-bars small { font-size: 13px; line-height: 20px; color: var(--wc-text2); }
+.plx-goals .gr-bars .goal { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--wc-green-t); }
+.plx-goals .gr-bars .goal span { position: absolute; right: 0; bottom: 2px; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--wc-green-t); }
+
+.plx-goals .gr-if { padding: 10px 0 2px; border-top: 1px solid var(--wc-hair); }
+.plx-goals .gr-if small { display: block; font-size: var(--wc-fs-small); line-height: 18px; font-weight: 600; color: var(--wc-blue-t); }
+.plx-goals .gr-if > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: var(--wc-fs-row); line-height: 25px; font-variant-numeric: tabular-nums; }
+.plx-goals .gr-if b { font-weight: 600; } .plx-goals .gr-if .to { color: var(--wc-text2); }
+.plx-goals .gr-if .ok { font-weight: 650; color: var(--wc-green-t); } .plx-goals .gr-if .late { font-weight: 650; color: var(--wc-amber-t); }
+.plx-goals .gr-if input { display: block; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--wc-blue-i); touch-action: pan-y; }
+
+/* today, the week, the months, the finish */
+.plx-goals .gr-ladder { list-style: none; padding: 0; }
+.plx-goals .gr-rung { position: relative; padding: 0 0 var(--wc-s4) 26px; }
+.plx-goals .gr-rung::before { content: ""; position: absolute; left: 6px; top: 20px; bottom: -6px; width: 3px; border-radius: 2px; background: var(--wc-track); }
+.plx-goals .gr-rung::after { content: ""; position: absolute; left: 0; top: 5px; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--wc-track); background: var(--wc-surface); }
+.plx-goals .gr-rung.now::after { border-color: var(--wc-blue); background: var(--wc-blue); box-shadow: 0 0 0 4px var(--wc-blue-l); }
+.plx-goals .gr-rung.end::before, .plx-goals .gr-ladder:not(.in) > .gr-rung:last-child::before { display: none; }
+.plx-goals .gr-rung.end::after { border-color: var(--wc-green-t); }
+.plx-goals .gr-rung.end { padding-bottom: 0; }
+.plx-goals .gr-rung.bare { padding-bottom: var(--wc-s3); }
+.plx-goals .gr-rh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--wc-s2); }
+.plx-goals .gr-rh b { font-size: var(--wc-fs-row); line-height: 25px; font-weight: 650; color: var(--wc-text); }
+.plx-goals .gr-rh span { font-size: var(--wc-fs-meta); line-height: 21px; color: var(--wc-text2); }
+.plx-goals .gr-rh .mk { margin-left: auto; color: var(--wc-blue-t); font-weight: 550; font-variant-numeric: tabular-nums; }
+.plx-goals .gr-rung .wc-list { margin: 0; }
+.plx-goals .gr-rung .wc-row .main { border: 0; background: none; text-align: left; color: var(--wc-text); padding-left: 0; padding-right: 0; min-height: 44px; }
+.plx-goals .gr-rung .wc-row .main .wc-meta { display: block; }
+.plx-goals .gr-rung p { margin: 0; }
+.plx-goals .gr-fin { font-size: var(--wc-fs-meta); line-height: 21px; color: var(--wc-text2); }
+.plx-goals .gr-plus { list-style: none; border-top: 1px solid var(--wc-hair); }
+.plx-goals .gr-fold > summary { display: flex; align-items: center; gap: var(--wc-s2); min-height: 44px; list-style: none; cursor: pointer; color: var(--wc-text); }
+.plx-goals .gr-fold > summary::-webkit-details-marker { display: none; }
+.plx-goals .gr-fold > summary b { font-size: var(--wc-fs-meta); font-weight: 600; }
+.plx-goals .gr-fold[open] > summary svg { transform: rotate(180deg); }
+.plx-goals .gr-rung:has(> .gr-fold)::after { top: 14px; }
+.plx-goals .gr-vision { margin: 0; padding: 0 2px; }
+.plx-goals .gr-vision small { display: block; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); }
+.plx-goals .gr-vision span { font-size: var(--wc-fs-row); line-height: 24px; font-weight: 550; color: var(--wc-text); overflow-wrap: anywhere; }
+
+/* in the planner's sheet */
+.wc .gr-links { display: grid; gap: var(--wc-s2); }
+.wc .gr-opt { display: flex; align-items: center; gap: var(--wc-s3); width: 100%; min-height: 60px; padding: 9px 14px; border: 1px solid var(--wc-border); border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); text-align: left; }
+.wc .gr-opt i { flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--wc-box); }
+.wc .gr-opt[aria-checked="true"] { border-color: var(--wc-blue-i); background: var(--wc-blue-l); }
+.wc .gr-opt[aria-checked="true"] i { border: 6px solid var(--wc-blue-i); }
+.wc .gr-opt b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; }
+.wc .gr-opt small { display: block; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); }
+.wc .gr-opt[aria-checked="true"] small { color: var(--wc-text); }
+.wc .gr-lmore { display: grid; gap: var(--wc-s3); margin-top: var(--wc-s3); }
+.wc .gr-stepper { display: grid; grid-template-columns: 60px 1fr 60px; gap: var(--wc-s2); }
+.wc .gr-stepper .wc-btn { font-size: 24px; min-height: 56px; }
+.wc .gr-stepper input.gr-num { min-height: 56px; font-size: 26px; font-weight: 650; text-align: center; font-variant-numeric: tabular-nums; }
+.wc .gr-cut { display: grid; gap: var(--wc-s2); }
+
+/* a wide screen: the road on the left, what to do on the right */
+@media (min-width: 1080px) {
+  body.pl.wc:has(.wc-x > .plx-goals .gr-wide) .page { max-width: 1080px; }
+  .plx-goals .gr-wide { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--wc-s4); }
+  .plx-goals .gr-scene { height: 380px; } .plx-goals .gr-scene.tall { height: 420px; }
+  .plx-goals .gr-stick { bottom: 10px; }
+}
