@@ -1,16 +1,63 @@
-{"lane":"v-client","done":false,"summary":"I walked everything a client sees: no made-up ratings are left in the sample sites, all 17 samples show on the work page, every form checks its phone number, and prices match the price book.",
-"items":[
-{"t":"Five older samples showed made-up star ratings and praise. They now show 'Your star rating here' and three empty review slots.","k":"fix","p":"agency/demos/restaurant, roofer, detailer, estate, shed"},
-{"t":"The shed sample was missing from the work page because of its made-up rating. All 17 samples show now, with new pictures of the shed and the loft.","k":"fix","p":"agency/launch/work.html"},
-{"t":"'All samples' in the older samples opened the owner's own gallery. It now opens the client's work page.","k":"fix","p":"agency/demos"},
-{"t":"A sample made for a prospect takes the name, town and phone in every sample, and its Call button rings that number instead of a made-up one.","k":"fix","p":"agency/demos"},
-{"t":"Forms accepted a two-digit phone number. They now ask for all 10 digits.","k":"fix","p":"agency/demos, agency/launch/contact.html"},
-{"t":"The older samples got a light and dark button, plain fonts and American words and units.","k":"fix","p":"agency/demos"},
-{"t":"Social posts that state a fact about the client now ask 'Is this true?' first.","k":"fix","p":"agency/makers/talk.py"},
-{"t":"The sample client page says its numbers are made up.","k":"fix","p":"agency/portal/client.html#sample"},
-{"t":"Every form sent with bad and good input on the phone: 17 samples, contact, the client questions. No page errors.","k":"test","p":"agency"},
-{"t":"New fast check of the samples, slots, forms and prices.","k":"test","p":"tests/test_w26_v_client.py"}],
-"wire":[],
-"left":["demos/index.html (the owner's gallery) still says 'Olympus Agency' and shows prices that are not in the price book ($2,400, $3,500, $900, $108, $99, $29, $25). Never send that link to a client.",
-"The client page counts 5 days for Call engine and 14 for 3D Signature (portal/book.json), but the price book only promises 7 days for the Starter. Needs a yes or a change.",
-"The proposal says 'Your Studio' and 'Not ready to send' until the agency name, phone and email are filled in."]}
+{
+ "lane": "v-client",
+ "done": true,
+ "summary": "I walked everything a client sees: no made-up ratings are left in the sample sites, all 17 samples show on the work page, every form checks its phone number, and prices match the price book.",
+ "items": [
+  {
+   "t": "Five older samples showed made-up star ratings and praise. They now show 'Your star rating here' and three empty review slots.",
+   "k": "fix",
+   "p": "agency/demos/restaurant, roofer, detailer, estate, shed"
+  },
+  {
+   "t": "The shed sample was missing from the work page because of its made-up rating. All 17 samples show now, with new pictures of the shed and the loft.",
+   "k": "fix",
+   "p": "agency/launch/work.html"
+  },
+  {
+   "t": "'All samples' in the older samples opened the owner's own gallery. It now opens the client's work page.",
+   "k": "fix",
+   "p": "agency/demos"
+  },
+  {
+   "t": "A sample made for a prospect takes the name, town and phone in every sample, and its Call button rings that number instead of a made-up one.",
+   "k": "fix",
+   "p": "agency/demos"
+  },
+  {
+   "t": "Forms accepted a two-digit phone number. They now ask for all 10 digits.",
+   "k": "fix",
+   "p": "agency/demos, agency/launch/contact.html"
+  },
+  {
+   "t": "The older samples got a light and dark button, plain fonts and American words and units.",
+   "k": "fix",
+   "p": "agency/demos"
+  },
+  {
+   "t": "Social posts that state a fact about the client now ask 'Is this true?' first.",
+   "k": "fix",
+   "p": "agency/makers/talk.py"
+  },
+  {
+   "t": "The sample client page says its numbers are made up.",
+   "k": "fix",
+   "p": "agency/portal/client.html#sample"
+  },
+  {
+   "t": "Every form sent with bad and good input on the phone: 17 samples, contact, the client questions. No page errors.",
+   "k": "test",
+   "p": "agency"
+  },
+  {
+   "t": "New fast check of the samples, slots, forms and prices.",
+   "k": "test",
+   "p": "tests/test_w26_v_client.py"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "demos/index.html is the owner's gallery: it still says 'Olympus Agency' and holds his sales prices (the shed's $3,500 + $99 is in no price list). Never send that link to a client; every sample now links to the work page instead.",
+  "The client page counts 5 days for Call engine and 14 for 3D Signature (portal/book.json), but the price book only promises 7 days for the Starter. Needs a yes or a change.",
+  "The proposal says 'Your Studio' and 'Not ready to send' until the agency name, phone and email are filled in."
+ ]
+}
