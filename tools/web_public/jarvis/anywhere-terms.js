@@ -120,8 +120,32 @@ export function term(x) {
 }
 /** points of NQ in dollars: "+195 points is $390 on one micro" */
 export function dollars(x) { const A = Math.abs(x.n); return /^p(oin)?ts?$|^points$/.test(x.unit) && A > 0 && A < 5000 ? `${x.value.replace(/^[+−–-]/, '').replace(/ ?(points?|pts?)$/, '')} points is ${usd(A * 2)} on one micro contract.` : ''; }
+/* whole words, for a word he tapped or marked (not for the number beside it) */
+const WORDS = [
+  ['Fair-value gap', /^(fair[- ]value gaps?|fvgs?)$/i, 'Three candles in a row where the first and the third do not overlap: price moved so fast it left a gap. It often comes back to it.'],
+  ['Liquidity', /^((buy|sell)[- ]side )?liquidity$|^stop pools?$/i, 'Stop orders waiting in one place: buy-side sits above old highs, sell-side below old lows. Big orders like to fill there.'],
+  ['Sweep', /^(liquidity )?(sweep|swept|stop run)s?$/i, 'Price runs just past an old high or low, sets off the stops there, and turns back.'],
+  ['Order block', /^order blocks?$/i, 'The last candle the other way before a strong move. Some traders wait for price to come back to it.'],
+  ['Imbalance', /^imbalances?$/i, 'Much more buying than selling at a price, or the other way round.'],
+  ['Eval', /^(eval|evals|evaluation|challenge)$/i, 'The test account. Reach the profit goal without touching the floor and MFFU gives you a funded one.'],
+  ['Funded', /^(sim[- ])?funded( account)?$/i, 'The eval is passed. The account starts at $0 profit, and part of what it makes can be paid out.'],
+  ['Payout', /^(first )?payouts?$/i, 'Real money MFFU sends you out of a funded account\'s profit, once its minimum is reached.'],
+  ['Keep-alive trade', /^keep[- ]alives?( trades?)?$/i, 'One tiny trade so an account is not closed for sitting still 7 days.'],
+  ['MNQ, the micro', /^(mnq1?!?|micros?|micro contracts?)$/i, 'The small Nasdaq 100 future: $2 for every point. The full one, NQ, is $20 a point.'],
+  ['NQ', /^nq1?!?$/i, 'The Nasdaq 100 future: $20 for every point. Ten micros (MNQ) make one NQ.'],
+  ['Tick', /^ticks?$/i, 'The smallest step NQ can move: a quarter of a point, $0.50 on a micro.'],
+  ['Slippage', /^slippage$/i, 'The difference between the price you wanted and the price you got.'],
+  ['Skew', /^skew$/i, 'How much more traders pay for protection against a fall than for a bet on a rise.'],
+  ['Term structure', /^term structure$/i, 'Expected swings soon against expected swings later. Soon above later usually means stress.'],
+  ['Walk-forward', /^walk[- ]forward$/i, 'A test that picks its settings on old data and is judged only on the data after it.'],
+  ['Volume profile', /^volume profile$/i, 'How much was traded at each price, drawn sideways.'],
+  ['RTH', /^rth$/i, 'The main New York session, 9:30 AM to 4:00 PM ET.'],
+  ['Regime', /^regimes?$/i, 'The kind of market it is now: calm or wild, trending or going sideways.'],
+  ['Backtest', /^back[- ]?tests?$/i, 'The rules run over old prices. It shows what would have happened, not what will.'],
+];
 export function word(text) {
-  const s = String(text || '').trim(); if (!s || s.length > 60) return null; let best = null, n = 0;
+  const s = String(text || '').trim(); for (const w of WORDS) if (w[1].test(s)) return { name: w[0], what: w[2], moves: '' };
+  if (!s || s.length > 60) return null; let best = null, n = 0;
   if (/^R$/.test(s)) return term({ kind: 'r', label: '', value: '1R' });
   for (const t of T) { const m = t[2].exec(s); if (m && m[0].length > n && m[0].length * 2.4 >= s.length) { best = t; n = m[0].length; } }
   return best ? pack(best) : null;
@@ -140,7 +164,7 @@ export function judge(x) {
   }
   if (id === 'topass' && x.kind === 'money' && P && x.value.indexOf('+') < 0) { const p = Math.round((1 - A / P.target) * 100); return A > P.target * 2 ? null : A >= P.target ? { w: 'watch', t: `Not started: this plan needs ${usd(P.target)}, and the account is ${A > P.target ? usd(A - P.target) + ' under its start' : 'at its start'}.` } : p < 1 ? { w: 'info', t: `Just started: ${usd(P.target - A)} made of the ${usd(P.target)} this plan needs.` } : { w: p >= 60 ? 'good' : 'info', t: `${p}% of the way: ${usd(P.target - A)} made of the ${usd(P.target)} this plan needs.` }; }
   const dec = /^\d*\.\d+$/.test(x.value), sign = /^[+−–-]/.test(x.value);
-  if (id === 'pf' && x.kind === 'count' && dec && A < 30) return n === 1 ? { w: 'watch', t: 'Break-even: it made what it lost.' } : n < 1 ? { w: 'bad', t: 'Below 1.00: it lost money.' } : n < 1.15 ? { w: 'watch', t: `Thin: ${usd(n * 100)} won for every $100 lost.` } : { w: 'info', t: `${usd(n * 100)} won for every $100 lost.` };
+  if (id === 'pf' && x.kind === 'count' && dec && A < 30) return n === 1 ? { w: 'watch', t: 'Break-even: it made what it lost.' } : n < 1 ? { w: 'bad', t: 'Below 1.00: it lost money.' } : n < 1.15 ? { w: 'watch', t: `Thin: ${usd(n * 100)} won for every $100 lost.` } : { w: 'info', t: `Above break-even: ${usd(n * 100)} won for every $100 lost.` };
   if (id === 'pval' && x.kind === 'count' && dec && n <= 1 && n !== .05) return n < .05 ? { w: 'good', t: 'Under 0.05: luck alone rarely does this.' } : { w: 'bad', t: 'Above 0.05: luck alone can do this.' };
   if (id === 'vix' && !/high|low|peak/i.test(x.label) && dec && A > 5 && A < 100 && x.kind === 'count') return n < 15 ? { w: 'good', t: 'Calm: under 15.' } : n < 20 ? { w: 'info', t: 'Normal: between 15 and 20.' } : n < 30 ? { w: 'watch', t: 'Nervous: between 20 and 30.' } : { w: 'bad', t: 'Stormy: over 30.' };
   if (id === 'gamma' && x.kind === 'count' && A < 60 && /^[+−–-]/.test(x.value)) return n >= 0 ? { w: 'good', t: 'Above zero: dealers calm the market.' } : { w: 'watch', t: 'Below zero: dealers make moves bigger.' };

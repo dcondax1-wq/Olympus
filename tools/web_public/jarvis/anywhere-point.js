@@ -31,7 +31,7 @@ const CSS = `
 .pc .what { margin-top: 10px; font-size: 16px; line-height: 1.42; }
 .pc .j { display: flex; gap: 10px; margin-top: 10px; font-size: 16px; line-height: 1.38; font-weight: 600; }
 .pc .j::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--k, var(--m)); }
-.pc .j[data-w=good] { --k: #35c98a; } .pc .j[data-w=bad] { --k: #ff5c6c; } .pc .j[data-w=watch] { --k: #a98bff; } .pc .j[data-w=info] { --k: var(--a); }
+.pc .j[data-w=good] { --k: #35c98a; } .pc .j[data-w=bad] { --k: #ff5c6c; } .pc .j[data-w=watch] { --k: #ff9340; } .pc .j[data-w=info] { --k: var(--a); }
 .pc .more { margin-top: 8px; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
 .pc .src { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--m); }
 .pc .bar { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--c); overflow: hidden; }
@@ -58,8 +58,8 @@ export function explain(x) {
   if (sh && !(j && /%/.test(j.t))) more.push(sh.t); if (lk) more.push(lk.t); const usd = T.dollars(x); if (usd) more.push(usd);
   const words = x.prose && x.line && x.line.length > 12 ? x.line : '';
   let what = t ? t.what : '';
-  if (!what && words) what = `The page says: “${words}”`;
-  if (!what) what = x.kind === 'pct' ? `A share out of 100, for “${x.full || x.value}”.` : x.kind === 'clock' ? 'A time of day in New York.' : x.kind === 'date' ? 'A date.' : x.kind === 'name' ? 'Part of a name. On an account, 25K or 50K is the size MFFU calls it by, not money it holds.' : (String(x.line).match(/[a-z]{3,}/gi) || []).length > 4 ? `It stands here: “${N.one(x.line, 150)}”` : x.full ? `This page calls it “${x.full}”.` : 'The page puts no words next to this number, so I will not guess what it is.';
+  if (!what && words) what = words === N.one(x.full, 150) ? 'That line is all the page says about it.' : `The page says: “${words}”`;
+  if (!what) what = x.kind === 'pct' ? `A share out of 100, for “${x.full || x.value}”.` : x.kind === 'clock' ? 'A time of day in New York.' : x.kind === 'date' ? 'A date.' : x.kind === 'name' ? 'Part of a name. On an account, 25K or 50K is the size MFFU calls it by, not money it holds.' : (String(x.line).match(/[a-z]{3,}/gi) || []).length > 4 ? (N.one(x.line, 150) === N.one(x.full, 150) ? 'That line is all the page says about it.' : `It stands here: “${N.one(x.line, 150)}”`) : x.full ? `This page calls it “${x.full}”.` : 'The page puts no words next to this number, so I will not guess what it is.';
   const label = x.prose ? (t ? t.name : N.tidy(sh || (x.label.match(/[a-z]{3,}/gi) || []).length < 2 ? x.line : x.label, 48)) : x.label || (t && t.name) || '', head = x.prose || (x.head || '').length > 30 ? '' : x.head;
   return { label, head: head && head !== label ? head : '', what, j, more, share: sh, moves: t ? t.moves : '', term: t, known: !!t, title: !head || label.indexOf(head) === 0 ? label : label ? `${head}, ${label}` : head };
 }

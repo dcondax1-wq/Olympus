@@ -4,7 +4,7 @@
  * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), point(), root }
  *   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
  *   point(x, y): tap any number (anywhere-point.js, loaded then); also a finger held on a number. busy = that is on, the button stays away
- *   At rest the button draws nothing: one slow turn when it comes back into view, then still.
+ *   sel = the words he had marked when he opened it. At rest the button draws nothing.
  *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
@@ -141,8 +141,8 @@
   function open() {
     if (opened) return;
     if (!ui) build();
-    opened = true; y1 = W.scrollY; was = D.body.inert; D.body.inert = true;
-    fit(); ui.w.offsetWidth; host.setAttribute('data-open', ''); ui.s.focus({ preventScroll: true });   // offsetWidth: the first frame is the closed one
+    A.sel = String(W.getSelection()); opened = true; y1 = W.scrollY; was = D.body.inert; D.body.inert = true;
+    fit(); ui.w.offsetWidth; host.setAttribute('data-open', ''); ui.s.focus({ preventScroll: true });
     if (ui.face.jm) ui.face.jm.open();
     brain().then(function (m) { if (m && opened) m.opened(); });
   }

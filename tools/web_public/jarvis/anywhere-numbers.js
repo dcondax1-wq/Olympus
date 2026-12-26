@@ -5,7 +5,7 @@
 //   numbers(doc, opt)  -> [{ value, n, unit, kind, label, head, node, i, rect(), el }]   what can be seen now (opt.all: the whole page)
 //   at(doc, x, y)      -> the number under the finger, or the nearest one within 26 px
 //   name(node, raw, i) -> { label, head, line }           the words that belong to it: the table's heads, the caption beside it, its card's title
-//   screen(doc)        -> { title, heads, shows, picked }  what he is looking at right now
+//   screen(doc)        -> { title, heads, shows }  what he is looking at right now
 // Pure parts (parse, tidy) run in node. Test: tests/test_w26_j-anywhere.mjs, tests/jarvis_anywhere_point.cjs
 const NUM = /(?:[+\-−–](?=\$?\d))?\$?\d[\d,]*(?:\.\d+)?(?::\d\d(?!\d))?(?:\s?(?:%|[kKMB]\b(?!\w)|R\b|x\b|×|bp\b|pts?\b|points?\b|pt\b|AM\b|PM\b|ET\b|min\b|h\b|d\b))*/g;
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?', MONTH = new RegExp('\\b' + MON + ' $', 'i');
@@ -156,12 +156,11 @@ export function top(doc, e, b) {
   for (const n of over) { if (kin(n)) return true; const c = W.getComputedStyle(n), m = /rgba?\(([^)]+)\)/.exec(c.backgroundColor), al = m ? (m[1].split(',')[3] == null ? 1 : +m[1].split(',')[3]) : 0; if ((al > .5 || /^(IMG|VIDEO)$/.test(n.tagName)) && (!ghost || n.closest('[role=dialog],.tabbar,.hub-sheet'))) return false; }
   return true;
 }
-/** what is on the screen now: its part, its biggest numbers, the words he picked */
+/** what is on the screen now: its part, its biggest numbers */
 export function screen(doc, max) {
   const W = doc.defaultView, heads = [], list = numbers(doc, { max: 160 }).filter((x) => x.full && !/^(date|clock|name)$/.test(x.kind) && (!x.prose || parseFloat(W.getComputedStyle(x.el).fontSize) >= 24) && top(doc, x.el, x.rect()));
   doc.querySelectorAll('h1,h2,h3').forEach((h) => { const r = h.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < W.innerHeight * .9 && shown(h, W) && !h.closest(SKIP) && letters(h.textContent)) { const t = tidy(h.innerText, 60); if (t && heads.indexOf(t) < 0) heads.push(t); } });
   const size = (x) => parseFloat(W.getComputedStyle(x.el).fontSize), seen = new Set();
   const shows = list.map((x) => ({ label: x.full, value: x.value, s: size(x) })).sort((a, b) => b.s - a.s).filter((x) => { const k = x.label + '|' + x.value; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max || 8).map(({ label, value }) => ({ label, value }));
-  let picked = ''; try { picked = one(W.getSelection(), 200); } catch (_) { /* none */ }
-  return { heads: heads.slice(0, 6), shows, picked };
+  return { heads: heads.slice(0, 6), shows };
 }

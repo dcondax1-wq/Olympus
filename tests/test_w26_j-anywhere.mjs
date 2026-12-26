@@ -15,7 +15,7 @@ const j = (...a) => { const v = T.judge(x(...a)); return v ? v.w + ' ' + v.t : n
 eq('room: against the plan\'s own max loss', [j('$1,159', 'room to floor', 'Zlarior 50K'), j('$274', 'low room', 'Zlarior 25K #2'), j('$274', 'room', 'ATLAS')], ['watch Fair: 58% of the $2,000 this plan starts with.', 'bad Tight: 27% of the $1,000 this plan starts with.', null]);
 eq('a balance beside the word room gets no verdict', j('$51,238', '$1,159 room', 'Zlarior 50K'), null);
 eq('to pass: the way done, and an account under its start', [j('$1,262', 'to pass', 'Rapid EOD 25K'), j('$1,614', 'to pass', 'Rapid EOD 25K #2')], ['info 16% of the way: $238 made of the $1,500 this plan needs.', 'watch Not started: this plan needs $1,500, and the account is $114 under its start.']);
-eq('profit factor: only a real one', [j('0.79', 'PF'), j('1.35', 'PF'), j('+0.2R', 'trapped, PF 1.61'), j('1.0', 'PF')], ['bad Below 1.00: it lost money.', 'info $135 won for every $100 lost.', null, 'watch Break-even: it made what it lost.']);
+eq('profit factor: only a real one', [j('0.79', 'PF'), j('1.35', 'PF'), j('+0.2R', 'trapped, PF 1.61'), j('1.0', 'PF')], ['bad Below 1.00: it lost money.', 'info Above break-even: $135 won for every $100 lost.', null, 'watch Break-even: it made what it lost.']);
 eq('VIX: today, not an old peak', [j('14.82', 'VIX'), j('35.89', 'VIX 30-day high')], ['good Calm: under 15.', null]);
 eq('few trades are called few; a day in a list is left alone', [j('15', 'Trades', 'Risk cap'), j('2', 'trades', 'Tue, Dec 22')], ['watch Very few: treat every result here as luck until there are more.', null]);
 eq('no verdict without a rule', [j('$4,000', 'net'), j('28,075', 'NQ'), j('41', 'things')], [null, null, null]);
@@ -27,6 +27,7 @@ eq('share: never for pages, fractions or dates', [T.share(x('2', 'Hub', '', 'Hub
 const t = (...a) => (T.term(x(...a)) || {}).id || null;
 eq('in a sentence only the words beside it count', [t('$429', '', '', 'ATLAS has $429, needs $921 to go', 1), t('$921', '', '', 'ATLAS has $429, needs $921 to go', 1)], [null, 'topayout']);
 eq('a chance is never called a level', [t('64%', 'the overnight high gets taken'), t('73%', 'gap fill'), t('27,585', 'Overnight low')], ['visit', 'gapfill', 'pdh']);
+eq('whole words come before number labels', ['eval', 'sell-side liquidity', 'MNQ', 'drawdown'].map((w) => T.word(w).name), ['Eval', 'Liquidity', 'MNQ, the micro', T.word('worst drawdown').name]);
 eq('words he can tap', ['VIX', 'Profit factor', 'Room left', 'Tuesday lunch'].map((w) => (T.word(w) || {}).id || null), ['vix', 'pf', 'room', null]);
 eq('compare: difference and times; different kinds refused', [T.compare(x('$546', 'room', 'ATLAS'), x('$1,159', 'room', 'Zlarior')).t, T.compare(x('$546', 'room'), x('62%', 'won')).ok], ['$613 apart: room is higher. That is 2.1 times as much.', false]);
 const board = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/web_public/board/board.json'), 'utf8')), acc = board.accounts.find((a) => a.room), money = '$' + Math.round(acc.room).toLocaleString('en-US');
