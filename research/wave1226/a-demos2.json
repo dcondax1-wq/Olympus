@@ -122,6 +122,11 @@
    "t": "Tried the numbers behind the tools: plates, plan costs, budget ranges, grooming prices, oven times and event dates at set clocks and choices",
    "k": "result",
    "p": "tools/web_public/agency/demos/"
+  },
+  {
+   "t": "The dog no longer blocks the page: a finger on him washes, beside him or once he is done it scrolls",
+   "k": "fix",
+   "p": "tools/web_public/agency/demos/groomer/dog.js"
   }
  ],
  "wire": [

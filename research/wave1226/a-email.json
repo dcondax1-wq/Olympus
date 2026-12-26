@@ -54,6 +54,11 @@
    "p": "agency/email/cli.mjs"
   },
   {
+   "t": "The approval page prints with every email whole on its page, ready for the client to sign",
+   "k": "new",
+   "p": "agency/email/mailcore.js"
+  },
+  {
    "t": "Walked through on 4 screen sizes in dark and light: no console errors, nothing wider than the screen, no small text or weak contrast found",
    "k": "test",
    "p": "agency/email/index.html"

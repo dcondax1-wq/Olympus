@@ -1,0 +1,99 @@
+{
+ "lane": "a-cap",
+ "done": true,
+ "summary": "All 15 agency lanes and the two follow-up checks merged into one agency: one form, one price book, one brand, one client list, 17 sample sites, 12 finished pieces from one command.",
+ "items": [
+  {
+   "t": "One made-up client from the form to 12 finished pieces with one command (tests/test_w26_a_all.py)",
+   "k": "test",
+   "p": "tests/test_w26_a_all.py"
+  },
+  {
+   "t": "A client on the phone opens in every tool in one tap: SEO, ads, reviews, campaigns, offers, closing room, site maker, social studio",
+   "k": "new",
+   "p": "tools/web_public/agency/oneclient.js"
+  },
+  {
+   "t": "Agency HQ: every service switched on, one entry for Top 100, Closing room, Clients, Site maker, Social studio",
+   "k": "new",
+   "p": "tools/web_public/agency/sections.json"
+  },
+  {
+   "t": "Agency tab: rows for Top 100, Closing room, Clients, Site maker",
+   "k": "new",
+   "p": "tools/web_public/renaissance/agency.html"
+  },
+  {
+   "t": "Demo gallery and the agency's own work page show 17 sample sites (were 5)",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/index.html"
+  },
+  {
+   "t": "'Draft their ads' button on every Top 100 prospect",
+   "k": "new",
+   "p": "tools/web_public/agency/leads/audit.js"
+  },
+  {
+   "t": "The first 100 calls held 6 shops that do have a website, the next 500 held 35: removed",
+   "k": "fix",
+   "p": "tools/first_calls.py"
+  },
+  {
+   "t": "The caller's page stands alone again (its own copy of the website check)",
+   "k": "fix",
+   "p": "tools/web_public/agency/portal/portal.js"
+  },
+  {
+   "t": "Care plan said 'cancel any time' in the pitch and 12 months in the agreement: 12 months, then month to month with 30 days notice everywhere",
+   "k": "fix",
+   "p": "agency/config.example.json"
+  },
+  {
+   "t": "Launch days for the bigger packages come from the published offers (5 and 14), not a guessed 7",
+   "k": "fix",
+   "p": "agency/makers/papers.py"
+  },
+  {
+   "t": "The price check also covers Agency HQ and the published pricing page",
+   "k": "fix",
+   "p": "agency/pricebook.py"
+  },
+  {
+   "t": "Privacy guard knows the exact made-up sample addresses; any other address still fails",
+   "k": "fix",
+   "p": "tests/test_public_build_privacy.py"
+  },
+  {
+   "t": "Client pages never show the JARVIS button: launch, intake, ads pages, review card, search report, audit, film",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/chrome.js"
+  },
+  {
+   "t": "Agency test area runs every suite of the wave (tests/run_area.py agency)",
+   "k": "test",
+   "p": "tests/run_area.py"
+  }
+ ],
+ "wire": [
+  "tools/web_public/sw.js, jarvis/sw.js, kalshi/sw.js and all ?v= numbers: python tools/bump_versions.py --apply --base origin/pc (NOT run on this branch, as you asked; --check reports it until then)",
+  "tools/web_public/renaissance/rooms.js, items of area agency, after 'Agency HQ': { \"t\": \"Top 100\", \"d\": \"Who to call first, and why\", \"href\": \"../agency/leads/top100.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Closing room\", \"d\": \"Ten questions, then the proposal\", \"href\": \"../agency/offers/close.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Clients\", \"d\": \"Steps, reports, renewals\", \"href\": \"../agency/portal/desk.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Site maker\", \"d\": \"A client site in 12 looks\", \"href\": \"../agency/factory/make.html\", \"added\": \"2026-12-26\" }, { \"t\": \"SEO service\", \"d\": \"Check a client's page, make the report\", \"href\": \"../agency/seo/\", \"added\": \"2026-12-26\" }, { \"t\": \"Ads service\", \"d\": \"Search and social ads, break-even\", \"href\": \"../agency/ads/index.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Reviews\", \"d\": \"Review cards and reply drafts\", \"href\": \"../agency/reviews/index.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Campaigns\", \"d\": \"Emails and texts for a client\", \"href\": \"../agency/email/index.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Social studio\", \"d\": \"A month of posts for a client\", \"href\": \"../agency/social/index.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Film studio\", \"d\": \"Looping films with the client's words\", \"href\": \"../agency/kit/film/index.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Run the agency\", \"d\": \"How each job is done, hours, profit\", \"href\": \"../agency/ops/index.html\", \"added\": \"2026-12-26\" }",
+  "sw precache: nothing new needed, the agency pages load on demand",
+  "nightly on the PC, before tools/agency_bot.py: python -m agency.leads_check && python -m agency.leads_check --callers && python -m agency.leads_top && python tools/first_calls.py (about 6 minutes, contacts nobody)",
+  "nightly on the PC, right after tools/agency_bot.py: python -m agency.hq_data",
+  "after ALL groups are merged: python tools/biz_publish.py --fixture (test_biz_models compares the committed fixture with the newest backtest data; red on pc before this wave)",
+  "renaissance/chrome.css: nav.oc-tabbar a font 500 11px -> 500 13px (Agency HQ does it for itself)",
+  "tests/test_theme_switch.py PAGES may add agency/leads/top100.html and agency/leads/audit.html"
+ ],
+ "left": [
+  "OWNER: agency name, phone, email are blank (agency/showcase/brand.json): every paper says Not ready to send and the site stays hidden from search until they are filled in",
+  "OWNER yes/no: 5 days for Call engine and 14 for 3D Signature are in the offers, not in the price book",
+  "OWNER yes/no: the shed builder sample shows $3,500 + $99 a month to him only; that price is not in the price book",
+  "OWNER yes/no: 'nothing upfront' is $149 x 12 = $1,788 against $2,448 paid the normal way in year one, $660 less; $209 a month would bring $2,508",
+  "OWNER yes/no: no price yet for ads, email, social or search work sold alone",
+  "The full agreement covers the Starter site only; Call engine and 3D Signature get a one-page summary",
+  "A payment is ticked in both Offers and Clients; the client list lives on one phone and moves to the PC by hand",
+  "The National Do Not Call list was not on this machine: the PC applies it before anyone dials",
+  "Nothing tried on a real iPhone, a real Gmail inbox or a real ad account",
+  "tests.test_public_build_privacy: random bytes in renaissance/assets/olympus-intro-hdr.mp4 look like an email (on pc since Dec 25, not this wave)"
+ ]
+}
