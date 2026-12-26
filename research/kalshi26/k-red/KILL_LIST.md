@@ -1,0 +1,66 @@
+# Kalshi kill list (k-red, Dec 26 2026)
+
+The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.
+
+Dead = do not spend another hour. Wounded = the old number is too good, use the new one. Stands = I could not break it. Paper only, whatever the verdict.
+
+dead: 6 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 5
+
+## Dead
+
+| Claim | Attack | Number |
+|---|---|---|
+| **Sets that must add up can be bought under what they pay** (kalshilab) | Look at the whole market live instead of old hourly quotes; add the leg that does not fill | Dec 26, 14,201 open events and 111,753 markets: 0 sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss. |
+| **Index range tests on daily files before September** (k-index) | k-index found it, I agree: how were the strikes chosen? | The old daily file kept only strikes within 1.4% of the CLOSE: chosen with the result known. Cheap YES buckets looked like winners before September and lose in the full files after. Any older number built on it is void. |
+| **Weather: late-day and own-bias rules that looked good on the first months** (k-weather) | Read the next months | Late-day high +9.4% became -4.2%; favourite NO on wild mornings +27.1% became -2.0%; market's own bias 15 days +6.1% became -7.0%. |
+| **S&P and Nasdaq hourly and daily: the price model finds cheap contracts** (k-index) | Compare the best of 172 rules with luck | Three rules are above zero in both halves; the best has t 0.97 where luck alone gives 2.67. Nothing there. |
+| **Bitcoin and ether priced with volatility by hour of the day** (k-crypto) | Both periods together | -2.4c a contract over 42 days, +1.2c on the next 20, -1.3c over all 3,978 bets. The good stretch is luck. |
+| **US releases: public nowcasts beat the price** (k-econ) | Error of the nowcast against error of the price; best rule against luck | On CPI, core CPI and yearly CPI the price was closer every time. Betting the nowcast: -2.4% per $1 on 360 bets. 40 rules, best t 1.85, luck gives 2.79. The +21.9% (nowcast mixed in) is 37 bets on 24 days: ignore it. |
+
+## Wounded
+
+| Claim | Attack | Number |
+|---|---|---|
+| **Gold and silver clock: +23.6% per $1 after it was found, 65% won** (kalshilab) | Ask what it does NOW, count all six legs that were found, take away the best days | After Nov 18 the six legs won 59% of 144 (three live legs 65%, the three others 53%). Without its best 5 of 22 days the live set is at -$1.25 (from +$26.39 at $2.50 a bet, to Dec 18). Two of three legs are near zero: gold morning +4%, silver evening +6%; only gold 16:45 (+49%, 20 bets) carries it. December +12% (-9% to +33%). Bets above 50c since the find: -1% on 35. |
+| **Nobody prices the clock, so it can last** (kalshilab) | Measure who buys in the first 45 seconds | Our side was 50 to 55% of all early buying in Aug - Oct, 71% in November and 65% in December; contracts bought on our side before the bot's second 20 went from 105 to 7,253. Price paid 51c to 54c. The market makers on the other side pay for it, and they have started to see it. The move is shrinking against normal noise: gold morning 1.0 of a normal move in Aug - Sep, 0.4 now. |
+| **Near-certain contracts held for weeks: 98 of 98 won, +1.6% per $1** (older study) | Count events, not bets, and ask how often a bet with NO edge would also show no loss | 98 bets are 42 events; the newer half is 18 events, 10 of its 66 bets on one film. A bet that only breaks even (1.6% losses) shows zero losses in 20% of such records by bet, 51% by event. True loss rate can still be 6.9% an event. Picked as the best of 62 rules. |
+| **The answer is already half public: +4.4% per $1 on 110 bets** (older study) | Put both halves together; count events; look for the bets | The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved. |
+
+## Stands
+
+| Claim | Attack | Number |
+|---|---|---|
+| **Gold and silver clock: not just the best of many clocks** (kalshilab) | Redo the luck bar over every quarter hour x 2 metals x up / down (384 clocks, 18,470 windows, gold and silver tied together) | Aug 3 - Nov 18: gold 05:15 won 77% (luck gives a best clock that good less than 1 time in 1,000), silver 16:45 74% (4 in 1,000), gold 16:45 71% (6 in 100: not enough alone). Picked only on Aug 3 - Oct 2 the three legs then won 73% of 171; the best 25 OTHER clocks won 49% of 1,402 after being picked. So it was not a random find. |
+| **The clock's fills are real** (kalshilab) | Arrive at second 0, 5, 10, 20, 30, 40; pay 1, 2, 4c more; bet $2.50, $15, $50, $200; holidays; the odd clock week | Since the find, any second gives +16% to +24%; 4c worse still +11% (-8% to +30%); $200 a bet fills on 52 of 60. Holidays change nothing. In the week London and New York clocks differ gold fell in the London window 5 of 5. Fridays earn nothing (57% won, +7%). |
+
+## Bug fixed
+
+| Claim | Attack | Number |
+|---|---|---|
+| **Win rate and profit ranges on the page** (kalshilab) | Bets that win and lose together were counted as separate | Gold and silver at 16:45 end the same way on 82% of days, yet counted as two draws: ranges up to 1.4 times too narrow and the '30 separate events' mark reached twice as fast. Now one group = one draw. |
+| **Our forecasts beat the market (skill score)** (kalshilab) | Give it a forecast that only repeats the market | It showed skill, because the market was scored at the ask, not at its middle. The middle is now recorded and used. |
+| **Paper uses only half the size on offer** (kalshilab) | Let three strategies want the same contract | Each got its own half: 6 of 4 contracts could be bought. Contracts bought are now gone for the next bet. |
+| **The clock bet lives 60 seconds** (kalshilab) | Let the scan be slow | Nothing stopped a paper fill minutes later. A bet can now carry an end time; late = missed. |
+| **Open bets are valued at what they could be sold for** (kalshilab) | Hold more than the best bid wants | All contracts were valued at the best bid even when it wanted one. Now the bids are walked; the rest is worth nothing. |
+| **Worst fall on the page** (kalshilab) | Lose before the first mark | A loss before the first mark was invisible. The start of the account now counts. |
+| **A set that cannot be filled costs nothing** (kalshilab) | Buy three legs, let the fourth run away | Paper called it a free miss. In real life the three bought legs must be sold again at the bid with two fees each. That loss is now written on every missed set ('stuck'); it is not taken from the paper balance. |
+| **The 95% range is above zero, so the rule is proven** (all lanes) | Make up bets with NO edge and run the shared range on them (600 worlds each) | Should happen 2.5% of the time. It happens 4% at 50c on 25 to 60 days (fine), but at 95c 32% on 10 days, 21% on 25 days, 9% on 60 days; at 98c 63%, 30% and 22%. A range made of wins alone is always above zero. Rule for every lane and for bets above 85c: at least 5 losing days inside the sample before the range means anything. The paper desk now asks for 5 winning and 5 losing draws before it says 'enough'. |
+
+## Watch
+
+| Claim | Attack | Number |
+|---|---|---|
+| **Gold rises into the futures close (16:45 UP)** (kalshilab) | Look at the hour when gold futures are shut | While Kalshi listed 17:00 to 17:15 ET, gold 'rose' on 86% of days by 7.5 hundredths of a percent with the futures market closed, and gave 3 back at 18:00. That smells like the way the price index is put together (likely, not proven), not like gold being bought. Kalshi removed that window on Oct 1. The 16:45 bet can go the same way overnight. |
+| **The paper desk tests the gold and silver clock** (kalshilab) | Compute the most the desk may pay | The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card. |
+| **On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c** (k-weather) | Look for missing buckets, old quotes, one city, one price, the count of tries | 305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked. |
+| **Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets** (k-crypto) | Count days, not strikes, and ask what one bad day costs | 26 days, about 6 strikes a day that win and lose together: some 33c won on a good day against about $1 a strike on a day with a big move. If a big enough move comes once in 8 days (then it earns nothing) a run this clean still happens about 1 time in 7, and it is the best of 20 cells. The other hours of the same rule: 12 h -0.8c, 6 h +1.3c. The frozen test on older days is right, but 'range above zero' is a trap when nothing has lost: every redraw wins. It needs several losing days inside the sample. |
+| **'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%** (k-bias) | Is that an edge or just a description? | A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet. |
+
+## Not checked yet
+
+- The clock against every other clock at real asks since Nov 19: running.
+- The half public and near certain claims on markets that closed after they were written: running.
+- Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).
+- Crypto last minute and daily, sets, resting orders, say markets: no numbers published yet.
+
+Rebuild: `python research/kalshi26/k-red/kill_list.py`. Attacks: `clock_tape.py`, `clock_luck.py`, `clock_placebo.py`, `clock_why.py`, `fresh_check.py` beside this file.

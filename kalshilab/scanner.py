@@ -12,7 +12,7 @@ from .pricing import evaluate, max_price
 
 KEYS = ("id", "ticker", "event", "title", "contract", "side", "price", "fair", "lo", "hi", "breakeven", "gross", "fee", "slip", "net", "netLo", "roi",
         "maxLoss", "maxGain", "riskPct", "qty", "limit", "liq", "growth", "closes", "settles", "strategy", "level", "category", "group", "decision",
-        "why", "evidence", "fails", "reason", "maxPrice", "order", "cancel", "source", "at", "set", "payout", "legs", "bookAt")
+        "why", "evidence", "fails", "reason", "maxPrice", "order", "cancel", "source", "at", "set", "payout", "legs", "bookAt", "mid", "until")
 
 
 def discover(api, store, cfg, seconds=None):
@@ -144,6 +144,7 @@ def complete(raw, strat, ctx, pf, cfg):
     else:
         s["maxPrice"] = max_price(risk.careful_p(s["fair"], s["lo"], pol), ctx.fees(e), pol["min_net_edge"])
         depth = books[0].depth(s["side"], max(s["maxPrice"], x["price"]))
+        s["mid"] = ((books[0].bid(s["side"]) or 0.0) + books[0].ask(s["side"])) / 2      # what the market thinks: our forecast is scored against this, not the ask
     z = risk.size({**s, "cost": x["cost"]}, pf, pol, depth)
     if z["count"] > 1:                                   # price the size really wanted; walk down until it still makes sense
         n = z["count"]
