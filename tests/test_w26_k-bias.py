@@ -6,7 +6,7 @@ import common, study  # noqa: E402
 
 def main():
     H = 3600; o = calendar.timegm((2026, 10, 6, 12, 0, 0))
-    m = dict(e="KXTRUMPMENTION-26OCT07", ot=o, ct=o + 30 * H, early=True)
+    m = dict(e="KXTRUMPMENTION-26OCT07", ot=o, ct=o + 30 * H, early=True, k="say: politics")
     T = common.dec_times(m)
     assert T["1 h after it opened"] == o + H and T["1 day after it opened"] == o + 24 * H and "7 days after it opened" not in T
     assert T["8 AM NY on the day in its name"] == calendar.timegm((2026, 10, 7, 12, 0, 0)), "8 AM summer time = 12:00 UTC"

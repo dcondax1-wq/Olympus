@@ -42,6 +42,13 @@ def quote(k, t):
     return b, a, nb, na, T[i]
 
 
+def first_book(m, k):
+    """the first full hour, at least one hour after the open, with both sides quoted and a spread of 6c or less"""
+    for t in sorted(map(int, k)):
+        b, a = k[str(t)][1], k[str(t)][3]
+        if m["ot"] + H <= t < m["ct"] and b and a and 0 < b < a < 1 and a - b <= .0601: return t
+
+
 def words(A):
     """each word's own record: series -> word -> [(event closed, said)]"""
     end = {}; W = collections.defaultdict(list)
@@ -60,7 +67,10 @@ def bets(which):
         if not m or not k or part(m) != which: continue
         look[m["k"]] += 1
         mult = fees.get(m["s"], [0, 1])[1]
-        for T, t in dec_times(m).items():
+        D = dec_times(m); fb = first_book(m, k)
+        if fb: D["first hour with a real book"] = fb
+        for T, t in D.items():
+            if T.endswith("day in its name") and T[:4] != "8 AM" and t > max(map(int, k)) + 30 * H: continue
             q = quote(k, t)
             if not q: continue
             b, a, nb, na, qt = q; mid = (a + b) / 2; y = m["res"] == "yes"

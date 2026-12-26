@@ -18,6 +18,9 @@ Entry: last hourly quote at or before that time (Kalshi writes an hour only when
 Price paid = the worse of that ask and the next hour's opening ask (NO ask = 1 - YES bid). If the next hour opens with no ask: no bet. Fee 0.07 x multiplier x p x (1-p), up to the next $0.0001. Hold to the result. One contract a bet.
 Dropped before looking: "event does not qualify" lines (their own mechanics), combos, markets with no volume.
 
+**Added 6:02 PM, after looking at spreads only (no "say" result read; two entertainment cells had been read, neither over the bar).** At 1 h after the open half the books are 30c+ wide, so those times cannot be traded.
+Two more public clocks: noon, 4 PM and 7 PM New York on the day in the event's name ("say" kinds), and "the first full hour, 1 h or more after the open, with a spread of 6c or less" (all kinds). They are counted like the rest.
+
 **What is counted (one family, one bar).** Everything below is one list; a cell counts if PICK has 40+ bets and 12+ events (a cell with fewer is not counted and never claimed). Bar = one-sided 5% divided by the number of counted cells.
 1. kind (say: politics / sports broadcast / earnings call / other; politics; entertainment; science and tech; companies; other) x time x side x price paid (3-10, 10-25, 25-50, 50-75, 75-90, 90-97c).
 2. kind x time x side at all prices 3-97c.

@@ -32,13 +32,14 @@ for s in ev:
 while any(ev.values()):
     for s in sorted(ev):
         if ev[s]: Q += ev[s].pop()[1]
+Q = Q[60:420] + Q[:60] + Q[420:]      # the first 60 were fetched with too short a window: again, last
 print("drawn order", len(Q), flush=True)
 K, lock, n = {}, threading.Lock(), [0]
 def save(): json.dump(K, gzip.open(f"{OUT}/hc{TAG}.tmp", "wt")); os.replace(f"{OUT}/hc{TAG}.tmp", f"{OUT}/hist_candles{TAG}.json.gz")
 def one(m):
     if os.path.exists(f"{OUT}/stop_hist"): return
-    T = dec_times(m); lo, hi = min(T.values()) // H * H - 8 * H, max(T.values()) // H * H + 3 * H
-    d = kx.get(f"historical/markets/{m['t']}/candlesticks", start_ts=max(lo, m["ot"] // H * H), end_ts=hi, period_interval=60) or {}
+    lo, hi = life(m)
+    d = kx.get(f"historical/markets/{m['t']}/candlesticks", start_ts=lo, end_ts=hi, period_interval=60) or {}
     z = {}
     for c in d.get("candlesticks", []):
         b, a = c.get("yes_bid") or {}, c.get("yes_ask") or {}
