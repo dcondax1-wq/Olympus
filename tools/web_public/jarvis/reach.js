@@ -20,7 +20,7 @@
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=11';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=5';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=6';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
 import { canon, createKnow, fits as why } from './know.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
@@ -326,7 +326,7 @@ export function createReachPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the Planner (plancore.js, this phone) */
   async function planner() {
-    const PC = await mod('../renaissance/plancore.js?v=6'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
+    const PC = await mod('../renaissance/plancore.js?v=7'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
     if (!PC) return null;
     const has1 = Array.isArray(list) || isObj(raw), tasks = PC.normTasks(Array.isArray(list) ? list : []), st = PC.normState(raw), t = day();
     return { PC, has: has1, tasks, st, day: t, L: PC.lists(tasks, t) };

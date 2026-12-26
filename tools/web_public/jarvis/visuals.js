@@ -12,7 +12,7 @@
  * data may carry { label, also: { label, parts } }: both markets are always there, never only the good one.
  * PRIVATE: the Planner's pictures have private: true, stay on this phone, and the AI only gets "[shown to him]". Bills, mail, shifts: never drawn.
  * NQ is daily closes or older, never a live price. Read only. No outside host. ES2020, no lookbehind. Test: tests/test_jarvis_visuals.mjs. */
-import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe } from './now.js?v=5';
+import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe } from './now.js?v=6';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), r2 = (v) => Math.round(v * 100) / 100;
@@ -226,7 +226,7 @@ export function createVisuals(sources) {
     const st = storage(); if (!st) return null; const read = (k) => { try { return JSON.parse(st.getItem(k) || 'null'); } catch (_) { return null; } };
     if (ymd === today()) { const s = read('planner.today.v1'); if (isObj(s) && s.day === ymd) return s; }
     const list = read('ren.planner.tasks'), raw = read('ren.planner.v2'); if (!Array.isArray(list) && !isObj(raw)) return null;
-    try { const P = o.plancore || await import('../renaissance/plancore.js'), noon = Date.parse(`${ymd}T17:00:00Z`), s = P.todaySummary(P.normTasks(arr(list)), P.normState(raw), ymd === today() ? now() : noon); return isObj(s) && s.day === ymd ? s : null; } catch (_) { return null; }
+    try { const P = o.plancore || await import('../renaissance/plancore.js?v=7'), noon = Date.parse(`${ymd}T17:00:00Z`), s = P.todaySummary(P.normTasks(arr(list)), P.normState(raw), ymd === today() ? now() : noon); return isObj(s) && s.day === ymd ? s : null; } catch (_) { return null; }
   }
   const PRIV = { private: true }, PF = 'Your Planner, on this phone · now';
   G.planner = async (T, want, _, q) => {

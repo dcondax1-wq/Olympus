@@ -119,11 +119,11 @@ export function mount(root, data, opts) {
     scroll.append(svg);
     scroll.setAttribute('aria-label', `Order-flow footprint of ${D.day || 'the day'}: ${bars.length} five-minute bars`);
     if (first) requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; }); else scroll.scrollLeft = keep;
-    const stay = !first; first = false;
-    select(sel >= 0 && sel < bars.length ? sel : bars.length - 1, true, stay);
+    first = false;
+    select(sel >= 0 && sel < bars.length ? sel : bars.length - 1, true);
   }
 
-  function select(i, quiet, stay) {
+  function select(i, quiet) {
     const bars = (D && D.bars) || [];
     if (!bars.length) return;
     sel = Math.max(0, Math.min(bars.length - 1, i | 0));
@@ -132,7 +132,11 @@ export function mount(root, data, opts) {
     info.textContent = describe(bars[sel]);
     root.dataset.sel = String(sel);
     if (!quiet && typeof O.onSelect === 'function') { try { O.onSelect(bars[sel], sel); } catch (_) { /* the host's problem */ } }
+<<<<<<< HEAD
     if (stay) return;                                    // a redraw after a swipe must not jump back to the picked bar
+=======
+    if (quiet) return;   // drawing: the strip goes to its newest bar by itself on the next frame; asking for its width here made the phone lay out the page twice
+>>>>>>> 1bc3ca0ff860707fbc693c9b826a9f3c86f4c3a7
     const x = 4 + sel * COLW;
     if (x < scroll.scrollLeft + 8 || x > scroll.scrollLeft + scroll.clientWidth - 24) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2);
   }

@@ -24,11 +24,12 @@ const usd0 = (x, sign) => usd(num(x) == null ? null : Math.round(x), sign);
 const tone = (v) => (num(v) == null ? '' : v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '');
 
 /** New York calendar parts of epoch seconds -> { day: 'YYYY-MM-DD', wd: 'Tue', md: 'Dec 8', hm: '9:41 AM' } */
+let ET_FMT = null, DAY_FMT = null;   // one formatter each for the page: building them is the slow part
 export function et(t) {
   try {
-    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })
+    const p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }))
       .formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; });
-    const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000));
+    const d = (DAY_FMT = DAY_FMT || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })).format(new Date(t * 1000));
     return { day: d, wd: p.weekday, md: `${p.month} ${p.day}`, hm: `${p.hour}:${p.minute} ${p.dayPeriod || ''}`.trim() };
   } catch (e) { return { day: '', wd: '', md: '', hm: '' }; }
 }

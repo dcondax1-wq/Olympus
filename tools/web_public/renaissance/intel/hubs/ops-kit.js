@@ -60,8 +60,10 @@ export function T(v) {
   if (!m[2]) return Date.parse(m[1] + 'T12:00:00-05:00');
   return Date.parse(m[1] + 'T' + m[2] + ':00' + (m[4] === 'ET' ? '-05:00' : !m[4] || m[4] === 'UTC' ? 'Z' : m[4]));
 }
-const et = (o) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o });
-export const dayET = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(T(t)));
+const FMT = {};   // building a formatter is the slow part: each kind once for the page
+const et = (o) => { const k = JSON.stringify(o); return FMT[k] || (FMT[k] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o })); };
+const DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
+export const dayET = (t) => DAY_FMT.format(new Date(T(t)));
 export const clock = (t) => et({ hour: 'numeric', minute: '2-digit' }).format(new Date(T(t)));
 export const dDay = (d) => et({ month: 'short', day: 'numeric' }).format(new Date(T(d)));
 export const dLong = (d) => et({ weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(T(d)));
