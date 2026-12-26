@@ -120,11 +120,19 @@ function pushedRows(p) {
   return h('section', { class: 'au-sec' }, h('h3', { text: 'Moves to another day' }), p.pushed.map((x) => h('div', { class: 'au-o one' }, h('span', { class: 'au-ot' }, h('b', { text: task(x.id).text }), h('small', { text: `${nice(x.day)}${x.s != null ? ' at ' + K.tm(x.s) : ', no free gap yet: only the date moves'}` })), wcBtn('Keep it', () => setDraft('push', x.id, null), 'ghost sm', null, { 'aria-label': `Keep ${task(x.id).text} where it was` }))));
 }
 
+/** today's own check-in from the Habits part (read only): 'energy 2 of 5' or '5 h of sleep', else null */
+function lowToday() {
+  try { const c = ((api.store('habits', {}).get() || {}).checks || {})[clock().day]; if (!c) return null; if (c.energy >= 1 && c.energy <= 2) return `energy ${Math.round(c.energy)} of 5`; if (c.energy == null && c.sleep > 0 && c.sleep < 5.5) return `${Math.round(c.sleep * 10) / 10} h of sleep`; } catch (e) { /* the part is not there */ }
+  return null;
+}
 /** the what-if: chips, then one plain sentence about what changes. The list under it shows that version */
 function whatIf(base, p, cmp) {
-  const { h } = api.ui, list = K.whatIfs(ctx({ what: null }), base); if (!base.blocks.length || !list.length) return null;
+  const { h } = api.ui, list = K.whatIfs(ctx({ what: null }), base), low = base.week || S.day !== clock().day ? null : lowToday();
+  if (low) list.sort((a, b) => (b.k === 'tired') - (a.k === 'tired'));   // he wrote a low day in Habits: that question first, never switched on by itself
+  if (!base.blocks.length || !list.length) return null;
   const same = (a, b) => !!a && !!b && a.k === b.k && a.day === b.day && a.id === b.id;
   const sec = h('section', { class: 'au-sec au-if' }, h('h3', { text: 'What if' }), h('div', { class: 'au-chips', role: 'group', 'aria-label': 'What if' }, list.map((w) => h('button', { type: 'button', 'aria-pressed': String(same(w, S.what)), onclick: () => { S.what = same(w, S.what) ? null : w; paint(true); } }, w.label))));
+  if (low && !S.what && list[0].k === 'tired') sec.appendChild(h('p', { class: 'au-note', text: `You wrote ${low} today. "I am tired" moves the hard work to another day.` }));
   if (S.what && cmp) sec.appendChild(h('p', { class: 'au-then', role: 'status', text: then(base, p, cmp) }));
   return sec;
 }
