@@ -165,10 +165,10 @@ V.results = () => {
   } else o.push(card('Expected against real', null, none('Needs a few settled bets', 'It compares the edge we claimed with what came in.')));
   const rs = D.trades.filter(t => t.cost).map(t => t.pnl / t.cost * 100), H = M.hist(rs);
   o.push(card('What each bet returned', 'Profit as a share of what the bet cost.', H.length ? [C.columns(H, { fmt: v => pct(v, 0), label: 'Return per bet' }), C.table(['Return', 'Bets'], H.map(b => [pct(b.a, 0) + ' to ' + pct(b.b, 0), int(b.n)]))] : none('Needs a few settled bets')));
-  const K = 20, ro = M.rolling(D.trades, K).map(x => [x[0], P(x[1])]), us = M.used([...D.trades, ...D.positions]).map(x => [x[0], P(x[1])]);
+  const LAST = 20, ro = M.rolling(D.trades, LAST).map(x => [x[0], P(x[1])]), us = M.used([...D.trades, ...D.positions]).map(x => [x[0], P(x[1])]);
   o.push(calibCard(none));
   const roS = [{ name: 'Average', color: 'var(--up)', pts: ro }], usS = [{ name: 'In bets', color: 'var(--up)', area: true, base: 0, pts: us }];
-  o.push(card('Is it getting better or worse?', `Average result of the last ${K} bets.`, ro.length > 1 ? [C.line(roS, { fmt: v => pct(v, 2, true), ref: { v: 0 }, min: .02, label: 'Rolling average result' }), C.lineTable(roS, { fmt: v => pct(v, 2, true) })] : none(`Needs more than ${K} settled bets`)),
+  o.push(card('Is it getting better or worse?', `Average result of the last ${LAST} bets.`, ro.length > 1 ? [C.line(roS, { fmt: v => pct(v, 2, true), ref: { v: 0 }, min: .02, label: 'Rolling average result' }), C.lineTable(roS, { fmt: v => pct(v, 2, true) })] : none(`Needs more than ${LAST} settled bets`)),
     card('Money at work', 'Share of the starting account tied up in open bets.', us.length > 1 ? [C.line(usS, { fmt: v => pct(v, 1), step: true, ref: { v: 0 }, label: 'Money in open bets over time' }), C.lineTable(usS, { fmt: v => pct(v, 1) })] : none('No bets opened yet')));
   const grp = (t, file, key) => { let g = M.group(D.trades, key); if (!g.length || (g.length === 1 && g[0].name === 'Not labelled')) g = M.groups(D.files.paper && D.files.paper[file]); g = g.filter(x => x.n !== 0 || x.net);
     return card(t, 'Net profit as a share of the starting account.', g.length ? C.bars(g.map(x => ({ name: key === 'strategy' ? D.sname(x.name) : M.words(x.name), v: P(x.net), text: pct(P(x.net), 2, true), note: x.n !== null ? int(x.n) + (x.n === 1 ? ' bet' : ' bets') : null }))) : none('No settled bets yet')); };
