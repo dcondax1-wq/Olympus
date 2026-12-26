@@ -1,10 +1,6 @@
-/* NQ SUMMIT skin for every trading page (day-skin-trading 2026-12-15). Owner: "I want all that Greek themed removed ... NQ should have an NQ
-   theme, what we currently have." The NQ theme = NQ Summit (renaissance/trading.html + base.css + twowords.css): Inter, page #0f1012, cards
-   #1a1b1e, lines #2a2d31, glass rgba(26,27,30,.58) with a 1 px rgba(255,255,255,.09) edge, text #eef0f3 / #d3d6db, labels #a7acb3, muted
-   #8c9199, gold #4baff1 as a small accent only, mint #77db89 for money in, coral #e0918a for bad. No serif, no glow, no violet, no marble.
-   Linked LAST on every page under nq/, aegis/, journal/ and oracle/ that the Trading tab opens. It sets the tokens the shared shell reads
-   (olympus/agora.css, gate-nav, olympus.js, the Ask ring), so the breadcrumb, Go to, the floaters and the sheets wear Summit too; the pages'
-   own sheets carry the same values. Presentation only. */
+/* NQ SUMMIT skin for every trading page (day-skin-trading 2026-12-15). Inter, page #0f1012, cards #1a1b1e, lines #2a2d31, text #eef0f3, labels
+   #a7acb3; blue as a small accent, mint = money in, coral = bad. No serif, glow, violet or marble. Linked LAST on every page the Trading tab
+   opens; sets the tokens the shared shell reads. --acc-ink / --neg-ink: the light-mode inks (renaissance/chrome.css). Presentation only. */
 
 /* -- tokens (important: a look picked in the theme engine never repaints NQ) */
 :root, html:root[data-theme], html:root[data-oly-scheme], html:root[data-oly-scheme="light"] {
