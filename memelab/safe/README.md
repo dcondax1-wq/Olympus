@@ -41,3 +41,11 @@ What $25, $100 and $500 put into every coin of a group became: bought at the loo
 It is a side question: it cannot make the score pass, and an average that needs its best coin is luck.
 - 18:08, after seeing the partial 30-minute looks (no one-hour look yet): in the money question only, a coin whose test sale failed at the first look is now worth $0, as `memelab/README.md` rule 1 says.
   A list of traps was added beside the test (unsellable coins with a rising price, one maker's row of copies). The main test, its pass mark and the weights did not change.
+
+## Test 3, written just before 18:19:15 New York: one single fact
+The red team attacked the score on 133 coins 30 minutes on (`research/memelab/guard.md`): 51% right pairs, a coin toss. One fact, much trading for its pool (`turnover` = traded in the hour / money in the
+pool), reached 74% there, but it was picked after seeing the answer. So it is written down here and tested once on NEW coins only: first looked at from 18:19:15 on (epoch 1798327155), and not met in test 1.
+- Main: 30 minutes on, does more trading for its pool rank the dying coins higher? **Pass, all:** 65% right pairs or more, the low end of its 95% range (2,000 redraws) above 50%, at least 30 dead and
+  30 alive, and the same with every unknown counted as dead. Coins whose pool or volume could not be read are left out and counted.
+- An early reading 15 minutes on is shown as early. It can never pass.
+- Version 1 of the score is not re-weighted, whatever comes out.

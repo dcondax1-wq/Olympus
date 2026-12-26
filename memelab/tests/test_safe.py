@@ -178,6 +178,24 @@ class Test1(unittest.TestCase):
             self.run_folder(b, [{"price": 9.0}] * 12)
             self.assertEqual([(r["score"], r["facts"]) for r in E.load(a)[0]], [(r["score"], r["facts"]) for r in E.load(b)[0]])
 
+    def test_answer_is_never_better_than_the_weaker_half(self):
+        def d(passed, a, r):
+            return {"passed": passed, "hour": {"auc": {"score": a, "score_range95": r}, "main": {k: {"n": 50, "died": 20} for k in ("flagged", "unflagged")}}}
+        self.assertTrue(E.answer(d(True, 0.52, [0.45, 0.6])).startswith("Weak and not proven. The pass mark on the flag was met"))
+        self.assertIn("but the ranking by points was not better than a coin toss", E.answer(d(True, 0.52, [0.45, 0.6])))
+        self.assertIn("NOT met after one hour", E.answer(d(False, 0.7, [0.6, 0.8])))
+        self.assertTrue(E.answer(d(True, None, None)).startswith("Weak"))
+        self.assertTrue(E.answer(d(True, 0.7, [0.6, 0.8])).startswith("It passed its test this one evening, not proven"))
+
+    def test_the_single_fact_uses_new_coins_only(self):
+        def coin(i, t, dead):
+            looks = [{"t": t, "found": True, "price": 1.0, "liq": 5e4}, {"t": t + 1900, "found": True, "price": 1.0, "liq": 5 if dead else 5e4}]
+            return {"chain": "solana", "token": "N%d" % i, "t": t, "facts": {"turnover": 30.0 if dead else 1.0}, "score": 10, "looks": looks}
+        rows = [coin(i, E.CUT3 + i, i % 2 == 0) for i in range(80)] + [coin(900, E.CUT3 - 5, False), coin(901, E.CUT3 + 5, False)]
+        t = E.third(rows, {("solana", "N901")})
+        self.assertEqual((t["n"], t["died"], t["auc"], t["passed"]), (80, 40, 1.0, True))
+        self.assertFalse(E.third(rows, set(), 900)["passed"])
+
     def test_money(self):
         def coin(end, state):
             looks = [{"t": t, "found": True, "price": p, "liq": q} for t, p, q in ((0, 1.0, 5e4), (300, 2.0, 5e4), (3700, end, 5e4 if end else 0))]

@@ -12,6 +12,7 @@ import glob
 import json
 import math
 import os
+import random
 import statistics
 import zoneinfo
 
@@ -24,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "research", "memelab", "safe.json")
 DIED = ("dead", "down90")
 CUT = 1798324920                    # 2026-12-26 17:42 New York: older coins teach, newer coins check (README.md, side test 2)
+CUT3 = 1798327155                   # test 3 (README.md): only coins first looked at from here on
 PASS = {"gap": 0.10, "p": 0.05, "n": 30}
 
 
@@ -163,6 +165,7 @@ def horizon(rows, after, now):
     out["auc"] = {"score": auc([(r["score"], r["died"]) for r in known]), "n": len(known),
                   "same_coins_score": auc([(r["score"], r["died"]) for r in liq]), "pool_money_only": auc([(-r["liq"], r["died"]) for r in liq]), "n_pool": len(liq),
                   "rugcheck_own": auc([(r["rugcheck"], r["died"]) for r in rug]), "score_on_rugcheck_coins": auc([(r["score"], r["died"]) for r in rug]), "n_rugcheck": len(rug)}
+    out["auc"]["score_range95"] = pairs_range([(r["score"], r["died"]) for r in known])
     base = out["main"]["all"]["rate"]
     out["single_flags"] = sorted(({"id": i, **side([r for r in known if i in r["ids"]]), "base": base} for i in {i for r in known for i in r["ids"]}), key=lambda x: -x["n"])
     out["bands"] = [{"from": a, "to": b, **side([r for r in known if a <= r["score"] <= b])} for a, b in ((0, 24), (25, 49), (50, 79), (80, 100))]
@@ -207,6 +210,56 @@ def second(rows, cut=CUT):
     return out
 
 
+def pairs_range(rows, times=2000):
+    """95% range of auc() by drawing the coins again. Fixed seed: the same coins give the same range."""
+    rng, got = random.Random(3), []
+    for _ in range(times):
+        a = auc([rows[rng.randrange(len(rows))] for _ in rows])
+        if a is not None:
+            got.append(a)
+    got.sort()
+    return [got[int(0.025 * len(got))], got[int(0.975 * len(got))]] if got else None
+
+
+def third(rows, old_tokens, after=1800):
+    """One fact, new coins only: does much trading for its pool warn?"""
+    new = [r for r in rows if r["t"] >= CUT3 and (r["chain"], r["token"]) not in old_tokens]
+    known, unknown, _ = judge(new, after)
+    late = max((r["looks"][-1]["t"] for r in new), default=0)
+    unknown = [r for r in unknown if late - r["t"] >= after * (1 + loader.SLACK)]            # the others are simply not that old yet
+    read = lambda g: [(r["facts"]["turnover"], r["died"]) for r in g if r["facts"].get("turnover") is not None]
+    a, b = read(known), read(known + [dict(r, died=True) for r in unknown])
+    dead = sum(d for _, d in a)
+    out = {"after_s": after, "met": len(new), "n": len(a), "died": dead, "not_read": len(known) - len(a), "unknown": len(unknown), "auc": auc(a), "range95": pairs_range(a) if a else None,
+           "auc_unknown_as_dead": auc(b), "auc_score": auc([(r["score"], r["died"]) for r in known if r["facts"].get("turnover") is not None])}
+    ok = after == 1800 and min(dead, len(a) - dead) >= 30
+    out["passed"] = bool(ok and out["auc"] >= 0.65 and out["range95"][0] > 0.5 and out["auc_unknown_as_dead"] >= 0.65 and pairs_range(b)[0] > 0.5)
+    out["enough"] = min(dead, len(a) - dead) >= 30
+    return out
+
+
+RED_TEAM = {"coins": 133, "after_s": 1800, "right_pairs": 0.51, "range95": [0.37, 0.68], "best_single_fact": "much trading for its pool", "best_single_fact_right_pairs": 0.74, "best_single_fact_picked_after": True,
+            "source": "research/memelab/guard.md"}
+
+
+def answer(d):
+    """The one plain line for the page: the flag's test and the ranking together. Never better than the weaker of the two."""
+    h = d["hour"]
+    a, r = h["auc"]["score"], h["auc"]["score_range95"]
+    if a is None:
+        return "Weak and not proven. The one-hour test is still running; at 30 minutes our own red team found the ranking no better than a coin toss (51% right pairs on 133 coins)."
+    ranks = r[0] > 0.5
+    if d["passed"] and ranks and a >= 0.65:
+        head = "It passed its test this one evening, not proven on any other day."
+    else:
+        head = "Weak and not proven."
+    flag = "The pass mark on the flag was met after one hour" if d["passed"] else "The pass mark on the flag was NOT met after one hour"
+    m = h["main"]
+    return ("%s %s (%d of %d flagged coins died, %d of %d without the flag), %s the ranking by points was %s (%d%% right pairs, a toss is 50%%; the red team found 51%% at 30 minutes). A low score never means safe."
+            % (head, flag, m["flagged"]["died"], m["flagged"]["n"], m["unflagged"]["died"], m["unflagged"]["n"], "and" if ranks == d["passed"] else "but",
+               "better than a coin toss" if ranks else "not better than a coin toss", math.floor(100 * a + 0.5)))
+
+
 def ny(t):
     return datetime.datetime.fromtimestamp(t, zoneinfo.ZoneInfo("America/New_York")).strftime("%H:%M")
 
@@ -232,8 +285,10 @@ def keep(rows, path):
                                 "looks": [[x["t"], x["found"], x["price"], x["liq"]] for x in r["looks"]]}, separators=(",", ":")) + "\n")
 
 
-def report(run, now):
+def report(run, now, run3=None):
     rows, seen, looks = load(run)
+    extra = load(run3)[0] if run3 else []
+    old = {(c, t) for c, t in looks}
     first = {}
     for (chain, token), ls in looks.items():
         first[(chain, token)] = min(ls, key=lambda x: x["t"])
@@ -245,8 +300,8 @@ def report(run, now):
     sym = [F.clean(x["symbol"]) for x in seen if x.get("symbol")]
     twice = collections.Counter(sym)
     main = horizon(rows, 3600, now)
-    return {
-        "made_at": int(now), "kind": "recorded and tested, paper only", "rules_version": S.rules()["version"], "flag_at": S.rules()["flag_at"], "pass_mark": PASS, "verdict": words(main), "passed": main["passed"],
+    out = {
+        "answer": "", "made_at": int(now), "kind": "recorded and tested, paper only", "rules_version": S.rules()["version"], "flag_at": S.rules()["flag_at"], "pass_mark": PASS, "verdict": words(main), "passed": main["passed"],
         "sample": {"from": min((r["t"] for r in rows), default=None), "to": max((r["t"] for r in rows), default=None),
                    "text": "Brand-new coins met on Dec 26, 2026 from %s New York: Solana from RugCheck's newest list, BNB chain, Ethereum and Base from new pairs on PancakeSwap and Uniswap. Not all coins, one evening only."
                            % (ny(min(r["t"] for r in rows)) if rows else "?"),
@@ -257,7 +312,10 @@ def report(run, now):
         "second_test": second(rows),
         "hour": main, "half_hour": horizon(rows, 1800, now),
         "levels": dict(collections.Counter(r["level"] for r in rows)),
-    }, rows
+        "red_team": RED_TEAM, "third_test": {"cut": CUT3, "main": third(extra, old), "early": third(extra, old, 900)},
+    }
+    out["answer"] = answer(out)
+    return out, rows
 
 
 def page(d):
@@ -265,7 +323,7 @@ def page(d):
     pct = lambda x: "-" if x is None else "%d%%" % math.floor(100 * x + 0.5)
     rng = lambda s: "-" if not s["range95"] else "%s to %s" % (pct(s["range95"][0]), pct(s["range95"][1]))
     h, s = d["hour"], d["sample"]
-    out = ["# The danger score, tested", "", "**%s**" % d["verdict"], "", "Recorded on %s New York, paper only. %s The weights and the pass mark were committed before the outcomes (`memelab/safe/README.md`)."
+    out = ["# The danger score, tested", "", "**%s**" % d["answer"], "", "The red team's attack (133 coins, 30 minutes): 51% right pairs, range 37% to 68%, not better than looking at the pool size alone. One single fact, much trading for its pool, reached 74%, but it was picked after seeing the answer: it proves nothing until test 3 below. The points are not changed tonight.", "", "Recorded on %s New York, paper only. %s The weights and the pass mark were committed before the outcomes (`memelab/safe/README.md`)."
            % (datetime.datetime.fromtimestamp(d["made_at"], zoneinfo.ZoneInfo("America/New_York")).strftime("%b %d %H:%M"), s["text"]), ""]
     if s["solana_first_looks"]:
         out += ["Before any score: of %d new Solana coins looked at 4 to 5 minutes after they were made, **%d (%s) already had under $100 in the pool**. Of the %d with 10 or more buys, %d (%s) were already empty."
@@ -278,8 +336,8 @@ def page(d):
             continue
         out += ["## " + name, "", "| coins | n | died | share | could be (95%) |", "|---|---|---|---|---|"]
         out += ["| %s | %d | %d | %s | %s |" % (w, v["n"], v["died"], pct(v["rate"]), rng(v)) for w, v in (("flagged, 50 points or more", x["main"]["flagged"]), ("not flagged", x["main"]["unflagged"]), ("**all (the base rate)**", x["main"]["all"]))]
-        out += ["", "Chance that luck alone makes a gap this big: %s. Pass mark met: %s. Not looked at in time: %d (all counted as dead, the shares are %s flagged, %s not flagged)."
-                % ("under 0.1%" if x["main"]["p"] < 0.001 else "%.1f%%" % (100 * x["main"]["p"]), "yes" if x["passed"] else "**no**", x["unknown"], pct(x["unknown_as_dead"]["flagged"]["rate"]), pct(x["unknown_as_dead"]["unflagged"]["rate"])), "",
+        out += ["", "Chance that luck alone makes a gap this big: %s. %s: %s. Not looked at in time: %d (all counted as dead, the shares are %s flagged, %s not flagged)."
+                % ("under 0.1%" if x["main"]["p"] < 0.001 else "%.1f%%" % (100 * x["main"]["p"]), "Pass mark met" if k == "hour" else "Same mark met here (a side question, it does not count as a pass)", "yes" if x["passed"] else "**no**", x["unknown"], pct(x["unknown_as_dead"]["flagged"]["rate"]), pct(x["unknown_as_dead"]["unflagged"]["rate"])), "",
                 "By points: " + "; ".join("%d to %d: %d of %d died" % (b["from"], b["to"], b["died"], b["n"]) for b in x["bands"]) + ".", "",
                 "By chain: " + "; ".join("%s flagged %d of %d, not flagged %d of %d" % (c, v["flagged"]["died"], v["flagged"]["n"], v["unflagged"]["died"], v["unflagged"]["n"]) for c, v in x["by_chain"].items()) + ".", "",
                 "One coin per maker: flagged %d of %d, not flagged %d of %d. Only red flag points, no doubt points: %d of %d against %d of %d." % tuple(
@@ -309,6 +367,11 @@ def page(d):
     out += ["One small model learned on %d older coins, checked once on %d newer ones: ranking power %s, against %s for the danger score and %s for \"less money in the pool\". Its mark was 0.65: %s. What it leaned on most: %s."
             % (t["learned_on"]["n"], t["checked_on"]["n"], t["auc_model"], t["auc_score"], t["auc_pool_money"], "met" if t["passed"] else "**not met**", ", ".join(w[0] for w in t["weights"][:3]))
             if t["auc_model"] is not None else "Not enough coins yet.", ""]
+    out += ["## Test 3: one single fact on new coins only", "", "Much trading for its pool, written down before the first of these coins was met (from %s New York)." % ny(d["third_test"]["cut"]), ""]
+    for name, t in (("Main, 30 minutes on", d["third_test"]["main"]), ("Early reading, 15 minutes on (cannot pass)", d["third_test"]["early"])):
+        out += ["- %s: " % name + ("no coin has been watched that long yet." if t["auc"] is None else "%s right pairs (95%% range %s to %s) on %d coins, %d died; the danger score on the same coins %s. %s"
+                % (pct(t["auc"]), pct(t["range95"][0]), pct(t["range95"][1]), t["n"], t["died"], pct(t["auc_score"]), "" if t["after_s"] != 1800 else "Pass mark met." if t["passed"] else "Pass mark not met." if t["enough"] else "Too few coins, no answer yet."))]
+    out += [""]
     n = d["names"]
     out += ["## Copied names", "", "Of %d new Solana coins met, %d shared their name with another new coin met the same evening, %d carried a famous coin's name and %d used look-alike letters. The most copied name was used %d times."
             % (n["solana_coins"], n["name_used_twice"], n["famous_name"], n["fake_letters"], n["most_copied"]), "",
@@ -320,9 +383,10 @@ if __name__ == "__main__":
     import time
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
+    ap.add_argument("--run3", help="the folder of test 3 (new coins only)")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    d, rows = report(a.run, time.time())
+    d, rows = report(a.run, time.time(), a.run3)
     if a.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         with open(OUT, "w", encoding="utf-8") as f:
