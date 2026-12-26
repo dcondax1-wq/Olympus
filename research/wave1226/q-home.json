@@ -194,7 +194,7 @@
    "p": "renaissance/today.html"
   },
   {
-   "t": "New test: 31 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
+   "t": "New test: 32 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
    "k": "test",
    "p": "tests/test_w26_q_home.mjs"
   },
@@ -262,6 +262,16 @@
    "t": "Home and the old Home opened at 12 clock times (Sunday, deadline Monday, New Year, Martin Luther King Day): right market words, no page errors",
    "k": "test",
    "p": "renaissance/home.html"
+  },
+  {
+   "t": "Personal week: a short holiday shift on a normal work day was added on top (13 h on Thursday, 53 h in the week); shared hours now count once (8 h, 48 h)",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Nine quick-add lines typed on the page in the browser (shifts, bills, dates, a note, one with the day missing): each filed or asked correctly, Home shows the next shift, no page errors",
+   "k": "result",
+   "p": "renaissance/personal.html"
   }
  ],
  "wire": [

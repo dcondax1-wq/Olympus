@@ -67,4 +67,6 @@ nl = nowLine(day('2026-12-28T20:30:00Z', 'down'), [], 'LIT', '3:15 PM ET', true)
 ok('after the last time to start the bot it stops asking for it', /needed a trade today/.test(nl.t) && /last time/.test(nl.s), nl);
 nl = nowLine(day('2026-12-28T01:00:00Z', 'down'), [], 'LIT', '3:15 PM ET', false);
 ok('Sunday 8 PM in New York is still the day before', nl.t === '2 accounts need a trade tomorrow', nl);
+const hoursOf = new Function(/const hoursOf = [^\n]+/.exec(read('renaissance/personal.js'))[0] + '; return hoursOf;')(), H = (s, e) => ({ s: s * 36e5, e: e * 36e5 });
+ok('Personal: overlapping shifts count the shared hours once (9-5 with 9-2 = 8 h; 9-12 with 13-17 = 7 h)', hoursOf([H(9, 17), H(9, 14)]) === 8 && hoursOf([H(13, 17), H(9, 12)]) === 7 && hoursOf([]) === 0, hoursOf([H(9, 17), H(9, 14)]));
 console.log(bad ? `${bad} FAILED` : 'q-home: all passed'); process.exit(bad ? 1 : 0);
