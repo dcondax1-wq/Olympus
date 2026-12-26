@@ -1,0 +1,74 @@
+{
+ "known trades found again at 0 minutes": "209 of 209, extra 0",
+ "0 min": {
+  "trades": 187,
+  "net": 30334,
+  "max_dd": 1321,
+  "R_before_costs": 0.84,
+  "to Oct 16": 25334,
+  "after Oct 16": 5000,
+  "n after": 32,
+  "by_member": {
+   "EMA": 12781,
+   "MD": 11730,
+   "SR": 5823
+  }
+ },
+ "1 min": {
+  "trades": 189,
+  "net": 9026,
+  "max_dd": 3315,
+  "R_before_costs": 0.23,
+  "to Oct 16": 6639,
+  "after Oct 16": 2387,
+  "n after": 26,
+  "by_member": {
+   "EMA": 4655,
+   "MD": 6923,
+   "SR": -2552
+  }
+ },
+ "2 min": {
+  "trades": 185,
+  "net": 11924,
+  "max_dd": 4580,
+  "R_before_costs": 0.34,
+  "to Oct 16": 6273,
+  "after Oct 16": 5651,
+  "n after": 27,
+  "by_member": {
+   "EMA": 11772,
+   "MD": 357,
+   "SR": -206
+  }
+ },
+ "3 min": {
+  "trades": 181,
+  "net": 12580,
+  "max_dd": 3433,
+  "R_before_costs": 0.37,
+  "to Oct 16": 7301,
+  "after Oct 16": 5280,
+  "n after": 24,
+  "by_member": {
+   "EMA": 12322,
+   "MD": 1125,
+   "SR": -867
+  }
+ },
+ "4 min": {
+  "trades": 184,
+  "net": 14320,
+  "max_dd": 3572,
+  "R_before_costs": 0.37,
+  "to Oct 16": 7368,
+  "after Oct 16": 6953,
+  "n after": 29,
+  "by_member": {
+   "EMA": 2438,
+   "MD": 10134,
+   "SR": 1748
+  }
+ },
+ "kept": "39%"
+}
