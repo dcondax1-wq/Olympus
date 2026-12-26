@@ -49,8 +49,6 @@ foreach ($tool in @('git', 'python')) {
     else { $warn += "$tool not found (or only the Store alias): install it and re-run (git: git-scm.com, python: python.org, tick 'Add to PATH')." }
 }
 if ($NinjaTrader -and -not (Test-Path -LiteralPath $NinjaTrader)) { $warn += "NinjaTrader.exe not found at $NinjaTrader (install NinjaTrader 8 first, then re-run with the right path)." }
-$push = & git -C $Root push --dry-run origin HEAD 2>&1 | Out-String
-if ($LASTEXITCODE -ne 0) { $warn += "git cannot push from this PC (needed for the heartbeat): sign in once with 'git push' in this folder (Git Credential Manager pops up a browser login)." }
 if (-not $isAdmin) { $warn += "Not an Administrator PowerShell: the power and Windows Update settings below will be skipped. Right-click PowerShell > Run as administrator and re-run." }
 foreach ($w in $warn) { Write-Warning $w }
 if ($DryRun) { Write-Host "Dry run: nothing changed."; exit 0 }
@@ -75,13 +73,15 @@ if ($isAdmin) {
     $ahEnd = [TimeZoneInfo]::ConvertTimeToUtc($d0.AddHours(17), $etZone).ToLocalTime().Hour
     Write-Host "== Windows Update: active hours 01:00-17:00 ET = $($ahStart):00-$($ahEnd):00 on this PC (restarts only 17:00-01:00 ET; the bot comes back by itself)"
     $ux = 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
-    if (-not (Test-Path $ux)) { New-Item -Path $ux -Force | Out-Null }
-    Set-ItemProperty -Path $ux -Name ActiveHoursStart -Value $ahStart -Type DWord
-    Set-ItemProperty -Path $ux -Name ActiveHoursEnd -Value $ahEnd -Type DWord
-    # no forced restart while the (auto-)signed-in user is logged on; updates still install, the restart waits for you
-    $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
-    if (-not (Test-Path $au)) { New-Item -Path $au -Force | Out-Null }
-    Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DWord
+    try {
+        if (-not (Test-Path $ux)) { New-Item -Path $ux -Force -ErrorAction Stop | Out-Null }
+        Set-ItemProperty -Path $ux -Name ActiveHoursStart -Value $ahStart -Type DWord -ErrorAction Stop
+        Set-ItemProperty -Path $ux -Name ActiveHoursEnd -Value $ahEnd -Type DWord -ErrorAction Stop
+        # no forced restart while the (auto-)signed-in user is logged on; updates still install, the restart waits for you
+        $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+        if (-not (Test-Path $au)) { New-Item -Path $au -Force -ErrorAction Stop | Out-Null }
+        Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DWord -ErrorAction Stop
+    } catch { $warn += "Windows Update hours not set: $($_.Exception.Message). By hand: Settings > Windows Update > Advanced options > Active hours." }
     Set-ItemProperty -Path $ux -Name SmartActiveHoursState -Value 0 -Type DWord -ErrorAction SilentlyContinue
 }
 

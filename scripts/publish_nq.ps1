@@ -48,7 +48,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -ErrorAction SilentlyContinue
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) {
@@ -82,8 +82,7 @@ if (-not $Now) {
         $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
         $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
             -Description "OLYMPUS: build the NQ state and site on this PC and publish it (no GitHub). Installed from $Root"
-        if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-        Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+        Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
         Write-Host "[OK]  task ${TaskName}: publishes every 15 minutes while you are signed in"
     } catch {
         Write-Host "[FIX] could not create the task: $($_.Exception.Message)"

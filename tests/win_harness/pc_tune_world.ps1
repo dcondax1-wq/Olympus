@@ -142,7 +142,7 @@ function global:New-ScheduledTaskTrigger { [CmdletBinding()] param([switch]$Dail
 function global:New-ScheduledTaskSettingsSet { [CmdletBinding()] param([switch]$AllowStartIfOnBatteries, [switch]$DontStopIfGoingOnBatteries, [switch]$StartWhenAvailable, $MultipleInstances, $ExecutionTimeLimit, $Priority) [pscustomobject]@{ Priority = $Priority } }
 function global:New-ScheduledTaskPrincipal { [CmdletBinding()] param([string]$UserId, [string]$LogonType, [string]$RunLevel) [pscustomobject]@{ UserId = $UserId; LogonType = $LogonType; RunLevel = $RunLevel } }
 function global:New-ScheduledTask { [CmdletBinding()] param($Action, $Trigger, $Settings, $Principal, [string]$Description) [pscustomobject]@{ Action = $Action; Trigger = @($Trigger); Principal = $Principal } }
-function global:Register-ScheduledTask { [CmdletBinding()] param([string]$TaskName, $InputObject)
+function global:Register-ScheduledTask { [CmdletBinding()] param([string]$TaskName, $InputObject, [switch]$Force)
     $w = _W; $w.tasks[$TaskName] = @{ path = '\'; state = 'Ready'; args = "$($InputObject.Action.Arguments)"; user = "$($InputObject.Principal.UserId)"; logon = "$($InputObject.Principal.LogonType)"; triggers = @($InputObject.Trigger | ForEach-Object { $_.Kind }) }
     _WSave $w; _Chg "Register-ScheduledTask $TaskName" }
 function global:Get-ScheduledTask { [CmdletBinding()] param([string]$TaskName, [string]$TaskPath)

@@ -18,7 +18,10 @@ param([switch]$DryRun)
 
 $ErrorActionPreference = 'Continue'
 $Root = Split-Path -Parent $PSScriptRoot
-$Vbs = Join-Path $PSScriptRoot 'hidden_run.vbs'
+# tools\bat\hidden.vbs waits for the program, so the task's time limit, "one at a time" and restart-on-failure keep working;
+# hidden_run.vbs (does not wait) only when the first one is missing
+$Vbs = Join-Path (Split-Path -Parent $PSScriptRoot) 'tools\bat\hidden.vbs'
+if (-not (Test-Path -LiteralPath $Vbs)) { $Vbs = Join-Path $PSScriptRoot 'hidden_run.vbs' }
 $Wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
 $LogDir = Join-Path $Root 'logs'
 if (-not (Test-Path -LiteralPath $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
@@ -30,7 +33,7 @@ function Say([string]$T) { Write-Host $T; $Lines.Add($T) }
 $Ours = @('OlympusPCReport', 'OlympusLiveSite', 'OlympusPublishNQ', 'LiquidityEngineOps', 'LiquidityEngine',
           'LiquidityEngine-Keeper', 'LiquidityEngine-WeeklyCare', 'LiquidityEngine-IndexPause', 'LiquidityEngine-IndexResume',
           'LiquidityEngineWake', 'LiquidityEngineSleep', 'OlympusWakeDaily', 'OlympusWakeSunday', 'OlympusClock',
-          'OlympusWeeklyBackup', 'OlympusAgencyMail', 'OlympusMoneyInbox', 'LE Money Engine', 'Kalshi to Jarvis', 'OlympusArgus')
+          'OlympusWeeklyBackup', 'OlympusAgencyMail', 'OlympusMoneyInbox', 'LE Money Engine', 'Kalshi to Jarvis', 'OlympusArgus', 'OlympusReportGuard')
 $ConsoleExe = @('powershell.exe', 'pwsh.exe', 'cmd.exe', 'python.exe', 'py.exe', 'python3.exe', 'w32tm.exe', 'conhost.exe')
 
 $isAdmin = $false

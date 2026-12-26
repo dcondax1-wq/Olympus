@@ -31,11 +31,17 @@ function Not-Now {
     if ($et.DayOfWeek -ne 'Saturday' -and $et.DayOfWeek -ne 'Sunday' -and $m -ge 110 -and $m -lt 960) { return 'trading hours (01:50-16:00 ET): after 16:00 ET' }
     $py = Join-Path $root '.venv\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $py)) { $py = 'python' }
+    # no answer is NOT "flat": the check must run and say so ('FLAT'), else nothing moves
+    $ErrorActionPreference = 'Continue'
+    $why = ''
     try {
-        $why = & $py -X utf8 -c "import sys; sys.path.insert(0, r'$root'); from engine.autoupdate import files_flat_reason as f; print(f() or '')" 2>$null
-        if ($why -and $why.Trim()) { return ('a trade may be open: ' + $why.Trim()) }
-    } catch { }
-    return $null
+        Push-Location $root
+        $why = (& $py -X utf8 -c "from engine.autoupdate import files_flat_reason as f; print(f() or 'FLAT')" 2>$null | Out-String).Trim()
+        Pop-Location
+    } catch { $why = '' }
+    if ($why -eq 'FLAT') { return $null }
+    if (-not $why) { return 'could not check that every account is flat (Python did not answer)' }
+    return ('a trade may be open: ' + $why)
 }
 function Count([string]$p) {
     $f = @(Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue)
@@ -59,8 +65,14 @@ if ($Undo) {
 
 # 1. pin
 if (-not (Is-Junction $nt)) {
-    & attrib.exe +P "$nt" /S /D 2>$null | Out-Null
-    Say 'OK' 'NinjaTrader files pinned: OneDrive keeps them on this PC (never cloud-only).'
+    # the folder itself AND everything in it: "attrib folder /S" alone marks only the folder, its files stay cloud-only
+    $ErrorActionPreference = 'Continue'
+    & attrib.exe -U +P "$nt" /D 2>&1 | Out-Null
+    & attrib.exe -U +P "$nt\*" /S /D 2>&1 | Out-Null
+    $pin = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($pin -eq 0) { Say 'OK' 'NinjaTrader files pinned: OneDrive keeps them on this PC (never cloud-only).' }
+    else { Say 'FIX' 'Windows did not pin the folder. By hand: right-click the NinjaTrader 8 folder > "Always keep on this device".' }
 }
 if (-not $Move) { exit 0 }
 
@@ -76,7 +88,8 @@ if ($after[0] -lt $before[0] -or $after[1] -lt $before[1]) {
     Say 'FIX' ("Copy incomplete (" + $after[0] + " of " + $before[0] + " files): nothing changed; the copy in $target can be deleted."); exit 1
 }
 $stamp = (Get-Date).ToString('yyyyMMdd-HHmm')
-Rename-Item -LiteralPath $nt -NewName ('NinjaTrader 8.onedrive-backup-' + $stamp)
+try { Rename-Item -LiteralPath $nt -NewName ('NinjaTrader 8.onedrive-backup-' + $stamp) }
+catch { Say 'FIX' "The old folder is in use (OneDrive or an open window), so nothing moved. Pause OneDrive (its icon > Pause syncing), delete the copy $target, then run this again."; exit 1 }
 & $cmd /c mklink /J "$nt" "$target" | Out-Null
 if (-not (Is-Junction $nt) -or -not (Test-Path -LiteralPath (Join-Path $nt 'bin'))) {
     Say 'FIX' 'The junction did not work: putting the folder back.'

@@ -341,11 +341,11 @@ def main() -> int:
         upd = open(os.path.join(here, "UPDATE.bat"), encoding="utf-8").read()
         ots = open(os.path.join(here, "scripts", "one_time_setup.ps1"), encoding="utf-8").read()
         check("scripts: UPDATE.bat pulls with the auto-update's own fast-forward (engine.autoupdate --pull: bot-made files, "
-              "ATLAS's block, files checked out from main, shallow history); one_time_setup.ps1 resets bot-made files "
-              "(--prepare-pull) right before git pull",
+              "ATLAS's block, files checked out from main, shallow history); one_time_setup.ps1 "
+              "updates the same way, with no git pull of its own",
               0 < upd.find("-m engine.autoupdate --pull") < upd.find("pip install -r requirements.txt") and "git pull" not in upd
-              and 0 < ots.find("--prepare-pull") < ots.find("& git pull --ff-only origin main")
-              and ots.find("--discard-all") < ots.find("& git checkout main"))
+              and 0 < ots.find("-m engine.autoupdate --pull") < ots.find("& $Py -m pip install -r requirements.txt")
+              and "& git pull" not in ots and "& git checkout" not in ots)
 
         bare2, w2, d2 =(os.path.join(tmp, n) for n in ("g.git", "gw", "gdev"))
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare2], check=True)

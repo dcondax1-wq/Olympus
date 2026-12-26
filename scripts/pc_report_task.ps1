@@ -36,7 +36,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) { Write-Host '  [FIX] python not found: the report task was not set up.'; exit 1 }
@@ -67,8 +67,7 @@ try {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
         -Description "OLYMPUS: report the PC bots to the phone without GitHub (ntfy.sh). Installed by tools\bat\BOTS_BACK.bat from $Root"
-    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
     Write-Host "  [OK] 4/5 report task ${TaskName}: every 15 minutes (phone alerts + site status, free ntfy.sh)"
 } catch {
     Write-Host "  [FIX] 4/5 could not create the report task: $($_.Exception.Message)"

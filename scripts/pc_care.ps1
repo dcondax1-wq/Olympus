@@ -164,20 +164,29 @@ $KindText = 'MAIN PC (runs the bot and NinjaTrader)'; if ($Kind -eq 'surface') {
 
 # ------------------------------------------------------------------ the undo file (written BEFORE every change)
 $Changes = New-Object System.Collections.ArrayList
+$StateBad = $false
 function Load-State {
+    $script:StateBad = $false
     $Changes.Clear()
     if (-not (Test-Path -LiteralPath $StateFile)) { return }
     try {
         $o = (Get-Content -LiteralPath $StateFile -Raw -ErrorAction Stop) | ConvertFrom-Json
         foreach ($c in @(P $o 'changes')) { if ($null -ne $c) { [void]$Changes.Add($c) } }
-    } catch { Say 'FIX' "The undo file could not be read: $StateFile ($($_.Exception.Message))" }
+    } catch {
+        $why = $_.Exception.Message
+        # keep the unreadable file: the next save would write over the only record of the old settings
+        $keep = "$StateFile.unreadable-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+        try { Copy-Item -LiteralPath $StateFile -Destination $keep -Force -ErrorAction Stop } catch { $keep = $StateFile }
+        $script:StateBad = $true
+        Say 'FIX' "The undo file could not be read. Kept as $keep; send it to Claude ($why)"
+    }
 }
 function Save-State {
     if ($DryRun) { return }
     try {
         if (-not (Test-Path -LiteralPath $StateDir)) { New-Item -ItemType Directory -Path $StateDir -Force | Out-Null }
         $o = [pscustomobject]@{ v = 1; computer = "$env:COMPUTERNAME"; saved = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); changes = @($Changes) }
-        Set-Content -LiteralPath $StateFile -Value ($o | ConvertTo-Json -Depth 6) -Encoding UTF8
+        Set-Content -LiteralPath $StateFile -Value ($o | ConvertTo-Json -Depth 6) -Encoding UTF8 -ErrorAction Stop
     } catch { Say 'FIX' "The undo file could not be written: $($_.Exception.Message)" }
 }
 function Find-Change([string]$Id) { foreach ($c in $Changes) { if ((P $c 'Id') -eq $Id) { return $c } }; return $null }
@@ -309,12 +318,11 @@ function Invoke-IndexPause {
         try {
             $existed = [bool](Get-ScheduledTask -TaskName $t[0] -ErrorAction SilentlyContinue)
             Add-Change "task|$($t[0])" 'task' @{ Target = $t[0]; Existed = $existed }
-            if ($existed) { Unregister-ScheduledTask -TaskName $t[0] -Confirm:$false -ErrorAction SilentlyContinue }
             $act = New-ScheduledTaskAction -Execute $ps -Argument ("-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"" + $t[2] + "`"")
             $tr = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $t[1]
             $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
             $pr = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
-            Register-ScheduledTask -TaskName $t[0] -InputObject (New-ScheduledTask -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'PC Care: search indexing pauses in market hours. Undo: tools\bat\UNDO_PC_TUNE.bat') -ErrorAction Stop | Out-Null
+            Register-ScheduledTask -Force -TaskName $t[0] -InputObject (New-ScheduledTask -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'PC Care: search indexing pauses in market hours. Undo: tools\bat\UNDO_PC_TUNE.bat') -ErrorAction Stop | Out-Null
             Say 'OK' "Task $($t[0]): weekdays $($t[1])"
         } catch { Say 'SKIP' "Task $($t[0]) not added: $($_.Exception.Message)" }
     }
@@ -603,6 +611,7 @@ function Undo-One($C) {
                 New-ItemProperty -Path $t -Name $n -Value $v -PropertyType $ty -Force -ErrorAction Stop | Out-Null
                 return "$t\$n back to $b"
             }
+            if (-not (Reg-Read $t $n).Existed) { return "$t\$n was already gone" }
             Remove-ItemProperty -Path $t -Name $n -ErrorAction Stop
             return "$t\$n removed (it was not set before)"
         }
@@ -623,6 +632,7 @@ $PartText = 'your account'; if ($SystemPart) { $PartText = 'Windows part' }
 function Invoke-UndoPart {
     Head "UNDO PC CARE ($PartText)$(if ($DryRun) { ' - DRY RUN: shows what would be put back' })"
     Load-State
+    if ($StateBad) { return 1 }
     if ($Changes.Count -eq 0) { Say 'OK' "Nothing to undo here (no $StateFile)"; return 0 }
     $left = New-Object System.Collections.ArrayList
     $all = @($Changes); [array]::Reverse($all)
@@ -647,15 +657,18 @@ function Test-HasSystemState {
 }
 
 # ------------------------------------------------------------------ the elevated part
+$SysOk = $true      # false = the Administrator part did not run or failed
 function Start-SystemPart([string[]]$Extra) {
+    $script:SysOk = $false
+    $again = 'PC_CARE.bat'; if ($Undo) { $again = 'UNDO_PC_TUNE.bat' }
     if ($IsAdmin) { return $false }
     Say '..' 'Windows asks "Do you want to allow this app to make changes?": click Yes. The Windows part runs in a second window; this one waits for it.'
     try {
         $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-SystemPart', '-Yes', '-Log', "`"$Log`"", '-Role', $Kind) + $Extra
         $p = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList -Verb RunAs -PassThru -Wait
-        if ($null -ne $p -and $p.ExitCode -eq 0) { Say 'OK' 'Windows part done (its lines are in the log)' } else { Say 'SKIP' 'Windows part ended early' }
+        if ($null -ne $p -and $p.ExitCode -eq 0) { $script:SysOk = $true; Say 'OK' 'Windows part done (its lines are in the log)' } else { Say 'SKIP' 'Windows part ended early' }
         return $true
-    } catch { Say 'SKIP' 'Windows part not run (Administrator was declined). Double-click tools\bat\PC_CARE.bat again and click Yes to do the power plan.'; return $true }
+    } catch { Say 'SKIP' "Windows part not run (Administrator was declined). Double-click tools\bat\$again again and click Yes to do the power plan."; return $true }
 }
 
 # ================================================================== the elevated Windows part
@@ -673,7 +686,7 @@ if ($Undo) {
     $code = Invoke-UndoPart
     if (Test-HasSystemState) {
         if ($IsAdmin) { $StateFile = $SysState; $StateDir = Split-Path -Parent $StateFile; $PartText = 'Windows part'; $c2 = Invoke-UndoPart; if ($c2 -ne 0) { $code = $c2 } }
-        elseif (-not $DryRun) { [void](Start-SystemPart @('-Undo')) }
+        elseif (-not $DryRun) { [void](Start-SystemPart @('-Undo')); if (-not $SysOk) { $code = 1; Say 'FIX' 'The Windows part (power plan, search indexing) is NOT put back yet: run tools\bat\UNDO_PC_TUNE.bat again and click Yes.' } }
     }
     exit $code
 }
@@ -732,7 +745,8 @@ if ($IsAdmin) {
 $h = Show-Health
 Write-CareJson $h 'care' ($userChanges + $sysChanges)
 Head 'Result'
-Say 'OK' "PC Care done on $env:COMPUTERNAME ($Kind). $($h.Text)"
+if ($SysOk) { Say 'OK' "PC Care done on $env:COMPUTERNAME ($Kind). $($h.Text)" }
+else { Say 'FIX' "Only your account's part is done; the power plan is not. Double-click tools\bat\PC_CARE.bat again and click Yes. $($h.Text)" }
 if ($Kind -eq 'surface') { Say '..' 'Dark screen: do the two tick boxes above by hand once (a script cannot set them).' }
 Say '..' "To put everything back: tools\bat\UNDO_PC_TUNE.bat. Log: $Log"
 exit 0

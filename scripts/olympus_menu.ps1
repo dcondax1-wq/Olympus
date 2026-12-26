@@ -222,8 +222,9 @@ function Invoke-Python([string]$Rel) {
     if ($env:LE_PYTHON) { $py = $env:LE_PYTHON }
     $env:PYTHONIOENCODING = 'utf-8'
     W ''
-    try { & $py -X utf8 $p }
-    catch { W '   [FIX] Python did not start. Press 3 (CHECK & FIX PC) or tell Claude.' 'Red' }
+    try { & $py -c 'pass' 2>$null; $runs = ($LASTEXITCODE -eq 0) } catch { $runs = $false }   # the empty Microsoft Store "python" starts and does nothing
+    if (-not $runs) { W '   [FIX] Python did not start. Press 3 (CHECK & FIX PC) or tell Claude.' 'Red'; return }
+    try { & $py -X utf8 $p } catch { W "   [FIX] It stopped: $($_.Exception.Message)" 'Red' }
 }
 
 function Show-Head([string]$Title) {

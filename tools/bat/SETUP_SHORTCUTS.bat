@@ -8,8 +8,13 @@ rem replaces what it made before.
 setlocal EnableExtensions
 title Liquidity Engine - SETUP
 cd /d "%LE_HOME%"
+set "BAD="
 powershell -NoProfile -ExecutionPolicy Bypass -File "%LE_HOME%scripts\make_shortcuts.ps1"
+if errorlevel 1 set "BAD=1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%LE_HOME%scripts\install_ops_task.ps1"
+if errorlevel 1 set "BAD=1"
+if defined BAD echo.
+if defined BAD echo  [FIX] Not everything was set up: read the red or [FIX] line above, or send a photo of this window to Claude.
 echo.
 pause
 endlocal

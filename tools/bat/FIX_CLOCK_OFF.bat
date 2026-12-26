@@ -8,7 +8,7 @@ title Olympus - FIX THE CLOCK (undo)
 cd /d "%LE_HOME%"
 rem full paths only: this window is elevated and the bot folder is user-writable (no program is looked up in it)
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
-"%SystemRoot%\System32\net.exe" session >nul 2>&1
+"%SystemRoot%\System32\fltmc.exe" >nul 2>&1
 if errorlevel 1 goto :noadmin
 if not exist "%PS%" goto :nops
 if not exist "%LE_HOME%scripts\fix_clock.ps1" goto :nofile

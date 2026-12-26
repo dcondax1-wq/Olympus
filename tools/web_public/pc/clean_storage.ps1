@@ -147,7 +147,8 @@ function Test-BotRunning {
             $pf = Pj @($BotRoot, 'logs', 'supervisor.pid')
             if (Test-Path -LiteralPath $pf) {
                 $pidv = [int](Get-Content -LiteralPath $pf -TotalCount 1)
-                if (@(Get-Process -Id $pidv -ErrorAction SilentlyContinue).Count -gt 0) { return $true }
+                # after a power cut the file is empty (0 = Windows' idle process) or its number belongs to another program now
+                if ($pidv -gt 0 -and @(Get-Process -Id $pidv -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(powershell|pwsh)$' }).Count -gt 0) { return $true }
             }
         } catch { }
     }

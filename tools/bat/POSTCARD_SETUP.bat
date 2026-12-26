@@ -12,6 +12,8 @@ cd /d "%LE_HOME%"
 set "PY=python"
 if defined LE_PYTHON set "PY=%LE_PYTHON%"
 set "PYTHONIOENCODING=utf-8"
+"%PY%" --version >nul 2>&1
+if errorlevel 1 goto :nopy
 "%PY%" -m pip install --user --quiet segno pillow
 "%PY%" -X utf8 tools\postcards.py setup
 if errorlevel 1 goto :end
@@ -23,3 +25,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%LE_HOME%scripts\agency_mai
 echo.
 pause
 endlocal
+exit /b
+
+:nopy
+echo  [FIX] Python was not found, so nothing changed. Install Python 3.12 from python.org and tick
+echo        "Add python.exe to PATH", then double-click POSTCARD_SETUP.bat again.
+echo.
+pause
+exit /b 1

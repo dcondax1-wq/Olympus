@@ -1,0 +1,364 @@
+{
+ "lane": "q-pc",
+ "done": false,
+ "summary": "The PC's double-click files now tell the truth when something fails, and setting up a new PC works again.",
+ "items": [
+  {
+   "t": "Setting the bot up on a new PC works again: MOVE_BOT and FRESH START downloaded from the retired GitHub account; now from the one home, connected to the auto-update",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "ONE_TIME_SETUP no longer runs a git pull from the retired account (always red, and the home's main branch is only a README); it updates like UPDATE.bat does",
+   "k": "fix",
+   "p": "scripts/one_time_setup.ps1"
+  },
+  {
+   "t": "A new PC's empty Microsoft Store 'python' was taken for a real Python; now it has to answer with its version",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "A failed Python package install said [OK] Packages installed; now it stops and says run it again",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "No Windows installer (winget) on the PC: says where to get Git and Python instead of a raw error",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "Packing the old PC: raw market recordings and old archives are left out, no 2 GB zip limit, and the zip is counted before it says packed",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "Retiring the old PC said 'no longer starts the bot' even when its start task was still there; now red, with what to do",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "A state pack still syncing in OneDrive gives one clear line instead of a half-restored bot",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "STOP after a power cut could end another program that had got the bot's old process number; only the bot's own supervisor is ended now",
+   "k": "fix",
+   "p": "scripts/stop_bot.ps1"
+  },
+  {
+   "t": "STOP with the server already down left the start record, so the bot came back at the next sign-in; the record is cleared now",
+   "k": "fix",
+   "p": "scripts/stop_bot.ps1"
+  },
+  {
+   "t": "STOP_BOT always said [OK] Stopped; now it checks that nothing answers any more and says so when it did not work",
+   "k": "fix",
+   "p": "STOP_BOT.bat"
+  },
+  {
+   "t": "PC_SETUP.bat --undo without Administrator did a normal SETUP (the opposite); the option is kept now",
+   "k": "fix",
+   "p": "tools/bat/PC_SETUP.bat"
+  },
+  {
+   "t": "PC_SETUP and UNDO_PC_SETUP broke when the folder name has an apostrophe",
+   "k": "fix",
+   "p": "tools/bat/UNDO_PC_SETUP.bat"
+  },
+  {
+   "t": "10 task installers said [OK] when Windows answered 'Access is denied', and had already deleted the old task; now the old one stays until the new one is in, and a refusal is red",
+   "k": "fix",
+   "p": "scripts/*_task.ps1, install_*.ps1, publish_nq.ps1, live_link.ps1, schedule_pc.ps1"
+  },
+  {
+   "t": "The Kalshi feed task installer: the same false [OK]",
+   "k": "fix",
+   "p": "tools/kalshi_kit/install_windows.ps1"
+  },
+  {
+   "t": "MONEY_INBOX said it starts at every sign-in, but Windows needs Administrator for that way; now made for his account without it, and red when it fails",
+   "k": "fix",
+   "p": "tools/bat/MONEY_INBOX.bat"
+  },
+  {
+   "t": "MONEY_INBOX double-clicked twice started two servers on the same port; the second one no longer starts",
+   "k": "fix",
+   "p": "tools/bat/MONEY_INBOX.bat"
+  },
+  {
+   "t": "CLIENT_REPORT closed at once when the dragged CSV had a space in its path",
+   "k": "fix",
+   "p": "agency/content/CLIENT_REPORT.bat"
+  },
+  {
+   "t": "AGENCY_DAY and RUN_AGENCY said Done after a crash; now the red line",
+   "k": "fix",
+   "p": "tools/bat/AGENCY_DAY.bat, tools/bat/RUN_AGENCY.bat"
+  },
+  {
+   "t": "RUN_MONEY added to one log every run and printed all of it; now the last run only, and it says when a part failed",
+   "k": "fix",
+   "p": "tools/bat/RUN_MONEY.bat"
+  },
+  {
+   "t": "KALSHI_STOP without Python showed a raw error; now it says Kalshi is NOT stopped and what to do, also when the stop did not finish",
+   "k": "fix",
+   "p": "tools/bat/KALSHI_STOP.bat"
+  },
+  {
+   "t": "22 more double-click files had no Python check: ADD_ACCOUNT blamed the account name, others closed with a raw error; each has one plain line now",
+   "k": "fix",
+   "p": "*.bat, tools/bat/*.bat"
+  },
+  {
+   "t": "7 files trusted 'where python', which the empty Store python passes",
+   "k": "fix",
+   "p": "tools/bat/*.bat, agency/content/*.bat"
+  },
+  {
+   "t": "FIX_CLOCK said 'needs an administrator' for ever on a PC whose file-sharing service is off",
+   "k": "fix",
+   "p": "FIX_CLOCK.bat, tools/bat/FIX_CLOCK_OFF.bat"
+  },
+  {
+   "t": "START_DASHBOARD gave up in a second instead of 5 minutes when started without a keyboard (a task or another script)",
+   "k": "fix",
+   "p": "START_DASHBOARD.bat"
+  },
+  {
+   "t": "'NinjaTrader files pinned' pinned only the folder, not the files in it; now both, and red when Windows refuses",
+   "k": "fix",
+   "p": "scripts/nt_off_onedrive.ps1"
+  },
+  {
+   "t": "Moving NinjaTrader out of OneDrive went on when the 'is a trade open' check failed; no answer now means no move",
+   "k": "fix",
+   "p": "scripts/nt_off_onedrive.ps1"
+  },
+  {
+   "t": "The same move ended in raw red text when OneDrive held the folder; now one line: pause OneDrive, run again",
+   "k": "fix",
+   "p": "scripts/nt_off_onedrive.ps1"
+  },
+  {
+   "t": "BOT_LITE did not start the server when the bot folder has a space in its path",
+   "k": "fix",
+   "p": "scripts/bot_lite.ps1"
+  },
+  {
+   "t": "NO_FLASH rewrote tasks through a helper that does not wait, so time limits and restart-on-failure stopped working; it also missed the report guard task",
+   "k": "fix",
+   "p": "scripts/no_flash.ps1"
+  },
+  {
+   "t": "The evening hibernate looked at one account only and slept when the bot did not answer; now every account counts and no answer means stay awake",
+   "k": "fix",
+   "p": "scripts/schedule_pc_run.ps1"
+  },
+  {
+   "t": "MAKE_ROOM: 'Press Enter to close this window' did not close it and the first window waited for ever",
+   "k": "fix",
+   "p": "scripts/make_room.ps1"
+  },
+  {
+   "t": "STATUS told him to arm the bot while trading is off by his words; now: nothing to do",
+   "k": "fix",
+   "p": "scripts/pc_status.ps1"
+  },
+  {
+   "t": "STATUS, PC_CARE and CLEAN_STORAGE downloaded alone lost their options (-DryRun, -CheckOnly), so a dry run was a real run",
+   "k": "fix",
+   "p": "tools/bat/CLEAN_STORAGE.bat, PC_CARE.bat, STATUS.bat"
+  },
+  {
+   "t": "KALSHI_KEY_SETUP said 'moved' and 'locked' without checking either; both are checked now",
+   "k": "fix",
+   "p": "scripts/kalshi_key_setup.ps1"
+  },
+  {
+   "t": "setup_dedicated_pc asked for a GitHub sign-in the bot does not need any more",
+   "k": "fix",
+   "p": "scripts/setup_dedicated_pc.ps1"
+  },
+  {
+   "t": "QUICK_ARM told him to open a different file again after a failure",
+   "k": "fix",
+   "p": "tools/bat/QUICK_ARM.bat"
+  },
+  {
+   "t": "SETUP_SHORTCUTS ended without a word when a step failed",
+   "k": "fix",
+   "p": "tools/bat/SETUP_SHORTCUTS.bat"
+  },
+  {
+   "t": "UPDATE: a failed package install now counts as not updated for the Monday setup",
+   "k": "fix",
+   "p": "UPDATE.bat"
+  },
+  {
+   "t": "All PowerShell files parse with no error (static check, nothing was started)",
+   "k": "result",
+   "p": "scripts/, tools/bat/"
+  },
+  {
+   "t": "A fast test keeps these rules for every double-click file (33 checks)",
+   "k": "test",
+   "p": "tests/test_w26_q_pc.py"
+  },
+  {
+   "t": "The line to paste in ONE_TIME_SETUP.md opened a file that moved and pulled from the retired account; it runs the right file now",
+   "k": "fix",
+   "p": "docs/ONE_TIME_SETUP.md"
+  },
+  {
+   "t": "PC_CARE said 'done' after Administrator was refused; now it says the power plan is not done and what to click",
+   "k": "fix",
+   "p": "scripts/pc_care.ps1"
+  },
+  {
+   "t": "UNDO_PC_TUNE counted as undone when the Administrator part never ran; now red, and it names the right file",
+   "k": "fix",
+   "p": "scripts/pc_care.ps1"
+  },
+  {
+   "t": "Undoing the PC tune got stuck for ever when the old power plan was gone; it now goes to Balanced",
+   "k": "fix",
+   "p": "scripts/pc_tune.ps1"
+  },
+  {
+   "t": "Undoing got stuck on a setting that was already gone; it counts as undone now",
+   "k": "fix",
+   "p": "scripts/pc_tune.ps1, scripts/pc_care.ps1"
+  },
+  {
+   "t": "A damaged undo file was written over, so the old settings were lost; it is kept aside now (PC care, deep tune, makeover, new desktop)",
+   "k": "fix",
+   "p": "scripts/pc_care.ps1, pc_tune.ps1, pc_makeover.ps1, desk/desk.ps1"
+  },
+  {
+   "t": "The weekly care and indexing tasks were deleted before the new ones were made; a refusal left nothing. Now replaced in one step",
+   "k": "fix",
+   "p": "scripts/pc_tune.ps1, scripts/pc_care.ps1"
+  },
+  {
+   "t": "CLEAN_PC said start-up programs and settings were off without knowing; a refusal is no longer counted",
+   "k": "fix",
+   "p": "scripts/clean_pc.ps1"
+  },
+  {
+   "t": "The PC_KIT for the main PC said ready when a file did not copy, and named a folder that is not in it",
+   "k": "fix",
+   "p": "scripts/clean_pc.ps1"
+  },
+  {
+   "t": "One-time setup said Windows Update is paused even when Windows refused; now red with the steps by hand",
+   "k": "fix",
+   "p": "scripts/one_time_setup.ps1, scripts/setup_dedicated_pc.ps1"
+  },
+  {
+   "t": "PC MAKEOVER counted 'speed' as done when PC care failed; its undo said all put back when some were not, and threw the undo file away",
+   "k": "fix",
+   "p": "scripts/pc_makeover.ps1"
+  },
+  {
+   "t": "'Old desktop back' said Done and deleted its record even when files could not be moved back; now it says how many and keeps the record",
+   "k": "fix",
+   "p": "scripts/desk/desk.ps1"
+  },
+  {
+   "t": "A power cut while tidying the desktop lost the record of moved files; it is saved after each file now",
+   "k": "fix",
+   "p": "scripts/desk/desk.ps1"
+  },
+  {
+   "t": "One bad date in the saved news file stopped the desktop widgets at every sign-in",
+   "k": "fix",
+   "p": "scripts/desk/widgets.ps1"
+  },
+  {
+   "t": "Clean my PC showed 'Partly' and 'Not changed' in green; now red",
+   "k": "fix",
+   "p": "scripts/big_clean.ps1"
+  },
+  {
+   "t": "Clean my PC and MAKE ROOM had no log when their folder could not be made; they fall back to the temp folder now",
+   "k": "fix",
+   "p": "scripts/big_clean.ps1, scripts/make_room.ps1"
+  },
+  {
+   "t": "12 set-up scripts could give a background task the empty Microsoft Store python: task made, nothing ever ran",
+   "k": "fix",
+   "p": "scripts/*_task.ps1, install_autostart.ps1, publish_nq.ps1, live_link.ps1"
+  },
+  {
+   "t": "The OLYMPUS menu went back in silence when Python was the empty Store one; now the red line",
+   "k": "fix",
+   "p": "scripts/olympus_menu.ps1"
+  },
+  {
+   "t": "UNDO_LIVE_LINK said the private link is off without checking; now red when it is still on",
+   "k": "fix",
+   "p": "scripts/live_link.ps1"
+  },
+  {
+   "t": "SETUP_EVERYTHING told him to open another file in the middle of the phone-link step; it says press Enter here again",
+   "k": "fix",
+   "p": "scripts/setup_everything.ps1"
+  },
+  {
+   "t": "FIX_CLOCK_OFF counted as fine when Windows refused to put a time setting back",
+   "k": "fix",
+   "p": "scripts/fix_clock.ps1"
+  },
+  {
+   "t": "BIG_CLEAN was missing from the list of double-click files (2 of the 4 failing menu checks pass now)",
+   "k": "fix",
+   "p": "docs/BAT_FILES.md, tests/test_bat_menu.py"
+  },
+  {
+   "t": "After a power cut the storage cleaner could think the bot runs for ever and skip its old logs and backups; it checks what the number belongs to now",
+   "k": "fix",
+   "p": "scripts/clean_storage.ps1, scripts/status.ps1"
+  },
+  {
+   "t": "MAKE_ROOM and Clean my PC turned hibernation off on a PC that sleeps every evening with it; they leave it on there now",
+   "k": "fix",
+   "p": "scripts/make_room.ps1, scripts/big_clean.ps1"
+  },
+  {
+   "t": "The evening sleep wrote 'hibernating' in its log even when Windows refused; now it says it stayed on and why",
+   "k": "fix",
+   "p": "scripts/schedule_pc_run.ps1"
+  },
+  {
+   "t": "STATUS warned that the PC may fall asleep while our own trading power plan was on, and sent him to PC_CARE",
+   "k": "fix",
+   "p": "scripts/pc_status.ps1"
+  },
+  {
+   "t": "8 files ignored the bot's own Python setting and said Python not found on a PC that has it",
+   "k": "fix",
+   "p": "tools/bat/RUN_MONEY.bat, RUN_AGENCY.bat, AGENCY_DAY.bat, CONNECT_DAY.bat, MONEY_INBOX.bat, RESTORE_NEW_PC.bat, agency/content/*.bat"
+  },
+  {
+   "t": "NO_CHART_MODE ended in raw red text when NinjaTrader or OneDrive held a file; now one line says what to close",
+   "k": "fix",
+   "p": "scripts/no_chart_mode.ps1"
+  },
+  {
+   "t": "MAKE_ROOM ended by telling him to START the bot while trading is off; it now says to ask Claude to bring it back",
+   "k": "fix",
+   "p": "scripts/make_room.ps1"
+  }
+ ],
+ "wire": [
+  "tools/web_public/sw.js: cache le-public-v431 -> le-public-v432 (python tools/bump_versions.py --apply at landing; pc/STATUS.bat, PC_CARE.bat, CLEAN_STORAGE.bat, pc_status.ps1, pc_care.ps1 changed)",
+  "engine/trade_home.py, after Monday 12-28 4:00 PM ET: git apply research/wave26/q-pc/trade_home_big_clean.patch (menu M gets number 56, Clean my PC; then docs/BAT_FILES.md row: menu M -> 56)"
+ ],
+ "left": [
+  "Nothing was run on a real Windows (static checks only): the first real run of MOVE_BOT, PC_SETUP --undo and MONEY_INBOX is the proof."
+ ]
+}

@@ -110,8 +110,12 @@ if ($isAdmin) {
 
 foreach ($pair in @(@($WakeTask, $wakeTaskObj), @($SleepTask, $sleepTaskObj))) {
     $name, $obj = $pair
-    if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $name -Confirm:$false }
-    Register-ScheduledTask -TaskName $name -InputObject $obj | Out-Null
+    try { Register-ScheduledTask -TaskName $name -InputObject $obj -Force -ErrorAction Stop | Out-Null }
+    catch {
+        Write-Host "[FIX] could not create the task ${name}: $($_.Exception.Message)"
+        Write-Host "      Right-click PowerShell > Run as administrator and run this script again. The PC does NOT sleep or wake by itself until then."
+        exit 1
+    }
     $t = Get-ScheduledTask -TaskName $name
     Write-Host ("Task {0,-22} {1}" -f $name, $t.State)
 }
