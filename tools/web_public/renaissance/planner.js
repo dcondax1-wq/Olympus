@@ -10,14 +10,15 @@
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
 import * as C from './plancore.js?v=6';
 import * as F from './fincore.js?v=1';
+import * as UI from './planui.js?v=9';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
-  wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=8';
-import { renderCal, openEvent, openItem } from './plancal.js?v=10';
-import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
-import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=8';
-import { renderDaily } from './wcday.js?v=12';
-import { gestures, arm } from './wcgest.js?v=3';
+  wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=9';
+import { renderCal, openEvent, openItem } from './plancal.js?v=11';
+import { renderProjects, openGoal, openProject } from './plangoal.js?v=9';
+import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=9';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=9';
+import { renderDaily } from './wcday.js?v=13';
+import { gestures, arm } from './wcgest.js?v=4';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
@@ -49,6 +50,7 @@ function parse(hash) {
   if (OLD[k]) k = OLD[k];
   const [r, s] = k.split('/');
   if (r === 'daily') return { route: 'daily', sub: s === 'focus' ? 'focus' : '' };
+  if (r === 'x') return /^[a-z0-9][a-z0-9_-]{0,40}$/.test(s || '') ? { route: 'x', sub: s } : { route: 'more', sub: '' };   // a part's own page (plx/)
   if (r === 'more') return { route: 'more', sub: DEPT_IDS.includes(s) ? s : '' };
   return { route: MAIN[r] ? r : 'daily', sub: '' };
 }
@@ -61,6 +63,7 @@ export function go(k, params) {
   if (params && params.day && C.validDay(params.day)) A.day = params.day;
   else if (r.route === 'daily' && A.route !== 'daily') A.day = now().day;   // the Today tab always opens on today (a link to a day passes { day })
   entering = r.route !== A.route || r.sub !== A.sub;
+  if (r.route === 'x' && A.route !== 'x') X.from = hashOf(A.route, A.sub);   // the way back from a part's page
   A.route = r.route; A.sub = r.sub;
   const want = hashOf(r.route, r.sub);
   if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
@@ -74,7 +77,7 @@ A.go = go;
 const MODS = {}, LOADED = {};
 /* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
    './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
-const MOD_URL = { 'wctasks.js': './wctasks.js?v=6', 'wcgoals.js': './wcgoals.js?v=6', 'wcmore.js': './wcmore.js?v=8' };
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=7', 'wcgoals.js': './wcgoals.js?v=7', 'wcmore.js': './wcmore.js?v=9' };
 function mod(name) {
   if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];
@@ -110,17 +113,42 @@ function deptTitle(id) {
   return { title: typeof t === 'string' && t ? t : (DEPT_DEF[id] || [id])[0], sub: typeof s === 'string' && s ? s : (DEPT_DEF[id] || ['', '', ''])[2] };
 }
 
+/* ------------------------------------------------------------------ the parts of plx/ (wave 12-26): small features that plug into the slots
+ * What this page needs from plx/host.js (every one optional, checked before the call; nothing here breaks when the file is missing):
+ *   start({ C, ui, A, go, toast, sheet, render })  once, before the first scan
+ *   scan(root)       after every redraw: mount what belongs in root's [data-plx] nodes that is not mounted yet, update() the rest. The nodes are
+ *                    the same objects for the whole visit (planui.js slot()), taken out and put back by a redraw, so mount only once
+ *   page(id, el)     fill the empty el with the part's own page (#x/<id>) and return { title, line } (or a promise of it), or false when there is no such part.
+ *                    Called once per visit of the page; a redraw keeps el
+ *   leave(id, el)    he left that page (stop what should not run on) */
+const X = { host: undefined, id: '', el: null, info: null, from: '#daily' };
+function hostCall(fn, ...a) { try { const f = X.host && X.host[fn]; return typeof f === 'function' ? f(...a) : undefined; } catch (e) { console.warn('Planner parts: ' + fn, e); return undefined; } }
+function loadHost() {
+  import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
+    hostCall('start', { C, ui: UI, A, go, toast, sheet, render }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
+  });
+}
+function xPage(root) {
+  if (X.id === A.sub && X.el) { if (X.el.parentNode !== root) { clear(root); root.appendChild(X.el); } return; }
+  clear(root); if (X.host === undefined) { root.appendChild(h('p', { class: 'wc-meta', style: 'padding:12px 2px', text: 'Loading…' })); return; }
+  X.id = A.sub; X.info = null; const el = X.el = h('div', { class: 'wc-x wc-stack' }), id = X.id; root.appendChild(el);
+  const none = () => { if (X.el !== el) return; clear(el); el.appendChild(wcEmpty('This part is not on this phone yet. Everything you saved is safe.', 'Back to Today', () => go('daily'))); };
+  Promise.resolve(hostCall('page', id, el)).then((r) => { if (X.el !== el) return; if (!r) { if (!el.firstChild) none(); return; } X.info = r; head(); }, none);
+}
+function xLeave() { if (X.el && (A.route !== 'x' || A.sub !== X.id)) { hostCall('leave', X.id, X.el); X.el = null; X.id = ''; X.info = null; } }
+
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
   const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js); the other four keep the plain header
   if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
   const day = C.validDay(A.day || '') ? A.day : now().day;
   const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : { title: dayHead(day).title, sub: C.dayShort(day) })
-    : A.route === 'weekly' ? weekHead(day) : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
+    : A.route === 'weekly' ? weekHead(day) : A.route === 'x' ? { title: (X.info && X.info.title) || A.sub[0].toUpperCase() + A.sub.slice(1).replace(/[-_]/g, ' '), sub: (X.info && X.info.line) || '' } : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
   $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub || '';
   const bk = $('wcBack'), toDay = A.route === 'daily' && A.sub === 'focus';
-  bk.hidden = !((A.route === 'more' && A.sub) || toDay);
-  bk.setAttribute('href', toDay ? '#daily' : '#more'); if (bk.lastChild) bk.lastChild.textContent = toDay ? 'Today' : 'More';
+  const from = A.route === 'x' ? parse(X.from) : null, up = toDay ? ['#daily', 'Today'] : from && from.route !== 'x' ? [X.from, from.sub && from.route === 'more' ? deptTitle(from.sub).title : from.route === 'weekly' ? 'Week' : MAIN[from.route].title] : ['#more', 'More'];
+  bk.hidden = !((A.route === 'more' && A.sub) || toDay || A.route === 'x');
+  bk.setAttribute('href', up[0]); if (bk.lastChild) bk.lastChild.textContent = up[1];
   try { document.title = `${d.title} · Olympus`; } catch (e) { /* ok */ }
   document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   navInd();
@@ -141,11 +169,13 @@ function navInd(still) {
 function render() {
   if (A.drag) { A.drag.late = true; return; }   // never redraw under his thumb: the drop draws
   head();
-  const root = $('view'), y = window.scrollY; clear(root);
+  const root = $('view'), y = window.scrollY, had = document.activeElement, inSlot = had && had.closest && had.closest('[data-plx]');
+  xLeave(); if (A.route !== 'x') clear(root);
   root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // a hook for Today / Week (rows are 48 px everywhere since night 12-17)
   if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 600); }   // the sections rise in turn (wc.css, 30 ms apart)
   try {
-    if (A.route === 'weekly') renderWeekly(root);
+    if (A.route === 'x') xPage(root);
+    else if (A.route === 'weekly') renderWeekly(root);
     else if (A.route === 'daily') renderDaily(root);
     else if (A.route === 'tasks') lazy(root, 'wctasks.js', 'Tasks', (m) => (typeof m.renderTasks === 'function' ? m.renderTasks(root) : false));
     else if (A.route === 'goals') lazy(root, 'wcgoals.js', 'Goals', (m) => (typeof m.renderGoals === 'function' ? m.renderGoals(root) : false));
@@ -157,7 +187,8 @@ function render() {
     console.error(e); clear(root);
     root.appendChild(wcEmpty('This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.', 'Back to Today', () => go('daily')));
   }
-  arm(root);
+  arm(root); if (X.host) hostCall('scan', root);
+  if (inSlot && had.isConnected && document.activeElement !== had) { try { had.focus({ preventScroll: true }); } catch (e) { /* gone */ } }   // he was typing in a part: the redraw put it back
   head();   // a lazily loaded department may name itself
   const sv = $('wcSaved'); if (sv) savedNote(sv); else root.appendChild(savedEl());   // the page's one "Saved on this phone" note, under the view
   window.scrollTo({ top: y, behavior: 'instant' });
@@ -312,7 +343,7 @@ function boot() {
   addEventListener('pageshow', (e) => { if (e.persisted) { load(); render(); } });
   /* the message after a change already carries Undo: the round button waits until it is gone (wcdawn.css) */
   new MutationObserver(() => { const b = document.querySelector('#toast button'); document.documentElement.classList.toggle('un-said', !!b && b.textContent === 'Undo'); }).observe(document.body, { childList: true });
-  render();
+  render(); loadHost();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
   getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });

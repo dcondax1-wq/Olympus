@@ -119,6 +119,15 @@ export function h(tag, p, ...kids) {
   return e;
 }
 export function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+/* THE SLOTS (wave 12-26): the places where the parts of plx/ plug in. One node per name for the whole visit: a redraw puts the SAME node back,
+   so a running timer or a half-typed line inside it lives on. Empty = not there at all (wc.css). plx/host.js fills them. */
+const SLOTS = new Map();
+export const SLOT_NAMES = ['today-top', 'today-mid', 'today-end', 'week-top', 'week-end', 'goals-top', 'goals-end', 'later-top', 'more-top'];
+export function slot(name) {
+  let n = SLOTS.get(name);
+  if (!n) { n = document.createElement('div'); n.className = 'wc-slot'; n.dataset.plx = name; SLOTS.set(name, n); }
+  return n;
+}
 const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
   plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.2 4.2L19 7', x: 'M6 6l12 12M18 6L6 18', back: 'M14.5 6l-6 6 6 6', more: 'M5 12h.01M12 12h.01M19 12h.01',
