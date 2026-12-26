@@ -25,7 +25,7 @@ function ruleOf(f, n, day, x, C) {
   const [, m, d] = day.split('-').map(Number), N = n > 1 ? `;INTERVAL=${n}` : '';
   if (f === 'day') return `FREQ=DAILY${N}`;
   if (f === 'week') { const wd = x.wd && x.wd.length ? x.wd : [C.dow(day)]; return `FREQ=WEEKLY${N};WKST=MO;BYDAY=${wd.map((i) => DAYS[i]).join(',')}`; }
-  /* a task on the 31st falls on the last day of a shorter month; an event on the 31st skips that month, as the planner shows them */
+  /* the 29th to the 31st fall on the last day of a shorter month, as the planner shows them (plancore.js onDom) */
   const dom = x.dom || d, by = dom > 28 ? `BYMONTHDAY=${Array.from({ length: dom - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : `BYMONTHDAY=${dom}`;
   return f === 'month' ? `FREQ=MONTHLY${N};${by}` : `FREQ=YEARLY${N};BYMONTH=${m};${by}`;
 }

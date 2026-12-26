@@ -301,7 +301,7 @@ export default {
   id: 'add', title: 'Add anything', line: 'Type or say it, paste a list, bring in a calendar file', slots: [], order: 5,
   async mount() {}, update() { if (live && live.el.isConnected && !(document.activeElement && live.el.contains(document.activeElement))) live.x.draw(); }, unmount() { live = null; },
   async page(el, api) {
-    const E = env(api), words = String(api.path || ''), S = fresh('', words.slice(0, 300)), root = E.h('div', { class: 'plx-add page' });
+    const E = env(api), words = String(api.path || new URLSearchParams(api.query || location.hash.split('?')[1] || '').get('text') || ''), S = fresh('', words.slice(0, 300)), root = E.h('div', { class: 'plx-add page' });
     el.appendChild(root); const card = E.h('section', { class: 'pa-card' }); root.appendChild(card); live = { el: root, x: addBox(E, card, S, { page: true }) };
     if (words) { try { history.replaceState(null, '', '#x/add'); } catch (e) { /* file:// */ } }
   },
