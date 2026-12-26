@@ -362,6 +362,14 @@ export function createJarvis(opts) {
   const vaultSay = (r) => ({ ...norm(r, 'vault'), text: str(safe(r.text), 2400), private: true });
   async function vaultAsk(t) {
     const named = /\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) || !!(lastR && lastR.src === 'vault'); await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    // "when is my rent due": the thing he told him, when he told him one with a day in it
+    const due = /^\W*when(?:'s| is| are| do i (?:have to )?pay) (?:my |the )?([a-z][\w' ]{2,30}?)(?: due)?\W*$/i.exec(t);
+    if (due && V.recall && /due|pay/i.test(t)) { let r = null; try { r = await within(V.recall.answer(`what do you know about my ${due[1]}`), 3000); } catch (_) { r = null; } if (r && r.intent === 'm_said' && /\bdue\b/i.test(r.text) && r.text.toLowerCase().includes(due[1].toLowerCase())) return vaultSay(r); }
+    // "what did we talk about": the page's own list of talks (jarvis-log.js, this phone only)
+    if (/^\W*what (?:did|have) (?:we|i) (?:talk(?:ed)? about|ask(?:ed)? you|discuss(?:ed)?)(?: (?:today|so far|earlier|yesterday|last time|before))?\W*$/i.test(t)) {
+      let l = []; try { l = JSON.parse((o.storage || localStorage).getItem('jarvis.log.v1') || '[]').filter((x) => x && x.q && !/what (did|have) (we|i)/i.test(x.q)).slice(0, 5); } catch (_) { l = []; }
+      return norm({ text: l.length ? `Your last ${l.length === 1 ? 'question' : l.length + ' questions'}: ${l.map((x) => str(x.q, 60).replace(/[?.\s]+$/, '')).join('; ')}.\nAll of them are under Your talks on the JARVIS page.` : 'Nothing is kept from earlier talks on this phone yet.', intent: 'm_talks', private: true }, 'talk');
+    }
     // "who is Mike", "what did I promise": what he told JARVIS himself comes first, but only when there is something kept about it (recall.match knows)
     if (!named) { if (/^\W*(?:what|who) do (?:i|we) owe\W*$/i.test(t)) return null; let mine = false; try { mine = !!(V.recall && V.recall.match(t)); } catch (_) { /* the other parts answer */ } if (!mine) return null; let r = null; try { r = await within(V.recall.answer(t), 3000); } catch (_) { r = null; } if (r && r.pending) { try { const a = packs.find((p) => p.id === 'act'); if (a && a.cancel) a.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing else waited: one yes = one thing */ } } return r && r.text && (r.intent !== 'm_none' || /\bpromise/i.test(t)) ? vaultSay(r) : null; }
     await within(packsP, 4000); const act = packs.find((p) => p.id === 'act'); let other = PRIVATE_C.test(cidOf(t) || ''); try { other = other || !!(act && typeof act.match === 'function' && act.match(t)); } catch (_) { /* the vault's */ }

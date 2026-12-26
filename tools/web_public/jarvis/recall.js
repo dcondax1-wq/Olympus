@@ -134,7 +134,7 @@ export function createRecall(o0) {
   /* ---------------------------------------------------------------------------------------------- what he hears */
   const reply = (intent, text, x) => ({ intent, text, private: true, from: 'What you told me, on this phone', links: [{ href: LINK(), label: 'My memory' }], ...(x || {}) });
   const LINK = () => { try { return new URL('../renaissance/memory.html', import.meta.url).href; } catch (_) { return PAGE; } };
-  const line = (x) => { const w = x.kind === 'promise' ? when(x) : x.t ? on(x.t) : ''; return `${cap(toYou(noDay(x))).replace(/[.]$/, '')}${w ? ` (${w})` : ''}`; };
+  const line = (x) => { const w = x.kind === 'promise' ? when(x) : x.t ? `${/\bdue\b|\bon (?:the|mon|tue|wed|thu|fri|sat|sun)/i.test(x.text) ? 'you told me ' : ''}${on(x.t)}` : ''; return `${cap(toYou(noDay(x))).replace(/[.]$/, '')}${w ? ` (${w})` : ''}`; };
   const list = (l, n) => l.slice(0, n || 5).map((x) => '• ' + line(x)).join('\n') + (l.length > (n || 5) ? `\nand ${l.length - (n || 5)} more on the page.` : '');
   const told = (l, head, n) => (l.length === 1 ? reply('m_said', dot(line(l[0]))) : reply('m_said', `${head}\n${list(l, n)}`, { say: `${head} ${l.slice(0, 3).map((x) => dot(cap(toYou(x.text)))).join(' ')}` }));
   function about(q, soft) {

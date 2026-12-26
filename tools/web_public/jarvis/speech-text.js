@@ -207,7 +207,7 @@ function early(input) {
 }
 function shorthand(input) {
   // a list whose line breaks were lost ("... $1,159 room ATLAS funded: $429"): each name with a money line starts its own sentence
-  let s = input.replace(/([a-z]{2,})\s(?=[A-Z]\w*(?:\s(?:[A-Z0-9#][\w#]*|number|funded|eval)){0,5}:\s[+−-]?\$\d)/g, '$1. ');
+  let s = input.replace(/([A-Za-z]*[a-z]{2,})\s(?=[A-Z]\w*(?:\s(?:[A-Z0-9#][\w#]*|number|funded|eval)){0,5}:\s[+−-]?\$\d)/g, (m0, w) => (/^(?:Rapid|Builder|Zlarior)$/.test(w) ? m0 : w + '. '));      // "Rapid EOD 25K" is one name
   s = s.replace(/(^|[\s,])(?:[\w-]+\/)*([\w-]+)\.(?:md|json|js|mjs|py|csv|html|css|txt|pdf)\b/g, (m0, pre, n) => pre + 'the ' + n.replace(/[_-]+/g, ' ').toLowerCase().trim() + ' file');
   s = s.replace(/\b24\s?\/\s?7\b/g, 'twenty-four seven');
   s = s.replace(/\bQ([1-4])(?:\s(?:of\s)?((?:19|20)\d\d))?\b/g, (m0, q, y) => QUARTER[+q] + ' quarter' + (y ? ' ' + yearWords(y) : ''));
