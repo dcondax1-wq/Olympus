@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "tools" / "web_public"
 DEMOS_DIR = WEB / "agency" / "demos"
 DEMOS = ["restaurant", "roofer", "detailer", "estate", "shed"]
+NEW = ["dentist", "hvac", "barber", "autorepair", "landscaping", "cafe", "gym", "law", "contractor", "groomer", "medspa", "bakery"]   # wave 12-26: their own tests are test_w26_a*demos*; here only the gallery counts them
 RES: list = []
 
 
@@ -84,14 +85,14 @@ def static():
     check("a. the gallery stills are small (< 60 kB each, own renders of the demos)", all(v < 60_000 for v in thumbs.values()), thumbs)
     gt = read(g)
     check("a. the gallery: the 5 demos linked, a price to build + monthly for each (10 data-price, the research team's offers), the pitch lines and client mode",
-          all(f'href="{d}/"' in gt for d in DEMOS) and gt.count("data-price=") == 10 and gt.count('class="pitch owner-only"') == 5 and 'id="client"' in gt
+          all(f'href="{d}/"' in gt for d in DEMOS + NEW) and gt.count("data-price=") == 34 and gt.count('class="pitch owner-only"') == 17 and 'id="client"' in gt
           and "html.client .owner-only { display: none !important; }" in gt and 'id="theirs"' in gt, gt.count("data-price="))
     import json as _json
     try:
         sm = _json.loads(read(DEMOS_DIR / "summary.json"))
     except Exception as e:  # noqa: BLE001
         sm = {"err": str(e)}
-    check("a. summary.json for the Agency HQ tile: n = 5 demos, a short label, a next step, a time", sm.get("n") == len(DEMOS) and 0 < len(str(sm.get("label", "")).split()) <= 6
+    check("a. summary.json for the Agency HQ tile: n = 5 demos, a short label, a next step, a time", sm.get("n") == len(DEMOS + NEW) and 0 < len(str(sm.get("label", "")).split()) <= 6
           and isinstance(sm.get("next"), str) and isinstance(sm.get("t"), int), sm)
     priv = [str(p.relative_to(WEB)) for p in DEMOS_DIR.rglob("*") if p.is_file() and p.suffix in (".html", ".js", ".css")
             and re.search(r"demetrades|gmail\.com|@[a-z0-9-]+\.(com|net)", read(p), re.I)]
@@ -269,9 +270,9 @@ def browser():
         p.locator("#client").uncheck()
         back = p.evaluate("() => [...document.querySelectorAll('[data-price]')].filter(e => e.getClientRects().length).length")
         r = p.evaluate(PAGE_PROBE)
-        check("b. gallery: 5 demo cards with their stills and 10 prices, no sideways scroll, taps >= 44 px, sentences >= 15 px",
-              g["cards"] == 5 and g["imgs"] >= 2 and g["prices"] == 10 and g["sw"] <= g["cw"] and not r["small"] and not r["tiny"] and not errs3, (g, r["small"], r["tiny"], errs3))
-        check("b. gallery: client mode hides prices and pitch lines, is remembered after a reload, and turns back off", hidden and kept and back == 10, (hidden, kept, back))
+        check("b. gallery: 17 demo cards with their stills and 34 prices, no sideways scroll, taps >= 44 px, sentences >= 15 px",
+              g["cards"] == 17 and g["imgs"] >= 2 and g["prices"] == 34 and g["sw"] <= g["cw"] and not r["small"] and not r["tiny"] and not errs3, (g, r["small"], r["tiny"], errs3))
+        check("b. gallery: client mode hides prices and pitch lines, is remembered after a reload, and turns back off", hidden and kept and back == 34, (hidden, kept, back))
         # Make it theirs: the form builds the link, the demo shows their name / town / phone, markup stays text
         p.fill("#theirs [name=biz]", "Rosa's <img src=x onerror=alert(1)>Pizzeria")
         p.fill("#theirs [name=city]", "Springfield")

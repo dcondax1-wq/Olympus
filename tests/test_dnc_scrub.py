@@ -65,6 +65,7 @@ def main() -> int:
     m = json.load(open(os.path.join(h, "caller", "registry", "meta.json")))
     check("d. the stamp records the date and the 5 area codes found (MD: 301, 240, 227, 410, 443 free; 667 = the 6th)",
           m == {"downloaded": "2026-11-20", "area_codes": ["227", "240", "301", "410", "443"]}, m)
+    D.stamp(h)                                   # the command uses today's date: stamp the made-up copy today, or this check fails 31 days after it was written
     p = os.path.join(tempfile.mkdtemp(), "calllist.json")
     json.dump(DOC, open(p, "w"))
     os.environ["OLYMPUS_HOME"] = h

@@ -1,20 +1,31 @@
-"""CLIENT INTAKE PAGE (tools/web_public/agency/intake/, day-caller2 2026-11-21): static checks, no browser.
-  a. mailto only: no form action, no POST, no backend; the only fetch is the public ../portal/portal.json (read)
-  b. self-contained: no external script, style or font; noindex + no-referrer; a viewport for phones
-  c. the JSON keys it sends are exactly client_deliver.py's edits.json keys (+ code, need_domain)
-  d. honesty: the 'everything is true, I own the photos, no made-up reviews' box is required
+"""CLIENT INTAKE PAGE + CLIENT SIDE (tools/web_public/agency/intake/, portal/client.html, portal/desk.html; 2026-12-26): no browser.
+  a. nothing is posted: no form action, no POST, only the site's own public files are fetched
+  b. self-contained: no outside script, style or font; noindex + no-referrer; a phone viewport
+  c. the file it makes is what tools/client_deliver.py takes: the made-up client goes through a real bundle build
+  d. honesty: the 'true and mine' box is required; the words client_deliver refuses are caught while typing (same list)
+  e. the prices the pages show are the price book's
+  f. the node suite (tests/test_w26_a-portal.mjs) passes
     python -X utf8 -m tests.test_intake_page
 """
 from __future__ import annotations
 
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = os.path.join(ROOT, "tools", "web_public", "agency", "intake", "index.html")
-EDIT_KEYS = {"domain", "name", "phone", "email", "hours", "address", "town", "tagline", "about", "services"}
+sys.path.insert(0, ROOT)
+WEB = os.path.join(ROOT, "tools", "web_public", "agency")
 RES = []
+
+
+def rd(rel):
+    with open(os.path.join(WEB, rel), encoding="utf-8") as f:
+        return f.read()
 
 
 def check(name, ok, info=""):
@@ -23,21 +34,40 @@ def check(name, ok, info=""):
 
 
 def main() -> int:
-    s = open(PAGE, encoding="utf-8").read()
-    fetches = re.findall(r"fetch\(([^,)]+)", s)
-    check("a. mailto only: no form action, no POST, the only fetch reads ../portal/portal.json",
-          "mailto:" in s and not re.search(r"<form[^>]*action=", s) and "POST" not in s and fetches == ['"../portal/portal.json"'], fetches)
-    check("b. self-contained: no external script / stylesheet / font, noindex, no-referrer, phone viewport",
-          not re.search(r"<script[^>]+src=|<link[^>]+stylesheet|@import|fonts\.googleapis", s) and 'content="noindex, nofollow"' in s
-          and 'name="referrer" content="no-referrer"' in s and "width=device-width" in s)
-    keys = set(re.findall(r'\["(name|phone|email|address|town|tagline|about)"', s)) | set(re.findall(r'\["([a-z_]+)", "phone"', s))
-    sent = set(re.findall(r"\be\.([a-z_]+)\s*=", s)) | {"name", "phone", "email", "address", "town", "tagline", "about"}
-    check("c. the keys it sends are client_deliver.py's edits.json keys", sent == EDIT_KEYS, sent ^ EDIT_KEYS)
-    check("c. hours are written in client_deliver's form ('Mo-Fr 09:00-17:00; Su off')", '" off"' in s and "slice(0, 2)" in s)
-    check("d. the truth / own-the-photos / no made-up reviews box is required before sending",
-          'id="true" required' in s and "No made-up reviews" in s and "Please tick the last box." in s)
-    check("d. the studio email comes only from the public portal.json or a checked ?to= address (never typed into the page source)",
-          'var TO = "";' in s and not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|net|org)", s.replace("joesdiner.com", "")))
+    from agency import client_book
+    from tools import client_deliver as CD
+    from tools import site_factory as F
+    html, js, core, kit = rd("intake/index.html"), rd("intake/intake.js"), rd("intake/intakecore.js"), rd("portal/kit.js")
+    urls = re.findall(r"(?:getJSON|fetch)\('([^']+)'", js + kit)
+    check("a. nothing is posted: no form action, no POST, only the site's own public files are read",
+          not re.search(r"<form[^>]*action=", html) and "POST" not in js + kit and set(urls) == {"../portal/book.json", "../portal/portal.json", "../showcase/brand.json"}, urls)
+    for page in ("intake/index.html", "portal/client.html", "portal/desk.html"):
+        s = rd(page)
+        check(f"b. {page}: no outside file, noindex, no-referrer, phone viewport", not re.search(r'(?:src|href)="(?:https?:)?//', s) and 'content="noindex, nofollow"' in s
+              and 'name="referrer" content="no-referrer"' in s and "width=device-width" in s)
+    with open(os.path.join(ROOT, "tests", "fixtures", "w26_made_up_client.json"), encoding="utf-8") as f:
+        fix = json.load(f)
+    tmp = tempfile.mkdtemp(prefix="intake_")
+    try:
+        lead = next(x for x in F.load_leads() if x.get("id") and x.get("name"))
+        r = CD.deliver(lead["id"], fix, tmp)
+        with open(os.path.join(r["dir"], "site", "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        check("c. client_deliver.py builds a site from the intake file, with the client's name, phone and services",
+              fix["name"] in page and "555-0142" in page and all(s[0] in page for s in fix["services"]), r)
+    except Exception as e:  # noqa: BLE001
+        check("c. client_deliver.py builds a site from the intake file", False, repr(e))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    words = re.findall(r"'([^']+)'", re.search(r"NEEDS_PROOF = \[(.*?)\]", core, re.S).group(1))
+    check("d. the words that need proof are client_deliver's own list", words == list(F.BANNED), set(words) ^ set(F.BANNED))
+    check("d. the 'true and mine' box is asked before anything leaves the phone", "if (!f.confirmed)" in js and js.count("ready()") >= 3)
+    check("d. no email or phone number is typed into the page", not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org)|\(\d{3}\) \d{3}-\d{4}", html + js))
+    check("e. book.json matches the price book (python -m agency.client_book)", client_book.main(["--check"]) == 0)
+    node = shutil.which("node")
+    if node:
+        p = subprocess.run([node, os.path.join(ROOT, "tests", "test_w26_a-portal.mjs")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        check("f. the node suite passes", p.returncode == 0, p.stdout[-300:] + p.stderr[-300:])
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")
     return 1 if bad else 0

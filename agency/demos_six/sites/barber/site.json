@@ -1,0 +1,9 @@
+{"name": "Fourth Chair", "schema": "HairSalon", "phone": "(555) 010-0118", "street": "77 Depot Street", "town": "Your Town",
+ "hours": [null, null, [9, 19], [9, 19], [9, 20], [9, 20], [8, 16]],
+ "color": ["#f4f4f2", "#111112"], "font": "bowlby-one.woff2", "preload": ["clippers.webp"],
+ "sample": "Sample site. This barbershop is made up: your name, prices and hours go here.",
+ "cta": ["book.html", "Book a chair"], "pages": [["index.html", "Your cut"], ["cuts.html", "Cuts and prices"], ["shop.html", "First time here"], ["book.html", "Book a chair"]],
+ "foot": "Four chairs, one rule: you leave looking like you, with less hair.",
+ "mark": "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M9 2h14v28H9z' fill='#fff'/><path d='M9 12L23 2v7L9 19zM9 28l14-10v7l-7 5H9z' fill='#c8142b'/><path d='M9 20l14-10v3L9 23z' fill='#1f3f94'/><path d='M9 2h14v28H9z' fill='none' stroke='currentColor' stroke-width='2.500'/></svg>",
+ "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M0 0h32v32H0z' fill='#fff'/><path d='M0 14L32-6v14L0 28z' fill='#c8142b'/><path d='M0 34L32 14v8L6 38z' fill='#1f3f94'/></svg>",
+ "form": {"what": "What are we doing?", "choices": ["Cut", "Cut and beard", "Skin fade", "Beard only", "Kid's cut (under 12)", "Hot towel shave"], "about": "How do you want it?", "button": "Save my chair", "after": "We text back to confirm. Running late? Text us, we hold the chair ten minutes."}}

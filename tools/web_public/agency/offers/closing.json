@@ -1,0 +1,833 @@
+{
+ "v": 1,
+ "_about": "Every word of the closing kit (wave 12-26, a-sales): the proposal, the one-page agreement summary, the follow-up drafts, the discovery questions and the objection trainer. Two readers: agency/proposal.py (command line) and close.html (phone). Slots in {braces} are filled from the intake file, offers/book.json (made from agency/pricebook.json) and showcase/brand.json. Never type a price here: tests/test_w26_a-sales.py fails on a dollar number. Terms follow docs/agency/AGREEMENT.md. Not legal advice.",
+ "packages": {
+  "starter": {
+   "title": "A new website for {biz}.",
+   "lead": "Built around your own words, services and phone number, and live within {days} days of your {first_word} and your content.",
+   "includes": [
+    [
+     "Up to {pages} pages",
+     "Home, services, about and contact. Plus reviews, once you have real ones to show."
+    ],
+    [
+     "Tap-to-call",
+     "One tap on a phone rings {phone_or}."
+    ],
+    [
+     "A contact form",
+     "Each request lands in your email."
+    ],
+    [
+     "Your look",
+     "Your logo, photos and words, laid out to work on every phone."
+    ],
+    [
+     "Your own domain",
+     "Set up in your name. You keep the login."
+    ],
+    [
+     "Google Business Profile",
+     "Linked to the new site."
+    ]
+   ],
+   "steps": [
+    [
+     "Day 1",
+     "A 15-minute call: your goals, your customers, your look."
+    ],
+    [
+     "Day 2",
+     "A draft home page on a private link you can open on your phone."
+    ],
+    [
+     "Days 3-4",
+     "Your words and photos go in."
+    ],
+    [
+     "Days 5-6",
+     "Your two rounds of changes. We check speed, phones and every link."
+    ],
+    [
+     "Day 7",
+     "{golive}"
+    ]
+   ],
+   "clock": "The {days} days start once your {first_word} and your content are both in.",
+   "scope": "Starter site: up to {pages} pages (home, services, about, contact, and reviews once you have real ones to show), tap-to-call, a contact form that emails you, your logo, photos and words, your own domain set up in your name, your Google Business Profile linked."
+  },
+  "callengine": {
+   "title": "More ways for {town_or} to reach {biz}.",
+   "lead": "A one-page call site, a Google profile that stays fresh, and a simple way to ask happy customers for a review.",
+   "includes": [
+    [
+     "A one-page call site",
+     "Or a tune-up of the site you have now."
+    ],
+    [
+     "Google Business Profile",
+     "Set up and kept fresh: posts, photos and hours."
+    ],
+    [
+     "Review requests",
+     "Sent after a job, to customers who agreed to hear from you. You approve the wording."
+    ],
+    [
+     "Review replies",
+     "Every review answered within 2 days."
+    ],
+    [
+     "A monthly report",
+     "Calls, reviews and map views on one page, in plain words."
+    ]
+   ],
+   "steps": [
+    [
+     "Step 1",
+     "A 15-minute call, and access to your Google profile as a manager. You keep your password."
+    ],
+    [
+     "Step 2",
+     "We set up the call site and clean up the profile."
+    ],
+    [
+     "Step 3",
+     "You approve the review request wording."
+    ],
+    [
+     "Step 4",
+     "{golive}"
+    ],
+    [
+     "Each month",
+     "Fresh posts, review replies and your one-page report."
+    ]
+   ],
+   "clock": "We agree on the launch date in writing when the {first_word} is paid.",
+   "scope": "Call engine: a one-page call site (or a tune-up of your current one), your Google Business Profile set up and kept fresh, review requests with wording you approve, every review answered within 2 days, a one-page report each month."
+  },
+  "signature3d": {
+   "title": "A site people can walk into, for {biz}.",
+   "lead": "Everything in the Starter site, plus a 3D tour of your place or 3D product pages people can turn with a finger.",
+   "includes": [
+    [
+     "Everything in the Starter site",
+     "Up to {pages} pages, tap-to-call, a contact form, your own domain."
+    ],
+    [
+     "A 3D centerpiece",
+     "A tour of your space, or 3D pages for 5 to 10 products."
+    ],
+    [
+     "View in your room",
+     "Products open in AR on iPhone and Android."
+    ],
+    [
+     "A still version",
+     "A clean picture for older phones and slow connections."
+    ],
+    [
+     "Speed check",
+     "Tested on a real phone before launch."
+    ]
+   ],
+   "steps": [
+    [
+     "Step 1",
+     "A 15-minute call. You OK the 3D scan in writing."
+    ],
+    [
+     "Step 2",
+     "We scan the space or the products."
+    ],
+    [
+     "Step 3",
+     "A draft on a private link you can open on your phone."
+    ],
+    [
+     "Step 4",
+     "Your two rounds of changes."
+    ],
+    [
+     "Step 5",
+     "{golive}"
+    ]
+   ],
+   "clock": "We agree on the launch date in writing when the {first_word} is paid.",
+   "scope": "3D Signature: everything in the Starter site plus a 3D tour of your space or 3D pages for 5 to 10 products, AR on phones, and a still version for older phones."
+  }
+ },
+ "pay": {
+  "once_h": "Pay once",
+  "once": [
+   "{deposit} deposit to start",
+   "{balance} on launch day, before the site goes live",
+   "Then {monthly} a month for the care plan, a {term}-month term"
+  ],
+  "once_engine": [
+   "{deposit} deposit to start",
+   "{balance} on launch day, before it goes live",
+   "Then {monthly} a month, {min_months}-month minimum"
+  ],
+  "none_h": "Nothing upfront",
+  "none": [
+   "{nu_monthly} a month for {nu_months} months",
+   "Care plan included",
+   "After that, the {monthly} care plan"
+  ],
+  "care": "The care plan covers hosting, security updates, backups, uptime checks and small edits up to {edits} minutes a month.",
+  "engine": "After the first {min_months} months the plan runs month to month. Either side can stop it with {notice} days' notice.",
+  "tax_md": "Where Maryland taxes this work, {tax_pct}% ({tax_usd}) is added to the setup fee as its own line.",
+  "tax": "If sales tax applies to this work, it is shown as its own line on the invoice.",
+  "work": "Your own number: you said an average job is about {avg_job}. The setup fee equals {jobs} of those. That is arithmetic, not a forecast."
+ },
+ "need": [
+  [
+   "logo",
+   "Your logo",
+   "Any file you have, even a photo of the truck."
+  ],
+  [
+   "photos",
+   "5 to 10 photos",
+   "Your work, your team, your place."
+  ],
+  [
+   "services",
+   "Your services",
+   "What you do, in your words."
+  ],
+  [
+   "hours",
+   "Your hours",
+   "And how you handle calls after hours."
+  ],
+  [
+   "domain",
+   "Your domain",
+   "The name or its login. If you have none, we help you buy one in your name."
+  ]
+ ],
+ "have": "We already have this. Thank you.",
+ "honest": "What we do not promise: Google rankings, calls, visitors or sales. No honest studio can. We promise the work on this page, done properly.",
+ "next": [
+  "Reply \"I agree\" to the email this came with, or sign the agreement.",
+  "Pay the {first_pay} through the link in our email. We never ask for card numbers by phone, text or email.",
+  "Send your logo and photos. We start when both are in."
+ ],
+ "agreement": {
+  "title": "The agreement on one page",
+  "intro": "Between {agency} (\"we\") and {biz} (\"you\").",
+  "full": "This page sums up the full Website Services Agreement that comes with it. If the two ever differ, the full agreement decides.",
+  "draft": "This page is a summary for reading. A full agreement for this package follows before you sign or pay.",
+  "items": {
+   "work": [
+    "What we build",
+    "{scope} Anything else is priced in writing before we start."
+   ],
+   "price_once": [
+    "What you pay",
+    "{setup} once: {deposit} to start and {balance} on launch day before the site goes live. Then {monthly} a month for the care plan. {tax}"
+   ],
+   "price_none": [
+    "What you pay",
+    "Nothing upfront: {nu_monthly} a month for {nu_months} months, care plan included. After that it becomes the {monthly} care plan. If you stop before {nu_months} payments, the rest is due or we take the site down. You keep your domain and content."
+   ],
+   "price_both": [
+    "What you pay, pick one",
+    "[  ] Pay once: {setup}, as {deposit} to start and {balance} on launch day before the site goes live, then the {monthly} care plan.\n[  ] Nothing upfront: {nu_monthly} a month for {nu_months} months, care plan included, then the {monthly} care plan. If you stop before {nu_months} payments, the rest is due or we take the site down; you keep your domain and content.\n{tax}"
+   ],
+   "price_engine": [
+    "What you pay",
+    "{setup} setup: {deposit} to start and {balance} on launch day. Then {monthly} a month with a {min_months}-month minimum. {tax}"
+   ],
+   "invoice": [
+    "Invoices",
+    "Due within {due} days by card or bank through our payment link. After {pause} days late, work and edits pause until paid. No interest."
+   ],
+   "time": [
+    "When it goes live",
+    "Within {days} days of getting your {first_word} and your content. Late content moves the date, not the price."
+   ],
+   "time_other": [
+    "When it goes live",
+    "On the date we agree in writing when the {first_word} is paid. Late content moves the date, not the price."
+   ],
+   "changes": [
+    "Changes",
+    "Two rounds before launch. Please answer each within 5 business days; no answer in 14 days counts as approved."
+   ],
+   "own": [
+    "What is yours",
+    "Your domain, in your name, with its login. Once paid in full: your words, photos, logo and the finished pages. We may reuse our own code and show the site in our portfolio unless you say no in writing."
+   ],
+   "care": [
+    "Care plan",
+    "Hosting, security updates, backups, uptime checks and small edits up to {edits} minutes a month. A {term}-month term from launch, then month to month with {notice} days' notice. If you stop during the term, the rest is due or we switch the site off. You get a full copy of your files when it ends."
+   ],
+   "care_engine": [
+    "The monthly plan",
+    "Google profile, review requests, review replies and the monthly report. After {min_months} months it runs month to month with {notice} days' notice."
+   ],
+   "results": [
+    "No promised results",
+    "We do not promise Google rankings, calls, visitors or sales."
+   ],
+   "end": [
+    "Ending it",
+    "Either side can end this by email. Before launch we keep the deposit for work done, or refund the unused part. Our liability is limited to what you paid us in the last 12 months. Maryland law applies."
+   ]
+  },
+  "accept": "Reply \"I agree\" to the email this came with, or sign here."
+ },
+ "followups": [
+  {
+   "id": "send",
+   "day": 0,
+   "label": "With the proposal",
+   "subject": "Your proposal, {biz}",
+   "body": "Hi {contact},\n\nThank you for your time today. Here is the proposal for {biz}, with the one-page agreement.\n\nThe short version: {price_short}.\n\nIf it looks right, reply \"I agree\" and I will send the payment link. If something is off, tell me which part and I will change it.\n\n{me}"
+  },
+  {
+   "id": "check",
+   "day": 2,
+   "label": "Day 2: one question",
+   "subject": "One question about the proposal",
+   "body": "Hi {contact},\n\nDid the proposal reach you, and is there one part you are unsure about: the price, the timing or the work itself?\n\nA one-word answer is enough and I will take it from there.\n\n{me}"
+  },
+  {
+   "id": "useful",
+   "day": 5,
+   "label": "Day 5: something useful",
+   "subject": "What I would put first on your page",
+   "body": "Hi {contact},\n\nWhile it is fresh, here is what I would put at the top of the page for {biz}: your phone number as a button, then {first_service}, then the towns you cover.\n\nThat is worth doing whether or not we work together.\n\nWould a 10-minute call this week help you decide?\n\n{me}"
+  },
+  {
+   "id": "last",
+   "day": 12,
+   "label": "Day 12: before it ends",
+   "subject": "The prices hold until {valid}",
+   "body": "Hi {contact},\n\nThe prices in your proposal hold until {valid}. If now is not the time, that is completely fine: tell me and I will stop writing.\n\nIf you want to go ahead, reply \"I agree\" and I will send the payment link.\n\n{me}"
+  },
+  {
+   "id": "yes",
+   "day": null,
+   "label": "They said yes",
+   "subject": "Next steps for {biz}",
+   "body": "Hi {contact},\n\nGreat, thank you. Three small things and we start:\n\n1. The {first_pay}. The payment link is here: [paste your payment link]\n2. Your logo and 5 to 10 photos. Reply with them attached.\n3. Your domain name, if you have one.\n\n{start_line}\n\n{me}"
+  },
+  {
+   "id": "no",
+   "day": null,
+   "label": "They said no",
+   "subject": "Thank you, {biz}",
+   "body": "Hi {contact},\n\nThank you for telling me straight. I will not keep writing.\n\nIf it helps me do better: was it the price, the timing or something else? No need to answer.\n\nAll the best with {biz},\n{me}"
+  }
+ ],
+ "signoff": "{agency}\n{agency_contact}\n{postal}\nReply \"no thanks\" and I will not write again.",
+ "golive": {
+  "once": "The balance is paid and the site goes live.",
+  "none": "The site goes live.",
+  "both": "The site goes live. If you chose to pay once, the balance is due that day, before launch."
+ },
+ "warnings": {
+  "sample": "Sample. A made-up business, for showing what a proposal looks like.",
+  "brand": "Not ready to send. Fill in your agency name, phone and email first."
+ },
+ "trade_colors": [
+  [
+   "plumb|drain|septic|water",
+   "#0b63a5"
+  ],
+  [
+   "hvac|heat|cool|air cond|furnace",
+   "#0a6c74"
+  ],
+  [
+   "roof|gutter|siding",
+   "#40536b"
+  ],
+  [
+   "electric|solar",
+   "#1d3f8f"
+  ],
+  [
+   "landscap|lawn|tree|garden",
+   "#2a6b45"
+  ],
+  [
+   "cafe|coffee",
+   "#6a3f33"
+  ],
+  [
+   "bak",
+   "#96434f"
+  ],
+  [
+   "restaurant|pizza|food|catering",
+   "#9c3324"
+  ],
+  [
+   "dent|clinic|doctor|chiro|health",
+   "#0f6f7a"
+  ],
+  [
+   "barber|salon|hair",
+   "#27324a"
+  ],
+  [
+   "auto|garage|car|detail|tire",
+   "#2c4664"
+  ],
+  [
+   "gym|fitness|studio|yoga",
+   "#a3264a"
+  ],
+  [
+   "law|attorney|account",
+   "#22385c"
+  ],
+  [
+   "groom|pet|vet",
+   "#0e7064"
+  ],
+  [
+   "spa|beauty|nail",
+   "#87455f"
+  ],
+  [
+   "contract|remodel|build|construct|carpent|paint|deck",
+   "#7d4226"
+  ]
+ ],
+ "trade_color_default": "#1f4e79",
+ "talk": [
+  {
+   "id": "who",
+   "ask": "Who am I talking to?",
+   "why": "Their name on the first page makes it theirs.",
+   "listen": "How they say the business name. Write it exactly like that.",
+   "fields": [
+    [
+     "name",
+     "Business name",
+     "text"
+    ],
+    [
+     "trade",
+     "Their trade",
+     "text"
+    ],
+    [
+     "contact",
+     "Their first name",
+     "text"
+    ],
+    [
+     "town",
+     "Town",
+     "text"
+    ],
+    [
+     "state",
+     "State",
+     "text"
+    ],
+    [
+     "phone",
+     "Business phone",
+     "tel"
+    ],
+    [
+     "email",
+     "Their email",
+     "email"
+    ]
+   ]
+  },
+  {
+   "id": "found",
+   "ask": "How do most new customers find you right now?",
+   "why": "It tells you if they need a website, or more from the map.",
+   "listen": "\"Word of mouth\" means people look them up before calling.",
+   "fields": [
+    [
+     "found",
+     "What they said",
+     "area"
+    ]
+   ]
+  },
+  {
+   "id": "goals",
+   "ask": "When someone finds you on their phone, what do you want them to do?",
+   "why": "This becomes the main button on their page.",
+   "listen": "Call, book, ask for a price, or visit.",
+   "fields": [
+    [
+     "goals",
+     "What they want more of",
+     "text"
+    ]
+   ]
+  },
+  {
+   "id": "services",
+   "ask": "Which jobs do you want more of?",
+   "why": "The best-paid job goes first on the page.",
+   "listen": "The one they describe with energy.",
+   "fields": [
+    [
+     "services",
+     "One job per line",
+     "area"
+    ]
+   ]
+  },
+  {
+   "id": "areas",
+   "ask": "Which towns do you want to work in?",
+   "why": "Each town can be named on the site.",
+   "listen": "Towns they avoid. Leave those out.",
+   "fields": [
+    [
+     "areas",
+     "Towns, with commas",
+     "text"
+    ]
+   ]
+  },
+  {
+   "id": "worth",
+   "ask": "Roughly, what is an average job worth to you?",
+   "why": "Then the price is compared with their own number, not with zero.",
+   "listen": "Use the number they give. Never round it up.",
+   "fields": [
+    [
+     "avg_job",
+     "Average job in dollars",
+     "money"
+    ]
+   ]
+  },
+  {
+   "id": "missed",
+   "ask": "What happens to a call you can't pick up?",
+   "why": "Most owners have not counted these. Let them say it.",
+   "listen": "Voicemail nobody checks, or calling back at night.",
+   "fields": [
+    [
+     "missed",
+     "What they said",
+     "area"
+    ]
+   ]
+  },
+  {
+   "id": "need",
+   "ask": "What would help you most right now?",
+   "why": "One answer picks the package.",
+   "listen": "If they say all three, ask which one first.",
+   "pick": [
+    [
+     "site",
+     "A proper website"
+    ],
+    [
+     "calls",
+     "Map calls and reviews"
+    ],
+    [
+     "show",
+     "Showing the place or products"
+    ]
+   ]
+  },
+  {
+   "id": "basics",
+   "ask": "Do you have a domain and set hours?",
+   "why": "Less to chase after they say yes.",
+   "listen": "Who holds the domain login. Often it is an old web person.",
+   "fields": [
+    [
+     "domain",
+     "Website address, if any",
+     "text"
+    ],
+    [
+     "hours",
+     "Opening hours",
+     "text"
+    ],
+    [
+     "tagline",
+     "One line they use about themselves",
+     "text"
+    ]
+   ]
+  },
+  {
+   "id": "decide",
+   "ask": "Who else needs to see this before you decide?",
+   "why": "You find the real decision maker before you send, not after.",
+   "listen": "\"Just me\" means you can ask for a yes today.",
+   "fields": [
+    [
+     "decider",
+     "Who decides",
+     "text"
+    ],
+    [
+     "when",
+     "When they want it live",
+     "text"
+    ]
+   ]
+  }
+ ],
+ "objections": [
+  {
+   "id": "price",
+   "say": "That's too expensive.",
+   "point": "You gave a real way to pay",
+   "hit": [
+    "{setup}",
+    "{deposit}",
+    "{nu_monthly}",
+    "upfront",
+    "two parts",
+    "half"
+   ],
+   "tip": "Name a real option: {deposit} to start, or {nu_monthly} a month with nothing upfront.",
+   "best": "Fair, it is real money. You can split it: {deposit} to start and {balance} the day it goes live. Or nothing upfront and {nu_monthly} a month for {nu_months} months. Which of those is easier for you?",
+   "why": "Two real choices beat a discount. A discount says the first price was not honest."
+  },
+  {
+   "id": "think",
+   "say": "I need to think about it.",
+   "point": "You found out what is unclear",
+   "hit": [
+    "which part",
+    "what part",
+    "anything (?:that|you)",
+    "unsure",
+    "unclear",
+    "not sure about",
+    "holding you",
+    "what would you",
+    "is it the"
+   ],
+   "tip": "Ask which part they are unsure about.",
+   "best": "Of course, take your time. So I can help and not chase you: is it the price, the timing, or whether it is the right fit?",
+   "why": "\"Think about it\" is usually one open question. Ask for it kindly."
+  },
+  {
+   "id": "mouth",
+   "say": "We get all our work by word of mouth.",
+   "point": "You linked it to referrals",
+   "hit": [
+    "look you up",
+    "looks? you up",
+    "look up",
+    "search",
+    "check you",
+    "find you",
+    "referr",
+    "recommend",
+    "google you"
+   ],
+   "tip": "People look up a name they were given before they call.",
+   "best": "That is the best kind of work. When a friend passes on your name, many people look you up before they call. What do they find today?",
+   "why": "You are not against word of mouth. You make each referral easier to land."
+  },
+  {
+   "id": "rank",
+   "say": "Can you guarantee I'll be first on Google?",
+   "point": "You said no, clearly",
+   "hit": [
+    "\\bno\\b",
+    "can(?:'|’)?t",
+    "cannot",
+    "nobody can",
+    "don(?:'|’)?t promise",
+    "never promise",
+    "won(?:'|’)?t promise"
+   ],
+   "tip": "Say no. It is in the agreement too.",
+   "best": "Good question, and no: nobody can honestly promise that. What I can promise is a fast site, set up properly, with your towns and services on it. Would you like to see how that looks?",
+   "why": "An honest no here makes every other answer easier to believe."
+  },
+  {
+   "id": "clients",
+   "say": "How many clients do you have?",
+   "point": "You told the truth",
+   "hit": [
+    "\\bnew\\b",
+    "just start",
+    "starting out",
+    "first (?:client|few|customers)",
+    "small",
+    "only me",
+    "just me",
+    "myself",
+    "don(?:'|’)?t have"
+   ],
+   "miss": [
+    "\\b(?:dozens|hundreds|many|lots of|plenty of)(?: of)? (?:clients|customers|businesses)"
+   ],
+   "miss_tip": "Never claim clients you do not have.",
+   "tip": "Say you are new and small, then give proof they can check.",
+   "best": "Good question. I am new and small, so you deal with me directly. You see a draft of your own page before launch, and your domain stays in your name. Want me to show you a sample?",
+   "why": "New is fine. Being caught out is not."
+  },
+  {
+   "id": "nephew",
+   "say": "My nephew is doing one for us.",
+   "point": "You left the door open",
+   "hit": [
+    "when",
+    "finish",
+    "done",
+    "live",
+    "if it",
+    "stuck",
+    "fall",
+    "backup",
+    "ready"
+   ],
+   "miss": [
+    "amateur",
+    "\\bkid\\b",
+    "unprofessional",
+    "he won(?:'|’)?t"
+   ],
+   "miss_tip": "Never run down the nephew.",
+   "tip": "Ask when it will be live, and offer to be the backup.",
+   "best": "That's great, good for you both. When does he expect it to be live? If it gets stuck, I'm happy to be the backup. Can I check in with you after that date?",
+   "why": "You cannot win against family. You can be the next call."
+  },
+  {
+   "id": "facebook",
+   "say": "I already have a Facebook page.",
+   "point": "You kept what works",
+   "hit": [
+    "keep",
+    "alongside",
+    "both",
+    "link",
+    "as well",
+    "together",
+    "own (?:site|page|website)",
+    "not everyone",
+    "without an account"
+   ],
+   "miss": [
+    "facebook is (?:bad|dead|useless)",
+    "delete"
+   ],
+   "miss_tip": "Do not attack what they already use.",
+   "tip": "Tell them to keep it, and say what a site adds.",
+   "best": "That's good, keep it, and we link the two. A site is the part you own: your services, your towns and a call button, also for people who do not use Facebook. How many calls come from the page today?",
+   "why": "Add to it, do not replace it."
+  },
+  {
+   "id": "burned",
+   "say": "We paid a web company before. It was a waste.",
+   "point": "You showed what is different",
+   "hit": [
+    "what went wrong",
+    "what happened",
+    "your name",
+    "you (?:own|keep)",
+    "see (?:a |the )?draft",
+    "{deposit}",
+    "in writing",
+    "two rounds"
+   ],
+   "tip": "Ask what went wrong, then give one protection from the agreement.",
+   "best": "I'm sorry, that is a common story. Here it is all in writing: the domain is in your name, and the second half is only due when the site is ready to go live. What went wrong last time?",
+   "why": "They are not angry at you. Let them tell it."
+  },
+  {
+   "id": "half",
+   "say": "Do it for half and we have a deal.",
+   "point": "You held the price",
+   "hit": [
+    "smaller",
+    "fewer",
+    "take out",
+    "leave out",
+    "nothing upfront",
+    "{nu_monthly}",
+    "split",
+    "{deposit}",
+    "same price",
+    "price (?:is|stays)"
+   ],
+   "miss": [
+    "\\b(?:ok|okay|deal|fine),? (?:half|i can do half|let(?:'|’)?s do half)"
+   ],
+   "miss_tip": "Half price today means half price forever.",
+   "tip": "Change how they pay, or how much they get. Not the price.",
+   "best": "I appreciate you being direct. The price stays, because the work is the same. What I can change is how you pay: nothing upfront, {nu_monthly} a month for {nu_months} months. Would that work better?",
+   "why": "Move the payment, not the price."
+  },
+  {
+   "id": "partner",
+   "say": "I have to ask my wife first.",
+   "point": "You included the other person",
+   "hit": [
+    "both",
+    "together",
+    "with (?:her|your wife|you two)",
+    "join",
+    "one page",
+    "\\bshe\\b"
+   ],
+   "tip": "Offer a short call with both, or a page they can read together.",
+   "best": "Of course, it should be a decision you both like. I'll send one page you can read together. Would a 10-minute call with both of you on Thursday help?",
+   "why": "The person not in the room has questions you never hear."
+  },
+  {
+   "id": "email",
+   "say": "Just send me some information.",
+   "point": "You agreed and set a time",
+   "hit": [
+    "best email",
+    "tomorrow",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "call you"
+   ],
+   "tip": "Say yes, get the email, and agree when you will speak.",
+   "best": "Happy to. I'll send one page with the price on it, nothing to sign. What is the best email, and is Thursday a good day to hear what you think?",
+   "why": "Sending is easy. The agreed next talk is what matters."
+  },
+  {
+   "id": "stop",
+   "say": "Take me off your list.",
+   "stop": true,
+   "hit": [
+    "(?:taken|take|remove|removed|taking) (?:you|your)",
+    "\\boff (?:my|the|our) list",
+    "won(?:'|’)?t (?:call|hear|contact)",
+    "not (?:call|hear)"
+   ],
+   "miss": [
+    "\\?",
+    "before (?:you|i) go",
+    "just one",
+    "quick",
+    "offer",
+    "website",
+    "price"
+   ],
+   "best": "Of course. You're off my list and I won't call again. Have a good day.",
+   "why": "This is the law, and it is good manners. Mark them Do not call at once. Never call back."
+  }
+ ],
+ "scoring_note": "The score checks a few plain things in your words. It is a practice tool, not a judge of how you sound."
+}

@@ -67,7 +67,7 @@ TEXT_FILES = [   # (file, must contain each of these strings built from the book
     "research/handoff/2026-11-21/caller/TARGETS.md",
     "docs/HUMAN_CALLER.md",
     "tools/client_deliver.py",
-    "tools/agency_site.py",
+    "tools/web_public/agency/launch/pricing.html",
     "agency/billing/PAYMENTS.md",
     "docs/AGENCY.md",
     "docs/BUSINESS.md",
@@ -119,6 +119,8 @@ def check(book: dict | None = None) -> list:
     try:                                                   # the caller portal's proposal prices (agency/proposal.py), drawn from this book
         from agency import proposal as PR
         want("portal/price.json", _j("tools/web_public/agency/portal/price.json") == PR.price_doc(b), "not what the book says: run python -m agency.proposal")
+        for line in PR.problems():                         # the closing kit's own copies (offers/book.json, the agreement page), wave 12-26
+            want("closing kit", False, line)
     except (ImportError, OSError, ValueError, KeyError, StopIteration) as e:
         want("portal/price.json", False, f"cannot check: {e}")
     ps = _t("agency/portal.py")
@@ -141,7 +143,9 @@ def check(book: dict | None = None) -> list:
         "research/handoff/2026-11-21/caller/TARGETS.md": [usd(cm["sale"]), usd(cm["booked_show"]), usd(cp["monthly"])],
         "docs/HUMAN_CALLER.md": [usd(cm["sale"]), usd(cm["booked_show"]), "clears"],
         "tools/client_deliver.py": [usd(cp["monthly"]), f"{cp['term_months']}-month", f"{cp['notice_days']} days", f"{cp['edit_minutes']} minutes"],
-        "tools/agency_site.py": [usd(nu["monthly"]), f"{nu['months']} months", usd(cp["monthly"])],
+        # the site builder (tools/agency_site.py) reads the book itself since 12-26, so what it PUBLISHED is checked
+        "tools/web_public/agency/launch/pricing.html": [usd(p["setup"]) for p in b["packages"]] + [usd(p["monthly"]) for p in b["packages"]]
+                                                       + [usd(nu["monthly"]), f"{nu['months']} months", usd(cp["monthly"])],
         "agency/billing/PAYMENTS.md": [usd(s["setup"]), usd(cp["monthly"]), usd(nu["monthly"])],
         "docs/AGENCY.md": [usd(s["setup"]), usd(cp["monthly"])],
         "docs/BUSINESS.md": [usd(s["setup"]), usd(cp["monthly"])],

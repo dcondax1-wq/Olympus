@@ -1,0 +1,12 @@
+SIL Open Font License 1.1 (full text: OFL.txt). Fonts of the gym, law, contractor, groomer, medspa and bakery samples:
+- Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+- Copyright 2022 The Bagel Fat Project Authors (https://github.com/JAMO-TYPEFACE/BagelFat)
+- Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+- Copyright 2021 The DynaPuff Project Authors (https://github.com/googlefonts/dynapuff)
+- Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
+- Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+- Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+- Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
+- Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
+- Copyright 2022 The Spline Sans Mono Project Authors (https://github.com/SorkinType/SplineSansMono)
+- Copyright (c) 2011, Denis Masharov

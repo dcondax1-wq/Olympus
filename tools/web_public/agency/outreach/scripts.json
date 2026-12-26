@@ -32,13 +32,13 @@
   },
   "objections": [
     { "q": "We don't need a website, we get work by word of mouth.", "a": "That's the best kind of work. Word of mouth is exactly when people look you up before they call: if they find nothing, or a competitor, some of those referrals go elsewhere. The site just makes the referral land. You can look at the draft for free." },
-    { "q": "It's too expensive.", "a": "Fair. There's a no-upfront option: $149 a month for 12 months, then it's yours. One extra customer a month usually covers it. Want me to send both options in writing?" },
+    { "q": "It's too expensive.", "a": "Fair. There's a no-upfront option: $149 a month for 12 months, care plan included, then $79 a month. Compare that with what one job is worth to you. Want me to send both options in writing?" },
     { "q": "I already have a Facebook page.", "a": "Keep it. Google shows websites first, though, and a lot of people don't use Facebook. The site links to your page, so you only post in one place." },
     { "q": "I'm busy, call me later.", "a": "Of course. When's a better time, morning or afternoon? I'll also email the link so you can look whenever you have a minute." },
     { "q": "Just send me some information.", "a": "Happy to. What's the best email? I'll send the draft link and the two prices: nothing to sign, and nobody will chase you." },
     { "q": "My nephew / a friend is doing one for us.", "a": "Great, then you're covered. If it doesn't get finished, the draft I made is yours to look at any time; I'll leave it up a couple of weeks." },
     { "q": "How did you get my number? Is this a scam?", "a": "Good question to ask. Your business is listed publicly on the map, that's where I found it. I'm a local web designer: you don't pay anything unless you want the site, and you can check the draft first. I'll email you so you have it in writing." },
-    { "q": "We tried a web company before and it didn't work.", "a": "Sorry to hear that. What went wrong? ... Here you see the finished draft before you pay anything, the domain stays in your name, and you can stop the monthly plan with 30 days' notice." }
+    { "q": "We tried a web company before and it didn't work.", "a": "Sorry to hear that. What went wrong? ... Here you see the finished draft before you pay anything, the domain stays in your name, and the terms are one page of plain English." }
   ],
   "agreement": {
     "title": "Website agreement (plain English)",
@@ -46,7 +46,7 @@
     "items": [
       ["What we build", "{package}: {package_scope}"],
       ["Price", "{setup_price} to build. {deposit} deposit to start; the rest ({balance}) when the site goes live, before it is switched on."],
-      ["Monthly plan", "{monthly_line} It starts the day the site goes live and is billed on that day each month. Either side can stop it with 30 days' notice{min_term}."],
+      ["Monthly plan", "{monthly_line} It starts the day the site goes live and is billed on that day each month. The $79 care plan has a 12-month term; after its first term a monthly plan can be stopped with 30 days' notice{min_term}."],
       ["Timeline", "About {days} working days after the deposit and your photos, logo and words. Late content moves the date, not the price."],
       ["Changes", "Two rounds of changes before launch are included. Anything new (an extra page, a shop) is quoted in writing first."],
       ["Your domain and accounts", "You buy the domain in your own name, and you keep the logins for your domain and your Google Business Profile. We get our own access, never your password."],

@@ -29,7 +29,7 @@
   var ROOT = (function () { try { return new W.URL('../', BASE).href; } catch (e) { return ''; } })();                                    // the site root
   var here = W.location.href.indexOf(ROOT) === 0 ? W.location.href.slice(ROOT.length) : '';
   var path = here.split(/[?#]/)[0], top = path.split('/')[0], file = path.slice(path.lastIndexOf('/') + 1);
-  var PUBLIC = /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//;
+  var PUBLIC = /^agency\/((demos|audit|showcase|factory|portal|f|launch|intake|ads)\/|(reviews\/show|seo\/(report|sample)|kit\/film\/hero|leads\/audit)\.html)/;
   if (framed) html.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: the host's frame (chrome.css: no tab bar room, no lift)
   // three Renaissance pages were drawn without the bottom bar (t-feel 12-25): they get the bar only, their own top row stays. Asked for by
   // feel.js. Home (its cards are the switcher), the films and the full-screen 3D views keep none.

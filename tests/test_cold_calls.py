@@ -248,7 +248,7 @@ def test_python():
         bl = {L["name"]: L for L in PC.norm_leads(b1, R)[0]}
         check("b. B1's records: phone_e164, the address object's city and state, trades from B1's category keys, B1's site grade becomes the pitch line and its 'why' stays visible",
               bl["A"]["phone"] == "+18135550142" and bl["A"]["city"] == "Tampa" and bl["A"]["state"] == "FL" and [bl[k]["trade"] for k in ("A", "B", "C", "Hill Roofing")] == ["restaurant", "contractor", "salon", "contractor"]
-              and bl["A"]["issue"].startswith("you do not have a website yet") and bl["B"]["issue"].startswith("your current site has a few problems") and bl["A"]["finder"].startswith("No website found")
+              and bl["A"]["issue"].startswith("you do not have a website yet") and bl["B"]["issue"].startswith("your current site is hard to use") and bl["A"]["finder"].startswith("No website found")
               and bl["A"]["id"] == "osm-n1", {k: (v["phone"], v["trade"], v["issue"][:20]) for k, v in bl.items()})
         roy = PC.norm_lead({"id": "w1", "name": "Roy's Quick Lube", "category": "auto_repair", "phone_e164": "+19705550123", "address_line": "825 North College Avenue, Fort Collins, CO 80524",
                             "city": "Fort Collins", "demo_url": "https://roys-quick-lube-demo.netlify.app", "setup": 999.0, "monthly": 79.0}, R)

@@ -9,7 +9,8 @@ a second page, never a form, no cookies kept. Only technical facts of the page a
   slow                      the page took more than 2.5 s to arrive                 +2
   heavy                     more than 1.5 MB of html                                +1  (counted to the 600 KB cap: then "heavy")
   old code                  jQuery 1.x, Flash or frames                             +1
-  down now                  no answer / not 200                                     (kept apart: lane site_down is for those)
+  down                      only with proof: the name is not in public DNS, or the page answers 404 / 410      (kept apart: lane site_down)
+  could not tell            a timeout, 403 / 429 / 5xx, a page that turns tools away: "unclear", never "down" (12-26: 87 of 134 'down' were these)
 
     python -m agency.redesign_score            check every redesign lead -> tools/agency_site_scores.json (public facts only; re-run monthly)
     python -m agency.redesign_score --limit 20 a quick sample
@@ -24,6 +25,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -68,24 +70,35 @@ def score(final_url: str, status: int, body: bytes, secs: float, now_year: int) 
     return {"score": s, "why": why, "secs": round(secs, 1), "https": str(final_url).lower().startswith("https://"), "status": status}
 
 
-def check_one(lead: dict, now_year: int, get=fetch) -> dict:
+def _dns(host: str):
+    from .leads_check import dns_exists
+    return dns_exists(host)
+
+
+def check_one(lead: dict, now_year: int, get=fetch, dns=_dns) -> dict:
     url = str(lead.get("url") or "")
-    if not re.match(r"^https?://", url):
-        return {"score": 0, "why": ["no address"], "down": True}
+    if not re.match(r"^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}", url):
+        return {"score": 0, "why": ["no usable address"], "unclear": True}
     try:
         final, st, body, secs = get(url)
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            return {"score": 0, "why": [f"down: the listed page answers error {e.code}"], "down": True}
+        return {"score": 0, "why": [f"could not tell (answered {e.code} to our check)"], "unclear": True}
     except Exception as e:  # noqa: BLE001
-        return {"score": 0, "why": ["down now (" + type(e).__name__ + ")"], "down": True}
+        if dns(re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]) is False:
+            return {"score": 0, "why": ["down: the web address no longer exists"], "down": True}
+        return {"score": 0, "why": ["could not tell (" + type(e).__name__ + ")"], "unclear": True}
     if st != 200:
-        return {"score": 0, "why": [f"down now ({st})"], "down": True}
+        return {"score": 0, "why": [f"could not tell (answered {st})"], "unclear": True}
     return score(final, st, body, secs, now_year)
 
 
-def run(leads: list, get=fetch, workers: int = 8, today: dt.date | None = None) -> dict:
+def run(leads: list, get=fetch, workers: int = 16, today: dt.date | None = None, dns=_dns) -> dict:
     today = today or dt.date.today()
     out = {}
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(check_one, L, today.year, get): L["id"] for L in leads if isinstance(L, dict) and L.get("id")}
+        futs = {ex.submit(check_one, L, today.year, get, dns): L["id"] for L in leads if isinstance(L, dict) and L.get("id")}
         for f in cf.as_completed(futs):
             out[futs[f]] = dict(f.result(), checked=today.isoformat())
     return out
@@ -105,8 +118,8 @@ def main(argv=None) -> int:
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, indent=1)
         f.write("\n")
-    up = [v for v in res.values() if not v.get("down")]
-    print(f"  [OK] {len(res)} sites checked, {len(up)} up; score >= 5: {sum(1 for v in up if v['score'] >= 5)} -> {os.path.relpath(OUT, ROOT)}")
+    up = [v for v in res.values() if not v.get("down") and not v.get("unclear")]
+    print(f"  [OK] {len(res)} sites checked, {len(up)} up, {sum(1 for v in res.values() if v.get('down'))} proven down, {sum(1 for v in res.values() if v.get('unclear'))} could not tell; score >= 5: {sum(1 for v in up if v['score'] >= 5)} -> {os.path.relpath(OUT, ROOT)}")
     return 0
 
 

@@ -1,0 +1,11 @@
+:root{--dw:400;--dt:0;--dl:1.05;--btn:999px;--mark:50%}
+.hero{--t:color-mix(in srgb,var(--hero-ink) 14%,transparent);background-image:linear-gradient(var(--t) 2px,transparent 2px),linear-gradient(90deg,var(--t) 2px,transparent 2px);background-size:72px 72px;background-position:-2px -2px}
+.hero h1{font-size:clamp(2.9rem,7vw,5.6rem)}
+.mn{max-width:480px;margin-inline:auto;background:#fff;color:#14255c;padding:2rem 1.75rem;border-radius:12px;outline:2px solid #1f3fbf;outline-offset:-12px;box-shadow:0 30px 60px rgba(6,16,60,.35)}
+.mn-t{margin:.5rem 0 1rem;text-align:center;font:400 1.9rem/1.1 var(--display);color:#1f3fbf}
+.mn ul{padding:0 .5rem .5rem}
+.mn li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;padding:.7rem 0}
+.mn li span{font-weight:600;font-size:1.15rem}.mn li i{flex:1;min-width:1rem;border-bottom:2px dotted #1f3fbf}.mn li small{flex-basis:100%;font-size:.95rem;color:#4d5b8a}
+.mn li b{font-variant-numeric:tabular-nums}
+.svc h3,.svc h2{font-family:var(--body);font-weight:600;letter-spacing:-.01em}
+.towns{font-family:var(--body);font-weight:600}
