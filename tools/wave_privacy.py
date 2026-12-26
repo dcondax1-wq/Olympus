@@ -2,7 +2,7 @@
 name what must not be public: keys, emails, phones, account ids, the owner's name or handles, personal folders, home networks, the hidden
 bot in public site files, live fills / balances in new data files, big price tables. The repo is public. It prints path + kind + branch, never the value.
 
-    python -X utf8 tools/branch_privacy.py 'w/*' [--base origin/pc] [--json out.json]
+    python -X utf8 tools/wave_privacy.py 'w/*' [--base origin/pc] [--json out.json]
         (remote-tracking or local refs; fetch them first)
 Detectors: tests/test_privacy_sweep.py (keys, emails, phones, ids) + tools/site_privacy.py (names collected at run time, folders). Read only."""
 from __future__ import annotations

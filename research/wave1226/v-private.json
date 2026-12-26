@@ -1,8 +1,8 @@
 {"lane": "v-private", "done": true,
  "summary": "Every line the wave adds was read for private things: no key, no account id, no owner email or name, no personal folder. Four fixes keep the landing checks green.",
  "items": [
-  {"t": "A scanner that reads every commit of every wave branch and names path + kind, never the value; it finds planted keys, emails, phones and folders", "k": "new", "p": "tools/branch_privacy.py"},
-  {"t": "Clean: keys, account ids, the owner's email and name, personal folders, home network, live fills; all new commits are signed by the tool, not by a person", "k": "result", "p": "tools/branch_privacy.py"},
+  {"t": "A scanner that reads every commit of every wave branch and names path + kind, never the value; it finds planted keys, emails, phones and folders", "k": "new", "p": "tools/wave_privacy.py"},
+  {"t": "Clean: keys, account ids, the owner's email and name, personal folders, home network, live fills; all new commits are signed by the tool, not by a person", "k": "result", "p": "tools/wave_privacy.py"},
   {"t": "The site build would have deleted the new NQ heartbeat page's data, because the PC's private heartbeat file has the same name", "k": "fix", "p": "tools/site_privacy.py"},
   {"t": "The agency site could not be exported to its own address (its safety check refused it): 11 demo pictures pointed outside the site; they now travel with it", "k": "fix", "p": "tools/agency_site.py"},
   {"t": "The first 100 calls and the next 500 were stale after the trade mix-up fix: rebuilt", "k": "fix", "p": "tools/web_public/agency/portal/first100.json"},
@@ -11,7 +11,7 @@
   {"t": "The privacy checks know the new public samples (JARVIS's call list = a cut of the public lists, demo shop streets, font authors, two hide filters for the paper scalper)", "k": "fix", "p": "tests/test_public_build_privacy.py"},
   {"t": "The planted kinds are found and never printed; test numbers are 555; the call list adds no new number", "k": "test", "p": "tests/test_w26_v-private.py"}
  ],
- "wire": ["Before pushing the landing: git fetch the wave branches to refs/remotes/w/*, then python -X utf8 tools/branch_privacy.py 'w/*' (about 1 minute)",
+ "wire": ["Before pushing the landing: git fetch the wave branches to refs/remotes/w/*, then python -X utf8 tools/wave_privacy.py 'w/*' (about 1 minute)",
           "tests/run_area.py: add w26_v-private to the privacy area",
           "The three privacy test files and tools/site_privacy.py + tools/agency_site.py are small edits on top of a-all: keep both sides if they conflict"],
  "left": ["The Top 100 page reads phone numbers from agency/leads/towns/*.json, and q-privacy now keeps those files off the public site: on the public site its call buttons will have no number. One of the two has to give (lead's call).",

@@ -1,5 +1,5 @@
 """v-private (12-26): the wave's branches carry nothing private. No network, a few seconds.
-  a. the branch scanner (tools/branch_privacy.py) finds every planted kind, and never prints a value
+  a. the branch scanner (tools/wave_privacy.py) finds every planted kind, and never prints a value
   b. JARVIS's starter call list is only a cut of the public business lists (no phone that is not already in them), no owner field
   c. test phone numbers of this wave's files are 555 numbers, so no stranger's phone is in a test
   d. the audit page of a public site does not call itself private
@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as d:
     for k, v in plant.items():
         open(os.path.join(d, k + ".md"), "w").write(f"value {v} here\n")
     g("add", "-A"); g("commit", "-q", "-m", "plant"); g("update-ref", "refs/remotes/w/x", "HEAD")
-    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "branch_privacy.py"), "w/*"], cwd=d, capture_output=True, text=True,
+    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "wave_privacy.py"), "w/*"], cwd=d, capture_output=True, text=True,
                        env={**os.environ, "BRANCH_PRIVACY_REPO": d})
     out = r.stdout + r.stderr
     for k, v in plant.items():
