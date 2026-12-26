@@ -1,0 +1,51 @@
+# s-search: machine search done honestly (pre-registered Sat 2026-12-26, before any rule was scored)
+
+**Question:** if a machine tries every simple rule it can write on NQ 5-minute bars, does the best one beat luck, and does it keep working on months it never saw?
+
+**Why this is not idea mill v2 / v3 again** (38,880 + 56,160 ideas, 0 passed, `docs/TESTED_AND_REJECTED.md`): those judged each idea alone with a correction that
+treats ideas as separate (BH / Simes) and noted low power. This one (a) tests the whole search jointly, so rules that are near copies do not count twice (White's
+reality check, Hansen's SPA, Romano-Wolf), (b) uses AND-combinations of two states, not one trigger with a filter, (c) re-runs the ENTIRE search on shuffled days, and
+(d) opens untouched months for a fixed top 20 whatever the search says, on NQ and on ES.
+
+## Data and splits
+`data/NQ_5m.csv`, `data/ES_5m.csv` (futures only), `VIX_1d`, `GEX_1d` (day before only). A day runs 18:00-17:00 ET.
+- **SEARCH:** 2021-11-15 to 2025-03-31. Rules are ranked here and nowhere else.
+- **Gap (thrown away):** 2025-04-01 to 2025-04-13.
+- **UNTOUCHED:** 2025-04-14 to 2026-12-23, read as three pieces: 2025 Apr-Dec, 2026 Jan-Jun, 2026 Jul-Dec 23. ES starts 2025-04-14, so all of ES is outside the search.
+  "Untouched" means untouched by this search. Other lanes have looked at these months before, and ES moves with NQ, so ES is a second check, not an independent one.
+
+## A rule
+IF (condition) at the close of a 5m bar inside a window THEN enter at the next bar's open. First signal of the day only, one trade a day, flat by 15:55 ET.
+- **31 signed states** (+1 bull, -1 bear, 0 none; mirror images of each other): close vs EMA20; vs EMA200; EMA20 vs EMA50; close vs day VWAP (18:00 anchor); vs 18:00 open;
+  vs 09:30 open; vs prior 16:00 close; beyond prior day high / low; beyond overnight high / low (09:30 on); beyond 09:30-10:00 range (10:00 on); 20-bar breakout; 78-bar breakout;
+  body > 1 ATR; three closes in a row; RSI14 > 70 / < 30; last 12 bars moved > 2 ATR; beyond 2-sd Bollinger(20); beyond 2 sd from day VWAP; close in the top / bottom 20% of the bar;
+  more than half a daily ATR from the 18:00 open; sweep of prior day high / low and back inside (low swept = +1); same for the 20-bar extreme; same for the overnight extreme;
+  engulfing bar; 3-bar gap; volume > 3x median with bar direction; prior day direction; 09:30-style gap (now 18:00 open vs prior close, > 0.1 daily ATR);
+  prior close vs its 20-day average; prior day close in the top / bottom 20% of its range; prior 5-day return sign.
+- **12 on / off regimes:** VIX above / below its 60-day median; GEX above / below its 60-day median; 5m ATR above / below its 20-day norm for that time; day volume so far above / below norm;
+  prior day range above / below its 20-day median; Monday-Tuesday / Thursday-Friday.
+- **Conditions:** one state (31); two states agree (465); two states disagree (465); state + regime (372) = **1,333**.
+- **x 2** follow / fade **x 3** both sides / long only / short only **x 6 windows** (entry 18:00-02:00, 02:00-08:00, 09:30-11:30, 11:30-13:30, 13:30-15:30, 09:30-15:30)
+  **x 6 stop + exit pairs:** stop 1 tick past the last 12 bars' extreme with 1R / 2R / hold to 15:55; stop 2 ATR with 2R / 12 bars / hold to 15:55. Stop never under 4 points.
+- Total **287,928 rules**. All are counted, including those with too few trades.
+
+## Money
+Equal risk: $250 a trade, size follows the stop (fractional for the search, whole micros for the top 20). Costs $1.90 a micro + 1 tick on each fill (in and out) = 1.45 NQ points.
+Stop first when one bar touches both. Gap through the stop fills at the open. A rule needs 100+ trades in SEARCH to be ranked.
+
+## Tests, in order
+1. **Joint luck test on SEARCH** (daily $ series, stationary bootstrap, mean block 5 days, 2,000 draws; blocks 10 and 20 as sensitivity): White's reality check (mean $),
+   Hansen's SPA-consistent (studentized), Romano-Wolf step-down count at 5%. Primary = SPA at block 5, bar p < 0.05.
+2. **Shuffled market:** the whole search re-run 200 times with each day's signals paid with another day's outcomes at the same clock time (days swapped inside the same quarter).
+   p = share of shuffled searches whose best t beats the real best t. This is the random-entry placebo for a search, and it also removes plain drift.
+3. **Purged splits:** 16 blocks, 5 days dropped at each block start; all 12,870 half / half splits; probability of backtest overfitting (share where the in-sample best is below the
+   median out of sample). Walk-forward: pick the best on all past data, trade it the next half year.
+4. **Top 20 on UNTOUCHED** by t on SEARCH, skipping any rule with daily correlation > 0.7 to one already taken. Also shown: the plain top 20.
+   Pass = net > 0 and PF >= 1.15 in all three pieces AND net > 0 on ES AND shuffled-day placebo p < 0.05 / 20 on UNTOUCHED. Also the equal-risk book of the 20.
+   Base rate next to it: how often random ranked rules clear the same bars.
+5. **Does the past predict?** Rank correlation between SEARCH t and UNTOUCHED t across all ranked rules, and by decile.
+6. **Power:** plant an edge of known size and find the smallest $ a month the joint test would see. Without it "nothing found" means little.
+
+## What counts as an answer
+Survivor = tests 1 and 2 under 0.05 AND the rule passes 4. Anything less is reported as luck, in those words. Nothing changes live either way.
+No rule, window, exit or date above changes after the first run. Extra looks later are labelled "after the fact".
