@@ -27,7 +27,7 @@ type: "home"
 
 ## Real trades (live + paper)
 
-> [!money] 38 trades · +$204
+> [!money] 38 trades · -$473
 > [[Trade 2026-12-22 0410 ATLAS long live 2|2026-12-22 04:10 ATLAS live]]: -$86 (never)
 > [[Trade 2026-12-22 0410 ATLAS long live|2026-12-22 04:10 ATLAS live]]: -$86 (turned)
 > [[Trade 2026-12-21 0320 ATLAS short live 3|2026-12-21 03:20 ATLAS live]]: -$99 (never)
@@ -40,7 +40,7 @@ type: "home"
 _2026 losing trades (backtests at account size + paper + live), one main reason each:_
 
 - [[Lesson never worked|never]]: 196 losers, -$39,975. A real stop: the idea was wrong.
-- [[Lesson worked then turned|turned]]: 84 losers, -$19,520. The trade was right for a while.
+- [[Lesson worked then turned|turned]]: 85 losers, -$19,521. The trade was right for a while.
 - [[Lesson shaken out|wick]]: 20 losers, -$4,902. The stop sits 1 tick beyond the sweep (hard rule).
 - [[Lesson news hit|news]]: 3 losers, -$1,143. Look at the news note of that release type: is the bot worse on those days on BOTH halves of 2026 and 2021-25?
 

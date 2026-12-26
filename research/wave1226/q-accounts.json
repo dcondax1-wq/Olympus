@@ -1,7 +1,7 @@
 {
  "lane": "q-accounts",
  "done": true,
- "summary": "The account pages show your real last balances again, and ATLAS's first payout is $921 away in profit but needs about $1,352 because of the 50% best-day rule.",
+ "summary": "The account pages show your real last balances again, and ATLAS's first payout is $921 away ($250 at $1,350 of profit).",
  "items": [
   {
    "t": "All five cards showed '-' for the balance while the PC was silent; they show the last real report: $51,238, $429, $25,238, $24,886 and $25,155.",
@@ -34,7 +34,7 @@
    "p": "nq/accounts.html"
   },
   {
-   "t": "ATLAS's best day (+$676.20 on Dec 2) is more than half its $429 profit. MFFU wants half or less, so the first payout opens at about $1,352, not $1,350. The page called this check OK with a best day of $0.",
+   "t": "ATLAS's best-day check no longer says OK with a best day of $0. The +$676 on Dec 2 was only the bot's own book (the account made about -$1 after a hand-moved stop), so the best day is left to the MFFU dashboard; the first payout stays $250 at $1,350.",
    "k": "found",
    "p": "business/mffu.html"
   },
@@ -99,7 +99,7 @@
    "p": "journal/index.html"
   },
   {
-   "t": "The payout page tells the 50% rule from the trades on file: at least 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
+   "t": "The payout page says at least 7 days traded since funding (from the trades on file), so the 2-day and 48-hour rules are met; the best day is to be checked on the MFFU dashboard.",
    "k": "new",
    "p": "nq/payouts.html"
   },
@@ -179,12 +179,12 @@
    "p": "business/mffu.html"
   },
   {
-   "t": "$923 beside $921 to the same payout: the extra $2 is the half-the-profit rule on the best day ($676), now said.",
+   "t": "$923 beside $921 to the same payout: the extra $2 came from a $676 day the account never made. Every page now says $921.",
    "k": "fix",
    "p": "business/mffu.html"
   },
   {
-   "t": "The payout card's days (7 or more) and best day (158% of the profit) were 'not in the last PC report'; they come from the trades on file.",
+   "t": "The payout card's day count (7 or more) was 'not in the last PC report'; it comes from the trades on file. The best day is not claimed from that file.",
    "k": "fix",
    "p": "nq/payouts.html"
   },
@@ -219,7 +219,7 @@
    "p": "renaissance/mffu.html"
   },
   {
-   "t": "ATLAS's payout list left out the rule that binds: best day $676 is 158% of the $429 profit, met at about $1,352.",
+   "t": "ATLAS's payout list left out the 50% best-day rule; it is listed now, to be checked on the MFFU dashboard.",
    "k": "fix",
    "p": "renaissance/mffu.html"
   },

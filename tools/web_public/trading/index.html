@@ -36,7 +36,7 @@
 <script src="../olympus/agora-ui.js?v=38" defer></script>
 <script src="../olympus/gate-nav.js?v=g40" defer></script>
 <link rel="prefetch" href="../olympus/sfx.js?v=s5" as="script"><!-- the sound engine (32 KB gzipped) is not in the deferred chain the page waits on: olympus.js loads it after the page has loaded (its sound bed) or on the first cue -->
-<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '200, 162, 74'); })();</script>
+<script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '74, 150, 200'); })();</script>
 <link rel="stylesheet" href="trading.css?v=14">
 <link rel="stylesheet" href="../nqdeep.css?v=4" media="print" onload="this.media='all'"><!-- not render-blocking (12-22): the deep dive sits in a closed fold -->
 <link rel="stylesheet" href="../nq/nqdesk.css?v=17">
@@ -125,7 +125,7 @@
 
   <section class="ag-card card" id="rulesCard" aria-labelledby="rulesH">
     <h2 id="rulesH">Payout rules check</h2>
-    <p class="note">Payout consistency: your best day must not be too big a share of the total profit. Builder funded: at most 50%. Rapid EOD: at most 30%.</p>
+    <p class="note">Payout consistency: your best day must not be too big a share of the total profit. Builder funded: at most 50%. Rapid EOD: at most 30%, in the evaluation only.</p>
     <div id="rules" class="rulesl"></div>
     <p class="note" id="rapidText"></p>
   </section>
@@ -228,9 +228,10 @@
   <div class="row sheethead"><h2 id="sheetH">The day</h2><button type="button" class="btn" id="sheetClose" aria-label="Close the day">Close</button></div>
   <div class="sheetbody" id="sheetBody"></div>
 </section>
-<script src="../edge_chip.js?v=4"></script>
+<script src="../edge_chip.js?v=4" defer></script>
 <script src="../business/payoutcoach.js?v=4"></script>
 <script src="../nqdeep.js?v=1" defer></script>
+<script src="../nq/nqreal.js?v=1"></script><!-- the last real report while the PC is off -->
 <script type="module" src="trading.js?v=44" async></script><!-- async: runs as soon as it and its data are in, not after every deferred kit script (perf) -->
 <script src="healthcore.js?v=3" defer></script>
 <script src="health.js?v=3" defer></script>

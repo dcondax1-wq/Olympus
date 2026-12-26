@@ -79,7 +79,7 @@ def site_rows(bot):
             continue
         out.append(row(x["src"], x["day"], x.get("t"), x.get("xt"), x.get("side"), x.get("e"), x.get("s"), x.get("tg"), x.get("x"),
                        x.get("k"), x.get("usd"), x.get("r"), x.get("q"), x.get("an") or ("Paper twin" if x["src"] == "paper" else ""),
-                       x.get("m") or "", ""))
+                       x.get("m") or "", x.get("note") or ""))
     return out, T.get("upto") or {}
 
 

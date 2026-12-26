@@ -17,9 +17,9 @@ import os
 import sys
 
 import numpy as np
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from tools import live_trades as LT  # noqa: E402
 OUT = os.path.join(ROOT, "research", "health", "bands.json")
 W = 20
 POOLS = {"2026": ("2026-01-01", "2026-12-31"), "2021-25": ("2021-11-01", "2025-12-31")}
@@ -58,6 +58,9 @@ def live_trades():
             e = ent.get((r["bot"], r["entry_t"]))
             if not e or not e.get("stop") or not e.get("qty"):
                 continue
+            fix = LT.BOOK_ONLY.get((LT.acct_key(e.get("acct"), e.get("bot")), int(r["entry_t"]) // 60))
+            if fix:                                   # the bot's book is known to be wrong: the account's own result
+                r = {**r, "pnl": fix["usd"]}
             risk = abs(float(e["entry"]) - float(e["stop"])) * 2.0 * int(e["qty"])
             b = name.get(r["bot"])
             if b and risk > 0:

@@ -111,19 +111,17 @@ function render() {
   M.evals.forEach((v, i) => V.append(evalCard(v, i + M.funded.length)));
 }
 
-/** the last report carries no days and no best day: the trades on file do (ATLAS, trading/trades.json) */
+/** the last report carries no day count: the trades on file give a floor (ATLAS, trading/trades.json). The best day stays unknown here. */
 function withFile(f) {
   const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), t = a && f.snap && f.name === a.name ? C.onFile(S.trades, a.funded.as_of) : null;
   if (!t || !(f.profit > 0)) return f;
-  const cons = Math.round(100 * t.best_day / f.profit);
-  return { ...f, days: t.days, days_min: true, cons, cons_ok: cons <= 50, missing: (f.missing || []).filter((x) => x !== 'days traded this cycle' && x !== 'the best day') };
+  return { ...f, days: t.days, days_min: true, missing: (f.missing || []).filter((x) => x !== 'days traded this cycle') };
 }
-/** the 50% rule from the trades on file while the PC is silent: the one fact that can move the payout line */
+/** the day rules from the trades on file while the PC is silent; the best day is only on the MFFU dashboard */
 function fileLine(M) {
   const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), f = a && M.funded.length ? C.onFile(S.trades, a.funded.as_of) : null;
   if (!f) return 'Days this cycle and the best day come with its next post.';
-  const line = M.funded[0].line_min;
-  return `${M.funded[0].name}: at least ${f.days} days traded since it was funded, so the 2-day and 48-hour rules are met. Best day ${C.usd(f.best_day)} (${nice(f.best_on)}): MFFU wants it at half the profit or less, so the first payout opens at ${C.usd(Math.max(line, f.need))}, not before.`;
+  return `${M.funded[0].name}: at least ${f.days} days traded since it was funded, so the 2-day and 48-hour rules are met. MFFU also wants the best day at half the profit or less: check that on your MFFU dashboard.`;
 }
 function onPost(p) {
   if (!p || typeof p !== 'object') return;

@@ -650,7 +650,8 @@
    "status": "taken",
    "cause": null,
    "missed_usd": 0.0,
-   "live_usd": 676.2
+   "live_usd": -1.0,
+   "note": "stop moved to breakeven by hand"
   },
   {
    "bot": "LIT",
