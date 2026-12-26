@@ -2,16 +2,16 @@
    ad's own headline, so the person who clicked sees what they clicked. One action: call. The form opens the visitor's own mail app unless the
    client has a form address. Nothing is claimed that the client did not tick. */
 import {esc, clean, slug} from './adscore.js?v=1';
-import {trade} from './trades.js?v=1';
+import {trade, services} from './trades.js?v=1';
 import {searchAds, factLines} from './copy.js?v=1';
 import {mark, onHot} from './art.js?v=1';
 
 const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 export function landing(raw, sid) {
-  const i = clean(raw), t = trade(i.trade), ads = searchAds(i), ad = ads.find(a => a.id === sid) || ads[0], s = t.services.find(v => v.id === ad.id), p = t.pal, f = factLines(i), biz = i.business || 'Your business', town = i.town || 'your town';
+  const i = clean(raw), t = trade(i.trade), ads = searchAds(i), ad = ads.find(a => a.id === sid) || ads[0], s = services(i).find(v => v.id === ad.id), p = t.pal, f = factLines(i), biz = i.business || 'Your business', town = i.town || 'your town';
   const tel = i.phone.replace(/[^\d+]/g, ''), dark = onHot(p.bg) === '#FFFFFF', deep = dark ? p.bg : p.ink, low = v => v === v.toUpperCase() ? v : v.replace(/\b([A-Z])([a-z])/g, (m, a, b) => a.toLowerCase() + b).replace(/\bhvac\b/gi, 'HVAC').replace(/\bac\b/gi, 'AC').replace(/\bev\b/gi, 'EV');
   const call = tel ? `<a class="b" href="tel:${esc(tel)}">Call ${esc(i.phone)}</a>` : `<a class="b" href="#write">Send a message</a>`;
-  const others = t.services.filter(v => v.id !== s.id), ld = {'@context': 'https://schema.org', '@type': 'LocalBusiness', name: biz, ...(i.phone ? {telephone: i.phone} : {}), ...(i.site ? {url: i.site} : {}), areaServed: town, makesOffer: {'@type': 'Offer', itemOffered: {'@type': 'Service', name: s.n}}};
+  const others = services(i).filter(v => v.id !== s.id && i.services.includes(v.id)), ld = {'@context': 'https://schema.org', '@type': 'LocalBusiness', name: biz, ...(i.phone ? {telephone: i.phone} : {}), ...(i.site ? {url: i.site} : {}), areaServed: town, makesOffer: {'@type': 'Offer', itemOffered: {'@type': 'Service', name: s.n}}};
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -54,7 +54,7 @@ ${f.length || i.offer ? `<ul class="facts">${[i.offer, ...f.map(x => x.s.replace
 <li><b>${i.facts.price ? 'Hear the price first' : 'Ask about the price'}</b><span class="q">${i.facts.price ? 'You hear it before the work starts.' : 'Ask what it costs before you say yes.'}</span></li></ol></section>
 <section class="two"><div><h2 id="write">Send a message</h2>
 <form action="mailto:${esc(i.email || 'you@example.com')}" method="post" enctype="text/plain"><label>Your name<input name="Name" autocomplete="name" required></label><label>Phone or email<input name="Reach me at" autocomplete="tel" required></label><label>What do you need?<textarea name="Need" required>${esc(s.n)}: </textarea></label><button class="b">Write the message</button><p class="q">This opens your mail app. Your details go only to ${esc(biz)}.</p></form></div>
-<div><h2>Also in ${esc(town)}</h2><ul class="svc">${others.map(o => `<li><b>${esc(o.n)}</b><span class="q">${esc(o.does)}</span></li>`).join('')}</ul></div></section>
+${others.length ? `<div><h2>Also in ${esc(town)}</h2><ul class="svc">${others.map(o => `<li><b>${esc(o.n)}</b><span class="q">${esc(o.does)}</span></li>`).join('')}</ul></div>` : ''}</section>
 </div></main>
 <footer><div class="w"><p>${esc(biz)}, ${esc(town)}${i.state ? ', ' + esc(i.state) : ''}${i.phone ? '. <span class="tel">' + esc(i.phone) + '</span>' : ''}</p><p>This page sets no cookies and does not track you.</p></div></footer>
 <div class="bar">${call}</div>
@@ -62,4 +62,4 @@ ${f.length || i.offer ? `<ul class="facts">${[i.offer, ...f.map(x => x.s.replace
 </html>
 `.replace(/\n\n+/g, '\n');
 }
-export const landingName = (i, sid) => slug(trade(i.trade).services.find(s => s.id === sid)?.n || sid) + '.html';
+export const landingName = (i, sid) => slug(services(clean(i)).find(s => s.id === sid)?.n || sid) + '.html';

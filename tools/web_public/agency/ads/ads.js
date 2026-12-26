@@ -1,6 +1,6 @@
 /* ADS SERVICE · the page. One brief on the left, six results on the right. Everything stays in this browser ('agency.ads.v1'); nothing is sent. */
-import {clean, month, verdict, usd, pct, tests, report, cleanWeeks, total, zip, readReport, waste, esc, LIMIT, MONTH} from './adscore.js?v=1';
-import {TRADES, FACTS, SOURCES, trade} from './trades.js?v=1';
+import {clean, fromIntake, month, missing, listed, verdict, customers, usd, pct, tests, report, cleanWeeks, total, zip, readReport, waste, esc, LIMIT, MONTH} from './adscore.js?v=1';
+import {TRADES, FACTS, SOURCES, trade, services} from './trades.js?v=1';
 import {searchAds, negatives, callouts, socialAds, editorCsv, planText, SIZES} from './copy.js?v=1';
 import {poster} from './art.js?v=1';
 import {landing, landingName} from './landing.js?v=1';
@@ -10,16 +10,17 @@ import {files, packName} from './pack.js?v=1';
 const KEY = 'agency.ads.v1', $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const SAMPLE = {sample: true, business: 'Harbor Lane Painting', town: 'Frederick', state: 'MD', trade: 'painter', phone: '(555) 555-0100', site: 'https://example.com', facts: {quote: true, price: true}, money: {budget: 600}};
 const TABS = [['plan', 'Budget'], ['search', 'Search ads'], ['social', 'Social ads'], ['pages', 'Pages'], ['tests', 'Test plan'], ['week', 'Report']];
-let raw = SAMPLE, weeks = [], ui = {tab: 'plan', svc: '', size: 'tall', spin: 0}, photo = '';
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.brief) { raw = s.brief; weeks = cleanWeeks(s.weeks); } } catch { /* a new phone, or storage is off */ }
+let list = [], cur = 0, raw = SAMPLE, weeks = [], ui = {tab: 'plan', svc: '', size: 'tall', spin: 0}, photo = '';
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.list)) list = s.list.filter(c => c && c.brief && typeof c.brief === 'object').map(c => ({brief: c.brief, weeks: cleanWeeks(c.weeks)})); cur = Math.max(0, Math.min(list.length - 1, +(s && s.cur) || 0)); } catch { /* a new phone, or storage is off */ }
+if (list.length) ({brief: raw, weeks} = list[cur]);
 { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) ui.tab = h; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({brief: raw, weeks})); } catch { say('This browser cannot keep the brief. Save it as a file.'); } };
+const save = () => { try { list[cur] = {brief: raw, weeks}; localStorage.setItem(KEY, JSON.stringify({v: 2, cur, list})); } catch { say('This browser cannot keep the brief. Save it as a file.'); } };
 let sayT; const say = t => { const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 2600); };
 const down = (name, data, type) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type})), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
 const tab = html => { const u = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'})); if (!open(u, '_blank')) say('The browser blocked the new tab'); setTimeout(() => URL.revokeObjectURL(u), 60000); };
 const copy = async t => { try { await navigator.clipboard.writeText(t); say('Copied'); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); say(ok ? 'Copied' : 'Copy did not work here'); } };
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`, about = n => n >= 10 ? Math.round(n) : n >= 1 ? Math.round(n * 2) / 2 : Math.round(n * 10) / 10;
-const tagS = i => i.sample ? '<p class="smp"><span class="ag-sample">Sample business</span></p>' : '';
+const tagS = i => i.sample ? '<p class="smp"><span class="ag-sample">Sample business</span></p>' : '', gap = i => { const m = missing(i); return m.length ? `<p class="gap"><b>Not ready to run.</b> The brief still needs ${listed(m)}.</p>` : ''; };
 
 /* ---- the brief ---- */
 const field = (k, label, o = {}) => `<label class="f">${label}<input class="ag-field" name="${k}" ${o.num ? 'inputmode="decimal"' : ''} type="${o.type || 'text'}" value="${esc(get(k) ?? '')}" placeholder="${esc(o.ph ?? '')}" maxlength="${o.max || 80}">${o.hint ? `<small>${o.hint}</small>` : ''}</label>`;
@@ -27,36 +28,45 @@ function get(k) { return k.split('.').reduce((o, p) => o && o[p], raw); }
 function put(k, v) { const p = k.split('.'), last = p.pop(); raw = structuredClone(raw); const o = p.reduce((a, q) => a[q] = a[q] && typeof a[q] === 'object' ? a[q] : {}, raw); if (v === '' || v === false || v == null) delete o[last]; else o[last] = v; }
 function brief() {
   const i = clean(raw), t = trade(i.trade), b = month(i).bench;
-  $('#form').innerHTML = `${field('business', 'Business name', {max: 60})}
+  const many = list.length > 1 ? `<label class="f">Client<select class="ag-field" id="who">${list.map((c, k) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(clean(c.brief).business || 'New client')}</option>`).join('')}</select></label>` : '';
+  $('#form').innerHTML = `${many}${field('business', 'Business name', {max: 60})}
 <label class="f">Trade<select class="ag-field" name="trade">${TRADES.map(x => `<option value="${x.id}"${x.id === i.trade ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>
 <div class="pair">${field('town', 'Town', {max: 40})}${field('state', 'State', {max: 20})}</div>
 ${field('phone', 'Phone', {type: 'tel', max: 24})}${field('email', 'Email', {type: 'email', max: 100})}${field('site', 'Website', {type: 'url', max: 200, ph: 'https://'})}${field('miles', 'Miles around the town', {num: 1, ph: '15'})}
-<h3>What to advertise</h3><div>${t.services.map(s => `<label class="tick"><input type="checkbox" data-svc="${s.id}"${i.services.includes(s.id) ? ' checked' : ''}>${s.n}</label>`).join('')}</div>
+<h3>What to advertise</h3><div>${services(i).filter(s => s.n !== 'Our Services').map(s => `<label class="tick"><input type="checkbox" data-svc="${s.id}"${i.services.includes(s.id) ? ' checked' : ''}>${esc(s.n)}</label>`).join('')}</div>
+<label class="f">Add another service<input class="ag-field" id="own-n" maxlength="34" placeholder="20 letters or fewer fits best"></label><label class="f">What they do, one line<input class="ag-field" id="own-d" maxlength="88"></label><div class="files"><button class="ag-btn quiet" type="button" data-do="own">Add it</button>${i.own.some(o => raw.own) ? '<button class="ag-btn quiet" type="button" data-do="unown">Remove the added ones</button>' : ''}</div>
 <h3>What is true</h3><p class="hint">Only what you tick is printed. Leave out anything they cannot show.</p><div>${FACTS.map(f => `<label class="tick"><input type="checkbox" data-fact="${f.id}"${i.facts[f.id] ? ' checked' : ''}>${f.q}</label>${f.x ? `<input class="ag-field" data-x="${f.id}" aria-label="${f.x}" placeholder="${f.x}" maxlength="24" value="${esc(i.facts[f.id] && i.facts[f.id] !== true ? i.facts[f.id] : '')}"${i.facts[f.id] ? '' : ' hidden'}>` : ''}`).join('')}</div>
 ${field('offer', 'An offer, if they have one', {max: 30, ph: 'Leave empty if not', hint: '30 characters or fewer'})}
 <h3>Their numbers</h3><p class="hint">Grey numbers are examples. Ask the client and type over them.</p>
 <div class="pair">${field('money.job', 'Average job $', {num: 1, ph: t.ex.job})}${field('money.margin', 'Kept after costs %', {num: 1, ph: t.ex.margin})}${field('money.close', 'Leads that become customers %', {num: 1, ph: t.ex.close})}${field('money.visits', 'Jobs per customer, first year', {num: 1, ph: t.ex.visits})}</div>
 ${field('money.fee', 'Your fee a month $', {num: 1, ph: '0', hint: 'Ads management has no price in the price book yet, so this starts at 0.'})}
 <details class="more"><summary>Real ad prices, once they have run ads</summary><div class="pair">${field('money.cpc', 'A click costs $', {num: 1, ph: b.cpc})}${field('money.cvr', 'Clicks that become leads %', {num: 1, ph: (b.cvr * 100).toFixed(1)})}${field('money.scpl', 'A social lead costs $', {num: 1, ph: month({...i, money: {...i.money, scpl: 0}}).scpl || 'not known'})}</div></details>
-<div class="files"><button class="ag-btn quiet" type="button" data-do="save">Save the brief</button><button class="ag-btn quiet" type="button" data-do="open">Open a brief</button><button class="ag-btn quiet" type="button" data-do="new">New client</button><input type="file" id="openf" accept=".json,application/json" hidden></div>`;
+<div class="files"><button class="ag-btn quiet" type="button" data-do="save">Save the brief</button><button class="ag-btn quiet" type="button" data-do="open">Open a brief</button><button class="ag-btn quiet" type="button" data-do="new">New client</button>${list.length > 1 ? '<button class="ag-btn quiet" type="button" data-do="gone">Delete this client</button>' : ''}<input type="file" id="openf" accept=".json,application/json" hidden></div>`;
 }
 const head = () => { const i = clean(raw); $('#b-name').textContent = i.business || 'New client'; $('#b-sub').textContent = [trade(i.trade).name, i.town].filter(Boolean).join(', '); };
 let late; const changed = (now) => { save(); head(); clearTimeout(late); late = setTimeout(draw, now ? 0 : 180); };
 $('#form').addEventListener('submit', e => e.preventDefault());
 $('#form').addEventListener('input', e => {
   const el = e.target;
+  if (el.id === 'who' || /^own-/.test(el.id) || el.type === 'file') return;
   if (el.dataset.svc) { const on = $$('[data-svc]').filter(x => x.checked).map(x => x.dataset.svc); if (!on.length) { el.checked = true; return say('One service has to stay on'); } put('services', on); return changed(); }
   if (el.dataset.fact) { put('facts.' + el.dataset.fact, el.checked); const x = $(`[data-x="${el.dataset.fact}"]`); if (x) { x.hidden = !el.checked; if (el.checked) x.focus(); } return changed(); }
   if (el.dataset.x) { put('facts.' + el.dataset.x, el.value.trim() || true); return changed(); }
-  if (el.name === 'trade') { put('trade', el.value); put('services', null); ui.svc = ''; brief(); return changed(1); }
-  if (el.name === 'business' && raw.sample) { raw = {business: el.value, trade: clean(raw).trade, services: raw.services, money: raw.money}; brief(); const b = $('[name=business]'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); say('Sample facts cleared. This is a real client now.'); return changed(); }   // a sample's ticks and phone never end up in a real client's ads
+  if (el.name === 'trade') { put('trade', el.value); put('services', null); put('own', null); ui.svc = ''; brief(); return changed(1); }
+  if (el.name === 'business' && raw.sample) { raw = {business: el.value, trade: clean(raw).trade, services: raw.services, own: raw.own, money: raw.money}; brief(); const b = $('[name=business]'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); say('Sample facts cleared. This is a real client now.'); return changed(); }   // a sample's ticks and phone never end up in a real client's ads
   if (el.name) { put(el.name, el.value); changed(); }
 });
 $('#form').addEventListener('click', e => { const d = e.target.dataset.do; if (!d) return;
-  if (d === 'save') down(packName(raw) + '-brief.json', JSON.stringify({...clean(raw), money: raw.money || {}}, null, 1), 'application/json');
+  if (d === 'save') down(packName(raw) + '-brief.json', JSON.stringify({...clean(raw), money: raw.money || {}, weeks}, null, 1), 'application/json');
   if (d === 'open') $('#openf').click();
-  if (d === 'new') { rep = null; if (!raw.sample && !confirm('Start a new client? Save this brief first if you want to keep it. The weekly numbers are cleared too.')) return; raw = {trade: clean(raw).trade, money: {budget: 600}}; weeks = []; photo = ''; brief(); changed(1); $('[name=business]').focus(); } });
-$('#form').addEventListener('change', async e => { if (e.target.id !== 'openf') return; const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || typeof j !== 'object' || Array.isArray(j)) throw 0; const b = j.brief || j; clean(b); raw = b; if (j.weeks) weeks = cleanWeeks(j.weeks); brief(); changed(1); say('Brief opened'); } catch { say('That file is not a brief'); } e.target.value = ''; });
+  if (d === 'new') { if (!raw.sample) list[cur] = {brief: raw, weeks}; else list.splice(cur, 1); list.push({brief: {trade: clean(raw).trade, money: {budget: 600}}, weeks: []}); show(list.length - 1); $('[name=business]').focus(); }
+  if (d === 'own') { const n = $('#own-n').value.trim(), i = clean(raw); if (!n) return say('Type the service first'); const id = clean({trade: i.trade, own: [{n}]}).own[0]?.id; if (!id || n.toLowerCase() === 'our services') return say('That name reads like a claim. Use the plain name of the service.'); if (i.own.length >= 6 && raw.own) return say('Six added services is the most');
+    raw = {...raw, own: [...(raw.own || []), {n, does: $('#own-d').value.trim()}], services: [...i.services.filter(s => s !== 'own-our-services'), id]}; ui.svc = id; brief(); changed(1); say(`${n} added`); }
+  if (d === 'unown') { raw = {...raw, own: undefined, services: clean(raw).services.filter(s => !s.startsWith('own-'))}; if (!raw.services.length) delete raw.services; brief(); changed(1); }
+  if (d === 'gone' && confirm(`Delete ${clean(raw).business || 'this client'} and the weekly numbers? Save the brief first if you want to keep it.`)) { list.splice(cur, 1); show(Math.max(0, cur - 1)); say('Client deleted'); } });
+/* every client keeps an own brief and own weeks; a photo and an opened file never carry over to the next one */
+function show(k) { cur = k; ({brief: raw, weeks} = list[k]); rep = null; photo = ''; example = false; ui.svc = ''; brief(); changed(1); }
+$('#form').addEventListener('change', async e => { if (e.target.id === 'who') { list[cur] = {brief: raw, weeks}; show(+e.target.value); return; } if (e.target.id !== 'openf') return; const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || typeof j !== 'object' || Array.isArray(j)) throw 0; let b = j.brief || j; if (b.name && !('business' in b)) b = fromIntake(b); clean(b); if (raw.sample) list.splice(cur, 1); else list[cur] = {brief: raw, weeks}; list.push({brief: b, weeks: cleanWeeks(j.weeks || b.weeks)}); show(list.length - 1); say('Brief opened'); } catch { say('That file is not a brief'); } e.target.value = ''; });
 
 /* ---- 1. the budget ---- */
 function dots(x) {
@@ -80,26 +90,26 @@ function plan(i) {
 <div class="sec noprint"><h2>Show it to the client</h2><p class="q">One sheet with the cost, the odds and what they get. The bad months are on it too.</p><div class="acts" style="margin-top:16px"><button class="ag-btn" type="button" data-do="sheet">Open the client's page</button></div></div>
 <div class="sec">${srcs([x.bench.src, 'social', 'budget'])}</div>`;
 }
-const planHead = x => x.cost <= 0 ? 'No budget set.' : x.jobs < .05 ? `${usd(x.cost)} a month is too little to bring a customer.` : x.jobs < .75 ? `${usd(x.cost)} a month brings a customer about <em>every ${Math.max(2, Math.round(1 / x.jobs))} months</em>.` : `${usd(x.cost)} a month brings <em>${x.jobs < 5 && about(x.jobs) % 1 ? `${Math.floor(x.jobs)} or ${Math.floor(x.jobs) + 1} new\u00a0customers` : 'about ' + plural(Math.round(x.jobs), 'new customer')}</em>.`;
+const planHead = x => x.cost <= 0 ? 'No budget set.' : !customers(x) ? `${usd(x.cost)} a month is too little to bring a customer.` : `${usd(x.cost)} brings <em>${customers(x)}</em>.`;
 const dotsBlock = (x, d) => x.clicks < 1 ? '<p class="empty">No search clicks at this split.</p>' : `${d.svg}<dl class="key"><div><dt>search clicks${d.k > 1 ? `, a dot is ${d.k}` : ''}</dt><dd>${Math.round(x.clicks)}</dd></div><div class="l"><dt>calls and forms</dt><dd>${about(x.searchLeads)}</dd></div><div class="j"><dt>customers</dt><dd>${about(x.searchLeads * clean(raw).money.close / 100)}</dd></div></dl>`;
 function planCols(i, x, lj, left) {
   return `<section class="sec"><h2>Luck is part of it</h2><p class="q">The dot is the average month. 8 months in 10 bring ${lj.lo === lj.hi ? lj.lo : `${lj.lo} to ${lj.hi}`} new customers${x.jobs < 5 ? `, and ${Math.max(1, Math.round(lj.none * 100))} in 100 bring none` : ''}.</p>${even(x)}
-<dl class="rows"><div${x.profit < 0 ? ' class="bad"' : ''}><dt>Left after ads and costs, average month</dt><dd>${usd(x.profit)}</dd></div><div><dt>A new customer is worth, first year</dt><dd>${usd(x.keep)}</dd></div></dl>${left && !i.sample ? `<p class="hint" style="margin-top:12px">${plural(left, 'number')} in the brief ${left === 1 ? 'is still an example' : 'are still examples'}. The answer is only as good as those.</p>` : ''}</section>
+<dl class="rows"><div${x.profit < 0 ? ' class="bad"' : ''}><dt>Left after ads and costs, average month</dt><dd>${usd(x.profit)}</dd></div><div><dt>A new customer costs</dt><dd>${x.jobs ? usd(x.jobCost) : 'none yet'}</dd></div><div><dt>A new customer is worth, first year</dt><dd>${usd(x.keep)}</dd></div></dl>${left && !i.sample ? `<p class="hint" style="margin-top:12px">${plural(left, 'number')} in the brief ${left === 1 ? 'is still an example' : 'are still examples'}. The answer is only as good as those.</p>` : ''}</section>
 <section class="sec"><h2>The limits to stay under</h2><p class="q">Above these prices the ads cost more than they bring.</p><dl class="rows"><div${x.leadCost > x.leadMax ? ' class="bad"' : ''}><dt>A lead</dt><dd>${usd(x.leadCost)} now, ${usd(x.leadMax)} at most</dd></div><div${x.cpc > x.clickMax ? ' class="bad"' : ''}><dt>A search click</dt><dd>${usd(x.cpc, true)} now, ${usd(x.clickMax, true)} at most</dd></div><div><dt>Sales needed per ad dollar</dt><dd>${usd(x.perDollar, true)}</dd></div><div><dt>Daily budget</dt><dd>${usd(x.day, true)}, some days up to ${usd(x.dayMax, true)}</dd></div></dl>
 <label class="slide"><span>Search or social<output id="p-sp">${i.money.split}% search</output></span><input type="range" id="p-split" min="0" max="100" step="10" value="${i.money.split}" style="--at:${i.money.split}%"></label>${x.unknownSocial ? '<p class="hint">No price for social leads is published for this trade, so that share counts as zero. Type their own number in the brief.</p>' : i.money.split < 100 ? '<p class="hint">People on social were not looking for this, so fewer of them usually buy. The page counts both kinds the same, which flatters social.</p>' : ''}</section>`;
 }
 function planLive() { const i = clean(raw), x = month(i); $('#p-big').innerHTML = planHead(x); $('#p-lead').textContent = verdict(x).t; $('#p-out').textContent = usd(i.money.budget); $('#p-dots').innerHTML = dotsBlock(x, dots(x)); }
 
 /* ---- 2. search ads ---- */
-const svcPick = (i) => { const t = trade(i.trade), on = t.services.filter(s => i.services.includes(s.id)); if (!on.some(s => s.id === ui.svc)) ui.svc = on[0].id; return `<div class="pick" role="group" aria-label="Service">${on.map(s => `<button type="button" data-svcp="${s.id}" aria-pressed="${s.id === ui.svc}">${s.n}</button>`).join('')}</div>`; };
+const svcPick = (i) => { const on = services(i).filter(s => i.services.includes(s.id)); if (!on.some(s => s.id === ui.svc)) ui.svc = on[0].id; return `<div class="pick" role="group" aria-label="Service">${on.map(s => `<button type="button" data-svcp="${s.id}" aria-pressed="${s.id === ui.svc}">${esc(s.n)}</button>`).join('')}</div>`; };
 function serp(i, a) {
   const h = a.headlines, r = ui.spin, trio = [h[0], h[1 + r % (h.length - 1)], h[1 + (r * 3 + 4) % (h.length - 1)]].filter((v, k, l) => l.indexOf(v) === k), d = a.descriptions, host = (i.site || 'https://example.com').replace(/^https?:\/\/(www\.)?/, '').split('/')[0], c = callouts(i).slice(0, 3);
   return `<div class="serp"><span class="a">Sponsored</span><span class="u">${esc([host, ...a.paths].join(' › '))}</span><span class="t">${trio.map(esc).join(' - ')}</span><span class="d">${esc(d[r % d.length])}${c.length ? ' ' + c.map(esc).join(' · ') : ''}</span>${i.phone ? `<span class="cl">Call ${esc(i.phone)}</span>` : ''}</div>`;
 }
 const lineList = (l, k) => `<ol class="lines">${l.map(s => `<li><b>${esc(s)}</b><span aria-label="${[...s].length} of ${LIMIT[k]} characters">${[...s].length}/${LIMIT[k]}</span></li>`).join('')}</ol>`;
 function search(i) {
-  const pick = svcPick(i), ads = searchAds(i), a = ads.find(q => q.id === ui.svc), x = month(i), per = x.clicks / ads.length;
-  return `<div class="sec">${tagS(i)}<h2 class="big">${plural(ads.length, 'search ad')}, ${ads.length * a.keywords.length} search terms.</h2><p class="lead">Each service gets its own words, its own ad and its own page.${per < 25 ? ` At this budget each one sees about ${Math.round(per)} clicks a month. Fewer services would learn faster.` : ''}</p></div>
+  const hole = gap(i), pick = svcPick(i), ads = searchAds(i), a = ads.find(q => q.id === ui.svc), x = month(i), per = x.clicks / ads.length;
+  return `<div class="sec">${tagS(i)}<h2 class="big">${plural(ads.length, 'search ad')}, ${ads.length * a.keywords.length} search terms.</h2><p class="lead">Each service gets its own words, its own ad and its own page.${per < 25 ? ` At this budget each one sees about ${Math.round(per)} clicks a month. Fewer services would learn faster.` : ''}</p>${hole}</div>
 <div class="sec">${pick}<div id="serp" style="margin-top:24px">${serp(i, a)}</div><div class="acts" style="margin-top:16px"><button class="ag-btn" type="button" data-do="csv">Download for Google Ads Editor</button><button class="ag-btn quiet" type="button" data-do="spin">Show another mix</button></div><p class="hint" style="margin-top:12px">Google mixes the lines itself. Everything in the file arrives paused.</p></div>
 <div class="cols"><section class="sec"><h2>Headlines</h2>${lineList(a.headlines, 'headline')}</section><section class="sec"><h2>Descriptions</h2>${lineList(a.descriptions, 'description')}<h2 style="margin-top:40px">People search for</h2><ul class="words">${a.keywords.map(k => `<li>${esc(k)}</li>`).join('')}</ul><details class="more" style="margin-top:24px"><summary>${negatives(i).length} words that must not trigger the ad</summary><ul class="words">${negatives(i).map(k => `<li>${esc(k)}</li>`).join('')}</ul></details></section></div>`;
 }
@@ -107,7 +117,7 @@ function search(i) {
 /* ---- 3. social ads ---- */
 function social(i) {
   const pick = svcPick(i), list = socialAds(i).filter(a => a.sid === ui.svc);
-  return `<div class="sec">${tagS(i)}<h2 class="big">Three angles, one picture each.</h2><p class="lead">The problem, the answer, and the ${i.offer ? 'offer' : 'neighbor'}. Run all three and keep the one people act on.</p></div>
+  return `<div class="sec">${tagS(i)}<h2 class="big">Three angles, one picture each.</h2><p class="lead">The problem, the answer, and the ${i.offer ? 'offer' : 'neighbor'}. Run all three and keep the one people act on.</p>${gap(i)}</div>
 <div class="sec" style="display:grid;gap:16px">${pick}<div class="acts"><div class="pick" role="group" aria-label="Shape">${Object.entries(SIZES).map(([k, v]) => `<button type="button" data-size="${k}" aria-pressed="${k === ui.size}">${v[2]}</button>`).join('')}</div><button class="ag-btn quiet" type="button" data-do="photo">${photo ? 'Take the photo out' : 'Use the client\'s photo'}</button><input type="file" id="photof" accept="image/*" hidden></div></div>
 <div class="set ${ui.size === 'story' ? 'story' : ''}">${list.map(a => `<article class="ad"><p class="who">${esc(i.business || 'Your business')}<span>${a.angle}</span></p><p class="txt">${esc(a.text)}</p><div class="pic">${poster(i, a, {size: ui.size, photo})}</div><div class="bot"><span>${esc(a.head)}</span><button class="mini" type="button" data-png="${a.id}">Save picture</button><button class="mini" type="button" data-cap="${a.id}">Copy the words</button></div></article>`).join('')}</div>
 <p class="hint">A real photo of their own work usually says more than a drawing. Ask for three from their phone. The photo stays in this browser.</p>`;
@@ -116,7 +126,7 @@ function social(i) {
 /* ---- 4. pages ---- */
 function pages(i) {
   const pick = svcPick(i), a = searchAds(i).find(q => q.id === ui.svc);
-  return `<div class="sec">${tagS(i)}<h2 class="big">The page says what the ad said.</h2><p class="lead">Someone who clicks "${esc(a.pin)}" lands on exactly that, with one thing to do: call.</p></div>
+  return `<div class="sec">${tagS(i)}<h2 class="big">The page says what the ad said.</h2><p class="lead">Someone who clicks "${esc(a.pin)}" lands on exactly that, with one thing to do: call.</p>${gap(i)}</div>
 <div class="sec">${pick}<div class="acts" style="margin-top:16px"><button class="ag-btn" type="button" data-do="page">Download this page</button><button class="ag-btn quiet" type="button" data-do="openpage">Open it full size</button></div></div>
 <div class="stage"><div class="phone"><iframe title="The page on a phone" sandbox="allow-forms" loading="lazy"></iframe></div><div class="wide"><iframe title="The page on a computer" sandbox="allow-forms" loading="lazy"></iframe></div></div>`;
 }
@@ -201,7 +211,7 @@ $('#view').addEventListener('click', async e => {
   if (d.png) { b.disabled = true; try { down(`${packName(raw)}-${d.png}-${ui.size}.png`, await png(socialAds(raw).find(a => a.id === d.png), ui.size)); say('Picture saved'); } catch { say('The picture could not be made'); } b.disabled = false; return; }
   if (d.cap) { const a = socialAds(raw).find(q => q.id === d.cap); return copy(`${a.text}\n\n${a.head}`); }
   if (d.del) { const w = weeks.find(q => q.week === d.del); if (w && confirm(`Delete the week of ${day(w.week)}?`)) { weeks = weeks.filter(q => q !== w); save(); draw(); } return; }
-  const f = {csv: () => { down(packName(raw) + '-google.csv', editorCsv(raw), 'text/csv'); say('Saved. Everything in it is paused.'); }, spin: () => { ui.spin++; $('#serp').innerHTML = serp(i, searchAds(i).find(q => q.id === ui.svc)); },
+  const f = {csv: () => { const m = missing(i); if (m.length) return say(`First fill in ${listed(m)}`); down(packName(raw) + '-google.csv', editorCsv(raw), 'text/csv'); say('Saved. Everything in it is paused.'); }, spin: () => { ui.spin++; $('#serp').innerHTML = serp(i, searchAds(i).find(q => q.id === ui.svc)); },
     photo: () => { if (photo) { photo = ''; draw(); } else $('#photof').click(); }, page: () => down(landingName(i, ui.svc), landing(raw, ui.svc), 'text/html'), sheet: () => tab(proposal(raw)), openpage: () => tab(landing(raw, ui.svc)),
     example: () => { example = true; draw(); }, noexample: () => { example = false; draw(); }, print: () => print(), csvin: () => $('#csvf') ? $('#csvf').click() : (rep = null, draw(), $('#csvf').click()), csvout: () => { rep = null; draw(); $('#terms').scrollIntoView(); }, addneg: () => copy([...new Set(waste(rep, i, negatives(i)).rows.map(r => r.add))].join('\n')), pack: () => pack(b), text: () => copy(planText(raw))}[d.do]; if (f) f();
 });

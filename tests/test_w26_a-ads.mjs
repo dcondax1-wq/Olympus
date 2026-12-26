@@ -10,11 +10,11 @@ const A = await import(join(DIR, 'adscore.js') + '?v=1'), T = await import(join(
 let n = 0; const ok = (name, f) => { f(); n++; console.log('[PASS] ' + name); };
 const all = {quote: true, licensed: '12-3456', sameday: true, weekend: true, evening: true, family: true, price: true, since: '2009'};
 
-ok('16 trades, 64 services, every ad line inside Google\'s limits for short and long names', () => {
-  assert.equal(T.TRADES.length, 16); assert.equal(T.TRADES.flatMap(t => t.services).length, 64);
+ok('19 trades and "something else", 76 services, every ad line inside Google\'s limits for short and long names', () => {
+  assert.equal(T.TRADES.length, 20); assert.equal(T.TRADES.flatMap(t => t.services).length, 76);
   for (const t of T.TRADES) for (const [business, town] of [['Joe', 'Ely'], ['The Extremely Long Family Name and Sons Company', 'Upper Marlboro Heights'], ['', '']]) for (const facts of [{}, all]) {
     const i = {trade: t.id, business, town, facts, services: t.services.map(s => s.id)}, ads = C.searchAds(i);
-    assert.equal(ads.length, 4);
+    assert.equal(ads.length, t.services.length || 1);
     for (const a of ads) {
       assert.ok(a.headlines.length >= 10 && a.headlines.length <= 15, `${t.id}/${a.id} ${a.headlines.length} headlines`); assert.ok(a.descriptions.length >= 2 && a.descriptions.length <= 4);
       for (const h of a.headlines) assert.deepEqual(A.lint(h, 'headline'), [], h); for (const d of a.descriptions) assert.deepEqual(A.lint(d, 'description'), [], d); for (const p of a.paths) assert.ok(p.length <= 15);
@@ -65,6 +65,15 @@ ok('the zip opens with python and the files are whole', () => { const d = mkdtem
 ok('build.mjs makes the pack from one intake file', () => { const d = mkdtempSync(join(tmpdir(), 'ads-')); try { const f = join(d, 'i.json'); execFileSync('python3', ['-c', `open(${JSON.stringify(f)},'w').write('{"business":"North Creek","trade":"dentist","town":"Frederick"}')`]); execFileSync('node', [join(DIR, 'build.mjs'), f, join(d, 'o')]); for (const p of ['START-HERE.txt', 'google-ads-editor.csv', 'pages/dental-check-up.html', 'social/check-problem-square.svg']) assert.ok(existsSync(join(d, 'o', p)), p); assert.equal(readdirSync(join(d, 'o/social')).length, 28); } finally { rmSync(d, {recursive: true}); } });
 const R = await import(join(DIR, 'proposal.js') + '?v=1');
 ok('the client\'s page: no invented price, the odds on it, a hostile name stays text', () => { const h = R.proposal({trade: 'plumber', business: '<script>x</script>'}); assert.match(h, /to agree/); assert.match(h, /not a promise/); assert.match(h, /example figures/); assert.ok(!/<script/.test(h)); assert.match(R.proposal({trade: 'plumber', money: {fee: 250, job: 500, margin: 50, close: 40}}), /\$250 a month/); assert.equal(typeof R.proposal(null), 'string'); });
+ok('the client file the other agency tools use opens here, and a service the trade does not have keeps the client\'s words', () => {
+  const f = {name: 'Sample Creek Plumbing', trade: 'plumber', phone: '(301) 555-0142', town: 'Frederick', state: 'MD', domain: 'samplecreek.example.com', services: [['Leak repair', 'Find it, fix it, dry it out'], ['Drain cleaning', 'Kitchen, bath and main lines'], ['Water heaters', 'Repair and replacement'], ['Gas lines', 'New gas lines for stoves and dryers']]}, i = A.clean(f);
+  assert.deepEqual(i.services, ['drain', 'leak', 'heater', 'own-gas-lines']); assert.equal(i.business, 'Sample Creek Plumbing'); assert.equal(i.site, 'https://samplecreek.example.com'); assert.deepEqual(A.clean(i), i, 'cleaning twice changes nothing'); assert.deepEqual(A.missing(f), []);
+  const a = C.searchAds(f).find(q => q.id === 'own-gas-lines'); assert.ok(a.headlines.length >= 10); assert.ok(a.descriptions[0].startsWith('New gas lines')); assert.match(L.landing(f, 'own-gas-lines'), /<h1>Gas lines in Frederick/);
+  assert.doesNotMatch(L.landing(f, 'drain'), /Bathroom Plumbing/, 'a service they did not name is not on their page');
+  for (const [k, v] of [['landscaping', 'landscaper'], ['auto repair', 'auto'], ['med spa', 'medspa'], ['law office', 'law'], ['pet groomer', 'groomer'], ['bakery', 'cafe'], ['zeppelin rides', 'other']]) assert.equal(A.clean({name: 'x', trade: k}).trade, v);
+  assert.equal(A.clean({trade: 'other', own: [{n: 'Best Tours Guaranteed'}]}).own[0].n, 'Our Services');
+});
+ok('an unfinished brief says what is missing', () => { assert.deepEqual(A.missing({business: 'A', town: 'B'}), ['the phone', 'the website']); assert.match(K.files({trade: 'plumber'})[0].data, /NOT READY: the brief still needs the business name, the town, the phone and the website/); assert.doesNotMatch(K.files({business: 'A', town: 'B', phone: '1', site: 'a.com'})[0].data, /NOT READY/); });
 ok('a search terms file from Google: titles and totals skipped, waste found, a lead is never called waste', () => {
   const f = 'Search terms report\n"December 1, 2026"\nSearch term,Match type,Clicks,Impr.,Currency code,Cost,Conversions\nplumber salary,Phrase,4,90,USD,41.20,0\n"drain cleaning, frederick",Exact,60,900,USD,"1,040.00",3\ncheap thing,Phrase,40,500,USD,390.00,0\nodd thing,Phrase,3,50,USD,30.00,0\nplumber jobs,Phrase,2,20,USD,20,1\nTotal: Search terms,,109,1560,USD,1521.20,4\n', r = A.readReport(f);
   assert.equal(r.kind, 'terms'); assert.equal(r.list.length, 5); assert.ok(Math.abs(r.sum.cost - 1521.2) < 1e-6); const w = A.waste(r, {trade: 'plumber'}, C.negatives({trade: 'plumber'}));

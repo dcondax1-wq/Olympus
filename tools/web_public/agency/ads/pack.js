@@ -1,5 +1,5 @@
 /* ADS SERVICE · everything a client gets, as files. Same list in the browser (zip) and in node (build.mjs). */
-import {clean, slug, month, usd} from './adscore.js?v=1';
+import {clean, slug, month, usd, missing, listed} from './adscore.js?v=1';
 import {trade, SOURCES} from './trades.js?v=1';
 import {searchAds, socialAds, editorCsv, planText, negatives} from './copy.js?v=1';
 import {landing, landingName} from './landing.js?v=1';
@@ -25,7 +25,7 @@ function startHere(i) {
 
 NOTHING IS LIVE. Every line in the Google file arrives paused, and nobody has been charged.
 
-Before anything goes live
+${missing(i).length ? `NOT READY: the brief still needs ${listed(missing(i))}. Fill it in and make the pack again, or the ads say "your town" and point to example.com.\n\n` : ''}Before anything goes live
 1. The client reads every ad and every page, and says each line is true.
 2. The client opens the ad account in their own name, with their own card. You are added as a manager.
 3. The pages go on the client's own website: ${i.site || 'put their address in the brief first, the file still says example.com'}

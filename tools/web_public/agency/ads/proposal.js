@@ -1,6 +1,6 @@
 /* ADS SERVICE · the page the client reads before they say yes: one sheet, prints on Letter, self-contained. The odds and the bad case are on it
    on purpose: a client who saw them does not quit in month one. No price is invented: an empty fee prints as "to agree". */
-import {clean, month, verdict, usd, esc} from './adscore.js?v=1';
+import {clean, month, verdict, customers, usd, esc} from './adscore.js?v=1';
 import {trade, SOURCES} from './trades.js?v=1';
 import {searchAds, socialAds} from './copy.js?v=1';
 import {poster} from './art.js?v=1';
@@ -8,7 +8,7 @@ import {poster} from './art.js?v=1';
 export function proposal(raw) {
   const i = clean(raw), t = trade(i.trade), x = month(i), v = verdict(x), ads = searchAds(i), soc = socialAds(i).slice(0, 3), biz = i.business || 'Your business', town = i.town || 'your town', n = Math.round(x.clicks), lead = Math.round(x.searchLeads), job = Math.round(x.searchLeads * i.money.close / 100), k = Math.max(1, Math.ceil(n / 200)), typed = ['job', 'margin', 'close'].every(q => raw && raw.money && raw.money[q]);
   let dots = ''; for (let d = 0; d < Math.round(n / k); d++) dots += `<i${d < job / k ? ' class="j"' : d < lead / k ? ' class="l"' : ''}></i>`;
-  const lj = x.luckJobs, jobs = x.jobs < 1 ? `a new customer about every ${Math.max(2, Math.round(1 / Math.max(.01, x.jobs)))} months` : `about ${Math.round(x.jobs)} new ${Math.round(x.jobs) === 1 ? 'customer' : 'customers'} a month`;
+  const lj = x.luckJobs, jobs = customers(x);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Ads plan for ${esc(biz)}</title>
 <style>
@@ -23,7 +23,7 @@ ul{list-style:none}li{padding:10px 0;border-top:1px solid var(--line)}.g{display
 </style></head><body><main>
 ${i.sample ? '<p class="s">Sample, not a real business</p>' : ''}
 <p class="q">Ads plan for ${esc(biz)}, ${esc(town)}</p>
-<h1>${esc(usd(i.money.budget))} a month in ads, ${jobs}.</h1>
+<h1>${esc(usd(i.money.budget))} a month in ads${jobs ? ', ' + jobs : ''}.</h1>
 <p class="lead">${esc(v.t)}${typed ? '' : ' This still uses example figures for job value, costs and closing. Your real ones replace them before we start.'}</p>
 ${n ? `<div class="d" role="img" aria-label="${n} clicks, ${lead} calls and forms, ${job} customers">${dots}</div><p class="q">An average month${k > 1 ? `, one dot is ${k} clicks` : ''}: ${n} people click, about ${lead} call or write, about ${job} ${job === 1 ? 'becomes a customer' : 'become customers'}.</p>` : ''}
 <div class="two"><section><h2>What you pay</h2><dl><div><dt>To ${x.sSocial && x.sSearch ? 'Google and Facebook' : x.sSocial ? 'Facebook' : 'Google'}, from your own card</dt><dd>${esc(usd(i.money.budget))} a month</dd></div><div><dt>To us, for running it</dt><dd>${i.money.fee ? esc(usd(i.money.fee)) + ' a month' : 'to agree'}</dd></div></dl></section>
