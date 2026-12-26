@@ -300,7 +300,7 @@ def make(text: str, ecl: str = "Q", version: int | None = None, mask: int | None
     """byte mode; ASCII only (a URL: percent-encode anything else first) so every phone camera reads it the same way"""
     if ecl not in LEVELS:
         raise ValueError(f"ecl must be one of L M Q H, not {ecl!r}")
-    if any(ord(c) > 126 or ord(c) < 32 for c in text):
+    if any(ord(c) > 126 or (ord(c) < 32 and c != "\n") for c in text):     # a line break: contact cards (vCard) need it
         raise ValueError("QR text must be plain printable ASCII (percent-encode the rest)")
     data = text.encode("ascii")
     versions = [version] if version else range(1, 41)
