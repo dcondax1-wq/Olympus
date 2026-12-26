@@ -86,3 +86,11 @@ Diagnostics only: no pick can come from these. 4 strategies x 4 starts + 8 strat
 ## Addendum D (17:20 ET, before running)
 ATLAS's settings were chosen on data up to 2026-10-16. If the :00 clock's lead over the shifted clocks is fitting, it should shrink on the unseen weeks after that
 (Oct 17-Dec 17). Reported from the runs of addendum A, nothing new is picked: book $ per month for :00, mean of :01-:04 and the 100 random 5m-speed charts, before / after Oct 17.
+
+## Addendum E (17:26 ET, before running)
+1. **LIT on the shifted clock (2026).** engine/lit.py unchanged (live settings), 1-minute entries as live. The whole clock is relabelled: minute :01 is called :00 and so on
+   for 1-4 minutes, so 5-minute candles, session boxes and hours all start k minutes later. 2021-12 to 2025-12 bars stay as they are (only history for the levels). Reported: trades,
+   $ per 1 micro and at LIT's own size rule, by half and after Oct 16 (LIT was picked on Jan-Jun, checked on Jul-Oct). :00 through the same code must equal the stored run.
+2. **ATLAS the same way** through the repo's own generators (tools/atlas_es.members, 5m exits): an independent check of addendum A by other code.
+3. **ATLAS at its measured fills** (engine/costs.py: 12 ticks in, 10 ticks out on stops and market exits, commission $1.90) instead of 1 tick: clock, main charts, shifted clocks.
+Diagnostics, no picks: 4 + 4 looks, total 236.
