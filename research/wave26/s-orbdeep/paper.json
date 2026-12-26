@@ -1,0 +1,20 @@
+{
+ "rule": "gap opening-range break, 1 micro, stop limited to $250, 8 ticks lost on entry and 1 on exit",
+ "start": "2026-12-28",
+ "sessions": 0,
+ "last_session": null,
+ "trades": 0,
+ "net_usd": 0.0,
+ "status": "RUNNING",
+ "net_at_looks": {},
+ "yes_marks": {
+  "250": 2350,
+  "500": 2981
+ },
+ "stop_marks": {
+  "60": -771,
+  "250": -613,
+  "500": 218
+ },
+ "rows": []
+}

@@ -1,0 +1,41 @@
+{
+ "lane": "s-orbdeep",
+ "done": true,
+ "summary": "The gap opening-range rule passes every check on how it is built (about $194 a month at 1 micro in 2021-25, $577 in 2026), but it is not proven: it was picked as the best of 300 and 60 days of paper cannot settle it.",
+ "items": [
+  {
+   "t": "Rule card, 26 other settings, shifted candles, slippage, risk caps, eval odds and $ back per $1 of fee",
+   "k": "result",
+   "p": "research/wave26/s-orbdeep/REPORT.md"
+  },
+  {
+   "t": "Moving the stop closer beats skipping big trades: +$6,721 against +$1,121 in 2026 at $250",
+   "k": "found",
+   "p": "research/wave26/s-orbdeep/results.json"
+  },
+  {
+   "t": "60 paper sessions can only stop the rule; a yes needs 250 to 500",
+   "k": "found",
+   "p": "research/wave26/s-orbdeep/marks.json"
+  },
+  {
+   "t": "Paper sheet that runs every night, no orders, marks fixed in advance",
+   "k": "new",
+   "p": "research/wave26/s-orbdeep/paper.py"
+  },
+  {
+   "t": "Tests for the numbers, look-ahead and the frozen sheet",
+   "k": "test",
+   "p": "tests/test_w26_s_orbdeep.py"
+  }
+ ],
+ "wire": [
+  "research/runner/JOBS.md, step 4, right after the s-ibext-fwd line: Then `python -X utf8 research/wave26/s-orbdeep/paper.py` (paper sheet of the gap opening-range rule with a $250 stop limit and slow fills -> PAPER.md + paper.json, about 2 s, no network, no orders; 'BROKEN' = the rule's code changed, leave it and say so).",
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 s-orbdeep (research/wave26/s-orbdeep/): gap opening-range rule, 1 micro: 26 of 26 settings and all candle shifts positive in 2021-25 and 2026; ES Apr-Dec 2025 -$153. Skipping trades over $250 REJECTED (2026 +$1,121 against +$6,721 with the stop moved closer). Rule itself: paper only, looks at 60 / 250 / 500 sessions."
+ ],
+ "left": [
+  "Owner yes/no: keep it on paper for up to two years (card text in REPORT.md)",
+  "The sheet runs by itself only once the JOBS.md line is in",
+  "No untouched NQ data before Oct 2021 to settle it sooner"
+ ]
+}
