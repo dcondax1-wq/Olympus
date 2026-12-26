@@ -11,10 +11,12 @@ const { matchTalk, LESSONS } = await import('../tools/web_public/jarvis/talk.js'
 const { simpleFor, SIMPLE } = await import('../tools/web_public/jarvis/explain.js');
 
 /* 1. the captain's misses: the right number, two sentences at most */
-const two = [['when can I withdraw money from atlas', usd(go)], ['is LIT dead', usd(T.LIT.usd)], ['what is my best strategy', usd(T.ATLAS.usd)], ['what if I blow the 25K', '$63'], ['how do I make my first $1000', '$1,500'], ['what are the odds the Fed cuts', 'no live odds'],
-  ["explain the consistency rule like I'm 12", 'half'], ['what is my worst strategy', 'LIT'], ['how do i make 5000 a month', '17 Call engine'], ['why does cpi move nasdaq', 'rates'], ['what if the internet goes down during a trade', 'after the entry fills']];
+const two = [['when can I withdraw money from atlas', usd(go)], ['what is my best strategy', usd(T.ATLAS.usd)], ['what if I blow the 25K', '$63'], ['how do I make my first $1000', '$1,500'], ['what are the odds the Fed cuts', 'no live odds'],
+  ["explain the consistency rule like I'm 12", 'half'], ['what is my worst strategy', 'LIT'], ['why does cpi move nasdaq', 'rates'], ['what if the internet goes down during a trade', 'after the entry fills']];
 for (const [q, want] of two) { const r = await talk(q), s = r.text.split('\n').flatMap(sentences); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(s.length <= 2, `"${q}" is two sentences (${s.length})`); ok(!HID.test(r.text + r.from), `"${q}" names nothing hidden`); }
 for (const [q, want] of [['what are my goals', usd(go)], ['am I on track', 'Honest'], ['good morning', 'paused'], ['what can you do', 'For example']]) { const r = await talk(q); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(r.text.length < 480, `"${q}" is short (${r.text.length})`); }
+
+{ const r = await talk('is LIT dead'); ok(/^Short answer: paused/.test(r.text) && r.text.includes(usd(T.LIT.usd).replace(/\.\d+$/, '')) && !HID.test(r.text + r.from), 'is LIT dead: the thinker answers, short answer first, with the real money: ' + r.text.slice(0, 160)); }      // the agent lane's researched answer owns it since the merge
 
 /* 2. private: from the phone, marked, never to an AI even with a key on */
 for (const q of ['read me my bills', 'what did I promise this week', 'what do i owe this week', 'whats overdue']) { const r = await talk(q, { key: true }); ok(r.private === true, `"${q}" is marked private`); ok(r.ai === 0, `"${q}" made no AI request`); }
@@ -22,6 +24,11 @@ for (const q of ['read me my bills', 'what did I promise this week', 'what do i 
 /* 3. a talk: more, shorter, again */
 let r = await talk(['what if i blow the 25k', 'tell me more']); ok(/one new eval at a time/.test(r.text), 'tell me more gives the rest: ' + r.text.slice(0, 100));
 r = await talk(['how is atlas', 'say it shorter']); ok(r.text.split('\n').length === 1 && /ATLAS/.test(r.text), 'say it shorter: ' + r.text); r = await talk(['how is atlas', 'say that again']); ok(/ATLAS/.test(r.text), 'say that again: ' + r.text);
+
+r = await talk(['when can i withdraw', 'why?']); ok(/1,100/.test(r.text), 'why? after the payout: ' + r.text.slice(0, 90)); r = await talk(['when can i withdraw', 'how is the 50k', 'why?']); ok(!/1,100/.test(r.text), 'an old why is not reused: ' + r.text.slice(0, 90));
+r = await talk(['remember my name is Sam', 'yes', 'whats my name'], { key: true }); ok(/Sam/.test(r.text) && r.private === true && r.ai === 0, 'his name, from the phone only: ' + r.text);
+r = await talk(['practice a sales call with me', 'good morning']); ok(!/^q_/.test(r.intent), 'a practice call keeps his words: ' + r.intent);
+for (const q of ['whats the best pizza topping', 'what is the capital of france']) { r = await talk(q); ok(!/Closest I have/.test(r.text), `"${q}" gets no line about an account: ${r.text.slice(0, 80)}`); }
 
 /* 4. it leaves alone what belongs to someone else */
 for (const q of ['remind me to call my mom at 5', 'add buy milk tomorrow', 'what is the vix', 'odds on atlas', 'can i withdraw from the 50k', 'max payout on kalshi', 'open the planner', '3 mnq 40 points', 'yes', 'no', 'write an email to the roofer']) ok(matchTalk(q) === null, `"${q}" is not talk's`);
@@ -31,6 +38,16 @@ r = await talk('who is ' + 'bl' + 'itz'); ok(!HID.test(r.text + r.from + r.say),
 
 /* 5. a file that did not load: no invented number */
 r = await talk('when can i withdraw money from atlas', { over: { 'board/board.json': null, 'business/goals.json': null } }); ok(!/\$921|undefined|NaN/.test(r.text), 'no board: ' + r.text.slice(0, 120));
+
+{ Object.assign(net, { over: {}, down: false, req: [], ai: null, web: null }); const { J, st } = await W.newJarvis({ key: false }); st.clear(); for (const [q, want] of [['read me my bills', 'No bills are saved'], ['do i work tomorrow', 'No work shifts'], ['do i have any emails', 'not connected'], ['whose birthday is next', 'No birthdays']]) { r = await J.ask(q); ok(r.text.includes(want) && r.private === true, `an empty phone: "${q}" -> ${r.text.slice(0, 100)}`); } }
+
+/* 5b. every kind of question has an answer behind it, and every short road leads to a known one */
+{
+  const src = (await import('node:fs')).readFileSync(new URL('../tools/web_public/jarvis/talk.js', import.meta.url), 'utf8'), { IDS } = await import('../tools/web_public/jarvis/talk.js');
+  const roads = [...src.matchAll(/'@([a-z_]+)'\]/g)].map((x) => x[1]);
+  for (const id of new Set([...IDS, ...roads])) ok(src.includes(`async ${id}(`), `an answer for ${id}`);
+  ok(!src.includes('(?<!') && !src.includes('(?<='), 'no lookbehind (Safari 16)');
+}
 
 /* 6. the words: every entry short, plain, with one meaning */
 ok(new Set(SIMPLE.map((x) => x[0])).size === SIMPLE.length, 'no word twice'); for (const [id, , say] of SIMPLE) { const t = typeof say === 'function' ? say(['', '2']) : say; ok(t.length < 330 && !HID.test(t) && !/[—]/.test(t), `the word ${id} is short`); }

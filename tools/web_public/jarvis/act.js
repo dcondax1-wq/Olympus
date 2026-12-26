@@ -174,10 +174,23 @@ const PRIV = [
 ];
 const NOTPRIV = /\b(?:t-?bills?|treasury (?:bills?|notes?)|(?:10|2|5|30)[- ]year notes?|tax bill|senate bill)\b/ig;
 export function looksPrivate(text) { const t = str(text, 900), x = t.replace(LEAD, '').replace(NOTPRIV, ' '); return !!t && (hasSecret(t) || PRIV.some((rx) => rx.test(x))); }
-const VERB = "(?:move|reschedule|push|bump|postpone|delay|add|put|schedule|remind me|set (?:a|an|my|today's)|delete|remove|cancel|finish|complete|mark|check off|cross off|note|journal|log|write|remember|forget|draft|text|email|plan my|block (?:off|out)|" + MORE_VERB + ')';
+const VERB = "(?:(?:text|email) (?:the |my )?\\w+ (?:to|that|saying|about)|move|reschedule|push|bump|postpone|delay|add|put|schedule|remind me|set (?:a|an|my|today's)|delete|remove|cancel|finish|complete|mark|check off|cross off|note|journal|log|write|remember|forget|draft|text|email|plan my|block (?:off|out)|" + MORE_VERB + ')';
 const FREE = /^(?:note|journal|log|remember|draft|write|text|email|message|tell|jot|make a note|take a note|add a note|add (?:a line )?to my)\b/i;
+/** one verb for several: "log $40 gas, $12 lunch and $8 parking", "timers for 5, 10 and 15 minutes", "a timer for 5 minutes and another for 10" */
+function many(t) {
+  let m; if (/^(?:gimme|gimmie) /i.test(t)) t = t.replace(/^\S+ /, 'give me ');
+  t = t.replace(/\$? ?(\d+(?:\.\d+)?) (?:plus|and|with) (?:an? )?(\d{1,2})(?:%| percent) tip\b/i, (_, a, p) => ` $${(Math.round(a * (100 + +p)) / 100).toFixed(2).replace(/\.00$/, '')}`);
+  /* the Planner repeats one weekday at a time: two weekdays are two events, one yes */
+  if ((m = /^(?:(?:add|schedule|put) )?(?:a |an |my )?(.{2,40}?) every ((?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?(?:\s*,\s*(?:and )?|\s+and\s+))+(?:mon|tues|wednes|thurs|fri|satur|sun)days?)( (?:at|from) .+)?$/i.exec(t)) && !/^remind\b/i.test(t)) t = m[2].match(/\w+days?/gi).map((d) => `add ${m[1]} every ${d.replace(/s$/i, '')}${m[3] || ''}`).join(', ');
+  if ((m = /^(?:i'?m |i am |i )?work(?:ing)? ((?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow) (?:from )?(\d{1,2}(?::\d\d)?(?: ?[ap]m)?) ?(?:to|-|until) ?(\d{1,2}(?::\d\d)?(?: ?[ap]m)?)$/i.exec(t))) t = `add shift ${m[1]} ${m[2]} to ${m[3]}`;
+  if ((m = /^(?:one more|another|new|also a) task ?[:,-]\s*(.+)$/i.exec(t))) t = 'add task ' + m[1];
+  if ((m = /^(?:my |the )?(.{2,30}?) bill is (\$? ?\d[\d.,]*) (?:and (?:it'?s )?)?(?:due )?((?:on|every) .+)$/i.exec(t))) t = `add bill ${m[1]} ${m[2]} ${m[3]}`;
+  if (/^(?:(?:i|we) )?(?:just )?(?:log|record|track|spent|paid|bought)\b/i.test(t) && /\$? ?\d.*(?:,|\band\b)\s*(?:and )?(?:\$ ?\d|\d[\d.]* (?:on|for|dollars|bucks)\b)/i.test(t)) return t.replace(/(?:\s*,\s*(?:and\s+)?|\s+and\s+)(?=\$ ?\d|\d[\d.]* (?:on|for|dollars|bucks)\b)/ig, ', log ');
+  if ((m = /^(?:set |start |make |i need )?(?:\w+ )?timers (?:for|of|at) ((?:\d+(?:\s*,\s*(?:and )?|\s+and\s+))+\d+) ?(seconds?|secs?|minutes?|mins?|hours?|hrs?)$/i.exec(t))) return m[1].match(/\d+/g).map((n) => `set a timer for ${n} ${m[2]}`).join(', ');
+  return /\btimer\b/i.test(t) ? t.replace(/(?:\s*,\s*|\s+)(?:and |then |and then )?(?:another|one more|a second)(?: one| timer)?(?: for)? (?=\d|a\b|an\b|half\b|ten\b|five\b|twenty\b|thirty\b)/ig, ', set a timer for ') : t;
+}
 export function splitSteps(text) {
-  let t = str(text, 900).replace(LEAD, ''); const out = [];
+  let t = many(str(text, 900).replace(LEAD, '')); const out = [];
   const sep = new RegExp(`(?:\\s*[,;.]\\s*(?:and then |and also |and |then |also )?|\\s+(?:and then|and also|and|then|also)\\s+)(?=${VERB}\\b)|\\s*;\\s*`, 'i');
   for (let g = 0; g < 12; g++) {
     const free = FREE.test(t) && !/^log (?:an? |my )?(?:\$? ?\d|win\b|expense|.{2,30} habit\b)/i.test(t), m = (free ? /(?:\s*[,;.]\s*|\s+)(?:and |then |and then )(?=remind me\b|add\b.{2,60}\bat \d|move\b|(?:set|start) (?:a|an)\b.{0,24}\btimer\b|log \$?\d)/i : sep).exec(t);
@@ -199,8 +212,22 @@ function askForm(t, how) {
   if ((m = /^(?:i|we) (can|could|should|may) (.+)$/i.exec(x))) return `${cap(m[1])} I ${m[2]}?`; if ((m = /^(.+?) (is|are|was|were|can|will|works) (.+)$/i.exec(x))) return /works/i.test(m[2]) ? `Does ${m[1]} work ${m[3]}?` : `${cap(m[2])} ${m[1]} ${m[3]}?`; if ((m = /^(.+?) works$/i.exec(x))) return `Does ${m[1]} work for you?`;
   return `${cap(x)}?`;
 }
-/** one step's words -> a draft { v, ... } | null. P + today: only to read the day words */
+/** what is never a plan of his: markets, news, the bots */
+const NOTPLAN = /\b(?:nq|mnq|es|cpi|ppi|nfp|fomc|fed|pce|gdp|jobs|news|market|session|open|close|closes|opens|opening|gap|sweep|high|low|price|vix|gamma|atlas|zlarior|lit|eval|bots?|trad\w+|pm|am|stop|target|entry|long|short|week|month|year|earnings|report|chart)\b/i;
+const ASKY = /^(?:what|when|where|who|why|how|is|are|was|were|am|do|does|did|can|could|should|would|will|has|have|had|if|it|its|it's|that|this|there|he|she|they|we|you|the|no|yes|not|never|and|or|but|because|maybe|show|tell|open|go|see|check|read|play|find|look|explain|compare|give|make|let|i|i'm|im|my|at|on|in)\b/i;
 export function readStep(seg0, P, today) {
+  const seg = str(seg0, 600).trim(), d = readStep1(seg, P, today); let m;
+  /* "don't forget the dentist monday at 2": with a time it is a reminder, not a fact */
+  if ((!d || d.v === 'remember') && (m = /^(?:don'?t|do not) (?:let me )?forget (?:to |about |the )?(.+)$/i.exec(seg))) { const w = readWhen(m[1], P, today); if (w.t && w.rest) return readStep1('remind me to ' + m[1], P, today) || d; }
+  if (d) return d;
+  if ((m = /^put (?:my |the |a |an )?(.{2,50}?) on ((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow)$/i.exec(seg))) return NOTPLAN.test(m[1]) ? null : readStep1(`add event ${m[1]} ${m[2]}`, P, today);
+  /* no verb at all: "dentist monday at 2", "gym every tuesday at 6pm", "work friday 9 to 5" (a day and a time, a few words, nothing about markets) */
+  if (seg.split(' ').length > 12 || ASKY.test(seg) || /\?/.test(seg0)) return null;
+  const w = readWhen(seg, P, today); if (!w.t || !(w.day || w.rec) || !w.rest || w.rest.split(' ').length > 5 || NOTPLAN.test(w.rest) || /\d/.test(w.rest) || new RegExp(`^${VERB}`, 'i').test(seg)) return null;
+  const x = readStep1('add ' + seg, P, today); return x && x.v === 'add' ? { ...x, soft: true } : null;
+}
+/** one step's words -> a draft { v, ... } | null. P + today: only to read the day words */
+function readStep1(seg0, P, today) {
   const seg = str(seg0, 600).replace(LEAD, '').replace(/[?]+$/, '').trim()      // "throw laundry on tomorrow's list" = add it, for that day
     .replace(/^(?:throw|toss|stick|slap|chuck|drop|pop|jot) (.{2,80}?) (?:on|in|onto|into|to) (?:my |the )?(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:'?s)? (?:to-?do )?(?:list|planner)$/i, 'add $1 to my list for $2')
     .replace(/^(?:throw|toss|stick|slap|chuck|drop|pop) (.{2,80}?) (?:on|in|onto|into|to) (?:my |the )?((?:to-?do )?list|planner)$/i, 'add $1 to my $2'), W = (x) => readWhen(x, P, today); let m;
@@ -232,6 +259,9 @@ export function readStep(seg0, P, today) {
   /* "write a thank you text to Sam for the ride", "draft a follow up email to a client", "write an invoice reminder" */
   if (is(/^(?:draft|write|compose|make|do)(?: me| up)*(?: (?:a|an|the))? (?:(?:quick|short|nice|polite|friendly) )?((?:thank(?:s| ?-?you)|follow[- ]?up|check[- ]?in|apology|sorry|birthday|(?:late |past due )?(?:invoice|payment)(?: reminder)?|(?:google )?review(?: request)?|price|pricing|quote|cancel(?:lation)?|reschedul\w+|running late|shift (?:cover|swap)|sick|day off|website|sales|pitch|cold)\b)(?: (text|message|email|e-mail|note|letter|reply))?(?: (?:to|for) (?!the\b|our\b)(.+?))?(?: (for|about|saying|on) (.+))?$/i) && (m[2] || m[3])) {
     const more1 = m[5] ? ' ' + m[4] + ' ' + unq(m[5]) : '', w = m[1].toLowerCase(); return { v: 'draft', kind: /mail|letter/i.test(m[2] || '') ? 'email' : 'text', to: unq(m[3] || ''), about: true, text: (/^(?:sales|pitch|cold)$/.test(w) ? 'a website' : /apology/.test(w) ? 'sorry' : w) + more1 };
+  }
+  if (is(/^(text|email|message) (?!me\b|us\b)((?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?) to (confirm|ask|say|check)\b ?(.*)$/i)) {
+    const kind = /email/i.test(m[1]) ? 'email' : 'text', vb = m[3].toLowerCase(), rest = unq(m[4]); return { v: 'draft', kind, to: unq(m[2]), about: false, text: vb === 'say' ? rest : vb === 'ask' && rest ? askForm(rest.replace(/^(?:if|whether|for) /i, ''), 'if') : vb === 'check' ? `Checking in${rest ? ' ' + rest : ''}. How does it look?` : `I would like to confirm ${rest || 'our time'}. Does it still work for you?` };
   }
   if (is(/^(text|email|message) (?!me\b|us\b)((?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?) (asking .+|about .+)$/i)) { const r = readStep(`write ${/email/i.test(m[1]) ? 'an email' : 'a text'} to ${m[2]} ${m[3]}`, P, today); if (r && r.v === 'draft') return r; }
   if (is(/^(text|email|message|tell) (?!me\b|us\b|you\b|about\b|messages?\b)([^\s@<>]+@[^\s@<>]+\.\w{2,}|(?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?|\+?[\d() -]{7,})(?:,? (?:that|saying|to say|and (?:say|tell (?:him|her|them)))|\s*[:,]| (about)|(?= (?:i|i'm|i'll|i've|i'd|we|we're|can|could|are|happy|see|let's|on|good|thanks|sorry|yes|no)\b))\s+(.+)$/i)) {
@@ -373,7 +403,7 @@ export function createActPack(opts) {
     const Z = obj(json(TIMER_KEY)); S.tm = { v: 1, timers: arr(Z.timers).filter((x) => isObj(x) && x.id && num(x.end) && num(x.dur)), watch: arr(Z.watch).filter((x) => isObj(x) && x.id).slice(0, 1) };
     S.locked = !!rd(PER_LOCK);
     const Q = S.locked ? null : json(PER_KEY); if (Q === undefined || (Q && !isObj(Q))) S.bad.per = true;
-    S.per = S.locked ? null : Q || { kind: 'olympus-personal', v: 1 }; if (S.per) for (const k of ['shifts', 'bills', 'dates', 'notes', 'spots']) S.per[k] = arr(S.per[k]);
+    S.per = S.locked ? null : (isObj(Q) && Q) || { kind: 'olympus-personal', v: 1 }; if (S.per) for (const k of ['shifts', 'bills', 'dates', 'notes', 'spots']) S.per[k] = arr(S.per[k]);
     return S;
   }
   const LISTS = [['task', (S) => S.tasks, 'planner'], ['event', (S) => S.st.events, 'planner'], ['pnote', (S) => S.st.notes, 'planner'], ['rem', (S) => S.asst.reminders, 'asst'], ['todo', (S) => S.asst.todos, 'asst'], ['fact', (S) => S.asst.facts, 'asst'],
@@ -489,7 +519,7 @@ export function createActPack(opts) {
         const hint = w.part ? (w.part === 'morning' ? 'am' : 'pm') : e.near ? (Math.abs(P.toMin(am) - P.toMin(e.near)) < Math.abs(P.toMin(pm) - P.toMin(e.near)) ? 'am' : 'pm') : EVE.test(title) ? 'pm' : MORN.test(title) ? 'am' : '';
         const band = t.h === 12 || t.h <= 4 ? 'pm' : t.h >= 9 ? 'am' : '', live = (k) => rec || (day || today) !== today || P.toMin(k) > S.min;
         const choose = (d) => { const tag = P.dayWordLc(d, today), late = S.min >= 1200 && d !== today && !w.day && !w.part && (t.h === 12 || t.h <= 4), b = late ? '' : hint || band; if (b) return b === 'am' ? am : pm;
-          throw new Ask(`${fmt(am)} or ${fmt(pm)}${rec ? '' : ' ' + tag}?`, 'when', [{ label: fmt(am), words: ['am', 'morning'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'am' } } }, { label: fmt(pm), words: ['pm', 'afternoon', 'evening', 'night'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'pm' } } }]); };
+          throw new Ask(`${title ? `"${cap(title).slice(0, 60)}": ` : ''}${fmt(am)} or ${fmt(pm)}${rec ? '' : ' ' + tag}?`, 'when', [{ label: fmt(am), words: ['am', 'morning'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'am' } } }, { label: fmt(pm), words: ['pm', 'afternoon', 'evening', 'night'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'pm' } } }]); };
         const A = live(am), B = live(pm);
         if (A && B) hm = choose(day || today);
         else if ((A || B) && !(hint && !w.day && live(hint === 'am' ? am : pm) === false)) hm = A ? am : pm;
@@ -920,9 +950,11 @@ export function createActPack(opts) {
   /* these answer or start at once, next to a change that waits for its "yes" */
   const atOnce = (d) => !!d.now || !!d.read || d.v === 'list' || d.v === 'week' || d.v === 'know' || (d.v === 'draft' && !!d.text);
   /** a timer or the stopwatch: nothing he keeps, so it starts at once, is read back like any save, and "undo" stops it again */
+  let batch = 0;                                                     // two timers in one sentence are one thing to undo
   async function instantly(d) {
     const S = await load();
-    try { const x = more.instant(S, d); await commit(x.ops); saveUndo(undoList().filter((y) => !y.undone).concat({ id: uid('u', nowMs()), t: nowMs(), say: x.ops.map((y) => y.say), c: x.ops.map((y) => ({ p: y.path, a: y.was ? JSON.stringify(y.was) : null, b: y.item ? JSON.stringify(y.item) : null })) })); ring(); return reply('timer', x.text, { say: x.say || x.text.split('\n')[0], visual: x.visual, from: 'This phone', saved: true, timer: x.timer }); }
+    try { const x = more.instant(S, d); await commit(x.ops); const L0 = undoList().filter((y) => !y.undone), z = L0[L0.length - 1], same = batch && z && z.id === batch; const add = { say: x.ops.map((y) => y.say), c: x.ops.map((y) => ({ p: y.path, a: y.was ? JSON.stringify(y.was) : null, b: y.item ? JSON.stringify(y.item) : null })) }, id = same ? z.id : uid('u', nowMs());
+      saveUndo(same ? L0.slice(0, -1).concat({ ...z, say: z.say.concat(add.say), c: z.c.concat(add.c) }) : L0.concat({ id, t: nowMs(), ...add })); if (batch === 1 || batch) batch = id; ring(); return reply('timer', x.text, { say: x.say || x.text.split('\n')[0], visual: x.visual, from: 'This phone', saved: true, timer: x.timer }); }
     catch (e) { if (e instanceof Ask) { question = { at: nowMs(), drafts: [d], i: 0, field: e.field, options: [], raw: '', text: e.message }; return reply('ask', e.message, { ask: { field: e.field, options: [] } }); } if (e instanceof Stop) return err('stop', e.message, { links: [] }); throw e; }
   }
   async function single(d, env) {
@@ -933,10 +965,16 @@ export function createActPack(opts) {
         try { const x = await more.read(await load(), d); return x ? reply('read_' + d.v, x.text, { ...x, from: x.from }) : null; } catch (e) { if (e instanceof Ask || e instanceof Stop) return err('stop', e.message); throw e; }
     }
   }
+  const SAYS = { draft: 'the message', plan: 'the day plan', know: 'what needs you', list: 'your list', week: 'your week', undo: 'the undo', redo: 'the redo', share: 'the copy' };
   async function doDrafts(list, raw, env) {
     if (list.some((d) => d.v === 'no')) return err('never', NOPE[list.find((d) => d.v === 'no').why] + (list.length > 1 ? ' Nothing was changed.' : ''));
-    if (list.length === 1 && alone1(list[0]) || (list.every(alone1) && !atOnce(list[0]))) return single(list[0], env);
-    const quick1 = []; for (const d of list.filter(atOnce)) { const x = await single(d, env); if (x) quick1.push(x); }
+    if (list.length === 1 && alone1(list[0])) return single(list[0], env);
+    if (list.every(alone1) && !atOnce(list[0])) {                    // "plan my day, set a timer and read my list": the first answers, what can run at once runs too, the rest is named
+      const r = await single(list[0], env), more1 = list.slice(1), left = more1.filter((d) => !atOnce(d)); if (!r) return r;
+      for (const d of more1.filter(atOnce)) { const x = await single(d, env); if (x) { r.text += '\n\n' + x.text; for (const k of ['apps', 'copy', 'draft', 'timer']) if (x[k] && !r[k]) r[k] = x[k]; r.private = true; } }
+      if (left.length) r.text += `\nAsk me for ${andList(left.map((d) => SAYS[d.v] || 'the rest'))} on its own after this.`; return r;
+    }
+    const quick1 = []; batch = 1; try { for (const d of list.filter(atOnce)) { const x = await single(d, env); if (x) quick1.push(x); } } finally { batch = 0; }
     const front = quick1.length ? { text: quick1.map((x) => x.text).join('\n\n'), say: quick1.map((x) => x.say).join(' '), ...Object.assign({}, ...quick1.map((x) => { const y = {}; for (const k of ['apps', 'copy', 'draft', 'visual', 'timer']) if (x[k]) y[k] = x[k]; return y; })) } : null;
     list = list.filter((d) => !atOnce(d)); const work0 = list.filter((d) => !alone1(d));
     if (front && !work0.length) { const l2 = list.map((d) => d.v); return { ...quick1[0], ...front, private: true, text: front.text + (l2.length ? '\nAsk me for the rest on its own.' : '') }; }
@@ -945,7 +983,7 @@ export function createActPack(opts) {
     const r = await propose(work, raw);
     /* "delete X and Y" read as two steps, but the second is not a thing of its own: it was part of the first one's words */
     if (r && r.missing && r.step > 0 && work[r.step].raw && work[r.step - 1].raw && /^(?:remind|add|remember|note)$/.test(work[r.step - 1].v)) { const P = await planner(), g = readStep(work[r.step - 1].raw + ' and ' + work[r.step].raw, P, P.dayOf(new Date(nowMs()))); if (g) { g.raw = work[r.step - 1].raw + ' and ' + work[r.step].raw; return doDrafts([...work.slice(0, r.step - 1), g, ...work.slice(r.step + 1), ...alone], raw, env); } }
-    if (r && alone.length) { const n = alone.map((d) => ({ draft: 'the message', plan: 'the day plan', know: 'what needs you', list: 'your list', week: 'your week', undo: 'the undo', redo: 'the redo', share: 'the copy' }[d.v])); r.text += `\nAsk me for ${andList(n)} on its own after this.`; }
+    if (r && alone.length) { const n = alone.map((d) => SAYS[d.v]); r.text += `\nAsk me for ${andList(n)} on its own after this.`; }
     return r;
   }
   /** an answer to the one open question -> the drafts with the hole filled, or null (it was something else) */
@@ -980,7 +1018,7 @@ export function createActPack(opts) {
   const OWN = new Set(['bill', 'event', 'reminder', 'tasks']);
   const ask = async (text, env) => hush(await ask1(text, env));
   async function ask1(text0, env) {
-    const text = saidAs(str(text0, 900)), t = plain(text); if (!text || (GOTO.test(text) && !question)) return null; live();
+    let text = saidAs(str(text0, 900)); const t = plain(text); if (!text || (GOTO.test(text) && !question)) return null; live();
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
       if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
       if (pending) return confirm(); if (lapsed) return late(); if (!question) return null;
@@ -994,6 +1032,9 @@ export function createActPack(opts) {
     if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv });
     const am = pending && pending.ops.length === 1 && pending.src && /^(?:no,? |actually,? |wait,? )*(?:make it|change it to|do|at|instead at)\s+(.+?)(?: instead)?$/i.exec(text);
     if (am) { const P = await planner(), w = readWhen(am[1], P, P.dayOf(new Date(nowMs()))), d = pending.src; if (w.any && !w.rest && d.w) { pending = null; const r = await propose([{ ...d, w: { ...d.w, ...(w.t ? { t: w.t, t2: w.t2, rel: 0, mid: false } : {}), ...(w.day ? { day: w.day } : {}), ...(w.rel ? { rel: w.rel } : {}), any: true } }], text); if (pending) pending.src = d; return r; } }
+    { const x = /^(pause|resume|stop|cancel|restart) (?:the )?(.{2,30})$/i.exec(text); if (x && readTimers().l.some((y) => y.label && plain(y.label) === plain(x[2]))) text += ' timer'; }   // "pause pizza"
+    if (/^how long has it been$|^(?:how long|what) (?:is|does) it (?:at|say)(?: now)?$/i.test(t) && arr(readTimers().z.watch).length) text = 'how long on the stopwatch';
+    text = more.onIt(text);                                          // "add Dune to it", "take Dune off": the list he just used
     const D = await drafts(text), asks = isQuestion(text);
     if (asks && !(D && !D.fail && D.list.every((d) => READS.has(d.v, d)))) { if (pending) pending.cut = true; return null; }
     if (!D || D.fail) { if (D && D.fail && VERBED.test(D.fail)) return err('stop', `I did not understand this part: "${D.fail}". Nothing was changed. Say it one step at a time.`); if (pending) pending.cut = true; return null; }

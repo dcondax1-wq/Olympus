@@ -27,9 +27,9 @@ function chart(x) {
   const idx = arr(s.i).length === n ? s.i : s.o.map((_, i) => i); s.i = idx;
   const en = slot(t.hm), exi = Math.max(en, slot(t.xhm || t.hm)); let sw = en; for (let i = en; i > Math.max(0, en - 30); i--) if (up ? P(s.l[i]) < P(s.l[sw]) : P(s.h[i]) > P(s.h[sw])) sw = i;
   let big = sw; for (let i = sw; i <= en; i++) if (Math.abs(s.c[i] - s.o[i]) > Math.abs(s.c[big] - s.o[big])) big = i;
-  const a = Math.max(0, sw - 22), b = Math.min(n - 1, Math.max(en + 10, Math.min(exi + 3, a + 62))), W = 402, H = 280, R = 74, top = 24, bot = 24;
+  const a = Math.max(0, sw - 22), b = Math.min(n - 1, Math.max(en + 10, Math.min(exi + 3, a + 130))), W = 402, H = 280, R = 74, top = 24, bot = 24;
   let lo = 0, hi = 1, w = 1;
-  const far = Math.max(...s.h.slice(a, b + 1).map(P)) - Math.min(...s.l.slice(a, b + 1).map(P)), mid = t.entry, showT = Math.abs(t.target - mid) <= far * 1.1;
+  const far = Math.max(...s.h.slice(a, b + 1).map(P)) - Math.min(...s.l.slice(a, b + 1).map(P)), mid = t.entry, showT = t.exit === 'TARGET' || Math.abs(t.target - mid) <= far * 1.1;
   const y = (v) => top + (hi - v) / (hi - lo || 1) * (H - top - bot), X = (i) => 20 + (i - a + 0.5) * w;
   const g = sv('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': `Candles of a real LIT ${up ? 'long' : 'short'} setup on ${A.dn(d)}, from the backtest` }), cs = sv('g', {}), ov = sv('g', {}); g.append(cs, ov);
   // each step fits the candles known by then: nothing about the future shows
@@ -52,11 +52,11 @@ function chart(x) {
   const say = h('p', { class: 'say', 'aria-live': 'polite' }), pips = h('span', { class: 'pips', 'aria-hidden': 'true' }, ST.map(() => h('i'))), back = h('button', { type: 'button', text: 'Back', on: () => go(k - 1) }), next = h('button', { type: 'button', text: 'Next', on: () => go(k + 1) }); let k = 0;
   function go(q) { k = Math.max(0, Math.min(ST.length - 1, q)); const z = ST[k]; ov.replaceChildren(); lab.length = 0; draw(z.to, k > 2); z.f(); say.textContent = z.say.replace(/\s+/g, ' ').trim(); [...pips.children].forEach((p, i) => p.classList.toggle('on', i <= k)); back.disabled = k === 0; next.disabled = k === ST.length - 1; }
   go({ inducement: 1, displacement: 2, cisd: 2, entry: 3, stop: 3, target: 4, breakeven: 4, check15: 4 }[x.id] || 0);
-  return h('figure', { class: 'co-fig' }, h('div', { class: 'cap' }, h('p', { class: 'when', text: `Real setup, ${A.dn(d)}. LIT backtest, 5-minute candles.` })), g, h('div', { class: 'cap' }, say, h('div', { class: 'co-steps' }, pips, back, next)));
+  return h('figure', { class: 'co-fig' }, h('div', { class: 'cap' }, h('p', { class: 'when', text: `Real setup, ${A.dn(d)}. LIT backtest, 5-min candles.` })), g, h('div', { class: 'cap' }, say, h('div', { class: 'co-steps' }, pips, back, next)));
 }
 function bars(v) {
-  const D = v.data || {}, it = v.kind === 'compare' ? arr(D.items).map((x) => [x.name, x.value]) : arr(D.items), max = Math.max(...it.map((x) => Math.abs(x[1])), 1), f = (n) => (v.unit === '$' ? (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US') : n.toLocaleString('en-US') + (v.unit === '%' ? '%' : ''));
-  return h('figure', { class: 'co-fig' }, h('div', { class: 'cap' }, h('p', { class: 'when', text: v.title }), h('div', { class: 'co-bars' }, it.map(([a, b]) => h('div', { class: b < 0 ? 'neg' : '' }, h('span', { text: a }), h('b', { text: f(b) }), h('i', { style: `--w:${Math.max(1, Math.abs(b) / max * 100)}%` })))), h('p', { class: 'co-note', text: v.from })));
+  const D = v.data || {}, it = v.kind === 'compare' ? arr(D.items).map((x) => [x.name, x.value, x.max]) : arr(D.items), max = v.unit === '%' ? 100 : Math.max(...it.map((x) => Math.abs(x[1])), 1), f = (n) => (v.unit === '$' ? (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US') : n.toLocaleString('en-US') + (v.unit === '%' ? '%' : ''));
+  return h('figure', { class: 'co-fig' }, h('div', { class: 'cap' }, h('p', { class: 'when', text: v.title }), h('div', { class: 'co-bars' }, it.map(([a, b, m]) => h('div', { class: b < 0 ? 'neg' : '' }, h('span', { text: a }), h('b', { text: f(b) }), h('i', { style: `--w:${Math.max(1, Math.min(100, Math.abs(b) / (m || max) * 100))}%` })))), h('p', { class: 'co-note', text: v.from })));
 }
 function lineOf(v) {
   const p = arr(v.data.points), ys = p.map((x) => x[1]), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), W = 402, H = 220, X = (i) => 20 + i / (p.length - 1) * (W - 40), y = (q) => 16 + (hi - q) / (hi - lo || 1) * (H - 48), g = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'low', role: 'img', 'aria-label': v.title });

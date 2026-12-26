@@ -1,10 +1,10 @@
 {
  "lane": "j-super",
  "done": false,
- "summary": "The supercomputer is now a command center: twelve live screens, a wall that runs all day on a TV, keys, and it can hear \"JARVIS\" across the room.",
+ "summary": "The supercomputer is now a command center: fifteen live screens, a wall that runs all day on a TV, keys, and it can hear \"JARVIS\" across the room.",
  "items": [
   {
-   "t": "Twelve live screens around JARVIS, each with its one number, what it means and what it cannot tell, all from the site's own files",
+   "t": "Fifteen live screens around JARVIS, each with its one number, what it means and what it cannot tell, all from the site's own files",
    "k": "new",
    "p": "renaissance/super.html"
   },
@@ -52,12 +52,73 @@
    "t": "\"Today: -\" on the accounts panel now says that no trades were reported",
    "k": "fix",
    "p": "renaissance/super.js"
+  },
+  {
+   "t": "Two to four screens side by side: \"show gamma and volatility\"",
+   "k": "new",
+   "p": "renaissance/super.html"
+  },
+  {
+   "t": "The wall in its own window for a second screen or TV; the desk drives it (\"put gamma on the wall\") and its answers show there too",
+   "k": "new",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "Pin a screen to the desk (button or \"pin the news\"): it stays whatever the hour",
+   "k": "new",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "JARVIS said \"No NQ price yet\" with the PC off although the daily bars are on the site: now he answers with the last close and its day",
+   "k": "fix",
+   "p": "renaissance/super.js"
+  },
+  {
+   "t": "Answers about the planner came back marked as not private: the wall now checks every line against the planner itself and leaves it out",
+   "k": "fix",
+   "p": "renaissance/super-data.js"
+  },
+  {
+   "t": "Light runs along the hall's floor only while the futures market is open",
+   "k": "new",
+   "p": "renaissance/super-gl.js"
+  },
+  {
+   "t": "Bots' last 4 weeks day by day as one screen: -$468.50 in the week of Dec 21, -$143 over the 4 weeks",
+   "k": "new",
+   "p": "renaissance/super.html"
+  },
+  {
+   "t": "The site's NQ daily file ends Dec 22 while order flow has Dec 23 and VXN Dec 24",
+   "k": "found",
+   "p": "nq/markets_daily.json"
+  },
+  {
+   "t": "\"Walk me through it\": JARVIS goes from screen to screen and says each one out loud; any key or tap stops him",
+   "k": "new",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "On a 4K screen the desk was tiny: it now grows with the screen",
+   "k": "fix",
+   "p": "renaissance/super-wall.css"
+  },
+  {
+   "t": "The wall was run through 600 screen changes: memory settles at 15 MB, no growth in page parts",
+   "k": "test",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "72 browser checks and 259 fast checks pass, on 402, 1280, 1440 and 1600 wide",
+   "k": "test",
+   "p": "tests/test_super_wall.cjs"
   }
  ],
  "wire": [
   "nothing needed: super.html loads the new files itself. If sw.js lists pages by hand: renaissance/super-wall.js, super-data.js, super-draw.js, super-ears.js, super-wall.css"
  ],
  "left": [
-  "Voice across the room was tested with a stand-in microphone, not a real one"
+  "Voice across the room was tested with a stand-in microphone, not a real one",
+  "For the captain: commit 587aa61e on night-1226-q-monday was made by this lane by mistake (both lanes had a push.sh in the shared scratch folder). It holds q-monday's own unfinished files from 17:44 under this lane's message; nothing was lost, history was not rewritten. Read that commit as q-monday's work in progress."
  ]
 }

@@ -6,6 +6,7 @@ const S = await import(path.join(R, 'super-data.js')), { DRAW, LIVE } = await im
 let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log('[FAIL]', t); } };
 const D = {}; for (const [k, f] of Object.entries(S.FILES)) D[k] = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 D.five = [{ name: 'A', balance: 100, toGo: 900, goal: 1000, goalWord: 'to pass', room: 300 }, { name: 'B', balance: 1, toGo: 400, goal: 1000, goalWord: 'to first payout', room: 700 }];
+D.my = { min: 1050, events: [{ title: 'Gym', start: '18:00', end: '19:00' }], tasks: [{ title: 'Call the bakery', done: false }, { title: 'Clean', done: true }] };
 const at = (s) => Date.parse(s), NOW = at('2026-12-26T17:30:00-05:00'), M = Object.fromEntries(S.SCREENS.map((s) => [s.id, s.model(D, NOW)]));
 
 /* the numbers */
@@ -17,6 +18,8 @@ ok(M.grade.big === `${D.grade.right} of ${D.grade.calls}` && M.gamma.big.include
 ok(M.research.big === `${D.research.counts.rejected} of ${D.research.counts.rejected + D.research.counts.kept}`, 'research counts');
 for (const s of S.SCREENS) { let e = null; try { e = s.model({}, NOW); } catch (x) { ok(false, s.id + ' breaks with no files: ' + x.message); } if (e && !['clock', 'systems'].includes(s.id)) ok(!e.ok && /needs/.test(e.line) && !/\d{3}/.test(e.big), s.id + ' says what it needs when the file is missing'); }
 for (const m of Object.values(M)) ok(!/\b(buy|sell now|go long|go short|arm |size up|live phrase)\b/i.test(m.line + m.mean), 'no trade advice: ' + m.line);
+
+ok(M.day.big === '1 to do' && /Next: Gym at 6:00 PM\. First task: Call the bakery/.test(M.day.line) && S.byId('day').private, 'my day: ' + M.day.line); const wk = D.weeks.weeks.slice().sort((x, y) => (x.key < y.key ? -1 : 1)).pop(); ok(M.weeks.big === S.usdc(wk.totals.usd, true), 'the week is the file\'s own total');
 
 /* the pictures: every one paints, big and small, half way and done, and never outside a sane place */
 const calls = { n: 0, bad: 0 }, grad = { addColorStop() {} }; globalThis.Path2D = class { constructor() {} moveTo() {} lineTo() {} };
@@ -34,14 +37,18 @@ ok(S.session(at('2026-07-06T10:00:00-04:00')).part === 'New York', 'summer time'
 /* the wall's day */
 const P = (t) => S.programme(at(t), off).id;
 ok(P('2026-12-28T08:00:00-05:00') === 'morning' && P('2026-12-28T11:00:00-05:00') === 'day' && P('2026-12-28T18:00:00-05:00') === 'evening' && P('2026-12-28T23:30:00-05:00') === 'night' && P('2026-12-26T12:00:00-05:00') === 'weekend', 'the hour picks the screens');
-for (const t of ['2026-12-28T08:00:00-05:00', '2026-12-28T11:00:00-05:00', '2026-12-28T18:00:00-05:00', '2026-12-26T12:00:00-05:00']) ok(S.programme(at(t), off).list.every((id) => S.byId(id)), 'only screens that exist');
+for (const t of ['2026-12-28T08:00:00-05:00', '2026-12-28T11:00:00-05:00', '2026-12-28T18:00:00-05:00', '2026-12-26T12:00:00-05:00']) ok(S.programme(at(t), off).list.every((id) => S.byId(id) && !S.byId(id).private), 'only screens that exist, never a private one');
 
 /* what he can say */
-const says = { 'show me gamma': ['open', 'gamma'], 'JARVIS, show my accounts': ['open', 'accounts'], 'hey jarvis open the market clock please': ['open', 'clock'], 'Show me the price levels': null, 'show me the key levels': ['open', 'levels'], 'put up the news': ['open', 'news'], 'show me order flow': ['open', 'flow'], 'wall mode': ['wall'], 'stop the wall': ['wall'], next: ['step'], 'next screen': ['step'], 'go back': ['close'], 'close it': ['close'], 'show everything': ['all'], 'Show me everything': ['all'], 'hold this screen': ['hold'], 'stop listening': ['ears'],
-  'how are my accounts': null, 'what is gamma': null, 'close my account': null, 'show me my tasks for tomorrow': null, 'what news is coming up': null, 'next payout': null, 'show me how close ATLAS is to payout': null, 'buy nq': null, 'open a trade': null };
+const says = { 'show me gamma': ['open', 'gamma'], 'JARVIS, show my accounts': ['open', 'accounts'], 'hey jarvis open the market clock please': ['open', 'clock'], 'Show me the price levels': null, 'show me the key levels': ['open', 'levels'], 'put up the news': ['open', 'news'], 'show me order flow': ['open', 'flow'], 'wall mode': ['wall'], 'stop the wall': ['wall'], next: ['step'], 'put gamma on the wall': ['cast'], 'show my accounts on the TV': ['cast'], 'on the wall next screen': ['cast'], 'open the wall on the other screen': ['wall2'], 'show me my day': ['open', 'day'], 'show the agency': ['open', 'agency'], 'show me gamma and volatility': ['some'], 'compare order flow with rates': ['some'], 'pin the news': ['pin', 'news'], 'walk me through it': ['tour'], 'take me through the screens': ['tour'], 'unpin gamma': ['pin', 'gamma'], 'next screen': ['step'], 'go back': ['close'], 'close it': ['close'], 'show everything': ['all'], 'Show me everything': ['all'], 'hold this screen': ['hold'], 'stop listening': ['ears'],
+  'how are my accounts': null, 'what is gamma': null, 'close my account': null, 'show me my tasks for tomorrow': null, 'what news is coming up': null, 'next payout': null, 'show me how close ATLAS is to payout': null, 'buy nq': null, 'walk me through the ATLAS rules': null, 'compare ATLAS and LIT': null, 'remove the milk from my list': null, 'keep going with the test': null, 'what is on the wall': null, 'open a trade': null };
 for (const [q, w] of Object.entries(says)) { const c = S.command(q); ok(w ? c && c.do === w[0] && (!w[1] || c.id === w[1]) : !c, `"${q}" -> ${JSON.stringify(c)}`); }
 ok(S.screenFor('How close is ATLAS to payout?') === 'accounts' && S.screenFor('is the vix high') === 'move' && S.screenFor('tell me a joke') === null, 'the screen that goes with an answer');
 for (const s of S.SCREENS) ok(S.command('show me ' + s.words[0].replace(/\?|\(.*\)/g, '').trim()), s.id + ' opens by name');
+
+/* what may go on a wall, and what a screen knows when the brain does not */
+ok(S.forWall({ text: 'Nothing for the bots today.\nPlanner: Call the bakery.' }, D.my) === 'Nothing for the bots today.' && S.forWall({ text: 'Today: Call the bakery, then rest.' }, D.my) === null && S.forWall({ text: 'x', private: true }) === null && S.forWall({ text: 'ATLAS needs $921.' }, D.my) === 'ATLAS needs $921.', 'planner lines stay off the wall');
+const rs = S.rescue('What did NQ do lately?', 'No NQ price yet: the PC has not reported.', D, NOW); ok(rs && rs.id === 'nq' && rs.text.startsWith(M.nq.line), 'the daily bars answer when the PC is silent'); ok(!S.rescue('How are my accounts?', '5 accounts: 1 funded', D, NOW), 'a real answer is left alone');
 
 /* ears */
 const { createEars } = await import(path.join(R, 'super-ears.js')); let T = 0, talking = false; const got = [], st = [], stops = [], recs = [];

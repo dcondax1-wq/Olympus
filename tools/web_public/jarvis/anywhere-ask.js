@@ -219,7 +219,7 @@ export async function start(any, ui, cfg) {
   /* the number he tapped: answered from its own card, on the phone */
   async function onIt(kind) {
     const { x, e } = focus, from = 'this page', pre = `${e.title || 'This number'}: ${x.value}.`;
-    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so the page worked it out itself.`, links: [], private: true }; }
+    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
     if (kind === 'moves') return { text: e.moves ? `${pre} ${e.moves}` : `${pre} I have no plain rule for what moves this one.`, links: [], from, private: true };
     if (kind === 'good') return { text: e.j ? `${e.j.t} ${pre} ${e.more.join(' ')}`.trim() : `Neither by itself. ${pre} ${e.what}`, links: [], from, private: true };
     return { text: [pre, e.j ? e.j.t : '', e.what].concat(e.more).filter(Boolean).join(' '), links: [], from, private: true };
@@ -227,7 +227,7 @@ export async function start(any, ui, cfg) {
   async function onScreen() {
     const E = await eyes(), P = page(); if (onPhone || !E) return { text: onPhone ? 'I do not read this page. Tap a number and I explain that one, here on the phone.' : 'I cannot read the page right now. Try again in a moment.', links: [], private: onPhone };
     const s = E.screen(document, 6), at = s.heads.filter((h) => h !== P.name).slice(0, 3);
-    return { text: `You are on ${P.name}${at.length ? ', at ' + at.join(', ') : ''}.${s.shows.length ? '\n\nThe biggest numbers in view:\n' + listed(s.shows) : ' No numbers are in view.'}`, links: [], from: 'what is on the screen', private: true };
+    return { text: `You are on ${P.name}${at.length ? ', at ' + at.join(', ') : ''}.${s.shows.length ? '\n\nThe biggest numbers in view:\n' + s.shows.map((x) => { const l = x.label.indexOf(P.name + ': ') ? x.label : x.label.slice(P.name.length + 2); return /^[a-z]+$/.test(l) ? `${x.value} ${l}` : `${l.replace(/: /g, ', ')}: ${x.value}`; }).join('\n') : ' No numbers are in view.'}`, links: [], from: 'what is on the screen', private: true };
   }
   async function about(kind) {
     if (kind === 'screen') return onScreen();
@@ -266,6 +266,9 @@ export async function start(any, ui, cfg) {
     list.slice(0, 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q)); ui.chips.appendChild(b); });
   }
   function point() { any.close(); any.point(); }
+  async function meaning(q) { const m = /^What does “(.+)” mean\?$/.exec(q), T = m && await import('./anywhere-terms.js?v=1').catch(() => null), w = T && T.word(m[1]); return w ? { text: `${w.name}: ${w.what}${w.moves ? ' What moves it: ' + w.moves : ''}`, links: [], from: 'JARVIS word list' } : null; }
+  /* words he marked on the page before he tapped the button: a word or a short name, never a number and never on his own pages */
+  const picked = () => { if (page().p) return ''; let t = one(any.sel, 60); t = t.replace(/^[\s"'(,.:;]+|[\s"'),.:;?!]+$/g, ''); return /[a-z]{2}/i.test(t) && !/[\d$@]/.test(t) && t.length <= 40 && t.split(' ').length <= 5 ? t : ''; };
   const own = () => { const P = page(); return onPhone ? [P.q, P.q2, EXPLAIN].filter(Boolean) : [P.q || 'What needs me today?', P.good && P.good !== P.q ? GOOD : CHANGED, EXPLAIN]; };
   /* the first short sentence stands large, the rest under it; the text itself is the same */
   function words(t) {
@@ -290,7 +293,7 @@ export async function start(any, ui, cfg) {
       const here = !kind && !it && !onPhone && /\b(here|on (this|the|my) (page|screen))\b/i.test(q) ? await eyes() : null, hits = here ? named(q, here.numbers(document, { all: 1, max: 400 }).filter((x) => x.full && !x.prose).map((x) => ({ label: x.full, value: x.value }))) : [];
       const opt = { voice: !!spoken }; if (!P.p) opt.page = { id: P.id, title: P.name, name: P.name, room: P.room, about: P.w || P.d, shows: kind ? [] : readPage(document, 6), data: true };
       if (opt.page && focus) opt.page.focus = { label: focus.e.title, value: focus.x.value };
-      r = it ? await onIt(it) : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await engine(q, opt);
+      r = it ? await onIt(it) : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await meaning(q) || await engine(q, opt);
     } catch (_) { r = null; }
     if (my !== seq) return;
     const ok = !!(r && r.text);
@@ -354,7 +357,11 @@ export async function start(any, ui, cfg) {
       show({ q: `${e.title || 'This number'}: ${x.value}`, a: e.j ? e.j.t : e.what, private: true });
       chips(['What does it mean?', e.moves ? 'What moves it?' : 'Is it good or bad?', 'Where does it come from?']); if (stage()) stage().show(null); face('answer'); timer = setTimeout(() => face('idle'), 2600);
     },
-    opened() { ui.page.textContent = page().name; const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
+    opened() {
+      const w = picked(); if (w) chips([`What does “${w}” mean?`].concat(own()));
+      ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
+      if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }
+      const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
     closed() { focus = null; hush(); if (rec) { rec.onend = null; stop(); } },
   };
 }
