@@ -65,3 +65,11 @@ Halves: 1971-1998 and 1999-2026. "After publication" = from 1 January of the yea
   therefore added from 2005-01-01 only; a later day that differs by more than 0.5% uses the price return.
 - Every rule is scored from 1972-06-01, so each has its look-back (15 months). First half = 1972-06 to 1998-12.
 - The shift test uses the whole span 1972-2026; "after publication" is a separate bar without its own p-value.
+
+## Addendum B (AFTER the first run: 0 of 18 pass; these questions came out of the results, so they can explain but never rescue a rule)
+1. Before against after publication: each rule's yearly gap to holding.
+2. Double size above the 200-day (L1) against simply holding the same average size all the time (constant leverage).
+3. Calmer rules (T1-T5, V1) against simply holding less stock with the rest in T-bills, sized to the same worst drop.
+4. The seven big drops since 1972: what each trend rule lost in each.
+5. How many years of data would prove a real edge of the size seen (power).
+6. Holding itself: share of all 1, 3, 5, 10, 15, 20-year stretches that lost money; what past drops mean in $ for 1 MNQ at today's level.

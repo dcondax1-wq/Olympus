@@ -126,7 +126,7 @@ if __name__ == "__main__":
             x["dec"] = {n: block(w, d, a + ("-06-01" if a == "1972" else "-01-01"), b + "-12-31") for n, a, b in DEC}
             x["cost25"] = block(w, d, START, cost=.0025); x["same_close"] = None if rule in CAL else block(weights(rule, 0, d, 0), d, START)
             x["div2"] = block(w, div, START)
-            x["after_tax_x"] = None if rule == "V1" else round(after_tax(w[k], r, rf, ix), 1)
+            x["after_tax_x"] = None if rule in ("V1", "L1") else round(after_tax(w[k], r, rf, ix), 1)
         out["rules"].setdefault(rule, []).append(x)
     H = out["hold"]; V = {}
     for rule, xs in out["rules"].items():
