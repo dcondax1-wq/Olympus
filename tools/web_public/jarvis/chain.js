@@ -527,10 +527,10 @@ export function createJarvis(opts) {
   let Mean = null, meanP = Promise.resolve(null), Phone = null;
   async function makeMeaning(m) {
     const R = reachP(); if (!R || !R.C) return null; const book = m.book.createBook(R.C), mo = isObj(o.meaningOpts) ? o.meaningOpts : {};
-    Mean = m.meaning.createMeaning({ book, now: () => Date.now(), ...mo });
+    Mean = m.meaning.createMeaning({ book, now: () => Date.now(), lazy: typeof document !== 'undefined' ? 3000 : 0, asks: () => R.C.get('jarvis/meaning-ask.json'), ...mo });
     if (m.phone && !mo.embed) {                                   // the topics' own vectors come with the site; the model from its files, once, after his first question
-      if (!mo.vecs) m.phone.loadVecs(R.C.get).then((v) => v.forEach((x, k) => Mean.vec.set(k, x))).catch(() => {});
-      if (typeof Worker !== 'undefined' && typeof document !== 'undefined') { Phone = m.phone.phoneModel({ storage: o.storage, onReady: (f) => { Mean.setEmbed(f); } }); setTimeout(() => Phone.start('open'), 2500); }
+      let got = false; const vecs = () => { if (got) return; got = true; m.phone.loadVecs(R.C.get).then((v) => v.forEach((x, k) => Mean.vec.set(k, x))).catch(() => {}); };
+      if (typeof Worker !== 'undefined' && typeof document !== 'undefined') { Phone = m.phone.phoneModel({ storage: o.storage, onState: (x) => { if (x === 'loading') vecs(); }, onReady: (f) => { Mean.setEmbed(f); } }); setTimeout(() => Phone.start('open'), 2500); }
     }
     J.meaning = Mean; return Mean;
   }

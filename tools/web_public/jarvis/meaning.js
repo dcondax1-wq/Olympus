@@ -15,7 +15,7 @@
 import { slotsOf, kindOf, plain, createIndex } from './know.js?v=1';
 
 const arr = (x) => (Array.isArray(x) ? x : []), str = (x) => String(x == null ? '' : x);
-export const LIMITS = { sure: 0.62, gap: 0.035, near: 0.44, wordsSure: 0.72, wordsGap: 0.1, wordsNear: 0.42 };
+export const LIMITS = { askWords: 0.9, sure: 0.62, gap: 0.035, near: 0.44, wordsSure: 0.72, wordsGap: 0.1, wordsNear: 0.42 };
 
 /* ------------------------------------------------------------------ days, weeks, months he names (New York) */
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -79,19 +79,20 @@ const monthIn = (x) => { const m = / (january|february|march|april|june|july|aug
 const shapes = new Map();                                          // topic text -> its slots and masked words, kept for the visit
 export function createMeaning(o) {
   const now = () => (typeof o.now === 'function' ? +o.now() : Date.now());
-  let L = [], X = null, at = 0, busy = null, embed = typeof o.embed === 'function' ? o.embed : null, model = embed ? 'on' : 'off', warming = null, W = null;
+  let ASK = null, L = [], X = null, at = 0, busy = null, embed = typeof o.embed === 'function' ? o.embed : null, model = embed ? 'on' : 'off', warming = null, W = null;
   const vec = new Map();                                             // masked topic text -> its vector
   if (o.vecs) for (const [k, v] of o.vecs) vec.set(k, v);
   const shapeOf = (t) => { let s = shapes.get(t); if (!s) { s = shape(t); shapes.set(t, s); } return s; };
   async function read() {
     if (L.length && Date.now() - at < 60e3) return L; if (busy) return busy;
     busy = (async () => {
+      if (o.asks && !ASK) { try { const j = await within(o.asks(), 4000); ASK = (j && j.ask) || {}; } catch (_) { ASK = {}; } }      // the everyday ways to ask for a topic (meaning-ask.json)
       let l = null; try { l = await o.book.lines(now()); } catch (_) { l = null; } if (!Array.isArray(l) || !l.length) { busy = null; return L; }
       const out = [], groups = new Map();
       for (const x of l) {
         if (!x || !x.topic || !x.say) continue; const texts = [x.topic].concat(arr(x.also)).filter(Boolean).slice(0, 6).map((t) => shapeOf(str(t))), S = texts[0].S;
         const acct = x.acct ? [].concat(x.acct) : S.a.length ? S.a : S.any25 ? (/rapid/i.test(x.topic) ? ['rapid1', 'rapid2'] : ['atlas', 'fresh25']) : [], key = texts.map((t) => t.text).join('|'); let g = groups.get(key);
-        if (!g) { g = { i: groups.size, id: 'g' + groups.size, kind: 'text', phr: texts.map((t) => t.text), sides: sidesOf(x.topic), texts }; groups.set(key, g); }
+        if (!g) { const more = arr(ASK && ASK[texts[0].text]).map((t) => shapeOf(str(t))); const own = texts.length; if (more.length) texts.push(...more); g = { own, i: groups.size, id: 'g' + groups.size, kind: 'text', phr: texts.map((t) => t.text), sides: sidesOf(x.topic), texts }; groups.set(key, g); }
         out.push({ line: x, g, acct, co: S.co, ev: S.ev, y: S.y, r50: S.r50, sides: x.pol ? { [x.pol]: 1 } : g.sides, core: S.core, monthIn: monthIn(x) });
       }
       const G = [...groups.values()]; X = createIndex(G); G.forEach((g) => { g.w = g.phr.map((p) => X.words(p)); });
@@ -112,7 +113,7 @@ export function createMeaning(o) {
     const t = now(), per = periodOf(q.replace(/\b(1st|2nd) (?=(one|rapid|r2|25|eval|account|atlas|zlar|small))/gi, ''), t), Q = shape(q, X.fix, per), S = Q.S, sides = sidesOf(q), kind = kindOf(q), qw = X.words(Q.text), today = ymd(t);
     let qv = null; if (embed) { if (filling && op && op.wait) await filling; qv = await within(embed([Q.text]), 1500); qv = qv && qv[0]; }
     const tot = [...qw].reduce((a, k) => a + X.idf(k), 0) || 1, gs = l.groups.map((g) => {
-      let c = 0, lex = 0; g.phr.forEach((p, i) => { const v = qv && vec.get(p); if (v) { const d = dot(qv, v); if (d > c) c = d; } let hit = 0, all = 0; g.w[i].forEach((k) => { all += X.idf(k); if (qw.has(k)) hit += X.idf(k); }); const f = 2 * hit / (tot + all || 1); if (f > lex) lex = f; });
+      let c = 0, lex = 0; g.phr.forEach((p, i) => { const v = qv && vec.get(p); if (v) { const d = dot(qv, v); if (d > c) c = d; } let hit = 0, all = 0; g.w[i].forEach((k) => { all += X.idf(k); if (qw.has(k)) hit += X.idf(k); }); const f = 2 * hit / (tot + all || 1) * (i < g.own ? 1 : qv ? 0 : LIMITS.askWords); if (f > lex) lex = f; });
       return { c, lex };
     });
     const seen = !!qv && gs.some((x) => x.c > 0), rows = [];
@@ -134,7 +135,7 @@ export function createMeaning(o) {
       if (kind === 'date' && !PAST.test(Q.plain) && /\bsince (Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(x.line.say)) s -= 0.14;      // "when does it come back" is not "since when"
       if (x.isDef && x.g.w.every((w) => [...qw].some((k) => !w.has(k) && X.known(k) && !/^(what|mean|explain)$/.test(k)))) s -= 0.2;      // "trailing drawdown" is not "drawdown"
       if (/^(Decision "|If you do not answer)/.test(x.line.say) && !DECIDE.test(Q.plain)) s -= 0.15;
-      rows.push({ line: x.line, g: x.g.i, score: s, c: g.c, lex: g.lex, dated: !!(d || w || m) });
+      rows.push({ line: x.line, g: x.g.i, far: (S.a.length > 0 && !x.acct.length) || (per.any && !(d || w || m || x.monthIn)), score: s, c: g.c, lex: g.lex, dated: !!(d || w || m) });
     }
     if (per.any && !per.month && rows.some((r) => r.dated)) rows.forEach((r) => { if (!r.dated) r.score -= 0.12; });      // he names a day that is on file: the lines of that day first
     rows.sort((a, b) => b.score - a.score); const odd = / (my|our) /.test(Q.plain) && Q.text.split(' ').some((w) => w.length > 3 && X.words(w).size > 0 && [...X.words(w)].every((k) => !X.known(k)));      // "my locker code": a thing of his that no line speaks of
@@ -144,7 +145,7 @@ export function createMeaning(o) {
   const sameSay = (a, b) => { const f = figures(a.say), g = figures(b.say); return f.length > 0 && g.length > 0 && (f.every((x) => g.includes(x)) || g.every((x) => f.includes(x))); };
   async function find(q, op) {
     const r = await score(str(q).slice(0, 400), op), n = (op && op.n) || 5, k = LIMITS, m = r.by === 'meaning', top = r.rows[0], out = r.rows.slice(0, n).map((x) => ({ line: x.line, score: +x.score.toFixed(4), sure: false, c: x.c, lex: x.lex })); if (!top) return Object.assign(out, { by: r.by });
-    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = !r.bare && top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = !(r.odd && !(top.c > 0.6)) && top.score >= (m ? k.near : k.wordsNear);
+    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = !r.bare && top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = !(r.odd && !(top.c > 0.6)) && top.score >= (m ? k.near : k.wordsNear) + (top.far ? 0.12 : 0);      // he named an account or a day and the line has neither: it has to be nearer
     return Object.assign(out, { by: r.by, S: r.S, sides: r.sides, kind: r.kind, per: r.per });
   }
   async function pack(q, maxTokens, op) {
@@ -180,7 +181,7 @@ export function createMeaning(o) {
     const f = figures(top.say), g = figures(text), holds = f.length > 0 && f.filter((x) => g.includes(x)).length >= Math.min(f.length, 1) && (g.includes(f[0]) || f.every((x) => g.includes(x)));
     if (holds || !embed) return { holds, rule: null, line: null }; const cut = (t) => shape(str(t).replace(/([a-z)%\d]\.) /g, '$1\n').split('\n')[0].slice(0, 220)).text, v = await within(embed([shape(q, X.fix, periodOf(q, now())).text, cut(text), cut(top.say)]), 2500); return v ? { holds, rule: dot(v[0], v[1]), line: dot(v[0], v[2]) } : { holds, rule: null, line: null };
   }
-  return { answer, judge, ready: read().then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+  return { answer, judge, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
     setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
 }
 export default createMeaning;

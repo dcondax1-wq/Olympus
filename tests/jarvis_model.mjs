@@ -14,6 +14,7 @@ const src = fs.readFileSync(path.join(JV, 'meaning-worker.js'), 'utf8'), HF = /c
 export const FILES = [...src.matchAll(/\{ k: '(\w+)', url: (HF \+ )?'([^']+)', sha: '(\w+)', size: (\d+) \}/g)].map((m) => ({ k: m[1], url: (m[2] ? HF : '') + m[3], sha: m[4], size: +m[5] }));
 const ok = (f) => { try { const b = fs.readFileSync(path.join(DIR, f.k)); return b.length === f.size && crypto.createHash('sha256').update(b).digest('hex') === f.sha ? b : null; } catch (_) { return null; } };
 export function fetchModel() { fs.mkdirSync(DIR, { recursive: true }); for (const f of FILES) if (!ok(f)) { execFileSync('curl', ['-sfL', '--retry', '4', '--retry-all-errors', f.url, '-o', path.join(DIR, f.k)]); if (!ok(f)) throw new Error(`${f.k}: not the file we know`); } return DIR; }
+export const DIR_FILES = () => FILES.map((f) => ({ ...f, path: path.join(DIR, f.k) }));
 let P = null;
 /** -> { embed(texts), known } | null ; vectors already made are kept beside the files */
 export function modelHere() {

@@ -1,0 +1,3034 @@
+{
+"v": 1,
+"about": "Everyday ways to ask for a topic of jarvis/book.js (the topic with every account, company and day taken out -> the wordings). After a change: node tools/build_meaning.mjs",
+"ask": {
+"all big releases coming up": [
+"whats on the econ calendar ahead",
+"list the major news events coming"
+],
+"all levels above the price": [
+"what resistance is overhead right now",
+"list the levels sitting above current price"
+],
+"all levels below the price": [
+"what support is underneath right now",
+"list the levels sitting below current price"
+],
+"all the fed dates ahead": [
+"list every upcoming fomc date",
+"whats the full fed meeting schedule going forward"
+],
+"all website offers and prices": [
+"send me the whole price menu",
+"every package we sell and what it costs"
+],
+"are company insiders buying": [
+"are execs buying their own stock",
+"any insider purchases going on"
+],
+"are dark pools buying more or less than usual": [
+"is off exchange buying heavier than normal",
+"are the hidden pools loading up more than usual"
+],
+"are the accounts together up or down since they started": [
+"combined profit or loss across everything so far",
+"am i net green overall on all accounts"
+],
+"can the account the account trade through big news": [
+"is the account allowed to hold thru major releases",
+"can the account be in a trade during news"
+],
+"can the account trade through big news": [
+"can the account hold trades during huge releases",
+"is news trading ok on the account"
+],
+"cold call rule number five": [
+"whats dialing rule #5",
+"fifth law of cold calling for us"
+],
+"cold call rule number four": [
+"fourth rule of cold calling",
+"rule 4 for outreach legally"
+],
+"cold call rule number one": [
+"first rule of cold calling",
+"rule 1 for phoning businesses legally"
+],
+"cold call rule number three": [
+"whats rule 3 for cold calling",
+"third dos and donts on outreach calls"
+],
+"cold call rule number two": [
+"whats dialing rule #2",
+"second law of cold calling for us"
+],
+"core cpi inflation without food and energy": [
+"inflation ex food and energy latest",
+"whats core cpi running at"
+],
+"did nq close up or down in the last session": [
+"how did nasdaq finish last session",
+"nq green or red last close"
+],
+"did the company profit grow": [
+"did the company earn more than a year ago",
+"eps growth for the company last quarter"
+],
+"do order flow patterns predict anything": [
+"does footprint reading beat a coin flip overall",
+"is any tape signal actually predictive"
+],
+"does 12 1 month yield momentum work for picking stocks": [
+"is 12 1 momentum any good for stocks",
+"do recent year winners keep winning in the stock test"
+],
+"does a wide day follow a wide day": [
+"after a huge range day is the next big too",
+"does volatility cluster day to day"
+],
+"does absorption at a 1h extreme in the order flow work": [
+"is absorption at hourly extremes any good",
+"hit rate of absorbed orders at 1h highs lows"
+],
+"does buying pressure carry over to the next day": [
+"if buyers dominate today does tomorrow follow",
+"does delta predict the next days direction"
+],
+"does cvd confirms price in the order flow work": [
+"does cumulative delta agreeing with price mean anything",
+"win rate when cvd backs up the move"
+],
+"does cvd diverges from price in the order flow work": [
+"is cvd divergence worth anything",
+"when cumulative delta splits from price does it call it"
+],
+"does delta divergence at a sweep in the order flow work": [
+"do delta divs on a sweep actually work",
+"is delta disagreeing on a liquidity grab a good signal"
+],
+"does exhaustion in the order flow work": [
+"is trading exhaustion prints any good",
+"do tired buyers sellers on footprint actually predict"
+],
+"does initiative beyond value in the order flow work": [
+"is breaking out of value aggressively a good signal",
+"win rate on orderflow initiative outside value area"
+],
+"does insider cluster buying form 4 work for picking stocks": [
+"does following insiders all buying pay off",
+"is the form 4 cluster signal worth it"
+],
+"does low asset growth investment work for picking stocks": [
+"do companies that grow assets slowly outperform",
+"is the low asset growth stock factor any good"
+],
+"does low volatility work for picking stocks": [
+"do calm boring stocks beat the market",
+"did the low vol factor pass the stock test"
+],
+"does market context make the bots more money": [
+"does reading market conditions actually boost bot profits",
+"is the context scoring making us extra money"
+],
+"does nq go up or down after the company earnings": [
+"how does nasdaq react the day after the company reports",
+"nq direction following the company results"
+],
+"does nq go up or down on the fed": [
+"does nasdaq usually rally or dump on fomc",
+"how often did nq close up on fed statement days"
+],
+"does post earnings drift work for picking stocks": [
+"buying after earnings surprises does it pay",
+"did the pead factor pass the stock test"
+],
+"does profitability quality work for picking stocks": [
+"is buying highly profitable quality companies any good",
+"does the profitability factor beat the market"
+],
+"does quality minus junk aqr work for picking stocks": [
+"is the aqr qmj factor any good",
+"quality minus junk does it beat the market"
+],
+"does responsive beyond value in the order flow work": [
+"do responsive buyers sellers outside value work",
+"hit rate of responsive activity past value area"
+],
+"does short term reversal 1 month yield work for picking stocks": [
+"is buying last months losers a winning stock play",
+"does 1 month reversal beat the market"
+],
+"does stacked imbalance in the order flow work": [
+"are stacked imbalances worth anything",
+"hit rate of stacked footprint imbalances"
+],
+"does sweep no divergence in the order flow work": [
+"is a sweep without divergence worth anything in orderflow",
+"hit rate of no divergence sweeps on the tape"
+],
+"does the agency bot contact anyone by itself": [
+"will the lead bot message people on its own",
+"does the agency thing auto send emails or call"
+],
+"does the first move after cpi inflation last": [
+"does the initial cpi spike stick or reverse",
+"after inflation print does the first candle hold up"
+],
+"does the first move after ism manufacturing last": [
+"does the initial ism manufacturing spike stick or reverse",
+"after factory pmi does the first candle hold up"
+],
+"does the first move after ism services last": [
+"does the first move off ism services stick",
+"after services ism does the opening pop continue"
+],
+"does the first move after jobless claims last": [
+"weekly claims initial reaction does it stick",
+"fade or follow the first push on unemployment claims"
+],
+"does the first move after ppi producer prices last": [
+"ppi initial reaction does it hold or reverse",
+"fade or follow the first push on producer prices"
+],
+"does the first move after the jobs report last": [
+"does the initial nfp spike hold",
+"after jobs friday does the opening burst keep going"
+],
+"does the first move after the the fed last": [
+"does the initial fed decision spike stick or reverse",
+"after fomc does the first candle hold up"
+],
+"does the first move after the the fed press conference last": [
+"does the first move in the powell presser stick",
+"after jpow starts talking does the initial push continue"
+],
+"does value book to market work for picking stocks": [
+"is buying cheap stocks on book value any good",
+"did the value factor pass the stock test"
+],
+"first and last trade time of all accounts together on one day": [
+"all accounts trading start and finish time on one day",
+"first entry and last exit across everything on one day"
+],
+"first and last trade time of the account bot on one day": [
+"when did the account bot start and stop on one day",
+"the account bot first entry last exit on one day"
+],
+"first and last trade time of the account on one day": [
+"when did the account get in and out on one day",
+"the account first entry and final exit on one day"
+],
+"first and last trade time of the account the account on one day": [
+"when did the account start and stop on one day",
+"the account first entry and last exit on one day"
+],
+"first and last trade time of the the account the account bot on one day": [
+"the the account the account bot trade times on one day",
+"the the account the account bot hours on one day"
+],
+"how all the accounts are doing": [
+"give me the rundown on every account",
+"hows the whole book doing"
+],
+"how asset managers are positioned in nq futures": [
+"are the big money managers long or short nq",
+"where do institutions sit in nasdaq futures"
+],
+"how big the company is in the nasdaq": [
+"what weight is the company in ndx",
+"how much of qqq is the company"
+],
+"how far ahead the release calendar goes": [
+"how far out do we have release dates",
+"whats the last date on the econ calendar"
+],
+"how far gamma is from flipping": [
+"how close is gex to the zero line",
+"distance to the gamma flip"
+],
+"how far nq moved in the last session": [
+"how many points did nq travel last session",
+"whats the last high to low distance on nasdaq"
+],
+"how far nq moved on one day": [
+"how many points did nq travel on one day",
+"what was nasdaq futures range on one day"
+],
+"how far nq moves after negative gamma": [
+"when gex is below zero how big is next day",
+"does short gamma mean a wider nq session after"
+],
+"how far nq moves in the first five minutes after cpi inflation": [
+"initial cpi spike size in points",
+"how hard does nq jerk in 5 min on cpi"
+],
+"how far nq moves in the first five minutes after ism manufacturing": [
+"ism factory report first 5 min move size",
+"how much does nq jerk on manufacturing pmi"
+],
+"how far nq moves in the first five minutes after ism services": [
+"how big is the first 5 min after ism services",
+"points nasdaq jumps right after services pmi"
+],
+"how far nq moves in the first five minutes after jobless claims": [
+"typical nq move 5 min after unemployment claims",
+"how hard do weekly claims hit right away"
+],
+"how far nq moves in the first five minutes after ppi producer prices": [
+"typical nq move 5 min after ppi",
+"how hard does the first five minutes of ppi hit"
+],
+"how far nq moves in the first five minutes after the jobs report": [
+"how big is the first 5 min nfp move",
+"points nasdaq jumps right after jobs numbers"
+],
+"how far nq moves in the first five minutes after the the fed": [
+"initial fed decision spike size in points",
+"how hard does nq jerk in 5 min on fomc"
+],
+"how far nq moves in the first five minutes after the the fed press conference": [
+"how big is the first 5 min during powell presser",
+"points nasdaq jumps as the fed press conference starts"
+],
+"how far nq moves in the hour after cpi inflation": [
+"typical nq move 60 min after cpi",
+"how many points away is price an hour post cpi"
+],
+"how far nq moves in the hour after ism manufacturing": [
+"typical nq move 60 min after ism mfg",
+"how many points away an hour post factory ism"
+],
+"how far nq moves in the hour after ism services": [
+"nq travel an hour after services pmi",
+"typical 60 min drift on ism non manufacturing"
+],
+"how far nq moves in the hour after jobless claims": [
+"how far does nasdaq travel an hour after unemployment claims",
+"typical 60 minute move after weekly jobless numbers"
+],
+"how far nq moves in the hour after ppi producer prices": [
+"how far does nasdaq travel an hour after ppi",
+"typical 60 minute move after wholesale inflation"
+],
+"how far nq moves in the hour after the jobs report": [
+"how far has nq gone 60 min past nfp",
+"typical one hour drift after payrolls"
+],
+"how far nq moves in the hour after the the fed": [
+"typical nq move 60 min after fomc decision",
+"how many points away an hour post rate call"
+],
+"how far nq moves in the hour after the the fed press conference": [
+"how far has nq gone 60 min past powells presser",
+"typical one hour drift after the fomc press conference"
+],
+"how far nq usually moves the day after gamma like this": [
+"with gamma like this how big is tomorrow usually",
+"typical nq travel following a gex reading like now"
+],
+"how far nq usually ran on days with the same fear level": [
+"typical nq range when vxn sat around here",
+"historically how far did futures travel at this fear reading"
+],
+"how far the nq price data goes": [
+"how current is the nasdaq data on file",
+"up to when do we have nq bars"
+],
+"how gamma changed from the day before": [
+"is gex up or down since the prior session",
+"how much did dealer gamma shift overnight"
+],
+"how good a the account long setup would be now": [
+"if the account went long now how promising"
+],
+"how good a the account short setup would be now": [
+"if the account shorted now how good is it",
+"quality of a sell setup on the account rn"
+],
+"how good an the account long setup would be now": [
+"if the account took a long now how good"
+],
+"how good an the account short setup would be now": [
+"rate a sell setup for the account right now",
+"if the account shorted now how promising"
+],
+"how good the range forecast is": [
+"can i trust the range prediction",
+"how accurate is the expected range model"
+],
+"how hedge funds are positioned in nq futures": [
+"are the big funds long or short nasdaq",
+"cot positioning of leveraged money"
+],
+"how long a proposal is valid": [
+"when does a quote expire",
+"how many days is our proposal good for"
+],
+"how long nq takes to calm down after cpi inflation": [
+"after cpi when does the chop settle",
+"how many minutes till cpi volatility dies down"
+],
+"how long nq takes to calm down after ism manufacturing": [
+"after ism factory data when does it settle",
+"minutes till manufacturing pmi noise dies"
+],
+"how long nq takes to calm down after ism services": [
+"how long till nq chills after ism services",
+"how fast does the services pmi noise fade"
+],
+"how long nq takes to calm down after jobless claims": [
+"how long till things settle after unemployment claims",
+"minutes before nq chills post weekly claims"
+],
+"how long nq takes to calm down after ppi producer prices": [
+"how long till things settle after ppi",
+"minutes before nq chills out post producer prices"
+],
+"how long nq takes to calm down after the jobs report": [
+"how many minutes till nq chills after nfp",
+"how long does jobs day chaos last"
+],
+"how long nq takes to calm down after the the fed": [
+"after the fed rate call when does chop settle",
+"minutes till fomc decision volatility dies down"
+],
+"how long nq takes to calm down after the the fed press conference": [
+"how long till nq chills after powell talks",
+"how long does presser volatility take to fade"
+],
+"how long the 3d signature takes to build": [
+"turnaround time for a 3d signature",
+"how many days to finish the 3d signature"
+],
+"how long the call engine takes to build": [
+"turnaround time for the call engine",
+"how many days to finish a call engine"
+],
+"how long the starter site takes to build": [
+"turnaround time for a starter website",
+"how many days to finish a starter site"
+],
+"how long until the first payout of a new the account": [
+"brand new the account, how long till first cashout",
+"time to first withdrawal if i start a fresh the account"
+],
+"how long until the first payout of a new the rapid 50k": [
+"fresh rapid 50k days till first cashout",
+"starting a new rapid 50k when would money come out"
+],
+"how long until the first payout of a the account": [
+"how many days before a new the account pays me",
+"fresh the account, wait time for first withdrawal"
+],
+"how many accounts are there": [
+"how many accts do i got",
+"whats my total number of accounts"
+],
+"how many agency drafts wait for an ok": [
+"how many emails waiting on my approval",
+"pending outreach drafts in agency hq"
+],
+"how many auto leads there are": [
+"number of car business prospects on the list",
+"how big is the automotive niche list"
+],
+"how many backtest trades the live bots missed in one week": [
+"how many sim signals did we skip live in one week",
+"backtest vs real trade count gap in one week"
+],
+"how many beauty leads there are": [
+"count of salon and spa prospects",
+"how many beauty businesses on the list"
+],
+"how many bot signals were missed": [
+"how many setups did live skip overall",
+"count of signals the robot failed to take"
+],
+"how many businesses have a broken website": [
+"how many companies have dead sites",
+"count of leads whose website wont load"
+],
+"how many businesses have no website": [
+"count of companies with no site at all",
+"how many prospects dont have a web page"
+],
+"how many businesses the agency bot found": [
+"how big is the agency prospect list",
+"total companies the lead bot dug up"
+],
+"how many calls to make in a day": [
+"daily dial target",
+"how many people should i ring per day"
+],
+"how many days had a trade in 1 month yield": [
+"how many days did we actually trade 1 month",
+"count of active trading days 1 month"
+],
+"how many days had a trade in one week": [
+"how many sessions saw action in one week",
+"days we actually traded in one week"
+],
+"how many days in a row gamma has been positive or negative": [
+"whats the gamma sign streak",
+"how long has gex stayed on the same side"
+],
+"how many days in a row the 3 month yield vix has gone the same way": [
+"vix3m streak length",
+"how long has quarterly fear gauge moved one way"
+],
+"how many days in a row the 9 day vix has gone the same way": [
+"whats the vix9d streak",
+"how long has the nine day vix kept rising or falling"
+],
+"how many days in a row the vix has gone the same way": [
+"vix on a streak up or down",
+"how long has the fear index been moving one direction"
+],
+"how many days in a row the vxn has gone the same way": [
+"whats the vxn streak",
+"how many straight days has vxn been climbing or dropping"
+],
+"how many days the account can go without a trade": [
+"how long can the account sit idle before mffu kills it",
+"whats the max gap between trades on the account"
+],
+"how many days the account has left before it must trade": [
+"countdown on the account inactivity clock",
+"how long can the account sit idle from today"
+],
+"how many days the account the account can go without a trade": [
+"how long can the account stay quiet before closure",
+"whats the inactivity limit in days for the account"
+],
+"how many days the account the account has left before it must trade": [
+"days left before the account the account needs a trade",
+"how long can the account the account sit idle"
+],
+"how many days the the account light was green amber and red": [
+"count of green yellow red days for the account",
+"how often was the account health light each color"
+],
+"how many days until the trading pause ends": [
+"how long till we can trade again",
+"days left on the trading freeze"
+],
+"how many dental leads there are": [
+"count of dentist prospects",
+"how many dentists on the list"
+],
+"how many fitness leads there are": [
+"how many gym leads",
+"workout business prospect count"
+],
+"how many funded accounts mffu lets you hold": [
+"whats the max funded accts mffu allows",
+"how many funded can i have at once with mffu"
+],
+"how many funded slots are used at mffu": [
+"how many of my funded spots are taken",
+"how much funded slot capacity is filled at mffu"
+],
+"how many health leads there are": [
+"how many medical wellness leads",
+"healthcare prospect count"
+],
+"how many health medical adjacent leads there are": [
+"count of wellness medical type prospects",
+"how many health practices on the list"
+],
+"how many home services leads there are": [
+"number of home service prospects on the list",
+"how many house trade businesses can we call"
+],
+"how many kalshi bets were skipped": [
+"how many kalshi trades did it pass on",
+"count of prediction bets not taken for price"
+],
+"how many landscaping leads there are": [
+"number of landscaper prospects on the list",
+"how many lawn and yard companies we got"
+],
+"how many of the last the account backtest trades won": [
+"recent backtest win rate for the account",
+"out of the latest simulated the account trades how many hit"
+],
+"how many paths the pass forecast uses": [
+"how many simulations behind the pass forecast",
+"how many runs did you use for the passing odds"
+],
+"how many payouts before mffu moves a the account to a live account": [
+"how many withdrawals till the account goes real money",
+"cap on sim cashouts before mffu upgrades the account"
+],
+"how many points nq is expected to move next session": [
+"implied move for nasdaq tomorrow",
+"how big a swing are options pricing for nq"
+],
+"how many professional leads there are": [
+"number of professional service prospects on the list",
+"how big is the professional niche list"
+],
+"how many public strategies were tested": [
+"how many strategies off the internet did we try",
+"count of public trading systems backtested"
+],
+"how many remodeling trades leads there are": [
+"count of renovation contractor prospects",
+"how many remodelers on the list"
+],
+"how many restaurant food leads there are": [
+"how many eateries in the lead list",
+"restaurant prospect count"
+],
+"how many retail leads there are": [
+"how many shops in the lead list",
+"retail prospect count"
+],
+"how many setups were rejected in one week and why": [
+"how many trades got filtered out in one week and why",
+"why did the bot skip so many setups in one week"
+],
+"how many signals were missed in one week": [
+"signals skipped in one week",
+"how many setups slipped by in one week"
+],
+"how many things wait for the owner": [
+"whats on my plate",
+"how many to dos are on me"
+],
+"how many trades a week the account took in the backtest in": [
+"how often did the account trade weekly testing",
+"backtest trade frequency per week for the account in"
+],
+"how many trades a week the account took in the backtest in the first half of the year it was tuned on": [
+"weekly trade frequency for the account in the tuning half",
+"how often did the account trade per week during training period"
+],
+"how many trades a week the account took in the backtest in the older years together": [
+"weekly trade count for the account over past years",
+"how busy was the account per week in 2021 to 2025"
+],
+"how many trades a week the account took in the backtest in the second half the check": [
+"weekly trade frequency for the account out of sample",
+"trades per week for the account in validation half"
+],
+"how many trades a week the account took in the backtest over all years": [
+"weekly trade frequency for the account over the entire history",
+"all data, how often does the account trade a week"
+],
+"how many trading days the account needs to pass": [
+"how many sessions till the account clears",
+"eta in market days for the account to graduate"
+],
+"how many trading days the account the account needs to pass": [
+"how many sessions till the account passes eval",
+"how long in trading days for the account to clear"
+],
+"how many trading days until the account pays out": [
+"how many sessions till the account gets me paid",
+"how long in trading days to first cashout on the account"
+],
+"how many trading days until the account the account pays out": [
+"how many sessions till the account first cashes out",
+"eta in market days to withdraw from the account"
+],
+"how much a month all accounts could make in a bad market": [
+"monthly income from all accts if the market sucks",
+"rough market, what do all accounts earn per month"
+],
+"how much a month all accounts could make in a fair market": [
+"expected monthly income from everything in a normal market",
+"typical take per month across accounts if conditions average"
+],
+"how much a month all accounts could make in a good market": [
+"monthly earnings from all accounts when markets are good",
+"hot market how much per month from everything"
+],
+"how much all accounts could make in half a year in a bad market": [
+"rough market half year total from all accounts",
+"if conditions suck what do we pull in 6 months"
+],
+"how much all accounts could make in half a year in a fair market": [
+"6 month take from every account if markets are fair",
+"normal conditions what do all accounts earn in half a year"
+],
+"how much all accounts could make in half a year in a good market": [
+"best case six month take from all accts",
+"great market, all accounts earn what in half a year"
+],
+"how much all evals together still need to pass": [
+"total dollars left to pass all my evals combined",
+"how much do the evals need altogether to finish"
+],
+"how much is bet each time on kalshi": [
+"whats the stake size per kalshi wager",
+"how many bucks go on each prediction bet"
+],
+"how much money the agency made sofar": [
+"total revenue from the web business to date",
+"has the studio collected any cash yet"
+],
+"how much more the account needs before its first payout": [
+"how many more dollars till the account can cash out",
+"how short is the account of its first withdrawal"
+],
+"how much more the account needs before the full payout": [
+"how far till the account can pull the max",
+"dollars short of the biggest cashout on the account"
+],
+"how much more the account needs to pass its eval": [
+"whats the gap to clear the eval on the account",
+"how many more bucks till the account graduates"
+],
+"how much more the account the account needs to pass its eval": [
+"how much more the account the account gotta make to pass",
+"how far is the account the account from passing"
+],
+"how much nq moves on the fed": [
+"how hard does nasdaq swing on fomc afternoons",
+"average points on fed days from 2 to 4"
+],
+"how much nq usually moves after the company earnings": [
+"typical nq swing after the company reports",
+"how hard does the company results day usually hit nasdaq"
+],
+"how much of a payout to set aside for taxes": [
+"what cut of each withdrawal goes to uncle sam",
+"how much should i stash for taxes per cashout"
+],
+"how much of its loss limit the account has left": [
+"what percent of drawdown cushion does the account still have",
+"how much of the account max loss is unused"
+],
+"how much of its loss limit the account the account has left": [
+"what fraction of drawdown is still unused on the account",
+"percent of cushion remaining on the account"
+],
+"how much of the nasdaq the big companies make up together": [
+"how much of ndx is the megacaps combined",
+"total weight of the big tech names in nasdaq"
+],
+"how much of the way to passing the account has done": [
+"how far along is the account to passing",
+"what percent of the target has the account hit"
+],
+"how much of the way to passing the account the account has done": [
+"what percent to target is the account",
+"progress bar for the account eval"
+],
+"how much profit has to stay in a the account after a payout": [
+"what buffer must i leave in the account after cashing out",
+"how much cant i withdraw from the account"
+],
+"how much real money is left on kalshi": [
+"whats the real cash balance on kalshi",
+"how much actual money still sits in kalshi"
+],
+"how much room all accounts have together": [
+"combined cushion left across every account",
+"add up all the drawdown room i have left"
+],
+"how much room the account has left": [
+"whats the cushion on the account rn",
+"how many dollars before the account blows"
+],
+"how much room the account the account has left": [
+"how much cushion does the account the account still have",
+"how much can the account the account drop before dying"
+],
+"how much the 10 year yield moved": [
+"how much has the ten year changed lately",
+"is the 10y up or down this week and month"
+],
+"how much the 3 month yield vix moved on its last day": [
+"did the vix3m jump or drop last session",
+"how big was the last change in three month vix"
+],
+"how much the 9 day vix moved on its last day": [
+"how much did the short term 9d vix change yesterday",
+"vix9d last session move"
+],
+"how much the account is expected to pay in half a year": [
+"projected 6 month cashouts from the account",
+"whats the account worth in payouts over half a year"
+],
+"how much the account the account is expected to pay in half a year": [
+"how many dollars should the account pay me over 6 months",
+"projected six month cashouts from the account"
+],
+"how much the break even stops saved in one week": [
+"how much did moving to breakeven save in one week",
+"did the be stop rule help dollars wise in one week"
+],
+"how much the vix moved on its last day": [
+"did the vix jump or drop last session",
+"how big was the last vix change"
+],
+"how much the vxn moved on its last day": [
+"vxn change last session",
+"how much did nasdaq fear index jump or drop"
+],
+"how much trading has paid out sofar": [
+"how much cash have i actually pulled from trading",
+"whats the total trading has paid me to date"
+],
+"how much was lost on kalshi with real money": [
+"how much real cash did kalshi cost me",
+"total real money losses on the prediction bets"
+],
+"how much was spent on evals in total": [
+"total cash ive dropped on evals",
+"what have all the challenge fees cost me"
+],
+"how nq reacts when interest rates move": [
+"do yields going up or down hurt nq",
+"nasdaq sensitivity to bond rate swings"
+],
+"how often a big opening gap fills": [
+"do large gaps at the open get filled",
+"odds a huge gap closes same day"
+],
+"how often a level stops the price": [
+"do support and resistance levels actually hold",
+"how often does price bounce off a marked line"
+],
+"how often a small opening gap fills": [
+"do little gaps usually get filled",
+"what percent of tiny open gaps close same day"
+],
+"how often a the account can pay out": [
+"how frequently can i withdraw from the account",
+"whats the wait between cashouts on the account"
+],
+"how often gamma was negative in the": [
+"how many days was gex below zero in the",
+"frequency of short gamma during the"
+],
+"how often nq comes back to the settle after a big overnight gap": [
+"huge overnight gap how often does it fill to settle",
+"massive gap what are odds nq revisits settlement"
+],
+"how often nq comes back to the settle after a medium overnight gap": [
+"medium overnight gap how often back to settlement",
+"after a mid size gap does nq revisit settle"
+],
+"how often nq comes back to the settle after a small overnight gap": [
+"small overnight gap, does nq usually tag settlement",
+"odds price returns to settle after a tiny gap overnight"
+],
+"how often nq comes back to the settle after a very small overnight gap": [
+"tiny overnight gap how often does it fill to settle",
+"barely gapped what are odds nq revisits settlement"
+],
+"how often nq stays inside its expected range": [
+"hit rate of the implied range on nq",
+"how often does price stay within the options forecast"
+],
+"how often price turns back when both nq and es take a high or low": [
+"both indices sweep a high or low, how often reversal",
+"if nq and es both run liquidity does price flip"
+],
+"how often price turns back when only es takes a high or low and nq does not": [
+"es sweeps a level alone does price reverse much",
+"only s and p takes a level does it flip"
+],
+"how often price turns back when only nq takes a high or low and es does not": [
+"nq sweeps alone and es doesnt does it reverse",
+"smt divergence how often does nasdaq turn around"
+],
+"how often the asia high is taken the next session": [
+"odds asia session top gets taken next day",
+"how frequently is the asian high swept"
+],
+"how often the asia low is taken the next session": [
+"how often does asia low get swept later",
+"odds the asian session bottom gets taken next"
+],
+"how often the courier spider is right": [
+"courier spider hit rate",
+"does courier call it right much"
+],
+"how often the day plan is right": [
+"whats the day plans accuracy",
+"how often does the daily playbook call it correctly"
+],
+"how often the diver spider is right": [
+"whats the diver accuracy",
+"hows divers hit rate"
+],
+"how often the first hour range breaks": [
+"how often does the opening hour high or low get broken",
+"initial balance breakout frequency"
+],
+"how often the hunter spider is right": [
+"hunter spider hit rate",
+"does hunter call it right much"
+],
+"how often the jumper spider is right": [
+"jumper spider hit rate",
+"does jumper call it right much"
+],
+"how often the london high is taken the next session": [
+"how often does the london session high get run",
+"odds we take out london top next session"
+],
+"how often the london low is taken the next session": [
+"odds london session bottom gets taken next day",
+"how frequently is the london low swept"
+],
+"how often the mole spider is right": [
+"hows the mole bot's hit rate",
+"is mole spider any good at calls"
+],
+"how often the morning bias is right": [
+"hit rate on the morning direction call",
+"how accurate is the am lean"
+],
+"how often the next session comes back to the poc": [
+"how often do we revisit the point of control",
+"odds next day tags the poc"
+],
+"how often the predicted level is reached": [
+"hit rate of the levels you call",
+"how often does price actually tag your forecasted level"
+],
+"how often the prior day high is taken the next session": [
+"how often does pdh get hit next day",
+"odds we tag yesterdays high"
+],
+"how often the prior day low is taken the next session": [
+"how often does yesterdays low get run",
+"odds pdl gets swept next day"
+],
+"how often the runner spider is right": [
+"hows the runner bot's hit rate",
+"is runner spider any good at calls"
+],
+"how often the scout spider is right": [
+"hows the scout bot's hit rate",
+"is scout spider any good at calls"
+],
+"how often the sentinel spider is right": [
+"hows the sentinel bot's hit rate",
+"is sentinel spider any good at calls"
+],
+"how often the spinner spider is right": [
+"spinner spider hit rate",
+"does spinner call it right much"
+],
+"how often the tracker spider is right": [
+"whats the tracker accuracy",
+"hows trackers hit rate"
+],
+"how often the watcher spider is right": [
+"whats the watcher accuracy",
+"hows watchers hit rate"
+],
+"how often the weaver spider is right": [
+"whats the weaver accuracy",
+"hows weavers hit rate"
+],
+"how old the account numbers are": [
+"how stale are these balance figures",
+"when did the pc last send account data"
+],
+"how payouts are split between you and mffu on a the account": [
+"whats my cut vs mffu on the account withdrawals",
+"profit split on the account"
+],
+"how the 3 month yield vix changed over the of trading": [
+"how has vix3m moved this past week",
+"three month fear gauge up or down over recent sessions"
+],
+"how the 9 day vix changed over the of trading": [
+"vix9d change over the past week",
+"has nine day fear risen or cooled since last week"
+],
+"how the account trades end": [
+"how do the account positions usually close out",
+"stop vs target vs breakeven breakdown for the account"
+],
+"how the kalshi bets did on one day": [
+"how did the prediction bets do on one day",
+"kalshi results on one day"
+],
+"how the kalshi bets do with the watched ones included": [
+"kalshi paper record counting the watch only ones",
+"how is kalshi doing if you add the observed bets"
+],
+"how the kalshi gold down bet before sunrise did": [
+"record on the early morning gold short kalshi",
+"hows the pre dawn gold falls contract doing"
+],
+"how the kalshi gold up bet at the evening hour did": [
+"record on the afternoon gold long kalshi",
+"hows the 445pm gold rises contract doing"
+],
+"how the kalshi paper bets are doing": [
+"hows the prediction market bot doing on paper",
+"kalshi record and pnl so far"
+],
+"how the kalshi silver down bet at the close did": [
+"whats the record on kalshi silver down into close",
+"how often does the 4pm silver down wager win"
+],
+"how the kalshi silver down bet before sunrise did": [
+"record on the early morning silver down bet",
+"hows the predawn silver short bet on kalshi done"
+],
+"how the kalshi silver up bet at the evening hour did": [
+"record on the evening silver up bet",
+"hows the late afternoon silver long bet on kalshi done"
+],
+"how the kalshi strategy did in one week": [
+"kalshi results in one week",
+"how did the prediction bot do in one week"
+],
+"how the odds are made": [
+"how do you calculate those probabilities",
+"where do the chance numbers come from"
+],
+"how the vix changed over the of trading": [
+"how has vix moved this past week",
+"vix up or down over the last few sessions"
+],
+"how the vxn changed over the of trading": [
+"vxn trend over the past few sessions",
+"has nasdaq fear risen or cooled over five days"
+],
+"how to close the call": [
+"whats the closing line for a call",
+"how do i wrap up a pitch and lock it"
+],
+"how to pitch the 3d signature": [
+"give me the sales angle for 3d signature",
+"how do i sell the 3d signature package"
+],
+"how to pitch the call engine": [
+"give me the sales angle for call engine",
+"how do i sell the call engine"
+],
+"how to pitch the starter site": [
+"give me the sales angle for starter site",
+"how do i sell the starter website"
+],
+"how to win a car dealer auto shop client": [
+"strategy to close a dealership or mechanic",
+"what sells to car lots and garages"
+],
+"how to win a dentist med spa client": [
+"how do i land a dentist or medspa",
+"what sells to dental and spa offices"
+],
+"how to win a furniture product maker client": [
+"how do i land a furniture maker",
+"whats the angle to sell craft product shops"
+],
+"how to win a gym studio client": [
+"how do i land a fitness studio",
+"what sells to gyms"
+],
+"how to win a home builder remodeler client": [
+"how do i land a custom home builder",
+"whats the angle to sell builders and remodelers"
+],
+"how to win a landscaper pool builder client": [
+"strategy to close a pool builder or yard designer",
+"what sells to outdoor project contractors"
+],
+"how to win a lawyer accountant client": [
+"strategy to close an attorney or cpa",
+"what sells to law and bookkeeping firms"
+],
+"how to win a plumber hvac client": [
+"how do i land a plumbing or heating guy",
+"what sells to hvac and plumbers"
+],
+"how to win a real estate agent property client": [
+"how do i land a realtor",
+"what sells to property agents"
+],
+"how to win a restaurant cafe client": [
+"strategy to close a coffee shop or eatery",
+"what sells to a cafe owner and why"
+],
+"how to win a roofer client": [
+"how do i land a roofing company",
+"whats the angle to sell roofers"
+],
+"how to win a wedding event venue client": [
+"how do i land a wedding venue",
+"whats the angle to sell event spaces"
+],
+"how wide the yield curve gap was in the": [
+"how wide did the 2s10s get this past year",
+"range of the 10y minus 2y spread lately"
+],
+"how wild one day is expected to be": [
+"how crazy is one day supposed to be",
+"what kind of volatility should i expect on one day"
+],
+"is nq beating es": [
+"is nasdaq stronger than the s and p lately",
+"is nq outperforming es"
+],
+"is nq stronger than es on the last day": [
+"did nasdaq beat s&p last session",
+"nq vs es relative strength latest day"
+],
+"is one day a market holiday or a short session": [
+"are we open full hours on one day",
+"is one day an early close or closed"
+],
+"is the account an eval or funded": [
+"the account still in testing or already paying",
+"is the account live funded or still trying out"
+],
+"is the account paused on its own": [
+"is the account benched by itself",
+"did the account get its own separate pause"
+],
+"is the account the account an eval or funded": [
+"is the account the account still a test or real payable",
+"did the account the account get funded or still evaluating"
+],
+"is the account the account up or down since the start": [
+"the account green or red overall",
+"am i ahead on the account since day one"
+],
+"is the account up or down since the start": [
+"is the account green or red overall",
+"am i ahead or behind on the account"
+],
+"is the day after big earnings bigger than a normal day": [
+"are post mega cap report days wider than usual",
+"does nq swing extra the day after huge earnings"
+],
+"is the edge light of the account green or red": [
+"is the account signal health good or bad rn",
+"what color is the account edge indicator today"
+],
+"is the kalshi strategy getting worse": [
+"is the kalshi edge fading",
+"recent kalshi win rate slipping vs all time"
+],
+"is the market calm or wild now": [
+"are we in a choppy crazy market or chill rn",
+"is nq volatility high or low these days"
+],
+"is the market data complete": [
+"any holes in the price data",
+"are our market files all up to date"
+],
+"is the market risk on or risk off": [
+"are traders feeling greedy or scared rn",
+"is the risk gauge saying on or off"
+],
+"is the next session expected to trend or to rotate": [
+"tomorrow gonna be trendy or choppy",
+"model calling trend day or range day next"
+],
+"is the pc off by choice or is something wrong": [
+"computer down on purpose or did it break",
+"should i worry the pc is offline"
+],
+"is the vixcurve calm or stressed": [
+"is vix term structure in contango or backwardation",
+"are the vix maturities signaling chill or panic"
+],
+"is the whole day bigger when cpi inflation comes out": [
+"do cpi days have bigger ranges",
+"is the full session wider on consumer inflation days"
+],
+"is the whole day bigger when ism manufacturing comes out": [
+"do ism manufacturing days have bigger ranges",
+"is the full session wider when factory ism drops"
+],
+"is the whole day bigger when ism services comes out": [
+"are ism services days any wider",
+"does services pmi day expand the full range"
+],
+"is the whole day bigger when jobless claims comes out": [
+"are jobless claims days wider than normal overall",
+"do weekly unemployment thursdays make a bigger full range"
+],
+"is the whole day bigger when ppi producer prices comes out": [
+"are ppi days wider than normal overall",
+"does wholesale inflation day make a bigger full range"
+],
+"is the whole day bigger when the jobs report comes out": [
+"are nfp days wider than normal",
+"does payrolls day expand the full session range"
+],
+"is the whole day bigger when the the fed comes out": [
+"do fomc days have bigger ranges",
+"is the whole session wider on fed days"
+],
+"is the whole day bigger when the the fed press conference comes out": [
+"are presser days wider than normal",
+"does powell speaking day expand the full session range"
+],
+"is the yield curve inverted": [
+"is the curve upside down",
+"are short rates above long ones rn"
+],
+"is there a best day limit in the eval of the account": [
+"any consistency rule while the account is testing",
+"can one huge green day pass the account"
+],
+"is there a best day limit in the eval of the account the account": [
+"does the account the account eval have a consistency rule",
+"one day profit cap to pass the account the account"
+],
+"is there a warning on the kalshi strategy": [
+"any red flags on kalshi health check",
+"is the prediction bot flashing a caution"
+],
+"is trading on or off": [
+"are we trading rn or paused",
+"is the bot allowed to take trades"
+],
+"lesson the spiders learned number one": [
+"top takeaway the spiders picked up",
+"whats spider lesson 1"
+],
+"lesson the spiders learned number three": [
+"whats spider takeaway #3",
+"third thing the spider crew figured out"
+],
+"lesson the spiders learned number two": [
+"whats the 2nd takeaway the spiders picked up",
+"read me spider lesson two"
+],
+"longs and shorts of all accounts together in 1 month yield": [
+"buys vs sells across every account 1 month",
+"total long short split for everything 1 month"
+],
+"longs and shorts of all accounts together in one week": [
+"buys vs sells whole book in one week",
+"total long and short count all accounts in one week"
+],
+"longs and shorts of all accounts together on one day": [
+"how many buys vs sells across everything on one day",
+"total long and short count all accounts on one day"
+],
+"longs and shorts of all accounts together since the bots went live": [
+"buys vs sells for every account since going live",
+"all time long short split across everything live"
+],
+"longs and shorts of the account bot in 1 month yield": [
+"buys vs sells from the account algo 1 month",
+"the account strategy long short split 1 month"
+],
+"longs and shorts of the account bot on one day": [
+"buys vs sells from the account strategy on one day",
+"which direction did the account algo trade on one day"
+],
+"longs and shorts of the account bot since it went live": [
+"all time buys vs sells for the account algo",
+"the account bot long short split since day one live"
+],
+"longs and shorts of the account in 1 month yield": [
+"buys vs sells on the account 1 month",
+"the account long and short count 1 month"
+],
+"longs and shorts of the account on one day": [
+"how many buys vs sells on the account on one day",
+"the account long short split on one day"
+],
+"longs and shorts of the account the account in 1 month yield": [
+"how many buys vs sells on the account 1 month",
+"the account long short split 1 month"
+],
+"longs and shorts of the the account the account bot in 1 month yield": [
+"which sides did the account robot take 1 month",
+"long short tally for the account bot 1 month"
+],
+"longs and shorts of the the account the account bot on one day": [
+"what sides did the account robot take on one day",
+"the account bot long short split on one day"
+],
+"longs and shorts of the the account the account bot since it went live": [
+"the the account the account bot buys vs sells since launch",
+"the the account the account bot long short since live"
+],
+"odds nq go up or down next session": [
+"is nasdaq going green or red tomorrow",
+"odds of nq closing higher or lower next day"
+],
+"since when the the account light has this colour": [
+"how long has the account light been that color",
+"when did the account edge indicator flip"
+],
+"the 1 month yield yield now": [
+"wheres the one month treasury at",
+"whats the 1m tbill paying"
+],
+"the 1 year yield yield now": [
+"wheres the one year treasury at",
+"whats the 1y rate paying"
+],
+"the 10 year yield yield now": [
+"ten year rate rn",
+"whats the tnx at"
+],
+"the 2 year yield yield now": [
+"whats the 2 year treasury paying now",
+"current two year rate"
+],
+"the 20 year yield yield now": [
+"wheres the twenty year treasury at",
+"whats the 20y bond paying"
+],
+"the 3 month yield yield now": [
+"whats the 3 month tbill paying now",
+"current three month treasury rate"
+],
+"the 3 year yield yield now": [
+"three year note rate rn",
+"current 3y treasury yield"
+],
+"the 30 year yield yield now": [
+"whats the 30 year treasury paying now",
+"current long bond rate"
+],
+"the 5 year yield yield now": [
+"wheres the five year treasury at",
+"whats the 5y note paying"
+],
+"the 6 month yield yield now": [
+"six month tbill rate rn",
+"current 6mo treasury yield"
+],
+"the 7 year yield yield now": [
+"whats the 7 year treasury paying now",
+"current seven year rate"
+],
+"the average daily range of nq": [
+"typical points nq moves per day lately",
+"whats nasdaq adr"
+],
+"the average true range of an nq day": [
+"whats nq atr",
+"how many points does nasdaq average daily"
+],
+"the average winning and losing trade of the account": [
+"typical win size vs loss size on the account",
+"how big is an average winner and loser for the account"
+],
+"the bad case if the market turns": [
+"worst case outlook if markets turn ugly",
+"what if things go like the rough years"
+],
+"the balance at which the account passes": [
+"whats the finish line balance for the account"
+],
+"the balance at which the account the account passes": [
+"at what balance is the account officially passed"
+],
+"the balance of the account now": [
+"whats the account sitting at rn",
+"how much money is in the account today"
+],
+"the balance of the account the account now": [
+"how much money is sitting in the account rn",
+"whats the account at right now"
+],
+"the best day of 1 month yield": [
+"which was the top day 1 month",
+"what date made the most 1 month"
+],
+"the best day of one week": [
+"which was the top day in one week",
+"what day did best in one week"
+],
+"the best day rule for a payout on a the account": [
+"consistency rule for cashing out a the account",
+"biggest top day allowed to withdraw from a the account"
+],
+"the best the account trade in the backtest": [
+"biggest single winner the account had in testing",
+"whats the account top backtest trade"
+],
+"the bias for the day": [
+"are we leaning long or short today",
+"todays directional lean"
+],
+"the biggest drawdown of the account in the backtest in": [
+"the account worst sim dip during",
+"max dd for the account backtesting in"
+],
+"the biggest drawdown of the account in the backtest in the first half of the year it was tuned on": [
+"worst dip for the account in the jan jun tuning stretch",
+"max dd for the account on the training half"
+],
+"the biggest drawdown of the account in the backtest in the older years together": [
+"the account max dd across past years combined",
+"worst sim dip for the account 2021 to 2025"
+],
+"the biggest drawdown of the account in the backtest in the second half the check": [
+"max dip for the account in the out of sample half",
+"worst drawdown on the account during the second half check"
+],
+"the biggest drawdown of the account in the backtest over all years": [
+"worst dip ever for the account across the whole test",
+"the account max dd full history"
+],
+"the biggest losing live trade": [
+"whats the ugliest real loser so far",
+"largest single live hit we ever took"
+],
+"the biggest nq move after the company earnings": [
+"craziest nq reaction to the company earnings",
+"most nq ever swung after the company reported"
+],
+"the biggest payout on a the account": [
+"max i can withdraw at once from a the account",
+"whats the cap per cashout on a the account"
+],
+"the biggest winning live trade": [
+"whats my fattest live win ever",
+"largest single winner in real trading"
+],
+"the chance of any payout in a bad market": [
+"bad market, odds i get paid at all",
+"chance of even one cashout if conditions are bad"
+],
+"the chance of any payout in a fair market": [
+"odds i see any money out when market is normal",
+"in an average market chance something cashes out"
+],
+"the chance of any payout in a good market": [
+"good market odds i get paid at all",
+"if things go great whats the chance of any withdrawal"
+],
+"the chance of no payout at all in half a year in a bad market": [
+"bad market odds i get zero for 6 months",
+"how likely is no cashout for half a year if ugly"
+],
+"the chance of no payout at all in half a year in a fair market": [
+"odds i get zero money in 6 months, normal market",
+"chance nothing ever cashes out over half a year, fair conditions"
+],
+"the chance of no payout at all in half a year in a good market": [
+"good market what are odds of zero cashouts 6 months",
+"in a hot tape could we still get nothing"
+],
+"the chance the account is lost first": [
+"odds the account blows before passing",
+"how likely is the account to die first"
+],
+"the chance the account is lost within half a year": [
+"6 month odds the account blows up",
+"how likely is the account gone by six months from now"
+],
+"the chance the account passes its eval": [
+"odds the account clears its eval",
+"will the account make it through testing probably"
+],
+"the chance the account passes within half a year": [
+"odds the account passes within 6 months",
+"how likely does the account clear eval by half year"
+],
+"the chance the account pays out within half a year": [
+"odds the account gets me money within 6 months",
+"chance the account cashes out within half a year"
+],
+"the chance the account reaches its first payout": [
+"odds the account ever gets its first withdrawal",
+"how likely is the account to cash out the first time"
+],
+"the chance the account the account is lost within half a year": [
+"odds the account blows within 6 months",
+"risk the account dies in the next half year"
+],
+"the chance the account the account passes": [
+"success probability for the account",
+"how likely is the account to graduate"
+],
+"the chance the account the account passes within half a year": [
+"odds the account gets funded within 6 months",
+"how likely the account clears eval in half a year"
+],
+"the chance the account the account pays out within half a year": [
+"6 month cashout odds for the account the account",
+"chance of money from the account the account within half year"
+],
+"the cheapest website offer to start with": [
+"whats our lowest upfront web package",
+"which site offer costs least to get going"
+],
+"the contract term care plan yearly term then some days notice": [
+"how long is the maintenance commitment and cancel notice",
+"whats the care plan contract length"
+],
+"the contract term client sends photos logo and words": [
+"contract bit about customer supplying pics and logo",
+"when does the clock start on client materials"
+],
+"the contract term half deposit to start": [
+"terms on paying half before we begin",
+"whats the upfront 50 percent clause say"
+],
+"the contract term hosting and the domain": [
+"contract wording on who owns the domain",
+"what do terms say about site hosting"
+],
+"the contract term late payment": [
+"contract wording if a client pays late",
+"what do terms say about overdue invoices"
+],
+"the contract term logins stay with the client": [
+"who holds the passwords",
+"does the client keep their own account access"
+],
+"the contract term two rounds of changes": [
+"how many revisions does a client get",
+"whats the policy on edits before launch"
+],
+"the contract term what is included is written down": [
+"contract wording on scope being documented",
+"what do terms say about extras not listed"
+],
+"the contract term who owns what": [
+"does the client own the site stuff",
+"who keeps the domain logo and photos"
+],
+"the contract term written ok before any 3d scan": [
+"do i need permission in writing to scan",
+"contract clause about consent before 3d capture"
+],
+"the cpi inflation rate": [
+"how hot is inflation running now",
+"latest yearly consumer price increase"
+],
+"the daily loss limit of the account": [
+"how much can the account lose per day",
+"whats the most the account can drop daily"
+],
+"the daily loss limit of the account the account": [
+"how much can the account lose in a day",
+"whats the max red day allowed on the account"
+],
+"the dark pool reading now": [
+"whats dix at",
+"how much dark pool buying is showing rn"
+],
+"the day plan forecast for gap fill touch prior close": [
+"day plan odds the gap fills",
+"did the plan say we tag prior close"
+],
+"the day plan forecast for gap vs prior close at": [
+"day plan read on the gap from yesterdays close",
+"whats the plan say about how far we gapped"
+],
+"the day plan forecast for high of day before low of day": [
+"plan call on pdh or pdl first",
+"which does the outlook see hit first yesterdays top or bottom"
+],
+"the day plan forecast for new york session range": [
+"day plan projected ny range",
+"how big did the plan say new york would be"
+],
+"the day plan forecast for overnight high being taken in the new york session": [
+"plan odds ny takes the overnight high",
+"does this mornings outlook see onh getting hit in ny"
+],
+"the day plan forecast for overnight low being taken in the new york session": [
+"does the plan think ny takes the overnight low",
+"day plan odds on globex low getting hit in ny"
+],
+"the day plan forecast for the high of the day before taken in the new york session": [
+"day plan odds ny takes out yesterdays high",
+"will new york run pdh according to the plan"
+],
+"the day plan forecast for the low of the day before taken in the new york session": [
+"plan odds ny takes prior day low",
+"does this mornings outlook see pdl getting hit in ny"
+],
+"the day plan forecast for time of the new york session high": [
+"when does the plan think ny tops out",
+"day plan guess for time of new york high"
+],
+"the day plan forecast for time of the new york session low": [
+"day plan guess on when ny puts in its low",
+"what time does the plan expect new york bottom"
+],
+"the day plan forecast for trend day": [
+"day plan call on whether we trend today",
+"does the plan expect a one way trend session"
+],
+"the day plan forecast made before london for london range": [
+"pre london outlook for london session size",
+"how big did we expect the london range early plan"
+],
+"the day plan forecast made before london for london takes the asia high": [
+"pre london plan does london sweep asia high",
+"early plan odds london grabs the asian top"
+],
+"the day plan forecast made before london for london takes the asia low": [
+"pre london plan odds london sweeps asia low",
+"before london, what was the chance asia bottom gets run"
+],
+"the day plan forecast made before london for new york session range": [
+"pre london forecast of how wide ny will be",
+"before london, expected new york high low spread"
+],
+"the day plan forecast made before london for the high of the day before taken": [
+"pre london outlook on taking yesterdays high",
+"early plan odds pdh gets hit"
+],
+"the day plan forecast made before london for the low of the day before taken": [
+"pre london plan odds we take yesterdays low",
+"early plan call on pdl getting hit"
+],
+"the day plan forecast made before london for trend day": [
+"pre london outlook trend day or not",
+"early plan chance of a one way day"
+],
+"the deposit on the 3d signature": [
+"upfront money for the 3d signature",
+"how much down to kick off 3d signature"
+],
+"the deposit on the call engine": [
+"upfront money for the call engine",
+"how much down to kick off call engine"
+],
+"the deposit on the starter site": [
+"upfront money for the starter website",
+"how much down to kick off the starter build"
+],
+"the fifth step to the first agency dollar": [
+"whats step 5 toward the first client buck",
+"fifth thing to do to earn first website money"
+],
+"the first question to ask on the call": [
+"whats my opening question on a sales call",
+"what should i ask a prospect first"
+],
+"the first step to the first agency dollar": [
+"what do i do first to earn my first website buck",
+"step 1 to landing agency money"
+],
+"the first thing the owner has to do": [
+"whats number one on my list",
+"what do i gotta do first"
+],
+"the fourth step to the first agency dollar": [
+"whats step four toward first website buck",
+"4th thing on the path to agency money"
+],
+"the full plan pass odds of the account the account with its own bot": [
+"with its own bot can the account the account pass",
+"pass chance for the account the account running its assigned strategy"
+],
+"the full plan pass odds of the account with its own bot": [
+"odds the account passes running its planned bot",
+"full plan success rate for the account with its bot"
+],
+"the grade of one week": [
+"what score did in one week get",
+"how would you rate our trading in one week"
+],
+"the high and low of the last trading day": [
+"last session high low numbers",
+"top and bottom nq printed most recently"
+],
+"the highest 10 year yield of the": [
+"peak on the ten year over the past year",
+"how high did the 10y get in 12 months"
+],
+"the highest 2 year yield of the": [
+"peak on the two year in the",
+"max 2y treasury rate seen over the"
+],
+"the highest 30 year yield of the": [
+"peak on the 30y over the past year",
+"highest the long bond rate got last twelve months"
+],
+"the highest gamma of the": [
+"biggest gex reading this past year",
+"whats the record high gamma over the last year"
+],
+"the highest the 3 month yield vix got lately": [
+"recent peak on vix3m",
+"whats the top the quarterly fear gauge hit lately"
+],
+"the highest the 9 day vix got lately": [
+"recent peak on vix9d",
+"scariest short term nine day fear print lately"
+],
+"the highest the vix got lately": [
+"recent peak on vix",
+"whats the top vix hit these past weeks"
+],
+"the highest the vxn got lately": [
+"whats the recent peak for the vxn",
+"how spiked did nasdaq fear get lately"
+],
+"the honest forecast of the agency pipeline": [
+"realistically what are our open prospects worth",
+"weighted value of the sales funnel right now"
+],
+"the house rule dont trade the accounts by hand": [
+"rule on me placing manual orders",
+"can i click trades myself on the accounts"
+],
+"the house rule part of every payout to the tax pot": [
+"whats the rule on stashing tax money from cashouts",
+"our policy for the tax jar each payout"
+],
+"the house rule the 7 day rule": [
+"explain our seven day inactivity rule",
+"what happens if no trade for a week"
+],
+"the house rule zeus changes you say yes first": [
+"rule on changing zeus",
+"can you tweak zeus without asking me"
+],
+"the last 10 year yield auction": [
+"how did the most recent 10y auction go",
+"last ten year treasury sale results"
+],
+"the last 2 year yield auction": [
+"how did the recent 2y note sale go",
+"latest two year treasury auction result"
+],
+"the last 30 year yield auction": [
+"how did the latest long bond sale go",
+"recent 30y auction results"
+],
+"the last day the account needs a trade before mffu can close it": [
+"whats the deadline to place a trade on the account",
+"by what date must the account trade or get closed"
+],
+"the last day the account the account needs a trade before mffu can close it": [
+"trade deadline date for the account or mffu shuts it",
+"by what date must the account fire a trade"
+],
+"the last jobs report": [
+"how did the latest nfp come in",
+"what did the newest payrolls print show"
+],
+"the last live trade": [
+"what was the most recent real trade",
+"last thing that actually executed live"
+],
+"the last trade day of the account": [
+"when did the account last trade",
+"whats the most recent date the account had action"
+],
+"the last trade day of the account the account": [
+"when did the account last do its mffu activity trade",
+"whats the latest date the account counted as active"
+],
+"the last trade of the account and its result": [
+"whats the latest trade on the account and did it win",
+"how did the account most recent entry turn out"
+],
+"the last trade of the account the account and its result": [
+"latest trade on the account and how'd it go",
+"did the account win or lose its most recent trade"
+],
+"the likeliest far target above the price": [
+"most probable big upside target",
+"where up top is price likely headed farther out"
+],
+"the likeliest far target below the price": [
+"most probable big downside target",
+"where below is price likely headed farther out"
+],
+"the long record of the kalshi strategy": [
+"kalshi strategy lifetime win loss record",
+"how has the prediction strategy done over the long haul"
+],
+"the longest losing streak of the account": [
+"most losses in a row for the account",
+"how bad was the account worst cold streak"
+],
+"the longest winning streak of the account": [
+"best win streak for the account",
+"most wins in a row by the account"
+],
+"the lowest 10 year yield of the": [
+"bottom on the ten year in the",
+"min 10y treasury rate seen over the"
+],
+"the lowest 2 year yield of the": [
+"low point for the 2y over the past year",
+"cheapest the two year treasury got last twelve months"
+],
+"the lowest 30 year yield of the": [
+"bottom on the thirty year over the past year",
+"how low did the long bond rate get in 12 months"
+],
+"the lowest gamma of the": [
+"most negative gamma reading over the past year",
+"whats the bottom for dealer gex historically"
+],
+"the lowest the 3 month yield vix got lately": [
+"whats the recent bottom for vix3m",
+"how low did the three month fear index get lately"
+],
+"the lowest the 9 day vix got lately": [
+"recent bottom on vix9d",
+"whats the lowest nine day fear gauge got lately"
+],
+"the lowest the vix got lately": [
+"whats the recent bottom for the vix",
+"how cheap did the fear index get recently"
+],
+"the lowest the vxn got lately": [
+"recent bottom on the vxn",
+"calmest nasdaq fear reading lately"
+],
+"the maximum loss allowed on the account": [
+"whats the total drawdown cap on the account",
+"how deep can the account go by rule"
+],
+"the maximum loss allowed on the account the account": [
+"whats the max drawdown rule on the account the account",
+"biggest total loss allowed on the account the account"
+],
+"the monthly fee of the 3d signature": [
+"recurring per month on 3d signature",
+"what does the 3d package bill monthly"
+],
+"the monthly fee of the call engine": [
+"recurring per month on call engine",
+"what does call engine bill monthly"
+],
+"the monthly fee of the starter site": [
+"recurring per month on starter",
+"what does starter bill monthly"
+],
+"the monthly goal of the agency": [
+"whats the web business revenue target per month",
+"how much are we aiming to make monthly from sites"
+],
+"the most a the account can pay before it goes live": [
+"total a the account can pay out before moving live",
+"how many cashouts does a the account get before real live"
+],
+"the most contracts allowed on the account": [
+"max size i can run on the account",
+"how many minis or micros can the account hold"
+],
+"the most contracts allowed on the account the account": [
+"how many cons can the account the account run",
+"whats the size cap on the account the account"
+],
+"the most the kalshi bot pays for a bet": [
+"max price per contract kalshi bot will pay",
+"whats the cents ceiling on kalshi bets"
+],
+"the nearest level above the price": [
+"whats the closest level overhead",
+"next resistance just above current price"
+],
+"the nearest level below the price": [
+"whats the closest level underneath",
+"next support just below current price"
+],
+"the next big news release": [
+"whats the next market moving report coming",
+"whats up next on the econ calendar"
+],
+"the next deadline for a trade on any account": [
+"whats the soonest trade i gotta do by",
+"which account needs a trade first and when"
+],
+"the next step for the first agency dollar": [
+"whats step one to get agency money",
+"what do i do first to land revenue"
+],
+"the next thing to do at the pc": [
+"what do i do next on the computer",
+"next action waiting on the desktop"
+],
+"the nq price": [
+"whats nasdaq trading at",
+"last nq quote you got"
+],
+"the nq price the liquidity map was made at": [
+"what price was nasdaq at when you built the liq map",
+"the liquidity map is based off which nq level"
+],
+"the nq range at this fear level": [
+"expected nasdaq range given current vxn",
+"with fear this high how wide does nq get"
+],
+"the odds of losing a new builder the account": [
+"chance a fresh builder the account blows",
+"how often does a new builder the account die"
+],
+"the odds of losing a new the account": [
+"bust odds on a fresh the account",
+"chance a brand new the account blows"
+],
+"the odds of losing a new the rapid 50k": [
+"chance a fresh the rapid 50k blows",
+"how often does a new the rapid 50k die"
+],
+"the odds of losing a the account the account": [
+"bust odds on a fresh rapid the account",
+"chance a brand new rapid the account blows"
+],
+"the odds of passing a new builder the account": [
+"pass odds on a brand new builder the account",
+"chance a fresh builder the account clears"
+],
+"the odds of passing a new the account": [
+"if i bought a fresh the account how likely to pass",
+"pass rate for a brand new the account eval"
+],
+"the odds of passing a new the rapid 50k": [
+"pass odds on a fresh rapid 50k",
+"chance a brand new rapid 50k clears eval"
+],
+"the odds of passing a the account the account": [
+"if i start another the account eval will it pass",
+"success rate on a newly bought the account"
+],
+"the offer with nothing up front": [
+"is there a zero down option",
+"what can clients get without paying a setup fee"
+],
+"the opening line of a cold call": [
+"how do i start a cold call",
+"first words when they pick up"
+],
+"the opening range of the last session": [
+"whats the last or high and low",
+"first range after the open last session"
+],
+"the order in which accounts need a trade": [
+"which account is due for a trade first",
+"rank the inactivity deadlines across accounts"
+],
+"the order of the next earnings": [
+"who reports results next and when",
+"list upcoming earnings dates in order"
+],
+"the overnight high and low of the last session": [
+"how high and low did nq go overnight",
+"whats the globex range from last night"
+],
+"the payout plan for the account": [
+"whats the cashout strategy for the account",
+"when and how much do we withdraw from the account"
+],
+"the poc poc of the last session": [
+"where was most volume traded last session",
+"whats the last poc"
+],
+"the price of the 3d signature": [
+"what do we charge for 3d signature",
+"3d package starting cost"
+],
+"the price of the call engine": [
+"what do we charge for call engine",
+"call engine package cost to client"
+],
+"the price of the extra accessibility speed fix": [
+"what do we charge for the ada and speed fix",
+"price of the faster plus accessible addon"
+],
+"the price of the extra before after showcase": [
+"cost of before and after gallery addon",
+"price for the before after showcase upsell"
+],
+"the price of the extra google business profile clean up per location": [
+"what do we charge to tidy a gbp per location",
+"price for the google listing cleanup addon"
+],
+"the price of the extra missed call text back booking link": [
+"cost of missed call autotext addon",
+"price for text back plus booking link upsell"
+],
+"the price of the extra phone scan 3d tour per scan": [
+"how much for an additional scanned walkthrough",
+"price per phone 3d tour addon"
+],
+"the price of the extra service area pages pack": [
+"how much for the town pages addon",
+"price of the extra location pages bundle"
+],
+"the price of the extra words written for them per page": [
+"copywriting addon price per page",
+"what we charge to write their text"
+],
+"the price of the starter site": [
+"what do we charge for starter website",
+"starter package cost to client"
+],
+"the profit factor of the account in": [
+"backtest dollars won per dollar lost for the account in",
+"the account pf in"
+],
+"the profit factor of the account in the first half of the year it was tuned on": [
+"the account pf on the tuning half",
+"profit factor for the account jan to june sample"
+],
+"the profit factor of the account in the older years together": [
+"the account pf across the prior years combined",
+"dollars won per lost for the account on old data"
+],
+"the profit factor of the account in the second half the check": [
+"whats the account pf on the jul oct validation",
+"the account win dollars per loss dollar out of sample"
+],
+"the profit factor of the account over all years": [
+"the account pf full history",
+"overall profit factor for the account since 2021"
+],
+"the profit needed before the first payout on a the account": [
+"min profit on the account before any withdrawal",
+"whats the minimum gain to unlock cashing out on the account"
+],
+"the profit needed for the biggest payout on a the account": [
+"how much profit on the account for a max withdrawal",
+"what gain unlocks the full size cashout on the account"
+],
+"the put call ratio": [
+"whats the options put to call reading",
+"are people buying more puts or calls lately"
+],
+"the quietest nq day of the last two weeks": [
+"tightest nq session past 2 weeks",
+"smallest range day lately"
+],
+"the range forecast for the next session": [
+"how many points should nq cover next session",
+"projected size of tomorrows nq swing"
+],
+"the real yield after cpi inflation": [
+"whats the ten year minus inflation",
+"after cpi what are treasuries really paying"
+],
+"the rule for leaving a voicemail": [
+"how should i leave a vm",
+"voicemail dos and donts"
+],
+"the rules of the the account plan": [
+"explain the fine print for the account plan",
+"what are the terms on the account program"
+],
+"the rules of the the rapid 50k plan": [
+"whats the rulebook for the the rapid 50k plan",
+"how does the the rapid 50k plan work"
+],
+"the sales tax on a website": [
+"tax we tack on for sites",
+"what percent tax goes on a web proposal"
+],
+"the second question to ask on the call": [
+"whats question two on the pitch call",
+"second thing i ask a prospect"
+],
+"the second step to the first agency dollar": [
+"whats step 2 toward the first client buck",
+"second thing to do to earn first website money"
+],
+"the sixth step to the first agency dollar": [
+"step 6 toward first agency sale",
+"sixth move to earn that first web buck"
+],
+"the smallest payout on a the account": [
+"whats the minimum i can cash out from the account",
+"least withdrawal allowed on the account"
+],
+"the the account rule about displacement and the shift": [
+"how does the account define displacement and cisd",
+"explain the account structure shift rule"
+],
+"the the account rule about entry": [
+"how does the account get into a trade",
+"whats the account trigger and order type to enter"
+],
+"the the account rule about liquidity levels": [
+"which highs and lows does the account strategy use",
+"explain the account liquidity level rule"
+],
+"the the account rule about loss rules": [
+"what are the account stop trading after losing rules",
+"explain the account loss limits like monday"
+],
+"the the account rule about managing the trade": [
+"how does the account handle stops once its in",
+"when does the account move to breakeven"
+],
+"the the account rule about size": [
+"how does the account pick contract size",
+"position sizing formula for the account"
+],
+"the the account rule about stop": [
+"where does the account put its sl",
+"stop placement logic for the account"
+],
+"the the account rule about target the vix band": [
+"how does the account pick its take profit",
+"explain the account vix band exit rule"
+],
+"the the account rule about the inducement": [
+"whats the idm requirement for the account",
+"explain inducement in the account playbook"
+],
+"the the account rule about the sweep": [
+"how does the account define a sweep",
+"what counts as a liquidity grab for the account"
+],
+"the the account rule about upgrades": [
+"what new add ons did the account get to its rules",
+"the account recent rule improvements"
+],
+"the third question to ask on the call": [
+"whats question 3 for the prospect",
+"third thing to ask on the phone"
+],
+"the third step to the first agency dollar": [
+"step 3 toward first agency sale",
+"third move to earn that first web buck"
+],
+"the to do leave the pc and bot on": [
+"what was that task about keeping the computer running",
+"my chore to not shut down the pc and bot"
+],
+"the to do send the market data": [
+"what was that task about uploading price data",
+"my chore to ship you the chart files"
+],
+"the to do start the bot for the keep alive trades": [
+"do i gotta fire up the bot for keepalives",
+"my chore to launch it for activity trades"
+],
+"the to do the account back on": [
+"whats my to do about turning the account back on",
+"do i need to ok re enabling the account"
+],
+"the to do turn on phone alerts": [
+"whats my task for setting up phone notifications",
+"how do i switch on alerts to my phone"
+],
+"the unemployment rate": [
+"latest jobless rate",
+"what percent of people are out of work"
+],
+"the usual gamma": [
+"average gex reading",
+"whats normal for dealer gamma"
+],
+"the usual level of the 3 month yield vix lately": [
+"typical vix3m recently",
+"average three month fear level past weeks"
+],
+"the usual level of the 9 day vix lately": [
+"whats the typical vix9d reading recently",
+"average of the short term vix lately"
+],
+"the usual level of the vix lately": [
+"whats the fear gauge averaged recently",
+"typical vix past month or so"
+],
+"the usual level of the vxn lately": [
+"whats vxn normally been running recently",
+"average nasdaq fear gauge these past weeks"
+],
+"the usual nq range on a": [
+"normal high to low for nq on a",
+"how many points does nq typically travel on a"
+],
+"the usual price range of 3d product viewer": [
+"going market price for a 3d product spinner",
+"what does a 3d product viewer typically cost"
+],
+"the usual price range of accessibility speed fix": [
+"what do people charge to fix speed and ada",
+"going rate for accessibility and performance cleanup"
+],
+"the usual price range of configurator lite": [
+"going rate for a light product configurator",
+"market price for a basic build your own tool"
+],
+"the usual price range of custom immersive 3d site": [
+"going rate for a fully custom 3d scroll site",
+"market price range for bespoke immersive builds"
+],
+"the usual price range of growth site": [
+"going market price for a growth site",
+"what do growth websites typically cost"
+],
+"the usual price range of reviews google profile engine": [
+"going rate for reviews and google listing service",
+"market price range for gbp management"
+],
+"the usual price range of site on a subscription": [
+"what do people charge for monthly subscription websites",
+"going rate for pay as you go sites"
+],
+"the usual price range of small budget ads": [
+"going market price for tiny ad management",
+"what does low budget ads service typically cost"
+],
+"the value area high vah of the last session": [
+"last session vah price",
+"top of value from the volume profile"
+],
+"the value area low val of the last session": [
+"wheres val from yesterday",
+"bottom of last sessions value zone"
+],
+"the widest and quietest weekday": [
+"biggest and sleepiest day of week for nq",
+"which weekday is busiest and which is dead"
+],
+"the widest nq day of the last two weeks": [
+"biggest nq range day past two weeks",
+"which recent day did nasdaq swing the most"
+],
+"the win rate of the kalshi paper bets": [
+"how often do kalshi fake money bets hit",
+"kalshi paper hit rate"
+],
+"the worst day of 1 month yield": [
+"ugliest session 1 month",
+"which day hurt most 1 month"
+],
+"the worst day of one week": [
+"whats the ugliest day in one week",
+"which session hurt most in one week"
+],
+"the worst the account trade in the backtest": [
+"ugliest single sim loser for the account",
+"biggest backtest hit the account took on one trade"
+],
+"trades missed because not live sofar": [
+"what did we miss before going live",
+"signals skipped since we werent switched on yet"
+],
+"trades missed because of a data gap": [
+"skips caused by missing data",
+"what did we miss from a feed hole"
+],
+"trades missed because of a platform bug": [
+"what did we miss from software glitches",
+"signals skipped because the platform broke"
+],
+"trades missed because of blocked by a rule on purpose": [
+"what signals did a rule intentionally skip",
+"trades we passed on because filters said no"
+],
+"trades missed because of unknown": [
+"what trades got missed for no clear reason",
+"unexplained skipped signals"
+],
+"trades missed because the bot was not switched on": [
+"skips caused by the bot being off",
+"what did we miss cuz it wasnt running"
+],
+"trades missed because the pc or bot was off": [
+"what setups did we miss cause the computer was down",
+"signals lost while the bot was offline"
+],
+"unfinished business in the order flow": [
+"any poor highs or lows left over",
+"unfinished auctions still open on the tape"
+],
+"until when the pc stays off": [
+"when will the computer be back on",
+"how many days is the pc shut down till"
+],
+"was there a divergence between nq and es at the last high or low": [
+"any smt at the last swing",
+"did es and nq disagree on the latest high low"
+],
+"website business advice ads on a small budget": [
+"tip on running ads with little money",
+"advice for low budget client advertising"
+],
+"website business advice build process weeks no surprises": [
+"tip on running the site build without surprises",
+"advice on our multi week build workflow"
+],
+"website business advice cold outreach the second opener": [
+"tip on the half minute cold opener",
+"advice for outreach opening lines"
+],
+"website business advice conversion turning visits into calls": [
+"tips to get more website visitors to phone",
+"how to make a site convert better"
+],
+"website business advice d when it sells when it is a gimmick": [
+"tips on when 3d is worth pitching vs fluff",
+"is 3d a real seller or just flashy"
+],
+"website business advice google business profile the fastest win": [
+"tip on google listing being a quick win",
+"advice on gbp services for clients"
+],
+"website business advice local seo what actually moves calls": [
+"advice on ranking local to get phone calls",
+"what really works for nearby search rankings"
+],
+"website business advice missed call text back the trades quick win": [
+"quick win pitch for contractors missing calls",
+"advice on autotext for tradesmen"
+],
+"website business advice phone scan d tours": [
+"info on selling walkthroughs shot with a phone",
+"pricing advice for iphone 3d tours versus camera crews"
+],
+"website business advice positioning who you are for": [
+"advice on picking my niche",
+"how should the studio decide who it serves"
+],
+"website business advice pricing a d immersive site": [
+"tips on what to charge for 3d immersive builds",
+"how should we price fancy 3d websites"
+],
+"website business advice pricing three options middle first": [
+"tip on offering three price tiers",
+"advice for how to structure web pricing options"
+],
+"website business advice retainers the income that stays": [
+"advice on recurring monthly clients",
+"why do retainers matter for the agency"
+],
+"website business advice reviews the engine": [
+"why push online reviews with clients",
+"advice on the reviews angle as our moneymaker"
+],
+"website business advice the accessibility speed check the easiest opener": [
+"the ada and load speed audit as foot in door",
+"advice on leading with a free site checkup"
+],
+"website business advice upsells that make sense": [
+"which add ons should i push on clients",
+"advice for selling extras that add value"
+],
+"what a client with nothing up front pays in the first year": [
+"zero down client, total for year one",
+"twelve month cost on the no upfront plan"
+],
+"what a new the account makes in six months": [
+"half year earnings from a fresh the account",
+"buy a brand new the account what does six months pay"
+],
+"what a new the rapid 50k makes in six months": [
+"half year earnings from a fresh rapid 50k",
+"what would a rapid 50k make in 6 months"
+],
+"what a the account makes in six months": [
+"six month profit expected from a the account",
+"what would a the account earn in half a year"
+],
+"what all accounts together made or lost in 1 month yield": [
+"total pnl whole book 1 month",
+"how much did everything make or lose 1 month"
+],
+"what all accounts together made or lost in one week": [
+"total pnl across every account in one week",
+"how did everything do combined in one week"
+],
+"what all accounts together made or lost on one day": [
+"total pnl across every account on one day",
+"how did everything do combined on one day"
+],
+"what all accounts together made or lost since the bots went live": [
+"total pnl of everything since we turned the bots on",
+"how much are we up overall since bots started"
+],
+"what all the accounts cost together": [
+"total i spent buying all these accounts",
+"add up what i paid for every account"
+],
+"what cpi inflation the bond market expects": [
+"what inflation are bond traders pricing in",
+"whats the breakeven inflation expectation rn"
+],
+"what dealer gamma is now": [
+"is gamma positive or negative rn",
+"whats dealer gex reading today"
+],
+"what each account made or lost on one day": [
+"break down each accounts pnl on one day",
+"account by account results on one day"
+],
+"what else comes out on the day of the cpi inflation consumer inflation": [
+"anything else scheduled on cpi day",
+"what other releases share the inflation print date"
+],
+"what else comes out on the day of the fed minutes": [
+"anything else scheduled the day fed minutes drop",
+"what other releases share fomc minutes day"
+],
+"what else comes out on the day of the jobless claims weekly": [
+"whats else drops alongside weekly unemployment claims",
+"anything sharing the day with the next claims print"
+],
+"what else comes out on the day of the jobs report jobs report": [
+"anything else landing on nfp day",
+"other events sharing the date with payrolls"
+],
+"what else comes out on the day of the ppi producer cpi inflation": [
+"whats else drops alongside ppi",
+"anything sharing the day with the next producer price print"
+],
+"what else comes out on the day of the retail sales": [
+"anything else landing on retail sales day",
+"other events sharing the date with consumer spending report"
+],
+"what else comes out on the day of the the fed press conference": [
+"whats else is on the fed presser day",
+"anything sharing the date with the next powell press conference"
+],
+"what else comes out on the day of the the fed rate decision": [
+"anything else scheduled on the fed decision day",
+"what other stuff drops same day as rate announcement"
+],
+"what happens if there is no answer to the account back on": [
+"if i ignore the account restart question then what",
+"default if i dont reply about switching the account back"
+],
+"what happens to the account the account when it hits the daily loss limit": [
+"if the account maxes its daily stop then what",
+"does hitting the day cap kill the account"
+],
+"what happens to the account when it hits the daily loss limit": [
+"does the account die if it hits the day stop",
+"whats the penalty on the account for maxing daily loss"
+],
+"what is due when the 3d signature goes live": [
+"whats the balance owed when 3d signature launches",
+"final payment amount on 3d signature at go live"
+],
+"what is due when the call engine goes live": [
+"whats the balance owed when call engine launches",
+"final payment amount on call engine at go live"
+],
+"what is due when the starter site goes live": [
+"whats the balance owed when a starter site launches",
+"final payment amount on starter site at go live"
+],
+"what is included in the 3d signature": [
+"whats in the 3d signature package",
+"what does a 3d signature client actually get"
+],
+"what is included in the call engine": [
+"whats in the call engine package",
+"what does a call engine client actually get"
+],
+"what is included in the starter site": [
+"whats in the starter package",
+"what does a starter client actually get"
+],
+"what is left of a $1000 payout from a builder account": [
+"what do i keep from a 1000 builder cashout",
+"1k withdrawal on a builder, what lands in my pocket"
+],
+"what is left of a $1000 payout from a the account": [
+"what do i keep from a 1000 cashout on the account",
+"if the account withdraws 1k whats actually mine"
+],
+"what is left of a $1500 payout from a builder account": [
+"1500 cashout on builder what do i pocket",
+"take home from a 1500 builder withdrawal"
+],
+"what is left of a $1500 payout from a the account": [
+"1500 cashout on the account after split and tax",
+"take home from a 1500 withdrawal on the account"
+],
+"what is left of a $2000 payout from a builder account": [
+"2000 withdrawal on a builder account what do i keep",
+"after split and taxes whats a 2000 builder cashout"
+],
+"what is left of a $2000 payout from a the account": [
+"2000 cashout from a the account whats mine after everything",
+"pulling 2000 off a the account how much do i net"
+],
+"what is left of a $250 payout from a builder account": [
+"what do i keep from a 250 builder cashout",
+"250 withdrawal on a builder, what lands in my pocket"
+],
+"what is left of a $250 payout from a the account": [
+"what do i keep from a 250 cashout on the account",
+"if the account withdraws 250 whats actually mine"
+],
+"what is left of a $500 payout from a builder account": [
+"500 cashout on builder what do i pocket",
+"take home from a 500 builder withdrawal"
+],
+"what is left of a $500 payout from a the account": [
+"500 cashout on the account after split and tax",
+"take home from a 500 withdrawal on the account"
+],
+"what is left of a $750 payout from a builder account": [
+"750 withdrawal on a builder account what do i keep",
+"after split and taxes whats a 750 builder cashout"
+],
+"what is left of a $750 payout from a the account": [
+"750 cashout from a the account whats mine after everything",
+"pulling 750 off a the account how much do i net"
+],
+"what it brings if every open lead signs": [
+"if all open prospects say yes what do we make",
+"total value of closing every live lead"
+],
+"what news or earnings are on one day": [
+"any news or earnings on one day",
+"whats on the calendar for one day"
+],
+"what ninjatrader shows for the account": [
+"what balance is ninja showing for the account",
+"what number does ninjatrader have on the account"
+],
+"what nq did after the last the company earnings": [
+"how did nq react last time the company reported",
+"the company latest results, what happened to nasdaq after"
+],
+"what nq did on the last the fed": [
+"nasdaq reaction on the previous fomc day",
+"how did nq trade last rate decision"
+],
+"what nq does after a big down day": [
+"after nq gets crushed does it bounce",
+"what happens the day following a huge selloff"
+],
+"what nq does after a big up day": [
+"after a huge green day whats next",
+"nq rips hard does it usually keep going"
+],
+"what nq usually does next after a shock day far wider than usual": [
+"what tends to happen after a monster range day",
+"day after a crazy outsized move what does nq do"
+],
+"what nq usually does next when nq and es closed opposite ways": [
+"nq and s&p split directions, what happens after",
+"when nasdaq and es diverge at close whats next"
+],
+"what nq usually does next when nq beat es in a day": [
+"when nq outperforms es whats tomorrow usually like",
+"after a day nasdaq leads the s and p then what"
+],
+"what nq usually does next when the next day is": [
+"historical tendency for nq on a",
+"how does nasdaq behave if tomorrow is"
+],
+"what nq usually does next when the next day is at the end of the month": [
+"how does nq act on month end days",
+"tomorrow closes out the month what usually happens"
+],
+"what nq usually does next when the next day is in a holiday week": [
+"how does nq act during holiday weeks",
+"next session falls in a holiday stretch what to expect"
+],
+"what nq usually does next when the next day is in contract roll week": [
+"how does nq act during rollover week",
+"futures expiry switch week tendencies for tomorrow"
+],
+"what nq usually does next when the next day is in options expiry week": [
+"what does nq typically do during opex week",
+"heading into an options expiration week, how does nasdaq behave"
+],
+"what nq usually does next when the range of the day is far above its usual": [
+"after a monster range day what comes next for nq",
+"day way wider than normal, what usually follows"
+],
+"what nq usually does next when the range of the day is far below its usual": [
+"after a super tight day what follows for nq",
+"tiny range today so what about tomorrow"
+],
+"what nq usually does next when the vix is above the 3 month yield vix": [
+"vix curve backwardated what does nq do after",
+"front fear above three month whats next for nasdaq"
+],
+"what nq usually does next when the vix jumped more than 10% in a day": [
+"after a huge vix spike what does nasdaq do next",
+"vix up 10 plus percent, what follows for nq"
+],
+"what one 3d signature client is worth in the first year": [
+"year one revenue from a 3d signature customer",
+"first 12 months value of one 3d signature sale"
+],
+"what one call engine client is worth in the first year": [
+"year one revenue from a call engine customer",
+"first 12 months value of one call engine sale"
+],
+"what one starter site client is worth in the first year": [
+"year one revenue from a starter website customer",
+"first 12 months value of one starter sale"
+],
+"what positive or negative gamma does to the market": [
+"explain what dealer gamma sign does to price",
+"long vs short gamma whats the effect"
+],
+"what the 3d signature costs to deliver": [
+"my cost to build and run the 3d signature",
+"whats it take me to fulfill the premium 3d site"
+],
+"what the account bot made or lost in 1 month yield": [
+"how did the account bot do 1 month",
+"the account strategy monthly pnl 1 month"
+],
+"what the account bot made or lost in one week": [
+"how did the account bot do in one week",
+"the account bot pnl in one week"
+],
+"what the account bot made or lost on one day": [
+"how did the account bot do on one day",
+"the account strategy pnl on one day"
+],
+"what the account bot made or lost since it went live": [
+"total the account bot has earned since launch",
+"lifetime live pnl of the account strategy"
+],
+"what the account made in the backtest in": [
+"how much did the account make in the backtest for",
+"sim profit for the account during"
+],
+"what the account made in the backtest in 1 month yield": [
+"the account sim pnl 1 month",
+"what would the account have earned testing 1 month"
+],
+"what the account made in the backtest in the first half of the year it was tuned on": [
+"test profit for the account on the tuning half",
+"how much did the account make backtesting the training period"
+],
+"what the account made in the backtest in the older years together": [
+"backtest profit for the account across all the old years",
+"how much did the account sim make 2021 thru 2025"
+],
+"what the account made in the backtest in the second half the check": [
+"the account sim profit on the validation half",
+"out of sample dollars for the account jul onward"
+],
+"what the account made in the backtest over all years": [
+"total backtest profit for the account across the whole history",
+"all time simulated earnings of the account"
+],
+"what the account made or lost in 1 month yield": [
+"the account pnl 1 month",
+"did the account finish one month green"
+],
+"what the account made or lost in one week": [
+"how did the account do money wise in one week",
+"the account pnl for in one week"
+],
+"what the account made or lost on one day": [
+"hows the account pnl on one day",
+"did the account win or lose on one day"
+],
+"what the account the account made or lost in 1 month yield": [
+"the account the account pnl for 1 month",
+"was the account the account up or down 1 month"
+],
+"what the account the account made or lost in one week": [
+"how did account the account do in one week",
+"the account weekly pnl in one week"
+],
+"what the account the account made or lost on one day": [
+"the account the account money made or lost on one day",
+"the account the account pnl on one day"
+],
+"what the call engine costs to deliver": [
+"my cost to set up and run call engine",
+"whats it take me to fulfill the phone system package"
+],
+"what the courier spider reads": [
+"what does courier look at",
+"whats the courier bot feeding on"
+],
+"what the diver spider reads": [
+"what does diver go through",
+"what info is the diver spider in charge of"
+],
+"what the edge light means": [
+"explain the green yellow edge indicator",
+"what is that edge light telling me"
+],
+"what the expected nq move is worth in dollars for one micro": [
+"todays projected swing on 1 mnq in cash",
+"how many bucks is the expected move per micro"
+],
+"what the hunter spider reads": [
+"what does hunter look at",
+"whats the hunter bot feeding on"
+],
+"what the jumper spider reads": [
+"what does jumper look at",
+"whats the jumper bot feeding on"
+],
+"what the kalshi bot makes per dollar bet": [
+"whats kalshi return on each dollar risked",
+"cents made per dollar wagered on the kalshi bot"
+],
+"what the kalshi bot must prove": [
+"what hurdle does kalshi need to stay alive",
+"when does the prediction bot get shut off"
+],
+"what the missed trades cost": [
+"how much money did skipped signals lose or make us",
+"dollar damage from trades we didnt catch"
+],
+"what the mole spider reads": [
+"whats the mole spider looking at",
+"what does mole go through"
+],
+"what the plan says for one day": [
+"whats on the agenda for one day",
+"what are we doing per the plan on one day"
+],
+"what the runner spider reads": [
+"whats the runner spider looking at",
+"what does runner go through"
+],
+"what the scout spider reads": [
+"whats the scout spider looking at",
+"what does scout go through"
+],
+"what the sentinel spider reads": [
+"whats the sentinel spider looking at",
+"what does sentinel go through"
+],
+"what the spinner spider reads": [
+"what does spinner look at",
+"whats the spinner bot feeding on"
+],
+"what the starter site costs to deliver": [
+"my cost to build and run a starter website",
+"whats it take me to fulfill the starter package"
+],
+"what the the account the account bot made or lost in 1 month yield": [
+"the the account the account bot pnl 1 month",
+"the the account the account bot results 1 month"
+],
+"what the the account the account bot made or lost in one week": [
+"the account robot pnl in one week",
+"did the account strategy make money in one week"
+],
+"what the the account the account bot made or lost on one day": [
+"how much did the account bot make on one day",
+"the account bot day result on one day"
+],
+"what the the account the account bot made or lost since it went live": [
+"lifetime live pnl for the account strategy",
+"how much has the account bot earned since launch"
+],
+"what the the fed did at its last meeting": [
+"did powell hike cut or hold last time",
+"outcome of the previous fomc"
+],
+"what the the fed rate is now": [
+"where is the fed funds target right now",
+"what interest rate has powell set currently"
+],
+"what the tracker spider reads": [
+"what does tracker go through",
+"what info is the tracker spider in charge of"
+],
+"what the watcher spider reads": [
+"what does watcher go through",
+"what info is the watcher spider in charge of"
+],
+"what the weaver spider reads": [
+"what does weaver go through",
+"what info is the weaver spider in charge of"
+],
+"what the yield curve is saying": [
+"is the curve steepening or flattening",
+"what message are bond spreads sending"
+],
+"what to say to a business in auto repair": [
+"pitch lines for a mechanic shop",
+"talking to an auto repair place, what do i say"
+],
+"what to say to a business in electrical": [
+"pitch lines for an electrician",
+"talking to an electrical company, what do i say"
+],
+"what to say to a business in hvac": [
+"pitch for an ac heating company",
+"what do i tell a furnace guy"
+],
+"what to say to a business in landscaping": [
+"pitch for a lawn care company",
+"what do i tell a yard guy"
+],
+"what to say to a business in plumbing": [
+"pitch for a plumber",
+"what do i tell a plumbing company"
+],
+"what to say to a business in remodeling": [
+"pitch for a renovation contractor on the phone",
+"what do i tell a remodeling company"
+],
+"what to say to a business in restaurants": [
+"pitch for a diner owner on phone",
+"what line do i use calling eateries"
+],
+"what to say to a business in roofing": [
+"pitch lines for a roofer",
+"talking to a roofing company, what do i say"
+],
+"what to say when a lead says front desk gatekeeper": [
+"receptionist picked up what do i say",
+"how to get past the gatekeeper"
+],
+"what to say when a lead says how did you get my number": [
+"they ask where i got their number, reply",
+"rebuttal for how'd you find my phone"
+],
+"what to say when a lead says i already have a site": [
+"they say they already got a website, reply",
+"rebuttal for we have a site"
+],
+"what to say when a lead says not interested": [
+"they said no thanks what do i reply",
+"comeback for a prospect who isnt interested"
+],
+"what to say when a lead says send me an email": [
+"they want me to just email them, reply",
+"rebuttal for shoot me an email"
+],
+"what to say when a lead says take me off your list": [
+"they say stop calling me reply",
+"how to answer a remove me request"
+],
+"what to say when a lead says too expensive": [
+"prospect says it costs too much reply",
+"comeback for price objection"
+],
+"what to say when a lead says who are you with": [
+"they ask who im calling from reply",
+"comeback for who is this"
+],
+"what you take home from the biggest payout on a the account after the split": [
+"my cut of a max withdrawal on the account",
+"max cashout on the account after mffu's cut"
+],
+"what you take home from the smallest payout on a the account after the split": [
+"smallest cashout on a the account nets me what",
+"minimum withdrawal on a the account nets what after split"
+],
+"when it is legal to call businesses in maryland": [
+"what hours can i phone businesses in md",
+"legal calling window in maryland"
+],
+"when the company reports earnings next": [
+"when is the company next earnings date",
+"when does the company post quarterly results again"
+],
+"when the kalshi bot stops itself": [
+"what are the loss caps on the kalshi bot",
+"when does the prediction bot shut itself off"
+],
+"when the next cpi inflation consumer inflation is": [
+"when is cpi next",
+"date of the next consumer price report"
+],
+"when the next fed minutes is": [
+"when do we get fomc minutes next",
+"date for the next fed meeting notes"
+],
+"when the next jobless claims weekly is": [
+"when do new unemployment claims drop next",
+"date of the next weekly claims print"
+],
+"when the next jobs report jobs report is": [
+"when do we get the next nfp",
+"date of the upcoming employment report"
+],
+"when the next payout comes": [
+"when am i getting paid next",
+"whats the date of my next withdrawal"
+],
+"when the next ppi producer cpi inflation is": [
+"next inflation print date for ppi or cpi",
+"when do we get the next price data"
+],
+"when the next retail sales is": [
+"when do we get the next retail sales numbers",
+"date of the upcoming consumer spending report"
+],
+"when the next the fed is": [
+"date of next fomc rate decision",
+"when do they set rates again"
+],
+"when the next the fed press conference is": [
+"when does powell talk to reporters next",
+"date of the next fomc presser"
+],
+"when the next the fed rate decision is": [
+"when is the next fomc rate call",
+"date powell next moves rates or not"
+],
+"when the pc last reported": [
+"when did we last hear from the pc",
+"last time the computer checked in"
+],
+"where buyers or sellers absorbed the flow": [
+"where did big orders soak up the hitting",
+"what prices showed absorption last session"
+],
+"where the 3 month yield vix is now": [
+"whats vix3m at",
+"where is the three month fear gauge"
+],
+"where the 9 day vix is now": [
+"vix9d reading rn",
+"short term nine day fear level latest"
+],
+"where the high of is": [
+"wheres the top from",
+"what price is the high of"
+],
+"where the high of the day before is": [
+"whats the pdh number",
+"price of yesterdays top"
+],
+"where the low of is": [
+"wheres the bottom from",
+"what price is the low of"
+],
+"where the low of the day before is": [
+"wheres pdl sitting",
+"what price was yesterdays bottom"
+],
+"where the vix is now": [
+"wheres the fear index at",
+"whats vix sitting at rn"
+],
+"where the vxn is now": [
+"whats nasdaq fear index sitting at",
+"vxn reading rn"
+],
+"which account can pay out first": [
+"who gets to withdraw first",
+"which account is closest to its first cashout"
+],
+"which account has made the most since its start": [
+"whats my best performing account since day one",
+"which acct is up the most overall"
+],
+"which account has the least room": [
+"which account is closest to blowing up",
+"who has the smallest cushion rn"
+],
+"which account has the most room": [
+"which acct is furthest from blowing",
+"who has the biggest cushion right now"
+],
+"which account is doing the worst since its start": [
+"whos my biggest loser account overall",
+"which account is deepest in the red"
+],
+"which account is most likely to be lost": [
+"which one is most likely to blow up",
+"whos at highest risk of dying"
+],
+"which accounts are below their start": [
+"any accounts in the red vs where they began",
+"which ones are under their starting balance"
+],
+"which big company reports first": [
+"whos up first for big tech earnings",
+"which mega cap drops results next"
+],
+"which bot trades the account": [
+"what strategy is running on the account",
+"whos placing the trades on the account"
+],
+"which bot trades the account the account": [
+"which strategy is hooked up to the account",
+"who runs the orders on the account"
+],
+"which checks a strategy has to pass": [
+"what tests must a strategy survive",
+"requirements before a system gets approved"
+],
+"which companies report in one week": [
+"whos posting results in one week",
+"earnings lineup in one week"
+],
+"which company is the biggest in the nasdaq": [
+"top weighted stock in ndx",
+"whos got the largest index weight"
+],
+"which company moves nq the least when it reports": [
+"whose results shake nq least out of the big names",
+"calmest mega cap earnings for nasdaq"
+],
+"which company moves nq the most when it reports": [
+"whose earnings shake nasdaq hardest",
+"which stock report moves nq the most"
+],
+"which data files are behind": [
+"any stale price files",
+"which datasets need updating"
+],
+"which days the pc was off by choice": [
+"what dates did i leave the computer off on purpose",
+"days i chose to keep the pc down"
+],
+"which eval has the best chance to pass": [
+"which eval is most likely to make it",
+"whos got the best shot at passing"
+],
+"which eval has the worst chance to pass": [
+"which eval is the longest shot to pass",
+"whos least likely to make it through evaluation"
+],
+"which eval is closest to passing": [
+"which tryout needs the fewest bucks to clear",
+"whos nearest the finish line on evals"
+],
+"which eval is farthest from passing": [
+"which eval has the longest way to go",
+"who needs the most money still to pass"
+],
+"which level price is most likely to visit next": [
+"where is price probably headed next",
+"top target the map likes most"
+],
+"which news release moves nq the least": [
+"which report barely budges nasdaq",
+"what econ release is the sleepiest for nq"
+],
+"which news release moves nq the most": [
+"which report hits nasdaq hardest",
+"what news makes nq jump the most"
+],
+"which offer brings in the most in the first year": [
+"which package earns us most year one",
+"best offer by first 12 months revenue"
+],
+"which offer brings the most every month": [
+"which package pays the biggest monthly",
+"whats my fattest recurring revenue product"
+],
+"which public strategy came closest to passing": [
+"which popular online strategy nearly made the cut",
+"best of the public setups we tested"
+],
+"which weekday moves the least": [
+"what day of the week is nq sleepiest",
+"which weekday has the smallest nq range"
+],
+"which weekday moves the most": [
+"which day of the week swings hardest",
+"what weekday is nq the wildest"
+],
+"who else reports on the same day as the company": [
+"anyone else dropping earnings with the company",
+"which other big techs report that same day as the company"
+],
+"who was in control in the last session": [
+"were buyers or sellers running it last session",
+"who won the tape yesterday bulls or bears"
+],
+"why the trade log and the balance can differ": [
+"why doesnt the log match the account money",
+"balance and journal numbers disagree how come"
+]
+}
+}
