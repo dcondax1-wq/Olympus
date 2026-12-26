@@ -3,7 +3,7 @@
  * first 5 minutes against a normal 5 minutes at that clock time; its colour = where NQ stood after them (green higher, pink lower). One row
  * per kind of release, the loudest in front, time from left to right. The slider replays the years: the domes land in their real order.
  * Official data and NQ futures bars only, never an account; no money figure. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { boot, json, put, H, THREE } from './hubs.js?v=9';
 import { Grade } from './film.js?v=1';
 
 const DOC = document, W = 5, K = 0.082, UP = '#5FE8B8', DN = '#FF7FA6';

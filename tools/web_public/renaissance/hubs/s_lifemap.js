@@ -4,7 +4,7 @@
  *   Money   two columns a month: in and out, as shares of the biggest month (never an amount), and one ring a savings goal, filled as far as it is saved
  *   Goals   one mountain a goal, ten contour rings, each 10%, lit up to how far it is. A road from Time = finished work tied to that goal in four weeks, more = brighter
  * The ring in the middle is today: what is done of what was planned. Data: lifecore.js, this phone only. */
-import { boot, THREE, H, tag, scrub } from './hubs.js?v=8';
+import { boot, THREE, H, tag, scrub } from './hubs.js?v=9';
 import * as L from './lifecore.js?v=1';
 import { $, h, esc, short, EX, data, exampleOn, exampleBar, mineLink, seen } from './lifeui.js?v=1';
 

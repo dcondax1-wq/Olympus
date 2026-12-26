@@ -1,8 +1,8 @@
 /* Hub `trades` · Growth rings (lane d-newbiz, 12-26). Twenty local trades as twenty cut logs of glass (nq/hubs/trades.json: BLS Quarterly Census of
  * Employment and Wages, private employers). A ring's distance from the middle IS that year's wages bill against 2014 (the bright core), so a wide
  * ring = a big year; a red ring = the bill shrank that year. A log's height = wages paid by one average shop. The slider grows them year by year. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, WVERT, filmed, sheet } from './filmkit.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=9';
+import { GLSL, WVERT, filmed, sheet } from './filmkit.js?v=3';
 import { list, pct } from './nb_list.js?v=1';
 
 const CORE = 0.36, UP = 1.9e-6, SHORT = { 'Plumbing, heating, air': 'Plumbing, air', 'Coffee and snacks': 'Coffee', 'Home remodeling': 'Remodeling', 'Hair and beauty': 'Hair', 'Law offices': 'Lawyers' };
