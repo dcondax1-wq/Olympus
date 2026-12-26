@@ -29,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public", "agency", "leads")
 OUT = os.path.join(WEB, "top100.json")
 CHECKED = os.path.join(WEB, "checked.json")
+PORTAL = os.path.join(os.path.dirname(WEB), "portal", "checked.json")      # the same list beside the caller's page, which must stand alone
 TRADE_CAP = 20
 CREDITS = re.compile(r"\b(dds|dmd|md|phd|lcsw|lcsw-c|lcpc|lpc|esq|cpa|dc|od|do|rn|pt|lmt|dpm|dvm|psyd|np|aprn|crnp|dr|attorney|realtor|agent|law offices? of)\b\.?", re.I)
 CHAINS = re.compile(r"\b(state farm|allstate|nationwide|farmers insurance|liberty mutual|geico|primerica|edward jones|keller williams|re/?max|coldwell|"
@@ -311,7 +312,7 @@ def main(argv=None) -> int:
     if bad:
         print("  [FIX] nothing written, the public file would hold:", bad[:5])
         return 1
-    for p, d in ((OUT, doc), (CHECKED, chk)):
+    for p, d in ((OUT, doc), (CHECKED, chk), (PORTAL, chk)):
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
             f.write("\n")
