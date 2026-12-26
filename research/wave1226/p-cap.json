@@ -9,6 +9,11 @@
    "p": "planner.html"
   },
   {
+   "t": "The event form shows its start, end and repeat-until fields again; an older mistake had hidden them (searched the whole app for the same mistake: no other)",
+   "k": "fix",
+   "p": "renaissance/plancal.js"
+  },
+  {
    "t": "Nine lanes merged into one planner; each new part can be switched off or moved in More > Planner parts, and a broken part cannot take the page down",
    "k": "new",
    "p": "planner.html#x/parts"
