@@ -66,9 +66,9 @@ class MetalsClock(Strategy):
             except ApiError:
                 ctx.reject("clock market not found")
                 continue
-            out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, group=f"metals-clock:{opened.isoformat()}",
+            out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, group=f"metals-clock:{opened.isoformat()}", until=(opened + dt.timedelta(seconds=LAST)).isoformat(),
                             why=f"Fixed clock bet: {why}. Hold to the result, 15 minutes.",
-                            evidence="After discovery (Nov 19 - Dec 24): 69 bets, 65% won at 53c, +24% per $1 (range +4% to +44%). Newest 14 trading days alone: +21% (range -7% to +52%).",
+                            evidence="After discovery (Nov 19 - Dec 24): 69 bets, 65% won at 53c, +24% per $1 (range +4% to +44%). Newest 14 trading days alone: +21% (range -7% to +52%). Those bets paid up to 70c; this desk stops near 50c, so it takes fewer than half of them.",
                             fails="Others copy the clock and the price rises, or it was luck: the same clock does nothing on platinum, palladium or copper.",
                             cancel="more than 60 seconds after the open, or the ask is over the highest price"))
         return out

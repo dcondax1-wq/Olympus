@@ -86,7 +86,7 @@ def paper_json(paper, at):
             out[str(p.get(key))]["open"] = out[str(p.get(key))].get("open", 0) + 1
         return out
     opened, miss = len(st["open"]) + len(st["closed"]), len(paper.led.kind("miss"))
-    s = {**metrics.trades(st["closed"]), "opened": opened, "missed": miss, "fillRate": opened / (opened + miss) if opened + miss else None, "drawdown": metrics.drawdown(st["curve"]),
+    s = {**metrics.trades(st["closed"]), "opened": opened, "missed": miss, "fillRate": opened / (opened + miss) if opened + miss else None, "drawdown": metrics.drawdown(st["curve"], st["start"]),
          "forecast": metrics.forecast(paper.led.kind("outcome")), "feesPaid": st["fees"]}
     return _r({"at": at, "kind": "paper", "positions": pos, "trades": tr[-400:], "equity": thin(st["curve"]), "byStrategy": by("strategy"), "byCategory": by("category"), "stats": s,
                "note": "Paper only. Fills are made on a second look at the real book, with half its size, exact fees in. Open positions are valued at the bid. 100 = the start."}, 6)
