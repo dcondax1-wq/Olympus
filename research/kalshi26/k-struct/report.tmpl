@@ -1,8 +1,8 @@
 # Prices that cannot all be true (k-struct, Dec 26 2026)
 
 **In one line: Kalshi's linked prices hold together. In one full look at {EV} events the number of sets that cannot lose, still there in the real books, was {KREAL}, worth {KUSD}.
-Against Polymarket the same-question gaps are real and long-lived: still there half an hour later. The bigger ones lock the money for one to two years at 0.5-2.4% a year; the ones that end this week are worth cents to $6 in all.**
-Nothing here meets the bar written down before the first run (at least $1, at least 8% a year on the locked money, still there 3 minutes later).
+Against Polymarket the same-question gaps are real and long-lived: still there half an hour later. The bigger ones lock the money for one to two years at 0.5-2.4% a year; the ones that end this week are worth cents to $7 each.**
+At the full size on offer nothing meets the bar written down before the first run (at least $1, at least 8% a year on the locked money, still there 3 minutes later). {SLICE}
 
 Paper research. No order was placed. Polymarket is not open to US users, so everything that needs it is information, not something to do.
 
@@ -21,7 +21,7 @@ On Kalshi alone there are too few gaps ({NK} sets in all) for an honest half-lif
 {VARIANTS}
 
 **The check on the finder.** Turned the wrong way round (sets with no guarantee) the same code reports {PLACEBO} "gaps", and with middle prices instead of real asks it reports {MID} false ones. With real asks: {NREAL}.
-Of those, {NFALSE} were not gaps at all: Kalshi lists "ladder" and "special" events where several contracts can win.
+Of those, {NFALSE} were not gaps at all: events where several contracts can win ("ladder" and "special" events, by-date lists).
 
 ## Past minutes: the hourly crypto and the index close
 {PAST}
@@ -33,12 +33,12 @@ One-minute closing quotes of different contracts can be a minute apart, so this 
 |---|---|
 | Kalshi alone | cents a day. One full look found {KREAL}: not enough to call a weekly rate |
 | Capacity | {KUSD} at the size on offer, all of it |
-| Worst streak | none for REAL sets (they cannot lose); a NEAR set loses its whole cost once if the named case happens |
+| Worst streak | none for REAL sets if every leg fills (one leg filled alone is a plain bet); a NEAR set loses its whole cost once if the named case happens |
 | Why the big ones exist | money locked 1-2 years for 1-4 cents; a 4% cash rate already beats that |
 | What would kill it | nothing left to kill: market makers already keep the links within 1-3 cents of each other, and the fee is about as wide |
 
 ## What to know next time
-- An event's "one winner" flag must be read from the event itself. The market list does not carry it, and three of the five biggest first hits were events where several can win.
+- An event's "one winner" flag must be read from the event itself. The market list does not carry it, and the biggest first hits were all events where several can win.
 - `markets/orderbooks` answers only ONE book when tickers are joined with commas. Repeat the word: `tickers=A&tickers=B` (100 at a time works).
 - Kalshi stores "exactly 9" as type "less" with both ends filled in. Read as a step it makes false gaps.
 - With Kalshi's collateral return switched on (off by default), an every-NO set in a one-winner event ties up almost no money. That is the only thing found that would make small long-dated gaps worth taking. Not tested: it needs an account.
