@@ -12,7 +12,7 @@ export const localEpoch = (day, hm) => { const [y, m, d] = day.split('-').map(Nu
 
 /* ------------------------------------------------------------------ storage: localStorage, every access in try/catch */
 export function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+export function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 export function load() {
   let raw = lsGet(C.TASKS_KEY), list = [];
   if (raw) { try { list = JSON.parse(raw); } catch (e) { lsSet(C.TASKS_KEY + '.bad', raw); list = []; } }

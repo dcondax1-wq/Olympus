@@ -23,7 +23,7 @@ import { gestures, arm } from './wcgest.js?v=4';
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
   daily: { title: 'Today', sub: '' }, weekly: { title: 'This week', sub: '' }, tasks: { title: 'Later', sub: 'Everything not for today' },
-  goals: { title: 'Goals', sub: 'What the days and weeks add up to' }, more: { title: 'More', sub: 'Calendar, projects, habits, money, notes, settings' },
+  goals: { title: 'Goals', sub: 'What it all adds up to' }, more: { title: 'More', sub: 'Everything else, one tap away' },
 };
 const FOCUSDAY = { title: 'Day blocks', sub: '' };
 /** the header of Today / Week follows the selected day: 'Today' | 'Tomorrow' | 'Yesterday' | 'Friday'; 'This week' | 'Next week' | 'Week of Dec 21' */
