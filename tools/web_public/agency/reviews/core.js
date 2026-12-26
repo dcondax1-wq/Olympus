@@ -95,7 +95,7 @@ export function shouldText(call) {
   if (call.hour != null && (call.hour < 8 || call.hour >= 21)) return { send: true, why: 'Sent, with the night wording: they called just now, and it says when you open.', kind: 'night' };
   return { send: true, why: 'Sent within a few seconds of the missed call.', kind: 'day' };
 }
-const DO = { barber: 'What day works for a cut?', salon: 'What would you like done, and which day works?', cafe: 'What can we get ready for you?', bakery: 'What can we bake for you, and for which day?', restaurant: 'Is it a table or an order? Tell us the time and how many.', dentist: 'Tell us a good time and we will call you. Please keep health details for the call.', medspa: 'Tell us a good time and we will call you. Please keep health details for the call.', law: 'Tell us a good time and we will call you. Please keep the details for the call.', chiropractor: 'Tell us a good time and we will call you. Please keep health details for the call.', auto: 'What car is it and what is it doing?', groomer: 'Which pet, and which day works?', gym: 'Is it about joining or a class?', cleaner: 'What needs cleaning, and by when?', landscaper: 'What is the job and the street?', painter: 'What needs painting, and which town?' };
+const DO = { barber: 'What day works for a cut?', salon: 'What would you like done, and which day works?', cafe: 'What can we get ready for you?', bakery: 'What can we bake for you, and for which day?', restaurant: 'Is it a table or an order? Tell us the time and how many.', dentist: 'What time suits you for a call? Please keep health details for the call.', medspa: 'What time suits you for a call? Please keep health details for the call.', law: 'What time suits you for a call? Please keep the details for the call.', chiropractor: 'What time suits you for a call? Please keep health details for the call.', auto: 'What car is it and what is it doing?', groomer: 'Which pet, and which day works?', gym: 'Is it about joining or a class?', cleaner: 'What needs cleaning, and by when?', landscaper: 'What is the job and the street?', painter: 'What needs painting, and which town?' };
 export const question = t => DO[t] || 'What do you need done, and which town?';
 export function textback(c, kind = 'day') {
   const n = c.name || 'the shop', q = question(c.trade);
@@ -116,6 +116,24 @@ export function tradeOf(s) {
   s = String(s).toLowerCase(); if (TRADES[s]) return s;
   for (const [re, t] of [[/plumb|drain/, 'plumber'], [/hvac|heat|cool|air/, 'hvac'], [/electric/, 'electrician'], [/roof/, 'roofer'], [/paint/, 'painter'], [/build|contract|carpent|handy/, 'contractor'], [/land|lawn|garden|tree/, 'landscaper'], [/clean|wash/, 'cleaner'], [/auto|car|tire|mechanic/, 'auto'], [/barber/, 'barber'], [/salon|beauty|nail|hair/, 'salon'], [/pet|dog|groom/, 'groomer'], [/gym|fit/, 'gym'], [/cafe|coffee/, 'cafe'], [/bak/, 'bakery'], [/rest|food|pizza/, 'restaurant'], [/dent/, 'dentist'], [/chiro|physio/, 'chiropractor'], [/spa|massage/, 'medspa'], [/law|attorn/, 'law']]) if (re.test(s)) return t;
   return 'other';
+}
+/* Google's own export of a business profile ({reviews: [{starRating: 'FIVE', comment, createTime, reviewer: {displayName}, reviewReply: {comment, updateTime}}]}) */
+export function fromGoogle(j) {
+  const L = Array.isArray(j) ? j : j && Array.isArray(j.reviews) ? j.reviews : null, N = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 }; if (!L) return null;
+  const out = L.map(r => { if (!r || typeof r !== 'object') return null; const stars = N[r.starRating] || +r.starRating, at = Date.parse(r.createTime), y = r.reviewReply && typeof r.reviewReply === 'object' ? r.reviewReply : null, ans = y ? Date.parse(y.updateTime) : NaN;
+    if (!(stars >= 1 && stars <= 5) || !Number.isFinite(at)) return null; const who = r.reviewer || {};
+    return { id: 'g' + String(r.reviewId || r.name || at + '-' + stars).replace(/[^\w-]/g, '').slice(-40), stars, name: who.isAnonymous ? '' : String(who.displayName || '').slice(0, 60), text: String(r.comment || '').split('\n\n(Translated by Google)')[0].slice(0, 4000), at, src: 'Google', repliedAt: y ? (Number.isFinite(ans) ? Math.max(ans, at) : at) : null, reply: y ? String(y.comment || '').slice(0, 4000) : '' }; }).filter(Boolean);
+  return out.length ? out : null;
+}
+/* last months of the score, oldest first; a month with too little in it stays empty */
+export const trend = (c, ym, now, n = 6) => Array.from({ length: n }, (_, i) => { const m = shiftMonth(ym, i - n + 1); return { ym: m, v: score(c, m, now).total }; });
+/* every client with a review waiting, the most urgent first */
+export const queue = (clients, now) => clients.map(c => ({ c, w: waiting(c.reviews || [], now) })).filter(x => x.w.length).sort((a, b) => a.w[0].left - b.w[0].left);
+/* a weekday reminder for his own calendar, 9:40 in the morning, phone time */
+export function ics(names, from) {
+  const p = n => String(n).padStart(2, '0'), d = new Date(from), t = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n'); do d.setDate(d.getDate() + 1); while (d.getDay() % 6 === 0);
+  const day = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()), fold = l => l.replace(/(.{70})(?=.)/g, '$1\r\n ');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//reviews//EN', 'BEGIN:VEVENT', 'UID:reviews-check-' + day + '@phone', 'DTSTAMP:' + new Date(from).toISOString().replace(/[-:]|\.\d+/g, ''), `DTSTART:${day}T094000`, `DTEND:${day}T095000`, 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', 'SUMMARY:' + t('Check new Google reviews'), 'DESCRIPTION:' + t('Look at the Google page of: ' + names.join(', ') + '. Answer inside 2 days.'), 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Check new Google reviews'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }
 /* the phone's own store, cleaned: a broken or half file never breaks the page */
 export function clean(d) {
