@@ -32,9 +32,9 @@ import time
 import numpy as np
 
 try:
-    from tools.hubs.tide_build import HUBS, ROOT, corr, fetch, move, part, read_px
+    from tools.hubs.tide_build import HUBS, ROOT, apart, corr, fetch, move, part, read_px
 except ImportError:  # run as a script from tools/hubs
-    from tide_build import HUBS, ROOT, corr, fetch, move, part, read_px  # type: ignore
+    from tide_build import HUBS, ROOT, apart, corr, fetch, move, part, read_px  # type: ignore
 
 OUT = os.path.join(HUBS, "stress.json")
 FSI = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
@@ -140,8 +140,8 @@ def study(days: list, v: np.ndarray, px: tuple, hl: dict) -> dict:
     o = ok & ~np.isnan(own); own_link = round(corr(own[o], rng[o]), 2)
     rest = lambda z: z - np.polyval(np.polyfit(own[o], z, 1), own[o])  # noqa: E731
     extra = round(corr(rest(rank[o]), rest(rng[o])), 2)               # what stress adds once NQ's own last five days are known
-    return {"looks": looks, "last": [px[0][-1], round(px[2][-1])], "rough": rough, "link": round(corr(s, y), 2), "novol": round(corr(nov[ok], y), 2), "own": own_link, "extra": extra, "halves": half, "p": round((1 + sum(q >= real for q in sh)) / (len(sh) + 1), 3), "all": round(float(np.mean(y)), 2),
-            "n": int(ok.sum()), "from": next(d for d, k in zip(days, ok) if k), "to": [d for d, k in zip(days, ok) if k][-1]}
+    return {"looks": looks, "last": [px[0][-1], round(px[2][-1])], "rough": rough, "link": round(corr(s, y), 2), "novol": round(corr(nov[ok], y), 2), "own": own_link, "extra": extra, "halves": half, "slide_p": round((1 + sum(q >= real for q in sh)) / (len(sh) + 1), 3), "all": round(float(np.mean(y)), 2),
+            "apart": apart(rank - 50, rng, 63, 1000)["link_p"], "quarters": apart(rank - 50, rng, 63, 2)["n"], "n": int(ok.sum()), "from": next(d for d, k in zip(days, ok) if k), "to": [d for d, k in zip(days, ok) if k][-1]}
 
 
 def weekly(days: list, v: np.ndarray) -> list:

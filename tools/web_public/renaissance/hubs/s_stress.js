@@ -1,19 +1,20 @@
 /* Stress (wave 12-26, d-tide). One sheet of dark glass, five fractures: credit, funding, volatility, equity valuation, safe assets, the five
- * parts of the US Treasury's own stress index (OFR). A fracture's broken AREA grows with that part's reading, from its calmest day since 2000
- * (whole) to its worst (the 2008 crash: broken to the edge). The thin etched ring is the long-run normal: cracks inside it = calmer than
- * normal, past it = strained. Light leaks through the gaps, ice when calm, coral when a part is in its top quarter.
+ * parts of the US Treasury's own stress index (OFR). How far a crack reaches follows the word beside it (tidekit.js, crack): a chip while calm, modest
+ * while normal, at the thin etched ring where a part enters its most strained quarter; past it the crack grows evenly with the reading, to the
+ * edge on that part's worst week. Ice when not
+ * strained, coral when strained.
  * The page opens on the worst day on file and heals to today; the slider breaks it again.
  * Data: nq/hubs/stress.json (OFR, Federal Reserve, New York Fed, NQ futures; tools/hubs/stress_build.py). Nothing here is typed in. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
-import { table, line, bars, years, sign, box, el } from './tidekit.js?v=1';
+import { table, line, bars, years, sign, box, el, RING, word, crack } from './tidekit.js?v=1';
 
 const PW = 2.5, PH = 3.35, REACH = 2.35, THICK = 0.075, ICE = '#C9DDFF', HOT = '#FF9A8F', MIDC = '#D8E0EA';
 const AT = { credit: [-1.05, 1.95], funding: [1.25, 1.35], vol: [0.05, -0.1], equity: [-1.3, -1.75], safe: [1.2, -2.05] };
 const NAME = { credit: 'Credit', funding: 'Funding', vol: 'Volatility', equity: 'Stock prices', safe: 'Safe assets' };
 const WHAT = { credit: 'How much more companies pay to borrow than the government.', funding: 'How easily banks and dealers borrow from each other.', vol: 'How big a move traders pay to insure against, VIX included.', equity: 'How far stock values have fallen against earnings.', safe: 'How hard people run into Treasuries and the dollar.' };
 const num = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
-const day = (d) => H.md(d) + ', ' + d.slice(0, 4), word = (r) => (r >= 75 ? 'strained' : r >= 40 ? 'normal' : 'calm');
+const day = (d) => H.md(d) + ', ' + d.slice(0, 4);
 
 /** the broken glass: points in rings round each impact, each point's own cell (a polygon), cut to the sheet */
 function shards(keys, rnd) {
@@ -44,13 +45,13 @@ const hub = {
   text({ r }) {
     const n = r.now, st = r.study, f = st.rough, g = r.gz, G = g[g.length - 1], gMax = g.reduce((a, b) => (b[1] > a[1] ? b : a)), gS = g.map((x) => x[1]).sort((a, b) => a - b), gr = Math.round(100 * gS.filter((x) => x < G[1]).length / gS.length);
     put('span', 'to ' + day(r.asof)); put('big', Math.round(n.rank) + '%');
-    put('cap', 'One sheet of glass, five impacts, one for each part of the money system. The more strained a part is, the more glass is broken around it: whole on its calmest day since 2000, broken to the edge on its worst. The thin ring is a normal day. Coral light means that part is in its most strained quarter.');
+    put('cap', 'One sheet of glass, five impacts, one for each part of the money system. A calm part is a small chip, a normal one a modest crack, and past the thin ring a part is strained and glows coral.');
     const nb = box('stNow'); r.parts.forEach((k, i) => { const q = n.ranks[i], w = el('div', 'st-r'), s = el('span'), m = el('i', q >= 75 ? 'is-hot' : ''); m.style.left = H.clamp(q, 1, 99) + '%'; s.append(m); w.append(el('div', '', NAME[k]), s, el('b', '', word(q))); w.setAttribute('role', 'img'); w.setAttribute('aria-label', NAME[k] + ': higher than ' + q + '% of days since 2000, ' + word(q)); nb.append(w); });
     const top = r.parts.map((k, i) => [k, n.ranks[i]]).sort((a, b) => b[1] - a[1])[0], ch = r.parts.map((k, i) => [k, n.wk[i + 1]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-    put('nowN', 'Left = the calmest day since 2000, right = the most strained. Highest now: ' + NAME[top[0]].toLowerCase() + ', above ' + top[1] + '% of days. In the last week the index went from ' + num(n.v[0] - n.wk[0]) + ' to ' + num(n.v[0]) + ' (0 is normal), mostly ' + NAME[ch[0]].toLowerCase() + '.');
+    put('nowN', 'Left = the calmest day since 2000, right = the most strained. Calm = under 40% of days were calmer, strained = 75% or more. The crack in the picture follows the same share, slowly at first (a tenth of the ring plus the rest times share ÷ 75 to the power 1.7), and touches the thin ring at 75%. Past it the crack grows evenly with the reading, to the edge on that part’s worst week. Highest now: ' + NAME[top[0]].toLowerCase() + ', above ' + top[1] + '% of days. In the last week the index went from ' + num(n.v[0] - n.wk[0]) + ' to ' + num(n.v[0]) + ' (0 is normal), mostly ' + NAME[ch[0]].toLowerCase() + '.');
     put('means', 'It tells you how rough NQ will be, not which way it goes. In the five days after strained readings NQ travelled ' + f[2].range.toFixed(1) + '% a day from high to low, after calm ones ' + f[0].range.toFixed(1) + '%. At NQ ' + H.int(st.last[1]) + ' (' + H.md(st.last[0]) + ') that is about ' + H.int(f[2].range / 100 * st.last[1]) + ' points against ' + H.int(f[0].range / 100 * st.last[1]) + ' points. But NQ’s own last five days already tell you that, and better: read this as the reason behind a rough week, not as an early warning.');
     bars(box('stRough'), f.map((x) => [x.k, x.range, x.range.toFixed(2) + '%']), 'NQ average daily range by stress level: ' + f.map((x) => x.k + ' ' + x.range + '%').join(', '));
-    put('roughN', 'NQ high to low, average day over the next five. Calm = lower than 60% of days since 2000 (' + f[0].n + ' days), strained = higher than 60% (' + f[2].n + ' days in ' + f[2].spells + ' spells). All ' + st.n + ' days: ' + st.all.toFixed(2) + '%. Luck ' + st.p.toFixed(3) + ', and it held in both halves of the file. Much of this is the VIX, which sits inside the index; without the volatility part the link drops from ' + st.link.toFixed(2) + ' to ' + st.novol.toFixed(2) + ' but stays. NQ’s own last five days say more (' + st.own.toFixed(2) + '); once you know those, stress adds ' + (st.extra < 0.1 ? 'next to nothing' : 'a little') + ' (' + sign(st.extra, 2) + ').');
+    put('roughN', 'NQ high to low, average day over the next five. Calm = lower than 60% of days since 2000 (' + f[0].n + ' days), strained = higher than 60% (' + f[2].n + ' days in ' + f[2].spells + ' spells). All ' + st.n + ' days: ' + st.all.toFixed(2) + '%. On ' + st.quarters + ' separate quarters luck does as well ' + Math.round(100 * st.apart) + '% of the time, so it is likely real but not certain; it held in both halves of the file. Much of this is the VIX, which sits inside the index; without the volatility part the link drops from ' + st.link.toFixed(2) + ' to ' + st.novol.toFixed(2) + ' but stays. NQ’s own last five days say more (' + st.own.toFixed(2) + '); once you know those, stress adds ' + (st.extra < 0.1 ? 'next to nothing' : 'a little') + ' (' + sign(st.extra, 2) + ').');
     const L = { low: 'Very calm', high: 'Very strained', jump: 'Jumping' }, bestP = Math.min(...st.looks.map((q) => q.p));
     put('find', 'No. Six looks, and none beats luck (the closest is ' + bestP.toFixed(2) + '). NQ was up more often than usual after stress jumped, but not by more than chance alone gives.');
     box('stTab').append(table(['NQ up after', '5 days', '21 days', 'Spells'], Object.keys(L).map((k) => { const q = st.looks.filter((x) => x.k === k); return { c: [[L[k], q[0].on.n + ' days'], [q[0].on.up + '%', sign(q[0].on.avg, 1, '%')], [q[1].on.up + '%', sign(q[1].on.avg, 1, '%')], String(q[0].on.spells)] }; }).concat([{ hot: true, c: [['Any day', st.looks[0].all.n + ' days'], [st.looks[0].all.up + '%', sign(st.looks[0].all.avg, 1, '%')], [st.looks[1].all.up + '%', sign(st.looks[1].all.avg, 1, '%')], ''] }])));
@@ -69,10 +70,11 @@ const hub = {
     const scene = new THREE.Scene(), phone = innerWidth < 900, camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), W = r.weeks, n = W.length, keys = r.parts, rnd = H.rng(1226);
     backdrop(scene, 0x080b10, 0x010203);
     scene.environment = studio(ctx.renderer, { keyK: 3, rim: 0xc9ddff, rimK: 11, fill: 0x7a94c0, fillK: 2.4, room: 0x040609 });
-    const sun = new THREE.DirectionalLight(0xdfeaff, 0.06); sun.position.set(-5, 6, 9); scene.add(sun);
-    /* a part's reading -> how far its cracks reach: the broken area grows evenly from the calmest day to the worst */
-    const reach = (i, v) => Math.sqrt(H.clamp((v - r.min[i + 1]) / (r.max[i + 1] - r.min[i + 1]), 0.004, 1));
-    const lv = (w) => keys.map((_k, i) => reach(i, w[i + 2] / 100)), rk = (w) => keys.map((_k, i) => rank(i + 1, w[i + 2]));
+    const sun = new THREE.DirectionalLight(0xdfeaff, 0.16); sun.position.set(-5, 6, 9); scene.add(sun);
+    /* a part's place in its own history -> how far its cracks reach (0 = whole, 1 = to the edge) : tidekit.js */
+    const p75 = keys.map((_k, i) => { const a = W.map((w) => w[i + 2]).sort((x, y) => x - y); return [a[Math.floor(a.length * 0.75)], a[a.length - 1]]; });
+    const rk = (j) => (j === n - 1 ? r.now.ranks : keys.map((_k, i) => rank(i + 1, W[j][i + 2])));
+    const lv = (j) => rk(j).map((q, i) => crack(q, W[j][i + 2], ...p75[i]));
     const U = { uL: { value: [0, 0, 0, 0, 0] }, uC: { value: keys.map(() => new THREE.Color()) }, uSel: { value: -1 } };
     /* the shards: front face and side walls; the shader opens each one when its fracture reaches it */
     const P = [], N = [], C = [], A = [], X = [], wall = [], ix = [], S = shards(keys, rnd);
@@ -85,7 +87,7 @@ const hub = {
     glass.onBeforeCompile = (s) => { Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute vec4 aC; attribute vec3 aT; attribute float aW; uniform float uL[5]; uniform vec3 uC[5]; varying vec3 vG; varying float vOp;
-        float opn(){ int o = int(aC.w + .5); return smoothstep(0., .16, uL[o] - aC.z + .02); }
+        float opn(){ int o = int(aC.w + .5); return smoothstep(0., .16 * clamp(uL[o] * 3.4, .3, 1.), uL[o] - aC.z + .015); }
         vec3 trn(vec3 v, float k){ vec2 a = aT.xy * k; v.yz = mat2(cos(a.x), sin(a.x), -sin(a.x), cos(a.x)) * v.yz; v.xz = mat2(cos(a.y), -sin(a.y), sin(a.y), cos(a.y)) * v.xz; return v; }`)
         .replace('#include <beginnormal_vertex>', 'float op = opn(); vec3 objectNormal = trn(normalize(normal + (1. - aW) * vec3(position.x * .115, position.y * .09, 0.)), op);')
         .replace('#include <begin_vertex>', `int oi = int(aC.w + .5); vec3 rel = vec3(position.xy - aC.xy, position.z); float near = 1. - aC.z / max(uL[oi], .05); rel.z *= smoothstep(0., .1, op); rel.xy *= 1. - op * (.035 + .05 * clamp(near, 0., 1.));
@@ -96,18 +98,18 @@ const hub = {
     const back = new THREE.Mesh(new THREE.PlaneGeometry(PW * 2, PH * 2), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uL: U.uL, uC: U.uC, uO: { value: keys.map((k) => new THREE.Vector2(...AT[k])) } }, vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `varying vec2 vP; uniform float uL[5]; uniform vec3 uC[5]; uniform vec2 uO[5]; void main(){ vec3 c = vec3(0.); float best = 1e9; for (int i = 0; i < 5; i++) { float d = distance(vP, uO[i]); if (d < best) { best = d; float R = uL[i] * ${REACH.toFixed(2)}; c = uC[i] * (.35 + 1.9 * exp(-d * d / (R * R * .35 + .01))) * smoothstep(R * 1.35 + .1, R * .6, d); } } gl_FragColor = vec4(c, 1.); }` }));
     back.position.z = -0.13; pane.add(back);
-    /* two steel feet, and the etched rings of a normal day */
+    /* two steel feet, and the etched rings where strained begins */
     const steel = new THREE.MeshStandardMaterial({ color: 0x3a424e, metalness: 1, roughness: 0.34 }); for (const x of [-1.6, 1.6]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.34), steel); f.position.set(x, -PH + 0.05, -0.05); pane.add(f); }
-    const ringM = new THREE.MeshBasicMaterial({ color: 0xb9c8de, transparent: true, opacity: 0.22, depthWrite: false }), rings = keys.map((k, i) => { const R = reach(i, 0) * REACH, seg = 160, p = [], id = [];
+    const ringM = new THREE.MeshBasicMaterial({ color: 0xb9c8de, transparent: true, opacity: 0.10, depthWrite: false }), rings = keys.map((k) => { const R = RING * REACH, seg = 160, p = [], id = [];
       for (let j = 0; j <= seg; j++) { const a = j / seg * 6.2832, c = Math.cos(a), s = Math.sin(a); p.push(AT[k][0] + c * (R - 0.009), AT[k][1] + s * (R - 0.009), 0.13, AT[k][0] + c * (R + 0.009), AT[k][1] + s * (R + 0.009), 0.13); if (j < seg) { const x = AT[k][0] + c * R, y = AT[k][1] + s * R; if (Math.abs(x) < PW && Math.abs(y) < PH) id.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); } }
       const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setIndex(id); const m = new THREE.Mesh(q, ringM); m.userData.noMirror = true; m.renderOrder = 4; pane.add(m); return R; });
     const M = mirror(scene, pane, { y: -PH - 0.12, r: 40, fade: 12, keep: 0.82, color: 0x05080d, lift: 0.18 });
 
-    let goal = n - 1, sel = -1, healed = ctx.still, warm = ctx.still ? 0 : 1; const worst = W.reduce((a, w, i) => (w[1] > W[a][1] ? i : a), 0), cur = lv(W[ctx.still ? n - 1 : worst]);
-    const cold = new THREE.Color(0.42, 0.66, 1.0), hot = new THREE.Color(1.0, 0.23, 0.14), q = new THREE.Color(); let G = lv(W[goal]), K = rk(W[goal]);
-    const tags = keys.map((k, i) => ({ el: ctx.tag('<span class="dc-tag"><b>' + NAME[k] + '</b><i></i></span>', ICE), i, p: new THREE.Vector3(AT[k][0], AT[k][1] + reach(i, 0) * REACH + 0.16, 0.2) })); tags.forEach((t) => { t.t = t.el.querySelector('i'); });
+    let goal = n - 1, sel = -1, healed = ctx.still, warm = ctx.still ? 0 : 1; const worst = W.reduce((a, w, i) => (w[1] > W[a][1] ? i : a), 0), cur = lv(ctx.still ? n - 1 : worst);
+    const cold = new THREE.Color(0.42, 0.66, 1.0), hot = new THREE.Color(1.0, 0.23, 0.14), q = new THREE.Color(); let G = lv(goal), K = rk(goal);
+    const tags = keys.map((k, i) => ({ el: ctx.tag('<span class="dc-tag"><b>' + NAME[k] + '</b><i></i></span>', ICE), i, p: new THREE.Vector3(AT[k][0], AT[k][1] + RING * REACH + 0.16, 0.2) })); tags.forEach((t) => { t.t = t.el.querySelector('i'); });
     const say = (R) => tags.forEach((t) => { const w = word(R[t.i]); if (t.s !== w) { t.s = w; t.t.textContent = w; t.el.style.setProperty('--tag-c', w === 'strained' ? HOT : w === 'calm' ? ICE : MIDC); t.w = null; } });
-    const set = (i) => { goal = i; G = lv(W[i]); K = rk(W[i]); say(K); };
+    const set = (i) => { goal = i; G = lv(i); K = rk(i); say(K); };
     set(n - 1);
     ctx.scrub({ label: 'Go back to a week', walk: true, n, value: n - 1, fmt: (i) => H.md(W[i][0]).split(' ')[0] + ' ' + W[i][0].slice(0, 4), on: (i) => { healed = true; set(i); put('big', (i === n - 1 ? Math.round(r.now.rank) : Math.min(99, rank(0, W[i][1]))) + '%'); put('bigK', i === n - 1 ? 'of days were calmer' : 'were calmer than ' + H.md(W[i][0]).split(' ')[0] + ' ' + W[i][0].slice(0, 4)); if (ctx.still) for (let j = 0; j < 5; j++) cur[j] = G[j]; if (ctx.redraw) ctx.redraw(); } });
     const one = document.querySelector('.hub-card > .hub-one'), sl = document.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);

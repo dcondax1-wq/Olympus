@@ -7,8 +7,9 @@
            and the newest reverse repo. Marked "estimate" on the page: assets are only published once a week.
   study    does a rising or falling tide say anything about NQ next? Written down before looking: the change over 4 and over 13 weeks, against
            NQ 1, 4 and 13 weeks later = 6 looks. H.4.1 comes out Thursday 4:30 PM ET, so NQ is entered at Friday's close, never earlier.
-           Every odds has its n and the plain base rate; luck = every circular shift of the tide against NQ (overlapping weeks
-           stay together); and the 13-week look once more on quarters that do not overlap.
+           Every odds has its n and the plain base rate; luck (`apart`, the one to believe and the one on the page) = shuffling
+           weeks that do not overlap. `slide_p` slides the whole overlapping series along; its slides are near copies of each other, so it
+           flatters: 0.009 where separate quarters say about 1 in 3.
   same     the link in the SAME weeks (levels and 13-week changes): it describes, it does not forecast.
   cal      what month ends, quarter ends and mid-April do to the two drains, and the next such dates.
   px       NQ futures, data/NQ_1d.csv (starts Oct 2021): moves in points over the price that really traded (roll gaps taken off).
@@ -152,14 +153,19 @@ def shift_p(sig: np.ndarray, y: np.ndarray, gap: int = 13) -> float:
     return round(float((1 + sum(v >= real - 1e-12 for v in all_)) / (len(all_) + 1)), 3)
 
 
-def apart(sig: np.ndarray, y: np.ndarray, step: int) -> dict:
-    """the same link on weeks that do not overlap: every `step`-th week, from each possible start; the middle p of those runs"""
+def apart(sig: np.ndarray, y: np.ndarray, step: int, n: int = 2000) -> dict:
+    """The luck figure to believe. Only every `step`-th week is used, so no two results share a day; the signals are shuffled among those weeks,
+    from each possible start, and the middle answer is kept. p = how often luck gives a gap in 'share of times up' (rising less falling) at
+    least this wide; link_p = the same for the link with the size of the move."""
     ok = np.where(~np.isnan(sig) & ~np.isnan(y))[0]
-    s, y, rng, ps, n = sig[ok], y[ok], np.random.default_rng(1226), [], []
+    s, y, rng = sig[ok], y[ok], np.random.default_rng(1226)
+    gap = lambda a, up: abs(up[a > 0].mean() - up[a <= 0].mean()) if 0 < np.sum(a > 0) < len(a) else 0.0  # noqa: E731
+    hit, link, size = [], [], []
     for o in range(step):
-        a, b = s[o::step], y[o::step]; c = abs(corr(a, b)); n.append(len(a))
-        ps.append(float(np.mean([abs(corr(rng.permutation(a), b)) >= c for _ in range(500)])))
-    return {"n": int(np.median(n)), "p": round(float(np.median(ps)), 2)}
+        a, b = s[o::step], y[o::step]; up = (b > 0).astype(float); g, c = gap(a, up), abs(corr(a, b))
+        sh = [rng.permutation(a) for _ in range(n)]
+        hit.append(float(np.mean([gap(q, up) >= g - 1e-9 for q in sh]))); link.append(float(np.mean([abs(corr(q, b)) >= c - 1e-12 for q in sh]))); size.append(len(a))
+    return {"n": int(np.median(size)), "p": round(float(np.median(hit)), 2), "link_p": round(float(np.median(link)), 2)}
 
 
 def part(y: np.ndarray) -> dict:
@@ -190,9 +196,7 @@ def study(rows: list, px: tuple) -> dict:
             y = forward(days, px, fw); ok = ~np.isnan(s) & ~np.isnan(y)
             half = [corr(s[q], y[q]) for q in (ok & (np.array(days) < "2024-07-01"), ok & (np.array(days) >= "2024-07-01"))]
             looks.append({"back": bk, "fwd": fw, "rise": part(np.where(ok & (s > 0), y, np.nan)), "fall": part(np.where(ok & (s <= 0), y, np.nan)), "all": part(np.where(ok, y, np.nan)),
-                          "link": round(corr(s[ok], y[ok]), 2), "halves": [round(h, 2) for h in half], "p": shift_p(s, y)})
-    best = min(looks, key=lambda x: x["p"])
-    best["apart"] = apart(change(net, best["back"]), forward(days, px, best["fwd"]), best["fwd"])
+                          "link": round(corr(s[ok], y[ok]), 2), "halves": [round(h, 2) for h in half], "slide_p": shift_p(s, y), "apart": apart(s, y, fw)})
     # the same weeks
     at = [bisect.bisect_right(px[0], d) - 1 for d in days]
     nq = np.array([px[2][i] if i >= 0 else np.nan for i in at]); adj = np.array([px[1][i] if i >= 0 else np.nan for i in at])

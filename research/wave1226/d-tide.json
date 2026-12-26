@@ -1,7 +1,7 @@
 {
  "lane": "d-tide",
  "done": true,
- "summary": "Two new data hubs: Tide (the cash the Fed leaves in the system, as a night coast with NQ as lamp posts) and Stress (five parts of the money system as cracks in glass). Neither gives a trade: rising cash is a lead for the next quarter, not proof, and stress explains rough weeks that NQ's own last five days already show.",
+ "summary": "Two new data hubs: Tide (the cash the Fed leaves in the system, as a night coast with NQ as lamp posts) and Stress (five parts of the money system as cracks in glass). Neither gives a trade: rising cash looks good for the next quarter but luck alone does as well about 1 time in 3, and stress explains rough weeks that NQ's own last five days already show.",
  "items": [
   {
    "t": "New hub Tide: Fed cash as a coast at night, the waterline is the number, a lamp post every 4 weeks is as tall as NQ was; walk back to 2021 with a slider",
@@ -14,7 +14,12 @@
    "p": "renaissance/hubs/stress.html"
   },
   {
-   "t": "After 13 weeks of rising Fed cash NQ was higher 13 weeks later 78% of the time (106 weeks), after falling cash 50% (151), any week 62%. Luck 0.009 as the best of 6 looks, but only 20 separate quarters, where luck does as well 24% of the time: a lead, not proof",
+   "t": "The cracks now follow the word: a chip while calm, modest while normal, past the ring when strained. The first version drew big cracks on calm days",
+   "k": "fix",
+   "p": "renaissance/hubs/stress.html"
+  },
+  {
+   "t": "Not proven: after 13 weeks of rising Fed cash NQ was higher 13 weeks later 78% of the time (106 weeks), after falling cash 50% (151), any week 62%. On the 20 quarters that do not overlap luck does as well 36% of the time, about 1 in 3: that is the figure to believe, and the best of 6 looks. A looser test that lets weeks overlap says 0.009; it counts the same months many times",
    "k": "result",
    "p": "nq/hubs/tide.json"
   },
@@ -24,7 +29,7 @@
    "p": "nq/hubs/tide.json"
   },
   {
-   "t": "Stress tells how rough NQ gets: in the 5 days after strained readings NQ travels 2.76% a day from high to low, after calm ones 1.73% (251 and 522 days, luck 0.005, both halves). But NQ's own last five days say more (link 0.63 against 0.41), and once you know those, stress adds next to nothing (0.09)",
+   "t": "Stress tells how rough NQ gets: in the 5 days after strained readings NQ travels 2.76% a day from high to low, after calm ones 1.73% (251 and 522 days, both halves of the file; on 21 separate quarters luck does as well 6% of the time). But NQ's own last five days say more (link 0.63 against 0.41), and once you know those, stress adds next to nothing (0.09)",
    "k": "result",
    "p": "nq/hubs/stress.json"
   },
@@ -39,7 +44,7 @@
    "p": "nq/hubs/stress.json"
   },
   {
-   "t": "Fast test: every reading is used only after it was published, no look-ahead in ranks, slow series cannot fake a result",
+   "t": "Fast test: every reading is used only after it was published, no look-ahead in ranks, slow series cannot fake a result, and the crack in the glass always agrees with the word beside it",
    "k": "test",
    "p": "tests/test_w26_d-tide.py"
   },

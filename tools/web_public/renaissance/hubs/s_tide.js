@@ -9,6 +9,7 @@ import { table, line, years, sign, box } from './tidekit.js?v=1';
 
 const DZ = 0.2, EVERY = 4, AMP = 2.6, POST = 0.46, TALL = 2.3, IN = '#9BEBD0', OUT = '#FF9A8F', INC = [0.24, 1.0, 0.72], OUTC = [1.0, 0.27, 0.17];
 const tr = (v, d = 2) => (v / 1000).toFixed(d) + ' trillion', bn = (v) => H.int(Math.abs(v)) + ' billion', day = (d) => H.md(d) + ', ' + d.slice(0, 4);
+const oneIn = (p) => (p >= 0.45 ? 'half the time' : p >= 0.05 ? 'about 1 time in ' + Math.round(1 / p) : 'less than 1 time in 20');
 const wk = (n) => n + (n === 1 ? ' week' : ' weeks');
 
 const NOISE = `
@@ -33,7 +34,7 @@ const hub = {
   orbit: { yaw: 0.36, pitch: 0.2, dist: 12, minPitch: 0.09, maxPitch: 1.15, drift: 0.05 },
   oneK: 'Now',
   one({ r, now13 }) { const l = r.study.looks.find((q) => q.back === 13 && q.fwd === 13), w = now13 >= 0 ? l.rise : l.fall;
-    return 'Cash is ' + (now13 >= 0 ? 'up ' : 'down ') + bn(now13) + ' in 13 weeks. After a ' + (now13 >= 0 ? 'rise' : 'fall') + ' NQ was higher 13 weeks later ' + w.up + '% of the time, normally ' + l.all.up + '%. Only ' + l.apart.n + ' separate quarters: a lead, not proof.'; },
+    return 'Cash is ' + (now13 >= 0 ? 'up ' : 'down ') + bn(now13) + ' in 13 weeks. No proven edge in that: NQ was higher 13 weeks later ' + w.up + '% of the time, normally ' + l.all.up + '%, but luck alone does as well ' + oneIn(l.apart.p) + '.'; },
   async data() {
     const r = await json('../../nq/hubs/tide.json').catch(() => { throw new Error('the Fed figures did not load. Check the signal and open this page again.'); });
     const W = (r.weeks || []).map((a) => Object.fromEntries(r.cols.map((c, i) => [c, a[i]]))); if (W.length < 100) throw new Error('the Fed figures are not on file yet');
@@ -44,9 +45,9 @@ const hub = {
     const L = W[W.length - 1], P = W[W.length - 14], st = r.study, best = st.looks.find((q) => q.back === 13 && q.fwd === 13), s = st.same;
     put('span', 'to ' + day(L.d)); put('big', (L.net / 1000).toFixed(2) + ' trillion');
     put('cap', r.headline + ' You are standing at the newest week and looking back along the beach to 2021. The further the sea comes up the sand, the more cash there is. There is a lamp every four weeks, as tall as NQ was; it burns green when the cash had grown over 13 weeks and coral when it had shrunk. The pale line is the high-water mark of ' + W.reduce((a, b) => (b.net > a.net ? b : a)).d.slice(0, 4) + '. The waterline is drawn smoothed over about a month; every number is the exact one.');
-    put('find', 'One lead out of six looks. After 13 weeks of rising cash NQ was higher 13 weeks later ' + best.rise.up + '% of the time (' + best.rise.n + ' weeks), after falling cash ' + best.fall.up + '% (' + best.fall.n + '). Any week: ' + best.all.up + '%. Shorter waits show nothing.');
-    box('tdTab').append(table(['Cash over, NQ after', 'Rising', 'Falling', 'Any', 'Luck'], st.looks.map((q) => ({ hot: q === best, c: [[q.back + ' weeks', 'then ' + wk(q.fwd)], [q.rise.up + '%', sign(q.rise.avg, 1, '%')], [q.fall.up + '%', sign(q.fall.avg, 1, '%')], [q.all.up + '%', sign(q.all.avg, 1, '%')], q.p.toFixed(q.p < 0.1 ? 3 : 2)] }))));
-    put('findN', 'Share of times NQ was higher, and its average move, ' + day(st.from) + ' to now. Luck = how often the same tide, slid along to the wrong dates, does as well. With six looks the best one has to beat about 0.008 to count, and this one just misses. The weeks overlap: there are only ' + best.apart.n + ' separate quarters here, and on those alone luck does as well ' + Math.round(100 * best.apart.p) + '% of the time. So it is a lead to watch, not an edge to trade.');
+    put('find', 'Not proven. Six looks, and luck explains them all. The widest gap: after 13 weeks of rising cash NQ was higher 13 weeks later ' + best.rise.up + '% of the time (' + best.rise.n + ' weeks), after falling cash ' + best.fall.up + '% (' + best.fall.n + '). Any week: ' + best.all.up + '%. But that is only ' + best.apart.n + ' separate quarters, and on those luck alone does as well ' + oneIn(best.apart.p) + '.');
+    box('tdTab').append(table(['Cash over, NQ after', 'Rising', 'Falling', 'Any', 'Luck'], st.looks.map((q) => ({ hot: q === best, c: [[q.back + ' weeks', 'then ' + wk(q.fwd)], [q.rise.up + '%', sign(q.rise.avg, 1, '%')], [q.fall.up + '%', sign(q.fall.avg, 1, '%')], [q.all.up + '%', sign(q.all.avg, 1, '%')], q.apart.p.toFixed(2)] }))));
+    put('findN', 'Share of times NQ was higher, and its average move, ' + day(st.from) + ' to now. Luck = how often shuffled weeks, none overlapping, give a gap as wide; under 0.05 would be a start, and with six looks it should be under 0.01. A looser test that lets the weeks overlap says ' + best.slide_p.toFixed(3) + ' for the last row, but it counts the same months many times: do not believe that one.');
     const m = years(W.map((w) => w.d)), i0 = W.findIndex((w) => w.nq != null);
     line(box('tdLine'), { v: W.map((w) => w.net), name: 'Cash in the system', last: tr(L.net), label: 'Cash in the system from ' + tr(W[0].net) + ' in 2021 to ' + tr(L.net) + ' now' });
     line(box('tdLine'), { v: W.map((w) => w.nq), cls: 'b', name: 'NQ', last: H.int(L.nq), marks: m, h: 132, label: 'NQ from ' + H.int(W[i0].nq) + ' in October 2021 to ' + H.int(L.nq) });
@@ -57,7 +58,7 @@ const hub = {
     put('now', (r.now ? 'Newer daily figures: the Treasury held ' + bn(r.now.tga) + ' on ' + H.md(r.now.tga_d) + ', so the cash is now about ' + tr(r.now.net) + ' (estimate, the Fed’s own total is from ' + H.md(L.d) + '). ' : '') + 'When the Treasury fills its account, or money parks in the reverse repo, that cash leaves the market. Bank reserves: ' + tr(L.res) + '.');
     const q = (r.cal || []).find((x) => x.k === 'quarter'), t = (r.cal || []).find((x) => x.k === 'april');
     put('next', (q ? H.md(q.d) + ' is a quarter end: money parks at the Fed for a few days. The reverse repo rose into ' + q.up + ' of the last ' + q.n + ' quarter ends, typically by ' + bn(q.med) + ', then it comes back. ' : '') + (t ? 'Tax time in ' + (t.d.slice(0, 4)) + ': between April 10 and 30 the Treasury’s cash grew in ' + t.up + ' of ' + t.n + ' years, typically by ' + bn(t.med) + '. That is the biggest regular ebb of the year.' : '') || 'No dates on file.');
-    put('means', 'It is a slow background, not a signal for a day or a week. Rising cash is a mild tailwind for the next quarter, falling cash removes it. Nothing here says what NQ does tomorrow.');
+    put('means', 'It is a slow background, not a signal for a day or a week. NQ did better in quarters after the cash rose, but too few quarters are on file to tell that from luck. Use it to understand the news, not to pick a side.');
     put('cannot', 'NQ prices on file start in October 2021, so this is one cycle: one bear market and one long climb. The Fed publishes on Thursday afternoon for the Wednesday before, so the newest days are missing. “Cash in the system” is a trader’s sum, not an official Fed number.');
     put('src', 'Source: ' + r.src + '. NQ is entered at the first close after publication, never earlier.');
   },

@@ -6,6 +6,7 @@ import importlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 import numpy as np
@@ -50,7 +51,17 @@ check("stress: a later day never changes an earlier rank", np.allclose(S.past_ra
 check("stress: spells, not days, are counted", S.spells(np.array([1, 1, 0, 1] + [0] * 20 + [1], bool)) == 2)
 r = np.random.default_rng(5); a, b = np.cumsum(r.normal(size=260)), np.cumsum(r.normal(size=260))
 check("luck: two unrelated slow walks are not called a finding", T.shift_p(a, b) > 0.02, T.shift_p(a, b))
+q = T.apart(a, b, 13, 200); check("luck: the believed figure comes from weeks that do not overlap", q["n"] == 20 and 0 <= q["p"] <= 1, q)
 check("luck: a real link is found", T.shift_p(a, a + r.normal(size=260) * 0.1) < 0.01)
+
+# ---- the crack in the glass never disagrees with the word beside it
+kit = os.path.join(W, "renaissance", "hubs", "tidekit.js")
+p = subprocess.run(["node", "--input-type=module", "-e", "globalThis.document={};const m=await import('data:text/javascript;base64,'+(await import('node:fs')).readFileSync(process.argv[1]).toString('base64'));"
+                    "const o=[];for(let q=0;q<=100;q++)o.push([m.word(q),m.crack(q,q,75,100)]);console.log(JSON.stringify([m.RING,o]))", kit], capture_output=True, text=True, timeout=30)
+ring, o = json.loads(p.stdout) if p.returncode == 0 else (0, [["", 0]])
+size = {w: [v for k, v in o if k == w] for w in ("calm", "normal", "strained")}
+check("glass: calm is a chip, normal stays inside the ring, strained starts at it, the worst reaches the edge", p.returncode == 0 and max(size["calm"]) < ring * 0.45 and max(size["normal"]) < ring <= min(size["strained"]) and size["strained"][-1] == 1
+      and all(a[1] <= b[1] for a, b in zip(o, o[1:])), p.stderr[-300:] or size)
 
 # ---- the files on the site
 MONEY = re.compile(r"\$\s?\d|\bprofit|\bpayout|\bdrawdown|\beval\b|\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b", re.I)

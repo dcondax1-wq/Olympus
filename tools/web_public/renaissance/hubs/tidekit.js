@@ -38,3 +38,9 @@ export function bars(into, rows, label) {
 }
 /** where each new year starts in a list of days, as chart marks */
 export const years = (d, every = 1) => { const o = []; d.forEach((x, i) => { if (i && x.slice(0, 4) !== d[i - 1].slice(0, 4) && +x.slice(0, 4) % every === 0) o.push([i, x.slice(0, 4)]); }); return o; };
+/** Stress: the word beside a part, and how far its crack reaches (0 = whole, 1 = the edge of its glass). Both come from the same place in the part's own
+ *  history (q = % of days that were calmer), so the picture can never disagree with the word: a chip while calm, modest while normal, at RING where
+ *  strained begins (75%), and from there evenly with the reading v, from p75 to the worst week on file. */
+export const RING = 0.4;
+export const word = (q) => (q >= 75 ? 'strained' : q >= 40 ? 'normal' : 'calm');
+export const crack = (q, v, p75, worst) => (q < 75 ? RING * (0.1 + 0.9 * Math.pow(q / 75, 1.7)) : RING + (1 - RING) * Math.max(0, Math.min(1, (v - p75) / (worst - p75))));
