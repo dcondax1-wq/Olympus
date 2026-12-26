@@ -44,7 +44,7 @@ export const CODES = {
   room_stuck: 'under $100 of room above the floor', room_low: 'a quarter of the max loss or less left above the floor',
   pc_ok: 'PC heard on time', bot_ok: 'bot and bot server running', nt_ok: 'NinjaTrader open, connected, lists every armed account',
   armed_ok: 'every account that is on is armed', bars_ok: 'price bars fresh', k7_ok: '7-day clocks fine', room_ok: 'room fine', acct_ok: 'the account is fine',
-  all_ok: 'everything checked is fine',
+  all_ok: 'everything checked is fine', emergency: 'a stuck trade, the PC off with a trade open, or "emergency": the steps, no checks',
 };
 
 /* ------------------------------------------------------------------------------------------------ words */
@@ -121,7 +121,33 @@ const WHY_STRAT = R('\\b(more|less|fewer|so few|so little|often|usually|strateg\
 /* never ours: the personal assistant, settings, page design, money numbers (answers.js and the brain own those) */
 const GUARD = R('\\b(remind|reminder|remember|note|notes|weather|forecast|timer|alarm|define|translate|joke|my name|bot name|agency name|rename|theme|layout|design|colou?rs?|font|page|screen|button|typo|spelling|how much|balance|payouts?|profit|price(?! bars?\\b)|levels?|tax|taxes|planner|calendar|kalshi|agency|leads?|website)\\b');
 
+/* an emergency (12-26): a trade that hangs, the PC / the internet / NinjaTrader gone with a trade open, "emergency", "flatten everything". The steps are
+   the owner manual's (renaissance/mffu.html #emergency), at once: no feed, no checks. Status questions ("is a trade open") stay with answers.js. */
+const SOS = [
+  R('\\bemergency\\b'),
+  R('\\b(trade|position) (is |looks |seems |got |just )?(stuck|frozen|froze|hanging|hung|wont close|cant close|not closing)\\b|\\b(stuck|frozen|froze|hung|crashed|died) (in|with|during) (a|the|my|this|an open) (open )?(trade|position)\\b'),
+  R('(?=.*\\b(pc|computer|laptop|bot|internet|wifi|power|ninjatrader|nt8?)( \\w+)? (off|dead|down|died|out|silent|gone|crashed|froze|frozen)\\b)(?=.*\\b((trade|position)( is| still| is still)? open|open (trade|position)|in a trade)\\b)'),
+  R('^ ((please|jarvis|how do i|how can i|can i|i need to|i want to) )*(flatten|get (me )?out of (a|the|my|this) (trade|position))\\b'),
+];
+const SOS_NOT = R('\\b(fund|funds|savings?|remind|contacts?|kalshi|agency|leads?|websites?|any|how (much|many)|yesterday|last (week|month))\\b');
+export function emergency(q) { const n = N(q); return n.length < 300 && !SOS_NOT.test(n) && SOS.some((rx) => rx.test(n)); }
+function sosReply() {
+  const fix = 'Want out now, PC on: your PC link, the safety page, FLATTEN (tap twice). PC off, or that page does not open: Tradovate / MFFU app on the phone > the account > Flatten.';
+  return {
+    text: ["An open trade's stop and target sit at the broker. They still work if the PC, NinjaTrader or the internet dies.", 'Do nothing first: the stop and target close the trade even if the bot is frozen.',
+      '1. Want out now, PC on: your PC link, the safety page, FLATTEN (tap twice). The bot keeps running, no new entry today.',
+      '2. PC off, or that page does not open: Tradovate / MFFU app on the phone > the account > Flatten.',
+      '3. Never add a stop yourself. Tell Claude what you saw.',
+      '4. PC off or silent: at the PC, double-click tools/bat/PC_DOCTOR.bat. It only looks. Read MOST LIKELY CAUSE and run the line under NEXT STEP.',
+      'Every step is on the MFFU center page, under Emergency.'].join('\n'),
+    say: "Do nothing first: an open trade's stop and target sit at the broker and still work if the PC dies. To get out now: with the PC on, the safety page, then flatten. With the PC off, the Tradovate or MFFU app on your phone, the account, then flatten.",
+    links: [{ href: link('mffu').href + '#emergency', label: 'Emergency steps' }], intent: 'fixit', from: "your owner manual's Emergency card · no live check",
+    findings: [{ code: 'emergency', level: 'info', who: 'Open trade', text: "The steps for a stuck trade or a dead PC. This is not a live check.", fix }], request: null,
+  };
+}
+
 export function match(q) {
+  if (emergency(q)) return true;
   const n = N(q);
   if (n.length < 4 || n.length > 300 || GUARD.test(n)) return false;
   if (POS.some((rx) => rx.test(n))) return true;
@@ -543,6 +569,7 @@ export function createFixit(opts) {
     return { BL: ok ? BL : null, lite, core, heardT, m, off: await offDays(raw) };
   }
   async function diagnose(q) {
+    if (emergency(q)) return sosReply();
     const now = nowS();
     try {
       const g = await gather(now);
@@ -598,6 +625,6 @@ export function createFixit(opts) {
     writeLog(l.concat([{ t: nowMs, h }]));
     return { ok: true };
   }
-  return { match, diagnose, send, sentToday, CODES };
+  return { match, emergency, diagnose, send, sentToday, CODES };
 }
 export default createFixit;

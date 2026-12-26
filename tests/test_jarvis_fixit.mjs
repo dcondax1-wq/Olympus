@@ -183,6 +183,21 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
       /double-click BOTS_BACK\.bat/.test(r.text) && n === 1 && r.text.includes('not even the 7-day keep-alive: ask Claude for the next click') && !/type your phrase|START_BOT/i.test(r.text), { n, text: r.text });
   }
 }
+// b4c (2026-12-26): a trade that hangs or an emergency gets the owner manual's steps at once, without waiting for any PC report
+{
+  const yes = ['a trade is stuck', 'a trade is stuck what do i do', 'the pc is off and a trade is open', 'the pc is off and a trade is open what do I do', 'emergency', "it's an emergency", 'my position is stuck', 'the bot froze in a trade',
+    'open trade and the internet died', 'ninjatrader crashed with a trade open', 'how do I flatten everything', 'get me out of this trade', 'the trade wont close'],
+    no = ['what is my emergency fund', 'emergency savings', 'is a trade open', 'the pc is off', 'any trades open', 'when does the bot flatten', 'is the pc off and is any trade open', 'why is the bot stuck, no trades today', 'a kalshi trade is stuck',
+      'how do I get out of trading', 'any emergency leads for the agency', 'how much did the open trade make'];
+  check('b4c. a stuck trade, the PC off with a trade open, "emergency", flatten: ours; status questions, the emergency fund, Kalshi: not', yes.every((q) => FX.match(q) && FX.emergency(q)) && no.every((q) => !FX.emergency(q)),
+    { missed: yes.filter((q) => !FX.match(q)), wrong: no.filter((q) => FX.emergency(q)) });
+  const dead = { F: FX.createFixit({ feed: () => new Promise(() => {}), model: () => new Promise(() => {}), botlight: null, now: () => MON10, storage: memStore(), fetch: async () => { throw new Error('offline'); } }) }, t0 = Date.now();
+  const r = await ask(dead, 'the pc is off and a trade is open');
+  check('b4c. the steps: stop and target still work, do nothing first, FLATTEN on the safety page, else the Tradovate / MFFU app, never add a stop yourself, PC_DOCTOR.bat; no feed needed; a link to the full card',
+    Date.now() - t0 < 1000 && r.text.startsWith("An open trade's stop and target sit at the broker. They still work if the PC, NinjaTrader or the internet dies.") && /Do nothing first/.test(r.text) && /FLATTEN \(tap twice\)/.test(r.text)
+    && /Tradovate \/ MFFU app on the phone > the account > Flatten/.test(r.text) && /Never add a stop yourself/.test(r.text) && /PC_DOCTOR\.bat/.test(r.text) && r.findings[0].code === 'emergency' && r.links[0].href.endsWith('/renaissance/mffu.html#emergency')
+    && !/guarantee|safe\b.*always/i.test(r.text), r);
+}
 // b5. all fine
 {
   const w = world(MON10, post(MON10));
