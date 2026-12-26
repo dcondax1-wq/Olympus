@@ -8,7 +8,7 @@
  * placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page); the Add button above it.
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data'), nq/news_week.json (the economic
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import * as F from './fincore.js?v=1';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
   wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=9';

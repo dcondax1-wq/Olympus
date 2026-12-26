@@ -61,4 +61,11 @@ check('accounts: with the PC silent the pause still holds every forecast (tradin
   wc(A, wk, '2026-12-26'); const clock = wk.weeks[0].clock;
   check('MFFU accounts: the 7-day rule names each last fill and last day from the week file, on all 5 accounts', !clock || clock.length < 5 || clock[0].last_fill > '2026-12-22' || A.every((a) => /^Last fill 2026-12-2[12]/.test(a.rules[0].text)) && A[1].rules[0].state === 'close' && A[0].rules[0].state === 'ok', A.map((a) => a.rules[0])); }
 { const e = JSON.parse(rd('edge.json')).bots.lit, j = rd('journal', 'edge.js'); check('edge page: the last 40 sessions (../edge.json) stand beside the 2026 numbers', Number.isFinite(e.usd_month) && /getJSON\('\.\.\/edge\.json'\)/.test(j) && /over the last \$\{n4\.sessions\} sessions/.test(j), e); }
+{ const H = req(join(W, 'renaissance', 'hqcore.js')), raw = { trades: JSON.parse(rd('trading', 'trades.json')), board: JSON.parse(rd('board', 'board.json')) }, api = H.context ? H : globalThis.HQC || H;
+  const c = api.context(raw, Date.parse('2026-12-26T22:00:00Z') / 1000), v = (k) => { const m = api.mffuView(k, c); return m && m.payout ? m.payout.need : null; }, at = v('atlas'), r1 = v('rapid1');
+  check('MFFU center: a day count the report does not carry is never "0 of at least 4"; ATLAS shows its 50% best-day rule', !!at && !!r1 && !r1.some((x) => /^0 of/.test(x.v)) && r1.some((x) => /^at least \d+ \(4 needed\)$/.test(x.v)) && at.some((x) => /met at about \$1,352/.test(x.v)), [at, r1]); }
+{ const g = rd('nq', 'accounts_gauge.js'), w = { module: { exports: {} }, HQ_CORE: req(join(W, 'renaissance', 'hqcore.js')) }; w.window = w; w.globalThis = w; (new Function('module', 'exports', 'window', 'globalThis', 'self', g))(w.module, w.module.exports, w, w, w);
+  const G = w.ACCT_GAUGE || w.module.exports, H = req(join(W, 'renaissance', 'hqcore.js')), n = Date.parse('2026-12-26T22:00:00Z') / 1000;
+  const c = H.context({ trades: JSON.parse(rd('trading', 'trades.json')), board: JSON.parse(rd('board', 'board.json')), review: JSON.parse(rd('nq', 'week_review.json')) }, n), L = G.lead(c.accounts, n);
+  check('the 7-day line says the keep-alive does it, not him', /trade by Mon\sDec\s28/.test(L.t) && /The keep-alive places it \(1 MNQ\).*nothing for you to trade/.test(L.s), L); }
 console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

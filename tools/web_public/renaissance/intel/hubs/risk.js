@@ -1,5 +1,5 @@
 // 23 RISK INTELLIGENCE: a simulator first. Pick the risk a trade and watch 1,000 possible quarters; then room, tails and how much the two bots really spread the risk. Percent and R only.
-import { hub, h, s, sect, nums, kind, source, sg, tone, date, stats, trades, within, corr, rng, quant, accounts, offNote, lines, seg, bars, chart, sc, int, spark, none } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, sg, tone, date, stats, trades, within, corr, rng, quant, accounts, offNote, lines, seg, bars, chart, sc, int, spark, none } from './_trade.js?v=2';
 const BO = 'board/board.json', GO = 'business/goals.json';
 export default hub('risk', {
   wide: true, files: [BO, GO, '~trades', '~days'], pfiles: [BO],

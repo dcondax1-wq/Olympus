@@ -1,5 +1,6 @@
 // The shared kit of the Olympus, JARVIS and Knowledge hubs (lane d-ops). No data of its own: small DOM helpers, the source line every
 // number carries, ages, range, and careful readers for this phone's own stores. Text from files is always textContent, never markup.
+import { where } from './_names.js?v=1';
 const HERE = new URL('.', import.meta.url), SITE = new URL('../../../', HERE);
 const V = '1';
 let css = null;
@@ -59,8 +60,10 @@ export function T(v) {
   if (!m[2]) return Date.parse(m[1] + 'T12:00:00-05:00');
   return Date.parse(m[1] + 'T' + m[2] + ':00' + (m[4] === 'ET' ? '-05:00' : !m[4] || m[4] === 'UTC' ? 'Z' : m[4]));
 }
-const et = (o) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o });
-export const dayET = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(T(t)));
+const FMT = {};   // building a formatter is the slow part: each kind once for the page
+const et = (o) => { const k = JSON.stringify(o); return FMT[k] || (FMT[k] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o })); };
+const DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
+export const dayET = (t) => DAY_FMT.format(new Date(T(t)));
 export const clock = (t) => et({ hour: 'numeric', minute: '2-digit' }).format(new Date(T(t)));
 export const dDay = (d) => et({ month: 'short', day: 'numeric' }).format(new Date(T(d)));
 export const dLong = (d) => et({ weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(T(d)));
@@ -80,7 +83,7 @@ export const bytes = (b) => (b > 1e6 ? (b / 1e6).toFixed(b > 2e7 ? 0 : 1) + ' MB
 // ---------------------------------------------------------------- pieces
 const KIND = { live: 'Live', recorded: 'Recorded', tested: 'Tested', simulated: 'Simulated', estimate: 'Estimate', yours: 'Yours, on this phone', hand: 'Written by hand' };
 /** the line under every number: what kind of number, which file, how old */
-export const src = (kind, file, at, how) => h('p.ox-src', h('b', KIND[kind] || kind), ' ' + [file, at ? (BUILT.has(at) ? 'read ' : '') + ago(at) : null].filter(Boolean).join(', '), how ? h('span.ox-how', how) : null);
+export const src = (kind, file, at, how) => h('p.ox-src', h('b', KIND[kind] || kind), ' ' + [where(file), at ? (BUILT.has(at) ? 'read ' : '') + ago(at) : null].filter(Boolean).join(', '), how ? h('span.ox-how', how) : null);
 export const sec = (title, note, ...kids) => h('section.ox-sec', h('div.ox-h', h('h2', title), note ? h('span', note) : null), ...kids);
 export const lead = (line, sub) => h('header.ox-lead', h('p.ox-line', line), sub ? h('p.ox-sub', sub) : null);
 export const empty = (t, x) => h('div.ox-empty', h('b', t), h('p', x));

@@ -7,7 +7,7 @@
   "bought": [
    {"what": "MFFU Builder 50K eval (Zlarior / LIT)", "usd": 91.80, "kind": "eval"},
    {"what": "MFFU Builder 25K eval (ATLAS)", "usd": 63.00, "kind": "eval"},
-   {"what": "MFFU 25K eval (BLITZ, paper / hidden)", "usd": 43.00, "kind": "eval"}
+   {"what": "MFFU 25K eval (the paper scalper)", "usd": 43.00, "kind": "eval"}
   ],
   "subscriptions": [],
   "note": "Evals from research/props/roadmap.json paid_already ($197.80). No monthly subscription is on the money plan: every business account is a free plan. Add a line here if you start paying for one (name, $ a month).",

@@ -19,6 +19,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -188,8 +189,11 @@ def conn_part(base):
         for i in range(3):
             reads.clear()
             b.poll_once()
-            counts.append(sum(1 for r in reads if r.endswith(".txt")))
+            # the 300 order / connection files; the feed's own few small files (tick size, position, feed status) do not grow with orders
+            counts.append(sum(1 for r in reads if r.endswith(".txt") and not re.search(r"_instrument\.txt$|_Position\.txt$|^le_feed_status\.txt$", r)))
+            small = len([r for r in reads if r.endswith(".txt")]) - counts[-1]
         check("a poll with 300 order files in outgoing: a few file reads once warm (was 604)", max(counts[1:]) <= 5, counts)
+        check("... and the feed's own small files: at most a dozen reads a poll, whatever the number of orders", small <= 12, small)
     finally:
         ninjatrader._read_text = orig
 

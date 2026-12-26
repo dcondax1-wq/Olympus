@@ -46,8 +46,8 @@
    "title": "Entry",
    "lines": [
     "A limit order at the CISD level works for 30 minutes.",
-    "Once price taps it, the bot gives it up to 20 one-minute candles to print a 1m CISD (a 1m close back above the open of the last run of 1m down-closes into the low since the tap), then buys at the next 1m open (+1 tick slippage).",
-    "The setup is dropped if the sweep extreme breaks, the target trades before the tap, 30 minutes pass without a tap, 20 minutes pass without the confirmation, or it is 15:55.",
+    "Once price taps it, the bot gives it up to 22 one-minute candles to print a 1m CISD (a 1m close back above the open of the last run of 1m down-closes into the low since the tap), then buys at the next 1m open (+1 tick slippage).",
+    "The setup is dropped if the sweep extreme breaks, the target trades before the tap, 30 minutes pass without a tap, 22 minutes pass without the confirmation, or it is 15:55.",
     "A day without clean 1m bars runs the same rules on 5m candles (4 five-minute candles for the confirmation)."
    ]
   },
@@ -527,5 +527,5 @@
   "weekly loss stop": "weekly stop",
   "winrate": "win rate"
  },
- "sha": "a4bbd891ca21"
+ "sha": "6bc703d12b14"
 }

@@ -1,5 +1,6 @@
 // 03 Evolution: Olympus as a river. Every day since the first saved change is one slice, thick = more work, split by area. Drag along it to
 // read what was built that day; below, the pages in the order they were born, the decisions, and what still does not work.
+import { where } from './_names.js?v=1';
 import { h, s, hub, ops, dDay, dLong, n0, pl, src, sec, lead, peek, range, cols, href, more, reduced, plain, chore } from './ops-kit.js';
 const SHADE = [1, 1, 1, 1, 1, 1, 1, 1];
 function river(days, areas, pick) {
@@ -38,7 +39,7 @@ export default hub('olympus-evolution', 'Olympus evolution', 'olympus', 'evoluti
   el.append(sec('Where the work moved', 'Changes a day, first half against second half', h('div.ox-shift', ch.map(([n, a, b]) => h('p', h('span', n), h('b', a.toFixed(1) + ' to ' + b.toFixed(1)), h('i', { data: { s: b >= a ? 'up' : 'down' } }, b >= a ? 'more' : 'less')))), src('recorded', 'the repository\'s history', H.at)));
   const by = {}; for (const p of H.pages) (by[p.d] = by[p.d] || []).push(p);
   el.append(sec('When each page was born', null, h('ol.ox-births', Object.entries(by).reverse().map(([d, ps]) => h('li', h('time', dDay(d)), h('div', ps.map((p) => h('a', { href: href(p.p) }, h('b', p.t), h('small', p.x))))))), src('recorded', 'first save of each page on the map', H.at)));
-  if (H.marks.length) el.append(sec('Rules and decisions', null, more(H.marks.slice().reverse(), (m) => h('details.ox-ev', h('summary', h('time', dDay(m.d)), h('span', m.t)), h('div', m.r && m.r !== m.t ? h('p.ox-p', m.r) : null, h('p.ox-src', m.f))), 6), src('recorded', 'research/mnemosyne/registry.json', H.at)));
+  if (H.marks.length) el.append(sec('Rules and decisions', null, more(H.marks.slice().reverse(), (m) => h('details.ox-ev', h('summary', h('time', dDay(m.d)), h('span', m.t)), h('div', m.r && m.r !== m.t ? h('p.ox-p', m.r) : null, h('p.ox-src', where(m.f)))), 6), src('recorded', 'research/mnemosyne/registry.json', H.at)));
   const lim = H.gaps.map((g) => [g.t, g.x, g.f]); if (J && J.exam && J.exam.script) lim.unshift(['JARVIS on new questions', `${J.exam.script[0]} of ${J.exam.script[1]} right. He does far better on questions he has already been fixed for.`, 'docs/JARVIS_PROOF.md']);
-  el.append(sec('What still does not work', null, h('div.ox-rows', lim.map(([t, x, f]) => h('div.ox-lim', h('b', t), h('p.ox-p', x), h('p.ox-src', f))))));
+  el.append(sec('What still does not work', null, h('div.ox-rows', lim.map(([t, x, f]) => h('div.ox-lim', h('b', t), h('p.ox-p', x), h('p.ox-src', where(f)))))));
 }, async (el) => { const H = await ops('history'), d = H.days.slice(-30), w = H.days.slice(-7).reduce((a, x) => a + x.n, 0); peek(el, 'olympus', n0(w) + ' changes', 'in the last 7 days', cols(d.map((x) => x.n))); });

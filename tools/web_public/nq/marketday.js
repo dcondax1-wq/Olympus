@@ -13,8 +13,9 @@
   function add(day, n) { var d = utc(day); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function wd(day) { return utc(day).getUTCDay(); }
   function gap(a, b) { return Math.round((utc(b) - utc(a)) / 864e5); }
+  var ET_FMT = null;   // one formatter for the page: building it is the slow part
   function et(t) {
-    var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    var p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))
       .formatToParts(new Date(t * 1000)).forEach(function (x) { p[x.type] = x.value; });
     return { day: p.year + '-' + p.month + '-' + p.day, min: +p.hour * 60 + +p.minute };
   }

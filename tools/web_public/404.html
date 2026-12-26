@@ -11,9 +11,9 @@
   try {
     var p = decodeURIComponent(location.pathname), m, to = '', q = location.search, h = location.hash;
     if (/[?&]from404=1/.test(q)) return;
-    if ((m = /\/writeups\/([\w.-]+?)(?:\.md)?$/.exec(p))) to = '/clio/?read=' + encodeURIComponent(m[1]) + '&from404=1';
+    if ((m = /\/writeups\/([\w.-]+?)(?:\.md)?$/.exec(p))) to = '/renaissance/hubs/brain.html?note=' + encodeURIComponent(m[1]);
     else {
-      var OLD = { mind: '/renaissance/brainview.html', vault: '/renaissance/brainview.html', research: '/renaissance/hubs/brain.html', writeups: '/clio/', study: '/deepfield/', replays: '/nq/replay.html', charts: '/journal/', 'space.html': '/renaissance/home.html' };
+      var OLD = { mind: '/renaissance/brainview.html', vault: '/renaissance/brainview.html', research: '/renaissance/hubs/brain.html', writeups: '/renaissance/hubs/brain.html', study: '/deepfield/', replays: '/nq/replay.html', charts: '/journal/', 'space.html': '/renaissance/home.html' };
       var k = p.replace(/^\/+|\/+$/g, '').replace(/\/?index\.html$/, '');
       if (Object.prototype.hasOwnProperty.call(OLD, k)) to = OLD[k];
     }
@@ -21,7 +21,7 @@
   } catch (e) { /* the page below still helps */ }
 })();
 </script>
-<script src="/renaissance/theme.js?v=10"></script>
+<script src="/renaissance/theme.js?v=11"></script>
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <title>Page not found · Olympus</title>

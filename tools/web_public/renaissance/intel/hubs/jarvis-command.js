@@ -25,5 +25,5 @@ export default hub('jarvis-command', 'JARVIS command', 'jarvis', 'desk', async (
       h('section', h('h3', 'Done'), h('div.ox-rows', done.slice(0, 5).map((t) => h('p.ox-row', light('ok'), h('span', t.text))), ran(x.U))));
   };
   await draw(); el.append(src('live', 'this phone\'s JARVIS lists', Date.now()), src('recorded', 'the night jobs and open decisions', d.U.at));
-  el.append(sec('What he can do for you', `${d.J.tools.length} skills`, more(d.J.tools, (t) => h('details.ox-ev', h('summary', h('span', (t.n[0].toUpperCase() + t.n.slice(1)).replace(/_/g, ' '))), h('p.ox-p', t.d)), 6), src('recorded', 'tools/web_public/jarvis', d.J.at)));
+  el.append(sec('What he can do for you', `${d.J.tools.length} skills`, more(d.J.tools, (t) => h('details.ox-ev', h('summary', h('span', (t.n[0].toUpperCase() + t.n.slice(1)).replace(/_/g, ' ').replace(/^Whats/, 'What\u2019s').replace(/\bolympus\b/, 'Olympus'))), h('p.ox-p', t.d)), 6), src('recorded', 'tools/web_public/jarvis', d.J.at)));
 }, async (el) => { const d = await desk(), n = d.todos.filter((x) => !x.done).length + d.wait.length; peek(el, 'jarvis', n ? `${n} waiting on you` : 'Nothing waiting', d.jobs[0] ? `Next: ${d.jobs[0].name}, ${clock(d.jobs[0].D.next)}` : 'No job planned'); });

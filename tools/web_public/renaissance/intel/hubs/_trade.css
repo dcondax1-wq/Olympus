@@ -47,7 +47,7 @@ html[data-scheme="light"] .tx { --t-vio: #6338D6; }
 
 .tx .ch { position: relative; margin-top: 16px; }
 .tx .ch svg, .tx .ch canvas { display: block; width: 100%; touch-action: pan-y; }
-.tx .ch text { font: 400 12px var(--hs-font, Inter, system-ui, sans-serif); fill: var(--t-3); font-variant-numeric: tabular-nums; }
+.tx .ch text { font: 400 13px var(--hs-font, Inter, system-ui, sans-serif); fill: var(--t-3); font-variant-numeric: tabular-nums; }
 .tx .ch text.l { fill: var(--t-ink); font-weight: 500; font-size: 13px; }
 .tx .read { min-height: 40px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--t-2); }
 .tx .read b { color: var(--t-ink); font-weight: 600; }
@@ -72,7 +72,7 @@ html[data-scheme="light"] .tx { --t-vio: #6338D6; }
 .tx .bar .f { position: absolute; top: 5px; height: 12px; border-radius: 3px; min-width: 2px; }
 .tx .bar .w { position: absolute; top: 10.5px; height: 1px; background: var(--t-ink); opacity: .75; }
 .tx .bar .v { text-align: right; font-weight: 600; }
-.tx .bar.few { opacity: .62; }
+.tx .bar.few .t { opacity: .62; }
 .tx .cols { display: grid; gap: 40px; }
 .tx .cols > section { margin-top: 0; }
 .tx .none { padding: 22px 0; color: var(--t-2); max-width: 60ch; }

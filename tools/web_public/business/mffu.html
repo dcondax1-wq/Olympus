@@ -117,6 +117,7 @@
   .mv-f.red, .mv-f.gone { border-color: rgba(239,68,68,.7); background: rgba(239,68,68,.08); } .mv-f.red .mv-t, .mv-f.gone .mv-t { color: #ff8a8a; }
   .mv-f.red .mv-bar > i, .mv-f.gone .mv-bar > i { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,.6); }
   /* q-accounts 12-26: nothing under 13 px */
+  .ox-vn { white-space: normal; font-size: 13px; text-align: center; } .ox-tl, .ox-ti.none { font-size: 13px; }
   .mf-asof, .mf-src, .mf-st, .mf-big span, .mf-big small, .kv2 dd small, .rs, .rb small, .planned small, .mv-l, .mv-s, .mv-fc small, .mf-list small { font-size: 13px; }
 </style>
 <link rel="stylesheet" href="../nqdeep.css?v=4">
@@ -131,7 +132,7 @@
   <p id="status" class="note feed" role="status" aria-live="polite">Loading...</p>
   <section class="ag-card card mf-now" id="now" aria-label="Right now"></section>
   <p class="note" data-hold hidden></p>
-  <div data-ox-tick style="height:34px;margin:16px 0 12px"></div><div data-ox-vault style="height:112px;margin:0 0 12px"></div>
+  <div data-ox-tick style="height:34px;margin:16px 0 12px"></div>
   <section class="ag-card card" id="buyGate" aria-label="Buy gate" hidden style="margin-top:16px"></section>
   <!-- ZEUS edge chip (../edge_chip.js): LIT + ATLAS last 40 sessions vs 2026; mffu.js hands it the PC status -->
   <div id="edgeChip" data-edge-chip data-edge-src="../edge.json"></div>
@@ -158,7 +159,7 @@
 <script src="buygate.js?v=1"></script>
 <script src="../olympus/nqfx.js?v=n9" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var d=document,l=d.createElement('link'),a=d.createElement('script');l.rel='stylesheet';l.href='../olympus/stage3d.css?v=4';d.head.appendChild(l);a.src='../olympus/stage3d.js?v=p1';a.onload=a.onerror=function(){var b=d.createElement('script');b.src='vault3d.js?v=3';d.body.appendChild(b)};d.body.appendChild(a)},250)})/* night-dash3dA: the 3D vault */</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='mffu';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';s.dataset.page='mffu';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

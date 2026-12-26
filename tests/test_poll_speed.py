@@ -461,7 +461,7 @@ def offpath():
           r1 is not None and r2 is r1 and r3 is not None and len(seen) == 2 and r4 is r3, (len(seen),))
     src = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     i, j, k = src.find("es_df=self._learn_es(sym, tf, now, secs)"), src.find("self._route_signals(res, sym, now, secs)"), \
-        src.find("self._learn_es(sym, tf, now, secs, refresh=True)")
+        src.find('self._tail_step("es_learn", self._learn_es, sym, tf, now, secs, refresh=True')     # a read-only tail step since night-1215
     check("live.py: the poll's LIT run reads the ES copy, the refresh is after the routing and the state save",
           0 < i < j < k and src.find("self._save_state()", j) < k)
 
