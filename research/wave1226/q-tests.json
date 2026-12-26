@@ -84,6 +84,36 @@
    "p": "tests/run_area.py"
   },
   {
+   "t": "The phone test (phone_e2e) treated today's site as broken in 30 places because its stub site lost the money file, and it still expected the old five menu areas, the old Planner and old answers. All read from the live code now.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py"
+  },
+  {
+   "t": "jarvis_hub expected a tile named 'Data City'; the app is called Combo City since 12-20. The test now reads the name from the app list.",
+   "k": "test",
+   "p": "tests/test_jarvis_hub.py"
+  },
+  {
+   "t": "When an animation keeps running behind an app, the phone test now names the file and line that asks for the frames.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py"
+  },
+  {
+   "t": "a1_timing judged the newest, half-finished day of the data file as a short session; it no longer does.",
+   "k": "test",
+   "p": "tests/test_a1_timing.py"
+  },
+  {
+   "t": "The Planner inside JARVIS shows GitHub's white error page if the site is briefly missing, though a good copy is saved on the phone. The fix is two lines in the site's worker (lead only, under wire).",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "Deep Field, Kalshi Lab and one more folder are missing from the worker's list of apps, so their data files can show one visit old. One line, lead only (under wire).",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
    "t": "A new test checks the causes behind the red suites in under a second.",
    "k": "new",
    "p": "tests/test_w26_q_tests.py"
@@ -91,6 +121,8 @@
  ],
  "wire": [
   "After merging run: python tools/bump_versions.py --apply --base origin/pc (shared files changed: olympus/gate-nav.js, renaissance/chrome.css, jarvis/answers.js, jarvis/transitions.js, nq/week.js, mind/starter/starter_pack.js). NOT done on this branch: it rewrites 239 files, sw.js among them.",
+  "tools/web_public/sw.js OTHER_APPS: add 'aether/', 'deepfield/', 'kalshilab/' (network first, like every app folder; tests/test_phone_e2e.py lists it as KNOWN until then)",
+  "tools/web_public/sw.js appNetFirst: after the line `if (r && r.ok && r.type === 'basic') { ... }` replace `return r;` with: `if (r && r.status === 404 && req.mode === 'navigate') return caches.open(APP_CACHE).then((c) => c.match(appKey(req))).then((hit) => (hit ? flagged(hit) : r)); /* app404 */ return r;`",
   "tools/web_public/renaissance/base.css .tabbar a: font-size 11px -> 12px (same as chrome.css), when the lead next bumps base.css"
  ],
  "left": [
