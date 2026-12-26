@@ -31,3 +31,11 @@ at the previous settlement (15-minute markets: the strike IS the previous 60-sec
 - At 25 and 10 minutes left, margin 3c / 6c, 5c spread or less, all strikes of one hour are one draw of that day. Split: first 60% of days / rest. **Primary: 25 min, 3c.**
 
 Anything added later is marked "added after" and counted.
+
+## Added 17:51 ET, after a look at the first 26 days of B and 24 markets of A (before any older day was fetched)
+- **B2x, one frozen rule on days never looked at:** KXBTCD 5 PM events BEFORE Nov 15, every second strike ($500 grid), 20 hours left: buy NO at 1 - YES bid wherever YES asks 3 to 12c and the
+  spread is 5c or less. Why it was picked: 1 loss in 137 bets in the first 26 days, the best of the 20 daily cells, so it needs new days. Passes only if the range over days is above 0 there. The same
+  rule at 12, 6, 3 and 1 hours, and buying the 85 to 95c favourite, are shown next to it but cannot replace it.
+  Outcome = the 15-minute market's settlement number where we have it (from Sep 10), else Coinbase at 17:00 New York, strikes within 0.05% of it left out.
+- A: one trade page a market (the shared request budget is small): ETH sees 46 to 3 s, BTC by turns the 30 s or the 12 s slice, so BTC has no 45 s and 20 s rows.
+- E (4) and F (1 count, no variants) were added after C and D. Total variants now 57.
