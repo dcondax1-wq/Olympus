@@ -114,11 +114,12 @@ def study(bls: dict, avg3: dict) -> dict:
     return out
 
 
-def headline(c: dict) -> str:
+def headline(c: dict, last: int, asof: str) -> str:
     w = {"up": "rising", "down": "slowing", "flat": "steady"}
-    j = c["jobs"]["now"]
-    return "Prices are up %.1f%% on a year and %s, unemployment is %.1f%%, and employers %s about %s jobs a month." % (
-        c["cpi"]["now"], w[c["cpi"]["way"]], c["unemp"]["now"], "add" if j >= 0 else "cut", "{:,}".format(int(abs(j) * 1000)))
+    j, k = c["jobs"]["now"], last * 1000
+    tail = "" if (last >= 0) == (j >= 0) else ", though they %s %s in %s" % ("cut" if last < 0 else "added", "{:,}".format(abs(k)), dt.date.fromisoformat(asof + "-01").strftime("%B"))
+    return "Prices are up %.1f%% on a year and %s, unemployment is %.1f%%, and employers %s about %s jobs a month (3-month average)%s." % (
+        c["cpi"]["now"], w[c["cpi"]["way"]], c["unemp"]["now"], "add" if j >= 0 else "cut", "{:,}".format(int(abs(j) * 1000)), tail)
 
 
 def get(raw: dict) -> dict:
@@ -164,7 +165,7 @@ def main(argv=None) -> int:
     days = M.release_days()
     out = {"id": "economy", "built": now.strftime("%Y-%m-%dT%H:%M:%SZ") if not a.offline else old.get("built"), "asof": ms[-1], "months": ms,
            "src": "Jobs and prices: BLS. Spending and the whole economy: BEA. Factory output and the target rate: Federal Reserve. NQ futures daily bars",
-           "headline": headline(by), "cams": cs, "last_jobs": add, "next": sorted([[d, k] for k in days for d in days[k] if d >= today])[:4], "study": study(bls, avg3), "raw": raw}
+           "headline": headline(by, add, max(bls["pay"])), "cams": cs, "last_jobs": add, "next": sorted([[d, k] for k in days for d in days[k] if d >= today])[:4], "study": study(bls, avg3), "raw": raw}
     print(out["headline"], "|", M.save(OUT, out), "bytes")
     return 0
 

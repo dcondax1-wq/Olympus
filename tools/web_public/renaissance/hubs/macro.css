@@ -33,3 +33,6 @@ body.hub { --mc-f: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --
 .mc-tag.is-s b { font: 500 13px/16px var(--mc-f); }
 body.hub-nogl:not(.has-one) .mc-box { display: none; }   /* nothing loaded: no empty headings */
 @media (max-width: 899px) { body.hub.sheet-open .hub-card { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub.sheet-open .hub-card { background: #FFFFFF; } }
+.mc-nm { white-space: nowrap; } .mc-t small, .mc-t td:not(:first-child) { white-space: nowrap; } .mc-t td:first-child small { white-space: normal; }
+@media (max-width: 899px) { body.has-fold .hub-card:not(.is-open) .mc-leg { display: none; } }   /* folded: the labels in the 3D view say it */
+.mc-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font: 400 13px/19px var(--mc-f); color: var(--hub-dim); }

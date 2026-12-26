@@ -47,6 +47,12 @@ check("goes on: after the first 5 minutes, same way or not", list(R.goes_on([{"m
 p = np.random.default_rng(1).normal(size=2000)
 check("luck: a fair sample is luck, a loaded one is not", M.luck(R.upshare(p[:60]), p, 60, R.upshare, 1) > 0.05 and M.luck(0.9, p, 60, R.upshare, 1) < 0.001)
 check("way: against 3 months earlier", E.way([1, 1, 1, 1, 2], 0.5)["way"] == "up" and E.way([2, None, 2, 2, 2.1], 0.5)["way"] == "flat")
+# ---- the crowd's forecast
+from tools.hubs import release_crowd as C  # noqa: E402
+check("crowd: a sure 0.4 reads 0.4, inflation comes in tenths", abs(C.expected([[0.2, 1.0], [0.3, 1.0], [0.4, 0.0], [0.5, 0.0]], 0.1) - 0.4) < 1e-9)
+check("crowd: a stale price cannot make the ladder rise", C.falling([0.9, 0.4, 0.6, 0.1]) == [0.9, 0.5, 0.5, 0.1])
+check("crowd: a ladder that misses the middle is no forecast", C.expected([[0.1, 0.3], [0.2, 0.2], [0.3, 0.1]]) is None)
+check("crowd: event names to months", C.month_of("KXCPI-26NOV") == "2026-11" and C.month_of("PROLLS-23DECB") == "2023-12")
 # ---- the files on the site
 MONEY = re.compile(r"\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\beval\b|\baccount|\b(LIT|ATLAS|Zlarior|BLITZ|Rapid|EMA)\b", re.I)
 for hid, keys in (("economy", ("months", "cams", "study", "next", "headline", "src")), ("release", ("events", "study", "looks", "grid", "next", "headline", "src"))):
@@ -66,5 +72,7 @@ check("economy: n, base rate and luck next to every split", all(j["study"][k][s]
 j = json.load(open(os.path.join(W, "nq", "hubs", "release.json"), encoding="utf-8"))
 check("release: n and the base rate next to every odds", all(j["study"][k][s]["n0"] > 900 and "up0" in j["study"][k][s] for k in ("cpi", "jobs", "fed") for s in R.SPAN))
 check("release: one path point for every grid step", all(len(e[6]) == len(j["grid"]["fed" if e[0] == "fed" else "am"]) for e in j["events"]))
+sq = j["surprise"]
+check("release: the surprise groups add up, luck next to each", all(sq[k]["hot"]["n"] + sq[k]["in"]["n"] + sq[k]["cool"]["n"] == sq[k]["n"] and 0 < sq[k]["r5"]["p"] <= 1 for k in ("cpi", "jobs")))
 print("\n%s" % ("ALL GOOD" if not bad else "%d FAILED: %s" % (len(bad), bad)))
 sys.exit(1 if bad else 0)

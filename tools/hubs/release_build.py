@@ -10,7 +10,10 @@ WRITTEN DOWN BEFORE THE NUMBERS WERE SEEN, 5 questions:
   4 what    does the content matter: inflation (12 months) lower / same / higher than the month before, unemployment lower / same / higher,
             the Fed raised / held / cut?   5 years   is it getting calmer or wilder?
   luck = how often the same number of other days, drawn blind 4,000 times, land as far from the base rate. The page counts every look.
-What was EXPECTED before each report is not in any free official source, so no "surprise" is claimed.
+ADDED LATER THE SAME DAY, again written down before its numbers were seen:
+  6 surprise  the figure as first printed less what Kalshi's crowd expected (release_crowd.py). Inflation over the month: hotter from +0.05,
+            cooler from -0.05; jobs: strong from +30 thousand, weak from -30. Four looks: does the surprise go with (a) the first 5 minutes and
+            (b) the rest of the day, 5 minutes to 4 PM? luck = the surprises shuffled among the days 4,000 times.
 
     python -X utf8 tools/hubs/release_build.py             # the Fed's rate table -> nq/hubs/release.json
     python -X utf8 tools/hubs/release_build.py --offline   # no network
@@ -139,6 +142,35 @@ def study(ev: list, other: dict) -> dict:
     return out
 
 
+STEP = {"cpi": 0.05, "jobs": 30}
+
+
+def surprise(ev: list, crowd: dict) -> dict:
+    out, rng = {}, np.random.default_rng(626)
+    for k, step in STEP.items():
+        rows = []
+        for e in ev:
+            c = (crowd.get(k) or {}).get(M.data_month(k, e["d"])) if e["k"] == k else None
+            if c and c["exp"] is not None and c["first"] is not None and c["closed"][:10] == e["d"]:          # the crowd's market shut that very morning
+                s = c["first"] - c["exp"]
+                e["s"] = [c["exp"], c["first"], round(s, 3)]
+                rows.append((round(s, 3), e["m5"], None if e["day"] is None else e["day"] - e["m5"], e["day"]))
+        if len(rows) < 20:
+            out[k] = {"n": len(rows)}; continue
+        o = {"n": len(rows), "miss": round(float(np.median([abs(q[0]) for q in rows])), 3)}
+        for name, f in (("hot", lambda v: v >= step), ("in", lambda v: -step < v < step), ("cool", lambda v: v <= -step)):
+            q = [w for w in rows if f(w[0])]; d = [w for w in q if w[2] is not None]
+            o[name] = {"n": len(q)} if len(d) < 5 else {"n": len(q), "nd": len(d), "up5": round(100 * upshare([w[1] for w in q])), "avg5": round(float(np.mean([w[1] for w in q])), 2),
+                       "size5": round(med([w[1] for w in q]), 2), "rest": round(100 * upshare([w[2] for w in d])), "avgRest": round(float(np.mean([w[2] for w in d])), 2), "day": round(100 * upshare([w[3] for w in d]))}
+        rank = lambda v: np.argsort(np.argsort(v)).astype(float)  # noqa: E731
+        for name, i in (("r5", 1), ("rRest", 2)):
+            q = [w for w in rows if w[i] is not None]; a, b = rank([w[0] for w in q]), rank([w[i] for w in q])
+            c = float(np.corrcoef(a, b)[0, 1]); sim = [np.corrcoef(rng.permutation(a), b)[0, 1] for _ in range(4000)]
+            o[name] = {"r": round(c, 2), "p": round(float((1 + np.sum(np.abs(sim) >= abs(c))) / 4001), 4)}
+        out[k] = o
+    return out
+
+
 def looks(st: dict) -> tuple:
     """every luck number on the page except the sizes, and how many are under 5%"""
     p = [v[q] for k in st for s, v in st[k].items() if isinstance(v, dict) and s != "what" for q in ("pUp", "p") if q in v]
@@ -182,12 +214,15 @@ def main(argv=None) -> int:
         # the same up share again in the two halves of the years
         o["halves"] = [[lab, *[[len(q), round(100 * upshare(q))] for q in ([e[s] for e in ev if e["k"] == k and lo <= e["d"][:4] <= hi and e[s] is not None] for s in SPAN)]] for lab, lo, hi in (("2021-23", "2021", "2023"), ("2024-26", "2024", "2026"))]
     m1 = first_minute(days, last)
+    crowd = M.load(os.path.join(M.HERE, "release_crowd.json"), {}) or {}
+    sur = surprise(ev, crowd)
+    ahead = {k: q for k, q in (crowd.get("next") or {}).items() if q["day"] >= today}
     n, hit, best = looks(st)
     nxt = sorted([[d, k] for k, v in days.items() for d in v if d >= today])[:8]
     out = {"id": "release", "built": now.strftime("%Y-%m-%dT%H:%M:%SZ") if not a.offline else old.get("built"), "asof": ev[-1]["d"], "bars_to": last,
            "src": "Dates: bls.gov, the White House budget office's yearly schedule, federalreserve.gov. Numbers: BLS and the Federal Reserve. NQ futures 5-minute bars",
-           "headline": headline(st), "at": AT, "grid": {"am": grid(510), "fed": grid(840)}, "looks": [n, hit, best], "study": st, "m1": m1, "level": round(M.daily()[1][-1]), "next": nxt, "rate": fed,
-           "events": [[e["k"], e["d"], e["m5"], e["h1"], e["day"], e["c"], e["path"]] for e in ev]}
+           "headline": headline(st), "at": AT, "grid": {"am": grid(510), "fed": grid(840)}, "looks": [n, hit, best], "study": st, "m1": m1, "surprise": sur, "crowd_next": ahead, "level": round(M.daily()[1][-1]), "next": nxt, "rate": fed,
+           "events": [[e["k"], e["d"], e["m5"], e["h1"], e["day"], e["c"], e["path"], e.get("s")] for e in ev]}
     print(out["headline"], "|", M.save(OUT, out), "bytes,", len(ev), "releases; looks", out["looks"])
     return 0
 
