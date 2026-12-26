@@ -151,7 +151,7 @@ canvas { display: block; }
 .tq-lv li, .tq-ev li { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
 .tq-lv li span:first-child, .tq-ev li span:first-child { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
 .tq-lv li[data-hit="1"] span:last-child { color: var(--ice); }
-.tq-ev li { font-family: var(--sans); }
+.tq-ev li { font-family: var(--sans); flex-wrap: wrap; white-space: normal; }
 .tq-ev li b { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
 .tq-ev li[data-impact="high"] b { color: var(--down); }
 .tq-ev li span:last-child { color: var(--dim); font-family: var(--mono); flex: none; }

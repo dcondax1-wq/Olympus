@@ -12,7 +12,7 @@ const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
 let cssIn = false;
 function css() {
   if (cssIn || document.querySelector('link[data-brainview]')) { cssIn = true; return; }
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./brainview.css?v=3', import.meta.url).href; l.setAttribute('data-brainview', ''); document.head.appendChild(l); cssIn = true;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./brainview.css?v=4', import.meta.url).href; l.setAttribute('data-brainview', ''); document.head.appendChild(l); cssIn = true;
 }
 const STATE_WORD = { pass: 'passed', fail: 'failed', now: 'now', wait: 'waiting', off: 'off' };
 

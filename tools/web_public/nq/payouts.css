@@ -1,6 +1,6 @@
 /* Payout tracker (h6-payouts 2026-12-02): OLYMPUS NIGHT. Black #000, cards #121519, violet #2f3236 / #3c3f43 + glow #7a7d81, gold #4baff1, mint #77db89.
    390 px first, text >= 12 px, taps >= 44 px. */
-:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --red: #ff7a98; --ink: #eef1f5; --dim: #9fa2a6; color-scheme: dark; }
+:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: var(--acc-ink, #4baff1); --mint: #77db89; --red: var(--neg-ink, #ff7a98); --ink: #eef1f5; --dim: #9fa2a6; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden; min-height: 100vh;
@@ -13,7 +13,7 @@ h1, h2, h3, h4, p, ul { margin: 0; }
 .po-back { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 10px; border-radius: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
 .po-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line2); background: var(--card); color: var(--gold); }
 .po-chip[data-level="ok"] { color: var(--mint); border-color: var(--mint); }
-.po-h { font-size: 13px; font-weight: 600; color: #8c9199; margin: 18px 2px 6px; letter-spacing: .2em; text-transform: uppercase; }
+.po-h { font-size: 13px; font-weight: 600; color: #a3a7ad; margin: 18px 2px 6px; letter-spacing: .2em; text-transform: uppercase; }
 .po-hero, .po-card { position: relative; margin: 10px 0; padding: 14px; border-radius: 18px; background: linear-gradient(180deg, #181b1f, var(--card)); border: 1px solid var(--line);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .08) inset, 0 10px 30px rgba(0, 0, 0, .55), 0 0 26px rgba(0, 0, 0, .14); }
 .po-hero { border-color: var(--line2); box-shadow: 0 0 30px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .55); }

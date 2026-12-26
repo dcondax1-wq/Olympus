@@ -97,7 +97,7 @@ html.nqgl-show .nqgl-canvas { opacity: 1; }
 <link rel="modulepreload" href="x-accounts-day.js?v=3"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
 <link rel="stylesheet" href="x-frame.css?v=81"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="nqtheme.css?v=14">
-<link rel="stylesheet" href="sun.css?v=5" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
+<link rel="stylesheet" href="sun.css?v=6" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
 <style>/* the status lines above the chart fill in a moment after the page shows (3 + 2 lines on a phone): held from the start so the chart card never jumps (phone QA 2026-11-19) */

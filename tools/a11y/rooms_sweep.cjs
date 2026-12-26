@@ -66,7 +66,7 @@ function focusRing() {
 /* text on gradients, glass and pictures: axe cannot tell, so measure the pixels behind it (text made invisible, one full-page picture) */
 async function pixels(p, helper) {
   const list = await p.evaluate(() => {
-    const A = window.__olyA11y, out = [], cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const A = window.__olyA11y, out = [], els = window.__a11yEls = [], cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const rgb = (c, fl) => { cv.clearRect(0, 0, 1, 1); cv.filter = fl.length ? fl.join(' ') : 'none'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
     document.querySelectorAll('nav.oc-tabbar,.jarvis-orb,#jm-orb').forEach(e => { e.style.visibility = 'hidden'; });
     for (const el of document.querySelectorAll('body *')) {
@@ -80,19 +80,32 @@ async function pixels(p, helper) {
       if (r.width < 4 || r.height < 6 || r.left < 0 || r.right > innerWidth || (fixed && r.bottom > innerHeight)) continue;
       const fs = parseFloat(s.fontSize), c = rgb(s.webkitTextFillColor || s.color, fl);   // a page inverted for light mode: its text colour goes through the same filter
       if (c[3] < .1 || s.webkitTextStrokeWidth !== '0px' || s.backgroundClip === 'text') continue; c[3] *= op;
-      out.push({ sel: A.sel(el), text: t[0].nodeValue.trim().slice(0, 50), c, need: fs >= 24 || (fs >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, box: [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round) });
+      els.push(t[0]); out.push({ i: els.length - 1, sel: A.sel(el), text: t[0].nodeValue.trim().slice(0, 50), c, need: fs >= 24 || (fs >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, box: [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round) });
     }
     const st = document.createElement('style'); st.id = 'a11y-ghost'; st.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important;caret-color:transparent!important}'; document.head.append(st);
     return out;
   });
-  const png = (await p.screenshot({ fullPage: true, scale: 'css' })).toString('base64');
-  await p.evaluate(() => document.getElementById('a11y-ghost').remove());
+  // one picture per screenful: a single tall picture of a page with a filter comes back black past the texture limit
+  const vh = p.viewportSize().height, out = [];
+  for (const [y, part] of Object.entries(list.reduce((m, n) => { const k = Math.floor(n.box[1] / (vh / 2)); (m[k] = m[k] || []).push(n); return m; }, {}))) {
+    await p.evaluate(y => { scrollTo({ top: y, behavior: 'instant' }); }, Math.max(0, y * vh / 2 - vh / 4));
+    if (+y > 1) await p.evaluate(() => { if (window.__a11yHid) return; window.__a11yHid = 1; for (const e of document.querySelectorAll('body *')) { const s = getComputedStyle(e); if ((s.position === 'fixed' || s.position === 'sticky') && +s.zIndex > 0) e.style.setProperty('visibility', 'hidden', 'important'); } });
+    await p.waitForTimeout(120);
+    // where each text is NOW: a page that loads as it scrolls has moved it
+    const now = await p.evaluate(ids => ids.map(i => { const n = window.__a11yEls[i]; if (!n.isConnected || !window.__olyA11y.vis(n.parentElement)) return null; const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+      const m = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return m && (n.parentElement.contains(m) || m.contains(n.parentElement)) ? [r.left, r.top, r.width, r.height].map(Math.round) : null; }), part.map(n => n.i));
+    const png = (await p.screenshot({ scale: 'css' })).toString('base64');
+    out.push(...await judge(helper, part.map((n, k) => ({ ...n, box: now[k] })).filter(n => n.box && n.box[0] >= 0 && n.box[2] > 3 && n.box[3] > 5), png));
+  }
+  return out;
+}
+function judge(helper, list, png) {
   return helper.evaluate(async ([list, png]) => {
     const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode();
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
     const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, L = (r, g, b) => .2126 * f(r) + .7152 * f(g) + .0722 * f(b), out = [];
     for (const n of list) {
-      const [X, Y, W, H] = n.box; if (X + W > im.width || Y + H > im.height) continue;
+      const [X, Y, W, H] = n.box; if (Y < 0 || X + W > im.width || Y + H > im.height) continue;
       const d = x.getImageData(X, Y, W, H).data, rs = [];
       for (let i = 0; i < d.length; i += 4 * 3) { const a = n.c[3], mix = k => n.c[k] * a + d[i + k] * (1 - a), A = L(mix(0), mix(1), mix(2)), B = L(d[i], d[i + 1], d[i + 2]); rs.push((Math.max(A, B) + .05) / (Math.min(A, B) + .05)); }
       rs.sort((a, b) => a - b); const w = rs[Math.floor(rs.length * .15)];   // the hard 15 %

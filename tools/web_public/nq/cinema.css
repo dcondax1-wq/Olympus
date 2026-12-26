@@ -1,6 +1,6 @@
 /* CINEMA (owner 12-06 picked look A): the NQ home's first screen = one 3D film set. cinema.js draws it; markup #cine in nq/index.html.
    NQ Summit (day-skin-trading 2026-12-15): near-black, greys, gold #4baff1, mint #77db89. The 3D scene is behind; every number is real HTML on top. */
-.cine{--cv:#7a7d81;--cg:#4baff1;--cm:#77db89;--cr:#ff5d6c;--ci:#eff2f6;--cmu:rgba(229, 232, 236, .6);--cl:rgba(255,255,255,.09);
+.cine{--cv:#7a7d81;--cg:var(--acc-ink, #4baff1);--cm:#77db89;--cr:var(--neg-ink, #ff5d6c);--ci:#eff2f6;--cmu:rgba(229, 232, 236, .6);--cl:rgba(255,255,255,.09);
   position:relative;display:block;box-sizing:border-box;height:min(780px,calc(100svh - 140px));min-height:560px;margin:0 -16px 18px;overflow:hidden;
   background:#030406;color:var(--ci);border-radius:0 0 28px 28px;isolation:isolate;touch-action:pan-y;
   font-family:"SF Pro Display",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -14,7 +14,7 @@
 .cine-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
 .cine-ui button,.cine-ui a,.cine-acc,.cine-sheet{pointer-events:auto}
 .cine-top{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.cine-k{font:600 12px/1 inherit;letter-spacing:.24em;text-transform:uppercase;color:var(--cmu);margin:0}
+.cine-k{font:600 13px/1 inherit;letter-spacing:.24em;text-transform:uppercase;color:var(--cmu);margin:0}
 .cine-pc{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--cmu);padding:7px 11px 7px 9px;border-radius:99px;
   background:rgba(255,255,255,.05);border:1px solid var(--cl);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap}
 .cine-pc i{width:7px;height:7px;border-radius:50%;background:var(--cmu)}

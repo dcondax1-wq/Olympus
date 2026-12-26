@@ -106,8 +106,10 @@ nav.oc-tabbar a:focus-visible { outline: 2px solid var(--oc-on); outline-offset:
 @media screen {
   :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { filter: invert(1) hue-rotate(180deg); color-scheme: dark !important; }
   /* the negative turns bright blue / red / amber into mid tones: too weak on the tinted light cards (3.0 to 4.2:1). Brighter going in = darker coming out, 5:1 or more (q-a11y 12-26) */
-  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { --gold: #70bff4; --red: #ff9ead; --bad: #ff9ead; --warn: #efa76b; --faint: #a3a7ad;
-    --tab-on: #70bff4; --ag-gold: #70bff4; --ag-gold-hi: #70bff4; --ag-sun: #70bff4; --ag-accent: #70bff4; --ag-terra-text: #ff9ead; --ag-warn: #efa76b; }
+  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { --acc-ink: #7cc6f7; --neg-ink: #ffa9b5; --warn: #efa76b; --ag-warn: #efa76b; --faint: #a3a7ad; --oc-on: #7cc6f7; --tab-on: #7cc6f7; }
+  /* under the negative a see-through bar cannot blur what runs behind it: the page's words showed through the tabs. Solid there */
+  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] nav.oc-tabbar { background: #0f1012 !important; }
+  :root[data-oc][data-oc-base="light"]:not([data-oc-native])[data-scheme="dark"] nav.oc-tabbar { background: #fff !important; }
   :root[data-oc][data-oc-base="light"]:not([data-oc-native])[data-scheme="dark"] { filter: invert(1) hue-rotate(180deg); color-scheme: light !important; }
   /* turned back (shown as drawn): pictures, films, canvases, frames, the 3D cards, anything marked data-oc-keep (once: not inside one) */
   :root[data-oc]:not([data-oc-native]):is(:not([data-oc-base="light"])[data-scheme="light"], [data-oc-base="light"][data-scheme="dark"])

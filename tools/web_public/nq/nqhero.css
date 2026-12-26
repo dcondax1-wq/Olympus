@@ -183,13 +183,13 @@ main#app{--ag-fs-cap:13px}
 #pillarsStrip.phero::after{display:none}
 #pillarsStrip.phero .ph-stage{display:none}
 #pillarsStrip.phero .ph-chips{margin-top:10px}
-#pillarsStrip.phero .ph-head b{font:600 13px/1.2 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2em;color:#8c9199;text-shadow:none}
-#pillarsStrip.phero .ph-head small{color:#8c9199}
-#pillarsStrip.phero .ph-open{font:600 13px/1 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:#4baff1;background:rgba(75,175,241,.12);border:1px solid rgba(75,175,241,.45);box-shadow:none}
+#pillarsStrip.phero .ph-head b{font:600 13px/1.2 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2em;color:#a3a7ad;text-shadow:none}
+#pillarsStrip.phero .ph-head small{color:#a3a7ad}
+#pillarsStrip.phero .ph-open{font:600 13px/1 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:var(--acc-ink, #4baff1);background:rgba(75,175,241,.12);border:1px solid rgba(75,175,241,.45);box-shadow:none}
 #pillarsStrip.phero .ph-brain{color:#eef0f3;background:rgba(255,255,255,.04);border-color:#2a2d31}
 #pillarsStrip.phero .pc{background:#141518;border:1px solid #2a2d31;box-shadow:inset 0 -2px 0 var(--c);-webkit-backdrop-filter:none;backdrop-filter:none;color:#eef0f3}
 #pillarsStrip.phero .pc b{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;letter-spacing:.02em;text-shadow:none}
-#pillarsStrip.phero .pc small{color:#8c9199}
+#pillarsStrip.phero .pc small{color:#a3a7ad}
 #pillarsStrip.phero .pc[data-p="of"]{--c:#a7acb3 !important}
 #pillarsStrip.phero .pc i{background:#6c7179;box-shadow:none}
 #pillarsStrip.phero .pc i.ok{background:#77db89}

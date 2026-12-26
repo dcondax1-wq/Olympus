@@ -351,7 +351,7 @@ function drawVerdict(M) {
   for (const r of V.rows) { const d = el('div'); d.append(el('dt', '', r.k), el('dd', r.cls, r.v)); dl.append(d); }
   const A = V.a;
   if (A && A.taken && A.skipped && num(A.taken.mean_R) !== null) {
-    const d = el('div', 'of-vwide'); d.append(el('dt', '', `The evidence: ${A.resolved ?? A.taken.n + A.skipped.n} level sweeps${V.first ? `, ${V.first} to ${V.last}` : ''}`), drawCompare(A));
+    const d = el('div', 'of-vwide'); d.append(el('dt', '', `The evidence: ${A.resolved ?? A.taken.n + A.skipped.n} level sweeps${V.first ? `, ${V.first} to ${V.last}` : ''}`)); const cmp = el('dd', ''); cmp.append(drawCompare(A)); d.append(cmp);
     const facts = [];
     if (num(A.p) !== null) facts.push(`chance check p = ${A.p} (about 1 in ${Math.max(1, Math.round(1 / Math.max(A.p, 1e-4)))} by luck)`);
     if (Array.isArray(A.halves) && A.halves.length === 2) facts.push(`older half ${fmtR(A.halves[0])}, newer half ${fmtR(A.halves[1])} better`);

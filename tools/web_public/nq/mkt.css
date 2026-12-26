@@ -1,6 +1,6 @@
 /* MARKETS + POSEIDON LAB (day-ascend-mkt 2026-12-09, PROJECT ASCEND 3.4 / 3.5): the NQ Galaxy look in OLYMPUS NIGHT
    (black #000, cards #121519, violet outlines #2f3236 / #3c3f43, glow #7a7d81, gold accents #4baff1, mint #77db89). */
-:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89;
+:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: var(--acc-ink, #4baff1); --mint: #77db89;
   --red: #ff5d73; --ink: #e9ecf0; --dim: #9fa2a6; --mono: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
