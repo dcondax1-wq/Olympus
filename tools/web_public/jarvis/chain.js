@@ -526,7 +526,7 @@ export function createJarvis(opts) {
     return r;
   }
   // what he means (talk.js): asked before the rules, after a refusal and a sum. A change waiting for his "yes" goes first, and so does a newer pack that owns the question
-  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|othermkt|legit|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
+  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|othermkt|scam|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
   const OLD_PACKS = /^(site|reach|act|eyes|visuals|world|tools)$/;
   const lineIn = async (q, rx) => { const r = await within(order(q, {}), 9000), m = r && rx.exec(r.text); return m ? m[0] : ''; };
   async function talkTo(t, opt) {
@@ -534,7 +534,7 @@ export function createJarvis(opts) {
     if ((agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending))) return null;
     try { if (!REAL.test(m.id || '') && packs.some((p) => !OLD_PACKS.test(p.id) && (m.id !== 'simple' || p.id === 'coach') && typeof p.match === 'function' && p.match(t))) return null; } catch (_) { /* ours */ }
     if (m.id === 'shorter' && lastR && lastR.src === 'act' && /draft/.test(lastR.intent)) return null;      // "make it shorter" right after a draft is about the draft
-    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|free|noanswer|lessroom|minepart|backagain|litbad|meme)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
+    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|free|noanswer|lessroom|minepart|backagain|litbad|meme|hassome)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
     if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); if (r && r.text && !NOANS(r)) return { ...r, asked: m.to }; const e = Talk.emptyOf(m.to); return e ? norm(e, 'talk') : null; }
     const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { q: lastQ, text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
     return r && r.text ? norm(r, 'talk') : null;
