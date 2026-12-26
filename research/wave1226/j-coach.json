@@ -4,4 +4,4 @@
 {"t":"\"Explain my last trade\" now says why it got in, why it ended and whether the backtest did the same","k":"fix","p":"jarvis/coach/coach.js"},
 {"t":"\"Explain December 21\", \"explain the level 28283\" and \"does RSI work\" get a real answer","k":"new","p":"jarvis/coach/coach.js"},
 {"t":"Coach page: a real setup candle by candle, the quiz and your progress","k":"new","p":"jarvis/coach/index.html"}
-],"wire":["jarvis/agent.js PACK_FILES: coach: ['./coach/coach.js', 'createCoachPack']","jarvis/chain.js (captain has it): coach right after act.js when match(text) is true; before act.js while pack.holding","jarvis/sw.js offline list: coach/index.html, coach/coach.css, coach/page.js, coach/coach.js, coach/lessons.js"],"left":["screens still being checked in a browser"]}
+],"wire":["jarvis/agent.js PACK_FILES: coach: ['./coach/coach.js', 'createCoachPack']","jarvis/chain.js (captain has it): coach right after act.js when match(text) is true; before act.js while pack.holding","jarvis/sw.js offline list: coach/index.html, coach/coach.css, coach/page.js, coach/coach.js, coach/lessons.js"],"left":[]}

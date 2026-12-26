@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), W = path.join(HERE, '../tools/web_public/'), J = 'file://' + W + 'jarvis/';
-const { createCoachPack, job, lessonOf, pastDay, COURSE, KEY, DEFS } = await import(J + 'coach/coach.js'), { LESSONS, TRACKS } = await import(J + 'coach/lessons.js'), { safe } = await import(J + 'now.js');
+const { createCoachPack, job, lessonOf, pastDay, COURSE, KEY, DEFS } = await import(J + 'coach/coach.js'), { LESSONS, TRACKS } = await import(J + 'coach/lessons.js'), { safe } = await import(J + 'now.js'), V = await import(J + 'visuals.js');
 let bad = 0, n = 0; const ok = (v, m) => { n++; if (!v) { bad++; console.log('FAIL ' + m); } }, HID = new RegExp('bl' + 'itz', 'i'), ORDER = /\b(size (up|down)|re-?arm|go (long|short) now|you should (buy|sell|short|trade)|buy \d|sell \d)\b/i;
 const file = (p) => { try { return JSON.parse(fs.readFileSync(W + p, 'utf8')); } catch (_) { return null; } };
 const mk = (down) => { const m = new Map(), c = { t: Date.parse('2026-12-26T18:00:00-05:00') }, st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; return { c, m, p: createCoachPack({ storage: st, now: () => c.t, getJSON: async (p) => (down ? null : file(p)) }) }; };
@@ -28,12 +28,13 @@ for (const q of HIS) ok(mk().p.match(q), 'his: ' + q); for (const q of NOT) ok(!
 const F = fs.readdirSync(HERE).filter((f) => /^jarvis_bank\d*\.json$/.test(f)), taken = []; for (const f of F) for (const e of JSON.parse(fs.readFileSync(path.join(HERE, f), 'utf8')).questions) for (const q of [].concat(e.q)) if (job(q)) taken.push(q);
 ok(taken.length <= 6, 'takes too many bank questions: ' + taken.join(' | '));
 ok(pastDay('explain friday', '2026-12-26') === '2026-12-25' && pastDay('dec 27', '2026-12-26') === '2025-12-27' && pastDay('on 12/9', '2026-12-26') === '2026-12-09', 'past days');
+ok(job('explain the levels').k === 'levels' && job('teach me about levels').k === 'lesson1' && job('is trend following any good').k === 'idea', 'levels, ideas'); ok(/holiday/.test((await mk().p.ask('explain friday')).text) && /files end/.test((await mk().p.ask('explain dec 24')).text), 'a holiday and a day after the files end are said');
 ok(lessonOf('the vix').id === 'vix' && lessonOf('order blocks').id === 'orderblock' && !lessonOf('my girlfriend'), 'names');
 
 /* every answer: words that may be shown, a source, no key, and with every file down never a crash or a made-up number */
 for (const down of [false, true]) for (const q of [...HIS, ...LESSONS.map((l) => 'teach me about ' + l.say[0]), 'explain friday', 'explain march 4', 'explain 27000', 'explain the levels', 'what lessons do you have']) {
   const { p } = mk(down); if (!p.match(q)) { ok(false, 'not matched: ' + q); continue; } const r = await p.ask(q); if (!r) { ok(down, 'no answer: ' + q); continue; }
-  ok(r.text && r.say && r.from && /^coach_/.test(r.intent), 'shape: ' + q); ok(safe(r.text) === r.text && safe(r.say) === r.say, 'safe(): ' + q); ok(r.text.length < 2400, 'too long: ' + q); ok(!/undefined|NaN|\[object|null/.test(r.text + r.say + r.from), 'broken words: ' + q + ' ' + r.text); ok(!HID.test(JSON.stringify(r)) && !ORDER.test(r.text), 'hard line: ' + q);
+  ok(r.text && r.say && r.from && /^coach_/.test(r.intent), 'shape: ' + q); ok(safe(r.text) === r.text && safe(r.say) === r.say, 'safe(): ' + q); ok(r.text.length < 2400, 'too long: ' + q); if (r.visual) ok(V.valid(r.visual), 'the drawing: ' + q); ok(!/undefined|NaN|\[object|null/.test(r.text + r.say + r.from), 'broken words: ' + q + ' ' + r.text); ok(!HID.test(JSON.stringify(r)) && !ORDER.test(r.text), 'hard line: ' + q);
 }
 
 /* the quiz */
