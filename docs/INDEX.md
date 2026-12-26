@@ -261,7 +261,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [HUMAN_CALLER](HUMAN_CALLER.md) | **ref** | paying someone to call |
 | [EMAIL_AUTOPILOT](EMAIL_AUTOPILOT.md) | **ref** | drafts and sending limits; nothing goes out unless the owner types its phrase |
 | [BUSINESS](BUSINESS.md) | **ref** | every money idea beside trading |
-| [BUSINESS_LISTING_KIT](BUSINESS_LISTING_KIT.md) | **made** | five digital products, ready to upload |
+| [BUSINESS_LISTING_KIT](BUSINESS_LISTING_KIT.md) | **made** | eight digital products, ready to upload |
 | [BUSINESS_TRACKER](BUSINESS_TRACKER.md) | **ref** | the tracker's fields |
 | [GIG_PACK](GIG_PACK.md) | **made** | eight fixed-price gigs |
 | [MONEY_MACHINE](MONEY_MACHINE.md) | **ref** | the paper money scanners |

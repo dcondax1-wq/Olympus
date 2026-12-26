@@ -217,6 +217,31 @@
    "t": "The simple plan now says which of its 10 changes are built",
    "k": "fix",
    "p": "docs/SIMPLE_PLAN.md"
+  },
+  {
+   "t": "Agency plan still used prices from before Nov 21. Redone with the tool: 3 new clients a month reach $5,000 a month in month 3 (was 4 clients, month 8). Call rates in it are guesses",
+   "k": "fix",
+   "p": "docs/AGENCY.md, docs/BUSINESS.md"
+  },
+  {
+   "t": "The 30-day agency plan counted 7 clients at $149; at today's prices $1,000 a month is 4 Call engine clients",
+   "k": "fix",
+   "p": "docs/AGENCY_BUSINESS_SETUP.md"
+  },
+  {
+   "t": "Two pages showed the old Starter price ($499 + $49); now $1,500 + $79 from the one price book",
+   "k": "fix",
+   "p": "docs/AGENCY_STOREFRONT.md, docs/MONEY_MACHINES.md"
+  },
+  {
+   "t": "Five tool-written docs were rebuilt (engine map, risk list, data flow, gig pack, app map): all were already up to date",
+   "k": "test",
+   "p": "docs/"
+  },
+  {
+   "t": "Three places in the reference said 'README' but meant the page the cloud monitor writes: named",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
   }
  ],
  "wire": [
@@ -232,7 +257,9 @@
   "scripts/no_chart_mode.ps1:30, scripts/one_time_setup.ps1:365, scripts/setup_dedicated_pc.ps1:106 still print 'tick Connect on startup': his NinjaTrader has no such menu (lane q-pc)",
   "tools/web_public/hub/manual.html (lane q-home): same account and payout facts as docs/OWNER_MANUAL.md now has: 5 accounts, first payout $250 at $26,350, Builder 25K daily limit $600; then tests/test_owner_manual.py account count 4 -> 5",
   "Lead decision: engine/pc_dock.py is built to push each day's trades and fills (account names replaced by lane names) to branch pc-data of a repo that is public today; docs/DATA_PIPE.md says trades must not go there. The branch does not exist, so nothing leaked this way. Make the repo private first, or keep it off (LE_PCDOCK=0)",
-  "engine/playbook.py line 54 (bot code, not this lane): says 'inside 80% of the room'; the live eval setting is 40% (live_model_lit.json two_week.room_f 0.4)"
+  "engine/playbook.py line 54 (bot code, not this lane): says 'inside 80% of the room'; the live eval setting is 40% (live_model_lit.json two_week.room_f 0.4)",
+  "money_machines/products/listing_kit.py lines 84, 93, 117 say '5 digital products' / '5 zips'; the kit holds 8. Change the words, then rerun it (it writes docs/BUSINESS_LISTING_KIT.md)",
+  "tests/test_biz_models.py is 50/51: the committed business fixture is stale; rerun `python tools/biz_publish.py --fixture` (web file, not this lane; the tool does not read the docs changed here)"
  ],
  "left": [
   "tests.test_bat_menu is 15 of 18 until the menu row and the moved-file names in engine/, scripts/ and STATE.md are fixed (not this lane's files)",
