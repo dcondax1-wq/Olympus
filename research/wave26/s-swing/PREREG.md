@@ -87,3 +87,9 @@ Halves: 1971-1998 and 1999-2026. "After publication" = from 1 January of the yea
 2. Double size as a real 2x fund: daily reset, T-bill + 1% financing, 1% fund fee, every sale taxed as in "after tax". In $ against holding after tax.
 3. One micro with a small account: from every start day since 1972, how often would 1 MNQ at today's size have lost $10,000 / $20,000 / $30,000 / $40,000
    at some point within 1 year and 3 years of simply holding?
+
+## Addendum E (after the report's first version: is "the 200-day rule cuts crashes" itself better than luck, and does it survive tax?)
+1. Worst drop of T1, T2, T4, T5 against 2,000 circular shifts of the same in/out calendar (same time in the market), on COMP, on NIK and on NDX; also 1999-2026 alone.
+   Best of the 4 on the same shift for the family. Second measure: average of the 7 / all losses over 20% is not used; one measure only, the worst drop.
+2. After tax (24% / 15%): T1 against holding less stock (constant 56%, rebalanced each January) and against half holding, half T1 (two separate pots).
+3. The same in a tax-free account.
