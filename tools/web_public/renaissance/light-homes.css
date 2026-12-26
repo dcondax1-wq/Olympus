@@ -25,3 +25,6 @@ html[data-scheme="light"][data-hs="planner"] body.pl #view .wc-btn.rv-go { backg
   html[data-scheme="light"][data-hs="agency"] body .m-rail hr { border-top-color: rgba(10, 14, 24, .13); }
   html[data-scheme="light"][data-hs="agency"] body .m-rail a:focus-visible { outline-color: #b5371f; }
 }
+
+/* Personal: the Google "Setup guide" button wears the page's teal, not black with a purple edge */
+html[data-scheme="light"][data-hs="personal"] body #pgGuide.pg-btn.pri { background: #0b7565 !important; color: #fff !important; border-color: transparent !important; box-shadow: none !important; }
