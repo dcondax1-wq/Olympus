@@ -180,7 +180,7 @@ export function createSkills(opts) {
       const nm = plan === 'builder_25k' ? 'Builder 25K' : 'Builder 50K', lines = [];
       if (/micro|contract|size/i.test(q)) lines.push(`${nm}: up to ${r.max_micros} micros or ${r.max_minis} minis at once.`);
       else if (/flat|cutoff|cut off/i.test(q)) lines.push(`${nm}: be flat by ${Math.floor(r.flat_by_mod / 60)}:${String(r.flat_by_mod % 60).padStart(2, '0')} ET.`);
-      else if (/payout/i.test(q)) lines.push(`${nm} payouts: ${usd(r.pay_min)} to ${usd(r.pay_max)} each, you keep ${Math.round(r.split * 100)}%, a cycle every ${r.cycle_days} winning days, up to ${r.max_payouts} payouts.`);
+      else if (/payout/i.test(q)) lines.push(`${nm} payouts: ${usd(r.pay_min)} to ${usd(r.pay_max)} each, you keep ${Math.round(r.split * 100)}%, at least ${r.cycle_days} traded days in a cycle, up to ${r.max_payouts} payouts.`);
       else if (/inactiv/i.test(q)) lines.push(`${nm}: trade at least once every ${r.inactivity_days} days or the account can be closed.`);
       else if (/consisten/i.test(q)) lines.push(`${nm}: consistency rule ${Math.round(r.cons * 100)}% (no single day over that share of the profit).`);
       else lines.push(`${nm}: profit target ${usd(r.target)}, max loss ${usd(r.mll)}, daily loss ${usd(r.dll)}, up to ${r.max_micros} micros / ${r.max_minis} minis, flat by ${Math.floor(r.flat_by_mod / 60)}:${String(r.flat_by_mod % 60).padStart(2, '0')} ET.`);

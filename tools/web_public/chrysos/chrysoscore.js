@@ -128,7 +128,7 @@ export function riskLines(doc, key) {
   L.push(worst >= 0 ? `Even the stress case is only ${moneyS(worst)} over 12 months, and that case is itself a guess.` : `In the stress case the fleet LOSES ${money(-worst)} over 12 months.`);
   const hi = accs.reduce((m, a) => Math.max(m, a.cases[key].fail_pct), 0);
   L.push(`A failed eval means buying a new account: the fail share in this case is up to ${pct(hi)}, and the open ones can still fail later.`);
-  L.push('Payouts need you present, a request every two weeks at most, and MFFU can change its rules. Re-check them before the first payout.');
+  L.push('Payouts need you present, at least 2 traded days in each cycle, and MFFU can change its rules. Re-check them before the first payout.');
   return L;
 }
 

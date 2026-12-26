@@ -44,7 +44,7 @@ export function ruleLines(L, stage) {
   ];
   if (stage === 'funded' || stage === 'both') {
     lines.push(`Payouts: ${money(L.pay_min)} to ${money(L.pay_max)} each, you keep ${Math.round(L.split * 100)}%. Needs profit above the ${money(L.buffer)} buffer.`);
-    lines.push(`No single day may be more than ${Math.round(L.cons * 100)}% of the profit (consistency). A payout every ${L.cycle_days} winning days, up to ${L.max_payouts} payouts on a simulated funded account.`);
+    lines.push(`No single day may be more than ${Math.round(L.cons * 100)}% of the profit (consistency). A payout needs ${L.cycle_days} traded days in the cycle, up to ${L.max_payouts} payouts on a simulated funded account.`);
   }
   return lines;
 }
