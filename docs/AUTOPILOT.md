@@ -15,7 +15,7 @@ resuming itself.
 | # | Step | Now | How / what is left |
 |---|---|---|---|
 | 1 | Start the bot after a reboot or a Windows update | **automatic** | Startup shortcuts open NinjaTrader and the bot server; with the Run switch on, auto-resume restarts the bot (it keeps waiting for NinjaTrader to connect, no time limit) |
-| 2 | NinjaTrader log-in / connect | **automatic** | NinjaTrader's *Connect on startup*; the bot waits and retries every 10 s |
+| 2 | NinjaTrader log-in / connect | manual today | NinjaTrader's *Connect on startup*, when his copy has it (owner 12-21: no such menu, so click the connection by hand); the bot waits and retries every 10 s |
 | 3 | Weekend disconnect, Sunday 18:00 reconnect | **automatic** | entries wait while NinjaTrader reports every connection DISCONNECTED and resume by themselves when it reconnects (`tests/test_selfheal.py`) |
 | 4 | Install updates | **automatic** | hourly / daily auto-update outside 01:50-16:00 ET, only when flat; a dirty file no longer blocks it; the PC self-test runs on the new version first and a regression holds it back ("Update held back: <check>", the old version keeps trading) |
 | 5 | Clock change (Sun 2026-11-01, Sun 2027-03-14) | **automatic** | every time is New York time; the cloud's UTC crons were checked on both sides (`tests/test_dst.py`) |
@@ -42,7 +42,8 @@ resuming itself.
 | Payouts | manual at MFFU | request when the PAYOUT READY push says so, then record it (`python -X utf8 -m engine.eval_life --payout <day>=<$>`) |
 
 ## Once a quarter
-- **Contract roll** (next: Thu 2026-12-10, MNQ 12-26 -> MNQ 03-27): switch the NinjaTrader chart on Wednesday evening.
+- **Contract roll** (next: Thu 2027-03-11, MNQ 03-27 -> MNQ 06-27; December is done): switch the NinjaTrader chart on Wednesday
+  evening (`tools/bat/ROLL.bat`).
   Pushes 7 days and 1 day before; entries are refused on every account while the chart and the order contract differ,
   and an order contract pinned in a config is refused after its roll (`docs/ROLL_DEC_2026.md`).
 

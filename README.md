@@ -31,7 +31,7 @@ Other AI agents: [AGENTS.md](AGENTS.md).
 ## For the owner (Windows PC)
 
 One menu does it all: **TRADE_HOME.bat** in the bot folder, or the **OLYMPUS PC** desktop icon with five big buttons.
-The long daily list: [docs/DAILY_CHECKLIST.md](docs/DAILY_CHECKLIST.md). Something red: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Something wrong with a trade: [docs/PANIC.md](docs/PANIC.md).
+The long daily list: [docs/DAILY_CHECKLIST.md](docs/DAILY_CHECKLIST.md). Something red: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Something wrong with a trade: [docs/PANIC.md](docs/PANIC.md). A new PC, once: [docs/ONE_TIME_SETUP.md](docs/ONE_TIME_SETUP.md) (written for the old Surface; read its first line).
 Every .bat file and its menu number: [docs/BAT_FILES.md](docs/BAT_FILES.md).
 
 ## For a developer

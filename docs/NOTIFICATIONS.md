@@ -241,7 +241,7 @@ If the cloud's key ever changes (its cache is lost), the app subscribes again on
 | Your own key instead of the automatic one | GitHub Secret `LE_VAPID_PRIVATE` (make one with `python tools/push_keys.py`); phones re-subscribe by themselves |
 | Telegram / Discord back on | repository variable `LE_ALERTS_CHAT` = `1` (PC: `LE_ALERTS_CHAT=1`, or `"alerts": {"chat": true}` in `live_model.json`) |
 
-Secrets live at https://github.com/demetrades2000-coder/nq-liquidity-engine/settings/secrets/actions (variables: the
+Secrets live at https://github.com/dcondax1-wq/Olympus/settings/secrets/actions (variables: the
 Variables tab next to it). None is needed for the normal setup.
 
 ### How it works (for the curious)

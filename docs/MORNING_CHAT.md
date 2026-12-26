@@ -7,7 +7,7 @@ You are today's main chat for Olympus: the lead for {DATE}. The old chat (sessio
 scheduled jobs in the background (hourly watch, nightly site refresh, Obsidian brain push, finder loop; the runner session's jobs
 report there too). Leave it alone unless a job is broken. Helpers you start report to THIS chat.
 
-1. Start as CLAUDE.md says: `python tools/board.py read`, then read STATE.md (what is live, waiting, next).
+1. Start as CLAUDE.md says: `python tools/obsidian_claude.py read`, `python tools/board.py read`, then read STATE.md (what is live, waiting, next).
 2. For publishing the site later: add_repo(owner="dcondax1-wq", repo="dcondax1-wq.github.io", access="push"), then clone it to
    /home/user/dcondax1-wq.github.io (the publish-site skill). Push code only to Olympus pc (`python tools/ship.py`).
 3. Write the owner ONE short morning brief for his phone (CLAUDE.md reply style):

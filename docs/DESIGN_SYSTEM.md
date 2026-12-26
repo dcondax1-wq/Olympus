@@ -1,5 +1,9 @@
 # Olympus design system (one source, 2026-11-20)
 
+> **Look rules win over this page (owner 2026-12-15 and 12-19):** no Greek theme (serif, marble, columns, laurels), no gold anywhere, no
+> purple page backgrounds; each area wears its own Renaissance theme, with a light and a dark mode. The rule is in `CLAUDE.md` ("Olympus look"),
+> the checks are `tests/test_no_greek_theme.py`, `tests/test_no_gold.py`, `tests/test_theme_switch.py`. Colours or props below that break it are history.
+
 Owner: "make Olympus as a whole better." This is the ONE design system every app follows. Live reference: **`/olympus/kit.html`**
 (every token and component as the apps really draw them, with a look picker that previews only; open it at 390 x 844 before you change
 a shared sheet). Slow-network check: `tools/perf_sweep.py` (PERF) or the layout-shift finder in the DESIGN report. Older notes it replaces or summarises: `docs/DESIGN_AGORA.md` (the AGORA look), `docs/OLYMPUS_DESIGN.md` (kit history,

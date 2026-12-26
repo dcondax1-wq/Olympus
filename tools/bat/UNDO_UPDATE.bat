@@ -35,7 +35,7 @@ echo  [OK] Nothing to undo: this folder has no tools\update_from_zip.py.
 goto :end
 
 :nopython
-echo  [FIX] Python not found. Double-click ONE_TIME_SETUP.bat first. Nothing was changed.
+echo  [FIX] Python not found. Install Python 3.12 from python.org and tick "Add python.exe to PATH", then double-click this again. Nothing was changed.
 
 :end
 echo.

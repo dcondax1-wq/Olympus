@@ -43,7 +43,7 @@ project is changed from this repo; this map saves the search.
 > **How a change ships since 2026-11-20 (this replaces the "How a change ships" column below):** code goes to `dcondax1-wq/Olympus`
 > branch `pc` only (lead: `python tools/ship.py`, skill `land-helper`); the PC updates itself from there. The phone site is published by
 > `python tools/gh_publish.py` (skill `publish-site`) to https://dcondax1-wq.github.io/. Where a row says "main", "cloud-monitor.yml",
-> "nq-dashboard Pages" or "same as Zenith", read: `pc` + `gh_publish`. The Oracle server's Kalshi bot is retired; Kalshi is paper only.
+> "nq-dashboard Pages" or "same as Zenith", read: `pc` + `gh_publish`. The "Kalshi bot itself" row is old too: today K8 runs on paper only (`STATE.md` table, `docs/KALSHI.md`).
 
 | Thing | Where it lives | How a change ships | Tests to run (only these) |
 |---|---|---|---|
@@ -1910,7 +1910,7 @@ The every-app table (id, district, group, description, data read, test) is **gen
 the hand-written table below is the 2026-11-04 map and is not updated any more.
 
 **Night sprint 2026-11-10 (what changed, short).**
-- **Look: AGORA** (`docs/DESIGN_AGORA.md`, `olympus/agora.css`, `data-theme="agora"`): marble / bronze / gold / olive / terracotta, serif headings, no neon or HUD, bloom <= .25. The old cyber look is removed; kit page tests check it (`tests/agora_kit.py`).
+- **Look: AGORA, RETIRED 2026-12-15 (now Renaissance, `CLAUDE.md` "Olympus look")** (`docs/DESIGN_AGORA.md`, `olympus/agora.css`, `data-theme="agora"`): marble / bronze / gold / olive / terracotta, serif headings, no neon or HUD, bloom <= .25. The old cyber look is removed; kit page tests check it (`tests/agora_kit.py`).
 - **Money machines** (paper only, they read public data and write JSON, never trade): scanners `tools/money/<id>.py` (mercury, chrysos, sibyl, oikos, arbiter + `sibyl_ledger.py`, `sibyl_results.py`, `pythia_dates.py`), the runner `tools/money_engine.py`
   (`--out`, 30-minute schedule via `tools/bat/RUN_MONEY.bat`), the publisher `tools/money_publish.py` (copies to `<site>/money/`), plain-words guide `docs/MONEY_MACHINE.md`; pages Mint, Mint City, Stoa, Mercury, Chrysos, Sibyl, Oikos, Arbiter (tests `test_<id>_page`, `test_money_engine`).
   Sibyl's own paper record (`sibyl_forward.json`) is kept on the PC in `money_keep\` by `tools/bat/RUN_MONEY.bat`; no claim below 30 settled bets.

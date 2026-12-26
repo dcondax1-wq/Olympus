@@ -71,7 +71,7 @@ MFFU does **not** flatten you at a CME early close: a position still open at the
 
 ## After the close (after 16:00 ET)
 - [ ] **Day summary** arrived (16:05): trades, P&L, eval $ to go, session X of 10.
-- [ ] Updates: only now. Double-click **LE UPDATE** if Claude told you there is a new version.
+- [ ] Updates: only now. The PC updates itself after the close; double-click **UPDATE.bat** only if Claude told you there is a new version.
 - [ ] Leave the PC, NinjaTrader and the bot on. The backup runs by itself after 16:35 (`backups\`, 14 days kept).
 
 ## Weekly (Sunday evening)
@@ -98,7 +98,7 @@ NinjaTrader. The 15-minute check and breakeven + costs are already on.
 5. Press Enter: it flattens. Every line (1 to 5) must start with OK, no FAIL; Sim101 flat, no orders left.
 6. All OK: **tell Claude** ("scale-in Sim check passed", with the photo), or set it yourself in **both**
    `live_model.json` and `live_model_lit.json`, under `"lit"`:
-   `"scale_in": {"pb": 0.25, "f": 1.0, "rat_k": 1.0, "min_rk": 2.0, "n": 1}` — then restart the bot (LE UPDATE).
+   `"scale_in": {"pb": 0.25, "f": 1.0, "rat_k": 1.0, "min_rk": 2.0, "n": 1}` — then restart the bot (STOP_BOT.bat, then START_BOT.bat).
    Any FAIL, quantity 0 or a wrong price: leave it off and send Claude the window text and the photo.
 
 ## Pass day / fail day (the bot handles it, `engine/eval_life.py`)

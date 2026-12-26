@@ -81,7 +81,7 @@ or requests anything.
 |---|---|
 | Sun / Mon, once | **MONDAY_SETUP.bat** (double-click, NOT as administrator): update, clock, start (you type I ACCEPT LIVE RISK once), alert test. See "What runs by itself". |
 | Sun 18:00 ET | Market opens. The bot must be running by now (after a weekend update: MONDAY_SETUP.bat or START BOT). |
-| Mon-Fri | Trading days as above. Zlarior aims for 2-4 trades a week; many days have 0 trades. That is normal. |
+| Mon-Fri | Trading days as above. Zlarior trades a few times a week; many days have 0 trades. That is normal. |
 | Fri from 16:15 | Weekly review page (Business > ZEUS this week): $ per account, trades vs plan, next week's news days. |
 | Fri / Sat 17:02 | Evals take code updates only now, so an update never stops them midweek. |
 
