@@ -1,0 +1,83 @@
+{
+ "lane": "d-world",
+ "done": false,
+ "summary": "Two new data hubs: World clock shows which stock markets are open and how far NQ usually moves at that hour, and Overnight counts what the day did after a night like the one you type.",
+ "items": [
+  {
+   "t": "New hub World clock: the Earth in the real sunlight of each minute, open markets lit, and a ring whose height is how far NQ usually moves at that hour",
+   "k": "new",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "Who moves NQ: New York's 6.5 hours are 28% of the day, 47% of all the ground NQ covers and the biggest one-way move on 61 of 100 days (1,290 days)",
+   "k": "result",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "Tokyo's open really wakes NQ: 1.55x busier at 8 PM when Tokyo opens then, 1.27x at 8 PM when it does not. London is not proven: 1.68x against 1.55x on only 94 odd-clock days",
+   "k": "test",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "Asia does not tell you what New York does: same direction 48.9 times in 100, a coin gives 50.2 (1,283 days). This is luck",
+   "k": "test",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "Every market's hours in New York time for that exact day, right also in the weeks when New York and Europe are out of step",
+   "k": "new",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "New hub Overnight: 250 real nights as threads over dark water, the water is yesterday's 4 PM close, a spark marks where the day came back to it",
+   "k": "new",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Type tonight's gap: the 100 nights most like it are counted at once, how often NQ came back to yesterday's close and how often it went as far the other way",
+   "k": "new",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Do gaps close? 61 in 100 do by 4 PM, but price goes just as far the other way 57 in 100: mostly size, not a pull (1,212 nights)",
+   "k": "result",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Gaps bigger than a usual day came back 19 times in 100 against 7 the other way, on only 100 nights: a hint",
+   "k": "found",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Betting on the gap to close, equal stop, gaps over half a usual day: +0.05 of the risk per try before costs, range -0.03 to +0.13, 391 tries. Not proven",
+   "k": "test",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "A loud night means a bigger day: 1.23x the usual day after the loudest quarter of nights, 0.83x after the quietest, true in every year since 2021; explains 15% on 962 later days",
+   "k": "result",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Nights added up to +23.6% and days to +8.8% since Nov 2021, but the range around an average night includes zero",
+   "k": "test",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Only 4 days in 100 stay inside the night's high and low, 26 in 100 break both ends",
+   "k": "result",
+   "p": "renaissance/hubs/overnight.html"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"worldclock\", \"worldclock_build.py\"), (\"overnight\", \"overnight_build.py\")",
+  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: worldclock: { files: ['nq/hubs/worldclock.json'] }, overnight: { files: ['nq/hubs/overnight.json'] },",
+  "landing: worldclock.html | World clock | Which markets are open and how far NQ usually moves at that hour | poster-worldclock.jpg",
+  "landing: overnight.html | Overnight | What the day did after a night like this one | poster-overnight.jpg",
+  "tools/web_public/sw.js: add renaissance/hubs/{worldclock.html,overnight.html,s_worldclock.js?v=1,s_overnight.js?v=1,dworld.css?v=1,worldland.json} if hubs are listed there"
+ ],
+ "left": [
+  "Foreign holidays and lunch breaks are not in the market hours; the page says so.",
+  "Not seen on a real iPhone yet: frame rate on the phone is not measured."
+ ]
+}
