@@ -52,6 +52,13 @@ class Fake:
             out.append({"t": int(x) - self.early, "block": 1, "ok": True, "why": None, "price": price, "liq": liq, "fee": .003, "source": "test"})
         return out
 
+    def buyers(self, c):
+        return {"buys": 12, "wallets": ["w%d" % i for i in range(12)] if "bot" in c["pool"] else [c["pool"]]}
+
+    def same_hands(self, books, need, part):
+        n = {w: sum(w in b["wallets"] for b in books.values()) for b in books.values() for w in b["wallets"]}
+        return {i for i, b in books.items() if len(b["wallets"]) >= need and sum(n[w] > 1 for w in b["wallets"]) >= part * len(b["wallets"])}
+
     def bars(self, s):
         return self.daily.get(s) or [[(int(self.t // DAY) - 40 + i) * DAY, 1, 1, 1, 1, 9] for i in range(40)]
 
@@ -234,6 +241,23 @@ class ChainBook(Case):
         self.m.t += 700
         self.run_it()
         self.assertEqual(len(self.ev("buy", "new_hour_chain", "chain")), 1)
+
+
+class Operator(Case):
+    def test_both_groups_counted_apart_and_the_rule_came_first(self):
+        self.m.new = [coin(k, T0 - 100) for k in ("bot1", "bot2", "free")]
+        self.run_it()
+        self.m.t += 4000
+        g = self.desk(self.run_it())["groups"]
+        self.assertEqual([g[k]["trades"] for k in ("operator_run", "others", "not_read_yet")], [2, 1, 0])
+        rows = self.rows()
+        self.assertLess(next(r["n"] for r in rows if r["ev"] == "rule"), next(r["n"] for r in rows if r["ev"] == "sell"))
+
+    def test_buyers_not_readable_is_said(self):
+        self.m.new, self.m.buyers = [coin(1, T0 - 100)], lambda c: (_ for _ in ()).throw(Down("test"))
+        self.run_it()
+        self.m.t += 4000
+        self.assertEqual(self.desk(self.run_it())["groups"]["not_read_yet"]["trades"], 1)
 
 
 class Listed(Case):

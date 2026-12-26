@@ -1,7 +1,7 @@
 {
  "lane": "m-paper",
- "done": false,
- "summary": "A paper desk with simulated money now tests the meme coin ideas forward in time. It began tonight, so nothing is proven: it needs at least 670 closed trades over 30 days.",
+ "done": true,
+ "summary": "A paper desk with simulated money now tests the meme coin ideas forward in time. It began tonight, so nothing is proven. It needs at least 670 closed trades over 30 days, and even then a plus would not prove the money can be earned: most of the past plus is one script buying its own coins.",
  "items": [
   {
    "t": "Paper desk: seven desks with a simulated $1,000 each. New coins held one hour (live, and read back from the chain), a random-coin control, cash, bitcoin, and two rules that failed the test and are only watched",
@@ -14,7 +14,7 @@
    "p": "memelab/paper/ledger.py"
   },
   {
-   "t": "First recorded looks: 21 of 24 random Ethereum coins one to seven days old could not even be bought, less than $100 was left in the pool",
+   "t": "First recorded looks: 27 of 30 random Ethereum coins one to seven days old could not even be bought, less than $100 was left in the pool",
    "k": "found",
    "p": "research/memelab/paper.md"
   },
@@ -34,7 +34,12 @@
    "p": "memelab/paper/README.md"
   },
   {
-   "t": "28 checks without network: no price from before the decision, dead = $0, unknown stays open then $0, limits hold, run twice = same ledger, a changed line is caught, nothing can reach a wallet",
+   "t": "Every closed coin trade is labelled operator-run or not from its first-hour buyers, and both groups are counted apart. The rule went into the ledger before the first coin trade was closed",
+   "k": "new",
+   "p": "memelab/paper/desk.py"
+  },
+  {
+   "t": "30 checks without network: no price from before the decision, dead = $0, unknown stays open then $0, limits hold, run twice = same ledger, a changed line is caught, nothing can reach a wallet",
    "k": "test",
    "p": "memelab/tests/test_paper.py"
   }
@@ -47,7 +52,8 @@
  "left": [
   "No closed trade yet: the first ones can be booked by any run after 19:10 New York on 12-26",
   "New coins bought live tonight: 0. Chain desk read up to its start line only; its first coins need an hour and a half",
-  "The page shows open and closed trades; the seven desks (desks[] with equity_line) and the proof rule are in paper_state.json but not drawn yet",
+  "The page shows open and closed trades; the seven desks (desks[] with equity_line and groups) and the proof rule are in paper_state.json but not drawn yet",
+  "A paper trade does not touch the pool, so it can never show what the operator's script does with a stranger's money",
   "Sell taxes and coins that cannot be sold are not seen, only guessed at with the second 10% result"
  ]
 }

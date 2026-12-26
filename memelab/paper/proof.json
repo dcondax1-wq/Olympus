@@ -10,7 +10,8 @@
   "nights_live_desk": 1630,
   "trades_if_tax_10": null,
   "stopped_first": 0.14,
-  "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."
+  "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse.",
+  "cannot": "Most of the past plus is one operator's script buying its own coins and then emptying the pool. A paper trade never touches that pool, so it can never show what the script does with a stranger's money. Even that many good trades would not prove the plus can be earned."
  },
  "past": {
   "bought at 60 s, tax 0%": {

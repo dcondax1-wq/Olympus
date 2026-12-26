@@ -80,7 +80,8 @@ def main(files):
     born = settings()["desks"][0]["born_within_s"]
     n = pick["trades_needed"]
     rule = {"trades": n, "days_for_the_count": n and math.ceil(n / pick["a_day"]), "days": n and max(span, math.ceil(n / pick["a_day"])), "nights_live_desk": n and math.ceil(n / (pick["a_day"] * born / 86400)), "trades_if_tax_10": hard["trades_needed"], "stopped_first": pick.get("stopped_first"),
-            "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."}
+            "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse.",
+            "cannot": "Most of the past plus is one operator's script buying its own coins and then emptying the pool. A paper trade never touches that pool, so it can never show what the script does with a stranger's money. Even that many good trades would not prove the plus can be earned."}
     d = {"kind": "tested on past coins, not paper trades", "source": "memelab/odds cohorts: " + ", ".join(os.path.basename(f) for f in files), "usd": usd, "how": "trades = (1.96 + 0.84)^2 x (spread / mean)^2 x clump, the harder of the two buy moments. days = the longer of: the days that takes, and the span of the past sample (a shorter test would be thinner than the one we already have)", "rule": rule, "past": out}
     with open(os.path.join(HERE, "proof.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(d, f, indent=1)
