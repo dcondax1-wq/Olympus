@@ -1,6 +1,6 @@
 # Troubleshooting: the top 15 problems
 
-First step every time: double-click **HEALTH_CHECK.bat** in the bot folder on the Surface (or open **LE START**: the Start page shows the same red lines). Each red line says what to do. The same plain
+First step every time: double-click **HEALTH_CHECK.bat** in the bot folder on the bot PC (or open **LE START**: the Start page shows the same red lines). Each red line says what to do. The same plain
 words are used in the phone notices (`engine/ops_checks.py`, table `ERRORS`). Daily routine: `docs/DAILY_CHECKLIST.md`.
 
 | # | You see | Fix |
