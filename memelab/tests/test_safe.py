@@ -134,6 +134,7 @@ class SameOnThePage(unittest.TestCase):
           out={good:await F.checkCoin(d.token,d.r,get),bad:await F.checkCoin('pepe',d.r,get),url:await F.checkCoin('https://x.y/'+d.token,d.r,get),down:await F.checkCoin(d.token,d.r,async()=>{throw 1})}"""
         out = js(code, dict(c, r=R))
         self.assertTrue(out["good"]["ok"] and out["good"]["result"]["flagged"])
+        self.assertTrue(out["good"]["empty"] and "empty" in out["good"]["say"])
         self.assertEqual([x["ok"] for x in out["good"]["asked"]], [True, False, bool(c["raw"]["honeypot"].get("simulationSuccess"))])
         self.assertFalse(out["bad"]["ok"] or out["url"]["ok"] or out["down"]["ok"])
 

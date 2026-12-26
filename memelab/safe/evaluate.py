@@ -220,6 +220,48 @@ def report(run, now):
     }, rows
 
 
+def page(d):
+    """The result in plain words (research/memelab/safe.md)."""
+    pct = lambda x: "-" if x is None else "%d%%" % math.floor(100 * x + 0.5)
+    rng = lambda s: "-" if not s["range95"] else "%s to %s" % (pct(s["range95"][0]), pct(s["range95"][1]))
+    h, s = d["hour"], d["sample"]
+    out = ["# The danger score, tested", "", "**%s**" % d["verdict"], "", "Recorded on %s New York, paper only. %s The weights and the pass mark were committed before the outcomes (`memelab/safe/README.md`)."
+           % (datetime.datetime.fromtimestamp(d["made_at"], zoneinfo.ZoneInfo("America/New_York")).strftime("%b %d %H:%M"), s["text"]), ""]
+    if s["solana_first_looks"]:
+        out += ["Before any score: of %d new Solana coins looked at 4 to 5 minutes after they were made, **%d (%s) already had under $100 in the pool**. Of the %d with 10 or more buys, %d (%s) were already empty."
+                % (s["solana_first_looks"], s["solana_empty"], pct(s["solana_empty"] / s["solana_first_looks"]), s["solana_with_10_buys"], s["solana_with_10_buys_empty"],
+                   pct(s["solana_with_10_buys_empty"] / max(1, s["solana_with_10_buys"]))), "The test below is only about coins that still had money in them at that first look.", ""]
+    for name, k in (("After one hour (the main test)", "hour"), ("After 30 minutes (side question)", "half_hour")):
+        x = d[k]
+        if not x["main"]["all"]["n"]:
+            out += ["## " + name, "", "Still running: no coin has been watched that long yet.", ""]
+            continue
+        out += ["## " + name, "", "| coins | n | died | share | could be (95%) |", "|---|---|---|---|---|"]
+        out += ["| %s | %d | %d | %s | %s |" % (w, v["n"], v["died"], pct(v["rate"]), rng(v)) for w, v in (("flagged, 50 points or more", x["main"]["flagged"]), ("not flagged", x["main"]["unflagged"]), ("**all (the base rate)**", x["main"]["all"]))]
+        out += ["", "Chance that luck alone makes a gap this big: %s. Pass mark met: %s. Not looked at in time: %d (all counted as dead, the shares are %s flagged, %s not flagged)."
+                % ("under 0.1%" if x["main"]["p"] < 0.001 else "%.1f%%" % (100 * x["main"]["p"]), "yes" if x["passed"] else "**no**", x["unknown"], pct(x["unknown_as_dead"]["flagged"]["rate"]), pct(x["unknown_as_dead"]["unflagged"]["rate"])), "",
+                "By points: " + "; ".join("%d to %d: %d of %d died" % (b["from"], b["to"], b["died"], b["n"]) for b in x["bands"]) + ".", "",
+                "By chain: " + "; ".join("%s flagged %d of %d, not flagged %d of %d" % (c, v["flagged"]["died"], v["flagged"]["n"], v["unflagged"]["died"], v["unflagged"]["n"]) for c, v in x["by_chain"].items()) + ".", "",
+                "One coin per maker: flagged %d of %d, not flagged %d of %d. Only red flag points, no doubt points: %d of %d against %d of %d." % tuple(
+                    x[t][g][z] for t in ("one_per_maker", "points_only") for g in ("flagged", "unflagged") for z in ("died", "n")), ""]
+        a = x["auc"]
+        out += ["Ranking power (0.5 = coin toss, 1 = perfect): the score %s; on coins with a known pool the score %s and simply \"less money in the pool\" %s (n %d); on Solana the score %s and RugCheck's own score %s (n %d)."
+                % (a["score"], a["same_coins_score"], a["pool_money_only"], a["n_pool"], a["score_on_rugcheck_coins"], a["rugcheck_own"], a["n_rugcheck"]), ""]
+        if k == "hour":
+            out += ["| single flag | coins with it | died | share | base rate |", "|---|---|---|---|---|"] + ["| %s | %d | %d | %s | %s |" % (v["id"], v["n"], v["died"], pct(v["rate"]), pct(v["base"])) for v in x["single_flags"]]
+            out += ["", "Many flags are looked at here, so one or two will look good or bad by luck.", ""]
+    t = d["second_test"]
+    out += ["## Side test 2: does the first look hold any warning at all?", ""]
+    out += ["One small model learned on %d older coins, checked once on %d newer ones: ranking power %s, against %s for the danger score and %s for \"less money in the pool\". Its mark was 0.65: %s. What it leaned on most: %s."
+            % (t["learned_on"]["n"], t["checked_on"]["n"], t["auc_model"], t["auc_score"], t["auc_pool_money"], "met" if t["passed"] else "**not met**", ", ".join(w[0] for w in t["weights"][:3]))
+            if t["auc_model"] is not None else "Not enough coins yet.", ""]
+    n = d["names"]
+    out += ["## Copied names", "", "Of %d new Solana coins met, %d shared their name with another new coin met the same evening, %d carried a famous coin's name and %d used look-alike letters. The most copied name was used %d times."
+            % (n["solana_coins"], n["name_used_twice"], n["famous_name"], n["fake_letters"], n["most_copied"]), "",
+            "## What this cannot say", "", "One Saturday evening, one or two hours, brand-new coins only. A coin that lived an hour can die the next. A flagged coin can live. A low score is not \"safe\", and nothing here says a coin is worth buying."]
+    return "\n".join(out) + "\n"
+
+
 if __name__ == "__main__":
     import time
     ap = argparse.ArgumentParser()
@@ -232,5 +274,7 @@ if __name__ == "__main__":
         with open(OUT, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
             f.write("\n")
+        with open(OUT[:-4] + "md", "w", encoding="utf-8") as f:
+            f.write(page(d))
         keep(rows, os.path.join(os.path.dirname(os.path.abspath(__file__)), "test1_coins.jsonl"))
     print(json.dumps(d, indent=1))

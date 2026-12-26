@@ -102,7 +102,7 @@ async function ask(url, get) {
 }
 
 /**
- * Check one coin, live. Resolves to {ok, chain, symbol, name, look, facts, result, asked: [{who, ok}]} or {ok: false, say}.
+ * Check one coin, live. Resolves to {ok, empty, say, chain, symbol, name, look, facts, result, asked: [{who, ok}]} or {ok: false, say}.
  * symbol and name are text written by strangers: textContent only, never a link.
  */
 export async function checkCoin(address, rules, get = (...a) => fetch(...a)) {
@@ -130,6 +130,8 @@ export async function checkCoin(address, rules, get = (...a) => fetch(...a)) {
       ask('https://api.honeypot.is/v2/IsHoneypot?address=' + a + '&chainID=' + CHAIN_ID[chain], get)]);
     asked.push({ who: 'GoPlus', ok: !!(raw.goplus && raw.goplus.result && Object.keys(raw.goplus.result).length) }, { who: 'honeypot.is', ok: !!(raw.honeypot && raw.honeypot.simulationSuccess) });
   }
-  const fx = facts(chain, look, raw);
-  return { ok: true, chain, symbol: look.symbol, name: look.name, look, facts: fx, result: score(fx, rules), asked };
+  const fx = facts(chain, look, raw), result = score(fx, rules), empty = look.liq !== null && look.liq < 100;
+  return {
+    ok: true, empty, say: empty ? 'The pool is empty. Nobody gets money out of this coin any more.' : result.say, chain, symbol: look.symbol, name: look.name, look, facts: fx, result, asked,
+  };
 }
