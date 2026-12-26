@@ -8,7 +8,9 @@
  * It takes no room on Today or Week (no slots). Saving goes through planui commit(): one step, one Undo. Text only (textContent), also for files. */
 import { makeCore, KINDS } from './add-core.js?v=1';
 
-const HINT = { task: 'Call mom tomorrow 3pm 20 min', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
+const HINT = { task: 'Call mom tomorrow 3pm', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
+/* one example a visit: he learns what it understands without a page of help */
+const TASKS = ['Call mom tomorrow 3pm', 'Gym in 20 min for 1h', 'Pay rent every month on the 1st', 'Pack: passport, charger, keys', 'Send the invoice friday 9am !1', 'Bins out every tuesday night', 'Study mon, wed and fri 6pm', 'Renew the plates by jan 15'];
 const VERB = { task: 'Add task', event: 'Add event', priority: 'Add priority', goal: 'Add goal', win: 'Add win', waiting: 'Add to waiting' };
 const coreOf = new WeakMap();
 const parts = (p) => `${p.checklist.length} part${p.checklist.length === 1 ? '' : 's'}`;
@@ -33,7 +35,7 @@ loadCss();   // with the file itself, so the first sheet opens dressed
 /** builds the add box into el. o: { day, text, full, page: true on #x/add, done() after a save, tools: the three quiet rows } */
 function addBox(E, el, S, o) {
   const { C, ui, X, A, h, clear } = E, id = 'plxAddText';
-  const inp = h('textarea', { id, class: 'pa-in', rows: '1', maxlength: '300', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', 'aria-label': 'What do you want to add?', 'aria-describedby': 'plxAddSaw' });
+  const inp = h('textarea', { id, class: 'pa-in', rows: '1', maxlength: '2000', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', 'aria-label': 'What do you want to add?', 'aria-describedby': 'plxAddSaw' });
   const mic = micFor(E, inp), row = h('div', { class: 'pa-box' }, inp, mic);
   const saw = h('div', { class: 'pa-saw', id: 'plxAddSaw', 'aria-live': 'polite' }), kinds = h('div', { class: 'pa-kinds', role: 'group', 'aria-label': 'What it is' });
   const go = h('div', { class: 'pa-go' }), rest = h('div', { class: 'pa-rest' }), said = h('p', { class: 'pa-said', role: 'status' });
@@ -58,7 +60,7 @@ function addBox(E, el, S, o) {
     if (plan || p.kind === 'waiting' || p.kind === 'win') if (p.due) add('due', C.dayWord(p.due, T.day), 'Day');
     if (plan) {
       if (p.time) add('time', C.fmtTime(p.time) + (ev && p.est ? ` to ${C.fmtTime(C.toHm(C.toMin(p.time) + p.est))}` : ''), 'Time');
-      if (p.est && !(ev && p.time)) add('est', C.fmtDur(p.est), 'Length'); if (p.recur) add('recur', C.recurWords(p.recur), 'Repeats');
+      if (p.est && !(ev && p.time)) add('est', C.fmtDur(p.est), 'Length'); if (p.nth) out.push(h('span', { class: 'pa-chip still', text: X.nthWords(p.nth) })); else if (p.recur) add('recur', C.recurWords(p.recur), 'Repeats');
       if (ev && p.recur && p.until) add('until', 'Until ' + C.dayWord(p.until, T.day), 'Ends'); if (ev && p.remind) add('remind', (C.REMINDS.find((r) => r[0] === p.remind) || [, ''])[1], 'Reminder');
       if (ev) add('cal', (C.CALS.find((c) => c.id === p.cal) || {}).label || 'Personal', 'Calendar');
       if (!ev && p.prio) add('prio', (C.PRIOS.find((x) => x[0] === p.prio) || [])[2] + ' priority', 'Priority'); if (!ev && p.dept) add('dept', (C.DEPTS.find((d) => d[0] === p.dept) || [, ''])[1], 'Area');
@@ -115,34 +117,39 @@ function addBox(E, el, S, o) {
   }
   function warn(p) {
     const T = E.now();
+    if (p.early && !('time' in S.over) && (p.kind === 'task' || p.kind === 'event')) { const pm = C.toHm(C.toMin(p.time) + 720); return h('div', { class: 'pa-warn' }, h('span', { text: `${C.fmtTime(p.time)}, before dawn?` }), h('button', { type: 'button', onclick: () => set('time', pm) }, `Make it ${C.fmtTime(pm)}`)); }
     if ((p.kind === 'task' || p.kind === 'event') && p.due === T.day && p.time && C.toMin(p.time) < T.min) { const next = p.recur ? C.nextDue(p.recur, T.day) : C.addDays(T.day, 1); return h('div', { class: 'pa-warn' }, h('span', { text: `${C.fmtTime(p.time)} has passed.` }), h('button', { type: 'button', onclick: () => set('due', next) }, C.dayWord(next, T.day) + ' instead')); }
     const c = X.clash(p, A.st, A.tasks, T.day, T.min); if (!c) return null;
     return h('div', { class: 'pa-warn' }, h('span', { text: `Same time as ${c.with}.` }), c.free && c.free !== p.time ? h('button', { type: 'button', onclick: () => set('time', c.free) }, `Free at ${C.fmtTime(c.free)}`) : null);
   }
   function draw() {
     const has = !!S.text.trim(), p = has ? read() : null, kind = p ? p.kind : S.kind || 'task'; size();
-    inp.placeholder = HINT[kind]; clear(saw); clear(go); clear(rest); clear(kinds);
+    inp.placeholder = kind === 'task' ? TASKS[(S.hint || 0) % TASKS.length] : HINT[kind]; clear(saw); clear(go); clear(rest); clear(kinds);
+    const many = p && !S.one ? X.splitSaid(S.text) : []; S.many = many;
     if (p) {
-      saw.appendChild(h('p', { class: 'pa-title', text: p.text })); const ch = chipRow(p); if (ch.length) saw.appendChild(h('div', { class: 'pa-chips' }, ch));
-      if (S.edit) saw.appendChild(editor(p)); for (const n of [warn(p), where(p)]) if (n) saw.appendChild(n);
+      saw.appendChild(many.length ? h('ol', { class: 'pa-many' }, many.map((t) => h('li', { text: t }))) : h('p', { class: 'pa-title', text: p.text })); const ch = many.length ? [] : chipRow(p); if (ch.length) saw.appendChild(h('div', { class: 'pa-chips' }, ch));
+      if (S.edit) saw.appendChild(editor(p));
+      if (!many.length) for (const n of [warn(p), where(p)]) if (n) saw.appendChild(n);
     }
     for (const [k, l] of KINDS) kinds.appendChild(h('button', { type: 'button', 'aria-pressed': String(k === kind), onclick: () => { S.kind = k; S.edit = ''; draw(); inp.focus({ preventScroll: true }); } }, ui.ico({ task: 'checkbox', event: 'calendar', priority: 'bolt', goal: 'target', win: 'trophy', waiting: 'hourglass' }[k]), h('span', { text: l })));
-    if (p) {
+    if (many.length) go.append(h('button', { type: 'button', class: 'wc-btn', onclick: split }, `Make it ${many.length} entries`), h('button', { type: 'button', class: 'wc-btn soft', onclick: () => { S.one = true; draw(); } }, 'Keep it as one'));
+    else if (p) {
       go.append(h('button', { type: 'button', class: 'wc-btn', disabled: kind === 'priority' && !(S.slot >= 0), onclick: () => save(false) }, VERB[kind]), h('button', { type: 'button', class: 'wc-btn soft', disabled: kind === 'priority' && !(S.slot >= 0), onclick: () => save(true) }, 'Add, then another'));
       if (o.full && o.full[kind]) rest.appendChild(h('button', { type: 'button', class: 'pa-link', onclick: () => { ui.closeAll && ui.closeAll(); o.full[kind](p); } }, 'Open the full form'));
     } else if (o.tools !== false) tools(E, rest, S, o);
   }
+  const split = () => listSheet(E, { text: S.many.join('\n'), day: S.day });
   function save(more) {
     const T = E.now(), p = read(), n = store(E, p, S, T); if (!n) { ui.toast('Write a few words first'); return; }
-    S.text = ''; S.keep = []; S.over = {}; S.edit = ''; S.slot = null; if (!more) S.kind = ''; inp.value = '';
+    S.text = ''; S.one = false; S.keep = []; S.over = {}; S.edit = ''; S.slot = null; if (!more) S.kind = ''; inp.value = '';
     const lab = `${VERB[p.kind].replace('Add', 'Added')}${p.due && (p.kind === 'task' || p.kind === 'event') ? ' · ' + C.dayWord(p.due, T.day) + (p.time ? ' ' + C.fmtTime(p.time) : '') : ''}`;
     const undoAt = ui.undoTop ? ui.undoTop() : null; ui.commit(lab); const step = ui.undoTop ? ui.undoTop() : null;
     if (!more && !o.page) { shown = null; ui.closeAll(); return; }
     /* a dialog covers the page's own note, so the box says it too, with its Undo */
     clear(said); said.append(lab, ' ', step && step !== undoAt ? h('button', { type: 'button', class: 'pa-link', onclick: () => { if (ui.undoTop() === step) ui.undoLast(); clear(said); } }, 'Undo') : ''); draw(); inp.focus({ preventScroll: true });
   }
-  inp.addEventListener('input', () => { if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\n+/g, ' '); S.text = inp.value; if (!S.text.trim()) { S.keep = []; S.over = {}; } S.edit = ''; clear(said); draw(); });
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (S.text.trim()) save(!!o.page || e.shiftKey); } });
+  inp.addEventListener('input', () => { if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\n+/g, ' '); S.text = inp.value; if (!S.text.trim()) { S.keep = []; S.over = {}; S.one = false; } S.edit = ''; clear(said); draw(); });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (S.many && S.many.length) split(); else if (S.text.trim()) save(!!o.page || e.shiftKey); } });
   /* a whole list or a calendar file dropped into the box opens as a list to look at, never as one long task */
   inp.addEventListener('paste', (e) => { const t = e.clipboardData ? e.clipboardData.getData('text/plain') : ''; if (/BEGIN:VCALENDAR/i.test(t)) { e.preventDefault(); icsSheet(E, t); } else if (t.trim().split(/\n/).filter((l) => l.trim()).length > 1) { e.preventDefault(); listSheet(E, { text: t, day: S.day }); } });
   draw(); requestAnimationFrame(size); addEventListener('plx-add-look', size, { once: true }); return { focus: () => inp.focus({ preventScroll: true }), draw };
@@ -279,20 +286,23 @@ async function share(E, text, name) {
 }
 
 /* ------------------------------------------------------------------ the two doors */
-const fresh = (day, text) => ({ text: text || '', keep: [], over: {}, kind: '', edit: '', day: day || '', slot: null });
+const fresh = (day, text) => ({ text: text || '', keep: [], over: {}, kind: '', edit: '', day: day || '', slot: null, hint: seen++ });
+let seen = Math.floor(Date.now() / 36e5) % TASKS.length;
 /** the sheet behind the page's Add button */
 export function openAdd(api, day, opts) {
   const E = env(api), o = opts || {}; shown = fresh(day, o.text); if (o.kind) shown.kind = o.kind; const S = shown; let box = null;
   E.ui.sheet('Add', (b) => { const root = E.h('div', { class: 'plx-add main' }); b.appendChild(root); const x = addBox(E, root, S, { full: o.full }); box = x; });
   if (box) box.focus();   // inside the tap itself, so the iPhone keyboard comes up
 }
+/** the same reader for the page's smaller add fields: const p = readLine(C)(text, day, min, { status }) */
+export const readLine = (C) => { if (!coreOf.has(C)) coreOf.set(C, makeCore(C)); return coreOf.get(C).readLine; };
 let live = null;
 export default {
   id: 'add', title: 'Add anything', line: 'Type or say it, paste a list, bring in a calendar file', slots: [], order: 5,
   async mount() {}, update() { if (live && live.el.isConnected && !(document.activeElement && live.el.contains(document.activeElement))) live.x.draw(); }, unmount() { live = null; },
   async page(el, api) {
     const E = env(api), q = new URLSearchParams((location.hash.split('?')[1] || '')), S = fresh('', String(q.get('text') || '').slice(0, 300)), root = E.h('div', { class: 'plx-add page' });
-    el.appendChild(root); const card = E.h('section', { class: 'wc-panel pa-card' }); root.appendChild(card); live = { el: root, x: addBox(E, card, S, { page: true }) };
+    el.appendChild(root); const card = E.h('section', { class: 'pa-card' }); root.appendChild(card); live = { el: root, x: addBox(E, card, S, { page: true }) };
     if (q.has('text')) { try { history.replaceState(null, '', '#x/add'); } catch (e) { /* file:// */ } }
   },
 };

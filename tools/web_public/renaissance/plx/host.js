@@ -189,12 +189,14 @@ function fill(root, redrawn) {
 let entryRec = null;
 function entry() {
   if (!entryRec) { entryRec = { own: true, key: 'parts@more-top', state: 'on', mod: { id: 'parts', title: 'Planner parts' }, el: h('div', { class: 'plx-mod', 'data-mod': 'parts' }) };
-    entryRec.draw = () => { const on = MODS.filter((m) => !prefs.off.includes(m.id)).length, b = lastBackup(), fresh = news().length; clear(entryRec.el).appendChild(h('a', { class: 'plx-entry', href: '#x/parts' }, ui.ico('sliders'), h('span', {}, h('b', { text: 'Planner parts' }), h('small', { text: `${on} of ${MODS.length} on · ${b ? 'backup ' + b : 'no backup yet'}` })), fresh ? ui.wcChip(fresh + ' new', 'blue') : null, ui.ico('chev-r', 'sm'))); };
+    entryRec.draw = () => { const on = MODS.filter((m) => !prefs.off.includes(m.id)).length, b = lastBackup(), fresh = news().length; clear(entryRec.el).appendChild(h('a', { class: 'plx-entry', href: '#x/parts' }, ui.ico('sliders'), h('span', {}, h('b', { text: 'Planner parts' }), h('small', { text: `${on} of ${MODS.length} on · ${b ? 'backup ' + b : 'no backup yet'}` })), fresh ? ui.wcChip(fresh + ' new', 'blue') : oldBackup() ? ui.wcChip('Back up', 'blue') : null, ui.ico('chev-r', 'sm'))); };
     entryRec.draw(); bus.on('parts', entryRec.draw); }
   return entryRec;
 }
 const news = () => (prefs.seen ? MODS.filter((m) => !prefs.seen.includes(m.id)) : MODS);
 const BKEY = 'plx.backup.at';
+/** time for a new file: 10 or more tasks and none saved in two weeks */
+function oldBackup() { let t = 0; try { t = Number(localStorage.getItem(BKEY)) || 0; } catch (e) { /* none */ } return A.tasks.length >= 10 && Date.now() - t > 14 * 864e5; }
 function lastBackup() { let t = 0; try { t = Number(localStorage.getItem(BKEY)) || 0; } catch (e) { /* none */ } if (!t) return ''; const n = C.daysBetween(C.dayOf(new Date(t)), ui.now().day); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; }
 
 /* ------------------------------------------------------------------ the full pages: planner.html#x/<id>/<rest>
@@ -331,7 +333,10 @@ if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link');
 const LKEY = 'plx.manifest';
 async function manifest() {
   if (DEV && DEV.manifest) return DEV.manifest;
-  try { const r = await fetch(new URL('./manifest.json', HERE), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { /* only for no signal */ } return j; } catch (e) { try { return JSON.parse(localStorage.getItem(LKEY)) || { modules: [] }; } catch (x) { return { modules: [] }; } }
+  let old = null; try { old = JSON.parse(localStorage.getItem(LKEY)); } catch (e) { /* none yet */ }
+  /* ?t= : the site's own worker never answers this from its cache (it would be one update behind); a slow or missing signal gets the list kept here */
+  const net = fetch(new URL('./manifest.json?t=1', HERE), { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((j) => { try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { /* only for no signal */ } return j; });
+  try { return await (old ? Promise.race([net, new Promise((r) => setTimeout(() => r(old), 1200))]) : net); } catch (e) { return old || { modules: [] }; }
 }
 let isReady = null; const whenReady = new Promise((r) => { isReady = r; });
 export async function start(o) {
@@ -339,7 +344,8 @@ export async function start(o) {
   const N = X.normManifest(await manifest()); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true; isReady();
   fill(); bus.emit('ready');
   /* the other parts' code warms up when the phone has nothing to do */
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); snaps().then((M) => M.keep(ui.now().day, () => X.makeBackup(entriesNow(), Date.now()))).catch(() => {}); });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   /* a phone short of space may clear a site's saves: ask it to keep his (Firefox would show a question) */
+    snaps().then((M) => M.keep(ui.now().day, () => X.makeBackup(entriesNow(), Date.now()))).catch(() => {}); });
 }
 window.OlyPlx = { go, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
 /** after every redraw of the planner: root holds this page's places */

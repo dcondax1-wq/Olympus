@@ -5,7 +5,7 @@
    "id": "add",
    "title": "Add anything",
    "line": "Type or say it, paste a list, bring in a calendar file",
-   "src": "./add.js?v=13788905",
+   "src": "./add.js?v=110514152",
    "slots": [],
    "order": 5,
    "page": true
@@ -14,7 +14,7 @@
    "id": "focus",
    "title": "Focus",
    "line": "One task, one timer, full screen",
-   "src": "./focus.js?v=33985659",
+   "src": "./focus.js?v=176567179",
    "slots": [
     "today-mid"
    ],
@@ -26,13 +26,13 @@
    "id": "auto",
    "title": "Plan",
    "line": "Your tasks, placed around your day",
-   "src": "./auto.js?v=239146503",
+   "src": "./auto.js?v=18386052",
    "slots": [
-    "today-mid",
     "week-top"
    ],
    "order": 20,
-   "page": true
+   "page": true,
+   "fold": false
   },
   {
    "id": "habits",
