@@ -1,7 +1,7 @@
 {
  "lane": "s-decay",
  "done": true,
- "summary": "There is now a one-line check that says if ATLAS still works (today: yes, green). If it dies, the check notices in about 26 trading days, and the right move is to stop buying evals, not to pause ATLAS: worth about $600 in a half-year (simulated).",
+ "summary": "There is now a one-line check that says if ATLAS still works (today: yes, green). If it dies, the check notices in about 26 trading days (5 months if ATLAS was only ever half as good), and the right move is to stop buying evals, not to pause ATLAS: worth about $600 in a half-year (simulated).",
  "items": [
   {
    "t": "New check: is ATLAS still working? Plain answer in a second, re-runs the rules on the newest bars by itself. Today GREEN (alarm 1.31 of 3.04, to Dec 22)",
@@ -17,6 +17,11 @@
    "t": "In real order the alarm rings 41 to 51 trading days after Jan 1 of 2022, 2023, 2024 and 2025, and never in 2026",
    "k": "result",
    "p": "research/wave26/s-decay/replay.json"
+  },
+  {
+   "t": "If ATLAS's true edge is only half of 2026's (lane s-es points that way), no alarm can call it dead in under about 5 months (105 trading days); 0.3R against nothing needs about 304 trades. A second, slow line for that case is in the check: quiet today (0.4 of 2.28)",
+   "k": "result",
+   "p": "research/wave26/s-decay/honest.json"
   },
   {
    "t": "When the alarm rings, stop buying evals but keep trading the accounts you have: +$614 in a dead half-year against doing nothing (simulated). Pausing ATLAS as well earns about $200 less there and costs up to $600 when the alarm is false",
@@ -54,7 +59,7 @@
    "p": "research/strats_refresh/atlas.json"
   },
   {
-   "t": "23 fast checks: the alarm equals a plain loop, never looks ahead, counts copies once, writes nothing",
+   "t": "24 fast checks: the alarm equals a plain loop, never looks ahead, counts copies once, writes nothing",
    "k": "test",
    "p": "tests/test_w26_s-decay.py"
   }

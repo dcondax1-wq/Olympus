@@ -69,6 +69,23 @@ My win-share alarm is NOT clearly better in $ than the rule already in the code.
 11 real ATLAS signals since Nov 6 matched to the same signal in the rules: middle difference +0.02R a trade, average -0.15R (one trade closed far from its plan). No leak. 6 pairs show a 0.25R leak, 34 are needed for 0.1R.
 The bot took 11 of the 23 signals the rules gave in those weeks; this test does not say why the other 12 were not taken (off, paused, blocked).
 
+## 5. If ATLAS is really only half as good as 2026 (added after lane s-es)
+Lane s-es found that ATLAS's 2026 profit falls to about 40% when its 5-minute candles start 1 to 4 minutes later. So "half as good" may be the honest normal, and the fast alarm would call that dead.
+The same alarm set for a half-as-good ATLAS (+0.35R a trade, 10 false alarms in 100 half-years):
+
+| True normal | Dead ATLAS caught in 63 / 126 / 252 trading days | Middle delay |
+|---|---|---|
+| Like 2026 (+0.77R) | 86 / 99 / 100 in 100 | 33 trading days |
+| Half of it (+0.35R) | 19 / 61 / 92 | **105 trading days, about 5 months** |
+| 40% of it (+0.28R) | 12 / 49 / 85 | 128 trading days |
+
+Telling 0.3R from nothing takes about 304 trades, more than a year of ATLAS. **No alarm fixes that; it is how few trades there are.** The size and the number of evals have to survive five blind months.
+So the tool shows two lines. Fast line (91 in 100 within 63 days): stop buying evals, start again when it recovers. Slow line: the edge is most likely gone. Today the slow line is quiet too (0.4 of 2.28).
+In real order the slow line would have rung 103 to 208 trading days after Jan 1 of 2022 to 2025, and never in 2026. The average of 2026 itself is +0.77R with a range of +0.48R to +1.07R (90%, shuffled weeks).
+
+**Check of the account test:** on x-team's own random weeks, with no re-buys and no alarm, it gives x-team's money to the dollar in all three markets (`check_accounts.py`: $287, $15,818, $5,564).
+Dollar levels move with the random draw: in the first run the Jul-Dec market came out about $800 too high by luck (checked with eight fresh draws). Compare the columns, not the levels.
+
 ## What this can not tell
 - **It can not see "half as good".** At half of 2026's edge it rings in 82 of 100 half-years. A ring means "not like 2026 any more", not "makes nothing".
 - False alarms in Jul-Dec 2026 markets are 19.8 in 100; the limit set beforehand was 20. A pass by a hair. If the line is set on Jul-Dec instead, it is calmer: 4 false in 100 on Jan-Jun, 84 caught in 63 days, 32 days' delay.
@@ -78,6 +95,6 @@ The bot took 11 of the 23 signals the rules gave in those weeks; this test does 
 - A slow fade over a half-year is noticed after about 86 trading days.
 
 ## Count
-8 alarms x 2 settings + 4 policies x 2 horizons + 3 members = 27 as planned. Added later and marked: 5 rival policies (never replace; stop until recovery; LIT gate; ATLAS gate; $300 rule), 8 cutoff checks, the fade and mix checks.
+8 alarms x 2 settings + 4 policies x 2 horizons + 3 members = 27 as planned. Added later and marked: 5 rival policies (never replace; stop until recovery; LIT gate; ATLAS gate; $300 rule), 8 cutoff checks, the fade and mix checks, 12 alarms set for a weaker ATLAS (section 5).
 
-Re-run: `cd research/wave26/s-decay; python3 -X utf8 detect.py; python3 -X utf8 replay.py; python3 -X utf8 robust.py; python3 -X utf8 money.py` (5 minutes), rivals `OUT=rivals.json POL=P0,P1,P5,N0,W3,W5`, section 3 `SEEDED=1 N=600 OUT=today.json POL=P0,P5,W3,W5,L3`, then `build_ref.py`.
+Re-run: `cd research/wave26/s-decay; python3 -X utf8 detect.py; python3 -X utf8 replay.py; python3 -X utf8 robust.py; python3 -X utf8 money.py` (5 minutes), rivals `OUT=rivals.json POL=P0,P1,P5,N0,W3,W5`, section 3 `SEEDED=1 N=600 OUT=today.json POL=P0,P5,W3,W5,L3`, then `honest.py` and `build_ref.py`.

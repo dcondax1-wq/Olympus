@@ -214,8 +214,8 @@ if __name__ == "__main__":
     W = [("DEAD", "H1", 0), ("DEAD", "H1", 40), ("BAD", "H1", 0), ("BAD", "H1", 40), ("GOOD", "H1", 0), ("GOOD", "H2", 0), ("HALF", "2026", 0)]
     if os.environ.get("SEEDED"):
         W = [x for x in W if x[2] == 0]
-    PART = 4
-    jobs = [(w, ch, g, 1000 * i + j, up, N // PART) for j in range(PART) for i, (w, g, ch) in enumerate(W)]
+    PART = int(os.environ.get("PART", 4))
+    jobs = [(w, ch, g, int(os.environ.get("SEED0", 0)) + 1000 * i + j, up, N // PART) for j in range(PART) for i, (w, g, ch) in enumerate(W)]
     acc = {}
     with Pool(4) as p:
         for key, out, fi in p.imap_unordered(job, jobs):

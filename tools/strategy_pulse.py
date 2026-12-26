@@ -140,7 +140,9 @@ def read(rs, ref) -> dict:
     step = math.log((1 - m["w0"]) / (1 - m["w1"]))
     light = "RED" if now > red else "AMBER" if now > amber else "GREEN"
     last = rs[-20:]
-    return {"light": light, "score": round(now, 2), "red_line": round(red, 2), "amber_line": round(amber, 2), "trades": int(len(rs)),
+    z = ref["slow"]                                      # the second line: set for an ATLAS only half as good as 2026
+    sl = float(stat(z["detector"], rs, np.zeros(len(rs)), z["model"])[0][-1]) if len(rs) else 0.0
+    return {"slow": {"score": round(sl, 2), "line": round(z["red"], 2), "gone": sl > z["red"]}, "light": light, "score": round(now, 2), "red_line": round(red, 2), "amber_line": round(amber, 2), "trades": int(len(rs)),
             "losers_to_red": 0 if now > red else int(math.floor((red - now) / step)) + 1, "first_red_trade": int(rang[0]) + 1 if len(rang) else None,
             "last40_sum_r": round(float(rs[-40:].sum()), 1), "buy_gate_on_atlas": None if len(rs) < 40 else "STOP" if rs[-40:].sum() < 0 else "OK",
             "last20": {"n": int(len(last)), "winners": int((last > WIN).sum()), "avg_r": round(float(last.mean()), 2) if len(last) else None,
@@ -185,6 +187,9 @@ def fold(res, ref) -> list[str]:
         out.append(f"  It would ring after {res['losers_to_red']} more trades in a row without a real winner (over {WIN}R).")
     out.append(f"  If ATLAS dies it rings after about {a['median_days']} trading days (within 63 days: {a['in63']:.0f} in 100). False alarms in a good half-year: {a['false_h1']:.0f} to {a['false_h2']:.0f} in 100.")
     out.append("  When it rings: " + a["do"])
+    z, y = ref["slow"], res["slow"]
+    out.append(f"  Slow line (worse than even half of 2026): {y['score']} of {y['line']}, " + ("RINGING: the edge is most likely gone." if y["gone"] else "quiet.")
+               + f" It needs about {z['median_days']} trading days to notice, false in {z['false_126']:.0f} of 100 half-years.")
     if res["buy_gate_on_atlas"]:
         out.append(f"  Buying evals: ATLAS's last 40 trades add up to {res['last40_sum_r']:+}R = {res['buy_gate_on_atlas']} (stop under 0R).")
     f = res.get("fills")
