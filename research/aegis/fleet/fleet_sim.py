@@ -127,6 +127,8 @@ class Acct:
         self.mll, self.lock, self.maxq = m["mll"], m["lock"], int(m["maxq"])
         self.dll = R["ec"]["_dll"] if stage == "eval" else self.F["dll"]
         self.stuck = m["stuck"]
+        if stage == "eval" and kind == "b25" and tuple(book) == ("ATLAS",):
+            self.stuck = 200.0   # wave 12-26 (s-own): the live line for an ATLAS-only 25K eval; under it every ATLAS trade is refused, so it is lost, not "still going"
         self.bal, self.peak, self.floor = 0.0, 0.0, -self.mll
         self.s, self.dtr, self.best, self.wk = 0, 0, 0.0, {}
         self.cyc, self.cyc_start, self.npays, self.streak = [], 0.0, 0, 0

@@ -91,6 +91,13 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    picks_log.jsonl; ~15 min on a free Tiingo key, run it in the background; research only, never an order), then `python -X utf8 tools/money/portfolio.py` (owner 12-21, Spider Picks: real tickers with levels from
    the spiders' graded signals nq/hubs/spider_signals.json + the stock lab + the hubs above, every pick followed vs NQ -> nq/hubs/portfolio.json;
    ~5 s; never places orders), then `python -X utf8 tools/f7_paper.py` (day-1221 F7 VIX1D/VIX overnight PAPER track: decides tonight's signal, grades older ones once the bars are in data/ -> research/quant/f7_paper/ledger.json; ~2 s) (each: if it fails, note it and go on; never fake data).
+6b. The 12-26 wave's own nightly steps (each: if it fails, note it and go on; a network step keeps its last good file):
+   `python -X utf8 tools/hubs/nightly.py --no-pull --only datahubs` (every data hub in its DATA_HUBS list, about 55 builders, 10 to 20 min, run it in the
+   background; the last one writes the Data page's wall), `python -X utf8 tools/strategy_pulse.py --json > research/lab/strategy_pulse.json` and
+   `python -X utf8 tools/nightly_strategy.py --json > research/lab/nightly_strategy.json` (is ATLAS still trading like its good year; exit 1, 2 or 3 is a
+   light, not a failure: say the light), `python -m agency.hq_data` (Agency HQ's preview links), then the meme coin PAPER desk, on this one machine only
+   (two writers would split its ledger): `python -m memelab.data nightly` (about 12 min), `python -X utf8 -m memelab.paper nightly` (under 5 min),
+   `python -X utf8 memelab/desk_build.py`. Never a wallet, a key or a real order.
 7. `python -X utf8 tools/build_brain_hub.py`, `python -X utf8 tools/build_research_hub.py`, and `python -X utf8 tools/prometheus_nightly.py` if it exists.
    Then `python -X utf8 tools/obsidian_brain.py` (day-1220-dataflow: the ZEUS Brain vault's Day / Week / Account notes from tonight's
    trades.json; step 6 skips learn_night's own `brain` step, so without this the vault only moved at landings and missed 12-16..12-18).
@@ -102,6 +109,8 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    research/spiders/ (calls.jsonl, grades.json, cache/*.json: the spiders' learning loop, night-1221),
    research/quant/forward/fear_calendar.json/.md (step 4's forward log), research/foundry/forward/forward.json + FORWARD.md (step 4's foundry forward log), research/foundry/s-ibext-fwd/forward/forward.json + FORWARD.md, research/quant/f7_paper/ledger.json (F7 paper track, from 12-22), research/stocks/ (RESULT.md, picks_log.jsonl: the stock lab),
    tools/web_public/nq/hubs/stock_factors.json,
+   step 6b's files (tools/web_public/nq/hubs/*.json, tools/web_public/agency/hq_data.json, tools/web_public/memelab/data/*.json, memelab/store/, memelab/paper/ledger/,
+   research/lab/strategy_pulse.json, research/lab/nightly_strategy.json),
    the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/spider_signals.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
    it says, commit, ship again; never ship with smoke red).
