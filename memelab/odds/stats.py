@@ -80,22 +80,27 @@ def one(unit, buy, after):
     return r
 
 
-def money(rows, usd=100):
-    """rows = known outcomes. Mean, median, without the best coin, without the best 5%, with ranges, and with every unknown worth nothing."""
-    known = [r for r in rows if r["state"] != "unknown" and r["back"][usd] is not None]
-    v = [r["back"][usd] for r in known]
-    if not v:
-        return None
+def _sums(known, all_n, usd, back):
+    v = [back(r) for r in known]
     s = sorted(v)
     cut = max(1, math.ceil(.05 * len(s)))
     by = {}
-    for r in known:
-        by.setdefault(r["moment"], []).append(r["back"][usd])
+    for r, x in zip(known, v):
+        by.setdefault(r["moment"], []).append(x)
     lo, hi = redraw(by.values(), mean)
-    zero = [0.0 if r["state"] == "dead" else r["back"][usd] for r in known]
-    return {"in": usd, "n": len(v), "mean": mean(v), "mean_lo": lo, "mean_hi": hi, "median": median(v), "mean_without_best": mean(s[:-1]), "mean_without_best_5pct": mean(s[:-cut]),
-            "best": s[-1], "got_more_back": sum(x > usd for x in v), "lost_half_or_more": sum(x <= usd / 2 for x in v), "p10": quantile(v, .1), "p25": quantile(v, .25), "p75": quantile(v, .75),
-            "p90": quantile(v, .9), "mean_if_dead_pays_nothing": mean(zero), "mean_if_unknown_is_zero": sum(v) / len(rows), "median_if_unknown_is_zero": median(v + [0.0] * (len(rows) - len(v)))}
+    return {"mean": mean(v), "mean_lo": lo, "mean_hi": hi, "median": median(v), "mean_without_best": mean(s[:-1]), "mean_without_best_5pct": mean(s[:-cut]), "best": s[-1],
+            "got_more_back": sum(x > usd for x in v), "lost_half_or_more": sum(x <= usd / 2 for x in v), "p10": quantile(v, .1), "p25": quantile(v, .25), "p75": quantile(v, .75), "p90": quantile(v, .9),
+            "mean_if_unknown_is_zero": sum(v) / all_n, "median_if_unknown_is_zero": median(v + [0.0] * (all_n - len(v)))}
+
+
+def money(rows, usd=100):
+    """rows = coins that could be bought. The top level follows the house rule: a dead coin pays $0. `pool_buys_back` is the kinder reading: the pool still takes the coins back at its
+    price, with our own dollars in it. The truth lies between the two."""
+    known = [r for r in rows if r["state"] != "unknown" and r["back"][usd] is not None]
+    if not known:
+        return None
+    out = _sums(known, len(rows), usd, lambda r: 0.0 if r["state"] == "dead" else r["back"][usd])
+    return dict(out, **{"in": usd, "n": len(known), "pool_buys_back": _sums(known, len(rows), usd, lambda r: r["back"][usd])})
 
 
 def share(rows, state, unknown_dead=False):
@@ -134,3 +139,22 @@ def tidy(v):
     if isinstance(v, dict):
         return {k: tidy(x) for k, x in v.items()}
     return [tidy(x) for x in v] if isinstance(v, (list, tuple)) else v
+
+
+def blind(units, buy, after):
+    """You buy every birth you can, empty pools too, as the launch site lets you. Money only: the same pair as money()."""
+    rows = []
+    for u in units:
+        i = u["ages"].index(buy)
+        first = u["looks"][i] if i < len(u["looks"]) else None
+        if not first or not first["price"] or not first.get("depth"):
+            continue
+        t0 = first["t"]
+        last = next((s for s in u["looks"] if t0 + after <= s["t"] <= t0 + after * (1 + loader.SLACK)), None)
+        if last is None or last["price"] is None:
+            rows.append({"state": "unknown", "moment": u["moment"]})
+            continue
+        rows.append({"state": "dead" if loader.is_dead(last) else "alive", "moment": u["moment"], "back": {x: payout(x, first, last, u["chain"]) for x in (25, 100, 500)}})
+    if len(rows) < MIN_N:
+        return {"buy_age_s": buy, "after_s": after, "n": len(rows), "too_few": True}
+    return {"buy_age_s": buy, "after_s": after, "n": len(rows), "money": {str(x): money(rows, x) for x in (25, 100, 500)}}

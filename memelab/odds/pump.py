@@ -6,7 +6,10 @@ last trade on or before each look time: the trade record carries the exact pool 
 from __future__ import annotations
 
 import base64
+import os
 import random
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from . import net
@@ -67,7 +70,7 @@ class Clock:
     def __init__(self):
         s = rpc(S, "getSlot", [{"commitment": "finalized"}]) - 50
         self.pts = {s: self.time(s)}
-        self.anchors = {}
+        self.anchors, self.lock = {}, threading.Lock()
 
     def time(self, slot):
         for k in range(12):
@@ -95,6 +98,10 @@ class Clock:
 
     def anchor(self, t):
         """Any transaction from a block at time t or a little later: `everything before this` is then a clean cut."""
+        with self.lock:
+            return self._anchor(t)
+
+    def _anchor(self, t):
         if t not in self.anchors:
             s = self.slot(t + 45)
             for k in range(12):
@@ -133,8 +140,8 @@ def curve_state(c, hist, t, cache):
         if x["blockTime"] > t or x["err"]:
             continue
         n += 1
-        if n > 25:
-            raise net.Down("25 records and no trade")
+        if n > 12:
+            raise net.Down("12 records and no trade")
         if x["signature"] not in cache:
             tx = get_tx(x["signature"])
             got = None
@@ -153,9 +160,13 @@ def curve_state(c, hist, t, cache):
 
 def pool_state(pool, mint, clock, t):
     """A graduated coin: what the new pool held after its last transaction at or before t."""
-    for x in sigs(pool, clock.anchor(t), 60):
+    tried = 0
+    for x in sigs(pool, clock.anchor(t), 1000):
         if x["blockTime"] > t or x["err"]:
             continue
+        tried += 1
+        if tried > 6:
+            break
         m = get_tx(x["signature"])["meta"]
         have = {b["mint"]: float(b["uiTokenAmount"]["uiAmountString"]) for b in m.get("postTokenBalances") or [] if b.get("owner") == pool}
         if mint in have and WSOL in have:
@@ -200,6 +211,8 @@ def one(c, grid, clock):
             out["looks"].append(look(c, t, hist, cache, clock))
     except (net.Down, KeyError, TypeError, IndexError) as e:
         out["why"] = "%s %s" % (type(e).__name__, str(e)[:80])
+    if os.environ.get("ODDS_TALK"):
+        print(int(time.time()), "done", c["mint"], out.get("why"), out["early"], len(out["looks"]), dict(net.calls), flush=True)
     return out
 
 
@@ -210,7 +223,7 @@ def draw(plan, now):
     return sorted(int(now - 86400 * rnd.uniform(a, b)) for _ in range(p["moments"])), rnd
 
 
-def run(plan, now, save, done=(), workers=8):
+def run(plan, now, save, done=(), workers=14):
     p, grid = plan["cohorts"]["pump"], plan["looks_after_birth_s"]
     moments, rnd = draw(plan, now)
     clock = Clock()

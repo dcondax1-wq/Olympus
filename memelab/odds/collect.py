@@ -19,7 +19,23 @@ def read(name):
     if not os.path.exists(p):
         return []
     with open(p, encoding="utf-8") as f:
-        return [json.loads(x) for x in f if x.strip().endswith("}")]
+        return [wide(json.loads(x)) for x in f if x.strip().endswith("}")]
+
+
+NOTHING = dict.fromkeys(("price", "liq", "fdv", "vol_h1", "vol_h24", "buys_h1", "sells_h1", "depth", "fee"))
+
+
+def slim(r):
+    """Empty fields and repeats are not written; wide() puts them back, so readers see the shared SNAP shape."""
+    if "looks" not in r:
+        return r
+    return dict(r, looks=[{k: v for k, v in s.items() if v is not None and k not in ("id", "source") and not (k == "found" and v)} for s in r["looks"]])
+
+
+def wide(r):
+    if r.get("looks"):
+        r["looks"] = [{**NOTHING, "id": r["pool"]["id"], "found": True, "source": "chain", **s} for s in r["looks"]]
+    return r
 
 
 def tight(v):
@@ -32,7 +48,7 @@ def tight(v):
 
 def add(name, rows):
     with _l, open(os.path.join(DIR, name + ".jsonl"), "a", encoding="utf-8") as f:
-        f.writelines(json.dumps(tight(r), separators=(",", ":")) + "\n" for r in rows)
+        f.writelines(json.dumps(tight(slim(r)), separators=(",", ":")) + "\n" for r in rows)
 
 
 def start(name):
@@ -50,7 +66,10 @@ def main(name):
     with open(os.path.join(HERE, "plan.json"), encoding="utf-8") as f:
         plan = json.load(f)
     os.makedirs(DIR, exist_ok=True)
-    now = start(name)
+    go(name, plan, start(name))
+
+
+def go(name, plan, now):
     if name == "pump":
         pump.run(plan, now, lambda rows: add("pump", rows), {r["moment"] for r in read("pump")})
     else:

@@ -1,6 +1,7 @@
 """python -m memelab.odds.report : research/memelab/odds.json and odds.md, from the chain cohorts and from the shared store. `--prices` also fetches bitcoin for the plain choices."""
 from __future__ import annotations
 
+import collections
 import datetime as dt
 import json
 import os
@@ -10,7 +11,7 @@ import time
 from memelab import loader
 
 from . import collect, stats
-from .stats import cell, share, tidy
+from .stats import blind, cell, share, tidy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "research", "memelab")
@@ -36,7 +37,7 @@ def chain_units(name, plan):
             lost += 1
             continue
         full = len(r["looks"]) == len(plan["looks_after_birth_s"])
-        out.append({"id": r["pool"]["id"], "chain": r["pool"]["chain"], "kind": r["pool"]["dex"], "cohort": name, "moment": r["moment"], "early": r.get("early"),
+        out.append({"id": r["pool"]["id"], "chain": r["pool"]["chain"], "kind": r["pool"]["dex"], "cohort": name, "moment": r["moment"], "early": r.get("early"), "hook": r.get("hook"),
                     "looks": r["looks"], "ages": plan["looks_after_birth_s"], "full": full, "born": r["pool"]["created"]})
     return out, lost
 
@@ -101,6 +102,13 @@ def cohort(name, units, plan, lost=0):
     c["by_type"] = [cell([u for u in units if u["kind"] == k], 300, h, k) for k in sorted({u["kind"] for u in units}) for h in AFTER]
     old, new = halves(units)
     c["older_half"], c["newer_half"] = ([cell(v, b, h) for b in buys for h in AFTER] for v in (old, new))
+    c["blind"] = [blind(units, b, h) for b in buys for h in AFTER]
+    hooks = collections.Counter(u["hook"] for u in units if u["hook"] and int(u["hook"], 16))
+    if hooks and hooks.most_common(1)[0][1] > .1 * len(units):
+        h, k = hooks.most_common(1)[0]
+        c["one_maker"] = {"births": k, "of": len(units), "buyable": sum((liq_at(u, 300) or 0) >= 100 for u in units if u["hook"] == h), "buyable_all": sum((liq_at(u, 300) or 0) >= 100 for u in units),
+                          "alive_after_a_day": sum((liq_at(u, 90300) or 0) >= 100 for u in units if u["hook"] == h), "added_after_looking": True, "odds_without": [cell([u for u in units if u["hook"] != h], b, x)
+                                                                                                                                                   for b in buys for x in AFTER]}
     if name == "pump":
         got = [u for u in units if len(u["looks"])]
         c["graduated"] = share([{"state": "yes" if any(s.get("grad") for s in u["looks"]) else "no", "moment": u["moment"]} for u in got], "yes")
@@ -110,9 +118,10 @@ def cohort(name, units, plan, lost=0):
 def passes(cohorts):
     """The pass mark in plan.json, as code: median and mean-without-best-5% both over $100, in both halves."""
     out = []
+    kind = lambda x: x["money"]["100"]["pool_buys_back"]          # the kinder reading: even that has to pass
     for c in cohorts:
         for a, b in zip(c.get("older_half", []), c.get("newer_half", [])):
-            ok = [x.get("money") and x["money"]["100"]["median"] > 100 and x["money"]["100"]["mean_without_best_5pct"] > 100 for x in (a, b)]
+            ok = [x.get("money") and kind(x)["median"] > 100 and kind(x)["mean_without_best_5pct"] > 100 for x in (a, b)]
             out.append({"cohort": c["id"], "buy_age_s": a["buy_age_s"], "after_s": a["after_s"], "judged": bool(a.get("money") and b.get("money")), "pass": bool(all(ok))})
     return out
 
@@ -144,6 +153,22 @@ def get_prices(units):
         json.dump({str(k): v for k, v in px.items() if v}, f)
 
 
+def second_opinion():
+    """Our sums against Uniswap's own quotes at the same old blocks (check.py): coins where the pool still held enough of other people's money to answer."""
+    out = {}
+    for ch in ("base", "ethereum"):
+        p = os.path.join(collect.DIR, "check_%s.json" % ch)
+        if os.path.exists(p):
+            with open(p) as f:
+                rows = json.load(f)
+            pairs = [(s[1], s[2]) for r in rows if r["buy_works"] for s in r["sells"] if s[1] is not None]
+            both = [(a, b) for a, b in pairs if a >= 1 and b >= 1]
+            off = sorted(abs(a / b - 1) for a, b in both)
+            out[ch] = {"coins": len(rows), "buys_quoted": sum(r["buy_works"] for r in rows), "sells": len(pairs), "both_pay": len(both), "typical_gap": stats.median(off), "worst_gap": off[-1] if off else None,
+                       "both_nothing": sum(a < 1 and b < 1 for a, b in pairs), "only_ours_pays": sum(a >= 1 > b for a, b in pairs), "only_quote_pays": sum(b >= 1 > a for a, b in pairs)}
+    return out
+
+
 def pick(c, buy, after):
     return next((x for x in c["odds"] if x["buy_age_s"] == buy and x["after_s"] == after), None)
 
@@ -160,9 +185,10 @@ def line(x, first):
     if x.get("too_few"):
         return "| %s | %d | too few to say | | | | | | | | |" % (first, x["known"])
     s, m = x["states"], x["money"]["100"]
-    return "| %s | %d | %s | %s | %s | %s | %d (%s) | **%s** | %s | %s | %s |" % (
-        first, x["known"], pc(s["up"]), pc(s["down"]), pc(s["down90"]), pc(s["dead"]), s["unknown"]["k"], pc(x["dead_with_unknown"]), usd(m["median"]), usd(m["mean"]), usd(m["mean_without_best"]),
-        usd(m["mean_without_best_5pct"]))
+    k = m["pool_buys_back"]
+    return "| %s | %d | %s | %s | %s | %s | %d (%s) | **%s** to %s | %s to %s | %s to %s | %s to %s |" % (
+        first, x["known"], pc(s["up"]), pc(s["down"]), pc(s["down90"]), pc(s["dead"]), s["unknown"]["k"], pc(x["dead_with_unknown"]), usd(m["median"]), usd(k["median"]),
+        usd(m["mean"]), usd(k["mean"]), usd(m["mean_without_best"]), usd(k["mean_without_best"]), usd(m["mean_without_best_5pct"]), usd(k["mean_without_best_5pct"]))
 
 
 HEAD = ("| %s | n | up | down | down 90%%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5%% |\n"
@@ -185,15 +211,35 @@ def md(o):
             L += ["Still $100 or more in the pool: " + ", ".join("%s: %s" % (nice(a["age_s"]), pc(a["alive"])) for a in c["alive"]) + ". Of all births, dead ones in.", ""]
         L += [HEAD % "bought, then waited"]
         L += [line(x, ("%s, %s" % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]))) for x in c["odds"]]
-        L += ["", "Left out of these rows because nobody could buy (under $100 in the pool): " + ", ".join("%d of %d at %s" % (x["not_buyable"], x["seen"], AGES.get(x["buy_age_s"], "first sight"))
+        L += ["", "Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): " + ", ".join("%d of %d at %s" % (x["not_buyable"], x["seen"], AGES.get(x["buy_age_s"], "first sight"))
               for x in c["odds"] if x["after_s"] == HOUR) + ".", ""]
         x = next((x for x in c["odds"] if x.get("money")), None)
         if x:
-            L += ["Other sizes (%s, %s): " % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]) + "; ".join("$%s becomes %s median, %s mean" % (u, usd(x["money"][u]["median"]), usd(x["money"][u]["mean"]))
+            L += ["Other sizes (%s, %s): " % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]) + "; ".join("$%s becomes %s to %s median, %s to %s mean" % (u, usd(x["money"][u]["median"]), usd(x["money"][u]["pool_buys_back"]["median"]), usd(x["money"][u]["mean"]),
+                                                                                                                                                       usd(x["money"][u]["pool_buys_back"]["mean"]))
                   for u in ("25", "100", "500")) + ". The $100 mean's 95%% range: %s to %s." % (usd(x["money"]["100"]["mean_lo"]), usd(x["money"]["100"]["mean_hi"])), ""]
+        w = c.get("one_maker")
+        if w:
+            L += ["One maker: %d of these %d births came through one and the same robot contract, and so did %d of the %d coins that could be bought. After a day %d of its coins still held $100. "
+                  "Looked at because the numbers were odd, so this split was not planned. The same odds without that maker:" % (w["births"], w["of"], w["buyable"], w["buyable_all"], w["alive_after_a_day"]), "", HEAD % "bought, then waited"]
+            L += [line(x, "%s, %s" % (AGES[x["buy_age_s"]], AFTER[x["after_s"]])) for x in w["odds_without"]] + [""]
+        got = [x for x in c.get("blind", []) if x.get("money")] if c["id"] == "pump" else []
+        if got:
+            L += ["If you had bought every single birth, the empty ones too: " + "; ".join("%s, %s: $100 becomes %s to %s at the median, %s to %s on average (n %d)" % (
+                AGES[x["buy_age_s"]], AFTER[x["after_s"]], usd(x["money"]["100"]["median"]), usd(x["money"]["100"]["pool_buys_back"]["median"]), usd(x["money"]["100"]["mean"]), usd(x["money"]["100"]["pool_buys_back"]["mean"]),
+                x["n"]) for x in got) + ".", ""]
         for key, title in (("by_age", "age at the buy"), ("by_liquidity", "money in the pool at the buy"), ("by_volume", "trading at the start"), ("by_type", "pool type"), ("by_chain", "chain")):
             if c.get(key):
-                L += [HEAD % title] + [line(x, "%s, %s later" % (x["label"], AFTER[x["after_s"]])) for x in c[key] if x["n"]] + [""]
+                rows, few = [x for x in c[key] if x.get("money")], sorted({x["label"] for x in c[key] if x["n"] and not x.get("money")}, key=str)
+                if rows:
+                    L += [HEAD % title] + [line(x, "%s, %s later" % (x["label"], AFTER[x["after_s"]])) for x in rows] + [""]
+                if few:
+                    L += ["Fewer than %d coins, too few to say (%s): %s." % (stats.MIN_N, title, ", ".join(few)), ""]
+    if o["second_opinion"]:
+        L += ["## Second opinion", "", "We asked Uniswap's own quote contract, at the same old blocks, what $100 bought and what those coins would sell for (v4 pools, where our depth is an estimate)."]
+        L += ["", *("- %s: %d coins. Where both say money comes back (%d sells), the typical gap is %s and the worst %s. Both say nothing: %d. Only our kind reading pays: %d (the pool held no money but ours: that is the low end of our pair). "
+                    "Only the quote pays: %d." % (NAMES[k], v["coins"], v["both_pay"], "%.1f%%" % (100 * v["typical_gap"]) if v["typical_gap"] is not None else "-", "%.0f%%" % (100 * v["worst_gap"]) if v["worst_gap"] is not None else "-",
+                                                 v["both_nothing"], v["only_ours_pays"], v["only_quote_pays"]) for k, v in o["second_opinion"].items()), ""]
     L += ["## The plain choices, same days", ""]
     L += ["Doing nothing: $100. Bitcoin, exchange fees in: " + (", ".join("%s %s on average (%d moments)" % (AFTER[int(h)], usd(v["mean"]), v["n_moments"]) for h, v in o["bitcoin"].items()) if o["bitcoin"] else
           "not fetched yet") + ".", "", "## The pass mark, written first", "", o["pass_mark"], "",
@@ -212,9 +258,11 @@ def answer(cohorts):
     if not x or x.get("too_few"):
         return "Not known yet: too few coins read."
     m, a = x["money"]["100"], next(a for a in c["alive"] if a["age_s"] >= DAY)
-    return ("Of %d new coins drawn at random from Solana's biggest launch site, %d in 100 still had $100 in the pool a day later. $100 put in at one minute old was worth %s at the median and %s on average a day later (%s on average "
-            "without the best 5%% of coins). %d in 100 paid back more than was put in.") % (
-        c["births"], round(100 * a["alive"]["p"]), usd(m["median"]), usd(m["mean"]), usd(m["mean_without_best_5pct"]), round(100 * m["got_more_back"] / m["n"]))
+    k = m["pool_buys_back"]
+    return ("Of %d new coins drawn at random from Solana's biggest launch site, %s of 100 still had $100 in the pool a day after birth. $100 put in one minute after birth was worth %s to %s a day later at the median, "
+            "%s to %s on average, and %s to %s on average without the best 5%% of coins. At most %d of %d buys paid back more than went in.") % (
+        c["births"], "fewer than 1" if a["alive"]["p"] < .01 else "%d" % round(100 * a["alive"]["p"]), usd(m["median"]), usd(k["median"]), usd(m["mean"]), usd(k["mean"]), usd(m["mean_without_best_5pct"]),
+        usd(k["mean_without_best_5pct"]), k["got_more_back"], m["n"])
 
 
 def build(plan):
@@ -235,7 +283,7 @@ def main(argv):
     if "--prices" in argv:
         get_prices(units)
     o = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "kind": "recorded prices, simulated money", "paper_only": True, "answer": answer(made), "cohorts": made, "bitcoin": plain(units),
-         "pass_mark": plan["pass_mark"], "passes": passes(made), "not_known": NOT_KNOWN, "method": METHOD, "plan": {k: plan[k] for k in ("written", "changed_before_the_run", "how_coins_are_chosen", "states", "range")}}
+         "pass_mark": plan["pass_mark"], "passes": passes(made), "second_opinion": second_opinion(), "not_known": NOT_KNOWN, "method": METHOD, "plan": {k: plan[k] for k in ("written", "changed_before_the_run", "how_coins_are_chosen", "states", "range")}}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "odds.json"), "w", encoding="utf-8") as f:
         json.dump(tidy(o), f, separators=(",", ":"))
@@ -254,7 +302,7 @@ METHOD = [
     "The sample starts from birth records on the chain, at random past moments, before anything is known about the coin. Dead coins stay in.",
     "The value at each later moment is read from the chain's own record of that moment, not from a price site.",
     "Money: buy and sell through the shared cost model (memelab/costs.py) with the pool's fee, the price push at that pool's depth, and network fees with failed sends. The network fee and the failure rate are estimates. No sale tax is included because we did not read it.",
-    "A launch-site coin that everybody left still buys back at its floor price, so `dead` there does not mean $0; the row `mean_if_dead_pays_nothing` in odds.json shows the result if it did.",
+    "Money is a pair. Low: a dead coin pays $0 (the lab's rule). High: the pool still buys the coins back at its price, because your own dollars are in it; the big launch site and Uniswap v4 can do that. The truth lies between.",
     "We assume you get the price at the look itself. Real buyers at one minute old are behind the bots: real results are worse.",
     "Ranges are 95%: the wider of Wilson and a redraw of whole moments.",
 ]
