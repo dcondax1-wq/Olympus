@@ -35,9 +35,9 @@ BIAS = {
 }
 
 
-def chain_units(name, plan):
+def chain_units(name, plan, nights=True):
     out, lost = [], 0
-    for r in collect.read(name):
+    for r in collect.read(name) + (collect.read(name + "_night") if nights else []):
         if not r.get("pool"):
             lost += 1
             continue
@@ -262,11 +262,14 @@ def day(t):
 
 
 def hour_md(rows, why):
-    L = ["**NOT PROVEN: the one hour average.** It is the only average above $100 in the study. Not hidden, and not a tip. Sell taxes, and bots that buy just ahead of you, are not counted in it. The first sample raised the question; the second was drawn with a new seed, written down first, only to test it.", "",
+    L = ["**NOT PROVEN: the one hour average.** It is the only plus in the main tables. Not hidden, and not a tip. Sell taxes, and bots that buy just ahead of you, are not counted in it. The first sample raised the question; the second was drawn with a new seed, written down first, only to test it.", "",
          "| sample | bought, sold 1 hour later | pools | n (moments) | $100: median | mean without the best 5% | mean | 95% range of the mean, by moment | holds |", "|---|---|---|---|---|---|---|---|---|"]
     for x in rows:
         L += ["| %s | %s | %s | %d (%d)%s | %s | %s | %s | %s to %s | %s |" % (x["sample"], AGES[x["buy_age_s"]], x["pools"], x["n"], x["moments"], ", few" if x["too_few"] else "", usd(x["median"]), usd(x["mean_without_best_5pct"]),
                                                                          usd(x["mean"]), usd(x["mean_lo"]), usd(x["mean_hi"]), "yes" if x["holds"] else "no")]
+    new = [x for x in rows if x["sample"] == "second"]
+    if new:
+        L += ["", "The test written first: %d of the %d rows of the second sample pass. Over all pools it does not hold; the part that passes is the one explained below, so the verdict stays: not proven." % (sum(x["holds"] for x in new), len(new))]
     return L + ["", "In v2 and v3 pools the money in the pool is read; in v4 pools it is an estimate. `holds` = the low end of the range AND the mean without the best 5% are above $100.", ""] + why_md(why)
 
 
@@ -274,13 +277,13 @@ def why_md(w):
     if not w:
         return []
     L = ["**Where that plus comes from (looked at after the numbers).** We read who bought in the first hour of %d v2 and v3 coins. In %d of them at least half of the buyers are the same wallets that bought other coins of the sample: "
-         "one operator's script, not a crowd. In the six we opened up, the same 40 or so wallets bought in the same order with the same sizes, stopped after about 96 minutes, and then the pool was emptied." % (w["coins_with_buyers_read"], w["same_wallets"]), "",
+         "scripts, not a crowd (a few of the shared wallets may be other people's trading bots). In the six we opened up, the same 40 or so wallets bought in the same order with the same sizes, stopped after about 96 minutes, and then the pool was emptied." % (w["coins_with_buyers_read"], w["same_wallets"]), "",
          "| sample | bought, sold 1 hour later | coins | n (moments) | $100: median | mean without the best 5% | mean | 95% range | dead a day later |", "|---|---|---|---|---|---|---|---|---|"]
     for x in w["samples"]:
         L += ["| %s | %s | %s | %d (%d) | %s | %s | %s | %s to %s | %d of %d |" % (x["sample"], AGES[x["buy_age_s"]], x["coins"], x["n"], x["moments"], usd(x["median"]), usd(x["mean_without_best_5pct"]), usd(x["mean"]), usd(x["mean_lo"]),
                                                                                 usd(x["mean_hi"]), x["dead_after_a_day"], x["n"])]
     t = w["stranger"]
-    return L + ["", "So the price you see in that hour is set by the person who empties the pool, and we cannot know what the script does when a stranger's $100 arrives. Could a stranger have moved coins into the pool after an hour? Asked for %d coins that still paid: "
+    return L + ["", "In those coins the price in that hour is made by the script that later empties the pool, and we cannot know what the script does when a stranger's $100 arrives. Could a stranger have moved coins into the pool after an hour? Asked for %d coins that still paid: "
                 "%d let everything through, %d took a tax, %d blocked it or gave no answer." % (t["coins"], t["all_through"], t["taxed"], t["blocked_or_no_answer"]), ""]
 
 
@@ -302,14 +305,17 @@ def md(o):
             L += hour_md(o["ethereum_hour"]["rows"], o["ethereum_hour"]["why_it_went_up"])
         if c.get("alive"):
             L += ["Still $100 or more in the pool: " + ", ".join("%s: %s" % (nice(a["age_s"]), pc(a["alive"])) for a in c["alive"]) + ". Of all births, dead ones in.", ""]
-        L += [HEAD % "bought, then waited"]
-        if not any(x.get("money") for x in c["odds"]):
-            L = L[:-1] + ["Too few to say at every wait so far: " + "; ".join("%s, %d coins with an answer" % (AFTER[x["after_s"]], x["known"]) for x in c["odds"]) + ". %d of %d had under $100 in the pool at first sight." % (
-                c["odds"][0]["not_buyable"], c["odds"][0]["seen"]), ""]
-            continue
-        L += [line(x, ("%s, %s" % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]))) for x in c["odds"]]
-        L += ["", "Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): " + ", ".join("%d of %d at %s" % (x["not_buyable"], x["seen"], AGES.get(x["buy_age_s"], "first sight"))
-              for x in c["odds"] if x["after_s"] == HOUR) + ".", ""]
+        blank = c["odds"][0]["not_read"]
+        if blank:
+            L += ["No price for %d of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below." % blank, ""]
+        if any(x.get("money") for x in c["odds"]):
+            L += [HEAD % "bought, then waited"]
+            L += [line(x, ("%s, %s" % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]))) for x in c["odds"]]
+            L += ["", "Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): " + ", ".join(
+                "%d of %d at %s" % (x["not_buyable"], x["seen"], AGES.get(x["buy_age_s"], "first sight")) for x in c["odds"] if x["after_s"] == HOUR) + ".", ""]
+        else:
+            L += ["Too few coins with $100 in the pool to give their odds yet: " + "; ".join("%s, %s: %d" % (AGES.get(x["buy_age_s"], "first sight"), AFTER[x["after_s"]], x["known"]) for x in c["odds"]) + " (30 needed). %d of %d had under $100 "
+                  "in the pool at first sight: that is the main result." % (c["odds"][0]["not_buyable"], c["odds"][0]["seen"] - c["odds"][0]["not_read"]), ""]
         x = next((x for x in c["odds"] if x.get("money")), None)
         if x:
             L += ["Other sizes (%s, %s): " % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]) + "; ".join("$%s becomes %s to %s median, %s to %s mean" % (u, usd(x["money"][u]["median"]), usd(x["money"][u]["pool_buys_back"]["median"]), usd(x["money"][u]["mean"]),
@@ -358,6 +364,14 @@ def one_line(c, buy, after, what):
 def answer(cohorts):
     by = {c["id"]: c for c in cohorts}
     said = [one_line(by.get(i), 300, DAY, w) for i, w in (("base", "Base, without one robot maker's pools"), ("ethereum", "Ethereum"), ("pump", "Solana's biggest launch site"))]
+    p = by.get("pump")
+    if p and p["births"] and said[2] is None:
+        a = p["alive"][0]["alive"]
+        said[2] = "Solana's biggest launch site: one minute after birth only %d in 100 of %d coins had even $100 in the pool; a day later %d in 100." % (round(100 * a["p"]), a["n"], round(100 * p["alive"][4]["alive"]["p"]))
+    g = by.get("graduated")
+    x = g and g["births"] and pick(g, None, HOUR)
+    if x and x.get("money"):
+        said.append("Solana coins that did reach a real pool (%d): $100 became %s after one hour at the median, %s on average." % (x["known"], usd(x["money"]["100"]["median"]), usd(x["money"]["100"]["mean"])))
     return " ".join(["The typical buyer loses."] + [x for x in said if x]) if any(said) else "Not known yet: too few coins read."
 
 
@@ -367,7 +381,7 @@ def build(plan):
         u, lost = chain_units(name.replace("_all", ""), plan)
         allu += u
         if name.startswith("ethereum") and u:
-            hour.append(("first" if name == "ethereum" else "second", u))
+            hour.append(("first" if name == "ethereum" else "second", chain_units(name, plan, False)[0]))
         one = robot(u) if name.startswith("base") else None
         if name == "base":
             u = [x for x in u if x["hook"] != ROBOT]
@@ -385,6 +399,13 @@ def main(argv):
     made, units, hour, why = build(plan)
     if "--prices" in argv:
         get_prices(units)
+    for c in made:                                  # the page reads this file on a phone: other sizes and steps stay with the main rows only
+        for k, rows in c.items():
+            if k not in ("odds", "blind") and isinstance(rows, list):
+                for x in rows:
+                    if isinstance(x, dict) and x.get("money"):
+                        x["money"] = {"100": {a: b for a, b in x["money"]["100"].items() if a != "steps"}}
+                        x["money"]["100"]["pool_buys_back"] = {a: b for a, b in x["money"]["100"]["pool_buys_back"].items() if a != "steps"}
     o = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "kind": "recorded prices, simulated money", "paper_only": True, "answer": answer(made), "ethereum_hour": {"verdict": "not proven", "not_in_it": "bots that buy just ahead of you; what the maker does when a stranger buys", "rows": hour, "why_it_went_up": why}, "cohorts": made, "bitcoin": plain(units),
          "pass_mark": plan["pass_mark"], "passes": passes(made), "second_opinion": second_opinion(), "by_others": OTHERS, "not_known": NOT_KNOWN, "method": METHOD, "plan": {k: plan[k] for k in ("written", "changed_before_the_run", "how_coins_are_chosen", "states", "range")}}
     os.makedirs(OUT, exist_ok=True)
@@ -404,14 +425,14 @@ OTHERS = [
 ]
 NOT_KNOWN = [
     "BNB chain: the free nodes only answer for the last hour or two, so 1 day and 7 day odds cannot be read back. They will come from the nightly looks at pools we saw being born.",
-    "Whether a coin could really be sold: some contracts block or tax selling, and a price cannot show it. Where that happened, the true result is worse than here.",
+    "Whether a coin could really be sold, outside the Ethereum v2 and v3 coins we asked about: some contracts block or tax selling, and a price cannot show it. Where that happened, the true result is worse than here.",
     "1 day and 7 day results for the price-site list: it started tonight. `python -m memelab.odds.nightly` reports them once the looks exist.",
 ]
 METHOD = [
     "Two separate programs (this one and m-data's) read the same 5 Solana coins at the same 10 moments: prices and pool money agree within 0.2%.",
     "The sample starts from birth records on the chain, at random past moments, before anything is known about the coin. Dead coins stay in.",
     "The value at each later moment is read from the chain's own record of that moment, not from a price site.",
-    "Money: buy and sell through the shared cost model (memelab/costs.py) with the pool's fee, the price push at that pool's depth, and network fees with failed sends. The network fee and the failure rate are estimates. No sale tax is included because we did not read it.",
+    "Money: buy and sell through the shared cost model (memelab/costs.py) with the pool's fee, the price push at that pool's depth, and network fees with failed sends. The network fee and the failure rate are estimates. No sale tax is taken off.",
     "Money is a pair. Low: a dead coin pays $0 (the lab's rule). High: the pool still buys the coins back at its price, because your own dollars are in it; the big launch site and Uniswap v4 can do that. The truth lies between.",
     "We assume you get the price at the look itself. Real buyers at one minute old are behind the bots: real results are worse.",
     "Ranges are 95%: the wider of Wilson and a redraw of whole moments.",

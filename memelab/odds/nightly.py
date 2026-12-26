@@ -30,7 +30,7 @@ def one(name, today):
     with open(os.path.join(collect.HERE, "plan.json"), encoding="utf-8") as f:
         plan = json.load(f)
     now = int(dt.datetime(today.year, today.month, today.day, tzinfo=dt.timezone.utc).timestamp())
-    collect.go(name, nightly_plan(plan, today), now)
+    collect.go(name, nightly_plan(plan, today), now, "_night")
 
 
 def main(argv):

@@ -1,4 +1,66 @@
-{"lane":"m-odds","done":false,"summary":"Being built: what $100 in brand new coins becomes, read from the chains' own birth records so dead coins are counted.",
-"items":[{"t":"A way to get 1 day and 7 day odds tonight without hiding dead coins: draw coins from the chain's own birth log at random past moments, then read what the pool held at each later moment","k":"new","p":"memelab/odds/"},
-{"t":"2,301 coins born on Base and 350 on Ethereum followed for 8 days","k":"result","p":"research/memelab/odds.md"}],
-"wire":[],"left":["Solana cohort still filling"]}
+{
+"lane": "m-odds",
+"done": true,
+"summary": "The typical buyer of brand new coins loses: on Base and Ethereum $100 put in 5 minutes after birth was worth $0 a day later at the median, and no way of buying and waiting passed the test written first.",
+"items": [
+{
+"t": "A way to get 1 day and 7 day odds tonight without hiding dead coins: coins are drawn from the chains' own birth records at random past moments, then the pool is read as it was at each later moment",
+"k": "new",
+"p": "memelab/odds/"
+},
+{
+"t": "Base, 2,301 births followed 8 days: of 224 coins that could be bought at 5 minutes old (one robot maker left out), 91 in 100 were dead a day later; $100 became $0 at the median, $12 to $18 on average, $2 to $9 without the best 5%",
+"k": "result",
+"p": "research/memelab/odds.md"
+},
+{
+"t": "Ethereum: 83 in 100 dead a day later; $100 became $0 at the median",
+"k": "result",
+"p": "research/memelab/odds.md"
+},
+{
+"t": "The one plus, Ethereum sold after exactly one hour ($133 to $143 average, first sample), was tested on a second fresh sample written down first: $100 to $106 average over all pools, range $79 to $138, so NOT PROVEN; 1 of 4 rows (v2 and v3 only, bought at 1 minute) did pass",
+"k": "test",
+"p": "research/memelab/odds.md"
+},
+{
+"t": "Where that plus comes from: in 150 of 208 of those coins at least half the buyers are the same wallets that buy coin after coin; in the six opened up, the same 40 or so wallets buy in the same order and size for about 96 minutes, then the pool is emptied",
+"k": "found",
+"p": "memelab/odds/crowd.py"
+},
+{
+"t": "One robot contract made 1,025 of 2,301 Base births; its pools show about $190 million each, which cannot be real, and are empty within a day. Big money in a minutes-old pool is a warning",
+"k": "found",
+"p": "research/memelab/odds.md"
+},
+{
+"t": "Solana's biggest launch site, 325 births: one minute after birth only 14 in 100 had even $100 in the pool, a day later 1 in 100. Of the 34 that did, 94 in 100 were dead a day later",
+"k": "result",
+"p": "research/memelab/odds.md"
+},
+{
+"t": "Solana coins that did reach a real pool (241, m-data's draw): $100 became $7 after one hour at the median, $65 on average, $37 without the best 5%",
+"k": "result",
+"p": "research/memelab/odds.md"
+},
+{
+"t": "The sums were checked two ways: Uniswap's own quote contract at the same old blocks (typical gap 1.1%, worst 9%), and m-data's separate reader on the same Solana coins (within 0.2%)",
+"k": "test",
+"p": "memelab/odds/check.py"
+},
+{
+"t": "One bounded nightly command adds fresh coins that have just turned 7 days old and rebuilds the odds; it reads chains and prices only",
+"k": "new",
+"p": "memelab/odds/nightly.py"
+}
+],
+"wire": [
+"nightly list: python -X utf8 -m memelab.odds.nightly --minutes 20"
+],
+"left": [
+"After merging m-data's store run `python -m memelab.odds.report` once: the Solana graduate, launch and price-site tables come from that store",
+"BNB chain is not known yet: no free node answers for old blocks",
+"Solana launch site: only 34 coins had $100 in the pool at one minute old, so its splits are still too few; 82 of 325 births had no price at the first look. The nightly run adds more",
+"Being traded ahead of, and what a maker's script does when a stranger buys, cannot be read from the past"
+]
+}

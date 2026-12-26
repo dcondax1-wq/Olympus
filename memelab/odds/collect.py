@@ -69,15 +69,17 @@ def main(name):
     go(name, plan, start(name))
 
 
-def go(name, plan, now):
+def go(name, plan, now, night=""):
+    """night="_night": the nightly draws go to their own file, so the samples of 12-26 never change."""
+    out = name + night
     if name == "pump":
-        pump.run(plan, now, lambda rows: add("pump", rows), {r["moment"] for r in read("pump")})
+        pump.run(plan, now, lambda rows: add(out, rows), {r["moment"] for r in read(out)})
     else:
         def save(rows, count):
-            add(name, rows)
-            add(name + "_counts", [count])
+            add(out, rows)
+            add(out + "_counts", [count])
         base.use(name)
-        base.run(plan, now, save, {r["moment"] for r in read(name + "_counts")})
+        base.run(plan, now, save, {r["moment"] for r in read(out + "_counts")})
     print(name, "done", net.calls)
 
 
