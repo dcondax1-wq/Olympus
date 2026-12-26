@@ -1,0 +1,176 @@
+{
+ "kind": "tested",
+ "source": "Coinbase daily candles",
+ "made": "2026-12-26",
+ "note": "survivor list, still worse than bitcoin",
+ "n": 18,
+ "ended_up": 0,
+ "beat_btc": 0,
+ "median_back_100": 5.58,
+ "mean_back_100": 8.2,
+ "btc_mean_back_100": 61.63,
+ "rows": [
+  {
+   "coin": "BONK",
+   "bought": "2023-12-15",
+   "held_to": "2026-12-25",
+   "days": 1107,
+   "back_100": 8.35,
+   "btc_back_100": 114.29,
+   "below_peak": -0.966
+  },
+  {
+   "coin": "DEGEN",
+   "bought": "2024-10-16",
+   "held_to": "2026-12-25",
+   "days": 801,
+   "back_100": 4.83,
+   "btc_back_100": 73.34,
+   "below_peak": -0.987
+  },
+  {
+   "coin": "DOGE",
+   "bought": "2021-06-04",
+   "held_to": "2026-12-25",
+   "days": 2031,
+   "back_100": 12.34,
+   "btc_back_100": 125.3,
+   "below_peak": -0.897
+  },
+  {
+   "coin": "FARTCOIN",
+   "bought": "2025-06-13",
+   "held_to": "2026-12-25",
+   "days": 561,
+   "back_100": 5.57,
+   "btc_back_100": 46.52,
+   "below_peak": -0.959
+  },
+  {
+   "coin": "FLOKI",
+   "bought": "2024-11-22",
+   "held_to": "2026-12-25",
+   "days": 764,
+   "back_100": 5.93,
+   "btc_back_100": 49.96,
+   "below_peak": -0.945
+  },
+  {
+   "coin": "GIGA",
+   "bought": "2024-12-12",
+   "held_to": "2026-12-25",
+   "days": 744,
+   "back_100": 1.79,
+   "btc_back_100": 48.59,
+   "below_peak": -0.988
+  },
+  {
+   "coin": "MOG",
+   "bought": "2024-12-06",
+   "held_to": "2026-12-19",
+   "days": 733,
+   "back_100": 2.04,
+   "btc_back_100": 47.8,
+   "below_peak": -0.986
+  },
+  {
+   "coin": "MOODENG",
+   "bought": "2024-12-05",
+   "held_to": "2026-12-25",
+   "days": 751,
+   "back_100": 5.21,
+   "btc_back_100": 49.8,
+   "below_peak": -0.956
+  },
+  {
+   "coin": "PENGU",
+   "bought": "2025-02-14",
+   "held_to": "2026-12-25",
+   "days": 680,
+   "back_100": 32.39,
+   "btc_back_100": 50.9,
+   "below_peak": -0.928
+  },
+  {
+   "coin": "PEPE",
+   "bought": "2024-11-14",
+   "held_to": "2026-12-25",
+   "days": 772,
+   "back_100": 18.55,
+   "btc_back_100": 54.34,
+   "below_peak": -0.861
+  },
+  {
+   "coin": "PNUT",
+   "bought": "2025-01-15",
+   "held_to": "2026-12-25",
+   "days": 710,
+   "back_100": 0.85,
+   "btc_back_100": 50.94,
+   "below_peak": -0.992
+  },
+  {
+   "coin": "POPCAT",
+   "bought": "2025-02-14",
+   "held_to": "2026-12-25",
+   "days": 680,
+   "back_100": 7.42,
+   "btc_back_100": 50.9,
+   "below_peak": -0.964
+  },
+  {
+   "coin": "SHIB",
+   "bought": "2021-09-10",
+   "held_to": "2026-12-25",
+   "days": 1933,
+   "back_100": 5.58,
+   "btc_back_100": 106.0,
+   "below_peak": -0.964
+  },
+  {
+   "coin": "SPX",
+   "bought": "2025-09-10",
+   "held_to": "2026-12-25",
+   "days": 472,
+   "back_100": 19.1,
+   "btc_back_100": 44.09,
+   "below_peak": -0.836
+  },
+  {
+   "coin": "TOSHI",
+   "bought": "2025-01-24",
+   "held_to": "2026-12-25",
+   "days": 701,
+   "back_100": 9.77,
+   "btc_back_100": 47.32,
+   "below_peak": -0.972
+  },
+  {
+   "coin": "TRUMP",
+   "bought": "2025-01-22",
+   "held_to": "2026-12-25",
+   "days": 703,
+   "back_100": 1.73,
+   "btc_back_100": 46.32,
+   "below_peak": -0.984
+  },
+  {
+   "coin": "TURBO",
+   "bought": "2024-12-12",
+   "held_to": "2026-12-25",
+   "days": 744,
+   "back_100": 3.38,
+   "btc_back_100": 48.59,
+   "below_peak": -0.971
+  },
+  {
+   "coin": "WIF",
+   "bought": "2024-11-14",
+   "held_to": "2026-12-25",
+   "days": 772,
+   "back_100": 2.76,
+   "btc_back_100": 54.34,
+   "below_peak": -0.973
+  }
+ ]
+}
