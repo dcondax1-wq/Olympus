@@ -136,7 +136,8 @@ const PANEL = {
     return { t: m.kind === 'text' ? 'This text' : 'This email', h: `
     ${m.kind === 'text' ? fld('Words', 'body', m.body, { area: 1, rows: 4, max: 600, help: '{name} is their first name, {link} is the booking page, {phone} is the phone number.' }) : fld('Subject', 'subject', m.subject, { max: 120 }) + fld('Preview line', 'pre', m.pre, { max: 160, help: 'The grey words next to the subject in the inbox.' })}
     <div class="two">${fld('Day', 'day', m.day, { type: 'number', mode: 'numeric' })}<label class="fld">Time<select data-k="hour">${hours.map((h) => `<option value="${h}" ${h === m.hour ? 'selected' : ''}>${M.clock(h)}</option>`).join('')}</select></label></div>
-    ${m.kind === 'email' ? `<div class="grp"><h3>Parts</h3><div class="list">${m.blocks.map((b, i) => `<button type="button" class="it" data-block="${i}">${IC.pen}<span>${BLOCKS[b.type] || b.type}<small>${esc((b.t || (b.rows ? b.rows.map((r) => r.k || r.v).join(', ') : '') || (b.type === 'sign' ? shopName() : '')).slice(0, 60))}</small></span>${IC.next}</button>`).join('')}</div><button type="button" class="quiet" data-do="add">${IC.plus}Add a part</button></div>` : ''}
+    ${m.kind === 'email' && S.shop.offer && S.shop.offer.on && !m.blocks.some((b) => b.to === 'rev') ? `<label class="tick"><input type="checkbox" data-k="nooffer" data-not ${m.nooffer ? '' : 'checked'}><span>Show the offer in this email</span></label>` : ''}
+    ${m.kind === 'email' ? `<div class="grp"><h3>Parts</h3><div class="list">${m.blocks.map((b, i) => `<button type="button" class="it" data-block="${i}">${IC.pen}<span>${BLOCKS[b.type] || b.type}<small>${esc((b.t || (b.rows ? b.rows.map((r) => r.k || r.v).join(', ') : '') || (b.type === 'sign' ? shopName() : '')).replace(/^(.{56}\S*)\s.+$/s, '$1...'))}</small></span>${IC.next}</button>`).join('')}</div><button type="button" class="quiet" data-do="add">${IC.plus}Add a part</button></div>` : ''}
     <div class="acts">${m.kind === 'email' && !desk.matches ? `<button type="button" class="quiet" data-do="dark">${IC.eye}${S.dark ? 'Light mode' : 'Dark mode'}</button>` : ''}${(S.shop.edits || {})[fid()] ? `<button type="button" class="quiet" data-do="reset">${IC.undo}Back to the original words</button>` : ''}${n > 1 ? `<button type="button" class="quiet bad" data-do="delmsg">${IC.bin}Delete this ${m.kind}</button>` : ''}</div>` };
   },
   block() {
@@ -259,7 +260,7 @@ const DO = {
   },
   async proof() {
     const w = window.open('', '_blank'), plan = M.planFor(S.shop, ids()), im = {}; for (const p of plan) im[p.id] = 'data:image/jpeg;base64,' + M.b64(await pic(S.shop.trade, p.id, S.shop.color));
-    const html = M.proofHtml(plan, S.shop, { sample: isSample(), frame: (p, m) => `<iframe class="f" title="Email" style="height:900px" srcdoc="${esc(M.renderEmail(m, S.shop, { first: M.PREVIEW_FIRST, hero: im[p.id], photo: (b) => b.src }))}" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px'"></iframe>` });
+    const html = M.proofHtml(plan, S.shop, { sample: isSample(), frame: (p, m) => M.frameHtml(M.renderEmail(m, S.shop, { first: M.PREVIEW_FIRST, hero: im[p.id], photo: (b) => b.src })) });
     const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); if (w) w.location = u; else location.href = u; setTimeout(() => URL.revokeObjectURL(u), 120000);
   },
   copyhtml() { clip(M.renderEmail(msg(), S.shop, { platform: S.platform, hero: 'images/' + fid() + '.jpg', photo: (b) => b.src }), 'Copied. The picture is in the pack'); },

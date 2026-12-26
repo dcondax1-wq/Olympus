@@ -1,5 +1,7 @@
 # Agency content: social posts + monthly client report
 
+**On the phone (12-26): `agency/social/`, the Social studio.** Same words as the PC tool for 8 trades, plus roofing, cafe, bakery, groomer, med spa and law (14 in all): pictures, clips, a reel, swipe posts and the whole pack, made on the page. Words: `agency/content/packs_web.py` (run `python -m agency.content.packs_web` after an edit), test: `node tests/test_w26_a-social.mjs`.
+
 Two tools in `agency/content/` that turn each website client into a monthly subscriber, at **$0 cost to make**:
 
 | What | Result |

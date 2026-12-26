@@ -31,4 +31,7 @@ c = O.fromDesk([c], list, null, now)[0]; ck('numbers typed on the desk are not a
 ck('three monthly reports add up', K.report(p, B).contacts === 20 && K.soFar(p).n === 47 && K.soFar(p).months === 3);
 ck('samples never count in HQ', Q.normDesk({ list: [{ ...p, sample: true }] }, B).length === 0);
 for (const [a, b] of [['Mon-Fri 7am to 5pm', 'Mo-Fr 07:00-17:00'], ['Mon to Fri 7am-5pm, Sat 8am-12pm, Sun closed', 'Mo-Fr 07:00-17:00; Sa 08:00-12:00; Su off'], ['Mon-Fri 7-5', 'Mon-Fri 7-5'], ['call first', 'call first'], [it.hours, it.hours], ['', '']]) ck('hours: ' + a, I.easyHours(a) === b, I.easyHours(a));
+const C = await import(A + 'callcore.js'), SC = J(A + 'callscript.json'), R = J(A + 'callrules.json'), L = { name: 'Sample Creek', trade: 'plumber', city: 'Frederick', state: 'MD' };
+const no = JSON.stringify({ ...C.scriptFor(L, {}, R, SC, +now), vars: 0 }), yes = JSON.stringify(C.scriptFor({ ...L, demo: 'https://example.com/x' }, {}, R, SC, +now));
+ck('the call script never says a preview exists when none was made, and never puts your studio in their town', !/already made|I made|preview fixes/.test(no) && !/studio in Frederick/.test(no) && /already made a free preview/.test(yes));
 console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

@@ -5,15 +5,16 @@ const J = n => JSON.parse(readFileSync(new URL('packs/' + n + '.json', W), 'utf8
 let n = 0; const ok = (v, m) => { n++; assert.ok(v, m); };
 ok(P.contrast('#000000', '#FFFFFF') > 20);
 for (const t of TRADES) {
-  const pack = J(t); ok(LOOK[t] && P.PROPS[t], t); let before = null;
+  const pack = J(t); ok(LOOK[t] && P.PROPS[t], t);
   for (const s of LOOK[t].sets) ok(P.contrast(s[1], s[2]) >= 7 && P.contrast(s[2], s[4]) >= 4.5, `${t} ${s[0]}: type is readable on the light and extra fields`);
   for (let k = 0; k < 24; k++) for (const num of [12, 16, 20]) {
     const ym = C.shift('2027-01', k), b = B(t), A = C.plan(pack, common, b, ym, num); ok(A.length === num, `${t} ${ym}: ${A.length} of ${num}`);
     ok(A.every(p => p.date.startsWith(ym)) && A.every((p, i) => !i || A[i - 1].date <= p.date), 'in the month, in order'); ok(new Set(A.map(p => p.id)).size === num, 'ids'); if (num === 12) ok(new Set(A.map(p => p.h)).size === num, `${t} ${ym}: a line twice`);
     ok(JSON.stringify(A) === JSON.stringify(C.plan(pack, common, b, ym, num)), 'same input, same month');
     for (const p of A) { const c = C.caption(p, pack, b), g = C.caption(p, pack, b, 'google'); ok(!/[{}]|undefined|null|\*/.test(c + g), `${t}: ${c}`); ok(c.length < 1500 && c.split('#').length - 1 <= 6, 'length'); ok(!/#\w|555-0142/.test(g), 'Google: no tags, no phone'); if (p.calm) ok(!/555-0142|test\.example/.test(c), 'a day of respect never sells'); ok(!/—|guarantee(d)? (result|win)|\b\d+ years (of|in business)|#1|best in/i.test(c), c); }
-    if (num === 12) { const h = new Set(A.filter(p => !p.hol).map(p => p.h)); void before; before = h; }
   }
+  { let last = new Set(); for (let k = 0; k < 12; k++) { const h = C.plan(pack, common, B(t), C.shift('2027-01', k), 12).filter(p => !p.hol).map(p => p.h); ok(!h.some(x => last.has(x)), `${t} ${k}: a line from last month came back: ${h.filter(x => last.has(x))}`); last = new Set(h); } }
+  { const A = C.plan(pack, common, B(t), '2027-04', 12), three = C.sampler(A); ok(three.length === 3 && three.every(p => !p.ask && !p.hol), t + ': three samples, nothing to ask'); }
   const b = B(t), A = C.plan(pack, common, b, '2027-03', 20), Q = C.questions(A, b); for (const q of Q) { const A2 = C.plan(pack, common, B(t, { answers: { [q.q]: 'no' } }), '2027-03', 20); ok(!A2.some(p => p.ask === q.q), 'a no takes the claim out: ' + q.q); ok(C.waiting(q.post, b) && !C.waiting(q.post, B(t, { answers: { [q.q]: 'yes' } }))); }
 }
 { const h = Object.fromEntries([2, 3, 4, 5, 9, 11, 12].flatMap(m => C.holidays(2027, m)).map(x => [x.key, x.date])); assert.equal(h.easter, '2027-03-28'); assert.equal(h.mothers_day, '2027-05-09'); assert.equal(h.memorial_day, '2027-05-31'); assert.equal(h.labor_day, '2027-09-06'); assert.equal(h.thanksgiving, '2027-11-25'); assert.equal(h.small_business_saturday, '2027-11-27'); }

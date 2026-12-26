@@ -10,7 +10,7 @@
    screen or the tab is hidden, it lowers its own resolution when a phone cannot hold the frame rate, "reduce motion" gives one still frame,
    and without WebGL2 the poster (or the plain colour) stays. Words never sit on a moving picture: `calm` fades the text side to a flat colour. */
 
-export const SCENES = ['water', 'steam', 'steel', 'wood', 'cocoa', 'bulbs', 'flame', 'embers', 'grass', 'silk', 'beads', 'rain', 'pole', 'bubbles', 'paint', 'donut', 'snow'];
+export const SCENES = ['water', 'steam', 'steel', 'wood', 'cocoa', 'bulbs', 'flame', 'embers', 'grass', 'silk', 'beads', 'rain', 'pole', 'bubbles', 'paint', 'donut', 'snow', 'window'];
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int;

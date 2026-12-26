@@ -34,14 +34,14 @@ if (hoursEl) {
 
 // their own name on the sample: ?biz=Name&town=Town&phone=5551234567
 const ask = new URLSearchParams(location.search), clean = (v, n) => (v || '').replace(/[<>{}]/g, '').trim().slice(0, n);
-const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town') || ask.get('city'), 30), tel = clean(ask.get('phone') || ask.get('tel'), 20).replace(/[^\d+() -]/g, '');
+const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town') || ask.get('city'), 30), ten = (ask.get('phone') || ask.get('tel') || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), tel = ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : '';
 if (biz) {
   $$('[data-biz]').forEach((e) => { e.textContent = biz; });
   if ($('.sample')) $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
   document.title = `${biz} · sample site`;
 }
 if (town) $$('[data-town]').forEach((e) => { e.textContent = town; });
-if (tel) $$('a[href^="tel:"]').forEach((e) => { e.href = 'tel:' + tel.replace(/[^\d+]/g, ''); if (/\d{3}/.test(e.textContent)) e.textContent = tel; });
+if (tel) $$('a[href^="tel:"]').forEach((e) => { e.href = 'tel:+1' + ten; if (/\d{3}/.test(e.textContent)) e.textContent = tel; });
 if (biz || town || tel) $$('a[href]').forEach((a) => { const h = a.getAttribute('href'); if (/^[\w-]*\.html/.test(h) || h === './') { const [p, x] = h.split('#'); a.href = p + location.search + (x ? '#' + x : ''); } });
 
 // the form: says what is missing next to the field, never sends anything from a sample
@@ -51,7 +51,8 @@ if (form) {
   if (carried && about && !about.value) about.value = carried;
   const day = form.elements.day;
   if (day) { const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); day.min = n.toISOString().slice(0, 10); }
-  const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : '';
+  const bad = (f) => f.required && !f.value.trim() ? f.dataset.miss : f.name === 'phone' && f.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : f.name === 'day' && closed(f.value) ? `We are closed on ${closed(f.value)}s. Pick another day.` : '';
+  const closed = (v) => { const h = $('.hours'), d = v && h ? new Date(v + 'T12:00') : null; return d && !JSON.parse(h.dataset.hours)[d.getDay()] ? d.toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
   const show = (f) => { const m = bad(f), e = $('#' + f.id + '-e'); if (!e) return m; e.textContent = m; m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); return m; };
   form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) show(e.target); });   // never on blur: the button would move away from under the finger
   form.addEventListener('submit', (e) => {
@@ -119,7 +120,7 @@ if (cup) {
   const copy = () => D.map((d) => ({ milk: d.milk, p: d.p.map((q) => [q[0], q[1]]) }));
   cup.addEventListener('pointerdown', (e) => { stop(); if (!own) { own = true; } cup.setPointerCapture(e.pointerId); was = { t: e.timeStamp, x: e.clientX, y: e.clientY, D: copy() }; p = spot(e); moved = 0; mine = null; const [x, y] = p; hold = setTimeout(function more() { if (!p || moved > 26) return; if (!mine) { pour(x, y, 42); mine = D[D.length - 1]; } else if (mine.r < 9) swell(mine, x, y, 34); mine.r = (mine.r || 0) + 1; paint(); hold = setTimeout(more, 40); }, 110); });
   cup.addEventListener('pointermove', (e) => { if (!p) return; const q = spot(e), l = Math.hypot(q[0] - p[0], q[1] - p[1]); moved += l; if (moved < 14 || l < 2) return; pull(p[0], p[1], q[0], q[1]); p = q; paint(); });
-  const up = (e) => { const dy = e.clientY - was.y; if (p && e.pointerType === 'touch' && e.timeStamp - was.t < 240 && Math.abs(dy) > 70 && Math.abs(dy) > 2 * Math.abs(e.clientX - was.x)) { D = was.D; p = null; clearTimeout(hold); paint(); scrollBy({ top: -Math.sign(dy) * innerHeight * .75, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p && moved <= 26 && !mine) pour(p[0], p[1], 78); p = null; clearTimeout(hold); paint(); }; cup.addEventListener('pointerup', up); cup.addEventListener('pointercancel', () => { p = null; clearTimeout(hold); });
+  const up = (e) => { const dy = e.clientY - was.y; if (p && e.pointerType === 'touch' && e.timeStamp - was.t < 320 && Math.abs(dy) > 70 && Math.abs(dy) > 2 * Math.abs(e.clientX - was.x)) { D = was.D; p = null; clearTimeout(hold); paint(); scrollBy({ top: -Math.sign(dy) * innerHeight * .75, behavior: calm.matches ? 'auto' : 'smooth' }); return; } if (p && moved <= 26 && !mine) pour(p[0], p[1], 78); p = null; clearTimeout(hold); paint(); }; cup.addEventListener('pointerup', up); cup.addEventListener('pointercancel', () => { p = null; clearTimeout(hold); });
   $$('.shapes button').forEach((b) => b.addEventListener('click', () => { own = true; play(b.dataset.s); $('.how').textContent = b.dataset.s === 'clear' ? 'Tap to pour milk. Drag to pull it.' : 'Now drag through it and make it yours.'; }));
   $('[data-save]').addEventListener('click', () => { const s = document.createElement('canvas'); s.width = s.height = 1080; const g = s.getContext('2d'), t = document.createElement('canvas'); t.width = t.height = 1000; draw(t, t.getContext('2d'), 1000); const im = $('.scene img'); g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, -1080 * .62, -1080 * .62, 1080 * 2.24, 1080 * 2.24); g.save(); g.beginPath(); const rr = 1080 * 2.24 * .166; g.arc(540, 540, rr, 0, 7); g.clip(); g.drawImage(t, 540 - rr, 540 - rr, rr * 2, rr * 2); g.restore(); s.toBlob(async (b) => { const f = new File([b], 'my-cup.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { await navigator.share({ files: [f] }); return; } } catch (err) { if (err.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-cup.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); $('.how').textContent = 'Saved. Show it at the counter.'; }); });
   size(); new ResizeObserver(size).observe(cup); draw();

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 
 from agency import config as CFG
 from agency.makers import shell as S
@@ -155,8 +156,14 @@ document.querySelectorAll('.f input').forEach(function(i){i.addEventListener('in
 """
 
 
+def offer_days(pid: str) -> int:
+    """The bigger packages' days to launch, from the published offers (the price book only gives the Starter's), so this page and the client desk agree."""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "web_public", "agency", "offers", "offers.json"), encoding="utf-8") as f:
+        return next((p["days"] for p in json.load(f)["packages"] if p["id"] == pid), 7)
+
+
 def portal(job, out) -> str:
-    d = job.package.get("days") or 7
+    d = job.package.get("days") or offer_days(job.package["id"])
     steps = [("Yes in writing, " + ("first month" if job.pay == "none" else "deposit") + " paid", 0), ("Logo, photos and words received", 1), ("First version ready to see", max(2, d - 4)), ("Your changes are in", max(3, d - 2)), ("Live on your own address", d)]
     rows = "".join(f'<label class="ck"><input type="checkbox" data-s="p{i}"><span><b>{E(x)}</b><br><span class="soft">{day(job.start + dt.timedelta(days=n))}</span></span></label>' for i, (x, n) in enumerate(steps))
     need = [x for x, ok in (("Your logo, or a photo of your sign or van", job.raw.get("logo")), ("5 to 10 photos of real work", job.raw.get("photos")), ("The link customers use to leave a Google review", job.review_url), ("Who holds the login of your domain", False),

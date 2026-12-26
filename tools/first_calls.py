@@ -105,13 +105,22 @@ def blocked() -> tuple:
     return ids, phones
 
 
+def has_site() -> set:
+    """ids the website check (python -m agency.leads_check) found a working site for: calling them with "you have no website" would be wrong"""
+    try:
+        with open(os.path.join(F.WEB, "leads", "checked.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("sites") or {})
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
 def build(n: int = 100, skip: int = 0) -> dict:
     sites = {s["id"]: s for s in json.load(open(os.path.join(F.WEB, "factory", "sites.json"), encoding="utf-8"))["sites"]}
-    rows, (never, dnc) = [], blocked()
+    rows, (never, dnc), online = [], blocked(), has_site()
     for L in F.load_leads():
         s = sites.get(L["id"])
         ph = re.sub(r"\D", "", str(L.get("phone") or ""))
-        if not s or s.get("chain") or len(ph) not in (10, 11) or L["id"] in never or ph[-10:] in dnc:
+        if not s or s.get("chain") or len(ph) not in (10, 11) or L["id"] in never or L["id"] in online or ph[-10:] in dnc:
             continue
         lane = "site_down" if (L.get("web") or {}).get("verdict") == "site_down" else "no_site"
         pts, od = score(L, s)

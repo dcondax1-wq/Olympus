@@ -249,11 +249,28 @@ def likely_names(L: dict) -> list:
             short = "".join(toks[:-1])
             if len(short) >= 8:
                 out += [short + ".com", short + "md.com"]
-    return list(dict.fromkeys(d for d in out if len(d) >= 9))[:9]
+        # the short form owners like: every trailing plain word dropped (N J Myers & Son -> njmyers.com, Rolyn Contractor -> rolyn.com; 12-26)
+        core = list(toks)
+        while len(core) > 1 and (core[-1] in B.BIZ_WORDS or core[-1] in PLAIN):
+            core.pop()
+            w = "".join(core)
+            if len(w) >= 5 and w not in PLACES:
+                out += [w + ".com", w + "md.com"]
+    return list(dict.fromkeys(d for d in out if len(d) >= 9))[:16]
+
+
+PLACES = {"bethesda", "frederick", "hagerstown", "rockville", "gaithersburg", "germantown", "columbia", "westminster", "damascus", "clarksburg", "middletown", "walkersville", "maryland", "carroll", "montgomery", "potomac", "washington", "ellicott", "ellicottcity", "mountairy", "thurmont", "urbana"}
+PLAIN = {"son", "sons", "associated", "contractor", "contractors", "contracting", "services", "service", "company", "co", "group", "experts", "llc", "inc", "home", "general", "roofing", "mechanical", "refrigeration"}
+MARYLAND = re.compile(r"maryland|,\s*md\b|\bmd\s+2[01]\d{3}", re.I)
 
 
 def _guess_only(L, names, today, get, robots, maybe=None):
     maybe = maybe if maybe is not None else []
+    lead_key = B.name_key(L["name"])
+
+    def full(dom):                                  # the address carries enough of their name to be theirs
+        w = dom.split(".")[0]
+        return len(w) >= 8 or w == lead_key or (len(w) >= 5 and lead_key.startswith(w))
     for dom in names:
         for scheme in ("https", "http"):
             u = f"{scheme}://{dom}/"
@@ -262,15 +279,17 @@ def _guess_only(L, names, today, get, robots, maybe=None):
                     break
                 final, st, body, secs = get(u)
             except urllib.error.HTTPError as e:
-                if e.code in (401, 403, 406, 429, 503) and len(B.name_key(L["name"])) >= 8:
+                if e.code not in (404, 410) and full(dom):
                     maybe.append(dom)              # something is there and turns tools away
                 break
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                if scheme == "http" and full(dom) and isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+                    maybe.append(dom)
                 continue
             if st not in B.UP_CODES:
                 break
             if is_wall(st, body):
-                if len(B.name_key(L["name"])) >= 8:
+                if full(dom):
                     maybe.append(dom)              # a robot check or an empty shell: something may be there
                 break
             text = body[:B.SITE_CAP].decode("utf-8", "replace")
@@ -287,7 +306,7 @@ def _guess_only(L, names, today, get, robots, maybe=None):
             elif named and L["town"] and L["town"].lower() in low:
                 how = "their name and town are on the page"
             else:
-                if named or (len(key) >= 8 and dom.split(".")[0].startswith(key[:14]) and not f.get("thin")):
+                if named or (len(key) >= 8 and dom.split(".")[0].startswith(key[:14])) or MARYLAND.search(text[:200000]):
                     maybe.append(dom)              # a site with their name, but no phone or town of theirs on the first page: he looks himself
                 break
             if is_listing(final):

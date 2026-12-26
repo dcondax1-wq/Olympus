@@ -13,7 +13,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('site.theme')}catch(e){}var q=/[?&]theme=(light|dark)/.exec(location.search);document.documentElement.setAttribute('data-theme',q?q[1]:t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <link rel="preload" as="font" type="font/woff2" href="chivo.woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=5426810">
-<script src="site.js?v=10734794" type="module"></script>
+<script src="site.js?v=5465810" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -31,7 +31,7 @@
 <div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required data-miss="Tell us what to call you."><p class="err" id="f-name-e" role="alert"></p></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-miss="We call this number to confirm."><p class="err" id="f-phone-e" role="alert"></p></div></div>
 <div class="two"><div class="field"><label for="f-what">What's it doing?</label><select id="f-what" name="what"><option>Brakes: noise or pulsing</option><option>A warning light is on</option><option>Oil change or service</option><option>Won&#x27;t start</option><option>Something else</option></select></div>
-<div class="field"><label for="f-day">Drop-off day</label><input id="f-day" name="day" type="date"></div></div>
+<div class="field"><label for="f-day">Drop-off day</label><input id="f-day" name="day" type="date"><p class="err" id="f-day-e" role="alert"></p></div></div>
 <div class="field"><label for="f-about">Car, year, and what you noticed</label><textarea id="f-about" name="about" rows="3"></textarea></div>
 <button class="btn go" type="submit">Hold a bay for me</button>
 <p class="note">We text to confirm. No work starts until you say yes to a price.</p></form>

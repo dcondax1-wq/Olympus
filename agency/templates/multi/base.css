@@ -158,7 +158,7 @@ textarea{min-height:140px;resize:vertical}
 .foot p{margin:0;color:var(--muted)}.foot p a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);overflow-wrap:anywhere}
 .foot .fname{font:var(--dw,700) 1.5rem/1.2 var(--display);color:var(--ink);margin-bottom:.4rem}
 .base{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.5rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.95rem;color:var(--muted)}
-.base a,.mode{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
+.base a,.mode{display:inline-flex;align-items:center;min-width:44px;min-height:44px;color:var(--muted)}
 .mode{gap:.5rem;padding:0;border:0;background:none;font:inherit;cursor:pointer}
 .mode .ico{width:18px;height:18px}
 @media(min-width:900px){.mode{margin-left:auto}}

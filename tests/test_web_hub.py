@@ -152,7 +152,7 @@ def part_c(shots):
                     check("c. a client he entered lights exactly one shop", pg.locator("#hqView .lit").count() == 1, pg.locator("#hqView .lit").count())
                     say, cond = pg.text_content("#hqPlanSay"), pg.text_content("#hqPlanIf")
                     check("c. months to $5,000 say estimate, the assumptions right under it", say.startswith("Estimate: ") and "every month" in cond and "3% of clients leave" in cond and "calls a month" in cond, (say, cond))
-                    check("c. one line makes everything for a client, with a copy button", pg.text_content("#hqLine") == "python -m agency.deliver intake.json --out client" and pg.locator("#hqLineCopy").count() == 1)
+                    check("c. one line makes everything for a client, with a copy button", pg.text_content("#hqLine") == "python -m agency.deliver intake.json" and pg.locator("#hqLineCopy").count() == 1)
                     tiny = pg.evaluate("""[...document.querySelectorAll('nav.oc-tabbar span, .hq *')].filter((e) => e.childElementCount === 0 && e.textContent.trim() && e.getBoundingClientRect().width > 2 && parseFloat(getComputedStyle(e).fontSize) < 13).map((e) => e.textContent.slice(0, 30))""")
                     check("c. no text under 13 px, the six tabs included", not tiny, tiny)
                     pg.check('#hqWeek li[data-day="3"] input')

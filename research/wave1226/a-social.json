@@ -1,4 +1,128 @@
-{"lane":"a-social","done":false,"summary":"A month of social posts for one client, written, drawn and dated on one page for 14 kinds of local business, ready to download.","items":[
-{"t":"New Social studio: pick a trade and the whole month of 12, 16 or 20 posts is there, each with a picture, a caption, a day and a time","k":"new","p":"agency/social/index.html"},
-{"t":"42 trade drawings and 13 holiday drawings made in code, all of them move: no stock photos, nothing to license","k":"new","p":"agency/social/props.js"}
-],"wire":["tools/web_public/agency/index.html (a-hq): <a class=\"hq-tile\" href=\"social/index.html\"><b>Social studio</b><small>A month of posts for a client</small></a>"],"left":["work in progress"]}
+{
+ "lane": "a-social",
+ "done": true,
+ "summary": "A month of social posts for one client, written, drawn and dated on one page for 14 kinds of local business, ready to download and hand over.",
+ "items": [
+  {
+   "t": "New page, the Social studio: pick a trade, get 12, 16 or 20 posts for the month, each with a picture, a caption, a day and a time",
+   "k": "new",
+   "p": "agency/social/index.html"
+  },
+  {
+   "t": "42 trade drawings and 13 holiday drawings made in code, and every one moves: no stock photos, nothing to license",
+   "k": "new",
+   "p": "agency/social/props.js"
+  },
+  {
+   "t": "Four sizes per post: feed, story, square and Google. Stories keep words out of the strips Instagram covers",
+   "k": "new",
+   "p": "agency/social/art.js"
+  },
+  {
+   "t": "Any post becomes a 6 second clip, saved as MP4 (checked with ffprobe: H.264, 1080 x 1920, 6.0 seconds)",
+   "k": "new",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "The reel: a 12 to 15 second vertical video built from the month's own tips, with its caption; the end rolls into the start",
+   "k": "new",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "Every checklist is also a swipe post, one point per slide, saved in one tap",
+   "k": "new",
+   "p": "agency/social/art.js"
+  },
+  {
+   "t": "The pack: one zip with the pictures, slides, captions, an Excel schedule, a calendar that reminds him, a preview picture and the message for the client. 24 pictures drew in under half a second on this machine",
+   "k": "new",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "Honest by design: a post that claims something only the client knows asks a yes or no first, and those files go in a folder called ask first",
+   "k": "new",
+   "p": "agency/social/core.js"
+  },
+  {
+   "t": "Review posts show an empty note, never an invented review. Holidays of respect (MLK, Memorial Day, Juneteenth, Veterans Day) never carry a sales line",
+   "k": "new",
+   "p": "agency/social/core.js"
+  },
+  {
+   "t": "Google captions leave out the phone number and hashtags, because Google turns such posts away",
+   "k": "new",
+   "p": "agency/social/core.js"
+  },
+  {
+   "t": "Six new trades written for this: roofing, cafe, bakery, pet groomer, med spa, law office, next to the eight that existed",
+   "k": "new",
+   "p": "agency/content/packs_web.py"
+  },
+  {
+   "t": "30 more checklists across all 14 trades",
+   "k": "new",
+   "p": "agency/content/packs_web.py"
+  },
+  {
+   "t": "Med spa and law posts carry their own caution: the client's medical lead or attorney reads first, and every law post says it is general information",
+   "k": "new",
+   "p": "agency/content/packs_web.py"
+  },
+  {
+   "t": "No line comes back from one month to the next: 0 repeats in 12 months for all 14 trades (it was 7 to 20 with the first version)",
+   "k": "fix",
+   "p": "agency/social/core.js"
+  },
+  {
+   "t": "Posts that say the calendar is filling up now ask whether that is true",
+   "k": "fix",
+   "p": "agency/content/packs_web.py"
+  },
+  {
+   "t": "Client's own logo, colors and photos; each client, edit and answer is kept on the phone only",
+   "k": "new",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "Feed view, calendar view, and a To post list with a posted tick",
+   "k": "new",
+   "p": "agency/social/index.html"
+  },
+  {
+   "t": "A door opener for new clients: three finished posts with the shop's own name in one picture, plus the text to send with it. He sends it himself",
+   "k": "new",
+   "p": "agency/social/index.html"
+  },
+  {
+   "t": "Other agency pages can hand a business over by link (trade, name, town, phone, site), and the month is made for it at once",
+   "k": "new",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "The page still works when the browser blocks storage, has no signal message with a try again button, and does not move by itself with reduced motion on",
+   "k": "test",
+   "p": "agency/social/index.html"
+  },
+  {
+   "t": "The whole month as moving clips plus the reel in one pack: 13 MP4 files for a 12 post month in 88 seconds on this machine; stopping half way saves nothing",
+   "k": "test",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "All 14 trades clicked through in a real browser at phone width in four sizes: no errors, no taps under 44 px, no sideways scroll",
+   "k": "test",
+   "p": "agency/social/index.html"
+  }
+ ],
+ "wire": [
+  "tools/web_public/agency/index.html (a-hq owns it): <a class=\"hq-tile\" href=\"social/index.html\"><b>Social studio</b><small>A month of posts for a client</small></a>",
+  "tools/web_public/sw.js: cache tag bump at landing (new files under agency/social/)",
+  "agency/leads or a-hq lead cards (optional): link social/index.html?trade=<id>&name=<business>&city=<Town, ST>&phone=<phone>&site=<site>. Trade ids: barber salon restaurant cafe bakery plumber roofer landscaper auto gym dentist medspa groomer law"
+ ],
+ "left": [
+  "Saving to Photos through the iPhone share sheet, and recording clips in Safari, were not tried on a real iPhone",
+  "Prices: docs/AGENCY_CONTENT.md says $149 and $299 a month for social, but the price book has no social line. Proposal for the owner: add it. The page shows no price",
+  "Posting times are a sensible start per trade, not measured",
+  "Clips have no sound: a song is added in Instagram"
+ ]
+}

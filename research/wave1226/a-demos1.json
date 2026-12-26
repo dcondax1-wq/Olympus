@@ -1,26 +1,123 @@
-{"lane": "a-demos1", "done": false,
+{
+ "lane": "a-demos1",
+ "done": true,
  "summary": "Six complete sample websites you can show a dentist, heating company, barber, garage, landscaper or cafe: 24 pages, each with one thing their customers will play with.",
  "items": [
-  {"t": "Dentist: a full row of porcelain teeth is the page. Tap the one that hurts, say how it feels, and it tells you how soon to come and books it", "k": "new", "p": "agency/demos/dentist/"},
-  {"t": "Heating and air: a cut-open house and a thermostat. Turn it and the whole house goes cold blue or hot red; one switch shows why one room is always off", "k": "new", "p": "agency/demos/hvac/"},
-  {"t": "Barber: the headline is covered in thousands of hairs and you shave it with your finger", "k": "new", "p": "agency/demos/barber/"},
-  {"t": "Auto repair: slide and a real-looking brake comes apart into its parts, each with its price, time and warning sign", "k": "new", "p": "agency/demos/autorepair/"},
-  {"t": "Landscaping: slide through twelve months and the same garden goes from blossom to green to red leaves to snow", "k": "new", "p": "agency/demos/landscaping/"},
-  {"t": "Cafe: pour your own latte art in the cup, pull it into a heart or leaf, and save the picture to show at the counter", "k": "new", "p": "agency/demos/cafe/"},
-  {"t": "Dentist price page adds up the treatments you tap and carries the list into the booking form", "k": "new", "p": "agency/demos/dentist/treatments.html"},
-  {"t": "Dentist page for nervous people, with a hold-to-stop button that shows how the hand signal works", "k": "new", "p": "agency/demos/dentist/nervous.html"},
-  {"t": "Heating page: repair or replace calculator (age times repair price, the trade's $5,000 rule of thumb, marked as one)", "k": "new", "p": "agency/demos/hvac/replace.html"},
-  {"t": "Heating page: 8 faults, what each usually is, if it can wait and what it tends to cost, plus the gas-smell warning first", "k": "new", "p": "agency/demos/hvac/repair.html"},
-  {"t": "Barber: build the exact sentence to say in the chair and see it on a drawn head as you pick", "k": "new", "p": "agency/demos/barber/#build"},
-  {"t": "Barber: what clipper numbers 0 to 8 look like at real length", "k": "new", "p": "agency/demos/barber/cuts.html"},
-  {"t": "Garage: play five car noises made by the phone, find yours, see if you can keep driving", "k": "new", "p": "agency/demos/autorepair/noises.html"},
-  {"t": "Garage: brake pad gauge in millimetres, and a bill where every line explains itself", "k": "new", "p": "agency/demos/autorepair/"},
-  {"t": "Landscaping: pick plants and see which months are bare; the list goes into the booking", "k": "new", "p": "agency/demos/landscaping/plants.html"},
-  {"t": "Cafe: menu you can filter and tap into an order that fills the order-ahead form", "k": "new", "p": "agency/demos/cafe/menu.html"},
-  {"t": "Any of the six opens with a prospect's own name: add ?biz=Their Name&town=Town&phone=Number to the link; the top line then says it is a sample made for them", "k": "new", "p": "agency/demos/dentist/?biz=Miller+Dental&town=Frederick"}
+  {
+   "t": "Dentist: a full row of porcelain teeth is the page. Tap the one that hurts, say how it feels, and it tells you how soon to come and books it",
+   "k": "new",
+   "p": "agency/demos/dentist/"
+  },
+  {
+   "t": "Heating and air: a cut-open house and a thermostat. Turn it and the whole house goes cold blue or hot red; one switch shows why one room is always off",
+   "k": "new",
+   "p": "agency/demos/hvac/"
+  },
+  {
+   "t": "Barber: the headline is covered in thousands of hairs and you shave it with your finger",
+   "k": "new",
+   "p": "agency/demos/barber/"
+  },
+  {
+   "t": "Auto repair: slide and a real-looking brake comes apart into its parts, each with its price, time and warning sign",
+   "k": "new",
+   "p": "agency/demos/autorepair/"
+  },
+  {
+   "t": "Landscaping: slide through twelve months and the same garden goes from blossom to green to red leaves to snow",
+   "k": "new",
+   "p": "agency/demos/landscaping/"
+  },
+  {
+   "t": "Cafe: pour your own latte art in the cup, pull it into a heart or leaf, and save the picture to show at the counter",
+   "k": "new",
+   "p": "agency/demos/cafe/"
+  },
+  {
+   "t": "Dentist price page adds up the treatments you tap and carries the list into the booking form",
+   "k": "new",
+   "p": "agency/demos/dentist/treatments.html"
+  },
+  {
+   "t": "Dentist page for nervous people, with a hold-to-stop button that shows how the hand signal works",
+   "k": "new",
+   "p": "agency/demos/dentist/nervous.html"
+  },
+  {
+   "t": "Heating page: repair or replace calculator (age times repair price, the trade's $5,000 rule of thumb, marked as one)",
+   "k": "new",
+   "p": "agency/demos/hvac/replace.html"
+  },
+  {
+   "t": "Heating page: 8 faults, what each usually is, if it can wait and what it tends to cost, plus the gas-smell warning first",
+   "k": "new",
+   "p": "agency/demos/hvac/repair.html"
+  },
+  {
+   "t": "Barber: build the exact sentence to say in the chair and see it on a drawn head as you pick",
+   "k": "new",
+   "p": "agency/demos/barber/#build"
+  },
+  {
+   "t": "Barber: what clipper numbers 0 to 8 look like at real length",
+   "k": "new",
+   "p": "agency/demos/barber/cuts.html"
+  },
+  {
+   "t": "Garage: play five car noises made by the phone, find yours, see if you can keep driving",
+   "k": "new",
+   "p": "agency/demos/autorepair/noises.html"
+  },
+  {
+   "t": "Garage: brake pad gauge in millimetres, and a bill where every line explains itself",
+   "k": "new",
+   "p": "agency/demos/autorepair/"
+  },
+  {
+   "t": "Landscaping: pick plants and see which months are bare; the list goes into the booking",
+   "k": "new",
+   "p": "agency/demos/landscaping/plants.html"
+  },
+  {
+   "t": "Cafe: menu you can filter and tap into an order that fills the order-ahead form",
+   "k": "new",
+   "p": "agency/demos/cafe/menu.html"
+  },
+  {
+   "t": "Any of the six opens with a prospect's own name: add ?biz=Their Name&town=Town&phone=Number to the link; the top line then says it is a sample made for them",
+   "k": "new",
+   "p": "agency/demos/dentist/?biz=Miller+Dental&town=Frederick"
+  },
+  {
+   "t": "Turn any of the six into a real client's own site: one small file with their name, phone, hours and prices. It lists every sample price they have not confirmed and stays a marked draft, hidden from Google, until none is left",
+   "k": "new",
+   "p": "agency/demos_six/build.py"
+  },
+  {
+   "t": "Booking forms: the send button now works on the first tap on all six (it used to move away as you pressed it)",
+   "k": "fix",
+   "p": "agency/demos/dentist/book.html"
+  },
+  {
+   "t": "Cafe: a quick flick over the cup scrolls the page and leaves your milk picture alone",
+   "k": "fix",
+   "p": "agency/demos/cafe/"
+  }
  ],
  "wire": [
   "tools/web_public/agency/demos/index.html: six cards linking dentist/, hvac/, barber/, autorepair/, landscaping/, cafe/ (each has thumb.jpg, 560 x 476)",
   "tools/web_public/agency/demos/summary.json: n 5 -> 11, label '11 sample sites to show', next 'Open one on your phone: cafe, barber or dentist'"
  ],
- "left": []}
+ "left": [
+  "Not tried on a real iPhone, only a phone-sized browser",
+  "The gallery cards and summary.json wait for the captain (see wire)",
+  "A client's live form needs a host that takes forms (written for Netlify's free form inbox, only tested against a stand-in here)",
+  "The garden page loads three more season pictures (about 280 KB) after the first view",
+  "Words in a client's site still need reading by a person: the tool checks prices, not sentences"
+ ],
+ "tests": {
+  "own test": "47 passed, 0 failed",
+  "browser sweep": "144 page views (24 pages, 3 sizes, light and dark): 0 findings, 0 console errors, 0.000 layout shift; also read at 320 px",
+  "tried by script": "all six main moments, forms, menus and own-name links pass"
+ }
+}
