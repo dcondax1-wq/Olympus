@@ -66,3 +66,10 @@ First run: 0 of 37 conditions pass (the list above holds 37, not the 41 I wrote)
 - A3 how good must a filter be: flag losers with chance a and winners with chance b, 2,000 draws; share that pass (1) + (2).
 - A4 trades needed to tell a mean of +0.2 / +0.3 / +0.5R from zero (one-sided 5%, 80% power) at LIT's own spread.
 - A5 replay trades after Oct 16 the bot did not take (R only).
+
+## Addendum B (written before running): does LIT beat a random entry at all, and in which periods?
+For every replay trade: the same clock minute, the same side, the same exits (stop to breakeven at +1R, 15-minute cut on 1m, target at the same R multiple, flat 15:55),
+but on another random day of the same period; stop distance scaled by the 5m ATR at that minute. 5,000 draws of a full trade list; statistic = mean R after costs.
+1m bars for 2026 (H1, H2, FRESH), 5m bars for each year 2021-25 and for 2026 (same execution). Second placebo: the opposite side at the real time.
+p = share of draws at or above the real mean R. LIT "beats random" in a period when p < 0.05. 3 periods on 1m + 6 years on 5m = 9 looks (Holm shown).
+Self-check: the exit code must give the real trades' own R on their real days.
