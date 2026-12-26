@@ -1,6 +1,6 @@
 {
  "lane": "q-charts",
- "done": false,
+ "done": true,
  "summary": "The chart, order flow, replay and market pages now show the newest numbers in plain words, and fit a computer screen.",
  "items": [
   {
@@ -257,6 +257,11 @@
    "t": "Olympus overview: file paths under each part are gone; it says in words where the number is from.",
    "k": "fix",
    "p": "renaissance/intel/hubs/olympus-overview.js"
+  },
+  {
+   "t": "The Scout's 3D web check failed when a single coarse look missed the thin stars. It now looks up to five times; the web itself draws.",
+   "k": "test",
+   "p": "tests/test_data_hubs.py"
   }
  ],
  "wire": [
@@ -268,6 +273,8 @@
  ],
  "left": [
   "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end",
-  "The public file brain/learn.json still carries the hidden paper bot's name; the pages cover it, the file does not. Its builder should rename it."
+  "The public file brain/learn.json still carries the hidden paper bot's name; the pages cover it, the file does not. Its builder should rename it.",
+  "Deep Field opened inside its hub has 12px labels; its page belongs to another lane.",
+  "Market data ends Dec 23, 3:10 PM: the pages say so, new bars come when the PC sends them."
  ]
 }
