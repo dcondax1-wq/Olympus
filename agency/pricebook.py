@@ -51,6 +51,13 @@ def _j(rel):
         return json.load(f)
 
 
+def _hq_ok() -> bool:
+    """the Agency HQ page's own copy of the prices"""
+    from agency import hq_data                              # imported here: hq_data imports this file
+    now, w = _j("tools/web_public/agency/hq_data.json"), hq_data.prices()
+    return all(now.get(k) == w[k] for k in w)
+
+
 def _t(rel):
     with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return f.read()
@@ -126,6 +133,7 @@ def check(book: dict | None = None) -> list:
     ps = _t("agency/portal.py")
     want("agency/portal.py", f'"starter": "{words(b)["starter"]}"' in ps and f'"sale": {cm["sale"]}, "booked_show": {cm["booked_show"]}' in ps, "DEFAULT_CONF prices / commission")
     want("agency/portal.py", "clawback_days" in ps and "def paid_ledger" in ps, "commissions must wait for cleared payments and claw back refunds")
+    want("hq_data.json", _hq_ok(), "run python -m agency.hq_data")
     # texts
     w = words(b)
     must = {

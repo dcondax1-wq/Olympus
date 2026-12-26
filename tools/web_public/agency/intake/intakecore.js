@@ -100,6 +100,23 @@ export function parseHours(s) {
   }
   return rows;
 }
+/** hours as people say them ("Mon-Fri 7am to 5pm, Sat 8-12, Sun closed") -> our form; anything not fully understood stays as typed */
+export function easyHours(s) {
+  if (!s || parseHours(s)) return s;
+  if (/^(24\s*\/\s*7|open 24 hours|always open)$/i.test(s)) return '24/7';
+  const day = '(mon|tue|wed|thu|fri|sat|sun)[a-z]*', T = '(\\d{1,2})(?::(\\d\\d))?\\s*([ap])?\\.?(?:m\\.?)?', to = '\\s*(?:-|\u2013|to|until)\\s*';
+  const re = new RegExp(`^${day}(?:${to}${day})?:?\\s+(?:(closed|off)|${T}${to}${T})$`, 'i'), two = (d) => d[0].toUpperCase() + d[1].toLowerCase(), out = [];
+  for (const part of s.split(/\s*[;,]\s*/).filter(Boolean)) {
+    const m = re.exec(part.trim()); if (!m) return s;
+    const days = two(m[1]) + (m[2] ? '-' + two(m[2]) : ''); if (m[3]) { out.push(days + ' off'); continue; }
+    if (!m[6] && !m[9]) return s;                                    // "7 to 5" alone could mean two things: ask, never guess
+    if (!m[9] || (!m[6] && +m[4] < 12 && +m[4] < 6)) return s;
+    const at = (h, mi, ap) => { h = +h; if (h > 12 || !h) return ''; return String((h % 12) + (/p/i.test(ap) ? 12 : 0)).padStart(2, '0') + ':' + (mi || '00'); };
+    const a = at(m[4], m[5], m[6] || 'a'), b = at(m[7], m[8], m[9]); if (!a || !b || a >= b) return s;
+    out.push(`${days} ${a}-${b}`);
+  }
+  const o = out.join('; '); return parseHours(o) ? o : s;
+}
 export function clock(t) {
   const m = /^(\d\d):(\d\d)$/.exec(t || ''); if (!m) return '';
   const h = +m[1] % 24, a = h < 12 ? 'am' : 'pm';
@@ -128,7 +145,7 @@ export function toIntake(f) {
   out.state = line(f.state, 2).toUpperCase();
   out.zip = line(f.zip, 10);
   out.domain = cleanDomain(f.domain);
-  out.hours = line(f.hours, 300);
+  out.hours = easyHours(line(f.hours, 300));
   out.tagline = line(f.tagline, LIMITS.tagline);
   out.about = str(f.about, LIMITS.about);
   out.services = (Array.isArray(f.services) ? f.services : []).map((x) => (Array.isArray(x) ? [line(x[0], LIMITS.svcName), line(x[1], LIMITS.svcLine)] : [line(x, LIMITS.svcName), '']))
@@ -144,7 +161,7 @@ export function toIntake(f) {
   for (const k of LINKS) { const u = webLink(f[k], k); if (u) out[k] = u; }
   if (/^#[0-9a-f]{6}$/i.test(f.brand_color || '')) out.brand_color = f.brand_color.toLowerCase();
   if (['none', 'no_upfront'].includes(f.pay) && out.package === 'starter') out.pay = 'none'; else if (f.pay === 'once') out.pay = 'once';
-  for (const [k, n] of [['proof', LIMITS.proof], ['logo_file', 120], ['style', 30], ['like', LIMITS.like], ['confirmed', 10]]) { const v = line(f[k], n); if (v) out[k] = v; }
+  for (const [k, n] of [['avg_job', 20], ['proof', LIMITS.proof], ['logo_file', 120], ['style', 30], ['like', LIMITS.like], ['confirmed', 10]]) { const v = line(f[k], n); if (v) out[k] = v; }
   const pf = (Array.isArray(f.photo_files) ? f.photo_files : []).map((x) => line(x, 120)).filter(Boolean).slice(0, LIMITS.photos);
   if (pf.length) out.photo_files = pf;
   return out;

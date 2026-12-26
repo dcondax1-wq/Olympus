@@ -29,7 +29,7 @@
    "p": "agency/email/email.js"
   },
   {
-   "t": "Checks before hand-over: postal address, way out, honest subject, texts only 8 am to 8 pm and only with written consent, no offer next to a review request, risky claims marked",
+   "t": "Checks before hand-over: postal address, way out, honest subject, texts only 8 am to 8 pm and only with written consent, no offer ever lands next to a review request, risky claims marked",
    "k": "new",
    "p": "agency/email/mailcore.js"
   },
@@ -60,9 +60,9 @@
   }
  ],
  "wire": [
-  "renaissance/rooms.js, Agency area: a tile 'Campaigns' -> ../agency/email/index.html",
+  "renaissance/rooms.js, after the 'Site factory' line: { \"t\": \"Campaigns\", \"d\": \"Emails and texts for a shop\", \"href\": \"../agency/email/\" },",
   "agency cockpit (a-hq, agency.html services): link 'Email + texts' -> ../agency/email/index.html",
-  "agency/deliver.py (a-ops): run ['node','tools/web_public/agency/email/cli.mjs', client_json, out_dir] for the email service",
+  "agency/deliver.py (a-ops), the email service: run ['node','tools/web_public/agency/email/cli.mjs', client_json, out_dir] for the email service",
   "no sw.js precache needed (opened on demand; about 140 KB of its own files)"
  ],
  "left": [

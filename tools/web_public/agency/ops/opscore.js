@@ -13,7 +13,7 @@ export function launch(services, c) {
   const out = [];
   for (const s of mine(services, c)) {
     s.steps.forEach((x, i) => { if (!x.every) out.push({ key: `${s.id}.${i}`, svc: s, kind: 'step', t: x.t, min: x.min, who: x.who }); });
-    out.push({ key: `${s.id}.gate`, svc: s, kind: 'gate', t: `Check ${s.title.toLowerCase().replace(/^google business/, 'Google Business')} before they see it`, min: 0, who: 'you', lines: [...s.check, ...s.gate] });
+    out.push({ key: `${s.id}.gate`, svc: s, kind: 'gate', t: s.id === 'proposal' ? 'Check the deal before you start the work' : `Check ${s.title.toLowerCase().replace(/^google business/, 'Google Business')} before they see it`, min: 0, who: 'you', lines: [...s.check, ...s.gate] });
   }
   return out;
 }
@@ -30,8 +30,10 @@ export function monthly(services, c, now) {
 
 /** Where one client stands: what is next, how much time is left. Live = every launch task is done. */
 export function status(services, c, now) {
-  const d = c.done || {}, a = launch(services, c), live = a.every(t => d[t.key]);
-  const list = live ? monthly(services, c, now) : a, open = list.filter(t => !d[t.key]);
+  // live on the client desk = the site is open: the monthly work starts, and only the setup of the other services is still asked for
+  const d = c.done || {}, a = launch(services, c), live = !!c.liveOn || a.every(t => d[t.key]);
+  const rest = c.liveOn ? a.filter(t => !d[t.key] && !['proposal', 'website', 'portal'].includes(t.svc.id)) : [];
+  const list = live ? [...rest, ...monthly(services, c, now)] : a, open = list.filter(t => !d[t.key]);
   return { live, list, next: open[0] || null, left: open.reduce((s, t) => s + t.min, 0), done: list.length - open.length, of: list.length };
 }
 
@@ -43,8 +45,8 @@ export function lights(services, c, now) {
 
 /** Days from the start to the promised date (7 in the price book for the Starter site), or null when no date was promised. */
 export function due(c, days, now) {
-  if (!days || !c.start) return null;
-  const e = new Date(c.start + 'T12:00:00'); e.setDate(e.getDate() + days);
+  if (!c.dueOn && (!days || !c.start)) return null;                // the desk's date already counts the days a client was late
+  const e = new Date((c.dueOn || c.start) + 'T12:00:00'); if (!c.dueOn) e.setDate(e.getDate() + days);
   const n = new Date(iso(now) + 'T12:00:00');
   return { date: e, left: Math.round((e - n) / 864e5) };
 }
@@ -71,3 +73,22 @@ export function fromFile(text, now) {
   return make(name, ['starter', 'callengine', 'signature3d'].includes(pkg) ? pkg : 'starter', /^\d{4}-\d\d-\d\d$/.test(j.start || '') ? j.start : iso(now));
 }
 export function make(name, pkg, start) { return { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.slice(0, 80), pkg, extras: [], start, done: {} }; }
+
+/* ONE LIST, ONE TICK (fresh eyes 12-26): the clients are the client desk's (portal/desk.html). A step that both pages show is ticked once: the desk keeps it,
+   this page shows it and writes it back there. Only the small steps in between are kept here. */
+export const SHARED = { 'proposal.3': 'deposit', 'website.0': 'draft', 'website.1': 'words', 'website.3': 'changes', 'website.4': 'live', 'google.0': 'google' };
+/** the desk's projects + what is kept here -> this page's clients. Clients added here before stay; one removed on the desk is not shown. */
+export function fromDesk(own, projects, dueOf, now = new Date()) {
+  const m = month(now), last = month(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const old = Object.fromEntries(own.map(c => [c.id, c])), out = [];
+  for (const p of projects) {
+    const c = old[p.id] || { id: p.id, extras: [], done: {} }, done = { ...c.done };
+    for (const [key, step] of Object.entries(SHARED)) { if (step === 'google' && p.pkg !== 'callengine') continue; if (p.done[step]) done[key] = 1; else delete done[key]; }
+    // last month's numbers are typed into the report on the desk: that ticks the two report lines here
+    if (p.months && p.months[last]) done[`portal.1@${m}`] = done[`portal.2@${m}`] = 1;
+    out.push({ ...c, desk: true, sample: !!p.sample, name: p.intake.name, pkg: p.pkg, start: p.start || '', liveOn: p.done.live || '', dueOn: p.done.live ? '' : dueOf ? dueOf(p) : '', done });
+  }
+  return [...out, ...own.filter(c => !c.desk && !projects.some(p => p.id === c.id))];
+}
+/** the desk step behind a tick here, or '' */
+export const deskStep = (c, key) => c.desk && SHARED[key] && !(SHARED[key] === 'google' && c.pkg !== 'callengine') ? SHARED[key] : '';

@@ -51,6 +51,7 @@ t('the pack: a real zip with the proof, the schedule, the texts and the drafts',
   const p = join(mkdtempSync(join(tmpdir(), 'mail-')), 'a.zip'); writeFileSync(p, M.zip(files)); const py = process.platform === 'win32' ? 'python' : 'python3';
   assert.equal(execFileSync(py, ['-c', 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip(),len(z.namelist()))', p]).toString().trim(), `None ${files.length}`);
 });
-t('the command line takes an intake file', () => { assert.equal(toShop({ trade: 'Pet grooming', business: 'X', town: 'Y' }).trade, 'grooming'); assert.throws(() => toShop({ trade: 'florist' }), /no campaigns/); });
+t('the command line takes an intake file', () => { assert.equal(toShop({ trade: 'Pet grooming', business: 'X', town: 'Y' }).trade, 'grooming'); assert.equal(toShop({ trade: 'Heating and air' }).trade, 'hvac'); assert.equal(toShop({ trade: 'Landscaper' }).trade, 'landscaping');
+  assert.equal(toShop({ trade: 'cafe', address: '1 Main St', town: 'Frederick', state: 'MD', zip: '21701' }).address, '1 Main St, Frederick, MD 21701'); assert.throws(() => toShop({ trade: 'florist' }), /no campaigns/); });
 t('the page never sends: no request code in any file', () => { for (const f of ['email.js', 'mailcore.js', 'art.js', 'copy.js', 'cli.mjs']) assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|smtp/i.test(readFileSync(join(HERE, f), 'utf8')), f); });
 console.log(`${n} passed`);

@@ -162,7 +162,8 @@ function brandPalette(p, color) {
   p = { ...p };
   p.accent = toward(color, p.ink, 3, [p.bg, p.surface]); p.accent_ink = ink(p.accent);
   p.accent_text = toward(color, p.ink, 4.5, [p.bg, p.surface]);
-  p.hero_accent = toward(color, p.hero_ink, 3, [p.hero_bg]); p.hero_accent_ink = ink(p.hero_accent);
+  const rgb = [1, 3, 5].map((i) => parseInt(p.hero_bg.slice(i, i + 2), 16)), loud = Math.max(...rgb) - Math.min(...rgb) > 90 && contrast(color, p.hero_bg) < 3;
+  p.hero_accent = loud ? p.hero_ink : toward(color, p.hero_ink, 3, [p.hero_bg]); p.hero_accent_ink = ink(p.hero_accent);
   return p;
 }
 function brandOf(id, color, name) {

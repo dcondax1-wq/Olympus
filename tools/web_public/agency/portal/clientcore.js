@@ -297,6 +297,8 @@ const theirs = (t) => { t = t.toLowerCase().replace(/\byour\b/g, 'their'); retur
 export function nextMove(p, book, day = today()) {
   const t = tracker(p, book, day), mlast = prevMonth(day.slice(0, 7));
   if (t.live) {
+    const owed = t.rows.find((r) => (r.id === 'deposit' || r.id === 'balance') && !r.done);   // live and not paid: that comes before a report
+    if (owed) return { rank: 1, title: `Collect the ${owed.title.toLowerCase()}`, why: 'The site is live and this is not ticked yet.', tab: 'steps', draft: '' };
     if (!p.months[mlast] && t.live.slice(0, 7) <= mlast) return { rank: 2, title: `Enter the ${niceMonth(mlast).split(' ')[0]} numbers`, why: 'The monthly report is due.', tab: 'months', draft: '' };
     const r = renewals(p, book, day).find((x) => x.state === 'soon');
     if (r) return { rank: 3, title: r.title, why: r.days === 0 ? 'Today.' : `In ${plural(r.days, 'day', 'days')}.`, tab: 'plan', draft: 'renew' };
@@ -317,7 +319,7 @@ export function totals(list, book, day = today()) {
 }
 /** messages to copy; he sends them himself. link = the private link, me = the agency's name (may be empty) */
 export function draft(kind, p, book, link, me = '', day = today()) {
-  const t = tracker(p, book, day), M = money(p, book), sign = me ? `\n\n${me}` : '', hi = 'Hi,\n\n', at1 = link ? `\n\n${link}` : '';
+  const t = tracker(p, book, day), M = money(p, book), sign = me ? `\n\n${me}` : '', hi = `Hi${p.intake.contact ? ' ' + p.intake.contact.split(' ')[0] : ''},\n\n`, at1 = link ? `\n\n${link}` : '';
   const need = p.files.filter((f) => f.from === 'you' && f.state === 'need').map((f) => f.name.toLowerCase());
   const D = {
     welcome: ['Your project page', `${hi}here is the private page for your new website. It shows where we are, what we need from you and the planned launch day.${at1}\n\nPlease keep the link to yourself: anyone who has it can open the page.${sign}`],

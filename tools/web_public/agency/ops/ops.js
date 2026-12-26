@@ -1,5 +1,6 @@
 /* RUN THE AGENCY, the page. One thing on top: the next step for the client who needs him first. Everything else folds away. */
 import * as O from './opscore.js?v=1';
+import * as Desk from '../portal/deskstore.js?v=1';
 const $ = i => document.getElementById(i), KEY = 'agency.ops.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = n => '$' + Number(n).toLocaleString('en-US');
@@ -8,6 +9,12 @@ let S = [], price = {}, db = { clients: [], sel: '' }, ticks = {}, canSave = tru
 const now = () => new Date();
 try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.clients)) db = { sel: v.sel || '', clients: v.clients.filter(c => c && c.id && c.name && PK[c.pkg]).map(c => ({ extras: [], done: {}, ...c })) }; } catch (e) { /* unreadable: start clean, the old text stays until the next save */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, ...db })); } catch (e) { if (canSave) toast('This phone is not saving. Private mode?'); canSave = false; } }
+let book = null, deskBad = false;
+/** The client desk is the list; this page only keeps its own small ticks. */
+function sync() { if (!book) return; try { db.clients = O.fromDesk(db.clients, Desk.read(), p => Desk.K.tracker(p, book).liveDue); deskBad = false; } catch (e) { deskBad = true; } }
+/** A step the desk shows too is ticked there, once. */
+function deskTick(c, key, on) { const step = O.deskStep(c, key); if (!step) return; try { const l = Desk.read(), p = l.find(x => x.id === c.id); if (!p) return; if (!!p.done[step] === !!on) return; Desk.K.setStep(p, step, on); Desk.write(l); } catch (e) { toast('The client desk could not be saved.'); } sync(); }
+const deskUrl = c => '../portal/desk.html' + (c ? '#' + c.id : '');
 const cur = () => db.clients.find(c => c.id === db.sel) || O.first(S, db.clients, now());
 
 let tt;
@@ -26,14 +33,15 @@ function chips() {
 
 function hero() {
   const c = cur(), el = $('now');
+  if (deskBad && !c) { el.innerHTML = `<div class="now"><h1>The client list could not be read.</h1><p class="meta">Open the client desk and bring back a backup.</p><div class="acts"><a class="btn p" href="${deskUrl()}">Open the client desk</a></div></div>`; return; }
   if (!c) {
     const w = O.worth(S, 'starter', price.starter);
     el.innerHTML = `<div class="now"><h1>No client in the works yet.</h1><p class="meta">${w.setup ? `A Starter site brings ${usd(w.setup)} and takes about ${O.hm(w.first)} of steps to launch (estimate).` : `A Starter site takes about ${O.hm(w.first)} of steps to launch (estimate).`} Add the client when they say yes, and this page tells you what to do next.</p>
       <div class="acts"><button class="p" type="button" data-add>Add a client</button></div></div>`; return;
   }
-  const st = O.status(S, c, now()), t = st.next, d = st.live ? null : O.due(c, (price[c.pkg] || {}).days, now());
-  const when = d ? (d.left > 1 ? `Live in ${d.left} days` : d.left === 1 ? 'Live tomorrow' : d.left === 0 ? 'Live today' : `${-d.left} day${d.left === -1 ? '' : 's'} late`) : st.live ? 'Live' : 'Launch date agreed in writing';
-  let h = `<div class="now"><p class="who">${esc(c.name)}, ${PK[c.pkg]}</p>`;
+  const st = O.status(S, c, now()), t = st.next, d = st.live || c.liveOn ? null : O.due(c, (price[c.pkg] || {}).days, now());
+  const when = d ? (d.left > 1 ? `Live in ${d.left} days` : d.left === 1 ? 'Live tomorrow' : d.left === 0 ? 'Live today' : `${-d.left} day${d.left === -1 ? '' : 's'} late`) : st.live || c.liveOn ? 'Live' : c.desk && !c.start ? 'Not paid yet' : 'Launch date agreed in writing';
+  let h = `<div class="now"><p class="who">${esc(c.name)}, ${PK[c.pkg]}${c.sample ? ' (sample)' : ''}</p>`;
   if (!t) h += `<h1>Nothing left ${st.live ? 'this month' : ''}.</h1><p class="meta">${esc(c.name)} is live and this month's work is done.</p>`;
   else {
     h += `<h1>${esc(t.t)}</h1>`;
@@ -44,7 +52,7 @@ function hero() {
   }
   const li = O.lights(S, c, now());
   h += `</div><ul class="track" aria-label="Progress by service">${li.map(x => `<li><button type="button" data-open="${x.s.id}" aria-label="${esc(x.s.title)}: ${Math.round(x.part * 100)} percent done"><i style="--p:${x.part}"></i></button></li>`).join('')}</ul>
-    <div class="tl num"><span>${st.done} of ${st.of} ${st.live ? 'this month' : 'to launch'}, ${st.left ? 'about ' + O.hm(st.left) + ' left' : 'no time left to spend'}</span><span>${when}</span></div>`;
+    <div class="tl num"><span>${st.done} of ${st.of} ${st.live ? 'this month' : 'to launch'}, ${st.left ? 'about ' + O.hm(st.left) + ' left' : 'no time left to spend'}</span><span>${when}</span></div>` + (c.desk ? `<p style="margin-top:8px"><a class="btn q" style="padding:0" href="${deskUrl(c)}">Dates, messages and reports on the client desk</a></p>` : '');
   el.innerHTML = h;
 }
 
@@ -65,32 +73,38 @@ function list() {
 function keepOpen(fn) { const o = [...document.querySelectorAll('details[open]')].map(d => d.dataset.k); fn(); o.forEach(k => { const d = document.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; }); }
 function setDone(c, key, on, say) {
   const was = !!c.done[key], live0 = O.status(S, c, now()).live;
-  if (on) c.done[key] = 1; else delete c.done[key];
+  const put = v => { const x = db.clients.find(y => y.id === c.id) || c; if (v) x.done[key] = 1; else delete x.done[key]; deskTick(x, key, v); };
+  put(on); c = db.clients.find(y => y.id === c.id) || c;
   save(); keepOpen(draw);
   const live1 = O.status(S, c, now()).live;
-  if (say) toast(!live0 && live1 ? `${c.name} is ready to live. Now the monthly work.` : 'Done.', () => { if (was) c.done[key] = 1; else delete c.done[key]; save(); keepOpen(draw); });
+  if (say) toast(!live0 && live1 ? `${c.name} is ready to live. Now the monthly work.` : 'Done.', () => { put(was); save(); keepOpen(draw); });
 }
 
 function form(c) {
-  const d = $('dlg'), x = c || { name: '', pkg: 'starter', start: O.iso(now()), extras: [] };
-  d.innerHTML = `<form method="dialog"><h2 id="dlgh">${c ? 'Change client' : 'Add a client'}</h2><label class="f" for="cn">Business name</label><input id="cn" maxlength="80" value="${esc(x.name)}" autocomplete="off">
+  const d = $('dlg'), linked = !!(c && c.desk), x = c || { name: '', pkg: 'starter', start: O.iso(now()), extras: [] };
+  d.innerHTML = `<form method="dialog"><h2 id="dlgh">${c ? 'Change client' : 'Add a client'}</h2>${linked ? `<p style="margin-top:12px">The name, the package and the dates are kept on the client desk. <a href="${deskUrl(c)}" style="color:inherit;font-weight:600">Change them there</a>.</p>` : ''}<div ${linked ? 'hidden' : ''}><label class="f" for="cn">Business name</label><input id="cn" maxlength="80" value="${esc(x.name)}" autocomplete="off">
     <label class="f" for="cp">Package</label><select id="cp">${Object.entries(PK).map(([k, v]) => `<option value="${k}" ${k === x.pkg ? 'selected' : ''}>${v}${price[k] ? `, ${usd(price[k].price)} + ${usd(price[k].monthly)}/month` : ''}</option>`).join('')}</select>
-    <label class="f" for="cs">They said yes on</label><input id="cs" type="date" value="${esc(x.start)}"><div id="ex"></div><p class="err" role="alert"></p>
-    <div class="row"><button class="p" type="submit">${c ? 'Save' : 'Add'}</button>${c ? '<button type="button" data-del>Remove</button>' : '<button type="button" data-file>From an intake file</button>'}<button class="q" type="button" data-x>Close</button></div><input type="file" id="cf" accept=".json,application/json" hidden></form>`;
+    <div ${c ? '' : 'hidden'}><label class="f" for="cs">They said yes on</label><input id="cs" type="date" value="${esc(x.start)}"></div></div><div id="ex"></div><p class="err" role="alert"></p>
+    <div class="row"><button class="p" type="submit">${c ? 'Save' : 'Add'}</button>${linked ? '' : c ? '<button type="button" data-del>Remove</button>' : '<button type="button" data-file>From an intake file</button>'}<button class="q" type="button" data-x>Close</button></div><input type="file" id="cf" accept=".json,application/json" hidden></form>`;
   const extras = () => { const p = $('cp').value; $('ex').innerHTML = '<p style="font-weight:600;margin:16px 0 4px">Also sold</p>' + S.filter(s => !s.in.includes(p)).map(s => `<label class="ck"><input type="checkbox" value="${s.id}" ${(x.extras || []).includes(s.id) ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join(''); };
   extras(); $('cp').onchange = extras;
   const err = t => { d.querySelector('.err').textContent = t; };
+  let file = null;
   d.querySelector('form').onsubmit = e => {
+    if (linked) { c.extras = [...d.querySelectorAll('#ex input:checked')].map(i => i.value); save(); draw(); return; }
     const name = $('cn').value.trim(); if (!name) { e.preventDefault(); err('Write the business name.'); $('cn').focus(); return; }
     const v = { name, pkg: $('cp').value, start: $('cs').value || O.iso(now()), extras: [...d.querySelectorAll('#ex input:checked')].map(i => i.value) };
-    if (c) Object.assign(c, v); else { const n = Object.assign(O.make(name, v.pkg, v.start), v); db.clients.push(n); db.sel = n.id; }
+    if (c) Object.assign(c, v); else {   // a new client goes on the client desk, once
+      try { const l = Desk.read(), r = Desk.putIn(l, { ...(file || {}), name, package: v.pkg }, book); Desk.write(l); sync(); db.sel = r.p.id; const n = cur(); if (n) n.extras = v.extras; }
+      catch (x2) { const n = Object.assign(O.make(name, v.pkg, v.start), v); db.clients.push(n); db.sel = n.id; }
+    }
     save(); draw(); scrollTo(0, 0);
   };
   d.querySelector('[data-x]').onclick = () => d.close();
   const del = d.querySelector('[data-del]'), fb = d.querySelector('[data-file]');
   if (del) del.onclick = () => { const i = db.clients.indexOf(c); db.clients.splice(i, 1); db.sel = ''; save(); d.close(); draw(); toast(`${c.name} removed.`, () => { db.clients.splice(i, 0, c); db.sel = c.id; save(); draw(); }); };
   if (fb) fb.onclick = () => $('cf').click();
-  $('cf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const n = O.fromFile(await f.text(), now()); $('cn').value = n.name; $('cp').value = n.pkg; $('cs').value = n.start; extras(); err('Read. Check it, then tap Add.'); } catch (x2) { err(x2.message); } e.target.value = ''; };
+  $('cf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const text = await f.text(), n = O.fromFile(text, now()); file = JSON.parse(text); $('cn').value = n.name; $('cp').value = n.pkg; $('cs').value = n.start; extras(); err('Read. Check it, then tap Add.'); } catch (x2) { err(x2.message); } e.target.value = ''; };
   d.showModal(); if (!c) $('cn').focus();
 }
 
@@ -110,14 +124,14 @@ document.addEventListener('change', e => {
   if (i.dataset.task) setDone(c, i.dataset.task, i.checked);
   else if (i.dataset.gate) { const t = O.status(S, c, now()).next, k = c.id + t.key; ticks[k][i.dataset.gate] = i.checked; const b = document.querySelector('[data-done]'), ok = t.lines.every((_, n) => ticks[k][n]); b.disabled = !ok; b.style.opacity = ok ? '' : '.5'; }
 });
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { db = JSON.parse(e.newValue); draw(); } catch (x) { /* */ } } });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { db = JSON.parse(e.newValue); sync(); draw(); } catch (x) { /* */ } } else if (e.key === Desk.KEY) { sync(); keepOpen(draw); } });
+addEventListener('pageshow', e => { if (e.persisted) { sync(); keepOpen(draw); } });
 
 (async () => {
   try {
     const [a, b] = await Promise.all([fetch('services.json?v=1').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('../offers/offers.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
-    S = a.services; (b && b.packages || []).forEach(p => { price[p.id] = { price: p.price, monthly: p.monthly, days: p.days || { starter: 7 }[p.id] }; }); draw();
+    S = a.services; (b && b.packages || []).forEach(p => { price[p.id] = { price: p.price, monthly: p.monthly, days: p.days || { starter: 7 }[p.id] }; });
+    book = await Desk.book().catch(() => null); sync(); const want = new URLSearchParams(location.search).get('client'); if (want && db.clients.some(c => c.id === want)) { db.sel = want; history.replaceState(null, '', location.pathname); } draw();
   } catch (e) { $('now').innerHTML = '<div class="now"><h1>The list did not load.</h1><p class="meta">No signal, or the page is updating. Your clients are safe on this phone.</p><div class="acts"><button class="p" type="button" onclick="location.reload()">Try again</button></div></div>'; }
 })();
-/* one client, every tool (../oneclient.js, agency captain 12-26) */
-import { offer } from '../oneclient.js?v=1';
-offer('ops', (j) => { const old = db.clients.find((c) => c.name === j.name), n = old || O.fromFile(JSON.stringify(j), now()); if (!old) db.clients.push(n); db.sel = n.id; save(); draw(); });
+/* its clients ARE the client desk's list (sync above), so there is nothing to pick up through ../oneclient.js here */
