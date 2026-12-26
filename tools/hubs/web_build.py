@@ -8,6 +8,10 @@ oil, bitcoin. A thread = the correlation of the daily moves over the last 60 ses
 With 60 days, anything inside about +/-0.25 can be plain chance: the page calls that thread "slack".
 Known limits, said on the page: the dollar and the yen are noon prices, oil is an afternoon price, bitcoin's day ends in the evening;
 the junk-bond series starts Dec 2023. A thread says two markets moved together, never why, and not what comes next.
+One question asked of it, fixed before the run: does a TIGHT web (average tie in the top third of everything seen until then, at least
+250 sessions) come before a bigger or worse month for NQ than a LOOSE one (bottom third)? Scored on the next 20 sessions, every 20th
+session only so no day counts twice: share of months NQ rose, and the average 9:30-4 range against the 60 sessions before. Two checks,
+p by shuffling 5,000 times, both counted; the ties are taken one week late because the dollar, the yen and oil are published weekly.
 --offline (or a failed fetch) keeps the last good file. Only derived numbers are written, never the source series.
 tools/hubs/mood_build.py imports the loaders below."""
 from __future__ import annotations
@@ -122,6 +126,7 @@ def build(nq: pd.DataFrame, ser: dict, now: str | None = None) -> dict:
     pull = [None if C.iloc[i].notna().sum() < 8 else int(round(C.iloc[i].abs().mean() * 100)) for i in idx]
     sd_nq = r.iloc[-WIN:].std()
     px = float(nq["c"].iloc[-1])
+    month = tight_month(C.abs().mean(axis=1).where(C.notna().sum(axis=1) >= 8), nq)
     rows = []
     for m in MARKETS:
         k, c = m["k"], C[m["k"]]
@@ -150,7 +155,30 @@ def build(nq: pd.DataFrame, ser: dict, now: str | None = None) -> dict:
         "Right now nothing outside stocks is really tied to NQ: every one of those threads is slack."
     return dict(id="web", asof=days[-1], built=now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), headline=one, win=WIN, slack=int(SLACK * 100),
                 source="FRED daily values (St. Louis Fed); NQ futures 5-minute bars, 4 PM price", first=frames[0][0], sessions=len(days),
-                pull=pull, tight=tight["k"], odd=odd["k"], side=side, markets=rows, frames=frames)
+                pull=pull, tight=tight["k"], odd=odd["k"], side=side, month=month, markets=rows, frames=frames)
+
+
+def tight_month(pull: pd.Series, nq: pd.DataFrame, step: int = 20) -> dict:
+    """The question in the docstring: the month after a tight web against the month after a loose one."""
+    pull, c = pull.shift(5), nq["c"].values
+    rng = ((nq["h"] - nq["l"]) / nq["c"]).values
+    P, hi, lo = pull.values, pull.expanding(250).quantile(2 / 3).values, pull.expanding(250).quantile(1 / 3).values
+    T, L = [], []
+    for i in range(int(np.argmax(np.isfinite(hi))) if np.isfinite(hi).any() else len(c), len(c) - step, step):
+        row = (c[i + step] > c[i], rng[i + 1:i + 1 + step].mean() / rng[i - 59:i + 1].mean())
+        if P[i] >= hi[i]:
+            T.append(row)
+        elif P[i] <= lo[i]:
+            L.append(row)
+    out = dict(tight=dict(n=len(T), up=int(sum(x[0] for x in T))), loose=dict(n=len(L), up=int(sum(x[0] for x in L))))
+    if min(len(T), len(L)) >= 5:
+        gen, a, k = np.random.default_rng(1226), np.array(T + L, float), len(T)
+        gap = lambda q: q[:k].mean(axis=0) - q[k:].mean(axis=0)  # noqa: E731
+        g = gap(a)
+        far = np.mean([np.abs(gap(gen.permutation(a))) >= np.abs(g) - 1e-12 for _ in range(5000)], axis=0)
+        out["tight"]["rng"], out["loose"]["rng"] = round(float(a[:k, 1].mean()), 3), round(float(a[k:, 1].mean()), 3)
+        out["p_up"], out["p_rng"] = round(min(1, float(far[0]) * 2), 3), round(min(1, float(far[1]) * 2), 3)
+    return out
 
 
 def _low(n):

@@ -2,13 +2,13 @@
  * Each market sits at one of the 12 corners of an icosahedron. Its vote = its 5-day move (against its own normal) times its thread to NQ:
  *   leans risk-on  -> a smooth swell, ice blue, taller = stronger
  *   leans risk-off -> a sharp spike, red, longer = stronger (fear is pointed, calm is round)
- * The ring is the last year of evenings: bars up = risk-on, down = risk-off; the white dots are what NQ itself did over the same five days.
+ * The ring is the last year of evenings: bars up = risk-on, down = risk-off; the thin line is what NQ itself did over the same five days.
  * Votes use only values already published that evening. The metal's fine ripple is the one ambient motion. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { COL, HEX, day, list, reach } from './wm.js?v=1';
 
-const TAU = Math.PI * 2, R0 = 1.75, RR = 4.1;
+const TAU = Math.PI * 2, R0 = 1.95, RR = 4.1;
 const WORD = { on: 'Risk-on', off: 'Risk-off', mixed: 'Mixed' };
 const stateOf = (s, cut) => (s >= cut ? 'on' : s <= -cut ? 'off' : 'mixed');
 const f2 = (s) => (s > 0 ? '+' : s < 0 ? '−' : '') + (Math.abs(s) / 100).toFixed(1);
@@ -20,7 +20,7 @@ let goTo = null;
 const hub = {
   id: 'mood', still: 6, clear: 0x020204,
   bloom: { strength: 0.3, radius: 0.6, threshold: 0.95 },
-  orbit: { yaw: 0.35, pitch: 0.34, dist: 20, minPitch: -0.5, maxPitch: 1.3, drift: 0.18 },
+  orbit: { yaw: 0.35, pitch: 0.52, dist: 20, minPitch: -0.5, maxPitch: 1.3, drift: 0.18 },
   oneK: 'Now',
   one: ({ m }) => m.headline,
   async data() {
@@ -67,7 +67,7 @@ const hub = {
       uniform vec3 uD[12]; uniform float uV[12]; uniform float uT; varying float vHeat; varying float vCold;
       float drop(vec3 n, out vec3 g){ float r = ${R0.toFixed(2)}; g = vec3(0.0); vHeat = 0.0; vCold = 0.0;
         for (int i = 0; i < 12; i++) { float x = dot(n, uD[i]), v = uV[i], h, d; 
-          if (v >= 0.0) { float e = exp(7.0 * (x - 1.0)); h = v * 0.34 * e; d = 7.0 * h; vCold += min(v, 1.6) * e; }
+          if (v >= 0.0) { float e = exp(11.0 * (x - 1.0)); h = v * 0.5 * e; d = 11.0 * h; vCold += min(v, 1.6) * e; }
           else { float e1 = exp(13.0 * (x - 1.0)), e2 = exp(90.0 * (x - 1.0)); h = -v * (0.34 * e1 + 0.72 * e2); d = -v * (0.34 * 13.0 * e1 + 0.72 * 90.0 * e2); vHeat += min(-v, 1.6) * (0.45 * e1 + e2); }
           r += h; g += d * (uD[i] - x * n); }
         vec3 k = vec3(3.1, 2.3, 2.7); vec3 ph = n * k + vec3(uT * 0.5, -uT * 0.4, uT * 0.3); r += 0.012 * (sin(ph.x * 1.7) + sin(ph.y * 2.1) + sin(ph.z * 1.9)); vec3 w = 0.02 * vec3(cos(ph.x * 1.7) * 1.7 * k.x, cos(ph.y * 2.1) * 2.1 * k.y, cos(ph.z * 1.9) * 1.9 * k.z); g += w - n * dot(w, n);
@@ -79,8 +79,8 @@ const hub = {
         .replace('#include <beginnormal_vertex>', 'vec3 nn = normalize(position); vec3 gr; float rr = drop(nn, gr); vec3 objectNormal = normalize(nn * rr - gr);')
         .replace('#include <begin_vertex>', 'vec3 transformed = nn * rr;');
       q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHeat; varying float vCold;')
-        .replace('#include <color_fragment>', 'float ho = clamp(vHeat, 0.0, 1.0), co = clamp(vCold * 0.62, 0.0, 1.0); diffuseColor.rgb = mix(mix(vec3(0.20, 0.22, 0.26), vec3(0.16, 0.47, 0.80), co), vec3(0.95, 0.10, 0.07), ho);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.75, 0.05, 0.03) * ho * ho * 0.5 + vec3(0.01, 0.05, 0.10) * co;');
+        .replace('#include <color_fragment>', 'float ho = clamp(vHeat, 0.0, 1.0), co = clamp(vCold * 0.8, 0.0, 1.0); diffuseColor.rgb = mix(mix(vec3(0.26, 0.29, 0.34), vec3(0.24, 0.62, 0.98), co), vec3(0.95, 0.10, 0.07), ho);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.75, 0.05, 0.03) * ho * ho * 0.5 + vec3(0.02, 0.09, 0.17) * co * co;');
     };
     const drop = new THREE.Mesh(new THREE.IcosahedronGeometry(1, ctx.lite ? 40 : 72), metal); drop.frustumCulled = false; scene.add(drop);
 
@@ -89,24 +89,24 @@ const hub = {
     const barM = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 });
     barM.onBeforeCompile = (q) => { q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.55;'); };
     const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
-    const bars = new THREE.InstancedMesh(box, barM, n), dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe8eef6 }), n);
-    bars.frustumCulled = dots.frustumCulled = false; ring.add(bars, dots);
+    const bars = new THREE.InstancedMesh(box, barM, n);
+    bars.frustumCulled = false; ring.add(bars);
     const hair = new THREE.Mesh(new THREE.TorusGeometry(RR, 0.008, 6, 220), new THREE.MeshBasicMaterial({ color: 0x2b3442 })); hair.rotation.x = TAU / 4; ring.add(hair);
     const SPAN = TAU * 0.965, th = (i) => (i - (n - 1)) / (n - 1) * SPAN, HB = 0.52;           // the newest evening at angle 0 = the front; the past runs round to the left
     const o = new THREE.Object3D(), c = new THREE.Color();
     const paintBar = (i, sel, grow) => { const s = HI[i][1] / 100, a = th(i), k = stateOf(HI[i][1], m.cut), hh = Math.max(0.03, Math.abs(s) * HB) * grow; o.position.set(Math.sin(a) * RR, 0, Math.cos(a) * RR); o.rotation.set(0, a, 0); o.scale.set(sel ? 0.11 : 0.055, s < 0 ? -hh : hh, sel ? 0.11 : 0.055); o.updateMatrix(); bars.setMatrixAt(i, o.matrix);
       const q = k === 'on' ? COL.w : k === 'off' ? COL.a : [0.34, 0.38, 0.45], b = sel ? 1.8 : 0.75; bars.setColorAt(i, c.setRGB(q[0] * b, q[1] * b, q[2] * b)); };
-    for (let i = 0; i < n; i++) { const a = th(i); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.position.set(Math.sin(a) * (RR + 0.09), HI[i][2] / 100 * HB, Math.cos(a) * (RR + 0.09)); o.updateMatrix(); dots.setMatrixAt(i, o.matrix); }
+    const own = new THREE.CatmullRomCurve3(HI.map((x, i) => new THREE.Vector3(Math.sin(th(i)) * (RR + 0.12), x[2] / 100 * HB, Math.cos(th(i)) * (RR + 0.12))));
+    ring.add(new THREE.Mesh(new THREE.TubeGeometry(own, n * 3, 0.011, 5, false), new THREE.MeshBasicMaterial({ color: 0x5d6878 })));
 
     let cur = n - 1, shown = -1, yawR = 0, yawTo = 0, grown = 0;
     const setDay = (i) => { cur = i; for (let k = 0; k < 12; k++) want[k] = (HI[i][3][k] || 0) / 100; yawTo = -th(i); };
     setDay(cur);
     const tags = m.markets.map((x, i) => { const e = ctx.tag('<b></b> <i></i>', HEX.n, ''); e.querySelector('b').textContent = x.s; return { el: e, i, p: new THREE.Vector3(), hide: true }; });
-    const now = { el: ctx.tag('<b></b>', '#EAF6FF', ''), p: new THREE.Vector3(0, -1.0, RR), hide: true }; tags.push(now);
     const label = () => { for (const g of tags) { if (g.i == null) continue; const v = HI[cur][3][g.i]; g.el.querySelector('i').textContent = v == null ? '' : f2(v); g.el.style.setProperty('--tag-c', HEX[cls(v)]); g.w = null; }
-      now.el.querySelector('b').textContent = H.md(HI[cur][0]) + ' · ' + WORD[stateOf(HI[cur][1], m.cut)]; now.w = null; };
+      put('big', WORD[stateOf(HI[cur][1], m.cut)]); put('bigK', (cur === n - 1 ? '' : H.md(HI[cur][0]) + ': ') + f2(HI[cur][1]) + ' on a scale of −3 to +3'); };
     label();
-    const tip = (i, out) => { const v = votes[i]; return out.copy(dirOf[i]).multiplyScalar(R0 + (v >= 0 ? v * 0.34 : -v * 1.06) + 0.12); };
+    const tip = (i, out) => { const v = votes[i]; return out.copy(dirOf[i]).multiplyScalar(R0 + (v >= 0 ? v * 0.5 : -v * 1.06) + 0.1); };
     const vp = new THREE.Vector3(), picks = () => m.markets.map((x, i) => { const v = HI[cur][3][i], last = cur === n - 1; return { i, at: () => tip(i, vp), kick: last ? 'Vote now' : 'Vote on ' + H.md(HI[cur][0]), title: x.n, color: HEX[cls(v)],
       rows: [['Leans', lean(v)]].concat(last ? [['5-day move', (x.chg > 0 ? '+' : x.chg < 0 ? '−' : '') + Math.abs(x.chg) + (x.unit === '%' ? '%' : ' basis points')], ['Tie to NQ', x.r == null ? null : Math.abs(x.r) + ' of 100, ' + (x.r > 0 ? 'with' : 'against')], ['Value from', H.md(x.to)]] : []),
       note: 'Vote = its 5-day move against its own normal, times its tie to NQ.' }; }).filter((x) => vp.copy(dirOf[x.i]).dot(camera.position) > 1);
@@ -123,7 +123,6 @@ const hub = {
         cam.copy(camera.position).normalize();
         const top = tags.filter((x) => x.i != null).sort((a, b) => Math.abs(want[b.i]) - Math.abs(want[a.i])); let shownN = 0;
         for (const x of top) { tip(x.i, x.p); const ok = (!dt || t > 1.8) && Math.abs(want[x.i]) >= 0.3 && dirOf[x.i].dot(cam) > 0.05 && shownN < 6; if (ok) shownN++; x.hide = !ok; }
-        now.p.y = HI[cur][1] < 0 ? HI[cur][1] / 100 * HB - 0.2 : -0.2; now.hide = dt && t < 1.8;
       },
       dispose() { env.dispose(); },
     };

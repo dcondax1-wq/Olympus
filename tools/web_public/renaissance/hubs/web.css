@@ -5,7 +5,7 @@ body.hub-web, body.hub-mood { --wm-w: #7FD4FF; --wm-a: #FF8A7A; --wm-n: #9AA4B2;
 .wm-key span::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 4px; background: var(--wm-n); }
 .wm-key .w::before { background: var(--wm-w); }
 .wm-key .a::before { background: var(--wm-a); }
-.wm-key .d::before { width: 6px; height: 6px; border-radius: 50%; vertical-align: 2px; background: var(--hub-ink); }
+.wm-key .d::before { background: #8A95A5; }
 .wm-h { margin: 24px 0 8px; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
 .wm-p { margin: 0; font: 400 14px/21px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
 .wm-src { margin: 16px 0 16px; font: 400 13px/19px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
@@ -25,4 +25,10 @@ body.hub-web, body.hub-mood { --wm-w: #7FD4FF; --wm-a: #FF8A7A; --wm-n: #9AA4B2;
 .wm-tab td small { display: block; font-size: 13px; color: var(--hub-dim); font-weight: 400; }
 .wm-tab :is(th, td):first-child { text-align: left; padding-left: 0; }
 .wm-tab tr.is-now td:first-child { box-shadow: inset 2px 0 0 var(--hub-acc); padding-left: 8px; }
-body.hub .hub-tag.wm-slack { opacity: .55; }
+body.hub .hub-stats:empty { display: none; }
+.wm-key .d::before { width: 16px; height: 2px; border-radius: 1px; vertical-align: 4px; }
+/* labels: words on the night, no boxes, no dots */
+body:is(.hub-web, .hub-mood) .hub-tag::before { display: none; }
+body:is(.hub-web, .hub-mood) .hub-tag span { background: none; border: 0; padding: 0 2px; box-shadow: none; text-transform: none; letter-spacing: 0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-shadow: 0 0 4px #000, 0 0 8px #000, 0 1px 2px #000; }
+body:is(.hub-web, .hub-mood) .hub-tag b { font-weight: 600; letter-spacing: 0; }
+body.hub .hub-tag.wm-slack b { color: #9AA4B2; }

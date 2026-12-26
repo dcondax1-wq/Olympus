@@ -52,7 +52,7 @@ const hub = {
     const want = new Float32Array(24), cur = new Float32Array(24), have = new Float32Array(24);
     const setWeek = (i) => { const f = F[i]; for (let k = 0; k < 12; k++) { want[k] = (f[1][k] || 0) / 100; want[12 + k] = (f[2][k] || 0) / 100; have[k] = f[1][k] == null ? 0 : 1; have[12 + k] = f[2][k] == null ? 0 : 1; } };
     const ang = (i) => TAU / 4 - (i + 0.5) / N * TAU, dir = [...Array(N)].map((_, i) => new THREE.Vector3(Math.cos(ang(i)), Math.sin(ang(i)), 0));
-    const anchor = dir.map((d, i) => d.clone().multiplyScalar(R).setZ(((i % 3) - 1) * 0.45)), core = new THREE.Vector3(0, 0, 0.9), pluck = new Float32Array(12), pluckT = new Float32Array(12).fill(-9);
+    const anchor = dir.map((d, i) => new THREE.Vector3(d.x * R * 0.95, d.y * R * 1.22, ((i % 3) - 1) * 0.45)), core = new THREE.Vector3(0, 0, 0.9), pluck = new Float32Array(12), pluckT = new Float32Array(12).fill(-9);
 
     /* all threads: one tube, instanced; a thread = its two ends + the vector of its belly */
     const NT = N + N * RINGS.length, SEG = ctx.lite ? 18 : 30, SIDES = 6, g = new THREE.InstancedBufferGeometry(), P = [], I = [];
@@ -120,9 +120,10 @@ const hub = {
     };
 
     let week = F.length - 1;
-    const tags = w.markets.map((m, i) => { const l = dir[i].x < 0, e = ctx.tag('<b></b> <i></i>', HEX.n, l ? 'r' : ''); e.querySelector('b').textContent = m.s; return { el: e, i, p: anchor[i].clone().addScaledVector(dir[i], 0.42), hide: true }; });
+    const tags = w.markets.map((m, i) => { const l = dir[i].x < 0, side = Math.abs(dir[i].x) > 0.6, e = ctx.tag('<b></b> <i></i>', HEX.n, l !== side ? 'r' : ''); e.querySelector('b').textContent = m.s; return { el: e, i, p: anchor[i].clone().add(new THREE.Vector3(side ? dir[i].x * 0.35 : -dir[i].x * 0.9, side ? 0.62 : Math.sign(dir[i].y) * 0.62, 0)), hide: true }; });
     const core0 = { el: ctx.tag('<b>NQ</b>', '#EAF6FF', ''), p: new THREE.Vector3(), hide: true }; tags.push(core0);
-    const label = () => { for (const g of tags) { if (g.i == null) continue; const r = F[week][1][g.i]; g.el.querySelector('i').textContent = r == null ? '' : String(Math.abs(r)); g.el.style.setProperty('--tag-c', HEX[kind(r, slack)]); g.el.classList.toggle('wm-slack', kind(r, slack) === 'n'); g.w = null; } };
+    const label = () => { for (const g of tags) { if (g.i == null) continue; const r = F[week][1][g.i]; g.el.querySelector('i').textContent = r == null ? '' : String(Math.abs(r)); g.el.style.setProperty('--tag-c', HEX[kind(r, slack)]); g.el.classList.toggle('wm-slack', kind(r, slack) === 'n'); g.w = null; }
+      const last = week === F.length - 1; put('big', w.pull[week] == null ? '—' : String(w.pull[week])); put('bigK', (last ? '' : H.md(F[week][0]).split(' ')[0] + ' ' + F[week][0].slice(0, 4) + ': ') + 'average tie, 0 to 100'); };
     const picks = w.markets.map((m, i) => ({ i, p: anchor[i], kick: 'Tied to NQ', title: m.n, color: HEX[kind(m.r, slack)],
       rows: [['Now', say(m.r, slack)], ['3 months ago', m.was == null ? null : say(m.was, slack)], ['Since ' + m.since.slice(0, 4), range(m)], ['A normal rise', kind(m.r, slack) === 'n' ? 'no clear NQ move' : 'NQ ' + (m.nq_pts > 0 ? '+' : '−') + H.int(Math.abs(m.nq_pts)) + ' points'], ['Still tied 3 months later', m.hold == null ? null : m.hold + '% of ' + H.int(m.hold_n) + ' days']],
       note: 'A normal rise is ' + m.typ + (m.unit === '%' ? '%' : ' basis points') + ' in a day. Tied means moved together, not caused.' }));
@@ -130,11 +131,11 @@ const hub = {
     setWeek(week); for (let k = 0; k < 24; k++) cur[k] = 0;
     label();
     let now = 0, live = 0;
-    const sc = ctx.scrub({ walk: true, label: 'Walk ' + Math.round(F.length / 52) + ' years', n: F.length, value: week, fmt: (i) => H.md(F[i][0]).split(' ')[0] + ' ' + F[i][0].slice(0, 4) + ' · ' + (w.pull[i] == null ? '' : w.pull[i]),
+    const sc = ctx.scrub({ walk: true, label: 'Walk ' + Math.round(F.length / 52) + ' years', n: F.length, value: week, fmt: (i) => H.md(F[i][0]).split(' ')[0] + ' ' + F[i][0].slice(0, 4),
       on: (i) => { week = i; setWeek(i); label(); live = 1; if (ctx.still) { cur.set(want); layout(now); } ctx.redraw(); } });
     void sc;
     return {
-      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 7.4, h: 6.5 }, passes: [new Grade({ exposure: 1.15, vignette: 0.25 })],
+      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 5.9, h: 8.9 }, passes: [new Grade({ exposure: 1.15, vignette: 0.25 })],
       onPick: (it) => { if (it) { pluck[it.i] = 0.10 + 0.16 * (1 - Math.abs(cur[it.i])); pluckT[it.i] = now; live = 1; } },
       update(t, dt) {
         now = t; U.uT.value = t; U.uIn.value = dt ? H.ease(t / 1.8) : 1;
