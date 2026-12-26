@@ -171,3 +171,18 @@ let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth 
 { const t = new URLSearchParams(location.search).get('trade'); if (LOOK[t]) S.cur = 'sample-' + t; }
 trades(); load().then(() => { window.__ready = true; });
 window.__social = { files: makeFiles, zip: C.zip, posts: () => posts, clip };
+
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+const TRADE_OF = [[/barber/i, 'barber'], [/hair|salon/i, 'salon'], [/cafe|coffee/i, 'cafe'], [/restaurant|diner|pizza/i, 'restaurant'], [/baker|cake/i, 'bakery'], [/plumb/i, 'plumber'], [/roof/i, 'roofer'], [/landscap|lawn|garden|tree/i, 'landscaper'],
+  [/auto|\bcar\b|mechanic|detail/i, 'auto'], [/gym|fitness|yoga/i, 'gym'], [/dent/i, 'dentist'], [/\bspa\b|medspa|aesthet|skin/i, 'medspa'], [/groom|pet|dog/i, 'groomer'], [/\blaw|attorney/i, 'law']];
+offer('social', (j) => {
+  let c = S.clients.find((x) => !x.sample && x.name === j.name);
+  if (!c) {
+    const k = TRADE_OF.find((x) => x[0].test(String(j.trade || '')));
+    if (!k) { toast('No posts written for this trade yet. Pick the closest one below.'); return; }   // never another trade's posts under their name
+    c = { id: 'c' + Date.now().toString(36), trade: k[1], name: String(j.name).slice(0, 60), city: [j.town, j.state].filter(Boolean).join(', '), phone: String(j.phone || ''), site: String(j.domain || ''), set: 0, answers: {}, months: {} };
+    S.clients.push(c);
+  }
+  S.cur = c.id; save(); trades(); load();
+});
