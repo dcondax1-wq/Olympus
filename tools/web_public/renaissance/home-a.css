@@ -82,3 +82,12 @@ html[data-hs="home"] .hs-tile:active::after { box-shadow: inset 0 0 0 1.5px rgba
 /* the last note: even lines, its link on a line of its own */
 html[data-hs="home"] .ha-foot { line-height: 1.5; }
 html[data-hs="home"] .ha-foot a { display: flex; width: max-content; }
+/* fold arrows end exactly on the hairline (the turned square is 2 px wider than its box) */
+html[data-hs="home"] .hs-fold > summary::after { margin-right: 2px; }
+/* depth that you cause: as you scroll, the mountain leaves slower than the words in front of it. Runs off the main thread, still when you are */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-hs="home"] .hs-view > * { animation: ha-depth linear both; animation-timeline: scroll(root); animation-range: 0 560px; }
+    @keyframes ha-depth { to { translate: 0 72px; } }
+  }
+}
