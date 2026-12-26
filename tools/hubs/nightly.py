@@ -46,6 +46,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -77,6 +78,9 @@ SCORES_KEEP = 120
 LIMITS = {"stocks": 4200, "pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600, "f7": 600}                          # seconds per child
 
 
+KEPT = re.compile(r"last good|kept old", re.I)                                # what the builders print when a source did not answer
+
+
 def _now_et(now=None) -> dt.datetime:
     return dt.datetime.fromtimestamp(now if now is not None else time.time(), ET)
 
@@ -88,7 +92,8 @@ def run_child(args: list, timeout: int, cwd: str = ROOT) -> dict:
         r = subprocess.run([sys.executable, "-X", "utf8", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout,
                            env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         out = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
-        return {"ok": r.returncode == 0, "rc": r.returncode, "s": round(time.monotonic() - t0, 1), "tail": out[-1][:160] if out else ""}
+        return {"ok": r.returncode == 0, "rc": r.returncode, "s": round(time.monotonic() - t0, 1), "tail": out[-1][:160] if out else "",
+                "kept_old": True if KEPT.search("\n".join(out)) else None}      # ok, but a source was down: its last good numbers stay
     except subprocess.TimeoutExpired:
         return {"ok": False, "rc": None, "s": timeout, "tail": f"stopped after {timeout} s"}
     except Exception as e:  # noqa: BLE001
@@ -299,7 +304,7 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
             r = build_hub(hid, hubs_dir, lambda h, script=script: child([os.path.join("tools", "hubs", script),
                                                                          *out_args(script, os.path.join(hubs_dir, f"{h}.json"))], LIMITS["hub"]))
             dh[hid] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
-            say(f"data hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
+            say(f"data hub {hid}: {('ok, a source was down: last good numbers kept' if r.get('kept_old') else 'ok') if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
         st["steps"]["datahubs"] = dh
     if (not only or "stocks" in only) and os.path.exists(os.path.join(ROOT, "tools", "stocks", "nightly.py")):
         r = child([os.path.join("tools", "stocks", "nightly.py")], LIMITS["stocks"])   # night-1221-stocklab: stock picks + their proof

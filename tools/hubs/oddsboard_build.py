@@ -42,7 +42,11 @@ UA = "olympus-scout/1.0 (personal research reader, low volume)"
 K = "https://api.elections.kalshi.com/trade-api/v2"
 GAP, WIDE, DAYS = 0.6, 0.08, 90
 SERIES = {"fed": "KXFEDDECISION", "cpi": "KXCPIYOY", "u3": "KXU3", "jobs": "KXPAYROLLS"}
-_last = [0.0]
+_last, _dead = [0.0], [0]
+
+
+class Down(Exception):
+    """nothing at all comes back: stop at once, the last good board stays (waiting it out took over 4 minutes a night)"""
 
 
 def http(url: str, tries: int = 9):
@@ -53,13 +57,19 @@ def http(url: str, tries: int = 9):
         h = {"User-Agent": UA, "Accept": "application/json"}
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=25) as r:
-                return json.loads(r.read())
+                d = json.loads(r.read())
+            _dead[0] = 0
+            return d
         except urllib.error.HTTPError as e:
             if e.code in (400, 401, 403, 404):
+                _dead[0] = 0
                 return None
         except (OSError, ValueError):
             pass
         time.sleep(1.2 * (i + 1))
+    _dead[0] += 1
+    if _dead[0] >= 2:                                       # two questions in a row, nine tries each
+        raise Down(url.split("?")[0])
     return None
 
 
@@ -475,6 +485,14 @@ def headline(ask: list) -> str:
 
 
 def main(argv=None) -> int:
+    try:
+        return run(argv)
+    except Down as e:
+        print("Kalshi did not answer, the last good board stays:", e)
+        return 0 if os.path.isfile(OUT) else 1
+
+
+def run(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true")
     a = ap.parse_args(argv)

@@ -313,6 +313,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
     today = now.date()
     old = old or {}
     old_rel = {c.get("tick"): c.get("releases") or [] for c in old.get("cos", []) if isinstance(c, dict)}
+    old_hist = {c.get("tick"): c.get("hist") or [] for c in old.get("cos", []) if isinstance(c, dict)}
     old_q = {c.get("tick"): c.get("quarters") or [] for c in old.get("cos", []) if isinstance(c, dict)}
     qs: dict = {}
     bars = bars if bars is not None else read_1h()
@@ -357,6 +358,12 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
             continue
         c = company(t, rel[t], bars, ix, today, qs.get(t))
         c["quarters"] = qs.get(t, [])[-12:]
+        if offline or "eps kept old" in sources.get(t, ""):               # 12-26: the file holds 12 quarters, so the year-ago side of older
+            had = {h["d"]: h["eps"] for h in old_hist.get(t, []) if h.get("eps")}                      # reports is only in the old rows
+            for h in c["hist"]:
+                was = had.get(h["d"])
+                if was and "eps_prev" not in (h.get("eps") or {}):
+                    h["eps"] = was
         if t in wt["w"]:
             c["weight"] = wt["w"][t]
         cos.append(c)

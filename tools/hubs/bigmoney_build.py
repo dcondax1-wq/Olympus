@@ -243,13 +243,18 @@ def main(argv=None) -> int:
         if len(es[0]) < WIN + 10:
             raise ValueError("only %d weeks" % len(es[0]))
     except Exception as e:  # noqa: BLE001
-        print("the S&P 500 report failed (the second check is left out tonight):", e); es = None
+        print("the S&P 500 report failed, its last good check stays:", e); es = None
     out = build(rows, read_px("NQ"), es, now)
+    if es is None:
+        was = {g["k"]: (g.get("after") or {}).get("es") for g in old.get("groups", [])}
+        for g in out["groups"]:
+            if was.get(g["k"]):
+                g["after"]["es"] = was[g["k"]]
     try:
         since = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=7 * (WIN + 12))).isoformat()
         out["markets"] = other_markets(json.loads(fetch(markets_url(since))), rows[-1][0])
     except Exception as e:  # noqa: BLE001
-        print("the other markets failed (left out tonight):", e); out["markets"] = []
+        print("the other markets failed, the last good ones stay:", e); out["markets"] = old.get("markets", [])
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
