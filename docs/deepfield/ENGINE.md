@@ -19,6 +19,17 @@ Paper research only. Nothing here can place an order. Run it: `python -m deepfie
 
 The luck worlds are the second, stronger check: the same adaptive search, same budgets, but each session's direction is flipped by a coin. If luck finds rules as good as the real ones, the real ones are not evidence. They keep the size and timing of moves and lose NQ's upward drift, so a long-only rule can beat them on drift alone.
 
+Result of the first 20 worlds (Dec 25 2026, against 4,248 real strategies):
+
+| Measure | Real | Typical luck | Best luck | Worlds as good or better |
+|---|---|---|---|---|
+| Best t value 2021-24 | 3.56 | 3.68 | 4.35 | 16 of 20 |
+| Best rule over both stretches (sum of t) | 5.8 | 5.26 | 7.24 | 4 of 20 |
+| Family lines good in both | 35 | 26 | 39 | 1 of 20 |
+| Rules good in both | 345 | 124 | 299 | 0 of 20 |
+
+No single rule beats luck. The number of good rules is above every world, a hint of a small broad tilt, but most of those rules are variants of the same few lines. The engine was changed between the real runs (budgets, lines), so the worlds copy the search closely, not exactly.
+
 ## No look-ahead
 Every column has the time it is known. A condition later than the start of what it predicts is refused (`dna.check`, `ideas.relation`). Numbers that need the 09:30 print are first used at 09:35. `tests/test_a_engine.py` scrambles all bars after each signal and checks that the signal does not move.
 
