@@ -70,8 +70,8 @@ def static():
     for d in DEMOS + ["."]:
         p = DEMOS_DIR / d / ("scene.js" if d != "." else "stage.js")
         for m in re.findall(r"""^\s*import\s[^'"]*['"]([^'"]+)['"]""", read(p), re.M):
-            imports.setdefault(m, []).append(d)
-    allowed = {"../../../jarvis/three.module.min.js", "../stage.js", "../../../olympus/three-addons/RoomEnvironment.js"}
+            imports.setdefault(os.path.relpath((p.parent / m).resolve(), DEMOS_DIR.resolve()).replace(os.sep, "/") if m.startswith(".") else m, []).append(d)   # the file it really opens
+    allowed = {"../../jarvis/three.module.min.js", "stage.js", "../../olympus/three-addons/RoomEnvironment.js"}      # as seen from agency/demos/
     check("a. the scenes import only local files: three r160 (jarvis/), the shared stage, RoomEnvironment (olympus/three-addons)",
           set(imports) <= allowed and (WEB / "jarvis" / "three.module.min.js").exists() and 'const t="160"' in read(WEB / "jarvis" / "three.module.min.js")[:4000], imports)
     lazy = read(WEB / "olympus" / "lazy3d.js")

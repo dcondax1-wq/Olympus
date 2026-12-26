@@ -2,6 +2,12 @@
 
 > **Check the date.** Written for the first eval in October; the short card is `docs/WORKFLOWS.md`. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
 
+**This week (trading is off, only the 7-day keep-alive runs), Mon Dec 28, before 3:15 PM ET:**
+
+1. PC on, NinjaTrader logged in, all 5 accounts listed in its Accounts tab.
+2. Double-click `START_BOT.bat` and type your phrase (not `BOTS_BACK.bat`: it brings the bot back unarmed, so no keep-alive).
+3. Leave the PC on until Thu Dec 31, 4 PM ET. The keep-alives run 3:33-3:48 PM ET by themselves, Monday and again Thursday.
+
 One page for every day. The long first-time steps are in `docs/GO_LIVE_TONIGHT.md`. Something red?
 `docs/TROUBLESHOOTING.md`.
 

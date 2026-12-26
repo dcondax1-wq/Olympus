@@ -38,6 +38,7 @@ CLICK = {
     # a bot HE stopped (or a long-off PC) does not come back armed: Stop clears data/autostart.json and BOTS_BACK never arms a
     # real account (docs/BOTS_BACK.md). Not armed = no keep-alive. START_BOT never lifts a pause (data/entry_pause.json stays).
     "start": "In the bot folder double-click START_BOT.bat: it opens NinjaTrader (log in), then you type your live phrase. "
+             "Check NinjaTrader lists all your accounts. Before 3:15 PM ET: the keep-alives run 3:33-3:48 PM by themselves. "
              "A pause stays on: only the keep-alive trades. (BOTS_BACK.bat does not re-arm a bot you stopped.)",
     "connect": "In NinjaTrader: Connections -> click every connection that is not connected.",
     "reload": "Right-click the MNQ 5-minute chart -> Reload NinjaScript (or remove and re-add LE_BarFeed on it).",

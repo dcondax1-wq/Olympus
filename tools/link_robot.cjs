@@ -1,5 +1,5 @@
-// The browser half of tools/button_robot.py (wave 12-26): reads page paths on stdin, writes one JSON line per page. Never leaves 127.0.0.1.
-//   node tools/button_robot.cjs press|offline http://127.0.0.1:PORT [--jobs=2] [--max=70] [--secs=60] [--wide] [--light] [--shots=folder]
+// The browser half of tools/link_robot.py (wave 12-26): reads page paths on stdin, writes one JSON line per page. Never leaves 127.0.0.1.
+//   node tools/link_robot.cjs press|offline http://127.0.0.1:PORT [--jobs=2] [--max=70] [--secs=60] [--wide] [--light] [--shots=folder]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const [mode, origin, ...rest] = process.argv.slice(2);
