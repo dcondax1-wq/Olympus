@@ -2,6 +2,7 @@
     python live.py start | snap N SECONDS | tape"""
 import json, os, random, sys, threading, time
 sys.path.insert(0, "/home/user/kshare"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "k-cap"))        # the tracked copy, when the lab's shared folder is not here
 import kx  # noqa: E402
 from fetch import KEEP, OUT, series, ts  # noqa: E402
 LIVE = OUT + "/live"; os.makedirs(LIVE, exist_ok=True)

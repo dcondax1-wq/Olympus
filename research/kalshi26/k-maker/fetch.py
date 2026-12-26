@@ -2,6 +2,7 @@
     python research/kalshi26/k-maker/fetch.py pages|results|orders"""
 import datetime as dt, hashlib, json, os, random, sys, urllib.parse
 sys.path.insert(0, "/home/user/kshare")
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "k-cap"))        # the tracked copy, when the lab's shared folder is not here
 import kx  # noqa: E402
 OUT = os.path.expanduser("~/.cache/kmaker"); os.makedirs(OUT, exist_ok=True)
 D0, DAYS = dt.datetime(2026, 11, 15, 5, tzinfo=dt.timezone.utc), 41      # New York days Nov 15 .. Dec 25
