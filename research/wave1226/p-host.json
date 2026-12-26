@@ -87,6 +87,11 @@
    "t": "The planner asks the phone to keep his saved plan when space runs low, and marks 'Back up' when the last file is over two weeks old",
    "k": "new",
    "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "A part's own page is told when the plan changed around it (an undo, another tab), never while he types; OlyPlx.ask gives parts the host's own restore question",
+   "k": "fix",
+   "p": "renaissance/plx/host.js"
   }
  ],
  "wire": [
