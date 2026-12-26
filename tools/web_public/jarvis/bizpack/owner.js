@@ -133,7 +133,7 @@ export function say(c, text) {
     if (met) {
       const k = c.open.key; c.open = null; d += 9; out = EASY[k] || 'Okay.';
       if (h.promise) { d -= 4; tip = 'Never promise results.'; return finish('Nobody can promise that. But go on.'); }
-      if (h.open) { const f = factFor(c, h.n); if (f && !/^(busy|send_info|have_site|burned|guarantee|closing)$/.test(k)) { c.told[f] = 1; out += ' ' + w.facts[f]; } }
+      if (h.open) { const f = factFor(c, h.n); if (f && (k === 'busy' ? !h.time && FACT.some((x) => x[1].test(h.n)) : !/^(send_info|have_site|burned|guarantee|closing)$/.test(k))) { c.told[f] = 1; out += ' ' + w.facts[f]; tip = 'Use that answer in your next line.'; return finish(out); } }
       if (k === 'busy' && (h.close && h.time || h.question && h.time || / (when|what time) .*(call|reach|try|back|better) /.test(h.n))) return fin('later', h.time ? 'Sure, call me then. Bye.' : 'Tomorrow morning is better. Bye.');
       if (k === 'send_info' && h.close && h.time) { c.yes = 'booked'; return finish('Okay. The office email is on the listing. Call then.'); }
       tip = c.seen.asked < 2 ? 'Good. Now ask how people find them.' : 'Good. Now ask for the next step.'; return finish(out);
