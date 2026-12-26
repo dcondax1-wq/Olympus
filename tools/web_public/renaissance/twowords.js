@@ -250,7 +250,7 @@ export function draw(m) {
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
   const hide = (id, on) => { const d = $(id); if (d) d.parentNode.hidden = on; }, done = !!(M || draw.giveUp);     // nothing to say = no row of dashes
   hide('twToday', (f.today === '—' && done) || practice); hide('twYday', f.yday === '—' && done); hide('twBots', practice || !!(M && M.pc && M.pc.planned));      // off = the bot light's line says it, once
-  if (REVIEW || lite || draw.giveUp) paintAlive(clocks, now, bot, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD3[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)} ET.` : '');
+  if (REVIEW || lite || draw.giveUp) paintAlive(clocks, now, bot, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD3[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)} ET.` : '', M && M.k7);
   const ag = $('twAge'); if (ag) ag.hidden = !!(M && M.pc && M.pc.planned);      // his day off: the bot light already says when the PC was heard
   text(ag, M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
   paintOthers(lanes, $('twOthers')); text($('trAsOf'), asOfWords(lanes)); if (ag && lanes.some((l) => l.asOf)) ag.hidden = true;     // the numbers carry their own date

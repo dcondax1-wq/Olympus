@@ -2,7 +2,7 @@
  *   clocksOf(lite, review, now) -> [{ key, name, last, hard, left, sessions }] : MFFU's 7-day clocks, soonest first. The post's own rows (lite.k7,
  *       engine/clock7.py) and the week file (nq/week_review.json weeks[].clock); the newer last fill wins. A stopped bot's post is its paper
  *       twin's (PRACTICE), so the week file speaks first then.
- *   aliveOf(clocks, now)        -> { head, sub, big, unit, lvl, note } : the countdown's words. States facts and dates only: it never tells him to do anything.
+ *   aliveOf(clocks, now, bot, k7) -> { head, sub, big, unit, lvl, note } : the countdown's words. States facts and dates only: it never tells him to do anything.
  *   lanesOf(m, board, now)      -> [{ key, name, room, toGo, goal, at (0..1 between floor and goal), profit, asOf }] : live numbers, else the PC's last report, dated
  * Pure parts run in node (tests/test_ren_trading.py). Text only. */
 import { etParts, usd0 } from './home8.js?v=8';
@@ -39,7 +39,13 @@ export function clocksOf(lite, review, nowS) {
 const HALF = ['2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-11-26', '2028-01-17'];
 export const botOnBy = (d) => (trades(d) && !HALF.includes(d) ? 'Needs the bot on before 3:15 PM ET.' : 'Needs the bot on.');
 const list = (a) => (a.length < 2 ? a.join('') : a.length > 3 ? `${a.length} accounts` : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
-export function aliveOf(clocks, nowS, bot) {
+export function aliveOf(clocks, nowS, bot, k7) {
+  /* 12-26: a last day to trade today or tomorrow = Home's own line (ren-live.js k7Card, the PC off too), and so is the next one once the report's days are past */
+  const K = obj(k7), C = obj(K.card);
+  if (C.t && isDay(C.day) && (C.now || (clocks.length && clocks[0].left < 0))) {
+    const g = gap(etParts(nowS).ymd, C.day), d = arr(K.days).find((x) => x.date === C.day), who = d && d.names.length <= 3 ? d.names.map((n) => String(n).replace(/^Zlarior/, bot || 'Zlarior')).join(', ') + '.\n' : '';
+    return { head: C.t, sub: who + C.s, big: g <= 0 ? 'Today' : String(g), unit: g <= 0 ? '' : g === 1 ? 'day' : 'days', lvl: g <= 1 ? 'warn' : 'ok', note: '' };
+  }
   if (!clocks.length) return { head: 'No 7-day clock in the report yet', sub: 'The calendar fills in with the next report.', big: '', unit: '', lvl: 'none', note: '' };
   const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot)));
   if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: '' };
@@ -64,8 +70,8 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; };
 const say = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 /** the calendar: one row per account, a bar of light from its last trade to its last day; today is the bright column, shut days are dim */
-export function paintAlive(clocks, nowS, bot, src) {
-  const A = aliveOf(clocks, nowS, bot), go = $('trNext'); if (!go) return;
+export function paintAlive(clocks, nowS, bot, src, k7) {
+  const A = aliveOf(clocks, nowS, bot, k7), go = $('trNext'); if (!go) return;
   go.dataset.lvl = A.lvl; if (clocks.length && clocks[0].left <= 3) delete go.dataset.tone; else go.dataset.tone = 'calm';      /* close = the filled accent, as on every home */
   say($('trHead'), A.head); say($('trSub'), String(A.sub || '').replace('. Needs the bot', '.\nNeeds the bot')); say($('trBig'), A.big); say($('trUnit'), A.unit); say($('trNote'), A.note); $('trNote').hidden = !A.note;
   say($('trSrc'), src || ''); const cal = $('trCal'), today = etParts(nowS).ymd, ok = clocks.filter((c) => c.left >= 0), sig = JSON.stringify([clocks, today, bot]); if (cal.dataset.sig === sig) return; cal.dataset.sig = sig; cal.textContent = '';
