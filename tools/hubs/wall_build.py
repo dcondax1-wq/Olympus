@@ -467,7 +467,7 @@ def sync(today):
             continue
         shelf, name, line, _c, _cl, words = MAP.get(i) or ("", i.replace("-", " ").capitalize(), "A new hub", "", "", "")
         n += 1
-        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "", "metrics": [], "areas": ["data"],
+        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "what you tick and type on this phone" if i in PRIVATE else "", "metrics": [], "areas": ["data"],
                "links": [x for x in LINKS.get(shelf, []) if x != i], "perm": "phone" if i in PRIVATE else "public", "words": words.split() + ["3d", "hub"], "href": f"renaissance/hubs/{i}.html"}
         if poster(i):
             row["img"] = "renaissance/" + poster(i)
