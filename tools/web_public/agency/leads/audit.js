@@ -32,6 +32,7 @@ function render() {
     if (c.phone) acts.append(btn('btn', 'Open the call page', () => {
       localStorage.setItem('agency.calls.handoff.v1', JSON.stringify({ leads: [{ id: r.id, name: r.name, phone: c.phone, city: r.town, state: 'MD', trade: C.tradeKey(r.trade), category: c.category || '', address: c.address || '', notes: r.facts[0].t + ' (' + C.dayWords(r.facts[0].d) + ')' }] }));
       location.href = '../call.html?handoff=1&tab=script&lead=' + encodeURIComponent(r.id); }));
+    acts.append(link('btn', 'Draft their ads', '../ads/index.html?' + new URLSearchParams({ name: r.name, trade: C.tradeWord(r.trade), town: r.town, state: 'MD', phone: c.phone || '', site: r.url || '' })));
     if (c.email) acts.append(link('btn', 'Write the email', 'mailto:' + c.email + '?subject=' + encodeURIComponent(r.url ? 'Your website ' + r.url : 'A website for ' + r.name) + '&body=' + encodeURIComponent(C.emailText(r))));
   }
   mv.append(acts); L.append(mv);

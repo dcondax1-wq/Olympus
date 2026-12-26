@@ -96,7 +96,7 @@ function bottle(g, T, c) {
 function plate(g, T, c) {
   flat(g, circ(.05, .07, .98), 'rgba(0,0,0,.14)'); solid(g, circ(0, 0, .96), c.w, .1); g.strokeStyle = 'rgba(0,0,0,.09)'; g.lineWidth = .02; g.stroke(circ(0, 0, .7));
   const sauce = mix(c.p, '#B3301C', .4); flat(g, path('M-.5 -.1 C-.56 -.46 -.2 -.62 .08 -.52 C.42 -.6 .62 -.26 .5 .04 C.62 .36 .3 .58 .02 .5 C-.3 .62 -.62 .3 -.5 -.1 Z'), sauce);
-  at(g, 0, 0, T * TAU * .5 * 0 + .06 * sin(T), 1, () => { for (let i = 0; i < 15; i++) { const r = .44 - i * .027; g.beginPath(); g.ellipse(0, 0, r, r * (.86 + .1 * Math.sin(i)), i * .7, i * .4, i * .4 + TAU * .86); g.strokeStyle = i % 2 ? '#F1D9A8' : '#E8C78B'; g.lineWidth = .05; g.lineCap = 'round'; g.stroke(); } });
+  at(g, 0, 0, T * TAU * .5 * 0 + .06 * sin(T), 1, () => { for (let i = 0; i < 15; i++) { const r = .44 - i * .027; g.beginPath(); g.ellipse(0, 0, r, r * (.86 + .1 * Math.sin(i)), i * .7, i * .4, i * .4 + TAU * .86); g.strokeStyle = i % 2 ? '#f1caa8' : '#e8b68b'; g.lineWidth = .05; g.lineCap = 'round'; g.stroke(); } });
   for (const [x, y, r] of [[-.2, -.18, .13], [.22, .1, .15], [-.08, .26, .11]]) solid(g, circ(x, y, r), mix(sauce, '#5a1a10', .35), .22);
   at(g, .12, -.2, .5 + .08 * sin(T), 1, () => { solid(g, path('M0 0 Q.2 -.26 .42 -.06 Q.24 .12 0 0 Z'), '#3E8E4E', .2); solid(g, path('M0 0 Q-.02 -.3 -.24 -.34 Q-.26 -.08 0 0 Z'), '#2F7A40', .16); });
 }

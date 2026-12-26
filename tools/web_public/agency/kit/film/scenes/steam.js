@@ -11,7 +11,7 @@ export default { id: 'steam', name: 'Rising steam', loop: 8, tint: [1, -1], stil
 float cyl(vec3 p, float r, float h, float k){ vec2 d = vec2(length(p.xz) - r, abs(p.y) - h) + k; return min(max(d.x, d.y), 0.) + length(max(d, 0.)) - k; }
 vec2 M(vec3 p){ float b = uV.x, hh = mix(.44, .32, b), top = sat(p.y / (2.*hh)), rr = mix(mix(.42, .6, pow(top, .6)), mix(.36, .86, pow(top, .55)), b);
   vec3 q = p - vec3(0., hh, 0.); float o = cyl(q, rr, hh, .035) * .8, inn = cyl(q - vec3(0., .09, 0.), rr - .045, hh, .03) * .8, d = max(o, -inn);
-  if (b < .5) { vec3 k = p - vec3(.61, .47, 0.); k.y *= .86; float t = length(vec2(length(k.xy) - .215, k.z * .8)) - .05; d = min(d, max(t, -(length(p.xz) - .5))); }
+  if (b < .5) { vec3 k = p - vec3(.61, vec2(.47, 0.)); k.y *= .86; float t = length(vec2(length(k.xy) - .215, k.z * .8)) - .05; d = min(d, max(t, -(length(p.xz) - .5))); }
   vec2 m = vec2(d, 1.); float s = max(cyl(p - vec3(0., -.015, 0.), .98 + b*.2, .022, .02), -9.) ; if (s < m.x) m = vec2(s, 1.2);
   float lq = max(length(p.xz) - rr + .03, abs(p.y - (2.*hh - .15)) - .01); if (lq < m.x) m = vec2(lq, 2.); if (p.y + .05 < m.x) m = vec2(p.y + .05, 3.); return m; }
 vec3 nn(vec3 p){ vec2 e = vec2(.002, -.002); return normalize(e.xyy*M(p+e.xyy).x + e.yyx*M(p+e.yyx).x + e.yxy*M(p+e.yxy).x + e.xxx*M(p+e.xxx).x); }

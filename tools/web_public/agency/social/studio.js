@@ -174,7 +174,7 @@ window.__social = { files: makeFiles, zip: C.zip, posts: () => posts, clip };
 
 /* one client, every tool (../oneclient.js, agency captain 12-26) */
 import { offer } from '../oneclient.js?v=1';
-const TRADE_OF = [[/barber/i, 'barber'], [/hair|salon/i, 'salon'], [/cafe|coffee/i, 'cafe'], [/restaurant|diner|pizza/i, 'restaurant'], [/baker|cake/i, 'bakery'], [/plumb/i, 'plumber'], [/roof/i, 'roofer'], [/landscap|lawn|garden|tree/i, 'landscaper'],
+const TRADE_OF = [[/barber/i, 'barber'], [/hair|salon/i, 'salon'], [/cafe|coffee/i, 'cafe'], [/restaurant|diner|pizza/i, 'restaurant'], [/baker|cake/i, 'bakery'], [/plumb|hvac|heat|cool|air cond/i, 'plumber'], [/roof/i, 'roofer'], [/landscap|lawn|garden|tree/i, 'landscaper'],
   [/auto|\bcar\b|mechanic|detail/i, 'auto'], [/gym|fitness|yoga/i, 'gym'], [/dent/i, 'dentist'], [/\bspa\b|medspa|aesthet|skin/i, 'medspa'], [/groom|pet|dog/i, 'groomer'], [/\blaw|attorney/i, 'law']];
 offer('social', (j) => {
   let c = S.clients.find((x) => !x.sample && x.name === j.name);
