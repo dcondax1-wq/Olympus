@@ -151,7 +151,7 @@ export function audit(html, x) {
   const near = b.areas.filter((a) => has(body, a)); add('areas', 'local', 3, b.areas.length ? (near.length >= Math.min(3, b.areas.length) ? 1 : near.length ? .5 : 0) : null, 'Towns served', near.length ? 'Named: ' + near.join(', ') : 'No nearby towns named', 'Name the towns where you really work.');
   const LOCAL = new Set([...Object.values(TRADES).map((z) => z.schema), 'LocalBusiness', 'ProfessionalService', 'FoodEstablishment', 'Store', 'HealthClub', 'SportsActivityLocation', 'HomeAndConstructionBusiness', 'NailSalon', 'DaySpa', 'Attorney', 'MedicalClinic', 'BeautySalon', 'AutomotiveBusiness']);
   const node = p.ld.find((n) => typesOf(n).some((z) => LOCAL.has(z))), miss = node ? [['name', 'name'], ['telephone', 'phone'], ['address', 'address'], ['url', 'web address']].filter(([k]) => !node[k]).map((k) => k[1]).concat(node.openingHours || node.openingHoursSpecification ? [] : ['hours']) : [];
-  add('schema', 'local', 7, node ? (miss.length ? .5 : 1) : 0, 'Business facts Google can read', node ? (miss.length ? 'Found, but missing: ' + miss.join(', ') : 'Complete: ' + typesOf(node).join(', ')) : p.broken.length ? 'There, but broken: Google cannot read it' : 'None (schema.org data)', 'Paste the ready block from the Pages tab.', 1);
+  add('schema', 'local', 7, node ? (miss.length ? .5 : 1) : 0, 'Business facts Google can read', node ? (miss.length ? 'Found, but missing: ' + miss.join(', ') : 'Complete: ' + typesOf(node).join(', ')) : p.broken.length ? 'There, but broken: Google cannot read it' : 'None found, so Google has to guess', 'Paste the ready block from the Pages tab.', 1);
   const stars = p.ld.some((n) => typesOf(n).some((z) => LOCAL.has(z)) && (n.aggregateRating || n.review));
   add('stars', 'local', 3, stars ? 0 : null, 'No star rating about themselves in the code', stars ? 'The code gives the business its own star rating' : '', 'Remove it: Google does not show star ratings a business gives itself.', 1);
   /* phone */
@@ -302,4 +302,22 @@ export function profileText(x) {
   return { name: b.name, cat: b.T.gbp, cats: b.T.more.join('\n'), nap: [b.name, [b.address, b.town, [b.state, b.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '), b.phone].filter(Boolean).join('\n'), area: first.map((a) => a + (b.state ? ', ' + b.state : '')).join('\n'), hours: hoursText(b.hours).join('\n'), link: (site(b) || 'https://their-domain.example/') + '?utm_source=google&utm_medium=organic&utm_campaign=profile', desc: cut(d, 750), services: sv.map((v) => (b.blurbs[v.name] ? `${v.name}: ${b.blurbs[v.name].replace(/[.]*$/, '.')}` : v.name)).join('\n'), ask: `Hi, this is ${b.name}. Thank you for coming to us. If you have a minute, an honest review helps other people in ${b.town} find us: [their review link]`, post: `${sv[0] ? sv[0].name + ' in ' + b.town + '.' : b.name + ', ' + b.town + '.'} ${trueLine(b)}${b.phone ? ' Call ' + b.phone + '.' : ''}`.trim() };
 }
 export const profileDone = (ticks) => { const all = PROFILE.flatMap((g) => g.items); const n = all.filter((i) => ticks && ticks[i[0]]).length; return { n, of: all.length, pct: Math.round(100 * n / all.length), next: all.find((i) => !(ticks && ticks[i[0]])) || null, left: all.filter((i) => !(ticks && ticks[i[0]])).reduce((s, i) => s + i[4], 0) }; };
+/* three months of work for this client, from what is really left: open checks, open profile steps, pages not live yet. min = our estimate of the time it takes */
+export function roadmap(x, a, st = {}) {
+  const P = pagePlan(x), built = st.built || {}, ticks = st.ticks || {}, open = P.filter((p) => !built[p.id]), first = open.filter((p) => p.first && p.kind === 'service'), later = open.filter((p) => !p.first && p.kind === 'service'), towns = open.filter((p) => p.kind === 'town');
+  const bad = a ? a.checks.filter((c) => c.ok !== null && c.ok < 1) : [], left = PROFILE.map((g) => g.items.filter((i) => !ticks[i[0]])), mins = (l) => l.reduce((s, i) => s + i[4], 0), page = (p) => ({ t: `${p.name} page`, min: 90 });
+  const m = [[], [], []], add = (k, t, min) => m[k].push({ t, min });
+  if (bad.length) add(0, `Home page: put ${bad.length} open point${bad.length > 1 ? 's' : ''} right`, 30 + bad.length * 10);
+  const own = [...left[0], ...left[1]]; if (own.length) add(0, `Google profile: ${own.length === PROFILE[0].items.length + PROFILE[1].items.length ? 'claim it and set the facts' : own.length + ' steps on ownership and facts'}`, mins(own));
+  first.slice(0, 1).forEach((p) => m[0].push(page(p))); add(0, 'Write down the starting numbers', 5);
+  first.slice(1).forEach((p) => m[1].push(page(p))); const mid = [...left[2], ...left[3], ...left[4]]; if (mid.length) add(1, 'Google profile: services, real photos, asking for reviews', mins(mid));
+  later.slice(0, 2).forEach((p) => m[2].push(page(p))); if (towns.length) add(2, `${towns[0].name} page, once there is a real job there to show`, 60); add(2, 'One post and three new photos', 15); add(2, 'Reply to every new review', 15); add(2, 'Second report: the same checks and their real numbers', 30);
+  if (!m[1].length) add(1, 'One post, three new photos, reply to reviews', 30);
+  return m.map((items, i) => ({ name: 'Month ' + (i + 1), items, min: items.reduce((s, k) => s + k.min, 0) }));
+}
+/* a note to a client who asked for the check. The owner reads it and sends it himself. */
+export function note(x, a, agency) {
+  const b = biz(x), w = worst(a, 3); if (!w.length) return `Hi, I checked the ${b.name} home page. It is in good shape: ${a.pass} of ${a.of} checks passed.`;
+  return `Hi, I checked the ${b.name} home page the way you asked. ${a.pass} of ${a.of} checks passed. The ${w.length > 1 ? w.length + ' things' : 'thing'} I would fix first:\n\n${w.map((c, i) => `${i + 1}. ${c.name}. ${c.saw}${/[.!?"]$/.test(c.saw) ? '' : '.'}`).join('\n')}\n\nThe full report is attached. Want me to walk you through it? It takes ten minutes.${agency ? '\n\n' + agency : ''}`;
+}
 export { TRADES, PROFILE };

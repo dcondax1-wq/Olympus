@@ -20,6 +20,7 @@ if (job.before) {
   const all = job.more && job.more.length ? C.siteCheck([{ name: 'Home', html: src }, ...job.more.map((f) => ({ name: path.basename(f).replace(/\.html?$/i, ''), html: fs.readFileSync(f, 'utf8') }))]) : null; if (all) res.site = all.issues.map((c) => c.name + ': ' + c.saw);
   put('report.html', reportHtml({ all: job.after ? null : all, biz: B, before: a, after, afterKind: job.after ? 'live' : 'copy', beforeWhen: job.when, afterWhen: job.now, agency: job.agency, numbers: job.numbers }));
   put('checks.csv', 'check,before,after,seen before,fix\n' + a.checks.filter((c) => c.ok !== null).map((c) => [c.name, c.ok, after.checks.find((k) => k.id === c.id).ok, c.saw, c.fix].map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n') + '\n');
+  put('note.txt', C.note(B, a, job.agency) + '\n');
   Object.assign(res, { before: a.score, after: after.score, empty: a.empty, worst: C.worst(a, 3).map((c) => c.name + ': ' + c.saw) });
 }
 console.log(JSON.stringify(res));

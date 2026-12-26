@@ -1,6 +1,6 @@
 /* THE CLIENT'S REPORT (a-seo 2026-12-26): one self-contained page, prints on Letter in 3 to 4 sheets ("Save as PDF"). Every number in it was measured by seocore.audit()
    or typed in by the owner; an empty number is left out, never filled. No script, no outside file. */
-import { esc, worst, compare, GROUPS, pagePlan, biz, profileDone, searches } from './seocore.js?v=1';
+import { esc, worst, compare, GROUPS, pagePlan, biz, profileDone, searches, roadmap } from './seocore.js?v=1';
 const day = (d) => { const t = d ? new Date(d) : new Date(); return isNaN(t) ? '' : t.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
 const cut = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 export const NUMBERS = [['calls', 'Calls from the Google profile'], ['dirs', 'Direction requests'], ['visits', 'Website clicks from the profile'], ['shown', 'Times shown in Google search'], ['leads', 'Forms and bookings']];
@@ -25,8 +25,8 @@ h1{font-size:clamp(2rem,7vw,3.25rem);line-height:1.05;letter-spacing:-.035em;mar
 .bars{display:grid;gap:16px;margin:16px 0 0}.bar{display:grid;grid-template-columns:1fr auto;gap:4px 16px}.bar i{grid-column:1/-1;display:block;height:10px;border-radius:9px;background:var(--line);position:relative;overflow:hidden}.bar i:before,.bar i:after{content:"";position:absolute;inset:0 auto 0 0;border-radius:9px}.bar i:before{width:var(--z);background:var(--a)}.bar i:after{width:var(--a0);background:var(--ink);opacity:.55}.bar span{font-variant-numeric:tabular-nums;color:var(--soft)}
 table{width:100%;border-collapse:collapse;margin:12px 0 0}th,td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500;font-size:.9375rem}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td small{display:block;color:var(--soft);font-size:.9375rem;overflow-wrap:anywhere}.up{color:var(--good);font-weight:650}
 ol{padding:0;margin:12px 0 0;list-style:none;counter-reset:n}ol li{counter-increment:n;padding:12px 0 12px 40px;position:relative;border-bottom:1px solid var(--line)}ol li:before{content:counter(n);position:absolute;left:0;top:12px;font-weight:700;color:var(--a);font-size:1.125rem}ol em{float:right;font-style:normal;color:var(--a);font-variant-numeric:tabular-nums}ol span{display:block;color:var(--soft)}
-.fine{color:var(--soft);font-size:.9375rem;margin:40px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
-@media(max-width:600px){.two{grid-template-columns:1fr;gap:12px}td,th{padding-right:8px}}
+.mon{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:16px 0 0}.mon ul{margin:4px 0 0;padding:0;list-style:none;color:var(--soft)}.mon li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.4}.fine{color:var(--soft);font-size:.9375rem;margin:40px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+@media screen and (max-width:600px){.mon{grid-template-columns:1fr}.two{grid-template-columns:1fr;gap:12px}td,th{padding-right:8px}}
 @page{size:letter;margin:14mm 15mm}@media print{body{font-size:10pt;line-height:1.45}section{break-inside:avoid}h1{margin-top:18px}.two{margin-top:18px}.bars{gap:9px;margin-top:10px}.ring{width:80px}.big{padding:14px}td,th,ol li{padding-top:7px;padding-bottom:7px}ol li:before{top:6px}.lede{font-size:11pt}h2{font-size:15pt}main{max-width:none;padding:0}.two{grid-template-columns:1fr 1fr}h2{break-after:avoid;margin-top:22px}h1{font-size:30pt}tr,ol li,.big,.res,.bar{break-inside:avoid}}</style></head>
 <body><main>
 <header><span><b>${esc(b.name)}</b><br>${esc([b.town, b.state].filter(Boolean).join(', '))}</span><span style="text-align:right">${ag ? '<b>' + esc(ag) + '</b><br>' : ''}${esc(day(o.afterWhen))}</span></header>
@@ -42,6 +42,7 @@ ${d.left.length ? `<h2>What comes next</h2><p class="lede" style="font-size:1rem
 ${o.all && o.all.issues.length ? `<h2>Across the ${o.all.rows.length} pages we read</h2><table><tbody>${o.all.issues.slice(0, 6).map((c) => `<tr><td><b>${esc(c.name)}</b><small>${esc(c.saw)}</small></td></tr>`).join('')}</tbody></table>` : ''}
 <section><h2>The pages that will do the work</h2><p class="lede">One page for each thing people look for. ${plan.length} pages first, answering ${plan.reduce((s, p) => s + p.searches.length, 0)} different searches.</p><table><thead><tr><th>Page</th><th>A search it answers</th></tr></thead><tbody>${plan.map((p) => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.searches[0] ? p.searches[0].q : 'your name and phone number')}</td></tr>`).join('')}</tbody></table></section>
 ${pr.n ? `<h2>Your Google profile</h2><p class="lede">${pr.n} of ${pr.of} steps done.</p>` : ''}
+<section><h2>The next three months</h2><div class="mon">${roadmap(o.biz, Z, o).map((m) => `<div><b>${m.name}</b><ul>${m.items.map((i) => `<li>${esc(i.t)}</li>`).join('')}</ul></div>`).join('')}</div></section>
 <p class="fine">How this was measured: ${A.of} checks of the page file itself, weighted by how much they matter for a local business. The score is ours, not Google’s. Better pages give Google and customers more to work with; nobody can promise a position.${ag ? ' Prepared by ' + esc(ag) + '.' : ''}</p>
 </main></body></html>`;
 }
