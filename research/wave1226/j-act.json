@@ -304,6 +304,11 @@
    "p": "tools/web_public/jarvis/act.js"
   },
   {
+   "t": "Plans with no verb: \"dentist monday at 2\", \"gym every tuesday and thursday at 6pm\", \"work friday 9 to 5\"",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
    "t": "Finish or move every open task at once",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"

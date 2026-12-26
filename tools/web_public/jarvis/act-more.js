@@ -167,6 +167,7 @@ export function readMore(seg, W, P, today) {
     let t = m[1] + (m[2] || ''), n = 0; const w = /\s*,?\s*(\d|once|twice|three|four|five|six)(?: ?x| times)?(?: times)? (?:a|per|each|every) week\b/i.exec(t); if (w) { n = /once/i.test(w[1]) ? 1 : /twice/i.test(w[1]) ? 2 : nOf(w[1]); t = t.replace(w[0], ''); }
     return { v: 'hadd', name: cap(unq(t.replace(/\s*,?\s*\b(?:every ?day|daily|each day)\b/i, ''))), n };
   }
+  if (/^(?:what|which) notes (?:do i have|did i (?:write|take|make))(?: today)?$/i.test(s)) return readMore('read my notes', W, P, today);
   if (/^(?:did i (?:do|finish|hit) (?:all )?my habits?(?: today)?|(?:my |all my |show (?:me )?my |what are my )?habit streaks?|how are my habits(?: going| looking| doing)?)$/i.test(s)) return { v: 'hread', read: true, q: '' };
   if (is(/^(?:what|which|any|show(?: me)?|how (?:are|many))?\s*(?:of )?(?:my )?habits?(?: (?:are |do i have |have i )?(?:left|due|doing|going|open|today|still to do|done|to do))*(?: (?:for )?today| this week)?$/i) && !/^habit$/i.test(s)) return { v: 'hread', read: true, q: '' };
   if (is(/^(?:what(?:'?s| is)|how(?:'?s| is| long is)|show(?: me)?)?\s*(?:my |the )?(.{2,30}?) (?:streak|habit)(?: (?:at|now|going|looking))?$/i) && !/^(?:delete|remove|stop|drop|mark|check|log|did|i|finish|win|winning|losing|bot|new|add|start)\b/i.test(m[1]) && !NOTCASH.test(m[1])) return { v: 'hread', read: true, q: unq(m[1]), soft: true };
