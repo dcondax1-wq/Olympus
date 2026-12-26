@@ -94,9 +94,44 @@
    "p": "planner.html#x/review/tonight"
   },
   {
-   "t": "28 checks pass: the counting on a made-up week and the real planner on a phone screen",
+   "t": "42 checks pass: the counting on made-up weeks, midnight, New Year, both clock changes, 600 long tasks, and the real planner on a phone screen",
    "k": "test",
    "p": "tests/test_w26_p-review.mjs"
+  },
+  {
+   "t": "A repeating task put in Later stopped repeating for good; it now skips to its next time",
+   "k": "fix",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "Closing an evening you had already written about cut your text to its first line and replaced your own reason; your words now stay",
+   "k": "fix",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "Closing twice the same evening forgot what the first round had moved; both rounds are counted now",
+   "k": "fix",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "After a reload the planner's own Undo took the plan back but the day still said closed; the evening is open again now",
+   "k": "fix",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "An evening left half way was lost the next morning; it can be finished and still belongs to its own day",
+   "k": "fix",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "Saving your own weekly review again added computer-written lines and dropped everything after the third outcome; it stays word for word now",
+   "k": "fix",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "The year page could not go back to a year that only had closed evenings in it",
+   "k": "fix",
+   "p": "planner.html#x/review/year"
   }
  ],
  "wire": [

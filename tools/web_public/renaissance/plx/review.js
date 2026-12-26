@@ -8,12 +8,12 @@ import { yearPage } from './reviewyear.js?v=1';
 
 const css = () => { if (typeof document === 'undefined' || document.querySelector('link[data-plx-review]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./review.css?v=1', import.meta.url).href; l.dataset.plxReview = ''; document.head.appendChild(l); };
 const box = (api) => api.store('review', K.BLANK);
-const V = { again: '', from: 0, undo: null };               // only while the page is open
+const V = { again: '', from: 0, undo: null, back: '' };               // only while the page is open
 const { plural: pl } = K;
 
 /* ------------------------------------------------------------------ the card on Today */
 function cardDraw(el, api) {
-  const { h, wcPanel, wcBtn, clear, ico, A } = api.ui, C = api.C, T = api.now(), D = K.closingDay(C, T), own = box(api).get(), was = own.days[D.day], doneN = A.tasks.filter((t) => t.done && t.doneAt && C.dayOf(new Date(t.doneAt)) === D.day).length, L = K.loose(C, A.tasks, D.day);
+  const { h, wcPanel, wcBtn, clear, ico, A } = api.ui, C = api.C, T = api.now(), D = K.closingDay(C, T), own = box(api).get(), was = K.shutOf(A.st, A.tasks, own, D.day), doneN = A.tasks.filter((t) => t.done && t.doneAt && C.dayOf(new Date(t.doneAt)) === D.day).length, L = K.loose(C, A.tasks, D.day);
   const wd = C.dow(D.day), ws = C.weekStart(D.day), weekEnd = wd === 0 || wd === 6 || wd === 5, wrote = A.st.reviews.some((r) => r.kind === 'weekly' && r.day === ws);
   const p = wcPanel({ icon: was ? 'checkcircle' : 'bed', title: was ? 'Day closed' : 'Close the day', side: was ? null : own.draft && own.draft.day === D.day ? 'half done' : 'about 2 minutes' });
   const first = was && (A.st.reviews.find((r) => r.kind === 'evening' && r.day === D.day) || { a: {} }).a.first;
@@ -26,8 +26,10 @@ function cardDraw(el, api) {
 /* ------------------------------------------------------------------ the evening, three steps */
 function tonight(el, api) {
   const { h, clear, wcPanel, wcBtn, wcChip, ico, A } = api.ui, ui = api.ui, C = api.C, B = box(api), root = h('div', { class: 'rv-night' }); el.appendChild(root);
-  const D = K.closingDay(C, api.now()), { day, next } = D; V.from = Date.now(); let stop = false; api.signal.addEventListener('abort', () => { stop = true; }, { once: true });
-  const blank = () => ({ day, step: 0, i: 0, picks: {}, good: '', lesson: '', mark: 0, why: '', first: '', firstText: '' });
+  const D0 = K.closingDay(C, api.now()), half = B.get().draft, yd = C.addDays(D0.day, -1), old = half && half.day === yd && !K.shutOf(A.st, A.tasks, B.get(), yd) && (half.good || half.lesson || half.mark || Object.keys(half.picks || {}).length);
+  const D = old && V.back === yd ? { day: yd, next: D0.day, late: true } : D0, { day, next } = D;   // last evening, left half way, can still be finished
+  V.from = Date.now(); let stop = false; api.signal.addEventListener('abort', () => { stop = true; }, { once: true });
+  const blank = () => { const e = A.st.reviews.find((r) => r.kind === 'evening' && r.day === day), one = (v) => String(v || '').split('\n')[0], w = { good: e ? one(e.a.wins) : '', lesson: e ? one(e.a.lesson) : '' }; return { day, step: 0, i: 0, picks: {}, ...w, was: w, mark: 0, why: '', first: '', firstText: '' }; };
   let d = (() => { const o = B.get().draft; return o && o.day === day ? { ...blank(), ...o } : blank(); })();
   const keep = () => { B.set((s) => ({ ...s, draft: d })); };
   const words = (label, k, hint) => { const i = h('input', { type: 'text', value: d[k], maxlength: '300', placeholder: hint || '', autocomplete: 'off', enterkeyhint: 'done' }); i.addEventListener('input', () => { d[k] = i.value; keep(); }); return h('label', { class: 'rv-f' }, h('span', { text: label }), i); };
@@ -37,7 +39,6 @@ function tonight(el, api) {
 
   function first() {
     const F = K.dayFacts(C, A.tasks, A.st, B.get(), day), L = openT(), W = K.week(C, A.tasks, A.st, C.weekStart(day), day), today = W.days.find((x) => x.day === day), kept = today.items.filter((x) => x.s === 'kept' || x.s === 'late').length;
-    const said = A.st.reviews.find((r) => r.kind === 'evening' && r.day === day); if (said && !d.good && said.a.wins) d.good = said.a.wins.split('\n')[0].slice(0, 300);
     const bits = [today.items.length ? `${kept} of ${today.items.length} planned` : '', today.extra.length ? `${today.extra.length} on top of the plan` : '', F.focus ? `${C.fmtDur(F.focus)} focus` : '', F.habits[1] ? `${F.habits[0]} of ${pl(F.habits[1], 'habit')}` : ''].filter(Boolean);
     const marks = h('div', { class: 'rv-marks', role: 'group', 'aria-label': 'How was the day?' }, [1, 2, 3, 4, 5].map((n) => h('button', { type: 'button', 'aria-pressed': String(d.mark === n), onclick: () => { d.mark = d.mark === n ? 0 : n; keep(); marks.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(d.mark === i + 1))); } }, h('i', { class: 'l' + n }), h('span', { text: K.MARKS[n] }))));
     return [h('div', { class: 'rv-hero' }, h('h2', { class: 'rv-h', tabindex: '-1' }, h('b', { text: String(F.done.length) }), ` ${F.done.length === 1 ? 'task' : 'tasks'} done`), bits.length ? h('p', { class: 'rv-lead', text: bits.join(' · ') }) : null),
@@ -88,8 +89,9 @@ function tonight(el, api) {
     return out;
   }
   function shut() {
-    const own = B.get(), wasT = JSON.stringify(A.tasks), wasS = JSON.stringify(A.st), wasD = own.days[day], T = api.now(), secs = Math.round((Date.now() - V.from) / 1000);
-    const r = K.close(C, A.tasks, A.st, d, T), ended = { mark: d.mark, why: d.why && (r.moved || r.later) ? d.why : '', at: T.ms, tick: r.tick, secs: secs < 3600 ? secs : 0, done: r.done, moved: r.moved, later: r.later }, kept = d;
+    const own = B.get(), wasT = JSON.stringify(A.tasks), wasS = JSON.stringify(A.st), wasD = own.days[day], prev = K.shutOf(A.st, A.tasks, own, day), T = api.now(), secs = Math.round((Date.now() - V.from) / 1000);
+    const r = K.close(C, A.tasks, A.st, { ...d, before: prev ? prev.moved + prev.later : 0 }, T), p = prev || { why: '', secs: 0, done: 0, moved: 0, later: 0 }, kept = d;   // a second time the same evening adds to the first
+    const ended = { mark: d.mark, why: d.why && (r.moved || r.later) ? d.why : p.why, at: T.ms, tick: r.tick, secs: (secs < 3600 ? secs : 0) + p.secs, done: r.done + p.done, moved: r.moved + p.moved, later: r.later + p.later, trace: !!(r.done + r.moved + r.later) || A.st.reviews.some((x) => x.kind === 'evening' && x.day === day) };
     ui.save('Day closed'); B.set((s) => ({ ...s, draft: null, days: { ...s.days, [day]: ended } })); V.again = ''; const mine = A.st.updated;
     V.undo = () => { V.undo = null; if (A.st.updated !== mine) { api.toast('Something changed since. Use the Undo button of the planner'); return; } A.tasks = C.normTasks(JSON.parse(wasT)); A.st = C.normState(JSON.parse(wasS)); ui.save('Day open again'); B.set((s) => { const days = { ...s.days }; if (wasD) days[day] = wasD; else delete days[day]; return { ...s, days, draft: kept }; }); d = { ...kept }; A.render(); if (!stop) draw(); };
     A.render(); if (!stop) draw('closed'); scrollTo({ top: 0 });
@@ -101,11 +103,12 @@ function tonight(el, api) {
     const wk = h('div', { class: 'rv-seven', role: 'img', 'aria-label': `This week: ${pl([0, 1, 2, 3, 4, 5, 6].filter((i) => own.days[C.addDays(ws, i)]).length, 'evening')} closed` }, [0, 1, 2, 3, 4, 5, 6].map((i) => { const q = C.addDays(ws, i), o = own.days[q]; return h('span', { class: q === day ? 'td' : '' }, h('i', { class: o ? (o.mark ? 'l' + o.mark : 'cl') : '' }), h('small', { text: C.WD[C.dow(q)].slice(0, 2) })); }));
     return [h('div', { class: 'rv-end' }, sky, h('h2', { class: 'rv-h', tabindex: '-1', text: 'Day closed' }), h('p', { class: 'rv-lead', text: [C.fmtTime(`${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`), x.secs ? (x.secs < 60 ? `${x.secs} seconds` : `${Math.floor(x.secs / 60)} min ${x.secs % 60} s`) : '', n > 1 ? `${n} evenings in a row` : ''].filter(Boolean).join(' · ') }), bits.length ? h('p', { class: 'rv-lead', text: bits.join(' · ') }) : null),
       said && said.a.first ? h('div', { class: 'rv-tom' }, h('small', { text: D.late ? 'First thing today' : 'First thing tomorrow' }), h('b', { text: said.a.first })) : null, wk,
-      h('div', { class: 'rv-foot' }, wcBtn('Back to Today', () => api.go('daily')), wcBtn('Your week', () => api.go('x/review/week'), 'soft'), V.undo ? wcBtn('Undo', () => V.undo && V.undo(), 'ghost') : wcBtn('Change something', () => { d = { ...blank(), mark: x.mark, why: x.why, good: (said && said.a.wins) || '', lesson: (said && said.a.lesson) || '' }; const f = said && said.a.first && A.tasks.find((t) => !t.done && t.text === said.a.first && t.top === next); if (f) d.first = f.id; V.again = day; draw('back'); }, 'ghost'))];
+      h('div', { class: 'rv-foot' }, wcBtn('Back to Today', () => api.go('daily')), wcBtn('Your week', () => api.go('x/review/week'), 'soft'), V.undo ? wcBtn('Undo', () => V.undo && V.undo(), 'ghost') : wcBtn('Change something', () => { d = { ...blank(), mark: x.mark }; const f = said && said.a.first && A.tasks.find((t) => !t.done && t.text === said.a.first && t.top === next); if (f) { d.first = f.id; d.hadFirst = true; } V.again = day; draw('back'); }, 'ghost'))];
   }
   function draw(how) {
-    const y = root.offsetHeight, isClosed = B.get().days[day] && V.again !== day && !B.get().draft, p = wcPanel({ title: '', cls: 'rv-p' }); p.querySelector('.wc-ph').remove(); p.setAttribute('aria-label', 'Close the day');
+    const y = root.offsetHeight, isClosed = K.shutOf(A.st, A.tasks, B.get(), day) && V.again !== day && !B.get().draft, p = wcPanel({ title: '', cls: 'rv-p' }); p.querySelector('.wc-ph').remove(); p.setAttribute('aria-label', 'Close the day');
     p.append(...(isClosed ? [h('div', { class: 'rv-body' }, closed())] : [steps(), h('div', { class: 'rv-body' }, [first, deck, plan][d.step]())])); clear(root).appendChild(p);
+    if (old && D === D0 && !isClosed && d.step === 0) p.prepend(h('div', { class: 'rv-half' }, h('span', { text: `${C.WDL[C.dow(yd)]} evening is half done.` }), wcBtn('Finish it', () => { V.back = yd; stop = true; root.remove(); tonight(el, api); }, 'soft sm')));
     if (how && !api.calm()) p.querySelector('.rv-body').classList.add('in-' + how); if (how === 'closed') p.classList.add('set');
   }
   addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; const i = ['1', '2', '3'].indexOf(e.key), b = i >= 0 && root.querySelectorAll('.rv-pick button')[i]; if (b) { e.preventDefault(); b.click(); } }, { signal: api.signal });
@@ -119,16 +122,16 @@ export default {
   update(api) { cardDraw(api.el, api); },
   unmount() {},
   glance(api) {
-    const C = api.C, D = K.closingDay(C, api.now()); if (box(api).get().days[D.day]) return 'Day closed';
+    const C = api.C, D = K.closingDay(C, api.now()); if (K.shutOf(api.ui.A.st, api.ui.A.tasks, box(api).get(), D.day)) return 'Day closed';
     const n = K.loose(C, api.ui.A.tasks, D.day).all.length; return n ? `${pl(n, 'loose end')}, 2 min` : 'Close the day, 1 min';
   },
   page(el, api) {
     css(); el.classList.add('plx-review'); const { h } = api.ui, T = api.now(), [tab0, arg] = api.path.split('/'), own = box(api).get(), D = K.closingDay(api.C, T);
-    const tab = ['tonight', 'week', 'year'].includes(tab0) ? tab0 : (T.min >= 1020 || T.min < K.NIGHT_END) && !own.days[D.day] ? 'tonight' : 'week';
+    const tab = ['tonight', 'week', 'year'].includes(tab0) ? tab0 : (T.min >= 1020 || T.min < K.NIGHT_END) && !K.shutOf(api.ui.A.st, api.ui.A.tasks, own, D.day) ? 'tonight' : 'week';
     el.appendChild(h('div', { class: 'wc-tabs rv-tabs', role: 'group', 'aria-label': 'Review' }, [['tonight', 'Tonight'], ['week', 'Week'], ['year', 'Year']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === tab), onclick: () => { if (v !== tab) api.go('x/review/' + v); } }, l))));
     if (tab === 'tonight') tonight(el, api); else if (tab === 'week') weekPage(el, api, box(api), arg); else yearPage(el, api, box(api), arg);
     /* the planner's own Undo, or another tab, changed the entries: read them again */
     let seen = api.ui.A.st.updated, st = api.ui.A.st; api.every(1000, () => { const A = api.ui.A; if (A.st.updated === seen && A.st === st) return; seen = A.st.updated; st = A.st; const f = document.activeElement; if (el.contains(f) && /INPUT|TEXTAREA/.test(f.tagName)) return; if (typeof el.rvAgain === 'function') el.rvAgain(); });
   },
-  closePage(api) { V.again = ''; V.undo = null; if (api && api.el) api.el.rvAgain = null; },
+  closePage(api) { V.again = ''; V.undo = null; V.back = ''; if (api && api.el) api.el.rvAgain = null; },
 };
