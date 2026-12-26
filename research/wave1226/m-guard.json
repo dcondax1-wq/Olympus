@@ -1,0 +1,49 @@
+{
+ "lane": "m-guard",
+ "done": false,
+ "summary": "The house rules for meme coins and a red team that tries to break every result; costs alone turn $100 into $38 after 20 round trips in a $10,000 pool.",
+ "items": [
+  {
+   "t": "House rules in plain words: 8 nevers, 12 traps to spot, taxes, a max-loss plan from one number you type yourself",
+   "k": "new",
+   "p": "docs/memelab/RULES.md"
+  },
+  {
+   "t": "What costs alone do to $100 with a flat price (estimate): $10,000 pool $94.08 after 1 round trip, $75.14 after 5, $37.84 after 20",
+   "k": "result",
+   "p": "research/memelab/guard.json"
+  },
+  {
+   "t": "Red team: 14 attacks on any list of trades, with a killed / not proven / survived answer and the reason",
+   "k": "new",
+   "p": "memelab/guard/redteam.py"
+  },
+  {
+   "t": "Red team tested on 900 made-up markets: 592 of 600 fakes killed, 280 of 300 real edges kept (simulated)",
+   "k": "test",
+   "p": "memelab/guard/plants.py"
+  },
+  {
+   "t": "Exchange fee in the shared cost model is too low: 0.60% a side against 0.80% (Kraken, official) and 0.90% (Coinbase US, trade press). A $100 round trip costs up to $1.99, not $1.39",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "Pool fee is too low for brand-new pump.fun coins: 1.25% a side, 2.10% inside a wallet app, against 1% in the model",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "Tax trap: a House bill would stop loss-and-buy-back for coins, as first written for sales after Sept 14, 2026. Not law as far as we found",
+   "k": "found",
+   "p": "docs/memelab/RULES.md"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Captain: LISTED_FEE 0.006 -> 0.009 in memelab/costs.py (sources in memelab/guard/rules.json, cost_check)",
+  "Captain: use fee=0.021 for new pump.fun coins",
+  "congress.gov and Coinbase's own fee page refused us: bill status and the 0.90% come from other sources",
+  "Kill list on m-tests' results"
+ ]
+}

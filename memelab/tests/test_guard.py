@@ -1,0 +1,97 @@
+"""python -X utf8 -m memelab.tests.test_guard : fakes die, a real edge lives, the sums are right, every rule has its source. No network."""
+import json
+import os
+import re
+import unittest
+
+from memelab import costs
+from memelab.guard import house, plants, redteam
+
+HERE = os.path.dirname(os.path.abspath(redteam.__file__))
+
+
+def run(make, seed=1, tried=1, **k):
+    t, b = make(seed)
+    return redteam.attack(t, b, b["BTC"], tried=tried, seed=seed, **k)
+
+
+def state(r, name):
+    return next(x["state"] for x in r["attacks"] if x["attack"] == name)
+
+
+class RedTeam(unittest.TestCase):
+    def test_real_edge_survives(self):
+        for s in range(3):
+            self.assertEqual(run(plants.real, s, 40)["verdict"], "survived")
+
+    def test_fakes_are_killed_for_the_right_reason(self):
+        for make, why, tried in ((plants.noise, "boot", 1), (plants.peek, "later", 1), (plants.ghost, "prices", 1), (plants.lucky, "best5", 1), (plants.tide, "random", 1), (plants.fluke, "random", 40)):
+            r = run(make, 1, tried)
+            self.assertEqual((r["verdict"], state(r, why)), ("killed", "killed"), make.__name__)
+
+    def test_never_survives_on_little_or_missing_data(self):
+        t, b = plants.real(1)
+        self.assertNotEqual(redteam.attack(t[:12], b, b["BTC"])["verdict"], "survived")
+        self.assertNotEqual(redteam.attack(t, None, b["BTC"])["verdict"], "survived")
+        self.assertNotEqual(redteam.attack(t, b)["verdict"], "survived")
+        self.assertEqual(redteam.attack([], b)["verdict"], "not proven")
+
+    def test_one_coin_is_killed(self):
+        t, b = plants.real(1)
+        self.assertEqual(state(redteam.attack([x for x in t if x["coin"] == "PLANT0"], b, b["BTC"]), "coin"), "killed")
+
+    def test_dead_is_a_full_loss_and_costs_match(self):
+        self.assertEqual(redteam.gross_net(dict(p_in=1, p_out=None)), (-1, -1))
+        self.assertEqual(redteam.gross_net(dict(p_in=1, p_out=None, liq_in=1e4, liq_out=None))[1], -1)
+        self.assertAlmostEqual(redteam.gross_net(dict(p_in=1, p_out=2))[1], costs.listed_round_trip(100, 1, 2)["ret"])
+        self.assertAlmostEqual(redteam.gross_net(dict(p_in=1, p_out=2, liq_in=1e4, liq_out=1.4e4))[1], costs.pool_round_trip(100, 1e4, 1, 1.4e4, 2)["ret"])
+
+    def test_same_answer_twice(self):
+        self.assertEqual(run(plants.real, 4), run(plants.real, 4))
+
+    def test_backwards_trade_is_refused(self):
+        with self.assertRaises(ValueError):
+            redteam.attack([dict(coin="A", t_in=2, t_out=1, p_in=1, p_out=1)])
+
+
+class House(unittest.TestCase):
+    def test_costs(self):
+        c = house.cost_table()
+        for p in c["pools"]:
+            self.assertEqual(p["left"], sorted(p["left"], reverse=True))
+            self.assertLess(p["left_new_coin"][0], p["left"][0])
+        self.assertAlmostEqual(c["pools"][1]["left"][0], costs.pool_round_trip(100, 10000, 1, 10000, 1)["back"], 2)
+
+    def test_plan(self):
+        p = house.plan(200)
+        self.assertEqual((p["each"], p["day_stop"], p["pause_at"], p["full_losses_until_done"]), (10, 20, 100, 20))
+        with self.assertRaises(ValueError):
+            house.plan(0)
+
+    def test_every_source_is_there(self):
+        with open(os.path.join(HERE, "rules.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        for part in ("tax", "facts"):
+            self.assertTrue(all(x.get("src") in d["sources"] for x in d[part]))
+        for x in d["scams"]:
+            self.assertIn(x.get("src", "ftc"), d["sources"])
+        for s in d["sources"].values():
+            self.assertTrue(s["url"].startswith("https://") and s["read"] and s["date"])
+
+    def test_the_page_says_what_the_sums_say(self):
+        with open(os.path.join(house.ROOT, "docs", "memelab", "RULES.md"), encoding="utf-8") as f:
+            page = f.read()
+        c = house.cost_table()
+        rows = [(p["left"], p["breakeven"]) for p in c["pools"]] + [(c["pools"][1]["left_new_coin"], c["pools"][1]["breakeven_new_coin"])] + [(x["left"], 100 / x["left"][0] - 1) for x in c["listed"][1:]]
+        for left, up in rows:
+            self.assertIn("| " + " | ".join("$%.2f" % v for v in left) + " | %.1f%% |" % (100 * up), page)
+
+    def test_shared_file_is_fresh(self):
+        with open(house.OUT, encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual(d["costs"], json.loads(json.dumps(house.cost_table())), "run python -m memelab.guard.house")
+        self.assertIsNone(re.search(r"[\w.]+@\w+\.\w+", json.dumps(d)))
+
+
+if __name__ == "__main__":
+    unittest.main()
