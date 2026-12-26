@@ -162,7 +162,7 @@ export function sparkbars(y, col = (v) => (v >= 0 ? 'var(--t-up)' : 'var(--t-dn)
 }
 
 // ---------------------------------------------------------------- facts several hubs share
-/** the live trades, newest first: only the rows marked live of trading/trades.json (real MFFU fills, all accounts). nq/week_review.json misses trades of two accounts: never used for money here, never added to this */
+/** the live trades, newest first: only the rows marked live of trading/trades.json (real MFFU fills, all accounts). nq/week_review.json holds the same trades: never added to this */
 export const LIVE = 'trading/trades.json';
 export function liveTrades(T) {
   const m = (h) => { const [a, b] = String(h || '0:0').split(':'); return a * 60 + +b; };

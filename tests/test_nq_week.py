@@ -244,6 +244,22 @@ def part_e():
                       {"acct": "z25k2", "bot": None, "side": "LONG", "in_t": 1797000000, "exit": "BE"}], fills)
     check("e. a feed card with no strategy takes the same signal's (12-15 06:25 on the 25K #2 = LIT); no matching fill = left empty",
           [c["bot"] for c in nb] == ["LIT", None], nb)
+    sig = {"src": "live", "bot": "ATLAS", "m": "MACD", "side": "LONG", "t": 1796196600, "xt": 1796214120, "e": 27257.25, "s": 27236.25, "tg": 27427.5, "k": "TARGET", "r": 8.0}
+    fl = [dict(sig, ak="z50k", q=3, usd=1014.3), dict(sig, ak="z25k2", q=1, usd=338.1), dict(sig, ak="rapid25", q=1, usd=338.1), dict(sig, ak="atlas25f", q=2, usd=676.2),
+          dict(sig, ak="z50k", src="backtest", usd=9.0), dict(sig, ak="rapid2", acct="acctrb2", usd=9.0), dict(sig, ak="rapid2", bot="BL" + "ITZ", usd=9.0), dict(sig, ak="new_3f2a1c", usd=9.0),
+          dict(sig, ak="z50k", t=1700000000, usd=9.0)]
+    fc = W.cards_from_fills(fl, ["2026-12-02"], [{"acct": "rapid", "in_t": 1796196660}])
+    check("e. fills no build saw (12-02): one card per ACCOUNT on a copied signal, not one per signal; the Rapid's feed card is not doubled; "
+          "backtest rows, a hidden bot's tag, an unknown account and other days never show",
+          [(c["acct"], c["usd"], c["bot"], c["side"], c["in_hm"], c["qty"]) for c in fc] == [("z50k", 1014.3, "ATLAS", "LONG", "02:30", 3), ("z25k2", 338.1, "ATLAS", "LONG", "02:30", 1),
+                                                                                         ("atlas25", 676.2, "ATLAS", "LONG", "02:30", 2)], fc)
+    with open(os.path.join(NQ, "week_review.json"), encoding="utf-8") as fh:
+        pub = json.load(fh)
+    shown = [(c["acct"], c["in_t"], c["usd"]) for w in pub["weeks"] for a in w["accounts"] for c in a["trades"] if c.get("mode") == "live" and c.get("in_t")]
+    pdays = {x["d"] for w in pub["weeks"] for x in w["days"]}
+    lost = [f["id"] for f in W.live_fills() if f["day"] in pdays and W.fill_acct(f) != "unknown"
+            and not any(a == W.fill_acct(f) and abs(t - f["t"]) <= 120 and abs(u - f["usd"]) < 0.02 for a, t, u in shown)]
+    check("e. the published week_review.json holds every live fill of trading/trades.json in its four weeks, same $", not lost, lost)
     rv2 = os.path.join(tempfile.mkdtemp(), "rv2.json")
     with open(rv2, "w") as fh:
         json.dump(rv, fh)
