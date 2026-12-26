@@ -27,6 +27,17 @@ function showDay(d, i) {
   rows(document.getElementById('enDay'), l.concat([{ n: 'All others', v: Math.round((r.pts - got) * 10) / 10, sum: true }, { n: 'NQ', v: r.pts, sum: true }]));
 }
 
+/* one stock's jump in NQ points, everything else standing still: share x move x NQ's last level */
+function whatIf(d) {
+  const co = document.getElementById('enCo'), pcEl = document.getElementById('enPc'), out = document.getElementById('enOut'), say = document.getElementById('enSay'); if (!co) return;
+  const L = d.days[d.days.length - 1]; d.cos.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = c.name; co.append(o); }); co.value = String(d.lead[0][0]);
+  const run = () => {
+    const c = d.cos[+co.value], m = +pcEl.value, w = L.w[+co.value] ?? c.w, pts = w / 100 * m / 100 * L.nq, b = document.createElement('b'); out.textContent = sg(m) + '%'; pcEl.setAttribute('aria-valuetext', sg(m) + ' percent');
+    b.textContent = 'about ' + sg(Math.round(pts)) + ' NQ points'; say.replaceChildren(c.name + ' ' + (m === 0 ? 'standing still' : (m > 0 ? 'up ' : 'down ') + Math.abs(m) + '%') + ' alone is ', b, ' (' + H.pts(w, 1) + '% of an index at ' + H.int(L.nq) + '). The others usually move with it, so the real move is often bigger.');
+  };
+  co.addEventListener('change', run); pcEl.addEventListener('input', run); run();
+}
+
 const hub = {
   id: 'engine', still: 14, clear: 0x020304,
   bloom: { strength: 0.42, radius: 0.55, threshold: 0.55 },
@@ -43,7 +54,7 @@ const hub = {
       + `It is no forecast: after a rise carried by fewer than half of them, NQ was up the next day ${b.narrow.up} of ${b.narrow.n} times; after a broad rise ${b.broad.up} of ${b.broad.n}. Any day: ${b.base.up} of ${b.base.n} (${base}%). Both gaps are the size of luck.`);
     put('cannot', `Why a stock moved, or what comes next. The pulls are estimates: company prices come from a small round-the-clock market that follows the shares, and Walmart has no free price there. `
       + `On ${f.same} of the last ${f.n} sessions the pistons and NQ went the same way; the points were off by about ${f.err} a day, which includes the ${100 - wt}% of NQ not shown.`);
-    put('source', d.source);
+    put('source', d.source); whatIf(d);
   },
   build(ctx, d) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 1, 900), N = d.cos.length, nD = d.days.length;
