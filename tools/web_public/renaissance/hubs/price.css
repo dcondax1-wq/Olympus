@@ -47,3 +47,5 @@ body.hub-skyline .hub-card, body.hub-magnets .hub-card { background: var(--fk-so
 .pk-seg button[aria-pressed="true"] { background: var(--hub-hair2); color: var(--hub-ink); }
 .pk-seg button:focus-visible { outline: 2px solid var(--pk-c); outline-offset: 1px; }
 .pk-prof > p { margin-top: 8px; }
+/* no signal and no saved file: the parts that need numbers wait, the words stay */
+.pk:has(> :is(.pk-seg, .pk-list, [id$="Ask"], p[data-k]):empty) { display: none; }

@@ -27,5 +27,7 @@ export function ask(box, start, step, say) {
   inp.addEventListener('input', run); inp.addEventListener('focus', () => inp.select()); row.append(btn(-1, 'Lower by'), inp, btn(1, 'Higher by')); out.append(a, b); box.append(lab, row, out); run();
 }
 export const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+/** reduced motion: there is no play button, so the hint does not name one */
+if (reducedMotion()) { const h = DOC.getElementById('hubHint'); if (h) h.textContent = h.textContent.replace(' · play to fly', ' · slide to fly'); }
 /** the entrance plays once per app open; then the page opens finished */
 export const firstOpen = (id) => { if (reducedMotion()) return false; try { return window.OlyOnce ? window.OlyOnce.first('hub:' + id) : true; } catch (e) { return false; } };
