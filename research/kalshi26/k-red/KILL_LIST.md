@@ -4,7 +4,7 @@ The gold and silver clock was a real find but is shrinking (59% won on all six l
 
 Dead = do not spend another hour. Wounded = the old number is too good, use the new one. Stands = I could not break it. Paper only, whatever the verdict.
 
-dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 5
+dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 6
 
 ## Dead
 
@@ -30,7 +30,7 @@ dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 5
 |---|---|---|
 | **Gold and silver clock: +23.6% per $1 after it was found, 65% won** (kalshilab) | Ask what it does NOW, count all six legs that were found, take away the best days | After Nov 18 the six legs won 59% of 144 (three live legs 65%, the three others 53%). Without its best 5 of 22 days the live set is at -$1.25 (from +$26.39 at $2.50 a bet, to Dec 18). Two of three legs are near zero: gold morning +4%, silver evening +6%; only gold 16:45 (+49%, 20 bets) carries it. December +12% (-9% to +33%). Bets above 50c since the find: -1% on 35. |
 | **Nobody prices the clock, so it can last** (kalshilab) | Measure who buys in the first 45 seconds | Our side was 50 to 55% of all early buying in Aug - Oct, 71% in November and 65% in December; contracts bought on our side before the bot's second 20 went from 105 to 7,253. Price paid 51c to 54c. The market makers on the other side pay for it, and they have started to see it. The move is shrinking against normal noise: gold morning 1.0 of a normal move in Aug - Sep, 0.4 now. |
-| **The answer is already half public: +4.4% per $1 on 110 bets** (older study) | Put both halves together; count events; look for the bets | The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved. New markets since Nov 18: YouTube views 0 bets in 1,479 markets (all over by then), daily post counts +0.3% on 51 bets (range -10% to +7%). |
+| **The answer is already half public: +4.4% per $1 on 110 bets** (older study) | Put both halves together; count events; look for the bets | The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved. All five series again on markets that closed after Nov 18: +1.0% per $1 on 56 bets, 3 lost (range -8.8% to +7.4%). YouTube views: 0 bets in 1,479 markets, all over by then. |
 | **$100 of resting 1c bids collects about $120 a day in Kalshi rewards** (k-maker) | Were these seats there yesterday? Hourly best bids of the same 12 markets for a day, the same orders on later books, who sold at that price in the 3 days before, hours left in each pot | The sum holds for 9 minutes ($112 to $117) but not for a day: the 12 were picked at the moment the best bid had just fallen to 1c. Over the last 24 hours our bid would have been the best or level only 33% of the time (Google share: best bid 58 to 70c the same morning), which cuts $120 to about $67. Then the fills: 11,023 contracts were sold into one of these seats in 3 days, 4,195 into another, $10 for each 1,000. All listed pots end by Jan 1, together at most $355. No payout was ever seen; the same idea was turned down on Nov 18. k-maker's own stricter set says $64; over the last day the same check makes that $24. |
 
 ## Stands
@@ -61,12 +61,13 @@ dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 5
 | **The paper desk tests the gold and silver clock** (kalshilab) | Compute the most the desk may pay | The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card. |
 | **S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets** (k-index) | Count moments, not contracts | 16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet. |
 | **Three days before a US release, buy NO on the strike nearest 50c: +13.5% per $1 on 173 bets** (k-econ) | Ask the same question a day later, and count the tries | The evening before, the same bet makes -0.1%. t is 2.04, luck over 40 tries gives 2.76. Frozen by k-econ for new releases only: right. |
+| **'Will X say Y': buy NO in the first hour with a real book, +6c on 204 bets** (k-bias) | Best of the table against the bar for every cell | t 1.94 for the pool, 2.42 for the best cell; with 29 cells counted the bar is 2.92. k-bias carries nothing from its first half: right. The newer half is not read yet. |
 | **'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%** (k-bias) | Is that an edge or just a description? | A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet. |
 
 ## Not checked yet
 
-- The clock against every other clock at real asks since Nov 19: running.
-- Half public on new airport (TSA) and app rank markets: running.
+- The clock against every other clock at REAL asks since Nov 19 was not run: about 130 slow requests (clock_placebo.py is ready). By win rate alone the other clocks won 48 to 51% after Nov 18, which loses at any ask over 50c.
+- Half public needs about 1,000 bets to tell +1% from nothing; it finds about 10 a week.
 - Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet.
 
 Rebuild: `python research/kalshi26/k-red/kill_list.py`. Attacks: `clock_tape.py`, `clock_luck.py`, `clock_placebo.py`, `clock_why.py`, `fresh_check.py` beside this file.

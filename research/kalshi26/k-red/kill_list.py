@@ -12,5 +12,5 @@ for w in W:
 L += ["## Not checked yet", ""] + [f"- {x}" for x in K["left"]] + ["", "Rebuild: `python research/kalshi26/k-red/kill_list.py`. Attacks: `clock_tape.py`, `clock_luck.py`, `clock_placebo.py`, `clock_why.py`, `fresh_check.py` beside this file.", ""]
 open(f"{HERE}/KILL_LIST.md", "w").write("\n".join(L)); json.dump({"at": K["at"], "counts": n, "kills": R, "left": K["left"]}, open(f"{HERE}/kill_list.json", "w"), indent=1)
 os.makedirs(f"{ROOT}/research/wave1226", exist_ok=True); kind = {"bug fixed": "fix", "dead": "result", "wounded": "result", "stands": "test", "watch": "found"}
-json.dump({"lane": "k-red", "done": "--done" in sys.argv, "summary": K["top"], "items": [{"t": f"{k['claim']}: {k['verdict']}. {k['number']}", "k": kind[k["verdict"]], "p": k.get("p", "research/kalshi26/k-red/KILL_LIST.md")} for k in R], "wire": [], "left": K["left"]},
+json.dump({"lane": "k-red", "done": "--done" in sys.argv, "summary": K["top"], "items": [{"t": f"{k['claim']}: {k['verdict']}. {k['number']}", "k": kind[k["verdict"]], "p": k.get("p", "research/kalshi26/k-red/KILL_LIST.md")} for k in R], "wire": K.get("wire", []), "left": K["left"]},
           open(f"{ROOT}/research/wave1226/k-red.json", "w"), indent=1); print(n)

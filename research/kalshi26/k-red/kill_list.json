@@ -5,7 +5,7 @@
   "wounded": 4,
   "stands": 2,
   "bug fixed": 8,
-  "watch": 5
+  "watch": 6
  },
  "kills": [
   {
@@ -15,7 +15,7 @@
    "attack": "Same rule on markets that closed after the claim was written (Nov 18 - Dec 24)",
    "number": "2 of 49 lost: -2.6% per $1 (range -12.9% to +1.8%) where 1.6% losses is break-even. Avengers: Doomsday scored 40 on Rotten Tomatoes; 'above 45' had cost 99c and 'above 50' 97c two months before. The old 98 were only 42 events, 10 bets on one film, picked as the best of 62 rules; a worthless bet shows a record that clean 20 to 51% of the time. Old and new together: about +0.2%, nothing.",
    "verdict": "dead",
-   "p": "research/kalshi26/k-red/fresh_check_nc.json"
+   "p": "research/kalshi26/k-red/fresh_check.json"
   },
   {
    "id": "sets",
@@ -138,7 +138,7 @@
    "lane": "older study",
    "claim": "The answer is already half public: +4.4% per $1 on 110 bets",
    "attack": "Put both halves together; count events; look for the bets",
-   "number": "The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved. New markets since Nov 18: YouTube views 0 bets in 1,479 markets (all over by then), daily post counts +0.3% on 51 bets (range -10% to +7%).",
+   "number": "The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved. All five series again on markets that closed after Nov 18: +1.0% per $1 on 56 bets, 3 lost (range -8.8% to +7.4%). YouTube views: 0 bets in 1,479 markets, all over by then.",
    "verdict": "wounded"
   },
   {
@@ -275,6 +275,14 @@
    "verdict": "watch"
   },
   {
+   "id": "say-no",
+   "lane": "k-bias",
+   "claim": "'Will X say Y': buy NO in the first hour with a real book, +6c on 204 bets",
+   "attack": "Best of the table against the bar for every cell",
+   "number": "t 1.94 for the pool, 2.42 for the best cell; with 29 cells counted the bar is 2.92. k-bias carries nothing from its first half: right. The newer half is not read yet.",
+   "verdict": "watch"
+  },
+  {
    "id": "say-rec",
    "lane": "k-bias",
    "claim": "'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%",
@@ -284,8 +292,8 @@
   }
  ],
  "left": [
-  "The clock against every other clock at real asks since Nov 19: running.",
-  "Half public on new airport (TSA) and app rank markets: running.",
+  "The clock against every other clock at REAL asks since Nov 19 was not run: about 130 slow requests (clock_placebo.py is ready). By win rate alone the other clocks won 48 to 51% after Nov 18, which loses at any ask over 50c.",
+  "Half public needs about 1,000 bets to tell +1% from nothing; it finds about 10 a week.",
   "Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet."
  ]
 }
