@@ -136,6 +136,28 @@ def structure():
     return o
 
 
+# seen by a client, not by him (printed papers, the sample film, the two pictures he turns around): our Home button must not be on them
+CLIENT = {"agency/kit/film/hero.html", "agency/offers/paper/agreement-full.html", "agency/offers/paper/agreement.html", "agency/offers/paper/proposal.html", "agency/reviews/show.html"}
+
+
+def own_back(p: str, seen=()) -> bool:
+    """the page's own Back / Open Home link (in it, or drawn by the script beside it) ends on Home, a room or a page that has the way home itself"""
+    if p in seen or not exists(p):
+        return False
+    t, d = text(p), os.path.dirname(p)
+    if any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "renaissance/chrome.js")) or p == "renaissance/home.html" or re.match(r"renaissance/[a-z0-9]+\.html$", p):
+        return True
+    own = "".join(text(q) for q in (os.path.normpath(os.path.join(d, u)).replace(os.sep, "/") for u in re.findall(r'<script[^>]*src="([\w-]+\.js)', t)) if exists(q))
+    for tag in re.findall(r"<a [^>]*>", t + own):
+        m = re.search(r'href="([^"$]+)"', tag)
+        if m and re.search(r'class="(back|go)"|aria-label="Back', tag):
+            r = os.path.normpath(os.path.join("" if m[1].startswith("/") else d, m[1].lstrip("/"))).replace(os.sep, "/")
+            r = r if r.endswith(".html") else r + "/index.html"
+            if own_back(r, (*seen, p)):
+                return True
+    return False
+
+
 def reach(P, o):
     g = text("gate/index.html")
     arena_links = set(re.findall(r'data-to="hub/arena\.html\?a=([a-z]+)"', g))
@@ -150,6 +172,7 @@ def reach(P, o):
             continue
         t = text(p)
         if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav", "renaissance/chrome.js")) \
+                and p not in CLIENT and not own_back(p) \
                 and not (p == "deepfield/index.html" and "../renaissance/home.html" in text("deepfield/app.js")):   # Deep Field draws its own way back (12-25)
             lost.append(p)
     check("c. every Olympus page has the way home (gate-nav directly, or through a11y.js / agora-ui.js) or opts out on purpose", not lost, lost[:12])
