@@ -32,7 +32,7 @@ const hub = {
     const by = {}; w.markets.forEach((m) => { by[m.k] = m; });
     const odd = by[w.odd], flip = Math.sign(odd.r) !== Math.sign(odd.was) && Math.abs(odd.was) >= w.slack && Math.abs(odd.r) >= w.slack;
     const loose = w.markets.filter((m) => m.hold != null && m.hold < 50).map((m) => m.s);
-    put('means', 'NQ is tied to these markets more tightly than in ' + Math.round(more * 100) + '% of weeks since ' + w.first.slice(0, 4) + '. When the threads are tight, one story moves everything at once, so a shock in one market reaches NQ quickly. '
+    put('means', 'NQ is tied to these markets more tightly than in ' + Math.round(more * 100) + '% of weeks since ' + w.first.slice(0, 4) + '. Tight threads mean most markets have been moving on the same days, so a big day in one is rarely alone. '
       + 'The thread that changed most is the ' + low(odd.n) + ': ' + say(odd.r, w.slack) + ' now' + (flip ? ', and three months ago it pulled the other way' : '') + '. '
       + (loose.length ? 'Threads that rarely last (gone or turned three months later more than half the time): ' + loose.join(', ') + '. Do not build a habit on those.' : ''));
     const q = w.month, pc = (x) => Math.round(100 * x.up / Math.max(1, x.n));

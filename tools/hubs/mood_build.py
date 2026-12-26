@@ -17,6 +17,9 @@ RULES, FIXED BEFORE THE FIRST RUN (do not tune)
           twice), and the next session's 9:30-4 range against its own prior 20-session average. Next to the plain rate of all days.
   spans   2021-25, 2026 Jan-Jun, 2026 Jul-Dec; and an older check, 2017 to Oct 2021, on the Nasdaq-100 cash index (closes only).
   verdict "tells you something" only when the difference has the same sign in every span and p < 0.05 after counting every test here.
+size, once more (rule written before its run)  is the range result only today's own range carrying over? Days are split in thirds by today's
+          range against its prior 20-day average; inside each third risk-off is compared with risk-on; the three gaps are averaged and
+          tested by the same block shuffle. "Adds" only when all three gaps point the same way and p stays under 0.05 after counting.
 The same-week agreement (mood and NQ over the SAME 5 days) is a description, not a forecast, and is labelled so.
 NQ from data/NQ_5m.csv, the rest from FRED (see web_build.py). --offline or a failed fetch keeps the last good file."""
 from __future__ import annotations
@@ -171,15 +174,26 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
     sA0, y, gen = side(S["A"]).values, o["rng"].values, np.random.default_rng(1226)
     gap = lambda q: np.nanmean(y[q == -1]) - np.nanmean(y[q == 1])  # noqa: E731
     real_gap, first = gap(sA0), int(np.argmax(np.isfinite(sA0)))
+    rr = (nq["h"] - nq["l"])
+    today = (rr / rr.rolling(20).mean().shift(1)).values
+    third = np.digitize(today, np.nanquantile(today, [1 / 3, 2 / 3])).astype(float)
+    third[~np.isfinite(today)] = np.nan
+    gaps3 = lambda q: [np.nanmean(y[(q == -1) & (third == j)]) - np.nanmean(y[(q == 1) & (third == j)]) for j in range(3)]  # noqa: E731
+    three = gaps3(sA0)
+    third, hits3 = third[first:], 0
     core, yy = sA0[first:], y[first:]
     y, nb, hits = yy, len(core) // 20, 0
     for _ in range(2000):
         q = np.concatenate([core[b * 20:(b + 1) * 20 if b < nb - 1 else None] for b in gen.permutation(nb)])
         hits += abs(gap(q)) >= abs(real_gap)
+        hits3 += abs(np.mean(gaps3(q))) >= abs(np.mean(three))
     p_block = (hits + 1) / 2001
     rng = dict(on=round(float(a.mean()), 3), off=round(float(b.mean()), 3), p=round(p_block, 4),
                spans=[[x["on"]["rng"], x["off"]["rng"]] for x in tabs["A"][:3]])
-    rng["real"] = bool(rng["p"] * (nt + 1) < 0.05 and len({x[1] > x[0] for x in rng["spans"] if None not in x}) == 1)
+    rng["real"] = bool(rng["p"] * (nt + 2) < 0.05 and len({x[1] > x[0] for x in rng["spans"] if None not in x}) == 1)
+    p3 = (hits3 + 1) / 2001
+    rng["thirds"], rng["p3"] = [round(float(x), 3) for x in three], round(p3, 4)
+    rng["adds"] = bool(p3 * (nt + 2) < 0.05 and (min(three) > 0 or max(three) < 0))
     same = (S["E"] * S["own"])[(S["E"].abs() >= CUT) & S["own"].notna()]        # same days on both sides: a description
     A = S["A"].dropna()
     days = list(A.index[-KEEP:])
@@ -209,7 +223,7 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
     return dict(id="mood", asof=days[-1], built=now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), headline=head,
                 source="FRED daily values (St. Louis Fed); NQ futures 5-minute bars", score=int(round(now_s * 100)), state=state, streak=streak, cut=int(CUT * 100),
                 nq5=int(round(float(S["own"].loc[days[-1]]) * 100)), markets=rows, order=ks, hist=hist, whole=whole, spans=[[SPANS[i][0], tabs["A"][i]] for i in range(3)],
-                older=older and dict(first=older["first"], t=older["t"]["A"]), tests=tests, n_tests=nt + 1, rng=rng,
+                older=older and dict(first=older["first"], t=older["t"]["A"]), tests=tests, n_tests=nt + 2, rng=rng,
                 same=dict(hit=int((same > 0).sum()), n=int(len(same))), first=A.index[0])
 
 
