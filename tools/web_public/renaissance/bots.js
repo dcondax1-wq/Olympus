@@ -148,7 +148,7 @@
       for (const a of v.accounts) {
         const ok = a.armed && a.armed.on && a.armed.armed, r = el('div', 'bh-arm-r');
         r.appendChild(el('span', 'bh-arm-n', a.name));
-        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : S.rest ? 'is-ghost' : 'is-red') : 'is-ghost'));
+        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : ep ? 'paused' : 'not known', a.armed ? (ok ? 'is-green' : S.rest ? 'is-ghost' : 'is-red') : 'is-ghost'));
         list.appendChild(r);
       }
       box.appendChild(list);
@@ -227,6 +227,7 @@
   // ------------------------------------------------------------------------------------------------ 05 execution + data connection
   function execBox(v, ctx) {
     const box = U.clear($('bExec')), E = v.execution;
+    box.closest('section').hidden = !E.audit && !E.checks.length && ctx.feed.state !== 'live';   // nothing to show: no empty panel behind a "Show details"
     head(box, '05', 'Execution', 'hEx', E.t ? chip('PC ' + H.ago(ctx.now - E.t)) : null);
     accent(box, S.rest ? '' : v.health.some((x) => x.ok === false) ? 'hud-red' : 'hud-green');
     if (E.audit) {
@@ -289,7 +290,8 @@
     head(box, '07', 'Trades', 'hTr', chip('live · sim'));
     const up = ctx.ages.trades || {};
     if (!v.trades.length) { accent(box, ''); empty(box, 'No live trade on record for this bot yet.'); return; }
-    accent(box, 'hud-green');
+    accent(box, '');
+    nums(box, v.trades.filter((t) => !t.open && t.usd != null).slice(0, 3).map((t, i) => ({ v: H.usd(t.usd, true), u: H.dayText(t.day), s: String((H.ACCOUNTS[t.slug] || {}).name || ''), accent: !i })), 'The last three closed trades');
     const closed = v.trades.filter((t) => !t.open && t.usd != null).slice(0, 24).reverse();
     if (closed.length > 1) {                                                         // each closed trade as a tick: taller = more $, red = a loss
       const mx = Math.max(...closed.map((t) => Math.abs(t.usd))) || 1, won = closed.filter((t) => t.usd > 0.5).length, lost = closed.filter((t) => t.usd < -0.5).length;

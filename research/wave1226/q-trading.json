@@ -127,13 +127,62 @@
    "t": "8 checks in under a second: activity adds up to the trades file to the cent, no page of the lane tells you to arm or start anything.",
    "k": "test",
    "p": "tests/test_w26_q_trading.mjs"
+  },
+  {
+   "t": "Live's week and month table was five rows of dashes; it now shows the real fills on file per account (Zlarior 50K -$185 this week, +$183 in December; Zlarior 25K #2 -$185 and -$406).",
+   "k": "fix",
+   "p": "nq/live.html"
+  },
+  {
+   "t": "'Where each bot stands' was an empty card; it says both bots are paused until Tue Jan 5 and what each one's last trade made.",
+   "k": "fix",
+   "p": "nq/live.html"
+  },
+  {
+   "t": "The trade journal on Live said 'Not known yet'; it lists the last 8 signals with the $ of every account added up.",
+   "k": "fix",
+   "p": "nq/live.html"
+  },
+  {
+   "t": "'Today's trades: not known yet' on a paused weekend now says none, the bots are paused.",
+   "k": "fix",
+   "p": "nq/live.html"
+  },
+  {
+   "t": "PC health said 'No report from the PC at all'; it names the last one, Wed Dec 23, 3:11 PM ET.",
+   "k": "fix",
+   "p": "nq/pchealth.html"
+  },
+  {
+   "t": "The Alerts Center opened on 'No PC post read yet'; it says the PC is off by your choice and why the list is empty.",
+   "k": "fix",
+   "p": "nq/alerts.html"
+  },
+  {
+   "t": "The Brains page gives the last report's date, and one line instead of four about a report that is not there; '0 gates passed' is 'not known now'.",
+   "k": "fix",
+   "p": "nq/brains.html"
+  },
+  {
+   "t": "The Execution panel was empty behind a 'Show details' button; it is hidden until there is something to show.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "The Trades panel shows the last three results before you open it.",
+   "k": "new",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "'Armed unknown' beside each account is 'paused' while your pause runs.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
   }
  ],
  "wire": [],
  "left": [
   "trading/trading.js line 363 and nq/share.js line 51 have the same 'newer heartbeat wins' line; not this lane's files, not changed",
   "tests that need Python's playwright could not run here",
-  "the deep folded cards far down the NQ page still hold some 12 to 12.5 px labels",
-  "Live's 'where each bot stands' stays empty until the PC reports again"
+  "the deep folded cards far down the NQ page still hold some 12 to 12.5 px labels"
  ]
 }

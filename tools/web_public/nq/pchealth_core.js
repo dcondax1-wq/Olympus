@@ -59,7 +59,8 @@
     const out = [];
     const add = (id, title, state, say, fix) => out.push({ id, title, state, say: mask(say), fix: fix ? mask(fix) : null });
     if (!L) {
-      add('report', 'PC report', 'red', 'No report from the PC at all.', 'On the PC: double-click TRADE_HOME, press 1 (Status).');
+      if (num(o.lastT)) add('report', 'PC report', 'red', 'Its last report on this site is from ' + String(o.lastWhen || '') + '. Nothing newer has arrived.', 'On the PC: double-click TRADE_HOME, press 1 (Status).');
+      else add('report', 'PC report', 'red', 'No report from the PC at all.', 'On the PC: double-click TRADE_HOME, press 1 (Status).');
       return finish(out, null);
     }
     const t = postT(L), age = t != null ? now - t : null;
