@@ -2,11 +2,11 @@
 No network. `python tests/test_a_analyst.py` (about 20 s)."""
 import json, os, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
-WEB = ROOT / "tools/web_public/atlaslab"
+WEB = ROOT / "tools/web_public/deepfield"
 
 
 def test_golden_python():
-    from atlaslab import exp_ref
+    from deepfield import exp_ref
     g = json.loads((WEB / "data/golden_exp_browser.json").read_text())
     for c in g["cases"]: assert json.loads(json.dumps(exp_ref.run(g["table"], c["spec"]))) == c["result"], c["spec"]["id"]
 
@@ -22,7 +22,7 @@ def test_same_numbers_on_the_real_table():
     """five specs on the real session table, Python against the browser code"""
     f = WEB / "data/sessions.json"
     if not f.exists(): return
-    from atlaslab import exp_ref
+    from deepfield import exp_ref
     t = json.loads(f.read_text()); S = [
         dict(where=[dict(f="gap_atr", op=">=", v=0.3)], outcome=dict(f="ret_atr", stat="mean"), to="2026-06-30"),
         dict(where=[dict(f="ev_cpi", op="==", v=1)], outcome=dict(f="rth_rng_atr", stat="median")),
@@ -42,7 +42,7 @@ def test_same_numbers_on_the_real_table():
 def test_inbox():
     f = WEB / "data/inbox.json"
     if not f.exists(): return
-    from atlaslab import inbox
+    from deepfield import inbox
     d = json.loads(f.read_text()); assert len(d["items"]) >= 10
     for x in d["items"]:
         assert x["title"] and x["url"].startswith("https://") and x["published"] and x["source"], x

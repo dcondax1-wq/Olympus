@@ -1,4 +1,4 @@
-// ATLAS Research shell (lane a-shell). Fast, no network: a small server of its own + made-up fixtures below (never published).
+// Deep Field shell (lane a-shell). Fast, no network: a small server of its own + made-up fixtures below (never published).
 //   node tests/test_a_shell.mjs            all checks          SHOTS=/some/dir node tests/test_a_shell.mjs   also saves pictures
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'web_public'), require = createRequire(import.meta.url);
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
-const N = await import('../tools/web_public/atlaslab/core/norm.js');
+const N = await import('../tools/web_public/deepfield/core/norm.js');
 let bad = 0; const ok = (name, c, why = '') => { if (!c) bad++; console.log((c ? '[PASS] ' : '[FAIL] ') + name + (c ? '' : '  ' + JSON.stringify(why))); };
 
 // ------------------------------------------------------------------ made-up fixtures
@@ -37,8 +37,8 @@ ok('an experiment row without a result does not break', N.exp({ id: 'x' }).res.v
 
 // ------------------------------------------------------------------ the real page in a browser
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' }; let mode = 'fix';
-const srv = createServer(async (q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), m = /^\/atlaslab\/data\/(\w+)\.json$/.exec(u); if (m) { const j = mode === 'fix' && FIX[m[1]]; s.writeHead(j ? 200 : 404, { 'content-type': 'application/json' }); s.end(j ? JSON.stringify(j) : ''); return; } try { const f = path.join(WEB, u.endsWith('/') ? u + 'index.html' : u); if (!f.startsWith(WEB)) throw 0; const b = await readFile(f); s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(b); } catch (e) { s.writeHead(404); s.end(); } });
-await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const URL0 = `http://127.0.0.1:${srv.address().port}/atlaslab/`, b = await chromium.launch();
+const srv = createServer(async (q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), m = /^\/deepfield\/data\/(\w+)\.json$/.exec(u); if (m) { const j = mode === 'fix' && FIX[m[1]]; s.writeHead(j ? 200 : 404, { 'content-type': 'application/json' }); s.end(j ? JSON.stringify(j) : ''); return; } try { const f = path.join(WEB, u.endsWith('/') ? u + 'index.html' : u); if (!f.startsWith(WEB)) throw 0; const b = await readFile(f); s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(b); } catch (e) { s.writeHead(404); s.end(); } });
+await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const URL0 = `http://127.0.0.1:${srv.address().port}/deepfield/`, b = await chromium.launch();
 const open = async (w, h, scheme) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1, isMobile: w < 500, hasTouch: w < 500, reducedMotion: 'reduce' }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await c.addInitScript((s) => { try { localStorage.setItem('ren.theme', s); } catch (e) { /* */ } }, scheme); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.go = async (r) => { await p.evaluate((x) => { location.hash = x; }, '#/' + r); await p.waitForTimeout(450); }; await p.goto(URL0); await p.waitForTimeout(1300); return p; };
 const wide = async (p) => p.evaluate(() => { const v = document.querySelector('#view'); return Math.max(v.scrollWidth - v.clientWidth, document.documentElement.scrollWidth - innerWidth); });
 const IDS = ['command', 'analyst', 'lab', 'lab?tab=ask', 'lab?tab=queue', 'lab/e1', 'library', 'library/s1', 'evolution', 'skeptic', 'market', 'memory', 'replay', 'unknown', 'graph', 'journal', 'inbox', 'datacenter', 'settings'], OWN = /^(command|lab|library|datacenter|settings)/;

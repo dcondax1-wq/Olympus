@@ -1,5 +1,5 @@
 import fs from 'node:fs'; import assert from 'node:assert';
-const W = new URL('../tools/web_public/atlaslab/', import.meta.url);
+const W = new URL('../tools/web_public/deepfield/', import.meta.url);
 const { run } = await import(new URL('core/exp.js', W));
 const G = JSON.parse(fs.readFileSync(new URL('data/golden_exp_browser.json', W)));
 const near = (a, b, at) => {

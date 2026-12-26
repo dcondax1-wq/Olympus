@@ -170,7 +170,7 @@ export function liveTrades(T) {
     return { id: t.id, day: t.day, bot: t.bot, side: t.side, account: t.an, qty: t.q, entry: t.e, stop: t.s, target: t.tg, exit: t.k, usd: t.usd, R: risk ? t.usd / risk : null, mod: m(t.hm), mins: t.xt && t.t ? Math.max(0, Math.round((t.xt - t.t) / 60)) : null, in_t: t.t }; }).sort((a, b) => b.in_t - a.in_t);
 }
 /** the NQ research app (owner's name, 2026-12-25). One place for its folder */
-export const DEEP = 'atlaslab/', DEEPNAME = 'Deep Field';
+export const DEEP = 'deepfield/', DEEPNAME = 'Deep Field';
 /** one signal copied to three accounts is one decision, not three */
 export const signals = (L) => new Set(L.map((t) => `${t.day} ${t.mod} ${t.bot}`)).size;
 /** replaceChildren that skips what is not there */

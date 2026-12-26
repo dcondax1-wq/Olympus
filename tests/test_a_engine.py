@@ -1,4 +1,4 @@
-"""atlaslab engine: no look-ahead, the experiment numbers, DNA rules, memory that only grows. No network, < 60 s."""
+"""deepfield engine: no look-ahead, the experiment numbers, DNA rules, memory that only grows. No network, < 60 s."""
 import json
 import os
 import random
@@ -7,19 +7,19 @@ import tempfile
 import unittest
 
 _TMP = tempfile.mkdtemp()
-os.environ["ATLASLAB_MEMORY"] = os.path.join(_TMP, "mem")
-os.environ["ATLASLAB_OUT"] = os.path.join(_TMP, "out")
+os.environ["DEEPFIELD_MEMORY"] = os.path.join(_TMP, "mem")
+os.environ["DEEPFIELD_OUT"] = os.path.join(_TMP, "out")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from atlaslab.engine import CONFIRM, HOLDOUT, SEARCH  # noqa: E402
-from atlaslab.engine import backtest as BT  # noqa: E402
-from atlaslab.engine import dna as D  # noqa: E402
-from atlaslab.engine import export, ideas, relate, skeptic  # noqa: E402
-from atlaslab.engine import table as T  # noqa: E402
+from deepfield.engine import CONFIRM, HOLDOUT, SEARCH  # noqa: E402
+from deepfield.engine import backtest as BT  # noqa: E402
+from deepfield.engine import dna as D  # noqa: E402
+from deepfield.engine import export, ideas, relate, skeptic  # noqa: E402
+from deepfield.engine import table as T  # noqa: E402
 
 
 def many(n=60, seed=4):
@@ -116,7 +116,7 @@ class Engine(unittest.TestCase):
 
     def test_same_numbers_as_the_browser_engine(self):
         """data/golden_exp.json (lane a-analyst) pins the browser; mean / prob cases must agree here too."""
-        p = os.path.join(ROOT, "tools", "web_public", "atlaslab", "data", "golden_exp.json")
+        p = os.path.join(ROOT, "tools", "web_public", "deepfield", "data", "golden_exp.json")
         if not os.path.exists(p):
             self.skipTest("no golden file yet")
         with open(p, encoding="utf-8") as f:
@@ -156,7 +156,7 @@ class Engine(unittest.TestCase):
         self.assertGreater(skeptic.deflated(m, 1, 0.0), skeptic.deflated(m, 2000, 0.0))
 
     def test_rules_from_one_question_are_one_line(self):
-        from atlaslab.engine.memory import Memory
+        from deepfield.engine.memory import Memory
         m = Memory()
         q = ideas.relation([{"f": "gap", "op": ">", "v": 0.3}], "o_10_16", "", 1)
         m._exp({**q, "id": "Q9001", "res": {}})
@@ -169,8 +169,8 @@ class Engine(unittest.TestCase):
         self.assertEqual(kids, [q["hash"]] * 2)
 
     def test_run_remembers_and_never_repeats(self):
-        from atlaslab.engine.memory import Memory, path
-        from atlaslab.engine.runner import Run
+        from deepfield.engine.memory import Memory, path
+        from deepfield.engine.runner import Run
         Run(0.5, procs=2, budget={"experiments": 60}, log=lambda *a: None).loop()
         m = Memory()
         self.assertEqual(len(m.exp), 60)
@@ -186,7 +186,7 @@ class Engine(unittest.TestCase):
         self.assertEqual(len(roots), len(set(roots)))
         export.build(log=lambda *a: None)
         for n in ("status", "experiments", "strategies", "skeptic", "queue", "journal", "graph"):
-            with open(os.path.join(os.environ["ATLASLAB_OUT"], n + ".json"), encoding="utf-8") as f:
+            with open(os.path.join(os.environ["DEEPFIELD_OUT"], n + ".json"), encoding="utf-8") as f:
                 json.load(f, parse_constant=lambda c: self.fail(c))
 
 

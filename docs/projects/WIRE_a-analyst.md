@@ -3,15 +3,15 @@
 Page `#/analyst` · title "Analyst" · one line: "Ask anything about NQ. It runs the test and tells you what is fact, estimate, idea and unknown."
 
 ## What the lead wires
-1. **Start the phone's research on every page** (today it starts when the Analyst opens). In `atlaslab/app.js`, once the first page is drawn:
+1. **Start the phone's research on every page** (today it starts when the Analyst opens). In `deepfield/app.js`, once the first page is drawn:
    `import('./core/research.js').then((m) => m.research.start()).catch(() => {});`
    It obeys Settings (`phone.budget`), runs in one tab only, pauses when the page is hidden and sends the shell's `phone` event.
-2. **Precache:** `atlaslab/pages/analyst.js`, `atlaslab/pages/analyst.css`, `atlaslab/core/` `exp.js exp.worker.js loop.js mem.js research.js analyst.js import.js ai.js`, `atlaslab/data/inbox.json`. The files import each other with `?v=1`: the cache must ignore the query, as it does for the other apps.
-3. **Inbox refresh:** `python -m atlaslab inbox` (or `python -m atlaslab.inbox`, `--offline` = only re-run the tests). Free public feeds: arXiv, OpenAlex, Federal Reserve. No key, no email. Run it after `sessions.json` changes.
+2. **Precache:** `deepfield/pages/analyst.js`, `deepfield/pages/analyst.css`, `deepfield/core/` `exp.js exp.worker.js loop.js mem.js research.js analyst.js import.js ai.js`, `deepfield/data/inbox.json`. The files import each other with `?v=1`: the cache must ignore the query, as it does for the other apps.
+3. **Inbox refresh:** `python -m deepfield inbox` (or `python -m deepfield.inbox`, `--offline` = only re-run the tests). Free public feeds: arXiv, OpenAlex, Federal Reserve. No key, no email. Run it after `sessions.json` changes.
 4. **Tests:** `python tests/test_a_analyst.py` (about 20 s, no network, needs node; its `.mjs` and the two question banks sit beside it).
 
 ## Two pinned files
-`data/golden_exp.json` belongs to the engine lane. Mine is `data/golden_exp_browser.json`, written by `python -m atlaslab.exp_ref golden`. The test checks the browser code against both.
+`data/golden_exp.json` belongs to the engine lane. Mine is `data/golden_exp_browser.json`, written by `python -m deepfield.exp_ref golden`. The test checks the browser code against both.
 Verdicts can differ on purpose: the browser also shifts the calendar (`pShift`), so streaks of similar days cannot pass as proof. It uses the worse of `p` and `pShift`, so it is the stricter one.
 
 ## Settings contract
@@ -31,4 +31,4 @@ Both banks were written by the same hand that wrote the rules, so expect new wor
 - NQ against ES at the overnight high uses yesterday's cash high as the stand-in; ES's own overnight high is not in the table.
 - An imported CSV that is not back-adjusted (or is) moves percent columns and `px_open` against the published table; ATR columns match about 97 %.
 - The phone runs tests only while the page is open. "Held up" still means "in this test": about 1 in 100 holds up by luck, and the page says so.
-- **Name: Deep Field** on screen and in answers (owner, 2026-12-25). Still spelled the old way inside, never shown: the event `atlas:research`, the phone database `atlas-research`, the lock, and the storage prefix `atlaslab.` in `core/research.js` (3 places). If the shell's prefix in `core/store.js` changes with the folder, change those 3 too. Page files use relative paths; `atlaslab/exp_ref.py`, `atlaslab/inbox.py` and `tests/test_a_analyst.*` name the web folder and need the new one.
+- **Name: Deep Field** on screen and in answers (owner, 2026-12-25). Still spelled the old way inside, never shown: the event `deepfield:research`, the phone database `deepfield-research`, the lock, and the storage prefix `deepfield.` in `core/research.js` (3 places). If the shell's prefix in `core/store.js` changes with the folder, change those 3 too. Page files use relative paths; `deepfield/exp_ref.py`, `deepfield/inbox.py` and `tests/test_a_analyst.*` name the web folder and need the new one.

@@ -28,9 +28,9 @@ Eleven hub modules for the shell of lane d-core, category Trading. Pages already
 ## Open
 - The tested record ends on Oct 14; ranges after it show the whole record and say so. `research/anatomy` needs a rebuild to move it on.
 - `nq/markets_daily.json` ends on Dec 22, one session behind `nq/hubs/terrain.json`; the page prints both dates.
-- The strategies hub reads `atlaslab/data/strategies.json` (1.1 MB) after the page is drawn. A short summary file from Deep Field would be lighter.
-- `atlaslab/data/unknown.json` did not exist yet; Market discoveries reads it when it comes (items with title / text / n / p).
+- The strategies hub reads `deepfield/data/strategies.json` (1.1 MB) after the page is drawn. A short summary file from Deep Field would be lighter.
+- `deepfield/data/unknown.json` did not exist yet; Market discoveries reads it when it comes (items with title / text / n / p).
 - **Two files, two live totals: fixed at the builder.** `nq/week_review.json` lost every trade the PC's short feed no longer held when it was built (the ATLAS and LIT copies on Zlarior 50K and 25K #2 of Dec 2, 3, 4, 9). `tools/week_review.py` now also takes each account's own fills from `trading/trades.json` (rows with `src: live`); same dollars on all those days. `trades.json` still lacks three rows the PC feed had: Rapid EOD 25K Nov 30 (-$140.40) and Dec 1 (-$101.90), Zlarior 25K #2 Dec 15 (+$0.20); it is rebuilt from the PC's day folders, so they are not typed in by hand. The hubs read `trades.json` and never add the two. The dollars are booked prices: the account balance is the truth, and Headquarters says so.
 - `tests/test_nq_week.py`: two builder checks (Nov 16 and Nov 9 weeks) failed before this change and still do: the results they expect are not in the output for those old days.
 - One row says a trade ended at its target with a result of -$16 (Dec 4, ATLAS 25K); shown as the file has it.
-- The research app is called Deep Field on screen. Its folder is one constant, `DEEP` in `_trade.js` ('atlaslab/' until the rename).
+- The research app is called Deep Field on screen. Its folder is one constant, `DEEP` in `_trade.js` ('deepfield/' until the rename).

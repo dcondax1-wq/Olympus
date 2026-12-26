@@ -211,7 +211,7 @@ NAMES = {  # path: (name, area, hours it may be old, who makes it)
     "trading/leaks.json": ("Money leaks", "trading", 168, "Nightly build"), "ledger/rules.json": ("Account rules", "trading", 1440, "Claude, when MFFU changes them"),
     "omega/data/backlog.json": ("Work backlog", "olympus", 1000, "Claude, on request"), "why/why.json": ("Why trades win or lose", "research", 1000, "Claude, on request"),
     "kalshilab/data/state.json": ("Kalshi lab", "trading", 24, "Cloud job"), "kalshilab/data/scan.json": ("Kalshi scan", "trading", 24, "Cloud job"),
-    "atlaslab/data/status.json": ("NQ research engine", "research", 24, "Cloud job"), "atlaslab/data/sessions.json": ("NQ session table", "research", 96, "Cloud job"), "atlaslab/data/experiments.json": ("NQ experiments", "research", 24, "Cloud job"),
+    "deepfield/data/status.json": ("NQ research engine", "research", 24, "Cloud job"), "deepfield/data/sessions.json": ("NQ session table", "research", 96, "Cloud job"), "deepfield/data/experiments.json": ("NQ experiments", "research", 24, "Cloud job"),
     "nq/week_review.json": ("Trading week review", "trading", 72, "Nightly build"), "nq/ports.json": ("Market context", "trading", 72, "Nightly learning"), "nq/of_days.json": ("Order-flow days", "trading", 96, "The PC, then nightly"),
 }
 DATES = ("asof", "as_of", "updated", "built", "built_at", "made", "generated", "asof_t", "built_t", "made_at", "at", "date", "t")
