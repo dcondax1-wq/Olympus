@@ -286,7 +286,7 @@ function editRoutine(id) {
 }
 
 export default {
-  id: 'habits', title: 'Habits', line: 'Routines, runs, sleep and energy', slots: ['today-mid'], order: 50,
+  id: 'habits', title: 'Habits', line: 'Routines, runs, sleep and energy', slots: ['today-mid'], fold: false, order: 50,
   async mount(el, a) {
     await style(); use(a); slotEl = el; drawSlot(); if (offMin) offMin();
     offMin = a.bus && a.bus.on ? a.bus.on('minute', () => { const t = T(), k = lineKey(K.slotLine(live(), A.st.habitLog, S(), t.day, t.min)); if (k !== slotKey) drawSlot(); }) : null;   // the routine of the hour comes and goes by itself

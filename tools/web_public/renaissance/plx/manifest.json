@@ -38,12 +38,13 @@
    "id": "habits",
    "title": "Habits",
    "line": "Routines, runs, sleep and energy",
-   "src": "./habits.js?v=68818965",
+   "src": "./habits.js?v=177607561",
    "slots": [
     "today-mid"
    ],
    "order": 50,
-   "page": true
+   "page": true,
+   "fold": false
   }
  ]
 }
