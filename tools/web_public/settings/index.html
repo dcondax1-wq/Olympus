@@ -97,7 +97,7 @@
     <article class="ag-card card" id="c-push"><h2>Phone notifications</h2><!-- day-arenas: settings/extras.js, this phone's storage only -->
       <p class="row ro"><span><b>Trade alerts on this phone</b><small id="pushNote">Checking</small></span><span class="st" id="pushSt">—</span></p>
       <a class="go" href="../renaissance/more.html#alerts">Open the notifications card (Send a test)</a>
-      <p class="hint">Which alerts the PC sends (trade opened / closed, quiet hours 23:00-07:00 ET) is set on the PC in notify_settings.json; see "Trade alerts" in the help.</p></article>
+      <p class="hint">Which alerts the PC sends (trade opened / closed, quiet hours 23:00-07:00 ET) is set on the PC.</p></article>
     <article class="ag-card card" id="c-mode"><h2>Default mode</h2><p class="hint">What Jarvis starts in.</p><div class="seg wrap" id="modeSeg" role="radiogroup" aria-label="Default mode"></div></article>
     <article class="ag-card card" id="c-keys"><h2>Brain key and Obsidian</h2>
       <p class="row ro"><span><b>Brain key</b><small id="brainNote">Checking</small></span><span class="st" id="brainSt">—</span></p>
@@ -108,10 +108,10 @@
   <section class="panel" id="p-data" role="tabpanel" aria-labelledby="t-data" hidden>
     <article class="ag-card card" id="c-age"><h2>How old the numbers are</h2><!-- day-arenas: settings/extras.js reads what the money cards saw (olympus/pulse.js) -->
       <p class="row ro"><span><b>Last PC report</b><small id="ageSeen">Checking</small></span><span class="st" id="ageSt">—</span></p>
-      <div class="row ro"><span><b>PC report</b></span><b class="ag-num" id="agePc">—</b></div>
+      <div class="row ro"><span><b>Account numbers</b></span><b class="ag-num" id="agePc">—</b></div>
       <div class="row ro"><span><b>Cloud copy</b></span><b class="ag-num" id="ageCloud">—</b></div></article>
     <article class="ag-card card" id="c-store"><h2>This phone's storage</h2>
-      <p class="hint" id="stWhat">What is saved here: only your own choices and the place you last looked at. Never a key (those stay hidden) and never your money numbers (they live on the servers).</p>
+      <p class="hint" id="stWhat">What is saved here: your choices, and what you typed in the planner, personal, money and journal pages. Clearing one erases it for good. Keys stay hidden.</p>
       <div class="big"><b id="stUse" data-oly-fx="odometer">0 KB</b><span id="stOf">of this site's quota</span></div>
       <div class="bar" id="stBar" aria-hidden="true"><i></i></div>
       <p class="note" id="stNote"></p>
@@ -149,7 +149,7 @@
     <ul class="mr">
       <li><b>Example: Drawdown left $1,805 of $2,000 max loss</b><span>How much you can still lose before the eval fails. The bigger it is, the safer the account.</span></li>
       <li><b>Example: +$412 (+1.98R)</b><span>Every R sits next to its dollars. 1R is the money risked on one trade.</span></li>
-      <li><b>Paper only</b><span>These apps read and show. They never place an order; you go live yourself.</span></li>
+      <li><b>Paper only</b><span>These apps read and show. They never place an order.</span></li>
     </ul>
   </section>
 </main>
@@ -172,7 +172,7 @@
 </div>
 <script type="module" src="settings.js?v=s12"></script>
 <script src="../age.js?v=2" defer></script>
-<script src="extras.js?v=2" defer></script>
+<script src="extras.js?v=3" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='settings';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script src="../renaissance/chrome.js?v=12" defer></script><!-- the new chrome: "‹ area" + the light / dark button, the tab bar (no old dock / pill / seal / Go to) -->
 </body>

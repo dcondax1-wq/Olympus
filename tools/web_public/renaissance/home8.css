@@ -254,4 +254,6 @@ html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-bots { border-color: var(--pz-vio)
 .chart .axl, .chart .vl { font-size: 13px; }
 .hbar.loss .bar i { background: var(--neg); }
 .h8-tl .tm small { white-space: nowrap; }
+html.h8 .pulse[data-rest] .pz-big { font-size: 26px; letter-spacing: -.02em; }
+html.h8 .pulse[data-rest] .pz-big .pmk { display: none; }
 #h8Today[hidden] { display: none; }

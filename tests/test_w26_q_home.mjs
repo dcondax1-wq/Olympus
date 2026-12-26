@@ -45,4 +45,7 @@ const none = ['news', 'calendar', 'backtest', 'password', 'losses', 'charts', 'e
 ok('Home search: everyday words find a page', !none.length, none);
 ok('Home: home.html#map (three old pages send him there) opens Every page', /h === 'map'/.test(ha) && /id === 'map'/.test(ha));
 ok('Settings: no frozen status card, no 57-day-old numbers', !/data-dash3d/.test(read('settings/index.html')));
+const SC = await mod('settings/settingscore.js');
+ok('Settings: the planner, personal and money records are named, and clearing them is not called a mere choice', ['ren.planner.v2', 'ren.planner.tasks', 'ren.personal.v1', 'ren.money.v1'].every((k) => SC.KNOWN_KEYS.some((x) => x[0] === k) && SC.CURRENT_KEYS.includes(k)) && /export before you clear/.test(SC.aboutOf('ren')) && SC.groupOf('ren.planner.v2').name !== 'Ren');
+ok('Settings: nothing tells him to go live', !/go live yourself/.test(read('settings/index.html')));
 console.log(bad ? `${bad} FAILED` : 'q-home: all passed'); process.exit(bad ? 1 : 0);

@@ -306,10 +306,11 @@ function renderRecords() {
   let where = ''; try { where = location.origin; } catch (_) { where = ''; }
   $('addrNow').textContent = 'This phone is saving under: ' + (where || 'this site') + ' (' + rep.present + ' of your records here, ' + C.fmtBytes(rep.bytes) + ').';
   for (const r of rep.rows) {
+    if (!r.present && C.CURRENT_KEYS.indexOf(r.key) < 0) continue;
     const li = h('li'); li.setAttribute('data-key', r.key); li.setAttribute('data-present', r.present ? '1' : '0');
     li.appendChild(h('b', null, r.app));
     li.appendChild(h('small', 'about', r.what));
-    li.appendChild(h('small', null, r.present ? r.key + ' · ' + C.fmtBytes(r.bytes) : r.key + ' · not used yet'));
+    li.appendChild(h('small', null, r.present ? C.fmtBytes(r.bytes) + ' saved' : 'Nothing saved yet'));
     ul.appendChild(li);
   }
 }

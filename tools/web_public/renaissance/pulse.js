@@ -55,6 +55,7 @@ function paint(P, cached, why) {
   /* today */
   const tv = P.today.v;
   const rest = tv == null && P.bots.state === 'off';   /* his own PC-off day: nothing is being waited for */
+  root.toggleAttribute('data-rest', rest);
   text('pzToday', rest ? 'No trades' : tv == null ? '—' : usd(tv, true));
   const tm = $('pzTodayMk'); if (tm) tm.className = 'pmk' + (tv == null ? '' : tv > 0.5 ? ' up' : tv < -0.5 ? ' dn' : ' flat');
   const n = P.today.n != null ? P.today.n : P.accts, nw = `${n} account${n === 1 ? '' : 's'}`, op = num(P.today.open) || 0;

@@ -157,6 +157,51 @@
    "t": "Settings: 'LITE', '22 motes', 'UI cues' and 'beds' are plain words now (Battery, dots, tap sounds)",
    "k": "fix",
    "p": "settings/index.html"
+  },
+  {
+   "t": "Settings, storage list: your planner, tasks, personal lists and money entries were shown as 'Ren: choices this app saved' with a Clear button; now named, with 'export before you clear'",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Settings, 'Your records on this phone' listed 17 old apps but not the planner, personal or money pages you use; now those come first and an old app shows only if this phone has something from it",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Settings, 'How old the numbers are' always said 'not seen yet' unless an old app had been opened; it now reads the copy Home and Trading keep on the phone",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Settings said the phone never holds your money numbers, but the entries you type are saved there; corrected",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Settings ended with 'you go live yourself'; removed, it now only says these apps never place an order",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Settings: the notification note pointed at a code file (notify_settings.json) and sent you to 'Aegis, Helios'; plain words now",
+   "k": "fix",
+   "p": "settings/index.html"
+  },
+  {
+   "t": "Old Home: the plan line said 'bots trade through it' next to a news release while the bots are off; now 'prices can jump'",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "New test: 20 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
+   "k": "test",
+   "p": "tests/test_w26_q_home.mjs"
+  },
+  {
+   "t": "Settings' four tabs, old Home (phone and desktop), Glance, Personal and Home's Every page link looked at in the browser: no page errors, no sideways scroll",
+   "k": "result",
+   "p": "settings/index.html"
   }
  ],
  "wire": [

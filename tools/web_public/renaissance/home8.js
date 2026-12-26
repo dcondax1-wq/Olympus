@@ -142,7 +142,7 @@ function newsNear(m, P) {
     const t = /^(\d{1,2}):(\d{2})$/.exec(String(e && e.time || ''));
     if (!e || e.kind !== 'news' || e.date !== P.ymd || !t) continue;
     const d = Number(t[1]) * 60 + Number(t[2]) - P.min;
-    if (d >= -10 && d <= 60) return `${String(e.title).replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} at ${e.at || e.time} · bots trade through it`;
+    if (d >= -10 && d <= 60) return `${String(e.title).replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} at ${e.at || e.time} · ${m.pc && m.pc.planned || m.ops && m.ops.armed && m.ops.armed.paused ? 'prices can jump' : 'bots trade through it'}`;
   }
   return '';
 }

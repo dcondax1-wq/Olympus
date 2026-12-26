@@ -236,20 +236,26 @@ export const TOUR = [
 // Names for the newer apps (a key's first word decides its group, see groupOf) and what each keeps, in plain words.
 Object.assign(APP_NAMES, { journal: 'Journal', planner: 'Planner', lyceum: 'Lyceum', epilogue: 'Epilogue', argo: 'Argo', oikos: 'Oikos', compass: 'Compass', stoa: 'Stoa', mint: 'Mint',
   arbiter: 'Arbiter', moirai: 'Moirai', hera: 'Hera', pnyx: 'Pnyx', inbox: 'Inbox', chronos: 'Chronos', hephaestus: 'Hephaestus', atlas: 'Atlas', le: 'Zenith (dashboard)', daphne: 'Daphne',
-  athens: 'Athens' });
+  athens: 'Athens', ren: 'Home, Planner, Personal and Money', gate: 'Olympus menu' });
 Object.assign(APP_ABOUT, { journal: 'Your trade journal entries: only here, export them', planner: 'Your day plan, tasks, habits and notes', lyceum: 'Your daily quiz answers and streak',
   epilogue: 'Your end-of-day notes', argo: 'Your goals and their progress', oikos: 'Your household money entries', compass: 'Your compass choices and state', stoa: 'What you marked as done',
   mint: 'The history of the paper money streams', arbiter: 'Your paper tracker (never real orders)', moirai: 'Your choices', atlas: 'Your favourites, pinned rooms and recent rooms',
+  ren: 'Your planner, tasks, personal lists and money entries: they live only here, so export before you clear', gate: 'Your menu choices',
   hera: 'Your plan choices', pnyx: 'Your calculator choices', inbox: 'What you read', chronos: 'Your clock choices', hephaestus: 'Your dials' });
 /** the keys that hold YOUR own records (they exist nowhere else): what they are, in plain words. A key that is not on the phone is listed as "not used yet". */
 export const KNOWN_KEYS = [
+  ['ren.planner.v2', 'Planner', 'Your calendar, habits and plans'], ['ren.planner.tasks', 'Planner tasks', 'Your to-do list'],
+  ['ren.personal.v1', 'Personal', 'Your shifts, bills, dates and notes'], ['ren.personal.lock', 'Personal, locked', 'The same lists when you turn the passcode on'],
+  ['ren.money.v1', 'Money', 'The entries and savings goals you typed'],
   ['ledger.v1', 'Ledger', 'Your money record: every fee, payout and entry you typed'], ['journal.v1', 'Journal', 'Your trade journal'],
-  ['planner.agora.v1', 'Planner', 'Your day plan, tasks and habits'], ['planner.v1', 'Planner', 'Your plan (older copy)'], ['lyceum.v1', 'Lyceum', 'Your quiz answers and streak'],
+  ['planner.agora.v1', 'Old planner', 'Your day plan, tasks and habits'], ['planner.v1', 'Oldest planner', 'Your plan (older copy)'], ['lyceum.v1', 'Lyceum', 'Your quiz answers and streak'],
   ['epilogue.v1', 'Epilogue', 'Your end-of-day notes'], ['argo.goals.v1', 'Argo', 'Your goals'], ['oikos.v1', 'Oikos', 'Your household money entries'],
   ['compass.state.v1', 'Compass', 'Your compass state'], ['stoa.state.v1', 'Stoa', 'What you marked done'], ['mint.hist.v1', 'Mint', 'The paper money streams history'],
   ['arbiter.paper.v1', 'Arbiter', 'Your paper tracker'], ['moirai.v1', 'Moirai', 'Your choices'], ['jarvis.orb.fav', 'Jarvis switcher', 'Your favourite apps'],
   ['oly.launcher.fav', 'Launcher', 'Your favourite apps'], ['olympus.atlas.v1', 'Atlas', 'Your pinned and recent rooms'], ['olympus.welcome.v1', 'Welcome card', 'That you saw the welcome'],
 ];
+/** the pages in use today: always in the list; a record of an app that is gone shows only when this phone really has one */
+export const CURRENT_KEYS = ['ren.planner.v2', 'ren.planner.tasks', 'ren.personal.v1', 'ren.money.v1', 'ledger.v1', 'journal.v1'];
 /** { rows: [{ key, app, what, present, bytes }], present, bytes } for the known keys; a secret is never read */
 export function recordsReport(st) {
   const rows = KNOWN_KEYS.map(([key, app, what]) => {
