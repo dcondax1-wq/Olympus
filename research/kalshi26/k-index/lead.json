@@ -1,0 +1,32 @@
+{
+"test_settle_hours": 0,
+"test": {
+"n": 0
+},
+"test_boot": null,
+"all_but_nov20": {
+"n": 64,
+"days": 42,
+"won": 0.641,
+"price": 0.528,
+"cents": 10.15,
+"roi": 0.1884,
+"t": 2.05
+},
+"all_but_nov20_boot": [
+0.1884,
+0.0137,
+0.3813,
+0.0163
+],
+"old_blocks": {
+"n": 57,
+"days": 40,
+"won": 0.649,
+"price": 0.555,
+"cents": 8.3,
+"roi": 0.1467,
+"t": 1.83
+},
+"passed": false
+}
