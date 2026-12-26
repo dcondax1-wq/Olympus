@@ -13,7 +13,7 @@ const el = (tag, at, ...kids) => {
 };
 let S = { v: 1, deals: [], cur: '', me: {}, hist: [] }, D = null, tab = 'talk', q = 0, paper = 'proposal.html', dr = null, tpl = null, blocked = false;
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.deals)) S = Object.assign(S, s); } catch (e) { /* a broken copy starts fresh */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!blocked) { blocked = true; toast('This phone is not saving. Download the client file before you leave.'); } } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem('agency.close.summary', JSON.stringify(C.summary(S.deals, D && D.words.followups, today(), Date.now()))); } catch (e) { if (!blocked) { blocked = true; toast('This phone is not saving. Download the client file before you leave.'); } } };
 let tt = 0;
 function toast(t) { const b = $('toast'); b.textContent = t; b.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => b.classList.remove('on'), 2600); }
 
@@ -169,10 +169,10 @@ function follow() {
   if (!named()) return el('div', { class: 'empty' }, el('h2', { text: 'No client yet' }), el('p', { class: 'sub', text: 'Start with a talk. The follow-ups write themselves from it.' }), el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Start a client', onclick: () => { need(); q = 0; go('talk'); } })));
   const d = deal(), rows = C.plan(d, m().followups, today()), next = rows.find((r) => r.state !== 'done'), mail = d.data.email;
   const say = { today: 'Today', late: 'Due since ', done: 'Done', wait: 'After you send', later: '' };
-  const head = d.status === 'yes' ? 'They said yes' : d.status === 'no' ? 'They said no. Stop here.' : !d.sent ? 'Send it, then mark it sent' : next && next.state !== 'later' ? 'One to send today' : next ? 'Next one ' + C.shortDay(next.when) : 'All follow-ups done';
+  const head = d.status === 'yes' ? 'They said yes' : d.status === 'no' ? 'They said no. Stop here.' : !d.sent ? 'Send it, then mark it sent' : next && next.state !== 'later' ? 'One to send today' : next ? 'Next one: ' + C.shortDay(next.when) : 'All follow-ups done';
   const set = (s) => () => { d.status = d.status === s ? '' : s; save(); draw(); };
   const body = (f) => el('div', {}, el('div', { class: 'mail' }, el('b', { text: f.subject }), f.body),
-    el('div', { class: 'acts' }, C.validMail(mail) && !d.data.sample && !d.data.no_email ? el('a', { class: 'btn' + (f === next ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
+    el('div', { class: 'acts' }, C.validMail(mail) && !d.data.sample && !d.data.no_email ? el('a', { class: 'btn' + (f === next && f.state !== 'later' ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
       el('button', { class: 'btn', type: 'button', text: 'Copy', onclick: () => copy(f.subject + '\n\n' + f.body) }),
       el('button', { class: 'btn', type: 'button', text: f.state === 'done' ? 'Not sent after all' : 'I sent it', onclick: () => { if (f.state === 'done') { delete d.done[f.id]; if (f.id === 'send') d.sent = ''; } else { d.done[f.id] = 1; if (f.id === 'send') d.sent = today(); } save(); draw(); } })));
   return el('div', {}, el('h2', { text: head }), el('p', { class: 'sub', text: d.status === 'no' ? 'One thank you, then never again unless they write to you.' : d.data.no_email ? 'They asked for no more emails. Call them, or hand the papers over in person.' : 'You send every message yourself. Email only: a text needs their yes first. A no ends it.' }),

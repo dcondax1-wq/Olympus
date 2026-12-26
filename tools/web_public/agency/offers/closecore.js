@@ -227,3 +227,9 @@ export function fromIntake(i) {
 }
 export const validMail = (e) => /^[^\s@?&#<>"',;:()]+@[^\s@?&#<>"',;:()]+\.[A-Za-z]{2,}$/.test(s1(e));
 export const sameBiz = (d, h) => s1(d.name).toLowerCase() === s1(h.name).toLowerCase() && s1(d.town).toLowerCase() === s1(h.city).toLowerCase();
+/** One line for the agency cockpit (localStorage 'agency.close.summary', the shape of the other agency.<part>.summary). Counts only, no names. */
+export function summary(deals, fu, today, ms) {
+  const real = (deals || []).filter((d) => !d.data.sample), out = real.filter((d) => d.sent && !d.status), won = real.filter((d) => d.status === 'yes').length;
+  const due = out.filter((d) => plan(d, fu || [], today).some((f) => f.state === 'today' || f.state === 'late')).length;
+  return { n: out.length, label: out.length === 1 ? '1 proposal out' : out.length + ' proposals out', next: due ? (due === 1 ? '1 follow-up due today' : due + ' follow-ups due today') : 'No follow-up due', t: Math.round(ms / 1000), pipe: { talks: real.length, sent: out.length, due, won } };
+}

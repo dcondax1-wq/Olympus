@@ -119,6 +119,8 @@ summary::-webkit-details-marker{display:none}
 .grid12 i{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .grid12 i:before{content:"";display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(var(--n,0));background:var(--ink)}
 .grid12 em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.side>div+div{margin-top:40px}
+#others{margin:0 0 40px}
 .empty{padding:16px 0 8px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,16px);background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 18px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 40px);z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -143,6 +145,7 @@ summary::-webkit-details-marker{display:none}
  .cmp td+td{padding-left:12px}
  .seg{max-width:560px}
  .side{display:grid;grid-template-columns:340px minmax(0,1fr);gap:64px;align-items:start}
+ .side>div+div{margin-top:0}
  .side .view{margin-top:0;height:78vh}
  .prac{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:96px}
  .prac .sec{margin-top:0}
@@ -150,3 +153,5 @@ summary::-webkit-details-marker{display:none}
 }
 @media (hover:hover){.btn:hover{background:var(--sunk)}.btn.main:hover{background:var(--press)}.pick:hover,.pk:not([aria-pressed=true]):hover{border-color:var(--ink)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.new{animation:fade .2s}@keyframes fade{from{opacity:0}}}
+main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}   /* the last line stays clear of the assistant button */
+@media (max-width:360px){.pk{font-size:15px;padding:10px 8px}.tabs button{font-size:15px;padding:0 2px}}

@@ -129,3 +129,4 @@ h2{font-family:var(--display);font-size:28px;line-height:1.1;letter-spacing:-.02
  .next li:before{font-size:18px}
  .next li{grid-template-columns:28px 1fr;padding:3px 0}
 }
+@media screen and (min-width:641px) and (max-width:760px){.page{padding:40px 36px}.hero{gap:32px}h1{font-size:44px}}

@@ -123,6 +123,7 @@ out.money = C.money(x.book, 'starter', 'once');
 const L = { name: 'Oak Deck Co', city: 'Frederick', phone: '(240) 200-0001', website: 'https://www.oakdeck.test/home?x=1', trade: 'auto_repair', noEmail: true };
 out.call = C.fromCall(L); out.same = [C.sameBiz({ name: 'OAK deck co', town: 'frederick' }, L), C.sameBiz({ name: 'Oak Deck Co', town: 'York' }, L)];
 out.mine = C.mine({ name: 'Mine' }, { settings: { biz: 'Old', phone: '1' } }, { me: { your_email: 'a@b.co' } });
+out.sum = C.summary([{ data: { sample: true }, sent: '2026-12-24' }, { data: {}, sent: '2026-12-24', done: { send: 1 } }, { data: {}, sent: '2026-12-24', status: 'yes' }, { data: {} }], fu, '2026-12-28', 5000);
 out.drill = [C.nextDrill(D, []).id, C.nextDrill(D, D.map((o) => ({ id: o.id, n: o.id === 'half' ? 10 : 90 }))).id];
 console.log(JSON.stringify(out));
 """
@@ -148,6 +149,7 @@ else:
     ok("d. the owner's 12-month money is the price book's", o["money"]["once"] == st["setup"] + 12 * cp["monthly"] and o["money"]["none"] == 12 * nu["monthly"])
     ok("d. a lead from the call copilot becomes a client, and is found again, not doubled", o["call"]["domain"] == "oakdeck.test" and o["call"]["trade"] == "auto repair" and o["call"]["no_email"] and o["same"] == [True, False], o["call"])
     ok("d. his details come from here first, then the call copilot, then outreach", o["mine"] == {"name": "Mine", "phone": "1", "email": "a@b.co", "postal": ""}, o["mine"])
+    ok("d. the cockpit line counts real deals only", o["sum"]["n"] == 1 and o["sum"]["next"] == "1 follow-up due today" and o["sum"]["pipe"] == {"talks": 3, "sent": 1, "due": 1, "won": 1}, o["sum"])
     ok("d. practice starts with the untried, then the weakest", o["drill"] == ["price", "half"], o["drill"])
 print(f"\n{'OK' if not FAILS else 'FAILED: ' + ', '.join(FAILS)}")
 sys.exit(1 if FAILS else 0)
