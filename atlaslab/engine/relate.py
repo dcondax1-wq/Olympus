@@ -8,6 +8,7 @@ p   = 2,000 shuffles, one mulberry32(7) stream: every base row gets a u, the n s
 from __future__ import annotations
 
 import math
+import os
 from statistics import NormalDist
 
 import numpy as np
@@ -15,7 +16,7 @@ import numpy as np
 from . import table as T
 
 _N = NormalDist()
-DRAWS = 2000
+DRAWS = 2000 if not os.environ.get("ATLASLAB_LUCK") else 400          # luck worlds only need p to two digits
 OPS = {">": np.greater, "<": np.less, ">=": np.greater_equal, "<=": np.less_equal, "==": np.equal}
 
 
@@ -68,7 +69,7 @@ def run(spec: dict, cols=None, iso=None) -> dict:
     f = np.median if how == "median" else np.mean
     u = mulberry32(7, DRAWS * n).reshape(DRAWS, n)
     bs = np.sort(f(a[(u * n).astype(int)], axis=1))
-    lo, hi = float(bs[50]), float(bs[1949])
+    lo, hi = float(bs[DRAWS // 40]), float(bs[DRAWS - DRAWS // 40 - 1])
     if n < N:
         u = mulberry32(7, DRAWS * N).reshape(DRAWS, N)
         fake = f(x[np.argpartition(u, n - 1, axis=1)[:, :n]], axis=1) - base

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 import json
 
 import numpy as np
@@ -13,9 +14,11 @@ from . import table as T
 OUT_FAM = {"o_day": "Direction of the day", "o_30": "The open", "o_60": "The open", "o_10_16": "Direction after 10:00", "o_1030_16": "Direction after 10:30",
            "o_12_16": "Afternoon direction", "o_15_16": "The last hour", "o_range": "How big the day is", "o_range_pm": "How big the afternoon is",
            "o_eff": "Trend day or chop", "o_both": "Trend day or chop", "o_fill": "Gaps"}
+OBVIOUS = {"How big the day is", "How big the afternoon is", "Gaps"}   # volatility clusters, small gaps fill: true, known, not an edge
 DIRECTION = {"o_day": "09:35", "o_30": "09:35", "o_60": "09:35", "o_10_16": "10:00", "o_1030_16": "10:30", "o_12_16": "12:00", "o_15_16": "15:00"}
 
 
+@functools.lru_cache(maxsize=2)
 def conditions(q=(1 / 3, 2 / 3)):
     """two cuts for every number (thirds of the SEARCH years only), every value for flags."""
     t = T.load()
@@ -144,10 +147,10 @@ def breed(mem, rng, n, cond, per_root, max_gen=14):
     S.sort(key=lambda e: -e["res"]["score"])
     used, par, roots = {}, [], {}
     for e in list(mem.strategies()) + [q for q in mem.queue.values() if q["kind"] == "strategy"]:
-        roots[e["root"]] = roots.get(e["root"], 0) + 1
+        roots[mem.line(e)] = roots.get(mem.line(e), 0) + 1
     for e in S:
         dead = mem.checks.get(e["id"], {}).get("confirm") and not mem.checks[e["id"]]["confirm"]["res"].get("ok")
-        if dead or used.get(e["fam"], 0) >= 5 or roots[e["root"]] >= per_root or e["gen"] >= max_gen:
+        if dead or used.get(e["fam"], 0) >= 5 or roots[mem.line(e)] >= per_root or e["gen"] >= max_gen:
             continue                                            # a parent that failed the check years has no more children
         used[e["fam"]] = used.get(e["fam"], 0) + 1
         par.append(e)

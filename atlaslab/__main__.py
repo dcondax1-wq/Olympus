@@ -1,4 +1,4 @@
-"""python -m atlaslab run --minutes N | export | status | ask '<json spec>' | market ... | inbox ...   (paper research only)"""
+"""python -m atlaslab run --minutes N | luck --worlds N | export | status | ask '<json spec>' | market ... | inbox ...   (paper research only)"""
 import argparse
 import importlib
 import json
@@ -25,6 +25,9 @@ def main(argv=None):
     r.add_argument("--seed", type=int)
     r.add_argument("--experiments", type=int, help="most new experiments in this run")
     r.add_argument("--no-export", action="store_true")
+    k = sub.add_parser("luck", help="replay the whole search in worlds where direction is a coin flip")
+    k.add_argument("--worlds", type=int, default=8)
+    k.add_argument("--procs", type=int, default=0)
     sub.add_parser("export", help="memory -> the page's data files")
     sub.add_parser("status", help="what is in memory")
     a = sub.add_parser("ask", help="one question, not recorded; never past 2026-06-30")
@@ -38,6 +41,10 @@ def main(argv=None):
         if not o.no_export:
             from .engine import export
             export.build()
+    elif o.cmd == "luck":
+        from .engine import export, luck
+        luck.main(o.worlds, o.procs)
+        export.build()
     elif o.cmd == "export":
         from .engine import export
         export.build()

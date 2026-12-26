@@ -46,6 +46,7 @@ def read(name) -> list:
 class Memory:
     def __init__(self):
         self.exp = {}
+        self._line = {}
         self.hash = {}
         self.checks = {}
         self.queue = {}
@@ -67,6 +68,17 @@ class Memory:
         self.exp[e["id"]] = e
         self.hash[e["hash"]] = e["id"]
         self.queue.pop(e["hash"], None)
+
+    def line(self, e) -> str:
+        """the family line of a strategy: its first ancestor, and for rules born from a question, that question's own first
+        ancestor. Six exits on one idea are one line, so they share one search budget and one look at the sealed months."""
+        r = e.get("root") or e["hash"]
+        if r not in self._line:
+            top = self.exp.get(self.hash.get(r)) or self.queue.get(r) or e
+            while top["parents"] and top["parents"][0] in self.exp and (top["kind"] == "relation" or top["parents"][0][0] == "Q"):
+                top = self.exp[top["parents"][0]]
+            self._line[r] = top["hash"]
+        return self._line[r]
 
     def known(self, h) -> bool:
         return h in self.hash or h in self.queue

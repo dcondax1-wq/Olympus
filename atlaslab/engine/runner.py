@@ -13,7 +13,7 @@ from . import ideas, relate, skeptic
 from . import table as T
 from .memory import Memory, append, now
 
-BUDGET = {"experiments": 900, "per_family": 140, "per_line": 60, "skeptic_per_line": 3}
+BUDGET = {"experiments": 240, "per_family": 40, "per_line": 60, "skeptic_per_line": 3}      # a run; every try also raises the bar for all the others
 REST_AFTER = 70          # tries in a family without one worth keeping before it rests
 
 
@@ -57,10 +57,23 @@ def promising(r):
     return r["n"] >= 60 and r["t"] >= 2.0 and r["pf"] >= 1.1 and r["net"] > 0 and r["score"] >= 1.4
 
 
+class Here:
+    """a pool of one: the job is done on the spot."""
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        pass
+
+    def apply_async(self, f, a):
+        r = f(*a)
+        return type("Done", (), {"ready": lambda s: True, "get": lambda s: r})()
+
+
 class Run:
     def __init__(self, minutes, procs=None, seed=None, budget=None, log=print):
         self.end = time.time() + minutes * 60
-        self.procs = procs or max(1, os.cpu_count() or 1)
+        self.procs = max(1, os.cpu_count() or 1) if procs is None else procs      # 0 = in this process (luck worlds)
         self.b = dict(BUDGET, **(budget or {}))
         self.log = log
         self.m = Memory()
@@ -84,6 +97,8 @@ class Run:
         k = (q["kind"], q["fam"])
         n, g = self.best.get(k, (0, 0))
         u = self.fam.get(k, 0)
+        if q["kind"] == "relation" and q["fam"] in ideas.OBVIOUS:   # yes-answers here are cheap (size and gaps): no bonus for them
+            return q["prio"] - 0.8 - 0.3 * q["depth"] - u / 60
         return q["prio"] + 2.0 * (g + 1) / (n + 5) - u / 60 - (3 if n >= REST_AFTER and g == 0 else 0)
 
     def pick(self):
@@ -137,8 +152,8 @@ class Run:
             m.check(id, "confirm", r)
             if not r["ok"]:
                 m.note("failed", f"{D.name(e['dna'])} ({id}) did not repeat", f"It made {e['res']['netR']:+.1f}R in 2021-24, then {r.get('netR', 0):+.1f}R in 2025 to mid 2026 ({r['n']} trades).", id, key="c:" + id)
-            elif self.sk.get(e["root"], 0) < self.b["skeptic_per_line"]:
-                self.sk[e["root"]] = self.sk.get(e["root"], 0) + 1
+            elif self.sk.get(m.line(e), 0) < self.b["skeptic_per_line"] and not os.environ.get("ATLASLAB_LUCK"):
+                self.sk[m.line(e)] = self.sk.get(m.line(e), 0) + 1
                 self.tests.append(("skeptic", id, e["dna"]))
         elif kind == "skeptic":
             m.check(id, "skeptic", r)
@@ -147,15 +162,15 @@ class Run:
                    "It passed every test The Skeptic has before the luck count." if r["alive"] else "Failed: " + ", ".join(bad) + ".", id, key="s:" + id)
         elif kind == "holdout":
             m.check(id, "holdout", r)
-            m.note("holdout", f"Sealed months opened for {D.name(m.exp[id]['dna'])} ({id})", f"{r['n']} trades from 2026-07 on, {r.get('netR', 0):+.1f}R: {'it held' if r['ok'] else 'it did not hold'}. No second look for this family line.", id, key="h:" + id)
+            m.note("holdout", f"Sealed months opened for {D.name(m.exp[id]['dna'])} ({id})", f"{r['n']} trades from 2026-07 on, {r.get('netR', 0):+.1f}R: {'it held' if r['ok'] else 'too few trades to judge' if r['n'] < 15 else 'it did not hold'}. No second look for this family line.", id, key="h:" + id)
 
     def looks(self):
         """one look at the sealed months a family line: its best survivor by the daily Sharpe on the open years."""
         m, by = self.m, {}
-        seen = {m.exp[i]["root"] for i, c in m.checks.items() if "holdout" in c}
+        seen = {m.line(m.exp[i]) for i, c in m.checks.items() if "holdout" in c}
         for i, c in m.checks.items():
-            if "skeptic" in c and c["skeptic"]["res"]["alive"] and m.exp[i]["root"] not in seen:
-                by.setdefault(m.exp[i]["root"], []).append(i)
+            if "skeptic" in c and c["skeptic"]["res"]["alive"] and m.line(m.exp[i]) not in seen:
+                by.setdefault(m.line(m.exp[i]), []).append(i)
         return [("holdout", i, m.exp[i]["dna"]) for i in (max(v, key=lambda i: m.checks[i]["skeptic"]["res"]["m"]["sr"]) for v in by.values())]
 
     def loop(self):
@@ -171,10 +186,10 @@ class Run:
         self.log(f"run {self.id}: {len(self.m.exp)} experiments in memory, {len(self.m.queue)} waiting ({added} new), {self.procs} processes")
         self.fly = {}
         try:
-            with mp.get_context("fork" if "fork" in mp.get_all_start_methods() else "spawn").Pool(self.procs, _init) as p:
+            with (mp.get_context("fork" if "fork" in mp.get_all_start_methods() else "spawn").Pool(self.procs, _init) if self.procs else Here()) as p:
                 live = []
                 while True:
-                    while len(live) < self.procs * 2 and time.time() < self.end:
+                    while len(live) < max(self.procs * 2, 1) and time.time() < self.end:
                         j = self.pick()
                         if not j:
                             break
