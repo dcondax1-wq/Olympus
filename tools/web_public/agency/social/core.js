@@ -32,7 +32,13 @@ const shuffle = (a, seed) => a.map((x, i) => [hash(seed + '|' + i + '|' + (x.h |
 /* one full mix = 12 posts; more posts add from the back. No kind twice in a row. */
 const MIX = ['service', 'tip', 'photo', 'check', 'season', 'faq', 'service', 'review', 'tip', 'engage', 'offer', 'local', 'tip', 'photo', 'service', 'faq', 'team', 'tip', 'book', 'service'];
 
-export function plan(pack, common, brand, ym, n = 12) {
+const PAST = new Map();
+/* the lines of the three months before, so a client does not read the same thing twice in a row */
+function recent(pack, common, brand, ym) {
+  const key = pack.id + '|' + (brand.id || '') + '|' + town(brand.city).st + '|', b = { id: brand.id, trade: brand.trade, city: brand.city }; if (!PAST.has(key + ym)) { let m = (+ym.slice(0, 4) - 1) + '-01', last = []; for (; m <= ym; m = shift(m, 1)) { PAST.set(key + m, new Map(last.flatMap((L, i) => L.map(h => [h, i])))); const raw = []; plan(pack, common, b, m, 12, raw, PAST.get(key + m)); last = [...last, raw].slice(-3); } } return PAST.get(key + ym);
+}
+export function plan(pack, common, brand, ym, n = 12, raw = [], past = null) {
+  past = past || recent(pack, common, brand, ym);
   const [y, m] = ym.split('-').map(Number), t = town(brand.city), z = zone(t.st), sea = SEASON(m), idx = y * 12 + m, seed = (brand.id || '') + pack.id, no = new Set(Object.entries(brand.answers || {}).filter(a => a[1] === 'no').map(a => a[0]));
   const ok = x => (!x.m || x.m.includes(m)) && (!x.s || x.s === sea) && (!x.z || x.z.includes(z)), pool = {}; for (const x of [...pack.items, ...common.items]) if (ok(x)) (pool[x.k] = pool[x.k] || []).push(x);
   // the days: the trade's own posting hours, spread over the month; holidays keep their own date
@@ -44,7 +50,7 @@ export function plan(pack, common, brand, ym, n = 12) {
   const used = {}, seen = new Set(), count = {}, posts = []; let prev = '';
   for (const s of all) {
     let x, k; if (s.hol) { k = 'holiday'; const v = (pack.holiday || {})[s.hol.key] || common.holiday[s.hol.key], c = v[idx % v.length]; x = { h: c[0], b: c[1] }; }
-    else { let j = want.findIndex(q => q !== prev); if (j < 0) j = 0; k = want.splice(j, 1)[0]; const L = shuffle(pool[k], seed + k), st = ((idx * (quota[k] || 1)) % L.length + (used[k] || 0)) % L.length; used[k] = (used[k] || 0) + 1; const good = y => !(y.ask && no.has(y.ask)), ring = L.map((_, q) => L[(st + q) % L.length]); x = ring.find(y => good(y) && !seen.has(y.h)) || pool.tip.find(y => good(y) && !seen.has(y.h)) || ring.find(good) || pool.tip.find(good); k = x.k; seen.add(x.h); }
+    else { let j = want.findIndex(q => q !== prev); if (j < 0) j = 0; k = want.splice(j, 1)[0]; const L = shuffle(pool[k], seed + k), st = ((idx * (quota[k] || 1)) % L.length + (used[k] || 0)) % L.length; used[k] = (used[k] || 0) + 1; const good = y => !(y.ask && no.has(y.ask)), ring = L.map((_, q) => L[(st + q) % L.length]); const fresh = y => good(y) && !seen.has(y.h), age = y => past.has(y.h) ? past.get(y.h) : -1, byAge = (a, z) => age(a) - age(z), F = ring.filter(fresh).sort(byAge); x = (F[0] && age(F[0]) < 2 ? F[0] : null) || pool.tip.filter(fresh).sort(byAge)[0] || F[0] || ring.find(good) || pool.tip.find(good); raw.push(x.h); k = x.k; seen.add(x.h); }
     prev = k; const i = posts.length; posts.push(fill({ id: s.date + (posts.some(p => p.date === s.date) ? 'b' : ''), date: s.date, time: s.time, k, n: (count[k] = (count[k] || 0) + 1) - 1, h: x.h, b: x.b || '', li: x.li, ask: x.ask, shot: x.shot, hol: s.hol && s.hol.key, holName: s.hol && s.hol.name, holDate: s.hol && s.hol.date, calm: s.hol && s.hol.calm }, pack, common, brand, idx));
   }
   return posts;
@@ -65,6 +71,8 @@ export function caption(post, pack, brand, where = 'social') {
   const li = post.li ? post.li.map(s => '• ' + s).join('\n') : '', out = [plain(post.h) + (/[.!?…]$/.test(plain(post.h)) ? '' : '.'), [post.b, li].filter(Boolean).join('\n\n'), cta, pack.tail || ''].filter(Boolean);
   let s = out.join('\n\n'); if (where === 'google') s = s.replace(PHONE, '').replace(/[ \t]+\n/g, '\n').trim(); else s += '\n\n' + hashtags(post, pack, brand).join(' '); return s;
 }
+/* the reel's caption lists its own tips */
+export function reelCaption(sc, posts, pack, brand) { const t = sc.slice(1, -1), base = { k: 'tip', date: t[0].date, h: sc[0].h, b: t.map((p, i) => `${i + 1}. ${plain(p.h)}${/[.!?]$/.test(plain(p.h)) ? '' : ':'} ${p.b}`).join('\n\n') }; return caption(base, pack, brand); }
 /* what must be true before a post may go out */
 export function questions(posts, brand) { const a = brand.answers || {}; return [...new Map(posts.filter(p => p.ask).map(p => [p.ask, { q: p.ask, a: a[p.ask] || '', post: p }])).values()]; }
 export const waiting = (post, brand) => !!post.ask && (brand.answers || {})[post.ask] !== 'yes';
