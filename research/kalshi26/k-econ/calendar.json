@@ -1804,12 +1804,12 @@
     "from_past_releases": 57,
     "odds_same_strike": 0.197,
     "who_was_closer": {
-     "price": 0.1254,
-     "nowcast": 0.1537,
-     "releases": 15
+     "price": 0.1406,
+     "nowcast": 0.147,
+     "releases": 18
     }
    },
-   "usual_move_cents_last_day": null
+   "usual_move_cents_last_day": 9.1
   },
   {
    "event": "KXPCECORE-26DEC",
@@ -1886,9 +1886,9 @@
     "from_past_releases": 148,
     "odds_same_strike": 0.612,
     "who_was_closer": {
-     "price": 0.1107,
-     "nowcast": 0.2515,
-     "releases": 15
+     "price": 0.1029,
+     "nowcast": 0.2354,
+     "releases": 17
     }
    },
    "usual_move_cents_last_day": null
