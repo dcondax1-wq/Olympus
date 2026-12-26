@@ -2,7 +2,7 @@
 import json, os, sys, time, datetime as dt
 sys.path.insert(0, "/home/user/kshare"); import kx
 HERE = os.path.dirname(os.path.abspath(__file__)); L = os.path.expanduser("~/.cache/kmaker/live"); O = json.load(open(f"{L}/chosen.json"))["100|today"]; ts = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
-P = {}
+P = {}; WHICH = sys.argv[1] if len(sys.argv) > 1 else "100|today"
 for p in json.load(open(f"{L}/programs.json")): P.setdefault(p["market_ticker"], p)
 now = int(time.time()); r = kx.get("markets/candlesticks", market_tickers=",".join(O), start_ts=now - 5 * 86400, end_ts=now, period_interval=60) or {}; out = {}
 for m in r["markets"]:
