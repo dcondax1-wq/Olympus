@@ -125,7 +125,7 @@
   /* the bottom bar on the Renaissance pages drawn without one (chrome.js, its BARE list) */
   if (/\/renaissance\/(personal|portfolio|night)\.html$/.test(W.location.pathname) && !W.OlyChrome) {
     var self = D.querySelector('script[src*="feel.js"]'), cs = D.createElement('script');
-    cs.src = new URL('./', self ? self.src : W.location.href).href + 'chrome.js?v=7'; (D.head || H).appendChild(cs);
+    cs.src = new URL('./', self ? self.src : W.location.href).href + 'chrome.js?v=8'; (D.head || H).appendChild(cs);
   }
 
   /* ---------------------------------------------------------------- press */
