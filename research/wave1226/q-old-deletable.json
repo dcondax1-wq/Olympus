@@ -2,11 +2,11 @@
  "what": "Old app folders and who still uses them. Nothing was deleted.",
  "how": "python -X utf8 tools/old_folders.py --write",
  "read": "delete = only the app lists, other old folders and tests name it; keep-files = the page can go, files_still_used must stay",
- "trial": "2026-12-26: on a copy of the site without the delete folders, the 60 pages of rooms.js opened as a person asked for no missing file and threw no new error (tools and tests were not part of the trial)",
+ "trial": "2026-12-26: on a copy of the site without the delete folders, the 60 pages of rooms.js opened as a person asked for no missing file and threw no new error (done before the other lanes were merged in; tools and tests were not part of the trial)",
  "before_deleting": [
   "take the folder out of the files in app_lists (sw.js caches it by name: a missing file there breaks the offline install)",
   "delete or trim the tests named for it",
-  "leave a one-line index.html that forwards to Home, so an old bookmark still opens",
+  "leave a one-line index.html that forwards to the page olympus/gate-nav.js NEWAPP names for that folder, so an old bookmark still opens (404.html does not know these names)",
   "delete the folders named in other_old_folders in the same commit, or fix their links"
  ],
  "kb_delete": 2419,
@@ -571,12 +571,15 @@
     "tools/web_public/jarvis/reach.js",
     "tools/web_public/jarvis/zeus.js",
     "tools/web_public/nq/accounts.js",
+    "tools/web_public/nq/brains.js",
     "tools/web_public/nq/lab-fx10-homeworld.html",
     "tools/web_public/nq/live.js",
     "tools/web_public/nq/nqreal.js",
     "tools/web_public/nq/payouts.js",
     "tools/web_public/nq/payoutscore.js",
+    "tools/web_public/nq/pchealth.js",
     "tools/web_public/nq/plan.js",
+    "tools/web_public/nq/week.js",
     "tools/web_public/olympus/doors.js",
     "tools/web_public/olympus/zeus_core.js",
     "tools/web_public/pc_feed.js",
@@ -645,6 +648,7 @@
     "tests/test_jarvis_deep_brain.mjs",
     "tests/test_jarvis_know.mjs",
     "tests/test_jarvis_reach.mjs",
+    "tests/test_mffu_center.py",
     "tests/test_nav_search.py",
     "tests/test_no_blitz_public.py",
     "tests/test_notify.py",
@@ -659,6 +663,7 @@
     "tests/test_qa_sweep.py",
     "tests/test_self_heal_pc.py",
     "tests/test_site_sweep.py",
+    "tests/test_w26_q_accounts.mjs",
     "tests/test_w26_q_old.mjs",
     "tests/test_widget.py",
     "tests/test_world_build.py",
@@ -894,9 +899,7 @@
     "tools/web_public/jarvis/switcher.js",
     "tools/web_public/olympus/doors.js",
     "tools/web_public/renaissance/intel/data/ops-sources.json",
-    "tools/web_public/renaissance/intel/sources.json",
-    "tools/web_public/widget/olympus-widget.js",
-    "tools/web_public/widget/setup.html"
+    "tools/web_public/renaissance/intel/sources.json"
    ],
    "builders": [
     "research/handoff/2026-11-20/siteqa/sweep.py",
@@ -956,7 +959,6 @@
     "tests/test_site_selfcheck.py",
     "tests/test_strategy_lab.py",
     "tests/test_town_walk.py",
-    "tests/test_widget.py",
     "tests/test_world_build.py",
     "tests/test_world_page.py",
     "tests/test_zenith_mode.py"
@@ -1653,9 +1655,7 @@
    "folder": "harmonia",
    "files": 10,
    "kb": 52,
-   "current_pages": [
-    "tools/web_public/business/index.html"
-   ],
+   "current_pages": [],
    "builders": [],
    "engine": [],
    "engine_loads": [],
@@ -1776,7 +1776,6 @@
    "files": 13,
    "kb": 110,
    "current_pages": [
-    "tools/web_public/business/index.html",
     "tools/web_public/olympus/doors.js"
    ],
    "builders": [
@@ -1928,7 +1927,7 @@
   {
    "folder": "hub",
    "files": 33,
-   "kb": 339,
+   "kb": 340,
    "current_pages": [
     "tools/web_public/hub.js",
     "tools/web_public/jarvis/biz.js",
@@ -1939,8 +1938,7 @@
     "tools/web_public/olympus/hub-status.js",
     "tools/web_public/olympus/zeus_core.js",
     "tools/web_public/renaissance/intel/data/ops-sources.json",
-    "tools/web_public/renaissance/intel/sources.json",
-    "tools/web_public/widget/glance.html"
+    "tools/web_public/renaissance/intel/sources.json"
    ],
    "builders": [
     "research/handoff/2026-11-20/siteqa/sweep.py",
@@ -2036,6 +2034,7 @@
    "builders": [
     "agency/autopilot/run.py",
     "research/handoff/2026-11-20/siteqa/sweep.py",
+    "tools/button_robot.py",
     "tools/calendar_sync.py",
     "tools/me_health.py"
    ],
@@ -2393,7 +2392,7 @@
   {
    "folder": "mind",
    "files": 33,
-   "kb": 794,
+   "kb": 869,
    "current_pages": [
     "tools/web_public/jarvis/index.html",
     "tools/web_public/jarvis/obsidian.js",
@@ -2403,14 +2402,14 @@
     "tools/ergasterion_build.py",
     "tools/herald_build.py",
     "tools/obsidian_pack.py",
-    "tools/pinakes_build.py"
+    "tools/pinakes_build.py",
+    "tools/ship.py"
    ],
    "engine": [],
    "engine_loads": [],
    "tests": [
     "tests/test_jarvis_apps.py",
     "tests/test_mind_page.py",
-    "tests/test_no_blitz_public.py",
     "tests/test_obsidian_pack.py",
     "tests/test_olympus_kit.py",
     "tests/test_pc_publish.py",
@@ -2440,6 +2439,8 @@
    ],
    "files_still_used": [
     "starter.js",
+    "starter/manifest.json",
+    "starter/starter_pack.js",
     "starter/starter_pack.json"
    ],
    "verdict": "keep-files"
@@ -2449,7 +2450,6 @@
    "files": 13,
    "kb": 132,
    "current_pages": [
-    "tools/web_public/business/index.html",
     "tools/web_public/jarvis/home-data.js"
    ],
    "builders": [],
@@ -2740,7 +2740,6 @@
    "files": 15,
    "kb": 152,
    "current_pages": [
-    "tools/web_public/business/index.html",
     "tools/web_public/olympus/doors.js"
    ],
    "builders": [
@@ -2884,7 +2883,6 @@
    "files": 13,
    "kb": 209,
    "current_pages": [
-    "tools/web_public/nq/terminal.js",
     "tools/web_public/renaissance/intel/data/ops-sources.json",
     "tools/web_public/renaissance/intel/sources.json"
    ],
@@ -3062,7 +3060,6 @@
    "files": 13,
    "kb": 133,
    "current_pages": [
-    "tools/web_public/business/index.html",
     "tools/web_public/ledger/ledger.js",
     "tools/web_public/ledger/ledgercore.js",
     "tools/web_public/renaissance/intel/data/ops-sources.json",
@@ -3129,7 +3126,6 @@
    "files": 12,
    "kb": 84,
    "current_pages": [
-    "tools/web_public/business/index.html",
     "tools/web_public/olympus/doors.js"
    ],
    "builders": [
@@ -3432,22 +3428,31 @@
   {
    "folder": "trading",
    "files": 22,
-   "kb": 311,
+   "kb": 312,
    "current_pages": [
+    "tools/web_public/business/mffu.js",
+    "tools/web_public/business/mffumodel.js",
     "tools/web_public/jarvis/book.js",
     "tools/web_public/jarvis/reach-facts.js",
     "tools/web_public/jarvis/reach.js",
     "tools/web_public/journal/edge.html",
     "tools/web_public/journal/edge.js",
     "tools/web_public/journal/edgecore.js",
+    "tools/web_public/journal/journal.js",
+    "tools/web_public/journal/journalcore.js",
+    "tools/web_public/nq/accounts.js",
     "tools/web_public/nq/brain.html",
     "tools/web_public/nq/brain.js",
     "tools/web_public/nq/hubs/index.json",
     "tools/web_public/nq/index.html",
     "tools/web_public/nq/lab-fx10-homeworld.html",
     "tools/web_public/nq/lab-journal.html",
+    "tools/web_public/nq/live.js",
     "tools/web_public/nq/nq.js",
     "tools/web_public/nq/nqdesk.js",
+    "tools/web_public/nq/payouts.js",
+    "tools/web_public/nq/payoutscore.js",
+    "tools/web_public/nq/pnlcal.js",
     "tools/web_public/nq/strats/atlas.json",
     "tools/web_public/nq/strats/lit.json",
     "tools/web_public/nq/v5.html",
@@ -3545,6 +3550,7 @@
     "tests/test_jarvis_book.mjs",
     "tests/test_jarvis_reach.mjs",
     "tests/test_journal_edge.py",
+    "tests/test_journal_page.py",
     "tests/test_leak_card.py",
     "tests/test_live_gap_proposal.py",
     "tests/test_market_day.py",
@@ -3576,7 +3582,9 @@
     "tests/test_trading_merged.py",
     "tests/test_trading_page.py",
     "tests/test_truth_check.py",
+    "tests/test_w26_q_accounts.mjs",
     "tests/test_w26_q_old.mjs",
+    "tests/test_w26_q_trading.mjs",
     "tests/test_warp.py",
     "tests/test_zenith_mode.py",
     "tests/test_zeus_hub.py"

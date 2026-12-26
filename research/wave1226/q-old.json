@@ -1,6 +1,6 @@
 {
  "lane": "q-old",
- "done": false,
+ "done": true,
  "summary": "Old apps: none can be opened by a person any more, each old address now lands on the page that replaced it, and there is a list of 24 folders that can be deleted, with proof. Nothing was deleted.",
  "items": [
   {
@@ -59,7 +59,7 @@
    "p": "tests/test_w26_q_old.mjs"
   },
   {
-   "t": "Trial: on a copy of the site with those folders deleted, all 60 pages of the one map opened as a person: no page asked for a file that was gone, no new script error, and no link to an old app was left on screen",
+   "t": "Trial: on a copy of the site with those folders deleted, all 60 pages of the one map opened as a person: (before the other lanes were merged in) no page asked for a file that was gone, no new script error, and no link to an old app was left on screen",
    "k": "test",
    "p": "research/wave1226/q-old-deletable.json"
   },
