@@ -2,83 +2,83 @@
  "kind": "tested on past coins, not paper trades",
  "source": "memelab/odds cohorts: ethereum.jsonl, ethereum2.jsonl",
  "usd": 25,
- "how": "trades = (1.96 + 0.84)^2 x (spread / mean)^2 x clump, the harder of the two buy moments",
+ "how": "trades = (1.96 + 0.84)^2 x (spread / mean)^2 x clump, the harder of the two buy moments. days = the longer of: the days that takes, and the span of the past sample (a shorter test would be thinner than the one we already have)",
  "rule": {
-  "trades": 467,
-  "days_chain_desk": 8,
-  "nights_live_desk": 1105,
-  "trades_if_tax_10": 8134,
-  "stopped_first": 0.08,
-  "words": "Nobody may say it works before that many closed trades on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."
+  "trades": 670,
+  "days_for_the_count": 12,
+  "days": 30,
+  "nights_live_desk": 1630,
+  "trades_if_tax_10": null,
+  "stopped_first": 0.14,
+  "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."
  },
  "past": {
   "bought at 60 s, tax 0%": {
-   "coins": 164,
-   "hours": 56,
-   "mean": 14.25,
-   "median": -24.5,
-   "spread": 76.24,
+   "coins": 215,
+   "hours": 75,
+   "mean": 14.39,
+   "median": -25.0,
+   "spread": 81.54,
    "range95": [
-    4.64,
-    26.18
+    4.88,
+    26.51
    ],
-   "without_best_5pct": 1.03,
-   "ahead": 66,
-   "clump": 1.0,
-   "trades_needed": 225,
-   "a_day": 70.3,
+   "without_best_5pct": -0.02,
+   "ahead": 83,
+   "clump": 1.02,
+   "trades_needed": 258,
+   "a_day": 68.8,
    "stopped_first": 0.05
   },
   "bought at 60 s, tax 10%": {
-   "coins": 164,
-   "hours": 56,
-   "mean": 6.65,
-   "median": -24.91,
-   "spread": 62.11,
+   "coins": 215,
+   "hours": 75,
+   "mean": 6.79,
+   "median": -25.0,
+   "spread": 66.45,
    "range95": [
-    -1.17,
-    16.44
+    -0.97,
+    16.64
    ],
-   "without_best_5pct": -4.16,
-   "ahead": 64,
-   "clump": 1.0,
-   "trades_needed": 685,
-   "a_day": 70.3,
-   "stopped_first": 0.2
+   "without_best_5pct": -4.99,
+   "ahead": 81,
+   "clump": 1.02,
+   "trades_needed": 770,
+   "a_day": 68.8,
+   "stopped_first": 0.24
   },
   "bought at 300 s, tax 0%": {
-   "coins": 142,
-   "hours": 56,
-   "mean": 8.09,
-   "median": -8.57,
-   "spread": 60.81,
+   "coins": 185,
+   "hours": 75,
+   "mean": 6.03,
+   "median": -10.56,
+   "spread": 55.63,
    "range95": [
-    -0.66,
-    19.88
+    -0.98,
+    15.05
    ],
-   "without_best_5pct": -1.95,
-   "ahead": 62,
-   "clump": 1.05,
-   "trades_needed": 467,
-   "a_day": 60.9,
-   "stopped_first": 0.08
+   "without_best_5pct": -2.68,
+   "ahead": 77,
+   "clump": 1.0,
+   "trades_needed": 670,
+   "a_day": 59.2,
+   "stopped_first": 0.14
   },
   "bought at 300 s, tax 10%": {
-   "coins": 142,
-   "hours": 56,
-   "mean": 1.59,
-   "median": -12.21,
-   "spread": 49.8,
+   "coins": 185,
+   "hours": 75,
+   "mean": -0.09,
+   "median": -13.92,
+   "spread": 45.5,
    "range95": [
-    -5.56,
-    11.25
+    -5.83,
+    7.33
    ],
-   "without_best_5pct": -6.63,
-   "ahead": 57,
-   "clump": 1.05,
-   "trades_needed": 8134,
-   "a_day": 60.9,
-   "stopped_first": 0.62
+   "without_best_5pct": -7.22,
+   "ahead": 71,
+   "clump": 1.0,
+   "trades_needed": null,
+   "a_day": 59.2
   }
  }
 }

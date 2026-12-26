@@ -18,19 +18,20 @@ At most $25 a coin, 10 coins, 30% of the money in at once. Down 30% = that desk 
 <!-- PAST -->
 | Bought at | Sell tax | Coins | Average per $25 | Middle coin | 95% range of the average | Without the best 5% | Ahead |
 |---|---|---|---|---|---|---|---|
-| 1 min old | none | 164 | +$14.25 | -$24.50 | +$4.64 to +$26.18 | +$1.03 | 66 |
-| 1 min old | 10% each way | 164 | +$6.65 | -$24.91 | -$1.17 to +$16.44 | -$4.16 | 64 |
-| 5 min old | none | 142 | +$8.09 | -$8.57 | -$0.66 to +$19.88 | -$1.95 | 62 |
-| 5 min old | 10% each way | 142 | +$1.59 | -$12.21 | -$5.56 to +$11.25 | -$6.63 | 57 |
+| 1 min old | none | 215 | +$14.39 | -$25.00 | +$4.88 to +$26.51 | -$0.02 | 83 |
+| 1 min old | 10% each way | 215 | +$6.79 | -$25.00 | -$0.97 to +$16.64 | -$4.99 | 81 |
+| 5 min old | none | 185 | +$6.03 | -$10.56 | -$0.98 to +$15.05 | -$2.68 | 77 |
+| 5 min old | 10% each way | 185 | -$0.09 | -$13.92 | -$5.83 to +$7.33 | -$7.22 | 71 |
 
-The average is a plus because of a few coins; the middle coin loses. Coins from 56 separate hours of the last 38 days (m-odds' two draws from the chain, v2 and v3 pools). At $25 the network fee alone takes $6.67 a round trip.
+The average is a plus because of a few coins; the middle coin loses. Coins from 75 separate hours of the last 38 days (m-odds' two draws from the chain, v2 and v3 pools). At $25 the network fee alone takes $6.67 a round trip.
 <!-- /PAST -->
 
 ## When may anybody say "it works"?
 <!-- RULE -->
-- **At least 467 closed trades on one desk.** For the chain-read desk that is about 8 days (about 60 coins a day can be bought). The live desk, one look a night, would need about 1,105 nights: alone it can never settle this.
-- If a 10% tax each way is the truth, the plus is so small that it takes 8,134 trades.
-- About 8% of the accounts drawn from the past at that length were stopped at -30% first, even with the plus in them.
+- **At least 670 closed trades on one desk, over at least 30 days.** The count alone could be there after 12 days (about 59 coins a day can be bought), but the past result was drawn from 30 days, and a shorter test would be thinner than the one we already have. The live desk, one look a night, would need about 1,630 nights: alone it can never settle this.
+- If a 10% tax each way is the truth, there is no plus left to prove.
+- About 14% of the accounts drawn from the past at that length were stopped at -30% first, even with the plus in them. The chain desk goes on counting after a stop, as evidence only.
+- All of this believes the past average. A plus that was picked because it looked good is usually smaller in truth, and then it takes longer.
 - And then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse. Before that the only honest words are "not proven".
 <!-- /RULE -->
 
@@ -46,7 +47,7 @@ The average is a plus because of a few coins; the middle coin loses. Coins from 
 | Weekly leaders | 0 | 0 | 0 | $1000.00 |
 | Every new coin, one hour, read from the chain | 0 | 0 | 0 | $1000.00 |
 
-State of 2026-12-26 18:07 New York. Bitcoin starts below $1,000 because buying and selling costs about 1% each way. The first new-coin results need an hour, and the next nightly run books them.
+State of 2026-12-26 18:09 New York. Bitcoin starts below $1,000 because buying and selling costs about 1% each way. The first new-coin results need an hour, and the next nightly run books them.
 <!-- /FIRST -->
 
 ## What stays unknown
