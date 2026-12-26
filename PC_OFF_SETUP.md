@@ -1,5 +1,7 @@
 # Running with your PC off ($0)
 
+> **Old page.** It describes the retired repo. Today: `dcondax1-wq/Olympus` branch `pc`, and `docs/INDEX.md` says which page is true.
+
 Everything here is free. No new accounts are needed except where marked optional.
 
 | What | Where it runs with the PC off | Cost |

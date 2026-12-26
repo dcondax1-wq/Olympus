@@ -1,6 +1,7 @@
 """d-review (night 12-23): autopsy of every real live / paper trade + the LIT journal replay trades.
 
-RESEARCH ONLY. Reads trades and bars, writes trades_labeled.csv + review.json in this folder. Decides nothing.
+RESEARCH ONLY. Reads trades and bars, writes trades_labeled.csv + review.json in this folder
+  (real fills: both are in .gitignore and stay on this machine). Decides nothing.
   python -X utf8 research/discretion/d-review/review.py
 Inputs: tools/web_public/trading/trades.json (live + paper rows, from tools/trading_export.py), data/lit_journal.jsonl
 (120 LIT live-settings replay trades Jan 2 - Oct 14 2026), data/NQ_1m.csv (TradingView NQ1!, back-adjusted to NQH27:

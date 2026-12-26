@@ -95,8 +95,8 @@ def static():
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown / olive", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
     css = open(os.path.join(NQ, "brainnow.css"), encoding="utf-8").read()
-    check("a. brainnow.css: #9d59ee + #4baff1 + #77db89, 44 px rows and link, reduced motion",
-          all(c in css for c in ("#9d59ee", "#4baff1", "#77db89")) and css.count("min-height:44px") >= 2 and "prefers-reduced-motion" in css)
+    check("a. brainnow.css: #4baff1 + #77db89, 44 px rows and link, reduced motion",
+          all(c in css for c in ("#4baff1", "#77db89")) and css.count("min-height:44px") >= 2 and "prefers-reduced-motion" in css)
     js = open(os.path.join(NQ, "brainnow.js"), encoding="utf-8").read()
     check("a. brainnow.js: reads hubs/, NQ_FEED, the bars (nqbars.js), status_feed.json; nothing else; no writes but its own cache key",
           "NQ_FEED" in js and "nqbars.js" in js and "hubs/" in js and set(re.findall(r"localStorage\.(\w+)", js)) <= {"getItem", "setItem"}
@@ -192,7 +192,7 @@ def node():
           R["news"]["text"].startswith("Next: Jobless claims in 2 h 15 min (13:00 ET).") and "half the time 90+ pts, 4 in 5 under 150 ($180 / $300 per MNQ)" in R["news"]["text"],
           R["news"]["text"])
     check("b. news: 12 min after -> 'came out 12 min ago', next day -> NFP with its date", o["newsJust"]["text"].startswith("Jobless claims came out 12 min ago.")
-          and o["newsLate"]["text"].startswith("Next: Jobs report (NFP) in 22 h 30 min (08:30 ET, 12/04)."), (o["newsJust"]["text"], o["newsLate"]["text"]))
+          and o["newsLate"]["text"].startswith("Next: Jobs report (NFP) in 22 h 30 min (08:30 ET, Dec 4)."), (o["newsJust"]["text"], o["newsLate"]["text"]))
     P = o["pre"]
     check("b. pre-market 08:00: range = whole session vs the 800-pt forecast, RTH calls wait for 09:30, gap counts from 09:30",
           P["range"]["from"] == "Other markets" and P["range"]["text"].startswith("Used 320 of ~800 pts (40%)") and P["gap"]["status"] == "pre"

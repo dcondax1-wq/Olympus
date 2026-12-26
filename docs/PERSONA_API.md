@@ -1,5 +1,9 @@
 # People of OLYMPUS: talk to any worker (owner 2026-11-11: "I should be able to see individual people and talk to them, chat with the agents / workers about what they are doing")
 
+> **Look rules win over this page (owner 2026-12-15 and 12-19):** no Greek theme (serif, marble, columns, laurels), no gold anywhere, no
+> purple page backgrounds; each area wears its own Renaissance theme, with a light and a dark mode. The rule is in `CLAUDE.md` ("Olympus look"),
+> the checks are `tests/test_no_greek_theme.py`, `tests/test_no_gold.py`, `tests/test_theme_switch.py`. Colours or props below that break it are history.
+
 One shared kit so every 3D scene and page can show a PERSON and let the owner CHAT with them. A person is a character that speaks for one real worker (a build agent, a money scanner, a bot, the Mind, a city's keeper...). They only ever say what that worker's own data says; they never invent numbers and they cannot place trades.
 
 ## Files (owned by the "People" agent)

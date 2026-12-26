@@ -99,7 +99,7 @@ def facts():
           and plans["strategy"]["mffu_caps"]["text"] in m)
     # money, against plutus/plans.json
     acc = NOTES["Money/Accounts plan.md"]
-    rows = [f"| {k} | {usd(v['H1']['per_month'])} a month | {usd(v['H2']['per_month'])} a month |" for k, v in plans["strategy"]["by_count"].items()]
+    rows = [f"| {OP.public(k)} | {usd(v['H1']['per_month'])} a month | {usd(v['H2']['per_month'])} a month |" for k, v in plans["strategy"]["by_count"].items()]
     check("a. Accounts plan: the eight account-set rows are plans.json's per-month numbers, the three accounts and the prices ($91.80, $43, $63)",
           all(r in acc for r in rows) and "$91.80" in acc and "$43" in acc and "$63" in acc, [r for r in rows if r not in acc])
     pn = NOTES["Money/Plutus numbers.md"]
@@ -113,9 +113,13 @@ def facts():
     ok_w = []
     for f, title, _ in OP.WRITEUPS:
         st = OP.parse_writeup(f)["status"]
-        note = NOTES[f"Research/Writeups/{title}.md"] if f"Research/Writeups/{title}.md" in NOTES else ""
-        ok_w.append(bool(note) and (st[:50] in note if st else True) and f"research/writeups/{f}" in note and os.path.exists(os.path.join(ROOT, "research", "writeups", f)))
+        note = NOTES.get(f"Research/Writeups/{OP.public(title)}.md", "")
+        named = f"research/writeups/{f}" in note or bool(OP.HIDDEN.search(f))      # a file named after the hidden paper bot is not named in public
+        ok_w.append(bool(note) and (OP.public(st[:50]) in note if st else True) and named and os.path.exists(os.path.join(ROOT, "research", "writeups", f)))
     check("a. the seven writeup notes (Kalshi edges, LIT ideas rounds, second strategies, ATLAS, BLITZ, money plan) carry their file's own status and name their source", all(ok_w), ok_w)
+    raw = "".join(open(os.path.join(STARTER, n), encoding="utf-8").read() for n in ("starter_pack.json", "starter_pack.js", "manifest.json"))
+    check("a. the hidden paper bot is 'the paper scalper' in all three files (its name made the public build cut 13 notes to nothing)",
+          not OP.HIDDEN.search(raw) and "the paper scalper" in raw, OP.HIDDEN.findall(raw)[:3])
     # Jarvis's own paths
     obs = rd("tools/web_public/jarvis/obsidian.js")
     me_path = re.search(r"me: '([^']+)'", obs).group(1)
@@ -197,7 +201,7 @@ def safety():
         if why:
             hits.append((p, why))
         for pat, w in ((r"\b\d{9,}\b", "a long number"), (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}", "an email"), (r"[A-Z]:\\Users\\", "a local path"),
-                       (r"/home/[a-z]+/", "a local path"), (r"\b(?:MFFU|PAMFFU|EVAL|FUNDED|SIM)[A-Z]*\d{4,}\b", "an account id"), (r"(?i)\b(?:password|passwd)\s*[:=]\s*\S+", "a password"),
+                       (r"/home/[a-z]+/", "a local path"), (r"\b(?:MFFU|PAMFFU|EVAL|FUNDED|SIM)[A-Z]*(?:…|\.{2,3})?\d{4,}\b", "an account id"), (r"(?i)\b(?:password|passwd)\s*[:=]\s*\S+", "a password"),
                        (r"(?i)Bearer\s+[A-Za-z0-9._-]{16,}", "a bearer token"), (r"\b(?:\d[ -]?){13,19}\b", "a card number")):
             if re.search(pat, t):
                 hits.append((p, w))
@@ -206,6 +210,8 @@ def safety():
     check("c. Jarvis would list every '- [ ]' line as his task: the pack has none (checklists are numbered lists; the templates only describe the form)", not tasks, tasks[:4])
     dated = [p for p in NOTES if re.search(r"(^|[^0-9])20\d\d-\d\d-\d\d([^0-9]|$)", TITLE(p))]
     check("c. no file is named with a date (Jarvis treats those as the owner's daily notes): the Daily note is a template", not dated, dated)
+    ugly = [t for t in TITLES if re.search(r",\)|\(,|,$|\(\s*\)", t)]
+    check("c. a note's name is clean where its date came out (no 'Plan (M1,)', no 'Edge health,')", not ugly, ugly)
     check("c. the accounts are 'the 50K' / 'the 25K' / Builder plan names only (no account numbers anywhere); the public eval names appear", "Builder 50K" in NOTES["Trading/MFFU rules that matter.md"]
           and not any(re.search(r"\b\d{6,}\b", t) for t in NOTES.values()))
     check("c. the paper-only rule is stated (never arm live for the owner) and no note tells the reader to place real orders", any("Paper" in t or "paper" in t for t in NOTES.values())
@@ -398,8 +404,9 @@ def browser():
             check("f. Copy as one markdown file: the clipboard holds the whole vault as one text with a file marker for every note", clip.startswith(f"# OLYMPUS Starter Vault ({len(NOTES)} notes)")
                   and clip.count("<!-- file: ") == len(NOTES) and "<!-- file: 00 Home.md -->" in clip, clip[:120])
             ls = p.evaluate("(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k).length; } return o; })()")
-            check("f. nothing was written to storage by the pack (only the page's own 'mind.' keys and the kit's 3D quality, no Jarvis key), nothing was sent anywhere", all(k.startswith("mind.") or k == "jfx" for k in ls) and not M.OUTSIDE
-                  and p.evaluate("(window.__net || []).filter((u) => !/starter_pack|obsidian\\.js/.test(u)).length") == 0, (ls, M.OUTSIDE, p.evaluate("window.__net")))
+            check("f. nothing was written to storage by the pack (only the page's own 'mind.' keys and the kit's 3D quality, no Jarvis key), nothing was sent anywhere", all(k.startswith(("mind.", "olympus.theme.")) or k in ("jfx", "gate.recent.v1") for k in ls) and not M.OUTSIDE      # the site frame's own: the saved look, the last opened apps
+                  and p.evaluate("Object.values(localStorage).filter((v) => /OLYMPUS Starter Vault|\\[\\[00 Home/.test(v)).length") == 0       # no note's text in any of them
+                  and p.evaluate("(window.__net || []).filter((u) => !/starter_pack|obsidian\\.js|\\/assets\\/audio\\/[\\w-]+\\.(ogg|m4a)$/.test(u)).length") == 0, (ls, M.OUTSIDE, p.evaluate("window.__net")))
             check("f. no sideways scroll at 390 px, the card's buttons are at least 44 px tall", p.evaluate("document.scrollingElement.scrollWidth <= innerWidth")
                   and all(p.evaluate(f"document.querySelector('{s}').getBoundingClientRect().height") >= 44 for s in ("#st-zip", "#st-md")))
             check("f. no console errors or page errors on the way", not M.real_errors(log), M.real_errors(log))

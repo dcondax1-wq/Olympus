@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=10"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits in the top strip -->
+<script src="theme.js?v=11"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits in the top strip -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,12 +53,12 @@
     <div class="hs-h"><h2 id="aliveH">Floor to goal</h2><a href="mffu.html">MFFU center</a></div>
     <p class="hs-quiet" id="twState" hidden></p>
     <div class="tr-lanes">
-        <section class="tw-bot tr-lane is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitH">
+        <section class="tw-bot tr-lane is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitName twLitH">
           <a class="tw-why" href="bots.html"><span class="tr-lh"><b><span id="twLitName" data-bot-name>Zlarior</span> 50K</b><small>eval</small><span class="days"></span></span><h3 class="tw-word" id="twLitH">Wait.</h3><span class="tw-step">Step 1 of 5</span><p class="tw-line">Checking the PC report…</p><span class="thin"></span></a>
           <a class="tw-money hud-panel" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><small class="k"> to pass</small></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><small class="k"> room</small></span><span class="tr-track is-none" aria-hidden="true"><i class="fill"></i><i class="pt"></i></span></a>
         </section>
-        <section class="tw-bot tr-lane is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasH">
-          <a class="tw-why" href="bots.html"><span class="tr-lh"><b>ATLAS 25K</b><small>funded</small><span class="days"></span></span><h3 class="tw-word" id="twAtlasH">Wait.</h3><span class="tw-step">Step 1 of 5</span><p class="tw-line">Checking the PC report…</p><span class="thin"></span></a>
+        <section class="tw-bot tr-lane is-loading" data-tw="atlas" data-step="1" aria-labelledby="twAtlasName twAtlasH">
+          <a class="tw-why" href="bots.html"><span class="tr-lh"><b id="twAtlasName">ATLAS 25K</b><small>funded</small><span class="days"></span></span><h3 class="tw-word" id="twAtlasH">Wait.</h3><span class="tw-step">Step 1 of 5</span><p class="tw-line">Checking the PC report…</p><span class="thin"></span></a>
           <a class="tw-money hud-panel" href="mffu.html" aria-label="Loading. Open the MFFU center."><span class="cell c0"><b class="tnum">—</b><small class="k"> profit</small></span><span class="dot"> · </span><span class="cell c1"><b class="tnum">—</b><small class="k"> to payout</small></span><span class="dot"> · </span><span class="cell c2"><b class="tnum">—</b><small class="k"> room</small></span><span class="tr-track is-none" aria-hidden="true"><i class="fill"></i><i class="pt"></i></span></a>
         </section>
       <div id="twOthers"></div>
@@ -146,7 +146,7 @@
 <script src="names.js"></script>
 <script src="hs.js?v=1"></script><!-- the hero's player, before the modules -->
 <script type="module" src="ren-live.js"></script>
-<script type="module" src="twowords.js?v=15"></script>
+<script type="module" src="twowords.js?v=16"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="depth.js?v=1" data-depth=".hud-panel" data-press="a.hud-panel" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->

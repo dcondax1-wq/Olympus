@@ -8,7 +8,7 @@
  * no camera flights (cuts). Renders only while the stage is on screen and the tab is visible. All geometry is made here in code
  * (no downloaded models), three.js r160 (MIT) from ../../../jarvis/.
  */
-import * as THREE from '../../../jarvis/three.module.min.js';
+import * as THREE from '../../jarvis/three.module.min.js';
 export { THREE };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

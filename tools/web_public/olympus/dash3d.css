@@ -50,4 +50,4 @@
   color: var(--c); font: 600 2.2rem/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif; font-style: normal; box-shadow: 0 0 0 6px color-mix(in srgb, var(--s) 22%, transparent); }
 .d3f-kpis { display: flex; flex-wrap: wrap; gap: 6px; }
 .d3f-kpi { display: grid; padding: 4px 10px; border-radius: 10px; background: #121518; border: 1px solid #2f3235; }
-.d3f-kpi small { color: var(--d3mut); font-size: .6875rem; } .d3f-kpi b { color: var(--d3ink); font-size: .875rem; }
+.d3f-kpi small { color: var(--d3mut); font-size: 0.8125rem; } .d3f-kpi b { color: var(--d3ink); font-size: .875rem; }

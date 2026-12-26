@@ -3,7 +3,7 @@
  * Calendars: his own (work, business, personal, fitness, trading) + read-only ones from real sources: economic news (the bot's high-impact
  * US calendar, nq/news_week.json), the NQ cash session (trading hours), deadlines (his tasks / projects / goals + the MFFU 7-day rule). */
 import * as C from './plancore.js?v=6';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=8';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=9';
 
 const COLOR = (k) => `var(--c-${k})`;
 const off = (cal) => A.st.prefs.calsOff.includes(cal);
@@ -20,7 +20,7 @@ function econOn(day) {
   for (const e of E.events) {
     if (!e || !C.validDay(e.date) || !C.hmOk(e.time)) continue;
     const L = C.etToLocal(e.date, e.time); if (L.day !== day) continue;
-    out.push({ start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: String(e.title || '').slice(0, 120), cal: 'economic', kind: 'econ', sub: `${C.fmtTime(e.time)} New York · high impact · bots trade through it`, info: e });
+    out.push({ start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: String(e.title || '').replace(/^FOMC\b/, 'Fed').slice(0, 120), cal: 'economic', kind: 'econ', sub: `${C.fmtTime(e.time)} New York · big news · prices can jump`, info: e });
   }
   return out;
 }

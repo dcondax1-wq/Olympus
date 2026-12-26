@@ -1,0 +1,294 @@
+{
+ "lane": "q-docs",
+ "done": true,
+ "summary": "One index of every doc with its state (live / reference / made / old), a true README, wrong commands, sizes, payout lines, prices and machine names fixed in the docs, skills and three bat texts, and a 15-check test that keeps them right. Two things the docs called running do not run: the PC-silent push and the evening data branch.",
+ "items": [
+  {
+   "t": "New docs index: every document in one line with a mark (live, reference, tool-made, old), a 5-minute start, and an 'I need to...' table",
+   "k": "new",
+   "p": "docs/INDEX.md"
+  },
+  {
+   "t": "README rewritten: it still described the first strategy from October (old results, old Tradovate go-live steps). The old text is kept, marked old",
+   "k": "fix",
+   "p": "README.md, docs/OLD_README_2026-10.md"
+  },
+  {
+   "t": "The long reference's jump numbers were all wrong (up to 198 lines off): right again, and one command keeps them right",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "The reference told helpers to ship through the retired repo and the cloud build: it now says pc + the publish tool",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "The reference still said '2-4 trades a week' as a rule; the owner dropped that on 12-21",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md, docs/NEW_STRATEGY.md"
+  },
+  {
+   "t": "Two skills (publish, run everything) changed into /home/user/olympus, a folder that does not exist (it is Olympus): they now find the checkout themselves",
+   "k": "fix",
+   "p": ".claude/skills/publish-site, .claude/skills/run-everything"
+  },
+  {
+   "t": "Eight skills name helper files that were never copied into this repo: each now says so and names the full plugin skill to use",
+   "k": "fix",
+   "p": ".claude/skills/ (lead-finder, outreach-composer, proposal-builder, invoice-chase, seo-ai-visibility, seo-audit, accessibility-review, design-critique)"
+  },
+  {
+   "t": "15 old plans with steps (go live tonight, launch day, Kalshi Monday, the December roll...) now open with a clear OLD line that points to the pause rule and STATE.md",
+   "k": "fix",
+   "p": "docs/GO_LIVE_TONIGHT.md and 14 more"
+  },
+  {
+   "t": "7 pages with old balances (owner manual, daily checklist, funded playbook...) now open with 'check the date' and say what is old",
+   "k": "fix",
+   "p": "docs/OWNER_MANUAL.md and 6 more"
+  },
+  {
+   "t": "The .bat list was missing BIG_CLEAN and its two counts were wrong (12 and 42; really 13 and 59)",
+   "k": "fix",
+   "p": "docs/BAT_FILES.md"
+  },
+  {
+   "t": "The remote-control page did not list three commands the PC accepts (add_account, switch, remove): added, with what each needs from the owner",
+   "k": "fix",
+   "p": "docs/REMOTE_CONTROL.md"
+  },
+  {
+   "t": "Two pages asked the owner for a NinjaTrader setting his copy does not have (Connect on startup): they now say to click the connection by hand",
+   "k": "fix",
+   "p": "docs/HANDS_FREE.md, docs/ARGUS.md"
+  },
+  {
+   "t": "The update page called the main repo 'a backup'; corrected",
+   "k": "fix",
+   "p": "docs/AUTO_UPDATE.md"
+  },
+  {
+   "t": "The app map was out of date with the code, so its test was red: rebuilt, 7 of 7 green",
+   "k": "fix",
+   "p": "docs/OLYMPUS_MAP.md"
+  },
+  {
+   "t": "Three pages named PC files by a folder they left in November: right paths now",
+   "k": "fix",
+   "p": "docs/NO_CMD_MAP.md, docs/CHART_LIVE_REDTEAM.md, docs/HERMES.md"
+  },
+  {
+   "t": "New test: every page is in the index, every command, flag and .bat in a live page or skill exists, menu numbers match the real menu (13 checks, under 1 second)",
+   "k": "test",
+   "p": "tests/test_w26_q_docs.py"
+  },
+  {
+   "t": "Three .bat files sent him to the one-time setup when Python is missing, but that setup needs Python too: they now say to install Python and try again",
+   "k": "fix",
+   "p": "UPDATE_FROM_ZIP.bat, tools/bat/UNDO_UPDATE.bat, tools/bat/CONNECT_DAY.bat"
+  },
+  {
+   "t": "Contract roll steps still told him to switch on Dec 9: now the next one, Thu Mar 11 2027 (checked with the bot's own roll code)",
+   "k": "fix",
+   "p": "docs/TROUBLESHOOTING.md, docs/AUTOPILOT.md"
+  },
+  {
+   "t": "Two pages told him to click a desktop icon that no longer exists (LE UPDATE): now UPDATE.bat",
+   "k": "fix",
+   "p": "docs/TROUBLESHOOTING.md, docs/DAILY_CHECKLIST.md"
+  },
+  {
+   "t": "Five design guides still showed gold, laurels and violet as the look: each now opens with today's look rules",
+   "k": "fix",
+   "p": "docs/DESIGN_SYSTEM.md, OLYMPUS_DESIGN.md, OLYMPUS_FX.md, OLYMPUS_RENDER.md, PERSONA_API.md"
+  },
+  {
+   "t": "The privacy page said the site is private; it is public now: a line at the top says how to read it",
+   "k": "fix",
+   "p": "docs/PRIVACY.md"
+  },
+  {
+   "t": "The PC doctor page gave a November cause as 'most likely today': marked as history",
+   "k": "fix",
+   "p": "docs/PC_DOCTOR.md"
+  },
+  {
+   "t": "The alerts guide linked the retired account's secrets page: right repo now",
+   "k": "fix",
+   "p": "docs/NOTIFICATIONS.md"
+  },
+  {
+   "t": "The morning-chat start skipped his Obsidian notes: step added, as in CLAUDE.md",
+   "k": "fix",
+   "p": "docs/MORNING_CHAT.md"
+  },
+  {
+   "t": "The landing skill asked for a test score that can no longer happen (33 of 33; it is 23 of 23)",
+   "k": "fix",
+   "p": ".claude/skills/land-helper"
+  },
+  {
+   "t": "The autopilot page called the NinjaTrader login automatic; it is a click by hand today",
+   "k": "fix",
+   "p": "docs/AUTOPILOT.md, docs/PC_SETUP.md"
+  },
+  {
+   "t": "The holiday table for Nov to Jan was checked line by line against the bot's calendar: right",
+   "k": "test",
+   "p": "docs/DAILY_CHECKLIST.md"
+  },
+  {
+   "t": "The page about the 'PC went silent' phone push said it runs every 30 minutes. It does not run at all: its file was never put where GitHub needs it. Four pages now say so",
+   "k": "found",
+   "p": "docs/PC_WATCH.md, NOTIFICATIONS.md, ALERTS.md, INDEX.md"
+  },
+  {
+   "t": "Owner manual: 5 accounts with the right goals, first payout $250 at $26,350 (his choice of Nov 23), Builder 25K daily limit $600 (it said $1,000)",
+   "k": "fix",
+   "p": "docs/OWNER_MANUAL.md"
+  },
+  {
+   "t": "The Rapid setup page said 2 slots and $250 a trade for ATLAS: it is 3 slots and $187.50 in the eval",
+   "k": "fix",
+   "p": "docs/RAPID_EOD_SETUP.md"
+  },
+  {
+   "t": "The phone-link page said nothing on the phone can send a command; five pages made later can, each behind its own check: listed",
+   "k": "fix",
+   "p": "docs/LIVE_DASHBOARD.md"
+  },
+  {
+   "t": "The alerts page said the Telegram bot ignores messages; it takes commands since November",
+   "k": "fix",
+   "p": "docs/ALERTS.md"
+  },
+  {
+   "t": "The reference still called ATLAS paper only: a line now gives its real accounts and the Dec 23 sizes",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "Five pages described GitHub jobs as running; none run in the home repo",
+   "k": "fix",
+   "p": "docs/CRONOS.md, PC_OFF_PLAN.md, AUTOPILOT.md, DISASTER_RECOVERY.md, CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "Every 'menu M, number' next to a .bat name in the docs was checked against the real menu: all right, and a test keeps it so",
+   "k": "test",
+   "p": "tests/test_w26_q_docs.py"
+  },
+  {
+   "t": "The Board page missed two kinds of events the bot writes (nightly review, morning brief)",
+   "k": "fix",
+   "p": "docs/BOARD.md"
+  },
+  {
+   "t": "The page on the evening data push said the PC sends each day to its own branch. That branch does not exist: nothing arrived. Page and index say so now",
+   "k": "found",
+   "p": "docs/PC_DATA_DOCK.md, docs/INDEX.md"
+  },
+  {
+   "t": "Daily checklist gave the old funded 50K size and payout line: it is 60% of the room, $1,500 at most, winner $2,000, and ask $2,000 at $54,100",
+   "k": "fix",
+   "p": "docs/DAILY_CHECKLIST.md"
+  },
+  {
+   "t": "Funded 25K page: ATLAS risks 20% of the room since Dec 23 (it said 60%), and the first payout is the small $250 one",
+   "k": "fix",
+   "p": "docs/FUNDED_25K_PLAYBOOK.md"
+  },
+  {
+   "t": "The trader's playbook said 80% of the room on an eval; the live setting is 40%",
+   "k": "fix",
+   "p": "docs/PLAYBOOK.md"
+  },
+  {
+   "t": "Two pages gave different sizes for the Lucid account; both now match the code, and the older one points to the newer",
+   "k": "fix",
+   "p": "docs/ACCOUNT_4.md"
+  },
+  {
+   "t": "The setup page called the code repo private; it is public today",
+   "k": "fix",
+   "p": "docs/SETUP_EVERYTHING.md"
+  },
+  {
+   "t": "The simple plan now says which of its 10 changes are built",
+   "k": "fix",
+   "p": "docs/SIMPLE_PLAN.md"
+  },
+  {
+   "t": "Agency plan still used prices from before Nov 21. Redone with the tool: 3 new clients a month reach $5,000 a month in month 3 (was 4 clients, month 8). Call rates in it are guesses",
+   "k": "fix",
+   "p": "docs/AGENCY.md, docs/BUSINESS.md"
+  },
+  {
+   "t": "The 30-day agency plan counted 7 clients at $149; at today's prices $1,000 a month is 4 Call engine clients",
+   "k": "fix",
+   "p": "docs/AGENCY_BUSINESS_SETUP.md"
+  },
+  {
+   "t": "Two pages showed the old Starter price ($499 + $49); now $1,500 + $79 from the one price book",
+   "k": "fix",
+   "p": "docs/AGENCY_STOREFRONT.md, docs/MONEY_MACHINES.md"
+  },
+  {
+   "t": "Five tool-written docs were rebuilt (engine map, risk list, data flow, gig pack, app map): all were already up to date",
+   "k": "test",
+   "p": "docs/"
+  },
+  {
+   "t": "Three places in the reference said 'README' but meant the page the cloud monitor writes: named",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "The emergency page and the top-15 problems page sent him to the Surface; the bot runs on the main PC. Fixed, and the phone's flatten / kill command is listed as one more way",
+   "k": "fix",
+   "p": "docs/PANIC.md, docs/TROUBLESHOOTING.md"
+  },
+  {
+   "t": "Every phone-site link and every page path named in the docs was checked against the files: no dead link",
+   "k": "test",
+   "p": "docs/"
+  },
+  {
+   "t": "The bot waits up to 22 one-minute bars for the entry confirmation since Oct 24; the playbook and the reference still said 20. Fixed, and a test now compares eight such numbers with the live file",
+   "k": "fix",
+   "p": "docs/PLAYBOOK.md, docs/CLAUDE_REFERENCE.md, tests/test_w26_q_docs.py"
+  },
+  {
+   "t": "The reference's payout ask lines were the old ones ($53,600 / $26,850); today's are beside them",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  }
+ ],
+ "wire": [
+  "PC-silent push is NOT running: .github/workflows/pc-watch.yml is not on main (README only). Either the owner OKs that one file on main plus the secret LE_NTFY_TOPIC (docs/PC_WATCH.md), or the hourly cloud watch session also runs tools/pc_silent_check.py. Not switched on by this lane",
+  "tools/module_tags.json: python tools/module_map.py --seed && python tools/module_map.py --write (5 modules without a tag: alert_samples, chartlink, export_hook, lit_pause, report_guard; tests.test_module_map is red until then)",
+  "engine/trade_home.py MORE_TOOLS: add a row for tools/bat/BIG_CLEAN.bat with the next free number, then docs/BAT_FILES.md the same number, and tests/test_bat_menu.py count 58 -> 59",
+  ".claude/skills/run-everything/SKILL.md line 'never send a remote command to the PC unasked' contradicts CLAUDE.md (owner 12-22: update / restart / status / pause allowed, after hours and flat). Not changed: the lead decides",
+  "AGENTS.md: '2-4 trades a week' -> 'any trade count (owner 12-21)'; 'pull request into main' -> 'dcondax1-wq/Olympus branch pc is the one home'; add 'TRADING OFF: read the first hard rule in CLAUDE.md'; add 'Which page is true today: docs/INDEX.md'",
+  "CLAUDE.md, 'Where things are': add 'Docs: docs/INDEX.md (what is live, reference or old)'",
+  "STRATEGY.md lines 12 and 88: 'eval room cap 80%' is old: live_model_lit.json two_week room_f is 0.4 (line 134 of the same page already says so)",
+  "PC_OFF_SETUP.md points at the retired repo: mark it old or move its link to dcondax1-wq/Olympus",
+  "docs/PANIC.md 'never trade by hand on the bot's account while the bot runs' vs the 1-MNQ keep-alive by hand in the run-everything skill and docs/DAILY_CHECKLIST.md (only when the bot is down): the skill should say 'bot stopped'. Not changed: the lead decides",
+  "scripts/no_chart_mode.ps1:30, scripts/one_time_setup.ps1:365, scripts/setup_dedicated_pc.ps1:106 still print 'tick Connect on startup': his NinjaTrader has no such menu (lane q-pc)",
+  "tools/web_public/hub/manual.html (lane q-home): same account and payout facts as docs/OWNER_MANUAL.md now has: 5 accounts, first payout $250 at $26,350, Builder 25K daily limit $600; then tests/test_owner_manual.py account count 4 -> 5",
+  "Lead decision: engine/pc_dock.py is built to push each day's trades and fills (account names replaced by lane names) to branch pc-data of a repo that is public today; docs/DATA_PIPE.md says trades must not go there. The branch does not exist, so nothing leaked this way. Make the repo private first, or keep it off (LE_PCDOCK=0)",
+  "engine/playbook.py line 54 (bot code, not this lane): says 'inside 80% of the room'; the live eval setting is 40% (live_model_lit.json two_week.room_f 0.4)",
+  "money_machines/products/listing_kit.py lines 84, 93, 117 say '5 digital products' / '5 zips'; the kit holds 8. Change the words, then rerun it (it writes docs/BUSINESS_LISTING_KIT.md)",
+  "tests/test_biz_models.py is 50/51: the committed business fixture is stale; rerun `python tools/biz_publish.py --fixture` (web file, not this lane; the tool does not read the docs changed here)",
+  "tools/other_markets.py TPW still demands 2-4 trades a week for a pass; the owner dropped that limit 12-21 (same as engine/learn_loop.py TPW)",
+  "Entry confirmation is 22 one-minute bars in live_model.json and live_model_lit.json (cisd1m, adopted 2026-10-24, research/writeups/lit-ablation.md change 1), but these still say 20: STRATEGY.md lines 48 and 51, engine/playbook.py lines 37 and 45, tools/web_public/nq/braincore.js line 29, tools/web_public/nq/brainviewcore.js line 102. Text only, no setting changes"
+ ],
+ "left": [
+  "tests.test_bat_menu is 15 of 18 until the menu row and the moved-file names in engine/, scripts/ and STATE.md are fixed (not this lane's files)",
+  "tests.test_owner_manual is 18 of 19, the same as before: the test expects 4 accounts and accounts.json has 5; the manual text itself is fixed, the phone copy hub/manual.html belongs to another lane",
+  "Red before and after, not docs: tests.test_argus (1), tests.test_zerotouch2 (1), tests.test_privacy_sweep (1), tests.test_ops (fastapi is not installed here)",
+  "No file was deleted: old plans are marked, not removed",
+  "Files nothing points to except docs/INDEX.md (grep over the repo, vault left out); not deleted, the lead decides: docs/projects/WIRE_a-analyst, a-engine, a-market, a-pages, a-shell, d-biz, d-ops, d-trade, d-view, k-dash, k-edge, k-engine (.md), docs/perf/JVCLEAN_1215.md, the paper scalper's boundary review of 2026-11-04 (in docs/), docs/perf/after/ (12 pictures, 1 MB)",
+  "PC-only claims (what the PC really has set, whether a sign-in is saved) could not be checked from here"
+ ]
+}

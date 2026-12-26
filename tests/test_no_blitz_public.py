@@ -63,7 +63,7 @@ CODE_BASELINE = {
     "jarvis/jpeople.js": 2, "jarvis/kalshi-brain.js": 1, "jarvis/modes.js": 1, "jarvis/obsidian.js": 1, "jarvis/router.js": 1,
     "jarvis/safety.js": 2, "jarvis/skills3.js": 4, "jarvis/speech-text.js": 2, "jarvis/tools.js": 4, "jarvis/tours.js": 1,
     "jarvis/zenith-mode.js": 23, "jarvis/zeus.js": 12, "journal/edgecore.js": 2, "live.js": 2, "liveview.css": 1,
-    "liveview.js": 12, "liveviewchart.js": 5, "main.js": 20, "mind/starter/starter_pack.js": 73, "mindcore.js": 10,
+    "liveview.js": 12, "liveviewchart.js": 5, "main.js": 20, "mindcore.js": 10,
     "mission.js": 3, "missioncore.js": 21, "moirai/moirai.js": 3, "moirai/moiraicore.js": 8, "moneynowcore.js": 8,
     "nq/acctcore.js": 5, "nq/alerts_core.js": 2, "nq/ask.js": 4, "nq/brainmind.js": 3, "nq/brains.js": 1, "nq/brainview.js": 1,
     "nq/brainviewcore.js": 21, "nq/clock7.js": 1, "nq/dol_core.js": 3, "nq/livecore.js": 9, "nq/nqchart.js": 2,
@@ -92,7 +92,7 @@ PUBLISH_SCRUBBED = {
     "archive/index.json", "archive/runs-1.json", "archive/runs-2.json", "archive/runs-3.json", "athena/library.json",
     "brain/learn.json", "business/lab.json", "cities/brain-data.json", "cities/hub-data.json", "clio/hub.json",
     "colosseum/extra.json", "demeter/jarvis.json", "ergasterion/lessons.json", "ergasterion/queue.json", "hephaestus/data.json",
-    "hestia/jarvis.json", "hub/help.json", "hub/whatsnew.json", "mind/starter/manifest.json", "mind/starter/starter_pack.json",
+    "hestia/jarvis.json", "hub/help.json", "hub/whatsnew.json",
     "nq/strategies.json", "olympus/people.json", "olympus/polis-demo.json", "plutus/plans.json",
     "plutus/roadmap.json", "research/hub.json", "pillars/pillars-data.json",
 }

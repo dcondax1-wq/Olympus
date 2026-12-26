@@ -1521,7 +1521,7 @@
     const pad = (v) => String(v).padStart(2, '0');
     const names = W.legs.map((L) => L.n).join(' + ');
     big.textContent = s > 0 ? `${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}` : 'betting now';
-    if (lab) lab.textContent = s > 0 ? `Next live bet: ${names}` : `In the window: ${names}`;
+    if (lab) lab.textContent = s > 0 ? `${KLV.j && KLV.j.st === 'live' ? 'Next live bet' : 'Next paper bet'}: ${names}` : `In the window: ${names}`;
     if (at) at.textContent = `${W.today ? 'today' : W.D.wd + ' ' + W.D.md} ${k8HM(W.t)} ET (the bot buys at +20 s; results at ${k8HM(W.t + 900000)} ET)`;
     const st = KLV.j && KLV.j.st, live = st === 'live', left = k8Left(), cost = k8Cost();
     const fit = Math.max(0, Math.floor(Math.min(left[0][1], left[1][1], left[2][1]) / cost + 1e-9));

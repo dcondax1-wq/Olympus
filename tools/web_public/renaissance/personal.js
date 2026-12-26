@@ -18,7 +18,7 @@
  * ren.planner.backup (the planner's export shape). An unreadable planner save is never overwritten.
  * window.PERSONAL = { ready, data, nextShift, syncPlanner, setPasscode, removePasscode, lock, unlock, exportBackup, importBackup } for the tests. */
 
-import { parseQuick } from './personal_quick.js?v=2';
+import { parseQuick } from './personal_quick.js?v=3';
 
 const W = window, D = document;
 const $ = (s, r) => (r || D).querySelector(s);

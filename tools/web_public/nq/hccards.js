@@ -70,7 +70,7 @@
       if (r1) box.append(el('p', 'hc-fact', `Zlarior (LIT), 2026 backtest: from +1R open, ${pct(r1.p_tgt)} still reached the target and holding made ~${r1.give_r}R more than closing; from +0.5R, ${pct(r0 && r0.p_tgt)}. Target hits are ~12% of trades but ~87% of the winning $.`));
     }
     const pxT = S.lite && S.lite.t ? new Date(+S.lite.t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-    box.append(el('p', 'hc-n', `Price from the PC's report${pxT ? ' at ' + pxT : ''} (every ~15 min). Odds: ${S.table.note || ''}`));
+    box.append(el('p', 'hc-n', `Price from the PC's report${pxT ? ' at ' + pxT : ''} (about every 15 minutes). Odds: ${String(S.table.note || '').replace('The phone uses the 2026 rows (the live rules were picked on 2026 Jan-Jun and checked on Jul-Oct: h2 = that check alone).', 'the 2026 backtest (rules picked on Jan-Jun, checked on Jul-Oct).').replace(' (rows all)', '')}`));
     box.hidden = false;
   }
 

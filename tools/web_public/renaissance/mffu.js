@@ -148,7 +148,7 @@
     if (ctx.accounts.length) {
       const L = G.lead(ctx.accounts, ctx.now), ld = el('div', 'ag-lead'); ld.appendChild(el('b', '', L.t)); if (L.s) ld.appendChild(el('span', '', L.s)); s0.appendChild(ld);
       const gl = el('div', 'ag-list');
-      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
+      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { tag: 'h2', href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
       s0.appendChild(gl); s0.appendChild(el('p', 'ag-src', G.source(ctx.accounts, ctx.feed)));
     } else s0.appendChild(el('p', 'empty2', 'Accounts appear when the PC reports.'));
     const s1 = card(A); U.head(s1, 'Money', U.badge('sim', 'sim / eval'));
@@ -217,7 +217,7 @@
       ['Minimum days', a.stage === 'funded' ? (R.cycle_days ? R.cycle_days + ' traded days a payout cycle' : 'not stated: check MFFU') : R.min_days + ' trading day' + (R.min_days === 1 ? '' : 's')],
       ['Payouts', R.family === 'rapid' ? 'daily, ' + H.usd(R.pay_min) + ' minimum, no maximum, above the ' + H.usd(R.buffer) + ' buffer' : H.usd(R.pay_min) + '-' + H.usd(R.pay_max) + ' a request, above the ' + H.usd(R.buffer) + ' buffer'],
       ['Split / count', Math.round(R.split * 100) + '% to you · ' + (R.max_payouts ? R.max_payouts + ' sim payouts, then live' : 'payout count: check MFFU')],
-      ['News', a.stage === 'funded' && !R.news_funded ? 'flat, no orders 2 min before to 2 min after Tier-1 news' : 'allowed'],
+      ['News', a.stage === 'funded' && !R.news_funded ? 'flat, no orders 2 min before to 2 min after big US news' : 'allowed'],
       ['Inactivity', '7 calendar days with no trade = can be closed'],
       ['Price you paid', H.usd(R.price, false, true) + ' one-time (your price; see the fees below for this account)'],
     ];

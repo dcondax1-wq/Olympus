@@ -146,12 +146,12 @@
         return h('li', 'wk-tw ' + r.status, '', [h('div', '', '', [h('b', '', r.day.slice(5).replace('-', '/') + (r.hm ? ' ' + r.hm : '') + ' ' + String(r.side || '').toUpperCase() + ' · ' + s.t), h('p', 'wk-tw-t', r.text)])]);
       });
       var d = h('details', 'wk-twin' + (ok ? '' : ' bad'));
-      d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.verdict)]), h('span', 'wk-ck', ok ? 'matched' : a.missed + ' missed')]));
-      if (rows.length) d.appendChild(h('ul', 'wk-tws', '', rows)); else d.appendChild(emptyNote('No twin trade and no live trade: nothing to compare.'));
+      d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.verdict)]), h('span', 'wk-ck', a.checked === false ? 'not checked' : ok ? 'matched' : a.missed + ' missed')]));
+      if (rows.length) d.appendChild(h('ul', 'wk-tws', '', rows)); else d.appendChild(emptyNote(a.checked === false ? 'No backtest file for this week, so nothing was compared.' : 'No twin trade and no live trade: nothing to compare.'));
       kids.push(d);
     });
     var t = w.totals || {};
-    empty('#twin').appendChild(fold('twin', 'Missed vs the backtest', t.missed ? t.missed + ' missed' : 'all matched', kids));
+    empty('#twin').appendChild(fold('twin', 'Missed vs the backtest', t.missed ? t.missed + ' missed' : (w.twin || []).some(function (a) { return a.checked === false; }) ? 'not checked' : 'all matched', kids));
   }
 
   function drawWaiting(w) {
@@ -180,7 +180,7 @@
     var kids = [h('p', 'wk-note', 'MFFU: an account with no fill for 7 days is closed. Each bot must fill before its date.')];
     if (w.asof) kids.push(h('p', 'wk-note', 'PC off: these are the last known numbers, as of ' + String(w.asof).slice(0, 30) + '.'));   // 12-16
     var rows = C.clockRows(w.clock);
-    if (!rows.length) kids.push(emptyNote('No 7-day clock data in the feed.'));
+    if (!rows.length) kids.push(emptyNote('The PC has not sent the 7-day clock yet.'));
     var ul = h('ul', 'wk-list');
     rows.forEach(function (k) { ul.appendChild(h('li', 'wk-clk ' + k.tone, '', [h('b', '', k.name === 'rapid2' ? 'Rapid EOD 25K #2' : k.name), h('span', '', k.hard ? ' last day ' + dayName(k.hard) + (k.last ? ', last fill ' + dayName(k.last) : '') : ' ' + k.text)])); });
     if (rows.length) kids.push(ul);
@@ -192,7 +192,7 @@
       kids.push(bar);
       kids.push(h('p', 'wk-note', 'Profit ' + C.usd(p.profit, false) + ' of ' + C.usd(p.at, false) + ' for the ' + C.usd(p.ask, false) + ' request (' + C.usd(p.need, false) + ' to go). '
         + 'Best day ' + C.usd(p.best_day, false) + (p.best_ratio ? ' = ' + Math.round(p.best_ratio * 100) + '% of profit ' + (p.ratio_ok ? '✅' : '(MFFU wants 50% or less: more profit days fix it)') : '') + '.'));
-    } else kids.push(emptyNote('No payout data in the feed.'));
+    } else kids.push(emptyNote('The PC has not sent payout numbers yet.'));
     host.appendChild(fold('clock', '7-day clock and payout', rows.length ? 'first ' + dayName((w.clock || []).map(function (k) { return k.hard; }).filter(Boolean).sort()[0]) : '', kids));
   }
 
@@ -224,7 +224,7 @@
     var strip = h('div', 'wk-days small');
     (nx.days || []).forEach(function (d) { strip.appendChild(h('div', 'wk-day ' + (d.state === 'closed' ? 'closed' : 'future'), '', [h('span', 'wk-dow', d.dow), h('i', 'wk-dot'), h('span', 'wk-dnote', d.note || '')])); });
     kids.push(strip);
-    if (!(nx.events || []).length) kids.push(emptyNote('No Tier-1 US news in the calendar for ' + nx.label + '.' + (nx.source === 'none' ? ' (No news calendar file found.)' : '')));
+    if (!(nx.events || []).length) kids.push(emptyNote('No big US news (CPI, jobs report, Fed) in the calendar for ' + nx.label + '.' + (nx.source === 'none' ? ' (No news calendar file found.)' : '')));
     else {
       var ul = h('ul', 'wk-list');
       nx.events.forEach(function (e) { ul.appendChild(h('li', 'wk-ev', '', [h('b', '', e.date.slice(5).replace('-', '/') + ' ' + (e.time || '') + ' ET'), h('span', '', ' ' + e.title)])); });

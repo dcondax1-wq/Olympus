@@ -165,7 +165,7 @@ export const FX_LEVELS = [['low', 'Battery', 'Lighter: fewer effects, 1.5x pixel
   ['ultra', 'Ultra 4K', 'Everything, at your screen\'s full resolution (3x on an iPhone, 4K on a PC)'], ['off', 'Still', 'Nothing moves']];
 /** the quality levels explained: [id, name, what you see, what it costs, who it is for] */
 export const FX_EXPLAIN = [
-  ['low', 'Battery (LITE)', 'The same scenes with fewer effects: no glow pass, fewer particles and cars, a thinner skyline, drawn at 1.5x pixels', 'Light on the battery; stays smooth on older phones', 'Old phones, a long day away from a charger, hot days'],
+  ['low', 'Battery', 'The same scenes with fewer effects: no glow pass, fewer particles and cars, a thinner skyline, drawn at 1.5x pixels', 'Light on the battery; stays smooth on older phones', 'Old phones, a long day away from a charger, hot days'],
   ['high', 'High', 'The full look: glow, reflections and effects, drawn at up to 2x pixels', 'Normal battery use for a 3D app', 'The usual choice'],
   ['ultra', 'Ultra 4K', 'Glow and bloom, reflections, rain, the most particles, drawn at your screen\'s full resolution: 3x on an iPhone, true 4K on a 4K screen', 'Uses the most battery and warms the phone; if a scene cannot keep up, Olympus lowers its resolution a little instead of stuttering', 'A PC with a 4K screen, or a new iPhone plugged in'],
   ['off', 'Still', 'Nothing moves: every scene is drawn once and redrawn only when you touch it', 'Almost no battery use', 'Motion sickness, or when you only want to read the numbers'],
@@ -176,11 +176,11 @@ export function fxWhy(flags) {
   if (f.saver) return 'You are on ' + name + ' because Battery saver is on. Turn it off to get your old choice back.';
   if (f.reduced && f.level !== 'ultra' && f.level !== 'high') return 'You are on ' + name + ' because your phone asks for less motion, and Olympus follows it.';
   if (f.chosen) return 'You are on ' + name + ' because you chose it. Pick Auto and Olympus decides for you.';
-  return 'You are on ' + name + ' because Auto picked it. Auto sharpens each scene up to your screen\'s full resolution while it stays smooth; a phone that draws 3D slowly is held to LITE so the apps stay smooth.';
+  return 'You are on ' + name + ' because Auto picked it. Auto sharpens each scene up to your screen\'s full resolution while it stays smooth; a phone that draws 3D slowly is held to Battery so the apps stay smooth.';
 }
 export const fxGet = (st) => { try { const v = st.getItem(KEYS.fx); return FX_LEVELS.some((l) => l[0] === v) ? v : null; } catch (_) { return null; } };
 /** the Sound switch (OLYMPUS.sound): 'auto' (the stored key 's' absent: on, silent in LITE / reduced motion / saver), 'on' (true) or 'off' (false) */
-export const SOUND_MODES = [['auto', 'Auto', 'On, but silent in LITE, reduced motion and battery saver'], ['on', 'On', 'Always, even in LITE'], ['off', 'Off', 'No beds and no UI cues']];
+export const SOUND_MODES = [['auto', 'Auto', 'On, but silent on Battery quality, with reduced motion and battery saver'], ['on', 'On', 'Always, even on Battery quality'], ['off', 'Off', 'No background sound, no tap sounds']];
 export const soundGet = (st) => { const o = jget(st, KEYS.sfx, {}); return o && o.s === true ? 'on' : o && o.s === false ? 'off' : 'auto'; };
 export function soundSet(st, mode) {
   const o = Object.assign({}, jget(st, KEYS.sfx, {}));
@@ -236,20 +236,26 @@ export const TOUR = [
 // Names for the newer apps (a key's first word decides its group, see groupOf) and what each keeps, in plain words.
 Object.assign(APP_NAMES, { journal: 'Journal', planner: 'Planner', lyceum: 'Lyceum', epilogue: 'Epilogue', argo: 'Argo', oikos: 'Oikos', compass: 'Compass', stoa: 'Stoa', mint: 'Mint',
   arbiter: 'Arbiter', moirai: 'Moirai', hera: 'Hera', pnyx: 'Pnyx', inbox: 'Inbox', chronos: 'Chronos', hephaestus: 'Hephaestus', atlas: 'Atlas', le: 'Zenith (dashboard)', daphne: 'Daphne',
-  athens: 'Athens' });
+  athens: 'Athens', ren: 'Home, Planner, Personal and Money', gate: 'Olympus menu' });
 Object.assign(APP_ABOUT, { journal: 'Your trade journal entries: only here, export them', planner: 'Your day plan, tasks, habits and notes', lyceum: 'Your daily quiz answers and streak',
   epilogue: 'Your end-of-day notes', argo: 'Your goals and their progress', oikos: 'Your household money entries', compass: 'Your compass choices and state', stoa: 'What you marked as done',
   mint: 'The history of the paper money streams', arbiter: 'Your paper tracker (never real orders)', moirai: 'Your choices', atlas: 'Your favourites, pinned rooms and recent rooms',
+  ren: 'Your planner, tasks, personal lists and money entries: they live only here, so export before you clear', gate: 'Your menu choices',
   hera: 'Your plan choices', pnyx: 'Your calculator choices', inbox: 'What you read', chronos: 'Your clock choices', hephaestus: 'Your dials' });
 /** the keys that hold YOUR own records (they exist nowhere else): what they are, in plain words. A key that is not on the phone is listed as "not used yet". */
 export const KNOWN_KEYS = [
+  ['ren.planner.v2', 'Planner', 'Your calendar, habits and plans'], ['ren.planner.tasks', 'Planner tasks', 'Your to-do list'],
+  ['ren.personal.v1', 'Personal', 'Your shifts, bills, dates and notes'], ['ren.personal.lock', 'Personal, locked', 'The same lists when you turn the passcode on'],
+  ['ren.money.v1', 'Money', 'The entries and savings goals you typed'],
   ['ledger.v1', 'Ledger', 'Your money record: every fee, payout and entry you typed'], ['journal.v1', 'Journal', 'Your trade journal'],
-  ['planner.agora.v1', 'Planner', 'Your day plan, tasks and habits'], ['planner.v1', 'Planner', 'Your plan (older copy)'], ['lyceum.v1', 'Lyceum', 'Your quiz answers and streak'],
+  ['planner.agora.v1', 'Old planner', 'Your day plan, tasks and habits'], ['planner.v1', 'Oldest planner', 'Your plan (older copy)'], ['lyceum.v1', 'Lyceum', 'Your quiz answers and streak'],
   ['epilogue.v1', 'Epilogue', 'Your end-of-day notes'], ['argo.goals.v1', 'Argo', 'Your goals'], ['oikos.v1', 'Oikos', 'Your household money entries'],
   ['compass.state.v1', 'Compass', 'Your compass state'], ['stoa.state.v1', 'Stoa', 'What you marked done'], ['mint.hist.v1', 'Mint', 'The paper money streams history'],
   ['arbiter.paper.v1', 'Arbiter', 'Your paper tracker'], ['moirai.v1', 'Moirai', 'Your choices'], ['jarvis.orb.fav', 'Jarvis switcher', 'Your favourite apps'],
   ['oly.launcher.fav', 'Launcher', 'Your favourite apps'], ['olympus.atlas.v1', 'Atlas', 'Your pinned and recent rooms'], ['olympus.welcome.v1', 'Welcome card', 'That you saw the welcome'],
 ];
+/** the pages in use today: always in the list; a record of an app that is gone shows only when this phone really has one */
+export const CURRENT_KEYS = ['ren.planner.v2', 'ren.planner.tasks', 'ren.personal.v1', 'ren.money.v1', 'ledger.v1', 'journal.v1'];
 /** { rows: [{ key, app, what, present, bytes }], present, bytes } for the known keys; a secret is never read */
 export function recordsReport(st) {
   const rows = KNOWN_KEYS.map(([key, app, what]) => {

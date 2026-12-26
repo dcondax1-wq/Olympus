@@ -54,6 +54,9 @@ PRIVATE_KINDS = {"olympus-household", "olympus-money-ledger", "olympus-day", "ol
                  # the Me hub's own files (tools/me_hub.py, me_cards.py, me_home.py, me_health.py; 2026-11-15: these kinds were missing)
                  "olympus-me", "olympus-me-cards", "olympus-home", "olympus-health-history",
                  "le-status-sign"}                                # tools/status_sign.py key file (day-security 2026-11-20)
+# whole lead lists (thousands of businesses with phone, street and our own score / pitch per row): the phone page needs leads/leads.json
+# for them, and that file is already withheld by name, so on the public site they were 17 files nobody reads (q-privacy 2026-12-26)
+LEAD_KINDS = {"web_leads_town", "redesign-list"}
 SECRET_KEYS = {"telegram_token", "telegram_chat", "discord_webhook", "vapid_private", "private_key", "netlify_token", "api_key", "apikey",
                "api_secret", "client_secret", "password", "passwd", "kalshi_key", "kalshi_key_id", "kalshi_private_key", "tradovate_password",
                "access_token", "refresh_token", "auth_token", "webhook_key", "push_subs"}
@@ -271,6 +274,8 @@ def _private_json(doc) -> str | None:
         k = str(doc.get("kind") or "")
         if k in PRIVATE_KINDS:
             return f"kind {k}"
+        if k in LEAD_KINDS:
+            return "a whole lead list"
         if doc.get("private") is True:
             return "marked private"
         bad = sorted(x for x in doc if str(x).lower() in SECRET_KEYS and doc.get(x))
@@ -346,6 +351,23 @@ def _git(*args) -> str:
         return ""
 
 
+WEBMAIL_RX = re.compile(r"(?i)@(?:gmail|googlemail|yahoo|ymail|outlook|hotmail|icloud|aol|protonmail|proton|live|msn)\.(?:com|me|co\.uk)$")
+
+
+def owner_idents() -> list:
+    """[(label, value)] the owner's own name(s) and webmail address(es) from EVERY ref, not only this branch. A cloud clone is shallow:
+    its branch holds bot commits only, so canaries() came back empty there and the name check of a cloud publish checked nothing
+    (q-privacy 2026-12-26). Only an author who commits with a personal webmail address counts, so a bot's name is never masked."""
+    out = set()
+    for line in set(_git("log", "--all", "--format=%an%x1f%ae%n%cn%x1f%ce").splitlines()):
+        name, _, mail = (x.strip() for x in line.partition("\x1f"))
+        if WEBMAIL_RX.search(mail) and not BOT_IDENTITY.search(mail):
+            out.add(("a git author email", mail))
+            if " " in name and not BOT_IDENTITY.search(name):
+                out.add(("a git author name", name))
+    return sorted(out)
+
+
 def _public_handles() -> set:
     """user names that are part of the site's own public addresses (<name>.github.io, github.com/<name>/): not canaries"""
     names = set()
@@ -406,6 +428,7 @@ def canaries(state_path: str | None = None, env=None, git: bool = True, handles:
                         out.append(("a git author email", v))
                 elif " " in v or (handles and v.lower() not in handles and len(v) >= 5):
                     out.append(("a git author name", v))
+        out.extend(owner_idents())
     home = env.get("OLYMPUS_HOME") or os.path.join(env.get("USERPROFILE") or os.path.expanduser("~"), ".olympus")
     try:
         with open(os.path.join(home, "ntfy.json"), encoding="utf-8") as fh:
@@ -807,6 +830,9 @@ def main(argv=None) -> int:
     ap.add_argument("--state", help="a state.json whose broker account ids are canaries too")
     a = ap.parse_args(argv)
     can = canaries(a.state) if (a.scan or a.scrub) else []
+    if (a.scan or a.scrub) and not any(lb == "a git author name" for lb, _v in can):
+        print("  privacy: NOTE this clone's history does not hold the owner's name, so the name check has nothing to compare with "
+              "(git fetch --unshallow, or run it on a full clone)")
     if a.scrub:
         scrub(a.scrub, can, log=print)
     if a.scan:

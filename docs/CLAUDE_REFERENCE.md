@@ -1,9 +1,9 @@
 # NQ Liquidity Engine: full reference for Claude sessions
 
 > **Contents (line numbers in this file; `sed -n 'START,+80p' docs/CLAUDE_REFERENCE.md`)**
-> One chat / where each thing ships L29 | Hard rules L93 | Live strategy LIT L126 | Second strategies ATLAS/BLITZ L236 | Trade pictures L585
-> AI watch L600 | Previous strategy (shadow) L612 | Rejected ideas summary L641 (full list: `docs/TESTED_AND_REJECTED.md`) | Key commands L651
-> Infrastructure L734 | OLYMPUS apps and tools L1786 | Open work L2048 | Full old brief L2080
+> One chat / where each thing ships L36 | Hard rules L105 | Live strategy LIT L142 | Second strategies ATLAS/BLITZ L261 | Trade pictures L659
+> AI watch L674 | Previous strategy (shadow) L686 | Rejected ideas summary (full list: `docs/TESTED_AND_REJECTED.md`) L715 | Key commands L725
+> Infrastructure L808 | OLYMPUS apps and tools L1905 | Alerts, payouts, fleet, rules modules L2168 | Open work L2259 | Full old brief L2291
 >
 > **Where things are (2026-11-18)** (grep the name here, or open the file)
 > - ZEUS = the trading system: Zlarior = LIT (`engine/lit.py`, `engine/lit_live.py`, `STRATEGY.md`, `live_model.json` = `live_model_lit.json`), ATLAS (`engine/second.py`, `engine/account_b.py`), BLITZ hidden/paper. Sections: Live strategy, Second strategies.
@@ -38,7 +38,12 @@ part yourself or fold it into a script.**
 **The system's name is OLYMPUS (owner 2026-11-03; NEXUS was dropped).** Shown on Jarvis's header (`.hpanel::after`),
 the orb switcher's title (switcher.js) and the System section (current workers: `jarvis/sw.js` jarvis-v24, `kalshi/sw.js` kalshi-k19, root `sw.js` le-public-v59).
 The owner: "I want this chat to be the one I make all changes to, for anything. It's gonna save me time and usage." Every
-project is changed from this repo; this map saves the search. Ship = PR on the session branch, squash-merge to main.
+project is changed from this repo; this map saves the search.
+
+> **How a change ships since 2026-11-20 (this replaces the "How a change ships" column below):** code goes to `dcondax1-wq/Olympus`
+> branch `pc` only (lead: `python tools/ship.py`, skill `land-helper`); the PC updates itself from there. The phone site is published by
+> `python tools/gh_publish.py` (skill `publish-site`) to https://dcondax1-wq.github.io/. Where a row says "main", "cloud-monitor.yml",
+> "nq-dashboard Pages" or "same as Zenith", read: `pc` + `gh_publish`. The "Kalshi bot itself" row is old too: today K8 runs on paper only (`STATE.md` table, `docs/KALSHI.md`).
 
 | Thing | Where it lives | How a change ships | Tests to run (only these) |
 |---|---|---|---|
@@ -98,6 +103,9 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   paper ledger (`live.eval`: its own trail, floor $48,000 / room $389 on 11-03 while the real 50K had $1,133 left).
 
 ## Hard rules (never break)
+> **`CLAUDE.md` holds today's rules and wins over this section** (trading off except the keep-alive, remote commands, the look, the splits a
+> strategy change must pass). Below is the longer text from October, still right except where a line says it was replaced.
+> The cloud monitor (GitHub Actions) does not run in the home repo: its default branch `main` holds only a README (`docs/CRONOS.md`, last part).
 - **Futures data only:** TradingView CME `NQ1!` / `ES1!` exports in `data/` (5m 2021-11 → 2026-10-16; 1m for 2026). Never CFD,
   never Yahoo for testing. **No Yahoo live either (owner 2026-10-19, `live_model.json` `"no_yahoo": true`, `engine/pcbars.py`):**
   the PC bot trades on NinjaTrader MNQ bars (LE_BarFeed) + the TradingView exports + its own archive `data/nt_bars/`
@@ -109,10 +117,10 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
 - **Paper only.** Never arm live trading or place real orders. MFFU requires the owner to be present for live trading.
 - **No secrets in the repo or chat.** `data/alerts.json`, `tv.json`, `tv_device.json`, `autostart.json`, `live_state.json`, `memory.db`
   and `.env*` are gitignored. Telegram/Discord keys live in GitHub Secrets only.
-- **Frequency:** **2-4 trades a week** (owner, 2026-10-17; before: at least 2). Never make a filter that pauses trading for weeks the
+- **Frequency:** any trade count (owner 2026-12-21: "if it's profitable, it's profitable"; until then the target was 2-4 a week). Never make a filter that pauses trading for weeks the
   default; prefer size changes over skipping.
 - **Owner requirements (2026-10-17), keep them in every report and on the dashboard:**
-  - Implement what the research proves (better in 2026 AND 2021-25, 2-4 trades a week); store every experiment with its data
+  - Implement what the research proves (the splits per strategy: `CLAUDE.md` "Strategy changes", skill `strategy-test`); store every experiment with its data
     (`tools/runlib.py` → `research/runs/`) and write it up in plain language (`research/writeups/`).
   - **Money, not only R:** every result shows net $ and $ per month next to PF / R.
   - **Eval speed on the MFFU 50K:** an eval should be passed or failed within **2 weeks** and never take more than **3 weeks** to
@@ -127,7 +135,8 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   one clear target (the VIX-band objective, banked at 8R), no greed; size follows the stop and the target. Under two_week
   sizing (fresh eval, 2026) micros fall from a median 14 at <20-pt stops to 4 at 60+ pts; $ at risk stays $450-$660 median,
   capped near $1,000 by the 60% room and the soft daily loss.
-- Every result is judged on 2026 **and** on 2021-25 (5 years). A change is adopted only if it holds in both and keeps 2+/week.
+- Every result is judged on 2026 **and** on 2021-25 (5 years). A change is adopted only if it holds in both (replaced for LIT on 2026-10-18:
+  picked on Jan-Jun 2026, checked on Jul-Oct; the "keeps 2+/week" part was dropped 2026-12-21).
   Report trades/week, % weeks with 2+, PF, net, max DD, and MFFU eval pass/fail within 2 weeks and 1 month.
 
 ## Live strategy (locked 2026-10-18): LIT, `live_model.json` (= `live_model_lit.json`) + `STRATEGY.md`
@@ -136,7 +145,7 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   2021-25" for LIT changes only; every other hard rule stays.
 - **Rules** (`engine/lit.py` run_x, params in `live_model.json` "lit" = `research/lit/lit_final.json`): sweep of any LIT level
   (session boxes, PDH/PDL, PWH/PWL, PMH/PML, NWOG/NDOG, build-ups), >= 0.5 ATR deep, inducement swing taken first (<= 1 ATR,
-  <= 36 bars), displacement body >= 0.8 ATR, 5m CISD close; limit at the CISD level for 30 min, then a 1m CISD within 20 bars
+  <= 36 bars), displacement body >= 0.8 ATR, 5m CISD close; limit at the CISD level for 30 min, then a 1m CISD within 22 bars
   -> next 1m open; stop 1 tick beyond the sweep extreme (planned 8-80 pts; the 1m fill can widen it to ~88); target 18:00 open +/- 1 VIX one-day move, >= 1.5R, banked
   at 8R; BE at 1R, flat 15:55, 1 trade/day, entries 02:00-15:30. Size $800 up to 20 pts, 800x20/stop, max 40 micros; no
   cold-streak filter. Eval-safe switch (off): `how_out 0.5`.
@@ -149,7 +158,7 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   58.6/20.9 vs 53.0/3.6, 53.7/2.2 at room 0.55 + $1,200 weekly stop; dashboards read the matching row of
   `research/lit/uprisk_eval.json` via `tools/build_web_dashboard._live_eval_odds`), the weekly half size off (config C, run `lit_2wk_rec`, `lit-two-week-eval.md`: 2-week pass H1 52.9% / H2 50.7%, fail 8.4 / 2.9,
   $174 / $181 per 2-week pass, max risk ~$990 a trade); sessions from `lit_sizing.eval_start` (PC start cfg `eval_start`
-  overrides); **no reset (owner 2026-10-18):** after session 10 the eval goes on in safe_eval (`two_week_until 10`, `after_mode`;
+  overrides); **no reset (owner 2026-10-18):** after session 80 (10 until 2026-11-14) the eval goes on in safe_eval (`two_week_until`, `after_mode`;
   `tools/lit_eventual.py`: eventual pass ~80/77%); $1.90 commission; min-days 1-micro trade after an early target; mode
   `funded` wired on the funded extra account (multi_account, OFF until `--to-funded`; `lit-funded-sizing.md`); missing target / eval state -> eval mode.
   **Eval lifecycle (2026-10-20, `engine/eval_life.py`, `tests/test_eval_lifecycle.py`):** pass ($53,000) -> no new trade on
@@ -158,7 +167,7 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   engine.eval_life --to-funded --account "<Name>" --start <day>` (extra account, mode funded, disarmed; `--plan builder25k`
   for a passed 25K, id mffu25k_funded), payouts `--payout`. **Funded path (2026-10-25, `research/writeups/funded-path.md`,
   `tests/test_funded_life.py`):** `engine/funded_life.py` = the MFFU Builder Sim Funded tracker per funded account (buffer
-  $2,100 / $1,100, ask line $53,600 / $26,850, cycle profit, best day vs 50%, 2 days a cycle, 48 h first payout, request
+  $2,100 / $1,100, ask line $53,600 / $26,850 (now $54,100 / $27,100, the 25K's first at $26,350: `docs/ACCOUNT_RULES.md`), cycle profit, best day vs 50%, 2 days a cycle, 48 h first payout, request
   $500-2,000 / $250-1,000, MLL at start + $100 after the 1st payout, payouts n/5; pushes "PAYOUT READY: request $X",
   "consistency: best day is N%...", lost, graduated; never requests a payout), run by `LiveBot._funded_life_tick`, data.json
   "funded_life", phone Money > Funded & payouts (hub.js v8, sw le-public-v35), PC Goals (cc.js, sw le-shell-next-v19).
@@ -222,7 +231,7 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   `lit.COMM` $1.40 stays the research backtest's booking; code that UN-books it must keep using `lit.COMM`. The 116 + 57 other
   copies: `research/exitreal/cost_sites.txt` (migrate only with a check that each is a cost, not an un-booking).
 - **Shadow:** the cloud monitor also runs the old engine (`live_model_engine.json`) as a paper ledger, state key `shadow`,
-  README "Old strategy (shadow, paper)", no alerts. The PC bot runs the old engine with `"model": "engine"` in its start cfg.
+  the README that `tools/cloud_monitor.py` writes (not this repo's): "Old strategy (shadow, paper)", no alerts. The PC bot runs the old engine with `"model": "engine"` in its start cfg.
 - **Apps on LIT (2026-10-18):** both dashboards show LIT everywhere; `tools/lit_dash_data.py` rebuilds the LIT Monte Carlo
   (`research/lab/montecarlo.json`) and intraday heat; `engine/lab_scope.py` scopes the Lab to LIT runs (reference `lit_live`).
   The old engine lives under an **Archive** group on both apps and in `research/archive/engine-2026-10-17/` (README with its
@@ -250,11 +259,14 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
 - **Prop-firm prices: use the owner's real prices, not list prices.** MFFU runs discount codes; the owner pays Builder 25K $63 and Builder 50K $91.80 (2026-10-18, one-time, $0 activation). Look for current codes before quoting any firm's price. LIT on 60 plans: `research/writeups/lit-prop-firms.md` (eval best-day rules fail LIT; Builder 50K ~$116 per funded account).
 
 ## Second strategies (paper, 2026-10-22): `engine/second.py` + `second_model.json`
+> **Since then:** ATLAS trades real accounts (funded 25K since 2026-11-17, both Rapid EOD 25K evals). Its size since 2026-12-23 (owner's yes):
+> 20% of the room on the funded 25K (`engine/account_b.py` `funded_room_pct`), at most $187.50 a trade in a Rapid 25K eval (`engine/rapid.py`
+> `atlas_eval_f`). Pause switches: `engine/entry_pause.py` (every bot), `engine/lit_pause.py` (LIT only). Every rule: `docs/ACCOUNT_RULES.md`.
 - **Name: ATLAS (owner 2026-10-22 evening: "LIT on the 50K, the new one on the 25K, then we scale")** = EMA + MACD + S/R pooled
   on account B. Display name only (internal keys stay `second` / `account_b`): phone bottom tab ATLAS (Home · Brain · ATLAS ·
   Trades · Money · More; Strategy folded into More), PC top-level ATLAS, Home/Today two cards "LIT · 50K" / "ATLAS · 25K",
   `SecondUI.atlas` / `twoCards` (secondcore.js v5), data `second.atlas` = `research/second/atlas.json` else the account-B 25K
-  research (`engine/second.atlas_info`), README "ATLAS (paper)", pushes "ATLAS PAPER ...", account label "ATLAS <NT name>".
+  research (`engine/second.atlas_info`), that generated README: "ATLAS (paper)", pushes "ATLAS PAPER ...", account label "ATLAS <NT name>".
   Test `python -X utf8 -m tests.test_atlas_ui [--shots <dir>]`.
 - Three research winners run next to LIT, **paper only** (no adapter / NinjaTrader import, `tests/test_second.py` checks
   it; `live_model*.json` untouched): `ema_lon_vix` (London EMA pullback, `second-ema.md`, run ema2_lon_vix), `macd_sweep`
@@ -454,7 +466,7 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
 - Same code as the research: engine/second.py calls tools/second_ema.py / second_md.py / second_sr.py on LIT's live
   window (retail_standalone.load_frame live_cut, the simulators' live/OPEN mode). "With LIT" view = LIT first, no entry
   while LIT is in a trade, max 2 a day (MACD closed when LIT enters).
-- Wiring: cloud monitor state key `second` (frozen paper ledger, README "Second strategies (paper)", pushes kind
+- Wiring: cloud monitor state key `second` (frozen paper ledger, the generated README: "Second strategies (paper)", pushes kind
   `second` titled "PAPER ..."); PC bot `LiveBot._second_tick` (background thread after LIT's routing, once per new bar)
   -> heartbeat / live.json `second`; dashboards: phone System > Second strategies (`second.js` + `secondcore.js`), PC
   Data > Second strategies (`/api/next/second`, `web_next/js/next/second.js`; `secondcore.js` byte-identical copy).
@@ -1539,7 +1551,8 @@ The long list moved on 2026-11-18 to `docs/TESTED_AND_REJECTED.md` (heading "## 
   **At PC boot (2026-10-26):** Startup folder (`go.startup_shortcuts`): NinjaTrader + "LE bot server" -> START_DASHBOARD.bat
   (starts run_bot.ps1 when the server is down, waits up to 5 min, opens `/?page=start`); the server's autostart resumes the
   bot through the opt-in (`autoresume.resume_live`, waits 30 min for NinjaTrader CONNECTED; after that "Start trading"
-  resumes it without the phrase). NinjaTrader connects by itself only with Connections > Configure > "Connect on startup".
+  resumes it without the phrase). NinjaTrader connects by itself only with "Connect on startup"; his copy has no such menu (12-15, 12-21),
+  so after a reopen he clicks the connection by hand.
   Desktop: three icons, **LE START** (START_DASHBOARD.bat = the Start page), **LE STOP BOT** and **Olympus** (12-19: the phone
   site's Home full screen: Edge/Chrome `--app=<Home> --start-fullscreen` with its own profile folder `%LOCALAPPDATA%\Olympus\app`,
   because an Edge already running in the background drops `--start-fullscreen`; no browser = no icon, exit 0; icon
@@ -1904,7 +1917,7 @@ The every-app table (id, district, group, description, data read, test) is **gen
 the hand-written table below is the 2026-11-04 map and is not updated any more.
 
 **Night sprint 2026-11-10 (what changed, short).**
-- **Look: AGORA** (`docs/DESIGN_AGORA.md`, `olympus/agora.css`, `data-theme="agora"`): marble / bronze / gold / olive / terracotta, serif headings, no neon or HUD, bloom <= .25. The old cyber look is removed; kit page tests check it (`tests/agora_kit.py`).
+- **Look: AGORA, RETIRED 2026-12-15 (now Renaissance, `CLAUDE.md` "Olympus look")** (`docs/DESIGN_AGORA.md`, `olympus/agora.css`, `data-theme="agora"`): marble / bronze / gold / olive / terracotta, serif headings, no neon or HUD, bloom <= .25. The old cyber look is removed; kit page tests check it (`tests/agora_kit.py`).
 - **Money machines** (paper only, they read public data and write JSON, never trade): scanners `tools/money/<id>.py` (mercury, chrysos, sibyl, oikos, arbiter + `sibyl_ledger.py`, `sibyl_results.py`, `pythia_dates.py`), the runner `tools/money_engine.py`
   (`--out`, 30-minute schedule via `tools/bat/RUN_MONEY.bat`), the publisher `tools/money_publish.py` (copies to `<site>/money/`), plain-words guide `docs/MONEY_MACHINE.md`; pages Mint, Mint City, Stoa, Mercury, Chrysos, Sibyl, Oikos, Arbiter (tests `test_<id>_page`, `test_money_engine`).
   Sibyl's own paper record (`sibyl_forward.json`) is kept on the PC in `money_keep\` by `tools/bat/RUN_MONEY.bat`; no claim below 30 settled bets.

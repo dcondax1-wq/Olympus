@@ -1,0 +1,93 @@
+{
+ "lane": "q-links",
+ "done": false,
+ "summary": "Every link and button on the site is checked by a robot, dead ones are fixed, and a wrong address now lands on an Olympus page instead of a white error.",
+ "items": [
+  {
+   "t": "The button robot: one command follows every link and presses every button on the site, and names what is dead",
+   "k": "new",
+   "p": "tools/button_robot.py"
+  },
+  {
+   "t": "Every wrong or old address now shows an Olympus page with a way Home, a search box and the closest pages; before it was GitHub's own white error page",
+   "k": "new",
+   "p": "404.html"
+  },
+  {
+   "t": "Old bookmarks one folder too deep (/jarvis/nq/live.html) and old names (/mind/, /research/, /writeups/...) go straight to the right page",
+   "k": "new",
+   "p": "404.html"
+  },
+  {
+   "t": "Research answers on the Data page linked to a folder with no page (404 on the live site); each now opens its own research note",
+   "k": "fix",
+   "p": "renaissance/intel/judge.js, briefs.js, ask.js"
+  },
+  {
+   "t": "JARVIS on the two research pages asked for 13 files at addresses that do not exist (accounts, money, trades, rules, news); he now finds them from any page",
+   "k": "fix",
+   "p": "jarvis/data.js, jdata.js, brain.js"
+  },
+  {
+   "t": "JARVIS on two data hubs (Event clock, Scout) asked for the PC's status at a wrong address; fixed with the same change",
+   "k": "fix",
+   "p": "jarvis/data.js"
+  },
+  {
+   "t": "JARVIS asked for the unpublished Kalshi file on every page he opened on: now once per app open",
+   "k": "fix",
+   "p": "jarvis/data.js"
+  },
+  {
+   "t": "Kalshi Lab > Evidence asked for a file that was never published before it found the real one",
+   "k": "fix",
+   "p": "kalshilab/js/app.js"
+  },
+  {
+   "t": "'Read the write-up' in Data City's brain opened a missing file; it opens the note in the research library now",
+   "k": "fix",
+   "p": "cities/brain.js"
+  },
+  {
+   "t": "Two status cards (ATLAS, Observatory) were empty files that failed to read; they are valid again",
+   "k": "fix",
+   "p": "atlas/jarvis.json, observatory/jarvis.json"
+  },
+  {
+   "t": "Two demo sites loaded their 3D engine from above the site folder (works on the phone by luck, breaks on the PC link)",
+   "k": "fix",
+   "p": "agency/demos/stage.js"
+  },
+  {
+   "t": "The version tool rewrote a sample line in the merge helper's own test on every JARVIS change; it leaves it alone now",
+   "k": "fix",
+   "p": "tools/bump_versions.py"
+  },
+  {
+   "t": "Proven: data and code files without a version tag come from the phone's saved copy first, so numbers are one open old, and after an update the new page runs old code. Fix ready and tested, waits for the lead (sw.js)",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "Deep Field, Kalshi Lab and Aether are missing from the phone worker's folder list, so both labs show the scan before the last one",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "The Data room saves a fresh 245 KB copy of the knowledge graph on the phone every 5 minutes it is used and never deletes one (5 asks = 5 copies); same fix",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",
+   "k": "test",
+   "p": "whole site"
+  }
+ ],
+ "wire": [
+  "tools/web_public/sw.js: git apply research/wave1226/q-links-sw.patch (newest numbers first with a 1.2 s limit, the three missing folders, one copy per file), then python tools/bump_versions.py --apply"
+ ],
+ "left": [
+  "The sw.js fix needs the lead: that file is off limits for lanes"
+ ]
+}

@@ -1,0 +1,25 @@
+// q-trading 12-26: Activity, the film, Bots and the NQ page against their source files (no network, no browser). node tests/test_w26_q_trading.mjs
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), W = join(ROOT, 'tools', 'web_public'), rd = (...p) => readFileSync(join(W, ...p), 'utf8');
+let bad = 0; const check = (t, ok, got) => { if (!ok) bad++; console.log(`[${ok ? 'PASS' : 'FAIL'}] ${t}` + (ok ? '' : '  -> ' + JSON.stringify(got))); };
+const A = await import(pathToFileURL(join(W, 'renaissance', 'actcore.js')).href), file = JSON.parse(rd('trading', 'trades.json')), now = Date.parse('2026-12-26T22:00:00Z') / 1000;
+const ev = A.build({ trades: file }, null, now), list = (Array.isArray(ev) ? ev : ev.events || ev.list).filter((e) => e.kind === 'trade'), live = file.trades.filter((r) => r.src === 'live');
+const sigs = new Set(live.map((r) => `${r.bot}|${r.side}|${Math.floor(r.t / 60)}`));
+check(`activity: one line per signal (${sigs.size}), not one per account (${live.length}) and none dropped`, list.length === sigs.size, list.length);
+check("activity: the lines add up to every live fill's $", Math.abs(list.reduce((s, e) => s + e.usd, 0) - live.reduce((s, r) => s + r.usd, 0)) < 0.05, [list.reduce((s, e) => s + e.usd, 0)]);
+const wk = list.filter((e) => e.t >= Date.parse('2026-12-21T05:00:00Z') / 1000);
+check('activity: the losing week shows under the default filter: -$296.70 on 3 accounts and -$171.80 on 2', wk.length === 2 && wk.every((e) => e.imp >= 2) && wk.some((e) => Math.abs(e.usd + 296.7) < 0.01 && /on 3 /.test(e.sub)) && wk.some((e) => Math.abs(e.usd + 171.8) < 0.01 && /on 2 /.test(e.sub)), wk);
+check('film + live page: the last real report wins over the site file\'s newer empty heartbeat', /live\.pc, t: 0/.test(rd('nq', 'nq.js')) && /live\.pc, t: 0/.test(rd('nq', 'live.js')));
+check('bots: the last published report is read, and his pause and PC-off days reach the missed count', /'board'\]/.test(rd('renaissance', 'bots.js')) && /S\.ctx\.pause/.test(rd('renaissance', 'bots.js')) && /S\.ctx\.offDays/.test(rd('renaissance', 'bots.js')));
+check('NQ page: no "bring the bots back" while he has them off; an audit older than 10 days steps aside', /hb\.hidden = !!\(R && \(R\.P \|\| R\.back\)\)/.test(rd('nq', 'nq.js')) && /10 \* 86400000/.test(rd('nq', 'stratcard.js')));
+const once = Function('nowS', rd('nq', 'brainnow.js').match(/function niceDates[\s\S]*?\n[\s\S]*?function once[^\n]*/)[0] + '\nreturn once;')(() => now);
+check('NQ page: a line says its label once and its dates as words', once('Range', 'Range forecast is for 2026-12-24, not today (2026-12-28): x') === 'forecast is for Thu Dec 24, not the next session (Mon Dec 28): x' && once('News', 'Next: a') === 'Next: a', once('Range', 'Range forecast is for 2026-12-24, not today (2026-12-28): x'));
+check("no page of this lane tells him to arm or start a trade", !/type your live phrase|arm the bot|START_BOT/i.test(['nq/index.html', 'nq/live.html', 'renaissance/bots.html', 'renaissance/activity.html'].map((p) => rd(p)).join('')));
+const nq = rd('nq', 'nq.js'), rg = Function(nq.match(/function restGate\(G, R\) \{[\s\S]*?\n\}/)[0] + '\nreturn restGate;')();
+const g1 = rg([{ key: 'a', name: 'A', level: 'wait', why: [{ level: 'wait', t: 'The PC last reported 3 days ago (it posts every few minutes): check the PC before trusting GO.' }] }], { P: { label: 'Tue, Jan 5' }, back: 'Mon, Dec 28' })[0];
+check('NQ page: paused and off by choice, an account is HALT "No new trades until Tue, Jan 5", never "check the PC"', g1.level === 'halt' && g1.why.length === 1 && /^No new trades until Tue, Jan 5/.test(g1.why[0].t), g1);
+const g2 = [{ key: 'a', name: 'A', level: 'go', why: [{ level: 'go', t: 'x' }] }]; check('NQ page: with no pause and no PC-off day the verdicts are untouched', rg(g2, { P: null, back: '' }) === g2);
+check('December card: under a pause into January the odds and trade counts are not drawn', /if \(!P\) box\.appendChild\(od\)/.test(rd('nq', 'december.js')) && /before your pause/.test(rd('nq', 'december.js')));
+console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

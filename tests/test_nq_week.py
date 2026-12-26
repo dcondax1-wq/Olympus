@@ -68,8 +68,17 @@ def part_a():
     check("a. sw.js / build_web_dashboard.py / jarvis/apps.js untouched", not any(x in d for x in ("sw.js", "tools/build_web_dashboard.py", "jarvis/apps.js")), d)
 
 
+def frozen_replay() -> dict:
+    """day -> the twins' replay day. nq/replay/ is a rolling 35-day window, so the November weeks this suite is pinned to left it on
+    12-25 and two checks went red; the days are frozen in tests/fixtures/ (see its "about")."""
+    with open(os.path.join(ROOT, "tests", "fixtures", "nq_week_replay.json"), encoding="utf-8") as fh:
+        return json.load(fh)["days"]
+
+
 def part_b():
     from tools import week_review as W
+    days = frozen_replay()
+    W.replay_day = lambda d: days.get(d)
     lite = fixture_lite()
     doc = W.build(now=NOW, offline=True, lite=lite, prev={})
     ws = doc["weeks"]
@@ -100,6 +109,12 @@ def part_b():
     doc2 = W.build(now=NOW + 1500, offline=True, lite=l2, prev=doc)
     live = doc2["weeks"][0]["rejected"]["live"]
     check("b. the rejected-setup ring keeps the old live rows and adds the new (3 rows) with the idm code spelled out", len(live) == 3 and any("no inducement" in g["text"] for g in live), [g["text"] for g in live])
+    W.replay_day = lambda d: None                       # every day file aged out: never "matched", never a free A
+    gone = W.build(now=NOW, offline=True, lite=lite, prev={})["weeks"]
+    check("b. no backtest file for a week: every account says 'not checked', the grade is '-' (it said 'the twin took no trade' and gave an A)",
+          all(a["checked"] is False and a["verdict"].startswith("not checked") for w in gone for a in w["twin"]) and gone[2]["grade"]["letter"] == "-"
+          and not any("twin did not" in r["text"] for w in gone for a in w["twin"] for r in a["rows"]), (gone[2]["grade"], gone[1]["twin"][0]))
+    W.replay_day = lambda d: days.get(d)
     off = W.build(now=NOW, offline=True, lite={}, prev={})
     check("b. no feed: still builds, says what is missing, no waiting / payout invented", off["weeks"][0]["waiting"] is None and off["weeks"][0]["payout"] is None and any("live feed" in m for m in off["sources"]["missing"]), off["sources"])
     return doc, off

@@ -176,7 +176,7 @@
     mr.hidden = num(a.room) === null; mr.classList.toggle('bad', rf !== null && rf < 0.3);
     q('#cineMrR').textContent = usd(a.room) + (num(a.mll) ? ' of ' + usd(a.mll) : '');
     var pi = mp.querySelector('i'), ri = mr.querySelector('i'); pi.style.width = '0'; ri.style.width = '0';
-    box.classList.add('zoom'); q('#cineSheet').setAttribute('aria-hidden', 'false');
+    box.classList.add('zoom'); q('#cineSheet').setAttribute('aria-hidden', 'false'); q('#cineSheet').inert = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       pi.style.width = (f === null ? 0 : Math.max(2, Math.min(100, f * 100))) + '%';
       if (rf !== null) ri.style.width = Math.max(0, Math.min(100, rf * 100)) + '%';
@@ -185,7 +185,7 @@
     setTimeout(function () { try { q('#cineBack').focus({ preventScroll: true }); } catch (e) { /* old */ } }, 50);
   }
   function close() {
-    S.focus = -1; box.classList.remove('zoom'); q('#cineSheet').setAttribute('aria-hidden', 'true'); q('#cineSheet').style.transform = '';
+    S.focus = -1; box.classList.remove('zoom'); q('#cineSheet').setAttribute('aria-hidden', 'true'); q('#cineSheet').inert = true; q('#cineSheet').style.transform = '';
     if (GL) GL.fly(S.zoom ? -2 : -1); kick();
   }
   function zoom(on) {

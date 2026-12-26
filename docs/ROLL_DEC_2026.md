@@ -1,5 +1,7 @@
 # December 2026 roll: MNQ 12-26 -> MNQ 03-27
 
+> **OLD: the December roll, done Dec 10.** The next roll is in March 2027: same idea, other dates and contract names. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 **day-ops2 (2026-11-26): hands-free when the LE_Feed add-on verifies.** engine/roll_auto.py puts LE_Feed in shadow mode from
 Nov 26, compares it with the chart bar for bar and switches the bars to it only after 2 equal days (after 16:00 ET, flat); then the
 Dec 10 roll needs no click and Telegram says 'Roll done'. The steps below stay the fallback (if LE_Feed never compiles or matches).

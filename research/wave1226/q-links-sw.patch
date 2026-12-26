@@ -1,0 +1,39 @@
+--- a/tools/web_public/sw.js
++++ b/tools/web_public/sw.js
+@@ -95,11 +95,12 @@
+ // network first through the app cache like world/ and brain/).
+ const CACHE = 'le-public-v431';
+ const NAV_WAIT_MS = 3500;
++const SOFT_WAIT_MS = 1200;  // a data or code file without a ?v=: the site gets 1.2 s, then the saved copy (12-26)
+ const PAGE_WAIT_MS = 2000;   // any other page a person opens: the site gets 2 s, then the saved copy (12-18, below)
+ let SLOW_UNTIL = 0;       // the site was just slow (the page waited NAV_WAIT_MS): data.json / home.json then wait 0.4 s, not 3.5 s
+ const COPY_CLIENTS = new Map();   // a page (client id) answered from the saved copy -> until when its data.json / home.json are too
+ const BADGE = 'le-badge', BADGE_URL = './__badge';
+-const OTHER_APPS = ['gate/', 'hub/', 'jarvis/', 'planner/', 'kalshi/', 'datacity/', 'mind/', 'tree/', 'oracle/', 'odeon/', 'fates/', 'hermes/', 'prometheus/', 'tyche/', 'pantheon/', 'olympus/', 'arena/', 'bridge/', 'ares/', 'plutus/', 'athena/', 'forum/', 'labyrinth/', 'argus/', 'nemesis/', 'chronos/', 'hephaestus/', 'cities/', 'kalshicity/', 'settings/', 'inbox/', 'ledger/', 'journal/', 'observatory/', 'atlascity/', 'delphi/', 'pnyx/', 'pc/', 'atlas/', 'hestia/', 'demeter/', 'apollo/', 'hera/', 'dionysus/', 'clio/', 'mint/', 'mintcity/', 'mercury/', 'chrysos/', 'sibyl/', 'oikos/', 'arbiter/', 'stoa/', 'aegis/', 'lyceum/', 'nike/', 'kronos/', 'moirai/', 'epilogue/', 'argo/', 'kratos/', 'pythia/', 'gallery/', 'kairos/', 'compass/', 'pheme/', 'harmonia/', 'helios/', 'ergasterion/', 'archive/', 'pinakes/', 'colosseum/', 'nq/', 'pillars/', 'symposium/', 'herald/', 'polis/', 'agency/', 'business/', 'trading/', 'assets/', 'board/', 'why/', 'widget/', 'warroom/', 'brain/', 'world/', 'omega/', 'research/']; // own folders (own workers or none): never handled or cached here
++const OTHER_APPS = ['gate/', 'hub/', 'jarvis/', 'planner/', 'kalshi/', 'kalshilab/', 'deepfield/', 'aether/', 'datacity/', 'mind/', 'tree/', 'oracle/', 'odeon/', 'fates/', 'hermes/', 'prometheus/', 'tyche/', 'pantheon/', 'olympus/', 'arena/', 'bridge/', 'ares/', 'plutus/', 'athena/', 'forum/', 'labyrinth/', 'argus/', 'nemesis/', 'chronos/', 'hephaestus/', 'cities/', 'kalshicity/', 'settings/', 'inbox/', 'ledger/', 'journal/', 'observatory/', 'atlascity/', 'delphi/', 'pnyx/', 'pc/', 'atlas/', 'hestia/', 'demeter/', 'apollo/', 'hera/', 'dionysus/', 'clio/', 'mint/', 'mintcity/', 'mercury/', 'chrysos/', 'sibyl/', 'oikos/', 'arbiter/', 'stoa/', 'aegis/', 'lyceum/', 'nike/', 'kronos/', 'moirai/', 'epilogue/', 'argo/', 'kratos/', 'pythia/', 'gallery/', 'kairos/', 'compass/', 'pheme/', 'harmonia/', 'helios/', 'ergasterion/', 'archive/', 'pinakes/', 'colosseum/', 'nq/', 'pillars/', 'symposium/', 'herald/', 'polis/', 'agency/', 'business/', 'trading/', 'assets/', 'board/', 'why/', 'widget/', 'warroom/', 'brain/', 'world/', 'omega/', 'research/']; // own folders (own workers or none): never handled or cached here
+ const OWN_WORKER = ['jarvis/', 'kalshi/', 'hub/manual'];   // these folders have their own service worker (a worker a folder registers itself takes over its own scope anyway)
+ const APP_CACHE = 'le-apps-v1', APP_MAX = 400;                          // not 'le-public-*': a cache-name bump keeps the apps' last copies
+ let APP_TRIM_AT = 0;                                                     // trim the app cache at most every 10 s (not per request)
+@@ -211,6 +212,22 @@
+     }, () => older(req).then((o) => o || Response.error()))));
+     return;
+   }
++  // 12-26 (q-links): data and code WITHOUT a ?v= (trading_state.json, pc_off.json, edge.json, base.css, ren-live.js ...) were answered from the saved
++  // copy and refreshed behind: every number was one open old, and after an update the new page ran the old code. Now the site gets SOFT_WAIT_MS
++  // (its files sit in the browser's own 10-minute cache, so tab switches stay instant), then the saved copy; a ?m= cache-buster = one copy per file.
++  if (/\.(?:json|m?js|css)$/i.test(url.pathname)) {
++    const one = new URL(url.href); one.searchParams.delete('m');
++    e.respondWith((async () => {
++      const net = fetch(req).then((r) => put(one.href, r));
++      e.waitUntil(net.then(() => null, () => null));
++      const hit = await caches.match(one.href);
++      try {
++        const r = await (hit ? Promise.race([net, new Promise((ok) => setTimeout(() => ok(null), SOFT_WAIT_MS))]) : net);
++        return r && (r.ok || !hit) ? r : hit;
++      } catch (_) { return hit || Response.error(); }
++    })());
++    return;
++  }
+   e.respondWith(caches.match(req).then((hit) => {
+     const net = fetch(req).then((r) => (r.ok || !hit ? put(req, r) : hit), () => hit || Response.error());
+     return hit || net;

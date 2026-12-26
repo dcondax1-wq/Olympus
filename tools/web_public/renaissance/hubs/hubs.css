@@ -2,7 +2,7 @@
    glass panels, system mono labels, one accent per hub (--hub-acc). The 3D view stays dark in both modes (a cinema screen); light mode
    turns the glass panels white. Phone first: 390 x 844, safe areas, 44 px targets, nothing scrolls sideways. */
 body.hub {
-  --hub-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --hub-mono: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;   /* one typeface on all eleven hubs (q-charts 12-26); the name stays for the rules below */
   --hub-ink: #F4F6F8; --hub-dim: #A3AAB6; --hub-faint: #7D8592;
   --hub-glass: rgba(6, 8, 11, 0.58); --hub-hair: rgba(255, 255, 255, 0.12); --hub-hair2: rgba(255, 255, 255, 0.2);
   --hub-acc: #F4F6F8; --hub-acc-ink: #F4F6F8;
@@ -195,7 +195,7 @@ body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 128px); }
 .hub-right-list li.is-hit b { color: #2FD47F; }
 .hub-right-list li.is-miss b { color: #FF6B76; }
 .hub-right-list li em { grid-column: 2; font-style: normal; font: 400 11px/15px var(--hub-mono); color: var(--hub-dim); }
-.hub-means { margin: 7px 0 0; font: 400 12.5px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); cursor: pointer; }
+.hub-means { margin: 7px 0 0; font: 400 13px/17px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); cursor: pointer; }
 .hub-means b { margin-right: 2px; font: 600 9px/12px var(--hub-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hub-acc-ink); vertical-align: 1px; }
 :where(:root[data-theme="light"]) .hub-fresh.is-fresh { --fr-c: #0E8A4A; }
 :where(:root[data-theme="light"]) .hub-fresh.is-aging { --fr-c: #B85600; }
@@ -222,7 +222,7 @@ body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 128px); }
 .hub-strip.is-head.is-means .hub-means { display: block; }
 /* day-1220-hubs-rates: Rates & Fed only: TIPS numbers in the curtain's teal; on a phone the statement redline folds to 2 lines (a tap opens it) */
 .hub-rates .hub-stats .c-t b { color: #3FE0C5; }
-:where(:root[data-theme="light"]) .hub-rates .hub-stats .c-t b { color: #0B7F6E; }
+:where(:root[data-theme="light"]) .hub-rates .hub-stats .c-t b { color: #096B5D; }
 @media (max-width: 899px) {
   .hub-rates .rt-red:not(:empty), body.hub-rates.has-one .hub-cap { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .hub-rates .rt-red.is-open, body.hub-rates.has-one .hub-cap.is-open { display: block; }

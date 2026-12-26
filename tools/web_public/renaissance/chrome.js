@@ -10,7 +10,7 @@
  * (olympus/olympus.js), the breadcrumb, "Go to" and the "Main copy" chips (olympus/gate-nav.js), the AGORA shell's back row and
  * compact bar (olympus/agora-ui.js); an old in-page "← NQ" / "← Olympus" / "← Business" back link is folded into the top row.
  * Loaded by those shared scripts (so every page that used them changes at once) and directly by the pages the Home lists:
- *     <script src="../renaissance/chrome.js?v=12" defer></script>      (+ chrome.css in <head>: no jump at first paint)
+ *     <script src="../renaissance/chrome.js?v=13" defer></script>      (+ chrome.css in <head>: no jump at first paint)
  * A page may name its area: <html data-oc-area="money"> (trading | money | jarvis | planner | agency | home), the scheme it was drawn in:
  * <html data-oc-base="light"> (the Modern / Weekly Command skins are found by themselves); <html data-oc-off> opts out (the NQ lab frame).
  * Never inside a frame, never on a Renaissance page (they carry their own), never on the public client pages (agency demos, audits,
@@ -71,7 +71,7 @@
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function css() {
     if (d.querySelector('link[href*="renaissance/chrome.css"], link[data-oc-css]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=4'; l.setAttribute('data-oc-css', '');
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=5'; l.setAttribute('data-oc-css', '');
     (d.head || html).appendChild(l);
   }
   // the scheme a page was drawn in: the agency (Modern) and planner (Weekly Command) pages are light, the rest dark (chrome.css shows a
@@ -82,7 +82,7 @@
     if (html.getAttribute('data-oc-base') === 'light' && !html.hasAttribute('data-theme-default')) html.setAttribute('data-theme-default', 'light');   // until the owner taps: as drawn
     html.setAttribute('data-theme-own', '');   // these pages style data-theme for their own look (agora, kalshi): theme.js sets data-scheme only
     if (d.querySelector('script[src*="renaissance/theme.js"]')) return;
-    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=10'; (d.head || html).appendChild(s);
+    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=11'; (d.head || html).appendChild(s);
   }
   function backIcon() {
     var s = d.createElementNS(SVG, 'svg'), p = d.createElementNS(SVG, 'path');

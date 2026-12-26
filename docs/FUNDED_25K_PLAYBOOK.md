@@ -1,5 +1,7 @@
 # Funded 25K playbook (ATLAS passed, 2026-11-17)
 
+> **Check the date.** Balances and dates are from Nov 17; the payout plan now is in `docs/ACCOUNT_RULES.md` section 3. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Short version: **upgrade in MFFU, run one line, START BOT, trade every week, ask for $1,000 at $27,100.**
 
 ## 1. What changes after the pass
@@ -27,7 +29,7 @@ python -X utf8 -m engine.account_b --to-funded --account "PASTE-THE-SIM-NAME" --
 
 ## 3. What the bot does
 
-* Trades ATLAS on the funded 25K: 60% of the room to the floor, at most $750 a trade, a winner at most $1,000.
+* Trades ATLAS on the funded 25K: 20% of the room to the floor since 2026-12-23 (owner's yes; it was 60%, then 40%), at most $750 a trade, a winner at most $1,000.
 * Stops new trades if the room falls under $100.
 * Pushes **PAYOUT READY** (it never asks MFFU for you), the 50% best-day warning, and "no trade for 5 days".
 * Zlarior (LIT) on the same 25K is a separate switch, **OFF** (docs/LIT25_FUNDED.md).
@@ -41,6 +43,7 @@ python -X utf8 -m engine.account_b --to-funded --account "PASTE-THE-SIM-NAME" --
 
 ## 5. Payout steps
 
+0. The very first payout is smaller and sooner (owner 2026-11-23): MFFU's $250 minimum, from $26,350. Then:
 1. Wait for **balance $27,100 or more** (= $1,000 above the buffer), 2+ traded days, best day under half. (Tested: asking for
    the full $1,000 each time pays a little more and loses fewer accounts than asking early: research/writeups/payout-policy-funded25-2026-11-17.md.)
 2. In the MFFU dashboard, request a payout of **$1,000** (do it after the close, no open trade).

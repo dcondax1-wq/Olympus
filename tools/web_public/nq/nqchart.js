@@ -6,7 +6,7 @@
 // the page is open. The chart: TradingView Lightweight Charts 5.2.1 (Apache-2.0), vendored in vendor/ (no CDN: it works offline),
 // loaded after the page. Its own module and card: a failure here never touches the rest of the NQ page. Text only through textContent.
 // Read only: it sends nothing, stores nothing, places nothing. window.NQCHART is the test hook. ?acct=z50k opens on one account.
-import * as B from './nqbars.js?v=b4';
+import * as B from './nqbars.js?v=b5';
 import * as L from './lcmodel.js?v=1e6';
 import * as PT from './pricetruth.js?v=1';  // day-ascend-chart: one contract, each figure's own time (docs/NQ_PRICE_TRUTH.md)
 
@@ -635,8 +635,8 @@ function ofStrip(f) {
       try { S.chart.setCrosshairPosition(c.close, c.time, S.series); legend(c); } catch (e) { /* the strip says it */ } } }); };
   if (window.OFSTRIP) return go();
   if (S.stripLoad) return; S.stripLoad = true;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=3', import.meta.url).href; document.head.appendChild(l);
-  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=1', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=4', import.meta.url).href; document.head.appendChild(l);
+  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=2', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
 }
 async function fpPoll() {
   if (document.hidden) return;
@@ -686,7 +686,7 @@ function render() {
 
 function css() {
   if ($('chartCss')) return;
-  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=5', import.meta.url).href; document.head.appendChild(l);
+  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=6', import.meta.url).href; document.head.appendChild(l);
 }
 async function boot() {
   css();

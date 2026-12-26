@@ -18,7 +18,7 @@ files (no CDN, no tracking, no secrets), so it hosts free on Netlify by dropping
 |---|---|
 | Home page | "Websites that make your phone ring." Before/after of 3 example sites, what's included, how it works, plans, FAQ, a big free-demo button |
 | Example work | 3 polished demo sites you can open and show: a barbershop, a plumber, a restaurant (made-up businesses, clearly marked) |
-| Pricing | Starter $499 + $49/mo, Growth $999 + $79/mo, Pro $1,999 + $129/mo (placeholders: change them in the one config file) |
+| Pricing | Starter $1,500 + $79/mo, Call engine $500 + $299/mo, 3D Signature from $2,500 + $79/mo (the one price book: `agency/pricebook.json`) |
 | Add-ons | Review booster, website chat, Google profile tune-up, extra edits, business email, logo (each says which plan includes it) |
 | Contact | Free-demo form (lands in Netlify, emailed to you), tap-to-call, text, email, a booking link once you add one |
 | Free Website Grader | A 2-minute self-check (10 questions, instant score + top 3 fixes), then "email me my full report": a lead with their website |

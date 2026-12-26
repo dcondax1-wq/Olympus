@@ -1085,7 +1085,7 @@ main > a.olyback { display: flex; align-items: center; min-height: 44px; margin-
   --bg: #090a0c; --bg2: #16181c; --pr: 22, 24, 28; --txt: #f4f5f7; --mut: #969ca7; --dim: #14161a; --dim2: #2a2e35; --dim3: #3a3f48;
   --c: #c7cdd6; --c2: #8e949e; --c3: #e6e9ee; --cr: 199, 205, 214; --cr2: 142, 148, 158; --tint: #e6e9ee;
   --ok: #8cd9ae; --bad: #f0968f; --warn: #e8944b; --ok-rgb: 140, 217, 174; --bad-rgb: 240, 150, 143; --warn-rgb: 232, 148, 75;
-  --gold: #4baff1; --gold-rgb: 75, 175, 241; --lav: #e6e9ee; --lav-rgb: 230, 233, 238; --vio: #c7cdd6; --vio-rgb: 199, 205, 214;
+  --gold: var(--acc-ink, #4baff1); --gold-rgb: 75, 175, 241; --lav: #e6e9ee; --lav-rgb: 230, 233, 238; --vio: #c7cdd6; --vio-rgb: 199, 205, 214;
 }
 :root[data-theme="kalshi"] body { background: #090a0c; }
 :root[data-theme="kalshi"] .top h1::after { content: none; }

@@ -4,6 +4,8 @@ description: Run a WCAG 2.1 AA accessibility audit on a design or page. Trigger 
 argument-hint: "<Figma URL, URL, or description>"
 ---
 
+> **In this repo only this page was copied.** The `CONNECTORS.md` it links to is not here. If the `design` plugin is installed, use `design:accessibility-review` (it has it); if not, work from the steps below.
+
 # /accessibility-review
 
 > If you see unfamiliar placeholders or need to check which tools are connected, see [CONNECTORS.md](../../CONNECTORS.md).

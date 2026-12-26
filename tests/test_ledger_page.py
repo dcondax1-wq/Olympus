@@ -59,7 +59,7 @@ def part_a():
     html, css = rd(PAGE, "index.html"), rd(PAGE, "ledger.css")
     js = {n: rd(PAGE, n) for n in files if n.endswith(".js")}
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon, the fx library",
-          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o55" data-app="ledger"' in html
+          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o56" data-app="ledger"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html and 'rel="icon" href="icon.svg"' in html
           and 'rel="apple-touch-icon"' in html and "fx-core.js?v=f2" in html and "fx-text.js?v=f3" in html and 'data-oly-fx="odometer"' in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html) and not any(re.search(r"import[^;]*['\"]https?://", s) for s in js.values()))
@@ -70,7 +70,7 @@ def part_a():
     check("a. no innerHTML / insertAdjacentHTML / document.write: the data only ever goes in as text", not any(re.search(r"innerHTML|insertAdjacentHTML|document\.write", s) for s in js.values()))
     fetched = {x.strip() for x in re.findall(r"getJSON\(([^,)]+)", js["ledger.js"])} - {"url"}
     check("a. the page reads only home.json, rules.json, the public Kalshi feed (this site's own kalshi.json first), its fixture, the Money plan's ../plutus/roadmap.json and the Scoreboard's ../money/scoreboard.json (GET); no WebSocket / beacon / XHR / EventSource, no POST, no custom header, nothing sent",
-          fetched == {"'../home.json'", "'rules.json'", "SITE_FEED", "'fixture.json'", "'../plutus/roadmap.json'", "'../money/scoreboard.json'"} and not any(re.search(r"WebSocket|sendBeacon|XMLHttpRequest|EventSource", s) for s in js.values())
+          fetched == {"'../home.json'", "'rules.json'", "SITE_FEED", "'fixture.json'", "'../plutus/roadmap.json'", "'../money/scoreboard.json'", "'../money/truth.json'"} and not any(re.search(r"WebSocket|sendBeacon|XMLHttpRequest|EventSource", s) for s in js.values())
           and not re.search(r"method\s*:|'POST'|headers\s*:|body\s*:", js["ledger.js"]), fetched)
     ls = re.findall(r"localStorage\.(\w+)Item\(([^,)]+)", " ".join(js.values()))
     check("a. storage only under the one key 'ledger.v1' (read, write) plus the 30-minute 'ledger.opt404.<url>' not-there notes; no cookies, no IndexedDB, no other keys", ls and all(k in ("KEY", "'ledger.opt404.' + u") for _, k in ls) and "const KEY = 'ledger.v1'" in js["ledger.js"]
@@ -199,8 +199,8 @@ def part_b():
           p["ok"]["receive"] == 800 and p["ok"]["kept"] == 200 and p["ok"]["warn"] == "" and "minimum" in p["low"]["warn"] and p["high"]["counted"] == 2000 and p["high"]["receive"] == 1600 and "maximum" in p["high"]["warn"] and p["bad"] == [None, None, None]
           and p["p25"]["receive"] == 200 and p["p25"]["warn"] == "", p)
     y = js["pay"]
-    check("b. the payout calendar: the 1,000 requested on 30 Oct is received as 800 (80%) so it does not wait; the 500 asked for on 3 Nov waits 1 day, and stops waiting when 400 (80%) arrives; both plans' rules are listed",
-          y["got"] == 1 and y["req"] == 2 and y["plans"] == ["Builder 50K", "Builder 25K"] and y["pend"] == [[500, 1]] and y["after"] == 0 and y["count"] == {"a": 1}, y)
+    check("b. the payout calendar: the 1,000 requested on 30 Oct is received as 800 (80%) so it does not wait; the 500 asked for on 3 Nov waits 1 day, and stops waiting when 400 (80%) arrives; all three plans' rules are listed",
+          y["got"] == 1 and y["req"] == 2 and y["plans"] == ["Builder 50K", "Builder 25K", "Rapid EOD 25K"] and y["pend"] == [[500, 1]] and y["after"] == 0 and y["count"] == {"a": 1}, y)
     wf = js["wf"]
     check("b. the waterfall: 4 months, each net = in - out + Kalshi, and the running total ends at the all-time net (597.43 with the bot's total)... months before the bot's first day add nothing; the sum of the months' nets is the cumulative end",
           [r[0] for r in wf] == ["2026-08", "2026-09", "2026-10", "2026-11"] and abs(sum(r[4] for r in wf) - wf[-1][5]) < 1e-9 and wf[-1][5] > 0 and wf[1][2] == 12 and wf[2][1] == 0, wf)

@@ -44,7 +44,8 @@ def part_a():
           order == sorted(order) and "Tradovate / Rithmic / NinjaTrader" in sec)
 
     sh, sj = AK.read(os.path.join(BIZ, "schedule.html")), AK.read(os.path.join(BIZ, "schedule.js"))
-    check("a. Work week: read only (no storage, no fetch, no markup from data, no outside address)", not re.search(BAD_JS + r"|localStorage|sessionStorage|indexedDB", sj) and "textContent" in sj)
+    check("a. Work week: read only (no storage, no markup from data, no outside address; the one file it reads is goals.json: is trading off?)",
+          sj.count("fetch(") == 1 and "fetch('goals.json', { cache: 'no-cache' })" in sj and not re.search(BAD_JS + r"|localStorage|sessionStorage|indexedDB", sj.replace("fetch('goals.json'", "")) and "textContent" in sj)
     blocks = re.findall(r"\{ days: (\[[^\]]*\]|WK), start: '(\d\d:\d\d)', end: '(\d\d:\d\d)', kind: '(\w+)', what: '([^']+)'", sj)
     by = {b[4]: b for b in blocks}
     check("a. Work week: the checks before the open, at lunch, after the close (weekdays), the Friday review, the payout check, side-work blocks",

@@ -6,7 +6,7 @@
 // now (the rule the bot waits on) | wait (not reached). Sources: the PC's status post only (reporter, pc, ep, ar) + each strategy's own
 // gates from ../nq/brainviewcore.js. A check the post does not cover says so; nothing is guessed. Read only: no control, no request.
 // Motion: the light travels ONCE per app open (once.js), a tap glides to that gate, then the canvas sleeps. Reduced motion = the end state.
-import { brain } from '../nq/brainviewcore.js?v=4';
+import { brain } from '../nq/brainviewcore.js?v=5';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);

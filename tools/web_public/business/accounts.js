@@ -90,14 +90,25 @@
     rows.push(['Bots on it', a.bots || '-']);
     rows.push(['Next step', a.next || '-']);
     rows.push(['First payout', a.payout || '-']);
-    rows.push(['$ a month', (a.usd_month || '-') + ' (estimate)']);
+    rows.push(['$ a month', monthOf(a)]);
     rows.push(['Cost', a.cost || '-']);
     const dl = el('dl'); kv(dl, rows); c.appendChild(dl);
     if (live) c.appendChild(el('p', 'meta src', 'Numbers: ' + (live.src || 'PC') + (live.t ? ' · ' + ago(live.t) : '')));   // where each number comes from, and how old
     return c;
   }
 
+  // while trading is off, each account's $ is ATLAS alone from atlas_only.json (the Money plan's own numbers), not the both-bots plan of Dec 18
+  let ONLY = null;
+  const AKEY = { zlarior: 'Zlarior B50', atlas: 'ATLAS funded', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', fresh25: 'Zlarior 25K #2' };
+  function monthOf(a) {
+    const r = ONLY && ONLY[AKEY[a.key]];
+    if (r && Number.isFinite(r.usd_6m)) return usd(Math.round(r.usd_6m / 6)) + ' on average once ATLAS trades alone (estimate)';
+    return a.usd_month ? a.usd_month + ' (estimate)' : 'not worked out yet';
+  }
   async function main() {
+    const [G, AO] = await Promise.all([getJSON('goals.json'), getJSON('atlas_only.json')]);
+    let today = ''; try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (e) { today = new Date().toISOString().slice(0, 10); }
+    if (isObj(G) && isObj(G.hold) && String(G.hold.until || '') > today && isObj(AO) && isObj(AO.rows) && isObj(AO.rows.H2) && isObj(AO.rows.H2.accounts)) ONLY = AO.rows.H2.accounts;
     const plan = (await getJSON('accounts.json')) || { accounts: [], decisions: [], rules: [] };
     const home = await getJSON('../home.json');
     let src = '', t = 0, lite = null;

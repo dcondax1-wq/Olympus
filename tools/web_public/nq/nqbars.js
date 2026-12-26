@@ -382,7 +382,7 @@ export function model(post0, acct, nowS, lite) {
   const lvls = LS.levels.map((x) => ({ ...x, from: candles[Math.min(x.i0, n - 1)].time }));
   const sweeps = LS.sweeps.map((x) => ({ ...x, time: candles[x.i].time }));
   const message = state === 'ok' ? '' : `These are the PC's last bars (${hm(dataT, now)}, ${ageWords(age)} ago). ${EVERY}.`;
-  const none = !op.length && !cl.length ? (want === 'all' ? 'No trade today yet. Quiet days are normal: the plan is 2 to 4 trades a week.'
+  const none = !op.length && !cl.length ? (want === 'all' ? 'No trade today yet. Quiet days are normal.'
     : `The chart's post shows no trade on ${A[want] ? A[want].name : 'these accounts'} today (the trades list in the PC's status post can be newer).`) : '';   // day-appqa: never contradict the status tiles
   return { state, acct: want, chips, candles, markers, lines, extent, list, asOf, age, dataT, message, none, last: lastC, forming: num(post.f) === 1, sym,
     view: { from, to: n - 1 }, n, first: bars[0][0], open: op.length, closed: cl.length, sessions: sess, levels: lvls, sweeps,

@@ -71,7 +71,7 @@
         { k: 'Trades', v: String(t.n || 0), e: '🎯' },
         t.flat ? { k: 'Won / lost / BE', v: (t.wins || 0) + ' / ' + (t.losses || 0) + ' / ' + t.flat, e: '⚖️' } : { k: 'Won / lost', v: (t.wins || 0) + ' / ' + (t.losses || 0), e: '⚖️' },
         (num(t.be_saved) || 0) >= 1 ? { k: 'Break-even saved', v: usd(t.be_saved, false), e: '🛡️' } : null,
-        { k: 'Setups said no', v: String(t.setups_rejected || 0), e: '🚫' },
+        { k: 'Setups skipped', v: String(t.setups_rejected || 0), e: '🚫' },
         { k: 'Backtest trades missed', v: String(t.missed || 0), e: (t.missed ? '⚠️' : '✅') }
       ].filter(Boolean),
       grade: w.grade || null
@@ -111,7 +111,7 @@
   function rejectedEmpty(w) {
     var rj = (w && w.rejected) || {};
     if (rj.replay_n || (rj.live && rj.live.length)) return '';
-    return 'No setups formed this week, or the twin file for it is not in the repo yet.';
+    return 'No setups formed this week, or its replay has not been made yet.';
   }
   function whyBar(rows) {
     var mx = 0;

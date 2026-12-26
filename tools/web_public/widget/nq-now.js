@@ -104,8 +104,9 @@
     const dir = /short/i.test(String(p.side)) || num(p.side) === -1 ? -1 : 1, qty = num(p.qty) || 1;
     return { dir, qty, entry: num(p.entry), usd: num(p.unrealized_usd) };
   }
-  function chip(b, lite, price, silent) {
+  function chip(b, lite, price, silent, off) {
     const id = String(b.id), name = BOT_NAME[id] || String(b.name || id).slice(0, 10);
+    if (silent && off) return { id, name, emoji: '⏸️', text: 'PC off', lvl: 'soft' };
     if (silent) return { id, name, emoji: '🔴', text: 'PC silent', lvl: 'bad' };
     const pos = positionOf(lite, id);
     if (pos) {
@@ -165,12 +166,12 @@
     return num(lite.price) ?? gp ?? null;
   }
   // lite: the newest PC post or null; ports: nq/ports.json or null; cache: what this widget saved last time or null
-  function model(lite, ports, cache, now) {
+  function model(lite, ports, cache, now, off) {               // off: today is one of his own PC-off days (pc_off.json)
     const c = isObj(cache) ? cache : null;
     if (!isObj(lite) || !okN(+lite.t)) {
-      if (c && isObj(c.m)) return Object.assign({}, c.m, { src: 'CACHED', age: now - c.m.t, asOf: etHM(c.m.t), stale: true, silent: now - c.m.t > SILENT_S,
-        next: nextEvent(ports, now) || c.m.next, chips: (c.m.chips || []).map((x) => (now - c.m.t > SILENT_S ? Object.assign({}, x, { emoji: '🔴', text: 'PC silent', lvl: 'bad' }) : x)) });
-      return { src: 'NONE', t: null, age: null, stale: true, silent: true, price: null, chips: [], today: null, next: nextEvent(ports, now), last: null };
+      if (c && isObj(c.m)) return Object.assign({}, c.m, { src: 'CACHED', age: now - c.m.t, asOf: etHM(c.m.t), stale: true, silent: now - c.m.t > SILENT_S, off: !!off,
+        next: nextEvent(ports, now) || c.m.next, chips: (c.m.chips || []).map((x) => (now - c.m.t > SILENT_S ? Object.assign({}, x, off ? { emoji: '⏸️', text: 'PC off', lvl: 'soft' } : { emoji: '🔴', text: 'PC silent', lvl: 'bad' }) : x)) });
+      return { src: 'NONE', t: null, age: null, stale: true, silent: true, off: !!off, price: null, chips: [], today: null, next: nextEvent(ports, now), last: null };
     }
     const t = +lite.t, age = Math.max(0, now - t), silent = age > SILENT_S, price = priceOf(lite);
     let ref = null, refWhat = '';
@@ -179,16 +180,17 @@
     else if (c && isObj(c.m) && okN(c.m.price) && c.m.t < t) { ref = c.m.price; refWhat = 'vs ' + etHM(c.m.t); }
     const chg = okN(price) && okN(ref) ? price - ref : null;
     return {
-      src: 'PC', t, age, asOf: etHM(t), stale: age > FRESH_S, silent, price, chg, chgPct: chg !== null && ref ? chg / ref * 100 : null, refWhat,
+      src: 'PC', t, age, asOf: etHM(t), stale: age > FRESH_S, silent, off: !!off, price, chg, chgPct: chg !== null && ref ? chg / ref * 100 : null, refWhat,
       arrow: chg === null ? '' : chg > 0 ? '▲' : chg < 0 ? '▼' : '▶',
-      chips: botsOf(lite).map((b) => chip(b, lite, price, silent)), today: todayUsd(lite), next: nextEvent(ports, now), last: lastDay(lite, now),
+      chips: botsOf(lite).map((b) => chip(b, lite, price, silent, off)), today: todayUsd(lite), next: nextEvent(ports, now), last: lastDay(lite, now),
       trades: tradesToday(lite), why: whyNot(lite),
       verdict: isObj(lite.pc_verdict) ? String(lite.pc_verdict.label || '').slice(0, 26) : '',
     };
   }
   function statusLine(m) {                                       // the honest age line under everything
-    if (m.src === 'NONE') return 'No PC numbers yet';
+    if (m.src === 'NONE') return m.off ? 'PC off (your choice)' : 'No PC numbers yet';
     if (m.src === 'CACHED') return 'Saved copy · as of ' + m.asOf + ' ET';
+    if (m.silent && m.off) return 'PC off (your choice) · as of ' + m.asOf + ' ET';
     if (m.silent) return 'PC silent · as of ' + m.asOf + ' ET';
     if (m.stale) return 'as of ' + m.asOf + ' ET';
     return 'live · ' + m.asOf + ' ET';
@@ -210,10 +212,11 @@
   }
   async function load(opt) {
     const o = opt || {}, site = o.site || SITE, now = o.now || Date.now() / 1000;
-    const [feed, ports] = await Promise.all([getJSON(site + 'status_feed.json'), getJSON(site + 'nq/ports.json')]);
+    const [feed, ports, po] = await Promise.all([getJSON(site + 'status_feed.json'), getJSON(site + 'nq/ports.json'), getJSON(site + 'pc_off.json')]);
+    const off = isObj(po) && Array.isArray(po.days) && po.days.indexOf(etDay(now)) >= 0;
     let lite = null;
     for (const u of feedUrls(feed)) { lite = parseLite(await getText(u)); if (lite) break; }
-    return model(lite, ports, o.cache || null, now);
+    return model(lite, ports, o.cache || null, now, off);
   }
 
   // ------------------------------------------------------------------ Siri: "Hey Siri, NQ status" / "Hey Siri, why no trade" (spoken words, pure)
@@ -259,6 +262,7 @@
     if (c.emoji === '🟢') return c.name + ' is in a ' + (c.side || '') + ' trade, ' + dollars(c.usd);
     if (c.stage) return c.name + ' is forming a ' + (c.side ? c.side + ' ' : '') + 'setup at stage ' + c.stage.n + ' of ' + c.stage.of;
     if (c.armed) return c.name + ' is armed' + (c.side ? ' ' + c.side : '');
+    if (c.text === 'PC off') return c.name + ' is resting, the PC is off';
     if (c.text === 'off') return c.name + ' is off';
     return c.name + ' is waiting';
   }
@@ -270,8 +274,8 @@
     return 'Next: ' + n.what + ' at ' + spokenTime(n.t) + (/d/.test(n.in) ? ', ' + n.when.split(' ')[0] : ' today') + '.';
   }
   function sayStatus(m) {
-    if (m.src === 'NONE') return 'I have no numbers from the PC yet. ' + sayNext(m.next);
-    const lead = m.src === 'CACHED' || m.silent ? 'The PC has been quiet since ' + spokenTime(m.asOf) + '. As of then, '
+    if (m.src === 'NONE') return (m.off ? 'The PC is off today, your choice. ' : 'I have no numbers from the PC yet. ') + sayNext(m.next);
+    const lead = m.src === 'CACHED' || m.silent ? (m.off && m.silent ? 'The PC is off today, your choice. Its last report was at ' : 'The PC has been quiet since ') + spokenTime(m.asOf) + '. As of then, '
       : m.stale ? 'As of ' + spokenTime(m.asOf) + ', ' : '';
     const pct = okN(m.chgPct) ? ', ' + (m.chgPct >= 0 ? 'up ' : 'down ') + Math.abs(m.chgPct).toFixed(1) + ' percent' : '';
     const s1 = lead + 'NQ ' + (okN(m.price) ? Math.round(m.price).toLocaleString('en-US') : 'has no price') + pct + '.';
@@ -353,7 +357,7 @@
   }
   function foot(w, m, size) {
     const r = w.addStack(); r.centerAlignContent();
-    txt(r, statusLine(m), size, m.src === 'PC' && !m.stale ? col(C.dim) : m.silent || m.src !== 'PC' ? col(C.red) : col(C.gold), { semi: true });
+    txt(r, statusLine(m), size, (m.src === 'PC' && !m.stale) || (m.off && m.silent) ? col(C.dim) : m.silent || m.src !== 'PC' ? col(C.red) : col(C.gold), { semi: true });
   }
   function build(m) {
     const w = new ListWidget();

@@ -1,5 +1,7 @@
 # Daily checklist (MFFU 50K eval, LIT bot)
 
+> **Check the date.** Written for the first eval in October; the short card is `docs/WORKFLOWS.md`. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 One page for every day. The long first-time steps are in `docs/GO_LIVE_TONIGHT.md`. Something red?
 `docs/TROUBLESHOOTING.md`.
 
@@ -69,7 +71,7 @@ MFFU does **not** flatten you at a CME early close: a position still open at the
 
 ## After the close (after 16:00 ET)
 - [ ] **Day summary** arrived (16:05): trades, P&L, eval $ to go, session X of 10.
-- [ ] Updates: only now. Double-click **LE UPDATE** if Claude told you there is a new version.
+- [ ] Updates: only now. The PC updates itself after the close; double-click **UPDATE.bat** only if Claude told you there is a new version.
 - [ ] Leave the PC, NinjaTrader and the bot on. The backup runs by itself after 16:35 (`backups\`, 14 days kept).
 
 ## Weekly (Sunday evening)
@@ -96,7 +98,7 @@ NinjaTrader. The 15-minute check and breakeven + costs are already on.
 5. Press Enter: it flattens. Every line (1 to 5) must start with OK, no FAIL; Sim101 flat, no orders left.
 6. All OK: **tell Claude** ("scale-in Sim check passed", with the photo), or set it yourself in **both**
    `live_model.json` and `live_model_lit.json`, under `"lit"`:
-   `"scale_in": {"pb": 0.25, "f": 1.0, "rat_k": 1.0, "min_rk": 2.0, "n": 1}` — then restart the bot (LE UPDATE).
+   `"scale_in": {"pb": 0.25, "f": 1.0, "rat_k": 1.0, "min_rk": 2.0, "n": 1}` — then restart the bot (STOP_BOT.bat, then START_BOT.bat).
    Any FAIL, quantity 0 or a wrong price: leave it off and send Claude the window text and the photo.
 
 ## Pass day / fail day (the bot handles it, `engine/eval_life.py`)
@@ -105,10 +107,10 @@ NinjaTrader. The 15-minute check and breakeven + costs are already on.
   1. Check MFFU shows the eval PASSED. 2. Sign the funded agreement. 3. When the funded account appears in NinjaTrader
      the phone says **New MFFU account: <Name>** and the Start page shows **Use as Zlarior's funded account**: stop the
      bot, tap it (nothing is armed; Start trading asks for the phrase). 4. Or by hand, one command adds it with funded
-     sizing (40% of the room, max $800, a winner <= $1,500):
+     sizing (60% of the room, max $1,500, a winner <= $2,000):
      `python -X utf8 -m engine.eval_life --to-funded --account "<Name>" --start <first funded day>`, then restart the bot.
      It is disarmed: a real account trades only after you arm it yourself (as for the eval).
-  5. Payouts: ask only once the balance is **$53,600+** ($1,500 above the $2,100 buffer), up to $2,000 a request. Record
+  5. Payouts: the phone says when: at **$54,100+** ($2,000 above the $2,100 buffer) ask the max $2,000. Record
      each one: `python -X utf8 -m engine.eval_life --payout 2026-12-01=2000`. Check: `--funded-status`.
 - **Fail** (the max-loss floor reached): the bot stops trading that eval. The phone says **"EVAL FAILED"**: stop the bot
   on it, buy a new Builder 50K at your price ($91.80 with a code last time; verify the code at checkout), tell Claude the

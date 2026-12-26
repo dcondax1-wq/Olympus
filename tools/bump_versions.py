@@ -62,7 +62,7 @@ WORKERS = [
 ]
 ROOT_WORKER = "tools/web_public/sw.js"
 # tests whose "pins" are synthetic fixtures of a release tool (a mini-site inside the test): never rewritten
-SKIP_PIN_FILES = {"tests/test_bump_versions.py", "tests/test_add_kit_tags.py", "tests/test_release_manifest.py"}
+SKIP_PIN_FILES = {"tests/test_bump_versions.py", "tests/test_add_kit_tags.py", "tests/test_release_manifest.py", "tests/test_tag_merge.py"}
 
 
 def bump_tag(tag: str) -> str | None:

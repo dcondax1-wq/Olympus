@@ -23,7 +23,11 @@ function drawDetail() {
   for (const l of D.lines) box.appendChild(el('p', 'dc-dl', l));
   for (const b of document.querySelectorAll('#decCard .dc-cell[data-day]')) b.setAttribute('aria-pressed', b.dataset.day === pick ? 'true' : 'false');
 }
+/** his pause runs past the month: the odds and trade counts were worked out for bots that trade, so they are not shown as if they still held */
+function paused() { const R = window.NQ_REST && window.NQ_REST.now(); return R && R.P && M && !M.over && /^Jan|, Jan/.test(R.P.label) ? R.P.label : ''; }
+let J0 = null; addEventListener('nq:rest', () => { if (J0) draw(J0); });
 function draw(J) {
+  J0 = J;
   const box = $('decCard'); if (!box) return;
   M = december(J, Date.now() / 1000); pick = M.pick;
   clear(box); box.hidden = false;
@@ -32,15 +36,17 @@ function draw(J) {
   box.appendChild(hd);
   if (!M.has) { box.appendChild(el('p', 'dc-none', M.line)); return; }
   if (M.line) box.appendChild(el('p', 'dc-none', M.line));
+  const P = paused();
+  if (P) box.appendChild(el('p', 'dc-none', `Made ${M.madeShort}, before your pause. No bot trades until ${P}, so its pass and payout odds for December no longer apply. The calendar below still does.`));
   const S = M.summary, row = el('div', 'dc-sum');
   row.appendChild(stat('Sessions', S.sessions ?? '-', `${S.half ? S.half + ' half day' + (S.half > 1 ? 's' : '') : 'no half day'}${S.closed ? ` · ${S.closed} closed` : ''}`));
-  row.appendChild(stat('LIT trades', S.lit === null ? '-' : `~${Math.round(S.lit)}`, 'expected this month'));
-  row.appendChild(stat('ATLAS trades', S.atlas === null ? '-' : `~${Math.round(S.atlas)}`, 'expected this month'));
+  if (!P) row.appendChild(stat('LIT trades', S.lit === null ? '-' : `~${Math.round(S.lit)}`, 'expected this month'));
+  if (!P) row.appendChild(stat('ATLAS trades', S.atlas === null ? '-' : `~${Math.round(S.atlas)}`, 'expected this month'));
   row.appendChild(stat('High news', S.news, S.roll ? `roll ${S.roll}` : ''));
   box.appendChild(row);
   const od = el('div', 'dc-odds'); od.setAttribute('role', 'list');
   for (const a of M.accts) {
-    const c = el('article', 'dc-acc'); c.setAttribute('role', 'listitem');
+    const c = el('div', 'dc-acc'); c.setAttribute('role', 'listitem');
     c.setAttribute('aria-label', `${a.name}: ${a.what} ${a.good ?? '-'}% if December trades like 2026, ${a.bad ?? '-'}% if it trades like 2021-25`);
     const t = el('div', 'dc-at'); t.appendChild(el('b', '', a.name)); t.appendChild(el('span', 'dc-ab', a.bots)); c.appendChild(t);
     c.appendChild(el('span', 'dc-aw', a.what));
@@ -49,7 +55,7 @@ function draw(J) {
     if (f) c.appendChild(el('span', 'dc-af', f));
     od.appendChild(c);
   }
-  box.appendChild(od);
+  if (!P) box.appendChild(od);
   const cal = el('div', 'dc-cal'); cal.setAttribute('role', 'group'); cal.setAttribute('aria-label', 'December trading days: tap a day to see what the bots do');
   for (const w of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) cal.appendChild(el('span', 'dc-wd', w));
   for (const wk of M.weeks) for (const iso of wk.cells) {

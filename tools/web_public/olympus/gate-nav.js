@@ -1,6 +1,6 @@
 /* OLYMPUS gate-nav (2026-11-12; v2 2026-11-14, docs/OLYMPUS_IA_V2.md): breadcrumbs back home and a "Go to..." sheet, on any app. One line in the app's <head>,
  * after agora-ui.js (agora-ui.js also adds it by itself to every AGORA-shell app):
- *     <script src="../olympus/gate-nav.js?v=g39" defer></script>
+ *     <script src="../olympus/gate-nav.js?v=g40" defer></script>
  * - Breadcrumbs: Home > Hub > app. The app's existing back link ("< Olympus" from the AGORA shell, or an own "Olympus" link) becomes "< Home" and opens the
  *   home (gate/); then the app's hub (a link to hub/?h=<hub>&t=<its tab>) and the app's plain name. A page with no back link gets a slim row (crumbs on the
  *   left, Go to on the right) above its header: in the page flow, never floating over its content. On a hub page (hub/?h=...): Home > Hub.
@@ -18,11 +18,7 @@
   var framed = (function () { try { return w.top !== w; } catch (e) { return true; } })();
   var root = (function () { try { return new w.URL('../', me && me.src ? me.src : w.location.href).href; } catch (e) { return '../'; } })();
   var GATE = root + 'renaissance/home.html';   // RENAISSANCE 12-08: Home = the new Olympus; other old apps open it
-  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|research)$/;   // research/ = the Foundry + LIT autopsy (current, 12-22); oracle/ retired 12-18 (Archived): a person goes Home
-  if (!framed && !/[?&]stay=1/.test(w.location.search || '') && !(w.navigator && w.navigator.webdriver)) {
-    var top1 = (w.location.href.indexOf(root) === 0 ? w.location.href.slice(root.length) : '').split(/[\/?#]/)[0];
-    if (top1 && !/\./.test(top1) && !KEEP.test(top1)) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(GATE + '?from=' + encodeURIComponent(top1)); return; } catch (e) {} }
-  }
+  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|research|deepfield|kalshilab)$/;   // deepfield/ + kalshilab/ = Trading's rooms (12-25): they were sent Home from every tool page; research/ = the Foundry + LIT autopsy (current, 12-22); oracle/ retired 12-18 (Archived): a person goes Home
   /* NO OLD SCREENS FOR A PERSON (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything
      with it"): on the pages the new Home still lists (nq, journal, kalshi, ledger, settings ...) every way out leads into the new Olympus.
      Any link into an old screen (the old JARVIS, gate/, hub/, atlas/, the Zenith root, omega/, world/, a retired app) is pointed at its new
@@ -33,8 +29,17 @@
   var NEWTAB = { nq: 'renaissance/trading.html', trading: 'renaissance/trading.html', zeus: 'renaissance/trading.html', money: 'renaissance/money.html',
     markets: 'renaissance/data.html', data: 'renaissance/data.html', jarvis: 'renaissance/more.html', agency: 'renaissance/agency.html',
     business: 'renaissance/agency.html', planner: 'renaissance/planner.html', life: 'renaissance/planner.html', kalshi: 'kalshi/' };
-  var NEWAPP = { trading: 'renaissance/trading.html', aegis: 'renaissance/bots.html', board: 'business/plan.html', brain: 'nq/brains.html', archive: 'renaissance/hubs/brain.html', oracle: 'renaissance/hubs/brain.html',
-    cities: 'renaissance/data.html', datacity: 'renaissance/data.html', pinakes: 'renaissance/dataroom.html' };   // a retired app with one clear new page
+  var MFFU = 'business/mffu.html', PLAN = 'renaissance/planner.html', MORE = 'renaissance/more.html', DATA = 'renaissance/data.html', KAL = 'kalshi/', JOUR = 'journal/', BRAIN = 'renaissance/hubs/brain.html';
+  var NEWAPP = { trading: 'renaissance/trading.html', aegis: 'renaissance/bots.html', board: 'business/plan.html', brain: 'nq/brains.html', archive: BRAIN, oracle: BRAIN,
+    cities: DATA, datacity: DATA, polis: DATA, atlascity: DATA, mintcity: DATA, pinakes: 'renaissance/dataroom.html',
+    ares: 'nq/brains.html', warroom: 'renaissance/bots.html', argus: 'renaissance/bots.html', chronos: 'nq/replay.html', odeon: 'nq/replay.html', kairos: 'business/schedule.html', kronos: 'nq/pnl.html',
+    pythia: 'renaissance/hubs/calendar.html', pheme: 'renaissance/hubs/calendar.html', pantheon: 'nq/market.html', helios: 'nq/market.html', herald: 'nq/market.html', delphi: 'nq/market.html', forum: 'nq/brains.html',
+    athena: 'nq/strategies.html', tree: 'research/foundry/', colosseum: 'research/foundry/', prometheus: 'research/foundry/', hephaestus: 'research/foundry/', clio: BRAIN, observatory: 'renaissance/observatory.html',
+    apollo: JOUR, epilogue: JOUR, kratos: JOUR, nemesis: JOUR, why: JOUR, nike: JOUR,
+    demeter: MFFU, chrysos: 'business/plan.html', hera: 'business/plan.html', argo: 'business/goals.html', plutus: 'nq/payouts.html', fates: 'business/goals.html', moirai: 'business/goals.html', labyrinth: 'business/goals.html',
+    pnyx: MFFU, arbiter: 'business/', mint: 'business/', harmonia: 'ledger/', hermes: 'ledger/', oikos: 'renaissance/personal.html', mercury: 'nq/roi.html',
+    dionysus: KAL, kalshicity: KAL, tyche: KAL, sibyl: KAL, stoa: PLAN, hestia: PLAN, compass: PLAN, lyceum: PLAN, arena: PLAN, pillars: 'nq/strategies.html',
+    mind: MORE, symposium: MORE, ergasterion: 'renaissance/night.html', bridge: MORE, inbox: 'nq/alerts.html', gallery: 'settings/' };   // a retired app -> the current page with the same job (12-26: 54 of 68 dropped you on Home)
   /* the new page for an old screen's address, '' when the address is not an old screen (a current page, a file, another site) */
   function oldTo(href) {
     var u; try { u = new w.URL(href, w.location.href); } catch (e) { return ''; }
@@ -51,6 +56,11 @@
     if (!top || /\./.test(top) || KEEP.test(top) || top === 'aether') return '';
     if (file && !/\.html$/.test(file)) return '';                    // a data file in an old folder (json, js, a picture): not a screen
     return root + (NEWAPP[top] || 'renaissance/home.html#map');        // a retired app (it would forward to Home anyway): its new page, else the map of everything
+  }
+  /* someone at an old address goes to the page that does that job now, else Home (?from= says where he came from) */
+  if (PERSON) {
+    var here = w.location.href, top1 = (here.indexOf(root) === 0 ? here.slice(root.length) : '').split(/[\/?#]/)[0], dest = top1 && !/\./.test(top1) && !KEEP.test(top1) ? oldTo(here) || GATE : '';
+    if (dest) { try { w.OLYMPUS_GATE_NAV = 1; w.location.replace(dest.replace(/(#.*)?$/, '?from=' + encodeURIComponent(top1) + '$1')); return; } catch (e) {} }
   }
   function fixLink(a) {
     var h = a && a.getAttribute && a.getAttribute('href'); if (!h || /^(#|javascript:|mailto:|tel:|sms:|data:|blob:)/i.test(h)) return;
@@ -106,7 +116,7 @@
     && !d.documentElement.hasAttribute('data-oc-off');   // the NQ lab frame (v5) keeps its own
   function newChrome() {
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;
-    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=12'; s.async = true; (d.head || d.documentElement).appendChild(s);
+    var s = d.createElement('script'); s.src = root + 'renaissance/chrome.js?v=13'; s.async = true; (d.head || d.documentElement).appendChild(s);
   }
   if (appId !== 'hub' && appId !== 'arena-page') remember(appId);
   w.OLYMPUS_GATE_NAV = { v: 1, gate: GATE, app: appId, open: function () { openSheet(null); }, close: closeSheet, placed: function () { return S.placed; }, person: PERSON, oldTo: oldTo, newChrome: NEWCHROME };

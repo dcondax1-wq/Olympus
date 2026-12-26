@@ -1,5 +1,5 @@
 /* NQ TICKS (day-ascend-chart 2026-12-09): OLYMPUS NIGHT (black, cards #121519, violet outlines + glow, gold accents, mint). */
-:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --red: #ff5d73;
+:root { --bg: #0f1012; --card: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: var(--acc-ink, #4baff1); --mint: #77db89; --red: #ff5d73;
   --ink: #e9ecf0; --dim: #9fa2a6; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }

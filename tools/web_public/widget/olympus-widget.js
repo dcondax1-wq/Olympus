@@ -3,6 +3,7 @@
 //
 // Data, newest first (every number says where it came from and how old it is):
 //   1. the PC's 15-minute status post (public ntfy topic named in the site's status_feed.json, kind "le-live"): LIVE numbers
+//      quiet for over 70 minutes: the PC's last report from board/board.json, marked LAST REPORT with its age
 //   2. the site's home.json board (the cloud copy): shown as PAPER / SITE with its age when the PC post is missing or older
 //   3. the last good copy this widget saved (Scriptable's own Documents folder): shown as CACHED with its age
 // Kalshi: the next K8 clock window (gold / silver 15-minute markets, the times engine/kalshi_clock.py uses) + the paper rewards
@@ -21,10 +22,10 @@
   const SITE = 'https://dcondax1-wq.github.io/';
   const FEED_DEFAULT = { ntfy: 'https://ntfy.sh', topic: 'olympus-nq-status-dec434bd8a54f135' };   // public, the same as status_feed.json
   // the tappable buttons (large: 2 rows of 4, medium: the first 4): [label, site path, SF Symbol]
-  const BUTTONS = [['NQ bot', 'nq/', 'chart.xyaxis.line'], ['Kalshi', 'kalshi/', 'die.face.5'], ['Cities', 'cities/', 'building.2'], ['Jarvis', 'jarvis/', 'sparkles'],
+  const BUTTONS = [['NQ bot', 'nq/', 'chart.xyaxis.line'], ['Kalshi', 'kalshi/', 'die.face.5'], ['Data', 'renaissance/data.html', 'chart.bar.xaxis'], ['Jarvis', 'jarvis/', 'sparkles'],
     ['Planner', 'planner/', 'calendar'], ['Business', 'business/', 'briefcase'], ['Websites', 'agency/', 'globe'], ['Decide', 'board/#decide', 'checkmark.seal']];
   const FRESH_S = 20 * 60;          // the PC posts every 15 minutes: older than 20 min = stale (red)
-  const VERSION = 'w4';   // widget2 2026-11-20 (owner: "half my home screen ... easily access buttons"): tappable buttons, open trade per account   // cities3 2026-11-20: every account (compact rows past 3), Kalshi's real balance + today, extra-large (iPad) up to 6
+  const VERSION = 'w5';   // widget2 2026-11-20 (owner: "half my home screen ... easily access buttons"): tappable buttons, open trade per account   // cities3 2026-11-20: every account (compact rows past 3), Kalshi's real balance + today, extra-large (iPad) up to 6
   // Scriptable has ListWidget; a browser also has a global Request (the Fetch API), so Request alone does not mean Scriptable
   const IS_SCRIPTABLE = typeof ListWidget !== 'undefined' && typeof Request !== 'undefined';
 
@@ -211,8 +212,9 @@
 
   // the best of what came back: the PC post when it has accounts and is not older than the site copy; a CLOUD site board (the
   // cloud's own paper twin, pc_feed.js rule) never beats a PC post, however old the post is (the post then shows red + its age)
-  function pick(lite, home, cached, now) {
+  function pick(lite, home, cached, now, off) {
     const a = fromLite(lite, now), b = fromHome(home, now);
+    if (a && a.stale && off) a.pc = Object.assign({}, a.pc, { label: 'PC off (your choice)', level: 'rest' });
     let m = null;
     if (a && a.accounts.length && (!b || !b.t || b.cloud || a.t >= b.t - 60)) m = a;
     else if (b && b.accounts.length) m = b;
@@ -263,10 +265,11 @@
     }
     return null;
   }
-  function kalshiPaper(rw) {
+  function kalshiPaper(rw, now) {
     const p = isObj(rw) && isObj(rw.paper) ? rw.paper : null;
     if (!p || !okN(p.net)) return null;
     const t = Date.parse(p.updated || '') / 1000;
+    if (okN(now) && okN(t) && now - t > 7 * 86400) return null;   // a paper result nobody updated for a week is not news
     return { net: p.net, per100: okN(p.per100_day) ? p.per100_day : null, t: okN(t) ? t : null };
   }
 
@@ -285,6 +288,25 @@
     return null;
   }
   async function getJSON(url) { const s = await getText(url); try { return s ? JSON.parse(s) : null; } catch (_) { return null; } }
+  // board/board.json: the account numbers of the PC's last report. Used when the PC has been quiet for over 70 minutes (weekends, his own
+  // PC-off days): before, the widget then had no account at all. Marked LAST REPORT with its age, never as live
+  function fromBoard(b, now, off) {
+    const rows = isObj(b) && Array.isArray(b.accounts) ? b.accounts : [], cards = [];
+    let t = 0;
+    for (const a of rows) {
+      if (!isObj(a) || a.status !== 'live' || !okN(a.balance) || !/^(eval|funded)$/.test(String(a.stage))) continue;
+      const funded = a.stage === 'funded', k = shortPlan(a.plan), start = parseInt(k, 10) * 1000 || null, mll = okN(start) ? (start === 50000 ? 2000 : 1000) : null;
+      const goal = okN(a.target_balance) && okN(start) ? a.target_balance - start : null, base = String(a.name || 'Account');
+      t = Math.max(t, okN(a.src_t) ? a.src_t : 0);
+      cards.push({ name: /^Zlarior$/.test(base) ? base + ' ' + k : base, plan: String(a.plan || ''), short: k, funded, balance: funded && okN(start) && a.balance > 20000 ? Math.round((a.balance - start) * 100) / 100 : a.balance,
+        raw_balance: a.balance, today: null, week: null, to_go: funded || !okN(a.to_pass) ? null : Math.max(0, a.to_pass), to_label: funded ? 'to payout' : 'to pass', room: okN(a.room) ? a.room : null, mll,
+        room_frac: okN(a.room) && mll ? Math.max(0, Math.min(1, a.room / mll)) : null, progress: goal && okN(a.to_pass) ? Math.max(0, Math.min(1, 1 - a.to_pass / goal)) : null, waiting: '', window: '', src: 'REPORT', badge: 'LAST', open: null });
+    }
+    if (!cards.length || !t) return null;
+    return { v: 1, src: 'REPORT', t, age_s: now - t, stale: true, pc: { on: false, label: off ? 'PC off (your choice)' : 'PC silent ' + ago(now - t), level: off ? 'rest' : 'bad', model: '' }, accounts: cards, today: null, price: null };
+  }
+  // pc_off.json: the days he switched the PC off on purpose (calm, never a red 'PC silent')
+  function offDay(po, now) { const p = etParts(now), d = p.y + '-' + pad(p.m) + '-' + pad(p.d); return isObj(po) && Array.isArray(po.days) && po.days.indexOf(d) >= 0; }
   function feedUrl(feed) {
     const f = isObj(feed) && feed.ntfy && feed.topic ? feed : FEED_DEFAULT;
     return String(f.ntfy).replace(/\/$/, '') + '/' + encodeURIComponent(f.topic) + '/json?poll=1&since=70m';
@@ -292,12 +314,14 @@
   async function load(opt) {
     const o = opt || {}, site = o.site || SITE, now = o.now || Date.now() / 1000;
     const feed = await getJSON(site + 'status_feed.json');
-    const [nd, home, rw, kj] = await Promise.all([getText(feedUrl(feed)), getJSON(site + 'home.json'), getJSON(site + 'kalshi/rewards.json'), getJSON(site + 'kalshi.json')]);
-    const m = pick(parseLite(nd), home, o.cached || null, now);
-    return { m, kalshi: kalshiNext(now), kpaper: kalshiPaper(rw), kbal: kalshiBal(kj, now), now };
+    const [nd, home, rw, po] = await Promise.all([getText(feedUrl(feed)), getJSON(site + 'home.json'), getJSON(site + 'kalshi/rewards.json'), getJSON(site + 'pc_off.json')]);
+    const off = offDay(po, now);
+    let m = pick(parseLite(nd), home, o.cached || null, now, off);
+    if (!m || !m.accounts.length || m.src === 'CACHED' || (m.src === 'SITE' && m.cloud)) { const r = fromBoard(await getJSON(site + 'board/board.json'), now, off); if (r && !(m && m.src === 'CACHED' && m.t > r.t)) m = r; }
+    return { m, kalshi: kalshiNext(now), kpaper: kalshiPaper(rw, now), kbal: null, now };
   }
 
-  const API = { VERSION, SITE, BUTTONS, FRESH_S, usd, goalText, coachNeed, ago, etHM, parseLite, fromLite, fromHome, pick, kalshiNext, kalshiPaper, kalshiBal, feedUrl, load, card };
+  const API = { VERSION, SITE, BUTTONS, FRESH_S, usd, goalText, coachNeed, ago, etHM, parseLite, fromLite, fromHome, pick, kalshiNext, kalshiPaper, kalshiBal, feedUrl, load, card, offDay, fromBoard };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root && typeof root === 'object') root.OLY_WIDGET = API;
 
@@ -317,7 +341,7 @@
     };
   })();
   const fam = () => { const f = P.force.match(/small|medium|large|extralarge/); return f ? f[0] : (config.widgetFamily || 'large'); };
-  const lvl = (l) => (l === 'good' ? P.good : l === 'bad' ? P.bad : P.warn);
+  const lvl = (l) => (l === 'good' ? P.good : l === 'bad' ? P.bad : l === 'rest' ? P.muted : P.warn);
   const money = (v) => (okN(v) && v < 0 ? P.bad : okN(v) && v > 0 ? P.good : P.soft);
 
   function txt(stack, s, size, color, opts) {
@@ -349,7 +373,7 @@
   }
   function footer(w, d, small) {
     const f = w.addStack(); f.centerAlignContent();
-    const m = d.m, srcTag = m ? (m.src === 'PC' ? (m.stale ? 'PC · OLD' : 'LIVE · PC') : m.src === 'SITE' ? 'PAPER · SITE' : 'CACHED') : 'OFFLINE';
+    const m = d.m, srcTag = m ? (m.src === 'PC' ? (m.stale ? 'PC · OLD' : 'LIVE · PC') : m.src === 'SITE' ? 'PAPER · SITE' : m.src === 'REPORT' ? 'LAST REPORT' : 'CACHED') : 'OFFLINE';
     txt(f, srcTag + ' · ' + (m && m.t ? ago(d.now - m.t) : '—'), small ? 8 : 9, m && !m.stale ? P.muted : P.warn, { semi: true });
     f.addSpacer();
     const rd = new Date(d.now * 1000), hm = pad(rd.getHours()) + ':' + pad(rd.getMinutes());
@@ -406,7 +430,7 @@
     const dot = r.addText('●'); dot.font = Font.systemFont(size - 4); dot.textColor = c.room_frac != null && c.room_frac < 0.35 ? P.bad : P.good;
     r.addSpacer(4);
     txt(r, c.name, size, P.ink, { semi: true });
-    if (c.badge !== 'LIVE') { r.addSpacer(3); txt(r, 'PAPER', size - 4, P.warn, { semi: true }); }   // honest: only the LIVE cards are real money
+    if (c.badge !== 'LIVE' && c.badge !== 'LAST') { r.addSpacer(3); txt(r, 'PAPER', size - 4, P.warn, { semi: true }); }   // honest: only the LIVE cards are real money
     if (c.open) { r.addSpacer(4); badge(r, c.open.side + (c.open.pnl != null ? ' ' + usd(c.open.pnl, true) : ''), c.open.side === 'SHORT' ? P.bad : P.good); }
     r.addSpacer();
     txt(r, usd(c.today, true), size - 1, money(c.today), { semi: true });

@@ -3,18 +3,19 @@
 // Reads ../home.json (the small first-paint file; never the 8 MB data.json), ./howto.json (docs/NQ_BOT_BACK.md, bundled by tools/nq_howto_build.py) and ./fixture.json (DEMO, never blank).
 // Read only: it sends nothing and keeps nothing. Text only through textContent / createElementNS. The 3D columns come from nqscene.js (optional). window.NQ is the test hook.
 // ?demo=1 the example; ?demo=1&silent=4d (or 90m, 5h) the example with a silent PC; ?flat=1 the 2D columns; ?howto=1 opens the sheet.
-import * as C from './nqcore.js?v=d6';   // d6 (night-seedata): today's $ in the first line; d1 (polish2 2026-11-19): the CME trading day
+import * as C from './nqcore.js?v=d7';   // d6 (night-seedata): today's $ in the first line; d1 (polish2 2026-11-19): the CME trading day
 import * as T from '../olympus/truth.js';
 import * as D from './nqdesk.js?v=19e6m';
 import * as GM from './goals_model.js?v=1e6m';             // night-nq-main: ONE goals model (QA #4)
-import { unpack as unpackBars } from './nqbars.js?v=b4';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
-import * as G from './nqgoals.js?v=19';
+import { unpack as unpackBars } from './nqbars.js?v=b5';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
+import * as G from './nqgoals.js?v=20';
 import * as K7 from './clock7.js?v=4';                          // day-nqops: the MFFU 7-day clock card + window.NQ_K7 for Jarvis                       // v4: the goals strip, the numbers card, the bursts
 
 const O = window.OLYMPUS || null;
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+const dayWords = (s) => String(s).replace(/\b(20\d\d-\d\d-\d\d)(?![\dT-])/g, (_, d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); });   // "2026-12-23" reads "Wed Dec 23"
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = dayWords(text); return e; }
 function sv(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = String(text); return e; }
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const S = { fixture: null, home: null, howto: null, demo: false, forced: false, silent: 0, view: null, scene: '2d', ready: false, sheet: false, last: null };
@@ -42,14 +43,17 @@ async function withPost(home) {
     const lite = RL ? RL.of(post) : post;
     if (!lite) return home;
     S.lite = lite;                                // v4: the funded tracker (mf) for the goals
-    return F.homeOver(home, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
+    // the last real report is older than the site file's own PC heartbeat, and homeOver() keeps the newer of the two, which holds no
+    // balance: the film said "No PC numbers yet" five times under "Balances from the last report". The heartbeat steps aside for it.
+    const base = RL && RL.last && home.live && home.live.pc ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home;
+    return F.homeOver(base, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
   } catch (_) { return home; }
 }
 // where the numbers come from, with their age or date: the PC's report, or the cloud's copy said to be one
 function srcLine() {
   if (S.demo) return S.forced ? 'Example numbers (?demo=1): open the page without it for the live bots.' : 'Example numbers (fixture.json): the site has no home.json yet.';
   const pf = S.home && S.home.pc_feed, rt = pf && (pf.report_t || pf.t);
-  if (rt) return `Source: your PC's status report, ${C.ageText(Math.max(0, Date.now() / 1000 - rt))} (the ZEUS card reads the same report).`;
+  if (rt) return `Source: your PC's status report, ${C.ageText(Math.max(0, Date.now() / 1000 - rt))}.`;
   const b = S.home && S.home.built ? new Date(S.home.built) : null, when = b && !isNaN(b) ? b.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET' : '';
   // the cloud's own cards are its paper twin (nqcore hides them): say so, never "these numbers may be old" over numbers that were never the account
   return `Source: the cloud's copy of the site (home.json${when ? ', built ' + when : ''}). Your PC's own report has not arrived on this page yet${C.cloudCopy(S.home) ? ": the cloud's copy only has its paper test, so no account numbers are shown. They appear the moment the report arrives." : ', so these numbers may be old.'}`;
@@ -81,6 +85,7 @@ function model() {
 function renderBanner() {
   const b = S.view.banner, box = $('banner');
   const R = window.NQ_REST && window.NQ_REST.now();                       // nqrest.js: a PC he switched off himself is no alarm
+  const hb = $('howBtn'); if (hb) hb.hidden = !!(R && (R.P || R.back)) && !S.demo;   // nor does he need "bring the bots back" steps while he has them off
   box.hidden = !b || !!(R && R.back && !S.demo); if (box.hidden) return;
   box.dataset.level = b.level; $('bannerTitle').textContent = b.title; $('bannerText').textContent = b.text;
 }
@@ -100,6 +105,17 @@ function renderFallback() {
     if (lit) { const f = sv('path', { d: `M${mid} 6c-8 8 0 12-5 22h10c-3-8 3-11-5-22z`, fill: '#4baff1', class: 'flame' }); f.dataset.key = c.key; svg.appendChild(f); }
   });
 }
+/** his pause and his PC-off days on the per-account verdicts: "check the PC" is no answer on a day he switched it off himself */
+function restGate(G, R) {
+  if (!R.P && !R.back) return G;
+  return G.map((g) => {
+    const why = g.why.filter((x) => x.level !== 'go' && !(R.back && /^The PC last reported/.test(x.t)));
+    if (R.P) why.unshift({ level: 'halt', t: `No new trades until ${R.P.label} (your pause).` });
+    if (!why.length) why.push({ level: 'wait', t: `PC off until ${R.back}, your choice.` });
+    return { ...g, level: why.some((x) => x.level === 'halt') ? 'halt' : 'wait', why };
+  });
+}
+function restNote(n) { const R = !n && window.NQ_REST && window.NQ_REST.now(); return R && (R.P || R.back) ? window.NQ_REST.say() + ' The columns stay dark until then.' : ''; }
 function renderScene() {
   renderFallback();
   const v = S.view, lit = v.columns.filter((c) => c.lit).map((c) => c.label), row = $('legend'); clear(row);
@@ -108,7 +124,7 @@ function renderScene() {
     d.appendChild(h('b', '', b.name)); d.appendChild(h('span', 'pill ' + (b.status.level === 'off' ? '' : b.status.level), b.status.label)); row.appendChild(d);
   }
   const text = lit.length ? `A flame burns for ${lit.join(', ')}: reported in the last 20 minutes.` : 'No flame burns: no bot has reported in the last 20 minutes.';
-  $('scene').setAttribute('aria-label', 'Three marble columns, one per bot. ' + text); $('sceneNote').textContent = text;
+  $('scene').setAttribute('aria-label', 'Three marble columns, one per bot. ' + text); $('sceneNote').textContent = restNote(lit.length) || text;
   if (S.scene === 'webgl' && window.NQ3D) try { window.NQ3D.update(v.columns); } catch (_) { /* keep the picture */ }
 }
 
@@ -138,7 +154,7 @@ function renderBots() {
     // what it is waiting for (night-nqdash2): always shown, with whose word it is and how old; a silent PC's line is called old
     if (b.waiting) { const w = h('p', 'note wait'); w.appendChild(h('b', '', b.status.flame ? (b.paper ? 'Waiting for (PAPER): ' : 'Waiting for (LIVE): ') : `Last said (${b.status.ageText || 'old'}): `)); w.appendChild(document.createTextNode(b.waiting)); a.appendChild(w); }
     const K = window.NQ_DEEP, fl = K && S.learned ? K.core.fillLine(S.learned, b.bot || b.key) : null;
-    if (fl && fl.line) a.appendChild(h('p', 'note fills', `${fl.line} (LIVE fills, ZEUS nightly)`));
+    if (fl && fl.line) a.appendChild(h('p', 'note fills', `${fl.line} (real fills, updated nightly)`));
     box.appendChild(a);
   }
 }
@@ -183,7 +199,7 @@ function loadPlan() {
 // TODAY'S STORY (story.js + storycore.js): the card + the hero's one line; added when the browser is idle (the hero line wants it early)
 function loadStory() {
   if (S.storyIn) return; S.storyIn = true;
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./story.js?v=6', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./story.js?v=7', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
 }
 // MARKET PORTS (ports.js + portscore.js; nq/ports.json from tools/nq_ports.py): code-split like plan.js, near its section or when idle
 function loadPorts() {
@@ -196,7 +212,7 @@ function loadPorts() {
 // the December card (december.js + decore.js): code-split like plan.js, added near its card or when idle
 function loadDec() {
   if (S.decAsked) return; S.decAsked = true;
-  const go = () => { if (S.decIn) return; S.decIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./december.js?v=1', import.meta.url).href; document.head.appendChild(t); };
+  const go = () => { if (S.decIn) return; S.decIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./december.js?v=2', import.meta.url).href; document.head.appendChild(t); };
   const card = $('decCard');
   if (card && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' }); io.observe(card); }
   (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(go, { timeout: 5000 });
@@ -259,7 +275,7 @@ function renderPlan() {
 }
 function renderTrades() {
   const ol = $('trades'); clear(ol); const rows = S.view.trades;
-  $('tradesNote').textContent = rows.length ? `The newest first. ${S.view.pc.code === 'running' ? '' : 'Trades made since the last report are not here yet.'}`.trim() : 'No trade in the last report. Quiet days are normal: the plan is 2 to 4 trades a week.';
+  $('tradesNote').textContent = rows.length ? `The newest first. ${S.view.pc.code === 'running' ? '' : 'Trades made since the last report are not here yet.'}`.trim() : 'No trade in the last report. Quiet days are normal.';
   for (const t of rows) {
     const li = h('li', 'trade'); li.dataset.key = t.key;
     const l = h('div', 'tl'); l.appendChild(h('b', '', `${t.name}${t.member ? ' ' + t.member : ''}`)); l.appendChild(h('span', 'note', `${t.dayLabel}${t.side ? ', ' + t.side : ''}, ${t.src}`)); li.appendChild(l);
@@ -395,7 +411,8 @@ function renderDesk() {
       p.textContent = old ? (fr === null ? 'No report' : 'Last report ' + D.updated(fr).replace(/^updated /, '')) : inT ? `${inT} in a trade` : S.demo ? 'DEMO' : 'LIVE'; p.className = 'pill ' + (inT || S.demo || old ? 'warn' : 'ok'); }
   } catch (_) { /* nothing */ }
   try {                                   // round 3: Ares (GO / WAIT / HALT per account) and Kairos (the day line)
-    const G = D.gate(D.accounts(home, S.biz, nowS, deskChart()), home, S.news, nowS), box = $('gates');
+    const R = window.NQ_REST && window.NQ_REST.now(), G0 = D.gate(D.accounts(home, S.biz, nowS, deskChart()), home, S.news, nowS), box = $('gates');
+    const G = R && !S.demo ? restGate(G0, R) : G0;
     if (box) D.draw.gate(box, G);
     const p = $('gatePill'), n = G.filter((g) => g.level === 'go').length;
     if (p) { p.textContent = S.demo ? 'DEMO' : G.length ? `${n} of ${G.length} GO` : '-'; p.className = 'pill ' + (S.demo ? 'warn' : n ? 'ok' : 'warn'); }

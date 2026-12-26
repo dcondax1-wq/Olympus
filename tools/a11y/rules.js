@@ -205,6 +205,7 @@
       }
       if (n > 6) out.push({ sel: '…', text: '', detail: (n - 6) + ' more running animations' });
     } catch (e) {}
+    if (window.__olyStill3dOk) return out;   // a still picture tilted in 3D is not motion (rooms_sweep.cjs)
     var all = document.body.getElementsByTagName('*'), k3 = 0;
     for (var j = 0; j < all.length && k3 < 3; j++) {
       var s = getComputedStyle(all[j]);
@@ -232,7 +233,7 @@
     if (h >= 85 && h < 165) return 'green';
     return null;
   }
-  var MONEY = /^\(?\$\s?\d[\d,]*(\.\d+)?k?\)?$/i, SIGNED = /[+\-−–]|\(\$/, WORDS = /\b(up|down|loss|lost|losses|gain|gained|profit|won|win|red|green|over|under|behind|ahead|left|owed|fee|cost|paid|spent|need|to go|short|fees|out|in|payouts?|income|refund|saved|tax|net)\b/i;
+  var MONEY = /^\(?\$\s?\d[\d,]*(\.\d+)?k?\)?$/i, SIGNED = /[+\-−–]|\(\$/, WORDS = /\b(interfered|followed plan|earned|needs?|write-off|up|down|loss|lost|losses|gain|gained|profit|won|win|red|green|over|under|behind|ahead|left|owed|fee|cost|paid|spent|need|to go|short|fees|out|in|payouts?|income|refund|saved|tax|net)\b/i;
   function colorOnly() {
     var out = [], els = textEls();
     for (var i = 0; i < els.length && out.length < 8; i++) {

@@ -39,8 +39,8 @@
     if (!d) { $('kcloud-age').textContent = 'no cloud runs yet'; return; }
     var L = d.live_legs || {}, A = d.all_legs || {}, st = d.stops || {};
     $('kcloud-age').textContent = d.updated_et ? 'updated ' + d.updated_et : '';
-    $('kcloud-sum').textContent = 'Real-money legs: ' + (L.bets || 0) + ' bets, ' + (L.won || 0) + ' won, ' + money(L.net_usd)
-      + ' · all legs: ' + (A.bets || 0) + ' bets, ' + money(A.net_usd)
+    $('kcloud-sum').textContent = 'K8 on paper, its main bets: ' + (L.bets || 0) + ' bets, ' + (L.won || 0) + ' won, ' + money(L.net_usd)
+      + ' · with the paper-only ones: ' + (A.bets || 0) + ' bets, ' + money(A.net_usd)
       + (st.killed ? ' · STOPPED: ' + (st.kill_words || 'a stop was hit') : '');
     var ul = $('kcloud-l');
     ul.textContent = '';

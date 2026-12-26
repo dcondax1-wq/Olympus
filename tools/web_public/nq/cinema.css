@@ -1,6 +1,6 @@
 /* CINEMA (owner 12-06 picked look A): the NQ home's first screen = one 3D film set. cinema.js draws it; markup #cine in nq/index.html.
    NQ Summit (day-skin-trading 2026-12-15): near-black, greys, gold #4baff1, mint #77db89. The 3D scene is behind; every number is real HTML on top. */
-.cine{--cv:#7a7d81;--cg:#4baff1;--cm:#77db89;--cr:#ff5d6c;--ci:#eff2f6;--cmu:rgba(229, 232, 236, .6);--cl:rgba(255,255,255,.09);
+.cine{--cv:#7a7d81;--cg:var(--acc-ink, #4baff1);--cm:#77db89;--cr:var(--neg-ink, #ff5d6c);--ci:#eff2f6;--cmu:rgba(229, 232, 236, .6);--cl:rgba(255,255,255,.09);
   position:relative;display:block;box-sizing:border-box;height:min(780px,calc(100svh - 140px));min-height:560px;margin:0 -16px 18px;overflow:hidden;
   background:#030406;color:var(--ci);border-radius:0 0 28px 28px;isolation:isolate;touch-action:pan-y;
   font-family:"SF Pro Display",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -14,8 +14,8 @@
 .cine-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
 .cine-ui button,.cine-ui a,.cine-acc,.cine-sheet{pointer-events:auto}
 .cine-top{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.cine-k{font:600 12px/1 inherit;letter-spacing:.24em;text-transform:uppercase;color:var(--cmu);margin:0}
-.cine-pc{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--cmu);padding:7px 11px 7px 9px;border-radius:99px;
+.cine-k{font:600 13px/1 inherit;letter-spacing:.24em;text-transform:uppercase;color:var(--cmu);margin:0}
+.cine-pc{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--cmu);padding:7px 11px 7px 9px;border-radius:99px;
   background:rgba(255,255,255,.05);border:1px solid var(--cl);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap}
 .cine-pc i{width:7px;height:7px;border-radius:50%;background:var(--cmu)}
 .cine-pc[data-lv=ok] i{background:var(--cm);animation:cinePing 2s infinite}
@@ -56,7 +56,7 @@
    first screen: the card's bottom edge stays above it (the cinema fills the screen from the top, so 100svh - 246 px is just over it) */
 @media (max-width:759px){.cine-trade{bottom:max(150px,calc(100% - 100svh + 246px))}}
 .cine-tr1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.cine-tn{font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--cmu);text-transform:uppercase}
+.cine-tn{font-size:13px;font-weight:600;letter-spacing:.16em;color:var(--cmu);text-transform:uppercase}
 .cine-tn b{color:var(--ci)}.cine-tn .long{color:var(--cm)}.cine-tn .short{color:var(--cr)}
 .cine-tp{font-size:24px;font-weight:500;letter-spacing:-.02em;color:var(--cm)}.cine-tp.neg{color:var(--cr)}
 .cine-rail{position:relative;height:6px;margin:14px 0 9px;border-radius:6px;
@@ -64,7 +64,7 @@
 .cine-rail i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);left:var(--n,50%);
   background:var(--cm);box-shadow:0 0 0 4px rgba(119,219,137,.18);transition:left 1s cubic-bezier(.2,.8,.2,1)}
 .cine-rail i.neg{background:var(--cr);box-shadow:0 0 0 4px rgba(255,93,108,.18)}
-.cine-lv{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.35;color:var(--cmu)}
+.cine-lv{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.35;color:var(--cmu)}
 .cine-lv span:nth-child(2){text-align:center}.cine-lv span:last-child{text-align:right}
 .cine-lv b{display:block;font-size:13px;font-weight:600;color:var(--ci)}
 .cine-lv .r{color:var(--cr)}.cine-lv .g{color:var(--cg)}
@@ -84,14 +84,14 @@
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;transition:transform .25s,border-color .25s}
 .cine-acc:active{transform:scale(.96)}
 .cine-acc:focus-visible{outline:2px solid var(--cg);outline-offset:2px}
-.cine-acc .nm{display:block;font-size:12px;color:var(--cmu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cine-acc .nm{display:block;font-size:13px;color:var(--cmu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cine-acc .bal{display:block;margin-top:7px;font-size:19px;font-weight:500;letter-spacing:-.02em}
 .cine-acc .bar{display:block;margin:10px 0 7px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .cine-acc .bar i{display:block;height:100%;border-radius:3px;width:var(--v,0%);background:linear-gradient(90deg,var(--cv),var(--cg));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .cine-acc.f .bar i{background:linear-gradient(90deg,var(--cm),var(--cg))}
-.cine-acc .tp{display:block;font-size:12px;color:var(--cmu)}
+.cine-acc .tp{display:block;font-size:13px;color:var(--cmu)}
 .cine-acc .tp b{color:var(--cg);font-weight:600}
-.cine-acc .room{display:block;margin-top:4px;font-size:11px;color:var(--cmu)}
+.cine-acc .room{display:block;margin-top:4px;font-size:13px;color:var(--cmu)}
 .cine-acc .room.bad{color:var(--cr)}
 .cine-acc.in{border-color:rgba(119,219,137,.45);box-shadow:none}
 /* the account sheet (tap a tower or a card: the camera flies in) */
@@ -114,9 +114,9 @@
 .cine-m.p i{background:linear-gradient(90deg,var(--cv),var(--cg));box-shadow:none}
 .cine-m.r i{background:linear-gradient(90deg,rgba(119,219,137,.6),var(--cm))}
 .cine-m.r.bad i{background:linear-gradient(90deg,rgba(255,93,108,.6),var(--cr))}
-.cine-hint{margin-top:12px;text-align:center;font-size:12px;color:rgba(229, 232, 236, .42)}
+.cine-hint{margin-top:12px;text-align:center;font-size:13px;color:rgba(229, 232, 236, .42)}
 /* the zoom button (fly into the price) */
-.cine-fly{position:relative;display:inline-block;margin-top:14px;min-height:44px;padding:0 14px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;
+.cine-fly{position:relative;display:inline-block;margin-top:14px;min-height:44px;padding:0 14px;border-radius:99px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.1em;
   color:var(--ci);background:rgba(122, 125, 129, .18);border:1px solid rgba(122, 125, 129, .5);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .cine-fly[aria-pressed=true]{background:rgba(75,175,241,.16);border-color:rgba(75,175,241,.55);color:var(--cg)}
 .cine.zoom .cine-fly{opacity:0;pointer-events:none}

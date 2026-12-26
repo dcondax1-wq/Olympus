@@ -45,13 +45,13 @@
   function barsFromChart() {
     var C = window.NQCHART, post = C && C.S && C.S.post;
     if (!post) return false;
-    import('./nqbars.js?v=b4').then(function (B) { S.bars = B.unpack(post); S.barsAt = Date.now(); draw(); }).catch(function () { /* the seen prices */ });
+    import('./nqbars.js?v=b5').then(function (B) { S.bars = B.unpack(post); S.barsAt = Date.now(); draw(); }).catch(function () { /* the seen prices */ });
     return true;
   }
   function barsOwn() {
     if (document.hidden || Date.now() - S.barsAt < BARS_MS / 2) return;
     S.barsAt = Date.now();
-    import('./nqbars.js?v=b4').then(function (B) {
+    import('./nqbars.js?v=b5').then(function (B) {
       var cfg = S.feedCfg !== undefined ? Promise.resolve(S.feedCfg) : getJson('../status_feed.json').then(function (j) { S.feedCfg = j; return j; });
       return cfg.then(function (feed) {
         var u = B.feedUrls(feed)[0]; if (!u) return;
@@ -62,7 +62,11 @@
   }
 
   // ---------------------------------------------------------------- draw
-  function line(cls, label, text) { var p = el('p', 'bn-l ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + text)); return p; }
+  /** "2026-12-24" and "2026-12-26T02:03:44Z" as he reads them: "Thu Dec 24" */
+  function niceDates(s) { return String(s).replace(/\b(\d{4}-\d\d-\d\d)(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d)?)?/g, function (_, d) { var t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); }); }
+  // the hub's sentence often starts with its own label ("Range Range forecast ...", "Gap Gap to settle ..."): said once
+  function once(label, s) { s = niceDates(String(s).replace(/not today \((\d{4}-\d\d-\d\d)\)/, function (m, d) { return d === new Date(nowS() * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) ? m : 'not the next session (' + d + ')'; })).trim(); return s.toLowerCase().indexOf(label.toLowerCase()) === 0 ? s.slice(label.length).replace(/^[:\s]+/, '') : s; }
+  function line(cls, label, text) { var p = el('p', 'bn-l ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + once(label, text))); return p; }
   function draw() {
     var now = nowS();
     var v = M.view(S.ix, S.hubs, { now: now });
@@ -107,7 +111,7 @@
       tw.appendChild(ul); box.appendChild(tw);
     }
     if (L.levels.length && L.hilo) box.appendChild(line('', 'Ladder', L.levelsHit + ' of ' + L.levels.length + ' nearby levels traded through today.'));
-    var n = line('bn-news', 'News', String(L.news.text || '').replace(/FOMC_MIN/g, 'FOMC minutes')); n.id = 'bnNews'; box.appendChild(n);
+    var n = line('bn-news', 'News', String(L.news.text || '').replace(/FOMC_MIN/g, 'Fed minutes')); n.id = 'bnNews'; box.appendChild(n);
     if (L.gap.ok) { var g = line('bn-gap ' + L.gap.status, 'Gap', L.gap.text); g.id = 'bnGap'; box.appendChild(g); }
     box.appendChild(line('bn-dir', 'Direction', 'coin flip. No hub beats a naive guess on up / down, so none is shown.'));
     foot(L);

@@ -39,6 +39,7 @@ import pandas as pd  # noqa: E402
 
 from engine import lit, lit_live, lit_watch  # noqa: E402
 from engine.data import from_frame, load, load_ltf  # noqa: E402
+from tests.par import CAN, PROCS  # noqa: E402
 from tests.test_lit_live import at, day_close, key, ref_key  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
@@ -216,7 +217,7 @@ def brew_spot_check(n=40):
 def main():
     t0 = time.time()
     lag = _arg("lag", 600)
-    procs = _arg("procs", 1)
+    procs = _arg("procs", PROCS if CAN else 1)       # one month a task: --procs=1 = one after the other
     setup()
     sess, REF = G["sess"], G["REF"]
     print(f"setup: {G['n_ref']} backtest trades, {len(sess)} sessions, forming bars {len(G['brew'])}, "

@@ -1,5 +1,7 @@
 # NQ bots, back without GitHub (2026-11-12)
 
+> **OLD: notes from Nov 12. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 The bots (LIT / ATLAS / BLITZ) never needed GitHub to trade. Only their reporting did. This puts the reporting on your main PC.
 
 | What | Result |

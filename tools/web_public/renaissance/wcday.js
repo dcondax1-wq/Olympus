@@ -7,12 +7,12 @@
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=10';
-import { dateBar, newHabit } from './wcweek.js?v=8';
-import { heroCard } from './wchero.js?v=5';
-import { ribbon, placeNext } from './wcribbon.js?v=3';
-import { dawn, slotCard } from './wcdawn.js?v=5';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
+import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=11';
+import { dateBar, newHabit } from './wcweek.js?v=9';
+import { heroCard } from './wchero.js?v=6';
+import { ribbon, placeNext } from './wcribbon.js?v=4';
+import { dawn, slotCard } from './wcdawn.js?v=6';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -181,7 +181,7 @@ function schedule(day, T, it) {
   }
   const rb = ribbon(day, T, rows); p.appendChild(rb);
   if (rb.querySelector('.rb-it.tk:not(.done)')) p.appendChild(h('p', { class: 'rb-tip', text: 'Swipe right when done, left for tomorrow.' }));
-  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots trade through them with their normal stop.' }));
+  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. When the bots are on, they trade through them with their normal stop.' }));
   p.appendChild(foot());
   p.appendChild(botsBlock(day, T));
   return p;

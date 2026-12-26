@@ -58,7 +58,7 @@ html.m3-on .m3-in .tdc-room.wait::before { animation: m3-blink 1.8s ease-in-out 
 
 /* ---------- the breathing price tag (over the chart box, left of the price scale) */
 .m3-px { position: absolute; top: 8px; right: 66px; z-index: 5; pointer-events: none; display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
-  font: 800 12.5px/1 var(--ag-sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: #4baff1; border: 1px solid rgba(75, 175, 241, .55);
+  font: 800 12.5px/1 var(--ag-sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: var(--acc-ink, #4baff1); border: 1px solid rgba(75, 175, 241, .55);
   background: linear-gradient(180deg, rgba(75, 175, 241, .16), rgba(75, 175, 241, .04)); box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 6px 14px -6px rgba(75, 175, 241, .6); }
 .m3-px b { text-shadow: 0 1px 0 #164a6d; }
 .m3-px small { font-weight: 600; font-size: 11px; color: #c6c9cd; }
@@ -86,21 +86,21 @@ html.m3-on .m3-in .tdc-room.wait::before { animation: m3-blink 1.8s ease-in-out 
 
 /* ---------- the "Next trade" line + the bots' thoughts: depth, and the newest row slides in */
 html.m3-on #chartCard .lcnext { box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 10px 22px -12px rgba(75, 175, 241, .55); }
-#chartCard .lcnext .lcold, #chartCard .lcold { color: #929599; font-weight: 600; }
+#chartCard .lcnext .lcold, #chartCard .lcold { color: #a3a7ad; font-weight: 600; }
 
 /* ---------- the activity strip */
 .m3-tick { display: flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 12px; padding: 0 0 0 10px; border-radius: 12px; overflow: hidden;
   border: 1px solid #2f3236; background: linear-gradient(180deg, #121519, #0f1012); box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 10px 24px -14px rgba(0, 0, 0, .6); color: #e8ebef; }
 .m3-tick[hidden] { display: none; }
-.m3-tl { flex: 0 0 auto; font: 800 11px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #4baff1; }
+.m3-tl { flex: 0 0 auto; font: 800 13px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--acc-ink, #4baff1); }
 .m3-tl::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #77db89; box-shadow: none; vertical-align: 1px; }
 .m3-tv { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 24px), transparent); }
 .m3-tt { display: inline-flex; align-items: center; gap: 22px; height: 100%; white-space: nowrap; padding-left: 12px; will-change: transform; }
 .m3-tick.m3-in .m3-tt { animation: m3-marq var(--m3-dur, 50s) linear infinite; }
 @keyframes m3-marq { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
-.m3-ti { font: 600 12.5px/1 var(--ag-sans, system-ui, sans-serif); color: #c6c9cd; }
-.m3-ti time { margin-right: 6px; color: #929599; font-variant-numeric: tabular-nums; }
+.m3-ti { font: 600 13px/1 var(--ag-sans, system-ui, sans-serif); color: #c6c9cd; }
+.m3-ti time { margin-right: 6px; color: #a3a7ad; font-variant-numeric: tabular-nums; }
 .m3-ti.up { color: #9be8a9; } .m3-ti.dn { color: #ff9aa8; } .m3-ti.trade { font-weight: 800; }
 .m3-ti::before { content: '◆'; margin-right: 7px; font-size: 8px; color: #7a7d81; vertical-align: 2px; }
 
@@ -121,5 +121,5 @@ html.m3-still .m3-tv { overflow-x: auto; -webkit-mask-image: none; mask-image: n
   [data-m3-tilt] { transform: none !important; }
   .m3-cnt.m3-run { -webkit-text-fill-color: currentColor; } .m3-cnt.m3-run::after { content: none; }
 }
-.m3-ti.none::before { content: none; } .m3-ti.none { color: #929599; font-style: italic; }
+.m3-ti.none::before { content: none; } .m3-ti.none { color: #a3a7ad; font-style: italic; }
 .m3-px[hidden] { display: none; }

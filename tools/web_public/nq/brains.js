@@ -1,7 +1,7 @@
 // THE FOUR BRAINS page (nq/brains.html, day-brains 2026-11-27): LIT, ATLAS, BLITZ, POSEIDON side by side (wide) or one at a time with
 // chips (phone). One read of the PC's post (../pc_feed.js PC_FEED.fetchLatest) shared by the four brainview mounts (getState), every 60 s.
-import { mount, STRATS } from './brainview.js?v=6';
-import { path, mount as mountPath, offDays, tradingState } from '../renaissance/bots-path.js?v=1';
+import { mount, STRATS } from './brainview.js?v=7';
+import { path, mount as mountPath, offDays, tradingState } from '../renaissance/bots-path.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
@@ -43,10 +43,11 @@ try { const O = window.OLYMPUS; if (O && O.ready) O.ready(); } catch (_) { /* th
 const ET = (t) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(t * 1000)) + ' ET'; } catch (_) { return ''; } };
 const agoW = (s) => (s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago');
 // polish 2026-12-10: the stamp says WHEN the PC reported (green < 20 min, gold < 1 h, red older), not just "live"
+fetch('../board/board.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((b) => { for (const a of (b && b.accounts) || []) if (/last report/i.test(a.src || '') && +a.src_t > (S.lastT || 0)) S.lastT = +a.src_t; stamp(); }).catch(() => {});
 function stamp() {
   const st = $('brainAge'); if (!st) return;
   const t = S.lite && ((S.lite.reporter && Number(S.lite.reporter.t)) || Number(S.lite.t)) || 0;
-  if (!S.lite && path(S.pick, null, Date.now() / 1000, S.off, S.ts).tone === 'rest') { st.textContent = 'The last report is out of reach until the PC is on.'; st.className = 'bz-age'; return; }
+  if (!S.lite && path(S.pick, null, Date.now() / 1000, S.off, S.ts).tone === 'rest') { st.textContent = S.lastT ? 'Last report ' + new Date(S.lastT * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') + ', ' + ET(S.lastT) + '. The steps below fill in when the PC is on.' : 'The steps below fill in when the PC is on.'; st.className = 'bz-age'; return; }
   if (!S.lite) { st.textContent = 'Waiting for the PC\'s report...'; st.className = 'bz-age'; return; }
   if (!t) { st.textContent = 'PC report: time unknown, treat the numbers as old'; st.className = 'bz-age warn'; return; }
   const age = Math.max(0, Date.now() / 1000 - t);

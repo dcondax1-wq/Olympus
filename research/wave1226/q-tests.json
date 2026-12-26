@@ -1,0 +1,157 @@
+{
+ "lane": "q-tests",
+ "done": false,
+ "summary": "The broken checks of the site are being repaired; eight real faults behind them are fixed so far.",
+ "items": [
+  {
+   "t": "A tap on Deep Field or Kalshi Lab from an NQ page sent you Home: both were missing from the list of current pages. Now they open.",
+   "k": "fix",
+   "p": "olympus/gate-nav.js"
+  },
+  {
+   "t": "JARVIS's search never offered Deep Field, Kalshi Lab or the research pages; now it does.",
+   "k": "fix",
+   "p": "jarvis/answers.js"
+  },
+  {
+   "t": "The week page said 'the backtest took no trade' and gave an A for a week it could not check (the files are kept 35 days). It now says 'not checked' and gives no grade.",
+   "k": "fix",
+   "p": "tools/week_review.py, nq/week.js"
+  },
+  {
+   "t": "The downloadable Obsidian starter vault was 27 notes behind. Rebuilt, and every ship now rebuilds it when its sources change.",
+   "k": "fix",
+   "p": "mind/starter/, tools/ship.py"
+  },
+  {
+   "t": "The published starter vault had notes cut to nothing, because the site build removes any paragraph naming the hidden paper bot. The vault now says 'the paper scalper' and keeps its notes.",
+   "k": "fix",
+   "p": "tools/obsidian_pack.py"
+  },
+  {
+   "t": "A fresh starter vault would have shown the last 4 digits of an account; the short form is now removed too, with a test.",
+   "k": "fix",
+   "p": "tools/obsidian_pack.py"
+  },
+  {
+   "t": "Note names no longer end in a stray comma or a half bracket ('Edge health,', 'Plan (M1,)').",
+   "k": "fix",
+   "p": "tools/obsidian_pack.py"
+  },
+  {
+   "t": "The bottom tab bar text on the tool pages is 12 px instead of 11 px.",
+   "k": "fix",
+   "p": "renaissance/chrome.css"
+  },
+  {
+   "t": "The Four Pillars app had no opening animation of its own; added.",
+   "k": "fix",
+   "p": "jarvis/transitions.js"
+  },
+  {
+   "t": "nq_week was tied to November files that had aged out; its 15 days are now frozen with the test.",
+   "k": "test",
+   "p": "tests/test_nq_week.py"
+  },
+  {
+   "t": "fit_edge read a gradient as 'no colour' and called a correct bottom edge wrong; it reads the gradient now.",
+   "k": "test",
+   "p": "tests/test_fit_edge.py"
+  },
+  {
+   "t": "learn_night refused a Decide card marked 'live', which the Decide page allows; both now accept the same states.",
+   "k": "test",
+   "p": "tests/test_learn_night.py"
+  },
+  {
+   "t": "no_old_nav now treats the full-screen before-and-after view as its own frame and checks it has its own way back.",
+   "k": "test",
+   "p": "tests/test_no_old_nav.py"
+  },
+  {
+   "t": "phone_e2e died before its first check: it cloned a retired site that needs a login. It now tests the real site build of this code, offline, built in about 11 seconds.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py"
+  },
+  {
+   "t": "obsidian_pack was in no test area, so no landing ever ran it; it is now in one.",
+   "k": "test",
+   "p": "tests/run_area.py"
+  },
+  {
+   "t": "The phone test (phone_e2e) treated today's site as broken in 30 places because its stub site lost the money file, and it still expected the old five menu areas, the old Planner and old answers. All read from the live code now.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py"
+  },
+  {
+   "t": "jarvis_hub expected a tile named 'Data City'; the app is called Combo City since 12-20. The test now reads the name from the app list.",
+   "k": "test",
+   "p": "tests/test_jarvis_hub.py"
+  },
+  {
+   "t": "When an animation keeps running behind an app, the phone test now names the file and line that asks for the frames.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py"
+  },
+  {
+   "t": "a1_timing judged the newest, half-finished day of the data file as a short session; it no longer does.",
+   "k": "test",
+   "p": "tests/test_a1_timing.py"
+  },
+  {
+   "t": "The Planner inside JARVIS shows GitHub's white error page if the site is briefly missing, though a good copy is saved on the phone. The fix is two lines in the site's worker (lead only, under wire).",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "Deep Field, Kalshi Lab and one more folder are missing from the worker's list of apps, so their data files can show one visit old. One line, lead only (under wire).",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lite 78 s, acctb_not_placed 124 s, dst 205 s, lit_watch 74 s, on a machine that was busy with other work.",
+   "k": "speed",
+   "p": "tests/par.py"
+  },
+  {
+   "t": "267 test files belonged to no area. `python tests/run_area.py rest` now runs every one of them, and a new test file is in it the day it is written.",
+   "k": "new",
+   "p": "tests/run_area.py"
+  },
+  {
+   "t": "The Kalshi City skyline test described a smaller, older city; it now checks the city as it is built.",
+   "k": "test",
+   "p": "tests/test_kalshicity_skyline.py"
+  },
+  {
+   "t": "import_tv compared NinjaTrader's own December switch with TradingView's rule; only TradingView's switches are held to that rule now.",
+   "k": "test",
+   "p": "tests/test_import_tv.py"
+  },
+  {
+   "t": "holo_api wrote its 'new' bar in October, which is no longer the newest; it now goes on where the data file ends.",
+   "k": "test",
+   "p": "tests/test_holo_api.py"
+  },
+  {
+   "t": "dst_nov1 did not know two newer day helpers that move a weekend to Monday on purpose.",
+   "k": "test",
+   "p": "tests/test_dst_nov1.py"
+  },
+  {
+   "t": "A new test checks the causes behind the red suites in under a second.",
+   "k": "new",
+   "p": "tests/test_w26_q_tests.py"
+  }
+ ],
+ "wire": [
+  "After merging run: python tools/bump_versions.py --apply --base origin/pc (shared files changed: olympus/gate-nav.js, renaissance/chrome.css, jarvis/answers.js, jarvis/transitions.js, nq/week.js, mind/starter/starter_pack.js). NOT done on this branch: it rewrites 239 files, sw.js among them.",
+  "tools/web_public/sw.js OTHER_APPS: add 'aether/', 'deepfield/', 'kalshilab/' (network first, like every app folder; tests/test_phone_e2e.py lists it as KNOWN until then)",
+  "tools/web_public/sw.js appNetFirst: after the line `if (r && r.ok && r.type === 'basic') { ... }` replace `return r;` with: `if (r && r.status === 404 && req.mode === 'navigate') return caches.open(APP_CACHE).then((c) => c.match(appKey(req))).then((hit) => (hit ? flagged(hit) : r)); /* app404 */ return r;`",
+  "tools/web_public/renaissance/base.css .tabbar a: font-size 11px -> 12px (same as chrome.css), when the lead next bumps base.css"
+ ],
+ "left": [
+  "jarvis_hub and phone_e2e: not green yet",
+  "speeding up the slowest suites"
+ ]
+}

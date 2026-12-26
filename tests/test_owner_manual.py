@@ -105,8 +105,8 @@ def part_a(page, doc, p):
     check(f"a. every .bat named exists ({len(bats)})", bats and not nob, nob)
     acc = json.loads(rd(os.path.join(WEB, "business", "accounts.json")))
     names = [a["name"] for a in acc["accounts"]]
-    check("a. every account of accounts.json is in the cast", all(n in page for n in ("Zlarior 50K", "ATLAS 25K", "Zlarior 25K #2", "Rapid EOD 25K"))
-          and len(names) == 4, names)
+    check("a. every account of accounts.json is in the cast", all(n in page for n in ("Zlarior 50K", "ATLAS 25K", "Zlarior 25K #2", "Rapid EOD 25K", "Rapid EOD 25K #2"))
+          and len(names) == 5, names)
     facts = ["$91.80", "$63", "$97.20", "$27,100", "80%", "90%", "30%", "Jan 15, 2027", "02:00-15:30", "16:45-17:00", "05:15-05:30",
              "$2.50", "-$13.75", "I ACCEPT LIVE RISK", "HOLD TO KILL", ":8444/safety/", ":8444/kalshi-live/", "/add-account/", "Limit 0"]
     miss = [f for f in facts if not (f in page and f in doc)]

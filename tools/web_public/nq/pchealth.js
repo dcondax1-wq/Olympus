@@ -3,7 +3,7 @@
   'use strict';
   var ICON = { green: '✓', amber: '!', red: '×', grey: '?', rest: '' };
   var WORD = { red: 'need you now', amber: 'to watch', green: 'fine', grey: 'not known now', later: 'for the next start' };
-  var lite = null, last = null, off = [];
+  var lite = null, last = null, off = [], lastT = 0;
   function plain(r) {   // the whole page as plain text, to paste into a chat with Claude (ids already masked by the core)
     var lines = ['PC Health: ' + r.say + (r.age == null ? ' (no PC report)' : ' (PC reported ' + window.PCHEALTH.ageText(r.age) + ' ago)')];
     r.checks.forEach(function (c) { lines.push('- [' + c.state + '] ' + c.title + ': ' + c.say + (c.fix ? ' Fix: ' + c.fix : '')); });
@@ -18,13 +18,13 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function card(c, i) {
     var li = el('li', 'ck ' + c.state); li.setAttribute('data-id', c.id); li.style.setProperty('--i', i);
-    var d = el('span', 'dot'); d.setAttribute('aria-label', c.state);
+    var d = el('span', 'dot'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', c.state);
     li.appendChild(d); li.appendChild(el('div', 'tt', c.title)); li.appendChild(el('div', 'sy', c.say));
     if (c.fix) li.appendChild(el('div', 'fx', c.fix));
     return li;
   }
   function render() {
-    var H = window.PCHEALTH, r = H.checks(lite); r = H.rest(lite, r, off, Date.now() / 1000) || r; last = r;
+    var H = window.PCHEALTH, r = H.checks(lite, { lastT: lastT, lastWhen: lastT ? new Date(lastT * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', '') + ' ET' : '' }); r = H.rest(lite, r, off, Date.now() / 1000) || r; last = r;
     var calm = r.overall === 'rest', folded = document.getElementById('sig'); if (folded) folded.hidden = calm;
     var hero = document.getElementById('hero'); hero.setAttribute('data-s', r.overall);
     document.getElementById('orb').textContent = ICON[r.overall] || '?';
@@ -48,6 +48,7 @@
       .then(function (j) { lite = j || null; render(); }, function () { render(); });
   }
   fetch('../pc_off.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) { if (o && Array.isArray(o.days)) { off = o.days; render(); } }, function () {});
+  fetch('../board/board.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) { ((b && b.accounts) || []).forEach(function (a) { if (/last report/i.test(a.src || '') && +a.src_t > lastT) lastT = +a.src_t; }); if (lastT) render(); }, function () {});   // the last report the site kept
   document.getElementById('copy').addEventListener('click', copy);
   render();
   if (NQF) { var first = NQF.cached(); if (first) { lite = first; render(); } NQF.on(function (j) { lite = j || lite; render(); }); }

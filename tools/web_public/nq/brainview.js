@@ -1,22 +1,22 @@
 // STRATEGY BRAIN view (day-brains 2026-11-27): the live brain of one strategy, mountable anywhere.
-//   import { mount } from './brainview.js?v=6';  const h = mount(el, { s: 'lit' | 'atlas' | 'blitz' | 'poseidon', getState, compact });
+//   import { mount } from './brainview.js?v=7';  const h = mount(el, { s: 'lit' | 'atlas' | 'blitz' | 'poseidon', getState, compact });
 //   h.update(state?) redraws now; h.setStrategy(s); h.destroy() (timers + listeners off, el emptied).
 // Contract (agreed with the chart helper for nq/strat.html #brainMount, 2026-11-27): touches only el's children, loads its own CSS (brainview.css
 // from import.meta.url), fluid (min 320 px), no position:fixed. Data: with opts.getState() -> { lite, home, bars } that is the ONLY source (no
 // window.NQ_HOME, no global listener, no fetch of its own; the host calls update() after each refresh). Without getState: window.NQ_HOME + 'nq-home',
 // else the PC's post itself via window.PC_FEED.fetchLatest (the host page loads ../pc_feed.js). Redraws every 60 s. textContent / createElement only.
-import { brain, STRATS } from './brainviewcore.js?v=4';
+import { brain, STRATS } from './brainviewcore.js?v=5';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
 let cssIn = false;
 function css() {
   if (cssIn || document.querySelector('link[data-brainview]')) { cssIn = true; return; }
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./brainview.css?v=3', import.meta.url).href; l.setAttribute('data-brainview', ''); document.head.appendChild(l); cssIn = true;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./brainview.css?v=4', import.meta.url).href; l.setAttribute('data-brainview', ''); document.head.appendChild(l); cssIn = true;
 }
 const STATE_WORD = { pass: 'passed', fail: 'failed', now: 'now', wait: 'waiting', off: 'off' };
 
-function section(box, title, sub) { const s = el('section', 'bv-sec'); const h = el('h4', 'bv-h', title); if (sub) h.appendChild(el('span', 'bv-hs', sub)); s.appendChild(h); box.appendChild(s); return s; }
+function section(box, title, sub) { const s = el('section', 'bv-sec'); const h = el('h3', 'bv-h', title); if (sub) h.appendChild(el('span', 'bv-hs', sub)); s.appendChild(h); box.appendChild(s); return s; }
 
 function draw(root, m, compact) {
   clear(root);
@@ -76,7 +76,7 @@ function draw(root, m, compact) {
   if (wrap) { const sm = el('summary', 'bv-h', `Thoughts today (${th.length})`); wrap.appendChild(sm); root.appendChild(wrap); }
   const ol = el('ol', 'bv-th');
   for (const x of th) { const li = el('li', 'tone-' + x.tone); if (x.hm) li.appendChild(el('b', 'ag-num', x.hm)); li.appendChild(el('span', '', x.text)); ol.appendChild(li); }
-  if (!th.length) ol.appendChild(el('li', 'bv-none', 'No thought lines in this post.'));
+  if (!th.length) ol.appendChild(el('li', 'bv-none', 'No notes from the bot in the last report.'));
   s.appendChild(ol);
   s.appendChild(el('p', 'bv-note', 'The PC sends its newest lines every 15 minutes; the whole day\'s log arrives with the day\'s data after the close (see the Story page).'));
   if (m.health && m.health.length) {

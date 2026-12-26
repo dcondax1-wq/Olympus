@@ -353,6 +353,7 @@ RETIRED = {"live_dryrun": "the retired 'engine' model (live_model.json runs LIT)
 # row from a missing package is never read as a bot bug. Nothing is skipped: the suites still run and still fail.
 NEEDED = (("fastapi", "requirements.txt (engine/pcdash_api: holidays, live_board, eval_lifecycle, ...)"),
           ("psutil", "requirements.txt (the background worker's nice / priority: poll_speed)"),
+          ("numba", "pip install numba (not in requirements.txt; the fast scalp kernels: the ATLAS funded switches, the scalp suites)"),
           ("matplotlib", "the trade pictures (engine/trade_chart: poll_speed, chart suites)"),
           ("playwright", "the Python browser suites (pip install playwright==<the node playwright's version>)"))
 
@@ -369,7 +370,20 @@ def missing_modules() -> list:
     return out
 
 
+REST_NOT = {"win_scripts": "it starts the PC's Windows scripts: never run on a cloud box (CLAUDE.md)"}
+
+
+def rest_suites() -> list:
+    """`run_area.py rest`: every tests/test_*.py that no area names (267 on 2026-12-26), so a suite can go red without anyone seeing
+    it only until the next `rest` run. Read from the folder: a new suite is in it the day it is written. Not part of `all`."""
+    named = {n.split(":")[0] for v in AREAS.values() for n in v}
+    have = {f[5:-3] for f in os.listdir(os.path.join(ROOT, "tests")) if f.startswith("test_") and f.endswith(".py")}
+    return sorted(have - named - set(RETIRED) - set(REST_NOT))
+
+
 def suites_for(area: str) -> list:
+    if area == "rest":
+        return rest_suites()
     names = []
     for a in (AREAS if area == "all" else [area]):
         for n in AREAS[a]:
@@ -681,7 +695,7 @@ AREAS["agency"].append("leads_overture")  # day-cities3 2026-11-21: Overture web
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("area", nargs="?", choices=sorted(list(AREAS) + ["all"]))
+    ap.add_argument("area", nargs="?", choices=sorted(list(AREAS) + ["all", "rest"]))
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--skip", default="win_scripts", help="suites to leave out, comma list of exact names (default win_scripts: never in a cloud run)")
@@ -698,7 +712,7 @@ def main(argv=None) -> int:
     ap.add_argument("--lock-wait", type=float, default=2400)
     a = ap.parse_args(argv)
     if a.list or not a.area:
-        for k in list(AREAS) + ["all"]:
+        for k in list(AREAS) + ["all", "rest"]:
             print(f"{k:8} {', '.join(suites_for(k))}")
         for n, why in RETIRED.items():
             print(f"RETIRED  {n}: {why}")
@@ -955,6 +969,11 @@ AREAS["olympus"].append("planner_ribbon")  # t-planner 12-25: the day ribbon (dr
 
 AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
+AREAS["olympus"].append("obsidian_pack")   # q-tests 2026-12-26: it sat in no area, so nobody saw it go red (27 notes behind)
+for _a in ("jarvis", "olympus", "nq"):       # q-tests 2026-12-26: the causes behind the ten red suites, checked in under a second
+    AREAS[_a].append("w26_q_tests")
+for _a, _s in (("olympus", "links"), ("olympus", "charts"), ("money", "money"), ("board", "docs"), ("privacy", "privacy")):   # 12-26: the quality lanes' own checks
+    AREAS[_a].append("w26_q_" + _s)
 AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
 AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   # night-payday 12-15: nightly payday forecast, every PC account on the board, truth pr rows
 

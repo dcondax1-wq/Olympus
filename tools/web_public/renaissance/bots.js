@@ -110,8 +110,8 @@
     c.textContent = rest ? (F.state === 'live' ? 'Paused' : 'Resting') : F.state === 'none' ? 'No report' : F.down ? (F.code === 'DOWN' ? 'Bot down' : 'Silent') : F.state === 'live' ? 'Live' : 'Old report';
     c.className = 'hud-chip ' + (rest ? 'is-ghost' : F.state === 'live' && !F.down ? 'is-pink' : F.down ? 'is-red' : 'is-ghost');
     const own = rest || (M && F.state === 'none');   // no post at all: the path's words, never "the PC post lists no account"
-    $('whyH').textContent = own ? M.head : v.why.head; $('whyS').textContent = own ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + plain(v.why.src);
-    if (rest) { $('freshT').textContent = F.state === 'none' ? 'PC off today' : 'Last word ' + H.ago(F.age); $('fresh').classList.remove('ok'); }
+    $('whyH').textContent = own ? M.head : v.why.head; $('whyS').textContent = own ? M.sub : v.why.sub; $('whySrc').textContent = 'From: ' + (F.last ? 'the PC\'s last report, ' + H.dayText(H.etDate(F.last), true) + ' ' + H.clock(F.last) : plain(v.why.src));
+    if (rest) { $('freshT').textContent = F.last ? 'Report of ' + H.dayText(H.etDate(F.last), true) : F.state === 'none' ? 'No report yet' : 'Last word ' + H.ago(F.age); $('fresh').classList.remove('ok'); }   // the pill beside it already says the PC is off
     if (!M) { w.removeAttribute('data-wait'); return; }
     if (!S.path) S.path = BP.mount($('whyPath'), { text: $('whyT') });
     S.path.update(M); w.removeAttribute('data-wait');
@@ -132,10 +132,10 @@
     ], ep ? 'Paused, position and last trade' : 'Armed, position and last trade');
     accent(box, S.rest ? '' : ctx.feed.down || (!ep && known.length && !armed.length) ? 'hud-red' : ep ? '' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
     const acc = v.accounts.map((a) => a.name).join(', ') || 'none reported';
-    const pos = !v.posKnown ? 'Unknown (NinjaTrader rows not in the PC post)' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
+    const pos = !v.posKnown ? 'Not known while the PC is silent' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
     const last = v.last ? H.when(v.last.xt || v.last.t, ctx.now) + ' · ' + (H.ACCOUNTS[v.last.slug] || {}).name + ' · ' + H.usd(v.last.usd, true) : 'none yet';
     kv(box, [
-      ['Live status', ctx.feed.state === 'none' ? 'No PC report' : (ctx.feed.label || ctx.feed.code || 'reported') + ' · ' + H.ago(ctx.feed.age), ctx.feed.down && !S.rest ? 'neg' : ''],
+      ['Live status', ctx.feed.last ? 'Last report ' + H.dayText(H.etDate(ctx.feed.last), true) + ' ' + H.clock(ctx.feed.last) : ctx.feed.state === 'none' ? 'No PC report' : (ctx.feed.label || ctx.feed.code || 'reported') + ' · ' + H.ago(ctx.feed.age), ctx.feed.down && !S.rest ? 'neg' : ''],
       ['Strategy', v.method],
       ['Accounts', acc],
       ['Position', pos],
@@ -148,7 +148,7 @@
       for (const a of v.accounts) {
         const ok = a.armed && a.armed.on && a.armed.armed, r = el('div', 'bh-arm-r');
         r.appendChild(el('span', 'bh-arm-n', a.name));
-        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : 'armed unknown', a.armed ? (ok ? 'is-green' : S.rest ? 'is-ghost' : 'is-red') : 'is-ghost'));
+        r.appendChild(ep && ok ? chip('paused · keep-alive only', 'is-ghost') : chip(a.armed ? (ok ? 'armed' : a.armed.on ? 'on, not armed' : 'off') : ep ? 'paused' : 'not known', a.armed ? (ok ? 'is-green' : S.rest ? 'is-ghost' : 'is-red') : 'is-ghost'));
         list.appendChild(r);
       }
       box.appendChild(list);
@@ -211,6 +211,8 @@
     cell('Average win', H.usd(s.avgWin, true));
     cell('Average loss', H.usd(s.avgLoss));
     box.appendChild(cells);
+    // whose setups made this $: since November ATLAS also trades Zlarior's accounts, so the account's result is not the bot's result
+    if (v.signals && v.signals.length > 1) note(box, 'By setup: ' + v.signals.map((g) => `${g.sig === 'atlas' ? 'ATLAS' : 'Zlarior'} ${H.usd(g.usd, true)} over ${g.n} trade${g.n === 1 ? '' : 's'}`).join(' · ') + '. Both trade these accounts.');
     const eqv = []; let run = 0;
     v.trades.slice().reverse().filter((x) => !x.open && x.usd != null).forEach((x) => { run += x.usd; eqv.push(run); });
     if (eqv.length > 1) {
@@ -218,6 +220,9 @@
       hd.appendChild(el('span', 'hud-label', 'Closed-trade P&L · sim')); hd.appendChild(el('span', 'hud-label', plural(eqv.length, 'trade')));
       sp.appendChild(hd); U.spark(sp, eqv); box.appendChild(sp);
     }
+    // the file's own caveat (money.by_account.unlisted): some fills never reached it, so this $ is not the account's $
+    const M = S.ctx && S.ctx.file && S.ctx.file.money && S.ctx.file.money.by_account, gone = Object.values(M || {}).filter((m) => m && Math.abs(m.unlisted) >= 50 && typeof m.pc_usd === 'number' && (v.accounts || []).some((a) => (a.name || a) === (m.name || '')));
+    if (gone.length) note(box, 'Some fills never reached this list. By balance (the truth): ' + gone.map((m) => m.name + ' ' + H.usd(m.pc_usd, true) + ' on ' + H.dayText(H.etDate(m.pc_t))).join(', ') + '.');
     if (s.n < 10) note(box, 'Only ' + s.n + ' live trades: these numbers swing a lot. A signal copied to several accounts is one trade a week but several rows here.');
     for (const r of v.ref) note(box, 'Backtest ' + r.span + ' (replay, costs in, not money): ' + r.perWeek + ' a week, PF ' + r.pf + ', ' + r.win + '% wins, ' + H.usd(r.perMonth) + ' a month, worst drawdown ' + H.usd(r.dd) + '.', 'hud-log');
   }
@@ -225,6 +230,7 @@
   // ------------------------------------------------------------------------------------------------ 05 execution + data connection
   function execBox(v, ctx) {
     const box = U.clear($('bExec')), E = v.execution;
+    box.closest('section').hidden = !E.audit && !E.checks.length && ctx.feed.state !== 'live';   // nothing to show: no empty panel behind a "Show details"
     head(box, '05', 'Execution', 'hEx', E.t ? chip('PC ' + H.ago(ctx.now - E.t)) : null);
     accent(box, S.rest ? '' : v.health.some((x) => x.ok === false) ? 'hud-red' : 'hud-green');
     if (E.audit) {
@@ -260,22 +266,22 @@
   function missedBox(v, ctx) {
     const box = U.clear($('bMissed')), M = v.missed;
     head(box, '06', 'Missed trades', 'hMs', M.age != null ? ageChip(M.age, 'review') : null);
-    if (!M.has) { accent(box, ''); empty(box, 'The week review (nq/week_review.json) is not published right now.'); return; }
+    if (!M.has) { accent(box, ''); empty(box, 'The week review is not published right now.'); return; }
     accent(box, M.missedN > 0 ? 'hud-red' : 'hud-green');
-    note(box, 'Week ' + M.label + ': live against its backtest twin on the same bars.');
+    note(box, 'Week ' + M.label + ': the real accounts against the backtest on the same bars.' + (M.offN ? ' ' + M.offN + ' more came while trading was off by choice: not counted.' : ''));
     if (M.verdicts.length) {
       nums(box, [
         { v: String(M.missedN), u: 'missed', accent: true },
         { v: M.matched + '/' + M.expected, u: 'matched' },
-        { v: H.usd(M.missedUsd, true), u: 'twin $', s: 'not money', roll: true },
+        { v: H.usd(M.missedUsd, true), u: 'backtest $', s: 'not money', roll: true },
       ], 'Missed and matched trades this week');
       kv(box, M.verdicts.map((x) => [x.acct, x.v, /missed/.test(x.v) && !/ 0 missed/.test(x.v) ? 'warn' : '', true]));
-    } else empty(box, 'The review has no twin rows for this bot\'s accounts.');
+    } else empty(box, 'The review has no backtest trade for these accounts.');
     if (M.rows.length) {
       const r = el('div', 'bh-rows');
       for (const x of M.rows.slice(0, 6)) row(r, side(x.side), x.acct + ' · ' + H.dayText(x.day, true) + ' ' + (x.hm || ''), x.text, H.usd(x.twinUsd, true), H.tone(x.twinUsd));
       box.appendChild(r);
-      note(box, 'Missed = the twin traded and live did not: ' + H.usd(M.missedUsd, true) + ' at the twin\'s size (not money).');
+      note(box, 'Missed = the backtest traded and the real account did not: ' + H.usd(M.missedUsd, true) + ' at the backtest\'s size (not money).');
     }
     if (M.rejected && M.rejected.n) note(box, M.rejected.n + ' setups the bot looked at and passed on: ' + M.rejected.why.slice(0, 4).map((x) => x.why + ' ' + x.n).join(', ') + '.');
     btn(box, 'Week review', '../nq/week.html');
@@ -287,7 +293,8 @@
     head(box, '07', 'Trades', 'hTr', chip('live · sim'));
     const up = ctx.ages.trades || {};
     if (!v.trades.length) { accent(box, ''); empty(box, 'No live trade on record for this bot yet.'); return; }
-    accent(box, 'hud-green');
+    accent(box, '');
+    nums(box, v.trades.filter((t) => !t.open && t.usd != null).slice(0, 3).map((t, i) => ({ v: H.usd(t.usd, true), u: H.dayText(t.day), s: String((H.ACCOUNTS[t.slug] || {}).name || ''), accent: !i })), 'The last three closed trades');
     const closed = v.trades.filter((t) => !t.open && t.usd != null).slice(0, 24).reverse();
     if (closed.length > 1) {                                                         // each closed trade as a tick: taller = more $, red = a loss
       const mx = Math.max(...closed.map((t) => Math.abs(t.usd))) || 1, won = closed.filter((t) => t.usd > 0.5).length, lost = closed.filter((t) => t.usd < -0.5).length;
@@ -348,10 +355,10 @@
   async function run() {
     try {
       const BP = window.BOTS_PATH || await new Promise((ok) => { window.addEventListener('bots-path', () => ok(window.BOTS_PATH), { once: true }); setTimeout(() => ok(window.BOTS_PATH || null), 2500); });
-      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay']), BP ? BP.offDays() : [], BP ? BP.tradingState() : null]), raw = got[0];
+      const got = await Promise.all([U.load(['trades', 'review', 'news', 'replay', 'board']), BP ? BP.offDays() : [], BP ? BP.tradingState() : null]), raw = got[0];
       S.off = got[1]; S.ts = got[2];
-      S.ctx = H.context(raw, Date.now() / 1000);
-      U.fresh(S.ctx.feed); if (S.ctx.feed.state === 'none') { $('freshT').textContent = 'No PC report'; $('fresh').title = S.ctx.feed.text; }   // one line: the header never grows
+      S.ctx = H.context(raw, Date.now() / 1000); S.ctx.pause = S.ts && S.ts.pause; S.ctx.offDays = S.off;   // hqcore missed(): a day he switched off is not a miss
+      U.fresh(S.ctx.feed); if (S.ctx.feed.state === 'none') { $('freshT').textContent = S.ctx.feed.last ? 'Report of ' + H.dayText(H.etDate(S.ctx.feed.last), true) : 'No PC report'; $('fresh').title = S.ctx.feed.text; }   // one line: the header never grows
       show(S.key);
     } catch (e) { $('why').removeAttribute('data-wait'); $('whyH').textContent = 'Could not draw this page'; $('whyS').textContent = String(e && e.message || e).slice(0, 120); }
     S.done = true;

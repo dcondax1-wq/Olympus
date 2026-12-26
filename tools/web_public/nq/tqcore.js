@@ -228,7 +228,7 @@
   /** the schedule in plain words from the New York clock (minutes after midnight; dow 0 = Sunday) */
   function clockLine(etMin, dow) {
     var m = num(etMin); if (m == null) return 'Bot state unknown';
-    if (dow === 6 || (dow === 0 && m < 18 * 60) || (dow === 5 && m >= 17 * 60)) return 'Market closed for the weekend: LIT reads the Asia range from Sunday 18:00 ET';
+    if (dow === 6 || (dow === 0 && m < 18 * 60) || (dow === 5 && m >= 17 * 60)) return 'Market closed for the weekend. It opens Sunday at 6:00 PM ET';
     if (m >= 16 * 60 + 10 && m < 18 * 60) return 'Bots flat after the close; Asia range starts at 18:00 ET';
     if (m >= 18 * 60 || m < 120) return 'Building the Asia range; LIT waits for a London sweep, entries from 02:00 ET';
     if (m < 5 * 60) return 'London session: LIT watches the Asia and prior-day highs / lows for a sweep';
@@ -248,22 +248,19 @@
       return { date: String(e.date), time: HM.test(String(e.time || '')) ? String(e.time) : '', title: clean(e.title, 60), impact: e.impact === 'high' ? 'high' : e.impact === 'medium' ? 'medium' : 'low' };
     });
   }
-  /** the S&P dealer-gamma reading from pantheon.json (a figure like "-0.90bn"), or null */
-  function gex(pan) {
-    var found = null;
-    (function walk(x, depth) {
-      if (found || depth > 6) return;
-      if (Array.isArray(x)) { x.forEach(function (y) { walk(y, depth + 1); }); return; }
-      if (!isObj(x)) return;
-      if (/^GEX/.test(String(x.label || '')) && x.value != null) { found = { label: clean(x.label, 20), value: String(x.value).slice(0, 12) }; return; }
-      Object.keys(x).forEach(function (k) { walk(x[k], depth + 1); });
-    })(pan, 0);
-    if (!found) return null;
-    var v = parseFloat(found.value);
-    found.neg = isFinite(v) ? v < 0 : null;
-    found.read = found.neg == null ? '' : found.neg ? 'Dealers short gamma: moves get amplified' : 'Dealers long gamma: moves get damped';
-    return found;
+  /** the newest S&P 500 dealer-gamma close (nq/hubs/gamma.json: {last: {date, gex $bn}}) as a figure like "+5.1bn" with its day, or null */
+  function gamma(hub) {
+    var l = isObj(hub) && isObj(hub.last) ? hub.last : null, v = l ? num(l.gex) : null;
+    if (v == null || !/^\d{4}-\d{2}-\d{2}$/.test(String(l.date || ''))) return null;
+    return { value: (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1) + 'bn', neg: v < 0, day: String(l.date), read: v < 0 ? 'Dealers make moves bigger' : 'Dealers calm the moves' };
   }
+  /** the prices NQ most often reaches next (nq/hubs/liquidity.json), nearest first: two above and two below, each at least 25 points away */
+  function pulls(hub) {
+    var L = arr(isObj(hub) ? hub.levels : null).filter(function (l) { return isObj(l) && num(l.price) != null && num(l.p_touch) != null && Math.abs(+l.dist) >= 25; })
+      .map(function (l) { return { px: +l.price, p: +l.p_touch, above: l.side === 'above', name: clean(l.name, 80), d: Math.abs(+l.dist) }; }).sort(function (a, b) { return a.d - b.d; });
+    return L.filter(function (l) { return l.above; }).slice(0, 2).reverse().concat(L.filter(function (l) { return !l.above; }).slice(0, 2));
+  }
+  function daysApart(a, b) { var x = wall(a, '12:00'), y = wall(b, '12:00'); return x == null || y == null ? Infinity : Math.round(Math.abs(y - x) / 86400); }
 
   function fmt(p, dp) { if (p == null || !isFinite(p)) return '–'; var s = (+p).toFixed(dp == null ? 2 : dp), i = s.indexOf('.'), a = i < 0 ? s : s.slice(0, i); return a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (i < 0 ? '' : s.slice(i)); }
   function kfmt(v) { var a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(1) + 'k' : String(Math.round(v)); }
@@ -271,7 +268,7 @@
 
   var API = { parseStrip: parseStrip, fromOhlc: fromOhlc, mergeCells: mergeCells, aggregate: aggregate, vwap: vwap, profile: profile, cvd: cvd,
     imbalances: imbalances, rebuild: rebuild, partial: partial, path: path, clean: clean, botLine: botLine, clockLine: clockLine, levels: levels,
-    econ: econ, gex: gex, fmt: fmt, kfmt: kfmt, signed: signed, wall: wall, hmOf: hmOf, hmsOf: hmsOf };
+    econ: econ, gamma: gamma, pulls: pulls, daysApart: daysApart, fmt: fmt, kfmt: kfmt, signed: signed, wall: wall, hmOf: hmOf, hmsOf: hmsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.TQ = API;
 })(typeof window !== 'undefined' ? window : globalThis);

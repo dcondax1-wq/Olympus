@@ -6,7 +6,7 @@
 .pr-acct[data-status="ready"] { border-color: var(--pr-mint, #77db89); box-shadow: 0 0 0 1px var(--pr-mint, #77db89) inset; }
 .pr-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pr-name { flex: 1; min-width: 0; font: 700 16px/1.2 var(--ag-serif, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif); color: var(--ag-text); overflow-wrap: anywhere; }
-.pr-badge { flex: none; padding: 5px 10px; border-radius: 999px; font: 700 12px/1 var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); }
+.pr-badge { flex: none; padding: 5px 10px; border-radius: 999px; font: 700 13px/1 var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); }
 .pr-badge.ok { color: var(--pr-mint, #77db89); border-color: currentColor; } .pr-badge.warn { color: var(--pr-gold, #f1984b); border-color: currentColor; }
 .pr-badge.bad { color: var(--pr-red, #ff5d6c); border-color: currentColor; }
 .pr-reason, .pr-line { margin: 0; font-size: 0.9375rem; color: var(--ag-soft); overflow-wrap: anywhere; }

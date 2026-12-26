@@ -105,8 +105,7 @@ def replay(sessions):
     by_day = collections.defaultdict(list)
     for t in REF:
         by_day[t["day"]].append(t)
-    runs = {}
-    for mode in ("full", "lite"):
+    def one(mode):
         box = {}
 
         def on_bot(b, mode=mode):
@@ -115,13 +114,16 @@ def replay(sessions):
             box["bot"] = b
         res = TL.bot_replay(P, by_day, tuple(sessions), on_bot=on_bot)
         b = box["bot"]
-        runs[mode] = {"res": res, "ledger": json.dumps(list(b.ledger), sort_keys=True, default=str),
+        r = {"res": res, "ledger": json.dumps(list(b.ledger), sort_keys=True, default=str),
                       "state": json.dumps(b.state, sort_keys=True, default=str),
                       "routing_log": [l["text"] for l in b.log if l.get("type") in ("trade", "risk", "order", "exit")],
-                      "lite": getattr(b, "lite", None), "rss_mb": _peak_mb()}
+                      "lite": (lambda x: x and {"on": x.get("on")})(getattr(b, "lite", None)), "rss_mb": _peak_mb()}
         print(f"  {mode}: routed {res['entries_ok']}/{res['want']} entries, exits {res['exits_ok']}/{res['want']}, "
-              f"extra {res['extra']}, errors {len(res['errors'])}, mean poll {res['poll_ms']} ms, RSS {runs[mode]['rss_mb']} MB",
+              f"extra {res['extra']}, errors {len(res['errors'])}, mean poll {res['poll_ms']} ms, RSS {r['rss_mb']} MB",
               flush=True)
+        return r
+    from tests.par import fork_map
+    runs = dict(zip(("full", "lite"), fork_map(one, ("full", "lite"))))      # two separate bots: side by side
     f, l = runs["full"], runs["lite"]
     check("LITE was installed on the second run only", f["lite"] is None and l["lite"] and l["lite"]["on"])
     check("both runs match the backtest", f["res"]["ok"] and l["res"]["ok"], (f["res"]["ok"], l["res"]["ok"]))

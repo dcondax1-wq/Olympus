@@ -105,16 +105,21 @@ for t in H2 + FR:
 OUT["rebuild"] = rb
 OUT["rebuild_agree"] = f"{sum(r['agree'] for r in rb)}/{len(rb)}"
 OUT["fill_ok"] = f"{sum(1 for r in rb if r['fill_in_bar'])}/{len(rb)}"
-# replay vs live fills (d-review trades_labeled.csv, contract prices: +276.75 before the 12-11 roll)
-LV = [("2026-10-27", 29412.00, 29479.75, "STOP", "paper"), ("2026-10-28", 29945.00, 29987.50, "STOP", "live"),
-      ("2026-11-16", 27799.50, 27735.25, "STOP", "live"), ("2026-12-03", 27386.75, 27334.75, "STOP", "live"),
-      ("2026-12-15", 26381.67, 26340.75, "BE", "live"), ("2026-10-19", 29763.25, 29813.75, "BE", "paper"),
-      ("2026-12-22", 27912.75, 27871.75, "STOP", "live")]
+# replay vs live fills (d-review trades_labeled.csv, contract prices: +276.75 before the 12-11 roll).
+# The fills are real, so the file stays on the machine that made it (review.py); without it this part is skipped.
+LV_DAYS = ("2026-10-19", "2026-10-27", "2026-10-28", "2026-11-16", "2026-12-03", "2026-12-15", "2026-12-22")
+LV, _csv = [], os.path.join(B.HERE, "..", "..", "discretion", "d-review", "trades_labeled.csv")
+if os.path.isfile(_csv):
+    _t = pd.read_csv(_csv)
+    _t = _t[(_t.bot == "LIT") & _t.src.isin(["live", "paper"]) & _t.day.isin(LV_DAYS)].drop_duplicates("day")
+    LV = [(x.day, float(x.entry), float(x.stop), x.exit, x.src) for x in _t.itertuples()]
+else:
+    print("live vs replay skipped: trades_labeled.csv is not on this machine (run d-review/review.py)")
 cmp_ = []
 for day, e, s_, ex, src in LV:
     adj = 276.75 if day < "2026-12-11" else 0.0
     r = next((x for x in rb if x["day"] == day), None)
-    cmp_.append({"day": day, "src": src, "live_entry_adj": e + adj, "live_stop_adj": s_ + adj, "live_exit": ex,
+    cmp_.append({"day": day, "src": src, "live_exit": ex,   # tick differences only: no real fill price in a public file
                  "replay_entry": r and r["entry"], "replay_stop": r and r["stop"], "replay_exit": r and r["engine_exit"],
                  "entry_diff_ticks": r and round((e + adj - r["entry"]) / 0.25, 1), "stop_diff_ticks": r and round((s_ + adj - r["stop"]) / 0.25, 1)})
 OUT["live_vs_replay"] = cmp_

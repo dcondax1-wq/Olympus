@@ -123,7 +123,7 @@ def core():
           p == ["3 watched", "2 of 3", "1 absorbed", "1 taken, 1 skipped", "+2.00R today"] and o["pos"]["levels"][0]["text"] == "absorbed (a trap: fade it)", (p, o["pos"]["levels"]))
     check("e. no bx: the stages still from the glance + the honest note; no post: an honest first line; unknown strategy said so; junk never throws",
           [f[1] for f in o["nobx"]["flow"]][:4] == ["pass", "pass", "pass", "now"] and any('brains update on the PC' in n for n in o["nobx"]["notes"])
-          and o["none"]["notes"][0].startswith("No PC report on this page yet") and o["zzz"] == ['No strategy called "zzz".'] and all(j == "ok" for j in o["junk"]), (o["nobx"]["notes"], o["none"]["notes"], o["junk"]))
+          and o["none"]["notes"][0].startswith("The bot's own numbers for each step") and o["zzz"] == ['No strategy called "zzz".'] and all(j == "ok" for j in o["junk"]), (o["nobx"]["notes"], o["none"]["notes"], o["junk"]))
 
 
 BROWSER = r"""
@@ -154,7 +154,7 @@ const stub = `window.PC_FEED={fetchLatest:async()=>(${JSON.stringify(P)})};`;
   const ctx = await ctxOf(390, 844), p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://site.local/nq/bare.html', { waitUntil: 'load' });
   o.mount = await p.evaluate(async () => {
-    const M = await import('./brainview.js?v=6'), host = document.getElementById('host');
+    const M = await import('./brainview.js?v=7'), host = document.getElementById('host');
     const h = M.mount(host, { s: 'lit' }); await new Promise((r) => setTimeout(r, 800));
     const a = [host.querySelector('.bv-name') && host.querySelector('.bv-name').textContent, host.querySelectorAll('.bv-node').length];
     h.setStrategy('poseidon'); const b2 = [host.querySelector('.bv-name').textContent, host.querySelectorAll('.bv-node').length];
@@ -196,7 +196,7 @@ def browser():
     check("f. mount() into a bare host (the post via PC_FEED): LIT with 9 gates, setStrategy -> POSEIDON 5 gates, destroy() empties the host; its CSS loaded once",
           m[0] == ["LIT", 9] and m[1] == ["POSEIDON", 5] and m[2] == 0 and m[3] is True and not m[5], m)
     check("f. hosted mount (getState given): window.NQ_HOME is ignored (no 'Sweep (2/10)' from it), the honest no-report line shows, getState was asked",
-          m[4][0].startswith("No PC report on this page yet") and m[4][1] == "" and m[4][2] is True, m[4])
+          m[4][0].startswith("The bot's own numbers for each step") and m[4][1] == "" and m[4][2] is True, m[4])
 
 
 if __name__ == "__main__":
