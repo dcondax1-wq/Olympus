@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-25 19:23 ET",
+ "built": "2026-12-25 19:27 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -190,13 +190,13 @@
   "n": 200,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
+   "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Site data as published 19:23 ET",
+   "Three projects: Kalshi final, honest labels for the lead list, tests that really run, state",
    "Data test: the shell check uses a hub with date buttons",
    "Trading hubs: every fold is a full 44 px tap",
    "Lists: the two new app folders, five builders",
-   "JARVIS button off the giant, words for Kalshi Lab, void looks not counted",
-   "d-core: the giant opens the market room, honest states, business figures load on demand",
-   "Data hubs rebuilt",
-   "Deep Field engine: one sealed look a family line enforced in code, 8 extra looks marked void, new..."
+   "JARVIS button off the giant, words for Kalshi Lab, void looks not counted"
   ]
  },
  "next": {
