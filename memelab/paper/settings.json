@@ -1,0 +1,19 @@
+{
+ "simulated": true,
+ "written": "2026-12-26 about 18:08 New York, before the first paper trade",
+ "words": "SIMULATED MONEY. Nothing here can buy, sell, sign or hold a real coin.",
+ "account": {"start_usd": 1000, "max_usd_a_coin": 25, "max_open": 10, "max_in_share": 0.30, "stop_loss_share": 0.30, "note": "Each desk has its own simulated $1,000 and the same limits, so they can be compared. Down 30% = that desk never buys again."},
+ "fills": {"delay_s": 60, "tax_each_way_shown_too": 0.10, "min_pool_usd": 100, "unknown_limit_h": 72, "note": "The price comes from a look at least delay_s after the decision. Costs from memelab/costs.py. A coin that is gone or whose pool holds under min_pool_usd at the exit is worth $0. A look that could not be made leaves the trade open; after unknown_limit_h it is booked at $0."},
+ "slot_s": 600,
+ "desks": [
+  {"id": "new_hour", "name": "Buys every new coin, sells after one hour", "book": "live", "kind": "chain", "hold_s": 3600, "born_within_s": 600, "why": "The one average in the research that looked like a plus. Live looks only: coins born in the last ten minutes when the desk wakes up."},
+  {"id": "random", "name": "Random coin, sells after one hour", "book": "live", "kind": "chain", "hold_s": 3600, "a_run": 6, "born_days_ago": [1, 7], "why": "The control: coins drawn by lot from those born one to seven days ago on the same chain. If the first desk cannot beat this, being new is not the reason."},
+  {"id": "cash", "name": "Holds cash", "book": "live", "kind": "cash", "why": "Doing nothing. $0 won, $0 lost."},
+  {"id": "bitcoin", "name": "Holds bitcoin", "book": "live", "kind": "bitcoin", "why": "The plain choice: the whole $1,000 in bitcoin from the first night. A yardstick, so the limits do not apply to it."},
+  {"id": "trail", "name": "Breakout, trailing stop", "book": "live", "kind": "listed", "high": 20, "trail": 0.25, "tag": "failed the test, watched on paper", "why": "Buys a listed coin that closes above its 20-day high, sells after a close 25% under the best close since. Five of six marks in m-tests: not proven."},
+  {"id": "leaders", "name": "Weekly leaders", "book": "live", "kind": "listed", "look": 14, "top": 3, "tag": "failed the test, watched on paper", "why": "Once a week holds the 3 listed coins that rose most over 14 days. Five of six marks in m-tests: not proven. Starts with the first new week after the first night."},
+  {"id": "new_hour_chain", "name": "Every new coin, one hour, read from the chain", "book": "chain", "kind": "chain", "hold_s": 3600, "decide_after_birth_s": 60, "why": "The same idea around the clock. The rule was written in the ledger first; the coins born AFTER that line are read back later from the chain's own record. Kept in its own file, because nobody looked at the moment itself."}
+ ],
+ "listed_coins": ["DOGE", "SHIB", "PEPE", "BONK", "WIF", "FLOKI", "MOG", "TURBO", "PNUT", "POPCAT", "TRUMP", "FARTCOIN", "PENGU", "GIGA", "TOSHI", "SPX", "MOODENG", "DEGEN"],
+ "listed_note": "Coins listed on Coinbase, chosen by hand: a list of coins that are known today."
+}
