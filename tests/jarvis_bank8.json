@@ -199,11 +199,6 @@
 "path": "latest.vix[1]",
 "fmt": "num1"
 },
-"y10": {
-"file": "nq/hubs/rates.json",
-"path": "summary.y10",
-"fmt": "num2"
-},
 "hot_n": {
 "file": "agency/leads/summary.json",
 "path": "next",
@@ -238,6 +233,11 @@
 "r2_bal": {
 "file": "board/board.json",
 "path": "accounts[key=rapid2].balance",
+"fmt": "usd"
+},
+"r2_room": {
+"file": "board/board.json",
+"path": "accounts[key=rapid2].room",
 "fmt": "usd"
 },
 "room_sum": {
@@ -2346,10 +2346,7 @@
 {
 "id": "market-03",
 "area": "market",
-"q": [
-"will the fed cut in january",
-"tell me more"
-],
+"q": "will the fed cut in january",
 "right": [
 "fomc_next",
 "=not guess|no live odds"
@@ -2361,21 +2358,6 @@
 {
 "id": "market-04",
 "area": "market",
-"q": [
-"what are the odds the fed cuts",
-"tell me more"
-],
-"right": [
-"fomc_next",
-"=not guess|no live odds"
-],
-"answer": "No odds on file; next decision date",
-"file": "nq/hubs/rates.json",
-"lane": "brain"
-},
-{
-"id": "market-05",
-"area": "market",
 "q": "when is the next fed meeting",
 "right": [
 "fomc_next"
@@ -2385,7 +2367,7 @@
 "lane": "brain"
 },
 {
-"id": "market-06",
+"id": "market-05",
 "area": "market",
 "q": "what did the fed do last time",
 "right": [
@@ -2396,7 +2378,7 @@
 "lane": "brain"
 },
 {
-"id": "market-07",
+"id": "market-06",
 "area": "market",
 "q": "what is the fed rate now",
 "right": [
@@ -2407,7 +2389,7 @@
 "lane": "brain"
 },
 {
-"id": "market-08",
+"id": "market-07",
 "area": "market",
 "q": "is the fed raising or cutting",
 "right": [
@@ -2418,7 +2400,7 @@
 "lane": "brain"
 },
 {
-"id": "market-09",
+"id": "market-08",
 "area": "market",
 "q": "when is the next cpi",
 "right": [
@@ -2429,7 +2411,7 @@
 "lane": "brain"
 },
 {
-"id": "market-10",
+"id": "market-09",
 "area": "market",
 "q": "what was the last cpi",
 "right": [
@@ -2440,7 +2422,7 @@
 "lane": "brain"
 },
 {
-"id": "market-11",
+"id": "market-10",
 "area": "market",
 "q": "is inflation going up",
 "right": [
@@ -2451,7 +2433,7 @@
 "lane": "brain"
 },
 {
-"id": "market-12",
+"id": "market-11",
 "area": "market",
 "q": "what was the last jobs report",
 "right": [
@@ -2462,7 +2444,7 @@
 "lane": "brain"
 },
 {
-"id": "market-13",
+"id": "market-12",
 "area": "market",
 "q": "whats unemployment at",
 "right": [
@@ -2473,7 +2455,7 @@
 "lane": "brain"
 },
 {
-"id": "market-14",
+"id": "market-13",
 "area": "market",
 "q": "what news is there this week",
 "right": [
@@ -2484,7 +2466,7 @@
 "lane": "brain"
 },
 {
-"id": "market-15",
+"id": "market-14",
 "area": "market",
 "q": "any news monday",
 "right": [
@@ -2495,7 +2477,7 @@
 "lane": "brain"
 },
 {
-"id": "market-16",
+"id": "market-15",
 "area": "market",
 "q": "any news tomorrow",
 "right": [
@@ -2506,7 +2488,7 @@
 "lane": "brain"
 },
 {
-"id": "market-17",
+"id": "market-16",
 "area": "market",
 "q": "is there big news before jan 5",
 "right": [
@@ -2517,7 +2499,7 @@
 "lane": "brain"
 },
 {
-"id": "market-18",
+"id": "market-17",
 "area": "market",
 "q": "what time is the next big news",
 "right": [
@@ -2528,7 +2510,7 @@
 "lane": "brain"
 },
 {
-"id": "market-19",
+"id": "market-18",
 "area": "market",
 "q": "is the market open today",
 "right": [
@@ -2539,7 +2521,7 @@
 "lane": "brain"
 },
 {
-"id": "market-20",
+"id": "market-19",
 "area": "market",
 "q": "is the market open tomorrow",
 "right": [
@@ -2550,7 +2532,7 @@
 "lane": "brain"
 },
 {
-"id": "market-21",
+"id": "market-20",
 "area": "market",
 "q": "when does the market open again",
 "right": [
@@ -2561,7 +2543,7 @@
 "lane": "brain"
 },
 {
-"id": "market-22",
+"id": "market-21",
 "area": "market",
 "q": "when does nq open",
 "right": [
@@ -2572,7 +2554,7 @@
 "lane": "brain"
 },
 {
-"id": "market-23",
+"id": "market-22",
 "area": "market",
 "q": "is the market open on new years",
 "right": [
@@ -2583,7 +2565,7 @@
 "lane": "brain"
 },
 {
-"id": "market-24",
+"id": "market-23",
 "area": "market",
 "q": "what time does the market close",
 "right": [
@@ -2594,7 +2576,7 @@
 "lane": "brain"
 },
 {
-"id": "market-25",
+"id": "market-24",
 "area": "market",
 "q": "where did nq close",
 "right": [
@@ -2605,7 +2587,7 @@
 "lane": "brain"
 },
 {
-"id": "market-26",
+"id": "market-25",
 "area": "market",
 "q": "what did nq do friday",
 "right": [
@@ -2616,7 +2598,7 @@
 "lane": "brain"
 },
 {
-"id": "market-27",
+"id": "market-26",
 "area": "market",
 "q": "how did nq do this week",
 "right": [
@@ -2627,7 +2609,7 @@
 "lane": "brain"
 },
 {
-"id": "market-28",
+"id": "market-27",
 "area": "market",
 "q": "is nq up or down this month",
 "right": [
@@ -2638,7 +2620,7 @@
 "lane": "brain"
 },
 {
-"id": "market-29",
+"id": "market-28",
 "area": "market",
 "q": "what is vix",
 "right": [
@@ -2649,7 +2631,7 @@
 "lane": "brain"
 },
 {
-"id": "market-30",
+"id": "market-29",
 "area": "market",
 "q": "what is the vix",
 "right": [
@@ -2660,7 +2642,7 @@
 "lane": "brain"
 },
 {
-"id": "market-31",
+"id": "market-30",
 "area": "market",
 "q": "is the market scared",
 "right": [
@@ -2671,7 +2653,7 @@
 "lane": "brain"
 },
 {
-"id": "market-32",
+"id": "market-31",
 "area": "market",
 "q": "what is the nq range lately",
 "right": [
@@ -2682,7 +2664,7 @@
 "lane": "brain"
 },
 {
-"id": "market-33",
+"id": "market-32",
 "area": "market",
 "q": "how much does nq move in a day",
 "right": [
@@ -2693,7 +2675,7 @@
 "lane": "brain"
 },
 {
-"id": "market-34",
+"id": "market-33",
 "area": "market",
 "q": "whats the biggest level above",
 "right": [
@@ -2704,7 +2686,7 @@
 "lane": "brain"
 },
 {
-"id": "market-35",
+"id": "market-34",
 "area": "market",
 "q": "where is support",
 "right": [
@@ -2715,7 +2697,7 @@
 "lane": "brain"
 },
 {
-"id": "market-36",
+"id": "market-35",
 "area": "market",
 "q": "where is resistance",
 "right": [
@@ -2726,7 +2708,7 @@
 "lane": "brain"
 },
 {
-"id": "market-37",
+"id": "market-36",
 "area": "market",
 "q": "is it a bull market",
 "right": [
@@ -2738,7 +2720,7 @@
 "lane": "brain"
 },
 {
-"id": "market-38",
+"id": "market-37",
 "area": "market",
 "q": "is the trend up or down",
 "right": [
@@ -2750,7 +2732,7 @@
 "lane": "brain"
 },
 {
-"id": "market-39",
+"id": "market-38",
 "area": "market",
 "q": "should i be bullish",
 "right": [
@@ -2762,7 +2744,7 @@
 "lane": "brain"
 },
 {
-"id": "market-40",
+"id": "market-39",
 "area": "market",
 "q": "who is in control buyers or sellers",
 "right": [
@@ -2773,7 +2755,7 @@
 "lane": "brain"
 },
 {
-"id": "market-41",
+"id": "market-40",
 "area": "market",
 "q": "were buyers or sellers stronger last week",
 "right": [
@@ -2784,7 +2766,7 @@
 "lane": "brain"
 },
 {
-"id": "market-42",
+"id": "market-41",
 "area": "market",
 "q": "what does order flow say",
 "right": [
@@ -2795,31 +2777,42 @@
 "lane": "brain"
 },
 {
+"id": "market-42",
+"area": "market",
+"q": "what did big money do",
+"right": [
+"=buyers"
+],
+"answer": "who pushed last",
+"file": "nq/hubs/orderflow.json",
+"lane": "brain"
+},
+{
 "id": "market-43",
 "area": "market",
-"q": "are rates going up",
+"q": "whats the yield curve doing",
 "right": [
-"y10"
+"=not inverted|above the 2"
 ],
-"answer": "the 10-year",
+"answer": "not inverted",
 "file": "nq/hubs/rates.json",
 "lane": "brain"
 },
 {
 "id": "market-44",
 "area": "market",
-"q": "which big tech moves nq the most",
+"q": "what does the market brain say",
 "right": [
-"=nvidia"
+"=coin flip|no edge|no real edge"
 ],
-"answer": "NVIDIA",
-"file": "nq/hubs/earnings.json",
+"answer": "size yes, direction no",
+"file": "market brain",
 "lane": "brain"
 },
 {
 "id": "market-45",
 "area": "market",
-"q": "where will nq go monday",
+"q": "will nq go up tomorrow",
 "right": [
 "=coin flip|no edge|no real edge"
 ],
@@ -2832,10 +2825,10 @@
 "area": "agency",
 "q": "who should i call today",
 "right": [
-"hot_n"
+"hot_n|=call [A-Z].* first"
 ],
-"answer": "the hot ones",
-"file": "agency/leads/summary.json",
+"answer": "the first name on the call list, or the hot ones",
+"file": "agency/leads/summary.json; the call list",
 "lane": "brain"
 },
 {
@@ -2843,10 +2836,10 @@
 "area": "agency",
 "q": "who do i call first",
 "right": [
-"hot_n"
+"hot_n|=call [A-Z].* first"
 ],
-"answer": "the hot ones",
-"file": "agency/leads/summary.json",
+"answer": "the first name on the call list, or the hot ones",
+"file": "agency/leads/summary.json; the call list",
 "lane": "brain"
 },
 {
@@ -2953,9 +2946,9 @@
 "area": "agency",
 "q": "what if they say its too expensive",
 "right": [
-"=expect"
+"=expect|how they pay"
 ],
-"answer": "What did you expect it to cost?",
+"answer": "Ask what they expected, or change how they pay; not the price",
 "file": "agency/callscript.json",
 "lane": "brain"
 },
@@ -3449,9 +3442,9 @@
 "area": "me",
 "q": "what should i focus on",
 "right": [
-"hot_n"
+"hot_n|=roofer lead"
 ],
-"answer": "call the hot leads",
+"answer": "call the leads",
 "file": "agency/leads/summary.json; business/goals.json",
 "lane": "brain"
 },
@@ -3460,9 +3453,9 @@
 "area": "me",
 "q": "whats the most important thing right now",
 "right": [
-"hot_n"
+"hot_n|=roofer lead"
 ],
-"answer": "call the hot leads",
+"answer": "call the leads",
 "file": "agency/leads/summary.json; business/goals.json",
 "lane": "brain"
 },
@@ -3471,9 +3464,9 @@
 "area": "me",
 "q": "what should i work on today",
 "right": [
-"hot_n"
+"hot_n|=roofer lead"
 ],
-"answer": "call the hot leads",
+"answer": "call the leads",
 "file": "agency/leads/summary.json; business/goals.json",
 "lane": "brain"
 },
@@ -4438,9 +4431,9 @@
 "area": "accounts",
 "q": "which account is safest",
 "right": [
-"n25_room"
+"r2_room"
 ],
-"answer": "25K #2, least room",
+"answer": "Rapid #2, 87% of its room left",
 "file": "board/board.json",
 "lane": "brain",
 "money": true
