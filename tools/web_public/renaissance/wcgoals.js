@@ -5,9 +5,9 @@
  * Built only on his own goal tree (vision -> day) and projects in plangoal.js / plancore.js: same data, nothing invented, nothing lost. */
 import * as C from './plancore.js?v=6';
 import * as W from './wccore.js?v=1';
-import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field } from './planui.js?v=8';
-import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=8';
-import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=6';
+import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field, slot } from './planui.js?v=9';
+import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=9';
+import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=7';
 
 const LV = (id) => (C.LEVELS.find((l) => l[0] === id) || [, ''])[1];
 const TABS = [['overview', 'Overview'], ['projects', 'Projects'], ['goals', 'Goals'], ['roadmap', 'Roadmap'], ['archive', 'Archive']];
@@ -250,7 +250,7 @@ export function renderGoals(root) {
   root.appendChild(head('', { sub: sum, action: ['New', () => newMenu(v), 'New goal, project, milestone or action'] }));   // a top-level page: no back chevron
   root.appendChild(tabs(TABS, tab, (k) => { tab = k; A.render(); window.scrollTo({ top: 0, behavior: 'instant' }); }, 'Goals views'));
   const box = root;
-  if (tab === 'overview') overview(box, T);
+  if (tab === 'overview') { box.appendChild(slot('goals-top')); overview(box, T); box.appendChild(slot('goals-end')); }
   else if (tab === 'projects') projectList(box);
   else if (tab === 'goals') goalTree(box);
   else if (tab === 'roadmap') roadmapAll(box, T);

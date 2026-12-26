@@ -1,16 +1,14 @@
-/* THE PLANNER'S PARTS, the host (wave 12-26, lane p-host). The planner puts <div data-plx="SLOT"></div> where parts may sit; this file finds
- * them, loads the parts named in manifest.json and keeps each one alive while the planner redraws around it. One part that breaks is
- * folded into a calm card: the page and the other parts go on. The contract for a part: README.md. The pure half: plxcore.js.
+/* THE PLANNER'S PARTS, the host (wave 12-26, lane p-host). planner.js puts its places (planui.js slot(): <div data-plx="SLOT">) into the page and
+ * hands them over; this file loads the parts named in manifest.json into them and keeps each one alive while the planner redraws around it.
+ * One part that breaks is folded into a calm card: the page and the other parts go on. The contract for a part: README.md. Pure half: plxcore.js.
  *
- * Load it BEFORE planner.js:  <script type="module" src="plx/host.js?v=1"></script>
- *   (it takes the #x/<id> routes before the planner's own router sees them; everything else is left to the planner)
- * How a part lives: its element is made once per place and MOVED into the new slot after every planner redraw (same task, before the
- * paint), so timers, canvases, typed text and scroll stay; then update(api) runs. window.OlyPlx is for the shell and the tests. */
-import * as C from '../plancore.js?v=6';
-import * as ui from '../planui.js?v=8';
+ * planner.js calls:  start({ C, ui, A, go, render }) once · scan(root) after every redraw · page(id, el) -> { title, line } · leave(id, el).
+ * C and ui are the planner's own copies (this file never imports them: another ?v= would be a second store). */
 import * as X from './plxcore.js?v=1';
 
-const { h, clear, A } = ui, D = document, H = D.documentElement, HERE = new URL('./', import.meta.url);
+let C = null, ui = null, A = null, plannerGo = () => {};
+const D = document, H = D.documentElement, HERE = new URL('./', import.meta.url);
+const h = (...a) => ui.h(...a), clear = (e) => ui.clear(e);
 const DEV = window.PLX_DEV || null;   // dev.html: { manifest, note(type, data) }
 const note = (type, data) => { if (DEV && DEV.note) try { DEV.note(type, data); } catch (e) { /* the harness only watches */ } };
 const say = (what, id, e) => { console.warn(`Planner part ${id}: ${what}`, e || ''); };
@@ -108,7 +106,7 @@ function again(id) {
   broke.delete(id); delete strikes[id]; setStrikes();
   if (code.get(id) && code.get(id).err) { code.delete(id); c0Retry.set(id, Date.now()); }
   for (const r of [...recs.values()]) if (r.mod.id === id) { stop(r); r.el.remove(); recs.delete(r.key); }
-  fill(); if (pageNow && pageNow.id === id) openPage(pageNow.id, pageNow.path, true);
+  fill(); if (pageNow && pageNow.id === id) drawPage(pageNow.path);
 }
 function setOn(id, on) {
   const mod = MODS.find((m) => m.id === id); savePrefs(X.toggle(prefs, id, on));
@@ -116,20 +114,35 @@ function setOn(id, on) {
 }
 function savePrefs(p) { prefs = X.normPrefs(p); prefsStore.set(prefs); fill(); bus.emit('parts'); }
 
+/* folded: one line with the part's own summary; a tap opens it, his choice is remembered. The first part of a place is open, the others are folded */
+const isOpen = (rec, i) => { const v = prefs.open[rec.key]; return v == null ? (rec.mod.fold == null ? i === 0 : !rec.mod.fold) : v; };
+function setOpen(rec, open) { prefs = X.normPrefs({ ...prefs, open: { ...prefs.open, [rec.key]: open } }); prefsStore.set(prefs); stop(rec); clear(rec.el); rec.state = 'new'; fill(); const b = rec.el.querySelector('button, a[href], input'); if (b) b.focus({ preventScroll: true }); if (open) rec.el.classList.add('opened'); }
+const short = (s) => (s.length <= 24 ? s : '');   // a tile shows a whole thought or only the name, never half a sentence
+function fold(rec) {
+  rec.state = 'fold'; rec.ac = new AbortController(); rec.api = makeApi(rec.mod, rec.slot, rec.el, rec.ac.signal); rec.el.classList.remove('opened'); rec.el.classList.add('plx-fold'); rec.el.style.minHeight = '';
+  rec.say = h('small', { text: short(rec.mod.line) }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
+  getCode(rec.mod).p.then(() => glance(rec), () => {});
+}
+function glance(rec) {
+  const m = rec.state === 'fold' && code.get(rec.mod.id) && code.get(rec.mod.id).m; if (!m || typeof m.glance !== 'function') return;
+  const put = (t) => { if (rec.state === 'fold') rec.say.textContent = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90) || short(rec.mod.line); };
+  try { const r = m.glance(rec.api); if (r && typeof r.then === 'function') r.then(put, (e) => say('glance', rec.mod.id, e)); else put(r); } catch (e) { say('glance', rec.mod.id, e); note('error', { id: rec.mod.id, what: 'glance', e }); }
+}
 function mount(rec) {
-  const { mod } = rec, c = getCode(mod); rec.state = 'loading';
+  const { mod } = rec, c = getCode(mod); rec.state = 'loading'; rec.el.classList.remove('plx-fold');
   if (heights[rec.key] > 0) rec.el.style.minHeight = heights[rec.key] + 'px';   // its size of last time holds the place, so nothing jumps
   if ((strikes[mod.id] || 0) >= 2) { fail(rec, new Error('The planner did not finish opening twice with this part, so it waits.')); return; }
   const go2 = (m) => {
     if (rec.state !== 'loading') return;
     rec.state = 'mounting'; const t0 = performance.now(), ac = rec.ac = new AbortController(); rec.api = makeApi(mod, rec.slot, rec.el, ac.signal);
-    const done = () => { if (rec.state !== 'mounting') return; rec.state = 'on'; rec.el.style.minHeight = ''; keepHeights(); note('mounted', { id: mod.id, slot: rec.slot, ms: performance.now() - t0 }); if (rec.late) { rec.late = false; update(rec); } };
+    const done = () => { if (rec.state !== 'mounting') return; rec.state = 'on'; rec.el.style.minHeight = ''; if (rec.hand) rec.el.appendChild(h('button', { type: 'button', class: 'plx-up', onclick: () => setOpen(rec, false) }, `Fold ${mod.title} away`, ui.ico('chev-d', 'sm'))); keepHeights(); note('mounted', { id: mod.id, slot: rec.slot, ms: performance.now() - t0 }); if (rec.late) { rec.late = false; update(rec); } };
     let r; try { r = guarded(mod.id, () => m.mount(rec.el, rec.api)); } catch (e) { say('mount', mod.id, e); note('error', { id: mod.id, what: 'mount', e }); fail(rec, e); return; }
     if (r && typeof r.then === 'function') r.then(done, (e) => { if (ac.signal.aborted) return; say('mount', mod.id, e); note('error', { id: mod.id, what: 'mount', e }); fail(rec, e); }); else done();
   };
   if (c.m) go2(c.m); else c.p.then(go2, (e) => { if (rec.state === 'loading') { say('load', mod.id, e); note('error', { id: mod.id, what: 'load', e }); fail(rec, e); } });
 }
 function update(rec) {
+  if (rec.state === 'fold') { glance(rec); return; }
   if (rec.state === 'mounting' || rec.state === 'loading') { rec.late = true; return; }
   if (rec.state !== 'on') return;
   if (typing(rec.el)) { rec.late = true; return; }        // he is typing in it: it hears of the change when he leaves the field
@@ -145,114 +158,108 @@ D.addEventListener('focusout', (e) => {
   const p = e.target.closest && e.target.closest('.plx-mod'); if (!p) return;
   const t = e.target; setTimeout(() => { if (t.isConnected && D.activeElement !== t) { if (last && last.el === t) last = null; const r = [...recs.values()].find((x) => x.el === p); if (r && r.late && !typing(r.el)) { r.late = false; update(r); } } }, 0);
 });
-const scrolls = new WeakMap();
-D.addEventListener('scroll', (e) => { const t = e.target; if (t && t.closest && t.closest('.plx-mod')) scrolls.set(t, [t.scrollLeft, t.scrollTop]); }, { capture: true, passive: true });
+const scrolls = new Map();
+D.addEventListener('scroll', (e) => { const t = e.target; if (t && t.closest && t.closest('.plx-mod')) { if (t.scrollLeft || t.scrollTop) scrolls.set(t, [t.scrollLeft, t.scrollTop]); else scrolls.delete(t); } }, { capture: true, passive: true });
 function settle(el) {     // after a move: inner scroll back where it was, entrances shown finished (they played already), the caret back
-  for (const x of el.querySelectorAll('*')) { const s = scrolls.get(x); if (s && (s[0] || s[1])) { x.scrollLeft = s[0]; x.scrollTop = s[1]; } }
+  for (const [x, s] of scrolls) if (!x.isConnected) scrolls.delete(x); else if (el.contains(x)) { x.scrollLeft = s[0]; x.scrollTop = s[1]; }
   if (el.getAnimations) for (const a of el.getAnimations({ subtree: true })) { try { const t = a.effect.getComputedTiming(); if (Number.isFinite(t.endTime)) a.finish(); } catch (e) { /* an endless one goes on */ } }
   if (last && el.contains(last.el) && D.activeElement !== last.el) { const t = last.el; let c = null; try { c = [t.selectionStart, t.selectionEnd]; } catch (e) { /* not a text field */ } try { t.focus({ preventScroll: true }); if (c && c[0] != null) t.setSelectionRange(c[0], c[1]); } catch (e) { /* gone */ } }
 }
-function fill() {
+function fill(root, redrawn) {
   if (!ready) return;
-  const used = new Set(), fresh = [];
-  for (const slotEl of D.querySelectorAll('[data-plx]')) {
+  const used = new Set();
+  for (const slotEl of (root || D).querySelectorAll('[data-plx]')) {
     const slot = slotEl.dataset.plx; if (!X.SLOT_IDS.includes(slot)) continue;
-    const want = X.listFor(slot, MODS, prefs).map((mod) => {
+    const list = X.listFor(slot, MODS, prefs), want = list.filter((mod) => { const r = recs.get(mod.id + '@' + slot); if (DEV || X.dueNow(mod, ui.now().min)) return true; used.add(mod.id + '@' + slot); if (r && r.el.isConnected && typing(r.el)) return true; if (r) r.hid = true; return false; }).map((mod) => {   // outside its hours it takes no room; one he is typing in stays until the next redraw
       const key = mod.id + '@' + slot; let r = recs.get(key); used.add(key);
       if (!r) { r = { key, mod, slot, state: 'new', el: h('div', { class: 'plx-mod', 'data-mod': mod.id, 'data-at': slot }) }; recs.set(key, r); }
       return r;
     });
-    if (slot === 'more-top') { want.push(entry()); }
+    if (slot === 'more-top') want.push(entry());
     want.forEach((r, i) => {
-      const at = slotEl.children[i];
-      if (at !== r.el) { const was = r.state !== 'new'; slotEl.insertBefore(r.el, at || null); if (was) fresh.push(r); }
-      if (r.state === 'new') mount(r);
+      const at = slotEl.children[i], moved = at !== r.el; if (moved) slotEl.insertBefore(r.el, at || null);
+      if (r.own) { if (redrawn) r.draw(); return; }
+      if (r.state === 'new') { r.hand = !!prefs.open[r.key]; if (isOpen(r, list.indexOf(r.mod))) mount(r); else fold(r); } else if (redrawn || moved) { settle(r.el); if (redrawn || r.hid) update(r); } r.hid = false;
     });
     while (slotEl.children.length > want.length) slotEl.lastChild.remove();
   }
   for (const r of [...recs.values()]) if (!used.has(r.key) && prefs.off.includes(r.mod.id)) { stop(r); r.el.remove(); recs.delete(r.key); }
-  for (const r of fresh) { if (r.own) { r.draw(); continue; } settle(r.el); update(r); }
-  if (pageNow) hidePlanner();
 }
 /* the planner's own row on More: opens the list of parts and the backup */
 let entryRec = null;
 function entry() {
   if (!entryRec) { entryRec = { own: true, key: 'parts@more-top', state: 'on', mod: { id: 'parts', title: 'Planner parts' }, el: h('div', { class: 'plx-mod', 'data-mod': 'parts' }) };
-    entryRec.draw = () => { const on = MODS.filter((m) => !prefs.off.includes(m.id)).length, b = lastBackup(); clear(entryRec.el).appendChild(h('a', { class: 'plx-entry', href: '#x/parts' }, ui.ico('sliders'), h('span', {}, h('b', { text: 'Planner parts' }), h('small', { text: `${on} of ${MODS.length} on · ${b ? 'backup ' + b : 'no backup yet'}` })), ui.ico('chev-r', 'sm'))); };
+    entryRec.draw = () => { const on = MODS.filter((m) => !prefs.off.includes(m.id)).length, b = lastBackup(), fresh = news().length; clear(entryRec.el).appendChild(h('a', { class: 'plx-entry', href: '#x/parts' }, ui.ico('sliders'), h('span', {}, h('b', { text: 'Planner parts' }), h('small', { text: `${on} of ${MODS.length} on · ${b ? 'backup ' + b : 'no backup yet'}` })), fresh ? ui.wcChip(fresh + ' new', 'blue') : null, ui.ico('chev-r', 'sm'))); };
     entryRec.draw(); bus.on('parts', entryRec.draw); }
   return entryRec;
 }
+const news = () => (prefs.seen ? MODS.filter((m) => !prefs.seen.includes(m.id)) : MODS);
 const BKEY = 'plx.backup.at';
 function lastBackup() { let t = 0; try { t = Number(localStorage.getItem(BKEY)) || 0; } catch (e) { /* none */ } if (!t) return ''; const n = C.daysBetween(C.dayOf(new Date(t)), ui.now().day); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; }
 
-/* ------------------------------------------------------------------ the full pages: planner.html#x/<id>/<rest> */
-let pageNow = null, inApp = 0, backY = 0, plannerGo = null, titleWas = '';
-function hidePlanner() { H.dataset.plxPage = pageNow.id; if (H.dataset.pl === 'today') H.dataset.pl = 'page'; const m = D.getElementById('main'); if (m) m.classList.remove('hs'); D.title = `${pageNow.title} · Olympus`; }
-function endPage() { if (!pageNow) return; const p = pageNow; pageNow = null; if (p.ac) p.ac.abort(); const m = code.get(p.id) && code.get(p.id).m; if (m && typeof m.closePage === 'function') run(p.id, 'closePage', () => m.closePage(p.api)); if (A.drag && A.drag.plx === p.id) A.drag = null; const t = D.getElementById('thm-btn'), s = D.querySelector('.wc-head [data-theme-slot]'); if (t && s) s.appendChild(t); p.root.remove(); bus.emit('close', { id: p.id }); }
-function closePage() { if (!pageNow) return; const slotY = backY; endPage(); delete H.dataset.plxPage; if (titleWas) D.title = titleWas; A.render(); window.scrollTo({ top: slotY, behavior: 'instant' }); }
-function openPage(id, path, force) {
-  if (!ready) return;
-  if (pageNow && pageNow.id === id && pageNow.path === path && !force) return;
-  if (!pageNow) { backY = window.scrollY || 0; titleWas = D.title; } const same = pageNow && pageNow.id === id; endPage();
-  const mod = MODS.find((m) => m.id === id), own = id === 'parts', title = own ? 'Planner parts' : mod ? mod.title : 'Not here';
-  const body = h('div', { class: 'plx-body' }), slot = h('span', { class: 'thm-slot', 'data-plx-theme': '' });
-  const root = h('div', { class: 'plx-page' + (same || force ? '' : ' in'), id: 'plxPage', role: 'region', 'aria-label': title },
-    h('header', { class: 'plx-head' }, h('button', { type: 'button', class: 'plx-back', 'aria-label': 'Back', onclick: back }, ui.ico('back', 'lg')), h('div', { class: 'plx-ttl' }, h('h1', { text: title }), h('p', { class: 'wc-sub', text: own ? 'What shows where, and your backup' : (mod && mod.line) || '' })), slot), body);
-  const ac = new AbortController(); pageNow = { id, path, title, root, ac }; hidePlanner();
-  (D.getElementById('main') || D.body).appendChild(root);
-  const tb = D.getElementById('thm-btn'); if (tb) slot.appendChild(tb);
-  window.scrollTo({ top: 0, behavior: 'instant' }); bus.emit('open', { id, path });
-  if (own) { partsPage(body, ac.signal); return; }
-  if (!mod) { body.appendChild(ui.wcEmpty('This page is not in the planner on this phone. If it is new, close the app and open it again.', 'Back to Today', () => go('daily'))); return; }
-  const mine = pageNow, api = mine.api = makeApi(mod, 'page', body, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(body).appendChild(sorry(id, title, e, () => again(id), true)); };
-  const c = getCode(mod), draw = (m) => { if (pageNow !== mine) return; const t0 = performance.now(); if (typeof m.page !== 'function') { body.appendChild(ui.wcEmpty(`${title} has no page of its own: it lives on your planner.`, 'Back to Today', () => go('daily'))); return; } let r; try { r = guarded(id, () => m.page(body, api)); } catch (e) { bad(e); return; } const ok = () => note('paged', { id, ms: performance.now() - t0 }); if (r && r.then) r.then(ok, bad); else ok(); };
-  if (c.m) draw(c.m); else { const w = setTimeout(() => { if (pageNow === mine && !body.firstChild) body.appendChild(h('p', { class: 'wc-meta plx-wait', text: 'Opening…' })); }, 250); c.p.then((m) => { clearTimeout(w); if (pageNow === mine) clear(body); draw(m); }, (e) => { clearTimeout(w); bad(e); }); }
+/* ------------------------------------------------------------------ the full pages: planner.html#x/<id>/<rest>
+ * planner.js owns the route, the header and the way back; it gives an empty element. It knows #x/<id> only: the rest of the address is kept here. */
+let pageNow = null, asked = null;
+const hashFor = (id, path) => '#x/' + id + (path ? '/' + encodeURI(path) : '');
+const takePath = (id) => { const p = asked && asked.id === id ? asked.path : ''; asked = null; return p; };
+addEventListener('hashchange', (e) => { let to = location.hash; try { to = new URL(e.newURL).hash; } catch (x) { /* an old phone */ } const x = X.parseX(to); if (!x) return;   // e.newURL: the planner may have shortened the address already
+  if (pageNow && pageNow.id === x.id) { if (x.path !== pageNow.path) drawPage(x.path); } else asked = x; }, true);
+function endPage() {
+  const p = pageNow; if (!p) return; pageNow = null; if (p.ac) p.ac.abort();
+  const m = code.get(p.id) && code.get(p.id).m; if (m && typeof m.closePage === 'function' && p.api) run(p.id, 'closePage', () => m.closePage(p.api));
+  if (A.drag && A.drag.plx === p.id) A.drag = null; bus.emit('close', { id: p.id });
 }
-function back() { if (inApp > 0) { inApp--; history.back(); } else go('daily'); }
+function drawPage(path) {
+  const { id, el } = pageNow; endPage(); clear(el); el.classList.add('plx-body');
+  const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
+  bus.emit('open', { id, path });
+  if (id === 'parts') { partsPage(el, ac.signal); return; }
+  const api = mine.api = makeApi(mod, 'page', el, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(el).appendChild(sorry(id, mod.title, e, () => again(id), true)); };
+  const c = getCode(mod), draw = (m) => {
+    if (pageNow !== mine) return; const t0 = performance.now(); let r;
+    if (typeof m.page !== 'function') { el.appendChild(ui.wcEmpty(`${mod.title} has no page of its own: it lives on your planner.`, 'Back to Today', () => go('daily'))); return; }
+    try { r = guarded(id, () => m.page(el, api)); } catch (e) { bad(e); return; } const ok = () => { broke.delete(id); note('paged', { id, ms: performance.now() - t0 }); }; if (r && r.then) r.then(ok, bad); else ok();
+  };
+  if (c.m) draw(c.m); else { const w = setTimeout(() => { if (pageNow === mine && !el.firstChild) el.appendChild(h('p', { class: 'wc-meta plx-wait', text: 'Opening…' })); }, 250); c.p.then((m) => { clearTimeout(w); if (pageNow === mine) clear(el); draw(m); }, (e) => { clearTimeout(w); bad(e); }); }
+}
 /** go('x/focus') · go('x/focus/now') · go('daily' | 'weekly' | 'goals' | 'tasks' | 'more/habits', { day }) */
 function go(to, params) {
   const t = String(to || '').replace(/^#/, ''), x = X.parseX(t);
-  if (x) { if (location.hash !== '#' + t) { inApp++; location.hash = '#' + t; } else openPage(x.id, x.path); return; }
-  if (pageNow) { endPage(); delete H.dataset.plxPage; inApp = 0; }
-  if (plannerGo) plannerGo(t || 'daily', params);
+  if (!x) { plannerGo(t || 'daily', params); return; }
+  if (!pageNow || pageNow.id !== x.id) asked = x;
+  if (location.hash !== hashFor(x.id, x.path)) location.hash = hashFor(x.id, x.path);   // a step of its own: the phone's back gesture returns
 }
-/* the planner's own A.go: the same function wherever a part calls it from, set before or after planner.js runs */
-plannerGo = typeof A.go === 'function' && A.go.length ? A.go : null;
-Object.defineProperty(A, 'go', { configurable: true, enumerable: true, get: () => go, set: (f) => { if (f !== go) plannerGo = f; } });
-const first = X.parseX(location.hash);
-addEventListener('hashchange', (e) => {
-  const x = X.parseX(location.hash);
-  if (x) { e.stopImmediatePropagation(); openPage(x.id, x.path); } else if (pageNow) { inApp = Math.max(0, inApp - 1); const r = location.hash; closePage(); if (location.hash !== r) location.hash = r; }
-}, true);
 
 /* ------------------------------------------------------------------ Planner parts: on / off, order, backup */
 function partsPage(root, signal) {
+  const isNew = new Set(news().map((m) => m.id)); let sorting = false;
   const draw = () => {
     clear(root); const f = D.createDocumentFragment();
     if (!MODS.length) f.appendChild(ui.wcEmpty('No parts are installed yet. The planner works without them.'));
-    let group = '';
-    let panel = null;
-    for (const [slot, page, where] of X.SLOTS) {
-      const L = X.listFor(slot, MODS, prefs, { all: true }); if (!L.length) continue;
-      if (page !== group) { group = page; panel = ui.wcPanel({ title: page, cls: 'plx-set' }); f.appendChild(panel); }
-      panel.appendChild(h('p', { class: 'plx-where', text: 'Shown ' + where }));
-      panel.appendChild(h('ul', { class: 'plx-rows', 'data-slot': slot }, L.map((m, i) => row(m, slot, i, L.length))));
+    else {
+      const p = ui.wcPanel({ title: 'Parts', side: `${MODS.filter((m) => !prefs.off.includes(m.id)).length} of ${MODS.length} on`, cls: 'plx-set' });
+      p.appendChild(h('ul', { class: 'plx-rows', 'data-list': 'parts' }, MODS.slice().sort((x, y) => x.order - y.order || x.id.localeCompare(y.id)).map(row))); f.appendChild(p);
+      const many = X.SLOTS.filter(([slot]) => X.listFor(slot, MODS, prefs).length > 1);
+      if (many.length) {
+        const d = h('details', { class: 'wc-panel plx-sort', open: sorting }, h('summary', {}, h('b', { text: 'Change the order' }), ui.ico('chev-d')), many.map(([slot, page, where]) => { const L = X.listFor(slot, MODS, prefs); return [h('p', { class: 'plx-where', text: `${page}, ${where}` }), h('ol', { class: 'plx-rows', 'data-slot': slot }, L.map((m, i) => sortRow(m, slot, i, L)))]; }));
+        d.addEventListener('toggle', () => { sorting = d.open; }); f.appendChild(d);
+      }
+      if (Object.keys(prefs.order).length || prefs.off.length) f.appendChild(h('div', { class: 'plx-btns' }, ui.wcBtn('Everything on, usual order', () => { const was = prefs; savePrefs({ seen: prefs.seen }); ui.toast('Everything on, usual order', () => savePrefs(was)); }, 'ghost')));
     }
-    const pages = MODS.filter((m) => !m.slots.length);
-    if (pages.length) { const p = ui.wcPanel({ title: 'Pages', cls: 'plx-set' }); p.appendChild(h('ul', { class: 'plx-rows' }, pages.map((m) => h('li', { class: 'plx-row' }, name(m))))); f.appendChild(p); }
-    if (Object.keys(prefs.order).length || prefs.off.length) f.appendChild(h('div', { class: 'plx-btns' }, ui.wcBtn('Back to the usual order', () => { const was = prefs; savePrefs(X.normPrefs(null)); ui.toast('Everything on, usual order', () => savePrefs(was)); }, 'ghost')));
-    f.appendChild(backupPanel()); root.appendChild(f);
+    const bk = h('div'); f.appendChild(bk); backupPanel(bk); root.appendChild(f);
   };
-  const name = (m) => h(m.page ? 'a' : 'div', { class: 'plx-name', href: m.page ? '#x/' + m.id : null }, h('b', { text: m.title }), h('small', { text: broke.has(m.id) ? 'Stopped. Open the planner page and tap Try again.' : m.line || (m.page ? 'Has its own page' : '') }));
-  const refocus = (sel) => { const b = root.querySelector(sel); if (b) b.focus({ preventScroll: true }); };
-  const mv = (m, slot, i, d) => { savePrefs(X.moveTo(prefs, slot, MODS, m.id, i + d)); let b = root.querySelector(`[data-slot="${slot}"] [data-id="${m.id}"] [data-mv="${d}"]`); if (b && b.disabled) b = b.parentNode.querySelector('[data-mv]:not([disabled])'); if (b) b.focus({ preventScroll: true }); };
-  const row = (m, slot, i, n) => {
-    const on = !prefs.off.includes(m.id);
-    return h('li', { class: 'plx-row' + (on ? '' : ' off'), 'data-id': m.id }, name(m),
-      n > 1 ? h('span', { class: 'plx-mv' }, h('button', { type: 'button', 'data-mv': '-1', disabled: i === 0, 'aria-label': `Move ${m.title} up`, onclick: () => mv(m, slot, i, -1) }, ui.ico('chev-d')), h('button', { type: 'button', 'data-mv': '1', disabled: i === n - 1, 'aria-label': `Move ${m.title} down`, onclick: () => mv(m, slot, i, 1) }, ui.ico('chev-d'))) : null,
-      h('button', { type: 'button', class: 'plx-sw', role: 'switch', 'aria-checked': String(on), 'aria-label': m.title, onclick: () => { setOn(m.id, !on); refocus(`[data-slot="${slot}"] [data-id="${m.id}"] .plx-sw`); } }, h('i')));
+  const placeOf = (m) => { const L = [...new Set(X.SLOTS.filter((s) => m.slots.includes(s[0])).map((s) => s[1]))]; return L.length ? L.join(' and ') : 'Its own page'; };
+  const hour = (x) => C.fmtTime(C.toHm(Math.round((x % 24) * 60)));
+  const row = (m) => {
+    const on = !prefs.off.includes(m.id), sub = broke.has(m.id) && on ? 'It stopped. Turn it off and on to try again.' : (m.line || placeOf(m)) + (m.hours ? `. On its page from ${hour(m.hours[0])} to ${hour(m.hours[1])}` : '');
+    return h('li', { class: 'plx-row' + (on ? '' : ' off'), 'data-id': m.id },
+      h(m.page && on ? 'a' : 'div', { class: 'plx-name', href: m.page && on ? '#x/' + m.id : null }, h('span', { class: 'plx-t' }, h('b', { text: m.title }), isNew.has(m.id) ? ui.wcChip('New', 'blue') : null), h('small', { text: sub })),
+      h('button', { type: 'button', class: 'plx-sw', role: 'switch', 'aria-checked': String(on), 'aria-label': m.title, onclick: () => { if (!on && broke.has(m.id)) { broke.delete(m.id); if (code.get(m.id) && code.get(m.id).err) { code.delete(m.id); c0Retry.set(m.id, Date.now()); } } setOn(m.id, !on); const b = root.querySelector(`[data-list] [data-id="${m.id}"] .plx-sw`); if (b) b.focus({ preventScroll: true }); } }, h('i')));
   };
-  const off = bus.on('parts', draw); signal.addEventListener('abort', off, { once: true }); draw();
+  const mv = (m, slot, i, d) => { sorting = true; savePrefs(X.moveTo(prefs, slot, MODS, m.id, X.listFor(slot, MODS, prefs, { all: true }).findIndex((x) => x.id === X.listFor(slot, MODS, prefs)[i + d].id))); let b = root.querySelector(`[data-slot="${slot}"] [data-id="${m.id}"] [data-mv="${d}"]`); if (b && b.disabled) b = b.parentNode.querySelector('[data-mv]:not([disabled])'); if (b) b.focus({ preventScroll: true }); };
+  const sortRow = (m, slot, i, L) => h('li', { class: 'plx-row', 'data-id': m.id }, h('div', { class: 'plx-name' }, h('b', { text: m.title })), h('span', { class: 'plx-mv' }, h('button', { type: 'button', 'data-mv': '-1', disabled: i === 0, 'aria-label': `Move ${m.title} up`, onclick: () => mv(m, slot, i, -1) }, ui.ico('chev-d')), h('button', { type: 'button', 'data-mv': '1', disabled: i === L.length - 1, 'aria-label': `Move ${m.title} down`, onclick: () => mv(m, slot, i, 1) }, ui.ico('chev-d'))));
+  draw(); const off = bus.on('parts', draw); signal.addEventListener('abort', off, { once: true });
+  if (isNew.size) { prefs = { ...prefs, seen: MODS.map((m) => m.id) }; prefsStore.set(prefs); if (entryRec) entryRec.draw(); }
 }
 const entriesNow = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (X.backKeyOk(k)) out.push([k, localStorage.getItem(k)]); } } catch (e) { /* private mode */ } return out; };
 /** put a set of keys on the phone, all or nothing */
@@ -262,66 +269,86 @@ function writeAll(keys) {
   try { put(keys); } catch (e) { try { put(was); } catch (x) { /* what was there fitted before */ } return null; }
   ui.load(); prefs = X.normPrefs(prefsStore.get()); S.changed(null); A.render(); fill(); bus.emit('parts'); bus.emit('restored'); return was;
 }
-function restore(text) {
-  let x; try { x = JSON.parse(text); } catch (e) { return { ok: false, why: 'That file is not a backup (it could not be read).' }; }
+const nowKeys = () => Object.fromEntries(entriesNow());
+function restore(text, missing) {
+  let x = text; if (typeof text === 'string') { try { x = JSON.parse(text); } catch (e) { return { ok: false, why: 'That file is not a backup (it could not be read).' }; } }
   const r = X.readBackup(x); if (!r.ok) return r;
-  const was = writeAll(r.keys); if (!was) return { ok: false, why: 'This phone could not store it: storage is full or private mode is on. Nothing was changed.' };
-  ui.toast('Backup restored', () => { writeAll(was); ui.toast('Back to how it was'); }); return r;
+  const was = writeAll(missing ? X.onlyMissing(r.keys, nowKeys()) || {} : r.keys); if (!was) return { ok: false, why: 'This phone could not store it: storage is full or private mode is on. Nothing was changed.' };
+  ui.toast(missing ? 'The missing tasks are back' : 'Backup restored', () => { writeAll(was); ui.toast('Back to how it was'); }); return r;
 }
-function backupPanel() {
+/** the question before anything is replaced: what comes back, what would go */
+function askRestore(x, when) {
+  const r = X.readBackup(x); if (!r.ok) return r.why; const d = X.compare(r.keys, nowKeys()), n = (k) => `${k} task${k === 1 ? '' : 's'}`;
+  const names = (L, word) => (L.length ? h('details', { class: 'plx-names' }, h('summary', { text: `${n(L.length)} ${word}` }), h('ul', {}, L.slice(0, 40).map((t) => h('li', { text: t.text })), L.length > 40 ? h('li', { text: `and ${L.length - 40} more` }) : null)) : null);
+  const run2 = (m) => { ui.closeAll(); const q = restore(x, m); if (!q.ok) ui.toast(q.why); };
+  ui.sheet('Bring this back?', (box) => { box.append(...[h('p', { class: 'lead', text: `${when || (r.exported ? 'Saved ' + C.dayLong(C.dayOf(new Date(r.exported))) : 'A backup')}: ${r.tasks == null ? 'no task list' : n(r.tasks)}${r.parts ? ` and what ${r.parts} part${r.parts === 1 ? '' : 's'} saved` : ''}.` }),
+    names(d.back, 'would come back'), names(d.leave, 'on this phone would go'), d.changed ? h('p', { class: 'wc-meta', text: `${n(d.changed)} would change back to how ${d.changed === 1 ? 'it was' : 'they were'}.` }) : null, !d.back.length && !d.leave.length && !d.changed && r.tasks != null ? h('p', { class: 'wc-meta', text: 'Your tasks are the same as now.' }) : null,
+    h('div', { class: 'plx-btns' }, d.back.length ? ui.wcBtn('Only add the missing tasks', () => run2(true)) : null, ui.wcBtn('Replace everything', () => run2(false), d.back.length ? 'soft' : ''), ui.wcBtn('Leave it', () => ui.closeAll(), 'ghost')), h('p', { class: 'wc-meta plx-after', text: 'Undo works right after.' })].filter(Boolean)); });
+  return '';
+}
+function backupPanel(root) {
   const E = entriesNow(), n = E.filter(([k]) => k.startsWith(X.PRE) && k !== X.PREFS_KEY).length, kb = Math.max(1, Math.round(E.reduce((a, [, v]) => a + v.length, 0) / 1024)), b = lastBackup();
-  const p = ui.wcPanel({ title: 'Backup', icon: 'folder', cls: 'plx-back-up' }), msg = h('p', { class: 'wc-meta', 'aria-live': 'polite' });
-  p.appendChild(h('p', { class: 'plx-lead', text: `${A.tasks.length} task${A.tasks.length === 1 ? '' : 's'}, your plan and ${n} part${n === 1 ? '' : 's'} (${kb} KB) live on this phone only. ${b ? `Last backup: ${b}.` : 'You have no backup yet.'}` }));
+  const p = ui.wcPanel({ title: 'Backup', icon: 'folder', cls: 'plx-back-up' }), msg = h('p', { class: 'wc-meta plx-msg', 'aria-live': 'polite' });
+  p.appendChild(h('p', { class: 'plx-lead', text: `${A.tasks.length} task${A.tasks.length === 1 ? '' : 's'} and your plan${n ? `, plus what ${n} part${n === 1 ? '' : 's'} saved` : ''} (${kb} KB) live on this ${matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer'} only. ${b ? `Last file saved ${b}.` : 'Save a file now: if it is ever lost, that file is your planner.'}` }));
   const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'vh', tabindex: '-1', 'aria-label': 'Pick a backup file' });
-  file.addEventListener('change', async () => {
-    const f = file.files && file.files[0]; file.value = ''; if (!f) return; let t = ''; try { t = await f.text(); } catch (e) { msg.textContent = 'That file could not be opened.'; return; }
-    let r = null; try { r = X.readBackup(JSON.parse(t)); } catch (e) { r = { ok: false, why: 'That file is not a backup (it could not be read).' }; }
-    if (!r.ok) { msg.textContent = r.why + ' Nothing was changed.'; return; }
-    ui.sheet('Bring this backup back?', (box) => { box.append(h('p', { class: 'lead', text: `${r.exported ? 'Saved ' + C.dayLong(C.dayOf(new Date(r.exported))) + '. ' : ''}${r.tasks == null ? 'No task list' : r.tasks + ' task' + (r.tasks === 1 ? '' : 's')} and ${r.parts} part${r.parts === 1 ? '' : 's'}. It replaces what is on this phone now (${A.tasks.length} tasks). Undo works right after.` }),
-      h('div', { class: 'plx-btns' }, ui.wcBtn('Replace with the backup', () => { ui.closeAll(); const q = restore(t); if (!q.ok) ui.toast(q.why); }), ui.wcBtn('Keep what I have', () => ui.closeAll(), 'ghost'))); });
-  });
-  p.append(h('div', { class: 'plx-btns' }, ui.wcBtn('Save a backup', () => saveFile()), ui.wcBtn('Bring one back', () => file.click(), 'soft')), file, msg); return p;
+  file.addEventListener('change', async () => { const f = file.files && file.files[0]; file.value = ''; if (!f) return; let x; try { x = JSON.parse(await f.text()); } catch (e) { msg.textContent = 'That file is not a backup (it could not be read). Nothing was changed.'; return; } const why = askRestore(x); msg.textContent = why ? why + ' Nothing was changed.' : ''; });
+  p.append(h('div', { class: 'plx-btns' }, ui.wcBtn('Save a backup file', () => saveFile()), ui.wcBtn('Open one', () => file.click(), 'soft')), file, msg); clear(root).appendChild(p);
+  snaps().then((M) => M.list()).then((L) => {
+    if (!L.length || !p.isConnected) return; const T = ui.now().day;
+    p.appendChild(h('details', { class: 'plx-days' }, h('summary', {}, h('span', {}, h('b', { text: 'Go back to a day' }), h('small', { text: `A copy is kept each day you open the planner. ${L.length} so far, 14 at most` })), ui.ico('chev-d')),
+      h('ul', { class: 'plx-rows' }, L.map((s) => h('li', { class: 'plx-row' }, h('button', { type: 'button', class: 'plx-day', onclick: () => { const why = askRestore(s.data, `${C.dayWord(s.day, T)}, ${C.fmtTime(C.toHm(C.nowOf(new Date(s.at)).min))}`); if (why) ui.toast(why); } }, h('b', { text: C.dayWord(s.day, T) }), h('small', { text: `${s.tasks} task${s.tasks === 1 ? '' : 's'}` })))))));
+  }).catch(() => {});
 }
+const snaps = () => import('./snaps.js?v=1');
 async function saveFile() {
-  const text = JSON.stringify(X.makeBackup(entriesNow(), Date.now())), name = `olympus-planner-all-${ui.now().day}.json`;
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); D.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-  try { localStorage.setItem(BKEY, String(Date.now())); } catch (e) { /* only the date */ } bus.emit('parts'); ui.toast('Backup saved to your downloads');
+  const text = JSON.stringify(X.makeBackup(entriesNow(), Date.now())), name = `olympus-planner-all-${ui.now().day}.json`, done = () => { try { localStorage.setItem(BKEY, String(Date.now())); } catch (e) { /* only the date */ } bus.emit('parts'); ui.toast('Backup saved'); };
+  /* the iPhone: its own share sheet (Save to Files, AirDrop to the computer); elsewhere a download */
+  try { const f = new File([text], name, { type: 'application/json' }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); done(); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); D.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); done();
 }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageNow && !e.defaultPrevented && !D.querySelector('dialog[open]') && !typing(pageNow.el)) { const b = D.getElementById('wcBack'); if (b && !b.hidden) b.click(); } });
 
 /* ------------------------------------------------------------------ errors that come later (a part's own timers and taps) */
 const late = new Map();
 function blame(e, text) {
-  const s = String((e && e.stack) || text || ''); const mod = MODS.find((m) => s.includes('/plx/' + m.src.slice(2).split('?')[0])); if (!mod) return;
+  const s = String((e && e.stack) || text || ''); const mod = MODS.find((m) => new RegExp('/plx/' + m.src.slice(2).split('.js')[0] + '[-.][a-z.-]*js').test(s)); if (!mod) return;   // its own file or one it brought (focus-sound.js)
   note('error', { id: mod.id, what: 'later', e: e || text }); const L = (late.get(mod.id) || []).filter((t) => Date.now() - t < 10000); L.push(Date.now()); late.set(mod.id, L);
   if (L.length >= 3) { late.delete(mod.id); for (const r of recs.values()) if (r.mod.id === mod.id) fail(r, e || text); }
 }
 addEventListener('error', (e) => blame(e.error, e.filename)); addEventListener('unhandledrejection', (e) => blame(e.reason));
 
 /* ------------------------------------------------------------------ the clock, other tabs, the theme */
-let min = -1, day = ''; const clock = () => { const t = ui.now(); if (t.min !== min) { const m0 = min; min = t.min; if (m0 >= 0) bus.emit('minute', t); } if (t.day !== day) { const d0 = day; day = t.day; if (d0) { bus.emit('day', t); for (const r of recs.values()) if (r.el.isConnected && !r.own) update(r); } } };
-clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
+let min = -1, day = ''; const clock = () => { if (!ui) return; const t = ui.now(); if (t.min !== min) { const m0 = min; min = t.min; if (m0 >= 0) { bus.emit('minute', t); if (!DEV && MODS.some((m) => X.dueNow(m, m0) !== X.dueNow(m, min))) fill(); } } if (t.day !== day) { const d0 = day; day = t.day; if (d0) { bus.emit('day', t); for (const r of recs.values()) if (r.el.isConnected && !r.own) update(r); } } };
 D.addEventListener('visibilitychange', () => { if (!D.hidden) clock(); bus.emit(D.hidden ? 'hide' : 'show'); });
 addEventListener('storage', (e) => { if (e.key === null || (e.key && e.key.startsWith(X.PRE))) { if (e.key === null || e.key === X.PREFS_KEY) { prefs = X.normPrefs(prefsStore.get()); fill(); bus.emit('parts'); } S.changed(e.key); } });
 addEventListener('pageshow', (e) => { if (e.persisted) { prefs = X.normPrefs(prefsStore.get()); S.changed(null); fill(); } });
+/* the address the app was opened with: the planner has already shortened #x/focus/now to #x/focus when this file arrives */
+let COLD = ''; try { COLD = new URL(performance.getEntriesByType('navigation')[0].name).hash; } catch (e) { /* the page opens at its start */ }
 new MutationObserver(() => bus.emit('theme', { dark: H.dataset.theme === 'dark' })).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ------------------------------------------------------------------ start */
-if (!D.querySelector('link[data-plx-css]')) D.head.appendChild(h('link', { rel: 'stylesheet', href: new URL('./host.css?v=1', HERE).href, 'data-plx-css': '' }));
+if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./host.css?v=1', HERE).href; l.dataset.plxCss = ''; D.head.appendChild(l); }
 const LKEY = 'plx.manifest';
 async function manifest() {
   if (DEV && DEV.manifest) return DEV.manifest;
   try { const r = await fetch(new URL('./manifest.json', HERE), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { /* only for no signal */ } return j; } catch (e) { try { return JSON.parse(localStorage.getItem(LKEY)) || { modules: [] }; } catch (x) { return { modules: [] }; } }
 }
-const hasSlot = (n) => n.nodeType === 1 && (n.matches('[data-plx]') || n.querySelector('[data-plx]'));
-async function start() {
-  const man = manifest(); if (D.readyState === 'loading') await new Promise((r) => D.addEventListener('DOMContentLoaded', r, { once: true }));
-  const N = X.normManifest(await man); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true;
-  /* the planner clears and redraws its view: a new slot is filled in the same task, before anything is painted */
-  new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some(hasSlot))) fill(); else if (pageNow && H.dataset.pl === 'today') hidePlanner(); }).observe(D.getElementById('main') || D.body, { childList: true, subtree: true });
-  fill(); if (first) { if (!X.parseX(location.hash)) history.replaceState(null, '', '#x/' + first.id + (first.path ? '/' + encodeURI(first.path) : '')); openPage(first.id, first.path); }
-  bus.emit('ready');
+let isReady = null; const whenReady = new Promise((r) => { isReady = r; });
+export async function start(o) {
+  if (ui) return; ({ C, ui, A } = o); plannerGo = o.go; clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
+  const N = X.normManifest(await manifest()); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true; isReady();
+  fill(); bus.emit('ready');
   /* the other parts' code warms up when the phone has nothing to do */
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); snaps().then((M) => M.keep(ui.now().day, () => X.makeBackup(entriesNow(), Date.now()))).catch(() => {}); });
 }
-window.OlyPlx = { go, fill, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
-start();
+window.OlyPlx = { go, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
+/** after every redraw of the planner: root holds this page's places */
+export function scan(root) { fill(root, true); }
+/** the part's own page into the empty el; { title, line } for the header, false when there is no such part */
+export async function page(id, el) {
+  if (id === 'parts' || X.idOk(id)) { const first = asked || X.parseX(COLD); COLD = ''; if (!asked && first && first.id === id) asked = first; }
+  await whenReady; const mod = MODS.find((m) => m.id === id); if (id !== 'parts' && !mod) return false;
+  if (!el.isConnected) return false; pageNow = { id, el, path: '' }; drawPage(takePath(id));
+  return id === 'parts' ? { title: 'Planner parts', line: 'What is on, and your backup' } : { title: mod.title, line: mod.line };
+}
+export function leave(id, el) { if (pageNow && pageNow.el === el) endPage(); }

@@ -18,6 +18,10 @@ export const idOk = (id) => typeof id === 'string' && /^[a-z][a-z0-9-]{1,23}$/.t
 /** only a script that sits in plx/ itself: './focus.js?v=12' */
 export const srcOk = (s) => typeof s === 'string' && /^\.\/[a-z0-9][a-z0-9_-]*\.js(\?v=[A-Za-z0-9]+)?$/.test(s);
 
+/** hours: [17, 3] = the part is on its page from 5 PM until 3 AM; no hours = all day */
+const hoursOk = (h) => Array.isArray(h) && h.length === 2 && h.every((x) => Number.isFinite(x) && x >= 0 && x <= 24) && h[0] !== h[1];
+export function dueNow(mod, min) { if (!mod.hours) return true; const [a, b] = mod.hours.map((x) => x * 60); return a < b ? min >= a && min < b : min >= a || min < b; }
+
 /** manifest.json -> clean rows; a row that is wrong is left out, never guessed: { mods, bad: [why] } */
 export function normManifest(raw) {
   const mods = [], bad = [], seen = new Set();
@@ -29,16 +33,18 @@ export function normManifest(raw) {
     const slots = (Array.isArray(m.slots) ? m.slots : []).filter((s, i, a) => SLOT_IDS.includes(s) && a.indexOf(s) === i);
     if (!slots.length && !m.page) { bad.push(`${id}: no slot and no page`); continue; }
     seen.add(id);
-    mods.push({ id, title: line(m.title, 40) || id, line: line(m.line, 120), src: m.src, slots, order: Number.isFinite(m.order) ? m.order : 50, page: !!m.page });
+    mods.push({ id, title: line(m.title, 40) || id, line: line(m.line, 120), src: m.src, slots, order: Number.isFinite(m.order) ? m.order : 50, page: !!m.page, fold: typeof m.fold === 'boolean' ? m.fold : null, hours: hoursOk(m.hours) ? [m.hours[0], m.hours[1]] : null });
   }
   return { mods, bad };
 }
 
 /* ------------------------------------------------------------------ on / off and order */
 export function normPrefs(p) {
-  const o = { off: [], order: {} };
+  const o = { off: [], order: {}, open: {}, seen: null };
   if (!isObj(p)) return o;
   if (Array.isArray(p.off)) o.off = [...new Set(p.off.filter(idOk))];
+  if (isObj(p.open)) for (const k of Object.keys(p.open).slice(0, 200)) if (/^[a-z][a-z0-9-]*@[a-z-]+$/.test(k) && typeof p.open[k] === 'boolean') o.open[k] = p.open[k];   // folded or open, by his hand
+  if (Array.isArray(p.seen)) o.seen = [...new Set(p.seen.filter(idOk))];   // the parts he has seen on the list: the others carry 'New'
   if (isObj(p.order)) for (const s of SLOT_IDS) if (Array.isArray(p.order[s])) o.order[s] = [...new Set(p.order[s].filter(idOk))];
   return o;
 }
@@ -131,3 +137,14 @@ export function readBackup(x) {
   let tasks = null; try { tasks = JSON.parse(keys[PLAN_PRE + 'tasks']).length; } catch (e) { /* no task list in this file */ }
   return { ok: true, keys, n, skipped, tasks, parts: Object.keys(keys).filter((k) => k.startsWith(PRE) && k !== PREFS_KEY).length, exported: Number.isFinite(x.exported) ? x.exported : 0 };
 }
+
+/* what a restore would do, said before it is done */
+const tasksOf = (keys) => { try { const x = JSON.parse(keys[PLAN_PRE + 'tasks']); return Array.isArray(x) ? x.filter((t) => isObj(t) && t.id && t.text) : []; } catch (e) { return []; } };
+/** { back: tasks only the backup has, leave: tasks only the phone has, changed: how many differ, same } */
+export function compare(backup, now) {
+  const a = tasksOf(backup), b = tasksOf(now), B = new Map(b.map((t) => [t.id, t])), ids = new Set(a.map((t) => t.id)); let changed = 0;
+  for (const t of a) { const u = B.get(t.id); if (u && (u.text !== t.text || !!u.done !== !!t.done || (u.due || '') !== (t.due || '') || (u.note || '') !== (t.note || ''))) changed++; }
+  return { back: a.filter((t) => !B.has(t.id)), leave: b.filter((t) => !ids.has(t.id)), changed };
+}
+/** only the tasks that are missing now, added to what is there: { 'ren.planner.tasks': ... } */
+export function onlyMissing(backup, now) { const { back } = compare(backup, now); return back.length ? { [PLAN_PRE + 'tasks']: JSON.stringify([...tasksOf(now), ...back]) } : null; }
