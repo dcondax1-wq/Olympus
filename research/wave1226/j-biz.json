@@ -1,0 +1,1 @@
+{"lane":"j-biz","done":false,"summary":"JARVIS knows who to call, what to charge and what to say, and he can practice a sales call with you.","items":[{"t":"Who should I call? names the best business with the reason, the best hour, the first question and the offer","k":"new","p":"jarvis/bizpack/leads.js"}],"wire":[],"left":["the Sales room page"]}
