@@ -190,7 +190,8 @@ function jar() {
   document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => { if (seen(e)) take(e.getBoundingClientRect()); });
   const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !seen(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
   let y = 0; while (y < 150 && R.some(([a, z]) => a < base - y + 66 && z > base - y - 10)) y += 8;
-  const ok = y < 150; H.classList.add('wc-jok'); H.classList.toggle('wc-jhide', !ok); if (ok) H.style.setProperty('--wc-jy', -y + 'px');
+  const ok = y < 150; if (ok) H.style.setProperty('--wc-jy', -y + 'px'); H.classList.toggle('wc-jhide', !ok);
+  if (!H.classList.contains('wc-jok')) setTimeout(() => H.classList.add('wc-jok'), 520);   // the first time it goes to its spot unseen: it never slides up over the tab bar
 }
 function render() {
   if (A.drag) { A.drag.late = true; return; }   // never redraw under his thumb: the drop draws
