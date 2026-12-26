@@ -68,7 +68,7 @@ DATA_HUBS += [(h, h + "_build.py") for h in (        # wave 12-26: each lane's o
     "skyline", "magnets", "heartbeat", "daydna", "seasons", "river", "opening", "overnight", "worldclock", "tradesky", "graveyard", "evals",
     # official free sources (web before mood, rates before auctions: they read each other)
     "bigmoney", "auctions", "economy", "release", "tide", "stress", "web", "mood", "engine", "titans", "canyon", "oddsboard", "fedvoice", "headlines",
-    "shortside", "insiders", "cryptopulse", "dollar", "localmap",
+    "shortside", "insiders", "cryptopulse", "dollar", "localmap", "closemath",
     # second round
     "expiry", "roundnum", "newbiz", "trades", "margin", "flood", "storm", "bubble", "chips", "power", "wallet", "barrel") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", h + "_build.py"))]
 DATA_HUBS.append(("wall", "wall_build.py"))          # LAST: the Data page's one small file, read from every hub's own file (no network)
