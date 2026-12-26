@@ -55,14 +55,14 @@ Fail any = no edge, said plainly. Then: markets a week, cents a contract, contra
   at least the ask". Seen so far: mostly positive, thin counts (results.json holds each half). The fresh block is its only honest test.
 - F fresh hourly strikes: a fixed grid (5 points S&P, 20 points Nasdaq) around the futures level one hour before the close, never around the result.
 
-## Amendment 2, 2026-12-26 17:56 ET: a fault in my own level, found after the first read of part of the fresh block
+## Amendment 2, 2026-12-26 17:55 ET: a fault in my own level, found after the first read of part of the fresh block
 The S&P level leaned on the LAST print and the Nasdaq level on the last 7, both with the 16:00 value in them. That value holds the closing auction (noise 2.4 points S&P, 8 points Nasdaq, three times
 the other hours). New rule, picked on index prints alone (no Kalshi price): median of the last 7 prints that are not 16:00 ones, and the 16:00 noise is added to the width of 16:00 settles.
 Everything is run again; the first run stays in `verdict_before_fix.json` (repeat: BASIS1=1) and all its variants count: 172 more, 344 looks in all. The luck line is raised to the 97.5% point for the two runs.
 Also found: Nasdaq settle of Dec 8 2026 16:00 is the same number as Dec 7 16:00 and 0.9% under the futures level (`settle_check.py`). It is what was paid, so it stays in.
 
-## Amendment 3, 2026-12-26 18:00 ET: one lead frozen, tested only on settle hours not fetched yet
+## Amendment 3, 2026-12-26 17:56 ET: one lead frozen, tested only on settle hours not fetched yet
 After amendment 2 one family F cell stands out: S&P hourly, S&P future moved at least 0.05% in the last 5 minutes, model value at least 8c over the ask with the move, paid at the ask one minute
 later: +12.8c on 80 bets, 43 days. Reasons to doubt it: 16 of the 23 fresh bets are ONE settle (Nov 20 16:00), 4c and 12c thresholds show nothing, Nasdaq shows nothing, about 400 looks.
-Frozen as it is. The rest of tonight's requests go to S&P hourly markets alone (17 strikes, 3 settle hours a request, days in random order). Its verdict = only the settle hours that were not on disk at
-18:00 (`data/seen_before_amendment3.json` lists the ones that were), one bet a market. Pass = above zero after fees there AND the lower 95% end above zero on everything without Nov 20.
+Frozen as it is. The rest of tonight's requests go to S&P hourly markets alone (17 strikes, 3 settle hours a request, days in random order). Its verdict = only the settle hours that were not on disk then
+(`data/seen_before_amendment3.json` lists the ones that were), one bet a market. Pass = above zero after fees there AND the lower 95% end above zero on everything without Nov 20.

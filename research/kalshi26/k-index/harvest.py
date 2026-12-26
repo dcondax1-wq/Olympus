@@ -36,8 +36,12 @@ def daily_list(s):
 def ev_t(s, ct): d = dt.datetime.fromtimestamp(ct, ET); return f"{s}-{d.year % 100:02d}{MON[d.month - 1]}{d.day:02d}H{d.hour:02d}00"
 
 
+def level(sym, t):            # the basis rule of the first run, kept so that the same tickers are asked and the cache holds. It only centres the strike grid
+    p, b = M.price(sym, t), M.basis(sym, t, {"ES": "last", "NQ": "med7"}[sym]); return None if p is None or b is None else p - b
+
+
 def strikes(s, ct, n):
-    lv = M.level(M.SYM[s], ct - 3600)
+    lv = level(M.SYM[s], ct - 3600)
     if lv is None: return []
     g = GRID[s]; k0 = round(lv / g); return [(f"{ev_t(s, ct)}-{TAG[s](k * g)}", k * g) for k in range(k0 - n // 2, k0 - n // 2 + n)]
 
@@ -70,7 +74,7 @@ def main():
     D = {}
     for s, v in dl.items():
         for m in v:
-            ct = ts(m["close_time"]); lv = M.level(M.SYM[s], ct - 6 * 3600) or M.level(M.SYM[s], ct - 3600)
+            ct = ts(m["close_time"]); lv = level(M.SYM[s], ct - 6 * 3600) or level(M.SYM[s], ct - 3600)
             if lv: D.setdefault(ct, {}).setdefault(s, []).append((abs(((m.get("floor_strike") or m["cap_strike"]) + (m.get("cap_strike") or m["floor_strike"])) / 2 - lv), m))
     D = {ct: [m for s in v for _, m in sorted(v[s], key=lambda x: x[0])[:13]] for ct, v in D.items()}; key = sorted(D); bad = 0
     for i in range(0, len(key), 3):

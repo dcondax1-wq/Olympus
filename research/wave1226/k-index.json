@@ -1,15 +1,20 @@
 {
  "lane": "k-index",
  "done": false,
- "summary": "Kalshi's S&P and Nasdaq markets are priced right: 172 rules built on five years of futures moves, none makes money after fees. Leave them alone.",
+ "summary": "Kalshi's S&P and Nasdaq markets are priced right: 172 rules built on five years of futures moves, none is proven to make money after fees. No bet from this lane.",
  "items": [
   {
-   "t": "Five years of Nasdaq and S&P futures moves against Kalshi's index markets: 172 rules tried, 0 passed. A 3-cent model edge lost 2.7c a contract on hourly markets (1,241 bets, 198 days) and 1.1c on daily ranges (685 bets)",
+   "t": "One lead frozen before its test: S&P hourly markets still slow a minute after a quick futures move (our odds 8c better than the price). Before the test +8.3c on 57 bets, in 0 new settle hours no bet yet. Not proven",
+   "k": "test",
+   "p": "research/kalshi26/k-index/lead.py, lead.json"
+  },
+  {
+   "t": "Five years of Nasdaq and S&P futures moves against Kalshi's index markets: 172 rules, run twice, 0 passed. A 3-cent model edge lost 2.9c a contract on hourly markets (1,222 bets, 194 days) and 0.8c on daily ranges (586 bets)",
    "k": "test",
    "p": "research/kalshi26/k-index/verdict.json"
   },
   {
-   "t": "The one that looked good is luck: Nasdaq range at 2 PM ET, betting against the 3 to 10c buckets, lost only 2 of 158 (Kalshi's price said 11.5), +3.8c a contract. But five years of futures say such a bucket hits 7.3% of the time (1,489 cases), which loses money, and one hour earlier or later it lost 1.2c and 5.6c",
+   "t": "Looks good, most likely luck: Nasdaq range at 2 PM ET, betting against the 3 to 10c buckets, lost only 2 of 133 (Kalshi's price said 9.7), +3.6c a contract. But five years of futures say such a bucket hits 7.3% of the time (1,489 cases), which would lose money, and one hour earlier or later it lost 1.9c and 4.9c",
    "k": "test",
    "p": "research/kalshi26/k-index/tail2h.json, tail_history.json"
   },
@@ -19,7 +24,7 @@
    "p": "research/kalshi26/k-index/verdict.py"
   },
   {
-   "t": "Slow quotes after a fast futures move, paid one minute later: S&P 0.05% move, 4c edge: -3.8c on 291 bets; S&P 0.1% move, 4c edge: +1.0c on 147 bets; Nasdaq 0.05% move, 4c edge: -4.7c on 436 bets; Nasdaq 0.1% move, 4c edge: -3.1c on 249 bets. None beats the luck of all tries",
+   "t": "Slow quotes after a fast futures move, paid one minute later: S&P 0.05% move, 4c edge: -1.3c on 304 bets; S&P 0.1% move, 4c edge: +8.0c on 137 bets; Nasdaq 0.05% move, 4c edge: -4.9c on 428 bets; Nasdaq 0.1% move, 4c edge: -3.8c on 241 bets. None beats the luck of all tries",
    "k": "test",
    "p": "research/kalshi26/k-index/study.py"
   },
@@ -29,7 +34,17 @@
    "p": "research/kalshi_edge_C/data/snap_KXINX.jsonl.gz, snap_KXNASDAQ100.jsonl.gz"
   },
   {
-   "t": "New real prices nobody here had seen: 1,733 settled index markets, Nov 14 to Dec 24 2026 (daily ranges for every day, hourly markets for 18 settle times), checked against the official result with no mismatch",
+   "t": "Kalshi settled the Nasdaq markets of Dec 8 2026, 4 PM, on 26,454.18: the very number of Dec 7 and 0.9% under where the futures were. The range trading at 92c a moment before paid nothing. One odd settle in 1,632 Nasdaq values checked: a near-certain bet still carries this risk",
+   "k": "found",
+   "p": "research/kalshi26/k-index/settle_check.json"
+  },
+  {
+   "t": "Fault in my own first run, fixed and run again: the 4 PM index value holds the closing auction and is three times noisier than the other hours, so it may not be the base for the next day's level",
+   "k": "fix",
+   "p": "research/kalshi26/k-index/model.py"
+  },
+  {
+   "t": "New real prices nobody here had seen: 1,809 settled index markets, Nov 14 to Dec 24 2026 (daily ranges for every full day, hourly markets for 20 settle hours); the daily results match the official settle value every time",
    "k": "new",
    "p": "research/kalshi26/k-index/data/fresh.jsonl.gz"
   },
@@ -45,11 +60,11 @@
   }
  ],
  "wire": [
-  "docs/TESTED_AND_REJECTED.md, new first line: - 2026-12-26 KALSHI k-index S&P / Nasdaq hourly and daily markets against five years of NQ / ES moves (`research/kalshi26/k-index/`, rules first, 172 variants, fresh block Nov 14 to Dec 24): 0 pass. Model edge 3c: hourly -2.7c, daily -1.1c a contract after fees. Nasdaq 14:00 tail fade +3.8c on 158 is luck (five-year hit rate 7.3%, neighbours lose).",
+  "docs/TESTED_AND_REJECTED.md, new first line: - 2026-12-26 KALSHI k-index S&P / Nasdaq hourly and daily markets against five years of NQ / ES moves (`research/kalshi26/k-index/`, rules first, 172 variants, fresh block Nov 14 to Dec 24): 0 pass. Model edge 3c: hourly -2.9c, daily -0.8c a contract after fees. Nasdaq 14:00 tail fade +3.6c on 133 is most likely luck (five-year hit rate 7.3%, neighbours lose).",
   "docs/kalshilab/STRATEGIES.md, idea 12: add 'Tested again 2026-12-26 with five years of moves and a fresh block: rejected (`research/kalshi26/k-index`)'"
  ],
  "left": [
-  "Hourly markets: only 18 of 187 fresh settle times have prices yet (shared request limit); python research/kalshi26/k-index/harvest.py goes on where it stopped",
+  "Hourly markets: 20 of 187 new settle hours have prices (shared request limit); `python research/kalshi26/k-index/harvest.py` goes on where it stopped, then lead.py gives the verdict on the S&P lead",
   "Resting orders were not tested here (lane k-maker)",
   "The Nasdaq 2 PM rule can be watched on paper for free; it needs about 150 more bets without a hit rate near 7% to be worth another look"
  ]
