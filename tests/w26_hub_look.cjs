@@ -30,6 +30,17 @@ function audit() {
   const full = document.body.textContent; if (!/source/i.test(full)) out.push('no source line'); if (!/can(no|')t (tell|say|show|prove|know)|does not (tell|say|prove)|not a (forecast|prediction)/i.test(full)) out.push('no "what it cannot tell" line');
   return out;
 }
+// the round JARVIS button: shown, above the card, over no control; the top line and the small labels in the plain letters
+function orb(when) {
+  const out = [], host = document.getElementById('jarvis-any'), b = host && host.shadowRoot && host.shadowRoot.querySelector('.b'), card = document.querySelector('.hub-sheet .hub-card') || document.querySelector('.hub-card');
+  if (!b) out.push('no JARVIS button'); else if (host.hasAttribute('data-away')) out.push('JARVIS button hidden, card ' + when);
+  else { const q = b.getBoundingClientRect(), hit = (r) => r.width > 1 && r.height > 1 && r.left < q.right && r.right > q.left && r.top < q.bottom - .5 && r.bottom > q.top + .5;
+    if (q.top < 0 || q.right > innerWidth + 1) out.push('JARVIS button off the screen');
+    if (card && hit(card.getBoundingClientRect())) out.push('JARVIS button on the card, card ' + when);
+    document.querySelectorAll('a,button,input,select,summary').forEach((e) => { const c = getComputedStyle(e); if (e !== host && c.visibility !== 'hidden' && c.pointerEvents !== 'none' && !e.closest('.hub-card') && hit(e.getBoundingClientRect())) out.push('JARVIS button on ' + (e.id || e.className || e.tagName) + ', card ' + when); }); }
+  document.querySelectorAll('.hub-back,.hub-nav a,.hub-kick,.hub-hint').forEach((e) => { const c = getComputedStyle(e); if (/^[^,]*(mono|menlo|consolas)/i.test(c.fontFamily) || c.textTransform === 'uppercase') out.push('typewriter or capitals: ' + e.className + ' ' + e.textContent.trim().slice(0, 16)); });
+  return out;
+}
 (async () => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
@@ -52,8 +63,11 @@ function audit() {
         await p.waitForTimeout(2500); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
         const st = path.join(shots || path.join(ROOT, 'scratch'), id + '-' + name + '.jpg'); const buf = await p.screenshot({ type: 'jpeg', quality: 80 }); if (shots) fs.writeFileSync(st, buf);
         faults.push(...await p.evaluate(audit));
+        await p.waitForTimeout(1500); faults.push(...await p.evaluate(orb, 'closed'));
         const f = await p.evaluate(() => window.HUB && window.HUB.frames);
-        if (shots && name === 'phone-dark') { await p.evaluate(() => { const c = document.querySelector('.hub-sheet button[aria-expanded="false"], .hub-more, .fk-open'); if (c) c.click(); }); await p.waitForTimeout(900); await p.evaluate(() => { const s = document.querySelector('.hub-sheet'); if (s) s.scrollTop = 420; window.scrollTo(0, 700); }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(shots, id + '-open.jpg'), type: 'jpeg', quality: 80 }); }
+        const opened = await p.evaluate(() => { const c = document.querySelector('.hub-more, .hub-sheet button[aria-expanded="false"], .fk-open'); if (c) c.click(); return !!c; });
+        if (opened) { await p.waitForTimeout(2200); faults.push(...await p.evaluate(orb, 'open'));
+          if (shots) await p.screenshot({ path: path.join(shots, id + (name === 'phone-dark' ? '-open.jpg' : '-' + name + '-open.jpg')), type: 'jpeg', quality: 80 }); }
         console.log(`${id} ${name}: ${faults.length ? 'FAULT ' + [...new Set(faults)].join('; ') : 'ok'} (ready ${ready} ms, frames ${f})`);
       } catch (e) { faults.push('open: ' + e.message.slice(0, 160)); console.log(`${id} ${name}: FAULT ${faults.join('; ')}`); }
       if (faults.length) bad++; await ctx.close();

@@ -140,3 +140,8 @@ body.hub-nogl .hub-fallback { background: none; align-items: flex-start; padding
 .hub-scrub-b[hidden] { display: none; }
 body.hub .hub-right { position: relative; }
 body.hub .hub-right::after { content: ""; position: absolute; inset: -9px 0; }   /* a 44 px tap on a 26 px chip */
+
+/* one voice on every hub (12-26): the plain letters, never typewriter capitals. The Scout's own page keeps its terminal */
+body.hub:not(.hub-crawl) { --hub-mono: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body.hub:not(.hub-crawl) :is(.hub-back, .hub-nav a) { font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.hub:not(.hub-crawl) :is(.hub-hint, .hub-where, .hub-kick, .hub-scrub-k, .hub-scrub output, .hub-big, .hub-big small, .hub-one b, .hub-more) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
