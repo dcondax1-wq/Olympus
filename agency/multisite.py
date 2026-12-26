@@ -47,6 +47,7 @@ def _read(*p):
 
 LOOKS = json.loads(_read("looks.json"))["looks"]
 PAIRS = json.loads(_read("looks.json"))["pairs"]
+CAPS = json.loads(_read("looks.json"))["caps"]                              # letter widths of the poster face, so a name fills the wall exactly
 _T = json.loads(_read("trades.json"))
 KINDS, TRADES = _T["kinds"], _T["trades"]
 with open(os.path.join(TEMPLATES, "icons.json"), encoding="utf-8") as _fh:
@@ -61,7 +62,7 @@ def _tz():
 
 def bundle() -> dict:
     """Everything the engine reads, as one object. The browser gets exactly this."""
-    return {"looks": LOOKS, "pairs": PAIRS, "kinds": KINDS, "trades": TRADES, "tz": _tz(),
+    return {"looks": LOOKS, "pairs": PAIRS, "caps": CAPS, "kinds": KINDS, "trades": TRADES, "tz": _tz(),
             "icons": {k: ICONS[k] for k in ("phone", "menu", "directions", "arrow", "moon")},
             "tpl": {**{p: _read(p + ".html") for p in PAGES}, **{"hero_" + o: _read("hero", o + ".html") for o in OBJECTS}},
             "css": {"base": _read("base.css"), **{k: _read("looks", k + ".css") for k in LOOKS}}, "js": _read("site.js")}
@@ -217,8 +218,7 @@ def hours_text(raw: str) -> str:
     s = re.sub(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b\.?", t, s, flags=re.I)
     s = re.sub(r"\s*(?:-|\bto\b|\buntil\b|\bthrough\b)\s*", "-", s, flags=re.I)
     s = re.sub(r"\b(Mo|Tu|We|Th|Fr|Sa|Su)\s*:\s*", r"\1 ", s)
-    s = re.sub(r"\s*(?:&|\band\b)\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su)\b)", ",", s)
-    return re.sub(r",\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su)\b[^,;]*(?:\d|off))", "; ", s) if re.search(r"\d[^;]*,\s*(?:Mo|Tu|We|Th|Fr|Sa|Su)\b", s) else s
+    return re.sub(r"\s*(?:&|\band\b)\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su)\b)", ",", s)
 
 
 # colour: a client's own brand colour, kept readable
@@ -242,7 +242,7 @@ def _toward(h, target, minimum, against):
 
 def brand_palette(p: dict, color: str) -> dict:
     p = dict(p)
-    ink = lambda c: "#ffffff" if sitecheck.contrast("#ffffff", c) >= 4.5 else "#111111"  # noqa: E731
+    ink = lambda c: "#ffffff" if sitecheck.contrast("#ffffff", c) >= 4.5 else "#000000"  # noqa: E731
     p["accent"] = _toward(color, p["ink"], 3, [p["bg"], p["surface"]])
     p["accent_ink"] = ink(p["accent"])
     p["accent_text"] = _toward(color, p["ink"], 4.5, [p["bg"], p["surface"]])
@@ -267,6 +267,13 @@ def trade_key(raw: str) -> str:
             if len(a) > size and re.search(r"\b" + a + r"\b", t):
                 best, size = k, len(a)
     return best
+
+
+def brand_of(look: str, color: str, name: str) -> dict:
+    """The site's own colours and mark, for everything else made for this client (posts, cards, brand kit)."""
+    lk = LOOKS[look]
+    p = brand_palette(lk[lk["native"]], color) if color else lk[lk["native"]]
+    return {"accent": p["accent"], "ink": p["ink"], "paper": p["bg"], "mark": initials(name), "on_accent": p["accent_ink"], "surface": p["surface"], "muted": p["muted"], "hero": p["hero_bg"], "look": look}
 
 
 def _pairs(rows, keys):
@@ -323,7 +330,9 @@ def site_from_intake(x: dict, look: str = "", photos=None, logo: str = "") -> di
         if re.match(r"https://\S+$", u):
             social.append({"t": t, "url": u})
     https = lambda v: txt(v) if re.match(r"https://\S+$", txt(v)) else ""  # noqa: E731
-    color = txt(x.get("brand_color")).lower()
+    cols = x.get("colors") if isinstance(x.get("colors"), dict) else {}
+    color = txt(cols.get("accent") or x.get("brand_color")).lower()
+    color = color if re.match(r"#[0-9a-f]{6}$", color) else ""
     dom = re.sub(r"^https?://", "", txt(x.get("domain") or x.get("website")).lower()).strip("/")
     return {"v": 2, "kind": "multi", "sample": bool(x.get("sample")), "slug": slugify(name), "look": look, "name": name, "trade": key, "label": label,
             "phone": phone, "tel": tel, "email": txt(x.get("email")) if re.match(r"\S+@\S+\.\S+$", txt(x.get("email"))) else "",
@@ -333,7 +342,7 @@ def site_from_intake(x: dict, look: str = "", photos=None, logo: str = "") -> di
             "services": svc, "areas": areas, "reviews": revs, "faq": _pairs(x.get("faq"), ("q", "a")), "team": _pairs(x.get("team"), ("name", "role", "line")),
             "licence": txt(x.get("license") or x.get("licence")), "founded": txt(x.get("founded")), "booking": https(x.get("booking_url")),
             "review_url": https(x.get("review_url")), "social": social, "form": txt(x.get("form")) or "netlify",
-            "brand_color": color if re.match(r"#[0-9a-f]{6}$", color) else "", "package": txt(x.get("package")), "photos": photos or [], "logo": logo}
+            "brand_color": color, "brand": brand_of(look, color, name), "package": txt(x.get("package")), "photos": photos or [], "logo": logo}
 
 
 def todo(s: dict) -> dict:
@@ -360,7 +369,7 @@ def todo(s: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ facts -> pages
-RING = ((50, 7), (83, 27), (17, 27), (89, 62), (11, 62), (68, 88), (32, 88), (50, 28), (69, 66))
+RING = ((79, 21), (21, 79), (21, 21), (79, 79), (50, 8), (50, 92), (86, 50), (14, 50))
 
 
 def _obj(s, look):
@@ -420,7 +429,8 @@ def _hours_view(s) -> dict:
     lo = min(d[0][0] for d in week if d) - 60
     hi = max(d[-1][1] for d in week if d) + 60
     v["week7"] = [{"i": k, "d": H.NAMES[k], "top": num(100 * (d[0][0] - lo) / (hi - lo)) if d else "0", "len": num(100 * (d[-1][1] - d[0][0]) / (hi - lo)) if d else "0",
-                   "h": f"{_short(d[0][0])} {_short(d[-1][1])}" if d else "Closed"} for k, d in enumerate(week)]
+                   "h": f"{_short(d[0][0])} {_short(d[-1][1])}" if d else "Closed",
+                   "long": f"{_short(d[0][0])} to {_short(d[-1][1])}" if d else "Closed"} for k, d in enumerate(week)]
     return v
 
 
@@ -437,7 +447,7 @@ def _name_words(name):
         out = out[:-1] + [out[-1] + " " + buf] if out else [buf]
     if len(out) > 4:
         out = out[:3] + [" ".join(out[3:])]
-    return [{"t": w, "n": max(3, min(18, len(w)))} for w in out]
+    return [{"t": w, "n": num(max(1.6, sum(CAPS.get(c, 0.5) for c in w.upper())))} for w in out]
 
 
 def base_view(s: dict, opts: dict) -> dict:
@@ -467,14 +477,14 @@ def base_view(s: dict, opts: dict) -> dict:
          "tips_title": kd["tips"], "tips": [{"t": a, "l": b} for a, b in tr["tips"]], "has_tips": bool(tr["tips"]) and not opts.get("no_tips"),
          "where_title": "Where we work" if kind == "trade" and s["areas"] else "Find us", "has_areas": bool(s["areas"]), "areas_line": join_and(s["areas"]),
          "areas": [{"t": a, "base": a.lower() == s["town"].lower()} for a in s["areas"]],
-         "reviews": s["reviews"], "has_reviews": bool(s["reviews"]), "team": s["team"], "has_team": bool(s["team"]), "photos": s["photos"], "has_photos": bool(s["photos"]), "photos_n": min(4, len(s["photos"])),
+         "reviews": s["reviews"], "has_reviews": bool(s["reviews"]), "team": s["team"], "has_team": bool(s["team"]), "photos": s["photos"], "has_photos": bool(s["photos"]), "photos3": s["photos"][:3], "photos_n": min(4, len(s["photos"])),
          "logo": s["logo"], "year": opts["today"][:4], "made": f"{MONTHS[int(opts['today'][5:7]) - 1]} {int(opts['today'][8:10])}, {opts['today'][:4]}",
          "credit": opts.get("credit", ""), "credit_url": opts.get("credit_url", ""), "theme_script": THEME_SCRIPT}
     v.update(_hours_view(s))
     for k in ("phone", "menu", "directions", "arrow", "moon"):
         v["i_" + k] = (f'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{ICONS[k]}</svg>')
     v["object"] = _obj(s, s["look"])
-    others = [a for a in s["areas"] if a.lower() != s["town"].lower()][:9]
+    others = [a for a in s["areas"] if a.lower() != s["town"].lower()][:8]
     v["ring_towns"] = [{"t": a, "x": RING[i][0], "y": RING[i][1]} for i, a in enumerate(others)]
     v["name_words"] = _name_words(s["name"])
     d = re.sub(r"[^0-9]", "", v["phone"])
@@ -804,6 +814,7 @@ def write_site(x: dict, out: str, base_dir=".", look="", final=False, url="", cf
     td = todo(s)
     td["missing"] += notes
     rep["todo"] = td
+    rep["about"] = "Our own file check (agency/sitecheck.py). These are not Google or Lighthouse scores: never show them to a client as such."
     with open(os.path.join(out, "check.json"), "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=1)
     with open(os.path.join(out, "BEFORE_LAUNCH.txt"), "w", encoding="utf-8", newline="\n") as fh:

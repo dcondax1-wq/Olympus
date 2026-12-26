@@ -334,6 +334,7 @@ def main(argv=None):
         pass
     r = check_dir(folder, palette, pairs, mode)
     s = r["scores"]
+    print("Our own file check (not a Google score)")
     print(f"Performance {s['performance']}  Accessibility {s['accessibility']}  Best practices {s['best_practices']}  SEO {s['seo']}   "
           f"({r['bytes_total'] / 1024:.1f} KB, {'OK' if r['ok'] else 'NOT READY'})")
     for f in r["hard_fails"]:

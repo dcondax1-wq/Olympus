@@ -27,7 +27,7 @@
 {{/demo}}<header class="top"><div class="wrap">
 <a class="brand" href="{{root}}index.html">{{#logo}}<img src="{{root}}{{logo}}" alt="{{name}}" height="44">{{/logo}}{{^logo}}<span class="mark" aria-hidden="true">{{initials}}</span><span class="bn">{{name}}</span>{{/logo}}</a>
 <nav class="nav" aria-label="Main">{{#nav}}<a href="{{root}}{{href}}"{{#here}} aria-current="page"{{/here}}>{{t}}</a>{{/nav}}</nav>
-{{#tel}}<a class="btn primary small call" href="{{tel}}">{{{i_phone}}}<span class="lbl">{{phone}}</span><span class="sr">Call {{name}}</span></a>{{/tel}}
+{{#tel}}<a class="btn primary small call" href="{{tel}}">{{{i_phone}}}{{phone}}</a>{{/tel}}
 <details class="menu"><summary aria-label="Menu">{{{i_menu}}}</summary><nav aria-label="Menu">{{#nav}}<a href="{{root}}{{href}}"{{#here}} aria-current="page"{{/here}}>{{t}}</a>{{/nav}}</nav></details>
 </div></header>
 <main id="main">
@@ -36,10 +36,10 @@
 <footer class="foot"><div class="wrap cols">
 <div><p class="fname">{{name}}</p><p>{{kicker}}</p></div>
 <div>{{#tel}}<p><a href="{{tel}}">{{phone}}</a></p>{{/tel}}{{#email}}<p><a href="mailto:{{email}}">{{email}}</a></p>{{/email}}{{#address_line}}<p>{{address_line}}</p>{{/address_line}}</div>
-<div>{{#hours_summary}}<p>{{.}}</p>{{/hours_summary}}{{#licence}}<p>{{licence}}</p>{{/licence}}{{#social}}<p><a href="{{url}}" rel="noopener">{{t}}</a></p>{{/social}}</div>
+<div>{{#hours_summary}}<p>{{.}}</p>{{/hours_summary}}{{#licence}}<p>License {{licence}}</p>{{/licence}}{{#social}}<p><a href="{{url}}" rel="noopener">{{t}}</a></p>{{/social}}</div>
 </div><div class="wrap base"><span>&copy; {{year}} {{name}}</span><a href="{{root}}privacy.html">Privacy</a><a href="{{root}}terms.html">Terms</a><a href="{{root}}accessibility.html">Accessibility</a>
 <button type="button" class="mode" data-mode aria-label="Switch between light and dark">{{{i_moon}}}<span>Light / dark</span></button>{{#credit}}<span>Website by {{#credit_url}}<a href="{{credit_url}}" rel="noopener">{{credit}}</a>{{/credit_url}}{{^credit_url}}{{credit}}{{/credit_url}}</span>{{/credit}}</div></footer>
-<div class="callbar" role="navigation" aria-label="Quick contact">{{#tel}}<a class="btn primary" href="{{tel}}">{{{i_phone}}}Call</a>{{/tel}}<a class="btn ghost" href="{{root}}{{cta_href}}">{{cta}}</a></div>
+<div class="callbar" role="navigation" aria-label="Quick contact">{{#tel}}<a class="btn primary" href="{{tel}}">{{{i_phone}}}Call</a>{{/tel}}<a class="btn ghost" href="{{cta_href}}">{{cta}}</a></div>
 <script type="application/json" id="site-data">{{{site_data}}}</script>
 <script src="{{root}}site.js" defer></script>
 </body>

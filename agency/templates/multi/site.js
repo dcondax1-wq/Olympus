@@ -53,6 +53,11 @@
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.removeAttribute('open'); menu.querySelector('summary').focus(); } });
     d.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.removeAttribute('open'); });
   }
+  var bar = d.querySelector('.callbar'), acts = d.querySelector('.hero .actions');
+  if (bar && acts && 'IntersectionObserver' in window) {
+    bar.classList.add('away');
+    new IntersectionObserver(function (e) { bar.classList.toggle('away', e[e.length - 1].isIntersecting); }).observe(acts);
+  }
   var form = d.querySelector('form[name=contact]'), msg = d.getElementById('formmsg');
   if (form) {
     var need = [];

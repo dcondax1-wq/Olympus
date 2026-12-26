@@ -428,7 +428,7 @@ def multi_main(args, cfg) -> int:
         for look in (M.LOOK_IDS if args.all_looks else (args.look,)):
             r = M.write_site(x, os.path.join(args.out, look) if args.all_looks else args.out, base, look, args.final, args.url, cfg)
             c, sc = r["check"], r["check"]["scores"]
-            print(f"{r['site']['name'][:30]:30} {r['site']['look']:9} {len(r['pages'])} pages  speed {sc['performance']} access {sc['accessibility']} practice {sc['best_practices']} seo {sc['seo']}  "
+            print(f"{r['site']['name'][:30]:30} {r['site']['look']:9} {len(r['pages'])} pages  own check {min(sc.values())} of 100  "
                   + ("OK" if c["ok"] else "FIX: " + "; ".join(c["hard_fails"])[:200]))
             print(f"   folder {r['site_dir']}\n   zip    {r['zip']}")
             bad += 0 if c["ok"] else 1
