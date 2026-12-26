@@ -285,6 +285,32 @@ def combo_rows() -> dict:
     return _COMBO
 
 
+REAL_DAYS = [   # what NinjaTrader really paid where the bot's book differs or the fill never reached the cloud (12-26, research/handoff/2026-12-07/weird/REPORT.md)
+    # Dec 2: the owner moved the funded account's stop to breakeven, out at -$1; the bot booked the model's +$676.20 target (every other account hit it)
+    {"ak": "atlas25f", "t": 1796196600, "set": {"usd": -1.0, "r": -0.01, "k": "BE", "x": 27258.0}},
+    # Nov 20: the funded account's best day, never uploaded (balance $25,401.38 that day = -$112.80 + $514.18)
+    {"ak": "atlas25f", "t": 1795164300, "add": {"acct": "atlas", "ak": "atlas25f", "an": "ATLAS funded 25K", "bot": "ATLAS", "day": "2026-11-20", "e": 26380.75,
+     "hm": "03:45", "id": "live.atlas25f.2026-11-20_0345_short_ema", "k": "TARGET", "m": "EMA", "odeon": None, "q": 1, "r": 6.63, "risk": 77.5, "s": 26419.5,
+     "side": "SHORT", "src": "live", "t": 1795164300, "tg": 26122.75, "twin": None, "usd": 514.18, "x": 26122.75, "xt": 1795176603}},
+]
+
+
+def real_days(b: dict) -> dict:
+    """REAL_DAYS on the merged file: a booked row that is not what the account made is corrected, a real fill the cloud never got is added."""
+    for f in REAL_DAYS:
+        row = next((r for r in b["trades"] if r.get("src") == "live" and r.get("ak") == f["ak"] and int(r.get("t") or 0) // 60 == f["t"] // 60), None)
+        if row and f.get("set"):
+            row.update(f["set"])
+        elif row is None and f.get("add") and f["ak"] in b.get("accts", {}):
+            b["trades"].append(dict(f["add"]))
+            ac = b["accts"][f["ak"]]
+            ac["n"] += 1
+            ac["from"], ac["to"] = min(ac["from"], f["add"]["day"]), max(ac["to"], f["add"]["day"])
+    b["trades"].sort(key=lambda r: (r["t"], r["src"], r["bot"], r.get("m") or ""))
+    b["n"] = len(b["trades"])
+    return b
+
+
 def money(rows: list, accts: dict, pt: dict | None = None) -> dict:
     """The REAL money of the file: src="live" rows only (backtest and paper are never money), by the strategy that fired each fill and
     by account. The booked $ is the PC ledger's: the model's exit price, copied to every account that took the signal (the cloud gets
@@ -435,6 +461,8 @@ def main(argv=None) -> int:
                 k = f"{r['src']}_{r['bot'].lower()}"
                 b["upto"][k] = max(b["upto"].get(k, ""), r["day"])
             text = dump(b)
+    if a.pc_days is None:
+        text = dump(real_days(json.loads(text)))
     # night-1217: the PC's balance truth per eval account ("as of" the PC's post). Online runs (--fetch / --pc) read it fresh; every other
     # run keeps the file's last known one (with its own time), so a plain rebuild never drops it and --check stays byte-stable
     pt = None

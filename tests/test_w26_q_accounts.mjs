@@ -44,6 +44,7 @@ if (P.withHistory) {
   check("calendar: a day the PC's own post holds is never counted twice", P.withHistory(had, file)[0].days.get(day).usd === 1);
 } else check('calendar module loads', false, P.e);
 const PS = await import(pathToFileURL(join(W, 'nq', 'payoutscore.js')).href), of = PS.onFile(file, '2026-11-17');
+check('ATLAS best day = $514.18 (Nov 20), not the $676.20 the bot booked on Dec 2 (NinjaTrader paid -$1): first payout at $1,350, $921 to go', of.best_day === 514.18 && of.best_on === '2026-11-20' && of.need < 1350 && f.best_day === 514.18 && c.need_more === 921, [of, c.need_more]);
 check('payouts: days and best day on file match the MFFU page', of.days === f.cycle_days && Math.abs(of.best_day - f.best_day) < 0.02 && Math.abs(of.need - 2 * of.best_day) < 0.02, of);
 const JC = await import(pathToFileURL(join(W, 'journal', 'journalcore.js')).href), jt = JC.liveTrades(file, []), sum22 = rows.length && file.trades.filter((r) => r.src === 'live' && r.day === '2026-12-22').reduce((s, r) => s + r.usd, 0);
 check('journal: one card per signal with the $ of every account added up', jt.length < file.trades.filter((r) => r.src === 'live').length && Math.abs((jt.find((x) => x.day === '2026-12-22') || {}).usd - sum22) < 0.6, [jt[0], sum22]);
@@ -63,7 +64,7 @@ check('accounts: with the PC silent the pause still holds every forecast (tradin
 { const e = JSON.parse(rd('edge.json')).bots.lit, j = rd('journal', 'edge.js'); check('edge page: the last 40 sessions (../edge.json) stand beside the 2026 numbers', Number.isFinite(e.usd_month) && /getJSON\('\.\.\/edge\.json'\)/.test(j) && /over the last \$\{n4\.sessions\} sessions/.test(j), e); }
 { const H = req(join(W, 'renaissance', 'hqcore.js')), raw = { trades: JSON.parse(rd('trading', 'trades.json')), board: JSON.parse(rd('board', 'board.json')) }, api = H.context ? H : globalThis.HQC || H;
   const c = api.context(raw, Date.parse('2026-12-26T22:00:00Z') / 1000), v = (k) => { const m = api.mffuView(k, c); return m && m.payout ? m.payout.need : null; }, at = v('atlas'), r1 = v('rapid1');
-  check('MFFU center: a day count the report does not carry is never "0 of at least 4"; ATLAS shows its 50% best-day rule', !!at && !!r1 && !r1.some((x) => /^0 of/.test(x.v)) && r1.some((x) => /^at least \d+ \(4 needed\)$/.test(x.v)) && at.some((x) => /met at about \$1,352/.test(x.v)), [at, r1]); }
+  check('MFFU center: a day count the report does not carry is never "0 of at least 4"; ATLAS shows its 50% best-day rule', !!at && !!r1 && !r1.some((x) => /^0 of/.test(x.v)) && r1.some((x) => /^at least \d+ \(4 needed\)$/.test(x.v)) && at.some((x) => /^\$514 of \$429/.test(x.v)) && !at.some((x) => /676|1,352/.test(x.v)), [at, r1]); }
 { const g = rd('nq', 'accounts_gauge.js'), w = { module: { exports: {} }, HQ_CORE: req(join(W, 'renaissance', 'hqcore.js')) }; w.window = w; w.globalThis = w; (new Function('module', 'exports', 'window', 'globalThis', 'self', g))(w.module, w.module.exports, w, w, w);
   const G = w.ACCT_GAUGE || w.module.exports, H = req(join(W, 'renaissance', 'hqcore.js')), n = Date.parse('2026-12-26T22:00:00Z') / 1000;
   const c = H.context({ trades: JSON.parse(rd('trading', 'trades.json')), board: JSON.parse(rd('board', 'board.json')), review: JSON.parse(rd('nq', 'week_review.json')) }, n), L = G.lead(c.accounts, n);

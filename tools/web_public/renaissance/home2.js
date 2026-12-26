@@ -121,7 +121,7 @@ try {
   fetch('../pc_off.json').then((r) => (r.ok ? r.json() : null)).then((o) => { if (o && Array.isArray(o.days)) TOP.setCal({ off: o.days }); }).catch(() => { /* the plan stays without the PC-off days */ });
 } catch (e) { /* the first screen keeps its loading text */ }
 A.load().then((s) => { SRC = s; draw(); });
-fetch('agency_bot.json?t=' + Math.floor(Date.now() / 600000)).then((r) => (r.ok ? r.json() : null)).then((d) => { AGM = AG.buildModel(d); draw(); }).catch(() => { AGM = { ok: false }; draw(); });
-fetch('../nq/week_review.json?t=' + Math.floor(Date.now() / 600000)).then((r) => (r.ok ? r.json() : null)).then((d) => { const w = ((d && d.weeks) || []).find((x) => x && Array.isArray(x.clock) && x.clock.length); WK = w ? w.clock.filter((c) => c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.hard))) : []; draw(); }).catch(() => { /* the PC post's own deadline only */ });
+fetch('agency_bot.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : null)).then((d) => { AGM = AG.buildModel(d); draw(); }).catch(() => { AGM = { ok: false }; draw(); });
+fetch('../nq/week_review.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : null)).then((d) => { const w = ((d && d.weeks) || []).find((x) => x && Array.isArray(x.clock) && x.clock.length); WK = w ? w.clock.filter((c) => c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.hard))) : []; draw(); }).catch(() => { /* the PC post's own deadline only */ });
 try { money(); } catch (e) { /* the page keeps its loading text */ }
 if (M) draw();
