@@ -24,7 +24,7 @@ function etMs(date, time) {
   return t;
 }
 const iso = (p) => p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
-const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '');
+const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^FOMC\b/, 'Fed').replace(/^Non-Farm Payrolls$/, 'Jobs report');
 const clock = (time) => { const [h, m] = String(time || '0:0').split(':').map(Number); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const wd = (date) => { const [y, m, d] = date.split('-').map(Number); return WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };

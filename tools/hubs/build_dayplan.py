@@ -102,7 +102,7 @@ def _item(piece, f, sc):
     if f["kind"] == "range":
         q = f["q"] if edge else f["clim"]
         v = f"{q[1]:.0f} pts (${q[1] * M.MNQ_PER_PT:,.0f}/MNQ), middle half {q[0]:.0f}-{q[2]:.0f}"
-        why = (f"model beats the 60-day range by {100 * sk:.0f}% (pinball, out-of-sample)" if edge
+        why = (f"closer than the 60-day average by {100 * sk:.0f}% on days it had not seen" if edge
                else "no edge: last-60-day range shown")
         return {"k": k, "v": v, "why": why}
     if f["kind"] == "bin":
@@ -220,7 +220,7 @@ def build(asof=None, bars=None, oos_cache=None) -> dict:
     stale = (a - cutdt).total_seconds() > 36 * 3600
     head = _headline(cut, day, fc, sc)
     if stale:
-        head = f"Latest data is {day.isoformat()} (no newer bars here). " + head
+        head = f"Latest data is {day.isoformat()} (nothing newer on file). " + head
     hub = {
         "id": "dayplan", "title": "Day plan: what to expect",
         "asof": cutdt.isoformat(),

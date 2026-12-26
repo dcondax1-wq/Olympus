@@ -397,7 +397,7 @@
     if (!o.b) {
       o.used = null; o.pct = null;
       o.text = o.forToday ? (ph === 'pre' && o.what.indexOf('NY') === 0 ? 'NY range forecast ' + o.fcText + ': counting starts 09:30 ET.' : 'Range forecast ' + o.fcText + '; no high / low for today yet.')
-        : 'Range forecast is for ' + (o.fcDay || 'another day') + ', not today (' + today + '): the hub has not run yet.';
+        : 'Range forecast is for ' + (o.fcDay || 'another day') + ', not today (' + today + '): the next forecast is not built yet.';
       return o;
     }
     o.used = o.b.hi - o.b.lo; o.pct = o.used / o.fc.mid; o.room = Math.max(0, o.fc.mid - o.used);
@@ -408,7 +408,7 @@
     return o;
   }
 
-  var NEWS_NAME = { cpi: 'CPI', nfp: 'Jobs report (NFP)', ppi: 'PPI', fomc: 'Fed decision (FOMC)', fomc_pc: 'Fed press conference', claims: 'Jobless claims', ism_m: 'ISM manufacturing', ism_s: 'ISM services', umich: 'UMich sentiment' };
+  var NEWS_NAME = { cpi: 'CPI', nfp: 'Jobs report (NFP)', ppi: 'PPI', 'fomc_min': 'Fed minutes', fomc: 'Fed decision', fomc_pc: 'Fed press conference', claims: 'Jobless claims', ism_m: 'ISM manufacturing', ism_s: 'ISM services', umich: 'UMich sentiment' };
   function newsNow(v, now) {
     var r = raw(v, 'news'); if (!r) return { ok: false, text: 'News hub not in yet.' };
     var atr = num(r.atr14), sq = atr && atr > 0 ? Math.sqrt(atr) : null, kinds = isObj(r.kinds) ? r.kinds : {};
@@ -420,7 +420,7 @@
     }).filter(function (e) { return e && e.t != null; }).sort(function (a, b) { return a.t - b.t; });
     var just = evs.filter(function (e) { return e.t <= now && now - e.t < 3600; }).pop() || null;
     var next = evs.filter(function (e) { return e.t > now; })[0] || null;
-    function bandText(e) { return e.b60 ? '60-min run: half the time ' + pts(e.b60.p50) + '+ pts, 4 in 5 under ' + pts(e.b60.p80) + ' (' + usd(e.b60.p50) + ' / ' + usd(e.b60.p80) + ' per MNQ)' : 'no move band for it'; }
+    function bandText(e) { return e.b60 ? '60-min run: half the time ' + pts(e.b60.p50) + '+ pts, 4 in 5 under ' + pts(e.b60.p80) + ' (' + usd(e.b60.p50) + ' / ' + usd(e.b60.p80) + ' per MNQ)' : 'No past moves on file for it'; }
     var o = { ok: true, next: next, just: just };
     if (just) o.text = just.name + ' came out ' + durText(now - just.t) + ' ago. ' + bandText(just) + '. Direction is not forecast.';
     else if (next) { o.inS = next.t - now; o.text = 'Next: ' + next.name + ' in ' + durText(o.inS) + ' (' + next.time + ' ET' + (sessionDay(next.t) !== sessionDay(now) ? ', ' + next.date.slice(5).replace('-', '/') : '') + '). ' + bandText(next) + '.'; }

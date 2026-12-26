@@ -32,13 +32,15 @@
     s.appendChild(sv('circle', { cx: 110, cy: 110, r: r + 3, fill: '#fff' }));
     return s;
   }
+  /** 2026-12-23... -> Wed Dec 23 */
+  function dayW(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') : '?'; }
   /** the card's nodes (a DocumentFragment) */
   function build(d, full, at) {
     var f = document.createDocumentFragment();
     var b = /^(LONG|SHORT|NEUTRAL)$/.test(d.bias) ? d.bias : 'NEUTRAL', conf = Math.max(0, Math.min(100, num(d.conf, 0)));
     var old = behind(d.day, at);
     var top = el('div', 'bm-top'), h = el('h2', null, '🧭 BIAS MACHINE'); h.id = 'biasH';
-    add(f, add(top, h, el('span', 'bm-day', 'for ' + String(d.day == null ? '' : d.day))));
+    add(f, add(top, h, el('span', 'bm-day', 'for ' + dayW(d.day))));
     if (old) f.appendChild(el('p', 'bm-warn bm-old', 'OLD: this is the bias for ' + d.day + ' (' + old + ' day' + (old === 1 ? '' : 's') + ' ago), not today\'s. The nightly build has not made a new one yet.'));
     f.appendChild(gauge(b, conf));
     add(f, add(el('div', 'bm-call'), el('b', null, b), el('span', null, 'confidence ' + conf + ' of 100')));
@@ -53,13 +55,13 @@
     f.appendChild(ul);
     var w = d.draw;
     if (w && isFinite(Number(w.level))) add(f, add(el('p', 'bm-draw'), '🎯 Nearest liquidity: ', el('b', null, (w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US')),
-      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + d.data_through + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
+      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + dayW(d.data_through) + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
     var t = d.track && d.track.last20;
     if (t && num(t.n, 0) > 0) add(f, add(el('p', 'bm-track'), 'Last ' + num(t.days, 20) + ' days: ', el('b', null, num(t.hit, 0) + ' of ' + num(t.n, 0) + ' right'),
       ' (' + (num(t.days, 20) - num(t.n, 0)) + ' days it said neutral or had no data, not counted).'));
     else f.appendChild(el('p', 'bm-track', 'Record: no calls to score yet.'));
     f.appendChild(el('p', 'bm-warn', '⚠️ Not a trade signal until research proves it.' + (d.placeholder ? ' These are placeholder rules, not researched.' : '')));
-    f.appendChild(el('p', 'bm-foot', 'Data through ' + (d.data_through || '?') + ' · built ' + (d.made || '?')));
+    f.appendChild(el('p', 'bm-foot', 'Data through ' + dayW(d.data_through) + ' · built ' + dayW(d.made)));
     if (!full) { var a = el('a', 'bm-more', 'Open the Bias Machine ›'); a.href = 'bias.html'; f.appendChild(a); }
     return f;
   }

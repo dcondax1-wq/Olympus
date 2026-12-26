@@ -65,7 +65,7 @@
   const BOTS = {
     lit: { key: 'lit', name: 'Zlarior', method: 'LIT · liquidity sweeps', lane: 'lit', strategy: 'Waits for a liquidity sweep, an inducement and a 5-minute shift (CISD); stop 1 tick past the sweep, one target (the VIX band). 1 trade a day, entries 02:00-15:30 ET (STRATEGY.md).' },
     atlas: { key: 'atlas', name: 'ATLAS', method: 'EMA · MACD · S/R', lane: 'atlas', strategy: 'Three members (London EMA pullback, MACD at a sweep, New York S/R reclaim), each in its own hours; one far target.' },
-    rapid: { key: 'rapid', name: 'Rapid accounts', method: 'LIT + ATLAS lanes', lane: null, strategy: 'The Rapid EOD evaluations take the LIT and ATLAS signals (docs/ACCOUNT_RULES.md section 5), with the Rapid rules: best day at most 30% of the profit, at least 4 trading days.' },
+    rapid: { key: 'rapid', name: 'Rapid accounts', method: 'LIT + ATLAS lanes', lane: null, strategy: 'The Rapid EOD evaluations take the LIT and ATLAS signals, with the Rapid rules: best day at most 30% of the profit, at least 4 trading days.' },
   };
 
   // ------------------------------------------------------------------------------------------------ MFFU's rules (the owner's plans)
