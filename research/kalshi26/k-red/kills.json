@@ -1,10 +1,14 @@
 {
  "at": "2026-12-26",
- "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
+ "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; the near-certain bets broke on new markets (2 of 49 lost); sets that add up are dead; no other lane's lead survived; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
+ "wire": [
+  "research/kalshilab/gen.py, add(\"carry\"): the evidence line still says 98 of 98 won. New: \"Nov 18: 98 of 98 won. The next 49 bets lost 2 (-2.6% per $1): Avengers scored 40, above 45 had cost 99c.\" Level 2 -> 0, then run gen.py and copy strategies.json to the page",
+  "kalshilab page and Kalshi floor: link research/kalshi26/k-red/KILL_LIST.md as 'What we tried to break'",
+  "Every lane: kx.boot calls bets above 85c proven too easily; ask for 5 losing days first (research/kalshi26/k-red/range_check.json)"
+ ],
  "left": [
-  "The clock against every other clock at real asks since Nov 19: running.",
-  "The half public and near certain claims on markets that closed after they were written: running.",
-  "Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).",
+  "The clock against every other clock at REAL asks since Nov 19 was not run: about 130 slow requests (clock_placebo.py is ready). By win rate alone the other clocks won 48 to 51% after Nov 18, which loses at any ask over 50c.",
+  "Half public needs about 1,000 bets to tell +1% from nothing; it finds about 10 a week.",
   "Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet."
  ],
  "kills": [
@@ -57,16 +61,17 @@
    "id": "carry",
    "lane": "older study",
    "claim": "Near-certain contracts held for weeks: 98 of 98 won, +1.6% per $1",
-   "attack": "Count events, not bets, and ask how often a bet with NO edge would also show no loss",
-   "number": "98 bets are 42 events; the newer half is 18 events, 10 of its 66 bets on one film. A bet that only breaks even (1.6% losses) shows zero losses in 20% of such records by bet, 51% by event. True loss rate can still be 6.9% an event. Picked as the best of 62 rules.",
-   "verdict": "wounded"
+   "attack": "Same rule on markets that closed after the claim was written (Nov 18 - Dec 24)",
+   "number": "2 of 49 lost: -2.6% per $1 (range -12.9% to +1.8%) where 1.6% losses is break-even. Avengers: Doomsday scored 40 on Rotten Tomatoes; 'above 45' had cost 99c and 'above 50' 97c two months before. The old 98 were only 42 events, 10 bets on one film, picked as the best of 62 rules; a worthless bet shows a record that clean 20 to 51% of the time. Old and new together: about +0.2%, nothing.",
+   "verdict": "dead",
+   "p": "research/kalshi26/k-red/fresh_check.json"
   },
   {
    "id": "half",
    "lane": "older study",
    "claim": "The answer is already half public: +4.4% per $1 on 110 bets",
    "attack": "Put both halves together; count events; look for the bets",
-   "number": "The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved.",
+   "number": "The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved. All five series again on markets that closed after Nov 18: +1.0% per $1 on 56 bets, 3 lost (range -8.8% to +7.4%). YouTube views: 0 bets in 1,479 markets, all over by then.",
    "verdict": "wounded"
   },
   {
@@ -74,7 +79,7 @@
    "lane": "kalshilab",
    "claim": "Sets that must add up can be bought under what they pay",
    "attack": "Look at the whole market live instead of old hourly quotes; add the leg that does not fill",
-   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
+   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 whole sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. k-struct looks at part sets too (some legs only) and after reading the rules found one real set, worth $0.05. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
    "verdict": "dead"
   },
   {
@@ -163,8 +168,8 @@
    "lane": "k-weather",
    "claim": "On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c",
    "attack": "Look for missing buckets, old quotes, one city, one price, the count of tries",
-   "number": "305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked.",
-   "verdict": "watch",
+   "number": "305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Then the six unread weeks (Nov 11 - Dec 25) were opened once: -0.8c on 175 bets, 61c paid.",
+   "verdict": "dead",
    "p": "research/kalshi26/k-red/weather_attack.py"
   },
   {
@@ -211,9 +216,17 @@
    "id": "cr-both",
    "lane": "k-crypto",
    "claim": "Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets",
-   "attack": "Is the frozen test on Solana, XRP and Doge a new sample?",
-   "number": "No: same days (Nov 15 - Dec 25) as the bitcoin and ether bets the rule was picked on, and these coins move with bitcoin. If it passes, that says little; only days before Nov 15 or after Dec 26 are new. The neighbours 12 h (-0.2c), 3 h (+0.5c) and 1 h (-0.7c) show nothing, range already touches zero before counting 63 tries.",
-   "verdict": "wounded"
+   "attack": "Is the frozen test on other coins a new sample, and what did it say?",
+   "number": "Same days as the bets it was picked on, so even a pass would have said little. It failed: -2.9c on 88 bets (Solana -0.8c, XRP -8.7c). The neighbours 12 h (-0.2c) and 1 h (-0.7c) show nothing.",
+   "verdict": "dead"
+  },
+  {
+   "id": "cr-last",
+   "lane": "k-crypto",
+   "claim": "The last minute of a bitcoin or ether market: our average of the final seconds beats the price",
+   "attack": "Read the first real prints",
+   "number": "The price was far closer than the model at every second tested (squared error 0.0001 to 0.011 against 0.008 to 0.039). 0 or 1 wins in each of 16 settings. Only 42 markets, but the direction is clear.",
+   "verdict": "dead"
   },
   {
    "id": "idx-2pm",
@@ -229,6 +242,39 @@
    "claim": "S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets",
    "attack": "Count moments, not contracts",
    "number": "16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet.",
+   "verdict": "watch"
+  },
+  {
+   "id": "lip-1c",
+   "lane": "k-maker",
+   "claim": "$100 of resting 1c bids collects about $120 a day in Kalshi rewards",
+   "attack": "Were these seats there yesterday? Hourly best bids of the same 12 markets for a day, the same orders on later books, who sold at that price in the 3 days before, hours left in each pot",
+   "number": "The sum holds for 9 minutes ($112 to $117) but not for a day: the 12 were picked at the moment the best bid had just fallen to 1c. Over the last 24 hours our bid would have been the best or level only 33% of the time (Google share: best bid 58 to 70c the same morning), which cuts $120 to about $67. Then the fills: 11,023 contracts were sold into one of these seats in 3 days, 4,195 into another, $10 for each 1,000. All listed pots end by Jan 1, together at most $355. No payout was ever seen; the same idea was turned down on Nov 18. k-maker's own stricter set says $64; over the last day the same check makes that $24.",
+   "verdict": "wounded",
+   "p": "research/kalshi26/k-red/reward_gap.json"
+  },
+  {
+   "id": "x-venue",
+   "lane": "k-struct",
+   "claim": "Kalshi against Polymarket: about 20 pairs that lock a gain, $103 the biggest, still there 15 minutes later",
+   "attack": "Divide by the money and the time, and read who may trade there",
+   "number": "$103 on $2,332 (4.4%) until 2027, $60 on $4,739 (1.3%), Senate 2028 pairs 1 to 5% for two years: cash earns about 4% a year doing nothing. The largest is not even a sure thing (the two rule books differ). They stay open because nobody wants the money tied up. k-struct says the same, and that Polymarket is not open to US users.",
+   "verdict": "dead"
+  },
+  {
+   "id": "econ-no",
+   "lane": "k-econ",
+   "claim": "Three days before a US release, buy NO on the strike nearest 50c: +13.5% per $1 on 173 bets",
+   "attack": "Ask the same question a day later, and count the tries",
+   "number": "The evening before, the same bet makes -0.1%. t is 2.04, luck over 40 tries gives 2.76. Frozen by k-econ for new releases only: right.",
+   "verdict": "watch"
+  },
+  {
+   "id": "say-no",
+   "lane": "k-bias",
+   "claim": "'Will X say Y': buy NO in the first hour with a real book, +6c on 204 bets",
+   "attack": "Best of the table against the bar for every cell",
+   "number": "t 1.94 for the pool, 2.42 for the best cell; with 29 cells counted the bar is 2.92. k-bias carries nothing from its first half: right. The newer half is not read yet.",
    "verdict": "watch"
   },
   {

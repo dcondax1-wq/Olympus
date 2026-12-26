@@ -11,8 +11,8 @@ for m, s in (("gold", "KXGOLD15M"), ("silver", "KXSILVER15M")):
         e = dt.datetime.fromisoformat(o.replace("Z", "+00:00")).astimezone(ET)
         if A <= str(e.date()) <= Z and e.weekday() < 5 and res in ("yes", "no"): M.append((e.timestamp(), t, m, e.strftime("%H:%M"), str(e.date()), res))
 M.sort(); Q = {}
-for i in range(0, len(M), 100):
-    P = M[i:i + 100]; j = kx.get("markets/candlesticks", market_tickers=",".join(x[1] for x in P), start_ts=int(P[0][0]), end_ts=int(P[-1][0]) + 120, period_interval=1) or {}
+for i in range(0, len(M), 36):                           # 100 at a time never answered: too many 1-minute rows in one request (about 130 requests in all)
+    P = M[i:i + 36]; j = kx.get("markets/candlesticks", market_tickers=",".join(x[1] for x in P), start_ts=int(P[0][0]), end_ts=int(P[-1][0]) + 120, period_interval=1) or {}
     for x in j.get("markets", []): Q[x["market_ticker"]] = {k["end_period_ts"]: k for k in x["candlesticks"]}
 B = []; skip = collections.Counter()
 for o, t, m, h, d, res in M:

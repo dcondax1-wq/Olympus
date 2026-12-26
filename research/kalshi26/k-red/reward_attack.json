@@ -1,0 +1,342 @@
+{
+"orders": [
+{
+"market": "KXAAAGASM-26DEC31-3.26",
+"order": {
+"yes": [],
+"no": [
+[
+0.01,
+1000
+]
+]
+},
+"stake": 10.0,
+"$ a day on each book": [
+22.96,
+22.96,
+22.96,
+22.96
+],
+"pot $ a day": 45.91,
+"hours left in the pot": 101.9,
+"$ it can still pay": 97.49,
+"tape": true,
+"sold at my price or lower, 3 days before": 11023,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 0
+},
+{
+"market": "KXTRUMPACT-26DEC20-T6",
+"order": {
+"yes": [
+[
+0.01,
+1000
+]
+],
+"no": []
+},
+"stake": 10.0,
+"$ a day on each book": [
+14.12,
+10.81,
+9.83,
+12.83
+],
+"pot $ a day": 105.88,
+"hours left in the pot": 15.9,
+"$ it can still pay": 9.38,
+"tape": false,
+"sold at my price or lower, 3 days before": 0,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 2749
+},
+{
+"market": "KXOPENSHARE-26DEC28-20.7",
+"order": {
+"yes": [
+[
+0.01,
+1000
+]
+],
+"no": []
+},
+"stake": 10.0,
+"$ a day on each book": [
+14.6,
+14.6,
+14.6,
+14.6
+],
+"pot $ a day": 29.2,
+"hours left in the pot": 53.9,
+"$ it can still pay": 32.8,
+"tape": true,
+"sold at my price or lower, 3 days before": 2000,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 0
+},
+{
+"market": "KXTRUTHSOCIAL-26DEC26-B129",
+"order": {
+"yes": [
+[
+0.01,
+1000
+]
+],
+"no": []
+},
+"stake": 10.0,
+"$ a day on each book": [
+11.76,
+11.42,
+11.42,
+11.42
+],
+"pot $ a day": 98.87,
+"hours left in the pot": 15.9,
+"$ it can still pay": 7.79,
+"tape": true,
+"sold at my price or lower, 3 days before": 278,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 3204
+},
+{
+"market": "KXTRUTHSOCIAL-26DEC26-B109",
+"order": {
+"yes": [
+[
+0.09,
+111
+]
+],
+"no": []
+},
+"stake": 9.99,
+"$ a day on each book": [
+11.73,
+10.66,
+10.66,
+10.66
+],
+"pot $ a day": 98.87,
+"hours left in the pot": 15.9,
+"$ it can still pay": 7.79,
+"tape": true,
+"sold at my price or lower, 3 days before": 81,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 177
+},
+{
+"market": "KXLLM1-26DEC31-A",
+"order": {
+"yes": [
+[
+0.01,
+1000
+]
+],
+"no": []
+},
+"stake": 10.0,
+"$ a day on each book": [
+13.87,
+10.12,
+13.77,
+13.81
+],
+"pot $ a day": 28.83,
+"hours left in the pot": 111.9,
+"$ it can still pay": 64.68,
+"tape": true,
+"sold at my price or lower, 3 days before": 4195,
+"of that through it": 2687,
+"since the first book": 0,
+"ahead in the queue": 39
+},
+{
+"market": "KXGOOGSHARE-26DEC28-12.7",
+"order": {
+"yes": [
+[
+0.01,
+300
+]
+],
+"no": []
+},
+"stake": 3.0,
+"$ a day on each book": [
+2.72,
+2.72,
+2.72,
+2.72
+],
+"pot $ a day": 29.2,
+"hours left in the pot": 54.0,
+"$ it can still pay": 6.11,
+"tape": true,
+"sold at my price or lower, 3 days before": 309,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 1312
+},
+{
+"market": "KXLLM1-26DEC31-ALI",
+"order": {
+"yes": [
+[
+0.001,
+1000
+]
+],
+"no": []
+},
+"stake": 1.0,
+"$ a day on each book": [
+0.76,
+0.76,
+0.6,
+0.6
+],
+"pot $ a day": 28.83,
+"hours left in the pot": 111.9,
+"$ it can still pay": 3.54,
+"tape": true,
+"sold at my price or lower, 3 days before": 140854,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 17932
+},
+{
+"market": "KXOPENSOURCESHARE-28DEC26-T51P7",
+"order": {
+"yes": [],
+"no": [
+[
+0.01,
+898
+]
+]
+},
+"stake": 8.98,
+"$ a day on each book": [
+6.95,
+6.95,
+6.95,
+6.95
+],
+"pot $ a day": 15.48,
+"hours left in the pot": 125.9,
+"$ it can still pay": 36.47,
+"tape": true,
+"sold at my price or lower, 3 days before": 0,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 102
+},
+{
+"market": "KXOPENSOURCESHARE-27DEC26-T57P1",
+"order": {
+"yes": [],
+"no": [
+[
+0.01,
+898
+]
+]
+},
+"stake": 8.98,
+"$ a day on each book": [
+6.95,
+6.95,
+6.95,
+6.95
+],
+"pot $ a day": 15.48,
+"hours left in the pot": 101.9,
+"$ it can still pay": 29.52,
+"tape": true,
+"sold at my price or lower, 3 days before": 0,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 102
+},
+{
+"market": "KXOPENSOURCESHARE-27DEC26-T59P0",
+"order": {
+"yes": [],
+"no": [
+[
+0.01,
+898
+]
+]
+},
+"stake": 8.98,
+"$ a day on each book": [
+6.95,
+6.95,
+6.95,
+6.95
+],
+"pot $ a day": 15.48,
+"hours left in the pot": 101.9,
+"$ it can still pay": 29.52,
+"tape": false,
+"sold at my price or lower, 3 days before": 0,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 102
+},
+{
+"market": "KXOPENSOURCESHARE-27DEC26-T59P7",
+"order": {
+"yes": [],
+"no": [
+[
+0.01,
+898
+]
+]
+},
+"stake": 8.98,
+"$ a day on each book": [
+6.95,
+6.95,
+6.95,
+6.95
+],
+"pot $ a day": 15.48,
+"hours left in the pot": 101.9,
+"$ it can still pay": 29.52,
+"tape": true,
+"sold at my price or lower, 3 days before": 0,
+"of that through it": 0,
+"since the first book": 0,
+"ahead in the queue": 102
+}
+],
+"all pots end by": "2027-01-01",
+"$ a day, all orders, book by book": [
+120.31,
+111.84,
+114.34,
+117.4
+],
+"$ these orders can still collect until the pots end": 354.61,
+"minutes between books": [
+0.0,
+2.9,
+6.0,
+8.6
+]
+}
