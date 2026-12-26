@@ -29,3 +29,12 @@ body.hub { --dc-up: #7CF0C8; --dc-dn: #FF9A8F; }
 .hub-tag:has(.dc-tag) { width: 0; justify-content: center; }   /* centred on its point */
 .hub-tag:has(.dc-tag) > span { flex: 0 0 auto; padding: 0; border: 0; background: none; }
 .hub-tag span.dc-tag { padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(2, 8, 12, .66); }
+.bm-l { display: block; width: 100%; height: auto; overflow: visible; }
+.bm-l text { font: 500 14.5px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--hub-dim); }
+.bm-l .ax { stroke: var(--hub-hair); stroke-width: 1; } .bm-l .z { stroke: var(--hub-dim); }
+.bm-l path { fill: none; stroke-width: 2; stroke-linejoin: round; } .bm-l path.am { stroke: var(--hub-acc-ink); } .bm-l path.lv { stroke: var(--dc-dn); } .bm-l path.nq { stroke: var(--hub-dim); stroke-width: 1.5; }
+.bm-l text.am { fill: var(--hub-acc-ink); } .bm-l text.lv { fill: var(--dc-dn); }
+body.hub-nogl:not(.has-one) .dc-box { display: none; }   /* nothing loaded: no empty headings */
+.bm-g i.is-hot { background: var(--dc-dn); }
+#bmMk .dc-t :is(td, th) { width: 34%; } #bmMk .dc-t :is(td, th):first-child { width: 32%; }
+@media (max-width: 899px) { body.hub.sheet-open .hub-card { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub.sheet-open .hub-card { background: #FFFFFF; } }   /* reading: nothing bright shows through */

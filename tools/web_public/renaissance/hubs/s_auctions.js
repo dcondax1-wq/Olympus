@@ -29,31 +29,57 @@ function pathChart(box, P) {
   add('text', { x: W - R, y: y(Math.min(...P.none.slice(-14))) + 18, 'text-anchor': 'end' }, 'No sale'); box.append(s);
 }
 
+/** minute by minute around 1 PM: how far NQ usually moves, sale days as bars, other days as a step line */
+function minuteChart(box, M) {
+  const a = M.t.indexOf('12:55'), z = M.t.indexOf('1:11'), T = M.t.slice(a, z), S = M.sale.slice(a, z), N = M.none.slice(a, z), n = T.length;
+  const W = 360, Hh = 150, L = 4, R = 4, Tp = 30, B = 24, m = Math.max(...S, ...N) * 1.02, bw = (W - L - R) / n, y = (v) => Tp + (1 - v / m) * (Hh - Tp - B), s = DOC.createElementNS(SVGNS, 'svg');
+  const add = (t, at, txt) => { const e = DOC.createElementNS(SVGNS, t); for (const k in at) e.setAttribute(k, String(at[k])); if (txt != null) e.textContent = txt; s.append(e); };
+  let k = 0; for (let i = 0; i < n; i++) if (S[i] - N[i] > S[k] - N[k]) k = i;
+  s.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); s.setAttribute('class', 'au-c'); s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', 'NQ move by the minute from 12:55 to 1:10 PM. The minute from ' + T[k] + ' stands out: ' + S[k].toFixed(3) + '% on sale days against ' + N[k].toFixed(3) + '% on other days');
+  for (let i = 0; i < n; i++) add('rect', { class: i === k ? 'mb is-k' : 'mb', x: (L + i * bw + 1.5).toFixed(1), width: (bw - 3).toFixed(1), y: y(S[i]).toFixed(1), height: (Hh - B - y(S[i])).toFixed(1), rx: 2 });
+  add('path', { class: 'none', d: N.map((v, i) => (i ? 'L' : 'M') + (L + i * bw).toFixed(1) + ' ' + y(v).toFixed(1) + 'H' + (L + (i + 1) * bw).toFixed(1)).join('') });
+  for (const q of ['12:55', '1:00', '1:05', '1:10']) { const i = T.indexOf(q); if (i >= 0) add('text', { x: L + (i + 0.5) * bw, y: Hh - 6, 'text-anchor': i ? 'middle' : 'start' }, q); }
+  add('text', { class: 'k', x: L + (k + 0.5) * bw, y: y(S[k]) - 8, 'text-anchor': 'middle' }, T[k]); box.append(s);
+  let o = 1; M.sale.forEach((v, i) => { if (M.t[i] !== T[k]) o = Math.max(o, v / M.none[i]); });
+  return { t: T[k], x: S[k] / N[k], o };
+}
+/** the next sale from the Treasury's own list, in the reader's words; null when none is announced */
+export function nextSale(next, now = new Date()) {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }), g = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' });
+  const day = f.format(now), hm = g.format(now), at24 = (s) => { const m = /(\d+):(\d\d) ?(AM|PM)/.exec(s || ''); return m ? String(+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)).padStart(2, '0') + ':' + m[2] : '13:00'; };
+  const L = (next || []).filter((x) => at24(x.at) >= '13:00' && (x.d > day || (x.d === day && hm < '13:05'))); if (!L.length) return null;
+  const d = L[0].d, same = L.filter((x) => x.d === d), gap = Math.round((Date.parse(d + 'T12:00Z') - Date.parse(day + 'T12:00Z')) / 86400000);
+  const when = gap === 0 ? 'today' : gap === 1 ? 'tomorrow' : gap < 7 ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(d + 'T12:00Z').getUTCDay()] : H.md(d);
+  return { when, names: same.map((x) => x.t.toLowerCase() + ' ' + kind(x.t)).join(' and '), at: same[0].at.replace(':00', '') };
+}
+
 const hub = {
   id: 'auctions', still: 9, clear: 0x000000,
   bloom: { strength: 0.42, radius: 0.5, threshold: 0.92 },
   orbit: { yaw: 0.0, pitch: 0.12, dist: 24, minPitch: 0.02, maxPitch: 1.0, drift: 0.07 },
-  oneK: 'Latest',
-  one({ r }) { return r.headline; },
+  oneK: 'Next',
+  one({ r }) { const n = nextSale(r.next); if (n) return 'The ' + n.names + ', ' + n.when + ' at ' + n.at + ' ET. NQ can jump at about 1:02; by 1:05 the news is in the price.'; hub.oneK = 'Latest'; if (window.HUB) window.HUB.oneK = 'Latest'; return r.headline; },
   async data() {
-    const r = await json('../../nq/hubs/auctions.json'), S = (r.sales || []).map((a) => Object.fromEntries(r.cols.map((c, i) => [c, a[i]])));
+    const r = await json('../../nq/hubs/auctions.json').catch(() => { throw new Error('the auction results did not load. Check the signal and open this page again.'); }), S = (r.sales || []).map((a) => Object.fromEntries(r.cols.map((c, i) => [c, a[i]])));
     if (S.length < 60) throw new Error('the auction results are not on file yet');
     return { r, S };
   },
   text({ r, S }) {
-    const last = S.filter((x) => x.w).slice(-1)[0], st = r.study, f = st.first, lt = st.close;
-    put('span', 'sales to ' + H.md(r.asof) + ', ' + r.asof.slice(0, 4)); put('big', last.btc.toFixed(2)); put('bigK', 'bids for each one sold');
-    put('cap', 'One pipe is one sale. Its full height is every dollar bid, the dark foot is what was sold, so the bright part is money that went home empty. The mouth glows ice blue when demand was stronger than that maturity’s last 8 sales, coral when it was softer. Six sales a tower, the newest on the right.');
-    put('find', 'The result lands about 1:02 PM. By 1:05 NQ was up after ' + f.strong.up + '% of strong sales and after ' + f.soft.up + '% of soft ones, against ' + f.none.up + '% on days with no sale. After 1:05 nothing dependable is left.');
+    const last = S.filter((x) => x.w).slice(-1)[0], st = r.study, f = st.first, nw = (st.holds || []).find((q) => q.k === '2025-26' && q.strong.n && q.soft.n);
+    put('span', 'sales to ' + H.md(r.asof) + ', ' + r.asof.slice(0, 4)); put('big', last.btc.toFixed(2)); put('bigK', 'bids per 1 sold, ' + H.md(last.d));
+    put('cap', r.headline + ' One pipe is one sale. Its full height is every dollar bid, the dark foot is what was sold, so the bright part is money that went home empty. The mouth glows ice blue when demand was stronger than that maturity’s last 8 sales, coral when it was softer. Six sales a tower, the newest on the right.');
+    put('find', 'The result lands about 1:02 PM. By 1:05 NQ was up after ' + f.strong.up + '% of strong sales and after ' + f.soft.up + '% of soft ones, against ' + f.none.up + '% on days with no sale.' + (nw ? ' It has faded: since 2025 it is ' + nw.strong.up + '% and ' + nw.soft.up + '%.' : '') + ' After 1:05 nothing dependable is left.');
     pathChart(DOC.getElementById('auPath'), st.path);
     const row = (nm, k) => { const q = st[k]; return { c: [nm, [q.strong.up + '%', p2(q.strong.avg)], [q.soft.up + '%', p2(q.soft.avg)], [q.none.up + '%', p2(q.none.avg)], q.p < 0.001 ? '<0.001' : q.p.toFixed(2)] }; };
     DOC.getElementById('auTab').append(table(['NQ up', 'Strong', 'Soft', 'No sale', 'Luck'], [{ ...row('1:00 to 1:05', 'first'), hot: true }, row('1:05 to 1:30', 'm25'), row('1:05 to 2:00', 'm55'), row('1:05 to 4:00', 'close')]));
     const hd = st.holds || []; if (hd.length) DOC.getElementById('auTab').append(table(['1:00 to 1:05 again', 'Strong', 'Soft'], hd.map((q) => ({ c: [q.k, [q.strong.up + '%', q.strong.n + ' days'], [q.soft.up + '%', q.soft.n + ' days']] }))));
-    put('findN', st.from.slice(0, 4) + ' to ' + st.to.slice(0, 4) + ': ' + f.strong.n + ' strong days, ' + f.soft.n + ' soft days, ' + f.none.n + ' days with no 1 PM sale. Fed decision days are out. The small number is the average move. Luck = how often shuffled labels do as well. The first row was added after the chart was seen, but it holds far beyond luck and pointed the same way in both halves of the years. S&P 500 futures lean the same way on fewer days.');
+    if (st.min) { const q = minuteChart(DOC.getElementById('auMin'), st.min); put('min', 'By the minute in 2026: the one starting ' + q.t + ' is ' + Math.round((q.x - 1) * 100) + '% bigger on sale days (bars, ' + st.min.n + ' days) than on days without one (line, ' + st.min.n0 + ' days). Other minutes differ by up to ' + Math.round((q.o - 1) * 100) + '% from chance alone, so take it as the likely minute, not as proof.'); }
+    put('findN', st.from.slice(0, 4) + ' to ' + st.to.slice(0, 4) + ': ' + f.strong.n + ' strong days, ' + f.soft.n + ' soft days, ' + f.none.n + ' days with no 1 PM sale. Fed decision days are out. The small number is the average move. Luck = how often shuffled labels do as well. The first row was added after the chart was seen, but over all years it is far beyond luck. It is weakest in the newest years, so do not count on it. S&P 500 futures lean the same way on fewer days.');
     const N = r.next || [], nb = DOC.getElementById('auNext');
     if (N.length) nb.append(table(['', 'Size', 'Time ET'], N.map((x) => ({ c: [[H.md(x.d), x.t.toLowerCase() + ' ' + (kind(x.t))], H.int(x.size) + ' billion', x.at] })))); else nb.append(el('p', 'dc-p', 'None announced yet. The Treasury announces them about a week ahead.'));
     DOC.getElementById('auLast').append(table(['', 'Bids', 'Yield', 'Demand'], r.terms.map((t) => S.filter((x) => x.t === t).slice(-1)[0]).filter(Boolean).map((x) => ({ c: [[x.t, H.md(x.d)], [x.btc.toFixed(2), x.b8 ? 'usual ' + x.b8.toFixed(2) : ''], x.y.toFixed(2) + '%', [x.w ? x.w[0].toUpperCase() + x.w.slice(1) : '—', 'dealers kept ' + Math.round(x.deal) + '%', x.w === 'strong' ? 'up' : x.w === 'soft' ? 'dn' : '']] }))));
-    put('means', 'On a sale day expect a jolt between 1:00 and 1:05, up on strong demand and down on soft. It is small, about ' + f.soft.size.toFixed(2) + '% on a soft day against ' + f.none.size.toFixed(2) + '% normally, and it is over before the result can be read and acted on. The use is to know why NQ jumped at 1:02, not to chase it.');
+    put('means', 'On a sale day NQ usually moves between 1:00 and 1:05: up more often on strong demand, down more often on soft, though less reliably since 2025. It is small, about ' + f.soft.size.toFixed(2) + '% on a soft day against ' + f.none.size.toFixed(2) + '% normally, and it is over before the result can be read and acted on. The use is to know why NQ jumped at 1:02, not to chase it.');
     put('cannot', 'Traders judge a sale by the price just before it (the “tail”). No free source has that, so demand here is measured against the same maturity’s own recent sales. Dealers, funds and foreign buyers are the Treasury’s groups; it does not name anyone.');
     put('src', 'Source: ' + r.src + '. Sales closing at 1 PM ET only; no bills, inflation-linked or floating-rate notes.');
   },
@@ -67,14 +93,14 @@ const hub = {
     scene.environment = studio(ctx.renderer, { keyK: 13, rim: 0xbfe2ff, rimK: 12, fill: 0x6fa6d0, fillK: 3.2, room: 0x0a121a });
     const sun = new THREE.DirectionalLight(0xeaf4ff, 1.3); sun.position.set(-6, 9, 8); scene.add(sun);
     const by = T.map((t) => S.filter((x) => x.t === t)), top = Math.max(...S.map((x) => x.size * x.btc)), yOf = (bn) => bn / top * HS;
-    const months = [...new Set(S.map((x) => x.d.slice(0, 7)))].sort().slice(8), M = months.length, first = S[0].d;
+    const months = [...new Set(S.map((x) => x.d.slice(0, 7)))].sort().slice(8), M = months.length;
     /* the towers stand on a shallow arc that opens to you; inside a tower the pipes step in and out like a real front */
     const place = []; for (let a = 0; a < NT; a++) for (let q = 0; q < NP; q++) { const u = ((a - (NT - 1) / 2) * 1.0 + (q - (NP - 1) / 2) * 0.143) * (phone ? 0.118 : 0.135), z = 0.24 * (1 - Math.pow(Math.abs(q - (NP - 1) / 2) / 2.5, 2));
       place.push({ a, q, x: Math.sin(u) * (RAD - z), z: RAD - Math.cos(u) * (RAD - z) - 1.2, ry: -u, now: 0.001, foot: 0.001, g: 0 }); }
-    const N = place.length, r0 = phone ? 0.106 : 0.121, bin = [];
-    const speak = new THREE.CylinderGeometry(r0, r0, 1, ctx.lite ? 14 : 28, 1, true); speak.translate(0, 0.5, 0);
-    const foot = new THREE.CylinderGeometry(r0 * 1.02, r0 * 0.5, 1, ctx.lite ? 14 : 28, 1, true); foot.translate(0, 0.5, 0);
-    const rim = new THREE.TorusGeometry(r0, r0 * 0.13, 8, 28); rim.rotateX(Math.PI / 2);
+    const N = place.length, r0 = phone ? 0.106 : 0.121;
+    const speak = new THREE.CylinderGeometry(r0, r0, 1, ctx.lite ? 12 : 20, 1, true); speak.translate(0, 0.5, 0);
+    const foot = new THREE.CylinderGeometry(r0 * 1.02, r0 * 0.5, 1, ctx.lite ? 12 : 20, 1, true); foot.translate(0, 0.5, 0);
+    const rim = new THREE.TorusGeometry(r0, r0 * 0.13, 5, 20); rim.rotateX(Math.PI / 2);
     const hole = new THREE.CircleGeometry(r0, 24); hole.rotateX(-Math.PI / 2);
     const mouth = new THREE.PlaneGeometry(r0 * 1.25, 0.42);
     const steel = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.24 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a5a68, metalness: 0.9, roughness: 0.36 }), ringM = new THREE.MeshStandardMaterial({ color: 0xe6eef4, metalness: 1, roughness: 0.14 });
@@ -84,16 +110,16 @@ const hub = {
     const inst = (g, m, col) => { const k = new THREE.InstancedMesh(g, m, N); k.frustumCulled = false; k.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (col) for (let i = 0; i < N; i++) k.setColorAt(i, new THREE.Color(1, 1, 1)); return k; };
     const parts = { speak: inst(speak, steel, true), foot: inst(foot, dark, true), rim: inst(rim, ringM), hole: inst(hole, black), mouth: inst(mouth, mouthM, true) };
     const organ = new THREE.Group(), twin = new THREE.Group(); scene.add(organ, twin); twin.scale.y = -1; twin.position.y = -0.02;
-    for (const k in parts) { organ.add(parts[k]); if (k === 'hole') continue; const g = new THREE.InstancedMesh(parts[k].geometry, parts[k].material.clone(), N); g.material.side = THREE.DoubleSide; g.instanceMatrix = parts[k].instanceMatrix; g.instanceColor = parts[k].instanceColor; g.frustumCulled = false; twin.add(g); }
+    for (const k in parts) { organ.add(parts[k]); if (k === 'hole') continue; const m0 = parts[k].material, g = new THREE.InstancedMesh(parts[k].geometry, k === 'mouth' ? m0 : new THREE.MeshLambertMaterial({ color: k === 'foot' ? 0x263a4a : 0x5f8ba6, emissive: 0x1a3346, emissiveIntensity: k === 'foot' ? 0.5 : 0.9 }), N);      /* the reflection shows at a fifth of the light: plain shading is enough */ g.instanceMatrix = parts[k].instanceMatrix; g.instanceColor = parts[k].instanceColor; g.frustumCulled = false; twin.add(g); }
     parts.mouth.renderOrder = 2;
     /* polished black floor: the organ mirrored and fading, a slow sheet of light from the strongest tower */
     const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: 'varying vec3 vW; void main(){ float r = length(vW.xz - vec2(0., 1.)); gl_FragColor = vec4(vec3(.0012,.0022,.0034), mix(mix(.80, .97, smoothstep(5., 10., r)), 0., smoothstep(10., 34., r))); }' }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.01; floor.renderOrder = 3; scene.add(floor); twin.traverse((o) => { o.renderOrder = 1; });
 
-    let mi = M - 1, sel = -1; const goal = place.map(() => null), O = new THREE.Object3D(), col = new THREE.Color();
-    const setMonth = (i) => { mi = i; const m = months[i]; by.forEach((L, a) => { const up = L.filter((x) => x.d.slice(0, 7) <= m).slice(-NP); for (let q = 0; q < NP; q++) goal[a * NP + q] = up[q - (NP - up.length)] || null; }); };
-    setMonth(mi);
+    let sel = -1; const goal = place.map(() => null), O = new THREE.Object3D(), col = new THREE.Color();
+    const setMonth = (i) => { const m = months[i]; by.forEach((L, a) => { const up = L.filter((x) => x.d.slice(0, 7) <= m).slice(-NP); for (let q = 0; q < NP; q++) goal[a * NP + q] = up[q - (NP - up.length)] || null; }); };
+    setMonth(M - 1);
     const paint = (t, dt) => {
       const e = dt ? 1 - Math.exp(-dt * 7) : 1;
       for (let i = 0; i < N; i++) { const p = place[i], s = goal[i], rise = H.ease((t - 0.25 - p.a * 0.11 - p.q * 0.03) / 0.9), h = s ? yOf(s.size * s.btc) : 0.001, f = s ? yOf(s.size) : 0.001;
@@ -124,7 +150,6 @@ const hub = {
     const mName = (m) => H.MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
     ctx.scrub({ label: 'Month', walk: true, n: M, value: M - 1, fmt: (i) => mName(months[i]), on: (i) => { setMonth(i); if (ctx.redraw) ctx.redraw(); } });
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
-    void first; void bin; void mi;
     return {
       scene, camera, target: new THREE.Vector3(0, HS * 0.46, 0), tags, picks, passes: [new Grade({ exposure: 1.5, vignette: 0.34 })], frame: { w: phone ? 5.6 : 6.6, h: HS * (phone ? 0.7 : 0.66) },
       onPick: (it) => { sel = it ? it.i : -1; if (it) play(goal[it.i]); },

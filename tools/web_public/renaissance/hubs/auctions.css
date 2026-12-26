@@ -1,7 +1,7 @@
 @import url("bigmoney.css?v=1");
 /* Auctions (wave 12-26, d-cot): the 1 PM chart and the sound button */
 .au-c { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
-.au-c text { font: 500 13px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--hub-dim); }
+.au-c text { font: 500 14.5px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--hub-dim); }
 .au-c .ax { stroke: var(--hub-hair2); stroke-width: 1; }
 .au-c .one { stroke: var(--hub-ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
 .au-c path { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
@@ -14,3 +14,4 @@
 .au-snd[aria-pressed="true"] { border-color: var(--hub-acc-ink); color: var(--hub-acc-ink); }
 @media (min-width: 900px) { .au-snd { left: 500px; top: auto; bottom: 24px; } }
 @media (max-width: 899px) { body.sheet-open .au-snd { display: none; } }
+.au-c .mb { fill: var(--hub-hair2); } .au-c .mb.is-k { fill: var(--hub-acc-ink); } .au-c text.k { fill: var(--hub-ink); font-weight: 600; }

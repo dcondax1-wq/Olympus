@@ -1,7 +1,8 @@
 """Data hub "Big money" (wave 12-26, lane d-cot): who is long and who is short Nasdaq-100 futures, every week.
 
   weeks    CFTC Traders in Financial Futures, futures only, "NASDAQ-100 Consolidated" (E-mini + Micro in E-mini size): longs, shorts and open
-           interest of asset managers, hedge funds (leveraged money), dealers and small traders. Positions are Tuesday's.
+           interest of asset managers, hedge funds (leveraged money), dealers and small traders. Positions are Tuesday's, or a day
+           earlier in holiday weeks. (December 2026 has counts dated Mon 14, Wed 16 and Mon 21: kept as the CFTC published them.)
   rank     where the net position (net / open interest) stands in the 156 weeks up to and including that week, 0-100. Nothing later is used.
   after    what followed a crowded reading (rank >= 90 or <= 10), against ALL weeks of the same span (the base rate):
              nq    NQ futures, data/NQ_1d.csv
@@ -97,6 +98,37 @@ def read_px(sym: str = "NQ") -> tuple:
     return d, c, raw
 
 
+MARKETS = [("13874+", "S&P 500"), ("239742", "Small caps", "Russell 2000"), ("1170E1", "VIX", "volatility"), ("043602", "10-year note"), ("098662", "US dollar"), ("097741", "Japanese yen"), ("133741", "Bitcoin")]
+
+
+def markets_url(since: str) -> str:
+    cols = ["cftc_contract_market_code", "report_date_as_yyyy_mm_dd", "open_interest_all"] + [c for g in GROUPS[:2] for c in g[1:]]
+    q = {"$select": ",".join(cols), "$where": "cftc_contract_market_code in(%s) AND report_date_as_yyyy_mm_dd >= '%s'" % (",".join("'%s'" % m[0] for m in MARKETS), since),
+         "$order": "report_date_as_yyyy_mm_dd", "$limit": "5000"}
+    return "https://publicreporting.cftc.gov/resource/gpe5-46if.json?" + urllib.parse.urlencode(q)
+
+
+def other_markets(js: list, asof: str) -> list:
+    """where asset managers and hedge funds stand in the last 3 years in the other big markets, same rule, same report only"""
+    out = []
+    for m in MARKETS:
+        by = {}
+        for r in js:
+            if r.get("cftc_contract_market_code") == m[0]:
+                try:
+                    by[r["report_date_as_yyyy_mm_dd"][:10]] = [int(float(r["open_interest_all"]))] + [int(float(r[c])) for g in GROUPS[:2] for c in g[1:]]
+                except (KeyError, TypeError, ValueError):
+                    continue
+        v = [by[d] for d in sorted(by) if by[d][0] > 0]
+        if len(v) < WIN or max(by) != asof:
+            continue
+        q = {"name": m[1], "sub": m[2] if len(m) > 2 else ""}
+        for i, k in ((1, "am"), (3, "lev")):
+            q[k] = {"net": v[-1][i] - v[-1][i + 1], "rank": round(float(ranks(np.array([100.0 * (a[i] - a[i + 1]) / a[0] for a in v]))[-1]))}
+        out.append(q)
+    return out
+
+
 def is_late(d: str) -> bool:
     return any(a <= d <= b for a, b in LATE)
 
@@ -145,7 +177,7 @@ def same_week(rows: list, net: np.ndarray, px: tuple) -> dict:
     a, b = [], []
     for i in range(1, len(rows)):
         j0, j1 = bisect.bisect_right(d, rows[i - 1][0]) - 1, bisect.bisect_right(d, rows[i][0]) - 1
-        if j0 < 0 or j1 <= j0 or (dt.date.fromisoformat(rows[i][0]) - dt.date.fromisoformat(rows[i - 1][0])).days > 9:
+        if j0 < 0 or j1 <= j0 or not 6 <= (dt.date.fromisoformat(rows[i][0]) - dt.date.fromisoformat(rows[i - 1][0])).days <= 8:
             continue
         a.append(net[i] - net[i - 1]); b.append((c[j1] - c[j0]) / raw[j0])
     return {"r": round(float(np.corrcoef(a, b)[0, 1]), 2), "n": len(a)} if len(a) > 30 else {"r": None, "n": len(a)}
@@ -175,7 +207,7 @@ def build(rows: list, nq: tuple, es: tuple | None, now: str) -> dict:
     for r in rows[-WIN:]:
         j = bisect.bisect_right(px_d, r[0]) - 1
         price.append(round(px_c[j]) if j >= 0 and (dt.date.fromisoformat(r[0]) - dt.date.fromisoformat(px_d[j])).days <= 5 else None)
-    out = {"id": "bigmoney", "built": now, "asof": rows[-1][0], "src": "CFTC Traders in Financial Futures, Nasdaq-100 consolidated (E-mini + Micro in E-mini size), futures only",
+    out = {"id": "bigmoney", "built": now, "asof": rows[-1][0], "before": rows[-2][0], "src": "CFTC Traders in Financial Futures, Nasdaq-100 consolidated (E-mini + Micro in E-mini size), futures only",
            "nq_to": px_d[-1], "nq_from": px_d[0], "tests": tests, "rule": {"window": WIN, "hi": HI, "lo": LO, "lag_days": LAG, "late": LATE},
            "oi": rows[-1][1], "groups": g_out, "weeks": rows[-WIN:], "price": price}
     out["headline"] = headline(out)
@@ -213,6 +245,11 @@ def main(argv=None) -> int:
     except Exception as e:  # noqa: BLE001
         print("the S&P 500 report failed (the second check is left out tonight):", e); es = None
     out = build(rows, read_px("NQ"), es, now)
+    try:
+        since = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=7 * (WIN + 12))).isoformat()
+        out["markets"] = other_markets(json.loads(fetch(markets_url(since))), rows[-1][0])
+    except Exception as e:  # noqa: BLE001
+        print("the other markets failed (left out tonight):", e); out["markets"] = []
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)

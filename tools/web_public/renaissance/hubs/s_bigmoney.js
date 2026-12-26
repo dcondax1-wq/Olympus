@@ -16,6 +16,23 @@ const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c
 const table = (head, rows) => { const t = el('table', 'dc-t'), h = el('tr'); head.forEach((x) => h.append(el('th', '', x))); t.append(h);
   for (const r of rows) { const tr = el('tr', r.hot ? 'is-hot' : ''); r.c.forEach((x) => { const td = el('td'); if (x instanceof Node) td.append(x); else if (Array.isArray(x)) { td.append(DOC.createTextNode(x[0])); if (x[1]) td.append(el('small', '', x[1])); if (x[2]) td.className = x[2]; } else td.textContent = x; tr.append(td); }); t.append(tr); } return t; };
 
+/** net contracts of the two groups people watch, 3 years, and NQ under them on the same weeks */
+function lineChart(box, r) {
+  const NS = ['http', '://www.w3.org/2000/svg'].join(''), Wd = 360, H1 = 150, H2 = 60, G = 18, B = 22, L = 40, R = 4, s = DOC.createElementNS(NS, 'svg'), n = r.weeks.length, net = (w, g) => w[2 + 2 * g] - w[3 + 2 * g];
+  const add = (t, a, x) => { const e = DOC.createElementNS(NS, t); for (const k in a) e.setAttribute(k, String(a[k])); if (x != null) e.textContent = x; s.append(e); };
+  const all = r.weeks.flatMap((w) => [net(w, 0), net(w, 1)]), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.08, X = (i) => L + i / (n - 1) * (Wd - L - R), Y = (v) => (hi + pad - v) / (hi - lo + 2 * pad) * H1;
+  s.setAttribute('viewBox', '0 0 ' + Wd + ' ' + (H1 + G + H2 + B)); s.setAttribute('class', 'bm-l'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Net contracts of asset managers and hedge funds over 3 years, with NQ below');
+  const st = hi - lo > 160000 ? 100000 : 50000; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { add('line', { class: v ? 'ax' : 'ax z', x1: L, x2: Wd - R, y1: Y(v), y2: Y(v) }); add('text', { x: 0, y: Y(v) + 4 }, v ? (v > 0 ? '+' : '−') + Math.abs(v) / 1000 + 'k' : '0'); }
+  const path = (g) => r.weeks.map((w, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(net(w, g)).toFixed(1)).join('');
+  add('path', { class: 'am', d: path(0) }); add('path', { class: 'lv', d: path(1) });
+  const m = Math.round(n * 0.5), at = (g, up) => { const a = r.weeks.slice(m - 24, m + 24).map((w) => net(w, g)); return up ? Y(Math.max(...a)) - 7 : Y(Math.min(...a)) + 17; };
+  add('text', { class: 'am', x: X(m), y: Math.max(12, at(0, true)), 'text-anchor': 'middle' }, 'Asset managers'); add('text', { class: 'lv', x: X(m), y: Math.min(H1 + 8, at(1, false)), 'text-anchor': 'middle' }, 'Hedge funds');
+  const P = r.price, q = P.filter((v) => v), a = Math.min(...q), b = Math.max(...q); let on = false, d = '';
+  P.forEach((v, i) => { if (!v) { on = false; return; } d += (on ? 'L' : 'M') + X(i).toFixed(1) + ' ' + (H1 + G + (b - v) / (b - a) * H2).toFixed(1); on = true; });
+  add('path', { class: 'nq', d }); add('text', { x: 0, y: H1 + G + H2 / 2 + 4 }, 'NQ');
+  let y0 = ''; r.weeks.forEach((w, i) => { const y = w[0].slice(0, 4); if (y !== y0) { if (i < n - 8) add('text', { x: X(i), y: H1 + G + H2 + B - 4 }, y); y0 = y; } }); box.append(s);
+}
+
 const ICE = `
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
@@ -28,7 +45,7 @@ const hub = {
   oneK: 'This week',
   one({ r }) { return r.headline; },
   async data() {
-    const r = await json('../../nq/hubs/bigmoney.json');
+    const r = await json('../../nq/hubs/bigmoney.json').catch(() => { throw new Error('the weekly report did not load. Check the signal and open this page again.'); });
     if (!r.weeks || r.weeks.length < 60 || !r.groups) throw new Error('the weekly report is not on file yet');
     return { r };
   },
@@ -38,8 +55,11 @@ const hub = {
     put('big', sg(g.am.net)); put('bigK', 'contracts, asset managers net');
     put('cap', 'Ice above the water is contracts held long, ice below is contracts held short, all to one scale. Time runs away from you: three years, the cut face in front is the week on the slider. A group whose ice is mostly above the water is betting on higher prices, or hedging something that needs them.');
     const who = DOC.getElementById('bmWho');
-    who.append(table(['', 'Net', 'Week', 'In 3 years'], r.groups.map((x) => { const q = el('span', 'bm-g'), i = el('i'); i.style.left = (x.rank == null ? 50 : x.rank) + '%'; q.append(i); q.setAttribute('role', 'img'); q.setAttribute('aria-label', x.rank + ' of 100');
+    who.append(table(['', 'Net', 'Since ' + H.md(r.before), 'In 3 years'], r.groups.map((x) => { const q = el('span', 'bm-g'), i = el('i'); i.style.left = (x.rank == null ? 50 : x.rank) + '%'; q.append(i); q.setAttribute('role', 'img'); q.setAttribute('aria-label', x.rank + ' of 100');
       const w = el('div'); w.append(q, el('small', '', x.rank + ' of 100')); return { c: [[x.name, Math.round(x.long / 1000) + 'k long, ' + Math.round(x.short / 1000) + 'k short'], [sg(x.net), '', x.net >= 0 ? 'up' : 'dn'], sg(x.chg), w] }; })));
+    lineChart(DOC.getElementById('bmLine'), r);
+    const flips = r.weeks.filter((w, i) => i && Math.sign(w[4] - w[5]) !== Math.sign(r.weeks[i - 1][4] - r.weeks[i - 1][5])), lf = flips[flips.length - 1];
+    put('lineN', (lf ? 'Hedge funds last crossed from net ' + (lf[4] > lf[5] ? 'short to long' : 'long to short') + ' in the week of ' + H.md(lf[0]) + ', ' + lf[0].slice(0, 4) + ', and crossed the line ' + flips.length + ' times in these 3 years. ' : '') + 'Every third month a contract expires: counts swell just before and drop just after, for every group. That is bookkeeping, not buying or selling.');
     const A = [], add = (x, side, nm) => { const a = x.after.nq && x.after.nq[side + '_w4']; if (a && a.n) A.push({ p: a.p, c: [[x.name, nm], [String(a.n), a.ep + ' spells'], a.up + '%', pc(a.avg), a.p.toFixed(2)] }); };
     r.groups.forEach((x) => { add(x, 'hi', 'crowded long'); add(x, 'lo', 'crowded short'); });
     const b = g.am.after.nq.hi_w4, low = Math.min(...A.map((x) => x.p)), any = low < 0.05 / r.tests, near = A.find((x) => x.p === low);
@@ -49,9 +69,12 @@ const hub = {
     const S = DOC.getElementById('bmSame');
     r.groups.slice().sort((x, y) => y.same.r - x.same.r).forEach((x) => { const d = el('div', 'bm-s'), s = el('span'), i = el('i', x.same.r < 0 ? 'is-neg' : ''), w = Math.abs(x.same.r) * 50; i.style.width = w + '%'; i.style.left = (x.same.r < 0 ? 50 - w : 50) + '%'; s.append(i); d.append(el('div', '', x.name), s, el('b', '', (x.same.r < 0 ? '−' : '+') + Math.abs(x.same.r).toFixed(2))); S.append(d); });
     put('sameN', 'Right = the group bought in weeks NQ rose (it chases). Left = it sold into the rise (it fades). 0 = no link, 1 = always. ' + g.am.same.n + ' weeks. It describes the same week, so it is not a forecast.');
+    const M = r.markets || [], ga = (q) => { const w = el('div'), t = el('span', 'bm-g'), i = el('i'), hot = q.rank >= r.rule.hi || q.rank <= r.rule.lo; i.style.left = q.rank + '%'; if (hot) i.className = 'is-hot'; t.append(i); w.append(t, el('small', '', q.rank + (hot ? (q.rank >= r.rule.hi ? ', crowded long' : ', crowded short') : ''))); return w; };
+    if (M.length) { DOC.getElementById('bmMkts').hidden = false; DOC.getElementById('bmMk').append(table(['', 'Managers', 'Hedge funds'], M.map((q) => ({ c: [[q.name, q.sub], ga(q.am), ga(q.lev)] })))); const hot = M.filter((q) => [q.am, q.lev].some((z) => z.rank >= r.rule.hi || z.rank <= r.rule.lo)).map((q) => q.name);
+      put('mkN', '0 = the most short in 3 years, 100 = the most long. ' + (hot.length ? 'At an extreme now: ' + hot.join(', ') + '. ' : 'None is at an extreme now. ') + 'What followed was tested only for NQ and the S&P 500, so read this as background.'); }
     const x = r.groups.filter((q) => q.rank != null && (q.rank >= r.rule.hi || q.rank <= r.rule.lo));
     put('means', (x.length ? x.map((q) => q.name).join(' and ') + (x.length > 1 ? ' are' : ' are') + ' at a 3-year extreme now. ' : 'Nobody is at a 3-year extreme now. ') + 'Either way it is background, not a signal: on these numbers there is no reason to trade NQ up or down because of this report.');
-    put('cannot', 'The count is taken on a Tuesday and published on Friday afternoon, so it is always at least three days old. It shows futures only: a fund that is short here may own the same stocks elsewhere. It says nothing about one day or one trade.');
+    put('cannot', 'The count is usually taken on a Tuesday and published on Friday afternoon, so it is always at least three days old. It shows futures only: a fund that is short here may own the same stocks elsewhere. It says nothing about one day or one trade.');
     put('src', 'Source: ' + r.src + ', positions of ' + r.asof + '. NQ futures daily closes to ' + r.nq_to + '. Weeks the CFTC published late in 2023 and 2025 are left out.');
   },
   build(ctx, { r }) {
@@ -72,7 +95,7 @@ const hub = {
       fragmentShader: ICE + `uniform float uT; uniform float uSel; varying vec3 vW; varying vec3 vL; varying float vG;
         void main(){ if (vW.z > .001) discard;
           vec3 V = normalize(cameraPosition - vW), n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, V) < 0.) n = -n;
-          float g = n3(vL * vec3(3.2, 2.2, 1.6)), f = n3(vL * vec3(11., 7., 6.)); n = normalize(n + (vec3(g, f, n3(vL * 5.)) - .5) * .5);
+          float g = n3(vL * vec3(3.2, 2.2, 1.6)), f = n3(vL * vec3(9., 6., 5.)); n = normalize(n + (vec3(g, f, 1. - f) - .5) * .5);
           vec3 L = normalize(vec3(-.55, .62, .56)); float d = max(dot(n, L), 0.), rim = pow(1. - max(dot(n, V), 0.), 3.), sp = pow(max(dot(n, normalize(L + V)), 0.), 60.);
           float age = clamp(-vW.z / ${DEP.toFixed(1)}, 0., 1.), fog = exp(-age * 2.1);
           vec3 c;
@@ -129,18 +152,17 @@ const hub = {
       const i0 = Math.min(n - 2, Math.floor(f)), t = f - i0;
       for (let g = 0; g < 4; g++) { const a = ring(g, i0), b = ring(g, i0 + 1), p = faces[g].geometry.attributes.position; let my = 0;
         for (let k = 0; k < K; k++) { const px = a[k][0] + (b[k][0] - a[k][0]) * t, py = a[k][1] + (b[k][1] - a[k][1]) * t; p.setXYZ(k, px, py, 0); my = Math.max(my, py); }
-        p.setXYZ(K, 0, 0, 0); p.needsUpdate = true; tags[g].p.y = my + 1.0; }
+        p.setXYZ(K, 0, 0, 0); p.needsUpdate = true; tags[g].p.y = my + (innerWidth < 900 ? 1.7 : 1.1); }
       const i = Math.round(f); if (i === shown) return; shown = i;
       for (let g = 0; g < 4; g++) { const net = W[i][2 + 2 * g] - W[i][3 + 2 * g], c = net >= 0 ? UPC : DNC; tags[g].i.textContent = k1(net); tags[g].el.style.setProperty('--tag-c', c); tags[g].w = null; faces[g].userData.uC.value.set(c); }
     };
     face(cur);
     const picks = () => { const i = Math.round(to), w = W[i], q = i > 0 ? W[i - 1] : null, px = r.price && r.price[i];
       return G.flatMap((g, k) => { const L = w[2 + 2 * k], S = w[3 + 2 * k], net = L - S, it = { kick: 'Week of ' + H.md(w[0]) + ', ' + w[0].slice(0, 4), title: g.name, color: net >= 0 ? UPC : DNC, k,
-        rows: [['Long', H.int(L)], ['Short', H.int(S)], ['Net', sg(net)]].concat(q ? [['Change', sg(net - (q[2 + 2 * k] - q[3 + 2 * k]))]] : [], g.ranks[i] != null ? [['In 3 years', g.ranks[i] + ' of 100']] : [], px ? [['NQ then', H.int(px)]] : []), note: WHO[g.k] + '.' };
+        rows: [['Long', H.int(L)], ['Short', H.int(S)], ['Net', sg(net)]].concat(q ? [['Since ' + H.md(q[0]), sg(net - (q[2 + 2 * k] - q[3 + 2 * k]))]] : [], g.ranks[i] != null ? [['In 3 years', g.ranks[i] + ' of 100']] : [], px ? [['NQ then', H.int(px)]] : []), note: WHO[g.k] + '.' };
         return [0.62, 0.15, -0.35, -0.75].map((f) => ({ ...it, p: new THREE.Vector3(X(k), f > 0 ? y(L) * f : y(S) * f, 0) })); }); };
-    const sc = ctx.scrub({ label: 'Week', walk: true, n, value: n - 1, fmt: (i) => H.md(W[i][0]) + ' ' + W[i][0].slice(0, 4), on: (i) => { to = i; if (ctx.still) { cur = to; U.uCut.value = (n - 1 - cur) * dz; face(cur); } if (ctx.redraw) ctx.redraw(); } });
+    ctx.scrub({ label: 'Week', walk: true, n, value: n - 1, fmt: (i) => H.md(W[i][0]) + ' ' + W[i][0].slice(0, 4), on: (i) => { to = i; if (ctx.still) { cur = to; U.uCut.value = (n - 1 - cur) * dz; face(cur); } if (ctx.redraw) ctx.redraw(); } });
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
-    void sc;
     return {
       scene, camera, target: new THREE.Vector3(0, 0.1, -1), tags, picks, passes: [new Grade({ exposure: 1.5, vignette: 0.3, sat: 1.04 })], frame: { w: 6.7, h: HS + 0.6 },
       onPick: (it) => { sel = it ? it.k : -1; iceMat.uniforms.uSel.value = sel; faces.forEach((f, g) => { f.userData.uDim.value = sel < 0 || sel === g ? 1 : 0.3; }); },

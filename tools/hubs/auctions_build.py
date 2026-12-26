@@ -10,6 +10,7 @@
            other trading day at the same clock time (the base rate). Fed decision days are out (2 PM is theirs); a day with two sales takes the
            average score. p = shuffling the strong / soft labels among sale days 4,000 times.
            "first" is 1:00 -> 1:05 PM, the news itself: nobody holding a chart gets that move, and it was added after the path below was seen.
+  min      the same by the minute, 12:50 -> 1:20 PM, NQ 1-minute bars (2026 only): when the jolt lands.
   path     the average NQ path 12:30 -> 4:00 PM for strong, soft and no-sale days, from the 12:55 bar's close (1:00 PM).
   next     the sales already announced (TreasuryDirect).
 
@@ -196,8 +197,8 @@ def study(rows: list, nq: dict, fed: set, es: dict | None = None) -> dict:
     ds = sorted(sale_days)
     out["from"], out["to"], out["days"] = ds[0], ds[-1], len(ds)
     y1 = lambda ds: stat([sale_days[d][1]["first"] for d in ds])  # noqa: E731
-    out["holds"] = []                                   # the 1:00 -> 1:05 move again in each half of the years, and on S&P 500 futures
-    for lab, a, z in (("2021-23", "2021", "2024"), ("2024-26", "2024", "2030")):
+    out["holds"] = []                                   # the 1:00 -> 1:05 move again every two years, and on S&P 500 futures
+    for lab, a, z in (("2021-22", "2021", "2023"), ("2023-24", "2023", "2025"), ("2025-26", "2025", "2027")):
         hi = [d for d, v in sale_days.items() if v[0] >= STRONG and a <= d < z]; lo = [d for d, v in sale_days.items() if v[0] <= SOFT and a <= d < z]
         out["holds"].append({"k": lab, "strong": y1(hi), "soft": y1(lo)})
     if es:
@@ -214,6 +215,34 @@ def headline(rows: list) -> str:
     r = [x for x in rows if x["w"]][-1]
     w = {"strong": "stronger than usual", "soft": "softer than usual", "usual": "about usual"}[r["w"]]
     return "The last sale, the %s %s on %s, drew bids for %.2f times what was sold: %s for that maturity." % (r["t"].lower(), "bond" if r["t"] in ("20-Year", "30-Year") else "note", dt.date.fromisoformat(r["d"]).strftime("%b %-d"), r["btc"], w)
+
+
+def minutes(rows: list, fed: set) -> dict | None:
+    """when the jolt lands: NQ 1-minute bars (data/NQ_1m.csv, 2026 only). The average size of each minute from 12:50 to 1:20 PM, on sale
+    days and on days without one."""
+    by, days, off = {}, {}, roll_gap("NQ")
+    for r in rows:
+        if r["s"] is not None:
+            by.setdefault(r["d"], []).append(r["s"])
+    any_sale = {r["d"] for r in rows}
+    with open(os.path.join(ROOT, "data", "NQ_1m.csv"), encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            p = line.split(",", 5)
+            t = int(p[0])
+            if not 16 <= (t // 3600) % 24 <= 18:
+                continue
+            e = dt.datetime.fromtimestamp(t, ET); k = e.hour * 60 + e.minute
+            if 769 <= k <= 800 and e.weekday() < 5:
+                days.setdefault(e.date().isoformat(), {})[k] = float(p[4]) - off(t)
+    keys = list(range(770, 800))                        # the bars that start 12:50 ... 1:19
+    full = {d: b for d, b in days.items() if d not in fed and all(k in b for k in [769] + keys)}
+    step = {d: [100 * (b[k] / b[k - 1] - 1) for k in keys] for d, b in full.items()}
+    sale = [d for d in step if d in by]; none = [d for d in step if d not in any_sale]
+    if len(sale) < 20 or len(none) < 20:
+        return None
+    avg = lambda ds: [round(float(x), 4) for x in np.mean([np.abs(step[d]) for d in ds], axis=0)]  # noqa: E731
+    return {"t": ["%d:%02d" % ((k // 60 - 1) % 12 + 1, k % 60) for k in keys], "sale": avg(sale), "none": avg(none), "n": len(sale), "n0": len(none), "from": min(full), "to": max(full)}
 
 
 def fed_days() -> set:
@@ -253,6 +282,7 @@ def main(argv=None) -> int:
         print("not enough sales (%d)" % len(rows)); return 1
     score(rows)
     st = study(rows, read_nq(), fed_days(), read_nq("ES"))
+    st["min"] = minutes(rows, fed_days())
     cols = ["d", "t", "size", "btc", "y", "gap", "ind", "dir", "deal", "s", "b8", "w", "nq", "fed"]
     out = {"id": "auctions", "built": now.strftime("%Y-%m-%dT%H:%M:%SZ") if not a.offline else old.get("built"), "asof": rows[-1]["d"], "terms": TERMS,
            "src": "US Treasury: fiscaldata.treasury.gov + treasurydirect.gov; NQ futures 5-minute bars", "rule": {"back": BACK, "strong": STRONG, "soft": SOFT},
