@@ -45,6 +45,6 @@ export default hub('olympus-overview', 'Olympus overview', 'olympus', 'overview'
     el.append(sec('Running now', null, h('p.ox-p', `${pl(A.forward.length, 'strategy', 'strategies')} on paper with frozen rules. ${pl(t, 'paper trade')} so far; each needs 40 before a decision.`), src('recorded', 'research/foundry forward tests', A.at)));
   }
 }, async (el) => {
-  const { p } = await parts(), ok = p.filter((x) => x.st === 'ok').length, w = p.find((x) => x.st === 'bad' || x.st === 'warn');
+  const { p } = await parts(), ok = p.filter((x) => x.st !== 'warn' && x.st !== 'bad').length, w = p.find((x) => x.st === 'bad' || x.st === 'warn');
   peek(el, 'olympus', `${ok} of ${p.length} fine`, w ? `${w.n}: ${w.say.toLowerCase()}` : 'Nothing needs a look', h('div.ox-lamps', p.map((x) => light(x.st, x.n))));
 }, true);
