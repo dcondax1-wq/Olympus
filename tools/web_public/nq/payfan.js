@@ -77,9 +77,9 @@ export function cardNode(name, a, dates) {
        ['Full ask ' + usd(a.lines && a.lines.first_max), 'typical day ' + nice(a.first_median_session_date)],
        ['Middle half of paths', a.first_p25_session_date ? nice(a.first_p25_session_date) + ' to ' + nice(a.first_p75_session_date) : '-'],
        ['Chance of a payout in 60 sessions', (a.p_first_by_end ?? '-') + '%']];
-  rows.push(['Chance the account blows up', (blow === null ? '-' : blow) + '%']);
+  if (blow !== null) rows.push(['Chance the account blows up', blow + '%']);   // null: this small model never lost it, which is not the same as 0%
   return N('article', { class: 'pf-card', 'data-stage': a.stage == null ? '' : a.stage },
-    N('div', { class: 'pf-row' }, N('h3', { class: 'pf-name' }, name), N('span', { class: `pf-badge ${blow > 10 ? 'bad' : blow > 3 ? 'warn' : 'ok'}` }, `blow-up ${blow === null ? '-' : blow}%`)),
+    N('div', { class: 'pf-row' }, N('h3', { class: 'pf-name' }, name), blow === null ? null : N('span', { class: `pf-badge ${blow > 10 ? 'bad' : blow > 3 ? 'warn' : 'ok'}` }, `blow-up ${blow}%`)),
     N('p', { class: 'pf-head' }, head), N('p', { class: 'pf-sub' }, `From ${usd(a.start_profit)}${/PC post (\d{4}-\d\d-\d\d)/.test(a.note || '') ? ' on ' + nice(RegExp.$1) : ' today'}. ${String(a.note || '').replace(/ \(PC post [\d-]+\)/, '')}`), chartNode({ ...a, name }, dates),
     N('p', { class: 'pf-key' }, N('i', { class: 'k1' }), 'middle 8 of 10 paths ', N('i', { class: 'k2' }), 'the typical path'),
     N('dl', { class: 'pf-dl' }, rows.map((r) => [N('dt', null, r[0]), N('dd', null, r[1])])));

@@ -478,7 +478,7 @@
   const FUNDED_ON = { atlas: '2026-11-17' };
   function onFile(trs, slug) {
     const by = {}; for (const t of arr(trs)) if (t.slug === slug && !t.open && isDay(t.day) && t.usd != null && !(FUNDED_ON[slug] && t.day <= FUNDED_ON[slug])) by[t.day] = r2((by[t.day] || 0) + t.usd);
-    const d = Object.keys(by); return d.length ? { days: d.length, best: Math.max(0, ...d.map((k) => by[k])) } : null;
+    const d = Object.keys(by); return d.length ? { days: d.length } : null;
   }
   function payout(a, now, trs) {
     const F = a.statsKnown ? null : onFile(trs, a.slug);
@@ -496,7 +496,7 @@
     if (f && f.days != null && R.cycle_days) need.push({ ok: f.days >= R.cycle_days, k: 'Traded days this cycle', v: f.days + ' of at least ' + R.cycle_days });
     if (R.cons_funded && f && f.best != null && cyc > 0) { const q = f.best / cyc; need.push({ ok: q <= R.cons_funded, k: 'Best day <= 50% of the cycle', v: usd(f.best) + ' of ' + usd(cyc) + ' = ' + pct(q) + (q > R.cons_funded ? ': ' + usd(r2(f.best / R.cons_funded - cyc)) + ' more on other days' : '') }); }
     if (!f && F && R.cycle_days) need.push({ ok: F.days >= R.cycle_days ? true : null, k: 'Traded days this cycle', v: 'at least ' + F.days + ' (' + R.cycle_days + ' needed)' });
-    if (!f && F && R.cons_funded && F.best > 0 && p > 0) { const q = F.best / p; need.push({ ok: q <= R.cons_funded, k: 'Best day <= 50% of the cycle', v: usd(F.best) + ' of ' + usd(p) + ' = ' + pct(q) + (q > R.cons_funded ? ': met at about ' + usd(F.best / R.cons_funded) : '') }); }
+    if (!f && R.cons_funded && p > 0) need.push({ ok: null, k: 'Best day <= 50% of the cycle', v: 'check it on your MFFU dashboard' });   // the trades on file are the bot's own book: they miss fills
     if (f && f.from) need.push({ ok: f.from <= etDate(now), k: '48 h after the first funded trade', v: 'from ' + dayText(f.from, true) });
     const ok = need.length && need.every((x) => x.ok);
     return { kind: 'funded', need, ok, taken: f ? f.taken : 0, left: R.max_payouts != null ? R.max_payouts - (f ? f.taken : 0) : null, split: R.split,

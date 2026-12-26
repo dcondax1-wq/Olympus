@@ -307,6 +307,17 @@
     return out;
   }
   const later = (v) => (SHARED && typeof setTimeout === 'function' ? new Promise((r) => setTimeout(() => r(v), 0)) : v);
+  // 2026-12-26: the PC's payout tracker still holds ATLAS's Dec 2 trade at the bot's own +$676.20 as the best day. The stop had been moved to
+  // breakeven by hand and the account made about -$1 (research/leaks-2026-12-02/RESULT.md), so that one number is not a best day: it is taken
+  // out before payout 1 and every page counts the money line alone ($1,350). Any other best day passes through untouched.
+  function trueBest(lite) {
+    for (const r of isObj(lite) && isObj(lite.mf) && Array.isArray(lite.mf.a) ? lite.mf.a : []) {
+      const f = isObj(r) && r.id === 'atlas' && isObj(r.f) ? r.f : null;
+      if (f && !(+f.pn > 0) && Math.round(+f.bd) === 676) f.bd = null;
+    }
+    if (isObj(lite) && isObj(lite.pyc) && Math.round(+lite.pyc.bd) === 676) lite.pyc.bd = null;
+    return lite;
+  }
   async function fetchLatest(opts) {
     const o = opts || {}, f = o.fetch || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) return null;
@@ -320,7 +331,7 @@
     for (const u of feedUrls(feed)) {
       try {
         const j = await shared('poll ' + u, async () => { const r = await f(u, { cache: 'no-store' }); if (!r || !r.ok) return null; const t = await r.text(); const ks = feedKeys(feed); return parseLatest(ks.length ? await keepSigned(t, ks) : t); });
-        if (j) return later(await realMoney(SHARED ? copy(j) : j, from, f));
+        if (j) return later(await realMoney(trueBest(SHARED ? copy(j) : j), from, f));
       } catch (e) { /* next */ }
     }
     return later(null);
@@ -717,7 +728,7 @@
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
-  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, entryPause, pauseOf, pauseWords, feedUrls, fetchLatest, paperPost, realMoney, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
+  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, entryPause, pauseOf, pauseWords, feedUrls, trueBest, fetchLatest, paperPost, realMoney, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
     atTradesOf, daysOfTrades, accountsOver, eval50, payoutLines, homeOver, verifyText, keepSigned, canVerify, splitSig, feedKeys, keyCandidate, SKEW_S, MFFU, mffuView };
   root.PC_FEED = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

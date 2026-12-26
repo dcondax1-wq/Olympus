@@ -170,6 +170,8 @@ def branch_live(pc_days: str | None = None) -> tuple:
         r = row(t["bot"], "atlas" if t["bot"] == "ATLAS" else "zlarior", "live", {**t, "risk_usd": t.get("risk_usd")}, t.get("m") or "")
         r["id"] = f"live.{t['ak']}.{r['id'].split('.', 2)[2]}"
         r.update({"ak": t["ak"], "an": t["an"], "data": 1})   # never the account digits: the repo is public
+        if t.get("book") is not None:                         # the account's real result; the bot's wrong book beside it (LT.BOOK_ONLY)
+            r.update({"book": r2(t["book"]), "note": t["note"]})
         rows.append(r)
     ds = LT.days(d)
     return rows, ({"days": len(ds), "from": ds[0], "to": ds[-1], "bars": sorted(LT.bar_days(d))[-60:]} if ds else None)
@@ -333,6 +335,8 @@ def scrub(bundle: dict) -> dict:
     b = json.loads(json.dumps(bundle))
     seen, rows = set(), []
     for r in b.get("trades") or []:
+        if r.get("src") == "live":                    # an older file whose row still carries the bot's wrong book (LT.BOOK_ONLY)
+            r = LT.true_fill(r)
         if r.get("src") == "live" and r.get("ak"):
             nk = LT.public_key(r["ak"]) or "new_000000"
             if nk != r["ak"]:
