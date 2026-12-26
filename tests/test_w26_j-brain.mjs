@@ -39,6 +39,14 @@ r = await talk('when can i withdraw money from atlas', { over: { 'board/board.js
 
 { Object.assign(net, { over: {}, down: false, req: [], ai: null, web: null }); const { J, st } = await W.newJarvis({ key: false }); st.clear(); for (const [q, want] of [['read me my bills', 'No bills are saved'], ['do i work tomorrow', 'No work shifts'], ['do i have any emails', 'not connected'], ['whose birthday is next', 'No birthdays']]) { r = await J.ask(q); ok(r.text.includes(want) && r.private === true, `an empty phone: "${q}" -> ${r.text.slice(0, 100)}`); } }
 
+/* 5b. every kind of question has an answer behind it, and every short road leads to a known one */
+{
+  const src = (await import('node:fs')).readFileSync(new URL('../tools/web_public/jarvis/talk.js', import.meta.url), 'utf8'), { IDS } = await import('../tools/web_public/jarvis/talk.js');
+  const roads = [...src.matchAll(/'@([a-z_]+)'\]/g)].map((x) => x[1]);
+  for (const id of new Set([...IDS, ...roads])) ok(src.includes(`async ${id}(`), `an answer for ${id}`);
+  ok(!src.includes('(?<!') && !src.includes('(?<='), 'no lookbehind (Safari 16)');
+}
+
 /* 6. the words: every entry short, plain, with one meaning */
 ok(new Set(SIMPLE.map((x) => x[0])).size === SIMPLE.length, 'no word twice'); for (const [id, , say] of SIMPLE) { const t = typeof say === 'function' ? say(['', '2']) : say; ok(t.length < 330 && !HID.test(t) && !/[—]/.test(t), `the word ${id} is short`); }
 ok(simpleFor('what is the vix') === null, 'the vix keeps its number'); ok(simpleFor('why does cpi move nasdaq').id === 'cpimove', 'why cpi moves nq');

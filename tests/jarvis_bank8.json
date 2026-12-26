@@ -4297,7 +4297,7 @@
 {
 "id": "talk-42",
 "area": "talk",
-"q": "what should i learn next",
+"q": "how do i get better at trading",
 "right": [
 "lit_real",
 "atl_real"
@@ -4309,13 +4309,12 @@
 {
 "id": "talk-43",
 "area": "talk",
-"q": "how do i get better at trading",
+"q": "what should i learn next",
 "right": [
-"lit_real",
-"atl_real"
+"=lesson"
 ],
-"answer": "fewer strategies, smaller size",
-"file": "trading/trades.json",
+"answer": "his next lesson",
+"file": "the coach",
 "lane": "brain"
 },
 {
@@ -4334,10 +4333,10 @@
 "area": "talk",
 "q": "quiz me",
 "right": [
-"=quiz"
+"=quiz|question"
 ],
-"answer": "opens the quiz",
-"file": "-",
+"answer": "starts the quiz",
+"file": "the coach",
 "lane": "brain"
 },
 {
