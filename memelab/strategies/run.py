@@ -110,7 +110,8 @@ def test():
                bitcoin=dict(older_pct=round(100 * (b0 / clock.at(clock.d0) - 1), 1), newer_pct=round(100 * (clock.at(end) / b0 - 1), 1)),
                coins=table(daily, end), universe=dict(n=len(daily), stopped=sum(q["stopped"] for q in table(daily, end)), by_source={s: sum(k["source"] == s for k in daily) for s in ("binance", "coinbase", "kraken")}))
     if os.path.exists(OUT):
-        out["pools"] = json.load(open(OUT, encoding="utf-8")).get("pools")
+        old = json.load(open(OUT, encoding="utf-8"))
+        out.update({k: old[k] for k in ("pools", "after", "second") if old.get(k)})
     write(out)
     os.makedirs(fetch.CACHE, exist_ok=True)
     json.dump(every, open(os.path.join(fetch.CACHE, "trades.json"), "w"))

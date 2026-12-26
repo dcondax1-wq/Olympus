@@ -124,7 +124,7 @@ def whole_period(days):
     for r in days:
         for n in (7, 28, 29, 30, 31):
             rest = [at[r[0] + i * 86400] for i in range(1, n) if r[0] + i * 86400 in at]
-            if len(rest) > 1 and r[5] > 0 and abs(sum(x[5] for x in rest) / r[5] - 1) < 0.02 and r[2] >= max(x[2] for x in rest) and r[3] <= min(x[3] for x in rest):
+            if len(rest) > 1 and r[5] > 0 and abs(sum(x[5] for x in rest) / r[5] - 1) < 0.02 and r[2] * (1 + 1e-9) >= max(x[2] for x in rest) and r[3] * (1 - 1e-9) <= min(x[3] for x in rest):
                 bad.add(r[0])
     return bad
 

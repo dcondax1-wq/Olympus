@@ -249,4 +249,4 @@ def money(p0, p1, usd=100.0, times=1.0):
 
 
 def pnl(r, times=1.0, stopped_zero=True):
-    return money(r["p0"], 0 if r["why"] == "stopped" and stopped_zero else r["p1"], times=times)
+    return money(r["p0"], 0 if r["why"] == "stopped" and stopped_zero else r["p1"], times=times * r.get("x", 1.0))      # x = this coin costs that many times more
