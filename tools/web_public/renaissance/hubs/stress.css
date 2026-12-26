@@ -1,0 +1,7 @@
+@import url("tide.css?v=1");
+/* Stress (wave 12-26, d-tide): five parts as plain bars, today against every week since 2000 */
+.st-r { display: grid; grid-template-columns: 112px 1fr 76px; align-items: center; gap: 12px; min-height: 36px; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.st-r span { position: relative; height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+.st-r i { position: absolute; top: -4px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--hub-acc-ink); }
+.st-r i.is-hot { background: var(--dc-dn); }
+.st-r b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }

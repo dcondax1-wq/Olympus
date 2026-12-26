@@ -1,0 +1,48 @@
+body.hub { --bk-c: var(--hub-acc); --bk-neg: #E8738A; }
+:where(:root[data-theme="light"]) body.hub { --bk-c: var(--hub-acc-l); --bk-neg: #B4304E; }
+/* tradesky and graveyard (wave 12-26, lane d-bots): the parts inside the sheet. Loaded last. The picture never moves behind text. */
+body.hub-tradesky .hub-card, body.hub-graveyard .hub-card { background: var(--fk-solid); }
+.bk { margin-top: 24px; }
+.bk h2 { margin: 0; font: 600 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; color: var(--hub-ink); }
+.bk p { margin: 4px 0 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
+.bk .bk-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; font-size: 13px; line-height: 18px; }
+.bk-key i { width: 12px; height: 4px; border-radius: 2px; background: var(--bk-c); }
+.bk-key i.b { margin-left: 8px; background: var(--hub-faint); }
+.bk-rows { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.bk-rows li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 64px; gap: 12px; align-items: center; }
+.bk-k { font: 500 14px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.bk-k small { display: block; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.bk-rows b { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-track { position: relative; height: 24px; background: linear-gradient(var(--hub-hair2), var(--hub-hair2)) var(--z) 0 / 1px 100% no-repeat; }
+.bk-track i { position: absolute; top: 8px; height: 8px; border-radius: 0 4px 4px 0; background: var(--bk-c); }
+.bk-track i.neg { border-radius: 4px 0 0 4px; background: var(--bk-neg); }
+.bk-track.two i { top: 4px; height: 8px; }
+.bk-track.two i.b { top: 14px; height: 6px; background: var(--hub-faint); }
+.bk-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 14px; border: 1px solid var(--hub-hair); }
+.bk-seg button { min-height: 44px; min-width: 0; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: var(--hub-dim); font: 500 14px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+.bk-seg button[aria-pressed="true"] { background: var(--hub-hair2); color: var(--hub-ink); }
+.bk-src { padding-bottom: 16px; }
+/* the one action of the page, on the picture: opposite 'Labels' */
+.bk-act { position: absolute; left: 16px; top: -52px; min-height: 44px; padding: 0 16px; border-radius: 22px; pointer-events: auto; cursor: pointer; color: var(--hub-ink); background: var(--hub-glass);
+  border: 1px solid var(--hub-hair); font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+.bk-act[aria-pressed="true"] { border-color: var(--hub-acc); color: var(--hub-acc-ink); }
+:is(.bk-act, .bk-seg button, .bk-find input, .bk-hits button, .bk-causes button):focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+body.sheet-open .bk-act { display: none; }
+@media (min-width: 900px) { .bk-act { position: fixed; left: auto; top: auto; right: 116px; bottom: 24px; } }
+/* graveyard: the search, its answers and the causes */
+.bk-find input { box-sizing: border-box; width: 100%; height: 48px; margin: 8px 0 0; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hub-hair2); background: transparent; color: var(--hub-ink); font: 500 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-appearance: none; appearance: none; }
+.bk-find input::placeholder { color: var(--hub-dim); }
+#gySaid:empty { display: none; }
+#gySaid { margin-top: 12px; color: var(--hub-ink); font-weight: 500; }
+.bk-hits { list-style: none; margin: 4px 0 0; padding: 0; }
+.bk-hits button { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; text-align: left; cursor: pointer; color: var(--hub-dim); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.bk-hits b { display: block; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.bk-hits .more { padding: 12px 0 0; border-top: 1px solid var(--hub-hair); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.bk-hits i, .bk-causes i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--hub-hair2); }
+.bk-causes { margin-top: 8px; }
+.bk-causes button { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; text-align: left; cursor: pointer; color: var(--hub-ink); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.bk-causes button b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bk-causes button[aria-pressed="true"] { color: var(--bk-c); }
+.bk-causes:has([aria-pressed="true"]) button[aria-pressed="false"] { color: var(--hub-dim); }
+/* no signal and no saved file: the parts that need numbers wait, the words stay */
+.bk:has(> :is(.bk-seg, .bk-fill, p[data-k]):empty) { display: none; }

@@ -1,0 +1,14 @@
+/* Titans (wave 12-26, d-mega): the money table and the color key. Text and spacing come from engine.css (.en-*). */
+body.hub-titans { --ti-p: #6FE3D2; --ti-c: #FF9468; --ti-s: #B9C6D6; }
+:where(:root[data-theme="light"]) body.hub-titans { --ti-p: #0B6F62; --ti-c: #A8401A; --ti-s: #44505F; }
+.ti-key { display: flex; gap: 16px; margin: 8px 0 0; padding: 0; list-style: none; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.ti-key li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ti-key li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--ti-s); }
+.ti-key .p::before { background: var(--ti-p); } .ti-key .c::before { background: var(--ti-c); }
+.ti-t { width: 100%; margin-bottom: 8px; border-collapse: collapse; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.ti-t th { padding: 4px 0; font-weight: 500; font-size: 13px; text-align: right; color: var(--hub-dim); }
+.ti-t :is(th, td):first-child { text-align: left; }
+.ti-t td { padding: 6px 0; text-align: right; border-top: 1px solid var(--hub-hair); }
+.ti-t small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hub-dim); }
+.ti-t .p { color: var(--ti-p); } .ti-t .c { color: var(--ti-c); }
+body.hub-titans .hub-tag.ti-root b { color: #FFB294; }

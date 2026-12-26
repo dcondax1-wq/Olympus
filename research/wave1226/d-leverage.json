@@ -1,0 +1,58 @@
+{
+ "lane": "d-leverage",
+ "done": true,
+ "summary": "Two new data hubs: Borrowed money (an iceberg of margin loans) and The flood (the money supply against the Nasdaq since 1971).",
+ "items": [
+  {
+   "t": "New hub, Borrowed money: an iceberg where the tip is investors' spare cash and the ice under the water is what they borrowed, month by month since 1997. Walk the slider and it grows, melts and turns red.",
+   "k": "new",
+   "p": "renaissance/hubs/margin.html"
+  },
+  {
+   "t": "Investors owe their brokers 1.36 trillion dollars (Nov 2026), 9% under the June 2026 record. Borrowing grew 30% or more a year for 14 months until September 2026.",
+   "k": "found",
+   "p": "renaissance/hubs/margin.html"
+  },
+  {
+   "t": "After borrowing had grown 30% or more, the Nasdaq averaged -7% the next year against +13% normally (55 months, but only 8 separate times). A lead, not a rule: the line was drawn after seeing the data.",
+   "k": "result",
+   "p": "nq/hubs/margin.json"
+  },
+  {
+   "t": "The three times borrowing broke (2000, 2007, 2021) it fell 35 to 55% and the Nasdaq fell 32 to 74% in the same months.",
+   "k": "result",
+   "p": "nq/hubs/margin.json"
+  },
+  {
+   "t": "New hub, The flood: 56 glass tubes in a spiral, one a year. Water is all the money in the US, the light is the Nasdaq. In a third of all months, the last in 1991, the light was under the water.",
+   "k": "new",
+   "p": "renaissance/hubs/flood.html"
+  },
+  {
+   "t": "'More money lifts stocks' does not hold for the next year: after money grew 10% or more the Nasdaq averaged +1%, after under 4% it averaged +19% (657 months; could be luck, 15 in 100).",
+   "k": "result",
+   "p": "nq/hubs/flood.json"
+  },
+  {
+   "t": "The one time money shrank (15 months from Dec 2022) the Nasdaq rose 40%.",
+   "k": "found",
+   "p": "nq/hubs/flood.json"
+  },
+  {
+   "t": "Test: no look-ahead in the 'next year' numbers, a changed or broken source file is refused, a failed download keeps the last good file.",
+   "k": "test",
+   "p": "tests/test_w26_d-leverage.py"
+  }
+ ],
+ "wire": [
+  "data.html hub list: margin | Borrowed money | What investors borrowed to buy shares, as an iceberg | renaissance/hubs/margin.html | poster-margin.jpg",
+  "data.html hub list: flood | The flood | All the money in the US against the Nasdaq since 1971 | renaissance/hubs/flood.html | poster-flood.jpg",
+  "tools/hubs/nightly.py (once a day is plenty, the data is monthly): python -X utf8 tools/hubs/margin_build.py ; python -X utf8 tools/hubs/flood_build.py",
+  "tools/hubs/hub_posters.py HUBS: add \"margin\", \"flood\""
+ ],
+ "left": [
+  "Speed on a real iPhone is not measured, only a software-drawn browser here.",
+  "The money numbers are today's corrected ones, not what was first published.",
+  "strip.js (freshness dot) does not know monthly files, so these two hubs show their month in the title instead."
+ ]
+}
