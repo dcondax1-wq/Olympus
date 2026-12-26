@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="emblem.css?v=2">
 <style>
+#aLead { min-height: 2lh; } @media (max-width: 520px) { #aLead { min-height: 3lh; } }   /* the sentence is 3 lines on a phone: held from the start, so the list under it never moves */
 .a-filt { padding: 0; overflow: hidden; }
 .a-filt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; font-size: 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .a-filt > summary::-webkit-details-marker { display: none; }
@@ -54,7 +55,7 @@ main .t-over, main .t-cap { font-size: 13px; }   /* nothing under 13 px on a pho
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
   <section class="stack" style="gap:6px">
     <h1 class="t-display">Activity</h1>
-    <p class="t-small muted" style="margin:0;min-height:2.8em" id="aLead">Loading the feeds…</p>
+    <p class="t-small muted" style="margin:0" id="aLead">Loading the feeds…</p>
   </section>
   <details class="card a-filt" id="aFilt"><!-- 12-25: the feed first; the four filter rows fold into one line that says what is on -->
     <summary><span class="a-fk">Showing</span><b id="aNow">Normal and up, 30 days</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
