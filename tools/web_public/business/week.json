@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-25 19:27 ET",
+ "built": "2026-12-25 20:24 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -191,12 +191,12 @@
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Site data as published 19:23 ET",
-   "Three projects: Kalshi final, honest labels for the lead list, tests that really run, state",
-   "Data test: the shell check uses a hub with date buttons",
-   "Trading hubs: every fold is a full 44 px tap",
-   "Lists: the two new app folders, five builders",
-   "JARVIS button off the giant, words for Kalshi Lab, void looks not counted"
+   "JARVIS search index rebuilt for the new brain",
+   "STATE + proof: JARVIS' new brain",
+   "JARVIS: money answers ready first, follow-ups too",
+   "JARVIS proof: what changed after exam 5",
+   "JARVIS: exact answers for what-if sums, payout levels, rankings and accounts that do not exist",
+   "JARVIS: a month's money is its total, never its best day; three stale bank answers corrected"
   ]
  },
  "next": {
@@ -405,7 +405,7 @@
   }
  ],
  "missing": [
-  "PC live numbers: last report Dec 25 12:13 ET (7 h ago)"
+  "PC live numbers: last report Dec 25 12:13 ET (8 h ago)"
  ],
  "sources": {
   "trades": "PC status post",
