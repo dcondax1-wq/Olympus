@@ -38,3 +38,13 @@ judged on; 2021-25 is only named next to it. Nights are looked at after the last
 | 14 | entry pause: read from the bot's own pause file when this machine has it, else "not checked" | - | pause expected and off |
 | 15 | age of the saved bot health numbers his pages read | over 3 sessions | over 10 |
 False alarms are counted on shuffled tested months (true by construction) AND on the real nights of 2021-25 and 2026, before and after 10-16.
+
+## Amendment 2 (after the first run; both changes said openly)
+1. Bug: check 2 counted Saturdays and Sundays as missing sessions (6 "missing", really 0). Fixed; the bars are complete.
+2. The goal "RED under 2% of nights" was missed for the form lines: 2.6% ATLAS, 2.5% LIT on shuffled good months, because three checks share one line.
+   One change, no search: form checks go RED under **0.5%** instead of 1% (10,000 shuffles). Amber stays. Judged once on new random seeds. The trade count keeps 1%.
+
+## Amendment 3 (rule written before its run): real winners instead of the 60-trade average
+Lane s-decay found the share of real winners (over 0.3R) a sooner alarm for ATLAS than the average result. Test: check 8 / 11 becomes "real winners in the last 60
+trades". Extra scenario for both versions: trades drawn from the real 2021-25 days. **Swap only if, for BOTH bots, red within 3 months in the 2021-25 market is higher
+and red nights in good months stay under 2%.** Otherwise the average stays. One threshold (0.3R, theirs), no search.
