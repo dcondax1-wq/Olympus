@@ -1,6 +1,6 @@
 {
  "lane": "v-hubs-a",
- "done": false,
+ "done": true,
  "summary": "Review of the 11 new data hubs A to M: four real bugs fixed (two pages black with effects off, Insiders black behind More, labels under the sheet, broken no-signal page), six missing pictures added, main numbers recomputed and right.",
  "items": [
   {
@@ -47,12 +47,23 @@
    "t": "All 11 hubs: ready in 0.7 to 2.4 s on the test machine, drag and play work, no text under 13 px, no tap under 44 px, JARVIS button settles clear of links and numbers.",
    "k": "test",
    "p": 2
+  },
+  {
+   "t": "Looked ahead at the eight A to M hubs not merged yet (crypto, dollar, economy, canyon, close math, local map, try machine, life map) with this branch under them: merges clean, all draw, no-signal page works. Canyon, jobs, inflation, spending, dollar and yen recomputed from FRED: right.",
+   "k": "test",
+   "p": 2
+  },
+  {
+   "t": "Economy says 'Factory output 1.8%', but that series is all industry with mines and power. Factories alone are 2.4%.",
+   "k": "found",
+   "p": 2
   }
  ],
  "wire": [],
  "left": [
   "Insiders' filing counts, Mood's history and Titans-style prices were not recounted from the source.",
   "Speed was not measured on a real iPhone.",
-  "On Day DNA and Heartbeat the JARVIS button hides on phones: their closed sheet is too tall to leave it a free spot."
+  "On Day DNA and Heartbeat the JARVIS button hides on phones: their closed sheet is too tall to leave it a free spot.",
+  "Economy (d-macro, not merged here): rename 'Factory output' to 'Industrial output' in tools/hubs/economy_build.py, s_economy.js, economy.html and economy.json."
  ]
 }
