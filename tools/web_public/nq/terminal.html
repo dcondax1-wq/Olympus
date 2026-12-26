@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../renaissance/theme.js?v=10"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
+<script src="../renaissance/theme.js?v=11"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Quant Terminal</title>
 <meta name="description" content="NQ quant terminal: candles with session VWAP bands, footprint (bid x ask per price) with imbalances, delta and cumulative delta, the session volume profile (VPOC / VAH / VAL), a DOM ladder, time and sales, a liquidity heatmap and the quant strip (levels, regime, dealer gamma, news, what the bots wait for). Replay of the last recorded session on the public site; live on the PC's private link.">
 <meta name="theme-color" content="#05070a">
@@ -16,9 +16,9 @@
 <!-- QUANT TERMINAL (night-1221-quantview, owner 12-20: "a massive quant trading view ... black background with quant, order flow, DOM, all of it").
      Read only: market data and the bots' public status words; nothing here places, sizes or changes a trade. Everything drawn on canvas
      (one requestAnimationFrame loop, paused while the tab is hidden); text set with textContent only. Rules + numbers: tqcore.js. -->
-<link rel="stylesheet" href="terminal.css?v=4">
+<link rel="stylesheet" href="terminal.css?v=5">
 <script src="../pc_feed.js?v=n16"></script><script src="nqfeed.js?v=3"></script>
-<script src="../olympus/gate-nav.js?v=g39" defer></script><!-- the way home: on a current-app page it brings the Renaissance frame (renaissance/chrome.js); test_olympus_nav c / test_no_old_nav b -->
+<script src="../olympus/gate-nav.js?v=g40" defer></script><!-- the way home: on a current-app page it brings the Renaissance frame (renaissance/chrome.js); test_olympus_nav c / test_no_old_nav b -->
 </head>
 <body class="tq">
 <div class="tq-app" id="app" data-mode="loading">
@@ -103,17 +103,17 @@
         <article class="tq-card tq-bot"><h3>Bots</h3><p id="botLine">–</p><small id="botSrc"></small></article>
         <article class="tq-card"><h3>Session</h3><dl class="tq-kv" id="sess"></dl></article>
         <article class="tq-card"><h3>Levels</h3><ul class="tq-lv" id="lvList"></ul></article>
-        <article class="tq-card"><h3>Regime</h3><p class="tq-big" id="regime">–</p><small id="regLine"></small><canvas class="tq-spark" id="cAtr" height="34"></canvas></article>
+        <article class="tq-card"><h3>Swing size</h3><p class="tq-big" id="regime">–</p><small id="regLine"></small><canvas class="tq-spark" id="cAtr" height="34"></canvas></article>
         <article class="tq-card"><h3>Dealer gamma</h3><p class="tq-big" id="gex">–</p><small id="gexLine"></small></article>
         <article class="tq-card"><h3>News</h3><ul class="tq-ev" id="evList"></ul></article>
-        <article class="tq-card"><h3>Liquidity draws</h3><ul class="tq-lv" id="drawList"></ul><small id="drawNote"></small></article>
+        <article class="tq-card"><h3>Likely next prices</h3><ul class="tq-lv" id="drawList"></ul><small id="drawNote"></small></article>
         <article class="tq-card"><h3>Recorded days</h3><canvas class="tq-spark" id="cDays" height="54"></canvas><small id="daysLine"></small></article>
       </div>
     </section>
   </div>
   <p class="tq-foot" id="foot">Market data only: nothing on this page places, sizes or changes a trade.</p>
 </div>
-<script src="tqcore.js?v=1"></script>
-<script src="terminal.js?v=3"></script>
+<script src="tqcore.js?v=2"></script>
+<script src="terminal.js?v=4"></script>
 </body>
 </html>

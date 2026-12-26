@@ -70,7 +70,11 @@ const hub = {
   one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
     sheet(hub.full(data));
     const { price, draw, pools } = data; if (!draw) return pools.filter((p) => !p.swept).length + ' of ' + pools.length + ' stop pools around NQ are still full.';
-    return 'NQ is most likely to trade at ' + H.int(draw.px) + ' next, ' + H.int(Math.abs(draw.px - price)) + ' points ' + (draw.px >= price ? 'above' : 'below') + ' the last price: a ' + draw.p + '% chance.';
+    /* the best level a real move away on the other side: 49% against 48% is a coin toss, so it is never told as a direction (q-charts 12-26) */
+    const up = draw.px >= price, far = Math.max(25, 0.25 * data.adr), o = data.minor.filter((l) => (l.px >= price) !== up && Math.abs(l.px - price) >= far).sort((a, b) => b.p - a.p)[0];
+    const say = (px, p) => p + '% to reach ' + H.int(px) + ' (' + H.int(Math.abs(px - price)) + ' points ' + (px >= price ? 'up' : 'down') + ')';
+    const op = o ? Math.round(o.p * 100) : 0;
+    return 'Next session: ' + say(draw.px, draw.p) + (o ? ', ' + say(o.px, op) + (Math.abs(op - draw.p) <= 5 ? '. No side has the edge.' : '.') : '.');
   },
   async data() {
     const lq = await json('../../nq/hubs/liquidity.json');
