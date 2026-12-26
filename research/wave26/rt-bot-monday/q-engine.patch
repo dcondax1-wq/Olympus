@@ -1,0 +1,32 @@
+diff --git a/engine/live.py b/engine/live.py
+index d869a4af..916298e3 100644
+--- a/engine/live.py
++++ b/engine/live.py
+@@ -901,6 +901,7 @@ class LiveBot:
+             return {"ok": False, "error": "already running"}
+         old = self.thread
+         self._gen += 1                                  # any older loop thread retires after its current poll
++        gen0 = self._gen
+         self.stop_flag.set()
+         if old is not None and old.is_alive() and old is not threading.current_thread():
+             old.join(timeout=3)
+@@ -937,6 +938,11 @@ class LiveBot:
+         self._combo_sync()                              # ATLAS + Zlarior on ONE 50K (engine/combo50k.py, OFF: no switch = None)
+         self.acct_x = {}
+         self._combo_x_sync()                            # the same on the 25K #2 (engine/combo25.py, OFF: not in the switch = {})
++        if self._gen != gen0:                           # red team 12-26: KILL / Stop pressed while this start was still building: the
++            if getattr(self, "_kill_gen", None) == gen0:       # start went on over it: he was told "stopped" and the bot ran and traded
++                self.kill = True
++            self.stop()
++            return {"ok": False, "error": "stopped or killed while it was starting: the bot is NOT running"}
+         self.running = True
+         self.stop_flag.clear()
+         if spawn:
+@@ -982,6 +988,7 @@ class LiveBot:
+         ok False + "error" (q-engine 12-26): an account whose flatten NinjaTrader did not take or confirm (it always answered ok True,
+         so the phone said "flattened everything" with a position still open). The rest is still flattened and the bot still stops."""
+         self.kill = True
++        self._kill_gen = self._gen
+         failed = []
+ 
+         def note(who, r):

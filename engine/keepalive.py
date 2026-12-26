@@ -391,6 +391,7 @@ def load_state(path: str) -> dict:
         with open(path, encoding="utf-8") as fh:
             st = json.load(fh)
         if isinstance(st, dict) and isinstance(st.get("acc"), dict):
+            st["acc"] = {k: v for k, v in st["acc"].items() if isinstance(v, dict)}      # one damaged row never costs the other accounts
             st.setdefault("sent", [])
             st.setdefault("notes", {})
             st.setdefault("log", [])
@@ -1563,9 +1564,9 @@ def _plan_all(bot, st, C, T, now, px, bar_t, out, Q, book=None) -> bool:
     # came up at 15:46 took the 50K (last day tomorrow) and left a funded account (last day TODAY) without one.
     L = []
     for g in T:
-        if _plan_id(g) is None:
-            continue
         try:
+            if _plan_id(g) is None:
+                continue
             days, start = account_days(bot, g, C, now)
             first = last_of(days, start)[0] or "9999"
         except Exception as e:  # noqa: BLE001  (reading them all up front must never let ONE unreadable account stop the other four)
@@ -1579,109 +1580,121 @@ def _plan_all(bot, st, C, T, now, px, bar_t, out, Q, book=None) -> bool:
             continue
         L.append((first, len(L), g, days, start))
     for _, _, g, days, start in sorted(L, key=lambda x: x[:2]):
-        key = g["key"]
-        on = C["accounts"].get(key) is True
-        pid = _plan_id(g)
-        sim = bool(getattr(g["adapter"], "sim", False)) and is_real(bot)
-        dirty = _remember(st, key, g.get("_exact")) or dirty      # the fill days outlive a restart
-        a = acc.get(key) or {}
-        last, never = last_of(days, start)
-        if not last:
-            if on:
-                _note(bot, st, key, "no start day and no trade known", now)
-            continue
-        if not sim:
-            cover.append(key)                              # this account's inactivity warnings come from here
-        if a.get("day") == today and a.get("phase") == "done":
-            continue                                       # this account's keep-alive filled today
-        if today in days:
-            continue
-        P = plan(last, now, lead=C["lead_sessions"])
-        P.update(never=never, start=start)
-        if on and not sim and a.get("phase") not in ACTIVE:
-            dirty = _missed(bot, st, C, g, a, last, now, out, Q) or dirty
-        if not (P["due"] or P["eve"]):
-            continue
-        sd = _stood_down(bot, g, now)
-        if sd:
-            if on:
-                _note(bot, st, key, sd, now)
-            continue
-        dirty = _warn(bot, st, g, P, on, now, out, Q, C) or dirty
-        if not (on and may_trade_today(C, key, today) and P["due"]):
-            continue
-        if busy_any:
-            _note(bot, st, key, "another keep-alive is open", now)
-            continue
-        if a.get("day") == today and int(a.get("tries") or 0) >= MAX_TRIES:
-            continue
-        if a.get("day") == today and now - int(a.get("sent_at") or 0) < RETRY_S:
-            continue
-        why = _gate(bot, g, pid, now, px, bar_t, C)
-        if isinstance(why, str):
-            waiting = why.startswith(("outside the keep-alive window", "no session today", "too late in the window"))
-            if not waiting:
-                _note(bot, st, key, why, now)            # (waiting for the window is not news)
-            if not waiting and in_window(now) and not fits(now + POLL_S, C["hold_s"]):
-                # the last poll a keep-alive could still fit: blocked all window -> the owner places it by hand
-                a_ = {**a, "label": g["label"], "tries": MAX_TRIES}
-                dirty = True
-                _final_refusal(bot, st, C, a_, key, now, f"it was blocked all window: {why}", out, Q, force=True)
-                if why.startswith("hedging guard"):
-                    _hedge_block(bot, st, key, g["label"], today, why, now, out, Q)
-            continue
-        if (st.get("hblock") or {}).pop(key, None) is not None:
-            dirty = True                                 # D2: the guard lets it go again: the stuck mark is gone
-        side, ref = why["side"], why["ref"]
-        d = 1 if side == "buy" else -1
-        stop = round((ref - d * STOP_PTS) / TICK) * TICK
-        target = round((ref + d * TARGET_PTS) / TICK) * TICK
-        tries = (int(a.get("tries") or 0) if a.get("day") == today else 0) + 1
-        a = {**{k: v for k, v in a.items() if k in ("last", "marked", "fills")}, "day": today, "phase": "sending", "tries": tries,
-             "entry_t": int(now), "sent_at": int(now), "side": side, "dir": d, "ref": ref, "stop": stop, "target": target,
-             "label": g["label"], "plan": P, "idle_days": P["idle_days"]}
-        acc[key] = a
-        _save_book(bot, book if book is not None else _book(bot))   # write-ahead: a crash after the order file still knows it
-        ad = g["adapter"]
-        label = g["label"]
-        action = {"sym": (getattr(bot, "cfg", None) or {}).get("sym", "NQ"), "side": side, "qty": QTY, "entry": ref,
-                  "stop": stop, "target": target, "entry_t": int(now), "who": f"Keep-alive on {label}"[:40],
-                  "reason": "KEEP-ALIVE", "keepalive": True}
-        _log(bot, "order", f"{key}: keep-alive {side.upper()} 1 MNQ @ ~{ref:,.2f}, stop {stop:,.2f}, target {target:,.2f}: "
-                           f"no trade for {P['idle_days']} days (MFFU's deadline {P['hard']}), out in {C['hold_s']} s")
-        res = _send(ad, action)
-        try:
-            from . import lifecycle as LC
-            LC.after_route(bot, key, label, ad, action, res, acct=g["nt"] or key)
-        except Exception:
-            pass
-        lg = _leg_of(ad, int(now))
-        if lg is not None:
-            lg["keepalive"] = True                      # marks the keep-alive's leg (restart, reconcile, history readers)
+        try:                                              # red team 12-26: one account whose check breaks never stops the others
+            key = g["key"]
+            on = C["accounts"].get(key) is True
+            pid = _plan_id(g)
+            sim = bool(getattr(g["adapter"], "sim", False)) and is_real(bot)
+            dirty = _remember(st, key, g.get("_exact")) or dirty      # the fill days outlive a restart
+            a = acc.get(key) or {}
+            last, never = last_of(days, start)
+            if not last:
+                if on:
+                    _note(bot, st, key, "no start day and no trade known", now)
+                continue
+            if not sim:
+                cover.append(key)                              # this account's inactivity warnings come from here
+            if a.get("day") == today and a.get("phase") == "done":
+                continue                                       # this account's keep-alive filled today
+            if today in days:
+                continue
+            P = plan(last, now, lead=C["lead_sessions"])
+            P.update(never=never, start=start)
+            if on and not sim and a.get("phase") not in ACTIVE:
+                dirty = _missed(bot, st, C, g, a, last, now, out, Q) or dirty
+            if not (P["due"] or P["eve"]):
+                continue
+            sd = _stood_down(bot, g, now)
+            if sd:
+                if on:
+                    _note(bot, st, key, sd, now)
+                continue
+            dirty = _warn(bot, st, g, P, on, now, out, Q, C) or dirty
+            if not (on and may_trade_today(C, key, today) and P["due"]):
+                continue
+            if busy_any:
+                _note(bot, st, key, "another keep-alive is open", now)
+                continue
+            if a.get("day") == today and int(a.get("tries") or 0) >= MAX_TRIES:
+                continue
+            if a.get("day") == today and now - int(a.get("sent_at") or 0) < RETRY_S:
+                continue
+            why = _gate(bot, g, pid, now, px, bar_t, C)
+            if isinstance(why, str):
+                waiting = why.startswith(("outside the keep-alive window", "no session today", "too late in the window"))
+                if not waiting:
+                    _note(bot, st, key, why, now)            # (waiting for the window is not news)
+                if not waiting and in_window(now) and not fits(now + POLL_S, C["hold_s"]):
+                    # the last poll a keep-alive could still fit: blocked all window -> the owner places it by hand
+                    a_ = {**a, "label": g["label"], "tries": MAX_TRIES}
+                    dirty = True
+                    _final_refusal(bot, st, C, a_, key, now, f"it was blocked all window: {why}", out, Q, force=True)
+                    if why.startswith("hedging guard"):
+                        _hedge_block(bot, st, key, g["label"], today, why, now, out, Q)
+                continue
+            if (st.get("hblock") or {}).pop(key, None) is not None:
+                dirty = True                                 # D2: the guard lets it go again: the stuck mark is gone
+            side, ref = why["side"], why["ref"]
+            d = 1 if side == "buy" else -1
+            stop = round((ref - d * STOP_PTS) / TICK) * TICK
+            target = round((ref + d * TARGET_PTS) / TICK) * TICK
+            tries = (int(a.get("tries") or 0) if a.get("day") == today else 0) + 1
+            a = {**{k: v for k, v in a.items() if k in ("last", "marked", "fills")}, "day": today, "phase": "sending", "tries": tries,
+                 "entry_t": int(now), "sent_at": int(now), "side": side, "dir": d, "ref": ref, "stop": stop, "target": target,
+                 "label": g["label"], "plan": P, "idle_days": P["idle_days"]}
+            acc[key] = a
+            _save_book(bot, book if book is not None else _book(bot))   # write-ahead: a crash after the order file still knows it
+            ad = g["adapter"]
+            label = g["label"]
+            action = {"sym": (getattr(bot, "cfg", None) or {}).get("sym", "NQ"), "side": side, "qty": QTY, "entry": ref,
+                      "stop": stop, "target": target, "entry_t": int(now), "who": f"Keep-alive on {label}"[:40],
+                      "reason": "KEEP-ALIVE", "keepalive": True}
+            _log(bot, "order", f"{key}: keep-alive {side.upper()} 1 MNQ @ ~{ref:,.2f}, stop {stop:,.2f}, target {target:,.2f}: "
+                               f"no trade for {P['idle_days']} days (MFFU's deadline {P['hard']}), out in {C['hold_s']} s")
+            res = _send(ad, action)
             try:
-                ad._save()
+                from . import lifecycle as LC
+                LC.after_route(bot, key, label, ad, action, res, acct=g["nt"] or key)
             except Exception:
                 pass
-        row = {"key": key, "do": "open", "ok": bool(res.get("ok")), "side": side, "error": res.get("error")}
-        if res.get("ok") or lg is not None:
-            a["phase"] = "open"
-            if lg is not None and lg.get("fill_px"):
-                a["fill"] = float(lg["fill_px"])
-            px_in = a.get("fill") or ref
-            _queue(Q, st, bot, "problem", {
-                "key": f"ka:entry:{key}:{int(now)}", "code": "keepalive", "soft": True, "tags": "repeat",
-                "bot": "atlas" if key == "atlas" else "lit",
-                "title": f"Keep-alive on {label}: {side.upper()} 1 MNQ @ {px_in:,.2f}",
-                "body": (f"MFFU's 7-day rule: no trade for {P['idle_days']} days (MFFU's limit {P['hard']}). Stop {stop:,.2f}, "
-                         f"target {target:,.2f} (10 points, $20). The bot closes it in about {C['hold_s'] // 60} min: about "
-                         f"-{money(EXPECTED_COST)}, at most -{money(WORST_COST)}.")}, now, row=row, once=True)
-        else:
-            a.update(phase="failed", error=str(res.get("error") or "refused")[:200], closed_at=int(now))
-            _log(bot, "risk", f"{key}: keep-alive refused: {a['error']}")
-            _final_refusal(bot, st, C, a, key, now, a["error"], out, Q)
-        out.append(row)
-        busy_any = True
-        dirty = True
+            lg = _leg_of(ad, int(now))
+            if lg is not None:
+                lg["keepalive"] = True                      # marks the keep-alive's leg (restart, reconcile, history readers)
+                try:
+                    ad._save()
+                except Exception:
+                    pass
+            row = {"key": key, "do": "open", "ok": bool(res.get("ok")), "side": side, "error": res.get("error")}
+            if res.get("ok") or lg is not None:
+                a["phase"] = "open"
+                if lg is not None and lg.get("fill_px"):
+                    a["fill"] = float(lg["fill_px"])
+                px_in = a.get("fill") or ref
+                _queue(Q, st, bot, "problem", {
+                    "key": f"ka:entry:{key}:{int(now)}", "code": "keepalive", "soft": True, "tags": "repeat",
+                    "bot": "atlas" if key == "atlas" else "lit",
+                    "title": f"Keep-alive on {label}: {side.upper()} 1 MNQ @ {px_in:,.2f}",
+                    "body": (f"MFFU's 7-day rule: no trade for {P['idle_days']} days (MFFU's limit {P['hard']}). Stop {stop:,.2f}, "
+                             f"target {target:,.2f} (10 points, $20). The bot closes it in about {C['hold_s'] // 60} min: about "
+                             f"-{money(EXPECTED_COST)}, at most -{money(WORST_COST)}.")}, now, row=row, once=True)
+            else:
+                a.update(phase="failed", error=str(res.get("error") or "refused")[:200], closed_at=int(now))
+                _log(bot, "risk", f"{key}: keep-alive refused: {a['error']}")
+                _final_refusal(bot, st, C, a, key, now, a["error"], out, Q)
+            out.append(row)
+            busy_any = True
+            dirty = True
+        except Exception as e:  # noqa: BLE001
+            dirty = True
+            a = acc.get(g["key"]) or {}
+            busy_any = busy_any or a.get("phase") in ACTIVE           # its order may be out: nothing else opens beside it
+            _note(bot, st, g["key"], f"its keep-alive check broke ({e.__class__.__name__}: {str(e)[:80]})", now)
+            w = window(today)
+            if C["accounts"].get(g["key"]) is True and a.get("phase") not in ACTIVE and not (a.get("day") == today and a.get("phase") == "done") \
+                    and today not in days and w and w[0] <= _mod(now) < hand_by(today) and not fits(now + POLL_S, C["hold_s"]):
+                _final_refusal(bot, st, C, {"label": g["label"], "tries": MAX_TRIES}, g["key"], now,
+                               f"the bot's check of this account broke ({e.__class__.__name__}), so it did not trade it (MFFU's limit: 7 days)",
+                               out, Q, force=True, after=exit_by(today))
     return _set_cover(st, cover, now) or dirty
 
 
