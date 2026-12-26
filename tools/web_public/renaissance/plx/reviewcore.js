@@ -188,16 +188,24 @@ export function close(C, tasks, st, d, now) {
   const late = C.dayOf(new Date(now.ms)) !== d.day, end = d.day.split('-').map(Number), tick = late ? new Date(end[0], end[1] - 1, end[2], 23, 59).getTime() : now.ms;   // after midnight a tick still belongs to the day he closes
   const r = { done: 0, moved: 0, later: 0, first: '', tick }, ids = (k) => Object.keys(d.picks || {}).filter((id) => d.picks[id] === k && tasks.some((t) => t.id === id && !t.done)), day = d.day, next = C.addDays(day, 1);
   for (const id of ids('done')) if (C.complete(tasks, id, tick, day).task) r.done++;
-  r.moved = C.moveTasks(tasks, ids('next'), next, now.ms); r.later = C.setStatus(tasks, ids('later'), 'someday', now.ms);
+  r.moved = C.moveTasks(tasks, ids('next'), next, now.ms);
+  const L = ids('later'), again = L.filter((id) => tasks.find((t) => t.id === id).recur); r.later = C.setStatus(tasks, L.filter((id) => !again.includes(id)), 'someday', now.ms);
+  for (const id of again) { const t = tasks.find((x) => x.id === id); let to = C.nextDue(t.recur, t.due || day), g = 0; while (to && to <= day && g++ < 800) to = C.nextDue(t.recur, to); r.later += to ? C.moveTasks(tasks, [id], to, now.ms) : C.setStatus(tasks, [id], 'someday', now.ms); }   // a repeating task skips to its next time: in Later it would never come back
   let f = tasks.find((t) => t.id === d.first && !t.done); const typed = C.clip(d.firstText, 200);
   if (!f && typed) { f = C.makeTask({ text: typed, due: next, top: next }, now.ms); if (f) tasks.push(f); }
   if (f) { f.top = next; if (!f.due || f.due < next) { f.due = next; f.block = null; } if (f.status === 'someday' || f.status === 'inbox' || f.status === 'today') f.status = ''; r.first = f.text; }
-  const a = {}, put = (k, v) => { const x = String(v || '').trim().slice(0, 1500); if (x) a[k] = x; };
-  put('wins', d.good); put('lesson', d.lesson); put('first', r.first);
-  if (d.why && (r.moved || r.later)) put('miss', `${pl(r.moved + r.later, 'task')} moved. ${d.why}.`);
-  const ex = st.reviews.find((x) => x.kind === 'evening' && x.day === day);
-  if (ex) { ex.a = { ...ex.a, ...a }; ex.at = now.ms; } else if (Object.keys(a).length) st.reviews.push({ id: C.newId('r'), kind: 'evening', day, a, at: now.ms });
+  /* words he already wrote for this evening stay: a field he did not touch keeps the whole old text, a changed one changes its first line only */
+  const ex = st.reviews.find((x) => x.kind === 'evening' && x.day === day), a = ex ? { ...ex.a } : {}, was = d.was || {}, put = (k, v) => { const x = String(v || '').trim().slice(0, 1500); if (x) a[k] = x; else delete a[k]; };
+  for (const [k, q] of [['wins', 'good'], ['lesson', 'lesson']]) if ((d[q] || '').trim() !== (was[q] || '').trim()) put(k, [(d[q] || '').trim(), ...String(a[k] || '').split('\n').slice(1)].filter(Boolean).join('\n'));
+  if (r.first) put('first', r.first); else if (d.hadFirst) delete a.first;
+  if (d.why && (r.moved || r.later)) { const mine = /^\d+ tasks? moved\. [^\n]*$/, own = String(a.miss || '').split('\n').filter((x) => x.trim() && !mine.test(x)); put('miss', own.concat(`${pl(r.moved + r.later + (d.before || 0), 'task')} moved. ${d.why}.`).join('\n')); }
+  if (ex) { ex.a = a; ex.at = now.ms; } else if (Object.keys(a).length) st.reviews.push({ id: C.newId('r'), kind: 'evening', day, a, at: now.ms });
   return r;
+}
+/** the evening he closed, or null when the planner's own Undo took it back since (also after a reload): then nothing of it is left in his plan */
+export function shutOf(st, tasks, own, day) {
+  const x = own.days[day]; if (!x || !x.trace) return x || null;
+  return st.reviews.some((r) => r.kind === 'evening' && r.day === day && r.at >= x.at) || tasks.some((t) => t.doneAt === x.tick || (t.history || []).some((q) => q.t === x.at || q.t === x.tick)) ? x : null;
 }
 /** evenings closed in a row, up to today (a day not over yet does not break it) */
 export function run(C, own, day) { let n = 0, d = own.days[day] ? day : C.addDays(day, -1); while (own.days[d] && n < 999) { n++; d = C.addDays(d, -1); } return n; }

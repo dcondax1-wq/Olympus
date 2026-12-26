@@ -1,6 +1,6 @@
 {
  "lane": "p-host",
- "done": false,
+ "done": true,
  "summary": "Your planner can now grow new parts that you switch on, off and reorder, and one broken part can no longer take the page down.",
  "items": [
   {
@@ -64,7 +64,7 @@
    "p": "tools/plx_check.mjs"
   },
   {
-   "t": "58 checks on the real planner page with parts broken on purpose, in about 10 seconds",
+   "t": "59 checks on the real planner page with parts broken on purpose, in about 10 seconds",
    "k": "test",
    "p": "tests/test_w26_p-host.mjs"
   },
@@ -92,19 +92,22 @@
    "t": "A part's own page is told when the plan changed around it (an undo, another tab), never while he types; OlyPlx.ask gives parts the host's own restore question",
    "k": "fix",
    "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "Data safety: a restore on a nearly full phone could stop half way and leave a mixed plan while it said nothing changed (found by p-remind). Now all or nothing, Undo too. The writeAll wire line in p-remind.json is no longer needed",
+   "k": "fix",
+   "p": "renaissance/plx/host.js"
   }
  ],
  "wire": [
   "captain, after merging the parts and after bump_versions: python tools/plx_manifest.py --apply",
   "renaissance/wccore.js keyOk: replace !k.startsWith(PLANNER_PREFIX) with !(k.startsWith(PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
   "renaissance/wcmore.js plannerEntries: replace k.startsWith(W.PLANNER_PREFIX) with (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
-  "renaissance/plx/habits.js, before closePage: updatePage(a) { use(a); redraw(); }, (its open page then follows an Undo; tried, works)",
-  "renaissance/plx/focus.js, before closePage: updatePage(a) { this.update(a); }, (same; tried, works)",
   "p-goals, p-review and p-remind ran as helpers of this lane: their own wire lines are in their ledgers. The OlyPlx.ask line p-remind asks for is already in host.js"
  ],
  "left": [
   "The planner's own Export on Settings leaves the parts out until the two wccore / wcmore lines are in; the backup on Planner parts already has them",
   "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only",
-  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass at 18:07 with all seven parts together (add, focus, plan, goals, habits, review, remind) on the captain's planner"
+  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass at 18:22 with all seven parts together (add, focus, plan, goals, habits, review, remind) on the captain's planner"
  ]
 }

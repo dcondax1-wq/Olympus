@@ -16,6 +16,8 @@ const prefs = () => K.norm(box.get(), C);
 const put = (patch) => box.set((old) => { const P = K.norm(old, C); return { ...P, ...(typeof patch === 'function' ? patch(P) : patch) }; });
 /** one reading of the plan: his settings, everything that can ring, the single rings of the next days */
 function read(days) { const P = prefs(), now = ui.now(), list = K.entries(A.st, A.tasks, P, C, now.day); return { P, now, list, rings: K.coming(list, P, C, ui.localEpoch, now.day, days == null ? 7 : days) }; }
+/** the rings since yesterday, for the card and the notices: a late alarm or a snooze does not end at midnight */
+function recent(P, now) { const y = C.addDays(now.day, -1); return K.coming(K.entries(A.st, A.tasks, P, C, y), P, C, ui.localEpoch, y, 2); }
 const timeOf = (r) => (r.e.start ? C.fmtTime(r.e.start) : C.fmtTime(prefs().dueAt));
 const clockOf = (ms) => C.fmtTime(C.toHm(C.nowOf(new Date(ms)).min));
 
@@ -49,7 +51,7 @@ async function notify(title, body, tag) {
 const planner = (r) => (r.e.kind === 'event' && r.e.src.remind > 0 && r.e.lead === r.e.src.remind) || (r.e.kind === 'task' && r.e.lead === 0);
 function badge(P) { if (!P.badge || !navigator.setAppBadge) return; const T = ui.now().day, n = A.tasks.filter((t) => C.isToday(t, T) || C.isOverdue(t, T)).length; if (shown === String(n)) return; shown = String(n); (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
 function tick() {
-  const { P, now, rings } = read(1), from = Math.max(last, now.ms - 3e5); last = now.ms;
+  const { P, now } = read(0), rings = recent(P, now), from = Math.max(last, now.ms - 3e5); last = now.ms;
   for (const r of K.dueNow(rings, P, from, now.ms)) {
     const late = !!P.snooze[r.key], theirs = !late && planner(r), w = r.e.start ? timeOf(r) : 'Due today';
     if (!theirs) ui.toast(`${r.e.title} · ${w}`);
@@ -64,7 +66,7 @@ function watch(api) {
 
 /* ------------------------------------------------------------------ the card on Today: only when something needs him */
 function card(api) {
-  const { P, now, list, rings } = read(1), due = K.ringing(rings, P, now.ms), r = due[0];
+  const { P, now, list } = read(0), rings = recent(P, now), due = K.ringing(rings, P, now.ms), r = due[0];
   const todo = !r && Object.keys(P.sent).length && P.later !== now.day ? K.diff(list, P, C, now, ui.localEpoch).todo.filter((e) => { const d = K.nextDay(e, now.day, C); return d && d <= C.addDays(now.day, 1) && ui.localEpoch(d, e.start || P.dueAt) > now.ms; }) : [];
   const sig = r ? `${r.key}|${due.length}|${r.e.title}|${K.inWords(r.startMs - now.ms)}` : todo.length ? 'todo' + todo.map((e) => e.uid + e.title).join() : ''; if (api.el.sig === sig && (api.el.firstChild || !sig)) return;
   const had = api.el.contains(document.activeElement); api.el.sig = sig; ui.clear(api.el); if (!sig) return;
@@ -208,9 +210,14 @@ function unlock(S, x, msg) {
     setTimeout(() => inp.focus(), 50);
   } });
 }
+/** the file with its keys in the order that never needs more room than the end does (what gets shorter first), or null when it does not fit: a restore that stops half way would leave a mixed plan */
+function fitting(x) {
+  if (!x || typeof x.keys !== 'object' || !x.keys) return x; const size = (k) => { const v = localStorage.getItem(k); return (typeof x.keys[k] === 'string' ? x.keys[k].length : 0) - (v == null ? -k.length : v.length); }, ks = Object.keys(x.keys).sort((a, b) => size(a) - size(b)), more = ks.reduce((n, k) => n + size(k), 0), T = 'olympus.plx.room';
+  try { if (more > 0) localStorage.setItem(T, ' '.repeat(more)); } catch (e) { return null; } finally { localStorage.removeItem(T); } return { ...x, keys: Object.fromEntries(ks.map((k) => [k, x.keys[k]])) };
+}
 /** the host's own question before anything is replaced (host.js askRestore, once it is on OlyPlx); until then the same words here */
 function ask(x, msg) {
-  const say = (t) => { msg.textContent = t ? t + ' Nothing was changed.' : ''; }; if (typeof window.OlyPlx.ask === 'function') { say(window.OlyPlx.ask(x)); return; }
+  const say = (t) => { msg.textContent = t ? t + ' Nothing was changed.' : ''; }; x = fitting(x); if (!x) { say(`There is not enough room on this ${here()} for that file.`); return; } if (typeof window.OlyPlx.ask === 'function') { say(window.OlyPlx.ask(x)); return; }
   const r = readBackup(x); if (!r.ok) { say(r.why); return; } const d = compare(r.keys, window.OlyPlx.backup().keys), n = (L) => K.countWord(L, 'task'), go = (missing) => { ui.closeAll(); const q = window.OlyPlx.restore(x, missing); if (!q.ok) ui.toast(q.why); };
   const names = (L, w) => (L.length ? h('details', { class: 'plx-names' }, h('summary', { text: `${n(L.length)} ${w}` }), h('ul', {}, L.slice(0, 40).map((t) => h('li', { text: t.text })), L.length > 40 ? h('li', { text: `and ${L.length - 40} more` }) : null)) : null);
   pageApi.sheet({ title: 'Bring this here?', build: (b) => b.append(...[h('p', { class: 'lead', text: `${r.exported ? `Saved ${C.dayLong(C.dayOf(new Date(r.exported)))}` : 'A backup'}: ${r.tasks == null ? 'no task list' : n(r.tasks)}${r.parts ? ` and what ${K.countWord(r.parts, 'part')} saved` : ''}.` }), names(d.back, 'would be added'), names(d.leave, `on this ${here()} would go`), d.changed ? h('p', { class: 'wc-meta', text: `${n(d.changed)} would change to how ${d.changed === 1 ? 'it is' : 'they are'} in the file.` }) : null,
