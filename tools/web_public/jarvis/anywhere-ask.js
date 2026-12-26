@@ -227,7 +227,7 @@ export async function start(any, ui, cfg) {
   async function onScreen() {
     const E = await eyes(), P = page(); if (onPhone || !E) return { text: onPhone ? 'I do not read this page. Tap a number and I explain that one, here on the phone.' : 'I cannot read the page right now. Try again in a moment.', links: [], private: onPhone };
     const s = E.screen(document, 6), at = s.heads.filter((h) => h !== P.name).slice(0, 3);
-    return { text: `You are on ${P.name}${at.length ? ', at ' + at.join(', ') : ''}.${s.shows.length ? '\n\nThe biggest numbers in view:\n' + s.shows.map((x) => { const l = x.label.indexOf(P.name + ': ') ? x.label : x.label.slice(P.name.length + 2); return /^[a-z]+$/.test(l) ? `${x.value} ${l}` : `${l.replace(/: /g, ', ')}: ${x.value}`; }).join('\n') : ' No numbers are in view.'}`, links: [], from: 'what is on the screen', private: true };
+    return { text: `You are on ${P.name}${at.length ? ', at ' + at.join(', ') : ''}.${s.shows.length ? (E.sample(document.body) ? '\n\nThis page shows example numbers now, not yours:\n' : '\n\nThe biggest numbers in view:\n') + s.shows.map((x) => { const l = x.label.indexOf(P.name + ': ') ? x.label : x.label.slice(P.name.length + 2); return /^[a-z]+$/.test(l) ? `${x.value} ${l}` : `${l.replace(/: /g, ', ')}: ${x.value}`; }).join('\n') : ' No numbers are in view.'}`, links: [], from: 'what is on the screen', private: true };
   }
   async function about(kind) {
     if (kind === 'screen') return onScreen();

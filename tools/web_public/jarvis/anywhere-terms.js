@@ -114,7 +114,7 @@ export function term(x) {
   if (L === 't' && x.unit !== 'bp' && /pool|\bliquidity\b|\bnode\b|\bvalue\b|asia|london|round number|prior|prev(ious)? day|\bpd[hl]\b|overnight (high|low)/i.test(x.prose ? '' : `${x.label} ${x.head}`)) return { id: 'dist', name: 'Distance', what: 'How far price is from that level, in NQ points. Plus is above the price, minus is below it.', moves: 'Every move of NQ.' };
   /* in a sentence: only the words between this number and the ones beside it */
   const val = String(x.value || ''); let around = '', at = 0;
-  if (x.prose) { const l = String(x.line || ''), i = l.indexOf(val); if (i < 0) around = x.label; else { const a = l.slice(Math.max(0, i - 40), i).split(/\d|[.;!?] | · /).pop(), b = l.slice(i + val.length, i + val.length + 40).split(/\d|[.;!?] | · /)[0]; around = a + val + b; at = a.length; } }
+  if (x.prose) { const l = String(x.line || ''), i = x.at >= 0 ? x.at : l.indexOf(val); if (i < 0) around = x.label; else { const a = l.slice(Math.max(0, i - 40), i).split(/\d|[.;!?] | · /).pop(), b = l.slice(i + val.length, i + val.length + 40).split(/\d|[.;!?] | · /)[0]; around = a + val + b; at = a.length; } }
   /* the caption: the term whose words stand first and longest in it */
   for (const src of [x.prose ? around : x.label, x.prose ? '' : x.head]) {
     if (!src) continue; let best = null, score = 0;
@@ -127,6 +127,7 @@ export function term(x) {
   if (/^p(oin)?ts?$/.test(x.unit) || x.unit === 'points') return { id: 'points', name: 'NQ points', what: 'How far NQ moved. One point is worth $2 on a micro contract and $20 on a full one.', moves: 'The market.' };
   if (x.unit === 'bp') return { id: 'bp', name: 'Basis points', what: 'Hundredths of a percent: +19 bp is 0.19 of a point more interest.', moves: 'Bond prices.' };
   const size = (/\b(25|50)k\b/i.exec(x.label) || [])[1]; if (x.kind === 'money' && size && Math.abs(x.n / size / 1000 - 1) < .15) return { id: 'acct', name: 'Account', what: 'Where this account stands. The money in it is MFFU\'s until a payout lands.', moves: 'Closed trades.' };
+  if (x.kind === 'money' && /^[+−–-]/.test(val) && !x.prose && /\b(25|50)k\b|^(zlarior|atlas)\b/i.test(`${x.label} ${x.head}`)) return { id: 'net', name: 'Net result', what: 'What this account won or lost over the time this page shows.', moves: 'Closed trades, minus fees.' };
   if (x.kind === 'money' && /^[+−–-]/.test(val) && !x.prose && /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d+( - .*)?)$/i.test(x.label)) return { id: 'net', name: 'Net result', what: 'What was won and lost in that time, added up.', moves: 'A few big trades usually make most of it.' };
   return null;
 }
@@ -214,8 +215,8 @@ export function compare(a, b) {
   const same = a.kind === b.kind && isFinite(a.n) && isFinite(b.n), out = [];
   if (!same) return { t: 'These two are different kinds of numbers, so a difference would mean nothing.', ok: false };
   const d = b.n - a.n, u = a.kind === 'money', f = (n) => (u ? usd(n) : a.kind === 'pct' ? `${+Math.abs(n).toFixed(2)} points` : (+Math.abs(n).toFixed(Math.abs(n) < 10 ? 2 : 0)).toLocaleString('en-US') + (a.unit && a.unit === b.unit ? ' ' + a.unit : ''));
-  out.push(near2(d, 0) ? 'The same.' : `${f(Math.abs(d))} apart: ${b.full || b.label || b.value} is ${d > 0 ? 'higher' : 'lower'}.`);
-  if (a.n > 0 && b.n > 0 && !near2(d, 0) && a.kind !== 'price') { const r = Math.max(a.n, b.n) / Math.min(a.n, b.n); out.push(r >= 1.95 ? `That is ${r < 10 ? r.toFixed(1) : Math.round(r)} times as much.` : `That is ${Math.round((r - 1) * 100)}% more.`); }
+  const hi = d > 0 ? b : a, r = a.n > 0 && b.n > 0 && a.kind !== 'price' ? Math.max(a.n, b.n) / Math.min(a.n, b.n) : 0;
+  out.push(near2(d, 0) ? 'The same.' : `${f(Math.abs(d))} apart. ${hi.value} is the higher one${r >= 1.95 ? `, ${r < 10 ? r.toFixed(1) : Math.round(r)} times as much` : r ? `, ${Math.round((r - 1) * 100)}% more` : ''}.`);
   if (u && a.label && a.label === b.label && a.head !== b.head && /^(topass|topayout|net|cost|mprofit|paid)$/.test((term(a) || {}).id)) out.push(`Together ${usd(a.n + b.n)}.`);
   return { t: out.join(' '), ok: true };
 }

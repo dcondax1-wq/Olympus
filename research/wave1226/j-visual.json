@@ -1,6 +1,6 @@
 {
  "lane": "j-visual",
- "done": false,
+ "done": true,
  "summary": "JARVIS now answers with 3D holograms you can turn: 17 shapes, exact numbers, full screen with one tap.",
  "items": [
   {
@@ -34,7 +34,7 @@
    "p": "renaissance/more.html"
   },
   {
-   "t": "The picture now matches the words: about 25 kinds of questions showed another week, account or price than the answer (\"the week before Christmas\" drew this week); now the right one or none",
+   "t": "The picture now matches the words: over 20 kinds of questions showed another week, account or price than the answer (\"the week before Christmas\" drew this week); now the right one or none",
    "k": "fix",
    "p": "jarvis/visuals.js"
   },
@@ -49,7 +49,7 @@
    "p": "jarvis/answers.js"
   },
   {
-   "t": "1,085 checks: numbers equal the files, no label over another at 7 sizes, a broken picture falls back to the flat one",
+   "t": "1,090 checks: numbers equal the files, no label over another at 7 sizes, a broken picture falls back to the flat one",
    "k": "test",
    "p": "tests/test_w26_j_visual.mjs"
   }
@@ -63,6 +63,8 @@
   "renaissance/jarvis-ask.js: this lane added one line in reply() (the See it big button); no lane is named as its owner"
  ],
  "left": [
-  "Not proven on a real phone: only a software browser was used here"
+  "Not proven on a real phone: only a software browser was used here",
+  "\"How much do you know?\" shows its picture as the answer only after the chain.js line in wire goes in",
+  "The brain and timeline pictures are drawn flat under the words until jarvis-home.js gives them a monitor (See it big already works)"
  ]
 }
