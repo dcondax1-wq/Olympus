@@ -53,3 +53,12 @@ misses 4 x 17 + Turtle 16 (C120, HA x3, 12) = 84. **152 variants.** ES repeats t
 
 ## 1-minute look (2026 only, cannot prove 2021-25, never a reason to say yes)
 The same bar types built from data/NQ_1m.csv at N = 276 a day (as many as the 5m chart), ATLAS only, against C5 on the same days: 4 more variants x 4 = 16, total 168.
+
+## Addendum A (17:3x ET, written after the 2026 1-minute look, before this test was run)
+The 1-minute look raised a sharper question. In 2026 the 5-minute clock made about $30,900 for the ATLAS book while every other chart of the same speed made
+about nothing. Either 5-minute clock closes are special, or the rules were fitted to those exact candles.
+- **Shifted clock (2026, 1-minute source):** the same 5-minute candles, started 1, 2, 3 and 4 minutes later (:01, :06 ...). Nothing else changes. A real edge
+  must survive most of this. Reported: $ for each of the 5 starts, each member and the book, by half; the average of the 4 shifted ones = the start-free estimate.
+- **Random 5-minute-speed charts (2026, 1-minute source):** 100 charts closing at random every 5 minutes on average; where does the real clock rank?
+- **Overlap:** of the 5-minute clock's trades, how many does the shifted clock also take (same day, same side, entry within 15 minutes), and what do shared and unshared trades earn?
+- Same for LEVEL-only information: none (no other rule is touched). These are checks of the control, not new picks: 4 more charts x 4 = 16 variants, total 184.
