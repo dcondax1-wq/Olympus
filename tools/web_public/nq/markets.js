@@ -60,6 +60,13 @@
   }
 
   // ---------------------------------------------------------------- the data cards
+  /** file names out, dates a person reads (q-charts 12-26); mktcore keeps the exact source strings */
+  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function say(s) {
+    return String(s == null ? '' : s).replace(/\s*\([\w./-]+\.(?:json|csv)\)/g, '').replace(/(?:[\w.-]+\/)*[\w.-]+\.(?:json|csv)\s*/g, '')
+      .replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, function (m, y, o, d) { return WD[new Date(Date.UTC(+y, +o - 1, +d)).getUTCDay()] + ' ' + MO[+o - 1] + ' ' + (+d); })
+      .replace(/^\((.*)\)$/, '$1').replace(/TradingView CME (?:NQ1!|ES1!)/g, 'TradingView').replace(/ ?\+ the PC's NinjaTrader bars/, ' and your PC').replace(/session\(s\)/g, 'session').replace(/\. : 1 session with holes/, '. 1 session has a hole').replace(/(\d+) amber of (\d+) checks/, '$1 of $2 checks need a look').trim();
+  }
   function drawRows(t) {
     var rows = M.rows({ priv: S.priv, snap: S.snap, snapAt: S.snapAt, snapErr: S.snapErr, daily: S.daily }, t), box = clear($('mkRows'));
     S.rows = rows.map(function (r) { return { root: r.root, state: r.state, px: r.px }; });
@@ -74,7 +81,8 @@
       var pill = el('span', 'pill', r.state === 'live' ? 'LIVE' : r.state === 'recent' ? 'RECENT' : r.state === 'stale' ? 'OLD' : r.state === 'daily' ? 'DAILY' : r.state === 'private' ? 'PRIVATE' : 'NOT CONNECTED');
       pill.dataset.s = r.state === 'recent' || r.state === 'stale' ? 'daily' : r.state; pv.appendChild(pill); d.appendChild(pv);
       if (r.chg) d.appendChild(el('span', 'c ' + (r.tone || 'flat'), r.chg + ' (' + r.chgPct + ')'));
-      var f = [r.sym, r.fresh, r.vs, r.spread, r.why, r.src ? 'source: ' + r.src : ''].filter(Boolean).join(' · ');
+      var f = [r.sym, r.fresh, r.vs, r.spread, r.why, r.src ? 'source: ' + say(r.src) : ''].filter(Boolean).join(' · ');
+      if (r.state === 'daily') f = say(r.fresh).replace(/^daily close (.*) \(complete session, delayed\)$/, 'Close of $1') + (r.vs ? ', ' + say(r.vs).replace(/ close /, ' on ') : '') + '. From ' + say(r.src) + '.';
       d.appendChild(el('span', 'f', f));
       box.appendChild(d);
     });
@@ -82,17 +90,17 @@
       var g = groups[k]; if (g.length < 2) return;
       var d = el('div', 'grp'); d.dataset.state = g[0].state;
       g.forEach(function (r) { var b = el('b', '', r.root); b.title = r.name + (r.sym ? ' · ' + r.sym : ''); d.appendChild(b); });
-      d.appendChild(el('p', '', (g[0].state === 'private' ? 'Private link only: ' : 'Not connected: ') + k + ' (' + g.map(function (r) { return r.name; }).join(', ') + ')'));
+      d.appendChild(el('p', '', g[0].state === 'private' ? g.map(function (r) { return r.name; }).join(', ') + ': live prices only on your PC link, once the PC records them. No free source for them here.' : 'Not connected: ' + k + ' (' + g.map(function (r) { return r.name; }).join(', ') + ')'));
       box.appendChild(d);
     });
     $('insSub').textContent = S.priv ? 'Live from your PC’s NinjaTrader recorders (private link). Change = vs the last trade before 17:00 ET, not the official settlement.'
-      : 'Public site: daily closes of finished sessions only. Live prices: open this page over your PC link.';
+      : 'Closes of finished days. For live prices, open this page over your PC link.';
   }
   function tile(box, o) {
     var d = el('div', 'tile'); d.dataset.state = o.state || 'ok';
     d.appendChild(el('h3', '', o.name)); d.appendChild(el('div', 'v', o.v));
     if (o.chg || o.note) d.appendChild(el('div', 'w ' + (o.tone || ''), o.chg || o.note));
-    var s = [o.date ? 'close ' + o.date : '', o.age, o.src].filter(Boolean).join(' · '); if (s) d.appendChild(el('div', 's', s));
+    var s = [o.date ? 'Close of ' + say(o.date) : '', say(o.src)].filter(Boolean).join(' · '); if (s) d.appendChild(el('div', 's', s));
     box.appendChild(d);
   }
   function drawVol(t) { var box = clear($('mkVol')); M.vol(S.daily, S.snap, t).forEach(function (o) { tile(box, o); }); }
@@ -110,19 +118,19 @@
     else if (!c.events.length) box.appendChild(el('li', '', 'No high-impact US release in the next 7 days on file.'));
     c.events.forEach(function (e) {
       var li = el('li'); if (e.soon) li.dataset.soon = '1';
-      li.appendChild(el('b', '', e.title)); li.appendChild(el('span', 'i', e.in)); li.appendChild(el('span', 'w', e.when + ' · ' + e.src));
+      li.appendChild(el('b', '', e.title)); li.appendChild(el('span', 'i', e.in)); li.appendChild(el('span', 'w', e.when));
       box.appendChild(li);
     });
-    $('mkCalSrc').textContent = 'Sources: ' + (c.sources.join(' + ') || 'none') + (c.medium ? ' · ' + c.medium + ' medium-impact releases not listed' : '') + (c.short ? ' · ' + c.short : '');
+    $('mkCalSrc').textContent = (c.sources.length ? 'From the US release calendars.' : 'No calendar on file.') + (c.medium ? ' ' + c.medium + ' smaller release' + (c.medium === 1 ? '' : 's') + ' not listed.' : '') + (c.short ? ' ' + say(c.short).replace(/^./, function (x) { return x.toUpperCase(); }) + '.' : '');
   }
   function drawHealth(t) {
     var F = window.NQ_FEED, post = null; try { post = F && F.cached(); } catch (e) { post = null; }
     var d = S.daily, src = [
-      { name: 'PC report (the public status post)', t: post && +post.t || null, maxAge: 30 * 60, why: 'no PC report read yet' },
-      { name: 'Daily closes (markets_daily.json)', t: d && builtT(d.built), maxAge: 36 * 3600, why: 'markets_daily.json did not load', note: d && d.nq && d.nq.rows && d.nq.rows.length ? 'NQ through ' + d.nq.rows[d.nq.rows.length - 1][0] : '' },
-      { name: 'US release calendar (news_week.json)', t: S.week && builtT(S.week.built), maxAge: 8 * 86400, why: 'news_week.json did not load' },
-      { name: 'Economic calendar (econ_calendar.json)', t: S.econ && builtT(S.econ.built), maxAge: 8 * 86400, why: 'econ_calendar.json did not load' },
-      { name: 'Bar files check (data_health.json)', t: S.dh && (+S.dh.built_t || builtT(S.dh.built)), maxAge: 3 * 86400, why: 'data_health.json did not load', note: S.dh && S.dh.say }
+      { name: 'PC report', t: post && +post.t || null, maxAge: 30 * 60, why: 'no PC report read yet' },
+      { name: 'Daily closes', t: d && builtT(d.built), maxAge: 36 * 3600, why: 'did not load', note: d && d.nq && d.nq.rows && d.nq.rows.length ? 'NQ to ' + say(d.nq.rows[d.nq.rows.length - 1][0]) : '' },
+      { name: 'US release calendar', t: S.week && builtT(S.week.built), maxAge: 8 * 86400, why: 'did not load' },
+      { name: 'Economic calendar', t: S.econ && builtT(S.econ.built), maxAge: 8 * 86400, why: 'did not load' },
+      { name: 'Price files check', t: S.dh && (+S.dh.built_t || builtT(S.dh.built)), maxAge: 3 * 86400, why: 'did not load', note: S.dh && say(S.dh.say) }
     ];
     if (S.priv) {
       src.unshift({ name: 'Private link: PC markets snapshot', t: S.snap ? S.snapAt / 1000 : null, maxAge: 30, why: S.snapErr || 'the PC did not answer' });

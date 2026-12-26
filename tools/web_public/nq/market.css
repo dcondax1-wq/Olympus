@@ -181,3 +181,5 @@ body[data-market="closed"] .bn .bn-ph{display:none}
 body[data-market="closed"] .say::before{content:"The brain's last read: ";color:var(--fg);font-weight:600}
 main .chips .chip.chip{margin:0;padding:0!important}
 main .chips .chip::before{content:none}
+/* q-charts 12-26: rounding left these a hair under 44 px */
+.lvall,.more summary,.grow summary{min-height:46px}

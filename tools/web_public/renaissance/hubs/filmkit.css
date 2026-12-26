@@ -27,7 +27,7 @@ body.fk .hub-detail, body.fk .hub-nav, body.fk.sheet-open .hub-card { background
 body.fk .hub-card .hub-kick { margin-top: 16px; }
 body.fk .hub-card .hub-cap, body.fk.has-one .hub-card .hub-cap, body.fk .hub-card .hub-means { display: block; overflow: visible; font-size: 14px; line-height: 20px; cursor: auto; }
 body.fk .hub-card .hub-fresh, body.fk .hub-card .hub-right { min-height: 28px; }
-body.fk .hub-card .hub-right::after { inset: -8px -6px; }        /* a 44 px tap area round a quiet chip */
+body.fk .hub-card .hub-right::after { inset: -10px -6px; }        /* a 44 px tap area round a quiet chip */
 body.fk .hub-card .hub-stats b { font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 body.fk .hub-card .lq-walls { display: block; }
 body.fk .hub-detail dd, body.fk .hub-detail-n { font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }

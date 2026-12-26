@@ -16,6 +16,25 @@ const V = window.RCHART.view(54, () => (S.D ? S.D.bars.length : 0), 7), EASE = {
 let cross = null;
 const money = (v) => `${v < 0 ? '-' : '+'}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 const fmtR = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}R`;
+/* ---------------- the day files' shorthand in plain words (pure; tested) ---------------- */
+const WHY = { 'outside hours': 'it came outside LIT\'s hours', 'never filled': 'price never came back to the entry', 'no inducement': 'there was no small trap before it',
+  'displacement too small': 'the turn candle was too small', 'sweep too shallow': 'price barely went past the level', 'blocked by a day rule': 'a rule for that day said no', 'limit not armed': 'the order was not ready yet' };
+const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
+export function sayEvent(text) {
+  const m = /^(long|short) setup \([^)]*\) stopped: ([^;]+)(?:; it would have made ([+-][\d.]+R))?$/.exec(text || '');
+  if (m) return `A ${m[1]} setup stopped short: ${WHY[m[2]] || m[2]}.${m[3] ? ` It would have made ${m[3]}.` : ''}`;
+  return String(text || '').replace(/ \(LIT steps? [\d-]+\)$/, '').replace(/^inducement: (\d+) swings? taken before the sweep$/, (_, n) => `the small trap: ${n} earlier swing${n === '1' ? '' : 's'} taken before the sweep`)
+    .replace(/^displacement \+ the 5m CISD closed back through: the setup is on$/, 'a strong candle closed back through the level: the setup is on').replace(/\bout: be\b/, 'out: stop moved to the entry').replace(/\bout: cut t\d+\b/, 'out: closed on time').replace(/(\d) pts\)/, '$1 points)');
+}
+const GAP = { MISSED: 'The real account missed it.', SLIPPED: 'The real price was worse.', SIZE: 'The size was different.', ONE_POSITION: 'The account was already in another trade.', UNSEEN: 'No record of why.', COMBO: 'It was one of ATLAS\'s trades.' };
+export function sayNote(text) {
+  const m = /^Live (.+?): (\d+) trades? \(([+-]\$[\d,]+)\) vs the twin's (\d+)(?:; gap (\w+))?$/.exec(text || '');
+  if (!m) return String(text || '');
+  const n = +m[2], t = +m[4];
+  return `${m[1]}, real account: ${n ? `${n} trade${n === 1 ? '' : 's'}, ${m[3].replace('+$0', '$0')}` : 'no trade'}. The replayed rules ${t ? `took ${t}` : 'took none'}.${m[5] ? ` ${GAP[m[5]] || ''}`.trimEnd() : ''}`;
+}
+/** open the day where something happens: a little before the first bot step, with candles already on screen */
+function startAt() { const e = S.events.find((x) => x.kind !== 'setup') || S.events[0]; return e ? Math.max(0, e.i - 10) : Math.min(40, S.D.bars.length - 1); }
 async function getJSON(u) { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (_) { return null; } }
 
 /* ---------------- days ---------------- */
@@ -23,10 +42,10 @@ function drawDays() {
   const box = $('rDays'); clear(box);
   const D = (S.idx && S.idx.days) || [];
   $('dayRange').textContent = D.length ? `${dayLabel(S.idx.from)} - ${dayLabel(S.idx.to)}` : 'no days';
-  if (!D.length) { box.appendChild(h('p', 'rnone', 'No replay days built yet (tools/build_replay.py).')); return; }
+  if (!D.length) { box.appendChild(h('p', 'rnone', 'No replay days yet.')); return; }
   for (const d of D) {
     const b = h('button', 'rday' + (d.trades ? ' has' : '')); b.type = 'button'; b.dataset.day = d.day; b.setAttribute('aria-pressed', String(d.day === S.day));
-    b.appendChild(h('span', '', dayLabel(d.day))); b.appendChild(h('small', '', d.trades ? `${d.trades} trade${d.trades === 1 ? '' : 's'}` : `${d.setups} setup${d.setups === 1 ? '' : 's'}`));
+    b.appendChild(h('span', '', dayLabel(d.day))); b.appendChild(h('small', '', d.trades ? `${d.trades} trade${d.trades === 1 ? '' : 's'}` : 'no trade'));
     b.setAttribute('aria-label', `${dayLabel(d.day, true)}: ${d.trades} bot trade${d.trades === 1 ? '' : 's'}, ${d.setups} LIT setups`);
     b.addEventListener('click', () => openDay(d.day));
     box.appendChild(b);
@@ -46,7 +65,7 @@ async function openDay(day) {
   const by = {};
   for (const e of S.events) if (e.id && (e.kind === 'entry' || e.kind === 'exit')) (by[e.id] = by[e.id] || {})[e.kind] = e;
   S.trades = Object.values(by).filter((x) => x.entry);
-  const sc = $('rScrub'); sc.max = String(D.bars.length - 1); sc.value = '0';
+  const sc = $('rScrub'); sc.max = String(D.bars.length - 1); sc.value = '0'; S.p = startAt();
   const ev = S.events.filter((e) => e.kind !== 'setup').length, st = S.events.filter((e) => e.kind === 'setup').length;
   $('rNow').textContent = S.events.length ? `${ev ? `${S.trades.length} bot trade${S.trades.length === 1 ? '' : 's'}` : 'No bot trade'}${st ? ` and ${st} LIT setup${st === 1 ? '' : 's'} that stopped short` : ''} on this day. Press play.`
     : 'No bot event on this day: the candles only.';
@@ -125,14 +144,14 @@ function drawStory(seen) {
   const ol = $('rStory'); clear(ol);
   if (!seen.length) { ol.appendChild(h('li', 'rnone', S.events.length ? 'Nothing yet at this point of the day.' : 'No bot event on this day: the candles only.')); return; }
   const last = seen[seen.length - 1];
-  const now = $('rNow'); clear(now); now.appendChild(h('b', '', last.hm)); now.appendChild(document.createTextNode(last.text));
-  seen.slice().reverse().forEach((e, k) => { const li = h('li', e.bot + (k === 0 ? ' fresh' : '')); li.appendChild(h('b', '', e.hm)); li.appendChild(h('small', '', e.bot === 'ATLAS' ? `ATLAS ${e.member || ''}` : 'LIT')); li.appendChild(document.createTextNode(e.text)); ol.appendChild(li); });
+  const now = $('rNow'); clear(now); now.appendChild(h('b', '', last.hm)); now.appendChild(document.createTextNode(cap(sayEvent(last.text))));
+  seen.slice().reverse().forEach((e, k) => { const li = h('li', e.bot + (k === 0 ? ' fresh' : '')); li.appendChild(h('b', '', e.hm)); li.appendChild(h('small', '', e.bot === 'ATLAS' ? `ATLAS ${e.member || ''}` : 'LIT')); li.appendChild(document.createTextNode(cap(sayEvent(e.text)))); ol.appendChild(li); });
 }
 function drawNotes() {
   const ul = $('rNotes'); clear(ul);
   const N = (S.D && S.D.notes) || [];
-  if (!N.length) { ul.appendChild(h('li', 'rnone', 'No live-account or order-flow note for this day.')); return; }
-  for (const n of N) ul.appendChild(h('li', '', n.text));
+  if (!N.length) { ul.appendChild(h('li', 'rnone', 'Nothing else on file for this day.')); return; }
+  for (const n of N) ul.appendChild(h('li', '', sayNote(n.text)));
 }
 
 /* ---------------- the chart ---------------- */
@@ -200,5 +219,5 @@ async function boot() {
   try { const O = window.OLYMPUS; if (O && O.ready) O.ready(); } catch (_) { /* nothing */ }
   const on = document.querySelector(`.rday[data-day="${S.day}"]`); if (on) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (_) { /* old */ }
 }
-window.NQREPLAY = { S, ready: () => S.ready, play, pause, seek, nextEvent, openDay };
+window.NQREPLAY = { S, sayEvent, sayNote, ready: () => S.ready, play, pause, seek, nextEvent, openDay };
 boot();

@@ -29,7 +29,11 @@
       .replace(/\bNY day session\b/g, 'New York session').replace(/\bday session days\b/g, 'day sessions').replace(/\bPDH\b/g, 'Prior-day high').replace(/\bPDL\b/g, 'Prior-day low')
       .replace(/ for it in the repo\b| in the repo calendar\b| in the repo\b/g, ' on file').replace(/^Next up: FOMC minutes/, 'Next up: Fed minutes, ').replace(/minutes,  /, 'minutes, ').replace(/middle half (\d+)-(\d+)/g, 'half of all days land between $1 and $2');
   }
-  function plainStr(v, n) { var s = plain(str(v, 2000)); if (s.length <= n) return s; var c = s.slice(0, n), e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return e > n * 0.45 ? c.slice(0, e) + '.' : c.slice(0, c.lastIndexOf(' ')) + '…'; }
+  function noLean(s) {   // "Dealers lean lower ... 49%, ... the other way at 48%" is no lean at all: under 5 points apart, say so
+    var m = /^Dealers lean \w+: ([\d,.]+) \(([^)]*)\) is the most likely visit at (\d+)%, ([\d,.]+) the other way at (\d+)%\. /.exec(s);
+    return m && Math.abs(m[3] - m[5]) < 5 ? 'No side stands out: ' + m[3] + '% to reach ' + m[1] + ' (' + m[2] + '), ' + m[5] + '% to reach ' + m[4] + '. ' + s.slice(m[0].length) : s;
+  }
+  function plainStr(v, n) { var s = noLean(plain(str(v, 2000))); if (s.length <= n) return s; var c = s.slice(0, n), e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return e > n * 0.45 ? c.slice(0, e) + '.' : c.slice(0, c.lastIndexOf(' ')) + '…'; }
 
   /** ISO (with or without zone; no zone = ET) / epoch s / epoch ms -> epoch seconds, else null */
   function when(v) {
@@ -141,7 +145,7 @@
         if (!isObj(l)) return;
         var p = num(l.price); if (p == null || p <= 0) return;
         var pt = prob(l.p_touch);
-        all.push({ price: p, priceText: px(p), name: str(l.name, 40) || 'level', kind: str(l.kind, 24), cls: kindClass(l.kind || l.name),
+        all.push({ price: p, priceText: px(p), name: plain(str(l.name, 40)).replace(/^day session close \(gap-fill level\)$/, 'day close, the gap to fill') || 'level', kind: str(l.kind, 24), cls: kindClass(l.kind || l.name),
           p: pt, pText: pt == null ? '' : pct(pt), hub: id, hubName: NAMES[id] || id, stale: h.stale });
       });
     });
@@ -158,7 +162,7 @@
     var above = merged.filter(function (x) { return x.price >= ref; }), below = merged.filter(function (x) { return x.price < ref; });
     above = above.slice(Math.max(0, above.length - maxSide));   // the nearest ones above (list is high -> low)
     below = below.slice(0, maxSide);
-    above.concat(below).forEach(function (x) { x.dist = ref == null ? null : x.price - ref; x.distText = x.dist == null ? '' : (x.dist >= 0 ? '+' : '') + px(x.dist) + ' pts'; x.side = x.price >= ref ? 'above' : 'below'; });
+    above.concat(below).forEach(function (x) { x.dist = ref == null ? null : x.price - ref; x.distText = x.dist == null ? '' : (x.dist >= 0 ? '+' : '') + px(x.dist) + ' points'; x.side = x.price >= ref ? 'above' : 'below'; });
     return { ok: merged.length > 0, price: price, priceText: price == null ? '' : px(price), ref: ref, above: above, below: below, total: merged.length, shown: above.length + below.length };
   }
 
