@@ -521,3 +521,8 @@ research/aegis/litbase/nt_NQNT/
 research/aegis/litbase/nt_NQNT_tol1/
 
 kalshilab/.store/
+memelab/.cache/
+
+# memelab: price bars are made again by python -m memelab.data, never published
+memelab/store/listed/*.csv
+memelab/store/pool_bars*

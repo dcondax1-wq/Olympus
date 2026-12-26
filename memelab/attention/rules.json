@@ -1,0 +1,143 @@
+{
+ "written": "2026-12-26, before any return after an attention event was computed",
+ "already_seen": "The results of lane m-tests (a volume burst rule and a fresh listing rule, both not proven) were read before these rules were written, so those two families here are a repeat with other settings, not a fresh find.",
+ "question": "Does attention come before price, or after?",
+ "coins_own_page": {
+  "DOGE": "Dogecoin",
+  "SHIB": "Shiba Inu (cryptocurrency)",
+  "SAFEMOON1": "SafeMoon",
+  "SAFEMOON": "SafeMoon",
+  "TRUMP": "$Trump",
+  "PEOPLE": "ConstitutionDAO",
+  "PUMP": "Pump.fun",
+  "HMSTR": "Hamster Kombat",
+  "PENGU": "Pudgy Penguins",
+  "CHILLGUY": "$CHILLGUY"
+ },
+ "coins_joke_page": {
+  "MOODENG": "Moo Deng",
+  "PNUT": "Peanut (squirrel)",
+  "POPCAT": "Popcat",
+  "WOJAK": "Wojak"
+ },
+ "page_note": "Own page = the page is about the coin or the project that made it. Joke page = the page is about the animal or meme the coin is named after; those are a separate set. SafeMoon's page counts for V1 until V2's prices start, then for V2. Every other coin in the store has no page (looked up on 2026-12-26: it is missing or sends you to the list on 'Meme coin'). $HAWK, $Libra and LGBcoin have a page but no daily prices in our store: three coins known for their crash are missing here.",
+ "view_jump": {
+  "times": 3.0,
+  "base_days": 28,
+  "base_days_present": 21,
+  "base_median_min": 50,
+  "quiet_days_after": 7,
+  "words": "views on day D at least 3 times the middle of the 28 days before, that middle at least 50 a day, and no other jump of that page in the 7 days before"
+ },
+ "quiet_jump": {
+  "max_move": 0.1,
+  "days": 7,
+  "words": "a view jump while the coin's close is within 10% of its close 7 days earlier: the real 'attention first' case"
+ },
+ "volume_burst": {
+  "times": 3.0,
+  "base_days": 28,
+  "base_days_present": 21,
+  "quiet_days_after": 7,
+  "words": "dollar volume (volume x close) on day D at least 3 times the middle of the 28 days before, no other burst in the 7 days before; only coins with real daily volume"
+ },
+ "listing": {
+  "words": "the first day of a coin's candles on Binance, Coinbase or Kraken",
+  "leave_out": "coins with one price a day (no exchange), and first days 2025-01-04 to 2025-01-06, where Kraken's 720-day window starts and the coin may be older"
+ },
+ "entry": {
+  "views": "open of D+2: the count of day D is published during D+1",
+  "volume": "open of D+1: the bar is closed",
+  "listing": "open of D+1: after the first day"
+ },
+ "holds_days": [
+  1,
+  3,
+  7
+ ],
+ "exit": "open of entry day + hold. No bar that day: the next open within 3 days. A dead coin with no such bar = $0. A living coin whose bars are not there yet = not finished, left out and counted",
+ "usd": 100,
+ "costs": "memelab/costs.py listed_round_trip, its defaults",
+ "base_rate": {
+  "views_volume": "the same coin bought on every other day, same hold, same costs, averaged with the events' own mix of coins",
+  "listing": "every coin of the listing set bought on every day from its 29th on"
+ },
+ "also_beside": "bitcoin over the same days, same costs",
+ "halves": "each family is cut at the date that puts half of its events on each side, found from the event dates alone (python -m memelab.attention events) and written here before the results",
+ "split": {
+  "views": "2024-02-29",
+  "quiet": "2024-10-21",
+  "joke": "2025-12-19",
+  "volume": "2025-11-25",
+  "listing": "2024-12-11",
+  "lead_lag": "2025-01-08"
+ },
+ "range": {
+  "level": 0.95,
+  "how": "whole calendar weeks (Monday to Sunday, UTC) are drawn with replacement, so all coins that move in one week count as one",
+  "draws": 4000,
+  "seed": 1226
+ },
+ "lead_lag": {
+  "lags": [
+   -7,
+   7
+  ],
+  "x": "day-to-day change in log(views + 1)",
+  "y1": "day return of the coin, close to close",
+  "y2": "size of that return, up or down",
+  "how": "each coin's days are turned into ranks inside the coin, then pooled. Lag -3 = the return 3 days BEFORE the views, +3 = 3 days AFTER. Day 0 cannot say which came first. +1 is over before the count is public",
+  "luck_band": "each coin's views are slid along its own days by a random stretch (at least 14 days), 500 times; the band is what the biggest of all 30 numbers reaches in 95% of those"
+ },
+ "shares": {
+  "days": 3,
+  "move": 0.15,
+  "words": "share of view jumps with a move of 15% or more, up or down, over the 3 days before (close D-3 to close D-1 plus day D) and over the 3 days after (close D to close D+3), beside the same share on all other days of those coins"
+ },
+ "tests_counted": {
+  "trade": 15,
+  "lead_lag": 30,
+  "shares": 2,
+  "total": 47
+ },
+ "pass_marks": {
+  "trade": [
+   "at least 30 events in at least 20 separate weeks",
+   "net above $0 per $100 after costs",
+   "net above $0 and above the base rate in both halves",
+   "the 95% range of net is above $0",
+   "still above $0 without its best event",
+   "beats what the luckiest of 15 random-day tests reaches in 95% of tries"
+  ],
+  "before": "views lead price only if a lag from +2 to +7 is outside the luck band with the same sign in both halves AND a view-jump trade test passes all marks. A lag outside the band without a trade test passing = 'a trace, not usable'",
+  "after": "attention follows price if a lag from -7 to -1 (return or its size) is outside the luck band with the same sign in both halves"
+ },
+ "no_change_after": "Nothing above changes once results are seen. Anything added later is marked 'added after'.",
+ "events_counted": {
+  "views": {
+   "events": 62,
+   "weeks": 52,
+   "coins": 8
+  },
+  "quiet": {
+   "events": 21,
+   "weeks": 21,
+   "coins": 6
+  },
+  "joke": {
+   "events": 23,
+   "weeks": 21,
+   "coins": 3
+  },
+  "volume": {
+   "events": 1294,
+   "weeks": 226,
+   "coins": 50
+  },
+  "listing": {
+   "events": 47,
+   "weeks": 28,
+   "coins": 47
+  }
+ }
+}

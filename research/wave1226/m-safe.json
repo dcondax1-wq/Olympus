@@ -1,0 +1,49 @@
+{
+ "lane": "m-safe",
+ "done": false,
+ "summary": "A checker that shows how dangerous a brand-new meme coin looks, and why. Its test against coins that really died is still running, so do not trust its number yet.",
+ "items": [
+  {
+   "t": "A danger checker for meme coins: 25 public facts in, 0 to 100 danger points and plain reasons out. What could not be checked is listed as not checked and never counts as fine",
+   "k": "new",
+   "p": "memelab/safe/rules.json, score.py, facts.py"
+  },
+  {
+   "t": "The same checker for the phone page, with a live check: paste a coin's address and it asks DexScreener, RugCheck, GoPlus and honeypot.is, free and without a key. It only reads",
+   "k": "new",
+   "p": "memelab/safe/facts.js, score.js"
+  },
+  {
+   "t": "A test proves Python and the page give the same answer on 1,500 made-up coins and 18 real ones, and that later looks cannot change a score",
+   "k": "test",
+   "p": "memelab/tests/test_safe.py"
+  },
+  {
+   "t": "A collector that meets brand-new coins on four chains, saves what was known then, and keeps the dead ones",
+   "k": "new",
+   "p": "memelab/safe/collect.py"
+  },
+  {
+   "t": "Of 1845 new Solana coins looked at 4 to 5 minutes after they were made, 1540 (83%) already had under $100 left in the pool",
+   "k": "result",
+   "p": "research/memelab/safe.md"
+  },
+  {
+   "t": "No answer yet: no coin has been watched for a full hour.",
+   "k": "result",
+   "p": "research/memelab/safe.md"
+  },
+  {
+   "t": "1719 of 2442 new Solana coins shared their name with another new coin met the same evening; 176 carried a famous coin's name",
+   "k": "found",
+   "p": "research/memelab/safe.md"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "m-desk: serve copies of memelab/safe/{score.js,facts.js,rules.json} and research/memelab/safe.json; call checkCoin(address, rules). Coin names are strangers' text: textContent only, no links to coins",
+  "One evening, brand-new coins, one hour ahead: nothing is known about older coins or later days. python -m memelab.safe.collect and evaluate can run it again",
+  "Holder lists, pool locks and maker history are often not available for a coin a few minutes old on BNB chain and Ethereum: shown as not checked",
+  "RugCheck may show a holder list that is a few minutes old; Base coins on Aerodrome and v4 pools are not in the sample"
+ ]
+}

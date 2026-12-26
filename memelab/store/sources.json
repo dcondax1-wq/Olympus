@@ -1,0 +1,26 @@
+{
+ "dexscreener": {
+  "at": 1798323984,
+  "note": "pool prices, liquidity, volume; the paid lists (profiles, boosts) are adverts, not a fair sample",
+  "ok": true,
+  "url": "https://api.dexscreener.com"
+ },
+ "geckoterminal": {
+  "at": 1798323984,
+  "note": "newest pools",
+  "ok": true,
+  "url": "https://api.geckoterminal.com/api/v2"
+ },
+ "listed": {
+  "at": 1798323728,
+  "note": "82 coins, 3 stopped trading. The list was typed by hand from coins we could find in Dec 2026, so it leans to coins that got famous. No data found for: BEN",
+  "ok": true,
+  "url": "https://data-api.binance.vision"
+ },
+ "rugcheck": {
+  "at": 1798323984,
+  "note": "newest Solana coins; of 66 seen, 0 never got a pool we could see within 20 minutes",
+  "ok": true,
+  "url": "https://api.rugcheck.xyz/v1/stats/new_tokens"
+ }
+}
