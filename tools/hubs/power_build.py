@@ -9,6 +9,7 @@
           plain base rate. Census revises old months, so this uses today's figures, not the first print: the page says so.
 
     python -X utf8 tools/hubs/power_build.py                # ~8 requests -> nq/hubs/power.json
+    python -X utf8 tools/hubs/power_build.py --force        # download even if the file is less than 6 days old (safe to run nightly without it)
     python -X utf8 tools/hubs/power_build.py --offline      # no network: keep the figures on file, redo the sums and NQ
 
 Free official sources, generic User-Agent. A source that fails keeps its last good part. No account file, no bot code.
@@ -146,8 +147,10 @@ def summarise(raw: dict, nq: list, now: str) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="build nq/hubs/power.json from Census, the Fed and SEC filings")
     ap.add_argument("--offline", action="store_true", help="no network: redo the sums from the figures already on file")
+    ap.add_argument("--force", action="store_true", help="download even when the figures on file are less than 6 days old")
     a = ap.parse_args(argv)
     old = C.last_good(OUT)
+    a.offline = a.offline or (C.recent(old) and not a.force)
     raw, bad = dict(old.get("raw") or {}), []
 
     def part(key, get):

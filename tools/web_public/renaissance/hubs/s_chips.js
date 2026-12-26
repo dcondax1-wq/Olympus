@@ -2,22 +2,25 @@
  * ten slices = ten chip companies, 24 rings = 24 quarters (newest outside), the height of a die = that quarter's sales, its colour = days of
  * unsold stock against that company's own six-year average (blue = lean, red = piled up). The glut of 2022-23 shows as a red ring.
  * The slider grows the wafer ring by ring. Company figures only, never an account. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { filmed } from './filmkit.js?v=2';
 
 const R0 = 1.5, DR = 0.205, TALL = 5.4, DOC = document;
-const LEAN = new THREE.Color(0x1f8fff), EVEN = new THREE.Color(0x9fc4dc), FULL = new THREE.Color(0xff3b30);
+const LEAN = new THREE.Color(0.02, 0.36, 1.0), EVEN = new THREE.Color(0.40, 0.43, 0.46), FULL = new THREE.Color(1.0, 0.07, 0.04);
 const bn = (v) => (v == null ? '—' : v >= 10 ? H.int(v) : H.pts(v, 1)) + ' billion dollars', $b = (v) => '$' + (v >= 10 ? H.int(v) : H.pts(v, 1)) + 'B';
 const pct = (a, b) => { const x = (a / b - 1) * 100; return (x >= 0 ? 'up ' : 'down ') + H.int(Math.abs(x)) + '%'; };
 const qn = (q) => q.slice(5) + ' ' + q.slice(0, 4);
 const avg = (a) => { const b = a.filter((v) => v != null); return b.reduce((s, v) => s + v, 0) / b.length; };
 const day = (s) => H.md(s) + ' ' + s.slice(0, 4);
 
+/* the biggest seller sits at the back, the next ones beside it, the small ones in front, so no tower hides another */
+const seat = (f) => { const a = f.slice().sort((x, y) => y.sales.at(-1) - x.sales.at(-1)), n = a.length, o = new Array(n); a.forEach((x, i) => { o[(i % 2 ? (i + 1) / 2 : n - i / 2) % n] = x; }); return o; };
+
 const hub = {
   id: 'chips', still: 9, clear: 0x000000,
   bloom: { strength: 0.35, radius: 0.55, threshold: 0.9 },
-  orbit: { yaw: -0.5, pitch: 0.74, dist: 27, minPitch: 0.2, maxPitch: 1.45, drift: 0.1 },
+  orbit: { yaw: -1.885, pitch: 0.78, dist: 27, minPitch: 0.2, maxPitch: 1.45, drift: 0.1 },
   oneK: 'Now',
   one({ d }) {
     const a = d.last, b = d.year_ago, k = a.days - b.days;
@@ -25,8 +28,8 @@ const hub = {
       (Math.abs(k) < 5 ? 'steady' : k > 0 ? 'building' : 'shrinking') + ' at ' + H.int(a.days) + ' days.';
   },
   async data() {
-    const d = await json('../../nq/hubs/chips.json');
-    if (!d.firms || !d.firms.length || (d.quarters || []).length < 8) throw new Error('nq/hubs/chips.json is not complete');
+    const d = await maybe('../../nq/hubs/chips.json');
+    if (!d || !d.firms || !d.firms.length || (d.quarters || []).length < 8) throw new Error('no signal or no file yet. Open it again in a minute.');
     return { d };
   },
   text({ d }) {
@@ -47,10 +50,10 @@ const hub = {
   },
   build(ctx, { d }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
-    backdrop(scene, 0x000000, 0x03070c);
+    backdrop(scene, 0x000000, 0x010204);
     scene.environment = studio(ctx.renderer, { keyK: 6, rim: 0xd6ecff, rimK: 9, fill: 0x4f8fc8, fillK: 1, room: 0x04070a });
     const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-6, 9, 5); scene.add(sun);
-    const Q = d.quarters, nq = Q.length, F = d.firms, nf = F.length, RO = R0 + nq * DR, wedge = Math.PI * 2 / nf, gap = 0.07;
+    const Q = d.quarters, nq = Q.length, F = seat(d.firms), nf = F.length, RO = R0 + nq * DR, wedge = Math.PI * 2 / nf, gap = 0.07;
     const top = Math.max(...F.map((f) => Math.max(...f.sales))), hOf = (v) => 0.05 + v / top * TALL;
     const norm = F.map((f) => avg(f.days));
     const tone = (fi, q) => { const v = F[fi].days[q]; if (v == null) return EVEN.clone(); const k = H.clamp((v / norm[fi] - 1) / 0.35, -1, 1);
@@ -64,7 +67,7 @@ const hub = {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
         .replace('#include <emissivemap_fragment>', `vec3 vv = normalize(cameraPosition - vWp); vec2 rd = normalize(vWp.xz + 1e-4); float g = dot(rd, vv.xz) * 2.6 + length(vWp.xz) * 0.16;
-          vec3 film = mix(vec3(0.01, 0.05, 0.12), vec3(0.02, 0.17, 0.19), 0.5 + 0.5 * cos(g * 3.0)); totalEmissiveRadiance += film * (0.25 + 0.75 * pow(1.0 - abs(vv.y), 1.5));`);
+          vec3 film = mix(vec3(0.01, 0.05, 0.12), vec3(0.02, 0.17, 0.19), 0.5 + 0.5 * cos(g * 3.0)); totalEmissiveRadiance += film * (0.25 + 0.75 * pow(clamp(1.0 - abs(vv.y), 0.0, 1.0), 1.5));`);
     };
     const notch = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.2, 24), new THREE.MeshBasicMaterial({ color: 0x000000 })); notch.position.copy(polar(RO + 0.45, 0, -0.08)); scene.add(notch);
 
@@ -81,13 +84,13 @@ const hub = {
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.35 });
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aQ; attribute float aF; uniform float uUp; uniform float uRing; uniform float uN; varying float vTop; varying float vQ; varying float vF; varying float vH;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aQ; attribute float aF; uniform float uUp; uniform float uRing; uniform float uN; varying float vTop; varying float vQ; varying float vF; varying float vH; varying float vG;')
         .replace('#include <begin_vertex>', `vec3 transformed = vec3(position); float grow = smoothstep(0.0, 1.0, clamp(uUp * 1.6 - aQ / uN * 0.6, 0.0, 1.0)) * clamp(uRing - aQ + 1.0, 0.0, 1.0);
-          vH = position.y; transformed.y *= max(grow, 0.004); vTop = normal.y; vQ = aQ; vF = aF;`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTop; varying float vQ; varying float vF; varying float vH; uniform float uRing; uniform float uSel;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 tone = diffuseColor.rgb; diffuseColor.rgb = tone * mix(0.22, 0.5, step(0.5, vTop)) * mix(0.35, 1.0, vH);')
-        .replace('#include <emissivemap_fragment>', `float dim = (uSel < -0.5 || abs(uSel - vF) < 0.5) ? 1.0 : 0.16; float rim = smoothstep(1.4, 0.0, abs(uRing - vQ));
-          diffuseColor.rgb *= dim; totalEmissiveRadiance += tone * dim * (step(0.5, vTop) * (0.20 + 0.55 * rim) + (1.0 - step(0.5, vTop)) * pow(vH, 5.0) * 0.12);`);
+          vH = position.y; transformed.y *= max(grow, 0.004); vTop = normal.y; vQ = aQ; vF = aF; vG = clamp(uRing - aQ + 1.0, 0.0, 1.0);`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTop; varying float vQ; varying float vF; varying float vH; varying float vG; uniform float uRing; uniform float uSel;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 tone = diffuseColor.rgb; diffuseColor.rgb = tone * mix(0.22, 0.5, step(0.5, vTop)) * mix(0.35, 1.0, clamp(vH, 0.0, 1.0));')
+        .replace('#include <emissivemap_fragment>', `float dim = (uSel < -0.5 || abs(uSel - vF) < 0.5) ? 1.0 : 0.16; dim *= mix(0.07, 1.0, vG); float rim = (1.0 - smoothstep(0.0, 1.4, abs(uRing - vQ)));
+          diffuseColor.rgb *= dim; totalEmissiveRadiance += tone * dim * (step(0.5, vTop) * (0.22 + 0.4 * rim) + (1.0 - step(0.5, vTop)) * pow(clamp(vH, 0.0, 1.0), 5.0) * 0.12);`);
     };
     const dies = new THREE.InstancedMesh(geo, mat, N), o = new THREE.Object3D();
     cells.forEach((c, i) => { o.position.copy(polar(c.r, c.a, 0)); o.rotation.set(0, -c.a, 0); o.scale.set(DR * 0.84, hOf(F[c.fi].sales[c.q]), c.w); o.updateMatrix(); dies.setMatrixAt(i, o.matrix); dies.setColorAt(i, tone(c.fi, c.q)); });
@@ -105,7 +108,7 @@ const hub = {
     const sc = ctx.scrub({ walk: true, label: 'Quarter', n: nq, value: nq - 1, fmt: (k) => qn(Q[k]) + ' · ' + H.int(d.total[k].days) + ' days',
       on: (k) => { ring = k; for (const g of tags) g.p.copy(at(g.fi)); if (ctx.redraw) ctx.redraw(); } });
     return filmed({
-      scene, camera, target: new THREE.Vector3(0, 0.7, 0), tags, passes: [new Grade({ exposure: 1.1 })], frame: { w: RO + 0.4, h: 5.7 },
+      scene, camera, target: new THREE.Vector3(0, innerWidth < 900 ? 1.3 : 1.5, 0), tags, passes: [new Grade({ exposure: 1.1 })], frame: { w: RO + 0.9, h: innerWidth < 900 ? 6.4 : 7 },
       picks: () => F.map((f, fi) => detail(fi)),
       onPick: (it) => { sel = it ? it.fi : -1; },
       update(t, dt) {

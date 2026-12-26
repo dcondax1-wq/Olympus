@@ -2,7 +2,7 @@
  * one rack per half year since 2014, as tall as the money going into building US data centres (each server = 2.5 billion dollars a year), and
  * behind them a power line on pylons, as high as the electricity the US makes (index, 2014 = the first pylon). The racks climb past a line that
  * hardly moves. The slider builds the hall half year by half year. US statistics only, never an account. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 import { filmed, lines } from './filmkit.js?v=2';
 
@@ -13,7 +13,7 @@ const n1 = (v) => (v >= 10 ? H.int(v) : H.pts(v, 1)), $b = (v) => '$' + n1(v) + 
 const hub = {
   id: 'power', still: 9, clear: 0x000000,
   bloom: { strength: 0.45, radius: 0.5, threshold: 0.85 },
-  orbit: { yaw: 0.5, pitch: 0.2, dist: 26, minPitch: 0.04, maxPitch: 1.2, drift: 0.1 },
+  orbit: { yaw: innerWidth < 900 ? 0.7 : 0.5, pitch: innerWidth < 900 ? 0.17 : 0.2, dist: 26, minPitch: 0.04, maxPitch: 1.2, drift: 0.1 },
   oneK: 'Now',
   one({ d }) {
     const x = d.dc.now / d.dc.ago;
@@ -21,13 +21,13 @@ const hub = {
       ' a year ago. The electricity it makes is ' + (d.wires.yoy >= 0 ? 'up ' : 'down ') + H.pts(Math.abs(d.wires.yoy), 1) + '%.';
   },
   async data() {
-    const d = await json('../../nq/hubs/power.json');
-    if (!d.racks || d.racks.length < 6 || !d.dc) throw new Error('nq/hubs/power.json is not complete');
+    const d = await maybe('../../nq/hubs/power.json');
+    if (!d || !d.racks || d.racks.length < 6 || !d.dc) throw new Error('no signal or no file yet. Open it again in a minute.');
     return { d };
   },
   text({ d }) {
     const n = d.nq, f = (t) => t.up + ' of ' + t.n, b = d.buyers;
-    put('big', $b(d.dc.now)); put('bigK', 'a year into data centres, ' + mon(d.month));
+    put('big', $b(d.dc.now)); put('bigK', 'a year, ' + mon(d.month));
     put('wires', sg(d.wires.yoy)); put('wiresK', 'Electricity made, in a year (' + sg(d.wires.since) + ' since ' + d.wires.from + ')');
     put('grid', $b(d.power.now)); put('gridK', 'A year into power plants and lines (' + $b(d.power.ago) + ' a year ago)');
     put('price', d.price ? H.pts(d.price.now * 100, 1) + '¢' : 'Not connected'); put('priceK', d.price ? 'Home price per kWh, ' + mon(d.price.month) : 'Home price per kWh: needs a free BLS reading');
@@ -43,7 +43,7 @@ const hub = {
   },
   build(ctx, { d }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.1, 400);
-    backdrop(scene, 0x000000, 0x020807);
+    backdrop(scene, 0x000000, 0x010302);
     scene.environment = studio(ctx.renderer, { keyK: 5, rim: 0xd8fff0, rimK: 8, fill: 0x3f8f78, fillK: 0.8, room: 0x040807 });
     const sun = new THREE.DirectionalLight(0xffffff, 1); sun.position.set(-4, 9, 7); scene.add(sun);
     const R = d.racks, n = R.length, X = (i) => -W / 2 + (i + 0.5) / n * W, hOf = (v) => v / UNIT * UH, bw = W / n * 0.74, bd = 0.78;
@@ -71,7 +71,7 @@ const hub = {
       m.customProgramCacheKey = () => 'dc-rack';
       const q = new THREE.Mesh(box, m); q.position.set(X(i), 0, 0); q.scale.set(bw, hOf(r.dc), bd); q.u = u; world.add(q); return q;
     });
-    const mir = mirror(scene, world, { y: -0.01, keep: 0.82, fade: 12, lift: 0, color: 0x030605, glow: 0x010a07 });
+    const mir = mirror(scene, world, { y: -0.01, keep: 0.82, fade: 12, lift: 0, color: 0x030605, glow: 0x000302 });
 
     /* the power line: five pylons, the wire hangs between them; its height at every half year is the electricity made (2014 = WIRE0) */
     const wy = (i) => WIRE0 * (1 + (R[i].wires ?? R[i - 1].wires) / 100), zW = -2.0, pyl = [0, 6, 12, 18, n - 1], seg = [], add = (a, b) => seg.push(...a, ...b);
@@ -80,20 +80,20 @@ const hub = {
       for (let k = 0; k < L; k++) for (const [a, b] of [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]]) { add(c(k, ...a), c(k + 1, ...a)); add(c(k, ...a), c(k + 1, ...b)); add(c(k + 1, ...a), c(k + 1, ...b)); }
       for (const s of [-1, 1]) { add([x, y, zW], [x, y - 0.02, zW + s * 0.95]); add([x, y - 0.34, zW], [x, y - 0.02, zW + s * 0.95]); add([x, y - 0.02, zW + s * 0.95], [x, wy(i), zW + s * 0.95]); }
     }
-    const steel = lines(new Float32Array(seg), new THREE.Color(0x5c6f78), 1.1, { solid: true, a: 0 }); scene.add(steel.mesh);
+    const steel = lines(new Float32Array(seg), new THREE.Color(0x27323a), 1.1, { solid: true, a: 0 }); steel.mesh.renderOrder = 2; scene.add(steel.mesh);
     const wire = (z) => { const p = []; for (let j = 0; j < pyl.length - 1; j++) { const a = pyl[j], b = pyl[j + 1];
       for (let k = 0; k <= 24; k++) { const f = k / 24; p.push(new THREE.Vector3(H.lerp(X(a), X(b), f), H.lerp(wy(a), wy(b), f) - Math.sin(Math.PI * f) * 0.16, z)); } } return p; };
     const wires = [], wm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: 0 } }, transparent: true,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uT; uniform float uA; varying vec2 vUv; void main(){ float p = fract(vUv.x * 4.0 - uT * 0.16); float g = exp(-pow((p - 0.5) * 16.0, 2.0)); gl_FragColor = vec4(mix(vec3(0.22, 0.42, 0.56), vec3(0.9, 1.3, 1.6), g), uA * step(vUv.x, uA)); }' });
-    for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire(zW + s * 0.95)), ctx.lite ? 120 : 260, 0.022, 6, false), wm); scene.add(t); wires.push(t); }
+      fragmentShader: 'uniform float uT; uniform float uA; varying vec2 vUv; void main(){ float p = fract(vUv.x * 4.0 - uT * 0.16); float g = exp(-pow((p - 0.5) * 16.0, 2.0)); gl_FragColor = vec4(mix(vec3(0.30, 0.62, 0.85), vec3(1.0, 1.5, 1.9), g), uA * step(vUv.x, uA)); }' });
+    for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire(zW + s * 0.95)), ctx.lite ? 120 : 260, 0.022, 6, false), wm); t.renderOrder = 3; scene.add(t); wires.push(t); }
 
     let cur = n - 1, sel = -1;
     const head = (i) => new THREE.Vector3(X(i), hOf(R[i].dc) + 0.14, 0);
     const tags = [
       { el: ctx.tag('<b>Data centres</b> <i>' + $b(R[n - 1].dc) + '</i>', '#4FE3A5', 'r'), p: head(n - 1), key: true, now: true },
-      { el: ctx.tag('<b>Electricity made</b> <i>' + sg(d.wires.since) + ' since ' + d.wires.from + '</i>', '#BFE4FF', ''), p: new THREE.Vector3(X(3), wy(3) + 0.1, zW + 0.95), key: true },
-      ...[0, 8, 16].map((i) => ({ el: ctx.tag('<i>' + R[i].k.slice(0, 4) + '</i>', '#9FB8B0', ''), p: new THREE.Vector3(X(i), hOf(R[i].dc) + 0.2, 0), key: false })),
+      { el: ctx.tag('<b>Electricity made</b> <i>' + sg(d.wires.since) + ' since ' + d.wires.from + '</i>', '#BFE4FF', ''), p: new THREE.Vector3(X(0), wy(0) + 0.95, zW), key: true },
+      ...[0, 8, 16, 20].map((i) => ({ el: ctx.tag('<i>' + R[i].k.slice(0, 4) + '</i>', '#9FB8B0', ''), p: new THREE.Vector3(X(i), hOf(R[i].dc) + 0.2, 0), key: false })),
     ];
     const pick = (i) => ({ i, p: head(i), kick: 'Half year', title: R[i].months, color: '#4FE3A5',
       rows: [['Data centres', n1(R[i].dc) + ' billion dollars a year'], ['Power supply', n1(R[i].power) + ' billion dollars a year'], ['Electricity made', R[i].wires == null ? '—' : sg(R[i].wires) + ' against ' + d.wires.from]],
@@ -101,7 +101,7 @@ const hub = {
     const sc = ctx.scrub({ walk: true, label: 'Half year', n, value: n - 1, fmt: (k) => R[k].months.replace(/^(\w+) to /, '$1 to ') + ' · ' + $b(R[k].dc),
       on: (k) => { cur = k; tags[0].p.copy(head(k)); tags[0].el.querySelector('i').textContent = $b(R[k].dc); tags[0].w = null; if (ctx.redraw) ctx.redraw(); } });
     return filmed({
-      scene, camera, target: new THREE.Vector3(0.2, 2.9, -0.6), tags, picks: () => R.map((r, i) => pick(i)).slice(0, cur + 1), passes: [new Grade({ exposure: 1.15 })], frame: { w: 6.1, h: 4.6 },
+      scene, camera, target: new THREE.Vector3(0.2, innerWidth < 900 ? 2.5 : 2.9, -0.6), tags, picks: () => R.map((r, i) => pick(i)).slice(0, cur + 1), passes: [new Grade({ exposure: 1.15 })], frame: innerWidth < 900 ? { w: 5.2, h: 4.6 } : { w: 6.4, h: 4.4 },
       onPick: (it) => { sel = it ? it.i : -1; },
       update(t, dt) {
         const e = dt ? 1 - Math.exp(-dt * 11) : 1;

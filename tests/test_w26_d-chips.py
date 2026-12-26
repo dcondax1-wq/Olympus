@@ -83,6 +83,29 @@ ok("chips: --offline repeats the same company figures", again["last"] == c["last
 again = P.summarise(w["raw"], C.nq_days(), w["built"])
 ok("power: --offline repeats the same figures", again["racks"] == w["racks"] and again["buyers"] == w["buyers"])
 
+# ---- a source that is down keeps its last good part and the old date, and an old date is not hidden
+import contextlib, tempfile  # noqa: E401,E402
+C.time.sleep = lambda s: None
+
+
+def down(url, timeout=0):
+    raise OSError("HTTP Error 429")
+
+
+for mod, good in ((C, c), (P, w)):
+    tmp = os.path.join(tempfile.mkdtemp(), "x.json")
+    C.write(tmp, {**good, "built": "2026-01-02T00:00:00Z"})
+    keep, mod.OUT, C.fetch = mod.OUT, tmp, down
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = mod.main([])
+    got = json.load(open(tmp, encoding="utf-8"))
+    ok("%s: every source down keeps the figures and the old date" % os.path.basename(keep), rc == 0 and got["raw"] == good["raw"] and got["asof"] == "2026-01-02" and got["stale"])
+    os.remove(tmp)
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = mod.main([])
+    ok("%s: nothing on file and no network writes nothing" % os.path.basename(keep), rc == 1 and not os.path.exists(tmp))
+    mod.OUT = keep
+
 # ---- the pages
 for name in ("chips", "power"):
     html = open(os.path.join(HUB, name + ".html"), encoding="utf-8").read()

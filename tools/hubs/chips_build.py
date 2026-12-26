@@ -7,6 +7,7 @@
           year before and when they were falling, with the count and the plain base rate next to it (data/NQ_1d.csv, never Yahoo / CFD).
 
     python -X utf8 tools/hubs/chips_build.py                # 10 requests to data.sec.gov -> nq/hubs/chips.json
+    python -X utf8 tools/hubs/chips_build.py --force        # download even if the file is less than 6 days old (safe to run nightly without it)
     python -X utf8 tools/hubs/chips_build.py --offline      # no network: keep the filings on file, redo the sums and NQ
 
 Free official source, generic User-Agent, a pause between requests. A company that fails to load keeps its last good figures.
@@ -196,11 +197,22 @@ def last_good(path: str) -> dict:
         return {}
 
 
+def recent(old: dict, days: int = 6) -> bool:
+    """the figures on file are complete and less than a week old: companies file once a quarter, so the nightly run need not download them again"""
+    try:
+        built = dt.datetime.fromisoformat(old["built"].replace("Z", "+00:00"))
+    except (KeyError, ValueError):
+        return False
+    return not old.get("stale") and (dt.datetime.now(dt.timezone.utc) - built).days < days
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="build nq/hubs/chips.json from SEC filings")
     ap.add_argument("--offline", action="store_true", help="no network: redo the sums from the filings already on file")
+    ap.add_argument("--force", action="store_true", help="download even when the figures on file are less than 6 days old")
     a = ap.parse_args(argv)
     old = last_good(OUT)
+    a.offline = a.offline or (recent(old) and not a.force)
     firms, bad = dict(old.get("raw") or {}), []
     if not a.offline:
         for tk, cik, *_ in FIRMS:
