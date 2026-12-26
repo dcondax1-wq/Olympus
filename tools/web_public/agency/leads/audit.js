@@ -76,7 +76,8 @@ function render() {
 
   const pr = h('div', 'print'), go = (them) => { document.body.classList.toggle('for-them', them); print(); }; pr.append(btn('btn', 'Print for you', () => go(false)));
   if (!stop) pr.append(btn('btn', 'Print for them', () => go(true)));
-  R.append(sec('On paper', 'mine', pr)); doc.append(h('p', 'they small', `Checked ${C.dayWords(d.checked)} from the public web. ${d.credit}`));
+  R.append(sec('On paper', 'mine', pr)); const me = obj(C.TOUCH_KEY).me || {}, by = [me.your_name, me.your_business, me.your_phone, me.your_email].filter((x) => typeof x === 'string' && x.trim() && !x.trim().startsWith('[')).join(', ');
+  doc.append(h('p', 'they sign', 'From: ' + (by || '______________________________________________')), h('p', 'they small', `Checked ${C.dayWords(d.checked)} from the public web. ${d.credit}`));
 }
 async function boot() {
   const id = new URLSearchParams(location.search).get('id'), [j, rules] = await Promise.all([json('./top100.json'), json('../callrules.json')]);
