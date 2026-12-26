@@ -13,9 +13,9 @@ export function drawWords(cx, w, h, words) {
   if (!words || !(words.head || words.name)) return; const wide = w > h * 1.15, tall = h > w * 1.6, u = Math.min(w, h), x = wide ? w * .06 : u * .075, max = wide ? w * .40 : w - x * 2; cx.save(); cx.fillStyle = '#fff'; cx.textBaseline = 'alphabetic';
   let fs = Math.round(u * (wide ? .092 : .104)), ls; do { cx.font = `700 ${fs}px ${FONT}`; try { cx.letterSpacing = `${-fs * .022}px`; } catch (e) { /* older phones */ } ls = lines(cx, words.head || '', max); fs -= 4; } while (fs > u * .05 && (ls.length > (wide ? 4 : 3) || ls.some(l => cx.measureText(l).width > max))); fs += 4;
   let y = wide ? h / 2 - (ls.length * fs * 1.06) / 2 : tall ? h * .135 : h * .085; const nm = Math.round(u * .034);
-  if (words.name) { cx.font = `600 ${nm}px ${FONT}`; try { cx.letterSpacing = '0px'; } catch (e) { /* */ } cx.globalAlpha = .86; cx.fillText(words.name, x, y, max); cx.globalAlpha = 1; } y += fs * 1.28;
+  if (words.name) { cx.font = `600 ${nm}px ${FONT}`; try { cx.letterSpacing = '0px'; } catch (e) { /* */ } cx.globalAlpha = .86; cx.fillText(words.name, x, y, max); cx.globalAlpha = 1; } y += fs * (words.name || !wide ? 1.28 : .72);
   cx.font = `700 ${fs}px ${FONT}`; try { cx.letterSpacing = `${-fs * .022}px`; } catch (e) { /* */ } for (const l of even(cx, words.head || '', max)) { cx.fillText(l, x, y); y += fs * 1.06; }
-  if (words.line) { cx.font = `400 ${Math.round(u * .037)}px ${FONT}`; try { cx.letterSpacing = '0px'; } catch (e) { /* */ } cx.globalAlpha = .86; y += u * .012; for (const l of lines(cx, words.line, max * .96).slice(0, 3)) { cx.fillText(l, x, y); y += u * .053; } } cx.restore();
+  if (words.line) { cx.font = `400 ${Math.round(u * .037)}px ${FONT}`; try { cx.letterSpacing = '0px'; } catch (e) { /* */ } cx.globalAlpha = .86; y += u * .012; for (const l of even(cx, words.line, max * .96).slice(0, 3)) { cx.fillText(l, x, y); y += u * .053; } } cx.restore();
 }
 function stage(cut, scene, shape, words) {
   const { w, h } = shape, gl = document.createElement('canvas'); gl.width = w; gl.height = h; const P = createPainter(gl); if (!P) throw new Error('This browser cannot draw films.');
