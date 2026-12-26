@@ -23,11 +23,12 @@ const T0 = at('2026-12-25T14:00:00Z');
   const every = q.concat(B.questionsOf(W, G, q.map((x) => x.q)));
   for (const x of every) { const id = N.match(x.q); const r = id ? await n.ask(x.q) : null; check(`c. "${x.q}": ${id ? 'answered from the files' : 'left to the next engine'}, no click that is Claude's`, id ? r && r.text.length > 10 && r.from && !HANDS.test(r.text) : /week|PC OK/.test(x.q), r); } }
 // every hour from Dec 24 to Jan 8: never his hands, never longer than the limit, never an empty question
-{ const say = []; let long = 0, few = 0, over = null;
+{ const say = []; let long = 0, few = 0, over = null, noon = null;
   for (let t = at('2026-12-24T05:00:00Z'); t < at('2027-01-08T05:00:00Z'); t += 6 * 3600e3) { const [W, G] = await see(t), b = B.briefOf(W, G, null, []), h = B.headOf(W, G, null), q = B.questionsOf(W, G, []);
-    say.push(...(b ? b.lines.flatMap((l) => [l.cap, l.say]) : []), h ? h.line + ' ' + h.sub : '', ...q.flatMap((x) => [x.q, x.why])); if (b && b.lines.reduce((s, l) => s + B.words(l.say), 0) > B.LIMIT) long++; if (q.length !== 3) few++; if (W.today === '2026-12-28') over = h; }
+    say.push(...(b ? b.lines.flatMap((l) => [l.cap, l.say]) : []), h ? h.line + ' ' + h.sub : '', ...q.flatMap((x) => [x.q, x.why])); if (b && b.lines.reduce((s, l) => s + B.words(l.say), 0) > B.LIMIT) long++; if (q.length !== 3) few++; if (W.today === '2026-12-28') { over = h; if (t === at('2026-12-28T17:00:00Z')) noon = h; } }
   check('d. 15 days, every 6 hours: never arm, start, size or place', !say.some((x) => HANDS.test(x)), say.find((x) => HANDS.test(x))); check('d. always short, always three questions', !long && !few, [long, few]);
-  check('d. on the day itself it says so', over && /Today keeps your accounts alive/.test(over.line) && !HANDS.test(over.sub), over); }
+  check('d. on the day itself it says so: who, until when (12-26: it said only "Today keeps your accounts alive.")', noon && noon.line === '2 accounts need a trade today.' && /PC is off\. Have the bot on before 3:15 PM ET\./.test(noon.sub) && !HANDS.test(noon.sub), noon);
+  check('d. after 3:48 PM with no word from the PC: check those accounts, and who is next', over && over.line === 'Check 2 accounts in the MFFU app.' && /no word that they did/.test(over.sub) && !HANDS.test(over.sub), over); }
 { const [W, G] = await see(T0, { files: {} }); check('e. no files: no brief, no sentence (never a guess), still three questions', B.briefOf(W, G, null, []) === null && B.headOf(W, G, null) === null && B.questionsOf(W, G, []).length === 3, [W, G]); }
 // f. the PC posts but the bot is stopped: its balances are the last report's (now.js), never "live"
 { const t = T0 / 1000, acc = (x) => ({ has: true, pc: { state: 'flat', age: 60, heardT: t - 60 }, ops: { armed: { paused: 'Tue Jan 5' } }, trades: [], accounts: [{ id: 'atlas', balance: 429, toGo: 921, room: 546, ...x }] });

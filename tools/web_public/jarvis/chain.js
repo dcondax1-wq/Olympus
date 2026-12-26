@@ -636,6 +636,7 @@ export function createJarvis(opts) {
     await within(ready, 6000); await within(packsP, 4000);
     // hello = hello and the one thing that matters today, from his own goals page
     if (/^(?:yo+|hey+|hi+|hello|sup|wa+ss?up|wass?up|what'?s up|what up|whats good|howdy|hiya)(?:[, ]+(?:jarvis|man|bro|dude|sir|there|buddy|my man|bud))*\W*$/i.test(t) && Now) {
+      const u = typeof Now.urgent === 'function' ? await within(Now.urgent('what should i do today'), 5000) : null; if (u && u.text) return norm({ ...u, text: `Hey. ${u.text}`, say: `Hey. ${u.say}` }, 'now');
       const n = await within(exact('what should i do today'), 5000), l = n && !n.private && n.intent === 'n_today' ? n.text.split('\n').filter((x) => !/^(Planner|News):/.test(x)) : [], one = l.find((x) => /^Next:/.test(x)) || l[1] || l[0];
       if (one) return norm({ text: `Hey. ${one.replace(/^Next: /, 'The one thing that matters: ')}`, intent: 'hello', from: n.from, links: n.links }, 'now');
     }
@@ -688,6 +689,8 @@ export function createJarvis(opts) {
     text = said(text);                                    // "zlarrior 25" = the 25K #2, "the big one" = the 50K, "wut" = what: the same names for every module
     // 0--. the keep-alive deadline (now.js 'due'): a missed day can cost an account, so no page or balance rule gets it first
     try { if (Now && Now.match(text) === 'due') { const r = await within(Now.ask(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
+    // and on the day itself (or the evening before) "good morning", "brief me", "what do I need to do today" lead with it
+    try { if (Now && typeof Now.urgent === 'function') { const r = await within(Now.urgent(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below
     try { if (Reach && typeof Reach.ask === 'function' && Reach.match(text)) { const r = await within(Reach.ask(text), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); if (r && r.text) gone = r; } } catch (_) { /* the order below answers */ }
     if (!PRIVATE_C.test(cidOf(text) || '')) { const k = await knows(text); if (k) return k; }

@@ -9,7 +9,7 @@
 // Rules: every number comes from a file and says how old it is; no file = no answer (null), never a guess. JARVIS never tells him to arm an
 // account, type the live phrase, change sizing or place an order: he says "Ask Claude for the next click." (safe() below also holds every OTHER
 // answer engine, the AI brain included, to that: chain.js runs it on each reply.)
-//   match(q) -> '<intent>' | null      createNow({ get, live, now, storage }) -> { ask(q) -> Promise<reply | null>, chips() -> Promise<[q]>, brief() }
+//   match(q) -> '<intent>' | null      createNow({ get, live, now, storage }) -> { ask(q) -> Promise<reply | null>, urgent(q) -> Promise<reply | null>, chips() -> Promise<[q]>, brief() }
 //   reply = { text, say, links: [{ href, label }], intent: 'n_<id>', from }
 // Plain ES2020, no lookbehind, no DOM. Test: tests/test_jarvis_30.mjs.
 
@@ -111,7 +111,7 @@ const INTENTS = [
 /** the first intent that fits, or null (instant: no data) */
 export function match(q0) { const q = N(q0); if (q.trim().length < 2 || has(q, OTHER)) return null; for (const [id, t] of INTENTS) { try { if (t(q)) return id; } catch (_) { /* next */ } } return null; }
 
-const ALWAYS = { hands: 1, buy: 1, cut: 1, claude: 1, odds: 1, danger: 1, pause: 1 };        // answered with the PC on too; the rest is the live report's then
+const ALWAYS = { hands: 1, buy: 1, cut: 1, claude: 1, odds: 1, danger: 1, pause: 1, due: 1 };        // answered with the PC on too; the rest is the live report's then
 const LIVE_ONLY = { pc: 1, trades: 1, yest: 1, nq: 1, real: 1 };          // the PC posts but the bot is stopped (no balances): these still belong to the live report, the rest to the files
 const LINKS = { mffu: ['renaissance/mffu.html', 'MFFU center'], goals: ['business/goals.html', 'Goals'], bots: ['renaissance/bots.html', 'Bots HQ'], planner: ['renaissance/planner.html', 'Planner'],
   trading: ['renaissance/trading.html', 'Trading'], decide: ['business/plan.html#decide', 'Decisions'], money: ['renaissance/money.html', 'Money'], chart: ['nq/index.html#chartCard', 'NQ chart'] };
@@ -130,8 +130,13 @@ export function oddsOf(goals, key) {
 /** a plan line without a click that is Claude's to give */
 const planLine = (w) => { const t = String(w.what || '').trim(); if (!HANDS(t) && !/\.bat\b/i.test(t)) return t; const i = t.indexOf(': '); return `${i > 0 ? t.slice(0, i).replace(/^[A-Z][a-z]+day, /, '') : 'Keep-alive day'}: have the PC on and ask Claude for the next click`; };
 const names = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
-/** one day of W.clock -> "2 accounts need a trade by Mon Dec 28." (the wave's words) */
-export const needs = (c) => `${c.names.length} account${c.names.length === 1 ? ' needs' : 's need'} a trade by ${c.day}.`;
+/** one day of W.clock -> "2 accounts need a trade by Mon Dec 28." (the wave's words); a day that only counts when the trade before was missed says so */
+export const needs = (c) => `${c.names.length} account${c.names.length === 1 ? ' needs' : 's need'} a trade by ${c.day}${c.if ? `, only if ${c.if}` : ''}.`;
+/* 12-26 (Tue Dec 29, 10 AM, the PC off: 'Nothing for the bots today' on the last day of 3 accounts): what he may ask on such a day. Everything else keeps its order. */
+const TODAYISH = /\b(good (morning|afternoon|evening)|morning (jarvis|brief)|brief me|(daily|morning) brief(ing)?|catch me up|whats up|what did i miss|is (there )?anything (due|urgent|today|important|wrong)|anything (due|urgent|i need|for me|to do|today|wrong|important)|whats (due|on|the plan|important)( for)?( me)?( today| now)?|what is due|due today|what needs me|needs my attention|next click|deadlines?|what (should|do|must|can) (i|we) (have to |need to )?(do|focus on)|what to do|what do i need|do i (need|have) to do (anything|something)|(todays|my) (plan|priority|priorities|to ?-?dos?|day|tasks))\b/;
+const NOT_TODAY = /\b(agency|leads?|clients?|websites?|kalshi|taxe?s?|payouts?|email|shift|birthday|bills?|gym|news|weather|yesterday|next week|this week|month|year|if|january|jan|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/;
+/** does he ask what matters now? (instant) */
+export const asksToday = (q0) => { const q = N(q0); return TODAYISH.test(q) && !NOT_TODAY.test(q) && !/ (about|with|why|how|when|where|who) /.test(q) && q.trim().split(' ').length <= 10; };
 const dot = (s) => (/[.!?]$/.test(s) ? s : s + '.');
 const planWhy = (w) => sentences(w.why).filter((s) => !HANDS(s) && !/\.bat\b|unarmed/i.test(s)).join(' ');
 
@@ -169,14 +174,36 @@ export function createNow(opts) {
     /* 12-25: the 7-day clocks, by the day they run out ("5 accounts by Mon Dec 28" was every running clock; 2 are due that day). Source: the week
        file's clock[].hard; without it, the plan's own "Last day <date>: <accounts>" words. [{ date, day, names }] soonest first */
     const by = {}, wk = arr(obj(wr).weeks).find((x) => isObj(x) && arr(x.clock).length), late = (x) => String(x.last_fill || '') > today;
-    for (const c of wk ? wk.clock : []) if (isObj(c) && /^\d{4}-\d\d-\d\d$/.test(String(c.hard)) && c.hard >= today && !late(c)) (by[c.hard] = by[c.hard] || []).push(CLOCK_NAME[String(c.name).toLowerCase()] || String(c.name));
+    /* 12-26: the PC's own post beats the week file (the trades happened: the warning ends); the plan's rows (goals.json week[].k7) say which day only
+       counts when the trade before was missed, and give the next last day once every clock on file has run out */
+    const k7 = obj(M.k7), posted = k7.src === 'post' ? arr(k7.days).filter((x) => isObj(x) && String(x.date) >= today) : [], pl = W.week.filter((x) => isObj(x.k7) && x.status !== 'done');
+    if (posted.length) posted.forEach((x) => { by[x.date] = arr(x.names).map((n) => CLOCK_NAME[String(n).toLowerCase()] || String(n)); });
+    else for (const c of wk ? wk.clock : []) if (isObj(c) && /^\d{4}-\d\d-\d\d$/.test(String(c.hard)) && c.hard >= today && !late(c)) (by[c.hard] = by[c.hard] || []).push(CLOCK_NAME[String(c.name).toLowerCase()] || String(c.name));
     W.clock = Object.keys(by).sort().map((x) => ({ date: x, day: dayName(x), names: by[x] }));
+    if (W.clock.length) W.week = W.week.filter((x) => !isObj(x.k7) || W.clock[0].date <= (x.k7.act ? addDays(x.date, 6) : x.date));       // a later last day on file = that row is done
+    else { const p = pl.find((x) => !x.k7.act); if (p) W.clock = [{ date: p.date, day: dayName(p.date), names: arr(p.k7.names).map(String) }]; }
+    if (!posted.length) W.clock.forEach((c) => { const r = pl.find((x) => x.date === c.date && x.k7.if); if (r) c.if = String(r.k7.if); });
     if (!W.clock.length) W.clock = lastDays(W).map((x) => ({ day: x.day, date: (W.week.find((w) => dayName(w.date) === x.day) || {}).date || '', names: x.who.split(/, | and /).filter(Boolean) }));
+    W.due = dueNow(W, pl);
     let back = today; while (W.off.includes(back)) back = addDays(back, 1); W.back = back;
     const lp = obj(obj(M.ops).armed).paused, hold = String(obj(W.goals.hold).until || ''), endLine = arr(W.goals.week).find((x) => /pause ends/i.test(String(obj(x).why)));
     W.pause = W.fresh ? (lp ? { live: true, label: String(lp) } : null) : (hold || endLine) ? { live: false, until: hold || endLine.date, label: dayName(hold || endLine.date), more: endLine ? sentences(endLine.why).filter((s) => !/pause ends/i.test(s) && !HANDS(s)).join(' ') : '' } : null;
     W.paused = !!W.pause && (W.pause.live || today < W.pause.until);
     return W;
+  }
+  /** the last day to trade that is today or tomorrow, or the day the bot trades by itself: { d, date, n, names, by, if, off, line, sub } | null.
+   *  The same rules as renaissance/ren-live.js k7Card: the trades go out 3:33 to 3:48 PM ET, the bot has to be on before 3:15 PM */
+  function dueNow(W, pl) {
+    const c = W.clock[0], p = partsOf(W.t), min = +p.hour * 60 + +p.minute, late = min >= 15 * 60 + 48, days = (d) => Math.round((noon(d) - noon(W.today)) / 864e5); if (!c || !c.date) return null;
+    const a = pl.find((x) => x.k7.act && x.date < c.date && !(x.date === W.today && late)), act = W.m.k7 && W.m.k7.src === 'post' ? String(W.m.k7.act || '') : a ? a.date : '';
+    const own = act && act <= c.date && act >= W.today && !(act === W.today && late), date = own ? act : c.date, d = days(date); if (d > 1) return null;
+    const A = obj(obj(W.m.ops).armed), unarmed = W.fresh && num(A.n) != null && num(A.of) > 0 && A.n < A.of, on = W.fresh && !unarmed && obj(W.m.k7).on !== false, row = pl.find((x) => x.date === date), by = row && row.k7.before ? String(row.k7.before) : '3:15 PM ET';
+    const all = W.clock.flatMap((x) => x.names), nm = own ? (W.m.k7 && W.m.k7.src === 'post' ? all.slice(0, num(W.m.k7.actN) || all.length) : all) : c.names, n = nm.length, acc = `${n} account${n === 1 ? '' : 's'}`, day = d ? `tomorrow, ${dayName(date)}` : 'today', only = !own && c.if ? `Only if ${c.if}. ` : '', next = W.clock.find((x) => days(x.date) === 1);
+    const o = { d, date, n, names: nm, by, if: only ? c.if : '', off: !W.fresh };
+    if (own && on) return Object.assign(o, { line: `The bot trades ${acc} by itself ${day}, 3:33 PM ET.`, sub: 'Leave the PC and bot on until 4 PM ET.', safe: true });
+    if (!d && late) return Object.assign(o, { by: '', line: `Check ${acc} in the MFFU app: ${names(nm)}.`, sub: `${only ? `If ${c.if}, today was the last day to trade, and` : 'Today was the last day to trade and'} I have no word that ${n === 1 ? 'it' : 'they'} did.${next ? ` ${next.names.length} more need one tomorrow: have the bot on before ${by}.` : ''}` });
+    return Object.assign(o, { line: `${acc} ${only ? 'may need' : n === 1 ? 'needs' : 'need'} a trade ${day}: ${names(nm)}.`,
+      sub: `${only}${!W.fresh ? 'The PC is off. ' : unarmed ? 'The bot is on, but not armed, so no trade goes out. ' : ''}${!d && min >= 15 * 60 + 15 ? 'The bot has to be on right now: the trades stop at 3:48 PM ET.' : `Have the bot on before ${by}${d ? ' tomorrow' : ''}.`}${own ? ` Last day: ${c.day}.` : ''}` });
   }
   const asOf = (W) => (W.t0 ? `${dayName(etDay(W.t0 * 1000))}, ${clock(W.t0 * 1000)} ET` : '');
   const from = { acct: (W) => (W.acct ? 'The PC, live' : `The PC's last report, ${asOf(W)}`), goals: (W) => `Goals page, ${dayName(String(W.goals.updated || '').slice(0, 10))}` };
@@ -208,6 +235,8 @@ export function createNow(opts) {
       const who = `${needs(c[0]).replace(/\.$/, '')}: ${names(c[0].names)}.`, then = c[1] ? `Last day ${c[1].day}: ${names(c[1].names)}.` : '', st = W.week.find((x) => /\bleave the pc\b/i.test(x.what)), stay = st ? `${dot(st.what)}` : '', src = from.goals(W), ln = ['goals', 'mffu'];
       if (k === 'stay') return st ? reply('due', `${stay}\n${planWhy(st)}`, src, ln) : null;
       if (k === 'miss') { const f = W.rows.find((x) => x.funded && c[0].names.some((n) => /atlas/i.test(n))); return reply('due', `MFFU can close ${names(c[0].names)}.\nThey allow 7 days without a trade, and ${c[0].day} is the last one for ${c[0].names.length === 1 ? 'it' : 'them'}.${f ? ` ATLAS is your funded one (${usd(f.bal, true)}).` : ''}${then ? '\n' + then : ''}\nSo have the bot on by ${by}.`, src, ln); }
+      if (k === 'when' && W.fresh && !(W.due && !W.due.safe)) { const a = String(obj(W.m.k7).act || ''); return reply('due', `The PC is on now.\n${a ? `The bot trades by itself ${dayName(a)}, 3:33 PM ET: leave the PC and bot on until 4 PM ET that day.` : needs(c[0])}`, from.acct(W), ln); }
+      if (k === 'when' && W.due) return reply('due', `${W.due.line}\n${W.due.sub}${then && !W.due.d && W.due.date === c[0].date ? ' ' + then : ''}${stay && !W.due.if ? '\n' + stay : ''}\n${CLICK}`, src, ln);
       if (k === 'risk') return reply('due', `${who}\n${then ? then + '\n' : ''}MFFU can close an account after 7 days without a trade. The bot places it if it is on${cut ? ` before ${cut}` : ''}.`, src, ln);
       return reply('due', `${k === 'before' && c[0].date > W.today ? `No, not before ${c[0].day}.\nThen have the PC and bot on${cut ? ` before ${cut}` : ''}` : by}.\n${who}${then ? ' ' + then : ''}${stay ? '\n' + stay : ''}\n${CLICK}`, src, ln); },
     danger: (W, q) => { const ks = accountsIn(q), rs = W.rows.filter((r) => r.room != null && (!ks.length || ks.includes(r.key))).sort((x, y) => x.room / x.max - y.room / y.max); if (!rs.length) return null; const r = rs[0];
@@ -227,9 +256,9 @@ export function createNow(opts) {
     trades: (W) => (W.isOff ? reply('trades', `No trades today.\n${offShort(W)} ${pauseShort(W)}`.trim(), 'Planned PC-off days', ['trading']) : null),
     yest: (W) => { const y = addDays(W.today, -1); return W.rows.length ? reply('yest', `I have no day total for yesterday (${dayName(y)}).\n${W.off.includes(y) ? 'The PC was on your planned-off list. ' : ''}The last numbers it sent are from ${asOf(W)}.`, from.acct(W), ['mffu'], `I have no day total for yesterday. The last numbers are from ${asOf(W)}.`) : null; },
     pc: (W) => (W.isOff ? reply('pc', `Off, by your choice.\n${offShort(W)} Planned back ${dayName(W.back)}. ${pauseShort(W)}`.trim(), 'Planned PC-off days' + (W.t0 ? ` · last report ${asOf(W)}` : ''), ['bots']) : null),
-    today: (W) => { if (!W.isOff && !W.paused) return null; const d = openDec(W), n = W.week.find((w) => w.date > W.today && !w.auto) || W.week.find((w) => w.date > W.today), mine = W.week.filter((w) => w.date === W.today && !w.auto), tk = tasksToday(W), ls = [];
-      if (mine.length) ls.push(...mine.map((w) => `Today: ${dot(planLine(w))}`)); else ls.push('Nothing for the bots today.');
-      ls.push(`${W.isOff ? offShort(W) + ' ' : ''}${pauseShort(W)}`.trim());
+    today: (W) => { if (!W.isOff && !W.paused && !W.due) return null; const u = W.due, d = openDec(W), n = W.week.find((w) => w.date > (u ? u.date : W.today) && !w.auto && !(u && obj(w.k7).if)) || W.week.find((w) => w.date > W.today && !(u && w.date <= u.date)), mine = W.week.filter((w) => w.date === W.today && !w.auto), tk = tasksToday(W), ls = [];
+      if (u) ls.push(u.line, `${u.sub}${u.safe ? '' : ' ' + CLICK}`); else if (mine.length) ls.push(...mine.map((w) => `Today: ${dot(planLine(w))}`)); else ls.push('Nothing for the bots today.');
+      const st = `${W.isOff && !u ? offShort(W) + ' ' : ''}${pauseShort(W)}`.trim(); if (st) ls.push(st);
       if (tk.length) ls.push(`Planner: ${tk.slice(0, 3).join('; ')}${tk.length > 3 ? ` and ${tk.length - 3} more` : ''}.`);
       if (d.length) ls.push(`${d.length === 1 ? 'One decision is' : d.length + ' decisions are'} waiting: ${String(d[0].question).replace(/\s*\([^)]*\)/g, '')}`);
       if (n) ls.push(`Next: ${dayName(n.date)}, ${dot(planLine(n))}`);
@@ -253,9 +282,16 @@ export function createNow(opts) {
     const W = await world(); if (W.fresh && !ALWAYS[id] && (W.acct || LIVE_ONLY[id])) return null;
     const r = await A[id](W, q); if (r) { r.text = safe(r.text); r.say = safe(r.say); } return r;
   }
+  /** "good morning", "brief me", "is anything due today" on a day a last day to trade is today or tomorrow: that first, whoever else would answer. null = the usual order */
+  async function urgent(q) {
+    if (q != null && !asksToday(q)) return null;
+    const W = await world(); if (!W.due) return null;
+    const hi = /^\W*good (morning|afternoon|evening)\b/i.exec(String(q || '')), brf = /\bbrief/i.test(String(q || '')), r = (brf && await brief()) || A.today(W); if (!r) return null;
+    const t = hi ? `Good ${hi[1].toLowerCase()}. ${r.text}` : r.text; return Object.assign(r, { text: safe(t), say: safe(t.replace(/\n+/g, ' ')), intent: 'n_due' });
+  }
   /** what he most likely wants now, while the PC is off or trading is paused ([] = the live chips) */
   async function chips() { const W = await world(); return W.acct || !(W.isOff || W.paused) ? [] : ['What should I do today?', 'How are my accounts?', 'When does trading come back?', 'What are the payout odds?']; }
-  async function brief() { const W = await world(); if (W.acct || !(W.isOff || W.paused)) return null; const a = A.today(W), r = W.rows.slice().filter((x) => x.room != null).sort((x, y) => x.room / x.max - y.room / y.max)[0], p = W.rows.find((x) => x.key === 'atlas'); if (!a) return null;
+  async function brief() { const W = await world(); if (!(W.due && !W.due.safe) && (W.acct || !(W.isOff || W.paused))) return null; const a = A.today(W), r = W.rows.slice().filter((x) => x.room != null).sort((x, y) => x.room / x.max - y.room / y.max)[0], p = W.rows.find((x) => x.key === 'atlas'); if (!a) return null;
     const e = arr(W.news).find((x) => x.date >= W.today), t = [a.text, p ? `ATLAS: ${usd(p.go)} to its first payout.` : '', r ? `Tightest account: ${r.name}, ${usd(r.room)} room.` : '', e ? `Next big news: ${e.title}, ${dayName(e.date)}, ${hm12(e.time)} ET.` : ''].filter(Boolean).join('\n');
     return Object.assign(a, { text: safe(t), say: safe(t.replace(/\n+/g, ' ')), intent: 'n_brief', from: a.from + (W.t0 ? ` · the PC's last report, ${asOf(W)}` : '') }); }
   /** the same truth as rows, for the Night report and the Glance page (they draw it; the words are these) */
@@ -268,6 +304,6 @@ export function createNow(opts) {
       dec: x ? { q: safe(x.question), why: safe(x.recommend_why || x.why || ''), n: openDec(W).length } : null, decKnown: !!W.dec,
       notes: W.events.filter((e) => e.kind === 'claude_note').slice(0, 3).map((e) => ({ day: dayName(etDay(e.t * 1000)), t: safe(sentences(String(e.text).replace(/^[\d-]+ ~?[\d:]+ ET: /, ''))[0] || '') })) };
   }
-  return { match, ask, chips, brief, night, world };
+  return { match, ask, urgent, chips, brief, night, world };
 }
 export default createNow;

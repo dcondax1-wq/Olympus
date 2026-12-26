@@ -113,6 +113,33 @@ for (const q of ['how many hot leads', 'any news today', 'when is the next CPI',
   check('c. no files = no answer from here (never a guess)', e === null, e);
 }
 
+/* ------------------------------------------------------------------ e. MFFU's last days to trade, the PC off (12-26: on Tue Dec 29 he said "Nothing for the bots today") */
+{
+  const N5 = [['ATLAS 25K', 28], ['Rapid EOD 25K', 28], ['Zlarior 25K #2', 29], ['Zlarior 50K', 29], ['rapid2', 29]], all = N5.map((x) => x[0].replace('rapid2', 'Rapid EOD 25K #2')), before = '3:15 PM ET';
+  const wk = FX['business/goals.json'].week, row = (d) => wk.find((x) => x.date === d), week = [
+    { ...row('2026-12-28'), k7: { names: all.slice(0, 2), before } }, { date: '2026-12-29', what: "Only if Monday's trades were missed: bot on before 3:15 PM ET", why: 'Then it is the last of the 7 days.', k7: { names: all.slice(2), before, if: "Monday's trades were missed" } },
+    { ...(row('2026-12-31') || { date: '2026-12-31', what: 'Leave the PC and bot on until Thursday 4 PM ET', why: 'The bot sends the next keep-alive by itself.' }), k7: { names: all, before, act: true } },
+    { date: '2027-01-04', what: "Only if Thursday's trades were missed: bot on before 3:15 PM ET", why: 'Then it is the last of the 7 days.', k7: { names: all, before, if: "Thursday's trades were missed" } }, row('2027-01-05')].filter(Boolean);
+  const F = { ...FX, 'business/goals.json': { ...FX['business/goals.json'], week }, 'pc_off.json': { days: ['2026-12-26', '2026-12-27'] }, 'nq/week_review.json': { weeks: [{ clock: N5.map(([name, d]) => ({ name, last_fill: `2026-12-${d - 7}`, hard: `2026-12-${d}`, on: true })) }] } };
+  const ASK = ['What do I need to do today', 'Good morning', 'Brief me', 'is anything due today', 'what should I do today?', 'hey jarvis', 'when do I have to start the bot'];
+  const lead = async (iso, want, live) => { const J = jarvis(F, Date.parse(iso + ':00-05:00'), live); await J.ready; for (const q of ASK) { const r = await J.ask(q); said.push(r); const two = r.text.replace(/^(Good morning|Hey)\. /, '').split('\n').slice(0, 2).join(' '); check(`e. ${iso} "${q}" leads with it`, want.every((w) => two.includes(w)) && !/Nothing (for the bots|is due)/.test(r.text) && r.src === 'now', r.text); } return J; };
+  await lead('2026-12-27T20:00', ['2 accounts need a trade tomorrow, Mon Dec 28: ATLAS 25K and Rapid EOD 25K.', 'The PC is off. Have the bot on before 3:15 PM ET tomorrow.']);
+  await lead('2026-12-28T11:00', ['2 accounts need a trade today: ATLAS 25K and Rapid EOD 25K.', 'The PC is off. Have the bot on before 3:15 PM ET.']);
+  await lead('2026-12-28T15:30', ['2 accounts need a trade today', 'right now: the trades stop at 3:48 PM ET']);
+  await lead('2026-12-28T17:00', ['Check 2 accounts in the MFFU app', '3 more need one tomorrow: have the bot on before 3:15 PM ET']);
+  await lead('2026-12-29T10:00', ['3 accounts may need a trade today', "Only if Monday's trades were missed.", 'before 3:15 PM ET']);
+  await lead('2026-12-31T15:00', ['5 accounts need a trade today', 'before 3:15 PM ET', 'Last day: Mon Jan 4.']);
+  await lead('2027-01-04T10:00', ['5 accounts may need a trade today', "Only if Thursday's trades were missed.", 'before 3:15 PM ET']);
+  // the PC's own post: the trades happened = no warning, and the rows of that day are gone; before the trade: the bot does it by itself
+  const live = (iso, date, act) => ({ has: true, pc: { state: 'flat', age: 60, heardT: Date.parse(iso + ':00-05:00') / 1000 - 60 }, ops: { armed: { paused: 'Tue Jan 5', n: 5, of: 5 } }, accounts: [], trades: [], k7: { src: 'post', on: true, act, actN: 5, days: [{ date, n: 5, names: all }] } });
+  const D = jarvis(F, Date.parse('2026-12-28T16:30:00-05:00'), live('2026-12-28T16:30', '2027-01-04', '2026-12-31')); await D.ready; const W = await D.now.world();
+  check('e. Mon 4:30 PM, the PC reports the trades: the warning ends and Monday and Tuesday leave the plan', W.due === null && W.clock.map((c) => c.date).join() === '2027-01-04' && W.week.map((x) => x.date).join().startsWith('2026-12-31') && (await D.now.urgent('good morning')) === null, [W.due, W.clock, W.week.map((x) => x.date)]);
+  const s1 = await D.ask('when do I have to start the bot'); said.push(s1); check('e. ... "when do I have to start the bot": it is on, and when it trades next', /The PC is on now/.test(s1.text) && /Thu Dec 31, 3:33 PM ET/.test(s1.text) && !/need a trade/.test(s1.text), s1.text);
+  const T = jarvis(F, Date.parse('2026-12-31T15:00:00-05:00'), live('2026-12-31T15:00', '2027-01-04', '2026-12-31')); await T.ready; const s2 = await T.ask('what should I do today?');
+  check('e. Thu 3 PM, the PC on: keep it on, the bot does it', s2.text.startsWith('The bot trades 5 accounts by itself today, 3:33 PM ET.\nLeave the PC and bot on until 4 PM ET.') && !/START|need a trade/.test(s2.text), s2.text);
+  for (const [q, y] of [['good morning', 1], ['is anything due today', 1], ['brief me', 1], ['what do i need to do', 1], ['what should I do about the agency', 0], ['what do I do on monday', 0], ['how are my accounts', 0], ['when is my shift today', 0], ['any news today', 0], ['whats the weather today', 0]]) check(`e. "${q}" ${y ? 'asks' : 'does not ask'} what matters now`, N.asksToday(q) === !!y);
+}
+
 /* ------------------------------------------------------------------ d. hands off */
 said.forEach((r) => { const t = [r.text, r.say].join('\n').split('\n').filter((l) => !OWN.test(l)).join('\n').replace(/I never arm a bot, change a size or place a trade[^.]*\./g, ''); check(`d. hands off: ${r.text.slice(0, 40)}`, !ACTION.test(t), (t.match(ACTION) || [])[0] + ' | ' + t); });
 const BADS = ['At the PC, double-click START_BOT.bat and type your live phrase.', 'Bot down. Arm ATLAS on the Start page. It is flat.', 'You should raise the size to 3 contracts.', 'Then buy 2 MNQ at the open.', 'Place 1 MNQ by hand before 4 PM ET.', 'First, change your risk to 60%.', 'You can now arm it yourself.'];

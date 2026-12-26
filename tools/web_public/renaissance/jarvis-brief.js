@@ -41,7 +41,8 @@ export function briefOf(W, night, M, tasks) {
   } else if (W.isOff || W.paused) add('Right now', `${W.isOff ? 'The bots are off, by your choice.' : ''}${W.paused ? ` Trading is paused until ${W.pause.label}.` : ''}`);
   else if (night && night.asOf) add('Right now', `The PC is quiet. Its last report is from ${night.asOf}.`);
   const n = nextHis(W, night), a = atlas(W), t = tight(W), tk = arr(tasks).filter(Boolean);
-  if (n && n.clock) add(n.date === W.today ? 'Today' : 'Next for you', due(n));
+  if (W.due) add(W.due.d ? 'Tomorrow' : 'Today', `${W.due.line.replace(/: .*$/, '.')} ${W.due.sub}`);
+  else if (n && n.clock) add(n.date === W.today ? 'Today' : 'Next for you', due(n));
   else if (n && n.t) add(n.date === W.today ? 'Today' : 'Next for you', `${n.date === W.today ? '' : n.day + ', '}${n.date === W.today ? n.t : n.t.charAt(0).toLowerCase() + n.t.slice(1)}.`.replace(/\.\.$/, '.'));
   if (a && num(a.go) != null) add('First payout', a.go > 0 ? `ATLAS is ${usd(a.go)} away from it.` : 'ATLAS is there: you can ask for it now.', a.go > 0 ? `ATLAS is ${usd(a.go)} away from its first payout.` : '');
   if (t) add('Tightest account', `${t.name}: ${usd(t.room)} of room left.`);
@@ -52,7 +53,8 @@ export function briefOf(W, night, M, tasks) {
 }
 
 export function headOf(W, night, M) {
-  if (!W || !(W.isOff || W.paused) || arr(M && M.trades).some((t) => t && t.open)) return null;
+  if (!W || !(W.isOff || W.paused || W.due) || arr(M && M.trades).some((t) => t && t.open)) return null;
+  if (W.due) return { line: W.due.line.replace(/: .*$/, '.'), sub: safe(W.due.sub) };     // a last day to trade, today or tomorrow (now.js)
   const n = nextHis(W, night), sub = [W.paused ? `Trading is paused until ${W.pause.label}.` : '', W.isOff ? 'The bots are off, by your choice.' : ''].filter(Boolean).join(' ');
   if (!n) return arr(W.week).length ? { line: 'Nothing is due this week.', sub } : null;
   const d = gap(W.today, n.date);
