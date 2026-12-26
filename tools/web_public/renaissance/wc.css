@@ -694,10 +694,15 @@ html.wc-dragging, html.wc-dragging body { cursor: grabbing; -webkit-user-select:
 /* a loose task: put it on the day */
 .wc-put { flex: 0 0 44px; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-blue-i); border-radius: 12px; } .wc-put svg { width: 21px; height: 21px; } .wc-put:active { background: var(--wc-blue-l); }
 /* Undo, beside Add for as long as there is something to undo */
-.wc-undo { position: fixed; z-index: 40; right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 100px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4)); width: 52px; height: 52px; display: grid; place-items: center; border: 0; border-radius: 26px;
-  background: var(--wc-surface); color: var(--wc-text); box-shadow: 0 0 0 1px var(--wc-field), 0 8px 22px -8px rgba(0, 0, 0, .5); transition: transform .22s var(--ease), opacity .22s var(--ease); }
+.wc-undo { --mw: 640px; --at: 90px; position: fixed; z-index: 40; top: calc(var(--safe-t) + 6px); right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 22px;
+  background: none; color: var(--wc-text); transition: transform .16s var(--ease); }   /* in the header row beside Add; scrolled, at the right end of the bar that stays on top (wave 12-26) */
 .wc-undo[hidden] { display: none; } .wc-undo svg { width: 23px; height: 23px; } .wc-undo:active { transform: scale(.94); }
-.wc-undo.away { transform: translateX(100px); }   /* Add tucks away, Undo takes its corner: it is always there */
+html.dw-top .wc-undo { position: absolute; top: calc(var(--safe-t) + var(--wc-s1) + var(--wc-s2)); right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 138px); }
+html.dw-top[data-route="x"] .wc-undo { right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 90px); }
+@media (min-width: 900px) { html[data-pl="page"] .wc-undo { --mw: 680px; } }
+html.un-on[data-pl="page"] .wc .wc-head .wc-acts { padding-left: 96px; } html.un-on[data-route="x"] .wc .wc-head .wc-acts { padding-left: 48px; }
+html:is([data-route="weekly"], [data-route="goals"], [data-route="tasks"]) .wc .wc-head .wc-sub { white-space: nowrap; }
+html.un-on[data-pl="page"]:not(.dw-top) .wc .wc-dnav { padding-right: calc(var(--pad) + 46px); }
 body.wc:has(dialog.sheet[open], .rb-new) .wc-undo, body.wc:has(.rb-new) .wc-fab, body.wc:has(.wc-dock) .toast, html.wc-dragging .wc-undo, html.wc-dragging .wc-fab { display: none; }
 body.wc .toast { bottom: calc(var(--tab-h) + var(--safe-b) + 78px); }
 /* Next up, one compact line of light over the ribbon */
@@ -742,7 +747,6 @@ html[data-pl="page"] .wc .wc-head .wc-acts { padding-left: 48px; }
 html[data-pl="page"] .wc-fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 28px; } html[data-pl="page"] .wc-fab span { display: none; }
 html[data-pl="page"].dw-top body.pl.wc .wc-fab { --mw: 640px; position: absolute; top: calc(var(--safe-t) + var(--wc-s1) + var(--wc-s2)); bottom: auto; right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 90px); width: 44px; min-width: 44px; height: 44px; min-height: 0; background: none; box-shadow: none; color: var(--wc-text); transition: none; }
 @media (min-width: 900px) { html[data-pl="page"].dw-top body.pl.wc .wc-fab { --mw: 680px; } }
-html[data-pl="page"] .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 68px); } html[data-pl="page"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }
 /* a part's own page (#x/<id>): only the part. The saved note and the bot light belong to the five pages */
 html[data-route="x"] body.pl.wc .dw-foot { display: none !important; }
 html[data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
