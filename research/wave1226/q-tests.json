@@ -79,11 +79,6 @@
    "p": "tests/run_area.py"
   },
   {
-   "t": "267 of 1,070 Python test files are in no area, so landings never run them.",
-   "k": "found",
-   "p": "tests/run_area.py"
-  },
-  {
    "t": "The phone test (phone_e2e) treated today's site as broken in 30 places because its stub site lost the money file, and it still expected the old five menu areas, the old Planner and old answers. All read from the live code now.",
    "k": "test",
    "p": "tests/test_phone_e2e.py"
@@ -112,6 +107,36 @@
    "t": "Deep Field, Kalshi Lab and one more folder are missing from the worker's list of apps, so their data files can show one visit old. One line, lead only (under wire).",
    "k": "found",
    "p": "sw.js"
+  },
+  {
+   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lite 78 s, acctb_not_placed 124 s, dst 205 s, lit_watch 74 s, on a machine that was busy with other work.",
+   "k": "speed",
+   "p": "tests/par.py"
+  },
+  {
+   "t": "267 test files belonged to no area. `python tests/run_area.py rest` now runs every one of them, and a new test file is in it the day it is written.",
+   "k": "new",
+   "p": "tests/run_area.py"
+  },
+  {
+   "t": "The Kalshi City skyline test described a smaller, older city; it now checks the city as it is built.",
+   "k": "test",
+   "p": "tests/test_kalshicity_skyline.py"
+  },
+  {
+   "t": "import_tv compared NinjaTrader's own December switch with TradingView's rule; only TradingView's switches are held to that rule now.",
+   "k": "test",
+   "p": "tests/test_import_tv.py"
+  },
+  {
+   "t": "holo_api wrote its 'new' bar in October, which is no longer the newest; it now goes on where the data file ends.",
+   "k": "test",
+   "p": "tests/test_holo_api.py"
+  },
+  {
+   "t": "dst_nov1 did not know two newer day helpers that move a weekend to Monday on purpose.",
+   "k": "test",
+   "p": "tests/test_dst_nov1.py"
   },
   {
    "t": "A new test checks the causes behind the red suites in under a second.",

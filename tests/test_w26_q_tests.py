@@ -86,6 +86,31 @@ def main() -> int:
     from tests import run_area as R
     lost = [t for t in TEN if not any(t in v for v in R.AREAS.values())]
     check("f. all ten suites belong to an area", not lost, lost)
+
+    # g. the replays side by side (tests/par.py) give what the plain loop gives, in order, and a failing copy is never lost
+    from tests import par
+    n, seen = 3, []
+    jobs = [5, 1, 4, 2, 3]
+    same = par.fork_map(lambda x: {"x": x * n}, jobs) == [{"x": x * n} for x in jobs] == par.fork_map(lambda x: {"x": x * n}, jobs, procs=1)
+    par.run_parts([lambda: seen.append(("a", True)), lambda: seen.append(("b", False))], seen)
+    try:
+        par.fork_map(lambda x: 1 // x, [1, 0])
+        lost_error = True
+    except (RuntimeError, ZeroDivisionError):
+        lost_error = False
+    try:
+        par.spawn(lambda: os._exit(3)).result() if par.CAN and par.PROCS > 1 else 1 // 0
+        lost_death = True
+    except (RuntimeError, ZeroDivisionError):
+        lost_death = False
+    check("g. side by side = one after the other, results in order, a failed or dead copy fails the suite",
+          same and seen == [("a", True), ("b", False)] and not lost_error and not lost_death, (same, seen, lost_error, lost_death))
+    check("g. every day / month is in exactly one stretch", all(sum(par.chunks(range(k), c), []) == list(range(k)) for k in (1, 7, 206) for c in (1, 4, 16)))
+    # h. no suite can hide: a test file is in an area, retired with a reason, or in `run_area.py rest`
+    every = {f[5:-3] for f in os.listdir(os.path.join(ROOT, "tests")) if f.startswith("test_") and f.endswith(".py")}
+    named = {x.split(":")[0] for v in R.AREAS.values() for x in v}
+    check("h. every test file is in an area, in 'rest', or left out by name with a reason",
+          every <= named | set(R.rest_suites()) | set(R.RETIRED) | set(R.REST_NOT), sorted(every - named - set(R.rest_suites()))[:5])
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

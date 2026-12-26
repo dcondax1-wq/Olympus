@@ -1134,6 +1134,21 @@ def go_home(p):
     p.wait_for_function(JARVIS_HOME, timeout=5000)
 
 
+def quick_home(p):
+    """Back to the Jarvis screen between two of part i's ~80 card taps: the same orb and the same button as go_home, pressed by script (no
+    aiming, no pause for the fan). The finger's way home is part c's subject and still walked there, and here for every 10th card."""
+    try:
+        if orb_visible(p):
+            p.evaluate("document.getElementById('nxOrb').click()")
+            p.wait_for_function(NX_ON, timeout=3000)
+            p.evaluate("""document.querySelector('.nx-qb[data-nx="home"]').click()""")
+            p.wait_for_function(JARVIS_HOME, timeout=3000)
+            return
+    except Exception:
+        pass
+    go_home(p)
+
+
 def mode_of(p):
     """Jarvis mode / Zenith mode (data-mode on <html>, the shell of 2026-11-01), None on the older hub."""
     return p.evaluate("document.documentElement.dataset.mode || null")
@@ -1792,7 +1807,9 @@ def part_i(br, S, base):
               return [sel, same.indexOf(el), app, el.id ? '#' + el.id : inCards ? 'the ' + app + ' card' : (el.className || el.tagName).toString().split(' ')[0]];
             }); }""")
         ids = [t[2] for t in targets]
-        for sel, nth, app, label in targets:
+        t_open = t_home = 0.0
+        for k, (sel, nth, app, label) in enumerate(targets):
+            t0 = time.time()
             try:
                 landed = real_tap(p, p.locator(sel).nth(max(0, nth)), f"{label} (opens {app})", timeout=8000, done=opened(app))
                 if not landed:
@@ -1806,11 +1823,15 @@ def part_i(br, S, base):
                 check(f"i. a real tap on {label} opens {app}", ok)
             except Exception as e:
                 check(f"i. a real tap on {label} opens {app}", False, str(e).splitlines()[0][:200])
+            t1 = time.time()
+            t_open += t1 - t0
             try:
-                go_home(p)
+                (go_home if k % 10 == 0 else quick_home)(p)
             except Exception:
                 p.goto(jarvis_url(base), wait_until="commit")
                 wait_ready(p)
+            t_home += time.time() - t1
+        note(f"{len(targets)} cards tapped: {t_open:.0f} s opening, {t_home:.0f} s going back")
         check("i. the Jarvis screen has the Zenith, Planner and Kalshi cards", all(a in ids for a in ("zenith", "planner", "kalshi")), ids)
     finally:
         ph.close()

@@ -43,7 +43,7 @@ UTC = dt.timezone.utc
 RESULTS = []
 SUN, MON = dt.date(2026, 11, 1), dt.date(2026, 11, 2)
 CLOUD_TOOLS = ("cloud_monitor", "lit_watch", "recap", "build_web_dashboard", "news_hub")
-WEEKDAY = {"engine.insight_api.trading_day", "engine.go.session_day"}      # a weekend date rolls to Monday
+WEEKDAY = {"engine.insight_api.trading_day", "engine.go.session_day", "engine.msg_throttle.trading_day", "engine.thoughtlog.trading_day"}      # a weekend date rolls to Monday
 NAMES = re.compile(r"^def (trading_day|_trading_day|tday|trading_date|session_day)\((\w*)", re.M)
 
 

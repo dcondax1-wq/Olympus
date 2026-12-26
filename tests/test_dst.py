@@ -414,6 +414,7 @@ def t_replay():
     import pandas as pd
     from engine import lit_live
     from engine.data import load, load_ltf
+    from tests.par import PROCS, chunks, fork_map
     from tests.test_lit_live import day_close, key, ref_exit, ref_key
     from tools import lit_final as F
     P = json.load(open(os.path.join(ROOT, "live_model.json"), encoding="utf-8"))["lit"]
@@ -437,10 +438,11 @@ def t_replay():
         for t in REF:
             if lo <= t["day"] <= hi:
                 want.setdefault(t["day"], []).append(t)
+        def ends(days):
+            return [(d, [t for t in poll(day_close(d))["trades"] if t["day"] == d]) for d in days]
         same, bad = 0, []
-        for d in sess:
-            res = poll(day_close(d))
-            got = {key(t): t for t in res["trades"] if t["day"] == d}
+        for d, day_trades in [x for r in fork_map(ends, chunks(sess, PROCS)) for x in r]:
+            got = {key(t): t for t in day_trades}
             for w in want.get(d, []):
                 g = got.pop(ref_key(w), None)
                 if g is not None and (g["exit_reason"], g["exit_t"], round(g["pnl"], 2)) == ref_exit(w):
@@ -449,8 +451,9 @@ def t_replay():
                     bad.append((d, "day-end differs"))
             bad += [(d, "extra", k) for k in got]
         # intraday polls on the trade days: every 5m close from 01:55 ET to 10 min after the exit + every minute near the entry
-        polls = 0
-        for d, ws in sorted(want.items()):
+
+        def intraday(item):                            # one trade day (forked: the days share nothing)
+            (d, ws), polls, bad = item, 0, []
             w = ws[0]
             ent, ext = int(w["entry_t"]), int(w["exit_t"])
             d0 = dt.date.fromisoformat(d)
@@ -466,6 +469,10 @@ def t_replay():
                 for t in res["trades"]:
                     if t["day"] == d and key(t) != ref_key(w):
                         bad.append((d, now, "finished trade differs"))
+            return polls, bad
+        got_days = fork_map(intraday, sorted(want.items()))
+        polls = sum(x[0] for x in got_days)
+        bad += [b for x in got_days for b in x[1]]
         n = sum(len(v) for v in want.values())
         check(f"{label}: {len(sess)} sessions, {n} backtest trades: day-end {same}/{n} identical, {polls} intraday polls, "
               f"0 differences", n > 0 and same == n and not bad, bad[:5])
