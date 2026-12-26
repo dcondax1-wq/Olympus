@@ -143,7 +143,7 @@ function checkSec() {
   function sum() {
     const r = score(facts, R), touched = Object.keys(facts).length; num.textContent = touched ? r.score : '–'; lev.textContent = touched ? r.say : 'Nothing checked yet'; bar.dataset.level = touched ? r.level : 'thin'; meter.style.transform = 'scaleX(' + (touched ? r.score / 100 : 0) + ')';
     doubt.textContent = touched ? 'Danger score, out of ' + R.cap + '. Checked ' + r.checked + ' of ' + r.total + '.' : 'Look at the coin\'s page, then answer below. Leave what you cannot see.';
-    why.replaceChildren(...r.reasons.map(x => { const rule = by[x.id]; return h('li', '', h('span', '', rule.tiers[0].op === 'is' ? x.text : ASK[rule.fact] + ': ' + said[rule.fact].toLowerCase() + '.'), h('b', '', '+' + x.points)); }), touched && r.unchecked.length ? h('li', 'quiet', h('span', '', 'Not checked: ' + r.unchecked.length + '. Not checked is not the same as fine.'), r.score > r.points ? h('b', '', '+' + (r.score - r.points)) : null) : '');
+    why.replaceChildren(...r.reasons.map(x => { const rule = by[x.id]; return h('li', '', h('span', '', rule.tiers[0].op === 'is' ? x.text : ASK[rule.fact] + ': ' + said[rule.fact].toLowerCase() + '.'), h('b', '', '+' + x.points)); }), touched && r.unchecked.length ? h('li', 'quiet', h('span', '', 'Not checked: ' + r.unchecked.length + '. Not checked is not the same as fine.'), r.score > r.points ? h('b', '', '+' + (r.score - r.points)) : null) : touched ? '' : h('li', 'quiet', 'Nothing yet.'));
   }
   function q(rule) {
     const f = rule.fact, id = 'q-' + rule.id, row = h('div', 'q'), t = h('span', '', ASK[f] || rule.label); t.id = id; row.append(t);
@@ -158,7 +158,7 @@ function checkSec() {
     return row;
   }
   const main = R.rules.filter(r => r.fact in R.doubt), rest = R.rules.filter(r => !(r.fact in R.doubt)), res = k.result, p = [];
-  const rate = (w, x) => x && x.n ? [w, of(x.died, x.n) + ' died (' + pct(x.rate) + (x.range95 ? ', range ' + pct(x.range95[0]) + ' to ' + pct(x.range95[1]) : '') + ')'] : null;
+  const rate = (w, x) => x && x.n ? [w, h('span', '', of(x.died, x.n) + ' died, ' + pct(x.rate), x.range95 ? h('small', '', '95% range ' + pct(x.range95[0]) + ' to ' + pct(x.range95[1])) : null)] : null;
   const rows = res ? [rate('Flagged coins', res.flagged), rate('No flag', res.unflagged), rate('All coins', res.all)].filter(Boolean) : [];
   p.push(h('h3', '', 'Does the score work?'), h('p', '', h('b', res && res.passed ? 'up' : 'warnT', res && res.passed ? 'It passed its first test.' : rows.length ? 'Not proven.' : 'Not proven yet.'), ' ' + ((res && res.verdict) || 'No test result is connected.')));
   if (rows.length) p.push(kv(rows), h('p', 'quiet', 'Died means dead or down 90% within the hour after we met the coin.')); if (res && res.sample) p.push(h('p', 'quiet', res.sample));
