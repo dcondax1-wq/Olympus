@@ -337,7 +337,8 @@ export function makeCore(C) {
   }
   const saysDay = (t, today, nowMin) => { const p = parse(t, today, nowMin, {}); return !!(p.recur || (p.due && p.due !== parse(t, addDays(today, 40), nowMin, {}).due && !p.time) || (p.time && parse(t.replace(/\b\d{1,2}(:\d\d)? ?(am|pm)?\b/gi, ' '), today, null, {}).due)); };
   function dayLine(t, today) {
-    const w = t.trim(); if (new RegExp(`^(?:${DAYW}|mon|tues?|wed|thu|thurs?|fri|sat|sun|today|tonight|tomorrow|this weekend|next week|next (?:${DAYW}))$`, 'i').test(w)) return C.parseQuick('x on ' + w.replace(new RegExp(`^(${DAYS})$`, 'i'), (d) => fullDay(d)).replace(/^(today|tonight|tomorrow|this|next)/i, (m) => m), today, null).due || C.parseQuick('x ' + w, today, null).due;
+    const w = t.trim(), wd = fullDay(w); if (wd && wd === FULL[dow(today)] && new RegExp(`^(?:${DAYW}|mon|tues?|wed|thu|thurs?|fri|sat|sun)$`, 'i').test(w)) return today;   // a list headed with today's own weekday is about today
+    if (new RegExp(`^(?:${DAYW}|mon|tues?|wed|thu|thurs?|fri|sat|sun|today|tonight|tomorrow|this weekend|next week|next (?:${DAYW}))$`, 'i').test(w)) return C.parseQuick('x on ' + w.replace(new RegExp(`^(${DAYS})$`, 'i'), (d) => fullDay(d)).replace(/^(today|tonight|tomorrow|this|next)/i, (m) => m), today, null).due || C.parseQuick('x ' + w, today, null).due;
     const p = C.parseQuick('zz ' + w, today, null); return p.due && p.text === 'zz' && !p.time && !p.recur ? p.due : '';
   }
 

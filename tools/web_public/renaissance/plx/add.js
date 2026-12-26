@@ -11,6 +11,7 @@ import { makeCore, KINDS } from './add-core.js?v=1';
 const HINT = { task: 'Call mom tomorrow 3pm 20 min', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
 const VERB = { task: 'Add task', event: 'Add event', priority: 'Add priority', goal: 'Add goal', win: 'Add win', waiting: 'Add to waiting' };
 const coreOf = new WeakMap();
+const parts = (p) => `${p.checklist.length} part${p.checklist.length === 1 ? '' : 's'}`;
 let shown = null;   // the open sheet's own state, so a detour (a list, a file) comes back to the same sentence
 
 function env(api) {
@@ -61,7 +62,7 @@ function addBox(E, el, S, o) {
       if (ev && p.recur && p.until) add('until', 'Until ' + C.dayWord(p.until, T.day), 'Ends'); if (ev && p.remind) add('remind', (C.REMINDS.find((r) => r[0] === p.remind) || [, ''])[1], 'Reminder');
       if (ev) add('cal', (C.CALS.find((c) => c.id === p.cal) || {}).label || 'Personal', 'Calendar');
       if (!ev && p.prio) add('prio', (C.PRIOS.find((x) => x[0] === p.prio) || [])[2] + ' priority', 'Priority'); if (!ev && p.dept) add('dept', (C.DEPTS.find((d) => d[0] === p.dept) || [, ''])[1], 'Area');
-      if (!ev && p.energy) add('energy', (C.ENERGY.find((x) => x[0] === p.energy) || [, ''])[1], 'Energy'); if (p.checklist.length) add('checklist', `${p.checklist.length} parts`, 'Parts');
+      if (!ev && p.energy) add('energy', (C.ENERGY.find((x) => x[0] === p.energy) || [, ''])[1], 'Energy'); if (p.checklist.length) add('checklist', parts(p), 'Parts');
       if (!ev && p.project) { const pr = ui.projectByName ? ui.projectByName(p.project) : null; out.push(h('span', { class: 'pa-chip still', text: pr ? pr.name : '#' + p.project })); }
       if (!ev) for (const t of [...p.tags.filter((x) => x !== p.dept).map((x) => '#' + x), ...p.ctx.map((x) => '@' + x)]) out.push(h('span', { class: 'pa-chip still', text: t }));
     }
@@ -114,7 +115,7 @@ function addBox(E, el, S, o) {
   }
   function warn(p) {
     const T = E.now();
-    if ((p.kind === 'task' || p.kind === 'event') && p.due === T.day && p.time && C.toMin(p.time) < T.min) { const next = p.recur ? C.nextDue(p.recur, T.day) : C.addDays(T.day, 1); return h('div', { class: 'pa-warn' }, h('span', { text: `${C.fmtTime(p.time)} today has passed.` }), h('button', { type: 'button', onclick: () => set('due', next) }, C.dayWord(next, T.day) + ' instead')); }
+    if ((p.kind === 'task' || p.kind === 'event') && p.due === T.day && p.time && C.toMin(p.time) < T.min) { const next = p.recur ? C.nextDue(p.recur, T.day) : C.addDays(T.day, 1); return h('div', { class: 'pa-warn' }, h('span', { text: `${C.fmtTime(p.time)} has passed.` }), h('button', { type: 'button', onclick: () => set('due', next) }, C.dayWord(next, T.day) + ' instead')); }
     const c = X.clash(p, A.st, A.tasks, T.day, T.min); if (!c) return null;
     return h('div', { class: 'pa-warn' }, h('span', { text: `Same time as ${c.with}.` }), c.free && c.free !== p.time ? h('button', { type: 'button', onclick: () => set('time', c.free) }, `Free at ${C.fmtTime(c.free)}`) : null);
   }
@@ -128,7 +129,7 @@ function addBox(E, el, S, o) {
     for (const [k, l] of KINDS) kinds.appendChild(h('button', { type: 'button', 'aria-pressed': String(k === kind), onclick: () => { S.kind = k; S.edit = ''; draw(); inp.focus({ preventScroll: true }); } }, ui.ico({ task: 'checkbox', event: 'calendar', priority: 'bolt', goal: 'target', win: 'trophy', waiting: 'hourglass' }[k]), h('span', { text: l })));
     if (p) {
       go.append(h('button', { type: 'button', class: 'wc-btn', disabled: kind === 'priority' && !(S.slot >= 0), onclick: () => save(false) }, VERB[kind]), h('button', { type: 'button', class: 'wc-btn soft', disabled: kind === 'priority' && !(S.slot >= 0), onclick: () => save(true) }, 'Add, then another'));
-      if (o.full && o.full[kind]) go.appendChild(h('button', { type: 'button', class: 'pa-link', onclick: () => { ui.closeAll && ui.closeAll(); o.full[kind](p); } }, 'Open the full form'));
+      if (o.full && o.full[kind]) rest.appendChild(h('button', { type: 'button', class: 'pa-link', onclick: () => { ui.closeAll && ui.closeAll(); o.full[kind](p); } }, 'Open the full form'));
     } else if (o.tools !== false) tools(E, rest, S, o);
   }
   function save(more) {
@@ -192,7 +193,7 @@ function listSheet(E, o) {
       const nToday = E.now().day, undated = rows.some((r) => !r.p.due && r.p.kind === 'task');
       if (undated && !o.tpl) out.appendChild(h('div', { class: 'pa-put' }, h('span', { text: 'Lines without a day' }), h('div', { class: 'pa-pick', role: 'group', 'aria-label': 'Lines without a day go to' }, [['', 'Inbox'], ['today', 'Today'], ['tom', 'Tomorrow']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(S.put === v), onclick: () => { S.put = v; draw(); } }, l)))));
       out.appendChild(h('ul', { class: 'pa-rows' }, rows.map((r, i) => {
-        const p = final(r), meta = [...(p.kind !== 'task' ? [(KINDS.find((k) => k[0] === p.kind) || [])[1]] : []), ...C.describe(p, nToday).filter((x) => x !== 'Inbox'), p.checklist.length ? `${p.checklist.length} parts` : '', r.done ? 'ticked off already' : r.dup ? 'already in your plan' : ''].filter(Boolean).join(' · ');
+        const p = final(r), meta = [...(p.kind !== 'task' ? [(KINDS.find((k) => k[0] === p.kind) || [])[1]] : []), ...C.describe(p, nToday).filter((x) => x !== 'Inbox'), p.checklist.length ? parts(p) : '', r.done ? 'ticked off already' : r.dup ? 'already in your plan' : ''].filter(Boolean).join(' · ');
         if (S.edit === i) { const e = h('input', { type: 'text', value: r.src, maxlength: '300', 'aria-label': 'Change this line', onchange: () => { const t = T(), q = X.parse(e.value, t.day, t.min, { ms: t.ms }); if (q.text) { q.checklist = q.checklist.length ? q.checklist : r.p.checklist; S.rows[i] = { on: true, p: q, src: e.value }; } S.edit = -1; draw(); }, onkeydown: (k) => { if (k.key === 'Enter') e.blur(); } }); setTimeout(() => e.focus(), 0); return h('li', { class: 'pa-r' }, e); }
         return h('li', { class: 'pa-r' + (r.on ? '' : ' off') }, tick(E, r.on, `Take: ${p.text}`, (v) => { r.on = v; draw(); }), h('button', { type: 'button', class: 'pa-rt', 'aria-label': `${p.text}. ${meta}. Change`, onclick: () => { S.edit = i; draw(); } }, h('b', { text: p.text }), meta ? h('small', { text: meta }) : null));
       })));
@@ -281,8 +282,9 @@ async function share(E, text, name) {
 const fresh = (day, text) => ({ text: text || '', keep: [], over: {}, kind: '', edit: '', day: day || '', slot: null });
 /** the sheet behind the page's Add button */
 export function openAdd(api, day, opts) {
-  const E = env(api), o = opts || {}; shown = fresh(day, o.text); if (o.kind) shown.kind = o.kind; const S = shown;
-  E.ui.sheet('Add', (b) => { const root = E.h('div', { class: 'plx-add main' }); b.appendChild(root); const x = addBox(E, root, S, { full: o.full }); x.focus(); setTimeout(x.focus, 60); });
+  const E = env(api), o = opts || {}; shown = fresh(day, o.text); if (o.kind) shown.kind = o.kind; const S = shown; let box = null;
+  E.ui.sheet('Add', (b) => { const root = E.h('div', { class: 'plx-add main' }); b.appendChild(root); const x = addBox(E, root, S, { full: o.full }); box = x; });
+  if (box) box.focus();   // inside the tap itself, so the iPhone keyboard comes up
 }
 let live = null;
 export default {

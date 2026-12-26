@@ -79,6 +79,11 @@
    "p": "tests/test_w26_p-add.mjs"
   },
   {
+   "t": "65 checks on the page itself, phone and desktop, dark and light: what he types is what is stored, one Undo takes back a whole list or file, text in a file never becomes part of the page",
+   "k": "test",
+   "p": "tests/test_w26_p-add_page.mjs"
+  },
+  {
    "t": "The calendar's \"every month\" on the 31st, and \"every year\" on Feb 29, skip the months and years without that day; a file brought in avoids it by adding single days, the planner's own event form still has it",
    "k": "found",
    "p": "plancore.js occursOn"
@@ -90,7 +95,7 @@
   "renaissance/planner.js, above openCreate: let ADD = null; import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   (loaded ahead, so the tap itself opens it and the iPhone keyboard comes up)",
   "renaissance/planner.js, first line of openCreate(): if (ADD) { const d = A.day || now().day, ws = C.weekStart(d); try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn(e); } }   (the old list of six stays under it as the fallback; no second Add button)",
   "sw.js: add ./renaissance/plx/add.js?v=1, ./renaissance/plx/add-core.js?v=1 and ./renaissance/plx/add.css?v=1 beside the other plx files, so Add works without a signal",
-  "tests/run_area.py (planner area): node tests/test_w26_p-add.mjs"
+  "tests/run_area.py (planner area): node tests/test_w26_p-add.mjs (fast) and, with the browser suites, node tests/test_w26_p-add_page.mjs"
  ],
  "left": [
   "The box is the sheet behind Add only after the captain wires the lines above; until then it is on #x/add",

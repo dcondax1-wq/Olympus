@@ -202,6 +202,7 @@ const t0 = Date.now(); P('a '.repeat(150)); P('every monday and '.repeat(20)); P
 const L = X.readList('Monday:\n- send the invoice 10am 15 min\n* gym 6pm 1h\n\n## Tuesday\n1. call the bank !1\n    - ask about the fee\n    [x] new card\n2) lunch with Ana thursday\n[x] old thing\nInbox:\nbuy milk\nMoney:\npay card on the 5th\n---\nbuy milk', SAT, 1020, { ms: at(SAT, '17:00'), tasks: [{ text: 'Gym', due: '2026-12-28', done: false }] });
 const LR = L.rows.map((r) => [r.p.text, r.p.due, r.p.time, r.on, r.p.checklist.length, r.p.dept]);
 T('a pasted week', JSON.stringify(LR) === JSON.stringify([['send the invoice', '2026-12-28', '10:00', true, 0, ''], ['gym', '2026-12-28', '18:00', false, 0, ''], ['call the bank', '2026-12-29', '', true, 2, ''], ['lunch with Ana', '2026-12-31', '', true, 0, ''], ['old thing', '2026-12-29', '', false, 0, ''], ['buy milk', '', '', true, 0, ''], ['pay card', '2027-01-05', '', true, 0, 'money'], ['buy milk', '', '', false, 0, 'money']]), LR);
+T('a list headed with today\'s weekday is about today', X.readList('Saturday:\n- laundry\nSunday\n- rest', SAT, 1020).rows.map((r) => r.p.due).join() === '2026-12-26,2026-12-27');
 T('one line with commas is a list', X.readList('milk, eggs, bread and butter', SAT, 1020).rows.length === 3);
 T('a plain sentence stays one', X.readList('call mom tomorrow 3pm', SAT, 1020).rows.length === 1);
 T('200 lines at most', (() => { const r = X.readList(Array.from({ length: 300 }, (_, i) => 'thing ' + i).join('\n'), SAT, 1020); return r.rows.length === 200 && r.skipped === 100; })());
