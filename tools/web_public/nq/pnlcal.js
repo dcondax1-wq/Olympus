@@ -46,6 +46,14 @@ export function withHistory(accts, file) {
   }
   return out;
 }
+/** the file's own caveat (money.by_account.unlisted): some fills never reached it, and the balance is the truth. '' = nothing missing */
+export function fileGap(file) {
+  const B = file && file.money && file.money.by_account, d = (v) => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const L = Object.values(B || {}).filter((m) => m && typeof m.unlisted === 'number' && Math.abs(m.unlisted) >= 50 && typeof m.pc_usd === 'number' && m.pc_t);
+  if (!L.length) return '';
+  const day = new Date(Math.max(...L.map((m) => m.pc_t)) * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  return `Some fills never reached this list, so its totals can be off; the balances are the truth. By balance on ${day}: ${L.map((m) => `${m.name} ${d(m.pc_usd)} (this list ${d(m.usd)})`).join(', ')}.`;
+}
 export function allDays(accts) {
   const days = new Map();
   for (const a of accts) for (const [d, v] of a.days) {
@@ -138,6 +146,7 @@ function render(root) {
     root.append(box2);
   }
   root.append(el('p', 'pc-note', 'Real MFFU fills, by session day: the trades on file, plus the PC\'s newest. The 1-micro keep-alive trades are not on file. Backtests are never mixed in.'));
+  const gap = fileGap(S.file); if (gap) root.append(el('p', 'pc-note', gap));
 }
 
 export function mount(root) {

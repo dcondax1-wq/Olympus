@@ -14,7 +14,7 @@
    "p": "nq/accounts.html"
   },
   {
-   "t": "The P&L calendar said 'no closed real trades' with 36 real fills on file; it now shows them (+$1,043.23 since November, December +$99).",
+   "t": "The P&L calendar said 'no closed real trades' with 36 real fills on file; it now shows them (they add up to +$1,043.23 since Oct 28, December +$99) and says the file is incomplete.",
    "k": "fix",
    "p": "nq/accounts.html"
   },
@@ -39,7 +39,7 @@
    "p": "business/mffu.html"
   },
   {
-   "t": "ATLAS's payout checks said '0 of 2 days' and 'no funded trade yet'; it has 7 traded days since it was funded, read from the trades on file.",
+   "t": "ATLAS's payout checks said '0 of 2 days' and 'no funded trade yet'; it has at least 7 traded days since it was funded (trades on file; the PC had counted 10 by Dec 21).",
    "k": "fix",
    "p": "business/mffu.html"
   },
@@ -99,7 +99,7 @@
    "p": "journal/index.html"
   },
   {
-   "t": "The payout page tells the 50% rule from the trades on file: 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
+   "t": "The payout page tells the 50% rule from the trades on file: at least 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
    "k": "new",
    "p": "nq/payouts.html"
   },
@@ -184,7 +184,7 @@
    "p": "business/mffu.html"
   },
   {
-   "t": "The payout card's days (7) and best day (158% of the profit) were 'not in the last PC report'; they come from the trades on file.",
+   "t": "The payout card's days (7 or more) and best day (158% of the profit) were 'not in the last PC report'; they come from the trades on file.",
    "k": "fix",
    "p": "nq/payouts.html"
   },
@@ -192,6 +192,26 @@
    "t": "The journal's week said -$468 where the week page says -$469; both say -$469, with the date in words.",
    "k": "fix",
    "p": "journal/index.html"
+  },
+  {
+   "t": "The list of real trades is missing fills: it adds up to -$383 for Zlarior 50K where the balance is up $1,351 (Dec 21), and -$406 for Zlarior 25K #2 where it is up $239. The P&L calendar now says the balances are the truth.",
+   "k": "found",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "The next-buy card read '00 (4 free funded slots': its price was cut at the dot. Fixed, and while trading is off it says there is nothing to buy.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "File names and 'rows not in the post' are gone from the MFFU center's notes.",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "Two red suites of this lane are green: they expected four accounts, old Rapid balances and an old line order (mffu_center 41 of 41, accounts_screen 40 of 40).",
+   "k": "test",
+   "p": "tests/test_mffu_center.py, tests/test_accounts_screen.py"
   }
  ],
  "wire": [],
@@ -200,6 +220,6 @@
   "edge_chip.js still says ZEUS edge on My MFFU Accounts; shared file, not changed",
   "tests that need Python's playwright could not run here",
   "tools/week_review.py still writes the paper balance and the third Rapid that was never bought; the page corrects both, the builder is outside this lane",
-  "ATLAS's 7 traded days and best day come from the published trades, not from MFFU's own dashboard: check there before asking for money"
+  "ATLAS's day count (at least 7) and best day come from the published trades, not from MFFU's own dashboard: check there before asking for money"
  ]
 }

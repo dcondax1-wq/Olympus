@@ -42,7 +42,7 @@ function fundedCard(f, i) {
   stat(box, 'To you', f.request > 0 ? `${C.usd(f.to_you)} (${Math.round(f.split * 100)}%)` : '–');
   stat(box, 'Earliest request', f.earliest ? nice(f.earliest) : f.snap ? '–' : 'after the 1st trade');
   stat(box, 'Best day / cycle', f.cons == null ? (f.cons_rule === 'no consistency rule' ? 'no rule' : '–') : `${f.cons}%`, f.cons == null ? '' : f.cons_ok ? 'up' : 'dn');
-  stat(box, 'Days this cycle', f.days == null ? '–' : f.days_need ? `${f.days} of ${f.days_need}` : String(f.days), f.days_need && f.days >= f.days_need ? 'up' : '');
+  stat(box, 'Days this cycle', f.days == null ? '–' : f.days_need ? f.days_min ? `${f.days}+ (${f.days_need} needed)` : `${f.days} of ${f.days_need}` : String(f.days), f.days_need && f.days >= f.days_need ? 'up' : '');
   stat(box, 'Payouts left', f.payouts_left == null ? '–' : `${f.payouts_left} of 5`);
   const g = gauge(f.id, i), more = fold(card.id, 'Every number'); if (g) card.append(g);
   if (f.sentence) (g && f.verdict === 'not_yet' ? more : card).append(el('p', 'po-say', f.sentence));   // the gauge already says how much more
@@ -116,14 +116,14 @@ function withFile(f) {
   const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), t = a && f.snap && f.name === a.name ? C.onFile(S.trades, a.funded.as_of) : null;
   if (!t || !(f.profit > 0)) return f;
   const cons = Math.round(100 * t.best_day / f.profit);
-  return { ...f, days: t.days, cons, cons_ok: cons <= 50, missing: (f.missing || []).filter((x) => x !== 'days traded this cycle' && x !== 'the best day') };
+  return { ...f, days: t.days, days_min: true, cons, cons_ok: cons <= 50, missing: (f.missing || []).filter((x) => x !== 'days traded this cycle' && x !== 'the best day') };
 }
 /** the 50% rule from the trades on file while the PC is silent: the one fact that can move the payout line */
 function fileLine(M) {
   const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), f = a && M.funded.length ? C.onFile(S.trades, a.funded.as_of) : null;
   if (!f) return 'Days this cycle and the best day come with its next post.';
   const line = M.funded[0].line_min;
-  return `${M.funded[0].name}: ${f.days} days traded since it was funded, so the 2-day and 48-hour rules are met. Best day ${C.usd(f.best_day)} (${nice(f.best_on)}): MFFU wants it at half the profit or less, so the first payout opens at ${C.usd(Math.max(line, f.need))}, not before.`;
+  return `${M.funded[0].name}: at least ${f.days} days traded since it was funded, so the 2-day and 48-hour rules are met. Best day ${C.usd(f.best_day)} (${nice(f.best_on)}): MFFU wants it at half the profit or less, so the first payout opens at ${C.usd(Math.max(line, f.need))}, not before.`;
 }
 function onPost(p) {
   if (!p || typeof p !== 'object') return;

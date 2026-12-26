@@ -303,8 +303,8 @@ function render() {
     rc.textContent = '';
     const b = S.roi && S.roi.best;
     rc.hidden = !b;
-    if (b) rc.append(el('span', 'rc-k', 'Eval economics · best next money move'), el('b', null, `${b.name} at $${Number(b.price).toFixed(2)}`),
-      el('span', 'rc-l', String(b.line || '').replace(/^Best next buy: [^.]*\.\s*/, '')), el('span', 'rc-go', 'Every account type, $ per $1, payback ›'));
+    if (b) rc.append(el('span', 'rc-k', M.hold ? 'Eval economics · nothing to buy while trading is off' : 'Eval economics · best next money move'), el('b', null, `${M.hold ? 'Best value later: ' : ''}${b.name} at $${Number(b.price).toFixed(2)}`),
+      el('span', 'rc-l', String(b.line || '').replace(/^Best next buy: .*?\(([^)]*)\)\.\s*/, '$1. ')), el('span', 'rc-go', 'Every account type, $ per $1, payback ›'));
   }
   if (!S.ready) tiltOn();
   S.ready = true;

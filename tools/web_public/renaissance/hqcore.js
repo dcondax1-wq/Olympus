@@ -83,7 +83,7 @@
   const MAX_PAYOUT = { builder25k: { at: 2100, ask: 1000 }, builder50k: { at: 4100, ask: 2000 } };    // then the max request (docs/ACCOUNT_RULES.md)
   // rule history (research/lit/mffu_rules.json "built" / "changes_2026_11_17" / "rechecked"; docs/ACCOUNT_RULES.md "Last full check")
   const RULE_HISTORY = [
-    { day: '2026-10-18', what: 'Rules file built from MFFU\'s help center (research/lit/mffu_rules.json)' },
+    { day: '2026-10-18', what: 'Rules file built from MFFU\'s help center' },
     { day: '2026-11-17', what: '10 rules confirmed or corrected: 1 eval day minimum, copy trading on your own accounts allowed, 5 sim funded in all, funded floor resets to $100 after the 1st payout, inactivity forfeits sim profits' },
     { day: '2026-11-20', what: 'Every account\'s rules re-checked (Builder 50K / 25K, Rapid EOD 25K with the $500 daily limit)' },
     { day: '2026-11-23', what: 'Daily rule watcher started on the PC (46 rules compared every weekday after 17:05 ET)' },

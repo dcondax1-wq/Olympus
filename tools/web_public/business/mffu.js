@@ -233,7 +233,7 @@
     if (a.target && a.target.left != null) return a.target.left > 0 ? ' · ' + usd(a.target.left) + ' to pass' : ' · target reached';
     const c = a.payout && a.payout.coach;
     if (c && c.request_today > 0) return ' · payout ready ' + usd(c.request_today);
-    if (c && c.need_more > 0) return ' · ' + usd(c.need_more) + ' to the payout' + (c.best_pct > 50 && !c.cons_ok ? ' (best day must be half the profit)' : '');
+    if (c && c.need_more > 0) return ' · ' + usd(c.need_more) + ' to the payout' + (!c.cons_ok && c.cons_need > 0 && c.cons_need >= c.need_more ? ' (best day must be half the profit)' : '');
     return '';
   }
 
@@ -336,6 +336,8 @@
     const now = nowS();
     const r = X.center({ lite, plan, board, home, coach: window.PAYOUT_COACH, today: todayET(now), M }, now);
     weekClock(r.accounts, week, todayET(now));
+    // the day count from trades.json is a floor (keep-alive days and some fills are not in it)
+    for (const a of r.accounts) { const row = plan && plan.accounts && plan.accounts.find((x) => x.key === a.key), q = ((a.payout && a.payout.checks) || []).find((x) => x.key === 'days'); if (q && row && row.funded && row.funded.from === 'trades' && a.src && a.src.kind === 'snapshot') q.text = 'at least ' + q.text.replace(/ of (\d+)$/, ' ($1 needed)'); }
     const st = $('status');
     // a PC he switched off himself is no fault: say so, with the date of the numbers
     const chose = r.feed.kind === 'snapshot' && off && Array.isArray(off.days) && off.days.includes(todayET(now));
