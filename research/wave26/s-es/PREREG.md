@@ -90,3 +90,7 @@ Q: EMA tuned on normal candles keeps 48%, tuned on shifted ones 34-58%: normal i
 - R The AVERAGE of the same 96 x 12 S/R rules, no picking, normal candles, net of costs: NQ 2021-10..2025-04-13 by year, NQ 2025-04-14..12-31, and ES (k 0.28) in its four periods.
 Reading fixed now: average above +0.05R in NQ 2021-25/04 AND NQ 2025 AND ES 2025 AND ES 2026 = a real clock effect worth more work. Positive only in NQ 2026 = that year's luck or a passing market mood. Between = said as it is.
 Diagnostic, no new candidate.
+
+## Addendum 8 (after seeing R, before running T): the same two checks for MACD
+T 1,152 MACD rules (its original grid: 8 signal types x 12 exits x 3 sweep depths x 4 hour windows; market entry, no trend filter, 1 a day), on the five candle sets. Mirror test as in Q (same reading: within 15 points =
+normal candles are not special), and the average rule as in R on normal candles for 2021-10..2025-04-13, 2025 Apr 14-Dec, 2026 Jan-Jun, Jul-Dec 23. Diagnostic, no new candidate.
