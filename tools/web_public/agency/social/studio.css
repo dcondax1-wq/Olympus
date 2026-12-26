@@ -4,7 +4,7 @@
 @font-face { font-family: Manrope; font-weight: 800; font-display: swap; src: url(fonts/manrope-800.woff2) format("woff2"); }
 :root { --bg: #F6F7FB; --card: #FFFFFF; --ink: #141726; --mut: #5A6071; --line: #DFE2EB; --fill: #ECEEF5; --acc: #4C43C3; --on: #FFFFFF; --ok: #116848; --warn: #A3321F; --warnbg: #FBE9E5; --shade: 0 1px 2px rgba(20,23,38,.06), 0 10px 28px rgba(20,23,38,.08);
   --thm-ink: #141726; --thm-line: #DFE2EB; --thm-bg: #FFFFFF; }
-:root[data-scheme="dark"] { --bg: #000000; --card: #121317; --ink: #F3F4F8; --mut: #A6ACBD; --line: #2A2D37; --fill: #1C1E25; --acc: #8F88FF; --on: #0B0A1C; --ok: #6BD3A4; --warn: #FFA08F; --warnbg: #2C1713; --shade: none; --thm-ink: #F3F4F8; --thm-line: #2A2D37; --thm-bg: #121317; }
+:root[data-scheme="dark"] { --bg: #0d0e14; --card: #121317; --ink: #F3F4F8; --mut: #A6ACBD; --line: #2A2D37; --fill: #1C1E25; --acc: #8F88FF; --on: #0B0A1C; --ok: #6BD3A4; --warn: #FFA08F; --warnbg: #2C1713; --shade: none; --thm-ink: #F3F4F8; --thm-line: #2A2D37; --thm-bg: #121317; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 Manrope, -apple-system, system-ui, sans-serif; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }

@@ -1,7 +1,7 @@
 /* TOP 100 + ONE-PAGE AUDIT (wave 12-26, a-leads): the website business look (Inter, indigo accent, white cards / black page) */
 :root { --bg: #f6f7fb; --card: #fff; --ink: #171a2b; --soft: #565e74; --line: #e2e5ee; --acc: #4c43c4; --btn: #574ed0; --on: #fff; --tint: #eceafb; --red: #b3352b; --amb: #8a4508; --ok: #126a4a;
   --thm-ink: #171a2b; --thm-line: #c9cdd9; --thm-bg: rgba(255,255,255,.7); --thm-focus: #574ed0; --f: "Inter", system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif; }
-:root[data-theme="dark"] { --bg: #000; --card: #111218; --ink: #eef0f6; --soft: #a8aebf; --line: #282b37; --acc: #aba5f6; --btn: #6259d9; --on: #fff; --tint: #1b1a33; --red: #f0877d; --amb: #eaa35f; --ok: #6fd0a5;
+:root[data-theme="dark"] { --bg: #0d0e14; --card: #111218; --ink: #eef0f6; --soft: #a8aebf; --line: #282b37; --acc: #aba5f6; --btn: #6259d9; --on: #fff; --tint: #1b1a33; --red: #f0877d; --amb: #eaa35f; --ok: #6fd0a5;
   --thm-ink: #eef0f6; --thm-line: #62677a; --thm-bg: rgba(0,0,0,.5); --thm-focus: #aba5f6; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }

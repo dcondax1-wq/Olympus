@@ -79,7 +79,7 @@ function info(p) {
 }
 
 // ---- moving around
-function draw(top) { const p = P(); if (p) { oneView(p); relink(p); } else { cur = ''; listView(); } if (top) scrollTo(0, 0); }
+function draw(top) { const p = P(); const ut = $('#up-t'); if (ut) ut.textContent = p ? 'Clients' : 'Agency'; const tt = $('.plainb'); if (tt) tt.style.visibility = p ? 'hidden' : ''; if (p) { oneView(p); relink(p); } else { cur = ''; listView(); } if (top) scrollTo(0, 0); }
 const relink = (p) => { link = ''; linkOf(p).then((u) => { if (cur === p.id) link = u; }); formOf(p).then((u) => { if (cur === p.id) form = u; }); };
 function route() { const [id, t] = location.hash.slice(1).split('/'); cur = L.some((p) => p.id === id) ? id : ''; tab = TABS.some((x) => x[0] === t) ? t : 'steps'; draw(true); }
 function snap(text) { undo = JSON.stringify(L); const e = $('#undo') || document.createElement('button'); e.id = 'undo'; e.type = 'button'; e.className = 'btn sm'; e.textContent = 'Undo: ' + text; e.style.cssText = 'position:fixed;z-index:50;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--panel)'; document.body.append(e); clearTimeout(snap.t); snap.t = setTimeout(() => e.remove(), 7000); }

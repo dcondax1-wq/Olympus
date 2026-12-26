@@ -1,0 +1,19 @@
+/* THE AGENCY'S ROOMS: one top bar for every inner screen (12-26). Linked last. Back on the left (chevron + where it goes), the room's name in the
+   middle, light / dark on the right, 56 px tall, clear of the notch, the same type on all. Each room keeps its own colours below the bar. */
+.rm-bar{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:8px!important;min-height:calc(56px + env(safe-area-inset-top,0px))!important;box-sizing:border-box!important;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:0!important}
+.rm-bar .rm-back{grid-column:1;justify-self:start;display:inline-flex!important;align-items:center!important;gap:2px!important;width:auto!important;height:44px!important;min-width:44px;margin:0 0 0 -8px!important;padding:0 10px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;
+ font:600 16px/1 Inter,system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;color:var(--rm-ink)!important;text-decoration:none!important;white-space:nowrap}
+.rm-bar .rm-back svg{width:24px!important;height:24px!important;margin:0!important;flex:none;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round}
+.rm-bar .rm-t{grid-column:2;margin:0!important;font:650 16px/1.2 Inter,system-ui,-apple-system,sans-serif!important;letter-spacing:-.01em!important;color:var(--rm-ink)!important;text-align:center;white-space:nowrap}
+.rm-bar [data-theme-slot],.rm-bar .rm-end{grid-column:3;justify-self:end;min-width:44px;min-height:44px;margin:0!important}
+:root{--rm-ink:#14161f}:root[data-scheme="dark"],:root[data-theme="dark"]{--rm-ink:#f3f4f8}
+@media print{.rm-bar{display:none!important}}
+/* a bar that lies inside a padded page: that page already leaves the notch free, so take only its 8 px back */
+.rm-bar.rm-in{padding-top:0!important;min-height:56px!important;margin-top:-8px!important}
+.bar1.rm-bar.rm-in{margin-top:-20px!important}
+/* the left edge lines up with the room's own text */
+header.bar.rm-bar:has(.b){padding-inline:max(16px,calc((100% - 1176px)/2))!important}
+/* one light / dark button: the same quiet ring */
+.rm-bar [data-theme-slot] button,.rm-bar button.rm-end{width:44px!important;height:44px!important;border:1px solid color-mix(in srgb,var(--rm-ink) 18%,transparent)!important;border-radius:50%!important;background:transparent!important;color:var(--rm-ink)!important;box-shadow:none!important}
+/* closing room + top 100: their bar padding was a few px off their text */
+.rm-close.rm-bar{padding-left:20px!important;padding-right:20px!important}.rm-top.rm-bar{padding-left:20px!important;padding-right:20px!important}

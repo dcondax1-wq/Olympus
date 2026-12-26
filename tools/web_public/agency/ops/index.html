@@ -13,10 +13,11 @@
      ops.js = the page. Clients stay on this phone: localStorage 'agency.ops.v1'. Prices come from ../offers/offers.json (tested against agency/pricebook.json). Sends nothing. -->
 <script src="../../renaissance/theme.js?v=11"></script>
 <link rel="stylesheet" href="ops.css?v=1">
+<link rel="stylesheet" href="../rooms.css?v=1">
 </head>
 <body>
 <main>
-  <header class="top"><a class="back" href="../../renaissance/agency.html">&lsaquo; Agency</a><span data-theme-slot></span></header>
+  <header class="top rm-bar rm-in"><a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></header>
   <div id="chips" class="chips" role="tablist" aria-label="Clients" hidden></div>
   <div id="now" aria-live="polite"><p class="mut">Loading the work...</p></div>
   <section id="all" hidden></section>
