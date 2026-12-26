@@ -174,7 +174,7 @@ async function readFile(f, cb) { try { cb(JSON.parse(await f.text())); } catch {
 
 /* ---- after a draw: size the card, tilt it */
 function after() { fit(); const st = $('#stage'); if (!st) return; const b = $('.stand', st); let d = null, rx = 3, ry = -13; st.onpointerdown = e => { d = [e.clientX, e.clientY, rx, ry]; b.style.transition = 'none'; }; st.onpointermove = e => { if (!d) return; ry = Math.max(-38, Math.min(38, d[3] + (e.clientX - d[0]) * .3)); rx = Math.max(-6, Math.min(16, d[2] - (e.clientY - d[1]) * .12)); b.style.setProperty('--ry', ry + 'deg'); b.style.setProperty('--rx', rx + 'deg'); }; st.onpointerup = st.onpointerleave = st.onpointercancel = () => { d = null; b.style.transition = ''; }; }
-function fit() { const st = $('#stage'); if (!st) return; const b = $('.stand', st), [w, h] = FORMATS[b.dataset.f].in, k = Math.min((st.clientWidth - 48) / w, (st.clientHeight - 72) / h), s = $('.sheet svg', b); s.setAttribute('width', w * k); s.setAttribute('height', h * k); }
+function fit() { const st = $('#stage'); if (!st || st.clientWidth < 80 || st.clientHeight < 100) return; /* no stylesheet yet: 'load' sizes it */ const b = $('.stand', st), [w, h] = FORMATS[b.dataset.f].in, k = Math.min((st.clientWidth - 48) / w, (st.clientHeight - 72) / h), s = $('.sheet svg', b); s.setAttribute('width', w * k); s.setAttribute('height', h * k); }
 function recard(c) { const s = $('.stand .sheet'); if (s) { s.innerHTML = cardOf(c); $('.stand').dataset.f = fmt; $('.stand').classList.toggle('flat', fmt !== 'counter'); fit(); } }
 
 /* ---- taps and typing */
@@ -231,7 +231,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'cf') { if (!g('name')) return; const v = { name: g('name'), trade: g('trade'), town: g('town'), owner: g('owner'), phone: g('phone'), link: g('link'), opens: g('opens'), emergency: g('emergency') }; S.agency = g('agency'); if (sheet.id) Object.assign(c, v); else { const x = K.clean({ clients: [v] }).clients[0]; S.clients.push(x); S.at = x.id; tab = 'cards'; } save(); dlg.close(); draw(true); }
   if (e.target.id === 'rf') { const d = g('day'), t = iso(Date.now()) === d || !d ? Date.now() : new Date(d + 'T12:00').getTime(), r = { id: K.uid(), stars: sheet.stars, name: g('name'), text: g('text'), at: Math.min(t, Date.now()), src: g('src'), repliedAt: null, reply: '' }; const an = g('ans'); if (an) r.repliedAt = Math.min(Date.now(), Math.max(r.at, new Date(an + 'T12:00').getTime())); c.reviews.push(r); save(); draw(); if (an) { dlg.close(); toast('Saved'); } else reply(r.id); }
 });
-addEventListener('resize', fit);
+addEventListener('resize', fit); addEventListener('load', fit);
 addEventListener('storage', e => { if (e.key === KEY && !dlg.open) { S = load(); draw(); } });
 if (/^#(today|cards|score|text)$/.test(location.hash)) tab = location.hash.slice(1);
 draw();
