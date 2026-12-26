@@ -12,6 +12,7 @@ import glob
 import json
 import math
 import os
+import random
 import statistics
 import zoneinfo
 
@@ -24,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "research", "memelab", "safe.json")
 DIED = ("dead", "down90")
 CUT = 1798324920                    # 2026-12-26 17:42 New York: older coins teach, newer coins check (README.md, side test 2)
+CUT3 = 1798327155                   # test 3 (README.md): only coins first looked at from here on
 PASS = {"gap": 0.10, "p": 0.05, "n": 30}
 
 
@@ -204,6 +206,34 @@ def second(rows, cut=CUT):
     out["weights"] = sorted(([c, round(w, 2)] for c, w in zip(L.COLS, m["w"])), key=lambda x: -abs(x[1]))
     k = out["checked_on"]
     out["passed"] = out["auc_model"] >= 0.65 and min(k["died"], k["n"] - k["died"]) >= 30
+    return out
+
+
+def pairs_range(rows, times=2000):
+    """95% range of auc() by drawing the coins again. Fixed seed: the same coins give the same range."""
+    rng, got = random.Random(3), []
+    for _ in range(times):
+        a = auc([rows[rng.randrange(len(rows))] for _ in rows])
+        if a is not None:
+            got.append(a)
+    got.sort()
+    return [got[int(0.025 * len(got))], got[int(0.975 * len(got))]] if got else None
+
+
+def third(rows, old_tokens, after=1800):
+    """One fact, new coins only: does much trading for its pool warn?"""
+    new = [r for r in rows if r["t"] >= CUT3 and (r["chain"], r["token"]) not in old_tokens]
+    known, unknown, _ = judge(new, after)
+    late = max((r["looks"][-1]["t"] for r in new), default=0)
+    unknown = [r for r in unknown if late - r["t"] >= after * (1 + loader.SLACK)]            # the others are simply not that old yet
+    read = lambda g: [(r["facts"]["turnover"], r["died"]) for r in g if r["facts"].get("turnover") is not None]
+    a, b = read(known), read(known + [dict(r, died=True) for r in unknown])
+    dead = sum(d for _, d in a)
+    out = {"after_s": after, "met": len(new), "n": len(a), "died": dead, "not_read": len(known) - len(a), "unknown": len(unknown), "auc": auc(a), "range95": pairs_range(a) if a else None,
+           "auc_unknown_as_dead": auc(b), "auc_score": auc([(r["score"], r["died"]) for r in known if r["facts"].get("turnover") is not None])}
+    ok = after == 1800 and min(dead, len(a) - dead) >= 30
+    out["passed"] = bool(ok and out["auc"] >= 0.65 and out["range95"][0] > 0.5 and out["auc_unknown_as_dead"] >= 0.65 and pairs_range(b)[0] > 0.5)
+    out["enough"] = min(dead, len(a) - dead) >= 30
     return out
 
 
