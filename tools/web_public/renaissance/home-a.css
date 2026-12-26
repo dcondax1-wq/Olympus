@@ -91,3 +91,5 @@ html[data-hs="home"] .hs-fold > summary::after { margin-right: 2px; }
     @keyframes ha-depth { to { translate: 0 72px; } }
   }
 }
+/* row arrows line up with the fold arrows above them */
+html[data-hs="home"] .hs-fold .hs-row > .ha-i:last-child { margin-right: -5px; }
