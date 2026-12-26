@@ -12,13 +12,13 @@
 /* heads: the panel's h2 is its HUD label (index in the accent), the right side a label, a chip or a link */
 .mh .hud-head { min-height: 22px; }
 .mh .hud-head > :first-child { min-width: 0; }
-.mh-head h2.hud-label { margin: 0; font-size: 11px; color: var(--hud-text); font-weight: 600; }
+.mh-head h2.hud-label { margin: 0; font-size: 13px; color: var(--hud-text); font-weight: 600; }
 .mh .hud-panel .hud-label b { color: var(--hud-accent); }
 .mh .hud-head .hud-label:last-child:not(:first-child) { text-align: right; }
 .mh-hi { color: var(--hud-text); }
 .mh-sub { margin-top: 2px; }
 .mh-link { min-height: 44px; min-width: 44px; margin: -12px 0; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap;
-  font-family: var(--hud-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hud-line2); }
+  font-family: var(--hud-mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hud-line2); }
 
 /* 01 the hero: a band with the pink particle wave, the as-of line, then one row of big numerals */
 .mh-band { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-height: 118px; padding: 10px 12px 12px; border-bottom: 1px solid var(--hud-line); }
@@ -38,7 +38,7 @@
 .mh-nums .hud-num:last-child { padding-right: 12px; }
 .mh-nums .hud-num small { white-space: normal; overflow: visible; }
 .mh-nums .hud-num b { font-size: 22px; line-height: 28px; }
-.mh-note { font-family: var(--hud-mono); font-size: 10.5px; line-height: 14px; color: var(--hud-dim); overflow-wrap: anywhere; }
+.mh-note { font-family: var(--hud-mono); font-size: 13px; line-height: 14px; color: var(--hud-dim); overflow-wrap: anywhere; }
 .mh-note:empty { display: none; }
 .mh .mk { border-radius: 0; width: 6px; height: 6px; margin-right: 5px; vertical-align: 4px; }
 .mh .mk.neg { background: var(--hud-red); box-shadow: 0 0 6px rgba(255, 59, 59, .45); }
@@ -47,9 +47,9 @@
 /* figures: solid mono, never the silver gradient inside a HUD panel */
 .mh .fig { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--hud-text); font-family: var(--hud-mono); font-weight: 500; letter-spacing: -.03em; }
 .mh .box { border-radius: 0; background: transparent; border: 1px solid var(--hud-line); padding: 8px 10px 10px; gap: 3px; }
-.mh .box .l { font-size: 9.5px; line-height: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-dim); }
+.mh .box .l { font-size: 13px; line-height: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .box b { font-size: 19px; line-height: 24px; }
-.mh .box .n { font-size: 10.5px; line-height: 14px; color: var(--hud-dim); }
+.mh .box .n { font-size: 13px; line-height: 14px; color: var(--hud-dim); }
 
 /* charts (ob2ui.js SVG): bars in the panel's accent, mono ticks, a square tooltip */
 .mh .chart rect[fill="#4aa85f"] { fill: var(--hud-accent); }
@@ -57,23 +57,23 @@
 .mh .chart line[stroke="#af47f5"] { stroke: var(--hud-text); }
 .mh .chart text[style*="f1c14b"] { fill: var(--hud-text) !important; }
 .mh .chart .ax { stroke: var(--hud-line2); }
-.mh .chart .axl, .mh .chart .vl { font-family: var(--hud-mono); font-size: 9.5px; letter-spacing: -.03em; }
+.mh .chart .axl, .mh .chart .vl { font-family: var(--hud-mono); font-size: 13px; letter-spacing: -.03em; }
 .mh .chart .axl { fill: var(--hud-dim); text-transform: uppercase; }
 .mh .chart .vl { fill: #E4DCF2; }
 :where(:root[data-theme="light"]) .mh .chart .vl { fill: #15111C; } /*nl*/
-.mh .chart .tip { border-radius: 0; background: #000; border-color: var(--hud-line2); font-family: var(--hud-mono); font-size: 11.5px; line-height: 16px; box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0, 0, 0, .7); }
+.mh .chart .tip { border-radius: 0; background: #000; border-color: var(--hud-line2); font-family: var(--hud-mono); font-size: 13px; line-height: 16px; box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0, 0, 0, .7); }
 :where(:root[data-theme="light"]) .mh .chart .tip { background-color: #FFFFFF; box-shadow: 0 0 0 1px rgba(24, 16, 38, 0.16), 0 8px 24px rgba(24, 16, 38, 0.16); } /*nl*/
-.mh .legend { font-family: var(--hud-mono); font-size: 10px; line-height: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-dim); }
+.mh .legend { font-family: var(--hud-mono); font-size: 13px; line-height: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .legend i { border-radius: 0; }
-.mh table.tbl { font-family: var(--hud-mono); font-size: 12px; border-top: 1px solid var(--hud-line); }
-.mh table.tbl th { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-dim); font-weight: 500; }
+.mh table.tbl { font-family: var(--hud-mono); font-size: 13px; border-top: 1px solid var(--hud-line); }
+.mh table.tbl th { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--hud-dim); font-weight: 500; }
 .mh table.tbl td { border-top-color: var(--hud-line); color: var(--hud-text); }
 .mh table.tbl td:first-child { color: var(--hud-dim); }
 
 /* bars (ob2ui hbars) and meters: the kit's segmented look in the panel's accent */
 .mh .hbars { gap: 10px; }
-.mh .hbar { font-family: var(--hud-mono); font-size: 10.5px; line-height: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--hud-dim); }
-.mh .hbar .v { font-size: 12px; letter-spacing: 0; color: var(--hud-text); }
+.mh .hbar { font-family: var(--hud-mono); font-size: 13px; line-height: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--hud-dim); }
+.mh .hbar .v { font-size: 13px; letter-spacing: 0; color: var(--hud-text); }
 .mh .hbar .bar, .mh .meter2 { height: 8px; border-radius: 0; overflow: visible; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 3px, transparent 3px 5px); }
 :where(:root[data-theme="light"]) .mh .hbar .bar, :where(:root[data-theme="light"]) .mh .meter2 { background-image: repeating-linear-gradient(90deg, rgba(21, 17, 28, 0.126) 0 3px, transparent 3px 5px); } /*nl*/
 .mh .hbar .bar i, .mh .meter2 i { border-radius: 0; transform-origin: 0 50%;
@@ -83,8 +83,8 @@
 .mh .rows .rw { font-family: var(--hud-mono); padding: 9px 12px; }
 .mh .rw + .rw { border-top-color: var(--hud-line); }
 .mh .rw .tx b { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.01em; color: var(--hud-text); }
-.mh .rw .tx span { font-size: 11px; line-height: 15px; color: var(--hud-dim); }
-.mh .rw .vv { font-size: 12.5px; color: var(--hud-dim); }
+.mh .rw .tx span { font-size: 13px; line-height: 15px; color: var(--hud-dim); }
+.mh .rw .vv { font-size: 13px; color: var(--hud-dim); }
 .mh .rw .vv.up { color: var(--hud-text); }
 .mh .rw .dt { width: 6px; height: 6px; border-radius: 0; background: #2E2045; }
 :where(:root[data-theme="light"]) .mh .rw .dt { background-color: #ECECF1; } /*nl*/
@@ -94,7 +94,7 @@
 .mh a.rw:active { background: rgba(255, 255, 255, .05); }
 :where(:root[data-theme="light"]) .mh a.rw:active { background-color: rgba(21, 17, 28, 0.09); } /*nl*/
 .mh-body .rows .rw, .mh-free .rows .rw { padding-left: 0; padding-right: 0; }
-.mh .empty2 { padding: 12px; font-family: var(--hud-mono); font-size: 11.5px; line-height: 16px; color: var(--hud-dim); }
+.mh .empty2 { padding: 12px; font-family: var(--hud-mono); font-size: 13px; line-height: 16px; color: var(--hud-dim); }
 .mh .empty2::before { content: "> "; color: var(--hud-accent); }
 .mh .empty2:empty { display: none; }
 .mh-body .empty2 { padding: 4px 0; }
@@ -102,16 +102,16 @@
 .mh-inset .empty2 { padding: 10px 12px; }
 
 /* tags, add rows, forms and buttons inside a HUD panel: square, mono, no second accent */
-.mh .hud-panel .tag2 { border-radius: 0; font-family: var(--hud-mono); font-size: 9.5px; line-height: 12px; letter-spacing: .1em; padding: 3px 6px; }
+.mh .hud-panel .tag2 { border-radius: 0; font-family: var(--hud-mono); font-size: 13px; line-height: 12px; letter-spacing: .1em; padding: 3px 6px; }
 .mh .hud-panel .tag2.est, .mh .hud-panel .tag2.you { border-color: var(--hud-line2); color: var(--hud-dim); }
 .mh details.add { border-top: 1px solid var(--hud-line); }
-.mh details.add > summary { padding: 0 12px; font-family: var(--hud-mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--hud-text); }
+.mh details.add > summary { padding: 0 12px; font-family: var(--hud-mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--hud-text); }
 .mh details.add > div { padding: 4px 12px 14px; }
-.mh .fld label { font-family: var(--hud-mono); font-size: 10px; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-dim); }
+.mh .fld label { font-family: var(--hud-mono); font-size: 13px; line-height: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .fld input, .mh .fld select { border-radius: 0; border-color: var(--hud-line2); background: #000; font-family: var(--hud-mono); font-size: 16px; }
 :where(:root[data-theme="light"]) .mh .fld input, :where(:root[data-theme="light"]) .mh .fld select { background-color: #FFFFFF; } /*nl*/
 .mh .fld input:focus, .mh .fld select:focus { outline: 1px solid var(--hud-text); outline-offset: 1px; }
-.mh .hud-panel .btn-gold, .mh .hud-panel .btn-ghost { border-radius: 0; font-family: var(--hud-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.mh .hud-panel .btn-gold, .mh .hud-panel .btn-ghost { border-radius: 0; font-family: var(--hud-mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
 .mh .hud-panel .btn-gold { background: var(--hud-text); color: #0B0D10; font-weight: 700; }
 :where(:root[data-theme="light"]) .mh .hud-panel .btn-gold { color: #FFFFFF; } /*nl*/
 .mh .hud-panel .btn-ghost { border-color: var(--hud-line2); font-weight: 500; }
@@ -121,8 +121,8 @@
 .mh-in { width: 96px; height: 44px; flex: none; border-radius: 0; border: 1px solid var(--hud-line2); background: #000; color: var(--hud-text); font-family: var(--hud-mono); font-size: 16px; padding: 0 8px; }
 :where(:root[data-theme="light"]) .mh-in { background-color: #FFFFFF; } /*nl*/
 .mh-in:focus { outline: 1px solid var(--hud-text); outline-offset: 1px; }
-.mh .hud-panel .t-small { font-size: 12px; line-height: 17px; }
-.mh .hud-panel .t-cap { font-size: 11px; line-height: 15px; }
+.mh .hud-panel .t-small { font-size: 13px; line-height: 17px; }
+.mh .hud-panel .t-cap { font-size: 13px; line-height: 15px; }
 .mh .hud-panel .muted { color: var(--hud-dim); }
 
 /* the sim box: its own dashed silver panel, never a total, never an accent */
@@ -131,7 +131,7 @@
 .mh-sim { --hud-accent: #c7cdd6; --hud-glow: rgba(199, 205, 214, .22); --hud-bracket: #9A92AE; padding: 10px 12px 12px; gap: 10px; display: flex; flex-direction: column; }
 :where(:root[data-theme="light"]) .mh-sim { --hud-accent: #2B2438; --hud-glow: rgba(147, 51, 234, 0.22); --hud-bracket: #4F4863; } /*nl*/
 .mh-simrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.mh-txt { font-size: 11px; line-height: 15px; color: var(--hud-dim); min-width: 0; }
+.mh-txt { font-size: 13px; line-height: 15px; color: var(--hud-dim); min-width: 0; }
 #simT { flex: none; font-family: var(--hud-mono); font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -.04em; }
 .mh-free .simbox { padding: 10px 12px; gap: 6px; --hud-accent: #c7cdd6; --hud-glow: rgba(199, 205, 214, .22); }
 :where(:root[data-theme="light"]) .mh-free .simbox { --hud-accent: #2B2438; --hud-glow: rgba(147, 51, 234, 0.22); } /*nl*/
@@ -141,15 +141,15 @@
 :where(:root[data-theme="light"]) .mh .ring svg circle:nth-child(2) { stroke: #FFFFFF; } /*nl*/
 .mh #fArc { stroke: var(--hud-accent); stroke-linecap: butt; filter: drop-shadow(0 0 4px var(--hud-glow)); }
 .mh .ring .c b { font-size: 30px; line-height: 34px; }
-.mh .ring .c span { font-family: var(--hud-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--hud-dim); }
+.mh .ring .c span { font-family: var(--hud-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--hud-dim); }
 .mh .verdict { font-family: var(--hud-mono); font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -.01em; }
 .mh .verdict.good { color: var(--hud-accent); text-shadow: 0 0 14px var(--hud-glow); }
 .mh .verdict.warn, .mh .verdict.idle { color: var(--hud-text); }
 .mh .gold { color: var(--hud-accent); }
 .mh .part { padding: 10px 0; }
 .mh .part + .part { border-top-color: var(--hud-line); }
-.mh .part .pts { font-size: 12px; color: var(--hud-text); }
-.mh .part .why { font-size: 11px; line-height: 15px; color: var(--hud-dim); }
+.mh .part .pts { font-size: 13px; color: var(--hud-text); }
+.mh .part .why { font-size: 13px; line-height: 15px; color: var(--hud-dim); }
 
 /* the scan-in reveal also fills the bars and meters once (transform only) */
 .hud-js .mh .hud-scan:not(.is-in) .hbar .bar i, .hud-js .mh .hud-scan:not(.is-in) .meter2 i { transform: scaleX(0); }
@@ -198,7 +198,7 @@ html.oly-off .mh .hud-scan.is-in .hbar .bar i, html.oly-off .mh .hud-scan.is-in 
 .mh .fig { font-weight: 600; letter-spacing: -.02em; }
 .mh .legend { font-size: 13px; line-height: 18px; }
 .mh .legend i { border-radius: 2px; }
-.mh .chart .axl, .mh .chart .vl { font-size: 11px; }   /* SVG axis ticks under each bar (a chart scale, not reading text) */
+.mh .chart .axl, .mh .chart .vl { font-size: 13px; }   /* SVG axis ticks under each bar (a chart scale, not reading text) */
 .mh .chart .tip { border-radius: 10px; font-size: 13px; line-height: 18px; }
 .mh table.tbl { font-size: 14px; }
 .mh table.tbl th { font-size: 13px; }

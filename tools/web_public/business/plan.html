@@ -19,7 +19,7 @@
 <script src="../olympus/themes.js?v=o14"></script>
 <script>try { window.OLYMPUS_THEMES && OLYMPUS_THEMES.apply('page'); } catch (e) { /* the default look */ }</script><!-- day-arenas: no kit engine on this page, so it paints the chosen look itself (light looks were never applied here) -->
 <script src="../olympus/a11y.js" defer></script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <style>
   /* day-arenas DESIGN 2026-11-20 (layout shift 0.92 on a phone line): the cards are laid out but not drawn until the plan and the Decide
      list have both filled them (or 8 s), so nothing jumps; the title and the status line show at once */
@@ -38,7 +38,7 @@
   .fan .band { fill: var(--ag-gold, #4a96c8); opacity: .18; }
   .fan .mid2 { fill: none; stroke: var(--ag-gold, #4a96c8); stroke-width: 2.5; }
   .fan .zero { stroke: var(--ag-line, #3a3226); stroke-width: 1; }
-  .fan text { fill: var(--ag-soft, #a8bdcb); font-size: 11px; }
+  .fan text { fill: var(--ag-soft, #a8bdcb); font-size: 13px; }
   .fan .end { fill: var(--ag-text, #e0ebf3); font-weight: 700; }
   ol.buy { margin: 0; padding-left: 20px; } ol.buy li { margin: 8px 0; font-size: 15px; overflow-wrap: anywhere; }
   .acl { display: grid; gap: 12px; }
@@ -143,8 +143,8 @@
 
   <p class="note" id="foot"></p>
 </main>
-<script src="decide.js?v=8"></script>
-<script src="plan.js?v=5"></script>
+<script src="decide.js?v=9"></script>
+<script src="plan.js?v=6"></script>
 <script src="../olympus/asof.js?v=1" defer></script><script src="ninety.js?v=1"></script>
 <script>(function () { var d = document.documentElement, t0 = Date.now();   /* show the cards once plan.js and decide.js are done (or 8 s) */
   (function check() { var P = window.MONEY_PLAN, D = window.DECIDE; if ((P && P.ok != null && D && D.last) || Date.now() - t0 > 8000) { d.removeAttribute('data-oly-veil'); return; } setTimeout(check, 100); })(); })();</script>

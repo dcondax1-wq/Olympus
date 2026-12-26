@@ -18,7 +18,8 @@
     var b = $('.mt-big', sec); b.textContent = M.usd(v, sign); b.setAttribute('data-usd', v == null ? '' : String(v));
     if (v == null) b.setAttribute('data-wait', '1'); else b.removeAttribute('data-wait');
   }
-  function src(sec, B) { $('.mt-src', sec).textContent = B && B.source ? 'From ' + B.source + (B.asof ? ', as of ' + String(B.asof).slice(0, 16).replace('T', ' ') : '') : ''; }
+  function when(s) { var x = String(s || ''), D = /^(\d{4})-(\d\d)-(\d\d)/.exec(x); return D ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+D[2] - 1] + ' ' + (+D[3]) + (x.length > 15 ? ', ' + x.slice(11, 16) + ' ET' : '') : x; }
+  function src(sec, B) { $('.mt-src', sec).textContent = B && B.source ? 'From ' + B.source + (B.asof ? ', as of ' + when(B.asof) : '') : ''; }
   function fill(T) {
     var L = M.line(T), st = $('#status');
     if (!T) { st.textContent = 'Waiting for data: the money file is not built yet.'; }
@@ -37,7 +38,7 @@
     src(rs, R);
     big(os, L.cells[3].v, true);
     (O && O.items || []).forEach(function (i) {
-      $('.mt-list', os).appendChild(row(i.name, [i.plan, i.stage, 'balance ' + M.usd(i.balance)].filter(Boolean).join(' · '), M.usd(i.profit, true)));
+      $('.mt-list', os).appendChild(row(i.name, [i.plan, /funded/i.test(i.plan || '') ? '' : i.stage, i.stage === 'funded' ? 'MFFU counts it from $0' : 'balance ' + M.usd(i.balance)].filter(Boolean).join(' · '), M.usd(i.profit, true)));
     });
     if (O && O.note) $('.mt-list', os).appendChild(el('p', 'note', O.note));
     src(os, O);
@@ -51,7 +52,7 @@
     src(ss, S);
     P.forEach(function (p) {
       var rg = p.range || {}, span = rg.bad_market != null || rg.good_market != null ? 'Bad market ' + M.usd(rg.bad_market) + ', good market ' + M.usd(rg.good_market) + '. ' : '';
-      var r = row(p.label, span + p.basis + ' Source: ' + p.source + ', as of ' + p.asof + '.', M.usd(p.usd));
+      var r = row(String(p.label).replace(/^ESTIMATE:\s*/, ''), span + p.basis + ' Source: ' + p.source + ', made ' + when(p.asof) + '.', M.usd(p.usd));
       r.setAttribute('data-estimate', '1'); $('.mt-list', ps).appendChild(r);
     });
     if (!P.length) $('.mt-list', ps).appendChild(el('p', 'note', 'No estimate in the file.'));

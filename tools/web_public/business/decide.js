@@ -275,9 +275,12 @@
       for (const r of R.later) d.appendChild(itemView(r.item, st, pc));
       st.list.appendChild(d);
     }
-    if (R.done.length) {
-      const d = el('details', 'dc-donebox'); d.appendChild(el('summary', null, 'Done (' + R.done.length + ')'));
-      for (const r of R.done) {
+    // "Waiting" cards (they come back by themselves) are not done: 3 of the 38 under "Done" were still open questions
+    const wait = R.done.filter((r) => r.item.status === 'waiting' && !r.got), over = R.done.filter((r) => !wait.includes(r));
+    for (const [rows, name] of [[wait, 'Waiting for something first'], [over, 'Done']]) {
+      if (!rows.length) continue;
+      const d = el('details', 'dc-donebox'); d.appendChild(el('summary', null, name + ' (' + rows.length + ')'));
+      for (const r of rows) {
         const g = r.got, said = g ? 'You said ' + WORD[g.answer] + (g.t ? ' (' + ET(g.t) + ')' : '') : ({ superseded: 'Merged / replaced', waiting: 'Waiting' }[r.item.status] || 'Closed: ' + String(r.item.status || 'done'));
         const p = el('p', 'dc-done'); p.appendChild(el('b', null, r.item.question)); p.appendChild(document.createTextNode(' ' + said + (r.item.closed_note ? '. ' + r.item.closed_note : '.')));
         d.appendChild(p);

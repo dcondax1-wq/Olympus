@@ -3374,7 +3374,7 @@
    "who": "ATLAS",
    "title": "ATLAS: add the hunts x0.5 + the noise-area day-hold x0.5 as members",
    "what": "Two more ATLAS members at half size.",
-   "source": "research/writeups/atlas-blitz-edge-2026-10-30.md",
+   "source": "the ATLAS edge night, Oct 30",
    "origin": "writeup",
    "cross_of": null,
    "registered": "2026-10-30",
@@ -3571,7 +3571,7 @@
   "Diversifier search",
   "Payout / eval mechanics",
   "ATLAS funded 25K day limit",
-  "ATLAS + BLITZ edge night",
+  "ATLAS + paper scalper edge night",
   "Rapid EOD levers",
   "ATLAS deep edge",
   "E2 new NQ strategies",
@@ -3582,7 +3582,7 @@
  "errors": [],
  "how": [
   "Every night on your PC (after the data comes in) the Lab re-tests each idea on the real Zlarior and ATLAS backtests, all periods, costs in.",
-  "An idea must make more $ in Jan-Jun AND Jul-Oct, keep 2-4 trades a week, not raise eval fails, and beat random luck (with a stricter bar the more ideas we test).",
+  "An idea must make more $ in Jan-Jun AND Jul-Oct, not raise eval fails, and beat random luck (with a stricter bar the more ideas we test).",
   "Then it trades on paper (shadow) for 4 weeks on days it has never seen. Still not losing = READY TO ADOPT: you get one push. Nothing changes until you say yes.",
   "What helps Zlarior is tried on ATLAS and the other way round. Ideas already rejected are never re-run."
  ]
