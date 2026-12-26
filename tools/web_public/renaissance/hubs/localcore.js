@@ -34,7 +34,7 @@ export const int = (x) => Math.round(x).toLocaleString('en-US');
 export function say(D, lens) {
   const b = Math.round(D.base.per100);
   if (lens === 'all') return D.headline;
-  if (lens === 'down') return int(D.down) + ' listed websites did not open when checked. The easiest first sentence on a call: "your site is down".';
+  if (lens === 'down') return int(D.down) + ' listed websites were broken in November' + (D.check.down_looked ? ' and still are.' : '.') + ' The easiest first line on a call: "your website is down".';
   const t = D.trades.find((x) => x.id === lens), r = Math.round(t.per100);
   return t.name + ': ' + r + ' of every 100 list a phone but no working website. All trades together: ' + b + ' of 100. ' + (t.per100 >= D.base.per100 * 1.25 ? 'Better than average.' : t.per100 <= D.base.per100 * 0.8 ? 'Below average.' : 'About average.');
 }

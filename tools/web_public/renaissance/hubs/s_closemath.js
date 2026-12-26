@@ -96,7 +96,7 @@ boot({
   id: 'closemath', still: 5, bloom: { strength: 0.5, radius: 0.5, threshold: 0.3 },
   orbit: { yaw: 0.3, pitch: 0.2, dist: 13, minPitch: 0.02, maxPitch: 1.1, minDist: 5, maxDist: 24, drift: 0.06 },
   async data() { try { D = await json('../../nq/hubs/closemath.json'); if (!D.plans.length) throw new Error('empty'); return D; }
-    catch (e) { document.body.classList.add('lc-none'); put('big', ''); put('bigK', ''); $('ccOne').textContent = 'Your prices have not reached this phone yet. Open this once with a signal and try again.'; throw new Error('no signal'); } },
+    catch (e) { document.body.classList.add('lc-none'); put('big', ''); put('bigK', ''); $('ccOne').textContent = 'Your prices have not reached this phone yet. Open this once with a signal and try again.'; window.HUB.ready = true; throw new Error('no signal'); } },
   text() { load(); if (D.plans.some((p) => p.id === Q.get('plan'))) S.plan = Q.get('plan'); wire(); show(true); },
   build({ lite, still, tag }) {
     const scn = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80), target = new THREE.Vector3(0, 2.95, 0);

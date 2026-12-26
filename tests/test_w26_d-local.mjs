@@ -28,6 +28,11 @@ ok('localmap: every rate has its count, and the headline matches it', () => {
   const top = [...M.trades].sort((a, b) => b.per100 - a.per100)[0];
   assert.ok(M.headline.startsWith(top.name) && M.headline.includes(Math.round(top.per100) + ' of every 100') && M.headline.includes(Math.round(M.base.per100) + ' of 100'));
 });
+ok('localmap: the second look is in the file, and its sites are off the map', () => {
+  const f = J('tools/hubs/fixtures/localmap_found.json'), c = M.check; assert.equal(c.found, f.found.length); assert.ok(c.found < c.looked && c.hit100 === Math.round(100 * f.control.found / f.control.known));
+  const seen = c.found / c.looked, hit = f.control.found / f.control.known; assert.equal(c.still100, Math.round(100 * (seen / hit - seen) / (1 - seen)));
+  assert.equal(c.down_still + f.back_up.length, c.down_looked); assert.ok(M.down <= c.down_still && !/https?:|\.com/.test(JSON.stringify(f)));
+});
 ok('localmap: best areas never overlap and come best first', () => {
   for (const l of ['all', 'down', ...M.trades.map((t) => t.id)]) {
     const b = L.best(M, l, 5); assert.equal(b.length, 5);

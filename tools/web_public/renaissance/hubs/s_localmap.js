@@ -32,6 +32,9 @@ function show(D) {
     b.append(el('i', '', String(i + 1)), el('span', '', a.town + (a.zip ? ', ' + a.zip : '')), el('span', '', int(a.n) + (L === 'down' ? ' sites' : ' doors')));
     b.addEventListener('click', () => { const m = document.querySelector('.hub-more[aria-expanded="true"]'); if (m && m.offsetParent) m.click(); if (S.scene) S.scene.fly(a); }); li.append(b); return li;
   }));
+  const pl = t || [...D.trades].sort((a, b) => b.per100 - a.per100)[0], spot = L === 'down' ? areas[0] : best(D, pl.id, 1)[0], wk = spot.n / CALLS;
+  put('plan', (L === 'down' ? 'Broken sites' : pl.name) + ' around ' + spot.town + ' ' + spot.zip + ': ' + int(spot.n) + ' to call. At ' + CALLS + ' calls a week that is ' + (wk < 1.05 ? 'one week or less' : 'about ' + (wk < 3 ? Math.round(wk * 10) / 10 : Math.round(wk)) + ' weeks')
+    + '. One trade in one area means one demo site and one script fit every call.');
   bars($('lcTrades'), [...D.trades].sort((a, b) => b.per100 - a.per100), D.base.per100, L);
 }
 
@@ -41,15 +44,16 @@ const mod = {
   id: 'localmap', still: 9, bloom: { strength: 0.42, radius: 0.45, threshold: 0.3 },
   orbit: { yaw: 0.34, pitch: 0.72, dist: 13, minPitch: 0.28, maxPitch: 1.45, minDist: 3.2, maxDist: 24, drift: 0.05 },
   async data() { try { const D = await json('../../nq/hubs/localmap.json'); if (!D.grid.length) throw new Error('empty'); return D; }
-    catch (e) { document.body.classList.add('lc-none'); put('big', ''); put('bigK', ''); $('lcOne').textContent = 'The map has not reached this phone yet. Open it once with a signal and try again.'; throw new Error('no signal'); } },
+    catch (e) { document.body.classList.add('lc-none'); put('big', ''); put('bigK', ''); $('lcOne').textContent = 'The map has not reached this phone yet. Open it once with a signal and try again.'; window.HUB.ready = true; throw new Error('no signal'); } },
   text(D) {
     S.D = D;
     const want = Q.get('trade'); if (LENS(D).some(([id]) => id === want)) S.lens = want;
     $('lcChips').replaceChildren(...LENS(D).map(([id, name]) => { const b = el('button', 'lc-chip', name); b.type = 'button'; b.dataset.l = id; b.addEventListener('click', () => pick(id)); return b; }));
     bars($('lcCounties'), D.counties, D.base.per100);
     const c = D.check;
-    put('cant', 'A map without a website is not proof that there is none. When ' + int(c.first_map_none) + ' of these were looked up a second time, ' + int(c.second_found_site) + ' (' + Math.round(100 * c.second_found_site / c.first_map_none)
-      + ' of 100) did have a site; those are already taken out. Most of the others were not looked up twice. Search the name before you call. It also cannot tell who would buy.');
+    put('cant', 'A map without a website is not proof that there is none. ' + (c.looked
+      ? 'We looked again: ' + int(c.looked) + ' names were tried as their own .com address and ' + int(c.found) + ' turned out to have a site, so they are gone from the map. That test finds only about ' + c.hit100 + ' of 100 real sites, so we estimate ' + c.still100 + ' of 100 lights still have one. '
+      : '') + 'Search the name before you call. The map also cannot tell who would buy.');
     put('src', D.source + '. The count of all businesses includes one-person businesses, which maps often miss. Each phone number counts once; toll-free and chain numbers are out.');
     show(D);
   },

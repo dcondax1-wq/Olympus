@@ -13,6 +13,7 @@ A number on more than 3 listings, or a toll-free one, is dropped: that is a chai
 from __future__ import annotations
 
 import csv
+import datetime
 import glob
 import io
 import json
@@ -25,6 +26,7 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CENSUS = os.path.join(ROOT, "tools", "hubs", "fixtures", "localmap_census.json")
+FOUND = os.path.join(ROOT, "tools", "hubs", "fixtures", "localmap_found.json")
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "localmap.json")
 LEADS = os.path.join(ROOT, "tools", "web_public", "agency", "leads")
 COUNTIES = os.path.join(ROOT, "research", "web_leads", "counties")
@@ -106,11 +108,15 @@ def in_poly(x, y, rings):
     return hit
 
 
-def doors(all_rows):
+def doors(all_rows, keep_found=False):
     """-> (rows that are doors, the count at every step so the page can show how the list shrinks)"""
     step = {"listed": len(all_rows)}
     live = [r for r in all_rows if (r.get("web") or {}).get("verdict") in ("none", "site_down")]
     step["no_site"] = len(live)
+    if not keep_found and os.path.exists(FOUND):              # tools/hubs/localmap_lookup.py: a second look found their own site
+        gone = set(rj(FOUND)["found"]) | set(rj(FOUND)["back_up"])
+        nums = {digits(r.get("phone")) for r in live if r["id"] in gone} - {""}       # a second listing with the same number is the same owner
+        live = [r for r in live if r["id"] not in gone and digits(r.get("phone")) not in nums]
     many = Counter(digits(r.get("phone")) for r in live)
     ok, seen = [], set()
     for r in live:
@@ -165,6 +171,18 @@ def census_write(geo, cbp_text, nes_text):
         json.dump(d, f, separators=(",", ":"))
 
 
+def second_look():
+    """what tools/hubs/localmap_lookup.py found, and an estimate of the sites it could not find: its hit rate is measured on businesses KNOWN
+    to have a site (found / known); the same rate is assumed for the rest"""
+    if not os.path.exists(FOUND):
+        return {}
+    f = rj(FOUND)
+    hit, seen = f["control"]["found"] / f["control"]["known"], len(f["found"]) / f["looked"]
+    left = max(0.0, (seen / hit - seen) / (1 - seen))
+    return {"looked": f["looked"], "found": len(f["found"]), "hit100": round(100 * hit), "still100": round(100 * left), "on": f["checked"],
+            "down_looked": f["down_looked"], "down_still": f["down_still"], "down_on": f["down_checked"]}
+
+
 def build():
     cen = rj(CENSUS)
     names = {c["fips"]: c["name"].replace(" city", " City") for c in cen["counties"]}
@@ -213,14 +231,16 @@ def build():
     top = max(trades, key=lambda t: t["per100"])
     built = max(str((r.get("web") or {}).get("checked") or "") for r in ds)
     n = sum(sum(c[2:3 + len(TID)]) for c in grid)
+    look = second_look()
+    day = lambda d: datetime.date.fromisoformat(d).strftime("%b %d").replace(" 0", " ")  # noqa: E731
     doc = {
-        "v": 1, "id": "localmap", "asof": built,
+        "v": 1, "id": "localmap", "asof": look.get("down_on") or built,
         "headline": "%s are the most open trade: %d of every 100 list a phone but no working website. All trades together: %d of 100."
                     % (top["name"], round(top["per100"]), round(base["per100"])),
-        "source": "OpenStreetMap contributors (ODbL) and Overture Maps Foundation business listings, checked %s; US Census Bureau business counts 2023" % built,
+        "source": "OpenStreetMap contributors (ODbL) and Overture Maps Foundation business listings, checked %s; US Census Bureau business counts 2023" % (day(built) + (" and again " + day(look["down_on"]) if look else "")),
         "box": [BOX[0], BOX[2], DLAT, DLON], "cols": ["row", "col", *TID, "other", "down", "town", "zip"],
         "towns": tnames, "grid": grid, "n": n, "down": sum(c[3 + len(TID)] for c in grid), "steps": step, "off_map": out_n,
-        "check": {"first_map_none": len(first), "second_found_site": wrong},
+        "check": {"first_map_none": len(first), "second_found_site": wrong, **look},
         "base": base, "trades": trades, "counties": counties,
         "outline": [{"name": names[c["fips"]], "full": c["fips"] in scanned, "part": c["fips"] not in scanned and where.get(c["fips"], 0) > 50, "rings": c["rings"]}
                     for c in cen["counties"]],

@@ -1,20 +1,20 @@
 {
  "lane": "d-local",
  "done": false,
- "summary": "Two new hubs for the website business: a night map of Maryland with one light for each of 19,562 businesses that list a phone but no working website, and a calculator that shows how many calls and yeses his real prices need for $5,000 a month.",
+ "summary": "Two new hubs for the website business: a night map of Maryland with one light for each of 18,889 businesses that list a phone but no working website, and a calculator that shows how many calls and yeses his real prices need for $5,000 a month.",
  "items": [
   {
-   "t": "Local map: Maryland at night in 3D, one light per business with a phone and no working website listed (19,562), columns where many stand together; chips for 8 trades and for broken sites",
+   "t": "Local map: Maryland at night in 3D, one light per business with a phone and no working website listed (18,889), columns where many stand together; chips for 8 trades and for broken sites",
    "k": "new",
    "p": "renaissance/hubs/localmap.html"
   },
   {
-   "t": "Auto shops are the most open trade: 34 of every 100 list a phone but no working website, against 7 of 100 for all trades together (2,110 of 6,196 auto businesses in 8 counties, Census 2023 counts as the base)",
+   "t": "Auto shops are the most open trade: 32 of every 100 list a phone but no working website, against 7 of 100 for all trades together (2,016 of 6,196 auto businesses in 8 counties; the base is the Census count of 2023)",
    "k": "found",
    "p": "nq/hubs/localmap.json"
   },
   {
-   "t": "2,299 listed websites did not open when checked in November: the easiest first sentence on a call, and they have their own button on the map",
+   "t": "2,066 of 2,299 listed websites that were broken in November did not open again on Dec 26: a true first sentence for a call. They have their own button on the map",
    "k": "found",
    "p": "renaissance/hubs/localmap.html?trade=down"
   },
@@ -24,7 +24,12 @@
    "p": "renaissance/hubs/localmap.html"
   },
   {
-   "t": "Honest limit found in the data: of 1,568 businesses the first map listed without a website, 706 (45 of 100) did have one when looked up again; those are taken out and the page says to search the name before calling",
+   "t": "The lead lists were checked again: 17,263 names with no website listed were tried as their own .com address, and 440 do have a site (same phone number on the page). Another 233 broken sites are back up or blocked. All are off the map",
+   "k": "fix",
+   "p": "tools/hubs/localmap_lookup.py"
+  },
+  {
+   "t": "How wrong the 'no website' list still is: about 11 of 100 (estimate). The test finds only 19 of 100 sites of businesses known to have one (126 of 672), so the page says to search the name before calling",
    "k": "found",
    "p": "renaissance/hubs/localmap.html"
   },
@@ -54,7 +59,7 @@
    "p": "renaissance/hubs/closemath.html"
   },
   {
-   "t": "8 checks: every light counted once, rates match their counts, prices equal the price book, no business name or phone in the published files",
+   "t": "9 checks: every light counted once, rates match their counts, prices equal the price book, no business name or phone in the published files",
    "k": "test",
    "p": "tests/test_w26_d-local.mjs"
   }
@@ -62,11 +67,12 @@
  "wire": [
   "tools/hubs/nightly.py: after the other hub builders run `python tools/hubs/localmap_build.py` then `python tools/hubs/closemath_build.py` (local files only, 2 s; order matters)",
   "front page: localmap = 'Local map', 'Towns and trades where the best website clients are'; closemath = 'Close math', 'From calls to clients to dollars a month' (lane d-wall already has both)",
-  "tools/web_public/sw.js: add renaissance/hubs/{localmap,closemath}.html, s_localmap.js, s_closemath.js, localcore.js, closecore.js, local.css and nq/hubs/{localmap,closemath}.json if hubs are pre-cached"
+  "tools/web_public/sw.js: add renaissance/hubs/{localmap,closemath}.html, s_localmap.js, s_closemath.js, localcore.js, closecore.js, local.css and nq/hubs/{localmap,closemath}.json if hubs are pre-cached",
+  "agency lead lists (lane a-leads / the call list): tools/hubs/fixtures/localmap_found.json holds the ids to take out: 'found' (they have a website) and 'back_up' (their broken site works again), so nobody is told 'you have no site' or 'your site is down' wrongly"
  ],
  "left": [
   "No close rate is known: the yes slider is worked backwards from the goal until he moves it or his call log is big enough",
-  "Most of the 19,562 were looked up in one source only, so some do have a website",
+  "About 11 of 100 lights are still expected to have a website under another name (estimate)",
   "Frederick and Washington counties were only searched around their towns, so they have lights but no rate"
  ]
 }
