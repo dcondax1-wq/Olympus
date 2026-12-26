@@ -213,7 +213,7 @@
     kalshi(D.kalshi_k8);
     // the running total + month by month
     fan(F.months);
-    $('fanNote').textContent = 'Gold line = the middle case; band = bad 10 in 100 to good 10 in 100. Every account trades the same signals, so a bad stretch hits all of them at once.';
+    $('fanNote').textContent = 'Bright line = the middle case; band = bad 10 in 100 to good 10 in 100. Every account trades the same signals, so a bad stretch hits all of them at once.';
     const tb = $('mon').tBodies[0]; tb.textContent = '';
     F.months.forEach((r, i) => {
       const tr = el('tr');

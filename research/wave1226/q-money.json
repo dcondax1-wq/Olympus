@@ -234,7 +234,22 @@
    "p": "tools/web_public/ledger/ledger.css"
   },
   {
-   "t": "Test: every dollar above against its source file (23 checks, no network)",
+   "t": "Hand-close cost said 'No hand closes yet, $0' although the PC simply never sent it anything; it now says it has no numbers",
+   "k": "fix",
+   "p": "tools/web_public/business/handclose.html"
+  },
+  {
+   "t": "Paper shadow promised its first trades 'after the next close' with no report behind it; the promise is gone",
+   "k": "fix",
+   "p": "tools/web_public/business/shadow.html"
+  },
+  {
+   "t": "Last 'gold line' and 'gold ring' words on the money charts renamed to what the eye sees",
+   "k": "fix",
+   "p": "tools/web_public/business/plan.js"
+  },
+  {
+   "t": "Test: every dollar above against its source file (24 checks, no network)",
    "k": "test",
    "p": "tests/test_w26_q_money.py"
   }

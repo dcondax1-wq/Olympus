@@ -83,6 +83,7 @@ console.log(JSON.stringify({ auto, st: L.truthAccounts(T), st0: L.truthAccounts(
     # the pages
     lj, html = read(WEB, "ledger", "ledger.js"), {n: read(BIZ, n) for n in ("index.html", "lab.html", "lab.json", "fixture.json", "plan.json")}
     check("Ledger asks for the two private files only on his own hosts", "own ? getFeed(" in lj and "own ? getJSON('../money/scoreboard.json')" in lj)
+    check("Hand-close cost: no file from the PC reads as no numbers, never as $0", "if (!d.t)" in read(BIZ, "handclose.html") and "No numbers yet" in read(BIZ, "handclose.html"))
     check("the Money cards do not ask for the Kalshi file they never show", "kalshi: false" in read(BIZ, "dashkit.js") and "o.kalshi === false ? null" in read(WEB, "widget", "olympus-widget.js"))
     check("no hidden bot named in the money pages' data", not re.search("blitz", html["lab.json"] + html["fixture.json"], re.I))
     check("Business links go straight to the page, no retired names", not re.search(r"\.\./(plutus|harmonia|mint)/", html["index.html"]))

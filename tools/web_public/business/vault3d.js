@@ -52,7 +52,7 @@
     host.hidden = false;
     stage.setAttribute('aria-label', 'The vault: ' + summary());
     if (!list.length) cap.textContent = 'No account numbers yet: the PC has not posted, nothing is made up.';
-    else if (!cap.getAttribute('data-pick')) cap.textContent = 'Tap a tower. Height = the way to ' + (list.some(function (a) { return !a.funded; }) ? 'pass' : 'payout') + ', foot ring = drawdown room left, gold ring = payout checks.';
+    else if (!cap.getAttribute('data-pick')) cap.textContent = 'Tap a tower. Height = the way to ' + (list.some(function (a) { return !a.funded; }) ? 'pass' : 'payout') + ', foot ring = drawdown room left, top ring = payout checks.';
     if (H) H.data(list); if (FB) FB(list);
   }
   function capFor(a) {
