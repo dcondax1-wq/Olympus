@@ -43,3 +43,9 @@ Survivorship: BTC and ETH are the two coins that won. Rules and holding both loo
 ## Addendum A (after the data check, before any rule was run)
 Daily closes match FRED (stamped one day apart) and Kraken's last 720 days (middle gap 0.01%, largest 0.16%). Two hours of 2017 carry near-zero lows (BTC 04-15, ETH's 06-21 flash crash).
 Hourly lows are floored at half, and highs capped at double, the hour's open / close. Only Supertrend uses highs and lows. ETH misses 208 hours, most in its first week.
+
+## Addendum B (AFTER the first run: 0 of 11 pass; explains, never rescues)
+1. Fees: the "periods" and "neighbours" parts of both bars again at 0.45% and 0.10% a side, plus the break-even fee of each main rule in each period.
+2. 2024-01-11 on (first US spot bitcoin ETFs, so a small account can really pay about 0.10%): every main rule against holding. Under three years: a look, not proof.
+3. Holding less of the coin, rebalanced, sized to the same worst drop as A2, A4, F1, F2.
+4. Coins that did not win: the five next-oldest Coinbase dollar coins with daily candles (LTC, BCH, ETC, ZRX, XLM), rules A1 to A5 unchanged, 0.85% a side, fill at the next daily close.

@@ -24,12 +24,13 @@ def page(a):
     return r
 
 
-for coin, t0 in (("BTC", 1437350400), ("ETH", 1463529600)):            # 2015-07-20, 2016-05-18
-    p = os.path.join(C, coin + "_1h.csv")
-    if os.path.exists(p): continue
-    with ThreadPoolExecutor(3) as ex:
-        rows = {int(x[0]): x for b in ex.map(page, [(coin, t) for t in range(t0, END, 300 * 3600)]) for x in b if x[0] < END}
-    with open(p, "w") as f:
-        f.write("time,open,high,low,close,volume\n")
-        for t in sorted(rows): _, lo, hi, o, c, v = rows[t]; f.write(f"{t},{o},{hi},{lo},{c},{v}\n")
-    print(coin, len(rows), "hours", iso(min(rows)), iso(max(rows)), "missing hours", (max(rows) - min(rows)) // 3600 + 1 - len(rows))
+if __name__ == "__main__":
+    for coin, t0 in (("BTC", 1437350400), ("ETH", 1463529600)):            # 2015-07-20, 2016-05-18
+        p = os.path.join(C, coin + "_1h.csv")
+        if os.path.exists(p): continue
+        with ThreadPoolExecutor(3) as ex:
+            rows = {int(x[0]): x for b in ex.map(page, [(coin, t) for t in range(t0, END, 300 * 3600)]) for x in b if x[0] < END}
+        with open(p, "w") as f:
+            f.write("time,open,high,low,close,volume\n")
+            for t in sorted(rows): _, lo, hi, o, c, v = rows[t]; f.write(f"{t},{o},{hi},{lo},{c},{v}\n")
+        print(coin, len(rows), "hours", iso(min(rows)), iso(max(rows)), "missing hours", (max(rows) - min(rows)) // 3600 + 1 - len(rows))
