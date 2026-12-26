@@ -44,6 +44,7 @@ export function hours(c, iso) {
 }
 /** 'open' | 'lunch' | 'holiday' | 'closed': what a market does in slot s of the day its hours h were worked out for (null = weekend there) */
 export const state = (h, s) => (!h || s < h.a || s >= h.b ? 'closed' : h.shut ? 'holiday' : h.lunch && s >= h.lunch[0] && s < h.lunch[1] ? 'lunch' : 'open');
+const SAYS = { open: 'Open at this time', lunch: 'Lunch break at this time', holiday: 'Closed: a holiday', closed: 'Closed at this time' };
 const clock = (m) => { const t = ((Math.round(m) % 1440) + 1440) % 1440, h = Math.floor(t / 60); return ((h + 11) % 12 + 1) + ':' + String(t % 60).padStart(2, '0') + (t < 720 ? ' AM' : ' PM'); };
 const short = (m) => clock(m).replace(':00', '');
 const sClock = (s) => clock(s * 5 + 1080);
@@ -223,7 +224,8 @@ const HUB = {
     /* where the globe looks: toward the open markets, pulled a little to the sun */
     const look = (s) => { const v = new THREE.Vector3(), so = lonAt[s] * RAD; v.set(Math.sin(so) * 0.75, 0, Math.cos(so) * 0.75); const on = P.open(s); for (const c of on) { const q = vec(c.lon, 0); v.addScaledVector(q, 1 / on.length); } v.addScaledVector(vec(-60, 0), 0.15); return Math.atan2(v.x, v.z); };
     const st = { s: S.sel, y: look(S.sel), to: look(S.sel), pace: P.pace[S.sel] };
-    S.subs.push((s) => { st.to = look(s); for (const c of cities) c.want = state(c.c.h, s) === 'open' ? 1 : 0; sTag.el.querySelector('b').textContent = sClock(s); sTag.el.querySelector('i').textContent = H.int(P.pace[s] * D.unit_pts) + ' pts'; sTag.w = null; if (ctx.still) ctx.redraw(); });
+    S.subs.push((s) => { st.to = look(s); for (const c of cities) c.want = state(c.c.h, s) === 'open' ? 1 : 0; const dc = document.querySelector('.hub-detail:not([hidden])'), who = dc && cities.find((c) => c.c.name === dc.querySelector('h2').textContent); if (who) dc.querySelector('.hub-detail-k').textContent = SAYS[state(who.c.h, s)];      // an open card follows the slider
+      sTag.el.querySelector('b').textContent = sClock(s); sTag.el.querySelector('i').textContent = H.int(P.pace[s] * D.unit_pts) + ' pts'; sTag.w = null; if (ctx.still) ctx.redraw(); });
     for (const f of S.subs) f(S.sel);
     for (const c of cities) c.on = c.want;
     const q0 = new THREE.Quaternion(), yUp = new THREE.Vector3(0, 1, 0), a0 = new THREE.Vector3(), b0 = new THREE.Vector3(), cd = new THREE.Vector3(), nw = new THREE.Vector3();
@@ -231,7 +233,7 @@ const HUB = {
     const B = {
       scene, camera: cam, target: new THREE.Vector3(0, innerWidth < 900 ? -3 : 0, 0), tags,      // a phone: a little higher, so the ring clears the round button
      
-      picks: () => cities.filter((c) => !c.t.back).map((c) => ({ p: c.t.p, title: c.c.name, kick: { open: 'Open at this time', lunch: 'Lunch break at this time', holiday: 'Closed: a holiday', closed: 'Closed at this time' }[state(c.c.h, S.sel)], color: '#' + col[P.partOf(c.c.h ? c.c.h.a : 0)].getHexString(),
+      picks: () => cities.filter((c) => !c.t.back).map((c) => ({ p: c.t.p, title: c.c.name, kick: SAYS[state(c.c.h, S.sel)], color: '#' + col[P.partOf(c.c.h ? c.c.h.a : 0)].getHexString(),
         rows: [['Own hours', short(c.c.open) + ' to ' + short(c.c.close) + (c.c.lunch ? ', lunch ' + short(c.c.lunch[0]) + ' to ' + short(c.c.lunch[1]) : '')], ['In New York', c.c.h && !c.c.h.shut ? short(c.c.h.a * 5 + 1080) + ' to ' + short(c.c.h.b * 5 + 1080) : 'closed that day'], ['NQ at its open', c.c.jump ? c.c.jump.toFixed(2) + 'x the 15 minutes before' : 'NQ itself starts then']], note: c.c.off ? 'Same New York time on days it did not open: ' + c.c.off.toFixed(2) + 'x.' : '' })),
       update(t, dt) {
         st.s = dt ? ease1(st.s, S.sel, dt, 9) : S.sel; if (Math.abs(st.s - S.sel) < 0.02) st.s = S.sel;
