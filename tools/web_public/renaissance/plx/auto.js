@@ -141,7 +141,7 @@ function then(base, p, cmp) {
   const bits = [], gone = cmp.gone.filter((id) => !p.pushed.some((x) => x.id === id)), lateNow = p.blocks.filter((b) => b.late).length - base.blocks.filter((b) => b.late).length;
   if (gone.length) bits.push(`${names(gone)} ${gone.length === 1 ? 'drops' : 'drop'} out.`);
   if (cmp.fresh.length) bits.push(`${names(cmp.fresh)} ${cmp.fresh.length === 1 ? 'comes' : 'come'} in.`);
-  if (cmp.moved.length) bits.push(gone.length || cmp.fresh.length ? `${cmp.moved.length} move.` : `Everything still fits, ${cmp.moved.length} ${cmp.moved.length === 1 ? 'moves' : 'move'}.`);
+  if (cmp.moved.length) bits.push(gone.length || cmp.fresh.length ? `${cmp.moved.length} ${cmp.moved.length === 1 ? 'other moves' : 'others move'}.` : `Everything still fits, ${cmp.moved.length} ${cmp.moved.length === 1 ? 'task moves' : 'tasks move'}.`);
   if (lateNow > 0) bits.push(`${lateNow} would be late.`);
   if (!p.week && p.end != null && base.end != null && p.end !== base.end) bits.push(`Done by ${K.tm(p.end)}, not ${K.tm(base.end)}.`);
   return bits.length ? bits.join(' ') : 'Nothing changes. The plan holds.';
