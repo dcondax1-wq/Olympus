@@ -64,3 +64,8 @@ def test_calm_favourite_only_on_calm_evenings():
     assert strat.scan(Ctx(9)) == []                                       # too early in the day
     strat.blend = lambda st, day, now: (48.0, 2.0); assert strat.scan(Ctx(17)) == []
     strat.blend = lambda st, day, now: None; c = Ctx(17); assert strat.scan(c) == [] and c.no == ["no ensemble spread"]
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))

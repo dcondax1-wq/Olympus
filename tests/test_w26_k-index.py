@@ -81,3 +81,8 @@ def test_watcher_lists_but_never_sizes(tmp_path):
 def test_centre_of_both_kinds_of_ladder():
     assert abs(W.centre([(100, None, .9), (110, None, .8), (120, None, .6), (130, None, .4), (140, None, .2), (150, None, .1)]) - 125) < 1e-9
     assert abs(W.centre([(0, 10, .25), (10, 20, .5), (20, 30, .25)]) - 15) < 1e-9
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))

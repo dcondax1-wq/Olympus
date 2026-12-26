@@ -670,3 +670,7 @@ def test_committed_ledger_and_files_are_whole_and_hold_nothing_private():
         json.loads(txt)
         assert "@" not in re.sub(r"\s@\s", "", txt) or f == "scan"
         assert not re.search(r"BEGIN [A-Z ]*PRIVATE KEY|api[_-]?key", txt, re.I)
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: until 12-26 this one passed without running a test
+    sys.exit(pytest.main(["-q", __file__]))

@@ -150,3 +150,8 @@ def test_module_is_pure():
         s = fh.read()
     for bad in ("localStorage", "fetch(", "document", "window", "import "):
         assert bad not in s
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))

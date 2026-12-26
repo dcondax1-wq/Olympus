@@ -150,3 +150,8 @@ def test_older_versions_keep_their_own_record():
             return dict(open={}, closed=[row(None, 1), row("clock-2", -1)], equity=100, curve=[], fees=0, start=100)
     by = export.paper_json(P(), "2026-12-28T00:00:00+00:00")["byStrategy"]
     assert by["metals_clock"]["net"] == -1 and by["metals_clock (before clock-2)"]["net"] == 1
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
+    import pytest
+    sys.exit(pytest.main(["-q", __file__]))
