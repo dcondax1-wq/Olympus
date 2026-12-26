@@ -9,7 +9,8 @@
 (function () {
   'use strict';
   var cv = document.getElementById('hall'), gl = cv && cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-  var H = window.HALL = { ok: !!gl, set: function (s) { want = s; }, word: function () { beat = Math.min(1.4, beat + .55); }, kick: function () { flash = 1; }, lift: function (v) { liftTo = v; }, boot: function (v) { bootTo = v; if (v === 0) boot = 0; }, fps: function () { return Math.round(1000 / (ms || 16)); }, scale: function () { return q; } };
+  var H = window.HALL = { ok: !!gl, set: function (s) { want = s; }, word: function () { beat = Math.min(1.4, beat + .55); }, kick: function () { flash = 1; }, lift: function (v) { liftTo = v; }, boot: function (v) { bootTo = v; if (v === 0) boot = 0; }, fps: function () { return Math.round(1000 / (ms || 16)); }, scale: function () { return q; }, rest: function (f) { cap = f || 0; } };
+  var cap = 0;   // rest(24) = the wall runs all day: 24 pictures a second are enough
   var want = 'idle', lift = 0, liftTo = 0, beat = 0, flash = 0, boot = 0, bootTo = 1, ms = 16, q = 1;
   if (!gl) { document.documentElement.classList.add('no-hall'); return; }
   var calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* no word */ }
@@ -87,8 +88,8 @@
   addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   document.addEventListener('visibilitychange', function () { on = !document.hidden; if (on) { last = 0; requestAnimationFrame(frame); } });
   function frame(now) {
-    if (!on) return; requestAnimationFrame(frame); var dt = last ? Math.min(.05, (now - last) / 1000) : .016, raw = last ? now - last : 16; last = now; ms += (raw - ms) * .05;
-    if (++n > 40 && !document.hidden) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && q > .5) { q = Math.max(.5, q - .15); slow = 0; } }
+    if (!on) return; requestAnimationFrame(frame); if (cap && last && now - last < 1000 / cap - 4) return; var dt = last ? Math.min(.05, (now - last) / 1000) : .016, raw = last ? now - last : 16; last = now; ms += (raw - ms) * .05;
+    if (++n > 40 && !document.hidden && !cap) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && q > .5) { q = Math.max(.5, q - .15); slow = 0; } }
     var sd = calm ? .35 : 1; t += dt * sd; var ease = function (a, b, k) { return a + (b - a) * (1 - Math.exp(-dt * k)); };
     var th = want === 'thinking', li = want === 'listening', sk = want === 'speaking';
     sph = ease(sph, li ? 1 : sk ? .35 : 0, 4); sp = ease(sp, sk ? 1 : 0, 5); en = ease(en, th ? 1 : sk ? .35 : li ? .22 : .04, 3.5); twv = ease(twv, th ? 2.1 : 0, 2.5); tw += twv * dt * sd; if (!th) { var ro = Math.round(tw / 6.2832) * 6.2832; tw = ease(tw, ro, 2.2); } beat = ease(beat, li ? .30 + .25 * Math.sin(t * 5) : 0, 5); flash = ease(flash, 0, 3); boot = boot < bootTo ? Math.min(bootTo, boot + Math.min(.4, raw / 1000) / 2.6) : bootTo;
