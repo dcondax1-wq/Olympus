@@ -279,12 +279,19 @@ function place(S, tags, cam) {
     a.g.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px,0)';
   }
   /* day-1219-hubfix: the 'drag to turn' hint is a keep-out box while it shows: a tag that would sit under it waits (fades) until it goes */
-  const hb = hintBox(S);
+  const hb = hintBox(S), jb = askBox(S), hit = (k, a, g) => !!(k && a && a.x < k.r && a.x + g.w > k.l && a.y < k.b && a.y + g.h > k.t);
   for (const g of tags) {
     const a = on.find((o) => o.g === g);
-    const under = !!(hb && a && a.x < hb.r && a.x + g.w > hb.l && a.y < hb.b && a.y + g.h > hb.t);
+    const under = hit(hb, a, g) || hit(jb, a, g);
     if (under !== !!g.under) { g.el.classList.toggle('is-under', under); g.under = under; }
   }
+}
+/* the JARVIS button's box while it shows (it settles by itself, so it is measured again twice a second): a label half under it waits */
+function askBox(S) {
+  const now = performance.now(); if (S.jb && now - S.jb.at < 500) return S.jb.on ? S.jb : null;
+  const J = W.JARVIS_ANY, b = J && J.root && J.root.querySelector('.b'), r = b && b.getBoundingClientRect(), on = !!(r && r.width && !J.root.host.hasAttribute('data-away'));
+  S.jb = { at: now, on, l: on ? r.left : 0, r: on ? r.right : 0, t: on ? r.top : 0, b: on ? r.bottom : 0 };
+  return on ? S.jb : null;
 }
 /* the hint's box (6 px margin) while it is showing, else null; measured once per layout */
 function hintBox(S) {
@@ -452,7 +459,7 @@ export function scrub(o) {
     if (walks) walk(); else if (o.on) o.on(st.i, false);
   });
   try { btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* shown */ }
-  const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
+  const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.insertBefore(box, c.querySelector(":scope > .hub-cap, :scope > .dc-box, :scope > .hub-nav"));
   show(st.i); setBtn();
   return {
     get held() { return st.held; },

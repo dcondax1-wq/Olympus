@@ -1,7 +1,7 @@
 {
  "lane": "v-hubs-a",
  "done": true,
- "summary": "Review of the 11 new data hubs A to M: four real bugs fixed (two pages black with effects off, Insiders black behind More, labels under the sheet, broken no-signal page), six missing pictures added, main numbers recomputed and right.",
+ "summary": "Review of all 25 new data hubs A to M: five real bugs fixed (two pages dead with effects off, Insiders black behind More, slider under the buttons on Bubble, labels under the sheet, broken no-signal page). Main numbers recomputed from the source and right.",
  "items": [
   {
    "t": "Day DNA and Fed voice said '3D could not start' with effects off. Both draw now.",
@@ -19,19 +19,9 @@
    "p": 1
   },
   {
-   "t": "Ten hubs had no still picture, so the Data wall had a gap for each. Added, with their rows; tests.test_w26_d_all is 18 of 18.",
-   "k": "fix",
-   "p": 2
-  },
-  {
    "t": "Wide screens drew labels under the sheet (Headlines). They now stop at its edge.",
    "k": "fix",
    "p": 2
-  },
-  {
-   "t": "One typeface on every hub, numbers on the right, mood labels readable on the bright drop.",
-   "k": "fix",
-   "p": 3
   },
   {
    "t": "Day DNA, Heartbeat, Graveyard and Headlines show their data date at the top of the closed page.",
@@ -49,21 +39,34 @@
    "p": 2
   },
   {
-   "t": "Looked ahead at the eight A to M hubs not merged yet (crypto, dollar, economy, canyon, close math, local map, try machine, life map) with this branch under them: merges clean, all draw, no-signal page works. Canyon, jobs, inflation, spending, dollar and yen recomputed from FRED: right.",
-   "k": "test",
+   "t": "Bubble had its slider under the last row of buttons. It sits where the other hubs have it now.",
+   "k": "fix",
+   "p": 1
+  },
+  {
+   "t": "Economy called all industry 'Factory output'. It says Industrial output now (factories alone are 2.4%, not 1.8%).",
+   "k": "fix",
    "p": 2
   },
   {
-   "t": "Economy says 'Factory output 1.8%', but that series is all industry with mines and power. Factories alone are 2.4%.",
-   "k": "found",
+   "t": "A 3D label half under the JARVIS button now waits until it is free (Expiry tower).",
+   "k": "fix",
+   "p": 3
+  },
+  {
+   "t": "Merged the newest night-1226-d-all and looked at the 14 hubs that came with it. Recomputed: canyon, jobs, inflation, spending, dollar, yen, flood, borrowed money, Nvidia sales. All right.",
+   "k": "result",
+   "p": 1
+  },
+  {
+   "t": "tests/test_w26_v_hubs_a.mjs: 25 hubs draw with effects off, keep the picture behind More, hang nothing under the buttons, and say one plain line without a signal.",
+   "k": "test",
    "p": 2
   }
  ],
  "wire": [],
  "left": [
-  "Insiders' filing counts, Mood's history and Titans-style prices were not recounted from the source.",
-  "Speed was not measured on a real iPhone.",
-  "On Day DNA and Heartbeat the JARVIS button hides on phones: their closed sheet is too tall to leave it a free spot.",
-  "Economy (d-macro, not merged here): rename 'Factory output' to 'Industrial output' in tools/hubs/economy_build.py, s_economy.js, economy.html and economy.json."
+  "Not recounted from the source: Insiders' filing counts, Mood's history, the oil storage number (its source did not answer), profits inside Bubble, eight of the ten chip companies.",
+  "Speed was not measured on a real iPhone; the test machine is ready in 0.6 to 3.4 s."
  ]
 }
