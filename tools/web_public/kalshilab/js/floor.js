@@ -104,7 +104,7 @@ function road(D, X, ctx, redraw) {
   const l = h('ol', 'gates', G.map((g, i) => h('li', g.ok ? 'ok' : i === next ? 'now' : '', h('b', '', g.t), h('span', '', g.ok ? 'Done' : g.goal ? `${int(g.now)} of ${int(g.goal)}` : 'Not yet'))), h('li', 'last', h('b', '', 'Then it is your decision'), h('span', '', 'Not before')));
   c.append(h('div', 'r-g', h('h2', '', 'The road to a proven edge'), h('p', 'quiet', d ? `${d.name} is furthest along.${wk ? ` At ${int(d.week)} bets a week, 100 bets take about ${plural(wk, 'more week')}.` : ''}` : 'No desk is in the paper test right now.'), lamps(d), l, any ? luck(d, any, rec) : null));
   const b = h('div', 'r-m'); c.append(b); b.append(h('h2', '', 'How big is one bet?'));
-  if (!any) { b.append(h('div', 'empty', h('b', '', 'Zero'), h('p', '', 'No desk in the paper test has a tested edge after fees, and without an edge no bet size makes money.'))); return c; }
+  if (!any) { b.append(h('div', 'empty', h('b', '', d && d.test && d.test.v > 0 ? 'Not worked out' : 'Zero'), h('p', '', d && d.test && d.test.v > 0 ? `${d.name} has no recorded bet count or price yet, so there is nothing to size from.` : 'No desk in the paper test has a tested edge after fees, and without an edge no bet size makes money.'))); return c; }
   b.append(seg('bank', 'Start with', [['100', '$100'], ['1000', '$1,000'], ['own', 'Mine']], cur, k => { UI.road = k; redraw(); }));
   if (ask) { b.append(ctx.balance(), h('p', 'quiet fine', 'Stays on this phone. It is never sent anywhere.')); return c; }
   const n = Z.bet.count, why = ct(Z.bet.why);
