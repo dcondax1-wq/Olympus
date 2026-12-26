@@ -71,7 +71,7 @@ def state(paper, cfg, at, sources, warnings):
 
 def paper_json(paper, at):
     st = paper.state()
-    keep = ("pos", "strategy", "level", "event", "title", "contract", "category", "group", "side", "qty", "cost", "fee", "ev", "fair", "settles", "at", "legs")
+    keep = ("pos", "strategy", "level", "event", "title", "contract", "category", "group", "side", "qty", "cost", "fee", "ev", "fair", "settles", "at", "legs", "version")
     per = lambda p: {"price": (p["cost"] - p["fee"]) / p["qty"], "slip": p.get("slip", 0.0) / p["qty"]}  # noqa: E731
     pos = [{**{k: p.get(k) for k in keep}, **per(p), "mark": paper.marks.get(p["pos"]), "id": p["sid"], "riskPct": 100 * p["cost"] / st["equity"]} for p in st["open"].values()]
     tr = [{**{k: p.get(k) for k in keep}, **per(p), "id": p["sid"], "pnl": p["pnl"], "paid": p["paid"], "closedAt": p["closedAt"], "results": p["results"]} for p in st["closed"]]
