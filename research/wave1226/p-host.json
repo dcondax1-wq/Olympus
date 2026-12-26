@@ -1,0 +1,13 @@
+{"lane":"p-host","done":false,"summary":"Your planner can now grow new parts that you switch on, off and reorder, and one broken part can no longer take the page down.",
+"items":[
+{"t":"The planner has places where new parts sit; each part stays alive while the page redraws","k":"new","p":"renaissance/plx/host.js"},
+{"t":"A part that breaks folds into a calm card with Try again; the rest of the planner goes on","k":"new","p":"renaissance/plx/host.js"},
+{"t":"A Planner parts page: switch each part on or off and move it up or down","k":"new","p":"planner.html#x/parts"},
+{"t":"One backup file for the plan and every part, with a look at what is in it before it replaces anything, and Undo after","k":"new","p":"planner.html#x/parts"},
+{"t":"A workshop page to build and check parts on made-up data; it never touches the real planner","k":"new","p":"renaissance/plx/dev.html"}
+],
+"wire":[
+"renaissance/planner.html, on its own line BEFORE <script type=\"module\" src=\"planner.js...\">: <script type=\"module\" src=\"plx/host.js?v=1\"></script>",
+"captain, after merging the parts and after bump_versions: python tools/plx_manifest.py --apply"
+],
+"left":["planner.html does not load the host until the wire line is in (p-look owns that file)"]}
