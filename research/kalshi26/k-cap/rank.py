@@ -15,8 +15,8 @@ def dollars(r, bank):
     room = (r.get("room") or 0) * .25
     e = r["cents"] / 200 if r["cents"] > 0 else r["cents"] / 100
     room = min(room, bank // 100)
-    mid, n = kx.weekly(bank, e, cost, room, r["week"])
-    low, _ = kx.weekly(bank, min(e, r["lo"] / 100), cost, room, r["week"])
+    mid, n = kx.weekly(bank, e, cost, room, r["week"] or 0)
+    low, _ = kx.weekly(bank, min(e, r["lo"] / 100), cost, room, r["week"] or 0)
     return {"mid": round(mid, 2), "low": round(low, 2), "contracts": n}
 
 
