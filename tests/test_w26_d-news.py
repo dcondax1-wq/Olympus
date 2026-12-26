@@ -100,8 +100,15 @@ def test_headlines_file():
 
 
 def test_estimate_check_never_looks_ahead():
-    ev = [{"k": "a", "loud": 1.0}] * 8 + [{"k": "a", "loud": 10.0}]
+    ev = [{"k": "a", "loud": 1.0, "pts": 10}] * 8 + [{"k": "a", "loud": 10.0, "pts": 100}]
     assert L.forecast_check(ev) == {"n": 1, "ok": 0, "over": 1, "plain": 0}
+
+
+def test_points_are_the_last_real_ones():
+    j = load("headlines")
+    for k in j["kinds"]:
+        v = sorted(e["pts"] for e in [e for e in j["events"] if e["k"] == k["id"]][-L.LAST:])
+        assert abs(k["now"] - (v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2) <= 0.51, k["id"]
 
 
 def test_fixed_days_are_in():
