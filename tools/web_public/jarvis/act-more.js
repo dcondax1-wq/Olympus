@@ -171,6 +171,7 @@ export function readMore(seg, W, P, today) {
   if (/^(?:did i (?:do|finish|hit) (?:all )?my habits?(?: today)?|(?:my |all my |show (?:me )?my |what are my )?habit streaks?|how are my habits(?: going| looking| doing)?)$/i.test(s)) return { v: 'hread', read: true, q: '' };
   if (is(/^(?:what|which|any|show(?: me)?|how (?:are|many))?\s*(?:of )?(?:my )?habits?(?: (?:are |do i have |have i )?(?:left|due|doing|going|open|today|still to do|done|to do))*(?: (?:for )?today| this week)?$/i) && !/^habit$/i.test(s)) return { v: 'hread', read: true, q: '' };
   if (is(/^(?:what(?:'?s| is)|how(?:'?s| is| long is)|show(?: me)?)?\s*(?:my |the )?(.{2,30}?) (?:streak|habit)(?: (?:at|now|going|looking))?$/i) && !/^(?:delete|remove|stop|drop|mark|check|log|did|i|finish|win|winning|losing|bot|new|add|start)\b/i.test(m[1]) && !NOTCASH.test(m[1])) return { v: 'hread', read: true, q: unq(m[1]), soft: true };
+  if (is(/^stop tracking (?:my |the )?(.+)$/i) && !NOTCASH.test(m[1])) return { v: 'hdel', q: unq(m[1].replace(/ habit$/i, '')) };
   if (is(/^(?:delete|remove|drop|stop tracking|quit) (?:my |the )?(.+?) habit$/i)) return { v: 'hdel', q: unq(m[1]) };
   if (is(/^(?:log|mark|check off|tick|did|i did|finish|complete|done with)(?: off)? (?:my |the )?(.+?) habit(?: (?:as )?done)?(?: (?:for )?today)?$/i)) return { v: 'hdone', q: unq(m[1]) };
 
@@ -206,7 +207,7 @@ export function readMore(seg, W, P, today) {
   if (is(/^(?:when(?:'?s| is| are| do i have)|what (?:time|day) (?:is|do i have)|how (?:long|many days|much longer) (?:until|till|til|before|to)|where is) (?:my |the )?(?:next )?(.{2,40}?)(?: again| on my (?:planner|calendar))?$/i)) return { v: 'when', read: true, q: unq(m[1]), left: /^how/i.test(s), soft: true };
   if (is(/^(?:read(?: me)?|show(?: me)?|what(?:'?s| is)(?: in)?|open) (?:my |today'?s |yesterday'?s )?(?:(today|yesterday)'?s )?(notes?|journal|diary)(?: (?:for |from )?(today|yesterday))?$/i) || is(/^what did i (?:write|journal|note)(?: down)?()()(?: (today|yesterday))?$/i)) return { v: 'nread', read: true, day: /yesterday/i.test(s) ? P.addDays(today, -1) : today, journal: /journal|diary/i.test(s) };
   if (is(/^snooze(?: (?:it|that|this|the reminder|my reminder|the alarm|(?:my |the )?(.+?)(?: reminder)?))?(?: (?:for|by|until|till|to))? ?((?:for |until |till |to )?(?:\d|an?\b|half|five|ten|fifteen|twenty|thirty|tomorrow|tonight|noon).*)?$/i)) { const d = readDur((m[2] || '').replace(/^(?:for|until|till|to) /i, '')); return { v: 'snooze', q: unq(m[1] || ''), ms: d && !d.rest ? d.ms : m[2] ? 0 : 10 * 60e3, w: W((m[2] || '').replace(/^for /i, '')) }; }
-  if (is(/^(?:call|phone|ring|dial|facetime) (?:my |the )?(\+?[\d() -]{7,}|[a-z][\w' -]{1,30}?)(?: (?:now|for me))?$/i) && !/\b(?:back|it|me|day|tomorrow|today|at|on|in|a|about)\b/i.test(m[1]) && !/^(?:script|sheet|list|page)/i.test(m[1])) return { v: 'dial', read: true, q: unq(m[1]), soft: true };
+  if (is(/^(?:call|phone|ring|dial|facetime) (?:my |the )?(\+?[\d() -]{7,}|[a-z][\w' -]{1,30}?)(?: (?:now|for me))?$/i) && !/\b(?:back|it|me|day|tomorrow|today|at|on|in|a|about)\b/i.test(m[1]) && !/^(?:script|sheet|list|page)/i.test(m[1]) && !/\b(?:is|as|done|finished)\b/i.test(m[1])) return { v: 'dial', read: true, q: unq(m[1]), soft: true };
   return null;
 }
 /** the words a chained ask may start its next step with (act.js splitSteps) */

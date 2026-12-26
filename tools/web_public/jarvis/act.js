@@ -516,7 +516,7 @@ export function createActPack(opts) {
         const hint = w.part ? (w.part === 'morning' ? 'am' : 'pm') : e.near ? (Math.abs(P.toMin(am) - P.toMin(e.near)) < Math.abs(P.toMin(pm) - P.toMin(e.near)) ? 'am' : 'pm') : EVE.test(title) ? 'pm' : MORN.test(title) ? 'am' : '';
         const band = t.h === 12 || t.h <= 4 ? 'pm' : t.h >= 9 ? 'am' : '', live = (k) => rec || (day || today) !== today || P.toMin(k) > S.min;
         const choose = (d) => { const tag = P.dayWordLc(d, today), late = S.min >= 1200 && d !== today && !w.day && !w.part && (t.h === 12 || t.h <= 4), b = late ? '' : hint || band; if (b) return b === 'am' ? am : pm;
-          throw new Ask(`${fmt(am)} or ${fmt(pm)}${rec ? '' : ' ' + tag}?`, 'when', [{ label: fmt(am), words: ['am', 'morning'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'am' } } }, { label: fmt(pm), words: ['pm', 'afternoon', 'evening', 'night'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'pm' } } }]); };
+          throw new Ask(`${title ? `"${cap(title).slice(0, 60)}": ` : ''}${fmt(am)} or ${fmt(pm)}${rec ? '' : ' ' + tag}?`, 'when', [{ label: fmt(am), words: ['am', 'morning'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'am' } } }, { label: fmt(pm), words: ['pm', 'afternoon', 'evening', 'night'], w: { day: rec ? w.day : d, t: { h: t.h, m: t.m, ap: 'pm' } } }]); };
         const A = live(am), B = live(pm);
         if (A && B) hm = choose(day || today);
         else if ((A || B) && !(hint && !w.day && live(hint === 'am' ? am : pm) === false)) hm = A ? am : pm;
