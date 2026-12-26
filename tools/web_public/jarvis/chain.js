@@ -682,6 +682,8 @@ export function createJarvis(opts) {
     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
+    // a stuck trade, the PC off with a trade open, "emergency" (fixit.js): the steps at once, before any page, plan or balance rule
+    try { if (Fix && typeof Fix.emergency === 'function' && Fix.emergency(text)) { const r = await Fix.diagnose(text); if (r && r.text) return norm(r, 'fixit'); } } catch (_) { /* the order below answers */ }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     text = text.replace(/^\W*(?:so |hey |jarvis,? )*am i (?:off|working|free|on shift|scheduled)(?: work)?(?: on| this)? ((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow)\W*$/i, 'do i work $1');

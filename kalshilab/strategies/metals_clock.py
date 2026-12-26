@@ -17,15 +17,23 @@ FIRST, LAST, WAIT = 15, 60, 150          # seconds
 LEGS = (("KXGOLD15M", LONDON, (10, 15), "NO", "am", "gold down into the London gold auction"),
         ("KXGOLD15M", ET, (16, 45), "YES", "pm", "gold up in the last quarter hour before the futures close"),
         ("KXSILVER15M", ET, (16, 45), "YES", "pm", "silver up in the last quarter hour before the futures close"))
+NAMES = ("gold_down_am", "gold_up_pm", "silver_up_pm")              # the leg's name in the record (kalshilab/clocktest.py)
 SKIP = {"am": {"2026-12-25", "2026-12-28", "2027-01-01", "2027-03-26", "2027-03-29"},       # no London auction
-        "pm": {"2026-12-24", "2026-12-25", "2027-01-01", "2027-03-26"}}                     # futures closed or early close
+        "pm": {"2026-12-24", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26"}}      # futures closed or early close
+WHY_SKIP = {"am": "no London gold auction that day", "pm": "gold and silver futures are closed or close early that day"}
 
 
 def windows(day):
     """[(open time, series, side, reason)] of one US weekday"""
+    return [(w["opened"], w["series"], w["side"], w["why"]) for w in schedule(day) if not w["skip"]]
+
+
+def schedule(day):
+    """Every window of one US weekday, the skipped ones too: [{opened, series, side, leg, why, skip}]; skip = the plain reason, or None"""
     if day.weekday() > 4:
         return []
-    return [(dt.datetime(day.year, day.month, day.day, *hm, tzinfo=tz), s, side, why) for s, tz, hm, side, part, why in LEGS if str(day) not in SKIP[part]]
+    return [{"opened": dt.datetime(day.year, day.month, day.day, *hm, tzinfo=tz), "series": s, "side": side, "leg": name, "why": why,
+             "skip": WHY_SKIP[part] if str(day) in SKIP[part] else None} for name, (s, tz, hm, side, part, why) in zip(NAMES, LEGS)]
 
 
 def ticker(series, opened):

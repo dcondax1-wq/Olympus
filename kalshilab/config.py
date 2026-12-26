@@ -40,6 +40,11 @@ DEFAULT = {
         "depth_share": 0.5,         # half of the size shown is assumed gone
         "basket_haircut": 0.005,    # provisional chance a "locked" set does not pay as written (rules, voids, a leg missed)
     },
+    "clocktest": {                  # the clock rule itself on trial (clocktest.py): fixed numbers, so the record tests one rule from start to end
+        "start": "2026-12-28",      # the first scheduled day; every window from here on gets a row
+        "cap": 0.58,                # docs/kalshilab/STRATEGIES.md, strategy 1: never over this price
+        "stake": 5.0,               # paper dollars a bet, always the same
+    },
     "scan": {
         "max_book_age_s": 20,       # an older book is stale: read again or refuse
         "near_miss": 0.015,         # sets that cost up to this much more than they pay are listed as PASS

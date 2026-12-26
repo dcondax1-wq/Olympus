@@ -6,7 +6,7 @@ $1,145; GitHub's live.json is old ($1,300). The answer everywhere must be the PC
 
   a. truth.js: withPcFeed + accountsOf -> Zlarior $1,145 / ATLAS $822, today +$212 / -$40, the PC report's time
   b. Jarvis data.js (the live board Jarvis's home, bots and system view read): the PC feed wins over an older GitHub live.json
-  c. Jarvis data.js keeps GitHub's live.json when it is the newer one, and works with no PC feed at all
+  c. Jarvis data.js never falls back to the old account's live.json: with no PC feed at all it says there is no post
   d. Jarvis jdata.loadSources (brain / copilot / nudges / briefing): canonical rows -> accounts() = truth's numbers
   e. the Gate's and the hubs' light copies (gate.js / hub-status.js, used only when truth.js fails to load) read board first like truth.js
   f. BLITZ stays hidden in Jarvis's board while dashboard_view hides it (the home.json the site publishes is already scrubbed)
@@ -121,7 +121,9 @@ def main() -> int:
     check("g. the System view has its own line for it (Z2) and Kalshi says PAUSED with the paper tests, never 'not linked'",
           sysr.get("b25k_2", [None, ""])[1] == "Z2" and sysr.get("kalshi", [None, None, ""])[2] == "PAUSED", j["sys"])
     check("g. Kalshi's paper K1 card from the feed: 3 signals, +$1.25", j["kp"] == [3, 1.25, 1.25], j["kp"])
-    check("c. no PC feed at all: GitHub's live.json as before, no error", o["jarvisNoFeed"]["lit"] == 1300 and not o["jarvisNoFeed"]["err"], o["jarvisNoFeed"])
+    # 2026-12-26: the old account's live.json is no longer a fallback (unsigned, and a closed account's name can be taken): no post = no new numbers
+    check("c. no PC feed at all: GitHub's live.json is not asked, nothing from it is shown, and Jarvis says there is no post",
+          o["jarvisNoFeed"]["lit"] != 1300 and o["jarvisNoFeed"]["err"] == "no status post from the PC", o["jarvisNoFeed"])
     jd = {a["name"].split()[0]: a for a in o["jdata"]}
     check("d. Jarvis brain / copilot / nudges (jdata.accounts): the canonical rows = truth.js's numbers",
           jd.get("Zlarior", {}).get("room") == t["lit"] and jd.get("ATLAS", {}).get("room") == t["atlas"] and jd["Zlarior"]["today"] == t["litToday"]

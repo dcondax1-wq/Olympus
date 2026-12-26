@@ -3,7 +3,7 @@ import * as M from './model.js?v=1';
 import * as C from './charts.js?v=1';
 const { h, s } = C, { pct, cents, usd, int, num, first, arr } = M;
 const $ = q => document.querySelector(q);
-const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims'];
+const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims', 'clock'];
 const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/';
 const VIEWS = [['overview', 'Overview'], ['scan', 'Scanner'], ['results', 'Results'], ['risk', 'Risk'], ['simulate', 'Simulate'], ['evidence', 'Evidence']];
 const D = { files: {}, ui: { dec: 'ALL', strat: '', by: 'best', q: '', all: false }, sim: { p: 60, c: 52, keep: 50, kelly: 25, bets: 200, together: 1 } };
@@ -141,16 +141,24 @@ function calibCard(none) {
   const who = hist ? 'The price said' : 'We said', q = h('select', '', [['', 'Every kind of market'], ...cats.map(k => [k, M.words(k)])].map(([k, t]) => { const e = h('option', '', t); e.value = k; return e; })); q.id = 'f-c'; q.value = pick; q.setAttribute('aria-label', 'Kind of market'); q.addEventListener('change', () => { D.ui.cat = q.value; draw(); });
   return card(hist ? 'Is the Kalshi price right?' : 'Do our chances come true?', hist ? 'Past markets, not our bets. Dots on the dashed line mean the price was fair.' : 'Dots on the dashed line mean yes. Bigger dot, more bets.', cats.length > 1 ? q : null, C.calib(cb, { xname: hist ? 'What the price said' : 'What we said', label: 'Calibration' }), C.table([who, 'It happened', '95% range', 'Count'], cb.map(b => [pct(b.p * 100), pct(b.a * 100), b.lo === null ? '–' : pct(b.lo * 100, 0) + ' to ' + pct(b.hi * 100, 0), int(b.n)])), f.note ? h('p', 'quiet', f.note) : null);
 }
+/* the clock rule on trial (kalshilab/clocktest.py): its own record, never mixed into the paper account above it */
+const clockCard = () => {
+  const c = M.clock(D.files.clock); if (!c) return null;
+  return wide(card('The gold and silver clock, on trial', `Every scheduled window has a line, also the ones not bought. Paper only: always ${usd(c.stake)} a bet, never over ${cents(c.cap, 0)}, fees in. Not part of the paper account.`,
+    kv([['Bought and settled', int(c.settled)], ['Won', c.rate === null ? 'No result yet' : pct(c.rate, 0)], ['Net result', c.settled ? usd(c.net, true) : 'No result yet', c.settled ? tone(c.net) : ''], ['Not bought / no window', int(c.noBuy) + ' / ' + int(c.skipped + c.missed)]], 'strip four'),
+    h('ul', 'tl clk', c.rows.slice(0, 12).map(r => h('li', '', h('div', '', h('b', '', r.title), h('small', '', r.note)), h('span', tone(r.pnl), r.pnl === null ? r.state : usd(r.pnl, true))))),
+    h('p', 'quiet', c.settled < 60 ? `Too early to judge: ${c.settled} of 60 bets. After 60 it stops if under 58% won.` : c.rate < 58 ? 'Under 58% won after 60 bets: the rule failed its test.' : 'Over 58% won after 60 bets: the rule is still in the test.')));
+};
 V.results = () => {
   const o = [head('Results', 'Recorded paper trades. No money was used.')], p = D.perf, st = (D.files.paper && D.files.paper.stats) || {}, a = D.acc, E = a ? a.start : 100, P = v => v === null ? null : v / E * 100;
   const u = v => pct(v, 1, true), eqP = D.curve.map(x => [x[0], (x[1] / E - 1) * 100]);
   if (!p && eqP.length < 2) {
-    o.push(wide(card('No settled paper bets yet', null, h('p', '', 'The first result fills the account line, drops, expected against real profit, returns, fees and results by strategy. Nothing here is filled in with made-up numbers.'), D.positions.length ? link(D.positions.length + ' open now, see Risk', 'risk') : link('See what the scanner found', 'scan')))), o.push(wide(calibCard(empty)));
+    o.push(wide(card('No settled paper bets yet', null, h('p', '', 'The first result fills the account line, drops, expected against real profit, returns, fees and results by strategy. Nothing here is filled in with made-up numbers.'), D.positions.length ? link(D.positions.length + ' open now, see Risk', 'risk') : link('See what the scanner found', 'scan')))), o.push(...[clockCard()].filter(Boolean), wide(calibCard(empty)));
     return o;
   }
   if (p) o.push(kv([['Settled bets', int(p.n)], ['Won', pct(p.win, 0)], ['Profit factor', p.pf === null ? 'No losses yet' : p.pf.toFixed(2)], ['Net result', both(P(p.net), 2, true), tone(p.net)], ['Fees paid', both(P(p.fees), 2)], ['Longest losing run', int(p.streak)]], 'strip'));
   if (p && p.events < 100) o.push(h('p', 'note', `Only ${p.events} separate events so far. That is too few to tell skill from luck.`));
-  const none = (t, d) => empty(t, d);
+  const none = (t, d) => empty(t, d), ck = clockCard(); if (ck) o.push(ck);
   const eqS = [{ name: 'Growth', color: 'var(--up)', area: true, base: 0, pts: eqP }];
   o.push(wide(card('Paper account', 'Growth since the start, after fees.', eqP.length > 1 ? [C.line(eqS, { fmt: (v, f) => pct(v, f ? 2 : 1, true), ref: { v: 0 }, height: 250, label: 'Growth of the paper account' }), C.lineTable(eqS, { fmt: v => pct(v, 2, true) })] : none('No line yet', 'It needs two settled days.'))));
   const ddS = [{ name: 'Below the best', color: 'var(--dn)', area: true, base: 0, pts: D.dd }];

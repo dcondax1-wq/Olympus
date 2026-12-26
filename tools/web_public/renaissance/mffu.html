@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="galaxy.css">
 <link rel="stylesheet" href="hq.css">
 <link rel="stylesheet" href="../nq/accounts_gauge.css">
+<style>#emergency { overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; } #emergency p { margin: 0; } #emergency ol { margin: 0; padding: 0 0 8px 20px; display: grid; gap: 8px; } #emergency .more > p { margin-bottom: 8px; }
+#emergency .muted { color: var(--muted); font-size: 13px; } #emergency .more { border-top: 1px solid var(--line); margin-top: 0; } #emergency > p + .more { margin-top: 12px; } #emergency > p.muted { margin-top: 12px; } #emergency .more > summary { font-size: 14px; }</style>
 </head>
 <!-- MFFU CENTER (PROJECT ASCEND 3.8, day-ascend-bots 2026-12-09): the fleet summary and one page per account (?a=z50k|z25k2|atlas|rapid1|rapid2).
      Numbers from the PC's status post (balances, floors, the payout tracker, the 7-day clocks), money/truth.json (fees, payouts: real) and
@@ -44,6 +46,54 @@
   </header>
   <div class="stack" style="gap:20px" id="colA"><p class="loading">Loading the accounts…</p></div>
   <div class="stack" style="gap:20px" id="colB"></div>
+  <!-- EMERGENCY (2026-12-26): the owner manual's card (hub/manual.html, which sends everybody Home now), word for word; plain HTML, so it is there when
+       no feed loads. JARVIS opens it with #emergency (jarvis/fixit.js). tests/test_ascend_bots.py compares it with the manual. -->
+  <details class="card blk fold span" id="emergency">
+    <summary><div class="fold-t"><h2>Emergency</h2><p>A stuck trade, the PC is off, how to get out</p></div></summary>
+    <p>First: an open trade's stop and target sit at the broker. They still work if the PC, NinjaTrader or the internet dies.</p>
+    <details class="more"><summary><b>1. The PC is off or says PC SILENT</b></summary>
+      <ol><li>A trade open? Its stop and target still work. To get out now: <b>Tradovate / MFFU app</b> on the phone &gt; the account &gt; <b>Flatten</b>.</li>
+        <li>At the PC: double-click <b>tools/bat/PC_DOCTOR.bat</b>. It only looks. Read MOST LIKELY CAUSE and run the line under NEXT STEP.</li>
+        <li>Still silent 20 min later: send Claude a photo of the PC_DOCTOR window. The bot never chases a missed entry.</li></ol></details>
+    <details class="more"><summary><b>2. A trade is open and the bot looks stuck</b></summary>
+      <p>Do nothing first: the stop and target close the trade even if the bot is frozen.</p>
+      <ol><li>Want out now: your PC link + <b>:8444/safety/</b> &gt; <b>FLATTEN</b> (tap twice). The bot keeps running, no new entry today.</li>
+        <li>That page does not open: Tradovate / MFFU app &gt; the account &gt; Flatten.</li>
+        <li>Never add a stop by hand. Tell Claude what you saw.</li></ol></details>
+    <details class="more"><summary><b>3. NinjaTrader disconnected</b></summary>
+      <ol><li>At the PC: NinjaTrader &gt; <b>Connections</b> &gt; connect again (or close and reopen NinjaTrader).</li>
+        <li>Keep the MNQ chart with <b>LE_BarFeed</b> open. The bot blocks new entries while bars are old and trades again by itself.</li>
+        <li>Not back in a few minutes and a trade is open: Tradovate / MFFU app &gt; Flatten.</li></ol></details>
+    <details class="more"><summary><b>4. An alert says something went wrong</b></summary>
+      <ol><li>Read the alert: most say what to do. "FLATTEN BY HAND" = NinjaTrader &gt; <b>Flatten Everything</b>.</li>
+        <li>At the PC: double-click <b>HEALTH_CHECK.bat</b>. Each red line says its fix.</li>
+        <li>Not clear: send Claude the alert text. "Entry blocked" = a guard refused an unsafe order: nothing to do.</li></ol></details>
+    <details class="more"><summary><b>5. An account hit the daily loss limit</b></summary>
+      <p>A DLL hit is a pause for today, not a fail.</p>
+      <ol><li>Nothing to do: orders show Limit 0 and the bot stays off that account by itself.</li>
+        <li>Check its status on the MFFU dashboard (Active / Failed / Passed).</li>
+        <li>Do not trade it by hand. It trades again after 18:00 ET.</li></ol></details>
+    <details class="more"><summary><b>6. An update is blocked</b></summary>
+      <p>The old version keeps trading. Nothing is broken.</p>
+      <ol><li>Phone says "update blocked by a local change in X": send Claude that line. Never edit files in the bot folder.</li>
+        <li>To try again at the PC after 16:00 ET, bot flat: double-click <b>UPDATE.bat</b>.</li>
+        <li>[OK] = done. [FIX] = that line says what (for example: a trade is open, run it after it closes).</li></ol></details>
+    <details class="more"><summary><b>7. The phone site shows old numbers</b></summary>
+      <ol><li>Look at the top of this page: how long ago the PC reported. Under 30 min = the numbers are live (the PC reports every 15 min).</li>
+        <li>Red PC SILENT = the PC is quiet, not the site: see step 1.</li>
+        <li>The page itself looks old: close the Home Screen app fully (swipe it away) and open it again.</li></ol></details>
+    <details class="more"><summary><b>8. Stop everything right now</b></summary>
+      <ol><li>At the PC: <b>localhost:8766</b> &gt; Bot Control &gt; <b>HOLD TO KILL</b> (hold the red button). It flattens every account, cancels orders, stops the bot, auto-resume off.</li>
+        <li>From the phone: your PC link + <b>:8444/safety/</b> &gt; <b>KILL</b> (tap twice). The same, and it also stops Kalshi when Kalshi is live.</li>
+        <li>PC out of reach: Tradovate / MFFU app &gt; Flatten. Starting again is only at the PC, with your live phrase.</li></ol>
+      <p class="muted">The phone KILL / FLATTEN / PAUSE buttons work only after they were turned on once at the PC.</p></details>
+    <details class="more"><summary><b>9. Turn Kalshi off</b></summary>
+      <p>Kalshi is on paper today: no real money moves until you type the Kalshi phrase.</p>
+      <ol><li>Live and you want it off: your PC link + <b>:8444/kalshi-live/</b> &gt; <b>STOP</b> (one tap).</li>
+        <li>Or phone KILL (step 8): it stops Kalshi too.</li>
+        <li>At the PC: double-click <b>tools/bat/KALSHI_STOP.bat</b>, type Y. It cancels every resting Kalshi order and switches Kalshi OFF.</li></ol></details>
+    <p class="muted">"Your PC link" = your PC's private Tailscale address (the one tools/bat/LIVE_LINK.bat showed). Never share it.</p>
+  </details><!-- /emergency -->
 </main>
 
 <nav class="tabbar" aria-label="Departments">
@@ -56,6 +106,7 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
+<script>(function () { var go = function () { var e = document.getElementById('emergency'); if (location.hash !== '#emergency') return; e.open = true; var moved = false; ['touchstart', 'wheel', 'keydown'].forEach(function (x) { addEventListener(x, function () { moved = true; }, { once: true, passive: true }); }); [600, 2500].forEach(function (t) { setTimeout(function () { if (!moved) e.scrollIntoView({ block: 'start' }); }, t); }); }; go(); addEventListener('hashchange', go); })();</script>
 <script src="../pc_feed.js?v=n16"></script>
 <script src="hqcore.js"></script>
 <script src="hqui.js"></script>

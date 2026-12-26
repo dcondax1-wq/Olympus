@@ -12,7 +12,9 @@
  *   - RETIRED sources (polish2 2026-11-19) are never asked at all, not once a session, not on a tap, not with data-fresh: the old Kalshi
  *     server's feed (repo kalshi-feed on the suspended account, raw and API; the VM bot behind it is gone: Kalshi runs on the PC now and
  *     reaches the phone in the PC's status post, ../pc_feed.js, or as this site's own kalshi.json). A page or an old cached script that
- *     still names them gets the same local 404 at once; state() lists them as retired.
+ *     still names them gets the same local 404 at once; state() lists them as retired. 2026-12-26: the old account's PC live feed
+ *     (nq-dashboard, raw and API) is retired the same way: nothing on this site reads it any more (../pc_feed.js is the PC's own post), and
+ *     a closed account's name can be taken by a stranger, whose numbers must never reach a page.
  * Every other request goes through untouched. Read-only: it never sends anything new, never changes a request, never stores a response.
  * window.OLYMPUS_NET: state() -> { id: { ok, at, status, why, label } } · line(id) -> "Kalshi feed: offline since 22:04 (404), asked once" ·
  * forget() clears the memory · 'olympus-net' event on window when a source changes. Safari 15 safe (no ??, no top-level await).
@@ -23,10 +25,10 @@
   var KEY = 'olympus.deadsrc.v1', TTL = 6 * 3600e3, LIMIT_MS = 4000;
   var OWNER = 'demetrades2000-coder';
   var SOURCES = [
-    { id: 'raw:nq-dashboard', label: 'PC live feed (raw)', host: 'raw.githubusercontent.com', path: '/' + OWNER + '/nq-dashboard/' },
-    { id: 'api:nq-dashboard', label: 'PC live feed (API)', host: 'api.github.com', path: '/repos/' + OWNER + '/nq-dashboard/' },
-    { id: 'raw:kalshi-feed', label: 'Kalshi feed (raw)', host: 'raw.githubusercontent.com', path: '/' + OWNER + '/kalshi-feed/', retired: true },
-    { id: 'api:kalshi-feed', label: 'Kalshi feed (API)', host: 'api.github.com', path: '/repos/' + OWNER + '/kalshi-feed/', retired: true },
+    { id: 'raw:nq-dashboard', label: 'PC live feed (raw)', host: 'raw.githubusercontent.com', path: '/' + OWNER + '/nq-dashboard/', retired: true, why: 'the PC posts its own status now' },
+    { id: 'api:nq-dashboard', label: 'PC live feed (API)', host: 'api.github.com', path: '/repos/' + OWNER + '/nq-dashboard/', retired: true, why: 'the PC posts its own status now' },
+    { id: 'raw:kalshi-feed', label: 'Kalshi feed (raw)', host: 'raw.githubusercontent.com', path: '/' + OWNER + '/kalshi-feed/', retired: true, why: 'Kalshi runs on the PC now' },
+    { id: 'api:kalshi-feed', label: 'Kalshi feed (API)', host: 'api.github.com', path: '/repos/' + OWNER + '/kalshi-feed/', retired: true, why: 'Kalshi runs on the PC now' },
     { id: 'site:kalshi.json', label: "this site's kalshi.json", local: /\/kalshi\.json$/, optional: true },
   ];
   var mem = {};
@@ -35,11 +37,11 @@
   ['pointerdown', 'click', 'keydown', 'touchend'].forEach(function (t) { try { window.addEventListener(t, function () { touchedAt = Date.now(); }, true); } catch (_) { /* no events (a test) */ } });
   function load() { try { var j = JSON.parse(sessionStorage.getItem(KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (_) { return {}; } }
   function save(all) { try { sessionStorage.setItem(KEY, JSON.stringify(all)); } catch (_) { /* private mode: memory only */ } }
-  var RETIRED_WHY = 'retired: Kalshi runs on the PC now', bootAt = Date.now();
+  var bootAt = Date.now();
   function byId(id) { for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].id === id) return SOURCES[i]; return null; }
   function get(id) {
     var s = byId(id);
-    if (s && s.retired) return { ok: false, at: bootAt, status: 404, why: RETIRED_WHY, label: s.label, retired: true };
+    if (s && s.retired) return { ok: false, at: bootAt, status: 404, why: 'retired: ' + s.why, label: s.label, retired: true };
     var all = load(), e = all[id] || mem[id]; return e && Date.now() - (e.at || 0) < TTL ? e : null;
   }
   // <script src="quiet-net.js" data-fresh="site:kalshi.json">: a source's OWN page asks it afresh once per page load (a retired source never)
@@ -122,7 +124,7 @@
       var e = get(id), s = SOURCES.filter(function (x) { return x.id === id; })[0];
       if (!s) return '';
       if (!e) return s.label + ': not asked yet';
-      if (e.retired) return s.label + ': retired (Kalshi runs on the PC now), never asked';
+      if (e.retired) return s.label + ': retired (' + s.why + '), never asked';
       return e.ok ? s.label + ': answered at ' + hm(e.at) : s.label + ': offline since ' + hm(e.at) + ' (' + e.why + '), asked once this session';
     },
     forget: function () { mem = {}; try { sessionStorage.removeItem(KEY); } catch (_) { /* nothing kept */ } },

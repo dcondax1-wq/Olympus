@@ -16,6 +16,7 @@ c. browser on FIXTURES (the PC post mocked): bots.html x 3 bots and mffu.html (f
 """
 from __future__ import annotations
 
+import html as htmllib
 import calendar
 import copy
 import json
@@ -68,6 +69,17 @@ def static():
     check("a. bots.html: the why card + the six sections (status, risk, stats, execution, missed, trades) and the link to the MFFU center",
           all(x in b for x in ('id="whyH"', 'id="whyS"', 'id="whySrc"', 'id="bStatus"', 'id="bRisk"', 'id="bStats"', 'id="bExec"', 'id="bMissed"', 'id="bTrades"', 'href="mffu.html"')))
     check("a. mffu.html: the tabs and the two columns", all(x in m for x in ('id="mTabs"', 'id="colA"', 'id="colB"')))
+    # the Emergency card (12-26): hub/manual.html sends everybody Home now, so its steps live here, word for word. Left out: 9 (add an
+    # account, that is no emergency and it types the arming phrase) and the two command lines with a Copy button; 7 names this page, not ZEUS
+    man = read("../hub/manual.html")
+    words = lambda t: re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", "", t))).strip().replace("http://", "")
+    old = [words(x) for n in (1, 2, 3, 4, 5, 6, 7, 8, 10) for x in re.findall(r"<li>(.*?)</li>|<p class=\"mn-calm\">(.*?)</p>|<summary><span class=\"n\">\d+</span><b>(.*?)</b>",
+           re.search(r'<details id="sos-%d">.*?</details>' % n, man, re.S).group(0), re.S) for x in x if x]
+    em = re.search(r'<details class="card blk fold span" id="emergency">.*?<!-- /emergency -->', m, re.S)
+    has = words(em.group(0)) if em else ""
+    lost = [x for x in old if x.replace("Look at the top of ZEUS: \"PC reported X min ago\".", "Look at the top of this page: how long ago the PC reported.").replace("see card 1", "see step 1").replace("(card 8)", "(step 8)") not in has]
+    check("a. mffu.html: the Emergency card holds every step of the owner manual's card, word for word", len(old) > 30 and not lost, lost[:3])
+    check("a. mffu.html: the Emergency card adds nothing about arming, and #emergency opens it", em and not re.search(r"I ACCEPT|START_BOT|type your phrase", em.group(0)) and "#emergency" in m)
     check("a. trading.html: the subnav and the section heads lead to Bots HQ and the MFFU center",
           tr.count('href="bots.html"') >= 2 and tr.count('href="mffu.html"') >= 2)
     core = read("hqcore.js")

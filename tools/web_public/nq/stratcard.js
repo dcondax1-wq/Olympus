@@ -1,6 +1,6 @@
 // STRATEGY HEALTH card on the NQ page (night-d-polish 2026-12-10, lead's add-on). Reads ../aegis/data/health.json (the AEGIS lane envelope:
-// headline, verdict, generated, cards[{label,value,note,level}]); falls back to health.fixture.json (shown as EXAMPLE) when that lane ships one.
-// Neither file = the card stays hidden. Read only, textContent only, one small GET. Real data only: nothing here is computed or invented.
+// headline, verdict, generated, cards[{label,value,note,level}]). No real file = the card stays hidden (2026-12-26: it used to show the lane's
+// made-up example, 'Verdict: HEALTHY', on the published page). Read only, textContent only, one small GET. Nothing here is computed or invented.
 (function () {
   'use strict';
   var box = document.getElementById('stratHealth');
@@ -15,10 +15,10 @@
     try { et = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(t)) + ' ET · '; } catch (e) { /* no zone */ }
     return { text: et + ago, old: s > 36 * 3600 };
   }
-  function draw(j, example) {
+  function draw(j) {
     box.textContent = '';
     var h = el('div', 'sh-h'); h.appendChild(el('h2', null, 'Strategy health'));
-    var st = stamp(j.generated); h.appendChild(el('span', 'sh-age' + (example || st.old ? ' old' : ''), (example ? 'EXAMPLE · ' : 'as of ') + st.text)); box.appendChild(h);
+    var st = stamp(j.generated); h.appendChild(el('span', 'sh-age' + (st.old ? ' old' : ''), 'as of ' + st.text)); box.appendChild(h);
     if (j.headline) box.appendChild(el('p', 'sh-say', String(j.headline).slice(0, 220)));
     var g = el('div', 'sh-g');
     j.cards.slice(0, 4).forEach(function (c) {
@@ -33,8 +33,5 @@
     var a = el('a', 'sh-a', 'Full audit ›'); a.href = '../aegis/audit.html'; box.appendChild(a);
     box.hidden = false;
   }
-  get('../aegis/data/health.json').then(function (j) {
-    if (ok(j)) return draw(j, false);
-    return get('../aegis/data/health.fixture.json').then(function (f) { if (ok(f)) draw(f, true); });
-  });
+  get('../aegis/data/health.json').then(function (j) { if (ok(j)) draw(j); });
 })();
