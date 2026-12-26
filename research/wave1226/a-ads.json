@@ -1,0 +1,84 @@
+{
+ "lane": "a-ads",
+ "done": false,
+ "summary": "You can now sell ads management: one short brief makes the budget with its break-even, the Google and Facebook ads, a landing page for each ad, the test plan and the weekly report. Nothing goes live or spends by itself.",
+ "items": [
+  {
+   "t": "One brief makes the whole ads service for a client: budget, search ads, social ads, landing pages, test plan, weekly report",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html"
+  },
+  {
+   "t": "Budget page: what a month of ad money brings, drawn as one dot per click, from published prices for the trade, with the break-even in customers",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#plan"
+  },
+  {
+   "t": "The luck is shown: how many months in 10 cover their cost and how many bring no customer at all",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#plan"
+  },
+  {
+   "t": "It says no when ads lose money: with the example plumber numbers, $600 a month loses about $168 a month, because a lead costs $137 and is worth $99",
+   "k": "result",
+   "p": "tools/web_public/agency/ads/adscore.js"
+  },
+  {
+   "t": "Search ads for 16 trades and 64 services: up to 15 headlines and 4 descriptions each, 320 search terms, every line checked against Google's limits",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/copy.js"
+  },
+  {
+   "t": "Google Ads Editor file: campaign, ad groups, words, ads and words to leave out, all paused so nothing can spend by itself",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/copy.js"
+  },
+  {
+   "t": "Words to leave out never block the client's own words (a gym's 'personal training' would have been blocked by 'training')",
+   "k": "fix",
+   "p": "tools/web_public/agency/ads/copy.js"
+  },
+  {
+   "t": "Social ads drawn in code: 3 angles for each of 64 services in 3 shapes, 576 different pictures, or the client's own photo",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#social"
+  },
+  {
+   "t": "A landing page for each ad, one 7 KB file, with the ad's own headline and one action: call",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#pages"
+  },
+  {
+   "t": "Only facts the client ticked are ever printed: no invented licence, guarantee, review or 'best'",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/trades.js"
+  },
+  {
+   "t": "Test plan that says how many weeks each test needs at this budget, and which ones the budget can never answer",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#tests"
+  },
+  {
+   "t": "Weekly report from seven typed numbers: one page to print, and what to fix, keep or wait for",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html#week"
+  },
+  {
+   "t": "The whole pack in one zip, or from one line on the PC: node tools/web_public/agency/ads/build.mjs intake.json folder",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/build.mjs"
+  }
+ ],
+ "wire": [
+  "tools/web_public/jarvis/anywhere.js, the NEVER list: add |ads to /^agency\\/(demos|audit|showcase|factory|portal|f|launch|intake)\\// (a client looks at this page) and the same word in renaissance/chrome.js PUBLIC",
+  "agency/index.html (lane a-hq): a card 'Ads' that opens ads/index.html",
+  "tools/web_public/jarvis/apps.js: {id:'agency-ads', name:'Ads service', href:'agency/ads/index.html'} if the lead lists agency tools there",
+  "agency/deliver.py (lane a-ops): node tools/web_public/agency/ads/build.mjs <intake.json> <client folder>/ads"
+ ],
+ "left": [
+  "No price for ads management in the price book. Proposal for the owner: decide a monthly fee; the calculator already has the field and starts it at $0",
+  "The Google file follows Google's help page and has not been imported into a real ad account",
+  "Average job, margin and close rate per trade are examples to type over, not researched figures",
+  "Auto repair, pet grooming, law and cafe have no published social lead price: the page says so"
+ ]
+}
