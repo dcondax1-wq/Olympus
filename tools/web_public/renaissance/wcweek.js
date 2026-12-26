@@ -42,13 +42,15 @@ export function stripMarks(T) {
     return { ev, dl: byDay.get(d) || '' };
   };
 }
+/** '7 – 8 AM', '11 AM – 1 PM', '3 – 3:30 PM' */
+const shortSpan = (a, b) => { const f = (t) => C.fmtTime(t).replace(':00 ', ' '), p = f(a), q = f(b); return `${p.slice(-2) === q.slice(-2) ? p.slice(0, -3) : p} – ${q}`; };
 /** an appointment row (time | category bar | title + where) */
 export function apptRow(x, day, T) {
-  const w = whereOf(x), past = day < T.day || (day === T.day && C.toMin(x.end || x.start) <= T.min);
+  const w = whereOf(x), loc = x.loc || x.kind === 'econ' || x.kind === 'k7' ? w : { text: '' }, past = day < T.day || (day === T.day && C.toMin(x.end || x.start) <= T.min);
   const b = h('button', { type: 'button', class: 'wc-appt' + (past ? ' past' : '') + (x.done ? ' done' : ''), onclick: () => openItem(x), 'aria-label': `${C.fmtTime(x.start)}${x.end ? ' to ' + C.fmtTime(x.end) : ''}: ${x.title}${w.text ? ', ' + w.text : ''}` },
-    h('span', { class: 'tm' }, h('span', { text: C.fmtTime(x.start) + (x.end && x.kind !== 'econ' ? ' –' : '') }), x.end && x.kind !== 'econ' ? h('span', { text: C.fmtTime(x.end) }) : null),
+    h('span', { class: 'tm', text: x.end && x.kind !== 'econ' ? shortSpan(x.start, x.end) : C.fmtTime(x.start).replace(':00 ', ' ') }),
     h('i', { class: 'cb', 'aria-hidden': 'true' }),
-    h('span', { class: 'tx' }, h('b', { text: x.title }), w.text ? h('span', { class: 'wc-meta' }, icon(w.icon), h('span', { text: w.text })) : null));
+    h('span', { class: 'tx' }, h('b', { text: x.title }), loc.text ? h('span', { class: 'wc-meta', text: x.kind === 'k7' ? 'PC report' : loc.text }) : null));
   b.style.setProperty('--cat', x.kind === 'econ' ? 'var(--c-economic)' : x.kind === 'k7' ? 'var(--c-deadlines)' : x.kind === 'fixed' ? 'var(--c-fixed)' : catColor(x));
   return b;
 }
@@ -258,9 +260,9 @@ function reviewFold(T, ws, we, cur) {
   const live = A.st.habits.filter((x) => !x.archived), wins = C.winsOfWeek(A.st, ws).length + (cur ? liveWins().length : 0), wait = C.waitingOpen(A.st, A.tasks).length;
   const R = C.weekPlan(A.st, ws).review, wrote = !!(lines(R.done).length || lines(R.problems).length || lines(R.next).length);
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const bits = [pl(live.length, 'habit', 'habits'), pl(wins, 'win', 'wins'), `${wait} waiting on`, wrote ? 'the review written' : 'the review to write'];
+  const bits = [pl(live.length, 'habit', 'habits'), pl(wins, 'win', 'wins'), `${wait} waiting on`].concat(wrote ? 'written' : []);
   const d = h('details', { class: 'wc-fold', id: 'wcReviewFold', open: reviewOpen || null },
-    h('summary', {}, icon('pen'), h('span', { class: 'ft' }, h('b', { text: 'Review the week' }), h('span', { text: bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] })), icon('chev-d')),
+    h('summary', {}, icon('pen'), h('span', { class: 'ft' }, h('b', { text: 'Review the week' }), h('span', { text: bits.join(', ') })), icon('chev-d')),
     h('div', { class: 'wc-fold-b' }, habitsPanel(T, ws, we), winsPanel(T, ws, cur), waitingPanel(T), reviewPanel(T, ws, we)));
   d.querySelector('summary > svg:last-child').setAttribute('class', 'chev');
   d.addEventListener('toggle', () => { reviewOpen = d.open; });
@@ -320,7 +322,7 @@ function upcoming(T, ws, we, cur) {
       h('button', { type: 'button', class: 'main', onclick: () => openTask(t.id) }, h('span', { class: 't', text: t.text })),
       t.due ? h('span', { class: 'r' + (late ? ' late' : ' m'), text: late ? 'Late: ' + md(t.due).slice(5) : t.due === T.day ? 'Today' : t.due >= ws && t.due <= we ? C.WD[C.dow(t.due)] : md(t.due), title: md(t.due) }) : h('span', { class: 'r m', text: 'Anytime' }));
     });
-    const MAX = 6, more = li.slice(MAX); p.appendChild(h('ul', { class: 'wc-list' }, li.slice(0, MAX)));
+    const MAX = 5, more = li.slice(MAX); p.appendChild(h('ul', { class: 'wc-list' }, li.slice(0, MAX)));
     if (more.length) { const d = h('details', { class: 'wc-subfold', open: moreTasks || null }, h('summary', {}, `${more.length} more`, icon('chev-d')), h('ul', { class: 'wc-list' }, more)); d.addEventListener('toggle', () => { moreTasks = d.open; }); p.appendChild(d); }
   }
   p.appendChild(deadlinesPanel(T, `Later (${open.length} open)`));
@@ -356,7 +358,7 @@ function deadlinesPanel(T, later) {
   const weekly = new Set(A.st.goals.filter((g) => g.level === 'week').map((g) => g.id));   // those stand in Weekly goals already
   const L = C.keyDeadlines(A.st, A.tasks, T.day, liveDeadlines(), { days: 21 }).filter((x) => (x.day >= T.day || x.status === 'overdue') && x.kind !== 'task' && !(x.kind === 'live' && x.day === A.day) && !(x.kind === 'goal' && weekly.has(x.id))).slice(0, 3);
   const p = h('div', { id: 'wcDeadlines', class: 'wc-also', role: 'group', 'aria-label': 'Deadlines' });
-  if (L.length) p.append(h('h4', { text: 'Deadlines' }), h('ul', { class: 'wc-list' }, L.map((x) => h('li', { 'data-src': x.kind === 'live' ? 'PC report' : null }, dlRow(x, () => openDeadline(x))))));
+  if (L.length) p.append(h('ul', { class: 'wc-list' }, L.map((x) => h('li', { 'data-src': x.kind === 'live' ? 'PC report' : null }, dlRow(x, () => openDeadline(x))))));
   p.appendChild(foot(wcMore('All deadlines', () => allDeadlines(T)), wcMore(later, () => A.go('tasks'))));
   return p;
 }

@@ -149,6 +149,7 @@ function xLeave() { if (X.el && (A.route !== 'x' || A.sub !== X.id)) { hostCall(
 function head() {
   const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js); the other four keep the plain header
   if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
+  H.dataset.route = A.route;
   const day = C.validDay(A.day || '') ? A.day : now().day;
   const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : { title: dayHead(day).title, sub: C.dayShort(day) })
     : A.route === 'weekly' ? weekHead(day) : A.route === 'x' ? { title: (X.info && X.info.title) || A.sub[0].toUpperCase() + A.sub.slice(1).replace(/[-_]/g, ' '), sub: (X.info && X.info.line) || '' } : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
@@ -173,6 +174,19 @@ function navInd(still) {
   if (!glide) ind.classList.remove('glide');
   ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px'; ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
   if (!glide) { ind.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => ind.classList.add('glide'))); }
+}
+/* the round JARVIS button (jarvis/anywhere.js looks for a spot free of controls): on these pages of words it also stays off the words. The first
+   spot up the right edge with nothing of the page under it, else it is not there (JARVIS is in the tab bar too) */
+let jarT = 0;
+const jarSoon = (ms) => { clearTimeout(jarT); jarT = setTimeout(jar, ms || 380); };
+function jar() {
+  const host = $('jarvis-any'), b = host && host.shadowRoot && host.shadowRoot.querySelector('.b'), H = document.documentElement; if (!b || host.hasAttribute('data-open') || A.drag) return;
+  const cs = getComputedStyle(b), base = innerHeight - parseFloat(cs.bottom) - 56, x0 = H.clientWidth - parseFloat(cs.right) - 60, x1 = x0 + 64, R = [];
+  const take = (r) => { if (r.width && r.height && r.right > x0 && r.left < x1 && r.bottom > 0 && r.top < innerHeight) R.push([r.top, r.bottom]); };
+  document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => take(e.getBoundingClientRect()));
+  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !n.parentElement.offsetParent) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
+  let y = 0; while (y < innerHeight * 0.55 && R.some(([a, z]) => a < base - y + 60 && z > base - y - 4)) y += 8;
+  const ok = y < innerHeight * 0.55; H.classList.add('wc-jok'); H.classList.toggle('wc-jhide', !ok); if (ok) H.style.setProperty('--wc-jy', -y + 'px');
 }
 function render() {
   if (A.drag) { A.drag.late = true; return; }   // never redraw under his thumb: the drop draws
@@ -199,7 +213,7 @@ function render() {
   if (inSlot && had.isConnected && document.activeElement !== had) { try { had.focus({ preventScroll: true }); } catch (e) { /* gone */ } }   // he was typing in a part: the redraw put it back
   head();   // a lazily loaded department may name itself
   const sv = $('wcSaved'); if (sv) savedNote(sv); else root.appendChild(savedEl());   // the page's one "Saved on this phone" note, under the view
-  window.scrollTo({ top: y, behavior: 'instant' });
+  window.scrollTo({ top: y, behavior: 'instant' }); jarSoon();
 }
 A.render = render;
 
@@ -336,8 +350,9 @@ function boot() {
   const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); $('wcUndo').classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
   const top = () => document.documentElement.classList.toggle('dw-top', (window.scrollY || 0) < 40); top();   // Today: where Add sits (wcdawn.css)
+  [2500, 5000, 9000].forEach((ms) => setTimeout(() => jarSoon(), ms));   // it comes when the page is idle
   addEventListener('scroll', () => {
-    top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
+    jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
     if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
     if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
     else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;
@@ -355,7 +370,7 @@ function boot() {
      reads the store again before he can change anything (a stale copy would otherwise be saved over what the other page wrote) */
   addEventListener('pageshow', (e) => { if (e.persisted) { load(); render(); } });
   /* the message after a change already carries Undo: the round button waits until it is gone (wcdawn.css) */
-  new MutationObserver(() => { const b = document.querySelector('#toast button'); document.documentElement.classList.toggle('un-said', !!b && b.textContent === 'Undo'); }).observe(document.body, { childList: true });
+  new MutationObserver(() => { if ($('jarvis-any') && !document.documentElement.classList.contains('wc-jok')) jarSoon(700); const b = document.querySelector('#toast button'); document.documentElement.classList.toggle('un-said', !!b && b.textContent === 'Undo'); }).observe(document.body, { childList: true });
   render(); loadHost();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);

@@ -133,7 +133,7 @@ function focusPanel(day, T, sug) {
   const f = C.dayFocusOf(A.st, day), p = h('div', { id: 'wcFocus', class: 'dw-focus', role: 'group', 'aria-label': 'Focus' });
   if (f) p.appendChild(h('button', { type: 'button', class: 'dw-f', onclick: () => editFocus(day), 'aria-label': `Focus: ${f}. Edit` }, h('span', { class: 'k', text: 'Focus' }), h('b', { class: 'wc-focus', text: f })));
   if (sug && !f && !dismissed.has(day + '|f|' + sug.task)) {
-    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested focus' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.replace(/ · /g, ', ') }),
+    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested focus' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.split(' · ').slice(0, 2).join(', ') }),
       h('div', { class: 'wc-btns' }, h('button', { type: 'button', class: 'x', onclick: () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'aria-label': 'Not now: ' + sug.text, title: 'Not now' }, icon('x')),
         wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }))));
   } else if (!f) p.appendChild(wcEmpty(day === T.day ? 'Pick your one thing for today.' : 'Pick the one thing for this day.', 'Set focus', () => editFocus(day)));
@@ -195,7 +195,7 @@ function schedule(day, T, it) {
     if (day >= T.day) p.appendChild(foot()); p.appendChild(botsBlock(day, T)); return p;
   }
   const rb = ribbon(day, T, rows); p.appendChild(rb);
-  if (rb.querySelector('.rb-it.tk:not(.done)') && tipDue(T.day)) p.appendChild(h('p', { class: 'rb-tip', text: 'Swipe right when done, left for tomorrow.' }));
+  if (rb.querySelector('.rb-it.tk:not(.done)') && tipDue(T.day)) p.querySelector('.wc-ph .add').before(h('span', { class: 'side rb-tip', text: 'Swipe right: done, left: tomorrow' }));
   if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots trade through them with their normal stop.' }));
   p.appendChild(foot());
   p.appendChild(botsBlock(day, T));

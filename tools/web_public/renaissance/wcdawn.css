@@ -114,4 +114,8 @@ html[data-pl="today"] body.pl.wc .dw-focus .wc-sug { display: grid; grid-templat
 html[data-pl="today"] #view > .wc-panel { padding-top: 26px; }
 .wc .wc-later { gap: 6px; } .wc .wc-later button { padding: 0 9px; font-size: 14px; }
 .wc .wc-later { flex-wrap: wrap; align-items: center; margin-top: 8px; padding-top: 10px; } .wc .wc-later > span { flex: 0 0 auto; margin-right: 2px; color: var(--wc-text2); font-weight: 500; }
-html[data-pl="today"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 76px); }
+html[data-pl="today"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
+html[data-pl="today"] .dw { height: clamp(470px, 57svh, 620px); }
+.wc .dw-focus .wc-sug .why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+html[data-pl="today"] body.pl.wc .dw-foot { margin-top: 14px; }
+html[data-pl="today"] body.pl.wc #view .wc-subfold > summary { border-top: 0; }

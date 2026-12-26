@@ -723,17 +723,18 @@ html[data-pl="today"] #view > .wc-slot { margin: 16px var(--hs-gut) 0 }
 .wc-foot .wc-more { flex: 1 1 0; min-width: 0; margin: 0 0 calc(var(--wc-s2) * -1); border-top: 0; }
 .wc-foot .wc-more + .wc-more { border-left: 1px solid var(--wc-hair); }
 .wc-also h4 { margin: var(--wc-s3) 0 0; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); font-weight: 650; color: var(--wc-text2); }
-.wc .wc-appt { min-height: 52px; padding: 7px 0; }
+.wc .wc-appt { grid-template-columns: 104px 4px minmax(0, 1fr); min-height: 46px; padding: 4px 0; }
+.wc .wc-appt .cb { margin: 3px 0; } .wc .wc-appt .tx { gap: 0; }
 .wc .wc-dl { min-height: 52px; padding: 6px 0; }
 .wc-ph .side + .add { margin-left: 0; }
 .wc-ph:has(span.side) .add, .wc-ph:has(span.side) .go { order: 4; }
-.rb-it.three b { -webkit-line-clamp: 3; }
+.rb-it.three b { -webkit-line-clamp: 3; } .rb-it.four b { -webkit-line-clamp: 4; }
 .rb-card .wc-meta .nw { flex: none; }
 /* the page's end: one quiet line on every page, as on Today */
 html[data-pl="page"] body.pl.wc .dw-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 4px 4px 0; }
 html[data-pl="page"] body.pl.wc .dw-foot :is(#wcSaved, .bl-pill) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--wc-text2); font-size: var(--wc-fs-meta); font-weight: 400; text-align: left; justify-content: flex-start; }
 html[data-pl="page"] body.pl.wc .dw-foot #wcSaved svg { display: none; } html[data-pl="page"] .dw-foot .bl-w { font-weight: 500; }
-html[data-pl="page"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 80px); }
+html[data-pl="page"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 28px); }
 /* Add: in the header beside Search at the top of every page, a round button under the thumb once he scrolls */
 html[data-pl="page"] .wc .wc-head { align-items: flex-start; }
 html[data-pl="page"] .wc .wc-head h1 { font-size: 26px; line-height: 34px; margin-top: 4px; }
@@ -742,3 +743,8 @@ html[data-pl="page"] .wc-fab { width: 56px; height: 56px; padding: 0; justify-co
 html[data-pl="page"].dw-top body.pl.wc .wc-fab { --mw: 640px; position: absolute; top: calc(var(--safe-t) + var(--wc-s1) + var(--wc-s2)); bottom: auto; right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 90px); width: 44px; min-width: 44px; height: 44px; min-height: 0; background: none; box-shadow: none; color: var(--wc-text); transition: none; }
 @media (min-width: 900px) { html[data-pl="page"].dw-top body.pl.wc .wc-fab { --mw: 680px; } }
 html[data-pl="page"] .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 68px); } html[data-pl="page"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }
+/* a part's own page (#x/<id>): only the part. The saved note and the bot light belong to the five pages */
+html[data-route="x"] body.pl.wc .dw-foot { display: none !important; }
+html[data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
+#jarvis-any { --y: var(--wc-jy, 0px) !important; } html:not(.wc-jok) #jarvis-any:not([data-open]), html.wc-jhide #jarvis-any:not([data-open]) { visibility: hidden; }
+.wc-ph .side.rb-tip { margin: 0 0 0 auto; font-size: var(--wc-fs-small); white-space: nowrap; }
