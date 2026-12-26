@@ -26,7 +26,7 @@ def part_d(every=4, size=10):
                 b, o = best(snaps[i][k]), best(snaps[i][5 - k])
                 if not b or not o or b[0] + o[0] >= 1 or at[i] >= close: continue
                 p, q = b; t0, t1 = at[i], min(close, at[i] + 3600, at[-1])
-                shown = [(x[0], sum(float(n) for pp, n in x[k] if abs(float(pp) - p) < 1e-9)) for x in snaps[i + 1:] if x[1] <= t1]
+                shown = [(x[0], best(x[k])[1]) for x in snaps[i + 1:] if x[1] <= t1 and best(x[k]) and abs(best(x[k])[0] - p) < 1e-9]      # only while my price is the best price
                 T = [x for x in tr if t0 < x[0] <= t1]
                 a, c = mk.fill(T, side, p, size, q, shown), mk.fill(T, side, p, size, q)
                 r = dict(ticker=tk, side=side, t=t0, price=p, queue=q, group=g, band=sim.band(p), minutes=(t1 - t0) / 60, real=bool(a["fills"]), nocancel=bool(c["fills"]), touched=c["traded"] > 0, left=a["ahead"], day="tonight")
@@ -48,23 +48,30 @@ def part_d(every=4, size=10):
 
 
 def part_c2():
-    ch, P, later = J("chosen"), J("programs"), sorted(glob.glob(LIVE + "/rw_[1-9]*.json")); R = {}
-    tape = J("rtape") if os.path.exists(LIVE + "/rtape.json") else {}
-    first = J("rw_0")
+    """the reward orders frozen at the first books: share later tonight, fills in the 3 days before and tonight"""
+    ch, P, R, first = J("chosen"), J("programs"), {}, J("rw_0"); later = sorted(glob.glob(LIVE + "/rw_[1-9]*.json"), key=os.path.getmtime)
+    hist, since = (J(n) if os.path.exists(f"{LIVE}/{n}.json") else {} for n in ("rtape", "rlate")); t00 = min(b[0] for b in first.values())
     for name, G in ch.items():
         q = []
         for f in later:
-            B = json.load(open(f)); now = min(b[0] for b in B.values()); pot = rewards.pots(P, now)
-            q.append({"minutes_later": round((now - min(b[0] for b in first.values())) / 60), "usd_day": round(sum(rewards.rate(B[k], pot[k], o[2]) for k, o in G.items() if k in B and k in pot), 2)})
-        fills = cost = 0.0; nf = 0; last = json.load(open(later[-1])) if later else {}
+            B = json.load(open(f)); now = min(b[0] for b in B.values()); pot = rewards.pots(P, now); k0 = [k for k in G if k in B and k in pot]
+            q.append({"minutes_later": round((now - t00) / 60), "markets": len(k0), "usd_day": round(sum(rewards.rate(B[k], pot[k], G[k][2]) for k in k0), 2), "same_at_first": round(sum(G[k][1] for k in k0), 2)})
+        d = {1: [0, 0.0], 2: [0, 0.0], 3: [0, 0.0]}; tn = [0, 0.0]; cost = orders = seen = 0; loss_mark = 0.0
         for k, o in G.items():
-            t0 = first[k][1]; tr = sorted((ts(x["created_time"]), x) for x in tape.get(k, []))
+            full = len(hist.get(k, [])) >= 1000
             for side, c in (("yes", 2), ("no", 3)):
                 for p, n in o[2][side]:
-                    ahead = sum(float(s) for pp, s in first[k][c] if float(pp) >= p - 1e-9); r = mk.fill([x for x in tr if x[0] > t0], side, p, n, ahead); got = sum(x[1] for x in r["fills"])
-                    if got and k in last:
-                        nf += 1; cost += got * p; b = best(last[k][c]); fills += got * ((b[0] if b else 0) - p)
-        R[name] = {"first": round(sum(o[1] for o in G.values()), 2), "later": q, "orders_filled": nf, "filled_cost": round(cost, 2), "fills_marked_at_bid": round(fills, 2)}
+                    orders += 1; ahead = sum(float(s) for pp, s in first[k][c] if float(pp) >= p - 1e-9)
+                    if k in hist and not full:
+                        seen += 1; cost += p * n; tr = sorted((ts(x["created_time"]), x) for x in hist[k])
+                        for j in d:                       # a fresh order at the start of each of the 3 days, at the back of today's queue
+                            a = t00 - j * 86400; r = mk.fill([x for x in tr if a < x[0] <= a + 86400], side, p, n, ahead); got = sum(x[1] for x in r["fills"])
+                            d[j][0] += got > 0; d[j][1] += got * p
+                    if k in since:
+                        r = mk.fill([x for x in sorted((ts(x["created_time"]), x) for x in since[k]) if x[0] > first[k][1]], side, p, n, ahead); got = sum(x[1] for x in r["fills"]); tn[0] += got > 0; tn[1] += got * p
+                        b = best(json.load(open(later[-1]))[k][c]) if got and later and k in json.load(open(later[-1])) else None; loss_mark += got * ((b[0] if b else 0) - p) if got else 0
+        R[name] = {"parked": round(sum(o[0] for o in G.values()), 2), "usd_day_first": round(sum(o[1] for o in G.values()), 2), "later": q, "orders": orders, "orders_with_3_days_of_trades": seen, "cost_of_those": round(cost, 2),
+                   "filled_per_day_back": {str(j): {"orders": v[0], "usd_lost_if_worthless": round(v[1], 2)} for j, v in d.items()}, "tonight": {"orders_filled": tn[0], "usd_lost_if_worthless": round(tn[1], 2), "at_the_later_bid": round(loss_mark, 2)}}
     return R
 
 
