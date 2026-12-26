@@ -1,6 +1,6 @@
-{"lane":"v-super","done":false,"summary":"JARVIS's supercomputer, holograms, coach and sales room checked by eye and by script on phone and computer: overlaps, an unreadable bar in light mode and stale wording fixed.","items":[
+{"lane":"v-super","done":true,"summary":"JARVIS's supercomputer, holograms, coach and sales room checked by eye and by script on phone and computer: overlaps, an unreadable bar in light mode and stale wording fixed.","items":[
 {"t":"In light mode the bottom bar of JARVIS was white with pale letters nobody could read. It is dark again, like the room","k":"fix","p":"renaissance/more.html"},
-{"t":"The Accounts and bots panels no longer show through the first line JARVIS says to you","k":"fix","p":"renaissance/more.html"},
+{"t":"The Accounts and bots panels now fade out behind the first line JARVIS says to you","k":"fix","p":"renaissance/more.html"},
 {"t":"Supercomputer pictures on a phone: labels no longer cross each other or get cut (clock, news, price magnets, order flow, gamma, rates, weeks, grades, agency)","k":"fix","p":"renaissance/super.html"},
 {"t":"The phone's Back closes the open screen first, then the list, and only then leaves the supercomputer","k":"fix","p":"renaissance/super.html"},
 {"t":"The price map says its day is over (Thu Dec 24) instead of showing old chances like today's","k":"fix","p":"renaissance/super.html, jarvis/visuals.js"},
