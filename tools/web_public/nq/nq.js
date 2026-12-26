@@ -296,6 +296,12 @@ function renderFacts() {
 function renderSheet() {
   const hw = C.howto(S.howto), body = $('sheetBody'); clear(body);
   if (!hw) { body.appendChild(h('p', 'lead', 'The steps are in docs/NQ_BOT_BACK.md in the bot folder. This page could not load its copy.')); return; }
+  if (!S.demo && /^\W*OLD\b/.test(hw.intro)) {   // the doc itself says "do not follow these steps now": never offer them as today's
+    const R = window.NQ_REST && window.NQ_REST.now(), off = R && (R.P || R.back) ? window.NQ_REST.say() : '';
+    $('sheetH').textContent = off ? 'Nothing to bring back' : 'If the PC is quiet';
+    body.appendChild(h('p', 'lead', off ? `${off} That is your choice, so there is nothing to fix.` : 'The old steps here are from Nov 12 and out of date. Start with STATUS on This PC: it says what is running and what is not.'));
+    const l = h('a', 'btn', 'Open This PC'); l.href = '../pc/'; body.appendChild(l); return;
+  }
   $('sheetH').textContent = `${hw.title} (${hw.steps.length} steps)`;
   if (hw.intro) body.appendChild(h('p', 'lead', hw.intro));
   const ol = h('ol', 'steps');

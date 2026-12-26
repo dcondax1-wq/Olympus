@@ -242,6 +242,11 @@
    "t": "Tapped every open button and fold on the lane's 9 pages at phone size: no error, no dead link; one 'All' chip on the chart does nothing because it is already chosen.",
    "k": "result",
    "p": "9 pages"
+  },
+  {
+   "t": "The NQ page's 'Bring the bots back (3 steps)' sheet, still opened by a link, gave Nov 12 steps that their own document now marks 'do not follow'. During the pause it says there is nothing to bring back.",
+   "k": "fix",
+   "p": "nq/index.html"
   }
  ],
  "wire": [],
