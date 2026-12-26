@@ -1,0 +1,3161 @@
+{
+ "lane": "q-cap",
+ "done": true,
+ "summary": "431 real fixes and additions on the site, docs and tests: every page shows the same five accounts, ATLAS is $921 from its first $250 payout, and the trading pages say plainly that trading is off.",
+ "counts": {
+  "improvements": 431,
+  "by_kind": {
+   "fix": 415,
+   "new": 16,
+   "test": 59,
+   "result": 9,
+   "found": 17,
+   "speed": 1
+  },
+  "raw_in_lane_ledgers": 539,
+  "bot_branch": 123,
+  "together": 554
+ },
+ "items": [
+  {
+   "t": "iPhone widget: when the PC had been quiet for over 70 minutes the widget had no account at all; now it shows the PC's last report with its age (LAST REPORT)",
+   "k": "fix",
+   "p": "widget/olympus-widget.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "iPhone widget: a day you switched the PC off on purpose showed a red 'PC silent'; now a calm 'PC off (your choice)'",
+   "k": "fix",
+   "p": "widget/olympus-widget.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "NQ NOW widget (Home Screen, lock screen): same false red alarm on your PC-off days, now grey 'PC off'",
+   "k": "fix",
+   "p": "widget/nq-now.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "NQ NOW by Siri: says 'the PC is off today, your choice' instead of 'has been quiet since'",
+   "k": "fix",
+   "p": "widget/nq-now.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "iPhone widget: the Cities button opened a retired page; it is now Data",
+   "k": "fix",
+   "p": "widget/olympus-widget.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "Widgets: a paper Kalshi result 39 days old was shown as current; older than 7 days is now left out",
+   "k": "fix",
+   "p": "widget/olympus-widget.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "Glance: asked the site for kalshi.json on every refresh, a file that is not published (404)",
+   "k": "fix",
+   "p": "widget/glance.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Glance: money written as '1.06 $ a day' is now '$1.06 a day'",
+   "k": "fix",
+   "p": "widget/glance.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "Glance: 'Checked' time had no zone and used the device's clock; now New York time with ET",
+   "k": "fix",
+   "p": "widget/glance.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "Glance: an account below its start said '0% of the way to the pass'; now '$114 under its start'",
+   "k": "fix",
+   "p": "widget/glance.js",
+   "lane": "q-home"
+  },
+  {
+   "t": "Glance: the ZEUS card (retired name, went through a redirect) is now Trading and opens it directly",
+   "k": "fix",
+   "p": "widget/glance.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "The three widget pages said Back = Money while the map of pages files them under JARVIS; Back and the lit tab now agree",
+   "k": "fix",
+   "p": "widget/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Home: home.html#map, where the old map, the old hub and others send you, landed at the top; now it opens at Every page",
+   "k": "fix",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Home without signal: 'Reading the latest report' stayed for ever; after 12 seconds it says there is no report yet",
+   "k": "fix",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Home search understands everyday words: news, calendar, backtest, password, losses, evals, client, reminder, theme, and plurals like charts",
+   "k": "new",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: the agency block was typed-in text ('no real leads, 20-business sample list') while the agency bot has 30 drafts; now it reads the bot's file",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: 'Recent wins' led with a $0 break-even trade; now real wins only, biggest first",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: three wins on one day looked identical; each now names its account",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: 'Coming up' missed the second 7-day deadline (Tue Dec 29, 3 accounts); it is listed now",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: the pill said 'No report yet' on a planned PC-off day; it now says PC off (your choice)",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: a big empty dash and 'waiting for the PC report' on a day the PC is off by choice; now 'No trades, the PC is off today'",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: the bar of a losing account had the profit colour; it is red now",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: 24 lines of text were 10.5 to 12.5 px; everything is 13 px or larger",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: dates like '2026-12-26' and 'Wed 30' now read 'Sat Dec 26', 'Wed Dec 30'",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home: deadlines under 'Coming up' opened the planner; now they open the accounts, and news opens the event clock",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Activity feed: long questions were cut in the middle of a word or bracket; they end at a word with dots",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'Shift Friday noon to 8' was read as an $8 bill; noon and midnight now work in shifts",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'first of the month', 'end of the month' and 'last day of the month' are understood for bills",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings: the status card at the bottom was frozen ('3D quality HIGH' while on Battery, 'updated 57 d ago'); removed, and with it the 3D code it loaded",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings: 'LITE', '22 motes', 'UI cues' and 'beds' are plain words now (Battery, dots, tap sounds)",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings, storage list: your planner, tasks, personal lists and money entries were shown as 'Ren: choices this app saved' with a Clear button; now named, with 'export before you clear'",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings, 'Your records on this phone' listed 17 old apps but not the planner, personal or money pages you use; now those come first and an old app shows only if this phone has something from it",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings, 'How old the numbers are' always said 'not seen yet' unless an old app had been opened; it now reads the copy Home and Trading keep on the phone",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings said the phone never holds your money numbers, but the entries you type are saved there; corrected",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings ended with 'you go live yourself'; removed, it now only says these apps never place an order",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings: the notification note pointed at a code file (notify_settings.json) and sent you to 'Aegis, Helios'; plain words now",
+   "k": "fix",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "New test: 32 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
+   "k": "test",
+   "p": "tests/test_w26_q_home.mjs",
+   "lane": "q-home"
+  },
+  {
+   "t": "Settings' four tabs, old Home (phone and desktop), Glance, Personal and Home's Every page link looked at in the browser: no page errors, no sideways scroll",
+   "k": "result",
+   "p": "settings/index.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'Car insurance 600 every 6 months' was saved as $6 every month; now $600 once, with 'every 6 months' in its name",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'Work new years eve 9-2' or 'Work thanksgiving 7-3' put the shift on the wrong day (today or tomorrow); holidays by name now land on their date",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'Work tonight 10 to 6' became 10 in the morning; now 10 PM to 6 AM",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'next Tuesday' said on a Tuesday meant today; now a week later",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal quick add: 'Paycheck 500 friday' was filed as a bill to pay; now a date",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Home on a deadline day with a silent PC said only 'PC silent'; now '2 accounts need a trade today', with the silence and the last start time under it",
+   "k": "fix",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "After 3:15 PM on the deadline day Home still asked for the bot 'before 3:15 PM'; now it says that time has passed and points to the accounts",
+   "k": "fix",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Sunday afternoon was called 'the daily break'; now the weekend (Home and Trading)",
+   "k": "fix",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Coming up gave Monday's 3:15 PM start time to Tuesday's deadline too; now only the day it belongs to",
+   "k": "fix",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "'The bots trade through these' under big news also showed with a silent PC; now 'prices can jump'",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "News days in the week ahead read 'Fri 8'; now 'Fri Jan 8'",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Home and the old Home opened at 12 clock times (Sunday, deadline Monday, New Year, Martin Luther King Day): right market words, no page errors",
+   "k": "test",
+   "p": "renaissance/home.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Personal week: a short holiday shift on a normal work day was added on top (13 h on Thursday, 53 h in the week); shared hours now count once (8 h, 48 h)",
+   "k": "fix",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Nine quick-add lines typed on the page in the browser (shifts, bills, dates, a note, one with the day missing): each filed or asked correctly, Home shows the next shift, no page errors",
+   "k": "result",
+   "p": "renaissance/personal.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "A stopped bot's line told him to type his phrase; Home, old Home and Trading now name only the START_BOT file",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Old Home on a 320 px screen: the sun / moon button covered 'No report yet', and the PC line was cut mid-sentence",
+   "k": "fix",
+   "p": "renaissance/today.html",
+   "lane": "q-home"
+  },
+  {
+   "t": "Bots HQ showed '$0 this week' and no accounts while the PC was silent; it now reads the last real report (Dec 23, 3:11 PM ET): Zlarior's two accounts, -$370 this week, -$222 in December.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The top pill said 'PC off today' twice; it now says which day the report is from.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'No position' was claimed while nobody could know; it says 'Not known while the PC is silent'.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Missed trades' counted trades from days you had trading paused or the PC off; those are listed apart and not counted.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The stats name whose setups made the money (Zlarior or ATLAS), because ATLAS also trades Zlarior's accounts.",
+   "k": "new",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Twin' and a file name are gone from the missed-trades panel: plain 'backtest'.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The film said 'No PC numbers yet' on all five accounts under 'Balances from the last report'; the five balances, $ to go and room now show.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Bring the bots back (3 steps)' is hidden while you have the bots off: its steps are the old zip update, and nothing needs bringing back.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The strategy health card was from Dec 10 and still said '7 live signals'; it steps aside when its audit is older than 10 days (the full audit page keeps it).",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Range Range forecast' and 'Gap Gap to settle' said their label twice.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The Range line called Monday 'today' on a Saturday; it now says 'not the next session (Mon Dec 28)'.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Dates like 2026-12-26T02:03:44Z on the bias, news and brain cards are now 'Fri Dec 25' style.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "More than 30 small text styles (11 to 12.5 px) on the first screens of this page are 13 px now; the footprint slider is 16 px.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Asks your PC every 22 seconds' became plain words.",
+   "k": "fix",
+   "p": "nq/live.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The losing week was invisible: every trade under $500 was filed as minor and hidden by the default filter. All trades now show.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "A loss copied to three accounts showed as one account's $99; Dec 21 now reads -$296.70 on 3 accounts and Dec 22 -$171.80 on 2.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Two trades on one day with the same rounded $ were dropped as doubles; each signal has its own line now (15 signals, 36 fills).",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Hand-closed trades were labelled 'stopped out' when only one of the accounts had been; the label is how most accounts closed.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'5 d ago' under a Tuesday heading that was 4 days back: ages now count calendar days in New York.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "A break-even trade showed '+$0' in green; it is plain $0.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Old names in the filters ('NQ Galaxy', 'Mercury') are Trading and Agency.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Headings and notes of 11 and 12 px are 13 px.",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "8 checks in under a second: activity adds up to the trades file to the cent, no page of the lane tells you to arm or start anything.",
+   "k": "test",
+   "p": "tests/test_w26_q_trading.mjs",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Live's week and month table was five rows of dashes; it now shows the real fills on file per account (Zlarior 50K -$185 this week, +$183 in December; Zlarior 25K #2 -$185 and -$406).",
+   "k": "fix",
+   "p": "nq/live.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Where each bot stands' was an empty card; it says both bots are paused until Tue Jan 5 and what each one's last trade made.",
+   "k": "fix",
+   "p": "nq/live.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The trade journal on Live said 'Not known yet'; it lists the last 8 signals with the $ of every account added up.",
+   "k": "fix",
+   "p": "nq/live.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Today's trades: not known yet' on a paused weekend now says none, the bots are paused.",
+   "k": "fix",
+   "p": "nq/live.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "PC health said 'No report from the PC at all'; it names the last one, Wed Dec 23, 3:11 PM ET.",
+   "k": "fix",
+   "p": "nq/pchealth.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The Alerts Center opened on 'No PC post read yet'; it says the PC is off by your choice and why the list is empty.",
+   "k": "fix",
+   "p": "nq/alerts.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The Brains page gives the last report's date, and one line instead of four about a report that is not there; '0 gates passed' is 'not known now'.",
+   "k": "fix",
+   "p": "nq/brains.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The Execution panel was empty behind a 'Show details' button; it is hidden until there is something to show.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The Trades panel shows the last three results before you open it.",
+   "k": "new",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "'Armed unknown' beside each account is 'paused' while your pause runs.",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The battle plan said 'every bot trades its normal window' and showed windows open or later while the bots are paused. It opens with the pause until Jan 5, and each bot reads 'paused'.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The December card still promised pass odds (Zlarior 25K #2 66%) and about 21 trades worked out on Nov 27. Under the pause they are not shown, and it says why.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "HALT told you to 'check the PC' on days you switched it off; it gives the real reason, your pause until Jan 5.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Release notes meant for the builder (version numbers, 'lane landed') are out of the Alert history.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The hold-or-close note lost its table jargon ('h2 = that check alone', 'rows all').",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "47 more kinds of 12 px label on the NQ page's folds are 13 px (51 found with every fold open, 4 left).",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The 3D market's key called the open trade gold; it is drawn blue, and says blue.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The Live suite was red on old expectations (four accounts, the old $2,100 payout goal); 28 of 28 now.",
+   "k": "test",
+   "p": "tests/test_nq_live.py",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The rest of the NQ page's dates like 2026-12-23 are words ('Wed Dec 23'), and 'twin' is 'backtest'.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "This PC opened with an empty dark strip holding one gear icon (black on the light page). Removed, with the 3D code it loaded.",
+   "k": "fix",
+   "p": "pc/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "A caption under the Brains picture was cut at 'the net is still u...'; it wraps.",
+   "k": "fix",
+   "p": "nq/brains.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "Tapped every open button and fold on the lane's 9 pages at phone size: no error, no dead link; one 'All' chip on the chart does nothing because it is already chosen.",
+   "k": "result",
+   "p": "9 pages",
+   "lane": "q-trading"
+  },
+  {
+   "t": "The NQ page's 'Bring the bots back (3 steps)' sheet, still opened by a link, gave Nov 12 steps that their own document now marks 'do not follow'. During the pause it says there is nothing to bring back.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-trading"
+  },
+  {
+   "t": "All five cards showed '-' for the balance while the PC was silent; they show the last real report: $51,238, $429, $25,238, $24,886 and $25,155.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'Room left, all' was '-'; it is $3,697, the sum of the five rooms in the Dec 23 report.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The P&L calendar said 'no closed real trades' with 36 real fills on file; it now shows them (they add up to +$1,043.23 since Oct 28, December +$99) and says the file is incomplete.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Four-figure days (-$1,189) were cut off in the calendar cell on a phone; calendar text is 13 px.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Pass chances and dates kept running while trading is off; every card says 'Forecast on hold: no trading until Tue Jan 5'.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The 7-day warning now says when the PC has to be on: that day, before 3:15 PM ET.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "ATLAS's best day (+$676.20 on Dec 2) is more than half its $429 profit. MFFU wants half or less, so the first payout opens at about $1,352, not $1,350. The page called this check OK with a best day of $0.",
+   "k": "found",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "ATLAS's payout checks said '0 of 2 days' and 'no funded trade yet'; it has at least 7 traded days since it was funded (trades on file; the PC had counted 10 by Dec 21).",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The payout bar ran to $1,000 at $2,100 ($1,671 to go); your first payout is MFFU's minimum: $250 at $1,350, $921 to go.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'As of 8:53 PM, 20 h ago' sat on numbers from Wednesday 3:11 PM; the page now gives the report's own time.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'Next payout most likely Jan 12' and the first-payout dates are not shown while trading is off: they were made for accounts that trade.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Zlarior 50K's card showed $50,012 with $2,988 to pass: the stopped bot's paper copy. It now shows $51,238, $1,762 to pass and the report's date.",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The week read -$468 under days that add up to -$469; the real figure is -$468.50 and both now round the same way.",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The grade told you to 'fix the cause', 'check arming' and that Zlarior 'aims for 2-4 a week'; while trading is off it asks nothing and any trade count is fine.",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Two ATLAS rows said 'account was locked' (true in November, not on Dec 22); they say the trade was not taken on the real account.",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'Not in this build: PC ledgers (per-trade fills...)' is now one plain sentence.",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The journal stopped at Oct 28; it now holds the real trades up to Dec 22, one card per signal with the $ of all accounts added up.",
+   "k": "fix",
+   "p": "journal/index.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Each card says how many accounts took it and that it is real MFFU, not paper.",
+   "k": "fix",
+   "p": "journal/index.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The payout page tells the 50% rule from the trades on file: at least 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
+   "k": "new",
+   "p": "nq/payouts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "A backtest trade on a day you had everything off no longer counts as missed for any bot.",
+   "k": "fix",
+   "p": "renaissance/hqcore.js",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Each account's $ is split by whose setup made it (Zlarior or ATLAS), used on Bots HQ.",
+   "k": "new",
+   "p": "renaissance/hqcore.js",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "16 checks in under a second against the report, the trades file and MFFU's rules.",
+   "k": "test",
+   "p": "tests/test_w26_q_accounts.mjs",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The bot's edge page showed only the good 2026 numbers (+$4,648 a month in the backtest). It now also says that over the last 40 sessions the same backtest lost $979 a month, 14 trades.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'Zlarior has lost 4 trades in a row' counted a paper trade; the page says 1 of the 4 was paper.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Chart words of 9 to 11 px on the edge page are 13 px, with each chart's explanation in a normal line under it.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The chart said 'Gold = now' for a blue bar; notes meant for the builder and a file name are gone.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The edge page told you which hours 'to be at the desk'; removed while trading is off.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The rule history missed the last check: all 46 watched MFFU rules matched on Dec 18. The rules card on My MFFU Accounts still said Nov 18.",
+   "k": "fix",
+   "p": "renaissance/mffu.html, business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'today -' reads 'today not known' on My MFFU Accounts, and its labels of 11 to 12 px are 13 px.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The payout page's footer no longer names a file or 'NT'.",
+   "k": "fix",
+   "p": "nq/payouts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "My MFFU Accounts blamed the PC feed on a day you switched the PC off; it says so and dates the numbers. 'Right now' and 'rules right now' are headed as the last PC report.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The 7-day rule said 'needs the PC's ledger' on all five accounts; it names each last fill and MFFU's last day (Dec 28 or 29).",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "$923 beside $921 to the same payout: the extra $2 is the half-the-profit rule on the best day ($676), now said.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The list of real trades is missing fills: it adds up to -$383 for Zlarior 50K where the balance is up $1,351 (Dec 21), and -$406 for Zlarior 25K #2 where it is up $239. The P&L calendar now says the balances are the truth.",
+   "k": "found",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The next-buy card read '00 (4 free funded slots': its price was cut at the dot. Fixed, and while trading is off it says there is nothing to buy.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "File names and 'rows not in the post' are gone from the MFFU center's notes.",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Two red suites of this lane are green: they expected four accounts, old Rapid balances and an old line order (mffu_center 41 of 41, accounts_screen 40 of 40).",
+   "k": "test",
+   "p": "tests/test_mffu_center.py, tests/test_accounts_screen.py",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The MFFU center said '0 of at least 4' trading days when the count was simply not in the report. It now says at least 3 (4 needed), or at least 7 for ATLAS, from the trades on file.",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "A sentence about the Rapid accounts was broken: 'the LIT and ATLAS signals section 5), with'.",
+   "k": "fix",
+   "p": "renaissance/hqcore.js",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The edge page dated ATLAS's real trades to Dec 15; they run to Dec 22. 'BE' reads break-even, '1 trades' reads 1 trade.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The profit curve on the edge page was drawn in loss red for a gain of $43,817; it is blue.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The strip of round dials on My MFFU Accounts showed four of the five accounts (Zlarior 25K #2 was missing) and cut their names. Removed: every account has its own bar on the page.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The payout fan said 'today' for balances of Dec 21; it says the day.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "The simulated chances in the MFFU center say trading is paused until Jan 5, so their clock is stopped; a missing best / worst day says so instead of '- / -'.",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'Real money' on the edge page called evaluation trades money. It says real MFFU accounts (evaluations and sim funded) and that some fills are missing from the list.",
+   "k": "fix",
+   "p": "journal/edge.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "'2 accounts need a trade by Mon Dec 28' read like an order to him. It adds that the keep-alive places it (1 MNQ) once the PC and the bot are on.",
+   "k": "fix",
+   "p": "nq/accounts.html",
+   "lane": "q-accounts"
+  },
+  {
+   "t": "Ledger said $134.80 spent on 2 evals; it now shows all 5 confirmed purchases, $392.20, each on its real date",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger said December cost $0; the Dec 3 purchase ($97.20) is now in it",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger asked for /kalshi.json and /money/scoreboard.json on the public site (404 there); it asks for them only on his own addresses",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger's Real total card was blank without the scoreboard file; it now shows paid, spent and net from the confirmed receipts",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger compared him with a money plan from Nov 4 (three bots trading every day); a plan older than 45 days is no longer used",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Payouts and fees card said $135 from a price list on every page that carries it; now the confirmed $392.20, and his own Ledger entries still win",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Business promised '$1,600 about Feb 8' and '50K passes about Jan 11' while trading is off; it now says off until Jan 5 and shows ATLAS alone per account",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Business showed $2,000 of room on the 50K (real: $1,158.90); that block is gone while on hold",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Business told him to buy a Rapid 25K 'now' (bought Nov 19) and a Rapid 50K (he said no)",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Business 'Spent so far' came from example data ($198); now the receipts",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Business: links to three retired pages removed or pointed straight at the real page",
+   "k": "fix",
+   "p": "tools/web_public/business/index.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Payday calendar and 'Money in the next 6 months' drew Dec 18 dates that cannot happen while trading is off; on hold they show ATLAS alone per account and per market",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "My Accounts: $ a month was both bots trading ($1,200 / $500 / ~$1,000 / $456); on hold it is ATLAS alone from the Money plan's file",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Money Truth showed the funded account as $25,429; MFFU counts it from $0, so $429",
+   "k": "fix",
+   "p": "tools/web_public/business/truth.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Money Truth estimates were from Nov 16 and Dec 7 ($2,441 in 6 months next to $1,126 on the Money plan); both pages now use one file",
+   "k": "fix",
+   "p": "tools/money/truth_build.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Strategy Lab said edge light GREEN (Nov data) while the nightly check says RED (PF 0.02, data to Dec 23); the newest light wins",
+   "k": "fix",
+   "p": "tools/web_public/business/lab.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "The hidden paper bot was named in two public data files; removed",
+   "k": "fix",
+   "p": "tools/web_public/business/lab.json",
+   "lane": "q-money"
+  },
+  {
+   "t": "Lab and week still judged '2-4 trades a week', a rule he dropped on Dec 21",
+   "k": "fix",
+   "p": "tools/weekly_review.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Week counted copies on several accounts as trades ('5 trades is above 4'); one signal is one trade: 2",
+   "k": "fix",
+   "p": "tools/weekly_review.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Week said 'on pace for -$2,030 a month' while trading is off; now says there is no pace and why",
+   "k": "fix",
+   "p": "tools/weekly_review.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Week: 'Live now = your PC, 21 h ago' while the PC is off; now 'last reported'",
+   "k": "fix",
+   "p": "tools/web_public/business/week.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Week: a frozen '11 h ago' in a saved file; now the time of the last report",
+   "k": "fix",
+   "p": "tools/weekly_review.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Week: a decision that costs money read '-$3 a month' under 'biggest $ first'; now 'a yes costs about $3 a month'",
+   "k": "fix",
+   "p": "tools/web_public/business/week.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Goals listed a step from Dec 24 as still to come; past days drop off",
+   "k": "fix",
+   "p": "tools/web_public/business/goals.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Goals dated the Rapid 25K purchase Nov 20; the receipt says Nov 19",
+   "k": "fix",
+   "p": "tools/money/goals_build.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Goals rule told him to place a trade by hand for the 7-day rule; the bot does the keep-alive",
+   "k": "fix",
+   "p": "tools/money/goals_build.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Goals rule said a pause button is 'coming'; it exists",
+   "k": "fix",
+   "p": "tools/money/goals_build.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Money plan said he 'chose to start live at $15 a bet' on Kalshi; it is paper only and paused",
+   "k": "fix",
+   "p": "tools/money/money_plan.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Money plan: 39 in 100 and 24.9% for the same event without a word why; now explained",
+   "k": "fix",
+   "p": "tools/web_public/business/plan.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Decide card counted 3 waiting questions as Done; they have their own fold",
+   "k": "fix",
+   "p": "tools/web_public/business/decide.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Text under 13px on the money pages raised to 13px",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.css",
+   "lane": "q-money"
+  },
+  {
+   "t": "Pipeline page showed Python commands to someone who does not code; plain words now",
+   "k": "fix",
+   "p": "tools/web_public/business/pipeline.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Two old names off the page titles: 'Strategy Lab' and 'Your trading week'",
+   "k": "fix",
+   "p": "tools/web_public/business/week.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Work Week told him to check the bots five times a day while trading is off; those checks read paused, and the two PC days for the keep-alive are named",
+   "k": "fix",
+   "p": "tools/web_public/business/schedule.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Work Week's payout lines were wrong for his accounts: 25K 'half of the 50K' ($1,300) is $1,350 then $2,100; the Rapid line was for a 50K he does not have, now $1,600 on the 25K",
+   "k": "fix",
+   "p": "tools/web_public/business/schedule.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "My Accounts said ATLAS risks up to $250 a trade on the Rapids; he approved $187 on Dec 23",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json",
+   "lane": "q-money"
+  },
+  {
+   "t": "Taxes: the Rapid eval price ($97.20) was missing from the deductible fees",
+   "k": "fix",
+   "p": "tools/web_public/business/taxes.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "More work page said 'Today' and 'Tomorrow' about a list from Nov 17",
+   "k": "fix",
+   "p": "tools/web_public/business/work.json",
+   "lane": "q-money"
+  },
+  {
+   "t": "Checked and right: the $921 to go, the -$117 floor, $1,946 open sim profit, the Mar 22 date at $85 a week, the week's -$469, the tax dates, and the $60,000 tax row worked out again by hand ($16,381)",
+   "k": "test",
+   "p": "tools/web_public/renaissance/money.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Business linked to a second, older money plan and two retired pages under other names; they point at the current ones",
+   "k": "fix",
+   "p": "tools/web_public/business/index.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger's account cards: ATLAS read 'planned, not started' and Zlarior read -$100; they now read funded +$429 and +$1,238 from the PC's last report, and all five accounts show their practice profit",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger's payout calculator had no Rapid EOD plan although he owns two: $500 minimum, no cap, 90% to him, $1,100 buffer, from MFFU's confirmed rules",
+   "k": "new",
+   "p": "tools/ledger_rules.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger's payout calendar painted 'requested' and 'received' almost the same colour; now blue and green",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.css",
+   "lane": "q-money"
+  },
+  {
+   "t": "Hand-close cost said 'No hand closes yet, $0' although the PC simply never sent it anything; it now says it has no numbers",
+   "k": "fix",
+   "p": "tools/web_public/business/handclose.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Paper shadow promised its first trades 'after the next close' with no report behind it; the promise is gone",
+   "k": "fix",
+   "p": "tools/web_public/business/shadow.html",
+   "lane": "q-money"
+  },
+  {
+   "t": "Last 'gold line' and 'gold ring' words on the money charts renamed to what the eye sees",
+   "k": "fix",
+   "p": "tools/web_public/business/plan.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows sim profit: +$1,946, the same as Money Truth",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Your accounts now: ATLAS's distance to its payout was blank; it now says $921, the same as the road card above it",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Ledger said 'No funded account yet' and four empty tiles while the PC is off, though ATLAS is funded; the cards now show the PC's last report with its date",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "My Accounts said the Builder 25K pays at 'half the size' of the 50K ($1,300) and Rapid from $1,100; now $250 at $1,350 then $1,000 at $2,100, and $500 at $1,600",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json",
+   "lane": "q-money"
+  },
+  {
+   "t": "My Accounts showed the cost of three accounts as 'paid'; now $91.80, $43 and $63 from the receipts, and Rapid #2's empty payout line says on hold",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json",
+   "lane": "q-money"
+  },
+  {
+   "t": "Payouts and fees card led with the second payout and was cut to '$1,671 to ...'; it now leads with $921 to the first payout, the same as the road card, and account names are no longer cut",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js",
+   "lane": "q-money"
+  },
+  {
+   "t": "Test: every dollar above against its source file (26 checks, no network)",
+   "k": "test",
+   "p": "tests/test_w26_q_money.py",
+   "lane": "q-money"
+  },
+  {
+   "t": "The dealer-gamma card showed November 19 (-0.9 bn, 'moves get amplified'). It now reads the last close: +5.1 bn on Dec 24, dealers calm the moves.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The price-target card used levels from Dec 2. It now shows the next likely prices from last night's file with their chance.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "On a computer the speed slider and clock ran off the right edge and the tab bar covered the panels. Everything fits at 1440x900.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The bot line said LIT was reading the Asia range while trading is off. It now says trading is paused until Tue Jan 5, your decision.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The swing card said 'waits for calmer swings' on a calm day. It now gives the size: a 5-minute candle moves about 24.8 points, 25.5 is normal.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Chart letters were 8.5 to 11 px. All are 13 px or more, and price names no longer print over each other.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Weekend clock says when the market opens again; dates and level results are in plain words.",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The main sentence was cut mid-word and full of file shorthand. It now reads whole, with points and dollars spelled out.",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The gap line gave the wrong day for the 27,818 close. It now says which session that close was for.",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The headline said 'dealers lean lower' on 49% against 48%. A gap under 5 points now reads 'no side stands out'.",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Fed minutes had a code name (FOMC_MIN) and a half sentence after it. Both are plain words now.",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Level names were cut on the phone; they are shorter and say 'points'.",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The page opened on one lonely candle at 6:05 PM. It now opens just before the first thing a bot did, with the chart filled.",
+   "k": "fix",
+   "p": "nq/replay.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "200 story lines used shorthand (ATR, CISD, step numbers). They now say what happened, like 'the turn candle was too small'.",
+   "k": "fix",
+   "p": "nq/replay.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Notes said 'vs the twin's 1; gap MISSED'. They now say: real account no trade, the replayed rules took 1, the real account missed it.",
+   "k": "fix",
+   "p": "nq/replay.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Three stray buttons at the bottom (Desk, Brain, Replay) are gone; the top row already does that.",
+   "k": "fix",
+   "p": "nq/replay.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The footprint used half its height for prices from the morning. Its scale now fits the candles on screen and follows a swipe.",
+   "k": "fix",
+   "p": "nq/orderflow.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "A skipped trade said 'flow said no (busy)'. The real reason was that the bot was already in a trade; it says so now.",
+   "k": "fix",
+   "p": "nq/orderflow.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The coloured line under each level ran through its price; losses were hard to read in light mode. Both fixed.",
+   "k": "fix",
+   "p": "nq/orderflow.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Buttons on a computer were 34 px and the day label was cut. They are 44 px and the label is whole.",
+   "k": "fix",
+   "p": "nq/trainer.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "About 25 texts were 10 to 12.5 px; all are 13 px or more.",
+   "k": "fix",
+   "p": "nq/markets.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "File names and computer dates are gone from every card; each still says where the number comes from and its day.",
+   "k": "fix",
+   "p": "nq/markets.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "It called the fear gauge 'elevated' and the weather 'calm' on the same card. One word now, from the same file.",
+   "k": "fix",
+   "p": "renaissance/hubs/vol.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "'Expected move today' showed on a Saturday. It names the next trading day, and days already over are dropped.",
+   "k": "fix",
+   "p": "renaissance/hubs/vol.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "'Most likely to trade at 27,883 next' was 49% against 48%. It now says no side has the edge.",
+   "k": "fix",
+   "p": "renaissance/hubs/liquidity.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The card said 32 days in one line and 33 in the next. The live clock is the only count now.",
+   "k": "fix",
+   "p": "renaissance/hubs/earnings.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Computer dates left the hub headlines; the 'Right x of y' chip is a full-size tap; weak colours in light mode are readable on Rates, Twins and Earnings.",
+   "k": "fix",
+   "p": "renaissance/hubs/",
+   "lane": "q-charts"
+  },
+  {
+   "t": "On the phone the 'For NQ' sentence was cut behind the JARVIS button. It wraps now.",
+   "k": "fix",
+   "p": "renaissance/hubs/scout.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "A fast check that these pages read tonight's files and stay in plain words.",
+   "k": "test",
+   "p": "tests/test_w26_q_charts.py",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Old checks that asked for colours the app no longer uses were brought up to date.",
+   "k": "test",
+   "p": "tests/",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Market discoveries: 47 findings were headed by odds like '7.29e-19'. Each now says what was found, whether newer days agree, and how many days were counted.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/market-discoveries.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Source lines name the source in words ('the official release dates') instead of file paths, on the trading, JARVIS and Olympus hubs.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_names.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Trading behavior: 'the misses saved $342' did not match the rows under it. It now says which misses it leaves out.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/trading-behavior.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "NQ market hub: names the newest price on file (28,074.75, Dec 23) next to the last official close.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/nq-market.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Data health: '1 session(s) with holes' and 'NQ 5m vs NQ 1m resampled' are plain sentences.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/data-health.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "JARVIS command on a computer: three thin columns became two readable ones.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/ops.css",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Small samples in the trading hubs were too faint to read. Only the bar is dimmed now, not the words.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Chart page, volume column: the bars ran under the numbers on a computer.",
+   "k": "fix",
+   "p": "nq/terminal.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Brain hub counted the age of its findings one day too high.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_brain.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "JARVIS learning: 'avg R 1.128 / 0.868 / 0.142' is now a sentence with the three periods named.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/jarvis-learning.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The unknown: '0.02 won for each $1' now has its dollar sign on both numbers.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/unknown.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Risk: the purple fan of simulated quarters is blue, like the rest of Trading.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Knowledge graph notes no longer end in a code file name.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/knowledge-graph.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Robot tapped 196 buttons on the seven chart pages: none dead, no error, no broken link.",
+   "k": "result",
+   "p": "tools/button_robot.py",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Market terrain: gold numbers, pill and opening-range line are ice blue now.",
+   "k": "fix",
+   "p": "renaissance/hubs/terrain.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Market terrain: the expected move said 'today' on a Saturday. It names the day it was made for.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_terrain.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Scout: one open call was called 'the spiders lean down'. It now says it is one call and says little.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_grades.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Scout: '1568 Olympus knows' ran out of its button. It reads '1,568 findings' and fits.",
+   "k": "fix",
+   "p": "renaissance/hubs/scout.html",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The Markets check had a price older than today's file and failed by itself. It uses a newer one.",
+   "k": "test",
+   "p": "tests/test_nq_markets.py",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Olympus overview: file paths under each part are gone; it says in words where the number is from.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/olympus-overview.js",
+   "lane": "q-charts"
+  },
+  {
+   "t": "The Scout's 3D web check failed when a single coarse look missed the thin stars. It now looks up to five times; the web itself draws.",
+   "k": "test",
+   "p": "tests/test_data_hubs.py",
+   "lane": "q-charts"
+  },
+  {
+   "t": "Opened all 133 old pages as a person would (not as a robot): none shows an old screen any more; 129 dropped him on Home with no hint where the thing went",
+   "k": "found",
+   "p": "tools/web_public/olympus/gate-nav.js",
+   "lane": "q-old"
+  },
+  {
+   "t": "Every old app address and every leftover link to one now opens the current page that does that job (P&L calendar, replay, Kalshi, Ledger, planner...); only the 6 old front doors still go to Home",
+   "k": "fix",
+   "p": "tools/web_public/olympus/gate-nav.js",
+   "lane": "q-old"
+  },
+  {
+   "t": "Deep Field and Kalshi Lab are current pages, but the link fixer counted them as retired and sent links to them to Home",
+   "k": "fix",
+   "p": "tools/web_public/olympus/gate-nav.js",
+   "lane": "q-old"
+  },
+  {
+   "t": "A tool that lists every old folder with who still uses it: pages, builders, bot code, tests, app lists. It deletes nothing",
+   "k": "new",
+   "p": "tools/old_folders.py",
+   "lane": "q-old"
+  },
+  {
+   "t": "The list: 24 folders (2.4 MB) can be deleted: aether, apollo, atlascity, chronos, delphi, demeter, dionysus, epilogue, forum, gallery, harmonia, hera, kratos, kronos, labyrinth, mintcity, moirai, nemesis, nike, observatory, pnyx, stoa, tyche, warroom",
+   "k": "result",
+   "p": "research/wave1226/q-old-deletable.json",
+   "lane": "q-old"
+  },
+  {
+   "t": "52 folders must keep some files: their page is retired but a current page or a builder still loads data from them (named per folder)",
+   "k": "result",
+   "p": "research/wave1226/q-old-deletable.json",
+   "lane": "q-old"
+  },
+  {
+   "t": "31 links in 8 current files (journal, business, kalshi, nq, jarvis, widget; text search) still carry an old app's name; they work now but the words are old",
+   "k": "found",
+   "p": "tools/web_public/kalshi/index.html",
+   "lane": "q-old"
+  },
+  {
+   "t": "datacity/arena/main.js asks for five files that do not exist; nothing loads it (dead file)",
+   "k": "found",
+   "p": "tools/web_public/datacity/arena/main.js",
+   "lane": "q-old"
+  },
+  {
+   "t": "docs/OLYMPUS_MAP.md still describes the old Home with eight groups; the true map is renaissance/rooms.js",
+   "k": "found",
+   "p": "docs/OLYMPUS_MAP.md",
+   "lane": "q-old"
+  },
+  {
+   "t": "Phone sweep of 75 old folders, dark and light: no script errors, no sideways scroll",
+   "k": "test",
+   "p": "tests/test_w26_q_old.mjs",
+   "lane": "q-old"
+  },
+  {
+   "t": "Trial: on a copy of the site with those folders deleted, all 60 pages of the one map opened as a person: (before the other lanes were merged in) no page asked for a file that was gone, no new script error, and no link to an old app was left on screen",
+   "k": "test",
+   "p": "research/wave1226/q-old-deletable.json",
+   "lane": "q-old"
+  },
+  {
+   "t": "Test: runs the real forwarding script at every old address and checks the target exists, never chains, and that no current page is treated as old",
+   "k": "test",
+   "p": "tests/test_w26_q_old.mjs",
+   "lane": "q-old"
+  },
+  {
+   "t": "'The plan is 2 to 4 trades a week' removed; now just 'Quiet days are normal'",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "JARVIS said 'the plan is 2 to 4 trades a week' when an account had no trades; removed",
+   "k": "fix",
+   "p": "jarvis/biz.js",
+   "lane": "q-words"
+  },
+  {
+   "t": "Morning lines said 'the bots trade through these' under the Fed news while trading is paused; now 'Big news, prices can jump'",
+   "k": "fix",
+   "p": "renaissance/ren-live.js",
+   "lane": "q-words"
+  },
+  {
+   "t": "Planner news blocks said 'bots trade through it' while the bots are off; now 'big news, prices can jump'",
+   "k": "fix",
+   "p": "renaissance/planner.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "JARVIS news answers: 'The bots trade through it' now says 'When the bots are on'",
+   "k": "fix",
+   "p": "jarvis/answers.js",
+   "lane": "q-words"
+  },
+  {
+   "t": "FOMC reads Fed wherever the trading model feeds a page (home, activity, night report)",
+   "k": "fix",
+   "p": "renaissance/ren-live.js",
+   "lane": "q-words"
+  },
+  {
+   "t": "Event clock: 'FOMC minutes' and 'Non-Farm Payrolls' are now 'Fed minutes' and 'Jobs report'",
+   "k": "fix",
+   "p": "renaissance/hubs/calendar.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "JARVIS big screen: next big news in plain words (Fed, not FOMC)",
+   "k": "fix",
+   "p": "renaissance/more.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "NQ news strip: 'Next big one' had a time with no zone; now ET, and Fed",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Market Brain news: 'no move band for it' and 'the hub has not run yet' are plain sentences now",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Activity feed called the trading area 'NQ Galaxy' (retired name); now Trading",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "The order-flow button and its label said POSEIDON with a trident; now Order flow",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Strategy health: 'backtest mfe, backtest frequency ... 2026-08-11..2026-12-03' and a cut-off '(fixed $250 ri' now read as words with dates",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Market page: '(pinball, out-of-sample)' is now 'on days it had not seen'",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Order-flow page pointed to a file in the code as its source; removed",
+   "k": "fix",
+   "p": "nq/orderflow.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Payouts page: file path removed from the rules line",
+   "k": "fix",
+   "p": "nq/payouts.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "MFFU center: two source lines named code files; now 'MFFU's help center'",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "MFFU center: 'Tier-1 news' is now 'big US news'",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Bots page: 'NinjaTrader rows not in the PC post' is now 'Not known: the PC has not sent it'",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Kalshi: cloud paper bets were labelled 'Real-money legs: 27 bets, 18 won, +$12.39'; no real money was used, now 'K8 on paper'",
+   "k": "fix",
+   "p": "kalshi/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Kalshi: the countdown said 'Next live bet' while K8 is on paper; now 'Next paper bet'",
+   "k": "fix",
+   "p": "kalshi/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Week review: 'Setups said no' and 'Twin trades missed' are now 'Setups skipped' and 'Backtest trades missed'",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Replay page foot: 'backtest twins' explained as the bots' rules replayed on your PC's bars",
+   "k": "fix",
+   "p": "nq/replay.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Money plan: the line naming a script is gone",
+   "k": "fix",
+   "p": "business/plan.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Spider Picks: 'weighted hit rate x how much record backs them' in plain words",
+   "k": "fix",
+   "p": "renaissance/portfolio.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Ledger: 'No coins: the vault is empty while your net is at or below zero' is one plain line",
+   "k": "fix",
+   "p": "ledger/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Call copilot: a code file name in the legal note replaced",
+   "k": "fix",
+   "p": "agency/call.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Data room ring: 'next Tier-1 FOMC' is now 'next big news' and Fed",
+   "k": "fix",
+   "p": "renaissance/dataroom.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "News reactions: \"no reaction history in the repo\" became \"not enough past releases to say\", with a plain reason (builder and published file)",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "News reactions: \"60-min run p50 / p80\" became \"in the first hour half ran less than … and 4 in 5 less than …\"",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "News reactions: \"$-3/trade\" and \"$+43/trade\" now read -$3 and +$43",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "The strategy test calls the strategy \"Sweep + delta flip\", not the code name TRIDENT",
+   "k": "fix",
+   "p": "nq/orderflow.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "\"POSEIDON Sim lane\" and its code name for missing numbers became \"Practice on a Sim account\" / \"The PC has not sent the Sim practice numbers yet\"",
+   "k": "fix",
+   "p": "nq/orderflow-live.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Missing order flow numbers no longer quote a status block name; the room link says Order flow room",
+   "k": "fix",
+   "p": "nq/ready.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Strategy tiles (here and on the strategy room) say \"Order flow, paper bot\"; the page they open has that name",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "The account source lines no longer mention the retired ZEUS card",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Order flow, size and level notes say what the PC did not send instead of \"this post\" and \"ofp block\"",
+   "k": "fix",
+   "p": "nq/brains.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Backtest twin, clock and payout notes in plain words; \"No Tier-1 US news\" now says which news (CPI, jobs report, Fed)",
+   "k": "fix",
+   "p": "nq/week.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Missed trades: \"backtest twin\" became \"a replay of the same rules on the same prices\"",
+   "k": "fix",
+   "p": "renaissance/bots.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "\"NinjaTrader rows not in the post\" and a repo file path in the rule history replaced with plain words",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "\"Open the Board or ZEUS from your PC link\" named two retired pages; it now says open this page",
+   "k": "fix",
+   "p": "business/plan.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Three \"in the repo\" source notes on missing market data cleaned up",
+   "k": "fix",
+   "p": "nq/markets.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Four labels were 12px on the phone (tiles, gate, alerts heading); now 13px",
+   "k": "fix",
+   "p": "nq/ready.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "The footnote (\"forward gate\", \"never loosened\", \"typed phrase\") is now two plain sentences",
+   "k": "fix",
+   "p": "nq/ready.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "The order flow bot is called Order flow on the chart, menus, story, strategies, brains and ready board, not POSEIDON",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Decision cards: study file paths in brackets (research/…, docs/…) are left out of the reasons and closing notes",
+   "k": "fix",
+   "p": "business/plan.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Day plan: 'model Brier +19% better', 'log loss' and 'pinball' became 'closer than the usual number' and 'error 14% smaller; right 68% vs 45%' (builder and published file, 24 lines)",
+   "k": "fix",
+   "p": "nq/market.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "The scoreboard's waiting text named a build script; now one plain sentence. The Money plan's start date reads Nov 5, not 2026-11-05",
+   "k": "fix",
+   "p": "ledger/index.html",
+   "lane": "q-words"
+  },
+  {
+   "t": "Data: longest freeze 618/596 -> 209/201 ms, usable 3320/2922 -> 2552/2444 ms, first paint 460 -> 416 ms in round 1 (2 rounds, final code)",
+   "k": "test",
+   "p": "renaissance/data.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "JARVIS: longest freeze 824 -> 190 ms, usable 2345 -> 2344 ms, first paint 340 -> 320 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/more.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Supercomputer: longest freeze 851 -> 203 ms, usable 613 -> 511 ms, first paint 276 -> 252 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/super.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Home: longest freeze 78 -> 81 ms, usable 552 -> 530 ms, first paint 320 -> 288 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/home.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Trading: longest freeze 117 -> 115 ms, usable 610 -> 678 ms, first paint 332 -> 368 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/trading.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Money: longest freeze 125 -> 114 ms, usable 819 -> 754 ms, first paint 404 -> 360 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/money.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Planner: longest freeze 203 -> 187 ms, usable 991 -> 932 ms, first paint 360 -> 360 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/planner.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Kalshi: longest freeze 138 -> 128 ms, usable 587 -> 567 ms, first paint 464 -> 412 ms (1 round, first commit)",
+   "k": "test",
+   "p": "kalshi/",
+   "lane": "q-speed"
+  },
+  {
+   "t": "NQ desk is not faster: longest freeze 235/238/211 -> 260/261/304 ms and usable 2332/1878/2006 -> 2962/1937/2065 ms in 3 rounds (the first on the first commit)",
+   "k": "test",
+   "p": "nq/",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Knowledge graph: longest freeze 404 -> 418 ms, usable 1125 -> 1272 ms, first paint 244 -> 248 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/graph.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Taxes: longest freeze 82 -> 147 ms, usable 602 -> 735 ms, first paint 468 -> 492 ms (1 round, first commit)",
+   "k": "test",
+   "p": "business/taxes.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Activity: longest freeze 79 -> 54 ms, usable 446 -> 424 ms, first paint 312 -> 284 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/activity.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "The JARVIS book was read in one long block; it is now read in short slices, and the date tools are built once instead of hundreds of times",
+   "k": "fix",
+   "p": "jarvis/meaning.js, jarvis/now.js, renaissance/plancore.js",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Two scripts (ren-live.js, plancore.js) were loaded twice under two addresses; every page now loads one copy",
+   "k": "fix",
+   "p": "renaissance/ren-live.js, renaissance/plancore.js",
+   "lane": "q-speed"
+  },
+  {
+   "t": "The hero films start after the page has loaded (2.5 s at the latest); the films were seen playing on Home and Trading",
+   "k": "fix",
+   "p": "renaissance/hs.js",
+   "lane": "q-speed"
+  },
+  {
+   "t": "The order flow body file is 2.63 -> 1.94 MB; every point of the model was compared and is identical",
+   "k": "fix",
+   "p": "renaissance/hubs/giant.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Activity: the list no longer moves down when the top sentence arrives (layout shift 0.37 -> 0.07, one run each)",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-speed"
+  },
+  {
+   "t": "Data Room still picture 171 -> 110 KB, same size on screen",
+   "k": "fix",
+   "p": "renaissance/dataroom/poster.webp",
+   "lane": "q-speed"
+  },
+  {
+   "t": "The tab bar labels (Home, Trading, Planner, Agency, JARVIS, Data) grew from 11 to 13 px on every page",
+   "k": "fix",
+   "p": "renaissance/chrome.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Light mode: the page's words showed through the tab bar on the trading, Kalshi and journal pages. The bar is solid now",
+   "k": "fix",
+   "p": "renaissance/chrome.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "JARVIS in light mode: the tab names were pale grey on white (1.5:1, unreadable). The bar is dark there now, like the page",
+   "k": "fix",
+   "p": "renaissance/jarvis-home.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Light mode: blue links and labels on grey cards were too pale (3.6 to 4.3:1). Darker blue now, 4.5:1 or more",
+   "k": "fix",
+   "p": "nq, kalshi, journal, business pages",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Light mode: losses and warnings in red were 2.4 to 3.2:1 on grey cards. Darker red now",
+   "k": "fix",
+   "p": "nq/accounts.html, nq/, journal/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Deep Field: all small grey text was 3.6:1 in dark mode, now above 4.5:1; the green and red tags in light mode too",
+   "k": "fix",
+   "p": "deepfield/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Deep Field: text of 11 to 12.5 px is 13 px",
+   "k": "fix",
+   "p": "deepfield/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Deep Field on a phone: seven buttons were too small to tap well (as little as 21 px wide). All 44 px now, and the full-screen button moved to the title row",
+   "k": "fix",
+   "p": "deepfield/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Deep Field: every room has a title a screen reader can say, and the row list and chart divider are described properly",
+   "k": "fix",
+   "p": "deepfield/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "NQ desk: about 180 pieces of text were under 13 px (stops, targets, account names, pills). All 13 px now",
+   "k": "fix",
+   "p": "nq/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "NQ desk: with VoiceOver or a keyboard you could land inside the closed account sheet. It is skipped until it opens",
+   "k": "fix",
+   "p": "nq/index.html, nq/cinema.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "NQ desk: past days in the December calendar and the dimmed goal tiles were too faint to read",
+   "k": "fix",
+   "p": "nq/december.css, nq/nqgoals.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "NQ desk: two sections were both announced as Today; the live view has its own name",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Quant terminal on a computer: headings, DOM notes, levels and session numbers were 10 to 12 px, now 13 px",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Quant terminal: event names were cut to 35 px (FOMC minu...). They wrap now",
+   "k": "fix",
+   "p": "nq/terminal.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Quant terminal: the five panel buttons now say which one is on, and the page has a title and main area",
+   "k": "fix",
+   "p": "nq/terminal.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Replay trainer: page title and main area added; the Long button reads better in light mode",
+   "k": "fix",
+   "p": "nq/trainer.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Order flow: skipped trades and rejected rules were faded to 3.3:1, now full strength",
+   "k": "fix",
+   "p": "nq/orderflow.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Order flow: the footprint can be scrolled with the keyboard, and the evidence list is read in order",
+   "k": "fix",
+   "p": "nq/ofstrip.js, nq/orderflow.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "PC health: the coloured dots are read out as pictures with their state",
+   "k": "fix",
+   "p": "nq/pchealth.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Bot brains: headings follow in order",
+   "k": "fix",
+   "p": "nq/brainview.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Market Brain: a level name was cut on the phone (RTH close, gap-fill level). It wraps now",
+   "k": "fix",
+   "p": "nq/market.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Market Brain: faded levels and grey notes read at 4.5:1",
+   "k": "fix",
+   "p": "nq/market.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Knowledge graph: 45 pieces of grey text were 4.4:1 and 15 were under 13 px. Fixed both",
+   "k": "fix",
+   "p": "renaissance/graph.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Knowledge graph: Labels and Motion were announced as tabs. Only the five views are now",
+   "k": "fix",
+   "p": "renaissance/graph.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Old Home and Money: the bars in the 6-month chart can be reached by VoiceOver one by one",
+   "k": "fix",
+   "p": "renaissance/ob2ui.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Activity: department names, day headings and sources went from 11-12 px to 13 px",
+   "k": "fix",
+   "p": "renaissance/activity.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Planner: panel headings follow in order for a screen reader; the task picker is 16 px, so the iPhone does not zoom in",
+   "k": "fix",
+   "p": "renaissance/planner.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Data page: the button that folds the market hubs said nothing about open or closed. It does now",
+   "k": "fix",
+   "p": "renaissance/intel/landing.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Data page: a darker shade under the title of the Data room picture",
+   "k": "fix",
+   "p": "renaissance/data.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Data room: the scene area scrolls with the keyboard",
+   "k": "fix",
+   "p": "renaissance/dataroom.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Data hubs: green and blue figures in Twin days and Rates were 4.2 to 4.4:1 in light mode, darker now",
+   "k": "fix",
+   "p": "renaissance/hubs/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Earnings radar: the small numbers on the busy-week bars were 2 to 3.7:1. The bars are calmer and the numbers dark in light mode",
+   "k": "fix",
+   "p": "renaissance/hubs/earnings.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "MFFU center: the last-report time is 13 px and account names are proper headings",
+   "k": "fix",
+   "p": "renaissance/mffu.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Trading: each bot's section is announced by its account name, not only by its state",
+   "k": "fix",
+   "p": "renaissance/trading.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Money plan: a card with old numbers was faded to 55 % and hard to read. It is grey with its date, at full strength",
+   "k": "fix",
+   "p": "olympus/asof.js",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Taxes: four fields were 15 px, which makes the iPhone zoom in on tap. 16 px now",
+   "k": "fix",
+   "p": "business/taxes.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Strategy tests: profits carry a plus sign, not only green, and the wide tables scroll with the keyboard",
+   "k": "fix",
+   "p": "research/foundry/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Website expert: the green 3D sells tags were 4.0:1, darker now",
+   "k": "fix",
+   "p": "agency/expert/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Call script: the lead lines and goal labels went from 12 to 13 px",
+   "k": "fix",
+   "p": "agency/call.html",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Kalshi: the paper-test note and the done rows are not faded any more",
+   "k": "fix",
+   "p": "kalshi/kalshi.css",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "Kalshi Lab: the Risk tab was 38 px wide, now 44",
+   "k": "fix",
+   "p": "kalshilab/",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "New check: one command opens all 69 pages in dark and light on phone and computer, and measures text, taps, names, focus and contrast (from the real pixels too)",
+   "k": "new",
+   "p": "tools/a11y/rooms_sweep.cjs",
+   "lane": "q-a11y"
+  },
+  {
+   "t": "The button robot: one command follows every link and presses every button on the site, and names what is dead",
+   "k": "new",
+   "p": "tools/button_robot.py",
+   "lane": "q-links"
+  },
+  {
+   "t": "Every wrong or old address now shows an Olympus page with a way Home, a search box and the closest pages; before it was GitHub's own white error page",
+   "k": "new",
+   "p": "404.html",
+   "lane": "q-links"
+  },
+  {
+   "t": "Old bookmarks one folder too deep (/jarvis/nq/live.html) and old names (/mind/, /research/, /writeups/...) go straight to the right page",
+   "k": "new",
+   "p": "404.html",
+   "lane": "q-links"
+  },
+  {
+   "t": "Research answers on the Data page linked to a folder with no page (404 on the live site); each now opens the Research galaxy with its own star lit and its card one tap away",
+   "k": "fix",
+   "p": "renaissance/intel/judge.js, briefs.js, ask.js, renaissance/hubs/s_brain.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "JARVIS on the two research pages asked for 13 files at addresses that do not exist (accounts, money, trades, rules, news); he now finds them from any page",
+   "k": "fix",
+   "p": "jarvis/data.js, jdata.js, brain.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "JARVIS asked for the unpublished Kalshi file on every page he opened on: now once per app open",
+   "k": "fix",
+   "p": "jarvis/data.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "Kalshi Lab > Evidence asked for a file that was never published before it found the real one",
+   "k": "fix",
+   "p": "kalshilab/js/app.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "'Read the write-up' in Data City's brain opened a missing file; it opens the note's star in the Research galaxy now",
+   "k": "fix",
+   "p": "cities/brain.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "Two status cards (ATLAS, Observatory) were empty files that failed to read; they are valid again",
+   "k": "fix",
+   "p": "atlas/jarvis.json, observatory/jarvis.json",
+   "lane": "q-links"
+  },
+  {
+   "t": "Two demo sites loaded their 3D engine from above the site folder (works on the phone by luck, breaks on the PC link)",
+   "k": "fix",
+   "p": "agency/demos/stage.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "The version tool rewrote a sample line in the merge helper's own test on every JARVIS change; it leaves it alone now",
+   "k": "fix",
+   "p": "tools/bump_versions.py",
+   "lane": "q-links"
+  },
+  {
+   "t": "Proven: data and code files without a version tag come from the phone's saved copy first, so numbers are one open old, and after an update the new page runs old code. Fix ready and tested, waits for the lead (sw.js)",
+   "k": "found",
+   "p": "sw.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "Deep Field, Kalshi Lab and Aether are not on the phone worker's app-folder list; both labs also ask GitHub for the newest scan, so with signal they still catch up",
+   "k": "found",
+   "p": "sw.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "The Data room saves a fresh 245 KB copy of the knowledge graph on the phone every 5 minutes it is used and never deletes one (5 asks = 5 copies); same fix",
+   "k": "found",
+   "p": "sw.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "Personal: opening JARVIS from the page threw an error on every press; fixed",
+   "k": "fix",
+   "p": "renaissance/personal.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "JARVIS (More, full screen) and Home loaded the planner's code under a second address, so it was missing without signal; one address now, both pages complete offline",
+   "k": "fix",
+   "p": "jarvis/chain.js, renaissance/home-a.js, intros/planner-b.html",
+   "lane": "q-links"
+  },
+  {
+   "t": "Kalshi without signal: its worker saves the shared design files but never hands them out, so 20 files were missing. Fix ready and tested (6 left), waits for the lead",
+   "k": "found",
+   "p": "kalshi/sw.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "60 pages of the site's map opened once, then again with no signal: 57 complete, More and JARVIS full screen fixed since, Kalshi waits for the lead",
+   "k": "test",
+   "p": "tools/button_robot.py --offline",
+   "lane": "q-links"
+  },
+  {
+   "t": "Taxes: the Maryland fee link was dead (the state moved it); it opens the state's page with the current list. The other links to outside sites open",
+   "k": "fix",
+   "p": "business/taxes.html, tools/button_robot.py --outside",
+   "lane": "q-links"
+  },
+  {
+   "t": "Deep Field's Ask button did nothing with an empty box; a tap now puts the cursor in it",
+   "k": "fix",
+   "p": "deepfield/app.js, pages/analyst.js",
+   "lane": "q-links"
+  },
+  {
+   "t": "Every button on the 60 pages of the map pressed: phone light 1,297 presses, desktop dark 1,250, plus 1,891 on the phone in dark over 144 pages; nothing dead left on the pages checked again after the fixes (at most 70 buttons a page; every other address and every send blocked, so no press reached anything real)",
+   "k": "test",
+   "p": "tools/button_robot.py --press",
+   "lane": "q-links"
+  },
+  {
+   "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",
+   "k": "test",
+   "p": "whole site",
+   "lane": "q-links"
+  },
+  {
+   "t": "JARVIS's search never offered Deep Field, Kalshi Lab or the research pages; now it does.",
+   "k": "fix",
+   "p": "jarvis/answers.js",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The week page said 'the backtest took no trade' and gave an A for a week it could not check (the files are kept 35 days). It now says 'not checked' and gives no grade.",
+   "k": "fix",
+   "p": "tools/week_review.py, nq/week.js",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The downloadable Obsidian starter vault was 27 notes behind. Rebuilt, and every ship now rebuilds it when its sources change.",
+   "k": "fix",
+   "p": "mind/starter/, tools/ship.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The published starter vault had notes cut to nothing, because the site build removes any paragraph naming the hidden paper bot. The vault now says 'the paper scalper' and keeps its notes.",
+   "k": "fix",
+   "p": "tools/obsidian_pack.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "A fresh starter vault would have shown the last 4 digits of an account; the short form is now removed too, with a test.",
+   "k": "fix",
+   "p": "tools/obsidian_pack.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "Note names no longer end in a stray comma or a half bracket ('Edge health,', 'Plan (M1,)').",
+   "k": "fix",
+   "p": "tools/obsidian_pack.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The Four Pillars app had no opening animation of its own; added.",
+   "k": "fix",
+   "p": "jarvis/transitions.js",
+   "lane": "q-tests"
+  },
+  {
+   "t": "nq_week was tied to November files that had aged out; its 15 days are now frozen with the test.",
+   "k": "test",
+   "p": "tests/test_nq_week.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "fit_edge read a gradient as 'no colour' and called a correct bottom edge wrong; it reads the gradient now.",
+   "k": "test",
+   "p": "tests/test_fit_edge.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "learn_night refused a Decide card marked 'live', which the Decide page allows; both now accept the same states.",
+   "k": "test",
+   "p": "tests/test_learn_night.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "no_old_nav now treats the full-screen before-and-after view as its own frame and checks it has its own way back.",
+   "k": "test",
+   "p": "tests/test_no_old_nav.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "phone_e2e died before its first check: it cloned a retired site that needs a login. It now tests the real site build of this code, offline, built in about 11 seconds.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "obsidian_pack was in no test area, so no landing ever ran it; it is now in one.",
+   "k": "test",
+   "p": "tests/run_area.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The phone test (phone_e2e) treated today's site as broken in 30 places because its stub site lost the money file, and it still expected the old five menu areas, the old Planner and old answers. All read from the live code now.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "jarvis_hub expected a tile named 'Data City'; the app is called Combo City since 12-20. The test now reads the name from the app list.",
+   "k": "test",
+   "p": "tests/test_jarvis_hub.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "When an animation keeps running behind an app, the phone test now names the file and line that asks for the frames.",
+   "k": "test",
+   "p": "tests/test_phone_e2e.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "a1_timing judged the newest, half-finished day of the data file as a short session; it no longer does.",
+   "k": "test",
+   "p": "tests/test_a1_timing.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The Planner inside JARVIS shows GitHub's white error page if the site is briefly missing, though a good copy is saved on the phone. The fix is two lines in the site's worker (lead only, under wire).",
+   "k": "found",
+   "p": "sw.js",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lit_live 660 s (was 1,449), lite 78 s (was 212), dst 205 s (was 334), acctb_not_placed 124 s, lit_watch 74 s, multi_account 257 s (was 471), fleet 267 s (was 447), account_c 160 to 225 s (was 292), prefix_invariance 98 s, on a machine that was busy with other work.",
+   "k": "speed",
+   "p": "tests/par.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "267 test files belonged to no area. `python tests/run_area.py rest` now runs every one of them, and a new test file is in it the day it is written.",
+   "k": "new",
+   "p": "tests/run_area.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The Kalshi City skyline test described a smaller, older city; it now checks the city as it is built.",
+   "k": "test",
+   "p": "tests/test_kalshicity_skyline.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "import_tv compared NinjaTrader's own December switch with TradingView's rule; only TradingView's switches are held to that rule now.",
+   "k": "test",
+   "p": "tests/test_import_tv.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "holo_api wrote its 'new' bar in October, which is no longer the newest; it now goes on where the data file ends.",
+   "k": "test",
+   "p": "tests/test_holo_api.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "dst_nov1 did not know two newer day helpers that move a weekend to Monday on purpose.",
+   "k": "test",
+   "p": "tests/test_dst_nov1.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "ATLAS's replay test (test_second) was red in 13 of 37 checks: the December contract roll lifted the price files by 276.75 points and its reference trades were never moved. It now puts both on the same basis: 37 of 37, every trade identical.",
+   "k": "test",
+   "p": "tests/test_second.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "prefix_invariance (no look-ahead in LIT and ATLAS) had the same roll fault: 5 of 11 before, 11 of 11 now.",
+   "k": "test",
+   "p": "tests/test_second.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "recap had the same roll fault: 19 wrong lines before, 104 of 104 now.",
+   "k": "test",
+   "p": "tests/test_recap.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The PC dashboard's scaling page still showed the old Lucid / FundedNext account text; it now has the phone's text: MFFU only, your 11-20 rule.",
+   "k": "fix",
+   "p": "web_next/js/next/scalecore.js",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The PC's copy of the trade pictures code had drifted from the phone's; the two are the same again.",
+   "k": "fix",
+   "p": "web_next/js/next/tradepics.js",
+   "lane": "q-tests"
+  },
+  {
+   "t": "poll_speed and atlas_v2_shadow looked for two lines of the bot by their old wording; both now check today's wording and the same order of work.",
+   "k": "test",
+   "p": "tests/test_poll_speed.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "poll_timing counted the feed's own small files as order files; they are counted apart now, each with its own limit.",
+   "k": "test",
+   "p": "tests/test_poll_timing.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The bot reads the same tick-size file 6 times a poll. Harmless, but one read is enough (bot code, not touched).",
+   "k": "found",
+   "p": "engine/ninjatrader.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The frozen LIT numbers (test_golden) no longer match: the eval sizing changed (room 0.8 to 0.4, session 10 to 80) and the price file is newer. Not re-frozen here: that is a strategy record, so it needs a decision.",
+   "k": "found",
+   "p": "tests/golden/lit_live.json",
+   "lane": "q-tests"
+  },
+  {
+   "t": "The paper scalper's replay had the roll fault too, and compared trades newer than its record: 7 checks red before, 58 of 58 now, every stored trade identical.",
+   "k": "test",
+   "p": "tests/",
+   "lane": "q-tests"
+  },
+  {
+   "t": "account_c compared 428 trades with a list the bot itself trims to its last 400, so it could never pass once the year was long enough. Every day's rows are collected now: 428 of 428 identical.",
+   "k": "test",
+   "p": "tests/test_account_c.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "stophunt failed on new trades dated after its stored run. All stored trades are identical; the newer ones are counted, not compared.",
+   "k": "test",
+   "p": "tests/test_stophunt.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "On an early-close day (Labor Day, 7 Sep) the bot's safety exit is booked without a dollar amount, where the backtest has +$172.80. Seen in lit_more_entries on a variant that is not live. Bot code, not touched.",
+   "k": "found",
+   "p": "engine/live.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "Still red, listed not hidden: atlas_v2_shadow, backlog, lit_wk_loss (cause not traced yet), lit_more_entries (the line above); agora_audit and new_app_icons check a look you retired.",
+   "k": "found",
+   "p": "tests/",
+   "lane": "q-tests"
+  },
+  {
+   "t": "A new test checks the causes behind the red suites in under a second.",
+   "k": "new",
+   "p": "tests/test_w26_q_tests.py",
+   "lane": "q-tests"
+  },
+  {
+   "t": "New docs index: every document in one line with a mark (live, reference, tool-made, old), a 5-minute start, and an 'I need to...' table",
+   "k": "new",
+   "p": "docs/INDEX.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "README rewritten: it still described the first strategy from October (old results, old Tradovate go-live steps). The old text is kept, marked old",
+   "k": "fix",
+   "p": "README.md, docs/OLD_README_2026-10.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The long reference's jump numbers were all wrong (up to 198 lines off): right again, and one command keeps them right",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The reference told helpers to ship through the retired repo and the cloud build: it now says pc + the publish tool",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The reference still said '2-4 trades a week' as a rule; the owner dropped that on 12-21",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md, docs/NEW_STRATEGY.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Two skills (publish, run everything) changed into /home/user/olympus, a folder that does not exist (it is Olympus): they now find the checkout themselves",
+   "k": "fix",
+   "p": ".claude/skills/publish-site, .claude/skills/run-everything",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Eight skills name helper files that were never copied into this repo: each now says so and names the full plugin skill to use",
+   "k": "fix",
+   "p": ".claude/skills/ (lead-finder, outreach-composer, proposal-builder, invoice-chase, seo-ai-visibility, seo-audit, accessibility-review, design-critique)",
+   "lane": "q-docs"
+  },
+  {
+   "t": "15 old plans with steps (go live tonight, launch day, Kalshi Monday, the December roll...) now open with a clear OLD line that points to the pause rule and STATE.md",
+   "k": "fix",
+   "p": "docs/GO_LIVE_TONIGHT.md and 14 more",
+   "lane": "q-docs"
+  },
+  {
+   "t": "7 pages with old balances (owner manual, daily checklist, funded playbook...) now open with 'check the date' and say what is old",
+   "k": "fix",
+   "p": "docs/OWNER_MANUAL.md and 6 more",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The .bat list was missing BIG_CLEAN and its two counts were wrong (12 and 42; really 13 and 59)",
+   "k": "fix",
+   "p": "docs/BAT_FILES.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The remote-control page did not list three commands the PC accepts (add_account, switch, remove): added, with what each needs from the owner",
+   "k": "fix",
+   "p": "docs/REMOTE_CONTROL.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Two pages asked the owner for a NinjaTrader setting his copy does not have (Connect on startup): they now say to click the connection by hand",
+   "k": "fix",
+   "p": "docs/HANDS_FREE.md, docs/ARGUS.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The update page called the main repo 'a backup'; corrected",
+   "k": "fix",
+   "p": "docs/AUTO_UPDATE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The app map was out of date with the code, so its test was red: rebuilt, 7 of 7 green",
+   "k": "fix",
+   "p": "docs/OLYMPUS_MAP.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Three pages named PC files by a folder they left in November: right paths now",
+   "k": "fix",
+   "p": "docs/NO_CMD_MAP.md, docs/CHART_LIVE_REDTEAM.md, docs/HERMES.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "New test: every page is in the index, every command, flag and .bat in a live page or skill exists, menu numbers match the real menu (13 checks, under 1 second)",
+   "k": "test",
+   "p": "tests/test_w26_q_docs.py",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Three .bat files sent him to the one-time setup when Python is missing, but that setup needs Python too: they now say to install Python and try again",
+   "k": "fix",
+   "p": "UPDATE_FROM_ZIP.bat, tools/bat/UNDO_UPDATE.bat, tools/bat/CONNECT_DAY.bat",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Contract roll steps still told him to switch on Dec 9: now the next one, Thu Mar 11 2027 (checked with the bot's own roll code)",
+   "k": "fix",
+   "p": "docs/TROUBLESHOOTING.md, docs/AUTOPILOT.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Two pages told him to click a desktop icon that no longer exists (LE UPDATE): now UPDATE.bat",
+   "k": "fix",
+   "p": "docs/TROUBLESHOOTING.md, docs/DAILY_CHECKLIST.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Five design guides still showed gold, laurels and violet as the look: each now opens with today's look rules",
+   "k": "fix",
+   "p": "docs/DESIGN_SYSTEM.md, OLYMPUS_DESIGN.md, OLYMPUS_FX.md, OLYMPUS_RENDER.md, PERSONA_API.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The privacy page said the site is private; it is public now: a line at the top says how to read it",
+   "k": "fix",
+   "p": "docs/PRIVACY.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The PC doctor page gave a November cause as 'most likely today': marked as history",
+   "k": "fix",
+   "p": "docs/PC_DOCTOR.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The alerts guide linked the retired account's secrets page: right repo now",
+   "k": "fix",
+   "p": "docs/NOTIFICATIONS.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The morning-chat start skipped his Obsidian notes: step added, as in CLAUDE.md",
+   "k": "fix",
+   "p": "docs/MORNING_CHAT.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The landing skill asked for a test score that can no longer happen (33 of 33; it is 23 of 23)",
+   "k": "fix",
+   "p": ".claude/skills/land-helper",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The autopilot page called the NinjaTrader login automatic; it is a click by hand today",
+   "k": "fix",
+   "p": "docs/AUTOPILOT.md, docs/PC_SETUP.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The holiday table for Nov to Jan was checked line by line against the bot's calendar: right",
+   "k": "test",
+   "p": "docs/DAILY_CHECKLIST.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The page about the 'PC went silent' phone push said it runs every 30 minutes. It does not run at all: its file was never put where GitHub needs it. Four pages now say so",
+   "k": "found",
+   "p": "docs/PC_WATCH.md, NOTIFICATIONS.md, ALERTS.md, INDEX.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Owner manual: 5 accounts with the right goals, first payout $250 at $26,350 (his choice of Nov 23), Builder 25K daily limit $600 (it said $1,000)",
+   "k": "fix",
+   "p": "docs/OWNER_MANUAL.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The Rapid setup page said 2 slots and $250 a trade for ATLAS: it is 3 slots and $187.50 in the eval",
+   "k": "fix",
+   "p": "docs/RAPID_EOD_SETUP.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The phone-link page said nothing on the phone can send a command; five pages made later can, each behind its own check: listed",
+   "k": "fix",
+   "p": "docs/LIVE_DASHBOARD.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The alerts page said the Telegram bot ignores messages; it takes commands since November",
+   "k": "fix",
+   "p": "docs/ALERTS.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The reference still called ATLAS paper only: a line now gives its real accounts and the Dec 23 sizes",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Five pages described GitHub jobs as running; none run in the home repo",
+   "k": "fix",
+   "p": "docs/CRONOS.md, PC_OFF_PLAN.md, AUTOPILOT.md, DISASTER_RECOVERY.md, CLAUDE_REFERENCE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Every 'menu M, number' next to a .bat name in the docs was checked against the real menu: all right, and a test keeps it so",
+   "k": "test",
+   "p": "tests/test_w26_q_docs.py",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The Board page missed two kinds of events the bot writes (nightly review, morning brief)",
+   "k": "fix",
+   "p": "docs/BOARD.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The page on the evening data push said the PC sends each day to its own branch. That branch does not exist: nothing arrived. Page and index say so now",
+   "k": "found",
+   "p": "docs/PC_DATA_DOCK.md, docs/INDEX.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Daily checklist gave the old funded 50K size and payout line: it is 60% of the room, $1,500 at most, winner $2,000, and ask $2,000 at $54,100",
+   "k": "fix",
+   "p": "docs/DAILY_CHECKLIST.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Funded 25K page: ATLAS risks 20% of the room since Dec 23 (it said 60%), and the first payout is the small $250 one",
+   "k": "fix",
+   "p": "docs/FUNDED_25K_PLAYBOOK.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The trader's playbook said 80% of the room on an eval; the live setting is 40%",
+   "k": "fix",
+   "p": "docs/PLAYBOOK.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Two pages gave different sizes for the Lucid account; both now match the code, and the older one points to the newer",
+   "k": "fix",
+   "p": "docs/ACCOUNT_4.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The setup page called the code repo private; it is public today",
+   "k": "fix",
+   "p": "docs/SETUP_EVERYTHING.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The simple plan now says which of its 10 changes are built",
+   "k": "fix",
+   "p": "docs/SIMPLE_PLAN.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Agency plan still used prices from before Nov 21. Redone with the tool: 3 new clients a month reach $5,000 a month in month 3 (was 4 clients, month 8). Call rates in it are guesses",
+   "k": "fix",
+   "p": "docs/AGENCY.md, docs/BUSINESS.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The 30-day agency plan counted 7 clients at $149; at today's prices $1,000 a month is 4 Call engine clients",
+   "k": "fix",
+   "p": "docs/AGENCY_BUSINESS_SETUP.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Two pages showed the old Starter price ($499 + $49); now $1,500 + $79 from the one price book",
+   "k": "fix",
+   "p": "docs/AGENCY_STOREFRONT.md, docs/MONEY_MACHINES.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Three places in the reference said 'README' but meant the page the cloud monitor writes: named",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The emergency page and the top-15 problems page sent him to the Surface; the bot runs on the main PC. Fixed, and the phone's flatten / kill command is listed as one more way",
+   "k": "fix",
+   "p": "docs/PANIC.md, docs/TROUBLESHOOTING.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Every phone-site link and every page path named in the docs was checked against the files: no dead link",
+   "k": "test",
+   "p": "docs/",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The bot waits up to 22 one-minute bars for the entry confirmation since Oct 24; the playbook and the reference still said 20. Fixed, and a test now compares eight such numbers with the live file",
+   "k": "fix",
+   "p": "docs/PLAYBOOK.md, docs/CLAUDE_REFERENCE.md, tests/test_w26_q_docs.py",
+   "lane": "q-docs"
+  },
+  {
+   "t": "The reference's payout ask lines were the old ones ($53,600 / $26,850); today's are beside them",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md",
+   "lane": "q-docs"
+  },
+  {
+   "t": "Personal money (savings, job income, what he saves for) was in two files on the live site although the show-on-phone switch is off. The build now takes it out; prop payouts and the account plan stay.",
+   "k": "fix",
+   "p": "home.json + data.json, tools/site_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "17 lead-list files (4,529 businesses in 16 towns plus 710 redesign leads, with phones and streets) were on the live site though the plan says the lead list stays off it. The next publish takes them out.",
+   "k": "fix",
+   "p": "tools/site_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "A publish from the cloud had nothing to compare the owner's name with (short history), so that check passed without checking. It now reads the older commits too.",
+   "k": "fix",
+   "p": "tools/site_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "New check for helpers' branches: keys, names, account ids, phones, raw ticks, the hidden bot's name. Path and kind only, never the value.",
+   "k": "new",
+   "p": "tools/branch_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The privacy sweep was red on a made-up phone number in a JARVIS test; now a fiction number, sweep 7 of 7.",
+   "k": "fix",
+   "p": "tests/test_jarvis_act.mjs",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The commits on pc since Dec 20 (895 read, tables of prices left out) hold no real key, token or webhook.",
+   "k": "result",
+   "p": "pc history",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The characters' chat could send his private words to the AI as typed. It now uses the same guard as JARVIS: private words stay, phone numbers and addresses are cut first.",
+   "k": "fix",
+   "p": "tools/web_public/olympus/people.js",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "Deep Field's papers page has been empty on the phone: its data file shares a name with a private one and was held back. It goes out now.",
+   "k": "fix",
+   "p": "deepfield/data/inbox.json",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The new Heartbeat hub would have stood empty on the phone for the same reason. Fixed before it lands.",
+   "k": "fix",
+   "p": "nq/hubs/heartbeat.json",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "JARVIS and an old page said the hidden paper bot's name when explaining it is hidden. They now say the paper scalper.",
+   "k": "fix",
+   "p": "jarvis/brain.js, jarvis/index.html, paper-scalper.js",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "JARVIS's private-words guard held 44 of 44 private sentences on the phone (health, debt, family, bank, codes).",
+   "k": "test",
+   "p": "jarvis/brain.js",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "About 24,000 files in the repo were read, pictures for places: no photo with a location, no real key, no owner name or email in any file.",
+   "k": "result",
+   "p": "whole repo",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The PC's raw data, heartbeat and live branches are not on the public repo.",
+   "k": "result",
+   "p": "branches",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "A public doc held an age beside an exact date, which gives a birthday. Taken out.",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "His age was in the live site: in JARVIS's own prompt (also sent to the AI) and in seven job texts on the Bridge page. Taken out; the same help works without it.",
+   "k": "fix",
+   "p": "jarvis/assistant.js, bridge/jobs.json, tools/bridge_jobs_build.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "Two more write-ups gave an age range through insurance prices or a comparison. Taken out.",
+   "k": "fix",
+   "p": "docs/JARVIS_COMPARISON.md, research/writeups",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The privacy check did not know the words 'he is' or 'before he turns'. It does now, and a test reads the whole repo for them in 3 seconds.",
+   "k": "new",
+   "p": "tools/site_privacy.py, tests/test_w26_q_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The full check of a built site had a false alarm: random bytes in a video looked like an email. Fixed; a real address in a video still stops it.",
+   "k": "fix",
+   "p": "tools/site_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The money figures are out of a saved test copy of the home page too; the eight tests that use it still pass, bar one that already failed.",
+   "k": "fix",
+   "p": "tests/fixtures/argus/home_real.json",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "A family and health-insurance detail was on three live pages, a ledger and a write-up. Reworded as a general tax tip, the money fact kept.",
+   "k": "fix",
+   "p": "clio/hub.json, research/hub.json, cities/brain-data.json, research/findings/LEDGER.md, research/writeups",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The data catalogue page showed 8 real business phone numbers as examples. Contact columns are now named without their values.",
+   "k": "fix",
+   "p": "tools/pinakes_build.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "Two notes said where he lives. Taken out.",
+   "k": "fix",
+   "p": "docs/STATE_HISTORY.md, research/writeups",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "Two data files in the public repo no longer name the hidden paper bot (the live site was already clean).",
+   "k": "fix",
+   "p": "clio/hub.json, research/hub.json",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "A full test build of the public site passes all 60 privacy checks.",
+   "k": "test",
+   "p": "tests/test_public_build_privacy.py",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "The live 3D brain page was broken: hiding the paper bot removed some of its dots but left lines pointing at them, and gave others the wrong group name. The cleaning step now renumbers both.",
+   "k": "fix",
+   "p": "tools/site_privacy.py, cities/brain-data.json",
+   "lane": "q-privacy"
+  },
+  {
+   "t": "A loss streak counted one signal once per account (8 in a row); it is 3 signals, now shown as 3",
+   "k": "fix",
+   "p": "olympus/pulse.js",
+   "lane": "q-cap"
+  },
+  {
+   "t": "The Chart button in the trading row opened the NQ page; it opens the chart and lights up there",
+   "k": "fix",
+   "p": "renaissance/chrome.js",
+   "lane": "q-cap"
+  },
+  {
+   "t": "The edge light on My MFFU Accounts still used the old name ZEUS; it says Zlarior",
+   "k": "fix",
+   "p": "edge_chip.js",
+   "lane": "q-cap"
+  },
+  {
+   "t": "Two files of real fills (34 trades) taken out of the public repo; the tools that read them work without them",
+   "k": "fix",
+   "p": "research/discretion/d-review",
+   "lane": "q-cap"
+  },
+  {
+   "t": "The house guides (AGENTS, STRATEGY, manual, run-everything) matched to today: 5 accounts, 40% of the room, 22 candles, first payout $250 at $26,350",
+   "k": "fix",
+   "p": "docs, hub/manual.html",
+   "lane": "q-cap"
+  },
+  {
+   "t": "The hidden paper bot would have come back into a public business file at the next rebuild; its source is fixed",
+   "k": "fix",
+   "p": "money_machines/money_door.json",
+   "lane": "q-cap"
+  },
+  {
+   "t": "The trading page loads under its size limit again",
+   "k": "fix",
+   "p": "renaissance/trading.html",
+   "lane": "q-cap"
+  },
+  {
+   "t": "Website checks page has the light/dark button like every other page",
+   "k": "fix",
+   "p": "tools/site_audit.py",
+   "lane": "q-cap"
+  },
+  {
+   "t": "One command opens all 60 pages on phone and computer, dark and light (240 views), and fails on an error, a missing file or sideways scroll",
+   "k": "test",
+   "p": "tests/test_w26_q_cap.mjs",
+   "lane": "q-cap"
+  }
+ ],
+ "wire": [
+  "FIRST, PUBLISH SOON: his personal money figures are on the live site until a publish from a tree with tools/site_privacy.py of this branch. After it check https://dcondax1-wq.github.io/home.json has goals.money.hidden = true.",
+  "tools/web_public/sw.js: git apply research/wave1226/q-links-sw.patch (checked: applies on this branch).",
+  "tools/web_public/sw.js OTHER_APPS: add 'aether/', 'deepfield/', 'kalshilab/' if the patch above has not; appNetFirst: after the line that saves a good answer replace `return r;` with `if (r && r.status === 404 && req.mode === 'navigate') return caches.open(APP_CACHE).then((c) => c.match(appKey(req))).then((hit) => (hit ? flagged(hit) : r)); /* app404 */ return r;`",
+  "tools/web_public/kalshi/sw.js: git apply research/wave1226/q-links-kalshi-sw.patch (checked: applies).",
+  "tools/web_public/jarvis/sw.js SHELL: 10 files JARVIS loads are missing; python -X utf8 -m tests.test_jarvis_shell lists them.",
+  "After every merge: python tools/bump_versions.py --apply --base origin/pc, then python tools/jarvis_facts_build.py, tools/obsidian_brain.py, tools/obsidian_pack.py.",
+  "CLAUDE.md, 'Where things are': add 'Docs: docs/INDEX.md (what is live, reference or old)'.",
+  "engine/money_goal.py: his figures are the built-in defaults of SETTINGS (keys start, plan.jobs, car, z06) in a public file; move them to the PC's private data/goals_money.json; build() returns settings {} when hidden. tests/test_money_goal.py and tests/fixtures/argus/home_real.json hold the same.",
+  "engine/trade_home.py: BIG_CLEAN menu row (patch research/wave26/q-pc/trade_home_big_clean.patch on night-1226-q-bot), after Mon 12-28 4 PM ET.",
+  "engine/playbook.py lines 37, 45, 54: 22 one-minute candles and 40% of the room (says 20 and 80%). tools/other_markets.py and engine/learn_loop.py still demand 2-4 trades a week.",
+  "python tools/pinakes_build.py must not be run before its source rows are cleaned: it writes the hidden bot's name into the public catalogue (tried, reverted). tools/hide_public.py once after the last merge.",
+  "tools/web_public/jarvis/bizpack/calllist.json (j lanes): 120 business phone numbers, keep off the site.",
+  "The 'PC went silent' phone push does not run: .github/workflows/pc-watch.yml is not on main. Lead or owner decides (docs/PC_WATCH.md)."
+ ],
+ "left": [
+  "Bot code is NOT in this branch: night-1226-q-bot holds q-monday, q-engine, q-pc and the kill-button wording, with notes in this file under 'bot'.",
+  "Decisions for the lead: real fills are still in public files (research/fastentry-2026-12-02/recent_fills.json, research/batch5/fills.json, research/aegis/litbase/lit_live_ledger.csv, research/aegis/regime/results4.json, research/atlasfill/forensics.json, research/livegap/LIVEGAP.json, tools/web_public/trading/trades.json, nq/strats/*.json); git history keeps what was removed.",
+  "engine/pc_dock.py is built to push each day's trades to a branch of this public repo; the branch does not exist. Keep it off or make the repo private.",
+  "Goals, week and the manual still name his live phrase or the keep-alive by hand; JARVIS names BOTS_BACK for a silent PC.",
+  "The Pipeline savings goal and the tax page's state and county are personal details on a public page.",
+  "24 old folders can be deleted (q-old-deletable.json, with proof); nothing was deleted.",
+  "Python browser halves of the tests cannot run here (no Python Playwright); pages were opened with node instead. No real iPhone, no real Windows.",
+  "NQ desk (about 0.25 s) and Knowledge graph (about 0.4 s) freezes did not improve.",
+  "Skipped here, bot-only slow suites (this branch changes no engine, server, config or live_model file): lit_live, second_route, combo_50k, combo_25k, lit25_replay, lite, fleet, multi_account, second, shadow_leads, poseidon_live, oflearn, ofready, of_* lanes, cronos, handsfree."
+ ],
+ "bot": {
+  "branch": "night-1226-q-bot",
+  "fixes": 123,
+  "tests": "q-engine 84/84, keep-alive 124/124, remote control 79/79, faults 34/34, guards 82/82, multi-account 55/55, state 30/30, sizing 50/50, q-pc 33/33, one-time setup 35/35, live loop = backtest (--quick) OK, ATLAS replay 37/37 with this branch's repaired test",
+  "notes": [
+   "q-monday: real gap. If the bot comes up after about 3:40 PM on Monday it trades the 50K first and Rapid EOD 25K (last day Monday 12-28) can be left without a trade and without an alert. The patch puts the oldest last trade first and sends an alert; no size or strategy change. research/wave26/q-monday/engine.patch is a patch file, not applied.",
+   "q-engine: hold ALL of it until after Monday's keep-alive. A kill now waits for a running tick (can take some seconds); after a kill the bot stops polling, so a very late fill is not watched; a hung start refuses new starts until a restart; a failed account start is retried every poll (repeated log lines).",
+   "q-engine, needs a decision: a damaged entry_pause.json counts as NO pause, and that file is what keeps trading off; a new shorter phone pause replaces a longer one. engine/account_c.py has the same false 'flat' answer.",
+   "q-pc: static checks only, never run on a real Windows. First real run is the proof. scripts/cloud_publish.sh and add_planner.sh still push to the retired account.",
+   "Kill button wording (web, web_next): an unconfirmed kill now says 'Kill NOT confirmed ... Flatten in NinjaTrader now.' Syntax checked, not clicked against a running server."
+  ]
+ }
+}
