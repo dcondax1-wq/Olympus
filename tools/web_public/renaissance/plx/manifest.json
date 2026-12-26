@@ -14,7 +14,7 @@
    "id": "focus",
    "title": "Focus",
    "line": "One task, one timer, full screen",
-   "src": "./focus.js?v=212021085",
+   "src": "./focus.js?v=124943013",
    "slots": [
     "today-mid"
    ],
@@ -50,7 +50,7 @@
    "id": "habits",
    "title": "Habits",
    "line": "Routines, runs, sleep and energy",
-   "src": "./habits.js?v=177607561",
+   "src": "./habits.js?v=119141082",
    "slots": [
     "today-mid"
    ],
