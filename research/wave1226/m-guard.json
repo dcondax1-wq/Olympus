@@ -1,6 +1,6 @@
 {
  "lane": "m-guard",
- "done": false,
+ "done": true,
  "summary": "Nothing is proven to make money yet: all 18 trading rules we attacked failed. The one plus on paper (new Ethereum coins, sold after an hour) is not proven and looks partly staged.",
  "items": [
   {
@@ -44,7 +44,7 @@
    "p": "research/memelab/guard_copies.json"
   },
   {
-   "t": "The paper desk's ledger, checked from outside: chain holds, 1 lines, 0 sales so far; live holds, 33 lines, 0 sales so far. Every price was read 60 seconds or more after the decision; one buy checked against the chain itself, exact",
+   "t": "The paper desk's ledger, checked from outside: chain holds, 1 lines, 0 sales so far; live holds, 61 lines, 0 sales so far. Every price was read 60 seconds or more after the decision; one buy checked against the chain itself, exact",
    "k": "test",
    "p": "memelab/guard/deskcheck.py"
   },
@@ -100,7 +100,7 @@
   "m-odds: you now split off the one maker, good; show the row WITHOUT it first. The pools of hook 0xbdf938149a... claim $170M to $200M and really hold 0.2 to 7 ETH, so the 'over $100,000' size row and the up share must leave them out",
   "m-odds: graduated Solana coins pay 1.25% a side while small, not 1% (pump.fun fee page, Dec 7)",
   "m-data: mark the wrong prints (SAITAMA June 2022, SQUID, SLERF, WOJAK Feb 2026, AKITA Apr 2021); only 3 of 79 memes are marked dead",
-  "Results on small Kraken coins are too kind: the gap between buy and sell price was $1 to $5 per $100 on 7 of 32 memes tonight, the model counts $0.20",
+  "Results on small Kraken coins are too kind: m-tests read $2.14 per $100 round trip (middle of 34 order books), our own look found gaps of 1% to 5% on 7 of 32 memes, the model counts $0.20",
   "No paper sale had happened when we checked (first one due after 19:05): run python -m memelab.guard.deskcheck memelab/paper/ledger HEAD again tomorrow",
   "m-paper: open coins count at what was paid, so the money line hides losses until the sale; say so on the page",
   "Any page: 'graduated' pools are winners of the first round, never call them new coins",

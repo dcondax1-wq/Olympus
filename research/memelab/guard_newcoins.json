@@ -4,42 +4,42 @@
  "rows": [
   {
    "chain": "solana",
-   "births": 228,
+   "births": 241,
    "pools": "all",
    "say": "bought at 1 minute, sold after 1 hour",
-   "n": 27,
-   "moments": 9,
+   "n": 28,
+   "moments": 10,
    "unknown": 0,
-   "unknown_as_dead": -94.27,
+   "unknown_as_dead": -94.47,
    "fake": 0,
-   "avg": -94.27,
+   "avg": -94.47,
    "median": -100.0,
    "range95": [
     -100.0,
     -85.92
    ],
-   "made_money": 0.037,
+   "made_money": 0.036,
    "attacks": [
     {
      "attack": "costs",
      "name": "After normal costs",
      "state": "killed",
-     "avg": -94.27,
-     "why": "-$94.27 a coin, middle coin -100.00, 4% made money"
+     "avg": -94.47,
+     "why": "-$94.47 a coin, middle coin -100.00, 4% made money"
     },
     {
      "attack": "app",
      "name": "Bought in a wallet app (0.85% more a side)",
      "state": "killed",
-     "avg": -94.35,
-     "why": "-$94.35 a coin"
+     "avg": -94.55,
+     "why": "-$94.55 a coin"
     },
     {
      "attack": "best1",
      "name": "Without its best coin",
      "state": "killed",
-     "avg": -98.35,
-     "why": "-$98.35 a coin"
+     "avg": -98.41,
+     "why": "-$98.41 a coin"
     },
     {
      "attack": "best5",
@@ -53,7 +53,7 @@
      "name": "Bought at the next look",
      "state": "killed",
      "avg": -85.83,
-     "why": "-$85.83 a coin, 18 coins had nothing left to buy"
+     "why": "-$85.83 a coin, 19 coins had nothing left to buy"
     },
     {
      "attack": "moment",
@@ -67,7 +67,7 @@
      "name": "Both halves of the time",
      "state": "killed",
      "avg": -100.0,
-     "why": "-$100.00 a coin in the worse half (older -87.10, newer -100.00)"
+     "why": "-$100.00 a coin in the worse half (older -91.85, newer -100.00)"
     },
     {
      "attack": "boot",
@@ -81,7 +81,7 @@
   },
   {
    "chain": "solana",
-   "births": 228,
+   "births": 241,
    "pools": "all",
    "say": "bought at 5 minutes, sold after 1 hour",
    "n": 13,
@@ -151,7 +151,7 @@
   },
   {
    "chain": "solana",
-   "births": 228,
+   "births": 241,
    "pools": "all",
    "say": "bought at 5 minutes, sold after 1 day",
    "n": 13,
@@ -228,7 +228,7 @@
   },
   {
    "chain": "solana",
-   "births": 228,
+   "births": 241,
    "pools": "all",
    "say": "bought at 5 minutes, sold after 7 days",
    "n": 13,
