@@ -60,12 +60,12 @@ def registry():
     r = json.loads(read(INTEL, "registry.json"))
     cats, hubs = {c["id"] for c in r["categories"]}, r["hubs"]
     ids = [h["id"] for h in hubs]
-    check("a. 82 hubs, each once, the brief's 70 numbered 1 to 70", len(ids) == len(set(ids)) == 82 and set(range(1, 71)) <= {h["n"] for h in hubs}, len(ids))
+    check("a. 84 hubs, each once, the brief's 70 numbered 1 to 70", len(ids) == len(set(ids)) == 84 and set(range(1, 71)) <= {h["n"] for h in hubs}, len(ids))
     check("a. every hub has a category, a name, one plain line and an honest state", all(h["cat"] in cats and h["name"] and h["line"] and h["state"] in ("live", "partial", "needs", "planned") for h in hubs))
     check("a. a hub that waits says for what", not [h["id"] for h in hubs if h["state"] in ("needs", "partial") and not h.get("needs")], [h["id"] for h in hubs if h["state"] == "needs" and not h.get("needs")])
     check("a. links go to hubs that exist", not [(h["id"], x) for h in hubs for x in h["links"] if x not in ids])
-    gone = [h["href"] for h in hubs if h.get("href") and not os.path.isfile(os.path.join(WEB, h["href"]))]
-    check("a. pages and pictures exist (the Observatory is lane d-view's)", set(gone) <= {"renaissance/observatory.html"} and not [h["img"] for h in hubs if h.get("img") and not os.path.isfile(os.path.join(WEB, h["img"]))], gone)
+    gone = [h["href"] for h in hubs if h.get("href") and not os.path.exists(os.path.join(WEB, h["href"]))]
+    check("a. pages and pictures exist (the Observatory and Deep Field land with their own lanes)", set(gone) <= {"renaissance/observatory.html", "deepfield/"} and not [h["img"] for h in hubs if h.get("img") and not os.path.isfile(os.path.join(WEB, h["img"]))], gone)
     return r
 
 
@@ -131,7 +131,7 @@ def phone():
             url = origin + "/renaissance/data.html?intro=0"
             p.goto(url)
             p.wait_for_function(ready, timeout=60000)
-            check("e. nine rooms, 82 hubs, a briefing with 3 or more answers", p.evaluate("[document.querySelectorAll('.lx-cat').length, LANDING.hubs, LANDING.brief >= 3, LANDING.err]") == [9, 82, True, ""], p.evaluate("LANDING"))
+            check("e. nine rooms, 84 hubs, a briefing with 3 or more answers", p.evaluate("[document.querySelectorAll('.lx-cat').length, LANDING.hubs, LANDING.brief >= 3, LANDING.err]") == [9, 84, True, ""], p.evaluate("LANDING"))
             check("e. every hub has a way in", p.evaluate("(async () => { const r = await (await fetch('intel/registry.json')).json(), l = new Set([...document.querySelectorAll('main a')].map((a) => a.href)); return r.hubs.filter((h) => !l.has(new URL(h.href ? '../' + h.href : 'hub.html?id=' + h.id, location.href).href)).map((h) => h.id); })()") == [])
             p.click("#cat-trading .lx-head")
             check("e. a room folds", p.evaluate("document.querySelector('#cat-trading .lx-body').getClientRects().length") == 0)
