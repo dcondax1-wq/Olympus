@@ -100,8 +100,8 @@ def walk(theme, w, h, ids):
                 if not AK.no_sideways(f.p):
                     why.append("sideways scroll")
                 why += AK.taps(f.p)[:5] if w < 700 else []
-                if "could not be drawn" in f.p.inner_text("#view"):
-                    why.append("could not be drawn")
+                if any(s in f.p.inner_text("#view") for s in ("could not be drawn", "not on this phone yet", "This part stopped")):
+                    why.append("not drawn: " + f.p.inner_text("#view")[:80])
                 if why:
                     bad[r] = why
                 tall[r] = f.p.evaluate("document.documentElement.scrollHeight")

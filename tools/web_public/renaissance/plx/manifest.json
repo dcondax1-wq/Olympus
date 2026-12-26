@@ -1,0 +1,50 @@
+{
+ "v": 1,
+ "modules": [
+  {
+   "id": "add",
+   "title": "Add anything",
+   "line": "Type or say it, paste a list, bring in a calendar file",
+   "src": "./add.js?v=13788905",
+   "slots": [],
+   "order": 5,
+   "page": true
+  },
+  {
+   "id": "focus",
+   "title": "Focus",
+   "line": "One task, one timer, full screen",
+   "src": "./focus.js?v=33985659",
+   "slots": [
+    "today-mid"
+   ],
+   "order": 10,
+   "page": true,
+   "fold": false
+  },
+  {
+   "id": "auto",
+   "title": "Plan",
+   "line": "Your tasks, placed around your day",
+   "src": "./auto.js?v=239146503",
+   "slots": [
+    "today-mid",
+    "week-top"
+   ],
+   "order": 20,
+   "page": true
+  },
+  {
+   "id": "habits",
+   "title": "Habits",
+   "line": "Routines, runs, sleep and energy",
+   "src": "./habits.js?v=177607561",
+   "slots": [
+    "today-mid"
+   ],
+   "order": 50,
+   "page": true,
+   "fold": false
+  }
+ ]
+}
