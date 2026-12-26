@@ -97,10 +97,20 @@
    "t": "A new hub's finding on the wall is a whole sentence, never cut off in the middle",
    "k": "fix",
    "p": "renaissance/data.html"
+  },
+  {
+   "t": "A hub without a picture gets one from its own 3D view with one command, so no tile on the wall is ever blank",
+   "k": "new",
+   "p": "tools/hubs/posters_missing.mjs"
+  },
+  {
+   "t": "A hit rate on the wall never appears without what it is measured against. Market mood's 53 in 100 had lost its \"on any day it is 54\"; now it says only what is known",
+   "k": "fix",
+   "p": "tools/hubs/wall_build.py"
   }
  ],
  "wire": [
-  "after merging the hub lanes: python -X utf8 tools/hubs/wall_build.py --sync   (adds the registry rows, small pictures and wall.json; then --check must be silent)",
+  "after merging the hub lanes: node tools/hubs/posters_missing.mjs   (a picture for every hub that has none, about 5 s each), then python -X utf8 tools/hubs/wall_build.py --sync   (registry rows, small pictures, wall.json; then --check must be silent)",
   "tools/hubs/nightly.py, LAST in step datahubs: python -X utf8 tools/hubs/wall_build.py   (after every other hub build: it reads their files; no network)",
   "tools/ship.py, if hubs change outside the nightly: python -X utf8 tools/hubs/wall_build.py before the publish",
   "hub lanes that want their own reason on the front page: add \"signals\": [{\"s\": 0-100, \"d\": \"YYYY-MM-DD\", \"t\": \"plain reason\"}] and optionally \"fact\" and \"spark\" to nq/hubs/<id>.json (shape in tools/hubs/wall_build.py)"

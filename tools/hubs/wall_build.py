@@ -293,6 +293,45 @@ def f_auctions():
     return {**out, "sig": sig}
 
 
+HIT = re.compile(r"\d+ (?:in|of) (?:100|\d+)|\d+ times|\d+%")
+BASE = re.compile(r"any day|coin|chance|luck|no more|usual|\bbase\b", re.I)
+
+
+def honest(text):
+    """a hit rate never stands without what it is measured against: when that part does not fit a tile, the hit rate goes too"""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    kept = short(t)
+    if len(t) - len(kept) > 1 and HIT.search(kept) and BASE.search(t[len(kept):len(kept) + 40]):
+        before = [m.start() for m in re.finditer(r"[.;] ", kept)]
+        return kept[:before[-1]] if before and before[-1] >= 16 and not HIT.search(kept[:before[-1]]) else ""
+    return kept
+
+
+def f_shortside():
+    d = load(DATA, "shortside.json")
+    n = max((k for k in d["order"] if d["rk"].get(k) is not None and k in d["usual"]), key=lambda k: abs(d["rk"][k] - 50))
+    now, rk, day = d["r"][n][-1] / 10, d["rk"][n], str(d["days"][-1])
+    out = {"fact": f"{d['names'][n]}: {now:.0f}% of off-exchange trades were short, usual is {d['usual'][n] / 10:.0f}%", "d": d["asof"], "spark": [x for x in d["big"][-60:] if x is not None], "sparkOf": "Short share of the biggest names"}
+    if rk >= 95 or rk <= 5:
+        out["sig"] = [{"s": 66, "d": f"{day[:4]}-{day[4:6]}-{day[6:]}", "t": f"Off-exchange short selling in {'the ' if n == 'QQQ' else ''}{d['names'][n]} was {'the highest' if rk == 100 else 'the lowest' if rk == 0 else ('higher' if rk >= 95 else 'lower') + f' than on {max(rk, 100 - rk)}% of days'} in a year"}]
+    return out
+
+
+def f_insiders():
+    d = load(DATA, "insiders.json")
+    n = d["now30"]
+    out = {"fact": f"{n['s']} insider sales reported in 30 days", "d": d["asof"]}
+    if n.get("rank") is not None and (n["rank"] >= 90 or n["rank"] <= 10):
+        out["sig"] = [{"s": 60, "d": n["to"], "t": f"{n['s']} insider sales in 30 days, {'more' if n['rank'] >= 90 else 'fewer'} than on {max(n['rank'], 100 - n['rank'])}% of days in the year before"}]
+    return out
+
+
+def f_mood():
+    d = load(DATA, "mood.json")
+    w = {"on": "Risk-on", "off": "Risk-off"}.get(d["state"], "Mixed")
+    return {"fact": f"{w}, {d['streak']} day{'' if d['streak'] == 1 else 's'} in a row", "d": d["asof"]}
+
+
 def f_any(hub_id):
     """a hub without its own reader here: its file says its finding itself (first of these keys that is a sentence)"""
     d = load(DATA, hub_id + ".json")
@@ -305,7 +344,7 @@ def f_any(hub_id):
         v = d.get(k)
         v = v.get("text") or v.get("title") if isinstance(v, dict) else v
         if isinstance(v, str) and 8 < len(v.strip()):
-            out["fact"] = short(v)
+            out["fact"] = honest(v)
             break
     sp = d.get("spark")
     if isinstance(sp, list) and len(sp) > 7 and all(isinstance(x, (int, float)) for x in sp):
@@ -317,7 +356,7 @@ def f_any(hub_id):
 
 
 READ = {"terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
-        "bigmoney": f_bigmoney, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
+        "bigmoney": f_bigmoney, "shortside": f_shortside, "insiders": f_insiders, "mood": f_mood, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
 
 
 def own_colours(hub_id):
