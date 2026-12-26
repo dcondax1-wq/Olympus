@@ -1,0 +1,9 @@
+/* hub `newbiz` + hub `trades` (lane d-newbiz, 12-26): the lists inside More. Type and colour come from calm.css / filmkit.css. */
+body.fk .nb-list { margin: 24px 0 0; }
+body.fk .nb-list h2 { margin: 0 0 4px; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+body.fk .nb-list p { margin: 0 0 8px; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+body.fk .nb-list table { width: 100%; border-collapse: collapse; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+body.fk .nb-list th { padding: 4px 0 4px 8px; text-align: right; font-weight: 500; color: var(--hub-dim); vertical-align: bottom; }
+body.fk .nb-list td { padding: 8px 0 8px 8px; text-align: right; color: var(--hub-ink); border-top: 1px solid var(--hub-hair); }
+body.fk .nb-list :is(th, td):first-child { text-align: left; padding-left: 0; }
+body.fk .nb-list tr.is-me td { color: var(--hub-acc-ink, var(--hub-acc)); }
