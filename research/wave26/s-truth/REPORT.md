@@ -66,7 +66,7 @@ Each run draws its days from one stretch of the market, so it assumes the mood d
   | Jul - Dec 22 2026 | +0.634 | -0.019 | **0.01** |
 
   So 2021-25 is **no real support**: settings that had to look "not negative" there do nearly as well with no pattern at all. About a third of the Jan-Jun profit is what picking alone gives.
-  Jul-Dec 2026, which the picking did not use, is where the evidence is. The full-size search would give luck more room than this.
+  Jul-Dec 2026 is where the evidence is. The settings were not picked on it, though Jul - Oct 16 was the check they had to pass. The full-size search would give luck more room than this.
 - **Coin-flip side** (ATLAS without the "never against LIT" rule, cheap fills). Same trades, side by coin flip: 2021-25 beats 97% of flips (p 0.033), Jul-Dec 2026 beats 99.9% (p 0.001), after Oct 16 98% (p 0.020). Alone, only S/R is clear in 2021-25 (p 0.019; MACD 0.15, EMA 0.39).
 - **Random day, same clock time.** 2021-25 p 0.013, Jul-Dec p 0.001, after Oct 16 p 0.035.
 - **How hard was the search?** About 616,000 versions were tried. The best of that many worthless versions would score about t 4.5 by luck; the three picks scored 1.90 (EMA), 2.32 (MACD) and 3.50 (S/R) in Jan-Jun 2026. So the Jan-Jun result proves nothing by itself.
