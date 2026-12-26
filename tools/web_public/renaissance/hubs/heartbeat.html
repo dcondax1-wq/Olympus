@@ -17,9 +17,9 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
 <link rel="stylesheet" href="hubs.css?v=5">
-<link rel="stylesheet" href="calm.css?v=2"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
 <link rel="stylesheet" href="filmkit.css?v=1">
-<link rel="stylesheet" href="dheart.css?v=1"><!-- wave 12-26: heartbeat + daydna -->
+<link rel="stylesheet" href="dheart.css?v=2"><!-- wave 12-26: heartbeat + daydna -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
 <!-- DATA HUB heartbeat (wave 12-26, lane d-heart). Data: nq/hubs/heartbeat.json (tools/hubs/heartbeat_build.py, NQ futures bars only). -->
@@ -29,7 +29,7 @@
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
   <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
-  <span class="hub-where">One day, every minute</span>
+  <span class="hub-where" data-k="where">One day, every minute</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
 <p class="hub-hint" id="hubHint">Drag to turn · tap the artery</p>
@@ -58,6 +58,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_heartbeat.js?v=1"></script>
+<script type="module" src="s_heartbeat.js?v=2"></script>
 </body>
 </html>

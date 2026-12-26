@@ -87,7 +87,7 @@ export function boot(mod) {
 
   (async () => {
     let data;
-    try { data = await mod.data(); } catch (e) { W.HUB.error = String(e && e.message || e); fail('Waiting for data: ' + W.HUB.error); return; }
+    try { data = await mod.data(); } catch (e) { W.HUB.error = String(e && e.message || e); DOC.body.classList.add('hub-nodata'); fail('The numbers did not load. This is an older picture. Check the signal and open the page again.'); return; }
     if (mod.text) { try { mod.text(data); } catch (e) { /* the sheet keeps its plain words */ } }
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
@@ -105,7 +105,7 @@ export function boot(mod) {
       const gl2 = r.capabilities.isWebGL2, msaa = !lite && gl2 ? Math.min(want > 2.2 ? 2 : 4, r.capabilities.maxSamples || 0) : 0;
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: msaa });
       S.composer = new EffectComposer(r, rt);
-      S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture, scrub, safe, redraw: () => { if (S.still && S.composer) draw(S, S.t, 0); } }, data);
+      S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture, scrub, safe, redraw: () => { if (S.still && S.composer && S.built) draw(S, S.t, 0); } }, data);
       S.composer.addPass(new RenderPass(S.built.scene, S.built.camera));
       const b = mod.bloom || {};
       S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), (b.strength || 1) * (lite ? 0.85 : 1), b.radius ?? 0.6, b.threshold ?? 0.1);
@@ -238,6 +238,7 @@ function draw(S, t, dt) {
   const yaw = O.yaw + Math.sin(t * 0.07) * O.drift, pitch = H.clamp(O.pitch + Math.sin(t * 0.05 + 1.3) * O.drift * 0.25, O.minP, O.maxP);
   const d = O.dist * fit, tg = B.target;
   cam.position.set(tg.x + d * Math.cos(pitch) * Math.sin(yaw), tg.y + d * Math.sin(pitch), tg.z + d * Math.cos(pitch) * Math.cos(yaw));
+  if (d * 1.8 > cam.far) { cam.far = d * 2.4; cam.updateProjectionMatrix(); }      // an open sheet pulls the camera back: the scene must not fall behind its far limit (insiders went black)
   cam.lookAt(tg);
   B.update(t, dt || 0, cam);
   S.composer.render(dt || 0.016);
@@ -258,7 +259,7 @@ function place(S, tags, cam) {
       const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
       const R = S.rect; if (R && S.w < 900 && (y > R.bottom - 14 || y < R.top - 4)) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }   // never under the sheet or the top bar
       if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; }
-      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, 16, S.w - w - 16);   // every label stays 16 px inside the screen
+      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, R && R.left ? R.left + 16 : 16, S.w - w - 16);   // every label stays 16 px inside the screen
       on.push({ g, x: xx, y: y - 7 });
     }
     if (vis !== !!g.on) { g.el.classList.toggle('is-on', vis); g.on = vis; }
@@ -278,12 +279,19 @@ function place(S, tags, cam) {
     a.g.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px,0)';
   }
   /* day-1219-hubfix: the 'drag to turn' hint is a keep-out box while it shows: a tag that would sit under it waits (fades) until it goes */
-  const hb = hintBox(S);
+  const hb = hintBox(S), jb = askBox(S), hit = (k, a, g) => !!(k && a && a.x < k.r && a.x + g.w > k.l && a.y < k.b && a.y + g.h > k.t);
   for (const g of tags) {
     const a = on.find((o) => o.g === g);
-    const under = !!(hb && a && a.x < hb.r && a.x + g.w > hb.l && a.y < hb.b && a.y + g.h > hb.t);
+    const under = hit(hb, a, g) || hit(jb, a, g);
     if (under !== !!g.under) { g.el.classList.toggle('is-under', under); g.under = under; }
   }
+}
+/* the JARVIS button's box while it shows (it settles by itself, so it is measured again twice a second): a label half under it waits */
+function askBox(S) {
+  const now = performance.now(); if (S.jb && now - S.jb.at < 500) return S.jb.on ? S.jb : null;
+  const J = W.JARVIS_ANY, b = J && J.root && J.root.querySelector('.b'), r = b && b.getBoundingClientRect(), on = !!(r && r.width && !J.root.host.hasAttribute('data-away'));
+  S.jb = { at: now, on, l: on ? r.left : 0, r: on ? r.right : 0, t: on ? r.top : 0, b: on ? r.bottom : 0 };
+  return on ? S.jb : null;
 }
 /* the hint's box (6 px margin) while it is showing, else null; measured once per layout */
 function hintBox(S) {
@@ -451,7 +459,7 @@ export function scrub(o) {
     if (walks) walk(); else if (o.on) o.on(st.i, false);
   });
   try { btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* shown */ }
-  const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
+  const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.insertBefore(box, c.querySelector(":scope > .hub-cap, :scope > .dc-box, :scope > .hub-nav"));
   show(st.i); setBtn();
   return {
     get held() { return st.held; },

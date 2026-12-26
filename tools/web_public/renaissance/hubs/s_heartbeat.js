@@ -125,6 +125,7 @@ const HUB = {
 
   text(D) {
     const late = Math.round(100 * (D.late - 1));
+    put('where', 'NQ minutes to ' + H.md(D.to));
     put('span', D.n + ' sessions to ' + H.md(D.to) + ', ' + D.to.slice(0, 4));
     put('late', late === 0 ? 'as usual' : (late > 0 ? '+' : '−') + Math.abs(late) + '%');
     put('lateK', D.late_n + ' newest sessions against the year');
