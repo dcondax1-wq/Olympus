@@ -1,6 +1,6 @@
 """Fresh block, thrifty: settled S&P / Nasdaq markets Nov 14 to Dec 24 2026 with real 1-minute bid / ask (last 66 min) and hourly bid / ask of the daily ranges.
 All requests go through the shared clock (kx). Hourly tickers are built from their fixed 5 / 20-point grid around the futures level one hour before the close (never around the
-result), so no listing is needed. Restart = free (cache). Most useful first: daily hours, the 16:00 close, then the other hours in random order.
+result), so no listing is needed. Restart = free (cache). First the daily hours, then the 16:00 close and the other hours in turn, days in random order: a stopped run is an even sample.
     python research/kalshi26/k-index/harvest.py [--build]     # --build: only write the file from what is in the cache"""
 import datetime as dt, gzip, json, os, random, sys, hashlib, urllib.parse
 sys.path.insert(0, os.environ.get("KX", "/home/user/kshare")); import kx
@@ -86,7 +86,7 @@ def main():
         r = candles(list(tk), lo, hi, 1)
         for t, (s, ct, st, fs, cs) in tk.items():
             c = (r or {}).get(t)
-            if c and str(ct) in EV and s in EV[str(ct)]: put(s, t, ct, st, fs, cs)["m"] = {str((ct - k) // 60): q for k, q in c.items() if 0 <= ct - k <= 66 * 60}
+            if c and str(ct) in EV and s in EV[str(ct)]: put(s, t, ct, st, fs, cs)["m"].update({str((ct - k) // 60): q for k, q in c.items() if 0 <= ct - k <= 66 * 60})
         return r is not None
     done = 0; last = [ct for ct in cts if ct in D]; jobs = []
     for ct in last:
@@ -98,9 +98,25 @@ def main():
         if ct in D or ct + 3600 in rest or dt.datetime.fromtimestamp(ct, ET).hour % 2: continue
         g = [c for c in (ct, ct + 3600) if c not in D and c in cts]; tk = {t: (s, c, "greater_or_equal", k, None) for c in g for s in GRID for t, k in strikes(s, c, 19)}; rest.append((tk, ct - 4020, g[-1]))
     random.Random(26).shuffle(rest)
-    for tk, lo, hi in jobs + rest:
-        done += minutes(tk, lo, hi)
-        if done % 3 == 0 and not BUILD: print("minutes", done, "of", len(jobs) + len(rest), dt.datetime.now(ET).strftime("%H:%M"), len(rows), flush=True)
+    random.Random(7).shuffle(jobs); mix = [x for p in zip(jobs, rest) for x in p]; mix += rest[len(jobs):]          # the 16:00 close and the other hours in turn, days in random order
+    held = set()
+    if not BUILD:                                 # what earlier runs already hold is read from the cache, nothing is asked twice
+        for tk, lo, hi in mix:
+            f = os.path.join(kx.CACHE, hashlib.sha1((f"{kx.BASE}/markets/candlesticks?" + urllib.parse.urlencode(dict(market_tickers=",".join(tk), start_ts=lo, end_ts=hi, period_interval=1))).encode()).hexdigest() + ".json")
+            if os.path.exists(f): done += minutes(tk, lo, hi); held |= {v[1] for v in tk.values()}
+    # amendment 3: from here on the S&P alone, three settle hours a request
+    sp = []
+    for ct in cts:
+        h = dt.datetime.fromtimestamp(ct, ET).hour
+        if h not in (10, 13): continue
+        g = [c for c in (ct, ct + 3600, ct + 7200) if c in cts and c not in D]; tk = {t: ("KXINXU", c, "greater_or_equal", k, None) for c in g for t, k in strikes("KXINXU", c, 17)}
+        if tk: sp.append((tk, ct - 4020, g[-1], g))
+    random.Random(3).shuffle(sp)
+    for tk, lo, hi in mix if BUILD else []: done += minutes(tk, lo, hi)
+    for tk, lo, hi, g in sp:
+        if not BUILD and set(g) <= held: continue
+        ok = minutes(tk, lo, hi); done += ok
+        if ok and not BUILD: print("S&P hours", [dt.datetime.fromtimestamp(c, ET).strftime("%m-%d %H") for c in g], dt.datetime.now(ET).strftime("%H:%M"), len(rows), flush=True)
     rr = [r for r in rows.values() if r["m"] or r["h"]]
     with gzip.open(os.path.join(HERE, "data", "fresh.jsonl.gz"), "wt") as f:
         for r in sorted(rr, key=lambda r: (r["ct"], r["t"])): f.write(json.dumps(r, separators=(",", ":")) + "\n")

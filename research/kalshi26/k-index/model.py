@@ -126,12 +126,18 @@ def prints(sym):
 def _pr(sym): r = prints(sym); return [x[0] for x in r], [x[1] for x in r]
 
 
+@functools.lru_cache(None)
+def _hr(t): return dt.datetime.fromtimestamp(t, ET).hour
+
+
 def basis(sym, t, rule="trend"):
     """futures minus index as known at t. last: last print; med7: median of 7; prior: median of the last 7 from EARLIER days; trend: line through earlier days' last 28, read at t.
     The futures file is joined additively at the rolls, so the gap runs on smoothly over a roll."""
     T, B = _pr(sym); j = bisect.bisect_left(T, t - 60)
     if rule in ("prior", "trend"):
         d0 = int(dt.datetime.fromtimestamp(t, ET).replace(hour=0, minute=0, second=0).timestamp()); j = bisect.bisect_left(T, d0)
+    if rule == "hours7":                       # the 16:00 value holds the closing auction (Nasdaq 8 points of noise, against 4 at the other hours): never a base for the next day
+        k = [i for i in range(max(0, j - 14), j) if _hr(T[i]) != 16][-7:]; return None if len(k) < 3 or t - T[k[-1]] > 6 * 86400 else float(np.median([B[i] for i in k]))
     n = {"last": 1, "med7": 7, "prior": 7, "trend": 28}[rule]; tt, b = np.array(T[max(0, j - n):j], float), np.array(B[max(0, j - n):j])
     if len(b) < min(n, 5) or t - tt[-1] > 6 * 86400: return None
     if rule != "trend": return float(np.median(b))
@@ -140,8 +146,8 @@ def basis(sym, t, rule="trend"):
     k = np.polyfit((tt - t) / 86400, b, 1); return float(k[1])
 
 
-RULE = {"ES": ("trend", 2.0), "NQ": ("trend", 8.0)}
-if os.path.exists(os.path.join(HERE, "basis.json")): RULE = {k: tuple(v) for k, v in json.load(open(os.path.join(HERE, "basis.json"))).items()}
+RULE = {"ES": ("hours7", .90, 2.4), "NQ": ("hours7", 3.95, 8.0)}      # rule, noise in points at the hours, noise at 16:00 (official close against the last future)
+if os.environ.get("BASIS1"): RULE = {"ES": ("last", .93, .93), "NQ": ("med7", 4.36, 4.36)}      # the first run, kept to repeat it
 
 
 def level(sym, t):
@@ -164,18 +170,16 @@ def state(sym, t, ct, other=None):
     if lv is None or s >= c: return None
     s5 = min(int(s), int(c) - 1); sg = sigma(sym, day, s5, int(c), day_of_move=other)
     if sg is None: return None
-    return lv, math.hypot(sg * math.sqrt((c - s) / (c - s5)) * lv, RULE[sym][1]), c - s5
+    return lv, math.hypot(sg * math.sqrt((c - s) / (c - s5)) * lv, RULE[sym][2 if c == 192 else 1]), c - s5
 
 
 if __name__ == "__main__":
     res = {}
     for sym in ("ES", "NQ"):
         T, B = _pr(sym); best = None
-        for rule in ("last", "med7", "prior", "trend"):
+        for rule in ("last", "med7", "prior", "trend", "hours7"):
             e = [(B[i] - b) for i in range(30, len(T)) if (b := basis(sym, T[i], rule)) is not None]; e = np.array(e); rob = 1.4826 * np.median(np.abs(e - np.median(e)))
             print(sym, rule, "n", len(e), "error median %.2f robust sd %.2f sd %.2f" % (np.median(e), rob, e.std())); best = min(best or (9e9,), (rob, rule))
-        res[sym] = (best[1], round(float(best[0]), 2))
-    json.dump(res, open(os.path.join(HERE, "basis.json"), "w")); print(res)
     for sym in ("NQ", "ES"):
         days, P, off = grid(sym)
         for s, c in SETS[:3] + SETS[9:12] + SETS[18:]:
