@@ -85,7 +85,7 @@ export function name(node, raw, at0) {
     let i = at0 || 0; if (node.nodeType === 3) { const r = doc.createRange(); r.setStart(B, 0); try { r.setEnd(node, Math.min(at0 || 0, node.data.length)); i = r.toString().length; } catch (_) { /* the start */ } }
     out.line = sentence(full, i); const s = out.line;
     /* the nearest words: those before it, else those after it */
-    const cut = s.indexOf(raw), near = cut < 0 ? s : (tidy(s.slice(0, cut).split(/[.;:,(]\s|\s[–-]\s| · /).filter(letters).pop() || '', 60) || tidy(s.slice(cut + raw.length).split(/[.;,)]\s| · /)[0] || '', 60));
+    const cut = s.indexOf(raw), near = cut < 0 ? s : (tidy(s.slice(0, cut).split(' · ').pop().split(/[.;:,(]\s|\s[–-]\s/).filter(letters).pop() || '', 60) || tidy(s.slice(cut + raw.length).split(/[.;,)]\s| · /)[0] || '', 60));
     out.label = one(near || s, 60); out.prose = true; return;
   }
   /* a tile: the caption beside, above or under it. The smallest box round it that has words; of its captions the nearest one */
