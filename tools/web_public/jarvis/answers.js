@@ -397,11 +397,11 @@ A.plan = async (q, o) => {
     const atl = m && m.atlas;
     if (ACC_LIT.test(n) || has(n, '\\bpass\\b')) {
       const lit = m && m.lit;
-      if (has(n, '\\bpass\\b')) return done(`Zlarior 50K needs ${lit ? usd0(lit.toGo) : 'its target'} more to pass. Estimated pass date: ${md(z50.funded_med) || 'unknown'} (middle of 1,000 simulated runs, not a promise).${ageNote(m)}`, link('mffu'), [L]);
-      return done(`Zlarior's first payout: about ${md(z50.first_pay_med) || 'unknown'} (~${usd(z50.first_pay_usd)} to you), once it passes (est. ${md(z50.funded_med)}). Estimates, not a promise.`, link('mffu'), [L]);
+      if (has(n, '\\bpass\\b')) return done(`Zlarior 50K needs ${lit ? usd0(lit.toGo) : 'its target'} more to pass. Estimated pass date: ${md(z50.funded_med) || 'unknown'} (the middle date of the test runs that pass; many never do, so not a promise).${ageNote(m)}`, link('mffu'), [L]);
+      return done(`Zlarior's first payout: about ${md(z50.first_pay_med) || 'unknown'} (~${usd(z50.first_pay_usd)} to you), once it passes (est. ${md(z50.funded_med)}). Only counting the runs that get there, not a promise.`, link('mffu'), [L]);
     }
     const head = atl ? `ATLAS is at ${usd0(atl.profit, true)} (MFFU counts from $0): ${usd0(atl.toGo)} to its first payout ($250 at $1,350), then the max request, $1,000 at $2,100 (${usd0(Math.max(0, 2100 - (atl.profit || 0)))} to go).` : '';
-    return done(`${head} Estimated first payout: ${md(a25.first_pay_med) || 'unknown'} for ATLAS${z50.first_pay_med ? `, ${md(z50.first_pay_med)} for Zlarior 50K` : ''}${z50.funded_med ? ` (it passes ~${md(z50.funded_med)})` : ''}. Estimates, not a promise.${ageNote(m)}`, link('mffu'), [L]);
+    return done(`${head} Estimated first payout: ${md(a25.first_pay_med) || 'unknown'} for ATLAS${z50.first_pay_med ? `, ${md(z50.first_pay_med)} for Zlarior 50K` : ''}${z50.funded_med ? ` (it passes ~${md(z50.funded_med)})` : ''}. Only counting the runs that get there; many do not, so not a promise.${ageNote(m)}`, link('mffu'), [L]);
   }
   if (has(n, '\\b(7 ?day|need to trade|trade by|trade \\w+ by|keep alive|keep-alive|inactiv\\w*|keep (my )?accounts?)\\b') || (has(n, '\\bdeadlines?\\b') && m && m.k7)) {
     const k = m && m.k7;

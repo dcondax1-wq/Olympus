@@ -37,7 +37,7 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=19', biz: './biz.js?v=b22', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+export const PATHS = { data: './data.js', answers: './answers.js?v=20', biz: './biz.js?v=b22', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
   plancore: '../renaissance/plancore.js', connect: './connect.js?v=10', fixit: './fixit.js?v=11', now: './now.js?v=6', agent: './agent.js?v=4',
   book: './book.js?v=4', meaning: './meaning.js?v=2', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
   talk: './talk.js?v=1' };
@@ -525,7 +525,7 @@ export function createJarvis(opts) {
     await within(ready, 6000); if (!Talk) return null; const m = Talk.match(t, lastR ? lastR.intent : '', lastR ? lastR.text : '', lastQ); if (!m) return null; await within(packsP, 4000);
     if ((agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending))) return null;
     try { if (!REAL.test(m.id || '') && packs.some((p) => !OLD_PACKS.test(p.id) && (m.id !== 'simple' || p.id === 'coach') && typeof p.match === 'function' && p.match(t))) return null; } catch (_) { /* ours */ }
-    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|minepart|backagain)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
+    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|free|minepart|backagain)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
     if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); if (r && r.text && !NOANS(r)) return { ...r, asked: m.to }; const e = Talk.emptyOf(m.to); return e ? norm(e, 'talk') : null; }
     const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { q: lastQ, text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
     return r && r.text ? norm(r, 'talk') : null;
