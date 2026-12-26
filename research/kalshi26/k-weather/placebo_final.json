@@ -1,0 +1,19 @@
+{
+"what": "final",
+"slope_c": -1.5,
+"placebo_mean_c": 0.88,
+"placebo_as_low": 0.1,
+"slope_with_city_and_price_removed_c": -2.83,
+"calm_by_month": {
+"2026-11": [
+72,
+-6.39
+],
+"2026-12": [
+103,
+3.18
+]
+},
+"bets_a_week": 25.0,
+"cities": 20
+}
