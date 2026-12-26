@@ -16,7 +16,7 @@ pause
 exit /b
 
 :nopy
-echo  [FIX] Python not found. Run ONE_TIME_SETUP.bat first, or send Claude a photo of this window.
+echo  [FIX] Python not found. Install Python 3.12 from python.org and tick "Add python.exe to PATH", then double-click this again.
 echo.
 pause
 endlocal

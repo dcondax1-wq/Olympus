@@ -1,5 +1,7 @@
 # KALSHI: the one page (K8 gold/silver clock bets, $55, live from Monday 2026-11-23)
 
+> **Check the date.** Kalshi is paper only today. "Live from Monday 2026-11-23" was the plan then. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Updated 2026-11-20 (day-kalshi). Older Kalshi docs (KALSHI_GO_LIVE, KALSHI_VM_UPDATE, KALSHICITY, KALSHI_PUBLISH, the planner
 comparison) are about the retired crypto bot on the Oracle VM and the old kalshi-feed; **this page is the current one**.
 

@@ -13,6 +13,8 @@ description: >
 allowed-tools: Read, WebFetch
 ---
 
+> **In this repo only this page was copied.** The `reference/...` and `../../shared/...` files it names are not here. If the `small-business` plugin is installed, use `small-business:invoice-chase` (it has them); if not, work from the steps below.
+
 # Invoice Chase
 
 ## Quick start

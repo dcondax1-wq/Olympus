@@ -16,7 +16,7 @@ The same card on the PC's own bot page: `http://127.0.0.1:8766/api/pc/doctor?tex
 | UPDATE | auto-update from the backup repo is connected | `python -X utf8 -m engine.autoupdate --connect` (bot server stopped) |
 | HEAL | (2026-11-20) the self-heal's last run: what it fixed by itself, what it could not (docs/SELF_HEAL.md); shown once it ran | `python -X utf8 tools/pc_doctor.py --heal --apply` |
 
-Most likely cause today (from the code, 2026-11-17): the report task OlympusPCReport is not installed (SETUP_EVERYTHING
+History, the cause found on 2026-11-17 (fixed since; the PC reports now): the report task OlympusPCReport was not installed (SETUP_EVERYTHING
 skips the step that installs it when both evals are already armed), and the PC never connected to the backup repo
 (BOTS_BACK set `credential.interactive=never` in the bot folder, which kept the GitHub sign-in window from opening), so the
 2026-11-16 report keeper that would re-install the task never reached the PC. The GitHub heartbeat branch is silent since

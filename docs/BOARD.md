@@ -12,7 +12,7 @@ One event log that the bot, the owner and Claude all write and all read.
 | Claude | `python tools/board.py note "..."` / `owner "..."` -> `data/board/shared.jsonl` (TRACKED: ships to the PC with the next update) | `python tools/board.py read` (under 40 lines) |
 
 Kinds: eval_passed, eval_failed, account_locked, order_rejected, payout_ready, payout_requested, balance, bot_started, bot_stopped,
-pc_silent, owner_note, claude_note, plan_changed.
+pc_silent, owner_note, claude_note, plan_changed, daily_review (the nightly self-review), brief (the 07:30 ET morning brief).
 
 How it travels (all privacy-passed: broker ids to the last 4 digits, no PC name, no folder, no email; BLITZ hidden):
 - heartbeat.json `"board"` (every beat, <= 6 KB; `bot_started` / `bot_stopped` noted there)

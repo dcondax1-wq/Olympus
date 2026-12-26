@@ -1,11 +1,11 @@
 # The .bat files: where each one is (night-cleanup 2026-11-22)
 
 **Simplest (2026-12-24): the OLYMPUS PC Desktop icon (`tools\bat\OLYMPUS.bat`): 5 big buttons + More.** The full list: double-click `TRADE_HOME.bat`. Every owner step is a number in its menu; `M` = More tools lists every other button.
-The 42 rarely used / one-time / undo files moved to `tools\bat\` and still work there (each finds the bot folder by itself:
+The rarely used / one-time / undo files live in `tools\bat\` and work from there (each finds the bot folder by itself:
 its first lines set `LE_HOME`). Scheduled tasks never ran a .bat (they run python / powershell directly), so nothing on the PC's
 timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat` line yourself: run it again from `tools\bat\RUN_MONEY.bat`'s top comment.
 
-## Kept at the top of the folder (12)
+## Kept at the top of the folder (13)
 
 | File | Why it stays | Menu |
 |---|---|---|
@@ -23,7 +23,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `UPDATE.bat` | the manual update the bot's own messages name (engine/autoupdate, self_heal) | menu 7 |
 | `UPDATE_FROM_ZIP.bat` | RECOVERY: the update when GitHub is down; you drag the zip onto it in the bot folder | menu M -> 12 |
 
-## Moved to tools\bat\ (42)
+## In tools\bat\ (59)
 
 | Old name (top folder) | Now | Menu |
 |---|---|---|
@@ -31,6 +31,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `ALERTS_OFF.bat` | `tools\bat\ALERTS_OFF.bat` | menu M -> 5, menu 5 -> 4 |
 | `ALERTS_ON.bat` | `tools\bat\ALERTS_ON.bat` | menu M -> 4, menu 5 -> 3 |
 | `BACKUP_SETUP.bat` | `tools\bat\BACKUP_SETUP.bat` | menu 12 |
+| `BIG_CLEAN.bat` (new, owner 12-25 "clean my pc") | `tools\bat\BIG_CLEAN.bat` | - (no menu number yet: double-click it; one window shows what goes before anything is removed; `scripts/big_clean.ps1`) |
 | `BOTS_BACK.bat` | `tools\bat\BOTS_BACK.bat` | menu M -> 7 |
 | `BOT_LITE.bat` | `tools\bat\BOT_LITE.bat` | menu M -> 22 |
 | `CLEAN_PC.bat` | `tools\bat\CLEAN_PC.bat` | menu M -> 19 |

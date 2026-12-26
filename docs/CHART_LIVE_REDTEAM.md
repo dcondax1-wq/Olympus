@@ -13,7 +13,7 @@ Tested = a check in `tests/test_chartlink.py`, `test_chartdata.py` or `test_live
 | Account ids, names | the answers hold only bar, price, contract and clock fields (tested by name) | none known |
 
 ## What could hurt the bot
-SETUP_EVERYTHING never switches this on: only `LIVE_LINK.bat` passes `-Chart` (tested).
+SETUP_EVERYTHING never switches this on: only `tools/bat/LIVE_LINK.bat` passes `-Chart` (tested).
 
 | Risk | What stops it | Left over |
 |---|---|---|

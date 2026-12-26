@@ -210,7 +210,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Apollo (`apollo`) | Trading | trading | Your weekly review and the one rule for | `fixture.json`, `../odeon/trades.json` | `tests.test_apollo_page` |
 | Ares (`ares`) | Trading | trading | The war room: GO, WAIT or HALT | `../data.json`, `jarvis.json`, `rules.json`, `../home.json` | `tests.test_ares_page` |
 | Argus (`argus`) | Trading | trading | The hundred eyes: what to fix | bundled fixture / its own files | `tests.test_argus_page` |
-| Board (`board`) | Trading | trading | What the bot, you and Claude know: accounts | `board.json`, `../business/accounts.json`, `fixture.json`, `../nq/fixture.json` | `tests.test_board` |
+| Board (`board`) | Trading | trading | What the bot, you and Claude know: accounts | `board.json`, `../business/accounts.json`, `fixture.json`, `../pc_off.json`, `../nq/fixture.json` | `tests.test_board` |
 | Chronos (`chronos`) (retired) | Trading | trading | Time and the session clock | `../odeon/trades.json`, `fixture.json` | `tests.test_chronos_page` |
 | Demeter (`demeter`) | Trading | trading | Account health: drawdown dials, payout rules | `fixture.json`, `../home.json`, `../ledger/rules.json`, `../plutus/roadmap.json` | `tests.test_demeter_page` |
 | Epilogue (`epilogue`) | Trading | life | Your week in 60 seconds: the Sunday review | `fixture.json`, `../home.json`, `../odeon/trades.json`, `../money/index.json` | `tests.test_epilogue_page` |
@@ -257,7 +257,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Pheme (`pheme`) (retired) | Markets & Brain | trading | The word on the street: releases, and NQ's | `fixture.json`, `stats.json` | `tests.test_pheme_page` |
 | Pythia (`pythia`) | Markets & Brain | trading | The risk calendar: the next 14 days, and | `fixture.json`, `events.json`, `../home.json` | `tests.test_pythia_page` |
 | Dionysus (`dionysus`) | Kalshi | kalshi | The Kalshi desk: guard, what-if, scan. Suggestions only | `fixture.json`, `../kalshicity/edges.json`, `../kalshicity/whatif.json`, `../kalshi/k8.json`, `../kalshicity/learned.json`, ... | `tests.test_dionysus_page` |
-| Kalshi (`kalshi`) | Kalshi | kalshi | Kalshi bot · from your PC | bundled fixture / its own files | `tests.test_kalshi_page` |
+| Kalshi (`kalshi`) | Kalshi | kalshi | Kalshi bot · from your PC | `../pc_off.json` | `tests.test_kalshi_page` |
 | Kalshi City (`kalshicity`) (retired) | Kalshi | kalshi | The Kalshi bot's edges as a night city | `fixture.json`, `edges.json`, `learning_log.json`, `hypotheses.json`, `learned.json` | `tests.test_kalshicity_page` |
 | Sibyl (`sibyl`) | Kalshi | kalshi | Prediction-market edges after fees: paper picks, ruin odds | `fixture.json`, `../money/sibyl.json`, `../money/sibyl_forward.json`, `../kalshicity/suggestions.json`, `suggestions_fixture.json` | `tests.test_sibyl_page` |
 | Tyche (`tyche`) | Kalshi | kalshi | The Kalshi bets as a 3D fortune wheel | bundled fixture / its own files | `tests.test_tyche_page` |

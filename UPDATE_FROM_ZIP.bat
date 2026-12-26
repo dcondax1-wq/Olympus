@@ -65,7 +65,7 @@ echo        or drag the zip onto UPDATE_FROM_ZIP.bat. Nothing was changed.
 goto :end
 
 :nopython
-echo  [FIX] Python not found. Double-click tools\bat\ONE_TIME_SETUP.bat first. Nothing was changed.
+echo  [FIX] Python not found. Install Python 3.12 from python.org and tick "Add python.exe to PATH", then double-click this again. Nothing was changed.
 
 :end
 echo.

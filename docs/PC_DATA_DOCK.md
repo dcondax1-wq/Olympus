@@ -1,5 +1,9 @@
 # PC data dock (branch `pc-data`)
 
+> **Nothing has arrived (checked 2026-12-26 with `git ls-remote`): branch `pc-data` does not exist on `dcondax1-wq/Olympus`.** So the commands
+> below find no day. Why is not proven from here (no push sign-in on the PC is the likely cause; `python -X utf8 -m engine.pc_dock status` on the PC
+> says). The repo is public today: whether trades should go to a branch there at all is a question for the lead (`docs/DATA_PIPE.md` says no).
+
 Why: on 2026-12-02 the cloud could not see why the ATLAS funded trade went wrong; it only had the public status post.
 Now the PC sends the whole day to the cloud every evening.
 

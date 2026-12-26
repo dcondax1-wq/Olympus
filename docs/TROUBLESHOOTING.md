@@ -18,7 +18,7 @@ words are used in the phone notices (`engine/ops_checks.py`, table `ERRORS`). Da
 | 11 | **Clock** off by seconds | Settings > Time & language > Date & time: **Set time automatically** on, **Sync now**. |
 | 12 | **Heartbeat push failed** (phone says "PC bot silent" while it runs) | Git sign-in expired. Open a terminal in the bot folder, run `git fetch`, sign in when the window asks; then STOP BOT + LE START. |
 | 13 | **UPDATE**: "git pull failed" / "changed by hand" | The old version keeps running. Don't edit files in the bot folder. Send the UPDATE window (photo) to Claude. |
-| 14 | **UPDATE / HEALTH**: "Python package is missing" | Double-click **LE UPDATE** (it runs pip install). Or in the bot folder: `python -m pip install -r requirements.txt`. |
+| 14 | **UPDATE / HEALTH**: "Python package is missing" | Double-click **UPDATE.bat** in the bot folder (it runs pip install). Or in the bot folder: `python -m pip install -r requirements.txt`. |
 | 15 | **Disk space** red | Empty the Recycle Bin; Settings > System > Storage > **Cleanup recommendations**. Old logs are zipped and backups pruned by themselves. |
 
 More:
@@ -27,8 +27,9 @@ More:
   (`docs/NOTIFICATIONS.md`). The PC links itself on the next cloud run (heartbeat on).
 - **No 01:40 notice**: the helper task is missing or the PC was asleep. Double-click `tools/bat/SETUP_SHORTCUTS.bat` once (it adds the
   task `LiquidityEngineOps`); its log is `logs\ops-YYYYMMDD.log`.
-- **Contract roll** (Dec 2026: MNQ 12-26 -> MNQ 03-27 on Thu Dec 10): on Wed Dec 9 after 16:00 ET change the LE_BarFeed
-  chart's instrument to **MNQ 03-27**, Data Series > Days to load **30**, OK, then HEALTH CHECK. Orders switch by themselves.
+- **Contract roll** (next: MNQ 03-27 -> MNQ 06-27 on Thu Mar 11 2027; the phone reminds you 7 days and 1 day before): on
+  Wed Mar 10 after 16:00 ET double-click `tools/bat/ROLL.bat`, or change the LE_BarFeed
+  chart's instrument to **MNQ 06-27**, Data Series > Days to load **30**, OK, then HEALTH CHECK. Orders switch by themselves.
 - **State lost after a crash**: `backups\le-backup-YYYYMMDD-HHMM.zip` has the last 14 nights (bot state, NinjaTrader
   brackets, ledgers, bars). Ask Claude before restoring one.
 - One error line you don't understand: in the bot folder, `python -m engine.ops_checks --translate "<the line>"`.

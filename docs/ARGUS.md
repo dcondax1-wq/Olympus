@@ -76,7 +76,8 @@ recovery decision, capped). On the PC: `python -X utf8 -m engine.argus` (the sta
 ## NinjaTrader: the one-time settings (so a reopen comes back by itself)
 
 1. **Connect on startup.** NinjaTrader > Connections > Configure > your MFFU connection (and the data connection if separate) >
-   tick **Connect on startup**, save the password there > OK. (MONDAY_SETUP prints whether it is on.)
+   tick **Connect on startup**, save the password there > OK. (MONDAY_SETUP prints whether it is on.) His NinjaTrader has no such menu (owner 12-15, 12-21): click the
+   connection by hand after a restart (or `tools/bat/PC_SETUP.bat`, item `ntauto`, sets it in NinjaTrader's config file while it is closed).
 2. **NinjaTrader's own log-in.** If NinjaTrader asks for its own account log-in when it starts, tick "Remember me" / save the
    password. ARGUS never types a password or touches a log-in window; with a prompt up it will report "NinjaTrader runs but sends
    no bars".

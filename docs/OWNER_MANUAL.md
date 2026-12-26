@@ -1,7 +1,9 @@
 # Owner manual: everything in one place (2026-11-20)
+
+> **Check the date.** "Your week" and "new this week" are from Nov 20-22; accounts and payouts were corrected Dec 26. The emergency cards still hold. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
 Owner (2026-11-19): "It's getting confusing ... I need to know exactly what's happening, how much, or what I need to do."
 Phone copy: **hub/manual.html** (works offline once opened; same facts as this file; tests.test_owner_manual keeps them equal).
-Numbers below are from the PC's report on Nov 20, 6:00 ET. Live numbers: the ZEUS page (hub/zeus.html) or the Board.
+Live numbers: the ZEUS page (hub/zeus.html) or the Board.
 
 ## Your week (from Nov 23)
 
@@ -22,19 +24,20 @@ re-syncs when the bot is flat; phone alerts need no setup (the Olympus app + ntf
 manager's next move; the daily MFFU rule check; the brief and the evening summary.
 
 **What only you can do:** type the live phrase (I ACCEPT LIVE RISK); buy accounts on MFFU; request payouts in the MFFU dashboard
-(left menu Payouts), then TRADE_HOME -> P; answer the 2 Decide cards (the Rapid EOD 50K plan, fast entry). Claude never buys, arms
+(left menu Payouts), then TRADE_HOME -> P; answer the open Decide cards on the Board. Claude never buys, arms
 or requests anything.
 
 ## 1. Who is who
 
 ### Accounts (all MFFU)
 
-| Account | Plan | Stage | Who trades it | Money now (Nov 20) |
+| Account | Plan | Stage | Who trades it | The goal (live $: Board or ZEUS) |
 |---|---|---|---|---|
-| Zlarior 50K | Builder 50K ($91.80) | Eval | Zlarior | $49,193. Needs +$3,807 to pass. $1,025 room |
-| ATLAS 25K | Builder 25K ($63) | **Funded** | ATLAS | $24,887. First $1,000 payout at about $27,100 ($2,100 profit as MFFU shows it; a push tells you, N5). $887 room |
-| Zlarior 25K #2 | Builder 25K ($63) | Eval | Zlarior | $25,000. Needs +$1,500 to pass. $1,000 room |
-| Rapid EOD 25K | Rapid EOD 25K ($97.20) | Bought, not added yet | Zlarior + ATLAS (when added) | Not on the PC yet: add it (card 9 below) |
+| Zlarior 50K | Builder 50K ($91.80) | Eval | Zlarior | Pass at $53,000 (+$3,000). Max loss $2,000 |
+| ATLAS 25K | Builder 25K ($63) | **Funded** | ATLAS | First payout $250 at $26,350 ($1,350 profit as MFFU shows it; your choice of Nov 23), then $1,000 at $27,100 ($2,100). A push tells you, N5 |
+| Zlarior 25K #2 | Builder 25K ($63) | Eval | Zlarior | Pass at $26,500 (+$1,500). Max loss $1,000 |
+| Rapid EOD 25K | Rapid EOD 25K ($97.20) | Eval, since Nov 20 | Zlarior + ATLAS | Pass at $26,500 in 4+ days, no day over 30% of the profit |
+| Rapid EOD 25K #2 | Rapid EOD 25K ($97.20) | Eval, since Dec 4 | Zlarior + ATLAS | The same |
 
 ### Bots
 
@@ -79,7 +82,7 @@ or requests anything.
 |---|---|
 | Sun / Mon, once | **MONDAY_SETUP.bat** (double-click, NOT as administrator): update, clock, start (you type I ACCEPT LIVE RISK once), alert test. See "What runs by itself". |
 | Sun 18:00 ET | Market opens. The bot must be running by now (after a weekend update: MONDAY_SETUP.bat or START BOT). |
-| Mon-Fri | Trading days as above. Zlarior aims for 2-4 trades a week; many days have 0 trades. That is normal. |
+| Mon-Fri | Trading days as above. Zlarior trades a few times a week; many days have 0 trades. That is normal. |
 | Fri from 16:15 | Weekly review page (Business > ZEUS this week): $ per account, trades vs plan, next week's news days. |
 | Fri / Sat 17:02 | Evals take code updates only now, so an update never stops them midweek. |
 
@@ -87,7 +90,7 @@ or requests anything.
 
 | What | Fact |
 |---|---|
-| Payout (Builder funded, ATLAS) | When ATLAS's 25K reaches about **$27,100** and has 2+ traded days, and no single day is more than half the profit: request **$1,000** on the MFFU dashboard after the close. The bot never asks MFFU for you. |
+| Payout (Builder funded, ATLAS) | When ATLAS's 25K reaches about **$27,100** and has 2+ traded days, and no single day is more than half the profit: request **$1,000** on the MFFU dashboard after the close. The very first payout comes sooner: **$250 at $26,350** (your choice of Nov 23). The bot never asks MFFU for you. |
 | What you keep | Builder: **80%** ($1,000 asked = $800 to you). Rapid: **90%**. |
 | Tax pot | The day a payout lands, move **30%** to a separate savings account ($800 in = $240 to the pot, about $560 is yours). Next federal estimated payment: **Jan 15, 2027** (IRS Direct Pay, 1040-ES). Not tax advice. |
 | After you are paid | Tell the PC (line below). The next cycle counts from $26,100. |
@@ -108,7 +111,7 @@ python -X utf8 -m engine.account_b --payout YYYY-MM-DD=1000
 | **Floor** | The balance where the account fails (best close minus the max loss). |
 | **To pass** | $ still needed to pass an eval (50K: +$3,000; 25K: +$1,500 from the start). |
 | **Eval / funded** | Eval = the test you pay for. Funded = passed, real payouts. |
-| **DLL** | Daily loss limit. MFFU's soft daily loss: hit it and the account pauses for the day, it does not fail. Builders: $1,000. Rapid EOD 25K: $500. The bot sizes so one full stop stays inside it. |
+| **DLL** | Daily loss limit. MFFU's soft daily loss: hit it and the account pauses for the day, it does not fail. Builder 50K: $1,000. Builder 25K: $600. Rapid EOD 25K: $500. The bot sizes so one full stop stays inside it. |
 | **EOD** | End of day: Rapid EOD measures the max loss from the day's closing balance, not from every tick. |
 | **Limit 0** | MFFU lets the account hold 0 contracts right now: 16:10-18:00 ET every day (normal), or the account hit its DLL, failed or passed. |
 | **R** | One unit of risk: what the trade loses at its stop. +2R = won twice the risk. |
@@ -248,7 +251,7 @@ Check it any time at the PC: which accounts are on, the last result, the next pl
 - **You see:** "Connected: test delivered", and Telegram gets "Olympus alerts are ON". Test later: that page's Send a test alert, or tools/bat/TEST_ALERT.bat at the PC: the phone gets "TEST: Zlarior 50K LONG opened ..." (no trade placed). At the PC instead: ALERTS_SETUP.bat (1 = Telegram, 2 = Discord, 3 = both). Back to the old way: tools/bat/ALERTS_OFF.bat (tools/bat/ALERTS_ON.bat undoes it). 23:00-07:00 ET alerts come silent; "bot stopped" and hedge alarms still ring. No sound at all: iPhone Settings > Notifications > Telegram > Allow + Sounds.
 
 ### N5. Payout push: when to ask MFFU for money
-- **What:** When a funded account reaches your plan line you get ONE push: "PAYOUT READY: request $1,000". 25K: $1,000 at $2,100 profit. 50K: $2,000 at $4,100 profit (MFFU shows funded accounts from $0). It also needs 2+ traded days and no day over half the profit.
+- **What:** When a funded account reaches your plan line you get ONE push: "PAYOUT READY: request $1,000". 25K: the first one $250 at $1,350 profit, then $1,000 at $2,100 profit. 50K: $2,000 at $4,100 profit (MFFU shows funded accounts from $0). It also needs 2+ traded days and no day over half the profit.
 - **When:** The day the push comes, after the close.
 1. Request the amount in the MFFU dashboard. The bot never asks MFFU for you.
 2. Record it at the PC with the line printed in the push.
