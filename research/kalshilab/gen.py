@@ -114,8 +114,12 @@ L += ["", "The five best cells of each family on the older part, and what they d
 for F in (W, B):
     for k in ("taker_cells", "maker_cells"):
         for c in F[k]["cells"][:5]: L.append(f"| {c['cell'].replace(' | ', ', ')} | {sg(c['pick'])} | {sg(c['check'])} |")
+lm = next(c for c in R["weather"]["taker_cells"]["cells"] if c["cell"] == "taker | low morning | buy yes | 95-99.5c")
+if lm["pick"]["won"] == lm["check"]["won"] == 1.0:
+    luck = (1 - lm["pick"]["c_per"] / 100) ** lm["pick"]["n"] * (1 - lm["check"]["c_per"] / 100) ** lm["check"]["n"]; nn = lm["pick"]["n"] + lm["check"]["n"]
+    L += ["", f"**The one cell to keep watching: overnight-low ranges already at 95 to 99.5c in the morning.** {nn} of {nn} won, about 2c each. If the price were exactly fair, a clean run that long still happens {100*luck:.0f}% of the time, and we looked at {cells} cells. One loss costs about 50 wins. Not proof; watch-only."]
 L += ["", "Every cell is in `research/kalshilab/results.json`.", "", "## 5. What these numbers cannot tell", "- Quotes are the last ones of each hour, not fills. Real orders in thin books do worse.",
-      "- Six weeks of one winter. The other kinds are a sample of the busiest series, not all of Kalshi.", "- A 95-99c bucket that never lost has a range that is too narrow: it has not met its first loss.",
+      "- Thin or missing kinds: crypto, politics, mentions and science have too few usable bets to judge; elections and companies gave no usable market; two requests failed for good.", "- Six weeks of one winter. The other kinds are a sample of the busiest series, not all of Kalshi.", "- A 95-99c bucket that never lost has a range that is too narrow: it has not met its first loss.",
       "- Decision times use the scheduled end, known in advance. Markets already closed by then are left out, as they would be live.", "- The gold and silver prices come from public trades 20 seconds after the open; nobody has sent such an order from this system.", ""]
 os.makedirs(os.path.join(ROOT, "docs", "kalshilab"), exist_ok=True)
 open(os.path.join(ROOT, "docs", "kalshilab", "BACKTEST_RESULTS.md"), "w", encoding="utf-8").write("\n".join(L))
