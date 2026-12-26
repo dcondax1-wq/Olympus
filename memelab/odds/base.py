@@ -200,9 +200,13 @@ def one_moment(plan, m, clock):
             for j, c in enumerate(calls_for(r, blk)):
                 todo.append(c)
                 back.append((i, (g, j)))
+    ask = {}
+    for k, c in zip(back, todo):                   # logs and states may live on two nodes
+        ask.setdefault("logs" if c[0] == "eth_getLogs" else "state", []).append((k, c))
     got = {}
-    for k, v in zip(back, many(N["state"], todo, N["batch"])):
-        got[k] = v
+    for where, part in ask.items():
+        size = 3 if where == "logs" and CHAIN == "ethereum" else N["batch"]
+        got.update(zip([k for k, _ in part], many(N[where], [c for _, c in part], size)))
     rows = []
     for i, r in enumerate(chosen):
         dec = (words(got[(i, "dec")]) or [18])[0]
