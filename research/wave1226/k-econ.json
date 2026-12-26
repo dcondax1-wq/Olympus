@@ -133,6 +133,8 @@
   "A release comes once a month: about 12 new checks a year for each ladder, so small edges cannot be proven soon.",
   "The size on offer is known only for today's books, not for past releases.",
   "The Bureau of Labor Statistics calendar page refuses automated readers, so its release times come from Kalshi's closing times.",
-  "GDP and core PCE were read only at the strikes nearest the nowcast (Kalshi answered slowly tonight)."
+  "GDP and core PCE were read only at the strikes nearest the nowcast (Kalshi answered slowly tonight).",
+  "Core CPI year on year has only one release in the test; the oldest core PCE releases were not fetched in time.",
+  "The best lead (NO on the middle strike, three days before) needs about 60 new release days before anyone may believe it."
  ]
 }
