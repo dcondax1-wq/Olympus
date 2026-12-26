@@ -4,10 +4,12 @@ const root = document.documentElement, calm = matchMedia('(prefers-reduced-motio
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const keep = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 
+const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
+barTint();
 $$('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => {
   const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
   root.dataset.theme = t; try { localStorage.setItem('site.theme', t); } catch { /* */ }
-  dispatchEvent(new Event('themechange'));
+  barTint(); dispatchEvent(new Event('themechange'));
 }));
 
 const sheet = $('#menu');
