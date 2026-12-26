@@ -244,7 +244,8 @@ def strategy_of(r: dict, live: list) -> tuple:
     """night-payday 12-15 (lead): (the strategy that FIRED a live fill, its ATLAS member). A row's "bot" used to be its ACCOUNT's bot,
     so the ATLAS signals the Zlarior accounts take (the combo lane: Dec 2 02:30 MACD, Dec 4 10:15 S/R, Dec 9 03:05 EMA / 09:30 MACD)
     were summed as LIT: "LIT -$1,760" = paper -$1,538 + real LIT signals -$992 + ATLAS signals +$770. A fill is ATLAS when it carries
-    an ATLAS member, sits on an ATLAS account, or enters the same minute + side as a live ATLAS-member fill; else LIT."""
+    an ATLAS member, sits on an ATLAS account, enters the same minute + side as a live ATLAS-member fill, or the live-gap journal
+    names it as a combo-lane fill (combo_rows); else LIT."""
     if r.get("m"):
         return "ATLAS", r["m"]
     acct_bot = (LT.ACCOUNTS.get(r.get("ak") or "") or (None, None))[1]
@@ -254,7 +255,34 @@ def strategy_of(r: dict, live: list) -> tuple:
         return "ATLAS", twin["m"]
     if acct_bot == "ATLAS":
         return "ATLAS", ""
+    m = combo_rows().get((r.get("ak"), r.get("day"), r.get("hm"), r.get("side")))
+    if m is not None:
+        return "ATLAS", m
     return "LIT", ""
+
+
+_COMBO = None
+
+
+def combo_rows() -> dict:
+    """12-25: {(account, day, "HH:MM", side): member} of the combo-lane fills the live-gap journal names (kind COMBO). Dec 22 04:10 was
+    ATLAS's MACD signal on both Zlarior accounts, but the funded 25K did not take it, so no fill carried the member and -$171.80 went to LIT."""
+    global _COMBO
+    if _COMBO is None:
+        _COMBO = {}
+        try:
+            with open(os.path.join(ROOT, "research", "livegap", "journal.jsonl"), encoding="utf-8") as f:
+                for line in f:
+                    try:
+                        j = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(j, dict) and j.get("kind") == "COMBO" and j.get("bot") == "ATLAS":
+                        m = re.search(r"ATLAS (MACD|EMA|S/?R)\b", str(j.get("detail") or ""))
+                        _COMBO[(j.get("account"), j.get("day"), j.get("when"), j.get("side"))] = {"SR": "S/R"}.get(m.group(1), m.group(1)) if m else ""
+        except OSError:
+            pass
+    return _COMBO
 
 
 def money(rows: list, accts: dict, pt: dict | None = None) -> dict:
