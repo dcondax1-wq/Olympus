@@ -1,0 +1,24 @@
+{
+ "headline": 7.7,
+ "leave_one_signal_out": [
+  6.0,
+  9.4
+ ],
+ "without_the_one_late_order": 4.0,
+ "same_signal_spread_between_accounts_median": 15.0,
+ "wait": {
+  "today_8_ticks": {
+   "2026 Jan-Jun": 3384,
+   "2026 Jul-Dec": 1669
+  },
+  "1_min_later_2_ticks": {
+   "2026 Jan-Jun": 2849,
+   "2026 Jul-Dec": 1212
+  },
+  "2_min_later_2_ticks": {
+   "2026 Jan-Jun": 2006,
+   "2026 Jul-Dec": 1480
+  }
+ },
+ "trades_a_month_2026": 16.4
+}
