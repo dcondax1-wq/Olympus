@@ -52,15 +52,32 @@ ASK25 = 1000.0                    # funded 25K: the full $1,000 request at $2,10
 MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's minimum, $250 at $1,350 (engine/mffu_view.money_view)
 
 # This week. The lead edits this list (dates ET; "done": True once the owner did it). "status" is worked out from the date.
+# "k7" marks a day of MFFU's 7-day rule, so every screen says the same thing with the PC off (renaissance/ren-live.js, jarvis/now.js):
+#   names   the accounts, as the week file calls them (nq/week_review.json clock[].name)
+#   before  the bot has to be on by then (the keep-alive trades 3:33 to 3:48 PM ET, engine/keepalive.py FULL_WINDOW)
+#   if      the day only counts when this happened (the trade before it was missed)
+#   act     the day the bot trades by itself, not a last day
+# A row leaves the screens by itself once a PC report or the week file shows a later last day. Delete it here once the trades are confirmed.
+_K7_2 = ["ATLAS 25K", "Rapid EOD 25K"]
+_K7_3 = ["Zlarior 50K", "Zlarior 25K #2", "Rapid EOD 25K #2"]
+_BY = "3:15 PM ET"
 WEEK = [
     {"date": "2026-12-24", "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
      "why": "No trades until Tue Jan 5 (your call). Every account is flat.", "done": False, "auto": True},
     {"date": "2026-12-28", "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
-            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
+            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False,
+     "k7": {"names": _K7_2, "before": _BY}},
+    {"date": "2026-12-29", "what": "Only if Monday's trades were missed: bot on before 3:15 PM ET",
+     "why": "Then it is the last of the 7 days for the 50K, 25K #2 and Rapid #2. If the bot traded on Monday, nothing to do.", "done": False,
+     "k7": {"names": _K7_3, "before": _BY, "if": "Monday's trades were missed"}},
     {"date": "2026-12-31", "what": "Leave the PC and bot on until Thursday 4 PM ET",
      "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. "
-            "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.", "done": False},
+            "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.", "done": False,
+     "k7": {"names": _K7_2 + _K7_3, "before": _BY, "act": True}},
+    {"date": "2027-01-04", "what": "Only if Thursday's trades were missed: bot on before 3:15 PM ET",
+     "why": "Then it is the last of the 7 days for all 5 accounts. If the bot traded on Thursday, nothing to do.", "done": False,
+     "k7": {"names": _K7_2 + _K7_3, "before": _BY, "if": "Thursday's trades were missed"}},
     {"date": "2027-01-05", "what": "Decide: trading back on, ATLAS only?",
      "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False},
 ]
@@ -444,7 +461,7 @@ def _finish(L, bad, src, mkt_name, n_runs, today, rows, plan_by, pc, acc) -> dic
     for w in sorted(WEEK, key=lambda w: (w["date"], not w.get("every"))):
         st = "done" if w.get("done") else ("next" if w["date"] <= sunday or w.get("every") else "later")
         week.append({"date": w["date"], "when": w.get("every") or when(w["date"], approx=False), "what": w["what"], "why": w["why"],
-                     "status": st, **({"auto": True} if w.get("auto") else {})})
+                     "status": st, **({"auto": True} if w.get("auto") else {}), **({"k7": w["k7"]} if w.get("k7") else {})})
 
     now, last_t = [], []
     for key in ("zlarior", "fresh25", "atlas", "rapid1", "rapid2"):
