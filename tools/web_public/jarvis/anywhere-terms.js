@@ -11,9 +11,9 @@ const T = [
   ['room', 'Room', /\broom\b( left| to (the )?floor)?|left to lose|before the floor|to floor/i, 'What this account can still lose before MFFU closes it. The floor follows the best closing balance up, never down.', 'A losing trade shrinks it. A higher close lifts the floor behind you.'],
   ['closes', 'The floor', /account closes|\bfloor\b/i, 'The balance at which MFFU closes the account. It only ever moves up, at the day\'s close.', 'A new best closing balance lifts it, until it stops for good near the start balance.'],
   ['topass', 'To pass', /to pass|left to pass|closest pass|profit target/i, 'The profit still missing before MFFU funds this account.', 'Only closed profit counts. A losing day adds to it.'],
-  ['topayout', 'To a payout', /to (a |the |first |next )*payout|to first payout|payout.*to go|\bto go\b/i, 'The profit still missing before the first payout can be asked for.', 'Only closed profit counts, and MFFU also wants no single day to be more than half of the profit.'],
+  ['topayout', 'To a payout', /to (a |the |first |next )*payout|to first payout|payout.*to go|from (its|the) first payout|\bto go\b/i, 'The profit still missing before the first payout can be asked for.', 'Only closed profit counts, and MFFU also wants no single day to be more than half of the profit.'],
   ['buffer', 'Buffer', /\bbuffer\b/i, 'Profit that has to stay in a funded account. Only what stands above it can be paid out.', 'It is MFFU\'s fixed rule for the plan. It does not move.'],
-  ['payline', 'Payout line', /payout line|first \$?250|then \$?1,000|then asks/i, 'The profit at which a payout of that size can be asked for.', 'It is fixed by MFFU\'s rules, not by the market.'],
+  ['payline', 'Payout line', /payout line|first \$?250|full ask|^first payout$|then \$?1,000|then asks/i, 'The profit at which a payout of that size can be asked for.', 'It is fixed by MFFU\'s rules, not by the market.'],
   ['ask', 'Ask for now', /ask for now/i, 'What MFFU would let you request today. $0 means the payout line is not reached.', 'Closed profit above the buffer.'],
   ['paid', 'Paid out', /paid to you|paid out|payouts? received|really made/i, 'Money that has landed with you. An account\'s profit is not money until it is paid out.', 'Only a paid payout.'],
   ['passch', 'Pass chance', /pass(ing)? chance|chance to pass|odds to pass/i, 'How often this account passed when the bot\'s tested trades were replayed many times. An estimate, not a promise.', 'The balance today, the room left, and which past years the test uses.'],
@@ -29,7 +29,7 @@ const T = [
   ['target', 'Target', /\btarget\b/i, 'The price where a winning trade is closed by itself.', 'It is set when the trade opens.', (x) => x.kind !== 'pct'],
   ['pf', 'Profit factor', /\bpf\b|profit factor/i, 'All winning dollars divided by all losing dollars. 1.00 is break-even.', 'One or two very big winners can lift it, so look at the number of trades beside it.'],
   ['win', 'Win rate', /win(ning)? ?rate|\bwins?\b.*%|% (won|wins)|\bwon\b|winners\b|\bwin$/i, 'The share of trades that made money. It says nothing alone: a bot can win 35% and still make money when winners are bigger.', 'The size of the target: a far target wins less often and pays more.'],
-  ['dd', 'Drawdown', /draw ?down|\bdd\b|max loss|worst (drop|fall)|below its best|from (the|its) peak/i, 'The fall from the best point to the lowest point after it.', 'A losing streak. It only heals with a new best.'],
+  ['dd', 'Drawdown', /draw ?down(?! room)|\bdd\b|max loss|worst (drop|fall)|below its best|from (the|its) peak/i, 'The fall from the best point to the lowest point after it.', 'A losing streak. It only heals with a new best.'],
   ['exp', 'Per trade', /per trade|expectancy|avg(\.|erage)? trade|a trade\b/i, 'The average result of one trade, wins and losses together.', 'Costs and the few biggest trades.'],
   ['pmonth', 'A month', /\/ ?mo(nth)?\b|a month|per month|monthly/i, 'The average for one month. Real months land far above and below it.', 'How many months it was measured on.'],
   ['perweek', 'Trades a week', /\/ ?w(ee)?k\b|\bwk\b|trades? (a|per) week/i, 'How often it trades. Few trades means a slow answer on whether it works.', 'The rules: every extra condition trades less.'],
@@ -45,6 +45,13 @@ const T = [
   ['blown', 'Blown', /\bblown\b|dies|account lost/i, 'The account hit its floor and MFFU closed it.', 'Losses before enough profit is built.'],
   ['worth', 'What it is worth', /what it.?s worth|why it pays/i, 'An estimate of what this choice brings in, from tested trades. Not a promise.', 'The odds and prices behind it.'],
   ['speed', 'Replay speed', /\bspeed\b/i, 'How fast the picture plays back.', 'You do.'],
+  ['wl', 'Won or lost', /\bwon\b|\blost\b|\bwins?\b|\bloss(es)?\b/i, 'How many trades ended that way. A few trades say little about the bot.', 'The next closed trade.', (x) => x.kind === 'count' && x.n < 2000],
+  ['closed', 'Trade result', /closed \(|closed today|\bclosed$|target hit|last trade|twin \$/i, 'What that made or lost after costs.', 'It is done: it does not move any more.', (x) => x.kind === 'money'],
+  ['openp', 'Open profit', /open (sim )?profit/i, 'What open trades or accounts are ahead by. It is not money until it is closed and paid out.', 'The market, until it closes.', (x) => x.kind === 'money'],
+  ['cushion', 'Cushion', /cushion/i, 'How much can still be lost before MFFU closes something, added up over the accounts named.', 'Losses shrink it. A higher close lifts the floor behind you.', (x) => x.kind === 'money'],
+  ['blowup', 'Chance it blows up', /blow-?up|blows up/i, 'How often the account hit its floor when the plan was replayed many times on tested trades. An estimate.', 'The room left and the size of each trade.', (x) => x.kind === 'pct'],
+  ['like', 'If the market is like that', /20\d\d[-\w]*[- ]like|bad years|in a 20\d\d.* market/i, 'The tested chance if the market behaves like those years. Nobody knows which kind comes next, so read both.', 'Which past years the test replays, and the room left.', (x) => x.kind === 'pct'],
+  ['spread', 'Range of outcomes', /\bmiddle\b|percentile|good 10 in|bad 10 in/i, 'From many replays: the middle one, with a bad and a good one beside it. The real one can land outside.', 'Luck, and the kind of market.', (x) => x.kind === 'money'],
   // the market
   ['vix', 'VIX', /\bvix\b/i, 'How much movement traders expect in the S&P 500 over the next 30 days. High means bigger, faster moves both ways.', 'News and falling prices push it up. Quiet days let it sink.'],
   ['vxn', 'VXN', /\bvxn\b/i, 'The same as the VIX, for the Nasdaq 100. It is nearly always the higher of the two.', 'News, big-tech earnings and falling prices.'],
@@ -95,18 +102,23 @@ const T = [
 ];
 const usd = (n) => (n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
 const near2 = (a, b) => Math.abs(a - b) < .005;
+/* which kinds of number a word can be about: $ money, % share, c count, d a count with decimals, p price, r, x times, t points, h hours or days */
+const FOR = Object.fromEntries('closes:$ topass:$ topayout:$ buffer:$ payline:$ ask:$ paid:$ passch:% paych:% best:%$ dll:$ mprofit:$ balance:$ stop:pt entry:p target:pt pf:d win:% dd:$%r exp:$r% pmonth:$ net:$r% pval:d% variants:c survived:c risk:$% sharpe:d corr:d blown:$% worth:$% speed:x vix:cd vxn:cd gamma:$d dix:% exprange:$%t poc:p vah:p vwap:p pdh:p gap:pt swept:p absorbed:pc delta:c visit:% liq:p right:%c brier:%d notes:c cents:cd edge:$%d bank:$% scan:cp leads:c care:$ calls:c setax:$% tax:$% cost:$ fresh:h curve:t% newsmove:t usual:%xdc testing:c room:$% paused:h'.split(' ').map((a) => a.split(':')));
+const letter = (x) => x.kind === 'money' ? '$' : x.kind === 'pct' ? '%' : x.kind === 'price' ? 'p' : x.kind === 'r' ? 'r' : x.kind === 'times' ? 'x' : /^(p(oin)?ts?|points|bp)$/.test(x.unit) ? 't' : /^(h|hours?|min|minutes?|mins?|d|days?|s|sec|weeks?|w)$/.test(x.unit) ? 'h' : /\.\d/.test(x.value) ? 'd' : 'c';
 const pack = (t) => ({ id: t[0], name: t[1], what: t[3], moves: t[4] });
 /** what kind of number it is: its caption first, then its card, then the sentence it stands in (its own words only) */
 export function term(x) {
   if (x.kind === 'name') return null;
-  const time = x.kind === 'date' || x.kind === 'clock', fits = (t) => (!t[5] || t[5](x)) && (!time || /^(deadline|paused|fresh|swept)$/.test(t[0])) && (t[0] !== 'deadline' || time || x.kind === 'count' && x.n <= 31 && !/^[+−–-]/.test(x.value));
+  const time = x.kind === 'date' || x.kind === 'clock', L = letter(x), fits = (t) => (!t[5] || t[5](x)) && (time || !FOR[t[0]] || FOR[t[0]].indexOf(L) >= 0) && (!time || /^(deadline|paused|fresh|swept)$/.test(t[0])) && (t[0] !== 'deadline' || time || x.kind === 'count' && x.n <= 31 && !/^[+−–-]/.test(x.value));
+  if (/^0\d$/.test(x.value) || L === 'c' && String(x.line || x.label || '').indexOf(`${x.value}-day`) >= 0) return x.value.length === 2 && x.value[0] === '0' ? { id: 'step', name: 'Part', what: 'The number of this part of the page, not a result.', moves: '' } : null;
+  if (L === 't' && x.unit !== 'bp' && /pool|\bliquidity\b|\bnode\b|\bvalue\b|asia|london|round number|prior|prev(ious)? day|\bpd[hl]\b|overnight (high|low)/i.test(x.prose ? '' : `${x.label} ${x.head}`)) return { id: 'dist', name: 'Distance', what: 'How far price is from that level, in NQ points. Plus is above the price, minus is below it.', moves: 'Every move of NQ.' };
   /* in a sentence: only the words between this number and the ones beside it */
   const val = String(x.value || ''); let around = '', at = 0;
-  if (x.prose) { const l = String(x.line || ''), i = l.indexOf(val); if (i < 0) around = x.label; else { const a = l.slice(Math.max(0, i - 40), i).split(/\d|[.;!?] /).pop(), b = l.slice(i + val.length, i + val.length + 40).split(/\d|[.;!?] /)[0]; around = a + val + b; at = a.length; } }
+  if (x.prose) { const l = String(x.line || ''), i = l.indexOf(val); if (i < 0) around = x.label; else { const a = l.slice(Math.max(0, i - 40), i).split(/\d|[.;!?] | · /).pop(), b = l.slice(i + val.length, i + val.length + 40).split(/\d|[.;!?] | · /)[0]; around = a + val + b; at = a.length; } }
   /* the caption: the term whose words stand first and longest in it */
   for (const src of [x.prose ? around : x.label, x.prose ? '' : x.head]) {
     if (!src) continue; let best = null, score = 0;
-    for (const t of T) { if (!fits(t)) continue; const m = t[2].exec(src); if (!m) continue; const d = x.prose ? Math.min(Math.abs(m.index - at - val.length), Math.abs(at - m.index - m[0].length)) : 0, s = m[0].length * (x.prose ? 1 : 3) - d * .5 + 40 - (/^(nqprice|trades|stop|net)$/.test(t[0]) ? 6 : 0); if (s > score) { score = s; best = t; } }
+    for (const t of T) { if (!fits(t)) continue; const m = t[2].exec(src); if (!m) continue; const gap = x.prose ? Math.max(m.index - at - val.length, at - m.index - m[0].length) : 0; if (gap > 16) continue; const d = x.prose ? Math.min(Math.abs(m.index - at - val.length), Math.abs(at - m.index - m[0].length)) : 0, s = m[0].length * (x.prose ? 1 : 3) - d * .5 + 40 - (/^(nqprice|trades|stop|net)$/.test(t[0]) ? 6 : 0); if (s > score) { score = s; best = t; } }
     if (best) return pack(best);
   }
   if (x.ord) return { id: 'step', name: 'Step', what: 'Its place in this list, not a result.', moves: '' };
@@ -162,6 +174,7 @@ export function judge(x) {
     const p = Math.round(A / P.loss * 100); if (p > 150) return null;
     return p < 35 ? { w: 'bad', t: `Tight: ${p}% of the ${usd(P.loss)} this plan starts with.` } : p < 60 ? { w: 'watch', t: `Fair: ${p}% of the ${usd(P.loss)} this plan starts with.` } : { w: 'good', t: `Healthy: ${p}% of the ${usd(P.loss)} this plan starts with.` };
   }
+  if (id === 'topayout' && !x.prose && x.kind === 'money' && x.value.indexOf('+') < 0 && /\batlas\b/i.test(`${x.head || ''} ${x.label || ''}`) && A > 0 && A < 1350) { const p = Math.round((1 - A / 1350) * 100); return { w: p >= 60 ? 'good' : 'info', t: `${p}% of the way: ${usd(1350 - A)} made of the $1,350 where a 25K can first ask for $250.` }; }
   if (id === 'topass' && x.kind === 'money' && P && x.value.indexOf('+') < 0) { const p = Math.round((1 - A / P.target) * 100); return A > P.target * 2 ? null : A >= P.target ? { w: 'watch', t: `Not started: this plan needs ${usd(P.target)}, and the account is ${A > P.target ? usd(A - P.target) + ' under its start' : 'at its start'}.` } : p < 1 ? { w: 'info', t: `Just started: ${usd(P.target - A)} made of the ${usd(P.target)} this plan needs.` } : { w: p >= 60 ? 'good' : 'info', t: `${p}% of the way: ${usd(P.target - A)} made of the ${usd(P.target)} this plan needs.` }; }
   const dec = /^\d*\.\d+$/.test(x.value), sign = /^[+−–-]/.test(x.value);
   if (id === 'pf' && x.kind === 'count' && dec && A < 30) return n === 1 ? { w: 'watch', t: 'Break-even: it made what it lost.' } : n < 1 ? { w: 'bad', t: 'Below 1.00: it lost money.' } : n < 1.15 ? { w: 'watch', t: `Thin: ${usd(n * 100)} won for every $100 lost.` } : { w: 'info', t: `Above break-even: ${usd(n * 100)} won for every $100 lost.` };
