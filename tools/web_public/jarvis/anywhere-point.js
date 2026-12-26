@@ -149,7 +149,7 @@ export function start(any, cfg) {
       const r = T.compare(first, x), a = first; picking = false; cur = x; hold(ring, cur);
       paint({ val: `${a.value} and ${x.value}`, lab: [a.full || a.label, x.full || x.label].filter(Boolean).join(' · '), what: r.t, src: '' }); tell('Tap any number'); soon(); return;
     }
-    first = null; picking = false; cur = x; const e = explain(x), old = past(x, e.title);
+    first = null; picking = false; cur = x; const e = explain(x), old = e.demo ? '' : past(x, e.title);
     const ui = paint({ val: x.value, lab: e.title, what: e.what, j: e.j, share: e.share, more: e.more.concat(old || []), src: phone ? 'Stayed on this phone' : 'Looking for its file…',
       ask: () => { const y = x; off(true); cfg.sheet().then((m) => { any.open(); if (m && m.about) m.about(y, e); }); },
       cmp: () => { first = x; picking = true; card.hidden = true; cur = null; if (live === 2) { live = 1; pill.hidden = false; } tell(`Now tap the number to compare with ${x.value}`); soon(); } });
