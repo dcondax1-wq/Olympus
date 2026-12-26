@@ -44,7 +44,7 @@ function sheet(D) {
   };
   $('fDn').addEventListener('click', () => { k = Math.max(0, k - 1); cost(); }); $('fUp').addEventListener('click', () => { k = Math.min(FALLS.length - 1, k + 1); cost(); }); cost();
   const P = D.nq.pts, w = P.reduce((a, b) => (b.pts > a.pts ? b : a));
-  put('costN', 'What a buyer of one micro really sat through since 2021: ' + P.map((x) => my(x.top) + ' −$' + H.int(x.pts * 2)).join(', ') + '. The biggest in dollars was the one from ' + my(w.top) + ': NQ is higher now, so the same percent costs more.');
+  put('costN', 'What a buyer of one micro really sat through since 2021: ' + P.map((x) => my(x.top) + ' −\u2060$' + H.int(x.pts * 2)).join(', ') + '. The biggest in dollars was the one from ' + my(w.top) + ': NQ is higher now, so the same percent costs more.');
 
   const bar = (box, a, b, pct, at) => { const d = document.createElement('div'); d.innerHTML = '<span></span><span class="hs-tr"><i></i></span><span></span>'; d.children[0].textContent = a; d.children[2].textContent = b; d.querySelector('i').style.width = pct + '%'; if (at != null) { const u = document.createElement('u'); u.style.left = at + '%'; d.children[1].appendChild(u); } box.appendChild(d); };
   const lad = D.ladder.find((x) => x.at === 10); bar($('lad'), 'Past 10%', lad.n + ' falls', 100); for (const b of [15, 20, 30, 40, 50]) bar($('lad'), 'Past ' + b + '%', lad.to[b] + ' of ' + lad.n, 100 * lad.to[b] / lad.n);
@@ -62,7 +62,7 @@ const HUB = {
 
   text(D) {
     const big = D.drops.length, n20 = reached(D, 20), f = D.drops[big - 1], open = !f.back, T = D.typical, Hf = D.half_up, U = D.luck, lad = D.ladder.find((x) => x.at === 10);
-    D.one = open ? 'The Nasdaq fell ' + r0(f.d) + '% from its ' + H.md(f.top) + ' record and is ' + D.now.d + '% below it now. ' + n20 + ' of ' + big + ' falls like this went past 20%.'
+    D.one = open ? 'The Nasdaq fell ' + r0(f.d) + '% from its ' + H.md(f.top) + ' record and is ' + D.now.d + '% below it now. Of ' + big + ' falls past 10% since 1971, ' + n20 + ' went past 20%.'
       : D.now.d ? 'No big fall is open: the Nasdaq is ' + D.now.d + '% below its record. It has fallen 10% or more ' + big + ' times since 1971.' : 'At the record. It has fallen 10% or more ' + big + ' times since 1971.';
     put('span', D.from.slice(0, 4) + ' to ' + H.md(D.asof_et) + ', ' + D.asof_et.slice(0, 4)); put('n', String(big)); put('n20', n20 + ' of ' + big); put('b10', D.time.b10 + '%');
     put('nowLine', open ? 'Record on ' + H.md(f.top) + ', lowest close on ' + H.md(f.low) + ' (−' + f.d + '%), now −' + D.now.d + '%. NQ itself went deeper: −' + D.nq.deep + '% at its lowest 4 PM price.' : 'The last big fall ended on ' + H.md(f.back) + ', ' + f.back.slice(0, 4) + '.');
@@ -79,9 +79,9 @@ const HUB = {
   },
 
   build(ctx, D) {
-    const { tag, lite } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.4, 700), N = D.wk.length;
-    const zOf = (i) => -L / 2 + L * i / (N - 1), W2 = (z) => 5.5 * Math.sin(z * 0.047 + 0.6) + 2.6 * Math.sin(z * 0.113 + 2.1);
-    const now = { value: L }, time = { value: 0 }, fly = { value: 0 }, camZ = { value: 0 };
+    const { tag, lite } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 2600), N = D.wk.length;
+    const zOf = (i) => -L / 2 + L * i / (N - 1), W2 = (z) => 5.5 * Math.sin(z * 0.047 - 2.6) + 2.6 * Math.sin(z * 0.113 + 2.1);
+    const now = { value: L }, time = { value: 0 }, fly = { value: 0 }, camD = { value: 150 };
 
     /* depth of the floor on a grid along time: the deepest week in each cell, then worn a little so that a thin cut has sloping ends */
     const NZ = lite ? 700 : 1300, EXT = 8, z0 = -L / 2 - EXT, zl = L + 2 * EXT, dz = zl / (NZ - 1), raw = new Float32Array(NZ);
@@ -110,10 +110,10 @@ const HUB = {
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; idx.set([a, a + NX, a + 1, a + 1, a + NX, a + NX + 1], q); q += 6; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aux', new THREE.BufferAttribute(aux, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
     const CARVE = 'float carve(float z, float n){ return 1. - smoothstep(n - .2, n + 2.2, z); }';
-    const rock = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uNow: now, uT: time, uFly: fly, uIce: { value: new THREE.Color(ICE) } },
+    const rock = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uNow: now, uT: time, uFly: fly, uCam: camD, uIce: { value: new THREE.Color(ICE) } },
       vertexShader: CARVE + `attribute vec2 aux; uniform float uNow; varying vec3 vW; varying vec3 vN; varying vec3 vA; varying float vD;
         void main(){ vec3 p = position; float k = carve(p.z, uNow); vD = -p.y; p.y *= p.y < 0. ? k : 1.; vN = normalize(mix(vec3(0.,1.,0.), normal, k)); vW = p; vA = vec3(aux, k); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: GLSL + `uniform float uNow; uniform float uT; uniform float uFly; uniform vec3 uIce; varying vec3 vW; varying vec3 vN; varying vec3 vA; varying float vD;
+      fragmentShader: GLSL + `uniform float uNow; uniform float uT; uniform float uFly; uniform float uCam; uniform vec3 uIce; varying vec3 vW; varying vec3 vN; varying vec3 vA; varying float vD;
         void main(){ vec3 n = normalize(vN); if (n.y < 0.) n = -n; vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
           float a = fbm2(vW.xz * .55 + vW.y * .9), b = fbm2(vec2(vW.x + vW.z, vW.y * 3.) * .9), fine = mix(fbm2(vW.xz * 1.7), fbm2(vec2(vW.x * 2.2 + vW.z * 2.2, vW.y * 6.)), smoothstep(.95, .7, n.y));
           n = normalize(n + vec3(a - .5, 0., b - .5) * .55);
@@ -121,48 +121,48 @@ const HUB = {
           /* the beds: slate on top, rose clay and wine red below, thin pale seams */
           vec3 slate = vec3(.155,.195,.245), clay = vec3(.40,.165,.150), wine = vec3(.225,.075,.105), pale = vec3(.42,.36,.37);
           float bed = h11(floor(lay * 2.) + 3.); vec3 c = mix(slate, mix(clay, wine, bed), smoothstep(.15, 1.1, dep));
-          c = mix(c, pale, .55 * smoothstep(.72, .80, f) * smoothstep(.97, .90, f) * smoothstep(.3, 1.2, dep)); c *= .72 + .56 * fine;
+          c = mix(c, pale, .55 * smoothstep(.74, .80, f) * smoothstep(.93, .88, f) * smoothstep(.3, 1.2, dep)); float grit = fbm2(vec2(vW.x + vW.z, vW.y * 1.6) * 7.); c *= .72 + .56 * fine; c *= 1. + uFly * (grit - .5) * .75;
           float up = smoothstep(.55, .95, n.y); c = mix(c, c * .75 + vec3(.05,.055,.065), up * .5); c *= mix(.52, 1., smoothstep(.1, .9, dep));
           vec3 K = normalize(vec3(-.62,.58,.34)), F2 = normalize(vec3(.7,.35,-.45));
           float ao = 1. / (1. + dep * .085), sky = .5 + .5 * n.y;
           vec3 col = c * (2.9 * max(dot(n, K), 0.) * mix(1., ao, .75) * vec3(1.,.95,.93) + .42 * max(dot(n, F2), 0.) * vec3(.55,.75,1.) + .50 * sky * ao * vec3(.62,.78,1.));
           /* the water lights the walls */
           float h = max(0., vA.y * vA.z + vW.y), lit = exp(-vA.x * .34 - h * .28) * vA.z * smoothstep(.5, 3., vA.y);
-          col += uIce * uIce * lit * mix(1., .42, uFly) * (.50 + .10 * sin(vW.z * 1.3 - uT * .8)) * (.4 + .6 * c / .3);
+          col += uIce * uIce * lit * mix(1., .42 * smoothstep(2., 18., dist), uFly) * (.50 + .10 * sin(vW.z * 1.3 - uT * .8)) * (.4 + .6 * c / .3);
           /* one pale line for every 10% */
           float g10 = dep / ${(10 * DEEP).toFixed(2)}, w = fwidth(g10) * 1.1, ln = (1. - smoothstep(0., w, abs(fract(g10 + .5) - .5))) * step(.5, g10) * (1. - smoothstep(.25, .8, w));
           col += vec3(.62,.80,.95) * ln * .34;
           float rim = smoothstep(.55, .0, abs(dep - .12)) * smoothstep(1., .3, n.y) * vA.z; col += vec3(.8,.88,1.) * rim * .18;
           float edge = smoothstep(${(HALF).toFixed(1)}, ${(HALF * 0.55).toFixed(1)}, vA.x) * smoothstep(${(L / 2 + EXT).toFixed(1)}, ${(L / 2 + 1).toFixed(1)}, abs(vW.z));
-          float haze = mix(smoothstep(460., 200., dist), smoothstep(92., 8., dist), uFly);
+          float haze = mix(smoothstep(uCam + 125., uCam - 55., dist), smoothstep(92., 8., dist), uFly);
           col = mix(vec3(.010,.022,.034) * uFly, col, haze) * edge;
-          gl_FragColor = vec4(film(col), 1.); }` }));
+          gl_FragColor = vec4(film(col * .88), 1.); }` }));
     rock.frustumCulled = false; scene.add(rock);
 
     /* the river: the index itself, at the exact depth of every week */
     const rp = new Float32Array(NZ * 2 * 3), ru = new Float32Array(NZ * 2), ri = [];
     for (let j = 0; j < NZ; j++) { const z = H.clamp(z0 + j * dz, -L / 2, L / 2), c = W2(z), wd = 0.26 + 0.034 * raw[j]; for (const s of [0, 1]) { rp.set([c + (s ? wd : -wd), -raw[j] + 0.16, z], (j * 2 + s) * 3); ru[j * 2 + s] = s * 2 - 1; } if (j) ri.push(j * 2 - 2, j * 2, j * 2 - 1, j * 2 - 1, j * 2, j * 2 + 1); }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('aS', new THREE.BufferAttribute(ru, 1)); rg.setIndex(ri);
-    const river = new THREE.Mesh(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uNow: now, uT: time, uFly: fly, uC: { value: new THREE.Color(ICE) } },
+    const river = new THREE.Mesh(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uNow: now, uT: time, uFly: fly, uCam: camD, uC: { value: new THREE.Color(ICE) } },
       vertexShader: 'attribute float aS; varying float vS; varying vec3 vW; void main(){ vS = aS; vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
-      fragmentShader: GLSL + `uniform float uNow; uniform float uT; uniform float uFly; uniform vec3 uC; varying float vS; varying vec3 vW;
+      fragmentShader: GLSL + `uniform float uNow; uniform float uT; uniform float uFly; uniform float uCam; uniform vec3 uC; varying float vS; varying vec3 vW;
         void main(){ if (vW.z > uNow) discard; float a = smoothstep(1., .35, abs(vS)), w = n2(vec2(vS * 2., vW.z * 1.4 - uT * 1.1)), hd = exp(-(uNow - vW.z) * .55), D = length(cameraPosition - vW);
-          vec3 c = uC * uC * (.95 + .8 * w) + vec3(.9,.97,1.) * (pow(w, 4.) * .5 + hd); float hz = mix(smoothstep(460., 200., D), smoothstep(90., 10., D), uFly);
-          gl_FragColor = vec4(c * a * hz * mix(1.25, .42, uFly), 1.); }` })); river.frustumCulled = false; river.renderOrder = 2; scene.add(river);
+          vec3 c = uC * uC * (.95 + .8 * w) + vec3(.9,.97,1.) * (pow(w, 4.) * .5 + hd); float hz = mix(smoothstep(uCam + 135., uCam - 45., D), smoothstep(90., 10., D), uFly);
+          gl_FragColor = vec4(c * a * hz * mix(1.1, .40 * smoothstep(1., 16., D) + .06, uFly), 1.); }` })); river.frustumCulled = false; river.renderOrder = 2; scene.add(river);
 
     /* the gauge at the chosen week: a post from the water up to the level of the record */
     const post = lines(new Float32Array([0, -1, 0, 0, 0, 0]), new THREE.Color(0xF2FAFF), 2, { a: 0.95, depthTest: false }); post.mesh.renderOrder = 5; scene.add(post.mesh);
     const bead = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 16), new THREE.MeshBasicMaterial({ color: 0xF4FCFF })); scene.add(bead);
     /* the year scale on the rim */
-    const yz = (y) => zOf((day(y + '-01-01') - day(D.week0)) / (7 * DAY)), RIM = 21, tick = [];
-    for (let y = 1972; y <= +D.asof_et.slice(0, 4); y++) { const z = yz(y), t = y % 10 === 0 ? 3 : y % 5 === 0 ? 1.8 : 0.8; tick.push(W2(z) + RIM, 0.75, z, W2(z) + RIM + t, 0.75, z); }
+    const yz = (y) => zOf((day(y + '-01-01') - day(D.week0)) / (7 * DAY)), RIM = -21, tick = [];
+    for (let y = 1972; y <= +D.asof_et.slice(0, 4); y++) { const z = yz(y), t = y % 10 === 0 ? 3 : y % 5 === 0 ? 1.8 : 0.8; tick.push(W2(z) + RIM, 0.75, z, W2(z) + RIM - t, 0.75, z); }
     const rail = []; for (let j = 0; j <= 200; j++) { const z = -L / 2 + L * j / 200; rail.push(W2(z) + RIM, 0.75, z); }
     const tk = lines(new Float32Array(tick), new THREE.Color(0x9FB6C8), 1.4, { a: 0.55 }), rl = lines(segs(rail), new THREE.Color(0x9FB6C8), 1.1, { a: 0.35 }); scene.add(tk.mesh, rl.mesh);
 
     const tags = [], tNow = { el: tag('<b></b>', '#DDF4FF'), p: new THREE.Vector3(), key: true }; tags.push(tNow);
-    for (const y of [1975, 1980, 1990, 2000, 2010, 2020]) tags.push({ el: tag('<b>' + y + '</b>', '#AFC4D4'), p: new THREE.Vector3(W2(yz(y)) + RIM + 3.6, 0.8, yz(y)), key: y % 10 === 0 && y !== 1980, yr: true });
+    for (const y of [1975, 1980, 1990, 2000, 2010, 2020]) tags.push({ el: tag('<b>' + y + '</b>', '#AFC4D4', 'r'), p: new THREE.Vector3(W2(yz(y)) + RIM - 3.6, 0.8, yz(y)), key: y % 10 === 0 && y !== 1980, yr: true });
     const P = D.drops.map((x) => { const i = weekOf(D, x.low), z = zOf(i); return { x, i, p: new THREE.Vector3(W2(z), -x.d * DEEP, z) }; });
-    for (const o of P) if (CALL[o.x.top]) tags.push({ el: tag('<b>' + CALL[o.x.top] + '</b> −' + r0(o.x.d) + '%', '#FFB9AE', 'r'), p: new THREE.Vector3(o.p.x - 4 - o.x.d * DEEP * 0.5, 0.6, o.p.z), key: o.x.d > 45, i: o.i });
+    for (const o of P) if (CALL[o.x.top]) tags.push({ el: tag('<b>' + CALL[o.x.top] + '</b> −' + r0(o.x.d) + '%', '#FFB9AE'), p: new THREE.Vector3(o.p.x + 3 + o.x.d * DEEP * 0.42, 0.6, o.p.z), key: o.x.d > 45, i: o.i });
 
     let to = 0, busy = true;
     S.paint = () => {
@@ -187,13 +187,13 @@ const HUB = {
 
     if (window.HUB) window.HUB.fly = (u) => { setFly(true); fz = -L / 2 + L * u; fly.value = 1; };        // test hook: into the canyon at a share of the way
     const B = {
-      scene, camera: cam, target: new THREE.Vector3(1, -5, 11), tags,
+      scene, camera: cam, target: new THREE.Vector3(-1, -5, 15), tags,
       picks: () => (on ? [] : P.map((o) => ({ p: o.p, i: o.i, title: (CALL[o.x.top] ? CALL[o.x.top] + ', ' : '') + '−' + o.x.d + '%', kick: 'Nasdaq Composite', color: '#6FD6FF',
         rows: [['Record', H.md(o.x.top) + ', ' + o.x.top.slice(0, 4)], ['Lowest close', H.md(o.x.low) + ', ' + o.x.low.slice(0, 4)], ['Way down', span(o.x.down)], ['Way back up', o.x.back ? span(o.x.up) : 'not out yet']],
         note: reached(D, o.x.d) + ' of ' + D.drops.length + ' falls since 1971 went this deep or deeper.' }))),
       onPick(it) { if (it) S.go(it.i); },
       update(t, dt, camera) {
-        time.value = t; if (dt) now.value += (to - now.value) * (1 - Math.exp(-dt * 6));
+        time.value = t; camD.value = camera.position.distanceTo(B.target); if (dt) now.value += (to - now.value) * (1 - Math.exp(-dt * 6));
         const go = on ? 1 : 0; fly.value += (go - fly.value) * Math.min(1, (dt || 1) * 2.2); if (Math.abs(go - fly.value) < 0.002) fly.value = go;
         const k = fly.value;
         if (on) { fz += dt * L / 34 * H.smooth(0.3, 1, k); const i = Math.min(N - 1, r0((fz + L / 2) / L * (N - 1))); if (i !== S.i) S.go(i); now.value = to = L; if (fz >= L / 2 - 1) setFly(false); }
@@ -204,10 +204,10 @@ const HUB = {
           camera.position.lerpVectors(pa, eye, e); mt.lookAt(eye, look, UP); camera.quaternion.slerpQuaternions(qa, camera.quaternion.setFromRotationMatrix(mt).clone(), e); camera.updateMatrixWorld();
         } else if (camera.fov !== 32) { camera.fov = 32; camera.updateProjectionMatrix(); }
         post.mesh.visible = bead.visible = k < 0.3; tk.mesh.visible = rl.mesh.visible = k < 0.5;
-        for (const g2 of tags) g2.hide = k > 0.3 || (g2.i != null && Math.abs(g2.i - S.i) < 40);
+        for (const g2 of tags) g2.hide = k > 0.3 || (g2 === tNow && S.i === N - 1) || (g2.i != null && Math.abs(g2.i - S.i) < 40);
       },
     };
-    return filmed(B, { hw: 29, hh: 58, dist: 150, redraw: ctx.redraw });
+    return filmed(B, { hw: 29, hh: 61, dist: 150, redraw: ctx.redraw });
   },
 };
 export default HUB;

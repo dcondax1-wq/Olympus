@@ -50,7 +50,7 @@ function sheet(D) {
     flat(); if (S.paint) S.paint();
   };
   const flat = () => {
-    const r = S.r, q = S.q, x = D.rings[r][q], n = x.gap.length, W = 340, x0 = 0, bw = (W - x0) / n, T = 12, Bt = 142, mx = Math.max(x.band * 1.3, ...x.half.flat().map(Math.abs)), y0 = (T + Bt) / 2, y = (v) => y0 - v / mx * (Bt - T) / 2; let s = '';
+    const r = S.r, q = S.q, x = D.rings[r][q], n = x.gap.length, W = 340, x0 = 0, bw = (W - x0) / n, T = 12, Bt = 142, all = x.half.flat(), hi = Math.max(x.band * 1.3, ...all), lo = Math.min(-x.band * 1.3, ...all), y = (v) => Bt - (v - lo) / (hi - lo) * (Bt - T), y0 = y(0); let s = '';
     s += '<rect class="lk" x="0" width="' + W + '" y="' + y(x.band).toFixed(1) + '" height="' + (y(-x.band) - y(x.band)).toFixed(1) + '"/><path class="z" d="M0 ' + y0 + 'H' + W + '"/>';
     for (let i = 0; i < n; i++) {
       for (const [h, c] of [[0, 'b'], [1, 'a']]) { const v = x.half[h][i], w = bw * 0.36; s += '<rect class="' + c + '" x="' + (x0 + i * bw + bw * 0.12 + h * (w + bw * 0.04)).toFixed(1) + '" width="' + w.toFixed(1) + '" y="' + Math.min(y0, y(v)).toFixed(1) + '" height="' + Math.max(0.5, Math.abs(y(v) - y0)).toFixed(1) + '" rx="1"/>'; }
@@ -99,7 +99,7 @@ const HUB = {
   },
 
   build(ctx, D) {
-    const { lite } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 600), root = new THREE.Group(); scene.add(root);
+    const { lite } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 1600), root = new THREE.Group(); scene.add(root);
     const UPC = new THREE.Color(0x4FF0B8), DNC = new THREE.Color(0xFF5C7A), LESS = new THREE.Color(0x3F8CFF), DULL = new THREE.Color(0x8FA0AE), time = { value: 0 };
 
     /* ---- a tooth: a block bent round the dial, its inner edge on the dial's circle ---- */
@@ -170,7 +170,7 @@ const HUB = {
       for (const r of RINGS) {
         const o = dial[r], on = r === S.r; o.a += ((on ? 1 : 0) - o.a) * k; if (Math.abs((on ? 1 : 0) - o.a) > 0.003) mv = true; o.glass.uniforms.uA.value = 0.55 + 0.6 * o.a;
         for (let i = 0; i < o.n; i++) {
-          const w = want[r][i], sel = i === S.at[r], base = w.st === 0 ? DULL : w.up ? UPC : S.q === 'size' ? LESS : DNC, l = (w.st === 0 ? 0.03 : w.st === 1 ? 0.14 : 0.36) * (0.5 + 0.5 * o.a) + (sel && on ? 0.42 : 0);
+          const w = want[r][i], sel = i === S.at[r], base = w.st === 0 ? DULL : w.up ? UPC : S.q === 'size' ? LESS : DNC, l = (w.st === 0 ? 0.03 : w.st === 1 ? 0.14 : 0.36) * (0.5 + 0.5 * o.a) + (sel && on ? 0.24 : 0);
           o.hh[i] += ((Math.abs(w.h) < 0.05 ? 0.05 : w.h) - o.hh[i]) * k; o.lit[i] += (l - o.lit[i]) * k; c.copy(base).multiplyScalar(w.st === 0 ? 0.62 + (sel ? 0.3 : 0) : 1);
           for (let j = 0; j < 3; j++) { const v = j === 0 ? c.r : j === 1 ? c.g : c.b; o.col[3 * i + j] += (v - o.col[3 * i + j]) * k; }
           if (Math.abs(w.h - o.hh[i]) > 0.06 || Math.abs(l - o.lit[i]) > 0.01) mv = true;
@@ -188,7 +188,7 @@ const HUB = {
       scene, camera: cam, target: new THREE.Vector3(0, 4, 0), tags: [],
       picks: () => { const out = []; for (const r of RINGS) { const o = dial[r], x = D.rings[r][S.q]; for (let i = 0; i < o.n; i++) { const a = o.A[i] + o.rot, R = o.G.r + o.hh[i] * 0.5; out.push({ p: new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, o.grp.position.z + 1.4), at() { const b = o.A[i] + o.rot; return v.set(Math.cos(b) * R, Math.sin(b) * R, o.grp.position.z + 1.4); }, r, i }); } } return out; },
       update(t, dt) {
-        time.value = t; if (busy) busy = paint(dt ? 1 - Math.exp(-dt * 6) : 1);
+        time.value = t; B.target.y = cam.aspect < 1 ? 4 : 0; if (busy) busy = paint(dt ? 1 - Math.exp(-dt * 6) : 1);
         const o = dial[S.r], R0 = o.G.r + Math.max(o.G.u, Math.max(0, o.hh[S.at[S.r]])) + 0.7; tri.position.set(0, R0 + 0.55, o.grp.position.z); tri.scale.setScalar(0.85);
       },
     };

@@ -1,0 +1,104 @@
+{
+ "lane": "d-history",
+ "done": false,
+ "summary": "Two new data hubs: The canyon shows every Nasdaq fall since 1971 and what each would cost on one micro (a 20% fall from the record is about $12,700), and Seasons shows that the hour tells how far NQ moves ($486 on one micro from 9 to 10 AM), while the calendar says almost nothing about which way.",
+ "items": [
+  {
+   "t": "New hub The canyon: 55 years of the Nasdaq cut into one 3D block of rock, the depth at each date is how far it stood below its record, the river is the index",
+   "k": "new",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "Fly the canyon: the camera dives to the water and flies from 1971 to today, down through the 78% dot-com pit",
+   "k": "new",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "Walk through the years: the ground opens as the slider moves, and the sentence names each fall, its depth, the way down and the way back",
+   "k": "new",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "What would it cost: pick a fall from 5 to 78% and see it in NQ points and dollars on one micro; 20% from the record is 6,352 points, about $12,700",
+   "k": "new",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "32 falls of 10% or more since 1971; 13 went past 20%, 7 past 30%, 2 past 40%. Same picture in both halves of the history (8 of 17, 5 of 15)",
+   "k": "result",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "Where we are now: down 18.1% from Oct 6 to Nov 20, 8.7% below the record on Dec 24, the day it had climbed back half. After 31 earlier half-climbs 7 still made a deeper low; the other 24 were back at the record in about 45 days",
+   "k": "result",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "A year later: up 77 times in 100 from any day, 84 from 10 to 20% below the record, 74 from over 35% below. Buying deep falls was not clearly safer",
+   "k": "test",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "Is a 78% fall bad luck? The same days in a random order, 2,000 times, get that deep less than once in 100. But a 53% fall is what plain luck usually makes in 55 years",
+   "k": "test",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "What one micro really sat through since 2021: $12,066, $5,844, $10,764, $7,210 and $12,640. The percent of old NQ falls is wrong in our own file (joined contracts shift old prices), so the page uses points",
+   "k": "found",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "New hub Seasons: three 3D dials like a combination lock (hour, month, weekday); a tooth inside the glass ring is luck, one that leaves it is lit",
+   "k": "new",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "How far: the 9 AM hour covers 243 points now, $486 on one micro, 10 AM 227; the 10 AM hour is 4.6 times the 11 PM one, the same in both halves of 5 years",
+   "k": "result",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "Which way: 40 labels tested against 5,000 shuffled calendars. No month beats luck (chance of a gap that big: 25 in 100)",
+   "k": "test",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "Mondays were weak since 1971, but almost all of it was before 1999 (-0.19% then, -0.03% since): faded",
+   "k": "test",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "The 11 AM hour drifted up on NQ in both halves (3.5 points, $7 before costs), but ES shows 0 points there over 435 days since Apr 2025: not something to trade on, and the page says so",
+   "k": "test",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "Ten sayings checked. One held: the turn of the month (+0.07% a day since 1999, about $38 on one micro before costs). Santa rally and weak Mondays faded; sell in May, September, December, January, Fridays, holidays and options week are luck or not proven",
+   "k": "test",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "Each dial has a fair test: the older half names its strongest label, only that one is asked in the newer half. Months failed it (January +2.6% then +0.4%), weekdays failed it, hours held",
+   "k": "test",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "Both hubs keep every number and control when 3D is off, and say in plain words when a data file is missing",
+   "k": "new",
+   "p": "renaissance/hubs/seasons.html"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"canyon\", \"canyon_build.py\"), (\"seasons\", \"seasons_build.py\")",
+  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: canyon: { files: ['nq/hubs/canyon.json'] }, seasons: { files: ['nq/hubs/seasons.json'] },",
+  "landing: canyon.html | The canyon | Every Nasdaq fall since 1971, how deep, how long to climb out, what it costs | poster-canyon.jpg",
+  "landing: seasons.html | Seasons | Does the month, the weekday or the hour matter, with luck marked as luck | poster-seasons.jpg",
+  "tools/web_public/sw.js: add renaissance/hubs/{canyon.html,seasons.html,s_canyon.js?v=1,s_seasons.js?v=1,dhistory.css?v=1} if hubs are listed there"
+ ],
+ "left": [
+  "Not run on a real iPhone: frame rate is unmeasured there (the canyon is about 390,000 triangles, the lite tier 120,000)",
+  "The 11 AM drift is a lead only: no strategy test with costs was run on it",
+  "The Composite is not the Nasdaq-100: 0.98 day by day with NQ since 2021, unchecked before that"
+ ]
+}
