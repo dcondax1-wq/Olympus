@@ -123,7 +123,7 @@ function renderDoor(doc, ticks) {
 
   const tr = $('trade'); tr.textContent = '';
   if (H) {
-    $('tradeSrc').textContent = 'on hold'; $('tradeSrc').className = 'pill warn'; $('acct4').textContent = '';
+    $('tradeSrc').textContent = 'on hold'; $('tradeSrc').className = 'pill warn'; $('acct4').textContent = ''; const sn = $('slowNote'); if (sn) sn.hidden = true;
     tr.appendChild(h('p', 'lead', `Trading is off until ${H.day} at the earliest (your call), so there are no payout dates. If ATLAS trades alone again from then, the 6 months after it look like this:`));
     for (const a of H.accounts) {
       const box = h('div', 'acct'), row = h('div', 'row'), d2 = h('dl', 'kv');

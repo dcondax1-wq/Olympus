@@ -1,5 +1,5 @@
 // WORK WEEK page (classic script, read only, 2026-11-17). ONE list of weekly blocks (New York time) drawn with textContent and,
-// on a tap, turned into a calendar file (.ics) made on the phone: no fetch, no storage, nothing sent. window.SCHEDULE = test hook.
+// on a tap, turned into a calendar file (.ics) made on the phone: it reads ./goals.json (is trading off?), stores nothing, sends nothing. window.SCHEDULE = test hook.
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -34,10 +34,19 @@
   const dayBlocks = (wd) => BLOCKS.filter((b) => b.days.includes(wd)).sort((a, b) => mins(a.start) - mins(b.start));
   function dur(m) { const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + r + ' min' : '') : r + ' min'; }
 
+  // while trading is off (goals.json hold) the bot checks and the payout check have nothing to look at: they step aside, the PC days he has are named
+  let HOLD = null;
+  const off = (b) => !!HOLD && (b.kind === 'bots' || b.kind === 'money');
+  const dayName = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+  function holdFrom(G, ymd) {
+    const until = G && G.hold && String(G.hold.until || ''); if (!/^\d{4}-\d\d-\d\d$/.test(until) || until <= ymd) return null;
+    const days = (Array.isArray(G.week) ? G.week : []).filter((w) => w && !w.done && w.date >= ymd && w.date < until && /\bPC\b/.test(String(w.what))).map((w) => dayName(w.date));
+    return { until, text: 'Trading is off until ' + dayName(until) + ' at the earliest (your call), so the bot checks are paused.' + (days.length ? ' The PC still matters on ' + days.join(' and ') + ': the 7-day keep-alive. Steps are on Goals.' : '') };
+  }
   function slot(b, isNext) {
     const li = el('li', 'slot' + (isNext ? ' now' : ''));
     li.appendChild(el('b', 't', b.start));
-    const w = el('span', 'w', b.what); w.appendChild(el('span', 'tag2', KIND[b.kind])); li.appendChild(w);
+    const w = el('span', 'w', b.what); w.appendChild(el('span', 'tag2', off(b) ? 'paused' : KIND[b.kind])); li.appendChild(w);
     const h = el('span', 'h', b.how + ' ');
     if (b.link) { const a = el('a', null, b.link[0] + ' →'); a.href = b.link[1]; h.appendChild(a); }
     li.appendChild(h);
@@ -70,15 +79,16 @@
   }
 
   function render(now) {
-    const n = nyNow(now);
-    const today = dayBlocks(n.wd), next = today.find((b) => mins(b.end) > n.mod);
+    const n = nyNow(now), hp = $('hold');
+    if (hp) { hp.hidden = !HOLD; hp.textContent = HOLD ? HOLD.text : ''; }
+    const today = dayBlocks(n.wd).filter((b) => !off(b)), next = today.find((b) => mins(b.end) > n.mod);
     $('todayH').textContent = 'Today, ' + WD[n.wd];
-    $('todayPill').textContent = n.wd === 6 ? 'market closed' : n.wd === 0 && n.mod < 1080 ? 'opens 18:00' : today.filter((b) => b.kind === 'bots').length + ' bot checks';
+    $('todayPill').textContent = n.wd === 6 ? 'market closed' : n.wd === 0 && n.mod < 1080 ? 'opens 18:00' : HOLD ? 'trading off' : today.filter((b) => b.kind === 'bots').length + ' bot checks';
     const ul = $('today'); ul.textContent = '';
     if (!today.length) ul.appendChild(el('li', 'note', 'Nothing planned today. Rest.'));
     for (const b of today) ul.appendChild(slot(b, b === next));
     $('status').textContent = next ? (mins(next.start) > n.mod ? 'Next: ' + next.what + ' at ' + next.start + ' ET, in ' + dur(mins(next.start) - n.mod) + '.' : 'Now: ' + next.what + ' (until ' + next.end + ' ET).')
-      : 'Done for today. Next check: ' + (dayBlocks((n.wd + 1) % 7)[0] || { what: '-' }).what + ' tomorrow.';
+      : 'Done for today. ' + ((t) => (t ? 'Next: ' + t.what + ' tomorrow at ' + t.start + ' ET.' : 'Nothing planned tomorrow.'))(dayBlocks((n.wd + 1) % 7).filter((b) => !off(b))[0]);
 
     const wk = $('week'); wk.textContent = '';
     for (const wd of [1, 2, 3, 4, 5, 6, 0]) {
@@ -112,10 +122,11 @@
   }
 
   let ready = false;
-  window.SCHEDULE = { ready: () => ready, blocks: BLOCKS, tax: TAX, ics, nyNow };
+  window.SCHEDULE = { ready: () => ready, blocks: BLOCKS, tax: TAX, ics, nyNow, holdFrom };
   function start() {
     const q = new URLSearchParams(location.search).get('at'), d = q ? new Date(q) : new Date();
-    render(Number.isFinite(d.getTime()) ? d : new Date());
+    const at = Number.isFinite(d.getTime()) ? d : new Date(); render(at);
+    fetch('goals.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((G) => { HOLD = holdFrom(G, nyNow(at).ymd); if (HOLD) render(at); }).catch(() => { /* the plain week */ });
     $('ics').addEventListener('click', download);
     ready = true;
   }

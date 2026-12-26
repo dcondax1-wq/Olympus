@@ -209,7 +209,7 @@ def projections(payout1: str = PAYOUT1, payout_plan: str = PAYOUT_PLAN, atlas_on
             made, sf = str(ao.get("made") or "")[:10] or _mtime_date(atlas_only), _rel(atlas_only)
             return [{"id": "atlas_6m", "label": "ESTIMATE: ATLAS's funded account pays you in the 6 months after trading restarts", "usd": row["H2"],
                      "range": {"bad_market": row["REF"], "good_market": row["H1"]}, "basis": basis, "source": sf, "asof": made},
-                    {"id": "fleet_month", "label": "ESTIMATE: all 5 accounts, $ a month with ATLAS alone", "usd": tot["H2"],
+                    {"id": "fleet_month", "label": "ESTIMATE: All 5 accounts together, $ a month, ATLAS alone", "usd": tot["H2"],
                      "range": {"bad_market": tot["REF"], "good_market": tot["H1"]}, "basis": basis, "source": sf, "asof": made}]
     p1 = _load(payout1)
     if isinstance(p1, dict) and isinstance(p1.get("rows"), dict):

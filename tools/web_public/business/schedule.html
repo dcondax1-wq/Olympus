@@ -44,8 +44,9 @@
 
   <section class="ag-card card" aria-labelledby="todayH">
     <div class="row"><h2 id="todayH">Today</h2><span class="pill" id="todayPill">-</span></div>
+    <p class="lead" id="hold" hidden></p>
     <ul class="slots" id="today"></ul>
-    <p class="note">All times are New York time (ET). The bot can enter 02:00 to 15:30, closes everything at 15:55, and MFFU needs no open trade after 16:10.</p>
+    <p class="note">All times are New York time (ET). When trading is on, the bot can enter 02:00 to 15:30, closes everything at 15:55, and MFFU needs no open trade after 16:10.</p>
   </section>
 
   <details class="ag-card card mfold" aria-labelledby="weekH">
@@ -60,12 +61,12 @@
     <ul class="plain">
       <li>Only for a <b>funded</b> account, and only after the close (after 16:15 ET), with no trade open.</li>
       <li>Builder 50K: once profit is past $2,600 and no single day made half of it. You keep 80%.</li>
-      <li>Builder 25K: the same rules at half the size.</li>
-      <li>Rapid EOD 50K: any weekday once profit is past $2,100. Keep $1,000 extra in (your rule). You keep 90%.</li>
+      <li>Builder 25K (ATLAS): the first $250 once profit is at $1,350, then $1,000 at $2,100. The same half-the-profit rule. You keep 80%.</li>
+      <li>Rapid EOD 25K: any weekday once profit is at $1,600 ($500 above MFFU's $1,100 buffer). You keep 90%.</li>
       <li>The money reaches your bank about 4 business days later (estimate).</li>
       <li>Check the exact line on MFFU's payout page before you ask. Dates per account are on My Accounts.</li>
     </ul>
-    <nav class="links" aria-label="Payout pages"><a href="accounts.html">My Accounts &rarr;</a><a href="./">Business: payout dates &rarr;</a></nav>
+    <nav class="links" aria-label="Payout pages"><a href="accounts.html">My Accounts &rarr;</a><a href="./">Business: the money pages &rarr;</a></nav>
   </details>
 
   <details class="ag-card card mfold taxes" aria-labelledby="taxH">

@@ -81,6 +81,9 @@ console.log(JSON.stringify({ auto, f: F(T), own: F(T, { entries: [{ kind: 'fee',
     check("Business links go straight to the page, no retired names", not re.search(r"\.\./(plutus|harmonia|mint)/", html["index.html"]))
     check("the edge light on file is the newer one", dash["edge"]["data_to"] > json.loads(html["lab.json"])["safety"]["data_to"] and "DASH.edge" in read(BIZ, "lab.js"))
     check("plan: no line says he started the paper-only bets live", "chose to start live" not in html["plan.json"] + read(ROOT, "tools", "money", "money_plan.py"))
+    sh = read(BIZ, "schedule.html")
+    check("Work week: payout lines are his plans' real lines (25K $1,350 then $2,100, Rapid 25K $1,600), and it knows trading is off",
+          all(x in sh for x in ("$1,350", "$2,100", "$1,600", 'id="hold"')) and "Rapid EOD 50K" not in sh and "goals.json" in read(BIZ, "schedule.js"))
     g = json.loads(read(BIZ, "goals.json"))
     r25 = next(m for m in g["ladder"] if m["id"] == "buy_r25")
     check("goals: the Rapid 25K's buy date is the receipt's", r25["date"] in {r["date"] for r in rows if float(r["amount_usd"]) == 97.2}, r25)
