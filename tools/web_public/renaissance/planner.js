@@ -337,6 +337,7 @@ function boot() {
   A.openGoal = A.openGoal || ((id) => openGoal(id)); A.openProject = A.openProject || ((id) => openProject(id));
   A.day = now().day;
   const r = parse(location.hash); A.route = r.route; A.sub = r.sub;
+  window.PLANNER_COLD = location.hash;   // the whole address, before it is shortened: plx/host.js opens #x/review/week on the week with it
   if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);

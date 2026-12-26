@@ -35,7 +35,7 @@ function render() {
   const p = PAGES[A.route]; clear(v); $('wcTitle').textContent = p[0]; $('wcSub').textContent = 'Workshop: made-up data';
   v.append(...[slot(p[1]), body(A.route), slot(p[2]), slot(p[3])].filter(Boolean)); host.scan(v); scrollTo({ top: y, behavior: 'instant' });
 }
-const parse = (x) => { const [r, s] = String(x || '').replace(/^#/, '').split('/'); return r === 'x' && s ? [r, s] : [PAGES[r] ? r : 'daily', '']; };
+const parse = (x) => { const [r, s] = String(x || '').replace(/^#/, '').split('?')[0].split('/'); return r === 'x' && s ? [r, s] : [PAGES[r] ? r : 'daily', '']; };
 [A.route, A.sub] = parse(location.hash); A.render = render;
 A.go = function go(k, params) { [A.route, A.sub] = parse(k); if (params && params.day) A.day = params.day; const w = '#' + A.route + (A.sub ? '/' + A.sub : ''); if (location.hash !== w) history.replaceState(null, '', location.pathname + location.search + w); render(); scrollTo(0, 0); };
 addEventListener('hashchange', () => { const [r, s] = parse(location.hash); if (r !== A.route || s !== A.sub) A.go(s ? r + '/' + s : r); });

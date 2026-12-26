@@ -915,7 +915,7 @@ export function normDayPlan(d) {
   if (!isObj(d)) return null;
   const o = blankDay();
   o.focus = clip(d.focus, 140);
-  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '' })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
+  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '', ...(isObj(p) && p.off === true ? { off: true } : {}) })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
   o.at = num(d.at) || 0;
   return o.focus || o.top3.some((p) => p.text) ? o : null;
 }
@@ -994,6 +994,13 @@ export function waitingOpen(st, tasks) {
   return a.concat(b).sort((x, y) => (x.due || '9999').localeCompare(y.due || '9999') || (x.since || '').localeCompare(y.since || ''));
 }
 export const winsOfWeek = (st, ws) => { const we = addDays(ws, 6); return st.wins.filter((w) => w.day >= ws && w.day <= we).sort((a, b) => a.day.localeCompare(b.day)); };
+/** must-dos he typed on the last seven days (a line of their own, not a task) and never ticked: offered again on the next day, else they are gone
+ *  with the page. A line he wrote again later, made a task of, or put away ({ off }) is not offered; the newest day comes first */
+export function leftMustDos(st, tasks, day) {
+  const key = (s) => String(s || '').trim().toLowerCase(), seen = new Set(tasks.map((t) => key(t.text)).concat(dayPlan(st, day).top3.map((p) => key(p.text)))), out = [];
+  for (let k = 1; k <= 7; k++) { const d = addDays(day, -k); dayPlan(st, d).top3.forEach((p, i) => { const x = key(p.text); if (!x || seen.has(x)) return; seen.add(x); if (!p.done && !p.off && !p.task) out.push({ day: d, slot: i, text: p.text }); }); }
+  return out;
+}
 /** the day's top three: what he set (a line, or a task linked to it), then tasks he pinned to that day; never more than three */
 export function dayTop3(st, tasks, day) {
   const byId = byIdMap(tasks), P = dayPlan(st, day), out = [], used = new Set();

@@ -154,10 +154,16 @@ function top3Panel(day, T, top, fsug) {
     }, (x.done ? 'Not done: ' : 'Done: ') + x.text, x.done),
     h('button', { type: 'button', class: 'main', onclick: () => (x.task ? openTask(x.task) : editTop3(day)) }, h('span', { class: 't', text: x.text }), x.task ? h('span', { class: 'wc-meta', text: x.slot < 0 ? 'Pinned task' : 'Task' }) : null))));
   let sugs = []; const ideas = [];
-  if (top.length < 3 && day >= T.day) {
+  /* a must-do he typed on an earlier day and did not tick: offered once more, first, never silently gone */
+  const left = day === T.day && typeof C.leftMustDos === 'function' ? C.leftMustDos(A.st, A.tasks, day).slice(0, 3 - top.length) : [];
+  const old = left.map((s) => h('li', { class: 'wc-row sug sug2' }, h('span', { class: 'main' }, h('span', { class: 't', text: s.text }), h('span', { class: 'wc-meta', text: 'Must-do from ' + C.dayWordLc(s.day, T.day) })),
+    h('div', { class: 'wc-btns' },
+      h('button', { type: 'button', class: 'x', onclick: () => { const u = snap(); C.dayRef(A.st, s.day).top3[s.slot].off = true; commit('Put away', u); }, 'aria-label': 'Put away: ' + s.text, title: 'Put away' }, icon('x')),
+      wcBtn('Add', () => { const u = snap(), R = C.dayRef(A.st, day), k = R.top3.findIndex((y) => !y.text); if (k < 0) { toast('Your top 3 is full'); return; } R.top3[k] = { text: s.text, done: false, task: '' }; R.at = Date.now(); commit('Added to your top 3', u); }, 'sm soft', null, { 'aria-label': 'Add to today: ' + s.text }))));
+  if (top.length + left.length < 3 && day >= T.day) {
     /* never the same task twice on the page: the focus suggestion (while it waits for Accept) is left out here */
     const have = new Set(top.map((x) => x.task).filter(Boolean)), showF = fsug && !C.dayFocusOf(A.st, day) && !dismissed.has(day + '|f|' + fsug.task) ? fsug.task : '';
-    sugs = C.top3(unbooked(day, T), day).suggested.filter((s) => !have.has(s.t.id) && s.t.id !== showF && !dismissed.has(day + '|t|' + s.t.id)).slice(0, 3 - top.length);
+    sugs = C.top3(unbooked(day, T), day).suggested.filter((s) => !have.has(s.t.id) && s.t.id !== showF && !dismissed.has(day + '|t|' + s.t.id)).slice(0, 3 - top.length - left.length);
     for (const s of sugs) ideas.push(h('li', { class: 'wc-row sug sug2' }, h('span', { class: 'main' }, h('span', { class: 't', text: s.t.text }), h('span', { class: 'wc-meta', text: 'Suggested: ' + s.why.replace(/ · /g, ', ') })),
       h('div', { class: 'wc-btns' },
         h('button', { type: 'button', class: 'x', onclick: () => { dismissed.add(day + '|t|' + s.t.id); A.render(); }, 'aria-label': 'Not now: ' + s.t.text, title: 'Not now' }, icon('x')),
@@ -167,10 +173,10 @@ function top3Panel(day, T, top, fsug) {
           R.top3[k] = { text: s.t.text, done: false, task: s.t.id }; R.at = Date.now(); commit('Added to your top 3', u);
         }, 'sm soft', null, { 'aria-label': 'Accept: ' + s.t.text }))));
   }
-  if (!top.length && !sugs.length) { p.appendChild(wcEmpty('Three things that make this day a win.', 'Set top 3', () => editTop3(day))); return p; }
+  if (!top.length && !sugs.length && !old.length) { p.appendChild(wcEmpty('Three things that make this day a win.', 'Set top 3', () => editTop3(day))); return p; }
   /* one clear thing first: while the focus itself waits for a yes, the other ideas stay behind one line */
   const wait = ideas.length > 1 && !top.length && p.querySelector('.wc-sug');
-  if (!wait) ul.append(...ideas);
+  ul.append(...old); if (!wait) ul.append(...ideas);
   if (ul.firstChild) p.appendChild(ul);
   if (wait) { const d = h('details', { class: 'wc-subfold', open: ideasOpen || null }, h('summary', {}, `${ideas.length} more ideas for today`, icon('chev-d')), h('ul', { class: 'wc-list' }, ideas)); d.addEventListener('toggle', () => { ideasOpen = d.open; }); p.appendChild(d); }
   if (top.length && top.length < 3 && !sugs.length) p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => editTop3(day) }, icon('plus'), `Add must-do ${top.length + 1}`));
