@@ -57,7 +57,7 @@ CODE_BASELINE = {
     "gate/launch.js": 1, "harmonia/harmonia.js": 1, "harmonia/harmoniacore.js": 14, "helios/helioscore.js": 11,
     "hera/heracore.js": 13, "hestia/hestiacore.js": 13, "holocore.js": 13, "hub/zeus.js": 1, "index.html": 2,
     # 12-26: filters that drop the name from a list (never print it)
-    "deepfield/pages/replay.js": 1, "jarvis/act.js": 2, "jarvis/agent.js": 3, "jarvis/chain.js": 2, "renaissance/jarvis-screens.js": 1,
+    "deepfield/pages/replay.js": 1, "jarvis/act.js": 2, "jarvis/agent.js": 3, "jarvis/chain.js": 2, "jarvis/anywhere-source.js": 1, "jarvis/watch.js": 1, "renaissance/jarvis-screens.js": 1,
     "jarvis/apps.js": 1, "jarvis/assistant.js": 1, "jarvis/biz.js": 10, "jarvis/bots.js": 2, "jarvis/brain.js": 78,
     "jarvis/copilot-card.js": 1, "jarvis/copilot.js": 12, "jarvis/data.js": 45, "jarvis/index.html": 31, "jarvis/jdata.js": 1,
     "jarvis/jpeople.js": 2, "jarvis/kalshi-brain.js": 1, "jarvis/modes.js": 1, "jarvis/obsidian.js": 1, "jarvis/router.js": 1,

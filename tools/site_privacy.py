@@ -54,6 +54,8 @@ PRIVATE_KINDS = {"olympus-household", "olympus-money-ledger", "olympus-day", "ol
                  # the Me hub's own files (tools/me_hub.py, me_cards.py, me_home.py, me_health.py; 2026-11-15: these kinds were missing)
                  "olympus-me", "olympus-me-cards", "olympus-home", "olympus-health-history",
                  "le-status-sign"}                                # tools/status_sign.py key file (day-security 2026-11-20)
+# the NQ heartbeat hub (derived minute ranges, 12-26): the build used to delete it as if it were the PC's own heartbeat file
+PUBLIC_FILES = {"nq/hubs/heartbeat.json"}
 SECRET_KEYS = {"telegram_token", "telegram_chat", "discord_webhook", "vapid_private", "private_key", "netlify_token", "api_key", "apikey",
                "api_secret", "client_secret", "password", "passwd", "kalshi_key", "kalshi_key_id", "kalshi_private_key", "tradovate_password",
                "access_token", "refresh_token", "auth_token", "webhook_key", "push_subs"}
@@ -285,6 +287,8 @@ def _private_json(doc) -> str | None:
 def private_file(rel: str, raw: bytes | None = None) -> str | None:
     """why this site file must not be public (its name, or its JSON content), else None"""
     name = os.path.basename(rel).lower()
+    if rel.replace(os.sep, "/") in PUBLIC_FILES:             # a public page's own data that shares a private file's name: judged by content only
+        name = "public.json"
     if name in PRIVATE_NAMES or name.endswith(PRIVATE_SUFFIXES) or name.startswith(".env") or \
             (name.endswith(DATA_EXT) and name.startswith(PRIVATE_PREFIXES)):
         return "a private file name"

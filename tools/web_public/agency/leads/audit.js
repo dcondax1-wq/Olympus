@@ -21,7 +21,7 @@ function phone(r) {                                   // a drawing of what a cus
 function render() {
   const { r, d } = S, N = notes(), c = S.con || {}, m = C.nextMove(r, ctxFor(r, N, S.rules, S.con)), listed = C.blocked(r, c, N.dnc), stop = m.go === 'stop' && (N.dnc.broken.length || listed || (S.con === null && N.dnc.phones.size));
   document.title = `${r.name} · audit`; doc.replaceChildren(); lead.hidden = true;
-  doc.append(h('h1', '', r.name), h('p', 'a-sub', `${C.tradeWord(r.trade)} in ${r.town}, Maryland`), h('p', 'tag mine', `Number ${r.rank} of ${d.leads.length}. Private: for you only.`));
+  doc.append(h('h1', '', r.name), h('p', 'a-sub', `${C.tradeWord(r.trade)} in ${r.town}, Maryland`), h('p', 'tag mine', `Number ${r.rank} of ${d.leads.length}. Your copy: do not hand this one over.`));
   const g = h('div', 'a-grid'), L = h('div', 'l'), R = h('div', 'r'); g.append(L, R); doc.append(g);
 
   // 1. the move
