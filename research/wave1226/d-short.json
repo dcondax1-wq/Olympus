@@ -1,0 +1,15 @@
+{"lane":"d-short","done":false,"summary":"Two new data hubs: Short side (how much of each day in big tech was sold short) and Insiders (every sale and purchase report by the bosses of the 15 biggest names). Both say plainly that they give no trading edge on their own.",
+"items":[
+{"t":"New hub Short side: 17 icebergs, the ice under the water is the share of the day sold short, a slider walks 1,500 trading days","k":"new","p":"renaissance/hubs/shortside.html"},
+{"t":"New hub Insiders: 15 stacks of glass sheets on a black table, every sheet is one real SEC filing, red is a sale, green a purchase","k":"new","p":"renaissance/hubs/insiders.html"},
+{"t":"Tested: after heavy short days (top fifth of the year before) NQ was higher 5 days later 57% of 277 times, after any day 55% of 1,296. Luck","k":"result","p":"nq/hubs/shortside.json"},
+{"t":"Tested: after heavy insider selling NQ was higher 20 days later 71% of 209 days, after any day 62% of 1,194, but 75% of random calendar shifts look as good. Luck","k":"result","p":"nq/hubs/insiders.json"},
+{"t":"Found: Meta traded as FB until June 2022 and the ticker META belonged to another fund before that; both files now join the right one","k":"found","p":"tools/hubs/shortside_build.py"},
+{"t":"Six years of open short positions joined across 7 stock splits, so Nvidia's line is one line","k":"new","p":"tools/hubs/shortside_build.py"}
+],
+"wire":[
+"nightly: tools/hubs/nightly.py DATA_HUBS: (\"shortside\", \"shortside_build.py\"), (\"insiders\", \"insiders_build.py\"),",
+"registry: id shortside, title 'Short side', line 'How much of the day in big tech was sold short', page renaissance/hubs/shortside.html, poster poster-shortside.jpg, data nq/hubs/shortside.json, command python -X utf8 tools/hubs/shortside_build.py",
+"registry: id insiders, title 'Insiders', line 'When the bosses of the 15 biggest names sell or buy their own stock', page renaissance/hubs/insiders.html, poster poster-insiders.jpg, data nq/hubs/insiders.json, command python -X utf8 tools/hubs/insiders_build.py"
+],
+"left":["No dollar size of insider sales: www.sec.gov answers automated readers with 403, so the page counts filings and says so"]}
