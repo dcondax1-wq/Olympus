@@ -158,7 +158,7 @@
     if (isSilent && Array.isArray(offDays) && offDays.includes(etDay(nowS))) return { silent: false, planned: true, age_s: age, text: 'PC off today (your choice). No trades, nothing to do. The numbers are its last report.' };
     return { silent: isSilent, age_s: age,
              text: !t ? 'PC SILENT: no report from your PC in the last 12 hours (off, asleep or offline?). The bots may not be running.'
-                      : isSilent ? 'PC SILENT: last report ' + ago(age) + '. Check the PC: STOP BOT, then START BOT.' : 'PC reporting: ' + ago(age) };
+                      : isSilent ? 'PC SILENT: last report ' + ago(age) + '. Check the PC is on, then double-click START_BOT.bat and type your phrase.' : 'PC reporting: ' + ago(age) };
   }
 
   const KIND_WORDS = { eval_passed: 'Eval passed', eval_failed: 'Eval failed', account_locked: 'Account locked', order_rejected: 'Order rejected',

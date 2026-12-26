@@ -152,7 +152,7 @@ BANK = [
     ("n11", "is NinjaTrader connected", [r"NinjaTrader"], None, []),
     ("n12", "how's the PC", [r"running|fine|ok\b|53 GB|healthy"], None, []),
     ("n13", "how much disk space does the PC have", [r"53 GB"], None, []),
-    ("n14", "how do I restart the bot", [r"BOTS_BACK|restart"], None, []),
+    ("n14", "how do I restart the bot", [r"ask Claude for the next click"], None, [r"BOTS_BACK|START_BOT"]),
     ("n15", "where is the order flow", [r"order flow"], r"nq/orderflow\.html", []),
     ("n16", "where is the market brain", [r"market"], r"nq/market\.html", []),
     # ---------------------------------------------------------------- Planner

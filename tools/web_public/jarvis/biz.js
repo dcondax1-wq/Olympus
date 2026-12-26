@@ -480,7 +480,7 @@ A.pc = async (deps, nowD) => {
   const lines = [];
   const fresh = age <= 25 * 60, rep = R && R.reporter, pc = R && R.pc;
   if (!fresh) lines.push(`Not sure: the PC's last report is ${ageWords(age)}. It reports every 15 minutes while it is on, so it may be off, asleep or offline.`);
-  else if (rep && rep.server === false) lines.push('The PC is on but the bot server is not answering. Restart the bot on the PC (START BOT).');
+  else if (rep && rep.server === false) lines.push('The PC is on but the bot server is not answering. At the PC, ask Claude for the next click.');
   else if (pc && pc.running === false) lines.push('The PC reported, but the bot is not running.');
   else lines.push(`Yes: the PC reported ${ageWords(age)} and the bot is running${rep && rep.nt === true ? ', NinjaTrader connected' : rep && rep.nt === false ? ', but NinjaTrader is NOT connected' : ''}.`);
   const vd = (isObj(L && L.verdict) && L.verdict.label) || (R && R.verdict && R.verdict.label);

@@ -550,7 +550,7 @@ A.bots = async (q) => {
     const ks = who ? [who] : ['lit', 'atlas'];
     return done(ks.map((k) => `${nm(k)}: ${cards[k].waiting || 'no word'}`).join(' ') + age, link('bots'));
   }
-  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, double-click BOTS_BACK.bat. A bot you stopped yourself stays off after that: ask Claude for the next click.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? (m.pc.nt === false ? 'NinjaTrader is closed on the PC, so the bots cannot trade until it is open.' : 'The bots are running, live and flat.') : 'No word from the PC yet.';
+  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, ask Claude for the next click.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? (m.pc.nt === false ? 'NinjaTrader is closed on the PC, so the bots cannot trade until it is open.' : 'The bots are running, live and flat.') : 'No word from the PC yet.';
   return done(`${st} ${m.ops && m.ops.has ? m.ops.text + '.' : ''} ${armLine()}${age}`.replace(/\s+/g, ' '), L);
 };
 
@@ -588,7 +588,7 @@ A.pc = async (q) => {
   const W = await live(), n = N(q);
   if (!W) return none('No word from the PC yet.', link('bots'));
   const m = W.m, lite = obj(W.raw.lite), rep = obj(lite.reporter), sh = obj(lite.sh), heard = m.pc.heardT ? ago(m.now - m.pc.heardT) : 'never';
-  if (has(n, '\\b(restart|reboot|bots_back|fix)\\b')) return done('At the PC, double-click BOTS_BACK.bat. Telegram /restart only reaches a running server. A bot you stopped yourself stays off after that: ask Claude for the next click.', link('bots'));
+  if (has(n, '\\b(restart|reboot|bots_back|fix)\\b')) return done('At the PC: check it is on and NinjaTrader is logged in, then ask Claude for the next click. Telegram /restart only reaches a running server.', link('bots'));
   if (has(n, '\\b(disk|space|storage|gb)\\b')) return done(num(sh.free) != null ? `The PC has ${sh.free} GB free (bot folder ${sh.bot} GB). ${txt(sh.line, 160)}` : 'The PC report has no disk line.', link('bots'));
   if (has(n, '\\bninjatrader\\b')) return done(rep.nt === true ? (m.pc.age != null && m.pc.age > 20 * 60 ? `At the PC's last report (${heard}) NinjaTrader was connected; it may have changed since.` : `Yes: NinjaTrader is connected (PC report ${heard}).`) : rep.nt === false ? 'No: NinjaTrader is closed on the PC.' : `The PC report does not say (report ${heard}).`, link('bots'));
   if (has(n, '\\b(last report|report|checked in|heard)\\b')) return done(`The PC last reported ${heard}.${m.pc.state === 'down' ? ' ' + m.pc.label + '.' : ''}`, link('bots'));

@@ -9,7 +9,7 @@ Goal: every armed account listed in NinjaTrader, live bars, the bot ON and armed
 Paper only for Claude: never arm live, never place or send an order. Remote commands update / restart / status / pause are allowed, after
 hours and flat only (owner 12-22 ~21:20 ET); arming, starting a real account and trades are his clicks only. Reply rules as CLAUDE.md: one short table, $ where it matters, at most 3 steps.
 
-**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT and never lift the pause. The only clicks: a 1-MNQ keep-alive by hand if he said yes to it, and only while the bot is stopped (docs/PANIC.md).
+**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT to trade and never lift the pause. **One exception, the 7-day keep-alive (owner 12-22):** Mon 12-28, before 3:15 PM ET: PC on, NinjaTrader logged in, all 5 accounts listed, START_BOT.bat + his own phrase (not BOTS_BACK: it brings the bot back unarmed). The keep-alives run 3:33-3:48 PM ET by themselves; the PC stays on until Thu 12-31 4 PM ET. The strategies' pause stays on. Other clicks: a 1-MNQ keep-alive by hand if he said yes to it, and only while the bot is stopped (docs/PANIC.md).
 
 1. Read (one command each):
    ```bash
