@@ -89,6 +89,7 @@
     if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
     if (card) { var q = card.getBoundingClientRect(); if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top); }
     for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
+    if (hub) btn.style.transition = 'opacity .2s';   // it appears in its place, it never slides over the card
     if (!s) host.style.setProperty('--y', -y + 'px');
     away(!!s); wake();
   }
@@ -96,7 +97,7 @@
   function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
   W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing is ever covered while the page moves
   W.addEventListener('resize', function () { soon(); });
-  D.addEventListener('click', function () { soon(450); }, true);
+  D.addEventListener('click', function (e) { if (!opened && e.target.closest && e.target.closest('.hub-more')) away(true); soon(450); }, true);   // a hub's card is about to grow or shrink
   D.addEventListener('focusin', function () { soon(60); }); D.addEventListener('focusout', function () { soon(300); });
   D.addEventListener('fullscreenchange', function () { soon(60); });
   if (W.ResizeObserver) new ResizeObserver(function () { soon(); }).observe(D.body);

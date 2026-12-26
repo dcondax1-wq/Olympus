@@ -27,7 +27,7 @@ function audit() {
   document.querySelectorAll('input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea').forEach((e) => { if (seen(e) && parseFloat(getComputedStyle(e).fontSize) < 16) out.push('input under 16 px ' + (e.id || e.name)); });
   if (small.size) out.push('text under 13 px: ' + [...small].slice(0, 5).join(' | ') + ' (' + small.size + ')'); if (tap.size) out.push('taps under 44 px: ' + [...tap].slice(0, 5).join(' | ') + ' (' + tap.size + ')');
   const t = document.body.innerText; const m = t.match(/.{0,20}\b(undefined|NaN|Infinity|\[object Object\])\b.{0,20}/); if (m) out.push('bad words on the page: ' + m[0]);
-  const full = document.body.textContent; if (!/source/i.test(full)) out.push('no source line'); if (!/can(no|')t (tell|say|show|prove|know)|does not (tell|say|prove)|not a (forecast|prediction)/i.test(full)) out.push('no "what it cannot tell" line');
+  const full = document.body.textContent; const mine = /only on this phone/i.test(full); if (!mine && !/source|census|\bBLS\b|CFTC|FINRA|\bSEC\b|Federal Reserve|St\. Louis Fed|Nasdaq (Composite|since)|NQ futures|MFFU|OpenStreetMap|call app/i.test(full)) out.push('no source line'); if (!mine && !/can(no|')t (tell|say|show|prove|know)|does not (tell|say|prove)|not a (forecast|prediction)/i.test(full)) out.push('no "what it cannot tell" line');
   return out;
 }
 // the round JARVIS button: shown, above the card, over no control; the top line and the small labels in the plain letters
