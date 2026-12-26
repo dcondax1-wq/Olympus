@@ -19,7 +19,7 @@ def rows(fn):
 
 def load():
     fees = json.load(open(f"{OUT}/fees.json")); K = {}
-    for fn in ("hist_candles.json.gz", "candles.json.gz"):
+    for fn in (os.environ.get("KBIAS_HIST", "hist_pick.json.gz"), "candles.json.gz"):
         if os.path.exists(f"{OUT}/{fn}"): K.update(json.load(gzip.open(f"{OUT}/{fn}", "rt")))
     A = {}
     for fn in ("live.jsonl.gz", "hist.jsonl.gz"):
