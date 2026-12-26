@@ -1,0 +1,9 @@
+{"name": "Bay Four Auto", "schema": "AutoRepair", "phone": "(555) 010-0174", "street": "4 Mill Road", "town": "Your Town",
+ "hours": [null, [7.5, 17.5], [7.5, 17.5], [7.5, 17.5], [7.5, 17.5], [7.5, 17.5], [8, 12]],
+ "color": ["#e6ebe8", "#0e1513"], "font": "chivo.woff2", "preload": ["wheel.webp", "rotor.webp"],
+ "sample": "Sample site. This garage is made up: your name, prices and hours go here.",
+ "cta": ["book.html", "Book a bay"], "pages": [["index.html", "Brakes, opened up"], ["work.html", "Jobs and prices"], ["noises.html", "What's that noise?"], ["book.html", "Book a bay"]],
+ "foot": "Four bays, one honest list. We text you photos of what we found before we touch it.",
+ "mark": "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M2 6h28v20H2z' fill='var(--accent)'/><path d='M20 11v11M20 11l-8 8h11' fill='none' stroke='var(--on-accent)' stroke-width='3'/></svg>",
+ "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M0 0h32v32H0z' fill='#0a6b42'/><path d='M20 6v20M20 6L8 19h16' fill='none' stroke='#fff' stroke-width='4'/></svg>",
+ "form": {"what": "What's it doing?", "choices": ["Brakes: noise or pulsing", "A warning light is on", "Oil change or service", "Won't start", "Something else"], "day": "Drop-off day", "about": "Car, year, and what you noticed", "button": "Hold a bay for me", "after": "We text to confirm. No work starts until you say yes to a price."}}

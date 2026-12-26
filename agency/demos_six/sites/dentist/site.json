@@ -1,0 +1,9 @@
+{"name": "Harbor Street Dental", "schema": "Dentist", "phone": "(555) 010-0142", "street": "18 Harbor Street", "town": "Your Town",
+ "hours": [null, [8, 17], [8, 17], [10, 19], [8, 17], [8, 14], null],
+ "color": ["#cfe8e8", "#06282e"], "font": "onest.woff2", "preload": ["arch.webp"],
+ "sample": "Sample site. This dentist is made up: your name, prices and hours go here.",
+ "cta": ["book.html", "Book a visit"], "pages": [["index.html", "Where it hurts"], ["treatments.html", "Treatments and prices"], ["nervous.html", "If you're nervous"], ["book.html", "Book a visit"]],
+ "foot": "A family dentist on Harbor Street. Bad tooth today? Call before 10 am and we keep two places open for you.",
+ "mark": "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M4 27C4 11 9 4 16 4s12 7 12 23' fill='none' stroke='currentColor' stroke-width='6.4' stroke-linecap='round' stroke-dasharray='.1 8.15'/></svg>",
+ "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#06282e'/><path d='M7 25C7 12 10 7 16 7s9 5 9 18' fill='none' stroke='#fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='.1 6.6'/></svg>",
+ "form": {"what": "What do you need?", "choices": ["A check-up and cleaning", "Something hurts", "A chipped or broken tooth", "A second opinion", "I'm nervous, let's just talk"], "about": "Anything we should know?", "button": "Ask for this visit", "after": "We call back the same working day to agree on a time."}}
