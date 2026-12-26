@@ -75,7 +75,7 @@
     }
     return 0;
   }
-  var timer = 0, opened = false;
+  var timer = 0, opened = false, cardTop = null;
   function away(on) { host.toggleAttribute('data-away', on); btn.tabIndex = on ? -1 : 0; }
   function place() {
     if (opened || host.hidden) return;
@@ -87,7 +87,11 @@
     /* a data hub: above its card, short or tall, More open or shut (the card may still be on its way in, so its box counts, not what lies under a point) */
     var hub = /\bhub\b/.test(D.body.className), card = hub && D.querySelector('.hub-sheet .hub-card');
     if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
-    if (card) { var q = card.getBoundingClientRect(); if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top); }
+    if (card) {
+      var q = card.getBoundingClientRect(), qt = Math.round(q.top);
+      if (qt !== cardTop) { cardTop = qt; soon(200); return away(true); }   // still growing or shrinking: wait until it stands still
+      if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top);
+    }
     for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
     if (hub) btn.style.transition = 'opacity .2s';   // it appears in its place, it never slides over the card
     if (!s) host.style.setProperty('--y', -y + 'px');
