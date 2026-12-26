@@ -1,13 +1,13 @@
 {
- "at": "2026-12-25T23:48Z",
- "protocol": "The 2026-12-25 historical tests on fresh settled Kalshi markets (closed Nov 11 - Dec 25 2026).  python study.py -> results.json\nProtocol, fixed before any number was read:\n * taker buys at the ask (NO ask = 1 - YES bid), never the mid; fee 0.07 p (1-p) x the series multiplier; spread over 6c = no trade; one contract a signal, hold to settle.\n * maker = a resting order at the best bid seen at the decision, counted as filled ONLY if a later hour traded THROUGH it (at least one tick worse);\n   maker fee 0 unless the series charges it (then 0.0175 p (1-p)). 'touch' fills are shown as the optimistic bound, never used to choose.\n * PICK = closed Nov 11 - Dec 4, CHECK = Dec 5 - Dec 25, read once. A cell is carried only if its PICK t beats the one-sided Bonferroni bar over ALL cells of its family.\n * rules frozen by earlier work (weather forecast 5c rule) use the whole new period as check.\n * clusters = settlement day; ranges = 4,000 bootstrap draws of whole days, seed 7.",
+ "at": "2026-12-26T00:00Z",
+ "protocol": "The 2026-12-25 historical tests on fresh settled Kalshi markets (closed Nov 11 - Dec 25 2026).  python study.py -> results.json\nProtocol, fixed before any number was read:\n * taker buys at the ask (NO ask = 1 - YES bid), never the mid; fee 0.07 p (1-p) x the series multiplier; spread over 6c = no trade; one contract a signal, hold to settle.\n * maker = a resting order at the best bid seen at the decision, counted as filled ONLY if a later hour traded THROUGH it (at least one tick worse);\n   maker fee 0 unless the series charges it (then 0.0175 p (1-p)). 'touch' fills are shown as the optimistic bound, never used to choose.\n * PICK = closed Nov 11 - Dec 4, CHECK = Dec 5 - Dec 25, read once. A cell is carried only if its PICK t beats the one-sided Bonferroni bar over ALL cells of its family.\n * rules frozen by earlier work (weather forecast 5c rule) use the whole new period as check.\n * resting orders live until the close (temperature) or 5 h before the scheduled end (other kinds).\n * clusters = settlement day; ranges = 4,000 bootstrap draws of whole days, seed 7.",
  "weather": {
-  "markets": 12322,
-  "events": 2054,
-  "series": 47,
+  "markets": 12918,
+  "events": 2153,
+  "series": 48,
   "settlement_vs_nws": {
-   "compared": 1750,
-   "equal": 1749,
+   "compared": 1797,
+   "equal": 1796,
    "different": [
     [
      "KXHIGHTHOU-26DEC04",
@@ -19,57 +19,549 @@
   "rules": {
    "buy everything (control)": {
     "all": {
-     "n": 33375,
-     "days": 44,
-     "won": 0.3806,
-     "price": 0.3914,
-     "roi": -0.0427,
+     "n": 34879,
+     "days": 45,
+     "won": 0.38,
+     "price": 0.3908,
+     "roi": -0.0428,
      "c_per": -1.67,
-     "t": -10.53,
+     "t": -10.8,
      "ci95": [
-      -0.044,
-      -0.0414
+      -0.0442,
+      -0.0415
      ]
     },
     "pick": {
-     "n": 18742,
+     "n": 19092,
      "days": 24,
-     "won": 0.3936,
-     "price": 0.404,
-     "roi": -0.0399,
+     "won": 0.3937,
+     "price": 0.4042,
+     "roi": -0.0398,
      "c_per": -1.61,
-     "t": -7.76,
+     "t": -7.84,
      "ci95": [
-      -0.0408,
-      -0.0389
+      -0.0407,
+      -0.0388
      ]
     },
     "check": {
-     "n": 14633,
-     "days": 20,
-     "won": 0.3639,
-     "price": 0.3752,
-     "roi": -0.0464,
-     "c_per": -1.74,
-     "t": -7.11,
+     "n": 15787,
+     "days": 21,
+     "won": 0.3633,
+     "price": 0.3747,
+     "roi": -0.0467,
+     "c_per": -1.75,
+     "t": -7.43,
      "ci95": [
-      -0.0484,
-      -0.0446
+      -0.0486,
+      -0.0449
+     ]
+    }
+   },
+   "fade the forecast by 10c+ with a resting order, evening": {
+    "all": {
+     "n": 2512,
+     "days": 45,
+     "won": 0.6831,
+     "price": 0.675,
+     "roi": 0.012,
+     "c_per": 0.81,
+     "t": 1.02,
+     "ci95": [
+      -0.0106,
+      0.0354
+     ]
+    },
+    "pick": {
+     "n": 1288,
+     "days": 24,
+     "won": 0.6871,
+     "price": 0.6795,
+     "roi": 0.0112,
+     "c_per": 0.76,
+     "t": 0.63,
+     "ci95": [
+      -0.022,
+      0.0465
+     ]
+    },
+    "check": {
+     "n": 1224,
+     "days": 21,
+     "won": 0.6789,
+     "price": 0.6704,
+     "roi": 0.0127,
+     "c_per": 0.85,
+     "t": 0.77,
+     "ci95": [
+      -0.0159,
+      0.043
+     ]
+    }
+   },
+   "fade the forecast by 10c+ with a resting order, morning": {
+    "all": {
+     "n": 2083,
+     "days": 45,
+     "won": 0.736,
+     "price": 0.7367,
+     "roi": -0.001,
+     "c_per": -0.07,
+     "t": -0.08,
+     "ci95": [
+      -0.0247,
+      0.0218
+     ]
+    },
+    "pick": {
+     "n": 1136,
+     "days": 24,
+     "won": 0.7553,
+     "price": 0.7475,
+     "roi": 0.0105,
+     "c_per": 0.78,
+     "t": 0.72,
+     "ci95": [
+      -0.0144,
+      0.0408
+     ]
+    },
+    "check": {
+     "n": 947,
+     "days": 21,
+     "won": 0.7128,
+     "price": 0.7238,
+     "roi": -0.0152,
+     "c_per": -1.1,
+     "t": -0.8,
+     "ci95": [
+      -0.0539,
+      0.021
+     ]
+    }
+   },
+   "fade the forecast by 10c+, evening": {
+    "all": {
+     "n": 2922,
+     "days": 45,
+     "won": 0.7515,
+     "price": 0.7415,
+     "roi": 0.0011,
+     "c_per": 0.09,
+     "t": 0.13,
+     "ci95": [
+      -0.0165,
+      0.0192
+     ]
+    },
+    "pick": {
+     "n": 1537,
+     "days": 24,
+     "won": 0.7625,
+     "price": 0.7498,
+     "roi": 0.0049,
+     "c_per": 0.37,
+     "t": 0.37,
+     "ci95": [
+      -0.0198,
+      0.0322
+     ]
+    },
+    "check": {
+     "n": 1385,
+     "days": 21,
+     "won": 0.7394,
+     "price": 0.7324,
+     "roi": -0.0031,
+     "c_per": -0.23,
+     "t": -0.24,
+     "ci95": [
+      -0.0268,
+      0.0205
+     ]
+    }
+   },
+   "fade the forecast by 10c+, morning": {
+    "all": {
+     "n": 2459,
+     "days": 45,
+     "won": 0.7918,
+     "price": 0.7883,
+     "roi": -0.0057,
+     "c_per": -0.45,
+     "t": -0.59,
+     "ci95": [
+      -0.025,
+      0.0128
+     ]
+    },
+    "pick": {
+     "n": 1351,
+     "days": 24,
+     "won": 0.8046,
+     "price": 0.7989,
+     "roi": -0.0026,
+     "c_per": -0.21,
+     "t": -0.21,
+     "ci95": [
+      -0.0254,
+      0.0225
+     ]
+    },
+    "check": {
+     "n": 1108,
+     "days": 21,
+     "won": 0.7762,
+     "price": 0.7753,
+     "roi": -0.0097,
+     "c_per": -0.75,
+     "t": -0.65,
+     "ci95": [
+      -0.0394,
+      0.0189
+     ]
+    }
+   },
+   "fade the forecast by 15c+ with a resting order, evening": {
+    "all": {
+     "n": 1715,
+     "days": 45,
+     "won": 0.6816,
+     "price": 0.6718,
+     "roi": 0.0146,
+     "c_per": 0.98,
+     "t": 1.0,
+     "ci95": [
+      -0.0125,
+      0.0428
+     ]
+    },
+    "pick": {
+     "n": 884,
+     "days": 24,
+     "won": 0.6833,
+     "price": 0.6794,
+     "roi": 0.0057,
+     "c_per": 0.39,
+     "t": 0.27,
+     "ci95": [
+      -0.0341,
+      0.0484
+     ]
+    },
+    "check": {
+     "n": 831,
+     "days": 21,
+     "won": 0.6799,
+     "price": 0.6638,
+     "roi": 0.0243,
+     "c_per": 1.61,
+     "t": 1.14,
+     "ci95": [
+      -0.0102,
+      0.0601
+     ]
+    }
+   },
+   "fade the forecast by 15c+ with a resting order, morning": {
+    "all": {
+     "n": 1563,
+     "days": 45,
+     "won": 0.7351,
+     "price": 0.7377,
+     "roi": -0.0035,
+     "c_per": -0.26,
+     "t": -0.27,
+     "ci95": [
+      -0.0275,
+      0.0192
+     ]
+    },
+    "pick": {
+     "n": 870,
+     "days": 24,
+     "won": 0.7529,
+     "price": 0.755,
+     "roi": -0.0028,
+     "c_per": -0.21,
+     "t": -0.17,
+     "ci95": [
+      -0.0278,
+      0.0239
+     ]
+    },
+    "check": {
+     "n": 693,
+     "days": 21,
+     "won": 0.7128,
+     "price": 0.716,
+     "roi": -0.0044,
+     "c_per": -0.31,
+     "t": -0.21,
+     "ci95": [
+      -0.047,
+      0.036
+     ]
+    }
+   },
+   "fade the forecast by 15c+, evening": {
+    "all": {
+     "n": 1949,
+     "days": 45,
+     "won": 0.7501,
+     "price": 0.7316,
+     "roi": 0.0117,
+     "c_per": 0.86,
+     "t": 1.01,
+     "ci95": [
+      -0.0087,
+      0.0329
+     ]
+    },
+    "pick": {
+     "n": 1026,
+     "days": 24,
+     "won": 0.7612,
+     "price": 0.7422,
+     "roi": 0.0124,
+     "c_per": 0.92,
+     "t": 0.74,
+     "ci95": [
+      -0.0185,
+      0.046
+     ]
+    },
+    "check": {
+     "n": 923,
+     "days": 21,
+     "won": 0.7378,
+     "price": 0.7197,
+     "roi": 0.011,
+     "c_per": 0.79,
+     "t": 0.63,
+     "ci95": [
+      -0.0141,
+      0.0361
+     ]
+    }
+   },
+   "fade the forecast by 15c+, morning": {
+    "all": {
+     "n": 1857,
+     "days": 45,
+     "won": 0.7921,
+     "price": 0.7922,
+     "roi": -0.0105,
+     "c_per": -0.83,
+     "t": -1.04,
+     "ci95": [
+      -0.0296,
+      0.0071
+     ]
+    },
+    "pick": {
+     "n": 1028,
+     "days": 24,
+     "won": 0.8054,
+     "price": 0.8098,
+     "roi": -0.015,
+     "c_per": -1.21,
+     "t": -1.17,
+     "ci95": [
+      -0.0344,
+      0.0042
+     ]
+    },
+    "check": {
+     "n": 829,
+     "days": 21,
+     "won": 0.7756,
+     "price": 0.7703,
+     "roi": -0.0046,
+     "c_per": -0.36,
+     "t": -0.28,
+     "ci95": [
+      -0.038,
+      0.0263
+     ]
+    }
+   },
+   "fade the forecast by 5c+ with a resting order, evening": {
+    "all": {
+     "n": 3494,
+     "days": 45,
+     "won": 0.6803,
+     "price": 0.6746,
+     "roi": 0.0085,
+     "c_per": 0.58,
+     "t": 0.84,
+     "ci95": [
+      -0.0112,
+      0.0285
+     ]
+    },
+    "pick": {
+     "n": 1803,
+     "days": 24,
+     "won": 0.6866,
+     "price": 0.6809,
+     "roi": 0.0085,
+     "c_per": 0.58,
+     "t": 0.6,
+     "ci95": [
+      -0.018,
+      0.0376
+     ]
+    },
+    "check": {
+     "n": 1691,
+     "days": 21,
+     "won": 0.6736,
+     "price": 0.6678,
+     "roi": 0.0086,
+     "c_per": 0.57,
+     "t": 0.59,
+     "ci95": [
+      -0.0192,
+      0.0369
+     ]
+    }
+   },
+   "fade the forecast by 5c+ with a resting order, morning": {
+    "all": {
+     "n": 2757,
+     "days": 45,
+     "won": 0.7236,
+     "price": 0.7283,
+     "roi": -0.0065,
+     "c_per": -0.47,
+     "t": -0.6,
+     "ci95": [
+      -0.0279,
+      0.0149
+     ]
+    },
+    "pick": {
+     "n": 1500,
+     "days": 24,
+     "won": 0.7413,
+     "price": 0.7393,
+     "roi": 0.0028,
+     "c_per": 0.21,
+     "t": 0.22,
+     "ci95": [
+      -0.0198,
+      0.0287
+     ]
+    },
+    "check": {
+     "n": 1257,
+     "days": 21,
+     "won": 0.7025,
+     "price": 0.7153,
+     "roi": -0.018,
+     "c_per": -1.28,
+     "t": -1.0,
+     "ci95": [
+      -0.0536,
+      0.0159
+     ]
+    }
+   },
+   "fade the forecast by 5c+, evening": {
+    "all": {
+     "n": 4160,
+     "days": 45,
+     "won": 0.7507,
+     "price": 0.741,
+     "roi": 0.0016,
+     "c_per": 0.12,
+     "t": 0.2,
+     "ci95": [
+      -0.0132,
+      0.0167
+     ]
+    },
+    "pick": {
+     "n": 2235,
+     "days": 24,
+     "won": 0.7638,
+     "price": 0.7518,
+     "roi": 0.0047,
+     "c_per": 0.35,
+     "t": 0.44,
+     "ci95": [
+      -0.0152,
+      0.0252
+     ]
+    },
+    "check": {
+     "n": 1925,
+     "days": 21,
+     "won": 0.7356,
+     "price": 0.7284,
+     "roi": -0.0022,
+     "c_per": -0.16,
+     "t": -0.19,
+     "ci95": [
+      -0.0245,
+      0.0199
+     ]
+    }
+   },
+   "fade the forecast by 5c+, morning": {
+    "all": {
+     "n": 3199,
+     "days": 45,
+     "won": 0.7793,
+     "price": 0.7774,
+     "roi": -0.0077,
+     "c_per": -0.6,
+     "t": -0.93,
+     "ci95": [
+      -0.0248,
+      0.0081
+     ]
+    },
+    "pick": {
+     "n": 1761,
+     "days": 24,
+     "won": 0.7933,
+     "price": 0.7913,
+     "roi": -0.0071,
+     "c_per": -0.56,
+     "t": -0.65,
+     "ci95": [
+      -0.0272,
+      0.0141
+     ]
+    },
+    "check": {
+     "n": 1438,
+     "days": 21,
+     "won": 0.7622,
+     "price": 0.7604,
+     "roi": -0.0085,
+     "c_per": -0.65,
+     "t": -0.67,
+     "ci95": [
+      -0.0332,
+      0.0153
      ]
     }
    },
    "maker: NWS forecast says 10c+ too cheap, evening": {
     "all": {
-     "n": 2821,
-     "days": 44,
-     "won": 0.2676,
-     "price": 0.3116,
-     "roi": -0.1411,
-     "c_per": -4.4,
-     "t": -5.98,
+     "n": 2908,
+     "days": 45,
+     "won": 0.2693,
+     "price": 0.3122,
+     "roi": -0.1377,
+     "c_per": -4.3,
+     "t": -5.94,
      "ci95": [
-      -0.1835,
-      -0.0987
+      -0.1794,
+      -0.0956
      ]
     },
     "pick": {
@@ -86,31 +578,31 @@
      ]
     },
     "check": {
-     "n": 1312,
-     "days": 20,
-     "won": 0.2774,
-     "price": 0.3213,
-     "roi": -0.1364,
-     "c_per": -4.38,
-     "t": -4.06,
+     "n": 1399,
+     "days": 21,
+     "won": 0.2802,
+     "price": 0.322,
+     "roi": -0.1298,
+     "c_per": -4.18,
+     "t": -4.0,
      "ci95": [
-      -0.1993,
-      -0.0735
+      -0.1907,
+      -0.0707
      ]
     }
    },
    "maker: NWS forecast says 10c+ too cheap, morning": {
     "all": {
-     "n": 2135,
-     "days": 44,
-     "won": 0.245,
-     "price": 0.2721,
-     "roi": -0.0996,
-     "c_per": -2.71,
-     "t": -3.17,
+     "n": 2185,
+     "days": 45,
+     "won": 0.2444,
+     "price": 0.2727,
+     "roi": -0.1038,
+     "c_per": -2.83,
+     "t": -3.36,
      "ci95": [
-      -0.1607,
-      -0.0374
+      -0.1617,
+      -0.0389
      ]
     },
     "pick": {
@@ -127,31 +619,31 @@
      ]
     },
     "check": {
-     "n": 960,
-     "days": 20,
-     "won": 0.2656,
-     "price": 0.2841,
-     "roi": -0.0651,
-     "c_per": -1.85,
-     "t": -1.38,
+     "n": 1010,
+     "days": 21,
+     "won": 0.2634,
+     "price": 0.2849,
+     "roi": -0.0755,
+     "c_per": -2.15,
+     "t": -1.65,
      "ci95": [
-      -0.1502,
-      0.0341
+      -0.1593,
+      0.0203
      ]
     }
    },
    "maker: NWS forecast says 15c+ too cheap, evening": {
     "all": {
-     "n": 2022,
-     "days": 44,
-     "won": 0.2656,
-     "price": 0.3106,
-     "roi": -0.1449,
-     "c_per": -4.5,
-     "t": -5.07,
+     "n": 2084,
+     "days": 45,
+     "won": 0.2663,
+     "price": 0.3109,
+     "roi": -0.1433,
+     "c_per": -4.45,
+     "t": -5.09,
      "ci95": [
-      -0.2002,
-      -0.0912
+      -0.1962,
+      -0.0907
      ]
     },
     "pick": {
@@ -168,31 +660,31 @@
      ]
     },
     "check": {
-     "n": 941,
-     "days": 20,
-     "won": 0.2689,
-     "price": 0.3178,
-     "roi": -0.1539,
-     "c_per": -4.89,
-     "t": -3.75,
+     "n": 1003,
+     "days": 21,
+     "won": 0.2702,
+     "price": 0.3179,
+     "roi": -0.15,
+     "c_per": -4.77,
+     "t": -3.77,
      "ci95": [
-      -0.2347,
-      -0.08
+      -0.2237,
+      -0.0823
      ]
     }
    },
    "maker: NWS forecast says 15c+ too cheap, morning": {
     "all": {
-     "n": 1660,
-     "days": 44,
-     "won": 0.2319,
-     "price": 0.2617,
-     "roi": -0.1138,
-     "c_per": -2.98,
-     "t": -3.11,
+     "n": 1697,
+     "days": 45,
+     "won": 0.231,
+     "price": 0.2616,
+     "roi": -0.1171,
+     "c_per": -3.06,
+     "t": -3.28,
      "ci95": [
-      -0.1841,
-      -0.0395
+      -0.1855,
+      -0.044
      ]
     },
     "pick": {
@@ -209,31 +701,31 @@
      ]
     },
     "check": {
-     "n": 727,
-     "days": 20,
-     "won": 0.2435,
-     "price": 0.2776,
-     "roi": -0.123,
-     "c_per": -3.42,
-     "t": -2.4,
+     "n": 764,
+     "days": 21,
+     "won": 0.2408,
+     "price": 0.2767,
+     "roi": -0.1297,
+     "c_per": -3.59,
+     "t": -2.58,
      "ci95": [
-      -0.2108,
-      -0.0251
+      -0.2144,
+      -0.0386
      ]
     }
    },
    "maker: NWS forecast says 5c+ too cheap, evening": {
     "all": {
-     "n": 3755,
-     "days": 44,
-     "won": 0.2828,
-     "price": 0.3215,
-     "roi": -0.1203,
-     "c_per": -3.87,
-     "t": -6.19,
+     "n": 3865,
+     "days": 45,
+     "won": 0.2849,
+     "price": 0.3227,
+     "roi": -0.1173,
+     "c_per": -3.78,
+     "t": -6.14,
      "ci95": [
-      -0.1562,
-      -0.0842
+      -0.1514,
+      -0.0812
      ]
     },
     "pick": {
@@ -250,31 +742,31 @@
      ]
     },
     "check": {
-     "n": 1707,
-     "days": 20,
-     "won": 0.2953,
-     "price": 0.3265,
-     "roi": -0.0958,
-     "c_per": -3.13,
-     "t": -3.37,
+     "n": 1817,
+     "days": 21,
+     "won": 0.2988,
+     "price": 0.3288,
+     "roi": -0.091,
+     "c_per": -2.99,
+     "t": -3.32,
      "ci95": [
-      -0.1487,
-      -0.043
+      -0.1416,
+      -0.041
      ]
     }
    },
    "maker: NWS forecast says 5c+ too cheap, morning": {
     "all": {
-     "n": 2717,
-     "days": 44,
-     "won": 0.269,
-     "price": 0.2905,
-     "roi": -0.074,
-     "c_per": -2.15,
-     "t": -2.99,
+     "n": 2782,
+     "days": 45,
+     "won": 0.2699,
+     "price": 0.2919,
+     "roi": -0.0751,
+     "c_per": -2.19,
+     "t": -3.08,
      "ci95": [
-      -0.1204,
-      -0.0256
+      -0.1176,
+      -0.027
      ]
     },
     "pick": {
@@ -291,72 +783,72 @@
      ]
     },
     "check": {
-     "n": 1208,
-     "days": 20,
-     "won": 0.2831,
-     "price": 0.3022,
-     "roi": -0.0632,
-     "c_per": -1.91,
-     "t": -1.75,
+     "n": 1273,
+     "days": 21,
+     "won": 0.2844,
+     "price": 0.3045,
+     "roi": -0.0662,
+     "c_per": -2.02,
+     "t": -1.9,
      "ci95": [
-      -0.1263,
-      0.0056
+      -0.1253,
+      -0.002
      ]
     }
    },
    "maker: rest at every best bid (through fills)": {
     "all": {
-     "n": 18672,
-     "days": 44,
-     "won": 0.5049,
-     "price": 0.5209,
-     "roi": -0.0308,
-     "c_per": -1.6,
-     "t": -6.14,
+     "n": 19454,
+     "days": 45,
+     "won": 0.5039,
+     "price": 0.5199,
+     "roi": -0.0309,
+     "c_per": -1.61,
+     "t": -6.29,
      "ci95": [
-      -0.036,
-      -0.0261
+      -0.0359,
+      -0.026
      ]
     },
     "pick": {
-     "n": 10406,
+     "n": 10538,
      "days": 24,
-     "won": 0.5113,
-     "price": 0.5266,
-     "roi": -0.0291,
-     "c_per": -1.53,
-     "t": -4.44,
+     "won": 0.5103,
+     "price": 0.526,
+     "roi": -0.0297,
+     "c_per": -1.56,
+     "t": -4.56,
      "ci95": [
-      -0.0358,
-      -0.0228
+      -0.0365,
+      -0.0233
      ]
     },
     "check": {
-     "n": 8266,
-     "days": 20,
-     "won": 0.4967,
-     "price": 0.5137,
-     "roi": -0.033,
-     "c_per": -1.7,
-     "t": -4.25,
+     "n": 8916,
+     "days": 21,
+     "won": 0.4962,
+     "price": 0.5128,
+     "roi": -0.0324,
+     "c_per": -1.66,
+     "t": -4.32,
      "ci95": [
-      -0.0406,
-      -0.026
+      -0.0401,
+      -0.0252
      ]
     }
    },
    "taker: NWS forecast says 10c+ too cheap, evening": {
     "all": {
-     "n": 3053,
-     "days": 44,
-     "won": 0.2296,
-     "price": 0.2601,
-     "roi": -0.1522,
-     "c_per": -3.96,
-     "t": -6.08,
+     "n": 3157,
+     "days": 45,
+     "won": 0.2303,
+     "price": 0.2603,
+     "roi": -0.1503,
+     "c_per": -3.91,
+     "t": -6.11,
      "ci95": [
-      -0.1987,
-      -0.1062
+      -0.197,
+      -0.1049
      ]
     },
     "pick": {
@@ -373,31 +865,31 @@
      ]
     },
     "check": {
-     "n": 1458,
-     "days": 20,
-     "won": 0.2305,
-     "price": 0.2589,
-     "roi": -0.1441,
-     "c_per": -3.73,
-     "t": -4.01,
+     "n": 1562,
+     "days": 21,
+     "won": 0.2318,
+     "price": 0.2594,
+     "roi": -0.1407,
+     "c_per": -3.65,
+     "t": -4.07,
      "ci95": [
-      -0.2049,
-      -0.0815
+      -0.1992,
+      -0.082
      ]
     }
    },
    "taker: NWS forecast says 10c+ too cheap, morning": {
     "all": {
-     "n": 3880,
-     "days": 44,
-     "won": 0.1302,
-     "price": 0.1492,
-     "roi": -0.1667,
-     "c_per": -2.49,
-     "t": -5.2,
+     "n": 3963,
+     "days": 45,
+     "won": 0.1297,
+     "price": 0.1494,
+     "roi": -0.1707,
+     "c_per": -2.55,
+     "t": -5.44,
      "ci95": [
-      -0.2286,
-      -0.1021
+      -0.2307,
+      -0.108
      ]
     },
     "pick": {
@@ -414,31 +906,31 @@
      ]
     },
     "check": {
-     "n": 1717,
-     "days": 20,
-     "won": 0.1398,
+     "n": 1800,
+     "days": 21,
+     "won": 0.1383,
      "price": 0.1569,
-     "roi": -0.1469,
-     "c_per": -2.31,
-     "t": -3.2,
+     "roi": -0.1564,
+     "c_per": -2.45,
+     "t": -3.55,
      "ci95": [
-      -0.2344,
-      -0.0519
+      -0.24,
+      -0.0669
      ]
     }
    },
    "taker: NWS forecast says 15c+ too cheap, evening": {
     "all": {
-     "n": 2002,
-     "days": 44,
-     "won": 0.2353,
-     "price": 0.2729,
-     "roi": -0.1743,
-     "c_per": -4.76,
-     "t": -5.65,
+     "n": 2072,
+     "days": 45,
+     "won": 0.2355,
+     "price": 0.2733,
+     "roi": -0.1745,
+     "c_per": -4.77,
+     "t": -5.76,
      "ci95": [
-      -0.2278,
-      -0.1224
+      -0.227,
+      -0.1238
      ]
     },
     "pick": {
@@ -455,31 +947,31 @@
      ]
     },
     "check": {
-     "n": 948,
-     "days": 20,
-     "won": 0.2384,
-     "price": 0.2747,
-     "roi": -0.1676,
-     "c_per": -4.6,
-     "t": -3.8,
+     "n": 1018,
+     "days": 21,
+     "won": 0.2387,
+     "price": 0.2754,
+     "roi": -0.1685,
+     "c_per": -4.64,
+     "t": -3.97,
      "ci95": [
-      -0.2333,
-      -0.1012
+      -0.2278,
+      -0.1097
      ]
     }
    },
    "taker: NWS forecast says 15c+ too cheap, morning": {
     "all": {
-     "n": 2928,
-     "days": 44,
-     "won": 0.1305,
-     "price": 0.1476,
-     "roi": -0.1566,
-     "c_per": -2.31,
-     "t": -4.28,
+     "n": 2984,
+     "days": 45,
+     "won": 0.1297,
+     "price": 0.1475,
+     "roi": -0.1615,
+     "c_per": -2.38,
+     "t": -4.46,
      "ci95": [
-      -0.2195,
-      -0.095
+      -0.2216,
+      -0.0978
      ]
     },
     "pick": {
@@ -496,31 +988,31 @@
      ]
     },
     "check": {
-     "n": 1271,
-     "days": 20,
-     "won": 0.1424,
-     "price": 0.1631,
-     "roi": -0.1659,
-     "c_per": -2.71,
-     "t": -3.2,
+     "n": 1327,
+     "days": 21,
+     "won": 0.1402,
+     "price": 0.1623,
+     "roi": -0.1756,
+     "c_per": -2.85,
+     "t": -3.45,
      "ci95": [
-      -0.266,
-      -0.0633
+      -0.272,
+      -0.0769
      ]
     }
    },
    "taker: NWS forecast says 5c+ too cheap, evening": {
     "all": {
-     "n": 4502,
-     "days": 44,
-     "won": 0.2219,
-     "price": 0.2521,
-     "roi": -0.1527,
-     "c_per": -3.85,
-     "t": -7.5,
+     "n": 4641,
+     "days": 45,
+     "won": 0.2237,
+     "price": 0.253,
+     "roi": -0.1488,
+     "c_per": -3.77,
+     "t": -7.41,
      "ci95": [
-      -0.1926,
-      -0.1141
+      -0.1887,
+      -0.1105
      ]
     },
     "pick": {
@@ -537,31 +1029,31 @@
      ]
     },
     "check": {
-     "n": 2146,
-     "days": 20,
-     "won": 0.2195,
-     "price": 0.2486,
-     "roi": -0.1491,
-     "c_per": -3.71,
-     "t": -5.08,
+     "n": 2285,
+     "days": 21,
+     "won": 0.2232,
+     "price": 0.2506,
+     "roi": -0.1415,
+     "c_per": -3.55,
+     "t": -5.01,
      "ci95": [
-      -0.2052,
-      -0.0929
+      -0.1976,
+      -0.0873
      ]
     }
    },
    "taker: NWS forecast says 5c+ too cheap, morning": {
     "all": {
-     "n": 5145,
-     "days": 44,
-     "won": 0.1351,
-     "price": 0.1528,
-     "roi": -0.1524,
-     "c_per": -2.33,
-     "t": -5.92,
+     "n": 5260,
+     "days": 45,
+     "won": 0.1346,
+     "price": 0.1531,
+     "roi": -0.1571,
+     "c_per": -2.41,
+     "t": -6.18,
      "ci95": [
-      -0.2016,
-      -0.1018
+      -0.2053,
+      -0.1058
      ]
     },
     "pick": {
@@ -578,16 +1070,16 @@
      ]
     },
     "check": {
-     "n": 2323,
-     "days": 20,
-     "won": 0.1421,
-     "price": 0.1592,
-     "roi": -0.1431,
-     "c_per": -2.28,
-     "t": -3.87,
+     "n": 2438,
+     "days": 21,
+     "won": 0.1407,
+     "price": 0.1595,
+     "roi": -0.1533,
+     "c_per": -2.44,
+     "t": -4.26,
      "ci95": [
-      -0.2088,
-      -0.0711
+      -0.2166,
+      -0.0862
      ]
     }
    }
@@ -602,12 +1094,12 @@
      "mix": 0.08029
     },
     "check": {
-     "n": 4109,
-     "market": 0.07949,
-     "forecast": 0.11175,
-     "mix": 0.07949
+     "n": 4361,
+     "market": 0.07909,
+     "forecast": 0.11225,
+     "mix": 0.07909
     },
-    "forecast_mae_f": 2.01
+    "forecast_mae_f": 2.03
    },
    "morning": {
     "weight_on_forecast": 0.0,
@@ -618,12 +1110,12 @@
      "mix": 0.05215
     },
     "check": {
-     "n": 4091,
-     "market": 0.05837,
-     "forecast": 0.10871,
-     "mix": 0.05837
+     "n": 4314,
+     "market": 0.05782,
+     "forecast": 0.10839,
+     "mix": 0.05782
     },
-    "forecast_mae_f": 1.97
+    "forecast_mae_f": 1.98
    }
   },
   "taker_cells": {
@@ -632,7 +1124,7 @@
    "bar_t": 2.99,
    "carried": 0,
    "pick_positive": 4,
-   "check_positive": 4,
+   "check_positive": 5,
    "both_positive": 1,
    "survive": [],
    "cells": [
@@ -669,60 +1161,60 @@
     {
      "cell": "taker | high morning | buy yes | 25-50c",
      "pick": {
-      "n": 437,
+      "n": 440,
       "days": 24,
-      "won": 0.389,
-      "price": 0.3615,
-      "roi": 0.0326,
-      "c_per": 1.18,
+      "won": 0.3886,
+      "price": 0.3612,
+      "roi": 0.0324,
+      "c_per": 1.17,
       "t": 0.52,
       "ci95": [
-       -0.0633,
-       0.1355
+       -0.0622,
+       0.132
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 376,
-      "days": 20,
-      "won": 0.3404,
-      "price": 0.3614,
-      "roi": -0.1017,
-      "c_per": -3.67,
-      "t": -1.5,
+      "n": 402,
+      "days": 21,
+      "won": 0.3433,
+      "price": 0.3622,
+      "roi": -0.096,
+      "c_per": -3.48,
+      "t": -1.47,
       "ci95": [
-       -0.2175,
-       0.0242
+       -0.2039,
+       0.0193
       ]
      }
     },
     {
      "cell": "taker | high morning | buy no | 90-95c",
      "pick": {
-      "n": 179,
+      "n": 182,
       "days": 24,
-      "won": 0.933,
-      "price": 0.9221,
-      "roi": 0.0063,
-      "c_per": 0.58,
-      "t": 0.29,
+      "won": 0.9341,
+      "price": 0.9224,
+      "roi": 0.0073,
+      "c_per": 0.67,
+      "t": 0.34,
       "ci95": [
-       -0.0287,
-       0.0413
+       -0.0275,
+       0.0418
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 151,
-      "days": 20,
-      "won": 0.9073,
+      "n": 167,
+      "days": 21,
+      "won": 0.9102,
       "price": 0.9209,
-      "roi": -0.0203,
-      "c_per": -1.87,
-      "t": -0.76,
+      "roi": -0.0172,
+      "c_per": -1.58,
+      "t": -0.65,
       "ci95": [
-       -0.0768,
-       0.0292
+       -0.072,
+       0.031
       ]
      }
     },
@@ -743,16 +1235,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 122,
-      "days": 20,
-      "won": 0.918,
-      "price": 0.9204,
-      "roi": -0.0081,
-      "c_per": -0.75,
-      "t": -0.27,
+      "n": 129,
+      "days": 21,
+      "won": 0.9225,
+      "price": 0.9209,
+      "roi": -0.0038,
+      "c_per": -0.35,
+      "t": -0.13,
       "ci95": [
-       -0.0671,
-       0.0478
+       -0.0616,
+       0.0493
       ]
      }
     },
@@ -773,16 +1265,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 338,
-      "days": 20,
-      "won": 0.9852,
-      "price": 0.982,
-      "roi": 0.002,
-      "c_per": 0.2,
-      "t": 0.27,
+      "n": 347,
+      "days": 21,
+      "won": 0.9856,
+      "price": 0.9819,
+      "roi": 0.0025,
+      "c_per": 0.25,
+      "t": 0.35,
       "ci95": [
-       -0.0113,
-       0.013
+       -0.0104,
+       0.0131
       ]
      }
     },
@@ -803,196 +1295,136 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 38,
-      "days": 17,
-      "won": 0.3158,
-      "price": 0.4161,
-      "roi": -0.2813,
-      "c_per": -11.7,
-      "t": -1.47,
+      "n": 40,
+      "days": 19,
+      "won": 0.3,
+      "price": 0.4135,
+      "roi": -0.3149,
+      "c_per": -13.02,
+      "t": -1.69,
       "ci95": [
-       -0.5482,
-       -0.0279
-      ]
-     }
-    },
-    {
-     "cell": "taker | high evening | buy yes | 50-75c",
-     "pick": {
-      "n": 357,
-      "days": 24,
-      "won": 0.6078,
-      "price": 0.5989,
-      "roi": -0.0126,
-      "c_per": -0.76,
-      "t": -0.25,
-      "ci95": [
-       -0.1109,
-       0.0861
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 272,
-      "days": 20,
-      "won": 0.6213,
-      "price": 0.6078,
-      "roi": -0.0047,
-      "c_per": -0.29,
-      "t": -0.07,
-      "ci95": [
-       -0.1351,
-       0.1251
-      ]
-     }
-    },
-    {
-     "cell": "taker | high evening | buy no | 75-90c",
-     "pick": {
-      "n": 363,
-      "days": 24,
-      "won": 0.8292,
-      "price": 0.8245,
-      "roi": -0.0064,
-      "c_per": -0.53,
-      "t": -0.27,
-      "ci95": [
-       -0.0495,
-       0.0315
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 343,
-      "days": 20,
-      "won": 0.7901,
-      "price": 0.8285,
-      "roi": -0.0582,
-      "c_per": -4.82,
-      "t": -2.12,
-      "ci95": [
-       -0.1111,
-       -0.0056
+       -0.5788,
+       -0.0691
       ]
      }
     },
     {
      "cell": "taker | high evening | buy no | 95-99.5c",
      "pick": {
-      "n": 1124,
+      "n": 1175,
       "days": 24,
-      "won": 0.9804,
-      "price": 0.9811,
-      "roi": -0.002,
-      "c_per": -0.19,
-      "t": -0.41,
+      "won": 0.9813,
+      "price": 0.9812,
+      "roi": -0.0013,
+      "c_per": -0.12,
+      "t": -0.27,
       "ci95": [
-       -0.0117,
-       0.0067
+       -0.0106,
+       0.0071
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 654,
-      "days": 20,
-      "won": 0.9878,
-      "price": 0.981,
-      "roi": 0.0056,
-      "c_per": 0.55,
-      "t": 1.03,
+      "n": 728,
+      "days": 21,
+      "won": 0.989,
+      "price": 0.9809,
+      "roi": 0.0069,
+      "c_per": 0.68,
+      "t": 1.35,
       "ci95": [
-       -0.0013,
-       0.0122
+       0.0008,
+       0.0128
+      ]
+     }
+    },
+    {
+     "cell": "taker | high evening | buy yes | 50-75c",
+     "pick": {
+      "n": 363,
+      "days": 24,
+      "won": 0.6061,
+      "price": 0.5991,
+      "roi": -0.0159,
+      "c_per": -0.95,
+      "t": -0.31,
+      "ci95": [
+       -0.1163,
+       0.083
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 301,
+      "days": 21,
+      "won": 0.6246,
+      "price": 0.6097,
+      "roi": -0.0024,
+      "c_per": -0.15,
+      "t": -0.04,
+      "ci95": [
+       -0.1123,
+       0.1093
+      ]
+     }
+    },
+    {
+     "cell": "taker | high evening | buy no | 75-90c",
+     "pick": {
+      "n": 372,
+      "days": 24,
+      "won": 0.8253,
+      "price": 0.8248,
+      "roi": -0.0116,
+      "c_per": -0.95,
+      "t": -0.49,
+      "ci95": [
+       -0.0557,
+       0.0273
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 367,
+      "days": 21,
+      "won": 0.7902,
+      "price": 0.8277,
+      "roi": -0.0573,
+      "c_per": -4.74,
+      "t": -2.08,
+      "ci95": [
+       -0.1097,
+       -0.0019
       ]
      }
     },
     {
      "cell": "taker | high evening | buy no | 90-95c",
      "pick": {
-      "n": 235,
+      "n": 242,
       "days": 24,
-      "won": 0.9191,
+      "won": 0.9174,
       "price": 0.923,
-      "roi": -0.0096,
-      "c_per": -0.88,
-      "t": -0.51,
+      "roi": -0.0115,
+      "c_per": -1.06,
+      "t": -0.62,
       "ci95": [
-       -0.0398,
-       0.0191
+       -0.0417,
+       0.0168
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 169,
-      "days": 20,
-      "won": 0.9172,
-      "price": 0.9231,
-      "roi": -0.0118,
-      "c_per": -1.09,
-      "t": -0.48,
+      "n": 188,
+      "days": 21,
+      "won": 0.9255,
+      "price": 0.9236,
+      "roi": -0.0032,
+      "c_per": -0.3,
+      "t": -0.14,
       "ci95": [
-       -0.0614,
-       0.0374
-      ]
-     }
-    },
-    {
-     "cell": "taker | high morning | buy no | 25-50c",
-     "pick": {
-      "n": 310,
-      "days": 24,
-      "won": 0.3968,
-      "price": 0.3954,
-      "roi": -0.0379,
-      "c_per": -1.5,
-      "t": -0.55,
-      "ci95": [
-       -0.175,
-       0.0892
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 252,
-      "days": 20,
-      "won": 0.3849,
-      "price": 0.385,
-      "roi": -0.0424,
-      "c_per": -1.63,
-      "t": -0.54,
-      "ci95": [
-       -0.1829,
-       0.1129
-      ]
-     }
-    },
-    {
-     "cell": "taker | high evening | buy yes | 5-10c",
-     "pick": {
-      "n": 349,
-      "days": 24,
-      "won": 0.063,
-      "price": 0.0663,
-      "roi": -0.1148,
-      "c_per": -0.76,
-      "t": -0.57,
-      "ci95": [
-       -0.4307,
-       0.2175
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 208,
-      "days": 20,
-      "won": 0.0385,
-      "price": 0.0696,
-      "roi": -0.5125,
-      "c_per": -3.57,
-      "t": -2.02,
-      "ci95": [
-       -0.85,
-       -0.1639
+       -0.0478,
+       0.0404
       ]
      }
     },
@@ -1013,16 +1445,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 254,
-      "days": 20,
-      "won": 0.815,
-      "price": 0.8231,
-      "roi": -0.0222,
-      "c_per": -1.83,
-      "t": -0.76,
+      "n": 272,
+      "days": 21,
+      "won": 0.8162,
+      "price": 0.8234,
+      "roi": -0.021,
+      "c_per": -1.73,
+      "t": -0.75,
       "ci95": [
-       -0.0841,
-       0.0315
+       -0.0755,
+       0.026
       ]
      }
     },
@@ -1043,16 +1475,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 69,
-      "days": 20,
-      "won": 0.5652,
-      "price": 0.5671,
-      "roi": -0.0332,
-      "c_per": -1.88,
-      "t": -0.26,
+      "n": 72,
+      "days": 21,
+      "won": 0.5833,
+      "price": 0.5661,
+      "roi": 0.0005,
+      "c_per": 0.03,
+      "t": 0.0,
       "ci95": [
-       -0.2803,
-       0.2055
+       -0.2572,
+       0.2328
+      ]
+     }
+    },
+    {
+     "cell": "taker | high morning | buy no | 25-50c",
+     "pick": {
+      "n": 312,
+      "days": 24,
+      "won": 0.3942,
+      "price": 0.3954,
+      "roi": -0.0444,
+      "c_per": -1.75,
+      "t": -0.64,
+      "ci95": [
+       -0.1811,
+       0.0831
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 270,
+      "days": 21,
+      "won": 0.3889,
+      "price": 0.3847,
+      "roi": -0.0313,
+      "c_per": -1.2,
+      "t": -0.41,
+      "ci95": [
+       -0.1715,
+       0.1162
       ]
      }
     },
@@ -1073,196 +1535,226 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 302,
-      "days": 20,
-      "won": 0.3576,
-      "price": 0.3562,
-      "roi": -0.0401,
-      "c_per": -1.43,
-      "t": -0.52,
+      "n": 322,
+      "days": 21,
+      "won": 0.354,
+      "price": 0.3572,
+      "roi": -0.0529,
+      "c_per": -1.89,
+      "t": -0.72,
       "ci95": [
-       -0.1666,
-       0.0961
+       -0.171,
+       0.0815
       ]
      }
     },
     {
      "cell": "taker | high morning | buy no | 75-90c",
      "pick": {
-      "n": 331,
+      "n": 338,
       "days": 24,
-      "won": 0.8127,
-      "price": 0.8177,
-      "roi": -0.0187,
-      "c_per": -1.53,
-      "t": -0.73,
+      "won": 0.8136,
+      "price": 0.8181,
+      "roi": -0.0181,
+      "c_per": -1.48,
+      "t": -0.71,
       "ci95": [
-       -0.0698,
-       0.027
+       -0.0679,
+       0.0273
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 275,
-      "days": 20,
-      "won": 0.7891,
-      "price": 0.8243,
-      "roi": -0.0548,
-      "c_per": -4.52,
-      "t": -1.62,
+      "n": 292,
+      "days": 21,
+      "won": 0.7911,
+      "price": 0.8241,
+      "roi": -0.0522,
+      "c_per": -4.3,
+      "t": -1.64,
       "ci95": [
-       -0.1194,
-       0.0132
+       -0.1135,
+       0.0105
       ]
      }
     },
     {
-     "cell": "taker | high evening | buy no | 25-50c",
+     "cell": "taker | high evening | buy yes | 5-10c",
      "pick": {
-      "n": 310,
+      "n": 360,
       "days": 24,
-      "won": 0.3903,
-      "price": 0.4013,
-      "roi": -0.0685,
-      "c_per": -2.75,
-      "t": -0.89,
+      "won": 0.0611,
+      "price": 0.0664,
+      "roi": -0.145,
+      "c_per": -0.96,
+      "t": -0.74,
       "ci95": [
-       -0.2237,
-       0.0813
+       -0.4557,
+       0.181
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 231,
-      "days": 20,
-      "won": 0.342,
-      "price": 0.3881,
-      "roi": -0.161,
-      "c_per": -6.25,
-      "t": -1.68,
+      "n": 240,
+      "days": 21,
+      "won": 0.0333,
+      "price": 0.07,
+      "roi": -0.5885,
+      "c_per": -4.12,
+      "t": -2.5,
       "ci95": [
-       -0.3425,
-       0.0287
+       -0.8818,
+       -0.2766
       ]
      }
     },
     {
      "cell": "taker | high morning | buy no | 95-99.5c",
      "pick": {
-      "n": 778,
+      "n": 824,
       "days": 24,
-      "won": 0.9743,
-      "price": 0.9792,
-      "roi": -0.0064,
-      "c_per": -0.63,
-      "t": -1.02,
+      "won": 0.9757,
+      "price": 0.9794,
+      "roi": -0.0052,
+      "c_per": -0.51,
+      "t": -0.87,
       "ci95": [
-       -0.0191,
-       0.0051
+       -0.0172,
+       0.0058
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 485,
-      "days": 20,
-      "won": 0.9753,
+      "n": 538,
+      "days": 21,
+      "won": 0.9777,
       "price": 0.9788,
-      "roi": -0.0051,
-      "c_per": -0.5,
-      "t": -0.77,
+      "roi": -0.0026,
+      "c_per": -0.26,
+      "t": -0.42,
       "ci95": [
-       -0.0175,
-       0.0074
+       -0.0139,
+       0.0084
       ]
      }
     },
     {
-     "cell": "taker | high morning | buy yes | 5-10c",
+     "cell": "taker | high evening | buy no | 25-50c",
      "pick": {
-      "n": 274,
+      "n": 315,
       "days": 24,
-      "won": 0.0547,
-      "price": 0.0669,
-      "roi": -0.2468,
-      "c_per": -1.65,
-      "t": -1.1,
+      "won": 0.3905,
+      "price": 0.4016,
+      "roi": -0.0688,
+      "c_per": -2.76,
+      "t": -0.88,
       "ci95": [
-       -0.601,
-       0.1526
+       -0.224,
+       0.0818
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 161,
-      "days": 20,
-      "won": 0.0621,
-      "price": 0.0686,
-      "roi": -0.1592,
-      "c_per": -1.09,
-      "t": -0.55,
+      "n": 259,
+      "days": 21,
+      "won": 0.3359,
+      "price": 0.3879,
+      "roi": -0.1761,
+      "c_per": -6.83,
+      "t": -2.19,
       "ci95": [
-       -0.6859,
-       0.4231
+       -0.3271,
+       -0.0208
       ]
      }
     },
     {
      "cell": "taker | high evening | buy yes | 25-50c",
      "pick": {
-      "n": 493,
+      "n": 502,
       "days": 24,
-      "won": 0.359,
-      "price": 0.3689,
-      "roi": -0.0701,
-      "c_per": -2.58,
-      "t": -1.2,
+      "won": 0.3645,
+      "price": 0.3685,
+      "roi": -0.054,
+      "c_per": -1.99,
+      "t": -0.93,
       "ci95": [
-       -0.1762,
-       0.0371
+       -0.1565,
+       0.0497
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 401,
-      "days": 20,
-      "won": 0.3541,
-      "price": 0.3585,
-      "roi": -0.0563,
-      "c_per": -2.02,
-      "t": -0.8,
+      "n": 440,
+      "days": 21,
+      "won": 0.3568,
+      "price": 0.3594,
+      "roi": -0.0511,
+      "c_per": -1.83,
+      "t": -0.81,
       "ci95": [
-       -0.1879,
-       0.0833
+       -0.1703,
+       0.0757
       ]
      }
     },
     {
      "cell": "taker | high evening | buy yes | 10-25c",
      "pick": {
-      "n": 406,
+      "n": 416,
       "days": 24,
-      "won": 0.1478,
-      "price": 0.163,
-      "roi": -0.151,
-      "c_per": -2.46,
-      "t": -1.35,
+      "won": 0.1514,
+      "price": 0.1631,
+      "roi": -0.1293,
+      "c_per": -2.11,
+      "t": -1.17,
       "ci95": [
-       -0.3124,
-       0.0282
+       -0.3036,
+       0.0631
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 376,
-      "days": 20,
-      "won": 0.1516,
-      "price": 0.1667,
-      "roi": -0.148,
-      "c_per": -2.47,
-      "t": -1.29,
+      "n": 403,
+      "days": 21,
+      "won": 0.1489,
+      "price": 0.1669,
+      "roi": -0.1655,
+      "c_per": -2.76,
+      "t": -1.5,
       "ci95": [
-       -0.3631,
-       0.0701
+       -0.3648,
+       0.0347
+      ]
+     }
+    },
+    {
+     "cell": "taker | high morning | buy yes | 5-10c",
+     "pick": {
+      "n": 280,
+      "days": 24,
+      "won": 0.0536,
+      "price": 0.0668,
+      "roi": -0.2634,
+      "c_per": -1.76,
+      "t": -1.18,
+      "ci95": [
+       -0.6108,
+       0.1292
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 176,
+      "days": 21,
+      "won": 0.0568,
+      "price": 0.0691,
+      "roi": -0.2426,
+      "c_per": -1.68,
+      "t": -0.88,
+      "ci95": [
+       -0.7281,
+       0.3049
       ]
      }
     },
@@ -1283,16 +1775,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 691,
-      "days": 20,
-      "won": 0.9754,
+      "n": 723,
+      "days": 21,
+      "won": 0.9751,
       "price": 0.9807,
-      "roi": -0.0067,
-      "c_per": -0.66,
-      "t": -0.99,
+      "roi": -0.007,
+      "c_per": -0.69,
+      "t": -1.07,
       "ci95": [
-       -0.0213,
-       0.0052
+       -0.0217,
+       0.0048
       ]
      }
     },
@@ -1313,46 +1805,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 308,
-      "days": 20,
-      "won": 0.1071,
-      "price": 0.1612,
-      "roi": -0.3931,
-      "c_per": -6.34,
-      "t": -2.81,
+      "n": 329,
+      "days": 21,
+      "won": 0.1064,
+      "price": 0.1617,
+      "roi": -0.3998,
+      "c_per": -6.46,
+      "t": -3.14,
       "ci95": [
-       -0.6447,
-       -0.096
+       -0.6302,
+       -0.1286
       ]
      }
     },
     {
      "cell": "taker | high morning | buy yes | 50-75c",
      "pick": {
-      "n": 344,
+      "n": 347,
       "days": 24,
-      "won": 0.5785,
+      "won": 0.5793,
       "price": 0.6051,
-      "roi": -0.0711,
-      "c_per": -4.3,
-      "t": -1.65,
+      "roi": -0.0699,
+      "c_per": -4.23,
+      "t": -1.63,
       "ci95": [
-       -0.1462,
-       0.0075
+       -0.1442,
+       0.0078
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 268,
-      "days": 20,
-      "won": 0.5821,
-      "price": 0.6133,
-      "roi": -0.0774,
-      "c_per": -4.75,
-      "t": -1.61,
+      "n": 288,
+      "days": 21,
+      "won": 0.5799,
+      "price": 0.6128,
+      "roi": -0.0804,
+      "c_per": -4.93,
+      "t": -1.73,
       "ci95": [
-       -0.1623,
-       0.0044
+       -0.1601,
+       -0.0052
       ]
      }
     },
@@ -1403,16 +1895,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 80,
-      "days": 15,
+      "n": 81,
+      "days": 16,
       "won": 0.0,
-      "price": 0.0201,
+      "price": 0.02,
       "roi": -1.0682,
-      "c_per": -2.15,
-      "t": -1.37,
+      "c_per": -2.14,
+      "t": -1.38,
       "ci95": [
        -1.0684,
        -1.068
+      ]
+     }
+    },
+    {
+     "cell": "taker | high morning | buy no | 50-75c",
+     "pick": {
+      "n": 397,
+      "days": 24,
+      "won": 0.5869,
+      "price": 0.6218,
+      "roi": -0.0821,
+      "c_per": -5.1,
+      "t": -2.12,
+      "ci95": [
+       -0.1486,
+       -0.0213
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 381,
+      "days": 21,
+      "won": 0.6194,
+      "price": 0.6316,
+      "roi": -0.0445,
+      "c_per": -2.81,
+      "t": -1.15,
+      "ci95": [
+       -0.1124,
+       0.0278
       ]
      }
     },
@@ -1433,76 +1955,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 268,
-      "days": 20,
-      "won": 0.6269,
-      "price": 0.6398,
-      "roi": -0.0449,
-      "c_per": -2.87,
-      "t": -0.99,
+      "n": 286,
+      "days": 21,
+      "won": 0.6259,
+      "price": 0.6386,
+      "roi": -0.0447,
+      "c_per": -2.86,
+      "t": -1.02,
       "ci95": [
-       -0.1135,
-       0.0239
-      ]
-     }
-    },
-    {
-     "cell": "taker | high morning | buy yes | 10-25c",
-     "pick": {
-      "n": 328,
-      "days": 24,
-      "won": 0.128,
-      "price": 0.1628,
-      "roi": -0.2712,
-      "c_per": -4.42,
-      "t": -2.18,
-      "ci95": [
-       -0.4878,
-       -0.0008
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 306,
-      "days": 20,
-      "won": 0.1895,
-      "price": 0.1623,
-      "roi": 0.1102,
-      "c_per": 1.79,
-      "t": 0.73,
-      "ci95": [
-       -0.1912,
-       0.3977
-      ]
-     }
-    },
-    {
-     "cell": "taker | high evening | buy no | 50-75c",
-     "pick": {
-      "n": 485,
-      "days": 24,
-      "won": 0.5897,
-      "price": 0.6221,
-      "roi": -0.078,
-      "c_per": -4.85,
-      "t": -2.23,
-      "ci95": [
-       -0.1384,
-       -0.0217
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 389,
-      "days": 20,
-      "won": 0.6375,
-      "price": 0.6321,
-      "roi": -0.0166,
-      "c_per": -1.05,
-      "t": -0.43,
-      "ci95": [
-       -0.0686,
-       0.035
+       -0.1081,
+       0.0139
       ]
      }
     },
@@ -1523,46 +1985,76 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 298,
-      "days": 20,
-      "won": 0.0369,
-      "price": 0.0662,
-      "roi": -0.5076,
-      "c_per": -3.36,
+      "n": 316,
+      "days": 21,
+      "won": 0.038,
+      "price": 0.0664,
+      "roi": -0.4929,
+      "c_per": -3.27,
       "t": -2.34,
       "ci95": [
-       -0.8113,
-       -0.1742
+       -0.7764,
+       -0.1743
       ]
      }
     },
     {
-     "cell": "taker | high morning | buy no | 50-75c",
+     "cell": "taker | high morning | buy yes | 10-25c",
      "pick": {
-      "n": 394,
+      "n": 335,
       "days": 24,
-      "won": 0.5838,
-      "price": 0.6218,
-      "roi": -0.087,
-      "c_per": -5.41,
-      "t": -2.24,
+      "won": 0.1254,
+      "price": 0.1627,
+      "roi": -0.2873,
+      "c_per": -4.67,
+      "t": -2.33,
       "ci95": [
-       -0.1552,
-       -0.0252
+       -0.4977,
+       -0.0272
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 355,
-      "days": 20,
-      "won": 0.6254,
-      "price": 0.6328,
-      "roi": -0.0369,
-      "c_per": -2.33,
-      "t": -0.92,
+      "n": 330,
+      "days": 21,
+      "won": 0.1879,
+      "price": 0.1619,
+      "roi": 0.1024,
+      "c_per": 1.66,
+      "t": 0.73,
       "ci95": [
-       -0.1136,
-       0.0413
+       -0.1727,
+       0.3758
+      ]
+     }
+    },
+    {
+     "cell": "taker | high evening | buy no | 50-75c",
+     "pick": {
+      "n": 493,
+      "days": 24,
+      "won": 0.5862,
+      "price": 0.6227,
+      "roi": -0.0844,
+      "c_per": -5.26,
+      "t": -2.44,
+      "ci95": [
+       -0.1455,
+       -0.0268
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 424,
+      "days": 21,
+      "won": 0.6368,
+      "price": 0.6321,
+      "roi": -0.0179,
+      "c_per": -1.13,
+      "t": -0.49,
+      "ci95": [
+       -0.0678,
+       0.0311
       ]
      }
     },
@@ -1583,76 +2075,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 208,
-      "days": 20,
-      "won": 0.0385,
-      "price": 0.064,
-      "roi": -0.4643,
-      "c_per": -2.97,
-      "t": -1.75,
+      "n": 218,
+      "days": 21,
+      "won": 0.0367,
+      "price": 0.0642,
+      "roi": -0.4939,
+      "c_per": -3.17,
+      "t": -1.91,
       "ci95": [
-       -0.8423,
-       -0.0158
+       -0.8548,
+       -0.0903
       ]
      }
     },
     {
      "cell": "taker | high morning | buy yes | 1-5c",
      "pick": {
-      "n": 1704,
+      "n": 1787,
       "days": 24,
-      "won": 0.0082,
-      "price": 0.0159,
-      "roi": -0.5521,
-      "c_per": -0.88,
-      "t": -2.91,
+      "won": 0.0078,
+      "price": 0.016,
+      "roi": -0.579,
+      "c_per": -0.93,
+      "t": -3.13,
       "ci95": [
-       -0.8442,
-       -0.2135
+       -0.8557,
+       -0.259
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 1449,
-      "days": 20,
-      "won": 0.0055,
+      "n": 1621,
+      "days": 21,
+      "won": 0.0049,
       "price": 0.0145,
-      "roi": -0.6875,
-      "c_per": -1.0,
-      "t": -3.18,
+      "roi": -0.7273,
+      "c_per": -1.05,
+      "t": -3.56,
       "ci95": [
-       -0.9284,
-       -0.4048
-      ]
-     }
-    },
-    {
-     "cell": "taker | high evening | buy yes | 1-5c",
-     "pick": {
-      "n": 1535,
-      "days": 24,
-      "won": 0.0072,
-      "price": 0.0185,
-      "roi": -0.6818,
-      "c_per": -1.26,
-      "t": -3.68,
-      "ci95": [
-       -0.8931,
-       -0.4237
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 1287,
-      "days": 20,
-      "won": 0.007,
-      "price": 0.0155,
-      "roi": -0.6177,
-      "c_per": -0.96,
-      "t": -2.79,
-      "ci95": [
-       -0.8741,
-       -0.3025
+       -0.9417,
+       -0.4706
       ]
      }
     },
@@ -1673,16 +2135,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 1096,
-      "days": 20,
-      "won": 0.0091,
+      "n": 1148,
+      "days": 21,
+      "won": 0.0087,
       "price": 0.019,
-      "roi": -0.5872,
-      "c_per": -1.11,
-      "t": -2.71,
+      "roi": -0.6099,
+      "c_per": -1.16,
+      "t": -2.88,
       "ci95": [
-       -0.9242,
-       -0.1442
+       -0.9324,
+       -0.1585
+      ]
+     }
+    },
+    {
+     "cell": "taker | high evening | buy yes | 1-5c",
+     "pick": {
+      "n": 1606,
+      "days": 24,
+      "won": 0.0068,
+      "price": 0.0186,
+      "roi": -0.6994,
+      "c_per": -1.3,
+      "t": -3.86,
+      "ci95": [
+       -0.9007,
+       -0.4553
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 1429,
+      "days": 21,
+      "won": 0.0063,
+      "price": 0.0154,
+      "roi": -0.6605,
+      "c_per": -1.02,
+      "t": -3.13,
+      "ci95": [
+       -0.89,
+       -0.384
       ]
      }
     },
@@ -1703,16 +2195,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 1552,
-      "days": 20,
-      "won": 0.0019,
+      "n": 1624,
+      "days": 21,
+      "won": 0.0018,
       "price": 0.0137,
-      "roi": -0.9278,
-      "c_per": -1.27,
-      "t": -4.32,
+      "roi": -0.9336,
+      "c_per": -1.28,
+      "t": -4.44,
       "ci95": [
        -1.0688,
-       -0.7135
+       -0.7147
       ]
      }
     }
@@ -1723,9 +2215,9 @@
    "cells_counted": 35,
    "bar_t": 2.98,
    "carried": 0,
-   "pick_positive": 8,
-   "check_positive": 8,
-   "both_positive": 2,
+   "pick_positive": 7,
+   "check_positive": 9,
+   "both_positive": 3,
    "survive": [],
    "cells": [
     {
@@ -1745,16 +2237,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 207,
-      "days": 20,
-      "won": 0.9855,
-      "price": 0.9789,
-      "roi": 0.0068,
-      "c_per": 0.66,
-      "t": 0.65,
+      "n": 224,
+      "days": 21,
+      "won": 0.9821,
+      "price": 0.9792,
+      "roi": 0.0031,
+      "c_per": 0.3,
+      "t": 0.29,
       "ci95": [
-       -0.0162,
-       0.0222
+       -0.0198,
+       0.0202
       ]
      }
     },
@@ -1791,30 +2283,30 @@
     {
      "cell": "maker | high morning | buy no | 75-90c",
      "pick": {
-      "n": 259,
+      "n": 265,
       "days": 24,
-      "won": 0.8417,
-      "price": 0.8239,
-      "roi": 0.0216,
-      "c_per": 1.78,
-      "t": 0.75,
+      "won": 0.8453,
+      "price": 0.8242,
+      "roi": 0.0256,
+      "c_per": 2.11,
+      "t": 0.91,
       "ci95": [
-       -0.0387,
-       0.0744
+       -0.0316,
+       0.0766
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 239,
-      "days": 20,
-      "won": 0.7573,
-      "price": 0.8274,
-      "roi": -0.0847,
-      "c_per": -7.01,
-      "t": -2.13,
+      "n": 259,
+      "days": 21,
+      "won": 0.7606,
+      "price": 0.8281,
+      "roi": -0.0815,
+      "c_per": -6.75,
+      "t": -2.26,
       "ci95": [
-       -0.1611,
-       -0.0069
+       -0.1527,
+       -0.0125
       ]
      }
     },
@@ -1835,46 +2327,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 316,
-      "days": 20,
-      "won": 0.9589,
-      "price": 0.9752,
-      "roi": -0.0167,
-      "c_per": -1.63,
-      "t": -1.0,
+      "n": 330,
+      "days": 21,
+      "won": 0.9606,
+      "price": 0.9751,
+      "roi": -0.0149,
+      "c_per": -1.45,
+      "t": -0.92,
       "ci95": [
-       -0.053,
-       0.0115
-      ]
-     }
-    },
-    {
-     "cell": "maker | high morning | buy yes | 25-50c",
-     "pick": {
-      "n": 383,
-      "days": 24,
-      "won": 0.3681,
-      "price": 0.363,
-      "roi": 0.0141,
-      "c_per": 0.51,
-      "t": 0.21,
-      "ci95": [
-       -0.1068,
-       0.145
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 341,
-      "days": 20,
-      "won": 0.3226,
-      "price": 0.3575,
-      "roi": -0.0976,
-      "c_per": -3.49,
-      "t": -1.29,
-      "ci95": [
-       -0.242,
-       0.0509
+       -0.0497,
+       0.0126
       ]
      }
     },
@@ -1895,76 +2357,106 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 134,
-      "days": 20,
-      "won": 0.0149,
+      "n": 142,
+      "days": 21,
+      "won": 0.0141,
       "price": 0.0249,
-      "roi": -0.4012,
-      "c_per": -1.0,
-      "t": -0.74,
+      "roi": -0.435,
+      "c_per": -1.08,
+      "t": -0.83,
       "ci95": [
        -1.0,
-       0.6026
+       0.4622
       ]
      }
     },
     {
      "cell": "maker | high evening | buy no | 95-99.5c",
      "pick": {
-      "n": 540,
+      "n": 553,
       "days": 24,
-      "won": 0.9741,
-      "price": 0.9735,
-      "roi": 0.0006,
-      "c_per": 0.06,
-      "t": 0.08,
+      "won": 0.9747,
+      "price": 0.9736,
+      "roi": 0.0012,
+      "c_per": 0.11,
+      "t": 0.16,
       "ci95": [
-       -0.0142,
-       0.0136
+       -0.0131,
+       0.0138
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 421,
-      "days": 20,
-      "won": 0.9786,
-      "price": 0.9786,
-      "roi": 0.0,
-      "c_per": 0.0,
-      "t": 0.0,
+      "n": 450,
+      "days": 21,
+      "won": 0.98,
+      "price": 0.9784,
+      "roi": 0.0017,
+      "c_per": 0.16,
+      "t": 0.24,
       "ci95": [
-       -0.0149,
-       0.0129
+       -0.0128,
+       0.0137
+      ]
+     }
+    },
+    {
+     "cell": "maker | high morning | buy yes | 25-50c",
+     "pick": {
+      "n": 386,
+      "days": 24,
+      "won": 0.3653,
+      "price": 0.3631,
+      "roi": 0.0061,
+      "c_per": 0.22,
+      "t": 0.09,
+      "ci95": [
+       -0.1125,
+       0.1352
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 365,
+      "days": 21,
+      "won": 0.3288,
+      "price": 0.359,
+      "roi": -0.0841,
+      "c_per": -3.02,
+      "t": -1.22,
+      "ci95": [
+       -0.219,
+       0.0421
       ]
      }
     },
     {
      "cell": "maker | high morning | buy no | 25-50c",
      "pick": {
-      "n": 319,
+      "n": 321,
       "days": 24,
-      "won": 0.3887,
-      "price": 0.388,
-      "roi": 0.0018,
-      "c_per": 0.07,
-      "t": 0.03,
+      "won": 0.3863,
+      "price": 0.3878,
+      "roi": -0.0038,
+      "c_per": -0.15,
+      "t": -0.05,
       "ci95": [
-       -0.1156,
-       0.1128
+       -0.1194,
+       0.1083
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 245,
-      "days": 20,
-      "won": 0.3633,
-      "price": 0.3788,
-      "roi": -0.0411,
-      "c_per": -1.56,
-      "t": -0.51,
+      "n": 263,
+      "days": 21,
+      "won": 0.365,
+      "price": 0.3781,
+      "roi": -0.0346,
+      "c_per": -1.31,
+      "t": -0.44,
       "ci95": [
-       -0.1586,
-       0.0885
+       -0.1483,
+       0.0873
       ]
      }
     },
@@ -1985,46 +2477,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 238,
-      "days": 20,
-      "won": 0.8403,
-      "price": 0.8233,
-      "roi": 0.0207,
-      "c_per": 1.71,
-      "t": 0.69,
+      "n": 257,
+      "days": 21,
+      "won": 0.8405,
+      "price": 0.8226,
+      "roi": 0.0217,
+      "c_per": 1.79,
+      "t": 0.75,
       "ci95": [
-       -0.0351,
-       0.0729
+       -0.0269,
+       0.0691
       ]
      }
     },
     {
      "cell": "maker | high morning | buy no | 90-95c",
      "pick": {
-      "n": 169,
+      "n": 170,
       "days": 24,
-      "won": 0.9172,
-      "price": 0.9223,
-      "roi": -0.0056,
-      "c_per": -0.51,
-      "t": -0.25,
+      "won": 0.9176,
+      "price": 0.9222,
+      "roi": -0.005,
+      "c_per": -0.46,
+      "t": -0.22,
       "ci95": [
-       -0.0424,
-       0.0276
+       -0.0417,
+       0.0281
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 111,
-      "days": 20,
-      "won": 0.9009,
-      "price": 0.9202,
-      "roi": -0.021,
-      "c_per": -1.93,
-      "t": -0.61,
+      "n": 122,
+      "days": 21,
+      "won": 0.9098,
+      "price": 0.9199,
+      "roi": -0.011,
+      "c_per": -1.01,
+      "t": -0.34,
       "ci95": [
-       -0.0947,
-       0.0434
+       -0.076,
+       0.0478
       ]
      }
     },
@@ -2045,76 +2537,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 256,
-      "days": 20,
-      "won": 0.3203,
-      "price": 0.3516,
-      "roi": -0.0891,
-      "c_per": -3.13,
-      "t": -1.06,
+      "n": 275,
+      "days": 21,
+      "won": 0.3236,
+      "price": 0.3531,
+      "roi": -0.0833,
+      "c_per": -2.94,
+      "t": -1.03,
       "ci95": [
-       -0.2127,
-       0.0306
+       -0.1878,
+       0.0244
       ]
      }
     },
     {
      "cell": "maker | high evening | buy yes | 50-75c",
      "pick": {
-      "n": 312,
+      "n": 317,
       "days": 24,
-      "won": 0.5801,
-      "price": 0.5918,
-      "roi": -0.0198,
-      "c_per": -1.17,
-      "t": -0.37,
+      "won": 0.5804,
+      "price": 0.5917,
+      "roi": -0.019,
+      "c_per": -1.12,
+      "t": -0.35,
       "ci95": [
-       -0.1198,
-       0.0885
+       -0.1188,
+       0.0891
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 226,
-      "days": 20,
-      "won": 0.6062,
+      "n": 251,
+      "days": 21,
+      "won": 0.6096,
       "price": 0.6018,
-      "roi": 0.0074,
-      "c_per": 0.44,
-      "t": 0.11,
+      "roi": 0.0129,
+      "c_per": 0.78,
+      "t": 0.22,
       "ci95": [
-       -0.1259,
-       0.1442
-      ]
-     }
-    },
-    {
-     "cell": "maker | high evening | buy yes | 1-5c",
-     "pick": {
-      "n": 392,
-      "days": 24,
-      "won": 0.023,
-      "price": 0.0272,
-      "roi": -0.1565,
-      "c_per": -0.43,
-      "t": -0.4,
-      "ci95": [
-       -0.7994,
-       0.7062
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 222,
-      "days": 20,
-      "won": 0.009,
-      "price": 0.0273,
-      "roi": -0.67,
-      "c_per": -1.83,
-      "t": -1.67,
-      "ci95": [
-       -1.0,
-       -0.1722
+       -0.1,
+       0.1283
       ]
      }
     },
@@ -2135,16 +2597,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 79,
-      "days": 19,
-      "won": 0.8987,
-      "price": 0.9257,
-      "roi": -0.0291,
-      "c_per": -2.7,
-      "t": -0.85,
+      "n": 84,
+      "days": 20,
+      "won": 0.9048,
+      "price": 0.9255,
+      "roi": -0.0224,
+      "c_per": -2.07,
+      "t": -0.69,
       "ci95": [
-       -0.095,
-       0.0367
+       -0.0863,
+       0.0409
+      ]
+     }
+    },
+    {
+     "cell": "maker | high evening | buy yes | 1-5c",
+     "pick": {
+      "n": 404,
+      "days": 24,
+      "won": 0.0223,
+      "price": 0.0271,
+      "roi": -0.1788,
+      "c_per": -0.49,
+      "t": -0.46,
+      "ci95": [
+       -0.8053,
+       0.6667
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 250,
+      "days": 21,
+      "won": 0.008,
+      "price": 0.0275,
+      "roi": -0.7089,
+      "c_per": -1.95,
+      "t": -1.89,
+      "ci95": [
+       -1.0,
+       -0.2764
       ]
      }
     },
@@ -2165,16 +2657,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 60,
-      "days": 20,
-      "won": 0.4,
-      "price": 0.4167,
-      "roi": -0.04,
-      "c_per": -1.67,
-      "t": -0.24,
+      "n": 62,
+      "days": 21,
+      "won": 0.3871,
+      "price": 0.4173,
+      "roi": -0.0723,
+      "c_per": -3.02,
+      "t": -0.45,
       "ci95": [
-       -0.3545,
-       0.2982
+       -0.3847,
+       0.2645
       ]
      }
     },
@@ -2195,46 +2687,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 143,
-      "days": 20,
-      "won": 0.9301,
-      "price": 0.9224,
-      "roi": 0.0083,
-      "c_per": 0.76,
-      "t": 0.33,
+      "n": 155,
+      "days": 21,
+      "won": 0.929,
+      "price": 0.9225,
+      "roi": 0.0071,
+      "c_per": 0.65,
+      "t": 0.3,
       "ci95": [
-       -0.0444,
-       0.0518
+       -0.0415,
+       0.0482
       ]
      }
     },
     {
-     "cell": "maker | high evening | buy no | 75-90c",
+     "cell": "maker | high evening | buy no | 90-95c",
      "pick": {
-      "n": 335,
+      "n": 226,
       "days": 24,
-      "won": 0.809,
-      "price": 0.8261,
-      "roi": -0.0207,
-      "c_per": -1.71,
-      "t": -0.83,
+      "won": 0.9071,
+      "price": 0.9231,
+      "roi": -0.0174,
+      "c_per": -1.6,
+      "t": -0.86,
       "ci95": [
-       -0.069,
-       0.0206
+       -0.0575,
+       0.0208
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 303,
-      "days": 20,
-      "won": 0.802,
-      "price": 0.823,
-      "roi": -0.0256,
-      "c_per": -2.11,
-      "t": -0.91,
+      "n": 140,
+      "days": 21,
+      "won": 0.9286,
+      "price": 0.9226,
+      "roi": 0.0065,
+      "c_per": 0.6,
+      "t": 0.27,
       "ci95": [
-       -0.0812,
-       0.0291
+       -0.0338,
+       0.0463
       ]
      }
     },
@@ -2255,106 +2747,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 129,
-      "days": 20,
-      "won": 0.0078,
-      "price": 0.0653,
-      "roi": -0.8814,
-      "c_per": -5.76,
-      "t": -2.65,
+      "n": 137,
+      "days": 21,
+      "won": 0.0073,
+      "price": 0.0655,
+      "roi": -0.8886,
+      "c_per": -5.82,
+      "t": -2.76,
       "ci95": [
        -1.0,
-       -0.6154
-      ]
-     }
-    },
-    {
-     "cell": "maker | high evening | buy yes | 5-10c",
-     "pick": {
-      "n": 279,
-      "days": 24,
-      "won": 0.0538,
-      "price": 0.0669,
-      "roi": -0.1966,
-      "c_per": -1.32,
-      "t": -0.88,
-      "ci95": [
-       -0.5521,
-       0.1831
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 187,
-      "days": 20,
-      "won": 0.0535,
-      "price": 0.0664,
-      "roi": -0.1942,
-      "c_per": -1.29,
-      "t": -0.71,
-      "ci95": [
-       -0.6664,
-       0.314
+       -0.6337
       ]
      }
     },
     {
      "cell": "maker | high evening | buy yes | 25-50c",
      "pick": {
-      "n": 449,
+      "n": 454,
       "days": 24,
-      "won": 0.3452,
-      "price": 0.3664,
-      "roi": -0.0578,
-      "c_per": -2.12,
-      "t": -0.94,
+      "won": 0.3458,
+      "price": 0.3662,
+      "roi": -0.0557,
+      "c_per": -2.04,
+      "t": -0.91,
       "ci95": [
-       -0.1464,
-       0.0329
+       -0.1441,
+       0.0341
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 366,
-      "days": 20,
-      "won": 0.3197,
-      "price": 0.3576,
-      "roi": -0.1061,
+      "n": 397,
+      "days": 21,
+      "won": 0.3199,
+      "price": 0.3579,
+      "roi": -0.1062,
       "c_per": -3.8,
-      "t": -1.53,
+      "t": -1.6,
       "ci95": [
-       -0.1841,
-       -0.0221
-      ]
-     }
-    },
-    {
-     "cell": "maker | high evening | buy no | 90-95c",
-     "pick": {
-      "n": 221,
-      "days": 24,
-      "won": 0.905,
-      "price": 0.923,
-      "roi": -0.0196,
-      "c_per": -1.81,
-      "t": -0.95,
-      "ci95": [
-       -0.061,
-       0.0198
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 125,
-      "days": 20,
-      "won": 0.92,
-      "price": 0.9227,
-      "roi": -0.0029,
-      "c_per": -0.27,
-      "t": -0.11,
-      "ci95": [
-       -0.0498,
-       0.0428
+       -0.1825,
+       -0.0259
       ]
      }
     },
@@ -2375,136 +2807,196 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 37,
-      "days": 16,
-      "won": 0.5946,
-      "price": 0.5735,
-      "roi": 0.0368,
-      "c_per": 2.11,
-      "t": 0.26,
+      "n": 39,
+      "days": 18,
+      "won": 0.6154,
+      "price": 0.5767,
+      "roi": 0.0671,
+      "c_per": 3.87,
+      "t": 0.49,
       "ci95": [
-       -0.2086,
-       0.2487
+       -0.1671,
+       0.2795
       ]
      }
     },
     {
      "cell": "maker | high morning | buy yes | 50-75c",
      "pick": {
-      "n": 302,
+      "n": 304,
       "days": 24,
-      "won": 0.5662,
-      "price": 0.5968,
-      "roi": -0.0513,
-      "c_per": -3.06,
-      "t": -1.09,
+      "won": 0.5691,
+      "price": 0.5969,
+      "roi": -0.0466,
+      "c_per": -2.78,
+      "t": -1.0,
       "ci95": [
-       -0.1361,
-       0.0385
+       -0.1324,
+       0.0442
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 230,
-      "days": 20,
-      "won": 0.5565,
-      "price": 0.6099,
-      "roi": -0.0875,
-      "c_per": -5.34,
-      "t": -1.65,
+      "n": 247,
+      "days": 21,
+      "won": 0.5547,
+      "price": 0.6103,
+      "roi": -0.0912,
+      "c_per": -5.56,
+      "t": -1.78,
       "ci95": [
-       -0.1987,
-       0.0068
+       -0.1949,
+       0.0013
+      ]
+     }
+    },
+    {
+     "cell": "maker | high evening | buy yes | 5-10c",
+     "pick": {
+      "n": 287,
+      "days": 24,
+      "won": 0.0523,
+      "price": 0.067,
+      "roi": -0.22,
+      "c_per": -1.47,
+      "t": -1.0,
+      "ci95": [
+       -0.5657,
+       0.1561
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 209,
+      "days": 21,
+      "won": 0.0478,
+      "price": 0.0662,
+      "roi": -0.2775,
+      "c_per": -1.84,
+      "t": -1.07,
+      "ci95": [
+       -0.7041,
+       0.1644
       ]
      }
     },
     {
      "cell": "maker | high morning | buy no | 95-99.5c",
      "pick": {
-      "n": 497,
+      "n": 507,
       "days": 24,
-      "won": 0.9658,
-      "price": 0.9746,
-      "roi": -0.009,
-      "c_per": -0.88,
-      "t": -1.1,
+      "won": 0.9665,
+      "price": 0.9745,
+      "roi": -0.0082,
+      "c_per": -0.8,
+      "t": -1.02,
       "ci95": [
-       -0.0257,
-       0.0062
+       -0.0247,
+       0.0067
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 391,
-      "days": 20,
-      "won": 0.9744,
-      "price": 0.9777,
-      "roi": -0.0033,
-      "c_per": -0.32,
-      "t": -0.43,
+      "n": 426,
+      "days": 21,
+      "won": 0.9765,
+      "price": 0.9776,
+      "roi": -0.0011,
+      "c_per": -0.11,
+      "t": -0.15,
       "ci95": [
-       -0.0186,
-       0.0117
+       -0.0157,
+       0.0127
       ]
      }
     },
     {
-     "cell": "maker | high morning | buy yes | 10-25c",
+     "cell": "maker | high evening | buy no | 75-90c",
      "pick": {
-      "n": 319,
+      "n": 347,
       "days": 24,
-      "won": 0.1411,
-      "price": 0.1674,
-      "roi": -0.1571,
-      "c_per": -2.63,
-      "t": -1.13,
+      "won": 0.804,
+      "price": 0.8258,
+      "roi": -0.0263,
+      "c_per": -2.17,
+      "t": -1.07,
       "ci95": [
-       -0.418,
-       0.1281
+       -0.0749,
+       0.0168
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 271,
-      "days": 20,
-      "won": 0.1587,
-      "price": 0.1635,
-      "roi": -0.0293,
-      "c_per": -0.48,
-      "t": -0.22,
+      "n": 322,
+      "days": 21,
+      "won": 0.8043,
+      "price": 0.8223,
+      "roi": -0.0218,
+      "c_per": -1.8,
+      "t": -0.81,
       "ci95": [
-       -0.2771,
-       0.2188
+       -0.0729,
+       0.0305
       ]
      }
     },
     {
      "cell": "maker | high evening | buy no | 25-50c",
      "pick": {
-      "n": 314,
+      "n": 318,
       "days": 24,
-      "won": 0.3567,
-      "price": 0.3939,
-      "roi": -0.0944,
-      "c_per": -3.72,
-      "t": -1.22,
+      "won": 0.3553,
+      "price": 0.3936,
+      "roi": -0.0971,
+      "c_per": -3.82,
+      "t": -1.24,
       "ci95": [
-       -0.2457,
-       0.0587
+       -0.2492,
+       0.06
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 255,
-      "days": 20,
-      "won": 0.3451,
-      "price": 0.3857,
-      "roi": -0.1052,
-      "c_per": -4.06,
-      "t": -1.04,
+      "n": 282,
+      "days": 21,
+      "won": 0.3404,
+      "price": 0.3843,
+      "roi": -0.1141,
+      "c_per": -4.39,
+      "t": -1.29,
       "ci95": [
-       -0.2968,
-       0.1021
+       -0.2848,
+       0.0585
+      ]
+     }
+    },
+    {
+     "cell": "maker | high morning | buy yes | 10-25c",
+     "pick": {
+      "n": 325,
+      "days": 24,
+      "won": 0.1385,
+      "price": 0.1671,
+      "roi": -0.1713,
+      "c_per": -2.86,
+      "t": -1.27,
+      "ci95": [
+       -0.4268,
+       0.1083
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 289,
+      "days": 21,
+      "won": 0.1592,
+      "price": 0.1641,
+      "roi": -0.0301,
+      "c_per": -0.49,
+      "t": -0.23,
+      "ci95": [
+       -0.2586,
+       0.1958
       ]
      }
     },
@@ -2525,16 +3017,16 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 254,
-      "days": 20,
-      "won": 0.5906,
-      "price": 0.6331,
-      "roi": -0.0672,
-      "c_per": -4.25,
-      "t": -1.42,
+      "n": 269,
+      "days": 21,
+      "won": 0.5911,
+      "price": 0.6312,
+      "roi": -0.0636,
+      "c_per": -4.01,
+      "t": -1.38,
       "ci95": [
-       -0.1596,
-       0.0136
+       -0.1504,
+       0.0092
       ]
      }
     },
@@ -2571,30 +3063,30 @@
     {
      "cell": "maker | high evening | buy no | 50-75c",
      "pick": {
-      "n": 450,
+      "n": 457,
       "days": 24,
-      "won": 0.5867,
-      "price": 0.6186,
-      "roi": -0.0516,
-      "c_per": -3.19,
-      "t": -1.41,
+      "won": 0.5821,
+      "price": 0.6187,
+      "roi": -0.0592,
+      "c_per": -3.67,
+      "t": -1.63,
       "ci95": [
-       -0.1127,
-       0.0137
+       -0.1208,
+       0.0082
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 369,
-      "days": 20,
-      "won": 0.6233,
-      "price": 0.6309,
-      "roi": -0.012,
-      "c_per": -0.76,
-      "t": -0.31,
+      "n": 404,
+      "days": 21,
+      "won": 0.6188,
+      "price": 0.6307,
+      "roi": -0.0189,
+      "c_per": -1.19,
+      "t": -0.5,
       "ci95": [
-       -0.0813,
-       0.0546
+       -0.0817,
+       0.0437
       ]
      }
     },
@@ -2615,106 +3107,106 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 300,
-      "days": 20,
-      "won": 0.0267,
+      "n": 317,
+      "days": 21,
+      "won": 0.0284,
       "price": 0.0254,
-      "roi": 0.0485,
-      "c_per": 0.12,
-      "t": 0.14,
+      "roi": 0.1166,
+      "c_per": 0.3,
+      "t": 0.34,
       "ci95": [
-       -0.4751,
-       0.6173
+       -0.4019,
+       0.6848
       ]
      }
     },
     {
      "cell": "maker | high morning | buy yes | 5-10c",
      "pick": {
-      "n": 213,
+      "n": 216,
       "days": 24,
-      "won": 0.0376,
-      "price": 0.0662,
-      "roi": -0.4322,
-      "c_per": -2.86,
-      "t": -1.68,
+      "won": 0.037,
+      "price": 0.0661,
+      "roi": -0.4398,
+      "c_per": -2.91,
+      "t": -1.72,
       "ci95": [
-       -0.7214,
-       -0.1102
+       -0.7249,
+       -0.1208
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 149,
-      "days": 20,
-      "won": 0.047,
-      "price": 0.0687,
-      "roi": -0.3164,
-      "c_per": -2.17,
-      "t": -1.05,
+      "n": 165,
+      "days": 21,
+      "won": 0.0424,
+      "price": 0.0692,
+      "roi": -0.3865,
+      "c_per": -2.67,
+      "t": -1.36,
       "ci95": [
-       -0.8092,
-       0.3436
+       -0.8299,
+       0.1916
       ]
      }
     },
     {
      "cell": "maker | high evening | buy yes | 10-25c",
      "pick": {
-      "n": 357,
+      "n": 364,
       "days": 24,
-      "won": 0.1289,
-      "price": 0.1651,
-      "roi": -0.2197,
-      "c_per": -3.63,
-      "t": -1.86,
+      "won": 0.1291,
+      "price": 0.1653,
+      "roi": -0.2188,
+      "c_per": -3.62,
+      "t": -1.87,
       "ci95": [
-       -0.3961,
-       -0.0211
+       -0.3927,
+       -0.022
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 343,
-      "days": 20,
-      "won": 0.1633,
-      "price": 0.162,
-      "roi": 0.0076,
-      "c_per": 0.12,
-      "t": 0.06,
+      "n": 367,
+      "days": 21,
+      "won": 0.1608,
+      "price": 0.1626,
+      "roi": -0.0111,
+      "c_per": -0.18,
+      "t": -0.08,
       "ci95": [
-       -0.2562,
-       0.2761
+       -0.2693,
+       0.242
       ]
      }
     },
     {
      "cell": "maker | high morning | buy yes | 1-5c",
      "pick": {
-      "n": 312,
+      "n": 329,
       "days": 24,
-      "won": 0.0096,
+      "won": 0.0091,
       "price": 0.0278,
-      "roi": -0.6544,
-      "c_per": -1.82,
-      "t": -1.96,
+      "roi": -0.6714,
+      "c_per": -1.86,
+      "t": -2.06,
       "ci95": [
        -1.0,
-       -0.2565
+       -0.2929
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 225,
-      "days": 20,
-      "won": 0.0178,
-      "price": 0.028,
-      "roi": -0.3651,
-      "c_per": -1.02,
-      "t": -0.93,
+      "n": 253,
+      "days": 21,
+      "won": 0.0158,
+      "price": 0.0279,
+      "roi": -0.4342,
+      "c_per": -1.21,
+      "t": -1.17,
       "ci95": [
        -1.0,
-       0.4587
+       0.2553
       ]
      }
     },
@@ -2735,46 +3227,46 @@
      },
      "carried": 0.0,
      "check": {
-      "n": 256,
-      "days": 20,
+      "n": 272,
+      "days": 21,
       "won": 0.125,
-      "price": 0.1634,
-      "roi": -0.235,
-      "c_per": -3.84,
-      "t": -1.67,
+      "price": 0.1638,
+      "roi": -0.237,
+      "c_per": -3.88,
+      "t": -1.74,
       "ci95": [
-       -0.479,
-       0.0595
+       -0.4654,
+       0.0174
       ]
      }
     },
     {
      "cell": "maker | high morning | buy no | 50-75c",
      "pick": {
-      "n": 403,
+      "n": 407,
       "days": 24,
-      "won": 0.5658,
+      "won": 0.5676,
       "price": 0.6284,
-      "roi": -0.0996,
-      "c_per": -6.26,
-      "t": -2.63,
+      "roi": -0.0968,
+      "c_per": -6.09,
+      "t": -2.57,
       "ci95": [
-       -0.1545,
-       -0.0501
+       -0.1485,
+       -0.0486
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 332,
-      "days": 20,
-      "won": 0.6054,
-      "price": 0.6274,
-      "roi": -0.0351,
-      "c_per": -2.2,
-      "t": -0.84,
+      "n": 359,
+      "days": 21,
+      "won": 0.6045,
+      "price": 0.6262,
+      "roi": -0.0348,
+      "c_per": -2.18,
+      "t": -0.86,
       "ci95": [
-       -0.1148,
-       0.0425
+       -0.1056,
+       0.0347
       ]
      }
     }
@@ -2792,462 +3284,763 @@
     "maker_touch | low morning | buy no | 95-99.5c"
    ]
   },
-  "maker_fill_rate": 0.5595,
+  "maker_fill_rate": 0.5578,
   "sets": {
-   "event_hours": 75264,
-   "hits": 33,
-   "events": 28,
-   "median_edge": 0.0059,
+   "event_hours": 55267,
+   "hits": 28,
+   "events": 25,
+   "median_edge": 0.004,
    "max_edge": 0.0512,
    "hits_every_leg_traded": 17,
-   "sum_edge_one_contract": 0.386
+   "sum_edge_one_contract": 0.304
   }
  },
  "broad": {
-  "markets": 1614,
+  "markets": 4134,
   "by_category": {
-   "Sports": 1614
+   "Sports": 4125,
+   "Crypto": 9
   },
   "taker_cells": {
-   "cells_defined": 16,
-   "cells_counted": 11,
-   "bar_t": 2.61,
+   "cells_defined": 27,
+   "cells_counted": 16,
+   "bar_t": 2.73,
    "carried": 0,
-   "pick_positive": 3,
-   "check_positive": 0,
-   "both_positive": 0,
+   "pick_positive": 5,
+   "check_positive": 6,
+   "both_positive": 1,
    "survive": [],
    "cells": [
     {
-     "cell": "taker | Sports | 24 h | 25-50c",
+     "cell": "taker | Sports | 6 h | 95-99.5c",
      "pick": {
-      "n": 409,
-      "days": 13,
-      "won": 0.4205,
-      "price": 0.3724,
-      "roi": 0.0863,
-      "c_per": 3.21,
-      "t": 0.91,
+      "n": 177,
+      "days": 16,
+      "won": 0.9831,
+      "price": 0.9666,
+      "roi": 0.0147,
+      "c_per": 1.42,
+      "t": 1.05,
       "ci95": [
-       -0.1123,
-       0.2542
+       -0.0206,
+       0.0334
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 49,
+      "days": 10,
+      "won": 0.9592,
+      "price": 0.9627,
+      "roi": -0.0062,
+      "c_per": -0.6,
+      "t": -0.16,
+      "ci95": [
+       -0.0847,
+       0.0402
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 24 h | 90-95c",
+     "pick": {
+      "n": 102,
+      "days": 15,
+      "won": 0.951,
+      "price": 0.9208,
+      "roi": 0.0273,
+      "c_per": 2.51,
+      "t": 0.94,
+      "ci95": [
+       -0.046,
+       0.0787
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 58,
+      "days": 10,
+      "won": 0.8966,
+      "price": 0.9176,
+      "roi": -0.0286,
+      "c_per": -2.63,
+      "t": -0.4,
+      "ci95": [
+       -0.1543,
+       0.0847
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 24 h | 95-99.5c",
+     "pick": {
+      "n": 116,
+      "days": 13,
+      "won": 0.9828,
+      "price": 0.9713,
+      "roi": 0.0099,
+      "c_per": 0.96,
+      "t": 0.56,
+      "ci95": [
+       -0.0383,
+       0.0299
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 36,
+      "days": 7,
+      "won": 0.9444,
+      "price": 0.9679,
+      "roi": -0.0265,
+      "c_per": -2.56,
+      "t": -0.78,
+      "ci95": [
+       -0.0972,
+       0.0338
+      ]
      }
     },
     {
      "cell": "taker | Sports | 6 h | 90-95c",
      "pick": {
-      "n": 103,
-      "days": 12,
-      "won": 0.9515,
-      "price": 0.9233,
-      "roi": 0.0251,
-      "c_per": 2.32,
-      "t": 0.76,
+      "n": 196,
+      "days": 20,
+      "won": 0.9337,
+      "price": 0.9218,
+      "roi": 0.0074,
+      "c_per": 0.68,
+      "t": 0.3,
       "ci95": [
-       -0.0558,
-       0.0784
+       -0.0481,
+       0.0533
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "taker | Sports | 6 h | 25-50c",
-     "pick": {
-      "n": 763,
+      "n": 101,
       "days": 13,
-      "won": 0.3945,
-      "price": 0.3698,
-      "roi": 0.0237,
-      "c_per": 0.88,
-      "t": 0.29,
+      "won": 0.8515,
+      "price": 0.9197,
+      "roi": -0.0798,
+      "c_per": -7.34,
+      "t": -1.87,
       "ci95": [
-       -0.1336,
-       0.1915
+       -0.1669,
+       0.0038
       ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
      }
     },
     {
-     "cell": "taker | Sports | 6 h | 95-99.5c",
+     "cell": "taker | Sports | 24 h | 25-50c",
      "pick": {
-      "n": 94,
-      "days": 9,
-      "won": 0.9681,
-      "price": 0.9683,
-      "roi": -0.0024,
-      "c_per": -0.23,
-      "t": -0.1,
+      "n": 803,
+      "days": 25,
+      "won": 0.3923,
+      "price": 0.3747,
+      "roi": 0.0041,
+      "c_per": 0.15,
+      "t": 0.05,
       "ci95": [
-       -0.0864,
-       0.0304
+       -0.1487,
+       0.1463
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "taker | Sports | 6 h | 5-10c",
-     "pick": {
-      "n": 108,
-      "days": 10,
-      "won": 0.0741,
-      "price": 0.0737,
-      "roi": -0.0597,
-      "c_per": -0.44,
-      "t": -0.11,
+      "n": 477,
+      "days": 21,
+      "won": 0.4088,
+      "price": 0.3727,
+      "roi": 0.0541,
+      "c_per": 2.01,
+      "t": 0.92,
       "ci95": [
-       -1.0646,
-       1.3291
+       -0.0691,
+       0.1815
       ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
      }
     },
     {
      "cell": "taker | Sports | 24 h | 75-90c",
      "pick": {
-      "n": 228,
-      "days": 13,
-      "won": 0.8246,
+      "n": 419,
+      "days": 24,
+      "won": 0.8282,
+      "price": 0.819,
+      "roi": -0.0013,
+      "c_per": -0.11,
+      "t": -0.05,
+      "ci95": [
+       -0.0575,
+       0.0418
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 225,
+      "days": 19,
+      "won": 0.8311,
       "price": 0.8193,
-      "roi": -0.0061,
-      "c_per": -0.5,
-      "t": -0.2,
+      "roi": 0.0019,
+      "c_per": 0.15,
+      "t": 0.06,
       "ci95": [
-       -0.0833,
-       0.0584
+       -0.0655,
+       0.0788
       ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "taker | Sports | 6 h | 10-25c",
-     "pick": {
-      "n": 353,
-      "days": 13,
-      "won": 0.1643,
-      "price": 0.1766,
-      "roi": -0.1267,
-      "c_per": -2.24,
-      "t": -0.98,
-      "ci95": [
-       -0.3536,
-       0.1636
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
      }
     },
     {
      "cell": "taker | Sports | 6 h | 75-90c",
      "pick": {
-      "n": 389,
-      "days": 13,
-      "won": 0.8021,
-      "price": 0.8178,
-      "roi": -0.0318,
-      "c_per": -2.6,
-      "t": -1.34,
+      "n": 696,
+      "days": 25,
+      "won": 0.8218,
+      "price": 0.8173,
+      "roi": -0.007,
+      "c_per": -0.58,
+      "t": -0.4,
       "ci95": [
-       -0.0792,
-       0.006
+       -0.0408,
+       0.0249
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 345,
+      "days": 19,
+      "won": 0.829,
+      "price": 0.8173,
+      "roi": 0.0017,
+      "c_per": 0.14,
+      "t": 0.05,
+      "ci95": [
+       -0.0678,
+       0.0699
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 24 h | 1-5c",
+     "pick": {
+      "n": 109,
+      "days": 13,
+      "won": 0.0092,
+      "price": 0.0195,
+      "roi": -0.5983,
+      "c_per": -1.17,
+      "t": -0.88,
+      "ci95": [
+       -1.0684,
+       0.654
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 22,
+      "days": 6,
+      "won": 0.0,
+      "price": 0.0217,
+      "roi": -1.0681,
+      "c_per": -2.32,
+      "t": -0.75,
+      "ci95": [
+       -1.0686,
+       -1.0678
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 6 h | 25-50c",
+     "pick": {
+      "n": 1400,
+      "days": 25,
+      "won": 0.3693,
+      "price": 0.3725,
+      "roi": -0.0516,
+      "c_per": -1.92,
+      "t": -1.04,
+      "ci95": [
+       -0.1488,
+       0.0502
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 673,
+      "days": 21,
+      "won": 0.4131,
+      "price": 0.3705,
+      "roi": 0.072,
+      "c_per": 2.67,
+      "t": 1.38,
+      "ci95": [
+       -0.0298,
+       0.2017
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 6 h | 5-10c",
+     "pick": {
+      "n": 217,
+      "days": 17,
+      "won": 0.0507,
+      "price": 0.0727,
+      "roi": -0.3676,
+      "c_per": -2.67,
+      "t": -1.21,
+      "ci95": [
+       -0.8852,
+       0.3513
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 93,
+      "days": 13,
+      "won": 0.1075,
+      "price": 0.0732,
+      "roi": 0.4051,
+      "c_per": 2.96,
+      "t": 0.67,
+      "ci95": [
+       -0.7423,
+       1.5941
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 6 h | 1-5c",
+     "pick": {
+      "n": 133,
+      "days": 14,
+      "won": 0.0075,
+      "price": 0.0227,
+      "roi": -0.7373,
+      "c_per": -1.68,
+      "t": -1.3,
+      "ci95": [
+       -1.0682,
+       -0.1968
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 22,
+      "days": 8,
+      "won": 0.0,
+      "price": 0.0256,
+      "roi": -1.0678,
+      "c_per": -2.74,
+      "t": -0.81,
+      "ci95": [
+       -1.0683,
+       -1.0674
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 6 h | 10-25c",
+     "pick": {
+      "n": 641,
+      "days": 25,
+      "won": 0.1576,
+      "price": 0.1755,
+      "roi": -0.1591,
+      "c_per": -2.79,
+      "t": -1.73,
+      "ci95": [
+       -0.3285,
+       0.0551
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 336,
+      "days": 18,
+      "won": 0.1548,
+      "price": 0.1753,
+      "roi": -0.1743,
+      "c_per": -3.06,
+      "t": -1.06,
+      "ci95": [
+       -0.5208,
+       0.1388
+      ]
      }
     },
     {
      "cell": "taker | Sports | 24 h | 10-25c",
      "pick": {
-      "n": 203,
-      "days": 12,
-      "won": 0.1478,
-      "price": 0.1782,
-      "roi": -0.2277,
-      "c_per": -4.06,
-      "t": -1.52,
+      "n": 388,
+      "days": 23,
+      "won": 0.1495,
+      "price": 0.1757,
+      "roi": -0.2061,
+      "c_per": -3.62,
+      "t": -1.81,
       "ci95": [
-       -0.4606,
-       0.1768
+       -0.3893,
+       0.0785
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 216,
+      "days": 18,
+      "won": 0.1481,
+      "price": 0.1751,
+      "roi": -0.2111,
+      "c_per": -3.7,
+      "t": -1.14,
+      "ci95": [
+       -0.6068,
+       0.1385
+      ]
      }
     },
     {
      "cell": "taker | Sports | 24 h | 50-75c",
      "pick": {
-      "n": 410,
-      "days": 13,
-      "won": 0.5634,
-      "price": 0.62,
-      "roi": -0.1173,
-      "c_per": -7.28,
-      "t": -2.15,
+      "n": 787,
+      "days": 25,
+      "won": 0.5883,
+      "price": 0.621,
+      "roi": -0.0787,
+      "c_per": -4.89,
+      "t": -1.84,
       "ci95": [
-       -0.2224,
-       -0.0121
+       -0.1619,
+       0.0057
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 489,
+      "days": 21,
+      "won": 0.5706,
+      "price": 0.6207,
+      "roi": -0.1068,
+      "c_per": -6.63,
+      "t": -3.06,
+      "ci95": [
+       -0.1791,
+       -0.0369
+      ]
      }
     },
     {
      "cell": "taker | Sports | 6 h | 50-75c",
      "pick": {
-      "n": 792,
-      "days": 13,
-      "won": 0.5821,
-      "price": 0.6177,
-      "roi": -0.0839,
-      "c_per": -5.18,
-      "t": -2.23,
+      "n": 1446,
+      "days": 25,
+      "won": 0.603,
+      "price": 0.6153,
+      "roi": -0.0463,
+      "c_per": -2.85,
+      "t": -1.92,
       "ci95": [
-       -0.1591,
-       -0.0114
+       -0.0957,
+       0.0035
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 698,
+      "days": 21,
+      "won": 0.5673,
+      "price": 0.6187,
+      "roi": -0.1091,
+      "c_per": -6.75,
+      "t": -3.72,
+      "ci95": [
+       -0.1735,
+       -0.0482
+      ]
+     }
+    },
+    {
+     "cell": "taker | Sports | 24 h | 5-10c",
+     "pick": {
+      "n": 115,
+      "days": 11,
+      "won": 0.0174,
+      "price": 0.0733,
+      "roi": -0.8274,
+      "c_per": -6.07,
+      "t": -2.5,
+      "ci95": [
+       -1.0648,
+       -0.583
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 53,
+      "days": 9,
+      "won": 0.0943,
+      "price": 0.0748,
+      "roi": 0.1962,
+      "c_per": 1.47,
+      "t": 0.3,
+      "ci95": [
+       -1.0647,
+       1.3588
+      ]
      }
     }
    ]
   },
   "maker_cells": {
-   "cells_defined": 16,
-   "cells_counted": 10,
-   "bar_t": 2.58,
+   "cells_defined": 23,
+   "cells_counted": 8,
+   "bar_t": 2.5,
    "carried": 0,
-   "pick_positive": 4,
-   "check_positive": 0,
+   "pick_positive": 0,
+   "check_positive": 5,
    "both_positive": 0,
    "survive": [],
    "cells": [
     {
-     "cell": "maker | Sports | 24 h | 25-50c",
+     "cell": "maker | Sports | 6 h | 50-75c",
      "pick": {
-      "n": 289,
-      "days": 13,
-      "won": 0.4083,
-      "price": 0.369,
-      "roi": 0.1065,
-      "c_per": 3.93,
-      "t": 0.96,
+      "n": 340,
+      "days": 23,
+      "won": 0.6059,
+      "price": 0.6072,
+      "roi": -0.0021,
+      "c_per": -0.13,
+      "t": -0.05,
       "ci95": [
-       -0.1599,
-       0.2938
+       -0.1127,
+       0.0766
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "maker | Sports | 24 h | 10-25c",
-     "pick": {
-      "n": 137,
-      "days": 13,
-      "won": 0.1971,
-      "price": 0.1712,
-      "roi": 0.1509,
-      "c_per": 2.58,
-      "t": 0.65,
+      "n": 62,
+      "days": 17,
+      "won": 0.6129,
+      "price": 0.5944,
+      "roi": 0.0312,
+      "c_per": 1.85,
+      "t": 0.26,
       "ci95": [
-       -0.3624,
-       0.6449
+       -0.2411,
+       0.2341
       ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "maker | Sports | 6 h | 10-25c",
-     "pick": {
-      "n": 228,
-      "days": 13,
-      "won": 0.1886,
-      "price": 0.1743,
-      "roi": 0.0818,
-      "c_per": 1.43,
-      "t": 0.46,
-      "ci95": [
-       -0.2991,
-       0.4474
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "maker | Sports | 6 h | 25-50c",
-     "pick": {
-      "n": 539,
-      "days": 13,
-      "won": 0.3785,
-      "price": 0.3719,
-      "roi": 0.0177,
-      "c_per": 0.66,
-      "t": 0.19,
-      "ci95": [
-       -0.1503,
-       0.2338
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "maker | Sports | 24 h | 75-90c",
-     "pick": {
-      "n": 133,
-      "days": 12,
-      "won": 0.812,
-      "price": 0.8183,
-      "roi": -0.0076,
-      "c_per": -0.62,
-      "t": -0.16,
-      "ci95": [
-       -0.1014,
-       0.0873
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "maker | Sports | 6 h | 5-10c",
-     "pick": {
-      "n": 78,
-      "days": 10,
-      "won": 0.0641,
-      "price": 0.0716,
-      "roi": -0.1047,
-      "c_per": -0.75,
-      "t": -0.18,
-      "ci95": [
-       -1.0,
-       1.2124
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
-     }
-    },
-    {
-     "cell": "maker | Sports | 6 h | 90-95c",
-     "pick": {
-      "n": 63,
-      "days": 11,
-      "won": 0.9048,
-      "price": 0.9177,
-      "roi": -0.0141,
-      "c_per": -1.29,
-      "t": -0.22,
-      "ci95": [
-       -0.1552,
-       0.087
-      ]
-     },
-     "carried": 0.0,
-     "check": {
-      "n": 0
      }
     },
     {
      "cell": "maker | Sports | 6 h | 75-90c",
      "pick": {
-      "n": 229,
-      "days": 13,
-      "won": 0.7948,
-      "price": 0.815,
-      "roi": -0.0248,
-      "c_per": -2.02,
-      "t": -0.61,
+      "n": 140,
+      "days": 19,
+      "won": 0.8071,
+      "price": 0.8108,
+      "roi": -0.0045,
+      "c_per": -0.36,
+      "t": -0.09,
       "ci95": [
-       -0.1042,
-       0.0586
+       -0.1014,
+       0.1073
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 30,
+      "days": 15,
+      "won": 0.7667,
+      "price": 0.8013,
+      "roi": -0.0433,
+      "c_per": -3.47,
+      "t": -0.43,
+      "ci95": [
+       -0.2713,
+       0.1336
+      ]
      }
     },
     {
-     "cell": "maker | Sports | 6 h | 50-75c",
+     "cell": "maker | Sports | 6 h | 10-25c",
      "pick": {
-      "n": 499,
-      "days": 13,
-      "won": 0.5551,
-      "price": 0.6201,
-      "roi": -0.1048,
-      "c_per": -6.5,
-      "t": -1.61,
+      "n": 144,
+      "days": 17,
+      "won": 0.1667,
+      "price": 0.1777,
+      "roi": -0.0621,
+      "c_per": -1.1,
+      "t": -0.28,
       "ci95": [
-       -0.2489,
-       0.0066
+       -0.5716,
+       0.319
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 27,
+      "days": 12,
+      "won": 0.1111,
+      "price": 0.1833,
+      "roi": -0.3939,
+      "c_per": -7.22,
+      "t": -0.9,
+      "ci95": [
+       -1.0,
+       0.7778
+      ]
+     }
+    },
+    {
+     "cell": "maker | Sports | 24 h | 10-25c",
+     "pick": {
+      "n": 165,
+      "days": 22,
+      "won": 0.1515,
+      "price": 0.1719,
+      "roi": -0.1185,
+      "c_per": -2.04,
+      "t": -0.63,
+      "ci95": [
+       -0.5137,
+       0.2372
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 90,
+      "days": 16,
+      "won": 0.1889,
+      "price": 0.1808,
+      "roi": 0.0449,
+      "c_per": 0.81,
+      "t": 0.18,
+      "ci95": [
+       -0.4313,
+       0.5819
+      ]
+     }
+    },
+    {
+     "cell": "maker | Sports | 6 h | 25-50c",
+     "pick": {
+      "n": 362,
+      "days": 23,
+      "won": 0.3619,
+      "price": 0.3811,
+      "roi": -0.0504,
+      "c_per": -1.92,
+      "t": -0.66,
+      "ci95": [
+       -0.1845,
+       0.1498
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 86,
+      "days": 20,
+      "won": 0.4767,
+      "price": 0.3778,
+      "roi": 0.2619,
+      "c_per": 9.9,
+      "t": 1.92,
+      "ci95": [
+       -0.0178,
+       0.4828
+      ]
+     }
+    },
+    {
+     "cell": "maker | Sports | 24 h | 25-50c",
+     "pick": {
+      "n": 396,
+      "days": 24,
+      "won": 0.346,
+      "price": 0.3717,
+      "roi": -0.0693,
+      "c_per": -2.58,
+      "t": -0.66,
+      "ci95": [
+       -0.2708,
+       0.1466
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 247,
+      "days": 21,
+      "won": 0.4049,
+      "price": 0.3783,
+      "roi": 0.0702,
+      "c_per": 2.66,
+      "t": 0.72,
+      "ci95": [
+       -0.1027,
+       0.2926
+      ]
+     }
+    },
+    {
+     "cell": "maker | Sports | 24 h | 75-90c",
+     "pick": {
+      "n": 178,
+      "days": 23,
+      "won": 0.7865,
+      "price": 0.8108,
+      "roi": -0.03,
+      "c_per": -2.43,
+      "t": -0.83,
+      "ci95": [
+       -0.0936,
+       0.0334
+      ]
+     },
+     "carried": 0.0,
+     "check": {
+      "n": 83,
+      "days": 18,
+      "won": 0.8916,
+      "price": 0.8164,
+      "roi": 0.0921,
+      "c_per": 7.52,
+      "t": 1.78,
+      "ci95": [
+       -0.0176,
+       0.1783
+      ]
      }
     },
     {
      "cell": "maker | Sports | 24 h | 50-75c",
      "pick": {
-      "n": 287,
-      "days": 13,
-      "won": 0.5226,
-      "price": 0.6216,
-      "roi": -0.1592,
-      "c_per": -9.9,
-      "t": -2.67,
+      "n": 433,
+      "days": 25,
+      "won": 0.5751,
+      "price": 0.617,
+      "roi": -0.0679,
+      "c_per": -4.19,
+      "t": -1.73,
       "ci95": [
-       -0.2864,
-       -0.0431
+       -0.1388,
+       0.0169
       ]
      },
      "carried": 0.0,
      "check": {
-      "n": 0
+      "n": 255,
+      "days": 20,
+      "won": 0.5098,
+      "price": 0.6123,
+      "roi": -0.1674,
+      "c_per": -10.25,
+      "t": -3.4,
+      "ci95": [
+       -0.2603,
+       -0.0761
+      ]
      }
     }
    ]
@@ -3255,1031 +4048,1484 @@
   "pooled": {
    "maker | Sports | 24 h | all prices": {
     "pick": {
-     "n": 972,
-     "days": 13,
-     "won": 0.4805,
-     "price": 0.4952,
-     "roi": -0.0298,
-     "c_per": -1.48,
-     "t": -1.08,
+     "n": 1314,
+     "days": 25,
+     "won": 0.4726,
+     "price": 0.5009,
+     "roi": -0.0565,
+     "c_per": -2.83,
+     "t": -2.36,
      "ci95": [
-      -0.0476,
-      -0.0155
+      -0.1003,
+      -0.0085
      ]
     },
     "check": {
-     "n": 0
+     "n": 736,
+     "days": 21,
+     "won": 0.4796,
+     "price": 0.4989,
+     "roi": -0.0387,
+     "c_per": -1.93,
+     "t": -1.09,
+     "ci95": [
+      -0.1048,
+      0.024
+     ]
     },
     "all": {
-     "n": 972,
-     "days": 13,
-     "won": 0.4805,
-     "price": 0.4952,
-     "roi": -0.0298,
-     "c_per": -1.48,
-     "t": -1.08,
+     "n": 2050,
+     "days": 45,
+     "won": 0.4751,
+     "price": 0.5002,
+     "roi": -0.0501,
+     "c_per": -2.51,
+     "t": -2.59,
      "ci95": [
-      -0.0476,
-      -0.0155
+      -0.0867,
+      -0.0119
      ]
     }
    },
    "maker | Sports | 6 h | all prices": {
     "pick": {
-     "n": 1690,
-     "days": 13,
-     "won": 0.471,
-     "price": 0.4902,
-     "roi": -0.0392,
-     "c_per": -1.92,
-     "t": -1.83,
+     "n": 1121,
+     "days": 25,
+     "won": 0.4728,
+     "price": 0.4825,
+     "roi": -0.0202,
+     "c_per": -0.97,
+     "t": -0.75,
      "ci95": [
-      -0.064,
-      -0.0162
+      -0.0666,
+      0.0219
      ]
     },
     "check": {
-     "n": 0
+     "n": 232,
+     "days": 21,
+     "won": 0.5129,
+     "price": 0.4767,
+     "roi": 0.076,
+     "c_per": 3.62,
+     "t": 1.26,
+     "ci95": [
+      -0.029,
+      0.1546
+     ]
     },
     "all": {
-     "n": 1690,
-     "days": 13,
-     "won": 0.471,
-     "price": 0.4902,
-     "roi": -0.0392,
-     "c_per": -1.92,
-     "t": -1.83,
+     "n": 1353,
+     "days": 45,
+     "won": 0.4797,
+     "price": 0.4815,
+     "roi": -0.0038,
+     "c_per": -0.19,
+     "t": -0.16,
      "ci95": [
-      -0.064,
-      -0.0162
+      -0.0425,
+      0.0401
      ]
     }
    },
    "maker | all | 24 h | 10-25c": {
     "pick": {
-     "n": 137,
-     "days": 13,
-     "won": 0.1971,
-     "price": 0.1712,
-     "roi": 0.1509,
-     "c_per": 2.58,
-     "t": 0.65,
+     "n": 166,
+     "days": 22,
+     "won": 0.1506,
+     "price": 0.1717,
+     "roi": -0.1228,
+     "c_per": -2.11,
+     "t": -0.66,
      "ci95": [
-      -0.3624,
-      0.6449
+      -0.5149,
+      0.2307
      ]
     },
     "check": {
-     "n": 0
+     "n": 90,
+     "days": 16,
+     "won": 0.1889,
+     "price": 0.1808,
+     "roi": 0.0449,
+     "c_per": 0.81,
+     "t": 0.18,
+     "ci95": [
+      -0.4313,
+      0.5819
+     ]
     },
     "all": {
-     "n": 137,
-     "days": 13,
-     "won": 0.1971,
-     "price": 0.1712,
-     "roi": 0.1509,
-     "c_per": 2.58,
-     "t": 0.65,
+     "n": 256,
+     "days": 38,
+     "won": 0.1641,
+     "price": 0.1749,
+     "roi": -0.0619,
+     "c_per": -1.08,
+     "t": -0.42,
      "ci95": [
-      -0.3624,
-      0.6449
+      -0.3565,
+      0.2385
      ]
     }
    },
    "maker | all | 24 h | 25-50c": {
     "pick": {
-     "n": 289,
-     "days": 13,
-     "won": 0.4083,
-     "price": 0.369,
-     "roi": 0.1065,
-     "c_per": 3.93,
-     "t": 0.96,
+     "n": 396,
+     "days": 24,
+     "won": 0.346,
+     "price": 0.3717,
+     "roi": -0.0693,
+     "c_per": -2.58,
+     "t": -0.66,
      "ci95": [
-      -0.1599,
-      0.2938
+      -0.2708,
+      0.1466
      ]
     },
     "check": {
-     "n": 0
+     "n": 248,
+     "days": 21,
+     "won": 0.4073,
+     "price": 0.3787,
+     "roi": 0.0754,
+     "c_per": 2.85,
+     "t": 0.78,
+     "ci95": [
+      -0.0962,
+      0.3003
+     ]
     },
     "all": {
-     "n": 289,
-     "days": 13,
-     "won": 0.4083,
-     "price": 0.369,
-     "roi": 0.1065,
-     "c_per": 3.93,
-     "t": 0.96,
+     "n": 644,
+     "days": 44,
+     "won": 0.3696,
+     "price": 0.3744,
+     "roi": -0.0129,
+     "c_per": -0.48,
+     "t": -0.17,
      "ci95": [
-      -0.1599,
-      0.2938
+      -0.1554,
+      0.1329
      ]
     }
    },
    "maker | all | 24 h | 50-75c": {
     "pick": {
-     "n": 287,
-     "days": 13,
-     "won": 0.5226,
-     "price": 0.6216,
-     "roi": -0.1592,
-     "c_per": -9.9,
-     "t": -2.67,
+     "n": 434,
+     "days": 25,
+     "won": 0.576,
+     "price": 0.6172,
+     "roi": -0.0667,
+     "c_per": -4.12,
+     "t": -1.71,
      "ci95": [
-      -0.2864,
-      -0.0431
+      -0.1373,
+      0.0178
      ]
     },
     "check": {
-     "n": 0
+     "n": 256,
+     "days": 20,
+     "won": 0.5078,
+     "price": 0.6119,
+     "roi": -0.1701,
+     "c_per": -10.41,
+     "t": -3.46,
+     "ci95": [
+      -0.2621,
+      -0.0808
+     ]
     },
     "all": {
-     "n": 287,
-     "days": 13,
-     "won": 0.5226,
-     "price": 0.6216,
-     "roi": -0.1592,
-     "c_per": -9.9,
-     "t": -2.67,
+     "n": 690,
+     "days": 44,
+     "won": 0.5507,
+     "price": 0.6152,
+     "roi": -0.1049,
+     "c_per": -6.45,
+     "t": -3.52,
      "ci95": [
-      -0.2864,
-      -0.0431
+      -0.1625,
+      -0.0429
      ]
     }
    },
    "maker | all | 24 h | 75-90c": {
     "pick": {
-     "n": 133,
-     "days": 12,
-     "won": 0.812,
-     "price": 0.8183,
-     "roi": -0.0076,
-     "c_per": -0.62,
-     "t": -0.16,
+     "n": 178,
+     "days": 23,
+     "won": 0.7865,
+     "price": 0.8108,
+     "roi": -0.03,
+     "c_per": -2.43,
+     "t": -0.83,
      "ci95": [
-      -0.1014,
-      0.0873
+      -0.0936,
+      0.0334
      ]
     },
     "check": {
-     "n": 0
+     "n": 83,
+     "days": 18,
+     "won": 0.8916,
+     "price": 0.8164,
+     "roi": 0.0921,
+     "c_per": 7.52,
+     "t": 1.78,
+     "ci95": [
+      -0.0176,
+      0.1783
+     ]
     },
     "all": {
-     "n": 133,
-     "days": 12,
-     "won": 0.812,
-     "price": 0.8183,
-     "roi": -0.0076,
-     "c_per": -0.62,
-     "t": -0.16,
+     "n": 261,
+     "days": 40,
+     "won": 0.8199,
+     "price": 0.8126,
+     "roi": 0.009,
+     "c_per": 0.73,
+     "t": 0.3,
      "ci95": [
-      -0.1014,
-      0.0873
+      -0.0497,
+      0.0673
+     ]
+    }
+   },
+   "maker | all | 24 h | 95-99.5c": {
+    "pick": {
+     "n": 45,
+     "days": 10,
+     "won": 0.9778,
+     "price": 0.9708,
+     "roi": 0.0072,
+     "c_per": 0.7,
+     "t": 0.28,
+     "ci95": [
+      -0.0749,
+      0.0339
+     ]
+    },
+    "check": {
+     "n": 15,
+     "days": 5,
+     "won": 1.0,
+     "price": 0.9731,
+     "roi": 0.0276,
+     "c_per": 2.69,
+     "t": 0.64,
+     "ci95": [
+      0.0221,
+      0.0343
+     ]
+    },
+    "all": {
+     "n": 60,
+     "days": 15,
+     "won": 0.9833,
+     "price": 0.9714,
+     "roi": 0.0123,
+     "c_per": 1.19,
+     "t": 0.56,
+     "ci95": [
+      -0.0368,
+      0.0323
      ]
     }
    },
    "maker | all | 24 h | all prices": {
     "pick": {
-     "n": 972,
-     "days": 13,
-     "won": 0.4805,
-     "price": 0.4952,
-     "roi": -0.0298,
-     "c_per": -1.48,
-     "t": -1.08,
+     "n": 1316,
+     "days": 25,
+     "won": 0.4726,
+     "price": 0.5008,
+     "roi": -0.0562,
+     "c_per": -2.82,
+     "t": -2.35,
      "ci95": [
-      -0.0476,
-      -0.0155
+      -0.1,
+      -0.0085
      ]
     },
     "check": {
-     "n": 0
-    },
-    "all": {
-     "n": 972,
-     "days": 13,
-     "won": 0.4805,
-     "price": 0.4952,
-     "roi": -0.0298,
-     "c_per": -1.48,
+     "n": 738,
+     "days": 21,
+     "won": 0.4797,
+     "price": 0.4989,
+     "roi": -0.0385,
+     "c_per": -1.92,
      "t": -1.08,
      "ci95": [
-      -0.0476,
-      -0.0155
+      -0.1047,
+      0.024
+     ]
+    },
+    "all": {
+     "n": 2054,
+     "days": 45,
+     "won": 0.4752,
+     "price": 0.5001,
+     "roi": -0.0499,
+     "c_per": -2.49,
+     "t": -2.58,
+     "ci95": [
+      -0.0864,
+      -0.0118
      ]
     }
    },
    "maker | all | 6 h | 10-25c": {
     "pick": {
-     "n": 228,
-     "days": 13,
-     "won": 0.1886,
-     "price": 0.1743,
-     "roi": 0.0818,
-     "c_per": 1.43,
-     "t": 0.46,
+     "n": 144,
+     "days": 17,
+     "won": 0.1667,
+     "price": 0.1777,
+     "roi": -0.0621,
+     "c_per": -1.1,
+     "t": -0.28,
      "ci95": [
-      -0.2991,
-      0.4474
+      -0.5716,
+      0.319
      ]
     },
     "check": {
-     "n": 0
+     "n": 28,
+     "days": 13,
+     "won": 0.1071,
+     "price": 0.1832,
+     "roi": -0.4152,
+     "c_per": -7.61,
+     "t": -0.98,
+     "ci95": [
+      -1.0,
+      0.626
+     ]
     },
     "all": {
-     "n": 228,
-     "days": 13,
-     "won": 0.1886,
-     "price": 0.1743,
-     "roi": 0.0818,
-     "c_per": 1.43,
-     "t": 0.46,
+     "n": 172,
+     "days": 30,
+     "won": 0.157,
+     "price": 0.1786,
+     "roi": -0.1211,
+     "c_per": -2.16,
+     "t": -0.6,
      "ci95": [
-      -0.2991,
-      0.4474
+      -0.5717,
+      0.2311
      ]
     }
    },
    "maker | all | 6 h | 25-50c": {
     "pick": {
-     "n": 539,
-     "days": 13,
-     "won": 0.3785,
-     "price": 0.3719,
-     "roi": 0.0177,
-     "c_per": 0.66,
-     "t": 0.19,
+     "n": 362,
+     "days": 23,
+     "won": 0.3619,
+     "price": 0.3811,
+     "roi": -0.0504,
+     "c_per": -1.92,
+     "t": -0.66,
      "ci95": [
-      -0.1503,
-      0.2338
+      -0.1845,
+      0.1498
      ]
     },
     "check": {
-     "n": 0
+     "n": 86,
+     "days": 20,
+     "won": 0.4767,
+     "price": 0.3778,
+     "roi": 0.2619,
+     "c_per": 9.9,
+     "t": 1.92,
+     "ci95": [
+      -0.0178,
+      0.4828
+     ]
     },
     "all": {
-     "n": 539,
-     "days": 13,
-     "won": 0.3785,
-     "price": 0.3719,
-     "roi": 0.0177,
-     "c_per": 0.66,
-     "t": 0.19,
+     "n": 448,
+     "days": 43,
+     "won": 0.3839,
+     "price": 0.3805,
+     "roi": 0.0091,
+     "c_per": 0.35,
+     "t": 0.12,
      "ci95": [
-      -0.1503,
-      0.2338
+      -0.1165,
+      0.1903
      ]
     }
    },
    "maker | all | 6 h | 5-10c": {
     "pick": {
-     "n": 78,
-     "days": 10,
-     "won": 0.0641,
-     "price": 0.0716,
-     "roi": -0.1047,
-     "c_per": -0.75,
-     "t": -0.18,
+     "n": 53,
+     "days": 11,
+     "won": 0.0755,
+     "price": 0.0694,
+     "roi": 0.0873,
+     "c_per": 0.61,
+     "t": 0.11,
      "ci95": [
       -1.0,
-      1.2124
+      2.1179
      ]
     },
     "check": {
-     "n": 0
-    },
-    "all": {
-     "n": 78,
-     "days": 10,
-     "won": 0.0641,
-     "price": 0.0716,
-     "roi": -0.1047,
-     "c_per": -0.75,
-     "t": -0.18,
+     "n": 11,
+     "days": 5,
+     "won": 0.1818,
+     "price": 0.0742,
+     "roi": 1.451,
+     "c_per": 10.76,
+     "t": 0.79,
      "ci95": [
       -1.0,
-      1.2124
+      4.5762
+     ]
+    },
+    "all": {
+     "n": 64,
+     "days": 16,
+     "won": 0.0938,
+     "price": 0.0702,
+     "roi": 0.3348,
+     "c_per": 2.35,
+     "t": 0.43,
+     "ci95": [
+      -1.0,
+      2.2831
      ]
     }
    },
    "maker | all | 6 h | 50-75c": {
     "pick": {
-     "n": 499,
-     "days": 13,
-     "won": 0.5551,
-     "price": 0.6201,
-     "roi": -0.1048,
-     "c_per": -6.5,
-     "t": -1.61,
+     "n": 341,
+     "days": 23,
+     "won": 0.607,
+     "price": 0.6069,
+     "roi": 0.0002,
+     "c_per": 0.01,
+     "t": 0.0,
      "ci95": [
-      -0.2489,
-      0.0066
+      -0.1076,
+      0.0787
      ]
     },
     "check": {
-     "n": 0
+     "n": 62,
+     "days": 17,
+     "won": 0.6129,
+     "price": 0.5944,
+     "roi": 0.0312,
+     "c_per": 1.85,
+     "t": 0.26,
+     "ci95": [
+      -0.2411,
+      0.2341
+     ]
     },
     "all": {
-     "n": 499,
-     "days": 13,
-     "won": 0.5551,
-     "price": 0.6201,
-     "roi": -0.1048,
-     "c_per": -6.5,
-     "t": -1.61,
+     "n": 403,
+     "days": 39,
+     "won": 0.6079,
+     "price": 0.605,
+     "roi": 0.0049,
+     "c_per": 0.3,
+     "t": 0.12,
      "ci95": [
-      -0.2489,
-      0.0066
+      -0.092,
+      0.0761
      ]
     }
    },
    "maker | all | 6 h | 75-90c": {
     "pick": {
-     "n": 229,
-     "days": 13,
-     "won": 0.7948,
-     "price": 0.815,
-     "roi": -0.0248,
-     "c_per": -2.02,
-     "t": -0.61,
+     "n": 140,
+     "days": 19,
+     "won": 0.8071,
+     "price": 0.8108,
+     "roi": -0.0045,
+     "c_per": -0.36,
+     "t": -0.09,
      "ci95": [
-      -0.1042,
-      0.0586
+      -0.1014,
+      0.1073
      ]
     },
     "check": {
-     "n": 0
-    },
-    "all": {
-     "n": 229,
-     "days": 13,
-     "won": 0.7948,
-     "price": 0.815,
-     "roi": -0.0248,
-     "c_per": -2.02,
-     "t": -0.61,
+     "n": 31,
+     "days": 15,
+     "won": 0.7742,
+     "price": 0.8016,
+     "roi": -0.0342,
+     "c_per": -2.74,
+     "t": -0.37,
      "ci95": [
-      -0.1042,
-      0.0586
-     ]
-    }
-   },
-   "maker | all | 6 h | 90-95c": {
-    "pick": {
-     "n": 63,
-     "days": 11,
-     "won": 0.9048,
-     "price": 0.9177,
-     "roi": -0.0141,
-     "c_per": -1.29,
-     "t": -0.22,
-     "ci95": [
-      -0.1552,
-      0.087
+      -0.2305,
+      0.1338
      ]
     },
-    "check": {
-     "n": 0
-    },
     "all": {
-     "n": 63,
-     "days": 11,
-     "won": 0.9048,
-     "price": 0.9177,
-     "roi": -0.0141,
-     "c_per": -1.29,
+     "n": 171,
+     "days": 34,
+     "won": 0.8012,
+     "price": 0.8091,
+     "roi": -0.0098,
+     "c_per": -0.8,
      "t": -0.22,
      "ci95": [
-      -0.1552,
-      0.087
+      -0.0964,
+      0.0846
      ]
     }
    },
    "maker | all | 6 h | all prices": {
     "pick": {
-     "n": 1690,
-     "days": 13,
-     "won": 0.471,
-     "price": 0.4902,
-     "roi": -0.0392,
-     "c_per": -1.92,
-     "t": -1.83,
+     "n": 1122,
+     "days": 25,
+     "won": 0.4733,
+     "price": 0.4826,
+     "roi": -0.0193,
+     "c_per": -0.93,
+     "t": -0.71,
      "ci95": [
-      -0.064,
-      -0.0162
+      -0.0651,
+      0.0229
      ]
     },
     "check": {
-     "n": 0
+     "n": 235,
+     "days": 21,
+     "won": 0.5106,
+     "price": 0.4749,
+     "roi": 0.0752,
+     "c_per": 3.57,
+     "t": 1.25,
+     "ci95": [
+      -0.0286,
+      0.1542
+     ]
     },
     "all": {
-     "n": 1690,
-     "days": 13,
-     "won": 0.471,
-     "price": 0.4902,
-     "roi": -0.0392,
-     "c_per": -1.92,
-     "t": -1.83,
+     "n": 1357,
+     "days": 45,
+     "won": 0.4797,
+     "price": 0.4812,
+     "roi": -0.0031,
+     "c_per": -0.15,
+     "t": -0.13,
      "ci95": [
-      -0.064,
-      -0.0162
+      -0.0412,
+      0.0404
      ]
     }
    },
    "maker_touch | all | 24 h | all prices": {
     "pick": {
-     "n": 1344,
-     "days": 13,
-     "won": 0.5037,
-     "price": 0.5014,
-     "roi": 0.0047,
-     "c_per": 0.24,
-     "t": 0.21,
+     "n": 2376,
+     "days": 25,
+     "won": 0.5013,
+     "price": 0.5004,
+     "roi": 0.0017,
+     "c_per": 0.09,
+     "t": 0.1,
      "ci95": [
-      -0.015,
-      0.0173
+      -0.0129,
+      0.0158
      ]
     },
     "check": {
-     "n": 0
+     "n": 1329,
+     "days": 21,
+     "won": 0.5049,
+     "price": 0.5003,
+     "roi": 0.0092,
+     "c_per": 0.46,
+     "t": 0.38,
+     "ci95": [
+      -0.0175,
+      0.0378
+     ]
     },
     "all": {
-     "n": 1344,
-     "days": 13,
-     "won": 0.5037,
-     "price": 0.5014,
-     "roi": 0.0047,
-     "c_per": 0.24,
-     "t": 0.21,
+     "n": 3705,
+     "days": 45,
+     "won": 0.5026,
+     "price": 0.5004,
+     "roi": 0.0044,
+     "c_per": 0.22,
+     "t": 0.31,
      "ci95": [
-      -0.015,
-      0.0173
+      -0.0092,
+      0.0191
      ]
     }
    },
    "maker_touch | all | 6 h | all prices": {
     "pick": {
-     "n": 2344,
-     "days": 13,
-     "won": 0.4953,
-     "price": 0.4961,
-     "roi": -0.0017,
-     "c_per": -0.08,
-     "t": -0.09,
+     "n": 3323,
+     "days": 25,
+     "won": 0.5026,
+     "price": 0.498,
+     "roi": 0.0091,
+     "c_per": 0.45,
+     "t": 0.61,
      "ci95": [
-      -0.0077,
-      0.0068
+      -0.0034,
+      0.0238
      ]
     },
     "check": {
-     "n": 0
+     "n": 1433,
+     "days": 21,
+     "won": 0.5108,
+     "price": 0.4978,
+     "roi": 0.0262,
+     "c_per": 1.3,
+     "t": 1.13,
+     "ci95": [
+      0.0044,
+      0.0508
+     ]
     },
     "all": {
-     "n": 2344,
-     "days": 13,
-     "won": 0.4953,
-     "price": 0.4961,
-     "roi": -0.0017,
-     "c_per": -0.08,
-     "t": -0.09,
+     "n": 4756,
+     "days": 45,
+     "won": 0.505,
+     "price": 0.498,
+     "roi": 0.0142,
+     "c_per": 0.71,
+     "t": 1.13,
      "ci95": [
-      -0.0077,
-      0.0068
+      0.0032,
+      0.0269
      ]
     }
    },
    "taker | Sports | 24 h | all prices": {
     "pick": {
-     "n": 1478,
-     "days": 13,
-     "won": 0.4939,
-     "price": 0.501,
-     "roi": -0.0388,
-     "c_per": -1.94,
-     "t": -1.78,
+     "n": 2839,
+     "days": 25,
+     "won": 0.4921,
+     "price": 0.4995,
+     "roi": -0.0397,
+     "c_per": -1.98,
+     "t": -2.51,
      "ci95": [
-      -0.0407,
-      -0.0368
+      -0.0414,
+      -0.0383
      ]
     },
     "check": {
-     "n": 0
+     "n": 1576,
+     "days": 21,
+     "won": 0.4975,
+     "price": 0.5051,
+     "roi": -0.041,
+     "c_per": -2.07,
+     "t": -1.9,
+     "ci95": [
+      -0.0429,
+      -0.0386
+     ]
     },
     "all": {
-     "n": 1478,
-     "days": 13,
-     "won": 0.4939,
-     "price": 0.501,
-     "roi": -0.0388,
-     "c_per": -1.94,
-     "t": -1.78,
+     "n": 4415,
+     "days": 45,
+     "won": 0.494,
+     "price": 0.5015,
+     "roi": -0.0402,
+     "c_per": -2.01,
+     "t": -3.15,
      "ci95": [
-      -0.0407,
-      -0.0368
+      -0.0414,
+      -0.0389
      ]
     }
    },
    "taker | Sports | 6 h | all prices": {
     "pick": {
-     "n": 2678,
-     "days": 13,
-     "won": 0.4966,
-     "price": 0.5033,
+     "n": 4906,
+     "days": 25,
+     "won": 0.4955,
+     "price": 0.5021,
      "roi": -0.0383,
-     "c_per": -1.93,
-     "t": -2.35,
+     "c_per": -1.92,
+     "t": -3.16,
      "ci95": [
-      -0.0431,
-      -0.0335
+      -0.0412,
+      -0.0354
      ]
     },
     "check": {
-     "n": 0
+     "n": 2317,
+     "days": 21,
+     "won": 0.4985,
+     "price": 0.5047,
+     "roi": -0.0381,
+     "c_per": -1.92,
+     "t": -2.15,
+     "ci95": [
+      -0.0394,
+      -0.0369
+     ]
     },
     "all": {
-     "n": 2678,
-     "days": 13,
-     "won": 0.4966,
-     "price": 0.5033,
-     "roi": -0.0383,
-     "c_per": -1.93,
-     "t": -2.35,
+     "n": 7223,
+     "days": 45,
+     "won": 0.4965,
+     "price": 0.5029,
+     "roi": -0.0382,
+     "c_per": -1.92,
+     "t": -3.83,
      "ci95": [
-      -0.0431,
-      -0.0335
+      -0.0402,
+      -0.0363
      ]
     }
    },
    "taker | all | 24 h | 1-5c": {
     "pick": {
-     "n": 62,
-     "days": 7,
-     "won": 0.0161,
-     "price": 0.0213,
-     "roi": -0.3094,
-     "c_per": -0.66,
-     "t": -0.36,
+     "n": 109,
+     "days": 13,
+     "won": 0.0092,
+     "price": 0.0195,
+     "roi": -0.5983,
+     "c_per": -1.17,
+     "t": -0.88,
      "ci95": [
-      -1.0683,
-      2.0087
+      -1.0684,
+      0.654
      ]
     },
     "check": {
-     "n": 0
+     "n": 22,
+     "days": 6,
+     "won": 0.0,
+     "price": 0.0217,
+     "roi": -1.0681,
+     "c_per": -2.32,
+     "t": -0.75,
+     "ci95": [
+      -1.0686,
+      -1.0678
+     ]
     },
     "all": {
-     "n": 62,
-     "days": 7,
-     "won": 0.0161,
-     "price": 0.0213,
-     "roi": -0.3094,
-     "c_per": -0.66,
-     "t": -0.36,
+     "n": 131,
+     "days": 19,
+     "won": 0.0076,
+     "price": 0.0199,
+     "roi": -0.6843,
+     "c_per": -1.36,
+     "t": -1.12,
      "ci95": [
-      -1.0683,
-      2.0087
+      -1.0684,
+      0.264
      ]
     }
    },
    "taker | all | 24 h | 10-25c": {
     "pick": {
-     "n": 203,
-     "days": 12,
-     "won": 0.1478,
-     "price": 0.1782,
-     "roi": -0.2277,
-     "c_per": -4.06,
-     "t": -1.52,
+     "n": 389,
+     "days": 23,
+     "won": 0.1491,
+     "price": 0.1757,
+     "roi": -0.2082,
+     "c_per": -3.66,
+     "t": -1.84,
      "ci95": [
-      -0.4606,
-      0.1768
+      -0.3904,
+      0.0731
      ]
     },
     "check": {
-     "n": 0
+     "n": 216,
+     "days": 18,
+     "won": 0.1481,
+     "price": 0.1751,
+     "roi": -0.2111,
+     "c_per": -3.7,
+     "t": -1.14,
+     "ci95": [
+      -0.6068,
+      0.1385
+     ]
     },
     "all": {
-     "n": 203,
-     "days": 12,
-     "won": 0.1478,
-     "price": 0.1782,
-     "roi": -0.2277,
-     "c_per": -4.06,
-     "t": -1.52,
+     "n": 605,
+     "days": 40,
+     "won": 0.1488,
+     "price": 0.1755,
+     "roi": -0.2093,
+     "c_per": -3.67,
+     "t": -2.15,
      "ci95": [
-      -0.4606,
-      0.1768
+      -0.3879,
+      0.0044
      ]
     }
    },
    "taker | all | 24 h | 25-50c": {
     "pick": {
-     "n": 409,
-     "days": 13,
-     "won": 0.4205,
-     "price": 0.3724,
-     "roi": 0.0863,
-     "c_per": 3.21,
-     "t": 0.91,
+     "n": 804,
+     "days": 25,
+     "won": 0.3918,
+     "price": 0.3746,
+     "roi": 0.0031,
+     "c_per": 0.12,
+     "t": 0.04,
      "ci95": [
-      -0.1123,
-      0.2542
+      -0.1497,
+      0.1446
      ]
     },
     "check": {
-     "n": 0
+     "n": 477,
+     "days": 21,
+     "won": 0.4088,
+     "price": 0.3727,
+     "roi": 0.0541,
+     "c_per": 2.01,
+     "t": 0.92,
+     "ci95": [
+      -0.0691,
+      0.1815
+     ]
     },
     "all": {
-     "n": 409,
-     "days": 13,
-     "won": 0.4205,
-     "price": 0.3724,
-     "roi": 0.0863,
-     "c_per": 3.21,
-     "t": 0.91,
+     "n": 1281,
+     "days": 45,
+     "won": 0.3981,
+     "price": 0.3739,
+     "roi": 0.022,
+     "c_per": 0.82,
+     "t": 0.42,
      "ci95": [
-      -0.1123,
-      0.2542
+      -0.085,
+      0.1153
+     ]
+    }
+   },
+   "taker | all | 24 h | 5-10c": {
+    "pick": {
+     "n": 115,
+     "days": 11,
+     "won": 0.0174,
+     "price": 0.0733,
+     "roi": -0.8274,
+     "c_per": -6.07,
+     "t": -2.5,
+     "ci95": [
+      -1.0648,
+      -0.583
+     ]
+    },
+    "check": {
+     "n": 53,
+     "days": 9,
+     "won": 0.0943,
+     "price": 0.0748,
+     "roi": 0.1962,
+     "c_per": 1.47,
+     "t": 0.3,
+     "ci95": [
+      -1.0647,
+      1.3588
+     ]
+    },
+    "all": {
+     "n": 168,
+     "days": 20,
+     "won": 0.0417,
+     "price": 0.0738,
+     "roi": -0.4999,
+     "c_per": -3.69,
+     "t": -1.83,
+     "ci95": [
+      -0.9721,
+      0.0698
      ]
     }
    },
    "taker | all | 24 h | 50-75c": {
     "pick": {
-     "n": 410,
-     "days": 13,
-     "won": 0.5634,
-     "price": 0.62,
-     "roi": -0.1173,
-     "c_per": -7.28,
-     "t": -2.15,
+     "n": 787,
+     "days": 25,
+     "won": 0.5883,
+     "price": 0.621,
+     "roi": -0.0787,
+     "c_per": -4.89,
+     "t": -1.84,
      "ci95": [
-      -0.2224,
-      -0.0121
+      -0.1619,
+      0.0057
      ]
     },
     "check": {
-     "n": 0
+     "n": 491,
+     "days": 21,
+     "won": 0.5703,
+     "price": 0.6203,
+     "roi": -0.1066,
+     "c_per": -6.61,
+     "t": -3.05,
+     "ci95": [
+      -0.1788,
+      -0.037
+     ]
     },
     "all": {
-     "n": 410,
-     "days": 13,
-     "won": 0.5634,
-     "price": 0.62,
-     "roi": -0.1173,
-     "c_per": -7.28,
-     "t": -2.15,
+     "n": 1278,
+     "days": 45,
+     "won": 0.5814,
+     "price": 0.6207,
+     "roi": -0.0894,
+     "c_per": -5.55,
+     "t": -3.05,
      "ci95": [
-      -0.2224,
-      -0.0121
+      -0.144,
+      -0.0299
      ]
     }
    },
    "taker | all | 24 h | 75-90c": {
     "pick": {
-     "n": 228,
-     "days": 13,
-     "won": 0.8246,
-     "price": 0.8193,
-     "roi": -0.0061,
-     "c_per": -0.5,
-     "t": -0.2,
+     "n": 421,
+     "days": 24,
+     "won": 0.829,
+     "price": 0.819,
+     "roi": -0.0003,
+     "c_per": -0.02,
+     "t": -0.01,
      "ci95": [
-      -0.0833,
-      0.0584
+      -0.0558,
+      0.0422
      ]
     },
     "check": {
-     "n": 0
+     "n": 225,
+     "days": 19,
+     "won": 0.8311,
+     "price": 0.8193,
+     "roi": 0.0019,
+     "c_per": 0.15,
+     "t": 0.06,
+     "ci95": [
+      -0.0655,
+      0.0788
+     ]
     },
     "all": {
-     "n": 228,
-     "days": 13,
-     "won": 0.8246,
-     "price": 0.8193,
-     "roi": -0.0061,
-     "c_per": -0.5,
-     "t": -0.2,
+     "n": 646,
+     "days": 42,
+     "won": 0.8297,
+     "price": 0.8191,
+     "roi": 0.0005,
+     "c_per": 0.04,
+     "t": 0.03,
      "ci95": [
-      -0.0833,
-      0.0584
+      -0.0389,
+      0.0365
+     ]
+    }
+   },
+   "taker | all | 24 h | 90-95c": {
+    "pick": {
+     "n": 102,
+     "days": 15,
+     "won": 0.951,
+     "price": 0.9208,
+     "roi": 0.0273,
+     "c_per": 2.51,
+     "t": 0.94,
+     "ci95": [
+      -0.046,
+      0.0787
+     ]
+    },
+    "check": {
+     "n": 58,
+     "days": 10,
+     "won": 0.8966,
+     "price": 0.9176,
+     "roi": -0.0286,
+     "c_per": -2.63,
+     "t": -0.4,
+     "ci95": [
+      -0.1543,
+      0.0847
+     ]
+    },
+    "all": {
+     "n": 160,
+     "days": 25,
+     "won": 0.9313,
+     "price": 0.9196,
+     "roi": 0.0071,
+     "c_per": 0.65,
+     "t": 0.21,
+     "ci95": [
+      -0.0657,
+      0.0662
+     ]
+    }
+   },
+   "taker | all | 24 h | 95-99.5c": {
+    "pick": {
+     "n": 116,
+     "days": 13,
+     "won": 0.9828,
+     "price": 0.9713,
+     "roi": 0.0099,
+     "c_per": 0.96,
+     "t": 0.56,
+     "ci95": [
+      -0.0383,
+      0.0299
+     ]
+    },
+    "check": {
+     "n": 36,
+     "days": 7,
+     "won": 0.9444,
+     "price": 0.9679,
+     "roi": -0.0265,
+     "c_per": -2.56,
+     "t": -0.78,
+     "ci95": [
+      -0.0972,
+      0.0338
+     ]
+    },
+    "all": {
+     "n": 152,
+     "days": 20,
+     "won": 0.9737,
+     "price": 0.9705,
+     "roi": 0.0013,
+     "c_per": 0.12,
+     "t": 0.08,
+     "ci95": [
+      -0.0385,
+      0.0277
      ]
     }
    },
    "taker | all | 24 h | all prices": {
     "pick": {
-     "n": 1478,
-     "days": 13,
-     "won": 0.4939,
-     "price": 0.501,
-     "roi": -0.0388,
-     "c_per": -1.94,
-     "t": -1.78,
+     "n": 2843,
+     "days": 25,
+     "won": 0.4921,
+     "price": 0.4995,
+     "roi": -0.0397,
+     "c_per": -1.98,
+     "t": -2.51,
      "ci95": [
-      -0.0407,
-      -0.0368
+      -0.0414,
+      -0.0383
      ]
     },
     "check": {
-     "n": 0
+     "n": 1578,
+     "days": 21,
+     "won": 0.4975,
+     "price": 0.5051,
+     "roi": -0.041,
+     "c_per": -2.07,
+     "t": -1.9,
+     "ci95": [
+      -0.0429,
+      -0.0386
+     ]
     },
     "all": {
-     "n": 1478,
-     "days": 13,
-     "won": 0.4939,
-     "price": 0.501,
-     "roi": -0.0388,
-     "c_per": -1.94,
-     "t": -1.78,
+     "n": 4421,
+     "days": 45,
+     "won": 0.494,
+     "price": 0.5015,
+     "roi": -0.0402,
+     "c_per": -2.02,
+     "t": -3.15,
      "ci95": [
-      -0.0407,
-      -0.0368
+      -0.0414,
+      -0.0389
      ]
     }
    },
    "taker | all | 6 h | 1-5c": {
     "pick": {
-     "n": 76,
-     "days": 7,
-     "won": 0.0132,
-     "price": 0.0243,
-     "roi": -0.5258,
-     "c_per": -1.28,
-     "t": -0.73,
+     "n": 133,
+     "days": 14,
+     "won": 0.0075,
+     "price": 0.0227,
+     "roi": -0.7373,
+     "c_per": -1.68,
+     "t": -1.3,
      "ci95": [
       -1.0682,
-      0.24
+      -0.1968
      ]
     },
     "check": {
-     "n": 0
+     "n": 28,
+     "days": 9,
+     "won": 0.0,
+     "price": 0.023,
+     "roi": -1.0679,
+     "c_per": -2.46,
+     "t": -0.87,
+     "ci95": [
+      -1.0684,
+      -1.0675
+     ]
     },
     "all": {
-     "n": 76,
-     "days": 7,
-     "won": 0.0132,
-     "price": 0.0243,
-     "roi": -0.5258,
-     "c_per": -1.28,
-     "t": -0.73,
+     "n": 161,
+     "days": 23,
+     "won": 0.0062,
+     "price": 0.0228,
+     "roi": -0.7954,
+     "c_per": -1.81,
+     "t": -1.55,
      "ci95": [
       -1.0682,
-      0.24
+      -0.3365
      ]
     }
    },
    "taker | all | 6 h | 10-25c": {
     "pick": {
-     "n": 353,
-     "days": 13,
-     "won": 0.1643,
-     "price": 0.1766,
-     "roi": -0.1267,
-     "c_per": -2.24,
-     "t": -0.98,
+     "n": 641,
+     "days": 25,
+     "won": 0.1576,
+     "price": 0.1755,
+     "roi": -0.1591,
+     "c_per": -2.79,
+     "t": -1.73,
      "ci95": [
-      -0.3536,
-      0.1636
+      -0.3285,
+      0.0551
      ]
     },
     "check": {
-     "n": 0
+     "n": 337,
+     "days": 18,
+     "won": 0.1543,
+     "price": 0.1754,
+     "roi": -0.1771,
+     "c_per": -3.11,
+     "t": -1.09,
+     "ci95": [
+      -0.522,
+      0.1311
+     ]
     },
     "all": {
-     "n": 353,
-     "days": 13,
-     "won": 0.1643,
-     "price": 0.1766,
-     "roi": -0.1267,
-     "c_per": -2.24,
-     "t": -0.98,
+     "n": 978,
+     "days": 42,
+     "won": 0.1564,
+     "price": 0.1754,
+     "roi": -0.1653,
+     "c_per": -2.9,
+     "t": -2.04,
      "ci95": [
-      -0.3536,
-      0.1636
+      -0.3226,
+      0.007
      ]
     }
    },
    "taker | all | 6 h | 25-50c": {
     "pick": {
-     "n": 763,
-     "days": 13,
-     "won": 0.3945,
-     "price": 0.3698,
-     "roi": 0.0237,
-     "c_per": 0.88,
-     "t": 0.29,
+     "n": 1401,
+     "days": 25,
+     "won": 0.369,
+     "price": 0.3726,
+     "roi": -0.0525,
+     "c_per": -1.96,
+     "t": -1.06,
      "ci95": [
-      -0.1336,
-      0.1915
+      -0.1499,
+      0.0494
      ]
     },
     "check": {
-     "n": 0
+     "n": 673,
+     "days": 21,
+     "won": 0.4131,
+     "price": 0.3705,
+     "roi": 0.072,
+     "c_per": 2.67,
+     "t": 1.38,
+     "ci95": [
+      -0.0298,
+      0.2017
+     ]
     },
     "all": {
-     "n": 763,
-     "days": 13,
-     "won": 0.3945,
-     "price": 0.3698,
-     "roi": 0.0237,
-     "c_per": 0.88,
-     "t": 0.29,
+     "n": 2074,
+     "days": 45,
+     "won": 0.3833,
+     "price": 0.3719,
+     "roi": -0.0123,
+     "c_per": -0.46,
+     "t": -0.32,
      "ci95": [
-      -0.1336,
-      0.1915
+      -0.0881,
+      0.0635
      ]
     }
    },
    "taker | all | 6 h | 5-10c": {
     "pick": {
-     "n": 108,
-     "days": 10,
-     "won": 0.0741,
-     "price": 0.0737,
-     "roi": -0.0597,
-     "c_per": -0.44,
-     "t": -0.11,
+     "n": 218,
+     "days": 18,
+     "won": 0.0505,
+     "price": 0.0727,
+     "roi": -0.3703,
+     "c_per": -2.69,
+     "t": -1.22,
      "ci95": [
-      -1.0646,
-      1.3291
+      -0.8879,
+      0.3931
      ]
     },
     "check": {
-     "n": 0
+     "n": 93,
+     "days": 13,
+     "won": 0.1075,
+     "price": 0.0732,
+     "roi": 0.4051,
+     "c_per": 2.96,
+     "t": 0.67,
+     "ci95": [
+      -0.7423,
+      1.5941
+     ]
     },
     "all": {
-     "n": 108,
-     "days": 10,
-     "won": 0.0741,
-     "price": 0.0737,
-     "roi": -0.0597,
-     "c_per": -0.44,
-     "t": -0.11,
+     "n": 311,
+     "days": 31,
+     "won": 0.0675,
+     "price": 0.0728,
+     "roi": -0.1373,
+     "c_per": -1.0,
+     "t": -0.46,
      "ci95": [
-      -1.0646,
-      1.3291
+      -0.6506,
+      0.5333
      ]
     }
    },
    "taker | all | 6 h | 50-75c": {
     "pick": {
-     "n": 792,
-     "days": 13,
-     "won": 0.5821,
-     "price": 0.6177,
-     "roi": -0.0839,
-     "c_per": -5.18,
-     "t": -2.23,
+     "n": 1447,
+     "days": 25,
+     "won": 0.6033,
+     "price": 0.6153,
+     "roi": -0.0458,
+     "c_per": -2.82,
+     "t": -1.91,
      "ci95": [
-      -0.1591,
-      -0.0114
+      -0.0945,
+      0.0039
      ]
     },
     "check": {
-     "n": 0
+     "n": 698,
+     "days": 21,
+     "won": 0.5673,
+     "price": 0.6187,
+     "roi": -0.1091,
+     "c_per": -6.75,
+     "t": -3.72,
+     "ci95": [
+      -0.1735,
+      -0.0482
+     ]
     },
     "all": {
-     "n": 792,
-     "days": 13,
-     "won": 0.5821,
-     "price": 0.6177,
-     "roi": -0.0839,
-     "c_per": -5.18,
-     "t": -2.23,
+     "n": 2145,
+     "days": 45,
+     "won": 0.5916,
+     "price": 0.6164,
+     "roi": -0.0665,
+     "c_per": -4.1,
+     "t": -3.42,
      "ci95": [
-      -0.1591,
-      -0.0114
+      -0.1045,
+      -0.0278
      ]
     }
    },
    "taker | all | 6 h | 75-90c": {
     "pick": {
-     "n": 389,
-     "days": 13,
-     "won": 0.8021,
-     "price": 0.8178,
-     "roi": -0.0318,
-     "c_per": -2.6,
-     "t": -1.34,
+     "n": 696,
+     "days": 25,
+     "won": 0.8218,
+     "price": 0.8173,
+     "roi": -0.007,
+     "c_per": -0.58,
+     "t": -0.4,
      "ci95": [
-      -0.0792,
-      0.006
+      -0.0408,
+      0.0249
      ]
     },
     "check": {
-     "n": 0
+     "n": 346,
+     "days": 19,
+     "won": 0.8295,
+     "price": 0.8173,
+     "roi": 0.0023,
+     "c_per": 0.19,
+     "t": 0.07,
+     "ci95": [
+      -0.0661,
+      0.0701
+     ]
     },
     "all": {
-     "n": 389,
-     "days": 13,
-     "won": 0.8021,
-     "price": 0.8178,
-     "roi": -0.0318,
-     "c_per": -2.6,
-     "t": -1.34,
+     "n": 1042,
+     "days": 43,
+     "won": 0.8244,
+     "price": 0.8173,
+     "roi": -0.0039,
+     "c_per": -0.32,
+     "t": -0.26,
      "ci95": [
-      -0.0792,
-      0.006
+      -0.0359,
+      0.0239
      ]
     }
    },
    "taker | all | 6 h | 90-95c": {
     "pick": {
-     "n": 103,
-     "days": 12,
-     "won": 0.9515,
-     "price": 0.9233,
-     "roi": 0.0251,
-     "c_per": 2.32,
-     "t": 0.76,
+     "n": 196,
+     "days": 20,
+     "won": 0.9337,
+     "price": 0.9218,
+     "roi": 0.0074,
+     "c_per": 0.68,
+     "t": 0.3,
      "ci95": [
-      -0.0558,
-      0.0784
+      -0.0481,
+      0.0533
      ]
     },
     "check": {
-     "n": 0
+     "n": 101,
+     "days": 13,
+     "won": 0.8515,
+     "price": 0.9197,
+     "roi": -0.0798,
+     "c_per": -7.34,
+     "t": -1.87,
+     "ci95": [
+      -0.1669,
+      0.0038
+     ]
     },
     "all": {
-     "n": 103,
-     "days": 12,
-     "won": 0.9515,
-     "price": 0.9233,
-     "roi": 0.0251,
-     "c_per": 2.32,
-     "t": 0.76,
+     "n": 297,
+     "days": 33,
+     "won": 0.9057,
+     "price": 0.9211,
+     "roi": -0.0222,
+     "c_per": -2.05,
+     "t": -0.93,
      "ci95": [
-      -0.0558,
-      0.0784
+      -0.0736,
+      0.021
      ]
     }
    },
    "taker | all | 6 h | 95-99.5c": {
     "pick": {
-     "n": 94,
-     "days": 9,
-     "won": 0.9681,
-     "price": 0.9683,
-     "roi": -0.0024,
-     "c_per": -0.23,
-     "t": -0.1,
+     "n": 178,
+     "days": 17,
+     "won": 0.9831,
+     "price": 0.9666,
+     "roi": 0.0148,
+     "c_per": 1.43,
+     "t": 1.06,
      "ci95": [
-      -0.0864,
-      0.0304
+      -0.0192,
+      0.0335
      ]
     },
     "check": {
-     "n": 0
+     "n": 50,
+     "days": 10,
+     "won": 0.96,
+     "price": 0.963,
+     "roi": -0.0057,
+     "c_per": -0.55,
+     "t": -0.15,
+     "ci95": [
+      -0.0835,
+      0.0394
+     ]
     },
     "all": {
-     "n": 94,
-     "days": 9,
-     "won": 0.9681,
-     "price": 0.9683,
-     "roi": -0.0024,
-     "c_per": -0.23,
-     "t": -0.1,
+     "n": 228,
+     "days": 27,
+     "won": 0.9781,
+     "price": 0.9658,
+     "roi": 0.0103,
+     "c_per": 0.99,
+     "t": 0.76,
      "ci95": [
-      -0.0864,
-      0.0304
+      -0.0233,
+      0.0326
      ]
     }
    },
    "taker | all | 6 h | all prices": {
     "pick": {
-     "n": 2678,
-     "days": 13,
-     "won": 0.4966,
-     "price": 0.5033,
+     "n": 4910,
+     "days": 25,
+     "won": 0.4955,
+     "price": 0.5021,
      "roi": -0.0383,
-     "c_per": -1.93,
-     "t": -2.35,
+     "c_per": -1.92,
+     "t": -3.17,
      "ci95": [
-      -0.0431,
-      -0.0335
+      -0.0412,
+      -0.0354
      ]
     },
     "check": {
-     "n": 0
+     "n": 2326,
+     "days": 21,
+     "won": 0.4974,
+     "price": 0.5037,
+     "roi": -0.0381,
+     "c_per": -1.92,
+     "t": -2.15,
+     "ci95": [
+      -0.0394,
+      -0.0369
+     ]
     },
     "all": {
-     "n": 2678,
-     "days": 13,
-     "won": 0.4966,
-     "price": 0.5033,
-     "roi": -0.0383,
-     "c_per": -1.93,
-     "t": -2.35,
+     "n": 7236,
+     "days": 45,
+     "won": 0.4961,
+     "price": 0.5026,
+     "roi": -0.0382,
+     "c_per": -1.92,
+     "t": -3.83,
      "ci95": [
-      -0.0431,
-      -0.0335
+      -0.0402,
+      -0.0363
      ]
     }
    }
   },
-  "maker_fill_rate": 0.6405,
+  "maker_fill_rate": 0.2926,
   "ladder": {
-   "pair_hours": 334,
+   "pair_hours": 5765,
    "hits": 0,
    "events": 0,
    "both_traded": 0,

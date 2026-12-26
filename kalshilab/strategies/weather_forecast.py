@@ -32,7 +32,7 @@ class WeatherForecast(Strategy):
     id = "weather_forecast"
     name = "Weather forecast against the price"
     level = 0
-    info = {"rank": 5, "version": weather.VERSION}
+    info = {"rank": 6, "version": weather.VERSION}
     highs = staticmethod(nws_highs)
 
     def scan(self, ctx):
