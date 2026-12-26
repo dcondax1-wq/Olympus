@@ -3,7 +3,7 @@
  *
  *   openAdd(api, day, opts)   the sheet the page's one Add button opens. opts: { text (prefilled, never saved by itself), full: { task, event, priority,
  *                             goal, win, waiting } (the page's own full forms, called with what was understood) }
- *   planner.html#x/add        the same as a full page; #x/add?text=... fills the box (an iPhone Shortcut or a share can open it)
+ *   planner.html#x/add        the same as a full page; #x/add/call%20mom%20at%203 fills the box (an iPhone Shortcut or a share can open it)
  *
  * It takes no room on Today or Week (no slots). Saving goes through planui commit(): one step, one Undo. Text only (textContent), also for files. */
 import { makeCore, KINDS } from './add-core.js?v=1';
@@ -301,8 +301,8 @@ export default {
   id: 'add', title: 'Add anything', line: 'Type or say it, paste a list, bring in a calendar file', slots: [], order: 5,
   async mount() {}, update() { if (live && live.el.isConnected && !(document.activeElement && live.el.contains(document.activeElement))) live.x.draw(); }, unmount() { live = null; },
   async page(el, api) {
-    const E = env(api), q = new URLSearchParams(api.query || location.hash.split('?')[1] || ''), S = fresh('', String(q.get('text') || '').slice(0, 300)), root = E.h('div', { class: 'plx-add page' });
+    const E = env(api), words = String(api.path || ''), S = fresh('', words.slice(0, 300)), root = E.h('div', { class: 'plx-add page' });
     el.appendChild(root); const card = E.h('section', { class: 'pa-card' }); root.appendChild(card); live = { el: root, x: addBox(E, card, S, { page: true }) };
-    if (q.has('text')) { try { history.replaceState(null, '', '#x/add'); } catch (e) { /* file:// */ } }
+    if (words) { try { history.replaceState(null, '', '#x/add'); } catch (e) { /* file:// */ } }
   },
 };

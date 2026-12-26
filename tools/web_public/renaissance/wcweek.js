@@ -5,7 +5,7 @@
  * "Review the week": habit progress, wins, waiting-on and the weekly review (the detailed reviews live under More > Reviews).
  * Everything is his own entries on this phone, plus read-only rows that say their source: the bots' high-impact news (nq/news_week.json),
  * the PC report (ren-live.js: the MFFU 7-day rule, account milestones) and the money file (real payouts). No sample data. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import { A, h, clear, now, save, commit, snap, sheet, closeSheet, closeAll, repaintSheet, toast, icon, ico, btn, field, select, openTask, toggleDone, quickAdd,
   wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, slot, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
 import { itemsFor, openItem, openEvent } from './plancal.js?v=11';
@@ -281,7 +281,7 @@ function appointments(T) {
     const MAX = 6;
     p.appendChild(h('ul', { class: 'wc-list' }, rows.slice(0, MAX).map((x) => h('li', {}, apptRow(x, day, T)))));
     if (rows.length > MAX) p.appendChild(h('details', { class: 'wc-subfold' }, h('summary', {}, `${rows.length - MAX} more on this day`, icon('chev-d')), h('ul', { class: 'wc-list' }, rows.slice(MAX).map((x) => h('li', {}, apptRow(x, day, T))))));
-    if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time.' }));
+    if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News times are in your phone\'s time.' }));
   }
   p.appendChild(foot(rows.length ? h('button', { type: 'button', class: 'wc-more', onclick: () => openEvent(null, { day: day < T.day ? T.day : day, start: '09:00' }) }, icon('plus'), 'Add event') : null,
     wcMore(day === T.day ? 'Open today' : 'Open ' + md(day), () => A.go('daily', { day }))));

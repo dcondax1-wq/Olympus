@@ -103,7 +103,7 @@ export const PLANNER_PREFIX = 'ren.planner.';
 const SKIP_KEY = (k) => /\.bad$/.test(k) || k === 'ren.planner.backup';
 /** the JSON keys: each must parse, the tasks key must be a list, the plan / exec keys objects; the rest (theme, ...) are short strings */
 export function keyOk(k, v) {
-  if (typeof k !== 'string' || !k.startsWith(PLANNER_PREFIX) || k.length > 60 || SKIP_KEY(k) || typeof v !== 'string' || v.length > 4e6) return false;
+  if (typeof k !== 'string' || !(k.startsWith(PLANNER_PREFIX) || k.startsWith('olympus.plx.')) || k.length > 60 || SKIP_KEY(k) || typeof v !== 'string' || v.length > 4e6) return false;
   if (k === 'ren.planner.tasks' || k === 'ren.planner.v2' || k === EXEC_KEY) {
     try { const x = JSON.parse(v); return k === 'ren.planner.tasks' ? Array.isArray(x) : isObj(x); } catch (e) { return false; }
   }

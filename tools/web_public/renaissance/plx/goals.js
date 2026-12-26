@@ -64,10 +64,10 @@ function tickStone(api, gid, mid) { const g = api.ui.A.st.goals.find((x) => x.id
 /* ------------------------------------------------------------------ the picture */
 function scene(api, g, R, tall) {
   const { ui, C } = api, T = api.now().day, box = ui.h('div', { class: 'gr-scene' + (tall ? ' tall' : ''), role: 'img', 'aria-label': `The road of ${g.title}. ${R.pct == null ? 'Nothing counted yet' : R.pct + '% done'}${R.time == null ? '' : `, ${Math.round(R.time)}% of the time used`}${R.end ? ', finish ' + C.dayShort(R.end) : ''}` });
-  const words = []; if (R.end) words.push({ at: 100, text: K.dayMd(R.end, T, C), cls: 'fin', wide: 74 });
+  const words = []; if (R.end) words.push({ at: 100, text: K.dayMd(R.end, T, C), cls: 'fin', wide: 74, gap: 20 });
   if (R.pct != null && R.pct < 100) words.push({ at: R.pct, text: `${R.pct}% done`, cls: 'you', wide: 80, tall: 26 });
-  if (R.time != null && R.left > 0) words.push({ at: R.time, text: 'Today', cls: 'now', wide: 46, tall: 24 });
-  for (const s of R.gates) if (s.at < 86) words.push({ at: s.at, text: MON3(C, s.day), cls: 'mon', wide: 30 });
+  if (R.time != null && R.left > 0) words.push({ at: R.time, text: 'Today', cls: 'now', wide: 46, tall: 24, gap: 18 });
+  for (const s of R.gates) if (s.at < 86) words.push({ at: s.at, text: MON3(C, s.day), cls: 'mon', wide: 30, gap: 17 });
   requestAnimationFrame(() => { if (box.isConnected) show(box, { id: g.id, pct: R.pct, time: R.time, behind: (K.pace(R) || {}).word === 'Behind', gates: R.gates.map((x) => x.at), stops: R.stops.filter((s) => s.at != null), words }, api); });
   return box;
 }
@@ -91,7 +91,17 @@ function overview(el, api) {
   const rest = h('div', { class: 'gr-rest' }), more = V.list.slice(1); more.slice(0, 8).forEach((g) => rest.append(card(api, g, V.X, shown)));
   if (more.length > 8) rest.append(h('details', { class: 'gr-fold' }, h('summary', {}, h('b', { text: `${more.length - 8} more goals` }), ui.ico('chev-d', 'sm')), h('div', { class: 'gr-rest' }, more.slice(8).map((g) => card(api, g, V.X, shown)))));
   rest.append(h('div', { class: 'wc-btns' }, ui.wcBtn('New goal', () => newGoal(api), 'soft', 'plus'))); grid.append(rest); el.append(grid);
+  const cal = K.calendar(V.list, V.X, C); if (cal) el.append(calPanel(api, cal, V.X.day));
 }
+/** every date on one calendar: where the busy months are */
+function calPanel(api, cal, T) {
+  const { ui, C } = api, h = ui.h, p = ui.wcPanel({ icon: 'calendar', title: 'All dates on one calendar' }), every = Math.ceil(cal.months.length / 7);
+  const grid = () => cal.months.slice(1).map((m) => h('i', { class: 'm', style: `left:${m.at}%` }));
+  p.append(h('div', { class: 'gr-cal' }, h('div', { class: 'ax', 'aria-hidden': 'true' }, cal.months.map((m, i) => (i % every ? null : h('span', { style: `left:${m.at}%`, text: MON3(C, m.day) })))),
+    cal.rows.map((r) => h('button', { type: 'button', onclick: () => api.go('x/goals/' + r.g.id), 'aria-label': `${r.g.title}, by ${C.dayShort(r.g.deadline)}` }, h('span', { class: 'n' }, h('b', { text: r.g.title }), h('small', { text: K.dayMd(r.g.deadline, T, C) })), h('span', { class: 'tr' }, grid(), h('i', { class: 'bar' + (r.open ? ' open' : ''), style: `left:${cal.today}%;width:${Math.max(1, r.to - cal.today)}%` }), r.stops.map((s) => h('i', { class: 'stop' + (s.done ? ' on' : ''), style: `left:${s.at}%` })), h('i', { class: 'now', style: `left:${cal.today}%` }))))));
+  return p;
+}
+function finish(api, g) { const { ui, C } = api, x = ui.A.st.goals.find((q) => q.id === g.id); if (!x) return; x.done = true; const w = C.normWin({ text: x.title, kind: 'milestone', day: api.now().day }); if (w) ui.A.st.wins.push(w); ui.commit('Goal reached. It is in your wins'); }
 function newGoal(api) { const A = api.ui.A; if (typeof A.openGoal === 'function') A.openGoal(null, { level: 'quarter' }); else api.go('goals'); }
 
 /* ------------------------------------------------------------------ one goal: its page */
@@ -101,7 +111,7 @@ function detail(el, api, g) {
   const top = h('section', { class: 'wc-panel gr-top', 'aria-label': g.title },
     h('div', { class: 'gr-ttl' }, h('div', {}, up ? h('small', { text: `For: ${up.title}` }) : null, h('h2', { text: g.title }), g.why ? h('p', { class: 'wc-meta', text: C.clip(g.why, 160) }) : null), chip(ui, g.done ? { word: 'Done', tone: 'green' } : p)),
     scene(api, g, R, true));
-  const step = g.done ? null : h('div', { class: 'gr-stick' }, stepRow(api, g, X, true));
+  const there = !g.done && R.pct != null && R.pct >= 100, step = g.done ? null : there ? h('div', { class: 'gr-stick' }, h('div', { class: 'gr-next wc-row big' }, h('span', { class: 'gr-dot', 'aria-hidden': 'true' }, ui.ico('trophy')), h('div', { class: 'tx' }, h('small', { text: 'You are there' }), h('b', { text: 'Everything counted is done' })), ui.wcBtn('Finish it', () => finish(api, g), 'sm'))) : h('div', { class: 'gr-stick' }, stepRow(api, g, X, true));
 
   /* how it stands */
   const num = ui.wcPanel({ icon: 'trend', title: 'Pace and forecast' });
@@ -111,16 +121,18 @@ function detail(el, api, g) {
   if (m.pct == null) rows.push(['info', m.text + '.', 'Tasks, milestones or a real number make the road move.']);
   else if (m.from) rows.push(['link', `Counts ${m.from}.`, m.per === 'month' ? m.text : '']);
   if (p && m.pct != null) rows.push(['clock', p.text, n ? n.text + '.' : '']);
+  if (m.bots) rows.push(['info', 'Trading money is shown here, never pushed: no pace and no forecast.', '']);
   if (fc) rows.push(['flag', fc.ok ? `Lands ${fc.from === fc.to ? 'about' : 'between'} ${fc.text.replace(' to ', ' and ')}${fc.verdict ? ', ' + fc.verdict : ''}.` : fc.why, fc.ok ? fc.why : '', fc.tone]);
   num.append(h('ul', { class: 'gr-facts' }, rows.map(([ic, a, b, tone]) => h('li', { class: tone || '' }, ui.ico(ic, 'sm'), h('span', {}, h('b', { text: a }), b ? h('small', { text: b }) : null)))));
+  const wi = g.done ? null : K.whatIf(R, X, C); if (wi) num.append(ifRow(api, g, m, wi, X));
   const L = (linksOf(api).get().links || {})[g.id], linked = L && g.metric === 'number';
   if (linked && m.cur != null && m.cur !== g.cur) num.append(h('div', { class: 'gr-sync' }, h('span', { text: `The rest of the planner still shows ${K.usd(g.cur || 0)}.` }), ui.wcBtn('Bring it up to date', () => { g.cur = m.cur; ui.commit('Goal brought up to date'); }, 'soft sm')));
   num.append(h('div', { class: 'plx-btns' }, ui.wcBtn(m.cur == null || m.pct == null ? 'Follow a real number' : 'Change what counts', () => askLink(api, g), m.pct == null ? '' : 'ghost sm'), m.need === 'money' ? h('a', { class: 'wc-btn soft sm', href: 'money.html' }, 'Open Money') : null));
 
   /* the months, the weeks, today */
   const plan = ui.wcPanel({ icon: 'bullseye', title: 'From today to the finish' }), LD = K.ladder(g, X, C, R), ol = h('ol', { class: 'gr-ladder' });
-  const rung = (r) => { const li = h('li', { class: 'gr-rung' + (r.key === 'today' ? ' now' : '') + (r.end ? ' end' : '') + (r.items.length ? '' : ' bare') }, h('div', { class: 'gr-rh' }, h('b', { text: r.title }), r.sub ? h('span', { text: r.sub }) : null, r.mark != null && r.mark > (m.cur || 0) ? h('span', { class: 'mk', text: `stand at ${K.amount(m, r.mark)}` }) : null)); if (r.end) li.append(h('p', { class: 'gr-fin', text: r.text })); if (r.items.length) li.append(h('ul', { class: 'wc-list' }, r.items.slice(0, 6).map((x) => item(api, x)), r.items.length > 6 ? h('li', { class: 'wc-meta gr-plus', text: `and ${r.items.length - 6} more` }) : null)); else if (r.key === 'today' && !g.done) li.append(h('p', { class: 'wc-meta', text: 'Nothing for this goal today.' })); return li; };
-  const months = LD.filter((r) => /^\d/.test(r.key)), rest = quiet(months, C, m), near = rest.slice(0, 5), far = rest.slice(5);
+  const rung = (r) => { const li = h('li', { class: 'gr-rung' + (r.key === 'today' ? ' now' : '') + (r.end ? ' end' : '') + (r.items.length ? '' : ' bare') }, h('div', { class: 'gr-rh' }, h('b', { text: r.title }), r.sub ? h('span', { text: r.sub }) : null, r.mark != null && r.mark > (m.cur || 0) ? h('span', { class: 'mk', text: `stand at ${K.amount(m, r.mark)}` }) : null)); if (r.end) li.append(h('p', { class: 'gr-fin', text: r.text })); if (r.items.length) li.append(h('ul', { class: 'wc-list' }, r.items.slice(0, 6).map((x) => item(api, x)), r.items.length > 6 ? h('li', { class: 'gr-plus' }, h('details', { class: 'gr-fold' }, h('summary', {}, h('b', { text: `${r.items.length - 6} more` }), ui.ico('chev-d', 'sm')), h('ul', { class: 'wc-list' }, r.items.slice(6, 60).map((x) => item(api, x))))) : null)); else if (r.key === 'today' && !g.done) li.append(h('p', { class: 'wc-meta', text: 'Nothing for this goal today.' })); return li; };
+  const months = LD.filter((r) => /^\d/.test(r.key) && (r.items.length || !R.end || r.key !== R.end.slice(0, 7))), rest = quiet(months, C, m), near = rest.slice(0, 5), far = rest.slice(5);
   LD.filter((r) => r.key === 'today' || r.key === 'week').forEach((r) => { if (r.key === 'today' || r.items.length || r.mark > (m.cur || 0)) ol.append(rung(r)); });
   near.forEach((r) => ol.append(rung(r)));
   if (far.length) { const d = h('details', { class: 'gr-fold', open: open.has(g.id) || null }, h('summary', {}, h('b', { text: `${far.length} later ${far.length === 1 ? 'part' : 'parts'}` }), ui.ico('chev-d', 'sm')), h('ol', { class: 'gr-ladder in' }, far.map(rung))); d.addEventListener('toggle', () => (d.open ? open.add(g.id) : open.delete(g.id))); ol.append(h('li', { class: 'gr-rung bare' }, d)); }
@@ -138,6 +150,14 @@ function item(api, x) {
   const { ui, C } = api, h = ui.h, T = api.now().day, A = ui.A, sub = [x.kind === 'goal' ? (C.LEVELS.find((l) => l[0] === x.level) || [, ''])[1] + ' goal' : x.kind === 'pm' ? x.of : x.kind === 'milestone' ? 'Milestone' : x.wait ? 'Waiting' : '', x.day && x.day !== T ? (x.late ? 'was due ' : '') + K.dayMd(x.day, T, C) : x.late ? 'late' : ''].filter(Boolean).join(' · ');
   const go = x.kind === 'task' ? () => ui.openTask(x.id) : x.kind === 'goal' ? () => api.go('x/goals/' + x.id) : x.kind === 'pm' && typeof A.openProject === 'function' ? () => A.openProject(x.id) : null, words = [h('span', { class: 't', text: x.text }), sub ? h('span', { class: 'wc-meta' + (x.late ? ' late' : ''), text: sub }) : null];
   return h('li', { class: 'wc-row' + (x.done ? ' done' : '') }, x.kind === 'task' ? ui.wcCheck(x.done, (x.done ? 'Not done: ' : 'Done: ') + x.text, () => ui.toggleDone(x.id)) : x.kind === 'milestone' ? ui.wcCheck(x.done, (x.done ? 'Not done: ' : 'Done: ') + x.text, () => tickStone(api, x.goal, x.id)) : h('span', { class: 'gr-dot', 'aria-hidden': 'true' }, ui.ico(x.kind === 'goal' ? 'target' : 'folder')), go ? h('button', { type: 'button', class: 'main', onclick: go }, words) : h('div', { class: 'main' }, words));
+}
+const tried = new Map();   // where he left the slider, for this visit
+function ifRow(api, g, m, wi, X) {
+  const { ui, C } = api, h = ui.h, out = h('b'), day = h('span'), old = tried.get(g.id), v0 = old && old >= wi.min && old <= wi.max ? old : wi.start;
+  const r = h('input', { type: 'range', min: wi.min, max: wi.max, step: wi.step, value: v0, 'aria-label': 'What if: how much a week' });
+  const say = () => { const v = Number(r.value), L = wi.land(v), k = v % 1 === 0 ? 1 : (v * 2) % 1 === 0 ? 2 : (v * 4) % 1 === 0 ? 4 : 8; out.textContent = m.usd ? `${K.usd(v)} a week` : m.unit === '%' ? `${v}% a week` : `${K.amount(m, v * k)} ${k === 1 ? 'a week' : `every ${k} weeks`}`; day.textContent = K.dayMd(L.day, X.day, C); day.className = L.ok ? 'ok' : 'late'; r.setAttribute('aria-valuetext', `${out.textContent}: there by ${C.dayShort(L.day)}`); };
+  r.addEventListener('input', () => { tried.set(g.id, Number(r.value)); say(); }); say();
+  return h('div', { class: 'gr-if' }, h('small', { text: 'What if' }), h('div', {}, out, h('span', { class: 'to', text: 'there by' }), day), r);
 }
 /** income by month with the line it must reach */
 function bars(api, m) {
@@ -226,6 +246,6 @@ export default {
   },
   unmount() {},
   /** the folded tile: the next step of the main goal */
-  glance(api) { const V = look(api), g = V.list[0]; if (!g) return 'No goal yet'; const s = K.nextStep(g, V.X, api.C), t = s.kind === 'none' ? 'Write the next step' : 'Next: ' + s.text; return t.length > 24 ? t.slice(0, 23).trimEnd() + '…' : t; },
+  glance(api) { const V = look(api); if (!V.list.length) return 'No goal yet'; const S = V.list.map((g) => K.nextStep(g, V.X, api.C)), s = S.find((q) => q.kind !== 'none') || S[0], t = s.kind === 'none' ? 'Write the next step' : 'Next: ' + s.text; return t; },
   page(el, api) { drawPage(el, api); let was = sig(api); const again = () => { const s = sig(api); if (s === was || document.hidden) return; const a = document.activeElement; if (a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; was = s; drawPage(el, api); }; api.every(400, again); api.bus.on('show', again); },
 };

@@ -5,7 +5,7 @@
  *   add, drag to move, swipe to finish; one line "Free until" while the day is empty; the bots' windows folded under it) · Tasks (today's checklist; one tap puts a loose task on the day; the backlog folds into "Later"), the
  *   last section (owner 2026-12-14: nothing after it).
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
   wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, slot, textSheet, lsGet, lsSet, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
 import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=11';
@@ -195,7 +195,7 @@ function schedule(day, T, it) {
   if (it.allDay.length) p.appendChild(h('div', { class: 'wc-alld', style: 'margin-top:8px' }, it.allDay.slice(0, 6).map((x) => { const b = h('button', { type: 'button', onclick: () => openItem(x), title: x.title }, x.title); b.style.setProperty('--cat', x.kind === 'event' ? catColor(x) : 'var(--c-deadlines)'); return b; })));
   const missed = isT ? C.missedBlocks(A.tasks, T.day, T.min).length : 0;
   const foot = () => h('div', { class: 'wc-btns', style: 'margin-top:12px' }, day >= T.day ? wcBtn('Plan my day', () => (A.part && A.part('auto/' + day)) || openPlan(day), 'soft', 'layers') : null,
-    missed ? wcBtn(`Re-plan missed (${missed})`, openReplan, 'soft', 'refresh') : null,
+    missed ? wcBtn(`Re-plan missed (${missed})`, () => (A.part && A.part('auto/' + T.day)) || openReplan(), 'soft', 'refresh') : null,
     wcBtn('Block view', () => A.go('daily/focus'), 'ghost', 'calendar', { 'aria-label': 'Block view of ' + md(day) }));
   /* an empty day is one line, not thirteen blank hours: a tap opens the ribbon to add into */
   if (!rows.length && railFor !== day) {
@@ -206,7 +206,7 @@ function schedule(day, T, it) {
   }
   const rb = ribbon(day, T, rows); p.appendChild(rb);
   if (rb.querySelector('.rb-it.tk:not(.done)') && tipDue(T.day)) p.querySelector('.wc-ph .add').before(h('span', { class: 'side rb-tip', text: 'Swipe right: done, left: tomorrow' }));
-  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots trade through them with their normal stop.' }));
+  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News times are in your phone\'s time. The bots trade through them with their normal stop.' }));
   p.appendChild(foot());
   p.appendChild(botsBlock(day, T));
   return p;

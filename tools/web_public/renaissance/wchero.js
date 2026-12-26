@@ -1,6 +1,6 @@
 /* THE WORDS OVER THE HORIZON, the first line of Today: what is on now (until when) or what comes next (how soon). The picture under them is
  * wcdawn.js (h-planner 2026-12-25). It never shows an account or money. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import { h, icon, whereOf, localEpoch } from './planui.js?v=9';
 
 const endOf = (x) => { const a = C.toMin(x.start), e = x.end ? C.toMin(x.end) : a + 30; return e > a ? e : a + 30; };

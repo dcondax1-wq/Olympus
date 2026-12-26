@@ -301,6 +301,7 @@ export default {
   update(a) { if (a && a.ui) take(a); if (!A) return; if (a && a.el && a.slot !== 'page' && !slots.has(a.el)) { a.el.dataset.plxMod = 'focus'; slots.add(a.el); a.el.__fx = null; on(); }   // the host keeps the place while another page shows
     const hit = settle(), f = document.activeElement; if (hit || !page || dlg || !f || !page.contains(f) || !f.closest('input,select')) repaint(); else for (const e of slots) line(e); },   // never redraws under his typing
   unmount(a) { if (a && a.el) slots.delete(a.el); for (const e of slots) if (!e.isConnected) slots.delete(e); if (page && !page.isConnected) { page = null; shut(); } },
+  updatePage(a) { this.update(a); },   // an Undo or another tab: the open page follows
   closePage() { page = null; shut(); },
   glance() { if (!A) return ''; const tm = tmr(); return tm ? `${K.clock(K.leftMs(tm, T().ms))} left on ${name(tm)}` : ''; },
   fold: false,

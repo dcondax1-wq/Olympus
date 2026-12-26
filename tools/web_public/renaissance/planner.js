@@ -8,7 +8,7 @@
  * placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page); the Add button above it.
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data'), nq/news_week.json (the economic
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import * as F from './fincore.js?v=1';
 import * as UI from './planui.js?v=9';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
@@ -61,6 +61,8 @@ const partOn = (id) => { try { return window.OlyPlx.parts().some((x) => x.id ===
 /** part('auto/2026-12-28') opens that part's page; false when it is off, broken or not here (the caller then opens its own) */
 function part(path) { if (!partOn(String(path).split('/')[0])) return false; window.OlyPlx.go('x/' + path); return true; }
 A.part = part;
+/* a part's address may say more (#x/auto/week, #x/add?text=pay rent): it stays, so a reload and a shared link open the same thing */
+const longer = (want) => want.startsWith('#x/') && (location.hash.startsWith(want + '/') || location.hash.startsWith(want + '?'));
 let entering = false;
 /** go('weekly' | 'daily' | 'daily/focus' | 'tasks' | 'goals' | 'more' | 'more/<dept>' | an old name, params) */
 export function go(k, params) {
@@ -73,10 +75,9 @@ export function go(k, params) {
   if (r.route === 'x' && A.route !== 'x') X.from = hashOf(A.route, A.sub);   // the way back from a part's page
   A.route = r.route; A.sub = r.sub;
   const want = hashOf(r.route, r.sub);
-  if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
+  if (location.hash !== want && !longer(want)) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
   const fab = $('wcAdd'); if (fab) fab.classList.remove('away');
-  const ub = $('wcUndo'); if (ub) ub.classList.remove('away');
 }
 A.go = go;
 
@@ -133,7 +134,10 @@ function hostCall(fn, ...a) { try { const f = X.host && X.host[fn]; return typeo
 function loadHost() {
   import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
     import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   // ahead of time: the tap itself opens it, so the iPhone keyboard comes up
-    hostCall('start', { C, ui: UI, A, go, toast, sheet, render }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
+    hostCall('start', { C, ui: UI, A, go, toast, sheet, render, cold: X.cold }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
+    /* opened straight on #more/focus, /habits or /reviews: the part's page takes over as soon as the list of parts is here */
+    const at = A.route === 'more' ? A.sub : ''; let n = 0;
+    const take = () => { if (!TAKES[at] || A.route !== 'more' || A.sub !== at || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return; if (!part(TAKES[at]) && ++n < 30) setTimeout(take, 100); }; take();
   });
 }
 function xPage(root) {
@@ -152,14 +156,14 @@ function head() {
   H.dataset.route = A.route;
   const day = C.validDay(A.day || '') ? A.day : now().day;
   const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : { title: dayHead(day).title, sub: C.dayShort(day) })
-    : A.route === 'weekly' ? weekHead(day) : A.route === 'x' ? { title: (X.info && X.info.title) || A.sub[0].toUpperCase() + A.sub.slice(1).replace(/[-_]/g, ' '), sub: (X.info && X.info.line) || '' } : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
-  $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub || '';
+    : A.route === 'weekly' ? weekHead(day) : A.route === 'x' ? { title: (X.info && X.info.title) || A.sub[0].toUpperCase() + A.sub.slice(1).replace(/[-_]/g, ' '), sub: '' } : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
+  $('wcTitle').textContent = d.title; clear($('wcSub')); { const m = td && /^(\S+ )(\S+ )(\d+)$/.exec(d.sub || ''); if (m) $('wcSub').append(m[1], h('span', { class: 'mo', text: m[2] }), m[3]); else $('wcSub').textContent = d.sub || ''; }   // the month steps aside while Undo stands in the row
   const bk = $('wcBack'), toDay = A.route === 'daily' && A.sub === 'focus';
   const from = A.route === 'x' ? parse(X.from) : null, up = toDay ? ['#daily', 'Today'] : from && from.route !== 'x' ? [X.from, from.sub && from.route === 'more' ? deptTitle(from.sub).title : from.route === 'weekly' ? 'Week' : MAIN[from.route].title] : ['#more', 'More'];
   bk.hidden = !((A.route === 'more' && A.sub) || toDay || A.route === 'x');
   bk.setAttribute('href', up[0]); if (bk.lastChild) bk.lastChild.textContent = up[1];
   try { document.title = `${d.title} · Olympus`; } catch (e) { /* ok */ }
-  document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === (A.route === 'x' ? 'more' : A.route)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   navInd();
 }
 /** the nav's sliding indicator (day-1218-planner): one soft pill under the current destination that glides there (transform only, wc.css);
@@ -181,12 +185,12 @@ let jarT = 0;
 const jarSoon = (ms) => { clearTimeout(jarT); jarT = setTimeout(jar, ms || 380); };
 function jar() {
   const host = $('jarvis-any'), b = host && host.shadowRoot && host.shadowRoot.querySelector('.b'), H = document.documentElement; if (!b || host.hasAttribute('data-open') || A.drag) return;
-  const cs = getComputedStyle(b), base = innerHeight - parseFloat(cs.bottom) - 56, x0 = H.clientWidth - parseFloat(cs.right) - 60, x1 = x0 + 64, R = [];
+  const cs = getComputedStyle(b), base = innerHeight - parseFloat(cs.bottom) - 56, x0 = H.clientWidth - parseFloat(cs.right) - 60, x1 = x0 + 64, R = [], seen = (e) => (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);   // not what lies in a closed fold
   const take = (r) => { if (r.width && r.height && r.right > x0 && r.left < x1 && r.bottom > 0 && r.top < innerHeight) R.push([r.top, r.bottom]); };
-  document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => take(e.getBoundingClientRect()));
-  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !n.parentElement.offsetParent) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
-  let y = 0; while (y < innerHeight * 0.55 && R.some(([a, z]) => a < base - y + 60 && z > base - y - 4)) y += 8;
-  const ok = y < innerHeight * 0.55; H.classList.add('wc-jok'); H.classList.toggle('wc-jhide', !ok); if (ok) H.style.setProperty('--wc-jy', -y + 'px');
+  document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => { if (seen(e)) take(e.getBoundingClientRect()); });
+  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !seen(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
+  let y = 0; while (y < 150 && R.some(([a, z]) => a < base - y + 66 && z > base - y - 10)) y += 8;
+  const ok = y < 150; H.classList.add('wc-jok'); H.classList.toggle('wc-jhide', !ok); if (ok) H.style.setProperty('--wc-jy', -y + 'px');
 }
 function render() {
   if (A.drag) { A.drag.late = true; return; }   // never redraw under his thumb: the drop draws
@@ -336,21 +340,21 @@ function boot() {
   try { A.fin = (F.load().goals || []); } catch (e) { A.fin = []; }
   A.openGoal = A.openGoal || ((id) => openGoal(id)); A.openProject = A.openProject || ((id) => openProject(id));
   A.day = now().day;
+  X.cold = location.hash;   // the whole address (#x/auto/week), before the next line shortens it
   const r = parse(location.hash); A.route = r.route; A.sub = r.sub;
-  window.PLANNER_COLD = location.hash;   // the whole address, before it is shortened: plx/host.js opens #x/review/week on the week with it
-  if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
+  if (location.hash !== hashOf(r.route, r.sub) && !longer(hashOf(r.route, r.sub))) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
-  const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
+  const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; document.documentElement.classList.toggle('un-on', !!x); if (A.route !== 'daily') navInd(true); und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
   A.onUndo(undoTop()); und.addEventListener('click', () => { undoLast(); });
   gestures($('view'));
-  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back when he scrolls back up a
-     little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
+  /* 'away' = he is reading down the page: Add stands small in the bar on top (wc.css, wave 12-26). It ends when he scrolls back up a little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
      direction and the state flips only after 48 px down / 24 px up, so slow scrolling works too. */
   const fab = $('wcAdd'); let anchor = window.scrollY || 0;
-  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); $('wcUndo').classList.toggle('away', on); } anchor = window.scrollY || 0; };
+  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
-  const top = () => document.documentElement.classList.toggle('dw-top', (window.scrollY || 0) < 40); top();   // Today: where Add sits (wcdawn.css)
+  const top = () => { const H = document.documentElement, was = H.classList.contains('dw-top'), on = (window.scrollY || 0) < 40; H.classList.toggle('dw-top', on); if (was !== on && H.dataset.pl === 'page') navInd(true); }; top();   // Today: where Add sits (wcdawn.css)
+  new MutationObserver(() => jarSoon(260)).observe($('main'), { childList: true, subtree: true });   // a part changed what it shows
   [2500, 5000, 9000].forEach((ms) => setTimeout(() => jarSoon(), ms));   // it comes when the page is idle
   addEventListener('scroll', () => {
     jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');

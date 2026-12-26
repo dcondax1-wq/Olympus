@@ -59,27 +59,27 @@
    "p": "Add, Templates"
   },
   {
-   "t": "A link can open the box filled in (planner.html#x/add?text=...), so an iPhone Shortcut can hand over a sentence; it never saves by itself",
+   "t": "A link can open the box filled in (planner.html#x/add/call%20mom%20at%203), so an iPhone Shortcut can hand over a sentence; it never saves by itself",
    "k": "new",
-   "p": "#x/add"
+   "p": "#x/add/<words>"
   },
   {
    "t": "\"call Joe fri 3pm\", the page's own example, was saved for today or tomorrow with \"fri\" left in the title; it is Friday now",
    "k": "fix",
-   "p": "plx/add-core.js"
+   "p": "plancore.js, all add fields and JARVIS"
   },
   {
    "t": "\"gym in 20 min\" was read as a 20 minute task without a day; it is now 20 minutes from now, also over midnight and on the two clock-change nights",
    "k": "fix",
-   "p": "plx/add-core.js"
+   "p": "plancore.js, all add fields and JARVIS"
   },
   {
    "t": "\"check in tomorrow\" lost its \"in\" and was saved as \"check\"; the verb stays whole",
    "k": "fix",
-   "p": "plx/add-core.js"
+   "p": "plancore.js, all add fields and JARVIS"
   },
   {
-   "t": "498 checks pass: 179 sentences with everything each must give, 61 older phrases on 4 clocks give the same task as before, 4,000 random word mixes, lists, calendar files out and back in",
+   "t": "577 checks pass: 179 sentences with everything each must give, 27 sentences read by the small add fields too, 61 older phrases on 4 clocks, every month for 28 years for the 28th to the 31st, calendar files out and back in",
    "k": "test",
    "p": "tests/test_w26_p-add.mjs"
   },
@@ -91,7 +91,7 @@
   {
    "t": "\"tonight at 9\" was saved for 9 in the morning; tonight, evening and morning now settle an hour written without am or pm, and a bare 3:15 asks whether it means the afternoon",
    "k": "fix",
-   "p": "plx/add-core.js"
+   "p": "plancore.js, all add fields and JARVIS"
   },
   {
    "t": "\"study mon, wed and fri 6pm\", \"first friday of every month\" and \"vacation jan 10 to jan 15\" are understood; before, the days stayed in the title or the wrong one was taken",
@@ -104,14 +104,24 @@
    "p": "planner.html"
   },
   {
-   "t": "With p-look and p-host merged, a part's own page (#x/add) is drawn twice: planner.js asks the host for start() and page(id, el), host.js draws #x/ pages by itself; the captain keeps one of the two",
-   "k": "found",
+   "t": "A part's own page (#x/add) was drawn twice when two lanes met; the captain merged it to one, and the filled-in link follows the new address",
+   "k": "fix",
    "p": "planner.js xPage, plx/host.js openPage"
   },
   {
-   "t": "The calendar's \"every month\" on the 31st, and \"every year\" on Feb 29, skip the months and years without that day; a file brought in avoids it by adding single days, the planner's own event form still has it",
-   "k": "found",
+   "t": "\"Every month\" on the 29th, 30th or 31st and \"every year\" on Feb 29 skipped the short months and years; they now fall on the last day, on every planner page, in reminders and in calendar files out and in. Saved plans open unchanged",
+   "k": "fix",
    "p": "plancore.js occursOn"
+  },
+  {
+   "t": "\"Every month on the 31st\" said in February starts on Feb 28, not at the end of March; \"every year on feb 29\" said in a year without one is understood",
+   "k": "fix",
+   "p": "plancore.js, plx/add-core.js"
+  },
+  {
+   "t": "One reader: the Add box, the small add fields and JARVIS share the same four rules in plancore.js, the copies in the Add box are gone",
+   "k": "fix",
+   "p": "plancore.js fromNow, shortDays, halfDay, keepVerb"
   }
  ],
  "wire": [
@@ -119,14 +129,15 @@
   "renaissance/planner.js imports: import * as UI from './planui.js?v=9'; is already there on night-1226-p-look, nothing to add (without that branch: add it, same ?v= as the line beside it)",
   "renaissance/planner.js, above openCreate: let ADD = null; import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   (loaded ahead, so the tap itself opens it and the iPhone keyboard comes up)",
   "renaissance/planner.js, first line of openCreate(): if (ADD) { const d = A.day || now().day, ws = C.weekStart(d); try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn(e); } }   (the old list of six stays under it as the fallback; no second Add button)",
-  "optional, planui.js quickAdd (Later and the other small add fields, still the old reader): const parse = () => { const T = now(), o = { status: o_status }; return (A.readLine || C.parseQuick)(inp.value, T.day, T.min, o); } with o_status = the status it passes today, and in planner.js where ADD arrives: A.readLine = m.readLine(C);  Then \"fri 3pm\", \"in 20 min\" and \"tonight at 9\" are right there too",
   "sw.js: add ./renaissance/plx/add.js?v=1, ./renaissance/plx/add-core.js?v=1 and ./renaissance/plx/add.css?v=1 beside the other plx files, so Add works without a signal",
-  "tests/run_area.py (planner area): node tests/test_w26_p-add.mjs (fast) and, with the browser suites, node tests/test_w26_p-add_page.mjs"
+  "tests/run_area.py (planner area): node tests/test_w26_p-add.mjs (fast) and, with the browser suites, node tests/test_w26_p-add_page.mjs",
+  "jarvis/sw.js line 54: ../renaissance/plancore.js?v=6 -> ?v=7, and CACHE one up (python tools/bump_versions.py --apply does both; it also edits tests/test_tag_merge.py by mistake: git checkout that file)"
  ],
  "left": [
-  "The box is the sheet behind Add only after the captain wires the lines above; until then it is on #x/add",
   "Speaking uses the browser's own speech service (sound goes to Apple or Google as on the old Add box); where the home-screen app has none, the keyboard's mic does the same",
   "Not tried on a real iPhone: the share sheet for the calendar file and the keyboard over the sheet",
-  "A repeating task has no end date in the planner, so \"until March\" makes a calendar event"
+  "A repeating task has no end date in the planner, so \"until March\" makes a calendar event",
+  "jarvis/data.js occursOn (the PC's older planner list) has its own copy of the month rule and still skips short months: 'monthly' and 'yearly' there need the last-day rule too",
+  "tests.test_ascend_planner stops on night-1226-p-all with and without this work: its Today check (Suggested / Why / Overdue) and the tap on #wcAdd, which is now hidden there"
  ]
 }

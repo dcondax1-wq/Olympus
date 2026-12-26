@@ -9,7 +9,9 @@ export const NIGHT_END = 240;                          // before 4 AM the evenin
 export const HOURS_MIN = 20, HOURS_DAYS = 7;           // the smallest history that says anything about his best hours
 const pl = (n, w, many) => `${n} ${n === 1 ? w : many || w + 's'}`;
 export const plural = pl;
-const list = (a, n) => { const x = a.slice(0, n), r = a.length - x.length; return r > 0 ? `${x.join(', ')} and ${r} more` : x.length > 1 ? `${x.slice(0, -1).join(', ')} and ${x[x.length - 1]}` : x[0] || ''; };
+/** a long name inside a sentence: cut at a word */
+export const short = (s, n) => { const m = n || 44; if (s.length <= m) return s; const c = s.slice(0, m - 1), i = c.lastIndexOf(' '); return (i > m / 2 ? c.slice(0, i) : c).replace(/[\s,.:;-]+$/, '') + '…'; };
+const list = (a, n) => { const x = a.slice(0, n).map((v) => short(v)), r = a.length - x.length; return r > 0 ? `${x.join(', ')} and ${r} more` : x.length > 1 ? `${x.slice(0, -1).join(', ')} and ${x[x.length - 1]}` : x[0] || ''; };
 export const listWords = list;
 
 /** the day the evening closes, and the one after it (at 1 AM he is still closing yesterday) */
@@ -28,7 +30,7 @@ export function plannedDays(t) {
 export const timesMoved = (t) => (t.history || []).filter((x) => x.a === 'moved' && DAY.test(x.d)).length;
 
 /** a week: seven days of planned tasks, each once, on the first day it was planned for.
- *  kept = done by that day · late = done later in the week · moved = left the week · open = its days are over and it is still open · ahead = still to come */
+ *  kept = done by that day (in time) · late = done later in the week · moved = left the week · open = its days are over and it is still open · ahead = still to come */
 export function week(C, tasks, st, ws, today) {
   const we = C.addDays(ws, 6), days = Array.from({ length: 7 }, (_, i) => ({ day: C.addDays(ws, i), items: [], extra: [], future: C.addDays(ws, i) > today })), at = (d) => days[C.daysBetween(ws, d)], tops = new Map();
   for (const x of days) for (const p of C.dayPlan(st, x.day).top3) if (p.text && p.task) tops.set(p.task, (tops.get(p.task) || []).concat(x.day));
@@ -107,6 +109,18 @@ export function guess(tasks, st) {
   return { n, enough: n >= 6, ratio: e ? r / e : null };
 }
 
+/** on which weekday the plan holds and on which it does not, last 8 weeks. Named only when the gap is far beyond luck (z of 3 or more: 21 pairs are compared) */
+export function weekdays(C, tasks, st, ws, today) {
+  const R = [1, 2, 3, 4, 5, 6, 0].map((d) => ({ d, due: 0, done: 0 })); for (let i = 0; i < 8; i++) week(C, tasks, st, C.addDays(ws, -7 * i), today).days.forEach((x, k) => { for (const t of x.items) if (t.s !== 'ahead') { R[k].due++; if (t.s === 'kept') R[k].done++; } });
+  const L = R.filter((x) => x.due >= 8).map((x) => ({ ...x, pct: Math.round((x.done / x.due) * 100) })).sort((a, b) => b.pct - a.pct); if (L.length < 2) return null;
+  const a = L[0], b = L[L.length - 1], q = (a.done + b.done) / (a.due + b.due), se = Math.sqrt(q * (1 - q) * (1 / a.due + 1 / b.due)); return se && (a.done / a.due - b.done / b.due) / se >= 3 ? { best: a, worst: b } : null;
+}
+/** how many tasks he finishes on a normal day (the middle one of the days with a tick, last 4 weeks). Needs 7 such days. */
+export function pace(C, tasks, today) {
+  const m = {}, from = C.addDays(today, -28); for (const t of tasks) { const d = doneDay(C, t); if (d >= from && d < today) m[d] = (m[d] || 0) + 1; } const v = Object.values(m).sort((a, b) => a - b);
+  return { n: v.length, enough: v.length >= 7, mid: v.length ? v[Math.floor(v.length / 2)] : 0 };
+}
+
 /* ------------------------------------------------------------------ wins */
 export function wins(C, tasks, st, W, T, today) {
   const kept = C.winsOfWeek(st, W.ws), have = new Set(kept.map((w) => w.text.toLowerCase())), out = [], add = (text, why, kind) => { const k = C.clip(text, 160); if (k && !have.has(k.toLowerCase())) { have.add(k.toLowerCase()); out.push({ text: k, why, kind: kind || 'other' }); } };
@@ -136,14 +150,15 @@ export function draft(C, tasks, st, own, W, T, ctx, today, nowMin) {
   if (W.finished.length) {
     const big = W.finished.filter((t) => t.prio === 1 || t.goal || t.project).concat(W.finished.filter((t) => t.prio === 2)).map((t) => t.text), names = [...new Set(big.length ? big : W.finished.slice().sort((x, y) => (y.est || 0) - (x.est || 0)).map((t) => t.text))];
     q.push(`Finished ${pl(W.finished.length, 'task')}${W.due ? `, and ${W.done} of the ${W.due} I had planned (${W.pct}%)` : ''}. ${big.length ? 'What counted' : 'Among them'}: ${list(names, 3)}.`);
-  } else if (W.due) q.push(`Planned ${pl(W.due, 'task')}, finished none of them.`);
+  } else if (W.due) q.push(`Planned ${pl(W.due, 'task')}, finished none of them${W.we >= today ? ' yet' : ''}.`);
   const last = T[T.length - 2]; if (last && last.due >= 5 && W.due >= 5 && last.pct !== W.pct) q.push(`${W.pct > last.pct ? 'Better' : 'Less'} than the week before (${last.pct}%).`);
   if (A.focus >= 30) { const f = A.rows.slice().sort((x, y) => y.focus - x.focus)[0]; q.push(`${C.fmtDur(A.focus)} of timed focus${f.id && f.focus ? `, most of it on ${f.name}` : ''}.`); }
   a.done = q.join('\n');
   const L = []; if (wk.problems.trim()) L.push(wk.problems.trim());
   const open = W.days.flatMap((x) => x.items).filter((x) => x.s === 'open').map((x) => x.text); if (open.length) L.push(`Still open: ${list(open, 4)}.`);
-  const pushed = tasks.filter((t) => !t.done && t.status !== 'someday' && timesMoved(t) >= 3).sort((x, y) => timesMoved(y) - timesMoved(x)); if (pushed.length) L.push(`Moved again and again: ${list(pushed.map((t) => `${t.text} (${timesMoved(t)} times)`), 2)}. Do it first, make it smaller, or drop it.`);
-  const wait = C.waitingOpen(st, tasks); if (wait.length) L.push(`Waiting on: ${list(wait.map((x) => (x.who ? `${x.text} (${x.who})` : x.text)), 3)}.`);
+  const pushed = tasks.filter((t) => !t.done && t.status !== 'someday' && timesMoved(t) >= 3).sort((x, y) => timesMoved(y) - timesMoved(x)); if (pushed.length) L.push(`Moved again and again: ${list(pushed.map((t) => `${short(t.text, 34)} (${timesMoved(t)} times)`), 2)}. Do it first, make it smaller, or drop it.`);
+  const wait = C.waitingOpen(st, tasks); if (wait.length) L.push(`Waiting on: ${list(wait.map((x) => (x.who ? `${short(x.text, 30)} (${x.who})` : x.text)), 3)}.`);
+  const idle = st.goals.filter((g) => !g.done && !g.archived && tasks.some((t) => t.goal === g.id && !t.done) && !W.finished.some((t) => t.goal === g.id)); if (idle.length && W.we <= C.addDays(today, 2)) L.push(`No task finished this week for: ${list(idle.map((g) => g.title), 3)}.`);
   const why = reasons(C, own, W.ws, W.we); if (why.length && why[0].n > 1) L.push(`Most common reason things moved: ${why[0].text.toLowerCase()} (${why[0].n} evenings).`);
   a.loops = L.join('\n');
   if (wk.next.trim()) a.next = wk.next.trim();

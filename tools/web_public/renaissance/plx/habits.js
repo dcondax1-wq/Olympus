@@ -294,5 +294,6 @@ export default {
   update(a) { if (a) use(a); redraw(); },
   unmount() { if (typeof offMin === 'function') offMin(); if (typeof offStore === 'function') offStore(); offMin = offStore = store = slotEl = null; },
   async page(el, a) { await style(); use(a); pageEl = el; drawPage(); if (a.path === 'sleep') { const c = el.querySelector('#hbCheck'); if (c) c.scrollIntoView({ block: 'start' }); } },
+  updatePage(a) { use(a); redraw(); },   // an Undo or another tab: the open page follows
   closePage() { pageEl = null; },
 };
