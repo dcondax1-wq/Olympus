@@ -122,6 +122,11 @@ class Book:
         a = self.asks(side)
         return float(a[0][1]) if a else 0.0
 
+    def take(self, side, levels):
+        """Contracts bought here are gone: the next bet on this look at the book cannot have them too."""
+        k, gone = ("no" if side.upper() == "YES" else "yes"), {1 - dec(p): dec(n) for p, n in levels}
+        setattr(self, k, [(p, n - gone.get(p, D(0))) for p, n in getattr(self, k) if n - gone.get(p, D(0)) >= 1])
+
     def crossed(self) -> bool:
         return bool(self.yes and self.no and self.yes[0][0] + self.no[0][0] >= 1)
 

@@ -9,7 +9,7 @@ import time
 
 from . import risk
 from .api import ApiError
-from .base import num
+from .base import num, when
 from .scanner import legs_of, price_it, public
 
 
@@ -87,7 +87,9 @@ class Paper:
             z = risk.size(s, pf, pol)
             n = min(s["qty"], z["count"])
             x = fills = None
-            if n < 1:
+            if s.get("until") and ctx.now > when(s["until"]):
+                n, why = 0, "too late: the bet's time was over"
+            elif n < 1:
                 why = z["limit"]
             while n >= 1:
                 x, fills = price_it(s, ctx, n, self.cfg["paper"]["depth_share"], None if s.get("legs") else s["maxPrice"])
@@ -105,6 +107,8 @@ class Paper:
             self.led.add("open", at, pos=f"P{len(self.led.rows)}", sid=s["id"], strategy=s["strategy"], level=s["level"], event=s["event"], group=s["group"],
                          category=s["category"], title=s["title"], contract=s["contract"], side=s["side"], qty=n, legs=legs, payout=pay, cost=round(cost, 6),
                          fee=round(fee, 6), slip=round((x["avg"] - s["price"]) * n * pay, 6), fair=round(s["fair"], 6), lo=round(s["lo"], 6), ev=round(x["net"] * n * pay, 6), settles=s["settles"])
+            for g, f in zip(legs_of(s), fills):
+                ctx.books[g["ticker"]].take(g["side"], f.levels)
             pf.add(s, cost)
             opened += 1
         return opened, missed
@@ -138,7 +142,7 @@ class Paper:
         for sid, s in watch.items():
             if s["ticker"] in val:
                 v = val[s["ticker"]]
-                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s["price"], won=v if s["side"].upper() == "YES" else round(1 - v, 4))
+                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s["price"], mid=s.get("mid"), won=v if s["side"].upper() == "YES" else round(1 - v, 4))
         return n
 
     def mark(self, ctx, at):
