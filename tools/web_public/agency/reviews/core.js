@@ -64,8 +64,16 @@ const ASK = [
   [/\b(remove|change|edit|update|delete|take down) (your|the|that) (review|rating)/i, 'Asks to change a review', 'Fix the problem. Whether they change it is up to them.']];
 export const checkAsk = t => ASK.filter(([re]) => re.test(t || '')).map(([re, title, why]) => ({ title, why, hit: (t.match(re) || [''])[0] }));
 
+/* the same five in Spanish, for a shop with Spanish-speaking customers */
+const ASKS_ES = (s, n, l) => [
+  { id: 'say', name: 'Say it', when: 'As the job ends, to every customer', text: 'Gracias por elegirnos. Si tiene un minuto más tarde, una reseña honesta en Google ayuda a otras personas a encontrarnos. El código de esta tarjeta la abre.' },
+  { id: 'text', name: 'Text it', when: 'The same day, only to a customer who agreed to texts', text: `Hola, soy ${s} de ${n}. Gracias por elegirnos hoy. ¿Nos dejaría una reseña honesta? ${l} Responda STOP y no le escribimos más.` },
+  { id: 'mail', name: 'Email it', when: 'The next morning', text: `Asunto: ¿Cómo le fue?\n\nHola:\n\nGracias por elegir ${n}. ¿Les contaría a otras personas cómo le fue? Toma un minuto:\n${l}\n\nBuena o mala, leemos cada reseña.\n\n${s}\n${n}` },
+  { id: 'bill', name: 'On the invoice', when: 'Printed on every invoice', text: `¿Cómo le fue? Deje una reseña honesta: ${l}` },
+  { id: 'again', name: 'One reminder', when: 'Three days later, once, never twice', text: `Hola, otra vez ${s} de ${n}. Si todavía tiene un minuto para la reseña, este es el enlace: ${l} No le recordamos más. Responda STOP para no recibir mensajes.` }];
 export const ASKS = c => {
   const s = c.owner || 'the owner', n = c.name || 'the shop', l = c.linkUrl || '[your review link]';
+  if (c.lang === 'es') return ASKS_ES(c.owner || 'el equipo', n, c.linkUrl || '[enlace]');
   return [
     { id: 'say', name: 'Say it', when: 'As the job ends, to every customer', text: `Thanks for having us. If you have a minute later today, an honest Google review helps other people find us. The code on this card opens it.` },
     { id: 'text', name: 'Text it', when: 'The same day, only to a customer who agreed to texts', text: `Hi, it's ${s} from ${n}. Thank you for choosing us today. Could you leave an honest review? ${l} Reply STOP and we won't text again.` },
@@ -96,13 +104,18 @@ export function shouldText(call) {
   return { send: true, why: 'Sent within a few seconds of the missed call.', kind: 'day' };
 }
 const DO = { barber: 'What day works for a cut?', salon: 'What would you like done, and which day works?', cafe: 'What can we get ready for you?', bakery: 'What can we bake for you, and for which day?', restaurant: 'Is it a table or an order? Tell us the time and how many.', dentist: 'What time suits you for a call? Please keep health details for the call.', medspa: 'What time suits you for a call? Please keep health details for the call.', law: 'What time suits you for a call? Please keep the details for the call.', chiropractor: 'What time suits you for a call? Please keep health details for the call.', auto: 'What car is it and what is it doing?', groomer: 'Which pet, and which day works?', gym: 'Is it about joining or a class?', cleaner: 'What needs cleaning, and by when?', landscaper: 'What is the job and the street?', painter: 'What needs painting, and which town?' };
+/* no a, i, o, u with an accent in these: phone texts do not carry them in the short alphabet and the message would cost double */
+const DO_ES = { barber: '¿Qué fecha le conviene para el corte?', salon: '¿Qué desea hacerse y qué fecha le conviene?', cafe: '¿Qué le preparamos?', bakery: '¿Qué le horneamos y para qué fecha?', restaurant: '¿Es una mesa o un pedido, y para qué hora?', auto: '¿Qué carro es y qué le pasa?', groomer: '¿Qué mascota es y qué fecha le conviene?', gym: '¿Es para inscribirse o para una clase?', dentist: '¿A qué hora le llamamos? Deje los detalles de salud para la llamada.', medspa: '¿A qué hora le llamamos? Deje los detalles de salud para la llamada.', chiropractor: '¿A qué hora le llamamos? Deje los detalles de salud para la llamada.', law: '¿A qué hora le llamamos? Deje los detalles para la llamada.' };
 export const question = t => DO[t] || 'What do you need done, and which town?';
 export function textback(c, kind = 'day') {
   const n = c.name || 'the shop', q = question(c.trade);
+  if (c.lang === 'es') { const e = DO_ES[c.trade] || '¿Qué necesita y en qué ciudad?', x = 'Responda STOP para no recibir mensajes.'; return kind === 'night' ? `Hola, somos ${n}. Ya cerramos por hoy. ${e} Le llamamos cuando abramos. ${x}` : kind === 'emergency' ? `Hola, somos ${n}. ¿Es una emergencia? Llame al ${c.emergency || c.phone || '[emergency number]'}. Si no: ${e} ${x}` : `Hola, somos ${n}. No pudimos contestar su llamada. ${e} Le llamamos enseguida. ${x}`; }
   if (kind === 'night') return `Hi, this is ${n}. Sorry we missed you, we're closed right now. ${q} We'll call you${c.opens ? ' after ' + c.opens : ' in the morning'}. Reply STOP to opt out.`;
   if (kind === 'emergency') return `Hi, this is ${n}. Sorry we missed you. Emergency? Call ${c.emergency || c.phone || '[emergency number]'} now. If not: ${q} Reply STOP to opt out.`;
   return `Hi, this is ${n}. Sorry we missed your call. ${q} We'll call you right back. Reply STOP to opt out.`;
 }
+/* a button for the shop's own website: one line of plain html, no script, no tracking */
+export const siteButton = (url, color, lang) => `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 22px;border-radius:12px;background:${color};color:#fff;font:600 16px/1.2 system-ui,sans-serif;text-decoration:none">${lang === 'es' ? 'Deje una reseña en Google' : 'Leave us a Google review'}</a>`;
 /* lenient: any client file the agency already makes ({name, trade, phone, city, chat.brand_color, review.{google_review_url, owner_name}}) */
 export function fromIntake(j) {
   if (!j || typeof j !== 'object') return null;
@@ -140,7 +153,7 @@ export function clean(d) {
   const out = { v: 1, agency: '', at: null, clients: [] }; if (!d || typeof d !== 'object') return out;
   out.agency = typeof d.agency === 'string' ? d.agency.slice(0, 60) : '';
   for (const c of Array.isArray(d.clients) ? d.clients : []) if (c && typeof c === 'object' && typeof c.name === 'string' && c.name.trim()) {
-    const n = { look: '', color: '', headline: '', link: '', owner: '', phone: '', town: '', months: {}, rating: {}, tb: {}, ...c, id: String(c.id || uid()), trade: TRADES[c.trade] ? c.trade : 'other' };
+    const n = { look: '', color: '', headline: '', link: '', owner: '', phone: '', town: '', months: {}, rating: {}, tb: {}, ...c, id: String(c.id || uid()), trade: TRADES[c.trade] ? c.trade : 'other', lang: c.lang === 'es' ? 'es' : 'en' };
     if (!n.months || typeof n.months !== 'object') n.months = {}; if (!n.tb || typeof n.tb !== 'object') n.tb = {}; if (!n.rating || typeof n.rating !== 'object') n.rating = {};
     n.reviews = (Array.isArray(c.reviews) ? c.reviews : []).filter(r => r && Number.isFinite(r.at)).map(r => ({ id: String(r.id || uid()), stars: Math.min(5, Math.max(1, Math.round(+r.stars) || 5)), name: String(r.name || '').slice(0, 60), text: String(r.text || '').slice(0, 4000), at: r.at, src: String(r.src || 'Google').slice(0, 20), repliedAt: Number.isFinite(r.repliedAt) ? r.repliedAt : null, reply: String(r.reply || '').slice(0, 4000) }));
     out.clients.push(n);
