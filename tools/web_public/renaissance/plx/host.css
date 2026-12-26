@@ -1,5 +1,6 @@
 /* the planner's parts (host.js): their places, the full page frame, the parts list. Colours, sizes and the font are the planner's own (wc.css tokens). */
-[data-plx] { display: grid; gap: var(--wc-gap); min-width: 0; }
+[data-plx] { display: flex; flex-wrap: wrap; gap: var(--wc-gap); min-width: 0; }
+[data-plx] > .plx-mod { flex: 0 0 100%; }
 [data-plx]:empty, .plx-mod:empty:not([style*="min-height"]) { display: none; }
 .plx-mod { min-width: 0; }
 .wc .plx-body { display: grid; gap: var(--wc-gap); min-width: 0; }
@@ -10,8 +11,9 @@
 .wc .plx-why { margin: 8px 0 0; padding: 12px; font: 13px/18px ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--wc-surface2); border-radius: 10px; color: var(--wc-red-t); }
 
 /* the row on More */
-.wc .plx-entry { display: flex; align-items: center; gap: var(--wc-s3); min-height: 64px; padding: var(--wc-s3) var(--wc-s4); border-radius: var(--wc-r); background: var(--wc-surface); box-shadow: var(--wc-shadow); color: var(--wc-text); text-decoration: none; }
-.wc .plx-entry > span { flex: 1; min-width: 0; }
+.wc .plx-entry { display: flex; align-items: center; gap: var(--wc-s3); min-height: 60px; padding: 7px 15px; border: 1px solid var(--wc-border); border-radius: var(--wc-r); background: var(--wc-surface); box-shadow: var(--wc-shadow); color: var(--wc-text); text-decoration: none; }
+.wc .plx-entry > .wc-chip { flex: none; }
+.wc .plx-entry > span:not(.wc-chip) { flex: 1; min-width: 0; }
 .wc .plx-entry b, .wc .plx-name b { display: block; font-size: var(--wc-fs-row); line-height: 24px; font-weight: 600; }
 .wc .plx-entry small, .wc .plx-name small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); font-weight: 400; }
 
@@ -50,18 +52,20 @@
 .wc .plx-sw[aria-checked="true"] i::after { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .wc .plx-sw i, .wc .plx-sw i::after, .wc :is(.plx-sort, .plx-days) > summary svg { transition: none; } }
 
-/* folded parts: one line each, neighbours join into one card */
-.wc .plx-fold { background: var(--wc-surface); border-radius: var(--wc-r); box-shadow: var(--wc-shadow); }
-.wc .plx-fold + .plx-fold { margin-top: calc(var(--wc-gap) * -1); border-top-left-radius: 0; border-top-right-radius: 0; border-top: 1px solid var(--wc-hair); }
-.wc .plx-fold:has(+ .plx-fold) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.wc .plx-line { width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--wc-s3); padding: 8px var(--wc-s4); border: 0; background: none; color: var(--wc-text); text-align: left; border-radius: inherit; }
+/* folded parts: small tiles, two beside each other (four on a wide screen); one alone takes the whole line */
+[data-plx] > .plx-fold { flex: 1 1 calc(50% - var(--wc-gap)); display: flex; }
+[data-plx] > .plx-fold + .plx-fold, [data-plx] > .plx-fold:has(+ .plx-fold) { margin-block: -2px; }
+.wc .plx-line { width: 100%; min-height: 56px; display: flex; align-items: center; gap: var(--wc-s2); padding: 7px 11px; border: 1px solid var(--wc-border); background: var(--wc-surface); box-shadow: var(--wc-shadow); color: var(--wc-text); text-align: left; border-radius: 14px; }
+@media (min-width: 900px) { [data-plx] > .plx-fold { flex-basis: calc(25% - var(--wc-gap)); } }
 .wc .plx-line:active { background: var(--wc-surface2); }
 .wc .plx-line > span { flex: 1; min-width: 0; }
-.wc .plx-line b { display: block; font-size: var(--wc-fs-row); line-height: 23px; font-weight: 600; }
-.wc .plx-line small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); font-weight: 400; }
-.wc .plx-line svg { flex: none; color: var(--wc-text2); }
+.wc .plx-line b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
+.wc .plx-line small { display: block; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); font-weight: 400; }
+.wc .plx-line svg { flex: none; width: 18px; height: 18px; color: var(--wc-text2); }
 .wc .plx-up { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; border: 0; background: none; font-size: var(--wc-fs-meta); font-weight: 500; color: var(--wc-text2); }
 .wc .plx-up svg { transform: rotate(180deg); }
 .wc .plx-mod.opened { animation: plx-open .2s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes plx-open { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .wc .plx-mod.opened { animation: none; } }
+/* a part's own page has its own buttons: the planner's Add would lie over them */
+body.wc:has(#view > .wc-x) .wc-fab { display: none; }

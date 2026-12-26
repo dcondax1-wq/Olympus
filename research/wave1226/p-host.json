@@ -9,7 +9,7 @@
    "p": "renaissance/plx/host.js"
   },
   {
-   "t": "The planner does not get longer: the first part in a place is open, the others are one line with their own summary and open with a tap; the choice is remembered",
+   "t": "Extra parts stay small: the first part in a place is open, the others are small tiles with their own summary, two beside each other; a tap opens one and the choice is remembered",
    "k": "new",
    "p": "renaissance/plx/host.js"
   },
@@ -81,6 +81,7 @@
  ],
  "left": [
   "The planner's own Export on Settings leaves the parts out until the two wccore / wcmore lines are in; the backup on Planner parts already has them",
-  "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only"
+  "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only",
+  "Which parts start open is the captain's choice (fold in each part); with four trial parts Today was 7% longer than before the wave, his test allows 5%"
  ]
 }

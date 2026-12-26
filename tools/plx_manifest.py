@@ -40,8 +40,10 @@ def build(plx: str = PLX) -> tuple[dict, list]:
     got, mods, bad = json.loads(r.stdout), [], []
     for f, p in zip(files, paths):
         m = got.get(p)
-        if not m or m.get("error") or not m.get("id"):
-            bad.append(f"{f}: {(m or {}).get('error') or 'its default export is not a part'}")
+        if not m:
+            continue                       # a helper file that only mentions "export default"
+        if m.get("error") or not m.get("id"):
+            bad.append(f"{f}: {m.get('error') or 'its default export is not a part'}")
             continue
         with open(p, "rb") as fh:
             tag = int(hashlib.sha1(fh.read().replace(b"\r\n", b"\n")).hexdigest()[:7], 16)
