@@ -57,3 +57,9 @@ Each month, rank correlation across rules between the t so far and the next 1, 3
 `research/foundry/s-prop/mffu_sim.py` unchanged, fed with day results: P&L and the worst 5-minute equity of the whole book that day (all open trades marked at
 their worst price together: pessimistic); soft daily loss cuts the day there. 5-day block bootstrap, 5,000 paths, same day draws for every book.
 Plans: Builder 50K, Builder 25K, Rapid EOD 25K, funded 25K. $ a month, first payout odds, blow-up odds, $ per account after its price.
+
+## Amendments made BEFORE the first run (17:40 ET; only trade counts and stop sizes had been looked at)
+- $250 exact risk is capped at 20 micros (a few rules have stops under a tick; 20 is MFFU's 25K limit).
+- Rules with no stop: risk unit = ATR14 of the cash session known the day before. s-dailyrev D4 and other 16:00-18:00 entries fall out (not allowed).
+- xmarket S1 (two legs) and S4 (monthly, two markets) are out. s-trend uses its base trades cut at 15:55 of the entry day.
+- MAIN+ATLAS / NM+ATLAS: ATLAS always trades; an open book trade the other way is closed at ATLAS's entry; the 2-open cap counts book trades only.
