@@ -117,14 +117,15 @@ function savePrefs(p) { prefs = X.normPrefs(p); prefsStore.set(prefs); fill(); b
 /* folded: one line with the part's own summary; a tap opens it, his choice is remembered. The first part of a place is open, the others are folded */
 const isOpen = (rec, i) => { const v = prefs.open[rec.key]; return v == null ? (rec.mod.fold == null ? i === 0 : !rec.mod.fold) : v; };
 function setOpen(rec, open) { prefs = X.normPrefs({ ...prefs, open: { ...prefs.open, [rec.key]: open } }); prefsStore.set(prefs); stop(rec); clear(rec.el); rec.state = 'new'; fill(); const b = rec.el.querySelector('button, a[href], input'); if (b) b.focus({ preventScroll: true }); if (open) rec.el.classList.add('opened'); }
+const short = (s) => (s.length <= 24 ? s : '');   // a tile shows a whole thought or only the name, never half a sentence
 function fold(rec) {
   rec.state = 'fold'; rec.ac = new AbortController(); rec.api = makeApi(rec.mod, rec.slot, rec.el, rec.ac.signal); rec.el.classList.remove('opened'); rec.el.classList.add('plx-fold'); rec.el.style.minHeight = '';
-  rec.say = h('small', { text: rec.mod.line }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
+  rec.say = h('small', { text: short(rec.mod.line) }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
   getCode(rec.mod).p.then(() => glance(rec), () => {});
 }
 function glance(rec) {
   const m = rec.state === 'fold' && code.get(rec.mod.id) && code.get(rec.mod.id).m; if (!m || typeof m.glance !== 'function') return;
-  const put = (t) => { if (rec.state === 'fold') rec.say.textContent = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90) || rec.mod.line; };
+  const put = (t) => { if (rec.state === 'fold') rec.say.textContent = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90) || short(rec.mod.line); };
   try { const r = m.glance(rec.api); if (r && typeof r.then === 'function') r.then(put, (e) => say('glance', rec.mod.id, e)); else put(r); } catch (e) { say('glance', rec.mod.id, e); note('error', { id: rec.mod.id, what: 'glance', e }); }
 }
 function mount(rec) {

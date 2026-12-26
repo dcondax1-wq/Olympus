@@ -61,6 +61,7 @@
 .wc .plx-line > span { flex: 1; min-width: 0; }
 .wc .plx-line b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; }
 .wc .plx-line small { display: block; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc .plx-line small:empty { display: none; }
 .wc .plx-line svg { flex: none; width: 18px; height: 18px; color: var(--wc-text2); }
 .wc .plx-up { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; border: 0; background: none; font-size: var(--wc-fs-meta); font-weight: 500; color: var(--wc-text2); }
 .wc .plx-up svg { transform: rotate(180deg); }
