@@ -1,6 +1,7 @@
 /* PLANNER ADD (p-add): the add sheet and #x/add. Colours, type and sizes only from wc.css tokens, so light and dark follow by themselves. */
 .plx-add { display: flex; flex-direction: column; gap: var(--wc-s4); color: var(--wc-text); min-width: 0; }
-.plx-add .pa-card { display: flex; flex-direction: column; gap: var(--wc-s4); padding: var(--wc-pad); }
+.plx-add .pa-card { display: flex; flex-direction: column; gap: var(--wc-s4); }
+body.wc:has(.plx-add.page) .wc-fab { display: none; }   /* this page is the add box */
 .plx-add.main .pa-rest .pa-link { margin-top: var(--wc-s1); }
 .plx-add p, .plx-add h3, .plx-add ul { margin: 0; padding: 0; }
 .plx-add button { font: inherit; }
@@ -29,6 +30,8 @@
 .plx-add .pa-chip.offer { background: none; border: 1px solid var(--wc-border); color: var(--wc-text2); font-weight: 500; }
 .plx-add .pa-chip.offer i { font-style: normal; font-size: 17px; }
 .plx-add .pa-chip.still { background: var(--wc-surface2); color: var(--wc-text2); font-weight: 500; }
+.plx-add .pa-many { margin: 0; padding: 0 0 0 26px; font-size: var(--wc-fs-row); line-height: 30px; font-weight: 600; overflow-wrap: anywhere; }
+.plx-add .pa-many li::marker { color: var(--wc-text2); font-weight: 500; }
 .plx-add .pa-where, .plx-add .pa-said { font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
 .plx-add .pa-said { color: var(--wc-green-t); font-weight: 600; }
 .plx-add .pa-warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--wc-s3); padding: 2px 4px 2px 14px; min-height: 48px; border-radius: 12px; background: var(--wc-amber-l); color: var(--wc-amber-t); font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); font-weight: 600; }
