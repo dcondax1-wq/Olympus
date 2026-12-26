@@ -9,6 +9,11 @@
 "p": "jarvis/"
 },
 {
+"t": "Under a worked-out answer: \"How I worked it out\", a fold with every step it took. Before, the steps vanished when the answer came.",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
 "t": "\"Should I turn ATLAS back on\" lays both sides next to each other in your own numbers and leaves the decision to you.",
 "k": "new",
 "p": "jarvis/"
@@ -25,6 +30,16 @@
 },
 {
 "t": "\"Research why LIT is losing\" reads the journal, the LIT autopsy, the tests and the VIX, and says what caused it, what did not and how sure that is.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"What do ATLAS winners have in common\", \"longs or shorts\", \"best weekday\": cuts 175 tested trades and checks each against 1,000 shuffles. Answer today: nothing solid, luck could explain all four.",
+"k": "result",
+"p": "jarvis/"
+},
+{
+"t": "\"What was my best trade and why did it work\": Dec 2, +$2,367; without it all real trades together are -$1,323.",
 "k": "new",
 "p": "jarvis/"
 },
@@ -51,6 +66,11 @@
 {
 "t": "\"What should I stop doing\", \"is ATLAS just lucky\", \"what if I lose the 50K\", \"which bot is better\" and \"give me 3 things to do today\" each get a ranked answer with $ and a reason.",
 "k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"What's working and what's not\", \"is LIT dead\", \"how do I get my first payout\" and \"tell me what to do\" no longer get a one-line balance: they get a worked-out answer.",
+"k": "fix",
 "p": "jarvis/"
 }
 ],
