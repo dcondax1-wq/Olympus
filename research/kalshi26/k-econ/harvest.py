@@ -70,14 +70,27 @@ def new():
         save("new.jsonl.gz", rows)
 
 
+def near(ms, series, n):
+    """the n strikes nearest to the nowcast that was public 12 h before the close (never chosen by the result); newest event last when kalshi_edge_C already holds its evening prices"""
+    import study
+    V = json.load(gzip.open(os.path.join(DATA, "vintages.json.gz"))); by = {}
+    for m in ms: by.setdefault(m["event_ticker"], []).append(m)
+    have = {json.loads(l)["e"] for l in gzip.open(os.path.join(HERE, "..", "..", "kalshi_edge_C", "data", "snap_KXGDP.jsonl.gz"), "rt")}
+    out = []
+    for e, R in sorted(by.items(), key=lambda x: (x[0] in have, -ts(x[1][0]["close_time"]))):
+        ct = ts(R[0]["close_time"]); k = study.known(V[study.FAM[series]], study.month_key({"s": series, "e": e, "ct": ct}), (ct // 3600 - 12) * 3600)
+        f = [(abs((fl(m.get("floor_strike")) if m.get("floor_strike") is not None else study.strike(m["ticker"])) - k[1]), m["ticker"], m) for m in R if k and (m.get("floor_strike") is not None or study.strike(m["ticker"]) is not None)]
+        out += [m for _, _, m in sorted(f)[:n] if (fl(m.get("volume_fp") or m.get("volume")) or 0) > 0]
+    return out
+
+
 def hist():
-    for s in sys.argv[2:] or ["KXGDP", "KXPCECORE"]:
-        rows = []
-        for m in listing(s, "historical/markets"):
-            ct = ts(m["close_time"])
-            r = kx.get(f"historical/markets/{m['ticker']}/candlesticks", start_ts=ct - 345 * 3600, end_ts=ct, period_interval=60) or {}
-            rows.append(row(m, s, r.get("candlesticks")))
-        save(f"hist_{s}.jsonl.gz", rows)
+    s = sys.argv[2]; rows = []; ms = near(listing(s, "historical/markets"), s, {"KXGDP": 5}.get(s, 3)); print(s, "to fetch", len(ms), flush=True)
+    for i, m in enumerate(ms):
+        ct = ts(m["close_time"])
+        r = kx.get(f"historical/markets/{m['ticker']}/candlesticks", start_ts=ct - 345 * 3600, end_ts=ct, period_interval=60) or {}
+        rows.append(row(m, s, r.get("candlesticks")))
+        if i % 5 == 4 or m is ms[-1]: save(f"hist_{s}.jsonl.gz", rows)
 
 
 if __name__ == "__main__":
