@@ -79,4 +79,5 @@ html[data-theme] .chartbox{border-color:#2f3236;box-shadow:0 0 0 1px rgba(0, 0, 
 /* q-trading 12-26: nothing on this page under 13 px (36 small styles measured on a 402 px phone) */
 .cine-pc, .cine :is(.nm, .tp, .room, .cine-hint, b, span):not([class*="big"]):not(.bal), .tdc-age, .tdc-st, .tdc-room, .tdc-honest, .sh-age, .sh-l, .sh-n, .hx-next, .hx-bot-w, .hx-bot-l, main .pill, .lcstamp, .lcnone, .lcsh,
 .bm-foot, .bm-day, #biasCard em, .nws-src, .bn-ph, .bn-paper, .hc-chip, .hc-n, .foot, #src.note, .bn-src, main small { font-size: 13px !important; }
+main :is(.nws-i, .wa-pill, .ag-eyebrow) { font-size: 13px; }
 .ofs-slider { font-size: 16px; }

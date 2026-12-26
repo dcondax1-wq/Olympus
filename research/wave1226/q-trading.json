@@ -177,12 +177,48 @@
    "t": "'Armed unknown' beside each account is 'paused' while your pause runs.",
    "k": "fix",
    "p": "renaissance/bots.html"
+  },
+  {
+   "t": "The battle plan said 'every bot trades its normal window' and showed windows open or later while the bots are paused. It opens with the pause until Jan 5, and each bot reads 'paused'.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The December card still promised pass odds (Zlarior 25K #2 66%) and about 21 trades worked out on Nov 27. Under the pause they are not shown, and it says why.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "HALT told you to 'check the PC' on days you switched it off; it gives the real reason, your pause until Jan 5.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "Release notes meant for the builder (version numbers, 'lane landed') are out of the Alert history.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The hold-or-close note lost its table jargon ('h2 = that check alone', 'rows all').",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "47 more kinds of 12 px label on the NQ page's folds are 13 px (51 found with every fold open, 4 left).",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The 3D market's key called the open trade gold; it is drawn blue, and says blue.",
+   "k": "fix",
+   "p": "nq/index.html"
   }
  ],
  "wire": [],
  "left": [
   "trading/trading.js line 363 and nq/share.js line 51 have the same 'newer heartbeat wins' line; not this lane's files, not changed",
   "tests that need Python's playwright could not run here",
-  "the deep folded cards far down the NQ page still hold some 12 to 12.5 px labels"
+  "nq/plan.js, plancore.js, december.*, ports.css and story.css were edited as parts of the NQ page (no lane lists them)",
+  "brainviewcore.js likewise, for the Brains page"
  ]
 }

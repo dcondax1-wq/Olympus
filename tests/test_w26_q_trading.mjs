@@ -17,4 +17,9 @@ check('NQ page: no "bring the bots back" while he has them off; an audit older t
 const once = Function('nowS', rd('nq', 'brainnow.js').match(/function niceDates[\s\S]*?\n[\s\S]*?function once[^\n]*/)[0] + '\nreturn once;')(() => now);
 check('NQ page: a line says its label once and its dates as words', once('Range', 'Range forecast is for 2026-12-24, not today (2026-12-28): x') === 'forecast is for Thu Dec 24, not the next session (Mon Dec 28): x' && once('News', 'Next: a') === 'Next: a', once('Range', 'Range forecast is for 2026-12-24, not today (2026-12-28): x'));
 check("no page of this lane tells him to arm or start a trade", !/type your live phrase|arm the bot|START_BOT/i.test(['nq/index.html', 'nq/live.html', 'renaissance/bots.html', 'renaissance/activity.html'].map((p) => rd(p)).join('')));
+const nq = rd('nq', 'nq.js'), rg = Function(nq.match(/function restGate\(G, R\) \{[\s\S]*?\n\}/)[0] + '\nreturn restGate;')();
+const g1 = rg([{ key: 'a', name: 'A', level: 'wait', why: [{ level: 'wait', t: 'The PC last reported 3 days ago (it posts every few minutes): check the PC before trusting GO.' }] }], { P: { label: 'Tue, Jan 5' }, back: 'Mon, Dec 28' })[0];
+check('NQ page: paused and off by choice, an account is HALT "No new trades until Tue, Jan 5", never "check the PC"', g1.level === 'halt' && g1.why.length === 1 && /^No new trades until Tue, Jan 5/.test(g1.why[0].t), g1);
+const g2 = [{ key: 'a', name: 'A', level: 'go', why: [{ level: 'go', t: 'x' }] }]; check('NQ page: with no pause and no PC-off day the verdicts are untouched', rg(g2, { P: null, back: '' }) === g2);
+check('December card: under a pause into January the odds and trade counts are not drawn', /if \(!P\) box\.appendChild\(od\)/.test(rd('nq', 'december.js')) && /before your pause/.test(rd('nq', 'december.js')));
 console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

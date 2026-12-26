@@ -104,6 +104,17 @@ function renderFallback() {
     if (lit) { const f = sv('path', { d: `M${mid} 6c-8 8 0 12-5 22h10c-3-8 3-11-5-22z`, fill: '#4baff1', class: 'flame' }); f.dataset.key = c.key; svg.appendChild(f); }
   });
 }
+/** his pause and his PC-off days on the per-account verdicts: "check the PC" is no answer on a day he switched it off himself */
+function restGate(G, R) {
+  if (!R.P && !R.back) return G;
+  return G.map((g) => {
+    const why = g.why.filter((x) => x.level !== 'go' && !(R.back && /^The PC last reported/.test(x.t)));
+    if (R.P) why.unshift({ level: 'halt', t: `No new trades until ${R.P.label} (your pause).` });
+    if (!why.length) why.push({ level: 'wait', t: `PC off until ${R.back}, your choice.` });
+    return { ...g, level: why.some((x) => x.level === 'halt') ? 'halt' : 'wait', why };
+  });
+}
+function restNote(n) { const R = !n && window.NQ_REST && window.NQ_REST.now(); return R && (R.P || R.back) ? window.NQ_REST.say() + ' The columns stay dark until then.' : ''; }
 function renderScene() {
   renderFallback();
   const v = S.view, lit = v.columns.filter((c) => c.lit).map((c) => c.label), row = $('legend'); clear(row);
@@ -112,7 +123,7 @@ function renderScene() {
     d.appendChild(h('b', '', b.name)); d.appendChild(h('span', 'pill ' + (b.status.level === 'off' ? '' : b.status.level), b.status.label)); row.appendChild(d);
   }
   const text = lit.length ? `A flame burns for ${lit.join(', ')}: reported in the last 20 minutes.` : 'No flame burns: no bot has reported in the last 20 minutes.';
-  $('scene').setAttribute('aria-label', 'Three marble columns, one per bot. ' + text); $('sceneNote').textContent = text;
+  $('scene').setAttribute('aria-label', 'Three marble columns, one per bot. ' + text); $('sceneNote').textContent = restNote(lit.length) || text;
   if (S.scene === 'webgl' && window.NQ3D) try { window.NQ3D.update(v.columns); } catch (_) { /* keep the picture */ }
 }
 
@@ -200,7 +211,7 @@ function loadPorts() {
 // the December card (december.js + decore.js): code-split like plan.js, added near its card or when idle
 function loadDec() {
   if (S.decAsked) return; S.decAsked = true;
-  const go = () => { if (S.decIn) return; S.decIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./december.js?v=1', import.meta.url).href; document.head.appendChild(t); };
+  const go = () => { if (S.decIn) return; S.decIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./december.js?v=2', import.meta.url).href; document.head.appendChild(t); };
   const card = $('decCard');
   if (card && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' }); io.observe(card); }
   (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(go, { timeout: 5000 });
@@ -399,7 +410,8 @@ function renderDesk() {
       p.textContent = old ? (fr === null ? 'No report' : 'Last report ' + D.updated(fr).replace(/^updated /, '')) : inT ? `${inT} in a trade` : S.demo ? 'DEMO' : 'LIVE'; p.className = 'pill ' + (inT || S.demo || old ? 'warn' : 'ok'); }
   } catch (_) { /* nothing */ }
   try {                                   // round 3: Ares (GO / WAIT / HALT per account) and Kairos (the day line)
-    const G = D.gate(D.accounts(home, S.biz, nowS, deskChart()), home, S.news, nowS), box = $('gates');
+    const R = window.NQ_REST && window.NQ_REST.now(), G0 = D.gate(D.accounts(home, S.biz, nowS, deskChart()), home, S.news, nowS), box = $('gates');
+    const G = R && !S.demo ? restGate(G0, R) : G0;
     if (box) D.draw.gate(box, G);
     const p = $('gatePill'), n = G.filter((g) => g.level === 'go').length;
     if (p) { p.textContent = S.demo ? 'DEMO' : G.length ? `${n} of ${G.length} GO` : '-'; p.className = 'pill ' + (S.demo ? 'warn' : n ? 'ok' : 'warn'); }
