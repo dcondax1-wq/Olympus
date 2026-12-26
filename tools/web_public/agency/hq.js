@@ -26,6 +26,13 @@ function h(tag, a, ...kids) {
 function v(tag, a, ...kids) { const e = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(a || {})) e.setAttribute(k, x); for (const c of kids) if (c) e.append(c); return e; }
 const setText = (id, t) => { $(id).textContent = t; };
 
+// a phone reads the page top to bottom; a wide screen gets two columns that fill evenly (moved once, before the first paint)
+{
+  const box = $('hq'), parts = [...box.children].filter((e) => !e.classList.contains('hq-street')), right = new Set(['hqAll', 'hqPlan', 'hqTeamBox']), cols = [0, 1].map(() => h('div', { class: 'hq-col' })), wide = matchMedia('(min-width: 900px)');
+  const place = () => { if (!wide.matches) { cols.forEach((c) => c.remove()); box.append(...parts); return; } cols[0].append(...parts.filter((e) => !right.has(e.id))); cols[1].append(...parts.filter((e) => right.has(e.id))); box.append(...cols); };
+  place(); wide.addEventListener('change', place);
+}
+
 // ---------------------------------------------------------------------------------------------- the street: one shop per client it takes
 /** kinds = 'lit' (paying), 'warm' (talking or has the proposal), 'off'. Same street every time: the look of shop i never changes. */
 function street(kinds) {
@@ -35,16 +42,18 @@ function street(kinds) {
   svg.append(v('defs', {}, v('radialGradient', { id: 'hqGlow' }, v('stop', { offset: 0, class: 'g0' }), v('stop', { offset: 1, class: 'g1' })), v('linearGradient', { id: 'hqLit', x1: 0, y1: 0, x2: 0, y2: 1 }, v('stop', { offset: 0, class: 'l0' }), v('stop', { offset: 1, class: 'l1' }))));
   kinds.forEach((k, i) => {
     const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), x0 = (W - inRow * w) / 2 + (i % cols) * w, base = top + (row + 1) * hgt + row * gap;
-    const r = (i * 7919 + 13) % 11, tall = hgt * (0.7 + (r % 4) * 0.1), x = x0 + 1, ww = w - 2, y = base - tall, sh = Math.min(tall * 0.5, 22);
-    const g = v('g', { class: 'shop ' + k, 'data-i': i });
+    // roof x front x height: no two of the first 24 shops are the same house
+    const roof = i % 6, front = (i * 3 + Math.floor(i / 6)) % 4, tall = hgt * [0.8, 0.96, 0.86, 1, 0.76, 0.9, 0.82][i % 7], x = x0 + 1, ww = w - 2, y = base - tall, sh = Math.min(tall * 0.5, 22), X = (f) => x + ww * f;
+    const g = v('g', { class: 'shop ' + k, 'data-i': i, 'data-look': `${roof}-${front}` });
     if (!k.startsWith('off')) g.append(v('ellipse', { class: 'pool', cx: x0 + w / 2, cy: base + 2, rx: w * 0.95, ry: gap * 0.75 }));
-    if (r % 3 === 0) g.append(v('path', { class: 'wall', d: `M${x} ${base}V${y + 5}L${x + ww / 2} ${y - 4}L${x + ww} ${y + 5}V${base}Z` }));
-    else if (r % 3 === 1) g.append(v('path', { class: 'wall', d: `M${x} ${base}V${y}H${x + ww}V${base}Z` }), v('path', { class: 'trim', d: `M${x - 0.5} ${y}H${x + ww + 0.5}` }));
-    else g.append(v('path', { class: 'wall', d: `M${x} ${base}V${y + 4}H${x + ww * 0.2}V${y - 1}H${x + ww * 0.8}V${y + 4}H${x + ww}V${base}Z` }));
-    const up = tall - sh - 12;                                   // the flat above the shop, when there is room for it
-    if (up > 6) for (const f of (w > 30 ? [0.2, 0.42, 0.64] : [0.24, 0.58])) g.append(v('rect', { class: 'flat', x: x + ww * f, y: y + 7, width: ww * 0.15, height: Math.min(up - 1, 8) }));
-    const sy = base - sh - 1, door = r % 2 ? 0.74 : 0.06, glass = r % 2 ? 0.08 : 0.32;
-    g.append(v('rect', { class: 'sign', x: x + ww * 0.06, y: sy - 4.5, width: ww * 0.88, height: 3.4, rx: 1 }), v('rect', { class: 'glass', x: x + ww * glass, y: sy + 1, width: ww * 0.6, height: sh - 4, rx: 0.8 }), v('rect', { class: 'door', x: x + ww * door, y: sy + 1, width: ww * 0.2, height: sh, rx: 0.8 }));
+    g.append(v('path', { class: 'wall', d: `M${x} ${base}V` + [`${y + 6}L${X(0.5)} ${y - 4}L${X(1)} ${y + 6}`, `${y}H${X(1)}`, `${y + 4}H${X(0.2)}V${y - 1}H${X(0.8)}V${y + 4}H${X(1)}`, `${y + 7}L${X(0.14)} ${y - 1}H${X(0.86)}L${X(1)} ${y + 7}`, `${y + 7}Q${X(0.5)} ${y - 9} ${X(1)} ${y + 7}`, `${y - 2}L${X(1)} ${y + 6}`][roof] + `V${base}Z` }));
+    if (roof === 1) g.append(v('path', { class: 'trim', d: `M${x - 0.5} ${y}H${X(1) + 0.5}` }));
+    const up = tall - sh - 14;                                   // the flat above the shop, when there is room for it
+    if (up > 5) for (const [f, wide2] of [[[0.2, 0.15], [0.42, 0.15], [0.64, 0.15]], [[0.18, 0.26], [0.56, 0.26]], [[0.3, 0.4]], [[0.16, 0.12], [0.34, 0.12], [0.54, 0.12], [0.72, 0.12]]][(roof + front) % 4]) g.append(v('rect', { class: 'flat', x: X(f), y: y + 8, width: ww * wide2, height: Math.min(up, 8), rx: 0.6 }));
+    const sy = base - sh - 1, glass = [[[0.32, 0.6]], [[0.08, 0.6]], [[0.06, 0.32], [0.62, 0.32]], [[0.08, 0.84]]][front], door = [0.06, 0.74, 0.41, 0.68][front];
+    g.append(front === 3 ? v('path', { class: 'sign', d: `M${X(0.06)} ${sy - 4}H${X(0.94)}L${X(1)} ${sy + 1}H${x}Z` }) : v('rect', { class: 'sign', x: X(0.06), y: sy - 4.5, width: ww * 0.88, height: 3.4, rx: 1 }));
+    for (const [f, q] of glass) g.append(v('rect', { class: 'glass', x: X(f), y: sy + 1.5, width: ww * q, height: sh - 4, rx: 0.8 }));
+    g.append(v('rect', { class: 'door', x: X(door), y: sy + 1.5, width: ww * 0.18, height: sh - 0.5, rx: 0.8 }));
     svg.append(g);
   });
   for (let r = 0; r < rowsN; r++) svg.append(v('path', { class: 'kerb', d: `M0 ${top + (r + 1) * hgt + r * gap}H${W}` }));
@@ -55,7 +64,7 @@ function drawStreet() {
   const per = Math.max(1, Math.ceil(all / 68)), kinds = [];
   for (let i = 0; i < Math.ceil(all / per); i++) kinds.push(i < M.clients / per ? 'lit' : i < (M.clients + warm) / per ? 'warm' : kinds.includes('off') || kinds.includes('off next') ? 'off' : 'off next');
   setText('hqMrr', Q.usd(M.mrr));
-  setText('hqToGo', !p ? 'The price list did not load.' : left ? `${Q.plural(left, M.clients ? 'more client' : 'client')} at ${Q.usd(p.monthly)} a month ${left === 1 ? 'gets' : 'get'} you there.${M.clients ? ` You have ${M.clients}.` : ''}` : `You are there, with ${Q.plural(M.clients, 'client')}.`);
+  setText('hqToGo', !p ? 'No signal, so no prices yet. Your own shops are below.' : left ? `${Q.plural(left, M.clients ? 'more client' : 'client')} at ${Q.usd(p.monthly)} a month ${left === 1 ? 'gets' : 'get'} you there.${M.clients ? ` You have ${M.clients}.` : ''}` : `You are there, with ${Q.plural(M.clients, 'client')}.`);
   $('hqView').replaceChildren(...(kinds.length ? [street(kinds)] : []), h('p', { class: 'sr', text: `${M.clients} lit windows for paying clients, ${warm} dim ones for shops you are talking to, ${left - warm} dark ones to go.` }));
   $('hqPicks').replaceChildren(...data.packages.map((x) => h('button', { type: 'button', 'aria-pressed': String(x.id === p.id), 'data-pkg': x.id, on: () => { pick.pkg = x.id; put(Q.PICK_KEY, pick); drawStreet(); drawPlan(); const b = $('hqPicks').querySelector(`[data-pkg="${x.id}"]`); if (b) b.focus({ preventScroll: true }); } },
     h('b', { text: x.name }), h('small', { text: `${Q.usd(x.monthly)} a month` }))));
@@ -75,6 +84,7 @@ function drawMoves() {
     if (act && i === shown.findIndex((x) => !kept.some((d) => d.id === x.id))) act.classList.add('main');
     return h('li', { class: done ? 'done' : '' }, tick, h('div', {}, h('p', { class: 'hq-mt', text: m.text }), done ? null : h('p', { class: 'hq-mw', text: m.why }), act));
   }));
+  if (!shown.length) { setText('hqMovesN', ''); $('hqMovesFoot').replaceChildren(h('span', { text: 'The list did not load. ' }), h('button', { type: 'button', class: 'hq-link', text: 'Try again', on: () => location.reload() })); return; }
   const nDone = shown.filter((m) => kept.some((d) => d.id === m.id)).length, mins = shown.reduce((a, m) => a + (kept.some((d) => d.id === m.id) ? 0 : m.mins || 0), 0);
   setText('hqMovesN', nDone === shown.length ? 'All done' : mins ? `about ${mins} min` : '');
   const foot = $('hqMovesFoot');
@@ -104,7 +114,7 @@ function act(d, what) {
 function nextWorkday(n) { let t = today(); for (let i = 0; i < n;) { t = Q.addDays(t, 1); const w = new Date(t + 'T12:00:00Z').getUTCDay(); if (w > 0 && w < 6) i++; } return t; }
 function dealRow(d) {
   const site = data.sites[d.id], own = d.stage !== 'decide' && !d.from, late = d.next && d.next <= today();
-  const meta = [d.trade, d.town, d.next ? (d.stage === 'won' ? '' : 'next ' + dayWord(d.next)) : '', d.tries ? Q.plural(d.tries, 'try', 'tries') : '', d.from ? 'from Offers' : ''].filter(Boolean).join(' \u00b7 ');
+  const meta = [d.trade, d.town, d.next ? (d.stage === 'won' ? '' : (d.next < today() ? 'was due ' : d.next === today() ? 'due ' : 'next ') + dayWord(d.next)) : '', d.tries ? Q.plural(d.tries, 'try', 'tries') : '', d.from ? 'from Offers' : ''].filter(Boolean).join(' \u00b7 ');
   const body = h('div', { class: 'hq-deal-in' });
   if (d.why) body.append(h('p', { class: 'hq-mw', text: d.why }));
   if (d.note) body.append(h('p', { class: 'hq-mw', text: d.note }));
@@ -148,8 +158,8 @@ function drawPipe() {
     const list = (full ? r.items.slice(0, 5) : r.items).map(dealRow);
     if (full) list.push(h('button', { type: 'button', class: 'btn', text: `Show all ${r.n}`, on: () => { openStages.add(r.id + '+'); drawPipe(); } }));
     const det = h('details', { class: 'hq-stage' + (dim ? ' dim' : '') + (r.n ? '' : ' none'), 'data-stage': r.id, open: openStages.has(r.id) },
-      h('summary', {}, h('span', { class: 'hq-sn', text: r.label }), h('b', { text: String(r.n) }), h('em', { text: r.n ? Q.usd(r.usd) : '' }), dim ? null : h('i', { 'aria-hidden': 'true', style: `--p:${r.usd ? Math.max(3, Math.round(100 * r.usd / top)) : 0}%` })),
-      h('div', { class: 'hq-stage-in' }, ...(r.n ? [...kids, ...list] : [h('p', { class: 'hq-mw', text: r.empty })])));
+      h('summary', {}, h('span', { class: 'hq-sn', text: r.label }), h('b', { text: r.id === 'decide' && !bot ? '\u2013' : String(r.n) }), h('em', { text: r.n ? Q.usd(r.usd) : '' }), dim ? null : h('i', { 'aria-hidden': 'true', style: `--p:${r.usd ? Math.max(3, Math.round(100 * r.usd / top)) : 0}%` })),
+      h('div', { class: 'hq-stage-in' }, ...(r.n ? [...kids, ...list] : [h('p', { class: 'hq-mw', text: r.id === 'decide' && !bot ? 'The nightly shop list did not load.' : r.empty })])));
     det.addEventListener('toggle', () => { if (det.open) openStages.add(r.id); else openStages.delete(r.id); });
     return det;
   }).filter(Boolean));
@@ -171,22 +181,25 @@ function drawPlan() {
   const n = pick.pace, R = Q.road({ mrr: M.mrr, perMonth: n, p, churn: data.rates.churn, goal: Q.GOAL, months: 12 }), top = Math.max(Q.GOAL * 1.12, ...R.rows.map((r) => r.all));
   setText('hqPlanPick', p.name); setText('hqPaceT', `${Q.plural(n, 'new client')} a month`); $('hqPace').value = String(n);
   const mth = (m) => (m === 1 ? 'the first month' : `month ${m}`);
-  setText('hqPlanSay', !R.total ? `${Q.usd(Q.GOAL)} a month is over 5 years away at this pace.` : R.total === R.alone ? `${Q.usd(Q.GOAL)} a month in ${mth(R.total)}.` : `${Q.usd(Q.GOAL)} a month in ${mth(R.total)} with setup fees${R.alone ? `, in ${mth(R.alone)} from monthly plans alone` : '. Monthly plans alone take over 5 years'}.`);
+  const G5 = Q.usd(Q.GOAL) + ' a month';
+  setText('hqPlanSay', 'Estimate: ' + (!R.total ? `${G5} is over 5 years away at this pace.` : R.total === R.alone ? `${G5} in ${mth(R.total)}.` : `${G5} in ${mth(R.total)} with setup fees${R.alone ? `, in ${mth(R.alone)} from monthly plans alone` : '. Monthly plans alone take over 5 years'}.`));
   $('hqChart').setAttribute('aria-label', `The next 12 months at ${n} a month: month 6 ${Q.usd(R.rows[5].all)}, month 12 ${Q.usd(R.rows[11].all)}, of which ${Q.usd(R.rows[11].plans)} is monthly plans.`);
-  $('hqChart').replaceChildren(h('div', { class: 'hq-goal', style: `bottom:${100 * Q.GOAL / top}%` }, h('span', { text: Q.usd(Q.GOAL) })), h('div', { class: 'hq-bars' }, ...R.rows.map((r) => h('div', { class: r.all >= Q.GOAL ? 'on' : '' }, h('i', { class: 'fee', style: `height:${100 * r.setup / top}%` }), h('i', { class: 'plan', style: `height:${100 * r.plans / top}%` })))),
+  $('hqChart').replaceChildren(h('div', { class: 'hq-goal', style: `bottom:${100 * Q.GOAL / top}%` }, h('span', { text: Q.usd(Q.GOAL) })), h('div', { class: 'hq-bars' }, ...R.rows.map((r) => h('div', { class: r.all >= Q.GOAL ? 'on' : '' }, h('i', { class: 'bar-f', style: `height:${100 * r.setup / top}%` }), h('i', { class: 'bar-p', style: `height:${100 * r.plans / top}%` })))),
     h('div', { class: 'hq-axis' }, h('span', { text: 'Month 1' }), h('span', { text: '6' }), h('span', { text: '12' })));
   const sc = Q.score(log, today()), dials = n * (sc.own || data.rates.dials), a = [];
-  a.push(h('span', { class: 'hq-key plan', text: 'Monthly plans' }), h('span', { class: 'hq-key fee', text: 'Setup fees' }));
-  $('hqPlanNote').replaceChildren(...a, h('span', { class: 'hq-est', text: `${dials ? `About ${dials} calls a month, ${Math.ceil(dials / data.rates.days)} a workday. ` : ''}${sc.own ? `Your own rate, from ${sc.calls} calls: one client in ${sc.own}. ` : ''}Counts ${Math.round(data.rates.churn * 100)}% of clients leaving each month. ${sc.own ? 'An estimate' : 'Estimates'}, not a promise.` }));
+  a.push(h('span', { class: 'hq-key key-p', text: 'Monthly plans' }), h('span', { class: 'hq-key', text: 'Setup fees' }));
+  $('hqPlanNote').replaceChildren(...a);
+  setText('hqPlanIf', `If ${Q.plural(n, 'new client')} ${n === 1 ? 'signs' : 'sign'} every month and ${Math.round(data.rates.churn * 100)}% of clients leave. ${dials ? `That takes about ${dials} calls a month, ${Math.ceil(dials / data.rates.days)} a workday${sc.own ? ` (your own rate: one client in ${sc.own} of ${sc.calls} calls)` : ''}. ` : ''}Not a promise.`);
 }
 
 // ---------------------------------------------------------------------------------------------- services, team, week
+const names = (r) => r.slice(0, 3).map((x, i) => (i ? x.title.charAt(0).toLowerCase() + x.title.slice(1) : x.title)).join(', ') + (r.length > 3 ? ` and ${r.length - 3} more` : '');
 function drawSections() {
   const all = sections.flatMap((g) => g.rows), live = all.filter((r) => r.live).length;
   setText('hqAllN', all.length ? `${live} ready` : '');
-  if (!all.length) { $('hqGroups').replaceChildren(h('p', { class: 'hq-mw', text: 'The list did not load. Pull down to try again.' })); return; }
+  if (!all.length) { $('hqGroups').replaceChildren(h('p', { class: 'hq-mw', text: 'The list did not load. It comes back with your signal.' })); return; }
   $('hqGroups').replaceChildren(...sections.map((g) => { const on = g.rows.filter((r) => r.live), off = g.rows.filter((r) => !r.live);
-    return h('details', { class: 'hq-group', 'data-group': g.id }, h('summary', {}, h('span', { text: g.title }), h('small', { text: (on.length ? on : g.rows).slice(0, 3).map((r) => r.title).join(', ') })),
+    return h('details', { class: 'hq-group', 'data-group': g.id }, h('summary', {}, h('span', { text: g.title }), h('small', { text: names(on.length ? on : g.rows) + (off.length && on.length ? `. ${off.length} not ready yet` : '') })),
       h('ul', {}, ...[...on, ...off].map((r) => h('li', {}, r.live ? h('a', { class: 'hq-row', href: r.href, 'data-sec': r.id }, h('b', { text: r.title }), h('small', { text: (sums[r.id] && sums[r.id].label) || r.line }))
         : h('div', { class: 'hq-row soon', 'data-sec': r.id }, h('b', { text: r.title }), h('small', { text: r.line }), h('em', { text: 'Not ready yet' }))))));
   }));
@@ -244,6 +257,7 @@ function bind() {
     const r = Q.parseCopy(await file.text().catch(() => '')); if (!r.ok) { toast(r.error); return; }
     const before = deals; deals = { v: 1, deals: { ...deals.deals, ...r.state.deals } }; put(Q.DEALS_KEY, deals); paint(); toast(`${Q.plural(r.n, 'shop')} brought back.`, () => { deals = before; put(Q.DEALS_KEY, deals); paint(); });
   });
+  $('hqLineCopy').addEventListener('click', async () => { const t = $('hqLine').textContent; try { await navigator.clipboard.writeText(t); toast('Copied. Paste it on the PC, next to your intake.json.'); } catch (_) { const r = document.createRange(); r.selectNodeContents($('hqLine')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Copy is blocked here. The line is marked: press and hold it.'); } });
   // the lead list's long lists start short; a link into a folded part opens it first
   for (const b of document.querySelectorAll('.hq-all[data-for]')) {
     const box = $(b.getAttribute('data-for')), see = () => { b.hidden = !box.classList.contains('hq-short') || box.children.length <= 5; };
@@ -259,7 +273,9 @@ async function boot() {
   const pk = get(Q.PICK_KEY) || {}; pick = { pkg: data.packages.some((p) => p.id === pk.pkg) ? pk.pkg : (data.packages.find((p) => p.id === 'callengine') || data.packages[0] || {}).id || '', pace: Math.min(10, Math.max(1, Math.round(Q.num(pk.pace) || 3))) };
   const rows = sections.flatMap((g) => g.rows);
   for (const r of rows) { const s = Q.normSummary(get('agency.' + r.id + '.summary')); if (s) sums[r.id] = s; }
+  $('hq').classList.toggle('no-prices', !data.packages.length);
   bind(); drawWeek(); paint(); drawSections(); H.ready = true;
+  try { if (window.OLYMPUS && OLYMPUS.ready) OLYMPUS.ready(); } catch (_) { /* the opening screen leaves by itself */ }   // the HQ never waits for the practice list
   await Promise.all(rows.filter((r) => r.live && r.summary && !sums[r.id]).map(async (r) => { const s = Q.normSummary(await getJSON('./' + r.href + 'summary.json')); if (s) sums[r.id] = s; }));
   drawSections(); drawTeam(); H.full = true;
 }

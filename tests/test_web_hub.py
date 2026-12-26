@@ -43,8 +43,8 @@ def part_a():
     crm = ['id="heroNum"', 'id="today"', 'id="stages"', 'id="list"', 'id="detail"', 'id="planTable"', 'id="exportBtn"']
     check("a. the HQ comes first, then the whole lead list in its order, folded", html.index('id="hq"') < html.index('<details class="hq-fold hq-crm" id="crm">') < html.index(crm[0])
           and all(html.index(crm[i]) < html.index(crm[i + 1]) for i in range(len(crm) - 1)) and '<script type="module" src="agency.js' in html)
-    order = ['class="hq-street"', 'id="hqMoves"', 'id="hqStages"', 'id="hqPace"', 'id="hqGroups"', 'id="hqTeam"', 'id="hqWeek"', 'id="crm"']
-    check("a. the order he reads: the road, 3 moves, pipeline, how long, services, team, the week, practice", [html.index(x) for x in order] == sorted(html.index(x) for x in order))
+    order = ['class="hq-street"', 'id="hqMoves"', 'id="hqGroups"', 'id="hqStages"', 'id="hqPace"', 'id="hqTeam"', 'id="hqWeek"', 'id="crm"']
+    check("a. the order he reads: the road, 3 moves, services, pipeline, how long, team, the week, practice", [html.index(x) for x in order] == sorted(html.index(x) for x in order))
     check("a. this week: 6 rows (Mon-Sat), each with a checkbox and a link", len(re.findall(r'<li data-day="[1-6]"><label><input type="checkbox">', html)) == 6)
     check("a. hq.js: text only, one storage writer, only its own agency.hq.* keys, no POST / beacon / dialling",
           not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|sendBeacon|method:\s*['\"]POST|tel:|sms:|mailto:", js + core)
@@ -146,6 +146,15 @@ def part_c(shots):
                     check(f"c. a promise he wrote down is the first move ({nxt2!r}); a seeded Audit summary shows on its row ({aud!r})", nxt2 == "Follow up with Sample Creek Plumbing" and aud == "3 sites audited", (nxt2, aud))
                     check("c. a win in the practice city adds no dollar to the road", pg.text_content("#hqMrr") == "$0", pg.text_content("#hqMrr"))
                     pg.evaluate("document.getElementById('hqWeekFold').open = true")
+                    look = pg.evaluate("[...document.querySelectorAll('#hqView .shop')].map((g) => g.dataset.look)")
+                    check(f"c. the street: {len(look)} shops, no two alike, none lit before a client pays", len(look) == 17 and len(set(look)) == 17 and pg.locator("#hqView .lit").count() == 0, look)
+                    pg.evaluate("""(() => { const k = 'agency.hq.deals.v1', s = JSON.parse(localStorage.getItem(k)); s.deals['you-1'].stage = 'won'; s.deals['you-1'].won = '2026-12-01'; localStorage.setItem(k, JSON.stringify(s)); window.dispatchEvent(new StorageEvent('storage', { key: k })); })()""")
+                    check("c. a client he entered lights exactly one shop", pg.locator("#hqView .lit").count() == 1, pg.locator("#hqView .lit").count())
+                    say, cond = pg.text_content("#hqPlanSay"), pg.text_content("#hqPlanIf")
+                    check("c. months to $5,000 say estimate, the assumptions right under it", say.startswith("Estimate: ") and "every month" in cond and "3% of clients leave" in cond and "calls a month" in cond, (say, cond))
+                    check("c. one line makes everything for a client, with a copy button", pg.text_content("#hqLine") == "python -m agency.deliver intake.json --out client" and pg.locator("#hqLineCopy").count() == 1)
+                    tiny = pg.evaluate("""[...document.querySelectorAll('nav.oc-tabbar span, .hq *')].filter((e) => e.childElementCount === 0 && e.textContent.trim() && e.getBoundingClientRect().width > 2 && parseFloat(getComputedStyle(e).fontSize) < 13).map((e) => e.textContent.slice(0, 30))""")
+                    check("c. no text under 13 px, the six tabs included", not tiny, tiny)
                     pg.check('#hqWeek li[data-day="3"] input')
                     pg.reload()
                     pg.wait_for_function("window.AGENCY_HQ && window.AGENCY_HQ.full", timeout=20000)

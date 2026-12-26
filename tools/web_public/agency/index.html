@@ -39,7 +39,7 @@
 <body>
 <main id="app">
   <header class="top">
-    <div class="brand"><div><h1 class="ag-title">Agency</h1><p class="sub">Your website business HQ</p></div></div>
+    <div class="brand"><div><h1 class="ag-title">Agency HQ</h1><p class="sub">Your marketing agency for local shops</p></div></div>
   </header>
 
   <!-- AGENCY HQ (a-hq 12-26): the owner's cockpit. hq.js fills it from hqcore.js (pure). His own entries stay on this phone; every box keeps its height while it loads. -->
@@ -55,11 +55,20 @@
       <div class="hq-picks" id="hqPicks" role="group" aria-label="What each new client buys"></div>
     </section>
 
-    <div class="hq-col">
     <section class="hq-box-card hq-moves" aria-labelledby="hqMovesH">
       <div class="hq-head"><h2 id="hqMovesH">Today’s 3 moves</h2><span class="hq-quiet" id="hqMovesN"></span></div>
       <ol class="hq-mlist" id="hqMoves"><li class="hq-ghost"></li><li class="hq-ghost"></li><li class="hq-ghost"></li></ol>
       <p class="hq-quiet" id="hqMovesFoot">Nothing is sent or called from here. You do each one.</p>
+    </section>
+
+    <section class="hq-box-card" id="hqAll" aria-labelledby="hqAllH">
+      <div class="hq-head"><h2 id="hqAllH">Everything you can do</h2><span class="hq-quiet" id="hqAllN"></span></div>
+      <div class="hq-groups" id="hqGroups"></div>
+      <div class="hq-one" id="hqOne"><h3>Make everything for a client</h3>
+        <p class="hq-quiet">One client form in, every file out: website, proposal, posts, ads, emails. Runs on the PC, sends nothing.</p>
+        <div class="hq-cmd"><code id="hqLine">python -m agency.deliver intake.json --out client</code><button class="btn" type="button" id="hqLineCopy">Copy</button></div>
+        <p class="hq-quiet">That line is for a practice client. For a real one leave out <b>--out client</b>: the files then go to a private folder.</p>
+      </div>
     </section>
 
     <section class="hq-box-card" id="hqPipe" aria-labelledby="hqPipeH">
@@ -78,29 +87,23 @@
       </details>
     </section>
 
-    </div>
-    <div class="hq-col">
-    <section class="hq-box-card" aria-labelledby="hqPlanH">
+    <section class="hq-box-card" id="hqPlan" aria-labelledby="hqPlanH">
       <div class="hq-head"><h2 id="hqPlanH">How long it takes</h2><span class="hq-quiet" id="hqPlanPick"></span></div>
       <p class="hq-answer" id="hqPlanSay" aria-live="polite"></p>
+      <p class="hq-quiet" id="hqPlanIf"></p>
       <div class="hq-chart" id="hqChart" role="img"></div>
       <label class="hq-range"><span id="hqPaceT">3 new clients a month</span><input id="hqPace" type="range" min="1" max="10" step="1" value="3"></label>
       <p class="hq-quiet" id="hqPlanNote"></p>
     </section>
 
-    <section class="hq-box-card" aria-labelledby="hqAllH">
-      <div class="hq-head"><h2 id="hqAllH">Services and tools</h2><span class="hq-quiet" id="hqAllN"></span></div>
-      <div class="hq-groups" id="hqGroups"></div>
-    </section>
 
-    <section class="hq-box-card" aria-labelledby="hqTeamH">
+    <section class="hq-box-card" id="hqTeamBox" aria-labelledby="hqTeamH">
       <div class="hq-head"><h2 id="hqTeamH">Your team</h2><span class="hq-quiet" id="hqTeamN"></span></div>
       <p class="hq-quiet">Programs and Claude. None of them sends, calls or spends. Copy a job, paste it to Claude.</p>
       <ul class="hq-team" id="hqTeam"></ul>
       <button class="btn hq-all" type="button" id="hqTeamAll" hidden>Show the whole team</button>
     </section>
 
-    </div>
 
     <details class="hq-fold" id="hqWeekFold"><summary><span>This week</span><span class="hq-quiet" id="hqWeekCount">0 of 6 done</span></summary>
       <div class="hq-in">

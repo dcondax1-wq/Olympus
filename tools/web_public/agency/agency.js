@@ -121,7 +121,7 @@ function renderPlan() {
     tb.appendChild(tr);
   }
   if (p && p.pace) {
-    $('planLead').textContent = `${p.pace.new_per_month} new clients a month reaches ${C.money(S.data.goal)} a month in about ${p.pace.months_to_goal} months: about ${p.pace.dials} calls a month (${p.pace.dials_per_day} a working day, ${p.pace.hours_per_week} hours a week).`;
+    $('planLead').textContent = `Estimate: ${p.pace.new_per_month} new clients a month reaches ${C.money(S.data.goal)} a month in about ${p.pace.months_to_goal} months: about ${p.pace.dials} calls a month (${p.pace.dials_per_day} a working day, ${p.pace.hours_per_week} hours a week).`;
     $('planNote').textContent = `Average sale ${C.money(p.avg_setup)} to start + ${C.money(p.avg_monthly)} a month; care plans lose ${Math.round((p.churn || 0) * 100)}% a month. The call rates are estimates: replace them with your own after two weeks. Care plans alone would need ${p.care_clients_for_goal_alone} clients.`;
   } else { $('planLead').textContent = 'The plan appears after the next run of the website machine.'; $('planNote').textContent = ''; }
 }
@@ -169,7 +169,7 @@ async function boot() {
   const [fx, mine, sample] = await Promise.all([getJSON('./fixture.json'), forced || !window.AGENCY_MINE ? null : getJSON('./my_leads.json'), forced ? null : getJSON('./leads.json')]);
   let D = C.normData(mine) || C.normData(sample);
   if (D && !D.demo) S.demo = false; else { S.demo = true; D = C.normData(fx); }
-  if (!D) { say('No leads yet: run the website machine on the PC (tools/bat/RUN_AGENCY.bat).'); S.ready = true; return; }
+  if (!D) { say('No leads yet: run the website machine on the PC (tools/bat/RUN_AGENCY.bat).'); S.ready = true; try { if (O && O.ready) O.ready(); } catch (_) { /* nothing */ } return; }
   S.data = D;
   S.state = loadState();
   const want = q.get('lead'); S.pick = want && D.leads.some((l) => l.id === want) ? want : '';
