@@ -32,9 +32,9 @@ function build() {
   D.curve = M.curve(p.equity); D.dd = M.drawdown(D.curve); D.perf = M.perf(D.trades);
   const start = num(a.start) ?? (D.curve[0] ? D.curve[0][1] : null), eq = num(a.equity) ?? (D.curve.length ? D.curve[D.curve.length - 1][1] : null);
   const dep = num(a.deployed) ?? (D.positions.length ? D.positions.reduce((x, t) => x + (t.cost || 0), 0) : null);
-  const of = v => v === null || !eq ? null : v / eq * 100, ofs = v => v === null || !start ? null : v / start * 100;
+  const U = M.policy(st.policy).inPct ? 1 : 100, of = v => v === null || !eq ? null : v / eq * 100, ofs = v => v === null || !start ? null : v / start * 100;
   D.acc = eq === null ? null : { eq, start, growth: start ? (eq / start - 1) * 100 : null, cash: of(num(a.cash)), deployed: of(dep), real: ofs(num(a.realized)), unreal: ofs(num(a.unrealized)),
-    dd: D.dd.length ? -D.dd[D.dd.length - 1][1] : num(a.dd) === null ? null : Math.abs(num(a.dd)), maxDd: num(a.maxDd) !== null ? Math.abs(num(a.maxDd)) : D.dd.length ? -Math.min(...D.dd.map(x => x[1])) : null };
+    dd: D.dd.length ? -D.dd[D.dd.length - 1][1] : num(a.dd) === null ? null : Math.abs(num(a.dd)) * U, maxDd: num(a.maxDd) !== null ? Math.abs(num(a.maxDd)) * U : D.dd.length ? -Math.min(...D.dd.map(x => x[1])) : null };
   D.strats = arr(F.strategies && F.strategies.strategies).map(x => ({ ...x, lv: M.level(x.level) })).sort((x, y) => (num(x.rank) ?? 99) - (num(y.rank) ?? 99));
   D.sname = id => { const x = D.strats.find(q => q.id === id); return x ? String(x.name) : id === null ? 'Not labelled' : /[_-]/.test(id) || id === String(id).toLowerCase() ? M.words(id) : String(id); };
 }
@@ -53,7 +53,8 @@ const wide = c => { c.classList.add('wide'); return c; };
 const empty = (t, d) => h('div', 'empty', h('b', '', t), d ? h('p', '', d) : null);
 const kv = (rows, cls) => h('dl', 'kv ' + (cls || ''), rows.filter(Boolean).map(r => h('div', '', h('dt', '', r[0]), h('dd', r[2] || '', r[1] === null || r[1] === undefined || r[1] === '' ? h('span', 'nil', 'Not recorded') : r[1]))));
 const badge = d => h('span', 'badge ' + d.toLowerCase(), { PAPER: 'Paper trade', WATCH: 'Watch', PASS: 'Pass', TRADE: 'Trade' }[d] || M.words(d));
-const side = x => h('span', 'side-t ' + (x === 'YES' ? 'yes' : x === 'NO' ? 'no' : ''), x === '–' ? x : 'Buy ' + x);
+const buy = x => x === '–' ? x : x === 'SET' ? 'Buy the set' : 'Buy ' + x;
+const side = x => h('span', 'side-t ' + (x === 'YES' ? 'yes' : x === 'NO' ? 'no' : ''), buy(x));
 const go = to => { location.hash = '#/' + to; };
 const link = (t, to) => { const a = h('a', 'more', t); a.href = '#/' + to; return a; };
 const lev = n => n === null ? 'Not rated' : `Level ${n}: ${M.LEVELS[n][0].toLowerCase()}`;
@@ -70,16 +71,17 @@ function verdict() {
 }
 
 /* one opportunity row, the same on every screen size */
-function row(o) {
+const spanOf = l => { const m = Math.max(0, ...l.flatMap(o => o.breakeven === null ? [] : [o.fair, o.lo, o.hi].filter(x => x !== null).map(x => Math.abs(x - o.breakeven)))); return [.02, .05, .1, .15].find(x => x >= m) || .15; };
+function row(o, span) {
   const b = h('button', 'opp' + (o.closed ? ' closed' : '')); b.type = 'button';
   const t = h('span', 'o-t', h('b', '', o.title), h('small', '', o.contract && o.contract !== o.title ? o.contract : D.sname(o.strategy)));
   const left = o.closed ? 'Closed' : M.until(o.settles, D.now);
-  b.append(t, h('span', 'o-s', side(o.side), h('small', '', 'at ' + cents(o.price))), h('span', 'o-g', C.gauge(o)),
-    h('span', 'o-e ' + tone(o.net), cents(o.net, 1, true), h('small', '', 'per contract')), h('span', 'o-x', o.riskPct ? pct(o.riskPct, 1) : 'None', h('small', '', 'to risk')), h('span', 'o-w', left || '–', h('small', '', o.closed ? '' : 'to result')), h('span', 'o-d', badge(o.decision)));
+  b.append(t, h('span', 'o-s', side(o.side), h('small', '', 'at ' + cents(o.price, o.set ? 1 : 0))), h('span', 'o-g', C.gauge(o, span)),
+    h('span', 'o-e ' + tone(o.net), cents(o.net, 1, true), h('small', '', o.set ? 'per $1' : 'a contract')), h('span', 'o-x', o.riskPct ? pct(o.riskPct, 1) : 'None', h('small', '', 'to risk')), h('span', 'o-w', left || '–', h('small', '', o.closed ? '' : 'to result')), h('span', 'o-d', badge(o.decision)));
   b.setAttribute('aria-label', `${o.title}. ${o.side} at ${cents(o.price)}. Net edge ${cents(o.net, 1, true)}. ${o.decision}. Open the full report`);
   b.addEventListener('click', () => go('scan/' + encodeURIComponent(o.id))); return b;
 }
-const gaugeKey = () => h('p', 'gkey', h('span', '', h('i', 'be'), 'Break-even after costs'), h('span', '', h('i', 'bn'), 'Likely range'), h('span', '', h('i', 'dt'), 'Our estimate'));
+const gaugeKey = span => h('p', 'gkey', h('span', '', h('i', 'be'), 'Break-even after costs'), h('span', '', h('i', 'bn'), 'Likely range'), h('span', '', h('i', 'dt'), 'Our estimate'), h('span', '', `Ends are ${cents(span)} away`));
 
 /* ---- views */
 const V = {};
@@ -95,7 +97,7 @@ V.overview = () => {
   hero.append(acc); o.push(hero);
   if (a) o.push(kv([['Available', both(a.cash)], ['In open bets', both(a.deployed)], ['Settled profit', both(a.real, 2, true), tone(a.real)], ['Open profit', both(a.unreal, 2, true), tone(a.unreal)], ['Below its best', both(a.dd)], ['Worst drop', both(a.maxDd)]], 'strip'));
   const top = M.sortOpps(D.opps.filter(x => !x.closed && x.decision !== 'PASS'), 'best').slice(0, 5), near = top.length ? top : M.sortOpps(D.opps.filter(x => !x.closed), 'best').slice(0, 3);
-  o.push(wide(card(top.length ? 'Best right now' : 'Closest to a bet', top.length || !near.length ? null : 'All of these lose to costs or doubt, so the answer is pass.', near.length ? h('div', 'opps', near.map(row)) : empty('No open opportunities', D.files.scan ? 'Every contract in the last scan was turned down or has closed.' : 'They appear after the first scan.'), near.length ? gaugeKey() : null, D.opps.length ? link('All ' + D.opps.length + ' in the scanner', 'scan') : null)));
+  o.push(wide(card(top.length ? 'Best right now' : 'Closest to a bet', top.length || !near.length ? null : 'All of these lose to costs or doubt, so the answer is pass.', near.length ? h('div', 'opps', near.map(x => row(x, spanOf(near)))) : empty('No open opportunities', D.files.scan ? 'Every contract in the last scan was turned down or has closed.' : 'They appear after the first scan.'), near.length ? gaugeKey(spanOf(near)) : null, D.opps.length ? link('All ' + D.opps.length + ' in the scanner', 'scan') : null)));
   o.push(funnel(), h('div', 'stack', sources(), balance()));
   return o;
 };
@@ -128,14 +130,24 @@ V.scan = () => {
   const list = M.sortOpps(D.opps.filter(x => (u.dec === 'ALL' || x.decision === u.dec) && (!u.strat || x.strategy === u.strat)), u.by), cut = u.all ? list : list.slice(0, 40);
   const more = h('button', 'btn ghost', `Show all ${list.length}`); more.type = 'button'; more.addEventListener('click', () => { u.all = true; draw(); });
   o.push(h('div', 'filters', seg, h('div', 'sels', sel('f-s', 'Strategy', [['', 'Every strategy'], ...ids.map(i => [i, D.sname(i)])], u.strat, v => { u.strat = v; }), sel('f-b', 'Sort by', [['best', 'Best first'], ['net', 'Biggest edge'], ['roi', 'Biggest return'], ['soon', 'Soonest result'], ['liq', 'Most to buy']], u.by, v => { u.by = v; }))),
-    h('section', 'card wide', gaugeKey(), list.length ? h('div', 'opps', h('div', 'opp-h', ['Contract', 'Side', 'Break-even against our range', 'Net edge', 'Risk', 'Time', 'Decision'].map(x => h('span', '', x))), cut.map(row)) : empty('Nothing matches these filters', 'Pick All or another strategy.'), cut.length < list.length ? more : null), wide(funnel()));
+    h('section', 'card wide', gaugeKey(spanOf(cut)), list.length ? h('div', 'opps', h('div', 'opp-h', ['Contract', 'Side', 'Break-even against our range', 'Net edge', 'Risk', 'Time', 'Decision'].map(x => h('span', '', x))), cut.map(x => row(x, spanOf(cut)))) : empty('Nothing matches these filters', 'Pick All or another strategy.'), cut.length < list.length ? more : null), wide(funnel()));
   return o;
 };
 const head = (t, d) => h('div', 'vh', h('h2', '', t), d ? h('p', '', d) : null);
 
+function calibCard(none) {
+  const f = D.files.calib || {}, hist = f.source === 'history', cats = Object.keys(f.byCategory || {}).filter(k => M.bins({ bins: f.byCategory[k] && f.byCategory[k].bins || f.byCategory[k] }).length), pick = cats.includes(D.ui.cat) ? D.ui.cat : '', cb = M.bins(pick ? { bins: f.byCategory[pick].bins || f.byCategory[pick] } : f);
+  if (!cb.length) return card('Do our chances come true?', null, none('No checked forecasts yet', 'It fills as events settle.'));
+  const who = hist ? 'The price said' : 'We said', q = h('select', '', [['', 'Every kind of market'], ...cats.map(k => [k, M.words(k)])].map(([k, t]) => { const e = h('option', '', t); e.value = k; return e; })); q.id = 'f-c'; q.value = pick; q.setAttribute('aria-label', 'Kind of market'); q.addEventListener('change', () => { D.ui.cat = q.value; draw(); });
+  return card(hist ? 'Is the Kalshi price right?' : 'Do our chances come true?', hist ? 'Past markets, not our bets. Dots on the dashed line mean the price was fair.' : 'Dots on the dashed line mean yes. Bigger dot, more bets.', cats.length > 1 ? q : null, C.calib(cb, { xname: hist ? 'What the price said' : 'What we said', label: 'Calibration' }), C.table([who, 'It happened', '95% range', 'Count'], cb.map(b => [pct(b.p * 100), pct(b.a * 100), b.lo === null ? '–' : pct(b.lo * 100, 0) + ' to ' + pct(b.hi * 100, 0), int(b.n)])), f.note ? h('p', 'quiet', f.note) : null);
+}
 V.results = () => {
   const o = [head('Results', 'Recorded paper trades. No money was used.')], p = D.perf, st = (D.files.paper && D.files.paper.stats) || {}, a = D.acc, E = a ? a.start : 100, P = v => v === null ? null : v / E * 100;
   const u = v => pct(v, 1, true), eqP = D.curve.map(x => [x[0], (x[1] / E - 1) * 100]);
+  if (!p && eqP.length < 2) {
+    o.push(wide(card('No settled paper bets yet', null, h('p', '', 'The first result fills the account line, drops, expected against real profit, returns, fees and results by strategy. Nothing here is filled in with made-up numbers.'), D.positions.length ? link(D.positions.length + ' open now, see Risk', 'risk') : link('See what the scanner found', 'scan')))), o.push(wide(calibCard(empty)));
+    return o;
+  }
   if (p) o.push(kv([['Settled bets', int(p.n)], ['Won', pct(p.win, 0)], ['Profit factor', p.pf === null ? 'No losses yet' : p.pf.toFixed(2)], ['Net result', both(P(p.net), 2, true), tone(p.net)], ['Fees paid', both(P(p.fees), 2)], ['Longest losing run', int(p.streak)]], 'strip'));
   if (p && p.events < 100) o.push(h('p', 'note', `Only ${p.events} separate events so far. That is too few to tell skill from luck.`));
   const none = (t, d) => empty(t, d);
@@ -148,24 +160,24 @@ V.results = () => {
   } else o.push(card('Expected against real', null, none('Needs a few settled bets', 'It compares the edge we claimed with what came in.')));
   const rs = D.trades.filter(t => t.cost).map(t => t.pnl / t.cost * 100), H = M.hist(rs);
   o.push(card('What each bet returned', 'Profit as a share of what the bet cost.', H.length ? [C.columns(H, { fmt: v => pct(v, 0), label: 'Return per bet' }), C.table(['Return', 'Bets'], H.map(b => [pct(b.a, 0) + ' to ' + pct(b.b, 0), int(b.n)]))] : none('Needs a few settled bets')));
-  const cb = M.bins(D.files.calib), K = 20, ro = M.rolling(D.trades, K).map(x => [x[0], P(x[1])]), us = M.used([...D.trades, ...D.positions]).map(x => [x[0], P(x[1])]);
-  o.push(card('Do our chances come true?', 'Dots on the dashed line mean yes. Bigger dot, more bets.', cb.length ? [C.calib(cb, { label: 'Calibration' }), C.table(['We said', 'It happened', '95% range', 'Count'], cb.map(b => [pct(b.p * 100), pct(b.a * 100), b.lo === null ? '–' : pct(b.lo * 100, 0) + ' to ' + pct(b.hi * 100, 0), int(b.n)])), D.files.calib.note ? h('p', 'quiet', D.files.calib.note) : null] : none('No checked forecasts yet', 'It fills as events settle.')));
+  const K = 20, ro = M.rolling(D.trades, K).map(x => [x[0], P(x[1])]), us = M.used([...D.trades, ...D.positions]).map(x => [x[0], P(x[1])]);
+  o.push(calibCard(none));
   const roS = [{ name: 'Average', color: 'var(--up)', pts: ro }], usS = [{ name: 'In bets', color: 'var(--up)', area: true, base: 0, pts: us }];
   o.push(card('Is it getting better or worse?', `Average result of the last ${K} bets.`, ro.length > 1 ? [C.line(roS, { fmt: v => pct(v, 2, true), ref: { v: 0 }, min: .02, label: 'Rolling average result' }), C.lineTable(roS, { fmt: v => pct(v, 2, true) })] : none(`Needs more than ${K} settled bets`)),
     card('Money at work', 'Share of the starting account tied up in open bets.', us.length > 1 ? [C.line(usS, { fmt: v => pct(v, 1), step: true, ref: { v: 0 }, label: 'Money in open bets over time' }), C.lineTable(usS, { fmt: v => pct(v, 1) })] : none('No bets opened yet')));
   const grp = (t, file, key) => { let g = M.group(D.trades, key); if (!g.length || (g.length === 1 && g[0].name === 'Not labelled')) g = M.groups(D.files.paper && D.files.paper[file]); g = g.filter(x => x.n !== 0 || x.net);
     return card(t, 'Net profit as a share of the starting account.', g.length ? C.bars(g.map(x => ({ name: key === 'strategy' ? D.sname(x.name) : M.words(x.name), v: P(x.net), text: pct(P(x.net), 2, true), note: x.n !== null ? int(x.n) + (x.n === 1 ? ' bet' : ' bets') : null }))) : none('No settled bets yet')); };
   o.push(grp('By strategy', 'byStrategy', 'strategy'), grp('By kind of market', 'byCategory', 'category'));
-  if (p) o.push(card('Costs and scores', null, kv([['Average win', both(P(p.avgWin), 2, true)], ['Average loss', both(P(p.avgLoss), 2, true)], ['Fees as a share of money used', p.cost ? pct(p.fees / p.cost * 100, 2) : null], ['Slippage paid', p.slip ? both(P(p.slip), 2) : null], ['Separate events', int(p.events)], ['Brier score', p.brier === null ? null : p.brier.toFixed(3) + ' (0.25 is a coin flip)'], ...Object.entries(st).filter(([k, v]) => num(v) !== null && !/^(n|trades|win|net|pf|fees|brier|settled|losing|avg)/i.test(k)).slice(0, 10).map(([k, v]) => [M.words(k), String(+(+v).toFixed(3))])], 'list')));
+  if (p) o.push(card('Costs and scores', null, kv([['Average win', both(P(p.avgWin), 2, true)], ['Average loss', both(P(p.avgLoss), 2, true)], ['Fees as a share of money used', p.cost ? pct(p.fees / p.cost * 100, 2) : null], ['Slippage paid', p.slip ? both(P(p.slip), 2) : null], ['Separate events', int(p.events)], ...(() => { const f = st.forecast || {}, d = st.drawdown || {}, n = num(st.perEventLo) !== null ? `${pct(P(num(st.perEvent)), 2, true)} (${pct(P(num(st.perEventLo)), 2, true)} to ${pct(P(num(st.perEventHi)), 2, true)})` : null; return [['Average per event, with its 95% range', n], ['Worst 1 in 20 bets, average', num(st.shortfall) === null ? null : both(P(num(st.shortfall)), 2, true)], ['Longest recovery', num(d.recoveryDays) === null ? null : Math.round(d.recoveryDays) + ' days'],
+    ['Orders that filled', num(st.fillRate) === null ? null : pct(st.fillRate * 100, 0)], ['Forecast error (Brier, lower is better)', num(f.brier) !== null ? (+f.brier).toFixed(3) : p.brier === null ? null : p.brier.toFixed(3)], ['Same score for the market price', num(f.brierMarket) === null ? null : (+f.brierMarket).toFixed(3)], ['Log loss', num(f.logLoss) === null ? null : (+f.logLoss).toFixed(3)]].filter(r => r[1] !== null); })()], 'list')));
   if (D.trades.length) { const l = [...D.trades].sort((x, y) => (y.settled || 0) - (x.settled || 0)).slice(0, 6);
     o.push(card('Latest settled bets', null, h('ul', 'tl', l.map(t => h('li', '', h('div', '', h('b', '', t.title), h('small', '', [t.contract, t.side && t.side + ' at ' + cents(t.price), t.settled && C.day(t.settled)].filter(Boolean).join(', '))), h('span', tone(t.pnl), pct(P(t.pnl), 2, true))))))); }
   return o;
 };
 
-const LIMIT = [['event', /event/i], ['corr', /corr|category|group|cluster/i], ['total', /total|open|portfolio/i], ['trade', /trade|bet|position/i], ['cash', /cash|reserve/i]];
-function policy() { const p = (D.files.state && D.files.state.policy) || {}, l = {}; for (const [k, v] of Object.entries(p)) { if (num(v) === null) continue; const hit = LIMIT.find(([n, re]) => re.test(k) && l[n] === undefined && !/kelly|count|min(?!.*cash)|scale/i.test(k)); if (hit) l[hit[0]] = num(v); } return { all: p, l }; }
+const POL = () => M.policy(D.files.state && D.files.state.policy);
 function warnings() {
-  const w = [], { l } = policy(), a = D.acc;
+  const w = [], P = POL(), l = { total: P.get('total'), event: P.get('event') }, a = D.acc;
   if (D.scanAt !== null && D.now - D.scanAt > 6 * 36e5) w.push(`The last scan is ${M.ago(D.scanAt, D.now).replace(' ago', '')} old. Treat its prices as history.`);
   for (const q of arr(D.files.state && D.files.state.sources)) if (!q.ok) w.push(sourceName(q) + ' is down' + (q.note ? ': ' + q.note : '.'));
   if (a && l.total && a.deployed > l.total + .01) w.push(`Open bets use ${pct(a.deployed)}, over the ${pct(l.total)} limit.`);
@@ -174,29 +186,30 @@ function warnings() {
   return w.filter(Boolean);
 }
 V.risk = () => {
-  const o = [head('Risk', 'What could go wrong, counted as if every open bet loses.')], a = D.acc, { all, l } = policy(), st = D.files.state, w = warnings();
+  const o = [head('Risk', 'What could go wrong, counted as if every open bet loses.')], a = D.acc, P = POL(), l = { total: P.get('total'), event: P.get('event'), group: P.get('group'), category: P.get('category') }, st = D.files.state, w = warnings();
   o.push(h('section', 'sysbar ' + (w.length ? 'has' : ''), h('div', '', h('b', '', w.length ? w.length + (w.length === 1 ? ' thing to know' : ' things to know') : st ? 'No warnings' : 'No engine file yet'), w.length ? h('ul', '', w.map(x => h('li', 'warn', x))) : h('p', '', st ? 'Every source answered and every limit holds.' : 'Warnings appear once the paper engine has run.')), h('p', 'off', st && st.live ? 'The engine file says live trading is on. This page cannot trade.' : 'Real orders are off. This page cannot send one.')));
   const dep = a ? a.deployed : null, worst = dep === null ? null : -dep, grow = a ? a.growth : null;
   o.push(kv([['Lost if every open bet fails', both(worst, 1), tone(worst)], ['Account after that', a && dep !== null ? both((1 + (grow || 0) / 100) * (100 - dep)) : null], ['Risk budget left', l.total && dep !== null ? both(Math.max(0, l.total - dep)) : null], ['Open bets', st || D.files.paper ? int(D.positions.length) : null]], 'strip four'));
   const eq = a ? a.eq : null, ex = (t, key, cap, d) => { const e = M.exposure(D.positions, key, eq).filter(x => x.pct !== null), m = Math.max(cap || 0, ...e.map(x => x.pct), 1) * 1.08;
     return card(t, d + (cap ? ` The tick marks the ${pct(cap)} limit.` : ''), e.length ? C.bars(e.map(x => ({ name: key === 'strategy' ? D.sname(x.name) : key === 'category' ? M.words(x.name) : x.name, v: x.pct, text: both(x.pct), cap, note: int(x.n) + (x.n === 1 ? ' bet' : ' bets') })), { max: m }) : empty('No open bets', 'All of the paper account is in cash.')); };
-  o.push(ex('By event', 'event', l.event, 'Money that rides on one result.'), ex('By kind of market', 'category', l.corr, 'Bets that tend to win or lose together.'));
-  const groups = M.exposure(D.positions, 'event', eq).filter(x => x.n > 1);
-  o.push(card('Bets tied together', null, groups.length ? h('ul', 'plain', groups.map(g => h('li', '', h('b', '', g.name), ` ${g.n} bets on the same result, ${pct(g.pct)} of the account.`))) : empty('None right now', 'Two bets on the same event would be listed here.')));
-  const pol = Object.entries(all);
-  o.push(card('The rules it sizes by', 'All limits are a share of the account, so they fit any balance.', pol.length ? kv(pol.map(([k, v]) => [M.words(k), num(v) === null ? (v && typeof v === 'object' ? JSON.stringify(v).replace(/["{}[\]]/g, '').replace(/,/g, ', ').replace(/:/g, ' ') : String(v)) : /pct|cap|max|min|cash|per|total|event|dd|draw|corr|loss|expos/i.test(k) && !/hour|min(utes)?$|count|spread|cents/i.test(k) ? both(num(v)) : String(v)]), 'list') : empty('No rules file yet')));
+  o.push(ex('By event', 'event', l.event, 'Money that rides on one result.'), ex('By kind of market', 'category', l.category, 'Weather, metals, sports and so on.'));
+  const groups = M.exposure(D.positions, 'group', eq).filter(x => x.n > 1);
+  o.push(card('Bets tied together', l.group ? `Bets that win or lose together count as one, up to ${pct(l.group)}.` : null, groups.length ? h('ul', 'plain', groups.map(g => h('li', '', h('b', '', (D.positions.find(p => (p.group || 'Not labelled') === g.name) || g).title || g.name), ` ${g.n} bets tied together, ${pct(g.pct)} of the account.`))) : empty('None right now', 'Two bets on one event, or on the same move, would be listed here.')));
+  o.push(card('The rules it sizes by', (P.provisional ? 'Provisional until the paper record is long enough. ' : '') + 'All limits are a share of the account, so they fit any balance.', P.rules.length ? kv(P.rules.map(r => [r.label, r.cents !== undefined ? +r.cents.toFixed(2) + '¢ a contract' : /Kelly|Weight|on offer/.test(r.label) ? pct(r.v, 0) : both(r.v, 0)]), 'list') : empty('No rules file yet')));
   if (D.positions.length) o.push(card('Open paper bets', null, h('ul', 'tl', D.positions.map(t => h('li', '', h('div', '', h('b', '', t.title), h('small', '', [t.contract, t.side + ' at ' + cents(t.price), t.settles && 'result in ' + M.until(t.settles, D.now)].filter(Boolean).join(', '))), h('span', '', eq && t.cost !== null ? pct(t.cost / eq * 100) : '–'))))));
   o.push(sources()); return o;
 };
 
-const X = v => num(v) === null ? '–' : (v >= 100 ? int(v) : (+v).toFixed(2)) + '×';
+const X = v => num(v) === null ? '–' : v < .01 ? 'under 0.01×' : (v >= 100 ? int(v) : (+v).toFixed(2)) + '×';
 const heat = v => { const c = h('td', 'heat', v === null ? '–' : v > 0 && v < 1 ? '<1' : int(v)); if (v !== null) c.style.setProperty('--k', Math.round(Math.min(100, v) * .8) + '%'); return c; };
 V.simulate = () => {
   const o = [head('Simulate', 'Simulated, never a forecast. It shows how sizing changes the ride, even with the same edge.')], f = D.files.sims, ps = arr(f && f.policies);
   o.push(wide(whatIf()));
-  const asM = v => num(v);
-  o.push(wide(card('How big should each bet be?', f && f.note ? f.note : 'Each line is one sizing rule. Dot: the typical end. Bar: 9 in 10 endings.', ps.length ? [C.spreads(ps.map(p => ({ name: String(p.name || p.id || 'Unnamed rule'), median: asM(p.median), p5: asM(p.p5), p10: asM(p.p10), p90: asM(p.p90), p95: asM(p.p95) })), { x: X, label: 'Range of endings for each sizing rule' }),
-    h('h3', '', 'Chance of a drop this deep, in percent'), h('div', 'tbw', h('table', 'tb hm', h('thead', '', h('tr', '', ['Rule', '10%', '25%', '50%', '75%', '90%', 'Ruin', '2×'].map(x => h('th', '', x)))), h('tbody', '', ps.map(p => { const d = p.dd || {}, q = v => { const n = num(v); return n === null ? null : n; }; return h('tr', '', h('th', '', p.name || p.id || 'Unnamed rule'), ...[10, 25, 50, 75, 90].map(k => heat(q(d[k]))), heat(q(p.ruin)), h('td', '', num(p.double) === null ? '–' : int(p.double))); }))))] : empty('No engine simulation yet', 'The simulator above works now, on this phone.'))));
+  const sc = arr(f && f.scenarios).filter(x => arr(x.policies).length), cur = sc.find(x => x.id === D.ui.world) || sc[0], list = cur ? cur.policies : ps, k = M.simScale(f), nm = p => String(p.name || p.id || 'Unnamed rule'), sh = p => nm(p).replace(/\s*\(.*\)$/, ''), q = v => num(v) === null ? null : v * k;
+  const pick = h('select', 'world', sc.map(x => { const e = h('option', '', x.name || x.id); e.value = x.id; return e; })); pick.id = 'f-w'; if (cur) pick.value = cur.id; pick.setAttribute('aria-label', 'What happens in the simulated world'); pick.addEventListener('change', () => { D.ui.world = pick.value; draw(); });
+  const A = (f && f.assumptions) || {}, set = [num(A.days) && int(A.days) + ' days', num(A.bets) && A.bets + ' bets a day', num(A.paths) && int(A.paths) + ' accounts'].filter(Boolean).join(', '), long = list.filter(p => sh(p) !== nm(p));
+  o.push(wide(card('How big should each bet be?', (f && f.note ? f.note : 'Each line is one sizing rule.') + (set ? ' ' + set + '.' : ''), list.length ? [sc.length > 1 ? pick : null, C.spreads(list.map(p => ({ name: sh(p), median: num(p.median), p5: num(p.p5), p10: num(p.p10), p90: num(p.p90), p95: num(p.p95) })), { x: X, label: 'Range of endings for each sizing rule' }), C.legend([['Typical ending', 'var(--ink)'], ['8 in 10 endings', 'var(--up)'], ['9 in 10', 'var(--fan-i)'], ['Start', 'var(--ax)', true]]),
+    h('h3', '', 'Chance of a drop this deep, in percent'), h('div', 'tbw', h('table', 'tb hm', h('thead', '', h('tr', '', ['Rule', '10%', '25%', '50%', '75%', '90%', 'Ruin', '2×'].map(x => h('th', '', x)))), h('tbody', '', list.map(p => { const d = p.dd || {}; return h('tr', '', h('th', '', sh(p)), ...[10, 25, 50, 75, 90].map(n => heat(q(d[n]))), heat(q(p.ruin)), h('td', '', q(p.double) === null ? '–' : int(q(p.double)))); })))), h('p', 'quiet hn', 'Ruin: ever under a tenth of the start. 2×: doubled at some point.' + long.map(p => ` ${sh(p)}: ${/\((.*)\)$/.exec(nm(p))[1]}.`).join(''))] : empty('No engine simulation yet', 'The simulator above works now, on this phone.'))));
   return o;
 };
 function whatIf() {
@@ -219,6 +232,8 @@ V.evidence = () => {
   if (S.length) {
     const by = M.LEVELS.map((x, i) => S.filter(q => q.lv === i));
     o.push(h('section', 'ladder', M.LEVELS.map(([n, d], i) => h('div', 'rg' + (by[i].length ? ' has' : ''), h('b', '', i), h('div', '', h('h3', '', n), h('p', '', d)), h('strong', '', by[i].length ? by[i].length + (by[i].length === 1 ? ' idea' : ' ideas') : 'None'))).reverse()));
+    const fr = S.map(x => ({ name: String(x.name || x.id) + (num(first(x.numbers, 'olderHalf')) < 0 ? ' (newer half; the older half lost)' : ''), v: num(first(x.numbers, 'netPer$1')), lo: num(first(x.numbers, 'ciLow')), hi: num(first(x.numbers, 'ciHigh')) })).filter(r => r.v !== null && r.lo !== null && r.hi !== null).map(r => ({ ...r, v: r.v * 100, lo: r.lo * 100, hi: r.hi * 100 }));
+    if (fr.length) o.push(wide(card('Did it make money in the tests?', 'Tested on past markets, after costs: profit per $1 bet. If the bar touches 0%, it could be luck.', C.forest(fr, { label: 'Tested profit per dollar with its 95% range' }), C.table(['Idea', 'Per $1', '95% range'], fr.map(r => [r.name, pct(r.v, 1, true), pct(r.lo, 0, true) + ' to ' + pct(r.hi, 0, true)])))));
     o.push(h('section', 'strats wide', S.map(strat)));
   } else o.push(wide(card('Strategies', null, empty('No strategies rated yet', 'Each idea gets a level from 0 to 5 here, with the test behind it.'))));
   const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')); o.push(wide(card('Research summary', 'Written by the research side of this project.', box)));
@@ -235,21 +250,21 @@ function sumNodes(b) {
 }
 const txt = v => v === null || v === undefined || v === '' ? null : Array.isArray(v) ? v.map(txt).filter(Boolean).join('; ') : typeof v === 'object' ? Object.entries(v).map(([k, q]) => M.words(k) + ' ' + txt(q)).join(', ') : String(v);
 function strat(x) {
-  const d = h('details', 'strat'), nums = Object.entries(x.numbers || {}).filter(([, v]) => txt(v) !== null);
-  d.append(h('summary', '', h('span', 'sn', h('b', '', x.name || x.id || 'Unnamed idea'), h('small', '', lev(x.lv))), C.rungs(x.lv), h('span', 'sv', txt(x.verdict) || txt(x.hypothesis) || '')),
-    h('div', 'sb', kv([['Why it might work', txt(x.hypothesis)], ['Where the edge comes from', txt(x.edge)], ['Evidence so far', txt(x.evidence)], ['What kills it', txt(x.fails)], ['Data it needs', txt(x.data)], ['Risk', txt(x.risk)], ['Money it needs', txt(x.capital)], ['Room to grow', txt(x.scale)], ['Competition', txt(x.competition)]].filter(r => r[1]), 'prose'),
-      nums.length ? kv(nums.map(([k, v]) => [M.words(k), typeof v === 'number' ? String(+v.toFixed(4)) : txt(v)]), 'nums') : null));
+  const d = h('details', 'strat'), nums = M.facts(x.numbers);
+  d.append(h('summary', '', h('span', 'sn', h('b', '', x.name || x.id || 'Unnamed idea'), h('small', '', lev(x.lv) + (x.running ? ', in the scanner now' : ''))), C.rungs(x.lv), h('span', 'sv', txt(x.verdict) || txt(x.hypothesis) || '')),
+    h('div', 'sb', kv([['Why it might work', txt(x.hypothesis)], ['Where the edge comes from', txt(x.edge)], ['Evidence so far', txt(x.evidence)], ['What kills it', txt(x.fails)], ['Data it needs', txt(x.data)], ['Risk', txt(x.risk)], ['Money it needs', txt(x.capital)], ['Room to grow', txt(x.scale)], ['Competition', txt(x.competition)], ['Hard to build?', txt(x.complexity)], ['Hard to prove?', txt(x.validation)]].filter(r => r[1]), 'prose'),
+      nums.length ? kv(nums, 'nums') : null));
   return d;
 }
 
 /* ---- the full report (the owner's format, docs/projects/KALSHI.md section 13) */
 function report(o) {
-  const a = D.acc, same = D.positions.filter(p => p.event && (p.event === o.event || p.event === o.title)), kin = D.positions.filter(p => p.strategy === o.strategy && !same.includes(p)), q = M.contracts(o, bal()), cl = M.clears(o), r = o.raw, x = (...k) => txt(first(r, ...k));
+  const a = D.acc, U = o.set ? ' per $1 the set pays' : '', same = D.positions.filter(p => p.event && (p.event === o.event || p.event === o.title)), kin = D.positions.filter(p => p.strategy === o.strategy && !same.includes(p)), q = M.contracts(o, bal()), cl = M.clears(o), r = o.raw, x = (...k) => txt(first(r, ...k));
   const conf = (cl === 'all' ? 'The whole likely range beats break-even.' : cl === 'some' ? 'Part of the likely range still loses.' : cl === 'none' ? 'Our estimate does not beat break-even.' : '') + (o.level !== null ? ' ' + lev(o.level) + '.' : '');
   return [
-    ['', [['Contract', o.contract || o.ticker], ['Direction', o.side === '–' ? null : 'Buy ' + o.side], ['Strategy', D.sname(o.strategy)], ['Price read', D.scanAt !== null ? C.stamp(D.scanAt) : null], ['Closes', o.closes ? C.stamp(o.closes) : null], ['Who decides the result', x('source', 'resolution')]]],
-    ['Pricing', [['Price to buy now', cents(o.price, 1)], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Expected return', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
-    ['Risk', [['Share of the account to risk', o.riskPct ? both(o.riskPct, 2) : 'None'], ['Contracts for your balance', !o.riskPct ? 'None' : bal() ? (q === 0 ? 'None: one contract is over the budget' : int(q)) : 'Type your balance on Overview'], ['Most you can lose', o.maxLoss === null ? null : usd(o.maxLoss) + ' a contract'], ['Most you can win', o.maxGain === null ? null : usd(o.maxGain) + ' a contract'], ['Account in bets after this', a && a.deployed !== null && o.riskPct !== null ? both(a.deployed + o.riskPct) : null], ['Tied to open bets', same.length ? same.length + ' on the same event' : kin.length ? kin.length + ' from the same strategy' : 'None'], ['Time to the result', M.until(o.settles, D.now)], ['Contracts on offer', o.liq === null ? null : int(o.liq)]]],
+    ['', [['Contract', o.contract || o.ticker], ['Direction', o.side === '–' ? null : buy(o.side)], ...(o.set ? [['What the set is', arr(r.legs).map(g => `${g.side} ${String(g.ticker || '').replace(String(o.ticker) + '-', '')} at ${cents(num(g.price), 1)}`).join(', ') || null], ['The set always pays at least', usd(o.pays)]] : []), ['Strategy', D.sname(o.strategy)], ['Price read', D.scanAt !== null ? C.stamp(D.scanAt) : null], ['Closes', o.closes ? C.stamp(o.closes) : null], ['Who decides the result', x('source', 'resolution')]]],
+    ['Pricing', [['Price to buy now', cents(o.price, 1) + U], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Return on what it costs', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
+    ['Risk', [['Share of the account to risk', o.riskPct ? both(o.riskPct, 2) : 'None'], [o.set ? 'Sets for your balance' : 'Contracts for your balance', !o.riskPct ? 'None' : bal() ? (q === 0 ? `None: one ${o.set ? 'set' : 'contract'} is over the budget` : int(q)) : 'Type your balance on Overview'], ['Most you can lose', o.maxLoss === null ? null : usd(o.maxLoss * o.pays) + ' ' + o.unit], ['Most you can win', o.maxGain === null ? null : (o.maxGain > 0 ? usd(o.maxGain * o.pays) + ' ' + o.unit : 'Nothing: it costs more than it pays')], ['Account in bets after this', a && a.deployed !== null && o.riskPct !== null ? both(a.deployed + o.riskPct) : null], ['What holds the size down', o.riskPct ? null : x('limit')], ['Tied to open bets', same.length ? same.length + ' on the same event' : kin.length ? kin.length + ' from the same strategy' : 'None'], ['Time to the result', M.until(o.settles, D.now)], [o.set ? 'Sets on offer' : 'Contracts on offer', o.liq === null ? null : int(o.liq)]]],
     ['Evidence', [['Why the price may be wrong', x('why')], ['What supports it', x('evidence')], ['Model', x('model')], ['What would make it fail', x('fails')], ['Data age', D.scanAt !== null ? M.ago(D.scanAt, D.now) : null], ['Confidence', conf.trim()]]],
     ['How to do it', [['Never pay more than', o.maxPrice === null ? null : cents(o.maxPrice, 1)], ['Order type', x('order')], ['Cancel if', x('cancel')], ['Look again if', x('reassess') || 'The price or the forecast changes, or the scan is over an hour old'], ['Way out', x('exit') || 'Hold to the result']]],
   ];
@@ -264,8 +279,8 @@ function openSheet(o) {
   const cp = h('button', 'btn ghost', 'Copy the report'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(reportText(o)); cp.textContent = 'Copied'; } catch (e) { cp.textContent = 'Copying is blocked here'; } });
   const t = h('h2', '', o.title); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', ''); const why = txt(first(o.raw, 'reason', 'reasoning', 'why'));
   const say = { PAPER: 'Paper trade it', TRADE: 'Trade', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
-  sheet.replaceChildren(h('div', 'sh', h('div', 's-top', h('div', '', t, h('p', '', [o.contract, o.side === '–' ? null : 'Buy ' + o.side + ' at ' + cents(o.price)].filter(Boolean).join(', '))), x),
-    h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + ' a contract after costs'), why ? h('p', '', why) : null),
+  sheet.replaceChildren(h('div', 'sh', h('div', 's-top', h('div', '', t, h('p', '', [o.contract, o.side === '–' ? null : buy(o.side) + ' at ' + cents(o.price, 1)].filter(Boolean).join(', '))), x),
+    h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + (o.set ? ' per $1 after costs' : ' a contract after costs')), why ? h('p', '', why) : null),
     C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How to do it' ? 'prose' : 'list'))), cp));
   if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0;
 }

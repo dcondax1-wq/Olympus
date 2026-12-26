@@ -95,7 +95,7 @@ export function columns(b, o = {}) {
 
 /* calibration: what we said against what happened, whiskers = 95% range */
 export function calib(b, o = {}) {
-  return box(w => Math.min(340, Math.max(250, w * .8)), (g, w, H, tip) => {
+  return box(w => Math.min(360, Math.max(250, w * .8)), (g, w, H, tip) => {
     const L = 40, R = 10, Tp = 10, B = 36, X = v => L + v * (w - L - R), Y = v => H - B - v * (H - B - Tp), m = Math.max(...b.map(q => q.n));
     for (const v of [0, .25, .5, .75, 1]) g.append(s('line', { x1: L, x2: w - R, y1: Y(v), y2: Y(v), class: 'grid' }), s('text', { x: L - 7, y: Y(v) + 4, class: 'ax', 'text-anchor': 'end' }, v * 100 + '%'),
       s('text', { x: X(v), y: H - B + 16, class: 'ax', 'text-anchor': v === 0 ? 'start' : v === 1 ? 'end' : 'middle' }, v * 100 + '%'));
@@ -140,19 +140,19 @@ export function ruler(o) {
   let a = Math.min(...v), b = Math.max(...v); const p = Math.max(.02, (b - a) * .18); a = Math.max(0, a - p); b = Math.min(1, b + p);
   return box(132, (g, w) => {
     const X = x => 14 + (x - a) / (b - a) * (w - 28), y = 62;
-    for (const t of ticks(a, b, w > 460 ? 7 : 5)) g.append(s('line', { x1: X(t), x2: X(t), y1: y - 14, y2: y + 14, class: 'grid' }), s('text', { x: X(t), y: 124, class: 'ax', 'text-anchor': 'middle' }, cents(t, (b - a) < .06 ? 1 : 0)));
+    for (const t of ticks(a, b, w > 460 ? 7 : 5)) g.append(s('line', { x1: X(t), x2: X(t), y1: y - 14, y2: y + 14, class: 'grid' }), s('text', { x: Math.max(18, Math.min(w - 18, X(t))), y: 124, class: 'ax', 'text-anchor': 'middle' }, cents(t, (b - a) < .06 ? 1 : 0)));
     g.append(s('line', { x1: 0, x2: w, y1: y, y2: y, class: 'g-base' }));
     if (o.breakeven !== null && o.fair !== null) {
       const lo = o.lo ?? o.fair, hi = o.hi ?? o.fair, z = X(o.breakeven), seg = (u, q, c) => q - u > .5 && g.append(s('line', { x1: u, x2: q, y1: y, y2: y, class: 'r-band ' + c }));
       seg(X(lo), Math.min(X(hi), z), 'neg'); seg(Math.max(X(lo), z), X(hi), 'pos');
     }
     const put = (x, text, up, cls) => { if (x === null) return; const c = X(x); g.append(s('line', { x1: c, x2: c, y1: up ? y - 26 : y - 16, y2: up ? y + 16 : y + 26, class: cls }));
-      const t = s('text', { x: c, y: up ? 26 : 104, class: 'lb', 'text-anchor': c < 80 ? 'start' : c > w - 80 ? 'end' : 'middle' }, text); if (c < 80) t.setAttribute('x', Math.max(2, c - 14)); if (c > w - 80) t.setAttribute('x', Math.min(w - 2, c + 14)); g.append(t); };
+      const t = s('text', { x: c, y: up ? 26 : 104, class: 'lb nm-halo', 'text-anchor': c < 80 ? 'start' : c > w - 80 ? 'end' : 'middle' }, text); if (c < 80) t.setAttribute('x', Math.max(2, c - 14)); if (c > w - 80) t.setAttribute('x', Math.min(w - 2, c + 14)); g.append(t); };
     const near = o.price !== null && o.fair !== null && Math.abs(X(o.price) - X(o.fair)) < 170;
+    if (o.price !== null) g.append(s('line', { x1: X(o.price), x2: X(o.price), y1: near ? 14 : 32, y2: y - 11, class: 'r-stem' }), s('text', { x: Math.max(2, Math.min(w - 74, X(o.price) - (X(o.price) > w / 2 ? 66 : 12))), y: near ? 10 : 26, class: 'lb' }, 'Price ' + cents(o.price, 1)));
     put(o.breakeven, 'Break-even ' + cents(o.breakeven, 1), false, 'r-be');
     if (o.fair !== null) { put(o.fair, 'Our estimate ' + cents(o.fair, 1), true, 'r-stem'); g.append(s('circle', { cx: X(o.fair), cy: y, r: 7, class: 'ring', fill: o.fair > (o.breakeven ?? 0) ? 'var(--up)' : 'var(--dn)' })); }
-    if (o.price !== null) g.append(s('line', { x1: X(o.price), x2: X(o.price), y1: y - 11, y2: y + 11, class: 'r-px' }), s('line', { x1: X(o.price), x2: X(o.price), y1: near ? 14 : 32, y2: y - 11, class: 'r-stem' }),
-      s('text', { x: Math.max(2, Math.min(w - 74, X(o.price) - (X(o.price) > w / 2 ? 66 : 12))), y: near ? 10 : 26, class: 'lb' }, 'Price ' + cents(o.price, 1)));
+    if (o.price !== null) g.append(s('line', { x1: X(o.price), x2: X(o.price), y1: y - 11, y2: y + 11, class: 'r-px' }));
   }, `Price ${cents(o.price, 1)}, break-even ${cents(o.breakeven, 1)}, our estimate ${cents(o.fair, 1)}, likely range ${cents(o.lo, 1)} to ${cents(o.hi, 1)}`);
 }
 
@@ -162,11 +162,23 @@ export function spreads(rows, o = {}) {
   return box(rows.length * 58 + 26, (g, w, H, tip) => {
     const X = x => 8 + (Math.log(Math.max(a, x)) - la) / (lb - la) * (w - 16);
     let last = -99; for (const t of [.01, .02, .05, .1, .25, .5, .75, .9, 1, 1.1, 1.25, 1.5, 2, 3, 5, 10, 25, 100, 1000]) { const x = X(t); if (Math.log(t) < la || Math.log(t) > lb) continue; if (t === 1) { g.append(s('line', { x1: x, x2: x, y1: 0, y2: H - 22, class: 'ref' })); }
-      if (x - last < 40 && t !== 1) continue; if (t !== 1 && Math.abs(x - X(1)) < 40) continue; last = x; if (t !== 1) g.append(s('line', { x1: x, x2: x, y1: 0, y2: H - 22, class: 'grid' })); g.append(s('text', { x: Math.max(10, Math.min(w - 10, x)), y: H - 5, class: 'ax', 'text-anchor': 'middle' }, t + '×')); }
+      if (x - last < 40 && t !== 1) continue; if (t !== 1 && Math.abs(x - X(1)) < 40) continue; last = x; if (t !== 1) g.append(s('line', { x1: x, x2: x, y1: 0, y2: H - 22, class: 'grid' })); g.append(s('text', { x: Math.max(18, Math.min(w - 16, x)), y: H - 5, class: 'ax', 'text-anchor': 'middle' }, t + '×')); }
     rows.forEach((r, i) => { const y = i * 58 + 38; g.append(s('text', { x: 2, y: y - 18, class: 'lb nm-halo' }, r.name));
       if (num(r.median) === null) return; const q = (u, z, c) => num(u) !== null && num(z) !== null && g.append(s('line', { x1: X(u), x2: X(z), y1: y, y2: y, class: c })); q(r.p5, r.p95, 'sp-o'); q(r.p10, r.p90, 'sp-i');
       g.append(s('circle', { cx: X(r.median), cy: y, r: 6, fill: 'var(--ink)', class: 'ring' })); const hit = s('rect', { x: 0, y: y - 34, width: w, height: 56, fill: 'transparent' }); g.append(hit);
       hot(hit, () => tip.show(X(r.median), Math.max(0, y - 60), r.name, [['Typical', o.x(r.median)], ['Bad 1 in 20', o.x(r.p5)], ['Good 1 in 20', o.x(r.p95)]]), tip.hide); });
+  }, o.label);
+}
+
+/* results with their 95% range against zero */
+export function forest(rows, o = {}) {
+  const v = rows.flatMap(r => [r.lo, r.hi, r.v, 0]).filter(x => num(x) !== null), a0 = Math.min(...v), b0 = Math.max(...v), p = (b0 - a0) * .05 || 1, a = a0 - p, b = b0 + p;
+  return box(rows.length * 54 + 26, (g, w, H, tip) => {
+    const X = x => 8 + (x - a) / (b - a) * (w - 16);
+    for (const t of ticks(a, b, w > 500 ? 8 : 5)) g.append(s('line', { x1: X(t), x2: X(t), y1: 0, y2: H - 22, class: t === 0 ? 'zero' : 'grid' }), s('text', { x: Math.max(16, Math.min(w - 16, X(t))), y: H - 5, class: 'ax', 'text-anchor': 'middle' }, pct(t, 0, true)));
+    rows.forEach((r, i) => { const y = i * 54 + 36, c = r.lo > 0 ? 'var(--up)' : r.hi < 0 ? 'var(--dn)' : 'var(--mut)'; g.append(s('text', { x: 2, y: y - 14, class: 'lb nm-halo' }, r.name));
+      g.append(s('line', { x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .55 }), s('circle', { cx: X(r.v), cy: y, r: 6, fill: c, class: 'ring' }));
+      const hit = s('rect', { x: 0, y: y - 30, width: w, height: 52, fill: 'transparent' }); g.append(hit); hot(hit, () => tip.show(X(r.v), Math.max(0, y - 40), r.name, [['Result', pct(r.v, 1, true)], ['95% range', pct(r.lo, 0, true) + ' to ' + pct(r.hi, 0, true)]]), tip.hide); });
   }, o.label);
 }
 
