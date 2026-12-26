@@ -291,6 +291,13 @@ if ($NewPC) {
     if (-not $Zip) { $z = Get-ChildItem -LiteralPath $here -Filter 'le-bot-state-*.zip' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1; if ($z) { $Zip = $z.FullName } }
     if (-not $Zip -or -not (Test-Path -LiteralPath $Zip)) { Say 'FIX' "No le-bot-state-*.zip next to this script ($here): pack the old PC first (choose 1 there)."; exit 1 }
     Say 'OK' "State pack: $Zip"
+    # the old PC must be quiet first: two PCs on the same accounts would double every order
+    if (-not $DryRun -and -not $Force) {
+        $beat = Read-Beat $SiteHome
+        $verdict = Get-BeatVerdict $beat (Get-MyHost) (Get-UnixNow)
+        if ($verdict -eq 'running') { Say 'FIX' "The old PC ($($beat.Host)) sent a sign of life in the last 6 minutes. Choose 1 there (or shut it down), wait 6 minutes, then run this again. Nothing was changed here."; exit 1 }
+        if ($verdict -eq 'maybe' -or $verdict -eq 'unknown') { Say 'SKIP' 'Could not make sure the old PC is quiet (the website can be 15 minutes behind). Check that it is shut down before you go on.' }
+    }
     Install-Tools
     $bot = Join-Path $env:USERPROFILE 'nq-liquidity-engine'
     if (Is-BotFolder $bot) { Say 'OK' "Bot folder already here: $bot" }
@@ -299,13 +306,21 @@ if ($NewPC) {
         if (-not (Get-BotCode $bot)) { exit 1 }
     }
     if ($DryRun) { Say '..' "Would restore $Zip into $bot, pip install, start tools\bat\ONE_TIME_SETUP.bat"; exit 0 }
+    # run a second time (a package install that failed): the same pack must not write old accounts and trades over newer ones
+    $mark = Join-Path $bot 'logs\moved_pack.txt'; $packName = Split-Path -Leaf $Zip; $had = ''
+    if (Test-Path -LiteralPath $mark) { try { $had = "$(Get-Content -LiteralPath $mark -TotalCount 1)".Trim() } catch { $had = '' } }
+    if ($had -eq $packName -and -not $Force) { Say 'OK' 'This pack was restored here before: your newer files are left alone.' }
+    else {
     try { Expand-Archive -LiteralPath $Zip -DestinationPath $bot -Force -ErrorAction Stop }
     catch { Say 'FIX' "The state pack could not be opened ($($_.Exception.Message)). If OneDrive is still syncing it, wait for the green tick, then run this again."; exit 1 }
     Say 'OK' 'State restored (data\ and the live switch)'
+    try { New-Item -ItemType Directory -Path (Split-Path -Parent $mark) -Force | Out-Null; Set-Content -LiteralPath $mark -Value $packName -Encoding ASCII } catch { }
+    }
     $py = Find-Python $bot
     if (-not $py) { Say 'FIX' 'Python not found: close this window, open a new one and run tools\bat\MOVE_BOT.bat again'; exit 1 }
     if (-not (Install-Packages $py $bot)) { exit 1 }
     Say '..' 'Next: NinjaTrader on this PC must be logged in with the MFFU connection and AT Interface on. Then run tools\bat\NO_CHART_MODE.bat and press F5 in NinjaTrader (no chart needed). The setup starts the bot.'
+    Say '..' 'When the bot runs here: delete the BOT_MOVE folder. The pack in it holds your private settings and OneDrive keeps a copy online.'
     Start-Process -FilePath (Join-Path $bot 'tools\bat\ONE_TIME_SETUP.bat') -WorkingDirectory $bot
     exit 0
 }

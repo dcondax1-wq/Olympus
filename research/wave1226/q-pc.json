@@ -204,7 +204,7 @@
    "p": "scripts/, tools/bat/"
   },
   {
-   "t": "A fast test keeps these rules for every double-click file (33 checks)",
+   "t": "A fast test keeps these rules for every double-click file (38 checks)",
    "k": "test",
    "p": "tests/test_w26_q_pc.py"
   },
@@ -352,6 +352,51 @@
    "t": "MAKE_ROOM ended by telling him to START the bot while trading is off; it now says to ask Claude to bring it back",
    "k": "fix",
    "p": "scripts/make_room.ps1"
+  },
+  {
+   "t": "Undo files said a background task was removed without checking; a refusal is red now with what to click",
+   "k": "fix",
+   "p": "scripts/*_task.ps1, publish_nq.ps1, schedule_pc.ps1, uninstall_autostart.ps1, tools/kalshi_kit/install_windows.ps1"
+  },
+  {
+   "t": "MOVE_BOT on the new PC did not check that the old PC had stopped (two PCs would double every order); now it does",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "MOVE_BOT run a second time wrote the old pack over newer accounts and trades; the same pack is restored once now",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "The moved pack holds private settings and stayed in OneDrive with no word; now it says to delete it when the bot runs",
+   "k": "fix",
+   "p": "scripts/move_bot.ps1"
+  },
+  {
+   "t": "Moving NinjaTrader out of OneDrive could fill the disk; it checks the free space first",
+   "k": "fix",
+   "p": "scripts/nt_off_onedrive.ps1"
+  },
+  {
+   "t": "Restarting only the server when nothing was there to start it again left the bot down; now it refuses first",
+   "k": "fix",
+   "p": "scripts/stop_bot.ps1"
+  },
+  {
+   "t": "PUBLISH_NQ ended as fine when the publish had failed; now a red line",
+   "k": "fix",
+   "p": "scripts/publish_nq.ps1"
+  },
+  {
+   "t": "PC MAKEOVER kept its record of moved files only at the end; now every 10 files",
+   "k": "fix",
+   "p": "scripts/pc_makeover.ps1"
+  },
+  {
+   "t": "A PC that was off at sleep time could hibernate by itself the moment he switched it on again (even next morning); a missed evening is skipped now",
+   "k": "fix",
+   "p": "scripts/schedule_pc.ps1, schedule_pc_run.ps1"
   }
  ],
  "wire": [

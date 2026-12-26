@@ -145,6 +145,21 @@ def main() -> int:
     plans = re.findall(r"\$PlanName = '([^']+)'", text("scripts/pc_care.ps1") + text("scripts/pc_tune.ps1"))
     keep = re.search(r"-notmatch '(PC Care[^']+)'", text("scripts/pc_status.ps1")).group(1)
     check("STATUS knows both of our own power plans", len(plans) == 2 and all(re.search(keep, p) for p in plans), (plans, keep))
+    bad = [f for f in PS1 if re.search(r"Unregister-ScheduledTask[^\n]*(SilentlyContinue|Confirm:\$false *(;|\n))", text(f)) and "did not remove the task" not in text(f)
+           and not re.search(r"\$t\) \{ Write-Host '  \[FIX\] Could not remove", text(f)) and re.search(r"(?i)removed", text(f))]
+    check("a background task is only called removed when it is gone", not bad, bad)
+    r = text("scripts/move_bot.ps1")
+    new = r[r.index("if ($NewPC) {"):]
+    check("move_bot -NewPC: old PC quiet first, the same pack is never restored twice", new.index("Get-BeatVerdict") < new.index("Expand-Archive")
+          and "moved_pack.txt" in new and "delete the BOT_MOVE folder" in new)
+    r = text("scripts/stop_bot.ps1")
+    check("stop_bot -RestartServer: refuses before it stops anything when no supervisor runs", 0 < r.index("no supervisor is running") < r.index("Stop-Process"))
+    r = text("scripts/nt_off_onedrive.ps1")
+    check("nt_off_onedrive: free space checked before the copy, one plain line on a surprise", 0 < r.index("AvailableFreeSpace") < r.index("& $robo $nt $target") and "\ntrap {" in r)
+    r = text("scripts/schedule_pc.ps1")
+    s = r[r.index("$sleepSet = "):]
+    check("the evening hibernate is never made up later (PC off at that time)", "-StartWhenAvailable" not in s[:s.index("-MultipleInstances")]
+          and "the PC was off then" in text("scripts/schedule_pc_run.ps1"))
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

@@ -40,6 +40,16 @@ if ($Mode -eq 'wake') {
     exit 0
 }
 
+# a missed evening is not made up: Windows starts a missed task when the PC comes on again, maybe the next morning
+try {
+    $sb = "$(@((Get-ScheduledTask -TaskName 'LiquidityEngineSleep' -ErrorAction Stop).Triggers)[0].StartBoundary)"
+    if ($sb -match 'T(\d\d):(\d\d)' -and $sb -notmatch 'Z$') {
+        $now = Get-Date
+        $late = ($now.Hour * 60 + $now.Minute) - ([int]$Matches[1] * 60 + [int]$Matches[2])
+        if ($late -lt -75) { $late += 1440 }
+        if ($late -gt 75) { Log "sleep: $late min after the planned time, the PC was off then: staying awake"; exit 0 }
+    }
+} catch { }
 # sleep: never hibernate on top of an open position
 $et = [TimeZoneInfo]::FindSystemTimeZoneById('Eastern Standard Time')
 $deadline = [TimeZoneInfo]::ConvertTimeToUtc([DateTime]::SpecifyKind((Get-Date).Date.AddHours(18), 'Unspecified'), $et)

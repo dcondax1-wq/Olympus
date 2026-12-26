@@ -37,6 +37,7 @@ $User = "$env:USERDOMAIN\$env:USERNAME"
 if ($Remove) {
     if ($DryRun) { Write-Host "would remove the task '$TaskName'"; exit 0 }
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Write-Host "[FIX] Windows did not remove the task '$TaskName': open PowerShell as Administrator and run this again."; exit 1 }
     Write-Host "[OK]  task '$TaskName' removed (the server keeps publishing by itself if it was set up)"
     exit 0
 }
