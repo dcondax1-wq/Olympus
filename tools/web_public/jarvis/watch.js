@@ -5,7 +5,7 @@
 //   const w = createWatchPack({ get?, now?, storage?, where?, planner?, getText? })      the same opts as the reach pack (chain.js makePacks)
 //   w.match(text) -> bool      only its own questions     await w.ask(text) -> reply | null       w.defs / w.pick(text) / await w.run(name, args)
 //   await w.speak(opt?) -> { key, kind, line, why, ask, label, say, voice, private } | null       the one thing worth saying unasked, now
-//   w.shown(key)      it was on the screen (not said again until it is a step closer)       w.hush(key)  "Not now": quiet about it for today
+//   w.shown(key)      it was on the screen (not said again until it is a step closer)       w.hush(key)  "Not now": quiet about that kind of thing for today (only the last 3 hours of a last day still speak)
 //   await w.visit()   call when JARVIS opens: remembers the numbers he saw, so "what changed" compares with his last visit
 //   reply: { text, say, intent: 'w_*', from, links, follow, private?, visual? }
 //
@@ -44,7 +44,7 @@ const WD = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 's
 const N = (q) => ' ' + String(q || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9$&/ -]+/g, ' ').replace(/\b(hey|ok|okay|yo|so|please|pls|jarvis|man|bro|sir|buddy)\b/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 const NOTMINE = / (kalshi|bets?|money machines?|crypto|research|tested|ideas?|agency|clients?|leads?|e-?mails?|inbox|spanish|translate|french|mean|movie|cook|page|dashboard|screen|hub|claude|versions?|rules?|weather|market|nq|nasdaq|price|chart|stock|atlas|zlarior|rapids?|50k|25k|bots?|remind|open|copy|share|send|sleep|song|joke|payouts?|deals?|obsidian|vault|notes?) /;
 const WHEN0 = '(since .{2,30}|today|yesterday|overnight|last night|this week|lately|recently|while i was (gone|away|out|asleep|sleeping|at work))';
-/** -> 'morning' | 'midday' | 'evening' | 'night' | 'week' | 'day' | 'next' | 'changed' | 'due' | '' */
+/** -> 'that' (a named day) | 'morning' | 'midday' | 'evening' | 'night' | 'week' | 'day' | 'next' | 'changed' | 'due' | '' */
 export function kindOf(text) {
   const raw = String(text || ''); if (raw.length > 110) return ''; const q = N(raw), t = q.trim(); if (!t) return '';
   if (/^(good ?night|gn|night night|nighty night|im (going|off|heading) to (bed|sleep)|going to (bed|sleep)|time for bed|(im )?(done|finished) for (today|the day|tonight)|calling it a (day|night))( now| then| everyone)?$/.test(t)) return 'night';
@@ -61,6 +61,7 @@ export function kindOf(text) {
     if (/^(wrap ?up|recap)( my| the)? (day|today)$/.test(t)) return 'evening';
     if (/^(brief me|give me (a|the|my) (brief|briefing|rundown|recap|update)|briefing|update me|recap|daily (brief|briefing|report|recap)|my (daily )?(brief|briefing)|quick (brief|update|recap)|run ?down)( on)?( my| the)?( today| day| now| for today| right now)?$/.test(t)) return 'day';
   }
+  if (/^(brief me|briefing|give me (a|the) (brief|briefing|rundown)|rundown|whats the plan|what is the plan|plan)( on| for)? (tomorrow|(on )?(next )?(mon|tues|wednes|thurs|fri|satur|sun)day)$/.test(t) || /^(what does|how does) (my )?(tomorrow|(mon|tues|wednes|thurs|fri|satur|sun)day) look( like)?$/.test(t) || /^whats (up |on |happening )?tomorrow$/.test(t)) return 'that';
   return '';
 }
 const slotOf = (h) => (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'midday' : h >= 17 && h < 22 ? 'evening' : 'night');
@@ -94,7 +95,11 @@ export function createWatchPack(opts) {
     phoneOf(S);
     const d0 = S.W.week.find((w) => !w.auto && w.date >= today && /7 days|keep-alive/i.test(`${w.what} ${w.why}`)), cut = d0 ? (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(String(d0.what)) || [])[1] || '' : '';
     /* the 7-day clocks: soonest first, today's is gone once its hour has passed */
-    S.clocks = arr(S.W.clock).filter((c) => isDay(c.date) && c.date >= today && !c.names.some((n) => HIDDEN.test(n))).map((c) => ({ ...c, cut: d0 && d0.date === c.date ? cut : '' })).filter((c) => !(c.date === today && hm >= (c.cut ? hm24(c.cut) : '16:00')));
+    S.clocks = arr(S.W.clock).map((c) => { if (c.date) return c; for (let i = 0; i < 14; i++) if (dayName(addDays(today, i)) === c.day) return { ...c, date: addDays(today, i) }; return c; }).filter((c) => isDay(c.date) && c.date >= today && !c.names.some((n) => HIDDEN.test(n))).map((c) => ({ ...c, cut: d0 && d0.date === c.date ? cut : '' })).filter((c) => !(c.date === today && hm >= (c.cut ? hm24(c.cut) : '16:00')));
+    /* did it happen? a clock whose last day has passed with no newer trade in the file, and the trades that did arrive */
+    const wk = S.weeks.find((x) => arr(x.clock).length), raw = wk ? wk.clock.filter((c) => isObj(c) && isDay(c.hard) && !HIDDEN.test(c.name)) : [], nm = (c) => (/^rapid2$/i.test(c.name) ? 'Rapid EOD 25K #2' : str(c.name, 40));
+    S.silent = raw.filter((c) => c.hard >= addDays(today, -4) && (c.hard < today || (c.hard === today && hm >= (d0 && d0.date === today && cut ? hm24(cut) : '16:00')))).map(nm); S.silentDay = S.silent.length ? raw.filter((c) => S.silent.includes(nm(c))).map((c) => c.hard).sort()[0] : '';
+    S.fed = raw.filter((c) => isDay(c.last_fill) && c.last_fill <= today && c.hard > today).map((c) => ({ n: nm(c), d: c.last_fill, until: c.hard }));
     S.asks = askTodos(S.dec, today).concat(arr(S.dec.items).filter((x) => isObj(x) && x.status === 'open' && x.question)).map((x) => ({ q: str(x.question, 240), short: clip(str(x.question, 240).replace(/\s*\([^)]*\)/g, ''), 90), by: str(x.by, 60), why: str(safe(x.why), 220), added: str(x.added, 10), id: str(x.id || x.question, 60) })).filter((x) => x.q && safe(x.q) === x.q && !HIDDEN.test(x.q));
     S.news = arr(S.W.news).filter((e) => isObj(e) && isDay(e.date)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     return S;
@@ -131,10 +136,11 @@ export function createWatchPack(opts) {
   const who = (c) => needs(c).replace(/ by .*$/, ''), by = (S, d) => (gap(S.today, d) <= 1 ? word(S, d) : 'by ' + word(S, d));
   const clockLine = (S, c) => { const d = gap(S.today, c.date); return `${who(c)} ${by(S, c.date)}: ${and(c.names)}. ${c.cut ? `Needs the bot on before ${c.cut}.` : 'The bot has to be on for it.'}${d === 0 ? ` ${CLICK}` : ''}`; };
   /** what losing those accounts costs, from his own files: the profit on the funded one, the price of a new eval */
-  function stake(S, names) {
+  function stake(S, names, short) {
     const note = str(S.acc.note, 900), price = (n) => { const p = /ATLAS|25K #2/.test(n) && !/Rapid/.test(n) ? 'Builder 25K' : /Rapid/.test(n) ? 'Rapid EOD 25K' : /50K/.test(n) ? 'Builder 50K' : '', m = p && new RegExp(p + ' \\$([\\d.]+\\d)').exec(note); return m ? +m[1] : null; };
     const at = arr(S.W.rows).find((r) => r.funded), has0 = at && names.some((n) => /atlas/i.test(n)), rest = names.filter((n) => !/atlas/i.test(n)), sum = rest.reduce((s, n) => (s == null || price(n) == null ? null : s + price(n)), 0), out = [];
     if (has0 && at.bal > 0) { S.acctUsed = true; out.push(`ATLAS's ${usd(at.bal, true)} would be lost`); } if (rest.length && sum) out.push(`${rest.length === 1 ? 'a new ' + (/Rapid/.test(rest[0]) ? 'Rapid' : 'eval') : one(rest.length, 'new eval')} cost${rest.length === 1 ? 's' : ''} ${cents(sum)}`);
+    if (short && out.length) return `At stake: ${and(out.map((t) => t.replace(' would be lost', '').replace(/ costs? (\$[\d.]+)$/, ' at $1')))}.`;
     return out.length ? `MFFU can close an account after 7 days without a trade: ${and(out)}.` : 'MFFU can close an account after 7 days without a trade.';
   }
   function tightest(S) { const r = arr(S.W.rows).filter((x) => x.room != null && x.max).sort((a, b) => a.room / a.max - b.room / b.max)[0]; return r || null; }
@@ -142,24 +148,27 @@ export function createWatchPack(opts) {
     const a = arr(S.W.rows).find((r) => r.funded), t = tightest(S); if (!a && !t) return ''; S.acctUsed = true;
     return [a && a.go != null ? (a.go > 0 ? `${a.name.replace(/ funded$/, '')} is ${usd(a.go)} from its first payout.` : `${a.name.replace(/ funded$/, '')} can ask for its first payout now.`) : '', t ? `Tightest: ${t.name}, ${usd(t.room)} of ${usd(t.max)} room.` : ''].filter(Boolean).join(' ');
   }
+  const silentLine = (S) => `I have no report of a trade for ${and(S.silent)}.`, silentWhy = (S) => `${S.silentDay === S.today ? 'Today was' : dayName(S.silentDay) + ' was'} the last day.${S.W.t0 ? ` The PC last reported ${dayName(etDay(S.W.t0 * 1000))}.` : ''} It may be done and not reported yet.`;
+  const fedLine = (S, l) => { const until = l.map((x) => x.until).sort()[0]; return `${and(l.map((x) => x.n))} got ${l.length === 1 ? 'its' : 'their'} trade${l.every((x) => x.d === l[0].d) ? ` ${word(S, l[0].d) === 'today' ? 'today' : 'on ' + dayName(l[0].d)}` : ''}: safe until ${dayName(until)}.`; };
   const pauseLine = (S) => (S.W.paused ? `Trading is paused until ${S.W.pause.label}${S.W.isOff ? '; the PC and bots are off by your choice' : ''}.` : S.W.isOff ? 'The PC and bots are off today, by your choice.' : '');
   function newsLine(S, days) { const e = S.news.find((x) => x.date > S.today || (x.date === S.today && x.time > S.hm)); return e && gap(S.today, e.date) <= days ? `Big news: ${news(e.title)}, ${word(S, e.date)}, ${hm12(e.time)} ET.` : ''; }
   /** the dated steps of his plan that are his and are not a click of Claude's; a clock day is said by the clock itself */
   const planned = (S, to) => arr(S.W.week).filter((w) => !w.auto && w.date >= S.today && w.date <= to && !S.clocks.some((c) => c.date === w.date) && !S.asks.some((a) => /atlas/i.test(a.q) && /atlas/i.test(w.what))).map((w) => ({ d: w.date, t: str(w.what, 140).replace(/[.]$/, '') })).filter((w) => w.t && safe(w.t) === w.t && !/\.bat\b|phrase|double-click/i.test(w.t));
   /** the first thing of a day that is his: an event with a time, a reminder, the first task, then the plan */
-  function firstOf(S, day, from) {
+  function firstOf(S, day, from, etD) {
     const x = S.ph, m = from || '', ev = x.ev(day).filter((e) => e.s && e.s >= m), rm = x.rem.filter((r) => r.day === day && r.s >= m), L = ev.map((e) => ({ s: e.s, t: e.t, own: true })).concat(rm.map((r) => ({ s: r.s, t: r.t, own: true }))).sort((a, b) => a.s.localeCompare(b.s));
     const tk = x.on2 ? x.on2(day) : [];
     if (L[0]) return { t: `${L[0].t}, ${hm12(L[0].s)}`, own: true, timed: true, s: L[0].s, also: L.slice(1).map((e) => e.t).concat(tk.map((t) => t.text)) };
     if (tk[0]) return { t: tk[0].text + (tk[0].time ? ` at ${hm12(tk[0].time)}` : ''), own: true, also: tk.slice(1).map((t) => t.text) };
-    const c = S.clocks.find((y) => y.date === day); if (c) return { t: `the bot on${c.cut ? ` before ${c.cut}` : ''} (${one(c.names.length, 'account')} need a trade)`.replace('1 account need', '1 account needs'), clock: c };
-    const w = planned(S, day).find((y) => y.d === day); return w ? { t: w.t } : null;
+    const c = S.clocks.find((y) => y.date === (etD || day)); if (c) return { t: `the bot on${c.cut ? ` before ${c.cut}` : ''} (${one(c.names.length, 'account')} need a trade)`.replace('1 account need', '1 account needs'), clock: c };
+    const w = planned(S, etD || day).find((y) => y.d === (etD || day)); return w ? { t: w.t } : null;
   }
 
   /* ---------------------------------------------------------------------------------------------- the one best next move */
   function moves(S) {
     const L = [], add = (w, x) => { const d = safe(x.do), y = safe(x.why); if (d === str(x.do, 400) || !d.includes(CLICK)) L.push({ w, ...x, do: d, why: y }); }, x = S.ph, wk = new Date(S.today + 'T12:00:00Z').getUTCDay();
     for (const c of S.clocks) { const d = gap(S.today, c.date); if (d === 0) add(100, { id: 'clock', do: `Have the PC and bot on${c.cut ? ` before ${c.cut}` : ' today'}: it is the last day for ${and(c.names)}`, why: `${stake(S, c.names)} ${CLICK}`, link: 'mffu' }); }
+    if (S.silent.length) add(99, { id: 'silent', do: `Check that ${and(S.silent)} got a trade`, why: `${silentWhy(S)} ${stake(S, S.silent)} ${CLICK}`, link: 'mffu' });
     const a = arr(S.W.rows).find((r) => r.funded); if (a && a.go != null && a.go <= 0) add(98, { id: 'payout', do: 'Ask MFFU for the ATLAS payout', why: `It is at ${usd(a.bal, true)}, past the first payout line. You ask for it yourself on MFFU's site.`, link: 'mffu', acct: true });
     const soon = firstOf(S, x.today, S.P ? S.P.toHm(x.min || 0) : '99'); if (soon && soon.timed && S.P && S.P.toMin(soon.s) - x.min <= 90) add(92, { id: 'event', own: true, do: `Get ready for ${soon.t}`, why: `It starts in ${one(Math.max(1, S.P.toMin(soon.s) - x.min), 'minute')}.`, link: 'planner' });
     const b = x.bills[0]; if (b && gap(x.today, b.day) <= 2) add(90, { id: 'bill', own: true, do: `Pay ${b.t}${b.usd ? `, ${cents(b.usd)}` : ''}`, why: `It is due ${word(S, b.day)}. A late fee is money for nothing.`, link: 'personal' });
@@ -183,9 +192,10 @@ export function createWatchPack(opts) {
   }
   async function briefDay(S, kind) {
     const x = S.ph, hello = { morning: 'Good morning.', midday: 'Good afternoon.', evening: 'Good evening.' }[slotOf(S.h)] || 'Hello.', now5 = S.P ? S.P.toHm(x.min || 0) : '', c = S.clocks[0], left = dayList(S, x.today, kind === 'morning' ? '' : now5), L = [];
-    if (c && c.date === S.today) L.push(`${hello} One thing matters today: ${uncap(clockLine(S, c))}`);
+    if (S.silent.length) L.push(`${hello} ${silentLine(S)} ${silentWhy(S)}`, c && c.date === S.today ? clockLine(S, c) : '');
+    else if (c && c.date === S.today) L.push(`${hello} One thing matters today: ${uncap(clockLine(S, c))}`);
     else { const f = left[0]; L.push(f ? `${hello} ${left.length === 1 ? 'One thing' : left.length + ' things'} ${kind === 'midday' ? 'left ' : ''}today: ${dot(list(left, 3))}` : `${hello} ${x.on ? 'Nothing is on your list today' : 'Nothing is due today'}.`); }
-    if (c && c.date === S.today && left.length) L.push(`Your list: ${dot(list(left, 3))}`);
+    if (left.length && (S.silent.length || (c && c.date === S.today))) L.push(`Your list: ${dot(list(left, 3))}`);
     if (kind === 'midday' && arr(x.done).length) { mine(S, 1); L.push(`Done so far: ${dot(list(x.done.map((t) => t.text), 3))}`); }
     L.push(pauseLine(S), moneyLine(S));
     if (c && c.date > S.today) L.push(`Next deadline: ${clockLine(S, c)}`);
@@ -193,14 +203,22 @@ export function createWatchPack(opts) {
     if (m && !/^(clock|task|event)$/.test(m.id)) { if (m.own) mine(S, 1); L.push(`Best next move: ${dot(m.do).replace(/\?\.$/, '?')}`); } else if (dc) L.push(`Waiting on your yes or no: ${dc.short}`);
     return reply(S, kind, L, { say: L.slice(0, 1).concat(L.slice(1).filter(Boolean).slice(0, 3)).join(' '), links: ['planner', S.asks.length ? 'decide' : 'mffu'], follow: ['next', 'changed', 'acc'] });
   }
+  /** a named day, short: its last days, his list, the news, the plan's own step */
+  function that(S, text) {
+    const q = N(text), i = WD.findIndex((d) => q.includes(` ${d} `)), n = / tomorrow /.test(q) ? 1 : i < 0 ? 1 : (i - new Date(S.today + 'T12:00:00Z').getUTCDay() + 7) % 7 || 7, d = addDays(S.today, n), pd = S.P ? S.P.addDays(S.ph.today, n) : d, L = [], c = S.clocks.find((x) => x.date === d), l = dayList(S, pd, ''), e = S.news.filter((x) => x.date === d), w = planned(S, d).filter((x) => x.d === d);
+    if (c) L.push(`${dayName(d)}: ${who(c)}, and it is the last day: ${and(c.names)}. ${c.cut ? `Needs the bot on before ${c.cut}.` : 'The bot has to be on for it.'}`); if (l.length) L.push(`${L.length ? 'Your list' : dayName(d)}: ${dot(list(l, 5))}`); w.forEach((x) => L.push(`${L.length ? 'The plan' : dayName(d)}: ${dot(x.t)}`)); e.forEach((x) => L.push(`${L.length ? 'Big news' : dayName(d) + ', big news'}: ${news(x.title)}, ${hm12(x.time)} ET.`));
+    if (!L.length) L.push(`Nothing is planned for ${n === 1 ? 'tomorrow' : dayName(d)}.`); if (S.W.paused && !(S.W.pause.until && d >= S.W.pause.until)) L.push(`Trading is still paused that day (until ${S.W.pause.label}).`);
+    return reply(S, 'that', L, { links: ['planner', 'goals'], follow: ['due', 'next'] });
+  }
   /** evening and good night: what got done, what did not, the first thing of the next day, the next deadline */
   function close(S, night) {
-    const x = S.ph, wee = S.h < 5, nx = wee ? x.today : S.P ? S.P.addDays(x.today, 1) : addDays(S.today, 1), Snx = wee ? S.today : addDays(S.today, 1), open = wee ? arr(x.late) : arr(x.late).concat(arr(x.due)), f = firstOf(S, nx, wee && S.P ? S.P.toHm(x.min || 0) : ''), L = [], c = S.clocks[0], when = wee ? 'Today' : 'Tomorrow';
+    const x = S.ph, wee = S.h < 5, nx = wee ? x.today : S.P ? S.P.addDays(x.today, 1) : addDays(S.today, 1), Snx = wee ? S.today : addDays(S.today, 1), open = wee ? arr(x.late) : arr(x.late).concat(arr(x.due)), f = firstOf(S, nx, wee && S.P ? S.P.toHm(x.min || 0) : '', Snx), L = [], c = S.clocks[0], when = wee ? 'Today' : 'Tomorrow';
     if (f && f.own) mine(S, 1); const ck = f && f.clock ? f.clock : null, e = S.news.find((y) => y.date === Snx);
     const first = ck ? `${when}'s first thing: ${who(ck)}, and it is the last day: ${and(ck.names)}. ${ck.cut ? `Needs the bot on before ${ck.cut}.` : 'The bot has to be on for it.'}` : f ? `${when}'s first thing: ${dot(clip(f.t, 90))}${arr(f.also).length ? ` Then ${dot(list(f.also, 2))}` : ''}` : e ? `Nothing on your list for ${when.toLowerCase()}. Big news: ${news(e.title)}, ${hm12(e.time)} ET.` : `Nothing is planned for ${when.toLowerCase()}.`;
     L.push(night ? `Good night. ${first}` : arr(x.done).length ? `Done today: ${dot(list(x.done.map((t) => t.text), 3))}` : x.on ? 'Nothing was checked off today.' : '');
     if (arr(x.done).length) mine(S, 1);
     if (open.length) { mine(S, 1); L.push(`Not done: ${dot(list(open.map((t) => t.text), 3))} Say "${open.length === 1 ? `move ${clip(open[0].text, 60).toLowerCase()} to tomorrow` : 'move everything to tomorrow'}" and I will.`); } else if (night && arr(x.done).length) L.push(`Everything on today's list is done (${x.done.length}).`);
+    if (S.silent.length) L[night ? 'push' : 'unshift'](`${silentLine(S)} ${silentWhy(S)} ${CLICK}`);
     if (!night) L.push(first);
     if (c && c !== ck) L.push(`${night ? 'Next deadline' : 'Coming'}: ${clockLine(S, c)}`);
     if (e && f) L.push(`Big news ${when.toLowerCase()}: ${news(e.title)}, ${hm12(e.time)} ET.`);
@@ -256,6 +274,7 @@ export function createWatchPack(opts) {
     if (old && (old.p || '') !== (S.W.paused ? S.W.pause.label : '')) add(95, S.W.paused ? `Trading is now paused until ${S.W.pause.label}.` : 'The trading pause has ended on the plan.');
     /* 3. deadlines that came closer */
     const c = S.clocks[0]; if (c) { const d = gap(S.today, c.date), was = gap(since, c.date); if (d <= 3 && was > d) add(90, `${and(c.names)}: ${d === 0 ? 'today is the last day' : d === 1 ? 'one day left' : `${d} days left`} to get a trade (${dayName(c.date)}).${c.cut ? ` Needs the bot on before ${c.cut}.` : ''}`); }
+    if (S.silent.length) add(97, `${silentLine(S)} ${silentWhy(S)}`); const fed = S.fed.filter((x) => x.d >= since && (old ? x.d > etDay(old.at) || x.d === S.today : true)); if (fed.length) add(88, fedLine(S, fed));
     /* 4. yes / no questions: new, and answered */
     const nq = S.asks.filter((q) => (old ? !arr(old.q).includes(q.id) : q.added && q.added >= since)); if (nq.length) add(80, `New question for you: ${nq[0].short}${nq.length > 1 ? ` (and ${nq.length - 1} more)` : ''}`);
     const ans = arr(S.dec.items).filter((x) => isObj(x) && x.answered && x.status !== 'open' && (/(\d{4}-\d\d-\d\d)/.exec(String(x.answered)) || [])[1] >= since); if (ans.length) add(60, `Decided: ${clip(String(ans[0].question).replace(/\s*\([^)]*\)/g, '').replace(/\?.*$/, ''), 90)}: ${/^(yes|live|done)$/.test(ans[0].status) ? 'yes' : ans[0].status}.`);
@@ -283,7 +302,9 @@ export function createWatchPack(opts) {
     const x = obj(opt), S = x.S || (await load()); if (!S.files && !S.ph.on) return null; const m = mem(), quiet = S.h >= QUIET[0] || S.h < QUIET[1], C = [], add = (w, key, y) => C.push({ w, key, ...y });
     if (quiet) return null;
     for (const c of S.clocks) { const d = gap(S.today, c.date); if (d > 2) continue; const cut = hm24(c.cut), left = d === 0 && cut && S.P ? S.P.toMin(cut) - S.P.toMin(S.hm) : null, step = d === 0 ? (left != null && left <= 180 ? 'last' : 'day') : 'd' + d;
-      add(d === 0 ? 100 : 80 - d, `clock:${c.date}:${step}`, { kind: 'deadline', must: d === 0, line: d === 0 ? `${who(c)} today${c.cut ? `, before ${c.cut}` : ''}.` : `${who(c)} ${by(S, c.date)}.`, why: `${stake(S, c.names)}${c.cut ? ` The bot has to be on before ${c.cut}${d ? ' that day' : ''}.` : ''}`, ask: 'When do I have to start the bot?', label: 'What do I do?' }); }
+      add(d === 0 ? 100 : 80 - d, `clock:${c.date}:${step}`, { kind: 'deadline', must: d === 0, line: d === 0 ? `${who(c)} today${c.cut ? `, before ${c.cut}` : ''}.` : `${who(c)} ${by(S, c.date)}.`, why: `${stake(S, c.names, true)}${c.cut ? ` The bot has to be on before ${c.cut}${d ? ' that day' : ''}.` : ' The bot has to be on for it.'}`, ask: 'When do I have to start the bot?', label: 'What do I do?' }); }
+    if (S.silent.length) add(99, `silent:${S.silentDay}:${gap(S.silentDay, S.today)}`, { kind: 'deadline', must: true, line: silentLine(S), why: `${silentWhy(S)} ${CLICK}`, ask: 'Is the PC OK?', label: 'Check the PC' });
+    const fed = S.fed.filter((x) => x.d >= addDays(S.today, -1) && S.W.paused); if (fed.length) add(83, `fed:${fed[0].d}:${fed.length}`, { kind: 'done', line: fedLine(S, fed), why: 'Nothing more to do for them until then.', ask: 'Any deadlines?', label: 'All deadlines' });
     const a = arr(S.W.rows).find((r) => r.funded); if (a && a.go != null && a.go <= 0) add(95, `payout:${Math.floor(a.bal / 250)}`, { kind: 'payout', line: 'ATLAS can ask for a payout.', why: `It is at ${usd(a.bal, true)}. You ask for it yourself on MFFU's site.`, ask: 'How close is ATLAS to payout?', label: 'Show me' });
     if (S.P) { const f = firstOf(S, S.ph.today, S.P.toHm(S.ph.min)); if (f && f.timed && S.P.toMin(f.s) - S.ph.min <= 60) add(90, `event:${S.ph.today}:${f.s}`, { kind: 'event', own: true, line: dot(clip(f.t, 80)), why: `In ${one(Math.max(1, S.P.toMin(f.s) - S.ph.min), 'minute')}.`, ask: "What's on today?", label: 'My day' }); }
     const b = S.ph.bills[0]; if (b && gap(S.ph.today, b.day) <= 1) add(75, `bill:${b.day}`, { kind: 'bill', own: true, line: `${b.t} is due ${word(S, b.day)}.`, why: b.usd ? `${cents(b.usd)}. It is on your bills list.` : 'It is on your bills list.', ask: 'Any deadlines?', label: 'All deadlines' });
@@ -294,17 +315,17 @@ export function createWatchPack(opts) {
     const day0 = S.ph.today, n = arr(S.ph.late).length + arr(S.ph.due).length;
     if (sl === 'morning') add(50, `brief:${S.today}:am`, { kind: 'morning', own: n > 0, line: n ? `Good morning. ${one(n, 'thing')} on your list today.` : 'Good morning. Nothing is due today.', why: n ? `First: ${dot(clip((S.ph.late[0] || S.ph.due[0]).text, 70))}` : pauseLine(S), ask: 'Brief me on today', label: 'Brief me' });
     if (sl === 'evening' && n) add(50, `brief:${day0}:pm`, { kind: 'evening', own: true, line: `${one(n, 'thing')} not done today.`, why: `${dot(clip((S.ph.late[0] || S.ph.due[0]).text, 70))} Move ${n === 1 ? 'it' : 'them'} or finish ${n === 1 ? 'it' : 'them'} tonight.`, ask: 'Wrap up my day', label: 'Wrap up' });
-    const gone = m.n.d === S.today ? m.n.k : 0, ok = C.filter((y) => !m.said[y.key] && !(m.hush[y.key.split(':').slice(0, 2).join(':')] && !(y.must && /:last$/.test(y.key))) && (x.any || gone < MAX_A_DAY || y.must)).sort((p, q) => q.w - p.w)[0]; if (!ok) return null;
+    const gone = m.n.d === S.today ? m.n.k : 0, ok = C.filter((y) => !m.said[y.key] && !(m.hush[y.key.split(':')[0]] && etDay(m.hush[y.key.split(':')[0]]) === S.today && !(y.must && /:last$/.test(y.key))) && (x.any || gone < MAX_A_DAY || y.must)).sort((p, q) => q.w - p.w)[0]; if (!ok) return null;
     const line = safe(ok.line), why = safe(ok.why); if (HIDDEN.test(line + why)) return null;
     return { key: ok.key, kind: ok.kind, line, why, say: `${line} ${why}`.replace(/ ET\b/g, ''), ask: ok.ask, label: ok.label, voice: true, private: !!ok.own };
   }
   function shown(key) { const m = mem(), t = nowMs(), d = etDay(t); if (!key || m.said[key]) return; m.said[key] = t; m.n = { d, k: (m.n.d === d ? m.n.k : 0) + 1 }; put(m); }
-  function hush(key) { if (!key) return; shown(key); const m = mem(); m.hush[String(key).split(':').slice(0, 2).join(':')] = nowMs(); put(m); }
+  function hush(key) { if (!key) return; shown(key); const m = mem(); m.hush[String(key).split(':')[0]] = nowMs(); put(m); }
 
   /* ---------------------------------------------------------------------------------------------- the pack */
   async function tell(kind, text) {
     const S = await load(); let r = null; const k = kind === 'day' ? slotOf(S.h) : kind;
-    if (k === 'changed') r = await changed(S, text); else if (k === 'next') r = await next(S); else if (k === 'due') r = due(S); else if (k === 'week') r = week(S);
+    if (k === 'changed') r = await changed(S, text); else if (k === 'next') r = await next(S); else if (k === 'due') r = due(S); else if (k === 'week') r = week(S); else if (k === 'that') r = that(S, text);
     else if (k === 'night') r = kind === 'day' ? close(S, false) : close(S, true); else if (k === 'evening') r = close(S, false); else r = await briefDay(S, k);
     if (r && k === 'evening' && /^good/i.test(String(text || '').trim())) r.text = 'Good evening.\n' + r.text, r.say = 'Good evening. ' + r.say;
     try { await visit(S); } catch (_) { /* nothing kept */ } return r;
