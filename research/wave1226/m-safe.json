@@ -1,7 +1,7 @@
 {
  "lane": "m-safe",
  "done": false,
- "summary": "A checker that shows how dangerous a brand-new meme coin looks, and why. Its test against coins that really died is still running, so do not trust its number yet.",
+ "summary": "We built a checker that shows why a brand-new meme coin looks dangerous, and tested it on coins that really died: weak and not proven, so never read a low number as safe.",
  "items": [
   {
    "t": "A danger checker for meme coins: 25 public facts in, 0 to 100 danger points and plain reasons out. What could not be checked is listed as not checked and never counts as fine",
@@ -29,17 +29,17 @@
    "p": "research/memelab/safe.md"
   },
   {
-   "t": "Weak and not proven. The pass mark on the flag was NOT met after one hour (22 of 38 flagged coins died, 23 of 60 without the flag), and the ranking by points was not better than a coin toss (47% right pairs, a toss is 50%; the red team found 51% at 30 minutes). A low score never means safe.",
+   "t": "Weak and not proven. The pass mark on the flag was met after one hour (57 of 117 flagged coins died, 41 of 123 without the flag), but the ranking by points was not better than a coin toss (51% right pairs, a toss is 50%; the red team found 51% at 30 minutes). A low score never means safe.",
    "k": "result",
    "p": "research/memelab/safe.md"
   },
   {
-   "t": "2440 of 3380 new Solana coins shared their name with another new coin met the same evening; 225 carried a famous coin's name",
+   "t": "3029 of 4165 new Solana coins shared their name with another new coin met the same evening; 261 carried a famous coin's name",
    "k": "found",
    "p": "research/memelab/safe.md"
   },
   {
-   "t": "Side test: one model learned on older coins and checked on newer ones ranks them at 0.692 (0.5 = coin toss, its mark was 0.65), against 0.432 for simply looking at the money in the pool",
+   "t": "Side test: one model learned on older coins and checked on newer ones ranks them at 0.754 (0.5 = coin toss, its mark was 0.65), against 0.51 for simply looking at the money in the pool",
    "k": "test",
    "p": "research/memelab/safe.md"
   }
