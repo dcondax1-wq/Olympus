@@ -3,7 +3,7 @@
  * day frames, a day is one. It only proposes. Events, fixed commitments and tasks with a set time are never moved.
  *
  *   ctx  = { st, tasks, today, nowMin, rules, extra: { day: [{ s, e, title, kind }] }, draft, what }
- *   draft = { est: { id: min }, skip: { id: 1 }, at: { id: { day, s } }, push: { id: day }, redo }   what he changed before accepting
+ *   draft = { est: { id: min }, skip: { id: 1 }, at: { id: { day, s } }, push: { id: day }, part: { id: min }, redo }   what he changed before accepting
  *   what  = null | { k: 'late' | 'over' | 'tired' | 'lose' | 'long' | 'skip' | 'off' | 'shift', ... }     the what-if on top of it
  *   plan = { days: [frame], blocks: [{ id, day, s, e, why: [..], late, src, energy }], out: [{ id, why, fix }], ... }  (minutes of the local day) */
 
@@ -35,7 +35,7 @@ const r5 = (m) => Math.ceil(m / 5) * 5;
 
 export function make(C) {
   const dur = C.fmtDur, tm = (m) => C.fmtTime(C.toHm(Math.min(1439, m)));
-  const span = (n) => { const m = Math.max(0, Math.round(n)); if (m < 60) return `${m}\u00a0min`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h}\u00a0h ${r}\u00a0min` : `${h}\u00a0h`; };
+  const span = (n) => { const m = Math.max(0, Math.round(n)); if (m < 60) return `${m}\u00a0min`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h}\u00a0h\u00a0${r}\u00a0min` : `${h}\u00a0h`; };
   const clash = (a, b, c, d) => a < d && c < b;
 
   /* ---------------------------------------------------------------- the US stock market's full holidays (the cash session does not open) */
@@ -68,6 +68,7 @@ export function make(C) {
   }
   /** { min, src: 'set' | 'yours' | 'pace' | 'last' | 'word' | 'usual', say } */
   function lengthOf(t, ctx) {
+    const pt = ctx.draft && ctx.draft.part && ctx.draft.part[t.id]; if (pt) { const all = lengthOf(t, { ...ctx, draft: { ...ctx.draft, part: null } }).min; return { min: Math.min(pt, all), src: 'part', say: `${span(Math.min(pt, all))} of ${span(all)}` }; }
     const d = ctx.draft && ctx.draft.est && ctx.draft.est[t.id]; if (d) return { min: d, src: 'set', say: `${span(d)}, you set it` };
     const left = (m) => (t.actual && t.actual < m ? Math.max(10, r5(m - t.actual)) : m), part = t.actual && t.est && t.actual < t.est;
     if (t.est) {
@@ -120,7 +121,7 @@ export function make(C) {
     c.byId = C.byIdMap(c.tasks); c.pace = pace(c.tasks); c.past = new Map();
     for (const t of c.tasks.filter((x) => x.done && x.actual >= 3).sort((a, b) => a.doneAt - b.doneAt)) c.past.set(key(t.text), t.actual);
     const L = new Map(); c.len = (t) => { if (!L.has(t.id)) { const x = lengthOf(t, c); if (c.what && c.what.k === 'long') x.min = r5(x.min * (c.what.x || 1.25)); L.set(t.id, x); } return L.get(t.id); };
-    c.keeps = (t) => !t.done && !!t.block && t.status !== 'someday' && t.status !== 'waiting' && !(t.time && t.due === t.block.day) && !(c.draft.skip && c.draft.skip[t.id]) && !(c.draft.at && c.draft.at[t.id]) && !(c.draft.push && c.draft.push[t.id]) && !(c.draft.est && c.draft.est[t.id]);
+    c.keeps = (t) => !t.done && !!t.block && t.status !== 'someday' && t.status !== 'waiting' && !(t.time && t.due === t.block.day) && !(c.draft.skip && c.draft.skip[t.id]) && !(c.draft.at && c.draft.at[t.id]) && !(c.draft.push && c.draft.push[t.id]) && !(c.draft.est && c.draft.est[t.id]) && !(c.draft.part && c.draft.part[t.id]);
     c.slipped = new Set(C.missedBlocks(c.tasks, c.today, c.nowMin).filter((t) => t.status !== 'someday' && t.status !== 'waiting').map((t) => t.id));
     c.moves = new Map([...c.slipped].map((id) => [id, 'slipped']));
     for (const t of c.tasks) if (c.keeps(t) && !c.moves.has(t.id)) {   // an event was put on top of it afterwards
@@ -134,13 +135,16 @@ export function make(C) {
   /* ---------------------------------------------------------------- which tasks, and how much each one matters */
   function jobs(c, days, week) {
     const first = days[0], end = days[days.length - 1], out = [], D = c.draft;
+    /* a later day never takes what is still today's to do; once today is over, tomorrow does */
+    const W = C.dayWindow(c.st.prefs), over0 = first === C.addDays(c.today, 1) && W.sleep - c.rules.stop - c.nowMin < 30, ahead = first > c.today && !over0;
     for (const t of c.tasks) {
       if (t.done || t.status === 'someday' || t.status === 'waiting' || (D.skip && D.skip[t.id]) || (D.push && D.push[t.id])) continue;
       if (t.time && t.due) continue;                                   // a set time is his decision
       const mv = c.moves.get(t.id), fixedAt = D.at && D.at[t.id];
-      if (t.block && !mv && !D.redo && !fixedAt && !(D.est && D.est[t.id])) continue;     // already has its place
+      if (ahead && !fixedAt && t.top !== first && ((t.due && t.due < first) || (mv && !t.due && !days.includes(t.block.day)))) continue;
+      if (t.block && !mv && !D.redo && !fixedAt && !(D.est && D.est[t.id]) && !(D.part && D.part[t.id])) continue;     // already has its place
       if (t.block && !mv && !days.includes(t.block.day)) continue;
-      const pinned = days.includes(t.top), isDue = !!t.due && t.due <= end, today = days.includes(c.today) && t.status === 'today' && !t.due;
+      const pinned = days.includes(t.top), isDue = !!t.due && t.due <= end, today = (days.includes(c.today) || over0) && t.status === 'today' && !t.due;
       let must = pinned || isDue || today || !!mv || !!(fixedAt && days.includes(fixedAt.day)) || !!(t.block && days.includes(t.block.day)), opt = false;
       if (fixedAt && !days.includes(fixedAt.day)) continue;
       if (!must) {
@@ -149,7 +153,7 @@ export function make(C) {
         if (!opt) continue;
       }
       const L = c.len(t), w = hint(t.text), en = t.energy || (t.prio === 1 && L.min >= 45 ? 'high' : w.energy || 'med'), over = !!t.due && t.due < first;
-      const v = (must ? 100 : 12) + (pinned ? 120 : 0) + (over ? 60 : 0) + (mv ? 40 : 0) + ([0, 90, 45, 20][t.prio] || 0) + (must && t.due === first ? 15 : 0);
+      const v = (must ? 100 : 12) + (pinned ? 120 : 0) + (over ? 60 : 0) + (mv ? 40 : 0) + ([0, 90, 45, 20][t.prio] || 0) + (must && t.due === first ? 15 : 0) + (t.goal ? 8 : 0);
       const due = over ? first : t.due && t.due <= end ? t.due : today ? first : pinned ? t.top : t.due || '';
       out.push({ t, id: t.id, len: L.min, L, en, guessed: !t.energy, kind: w.kind || '', v, must, due, over, mv, pin: fixedAt || null, deps: C.blockers(t, c.byId).map((x) => x.id) });
     }
@@ -218,6 +222,8 @@ export function make(C) {
     const J = jobs(c, days, week), ids = new Set(J.map((j) => j.id)), kept = new Map(), dead = [];
     const base = days.map((d) => frame(c, d)); for (const F of base) for (const b of F.busy) if (b.kind === 'kept' || b.kind === 'timed') kept.set(b.id, { id: b.id, day: F.day, s: b.s, e: b.e });
     let live = J, n = -1; while (n !== live.length) { n = live.length; live = live.filter((j) => { const d = j.deps.find((x) => !ids.has(x) && !kept.has(x)); if (d) { dead.push({ j, dep: d }); ids.delete(j.id); } return !d; }); }
+    /* a very full list: only the ones that matter most compete for the room (the rest could never win it) */
+    const top = live.filter((j) => j.must).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.v - a.v || a.t.created - b.t.created), rest = new Set(top.slice(week ? 120 : 60)); if (rest.size) live = live.filter((j) => !rest.has(j) && !j.deps.some((d) => [...rest].some((x) => x.id === d)));
     const tie = (a, b) => a.t.created - b.t.created || (a.id < b.id ? -1 : 1), dd = (j) => j.due || '9999';
     const pin = (f) => (a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || f(a, b) || tie(a, b), orders = [(a, b) => b.v - a.v, (a, b) => dd(a).localeCompare(dd(b)) || b.v - a.v, (a, b) => b.len - a.len || b.v - a.v, (a, b) => a.len - b.len || b.v - a.v, (a, b) => (b.en === 'high') - (a.en === 'high') || b.v - a.v];
     /* the last two only pack (tightest gap first): they win only when a full day would otherwise drop something */
@@ -241,6 +247,7 @@ export function make(C) {
       if (i === orders.length - 1 && win.out.length) tries = tries.concat([[orders[2], true], [orders[0], true]]);
     }
     c.tight = false;
+    if (rest.size) win.out = win.out.concat([...rest]);
     return { ...win, dead, J };
   }
 
@@ -251,9 +258,9 @@ export function make(C) {
     if (j.mv === 'slipped') W.push(`Slipped from ${C.dayWordLc(t.block.day, c.today) === 'today' ? '' : C.dayWord(t.block.day, c.today) + ' '}${C.fmtTime(t.block.start)}`);
     else if (j.mv) W.push(`${j.mv} is now on its old time`);
     if (t.top === b.day) W.push('One you pinned');
-    if (j.over) W.push(`Overdue since ${C.dayWordLc(t.due, c.today)}`);
+    if (j.over) W.push(t.due === c.today ? 'Was due today' : `Overdue since ${C.dayWordLc(t.due, c.today)}`);
     else if (t.due) { const k = C.daysBetween(b.day, t.due); W.push(k < 0 ? `${-k === 1 ? 'A day' : -k + ' days'} after its date: no room sooner` : k === 0 ? (b.day === c.today ? 'Due today' : 'On its due day') : `Due ${C.dayWordLc(t.due, c.today)}, so ${k === 1 ? 'a day' : k + ' days'} early`); }
-    else if (t.status === 'today' && b.day === c.today) W.push('You put it on today');
+    else if (t.status === 'today' && j.must) W.push(b.day === c.today ? 'You put it on today' : 'Left over from today');
     if (!j.must) W.push('Fits your free time');
     const dep = j.deps.map((d) => c.byId.get(d)).find(Boolean); if (dep) W.push(`After "${dep.text}"`);
     if (j.en === 'high' && !j.pin) W.push(b.s < p1 && b.e > p0 ? `Your ${pw} is your best time` : `No gap that long in your ${pw}`);
@@ -275,12 +282,13 @@ export function make(C) {
     /* what he chose to send to another day */
     const pushed = [];
     for (const id of Object.keys(c.draft.push || {})) { const t = c.byId.get(id), day = c.draft.push[id]; if (!t || t.done) continue; const L = c.len(t), w = hint(t.text), s = slotOn(c, day, { t, id, len: L.min, en: t.energy || w.energy || 'med', kind: w.kind || '', v: 100, due: '' }, also); const row = { id, day, s: s ? s.s : null, e: s ? s.e : null, len: L }; pushed.push(row); if (s) also.push(row); }
-    const out = [];
+    const out = [], held = also.slice();   // two ways out never point at the same hour
     for (const x of R.dead) if (x.j.must) out.push({ id: x.j.id, why: `Waits on "${(c.byId.get(x.dep) || { text: 'another task' }).text}"`, wait: true, day: null, short: 0 });
     for (const j of R.out.sort((a, b) => b.v - a.v)) {
       let day = null, short = 0;
-      if (!week) {
-        for (let k = 1; k <= 6 && !day; k++) day = slotOn(c, C.addDays(days[0], k), j, also);
+      if (!week && held.length < also.length + 8) {
+        for (let k = 1; k <= 6 && !day; k++) day = slotOn(c, C.addDays(days[0], k), j, held);
+        if (day) held.push(day);
         const big = Math.max(0, ...R.Fs.flatMap((F) => gapsOf(F).map(([a, b]) => b - a))), s = Math.floor(Math.min(big, j.len - 5) / 5) * 5; if (s >= 15 && s >= j.len * 0.3) short = s;
       }
       const tired = c.what && c.what.k === 'tired' && j.en === 'high';
