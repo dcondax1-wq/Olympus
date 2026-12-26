@@ -1,7 +1,9 @@
 /* the workshop (dev.html): a stand-in planner around the real host, on made-up data. ?m=focus or ?m=focus,habits = those parts (plx/<id>.js),
  * ?m=all = manifest.json, nothing = the sample part. &data=normal|empty|huge &now=2026-12-26T09:30 &panel=0 &theme=dark. PLX_CHECK() = the checks. */
-import * as C from '../plancore.js?v=6';
-import * as ui from '../planui.js?v=8';
+/* the planner's own copies, at the versions planner.js uses today */
+const src = await (await fetch('../planner.js', { cache: 'no-store' })).text(), at = (f) => import(`../${f}?v=${new RegExp(f.replace('.', '\\.') + '\\?v=(\\w+)').exec(src)[1]}`);
+const C = await at('plancore.js'), ui = await at('planui.js');
+import * as host from './host.js?v=1';
 import { sample } from './dev-data.js?v=1';
 const { h, clear, A } = ui, q = new URLSearchParams(location.search), DEV = window.PLX_DEV, H = document.documentElement, $ = (id) => document.getElementById(id);
 const want = (q.get('m') || 'sample').split(',').map((s) => s.trim()).filter((s) => /^[a-z][a-z0-9-]*$/.test(s)), data = ['empty', 'huge'].includes(q.get('data')) ? q.get('data') : 'normal';
@@ -13,34 +15,39 @@ ui.load(); A.day = ui.now().day;
 
 /* the parts under test: read from the files themselves, no manifest line needed */
 DEV.give(want[0] === 'all' ? fetch('manifest.json', { cache: 'no-store' }).then((r) => r.json()) : Promise.all(want.map((id) => import(`./${id}.js?v=1`).then((ns) => {
-  const m = ns.default || {}; return { id: m.id || id, title: m.title || id, line: m.line || '', src: `./${id}.js?v=1`, slots: m.slots || [], order: m.order, page: typeof m.page === 'function' };
+  const m = ns.default || {}; return { id: m.id || id, title: m.title || id, line: m.line || '', src: `./${id}.js?v=1`, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold, hours: m.hours };
 }, (e) => { DEV.note('error', { id, what: 'load', e }); return { id, title: id, line: '', src: `./${id}.js?v=1`, slots: ['today-mid'], page: true }; }))).then((modules) => ({ v: 1, modules })));
 
 /* the stand-in planner: five pages with their places, redrawn from nothing each time, exactly as planner.js does */
 const PAGES = { daily: ['Today', 'today-top', 'today-mid', 'today-end'], weekly: ['This week', 'week-top', null, 'week-end'], goals: ['Goals', 'goals-top', null, 'goals-end'], tasks: ['Later', 'later-top', null, null], more: ['More', 'more-top', null, null] };
-const slot = (s) => (s ? h('div', { 'data-plx': s }) : null);
+const slot = (s) => (s ? ui.slot(s) : null);
 function body(r) {
   const T = ui.now().day, L = r === 'goals' ? null : A.tasks.filter((t) => (r === 'daily' ? C.isToday(t, T) || C.isOverdue(t, T) : r === 'weekly' ? !t.done && t.due > T : !t.done && !t.due)).slice(0, 6), p = ui.wcPanel({ icon: r === 'goals' ? 'target' : 'checklist', title: r === 'goals' ? 'Goals' : 'Tasks', side: 'the planner itself' });
   p.appendChild(r === 'goals' ? (A.st.goals.length ? h('ul', { class: 'wc-list' }, A.st.goals.map((g) => h('li', { class: 'wc-row' }, h('div', { class: 'main' }, h('span', { class: 't', text: g.title }))))) : ui.wcEmpty('No goals yet.')) : ui.taskList(L, T, {}, 'Nothing here.')); return p;
 }
+let xp = null;
 function render() {
   if (A.drag) { A.drag.late = true; return; }
-  const p = PAGES[A.route] || PAGES.daily, v = $('view'), y = scrollY; clear(v); $('wcTitle').textContent = p[0]; H.dataset.pl = 'page';
+  const v = $('view'), y = scrollY, bk = $('wcBack'), isX = A.route === 'x'; bk.hidden = !isX; H.dataset.pl = 'page';
   document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  v.append(...[slot(p[1]), body(A.route), slot(p[2]), slot(p[3])].filter(Boolean)); scrollTo({ top: y, behavior: 'instant' });
+  if (xp && (!isX || xp.id !== A.sub)) { host.leave(xp.id, xp.el); xp = null; }
+  if (isX) { if (xp) return; clear(v); const el = h('div', { class: 'wc-x wc-stack' }); v.appendChild(el); xp = { id: A.sub, el }; $('wcTitle').textContent = A.sub; host.page(A.sub, el).then((r) => { if (r) { $('wcTitle').textContent = r.title; $('wcSub').textContent = r.line; } else el.appendChild(ui.wcEmpty('There is no such part.')); }); return; }
+  const p = PAGES[A.route]; clear(v); $('wcTitle').textContent = p[0]; $('wcSub').textContent = 'Workshop: made-up data';
+  v.append(...[slot(p[1]), body(A.route), slot(p[2]), slot(p[3])].filter(Boolean)); host.scan(v); scrollTo({ top: y, behavior: 'instant' });
 }
-const parse = (x) => { const r = String(x || '').replace(/^#/, '').split('/')[0]; return PAGES[r] ? r : 'daily'; };
-A.route = parse(location.hash); A.render = render;
-A.go = function go(k, params) { A.route = parse(k); if (params && params.day) A.day = params.day; if (location.hash !== '#' + A.route) history.replaceState(null, '', location.pathname + location.search + '#' + A.route); render(); scrollTo(0, 0); };
-addEventListener('hashchange', () => { const r = parse(location.hash); if (r !== A.route) A.go(r); });
-render();
+const parse = (x) => { const [r, s] = String(x || '').replace(/^#/, '').split('/'); return r === 'x' && s ? [r, s] : [PAGES[r] ? r : 'daily', '']; };
+[A.route, A.sub] = parse(location.hash); A.render = render;
+A.go = function go(k, params) { [A.route, A.sub] = parse(k); if (params && params.day) A.day = params.day; const w = '#' + A.route + (A.sub ? '/' + A.sub : ''); if (location.hash !== w) history.replaceState(null, '', location.pathname + location.search + w); render(); scrollTo(0, 0); };
+addEventListener('hashchange', () => { const [r, s] = parse(location.hash); if (r !== A.route || s !== A.sub) A.go(s ? r + '/' + s : r); });
+if (A.route === 'x') history.replaceState(null, '', location.pathname + location.search + '#x/' + A.sub);
+render(); host.start({ C, ui, A, go: A.go, toast: ui.toast, sheet: ui.sheet, render });
 
 /* ------------------------------------------------------------------ the checks: what the brief asks of every screen, measured */
 const rgb = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const v = m[1].split(/[,/ ]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] == null ? 1 : v[3]]; };
 const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), lum = (c) => { const f = c.slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
 function ground(el) { const st = []; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage !== 'none') return null; const c = rgb(cs.backgroundColor); if (c && c[3] > 0) { st.push(c); if (c[3] === 1) break; } } let b = [255, 255, 255, 1]; for (const c of st.reverse()) b = over(c, b); return b; }
 window.PLX_CHECK = () => {
-  const out = [], root = $('plxPage') ? [$('plxPage')] : [...document.querySelectorAll('.plx-mod:not([data-mod="parts"])')], add = (k, el, t) => out.push({ k, t, el, at: (el.closest('[data-mod]') || {}).dataset ? el.closest('[data-mod]') && el.closest('[data-mod]').dataset.mod : 'page' });
+  const out = [], root = document.querySelector('.wc-x') ? [document.querySelector('.wc-x')] : [...document.querySelectorAll('.plx-mod:not([data-mod="parts"])')], add = (k, el, t) => out.push({ k, t, el, at: (el.closest('[data-mod]') || {}).dataset ? el.closest('[data-mod]') && el.closest('[data-mod]').dataset.mod : 'page' });
   const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.className || e.tagName).toString().trim().replace(/\s+/g, ' ').slice(0, 44);
   if (H.scrollWidth > innerWidth + 1) out.push({ k: 'sideways', t: `the page scrolls sideways: ${H.scrollWidth} px wide on a ${innerWidth} px screen`, el: document.body, at: 'page' });
   for (const r of root) for (const e of r.querySelectorAll('*')) {
@@ -61,7 +68,7 @@ window.PLX_CHECK = () => {
   for (const w of (DEV.log.find((l) => l.type === 'manifest') || { bad: [] }).bad) out.push({ k: 'manifest', at: '', t: w });
   const seen = new Set(); return out.filter((x) => { const k = x.k + x.t; return !seen.has(k) && seen.add(k); });
 };
-window.PLX_READY = () => { const P = window.OlyPlx; if (!P || !DEV.log.some((l) => l.type === 'manifest')) return false; if (P.page()) return DEV.log.some((l) => (l.type === 'paged' || l.type === 'error') && l.id === P.page().id) || P.page().id === 'parts'; return P.parts().every((p) => p.at.every((a) => a.state === 'on' || a.state === 'bad')); };
+window.PLX_READY = () => { const P = window.OlyPlx; if (!P || !DEV.log.some((l) => l.type === 'manifest')) return false; if (A.route === 'x' && !P.page()) return false; if (P.page()) return DEV.log.some((l) => (l.type === 'paged' || l.type === 'error') && l.id === P.page().id) || P.page().id === 'parts'; return P.parts().every((p) => p.at.every((a) => ['on', 'bad', 'fold'].includes(a.state))); };
 
 /* ------------------------------------------------------------------ the tools */
 const dv = $('dv'); if (q.get('panel') === '0') dv.hidden = true;
