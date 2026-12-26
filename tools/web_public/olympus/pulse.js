@@ -128,15 +128,15 @@ export function botsOf(home, nowS) {
 /** everything the parts show, from the raw files. Never throws. */
 export function model(inp, nowS) {
   const now = num(nowS) ?? Date.now() / 1000, i = isObj(inp) ? inp : {};
-  const home = i.home, accts = accountsList(home), rules = i.rules;
+  const home = i.home, live = accountsList(home), rep = live.length ? [] : T.reportRows(i.board), accts = live.length ? live : rep, rules = i.rules;
   const real = accts.filter((a) => a.room != null || a.balance != null);
-  const today = real.length ? Math.round(real.reduce((s, a) => s + (num(a.today) || 0), 0) * 100) / 100 : null;
+  const today = real.some((a) => num(a.today) != null) ? Math.round(real.reduce((s, a) => s + (num(a.today) || 0), 0) * 100) / 100 : null;
   const tight = real.filter((a) => a.room != null).sort((a, b) => a.room / (a.mll || 1) - b.room / (b.mll || 1))[0] || null;
   const evals = real.filter((a) => a.kind === 'eval' && num(a.toTarget) != null).sort((a, b) => a.toTarget - b.toTarget);
   const funded = real.filter((a) => a.kind === 'funded').map((a) => ({ a, p: payoutOf(a, rules) })).filter((x) => x.p);
   const pay = funded.sort((x, y) => (y.p.ready - x.p.ready) || x.p.need - y.p.need)[0] || null;
   const ages = isObj(home) ? T.agesOf(home, now) : null;
-  return { accts: real, today, tight, pass: evals[0] || null, pay, bots: botsOf(home, now), stats: tradeStats(i.trades), fees: feesOf(i.ledger, rules, real, i.truth), ages, has: real.length > 0 };
+  return { accts: real, today, tight, pass: evals[0] || null, pay, bots: botsOf(home, now), stats: tradeStats(i.trades), fees: feesOf(i.ledger, rules, real, i.truth), ages, has: real.length > 0, report: rep.length ? rep[0].t : null };
 }
 
 /** the headline for a hero kind: { label, value, sub, tone } */
@@ -172,7 +172,7 @@ export function render(root, m, parts, app) {
     const box = el('div', `pu-part pu-${part}`); box.dataset.part = part;
     if (part === 'strip') {
       const r = m.tight, p = m.pass;
-      box.append(tile('Today', m.today == null ? '-' : usdS(m.today), 'all accounts', toneOf(m.today)),
+      box.append(tile('Today', m.today == null ? '-' : usdS(m.today), m.report ? 'PC is off' : 'all accounts', toneOf(m.today)),
         tile('Drawdown left', r ? usd(r.room) : '-', label(r), r && r.room / r.mll < 0.35 ? 'bad' : ''),
         tile('To pass', p ? usd(Math.max(0, p.toTarget)) : '-', p ? label(p) : 'no eval'));
     } else if (part === 'hero') {
@@ -186,7 +186,7 @@ export function render(root, m, parts, app) {
         const nm = el('span', 'pu-rt', `${a.name}${String(a.name).includes(a.size) ? '' : ' ' + a.size} `); nm.appendChild(el('span', 'pu-badge ' + a.kind, a.kind === 'funded' ? 'Funded' : 'Eval')); main.appendChild(nm);
         const pay = a.kind === 'funded' ? payoutOf(a, m._rules) : null;
         main.appendChild(el('span', 'pu-rs', `Room ${usd(a.room)} of ${usd(a.mll)} · ${a.kind === 'funded' ? (pay ? (pay.ready ? `payout ready ${usd(pay.ask)}` : `payout goal ${usd(pay.goal.need)} to go`) : 'funded') : `${usd(Math.max(0, a.toTarget || 0))} to pass`}`));
-        li.append(main, el('span', 'pu-re ' + toneOf(a.today), usdS(a.today || 0)));
+        li.append(main, el('span', 'pu-re ' + toneOf(a.today), a.today == null ? '-' : usdS(a.today)));
         ul.appendChild(li);
       }
       if (!m.accts.length) ul.appendChild(el('li', 'pu-row pu-empty', 'No account numbers yet: the PC has not reported.'));
@@ -220,6 +220,7 @@ export function render(root, m, parts, app) {
         tile('Net so far', usdS(F.net), `payouts ${usd(F.payouts)}`, toneOf(F.net)));
       box.appendChild(g);
     } else continue;
+    if (m.report && /^(strip|hero|accounts|money)$/.test(part) && (part !== 'hero' || /^(room|pass|payout)$/.test(arg || 'room'))) box.appendChild(el('p', 'pu-note', `Account numbers: the PC's last report, ${new Date(m.report * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET.`));
     root.appendChild(box);
   }
   if (m.ages && parts.some((p) => /^(accounts|bots)/.test(p))) {
@@ -238,10 +239,10 @@ let loadP = null;
 export function load(force) {
   if (!loadP || force) {
     loadP = (async () => {
-      const [home, trades, rules, truth] = await Promise.all([getJSON(base + 'home.json'), getJSON(base + 'trading/trades.json'), getJSON(base + 'ledger/rules.json'), getJSON(base + 'money/truth.json')]);
+      const [home, trades, rules, truth, board] = await Promise.all([getJSON(base + 'home.json'), getJSON(base + 'trading/trades.json'), getJSON(base + 'ledger/rules.json'), getJSON(base + 'money/truth.json'), getJSON(base + 'board/board.json')]);
       let ledger = null; try { ledger = localStorage.getItem('ledger.v1'); } catch (e) { ledger = null; }
       const live = home ? await T.withPcFeed(home) : null;
-      return { home: live, trades, rules, ledger, truth };
+      return { home: live, trades, rules, ledger, truth, board };
     })();
   }
   return loadP;
