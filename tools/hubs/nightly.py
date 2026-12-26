@@ -63,6 +63,13 @@ DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), (
              ("events", "events_build.py"), ("research", "research_build.py"),
              ("liq_walls", "liq_walls_build.py"),
              ("portfolio", os.path.join("..", "money", "portfolio.py"))]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events; liq_walls: day-1220-hubs-liquidity, the walls' touch history from data/NQ_5m.csv)
+DATA_HUBS += [(h, h + "_build.py") for h in (        # wave 12-26: each lane's own builder; a network one that fails keeps its last good file
+    # from data/ only
+    "skyline", "magnets", "heartbeat", "daydna", "seasons", "river", "opening", "overnight", "worldclock", "tradesky", "graveyard", "evals",
+    # official free sources (web before mood, rates before auctions: they read each other)
+    "bigmoney", "auctions", "economy", "release", "tide", "stress", "web", "mood", "engine", "titans", "canyon", "oddsboard", "fedvoice", "headlines",
+    "shortside", "insiders", "cryptopulse", "dollar", "localmap") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", h + "_build.py"))]
+DATA_HUBS.append(("wall", "wall_build.py"))          # LAST: the Data page's one small file, read from every hub's own file (no network)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
 LIMITS = {"stocks": 4200, "pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600, "f7": 600}                          # seconds per child
@@ -104,6 +111,12 @@ def valid_hub(path: str, hid: str) -> bool:
     except (ValueError, UnicodeDecodeError):
         return False
     return isinstance(d, dict) and bool(d) and d.get("id", hid) == hid
+
+
+def out_args(script: str, path: str) -> list:
+    """["--out", path] for a builder that takes it; a builder with one fixed file (it writes nq/hubs/<id>.json itself) would stop on the flag."""
+    b = _read(os.path.join(HERE, script))
+    return ["--out", path] if b is None or b"--out" in b else []
 
 
 def build_hub(hid: str, hubs_dir: str = HUBS_DIR, runner=None) -> dict:
@@ -281,8 +294,8 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
     if not only or "datahubs" in only:
         dh = {}
         for hid, script in DATA_HUBS:
-            r = build_hub(hid, hubs_dir, lambda h, script=script: child([os.path.join("tools", "hubs", script), "--out",
-                                                                         os.path.join(hubs_dir, f"{h}.json")], LIMITS["hub"]))
+            r = build_hub(hid, hubs_dir, lambda h, script=script: child([os.path.join("tools", "hubs", script),
+                                                                         *out_args(script, os.path.join(hubs_dir, f"{h}.json"))], LIMITS["hub"]))
             dh[hid] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
             say(f"data hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
         st["steps"]["datahubs"] = dh

@@ -16,6 +16,7 @@ export async function rail() {
   star.addEventListener('click', async () => { const c = (await import('../intel/core.js?v=1')).default; c.prefs.fav(p.x.id); star.setAttribute('aria-pressed', String(c.prefs.isFav(p.x.id))); });
   Object.assign(star.style, { width: '48px', height: '44px', flex: 'none', display: 'grid', placeItems: 'center', background: 'none', border: '0', padding: '0', cursor: 'pointer', color: 'var(--hub-acc-ink, var(--hub-acc))' });
   const s = star.firstChild; Object.assign(s.style, { width: '22px', height: '22px' }); const css = el('style', {}, '.hub-star[aria-pressed="true"] svg{fill:currentColor}.hub-star:focus-visible{outline:2px solid var(--hub-acc);outline-offset:-2px;border-radius:12px}.hub-nav[data-rail] a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}');
-  nav.replaceChildren(el('a', { href: go(p.prev) }, pic('M15 5l-7 7 7 7'), el('span', {}, p.prev.name)), star, el('a', { href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7'))); D.head.append(css);
+  const more = nav.querySelector('.hub-more');                  // the button that opens the rest of the sheet (hubs.js fold) stays
+  nav.replaceChildren(el('a', { href: go(p.prev) }, pic('M15 5l-7 7 7 7'), el('span', {}, p.prev.name)), ...(more ? [more] : []), star, el('a', { href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7'))); D.head.append(css);
   const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) w.textContent = `${p.shelf}, ${p.k} of ${p.n}`;
 }

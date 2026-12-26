@@ -90,8 +90,8 @@ function sheet(D) {
       const m = S.sel, x = norm(m), k = x / slow;
       put('big', f1(x) + ' pts'); put('asof', 'usual at ' + clock(m));
       put('usd', '$' + H.int(x * 2)); put('p90', f1(p90[m] * D.late) + ' pts'); put('p90K', '1 in 10 is bigger at ' + clock(m));
-      oneLine(k >= 1.5 ? 'One ' + clock(m) + ' minute usually travels ' + f1(x) + ' points, ' + (k >= 10 ? Math.round(k) : k.toFixed(1)) + 'x the quietest half hour of the day.'
-        : 'This is a quiet minute: ' + f1(x) + ' points is all it usually travels. 9:30 AM does ' + f1(norm(OPEN)) + '.');
+      oneLine(k >= 1.5 ? 'One ' + clock(m) + ' minute lately travels about ' + f1(x) + ' points, ' + (k >= 10 ? Math.round(k) : k.toFixed(1)) + 'x the quietest half hour of the day.'
+        : 'This is a quiet minute: ' + f1(x) + ' points is all it travels lately. 9:30 AM does ' + f1(norm(OPEN)) + '.');
       cv.setAttribute('aria-valuetext', clock(m) + ', usually ' + f1(x) + ' points'); cv.setAttribute('aria-valuenow', m);
       if (S.paint) S.paint(m);
       if (!S.own) setMy(x); else check();
