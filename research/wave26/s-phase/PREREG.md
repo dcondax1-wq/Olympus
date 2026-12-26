@@ -23,3 +23,9 @@ No pass / fail and no card: this lane measures. Count: 5 candle builds + 20 fill
 Shifted candles put the first minutes after 18:00 ET in a stamp inside the 17:00-18:00 halt (17:55). s-es did that too. Here those minutes join the first candle of the new session. The real 2026 benchmark of the gate is
 re-made the same way from the true 1-minute bars (4 starts), and any change against s-es is reported and corrected there. The gate tolerances stay 0.12R and 0.25R, now around the re-made benchmark.
 Known before running: the filled minutes swing back a little more than real ones (lag-1 autocorrelation -0.07 against 0.01).
+
+Correction: the crash was in an unused extra 1-minute MACD pass, not in the 18:00 stamps. The stamp fix stays, it is right on its own.
+
+## Addendum 2 (after seeing the scores)
+The 2021-25 gap between normal and shifted candles (0.07R) is smaller than the gate's own tolerance, so its size needs a range: week bootstrap (10,000) of normal minus the average of the 20 fills, and of the shifted average after
+costs, per member, 2021-25 and 2026. "Real gap" = 90% range above zero. The fill's own error on 2026 (0.03R for ATLAS, up to 0.18R for a member) comes on top and is not in that range.

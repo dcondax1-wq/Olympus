@@ -51,4 +51,6 @@ def frame(kind, a, b):
 if __name__ == "__main__":
     kind, a, b, out = sys.argv[1:5]; frame(kind, a, b).to_csv(out + ".csv", index=False); real = pd.read_csv
     pd.read_csv = lambda f, *x, **k: real(out + ".csv" if str(f).replace(os.sep, "/").endswith("data/NQ_5m.csv") else f, *x, **k)
+    from tools import second_md as SM
+    ctx = SM.Ctx; SM.Ctx = lambda M, b1=None: ctx(M, "none")             # 5m fills everywhere; the generator's extra 1-minute MACD pass is not used (it fails on 10 / 15 minute candles)
     gen.atlas("NQ", 1.0, out)

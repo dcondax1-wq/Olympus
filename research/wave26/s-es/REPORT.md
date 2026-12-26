@@ -14,6 +14,7 @@ Paper research only. Nothing live was changed. $250 risk a trade, $1.90 a micro 
 | ES, Apr 2025 to Dec 2026 | -$86 | 416 trades, max drawdown $9,968 |
 
 My reading, not a measurement: plan on roughly **$250 to $1,000 a month** at $250 a trade, not $2,600, until more forward trades say otherwise.
+**Updated the same evening:** `research/wave26/s-phase/REPORT.md` measured it for 2021-25 too: about $70 a month in years like those, about $1,400 in a year like 2026. Use those.
 
 ## 1. ES as its own stream: no
 | Net $ (PF) | 2025 Apr-Dec | 2026 Jan-Jun | Jul 1-Oct 16 | Oct 17-Dec 23 |
@@ -90,4 +91,4 @@ Trading only when 2 or more shifted books agree: $9,142 against $30,419, less mo
 3. S/R is the member to watch first: it depends on a mood that began around April 2025 and can end. Not a reason to drop it yet (9 fresh trades).
 
 Count: 51 registered variants, plus about 86,000 grid looks in the re-tuning 2,304 in the S/R family average and 11,520 for MACD (never candidates). Survivors: 0. Re-run: `gen.py` for each list, then `study.py`, `addendum.py`, `addendum2.py`, `addendum3.py`, `retune.py`, `mirror.py`, `safe.py`, `srfamily.py`, `macd.py`.
-Limits: 5-minute fills on both markets (stop counted first when both are inside one candle); the ATLAS book here is "first two trades a day, one at a time", without LIT's right of way.
+Limits: 5-minute fills on both markets (stop counted first when both are inside one candle); the shifted candles stamped the first 1-4 minutes after 18:00 in the evening halt; with that fixed (s-phase) ATLAS keeps 41% instead of 40%, no conclusion changes; the ATLAS book here is "first two trades a day, one at a time", without LIT's right of way.
