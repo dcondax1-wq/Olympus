@@ -1,6 +1,6 @@
 {
  "lane": "p-focus",
- "done": false,
+ "done": true,
  "summary": "The planner has a real focus timer now: pick a task, 25, 50 or 90 minutes, then a full black screen where loose dust gathers into a ring of light as your minutes pass.",
  "items": [
   {
