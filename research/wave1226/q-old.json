@@ -59,6 +59,11 @@
    "p": "tests/test_w26_q_old.mjs"
   },
   {
+   "t": "Trial: on a copy of the site with those folders deleted, all 60 pages of the one map opened as a person: no page asked for a file that was gone, no new script error, and no link to an old app was left on screen",
+   "k": "test",
+   "p": "research/wave1226/q-old-deletable.json"
+  },
+  {
    "t": "Test: runs the real forwarding script at every old address and checks the target exists, never chains, and that no current page is treated as old",
    "k": "test",
    "p": "tests/test_w26_q_old.mjs"
