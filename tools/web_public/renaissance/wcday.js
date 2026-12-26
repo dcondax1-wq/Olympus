@@ -200,7 +200,7 @@ function schedule(day, T, it) {
   }
   const rb = ribbon(day, T, rows); p.appendChild(rb);
   if (rb.querySelector('.rb-it.tk:not(.done)') && tipDue(T.day)) p.querySelector('.wc-ph .add').before(h('span', { class: 'side rb-tip', text: 'Swipe right: done, left: tomorrow' }));
-  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News rows: the bots\' high-impact calendar (nq/news_week.json), in your phone\'s time. The bots trade through them with their normal stop.' }));
+  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News times are in your phone\'s time. The bots trade through them with their normal stop.' }));
   p.appendChild(foot());
   p.appendChild(botsBlock(day, T));
   return p;

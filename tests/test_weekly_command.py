@@ -337,7 +337,7 @@ def browser():
                 ctx.close()
 
             # 2. routes: old hashes redirect, every department opens (B's modules, or a clean placeholder)
-            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
             red = {}
             for old, new in (("today", "#daily"), ("cal", "#more/calendar"), ("review", "#more/reviews"), ("settings", "#more/settings"), ("week", "#weekly"), ("nonsense", "#daily"), ("", "#daily")):
                 opened(p, old)
@@ -365,8 +365,37 @@ def browser():
             offs_all += off
             ctx.close()
 
-            # 3. add -> appears -> survives a reload (no seeding: what he types is all there is)
+            # 2b. the same with the parts on (12-26): Focus, Habits and Reviews open the part's own page; Add is one box with six kinds
             ctx, p, errs, seen, off = AK.page(br, origin)
+            got = {}
+            for old, want, title in (("more/focus", "#x/focus", "Focus"), ("more/habits", "#x/habits", "Habits"), ("more/reviews", "#x/review", "Review"), ("review", "#x/review", "Review")):
+                errs.clear()
+                opened(p, old)
+                b = p.evaluate(BARS)
+                if not (b["hash"] == want and b["title"] == title and "More*" in b["nav"] and b["tabbars"] == 1 and p.inner_text("#view").strip() and AK.no_sideways(p) and not errs):
+                    got[old] = (b, errs[:2])
+            check("c. with the parts on, #more/focus, #more/habits, #more/reviews and the old #review open the part's page (#x/focus, #x/habits, #x/review): title, content, More marked, one bottom bar, no sideways scroll, 0 errors", not got, got)
+            opened(p, "daily")
+            p.click("#wcSched >> text=Plan my day")
+            p.wait_for_timeout(700)
+            check("c. with the parts on, 'Plan my day' opens the Plan part on that day (#x/auto/<day>); with it off, the older plan sheet (test_ascend_planner)", p.evaluate("() => location.hash") == "#x/auto/" + ny_day(), p.evaluate("() => location.hash"))
+            opened(p, "weekly")
+            p.click("#wcAdd")
+            p.wait_for_selector("#sheet #plxAddText", timeout=8000)
+            kinds = p.eval_on_selector_all("#sheet .pa-kinds button", "(b) => b.map((x) => x.textContent.trim())")
+            fields = p.locator("#sheet input[type=text]:visible, #sheet textarea:visible").count()
+            p.fill("#plxAddText", "send the box quote tomorrow 4pm")
+            p.wait_for_timeout(300)
+            p.press("#plxAddText", "Enter")
+            p.wait_for_timeout(500)
+            t = [x for x in p.evaluate("() => JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]')") if "box quote" in x["text"]]
+            check("c. with the parts on, Add is one text field with six kinds, and Enter saves the sentence as one task with its day and time",
+                  kinds == ["Task", "Event", "Priority", "Goal", "Win", "Waiting"] and fields == 1 and len(t) == 1 and t[0]["text"] == "send the box quote" and bool(t[0]["due"]) and t[0]["time"] == "16:00", (kinds, fields, t))
+            offs_all += off
+            ctx.close()
+
+            # 3. add -> appears -> survives a reload (no seeding: what he types is all there is)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
             opened(p, "weekly")
 
             def save_sheet(fields):
@@ -549,7 +578,7 @@ def browser():
             ctx.close()
             # 7. planner.today.v1 as its readers parse it (night 12-17): the gate and the hubs (olympus/hub-status.js planOf) and JARVIS
             #    (jarvis/data.js plannerDay), on the same phone; and never written in a ?demo / ?shot=1 run
-            ctx, p, errs, seen, off = AK.page(br, origin, storage={"ren.planner.v2": json.dumps({"events": [{"id": "e13", "title": "QA 1:30 call", "day": ny_day(), "start": "13:30", "end": "14:00"}]})})
+            ctx, p, errs, seen, off = AK.page(br, origin, storage={**AK.PLANNER_OLD, "ren.planner.v2": json.dumps({"events": [{"id": "e13", "title": "QA 1:30 call", "day": ny_day(), "start": "13:30", "end": "14:00"}]})})
             opened(p, "daily")
             p.click("#wcAdd")
             p.wait_for_timeout(300)
@@ -574,7 +603,7 @@ def browser():
             ctx.close()
             quiet = {}
             for q in ("shot=1", "demo"):
-                ctx, p, errs, seen, off = AK.page(br, origin)
+                ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
                 p.goto(f"{origin}/renaissance/planner.html?{q}#daily", wait_until="load")
                 p.wait_for_function("window.PLANNER && window.PLANNER.ready()", timeout=30000)
                 p.wait_for_timeout(600)
@@ -593,7 +622,7 @@ def browser():
             # 8. JARVIS's planner actions write the Weekly Command's stores (night 12-17, planner3; they used to write the old planner.agora.v2):
             #    his JARVIS "add task" shows on Today, live in an open Weekly Command (the storage event) and after a reload; planner.today.v1 is
             #    rebuilt from the new state, never from the old store; a change made in the open Weekly Command afterwards keeps the JARVIS task
-            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx, p, errs, seen, off = AK.page(br, origin, storage=AK.PLANNER_OLD)
             p.goto(f"{origin}/jarvis/actions.js", wait_until="load")
             OLD = json.dumps({"v": 2, "tasks": [{"id": "o9", "text": "QA OLD ONLY", "day": ny_day(), "done": False, "slot": ""}], "events": [], "notes": [], "habits": [], "habitLog": {}, "projects": [], "goals": []})
             p.evaluate("""([d, old]) => {
