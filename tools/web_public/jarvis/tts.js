@@ -43,7 +43,7 @@
 // `prosody.raw` = the natural layer reads the raw text (speech-text.js: "-$113" -> "minus a hundred and thirteen dollars").
 // 2026-12-26: createSpeaker({}) with no voice handed in (the JARVIS page, the supercomputer, JARVIS on every page) now asks the voice studio
 // (voice-studio.js, loaded on its own so this file stays import-free): the words a person says, the real voice when it is on this phone, a
-// ready-made "Right." so the first word never waits, the night voice, his speed. No studio within 400 ms (offline, old file): the phone's voice
+// ready-made "Right." so the first word never waits, the night voice, his speed. No studio within 1.5 s (offline, old file; only the first answer of a page can wait at all): the phone's voice
 // as before. A cut answer (the pages hand over at most 600 characters) ends at its last whole sentence. Esc stops him and tells the page.
 // iPhone Safari 16: plain ES2020, no regex lookbehind.
 
@@ -219,8 +219,8 @@ export function wholeSentences(input) {
   return m && m[0].length > s.length * 0.4 ? m[0] : s;
 }
 let studioP = null;
-const loadStudio = () => { if (!studioP) studioP = import('./voice-studio.js').then((m) => m.studio()).catch(() => { studioP = null; return null; }); return studioP; };
-const STUDIO_MS = 400, SPEAKERS = [];
+const loadStudio = () => { if (!studioP) { for (const p of [import('./speech-text.js'), import('./neural-voice.js'), import('./voice-whisper.js')]) p.catch(() => null); studioP = import('./voice-studio.js').then((m) => m.studio()).catch(() => { studioP = null; return null; }); } return studioP; };
+const STUDIO_MS = 1500, SPEAKERS = [];
 let esc = false;
 const escOnce = () => { if (esc || typeof window === 'undefined' || !window.addEventListener) return; esc = true; window.addEventListener('keydown', (e) => { if (e.key === 'Escape') SPEAKERS.forEach((f) => safe(f)); }); };
 export function createSpeaker(opts) {
