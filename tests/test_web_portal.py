@@ -273,9 +273,10 @@ def sitecheck():
     def boom(url):
         raise OSError("timeout")
     res = SC.run([{"id": "a", "url": "https://x.example"}, {"id": "b", "url": "ftp://y"}, {"id": "c", "url": "https://z.example"}],
-                 get=lambda u: boom(u) if "x." in u else ("https://z.example/", 200, b'<meta name="viewport">', 0.2))
-    check("c. a site that does not answer is marked down (not scored); a bad address is never fetched; results carry the check date",
-          res["a"]["down"] and res["b"]["down"] and res["c"]["score"] == 0 and res["c"]["checked"], res)
+                 get=lambda u: boom(u) if "x." in u else ("https://z.example/", 200, b'<meta name="viewport">', 0.2), dns=lambda h: True)
+    gone = SC.run([{"id": "a", "url": "https://x.example"}], get=boom, dns=lambda h: False)
+    check("c. a site that does not answer us is 'could not tell', never 'down' (12-26); down needs proof (no such address); a bad address is never fetched; results carry the check date",
+          res["a"].get("unclear") and not res["a"].get("down") and gone["a"]["down"] and res["b"].get("unclear") and res["c"]["score"] == 0 and res["c"]["checked"], res)
 
 
 def dialing_static():

@@ -1,0 +1,99 @@
+{
+ "lane": "a-leads",
+ "done": false,
+ "summary": "100 best local prospects, picked from 1,365 businesses checked today, each with a one-page audit and one next move; nobody was contacted.",
+ "items": [
+  {
+   "t": "Top 100 page: one next move first, then the ranked list with the reason, the points and the day to call",
+   "k": "new",
+   "p": "agency/leads/top100.html"
+  },
+  {
+   "t": "One-page audit for each of the 100: what we saw with dates, a drawing of what a customer meets, the first words to say, the $1,500 + $79 offer, checks before contact",
+   "k": "new",
+   "p": "agency/leads/audit.html"
+  },
+  {
+   "t": "Print for you, or a clean copy to hand to the business without scores, notes or script",
+   "k": "new",
+   "p": "agency/leads/audit.html"
+  },
+  {
+   "t": "The next move follows the legal calling hours and holidays already in the call app, the 3-day and 7-day follow-ups, and stops after three tries",
+   "k": "new",
+   "p": "agency/leads/top100core.js"
+  },
+  {
+   "t": "Lead checker: looks once at each home page, public DNS and the newest monthly map; says 'dead' only with proof, else 'could not tell'",
+   "k": "new",
+   "p": "agency/leads_check.py"
+  },
+  {
+   "t": "Ranking from checked facts only, points shown and adding up; the trade scale is marked as our own judgement",
+   "k": "new",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "81 of the 1,365 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
+   "k": "found",
+   "p": "agency/leads/checked.json"
+  },
+  {
+   "t": "269 more may have a website under their name: left out instead of being called 'no website'",
+   "k": "found",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "On the caller list's first 600, 44 first lines are wrong today: 21 'you have no website' (they do) and 23 'your site is down' (it is up again); 195 could not be told",
+   "k": "found",
+   "p": "agency/portal/"
+  },
+  {
+   "t": "The big leads page called all 4,529 businesses 'no website' though 706 were already known to have one; they are no longer counted or shown",
+   "k": "fix",
+   "p": "agency/leads/"
+  },
+  {
+   "t": "Do not contact is one list now: the call app, pipeline, outreach, caller portal and leads pages are read together, by id, phone or name, and it always wins",
+   "k": "fix",
+   "p": "agency/leads/top100core.js"
+  },
+  {
+   "t": "A do-not-contact mark from another page used to show as 'Contacted' on the leads page and still offered the Call button; now there is no call, email or number in the export",
+   "k": "fix",
+   "p": "agency/leads/leads.js"
+  },
+  {
+   "t": "If a do-not-contact list on the phone cannot be read, every next move becomes 'stop' instead of 'go'",
+   "k": "new",
+   "p": "agency/leads/top100core.js"
+  },
+  {
+   "t": "Trade mix-up fixed: 'street' counted as 'tree' and 'provisions' as 'vision', so a barber and a cafe ranked as a landscaper and an eye doctor",
+   "k": "fix",
+   "p": "tools/lead_value.py"
+  },
+  {
+   "t": "Listings that may carry a person's own name (337 of 1,365) stay off the public top 100",
+   "k": "new",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "52 checks: 16 of them prove do-not-contact wins",
+   "k": "test",
+   "p": "tests/test_w26_a_leads.py"
+  }
+ ],
+ "wire": [
+  "Nightly or weekly on the PC, before tools/agency_bot.py: python -m agency.leads_check && python -m agency.leads_check --callers && python -m agency.leads_top (about 6 minutes, contacts nobody)",
+  "tools/web_public/agency/portal/portal.js, in load after calllist.json is read: const chk = await getJSON('../leads/checked.json').catch(() => null); if (chk && chk.sites) list = list.filter((L) => !chk.sites[L.id]);",
+  "tools/web_public/agency/index.html (a-hq): <a href=\"leads/top100.html\">Top 100 prospects</a>",
+  "tests/test_theme_switch.py PAGES may add agency/leads/top100.html and agency/leads/audit.html"
+ ],
+ "left": [
+  "The National Do Not Call list was not applied: this machine has no copy. On the PC the build applies it and agency/suppress.txt.",
+  "91 of the 100 are 'no website found', which is never certain: the page asks him to search the name on Google first.",
+  "Looked at from a cloud machine: 34 of 186 home pages could not be told (they block tools or did not answer).",
+  "No reviews, ratings or revenue in the ranking: no free source for them."
+ ]
+}
