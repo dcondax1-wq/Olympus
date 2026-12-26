@@ -18,8 +18,8 @@ PV, COMM = 2.0, 1.90
 # tgt mll lock dll maxq evcons mindays price buffer pmin pmax split fcons since maxpay rapid
 PCOL = ["tgt", "mll", "lock", "dll", "maxq", "evcons", "mindays", "price", "buffer", "pmin", "pmax", "split", "fcons", "since", "maxpay", "rapid"]
 PLANS = {
-    "B25": [1500, 1000, 100, 600, 20, 1.0, 1, 63.00, 1100, 250, 1000, 0.8, 0.5, 250, 4, 0],
-    "B50": [3000, 2000, 100, 1000, 40, 1.0, 1, 91.80, 2100, 500, 2000, 0.8, 0.5, 500, 4, 0],
+    "B25": [1500, 1000, 100, 600, 20, 1e9, 1, 63.00, 1100, 250, 1000, 0.8, 0.5, 250, 4, 0],
+    "B50": [3000, 2000, 100, 1000, 40, 1e9, 1, 91.80, 2100, 500, 2000, 0.8, 0.5, 500, 4, 0],
     "R25": [1500, 1000, 100, 500, 20, 0.3, 4, 97.20, 1100, 500, 1e9, 0.9, 1.0, 250, 1e9, 1],
     "R50": [3000, 2000, 100, 1000, 30, 0.3, 4, 165.00, 2100, 500, 1e9, 0.9, 1.0, 500, 1e9, 1],
 }
@@ -268,7 +268,10 @@ def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
                         if out[10] == 0:
                             out[10] = 2
                         stage = 9 if ticket else 0
-            if stage == 2 and not loose and b - (lock if npay > 0 else min(pk - mll, lock)) < 0.05 * mll:      # cannot trade any more
+            over = b - (lock if npay > 0 else min(pk - mll, lock)) < 0.05 * mll                  # cannot trade any more
+            if use_tab and stage == 2 and not over:
+                over = _look(2, b, pk, best, cs, npay, tab_e, tab_f, tab_p, G, acts, mll, lock, buf, rapid) < -0.5
+            if stage == 2 and not loose and over:
                 out[9] += 1
                 if out[10] == 0:
                     out[10] = 2 if npay > 0 else 1
@@ -291,22 +294,22 @@ def _look(stage, b, pk, best, cs, npay, te, tf, tp, G, acts, mll, lock, buf, rap
     ib, gB = (b + mll) / G, 2 * G
     ih = min(pk, mll + lock) / G
     if stage == 1:
-        a = te[_cl(ib, te.shape[0]), _cl(ih, te.shape[1]), _cl(best / gB, te.shape[2])]
+        a = te[_cl(ib, te.shape[0]), _cl(ih, te.shape[1]), _cl(np.ceil(best / gB - 1e-9), te.shape[2])]
     elif npay == 0:
-        a = tf[_cl(ib, tf.shape[0]), _cl(ih, tf.shape[1]), _cl(best / gB, tf.shape[2]), 0]
+        a = tf[_cl(ib, tf.shape[0]), _cl(ih, tf.shape[1]), _cl(np.ceil(best / gB - 1e-9), tf.shape[2]), 0]
     else:
         kk = 0 if rapid else min(npay, tp.shape[0]) - 1
-        a = tp[kk, _cl(b / G, tp.shape[1]), _cl((cs - buf) / (4 * G), tp.shape[2]), _cl(best / gB, tp.shape[3]), 0]
+        a = tp[kk, _cl(b / G, tp.shape[1]), _cl(np.ceil((cs - buf) / (4 * G) - 1e-9), tp.shape[2]), _cl(np.ceil(best / gB - 1e-9), tp.shape[3]), 0]
     return -1.0 if a < 0 else acts[a]
 
 
 @njit(cache=True)
 def _ask(b, pk, best, cs, npay, tp, G, mll, lock, buf, rapid):
-    """share of the free money to ask for now (0 = wait). tab_p's [.., 1] slot, k = payouts already taken (row 0 also serves npay 0)."""
+    """share of the free money to ask for now (0 = wait). tab_p's [.., 1] slot, row k-1 = after k payouts, row 0 slot 2 = before the first."""
     gB = 2 * G
-    kk = 0 if rapid else min(npay, tp.shape[0] - 1)
+    kk = 0 if rapid else max(0, min(npay, tp.shape[0]) - 1)
     c0 = buf if npay == 0 else cs
-    a = tp[kk, _cl(b / G, tp.shape[1]), _cl((c0 - buf) / (4 * G), tp.shape[2]), _cl(best / gB, tp.shape[3]), 1 if npay else 2]
+    a = tp[kk, _cl(b / G, tp.shape[1]), _cl(np.ceil((c0 - buf) / (4 * G) - 1e-9), tp.shape[2]), _cl(np.ceil(best / gB - 1e-9), tp.shape[3]), 1 if npay else 2]
     return a / 100.0
 
 

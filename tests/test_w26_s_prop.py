@@ -56,6 +56,9 @@ ok("first payout $320 lands", o[1], 320)
 # best day over 50% blocks it: 1 day of +2,000 and nothing else
 o = one("B25", [[(50.0, 400.0, 0.0)], [(50.0, 0.0, 0.0)], [(50.0, 0.0, 0.0)]], start_funded=1)
 ok("best day blocks the payout", o[1], 0)
+# Builder eval has no best-day rule: -250 then one day of +2,000 passes
+o = one("B25", [[L], [(50.0, 400.0, 0.0)]])
+ok("25K passes on one big day after a loss", o[5] * 10 + o[6], 12)
 # Rapid eval: 30% best day: 2 x 750 does not pass, needs 750 / 0.3 = 2,500
 o = one("R25", [[W], [W], [W]])
 ok("Rapid 30% rule holds the pass back", o[5], 0)
