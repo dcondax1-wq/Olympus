@@ -1,8 +1,8 @@
 {
  "at": "2026-12-26",
  "counts": {
-  "dead": 6,
-  "wounded": 4,
+  "dead": 8,
+  "wounded": 5,
   "stands": 2,
   "bug fixed": 8,
   "watch": 5
@@ -58,6 +58,22 @@
    "verdict": "dead"
   },
   {
+   "id": "cr-tail",
+   "lane": "k-crypto",
+   "claim": "Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets",
+   "attack": "Look at the other side of the same bet, and count days",
+   "number": "Bitcoin fell from about 81,000 to 50,000 in the sample, so selling 'it will rise a lot' could not lose. The same bet on the strikes BELOW lost 4.7c a contract on 234 bets (26.5c in the older days). Both sides together: -0.7c on 474 bets.",
+   "verdict": "dead"
+  },
+  {
+   "id": "idx-2pm",
+   "lane": "k-index",
+   "claim": "Nasdaq range at 2 PM: selling the 3 to 10c buckets, +3.6c, 2 losses in 133",
+   "attack": "k-index attacked it itself, I agree",
+   "number": "Five years of futures say such a bucket hits 7.3% of the time (1,489 cases): that loses. One hour earlier or later lost 1.9c and 4.9c.",
+   "verdict": "dead"
+  },
+  {
    "id": "clock-now",
    "lane": "kalshilab",
    "claim": "Gold and silver clock: +23.6% per $1 after it was found, 65% won",
@@ -89,6 +105,14 @@
    "claim": "The answer is already half public: +4.4% per $1 on 110 bets",
    "attack": "Put both halves together; count events; look for the bets",
    "number": "The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved.",
+   "verdict": "wounded"
+  },
+  {
+   "id": "cr-both",
+   "lane": "k-crypto",
+   "claim": "Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets",
+   "attack": "Is the frozen test on Solana, XRP and Doge a new sample?",
+   "number": "No: same days (Nov 15 - Dec 25) as the bitcoin and ether bets the rule was picked on, and these coins move with bitcoin. If it passes, that says little; only days before Nov 15 or after Dec 26 are new. The neighbours 12 h (-0.2c), 3 h (+0.5c) and 1 h (-0.7c) show nothing, range already touches zero before counting 63 tries.",
    "verdict": "wounded"
   },
   {
@@ -209,11 +233,11 @@
    "p": "research/kalshi26/k-red/weather_attack.py"
   },
   {
-   "id": "cr-tail",
-   "lane": "k-crypto",
-   "claim": "Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets",
-   "attack": "Count days, not strikes, and ask what one bad day costs",
-   "number": "26 days, about 6 strikes a day that win and lose together: some 33c won on a good day against about $1 a strike on a day with a big move. If a big enough move comes once in 8 days (then it earns nothing) a run this clean still happens about 1 time in 7, and it is the best of 20 cells. The other hours of the same rule: 12 h -0.8c, 6 h +1.3c. The frozen test on older days is right, but 'range above zero' is a trap when nothing has lost: every redraw wins. It needs several losing days inside the sample.",
+   "id": "idx-slow",
+   "lane": "k-index",
+   "claim": "S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets",
+   "attack": "Count moments, not contracts",
+   "number": "16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet.",
    "verdict": "watch"
   },
   {
@@ -229,6 +253,6 @@
   "The clock against every other clock at real asks since Nov 19: running.",
   "The half public and near certain claims on markets that closed after they were written: running.",
   "Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).",
-  "Crypto last minute and daily, sets, resting orders, say markets: no numbers published yet."
+  "Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet."
  ]
 }
