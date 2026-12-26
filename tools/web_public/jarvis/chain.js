@@ -361,7 +361,9 @@ export function createJarvis(opts) {
   // his notes' own words as they are (splitSource would cut a last line that starts with "From")
   const vaultSay = (r) => ({ ...norm(r, 'vault'), text: str(safe(r.text), 2400), private: true });
   async function vaultAsk(t) {
-    if (!/\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) && !(lastR && lastR.src === 'vault')) return null; await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    const named = /\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) || !!(lastR && lastR.src === 'vault'); await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    // "who is Mike", "what did I promise": what he told JARVIS himself comes first, but only when there is something kept about it (recall.match knows)
+    if (!named) { if (/^\W*(?:what|who) do (?:i|we) owe\W*$/i.test(t)) return null; let mine = false; try { mine = !!(V.recall && V.recall.match(t)); } catch (_) { /* the other parts answer */ } if (!mine) return null; let r = null; try { r = await within(V.recall.answer(t), 3000); } catch (_) { r = null; } return r && r.text && (r.intent !== 'm_none' || /\bpromise/i.test(t)) ? vaultSay(r) : null; }
     await within(packsP, 4000); const act = packs.find((p) => p.id === 'act'); let other = PRIVATE_C.test(cidOf(t) || ''); try { other = other || !!(act && typeof act.match === 'function' && act.match(t)); } catch (_) { /* the vault's */ }
     const x = { last: lastR ? lastR.text : '', lastQ, other, after: !!lastR && lastR.src === 'vault' && /^v_note/.test(lastR.intent) }, m = V.wants(t, x); if (!m) return null;
     const r = await within(V.answer(t, x), 20e3); if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
@@ -455,7 +457,7 @@ export function createJarvis(opts) {
   async function dress(r, text) {
     const V = extra && extra.visuals; if (!V || !r) return r;
     const call = (n) => (typeof V[n] === 'function' ? within(Promise.resolve().then(() => V[n](text, r)), 800) : null);
-    try { if (!r.visual) { const v = okVisual(await call('visualFor')); if (v) r.visual = v; } if (r.intent === 'no_answer' && r.visual && V.answerOf) { const a = V.answerOf(r.visual); if (a) Object.assign(r, a, { intent: 'shown', private: !!r.visual.private }); } if (!r.follow.length) r.follow = follows(await call('followUps')); } catch (_) { /* the words are enough */ }
+    try { if (!r.visual) { const v = okVisual(await call('visualFor')); if (v) r.visual = v; } if ((r.intent === 'no_answer' || (r.intent === 'r_open' && /^\W*(please |can you |jarvis,? )*show me\b/i.test(text))) && r.visual && V.answerOf) { const a = V.answerOf(r.visual); if (a) Object.assign(r, a, { intent: 'shown', private: !!r.visual.private }); } if (!r.follow.length) r.follow = follows(await call('followUps')); } catch (_) { /* the words are enough */ }
     return r;
   }
 
