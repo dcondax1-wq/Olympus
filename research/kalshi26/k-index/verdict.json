@@ -1,0 +1,198 @@
+{
+ "variants": 172,
+ "luck_t95": 2.67,
+ "survivors": [
+  {
+   "rule": "A KXNASDAQ100U 30 3c tail",
+   "T": {
+    "n": 68,
+    "days": 44,
+    "won": 0.691,
+    "price": 0.678,
+    "cents": 0.53,
+    "roi": 0.0078,
+    "t": 0.16
+   },
+   "V": {
+    "n": 45,
+    "days": 32,
+    "won": 0.2,
+    "price": 0.185,
+    "cents": 0.92,
+    "roi": 0.0483,
+    "t": 0.13
+   },
+   "F": {
+    "n": 0
+   },
+   "all": {
+    "n": 113,
+    "days": 76,
+    "won": 0.496,
+    "price": 0.481,
+    "cents": 0.69,
+    "roi": 0.0141,
+    "t": 0.2
+   },
+   "boot": [
+    0.0141,
+    -0.1339,
+    0.1581,
+    0.4265
+   ],
+   "beats_luck": false,
+   "pass_": false
+  },
+  {
+   "rule": "B KXINX 4 3c all",
+   "T": {
+    "n": 41,
+    "days": 35,
+    "won": 0.415,
+    "price": 0.371,
+    "cents": 2.94,
+    "roi": 0.0763,
+    "t": 0.46
+   },
+   "V": {
+    "n": 51,
+    "days": 34,
+    "won": 0.529,
+    "price": 0.507,
+    "cents": 1.11,
+    "roi": 0.0214,
+    "t": 0.17
+   },
+   "F": {
+    "n": 11,
+    "days": 6,
+    "won": 0.455,
+    "price": 0.442,
+    "cents": 0.14,
+    "roi": 0.0031,
+    "t": 0.01
+   },
+   "all": {
+    "n": 103,
+    "days": 75,
+    "won": 0.476,
+    "price": 0.446,
+    "cents": 1.73,
+    "roi": 0.0378,
+    "t": 0.4
+   },
+   "boot": [
+    0.0378,
+    -0.1521,
+    0.2239,
+    0.3438
+   ],
+   "beats_luck": false,
+   "pass_": false
+  },
+  {
+   "rule": "F KXINXU 0.1% 4c",
+   "T": {
+    "n": 64,
+    "days": 43,
+    "won": 0.516,
+    "price": 0.46,
+    "cents": 4.56,
+    "roi": 0.0971,
+    "t": 0.83
+   },
+   "V": {
+    "n": 32,
+    "days": 24,
+    "won": 0.562,
+    "price": 0.521,
+    "cents": 3.16,
+    "roi": 0.0595,
+    "t": 0.48
+   },
+   "F": {
+    "n": 0
+   },
+   "all": {
+    "n": 96,
+    "days": 67,
+    "won": 0.531,
+    "price": 0.481,
+    "cents": 4.1,
+    "roi": 0.0835,
+    "t": 0.97
+   },
+   "boot": [
+    0.0835,
+    -0.0838,
+    0.2577,
+    0.161
+   ],
+   "beats_luck": false,
+   "pass_": false
+  }
+ ],
+ "same_value_twice": {
+  "C KXINX 60": {
+   "sets": 4,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -5.71,
+   "median_c": -6.97,
+   "gap_c": 0.5,
+   "pays_as_said": true
+  },
+  "C KXINX 30": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -2.28,
+   "median_c": -6.83,
+   "gap_c": 0.8,
+   "pays_as_said": true
+  },
+  "C KXINX 10": {
+   "sets": 4,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -1.07,
+   "median_c": -4.45,
+   "gap_c": 1.75,
+   "pays_as_said": true
+  },
+  "C KXNASDAQ100 60": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -4.8,
+   "median_c": -8.29,
+   "gap_c": 0.8,
+   "pays_as_said": true
+  },
+  "C KXNASDAQ100 30": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -3.34,
+   "median_c": -7.48,
+   "gap_c": 0.9,
+   "pays_as_said": true
+  },
+  "C KXNASDAQ100 10": {
+   "sets": 5,
+   "days": 1,
+   "locked": 0,
+   "locked_1c": 0,
+   "best_c": -1.07,
+   "median_c": -4.97,
+   "gap_c": 1.8,
+   "pays_as_said": true
+  }
+ },
+ "fresh": true
+}
