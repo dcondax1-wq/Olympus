@@ -14,4 +14,5 @@ const ASK = [
 for (const [q, rx] of ASK) { const r = await J.ask(q); check(q, r && rx.test(r.text) && r.intent !== 'no_answer', r && r.intent + ' ' + r.text); }
 const t = await J.ask('what should i do tomorrow'); check('his own planner words in an answer keep it on this phone', !/in your planner/.test(t.text) || t.private === true, JSON.stringify(t));
 const z = await J.ask('is zlarior ok'); check('an account question still gets the account', /room left/.test(z.text), z.text);
+const nx = await Promise.all(['what should i do now', 'im tired what matters most'].map(async (q) => (await (await newJarvis({})).J.ask(q)).text.split('\n')[0].toLowerCase().replace(/^do this next: /, ''))); check('two ways to ask what is next, one answer', nx[0] === nx[1], nx.join(' | '));
 console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
