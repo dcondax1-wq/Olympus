@@ -4,8 +4,9 @@ Research only. Nothing changed in the bot, trading stays off. Rules were written
 
 ## Answer
 **No simple condition saves LIT.** 37 were tried; none keeps 80% of the profit and drops the bad weeks.
-**The bigger finding: LIT's good 2026 looks mostly like tuning.** Jul-Oct was meant to be the independent check, and it was not one.
-Plan on about **$0 a month** from LIT until new trades say otherwise, not the +$5,191 (Jan-Jun) or +$2,622 (Jul-Oct 16) a month in the backtest.
+**The bigger finding: tuning made LIT's 2026 look better than it is, and since Oct 17 the whole area around its settings loses, not just the live ones.**
+Outside the months LIT was tuned on it made about nothing. Plan on about **$0 a month** until new trades say otherwise, not the +$5,191 (Jan-Jun)
+or +$2,622 (Jul-Oct 16) a month in the backtest. That $0 is a judgement from the two periods nobody tuned on (-$74 and -$836 a month), not a forecast.
 
 | Live LIT, costs in, base size | Trades | Net | $ a month | Worst drop | Losing weeks |
 |---|---|---|---|---|---|
@@ -14,21 +15,23 @@ Plan on about **$0 a month** from LIT until new trades say otherwise, not the +$
 | Oct 17-Dec 23 | 15 | -$1,910 | -$836 | -$1,910 | 6 |
 | 2021-25 (5-minute bars) | 512 | -$3,802 | -$74 | -$22,141 | 148 |
 
-## 1. Why the 2026 backtest flatters LIT
-450 random settings of the same idea (same sweep, other filter values), same costs. Live LIT is one point in that family.
+## 1. How much of 2026 is tuning?
+Live LIT against other versions of the same idea, same costs. "Any" = 450 random settings. "Near" = 300 settings with only 1 to 3 of the 12 changed.
 
-| | Middle setting, $ a month | Settings that make money | Live beats | Best tenth picked on Jan-Jun then made |
-|---|---|---|---|---|
-| Jan-Jun 2026 | +$1,484 | 90% | 95% of them | +$5,580 (picked here) |
-| Jul-Oct 16 | **-$424** | **34%** | **all of them (rounded)** | **-$149** |
-| Oct 17-Dec 23 | -$148 | 46% | 24% | +$716 |
-| 2021-25 | -$49 | 45% | 48% | +$362 |
+| | Live, $ a month | Middle "near" version | Near versions that make money | Middle "any" version | Any that make money |
+|---|---|---|---|---|---|
+| Jan-Jun 2026 | +$5,191 | +$4,190 | 100% | +$1,484 | 90% |
+| Jul-Oct 16 | +$2,622 | +$1,916 | 84% | **-$424** | **34%** |
+| Oct 17-Dec 23 | -$836 | **-$807** | **13%** | -$148 | 46% |
+| 2021-25 | -$74 | **-$80** | 34% | -$49 | 45% |
 
-- Someone who picked settings on Jan-Jun alone would have **lost** a little in Jul-Oct. Live LIT made $2,622 a month there because many
-  versions were compared on Jul-Oct too, and the ones that did well were kept.
-- On data nobody tuned on, live LIT is ordinary: 48th of 100 in 2021-25, 24th of 100 since Oct 17.
-- Fair point for LIT: changing one setting at a time mostly keeps Jul-Oct positive (s-litfilters: 14 of 15 changes). It is not a knife-edge,
-  but those are neighbours of a point that was already chosen.
+- **For LIT:** it was not one lucky setting. The versions around it made money in both 2026 halves.
+- **Against LIT:** that area was itself chosen by looking at 2026, Jul-Oct included (every adopted rule had to help there). Live beats 93% of its
+  neighbours and nearly all of the 450 in Jul-Oct, which is what choosing on a period does to it.
+- Someone who took the best tenth of the 450 on Jan-Jun alone would have made -$149 a month in Jul-Oct picking by dollars, +$138 picking by R.
+  Among near versions: +$1,336 and +$1,899. So the honest Jul-Oct figure lies somewhere from about $0 to $1,900 a month, below the $2,622 shown.
+- **The part that matters now:** since Oct 17 87% of the near versions lose too, and doing well in Jan-Jun says nothing about them (rank link -0.22).
+  Another round of tuning nearby will not bring it back.
 
 ## 2. LIT against a random entry (same minute, same side, same exits, other days)
 | Bars | Period | Trades | LIT, R a trade | Random | Chance of this by luck |
@@ -88,8 +91,8 @@ Each of these flips in another period.
 ## What this cannot prove
 - The first round's totals for Oct 17 on and 2021-25 were already known to earlier lanes. No period here is fully untouched.
 - 2021-25 runs on 5-minute bars, so it judges the setup, not the 1-minute entry.
-- The 450 settings include poor values on purpose; live ranking high in Jan-Jun is expected. The evidence is the drop after it.
+- The first version of this report said Jul-Oct was mostly tuning. My own check on near versions (addendum D) did not support that, so it now says inflated, not invented.
 - ES was not re-run: LIT on ES already lost in 2025 and Jan-Jun 2026 (12-20, 12-21).
 
-Counted: 37 conditions, 9 follow-up versions, 6 fill stresses, 9 random-entry tests, 450 settings (descriptive).
-Re-run (about 1.5 min): `for f in study rebuild followup placebo tuning; do python -X utf8 research/wave26/s-lit/$f.py; done`
+Counted: 37 conditions, 9 follow-up versions, 6 fill stresses, 9 random-entry tests, 450 + 300 settings (descriptive).
+Re-run (about 2.5 min; add `near` after tuning.py for the second family): `for f in study rebuild followup placebo tuning; do python -X utf8 research/wave26/s-lit/$f.py; done`

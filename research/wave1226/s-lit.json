@@ -1,7 +1,7 @@
 {
  "lane": "s-lit",
- "done": false,
- "summary": "No simple condition saves LIT (0 of 37), and its good 2026 looks mostly like tuning: plan on about $0 a month from it, not the $2,600 to $5,200 the backtest shows.",
+ "done": true,
+ "summary": "No simple condition saves LIT (0 of 37). Its 2026 backtest is inflated by tuning, and since Oct 17 nearly every version close to it loses too: plan on about $0 a month from it, not the $2,600 to $5,200 shown.",
  "items": [
   {
    "t": "37 conditions known before the trade were tested (market, session, stop size, day type, direction): none keeps 80% of LIT's profit and drops the bad weeks. Half size instead of skipping: also none.",
@@ -9,9 +9,14 @@
    "p": "research/wave26/s-lit/REPORT.md"
   },
   {
-   "t": "Jul-Oct was not an independent check: of 450 random versions of LIT the middle one lost $424 a month there, while live made $2,622 and beat all of them. The best versions picked on Jan-Jun alone then lost $149 a month.",
+   "t": "LIT's 2026 backtest is inflated by tuning, not invented by it: 84% of 300 close versions also made money in Jul-Oct, but live beats 93% of them, and of 450 wider versions the middle one lost $424 a month there.",
    "k": "found",
    "p": "research/wave26/s-lit/tuning.json"
+  },
+  {
+   "t": "Since Oct 17, 87% of 300 close versions of LIT lose money (middle one -$807 a month), so tuning it again nearby will not bring it back.",
+   "k": "result",
+   "p": "research/wave26/s-lit/tuning_near.json"
   },
   {
    "t": "On the same 5-minute bars LIT does not reliably beat random entries in any year from 2021 to 2026. The 2026 profit comes from the 1-minute entry, which can only be tested on 2026 here.",
@@ -65,7 +70,7 @@
   }
  ],
  "wire": [
-  "docs/TESTED_AND_REJECTED.md (one new line): - 2026-12-26 WAVE 12-26 s-lit, ONE pre-known condition for LIT that keeps 80% of the profit and drops the bad weeks (`research/wave26/s-lit/`, PREREG ed6a75c8, 37 conditions: VXN, range growth, 20-day range, prior day type, overnight range, weekday, session, stop size, target distance, first setup, level type, side, yesterday / 20-day direction, two follow-through meters; live replay, costs in, Jan-Jun / Jul-Oct 16 / Oct 17-Dec 23 / 2021-25, live +$31,640 / +$9,739 / -$1,910 / -$3,802): 0 of 37 pass, also 0 at half size. Closest: skip when the 5-day range is in the top third against the 20-day (+$29,407 / +$9,675 / -$1,658 / -$130; bad weeks cut 34% / 17%; p 0.02 alone, 0.74 after 37 looks). 8 trades = 80% of the net to Oct 16. 450 random settings of the same idea: the middle one LOSES $424 a month in Jul-Oct, live beats all of them there, the best tenth picked on Jan-Jun made -$149: the Jul-Oct check was used for choosing. Do not re-test LIT filters on 2026; only 1m bars for 2021-25 or new trades can move this.",
+  "docs/TESTED_AND_REJECTED.md (one new line): - 2026-12-26 WAVE 12-26 s-lit, ONE pre-known condition for LIT that keeps 80% of the profit and drops the bad weeks (`research/wave26/s-lit/`, PREREG ed6a75c8, 37 conditions: VXN, range growth, 20-day range, prior day type, overnight range, weekday, session, stop size, target distance, first setup, level type, side, yesterday / 20-day direction, two follow-through meters; live replay, costs in, Jan-Jun / Jul-Oct 16 / Oct 17-Dec 23 / 2021-25, live +$31,640 / +$9,739 / -$1,910 / -$3,802): 0 of 37 pass, also 0 at half size. Closest: skip when the 5-day range is in the top third against the 20-day (+$29,407 / +$9,675 / -$1,658 / -$130; bad weeks cut 34% / 17%; p 0.02 alone, 0.74 after 37 looks). 8 trades = 80% of the net to Oct 16. Of 300 close versions 84% made money in Jul-Oct, but 13% since Oct 17 (middle -$807 a month) and the middle one -$80 a month in 2021-25; of 450 wide versions the middle one lost $424 a month in Jul-Oct. Do not re-test LIT filters on 2026; only 1m bars for 2021-25 or new trades can move this.",
   "research/discretion/d-review/trades_labeled.csv + REVIEW.md: the two 12-22 04:10 rows say bot LIT, they are ATLAS (STATE.md 12-22 / 12-25). Also: that file holds the PC's real fills with $ in a public repo, which wave rule 3 forbids; the lead decides whether to remove it."
  ],
  "left": [

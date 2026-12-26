@@ -72,6 +72,32 @@
    "all_others_month": -81
   }
  },
+ "after_picking_on_H1_by_R": {
+  "H1": {
+   "best_tenth_month": 5244,
+   "best_tenth_R": 0.74,
+   "all_others_month": 1475,
+   "all_others_R": 0.21
+  },
+  "H2": {
+   "best_tenth_month": 138,
+   "best_tenth_R": 0.25,
+   "all_others_month": -261,
+   "all_others_R": 0.0
+  },
+  "FRESH": {
+   "best_tenth_month": 232,
+   "best_tenth_R": -0.15,
+   "all_others_month": 56,
+   "all_others_R": -0.16
+  },
+  "REF": {
+   "best_tenth_month": 292,
+   "best_tenth_R": 0.06,
+   "all_others_month": -74,
+   "all_others_R": -0.01
+  }
+ },
  "rank_corr": {
   "H1->H2": {
    "dollars": 0.09,

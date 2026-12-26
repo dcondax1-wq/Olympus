@@ -1,4 +1,4 @@
-"""s-lit addendum C: 450 random settings of the same LIT idea.   python -X utf8 research/wave26/s-lit/tuning.py -> tuning.json (about 1-2 min)"""
+"""s-lit addendum C: 450 random settings of the same LIT idea.   python -X utf8 research/wave26/s-lit/tuning.py [near] -> tuning.json / tuning_near.json (1 min each)"""
 import json, os, sys
 from multiprocessing import Pool
 import numpy as np
@@ -21,10 +21,14 @@ def rank(x):
     return np.argsort(np.argsort(x)).astype(float)
 
 
-def main():
-    rng = np.random.default_rng(29); P = {"LIVE": {}}
-    while len(P) < 451:
-        c = {k: v[int(rng.integers(len(v)))] for k, v in G.items()}; P[json.dumps(c, sort_keys=True)] = c
+def main(near=False):
+    rng = np.random.default_rng(30 if near else 29); P = {"LIVE": {}}
+    while len(P) < (301 if near else 451):
+        c = {k: v[int(rng.integers(len(v)))] for k, v in G.items()}
+        if near:
+            ks = rng.choice(list(G), int(rng.integers(1, 4)), replace=False); c = {k: c[k] for k in ks if c[k] != S.LIVE[k]}
+            if not c: continue
+        P[json.dumps(c, sort_keys=True)] = c
     with Pool(3) as p: R = dict(p.imap_unordered(one, list(P.items()), chunksize=8))
     L = R.pop("LIVE"); A = {s: np.array([r[s] for r in R.values()], float) for s in S.SPANS}; out = {"settings": len(R), "spans": {}}
     for s, a in A.items():
@@ -32,9 +36,11 @@ def main():
                            "make_money_pct": round(100 * float((a[:, 2] > 0).mean())), "live_beats_pct_by_dollars": round(100 * float((a[:, 2] < L[s][2]).mean())), "live_beats_pct_by_R": round(100 * float((a[:, 1] < L[s][1]).mean()))}
     top = A["H1"][:, 2] >= np.percentile(A["H1"][:, 2], 90)
     out["after_picking_on_H1"] = {s: {"best_tenth_month": round(float(A[s][top, 2].mean())), "all_others_month": round(float(A[s][~top, 2].mean()))} for s in S.SPANS}
+    tr = A["H1"][:, 1] >= np.percentile(A["H1"][:, 1], 90)
+    out["after_picking_on_H1_by_R"] = {s: {"best_tenth_month": round(float(A[s][tr, 2].mean())), "best_tenth_R": round(float(A[s][tr, 1].mean()), 2), "all_others_month": round(float(A[s][~tr, 2].mean())), "all_others_R": round(float(A[s][~tr, 1].mean()), 2)} for s in S.SPANS}
     out["rank_corr"] = {f"H1->{s}": {"dollars": round(float(np.corrcoef(rank(A["H1"][:, 2]), rank(A[s][:, 2]))[0, 1]), 2), "R": round(float(np.corrcoef(rank(A["H1"][:, 1]), rank(A[s][:, 1]))[0, 1]), 2)} for s in ("H2", "FRESH", "REF")}
-    json.dump(out, open(os.path.join(HERE, "tuning.json"), "w"), indent=1); return out
+    json.dump(out, open(os.path.join(HERE, "tuning_near.json" if near else "tuning.json"), "w"), indent=1); return out
 
 
 if __name__ == "__main__":
-    for k, v in main().items(): print(k, json.dumps(v))
+    for k, v in main("near" in sys.argv).items(): print(k, json.dumps(v))
