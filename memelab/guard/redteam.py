@@ -65,7 +65,7 @@ class _Bars:
     def __call__(self, coin):
         if coin not in self.memo:
             b = sorted(self.get(coin) or [])
-            self.memo[coin] = np.array([r[:5] for r in b], float) if b else None
+            self.memo[coin] = np.array([(tuple(r) + (0,))[:6] for r in b], float) if b else None
         return self.memo[coin]
 
 
@@ -90,8 +90,18 @@ def doubtful(b, bad, when, p):
     i = int(np.searchsorted(b[:, 0], when, "right")) - 1
     if i < 0 or not p:
         return False
-    _, o, h, l, c = b[i]
+    _, o, h, l, c = b[i, :5]
     return i in bad or i == 0 or (h / l > 5 and not min(o, c) * 0.7 <= p <= max(o, c) * 1.4)
+
+
+def leaps(b, t):
+    """Did the price file jump level while the trade was on? 3 times in one step with no volume to back it, 10 times with volume. (New coin numbering, two sources mixed.)"""
+    i, j = (int(np.searchsorted(b[:, 0], w, "right")) - 1 for w in (t["t_in"], t["t_out"]))
+    c = b[max(0, i - 1):j + 1]
+    if len(c) < 2:
+        return False
+    x = np.abs(np.log(c[1:, 4] / c[:-1, 4]))
+    return bool((x >= np.where(c[1:, 5] > 0, np.log(10), np.log(3))).any())
 
 
 def _r(name, state, why, **num):
@@ -137,11 +147,13 @@ def attack(trades, bars=None, btc=None, tried=1, usd=100.0, dead_rate=None, runs
             seen += 1
             wrong += not (b[i, 3] * (1 - 1e-6) <= p <= b[i, 2] * (1 + 1e-6))
     share = wrong / seen if seen else 0
-    out.append(_r("prices", "not run" if not seen else "killed" if share > 0.01 else "ok", "no bars to check against" if not seen else "%d of %d prices were outside the bar" % (wrong, seen)))
+    flat = sum(not t.get("liq_in") and B(t["coin"]) is not None and not B(t["coin"])[:, 5].any() for t in trades)
+    out.append(_r("prices", "killed" if share > 0.01 else "not run" if not seen or flat > 0.1 * n else "ok", "no bars to check against" if not seen else
+                  "%d trades on coins with one price a day and no volume: nobody can check those fills" % flat if share <= 0.01 and flat > 0.1 * n else "%d of %d prices were outside the bar" % (wrong, seen)))
 
     have = {c: B(c) for c in set(coins.tolist())}
     bad = {c: spikes(b) for c, b in have.items() if b is not None}
-    odd = np.array([t["coin"] in bad and any(doubtful(have[t["coin"]], bad[t["coin"]], w, p) for w, p in ((t["t_in"], t["p_in"]), (t["t_out"], t["p_out"]))) for t in trades])
+    odd = np.array([t["coin"] in bad and ((not t.get("liq_in") and leaps(have[t["coin"]], t)) or any(doubtful(have[t["coin"]], bad[t["coin"]], w, p) for w, p in ((t["t_in"], t["p_in"]), (t["t_out"], t["p_out"])))) for t in trades])
     if not bad or odd.all():
         out.append(_r("clean", "not run", "no bars to check against" if not bad else "every price is doubtful"))
     else:
@@ -198,8 +210,10 @@ def attack(trades, bars=None, btc=None, tried=1, usd=100.0, dead_rate=None, runs
 
     # 11. random entries: same coin, same holding time, anywhere between the first and last trade
     runs = max(runs, int(math.ceil(3 * tried / LUCK)))
-    total, used = np.zeros(runs), []
+    total, moved, used = np.zeros(runs), np.zeros(runs), []
     ends = trades[0]["t_in"], max(t["t_out"] for t in trades)
+    own = min(0.25, max(0.02, 2 * float(np.median([t["t_out"] - t["t_in"] for t in trades])) / max(1, ends[1] - ends[0])))
+    shift = rng.uniform(own, 1 - own, runs)                  # never slid onto (nearly) its own place
     for i, t in enumerate(trades):
         b, hold = B(t["coin"]), t["t_out"] - t["t_in"]
         if b is None:
@@ -207,15 +221,17 @@ def attack(trades, bars=None, btc=None, tried=1, usd=100.0, dead_rate=None, runs
         w = np.flatnonzero((b[:, 0] >= ends[0]) & (b[:, 0] + hold <= min(ends[1], b[-1, 0])))
         if len(w) < 20:
             continue
-        x = rng.choice(w, runs)
-        g = b[np.searchsorted(b[:, 0], b[x, 0] + hold), 1] / b[x, 1]
+        g = b[np.searchsorted(b[:, 0], b[w, 0] + hold), 1] / b[w, 1]
         # the same cost share as the real trade: what a flat price would have cost
         flat = gross_net(dict(t, p_out=t["p_in"], liq_out=t.get("liq_in")), usd)[1]
-        total += np.maximum(-1, g * (1 + flat) - 1)
+        g = np.maximum(-1, g * (1 + flat) - 1)
+        total += g[rng.integers(0, len(w), runs)]
+        moved += g[(int(np.searchsorted(b[w, 0], t["t_in"])) + (shift * len(w)).astype(int)) % len(w)]
         used.append(i)
     if len(used) >= 0.9 * n:
-        r = total / len(used)
-        p = (1 + int((r >= net[used].mean()).sum())) / (runs + 1)
+        r, me = total / len(used), net[used].mean()
+        # twice: every buy anywhere, and the whole pattern slid along the calendar (keeps buys that came together together). The kinder one to luck counts.
+        p = max((1 + int((x >= me - 1e-12).sum())) / (runs + 1) for x in (r, moved / len(used)))
         need = LUCK / max(1, tried)
         out.append(_r("random", "ok" if p <= need else "killed", "random buys made %s a trade; chance that luck does as well: %.2f%% (must be under %.2f%% after %d tests)" % (
             _money(float(r.mean()), usd), 100 * p, 100 * need, tried), p=round(p, 5), need=round(need, 5), random_avg=round(float(r.mean()) * usd, 4)))

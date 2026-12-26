@@ -46,6 +46,20 @@ class RedTeam(unittest.TestCase):
         self.assertAlmostEqual(redteam.gross_net(dict(p_in=1, p_out=2))[1], costs.listed_round_trip(100, 1, 2)["ret"])
         self.assertAlmostEqual(redteam.gross_net(dict(p_in=1, p_out=2, liq_in=1e4, liq_out=1.4e4))[1], costs.pool_round_trip(100, 1e4, 1, 1.4e4, 2)["ret"])
 
+    def test_new_coin_numbering_is_not_a_profit(self):
+        """SAITAMA, June 2022, in the real store: the price file jumps ten million times when the coin was renumbered."""
+        t, b = plants.noise(1)
+        c, when = t[5]["coin"], t[5]["t_out"]
+        b[c] = [tuple([r[0]] + [v * 1e7 for v in r[1:5]] + [r[5]]) if r[0] >= when else r for r in b[c]]
+        t = [dict(x, p_in=x["p_in"] * (1e7 if x["coin"] == c and x["t_in"] >= when else 1), p_out=x["p_out"] * (1e7 if x["coin"] == c and x["t_out"] >= when else 1)) for x in t]
+        r = redteam.attack(t, b, b["BTC"])
+        self.assertGreater(r["avg"], 1e5)
+        self.assertEqual((state(r, "clean"), r["verdict"]), ("killed", "killed"))
+
+    def test_one_price_a_day_never_survives(self):
+        t, b = plants.real(1)
+        self.assertEqual(redteam.attack(t, {c: [r[:5] + (0.0,) for r in v] for c, v in b.items()}, b["BTC"])["verdict"], "not proven")
+
     def test_same_answer_twice(self):
         self.assertEqual(run(plants.real, 4), run(plants.real, 4))
 
