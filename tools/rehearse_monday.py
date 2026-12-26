@@ -316,6 +316,14 @@ def spike(pts):
     return setup
 
 
+def quiet(d):
+    """NQ does not move: no stop or target is hit, so every keep-alive takes its full two minutes (the slowest case)."""
+    for m in range(at(15, 30, 0), at(16, 15, 0), 60):
+        if m in d.rig.bars1:
+            d.rig.bars1[m] = (28100.0,) * 4
+            d.rig.o1[m] = 28100.0
+
+
 def lone_flat(d):
     d.bot.flatten_now("REMOTE FLATTEN")
 
@@ -328,7 +336,9 @@ SCEN = {
     "start_0800": ("Start at 8:00 in the morning", {"start": at(8)}, ALL5, set()),
     "late_1515": ("Start at 3:15 PM", {"start": at(15, 15)}, ALL5, set()),
     "late_1532": ("Bot up at 3:32 PM", {"start": at(15, 32)}, ALL5, set()),
-    "late_1540": ("Bot up at 3:40 PM", {"start": at(15, 40)}, ALL5 - {"x:b25k_2"}, {"x:b25k_2"}),
+    "quiet_1539": ("Bot up at 3:39 PM, market dead still (slowest case)", {"start": at(15, 39), "faults": [F(0, setup=quiet)]}, ALL5, set()),
+    "quiet_1540": ("Bot up at 3:40 PM, market dead still (slowest case)", {"start": at(15, 40), "faults": [F(0, setup=quiet)]}, None, ALL5),
+    "late_1540": ("Bot up at 3:40 PM", {"start": at(15, 40)}, None, ALL5),
     "late_1544": ("Bot up at 3:44 PM", {"start": at(15, 44)}, None, ALL5),
     "late_1546": ("Bot up at 3:46 PM", {"start": at(15, 46)}, MON2, ALL5),
     "late_1547": ("Bot up at 3:47 PM", {"start": at(15, 47)}, {"atlas"}, ALL5),
@@ -341,7 +351,7 @@ SCEN = {
     "traded_by_hand": ("He trades 1 MNQ by hand on ATLAS at 2:00 PM", {"start": at(13, 50), "faults": [F(at(14), hand("atlas", 1)), F(at(14, 5), hand("atlas", 0))]},
                        ALL5 - {"atlas"}, set()),
     "hand_short": ("He is still SHORT by hand on the 25K #2", {"start": at(15, 20), "faults": [F(at(15, 25), hand("x:b25k_2", -1))]},
-                   set(), ALL5 - {"x:b25k_2"}),
+                   ALL5 - {"x:b25k_2"}, set()),               # the keep-alives go SHORT with him: no hedge
     "hand_long": ("He is still LONG by hand on the 25K #2", {"start": at(15, 20), "faults": [F(at(15, 25), hand("x:b25k_2", 1))]},
                   ALL5 - {"x:b25k_2"}, set()),
     "hand_long_50k": ("He is still LONG by hand on the 50K (the bot's own account)", {"start": at(15, 20), "faults": [F(at(15, 25), hand("lit", 1))]},

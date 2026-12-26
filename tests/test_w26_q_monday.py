@@ -32,6 +32,13 @@ def main() -> int:
     check("no big release near Monday's window", K.news_block(M.at(15, 33)) is None and K.news_block(M.at(15, 47)) is None)
     check("the window holds five trades one after the other, with room for two retries",
           sum(K.fits(M.at(15, 33) + i * 120) and K.in_window(M.at(15, 33) + i * 120) for i in range(12)) >= 7)
+    from tools import run_everything as R
+    off = ["2026-12-26", "2026-12-27"]
+    down = {"t": M.at(10, 55), "pc": {"running": False}, "reporter": {"server": False, "nt": False, "market_open": True, "problems": ["bot_down"]}}
+    a, b = (R.check(x, M.at(11), off_days=off, hide=(), code={})["next"] for x in (None, down))
+    c = R.check(None, M.at(11, day="2026-12-30"), off_days=off, hide=(), code={})["next"]
+    check("Monday's checklist (PC silent, or on with the bot down) names START_BOT.bat, not BOTS_BACK; on other days unchanged",
+          "double-click START_BOT.bat" in a and "double-click START_BOT.bat" in b and c == R.CLICK["pc"], (a, b, c))
     r = M.run_one("late_1532")
     check("bot up at 15:32: 5 of 5 kept alive, one at a time, flat, the pause lets no strategy through",
           len(r["alive"]) == 5 and r["most_open"] == 1 and not r["open_end"] and not r["working_end"] and not r["strategy_entries"]
