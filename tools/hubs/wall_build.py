@@ -89,9 +89,22 @@ MAP = {
     "streaks": ("you", "Streaks", "Every good habit as a growing crystal", "#8BF0FF", "#0B6A7A", "habits crystal days"),
     "localmap": ("you", "Local map", "Towns and trades where the best website clients are", "#FF8A78", "#B4391F", "leads clients websites towns agency"),
     "closemath": ("you", "Close math", "From calls to clients to dollars a month", "#62E59B", "#0B7A45", "sales calls revenue agency money"),
+    # second round (12 more hubs, 12-26 evening)
+    "roundnum": ("day", "Round numbers", "What NQ does at 27,000, 27,500 and 28,000, next to any other price", "#8FE3FF", "#12637F", "psychological level 28000 touch break"),
+    "margin": ("flow", "Borrowed money", "How much investors borrow to buy stocks, against the Nasdaq", "#FF9180", "#A63A28", "margin debt leverage finra"),
+    "storm": ("fear", "Storm history", "The VIX since 1990 as weather, and what each storm turned into", "#A6B8FF", "#3F52B0", "vix 1990 fear panic calm"),
+    "bubble": ("fear", "Bubble check", "The Nasdaq against profits and the economy, next to 1999", "#F29BE0", "#94307E", "valuation 1999 dotcom expensive"),
+    "flood": ("economy", "Flood of money", "Money supply and the Nasdaq since 1971", "#59C7F2", "#0E6289", "m2 money supply printing"),
+    "wallet": ("economy", "The shopper", "Saving, card debt, late payments and sales in America", "#86E3A8", "#1B7040", "consumer credit card retail savings"),
+    "barrel": ("economy", "Oil Wednesday", "Oil stocks at 10:30 AM on Wednesdays, and what NQ did", "#9BB3C9", "#3D5469", "crude inventory eia barrel"),
+    "chips": ("companies", "Chip cycle", "Chip makers' sales, stock on hand and spending", "#7DF5D5", "#0C715A", "semiconductor nvidia micron inventory"),
+    "power": ("companies", "Power", "Electricity and data centers", "#8EA2FF", "#3B4CB8", "electricity data center grid ai energy"),
+    "expiry": ("history", "Expiry days", "Options expiry, month end and holidays, with luck marked", "#C7A6FF", "#6135B0", "opex triple witching month end quarter holiday"),
+    "newbiz": ("you", "New businesses", "Where new companies start, by state and week", "#74E0FF", "#0B6582", "census applications startups leads website"),
+    "trades": ("you", "Local trades", "What 20 local trades earn and how fast they grow", "#A3E88A", "#3B741F", "plumber roofer electrician wages bls"),
 }
 PRIVATE = {"lifemap", "streaks"}
-CATS = {"lifemap": "planner", "streaks": "planner", "localmap": "agency", "closemath": "agency"}
+CATS = {"lifemap": "planner", "streaks": "planner", "localmap": "agency", "closemath": "agency", "newbiz": "agency", "trades": "agency"}
 LINKS = {"day": ["nq-market", "terrain"], "flow": ["quant-research", "gamma"], "fear": ["market-regime", "vol"], "economy": ["economy", "calendar"], "companies": ["nq-market", "earnings"],
          "world": ["connections", "market-regime"], "history": ["market-discoveries", "twins"], "proof": ["quant-research", "discoveries"], "you": ["priorities", "executive"]}
 # the hour of the week a hub is for (New York time; Mon = 0). Schedules are public facts: CFTC reports Fridays 3:30 PM, NQ opens 9:30 AM and Sunday 6 PM
@@ -429,7 +442,7 @@ def sync(today):
             continue
         shelf, name, line, _c, _cl, words = MAP.get(i) or ("", i.replace("-", " ").capitalize(), "A new hub", "", "", "")
         n += 1
-        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "", "metrics": [], "areas": ["data"],
+        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "Your own days in the planner on this phone" if i in PRIVATE else "", "metrics": [], "areas": ["data"],
                "links": [x for x in LINKS.get(shelf, []) if x != i], "perm": "phone" if i in PRIVATE else "public", "words": words.split() + ["3d", "hub"], "href": f"renaissance/hubs/{i}.html"}
         if poster(i):
             row["img"] = "renaissance/" + poster(i)
