@@ -516,16 +516,16 @@ export function createJarvis(opts) {
     return r;
   }
   // what he means (talk.js): asked before the rules, after a refusal and a sum. A change waiting for his "yes" goes first, and so does a newer pack that owns the question
-  const REAL = /^(whyvix|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
+  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
   const OLD_PACKS = /^(site|reach|act|eyes|visuals|world|tools)$/;
   const lineIn = async (q, rx) => { const r = await within(order(q, {}), 9000), m = r && rx.exec(r.text); return m ? m[0] : ''; };
   async function talkTo(t, opt) {
-    await within(ready, 6000); if (!Talk) return null; const m = Talk.match(t, lastR ? lastR.intent : '', lastR ? lastR.text : ''); if (!m) return null; await within(packsP, 4000);
+    await within(ready, 6000); if (!Talk) return null; const m = Talk.match(t, lastR ? lastR.intent : '', lastR ? lastR.text : '', lastQ); if (!m) return null; await within(packsP, 4000);
     if ((agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending))) return null;
     try { if (!REAL.test(m.id || '') && packs.some((p) => !OLD_PACKS.test(p.id) && (m.id !== 'simple' || p.id === 'coach') && typeof p.match === 'function' && p.match(t))) return null; } catch (_) { /* ours */ }
-    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|whyvix|latepay)$/.test(m.id || '') && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
+    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|minepart|backagain)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
     if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); if (r && r.text && !NOANS(r)) return { ...r, asked: m.to }; const e = Talk.emptyOf(m.to); return e ? norm(e, 'talk') : null; }
-    const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
+    const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { q: lastQ, text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
     return r && r.text ? norm(r, 'talk') : null;
   }
   // the order of the modules, then one more try: with a key on, "closest matches" or "I cannot reach that" goes to the AI, which can look for itself
