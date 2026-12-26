@@ -233,6 +233,16 @@ def pay_of(intake: dict, pid: str, pay: str | None = None) -> str:
     return p if p in ("once", "none") else "both"
 
 
+def brand_now() -> dict:
+    """the agency's card with the owner's own config on top (agency.config.identity): the same name, phone and email as every other paper"""
+    from agency import config as CFG
+    who, card = CFG.identity(), _json(BRAND)
+    for k, to in (("name", "name"), ("phone", "phone"), ("email", "email"), ("postal_address", "postal")):
+        if who.get(k) and who["source"].get(k) == "config":
+            card[to] = who[k]
+    return card
+
+
 def model(intake: dict, book: dict, brand: dict, words: dict, today: dt.date, pay: str | None = None) -> dict:
     """Everything the papers say, as one plain dict (the phone's closecore.model gives the same one)."""
     biz = _s(intake.get("name"))
@@ -343,7 +353,7 @@ def papers(m: dict) -> dict:
 
 def make(intake: dict, out: str, pay: str | None = None, today: dt.date | None = None) -> dict:
     """Write one client's papers into the folder `out`; returns the model. Used by the command line and by agency.deliver."""
-    m = model(intake, kit_book(), _json(BRAND), _json(os.path.join(OFFERS, "closing.json")), today or dt.date.today(), pay)
+    m = model(intake, kit_book(), brand_now(), _json(os.path.join(OFFERS, "closing.json")), today or dt.date.today(), pay)
     files = papers(m)
     os.makedirs(out, exist_ok=True)
     stale = os.path.join(out, "agreement-full.html")      # an earlier Starter run must not leave its contract next to another package

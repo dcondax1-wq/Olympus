@@ -1,6 +1,6 @@
 {
  "lane": "a-film",
- "done": false,
+ "done": true,
  "summary": "A film studio for the agency: 18 looping films drawn in code for 20 trades, which he can put his client's words on, save as a clip or a 15 second reel on his phone, or show as a full-screen sample site.",
  "items": [
   {
@@ -119,7 +119,7 @@
    "p": "agency/kit/film/hero.html"
   },
   {
-   "t": "Save the site file: one film as one file of 19 KB or less plus four lines to paste, instead of several MB of video",
+   "t": "Save the site file: one film as one file of 20 KB or less plus four lines to paste, instead of several MB of video",
    "k": "new",
    "p": "agency/kit/film/pack.js"
   },

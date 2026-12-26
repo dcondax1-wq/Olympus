@@ -171,7 +171,7 @@ function renderDeck(m) {
       h('p', { class: 'ab-card-w', text: m.queue.length ? c.approve + ' approved, ' + c.skip + ' skipped. Export them so the PC has your choices.' : 'The bot adds the best new shops every night.' })));
   }
   $('deck-hint').hidden = !!top && c.approve + c.skip > 0;          // he knows how after the first one
-  setText('deck-hint', top ? 'Swipe right to approve, left to skip. Nothing is sent.' : 'New shops arrive with the bot\u2019s next run.');
+  setText('deck-hint', top ? 'Nothing is sent. Swipe to answer.' : 'New shops arrive with the bot\u2019s next run.');
 }
 function lean(el, dx) {
   const k = Math.min(1, Math.abs(dx) / 96);
