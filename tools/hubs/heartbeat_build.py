@@ -7,6 +7,8 @@
   beats    the minutes that stand out from the 20 minutes around them (releases, opens, the top of the hour), found by the file, not typed.
   after    what followed a fast minute (top 10% for its own minute, the limit taken from the OTHER months): how long the speed stays up and
            whether price kept the direction, with n, a by-session bootstrap range and the all-minutes base rate.
+  stops    from a start every 10 minutes: how far price went against you within 5 / 15 / 30 / 60 minutes, buyers and sellers together, as
+           percent points; so a stop of X points at 10:30 reads as "touched within 15 minutes on 38 of 100 days". Checked walk-forward.
   years    the same day shape from data/NQ_5m.csv for each year since 2021, in % of price: is it the same heart?
 
     python -X utf8 tools/hubs/heartbeat_build.py              # writes the file
@@ -140,6 +142,44 @@ def check(rng: np.ndarray) -> dict:
             "raw_off": round(float(np.abs(raw - 10).mean()), 1), "adj_off": round(float(np.abs(adj - 10).mean()), 1)}
 
 
+SQ = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99]
+HZ = [5, 15, 30, 60]
+
+
+def against(g, m: int, k: int) -> np.ndarray:
+    """points against a buyer and against a seller within k minutes of the open of minute m (days with a gap there are left out)"""
+    o, hi, lo = g["open"][:, m], g["high"][:, m:m + k], g["low"][:, m:m + k]
+    ok = np.isfinite(o) & (np.isfinite(hi).mean(1) >= 0.9)
+    return np.stack([o - np.nanmin(np.where(ok[:, None], lo, 0), 1), np.nanmax(np.where(ok[:, None], hi, 0), 1) - o]).T * np.where(ok, 1, np.nan)[:, None]
+
+
+def stops(g, rng) -> dict:
+    """per horizon and 10-minute start the percent points of `against`; `check`: how often the next days passed their own 50 line"""
+    ms = list(range(0, MIN, 10))
+    out = {"m0": 0, "step": 10, "qs": SQ, "hz": HZ, "q": [], "n": 0}
+    for k in HZ:
+        row = []
+        for m in ms:
+            if m + k > MIN:
+                row.append(None)
+                continue
+            x = against(g, m, k)
+            row.append([int(round(v * 4)) for v in np.nanpercentile(x, SQ)])
+            out["n"] = max(out["n"], int(np.isfinite(x[:, 0]).sum()))
+        out["q"].append(row)
+    hit = {50: [], 80: []}
+    pre = {m: against(g, m, 15) for m in range(930, 1300, 30)}
+    for i in range(60, len(rng)):
+        med = np.nanmedian(rng[:i], axis=0)
+        f = float(np.median(np.nanmedian(rng[i - LATE:i] / np.where(med > 0, med, np.nan), axis=1)))
+        for x in pre.values():
+            if np.isfinite(x[i]).all():
+                for p in hit:
+                    hit[p].append(float(np.mean(x[i] >= np.nanpercentile(x[:i], 100 - p) * f)))
+    out["check"] = {"n": len(hit[50]), "p50": round(100 * float(np.mean(hit[50])), 1), "p80": round(100 * float(np.mean(hit[80])), 1)}
+    return out
+
+
 def years() -> dict:
     """5-minute ranges in % of price: one line of 276 points a year and how alike the shapes are (rank correlation with 2026)."""
     days, g = grid(load("5m"), 5, 0.95)
@@ -185,7 +225,7 @@ def build() -> dict:
         "slow": {"m": slow_m, "t": clock(slow_m), "t2": clock(slow_m + 30), "pts": round(slow30, 2)},
         "open30": round(open30, 2), "ratio": round(open30 / slow30, 1),
         "parts": {"asia": sess(0, 540), "london": sess(540, 930), "ny": sess(i930, i1600), "lunch": sess(i1200, i1330)},
-        "beats": beats(med, p90), "after": aft, "check": check(rng), "years": years(),
+        "beats": beats(med, p90), "after": aft, "check": check(rng), "stops": stops(g, rng), "years": years(),
         "headline": "A usual minute in the first half hour after 9:30 travels %.1fx as far as one in the quietest half hour (from %s)." % (open30 / slow30, clock(slow_m)),
         "notes": ["From Oct 16 2026 the bars are MNQ (wicks about 0.6 points longer than NQ).", "Sessions with under 97% of their minutes (holidays, half days, gaps) are left out."],
     }

@@ -42,6 +42,17 @@ def test_heartbeat_file():
         assert w["ci"][0] <= w["same"] <= w["ci"][1] and w["n"] > 1000
 
 
+def test_stops():
+    # one session by hand: open 100, low 96, high 103 within 5 minutes -> 4 against a buyer, 3 against a seller
+    g = {k: np.full((1, 6), 100.0) for k in ("open", "high", "low", "close")}
+    g["low"][0, 2], g["high"][0, 3] = 96, 103
+    assert B.against(g, 0, 5).tolist() == [[4.0, 3.0]]
+    s = load("heartbeat")["stops"]
+    assert [len(r) for r in s["q"]] == [138] * 4 and s["q"][3][-1] is None and abs(s["check"]["p50"] - 50) < 6 and abs(s["check"]["p80"] - 80) < 6
+    for r in s["q"]:
+        assert all(x is None or x == sorted(x) for x in r)
+
+
 def test_daydna_file():
     d = load("daydna")
     for k, n in (("rth", 26), ("full", 46)):

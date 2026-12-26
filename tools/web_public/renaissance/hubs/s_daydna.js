@@ -2,7 +2,7 @@
  * carries the highs, the violet one the lows. A ball's area IS the share of days whose high (low) was made in that rung (nq/hubs/daydna.json);
  * the thin ring round it is the size the same days give when every 5-minute bar goes up or down by a coin toss. The slider walks through
  * the day: rungs behind it are lit, and the sheet says how many days had an end in by then. No price is shown. */
-import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=8';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=8';
 import { GLSL, polish, lines, filmed } from './filmkit.js?v=2';
 
 const TAU = Math.PI * 2, HT = 60, RAD = 9.5, HI = 0x5CCBFF, LO = 0xB57BFF;
@@ -21,10 +21,66 @@ export function view(D, wd) {
 /** the row of the hold table for the end of rung i: the newest checked time not later than it */
 export function holdRow(D, i) { const m = D.m[i] + D.step; let r = null; for (const x of D.hold) if (x.m <= m) r = x; return r; }
 
+const S = { k: 'rth', wd: null, i: 4, side: 0 };
+
+/** everything in the sheet: it needs the numbers only, so it works on a phone that cannot draw the 3D view */
+function sheet(D) {
+    const $ = (id) => document.getElementById(id); let sc = null;
+    const wdBox = $('wd'); ['All days', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = i - 1; b.setAttribute('aria-pressed', String(i === 0)); if (i === 0) b.style.flex = '1.7 1 0'; wdBox.appendChild(b); });
+    const chips = (box, fn) => box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const x of box.children) x.setAttribute('aria-pressed', String(x === b)); fn(b.dataset.v); });
+    const hold = () => {
+      const o = D[S.k], r = holdRow(o, S.i), box = $('hold'); box.textContent = '';
+      if (!r) { put('holdN', 'Too early in the day: move the slider on.'); return; }
+      r.real[S.side].forEach(([a, n], k) => {
+        const d = document.createElement('div'), p = n ? 100 * a / n : 0, l = r.luck[S.side][k];
+        d.innerHTML = '<span></span><span class="dh-tr"><i></i></span><span></span>'; d.children[0].textContent = DIST[k];
+        if (n >= 30) { d.querySelector('i').style.width = p + '%'; if (S.side) d.querySelector('i').style.background = 'var(--dh-lo)'; d.children[2].textContent = r0(p) + '% of ' + n; } else d.children[2].textContent = 'only ' + n + ' days';
+        if (l != null) { const u = document.createElement('u'); u.style.left = l + '%'; d.children[1].appendChild(u); }
+        box.appendChild(d);
+      });
+      put('holdN', 'At ' + r.t + ', by how far price stands from the ' + (S.side ? 'low' : 'high') + ' so far. A usual day here is ' + H.int(o.size) + ' points now (the last 20): 5% of it is ' + H.int(o.size * 0.05) + '. The upright line is the coin-toss answer: where the bar ends on it, there is no edge.');
+    };
+    const twin = () => {
+      const o = D[S.k], w = view(o, S.wd), n = o.hi.length, W = 340, L = 0, bw = (W - L) / n, mid = 92, mx = Math.max(...w.hi, ...w.lo, ...o.luck_hi), y = (v) => 78 * v / mx; let s = '';
+      for (let i = 0; i < n; i++) { const x = L + i * bw; s += '<rect class="h" x="' + (x + 0.6).toFixed(1) + '" width="' + (bw - 1.2).toFixed(1) + '" y="' + (mid - 1 - y(w.hi[i])).toFixed(1) + '" height="' + y(w.hi[i]).toFixed(1) + '"/><rect class="l" x="' + (x + 0.6).toFixed(1) + '" width="' + (bw - 1.2).toFixed(1) + '" y="' + (mid + 1) + '" height="' + y(w.lo[i]).toFixed(1) + '"/>'; }
+      const ln = (a, g) => 'M' + a.map((v, i) => (L + i * bw).toFixed(1) + ' ' + (mid + g * (1 + y(v))).toFixed(1) + 'H' + (L + (i + 1) * bw).toFixed(1)).join('L');
+      s += '<path class="u" d="' + ln(o.luck_hi, -1) + '"/><path class="u" d="' + ln(o.luck_lo, 1) + '"/><text x="0" y="190">' + o.t[0] + '</text><text x="' + W + '" y="190" text-anchor="end">' + mins(o.m[n - 1] + o.step) + '</text><text class="on" x="' + W / 2 + '" y="12" text-anchor="middle">Highs</text><text class="on" x="' + W / 2 + '" y="174" text-anchor="middle">Lows</text><text x="' + W / 2 + '" y="190" text-anchor="middle">Line = coin toss</text>';
+      $('twin').innerHTML = '<svg viewBox="0 0 ' + W + ' 196" role="img" aria-label="Share of highs and lows by time of day against coin-toss days">' + s + '</svg>';
+    };
+    /* the newest days, one line each: where the high and the low were made */
+    const last = () => {
+      const o = D[S.k], n = o.hi.length, W = 340, x0 = 52, bw = (W - x0) / n, L = [...o.last].reverse(), rh = 18; let s = '';
+      L.forEach((d, i) => { const y = 10 + i * rh, a = x0 + (d.hi + 0.5) * bw, b = x0 + (d.lo + 0.5) * bw, same = d.hi === d.lo ? 3.5 : 0;
+        s += '<text x="0" y="' + (y + 4.5) + '">' + H.md(d.d) + '</text><path class="g" d="M' + x0 + ' ' + y + 'H' + W + '"/><path class="k" d="M' + a.toFixed(1) + ' ' + y + 'H' + b.toFixed(1) + '"/><circle class="h" cx="' + (a - same).toFixed(1) + '" cy="' + y + '" r="5"/><circle class="l" cx="' + (b + same).toFixed(1) + '" cy="' + y + '" r="5"/>'; });
+      const y = L.length * rh + 14; s += '<text x="' + x0 + '" y="' + y + '">' + o.t[0] + '</text><text x="' + W + '" y="' + y + '" text-anchor="end">' + mins(o.m[n - 1] + o.step) + '</text>';
+      $('last').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (y + 6) + '" role="img" aria-label="When the last ' + L.length + ' days made their high and low">' + s + '</svg>';
+    };
+    const by = () => { const o = D[S.k]; return S.wd == null ? o.by.one : o.wd.one[S.wd]; };
+    const show = () => {
+      const o = D[S.k], w = view(o, S.wd), i = S.i, end = mins(o.m[i] + o.step), one = by()[i], who = S.wd == null ? 'days' : WDL[S.wd];
+      put('big', r0(one) + '%'); put('asof', 'high or low in by ' + end);
+      const last = i === o.hi.length - 1;
+      oneLine(last ? 'The last ' + o.step + ' minutes still made the high on ' + r0(w.hi[i]) + ' and the low on ' + r0(w.lo[i]) + ' of 100 ' + who + '.'
+        : 'By ' + end + ', ' + r0(one) + ' of 100 ' + who + ' had already made their high or their low. Coin-toss days: ' + r0(o.by_luck.one[i]) + '.');
+      put('both', r0(S.wd == null ? o.by.both[i] : o.wd.both[S.wd][i]) + '%'); put('bothK', 'had both ends in'); put('luck', r0(o.by_luck.one[i]) + '%'); put('luckK', 'one end in, coin toss'); put('n', H.int(w.n)); put('nK', S.wd == null ? 'days counted' : WDL[S.wd] + ' counted');
+      hold(); if (S.paint) S.paint(w, o, i);
+    };
+    const slider = () => {
+      const old = document.querySelector('.hub-scrub'), o = D[S.k]; if (old) old.remove();
+      S.sc = sc = scrub({ label: 'Walk through the day', n: o.hi.length, value: S.i, walk: true, fmt: (i) => mins(o.m[i] + o.step), on: (i) => { S.i = i; show(); } });
+      const one = document.querySelector('.hub-card > .hub-one'), el = document.querySelector('.hub-scrub'); if (one && el) one.after(el);
+    };
+    S.i = D.rth.t.indexOf('10:15 AM'); oneLine(D.headline); slider(); show(); twin(); last();
+    chips($('span'), (v) => { S.k = v; const t = v === 'rth' ? '10:15 AM' : '10:00 AM'; S.i = D[v].t.indexOf(t); if (S.swap) S.swap(v); slider(); show(); twin(); last(); });
+    chips(wdBox, (v) => { S.wd = +v < 0 ? null : +v; show(); twin(); });
+    chips($('side'), (v) => { S.side = +v; hold(); });
+    S.show = show;
+}
+
 const HUB = {
   id: 'daydna', still: 5, bloom: { strength: 0.5, radius: 0.65, threshold: 0.42 },
   orbit: { yaw: 0.35, pitch: 0.06, dist: 120, minPitch: -0.7, maxPitch: 0.9, minDist: 35, maxDist: 220, drift: 0.06, spin: 0.09 },
-  data: () => json('../../nq/hubs/daydna.json'),
+  data: () => json('../../nq/hubs/daydna.json').catch(() => { document.body.classList.add('dh-nodata'); throw new Error('the nightly file has not reached this phone yet'); }),
 
   text(D) {
     const R = D.rth, F = D.full, i = R.t.indexOf('10:15 AM');
@@ -34,11 +90,12 @@ const HUB = {
     const w = F.wd.top;
     put('wdLine', 'In regular hours, no: the biggest weekday gap is ' + R.wd.gap + ' points of 100, and shuffled weekdays give one that big ' + r0(100 * R.wd.p) + ' times in 100. That is luck. ' +
       (F.wd.p < 0.05 ? 'Over the full 23 hours there is one real difference: ' + WDL[w.w] + ' made the ' + w.side + ' of the day in the ' + w.t + ' half hour ' + r0(w.share) + ' times in 100, all days ' + r0(w.all) + (w.w === 0 ? '. That is the Sunday evening open after the weekend.' : '.') : 'The full 23 hours show no real difference either.'));
+    sheet(D);
   },
 
   build(ctx, D) {
     const { tag, lite } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.5, 900), root = new THREE.Group(); scene.add(root);
-    const cH = new THREE.Color(HI), cL = new THREE.Color(LO), rnd = H.rng(77), S = { k: 'rth', wd: null, i: 4, side: 0 };
+    const cH = new THREE.Color(HI), cL = new THREE.Color(LO), rnd = H.rng(77);
     const time = { value: 0 };
 
     /* the balls: polished glass-metal, lit from inside once the slider has passed them */
@@ -105,53 +162,14 @@ const HUB = {
       return move;
     };
     let busy = true;
-
-    /* ------------------------------------------------ the sheet */
-    const $ = (id) => document.getElementById(id); let sc = null;
-    const wdBox = $('wd'); ['All days', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = i - 1; b.setAttribute('aria-pressed', String(i === 0)); if (i === 0) b.style.flex = '1.7 1 0'; wdBox.appendChild(b); });
-    const chips = (box, fn) => box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const x of box.children) x.setAttribute('aria-pressed', String(x === b)); fn(b.dataset.v); });
-    const hold = () => {
-      const o = V[S.k].d, r = holdRow(o, S.i), box = $('hold'); box.textContent = '';
-      if (!r) { put('holdN', 'Too early in the day: move the slider on.'); return; }
-      r.real[S.side].forEach(([a, n], k) => {
-        const d = document.createElement('div'), p = n ? 100 * a / n : 0, l = r.luck[S.side][k];
-        d.innerHTML = '<span></span><span class="dh-tr"><i></i></span><span></span>'; d.children[0].textContent = DIST[k];
-        if (n >= 30) { d.querySelector('i').style.width = p + '%'; if (S.side) d.querySelector('i').style.background = 'var(--dh-lo)'; d.children[2].textContent = r0(p) + '% of ' + n; } else d.children[2].textContent = 'only ' + n + ' days';
-        if (l != null) { const u = document.createElement('u'); u.style.left = l + '%'; d.children[1].appendChild(u); }
-        box.appendChild(d);
-      });
-      put('holdN', 'At ' + r.t + ', by how far price stands from the ' + (S.side ? 'low' : 'high') + ' so far. A usual day here is ' + H.int(o.size) + ' points now (the last 20): 5% of it is ' + H.int(o.size * 0.05) + '. The upright line is the coin-toss answer: where the bar ends on it, there is no edge.');
-    };
-    const twin = () => {
-      const o = V[S.k].d, w = view(o, S.wd), n = o.hi.length, W = 340, L = 0, bw = (W - L) / n, mid = 92, mx = Math.max(...w.hi, ...w.lo, ...o.luck_hi), y = (v) => 78 * v / mx; let s = '';
-      for (let i = 0; i < n; i++) { const x = L + i * bw; s += '<rect class="h" x="' + (x + 0.6).toFixed(1) + '" width="' + (bw - 1.2).toFixed(1) + '" y="' + (mid - 1 - y(w.hi[i])).toFixed(1) + '" height="' + y(w.hi[i]).toFixed(1) + '"/><rect class="l" x="' + (x + 0.6).toFixed(1) + '" width="' + (bw - 1.2).toFixed(1) + '" y="' + (mid + 1) + '" height="' + y(w.lo[i]).toFixed(1) + '"/>'; }
-      const ln = (a, g) => 'M' + a.map((v, i) => (L + i * bw).toFixed(1) + ' ' + (mid + g * (1 + y(v))).toFixed(1) + 'H' + (L + (i + 1) * bw).toFixed(1)).join('L');
-      s += '<path class="u" d="' + ln(o.luck_hi, -1) + '"/><path class="u" d="' + ln(o.luck_lo, 1) + '"/><text x="0" y="190">' + o.t[0] + '</text><text x="' + W + '" y="190" text-anchor="end">' + mins(o.m[n - 1] + o.step) + '</text><text class="on" x="' + W / 2 + '" y="12" text-anchor="middle">Highs</text><text class="on" x="' + W / 2 + '" y="174" text-anchor="middle">Lows</text><text x="' + W / 2 + '" y="190" text-anchor="middle">Line = coin toss</text>';
-      $('twin').innerHTML = '<svg viewBox="0 0 ' + W + ' 196" role="img" aria-label="Share of highs and lows by time of day against coin-toss days">' + s + '</svg>';
-    };
-    const by = () => { const o = V[S.k].d; return S.wd == null ? o.by.one : o.wd.one[S.wd]; };
-    const show = () => {
-      const o = V[S.k].d, w = view(o, S.wd), i = S.i, end = mins(o.m[i] + o.step), one = by()[i], who = S.wd == null ? 'days' : WDL[S.wd];
-      put('big', r0(one) + '%'); put('asof', 'high or low in by ' + end);
-      const last = i === o.hi.length - 1;
-      oneLine(last ? 'The last ' + o.step + ' minutes still made the high on ' + r0(w.hi[i]) + ' and the low on ' + r0(w.lo[i]) + ' of 100 ' + who + '.'
-        : 'By ' + end + ', ' + r0(one) + ' of 100 ' + who + ' had already made their high or their low. Coin-toss days: ' + r0(o.by_luck.one[i]) + '.');
-      put('both', r0(S.wd == null ? o.by.both[i] : o.wd.both[S.wd][i]) + '%'); put('bothK', 'had both ends in'); put('luck', r0(o.by_luck.one[i]) + '%'); put('luckK', 'one end in, coin toss'); put('n', H.int(w.n)); put('nK', S.wd == null ? 'days counted' : WDL[S.wd] + ' counted');
-      tH.el.querySelector('b').textContent = 'High ' + H.pts(w.hi[i], 1) + '%'; tH.el.querySelector('i').textContent = o.t[i];
+    S.paint = (w, o, i) => {
+      tH.el.querySelector('b').textContent = 'High ' + H.pts(w.hi[i], 1) + '%'; tH.el.querySelector('i').textContent = '';
       tL.el.querySelector('b').textContent = 'Low ' + H.pts(w.lo[i], 1) + '%'; tL.el.querySelector('i').textContent = ''; tH.w = tL.w = null;
       for (const g of tags) if (g.at) g.off = g.at !== S.k;
-      hold(); busy = true;
-      if (ctx.still) { paint(1); ctx.redraw(); }
+      busy = true; if (ctx.still) { paint(1); ctx.redraw(); }
     };
-    const slider = () => {
-      const old = document.querySelector('.hub-scrub'), o = V[S.k].d; if (old) old.remove();
-      sc = ctx.scrub({ label: 'Walk through the day', n: o.hi.length, value: S.i, walk: true, fmt: (i) => mins(o.m[i] + o.step), on: (i) => { S.i = i; show(); } });
-      const one = document.querySelector('.hub-card > .hub-one'), el = document.querySelector('.hub-scrub'); if (one && el) one.after(el);
-    };
-    S.i = D.rth.t.indexOf('10:15 AM'); oneLine(D.headline); slider(); show(); twin(); paint(1);
-    chips($('span'), (v) => { S.k = v; const t = v === 'rth' ? '10:15 AM' : '10:00 AM'; S.i = D[v].t.indexOf(t); V.rth.g.visible = v === 'rth'; V.full.g.visible = v === 'full'; V[v].now.fill(0); slider(); show(); twin(); });
-    chips(wdBox, (v) => { S.wd = +v < 0 ? null : +v; show(); twin(); });
-    chips($('side'), (v) => { S.side = +v; hold(); });
+    S.swap = (v) => { V.rth.g.visible = v === 'rth'; V.full.g.visible = v === 'full'; V[v].now.fill(0); };
+    S.show(); paint(1);
 
     const wp = new THREE.Vector3();
     const B = {
@@ -159,7 +177,7 @@ const HUB = {
       picks: () => { const o = V[S.k], w = view(o.d, S.wd), out = []; for (let i = 0; i < o.n; i++) for (const s of [0, 1]) { const p = o.P[s][i], v = (s ? w.lo : w.hi)[i], l = (s ? o.d.luck_lo : o.d.luck_hi)[i];
         out.push({ p, title: (s ? 'Low' : 'High') + ' made ' + o.d.t[i] + ' to ' + mins(o.d.m[i] + o.d.step), kick: S.wd == null ? 'All days' : WDL[S.wd], color: s ? '#B57BFF' : '#5CCBFF', i,
           rows: [['Share of days', H.pts(v, 1) + '%'], ['Coin-toss days', H.pts(l, 1) + '%'], ['Days', r0(v * w.n / 100) + ' of ' + H.int(w.n)]], note: Math.abs(v - l) < 196 * Math.sqrt(l / 100 * (1 - l / 100) / w.n) ? 'Inside what luck gives.' : 'Outside what luck gives for one ball. With ' + o.n * 2 + ' balls, a few land there anyway.' }); } return out; },
-      onPick(it) { if (it) { S.i = it.i; sc.value(it.i); show(); } },
+      onPick(it) { if (it) { S.i = it.i; S.sc.value(it.i); S.show(); } },
       update(t, dt) {
         time.value = t; if (busy) busy = paint(dt ? 1 - Math.exp(-dt * 7) : 1);
         const o = V[S.k]; tH.p.copy(o.P[0][S.i]); tL.p.copy(o.P[1][S.i]);
@@ -169,7 +187,7 @@ const HUB = {
         o.rings.material.uniforms.uPx.value = 0.055;
       },
     };
-    return filmed(B, { hw: 14.5, hh: HT / 2 + 2, dist: 120, redraw: ctx.redraw });
+    return filmed(B, { hw: 14.5, hh: HT / 2 + 3.6, dist: 120, redraw: ctx.redraw });
   },
 };
 export default HUB;

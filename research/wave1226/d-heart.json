@@ -1,6 +1,6 @@
 {
  "lane": "d-heart",
- "done": false,
+ "done": true,
  "summary": "Two new data hubs: NQ heartbeat shows how many points ($2 each on one micro) NQ usually moves in any minute, and Day DNA shows when the day's high and low form, next to what pure luck gives.",
  "items": [
   {
@@ -21,6 +21,21 @@
   {
    "t": "A usual 9:30 AM minute now travels about 87 points, $173 on one micro; 1 in 10 goes past 142",
    "k": "result",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "How long does a stop last: type a stop in points, see how often plain noise hits it within 5, 15, 30 and 60 minutes at that time of day, and its $ on one micro",
+   "k": "new",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "A 40-point stop ($80 on one micro) set at 9:50 AM is hit by noise alone within 15 minutes 71 times in 100. Checked on 2,431 later cases: a 50-in-100 line was reached 48 times, an 80 line 78",
+   "k": "test",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "Both hubs keep working with 3D off or resting: every number and calculator stays; without a data file they say so in plain words",
+   "k": "fix",
    "p": "renaissance/hubs/heartbeat.html"
   },
   {
@@ -56,6 +71,16 @@
   {
    "t": "Will it hold: how often the high or low so far stays, by time and distance, with days counted and the coin-toss answer next to it",
    "k": "new",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "The last 20 days, one line each: when the high and the low were made",
+   "k": "new",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "Three headline numbers counted again with separate plain code: 79.5% by 10:30, 58.5 points at 9:30 before the lately step, 71% for the 40-point stop. All match the page",
+   "k": "test",
    "p": "renaissance/hubs/daydna.html"
   },
   {

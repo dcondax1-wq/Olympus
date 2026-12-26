@@ -2,7 +2,7 @@
  * radius IS the usual high-minus-low of that minute and the glass is the size 1 minute in 10 beats (nq/hubs/heartbeat.json, one scale for
  * both). The cells between them run at the pace of that minute, so they crowd at night and shoot through 9:30. The thin rings inside are the
  * same day measured in each year since 2021. "Ride" takes the camera through the artery. No price is shown: only how far a minute goes. */
-import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=8';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=8';
 import { GLSL, lines, segs, filmed } from './filmkit.js?v=2';
 
 const N = 1380, R = 40, PT = 0.115, TAU = Math.PI * 2, OPEN = 930, CLOSE = 1320;
@@ -26,6 +26,14 @@ export function rank(D, m, x) {
   for (let i = 1; i < v.length; i++) if (x < v[i]) return q[i - 1] + (q[i] - q[i - 1]) * (x - v[i - 1]) / Math.max(1e-6, v[i] - v[i - 1]);
   return 99.5;
 }
+/** the 10-minute start that covers minute m, and how often (of 100) price goes x points against you within horizon h of it; null near the close */
+export const slotOf = (D, m) => Math.floor(m / D.stops.step);
+export function touched(D, h, m, x) {
+  const q = D.stops.q[h][slotOf(D, m)], p = D.stops.qs; if (!q) return null; const v = q.map((y) => y / 4 * D.late);
+  if (x <= v[0]) return 100 - p[0] * Math.max(0, x) / Math.max(1e-6, v[0]);
+  for (let i = 1; i < v.length; i++) if (x < v[i]) return 100 - (p[i - 1] + (p[i] - p[i - 1]) * (x - v[i - 1]) / Math.max(1e-6, v[i] - v[i - 1]));
+  return 0.5;
+}
 export function verdict(p) {
   if (p >= 99) return ['Extreme', 'bigger than 99 in 100'];
   const n = Math.round(p); if (n > 44 && n < 56) return ['Normal', 'about the usual size'];
@@ -38,10 +46,82 @@ const heatOf = (pts) => H.clamp(Math.log(pts / 5) / Math.log(58 / 5), 0, 1);    
 
 const S = { sel: OPEN, my: 0, own: false, set: null };
 
+/** everything in the sheet: it needs the numbers only, so it works on a phone that cannot draw the 3D view */
+function sheet(D) {
+    const med = D.q[2].map((x) => x / 4), p90 = D.q[4].map((x) => x / 4), norm = (m) => med[m] * D.late;
+    const cv = document.getElementById('ecg'), g2 = cv.getContext('2d'), inp = document.getElementById('mv'), vb = document.getElementById('verdict');
+    const css = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
+    const strip = () => {
+      const r = Math.min(3, devicePixelRatio || 1), W = cv.clientWidth, h = cv.clientHeight; if (!W) return;
+      cv.width = Math.round(W * r); cv.height = Math.round(h * r); g2.setTransform(r, 0, 0, r, 0, 0);
+      const span = W > 520 ? 91 : 61, half = span >> 1, bw = W / span, base = h - 20, ink = css('--hub-ink'), dim = css('--hub-dim'), acc = css('--dh-acc'), m0 = S.sel - half;
+      let top = 0; for (let i = 0; i < span; i++) { const m = m0 + i; if (m >= 0 && m < N) top = Math.max(top, p90[m] * D.late); }
+      top = Math.max(top, Math.min(S.my, top * 1.6)) * 1.04; const y = (v) => base - (base - 2) * Math.min(1, v / top);
+      for (let i = 0; i < span; i++) {
+        const m = m0 + i, x = i * bw; if (m < 0 || m >= N) continue;
+        const on = m === S.sel; g2.fillStyle = on ? ink : acc;
+        g2.globalAlpha = on ? 0.35 : 0.2; g2.fillRect(x + 0.75, y(p90[m] * D.late), bw - 1.5, base - y(p90[m] * D.late));
+        g2.globalAlpha = on ? 1 : 0.85; g2.fillRect(x + 0.75, y(norm(m)), bw - 1.5, base - y(norm(m)));
+      }
+      g2.globalAlpha = 1; g2.strokeStyle = ink; g2.setLineDash([4, 4]); g2.lineWidth = 1.5; g2.beginPath(); g2.moveTo(0, y(S.my)); g2.lineTo(W, y(S.my)); g2.stroke(); g2.setLineDash([]);
+      g2.font = '500 13px Inter, system-ui, sans-serif'; g2.textBaseline = 'alphabetic'; g2.fillStyle = dim;
+      const L = clock(Math.max(0, m0)), Rr = clock(Math.min(N - 1, m0 + span - 1)); g2.textAlign = 'left'; g2.fillText(L, 0, h - 4); g2.textAlign = 'right'; g2.fillText(Rr, W, h - 4);
+      g2.textAlign = 'center'; g2.fillStyle = ink; g2.font = '600 13px Inter, system-ui, sans-serif'; g2.fillText(clock(S.sel), W / 2, h - 4);
+    };
+    const check = () => { const p = rank(D, S.sel, S.my), v = verdict(p); vb.children[0].textContent = v[0]; vb.children[1].textContent = v[1]; strip(); };
+    const setMy = (x, write) => { S.my = H.clamp(x, 0, 999); if (write !== false) inp.value = String(+S.my.toFixed(S.my < 10 ? 1 : 0)); check(); };
+    let slow = 0, sc = null; { let a = 0; for (let i = 0; i < 30; i++) a += med[D.slow.m + i]; slow = a / 30 * D.late; }
+    const st = { x: 40 }, si = document.getElementById('st'), sb = document.getElementById('stop'), su = document.getElementById('stUsd');
+    for (const k of D.stops.hz) { const d = document.createElement('div'); d.innerHTML = '<span></span><span class="dh-tr"><i></i></span><span></span>'; d.children[0].textContent = 'in ' + k + ' min'; sb.appendChild(d); }
+    const stopShow = () => {
+      const m0 = slotOf(D, S.sel) * D.stops.step; let k15 = null;
+      D.stops.hz.forEach((k, h) => { const p = touched(D, h, S.sel, st.x), d = sb.children[h]; if (k === 15) k15 = p; d.querySelector('i').style.width = (p == null ? 0 : p) + '%'; d.children[2].textContent = p == null ? 'past the close' : Math.round(p) + '% hit'; });
+      su.children[0].textContent = '$' + H.int(st.x * 2); su.children[1].textContent = 'on one micro';
+      const q = D.stops.q[1][slotOf(D, S.sel)];
+      put('stopLine', q ? 'From ' + clock(m0) + ', normal noise alone goes ' + f1(q[D.stops.qs.indexOf(50)] / 4 * D.late) + ' points against you within 15 minutes on half of all tries, and ' + f1(q[D.stops.qs.indexOf(80)] / 4 * D.late) + ' on 1 in 5.' : 'Too close to the 5 PM break for a 15-minute look.');
+    };
+    put('stopN', 'Buying and selling at the start time with no idea behind it, ' + D.stops.n + ' sessions, sized to the last ' + D.late_n + '. Tested on later days: a line that 50 in 100 should reach was reached by ' + D.stops.check.p50 + ', one for 80 by ' + D.stops.check.p80 + '. This is noise, not a stop to use: a wider stop also loses more when it is hit.');
+    const setSt = (x, w) => { st.x = H.clamp(x, 1, 999); if (w !== false) si.value = String(+st.x.toFixed(2)); stopShow(); };
+    const stSt = (d) => setSt(Math.round(st.x) + d * (st.x + d * 0.1 >= 20 ? 5 : 1));
+    document.getElementById('stDn').addEventListener('click', () => stSt(-1)); document.getElementById('stUp').addEventListener('click', () => stSt(1));
+    si.addEventListener('focus', () => si.select()); si.addEventListener('input', () => { const v = parseFloat(si.value.replace(',', '.')); if (isFinite(v) && v > 0) setSt(v, false); }); si.addEventListener('change', () => setSt(st.x));
+    const now0 = nowMinute();
+    const show = () => {
+      const m = S.sel, x = norm(m), k = x / slow;
+      put('big', f1(x) + ' pts'); put('asof', 'usual at ' + clock(m));
+      put('usd', '$' + H.int(x * 2)); put('p90', f1(p90[m] * D.late) + ' pts'); put('p90K', '1 in 10 is bigger at ' + clock(m));
+      oneLine(k >= 1.5 ? 'One ' + clock(m) + ' minute usually travels ' + f1(x) + ' points, ' + (k >= 10 ? Math.round(k) : k.toFixed(1)) + 'x the quietest half hour of the day.'
+        : 'This is a quiet minute: ' + f1(x) + ' points is all it usually travels. 9:30 AM does ' + f1(norm(OPEN)) + '.');
+      cv.setAttribute('aria-valuetext', clock(m) + ', usually ' + f1(x) + ' points'); cv.setAttribute('aria-valuenow', m);
+      if (S.paint) S.paint(m);
+      if (!S.own) setMy(x); else check();
+      stopShow();
+    };
+    const set = (m, jump) => { m = H.clamp(Math.round(m), 0, N - 1); if (m === S.sel && !jump) return; S.sel = m; if (sc) sc.value(m); show(); if (S.redraw) S.redraw(); };
+    S.set = set;
+    cv.setAttribute('aria-valuemin', 0); cv.setAttribute('aria-valuemax', N - 1);
+    S.sel = now0 == null ? OPEN : now0;
+    sc = scrub({ label: 'Time of day, New York', n: N, value: S.sel, walk: true, fmt: clock, on: (i) => { S.sel = i; if (S.jump) S.jump(i); show(); if (S.redraw) S.redraw(); } });
+    { const b = document.querySelector('.hub-scrub-b'); if (b) b.remove(); }                              // the ride is the play button here
+    { let px0 = 0, s0 = 0, moved = false, id = null;
+      cv.addEventListener('pointerdown', (e) => { id = e.pointerId; px0 = e.clientX; s0 = S.sel; moved = false; try { cv.setPointerCapture(id); } catch (x) { /* */ } if (S.stop) S.stop(); });
+      cv.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = e.clientX - px0; if (Math.abs(d) > 4) moved = true; if (moved) set(s0 - d / (cv.clientWidth / (cv.clientWidth > 520 ? 91 : 61))); });
+      const up = (e) => { if (e.pointerId !== id) return; id = null; if (!moved && e.type === 'pointerup') { const sp = cv.clientWidth > 520 ? 91 : 61, r = cv.getBoundingClientRect(); set(S.sel - (sp >> 1) + Math.floor((e.clientX - r.left) / r.width * sp)); } };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('keydown', (e) => { const k = { ArrowLeft: -1, ArrowRight: 1, PageDown: -60, PageUp: 60 }[e.key]; if (k) { e.preventDefault(); set(S.sel + k); } }); }
+    const step = (d) => { S.own = true; const x = S.my; setMy(Math.max(1, Math.round(x) + d * (x >= 40 ? 5 : 1))); };
+    document.getElementById('mvDn').addEventListener('click', () => step(-1)); document.getElementById('mvUp').addEventListener('click', () => step(1));
+    inp.addEventListener('focus', () => inp.select());
+    inp.addEventListener('input', () => { const v = parseFloat(inp.value.replace(',', '.')); if (isFinite(v) && v >= 0) { S.own = true; setMy(v, false); } });
+    inp.addEventListener('change', () => { const v = parseFloat(inp.value.replace(',', '.')); if (!isFinite(v)) { S.own = false; setMy(norm(S.sel)); } });
+    new ResizeObserver(strip).observe(cv); new MutationObserver(strip).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    setSt(40); show(); S.slide = (m) => { S.sel = m; sc.value(m); show(); };
+}
+
 const HUB = {
   id: 'heartbeat', still: 6, bloom: { strength: 0.55, radius: 0.7, threshold: 0.35 },
   orbit: { yaw: 0.12, pitch: 0.92, dist: 150, minPitch: 0.12, maxPitch: 1.5, minDist: 40, maxDist: 260, drift: 0.1 },
-  data: () => json('../../nq/hubs/heartbeat.json'),
+  data: () => json('../../nq/hubs/heartbeat.json').catch(() => { document.body.classList.add('dh-nodata'); throw new Error('the nightly file has not reached this phone yet'); }),
 
   text(D) {
     const late = Math.round(100 * (D.late - 1));
@@ -68,6 +148,7 @@ const HUB = {
       const big = b.x90 > b.x * 1.3; e.lastChild.textContent = big ? b.x90.toFixed(1) + 'x on its big days' : b.x.toFixed(1) + 'x its neighbors';
       e.addEventListener('click', () => { if (S.set) S.set(b.m, true); }); bb.appendChild(e);
     }
+    sheet(D);
   },
 
   build(ctx, D) {
@@ -107,14 +188,14 @@ const HUB = {
           vec3 c = h * (.10 + .55 * max(dot(n, vec3(-.35,.8,.48)), 0.)) + h * wave * (.5 + vD.z) + studio(reflect(-V, n), h, .35) * (.10 + .5 * pow(1. - nv, 4.));
           float s = 1. - smoothstep(.4, 1.6, abs(vD.x - uSel)); c = mix(c * dim, vec3(1.), s * .8);
           gl_FragColor = vec4(film(c), 1. - uRide); }` }));
-    const glass = new THREE.Mesh(tube(p90.map((x) => x * PT), lite ? 18 : 30), new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide,
+    const glass = new THREE.Mesh(tube(p90.map((x) => x * PT), lite ? 24 : 44), new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide,
       fragmentShader: GLSL + RAMP + `uniform float uT; uniform float uRide; varying vec3 vW; varying vec3 vN; varying vec3 vD;
         void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); float nv = abs(dot(n, V)); vec3 h = heat(vD.z);
           float rim = pow(1. - nv, 3.5), sp = pow(max(dot(reflect(-V, n), normalize(vec3(-.5,.8,.35))), 0.), 48.);
           float d = length(cameraPosition - vW), wave = pow(fract(vD.y * 1.2 - uT * .55), 6.);
           vec3 c = mix(h, vec3(1.), .25) * rim * .6 + vec3(1.,.9,.92) * sp * .3;
           float five = 1. - smoothstep(.06, .16, abs(fract(vD.x / 5. + .5) - .5) * 5.), hr = 1. - smoothstep(.1, .3, abs(fract(vD.x / 60. + .5) - .5) * 60.);
-          float an = atan(vW.y, length(vW.xz) - 40.), fl = vD.y * 60. - uT * 5.;
+          float an = abs(atan(vW.y, length(vW.xz) - 40.)), fl = vD.y * 60. - uT * 5.;
           float vein = pow(n2(vec2(an * 5. + 40., fl * .22)), 3.) + .6 * pow(n2(vec2(an * 13. + 90., fl * .5)), 4.);
           vec3 in1 = h * (.035 + .10 * nv + .85 * vein) + mix(h, vec3(1.), .35) * (five * .20 + hr * .75);
           c = mix(c, film(in1 * exp(-d * .075) * 1.5), uRide); gl_FragColor = vec4(c, uRide); }` }));
@@ -165,82 +246,33 @@ const HUB = {
     Y.forEach((r, j) => { if (j === 0 || j === Y.length - 1) { const g = mk(String(r.y), 60, -(R - 11 - j * 3.1)); g.p.y = 0; } });
     const sTag = { el: tag('<b></b> <i></i>', '#FFFFFF'), p: new THREE.Vector3(), key: true }; tags.push(sTag);
 
-    /* ------------------------------------------------ the sheet: the slider, the strip, the bar check */
-    const cv = document.getElementById('ecg'), g2 = cv.getContext('2d'), inp = document.getElementById('mv'), vb = document.getElementById('verdict');
-    const css = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
-    const strip = () => {
-      const r = Math.min(3, devicePixelRatio || 1), W = cv.clientWidth, h = cv.clientHeight; if (!W) return;
-      cv.width = Math.round(W * r); cv.height = Math.round(h * r); g2.setTransform(r, 0, 0, r, 0, 0);
-      const span = W > 520 ? 91 : 61, half = span >> 1, bw = W / span, base = h - 20, ink = css('--hub-ink'), dim = css('--hub-dim'), acc = css('--dh-acc'), m0 = S.sel - half;
-      let top = 0; for (let i = 0; i < span; i++) { const m = m0 + i; if (m >= 0 && m < N) top = Math.max(top, p90[m] * D.late); }
-      top = Math.max(top, Math.min(S.my, top * 1.6)) * 1.04; const y = (v) => base - (base - 2) * Math.min(1, v / top);
-      for (let i = 0; i < span; i++) {
-        const m = m0 + i, x = i * bw; if (m < 0 || m >= N) continue;
-        const on = m === S.sel; g2.fillStyle = on ? ink : acc;
-        g2.globalAlpha = on ? 0.35 : 0.2; g2.fillRect(x + 0.75, y(p90[m] * D.late), bw - 1.5, base - y(p90[m] * D.late));
-        g2.globalAlpha = on ? 1 : 0.85; g2.fillRect(x + 0.75, y(norm(m)), bw - 1.5, base - y(norm(m)));
-      }
-      g2.globalAlpha = 1; g2.strokeStyle = ink; g2.setLineDash([4, 4]); g2.lineWidth = 1.5; g2.beginPath(); g2.moveTo(0, y(S.my)); g2.lineTo(W, y(S.my)); g2.stroke(); g2.setLineDash([]);
-      g2.font = '500 13px Inter, system-ui, sans-serif'; g2.textBaseline = 'alphabetic'; g2.fillStyle = dim;
-      const L = clock(Math.max(0, m0)), Rr = clock(Math.min(N - 1, m0 + span - 1)); g2.textAlign = 'left'; g2.fillText(L, 0, h - 4); g2.textAlign = 'right'; g2.fillText(Rr, W, h - 4);
-      g2.textAlign = 'center'; g2.fillStyle = ink; g2.font = '600 13px Inter, system-ui, sans-serif'; g2.fillText(clock(S.sel), W / 2, h - 4);
-    };
-    const check = () => { const p = rank(D, S.sel, S.my), v = verdict(p); vb.children[0].textContent = v[0]; vb.children[1].textContent = v[1]; strip(); };
-    const setMy = (x, write) => { S.my = H.clamp(x, 0, 999); if (write !== false) inp.value = String(+S.my.toFixed(S.my < 10 ? 1 : 0)); check(); };
-    let slow = 0, sc = null; { let a = 0; for (let i = 0; i < 30; i++) a += med[D.slow.m + i]; slow = a / 30 * D.late; }
-    const now0 = nowMinute();
-    const show = () => {
-      const m = S.sel, x = norm(m), k = x / slow; selU.value = m;
-      put('big', f1(x) + ' pts'); put('asof', 'usual at ' + clock(m));
-      put('usd', '$' + H.int(x * 2)); put('p90', f1(p90[m] * D.late) + ' pts'); put('p90K', '1 in 10 is bigger at ' + clock(m));
-      oneLine(k >= 1.5 ? 'One ' + clock(m) + ' minute usually travels ' + f1(x) + ' points, ' + (k >= 10 ? Math.round(k) : k.toFixed(1)) + 'x the quietest half hour of the day.'
-        : 'This is a quiet minute: ' + f1(x) + ' points is all it usually travels. 9:30 AM does ' + f1(norm(OPEN)) + '.');
-      sTag.el.querySelector('b').textContent = clock(m); sTag.el.querySelector('i').textContent = f1(x) + ' pts'; sTag.w = null;
-      cv.setAttribute('aria-valuetext', clock(m) + ', usually ' + f1(x) + ' points'); cv.setAttribute('aria-valuenow', m);
-      const r = p90[m] * PT + 0.5; hoop.scale.setScalar(r); const f = phi(m + 0.5); hoop.position.set(Math.sin(f) * R, 0, Math.cos(f) * R); hoop.rotation.y = f + Math.PI / 2;
-      sTag.p.copy(at(m, 0, r + 1.5));
-      if (!S.own) setMy(x); else check();
-    };
-    const set = (m, jump) => { m = H.clamp(Math.round(m), 0, N - 1); if (m === S.sel && !jump) return; S.sel = m; if (sc) sc.value(m); show(); ctx.redraw(); };
-    S.set = set;
-    cv.setAttribute('aria-valuemin', 0); cv.setAttribute('aria-valuemax', N - 1);
-    S.sel = now0 == null ? OPEN : now0;
-    let riding = false, rs = 0;
-    sc = ctx.scrub({ label: 'Time of day, New York', n: N, value: S.sel, walk: true, fmt: clock, on: (i) => { if (riding) rs = i; S.sel = i; show(); ctx.redraw(); } });
-    { const b = document.querySelector('.hub-scrub-b'); if (b) b.remove(); }                              // the ride is the play button here
-    { let px0 = 0, s0 = 0, moved = false, id = null;
-      cv.addEventListener('pointerdown', (e) => { id = e.pointerId; px0 = e.clientX; s0 = S.sel; moved = false; try { cv.setPointerCapture(id); } catch (x) { /* */ } stop(); });
-      cv.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = e.clientX - px0; if (Math.abs(d) > 4) moved = true; if (moved) set(s0 - d / (cv.clientWidth / (cv.clientWidth > 520 ? 91 : 61))); });
-      const up = (e) => { if (e.pointerId !== id) return; id = null; if (!moved && e.type === 'pointerup') { const sp = cv.clientWidth > 520 ? 91 : 61, r = cv.getBoundingClientRect(); set(S.sel - (sp >> 1) + Math.floor((e.clientX - r.left) / r.width * sp)); } };
-      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-      cv.addEventListener('keydown', (e) => { const k = { ArrowLeft: -1, ArrowRight: 1, PageDown: -60, PageUp: 60 }[e.key]; if (k) { e.preventDefault(); set(S.sel + k); } }); }
-    const step = (d) => { S.own = true; const x = S.my; setMy(Math.max(1, Math.round(x) + d * (x >= 40 ? 5 : 1))); };
-    document.getElementById('mvDn').addEventListener('click', () => step(-1)); document.getElementById('mvUp').addEventListener('click', () => step(1));
-    inp.addEventListener('focus', () => inp.select());
-    inp.addEventListener('input', () => { const v = parseFloat(inp.value.replace(',', '.')); if (isFinite(v) && v >= 0) { S.own = true; setMy(v, false); } });
-    inp.addEventListener('change', () => { const v = parseFloat(inp.value.replace(',', '.')); if (!isFinite(v)) { S.own = false; setMy(norm(S.sel)); } });
-    new ResizeObserver(strip).observe(cv); new MutationObserver(strip).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
     /* the ride: the camera inside the glass, moving with the cells */
+    let riding = false, rs = 0; S.jump = (i) => { if (riding) rs = i; };
     const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'dh-ride'; rb.textContent = 'Ride the day'; rb.hidden = still() || ctx.still;
     document.querySelector('.hub-sheet').appendChild(rb);
     const stop = () => { if (!riding) return; riding = false; rb.textContent = 'Ride the day'; document.body.classList.remove('is-riding'); };
+    S.stop = stop;
     rb.addEventListener('click', () => { if (riding) { stop(); return; } riding = true; rs = S.sel >= 1300 ? 0 : Math.max(0, S.sel - 6); rb.textContent = 'Stop'; document.body.classList.add('is-riding'); });
     const P = new THREE.Vector3(), A = new THREE.Vector3(), Q0 = new THREE.Quaternion(), P0 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), mtx = new THREE.Matrix4(), sm = { r: 1 };
     const wall = (s) => { let a = 0, n = 0; for (let i = -3; i <= 3; i++) { const j = Math.round(s) + i; if (j >= 0 && j < N) { a += p90[j]; n++; } } return a / n * PT; };
 
-    show();
+    S.redraw = ctx.redraw;
+    S.paint = (m) => {
+      selU.value = m; sTag.el.querySelector('b').textContent = clock(m); sTag.el.querySelector('i').textContent = f1(norm(m)) + ' pts'; sTag.w = null;
+      const r = p90[m] * PT + 0.5, f = phi(m + 0.5); hoop.scale.setScalar(r); hoop.position.set(Math.sin(f) * R, 0, Math.cos(f) * R); hoop.rotation.y = f + Math.PI / 2; sTag.p.copy(at(m, 0, r + 1.5));
+    };
+    S.paint(S.sel);
     const tens = []; for (let m = 5; m < N; m += 10) if (!D.beats.some((b) => Math.abs(b.m - m) < 6)) tens.push({ m });       // a tap anywhere on the artery finds a minute
     let nt = 0;
     const B = {
       scene, camera: cam, target: new THREE.Vector3(0, 0, 0), tags,
       picks: () => [...D.beats, ...tens].map((b) => ({ p: at(b.m, 0, med[b.m] * PT), title: clock(b.m), kick: b.x ? 'A minute that beats' : 'Usual minute', color: '#FF6B84', m: b.m,
         rows: [['Usual size', f1(norm(b.m)) + ' points'], ['1 in 10 passes', f1(p90[b.m] * D.late) + ' points'], b.x ? ['Next to its neighbors', b.x.toFixed(1) + 'x'] : ['One micro', '2 dollars a point']], note: b.x && b.x90 > b.x * 1.3 ? 'Quiet on most days, violent on its big days: on those it runs ' + b.x90.toFixed(1) + 'x the minutes around it.' : '' })),
-      onPick(it) { if (it) set(it.m); },
+      onPick(it) { if (it) S.set(it.m); },
       update(t, dt) {
         time.value = t;
         if (t - nt > 5 || !nt) { nt = t || 0.01; const n = nowMinute(); bead.visible = n != null; if (n != null) bead.position.copy(at(n, 13)); }
-        if (riding) { rs += dt * (3 + med[H.clamp(Math.round(rs), 0, N - 1)] * 0.12) * 1.8; if (rs >= N - 12) { rs = N - 12; stop(); } const m = Math.round(rs); if (m !== S.sel) { S.sel = m; sc.value(m); show(); } }
+        if (riding) { rs += dt * (3 + med[H.clamp(Math.round(rs), 0, N - 1)] * 0.12) * 1.8; if (rs >= N - 12) { rs = N - 12; stop(); } const m = Math.round(rs); if (m !== S.sel) S.slide(m); }
         const to = riding ? 1 : 0; ride.value += (to - ride.value) * Math.min(1, dt * 2.6); if (Math.abs(to - ride.value) < 0.002) ride.value = to;
         const k = ride.value; core.visible = k < 0.98; glass.material.depthWrite = k > 0.9; hoop.visible = k < 0.4; for (const l of yl) l.mesh.visible = k < 0.6; dial.mesh.visible = day.mesh.visible = k < 0.6;
         for (const g of tags) g.hide = k > 0.3;
