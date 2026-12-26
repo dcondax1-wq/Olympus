@@ -1,5 +1,5 @@
 """s-lit addendum A (post hoc).   python -X utf8 research/wave26/s-lit/followup.py -> followup.json"""
-import json, os, sys
+import csv, json, os, sys
 from multiprocessing import Pool
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -55,7 +55,7 @@ def main():
             g[f"skips {round(100*a)}% of losers, {round(100*b)}% of winners"] = round(hit / 20, 1)
     out["A3_pass_pct"] = g
     r = np.array([t[4] for t in L]); i = sp != "REF"; sd = float(r[i].std()); out["A4"] = {"sd_R_2026": round(sd, 2), "mean_R_2026": round(float(r[i].mean()), 2), "trades_needed": {f"+{x}R": int(np.ceil((2.487 * sd / x) ** 2)) for x in (.2, .3, .5)}}
-    took = {"2026-10-27", "2026-10-28", "2026-11-16", "2026-12-03", "2026-12-15"}; fr = [t for t in L if S.span(t[0]) == "FRESH"]
+    took = {r["day"] for r in csv.DictReader(open("research/discretion/d-review/trades_labeled.csv", encoding="utf-8")) if r["bot"] == "LIT" and r["src"] != "backtest"}; fr = [t for t in L if S.span(t[0]) == "FRESH"]
     out["A5"] = {"replay_trades": len(fr), "bot_or_paper_took": sum(t[0] in took for t in fr), "not_taken_R": round(sum(t[4] for t in fr if t[0] not in took), 1), "taken_R": round(sum(t[4] for t in fr if t[0] in took), 1)}
     json.dump(out, open(os.path.join(HERE, "followup.json"), "w"), indent=1, default=lambda x: x.item()); return out
 

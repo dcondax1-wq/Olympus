@@ -79,3 +79,8 @@ LIT's settings were chosen on 2026, so a p-value on 2026 flatters it. 450 random
 minutes, wait, breakeven, bank, minimum target, stop cap, Monday rule, 15-minute cut), all scored with the same costs. Reported: share that make money in H1 / H2 / FRESH / REF,
 the middle setting's $/month and mean R, where live ranks, rank correlation of mean R from H1 to H2 and to FRESH, and what the best tenth on H1 did afterwards against the rest.
 Descriptive: no setting from here is a candidate, whatever it made.
+
+## Addendum D (written before running): attack on my own tuning claim
+Addendum C picked by dollars; rank correlation in R was 0.40, so the claim could depend on the yardstick or on the poor values in the grid. Two repeats, same report:
+D1 the same 450 settings, best tenth picked by Jan-Jun mean R. D2 a NEAR family: 300 settings (seed 30) that differ from live in 1 to 3 of the 12 settings only.
+If picking on Jan-Jun makes money in Jul-Oct in D1 or D2, the report's claim is softened accordingly.

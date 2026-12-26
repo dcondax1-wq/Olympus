@@ -1,0 +1,76 @@
+{
+ "lane": "s-lit",
+ "done": false,
+ "summary": "No simple condition saves LIT (0 of 37), and its good 2026 looks mostly like tuning: plan on about $0 a month from it, not the $2,600 to $5,200 the backtest shows.",
+ "items": [
+  {
+   "t": "37 conditions known before the trade were tested (market, session, stop size, day type, direction): none keeps 80% of LIT's profit and drops the bad weeks. Half size instead of skipping: also none.",
+   "k": "result",
+   "p": "research/wave26/s-lit/REPORT.md"
+  },
+  {
+   "t": "Jul-Oct was not an independent check: of 450 random versions of LIT the middle one lost $424 a month there, while live made $2,622 and beat all of them. The best versions picked on Jan-Jun alone then lost $149 a month.",
+   "k": "found",
+   "p": "research/wave26/s-lit/tuning.json"
+  },
+  {
+   "t": "On the same 5-minute bars LIT does not reliably beat random entries in any year from 2021 to 2026. The 2026 profit comes from the 1-minute entry, which can only be tested on 2026 here.",
+   "k": "result",
+   "p": "research/wave26/s-lit/placebo.json"
+  },
+  {
+   "t": "On 1-minute bars LIT beat random entries in Jan-Jun and Jul-Oct (+0.77R and +0.73R a trade against about 0), the periods it was tuned on. Since Oct 17 it is worse than random (-0.59R, only 15 trades).",
+   "k": "result",
+   "p": "research/wave26/s-lit/placebo.json"
+  },
+  {
+   "t": "8 trades made 80% of LIT's profit from Jan to Oct 16 (120 trades). Any filter that misses two of them fails.",
+   "k": "found",
+   "p": "research/wave26/s-lit/REPORT.md"
+  },
+  {
+   "t": "Closest rule: skip when last week was wide against the month. It keeps 93% and 99%, but cuts Jul-Oct's bad weeks by only 17%, and after 37 tries a result like that is 3 in 4 by luck.",
+   "k": "result",
+   "p": "research/wave26/s-lit/followup.json"
+  },
+  {
+   "t": "The best hours (02:00-05:00, $30,103 of $41,379) and the best stops (under 25 points, $19,262) both lost money in 2021-25.",
+   "k": "found",
+   "p": "research/wave26/s-lit/REPORT.md"
+  },
+  {
+   "t": "The bot is not the reason LIT lost: 132 of 134 backtest trades came out identical in separate code, and 6 of 7 LIT fills since Oct 17 match the replay with the same exit.",
+   "k": "test",
+   "p": "research/wave26/s-lit/rebuild.py"
+  },
+  {
+   "t": "The Dec 22 losses counted as LIT in two earlier reviews were ATLAS trades. Corrected in s-litfresh.",
+   "k": "fix",
+   "p": "research/foundry/s-litfresh/RESULTS.md"
+  },
+  {
+   "t": "Fills 2 minutes late and 2 ticks worse on each side still leave LIT's 2026 backtest positive (+$28,499 and +$5,239), so slippage does not explain the losses.",
+   "k": "test",
+   "p": "research/wave26/s-lit/rebuild.json"
+  },
+  {
+   "t": "The 50K eval passes on 91% of start days in Jan-Jun, but on 24% in 2021-25, with 65% failed (base size, not the live eval size).",
+   "k": "result",
+   "p": "research/wave26/s-lit/results.json"
+  },
+  {
+   "t": "Proving a real +0.3R edge needs about 390 LIT trades, so one good month is not a reason to bring it back.",
+   "k": "found",
+   "p": "research/wave26/s-lit/followup.json"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md (one new line): - 2026-12-26 WAVE 12-26 s-lit, ONE pre-known condition for LIT that keeps 80% of the profit and drops the bad weeks (`research/wave26/s-lit/`, PREREG ed6a75c8, 37 conditions: VXN, range growth, 20-day range, prior day type, overnight range, weekday, session, stop size, target distance, first setup, level type, side, yesterday / 20-day direction, two follow-through meters; live replay, costs in, Jan-Jun / Jul-Oct 16 / Oct 17-Dec 23 / 2021-25, live +$31,640 / +$9,739 / -$1,910 / -$3,802): 0 of 37 pass, also 0 at half size. Closest: skip when the 5-day range is in the top third against the 20-day (+$29,407 / +$9,675 / -$1,658 / -$130; bad weeks cut 34% / 17%; p 0.02 alone, 0.74 after 37 looks). 8 trades = 80% of the net to Oct 16. 450 random settings of the same idea: the middle one LOSES $424 a month in Jul-Oct, live beats all of them there, the best tenth picked on Jan-Jun made -$149: the Jul-Oct check was used for choosing. Do not re-test LIT filters on 2026; only 1m bars for 2021-25 or new trades can move this.",
+  "research/discretion/d-review/trades_labeled.csv + REVIEW.md: the two 12-22 04:10 rows say bot LIT, they are ATLAS (STATE.md 12-22 / 12-25). Also: that file holds the PC's real fills with $ in a public repo, which wave rule 3 forbids; the lead decides whether to remove it."
+ ],
+ "left": [
+  "2021-25 has no 1-minute bars here, so the 1-minute entry is unproven outside 2026. Once the PC's 1-minute history is reachable: rerun rebuild.py, placebo.py and tuning.py on it.",
+  "No period was fully untouched: earlier lanes already knew the totals for Oct 17 on and for 2021-25.",
+  "LIT on ES was not re-run: it already lost on 12-20 and 12-21."
+ ]
+}

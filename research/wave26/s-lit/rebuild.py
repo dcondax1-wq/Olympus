@@ -108,7 +108,10 @@ def main():
             t = c[0]; off = float(r["stop"]) - t["stop_px"]; off = round(off * 4) / 4        # roll offset sits in both prices: compare the stop distance
             x.update(replay_exit=t["exit"], replay_R=round(float(t["r"]), 2), entry_worse_ticks=round(((float(r["entry"]) - float(r["stop"])) - (t["entry_px"] - t["stop_px"])) * d / TK, 1), level_offset=off)
         lv.append(x)
-    out["live_vs_replay"] = lv
+    # Dec 22 04:10 is an ATLAS signal that the review file labels LIT (STATE.md, 12-22 and 12-25 notes): counted apart. Counts only, no single fills.
+    real = [x for x in lv if x["day"] != "2026-12-22"]; m = [x for x in real if x["matched"]]
+    out["live_vs_replay"] = {"lit_fills": len(real), "in_replay": len(m), "same_exit": sum(x["exit"] == x["replay_exit"] for x in m), "worst_entry_ticks": max(x["entry_worse_ticks"] for x in m),
+                             "biggest_R_gap": round(max(abs(x["R"] - x["replay_R"]) for x in m), 2), "mislabelled_atlas_fills": len(lv) - len(real)}
     json.dump(out, open(os.path.join(HERE, "rebuild.json"), "w"), indent=1, default=lambda x: x.item() if hasattr(x, "item") else str(x)); return out
 
 
