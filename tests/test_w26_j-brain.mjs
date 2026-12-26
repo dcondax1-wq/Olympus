@@ -47,6 +47,14 @@ r = await talk('when can i withdraw money from atlas', { over: { 'board/board.js
   ok(!src.includes('(?<!') && !src.includes('(?<='), 'no lookbehind (Safari 16)');
 }
 
+/* 5c. plain talk that used to end in "not in your files": each one lands on its own answer */
+{
+  const { matchTalk } = await import('../tools/web_public/jarvis/talk.js');
+  const T = { extreme: 'biggest win', sizing: 'how much does atlas risk per trade', winrate: 'what is my win rate', backdays: 'how many days until trading is back', firstrule: 'should i wait for the max payout', firstuse: 'what do i do with the first payout', save: 'how much should i save', pep: 'im scared to call', nobuy: 'nobody is buying', thinkit: 'they want to think about it', refund: 'a client wants a refund', ads: 'should i run ads', need: 'what do i need from the client', builds: 'do i need to code', callday: 'is monday a good day to call', sessions: 'what time is london open', noprice: 'is oil up', openday: 'can i trade on christmas', trust: 'can i trust you', costs: 'does this cost money', safe: 'is my data safe', riskme: 'could i lose my savings', crash: 'is nq going to crash', edge: 'is the edge real', badnews: 'whats my biggest problem', track: 'be honest with me', price: 'how much is a 25k eval', whyvix: 'why is the vix high' };
+  for (const [id, q] of Object.entries(T)) { const m = matchTalk(q); ok(m && m.id === id, `"${q}" is ${id} (${JSON.stringify(m)})`); }
+  for (const [q, to] of [['call the first lead', 'who should i call today'], ['what is the best way to use the next hour', 'what do i do now'], ['are we losing money', 'net so far real money']]) ok(matchTalk(q).to === to, `"${q}" goes to "${to}"`);
+}
+
 /* 6. the words: every entry short, plain, with one meaning */
 ok(new Set(SIMPLE.map((x) => x[0])).size === SIMPLE.length, 'no word twice'); for (const [id, , say] of SIMPLE) { const t = typeof say === 'function' ? say(['', '2']) : say; ok(t.length < 330 && !HID.test(t) && !/[—]/.test(t), `the word ${id} is short`); }
 ok(simpleFor('what is the vix') === null, 'the vix keeps its number'); ok(simpleFor('why does cpi move nasdaq').id === 'cpimove', 'why cpi moves nq');
