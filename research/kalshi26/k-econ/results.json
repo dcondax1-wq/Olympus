@@ -1,0 +1,2371 @@
+{
+ "made": "2026-12-26T22:45Z",
+ "markets": 3735,
+ "releases": 461,
+ "first": "2021-07-12",
+ "last": "2026-12-23",
+ "value_and_result_disagree": [],
+ "variants": 40,
+ "luck_bar_t": 3.06,
+ "passed": [],
+ "pooled": {
+  "nowcast 12h raw": {
+   "all": {
+    "n": 367,
+    "days": 74,
+    "won": 0.392,
+    "price": 0.39,
+    "cents": -0.83,
+    "per$": -0.0207,
+    "lo": -0.161,
+    "hi": 0.1222,
+    "t": -0.28,
+    "worst_run": 10
+   },
+   "from_2026": {
+    "n": 109,
+    "days": 21,
+    "won": 0.321,
+    "price": 0.331,
+    "cents": -1.95,
+    "per$": -0.0572,
+    "lo": -0.3178,
+    "hi": 0.2018,
+    "t": -0.44,
+    "worst_run": 10
+   }
+  },
+  "nowcast 12h blend": {
+   "all": {
+    "n": 37,
+    "days": 24,
+    "won": 0.405,
+    "price": 0.322,
+    "cents": 7.28,
+    "per$": 0.2188,
+    "lo": -0.1475,
+    "hi": 0.6464,
+    "t": 1.13,
+    "worst_run": 7
+   },
+   "from_2026": {
+    "n": 11,
+    "days": 8,
+    "won": 0.273,
+    "price": 0.266,
+    "cents": -0.54,
+    "per$": -0.0193,
+    "lo": -1.0,
+    "hi": 0.7197,
+    "t": -0.04,
+    "worst_run": 7
+   }
+  },
+  "nowcast 72h raw": {
+   "all": {
+    "n": 140,
+    "days": 36,
+    "won": 0.35,
+    "price": 0.357,
+    "cents": -1.74,
+    "per$": -0.0475,
+    "lo": -0.2392,
+    "hi": 0.1134,
+    "t": -0.53,
+    "worst_run": 9
+   },
+   "from_2026": {
+    "n": 92,
+    "days": 17,
+    "won": 0.304,
+    "price": 0.326,
+    "cents": -3.12,
+    "per$": -0.0931,
+    "lo": -0.3548,
+    "hi": 0.0968,
+    "t": -0.81,
+    "worst_run": 8
+   }
+  },
+  "nowcast 72h blend": {
+   "all": {
+    "n": 19,
+    "days": 7,
+    "won": 0.421,
+    "price": 0.481,
+    "cents": -7.34,
+    "per$": -0.1485,
+    "lo": -0.7126,
+    "hi": 0.3145,
+    "t": -0.53,
+    "worst_run": 9
+   },
+   "from_2026": {
+    "n": 19,
+    "days": 7,
+    "won": 0.421,
+    "price": 0.481,
+    "cents": -7.34,
+    "per$": -0.1485,
+    "lo": -0.7126,
+    "hi": 0.3145,
+    "t": -0.53,
+    "worst_run": 9
+   }
+  },
+  "placebo: other side, 12h raw": {
+   "all": {
+    "n": 367,
+    "days": 74,
+    "won": 0.608,
+    "price": 0.637,
+    "cents": -3.92,
+    "per$": -0.0605,
+    "lo": -0.1509,
+    "hi": 0.0256,
+    "t": -1.31,
+    "worst_run": 12
+   }
+  },
+  "placebo: nowcast of the release before, 12h raw": {
+   "all": {
+    "n": 434,
+    "days": 61,
+    "won": 0.343,
+    "price": 0.374,
+    "cents": -4.01,
+    "per$": -0.1046,
+    "lo": -0.2227,
+    "hi": 0.0223,
+    "t": -1.7,
+    "worst_run": 19
+   }
+  }
+ },
+ "nowcast_miss": {
+  "cpi_mm": {
+   "12": [
+    0.0027,
+    0.0944,
+    89
+   ],
+   "72": [
+    0.0038,
+    0.098,
+    89
+   ]
+  },
+  "core_mm": {
+   "12": [
+    -0.0001,
+    0.1245,
+    89
+   ],
+   "72": [
+    -0.0001,
+    0.1245,
+    89
+   ]
+  },
+  "cpi_yy": {
+   "12": [
+    0.0039,
+    0.1051,
+    89
+   ],
+   "72": [
+    0.0045,
+    0.1052,
+    89
+   ]
+  },
+  "core_yy": {
+   "12": [
+    0.0,
+    0.1308,
+    89
+   ],
+   "72": [
+    0.0012,
+    0.1317,
+    89
+   ]
+  },
+  "corepce_mm": {
+   "12": [
+    -0.0061,
+    0.0637,
+    90
+   ],
+   "72": [
+    -0.0058,
+    0.0633,
+    90
+   ]
+  },
+  "gdp": {
+   "12": [
+    0.0202,
+    0.7406,
+    34
+   ],
+   "72": [
+    0.0114,
+    0.746,
+    34
+   ]
+  }
+ },
+ "accuracy": {
+  "cpi_mm 12h": {
+   "strikes": 260,
+   "releases": 58,
+   "last_weight": 0.0,
+   "brier_price": 0.1016,
+   "brier_nowcast": 0.1662,
+   "later_part": {
+    "n": 183,
+    "price": 0.1003,
+    "nowcast": 0.1741,
+    "mix": 0.1003
+   }
+  },
+  "cpi_mm 72h": {
+   "strikes": 90,
+   "releases": 28,
+   "last_weight": 0.05,
+   "brier_price": 0.1039,
+   "brier_nowcast": 0.1498,
+   "later_part": {
+    "n": 68,
+    "price": 0.0741,
+    "nowcast": 0.1242,
+    "mix": 0.0761
+   }
+  },
+  "core_mm 12h": {
+   "strikes": 160,
+   "releases": 50,
+   "last_weight": 0.35,
+   "brier_price": 0.1196,
+   "brier_nowcast": 0.1379,
+   "later_part": {
+    "n": 108,
+    "price": 0.1115,
+    "nowcast": 0.1422,
+    "mix": 0.1134
+   }
+  },
+  "core_mm 72h": {
+   "strikes": 46,
+   "releases": 17,
+   "last_weight": 0.2,
+   "brier_price": 0.0889,
+   "brier_nowcast": 0.1056,
+   "later_part": {
+    "n": 18,
+    "price": 0.1169,
+    "nowcast": 0.13,
+    "mix": 0.1185
+   }
+  },
+  "cpi_yy 12h": {
+   "strikes": 169,
+   "releases": 44,
+   "last_weight": 0.0,
+   "brier_price": 0.0971,
+   "brier_nowcast": 0.1691,
+   "later_part": {
+    "n": 125,
+    "price": 0.0968,
+    "nowcast": 0.1286,
+    "mix": 0.0968
+   }
+  },
+  "cpi_yy 72h": {
+   "strikes": 88,
+   "releases": 20,
+   "last_weight": 0.0,
+   "brier_price": 0.0875,
+   "brier_nowcast": 0.1304,
+   "later_part": {
+    "n": 39,
+    "price": 0.0909,
+    "nowcast": 0.1526,
+    "mix": 0.0976
+   }
+  },
+  "core_yy 12h": {
+   "strikes": 5,
+   "releases": 1,
+   "last_weight": null,
+   "brier_price": 0.0302,
+   "brier_nowcast": 0.0603,
+   "later_part": {
+    "n": 0,
+    "price": null,
+    "nowcast": null,
+    "mix": null
+   }
+  },
+  "core_yy 72h": {
+   "strikes": 4,
+   "releases": 1,
+   "last_weight": null,
+   "brier_price": 0.0397,
+   "brier_nowcast": 0.075,
+   "later_part": {
+    "n": 0,
+    "price": null,
+    "nowcast": null,
+    "mix": null
+   }
+  },
+  "corepce_mm 12h": {
+   "strikes": 18,
+   "releases": 10,
+   "last_weight": null,
+   "brier_price": 0.1366,
+   "brier_nowcast": 0.1727,
+   "later_part": {
+    "n": 0,
+    "price": null,
+    "nowcast": null,
+    "mix": null
+   }
+  },
+  "corepce_mm 72h": {
+   "strikes": 17,
+   "releases": 8,
+   "last_weight": null,
+   "brier_price": 0.118,
+   "brier_nowcast": 0.1553,
+   "later_part": {
+    "n": 0,
+    "price": null,
+    "nowcast": null,
+    "mix": null
+   }
+  },
+  "gdp 12h": {
+   "strikes": 39,
+   "releases": 8,
+   "last_weight": null,
+   "brier_price": 0.14,
+   "brier_nowcast": 0.167,
+   "later_part": {
+    "n": 0,
+    "price": null,
+    "nowcast": null,
+    "mix": null
+   }
+  },
+  "gdp 72h": {
+   "strikes": 9,
+   "releases": 3,
+   "last_weight": null,
+   "brier_price": 0.0614,
+   "brier_nowcast": 0.1315,
+   "later_part": {
+    "n": 0,
+    "price": null,
+    "nowcast": null,
+    "mix": null
+   }
+  }
+ },
+ "table": {
+  "M cpi_mm 12h raw": {
+   "all": {
+    "n": 143,
+    "days": 53,
+    "won": 0.427,
+    "price": 0.447,
+    "cents": -3.06,
+    "per$": -0.0668,
+    "lo": -0.2199,
+    "hi": 0.0938,
+    "t": -0.82,
+    "worst_run": 7
+   },
+   "pick": {
+    "n": 117,
+    "days": 43,
+    "won": 0.444,
+    "price": 0.468,
+    "cents": -3.46,
+    "per$": -0.0722,
+    "lo": -0.251,
+    "hi": 0.1097,
+    "t": -0.78,
+    "worst_run": 7
+   },
+   "check": {
+    "n": 23,
+    "days": 9,
+    "won": 0.348,
+    "price": 0.351,
+    "cents": -1.33,
+    "per$": -0.0369,
+    "lo": -0.3024,
+    "hi": 0.2108,
+    "t": -0.31,
+    "worst_run": 6
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.333,
+    "price": 0.33,
+    "cents": -0.64,
+    "per$": -0.0187,
+    "lo": -0.0187,
+    "hi": -0.0187,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check_new": {
+    "n": 26,
+    "days": 10,
+    "won": 0.346,
+    "price": 0.348,
+    "cents": -1.25,
+    "per$": -0.0349,
+    "lo": -0.2747,
+    "hi": 0.1743,
+    "t": -0.33,
+    "worst_run": 7
+   },
+   "pass": false
+  },
+  "M cpi_mm 12h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M cpi_mm 72h raw": {
+   "all": {
+    "n": 52,
+    "days": 24,
+    "won": 0.346,
+    "price": 0.389,
+    "cents": -5.37,
+    "per$": -0.1344,
+    "lo": -0.4417,
+    "hi": 0.1278,
+    "t": -0.91,
+    "worst_run": 11
+   },
+   "pick": {
+    "n": 21,
+    "days": 13,
+    "won": 0.429,
+    "price": 0.43,
+    "cents": -1.42,
+    "per$": -0.0321,
+    "lo": -0.5903,
+    "hi": 0.3678,
+    "t": -0.12,
+    "worst_run": 6
+   },
+   "check": {
+    "n": 28,
+    "days": 10,
+    "won": 0.286,
+    "price": 0.361,
+    "cents": -8.59,
+    "per$": -0.2311,
+    "lo": -0.6348,
+    "hi": 0.0272,
+    "t": -1.32,
+    "worst_run": 10
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.333,
+    "price": 0.353,
+    "cents": -3.03,
+    "per$": -0.0834,
+    "lo": -0.0834,
+    "hi": -0.0834,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check_new": {
+    "n": 31,
+    "days": 11,
+    "won": 0.29,
+    "price": 0.361,
+    "cents": -8.05,
+    "per$": -0.2171,
+    "lo": -0.5669,
+    "hi": 0.0205,
+    "t": -1.38,
+    "worst_run": 11
+   },
+   "pass": false
+  },
+  "M cpi_mm 72h blend": {
+   "all": {
+    "n": 9,
+    "days": 5,
+    "won": 0.667,
+    "price": 0.578,
+    "cents": 7.46,
+    "per$": 0.126,
+    "lo": -0.289,
+    "hi": 0.3901,
+    "t": 0.75,
+    "worst_run": 2
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 9,
+    "days": 5,
+    "won": 0.667,
+    "price": 0.578,
+    "cents": 7.46,
+    "per$": 0.126,
+    "lo": -0.289,
+    "hi": 0.3901,
+    "t": 0.75,
+    "worst_run": 2
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 9,
+    "days": 5,
+    "won": 0.667,
+    "price": 0.578,
+    "cents": 7.46,
+    "per$": 0.126,
+    "lo": -0.289,
+    "hi": 0.3901,
+    "t": 0.75,
+    "worst_run": 2
+   },
+   "pass": false
+  },
+  "M core_mm 12h raw": {
+   "all": {
+    "n": 98,
+    "days": 44,
+    "won": 0.408,
+    "price": 0.329,
+    "cents": 6.93,
+    "per$": 0.2044,
+    "lo": -0.0729,
+    "hi": 0.4595,
+    "t": 1.51,
+    "worst_run": 10
+   },
+   "pick": {
+    "n": 76,
+    "days": 34,
+    "won": 0.474,
+    "price": 0.37,
+    "cents": 9.32,
+    "per$": 0.2449,
+    "lo": -0.0475,
+    "hi": 0.5227,
+    "t": 1.7,
+    "worst_run": 6
+   },
+   "check": {
+    "n": 19,
+    "days": 9,
+    "won": 0.211,
+    "price": 0.201,
+    "cents": 0.07,
+    "per$": 0.0032,
+    "lo": -0.756,
+    "hi": 0.6485,
+    "t": 0.01,
+    "worst_run": 10
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.097,
+    "cents": -10.24,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 22,
+    "days": 10,
+    "won": 0.182,
+    "price": 0.186,
+    "cents": -1.34,
+    "per$": -0.0686,
+    "lo": -1.0,
+    "hi": 0.5769,
+    "t": -0.18,
+    "worst_run": 10
+   },
+   "pass": false
+  },
+  "M core_mm 12h blend": {
+   "all": {
+    "n": 37,
+    "days": 24,
+    "won": 0.405,
+    "price": 0.322,
+    "cents": 7.28,
+    "per$": 0.2188,
+    "lo": -0.1475,
+    "hi": 0.6464,
+    "t": 1.13,
+    "worst_run": 7
+   },
+   "pick": {
+    "n": 26,
+    "days": 16,
+    "won": 0.462,
+    "price": 0.345,
+    "cents": 10.59,
+    "per$": 0.2976,
+    "lo": -0.074,
+    "hi": 0.8882,
+    "t": 1.34,
+    "worst_run": 3
+   },
+   "check": {
+    "n": 10,
+    "days": 7,
+    "won": 0.3,
+    "price": 0.273,
+    "cents": 1.52,
+    "per$": 0.0534,
+    "lo": -1.0,
+    "hi": 0.8077,
+    "t": 0.1,
+    "worst_run": 6
+   },
+   "new": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.2,
+    "cents": -21.12,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check_new": {
+    "n": 11,
+    "days": 8,
+    "won": 0.273,
+    "price": 0.266,
+    "cents": -0.54,
+    "per$": -0.0193,
+    "lo": -1.0,
+    "hi": 0.7197,
+    "t": -0.04,
+    "worst_run": 7
+   },
+   "pass": false
+  },
+  "M core_mm 72h raw": {
+   "all": {
+    "n": 25,
+    "days": 15,
+    "won": 0.32,
+    "price": 0.247,
+    "cents": 6.31,
+    "per$": 0.2458,
+    "lo": -0.0931,
+    "hi": 0.486,
+    "t": 1.7,
+    "worst_run": 6
+   },
+   "pick": {
+    "n": 5,
+    "days": 4,
+    "won": 0.4,
+    "price": 0.378,
+    "cents": 1.05,
+    "per$": 0.0269,
+    "lo": -1.0,
+    "hi": 0.2876,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check": {
+    "n": 17,
+    "days": 10,
+    "won": 0.294,
+    "price": 0.209,
+    "cents": 7.62,
+    "per$": 0.3499,
+    "lo": -0.2048,
+    "hi": 0.671,
+    "t": 1.64,
+    "worst_run": 6
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.333,
+    "price": 0.247,
+    "cents": 7.66,
+    "per$": 0.2985,
+    "lo": 0.2985,
+    "hi": 0.2985,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 20,
+    "days": 11,
+    "won": 0.3,
+    "price": 0.214,
+    "cents": 7.63,
+    "per$": 0.3411,
+    "lo": -0.1017,
+    "hi": 0.6247,
+    "t": 1.92,
+    "worst_run": 6
+   },
+   "pass": false
+  },
+  "M core_mm 72h blend": {
+   "all": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "price": 0.19,
+    "cents": -20.05,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "price": 0.19,
+    "cents": -20.05,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "price": 0.19,
+    "cents": -20.05,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "pass": false
+  },
+  "M cpi_yy 12h raw": {
+   "all": {
+    "n": 93,
+    "days": 34,
+    "won": 0.366,
+    "price": 0.405,
+    "cents": -4.97,
+    "per$": -0.1197,
+    "lo": -0.3096,
+    "hi": 0.0745,
+    "t": -1.22,
+    "worst_run": 7
+   },
+   "pick": {
+    "n": 59,
+    "days": 24,
+    "won": 0.322,
+    "price": 0.38,
+    "cents": -6.87,
+    "per$": -0.1758,
+    "lo": -0.42,
+    "hi": 0.1219,
+    "t": -1.3,
+    "worst_run": 7
+   },
+   "check": {
+    "n": 31,
+    "days": 9,
+    "won": 0.452,
+    "price": 0.458,
+    "cents": -1.61,
+    "per$": -0.0344,
+    "lo": -0.3463,
+    "hi": 0.1949,
+    "t": -0.24,
+    "worst_run": 5
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.333,
+    "price": 0.347,
+    "cents": -2.43,
+    "per$": -0.0679,
+    "lo": -0.0679,
+    "hi": -0.0679,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 34,
+    "days": 10,
+    "won": 0.441,
+    "price": 0.448,
+    "cents": -1.68,
+    "per$": -0.0367,
+    "lo": -0.3281,
+    "hi": 0.1754,
+    "t": -0.28,
+    "worst_run": 5
+   },
+   "pass": false
+  },
+  "M cpi_yy 12h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M cpi_yy 72h raw": {
+   "all": {
+    "n": 48,
+    "days": 19,
+    "won": 0.375,
+    "price": 0.39,
+    "cents": -2.51,
+    "per$": -0.0628,
+    "lo": -0.3383,
+    "hi": 0.2009,
+    "t": -0.46,
+    "worst_run": 6
+   },
+   "pick": {
+    "n": 17,
+    "days": 9,
+    "won": 0.412,
+    "price": 0.395,
+    "cents": 0.59,
+    "per$": 0.0145,
+    "lo": -0.5024,
+    "hi": 0.5797,
+    "t": 0.05,
+    "worst_run": 5
+   },
+   "check": {
+    "n": 28,
+    "days": 9,
+    "won": 0.357,
+    "price": 0.396,
+    "cents": -4.92,
+    "per$": -0.1212,
+    "lo": -0.4988,
+    "hi": 0.1688,
+    "t": -0.73,
+    "worst_run": 6
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.333,
+    "price": 0.3,
+    "cents": 2.4,
+    "per$": 0.0777,
+    "lo": 0.0777,
+    "hi": 0.0777,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 31,
+    "days": 10,
+    "won": 0.355,
+    "price": 0.387,
+    "cents": -4.21,
+    "per$": -0.1062,
+    "lo": -0.4546,
+    "hi": 0.1535,
+    "t": -0.69,
+    "worst_run": 6
+   },
+   "pass": false
+  },
+  "M cpi_yy 72h blend": {
+   "all": {
+    "n": 7,
+    "days": 3,
+    "won": 0.286,
+    "price": 0.481,
+    "cents": -20.92,
+    "per$": -0.4227,
+    "lo": -1.0,
+    "hi": 0.3645,
+    "t": 0.0,
+    "worst_run": 5
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 7,
+    "days": 3,
+    "won": 0.286,
+    "price": 0.481,
+    "cents": -20.92,
+    "per$": -0.4227,
+    "lo": -1.0,
+    "hi": 0.3645,
+    "t": 0.0,
+    "worst_run": 5
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 7,
+    "days": 3,
+    "won": 0.286,
+    "price": 0.481,
+    "cents": -20.92,
+    "per$": -0.4227,
+    "lo": -1.0,
+    "hi": 0.3645,
+    "t": 0.0,
+    "worst_run": 5
+   },
+   "pass": false
+  },
+  "M core_yy 12h raw": {
+   "all": {
+    "n": 4,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.155,
+    "cents": -16.31,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 4,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.155,
+    "cents": -16.31,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "check_new": {
+    "n": 4,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.155,
+    "cents": -16.31,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "pass": false
+  },
+  "M core_yy 12h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M core_yy 72h raw": {
+   "all": {
+    "n": 3,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.133,
+    "cents": -14.06,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.133,
+    "cents": -14.06,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 3,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.133,
+    "cents": -14.06,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "pass": false
+  },
+  "M core_yy 72h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M corepce_mm 12h raw": {
+   "all": {
+    "n": 10,
+    "days": 8,
+    "won": 0.4,
+    "price": 0.255,
+    "cents": 13.55,
+    "per$": 0.5121,
+    "lo": -0.3397,
+    "hi": 1.4933,
+    "t": 1.19,
+    "worst_run": 2
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 9,
+    "days": 7,
+    "won": 0.444,
+    "price": 0.259,
+    "cents": 17.63,
+    "per$": 0.6575,
+    "lo": -0.1766,
+    "hi": 1.775,
+    "t": 1.44,
+    "worst_run": 2
+   },
+   "new": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "price": 0.22,
+    "cents": -23.21,
+    "per$": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check_new": {
+    "n": 10,
+    "days": 8,
+    "won": 0.4,
+    "price": 0.255,
+    "cents": 13.55,
+    "per$": 0.5121,
+    "lo": -0.3397,
+    "hi": 1.4933,
+    "t": 1.19,
+    "worst_run": 2
+   },
+   "pass": false
+  },
+  "M corepce_mm 12h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M corepce_mm 72h raw": {
+   "all": {
+    "n": 7,
+    "days": 5,
+    "won": 0.286,
+    "price": 0.301,
+    "cents": -2.51,
+    "per$": -0.0808,
+    "lo": -1.0,
+    "hi": 0.2813,
+    "t": -0.3,
+    "worst_run": 3
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 7,
+    "days": 5,
+    "won": 0.286,
+    "price": 0.301,
+    "cents": -2.51,
+    "per$": -0.0808,
+    "lo": -1.0,
+    "hi": 0.2813,
+    "t": -0.3,
+    "worst_run": 3
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 7,
+    "days": 5,
+    "won": 0.286,
+    "price": 0.301,
+    "cents": -2.51,
+    "per$": -0.0808,
+    "lo": -1.0,
+    "hi": 0.2813,
+    "t": -0.3,
+    "worst_run": 3
+   },
+   "pass": false
+  },
+  "M corepce_mm 72h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M gdp 12h raw": {
+   "all": {
+    "n": 19,
+    "days": 8,
+    "won": 0.263,
+    "price": 0.334,
+    "cents": -8.12,
+    "per$": -0.2358,
+    "lo": -0.8066,
+    "hi": 0.7393,
+    "t": -0.55,
+    "worst_run": 5
+   },
+   "pick": {
+    "n": 6,
+    "days": 4,
+    "won": 0.333,
+    "price": 0.305,
+    "cents": 1.5,
+    "per$": 0.0472,
+    "lo": -1.0,
+    "hi": 0.8921,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check": {
+    "n": 13,
+    "days": 4,
+    "won": 0.231,
+    "price": 0.348,
+    "cents": -12.56,
+    "per$": -0.3525,
+    "lo": -1.0,
+    "hi": 1.419,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 13,
+    "days": 4,
+    "won": 0.231,
+    "price": 0.348,
+    "cents": -12.56,
+    "per$": -0.3525,
+    "lo": -1.0,
+    "hi": 1.419,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "pass": false
+  },
+  "M gdp 12h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M gdp 72h raw": {
+   "all": {
+    "n": 5,
+    "days": 2,
+    "won": 0.6,
+    "price": 0.474,
+    "cents": 11.56,
+    "per$": 0.2385,
+    "lo": -1.0,
+    "hi": 0.3073,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "pick": {
+    "n": 5,
+    "days": 2,
+    "won": 0.6,
+    "price": 0.474,
+    "cents": 11.56,
+    "per$": 0.2385,
+    "lo": -1.0,
+    "hi": 0.3073,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "M gdp 72h blend": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "D follow 168-72h": {
+   "all": {
+    "n": 118,
+    "days": 48,
+    "won": 0.712,
+    "price": 0.599,
+    "cents": 10.09,
+    "per$": 0.1651,
+    "lo": -0.0206,
+    "hi": 0.3486,
+    "t": 1.72,
+    "worst_run": 5
+   },
+   "pick": {
+    "n": 35,
+    "days": 20,
+    "won": 0.714,
+    "price": 0.655,
+    "cents": 4.8,
+    "per$": 0.072,
+    "lo": -0.1365,
+    "hi": 0.316,
+    "t": 0.62,
+    "worst_run": 3
+   },
+   "check": {
+    "n": 76,
+    "days": 25,
+    "won": 0.711,
+    "price": 0.58,
+    "cents": 11.72,
+    "per$": 0.1976,
+    "lo": -0.0691,
+    "hi": 0.4582,
+    "t": 1.44,
+    "worst_run": 5
+   },
+   "new": {
+    "n": 7,
+    "days": 3,
+    "won": 0.714,
+    "price": 0.514,
+    "cents": 18.77,
+    "per$": 0.3564,
+    "lo": -1.0,
+    "hi": 0.668,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check_new": {
+    "n": 83,
+    "days": 28,
+    "won": 0.711,
+    "price": 0.575,
+    "cents": 12.32,
+    "per$": 0.2096,
+    "lo": -0.0418,
+    "hi": 0.452,
+    "t": 1.63,
+    "worst_run": 5
+   },
+   "pass": false
+  },
+  "D fade 168-72h": {
+   "all": {
+    "n": 118,
+    "days": 48,
+    "won": 0.288,
+    "price": 0.422,
+    "cents": -14.59,
+    "per$": -0.3361,
+    "lo": -0.578,
+    "hi": -0.0768,
+    "t": -2.57,
+    "worst_run": 18
+   },
+   "pick": {
+    "n": 35,
+    "days": 20,
+    "won": 0.286,
+    "price": 0.373,
+    "cents": -9.86,
+    "per$": -0.2565,
+    "lo": -0.6925,
+    "hi": 0.0872,
+    "t": -1.25,
+    "worst_run": 14
+   },
+   "check": {
+    "n": 76,
+    "days": 25,
+    "won": 0.289,
+    "price": 0.437,
+    "cents": -16.02,
+    "per$": -0.3563,
+    "lo": -0.6745,
+    "hi": -0.0028,
+    "t": -2.03,
+    "worst_run": 18
+   },
+   "new": {
+    "n": 7,
+    "days": 3,
+    "won": 0.286,
+    "price": 0.5,
+    "cents": -22.66,
+    "per$": -0.4423,
+    "lo": -1.0,
+    "hi": 0.7322,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "check_new": {
+    "n": 83,
+    "days": 28,
+    "won": 0.289,
+    "price": 0.442,
+    "cents": -16.58,
+    "per$": -0.3645,
+    "lo": -0.6529,
+    "hi": -0.0395,
+    "t": -2.27,
+    "worst_run": 18
+   },
+   "pass": false
+  },
+  "D follow 72-12h": {
+   "all": {
+    "n": 226,
+    "days": 85,
+    "won": 0.624,
+    "price": 0.677,
+    "cents": -6.54,
+    "per$": -0.0949,
+    "lo": -0.2617,
+    "hi": 0.0639,
+    "t": -1.14,
+    "worst_run": 9
+   },
+   "pick": {
+    "n": 56,
+    "days": 27,
+    "won": 0.625,
+    "price": 0.659,
+    "cents": -4.69,
+    "per$": -0.0697,
+    "lo": -0.2558,
+    "hi": 0.1465,
+    "t": -0.69,
+    "worst_run": 2
+   },
+   "check": {
+    "n": 163,
+    "days": 55,
+    "won": 0.632,
+    "price": 0.685,
+    "cents": -6.5,
+    "per$": -0.0933,
+    "lo": -0.3104,
+    "hi": 0.0983,
+    "t": -0.86,
+    "worst_run": 9
+   },
+   "new": {
+    "n": 7,
+    "days": 3,
+    "won": 0.429,
+    "price": 0.637,
+    "cents": -22.29,
+    "per$": -0.3421,
+    "lo": -1.0,
+    "hi": 0.5711,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 170,
+    "days": 58,
+    "won": 0.624,
+    "price": 0.683,
+    "cents": -7.15,
+    "per$": -0.1029,
+    "lo": -0.3088,
+    "hi": 0.0922,
+    "t": -0.97,
+    "worst_run": 9
+   },
+   "pass": false
+  },
+  "D fade 72-12h": {
+   "all": {
+    "n": 226,
+    "days": 85,
+    "won": 0.376,
+    "price": 0.349,
+    "cents": 1.43,
+    "per$": 0.0395,
+    "lo": -0.2544,
+    "hi": 0.3687,
+    "t": 0.25,
+    "worst_run": 32
+   },
+   "pick": {
+    "n": 56,
+    "days": 27,
+    "won": 0.375,
+    "price": 0.375,
+    "cents": -1.34,
+    "per$": -0.0345,
+    "lo": -0.393,
+    "hi": 0.3092,
+    "t": -0.19,
+    "worst_run": 8
+   },
+   "check": {
+    "n": 163,
+    "days": 55,
+    "won": 0.368,
+    "price": 0.339,
+    "cents": 1.68,
+    "per$": 0.0477,
+    "lo": -0.3218,
+    "hi": 0.5003,
+    "t": 0.22,
+    "worst_run": 32
+   },
+   "new": {
+    "n": 7,
+    "days": 3,
+    "won": 0.571,
+    "price": 0.379,
+    "cents": 17.83,
+    "per$": 0.4535,
+    "lo": -1.0,
+    "hi": 1.7108,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 170,
+    "days": 58,
+    "won": 0.376,
+    "price": 0.341,
+    "cents": 2.34,
+    "per$": 0.0663,
+    "lo": -0.3043,
+    "hi": 0.5018,
+    "t": 0.32,
+    "worst_run": 32
+   },
+   "pass": false
+  },
+  "N nowcast news 168-72h": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "N nowcast news 72-24h": {
+   "all": {
+    "n": 0
+   },
+   "pick": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "new": {
+    "n": 0
+   },
+   "check_new": {
+    "n": 0
+   },
+   "pass": false
+  },
+  "P same surprise": {
+   "all": {
+    "n": 318,
+    "days": 181,
+    "won": 0.525,
+    "price": 0.517,
+    "cents": -0.76,
+    "per$": -0.0142,
+    "lo": -0.1247,
+    "hi": 0.0956,
+    "t": -0.25,
+    "worst_run": 9
+   },
+   "pick": {
+    "n": 205,
+    "days": 109,
+    "won": 0.522,
+    "price": 0.513,
+    "cents": -0.64,
+    "per$": -0.0121,
+    "lo": -0.1524,
+    "hi": 0.1258,
+    "t": -0.17,
+    "worst_run": 9
+   },
+   "check": {
+    "n": 106,
+    "days": 68,
+    "won": 0.538,
+    "price": 0.524,
+    "cents": -0.24,
+    "per$": -0.0044,
+    "lo": -0.2003,
+    "hi": 0.1872,
+    "t": -0.04,
+    "worst_run": 6
+   },
+   "new": {
+    "n": 7,
+    "days": 4,
+    "won": 0.429,
+    "price": 0.533,
+    "cents": -11.97,
+    "per$": -0.2184,
+    "lo": -1.0,
+    "hi": -0.0017,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 113,
+    "days": 72,
+    "won": 0.531,
+    "price": 0.525,
+    "cents": -0.96,
+    "per$": -0.0178,
+    "lo": -0.2032,
+    "hi": 0.1591,
+    "t": -0.19,
+    "worst_run": 6
+   },
+   "pass": false
+  },
+  "P opposite surprise": {
+   "all": {
+    "n": 318,
+    "days": 181,
+    "won": 0.475,
+    "price": 0.516,
+    "cents": -5.65,
+    "per$": -0.1064,
+    "lo": -0.2172,
+    "hi": 0.0037,
+    "t": -1.88,
+    "worst_run": 10
+   },
+   "pick": {
+    "n": 205,
+    "days": 109,
+    "won": 0.478,
+    "price": 0.524,
+    "cents": -6.1,
+    "per$": -0.1132,
+    "lo": -0.2509,
+    "hi": 0.0243,
+    "t": -1.61,
+    "worst_run": 10
+   },
+   "check": {
+    "n": 106,
+    "days": 68,
+    "won": 0.462,
+    "price": 0.502,
+    "cents": -5.58,
+    "per$": -0.1077,
+    "lo": -0.3083,
+    "hi": 0.0928,
+    "t": -1.05,
+    "worst_run": 7
+   },
+   "new": {
+    "n": 7,
+    "days": 4,
+    "won": 0.571,
+    "price": 0.491,
+    "cents": 6.46,
+    "per$": 0.1275,
+    "lo": -0.1013,
+    "hi": 0.4371,
+    "t": 0.0,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 113,
+    "days": 72,
+    "won": 0.469,
+    "price": 0.502,
+    "cents": -4.84,
+    "per$": -0.0935,
+    "lo": -0.2796,
+    "hi": 0.0973,
+    "t": -0.96,
+    "worst_run": 7
+   },
+   "pass": false
+  },
+  "S 12h sell <=10c": {
+   "all": {
+    "n": 768,
+    "days": 184,
+    "won": 0.952,
+    "price": 0.957,
+    "cents": -0.78,
+    "per$": -0.0081,
+    "lo": -0.0251,
+    "hi": 0.0081,
+    "t": -0.96,
+    "worst_run": 2
+   },
+   "pick": {
+    "n": 437,
+    "days": 111,
+    "won": 0.954,
+    "price": 0.958,
+    "cents": -0.66,
+    "per$": -0.0068,
+    "lo": -0.0272,
+    "hi": 0.012,
+    "t": -0.68,
+    "worst_run": 2
+   },
+   "check": {
+    "n": 303,
+    "days": 68,
+    "won": 0.95,
+    "price": 0.954,
+    "cents": -0.63,
+    "per$": -0.0066,
+    "lo": -0.0384,
+    "hi": 0.02,
+    "t": -0.44,
+    "worst_run": 2
+   },
+   "new": {
+    "n": 28,
+    "days": 5,
+    "won": 0.929,
+    "price": 0.969,
+    "cents": -4.28,
+    "per$": -0.044,
+    "lo": -0.1479,
+    "hi": 0.0281,
+    "t": -0.7,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 331,
+    "days": 73,
+    "won": 0.949,
+    "price": 0.955,
+    "cents": -0.94,
+    "per$": -0.0098,
+    "lo": -0.0397,
+    "hi": 0.0165,
+    "t": -0.67,
+    "worst_run": 2
+   },
+   "pass": false
+  },
+  "S 12h buy 85-97c": {
+   "all": {
+    "n": 660,
+    "days": 180,
+    "won": 0.903,
+    "price": 0.926,
+    "cents": -2.79,
+    "per$": -0.0299,
+    "lo": -0.0584,
+    "hi": -0.0032,
+    "t": -2.13,
+    "worst_run": 3
+   },
+   "pick": {
+    "n": 351,
+    "days": 107,
+    "won": 0.897,
+    "price": 0.925,
+    "cents": -3.28,
+    "per$": -0.0353,
+    "lo": -0.0702,
+    "hi": -0.0028,
+    "t": -2.03,
+    "worst_run": 2
+   },
+   "check": {
+    "n": 296,
+    "days": 70,
+    "won": 0.916,
+    "price": 0.926,
+    "cents": -1.56,
+    "per$": -0.0168,
+    "lo": -0.0623,
+    "hi": 0.024,
+    "t": -0.76,
+    "worst_run": 3
+   },
+   "new": {
+    "n": 13,
+    "days": 3,
+    "won": 0.769,
+    "price": 0.939,
+    "cents": -17.4,
+    "per$": -0.1845,
+    "lo": -0.392,
+    "hi": 0.0572,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 309,
+    "days": 73,
+    "won": 0.909,
+    "price": 0.927,
+    "cents": -2.23,
+    "per$": -0.0239,
+    "lo": -0.0691,
+    "hi": 0.0175,
+    "t": -1.04,
+    "worst_run": 3
+   },
+   "pass": false
+  },
+  "S 12h middle yes": {
+   "all": {
+    "n": 327,
+    "days": 185,
+    "won": 0.465,
+    "price": 0.516,
+    "cents": -6.63,
+    "per$": -0.1249,
+    "lo": -0.238,
+    "hi": -0.0119,
+    "t": -2.2,
+    "worst_run": 12
+   },
+   "pick": {
+    "n": 212,
+    "days": 113,
+    "won": 0.486,
+    "price": 0.518,
+    "cents": -4.73,
+    "per$": -0.0887,
+    "lo": -0.2259,
+    "hi": 0.05,
+    "t": -1.23,
+    "worst_run": 12
+   },
+   "check": {
+    "n": 107,
+    "days": 68,
+    "won": 0.421,
+    "price": 0.506,
+    "cents": -10.12,
+    "per$": -0.194,
+    "lo": -0.3791,
+    "hi": -0.0042,
+    "t": -1.99,
+    "worst_run": 11
+   },
+   "new": {
+    "n": 8,
+    "days": 4,
+    "won": 0.5,
+    "price": 0.589,
+    "cents": -10.41,
+    "per$": -0.1723,
+    "lo": -1.0,
+    "hi": 0.1621,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 115,
+    "days": 72,
+    "won": 0.426,
+    "price": 0.512,
+    "cents": -10.14,
+    "per$": -0.1922,
+    "lo": -0.3695,
+    "hi": -0.0143,
+    "t": -2.09,
+    "worst_run": 11
+   },
+   "pass": false
+  },
+  "S 12h middle no": {
+   "all": {
+    "n": 327,
+    "days": 185,
+    "won": 0.535,
+    "price": 0.518,
+    "cents": 0.22,
+    "per$": 0.0041,
+    "lo": -0.109,
+    "hi": 0.1162,
+    "t": 0.07,
+    "worst_run": 7
+   },
+   "pick": {
+    "n": 212,
+    "days": 113,
+    "won": 0.514,
+    "price": 0.519,
+    "cents": -2.04,
+    "per$": -0.0382,
+    "lo": -0.1773,
+    "hi": 0.0995,
+    "t": -0.53,
+    "worst_run": 6
+   },
+   "check": {
+    "n": 107,
+    "days": 68,
+    "won": 0.579,
+    "price": 0.52,
+    "cents": 4.33,
+    "per$": 0.0809,
+    "lo": -0.1029,
+    "hi": 0.255,
+    "t": 0.87,
+    "worst_run": 7
+   },
+   "new": {
+    "n": 8,
+    "days": 4,
+    "won": 0.5,
+    "price": 0.434,
+    "cents": 5.08,
+    "per$": 0.113,
+    "lo": -0.4396,
+    "hi": 0.6579,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 115,
+    "days": 72,
+    "won": 0.574,
+    "price": 0.514,
+    "cents": 4.39,
+    "per$": 0.0828,
+    "lo": -0.0935,
+    "hi": 0.2513,
+    "t": 0.93,
+    "worst_run": 7
+   },
+   "pass": false
+  },
+  "S 72h sell <=10c": {
+   "all": {
+    "n": 335,
+    "days": 105,
+    "won": 0.952,
+    "price": 0.955,
+    "cents": -0.53,
+    "per$": -0.0055,
+    "lo": -0.0347,
+    "hi": 0.0202,
+    "t": -0.39,
+    "worst_run": 3
+   },
+   "pick": {
+    "n": 121,
+    "days": 42,
+    "won": 0.959,
+    "price": 0.957,
+    "cents": -0.14,
+    "per$": -0.0015,
+    "lo": -0.0381,
+    "hi": 0.0295,
+    "t": -0.09,
+    "worst_run": 1
+   },
+   "check": {
+    "n": 190,
+    "days": 58,
+    "won": 0.953,
+    "price": 0.952,
+    "cents": -0.22,
+    "per$": -0.0023,
+    "lo": -0.0452,
+    "hi": 0.0335,
+    "t": -0.11,
+    "worst_run": 3
+   },
+   "new": {
+    "n": 24,
+    "days": 5,
+    "won": 0.917,
+    "price": 0.963,
+    "cents": -4.91,
+    "per$": -0.0509,
+    "lo": -0.1596,
+    "hi": 0.0407,
+    "t": -0.7,
+    "worst_run": 2
+   },
+   "check_new": {
+    "n": 214,
+    "days": 63,
+    "won": 0.949,
+    "price": 0.953,
+    "cents": -0.75,
+    "per$": -0.0078,
+    "lo": -0.0472,
+    "hi": 0.0279,
+    "t": -0.39,
+    "worst_run": 3
+   },
+   "pass": false
+  },
+  "S 72h buy 85-97c": {
+   "all": {
+    "n": 300,
+    "days": 95,
+    "won": 0.91,
+    "price": 0.922,
+    "cents": -1.73,
+    "per$": -0.0186,
+    "lo": -0.0608,
+    "hi": 0.0187,
+    "t": -0.91,
+    "worst_run": 3
+   },
+   "pick": {
+    "n": 97,
+    "days": 36,
+    "won": 0.928,
+    "price": 0.926,
+    "cents": -0.25,
+    "per$": -0.0027,
+    "lo": -0.0519,
+    "hi": 0.0424,
+    "t": -0.11,
+    "worst_run": 1
+   },
+   "check": {
+    "n": 189,
+    "days": 55,
+    "won": 0.91,
+    "price": 0.919,
+    "cents": -1.45,
+    "per$": -0.0157,
+    "lo": -0.0695,
+    "hi": 0.0341,
+    "t": -0.59,
+    "worst_run": 2
+   },
+   "new": {
+    "n": 14,
+    "days": 4,
+    "won": 0.786,
+    "price": 0.939,
+    "cents": -15.69,
+    "per$": -0.1665,
+    "lo": -0.4377,
+    "hi": 0.0594,
+    "t": 0.0,
+    "worst_run": 3
+   },
+   "check_new": {
+    "n": 203,
+    "days": 59,
+    "won": 0.901,
+    "price": 0.921,
+    "cents": -2.43,
+    "per$": -0.0263,
+    "lo": -0.0831,
+    "hi": 0.0262,
+    "t": -0.93,
+    "worst_run": 3
+   },
+   "pass": false
+  },
+  "S 72h middle yes": {
+   "all": {
+    "n": 166,
+    "days": 110,
+    "won": 0.38,
+    "price": 0.493,
+    "cents": -12.89,
+    "per$": -0.2536,
+    "lo": -0.4028,
+    "hi": -0.1085,
+    "t": -3.35,
+    "worst_run": 13
+   },
+   "pick": {
+    "n": 64,
+    "days": 45,
+    "won": 0.359,
+    "price": 0.5,
+    "cents": -15.48,
+    "per$": -0.3011,
+    "lo": -0.5239,
+    "hi": -0.0758,
+    "t": -2.64,
+    "worst_run": 8
+   },
+   "check": {
+    "n": 94,
+    "days": 61,
+    "won": 0.404,
+    "price": 0.493,
+    "cents": -10.46,
+    "per$": -0.2055,
+    "lo": -0.4127,
+    "hi": -0.0001,
+    "t": -1.92,
+    "worst_run": 13
+   },
+   "new": {
+    "n": 8,
+    "days": 4,
+    "won": 0.25,
+    "price": 0.444,
+    "cents": -20.83,
+    "per$": -0.4545,
+    "lo": -1.0,
+    "hi": -0.1247,
+    "t": 0.0,
+    "worst_run": 4
+   },
+   "check_new": {
+    "n": 102,
+    "days": 65,
+    "won": 0.392,
+    "price": 0.489,
+    "cents": -11.27,
+    "per$": -0.2232,
+    "lo": -0.4246,
+    "hi": -0.0269,
+    "t": -2.22,
+    "worst_run": 13
+   },
+   "pass": false
+  },
+  "S 72h middle no": {
+   "all": {
+    "n": 166,
+    "days": 110,
+    "won": 0.62,
+    "price": 0.537,
+    "cents": 6.83,
+    "per$": 0.1236,
+    "lo": -0.0085,
+    "hi": 0.2561,
+    "t": 1.82,
+    "worst_run": 7
+   },
+   "pick": {
+    "n": 64,
+    "days": 45,
+    "won": 0.641,
+    "price": 0.537,
+    "cents": 8.85,
+    "per$": 0.1603,
+    "lo": -0.047,
+    "hi": 0.3724,
+    "t": 1.5,
+    "worst_run": 4
+   },
+   "check": {
+    "n": 94,
+    "days": 61,
+    "won": 0.596,
+    "price": 0.534,
+    "cents": 4.64,
+    "per$": 0.0845,
+    "lo": -0.1078,
+    "hi": 0.2663,
+    "t": 0.88,
+    "worst_run": 7
+   },
+   "new": {
+    "n": 8,
+    "days": 4,
+    "won": 0.75,
+    "price": 0.573,
+    "cents": 16.31,
+    "per$": 0.2778,
+    "lo": 0.0328,
+    "hi": 0.6752,
+    "t": 0.0,
+    "worst_run": 1
+   },
+   "check_new": {
+    "n": 102,
+    "days": 65,
+    "won": 0.608,
+    "price": 0.537,
+    "cents": 5.56,
+    "per$": 0.1006,
+    "lo": -0.079,
+    "hi": 0.2732,
+    "t": 1.13,
+    "worst_run": 7
+   },
+   "pass": false
+  }
+ },
+ "ladder_width_12h": {
+  "KXCPI": {
+   "releases": 47,
+   "in_the_middle_half": 0.55,
+   "outside_the_90pct_band": 0.021,
+   "upper_half": 0.53
+  },
+  "KXCPICORE": {
+   "releases": 32,
+   "in_the_middle_half": 0.69,
+   "outside_the_90pct_band": 0.0,
+   "upper_half": 0.62
+  },
+  "KXCPIYOY": {
+   "releases": 32,
+   "in_the_middle_half": 0.69,
+   "outside_the_90pct_band": 0.031,
+   "upper_half": 0.38
+  },
+  "KXJOBLESSCLAIMS": {
+   "releases": 54,
+   "in_the_middle_half": 0.57,
+   "outside_the_90pct_band": 0.019,
+   "upper_half": 0.39
+  },
+  "KXPAYROLLS": {
+   "releases": 38,
+   "in_the_middle_half": 0.42,
+   "outside_the_90pct_band": 0.0,
+   "upper_half": 0.55
+  },
+  "KXU3": {
+   "releases": 45,
+   "in_the_middle_half": 0.49,
+   "outside_the_90pct_band": 0.044,
+   "upper_half": 0.38
+  }
+ },
+ "average_move_cents": {
+  "KXCPI": {
+   "168-72h": 5.7,
+   "72-24h": 4.1,
+   "24-12h": 2.8,
+   "12-1h": 2.4
+  },
+  "KXCPICORE": {
+   "168-72h": 6.5,
+   "72-24h": 2.2,
+   "24-12h": 3.7,
+   "12-1h": 2.4
+  },
+  "KXCPIYOY": {
+   "168-72h": 3.5,
+   "72-24h": 3.6,
+   "24-12h": 3.6,
+   "12-1h": 3.1
+  },
+  "KXJOBLESSCLAIMS": {
+   "72-24h": 6.7,
+   "24-12h": 4.2,
+   "12-1h": 2.8
+  },
+  "KXPAYROLLS": {
+   "168-72h": 3.3,
+   "72-24h": 2.8,
+   "24-12h": 3.5,
+   "12-1h": 2.8
+  },
+  "KXU3": {
+   "168-72h": 4.5,
+   "72-24h": 2.8,
+   "24-12h": 1.9,
+   "12-1h": 2.3
+  }
+ }
+}
