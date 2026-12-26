@@ -96,7 +96,7 @@ const RX = [
   ['inactive', /\b((7|seven)[- ]day( rule)?|inactiv\w*|trade (it |atlas |zlarior |them |the \w+ )?by|need to trade|keep (my )?accounts?|last (day|chance) to trade)\b/],
   ['lasttrade', /\b(last trade|last traded|(when|what) (was|did) (the |my )?(\w+ )?last trade)\b/],
   ['next', /\b(which account|what('s| is) next for|focus on|closest to (pass|a payout|payout)|trades next)\b/],
-  ['monthpnl', /\b(this month|month so far|(how much|what) (did|have) (i|we) (make|made|earn|earned) (this|in) (the )?month)\b/],
+  ['monthpnl', /^(?!.*\b(calls?|leads?|clients?|spen[dt]|spending|bills?|shifts?|tasks?)\b).*\b(this month|month so far|(how much|what) (did|have) (i|we) (make|made|earn|earned) (this|in) (the )?month)\b/],
   ['mode', /\b(armed|live or paper|paper or live|real money|(is|are) (zlarior|atlas|it|the bots?) (trading )?(live|on paper))\b/],
   // the website business (team web-expert 2026-11-20): agency/expert/playbook.json, the same file the Expert page reads
   ['web', /\b(3d (site|website|web)|immersive (site|website|web)|websites?|web ?design|web studio|agency|cold call(s|ing)?|my prospects?|local seo|seo|google business profile|gbp|care plan)\b|\bwhat (do|should) i say to an? \w+|\b(price|pricing|charge|quote) (a |for a |my )?(site|website|3d)\b|\bbest (niche|trade)s?\b|\bobjections?\b/],

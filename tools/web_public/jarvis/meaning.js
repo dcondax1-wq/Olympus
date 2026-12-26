@@ -181,7 +181,13 @@ export function createMeaning(o) {
     const f = figures(top.say), g = figures(text), holds = f.length > 0 && f.every((x) => g.includes(x));
     if (holds || !embed) return { holds, rule: null, line: null }; const cut = (t) => shape(str(t).replace(/([a-z)%\d]\.) /g, '$1\n').split('\n')[0].slice(0, 220)).text, v = await within(embed([shape(q, X.fix, periodOf(q, now())).text, cut(text), cut(top.say)]), 2500); return v ? { holds, rule: dot(v[0], v[1]), line: dot(v[0], v[2]) } : { holds, rule: null, line: null };
   }
-  return { answer, judge, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+  /** "how did we do this month", "are we up or down for december": money of one month has ONE right line, the month's own total, never its best day (12-25) */
+  async function monthMoney(q) {
+    const n = plain(q), per = periodOf(q, now()); if (!per.month || per.day || per.week || !/ (up|down|make|made|making|lose|lost|losing|profit\w*|pnl|p l|do|did|doing|done|look|looks|looking|going|go|went|results?|money|total|net|green|red|earn|earned|month so far) /.test(n)) return null;
+    if (/ (spend|spent|spending|bills?|budget|rent|agency|clients?|calls?|leads?|websites?|kalshi|payouts?|pay|paid|pass|passed|passing|odds|chances?|likely|will|if|expect\w*|backtest\w*|tested|best|worst|biggest|smallest|average|days?|longs?|shorts?|nq|es|market|nasdaq|vix|fees?|costs?|goals?|targets?|planner|tasks?|shifts?|jobs?|income|tips|paycheck|trades?|rate|wins?|won|room|drawdown|cpi|fed|news|gold|silver|why|when|plan|calendar|birthday|happened|happen) /.test(n)) return null;
+    const l = await read(), a = shape(q, X && X.fix).S.a; if (a.length > 1) return null; const id = `month.${per.month}.${/ (lit|zlarior bot) /.test(n) ? 'bot-LIT.' : a.length ? a[0] + '.' : ''}usd`, x = l.find((y) => y.line.id === id); return x ? x.line : null;
+  }
+  return { answer, judge, monthMoney, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
     setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
 }
 export default createMeaning;

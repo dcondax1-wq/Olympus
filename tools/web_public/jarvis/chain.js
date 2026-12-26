@@ -35,7 +35,7 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=18', biz: './biz.js?v=b20', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+export const PATHS = { data: './data.js', answers: './answers.js?v=18', biz: './biz.js?v=b21', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
   plancore: '../renaissance/plancore.js', connect: './connect.js?v=8', fixit: './fixit.js?v=10', now: './now.js?v=4', agent: './agent.js?v=2',
   book: './book.js?v=1', meaning: './meaning.js?v=1', phone: './meaning-phone.js?v=1' };
 const OK = {
@@ -545,7 +545,8 @@ export function createJarvis(opts) {
   /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
   async function settle(t, r) {
     if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || /^No\. I (do not|cannot|never)\b/.test(r.text) || HUSH.test(t) && !ASKS.test(t)) return null;
-    const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question'); const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
+    const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question'); const mm = M.monthMoney ? await within(M.monthMoney(t), 3000) : null; if (mm) return { said: lineOf([{ line: { ...mm, say: `${mm.say}\nTrades closed by hand can be missing from the log: the account balances are the truth.` } }], t, '') };
+    const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
     const toAi = async () => { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t).catch(() => null); also = ''; return x && x.smart ? { said: x } : null; }, soft = agentOn() && SOFT.test(r.src) && !/\b(say|script|opener|pitch|read out)\b/i.test(t);      // a status card, not a rule made for one fact: with a key the AI reads the card and the nearest lines
     if (leans && !none) return soft && !r.asked ? toAi() : null;     // "and the bottom", "when does it come back": the rules know what "it" was
     if (r.asked) t = r.asked; let a = await within(M.answer(t), 4000); if (leans && !(a && a.sure)) { const b = await within(M.answer(`${t.replace(/^(and|so|ok|what about|how about) /i, '')} ${lastQ}`), 4000); if (b && b.sure) a = b; }
@@ -697,7 +698,7 @@ export function createJarvis(opts) {
     await within(refresh(50e3), 4000);                   // the numbers the next two read: at most 50 s old (4 s at most)
     // 2. the business questions (biz.js): the real feeds, $ first, source + age
     try {
-      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) { const none = /^I have no (report|account numbers)/.test(r.text); if (none && !noData) noData = r; else if (!none && kindOk(text, r, 'biz')) return norm(r, 'biz'); missed = missed || !none; } }
+      if (Biz && bizDeps && Biz.match(text)) { const r = await within(Biz.ask(text, bizDeps), 15e3); if (r && typeof r.text === 'string' && r.text) { const none = /^I have no (report|account numbers)|: no closed trade in the PC's report/.test(r.text); if (none && !noData) noData = r; else if (!none && kindOk(text, r, 'biz')) return norm(r, 'biz'); missed = missed || !none; } }
     } catch (_) { /* the brain answers */ }
     if (gone) return norm(gone, 'reach');                 // the page he named has no file right now, and nobody else had it: say that
     // 3. the brain (its rules over every feed, the assistant, the tools, smart mode with the owner's key)
