@@ -17,7 +17,7 @@ const JOB = { t_next: ['what should I do next and why', 'what should i do first'
   t_works: ['whats working and whats not'],
   t_cut: ['what do atlas winners have in common', 'compare atlas longs and shorts', 'which day of the week is best for atlas'], t_trade: ['investigate the dec 2 trade', 'what was my best trade and why did it work'],
   t_nosale: ['what if nobody buys a website'], t_nothing: ['what happens if i do nothing'], t_markets: ['compare 2026 with 2021-25'],
-  t_ideas: ['is there any strategy that works'], t_low: ['i feel like giving up'],
+  t_ideas: ['is there any strategy that works'], t_low: ['i feel like quitting trading'],
   t_hour: ['how much is my time worth'],
   t_multi: ['check my accounts, the news and the agency and tell me what matters'] };
 const by = {};

@@ -1097,7 +1097,7 @@
 "area": "bots",
 "q": "whats lits win rate",
 "right": [
-"=1 of 5|20%"
+"=0 of 4"
 ],
 "answer": "1 of 5 real trades",
 "file": "trading/trades.json",
