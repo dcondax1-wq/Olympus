@@ -10,7 +10,7 @@ stage: "eval"
 # Zlarior 25K #2
 
 > [!money] MFFU Builder 25K · eval
-> Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report (Dec 17): $1,161.82 to pass, only $457 of room
+> Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report, Dec 23 15:11 ET: $1,345 to pass, $273.82 of room
 
 |  |  |
 |---|---|

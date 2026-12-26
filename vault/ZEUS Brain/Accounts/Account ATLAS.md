@@ -10,7 +10,7 @@ stage: "funded"
 # ATLAS
 
 > [!money] MFFU Builder 25K (funded) · funded
-> Funded since Nov 17 night. MFFU shows profit as the balance: $532.06 (PC last report, Dec 17), $649.10 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($818 to go), then the full $1,000 at $2,100 (5 sim payouts)
+> Funded since Nov 17 night. MFFU shows profit as the balance: $429 (PC last report, Dec 23 15:11 ET), $546.04 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($921 to go), then the full $1,000 at $2,100 (5 sim payouts)
 
 |  |  |
 |---|---|

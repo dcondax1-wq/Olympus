@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-25T21:04:02-05:00",
- "total": 1566,
+ "total": 1568,
  "areas": [
   {
    "id": "markets",
@@ -12,13 +12,13 @@
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1020,
+   "n": 1021,
    "new7": 12
   },
   {
    "id": "research",
    "label": "Research",
-   "n": 437,
+   "n": 438,
    "new7": 66
   },
   {
@@ -37,6 +37,12 @@
  "newest": [
   {
    "area": "research",
+   "text": "The finder loop logged 1 entry: 1 fixed.",
+   "from": "Finder loop ledger",
+   "day": "2026-12-26"
+  },
+  {
+   "area": "research",
    "text": "The finder loop logged 7 entries: 4 fixed.",
    "from": "Finder loop ledger",
    "day": "2026-12-25"
@@ -46,12 +52,6 @@
    "text": "New research: the second strategy levels (rejected).",
    "from": "Research write-ups",
    "day": "2026-12-25"
-  },
-  {
-   "area": "research",
-   "text": "The finder loop logged 6 entries: 5 fixed, 1 new idea, 1 refuted.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-24"
   },
   {
    "area": "markets",
@@ -122,5 +122,5 @@
    "day": "2026-12-25"
   }
  ],
- "headline": "Olympus' brain: 1,566 linked notes, 99 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
+ "headline": "Olympus' brain: 1,568 linked notes, 99 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
 }

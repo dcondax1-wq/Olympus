@@ -10,7 +10,7 @@ stage: "eval"
 # Rapid EOD 25K #2
 
 > [!money] MFFU Rapid EOD 25K · eval
-> Bought Dec 3, started Dec 4. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on
+> Bought Dec 3, started Dec 4. PC last report, Dec 23 15:11 ET: $1,614 to pass, $866.14 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on
 
 |  |  |
 |---|---|

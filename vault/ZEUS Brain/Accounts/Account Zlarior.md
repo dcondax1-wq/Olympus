@@ -10,7 +10,7 @@ stage: "eval"
 # Zlarior
 
 > [!money] MFFU Builder 50K · eval
-> Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on
+> Balance $51,238 (PC last report, Dec 23 15:11 ET): $1,762 to pass, $1,158.90 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on
 
 |  |  |
 |---|---|
