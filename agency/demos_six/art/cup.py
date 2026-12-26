@@ -3,7 +3,7 @@ import json, math
 from bl import *
 
 out = outdir()
-S = 500 if fast() else 1200
+S = 500 if fast() else 1600
 reset(S, S, 40 if fast() else 128, transparent=False)
 bpy.context.scene.view_settings.view_transform = "Standard"
 bpy.context.scene.view_settings.exposure = -.35

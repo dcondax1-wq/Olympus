@@ -3,6 +3,7 @@ const house = $('.house');
 if (house) {
   const G = /*HOUSE*/{}/*END*/;
   const OFF = { 'Living room': 0, Kitchen: 3, Bedroom: -5, Bath: -2, Office: -9, Basement: 2 }, FLOW = { 'Living room': 1, Kitchen: 1.35, Bedroom: .4, Bath: .7, Office: .12, Basement: 1.1 };
+  const more = () => $$('[data-src]', house).forEach((i) => { i.src = i.dataset.src; }); document.readyState === 'complete' ? more() : addEventListener('load', more);   // the cold and the hot picture come after the page
   const tags = $('.tags'), el = {}, range = $('#t'), sw = $('.bal'), deg = $('.deg'), cv = $('canvas', house), c = cv.getContext('2d');
   for (const [n, [[x0, y0], [x1]]] of Object.entries(G.rooms)) { const s = el[n] = document.createElement('span'); s.style.left = (x0 + x1) / 2 * 100 + '%'; s.style.top = (y0 + .018) * 100 + '%'; tags.append(s); }
   let set = 68, bal = 0, balTo = 0, shown = 68, id = 0;

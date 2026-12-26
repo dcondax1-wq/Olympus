@@ -37,8 +37,8 @@ if have("teeth.png"):
     print("teeth", json.dumps([[t["tooth"], round(t["x"], 3), round((t["y"] - top) / (bot - top), 3)] for t in a if t["side"] == "right"]))
 if have("cup.png"):
     im = Image.open(R / "cup.png").convert("RGB")
-    save(im, "cafe", "cup.webp", 1200, 74)
-    save(im, "cafe", "cup-s.webp", 860, 70)
+    save(im, "cafe", "cup.webp", 1600, 72)
+    save(im, "cafe", "cup-s.webp", 1000, 70)
 if have("house_cold.png"):
     for k in ("cold", "mild", "hot"):
         im = Image.open(R / f"house_{k}.png")
