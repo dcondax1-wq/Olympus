@@ -14,8 +14,10 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
+import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,6 +64,48 @@ def run(raw, tmp, name, *args):
     return rc, out.getvalue(), err.getvalue()
 
 
+def specialists():
+    """The ads, email and SEO builders inside the folder (needs Node; emails also a browser for the pictures)."""
+    if not shutil.which("node"):
+        print("[SKIP] the specialists' builders: no Node here")
+        return
+    from agency.makers import specialists as X
+    ck("a plumber never gets the heating and AC emails", X.mail_trade(D.Job({**BASE, "trade": "plumber"}, "x")) == "" and X.mail_trade(D.Job({**BASE, "trade": "Auto repair"}, "x")) == "auto")
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, over in (("plumber", {}), ("barber", MIX["barber"])):
+            t0 = time.time()
+            rc, out, err = run({**BASE, **over}, tmp, k)
+            top = os.path.join(tmp, k)
+            read = lambda *x: open(os.path.join(top, *x), encoding="utf-8").read()
+            said = " ".join(out.split())
+            ck(f"{k}: all made with the specialists, under 20 seconds", rc == 0 and "12 of 12" in out and time.time() - t0 < 20, f"{time.time() - t0:.0f} s {(out + err)[-300:]}")
+            ads = read("09-ads", "ads.html")
+            pages = glob.glob(top + "/09-ads/pages/*.html")
+            ck(f"{k}: one ad page per service, each linked", pages and all(f'href="pages/{os.path.basename(x)}"' in ads and f"09-ads/pages/{os.path.basename(x)}" in read("index.html") for x in pages), str(pages))
+            ck(f"{k}: one Google file, all paused", not os.path.exists(top + "/09-ads/google-ads-import.csv") and all("Enabled" not in r and "Active" not in r for r in csv.reader(open(top + "/09-ads/google-ads-editor.csv", encoding="utf-8-sig"))))
+            ck(f"{k}: every picture on the ads page exists", (im := re.findall(r'<img src="([^"]+)"', ads)) and all(os.path.isfile(os.path.join(top, "09-ads", x)) for x in im))
+            v = dict(re.findall(r"--(bg|ink|hot|on|soft):(#[0-9a-fA-F]{6})", re.search(r":root\{[^}]*\}", open(pages[0], encoding="utf-8").read())[0]))
+            main = json.loads(re.search(r'(?s)id="?pd"?[^>]*>(.*?)</script>', read("08-social", "social-posts.html"))[1])["brand"]["fill"]
+            ck(f"{k}: the ads wear the client's color and stay readable", v["bg"].lower() == main.lower() and K.contrast(v["bg"], v["ink"]) >= 4.5 and K.contrast(v["hot"], v["on"]) >= 4.5 and K.contrast(v["bg"], v["hot"]) >= 3, f"{v} {main}")
+            seo = read("04-seo", "local-search.html")
+            ck(f"{k}: one set of search words and one schema", "searches.csv" in seo and "schema-code.txt" in seo and sorted(os.listdir(top + "/04-seo")) == ["local-search.html", "schema-code.txt", "searches.csv"])
+            prof = read(D.YOU, "seo", "google-profile.md")
+            ck(f"{k}: one Google description", re.search(r"(?s)\*\*Description,.*?```\n\s*(.{40})", prof)[1] in html.unescape(read("05-google", "google-listing.html")))
+            client = [os.path.relpath(x, top) for x in glob.glob(top + "/**/*", recursive=True) if D.YOU not in x]
+            ck(f"{k}: plans, how-to files and estimates stay with the owner", not [x for x in client if re.search(r"START-HERE|plan\.(txt|md)|estimate|sitemap|google-profile", x) and not x.startswith("02-")] and os.path.isfile(os.path.join(top, D.YOU, "ads", "ads-plan-estimate.html")), str(client)[:200])
+            if k == "plumber":
+                ck("plumber: our own emails, and the table says why", "no words for a plumber yet" in said and "filter size" not in read("10-email", "email-and-text.html"))
+            elif "finished emails" in said:
+                mail = read("10-email", "email-and-text.html")
+                ck("barber: finished emails, all open from the page, no second version", not os.path.exists(top + "/10-email/drafts") and len(li := re.findall(r'class="ml" href="([^"]+)"', mail)) >= 9 and all(os.path.isfile(os.path.join(top, "10-email", x)) for x in li) and "campaigns/proof.html" in read("index.html"))
+                ck("barber: what the emails claim is asked first", "Is this true for you?" in mail and "Ask first" in said)
+            else:
+                ck("barber: no browser for the pictures: our own emails, and the table says so", "our own version" in said, said[:900])
+                print("[NOTE] the email builder found no Chrome or Edge here")
+        rc, out, _ = run({**BASE, **MIX["barber"]}, tmp, "barber", "--only", "reviews")
+        ck("--only keeps the links to the specialists' pages", "09-ads/pages/" in open(os.path.join(tmp, "barber", "index.html"), encoding="utf-8").read())
+
+
 def main():
     svcs = R.load_services()
     ck("12 services, one maker each", len(svcs) == 12 and [s["id"] for s in svcs] == list(R.MAKERS))
@@ -72,6 +116,8 @@ def main():
         ck(f"{s['id']}: checklist, gate, tools", len(s["check"]) >= 2 and len(s["gate"]) >= 2 and s["tools"])
     ck("no price outside the price book", "$" not in open(R.FILE, encoding="utf-8").read())
     ck("docs/agency/OPERATIONS.md is up to date (python -m agency.deliver --docs)", open(D.DOCS, encoding="utf-8").read() == D.docs())
+    which = shutil.which
+    shutil.which = lambda x, *a, **k: None if x == "node" else which(x, *a, **k)      # first as on a machine without Node: all twelve are still made
     with tempfile.TemporaryDirectory() as tmp:
         for k, over in MIX.items():
             rc, out, err = run({**BASE, **over}, tmp, k)
@@ -96,6 +142,7 @@ def main():
             rows = list(csv.reader(open(top + "/09-ads/google-ads-import.csv", encoding="utf-8-sig")))
             ads = [r for r in rows if r[6] == "Responsive search ad"]
             ck(f"{k}: ads inside the limits, all paused", ads and all(r[1] == "Paused" for r in rows[1:]) and all(len(x) <= 30 for r in ads for x in r[7:22]) and all(len(x) <= 90 for r in ads for x in r[22:]) and all(sum(map(bool, r[7:22])) >= 3 and sum(map(bool, r[22:])) >= 2 for r in ads))
+            ck(f"{k}: without Node the table says so", (o1 := " ".join(out.split())).count("no Node on this machine") + ("no words for" in o1) == 3, o1[600:1900])
             ck(f"{k}: email drafts are unsent and unaddressed", (e := glob.glob(top + "/10-email/drafts/*.eml")) and all("X-Unsent: 1" in (t := open(p).read()) and "\nTo:" not in t for p in e), str(len(e)))
             gone = [(os.path.relpath(p, top), u) for p in glob.glob(top + "/**/*.html", recursive=True) if "/older/" not in p and "/02-website/" not in p
                     for u in re.findall(r'url\("([^":)]+\.woff2)"\)', open(p, encoding="utf-8").read()) if not os.path.isfile(os.path.join(os.path.dirname(p), u))]
@@ -120,6 +167,13 @@ def main():
             ck(f"pay={pay or 'not said'}: the proposal says the same", now in prop and (pay != "no_upfront" or "$750" not in prop))
             sheet = open(os.path.join(tmp, "pay_" + (pay or "both"), D.YOU, "run-sheet.html"), encoding="utf-8").read()
             ck("the form's extra answers reach his run sheet only", "License 1234" in sheet and "in their name" in sheet and "not a field I know" not in sheet and "License 1234" not in prop)
+        long = "We find the leak first, show you, and agree the price before we open a wall."
+        for kind, svc in (("rows", [["Leak repair", "Find it, fix it", long, "from $120"], ["Drain cleaning", "Kitchen and bath"]]), ("named", [{"name": "Leak repair", "line": "Find it, fix it", "details": long, "price": "from $120"}, "Drain cleaning"])):
+            rc, out, _ = run({**BASE, "services": svc}, tmp, "svc_" + kind)
+            web = " ".join(open(x, encoding="utf-8").read() for x in glob.glob(os.path.join(tmp, "svc_" + kind, "02-website", "**", "*.html"), recursive=True))
+            ck(f"{kind}: a service's longer text and price reach the website", rc == 0 and long in html.unescape(web) and "from $120" in web, out[-500:])
+            ck(f"{kind}: every tool can read the file", "12 of 12" in out and "failed" not in out, out[:1500])
+        ck("a claim in the longer text is stopped too", run({**BASE, "services": [["Leak repair", "x", "The best in town, guaranteed", ""]]}, tmp, "svc_claim")[0] == 2)
         for pic in ("van.jpg", "mark.png"):                       # their real pictures must reach the website, not only our folders
             with open(os.path.join(tmp, pic), "wb") as f:
                 f.write(TINY[pic[-3:]])
@@ -157,6 +211,8 @@ def main():
         json.dump(real, open(p, "w"))
         with contextlib.redirect_stderr(io.StringIO()) as e:
             ck("a real client is never written into the public project", D.main([p, "--out", os.path.join(ROOT, "tools", "web_public", "agency", "zz")]) == 2 and "public project" in e.getvalue(), e.getvalue())
+    shutil.which = which
+    specialists()
     from agency import build_site as B
     from agency.makers.web import recolor
     for k, th in B.THEMES.items():

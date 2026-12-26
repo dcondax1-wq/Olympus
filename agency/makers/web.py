@@ -136,7 +136,7 @@ def build_website(job, out, s) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ local search
-def seo(job, out) -> str:
+def seo(job, out, pack=None) -> str:
     town, st, label = job.town, job.state, job.trade["label"]
     rows = []
     for n, l in job.services:
@@ -152,6 +152,10 @@ def seo(job, out) -> str:
         if a.lower() != town.lower():
             pages.append((f"{label} in {a}", slug(a), title(f"{label} in {a}, {st} | {job.name}", f"{label} in {a}, {st}"), cut(f"{job.name} works in {a}. {', '.join(n for n, _ in job.services[:3])}. Call {job.phone}.", 158)))
     base = job.url or "https://your-domain/"
+    if pack:                                                              # the SEO builder's words: ours step back
+        path = {p["path"]: p["name"] for p in pack["pages"]}
+        rows = [(w, path.get(u, u), town, "First" if next((p["first"] for p in pack["pages"] if p["path"] == u), False) else "After the main pages") for w, u in pack["words"]]
+        pages = [(p["name"] + ("" if p["first"] else " (later)"), p["path"].strip("/"), p["title"], p["desc"]) for p in pack["pages"]]
     addr = {"@type": "PostalAddress", "streetAddress": job.address, "addressLocality": town, "addressRegion": st, "postalCode": job.zip, "addressCountry": "US"}
     ld = {"@context": "https://schema.org", "@type": job.trade["schema"], "name": job.name, "telephone": job.e164, "address": {k: v for k, v in addr.items() if v}, "areaServed": job.areas,
           "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, **({"description": l} if l else {})}} for n, l in job.services]}
@@ -164,19 +168,22 @@ def seo(job, out) -> str:
     same = [x for x in (job.google_url, job.facebook, job.instagram) if x]
     if same:
         ld["sameAs"] = same
-    S.put(out, "schema.json", json.dumps(ld, indent=1, ensure_ascii=False) + "\n")
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(["phrase", "page", "town", "when"])
-    w.writerows(rows)
-    S.put(out, "word-map.csv", buf.getvalue())
+    if not pack:
+        S.put(out, "schema.json", json.dumps(ld, indent=1, ensure_ascii=False) + "\n")
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(["phrase", "page", "town", "when"])
+        w.writerows(rows)
+        S.put(out, "word-map.csv", buf.getvalue())
+    table, code = ("searches.csv", "schema-code.txt") if pack else ("word-map.csv", "schema.json")
     where = ["Google Business Profile", "Bing Places", "Apple Business Connect", "Facebook page", "Yelp", "Nextdoor", "The town's chamber of commerce", "The state license lookup, if your trade has one"]
     body = (S.sec("Words to be found for", "<p>What people nearby type. There are no search counts here: we have not measured them.</p>" + S.table(["Phrase", "Page", "When"], [(r[0], r[1], r[3]) for r in rows[:16]])
-                  + (f'<p class="soft" style="margin-top:16px">{len(rows) - 16} more in <a href="word-map.csv">word-map.csv</a>.</p>' if len(rows) > 16 else ""), f"{len(rows)} phrases")
+                  + (f'<p class="soft" style="margin-top:16px">{len(rows) - 16} more in <a href="{table}">{table}</a>.</p>' if len(rows) > 16 else ""), f"{len(rows)} phrases")
             + S.sec("One page, one question", "".join(S.copy(n, f"{t}\n{d}", f"{base}{sl + '/' if sl else ''}") for n, sl, t, d in pages), "First line: the title. Second line: the text Google may show under it.")
+            + (S.sec("Answers for the site", "".join(S.copy(q, a) for q, a in pack["qa"]), "Drafts. Change every line that is not how you see it.") if pack and pack["qa"] else "")
             + S.sec("Before a town page", "<p>A town page needs something true about that town: a job done there, the drive time, a local rule. With nothing to say, one line on the home page is better.</p>")
             + S.sec("Same name, same number", S.copy("Use exactly this everywhere", f"{job.name}\n{job.address_line}\n{job.phone}" + (f"\n{job.url}" if job.url else "")) + S.checks(where, "w"))
-            + S.sec("For the website's code", '<p>Search engines read your facts from <a href="schema.json">schema.json</a>. It holds only what you told us.</p>')
+            + S.sec("For the website's code", f'<p>Search engines read your facts from <a href="{code}">{code}</a>. It holds only what you told us.</p>')
             + S.sec("How we will know", S.ul(["Search Console: which phrases showed the site, and how often people tapped.", "The Google listing: calls and requests for directions.", "Compare the same month with the year before. Give new pages 3 to 6 months."])))
     S.put(out, "local-search.html", S.page(job, "Local search", body, h1=f"Be the answer in {town}", lede=f"{len(rows)} phrases, {len(pages)} pages, and one list of places where your name must match."))
     return f"{len(rows)} phrases, {len(pages)} page titles, schema file"
@@ -191,7 +198,7 @@ def google(job, out) -> str:
     names = [n for n, _ in job.services]
     lst = (", ".join(n.lower() for n in names[:-1]) + " and " + names[-1].lower()) if len(names) > 1 else names[0].lower()
     where = f"{', '.join(job.areas[:-1])} and {job.areas[-1]}" if len(job.areas) > 1 else job.town
-    desc = cut(f"{dot(job.about)}Our services: {lst}. We work in {where}. " + (f"Open {job.hours_line}." if job.hours["ok"] else ""), 750)
+    desc = job.google_desc if 0 < len(job.google_desc) <= 750 else cut(f"{dot(job.about)}Our services: {lst}. We work in {where}. " + (f"Open {job.hours_line}." if job.hours["ok"] else ""), 750)
     st, sl = job.trade[season_of(job.start.month)]
     posts = [(names[0], f"{names[0]} in {job.town}. {dot(job.services[0][1])}Call {job.name} and tell us what you need.")]
     posts += [(n, f"We also do {n.lower()}. {dot(l)}Ask us about it.") for n, l in job.services[1:2]]

@@ -207,30 +207,38 @@ def ads_copy(job, name: str, line: str) -> tuple:
     return h[:15], d[:4]
 
 
-def ads(job, out) -> str:
+def ads(job, out, pack=None) -> str:
     head = ["Campaign", "Campaign Status", "Ad Group", "Keyword", "Criterion Type", "Final URL", "Ad type"] + [f"Headline {i}" for i in range(1, 16)] + [f"Description {i}" for i in range(1, 5)]
     camp, url, rows, h, lens = f"{job.town} search", job.url, [head], "", 0
     pad = lambda x: x + [""] * (len(head) - len(x))
     towns = job.areas[:3]
     groups = job.services[:6]
-    for n, l in groups:
+    for n, l in [] if pack else groups:
         hs, ds = ads_copy(job, n, l)
         lens += len(hs) + len(ds)
         for k in dict.fromkeys([f"{n.lower()} {a.lower()}" for a in towns] + [f"{n.lower()} near me", n.lower()]):
             rows.append(pad([camp, "Paused", n, k, "Phrase", "", ""]))
         rows.append([camp, "Paused", n, "", "", url, "Responsive search ad"] + (hs + [""] * 15)[:15] + (ds + [""] * 4)[:4])
         h += S.copy(n, "HEADLINES\n" + "\n".join(hs) + "\n\nDESCRIPTIONS\n" + "\n".join(ds), "Words that show it: " + ", ".join([f"{n.lower()} {towns[0].lower()}", f"{n.lower()} near me"]))
+    leave = pack["leave"] if pack else job.trade["not"]
+    if pack:
+        for g in pack["groups"]:
+            h += S.copy(g["name"], "HEADLINES\n" + "\n".join(g["heads"]) + "\n\nDESCRIPTIONS\n" + "\n".join(g["desc"]), "Words that show it: " + ", ".join(g["words"][:4]))
+            h += f'<p><a class="btn" href="{E(g["page"])}">Open the page for this ad</a></p>' if g["page"] else ""
+    csvf = "google-ads-editor.csv" if pack else "google-ads-import.csv"
     for x in job.trade["not"]:
         rows.append(pad([camp, "Paused", "", x, "Campaign Negative Phrase", "", ""]))
-    S.put(out, "google-ads-import.csv", csv_text(rows))
+    if not pack:
+        S.put(out, "google-ads-import.csv", csv_text(rows))
     st, sl = job.trade[season_of(job.start.month)]
     meta = [("Show the work", f"{dot(job.about) or job.name + ' in ' + job.town + '. '}Tap to call or send a message.", "A real photo: before on the left, after on the right."), ("One service", f"{job.services[0][0]} in {job.town}. {dot(job.services[0][1])}Call {job.phone}.", "Hands at work, close up."), (st, sl, "The person who comes to the door, looking at the camera.")]
     f = "".join(f'<div><label for="{i}">{t}</label><input id="{i}" data-s="{i}" inputmode="decimal" placeholder="{p}"></div>' for i, t, p in (("job", "Average sale, $", "yours"), ("mar", "Share you keep, %", "after parts and labor"), ("cls", "Callers who buy, of 100", "count last month's"), ("bud", "Ad budget a month, $", "if you know"), ("cpc", "Cost of one click, $", "from Google's planner"), ("rate", "Visitors who call, of 100", "from your website")))
-    css = ".big{font:750 clamp(2.75rem,2rem + 3vw,4rem)/1 var(--dis);letter-spacing:-.04em;margin:0 0 8px;font-variant-numeric:tabular-nums}#be{margin-top:32px;min-height:9rem}"
+    css = ".adp{display:grid;gap:32px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.adp>div{min-width:0}.adp img{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}" + ".big{font:750 clamp(2.75rem,2rem + 3vw,4rem)/1 var(--dis);letter-spacing:-.04em;margin:0 0 8px;font-variant-numeric:tabular-nums}#be{margin-top:32px;min-height:9rem}"
     body = (S.sec("Can ads pay for you?", f'<div class="f">{f}</div><div id="be" aria-live="polite"></div>', "Do this first. If the numbers do not work, we do not run ads.")
-            + S.sec("Search ads", h + '<p>All of it in one file for Google Ads Editor: <a href="google-ads-import.csv" download>google-ads-import.csv</a>. Everything starts paused.</p>', "One group for each service.")
-            + S.sec("Do not show us for", f"<p>{E(', '.join(job.trade['not']))}</p>", "People who type these are not customers.")
-            + S.sec("Facebook and Instagram", "".join(S.copy(a, b, "Picture: " + c) for a, b, c in meta), "Three ads, one at a time, same budget each.")
+            + S.sec("Search ads", h + f'<p>All of it in one file for Google Ads Editor: <a href="{csvf}" download>{csvf}</a>. Everything starts paused.</p>', "One group for each service.")
+            + S.sec("Do not show us for", f"<p>{E(', '.join(leave))}</p>", "People who type these are not customers.")
+            + S.sec("Facebook and Instagram", ('<div class="adp">' + "".join(f'<div><img src="{E(x["pic"])}" alt="Ad picture {i}" loading="lazy" width="300" height="300">{S.copy(f"Ad {i}", x["text"])}</div>' for i, x in enumerate(pack["social"], 1)) + "</div>" if pack and pack["social"] else "".join(S.copy(a, b, "Picture: " + c) for a, b, c in meta)),
+                    "Each picture is also there tall and as a story, in the social folder. A real photo is better still." if pack else "Three ads, one at a time, same budget each.")
             + S.sec("The first four weeks", '<ol class="l">' + "".join(f"<li><b>Week {i}.</b> {E(x)}</li>" for i, x in enumerate(["One service, one town. Count every call.", "Read what people really typed. Block what does not fit.", "Stop the weaker ad. Write one new one against the winner.", "Put the cost per call next to your limit above. Go on, change, or stop."], 1)) + "</ol>")
             + S.sec("The weekly report", S.table(["", "This week", "Last week"], [[x, "", ""] for x in ("Spent", "Calls and messages", "Cost per call", "Jobs booked", "Changed this week")]), "Empty until there are real numbers.")
             + S.sec("Whose money", "<p>The ad account is yours and your own card pays the platform. We never hold your ad money. Nobody can promise results from ads.</p>"))
@@ -266,7 +274,32 @@ def flows(job) -> list:
     return f
 
 
-def email(job, out) -> str:
+def email_cover(job, out, pack) -> str:
+    """The campaign maker's emails and texts: this page only shows the order and opens them. No second version of any text."""
+    day = lambda d: "Right away" if d == 0 else f"Day {d}"
+    h, c = "", "campaigns/"
+    ask, pack = pack["ask"], pack["flows"]
+    if ask:
+        h = S.sec("Is this true for you?", S.checks(ask, "q"), "The emails say these things. Tick what is true. We take the rest out before anything goes to a customer.")
+    for i, f in enumerate(pack, 1):
+        inner = ""
+        for m in f["msgs"]:
+            if m["type"] == "email" and m["page"]:
+                inner += f'<a class="ml" href="{c}{E(m["page"])}"><span>{day(m["day"])}, {E(m["time"])}</span><b>{E(m["text"])}</b></a>'
+            else:
+                inner += S.copy(f"Text, {day(m['day']).lower()}", m["text"], f"{len(m['text'])} characters. Only to people who said yes to texts.")
+        h += S.sec(f"{i}. {f['name']}", inner, f"For: {f['who'][0].lower() + f['who'][1:]}. {f['stop']}.".replace("..", "."))
+    note = '<p><b>Health privacy:</b> no diagnosis, treatment or visit details in an email or text. Ask your privacy officer before you load a patient list.</p>' if job.trade["group"] == "health" else ""
+    body = (f'<div class="btns np"><a class="btn p" href="{c}proof.html">Read and approve them all</a></div>' + h
+            + S.sec("Before you send", note + S.checks(["Every line is true for us.", "Everyone on this list gave permission.", "The unsubscribe link works. I tried it.", "Our postal address is in the footer.", "Texts only between 8 AM and 8 PM.", "I sent it to myself first."], "b")))
+    css = ".ml{display:block;padding:16px 0;border-top:1px solid var(--line);text-decoration:none;min-height:56px}.ml span{display:block;color:var(--soft);font-size:.9375rem}.ml b{text-decoration:underline;text-underline-offset:4px}"
+    S.put(out, "email-and-text.html", S.page(job, "Email and text", body, h1="The right message at the right time", lede=f"{len(pack)} series, finished and unsent. Open any email to see it the way your customer will.", css=css))
+    return ""
+
+
+def email(job, out, pack=None) -> str:
+    if pack:
+        return email_cover(job, out, pack)
     foot = f"{job.name}\n{job.address_line if job.address else '[your postal address: every marketing email needs one]'}\nYou get this because you are a customer or wrote to us. Unsubscribe: [link from your mail tool]"
     p, h, n = K.palette(job.color), "", 0
     fl = flows(job)
