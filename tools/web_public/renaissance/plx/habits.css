@@ -36,6 +36,7 @@
 .plx-habits .hb-herot p { margin: 2px 0 0; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
 .plx-habits .hb-group { margin-top: var(--wc-s3); }
 .plx-habits .hb-gh { display: flex; align-items: center; justify-content: space-between; gap: var(--wc-s2); min-height: 44px; }
+.plx-habits .hb-gh .hb-ib { margin-right: -12px; }
 .plx-habits .hb-gh > div { display: flex; flex-direction: column; min-width: 0; }
 .plx-habits .hb-gh b { font-size: var(--wc-fs-meta); line-height: 20px; font-weight: 650; }
 .plx-habits .hb-gh span { font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); font-variant-numeric: tabular-nums; }

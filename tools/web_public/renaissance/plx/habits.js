@@ -16,6 +16,7 @@ const habit = (id) => A.st.habits.find((x) => x.id === id);
 const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const mins = (m) => (m ? `${m} min` : '');
 const time = (hm) => C.fmtTime(hm);
+const span = (a, b) => { const x = time(a), y = time(b); return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)} to ${y}` : `${x} to ${y}`; };
 const calm = () => { try { return document.documentElement.classList.contains('oly-off') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 
 function use(a) {
@@ -113,14 +114,14 @@ function ring(done, n) {
 }
 function todayPanel() {
   const h = U.h, t = T(), s = S(), G = K.groups(live(), A.st.habitLog, s, t.day, t.min), all = G.flatMap((g) => g.steps);
-  const done = all.filter((x) => x.on).length, n = all.filter((x) => K.due(x.h, A.st.habitLog, t.day)).length, cur = G.find((g) => g.r && g.now && g.done < g.steps.length), next = cur ? cur.steps.find((x) => !x.on) : null;
+  const done = all.filter((x) => x.on).length, n = all.filter((x) => K.due(x.h, A.st.habitLog, t.day)).length, cur = G.find((g) => g.r && g.now && g.done < g.steps.length), next = (cur ? cur.steps : all).find((x) => !x.on && K.due(x.h, A.st.habitLog, t.day));
   const p = h('section', { class: 'wc-panel hb-today', id: 'hbToday', 'aria-label': 'Habits today' }, h('div', { class: 'hb-hero' }, ring(done, n),
-    h('div', { class: 'hb-herot' }, h('h3', { text: done >= n ? 'All done today' : `${done} of ${n} done today` }),
-      h('p', { text: done >= n ? 'Nothing left. See you tomorrow.' : next ? `Next: ${next.h.name}${cur.left ? `. ${cur.left} min left in ${cur.r.name}` : ''}` : `${pl(n - done, 'habit')} to go` }))));
+    h('div', { class: 'hb-herot' }, h('h3', { text: done >= n ? 'All done today' : `${done} of ${n} done` }),
+      h('p', { text: done >= n ? 'Nothing left. See you tomorrow.' : next ? `Next: ${next.h.name}${cur && cur.left ? `. ${cur.left} min left in ${cur.r.name}` : ''}` : `${pl(n - done, 'habit')} to go` }))));
   const yd = C.addDays(t.day, -1), miss = live().filter((x) => x.per === 'day' && (!x.created || x.created <= yd) && !K.did(A.st.habitLog, yd, x.id));
   for (const g of G) {
     const box = h('div', { class: 'hb-group' + (g.r && g.now ? ' now' : '') });
-    if (g.r) box.appendChild(h('div', { class: 'hb-gh' }, h('div', {}, h('b', { text: g.r.name }), h('span', { text: [`${time(g.r.from)} to ${time(g.r.to)}`, g.steps.length ? `${g.done} of ${g.steps.length}` : '', mins(g.steps.reduce((a, x) => a + x.m, 0))].filter(Boolean).join(' · ') })),
+    if (g.r) box.appendChild(h('div', { class: 'hb-gh' }, h('div', {}, h('b', { text: g.r.name }), h('span', { text: [span(g.r.from, g.r.to), g.steps.length ? `${g.done} of ${g.steps.length}` : '', mins(g.steps.reduce((a, x) => a + x.m, 0))].filter(Boolean).join(' · ') })),
       h('button', { type: 'button', class: 'hb-ib', 'data-k': 'r' + g.r.id, 'aria-label': `Change the ${g.r.name} routine`, title: 'Change', onclick: () => editRoutine(g.r.id) }, U.icon('sliders'))));
     else if (G.length > 1) box.appendChild(h('div', { class: 'hb-gh' }, h('div', {}, h('b', { text: 'Any time' }))));
     if (!g.steps.length) box.appendChild(U.wcBtn('Add the first step', () => editRoutine(g.r.id), 'soft', 'plus'));
@@ -254,11 +255,11 @@ function openHabit(id) {
 }
 function newRoutine() {
   const p = A.st.prefs || {}, wake = C.toMin(p.wake) ?? 420, bed = C.toMin(p.sleep) ?? 1320, hm = C.toHm, have = S().routines.map((r) => r.name);
-  const opts = [['Morning', wake - 30, wake + 180, 'coffee', 'From when you wake'], ['Gym', 960, 1200, 'dumbbell', 'The bag, the workout, the shower'], ['Evening', bed - 150, bed + 60, 'bed', 'Close the day, get to bed']].filter((o) => !have.includes(o[0]));
+  const opts = [['Morning', wake - 30, wake + 180, 'coffee', 'From when you wake'], ['Gym', 960, 1200, 'dumbbell', 'Bag, workout, shower'], ['Evening', bed - 150, bed + 60, 'bed', 'Close the day, get to bed']].filter((o) => !have.includes(o[0]));
   const make = (name, a, z) => { const s = S(); if (s.routines.length >= 6) { U.toast('6 routines is the limit'); return; } const id = C.newId('r'); s.routines.push({ id, name, from: hm(a), to: hm(z), days: 'all', steps: [] }); put(s); U.closeSheet(); redraw(); editRoutine(id); };
   U.sheet('New routine', (b) => {
     const h = U.h; b.classList.add('plx-habits');
-    b.append(h('p', { class: 'hb-note', text: 'A routine is a few habits in order. At its hours Today shows the next step.' }), h('ul', { class: 'wc-list hb-opt' }, [...opts, ['My own', 720, 900, 'plus', 'Any name, any hours']].map(([n, a, z, ic, s]) => h('li', {}, h('button', { type: 'button', onclick: () => make(n === 'My own' ? 'My routine' : n, a, z) }, U.icon(ic), h('span', {}, h('b', { text: n }), h('small', { text: n === 'My own' ? s : `${time(hm(a))} to ${time(hm(z))}. ${s}` })))))));
+    b.append(h('p', { class: 'hb-note', text: 'A routine is a few habits in order. At its hours Today shows the next step.' }), h('ul', { class: 'wc-list hb-opt' }, [...opts, ['My own', 720, 900, 'plus', 'Any name, any hours']].map(([n, a, z, ic, s]) => h('li', {}, h('button', { type: 'button', onclick: () => make(n === 'My own' ? 'My routine' : n, a, z) }, U.icon(ic), h('span', {}, h('b', { text: n }), h('small', { text: n === 'My own' ? s : `${span(hm(a), hm(z))}. ${s}` })))))));
   });
 }
 function editRoutine(id) {
@@ -285,7 +286,7 @@ function editRoutine(id) {
 }
 
 export default {
-  id: 'habits', title: 'Habits', line: 'Habits, routines, sleep and energy', slots: ['today-mid'], order: 50,
+  id: 'habits', title: 'Habits', line: 'Routines, runs, sleep and energy', slots: ['today-mid'], order: 50,
   async mount(el, a) {
     await style(); use(a); slotEl = el; drawSlot(); if (offMin) offMin();
     offMin = a.bus && a.bus.on ? a.bus.on('minute', () => { const t = T(), k = lineKey(K.slotLine(live(), A.st.habitLog, S(), t.day, t.min)); if (k !== slotKey) drawSlot(); }) : null;   // the routine of the hour comes and goes by itself
