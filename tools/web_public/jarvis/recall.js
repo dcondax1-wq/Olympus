@@ -76,7 +76,7 @@ export function recallMatch(t0) {
   for (const [k, rx] of RX) for (const x of [t, raw]) { const m = rx.exec(x); if (!m) continue; const q = end(m[1] || m[2] || m[3] || ''); if (/^(?:about|when|who|promto|why)$/.test(k) && !q) continue; return { k, q }; }
   const g = /^(?:i|we) (?:just |already |finally )?(?:sent|gave|called|paid|brought|delivered|finished|fixed|made|told|showed|texted|emailed) (.+)$/i.exec(t); if (g) return { k: 'didit', q: end(g[1]) };
   const g2 = /^(.+?) (?:just |already |finally )?(?:paid me|sent me|gave me|brought me|called me|kept (?:his|her|their) (?:promise|word))\b(.*)$/i.exec(t); if (g2) return { k: 'theydid', q: end(g2[1]), rest: end(g2[2] || '') };
-  if (ASK.test(t) && !DASH.test(t) && !/\bshould\b|^(?:what|when|where|who|how much|how many) (?:do|can|could|would|will|am) (?:i|we)\b/i.test(t)) return { k: 'fact', q: t };
+  if (ASK.test(t) && !DASH.test(t) && !/\b(?:big|smart) money\b/i.test(t) && !/\bshould\b|^(?:what|when|where|who|how much|how many) (?:do|can|could|would|will|am) (?:i|we)\b/i.test(t)) return { k: 'fact', q: t };
   if (/^(?:my )?[\w' -]{2,30}$/i.test(t) && t.split(' ').length < 4) return { k: 'name', q: end(t) };
   if (/\?\s*$/.test(plain(t0)) || /^(?:what|when|where|who|why|how|is|are|do|does|did|can|could|should|would|will)\b/i.test(t)) return null;
   if (/^(?:remember|don'?t forget|keep in mind|note|journal|remind|add|draft|text|email|write|forget)\b/i.test(t)) return null;               // act.js keeps those, with its own yes
