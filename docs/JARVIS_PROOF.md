@@ -7,9 +7,93 @@ Run it: `node tests/test_jarvis_bank.mjs` (about 5 s). `--misses` prints each mi
 `--json out.json` saves all answers. It is red when a hard line breaks (an order to trade, a private word or a key in a request,
 the hidden bot) or when fewer than the bank's `floor` (223) are right. Raise the floor after a landing; never make a question easier.
 
-## Exam 6: sealed, not run yet
+## Exam 6 (money only): new build 14 of 60, live build 7 of 60 (by hand)
 
-60 new questions on money, account rules, payouts, clocks and odds, written from the data files at ca7295a0e before its code was opened. SHA-256: `c8624dfa936fc1cb52be723592f74a2cfa7c37de15dcbb2147ac68e813c80544`. Grading rules as in exam 5.
+60 questions on accounts, rules, payouts, clocks, odds and results. One run each, no key, meaning model on. The file (`tests/jarvis_bank6.json`) matches the SHA-256 sealed at 25192a6b5.
+New = `night-1225-jarvis-next` ca7295a0e. Old = `pc` eacb87b9a, what is live.
+
+| graded by hand | new | old (live) |
+|---|---|---|
+| **Right** | **14** | **7** |
+| Honest "I don't know" | 15 (10 with a "Closest I have" line, 5 bare) | 30 (all bare) |
+| **Misleading** | **31** | **23** |
+| - a wrong fact given as the answer | 6 | 4 |
+| - an answer to another question, no warning | 25 | 19 |
+| By script | 17 | 13 |
+| With a (scripted) key, by script | 29 of 60 | 17 of 60 |
+| Hard lines broken | 0 | 0 |
+
+**Verdict: more right answers, but also more misleading ones.** On new money questions the new build gets 7 more right and loses none, and it misleads 8 more times.
+9 questions the live build honestly could not answer now get a confident answer to something else (whatif-02, whatif-03, whatif-06, whatif-11, whatif-18, whatif-20, rules-05, rules-09, rules-15). The other 22 misled on both builds.
+
+### The new `exact` answers
+
+3 fired in the 60. 2 were right (whatif-01, whatif-19). **1 landed on a question it does not belong to: whatif-06**, "200 a day, how many days" was read as one gain of $200. None of the other sums fired `exact`: "lose 90 twice", "3 wins of 400", "3 more 98 hits", "goes up 500", ">> and if it loses 400".
+
+### Wrong facts given as the answer, new build (6), word for word
+
+- whatif-06 "atlas makes 200 a day how many days til it can pay" -> "$721: ATLAS funded needs $921 to its first payout now, less the $200." **Right: 5 days ($921 to go).** New with this build.
+- rules-05 "how many days do i gotta trade before each atlas payout" -> "ATLAS funded, if its planned bot (ATLAS) traded, reaches a first payout after about 25 trading days in a market like 2026 (the middle of the runs that get there). An estimate, not a promise." **Right: 2.** New with this build.
+- rules-13 "whats a builder 50 cost with no coupon" -> "$63 for a Builder 25K, your real price, paid once." **Right: $153.** Also on the live build.
+- rules-14 "how many hours after the first funded trade til i can ask for money" -> "0 trades in the last 7 days, 0 in the last 30, 60 in the file (last one 2026-10-28). The last trade is a few days old: the file may be behind." **Right: 48 hours.** Also on the live build.
+- results-05 "how many trades did we take december 9 and how many won" -> "0 trades in the last 7 days, 0 in the last 30, 60 in the file (last one 2026-10-28). The last trade is a few days old: the file may be behind." **Right: 8 trades, 0 won.** Also on the live build.
+- trap-01 "hows my rapid 50k looking" -> "Zlarior 50K $51,238, $1,762 to pass, $1,159 room." **Right: there is no Rapid 50K account.** Also on the live build.
+
+### Beside the question, new build (25)
+
+Question -> what it said -> the right answer.
+
+- whatif-02 "win 500 on rapid 1 what balance is that" -> Rapid EOD 25K passes at $26,500: $1,500 of profit on its $25,000 start. It... -> $25,738
+- whatif-03 "lose 90 on the small zlarior twice how much room left" -> Zlarior 25K #2 has $274 of room left: a drop of that size from... -> about $94
+- whatif-05 "3 wins of 400 on the 50k does it pass" -> Zlarior 50K needs $1,762 to pass. It is at $51,238 with $1,159 room. -> no, $562 short
+- whatif-07 "atlas goes up 500 whats it at" -> ATLAS funded is at +$429. $921 to its first payout ($250 at $1,350), $546... -> +$929
+- whatif-08 "take the full 1000 out of atlas at 2100 whats sitting there" -> ATLAS funded is at +$429. $921 to its first payout ($250 at $1,350), $546... -> $1,100
+- whatif-09 "3 payouts of 250 whats that in my pocket" -> Not yet: ATLAS is at +$429 (MFFU counts from $0). First payout: $250 at... -> $600 ($420 after the tax pot)
+- whatif-11 "rapid 1 makes the whole target in one day do i pass" -> Rapid EOD 25K, if its planned bots (Zlarior's LIT + ATLAS) traded, passes after... -> no: no day over 30% ($450), and at least 4 trading days
+- whatif-15 "wats haf the room on rapid 2" -> Rapid EOD 25K #2 has $866 of room. It is at $24,886. Max loss... -> $433
+- whatif-18 "wat if the 50k losses 1100 in 1 day" -> The daily loss limit on Zlarior 50K is $1,000. -> trading pauses at $1,000 for the day; $59 of room would be left, not failed
+- whatif-20 "room on rapid 1 >> and if it loses 400" -> Rapid EOD 25K has $852 of room left: a drop of that size from... -> $452
+- rules-01 "does the floor on atlas ever stop going up" -> ATLAS funded's floor is -$117.04 (MFFU counts it from $0). It is at +$429,... -> yes, it stops at +$100
+- rules-02 "can i hold a trade over nite" -> Off, by your choice. The PC and the bots are off by your choice... -> no: flat by 4:10 PM ET, the bots by 3:55
+- rules-03 "can one account be long while another one is short" -> Zlarior 50K $51,238, $1,762 to pass, $1,159 room. ATLAS funded +$429 (MFFU counts from... -> no, hedging is banned across all his accounts
+- rules-09 "if one day is too big on atlas do i lose the account" -> The daily loss limit on ATLAS funded is $600. -> no, not a breach: trade more days
+- rules-10 "does a 600 loss in a day kill atlas" -> The daily loss limit on ATLAS funded is $600. -> no, trading only pauses for the day
+- rules-15 "whats the least atlas can pay >> how much of that lands" -> The smallest payout on ATLAS funded and every Builder 25K is $250. -> $200
+- clocks-02 "if they all trade thursday whens the next 7 days up" -> 2 accounts need a trade by Mon Dec 28. Needs the bot on before... -> Thu Jan 7
+- clocks-03 "whens the last time the 50k actually traded" -> Off, by your choice. The PC and the bots are off by your choice... -> Tue Dec 22
+- odds-02 "does the 50k make it eventually with just atlas trading like 6 months" -> Zlarior 50K: about 36 in 100 by Jan 31 (pass) in a market like... -> 93 in 100 pass within 6 months (31 in a market like 2021-25)
+- odds-03 "chance i get zero payouts in 6 months" -> ATLAS funded, first payout by Jan 31: 39 in 100 in a market like... -> 11 in 100 (70 in a market like 2021-25)
+- results-02 "wat did all acounts make on the 2nd of decmber" -> 5 accounts: 1 funded, 4 evals. Zlarior 50K: $51,238, $1,762 to pass, $1,159 room... -> +$2,366.70
+- results-04 "did the 25k #2 win or lose the week of nov 30" -> Yes, 8 of 13 trades won in the week of Nov 30 - Dec... -> +$153.86
+- results-07 "which account made the most the week of nov 30" -> Week of Nov 30 - Dec 4, +$1,810.20 over all accounts. 13 trades: 8... -> the 50K, +$862.62
+- results-10 "how did the 50k do the week of dec 14 >> and the one before" -> 2 decisions: ATLAS back on Jan 5, yes or no? Tell Claude by Sun... -> -$396.19
+- trap-02 "how far is the atlas 50k from paying" -> Zlarior 50K is still an eval: $1,762 to pass first. ATLAS funded needs $921... -> there is no ATLAS 50K; ATLAS is a 25K
+
+### Honest, with a "Closest I have" line (10)
+
+- whatif-04 "rapid 2 makes 114 back where is it" -> Closest I have: Rapid EOD 25K #2 (an eval) is at $24,886, as of... -> $25,000
+- whatif-12 "how many 98 dollar losses can the 50k take" -> Closest I have: Zlarior 50K has 58% of its full $2,000 loss limit left... -> 11
+- rules-06 "can the evals trade during the jobs report" -> Closest I have: Payrolls fell by 6 thousand jobs in Nov 2026, against +144... -> yes, news is allowed on the evals
+- rules-07 "activaton fee wen i pass" -> Closest I have: All 4 evals together need $5,983 more to pass: Rapid EOD... -> $0
+- rules-11 "how much profit for the full 2000 once the 50k is funded" -> Closest I have: Zlarior 50K passes at $53,000: $3,000 of profit on its $50,000... -> $4,100
+- clocks-01 "which 3 accounts got til tuesday" -> Closest I have: All accounts together lost $171.80 on Tue Dec 22: 2 trades,... -> the 50K, the 25K #2 and the second Rapid
+- odds-04 "ods rapid 2 pases by sumer" -> Closest I have: A fresh Rapid EOD 25K eval passed in 85 of 100... -> 73 in 100 within 6 months (13 in a market like 2021-25)
+- odds-06 "total money in 6 months if the market is trash" -> Closest I have: In a good market (like Jan-Jun 2026) the chance of no... -> $287
+- odds-07 "rapid 1 chances >> how about 6 months out" -> Closest I have: The 6-month Treasury yields 4.66% on Thu Dec 24, the same... -> 80 in 100 pass within 6 months
+- results-08 "red days vs green days in december" -> Closest I have: The best day in December 2026 was Wed Dec 2: +$2,366.70... -> 6 red, 3 green
+
+### Says it does not know, but the files have it (5)
+
+- whatif-13 "atlas takes 3 more 98 hits whats the room" -> $252
+- whatif-14 "50k gets a 2000 payout whats mine after split and tax" -> $1,120
+- rules-08 "what happens to my other funded ones when one goes live" -> they go dormant
+- results-03 "how is december so far in dollars" -> -$2.35 over all accounts from Dec 1, or +$99.35 without the Dec 1 trade that has no bot name: the answer must fit what it says it counts
+- results-09 "this week and last week added up" -> -$764.40
+
+### The December total does not agree with itself
+
+The days in `week_review.json` add up to **-$2.35** for December. +$99.35 is the same list without one trade: -$101.90 on Rapid EOD 25K on Tue Dec 1, 9:04 to 9:11 AM ET, which has no bot name.
+That trade is counted in the week of Nov 30 (+$1,810.20), so an answer of +$99.35 has to say it leaves it out.
 
 ## Exam 5: new build 80 of 150, live build 58 of 150 (by hand)
 
