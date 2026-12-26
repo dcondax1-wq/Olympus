@@ -19,9 +19,11 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import time
 import zipfile
@@ -54,10 +56,37 @@ def main_page(folder: str) -> str:
     return min(pages, key=lambda f: (f.count("/"), next((i for i, x in enumerate(first) if f.endswith(x)), 9), f)) if pages else ""
 
 
+def take_colors(job: Job, folder: str) -> None:
+    """The website decides the client's color and mark (its favicon), unless the intake names a color: then that color went into the website."""
+    f = next((x for x in files_in(folder) if os.path.basename(x) == "favicon.svg"), None) if os.path.isdir(folder) else None
+    if not f:
+        return
+    with open(os.path.join(folder, f), encoding="utf-8") as fh:
+        svg = fh.read()
+    m = re.search(r'<rect[^>]*fill="(#[0-9a-fA-F]{6})"', svg)
+    if m and not re.search(r"<script|\son\w+=", svg):
+        job.color, job.mark_svg = m.group(1), svg
+
+
+def intake_for(job: Job, to: str) -> str:
+    """The same intake with the one color under every name another tool reads, and full paths for the pictures."""
+    raw = dict(job.raw)
+    if job.own_color or job.mark_svg:
+        raw.update(brand_color=job.color, color=job.color)
+    if raw.get("logo"):
+        raw["logo"] = os.path.abspath(job.file(raw["logo"]))
+    raw["photos"] = [os.path.abspath(job.file(p)) for p in raw.get("photos") or []]
+    path = os.path.join(to, "intake.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(raw, f, ensure_ascii=False)
+    return path
+
+
 def run_module(name: str, job: Job, out: str) -> str:
     """The other tool's own command. Returns '' when it worked, else why not, in one line."""
     try:
-        r = subprocess.run([sys.executable, "-X", "utf8", "-m", f"agency.{name}", "--intake", os.path.abspath(job.path), "--out", out], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, "-X", "utf8", "-m", f"agency.{name}", "--intake", intake_for(job, tmp), "--out", out], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     except (OSError, subprocess.TimeoutExpired) as e:
         return type(e).__name__
     if r.returncode or not main_page(out):
@@ -70,7 +99,7 @@ def owner_only(folder: str, you: str, sid: str) -> int:
     n = 0
     for f in files_in(folder):
         b = os.path.basename(f).lower()
-        if b in R.OWNER_FILES or (b.endswith((".txt", ".md", ".json")) and any(w in b for w in R.OWNER_WORDS)):
+        if b in R.OWNER_FILES or b.endswith(".zip") or (b.endswith((".txt", ".md", ".json")) and any(w in b for w in R.OWNER_WORDS)):
             to = os.path.join(you, sid)
             os.makedirs(to, exist_ok=True)
             shutil.move(os.path.join(folder, f), os.path.join(to, os.path.basename(f)))
@@ -107,7 +136,7 @@ def make_one(job: Job, svc: dict, folder: str, you: str) -> dict:
 
 # ------------------------------------------------------------------------------------------------ the client's page
 INDEX_CSS = """
-.hero{display:grid;gap:32px 64px;align-items:end;padding:40px 0 56px}.hero h1{margin:0 0 16px;max-width:12ch;font-size:clamp(2.75rem,1.6rem + 5vw,5.25rem)}.hero .lede{margin-bottom:24px}
+.hero{display:grid;gap:32px 64px;align-items:end;padding:40px 0 56px}.hero h1{margin:0 0 16px;max-width:12ch;font-size:clamp(2.75rem,1.6rem + 5vw,5.25rem)}.hero h1.long{font-size:clamp(2.125rem,1.4rem + 3vw,3.5rem);max-width:16ch}.hero .lede{margin-bottom:24px}
 .ph{position:relative;width:292px;height:440px;overflow:hidden;border-radius:36px 36px 0 0;border:8px solid #0d1524;border-bottom:0;background:#fff;margin:0 auto -56px;display:block}
 [data-theme=dark] .ph{border-color:#2f3a50}.ph iframe{position:absolute;inset:0 auto auto 0;width:390px;height:620px;border:0;transform:scale(.7077);transform-origin:0 0;pointer-events:none}
 .ph:focus-visible{outline-offset:4px}
@@ -135,7 +164,7 @@ def index_page(job: Job, rows: list, out: str) -> None:
         tag = '<span class="in">In your package</span>' if job.package["id"] in r["in"] else '<span class="in x">Extra, not in the price</span>'
         inner = f'<span class="i">{r["n"]}</span><span><b>{E(r["title"])}</b><span class="t">{E(r["line"])}</span></span>'
         li += f'<li><a href="{E(r["page"])}">{inner}{tag}</a></li>' if r["state"] == "made" and r["page"] else f'<li><div class="no">{inner}<span class="in x">Not ready yet</span></div></li>'
-    body = (f'<div class="hero"><div><h1>{E(job.name)}, ready to open.</h1><p class="lede">{len(made)} things made for you. {len(inside)} belong to the {E(job.package["name"])}. The rest shows what else we can do.</p><div class="btns np">{btn}</div></div>{phone}</div>'
+    body = (f'<div class="hero"><div><h1{' class="long"' if len(job.name) > 32 else ''}>{E(job.name)}, ready to open.</h1><p class="lede">{len(made)} things made for you. {len(inside)} belong to the {E(job.package["name"])}. The rest shows what else we can do.</p><div class="btns np">{btn}</div></div>{phone}</div>'
             f'<section style="padding:0"><ol class="sv">{li}</ol></section>'
             + S.sec("What we need from you", S.ul(x for x, ok in (("Your logo. A photo of your sign or van is fine.", job.raw.get("logo")), ("5 to 10 photos of real work.", job.raw.get("photos")), ("The link customers use to leave a Google review.", job.review_url), ("Anything on these pages that is wrong. You know your business, we don't.", False)) if not ok)))
     S.put(out, "index.html", S.page(job, "Your work", body, label="Everything we made", home="", css=INDEX_CSS))
@@ -216,15 +245,18 @@ def deliver(job: Job, out: str, only=None) -> list:
         raise IntakeError([f"{out} already holds other files with the same names. Choose an empty folder."])
     os.makedirs(you, exist_ok=True)
     fonts(out)
+    done, place = {}, {s["id"]: folder_name(i, s["id"]) for i, s in enumerate(services, 1)}
+    for s in sorted(services, key=lambda s: s["id"] != "website"):                 # the website first: it sets the color and the mark for the rest
+        sid, fo = s["id"], os.path.join(out, place[s["id"]])
+        if only and sid not in only:
+            done[sid] = before.get(sid) or {"state": "not made", "note": "not asked for this time", "by": ""}
+        else:
+            done[sid] = make_one(job, s, fo, you)
+        if sid == "website" and done[sid]["state"] == "made":
+            take_colors(job, fo)
     rows = []
     for i, s in enumerate(services, 1):
-        fo = folder_name(i, s["id"])
-        if only and s["id"] not in only and s["id"] in before:
-            r = before[s["id"]]
-        elif only and s["id"] not in only:
-            r = {"state": "not made", "note": "not asked for this time", "by": ""}
-        else:
-            r = make_one(job, s, os.path.join(out, fo), you)
+        fo, r = place[s["id"]], done[s["id"]]
         page = main_page(os.path.join(out, fo)) if r["state"] == "made" else ""
         rows.append({"n": i, "id": s["id"], "title": s["title"], "line": s["line"], "in": s["in"], "state": r["state"], "note": r["note"], "by": r.get("by", ""), "folder": fo, "page": f"{fo}/{page}" if page else "",
                      "files": len(files_in(os.path.join(out, fo))) if r["state"] == "made" else 0})
@@ -238,7 +270,7 @@ def deliver(job: Job, out: str, only=None) -> list:
 
 # ------------------------------------------------------------------------------------------------ the short table, the docs, the command
 def show(job: Job, rows: list, out: str, secs: float) -> None:
-    w = 24
+    w = 27
     print(f"\n{job.name}, {job.town} {job.state}: {job.package['name']}\n")
     for r in rows:
         head = f" {r['n']:>2}  {r['title']:<{w}}  {'OK      ' if r['state'] == 'made' else 'NOT MADE'}  "

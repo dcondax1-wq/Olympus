@@ -89,23 +89,41 @@ def own_plan(job, year: int, month: int) -> list:
              "hashtags": ["#" + re.sub(r"[^A-Za-z0-9]", "", job.town), "#" + re.sub(r"[^A-Za-z0-9]", "", job.town + job.state), "#ShopLocal"], "alt": f"{job.name}: {a}. {b}"} for i, ((a, b, k), d) in enumerate(zip(ideas, days), 1)]
 
 
-POST_JS = """
-(function(){var P=JSON.parse(document.getElementById('pd').textContent),B=P.brand;
-function wrap(c,t,w){var o=[],l='';t.split(/\\s+/).forEach(function(x){var y=l?l+' '+x:x;if(c.measureText(y).width>w&&l){o.push(l);l=x}else l=y});if(l)o.push(l);return o}
-function fit(c,t,w,h,max,min,wt){for(var s=max;s>=min;s-=4){c.font=wt+' '+s+'px "Helvetica Neue",Arial,sans-serif';var L=wrap(c,t,w);if(L.length*s*1.04<=h&&L.every(function(x){return c.measureText(x).width<=w}))return{s:s,L:L}}return{s:min,L:wrap(c,t,w)}}
-function draw(cv,p,W,H){cv.width=W;cv.height=H;var c=cv.getContext('2d'),k=(p.n-1)%4,bg=[B.fill,B.soft,'#11161c','#ffffff'][k],ink=[B.ink,'#11161c','#ffffff','#11161c'][k],ac=[B.ink,B.accent,'#ffffff',B.accent][k],m=88;
-c.fillStyle=bg;c.fillRect(0,0,W,H);c.textBaseline='alphabetic';if('letterSpacing' in c)c.letterSpacing='-2px';
-var top=H>W?300:m;c.fillStyle=ac;if(k===0||k===3){c.fillRect(m,top,120,14)}else{c.beginPath();c.arc(m+28,top+28,28,0,7);c.fill()}
-var a=fit(c,p.headline,W-2*m,H>W?760:430,150,64,'800'),y=top+120+a.s*.72;c.fillStyle=ink;a.L.forEach(function(x){c.fillText(x,m,y);y+=a.s*1.04});
-if('letterSpacing' in c)c.letterSpacing='0px';var b=fit(c,p.sub,W-2*m,H>W?420:220,44,30,'400');y+=24;b.L.forEach(function(x){c.fillText(x,m,y);y+=b.s*1.35});
-var f=H>W?H-300:H-m;c.fillRect(m,f-78,W-2*m,3);c.font='700 38px "Helvetica Neue",Arial,sans-serif';c.fillText(B.name,m,f-14);c.font='400 34px "Helvetica Neue",Arial,sans-serif';c.textAlign='right';var pw=c.measureText(B.phone).width;c.textAlign='left';
-c.font='700 38px "Helvetica Neue",Arial,sans-serif';if(c.measureText(B.name).width+pw<W-2*m-40){c.font='400 34px "Helvetica Neue",Arial,sans-serif';c.fillText(B.phone,W-m-pw,f-14)}else{c.font='400 34px "Helvetica Neue",Arial,sans-serif';c.fillText(B.phone,m,f+34)}}
-var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);go(e.target)}})},{rootMargin:'600px'}):null;
-function go(cv){draw(cv,P.posts[+cv.dataset.p],1080,1080)}
+POST_JS = r"""
+(function(){var P=JSON.parse(document.getElementById('pd').textContent),B=P.brand,F='"Helvetica Neue",Arial,sans-serif',D='#11161c',W0='#ffffff',mine={};
+function wrap(c,t,w){var o=[],l='';t.split(/\s+/).forEach(function(x){var y=l?l+' '+x:x;if(c.measureText(y).width>w&&l){o.push(l);l=x}else l=y});if(l)o.push(l);return o}
+function fit(c,t,w,h,max,min,wt,lh){for(var s=max;s>min;s-=4){c.font=wt+' '+s+'px '+F;var L=wrap(c,t,w);if(L.length*s*lh<=h&&L.every(function(x){return c.measureText(x).width<=w}))return{s:s,L:L,h:L.length*s*lh}}c.font=wt+' '+min+'px '+F;L=wrap(c,t,w);return{s:min,L:L,h:L.length*min*lh}}
+function text(c,t,x,y,w,h,max,min,wt,col,al){var lh=+wt>600?1.04:1.34;if('letterSpacing' in c)c.letterSpacing=+wt>600?'-2px':'0px';var f=fit(c,t,w,h,max,min,wt,lh);c.fillStyle=col;c.textAlign=al||'left';f.L.forEach(function(l,i){c.fillText(l,x,y+f.s*.78+i*f.s*lh)});c.textAlign='left';if('letterSpacing' in c)c.letterSpacing='0px';return y+f.h}
+function icon(c,n,x,y,s,col,al){return new Promise(function(ok){var b=P.icons[n]||P.icons.check,i=new Image();i.onload=function(){c.save();c.globalAlpha=al==null?1:al;c.drawImage(i,x,y,s,s);c.restore();ok()};i.onerror=ok;
+i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 64 64" fill="none" stroke="'+col+'" color="'+col+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+b+'</svg>')})}
+function foot(c,W,y,col,line){c.fillStyle=col;if(line!==false){c.fillRect(80,y-70,W-160,3)}c.font='700 36px '+F;var n=c.measureText(B.name).width;c.fillText(B.name,80,y-10);c.font='400 34px '+F;var p=c.measureText(B.phone).width;if(n+p<W-220)c.fillText(B.phone,W-80-p,y-10);else c.fillText(B.phone,80,y+34)}
+function round(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+var L={
+bold:async function(c,p,W,H,t,b){c.fillStyle=B.fill;c.fillRect(0,0,W,H);await icon(c,p.icon,W-620,H-(H>W?1000:700),760,B.ink,.16);var y=text(c,p.headline,80,t,W-160,H*.42,170,72,'800',B.ink);text(c,p.sub,80,y+32,W-300,H*.24,46,30,'400',B.ink);foot(c,W,b,B.ink)},
+burst:async function(c,p,W,H,t,b){c.fillStyle=D;c.fillRect(0,0,W,H);var cx=W/2,cy=H*.44,q=[B.soft,B.fill,W0];for(var r=0;r<9;r++)for(var k=0,n=14+r*5;k<n;k++){var a=k/n*6.2832+r*.31,R=330+r*86,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;if(y>b-120||x<-20||x>W+20||y<-20)continue;c.fillStyle=q[(k+r)%3];c.beginPath();c.arc(x,y,5+r*1.6,0,7);c.fill()}
+c.fillStyle=D;c.beginPath();c.arc(cx,cy,356,0,7);c.fill();var f=fit(c,p.headline,600,330,120,48,'800',1.04);var y=text(c,p.headline,cx,cy-f.h/2-(p.label?20:0),600,330,120,48,'800',W0,'center');if(p.label)text(c,p.label,cx,y+24,520,60,40,28,'400',B.soft,'center');foot(c,W,b,W0,false)},
+number:async function(c,p,W,H,t,b){c.fillStyle=B.soft;c.fillRect(0,0,W,H);c.font='800 '+(H>W?1100:900)+'px '+F;c.fillStyle=B.fill;c.globalAlpha=.16;var s=String(p.k);c.textAlign='right';c.fillText(s,W+20,H-(H>W?360:130));c.textAlign='left';c.globalAlpha=1;c.fillStyle=B.fill;c.beginPath();c.arc(124,t+44,44,0,7);c.fill();c.font='800 46px '+F;c.fillStyle=B.ink;c.textAlign='center';c.fillText(s,124,t+61);c.textAlign='left';
+var y=text(c,p.headline,80,t+140,W-200,H*.34,136,64,'800',D);text(c,p.sub,80,y+28,W-260,H*.26,46,30,'400',D);foot(c,W,b,D)},
+ticket:async function(c,p,W,H,t,b){c.fillStyle=B.fill;c.fillRect(0,0,W,H);var y0=t-10,h=b-150-y0,m=60;round(c,m,y0,W-2*m,h,36);c.fillStyle=W0;c.fill();c.fillStyle=B.fill;var ny=y0+h-190;[m,W-m].forEach(function(x){c.beginPath();c.arc(x,ny,34,0,7);c.fill()});for(var x=m+60;x<W-m-50;x+=30)c.fillRect(x,ny-2,16,4);
+if(p.label){c.font='700 34px '+F;c.fillText(p.label,m+60,y0+84)}var y=text(c,p.headline,m+60,y0+124,W-2*m-120,h*.4,120,60,'800',D);text(c,p.sub,m+60,y+20,W-2*m-120,ny-y-50,40,27,'400',D);c.font='800 54px '+F;c.fillStyle=B.accent;c.fillText(B.phone,m+60,ny+114);foot(c,W,b,B.ink,false)},
+split:async function(c,p,W,H,t,b){var top=H>W?820:470;c.fillStyle=W0;c.fillRect(0,0,W,H);c.fillStyle=B.fill;c.fillRect(0,0,W,top);await icon(c,p.icon,H>W?W/2-230:W-520,H>W?230:20,H>W?460:430,B.ink);if(H<=W){c.font='700 36px '+F;c.fillStyle=B.ink;c.fillText(p.label||'What we do',80,t+20)}var y=text(c,p.headline,80,top+64,W-160,(H-top)*.4,124,60,'800',D);text(c,p.sub,80,y+20,W-160,b-110-y-20,44,28,'400',D);foot(c,W,b,D)},
+photo:async function(c,p,W,H,t,b){var im=mine[p.n],bar=H>W?620:330;c.fillStyle=D;c.fillRect(0,0,W,H);if(im){var s=Math.max(W/im.width,(H-bar)/im.height),w=im.width*s,h=im.height*s;c.save();c.beginPath();c.rect(0,0,W,H-bar);c.clip();c.drawImage(im,(W-w)/2,(H-bar-h)/2,w,h);c.restore()}else{c.fillStyle='#232b36';c.fillRect(0,0,W,H-bar);c.strokeStyle='#8791a5';c.lineWidth=4;c.setLineDash([22,18]);round(c,70,H>W?270:70,W-140,H-bar-(H>W?340:140),28);c.stroke();c.setLineDash([]);text(c,'Your photo goes here',W/2,(H-bar)/2-40+(H>W?90:0),W-240,120,64,40,'800',W0,'center');text(c,p.idea||'Tap Use my photo',W/2,(H-bar)/2+50+(H>W?90:0),W-280,150,38,28,'400','#c9d1dc','center')}
+c.fillStyle=B.fill;c.fillRect(0,H-bar,W,bar);text(c,p.headline,80,H-bar+44,W-160,bar-(H>W?360:180),84,44,'800',B.ink);foot(c,W,b,B.ink,false)},
+quote:async function(c,p,W,H,t,b){c.fillStyle=B.fill;c.fillRect(0,0,W,H);c.fillStyle=B.ink;c.globalAlpha=.9;[80,250].forEach(function(x){c.beginPath();c.arc(x+62,t+70,62,0,7);c.fill();c.beginPath();c.moveTo(x+124,t+70);c.quadraticCurveTo(x+124,t+190,x+20,t+220);c.quadraticCurveTo(x+74,t+160,x+62,t+100);c.fill()});c.globalAlpha=1;var y=text(c,p.headline,80,t+290,W-160,H*.3,120,60,'800',B.ink);text(c,p.sub,80,y+24,W-160,b-110-y-24,44,28,'400',B.ink);foot(c,W,b,B.ink)},
+ask:async function(c,p,W,H,t,b){c.fillStyle=W0;c.fillRect(0,0,W,H);var f=fit(c,p.headline,W-300,H*.32,104,52,'800',1.04),h=f.h+110;round(c,80,t,W-220,h,44);c.fillStyle=D;c.fill();c.beginPath();c.moveTo(150,t+h-4);c.lineTo(150,t+h+58);c.lineTo(230,t+h-4);c.fill();text(c,p.headline,130,t+52,W-300,H*.32,104,52,'800',W0);var y=t+h+90,g=fit(c,p.sub,W-340,b-130-y-90,44,28,'400',1.34);round(c,180,y,W-260,g.h+80,44);c.fillStyle=B.soft;c.fill();text(c,p.sub,228,y+42,W-340,b-130-y-90,44,28,'400',D);foot(c,W,b,D)},
+frame:async function(c,p,W,H,t,b){c.fillStyle=W0;c.fillRect(0,0,W,H);c.strokeStyle=B.fill;c.lineWidth=36;c.strokeRect(18,18,W-36,H-36);await icon(c,p.icon,W/2-80,t+10,160,B.accent);var y=text(c,p.headline,W/2,t+210,W-220,H*.32,130,60,'800',D,'center');text(c,p.sub,W/2,y+28,W-260,b-110-y-28,44,28,'400',D,'center');foot(c,W,b-10,D,false)},
+list:async function(c,p,W,H,t,b){c.fillStyle=D;c.fillRect(0,0,W,H);var y=text(c,p.headline,80,t,W-160,H*.26,110,56,'800',W0)+36,it=p.items,s=Math.min(130,(b-110-y)/it.length);it.forEach(function(x,i){var yy=y+i*s;c.fillStyle='#3a4450';c.fillRect(80,yy,W-160,2);c.fillStyle=B.fill;round(c,80,yy+s/2-22,44,44,10);c.fill();c.strokeStyle=B.ink;c.lineWidth=6;c.beginPath();c.moveTo(92,yy+s/2);c.lineTo(100,yy+s/2+10);c.lineTo(114,yy+s/2-10);c.stroke();text(c,x,156,yy+s/2-24,W-240,56,44,26,'400',W0)});foot(c,W,b,W0,false)}};
+async function draw(cv,p,W,H){cv.width=W;cv.height=H;var c=cv.getContext('2d'),story=H>W;await (L[p.look]||L.bold)(c,p,W,H,story?280:84,story?H-300:H-70)}
+var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);go(e.target)}})},{rootMargin:'800px'}):null;
+function go(cv){return draw(cv,P.posts[+cv.dataset.p],1080,1080)}
 document.querySelectorAll('canvas[data-p]').forEach(function(cv){io?io.observe(cv):go(cv)});
-document.addEventListener('click',function(e){var b=e.target.closest('[data-save]');if(!b)return;var i=+b.dataset.save,p=P.posts[i],s=b.dataset.k==='story',cv=document.createElement('canvas');draw(cv,p,1080,s?1920:1080);
-cv.toBlob(function(bl){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=P.slug+'-'+p.date+(s?'-story':'')+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)},'image/png')})})();
+document.addEventListener('change',function(e){var i=e.target;if(!i.dataset.photo||!i.files[0])return;var p=P.posts[+i.dataset.photo],im=new Image();im.onload=function(){mine[p.n]=im;go(document.querySelector('canvas[data-p="'+i.dataset.photo+'"]'))};im.src=URL.createObjectURL(i.files[0])});
+document.addEventListener('click',async function(e){var b=e.target.closest('[data-save]');if(!b)return;var i=+b.dataset.save,p=P.posts[i],s=b.dataset.k==='story',cv=document.createElement('canvas');await draw(cv,p,1080,s?1920:1080);
+cv.toBlob(async function(bl){var n=P.slug+'-'+p.date+(s?'-story':'')+'.png',f=new File([bl],n,{type:'image/png'});if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(x){if(x.name==='AbortError')return}}
+var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)},'image/png')})})();
 """
+LOOK_OF = {"holiday": "burst", "offer": "ticket", "booking": "bold", "season": "bold", "tip": "number", "service": "split", "team": "photo", "bts": "photo", "photo": "photo", "review": "quote", "thanks": "quote", "faq": "ask", "question": "ask", "local": "frame", "engage": "frame",
+           "checklist": "list", "hours": "list"}
 
 
 def social(job, out) -> str:
@@ -118,31 +136,46 @@ def social(job, out) -> str:
         posts, checks = plan["posts"], list(plan["checks"])
     except ValueError:
         posts, own = own_plan(job, first.year, first.month), True
+    clean = lambda t: re.sub(r"\s+", " ", str(t).replace("*", "")).strip()
     for p in posts:                                         # the packs assume online booking and heating work: only say it when the intake does
         p["caption"] = p["caption"].replace("Book online: ", "More: ").replace(" or book at ", " or see ")
         if job.trade["key"] == "plumber":
             p["hashtags"] = [h for h in p["hashtags"] if h.lower() not in ("#hvac", "#heatingandcooling", "#acrepair", "#furnace")] or p["hashtags"]
-    clean = lambda t: re.sub(r"\s+", " ", str(t).replace("*", "")).strip()
     tag = lambda p: " ".join(p["hashtags"][:5])
+    from agency.content import designs as DS
+    turn, tips, used = 0, 0, set()
+    for p in posts:
+        if p["kind"] == "service" and not own:              # only what this client really does
+            n, l = job.services[turn % len(job.services)]
+            p.update(headline=n, sub=dot(l) + "Call and tell us what you need.", caption=f"{n} in {job.town}\n\n{dot(l)}Call {job.phone} and tell us what you need.", check="", alt=f"{job.name}: {n} in {job.town}.")
+            turn += 1
+        p["look"] = LOOK_OF.get(p["kind"], "bold")
+        if p["kind"] == "engage" and "frame" in used:
+            p["look"] = "ask"
+        used.add(p["look"])
+        tips += p["look"] == "number"
+        p["k"] = tips
+        if p["look"] == "list":
+            p["items"] = [f"{a}: {b}" for a, b in job.hours_rows] if p["kind"] == "hours" and job.hours_rows else [clean(x if isinstance(x, str) else x.get("t") or x.get("text") or "") for x in (p.get("items") or []) if x] or [n for n, _ in job.services]
     rows = [["Date", "Day", "Time", "Caption", "Hashtags", "Picture description", "Ask the owner first", "Photo idea"]]
     data, h = [], ""
     for i, p in enumerate(posts):
-        data.append({"n": i + 1, "date": p["date"], "headline": clean(p["headline"]), "sub": clean(p.get("sub") or "")})
+        data.append({"n": i + 1, "date": p["date"], "headline": clean(p["headline"]), "sub": clean(p.get("sub") or ""), "label": clean(p.get("label") or ""), "look": p["look"], "k": p["k"], "icon": p.get("icon") or "check", "idea": clean(p.get("photo_idea") or "")[:90], "items": p.get("items") or []})
         rows.append([p["date"], p["weekday"], p["time"], p["caption"], tag(p), p["alt"], p.get("check") or "", p.get("photo_idea") or ""])
         d = dt.date.fromisoformat(p["date"])
         t = dt.time.fromisoformat(p["time"])
         q = f'<p class="m"><b>Is this true?</b> {E(p["check"])}</p>' if p.get("check") else ""
         h += (f'<article class="po"><canvas data-p="{i}" width="1080" height="1080" role="img" aria-label="{E(p["alt"])}"></canvas><div>'
               + S.copy(f"{d:%A}, {d:%B} {d.day}", p["caption"] + "\n\n" + tag(p), f"Best around {t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}") + q
-              + f'<div class="btns np"><button class="btn s" type="button" data-save="{i}">Save picture</button><button class="btn s" type="button" data-save="{i}" data-k="story">Save as story</button></div></div></article>')
+              + f'<div class="btns np"><button class="btn s" type="button" data-save="{i}">Save picture</button><button class="btn s" type="button" data-save="{i}" data-k="story">Save as story</button>' + (f'<label class="btn s up">Use my photo<input type="file" accept="image/*" data-photo="{i}"></label>' if p["look"] == "photo" else "") + '</div></div></article>')
     S.put(out, "posts.csv", csv_text(rows))
     p = K.palette(job.color)
-    js = json.dumps({"slug": job.slug, "brand": {"fill": p["fill"], "ink": p["ink"], "soft": p["soft"], "accent": p["accent"], "name": job.name, "phone": job.phone}, "posts": data}, ensure_ascii=False).replace("</", "<\\/")
-    css = ".po{display:grid;gap:16px 40px;padding:32px 0;border-top:1px solid var(--line)}.po canvas{width:100%;max-width:440px;height:auto;aspect-ratio:1;border-radius:14px;border:1px solid var(--line)}.po .cp{margin-bottom:8px}@media(min-width:760px){.po{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}@media print{.po{break-inside:avoid;grid-template-columns:2in 1fr}}"
+    js = json.dumps({"slug": job.slug, "icons": {k: DS.ICONS[k] for k in sorted({d["icon"] for d in data} | {"check"}) if k in DS.ICONS}, "brand": {"fill": p["fill"], "ink": p["ink"], "soft": p["soft"], "accent": p["accent"], "name": job.name, "phone": job.phone}, "posts": data}, ensure_ascii=False).replace("</", "<\\/")
+    css = ".up{position:relative;overflow:hidden;margin:0}.up input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.up:focus-within{outline:3px solid var(--ink);outline-offset:2px}.po{display:grid;gap:16px 40px;padding:32px 0;border-top:1px solid var(--line)}.po canvas{width:100%;max-width:440px;height:auto;aspect-ratio:1;border-radius:14px;border:1px solid var(--line)}.po .cp{margin-bottom:8px}@media(min-width:760px){.po{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}@media print{.po{break-inside:avoid;grid-template-columns:2in 1fr}}"
     qs = S.sec("Yes or no first", S.checks(checks, "q"), "If the answer is no, skip that post.") if checks else ""
     body = qs + f'<section><h2>{first:%B %Y}</h2><p class="soft">Change any word. A real photo beats a drawn picture every time.</p>{h}</section><script type="application/json" id="pd">{js}</script>'
     S.put(out, "social-posts.html", S.page(job, "Social posts", body, h1=f"{len(posts)} posts for {first:%B}", lede="Save the picture, copy the words, post. Or load the list into your scheduler.", css=css, js=POST_JS))
-    return f"{len(posts)} posts for {first:%B %Y}, square + story pictures" + (f", {len(checks)} question{'s' if len(checks) != 1 else ''} for the owner" if checks else "") + ("; general words (no pack for this trade)" if own else "")
+    return f"{len(posts)} posts for {first:%B %Y} in {len({d['look'] for d in data})} layouts, square + story" + (f", {len(checks)} question{'s' if len(checks) != 1 else ''} for the owner" if checks else "") + ("; general words (no pack for this trade)" if own else "")
 
 
 # ------------------------------------------------------------------------------------------------ ads

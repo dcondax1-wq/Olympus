@@ -28,7 +28,7 @@ MAKERS = {
     "portal": (None, papers.portal),
 }
 # files another tool makes for the owner: they never stay in a client folder
-OWNER_FILES = ("followups.txt", "sales.json", "check.json", "site.json", "report.json")
+OWNER_FILES = ("followups.txt", "sales.json", "check.json", "site.json", "report.json", "before_launch.txt")
 OWNER_WORDS = ("notes", "followup", "internal", "owner")
 
 

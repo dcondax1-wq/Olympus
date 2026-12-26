@@ -130,7 +130,7 @@ def care(job, out) -> str:
             + S.sec("The next twelve", f'<div class="scr"><table><thead><tr><th>Month</th><th>What</th><th>Done</th></tr></thead><tbody>{grid}</tbody></table></div>', "Ticks stay on this device.")
             + S.sec("How to ask for a change", "<p>Write one email: what to change, and the new words or photo. One email for several changes is best.</p>")
             + S.sec("If you ever leave", f"<p>Stop with {c['notice_days']} days' notice after the first {c['term_months']} months. You get a full copy of your files, and your domain was always yours.</p>"))
-    css = "td{vertical-align:middle;padding-top:4px;padding-bottom:4px}.bx{display:grid;place-items:center;width:44px;height:44px;margin:0}.bx input{width:24px;height:24px;min-height:0;accent-color:var(--good)}"
+    css = "td{vertical-align:middle;padding-top:4px;padding-bottom:4px}.bx{display:block;margin:0}"
     S.put(out, "care-plan.html", S.page(job, "Care plan", body, h1="We keep it right, month after month", lede="What gets checked, when, and how you ask for a change.", css=css))
     return f"12 months of checks, {c['edit_minutes']} minutes of edits a month"
 

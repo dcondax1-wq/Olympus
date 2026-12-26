@@ -47,7 +47,7 @@ ul.l,ol.l{list-style:none;margin:0;padding:0}ul.l>li,ol.l>li{padding:12px 0;bord
 ul.l b,ol.l b{font-weight:650}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:8px;border:1.5px solid var(--line2);background:none;color:var(--ink);font:650 1rem/1.1 var(--sans);text-decoration:none;cursor:pointer}
 .btn.p{background:var(--fill);border-color:var(--fill);color:var(--on)}
-.btn.s{min-height:44px;padding:0 16px;font-size:.9375rem}
+.btn.s{min-height:48px;padding:0 16px;font-size:.9375rem}
 .btn:hover,.tb:hover{border-color:var(--ink)}.btn.p:hover{background:var(--press);border-color:var(--press)}.btn:active{opacity:.75}.btns{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .txt{white-space:pre-wrap;margin:8px 0;padding:0 0 0 16px;border-left:2px solid var(--line2);font:inherit;max-width:66ch}
@@ -57,12 +57,12 @@ table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;v
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
 label{display:block;font-weight:600;margin:0 0 4px}input,textarea,select{width:100%;min-height:48px;padding:8px 12px;font:inherit;font-size:1rem;color:inherit;background:var(--sf);border:1.5px solid var(--line2);border-radius:8px}textarea{min-height:96px}
 .f{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.ck{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-weight:400;margin:0;min-height:48px;cursor:pointer}.ck input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--good)}
+.ck{display:flex;gap:4px;align-items:flex-start;padding:0;border-top:1px solid var(--line);font-weight:400;margin:0;min-height:48px;cursor:pointer}.ck span{padding:12px 0}.ck span span{padding:0}input[type=checkbox]{-webkit-appearance:none;appearance:none;width:48px;height:48px;min-height:0;flex:none;margin:0 0 0 -12px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:8px}input[type=checkbox]::before{content:"";width:24px;height:24px;border:1.5px solid var(--line2);border-radius:6px;background:var(--sf);grid-area:1/1}input[type=checkbox]::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg);opacity:0;grid-area:1/1}input[type=checkbox]:checked::before{background:#0b7a55;border-color:#0b7a55}input[type=checkbox]:checked::after{opacity:1}
 .ck:has(input:checked) span{color:var(--soft)}
 footer{border-top:1px solid var(--line);padding:32px 0 calc(48px + env(safe-area-inset-bottom));color:var(--soft);font-size:.9375rem}
 @media(max-width:560px){.w{padding:0 20px}.scr{margin:0 -20px;padding:0 20px}h1{margin-top:32px}.lh small{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{:root,[data-theme=dark]{--bg:#fff;--sf:#fff;--ink:#000;--soft:#333;--line:#ccc;color-scheme:light}.np{display:none!important}h1{margin-top:16px;font-size:30pt}section{padding:16px 0;break-inside:avoid}body{font-size:10.5pt}.w{max-width:none;padding:0}input,textarea{border:0;border-bottom:1px solid #999;border-radius:0;min-height:0;padding:2px 0}}
+@media print{.ck input{display:block}input[type=checkbox]::before{display:block;border:1px solid #000}:root,[data-theme=dark]{--bg:#fff;--sf:#fff;--ink:#000;--soft:#333;--line:#ccc;color-scheme:light}.np{display:none!important}h1{margin-top:16px;font-size:30pt}section{padding:16px 0;break-inside:avoid}body{font-size:10.5pt}.w{max-width:none;padding:0}input,textarea{border:0;border-bottom:1px solid #999;border-radius:0;min-height:0;padding:2px 0}}
 """
 HEAD_JS = ("(function(){var d=document.documentElement,t;try{t=localStorage.getItem('look')}catch(e){}"
            "d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')})()")
@@ -90,6 +90,8 @@ def initials(name: str) -> str:
 
 def mark(job, size: int = 64, bg: str | None = None, ink: str | None = None) -> str:
     """The letter mark: used only until there is a real logo."""
+    if job.mark_svg and not bg:                                             # the website's own mark, so every page shows the same one
+        return re.sub(r"<svg ", f'<svg width="{size}" height="{size}" role="img" aria-label="{esc(job.name)}" ', job.mark_svg.strip(), count=1)
     p = K.palette(job.color)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="{size}" height="{size}" role="img" aria-label="{esc(job.name)}"><rect width="64" height="64" rx="14" fill="{bg or p["fill"]}"/>'
             f'<text x="32" y="42" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="-1" fill="{ink or p["ink"]}">{esc(initials(job.name))}</text></svg>')

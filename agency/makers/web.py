@@ -41,7 +41,7 @@ def site_record(job) -> dict:
     """The intake as the record agency/build_site.py renders. Their own words win over the trade's general ones."""
     tr = job.trade
     lead = {"name": job.name, "category": tr["key"] or "builder", "slug": job.slug, "phone": job.phone, "phone_e164": job.e164, "email": job.email, "opening_hours": job.hours["raw"],
-            "address": {"city": job.town, "state": job.state, "street_line": job.address, "line": job.address_line, "postcode": job.zip}, "facebook": job.facebook, "instagram": job.instagram}
+            "address": {"city": job.town, "state": job.state, "street": re.sub(r"^\d+[A-Za-z]?\s+", "", job.address.split(",")[0]), "street_line": job.address, "line": job.address_line, "postcode": job.zip}, "facebook": job.facebook, "instagram": job.instagram}
     look = job.raw.get("look") if job.raw.get("look") in B.TEMPLATE_IDS else (C.BY_KEY[tr["key"]].template if tr["key"] else tr["art"])
     s = B.site_from_lead(lead, job.cfg, look)
     s["business"].update(trade_label=tr["label"], schema=tr["schema"])
@@ -53,8 +53,11 @@ def site_record(job) -> dict:
     c["services"] = [{"title": n, "line": l, "icon": icons[i % len(icons)]} for i, (n, l) in enumerate(job.services)]
     if job.tagline:
         c["headline"] = job.tagline
+    names = [n for n, _ in job.services]                # the trade's general lines name work this client may not do: say only theirs
+    lst = (", ".join([names[0]] + [n.lower() for n in names[1:-1]]) + " and " + names[-1].lower()) if len(names) > 1 else names[0]
+    c["sub"] = job.about or f"{lst}. Call {job.name} and tell us what you need."
     if job.about:
-        c["about"] = c["sub"] = job.about
+        c["about"] = job.about
     if len(job.areas) > 1:
         c["why"].insert(0, {"title": "Where we work", "line": ", ".join(job.areas), "icon": "pin"})
     s["agency"], s["demo_url"] = {k: job.agency.get(k, "") for k in ("name", "your_name", "phone", "email", "website")}, ""
@@ -120,6 +123,9 @@ def build_website(job, out, s) -> str:
                      + "".join(f'<img src="img/{p}" alt="{E(job.name)}, photo {i}" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px">' for i, p in enumerate(photos, 1)) + "</div></div></section>\n")
             t = t.replace('<section class="section" id="hours"', strip + '<section class="section" id="hours"', 1)
         files[name] = t
+    if not job.trade["key"]:                            # no drawing of somebody else's trade: their letters, large
+        plain = f'<div class="art"><svg viewBox="0 0 400 320" role="img" aria-label="{E(job.name)}"><rect x="90" y="50" width="220" height="220" rx="48" class="a1"/><text x="200" y="196" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="100" fill="var(--accent-ink)">{E(S.initials(job.name))}</text></svg></div>'
+        files["index.html"] = re.sub(r'(?s)<div class="art">.*?</svg>\s*</div>', lambda m: plain, files["index.html"], count=1)
     for n, t in files.items():
         S.put(out, n, t)
     rep = B.sitecheck.check_dir(out, palette=B.THEMES[s["theme"]]["palette"], pairs=B.CONTRAST, mode="demo" if job.sample else "final")
@@ -232,7 +238,7 @@ def brand(job, out) -> str:
            f".bc.fr{{background:{p['fill']};color:{p['ink']};flex-direction:column;align-items:flex-start;border:0}}.bc.fr span{{font-size:.9375rem}}.bc .q{{flex:none}}.bc .q svg{{width:104px;height:104px;display:block}}@media print{{.bc{{width:3.5in;height:2in}}}}.mk{{display:flex;gap:24px;align-items:end;flex-wrap:wrap}}")
     ratio = K.contrast(p["fill"], p["ink"])
     body = (S.sec("The mark", (f'<p>Your own logo comes first: <a href="{logo}">{logo}</a>. The letter mark is for tiny places.</p>' if logo else "<p>A letter mark, until there is a real logo. It holds its shape down to 32 pixels.</p>") + f'<div class="mk">{S.mark(job, 128)}{S.mark(job, 64)}{S.mark(job, 32)}{S.mark(job, 64, "#11161c", "#ffffff")}</div><p style="margin-top:16px">Files: <a href="mark.svg">in color</a>, <a href="mark-one-color.svg">one color</a></p>')
-            + S.sec("Colors", '<div class="pal">' + "".join(f'<div style="background:{c};color:{i}"><b>{n}</b><span class="num">{c}</span></div>' for n, c, i in colors) + f'</div><p class="soft" style="margin-top:16px">Text on the main color reads at {ratio:.1f} to 1. The minimum is 4.5.</p>', "From your brand color." if job.raw.get("brand_color") else "A starting point. Tell us the color of your van or sign.")
+            + S.sec("Colors", '<div class="pal">' + "".join(f'<div style="background:{c};color:{i}"><b>{n}</b><span class="num">{c}</span></div>' for n, c, i in colors) + f'</div><p class="soft" style="margin-top:16px">Text on the main color reads at {ratio:.1f} to 1. The minimum is 4.5.</p>', "From your brand color." if job.own_color else "A starting point. Tell us the color of your van or sign.")
             + S.sec("Business card", front + back + '<button class="btn np" type="button" data-print>Print</button>', "3.5 by 2 inches. The code saves you as a contact.")
             + S.sec("Email signature", f'<div style="background:#fff;padding:16px;border-radius:10px;overflow-x:auto">{sig}</div><p style="margin-top:16px">Open <a href="email-signature.html">the signature page</a>, select it all, copy, and paste it into your mail settings.</p>')
             + S.sec("How you sound", S.ul(["Say what you do, then how to reach you.", "Say \"we\" and \"you\". Skip words like premier, trusted or quality: everyone uses them.", "Never print a claim you cannot show a paper for."])))
