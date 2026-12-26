@@ -7,8 +7,8 @@
  * the PC report (ren-live.js: the MFFU 7-day rule, account milestones) and the money file (real payouts). No sample data. */
 import * as C from './plancore.js?v=6';
 import { A, h, clear, now, save, commit, snap, sheet, closeSheet, closeAll, repaintSheet, toast, icon, ico, btn, field, select, openTask, toggleDone, quickAdd,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { itemsFor, openItem, openEvent } from './plancal.js?v=10';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, wcMore, wcStrip, textSheet, slot, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
+import { itemsFor, openItem, openEvent } from './plancal.js?v=11';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;   // 'Mon, Jan 20'
 const lines = (s) => String(s || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
@@ -242,6 +242,7 @@ export function renderWeekly(root) {
   const move = (k) => { A.day = C.addDays(A.day, k); A.render(); };
   root.appendChild(dateBar(C.weekLabel(ws), () => move(-7), () => move(7), cur ? null : ['Back to this week', () => { A.day = T.day; A.render(); }], ['Previous week', 'Next week'], ['Previous', 'Next']));
   root.appendChild(wcStrip(days, A.day, (d) => { A.day = d; A.render(); }, stripMarks(T), T.day));
+  if (cur) root.appendChild(slot('week-top'));
   /* 1. the selected day's events */
   root.appendChild(appointments(T));
   /* 2. what this week is for: priorities and weekly goals (side by side from 600 px) */
@@ -250,6 +251,7 @@ export function renderWeekly(root) {
   root.appendChild(h('div', { class: 'wc-grid2' }, upcoming(T, ws, we, cur), deadlinesPanel(T)));
   /* 4. folded: habits, wins, waiting-on, the weekly review */
   root.appendChild(reviewFold(T, ws, we, cur));
+  if (cur) root.appendChild(slot('week-end'));
 }
 function reviewFold(T, ws, we, cur) {
   const live = A.st.habits.filter((x) => !x.archived), wins = C.winsOfWeek(A.st, ws).length + (cur ? liveWins().length : 0), wait = C.waitingOpen(A.st, A.tasks).length;
