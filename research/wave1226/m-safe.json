@@ -29,17 +29,17 @@
    "p": "research/memelab/safe.md"
   },
   {
-   "t": "Weak and not proven. The one-hour test is still running; at 30 minutes our own red team found the ranking no better than a coin toss (51% right pairs on 133 coins).",
+   "t": "Weak and not proven. The pass mark on the flag was NOT met after one hour (22 of 38 flagged coins died, 23 of 60 without the flag), and the ranking by points was not better than a coin toss (47% right pairs, a toss is 50%; the red team found 51% at 30 minutes). A low score never means safe.",
    "k": "result",
    "p": "research/memelab/safe.md"
   },
   {
-   "t": "2169 of 3033 new Solana coins shared their name with another new coin met the same evening; 205 carried a famous coin's name",
+   "t": "2440 of 3380 new Solana coins shared their name with another new coin met the same evening; 225 carried a famous coin's name",
    "k": "found",
    "p": "research/memelab/safe.md"
   },
   {
-   "t": "Side test: one model learned on older coins and checked on newer ones ranks them at 0.762 (0.5 = coin toss, its mark was 0.65), against 0.512 for simply looking at the money in the pool",
+   "t": "Side test: one model learned on older coins and checked on newer ones ranks them at 0.692 (0.5 = coin toss, its mark was 0.65), against 0.432 for simply looking at the money in the pool",
    "k": "test",
    "p": "research/memelab/safe.md"
   }

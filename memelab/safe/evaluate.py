@@ -336,8 +336,8 @@ def page(d):
             continue
         out += ["## " + name, "", "| coins | n | died | share | could be (95%) |", "|---|---|---|---|---|"]
         out += ["| %s | %d | %d | %s | %s |" % (w, v["n"], v["died"], pct(v["rate"]), rng(v)) for w, v in (("flagged, 50 points or more", x["main"]["flagged"]), ("not flagged", x["main"]["unflagged"]), ("**all (the base rate)**", x["main"]["all"]))]
-        out += ["", "Chance that luck alone makes a gap this big: %s. Pass mark met: %s. Not looked at in time: %d (all counted as dead, the shares are %s flagged, %s not flagged)."
-                % ("under 0.1%" if x["main"]["p"] < 0.001 else "%.1f%%" % (100 * x["main"]["p"]), "yes" if x["passed"] else "**no**", x["unknown"], pct(x["unknown_as_dead"]["flagged"]["rate"]), pct(x["unknown_as_dead"]["unflagged"]["rate"])), "",
+        out += ["", "Chance that luck alone makes a gap this big: %s. %s: %s. Not looked at in time: %d (all counted as dead, the shares are %s flagged, %s not flagged)."
+                % ("under 0.1%" if x["main"]["p"] < 0.001 else "%.1f%%" % (100 * x["main"]["p"]), "Pass mark met" if k == "hour" else "Same mark met here (a side question, it does not count as a pass)", "yes" if x["passed"] else "**no**", x["unknown"], pct(x["unknown_as_dead"]["flagged"]["rate"]), pct(x["unknown_as_dead"]["unflagged"]["rate"])), "",
                 "By points: " + "; ".join("%d to %d: %d of %d died" % (b["from"], b["to"], b["died"], b["n"]) for b in x["bands"]) + ".", "",
                 "By chain: " + "; ".join("%s flagged %d of %d, not flagged %d of %d" % (c, v["flagged"]["died"], v["flagged"]["n"], v["unflagged"]["died"], v["unflagged"]["n"]) for c, v in x["by_chain"].items()) + ".", "",
                 "One coin per maker: flagged %d of %d, not flagged %d of %d. Only red flag points, no doubt points: %d of %d against %d of %d." % tuple(
