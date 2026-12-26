@@ -13,7 +13,7 @@ body.dt {
   --tab-bg: rgba(255, 255, 255, .92); --tab-line: rgba(10, 14, 24, .13); --tab-on: #6338D6; --tab-off: #535C6B; background-color: #FFFFFF;
 }
 .dt-page dl, .dt-page dd, .dt-page ul { margin: 0; padding: 0; list-style: none; }
-.dt-page svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dt-page svg:where(:not(.ix *)) { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the hero: the field, then the words under its newest thread. The words sit on the black in front of the field, never on the threads */
 /* the edge under the threads is soft only while they glide in from the film; afterwards the field ends by itself */
