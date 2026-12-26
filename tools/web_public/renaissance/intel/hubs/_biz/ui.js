@@ -7,6 +7,7 @@ export const $$ = F.money;
 export const pct = (v, d = 0) => (v == null || !Number.isFinite(v) ? 'not yet' : `${(v * 100).toFixed(d)}%`);
 export const n0 = (v) => (v == null ? 'not yet' : Math.round(v).toLocaleString('en-US'));
 export const dur = (m) => (m >= 60 ? `${Math.round(m / 6) / 10} h` : `${Math.round(m)} min`);
+export const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 export const plural = (n, w, many) => `${n0(n)} ${n === 1 ? w : many || w + 's'}`;
 function put(e, kids) { for (const k of kids.flat(9)) if (k != null && k !== false && k !== '') e.append(k.nodeType ? k : String(k)); return e; }
 export function h(t, a, ...kids) {
@@ -64,7 +65,7 @@ export const short$ = (v) => { const a = Math.abs(v), t = a >= 1e6 ? `${(a / 1e6
 const nice = (v) => { if (v <= 0) return 1; const k = 10 ** Math.floor(Math.log10(v)); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].map((m) => m * k).find((x) => x >= v); };
 /** stacked columns: rows [{ label, tip, dim, v: [a, b, ...] }]; down = values drawn below the line */
 export function cols(rows, o = {}) {
-  const W = 340, H = o.h || 168, L = 38, B = 20, T = 8, up = nice(Math.max(1, ...rows.map((r) => D.sum(r.v)))), dn = o.down ? nice(Math.max(1, ...rows.map((r) => D.sum(r.down || [0])))) : 0, k = (H - T - B) / (up + dn), y0 = T + up * k, w = (W - L) / rows.length, bw = Math.min(24, w * 0.62), fm = o.fmt || short$;
+  const W = 340, H = o.h || 168, L = 38, B = 20, T = 8, up = o.int ? 2 * Math.ceil(Math.max(2, ...rows.map((r) => D.sum(r.v))) / 2) : nice(Math.max(1, ...rows.map((r) => D.sum(r.v)))), dn = o.down ? nice(Math.max(1, ...rows.map((r) => D.sum(r.down || [0])))) : 0, k = (H - T - B) / (up + dn), y0 = T + up * k, w = (W - L) / rows.length, bw = Math.min(24, w * 0.62), fm = o.fmt || short$;
   const g = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
   for (const v of [up, up / 2, 0].concat(dn ? [-dn] : [])) g.append(s('path', { d: `M${L} ${y0 - v * k}H${W}`, class: v ? 'gr' : 'ax' }), s('text', { x: L - 6, y: y0 - v * k + 4, class: 'tk e' }, fm(v)));
   const every = Math.ceil(rows.length / 7);
@@ -94,7 +95,7 @@ export function fan({ lo, mid, hi, base, tips, labels }, o = {}) {
 /** ranked rows with a bar: [{ label, sub, v, text, c, on }] */
 export function ranks(rows, o = {}) {
   const mx = Math.max(1e-9, ...rows.map((r) => Math.abs(r.v)));
-  return h('div.bz-ranks', rows.map((r) => h(r.on ? 'button.r' : 'div.r', { type: r.on ? 'button' : null, onclick: r.on }, h('span.a', h('b', r.label), r.sub && h('small', r.sub)), h('span.n', r.text), h('i', { style: { '--w': `${Math.max(1.5, Math.abs(r.v) / mx * 100)}%`, '--k': `var(--c${r.v < 0 ? 4 : r.c || o.c || 1})` } }))));
+  return h('div.bz-ranks', rows.map((r) => h(r.on ? 'button.r' : 'div.r', { type: r.on ? 'button' : null, onclick: r.on }, h('span.a', h('b', cap(r.label)), r.sub && h('small', r.sub)), h('span.n', r.text), h('i', { style: { '--w': `${Math.max(1.5, Math.abs(r.v) / mx * 100)}%`, '--k': `var(--c${r.v < 0 ? 4 : r.c || o.c || 1})` } }))));
 }
 /** one bar split in shares, 2 px apart: [[label, value, color]] */
 export function split(parts, fmt = $$) {
@@ -105,9 +106,11 @@ export const meter = (v, c = 1) => h('span.bz-meter', { style: { '--w': `${Math.
 /** sliders: [[key, label, min, max, step, value, format]] -> { el, v } ; on(v) on every move */
 export function sliders(defs, on) {
   const v = Object.fromEntries(defs.map((d) => [d[0], d[5]]));
-  const el = h('div.bz-sl', defs.map(([k, l, lo, hi, st, val, f]) => { const out = h('output', f(val)), i = h('input', { type: 'range', min: String(lo), max: String(Math.max(hi, val)), step: String(st), value: String(val), 'aria-label': l, oninput: () => { v[k] = Number(i.value); out.textContent = f(v[k]); paint(); on(v, k); } }); const paint = () => i.style.setProperty('--p', `${(i.value - lo) / (Math.max(hi, val) - lo) * 100}%`); paint(); return h('label', h('span', l, out), i); }));
+  const el = h('div.bz-sl', defs.map(([k, l, lo, hi, st, val, f]) => { const out = h('output', f(val)), i = h('input', { type: 'range', min: String(lo), max: String(Math.max(hi, val)), step: String(st), value: String(val), 'aria-label': l, oninput: () => { v[k] = Number(i.value); out.textContent = f(v[k]); paint(); on(v, k); } }); const paint = () => i.style.setProperty('--p', String((i.value - lo) / (Math.max(hi, val) - lo))); paint(); return h('label', h('span', l, out), i); }));
   return { el, v };
 }
+/** the written name of a picked value */
+export const plat = (kind, v) => { const f = SCHEMA[kind].f.find((x) => x.k === 'platform'), o = f && f.o.find((x) => x[0] === v); return o ? o[1] : cap(v); };
 export const chips = (items, on, cur) => h('div.bz-chips', { role: 'group' }, items.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => on(k) }, l)));
 
 /* ------------------------------------------------------------------ his own entries: read, write, form */
@@ -150,8 +153,8 @@ export function entries(kind, S, line, n = 6) {
   box.append(...L.slice(0, n).map(row)); if (L.length > n) { const m = btn(`Show all ${L.length}`, () => { m.replaceWith(...L.slice(n).map(row)); }); box.append(m); } return box;
 }
 export function dataFoot(S, kinds) {
-  const n = D.sum(kinds, (k) => S.own[k].length), file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files[0]; if (!f) return; const r = f.size > 8e6 ? { ok: false, error: 'That file is too big to be an export from here.' } : D.importOwn(await f.text(), readOwn()); if (!r.ok) toast(r.error); else if (writeOwn(r.own)) toast(`${r.added} added, ${r.updated} updated. Nothing was removed.`); file.value = ''; } });
-  return h('div.bz-foot', p(`${plural(n, 'entry', 'entries')} of yours in this hub. They live on this phone only: export a copy now and then.`), h('div.bz-acts', btn('Export all', () => { const a = h('a', { href: URL.createObjectURL(new Blob([D.exportOwn(readOwn(), S.today)], { type: 'application/json' })), download: `olympus-hub-entries-${S.today}.json` }); doc.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }), btn('Import', () => file.click()), file));
+  const n = D.sum(kinds, (k) => S.own[k].length), any = D.sum(Object.keys(SCHEMA), (k) => S.own[k].length), file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files[0]; if (!f) return; const r = f.size > 8e6 ? { ok: false, error: 'That file is too big to be an export from here.' } : D.importOwn(await f.text(), readOwn()); if (!r.ok) toast(r.error); else if (writeOwn(r.own)) toast(`${r.added} added, ${r.updated} updated. Nothing was removed.`); file.value = ''; } });
+  return h('div.bz-foot', p(n ? `${plural(n, 'entry', 'entries')} of yours in this hub. They live on this phone only: export a copy now and then.` : 'What you type here stays on this phone. Moving from another phone? Import its copy.'), h('div.bz-acts', any > 0 && btn('Export all', () => { const a = h('a', { href: URL.createObjectURL(new Blob([D.exportOwn(readOwn(), S.today)], { type: 'application/json' })), download: `olympus-hub-entries-${S.today}.json` }); doc.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }), btn('Import', () => file.click()), file));
 }
 
 /* ------------------------------------------------------------------ the site's public files (read once, a missing one is just missing) */
@@ -160,7 +163,9 @@ export function files(keys) {
   return Promise.all((keys || []).map((k) => wait[k] || (wait[k] = fetch(new URL(FILES[k], import.meta.url), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { got[k] = k === 'leads' && j ? D.CRM.normData(j) : j; }).catch(() => { got[k] = null; delete wait[k]; }))));
 }
 export const snap = () => D.collect((k) => ls().getItem(k), Date.now(), got);
-function css() { if (doc.querySelector('link[data-bz]')) return; doc.head.append(h('link', { rel: 'stylesheet', href: new URL('./biz.css?v=1', import.meta.url).href, 'data-bz': '1' })); }
+let sheetIn = null;
+/** the look first, then the page: resolves when the stylesheet is in (or after 2 s, so a lost file never hides his numbers) */
+function css() { return sheetIn || (sheetIn = new Promise((done) => { const l = h('link', { rel: 'stylesheet', href: new URL('./biz.css?v=1', import.meta.url).href, 'data-bz': '1', onload: done, onerror: done }); doc.head.append(l); setTimeout(done, 2000); })); }
 
 /* ------------------------------------------------------------------ the days the shell's range picker asks for */
 export function rangeOf(r, today) {
@@ -175,19 +180,21 @@ export function hub(id, def) {
   const M = {
     id, def, range: def.range === true,
     async preview(el, core) {
-      css(); await files(def.files); let g = null; try { g = def.glance(snap()); } catch (e) { g = null; }
+      await Promise.all([css(), files(def.files)]); let g = null; try { g = def.glance(snap()); } catch (e) { g = null; }
       const L = g && g.spark && g.spark.some((x) => x > 0) ? g.spark : null, mx = L ? Math.max(...L) : 1;
       el.replaceChildren(h('div.bz-pre.bz.a' + def.acc, g ? [h('b', g.v), h('span', g.l), L && s('svg', { viewBox: '0 0 100 24', preserveAspectRatio: 'none' }, L.map((v, i) => s('rect', { x: i * 100 / L.length + 0.8, y: 24 - Math.max(1, v / mx * 23), width: 100 / L.length - 1.6, height: Math.max(1, v / mx * 23), rx: 1 }))), tag(g.k)] : [h('span', def.empty || 'Nothing typed yet. Open it for the first step.')])); void core;
     },
     async mount(el, ctx) {
-      M.unmount(); css(); const root = h('div.bz.l-' + def.look + '.a' + def.acc), me = { el, ctx, root, dead: false }; live = me; el.replaceChildren(root);
+      M.unmount(); const root = h('div.bz.l-' + def.look + '.a' + def.acc), me = { el, ctx, root, dead: false }; live = me; el.replaceChildren(root); const hs = doc.getElementById('hbState'), was = hs ? { state: hs.dataset.state, note: hs.textContent } : null;
       const draw = () => {
         if (me.dead) return; const S = snap(), R = rangeOf((me.ctx && (me.ctx.range || (me.ctx.core && me.ctx.core.range))) || null, S.today); let kids;
         try { kids = def.draw(S, me.ctx || {}, R); } catch (e) { console.error(id, e); kids = [p('This hub could not be drawn from what is saved on this phone. Your entries are untouched.', 'bz-err')]; }
+        if (was && me.ctx && me.ctx.head) { let g = null; try { g = def.glance(S); } catch (e) { g = null; } const on = def.mine ? def.mine(S) : !!g; me.ctx.head(on ? { state: 'live', note: g && g.k === 'recorded' ? 'Live: from what was recorded' : 'Live: from what is on this phone' } : was.state === 'live' ? { state: 'partial', note: def.idle || 'Ready. Nothing of yours is on this phone yet' } : was); }
         root.replaceChildren(); put(root, [kids, def.kinds && dataFoot(S, def.kinds)]);
       };
       me.draw = draw; me.on = () => draw(); me.st = (e) => { if (!e.key || /^(ren\.|agency\.|argo\.|journal\.|intel\.biz)/.test(e.key)) draw(); };
       window.addEventListener('intel-biz', me.on); window.addEventListener('storage', me.st);
+      await css(); if (me.dead) return;
       let done = false; const fs = files(def.files).then(() => { if (done || !(def.files || []).length) return; done = true; draw(); });
       if ((def.files || []).length) { const t = setTimeout(() => draw(), 900); await fs; clearTimeout(t); } else draw();
     },
