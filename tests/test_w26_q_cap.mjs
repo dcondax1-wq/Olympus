@@ -18,7 +18,8 @@ const has = (k) => process.argv.includes(k);
 const ROOT = path.resolve(arg('--root', path.join(path.dirname(fileURLToPath(import.meta.url)), '..')));
 const WEB = path.join(ROOT, 'tools', 'web_public');
 // written by the publish step, not in the repo (checked on the live site 12-26: all there), or only ever on the owner's PC (my_leads)
-const BUILT = /^\/(home\.json|money\/truth\.json|kalshi\/kit\.json|agency\/my_leads\.json)$/;
+// kalshi.json + money/scoreboard.json: optional files of his own hosts; without them the page says so (olympus/quiet-net.js, ledger.js `own`)
+const BUILT = /^\/(home\.json|money\/(truth|scoreboard)\.json|kalshi\/kit\.json|kalshi\.json|agency\/my_leads\.json)$/;
 const TYPES = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp',
   png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4', woff2: 'font/woff2', webmanifest: 'application/manifest+json', ico: 'image/x-icon', txt: 'text/plain', csv: 'text/csv', mp3: 'audio/mpeg' };
 
