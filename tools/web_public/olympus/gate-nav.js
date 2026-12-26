@@ -18,7 +18,7 @@
   var framed = (function () { try { return w.top !== w; } catch (e) { return true; } })();
   var root = (function () { try { return new w.URL('../', me && me.src ? me.src : w.location.href).href; } catch (e) { return '../'; } })();
   var GATE = root + 'renaissance/home.html';   // RENAISSANCE 12-08: Home = the new Olympus; other old apps open it
-  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|research|deepfield|kalshilab)$/;   // deepfield/ + kalshilab/ = Trading's rooms (12-25): they were sent Home from every tool page; research/ = the Foundry + LIT autopsy (current, 12-22); oracle/ retired 12-18 (Archived): a person goes Home
+  var KEEP = /^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|research|deepfield|kalshilab|memelab)$/;   // deepfield/ + kalshilab/ = Trading's rooms (12-25): they were sent Home from every tool page; research/ = the Foundry + LIT autopsy (current, 12-22); oracle/ retired 12-18 (Archived): a person goes Home
   /* NO OLD SCREENS FOR A PERSON (owner 2026-12-18: "get rid of all this old stuff, there's still ways to get to it and I don't want anything
      with it"): on the pages the new Home still lists (nq, journal, kalshi, ledger, settings ...) every way out leads into the new Olympus.
      Any link into an old screen (the old JARVIS, gate/, hub/, atlas/, the Zenith root, omega/, world/, a retired app) is pointed at its new
