@@ -14,7 +14,7 @@
    "p": "research/wave26/s-lit/tuning.json"
   },
   {
-   "t": "Since Oct 17, 87% of 300 close versions of LIT lose money (middle one -$807 a month), so tuning it again nearby will not bring it back.",
+   "t": "Since Oct 17, 87% of 300 close versions of LIT also lost (middle one -$807 a month), so no nearby setting would have avoided it. They share most of the same 15 trades: one bad stretch, not 300 proofs.",
    "k": "result",
    "p": "research/wave26/s-lit/tuning_near.json"
   },

@@ -1,10 +1,10 @@
 # When does LIT work? (lane s-lit, 2026-12-26)
 
-Research only. Nothing changed in the bot, trading stays off. Rules were written before each run (PREREG.md; addenda A, B, C are marked).
+Research only. Nothing changed in the bot, trading stays off. Rules were written before each run (PREREG.md; addenda A to D are marked).
 
 ## Answer
 **No simple condition saves LIT.** 37 were tried; none keeps 80% of the profit and drops the bad weeks.
-**The bigger finding: tuning made LIT's 2026 look better than it is, and since Oct 17 the whole area around its settings loses, not just the live ones.**
+**The bigger finding: tuning made LIT's 2026 look better than it is, and since Oct 17 the settings around it lost too, not just the live ones.**
 Outside the months LIT was tuned on it made about nothing. Plan on about **$0 a month** until new trades say otherwise, not the +$5,191 (Jan-Jun)
 or +$2,622 (Jul-Oct 16) a month in the backtest. That $0 is a judgement from the two periods nobody tuned on (-$74 and -$836 a month), not a forecast.
 
@@ -31,7 +31,8 @@ Live LIT against other versions of the same idea, same costs. "Any" = 450 random
 - Someone who took the best tenth of the 450 on Jan-Jun alone would have made -$149 a month in Jul-Oct picking by dollars, +$138 picking by R.
   Among near versions: +$1,336 and +$1,899. So the honest Jul-Oct figure lies somewhere from about $0 to $1,900 a month, below the $2,622 shown.
 - **The part that matters now:** since Oct 17 87% of the near versions lose too, and doing well in Jan-Jun says nothing about them (rank link -0.22).
-  Another round of tuning nearby will not bring it back.
+  These versions share most of the same 15 or so trades, so 87% is one bad stretch seen 300 times, not 300 proofs. It does show that no nearby
+  setting would have avoided it.
 
 ## 2. LIT against a random entry (same minute, same side, same exits, other days)
 | Bars | Period | Trades | LIT, R a trade | Random | Chance of this by luck |
