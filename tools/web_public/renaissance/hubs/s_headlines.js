@@ -30,7 +30,7 @@ const hub = {
     return k.name + ', ' + wd(a.d) + ' ' + H.md(a.d) + ' at ' + clock(a.t) + ', usually ' + size(k) + ' in 5 minutes.' + (big && big !== a ? ' Then the loud one: ' + by[big.k].name + ', ' + wd(big.d) + ' ' + H.md(big.d) + ', ' + size(by[big.k]) + '.' : '');
   },
   async data() {
-    const j = await json('../../nq/hubs/headlines.json'), by = {}, now = etNow(); j.kinds.forEach((k, i) => { by[k.id] = k; k.i = i; });
+    const j = await json('../../nq/hubs/headlines.json').catch(() => { DOC.body.classList.add('nv-nodata'); throw new Error('no signal. Open this page again when you are online.'); }), by = {}, now = etNow(); j.kinds.forEach((k, i) => { by[k.id] = k; k.i = i; });
     return { j, by, next: j.next.filter((x) => x.d + 'T' + x.t > now) };
   },
   text({ j, by, next }) {

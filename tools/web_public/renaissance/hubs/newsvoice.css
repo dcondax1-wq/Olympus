@@ -62,3 +62,6 @@ body.hub { --nv-hot: #FF8E9A; --nv-cool: #7FCFFF; --nv-loud: #FF9DBB; }
 /* the fold: on a phone these wait behind More */
 @media (max-width: 899px) { .hub-stats.fv-stats { margin-top: 16px; } }
 body.sheet-open .hub-hint { opacity: 0; }
+/* no 3D or no signal: the still picture sits under the message, and nothing empty shows */
+body.hub-nogl .hub-still { top: 128px; }
+body.nv-nodata :is(.nv-sec, .hub-stats, .hub-big, .hl-chips, .nv-did, .hub-more) { display: none !important; }

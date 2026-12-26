@@ -104,6 +104,13 @@ def test_estimate_check_never_looks_ahead():
     assert L.forecast_check(ev) == {"n": 1, "ok": 0, "over": 1, "plain": 0}
 
 
+def test_fixed_days_are_in():
+    d = load("headlines")["dates"]
+    assert ["2025-12-05", "10:00", ""] in d["pce"] and sum(r[0][:4] in ("2023", "2024") for r in d["beige"]) == 16
+    for rs in d.values():
+        assert len({r[0] + r[1] for r in rs}) == len(rs)
+
+
 def test_pages():
     for i in ("fedvoice", "headlines"):
         with open(os.path.join(HUBS, i + ".html"), encoding="utf-8") as fh:

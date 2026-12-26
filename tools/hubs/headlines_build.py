@@ -71,9 +71,15 @@ KINDS = {
 }
 
 
-# ALFRED days that were table updates, not a GDP report; and the 2025 shutdown, when BEA moved PCE to days and hours no feed here confirms
+# ALFRED days that were table updates, not a GDP report; and the 2025 shutdown, when BEA moved PCE to other days and hours:
+# those two come from BEA's own release pages (FIXED)
 DROP = {"gdp": {"2022-10-06", "2024-10-02"}}
 UNSURE = {"pce": ("2025-10-01", "2026-02-15")}
+# past days read once on the official pages: bea.gov/news/2025 and /2026 "embargoed until" lines; federalreserve.gov beigebook2023xx / 2024xx
+FIXED = {"pce": [[d, "10:00", ""] for d in ("2025-12-05", "2026-01-22")],
+         "beige": [[d, "14:00", ""] for d in (
+             "2023-01-18", "2023-03-08", "2023-04-19", "2023-05-31", "2023-07-12", "2023-09-06", "2023-10-18", "2023-11-29",
+             "2024-01-17", "2024-03-06", "2024-04-17", "2024-05-29", "2024-07-17", "2024-09-04", "2024-10-23", "2024-12-04")]}
 
 
 def merge_repo(days: list, repo: list) -> list:
@@ -290,6 +296,9 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
         landed = sorted(got, key=lambda x: x["t"], reverse=True)[:14]
     else:
         src = {"all": "offline (kept)"}
+    for k, rs in FIXED.items():
+        have = {r[0] for r in dates.get(k, [])}
+        dates[k] = sorted(dates.get(k, []) + [r for r in rs if r[0] not in have])
     soon = old.get("soon") or []
     if not offline:
         try:

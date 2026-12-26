@@ -55,7 +55,7 @@ const hub = {
   one({ rows }) {
     return line(rows, rows.length - 1);
   },
-  async data() { const j = await json('../../nq/hubs/fedvoice.json'); return { j, rows: unpack(j.st) }; },
+  async data() { const j = await json('../../nq/hubs/fedvoice.json').catch(() => { DOC.body.classList.add('nv-nodata'); throw new Error('no signal. Open this page again when you are online.'); }); return { j, rows: unpack(j.st) }; },
   text({ j, rows }) {
     const last = rows[rows.length - 1];
     show(rows, rows.length - 1);
