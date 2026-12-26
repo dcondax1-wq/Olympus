@@ -1,0 +1,50 @@
+{
+ "combo 126 sessions $500/$500": [
+  -31,
+  -29
+ ],
+ "combo 126 sessions $500/$300": [
+  -31,
+  1
+ ],
+ "ATLAS 126 sessions $500/$500": [
+  -15,
+  -21
+ ],
+ "ATLAS 126 sessions $500/$300": [
+  -15,
+  8
+ ],
+ "combo 252 sessions $500/$500": [
+  -21,
+  11
+ ],
+ "combo 252 sessions $500/$300": [
+  -21,
+  39
+ ],
+ "ATLAS 252 sessions $500/$500": [
+  -10,
+  16
+ ],
+ "ATLAS 252 sessions $500/$300": [
+  -10,
+  44
+ ],
+ "combo 504 sessions $500/$500": [
+  -13,
+  39
+ ],
+ "combo 504 sessions $500/$300": [
+  -13,
+  61
+ ],
+ "ATLAS 504 sessions $500/$500": [
+  -6,
+  42
+ ],
+ "ATLAS 504 sessions $500/$300": [
+  -6,
+  64
+ ]
+}

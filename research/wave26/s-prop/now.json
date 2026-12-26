@@ -1,0 +1,1032 @@
+{
+ "now": [
+  {
+   "account": "50K eval",
+   "rule": "live",
+   "W": {
+    "ev": 20,
+    "pass": 21,
+    "paid": 1,
+    "days": 34
+   },
+   "Z": {
+    "ev": 38,
+    "pass": 26,
+    "paid": 2,
+    "days": 44
+   },
+   "O": {
+    "ev": 74,
+    "pass": 32,
+    "paid": 3,
+    "days": 50
+   },
+   "M10": {
+    "ev": 153,
+    "pass": 39,
+    "paid": 6,
+    "days": 54
+   },
+   "M25": {
+    "ev": 402,
+    "pass": 51,
+    "paid": 13,
+    "days": 57
+   },
+   "M50": {
+    "ev": 1446,
+    "pass": 73,
+    "paid": 35,
+    "days": 63
+   },
+   "Y26": {
+    "ev": 5708,
+    "pass": 99,
+    "paid": 94,
+    "days": 53
+   }
+  },
+  {
+   "account": "50K eval",
+   "rule": "fixed $",
+   "W": {
+    "ev": 63,
+    "pass": 22,
+    "paid": 3,
+    "days": 28
+   },
+   "Z": {
+    "ev": 97,
+    "pass": 25,
+    "paid": 4,
+    "days": 31
+   },
+   "O": {
+    "ev": 164,
+    "pass": 27,
+    "paid": 6,
+    "days": 34
+   },
+   "M10": {
+    "ev": 287,
+    "pass": 31,
+    "paid": 9,
+    "days": 34
+   },
+   "M25": {
+    "ev": 612,
+    "pass": 37,
+    "paid": 15,
+    "days": 33
+   },
+   "M50": {
+    "ev": 1546,
+    "pass": 47,
+    "paid": 29,
+    "days": 33
+   },
+   "Y26": {
+    "ev": 4170,
+    "pass": 70,
+    "paid": 67,
+    "days": 30
+   }
+  },
+  {
+   "account": "50K eval",
+   "rule": "half of that",
+   "W": {
+    "ev": 56,
+    "pass": 28,
+    "paid": 5,
+    "days": 70
+   },
+   "Z": {
+    "ev": 110,
+    "pass": 33,
+    "paid": 8,
+    "days": 77
+   },
+   "O": {
+    "ev": 208,
+    "pass": 38,
+    "paid": 12,
+    "days": 81
+   },
+   "M10": {
+    "ev": 410,
+    "pass": 43,
+    "paid": 20,
+    "days": 80
+   },
+   "M25": {
+    "ev": 958,
+    "pass": 52,
+    "paid": 33,
+    "days": 80
+   },
+   "M50": {
+    "ev": 2464,
+    "pass": 66,
+    "paid": 58,
+    "days": 72
+   },
+   "Y26": {
+    "ev": 5049,
+    "pass": 93,
+    "paid": 93,
+    "days": 52
+   }
+  },
+  {
+   "account": "25K eval",
+   "rule": "live",
+   "W": {
+    "ev": 2,
+    "pass": 5,
+    "paid": 0,
+    "days": 57
+   },
+   "Z": {
+    "ev": 6,
+    "pass": 7,
+    "paid": 1,
+    "days": 67
+   },
+   "O": {
+    "ev": 12,
+    "pass": 9,
+    "paid": 1,
+    "days": 81
+   },
+   "M10": {
+    "ev": 24,
+    "pass": 12,
+    "paid": 2,
+    "days": 84
+   },
+   "M25": {
+    "ev": 69,
+    "pass": 18,
+    "paid": 5,
+    "days": 90
+   },
+   "M50": {
+    "ev": 294,
+    "pass": 34,
+    "paid": 17,
+    "days": 105
+   },
+   "Y26": {
+    "ev": 2053,
+    "pass": 86,
+    "paid": 79,
+    "days": 102
+   }
+  },
+  {
+   "account": "25K eval",
+   "rule": "fixed $",
+   "W": {
+    "ev": 13,
+    "pass": 11,
+    "paid": 1,
+    "days": 29
+   },
+   "Z": {
+    "ev": 20,
+    "pass": 11,
+    "paid": 2,
+    "days": 32
+   },
+   "O": {
+    "ev": 33,
+    "pass": 12,
+    "paid": 3,
+    "days": 36
+   },
+   "M10": {
+    "ev": 63,
+    "pass": 14,
+    "paid": 4,
+    "days": 37
+   },
+   "M25": {
+    "ev": 141,
+    "pass": 18,
+    "paid": 7,
+    "days": 38
+   },
+   "M50": {
+    "ev": 422,
+    "pass": 26,
+    "paid": 16,
+    "days": 39
+   },
+   "Y26": {
+    "ev": 1383,
+    "pass": 46,
+    "paid": 45,
+    "days": 36
+   }
+  },
+  {
+   "account": "25K eval",
+   "rule": "half of that",
+   "W": {
+    "ev": 4,
+    "pass": 9,
+    "paid": 1,
+    "days": 95
+   },
+   "Z": {
+    "ev": 11,
+    "pass": 12,
+    "paid": 2,
+    "days": 105
+   },
+   "O": {
+    "ev": 21,
+    "pass": 14,
+    "paid": 3,
+    "days": 116
+   },
+   "M10": {
+    "ev": 36,
+    "pass": 17,
+    "paid": 5,
+    "days": 120
+   },
+   "M25": {
+    "ev": 79,
+    "pass": 22,
+    "paid": 10,
+    "days": 121
+   },
+   "M50": {
+    "ev": 225,
+    "pass": 34,
+    "paid": 23,
+    "days": 123
+   },
+   "Y26": {
+    "ev": 1068,
+    "pass": 66,
+    "paid": 64,
+    "days": 106
+   }
+  },
+  {
+   "account": "ATLAS funded 25K",
+   "rule": "live",
+   "W": {
+    "ev": 57,
+    "pass": 0,
+    "paid": 9,
+    "days": 15
+   },
+   "Z": {
+    "ev": 88,
+    "pass": 0,
+    "paid": 13,
+    "days": 19
+   },
+   "O": {
+    "ev": 130,
+    "pass": 0,
+    "paid": 17,
+    "days": 22
+   },
+   "M10": {
+    "ev": 204,
+    "pass": 0,
+    "paid": 22,
+    "days": 24
+   },
+   "M25": {
+    "ev": 389,
+    "pass": 0,
+    "paid": 33,
+    "days": 27
+   },
+   "M50": {
+    "ev": 994,
+    "pass": 0,
+    "paid": 55,
+    "days": 31
+   },
+   "Y26": {
+    "ev": 2745,
+    "pass": 0,
+    "paid": 96,
+    "days": 28
+   }
+  },
+  {
+   "account": "ATLAS funded 25K",
+   "rule": "fixed $",
+   "W": {
+    "ev": 140,
+    "pass": 0,
+    "paid": 16,
+    "days": 15
+   },
+   "Z": {
+    "ev": 197,
+    "pass": 0,
+    "paid": 19,
+    "days": 17
+   },
+   "O": {
+    "ev": 281,
+    "pass": 0,
+    "paid": 24,
+    "days": 18
+   },
+   "M10": {
+    "ev": 425,
+    "pass": 0,
+    "paid": 30,
+    "days": 18
+   },
+   "M25": {
+    "ev": 750,
+    "pass": 0,
+    "paid": 40,
+    "days": 18
+   },
+   "M50": {
+    "ev": 1474,
+    "pass": 0,
+    "paid": 57,
+    "days": 18
+   },
+   "Y26": {
+    "ev": 2770,
+    "pass": 0,
+    "paid": 90,
+    "days": 17
+   }
+  },
+  {
+   "account": "ATLAS funded 25K",
+   "rule": "half of that",
+   "W": {
+    "ev": 82,
+    "pass": 0,
+    "paid": 16,
+    "days": 44
+   },
+   "Z": {
+    "ev": 143,
+    "pass": 0,
+    "paid": 23,
+    "days": 49
+   },
+   "O": {
+    "ev": 208,
+    "pass": 0,
+    "paid": 30,
+    "days": 53
+   },
+   "M10": {
+    "ev": 286,
+    "pass": 0,
+    "paid": 36,
+    "days": 55
+   },
+   "M25": {
+    "ev": 456,
+    "pass": 0,
+    "paid": 48,
+    "days": 58
+   },
+   "M50": {
+    "ev": 888,
+    "pass": 0,
+    "paid": 69,
+    "days": 59
+   },
+   "Y26": {
+    "ev": 2112,
+    "pass": 0,
+    "paid": 99,
+    "days": 52
+   }
+  },
+  {
+   "account": "Rapid 25K",
+   "rule": "live",
+   "W": {
+    "ev": 18,
+    "pass": 6,
+    "paid": 1,
+    "days": 72
+   },
+   "Z": {
+    "ev": 38,
+    "pass": 9,
+    "paid": 2,
+    "days": 82
+   },
+   "O": {
+    "ev": 77,
+    "pass": 14,
+    "paid": 3,
+    "days": 88
+   },
+   "M10": {
+    "ev": 161,
+    "pass": 21,
+    "paid": 6,
+    "days": 87
+   },
+   "M25": {
+    "ev": 448,
+    "pass": 34,
+    "paid": 12,
+    "days": 87
+   },
+   "M50": {
+    "ev": 1903,
+    "pass": 58,
+    "paid": 32,
+    "days": 85
+   },
+   "Y26": {
+    "ev": 15703,
+    "pass": 97,
+    "paid": 91,
+    "days": 68
+   }
+  },
+  {
+   "account": "Rapid 25K",
+   "rule": "fixed $",
+   "W": {
+    "ev": 48,
+    "pass": 11,
+    "paid": 2,
+    "days": 71
+   },
+   "Z": {
+    "ev": 88,
+    "pass": 17,
+    "paid": 3,
+    "days": 79
+   },
+   "O": {
+    "ev": 160,
+    "pass": 24,
+    "paid": 5,
+    "days": 84
+   },
+   "M10": {
+    "ev": 255,
+    "pass": 31,
+    "paid": 7,
+    "days": 85
+   },
+   "M25": {
+    "ev": 524,
+    "pass": 43,
+    "paid": 13,
+    "days": 88
+   },
+   "M50": {
+    "ev": 1602,
+    "pass": 65,
+    "paid": 29,
+    "days": 91
+   },
+   "Y26": {
+    "ev": 13079,
+    "pass": 98,
+    "paid": 85,
+    "days": 86
+   }
+  },
+  {
+   "account": "Rapid 25K",
+   "rule": "half of that",
+   "W": {
+    "ev": 7,
+    "pass": 3,
+    "paid": 0,
+    "days": 156
+   },
+   "Z": {
+    "ev": 21,
+    "pass": 7,
+    "paid": 1,
+    "days": 173
+   },
+   "O": {
+    "ev": 40,
+    "pass": 10,
+    "paid": 2,
+    "days": 175
+   },
+   "M10": {
+    "ev": 61,
+    "pass": 11,
+    "paid": 2,
+    "days": 177
+   },
+   "M25": {
+    "ev": 108,
+    "pass": 14,
+    "paid": 4,
+    "days": 182
+   },
+   "M50": {
+    "ev": 296,
+    "pass": 18,
+    "paid": 7,
+    "days": 191
+   },
+   "Y26": {
+    "ev": 1770,
+    "pass": 34,
+    "paid": 24,
+    "days": 197
+   }
+  },
+  {
+   "account": "Rapid 25K #2",
+   "rule": "live",
+   "W": {
+    "ev": 12,
+    "pass": 4,
+    "paid": 1,
+    "days": 67
+   },
+   "Z": {
+    "ev": 29,
+    "pass": 7,
+    "paid": 1,
+    "days": 86
+   },
+   "O": {
+    "ev": 61,
+    "pass": 11,
+    "paid": 2,
+    "days": 91
+   },
+   "M10": {
+    "ev": 135,
+    "pass": 17,
+    "paid": 5,
+    "days": 91
+   },
+   "M25": {
+    "ev": 383,
+    "pass": 29,
+    "paid": 10,
+    "days": 93
+   },
+   "M50": {
+    "ev": 1731,
+    "pass": 54,
+    "paid": 30,
+    "days": 91
+   },
+   "Y26": {
+    "ev": 15197,
+    "pass": 96,
+    "paid": 91,
+    "days": 73
+   }
+  },
+  {
+   "account": "Rapid 25K #2",
+   "rule": "fixed $",
+   "W": {
+    "ev": 33,
+    "pass": 7,
+    "paid": 1,
+    "days": 82
+   },
+   "Z": {
+    "ev": 66,
+    "pass": 12,
+    "paid": 2,
+    "days": 91
+   },
+   "O": {
+    "ev": 124,
+    "pass": 18,
+    "paid": 4,
+    "days": 94
+   },
+   "M10": {
+    "ev": 196,
+    "pass": 24,
+    "paid": 5,
+    "days": 101
+   },
+   "M25": {
+    "ev": 435,
+    "pass": 36,
+    "paid": 11,
+    "days": 101
+   },
+   "M50": {
+    "ev": 1444,
+    "pass": 59,
+    "paid": 26,
+    "days": 105
+   },
+   "Y26": {
+    "ev": 12350,
+    "pass": 98,
+    "paid": 84,
+    "days": 98
+   }
+  },
+  {
+   "account": "Rapid 25K #2",
+   "rule": "half of that",
+   "W": {
+    "ev": 2,
+    "pass": 1,
+    "paid": 0,
+    "days": 163
+   },
+   "Z": {
+    "ev": 8,
+    "pass": 3,
+    "paid": 0,
+    "days": 175
+   },
+   "O": {
+    "ev": 17,
+    "pass": 4,
+    "paid": 1,
+    "days": 184
+   },
+   "M10": {
+    "ev": 25,
+    "pass": 5,
+    "paid": 1,
+    "days": 190
+   },
+   "M25": {
+    "ev": 40,
+    "pass": 6,
+    "paid": 1,
+    "days": 195
+   },
+   "M50": {
+    "ev": 116,
+    "pass": 8,
+    "paid": 3,
+    "days": 204
+   },
+   "Y26": {
+    "ev": 664,
+    "pass": 18,
+    "paid": 11,
+    "days": 210
+   }
+  }
+ ],
+ "stop": [
+  {
+   "plan": "B50",
+   "dead_in_a_row": 0,
+   "next_eval_worth": 479,
+   "spent": 0,
+   "chance_edge_is_zero_or_less": 40,
+   "luck_if_old": 100
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 2,
+   "next_eval_worth": 218,
+   "spent": 184,
+   "chance_edge_is_zero_or_less": 47,
+   "luck_if_old": 87
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 4,
+   "next_eval_worth": 162,
+   "spent": 367,
+   "chance_edge_is_zero_or_less": 51,
+   "luck_if_old": 75
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 6,
+   "next_eval_worth": 131,
+   "spent": 551,
+   "chance_edge_is_zero_or_less": 55,
+   "luck_if_old": 65
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 8,
+   "next_eval_worth": 110,
+   "spent": 734,
+   "chance_edge_is_zero_or_less": 58,
+   "luck_if_old": 56
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 10,
+   "next_eval_worth": 94,
+   "spent": 918,
+   "chance_edge_is_zero_or_less": 61,
+   "luck_if_old": 48
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 12,
+   "next_eval_worth": 81,
+   "spent": 1102,
+   "chance_edge_is_zero_or_less": 64,
+   "luck_if_old": 42
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 14,
+   "next_eval_worth": 70,
+   "spent": 1285,
+   "chance_edge_is_zero_or_less": 66,
+   "luck_if_old": 36
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 16,
+   "next_eval_worth": 62,
+   "spent": 1469,
+   "chance_edge_is_zero_or_less": 68,
+   "luck_if_old": 31
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 18,
+   "next_eval_worth": 54,
+   "spent": 1652,
+   "chance_edge_is_zero_or_less": 70,
+   "luck_if_old": 27
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 20,
+   "next_eval_worth": 48,
+   "spent": 1836,
+   "chance_edge_is_zero_or_less": 72,
+   "luck_if_old": 23
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 22,
+   "next_eval_worth": 43,
+   "spent": 2020,
+   "chance_edge_is_zero_or_less": 74,
+   "luck_if_old": 20
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 24,
+   "next_eval_worth": 38,
+   "spent": 2203,
+   "chance_edge_is_zero_or_less": 76,
+   "luck_if_old": 18
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 26,
+   "next_eval_worth": 34,
+   "spent": 2387,
+   "chance_edge_is_zero_or_less": 78,
+   "luck_if_old": 15
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 28,
+   "next_eval_worth": 30,
+   "spent": 2570,
+   "chance_edge_is_zero_or_less": 79,
+   "luck_if_old": 13
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 30,
+   "next_eval_worth": 27,
+   "spent": 2754,
+   "chance_edge_is_zero_or_less": 80,
+   "luck_if_old": 11
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 32,
+   "next_eval_worth": 24,
+   "spent": 2938,
+   "chance_edge_is_zero_or_less": 82,
+   "luck_if_old": 10
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 34,
+   "next_eval_worth": 22,
+   "spent": 3121,
+   "chance_edge_is_zero_or_less": 83,
+   "luck_if_old": 9
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 36,
+   "next_eval_worth": 19,
+   "spent": 3305,
+   "chance_edge_is_zero_or_less": 84,
+   "luck_if_old": 7
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 38,
+   "next_eval_worth": 17,
+   "spent": 3488,
+   "chance_edge_is_zero_or_less": 85,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B50",
+   "dead_in_a_row": 40,
+   "next_eval_worth": 15,
+   "spent": 3672,
+   "chance_edge_is_zero_or_less": 86,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 0,
+   "next_eval_worth": 229,
+   "spent": 0,
+   "chance_edge_is_zero_or_less": 40,
+   "luck_if_old": 100
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 2,
+   "next_eval_worth": 84,
+   "spent": 126,
+   "chance_edge_is_zero_or_less": 47,
+   "luck_if_old": 86
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 4,
+   "next_eval_worth": 57,
+   "spent": 252,
+   "chance_edge_is_zero_or_less": 51,
+   "luck_if_old": 75
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 6,
+   "next_eval_worth": 42,
+   "spent": 378,
+   "chance_edge_is_zero_or_less": 55,
+   "luck_if_old": 64
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 8,
+   "next_eval_worth": 32,
+   "spent": 504,
+   "chance_edge_is_zero_or_less": 58,
+   "luck_if_old": 56
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 10,
+   "next_eval_worth": 24,
+   "spent": 630,
+   "chance_edge_is_zero_or_less": 61,
+   "luck_if_old": 48
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 12,
+   "next_eval_worth": 17,
+   "spent": 756,
+   "chance_edge_is_zero_or_less": 64,
+   "luck_if_old": 41
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 14,
+   "next_eval_worth": 12,
+   "spent": 882,
+   "chance_edge_is_zero_or_less": 67,
+   "luck_if_old": 36
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 16,
+   "next_eval_worth": 8,
+   "spent": 1008,
+   "chance_edge_is_zero_or_less": 69,
+   "luck_if_old": 31
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 18,
+   "next_eval_worth": 5,
+   "spent": 1134,
+   "chance_edge_is_zero_or_less": 71,
+   "luck_if_old": 27
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 20,
+   "next_eval_worth": 2,
+   "spent": 1260,
+   "chance_edge_is_zero_or_less": 73,
+   "luck_if_old": 23
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 22,
+   "next_eval_worth": -1,
+   "spent": 1386,
+   "chance_edge_is_zero_or_less": 75,
+   "luck_if_old": 20
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 24,
+   "next_eval_worth": -3,
+   "spent": 1512,
+   "chance_edge_is_zero_or_less": 77,
+   "luck_if_old": 17
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 26,
+   "next_eval_worth": -5,
+   "spent": 1638,
+   "chance_edge_is_zero_or_less": 78,
+   "luck_if_old": 15
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 28,
+   "next_eval_worth": -7,
+   "spent": 1764,
+   "chance_edge_is_zero_or_less": 80,
+   "luck_if_old": 13
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 30,
+   "next_eval_worth": -8,
+   "spent": 1890,
+   "chance_edge_is_zero_or_less": 81,
+   "luck_if_old": 11
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 32,
+   "next_eval_worth": -10,
+   "spent": 2016,
+   "chance_edge_is_zero_or_less": 82,
+   "luck_if_old": 10
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 34,
+   "next_eval_worth": -11,
+   "spent": 2142,
+   "chance_edge_is_zero_or_less": 83,
+   "luck_if_old": 8
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 36,
+   "next_eval_worth": -12,
+   "spent": 2268,
+   "chance_edge_is_zero_or_less": 85,
+   "luck_if_old": 7
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 38,
+   "next_eval_worth": -13,
+   "spent": 2394,
+   "chance_edge_is_zero_or_less": 86,
+   "luck_if_old": 6
+  },
+  {
+   "plan": "B25",
+   "dead_in_a_row": 40,
+   "next_eval_worth": -14,
+   "spent": 2520,
+   "chance_edge_is_zero_or_less": 87,
+   "luck_if_old": 5
+  }
+ ]
+}

@@ -13,7 +13,7 @@ N = 40000
 I = {k: S.paths(L[k], n, N=N) for k in LV}
 out = {"slots": [], "tickets": [], "edge": [], "payout": [], "stop": []}
 for p in S.PLANS:
-    for nm, k in (("live", {}), ("fixed $", RULE[p])):
+    for nm, k in (("live", dict(live=True)), ("fixed $", RULE[p])):
         for lv in LV:
             a = S.summ(S.go(p, L[lv], I[lv], S.policy(p, **k)))
             o = S.go(p, L[lv], I[lv], S.policy(p, one_ticket=1, **k))
@@ -29,7 +29,7 @@ for p in S.PLANS:
 x = t[t.day <= "2025-12-31"]; mean_r = float((x.usd / x.su).mean())
 Io = S.paths(L["O"], n, N=15000)
 for p in S.PLANS:
-    for nm, k in (("live", {}), ("fixed $", RULE[p])):
+    for nm, k in (("live", dict(live=True)), ("fixed $", RULE[p])):
         pts = []
         for r in (-.15, -.1, -.05, 0, .05, .1, .15, .2, .3, .4):
             lv = (S.pack(t, s, "2021-10-18", "2026-12-22", shift=mean_r - r), 0.0, None)

@@ -27,7 +27,7 @@ NAMES = {"B25": "Builder 25K", "B50": "Builder 50K", "R25": "Rapid EOD 25K", "R5
 
 # policy: size kind 0 = share of the room, 1 = fixed $, 2 = min(fixed $, share of room); values in $ / share
 QCOL = ["ek", "ef", "eusd", "fk", "ff", "fusd", "quit_room", "quit_days", "ask1", "ask2", "amt_mode", "cushion", "start_funded", "turn_n",
-        "turn_i", "start_day", "gap", "one_ticket", "rebuy_price", "loose", "b0", "pk0", "best0"]
+        "turn_i", "start_day", "gap", "one_ticket", "rebuy_price", "loose", "b0", "pk0", "best0", "bot", "fpct", "fmin", "fmax", "fwin", "maxr"]
 
 
 def policy(plan, **kw):
@@ -35,9 +35,12 @@ def policy(plan, **kw):
     m = P["mll"]
     d = {"ek": 0, "ef": 0.2, "eusd": 1e9, "fk": 0, "ff": 0.2 if m == 1000 else 0.3, "fusd": 1e9, "quit_room": 0.05 * m, "quit_days": 1e9,
          "ask1": P["buffer"] + P["pmin"], "ask2": P["buffer"] + min(P["pmax"], 1e8), "amt_mode": 0, "cushion": 0, "start_funded": 0,
-         "turn_n": 1, "turn_i": 0, "start_day": 0, "gap": 2, "one_ticket": 0, "rebuy_price": P["price"], "loose": 0, "b0": 0, "pk0": 0, "best0": 0}
+         "turn_n": 1, "turn_i": 0, "start_day": 0, "gap": 2, "one_ticket": 0, "rebuy_price": P["price"], "loose": 0, "b0": 0, "pk0": 0, "best0": 0,
+         "bot": 0, "fpct": 0.2 if m == 1000 else 0.6, "fmin": 0.05 * m, "fmax": 0.75 * m, "fwin": float(m), "maxr": 0}
     if P["rapid"]:
         d.update(ek=2, ef=0.3, eusd=0.1875 * m, fk=2, ff=0.3, fusd=0.25 * m, cushion=0.5 * m)
+    if kw.pop("live", False):                    # the bot's own size functions (parity.py), stuck under $200 of room in a Builder eval
+        d.update({"bot": 3, "quit_room": 100 if m == 1000 else 200, "eusd": (0.1875 if m == 1000 else 0.25) * m} if P["rapid"] else {"bot": 2 if m == 1000 else 1, "quit_room": 200})
     d.update(kw)
     return np.array([float(d[c]) for c in QCOL])
 
@@ -57,6 +60,10 @@ def load(bot="atlas"):
     m = {int(r[ie]): float(r[im]) for r in R["rows"] if r[im] is not None}
     mp = np.array([m.get(int(e), np.nan) for e in t.entry_t])
     mu = np.where(np.isnan(mp), np.minimum(t.usd, -0.5 * t.su), -mp * PV - COMM)
+    if "s_rr" in R["cols"]:                                      # the target ATLAS had at the entry (points), for the bot's own sizing
+        ir = R["cols"].index("s_rr")
+        rr = {int(r[ie]): float(r[ir]) for r in R["rows"] if r[ir] is not None}
+        t["tgt_pts"] = t.risk_pts * np.array([rr.get(int(e), np.nan) for e in t.entry_t])
     t["mu"] = np.minimum(mu, np.minimum(t.usd, 0.0))
     return t, sess
 
@@ -83,6 +90,9 @@ def pack(t, sess, a, z, shift=0.0, slip=0.0):
     cols = [su, x.usd.to_numpy(float) - off, x.mu.to_numpy(float) - off]
     if "m_eval" in x:
         cols += [x.m_eval.to_numpy(float), x.m_fund.to_numpy(float)]
+    else:
+        cols += [np.ones(len(x)), np.ones(len(x))]
+    cols += [x.risk_pts.to_numpy(float), x.tgt_pts.to_numpy(float) if "tgt_pts" in x else np.full(len(x), np.nan), (x.bot == "lit").to_numpy(float)]
     return ptr.astype(np.int64), np.column_stack(cols)
 
 
@@ -137,18 +147,62 @@ def _size(k, f, usd, room):
 
 
 @njit(cache=True)
+def bot_eval(risk, tgt, room, cum, profit, target, dll, maxq, lit=False):
+    """the bot's own ATLAS size in a Builder eval (engine/combo50k.atlas_qty at half size): one-winner size, 40% of the room, the soft
+    day stop, then half, never under 1 micro; the owner's last bullet = 1 micro while its stop-out fits 80% of the room."""
+    if room < 200 or target - profit - cum <= 0:
+        return 0.0
+    l1 = (risk + 0.25) * 2 + 1.9
+    if tgt == tgt and tgt * 2 - 1.9 > 0:
+        q = np.ceil((target - profit - cum) / (tgt * 2 - 1.9) - 1e-9)
+    else:
+        r = 800.0 * (target / 3000.0)
+        q = np.floor((r if risk <= 25 else r * 25 / risk) / (risk * 2))
+    q = max(1.0, q)
+    c1, c2 = np.floor(0.4 * room / l1 + 1e-9), np.floor(max(0.0, dll + cum) / (l1 + 0.5) + 1e-9)
+    if c2 < 1:
+        return 0.0
+    if c1 < 1:
+        return 1.0 if l1 <= 0.8 * room and not lit else 0.0
+    q = min(q, c1, c2, maxq)
+    return q if lit else max(1.0, np.floor(0.5 * q + 1e-9))        # LIT trades the full size (its weekly stop is not copied)
+
+
+@njit(cache=True)
+def bot_funded(risk, tgt, room, cum, streak, pct, mn, mx, win, dll, maxq, shrink):
+    """the bot's own ATLAS size on a funded Builder (engine/sizing.funded_qty): a share of the room, cut again by 20 / stop for stops over
+    20 points, at least 1 micro, a winner at most one payout request, 1 micro after 2 losses in a row (shrink)."""
+    usd = min(max(pct * max(0.0, room), mn), mx)
+    q = max(1.0, np.floor((usd if risk <= 20 else usd * 20 / risk) / (risk * 2) + 1e-9))
+    l1 = (risk + 0.5) * 2 + 1.9
+    if tgt == tgt and tgt * 2 - 1.9 > 0:
+        c = np.floor(win / (tgt * 2 - 1.9))
+        if c < 1:
+            return 0.0
+        q = min(q, c)
+    for lim in (room, dll + cum):
+        c = np.ceil(lim / l1 - 1e-9) - 1
+        if c < 1:
+            return 0.0
+        q = min(q, c)
+    if shrink and streak >= 2:
+        q = min(q, 1.0)
+    return min(q, maxq)
+
+
+@njit(cache=True)
 def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
     """out: 0 net, 1 paid, 2 fees, 3 evals bought, 4 session of first payout, 5 first eval (1 pass, 2 dead, 0 open), 6 session of it,
     7 worst cash, 8 payouts, 9 funded lost, 10 first funded ended without a payout (1) / with (2), 11 traded sessions"""
     tgt, mll, lock, dll, maxq, evcons, mindays, price, buf, pmin, pmax, split, fcons, since, maxpay, rapid = P
-    (ek, ef, eusd, fk, ff, fusd, quit_room, quit_days, ask1, ask2, amt_mode, cushion, sf, tn, ti, sday, gap, ticket, reprice, loose, b0, pk0, best0) = Q
+    (ek, ef, eusd, fk, ff, fusd, quit_room, quit_days, ask1, ask2, amt_mode, cushion, sf, tn, ti, sday, gap, ticket, reprice, loose, b0, pk0, best0, bot, fpct, fmin, fmax, fwin, maxr) = Q
     stage = 2 if sf else 1                       # 0 = waiting for a new eval, 1 eval, 2 funded, 3 waiting for the funded start, 9 done
     b, pk, best, cs = b0, pk0, best0, 0.0         # a slot can start from an account's state today
     days = age = 0 if b0 == 0 else 5
     npay = 0
     last_pay = -9
     first_trade = -1 if b0 == 0 else 1
-    wait = 0
+    wait = streak = 0
     cash = 0.0 if sf else -price
     out[2] = 0.0 if sf else price
     out[3] = 0.0 if sf else 1.0
@@ -202,11 +256,25 @@ def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
             if T.shape[1] > 3:
                 risk *= T[j, 3 if stage == 1 else 4]
             q = min(maxq, np.floor(risk / su), np.floor((dll + dp) / su), np.floor((room - 1) / su))
+            if bot == 3:                         # engine/rapid.stack_qty: the stop is priced 10 ticks worse; too big = skipped
+                l1 = (T[j, 5] + 2.5) * 2 + 1.9
+                q = min(maxq, np.floor(min(eusd if stage == 1 else fusd, 0.3 * room, dll + dp) / l1 + 1e-9))
+                if stage == 1 and T[j, 6] == T[j, 6]:                    # a winner keeps the day under 30% x target x 0.95
+                    q = min(q, np.floor((0.285 * tgt - max(0.0, dp)) / (T[j, 6] * 2 - 1.9)))
+            elif bot and stage == 1:
+                q = bot_eval(T[j, 5], T[j, 6], room, dp, b, tgt, dll, maxq, T[j, 7] > 0)
+            elif bot:
+                q = bot_funded(T[j, 5], T[j, 6], room, dp, streak, fpct, fmin, fmax, fwin, dll, maxq, bot > 1)
+            if maxr > 0 and q <= 1 and room >= su + 1:  # flat $ with one micro allowed up to this share of the room
+                q = max(q, 1.0 if su <= maxr * room else 0.0)
+            if maxr < 0 and (T[j, 5] + 0.25) * 2 + 1.9 > -maxr * room:   # the open 12-24 card: skip when one micro is over this share of the room
+                q = 0.0
             if loose:                            # foundry s-funded's sizing, for the reproduction check only
                 q = min(maxq, max(1.0, np.floor(risk / su)))
             if q < 1:
                 continue
             traded = True
+            streak = 0 if T[j, 1] > 0 else streak + 1
             if b + dp + q * T[j, 2] <= floor:
                 dead = True
                 dp += q * T[j, 2]
@@ -283,7 +351,7 @@ def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
                         if out[10] == 0:
                             out[10] = 2
                         stage = 9 if ticket else 0
-            over = b - (lock if npay > 0 else min(pk - mll, lock)) < 0.05 * mll                  # cannot trade any more
+            over = b - (lock if npay > 0 else min(pk - mll, lock)) < 100.0                  # cannot trade any more
             if use_tab and stage == 2 and not over:
                 over = _look(2, b, pk, best, cs, npay, tab_e, tab_f, tab_p, G, acts, mll, lock, buf, rapid) < -0.5
             if stage == 2 and not loose and over:
@@ -356,7 +424,7 @@ E5 = np.zeros((1, 1, 1, 1, 1), np.int64)
 def go(plan, lvl, I, Q=None, tab=None, eq=False, P=None):
     (ptr, T), _, _ = lvl
     P = np.array(PLANS[plan], float) if P is None else P
-    Q = policy(plan) if Q is None else Q
+    Q = policy(plan, live=True) if Q is None else Q
     f = run_eq if eq else run
     if tab is None:
         return f(I, ptr, T, P, Q, E3, E4, E5, 25.0, np.zeros(1), False)
