@@ -54,6 +54,7 @@ export const NV = {
   approxMB: 117,
   readyKey: 'jarvis.nv.ready',                                       // '1' once it downloaded and spoke on this phone (later opens load it early)
   failKey: 'jarvis.nv.fail',                                         // { n, at, why }: starts that failed in a row (3 = it rests for a day)
+  bootKey: 'jarvis.nv.boot',                                         // ms the last load from this phone took
   rtfKey: 'jarvis.nv.rtf',                                           // the measured pace: ms of work per ms of speech
   migKey: 'jarvis.voice.v3',
 };
@@ -135,8 +136,8 @@ export function createPlayer(opts) {
     try {
       el.src = SILENCE; el.volume = 0;
       const p = el.play();
-      const done = () => { try { el.pause(); el.volume = 1; } catch (_) { /* ok */ } };
-      if (p && typeof p.then === 'function') p.then(done, () => { unlocked = false; done(); }); else done();
+      const done = () => { if (cur) return; try { el.pause(); el.volume = 1; } catch (_) { /* ok */ } };
+      if (p && typeof p.then === 'function') p.then(done, () => { if (!cur) unlocked = false; done(); }); else done();
     } catch (_) { unlocked = false; }
     return unlocked;
   }
@@ -194,7 +195,7 @@ export function createNeuralVoice(opts) {
   const now = () => (typeof o.now === 'function' ? o.now() : Date.now());
   const makeWorker = typeof o.makeWorker === 'function' ? o.makeWorker
     : () => new g.Worker(new URL('./neural-voice-worker.js', import.meta.url), { type: 'module' });
-  let worker = null, st = 'idle', started = null, device = '', why = '', msgId = 0, readyAt = 0, bootMs = 0, warmMs = 0, skipped = '', failedAt = 0;
+  let worker = null, st = 'idle', started = null, device = '', why = '', msgId = 0, readyAt = 0, bootMs = 0, warmMs = 0, skipped = '', failedAt = 0, startAt = 0;
   const prog = { loaded: 0, total: totalBytes(), file: '' };
   const waiting = new Map(), clips = new Map();
   const saved = +safe(() => store.getItem(NV.rtfKey), 0);
@@ -226,7 +227,7 @@ export function createNeuralVoice(opts) {
     if (m.type === 'ready') {
       device = m.device || 'wasm'; bootMs = +m.ms || 0; warmMs = +m.warmMs || 0; readyAt = now();
       if (+m.rtf > 0) pace(+m.rtf);
-      safe(() => store.setItem(NV.readyKey, '1')); safe(() => store.removeItem(NV.failKey));
+      safe(() => store.setItem(NV.readyKey, '1')); safe(() => store.setItem(NV.bootKey, String(now() - startAt))); safe(() => store.removeItem(NV.failKey));
       prog.loaded = prog.total; setState('ready', '');
       emit('onProgress', progress());
       if (started) started.ok(true);
@@ -254,7 +255,7 @@ export function createNeuralVoice(opts) {
     worker.onerror = (e) => fail(String((e && e.message) || 'The AI voice stopped (the phone may be short of memory).'));
     worker.postMessage({ type: 'init', cfg: {
       lib: U.lib, wasmBase: U.wasmBase, wasmFiles: NV.wasmFiles, modelId: NV.modelId, hfMain: NV.hfMain, hfPin: U.hfPin, dtype: o.dtype || NV.dtype,
-      voice: NV.voice, cacheName: NV.cacheName, sizes: Object.assign({}, NV.sizes, { ['voices/' + NV.voice + '.bin']: NV.voiceBytes }), totalBytes: totalBytes(),
+      voice: voiceNow(), cacheName: NV.cacheName, sizes: Object.assign({}, NV.sizes, { ['voices/' + voiceNow() + '.bin']: NV.voiceBytes }), totalBytes: totalBytes(),
       device: o.device || NV.device, warmText: 'Right.', measureText: "I'm here whenever you need me.",
     } });
   }
@@ -269,7 +270,7 @@ export function createNeuralVoice(opts) {
     if (!force && resting()) { setState('failed', fails().why || 'The AI voice could not start on this phone.'); return Promise.resolve(false); }
     const s = {};
     s.p = new Promise((ok) => { s.ok = (v) => { if (started === s && !v) started = null; ok(!!v); }; });
-    started = s;
+    started = s; startAt = now();
     prog.loaded = 0; prog.total = totalBytes();
     setState('loading', '');
     try { spawn(); } catch (e) { fail(String((e && e.message) || e)); }
@@ -280,7 +281,10 @@ export function createNeuralVoice(opts) {
     const pct = t ? Math.floor((l / t) * 100) : 0;
     return { loaded: l, total: t, pct, file: prog.file, state: st, line: st === 'loading' ? READY_LINE + ' · ' + pct + '%' : '' };
   }
-  const VOICES = ['bm_george', 'bm_fable', 'bm_lewis', 'bm_daniel'];             // the British men (the 2026-11-18 comparison; George is the one used)
+  // George is the default; Michael and Heart joined 2026-12-26 (three voices to pick, voice-studio.js hands in voice() and speed())
+  const VOICES = ['bm_george', 'bm_fable', 'bm_lewis', 'bm_daniel', 'am_michael', 'af_heart'];
+  const voiceNow = () => { const v = typeof o.voice === 'function' ? safe(() => o.voice(), '') : ''; return VOICES.indexOf(v) >= 0 ? v : NV.voice; };
+  const speedNow = () => { const v = typeof o.speed === 'function' ? +safe(() => o.speed(), 1) : 1; return v >= 0.7 && v <= 1.4 ? v : NV.speed; };
   function ask(text, signal, voice) {
     return new Promise((ok, bad) => {
       if (st !== 'ready' || !worker) { bad(Object.assign(new Error('The AI voice is not ready yet.'), { engine: 'kokoro' })); return; }
@@ -290,12 +294,12 @@ export function createNeuralVoice(opts) {
       if (signal && typeof signal.addEventListener === 'function') signal.addEventListener('abort', () => {
         if (waiting.delete(id)) { safe(() => worker.postMessage({ type: 'drop', id })); bad(Object.assign(new Error('aborted'), { name: 'AbortError' })); }
       });
-      try { worker.postMessage({ type: 'gen', id, text: String(text), voice: VOICES.indexOf(voice) >= 0 ? voice : NV.voice, speed: NV.speed }); } catch (e) { waiting.delete(id); bad(e); }
+      try { worker.postMessage({ type: 'gen', id, text: String(text), voice: VOICES.indexOf(voice) >= 0 ? voice : voiceNow(), speed: speedNow() }); } catch (e) { waiting.delete(id); bad(e); }
     });
   }
   // repeated short lines ("Good evening.", "Voice on.", "I'm listening.") are kept as audio: memory, and Cache Storage between opens
   const clipUrl = (k) => 'https://olympus.local/voice/' + k;
-  const clipKey = (voice, text) => hash53('v1|' + voice + '|' + NV.speed + '|' + text);
+  const clipKey = (voice, text) => hash53('v1|' + voice + '|' + speedNow() + '|' + text);
   const wavMs = (b) => Math.round(((b.size - 44) / 2 / 24000) * 1000);
   async function clipGet(k) {
     if (clips.has(k)) return clips.get(k);
@@ -323,7 +327,7 @@ export function createNeuralVoice(opts) {
   // jump the queue: the first words would wait for it)
   let lane = Promise.resolve();
   async function synth(text, so) {
-    const s = so && typeof so === 'object' ? so : {}, t = String(text || ''), voice = VOICES.indexOf(s.voice) >= 0 ? s.voice : NV.voice;
+    const s = so && typeof so === 'object' ? so : {}, t = String(text || ''), voice = VOICES.indexOf(s.voice) >= 0 ? s.voice : voiceNow();
     const short = t.length <= 90, k = short ? clipKey(voice, t) : '';
     const prev = lane;
     let release = null;
@@ -358,7 +362,7 @@ export function createNeuralVoice(opts) {
     const len = ctx && +ctx.len, first = ctx && ctx.text ? firstPiece(String(ctx.text)) : '';
     if ((len || first) && !fits(len, first)) { skipped = first && !fits(0, first) ? 'slow start' : 'long'; return null; }
     skipped = '';
-    return { id: 'kokoro', key: 'x', voice: NV.voice, label: 'AI voice (' + NV.name + ')', maxChars: 220, timeoutMs: 9000, queueAll: true, split, timeoutFor, synth };
+    return { id: 'kokoro', key: 'x', voice: voiceNow(), label: 'AI voice (' + NV.name + ')', maxChars: 220, timeoutMs: 9000, queueAll: true, split, timeoutFor, synth };
   }
   function stop() {
     safe(() => worker.terminate()); worker = null; started = null;
@@ -366,8 +370,10 @@ export function createNeuralVoice(opts) {
     waiting.clear();
     if (st !== 'failed' && st !== 'unsupported') setState('idle', '');
   }
+  // still loading from this phone's own storage: how much longer (ms), judged by the last load; Infinity = unknown or a first download
+  const waitMs = () => { const b = +safe(() => store.getItem(NV.bootKey), 0); return st === 'ready' ? 0 : st === 'loading' && b > 0 ? Math.max(300, b - (now() - startAt)) : Infinity; };
   return {
-    start, synth, descriptor, progress, stop, supported, fits,
+    start, synth, descriptor, split, timeoutFor, waitMs, rtf, progress, stop, supported, fits,
     ready: () => st === 'ready', state: () => st, error: () => why,
     downloadedBefore: () => safe(() => store.getItem(NV.readyKey), null) === '1',
     stats: () => ({ state: st, device, why, bootMs, warmMs, readyAt, rtf: +rtf().toFixed(3), measured: timing.n, lastGenMs: timing.last, pct: progress().pct,

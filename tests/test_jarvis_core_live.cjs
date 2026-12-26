@@ -40,7 +40,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
   const A = async () => {
     const p = await open('renaissance/more.html', { clock: NIGHT }); await ready(p); await p.waitForFunction(() => document.querySelector('.jcore').dataset.rest === '1', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
     const a = await state(p); await p.waitForTimeout(600); const b = await state(p);
-    check('a. the core draws (frames grow), Standing by, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Standing by' && a.rest === '1', [a, b]);
+    check('a. the core draws (frames grow), the day and hour, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Thursday evening' && a.rest === '1', [a, b]);
     await p.evaluate(() => { window.__st = []; const h = document.querySelector('.jcore'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, word: 0 }; for (const k of ['hear', 'word']) { const f = J[k]; J[k] = (...x) => { window.__n[k]++; return f(...x); }; } });
     await p.click('#mic'); await p.waitForTimeout(150); const l = await state(p);
     await p.evaluate(() => { window.__rec.hear('how much', false); }); const n0 = await count(p);
@@ -49,7 +49,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
     await p.waitForFunction((n) => +(document.getElementById('ans').dataset.n || 0) > n, n0, { timeout: 15000 }); await p.waitForFunction(() => window.__n.word > 2, null, { timeout: 8000 }).catch(() => {});
     await p.waitForFunction(() => document.querySelector('.jcore').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {});
     const z = await p.evaluate(() => ({ st: window.__st, n: window.__n, said: window.__said || '', a: document.getElementById('ansa').textContent, lead: (document.querySelector('#ansa .lead') || {}).textContent, from: document.getElementById('ansFrom').textContent, s: document.querySelector('.jcore').dataset.state }));
-    check('a. listening -> thinking -> speaking -> idle; each spoken word moves the core; the answer is read aloud', ['listening', 'thinking', 'speaking'].every((x) => z.st.includes(x)) && z.st.indexOf('thinking') < z.st.lastIndexOf('speaking') && z.n.word > 2 && /546/.test(z.said) && z.s === 'idle', z);
+    check('a. listening -> thinking -> speaking -> idle; each spoken word moves the core; the answer is read aloud', ['listening', 'thinking', 'speaking'].every((x) => z.st.includes(x)) && z.st.indexOf('thinking') < z.st.lastIndexOf('speaking') && z.n.word > 2 && /546|five hundred and forty-six/.test(z.said) && z.s === 'idle', z);
     check('b. the answer: the number leads, its source under it', /\$546/.test(z.lead || '') && /last report/i.test(z.from), z);
     for (const t of await p.$$eval('#sugg button', (x) => x.map((b) => b.textContent))) { const n = await count(p); await p.evaluate((q) => [...document.querySelectorAll('#sugg button')].find((b) => b.textContent === q).click(), t); await p.waitForFunction((k) => +(document.getElementById('ans').dataset.n || 0) > k, n, { timeout: 15000 });
       const r = await p.evaluate(() => [document.getElementById('ansa').textContent, document.getElementById('ansFrom').textContent, document.getElementById('ansFrom').hidden]); check(`b. chip "${t}": answered with a source, no click that is Claude's`, r[0].length > 15 && !r[2] && r[1] && !HANDS.test(r[0]), r); }

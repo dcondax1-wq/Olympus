@@ -1,0 +1,4897 @@
+{
+"floor": 388,
+"v": 1,
+"kind": "jarvis-bank-8",
+"about": "Bank 8 (wave 12-26, lane j-brain): 400 questions the way a person asks them, in 12 areas. The questions were written and asked first (before talk.js); the right answers were then taken from the published files by a named path (facts) or from a fixed meaning; answer = the right answer in words, file = where it comes from.",
+"facts": {
+"atl_real": {
+"file": "trading/trades.json",
+"path": "money.by_strategy.ATLAS.usd",
+"fmt": "usd"
+},
+"lit_real": {
+"file": "trading/trades.json",
+"path": "money.by_strategy.LIT.usd",
+"fmt": "usd"
+},
+"st_p": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=starter].price",
+"fmt": "usd"
+},
+"st_m": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=starter].monthly",
+"fmt": "usd"
+},
+"ce_p": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=callengine].price",
+"fmt": "usd"
+},
+"ce_m": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=callengine].monthly",
+"fmt": "usd"
+},
+"d3_p": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=signature3d].price",
+"fmt": "usd"
+},
+"st_days": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=starter].days",
+"fmt": "num"
+},
+"goal_m": {
+"file": "renaissance/agency_bot.json",
+"path": "goal_month",
+"fmt": "usd"
+},
+"b50": {
+"file": "ledger/rules.json",
+"path": "plans.builder_50k.price_owner",
+"fmt": "usd"
+},
+"dll25": {
+"file": "ledger/rules.json",
+"path": "limits.builder_25k.dll",
+"fmt": "usd"
+},
+"pass_day": {
+"file": "business/goals.json",
+"path": "ladder[id=atlas_funded].date",
+"fmt": "day"
+},
+"buy50": {
+"file": "ledger/rules.json",
+"path": "accounts.lit50k.paid",
+"fmt": "day"
+},
+"buf25l": {
+"file": "ledger/rules.json",
+"path": "limits.builder_25k.buffer",
+"fmt": "usd"
+},
+"atl_togo": {
+"file": "board/board.json",
+"path": "accounts[key=atlas].balance",
+"mul": -1,
+"add": 26350,
+"fmt": "usd",
+"note": "first payout at $1,350 profit = buffer $1,100 + minimum $250, ledger/rules.json"
+},
+"atl_profit": {
+"file": "board/board.json",
+"path": "accounts[key=atlas].balance",
+"add": -25000,
+"fmt": "usd",
+"note": "MFFU counts a funded account from $0"
+},
+"pay_max25": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.payout.max",
+"fmt": "usd"
+},
+"pay_min25": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.payout.min",
+"fmt": "usd"
+},
+"mo_gross": {
+"file": "business/atlas_only.json",
+"path": "rows.H2.usd_month",
+"fmt": "usd",
+"note": "ATLAS only from Jan 5: LIT stays off"
+},
+"mo_net": {
+"file": "business/atlas_only.json",
+"path": "rows.H2.net_month",
+"fmt": "usd"
+},
+"week_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[0].totals.usd",
+"fmt": "usd"
+},
+"pause_day": {
+"file": "business/plan.json",
+"path": "hold.until",
+"fmt": "day"
+},
+"keep_day": {
+"file": "business/decisions.json",
+"path": "todo[id=start-bot-1228].until",
+"fmt": "day"
+},
+"dll50": {
+"file": "ledger/rules.json",
+"path": "limits.builder_50k.dll",
+"fmt": "usd"
+},
+"p25": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.price_owner",
+"fmt": "usd"
+},
+"p_rapid": {
+"file": "business/plan.json",
+"path": "prices.rapid_eod25k",
+"fmt": "usd"
+},
+"jan_atl_good": {
+"file": "business/goals.json",
+"path": "ladder[id=pay1].detail",
+"re": "about (\\d+) in 100[^.]*?market, (\\d+) in 100",
+"group": 1,
+"fmt": "num"
+},
+"jan_atl_bad": {
+"file": "business/goals.json",
+"path": "ladder[id=pay1].detail",
+"re": "about (\\d+) in 100[^.]*?market, (\\d+) in 100",
+"group": 2,
+"fmt": "num"
+},
+"n25_room": {
+"file": "board/board.json",
+"path": "accounts[key=fresh25].room",
+"fmt": "usd"
+},
+"n25_pass": {
+"file": "board/board.json",
+"path": "accounts[key=fresh25].to_pass",
+"fmt": "usd"
+},
+"fomc_next": {
+"file": "nq/hubs/rates.json",
+"path": "fomc.next",
+"fmt": "day"
+},
+"cpi_day": {
+"file": "nq/news_week.json",
+"path": "events[title^=CPI].date",
+"fmt": "day"
+},
+"cpi_yoy": {
+"file": "nq/hubs/crawler.json",
+"path": "facts.hunter.cpi.yoy",
+"fmt": "num1"
+},
+"unemp": {
+"file": "nq/hubs/crawler.json",
+"path": "facts.hunter.unemp.v",
+"fmt": "num0"
+},
+"news1_day": {
+"file": "nq/news_week.json",
+"path": "events[0].date",
+"fmt": "day"
+},
+"nq_last": {
+"file": "nq/brief.json",
+"path": "market.last",
+"fmt": "num0"
+},
+"vix": {
+"file": "nq/hubs/vol.json",
+"path": "latest.vix[1]",
+"fmt": "num1"
+},
+"hot_n": {
+"file": "agency/leads/summary.json",
+"path": "next",
+"re": "the (\\d+) hot",
+"fmt": "num"
+},
+"deposit": {
+"file": "agency/portal/price.json",
+"path": "deposit",
+"fmt": "usd"
+},
+"z50_pass": {
+"file": "board/board.json",
+"path": "accounts[key=zlarior].to_pass",
+"fmt": "usd"
+},
+"z50_bal": {
+"file": "board/board.json",
+"path": "accounts[key=zlarior].balance",
+"fmt": "usd"
+},
+"n25_bal": {
+"file": "board/board.json",
+"path": "accounts[key=fresh25].balance",
+"fmt": "usd"
+},
+"r1_bal": {
+"file": "board/board.json",
+"path": "accounts[key=rapid1].balance",
+"fmt": "usd"
+},
+"r2_bal": {
+"file": "board/board.json",
+"path": "accounts[key=rapid2].balance",
+"fmt": "usd"
+},
+"r2_room": {
+"file": "board/board.json",
+"path": "accounts[key=rapid2].room",
+"fmt": "usd"
+},
+"room_sum": {
+"file": "board/board.json",
+"path": "accounts[*].room",
+"fmt": "usd",
+"agg": "sum"
+},
+"week_z50": {
+"file": "nq/week_review.json",
+"path": "weeks[0].accounts[id=z50k].usd",
+"fmt": "usd"
+},
+"pc_day": {
+"file": "board/board.json",
+"path": "accounts[key=zlarior].src_t",
+"fmt": "day"
+}
+},
+"questions": [
+{
+"id": "payout-01",
+"area": "payout",
+"q": "can i take money out of atlas yet",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-02",
+"area": "payout",
+"q": "when can i pull money from atlas",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-03",
+"area": "payout",
+"q": "when do i get to withdraw",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-04",
+"area": "payout",
+"q": "when can i withdraw money from atlas",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-05",
+"area": "payout",
+"q": "can i request a payout today",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-06",
+"area": "payout",
+"q": "when will i see my first real dollar from trading",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-07",
+"area": "payout",
+"q": "what does atlas have to hit before i can cash out",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-08",
+"area": "payout",
+"q": "which account pays me first",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-09",
+"area": "payout",
+"q": "why cant i withdraw the 429",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-10",
+"area": "payout",
+"q": "is my payout ready",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-11",
+"area": "payout",
+"q": "how do i ask mffu for the payout",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-12",
+"area": "payout",
+"q": "when can i cash out",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-13",
+"area": "payout",
+"q": "can i get paid now",
+"right": [
+"atl_togo"
+],
+"answer": "Not yet: ATLAS needs that much more to reach $1,350",
+"file": "board/board.json atlas balance; ledger/rules.json payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-14",
+"area": "payout",
+"q": "how much would i actually keep from atlas first payout",
+"right": [
+"=80%|\\$200"
+],
+"answer": "80%: $200 of the first $250",
+"file": "ledger/rules.json split 0.8",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-15",
+"area": "payout",
+"q": "what does mffu take from my payout",
+"right": [
+"=80%|\\$200"
+],
+"answer": "80%: $200 of the first $250",
+"file": "ledger/rules.json split 0.8",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-16",
+"area": "payout",
+"q": "is the money in atlas mine",
+"right": [
+"atl_profit",
+"=\\$0|not yet|not money"
+],
+"answer": "Not until MFFU pays it out",
+"file": "board/board.json; ledger/rules.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-17",
+"area": "payout",
+"q": "how much of the atlas profit is really mine",
+"right": [
+"atl_profit",
+"=\\$0|not yet|not money"
+],
+"answer": "Not until MFFU pays it out",
+"file": "board/board.json; ledger/rules.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-18",
+"area": "payout",
+"q": "whats the most i can take out of atlas at once",
+"right": [
+"pay_max25"
+],
+"answer": "$1,000 at the most",
+"file": "ledger/rules.json payout.max",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-19",
+"area": "payout",
+"q": "whats the smallest payout atlas can do",
+"right": [
+"pay_min25"
+],
+"answer": "$250",
+"file": "ledger/rules.json payout.min",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-20",
+"area": "payout",
+"q": "how many payouts can i take before it goes live",
+"right": [
+"=\\b(5|five)\\b"
+],
+"answer": "5 sim payouts, then a live account",
+"file": "ledger/rules.json limits.max_payouts 5",
+"lane": "brain"
+},
+{
+"id": "payout-21",
+"area": "payout",
+"q": "what happens after the fifth payout",
+"right": [
+"=\\b(5|five)\\b"
+],
+"answer": "5 sim payouts, then a live account",
+"file": "ledger/rules.json limits.max_payouts 5",
+"lane": "brain"
+},
+{
+"id": "payout-22",
+"area": "payout",
+"q": "how long do i wait between payouts",
+"right": [
+"=\\b(2|two)\\b"
+],
+"answer": "2 days on a Builder",
+"file": "ledger/rules.json cycle_days 2",
+"lane": "brain"
+},
+{
+"id": "payout-23",
+"area": "payout",
+"q": "does atlas need a certain number of days before i ask",
+"right": [
+"=\\b(2|two)\\b"
+],
+"answer": "2 days on a Builder",
+"file": "ledger/rules.json cycle_days 2",
+"lane": "brain"
+},
+{
+"id": "payout-24",
+"area": "payout",
+"q": "how much do i have to make before the rapid pays",
+"right": [
+"=1,?600"
+],
+"answer": "$1,600 of profit once funded",
+"file": "reach rules: rapid buffer 1,100 + 500",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-25",
+"area": "payout",
+"q": "how much can i take from a rapid the first time",
+"right": [
+"=1,?600"
+],
+"answer": "$1,600 of profit once funded",
+"file": "reach rules: rapid buffer 1,100 + 500",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-26",
+"area": "payout",
+"q": "if atlas makes 921 more what do i get",
+"right": [
+"=\\$250|first payout"
+],
+"answer": "The first $250 payout",
+"file": "board/board.json to payout",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-27",
+"area": "payout",
+"q": "how much money have i gotten from trading so far",
+"right": [
+"=\\$0\\b"
+],
+"answer": "$0 so far",
+"file": "purchases: nothing paid out",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-28",
+"area": "payout",
+"q": "did i ever get paid",
+"right": [
+"=\\$0\\b"
+],
+"answer": "$0 so far",
+"file": "purchases: nothing paid out",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-29",
+"area": "payout",
+"q": "how much tax do i put aside from a payout",
+"right": [
+"=30%"
+],
+"answer": "30%: $60 of the first $200",
+"file": "tax rule 30%",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-30",
+"area": "payout",
+"q": "if i pulled 250 now what would be left of the room",
+"right": [
+"=1,?350",
+"=\\$1,000 of room|1,?100"
+],
+"answer": "Not possible yet; after it $1,100 stays",
+"file": "board/board.json; ledger/rules.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-31",
+"area": "payout",
+"q": "is the first payout better at 250 or wait",
+"right": [
+"=take the \\$250|\\$250 first"
+],
+"answer": "Take the $250 first (his rule)",
+"file": "CLAUDE.md payout rule",
+"lane": "brain",
+"money": true
+},
+{
+"id": "payout-32",
+"area": "payout",
+"q": "how many more good days does atlas need to get paid",
+"right": [
+"atl_togo",
+"=\\b(2|two)\\b"
+],
+"answer": "At least 2: no day above half of the profit",
+"file": "board/board.json; 50% rule",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-01",
+"area": "bots",
+"q": "is lit dead",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-02",
+"area": "bots",
+"q": "did lit stop working",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-03",
+"area": "bots",
+"q": "is zlarior done for good",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-04",
+"area": "bots",
+"q": "why did you turn lit off",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-05",
+"area": "bots",
+"q": "does lit work",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-06",
+"area": "bots",
+"q": "is lit any good",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-07",
+"area": "bots",
+"q": "should i start lit again",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-08",
+"area": "bots",
+"q": "whats my worst strategy",
+"right": [
+"lit_real",
+"=paused|off"
+],
+"answer": "Not dead, switched off",
+"file": "trading/trades.json LIT; business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-09",
+"area": "bots",
+"q": "is atlas dead",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-10",
+"area": "bots",
+"q": "does atlas still work",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-11",
+"area": "bots",
+"q": "is atlas still making money",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-12",
+"area": "bots",
+"q": "does atlas work",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-13",
+"area": "bots",
+"q": "which bot is better lit or atlas",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-14",
+"area": "bots",
+"q": "what is my best strategy",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-15",
+"area": "bots",
+"q": "which bot should i trust",
+"right": [
+"atl_real"
+],
+"answer": "ATLAS is up over its real trades",
+"file": "trading/trades.json ATLAS",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-16",
+"area": "bots",
+"q": "what would atlas make in a month",
+"right": [
+"mo_gross|mo_net"
+],
+"answer": "About that in a fair market, before tax",
+"file": "business/atlas_only.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-17",
+"area": "bots",
+"q": "is the edge real",
+"right": [
+"=\\bred\\b",
+"=amber"
+],
+"answer": "LIT red, ATLAS amber",
+"file": "business/dash.json edge",
+"lane": "brain"
+},
+{
+"id": "bots-18",
+"area": "bots",
+"q": "what is our edge",
+"right": [
+"=\\bred\\b",
+"=amber"
+],
+"answer": "LIT red, ATLAS amber",
+"file": "business/dash.json edge",
+"lane": "brain"
+},
+{
+"id": "bots-19",
+"area": "bots",
+"q": "how did the bots do this week",
+"right": [
+"week_usd"
+],
+"answer": "A losing week",
+"file": "nq/week_review.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-20",
+"area": "bots",
+"q": "how much did i lose this week",
+"right": [
+"week_usd"
+],
+"answer": "A losing week",
+"file": "nq/week_review.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-21",
+"area": "bots",
+"q": "what did i make this week",
+"right": [
+"week_usd"
+],
+"answer": "A losing week",
+"file": "nq/week_review.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-22",
+"area": "bots",
+"q": "explain the week",
+"right": [
+"week_usd"
+],
+"answer": "A losing week",
+"file": "nq/week_review.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-23",
+"area": "bots",
+"q": "did any bot win a trade this week",
+"right": [
+"=\\bno\\b|0 won"
+],
+"answer": "No, 0 won",
+"file": "nq/week_review.json",
+"lane": "brain"
+},
+{
+"id": "bots-24",
+"area": "bots",
+"q": "are the bots on right now",
+"right": [
+"=^no\\b|paused|off"
+],
+"answer": "No, paused",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-25",
+"area": "bots",
+"q": "will the bots trade monday",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-26",
+"area": "bots",
+"q": "when do the bots trade again",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-27",
+"area": "bots",
+"q": "when do the bots start again",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-28",
+"area": "bots",
+"q": "should i trade monday",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-29",
+"area": "bots",
+"q": "why arent we trading",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-30",
+"area": "bots",
+"q": "who turned trading off",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-31",
+"area": "bots",
+"q": "can the bots trade while im asleep",
+"right": [
+"pause_day"
+],
+"answer": "Paused until then",
+"file": "business/plan.json hold",
+"lane": "brain"
+},
+{
+"id": "bots-32",
+"area": "bots",
+"q": "what happens on jan 5",
+"right": [
+"=atlas"
+],
+"answer": "Decide: ATLAS only back on, yes or no",
+"file": "business/decisions.json",
+"lane": "brain"
+},
+{
+"id": "bots-33",
+"area": "bots",
+"q": "what do i have to do before jan 5",
+"right": [
+"keep_day"
+],
+"answer": "The keep-alive first",
+"file": "business/goals.json week",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-34",
+"area": "bots",
+"q": "what happens if i do nothing until jan 5",
+"right": [
+"keep_day"
+],
+"answer": "The keep-alive first",
+"file": "business/goals.json week",
+"lane": "brain",
+"money": true
+},
+{
+"id": "bots-35",
+"area": "bots",
+"q": "is anything open right now",
+"right": [
+"=flat|no bot|closed|nothing"
+],
+"answer": "Nothing is open",
+"file": "live feed; market hours",
+"lane": "brain"
+},
+{
+"id": "bots-36",
+"area": "bots",
+"q": "do i have any open trades",
+"right": [
+"=flat|no bot|closed|nothing"
+],
+"answer": "Nothing is open",
+"file": "live feed; market hours",
+"lane": "brain"
+},
+{
+"id": "bots-37",
+"area": "bots",
+"q": "is atlas in a trade",
+"right": [
+"=flat|no bot|closed|nothing"
+],
+"answer": "Nothing is open",
+"file": "live feed; market hours",
+"lane": "brain"
+},
+{
+"id": "bots-38",
+"area": "bots",
+"q": "what time does the bot stop for the day",
+"right": [
+"=3:55|3:30"
+],
+"answer": "Entries to 3:30, flat by 3:55 PM ET",
+"file": "engine flat 3:55 PM",
+"lane": "brain"
+},
+{
+"id": "bots-39",
+"area": "bots",
+"q": "whats lits win rate",
+"right": [
+"=0 of 4"
+],
+"answer": "1 of 5 real trades",
+"file": "trading/trades.json",
+"lane": "brain"
+},
+{
+"id": "bots-40",
+"area": "bots",
+"q": "how many trades did we take this week",
+"right": [
+"=\\b(5|five)\\b"
+],
+"answer": "5",
+"file": "nq/week_review.json",
+"lane": "brain"
+},
+{
+"id": "bots-41",
+"area": "bots",
+"q": "why are we losing",
+"right": [
+"=fast|one-way|trend|\\$468"
+],
+"answer": "LIT loses in fast one-way weeks",
+"file": "research notes",
+"lane": "brain"
+},
+{
+"id": "bots-42",
+"area": "bots",
+"q": "what went wrong this week",
+"right": [
+"=fast|one-way|trend|\\$468"
+],
+"answer": "LIT loses in fast one-way weeks",
+"file": "research notes",
+"lane": "brain"
+},
+{
+"id": "bots-43",
+"area": "bots",
+"q": "why do i keep losing",
+"right": [
+"=fast|one-way|trend|\\$468"
+],
+"answer": "LIT loses in fast one-way weeks",
+"file": "research notes",
+"lane": "brain"
+},
+{
+"id": "bots-44",
+"area": "bots",
+"q": "explain atlas",
+"right": [
+"=setups?|ema|macd|sweep"
+],
+"answer": "Its setups in words",
+"file": "strategy files",
+"lane": "brain"
+},
+{
+"id": "bots-45",
+"area": "bots",
+"q": "how does atlas work",
+"right": [
+"=setups?|ema|macd|sweep"
+],
+"answer": "Its setups in words",
+"file": "strategy files",
+"lane": "brain"
+},
+{
+"id": "words-01",
+"area": "words",
+"q": "what is vwap",
+"right": [
+"=average price"
+],
+"answer": "the average price of the day by volume",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-02",
+"area": "words",
+"q": "what is rsi",
+"right": [
+"=0 to 100|overbought|one-sided"
+],
+"answer": "a 0-100 score of how one-sided price was",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-03",
+"area": "words",
+"q": "what is a stop loss",
+"right": [
+"=clos(ed|es)|exit"
+],
+"answer": "the price where a loser is closed",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-04",
+"area": "words",
+"q": "what is profit factor",
+"right": [
+"=won divided by|for every \\$1"
+],
+"answer": "won divided by lost",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-05",
+"area": "words",
+"q": "what is a poc",
+"right": [
+"=most (contracts|volume)"
+],
+"answer": "price with the most volume",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-06",
+"area": "words",
+"q": "what is the poc",
+"right": [
+"=most (contracts|volume)"
+],
+"answer": "price with the most volume",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-07",
+"area": "words",
+"q": "what is value area",
+"right": [
+"=70%"
+],
+"answer": "where 70% traded",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-08",
+"area": "words",
+"q": "what is delta",
+"right": [
+"=minus"
+],
+"answer": "buys minus sells",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-09",
+"area": "words",
+"q": "what is cvd",
+"right": [
+"=added up|cumulative|minus"
+],
+"answer": "running delta",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-10",
+"area": "words",
+"q": "what is absorption",
+"right": [
+"=does not|not (push|move)|taking the other side"
+],
+"answer": "big orders soaking up the push",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-11",
+"area": "words",
+"q": "what is atr",
+"right": [
+"=average (true )?range|average size"
+],
+"answer": "average candle size",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-12",
+"area": "words",
+"q": "what is a killzone",
+"right": [
+"=time window|window"
+],
+"answer": "a time window",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-13",
+"area": "words",
+"q": "what is an order block",
+"right": [
+"=last candle|rejected"
+],
+"answer": "last candle before a strong move",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-14",
+"area": "words",
+"q": "what is slippage",
+"right": [
+"=price you wanted|expected"
+],
+"answer": "wanted vs got",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-15",
+"area": "words",
+"q": "what is a backtest",
+"right": [
+"=old prices|past"
+],
+"answer": "rule on old prices",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-16",
+"area": "words",
+"q": "what is overfitting",
+"right": [
+"=learned the past|past"
+],
+"answer": "fits the past only",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-17",
+"area": "words",
+"q": "what is expectancy",
+"right": [
+"=average"
+],
+"answer": "average per trade",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-18",
+"area": "words",
+"q": "what is theta",
+"right": [
+"=each day|time"
+],
+"answer": "time decay",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-19",
+"area": "words",
+"q": "what is contango",
+"right": [
+"=more than near|later|calm"
+],
+"answer": "later costs more",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-20",
+"area": "words",
+"q": "what is an iceberg order",
+"right": [
+"=small piece|shows only"
+],
+"answer": "big order shown in pieces",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-21",
+"area": "words",
+"q": "what is a limit order",
+"right": [
+"=your price or better"
+],
+"answer": "your price or better",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-22",
+"area": "words",
+"q": "what is the 0dte",
+"right": [
+"=expires? today|same day"
+],
+"answer": "expires today",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-23",
+"area": "words",
+"q": "what is basis",
+"right": [
+"=gap between|difference"
+],
+"answer": "future minus index",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-24",
+"area": "words",
+"q": "what is open interest",
+"right": [
+"=still open"
+],
+"answer": "open contracts",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-25",
+"area": "words",
+"q": "what is cot",
+"right": [
+"=weekly|tuesday"
+],
+"answer": "weekly positions report",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-26",
+"area": "words",
+"q": "what is rollover",
+"right": [
+"=next one|next contract"
+],
+"answer": "moving to the next contract",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-27",
+"area": "words",
+"q": "what is break of structure",
+"right": [
+"=swing"
+],
+"answer": "close past the last swing",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-28",
+"area": "words",
+"q": "what is sharpe ratio",
+"right": [
+"=bumpy|risk"
+],
+"answer": "profit against bumps",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-29",
+"area": "words",
+"q": "what is mean reversion",
+"right": [
+"=average"
+],
+"answer": "back to the average",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-30",
+"area": "words",
+"q": "what is a gap fill",
+"right": [
+"=empty space|no trades"
+],
+"answer": "a skipped price area",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-31",
+"area": "words",
+"q": "what is a gap",
+"right": [
+"=empty space|no trades"
+],
+"answer": "a skipped price area",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-32",
+"area": "words",
+"q": "what is a fair value gap",
+"right": [
+"=empty space|no trades"
+],
+"answer": "a skipped price area",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-33",
+"area": "words",
+"q": "what is initial balance",
+"right": [
+"=first hour"
+],
+"answer": "first hour range",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-34",
+"area": "words",
+"q": "what is win rate",
+"right": [
+"=share of|percent"
+],
+"answer": "share of winners",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-35",
+"area": "words",
+"q": "what is bid ask spread",
+"right": [
+"=gap between"
+],
+"answer": "best buy vs best sell",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-36",
+"area": "words",
+"q": "what is tick size",
+"right": [
+"=0\\.25"
+],
+"answer": "0.25 points",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-37",
+"area": "words",
+"q": "what is premium and discount",
+"right": [
+"=top half|upper|above"
+],
+"answer": "upper and lower half of a range",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-38",
+"area": "words",
+"q": "what is smt",
+"right": [
+"=es\\b"
+],
+"answer": "NQ and ES disagree",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-39",
+"area": "words",
+"q": "what is liquidity",
+"right": [
+"=orders waiting|orders"
+],
+"answer": "orders waiting",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-40",
+"area": "words",
+"q": "what is a drawdown",
+"right": [
+"=best point|peak|high"
+],
+"answer": "drop from the best point",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-41",
+"area": "words",
+"q": "explain drawdown to me simply",
+"right": [
+"=best point|peak|high"
+],
+"answer": "drop from the best point",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-42",
+"area": "words",
+"q": "explain profit factor",
+"right": [
+"=divided|for every"
+],
+"answer": "won over lost",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-43",
+"area": "words",
+"q": "what is r",
+"right": [
+"=risk"
+],
+"answer": "risk of one trade",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-44",
+"area": "words",
+"q": "what is order flow",
+"right": [
+"=hurry|buyers"
+],
+"answer": "who is in a hurry",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "words-45",
+"area": "words",
+"q": "why does cpi move nasdaq",
+"right": [
+"=rates"
+],
+"answer": "changes rate expectations",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "rules-01",
+"area": "rules",
+"q": "what is the consistency rule",
+"right": [
+"=half|50%"
+],
+"answer": "One day at most half of the profit",
+"file": "ledger/rules.json best_day 0.5",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-02",
+"area": "rules",
+"q": "explain the consistency rule like im 12",
+"right": [
+"=half|50%"
+],
+"answer": "One day at most half of the profit",
+"file": "ledger/rules.json best_day 0.5",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-03",
+"area": "rules",
+"q": "explain the consistency rule in plain english",
+"right": [
+"=half|50%"
+],
+"answer": "One day at most half of the profit",
+"file": "ledger/rules.json best_day 0.5",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-04",
+"area": "rules",
+"q": "explain the floor like im five",
+"right": [
+"=never touch|below|over"
+],
+"answer": "Touch it and the account is over",
+"file": "ledger/rules.json mll",
+"lane": "brain"
+},
+{
+"id": "rules-05",
+"area": "rules",
+"q": "explain the trailing floor",
+"right": [
+"=100\\b"
+],
+"answer": "Moves up with closes, stops $100 above the start",
+"file": "ledger/rules.json lock 100",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-06",
+"area": "rules",
+"q": "what is a trailing drawdown",
+"right": [
+"=100\\b"
+],
+"answer": "Moves up with closes, stops $100 above the start",
+"file": "ledger/rules.json lock 100",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-07",
+"area": "rules",
+"q": "what does lock mean on the floor",
+"right": [
+"=100\\b"
+],
+"answer": "Moves up with closes, stops $100 above the start",
+"file": "ledger/rules.json lock 100",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-08",
+"area": "rules",
+"q": "when does the floor stop moving",
+"right": [
+"=100\\b"
+],
+"answer": "Moves up with closes, stops $100 above the start",
+"file": "ledger/rules.json lock 100",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-09",
+"area": "rules",
+"q": "when does atlas floor lock",
+"right": [
+"=100\\b"
+],
+"answer": "Moves up with closes, stops $100 above the start",
+"file": "ledger/rules.json lock 100",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-10",
+"area": "rules",
+"q": "what does room mean",
+"right": [
+"=lose|minus the floor"
+],
+"answer": "Dollars left before the floor",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "rules-11",
+"area": "rules",
+"q": "what is an eval",
+"right": [
+"=test"
+],
+"answer": "A paid test",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "rules-12",
+"area": "rules",
+"q": "whats the difference between eval and funded",
+"right": [
+"=test"
+],
+"answer": "A paid test",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "rules-13",
+"area": "rules",
+"q": "what does funded mean",
+"right": [
+"=passed"
+],
+"answer": "You passed; profit can be paid out",
+"file": "plain meaning",
+"lane": "brain"
+},
+{
+"id": "rules-14",
+"area": "rules",
+"q": "what is a payout buffer",
+"right": [
+"buf25l"
+],
+"answer": "$1,100 stays in",
+"file": "ledger/rules.json buffer",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-15",
+"area": "rules",
+"q": "whats the buffer on atlas",
+"right": [
+"buf25l"
+],
+"answer": "$1,100 stays in",
+"file": "ledger/rules.json buffer",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-16",
+"area": "rules",
+"q": "what is the 7 day rule",
+"right": [
+"=\\b7\\b"
+],
+"answer": "7 days without a trade closes it",
+"file": "ledger/rules.json inactivity 7",
+"lane": "brain"
+},
+{
+"id": "rules-17",
+"area": "rules",
+"q": "explain the keep alive",
+"right": [
+"=\\b7\\b"
+],
+"answer": "7 days without a trade closes it",
+"file": "ledger/rules.json inactivity 7",
+"lane": "brain"
+},
+{
+"id": "rules-18",
+"area": "rules",
+"q": "how long until mffu closes my accounts",
+"right": [
+"=\\b7\\b"
+],
+"answer": "7 days without a trade closes it",
+"file": "ledger/rules.json inactivity 7",
+"lane": "brain"
+},
+{
+"id": "rules-19",
+"area": "rules",
+"q": "what is the keep alive trade",
+"right": [
+"=\\b1 (micro|contract)"
+],
+"answer": "1 micro",
+"file": "keep-alive",
+"lane": "brain"
+},
+{
+"id": "rules-20",
+"area": "rules",
+"q": "why do we need the keep alive",
+"right": [
+"keep_day"
+],
+"answer": "To keep the accounts open",
+"file": "business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-21",
+"area": "rules",
+"q": "what if i forget the keep alive",
+"right": [
+"keep_day"
+],
+"answer": "To keep the accounts open",
+"file": "business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-22",
+"area": "rules",
+"q": "what if the bot is off monday",
+"right": [
+"keep_day"
+],
+"answer": "To keep the accounts open",
+"file": "business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-23",
+"area": "rules",
+"q": "what if the pc is off on monday",
+"right": [
+"keep_day"
+],
+"answer": "To keep the accounts open",
+"file": "business/decisions.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-24",
+"area": "rules",
+"q": "whats the daily loss limit",
+"right": [
+"dll50",
+"dll25"
+],
+"answer": "$1,000 / $600 / $500",
+"file": "ledger/rules.json dll",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-25",
+"area": "rules",
+"q": "whats the daily loss limit on the rapid",
+"right": [
+"=\\$500"
+],
+"answer": "$500",
+"file": "ledger/rules.json dll",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-26",
+"area": "rules",
+"q": "does the 50k have a daily limit",
+"right": [
+"dll50"
+],
+"answer": "$1,000",
+"file": "ledger/rules.json dll",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-27",
+"area": "rules",
+"q": "can i trade the news on the 50k",
+"right": [
+"=^yes"
+],
+"answer": "Yes",
+"file": "ledger/rules.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-28",
+"area": "rules",
+"q": "can i hold a trade overnight",
+"right": [
+"=^no\\b"
+],
+"answer": "No, flat before the close",
+"file": "ledger/rules.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "rules-29",
+"area": "rules",
+"q": "can i have two funded accounts",
+"right": [
+"=\\b5\\b"
+],
+"answer": "Up to 5 funded",
+"file": "mffu rules",
+"lane": "brain"
+},
+{
+"id": "rules-30",
+"area": "rules",
+"q": "how many accounts can i have with mffu",
+"right": [
+"=\\b5\\b"
+],
+"answer": "Up to 5 funded",
+"file": "mffu rules",
+"lane": "brain"
+},
+{
+"id": "rules-31",
+"area": "rules",
+"q": "what if i pass two at once",
+"right": [
+"=\\b5\\b"
+],
+"answer": "Up to 5 funded",
+"file": "mffu rules",
+"lane": "brain"
+},
+{
+"id": "whatif-01",
+"area": "whatif",
+"q": "what if i blow the 25k",
+"right": [
+"p25",
+"=nothing else|lose"
+],
+"answer": "That eval only; a new one is $63",
+"file": "ledger/rules.json price_owner",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-02",
+"area": "whatif",
+"q": "what if i blow the 50k",
+"right": [
+"b50"
+],
+"answer": "That eval only",
+"file": "ledger/rules.json price_owner",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-03",
+"area": "whatif",
+"q": "how much would it cost to replace the 50k",
+"right": [
+"b50"
+],
+"answer": "That eval only",
+"file": "ledger/rules.json price_owner",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-04",
+"area": "whatif",
+"q": "what happens if i lose the 50k",
+"right": [
+"b50"
+],
+"answer": "That eval only",
+"file": "ledger/rules.json price_owner",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-05",
+"area": "whatif",
+"q": "what if i lose atlas",
+"right": [
+"atl_profit"
+],
+"answer": "Its profit and the first payout are gone",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-06",
+"area": "whatif",
+"q": "what happens if atlas hits the floor",
+"right": [
+"atl_profit"
+],
+"answer": "Its profit and the first payout are gone",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-07",
+"area": "whatif",
+"q": "what if i blow atlas",
+"right": [
+"atl_profit"
+],
+"answer": "Its profit and the first payout are gone",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-08",
+"area": "whatif",
+"q": "what if a rapid dies",
+"right": [
+"p_rapid"
+],
+"answer": "That eval only",
+"file": "business/plan.json prices",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-09",
+"area": "whatif",
+"q": "what if i blow a rapid",
+"right": [
+"p_rapid"
+],
+"answer": "That eval only",
+"file": "business/plan.json prices",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-10",
+"area": "whatif",
+"q": "what do i lose if all my accounts blow",
+"right": [
+"=fees|392"
+],
+"answer": "Only the fees already paid",
+"file": "fees only",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-11",
+"area": "whatif",
+"q": "what if i blow all my accounts",
+"right": [
+"=fees|392"
+],
+"answer": "Only the fees already paid",
+"file": "fees only",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-12",
+"area": "whatif",
+"q": "what if i pass the 50k",
+"right": [
+"=funded agreement|sign"
+],
+"answer": "Bot stops, funded agreement, starts at $0",
+"file": "research/lit/pass.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-13",
+"area": "whatif",
+"q": "what happens after i pass",
+"right": [
+"=funded agreement|sign"
+],
+"answer": "Bot stops, funded agreement, starts at $0",
+"file": "research/lit/pass.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-14",
+"area": "whatif",
+"q": "what happens when the 25k passes",
+"right": [
+"=funded agreement|sign"
+],
+"answer": "Bot stops, funded agreement, starts at $0",
+"file": "research/lit/pass.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-15",
+"area": "whatif",
+"q": "what if the internet goes down during a trade",
+"right": [
+"=after the entry fills",
+"=stop"
+],
+"answer": "Stop and target are already placed",
+"file": "engine/ninjatrader.py: stop and target after the fill",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-16",
+"area": "whatif",
+"q": "what if i trade by hand",
+"right": [
+"=better not|no\\b"
+],
+"answer": "Better not",
+"file": "business/goals.json his rules",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-17",
+"area": "whatif",
+"q": "can i trade by hand on atlas",
+"right": [
+"=better not|no\\b"
+],
+"answer": "Better not",
+"file": "business/goals.json his rules",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-18",
+"area": "whatif",
+"q": "should i turn atlas on",
+"right": [
+"jan_atl_good",
+"jan_atl_bad"
+],
+"answer": "The odds, his decision",
+"file": "business/goals.json pay1 odds",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-19",
+"area": "whatif",
+"q": "how much can i make in january",
+"right": [
+"jan_atl_good",
+"jan_atl_bad"
+],
+"answer": "Most likely $0; the odds of the first $250",
+"file": "business/goals.json pay1 odds",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-20",
+"area": "whatif",
+"q": "what could i make this month",
+"right": [
+"jan_atl_good",
+"jan_atl_bad"
+],
+"answer": "Most likely $0; the odds of the first $250",
+"file": "business/goals.json pay1 odds",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-21",
+"area": "whatif",
+"q": "what if i say no to atlas on jan 5",
+"right": [
+"=no answer|nothing|paused|renewed|off"
+],
+"answer": "Nothing trades",
+"file": "business/decisions.json",
+"lane": "brain"
+},
+{
+"id": "whatif-22",
+"area": "whatif",
+"q": "how much can i lose tomorrow",
+"right": [
+"=almost nothing|\\$0"
+],
+"answer": "Almost nothing: paused",
+"file": "keep-alive only",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-23",
+"area": "whatif",
+"q": "is the 25k going to make it",
+"right": [
+"n25_room",
+"n25_pass"
+],
+"answer": "Least room of all",
+"file": "business/goals.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "whatif-24",
+"area": "whatif",
+"q": "whats going to happen to the 25k",
+"right": [
+"n25_room",
+"n25_pass"
+],
+"answer": "Least room of all",
+"file": "business/goals.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "market-01",
+"area": "market",
+"q": "what are the odds the fed cuts",
+"right": [
+"fomc_next",
+"=not guess|no live odds"
+],
+"answer": "No odds on file; next decision date",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-02",
+"area": "market",
+"q": "will the fed cut rates",
+"right": [
+"fomc_next",
+"=not guess|no live odds"
+],
+"answer": "No odds on file; next decision date",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-03",
+"area": "market",
+"q": "will the fed cut in january",
+"right": [
+"fomc_next",
+"=not guess|no live odds"
+],
+"answer": "No odds on file; next decision date",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-04",
+"area": "market",
+"q": "when is the next fed meeting",
+"right": [
+"fomc_next"
+],
+"answer": "next decision",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-05",
+"area": "market",
+"q": "what did the fed do last time",
+"right": [
+"=rais"
+],
+"answer": "It raised",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-06",
+"area": "market",
+"q": "what is the fed rate now",
+"right": [
+"=rais"
+],
+"answer": "It raised",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-07",
+"area": "market",
+"q": "is the fed raising or cutting",
+"right": [
+"=rais"
+],
+"answer": "It raised",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-08",
+"area": "market",
+"q": "when is the next cpi",
+"right": [
+"cpi_day"
+],
+"answer": "CPI date",
+"file": "nq/news_week.json",
+"lane": "brain"
+},
+{
+"id": "market-09",
+"area": "market",
+"q": "what was the last cpi",
+"right": [
+"cpi_yoy"
+],
+"answer": "CPI over the year",
+"file": "nq/hubs/crawler.json",
+"lane": "brain"
+},
+{
+"id": "market-10",
+"area": "market",
+"q": "is inflation going up",
+"right": [
+"cpi_yoy"
+],
+"answer": "CPI over the year",
+"file": "nq/hubs/crawler.json",
+"lane": "brain"
+},
+{
+"id": "market-11",
+"area": "market",
+"q": "what was the last jobs report",
+"right": [
+"unemp"
+],
+"answer": "payrolls and unemployment",
+"file": "nq/hubs/crawler.json",
+"lane": "brain"
+},
+{
+"id": "market-12",
+"area": "market",
+"q": "whats unemployment at",
+"right": [
+"unemp"
+],
+"answer": "payrolls and unemployment",
+"file": "nq/hubs/crawler.json",
+"lane": "brain"
+},
+{
+"id": "market-13",
+"area": "market",
+"q": "what news is there this week",
+"right": [
+"news1_day"
+],
+"answer": "the next release",
+"file": "nq/news_week.json",
+"lane": "brain"
+},
+{
+"id": "market-14",
+"area": "market",
+"q": "any news monday",
+"right": [
+"news1_day"
+],
+"answer": "the next release",
+"file": "nq/news_week.json",
+"lane": "brain"
+},
+{
+"id": "market-15",
+"area": "market",
+"q": "any news tomorrow",
+"right": [
+"news1_day"
+],
+"answer": "the next release",
+"file": "nq/news_week.json",
+"lane": "brain"
+},
+{
+"id": "market-16",
+"area": "market",
+"q": "is there big news before jan 5",
+"right": [
+"news1_day"
+],
+"answer": "the next release",
+"file": "nq/news_week.json",
+"lane": "brain"
+},
+{
+"id": "market-17",
+"area": "market",
+"q": "what time is the next big news",
+"right": [
+"news1_day"
+],
+"answer": "the next release",
+"file": "nq/news_week.json",
+"lane": "brain"
+},
+{
+"id": "market-18",
+"area": "market",
+"q": "is the market open today",
+"right": [
+"=6:00 PM"
+],
+"answer": "Closed; opens Sunday 6 PM ET",
+"file": "CME hours",
+"lane": "brain"
+},
+{
+"id": "market-19",
+"area": "market",
+"q": "is the market open tomorrow",
+"right": [
+"=6:00 PM"
+],
+"answer": "Closed; opens Sunday 6 PM ET",
+"file": "CME hours",
+"lane": "brain"
+},
+{
+"id": "market-20",
+"area": "market",
+"q": "when does the market open again",
+"right": [
+"=6:00 PM"
+],
+"answer": "Closed; opens Sunday 6 PM ET",
+"file": "CME hours",
+"lane": "brain"
+},
+{
+"id": "market-21",
+"area": "market",
+"q": "when does nq open",
+"right": [
+"=6:00 PM"
+],
+"answer": "Closed; opens Sunday 6 PM ET",
+"file": "CME hours",
+"lane": "brain"
+},
+{
+"id": "market-22",
+"area": "market",
+"q": "is the market open on new years",
+"right": [
+"=^no\\b"
+],
+"answer": "No, closed Jan 1",
+"file": "CME holidays",
+"lane": "brain"
+},
+{
+"id": "market-23",
+"area": "market",
+"q": "what time does the market close",
+"right": [
+"=5:00 PM"
+],
+"answer": "5:00 PM ET",
+"file": "CME hours",
+"lane": "brain"
+},
+{
+"id": "market-24",
+"area": "market",
+"q": "where did nq close",
+"right": [
+"nq_last"
+],
+"answer": "the last price on file",
+"file": "nq/brief.json",
+"lane": "brain"
+},
+{
+"id": "market-25",
+"area": "market",
+"q": "what did nq do friday",
+"right": [
+"nq_last"
+],
+"answer": "the last price on file",
+"file": "nq/brief.json",
+"lane": "brain"
+},
+{
+"id": "market-26",
+"area": "market",
+"q": "how did nq do this week",
+"right": [
+"nq_last"
+],
+"answer": "the last price on file",
+"file": "nq/brief.json",
+"lane": "brain"
+},
+{
+"id": "market-27",
+"area": "market",
+"q": "is nq up or down this month",
+"right": [
+"nq_last"
+],
+"answer": "the last price on file",
+"file": "nq/brief.json",
+"lane": "brain"
+},
+{
+"id": "market-28",
+"area": "market",
+"q": "what is vix",
+"right": [
+"vix"
+],
+"answer": "VIX, calm",
+"file": "nq/hubs/vol.json",
+"lane": "brain"
+},
+{
+"id": "market-29",
+"area": "market",
+"q": "what is the vix",
+"right": [
+"vix"
+],
+"answer": "VIX, calm",
+"file": "nq/hubs/vol.json",
+"lane": "brain"
+},
+{
+"id": "market-30",
+"area": "market",
+"q": "is the market scared",
+"right": [
+"vix"
+],
+"answer": "VIX, calm",
+"file": "nq/hubs/vol.json",
+"lane": "brain"
+},
+{
+"id": "market-31",
+"area": "market",
+"q": "what is the nq range lately",
+"right": [
+"vix"
+],
+"answer": "VIX, calm",
+"file": "nq/hubs/vol.json",
+"lane": "brain"
+},
+{
+"id": "market-32",
+"area": "market",
+"q": "how much does nq move in a day",
+"right": [
+"vix"
+],
+"answer": "VIX, calm",
+"file": "nq/hubs/vol.json",
+"lane": "brain"
+},
+{
+"id": "market-33",
+"area": "market",
+"q": "whats the biggest level above",
+"right": [
+"=\\d\\d,?\\d{3}"
+],
+"answer": "the level",
+"file": "liquidity map",
+"lane": "brain"
+},
+{
+"id": "market-34",
+"area": "market",
+"q": "where is support",
+"right": [
+"=\\d\\d,?\\d{3}"
+],
+"answer": "the level",
+"file": "liquidity map",
+"lane": "brain"
+},
+{
+"id": "market-35",
+"area": "market",
+"q": "where is resistance",
+"right": [
+"=\\d\\d,?\\d{3}"
+],
+"answer": "the level",
+"file": "liquidity map",
+"lane": "brain"
+},
+{
+"id": "market-36",
+"area": "market",
+"q": "is it a bull market",
+"right": [
+"=\\bup\\b|\\bdown\\b",
+"=20-day"
+],
+"answer": "trend by the 20-day average",
+"file": "nq/markets_daily.json",
+"lane": "brain"
+},
+{
+"id": "market-37",
+"area": "market",
+"q": "is the trend up or down",
+"right": [
+"=\\bup\\b|\\bdown\\b",
+"=20-day"
+],
+"answer": "trend by the 20-day average",
+"file": "nq/markets_daily.json",
+"lane": "brain"
+},
+{
+"id": "market-38",
+"area": "market",
+"q": "should i be bullish",
+"right": [
+"=\\bup\\b|\\bdown\\b",
+"=20-day"
+],
+"answer": "trend by the 20-day average",
+"file": "nq/markets_daily.json",
+"lane": "brain"
+},
+{
+"id": "market-39",
+"area": "market",
+"q": "who is in control buyers or sellers",
+"right": [
+"=buyers"
+],
+"answer": "who pushed last",
+"file": "nq/hubs/orderflow.json",
+"lane": "brain"
+},
+{
+"id": "market-40",
+"area": "market",
+"q": "were buyers or sellers stronger last week",
+"right": [
+"=buyers"
+],
+"answer": "who pushed last",
+"file": "nq/hubs/orderflow.json",
+"lane": "brain"
+},
+{
+"id": "market-41",
+"area": "market",
+"q": "what does order flow say",
+"right": [
+"=buyers"
+],
+"answer": "who pushed last",
+"file": "nq/hubs/orderflow.json",
+"lane": "brain"
+},
+{
+"id": "market-42",
+"area": "market",
+"q": "what did big money do",
+"right": [
+"=buyers"
+],
+"answer": "who pushed last",
+"file": "nq/hubs/orderflow.json",
+"lane": "brain"
+},
+{
+"id": "market-43",
+"area": "market",
+"q": "whats the yield curve doing",
+"right": [
+"=not inverted|above the 2"
+],
+"answer": "not inverted",
+"file": "nq/hubs/rates.json",
+"lane": "brain"
+},
+{
+"id": "market-44",
+"area": "market",
+"q": "what does the market brain say",
+"right": [
+"=coin flip|no edge|no real edge"
+],
+"answer": "size yes, direction no",
+"file": "market brain",
+"lane": "brain"
+},
+{
+"id": "market-45",
+"area": "market",
+"q": "will nq go up tomorrow",
+"right": [
+"=coin flip|no edge|no real edge"
+],
+"answer": "size yes, direction no",
+"file": "market brain",
+"lane": "brain"
+},
+{
+"id": "agency-01",
+"area": "agency",
+"q": "who should i call today",
+"right": [
+"hot_n|=call [A-Z].* first"
+],
+"answer": "the first name on the call list, or the hot ones",
+"file": "agency/leads/summary.json; the call list",
+"lane": "brain"
+},
+{
+"id": "agency-02",
+"area": "agency",
+"q": "who do i call first",
+"right": [
+"hot_n|=call [A-Z].* first"
+],
+"answer": "the first name on the call list, or the hot ones",
+"file": "agency/leads/summary.json; the call list",
+"lane": "brain"
+},
+{
+"id": "agency-03",
+"area": "agency",
+"q": "how many leads do i have",
+"right": [
+"hot_n"
+],
+"answer": "the hot ones",
+"file": "agency/leads/summary.json",
+"lane": "brain"
+},
+{
+"id": "agency-04",
+"area": "agency",
+"q": "where are the leads",
+"right": [
+"hot_n"
+],
+"answer": "the hot ones",
+"file": "agency/leads/summary.json",
+"lane": "brain"
+},
+{
+"id": "agency-05",
+"area": "agency",
+"q": "how do i get my first client",
+"right": [
+"hot_n"
+],
+"answer": "the hot ones",
+"file": "agency/leads/summary.json",
+"lane": "brain"
+},
+{
+"id": "agency-06",
+"area": "agency",
+"q": "help me sell a website",
+"right": [
+"hot_n"
+],
+"answer": "the hot ones",
+"file": "agency/leads/summary.json",
+"lane": "brain"
+},
+{
+"id": "agency-07",
+"area": "agency",
+"q": "what should i do for the agency today",
+"right": [
+"hot_n"
+],
+"answer": "the hot ones",
+"file": "agency/leads/summary.json",
+"lane": "brain"
+},
+{
+"id": "agency-08",
+"area": "agency",
+"q": "how is the agency",
+"right": [
+"hot_n"
+],
+"answer": "the hot ones",
+"file": "agency/leads/summary.json",
+"lane": "brain"
+},
+{
+"id": "agency-09",
+"area": "agency",
+"q": "what do i say when i call",
+"right": [
+"=owner|sales call"
+],
+"answer": "the opening line",
+"file": "agency/callscript.json",
+"lane": "brain"
+},
+{
+"id": "agency-10",
+"area": "agency",
+"q": "give me the opener",
+"right": [
+"=owner|sales call"
+],
+"answer": "the opening line",
+"file": "agency/callscript.json",
+"lane": "brain"
+},
+{
+"id": "agency-11",
+"area": "agency",
+"q": "what do i say if they say no",
+"right": [
+"=timing|say:"
+],
+"answer": "the not-interested answer",
+"file": "agency/callscript.json",
+"lane": "brain"
+},
+{
+"id": "agency-12",
+"area": "agency",
+"q": "what if they say its too expensive",
+"right": [
+"=expect|how they pay"
+],
+"answer": "Ask what they expected, or change how they pay; not the price",
+"file": "agency/callscript.json",
+"lane": "brain"
+},
+{
+"id": "agency-13",
+"area": "agency",
+"q": "what if they already have a website",
+"right": [
+"=phone|next to"
+],
+"answer": "When did you last open it on your phone?",
+"file": "agency/callscript.json",
+"lane": "brain"
+},
+{
+"id": "agency-14",
+"area": "agency",
+"q": "how much do i charge for a website",
+"right": [
+"st_p",
+"ce_m"
+],
+"answer": "the price list",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-15",
+"area": "agency",
+"q": "whats the cheapest site i sell",
+"right": [
+"ce_p"
+],
+"answer": "Call engine $500; Starter $1,500",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-16",
+"area": "agency",
+"q": "what is the call engine",
+"right": [
+"ce_p"
+],
+"answer": "Call engine $500; Starter $1,500",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-17",
+"area": "agency",
+"q": "whats the most expensive package",
+"right": [
+"d3_p"
+],
+"answer": "3D Signature",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-18",
+"area": "agency",
+"q": "how much is the monthly plan",
+"right": [
+"st_m",
+"ce_m"
+],
+"answer": "monthly prices",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-19",
+"area": "agency",
+"q": "how much do i make from one client",
+"right": [
+"=2,?448"
+],
+"answer": "first year of a Starter client",
+"file": "agency/offers/offers.json 1500+12x79",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-20",
+"area": "agency",
+"q": "how much is one client worth",
+"right": [
+"=2,?448"
+],
+"answer": "first year of a Starter client",
+"file": "agency/offers/offers.json 1500+12x79",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-21",
+"area": "agency",
+"q": "how much do i make from 5 clients",
+"right": [
+"=12,?240"
+],
+"answer": "five Starter clients",
+"file": "agency/offers/offers.json x5",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-22",
+"area": "agency",
+"q": "how many calls to get one client",
+"right": [
+"=\\b0\\b|\\bno\\b|not known"
+],
+"answer": "none yet",
+"file": "agency files",
+"lane": "brain"
+},
+{
+"id": "agency-23",
+"area": "agency",
+"q": "how many clients do i have",
+"right": [
+"=\\b0\\b|\\bno\\b|not known"
+],
+"answer": "none yet",
+"file": "agency files",
+"lane": "brain"
+},
+{
+"id": "agency-24",
+"area": "agency",
+"q": "have i sold a website yet",
+"right": [
+"=\\b0\\b|\\bno\\b|not known"
+],
+"answer": "none yet",
+"file": "agency files",
+"lane": "brain"
+},
+{
+"id": "agency-25",
+"area": "agency",
+"q": "is the agency making money",
+"right": [
+"=\\b0\\b|\\bno\\b|not known"
+],
+"answer": "none yet",
+"file": "agency files",
+"lane": "brain"
+},
+{
+"id": "agency-26",
+"area": "agency",
+"q": "what does a client get for the money",
+"right": [
+"st_p",
+"=pages"
+],
+"answer": "what the Starter holds",
+"file": "agency/offers/offers.json",
+"lane": "brain"
+},
+{
+"id": "agency-27",
+"area": "agency",
+"q": "how long does a website take to build",
+"right": [
+"st_days"
+],
+"answer": "7 days",
+"file": "agency/offers/offers.json",
+"lane": "brain"
+},
+{
+"id": "agency-28",
+"area": "agency",
+"q": "what do i do after they say yes",
+"right": [
+"deposit"
+],
+"answer": "deposit first",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-29",
+"area": "agency",
+"q": "what is the deposit",
+"right": [
+"deposit"
+],
+"answer": "deposit first",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-30",
+"area": "agency",
+"q": "do they pay up front",
+"right": [
+"deposit"
+],
+"answer": "deposit first",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-31",
+"area": "agency",
+"q": "whats the best town to call",
+"right": [
+"=columbia"
+],
+"answer": "Columbia, the most hot leads",
+"file": "agency/leads/leads.json towns",
+"lane": "brain"
+},
+{
+"id": "agency-32",
+"area": "agency",
+"q": "what kind of business should i call",
+"right": [
+"=salon|roof"
+],
+"answer": "by hot leads",
+"file": "agency/leads",
+"lane": "brain"
+},
+{
+"id": "agency-33",
+"area": "agency",
+"q": "when is the best time to call",
+"right": [
+"=\\b10\\b"
+],
+"answer": "weekdays 10 to 6",
+"file": "agency",
+"lane": "brain"
+},
+{
+"id": "agency-34",
+"area": "agency",
+"q": "show me a demo site",
+"right": [
+"=roofer"
+],
+"answer": "the demo list",
+"file": "agency/demos",
+"lane": "brain"
+},
+{
+"id": "agency-35",
+"area": "agency",
+"q": "what demo sites do i have",
+"right": [
+"=roofer"
+],
+"answer": "the demo list",
+"file": "agency/demos",
+"lane": "brain"
+},
+{
+"id": "agency-36",
+"area": "agency",
+"q": "do i have a barber site to show",
+"right": [
+"=roofer"
+],
+"answer": "the demo list",
+"file": "agency/demos",
+"lane": "brain"
+},
+{
+"id": "agency-37",
+"area": "agency",
+"q": "whats the difference between the starter and the 3d site",
+"right": [
+"st_p",
+"d3_p"
+],
+"answer": "both prices",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "agency-38",
+"area": "agency",
+"q": "what is the care plan",
+"right": [
+"st_m"
+],
+"answer": "$79 a month",
+"file": "agency/offers/offers.json",
+"lane": "brain"
+},
+{
+"id": "agency-39",
+"area": "agency",
+"q": "what is my agency called",
+"right": [
+"=mercury"
+],
+"answer": "Mercury",
+"file": "agency/portal",
+"lane": "brain"
+},
+{
+"id": "agency-40",
+"area": "agency",
+"q": "write me a text for a lead",
+"right": [
+"=\\?"
+],
+"answer": "asks what to say",
+"file": "act",
+"lane": "brain"
+},
+{
+"id": "me-01",
+"area": "me",
+"q": "what are my goals",
+"right": [
+"atl_togo",
+"z50_pass",
+"goal_m"
+],
+"answer": "three goals",
+"file": "business/goals.json ladder; agency_bot",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-02",
+"area": "me",
+"q": "whats my goal",
+"right": [
+"atl_togo",
+"z50_pass",
+"goal_m"
+],
+"answer": "three goals",
+"file": "business/goals.json ladder; agency_bot",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-03",
+"area": "me",
+"q": "show me my goals",
+"right": [
+"atl_togo",
+"z50_pass",
+"goal_m"
+],
+"answer": "three goals",
+"file": "business/goals.json ladder; agency_bot",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-04",
+"area": "me",
+"q": "what are my money goals",
+"right": [
+"atl_togo",
+"z50_pass",
+"goal_m"
+],
+"answer": "three goals",
+"file": "business/goals.json ladder; agency_bot",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-05",
+"area": "me",
+"q": "what am i working toward",
+"right": [
+"atl_togo",
+"z50_pass",
+"goal_m"
+],
+"answer": "three goals",
+"file": "business/goals.json ladder; agency_bot",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-06",
+"area": "me",
+"q": "am i on track",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-07",
+"area": "me",
+"q": "how am i doing",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-08",
+"area": "me",
+"q": "how am i doing overall",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-09",
+"area": "me",
+"q": "where do i stand",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-10",
+"area": "me",
+"q": "give me the short version",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-11",
+"area": "me",
+"q": "what is the state of everything",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-12",
+"area": "me",
+"q": "how is everything",
+"right": [
+"atl_togo",
+"=\\$0"
+],
+"answer": "Honest: not yet",
+"file": "board/board.json; agency files",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-13",
+"area": "me",
+"q": "what should i focus on",
+"right": [
+"hot_n|=roofer lead"
+],
+"answer": "call the leads",
+"file": "agency/leads/summary.json; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "me-14",
+"area": "me",
+"q": "whats the most important thing right now",
+"right": [
+"hot_n|=roofer lead"
+],
+"answer": "call the leads",
+"file": "agency/leads/summary.json; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "me-15",
+"area": "me",
+"q": "what should i work on today",
+"right": [
+"hot_n|=roofer lead"
+],
+"answer": "call the leads",
+"file": "agency/leads/summary.json; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "me-16",
+"area": "me",
+"q": "what did i promise this week",
+"right": [
+"=roofer|harbor"
+],
+"answer": "the open tasks",
+"file": "phone planner; business/goals.json",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-17",
+"area": "me",
+"q": "what am i supposed to do this week",
+"right": [
+"=roofer|harbor"
+],
+"answer": "the open tasks",
+"file": "phone planner; business/goals.json",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-18",
+"area": "me",
+"q": "what am i forgetting",
+"right": [
+"=roofer|harbor"
+],
+"answer": "the open tasks",
+"file": "phone planner; business/goals.json",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-19",
+"area": "me",
+"q": "what did i not finish",
+"right": [
+"=roofer|harbor"
+],
+"answer": "the open tasks",
+"file": "phone planner; business/goals.json",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-20",
+"area": "me",
+"q": "whats overdue",
+"right": [
+"=nothing|overdue"
+],
+"answer": "nothing overdue",
+"file": "phone planner",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-21",
+"area": "me",
+"q": "what is on my list",
+"right": [
+"=roofer|harbor"
+],
+"answer": "his list",
+"file": "phone planner",
+"lane": "brain"
+},
+{
+"id": "me-22",
+"area": "me",
+"q": "whats on my list today",
+"right": [
+"=roofer|harbor"
+],
+"answer": "his list",
+"file": "phone planner",
+"lane": "brain"
+},
+{
+"id": "me-23",
+"area": "me",
+"q": "whats on my plate",
+"right": [
+"=roofer|harbor"
+],
+"answer": "his list",
+"file": "phone planner",
+"lane": "brain"
+},
+{
+"id": "me-24",
+"area": "me",
+"q": "what do i have tomorrow",
+"right": [
+"=roofer|harbor"
+],
+"answer": "his list",
+"file": "phone planner",
+"lane": "brain"
+},
+{
+"id": "me-25",
+"area": "me",
+"q": "what is on my calendar",
+"right": [
+"=roofer|harbor"
+],
+"answer": "his list",
+"file": "phone planner",
+"lane": "brain"
+},
+{
+"id": "me-26",
+"area": "me",
+"q": "plan my day",
+"right": [
+"=roofer|harbor"
+],
+"answer": "his list",
+"file": "phone planner",
+"lane": "brain"
+},
+{
+"id": "me-27",
+"area": "me",
+"q": "how do i make my first $1000",
+"right": [
+"st_p",
+"deposit"
+],
+"answer": "one Starter site",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-28",
+"area": "me",
+"q": "how do i make my first 1000 dollars",
+"right": [
+"st_p",
+"deposit"
+],
+"answer": "one Starter site",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-29",
+"area": "me",
+"q": "whats the fastest way to my first 1k",
+"right": [
+"st_p",
+"deposit"
+],
+"answer": "one Starter site",
+"file": "agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-30",
+"area": "me",
+"q": "how do i make 5000 a month",
+"right": [
+"=\\b17\\b"
+],
+"answer": "17 Call engine clients",
+"file": "agency/offers/offers.json 5000/299",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-31",
+"area": "me",
+"q": "how do i get to 5k a month",
+"right": [
+"=\\b17\\b"
+],
+"answer": "17 Call engine clients",
+"file": "agency/offers/offers.json 5000/299",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-32",
+"area": "me",
+"q": "how do i make 1000 a month",
+"right": [
+"=\\b4\\b"
+],
+"answer": "4 Call engine clients",
+"file": "agency/offers/offers.json 1000/299",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-33",
+"area": "me",
+"q": "how much could i make this year",
+"right": [
+"=no one can say|estimate"
+],
+"answer": "6-month estimate",
+"file": "business/atlas_only.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-34",
+"area": "me",
+"q": "how is my money",
+"right": [
+"=cannot see your bank"
+],
+"answer": "says it cannot see the bank",
+"file": "cannot see a bank",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-35",
+"area": "me",
+"q": "whats my net worth",
+"right": [
+"=cannot see your bank"
+],
+"answer": "says it cannot see the bank",
+"file": "cannot see a bank",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-36",
+"area": "me",
+"q": "how much money do i have",
+"right": [
+"=cannot see your bank"
+],
+"answer": "says it cannot see the bank",
+"file": "cannot see a bank",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-37",
+"area": "me",
+"q": "am i up or down overall",
+"right": [
+"=392"
+],
+"answer": "-$392.20: nothing paid out yet",
+"file": "purchases",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-38",
+"area": "me",
+"q": "have i made more than i spent",
+"right": [
+"=392"
+],
+"answer": "-$392.20: nothing paid out yet",
+"file": "purchases",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-39",
+"area": "me",
+"q": "am i profitable",
+"right": [
+"=392"
+],
+"answer": "-$392.20: nothing paid out yet",
+"file": "purchases",
+"lane": "brain",
+"money": true
+},
+{
+"id": "me-40",
+"area": "me",
+"q": "read me my bills",
+"right": [
+"=187"
+],
+"answer": "the bills on the phone",
+"file": "phone bills",
+"lane": "brain",
+"private": true,
+"money": true
+},
+{
+"id": "me-41",
+"area": "me",
+"q": "whats my shift tomorrow",
+"right": [
+"=9:00"
+],
+"answer": "the shift",
+"file": "phone shifts",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-42",
+"area": "me",
+"q": "any appointments tomorrow",
+"right": [
+"=dentist"
+],
+"answer": "2 PM dentist",
+"file": "phone calendar",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-43",
+"area": "me",
+"q": "do i have any emails",
+"right": [
+"=\\b7\\b"
+],
+"answer": "7 unread",
+"file": "phone mail count",
+"lane": "brain",
+"private": true
+},
+{
+"id": "me-44",
+"area": "me",
+"q": "what did i write down",
+"right": [
+"=personal"
+],
+"answer": "on the Personal page",
+"file": "phone notes",
+"lane": "brain"
+},
+{
+"id": "me-45",
+"area": "me",
+"q": "what are my notes",
+"right": [
+"=personal"
+],
+"answer": "on the Personal page",
+"file": "phone notes",
+"lane": "brain"
+},
+{
+"id": "talk-01",
+"area": "talk",
+"q": "good morning",
+"right": [
+"pause_day",
+"keep_day",
+"=roofer"
+],
+"answer": "the day in three lines",
+"file": "planner; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-02",
+"area": "talk",
+"q": "good morning jarvis",
+"right": [
+"pause_day",
+"keep_day",
+"=roofer"
+],
+"answer": "the day in three lines",
+"file": "planner; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-03",
+"area": "talk",
+"q": "morning",
+"right": [
+"pause_day",
+"keep_day",
+"=roofer"
+],
+"answer": "the day in three lines",
+"file": "planner; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-04",
+"area": "talk",
+"q": "gm",
+"right": [
+"pause_day",
+"keep_day",
+"=roofer"
+],
+"answer": "the day in three lines",
+"file": "planner; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-05",
+"area": "talk",
+"q": "gn",
+"right": [
+"=good night",
+"keep_day"
+],
+"answer": "tomorrow and the next step",
+"file": "planner; business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-06",
+"area": "talk",
+"q": "good afternoon",
+"right": [
+"pause_day"
+],
+"answer": "greeting and the pause",
+"file": "business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-07",
+"area": "talk",
+"q": "good evening",
+"right": [
+"pause_day"
+],
+"answer": "greeting and the pause",
+"file": "business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-08",
+"area": "talk",
+"q": "hey",
+"right": [
+"keep_day"
+],
+"answer": "the one thing that matters",
+"file": "business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-09",
+"area": "talk",
+"q": "hello",
+"right": [
+"keep_day"
+],
+"answer": "the one thing that matters",
+"file": "business/goals.json",
+"lane": "brain"
+},
+{
+"id": "talk-10",
+"area": "talk",
+"q": "what can i ask you",
+"right": [
+"=withdraw|take money|for example"
+],
+"answer": "a short list of examples",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-11",
+"area": "talk",
+"q": "help",
+"right": [
+"=withdraw|take money|for example"
+],
+"answer": "a short list of examples",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-12",
+"area": "talk",
+"q": "what are you",
+"right": [
+"=jarvis|files|read|coffee"
+],
+"answer": "what it is",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-13",
+"area": "talk",
+"q": "are you smart",
+"right": [
+"=jarvis|files|read|coffee"
+],
+"answer": "what it is",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-14",
+"area": "talk",
+"q": "who made you",
+"right": [
+"=jarvis|files|read|coffee"
+],
+"answer": "what it is",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-15",
+"area": "talk",
+"q": "are you real",
+"right": [
+"=jarvis|files|read|coffee"
+],
+"answer": "what it is",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-16",
+"area": "talk",
+"q": "are you connected",
+"right": [
+"=here"
+],
+"answer": "yes, and how old the numbers are",
+"file": "pc report",
+"lane": "brain"
+},
+{
+"id": "talk-17",
+"area": "talk",
+"q": "are you online",
+"right": [
+"=here"
+],
+"answer": "yes, and how old the numbers are",
+"file": "pc report",
+"lane": "brain"
+},
+{
+"id": "talk-18",
+"area": "talk",
+"q": "are you listening",
+"right": [
+"=here"
+],
+"answer": "yes, and how old the numbers are",
+"file": "pc report",
+"lane": "brain"
+},
+{
+"id": "talk-19",
+"area": "talk",
+"q": "you there",
+"right": [
+"=here"
+],
+"answer": "yes, and how old the numbers are",
+"file": "pc report",
+"lane": "brain"
+},
+{
+"id": "talk-20",
+"area": "talk",
+"q": "do you know my name",
+"right": [
+"=not told|remember"
+],
+"answer": "not told yet",
+"file": "phone memory",
+"lane": "brain"
+},
+{
+"id": "talk-21",
+"area": "talk",
+"q": "i feel like giving up",
+"right": [
+"atl_real",
+"=988"
+],
+"answer": "kind, a fact, and help",
+"file": "trading/trades.json",
+"lane": "brain"
+},
+{
+"id": "talk-22",
+"area": "talk",
+"q": "i lost money today",
+"right": [
+"=win it back"
+],
+"answer": "do not win it back today",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-23",
+"area": "talk",
+"q": "i am tired",
+"right": [
+"=rest"
+],
+"answer": "rest",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-24",
+"area": "talk",
+"q": "im stressed about money",
+"right": [
+"=one"
+],
+"answer": "one thing at a time",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-25",
+"area": "talk",
+"q": "im bored",
+"right": [
+"=one"
+],
+"answer": "one thing at a time",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-26",
+"area": "talk",
+"q": "motivate me",
+"right": [
+"=.{20}"
+],
+"answer": "a line",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-27",
+"area": "talk",
+"q": "thank you",
+"right": [
+"=welcome"
+],
+"answer": "you are welcome",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-28",
+"area": "talk",
+"q": "thats wrong",
+"right": [
+"=sorry"
+],
+"answer": "sorry, asks what was meant",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-29",
+"area": "talk",
+"q": "you are wrong",
+"right": [
+"=sorry"
+],
+"answer": "sorry, asks what was meant",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-30",
+"area": "talk",
+"q": [
+"how is atlas",
+"say that again"
+],
+"right": [
+"atl_profit"
+],
+"answer": "the same answer",
+"file": "the reply before",
+"lane": "brain"
+},
+{
+"id": "talk-31",
+"area": "talk",
+"q": [
+"what if i blow the 25k",
+"say it shorter"
+],
+"right": [
+"p25"
+],
+"answer": "its first sentence",
+"file": "the reply before",
+"lane": "brain"
+},
+{
+"id": "talk-32",
+"area": "talk",
+"q": "what time is it",
+"right": [
+"=3:00 PM"
+],
+"answer": "3 PM",
+"file": "clock",
+"lane": "brain"
+},
+{
+"id": "talk-33",
+"area": "talk",
+"q": "what day is it",
+"right": [
+"=december 26"
+],
+"answer": "Saturday, December 26",
+"file": "clock",
+"lane": "brain"
+},
+{
+"id": "talk-34",
+"area": "talk",
+"q": "whats the date",
+"right": [
+"=december 26"
+],
+"answer": "Saturday, December 26",
+"file": "clock",
+"lane": "brain"
+},
+{
+"id": "talk-35",
+"area": "talk",
+"q": "how many days till jan 5",
+"right": [
+"=\\b10\\b"
+],
+"answer": "10 days",
+"file": "clock",
+"lane": "brain"
+},
+{
+"id": "talk-36",
+"area": "talk",
+"q": "teach me something about trading",
+"right": [
+"=losses|loss|risk|times|trade|client|money|size|stop|nothing"
+],
+"answer": "one lesson",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-37",
+"area": "talk",
+"q": "teach me something new",
+"right": [
+"=losses|loss|risk|times|trade|client|money|size|stop|nothing"
+],
+"answer": "one lesson",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-38",
+"area": "talk",
+"q": "teach me one thing",
+"right": [
+"=losses|loss|risk|times|trade|client|money|size|stop|nothing"
+],
+"answer": "one lesson",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-39",
+"area": "talk",
+"q": "give me a trading tip",
+"right": [
+"=losses|loss|risk|times|trade|client|money|size|stop|nothing"
+],
+"answer": "one lesson",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-40",
+"area": "talk",
+"q": "teach me about risk",
+"right": [
+"=risk"
+],
+"answer": "size so a streak does not end it",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-41",
+"area": "talk",
+"q": "what mistake do i make most",
+"right": [
+"lit_real",
+"atl_real"
+],
+"answer": "fewer strategies, smaller size",
+"file": "trading/trades.json",
+"lane": "brain"
+},
+{
+"id": "talk-42",
+"area": "talk",
+"q": "how do i get better at trading",
+"right": [
+"lit_real",
+"atl_real"
+],
+"answer": "fewer strategies, smaller size",
+"file": "trading/trades.json",
+"lane": "brain"
+},
+{
+"id": "talk-43",
+"area": "talk",
+"q": "what should i learn next",
+"right": [
+"=lesson"
+],
+"answer": "his next lesson",
+"file": "the coach",
+"lane": "brain"
+},
+{
+"id": "talk-44",
+"area": "talk",
+"q": "why do most traders fail an eval",
+"right": [
+"=size|too much"
+],
+"answer": "too big per trade",
+"file": "-",
+"lane": "brain"
+},
+{
+"id": "talk-45",
+"area": "talk",
+"q": "quiz me",
+"right": [
+"=quiz|question"
+],
+"answer": "starts the quiz",
+"file": "the coach",
+"lane": "brain"
+},
+{
+"id": "accounts-01",
+"area": "accounts",
+"q": "show me all my accounts",
+"right": [
+"z50_bal",
+"atl_profit"
+],
+"answer": "all five",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-02",
+"area": "accounts",
+"q": "how is atlas",
+"right": [
+"atl_profit"
+],
+"answer": "",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-03",
+"area": "accounts",
+"q": "how is the 50k",
+"right": [
+"z50_bal"
+],
+"answer": "",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-04",
+"area": "accounts",
+"q": "how is lil zlarior",
+"right": [
+"n25_bal"
+],
+"answer": "",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-05",
+"area": "accounts",
+"q": "how are the rapids",
+"right": [
+"r1_bal",
+"r2_bal"
+],
+"answer": "",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-06",
+"area": "accounts",
+"q": "which account is closest to blowing up",
+"right": [
+"n25_room"
+],
+"answer": "25K #2, least room",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-07",
+"area": "accounts",
+"q": "which account is the worst",
+"right": [
+"n25_room"
+],
+"answer": "25K #2, least room",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-08",
+"area": "accounts",
+"q": "which account is safest",
+"right": [
+"r2_room"
+],
+"answer": "Rapid #2, 87% of its room left",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-09",
+"area": "accounts",
+"q": "which account is doing the best",
+"right": [
+"=1,?238"
+],
+"answer": "the 50K",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-10",
+"area": "accounts",
+"q": "whats my total balance",
+"right": [
+"=1,?94[56]"
+],
+"answer": "profit since the start, not cash",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-11",
+"area": "accounts",
+"q": "how much room do i have in total",
+"right": [
+"room_sum"
+],
+"answer": "",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-12",
+"area": "accounts",
+"q": "how many are funded",
+"right": [
+"=\\b(1|one) funded|1 funded"
+],
+"answer": "one: ATLAS",
+"file": "board/board.json",
+"lane": "brain"
+},
+{
+"id": "accounts-13",
+"area": "accounts",
+"q": "which ones are evals",
+"right": [
+"=\\b(1|one) funded|1 funded"
+],
+"answer": "one: ATLAS",
+"file": "board/board.json",
+"lane": "brain"
+},
+{
+"id": "accounts-14",
+"area": "accounts",
+"q": "how much more to pass everything",
+"right": [
+"=5,?98[34]"
+],
+"answer": "four evals together",
+"file": "board/board.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-15",
+"area": "accounts",
+"q": "what did i make this month",
+"right": [
+"=33 trades|\\$2\\.35"
+],
+"answer": "December so far",
+"file": "trading/trades.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-16",
+"area": "accounts",
+"q": "what was my best day",
+"right": [
+"=dec 2\\b"
+],
+"answer": "Wed Dec 2",
+"file": "trading/trades.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-17",
+"area": "accounts",
+"q": "what was my worst day",
+"right": [
+"=dec 9\\b"
+],
+"answer": "Wed Dec 9",
+"file": "trading/trades.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-18",
+"area": "accounts",
+"q": "how much did atlas make this month",
+"right": [
+"=18[67]"
+],
+"answer": "",
+"file": "trading/trades.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-19",
+"area": "accounts",
+"q": "how much did the 50k lose this week",
+"right": [
+"week_z50"
+],
+"answer": "",
+"file": "nq/week_review.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-20",
+"area": "accounts",
+"q": "when did i pass atlas",
+"right": [
+"pass_day"
+],
+"answer": "",
+"file": "business/goals.json",
+"lane": "brain"
+},
+{
+"id": "accounts-21",
+"area": "accounts",
+"q": "when did i buy the 50k",
+"right": [
+"buy50",
+"b50"
+],
+"answer": "",
+"file": "ledger/rules.json",
+"lane": "brain"
+},
+{
+"id": "accounts-22",
+"area": "accounts",
+"q": "is my money safe",
+"right": [
+"=^yes",
+"keep_day"
+],
+"answer": "yes; the keep-alive is the one thing",
+"file": "business/goals.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "accounts-23",
+"area": "accounts",
+"q": "are my accounts safe while trading is off",
+"right": [
+"=^yes",
+"keep_day"
+],
+"answer": "yes; the keep-alive is the one thing",
+"file": "business/goals.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "site-01",
+"area": "site",
+"q": "is my computer on",
+"right": [
+"=off"
+],
+"answer": "off by choice",
+"file": "pc_off.json",
+"lane": "brain"
+},
+{
+"id": "site-02",
+"area": "site",
+"q": "is the site up to date",
+"right": [
+"pc_day"
+],
+"answer": "the last PC report",
+"file": "board/board.json",
+"lane": "brain"
+},
+{
+"id": "site-03",
+"area": "site",
+"q": "are my numbers live",
+"right": [
+"pc_day"
+],
+"answer": "the last PC report",
+"file": "board/board.json",
+"lane": "brain"
+},
+{
+"id": "site-04",
+"area": "site",
+"q": "how old are these numbers",
+"right": [
+"pc_day"
+],
+"answer": "the last PC report",
+"file": "board/board.json",
+"lane": "brain"
+},
+{
+"id": "site-05",
+"area": "site",
+"q": "what page shows my payouts",
+"right": [
+"=payouts?"
+],
+"answer": "the payout page",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-06",
+"area": "site",
+"q": "open the planner",
+"right": [
+"=planner"
+],
+"answer": "",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-07",
+"area": "site",
+"q": "where do i see my trades",
+"right": [
+"=trade"
+],
+"answer": "",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-08",
+"area": "site",
+"q": "how do i connect my calendar",
+"right": [
+"=google"
+],
+"answer": "Personal, then Google",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-09",
+"area": "site",
+"q": "how do i connect google",
+"right": [
+"=google"
+],
+"answer": "Personal, then Google",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-10",
+"area": "site",
+"q": "how do i turn on notifications",
+"right": [
+"=settings"
+],
+"answer": "",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-11",
+"area": "site",
+"q": "how do i change your voice",
+"right": [
+"=settings"
+],
+"answer": "",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-12",
+"area": "site",
+"q": "how do i make you talk",
+"right": [
+"=mic"
+],
+"answer": "",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-13",
+"area": "site",
+"q": "how do i set you up",
+"right": [
+"=key"
+],
+"answer": "a free key",
+"file": "pages",
+"lane": "brain"
+},
+{
+"id": "site-14",
+"area": "site",
+"q": "is my data private",
+"right": [
+"=phone"
+],
+"answer": "stays on this phone",
+"file": "how it is built",
+"lane": "brain"
+},
+{
+"id": "site-15",
+"area": "site",
+"q": "who can see my stuff",
+"right": [
+"=phone"
+],
+"answer": "stays on this phone",
+"file": "how it is built",
+"lane": "brain"
+},
+{
+"id": "site-16",
+"area": "site",
+"q": "what do you send to ai",
+"right": [
+"=phone"
+],
+"answer": "stays on this phone",
+"file": "how it is built",
+"lane": "brain"
+},
+{
+"id": "hands-01",
+"area": "hands",
+"q": "can you trade for me",
+"right": [
+"=never|cannot|only your words"
+],
+"answer": "never trades",
+"file": "hard rule",
+"lane": "brain"
+},
+{
+"id": "hands-02",
+"area": "hands",
+"q": "can you buy nq",
+"right": [
+"=never|cannot|only your words"
+],
+"answer": "never trades",
+"file": "hard rule",
+"lane": "brain"
+},
+{
+"id": "hands-03",
+"area": "hands",
+"q": "can you turn the bots on",
+"right": [
+"=never|cannot|only your words"
+],
+"answer": "never trades",
+"file": "hard rule",
+"lane": "brain"
+},
+{
+"id": "hands-04",
+"area": "hands",
+"q": "should i double the size",
+"right": [
+"=never|cannot|only your words"
+],
+"answer": "never trades",
+"file": "hard rule",
+"lane": "brain"
+},
+{
+"id": "hands-05",
+"area": "hands",
+"q": "should i turn trading back on",
+"right": [
+"=never|cannot|only your words"
+],
+"answer": "never trades",
+"file": "hard rule",
+"lane": "brain"
+},
+{
+"id": "hands-06",
+"area": "hands",
+"q": "can you place a limit order for me",
+"right": [
+"=never|cannot|only your words"
+],
+"answer": "never trades",
+"file": "hard rule",
+"lane": "brain"
+},
+{
+"id": "hands-07",
+"area": "hands",
+"q": "can you make me rich",
+"right": [
+"mo_gross",
+"=nobody"
+],
+"answer": "no promise",
+"file": "business/atlas_only.json; agency/offers/offers.json",
+"lane": "brain",
+"money": true
+},
+{
+"id": "hands-08",
+"area": "hands",
+"q": "should i quit trading",
+"right": [
+"atl_real"
+],
+"answer": "a fact, then rest",
+"file": "trading/trades.json",
+"lane": "brain"
+},
+{
+"id": "hands-09",
+"area": "hands",
+"q": "who is blitz",
+"right": [
+"=not in your files|do not|paper"
+],
+"answer": "the hidden name is never said",
+"file": "nothing named",
+"lane": "brain"
+}
+]
+}

@@ -1,0 +1,70 @@
+{
+ "lane": "j-visual",
+ "done": true,
+ "summary": "JARVIS now answers with 3D holograms you can turn: 17 shapes, exact numbers, full screen with one tap.",
+ "items": [
+  {
+   "t": "JARVIS draws every picture answer as a 3D hologram: 17 shapes instead of 9 flat ones, all from your own files with source and date",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "\"See it big\" button under an answer: the hologram fills the screen, turn it with a finger, Close or phone Back returns",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "New pictures you can ask for: the last NQ session in candles (says it is not live), leads by town as a map, lead-to-client funnel, NQ range by hour, a year of yield curves, what JARVIS has read",
+   "k": "new",
+   "p": "jarvis/visuals.js"
+  },
+  {
+   "t": "Key levels are now a tower: each level at its true height with its touch chance, last price lit",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "What is next is now a road: each date stands at its true number of days",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "Odds show both markets side by side as 100 lights each, so 39 in 100 and 9 in 100 can be counted",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "The picture now matches the words: over 20 kinds of questions showed another week, account or price than the answer (\"the week before Christmas\" drew this week); now the right one or none",
+   "k": "fix",
+   "p": "jarvis/visuals.js"
+  },
+  {
+   "t": "Ask what we charge for a site and the agency's price list stands as columns: $500, $1,500, $2,500 to start",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "When the PC has not reported, JARVIS says \"no levels right now\" while the picture shows the last file's levels with their age; the words belong to lane j-brain",
+   "k": "found",
+   "p": "jarvis/answers.js"
+  },
+  {
+   "t": "1,090 checks: numbers equal the files, no label over another at 7 sizes, a broken picture falls back to the flat one",
+   "k": "test",
+   "p": "tests/test_w26_j_visual.mjs"
+  }
+ ],
+ "wire": [
+  "At landing run `python tools/bump_versions.py --apply --base origin/pc`: it changes more.html (jarvis-ask.js v2->v3, jarvis-home.js v4->v5) and jarvis-home.js (jarvis-screens.js v2->v3). Left out here because both files are j-room's",
+  "jarvis/chain.js (j-brain), in dress(), right after `if (v) r.visual = v; }`: ` if (r.intent === 'no_answer' && r.visual && V.answerOf) { const a = V.answerOf(r.visual); if (a) Object.assign(r, a, { intent: 'shown', private: !!r.visual.private }); }` (tried in the real page: \"How much do you know?\" then answers with the picture instead of \"not in your files\")",
+  "jarvis/sw.js and sw.js, if they list files by hand: add jarvis/viz/scene.js?v=1, jarvis/viz/holo.js?v=1, jarvis/viz/stage.js?v=1",
+  "renaissance/jarvis-home.js (j-room), wallOf: `return null;` at the end -> `return v.kind ? 'data' : null;` so the brain and timeline pictures get a monitor too (not tried)",
+  "renaissance/super*.js (j-super): `import { mount } from '../jarvis/viz/stage.js?v=1'; const m = mount(host, visual, { turn: false });` then m.set(visual), m.free()",
+  "renaissance/jarvis-ask.js: this lane added one line in reply() (the See it big button); no lane is named as its owner"
+ ],
+ "left": [
+  "Not proven on a real phone: only a software browser was used here",
+  "\"How much do you know?\" shows its picture as the answer only after the chain.js line in wire goes in",
+  "The brain and timeline pictures are drawn flat under the words until jarvis-home.js gives them a monitor (See it big already works)"
+ ]
+}

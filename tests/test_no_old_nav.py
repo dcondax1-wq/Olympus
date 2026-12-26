@@ -399,7 +399,7 @@ with AK.browser() as br:
         p.wait_for_function("+(document.getElementById('ans').dataset.n || 0) >= 1", timeout=12000)
         st = p.evaluate("() => ({ n: window.__sr, q: document.getElementById('ansq').textContent, a: document.getElementById('ansa').textContent.trim(), box: document.getElementById('q').value, pressed: document.getElementById('mic').getAttribute('aria-pressed') })")
         check("d. the mic hears a question and answers it like a typed one (no jump to another screen)",
-              st["n"] == 1 and st["q"] == "is the bot running" and st["box"] == "is the bot running" and st["a"] and st["a"] != "Thinking…"
+              st["n"] == 1 and st["q"] == "is the bot running" and st["box"] == "" and st["a"] and st["a"] != "Thinking…"
               and st["pressed"] == "false" and urlsplit(p.url).path == "/renaissance/more.html", st)
     except Exception as e:  # noqa: BLE001
         check("d. the mic hears a question and answers it like a typed one (no jump to another screen)", False, e)

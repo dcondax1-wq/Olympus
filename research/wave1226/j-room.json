@@ -1,0 +1,136 @@
+{
+"lane": "j-room",
+"done": false,
+"summary": "The JARVIS phone page is now a conversation: your earlier questions stay under the answer and in Your talks (60 days, on this phone only), and the suggestions fit the hour.",
+"items": [
+{
+"t": "The talk stays on screen: what you asked before sits under the new answer, a tap opens the whole answer with its source and Ask again",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "Your talks (clock button, top right): every question and answer of the last 60 days by day, with its time; before, five were kept and closing the app lost them",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "Search your talks: finds a word in the question or the answer",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "Delete one talk or all of them, with a 7-second Undo",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "A switch to keep no talks at all; private answers (notes, bills, Google) are never kept either way",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "Suggestions follow the New York hour: weekday morning asks about today, Friday evening and Saturday about the week, night about tomorrow; the most pressing one from the files stays first",
+"k": "new",
+"p": "renaissance/jarvis-log.js"
+},
+{
+"t": "A tap on the field shows four questions with their reason in $ or a date",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "While you type, JARVIS finishes the question: your own earlier ones first, then 27 he can answer from the files",
+"k": "new",
+"p": "renaissance/jarvis-log.js"
+},
+{
+"t": "Every suggested question was run through the real JARVIS: all answered, none a guess",
+"k": "test",
+"p": "tests/test_w26_j-room.mjs"
+},
+{
+"t": "Listen: any typed answer can be read out loud, a second tap stops it",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "Copy: one tap puts the answer on the clipboard",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "Asked in the first second after opening, JARVIS now waits for its brain instead of giving the small offline answer",
+"k": "fix",
+"p": "renaissance/more.html"
+},
+{
+"t": "The same data file was downloaded up to 5 times on every open (the decisions file); now once: 121 to 95 downloads, 1,313 to 1,174 KB",
+"k": "fix",
+"p": "renaissance/more.html"
+},
+{
+"t": "The 3D room stands still after 75 seconds without a touch, so an open page stops using the battery",
+"k": "new",
+"p": "renaissance/jarvis-home.js"
+},
+{
+"t": "The home line says the day and time of day instead of Standing by",
+"k": "fix",
+"p": "renaissance/jarvis-home.js"
+},
+{
+"t": "A spoken question no longer stays behind in the field after it was asked",
+"k": "fix",
+"p": "renaissance/more.html"
+},
+{
+"t": "The questions were pushed off the first screen by the supercomputer button; they come first now, the button is last in the row",
+"k": "fix",
+"p": "renaissance/more.html"
+},
+{
+"t": "The back swipe closes the open answer, monitor or Your talks instead of leaving the page",
+"k": "new",
+"p": "renaissance/jarvis-home.js"
+},
+{
+"t": "Open a page from an answer and come back: the answer is still there with the time you asked, not asked again",
+"k": "new",
+"p": "renaissance/jarvis-home.js"
+},
+{
+"t": "An answer about your day or week no longer brings up an empty Planner monitor; the whole room stays",
+"k": "fix",
+"p": "renaissance/jarvis-home.js"
+},
+{
+"t": "The list under the room is called Your numbers instead of On the walls",
+"k": "fix",
+"p": "renaissance/more.html"
+},
+{
+"t": "Two old drawing files no page has loaded since 12-25 are deleted (33 KB)",
+"k": "fix",
+"p": "renaissance/jarvis-rings.js, jarvis-mind.js"
+},
+{
+"t": "With the keyboard open, only as many suggestions show as fit, also on a small iPhone, and the answer behind them no longer shines through",
+"k": "fix",
+"p": "renaissance/jarvis-home.css"
+},
+{
+"t": "Under an answer the field says Ask a follow-up, so it is clear he keeps the thread",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "No signal: 15 data files are now saved on the phone after two visits instead of 4; six everyday questions answered with the site switched off",
+"k": "test",
+"p": "renaissance/more.html"
+}
+],
+"wire": [],
+"left": [
+"Speed was measured on a computer imitating a phone, not on the iPhone itself"
+]
+}
