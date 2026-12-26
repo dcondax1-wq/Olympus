@@ -49,7 +49,7 @@ the turn with the stop just past the trap and aim for the day's expected move.
 - **Z12 Stop at the protected extreme.** 1 tick beyond the sweep extreme, never a fixed distance. If that is wrong, the idea
   is wrong.
 - **Z13 Size follows the stop.** A wide stop buys fewer micros, a tight one more; on the eval "one winner passes" (two_week
-  sizing), capped at 80% of the room and the $1,000 soft daily loss.
+  sizing), capped at 40% of the room (owner 2026-11-14; was 80%) and the $1,000 soft daily loss.
 - **Z14 One clear target.** The 18:00 open +/- one VIX day move, banked at 8R. No greed, no second target.
 - **Z15 Protect at +1R.** At +1R the stop goes to entry + 1.25 (costs covered).
 - **Z16 Cut the dead trade.** 15 minutes after the fill, a trade that never reached +0.5R and closes more than 0.3R under

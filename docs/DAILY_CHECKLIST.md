@@ -107,10 +107,10 @@ NinjaTrader. The 15-minute check and breakeven + costs are already on.
   1. Check MFFU shows the eval PASSED. 2. Sign the funded agreement. 3. When the funded account appears in NinjaTrader
      the phone says **New MFFU account: <Name>** and the Start page shows **Use as Zlarior's funded account**: stop the
      bot, tap it (nothing is armed; Start trading asks for the phrase). 4. Or by hand, one command adds it with funded
-     sizing (40% of the room, max $800, a winner <= $1,500):
+     sizing (60% of the room, max $1,500, a winner <= $2,000):
      `python -X utf8 -m engine.eval_life --to-funded --account "<Name>" --start <first funded day>`, then restart the bot.
      It is disarmed: a real account trades only after you arm it yourself (as for the eval).
-  5. Payouts: ask only once the balance is **$53,600+** ($1,500 above the $2,100 buffer), up to $2,000 a request. Record
+  5. Payouts: the phone says when: at **$54,100+** ($2,000 above the $2,100 buffer) ask the max $2,000. Record
      each one: `python -X utf8 -m engine.eval_life --payout 2026-12-01=2000`. Check: `--funded-status`.
 - **Fail** (the max-loss floor reached): the bot stops trading that eval. The phone says **"EVAL FAILED"**: stop the bot
   on it, buy a new Builder 50K at your price ($91.80 with a code last time; verify the code at checkout), tell Claude the

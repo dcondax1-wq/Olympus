@@ -3,7 +3,10 @@
 Owner 12-23: "Everything needs to be more simple, I feel like I'm doing too much - files, things should be easier. You should be
 able to do and find more work."
 
-**Where we are:** 70 .bat files (13 at the top of the bot folder, 57 in `tools\bat`), a 55-line "More tools" menu, to-dos in 3 places
+**Status 2026-12-26 (checked in the code):** change 4 (one to-do list) and the icon of change 5 (`tools\bat\OLYMPUS.bat`) are built, and of change 1 the export now tries the saved token after the sign-in (`tools/export_all.py`). The rest of the
+list is still the plan unless a row says BUILT.
+
+**Where we were on Dec 24:** 70 .bat files (13 at the top of the bot folder, 57 in `tools\bat`; 59 there now), a 55-line "More tools" menu, to-dos in 3 places
 (STATE.md "Waiting on the owner", `business/accounts.json` "decisions", `business/decisions.json`), and 2 phone pages (`/pc/`,
 `/pc/control.html`) on top of the Board.
 **Where we go:** ONE icon on the PC with 5 buttons, ONE list on the phone, and the PC doing its own care. Most of the care already
