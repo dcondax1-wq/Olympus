@@ -388,11 +388,15 @@ function boot() {
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);
   let lastDay = now().day, lastMin = -1;
-  setInterval(() => {
+  const turn = () => {
     const T = now();
-    if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
+    const f = document.activeElement, mid = f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.value && $('view').contains(f);   // half a line typed at midnight is not thrown away
+    if (T.day !== lastDay) { if (mid) return; if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
     if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0 || (!A.sub && window.scrollY < 500)) render(); }   // every minute while the horizon shows the time   // the now-marker and Next Up stay true
-  }, 30000);
+  };
+  setInterval(turn, 30000);
+  /* the phone froze this page in his pocket: the day and the time are right the moment it is back, not half a minute later (he may tap at once) */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) turn(); }); addEventListener('focus', turn);
   window.PLANNER = { ready: () => true, A, C, go };
 }
 boot();

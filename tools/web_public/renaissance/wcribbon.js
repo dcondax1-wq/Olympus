@@ -15,8 +15,10 @@ export const endOf = (x) => { const s = C.toMin(x.start), e = x.end ? C.toMin(x.
 const calm = () => { try { return document.documentElement.classList.contains('oly-off') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 /** a long name takes two lines (about 22 letters fit on one beside its box and grip) */
 const leastOf = (y) => (y.of > 1 && y.x.title.length > 30 ? 100 : y.of > 1 && y.x.title.length > 20 ? 84 : y.x.title.length > (y.of > 1 ? 9 : 22) ? 64 : MINH);
-const canMove = (x) => !x.done && (x.kind === 'event' || x.kind === 'task' || x.kind === 'block');
-const keyOf = (x) => `${x.kind}:${x.id || x.title + x.start}`;
+const canMove = (x) => !x.done && !x.cont && (x.kind === 'event' || x.kind === 'task' || x.kind === 'block');
+const keyOf = (x) => `${x.kind}:${x.id || x.title + x.start}${x.cont ? ':cont' : ''}`;   // the rest of last night's shift is its own row
+/** the hours of an item: a night shift shows its real end, not midnight */
+const hours = (x, s, e) => (x.ends ? `${C.fmtTime(C.toHm(s))} – ${C.fmtTime(x.ends)}` : times(s, e));
 export const times = (s, e) => { const a = C.fmtTime(C.toHm(s)), b = C.fmtTime(C.toHm(Math.min(1439, e))); return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`; };
 
 /** the hours the ribbon covers: his day (Settings), stretched to every item and to now, whole hours */
@@ -55,7 +57,8 @@ export function scaleOf(a, z, busy, need, past) {
 /* ------------------------------------------------------------------ the changes: each one is one undoable commit */
 /** put an item at another time (min) or day; returns the key it has afterwards. A repeating event moves for this day only */
 function place(x, day, toDay, min) {
-  const dur = endOf(x) - C.toMin(x.start), s = Math.max(0, Math.min(1439 - dur, min)), start = C.toHm(s), end = C.toHm(s + dur), T = now();
+  const dur = endOf(x) - C.toMin(x.start), night = !!x.ends, len = night ? C.toMin(x.ends) + 1440 - C.toMin(x.start) : dur;   // a night shift keeps its whole length
+  const s = Math.max(0, Math.min(night ? 1439 : 1439 - dur, min)), start = C.toHm(s), end = C.toHm(s + len), T = now();
   if (x.kind === 'event') {
     const e = A.st.events.find((y) => y.id === x.id); if (!e) return '';
     if (e.repeat !== 'none') {
@@ -154,8 +157,8 @@ function item(y, day, T, S, at) {
     h('span', { class: 'rb-under', 'aria-hidden': 'true' }),
     h('div', { class: 'rb-card' },
       task && !narrow ? wcCheck(x.done, (x.done ? 'Mark not done: ' : 'Done: ') + x.title, () => toggleDone(x.id)) : narrow ? null : h('span', { class: 'rb-ic', 'aria-hidden': 'true' }, icon(CAT_ICON[x.kind === 'econ' ? 'economic' : x.cal] || 'calendar')),
-      h('button', { type: 'button', class: 'main', onclick: () => openItem(x), 'aria-label': `${x.title}, ${times(s, e)}${word ? ', ' + word : ''}` },
-        h('b', { text: x.title }), h('span', { class: 'wc-meta' }, h('span', { class: 'nw', text: x.kind === 'econ' ? C.fmtTime(x.start) : narrow ? C.fmtTime(C.toHm(s)) : times(s, e) }), word && !narrow ? h('span', { class: 'wd', text: word }) : null)),
+      h('button', { type: 'button', class: 'main', onclick: () => openItem(x), 'aria-label': `${x.title}, ${hours(x, s, e)}${word ? ', ' + word : ''}` },
+        h('b', { text: x.title }), h('span', { class: 'wc-meta' }, h('span', { class: 'nw', text: x.kind === 'econ' ? C.fmtTime(x.start) : narrow ? C.fmtTime(C.toHm(s)) : hours(x, s, e) }), word && !narrow ? h('span', { class: 'wd', text: word }) : null)),
       mv ? h('button', { type: 'button', class: 'rb-grip', 'aria-label': `Move ${x.title}: drag, or press for choices`, title: 'Drag to move', onclick: () => moveSheet(x, day),
         onkeydown: (ev) => { const d = ev.key === 'ArrowUp' ? -STEP : ev.key === 'ArrowDown' ? STEP : 0; if (!d) return; ev.preventDefault(); const m = s + d; if (m < 0 || m + (e - s) > 1439) return; focusGrip(moveTo(x, day, day, m)); } }, h('i'), h('i'), h('i')) : null)),
   S.y(s), Math.max(leastOf(y), S.y(e) - S.y(s) - GAP));

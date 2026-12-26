@@ -46,7 +46,7 @@ export function daysOf(e, from, to, C) { const out = []; let d = nextDay(e, from
 export function entries(st, tasks, P, C, today) {
   const out = [], add = (e) => { const own = P.own[e.uid]; e.lead = own != null ? own : e.lead; e.sig = [e.title, e.rule ? e.rule + e.ph : e.day, e.start, e.mins, e.lead, e.loc || '', (e.ex || []).join(), e.end || ''].join('|'); out.push(e); };
   if (P.events) for (const v of st.events) {
-    if (!v.start) continue; const r = EV[v.repeat], a = C.toMin(v.start), e = { uid: v.id, kind: 'event', id: v.id, src: v, title: v.title, day: v.day, start: v.start, mins: v.end ? C.toMin(v.end) - a : 60, lead: v.remind > 0 ? v.remind : P.lead, loc: v.loc, ex: v.ex, end: v.until, rule: r ? ruleOf(r[0], r[1], v.day, { wd: r[2] }, C) : '', ph: r ? phase(r[0], r[1], v.day, C) : '' };
+    if (!v.start) continue; const r = EV[v.repeat], a = C.toMin(v.start), e = { uid: v.id, kind: 'event', id: v.id, src: v, title: v.title, day: v.day, start: v.start, mins: v.end ? (C.toMin(v.end) - a + 1440) % 1440 : 60, lead: v.remind > 0 ? v.remind : P.lead, loc: v.loc, ex: v.ex, end: v.until, rule: r ? ruleOf(r[0], r[1], v.day, { wd: r[2] }, C) : '', ph: r ? phase(r[0], r[1], v.day, C) : '' };
     if (nextDay(e, today, C)) add(e);
   }
   for (const t of tasks) {

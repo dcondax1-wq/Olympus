@@ -19,7 +19,8 @@ export function closingDay(C, now) { const day = now.min < NIGHT_END ? C.addDays
 
 /* ------------------------------------------------------------------ planned against done */
 const DAY = /^\d{4}-\d{2}-\d{2}/;
-const doneDay = (C, t) => (t.done && t.doneAt ? C.dayOf(new Date(t.doneAt)) : '');
+/** the day a tick counts for: a task of the day before, ticked before 4 AM, counts for that day */
+export const doneDay = (C, t) => { if (!t.done || !t.doneAt) return ''; const w = new Date(t.doneAt), d = C.dayOf(w); return t.due && t.due < d && w.getHours() * 60 < NIGHT_END ? C.addDays(d, -1) : d; };
 /** every day a task was ever planned for: its date, its pin, its block, and the days it was moved away from */
 export function plannedDays(t) {
   const s = new Set(); if (t.due) s.add(t.due); if (t.top) s.add(t.top); if (t.block) s.add(t.block.day);

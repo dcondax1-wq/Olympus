@@ -13,7 +13,7 @@ const { plural: pl } = K;
 
 /* ------------------------------------------------------------------ the card on Today */
 function cardDraw(el, api) {
-  const { h, wcPanel, wcBtn, clear, ico, A } = api.ui, C = api.C, T = api.now(), D = K.closingDay(C, T), own = box(api).get(), was = own.days[D.day], doneN = A.tasks.filter((t) => t.done && t.doneAt && C.dayOf(new Date(t.doneAt)) === D.day).length, L = K.loose(C, A.tasks, D.day);
+  const { h, wcPanel, wcBtn, clear, ico, A } = api.ui, C = api.C, T = api.now(), D = K.closingDay(C, T), own = box(api).get(), was = own.days[D.day], doneN = A.tasks.filter((t) => K.doneDay(C, t) === D.day).length, L = K.loose(C, A.tasks, D.day);
   const wd = C.dow(D.day), ws = C.weekStart(D.day), weekEnd = wd === 0 || wd === 6 || wd === 5, wrote = A.st.reviews.some((r) => r.kind === 'weekly' && r.day === ws);
   const p = wcPanel({ icon: was ? 'checkcircle' : 'bed', title: was ? 'Day closed' : 'Close the day', side: was ? null : own.draft && own.draft.day === D.day ? 'half done' : 'about 2 minutes' });
   const first = was && (A.st.reviews.find((r) => r.kind === 'evening' && r.day === D.day) || { a: {} }).a.first;

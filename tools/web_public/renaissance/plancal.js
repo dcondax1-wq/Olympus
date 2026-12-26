@@ -7,7 +7,7 @@ import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, 
 
 const COLOR = (k) => `var(--c-${k})`;
 const off = (cal) => A.st.prefs.calsOff.includes(cal);
-let cur = '', mSel = '';
+let cur = '', mSel = '', curOf = '';   // curOf = the today the calendar was last drawn on
 
 /* ------------------------------------------------------------------ the real outside sources */
 export function econInfo() {
@@ -48,21 +48,25 @@ function googleEvents() {
 const lday = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const lhm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 function googleOn(day) {
-  const timed = [], allDay = [];
+  const timed = [], allDay = [], G = { title: '', cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' };
   for (const e of googleEvents()) {
     if (e.ad) { if (C.validDay(e.s) && C.validDay(e.e) && e.s <= day && e.e > day) allDay.push({ title: e.t, cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' }); continue; }
-    const s = new Date(e.s), en = new Date(e.e); if (isNaN(s) || isNaN(en) || lday(s) !== day) continue;
+    const s = new Date(e.s), en = new Date(e.e); if (isNaN(s) || isNaN(en)) continue;
+    if (lday(s) < day && lday(en) >= day && (lday(en) > day || lhm(en) > '00:00')) { timed.push({ ...G, title: e.t, start: '00:00', end: lday(en) === day ? lhm(en) : '23:59', cont: true }); continue; }   // it began the day before
+    if (lday(s) !== day) continue;
     timed.push({ start: lhm(s), end: lday(en) === day && en > s ? lhm(en) : lday(en) === day ? C.toHm(Math.min(1439, C.toMin(lhm(s)) + 30)) : '23:59', title: e.t, cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' });
   }
   return { timed, allDay };
 }
+/** the clock shows it at this time that day: 2:30 AM on the night the clocks go forward does not exist and rings at 3:30 */
+const real = (day, hm) => lhm(new Date(localEpoch(day, hm)));
 /** everything on a day: { timed: [...], allDay: [...] }. opts.today: the Today screen (task due dates stay in its lists, fixed blocks shown) */
 export function itemsFor(day, opts) {
   const o = opts || {}, T = now(), timed = [], allDay = [], st = A.st;
   for (const e of C.expand(st.events, day, day)) {
     if (off(e.cal)) continue;
-    const it = { id: e.id, occ: day, title: e.title, cal: e.cal, kind: 'event', color: e.color, loc: e.loc, sub: [e.loc, e.repeat !== 'none' ? '↻' : '', e.remind ? `reminder ${C.REMINDS.find((r) => r[0] === e.remind)[1]}` : ''].filter(Boolean).join(' · '), busy: true };
-    if (e.start) timed.push({ ...it, start: e.start, end: e.end || C.toHm(C.toMin(e.start) + 60) }); else allDay.push(it);
+    const it = { id: e.id, occ: e.from || day, cont: !!e.cont, ends: e.ends || '', title: e.title, cal: e.cal, kind: 'event', color: e.color, loc: e.loc, sub: [e.loc, e.repeat !== 'none' ? '↻' : '', e.remind ? `reminder ${C.REMINDS.find((r) => r[0] === e.remind)[1]}` : ''].filter(Boolean).join(' · '), busy: true };
+    if (e.start) { const s = real(day, e.start), z = e.end ? real(day, e.end) : C.toHm(Math.min(1439, C.toMin(s) + 60)); timed.push({ ...it, start: s, end: z > s ? z : C.toHm(Math.min(1439, C.toMin(s) + 30)) }); } else allDay.push(it);
   }
   if (o.fixed !== false) for (const f of C.fixedOn(st.prefs.fixed, day)) timed.push({ start: C.toHm(f.s), end: f.e >= 1440 ? '23:59' : C.toHm(f.e), title: f.label, kind: 'fixed', cal: 'fixed', bg: true, busy: true, sub: 'fixed commitment' });
   if (!off('google')) { const g = googleOn(day); timed.push(...g.timed); allDay.push(...g.allDay); }
@@ -76,7 +80,7 @@ export function itemsFor(day, opts) {
     if (!o.today) for (const t of A.tasks) if (!t.done && t.due === day && !t.time) allDay.push({ title: `Due: ${t.text}`, cal: 'deadlines', kind: 'task', id: t.id });
   }
   for (const t of A.tasks) {
-    if (t.due === day && t.time && !(t.done && !o.today)) timed.push({ id: t.id, start: t.time, end: C.toHm(Math.min(1439, C.toMin(t.time) + (t.est || st.prefs.defEst))), title: t.text, kind: 'task', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'task' });
+    if (t.due === day && t.time && !(t.done && !o.today)) timed.push({ id: t.id, start: real(day, t.time), end: C.toHm(Math.min(1439, C.toMin(real(day, t.time)) + (t.est || st.prefs.defEst))), title: t.text, kind: 'task', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'task' });
     else if (t.block && t.block.day === day && (!t.done || o.today)) timed.push({ id: t.id, start: t.block.start, end: t.block.end, title: t.text, kind: 'block', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'planned block (yours to move)', missed: !t.done && (day < T.day || (day === T.day && C.toMin(t.block.end) <= T.min)) });
   }
   timed.sort((a, b) => a.start.localeCompare(b.start) || (a.bg ? -1 : 1));
@@ -112,7 +116,8 @@ export function openEvent(id, preset, occ) {
     b.appendChild(h('div', { class: 'f2' }, field('Calendar', f.cal), field('Date', f.day)));
     f.all = h('input', { type: 'checkbox', checked: !d.start });
     f.start = h('input', { type: 'time', value: d.start || '09:00' }); f.end = h('input', { type: 'time', value: d.end || '10:00' });
-    const times = h('div', { class: 'f2', hidden: !d.start }, field('Starts', f.start), field('Ends', f.end));
+    const nxt = h('span', { class: 'ev-next', 'aria-live': 'polite' }), times = h('div', { class: 'f2', hidden: !d.start }, field('Starts', f.start), field('Ends', f.end), nxt);
+    const over = () => { nxt.textContent = f.start.value && f.end.value && f.end.value < f.start.value ? 'Ends the next day' : ''; }; over(); f.start.addEventListener('input', over); f.end.addEventListener('input', over);
     f.all.addEventListener('change', () => { times.hidden = f.all.checked; });
     b.appendChild(h('label', { class: 'ck' }, f.all, 'All day'), times);
     f.repeat = select(C.REPEATS, d.repeat); f.until = h('input', { type: 'date', value: d.until });
@@ -132,7 +137,7 @@ export function openEvent(id, preset, occ) {
       const o = { ...d, title: f.title.value, cal: f.cal.value, day: f.day.value, start: f.all.checked ? '' : f.start.value, end: f.all.checked ? '' : f.end.value, repeat: f.repeat.value, until: f.until.value,
         remind: Number(f.remind.value), loc: f.loc.value, note: f.note.value, color, after: f.after.value, id: old ? old.id : '' };
       if (!o.title.trim()) { f.title.focus(); toast('Give it a title'); return; }
-      if (o.start && o.end && o.end <= o.start) { toast('The end is before the start'); return; }
+      if (o.start && o.end === o.start) { toast('It ends when it starts: pick another end'); return; }
       const e = C.normEvent(o); if (!e) { toast('Pick a valid date'); return; }
       const undo = snap();
       if (old) A.st.events = A.st.events.map((x) => (x.id === old.id ? e : x)); else A.st.events.push(e);
@@ -271,7 +276,7 @@ function agendaView(root, T) {
   root.appendChild(box);
 }
 export function renderCal(root, o) {
-  const T = now(), P = A.st.prefs; if (!cur) cur = T.day;
+  const T = now(), P = A.st.prefs; if (!cur || (cur === curOf && T.day !== curOf)) cur = mSel = T.day; curOf = T.day;   // it stood on today and midnight passed: today again
   const v = P.calView;
   const acts = h('div', { class: 'row nowrap' }, btn('Plan my day', () => { const d = cur >= T.day ? cur : T.day; if (!(A.part && A.part('auto/' + d))) openPlan(d <= C.addDays(T.day, 1) ? d : T.day); }, 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), o && o.bare ? 'pri' : 'soft'));
   root.appendChild(o && o.bare ? h('div', { class: 'wd-acts end' }, acts) : h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Calendar' }), acts));

@@ -17,10 +17,10 @@ import { dawn, slotCard, offered } from './wcdawn.js?v=6';
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
 const endOf = (x) => { const s = C.toMin(x.start), e = x.end ? C.toMin(x.end) : s + 30; return e > s ? e : s + 30; };
-const span = (x) => `${C.fmtTime(x.start)} – ${C.fmtTime(C.toHm(Math.min(1439, endOf(x))))} (${C.fmtDurS(endOf(x) - C.toMin(x.start))})`;
+const span = (x) => `${C.fmtTime(x.start)} – ${C.fmtTime(x.ends || C.toHm(Math.min(1439, endOf(x))))} (${C.fmtDurS(endOf(x) - C.toMin(x.start))})`;
 /** the compact span of a block: "7:00–8:00 AM (1h)"; across noon "11:30 AM–12 PM (30m)". The range never breaks; the duration may go under it */
 const spanC = (x) => {
-  const a = C.fmtTime(x.start), b = C.fmtTime(C.toHm(Math.min(1439, endOf(x)))), d = C.fmtDurS(endOf(x) - C.toMin(x.start));
+  const a = C.fmtTime(x.start), b = C.fmtTime(x.ends || C.toHm(Math.min(1439, endOf(x)))), d = C.fmtDurS((x.ends ? C.toMin(x.ends) + 1440 : endOf(x)) - C.toMin(x.start));
   const r = a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a.replace(':00 ', ' ')}–${b.replace(':00 ', ' ')}`;
   return h('span', { class: 'wc-meta' }, h('span', { class: 'nw', text: r }), ` (${d})`);
 };
@@ -123,8 +123,8 @@ export function renderDaily(root) {
 function nextCard(day, T) {
   const isT = day === T.day, all = itemsFor(day, { today: true }).timed, rows = all.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done);
   const cur = isT ? rows.find((y) => C.toMin(y.start) <= T.min && endOf(y) > T.min) : null;
-  let nx = isT ? rows.find((y) => C.toMin(y.start) > T.min) : rows[0], nd = day;
-  if (isT && !nx) { const tm = C.addDays(T.day, 1), r2 = itemsFor(tm, { today: true }).timed.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done); if (r2.length) { nx = r2[0]; nd = tm; } }
+  let nx = isT ? rows.find((y) => C.toMin(y.start) > T.min) : rows.find((y) => !y.cont) || rows[0], nd = day;
+  if (isT && !nx) { const tm = C.addDays(T.day, 1), r2 = itemsFor(tm, { today: true }).timed.filter((y) => !y.bg && y.kind !== 'block' && y.kind !== 'market' && !y.done && !y.cont); if (r2.length) { nx = r2[0]; nd = tm; } }
   const x = cur || nx;
   return heroCard(day, T, x, cur, nd, nx, x ? () => openItem(x) : null);
 }
