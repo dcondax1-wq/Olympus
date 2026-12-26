@@ -35,7 +35,7 @@ function day({ S, now, H, J }) {
   // 1. how the day looks (Helios' lookOf), or the clock alone
   let m = null;
   if (H && typeof H.build === 'function') { try { m = H.build({ events: S.pythia, home: S.home, money: S.money, lyceum: null }, now); } catch (_) { m = null; } }
-  const p = J.etParts(now), hello = m ? m.slot.hello : p.h < 12 ? 'Good morning' : p.h < 18 ? 'Good afternoon' : 'Good evening';
+  const p = J.etParts(now), hello = m ? m.slot.hello : p.h < 12 ? 'Good morning' : p.h < 17 ? 'Good afternoon' : 'Good evening';
   if (m && haveCal) { L.push(`${hello}. ${H.lookWords(m.look)}. ${m.look.why}`); names.push('pythia'); }
   else L.push(`${hello}. I don't have the risk calendar (pythia/events.json), so I cannot say how the day looks.`);
   // 2. today's result, 3. drawdown
