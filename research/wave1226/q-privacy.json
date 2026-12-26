@@ -1,0 +1,37 @@
+{
+ "lane": "q-privacy",
+ "done": false,
+ "summary": "A check that reads every helper's branch for private things before it goes public, and two leaks in the public site build closed.",
+ "items": [
+  {
+   "t": "17 lead-list files (4,529 businesses in 16 towns plus 710 redesign leads, with phones and streets) were on the live site though the plan says the lead list stays off it. The next publish takes them out.",
+   "k": "fix",
+   "p": "tools/site_privacy.py"
+  },
+  {
+   "t": "A publish from the cloud had nothing to compare the owner's name with (short history), so that check passed without checking. It now reads the older commits too.",
+   "k": "fix",
+   "p": "tools/site_privacy.py"
+  },
+  {
+   "t": "New check for helpers' branches: keys, names, account ids, phones, raw ticks, the hidden bot's name. Path and kind only, never the value.",
+   "k": "new",
+   "p": "tools/branch_privacy.py"
+  },
+  {
+   "t": "The privacy sweep was red on a made-up phone number in a JARVIS test; now a fiction number, sweep 7 of 7.",
+   "k": "fix",
+   "p": "tests/test_jarvis_act.mjs"
+  },
+  {
+   "t": "The commits on pc since Dec 20 (895 read, tables of prices left out) hold no real key, token or webhook.",
+   "k": "result",
+   "p": "pc history"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Older history still holds the owner's name, email and account ids (docs/PRIVACY_FINDINGS.md): only making the repo private hides them.",
+  "agency/portal/calllist.json (business phone list the caller page needs) is still on the live site."
+ ]
+}
