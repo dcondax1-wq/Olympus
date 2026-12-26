@@ -122,7 +122,7 @@ export function notMine(t0) {
   let m = /\b(roth( ira)?|ira|401 ?k|brokerage|checking|savings|robinhood|coinbase|crypto wallet|lucid|apex|topstep|tradeify|ftmo|take ?profit ?trader|bulenox|tradovate)\b/.exec(t); if (m && /\b(account|balance|how much|room|my|at)\b/.test(t)) return `your ${/ira$|^roth/.test(m[1]) ? 'IRA' : m[1].replace(/^\w/, (c) => c.toUpperCase())}`;
   m = /\b(\d{2,3})k\b/.exec(t); if (m && !/^(25|50)$/.test(m[1]) && /\b(my|the|our)\b.*\d{2,3}k\b/.test(t) && !/\$/.test(t)) return `a ${m[1]}K account`;
   m = /\brapid ?(?:#|number |no\.? )?(\d+)\b/.exec(t); if (m && +m[1] > 2 && !/\d ?k\b/.test(t.slice(m.index, m.index + m[0].length + 2))) return `a Rapid #${m[1]}`;
-  m = /\b(20[01]\d|202[0-5])\b/.exec(t); if (m && /\b(make|made|earn(ed)?|lose|lost|paid|payouts?)\b/.test(t) && /\b(we|i|atlas|zlarior|accounts?|rapids?|50k|25k)\b/.test(t)) return `account results from ${m[1]}`;
+  m = / (?:in|since|from|during|for|of|year|back in) (20[01]\d|202[0-5])(?! ?(?:dollars|bucks|payout|win|loss|profit|\$))\b| (20[01]\d|202[0-5])\W*$/.exec(' ' + t.replace(/\$ ?\d+/g, ' ')); if (m) m[1] = m[1] || m[2]; if (m && /\b(make|made|earn(ed)?|lose|lost|paid|payouts?)\b/.test(t) && /\b(we|i|atlas|zlarior|accounts?|rapids?|50k|25k)\b/.test(t)) return `account results from ${m[1]}`;
   m = /\b(twitter|instagram|tiktok|youtube|facebook|linkedin)\b.*\b(followers?|subscribers?|likes|views)\b|\b(followers?|subscribers?)\b.*\b(twitter|instagram|tiktok|youtube|facebook|linkedin)\b/.exec(t); return m ? 'your social media numbers' : '';
 }
 // the contract maths and the days to a date: exact, on the phone
@@ -523,6 +523,8 @@ export function createJarvis(opts) {
       return norm({ ...(a && a.ok ? a : { text: `${str((a && a.error) || 'The AI could not be reached', 160).replace(/[.]?$/, '.')} Your message is still only on this phone.`, intent: 'ai_down' }), private: true }, 'agent');
     }
     held = '';
+    // with a key on, a question about his money looks private to the AI's guard ("total damage on the 17th"): the sums on this phone answer it from the site's own files, nothing leaves
+    if (open && state !== 'offline' && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '')) { const s2 = await sureOne(t, { text: '', intent: '', src: 'search' }); if (s2) return s2; }
     const r1 = await order(text0, opt), mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
     // private words no part of this phone understood: kept here, his word first
     if (t && !pics && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '') && r.src !== 'act' && (r.intent === 'kept_private' || r.src === 'search' || WEAK.test(r.intent))) { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }
@@ -564,13 +566,25 @@ export function createJarvis(opts) {
     return norm({ text: head + l.map((x) => x.say).join('\n'), intent: 'm_line', links, from: l[0].from || (links[0] ? links[0].label.replace(/^Open /, '') : 'Your dashboards'), private: l.some((x) => x.private) }, 'meaning');
   };
   const LEANS = /^(and|so|ok|what about|how about)\b|\b(it|its|that|this|they|them|those|there)\b/i;
+  const arrOf = (x) => (Array.isArray(x) ? x : []);
   const NOANS = (r) => WEAK.test(r.intent) || r.src === 'search' || /^no_answer$/.test(r.intent);
   /** one right answer (meaning.js exact): sums on an account, payout levels, who is first, a month's money. It replaces whatever the older rules said, a follow-up's answer too; a hands question gets only its dates */
   async function sureOne(t, r) {
-    if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || (OWN.test(r.intent) && r.intent !== 'n_hands')) return null;
-    const E = await within(meanP, 6000); if (!E || !E.exact) return null; let x = await within(E.exact(t), 6000), q = ''; if (!x && r.asked) { x = await within(E.exact(r.asked), 3000); q = r.asked; }
-    if (!x || (r.intent === 'n_hands' && x.id !== 'clock.list')) return null;
-    return Object.assign(lineOf([{ line: r.intent === 'n_hands' ? { ...x, say: `${x.say}\nAsk Claude for the next click.` } : x }], t, ''), q ? { asked: q } : {});
+    if (r.private || r.smart || /^(act|agent|eyes)$/.test(r.src) || (r.src === 'rules' && r.intent !== 'not_here') || (OWN.test(r.intent) && !/^(n_hands|not_here)$/.test(r.intent))) return null;
+    if (/^No\. (I|That is your word)\b/.test(r.text) || /\bI do not turn bots\b|your word to Claude/i.test(r.text) || /^refuse/.test(r.intent) && !/^\W*(so |and |ok )*(what time|when|what day)\b/i.test(t)) return null;      // a refusal stays a refusal
+    const E = await within(meanP, 6000); if (!E || !E.exact) return null; let x = await within(E.exact(t, before()), 6000), q = (x && x.asked) || ''; if (!x && r.asked) { x = await within(E.exact(r.asked, before()), 3000); q = r.asked; }
+    if (!x || (r.intent === 'not_here' && /^no\.(rapid3|zlarior3|atlas2|50k2)$/.test(x.id)) || (r.intent === 'n_hands' && !/^(clock|rule)\./.test(x.id))) return null;
+    return Object.assign(lineOf([{ line: r.intent === 'n_hands' && x.id === 'clock.list' ? { ...x, say: `${x.say}\nAsk Claude for the next click.` } : x }], t, ''), q ? { asked: q } : {});
+  }
+  const before = () => ({ last: lastR && lastR.private ? '' : lastQ, said: lastR && !lastR.private ? lastR.text : '' });
+  /** the strict judge (money.js, after exam 6): a money, rule, date or account question whose answer (r) is about something else than what he named: a line that does carry it,
+   *  else he hears that it is not on file, and the closest thing that is. null = the answer carries all he named, or it is not that kind of question */
+  async function strict(t, r, M, toAi) {
+    if (!M.wants || NOANS(r)) return null; const q = r.asked || t, w = M.wants(q, before()); if (!w) return null; const miss = M.carries(w, r.text); if (!miss) return null;
+    const hits = arrOf(await within(M.find(q, { n: 12 }), 4000)).filter((x) => /^(accounts|payouts|odds|days|plan)$/.test(x.line.area)), ok = hits.filter((x) => !M.carries(w, x.line.say)); if (ok.length && ok[0] === hits[0] && ok[0].sure) return { said: lineOf([hits[0]], t, '') };
+    const ai = agentOn() ? await toAi() : null; if (ai) return ai; const best = ok.find((x) => x.score >= hits[0].score - 0.12) || null, top = best || (hits[0] && hits[0].near ? hits[0] : null);
+    if (best && best.near !== false) return { said: lineOf([best], t, 'Closest I have: ') };
+    const no = `I do not have that one: nothing on file covers ${miss}.`, say = top ? top.line.say : str(r.text, 400); return { said: top ? lineOf([top], t, `${no} The closest I have:\n`) : { ...r, text: `${no} The closest I have:\n${say}`, say: no } };
   }
   /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
   async function settle(t, r) {
@@ -579,9 +593,11 @@ export function createJarvis(opts) {
     const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question');
     const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
     const toAi = async () => { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t).catch(() => null); also = ''; return x && x.smart ? { said: x } : null; }, soft = agentOn() && SOFT.test(r.src) && !/\b(say|script|opener|pitch|read out)\b/i.test(t);      // a status card, not a rule made for one fact: with a key the AI reads the card and the nearest lines
+    const st = none ? null : await strict(t, r, M, toAi); if (st) return st;
     if (leans && !none) return soft && !r.asked ? toAi() : null;     // "and the bottom", "when does it come back": the rules know what "it" was
     if (r.asked) t = r.asked; let a = await within(M.answer(t), 4000); if (leans && !(a && a.sure)) { const b = await within(M.answer(`${t.replace(/^(and|so|ok|what about|how about) /i, '')} ${lastQ}`), 4000); if (b && b.sure) a = b; }
     if (!a || !a.hits.length) return null; const top = a.hits[0].line;
+    const w = M.wants ? M.wants(t, before()) : null; if (w && a.sure && M.carries(w, a.hits.map((x) => x.line.say).join('\n'))) a = { ...a, sure: false, head: 'Closest I have: ' };
     if (none) { if (a.sure) return { said: lineOf(a.hits, t, a.head) }; near = agentOn() ? null : { t, r: lineOf(a.hits, t, a.head) }; return null; }
     const j = await within(M.judge(t, r.text, top), 3000); if (typeof o.onJudge === 'function') o.onJudge({ t, r, a, j });
     if (!j || j.holds || j.rule == null) return null; const off = j.line - j.rule;

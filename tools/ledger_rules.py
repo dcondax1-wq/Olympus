@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +32,34 @@ def val(d, *path, default=None):
             return default
         d = d[p]
     return d
+
+
+def hours(text):
+    """the hours in "... and 48 h after the first sim-funded trade" (the rulebook's own words) -> 48 | None"""
+    m = re.search(r"\b(\d+) h(?:ours?)? after the first", str(text or ""))
+    return int(m.group(1)) if m else None
+
+
+def mffu(r):
+    """The rules that belong to no single plan (hedging, copying, overnight, going live) and the Rapid EOD 25K numbers accounts.json has no words for: JARVIS answers from these.
+    yes / no is read from the rulebook's own first word; a rule that is gone or worded another way becomes null, and then the page says nothing about it."""
+    e, f, lv, m = r["builder_50k"]["eval"], r["builder_50k"]["sim_funded"], r["builder_50k"].get("live", {}), val(r, "multi_account", "value", default={})
+    q, qe, qf = r.get("rapid_eod_25k", {}), val(r, "rapid_eod_25k", "eval", "value", default={}), val(r, "rapid_eod_25k", "sim_funded", "value", default={})
+    starts = lambda t, yes, no: True if re.match(yes, str(t or ""), re.I) else False if re.match(no, str(t or ""), re.I) else None      # noqa: E731
+    return {
+        "hedging": starts(val(e, "hedging", "value"), r"allowed", r"prohibited|not allowed"), "hedging_across_accounts": False if re.search(r"banned", str(val(m, "hedge_across_own_accounts")), re.I) else None,
+        "copy_own": starts(val(e, "copy_trading", "value"), r"allowed", r"prohibited|not allowed"), "overnight": starts(val(e, "overnight_weekend", "value"), r"allowed", r"not allowed|prohibited"),
+        "news": {"evals": starts(val(e, "news_trading", "value", "evaluation"), r"allowed", r"not allowed|prohibited") and starts(qe.get("news"), r"T1 allowed", r"T1 not allowed"),
+                 "builder_funded": starts(val(e, "news_trading", "value", "sim_funded"), r"allowed", r"not allowed|prohibited"), "rapid_funded": starts(qf.get("news"), r"T1 allowed", r"T1 not allowed"), "rapid_minutes": next(iter(map(int, re.findall(r"-(\d+)/\+\d+ min", str(qf.get("news"))))), None)},
+        "others_when_live": "dormant" if re.search(r"dormant", str(val(f, "sim_live_together", "value")), re.I) else None, "live_cooldown_days": val(lv, "breach_cooldown_days", "value"),
+        "builder": {"wait_hours": hours(val(f, "first_payout", "value")), "eval_min_days": val(e, "min_trading_days_eval", "value")},
+        "rapid_25k": {"price_list": val(q, "price", "value", "shown_list"), "price_owner": val(q, "price", "value", "owner_paid"), "activation": qe.get("activation_fee"), "lock": qe.get("lock"), "eval_min_days": qe.get("min_days"),
+                      "wait_hours": hours(qf.get("first_payout_wait")), "five_payout_rule": False if str(val(q, "live_rules_2026_11_22", "value", "five_payout_rule", default="")).startswith("Builder only") else None,
+                      "best_day": qe.get("consistency"), "best_day_breach": False if "of the profit" in str(qe.get("consistency_note")) and "not a breach" in str(val(r, "rapid_eod_50k", "eval", "value", "consistency_note")) else None,      # the note stands with the 50K of the same plan
+                      "live_day": next((int(x.replace(",", "")) for x in re.findall(r"automatic at \$([\d,]+) net in one day", str(val(q, "live", "value", "path")))), None)},
+        "floor_moves": "close" if all(re.match(r"EOD trailing", str(val(x, "value", "type", default=val(x, "type")))) for x in (val(e, "max_loss", default={}), val(f, "max_loss", default={}))) else None,
+        "checked": val(q, "eval", "checked"),
+    }
 
 
 def build(r):
@@ -59,7 +88,7 @@ def build(r):
     return {
         "v": 1, "about": "Reshaped from research/lit/mffu_rules.json by tools/ledger_rules.py. The owner's real prices, one-time, $0 activation; the reset price is not published (null).",
         "source": {"file": "research/lit/mffu_rules.json", "built": r.get("built"), "claude_md": "Prop-firm prices: Builder 25K $63, the ATLAS 25K of 2026-10-26 $43, Builder 50K $91.80, one-time, $0 activation"},
-        "plans": plans, "accounts": accounts, "limits": lim,
+        "plans": plans, "accounts": accounts, "limits": lim, "mffu": mffu(r),
         "caveats": ["The MFFU pages could not be opened when the rulebook was built: every rule is the search engine's reading of MFFU's own pages (checked 2026-10-18); re-check before a payout.",
                     "A reset price for one-time plans is not published: enter resets yourself.", "Payout timing (how many days MFFU takes to pay) is not in the rulebook: the app shows how long a request has waited, never a promise."],
     }

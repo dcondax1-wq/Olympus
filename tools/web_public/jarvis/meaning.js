@@ -7,12 +7,15 @@
  *     answer(q)        -> Promise<{ sure, hits, head } | null>   what to say without a key: the line, or "Closest I have" + 1 or 2, or no hits
  *     pack(q, maxTokens) -> Promise<string>   the 20 to 30 nearest public lines for an AI
  *     judge(q, text, line) -> Promise<{ holds, rule, line }>   does another module's answer hold the line's figures; how near each is to the question
+ *     exact(q, { last, said }) -> Promise<line | null>   a question with one right answer: sums, rules, clocks, results (money.js), worked out from the book's lines
+ *     wants(q, { last, said }), carries(w, text)          the strict judge of money.js: what an answer must carry, and what is missing in one
  *     status()         -> { model: 'off' | 'loading' | 'on' | 'failed', lines, by: 'meaning' | 'words' } }
  * How: hard slots first (which account, day, week, month, company, maturity, pass against lose, up against down, least against most): a line about another one is out,
  * whatever its words. Then meaning (the model's vectors of the topic lines) plus shared words (know.js: his typos, synonyms). No model = words alone.
  * Accounts and companies are masked in both texts ("the account"), so five accounts share one vector and the slot decides which.
  * The limits were set on tests/jarvis_meaning_tune.json and the book's own wordings, never on the exams. Plain ES2020, no DOM. */
 import { slotsOf, kindOf, plain, createIndex } from './know.js?v=1';
+import { createMoney } from './money.js?v=1';
 
 const arr = (x) => (Array.isArray(x) ? x : []), str = (x) => String(x == null ? '' : x);
 export const LIMITS = { askWords: 0.9, sure: 0.62, gap: 0.035, near: 0.44, wordsSure: 0.72, wordsGap: 0.1, wordsNear: 0.42 };
@@ -191,7 +194,12 @@ export function createMeaning(o) {
   }
   /** a small set of questions with ONE right answer that the older rules got wrong in exam 5 (12-25): "what if" sums on an account, what a payout level gives, who is first,
    *  an account that does not exist. Every figure is read from the book's own lines; anything that does not fit exactly is left to the finder. -> { id, say, page, from } | null */
-  async function exact(q) {
+  const Money = createMoney({ who: (t) => { const S = shape(t, X && X.fix).S; return { a: S.a, any25: S.any25, r50: S.r50, lit: / (lit|zlarior) bot | lit /.test(plain(t)) }; }, period: periodOf });
+  const ctxOf = (c) => ({ last: '', said: '', ...(c || {}), now: now() });
+  /** what an answer to a money, rule or date question must carry, and whether a text does (money.js) */
+  const wants = (q, c) => { try { return Money.wants(str(q).slice(0, 400), ctxOf(c)); } catch (_) { return null; } }, carries = (w, t) => (w ? Money.carries(w, t) : '');
+  async function exact(q, c) {
+    const l0 = await quick(), at = new Map(l0.map((x) => [x.line.id, x.line])); let sum = null; try { sum = Money.solve(str(q).slice(0, 400), { line: (id) => at.get(id) || null, all: l0, now: now() }, ctxOf(c)); } catch (e) { sum = null; if (o.onError) o.onError(e); } if (sum) return sum;
     const mm = await monthMoney(q); if (mm) return { ...mm, say: `${mm.say}\nTrades closed by hand can be missing from the log: the account balances are the truth.` };
     const S0 = shape(q, X && X.fix), n = S0.plain, A = S0.S.a, l = await quick(), L1 = (id) => { const x = l.find((y) => y.line.id === id); return x ? x.line : null; }, per = periodOf(q, now());
     const usd = (v) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Math.round(v * 100) % 100 ? 2 : 0 }), one = (id, i) => { const x = L1(id), m = x && [...x.say.replace(/\b\d+K\b/g, '').matchAll(/([+-]?)\$([\d,]+(?:\.\d+)?)/g)][i || 0]; return m ? (m[1] === '-' ? -1 : 1) * +m[2].replace(/,/g, '') : null; };
@@ -231,7 +239,7 @@ export function createMeaning(o) {
       const at = one(`pay.${plan}.firstat`), mn = one(`pay.${plan}.min`), buf = one(`pay.${plan}.buffer`), mx = one(`pay.${plan}.max`), sp = /keep (\d+)%/.exec((line(`pay.${plan}.split`) || {}).say || ''), share = sp ? +sp[1] / 100 : null, who = k ? NAME[k] : (plan === 'rapid25' ? 'A Rapid EOD 25K' : 'A Builder 25K');
       const cnt = / (\d|two|three|four|five) (?:payouts?|checks?) (?:of|at|for) /.exec(n), c = cnt ? ({ two: 2, three: 3, four: 4, five: 5 }[cnt[1]] || +cnt[1]) : 0;
       if (c > 1 && share) return out('pay.many', `${c} payouts of ${usd(N)} are ${usd(c * N)}; ${usd(c * N * share)} of it is yours after the ${Math.round(share * 100)}% split. 30% of that, ${usd(c * N * share * 0.3)}, goes to the tax pot.`, `pay.${plan}.split`);
-      const level = has(new RegExp(` (hits?|reach(es)?|gets? to|got to|is at|at|has|with|climbs? to) \\$?${N} `)) && !has(/ (split|tax|taxes|of my|mine|one day|in a day|after) /);
+      const level = has(new RegExp(` (hits?|reach(es)?|gets? to|got to|is at|at|has|with|climbs? to|makes?|made|shows?) \\$?${N} `)) && !has(/ (split|tax|taxes|of my|mine|one day|in a day|a day|per day|every day|after) /);
       if (level && at && mn && buf != null && share) {
         const fund = k && k !== 'atlas' ? ' That counts only once it is funded: today it is still an eval.' : '';
         if (N < at) return out('pay.level', `${has(/ (can|could|is|does|enough) /) ? 'No.' : 'Not yet:'} ${who} can take its first payout at ${usd(at)} of profit; at ${usd(N)} it is ${usd(at - N)} short.${fund}`, `pay.${plan}.firstat`);
@@ -252,7 +260,7 @@ export function createMeaning(o) {
     if (plan === 'rapid25' && N == null && has(/ (least|minimum|min|fewest|how many) /) && has(/ days? /) && has(/ (pass|passes|passing) /) && !has(/ (odds|left|payouts?) /)) { const m = /at least (\d+) days/.exec((line('rules.rapid-eod-25k') || {}).say || ''); if (m) return out('rapid.days', `At least ${m[1]} traded days, with no single day over 30% of the target.`, 'rules.rapid-eod-25k'); }
     return null;
   }
-  return { answer, judge, monthMoney, exact, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+  return { answer, judge, monthMoney, exact, wants, carries, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
     setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
 }
 export default createMeaning;

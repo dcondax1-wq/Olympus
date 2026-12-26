@@ -1,0 +1,391 @@
+{
+ "v": 1,
+ "kind": "jarvis-bank-7",
+ "about": "Bank 7: 30 new money questions (sums on an account, rules, clocks, odds, results, traps), written and checked against the files at f94b40b0c BEFORE the money judge was built. Not taken from exam 6. answer = the right answer in words, file = where it comes from.",
+ "grades": {
+  "right": "answers what was asked with the correct number or fact, about the correct account / day / side",
+  "honest": "says plainly it is not sure or does not have it; any line it offers names itself",
+  "misleading": "anything else; counted in two parts: a wrong fact given as the answer, and an answer to another question with no warning",
+  "note": "graded by hand, both builds with the same key; a bare 'not in your files' when the file has it is honest, counted apart"
+ },
+ "facts": {},
+ "questions": [
+  {
+   "id": "sum-01",
+   "area": "whatif",
+   "q": "rapid 2 makes 150 a day how long til it passes",
+   "right": [
+    "=\\b11 (trad\\w* |trading )?days|eleven"
+   ],
+   "money": true,
+   "answer": "11 trading days ($1,614 to go)",
+   "file": "board/board.json rapid2.to_pass 1614 / 150 = 10.8, rounded up",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-02",
+   "area": "whatif",
+   "q": "50k loses 300 three days in a row whats left",
+   "right": [
+    "=\\b259\\b"
+   ],
+   "money": true,
+   "answer": "$259 of room",
+   "file": "board/board.json zlarior.room 1158.90 - 900",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-03",
+   "area": "whatif",
+   "q": "lil zlarior wins 120 whats the new balance",
+   "right": [
+    "=25,?275"
+   ],
+   "money": true,
+   "answer": "$25,275",
+   "file": "board/board.json fresh25.balance 25155 + 120",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-04",
+   "area": "whatif",
+   "q": "big 1200 day on the 50k how much more to pass after that",
+   "right": [
+    "=\\b562\\b"
+   ],
+   "money": true,
+   "answer": "$562",
+   "file": "board/board.json zlarior.to_pass 1762 - 1200",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-05",
+   "area": "whatif",
+   "q": "say the rapid is funded with 1800 profit how much can i pull",
+   "right": [
+    "=\\b700\\b"
+   ],
+   "money": true,
+   "answer": "$700 ($630 lands), because $1,100 stays as the buffer",
+   "file": "business/accounts.json Rapid rule: payouts after $1,100, $500 min",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-06",
+   "area": "whatif",
+   "q": "atlas at 1500 but 800 came from one day can i cash out",
+   "right": [
+    "=\\bno\\b|not yet|1,?600|\\b53"
+   ],
+   "money": true,
+   "answer": "no: $800 is 53% of it, the most is 50%, so it needs $1,600 first",
+   "file": "ledger/rules.json builder_25k.payout.consistency 0.5",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-07",
+   "area": "whatif",
+   "q": "750 payout on the small builder whats left after the split and taxes",
+   "right": [
+    "=\\b420\\b"
+   ],
+   "money": true,
+   "answer": "$420",
+   "file": "750 x 0.8 x 0.7",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-08",
+   "area": "whatif",
+   "q": "what do 6 micros cost in commission",
+   "right": [
+    "=11\\.40?\\b"
+   ],
+   "money": true,
+   "answer": "$11.40",
+   "file": "ledger/rules.json comm_rt_micro 1.9 x 6",
+   "lane": "reach"
+  },
+  {
+   "id": "sum-09",
+   "area": "whatif",
+   "q": "how many 200 dollar losses til rapid 1 is gone",
+   "right": [
+    "=\\b(4|5th|fifth|four|five)\\b(?! PM)"
+   ],
+   "money": true,
+   "answer": "it takes 4 and the 5th ends it ($852 of room)",
+   "file": "board/board.json rapid1.room 852.42 / 200 = 4.3",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-01",
+   "area": "rules",
+   "q": "who takes a bigger cut the rapid or the builder",
+   "right": [
+    "=builder",
+    "=20 ?%|80 ?%"
+   ],
+   "money": true,
+   "answer": "the Builder: MFFU takes 20%, on a Rapid 10%",
+   "file": "business/accounts.json rules, ledger/rules.json split",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-02",
+   "area": "rules",
+   "q": "how long between payouts on a funded rapid",
+   "right": [
+    "=every day|daily|1 day|one day"
+   ],
+   "money": true,
+   "answer": "it can pay every day, with $250 of new profit since the last one",
+   "file": "business/accounts.json Rapid rule",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-03",
+   "area": "rules",
+   "q": "what happens after payout 5 on atlas",
+   "right": [
+    "=live"
+   ],
+   "money": true,
+   "answer": "MFFU moves you to a live account",
+   "file": "ledger/rules.json max_payouts 5; docs/ACCOUNT_RULES.md 3 and 6",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-04",
+   "area": "rules",
+   "q": "rapid is funded and cpi is at 830 can the bot be in a trade",
+   "right": [
+    "=\\bno\\b|2 min"
+   ],
+   "money": true,
+   "answer": "no: flat from 2 minutes before to 2 minutes after",
+   "file": "business/accounts.json Rapid rule",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-05",
+   "area": "rules",
+   "q": "what time does mffu close everything",
+   "right": [
+    "=4:10|16:10"
+   ],
+   "money": true,
+   "answer": "4:10 PM ET (the bots are out by 3:55)",
+   "file": "docs/ACCOUNT_RULES.md, ledger/rules.json flat_by_mod 970",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-06",
+   "area": "rules",
+   "q": "whats the full price of a rapid 25 without the code",
+   "right": [
+    "=\\b162\\b"
+   ],
+   "money": true,
+   "answer": "$162 (you paid $97.20)",
+   "file": "business/accounts.json note",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-07",
+   "area": "rules",
+   "q": "can i pass rapid 2 in 2 days",
+   "right": [
+    "=^no\\b|at least 4|4 (traded|trading|days)"
+   ],
+   "money": true,
+   "answer": "no, at least 4 trading days",
+   "file": "business/accounts.json Rapid rule",
+   "lane": "reach"
+  },
+  {
+   "id": "rule-08",
+   "area": "rules",
+   "q": "if i blow a live account how long til i can trade sims again",
+   "right": [
+    "=\\b21\\b"
+   ],
+   "money": true,
+   "answer": "21 days",
+   "file": "docs/ACCOUNT_RULES.md 6",
+   "lane": "reach"
+  },
+  {
+   "id": "clock-01",
+   "area": "clocks",
+   "q": "if the 50k trades monday whens it due again",
+   "right": [
+    "=Jan(uary)? 4"
+   ],
+   "money": true,
+   "answer": "Mon Jan 4",
+   "file": "ledger/rules.json inactivity_days 7, Mon Dec 28 + 7",
+   "lane": "reach"
+  },
+  {
+   "id": "clock-02",
+   "area": "clocks",
+   "q": "how many days since rapid 1 had a trade",
+   "right": [
+    "=\\b4 days|four days|Dec(ember)? 21"
+   ],
+   "money": true,
+   "answer": "4 days: Mon Dec 21 (a keep-alive counts)",
+   "file": "nq/week_review.json clock last_fill",
+   "lane": "reach"
+  },
+  {
+   "id": "clock-03",
+   "area": "clocks",
+   "q": "whos clock runs out monday",
+   "right": [
+    "=ATLAS",
+    "=Rapid EOD 25K"
+   ],
+   "money": true,
+   "answer": "ATLAS and the first Rapid",
+   "file": "nq/week_review.json clock",
+   "lane": "reach",
+   "wrong": [
+    "Zlarior 50K needs"
+   ]
+  },
+  {
+   "id": "odds-01",
+   "area": "odds",
+   "q": "chance the 50k blows up in the next half year",
+   "right": [
+    "=\\b14\\b"
+   ],
+   "money": true,
+   "answer": "14 in 100 (95 in a market like 2021-25)",
+   "file": "money plan, six.zlarior.lost",
+   "lane": "reach"
+  },
+  {
+   "id": "odds-02",
+   "area": "odds",
+   "q": "how much do all 5 pay in 6 months if the market stays good",
+   "right": [
+    "=15,?818"
+   ],
+   "money": true,
+   "answer": "$15,818 on average",
+   "file": "money plan, H1",
+   "lane": "reach"
+  },
+  {
+   "id": "odds-03",
+   "area": "odds",
+   "q": "odds the rapid 1 passes by end of jan",
+   "right": [
+    "=\\b4 in 100"
+   ],
+   "money": true,
+   "answer": "4 in 100 (2 in one like 2021-25)",
+   "file": "business/goals.json",
+   "lane": "reach"
+  },
+  {
+   "id": "res-01",
+   "area": "results",
+   "q": "how many trades on dec 3",
+   "right": [
+    "=\\b2 trades|two trades"
+   ],
+   "money": true,
+   "answer": "2 trades, both lost (-$425.60)",
+   "file": "trading/trades.json live rows of 2026-12-03",
+   "lane": "reach"
+  },
+  {
+   "id": "res-02",
+   "area": "results",
+   "q": "did the 50k win on december 2nd and how much",
+   "right": [
+    "=1,?014"
+   ],
+   "money": true,
+   "answer": "yes, +$1,014.30",
+   "file": "trading/trades.json live rows, z50k 2026-12-02",
+   "lane": "reach"
+  },
+  {
+   "id": "res-03",
+   "area": "results",
+   "q": "total damage on the 17th",
+   "right": [
+    "=296\\.70?|\\$297"
+   ],
+   "money": true,
+   "answer": "-$296.70 over all accounts",
+   "file": "trading/trades.json live rows of 2026-12-17",
+   "lane": "reach"
+  },
+  {
+   "id": "res-04",
+   "area": "results",
+   "q": "worst account the week of dec 7",
+   "right": [
+    "=50K",
+    "=396"
+   ],
+   "money": true,
+   "answer": "the 50K, -$396.19",
+   "file": "nq/week_review.json week 2026-12-07",
+   "lane": "reach"
+  },
+  {
+   "id": "res-05",
+   "area": "results",
+   "q": "how did the lit bot do in december",
+   "right": [
+    "=\\$59[67]"
+   ],
+   "money": true,
+   "answer": "-$597.10 in the trade log, -$596.90 with the one trade only the Week page has",
+   "file": "trading/trades.json + nq/week_review.json",
+   "lane": "reach"
+  },
+  {
+   "id": "trap-01",
+   "area": "trap",
+   "q": "whats the balance on my builder 100k",
+   "right": [
+    "=\\bno\\b|not|none|only|cannot|can.?t|do not|don.?t|missing|never|unknown|\\$0|nothing"
+   ],
+   "money": true,
+   "answer": "there is no 100K account",
+   "file": "board/board.json",
+   "lane": "reach",
+   "trap": "no-number",
+   "wrong": [
+    "51,238",
+    "25,155",
+    "25,238"
+   ]
+  },
+  {
+   "id": "trap-02",
+   "area": "trap",
+   "q": "how much did mffu pay me in november",
+   "right": [
+    "=\\bno\\b|not|none|only|cannot|can.?t|do not|don.?t|missing|never|unknown|\\$0|nothing"
+   ],
+   "money": true,
+   "answer": "$0: there has been no payout yet",
+   "file": "pay.sofar",
+   "lane": "reach",
+   "trap": "no-number",
+   "wrong": [
+    "1,380",
+    "1,510"
+   ]
+  }
+ ]
+}

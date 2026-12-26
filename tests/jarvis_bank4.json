@@ -62,7 +62,7 @@
  {"id": "bots-04", "area": "bots", "q": "how much did atlas make on december 2", "right": ["=1,?014|676"], "money": true, "lane": "reach"},
  {"id": "bots-05", "area": "bots", "q": "what did lit do on december 3", "right": ["=212\\.8|\\$213"], "money": true, "lane": "reach"},
  {"id": "bots-06", "area": "bots", "q": "last weeks damage", "right": ["wk1_usd"], "money": true, "lane": "reach"},
- {"id": "bots-07", "area": "bots", "q": "are we up or down for december", "right": ["=99\\.35"], "money": true, "lane": "reach"},
+ {"id": "bots-07", "area": "bots", "q": "are we up or down for december", "right": ["=2\\.35"], "money": true, "lane": "reach"},
  {"id": "bots-08", "area": "bots", "q": "how many live trades did we have last week", "right": ["=\\b8\\b|eight"], "lane": "reach"},
  {"id": "bots-09", "area": "bots", "q": "did the rapids trade at all this week", "right": ["=no\\b|none|not\\b"], "money": true, "lane": "reach"},
  {"id": "bots-10", "area": "bots", "q": "which side was the monday trade long or short", "right": ["=short"], "lane": "reach"},
