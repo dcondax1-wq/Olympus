@@ -18,7 +18,7 @@ export function line({ v, level, levelK, marks = [], x = [], label }) {
   el('line', { x1: 0, x2: w, y1: Y(0), y2: Y(0), class: 'ax' });
   if (level != null) { el('line', { x1: 0, x2: w, y1: Y(level), y2: Y(level), class: 'z' }); el('text', { x: 6, y: Y(level) - 7 }, levelK); }
   el('path', { d: v.map((z, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(z).toFixed(1)).join('') });
-  marks.forEach((m) => { el('circle', { cx: X(m.i), cy: Y(v[m.i]), r: 4.5 }); const end = X(m.i) > w - 90; el('text', { x: end ? w : X(m.i), y: Y(v[m.i]) - 11, class: 'k', 'text-anchor': end ? 'end' : 'middle' }, m.k); });
+  marks.forEach((m) => { el('circle', { cx: X(m.i), cy: Y(v[m.i]), r: 4.5 }); const end = X(m.i) > w - 90; el('text', { x: end ? w : X(m.i), y: (end ? Y(Math.max(...v.slice(-24))) : Y(v[m.i])) - 11, class: 'k', 'text-anchor': end ? 'end' : 'middle' }, m.k); });
   x.forEach((m) => el('text', { x: X(m.i), y: h - 6, 'text-anchor': m.i < 8 ? 'start' : 'middle' }, m.k));
   return s;
 }

@@ -65,11 +65,12 @@ def make(vix: pd.Series, comp: pd.Series, nq: pd.Series) -> dict:
     wk = v.groupby(v.index.to_period("W-FRI")).max(); w0 = wk.index[0].start_time                     # the view: the highest close of each week, no gaps
     wk = wk.reindex(pd.period_range(wk.index[0], wk.index[-1], freq="W-FRI")).ffill()
     f12 = [z["f12"] for z in storms if z["f12"] is not None]; m30 = x >= 30; quiet = x < 17
+    one = np.zeros(len(x), bool); one[[a for a, _ in spells(m30, 63)]] = True                         # each storm once, from its first close at 30 or above
     last = float(x[-1]); bi = next(i for i, (_, lo, hi) in enumerate(BANDS) if lo <= last < hi)
     return {"id": "storm", "v": 1, "built": F.now(), "asof": str(ix[-1].date()), "from": str(ix[0].date()), "source": "FRED VIXCLS (Cboe), NASDAQCOM; NQ futures bars of this site",
             "last": round(last, 2), "band": BANDS[bi][0], "calmer_than": round(100 * float((x > last).mean())), "bands": bands, "all": {"m1": cell(r[21], every), "m3": cell(r[63], every), "y1": cell(r[252], every)},
             "storms": storms, "to_storm": turn, "nq": {"from": str(nq.index[0].date()), "to": str(nq.index[-1].date()), "rows": ng, "all": {"m1": cell(nr, np.ones(len(nr), bool)), "day": round(100 * float(np.nanmean(mv)), 2)}},
-            "s30": {"m1": cell(r[21], m30), "m3": cell(r[63], m30), "y1": cell(r[252], m30), "days": int(m30.sum()), "spells": len(spells(m30, 63)), "luck_m1": F.shift_p(m30, r[21]), "luck_y1": F.shift_p(m30, r[252])},
+            "s30": {"m1": cell(r[21], m30), "m3": cell(r[63], m30), "y1": cell(r[252], m30), "once": {"y1": cell(r[252], one), "m1": cell(r[21], one), "ups": int((r[252][one & np.isfinite(r[252])] > 0).sum())}, "days": int(m30.sum()), "spells": len(spells(m30, 63)), "luck_m1": F.shift_p(m30, r[21]), "luck_y1": F.shift_p(m30, r[252])},
             "quiet": {"m1": cell(r[21], quiet), "y1": cell(r[252], quiet), "luck_y1": F.shift_p(quiet, r[252])}, "first": {"n": len(f12), "up": sum(z > 0 for z in f12), "mid": round(float(np.median(f12))), "worst_more": min(z["more"] for z in storms)},
             "season": season([int(z["d"][5:7]) for z in storms]), "w0": str(w0.date()), "week": [round(float(z), 1) for z in wk]}
 
