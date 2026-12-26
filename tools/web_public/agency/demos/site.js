@@ -58,12 +58,14 @@
     var g = D.getElementById('book'); if (!g) return;
     var form = g.querySelector('form'), done = g.querySelector('.done'), day = form.querySelector('[type=date]');
     function iso(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
-    if (day) { var t = new Date(); t.setDate(t.getDate() + 1); if (!t.getDay()) t.setDate(t.getDate() + 1); day.min = iso(new Date()); day.value = iso(t); }
+    if (day) { var t = new Date(), open = g.getAttribute('data-days') || '0123456', names = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+      do t.setDate(t.getDate() + 1); while (open.indexOf(t.getDay()) < 0); day.min = iso(new Date()); day.value = iso(t);
+      day.addEventListener('input', function () { var x = day.value ? new Date(day.value + 'T12:00').getDay() : -1; day.setCustomValidity(x >= 0 && open.indexOf(x) < 0 ? 'We are closed on ' + names[x] + '. Please pick another day.' : ''); if (x >= 0 && day.reportValidity) day.reportValidity(); }); }
     W.site.book = function (want, extra) {
       form.hidden = false; done.hidden = true; var s = form.elements.what;
       if (want && s) { if (![].some.call(s.options, function (o) { return o.value === want; })) s.add(new Option(want, want)); s.value = want; }
       var x = g.querySelector('[data-extra]'); if (x) { x.textContent = extra || ''; x.hidden = !extra; }
-      g.showModal ? g.showModal() : g.setAttribute('open', '');
+      g.showModal ? g.showModal() : g.setAttribute('open', ''); var h = g.querySelector('h2'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
     };
     D.addEventListener('click', function (e) {
       var b = e.target.closest('[data-book]'); if (b) { e.preventDefault(); W.site.book(b.getAttribute('data-book'), b.getAttribute('data-with')); }

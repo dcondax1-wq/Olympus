@@ -72,7 +72,7 @@ def main():
     bad = []
     for k, t in html.items():
         base = pages[k].parent
-        for u in re.findall(r'(?:href|src|data-still)="([^"#]+?)(?:[?#][^"]*)?"', t):
+        for u in re.findall(r'(?:href|src|data-still)="([^"#\'+]+?)(?:[?#][^"]*)?"', t):
             if re.match(r"(https?:|tel:|data:)", u):
                 if u.startswith("http") and "maps.apple.com" not in u: bad.append(f"{k}: outside link {u}")
                 continue
@@ -81,6 +81,11 @@ def main():
         if re.search(r'<(?:script|link|img)[^>]+(?:src|href)="https?:', t): bad.append(k + ": loads from another host")
         if 'data-book="' in t and '<dialog id="book"' not in t: bad.append(k + ": a booking button without the booking sheet")
         if '<dialog id="book"' in t and "nothing is sent" not in t: bad.append(k + ": the form must say nothing is sent")
+        if '<dialog id="book"' in t and not re.search(r'data-days="[0-6]+"', t): bad.append(k + ": the booking does not know the days this place is open")
+    for k in ("bakery/index.html", "bakery/order.html"):
+        have = set(re.findall(r'<symbol id="(\w+)"', read(D / "bakery" / "bread.svg")))
+        want = set(re.findall(r"bread\.svg#(\w+)\"", html[k])) or {n.split()[-1].lower() for n in re.findall(r"\['([A-Z][\w ]+)','[^']+',[\d.]+,[\d.]+\]", html[k])}
+        if not want or want - have: bad.append(f"{k}: drawings missing {sorted(want - have)}")
     check("every file a page names exists, nothing comes from another host, the booking says nothing is sent", bad)
 
     bad, size = [], {}
