@@ -67,9 +67,25 @@ Then today's split is worth about $71 / $4,993 / $3,026 instead of $133 / $16,44
 This is a stress case, not the rule as we read it: `docs/ACCOUNT_RULES.md` has the 5-payout step per Builder account (we stop after 4) and not on Rapids.
 But any one account going live puts all the others to sleep, so an early live move would cost far more than any split gains.
 
+## 6. The same idea on the bot's real size code (part 2, `PREREG2.md`, `realsize.py`)
+The two Builder evals, ATLAS only, $2 slippage a contract, 2,000 paths, 63 sessions. Out of 100 tries: passed / lost or stuck.
+| | Jan-Jun 2026 | Jul-Dec 2026 | 2021-25 |
+|---|---|---|---|
+| 50K, today | 94.5 / 3.5 | 87.8 / 5.8 | 25.4 / 56.0 |
+| 50K, 30% room share | 95.5 / 1.7 | 87.4 / 5.2 | 23.7 / 48.6 |
+| 50K, skip when 1 contract is over 30% | 95.5 / 2.1 | 86.9 / 4.1 | 25.0 / 56.8 |
+| 25K #2, today | 36.4 / 63.0 | 32.4 / 66.3 | 6.3 / 92.2 |
+| 25K #2, 30% room share | 36.4 / 63.0 | 32.4 / 66.3 | 6.3 / 92.2 |
+| 25K #2, skip when 1 contract is over 30% | 49.5 / 49.1 | 29.2 / 60.1 | 5.2 / 93.8 |
+
+**0 of 10 versions win.** The nearest: a 30% room share on the 50K. It loses fewer accounts in all three markets, but passes 1.7 fewer in 100 in
+2021-25 (the limit set beforehand was 1) and is slower in January (40.9 against 43.1 passes in 100 by session 18, Jan-Jun market).
+On the 25K #2 the room share does nothing at all: with $274 of room the bot is already at its 1-contract minimum. No size rule rescues that account:
+it is lost or stuck in 49 to 94 of 100 tries under every version.
+
 ## Answer
-Keep today's split. Count the five accounts as one and a half bets. The one change worth a proper test on the bot's real size code is 30% of the room
-instead of 40%, and its honest promise is "about one account in four saved per 6 months", not more money.
+Keep today's split and today's size. Count the five accounts as one and a half bets. The simplified test liked 30% of the room; the real size code does
+not confirm it for the evals. No yes / no for the owner comes out of this lane.
 
 ## What this cannot tell
 LIT before 2026 is a 5-minute replay. The ban on opposite positions across accounts, news windows and slippage past 1 tick are not modelled. Open losses are assumed
@@ -77,4 +93,6 @@ LIT before 2026 is a 5-minute replay. The ban on opposite positions across accou
 The $ assume the 50K can be funded next to the ATLAS 25K; MFFU's own pages disagree on that (`docs/ACCOUNT_RULES.md`, open conflict).
 Size is a simplified version of the live rule. The first run (before amendment 1) was void: it could not lose accounts.
 
-Files: `five.py` -> `results.json`, `attack.py`, `redraw.py`, `always1.py`. Test: `tests/test_w26_s_allfive.py`.
+Part 2 is ATLAS only and counts path noise only.
+
+Files: `five.py` -> `results.json`, `attack.py`, `redraw.py`, `always1.py`, `realsize.py`. Test: `tests/test_w26_s_allfive.py`.

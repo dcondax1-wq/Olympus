@@ -1,7 +1,7 @@
 {
  "lane": "s-allfive",
  "done": true,
- "summary": "The five accounts behave like about one and a half bets. No split clearly makes more money; risking 30% of the room instead of 40% loses fewer accounts for about the same money, and needs a test on the real size code.",
+ "summary": "The five accounts behave like about one and a half bets. No split clearly makes more money; risking 30% of the room instead of 40% looked better in a simplified test, but the bot's real size code does not confirm it. Nothing changes.",
  "items": [
   {
    "t": "The five accounts count as 1.4 to 1.6 separate bets: the two Rapids are the same bet, the 50K and the 25K #2 are the same bet.",
@@ -54,16 +54,25 @@
    "p": "research/wave26/s-allfive/results.json"
   },
   {
+   "t": "Same idea on the bot's real size code, the two Builder evals, 5 versions each: 0 of 10 win. Nearest is a 30% room share on the 50K: fewer lost accounts, but 1.7 fewer passes in 100 in 2021-25.",
+   "k": "test",
+   "p": "research/wave26/s-allfive/realsize.json"
+  },
+  {
+   "t": "The 25K #2 has so little room that no size rule rescues it: lost or stuck in 49 to 94 of 100 tries over 63 sessions under every version (ATLAS only).",
+   "k": "found",
+   "p": "research/wave26/s-allfive/realsize.json"
+  },
+  {
    "t": "New tool: all five accounts on the same market days with MFFU's floors, targets and payouts, about a minute a run.",
    "k": "new",
    "p": "research/wave26/s-allfive/five.py"
   }
  ],
  "wire": [
-  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE26 s-allfive five-account splits (`research/wave26/s-allfive/`, PREREG 2c546202 + amendment 1 0306f3ae, 7 splits against today, 800 paths of 126 sessions, payouts minus fees 2021-25 / 2026 H1 / Jul-Dec): today $133 / $16,446 / $6,669. LIT+ATLAS on all $160 / $19,135 / $9,603 but more double losses: NO. One strategy each, Rapids in turns, members split, half size, one after another: Holm 1.0, NO. 30% of room $173 / $17,820 / $7,113, Holm 0.0014 on simulation noise only; on 60 redrawn histories the extra $ is not proven (no gain in 42% / 13% / 23%), fewer lost accounts holds (93-97%). OPEN: test 30% on the real size code before any yes / no. Accounts = 1.4-1.6 separate bets."
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE26 s-allfive five-account splits (`research/wave26/s-allfive/`, PREREG 2c546202 + amendment 1 0306f3ae, 7 splits against today, 800 paths of 126 sessions, payouts minus fees 2021-25 / 2026 H1 / Jul-Dec): today $133 / $16,446 / $6,669. LIT+ATLAS on all $160 / $19,135 / $9,603 but more double losses: NO. One strategy each, Rapids in turns, members split, half size, one after another: Holm 1.0, NO. 30% of room $173 / $17,820 / $7,113, Holm 0.0014 on simulation noise only; on 60 redrawn histories the extra $ is not proven (no gain in 42% / 13% / 23%), fewer lost accounts holds (93-97%). Part 2 on the real size code (PREREG2, 2 Builder evals x 5 versions, 63 sessions): 0 of 10 win; 30% room share on the 50K loses fewer (1.7 / 5.2 / 48.6 against 3.5 / 5.8 / 56.0 in 100) but passes 1.7 fewer in 2021-25: NO. Accounts = 1.4-1.6 separate bets."
  ],
  "left": [
-  "30% of the room on the bot's real size code (as research/foundry/s-size-live did for the funded account), then a yes / no for the owner. Not asked now: the extra money is not proven",
   "The 6-month $ assume the 50K can be funded next to the ATLAS 25K: MFFU's own pages disagree on that (docs/ACCOUNT_RULES.md, open conflict)",
   "The open card atlas-funded-skip-30 is neither confirmed nor refuted by this: it is narrower and used the real size code"
  ]

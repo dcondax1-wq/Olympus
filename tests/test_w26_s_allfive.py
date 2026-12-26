@@ -56,6 +56,11 @@ def test_report_and_ledger_match_the_files():
     red = json.load(open(os.path.join(LANE, "redraw.json")))["vs_P0"]["P6"]
     for w in F.WORLDS:
         assert f"+${red[w]['usd']} (" in rep
+    real = json.load(open(os.path.join(LANE, "realsize.json")))
+    assert not any(real["win"].values()) and "0 of 10 versions win" in rep
+    for n, v, label in (("Zlarior B50", "CODED", "50K, today"), ("Zlarior B50", "ROOM30", "50K, 30% room share"), ("Zlarior 25K #2", "SKIP30", "25K #2, skip when 1 contract is over 30%")):
+        q = [real["rows"][f"{s}|{n}|{v}"]["63"] for s in ("2026H1", "2026H2", "2021-25")]
+        assert f"| {label} | " + " | ".join(f"{x['pass']} / {x['lost']}" for x in q) + " |" in rep
     led = json.load(open(os.path.join(ROOT, "research", "wave1226", "s-allfive.json"), encoding="utf-8"))
     assert led["done"] and all(os.path.exists(os.path.join(ROOT, i["p"])) for i in led["items"])
 
