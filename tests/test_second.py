@@ -111,13 +111,21 @@ def day_end(D):
     got = collections.defaultdict(list)
     alt = collections.defaultdict(list)
     errs = []
-    for d in D.sess:
-        r = D.poll(day_close(d))
-        for k, s in r["strategies"].items():
-            if s.get("error"):
-                errs.append((d, k, s["error"]))
-            got[k] += [t for t in s["trades"] if t["day"] == d]
-            alt[k] += [a for a in (s.get("state") or {}).get("lit_alt") or [] if a["day"] == d]
+    from tests.par import PROCS, chunks, fork_map
+
+    def ends(days):                              # the sessions share nothing: stretches of days side by side (tests/par.py)
+        rows = []
+        for d in days:
+            for k, s in D.poll(day_close(d))["strategies"].items():
+                rows.append((d, k, s.get("error"), [t for t in s["trades"] if t["day"] == d],
+                             [a for a in (s.get("state") or {}).get("lit_alt") or [] if a["day"] == d]))
+        return rows
+    for part in fork_map(ends, chunks(D.sess, 2 * PROCS)):
+        for d, k, err, trades, alts in part:
+            if err:
+                errs.append((d, k, err))
+            got[k] += trades
+            alt[k] += alts
     out = {}
     ga = {int(t["entry_t"]): t for t in got["lit_asia"]}
     same_a, bad_a = 0, []

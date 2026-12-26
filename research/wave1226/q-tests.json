@@ -109,7 +109,7 @@
    "p": "sw.js"
   },
   {
-   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lite 78 s, acctb_not_placed 124 s, dst 205 s, lit_watch 74 s, multi_account 257 s (was 471), fleet 267 s (was 447), prefix_invariance 98 s, on a machine that was busy with other work.",
+   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lit_live 660 s (was 1,449), lite 78 s (was 212), dst 205 s (was 334), acctb_not_placed 124 s, lit_watch 74 s, multi_account 257 s (was 471), fleet 267 s (was 447), account_c 160 s (was 292), prefix_invariance 98 s, on a machine that was busy with other work.",
    "k": "speed",
    "p": "tests/par.py"
   },
@@ -184,7 +184,27 @@
    "p": "tests/golden/lit_live.json"
   },
   {
-   "t": "Still red for other reasons, listed not hidden: atlas_v2_shadow, backlog, blitz, stophunt, lit_wk_loss and part 2 of account_c compare against older stored runs; agora_audit and new_app_icons check a look you retired.",
+   "t": "The paper scalper's replay had the roll fault too, and compared trades newer than its record: 7 checks red before, 1 of 58 now, every stored trade identical.",
+   "k": "test",
+   "p": "tests/"
+  },
+  {
+   "t": "account_c compared 428 trades with a list the bot itself trims to its last 400, so it could never pass once the year was long enough. Every day's rows are collected now: 428 of 428 identical.",
+   "k": "test",
+   "p": "tests/test_account_c.py"
+  },
+  {
+   "t": "stophunt failed on new trades dated after its stored run. All stored trades are identical; the newer ones are counted, not compared.",
+   "k": "test",
+   "p": "tests/test_stophunt.py"
+  },
+  {
+   "t": "On an early-close day (Labor Day, 7 Sep) the bot's safety exit is booked without a dollar amount, where the backtest has +$172.80. Seen in lit_more_entries on a variant that is not live. Bot code, not touched.",
+   "k": "found",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Still red, listed not hidden: atlas_v2_shadow, backlog, lit_wk_loss (cause not traced yet), one of 58 checks of the paper scalper (which modules it loads), lit_more_entries (the line above); agora_audit and new_app_icons check a look you retired.",
    "k": "found",
    "p": "tests/"
   },
