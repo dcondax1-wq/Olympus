@@ -134,10 +134,10 @@ class Run:
         for c in self.cfg["listed_coins"]:
             if self.left() < 120:
                 break
-            r = self.ask(c + " bars", lambda c=c: self.s.bars(c), 25)
-            if r:
+            r = self.ask(c + " bars", lambda c=c: self.s.bars(c) or [], 25)
+            if r is not None:                        # None = could not ask, [] = the exchange has no such pair any more
                 bars[c] = r
-        fresh = {c: r for c, r in bars.items() if r[-1][0] >= (day - 1) * 86400}
+        fresh = {c: r for c, r in bars.items() if r and r[-1][0] >= (day - 1) * 86400}
         if len(fresh) < len(self.cfg["listed_coins"]) / 2:
             self.problems.append("listed desks: bars of only %d coins, no signal today" % len(fresh))
             return buys, sells
@@ -147,10 +147,12 @@ class Run:
                 continue
             b, want, extra = self.book(led, d), [], {}
             held = {x["coin"]: x for x in b.open()}
+            off = [c for c in held if c in bars and (not bars[c] or bars[c][-1][0] < (day - 4) * 86400)]
+            sells += [(held[c], "it stopped trading") for c in off]
             if "trail" in d:
                 for c, x in held.items():
                     since = [r[4] for r in bars.get(c, []) if r[0] + 86400 > x["t"]]
-                    if since and since[-1] <= (1 - d["trail"]) * max(since):
+                    if c not in off and since and since[-1] <= (1 - d["trail"]) * max(since):
                         sells.append((x, "closed %d%% under its best close" % round(100 * d["trail"])))
                 want = [c for c, r in fresh.items() if len(r) > d["high"] and c not in held and r[-1][4] > max(q[2] for q in r[-1 - d["high"]:-1])]
             else:
@@ -159,7 +161,7 @@ class Run:
                     up = sorted(((r[-1][4] / r[-1 - d["look"]][4] - 1, c) for c, r in fresh.items() if len(r) > d["look"]), reverse=True)
                     top = [c for u, c in up[:d["top"]] if u > 0]
                     want = [c for c in top if c not in held]
-                    sells += [(x, "no longer in the top %d" % d["top"]) for c, x in held.items() if c not in top]
+                    sells += [(x, "no longer in the top %d" % d["top"]) for c, x in held.items() if c not in top and c not in off]
                     extra = {"ranked": True}
             buys[d["id"]] = want
             led.add("signal", self.s.now(), desk=d["id"], day=day, week=week if extra else "", coins=len(fresh), want=want)
@@ -236,7 +238,7 @@ class Run:
         for x, w in out:
             q = self.quote_after(x["coin"], w["at"])
             if not q:
-                self.no_look(led, x, w["at"], "no price", self.s.now())
+                self.no_look(led, x, x.get("due", w["at"]), "no price", self.s.now())
                 continue
             back = [0.0, 0.0] if q["gone"] else B.sell_listed(x, q["bid"])
             led.add("sell", self.s.now(), desk=x["desk"], key=x["key"], coin=x["coin"], t=q["t"], decided=w["at"], look=q, back=back[0], back_tax=back[1], dead=q["gone"], why="dead: not traded any more" if q["gone"] else w["why"])

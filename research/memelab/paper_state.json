@@ -1,5 +1,5 @@
 {
- "at": 1798326719,
+ "at": 1798327909,
  "simulated": true,
  "ok": true,
  "note": "Simulated money. No real trade was made, and nothing here can make one. The money at the top is the first desk's; every desk has its own simulated $1000.",
@@ -39,6 +39,14 @@
     [
      1798326719,
      1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
     ]
    ]
   },
@@ -57,10 +65,10 @@
    "ahead": 0,
    "dead": 0,
    "unknown": 0,
-   "open": 1,
-   "missed": 11,
+   "open": 3,
+   "missed": 21,
    "stopped": false,
-   "cash": 975.0,
+   "cash": 925.0,
    "equity": 1000.0,
    "equity_line": [
     [
@@ -73,6 +81,14 @@
     ],
     [
      1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
      1000.0
     ]
    ]
@@ -109,6 +125,14 @@
     [
      1798326719,
      1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
     ]
    ]
   },
@@ -131,7 +155,7 @@
    "missed": 0,
    "stopped": false,
    "cash": 0.0,
-   "equity": 980.21,
+   "equity": 980.18,
    "equity_line": [
     [
      1798326298,
@@ -144,6 +168,14 @@
     [
      1798326719,
      980.21
+    ],
+    [
+     1798327323,
+     979.47
+    ],
+    [
+     1798327909,
+     980.18
     ]
    ]
   },
@@ -178,6 +210,14 @@
     ],
     [
      1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
      1000.0
     ]
    ]
@@ -214,6 +254,14 @@
     [
      1798326719,
      1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
     ]
    ]
   },
@@ -244,6 +292,7 @@
     ]
    ],
    "read_up_to": 1798326424,
+   "hours_behind": 0.0,
    "after_the_stop": {
     "trades": 0,
     "net": 0,
@@ -263,6 +312,34 @@
    "price": 4.904041228828356e-07,
    "pool_usd": 79813.53077521814,
    "delay_s": 73,
+   "simulated": true,
+   "state": "open"
+  },
+  {
+   "desk": "random",
+   "coin": "ethereum:0x74dcd0c4948ddd2d3da198a6fa53b27ff230af8c",
+   "symbol": "0x74dcd0c4",
+   "chain": "ethereum",
+   "t": 1798327895,
+   "bought": 1798327895,
+   "usd": 25,
+   "price": 1.7902287542911017e-06,
+   "pool_usd": 2424.620764414165,
+   "delay_s": 64,
+   "simulated": true,
+   "state": "open"
+  },
+  {
+   "desk": "random",
+   "coin": "ethereum:0xe31b05207c978633186b6353257a00f59d0b0f00",
+   "symbol": "0xe31b0520",
+   "chain": "ethereum",
+   "t": 1798327895,
+   "bought": 1798327895,
+   "usd": 25,
+   "price": 1.1214671968280272,
+   "pool_usd": 112.14671968280271,
+   "delay_s": 64,
    "simulated": true,
    "state": "open"
   },
@@ -306,8 +383,8 @@
  },
  "ledger": {
   "live": {
-   "lines": 33,
-   "head": "20b1de5fb95627e2b8895ad3e1912975e4c49766314149c171fe541e1c7c5bc8"
+   "lines": 61,
+   "head": "bc6a8f0241115f4a493cc4d54b867e580e7a848e11e2bb71d91d4c12f2097187"
   },
   "chain": {
    "lines": 1,
