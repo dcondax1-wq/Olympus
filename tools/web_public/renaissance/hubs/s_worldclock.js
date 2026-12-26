@@ -73,22 +73,25 @@ function sheet(D, P) {
     d.children[2].textContent = short(c.h.a * 5 + 1080) + ' to ' + short(c.h.b * 5 + 1080); g.appendChild(d); return { c, d };
   });
   put('ganttDay', wkd + ', ' + H.md(P.day) + '. The line is the time you picked. New York and Europe change their clocks in different weeks: these hours are right for this day.');
-  const chips = [['Now', P.now.s], ...['tyo', 'lon', 'nyc'].map((i) => { const c = P.C.find((x) => x.id === i); return [c.name, c.h ? c.h.a : 0]; })], box = document.getElementById('jump'), bs = [];
+  const chips = [['Now', null], ...['tyo', 'lon', 'nyc'].map((i) => { const c = P.C.find((x) => x.id === i); return [c.name, c.h ? c.h.a : 0]; })], box = document.getElementById('jump'), bs = [];
   if (P.now.opens) chips[0][0] = 'This hour';
-  for (const [t, s] of chips) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => set(s)); box.appendChild(b); bs.push([b, s]); }
+  for (const [t, s] of chips) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; const at = () => (s === null ? P.now.s : s); b.addEventListener('click', () => set(at())); box.appendChild(b); bs.push([b, at]); }
   const show = () => {
     const s = S.sel, k = P.pace[s], on = P.open(s).map((c) => c.name), rest = P.now.opens;
     put('big', f0(pts(s)) + ' pts'); put('asof', 'usual 5 minutes at ' + sClock(s));
+    const nx = P.C.filter((c) => c.h && c.h.a > s + 0.5).sort((a, b) => a.h.a - b.h.a)[0];
+    put('usd', '$' + H.int(pts(s) * 2)); put('rel', k.toFixed(1) + 'x'); put('next', nx ? nx.name : 'None left'); put('nextK', nx ? 'opens next, ' + span((nx.h.a - s) * 300000) + ' later' : 'until 6 PM');
     const who = on.length ? list(on) + (on.length > 1 ? ' are' : ' is') + ' open.' : 'No big stock market is open.', pace = k >= 1.25 ? 'NQ runs ' + k.toFixed(1) + 'x its usual pace here.' : k <= 0.8 ? 'NQ is slow here: ' + k.toFixed(1) + 'x its usual pace.' : 'NQ runs at about its usual pace.';
     oneLine(rest ? 'NQ is closed and opens in ' + span(P.now.opens - Date.now()) + '. A normal ' + sClock(s) + ': ' + (on.length ? list(on) + ' open' : 'no big market open') + ', NQ at ' + k.toFixed(1) + 'x its usual pace.' : who + ' ' + pace);
     for (const r of rows) { r.d.classList.toggle('is-open', s >= r.c.h.a && s < r.c.h.b); r.d.querySelector('u').style.left = (s + 0.5) / N * 100 + '%'; }
-    for (const [b, x] of bs) b.setAttribute('aria-pressed', String(Math.abs(x - s) < 1));
+    for (const [b, x] of bs) b.setAttribute('aria-pressed', String(Math.abs(x() - s) < 1));
     for (const f of S.subs) f(s);
   };
   const set = (s, jump) => { s = H.clamp(Math.round(s), 0, N - 1); S.sel = s; if (sc) sc.value(s); show(); };
   S.set = set; S.sel = P.now.opens ? 186 : P.now.s;                 // at rest the page opens on the 9:30 bell, not on an empty hour
   sc = scrub({ label: 'Time in New York', n: N, value: S.sel, walk: true, fmt: sClock, on: (i) => { S.sel = i; show(); } });
   show();
+  if (!P.now.opens) setInterval(() => { const q = nowSlot(Date.now()); if (q.day !== P.day || q.opens || q.s === P.now.s) return; const on = S.sel === P.now.s; P.now.s = q.s; if (on) set(q.s); }, 20000);      // 'Now' keeps up with the clock
 }
 
 function words(D) {
@@ -105,9 +108,9 @@ function words(D) {
   for (const i of ['nyc', 'lon', 'tyo', 'hkg', 'bom']) { const c = by(i); if (c && c.jump) row(c.name, x1(c.jump) + ' (' + c.n + ' days)', c.off ? x1(c.off) + ' (' + c.n_off + ')' : 'always 9:30 AM'); }
   put('testN', 'NQ\'s size in the first 15 minutes after the open against the 15 minutes before it: 1.00x is no change. Range for London: ' + L.ci.map(x1).join(' to ') + ' against ' + L.off_ci.map(x1).join(' to ') + '. Frankfurt opens at the same moment as London, so its numbers are the same.');
   const r = D.relay[1], lo = Math.min(...D.relay.map((q) => q.same)), hi = Math.max(...D.relay.map((q) => q.same));
-  put('relayLine', 'No. When Asia went up, New York went the same way ' + r.same + ' times in 100. A coin would give about ' + Math.round(r.base) + '. A big Asian night does not help: ' + r.big_same + '.');
+  put('relayLine', 'No. New York went the same way as Asia ' + r.same + ' times in 100. A coin would give about ' + Math.round(r.base) + '. A big Asian night does not help: ' + r.big_same + '.');
   for (const q of D.relay) bar('relay', q.a + ' to ' + (q.b === 'New York' ? 'N.Y.' : q.b), q.same, q.same + '% same', { u: q.base });
-  put('relayN', 'All three hand-offs sit between ' + lo + '% and ' + hi + '%, ' + D.relay[1].n + ' days. The 95% range on Asia to New York is ' + r.ci.join(' to ') + '%, the line is the plain base rate. This is luck, not a signal.');
+  put('relayN', 'All three hand-offs sit between ' + lo + '% and ' + hi + '%, ' + H.int(D.relay[1].n) + ' days. The 95% range on Asia to New York is ' + r.ci.join(' to ') + '%, the line is the plain base rate. This is luck, not a signal.');
   put('src', 'Source: ' + D.source + ', ' + D.from + ' to ' + D.to + '. Points = the usual shape of the day times the last ' + D.late_n + ' days. ' + D.notes.join(' ') + ' Land outline: Natural Earth.');
 }
 
@@ -139,11 +142,12 @@ const HUB = {
     const earth = new THREE.Mesh(new THREE.SphereGeometry(R, lite ? 64 : 128, lite ? 40 : 80), new THREE.ShaderMaterial({ uniforms: { uL: { value: tL }, uS: { value: tS }, uSun: sunW },
       vertexShader: 'varying vec3 vN; varying vec3 vW; varying vec3 vO; varying vec2 vUv; void main(){ vUv = vec2(uv.x + .25, uv.y); vO = normalize(position); vN = normalize(mat3(modelMatrix) * vO); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: GLSL + `uniform sampler2D uL; uniform sampler2D uS; uniform vec3 uSun; varying vec3 vN; varying vec3 vW; varying vec3 vO; varying vec2 vUv;
-        float n3(vec3 p){ return (n2(p.xy) + n2(p.yz + 17.) + n2(p.zx + 31.)) / 3.; }
+        const mat3 RO = mat3(.00,.80,.60, -.80,.36,-.48, -.60,-.48,.64);
+        float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); float a = i.z * 37.13, b = a + 37.13; return mix(mix(mix(h21(i.xy + a), h21(i.xy + a + vec2(1,0)), f.x), mix(h21(i.xy + a + vec2(0,1)), h21(i.xy + a + vec2(1,1)), f.x), f.y), mix(mix(h21(i.xy + b), h21(i.xy + b + vec2(1,0)), f.x), mix(h21(i.xy + b + vec2(0,1)), h21(i.xy + b + vec2(1,1)), f.x), f.y), f.z); }
         void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); float raw = textureLod(uL, vUv, max(0., log2(max(length(vec2(dFdx(vUv.y), dFdy(vUv.y))) * ${(TW / 2).toFixed(1)}, .001)))).r, w = max(fwidth(raw), .06), land = smoothstep(.5 - w, .5 + w, raw), soft = texture2D(uS, vUv).r;
-          float hgt = n3(vO * 14.) * .45 + n3(vO * 44.) * .35 + n3(vO * 120.) * .2, e = dot(n, uSun), day = smoothstep(-.10, .22, e), lit = max(e, 0.);
+          float hgt = n3(RO * vO * 11.) * .42 + n3(RO * RO * vO * 27. + 5.) * .30 + n3(vO * 66. + 9.) * .18 + n3(RO * vO * 150.) * .10, e = dot(n, uSun), day = smoothstep(-.10, .22, e), lit = max(e, 0.);
           float line = (1. - smoothstep(0., .5, abs(raw - .5))) * smoothstep(.02, .2, raw);
-          vec3 seaD = mix(vec3(.006,.026,.052), vec3(.02,.095,.15), smoothstep(.02, .55, soft)), landD = mix(vec3(.045,.075,.10), vec3(.17,.24,.285), smoothstep(.34, .62, hgt));
+          vec3 seaD = mix(vec3(.006,.026,.052), vec3(.02,.095,.15), smoothstep(.02, .55, soft)), landD = mix(vec3(.045,.075,.10), vec3(.125,.18,.215), smoothstep(.34, .62, hgt));
           landD = mix(landD, vec3(.34,.42,.48), smoothstep(.88, .95, abs(vO.y)));
           vec3 cD = mix(seaD, landD, land) * (.16 + 1.05 * lit);
           float sp = pow(max(dot(reflect(-uSun, n), V), 0.), 14.); cD += vec3(.30,.60,.85) * sp * (1. - land) * .07 * lit;
