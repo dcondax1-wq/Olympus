@@ -43,3 +43,14 @@ Total 160. Anything added later is listed as "added after seeing data" and count
 4. T+V+F days redrawn (whole days, 10,000): lower 95% end above zero, AND the best t of 160 beats the 95% point of the best t when results are drawn from the market's own
 middle price (luck of 160 tries). 5. Placebo: the same rule with the futures move table of a random other day (level kept) must be clearly worse.
 Fail any = no edge, said plainly. Then: markets a week, cents a contract, contracts on offer, worst streak, what kills it.
+
+## Amendment 1, 2026-12-26 17:22 ET: after the T and V blocks were read, before any fresh row was scored
+- Changes made while building, before any Kalshi price was scored: the width is fitted on log realised variance of the window (not log |move|, too noisy) and the ES fit is
+  pulled towards the Nasdaq weights (nine months of data only). Basis rule picked on index prints: ES last print (0.9 pt), NQ median of 7 (4.4 pt). Half days (13:00 close) left out of the 16:00 clocks.
+- **Fault found in the older data (lane C):** before Sep 2026 the daily file kept only strikes within 1.4% of the CLOSE, a choice made with the result. It makes far YES
+  buckets look like winners (YES 10 to 25c six to eight hours before: +1.6 to +2.5c before September, -1.5 to -4.1c in the full files after). Daily rows before Sep 1 are only used for strikes within
+  0.5% of the level; what is left is still tilted, so daily T results are weak evidence and the fresh block decides.
+- Families C needs both series at the same minute: only the fresh block has that.
+- **G, added after seeing T and V (12 more variants, 172 in all):** buy the favourite bucket of the daily range, YES ask 45 to 80c, 2 / 3 / 4 h before the close, 2 indexes; with and without "the model gives
+  at least the ask". Seen so far: mostly positive, thin counts (results.json holds each half). The fresh block is its only honest test.
+- F fresh hourly strikes: a fixed grid (5 points S&P, 20 points Nasdaq) around the futures level one hour before the close, never around the result.
