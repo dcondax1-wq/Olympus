@@ -18,7 +18,7 @@ export function reportHtml(o) {
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{max-width:820px;margin:0 auto;padding:32px 20px 48px}header{display:flex;justify-content:space-between;gap:16px;color:var(--soft);font-size:.9375rem;padding-bottom:16px;border-bottom:1px solid var(--line)}header b{color:var(--ink)}
 .smp{display:inline-block;margin:16px 0 0;padding:4px 12px;border:1px solid var(--line);border-radius:99px;color:var(--soft);font-size:.875rem}
-h1{font-size:clamp(2rem,7vw,3.25rem);line-height:1.05;letter-spacing:-.035em;margin:32px 0 12px;max-width:15ch;text-wrap:balance}h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em;margin:48px 0 8px}.lede{font-size:1.125rem;color:var(--soft);margin:0;max-width:56ch}
+h1{font-size:clamp(2rem,7vw,3.25rem);line-height:1.05;letter-spacing:-.035em;margin:32px 0 12px;text-wrap:balance}h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em;margin:48px 0 8px}.lede{font-size:1.125rem;color:var(--soft);margin:0;max-width:56ch}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0 0}.big{background:var(--wash);border-radius:20px;padding:20px;display:flex;align-items:center;gap:16px}.big p{margin:0;color:var(--soft);line-height:1.35}.big b{display:block;color:var(--ink);font-size:1.0625rem}
 .ring{width:104px;flex:none}.ring circle{fill:none;stroke-width:10;stroke:var(--line)}.ring .v{stroke:var(--soft);stroke-linecap:round}.ring.z .v{stroke:var(--a)}.ring text{font:700 34px Inter,-apple-system,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;letter-spacing:-.03em}
 .res{border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.res .u{display:block;color:var(--soft);font-size:.875rem;overflow-wrap:anywhere}.res b{display:block;color:var(--a);font-weight:600;font-size:1.125rem;line-height:1.3;margin:4px 0}.res p{margin:0;color:var(--soft);font-size:.9375rem;line-height:1.45}.cap{font-weight:650;margin:0 0 8px}
@@ -31,7 +31,7 @@ ol{padding:0;margin:12px 0 0;list-style:none;counter-reset:n}ol li{counter-incre
 <body><main>
 <header><span><b>${esc(b.name)}</b><br>${esc([b.town, b.state].filter(Boolean).join(', '))}</span><span style="text-align:right">${ag ? '<b>' + esc(ag) + '</b><br>' : ''}${esc(day(o.afterWhen))}</span></header>
 ${b.sample ? '<span class="smp">Sample report: a made-up business</span>' : ''}
-<h1>${d.to > d.from ? `Easier to find: ${d.from} to ${d.to}` : `Where your site stands: ${d.to} of 100`}</h1>
+<h1>${d.to > d.from ? `Easier to find:<br>${d.from} to ${d.to}` : `Where your site stands: ${d.to} of 100`}</h1>
 <p class="lede">${A.blocked ? 'Your home page was telling Google not to list it. ' : ''}We ran ${A.of} checks on your home page${d.fixed.length ? ` and put ${d.fixed.length} of them right` : ''}.${copy ? ' These fixes are ready on a copy. They count once they are live on your site.' : ''}</p>
 <div class="two"><div class="big">${ring(A.score, 'a')}<p><b>Before</b>${esc(day(o.beforeWhen))}<br>${A.pass} of ${A.of} checks passed</p></div><div class="big">${ring(Z.score, 'z')}<p><b>${now}</b>${esc(day(o.afterWhen))}<br>${Z.pass} of ${Z.of} checks passed</p></div></div>
 <h2>What people see when they search</h2><div class="two" style="margin-top:16px"><div><p class="cap">Before</p>${result(A.title, A.desc, b.domain)}</div><div><p class="cap">${now}</p>${result(Z.title, Z.desc, b.domain)}</div></div>

@@ -38,7 +38,7 @@ const con = C.readConsole('Top queries,Clicks,Impressions,CTR,Position\n"leak re
 ck('real numbers go first', C.searches(SAMPLE, con)[0].seen === 20000); ck('a wrong file is refused', C.readConsole('a,b\n1,2').length === 0);
 /* the report */
 const R = reportHtml({ biz: SAMPLE, before: A, after: Z, beforeWhen: '2026-12-01T12:00', afterWhen: '2026-12-26T12:00', numbers: { calls0: 10, calls1: 14, dirs0: 5 } });
-ck('report shows both scores', R.includes('Easier to find: ' + A.score + ' to ' + Z.score)); ck('report: only complete rows', /Calls from the Google profile/.test(R) && !/Direction requests/.test(R)); ck('report has no script and loads nothing', !/<script|src=|@import|url\(/i.test(R)); ck('report: no left-overs', !/undefined|NaN|\[object|null</.test(R)); ck('the sample says it is one', /made-up business/.test(R));
+ck('report shows both scores', R.includes('Easier to find:<br>' + A.score + ' to ' + Z.score)); ck('report: only complete rows', /Calls from the Google profile/.test(R) && !/Direction requests/.test(R)); ck('report has no script and loads nothing', !/<script|src=|@import|url\(/i.test(R)); ck('report: no left-overs', !/undefined|NaN|\[object|null</.test(R)); ck('the sample says it is one', /made-up business/.test(R));
 ck('report escapes names', !reportHtml({ biz: { ...SAMPLE, name: '<img src=x onerror=1>' }, before: A, after: Z }).includes('<img'));
 ck('no promise, no word about the rest of the site', !/guarantee|#1\b|olympus|jarvis|trading|\bbot\b/i.test(R + JSON.stringify(C.TRADES) + JSON.stringify(C.PROFILE)));
 console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
