@@ -238,9 +238,6 @@ def flatten(row):
 CONTACT_RX = re.compile(r"(?i)(?:^|[._])(?:phone|tel|mobile|email|mail|addr|address|street)\w*$")   # a contact column is listed, its values never shown
 
 
-CONTACT_RX = re.compile(r"(?i)(?:^|[._])(?:phone|tel|mobile|email|mail|addr|address|street)\w*$")   # a contact column is listed, its values never shown
-
-
 def sample_idx(n, cap=SAMPLE_N):
     if n <= cap:
         return list(range(n))
