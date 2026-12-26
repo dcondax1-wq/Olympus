@@ -1,0 +1,5 @@
+{"lane":"s-relearn","done":true,"summary":"ATLAS should not re-learn its settings every quarter: it made less than random settings in Jan-Jun 2026 and about half of the live settings in Jul-Dec.","items":[
+{"t":"Re-learning every quarter: $177 a month in 2022-25, -$148 in Jan-Jun 2026, $798 in Jul-Dec at his real fill costs. Verdict no, keep the settings still","k":"result","p":"research/wave26/s-relearn/REPORT.md"},
+{"t":"The good 2022-25 number hangs on one choice: looking back 12 months made $592 a month, 6 months -$78, 24 months -$480 (cheap costs)","k":"found","p":"research/wave26/s-relearn/results.json"},
+{"t":"A test ties every dollar in the report to the result file","k":"test","p":"tests/test_w26_s_relearn.py"}],
+"wire":["docs/TESTED_AND_REJECTED.md: 2026-12-26 ATLAS re-learning its settings every quarter (12-month look-back, 17 quarters, 3 members): REJECTED. $ a month at 8 in / 1 out: 2022-10..2025-12 +$177, 2026 Jan-Jun -$148, Jul-Dec +$798 against live settings -$166 / +$3,260 / +$1,591; loses to picked-once and random settings in Jan-Jun 2026; 6 and 24 month look-backs flip the sign. research/wave26/s-relearn/REPORT.md"],"left":[]}

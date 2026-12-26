@@ -41,6 +41,9 @@ def tstat(r):
     return r.mean() / s * math.sqrt(len(r)) if s > 0 else -9
 
 
+KEEP = False             # s-relearn: also keep every version's trades
+
+
 class Best:
     """Keeps the best version under the original pick rule, and the best without the 2021-25 screen."""
 
@@ -49,6 +52,8 @@ class Best:
 
     def add(self, day_i, r, pay):
         self.n += 1
+        if KEEP:
+            self.__dict__.setdefault("all", []).append((day_i, r, pay))
         q = {k: r[(day_i >= a) & (day_i <= z)] for k, (a, z) in self.per.items()}
         h = q["H1"]
         if len(h) < 25 or not (1 <= len(h) / self.wk <= 5):
@@ -187,6 +192,8 @@ def search(G):
                     q = q[np.unique(sd, return_index=True)[1]]
                     B.add(A[q, 3].astype(int), (A[q, 1] * 2 - 1.9) / (A[q, 0] * 2), ((lv, dp, W, str(tg), be, tc, win), [R[i] for i in q]))
     got["SR"] = (B, lambda p: [L.rec("SR", days[r[7]], d["t"][r[0]], d["t"][r[0] + r[4]] + (0 if r[5] == "CUT" else 300), r[1], r[2], r[3], r[5], None, r[0]) for r in p[1]])
+    if KEEP:
+        return got
     P = {"2021-25": L.PER["2021-25"], "2026 Jan-Jun": H1, "2026 Jul-Oct16": H2, "UNSEEN": L.PER["UNSEEN"], "2026 Jul-Dec": ("2026-07-01", L.END)}
     f = lambda T: {p: {k: L.st(T, *z).get(k) for k in ("n", "avg_r", "net")} for p, z in P.items()}
     for tag, at in (("screened", "b"), ("no_screen", "b0")):
