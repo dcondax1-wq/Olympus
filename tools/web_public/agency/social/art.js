@@ -1,8 +1,8 @@
 /* THE POSTS (a-social 12-26): one function draws every image and every frame of a clip: render(ctx, w, h, post, brand, T, opt).
  * T null = the still. Formats: feed 1080x1350, square 1080x1080, story 1080x1920 (top 250 / bottom 320 px stay free of words, Instagram covers
  * them), Google 1200x900. Words never sit on a moving thing. */
-import { drawProp, propNames, mix, contrast, HOLIDAY_ART } from './props.js';
-import { LOOK, FACE } from './look.js';
+import { drawProp, propNames, mix, contrast, HOLIDAY_ART } from './props.js?v=1';
+import { LOOK, FACE } from './look.js?v=1';
 
 export const FORMATS = { feed: [1080, 1350, 'Feed post'], story: [1080, 1920, 'Story or Reel'], square: [1080, 1080, 'Square'], google: [1200, 900, 'Google post'] };
 export const KIND = { service: 'Service', tip: 'Tip', offer: 'Offer', photo: 'Behind the scenes', faq: 'Question', check: 'Checklist', engage: 'Talk to us', season: 'Season', book: 'Book', team: 'Team', local: 'Local', review: 'Reviews', holiday: 'Holiday' };
@@ -45,7 +45,9 @@ function lines(g, L, x, y, lh, T, o = {}) {
 function head(g, face, up, h, x, y, W, H, top, col, em, T, o = {}) { const f = fit(g, face, up, h, W, H, top); setFace(g, face, f.px); const yy = o.bottom ? y + H - f.h : o.mid ? y + (H - f.h) / 2 : y; lines(g, f.L, x, yy, f.lh, T, { col, em, center: o.center, d: o.d, base: face === 'Anton' ? .88 : .82 }); return { y: yy, h: f.h, px: f.px, w: f.w }; }
 function para(g, txt, x, y, W, px, col, T, o = {}) { setBody(g, px, o.w || 500); let r = wrap(g, words(txt), W); if (o.max && r.L.length > o.max) { r.L.length = o.max; const l = r.L[o.max - 1]; if (l.length) l[l.length - 1].w = l[l.length - 1].w.replace(/[.,;:]?$/, '…'); } lines(g, r.L, x, y, px * 1.36, T, { col, center: o.center, d: o.d == null ? .05 : o.d, base: .78 }); return r.L.length * px * 1.36; }
 function box(g, x, y, w, h, r, col) { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
-function prop(g, brand, name, x, y, s, c, T, rot = 0) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(s, s); drawProp(g, brand.trade, name, T == null ? STILL : T, c, name === 'candle' ? brand._hol : ''); g.restore(); }
+/* hair, shingles and lawn run past their box: they get the whole field in a split or a print, a round window anywhere else */
+const BLEED = new Set(['strands', 'shingles', 'hills']);
+function prop(g, brand, name, x, y, s, c, T, rot = 0, full = 0) { g.save(); g.letterSpacing = '0px'; g.translate(x, y); if (rot) g.rotate(rot); g.scale(s, s); if (BLEED.has(name) && !full) { g.beginPath(); g.arc(0, 0, .98, 0, 7); g.clip(); g.fillStyle = name === 'hills' ? mix(c.s, '#FFFFFF', .35) : c.b; g.fillRect(-1, -1, 2, 2); } drawProp(g, brand.trade, name, T == null ? STILL : T, c, name === 'candle' ? brand._hol : ''); g.restore(); }
 function cover(g, im, x, y, w, h, z = 1) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(w / iw, h / ih) * z; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(im, x + (w - iw * k) / 2, y + (h - ih * k) / 2, iw * k, ih * k); g.restore(); }
 /* whole sentences only, as many as fit the length: a post never stops in the middle of a thought */
 const say = (b, max = 130) => { const S = String(b || '').match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || []; let o = (S.shift() || '').trim(); for (const x of S) { if ((o + ' ' + x.trim()).length > max) break; o += ' ' + x.trim(); } return o; };
@@ -71,22 +73,22 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
   const tag = (s, x, y, bgc, col) => { setBody(g, 28 * u, 800); const tw = g.measureText(s).width; box(g, x, y, tw + 44 * u, 58 * u, 29 * u, bgc); g.fillStyle = col; g.fillText(s, x + 22 * u, y + 39 * u); return tw + 44 * u; };
 
   if (lay === 'hero') {
-    if (wide) { prop(g, brand, look.prop, w * .76, h * .5, h * .42, c, T); head(g, F, up, post.h, M, top, w * .5, fy - top - 40 * u, 190 * u, S.t, S.em, T, { mid: 1 }); footer(); }
+    if (wide) { prop(g, brand, look.prop, w * .77, h * .47, h * .36, c, T); head(g, F, up, post.h, M, top, w * .44, fy - top - 40 * u, 190 * u, S.t, S.em, T, { mid: 1 }); footer(); }
     else {
       const f = fit(g, F, up, post.h, W, h * (tall ? .24 : .37), (F === 'Anton' ? 250 : 178) * u), py = top + f.h + 20 * u, room = fy - 14 * u - py, s = Math.min(w * .5, room * .47);
       prop(g, brand, look.prop, w * .5 + (tall ? 0 : w * .1), py + room * .52, s, c, T); head(g, F, up, post.h, M, top, W, f.h + 2, f.px * 1.0001, S.t, S.em, T); footer();
     }
   } else if (lay === 'split') {
     const other = look.surf === 'bg' ? 'soft' : 'bg', S2 = scheme(p, other);
-    if (wide) { g.fillStyle = S2.f; g.fillRect(w * .5, 0, w * .5, h); prop(g, brand, look.prop, w * .75, h * .5, h * .36, S2.prop, T); head(g, F, up, post.h, M, top, w * .5 - M * 1.6, fy - top - 30 * u, 160 * u, S.t, S.em, T, { mid: 1 }); const st = brand.site; brand.site = ''; footer(); brand.site = st; }
+    if (wide) { g.save(); g.beginPath(); g.rect(w * .5, 0, w * .5, h); g.clip(); g.fillStyle = S2.f; g.fillRect(w * .5, 0, w * .5, h); prop(g, brand, look.prop, w * .75, h * .5, h * .36, S2.prop, T, 0, 1); g.restore(); head(g, F, up, post.h, M, top, w * .5 - M * 1.6, fy - top - 30 * u, 160 * u, S.t, S.em, T, { mid: 1 }); const st = brand.site; brand.site = ''; footer(); brand.site = st; }
     else {
-      const cut = h * (tall ? .5 : .54); g.fillStyle = S2.f; g.fillRect(0, 0, w, cut); const ty = tall ? 150 * u : 0; prop(g, brand, look.prop, w / 2, (cut + ty) / 2, Math.min(w * .4, (cut - ty) * .4), S2.prop, T);
+      const cut = h * (tall ? .5 : .54); g.fillStyle = S2.f; g.fillRect(0, 0, w, cut); const ty = tall ? 150 * u : 0; g.save(); g.beginPath(); g.rect(0, 0, w, cut); g.clip(); prop(g, brand, look.prop, w / 2, (cut + ty) / 2, Math.min(w * .4, (cut - ty) * .4) * (BLEED.has(look.prop) ? 1.35 : 1), S2.prop, T, 0, 1); g.restore();
       const f = head(g, F, up, post.h, M, cut + 50 * u, W, (fy - cut - 90 * u) * (tall ? .62 : .8), (F === 'Anton' ? 190 : 140) * u, S.t, S.em, T); const left = fy - 34 * u - (f.y + f.h + 22 * u); if (left > 46 * u) { const n = Math.floor(left / (37 * 1.36 * u)); para(g, say(post.b, n * 46), M, f.y + f.h + 22 * u, W, 37 * u, S.t, T, { max: n }); }; footer();
     }
   } else if (lay === 'card' || lay === 'type') {
-    const lab = post.label || KIND[post.k]; if (lay === 'type') { g.save(); g.globalAlpha = .96; prop(g, brand, look.prop, w * (wide ? .82 : .72), tall ? h * .66 : h * .72, u * (wide ? 260 : 240), c, T, .12); g.restore(); }
+    const lab = post.label || KIND[post.k]; if (lay === 'type') { g.save(); g.globalAlpha = .96; prop(g, brand, look.prop, w * (wide ? .82 : .72), tall ? h * .66 : wide ? h * .6 : h * .72, u * (wide ? 215 : 240), c, T, .12); g.restore(); }
     tag(lab, M, top, S.t, S.f);
-    if (lay === 'type') { const H = (tall ? h * .66 : h * .72) - 260 * u - top - 100 * u; head(g, F, up, post.h, M, top + 100 * u, wide ? W * .72 : W, wide ? fy - top - 150 * u : Math.max(H, 260 * u), (F === 'Anton' ? 290 : 200) * u, S.t, S.em, T); footer(); }
+    if (lay === 'type') { const H = (tall ? h * .66 : h * .72) - 260 * u - top - 100 * u; head(g, F, up, post.h, M, top + 100 * u, wide ? W * .6 : W, wide ? fy - top - 150 * u : Math.max(H, 260 * u), (F === 'Anton' ? 290 : 200) * u, S.t, S.em, T); footer(); }
     else {
       const y0 = top + 104 * u, cw = wide ? W * .62 : W, f = head(g, F, up, post.h, M, y0, cw, h * (wide ? .36 : tall ? .19 : .25), (F === 'Anton' ? 190 : 138) * u, S.t, S.em, T), py = f.y + f.h + 26 * u, ph = para(g, post.short || post.b, M, py, cw * .97, 39 * u, S.t, T, { max: wide ? 6 : 6 });
       if (wide) prop(g, brand, look.prop, w * .81, h * .46, h * .3, c, T); else { const a = py + ph + 24 * u, room = fy - 24 * u - a; prop(g, brand, look.prop, w * .5, a + room / 2, Math.min(room * .47, w * .36), c, T); } footer();
@@ -97,7 +99,7 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
       let px = 43; setBody(g, px * u, 700); while (g.measureText(s).width > W - 150 * u && px > 26) setBody(g, --px * u, 700); g.fillStyle = inkC; g.fillText(s, M + 112 * u, cy + px * .34 * u); g.restore(); });
     const end = y0 + rh * li.length; if (fy - end > 260 * u) prop(g, brand, look.prop, w / 2, (end + fy) / 2, (fy - end) * .4, c, T); footer();
   } else if (lay === 'bubble') {
-    const cardC = look.surf === 'bg' ? p.main : '#FFFFFF', C2 = { t: best(cardC, '#FFFFFF', p.ink) }, em = [p.main, p.soft].find(x => x !== cardC && contrast(x, cardC) >= 3) || C2.t, bw = wide ? W * .62 : W, bh = wide ? fy - top - 60 * u : h * (tall ? .3 : .46), k = T == null ? 1 : out((T - .01) / .09) * (1 - clamp((T - .95) / .05));
+    const cardC = look.surf === 'bg' ? p.main : '#FFFFFF', C2 = { t: best(cardC, '#FFFFFF', p.ink) }, em = [p.main, p.soft].find(x => x !== cardC && contrast(x, cardC) >= 3) || C2.t, bw = wide ? W * .62 : W, bh = wide ? fy - top - 116 * u : h * (tall ? .3 : .46), k = T == null ? 1 : out((T - .01) / .09) * (1 - clamp((T - .95) / .05));
     prop(g, brand, look.prop, wide ? w * .82 : w * .66, wide ? h * .56 : (top + bh + fy) / 2 + 10 * u, wide ? h * .26 : Math.min((fy - top - bh) * .44, w * .4), c, T);
     g.save(); g.translate(M, top + bh); g.scale(.6 + .4 * k, .6 + .4 * k); g.globalAlpha = k; g.translate(-M, -top - bh); box(g, M, top, bw, bh, 54 * u, cardC); g.fillStyle = cardC; g.beginPath(); g.moveTo(M + 90 * u, top + bh - 4 * u); g.quadraticCurveTo(M + 90 * u, top + bh + 60 * u, M + 40 * u, top + bh + 84 * u); g.quadraticCurveTo(M + 160 * u, top + bh + 70 * u, M + 190 * u, top + bh - 4 * u); g.fill();
     const room = post.k === 'engage' ? .5 : 1, f = head(g, F, up, post.h, M + 52 * u, top + 48 * u, bw - 104 * u, bh * (room === 1 ? .62 : .5) - 20 * u, (F === 'Anton' ? 190 : 140) * u, C2.t, em, T, { d: .05 }), y = f.y + f.h + 20 * u, n = Math.floor((top + bh - 36 * u - y) / (36 * 1.36 * u)); if (n > 0) para(g, say(post.b, n * 44), M + 52 * u, y, bw - 104 * u, 37 * u, C2.t, T, { d: .1, max: n }); g.restore(); footer();
@@ -111,7 +113,7 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
     if (im) {
       cover(g, im, 0, 0, w, h, T == null ? 1 : 1.03 + .03 * Math.sin(T * Math.PI * 2)); const f = fit(g, F, up, post.h, W - 96 * u, h * .2, (F === 'Anton' ? 130 : 96) * u), bh = f.h + 150 * u, y = bot - bh + (tall ? 0 : 20 * u); box(g, M - 20 * u, y, W + 40 * u, bh, 34 * u, p.bg); head(g, F, up, post.h, M + 28 * u, y + 40 * u, W - 96 * u, f.h + 2, f.px * 1.0001, p.ink, contrast(p.main, p.bg) >= 3 ? p.main : p.ink, T); g.save(); g.translate(28 * u, 0); const m = W; footer(p.ink, y + bh - 70 * u); void m; g.restore();
     } else {                                                                              // no photo yet: a print on the wall, honest about being a drawing
-      const s = Math.min(W, (fy - top) * .66), px = w / 2 - s / 2, y = top + 6 * u, S2 = scheme(p, look.surf === 'soft' ? 'main' : 'soft'); g.save(); if (wide) g.translate(-w * .24, 0); g.translate(w / 2, y + s / 2); g.rotate(-.035 + (T == null ? 0 : .008 * Math.sin(T * Math.PI * 2))); g.translate(-w / 2, -y - s / 2); box(g, px + 10 * u, y + 18 * u, s, s, 10 * u, 'rgba(0,0,0,.16)'); box(g, px, y, s, s, 10 * u, '#FFFFFF'); g.save(); g.beginPath(); g.rect(px + 34 * u, y + 34 * u, s - 68 * u, s - 130 * u); g.clip(); g.fillStyle = S2.f; g.fillRect(px, y, s, s); prop(g, brand, look.prop, w / 2, y + s / 2 - 30 * u, s * .34, S2.prop, T); g.restore(); g.restore();
+      const s = Math.min(W, (fy - top) * .66), px = w / 2 - s / 2, y = top + 6 * u, S2 = scheme(p, look.surf === 'soft' ? 'main' : 'soft'); g.save(); if (wide) g.translate(-w * .24, 0); g.translate(w / 2, y + s / 2); g.rotate(-.035 + (T == null ? 0 : .008 * Math.sin(T * Math.PI * 2))); g.translate(-w / 2, -y - s / 2); box(g, px + 10 * u, y + 18 * u, s, s, 10 * u, 'rgba(0,0,0,.16)'); box(g, px, y, s, s, 10 * u, '#FFFFFF'); g.save(); g.beginPath(); g.rect(px + 34 * u, y + 34 * u, s - 68 * u, s - 130 * u); g.clip(); g.fillStyle = S2.f; g.fillRect(px, y, s, s); prop(g, brand, look.prop, w / 2, y + s / 2 - 30 * u, s * .34, S2.prop, T, 0, 1); g.restore(); g.restore();
       wide ? head(g, F, up, post.h, w * .55, top, w * .45 - M, fy - top - 40 * u, 130 * u, S.t, S.em, T, { mid: 1 }) : head(g, F, up, post.h, M, y + s + 50 * u, W, fy - y - s - 84 * u, (F === 'Anton' ? 180 : 122) * u, S.t, S.em, T); footer();
     }
   } else if (lay === 'pattern') {
@@ -125,7 +127,7 @@ export function render(g, w, h, post, brand, T = null, opt = {}) {
     if (!wide) prop(g, brand, look.prop, w * .5, (y + nh + fy) / 2 + 6 * u, Math.min((fy - y - nh) * .42, w * .32), c, T); footer();
   } else {                                                                                  // holiday
     const calm = post.calm, H = calm ? { ...c, w: S.t } : c; if (!calm) { for (let i = 0; i < 26; i++) { const x = ((i * 397) % 1000) / 1000 * w, sp = 1 + (i % 2), y = ((((i * 613) % 1000) / 1000 + (T == null ? 0 : T) * sp) % 1) * (h + 80 * u) - 40 * u; g.save(); g.globalAlpha = .55; g.fillStyle = i % 3 ? mix(S.f, '#FFFFFF', .6) : S.em; g.beginPath(); g.arc(x, y, (5 + (i % 4) * 3) * u, 0, 7); g.fill(); g.restore(); } }
-    if (wide) { prop(g, brand, look.prop, w * .77, h * .46, h * .32, H, T); head(g, F, up, post.h, M, top, w * .52, fy - top - 40 * u, 170 * u, S.t, S.em, T, { mid: 1 }); }
+    if (wide) { prop(g, brand, look.prop, w * .78, h * .46, h * .3, H, T); head(g, F, up, post.h, M, top, w * .48, fy - top - 40 * u, 170 * u, S.t, S.em, T, { mid: 1 }); }
     else { const s = Math.min(w * .37, (fy - top) * .27); prop(g, brand, look.prop, w / 2, top + s * 1.12, s, H, T); const y = top + s * 2.26 + 30 * u; head(g, F, up, post.h, w / 2, y, W, fy - y - 50 * u, (F === 'Anton' ? 230 : 160) * u, S.t, S.em, T, { center: 1, mid: 1 }); } footer();
   }
   g.restore();

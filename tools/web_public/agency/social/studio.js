@@ -1,8 +1,8 @@
 /* SOCIAL STUDIO, the page (a-social 12-26). Draws the month, keeps the client on this phone, makes the pack. Sends nothing. */
-import { TRADES, LOOK, loadFonts } from './look.js';
-import { render, defaultLook, FORMATS, KIND, LAYOUTS, palette } from './art.js';
-import { drawProp, propNames, HOLIDAY_ART } from './props.js';
-import * as C from './core.js';
+import { TRADES, LOOK, loadFonts } from './look.js?v=1';
+import { render, defaultLook, FORMATS, KIND, LAYOUTS, palette } from './art.js?v=1';
+import { drawProp, propNames, HOLIDAY_ART } from './props.js?v=1';
+import * as C from './core.js?v=1';
 
 const $ = s => document.querySelector(s), KEY = 'agency.social.v1', LEN = 6000;
 const el = (t, a = {}, ...kids) => { const n = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (k === 'text') n.textContent = v; else if (k === 'cls') n.className = v; else n.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null) n.append(c); return n; };
