@@ -40,12 +40,16 @@ def main(a):
         print("pools with bars added, in file, no bars:", poolbars.run(float(a[1]) if len(a) > 1 else 600))
     elif what == "nightly":                                 # about 12 minutes; one source failing never stops the next
         import subprocess
-        for step in (["listed"], ["again"], ["watch", "3"], ["graduated", "40", "2", "120"], ["now"], ["looks", "150"], ["launches", "40", "26", "2", "120"], ["summary"]):
+        for step in (["listed"], ["again"], ["watch", "3"], ["graduated", "40", "2", "120"], ["now"], ["looks", "150"], ["launches", "40", "26", "2", "120"], ["base", "40", "2", "100"], ["summary"]):
             try:
                 r = subprocess.run([sys.executable, "-m", "memelab.data"] + step, timeout=300, capture_output=True, text=True)
                 print(step[0], "ok" if r.returncode == 0 else "FAILED: " + r.stderr.strip()[-200:], flush=True)
             except subprocess.TimeoutExpired:
                 print(step[0], "stopped after 5 minutes, what it had is saved", flush=True)
+    elif what == "base":
+        from memelab.data import basechain
+        print("new Base pairs:", basechain.sample(int(a[1]) if len(a) > 1 else 40, int(a[2]) if len(a) > 2 else 10, budget=float(a[3]) if len(a) > 3 else 300), flush=True)
+        print("looks added, not answered:", basechain.looks(budget=float(a[3]) if len(a) > 3 else 300))
     elif what == "again":
         from memelab.data import watch
         print("looks added:", watch.again())

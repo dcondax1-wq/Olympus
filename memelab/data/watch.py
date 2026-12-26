@@ -101,7 +101,7 @@ def again(now=None, slack=0.5):
     """Look again at every pool whose next age has come. One look serves every age it falls inside."""
     now, by, due = now or time.time(), loader.snaps_by_pool(), {}
     for p in loader.pools():
-        if p["how"] in ("graduated", "launch_chain"):       # those are read from the chain
+        if p["how"] in ("graduated", "launch_chain", "base_v2_chain"):       # those are read from the chain
             continue
         ls = by.get(p["id"], [])
         t0 = ls[0]["t"] if ls else p["first_seen"]

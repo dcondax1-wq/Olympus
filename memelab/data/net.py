@@ -19,7 +19,7 @@ UA = "Mozilla/5.0 (compatible; research-reader/1.0)"
 GAP = {                            # seconds between two calls to the same host
     "api.dexscreener.com": 0.35, "api.rugcheck.xyz": 1.0, "api.geckoterminal.com": 6.0, "api.coingecko.com": 8.0, "api.exchange.coinbase.com": 0.2,
     "api.kraken.com": 1.1, "data-api.binance.vision": 0.12, "coins.llama.fi": 0.5, "api.mainnet-beta.solana.com": 0.5, "solana-mainnet.gateway.tatum.io": 0.25, "solana.api.pocket.network": 0.25, "solana-rpc.publicnode.com": 0.12,
-    "mainnet.base.org": 0.25, "base-rpc.publicnode.com": 0.2,
+    "mainnet.base.org": 0.25, "base-rpc.publicnode.com": 0.12,
 }
 _lock, log = threading.Lock(), {}
 

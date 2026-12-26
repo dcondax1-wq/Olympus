@@ -126,10 +126,10 @@ def held(t, owner):
 
 
 class Sol:
-    """SOL in USD at a moment: Binance hourly closes, the last closed bar."""
-    def __init__(self, t0, t1):
+    """SOL (or another coin) in USD at a moment: Binance hourly closes, the last closed bar."""
+    def __init__(self, t0, t1, pair="SOLUSDT"):
         from memelab.data import listed
-        rows = listed.binance("SOLUSDT", "1h", int(t0) // 3600 * 3600 - 7200, int(t1) + 3600)
+        rows = listed.binance(pair, "1h", int(t0) // 3600 * 3600 - 7200, int(t1) + 3600)
         if not rows:
             raise RuntimeError("no SOL price, so no USD value")
         self.t, self.c = [r[0] + 3600 for r in rows], [r[4] for r in rows]

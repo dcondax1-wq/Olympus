@@ -22,6 +22,19 @@ Most have under $100 of real money in them after ONE minute, so `outcome()` says
 Tell it apart from a real gap with `memelab.data.summary.opening(looks, pool)`: `money`, `tiny`, `gone`, `no_value` (priced in another coin), `not_looked`.
 `store/rates.json`: launches a day, graduates a day, graduates per 100 launches (estimates with their range).
 
+- Looks with source `solana-chain-balance`: read from the curve's balances because spam transactions hid the trades. Money is exact, the price is close (k can drift).
+  Without these the busier coins were the ones missing, and the result leaned to the dead ones.
+
+## 1d. New Uniswap v2 pairs on Base (`how: "base_v2_chain"`, source `base-chain`)
+Random 5-minute slices of the last 10 days, every pair in a slice taken, reserves read at the exact block. Same looks as above, nothing missing.
+Say "new Uniswap v2 pairs on Base", not "new coins on Base": most launches there use other pool types. Many pairs come from the same few operators opening one trap after
+another (the same names come back), so the pairs are NOT independent: give the number of days beside n. Checked by hand on 3 pairs: the log shows the cash going to zero 6 to 24 minutes in.
+Reserves cannot show a coin that refuses to be sold: true results are the same or worse.
+
+## 1e. 1-minute bars of the random graduates (`memelab.data.poolbars.load()`)
+`{pool id: [[t, o, h, l, c, volume USD], ...]}` for the first 6 hours of every graduate that had $100+ in it. For testing exits. A missing minute = nobody traded.
+The pool's real cash is not in the bars: at +1 min and +1 h it is in the looks. A stop on a bar chart is a hope, not a fill: many of these go to nothing inside one minute.
+
 ## 1c. The live lists (from the evening of 12-26, one evening only)
 `launch` (rugcheck's newest), `new_pools` (GeckoTerminal), `profile` / `boosted` / `takeover` (people paid or asked to be shown: adverts, not a fair sample), `big` (big today = survivors).
 Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far as the collector was running. Never add different lists together.
@@ -35,4 +48,4 @@ Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far 
 
 ## Commands
 `python -m memelab.data listed` | `graduated [per day] [days] [seconds]` | `looks [seconds]` | `now` | `launches <n> <from hours ago> <to hours ago> [seconds]` |
-`watch [minutes]` | `again` | `rates` | `summary`. All of them only add what is missing, safe to repeat.
+`base [per day] [days] [seconds]` | `poolbars [seconds]` | `watch [minutes]` | `again` | `rates` | `summary` | `nightly` (all of it, about 12 minutes). All of them only add what is missing, safe to repeat.

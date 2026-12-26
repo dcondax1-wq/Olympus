@@ -20,7 +20,7 @@ def opening(looks, p):
     if not looks:
         return "not_looked"
     f = looks[0]
-    if p["how"] in ("graduated", "launch_chain") and f["t"] > p["first_seen"] + 60:
+    if p["how"] in ("graduated", "launch_chain", "base_v2_chain") and f["t"] > p["first_seen"] + 60:
         return "not_looked"                                 # the 1-minute look is missing: a later one is not the same thing
     if not f["found"]:
         return "gone"

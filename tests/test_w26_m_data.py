@@ -69,7 +69,7 @@ class Chain(unittest.TestCase):
 
     def test_first_look_is_not_the_opening(self):
         for p in loader.pools():
-            if p["how"] in ("graduated", "launch_chain"):
+            if p["how"] in ("graduated", "launch_chain", "base_v2_chain"):
                 self.assertEqual(p["first_seen"], p["created"] + 60)
 
 
