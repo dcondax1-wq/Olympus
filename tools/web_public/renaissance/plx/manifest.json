@@ -14,7 +14,7 @@
    "id": "focus",
    "title": "Focus",
    "line": "One task, one timer, full screen",
-   "src": "./focus.js?v=176567179",
+   "src": "./focus.js?v=212021085",
    "slots": [
     "today-mid"
    ],
@@ -26,13 +26,25 @@
    "id": "auto",
    "title": "Plan",
    "line": "Your tasks, placed around your day",
-   "src": "./auto.js?v=18386052",
+   "src": "./auto.js?v=21384415",
    "slots": [
     "week-top"
    ],
    "order": 20,
    "page": true,
    "fold": false
+  },
+  {
+   "id": "goals",
+   "title": "Goal roads",
+   "line": "What to do today to reach each goal",
+   "src": "./goals.js?v=197017853",
+   "slots": [
+    "goals-top"
+   ],
+   "order": 20,
+   "page": true,
+   "fold": true
   },
   {
    "id": "habits",
@@ -43,6 +55,33 @@
     "today-mid"
    ],
    "order": 50,
+   "page": true,
+   "fold": false
+  },
+  {
+   "id": "review",
+   "title": "Review",
+   "line": "Close the day, read your week, see your year",
+   "src": "./review.js?v=187503385",
+   "slots": [
+    "today-end"
+   ],
+   "order": 80,
+   "page": true,
+   "hours": [
+    17,
+    3
+   ]
+  },
+  {
+   "id": "remind",
+   "title": "Reminders",
+   "line": "Alarms in your Calendar, today on the lock screen, move to the computer",
+   "src": "./remind.js?v=106545909",
+   "slots": [
+    "today-top"
+   ],
+   "order": 90,
    "page": true,
    "fold": false
   }
