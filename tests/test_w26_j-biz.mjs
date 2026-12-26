@@ -16,6 +16,9 @@ const w = await P.ask('who should i call first'); ok(w && w.text && !/@/.test(w.
 const none = createBizPack({ storage: mem(), getJSON: async () => null, now }), nq = await none.ask('quote me a starter site').catch(() => 'threw'); ok(nq !== 'threw' && !(nq && /\$\d/.test(nq.text || '')), 'no files: no made-up price');
 // the bank must not be taken over
 for (const t of ['how is atlas doing', 'when does the market open', 'how many clients pay us', 'what hours can i call', 'should i hold nq', 'who won the game']) ok(!matchOf(t), 'leaves alone: ' + t);
+// a draft for "a dentist" goes to a dentist, whoever was asked about before
+{ await P.ask('give me 3 plumbers to call'); const d = await P.ask('write an email to a dentist who has no website'); ok(d && !/plumb/i.test(d.text) && /dentist/i.test(d.text), 'dentist draft: ' + (d && d.text.slice(0, 160))); const f = await P.ask('who do i call in frederick'); ok(f && !/hottest/.test(f.text), 'a filtered list does not claim the hottest'); }
+for (const [t, id] of [['what do i say when they pick up', 'opener'], ['voicemail script', 'draft'], ['how much for a website for a restaurant', 'quote'], ['how am i doing on practice calls', 'progress']]) ok(matchOf(t) === id, t + ' -> ' + matchOf(t));
 // objections: the model answer must grade well, a pushy one must not
 for (const o of OBJECTIONS) { const a = answerTo(o, book), g = grade(o.key, `${a.say} ${a.ask}`, book); ok(g.got >= 8, `${o.key} model answer ${g.got}`); ok(grade(o.key, 'you are wrong, buy it now', book).got <= 4, `${o.key} pushy`); ok(!/undefined|NaN|\{|\$0\b/.test(a.say + a.ask), o.key + ' text clean'); }
 // practice: a good call beats a bad one for every owner, nobody hangs forever

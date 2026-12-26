@@ -47,7 +47,7 @@ function listen() {
   r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { S.noMic = true; type(true); note('The microphone is off for this page. Type, or use the mic on your keyboard.'); } else if (e.error === 'network') note('No signal for dictation. Type instead.'); };
   r.onend = () => { clearTimeout(quiet); S.rec = null; mic(0); const t = S.heard; S.heard = ''; if (S.c && !S.c.end && t && !S.typing) answer(t); else if (S.c && !S.c.end && !S.typing) note('Tap the microphone when you are ready.'); };
   r.onstart = () => { live = 1; }; r.onaudiostart = r.onstart;
-  setTimeout(() => { if (S.rec === r && !live && !S.heard) { deaf(); note('Tap the microphone to talk.'); } }, 3000);   // an iPhone may refuse to start without a tap
+  setTimeout(() => { if (S.rec === r && !live && !S.heard) { deaf(); note('Your phone wants a tap first.'); } }, 3000);   // an iPhone may refuse to start without a tap
   try { r.start(); mic(1); note(''); } catch (_) { S.rec = null; mic(0); }
 }
 const deaf = () => { const r = S.rec; if (r) { S.heard = ''; r.onend = null; S.rec = null; try { r.abort(); } catch (_) { /* over */ } mic(0); } };
