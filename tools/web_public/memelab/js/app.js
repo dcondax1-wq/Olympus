@@ -35,7 +35,7 @@ function answer() {
   const coins = born.length ? usd(m.usd) + ' in brand-new coins became ' + back : null;
   const line = rules && coins ? rules + ', and ' + coins + '.' : rules ? rules + '.' : coins ? coins + '.' : 'The results are not connected yet.';
   const btc = on(m) && m.bitcoin['86400'];
-  const more = born.length && 'That is the middle coin a day later, with costs.' + born.map(k => { const r = dayRow(k); return r.mean > m.usd ? ' ' + k.name + '\'s average looks like ' + usd(r.mean) + ', but a few rare coins made nearly all of it: without the best 5% it is ' + usd(r.no_best_5pct) + '.' : ' The average on ' + k.name + ' was ' + usd(r.mean) + '.'; }).join('') + (btc ? ' Bitcoin kept ' + usd(btc.mean) + ' over the same days.' : '');
+  const more = born.length > 0 && 'That is the middle coin a day later, with costs.' + born.map(k => { const r = dayRow(k); return r.mean > m.usd ? ' ' + k.name + '\'s average looks like ' + usd(r.mean) + ', but a few rare coins made nearly all of it: without the best 5% it is ' + usd(r.no_best_5pct) + '.' : ' The average on ' + k.name + ' was ' + usd(r.mean) + '.'; }).join('') + (btc ? ' Bitcoin kept ' + usd(btc.mean) + ' over the same days.' : '');
   box.append(h('div', 'h-t', h('h2', '', line), more && h('p', '', more)));
   const b = born[0] && dayRow(born[0]);
   if (b) {
@@ -111,8 +111,9 @@ function fieldSec() {
   function play() { end(); again.textContent = 'Stop'; let i = 0; const step = () => { show(i); if (++i < f.stops.length) timer = setTimeout(step, calm.matches ? 1100 : 1900); else end(); }; if (stop) { show(0); timer = setTimeout(() => { i = 1; step(); }, 1100); } else step(); }
   f.stops.forEach((s, i) => { const b = h('button', '', s.replace(' minutes', ' min').replace(' minute', ' min')); b.type = 'button'; b.dataset.i = i; b.onclick = () => { end(); show(i); }; seg.append(b); });
   again.onclick = () => timer ? end() : play();
-  const s = sec('field', 'Watch them die', 'Real recorded pools, from one minute old to a week. ' + f.words.note + (f.left_out ? ' ' + int(f.left_out) + ' more are left out: nobody looked at them in between.' : ''), wrap, h('div', 'under', tip, again),
-    h('p', 'key', h('span', '', h('i', 'o-l'), 'size: money in the pool'), h('span', '', h('i', 'o-g'), 'light: early trading'), h('span', '', h('i', 'o-h'), 'red haze: ' + f.words.danger), h('span', '', h('i', 'o-d'), 'on the floor: dead')));
+  const s = sec('field', 'Watch them die', 'Real recorded coins, from one minute old to a week.', wrap, h('div', 'under', tip, again),
+    h('p', 'key', h('span', '', h('i', 'o-l'), 'size: money in the pool'), h('span', '', h('i', 'o-g'), 'light: early trading'), h('span', '', h('i', 'o-h'), 'red haze: ' + f.words.danger), h('span', '', h('i', 'o-d'), 'on the floor: dead')),
+    h('p', 'quiet fine', f.words.note + (f.left_out ? ' ' + int(f.left_out) + ' more are left out: nobody looked at them in between.' : '')));
   s.ready = () => {
     view = field(c, f, { onPick: p => { pick = p; panel(); }, still: calm.matches }); window.memeField = view; show(0, true);
     let done = null; try { done = sessionStorage.getItem('memelab.played'); } catch (e) { /* no storage */ }
@@ -142,7 +143,7 @@ function checkSec() {
   function sum() {
     const r = score(facts, R), touched = Object.keys(facts).length; num.textContent = touched ? r.score : '–'; lev.textContent = touched ? r.say : 'Nothing checked yet'; bar.dataset.level = touched ? r.level : 'thin'; meter.style.transform = 'scaleX(' + (touched ? r.score / 100 : 0) + ')';
     doubt.textContent = touched ? 'Danger score, out of ' + R.cap + '. Checked ' + r.checked + ' of ' + r.total + '.' : 'Look at the coin\'s page, then answer below. Leave what you cannot see.';
-    why.replaceChildren(...r.reasons.map(x => { const rule = by[x.id]; return h('li', '', h('span', '', rule.tiers[0].op === 'is' ? x.text : ASK[rule.fact] + ': ' + said[rule.fact].toLowerCase() + '.'), h('b', '', '+' + x.points)); }), touched && r.unchecked.length ? h('li', 'quiet', h('span', '', 'Not checked: ' + r.unchecked.length + '. Not checked is not the same as fine.'), r.score > r.points ? h('b', '', '+' + (r.score - r.points)) : null) : '');
+    why.replaceChildren(...r.reasons.map(x => { const rule = by[x.id]; return h('li', '', h('span', '', rule.tiers[0].op === 'is' ? x.text : ASK[rule.fact] + ': ' + said[rule.fact].toLowerCase() + '.'), h('b', '', '+' + x.points)); }), touched && r.unchecked.length ? h('li', 'quiet', h('span', '', 'Not checked: ' + r.unchecked.length + '. Not checked is not the same as fine.'), r.score > r.points ? h('b', '', '+' + (r.score - r.points)) : null) : touched ? '' : h('li', 'quiet', 'Nothing yet.'));
   }
   function q(rule) {
     const f = rule.fact, id = 'q-' + rule.id, row = h('div', 'q'), t = h('span', '', ASK[f] || rule.label); t.id = id; row.append(t);
@@ -157,7 +158,7 @@ function checkSec() {
     return row;
   }
   const main = R.rules.filter(r => r.fact in R.doubt), rest = R.rules.filter(r => !(r.fact in R.doubt)), res = k.result, p = [];
-  const rate = (w, x) => x && x.n ? [w, of(x.died, x.n) + ' died (' + pct(x.rate) + (x.range95 ? ', range ' + pct(x.range95[0]) + ' to ' + pct(x.range95[1]) : '') + ')'] : null;
+  const rate = (w, x) => x && x.n ? [w, h('span', '', of(x.died, x.n) + ' died, ' + pct(x.rate), x.range95 ? h('small', '', '95% range ' + pct(x.range95[0]) + ' to ' + pct(x.range95[1])) : null)] : null;
   const rows = res ? [rate('Flagged coins', res.flagged), rate('No flag', res.unflagged), rate('All coins', res.all)].filter(Boolean) : [];
   p.push(h('h3', '', 'Does the score work?'), h('p', '', h('b', res && res.passed ? 'up' : 'warnT', res && res.passed ? 'It passed its first test.' : rows.length ? 'Not proven.' : 'Not proven yet.'), ' ' + ((res && res.verdict) || 'No test result is connected.')));
   if (rows.length) p.push(kv(rows), h('p', 'quiet', 'Died means dead or down 90% within the hour after we met the coin.')); if (res && res.sample) p.push(h('p', 'quiet', res.sample));
@@ -176,7 +177,7 @@ function rulesSec() {
     a.style.left = at(r.older); b.style.left = at(r.newer); w.style.left = at(l); w.style.width = (g - l) / max * 48 + '%'; line.append(w, a, b); line.setAttribute('aria-hidden', 'true');
     const verdict = r.killed === 'killed' ? 'Killed' : r.verdict === 'LOSES' ? 'Loses' : r.verdict === 'NOT PROVEN' ? 'Not proven' : 'Passed';
     ul.append(h('details', 'rule', h('summary', '', h('b', '', r.name), h('span', 'vd', verdict), line), h('div', 'fb', h('p', '', r.plain), kv([['Per ' + usd(t.usd) + ' buy, after costs', usd(r.net, true)], ['Middle buy', usd(r.median, true)], ['Older half, then newer half', usd(r.older, true) + ', then ' + usd(r.newer, true)], ['Without its best 5% of buys', usd(r.no_best_5pct, true)], ['Bitcoin on the same days', usd(r.btc, true)], ['Buys, separate weeks', int(r.n) + ', ' + int(r.weeks)], isN(r.luck) && ['Chance that pure luck looks this good', pct(r.luck)]]),
-      r.by.length ? [h('h4', '', 'What the red team found'), h('ul', 'plain', r.by.map(x => h('li', '', x)))] : null)));
+      r.by.length ? [h('h4', '', 'What the red team found'), h('p', 'quiet', 'It cuts the years at its own date, so its two halves differ from the ones above.'), h('ul', 'plain', r.by.map(x => h('li', '', x)))] : null)));
   }
   const say = (s ? of(s, t.tested) + ' passed every mark.' : 'None of ' + t.tested + ' passed every mark.') + (t.made_money ? ' ' + int(t.made_money) + ' show a plus in total, and none can be told from luck.' : '') + (t.red_team ? ' The red team killed ' + of(t.killed, t.tested) + '.' : '');
   return sec('rules', 'The rules we tested', say, h('details', 'fold open12', h('summary', '', 'All ' + t.tested + ' rules and what killed each'),
@@ -187,9 +188,14 @@ function rulesSec() {
 /* ---- 6. the paper desk */
 function paperSec() {
   const p = D.paper; if (!on(p)) return sec('paper', 'Paper desk', 'Pretend money, real recorded prices.', nil('The paper desk', p));
-  const row = r => h('li', '', h('div', '', h('b', '', String(r.name).slice(0, 16)), h('small', '', [r.chain, when(r.t), r.why].filter(Boolean).join(', '))), h('span', isN(r.pnl) ? r.pnl > 0 ? 'up' : r.pnl < 0 ? 'dn' : '' : '', isN(r.pnl) ? usd(r.pnl, true) : usd(isN(r.now) ? r.now : r.in)));
-  return sec('paper', 'Paper desk', 'Pretend money, real recorded prices.' + (p.at ? ' Last run ' + when(p.at) + '.' : ''), h('dl', 'three', [['Cash', p.cash], ['Total', p.equity], ['Started with', p.start]].filter(x => isN(x[1])).map(([a, b]) => h('div', '', h('dt', '', a), h('dd', '', usd(b))))), p.note && h('p', 'quiet', p.note),
-    h('h3', '', 'Open now'), p.positions.length ? h('ul', 'tl', p.positions.map(row)) : h('p', 'quiet', 'Nothing open. Cash is a position too.'), h('h3', '', 'Closed'), p.trades.length ? h('ul', 'tl', p.trades.map(row)) : h('p', 'quiet', 'No closed paper trade yet.'));
+  const row = r => h('li', '', h('div', '', h('b', '', r.name), h('small', '', [r.desk, when(r.t), r.why, r.unknown && 'price not found last time'].filter(Boolean).join(', '))), h('span', isN(r.pnl) ? r.pnl > 0 ? 'up' : r.pnl < 0 ? 'dn' : '' : '', isN(r.pnl) ? usd(r.pnl, true) : usd(isN(r.now) ? r.now : r.in)));
+  const need = p.proof.trades, most = Math.max(0, ...p.desks.map(d => d.trades || 0)), L = p.limits;
+  const desk = d => h('li', '', h('div', '', h('b', '', d.name), h('small', '', [int(d.trades) + ' closed', d.open ? int(d.open) + ' open' : null, d.dead ? int(d.dead) + ' died' : null, d.stopped ? 'stopped for good' : null, d.tag, d.trades && d.net > 0 && !(need && d.trades >= need) ? 'not proven' : null].filter(Boolean).join(', '))), h('span', d.equity < p.start ? 'dn' : d.equity > p.start ? 'up' : '', usd(d.equity)));
+  return sec('paper', 'Paper desk', 'Simulated money, real recorded prices, costs in. Each desk began with its own ' + usd(p.start) + '.' + (p.at ? ' Last run ' + when(p.at) + '.' : ''),
+    need ? h('div', 'proofbar', h('p', '', h('b', 'warnT', 'Nothing is proven yet. '), 'The busiest desk has ' + int(most) + ' of the ' + int(need) + ' closed trades it takes before anybody may judge it.'), h('div', 'meter', Object.assign(h('i', ''), { style: 'transform:scaleX(' + Math.min(1, most / need) + ')' }))) : null,
+    p.desks.length ? h('ul', 'tl', p.desks.map(desk)) : null, h('h3', '', 'Open now'), p.positions.length ? h('ul', 'tl', p.positions.map(row)) : h('p', 'quiet', 'Nothing open.'), h('h3', '', 'Closed'), p.trades.length ? h('ul', 'tl', p.trades.slice(0, 12).map(row)) : h('p', 'quiet', 'No closed paper trade yet.'),
+    p.desks.length ? fold('What each desk does', h('ul', 'plain', p.desks.map(d => h('li', '', h('b', '', d.name + '. '), d.why)))) : null,
+    fold('The limits', h('ul', 'plain', isN(L.max_usd_a_coin) && h('li', '', 'At most ' + usd(L.max_usd_a_coin) + ' in one coin, ' + int(L.max_open) + ' coins, ' + pct(L.max_in_share) + ' of the money in at once.'), isN(L.stop_loss_share) && h('li', '', 'Down ' + pct(L.stop_loss_share) + ': that desk never buys again.'), p.proof.words && h('li', '', p.proof.words))));
 }
 
 /* ---- 7. house rules and the max-loss plan: his number stays on this phone */
