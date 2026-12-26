@@ -1,6 +1,6 @@
 {
  "lane": "q-money",
- "done": false,
+ "done": true,
  "summary": "Every dollar on the Money pages checked against its source file; the wrong ones fixed: real spend $392.20 (not $135), no payout dates while trading is off, the funded account from $0, one set of estimates.",
  "items": [
   {
@@ -244,7 +244,7 @@
    "p": "tools/web_public/business/plan.js"
   },
   {
-   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows practice profit, all: +$1,946, the same as Money Truth",
+   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows sim profit: +$1,946, the same as Money Truth",
    "k": "fix",
    "p": "tools/web_public/business/dashkit.js"
   },

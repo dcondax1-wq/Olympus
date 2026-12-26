@@ -88,7 +88,7 @@ console.log(JSON.stringify({ rep: rep.map((a) => [a.id, a.kind, a.balance, a.toT
     # the pages
     lj, html = read(WEB, "ledger", "ledger.js"), {n: read(BIZ, n) for n in ("index.html", "lab.html", "lab.json", "fixture.json", "plan.json")}
     check("Ledger asks for the two private files only on his own hosts", "own ? getFeed(" in lj and "own ? getJSON('../money/scoreboard.json')" in lj)
-    check("Your accounts now: practice profit, never balances added up", "'Practice profit, all'" in read(BIZ, "dashkit.js") and "Balance, all" not in read(BIZ, "dashkit.js"))
+    check("Your accounts now: practice profit, never balances added up", "'Sim profit'" in read(BIZ, "dashkit.js") and "Balance, all" not in read(BIZ, "dashkit.js"))
     check("the Money cards do not ask for the Kalshi file they never show", "kalshi.json')" not in read(WEB, "widget", "olympus-widget.js"))
     check("Hand-close cost: no file from the PC reads as no numbers, never as $0", "if (!d.t)" in read(BIZ, "handclose.html") and "No numbers yet" in read(BIZ, "handclose.html"))
     check("no hidden bot named in the money pages' data", not re.search("blitz", html["lab.json"] + html["fixture.json"], re.I))
