@@ -6,7 +6,7 @@
  * Votes use only values already published that evening. The metal's fine ripple is the one ambient motion. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { COL, HEX, day, list, reach } from './wm.js?v=1';
+import { COL, HEX, day, list, reach, jumps } from './wm.js?v=1';
 
 const TAU = Math.PI * 2, R0 = 1.95, RR = 4.1;
 const WORD = { on: 'Risk-on', off: 'Risk-off', mixed: 'Mixed' };
@@ -19,7 +19,7 @@ let goTo = null;
 
 const hub = {
   id: 'mood', still: 6, clear: 0x020204,
-  bloom: { strength: 0.3, radius: 0.6, threshold: 0.95 },
+  bloom: { strength: 0.16, radius: 0.7, threshold: 0.8 },
   orbit: { yaw: 0.35, pitch: 0.52, dist: 20, minPitch: -0.5, maxPitch: 1.3, drift: 0.18 },
   oneK: 'Now',
   one: ({ m }) => m.headline,
@@ -30,7 +30,7 @@ const hub = {
   },
   text({ m }) {
     put('span', 'Evening of ' + day(H, m.asof) + ', day ' + m.streak + ' in a row');
-    put('big', WORD[m.state]); put('bigK', f2(m.score) + ' on a scale of −3 to +3');
+    put('big', WORD[m.state]); put('bigK', f2(m.score) + ', from −3 to +3');
     const A = m.whole.A, t = m.tests, E = m.whole.E, any = Object.keys(t).filter((k) => t[k].real);
     put('verdict', (any.length ? any.length + ' of ' : 'No: none of ') + Object.keys(t).length + ' ways of asking' + (any.length ? ' held up' : ' held up') + '. After a risk-on evening NQ rose the next day ' + pc(A.on.up, A.on.n) + '% of the time, after a risk-off evening '
       + pc(A.off.up, A.off.n) + '%, on any day ' + pc(A.all.up, A.all.n) + '%. That gap is luck-sized. The older check, ' + m.older.first.slice(0, 4) + ' to 2021 on the Nasdaq-100 itself, says the same: ' + pc(m.older.t.on.up, m.older.t.on.n) + '% and ' + pc(m.older.t.off.up, m.older.t.off.n) + '%.');
@@ -104,7 +104,7 @@ const hub = {
     setDay(cur);
     const tags = m.markets.map((x, i) => { const e = ctx.tag('<b></b> <i></i>', HEX.n, ''); e.querySelector('b').textContent = x.s; return { el: e, i, p: new THREE.Vector3(), hide: true }; });
     const label = () => { for (const g of tags) { if (g.i == null) continue; const v = HI[cur][3][g.i]; g.el.querySelector('i').textContent = v == null ? '' : f2(v); g.el.style.setProperty('--tag-c', HEX[cls(v)]); g.w = null; }
-      put('big', WORD[stateOf(HI[cur][1], m.cut)]); put('bigK', (cur === n - 1 ? '' : H.md(HI[cur][0]) + ': ') + f2(HI[cur][1]) + ' on a scale of −3 to +3'); };
+      put('big', WORD[stateOf(HI[cur][1], m.cut)]); put('bigK', (cur === n - 1 ? '' : H.md(HI[cur][0]) + ': ') + f2(HI[cur][1]) + ', from −3 to +3'); };
     label();
     const tip = (i, out) => { const v = votes[i]; return out.copy(dirOf[i]).multiplyScalar(R0 + (v >= 0 ? v * 0.5 : -v * 1.06) + 0.1); };
     const vp = new THREE.Vector3(), picks = () => m.markets.map((x, i) => { const v = HI[cur][3][i], last = cur === n - 1; return { i, at: () => tip(i, vp), kick: last ? 'Vote now' : 'Vote on ' + H.md(HI[cur][0]), title: x.n, color: HEX[cls(v)],
@@ -112,6 +112,8 @@ const hub = {
       note: 'Vote = its 5-day move against its own normal, times its tie to NQ.' }; }).filter((x) => vp.copy(dirOf[x.i]).dot(camera.position) > 1);
     goTo = (i) => { const p = tip(i, new THREE.Vector3()).project(camera); return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]; };
     ctx.scrub({ walk: true, label: 'Walk a year', n, value: cur, fmt: (i) => H.md(HI[i][0]) + ' · ' + f2(HI[i][1]), on: (i) => { setDay(i); label(); ctx.redraw(); } });
+    const best = (f) => HI.reduce((x, h, i) => (f(h) > f(HI[x]) ? i : x), 0);
+    jumps([['Most fear', best((h) => -h[1])], ['Most risk-on', best((h) => h[1])], ['Now', n - 1]]);
     const cam = new THREE.Vector3();
     return {
       scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 5.1, h: 4.3 }, passes: [new Grade({ exposure: 1.05, vignette: 0.28 })],

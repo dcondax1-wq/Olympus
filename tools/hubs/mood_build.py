@@ -179,7 +179,7 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
     p_block = (hits + 1) / 2001
     rng = dict(on=round(float(a.mean()), 3), off=round(float(b.mean()), 3), p=round(p_block, 4),
                spans=[[x["on"]["rng"], x["off"]["rng"]] for x in tabs["A"][:3]])
-    rng["real"] = bool(rng["p"] * (nt + 1) < 0.05 and len({x[1] > x[0] for x in rng["spans"]}) == 1)
+    rng["real"] = bool(rng["p"] * (nt + 1) < 0.05 and len({x[1] > x[0] for x in rng["spans"] if None not in x}) == 1)
     same = (S["E"] * S["own"])[(S["E"].abs() >= CUT) & S["own"].notna()]        # same days on both sides: a description
     A = S["A"].dropna()
     days = list(A.index[-KEEP:])

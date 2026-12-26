@@ -18,3 +18,8 @@ export function reach(find) {
   const more = document.querySelector('.hub-more[aria-expanded="true"]'); if (more) more.click();
   setTimeout(() => { const p = find(); if (p && window.HUB && window.HUB.tapAt) window.HUB.tapAt(p[0], p[1]); }, more ? 650 : 0);
 }
+/** buttons that move the slider to a week or an evening worth seeing */
+export function jumps(rows) {
+  const box = document.querySelector('[data-jump]'), inp = document.querySelector('.hub-scrub input'); if (!box || !inp) return;
+  box.replaceChildren(...rows.map(([t, i]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { inp.value = String(i); inp.dispatchEvent(new Event('input')); }); return b; }));
+}

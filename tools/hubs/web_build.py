@@ -123,10 +123,14 @@ def build(nq: pd.DataFrame, ser: dict, now: str | None = None) -> dict:
     ring = pd.DataFrame({k: rcorr(mv[k], mv[ks[(i + 1) % len(ks)]]) for i, k in enumerate(ks)})
     idx = [i for i in range(len(days) - 1, WIN, -5)][::-1]
     frames = [[days[i], [_i(C[k].iloc[i]) for k in ks], [_i(ring[k].iloc[i]) for k in ks]] for i in idx]
-    pull = [None if C.iloc[i].notna().sum() < 8 else int(round(C.iloc[i].abs().mean() * 100)) for i in idx]
+    # the average tie leaves junk bonds out: that series starts later and its strong tie would lift the average on the day it joins
+    # (found after the first run; the month question was run once with it and once without: no difference between months either way)
+    all_yrs = C.drop(columns="hy").abs()
+    avg = all_yrs.mean(axis=1).where(all_yrs.notna().sum(axis=1) >= 8)
+    pull = [_i(avg.iloc[i]) for i in idx]
     sd_nq = r.iloc[-WIN:].std()
     px = float(nq["c"].iloc[-1])
-    month = tight_month(C.abs().mean(axis=1).where(C.notna().sum(axis=1) >= 8), nq)
+    month = tight_month(avg, nq)
     rows = []
     for m in MARKETS:
         k, c = m["k"], C[m["k"]]

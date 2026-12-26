@@ -6,16 +6,17 @@
  * The slider walks five years, one picture a week. A tap plucks the thread. Threads move only when the data or a finger moves them. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { COL, HEX, day, list, reach } from './wm.js?v=1';
+import { COL, HEX, day, list, reach, jumps } from './wm.js?v=1';
 
 const R = 5.6, N = 12, RINGS = [0.24, 0.4, 0.56, 0.71, 0.85, 0.97], TAU = Math.PI * 2;
 const kind = (r, slack) => (r == null || Math.abs(r) < slack ? 'n' : r > 0 ? 'w' : 'a');
 const say = (r, slack) => (r == null ? 'no data yet' : Math.abs(r) < slack ? 'slack, ' + Math.abs(r) + ' of 100' : Math.abs(r) + ' of 100, ' + (r > 0 ? 'with NQ' : 'against NQ'));
+const short = (r, slack) => Math.abs(r) + (Math.abs(r) < slack ? ' slack' : r > 0 ? ' with' : ' against');
 let goTo = null;
 
 const hub = {
   id: 'web', still: 6, clear: 0x010306,
-  bloom: { strength: 0.42, radius: 0.55, threshold: 0.85 },
+  bloom: { strength: 0, radius: 0.5, threshold: 1 },
   orbit: { yaw: 0, pitch: 0.04, dist: 26, minPitch: -0.7, maxPitch: 0.9, drift: 0.16 },
   oneK: 'Now',
   one: ({ w }) => w.headline,
@@ -34,8 +35,10 @@ const hub = {
     put('means', 'NQ is tied to these markets more tightly than in ' + Math.round(more * 100) + '% of weeks since ' + w.first.slice(0, 4) + '. When the threads are tight, one story moves everything at once, so a shock in one market reaches NQ quickly. '
       + 'The thread that changed most is the ' + low(odd.n) + ': ' + say(odd.r, w.slack) + ' now' + (flip ? ', and three months ago it pulled the other way' : '') + '. '
       + (loose.length ? 'Threads that rarely last (gone or turned three months later more than half the time): ' + loose.join(', ') + '. Do not build a habit on those.' : ''));
+    const q = w.month, pc = (x) => Math.round(100 * x.up / Math.max(1, x.n));
+    if (q && q.p_up != null) put('month', (q.p_up < 0.05 || q.p_rng < 0.05 ? 'Yes, a little. ' : 'No. ') + 'In the month after a tight web NQ rose ' + q.tight.up + ' of ' + q.tight.n + ' times, after a loose web ' + q.loose.up + ' of ' + q.loose.n + ' (' + pc(q.tight) + '% and ' + pc(q.loose) + '%). Its daily range was ' + Math.round(q.tight.rng * 100) + '% and ' + Math.round(q.loose.rng * 100) + '% of what it had been.' + (q.p_up < 0.05 || q.p_rng < 0.05 ? '' : ' With so few months, that is not proof of anything.'));
     put('cant', 'A thread says two markets moved on the same days. It cannot tell which one moved first, why, or what NQ does tomorrow. Below ' + w.slack + ' of 100 a tie can be plain chance, so it is drawn slack. The dollar and the yen are noon prices and oil is an afternoon price, so their real ties are a little stronger than shown.');
-    put('src', 'Source: ' + w.source + '. Junk bonds start in ' + by.hy.since.slice(0, 4) + '. Built ' + day(H, w.built.slice(0, 10)) + '.');
+    put('src', 'Source: ' + w.source + '. Junk bonds start in ' + by.hy.since.slice(0, 4) + ' and are left out of the average tie. Built ' + day(H, w.built.slice(0, 10)) + '.');
     list(w.markets.map((m, i) => ({ i, n: m.n, f: (m.r || 0) / 100, c: kind(m.r, w.slack), t: String(Math.abs(m.r || 0)), say: say(m.r, w.slack) })).sort((a, b) => Math.abs(b.f) - Math.abs(a.f)),
       (r) => reach(() => goTo && goTo(r.i)));
   },
@@ -86,6 +89,7 @@ const hub = {
     /* the ends: twelve glass beads, and NQ */
     const bead = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 28, 20), dewM, N); bead.frustumCulled = false; bead.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(bead);
     const nq = new THREE.Mesh(new THREE.SphereGeometry(0.46, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, roughness: 0.04, metalness: 0.2, clearcoat: 1, emissive: 0x2a6fa8, emissiveIntensity: 0.55 })); scene.add(nq);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(128, 0.05), color: 0x2f7fc0, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.setScalar(3.4); halo.renderOrder = 1; nq.add(halo);
     const key = new THREE.DirectionalLight(0xdcecff, 1.6); key.position.set(-5, 8, 6); scene.add(key);
 
     const m4 = new THREE.Matrix4(), col = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Vector3(), sag = [...Array(N)].map(() => new THREE.Vector3());
@@ -125,15 +129,16 @@ const hub = {
     const label = () => { for (const g of tags) { if (g.i == null) continue; const r = F[week][1][g.i]; g.el.querySelector('i').textContent = r == null ? '' : String(Math.abs(r)); g.el.style.setProperty('--tag-c', HEX[kind(r, slack)]); g.el.classList.toggle('wm-slack', kind(r, slack) === 'n'); g.w = null; }
       const last = week === F.length - 1; put('big', w.pull[week] == null ? '—' : String(w.pull[week])); put('bigK', (last ? '' : H.md(F[week][0]).split(' ')[0] + ' ' + F[week][0].slice(0, 4) + ': ') + 'average tie, 0 to 100'); };
     const picks = w.markets.map((m, i) => ({ i, p: anchor[i], kick: 'Tied to NQ', title: m.n, color: HEX[kind(m.r, slack)],
-      rows: [['Now', say(m.r, slack)], ['3 months ago', m.was == null ? null : say(m.was, slack)], ['Since ' + m.since.slice(0, 4), range(m)], ['A normal rise', kind(m.r, slack) === 'n' ? 'no clear NQ move' : 'NQ ' + (m.nq_pts > 0 ? '+' : '−') + H.int(Math.abs(m.nq_pts)) + ' points'], ['Still tied 3 months later', m.hold == null ? null : m.hold + '% of ' + H.int(m.hold_n) + ' days']],
-      note: 'A normal rise is ' + m.typ + (m.unit === '%' ? '%' : ' basis points') + ' in a day. Tied means moved together, not caused.' }));
+      rows: [['Now, of 100', short(m.r, slack)], ['3 months ago', m.was == null ? null : short(m.was, slack)], ['Since ' + m.since.slice(0, 4), range(m)], ['A normal rise', kind(m.r, slack) === 'n' ? 'no clear NQ move' : 'NQ ' + (m.nq_pts > 0 ? '+' : '−') + H.int(Math.abs(m.nq_pts)) + ' points'], ['Still tied 3 months later', m.hold == null ? null : m.hold + '% of days']],
+      note: 'A normal rise is ' + m.typ + (m.unit === '%' ? '%' : ' basis points') + ' in a day. Tied means moved together, not caused.' + (m.hold == null ? '' : ' Still tied: ' + H.int(m.hold_n) + ' days checked.') }));
     goTo = (i) => { const p = anchor[i].clone().project(camera); return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]; };
     setWeek(week); for (let k = 0; k < 24; k++) cur[k] = 0;
     label();
     let now = 0, live = 0;
-    const sc = ctx.scrub({ walk: true, label: 'Walk ' + Math.round(F.length / 52) + ' years', n: F.length, value: week, fmt: (i) => H.md(F[i][0]).split(' ')[0] + ' ' + F[i][0].slice(0, 4),
+    ctx.scrub({ walk: true, label: 'Walk ' + Math.round(F.length / 52) + ' years', n: F.length, value: week, fmt: (i) => H.md(F[i][0]).split(' ')[0] + ' ' + F[i][0].slice(0, 4),
       on: (i) => { week = i; setWeek(i); label(); live = 1; if (ctx.still) { cur.set(want); layout(now); } ctx.redraw(); } });
-    void sc;
+    const ok = F.map((x, i) => i).filter((i) => w.pull[i] != null), best = (f) => ok.reduce((x, i) => (f(i) > f(x) ? i : x), ok[0]), y10 = w.markets.findIndex((m) => m.k === 'y10');
+    jumps([['Loosest web', best((i) => -w.pull[i])], ['Tightest web', best((i) => w.pull[i])], ['Yields most against', best((i) => -(F[i][1][y10] || 0))], ['Now', F.length - 1]]);
     return {
       scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 5.9, h: 8.9 }, passes: [new Grade({ exposure: 1.15, vignette: 0.25 })],
       onPick: (it) => { if (it) { pluck[it.i] = 0.10 + 0.16 * (1 - Math.abs(cur[it.i])); pluckT[it.i] = now; live = 1; } },

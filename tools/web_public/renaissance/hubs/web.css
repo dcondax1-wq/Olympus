@@ -32,3 +32,8 @@ body:is(.hub-web, .hub-mood) .hub-tag::before { display: none; }
 body:is(.hub-web, .hub-mood) .hub-tag span { background: none; border: 0; padding: 0 2px; box-shadow: none; text-transform: none; letter-spacing: 0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-shadow: 0 0 4px #000, 0 0 8px #000, 0 1px 2px #000; }
 body:is(.hub-web, .hub-mood) .hub-tag b { font-weight: 600; letter-spacing: 0; }
 body.hub .hub-tag.wm-slack b { color: #9AA4B2; }
+.wm-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.wm-jump:empty { display: none; }
+.wm-jump button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--hub-hair2); background: none; color: var(--hub-ink); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease-out; }
+.wm-jump button:active { transform: scale(.96); }
+.wm-jump button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
