@@ -1,0 +1,18 @@
+{"lane": "s-entry", "done": false,
+ "summary": "Tested 23 other ways for ATLAS to enter: none beats today's market order at the next 5-minute open in every period, so nothing changes.",
+ "items": [
+  {"t": "1-minute confirmation (4 versions): $1,253 to $2,481 a month in Jan-Jun 2026 against $3,586 today. No.", "k": "test", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "5-minute confirmation (2 versions): $198 to $211 a month in 2021-25 against $377, and half or less in 2026. No.", "k": "test", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "Limit order at the swept level or at a better price (5 versions): $21 to $72 a month in 2021-25 against $377, because the missed trades are the big winners. No.", "k": "test", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "Second touch of the level (3 versions): drops half to three quarters of the signals, $607 to $1,181 a month in Jan-Jun against $3,586. No.", "k": "test", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "Signal candle size (5 versions): $1,392 to $3,082 a month in Jan-Jun against $3,586, and the skip rules are no better than skipping at random. No.", "k": "test", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "Splitting the entry into parts (4 versions): less money. The half-now, half-better split looked safer for evals, but the same smaller size with today's entry does as well (first payout 83% against 81%).", "k": "test", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "Each extra tick of slippage at entry costs $54 a month in 2021-25 and $29 in 2026. At 8 ticks the whole 2021-25 profit is gone.", "k": "found", "p": "research/wave26/s-entry/after.json"},
+  {"t": "The Jul-Oct 2026 backtest is fragile: with random fill errors of up to 4 ticks the middle result is $4,841 when the breakeven stop moves on 5-minute bars, but only $3,617 on 1-minute bars. Read it as $1,000 to $1,400 a month.", "k": "found", "p": "research/wave26/s-entry/jitter.json"},
+  {"t": "Entering one minute late cuts Jan-Jun 2026 from $21,326 to $17,123 and Jul-Oct from $5,342 to $2,595.", "k": "found", "p": "research/wave26/s-entry/after.json"},
+  {"t": "Warning about the edge itself: the push in the 30 minutes after a signal is +0.40R in Jan-Jun 2026 but only +0.04R in 2021-25 and +0.01R since Oct 17.", "k": "found", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "1-minute data (2026 only) can rule an entry idea out but cannot prove one: a rule would have to add about $1,100 a month or more to be visible.", "k": "result", "p": "research/wave26/s-entry/REPORT.md"},
+  {"t": "New replay tool: all 1,439 ATLAS trades reproduced to the cent, tested for look-ahead, ready for the five-year 1-minute file.", "k": "new", "p": "research/wave26/s-entry/entry.py"}
+ ],
+ "wire": ["docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE26 s-entry ATLAS entries (`research/wave26/s-entry/`, PREREG 3430ffe0, 23 variants on the 1,439 fixed live-route signals, same stop price, $250 a trade, costs in): 1m confirmation x4, 5m confirmation x2, limit at the swept / CISD level or 0.25R / 0.5R better x5, second touch x3, signal-candle size x5, split entries x4. Net today 2021-25 / 2026 H1 / Jul-Oct $19,000 / $21,326 / $4,884; 0 of 23 better in all three periods, Holm 1.0. Best single periods: C4 body closes in best 25% $23,996 / $10,246 / $2,336; E4 half now, half at +0.5R $23,079 / $15,957 / $3,690; L2 limit at the level 60 min $2,242 / $8,972 / $7,632. Missed winners cost more than the better price saves. NO."],
+ "left": ["1-minute rules on 2021-25: needs the five-year 1-minute file from the PC", "Limit fills have no queue model, so real limit fills would be a little worse than shown"]}

@@ -1,0 +1,208 @@
+{
+ "fills": {
+  "5m, within 2 ticks": {
+   "2021-25": {
+    "backtest": 19000,
+    "p5": 14844,
+    "mid": 18374,
+    "p95": 20906,
+    "share_of_draws_below_backtest": 0.632
+   },
+   "2026 H1": {
+    "backtest": 21326,
+    "p5": 20918,
+    "mid": 21475,
+    "p95": 21955,
+    "share_of_draws_below_backtest": 0.345
+   },
+   "2026 Jul-Oct": {
+    "backtest": 4884,
+    "p5": 4723,
+    "mid": 4858,
+    "p95": 4975,
+    "share_of_draws_below_backtest": 0.632
+   },
+   "fresh": {
+    "backtest": 5000,
+    "p5": 4854,
+    "mid": 4985,
+    "p95": 5292,
+    "share_of_draws_below_backtest": 0.562
+   }
+  },
+  "5m, within 4 ticks": {
+   "2021-25": {
+    "backtest": 19000,
+    "p5": 13704,
+    "mid": 17462,
+    "p95": 21237,
+    "share_of_draws_below_backtest": 0.74
+   },
+   "2026 H1": {
+    "backtest": 21326,
+    "p5": 19279,
+    "mid": 21505,
+    "p95": 23725,
+    "share_of_draws_below_backtest": 0.393
+   },
+   "2026 Jul-Oct": {
+    "backtest": 4884,
+    "p5": 2882,
+    "mid": 4841,
+    "p95": 5069,
+    "share_of_draws_below_backtest": 0.59
+   },
+   "fresh": {
+    "backtest": 5000,
+    "p5": 4877,
+    "mid": 5026,
+    "p95": 5289,
+    "share_of_draws_below_backtest": 0.403
+   }
+  },
+  "5m, within 8 ticks": {
+   "2021-25": {
+    "backtest": 19000,
+    "p5": 10066,
+    "mid": 15930,
+    "p95": 21038,
+    "share_of_draws_below_backtest": 0.828
+   },
+   "2026 H1": {
+    "backtest": 21326,
+    "p5": 18626,
+    "mid": 21112,
+    "p95": 23566,
+    "share_of_draws_below_backtest": 0.58
+   },
+   "2026 Jul-Oct": {
+    "backtest": 4884,
+    "p5": 2651,
+    "mid": 4615,
+    "p95": 5325,
+    "share_of_draws_below_backtest": 0.68
+   },
+   "fresh": {
+    "backtest": 5000,
+    "p5": 4852,
+    "mid": 5070,
+    "p95": 5299,
+    "share_of_draws_below_backtest": 0.287
+   }
+  },
+  "1m, within 2 ticks": {
+   "2026 H1": {
+    "backtest": 21326,
+    "p5": 20933,
+    "mid": 21414,
+    "p95": 22017,
+    "share_of_draws_below_backtest": 0.38
+   },
+   "2026 Jul-Oct": {
+    "backtest": 5342,
+    "p5": 2973,
+    "mid": 4977,
+    "p95": 5411,
+    "share_of_draws_below_backtest": 0.825
+   },
+   "fresh": {
+    "backtest": 5000,
+    "p5": 4872,
+    "mid": 4986,
+    "p95": 5291,
+    "share_of_draws_below_backtest": 0.547
+   }
+  },
+  "1m, within 4 ticks": {
+   "2026 H1": {
+    "backtest": 21326,
+    "p5": 19353,
+    "mid": 21535,
+    "p95": 23466,
+    "share_of_draws_below_backtest": 0.393
+   },
+   "2026 Jul-Oct": {
+    "backtest": 5342,
+    "p5": 2645,
+    "mid": 3617,
+    "p95": 5431,
+    "share_of_draws_below_backtest": 0.885
+   },
+   "fresh": {
+    "backtest": 5000,
+    "p5": 4865,
+    "mid": 5051,
+    "p95": 5305,
+    "share_of_draws_below_backtest": 0.37
+   }
+  },
+  "1m, within 8 ticks": {
+   "2026 H1": {
+    "backtest": 21326,
+    "p5": 18524,
+    "mid": 21024,
+    "p95": 23396,
+    "share_of_draws_below_backtest": 0.595
+   },
+   "2026 Jul-Oct": {
+    "backtest": 5342,
+    "p5": 2376,
+    "mid": 3416,
+    "p95": 5410,
+    "share_of_draws_below_backtest": 0.935
+   },
+   "fresh": {
+    "backtest": 5000,
+    "p5": 4851,
+    "mid": 5079,
+    "p95": 5303,
+    "share_of_draws_below_backtest": 0.292
+   }
+  }
+ },
+ "e1_average_size": 0.885,
+ "e1_evals": {
+  "E1 | all": {
+   "b25_pass": 0.419,
+   "b50_pass": 0.409,
+   "first_payout": 0.322,
+   "blown": 0.677,
+   "usd_month": 77.0
+  },
+  "E1 | 2026": {
+   "b25_pass": 0.809,
+   "b50_pass": 0.799,
+   "first_payout": 0.805,
+   "blown": 0.195,
+   "usd_month": 364.0
+  },
+  "TODAY | all": {
+   "b25_pass": 0.379,
+   "b50_pass": 0.405,
+   "first_payout": 0.257,
+   "blown": 0.742,
+   "usd_month": 63.0
+  },
+  "TODAY | 2026": {
+   "b25_pass": 0.747,
+   "b50_pass": 0.75,
+   "first_payout": 0.767,
+   "blown": 0.233,
+   "usd_month": 345.0
+  },
+  "TODAY at E1's average size | all": {
+   "b25_pass": 0.388,
+   "b50_pass": 0.405,
+   "first_payout": 0.286,
+   "blown": 0.714,
+   "usd_month": 68.0
+  },
+  "TODAY at E1's average size | 2026": {
+   "b25_pass": 0.812,
+   "b50_pass": 0.788,
+   "first_payout": 0.826,
+   "blown": 0.174,
+   "usd_month": 365.0
+  }
+ }
+}
