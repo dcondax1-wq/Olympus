@@ -1,0 +1,1993 @@
+{
+ "rules": 287928,
+ "risk_usd": 250.0,
+ "ranked": 201540,
+ "search_days": 872,
+ "search": {
+  "positive_share": 0.331,
+  "t_over_2": 4593,
+  "t_over_3": 283,
+  "median_usd_month": -105,
+  "best_t": 4.35,
+  "gross_positive_share": null
+ },
+ "joint": [
+  {
+   "block": 5,
+   "draws": 2000,
+   "rules": 201540,
+   "days": 872,
+   "best_mean_usd_month": 3732,
+   "rc_p": 0.7336,
+   "best_t": 5.06,
+   "spa_p": 0.1279,
+   "spa_lower_p": 0.0695,
+   "spa_bar_t": 5.37,
+   "rw_bar_t": 5.44,
+   "rw_count": 0
+  },
+  {
+   "block": 10,
+   "draws": 2000,
+   "rules": 201540,
+   "days": 872,
+   "best_mean_usd_month": 3732,
+   "rc_p": 0.7021,
+   "best_t": 5.5,
+   "spa_p": 0.0295,
+   "spa_lower_p": 0.0185,
+   "spa_bar_t": 5.28,
+   "rw_bar_t": 5.32,
+   "rw_count": 1
+  },
+  {
+   "block": 20,
+   "draws": 2000,
+   "rules": 201540,
+   "days": 872,
+   "best_mean_usd_month": 3732,
+   "rc_p": 0.6702,
+   "best_t": 6.37,
+   "spa_p": 0.0035,
+   "spa_lower_p": 0.002,
+   "spa_bar_t": 5.16,
+   "rw_bar_t": 5.21,
+   "rw_count": 2
+  }
+ ],
+ "shuffled": {
+  "runs": 200,
+  "best_t_median": 3.53,
+  "best_t_95": 4.09,
+  "p": 0.0249,
+  "t_over_2_median": 950,
+  "t_over_3_median": 15,
+  "p_t_over_3": 0.01,
+  "best_ts": [
+   3.4,
+   3.56,
+   3.72,
+   3.16,
+   3.39,
+   3.54,
+   3.04,
+   4.16,
+   3.34,
+   3.82,
+   3.43,
+   4.01,
+   3.33,
+   3.23,
+   3.76,
+   3.66,
+   4.27,
+   3.4,
+   3.57,
+   3.38,
+   3.57,
+   3.95,
+   3.66,
+   3.43,
+   3.61,
+   3.73,
+   3.87,
+   3.6,
+   3.5,
+   4.37,
+   3.55,
+   3.17,
+   3.51,
+   3.59,
+   3.58,
+   3.62,
+   3.18,
+   4.07,
+   3.59,
+   3.72,
+   3.87,
+   3.55,
+   3.73,
+   3.44,
+   3.77,
+   3.45,
+   3.72,
+   3.41,
+   3.17,
+   3.91,
+   4.85,
+   3.28,
+   3.82,
+   3.53,
+   3.39,
+   3.73,
+   3.67,
+   3.34,
+   3.65,
+   3.65,
+   3.8,
+   3.65,
+   3.09,
+   3.09,
+   3.45,
+   3.95,
+   3.75,
+   3.21,
+   3.24,
+   3.5,
+   3.32,
+   4.11,
+   3.64,
+   3.63,
+   3.1,
+   3.73,
+   3.31,
+   3.73,
+   3.45,
+   3.98,
+   3.28,
+   3.76,
+   3.31,
+   3.44,
+   3.59,
+   3.34,
+   3.26,
+   3.58,
+   3.47,
+   3.16,
+   3.32,
+   3.28,
+   3.82,
+   3.37,
+   3.05,
+   3.28,
+   3.71,
+   4.32,
+   3.57,
+   3.74,
+   3.23,
+   3.69,
+   3.58,
+   3.74,
+   3.84,
+   3.61,
+   3.36,
+   3.25,
+   3.56,
+   3.4,
+   3.94,
+   3.43,
+   3.35,
+   3.6,
+   3.56,
+   3.4,
+   3.58,
+   3.59,
+   3.2,
+   3.28,
+   3.64,
+   3.92,
+   3.25,
+   3.28,
+   3.28,
+   3.47,
+   4.09,
+   3.35,
+   3.7,
+   3.22,
+   3.4,
+   3.45,
+   3.39,
+   3.7,
+   3.95,
+   3.5,
+   3.21,
+   3.97,
+   3.0,
+   3.94,
+   3.07,
+   4.17,
+   3.24,
+   3.77,
+   3.1,
+   3.09,
+   3.47,
+   3.4,
+   3.73,
+   3.3,
+   3.57,
+   3.52,
+   3.3,
+   3.5,
+   3.7,
+   3.78,
+   3.33,
+   3.28,
+   4.47,
+   2.85,
+   3.34,
+   3.98,
+   3.28,
+   3.7,
+   3.64,
+   3.86,
+   3.26,
+   3.82,
+   4.4,
+   3.92,
+   3.37,
+   3.49,
+   3.86,
+   3.77,
+   4.2,
+   3.3,
+   3.25,
+   3.31,
+   3.71,
+   3.0,
+   3.35,
+   3.29,
+   3.51,
+   3.42,
+   3.31,
+   4.04,
+   3.49,
+   3.82,
+   3.1,
+   3.57,
+   3.83,
+   3.33,
+   3.25,
+   3.11,
+   3.31,
+   3.5,
+   3.88,
+   3.28,
+   3.57,
+   3.87
+  ]
+ },
+ "cscv": {
+  "splits": 12870,
+  "pbo": 0.164,
+  "in_sample_t": 3.91,
+  "out_sample_t": 0.38,
+  "out_sample_positive": 0.674
+ },
+ "unseen_days": 439,
+ "es_days": 436,
+ "base_rate": {
+  "ranked": 201540,
+  "all_three_pieces": 0.0234,
+  "all_three_and_es": 0.0154,
+  "untouched_positive": 0.325,
+  "es_positive": 0.177,
+  "top1000_all_three_and_es": 0.129,
+  "top1000_untouched_usd_month": 129
+ },
+ "past_predicts": {
+  "rank_corr_nq": 0.441,
+  "rank_corr_es": 0.573,
+  "deciles": [
+   {
+    "search": -1176,
+    "untouched": -1150,
+    "es": -1769
+   },
+   {
+    "search": -565,
+    "untouched": -350,
+    "es": -726
+   },
+   {
+    "search": -386,
+    "untouched": -179,
+    "es": -471
+   },
+   {
+    "search": -279,
+    "untouched": -134,
+    "es": -383
+   },
+   {
+    "search": -196,
+    "untouched": -115,
+    "es": -342
+   },
+   {
+    "search": -110,
+    "untouched": -95,
+    "es": -302
+   },
+   {
+    "search": -19,
+    "untouched": -83,
+    "es": -276
+   },
+   {
+    "search": 85,
+    "untouched": -54,
+    "es": -235
+   },
+   {
+    "search": 206,
+    "untouched": -31,
+    "es": -186
+   },
+   {
+    "search": 345,
+    "untouched": 36,
+    "es": -57
+   }
+  ]
+ },
+ "top20": [
+  {
+   "rule": "follow [RSI14 70/30 AND engulfing bar (opposite side)], both, 09:30-15:30, stop hour extreme, exit 1R",
+   "id": 180108,
+   "search": {
+    "t": 4.35,
+    "trades": 155,
+    "pf": 2.32,
+    "net": 9937,
+    "usd_month": 239,
+    "max_dd": 616,
+    "win": 70
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 30,
+     "pf": 0.71,
+     "net": -873,
+     "usd_month": -99,
+     "max_dd": 1660,
+     "win": 50
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 14,
+     "pf": 3.1,
+     "net": 1308,
+     "usd_month": 215,
+     "max_dd": 256,
+     "win": 64
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 16,
+     "pf": 0.37,
+     "net": -1273,
+     "usd_month": -214,
+     "max_dd": 1637,
+     "win": 31
+    }
+   ],
+   "shuffled_p": 0.3049,
+   "untouched": {
+    "t": -0.55,
+    "trades": 60,
+    "pf": 0.85,
+    "net": -837,
+    "usd_month": -40,
+    "max_dd": 1660,
+    "win": 48
+   },
+   "es": {
+    "t": 1.6,
+    "trades": 65,
+    "pf": 1.6,
+    "net": 2218,
+    "usd_month": 107,
+    "max_dd": 750,
+    "win": 57
+   },
+   "whole_micros": {
+    "trades": 60,
+    "pf": 0.84,
+    "net": -1326,
+    "usd_month": -63,
+    "max_dd": 3057,
+    "win": 48
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [body > 1 ATR AND > half a daily ATR from 18:00 open (same side)], both, 09:30-15:30, stop hour extreme, exit 1R",
+   "id": 71676,
+   "search": {
+    "t": 4.18,
+    "trades": 451,
+    "pf": 1.53,
+    "net": 19166,
+    "usd_month": 462,
+    "max_dd": 1519,
+    "win": 61
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 100,
+     "pf": 0.91,
+     "net": -844,
+     "usd_month": -95,
+     "max_dd": 3461,
+     "win": 45
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 79,
+     "pf": 1.31,
+     "net": 2139,
+     "usd_month": 351,
+     "max_dd": 1027,
+     "win": 58
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 76,
+     "pf": 1.04,
+     "net": 256,
+     "usd_month": 43,
+     "max_dd": 1749,
+     "win": 50
+    }
+   ],
+   "shuffled_p": 0.0012,
+   "untouched": {
+    "t": 0.46,
+    "trades": 255,
+    "pf": 1.06,
+    "net": 1551,
+    "usd_month": 74,
+    "max_dd": 3461,
+    "win": 51
+   },
+   "es": {
+    "t": -1.1,
+    "trades": 234,
+    "pf": 0.85,
+    "net": -3618,
+    "usd_month": -174,
+    "max_dd": 4416,
+    "win": 48
+   },
+   "whole_micros": {
+    "trades": 255,
+    "pf": 1.05,
+    "net": 1448,
+    "usd_month": 69,
+    "max_dd": 3821,
+    "win": 51
+   },
+   "pass_pieces": false,
+   "pass_es": false,
+   "pass_placebo": true,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND prior close vs 20-day average (same side)], both, 13:30-15:30, stop hour extreme, exit 1R",
+   "id": 94752,
+   "search": {
+    "t": 3.93,
+    "trades": 225,
+    "pf": 1.79,
+    "net": 12382,
+    "usd_month": 298,
+    "max_dd": 933,
+    "win": 65
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 43,
+     "pf": 0.73,
+     "net": -1451,
+     "usd_month": -164,
+     "max_dd": 2264,
+     "win": 44
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 33,
+     "pf": 1.88,
+     "net": 2086,
+     "usd_month": 342,
+     "max_dd": 788,
+     "win": 64
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 29,
+     "pf": 2.4,
+     "net": 2186,
+     "usd_month": 367,
+     "max_dd": 510,
+     "win": 72
+    }
+   ],
+   "shuffled_p": 0.011,
+   "untouched": {
+    "t": 1.27,
+    "trades": 105,
+    "pf": 1.31,
+    "net": 2821,
+    "usd_month": 135,
+    "max_dd": 2264,
+    "win": 58
+   },
+   "es": {
+    "t": 1.33,
+    "trades": 102,
+    "pf": 1.34,
+    "net": 2941,
+    "usd_month": 142,
+    "max_dd": 1499,
+    "win": 62
+   },
+   "whole_micros": {
+    "trades": 105,
+    "pf": 1.28,
+    "net": 2346,
+    "usd_month": 112,
+    "max_dd": 1955,
+    "win": 58
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND engulfing bar (same side)], long, 13:30-15:30, stop 2 ATR, exit 1 hour",
+   "id": 93697,
+   "search": {
+    "t": 3.92,
+    "trades": 163,
+    "pf": 2.18,
+    "net": 13143,
+    "usd_month": 317,
+    "max_dd": 1170,
+    "win": 63
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 40,
+     "pf": 0.51,
+     "net": -2327,
+     "usd_month": -263,
+     "max_dd": 2655,
+     "win": 42
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 32,
+     "pf": 1.8,
+     "net": 2295,
+     "usd_month": 376,
+     "max_dd": 854,
+     "win": 53
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 23,
+     "pf": 0.71,
+     "net": -681,
+     "usd_month": -114,
+     "max_dd": 1156,
+     "win": 30
+    }
+   ],
+   "shuffled_p": 0.3547,
+   "untouched": {
+    "t": -0.29,
+    "trades": 95,
+    "pf": 0.93,
+    "net": -713,
+    "usd_month": -34,
+    "max_dd": 3244,
+    "win": 43
+   },
+   "es": {
+    "t": -1.38,
+    "trades": 93,
+    "pf": 0.71,
+    "net": -2782,
+    "usd_month": -134,
+    "max_dd": 2954,
+    "win": 40
+   },
+   "whole_micros": {
+    "trades": 95,
+    "pf": 0.88,
+    "net": -994,
+    "usd_month": -48,
+    "max_dd": 2681,
+    "win": 43
+   },
+   "pass_pieces": false,
+   "pass_es": false,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [body > 1 ATR AND > half a daily ATR from 18:00 open (same side)], both, 09:30-15:30, stop 2 ATR, exit hold to 15:55",
+   "id": 71706,
+   "search": {
+    "t": 3.82,
+    "trades": 451,
+    "pf": 1.64,
+    "net": 41602,
+    "usd_month": 1002,
+    "max_dd": 3378,
+    "win": 41
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 100,
+     "pf": 0.82,
+     "net": -3017,
+     "usd_month": -341,
+     "max_dd": 5678,
+     "win": 31
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 79,
+     "pf": 1.25,
+     "net": 2881,
+     "usd_month": 473,
+     "max_dd": 1703,
+     "win": 41
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 76,
+     "pf": 1.68,
+     "net": 7885,
+     "usd_month": 1325,
+     "max_dd": 2302,
+     "win": 33
+    }
+   ],
+   "shuffled_p": 0.1162,
+   "untouched": {
+    "t": 0.94,
+    "trades": 255,
+    "pf": 1.2,
+    "net": 7749,
+    "usd_month": 371,
+    "max_dd": 5678,
+    "win": 35
+   },
+   "es": {
+    "t": 0.71,
+    "trades": 234,
+    "pf": 1.15,
+    "net": 5915,
+    "usd_month": 285,
+    "max_dd": 4199,
+    "win": 33
+   },
+   "whole_micros": {
+    "trades": 255,
+    "pf": 1.21,
+    "net": 6911,
+    "usd_month": 331,
+    "max_dd": 4436,
+    "win": 35
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [beyond prior day high/low AND > half a daily ATR from 18:00 open (same side)], long, 13:30-15:30, stop 2 ATR, exit 2R",
+   "id": 50059,
+   "search": {
+    "t": 3.79,
+    "trades": 184,
+    "pf": 1.9,
+    "net": 16340,
+    "usd_month": 393,
+    "max_dd": 1872,
+    "win": 59
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 36,
+     "pf": 0.97,
+     "net": -136,
+     "usd_month": -15,
+     "max_dd": 1976,
+     "win": 47
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 37,
+     "pf": 0.93,
+     "net": -390,
+     "usd_month": -64,
+     "max_dd": 1797,
+     "win": 35
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 23,
+     "pf": 0.99,
+     "net": -22,
+     "usd_month": -4,
+     "max_dd": 1013,
+     "win": 48
+    }
+   ],
+   "shuffled_p": 0.2954,
+   "untouched": {
+    "t": -0.19,
+    "trades": 96,
+    "pf": 0.96,
+    "net": -548,
+    "usd_month": -26,
+    "max_dd": 2575,
+    "win": 43
+   },
+   "es": {
+    "t": 0.86,
+    "trades": 94,
+    "pf": 1.23,
+    "net": 2545,
+    "usd_month": 123,
+    "max_dd": 1693,
+    "win": 46
+   },
+   "whole_micros": {
+    "trades": 96,
+    "pf": 0.95,
+    "net": -596,
+    "usd_month": -29,
+    "max_dd": 2654,
+    "win": 43
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [three closes in a row AND RSI14 70/30 (same side)], short, 09:30-15:30, stop 2 ATR, exit hold to 15:55",
+   "id": 74300,
+   "search": {
+    "t": 3.76,
+    "trades": 414,
+    "pf": 1.74,
+    "net": 45756,
+    "usd_month": 1102,
+    "max_dd": 2629,
+    "win": 40
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 87,
+     "pf": 1.35,
+     "net": 4852,
+     "usd_month": 548,
+     "max_dd": 3742,
+     "win": 34
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 56,
+     "pf": 1.38,
+     "net": 3329,
+     "usd_month": 546,
+     "max_dd": 2481,
+     "win": 39
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 62,
+     "pf": 1.4,
+     "net": 4247,
+     "usd_month": 714,
+     "max_dd": 3468,
+     "win": 29
+    }
+   ],
+   "shuffled_p": 0.0125,
+   "untouched": {
+    "t": 1.42,
+    "trades": 205,
+    "pf": 1.38,
+    "net": 12427,
+    "usd_month": 594,
+    "max_dd": 3742,
+    "win": 34
+   },
+   "es": {
+    "t": 1.41,
+    "trades": 185,
+    "pf": 1.46,
+    "net": 13648,
+    "usd_month": 657,
+    "max_dd": 4167,
+    "win": 36
+   },
+   "whole_micros": {
+    "trades": 205,
+    "pf": 1.35,
+    "net": 9364,
+    "usd_month": 448,
+    "max_dd": 3366,
+    "win": 34
+   },
+   "pass_pieces": true,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [beyond overnight high/low AND day volume below norm], both, 09:30-15:30, stop hour extreme, exit 2R",
+   "id": 230010,
+   "search": {
+    "t": 3.72,
+    "trades": 510,
+    "pf": 1.46,
+    "net": 25413,
+    "usd_month": 612,
+    "max_dd": 5858,
+    "win": 50
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 130,
+     "pf": 1.18,
+     "net": 2754,
+     "usd_month": 311,
+     "max_dd": 3618,
+     "win": 42
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 71,
+     "pf": 1.12,
+     "net": 1016,
+     "usd_month": 167,
+     "max_dd": 1643,
+     "win": 41
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 49,
+     "pf": 1.36,
+     "net": 1596,
+     "usd_month": 268,
+     "max_dd": 1329,
+     "win": 53
+    }
+   ],
+   "shuffled_p": 0.0075,
+   "untouched": {
+    "t": 1.19,
+    "trades": 250,
+    "pf": 1.19,
+    "net": 5366,
+    "usd_month": 257,
+    "max_dd": 3618,
+    "win": 44
+   },
+   "es": {
+    "t": 0.89,
+    "trades": 239,
+    "pf": 1.14,
+    "net": 3706,
+    "usd_month": 178,
+    "max_dd": 2490,
+    "win": 49
+   },
+   "whole_micros": {
+    "trades": 250,
+    "pf": 1.15,
+    "net": 4234,
+    "usd_month": 203,
+    "max_dd": 3920,
+    "win": 44
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND day volume below norm], long, 09:30-15:30, stop 2 ATR, exit 2R",
+   "id": 258535,
+   "search": {
+    "t": 3.72,
+    "trades": 175,
+    "pf": 1.88,
+    "net": 16950,
+    "usd_month": 408,
+    "max_dd": 1881,
+    "win": 55
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 43,
+     "pf": 1.53,
+     "net": 2266,
+     "usd_month": 256,
+     "max_dd": 1031,
+     "win": 53
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 30,
+     "pf": 1.7,
+     "net": 2399,
+     "usd_month": 394,
+     "max_dd": 780,
+     "win": 53
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 20,
+     "pf": 1.26,
+     "net": 585,
+     "usd_month": 98,
+     "max_dd": 903,
+     "win": 40
+    }
+   ],
+   "shuffled_p": 0.0262,
+   "untouched": {
+    "t": 1.79,
+    "trades": 93,
+    "pf": 1.53,
+    "net": 5249,
+    "usd_month": 251,
+    "max_dd": 1031,
+    "win": 51
+   },
+   "es": {
+    "t": 0.73,
+    "trades": 92,
+    "pf": 1.18,
+    "net": 2330,
+    "usd_month": 112,
+    "max_dd": 2451,
+    "win": 46
+   },
+   "whole_micros": {
+    "trades": 93,
+    "pf": 1.56,
+    "net": 4452,
+    "usd_month": 213,
+    "max_dd": 881,
+    "win": 51
+   },
+   "pass_pieces": true,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND GEX above its 60-day median], both, 13:30-15:30, stop 2 ATR, exit 2R",
+   "id": 257418,
+   "search": {
+    "t": 3.69,
+    "trades": 204,
+    "pf": 1.8,
+    "net": 17132,
+    "usd_month": 413,
+    "max_dd": 1807,
+    "win": 54
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 50,
+     "pf": 0.91,
+     "net": -615,
+     "usd_month": -69,
+     "max_dd": 2538,
+     "win": 42
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 23,
+     "pf": 1.02,
+     "net": 68,
+     "usd_month": 11,
+     "max_dd": 1169,
+     "win": 39
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 22,
+     "pf": 1.58,
+     "net": 1260,
+     "usd_month": 212,
+     "max_dd": 1436,
+     "win": 50
+    }
+   ],
+   "shuffled_p": 0.2322,
+   "untouched": {
+    "t": 0.25,
+    "trades": 95,
+    "pf": 1.06,
+    "net": 712,
+    "usd_month": 34,
+    "max_dd": 2538,
+    "win": 43
+   },
+   "es": {
+    "t": 1.1,
+    "trades": 94,
+    "pf": 1.29,
+    "net": 3242,
+    "usd_month": 156,
+    "max_dd": 2096,
+    "win": 48
+   },
+   "whole_micros": {
+    "trades": 95,
+    "pf": 1.06,
+    "net": 569,
+    "usd_month": 27,
+    "max_dd": 2069,
+    "win": 43
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [beyond overnight high/low AND prior day range narrow], both, 09:30-15:30, stop hour extreme, exit 2R",
+   "id": 230442,
+   "search": {
+    "t": 3.65,
+    "trades": 393,
+    "pf": 1.53,
+    "net": 21527,
+    "usd_month": 518,
+    "max_dd": 2425,
+    "win": 50
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 94,
+     "pf": 1.17,
+     "net": 1729,
+     "usd_month": 195,
+     "max_dd": 2914,
+     "win": 45
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 52,
+     "pf": 0.97,
+     "net": -186,
+     "usd_month": -31,
+     "max_dd": 1694,
+     "win": 37
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 50,
+     "pf": 0.75,
+     "net": -1273,
+     "usd_month": -214,
+     "max_dd": 2541,
+     "win": 38
+    }
+   ],
+   "shuffled_p": 0.0525,
+   "untouched": {
+    "t": 0.07,
+    "trades": 196,
+    "pf": 1.01,
+    "net": 269,
+    "usd_month": 13,
+    "max_dd": 2914,
+    "win": 41
+   },
+   "es": {
+    "t": 0.48,
+    "trades": 183,
+    "pf": 1.09,
+    "net": 1655,
+    "usd_month": 80,
+    "max_dd": 2456,
+    "win": 48
+   },
+   "whole_micros": {
+    "trades": 196,
+    "pf": 1.01,
+    "net": 266,
+    "usd_month": 13,
+    "max_dd": 3089,
+    "win": 41
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [body > 1 ATR AND 3-bar gap (same side)], both, 09:30-15:30, stop hour extreme, exit hold to 15:55",
+   "id": 72768,
+   "search": {
+    "t": 3.62,
+    "trades": 688,
+    "pf": 1.45,
+    "net": 32033,
+    "usd_month": 771,
+    "max_dd": 2761,
+    "win": 49
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 143,
+     "pf": 0.96,
+     "net": -602,
+     "usd_month": -68,
+     "max_dd": 5090,
+     "win": 37
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 98,
+     "pf": 1.34,
+     "net": 3102,
+     "usd_month": 509,
+     "max_dd": 1225,
+     "win": 54
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 98,
+     "pf": 1.45,
+     "net": 4139,
+     "usd_month": 695,
+     "max_dd": 1297,
+     "win": 53
+    }
+   ],
+   "shuffled_p": 0.0555,
+   "untouched": {
+    "t": 1.22,
+    "trades": 339,
+    "pf": 1.19,
+    "net": 6639,
+    "usd_month": 318,
+    "max_dd": 5090,
+    "win": 47
+   },
+   "es": {
+    "t": -0.01,
+    "trades": 319,
+    "pf": 1.0,
+    "net": -77,
+    "usd_month": -4,
+    "max_dd": 5723,
+    "win": 41
+   },
+   "whole_micros": {
+    "trades": 339,
+    "pf": 1.21,
+    "net": 8821,
+    "usd_month": 422,
+    "max_dd": 4389,
+    "win": 47
+   },
+   "pass_pieces": false,
+   "pass_es": false,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND engulfing bar (same side)], long, 13:30-15:30, stop hour extreme, exit 1R",
+   "id": 93673,
+   "search": {
+    "t": 3.61,
+    "trades": 163,
+    "pf": 1.9,
+    "net": 9290,
+    "usd_month": 224,
+    "max_dd": 1285,
+    "win": 65
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 40,
+     "pf": 0.66,
+     "net": -1701,
+     "usd_month": -192,
+     "max_dd": 2437,
+     "win": 42
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 32,
+     "pf": 1.77,
+     "net": 1819,
+     "usd_month": 298,
+     "max_dd": 942,
+     "win": 62
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 23,
+     "pf": 0.94,
+     "net": -142,
+     "usd_month": -24,
+     "max_dd": 973,
+     "win": 52
+    }
+   ],
+   "shuffled_p": 0.095,
+   "untouched": {
+    "t": -0.01,
+    "trades": 95,
+    "pf": 1.0,
+    "net": -23,
+    "usd_month": -1,
+    "max_dd": 2868,
+    "win": 52
+   },
+   "es": {
+    "t": -0.52,
+    "trades": 93,
+    "pf": 0.89,
+    "net": -1079,
+    "usd_month": -52,
+    "max_dd": 3060,
+    "win": 49
+   },
+   "whole_micros": {
+    "trades": 95,
+    "pf": 1.0,
+    "net": -20,
+    "usd_month": -1,
+    "max_dd": 2854,
+    "win": 52
+   },
+   "pass_pieces": false,
+   "pass_es": false,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [beyond prior day high/low AND 78-bar breakout (same side)], long, 11:30-13:30, stop 2 ATR, exit hold to 15:55",
+   "id": 48307,
+   "search": {
+    "t": 3.6,
+    "trades": 151,
+    "pf": 2.08,
+    "net": 18148,
+    "usd_month": 437,
+    "max_dd": 1368,
+    "win": 55
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 41,
+     "pf": 1.02,
+     "net": 107,
+     "usd_month": 12,
+     "max_dd": 2327,
+     "win": 41
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 30,
+     "pf": 1.06,
+     "net": 209,
+     "usd_month": 34,
+     "max_dd": 905,
+     "win": 40
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 20,
+     "pf": 1.46,
+     "net": 985,
+     "usd_month": 165,
+     "max_dd": 1243,
+     "win": 45
+    }
+   ],
+   "shuffled_p": 0.2542,
+   "untouched": {
+    "t": 0.45,
+    "trades": 91,
+    "pf": 1.12,
+    "net": 1300,
+    "usd_month": 62,
+    "max_dd": 2327,
+    "win": 42
+   },
+   "es": {
+    "t": 0.71,
+    "trades": 100,
+    "pf": 1.18,
+    "net": 2271,
+    "usd_month": 109,
+    "max_dd": 2058,
+    "win": 48
+   },
+   "whole_micros": {
+    "trades": 91,
+    "pf": 1.08,
+    "net": 738,
+    "usd_month": 35,
+    "max_dd": 2050,
+    "win": 42
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND VIX below its 60-day median], long, 13:30-15:30, stop 2 ATR, exit 2R",
+   "id": 257203,
+   "search": {
+    "t": 3.59,
+    "trades": 106,
+    "pf": 2.26,
+    "net": 12088,
+    "usd_month": 291,
+    "max_dd": 1041,
+    "win": 60
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 28,
+     "pf": 0.85,
+     "net": -565,
+     "usd_month": -64,
+     "max_dd": 1586,
+     "win": 50
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 23,
+     "pf": 1.28,
+     "net": 793,
+     "usd_month": 130,
+     "max_dd": 1210,
+     "win": 43
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 10,
+     "pf": 0.92,
+     "net": -124,
+     "usd_month": -21,
+     "max_dd": 773,
+     "win": 40
+    }
+   ],
+   "shuffled_p": 0.2584,
+   "untouched": {
+    "t": 0.05,
+    "trades": 61,
+    "pf": 1.01,
+    "net": 105,
+    "usd_month": 5,
+    "max_dd": 1749,
+    "win": 46
+   },
+   "es": {
+    "t": 2.11,
+    "trades": 61,
+    "pf": 1.88,
+    "net": 5184,
+    "usd_month": 250,
+    "max_dd": 1040,
+    "win": 57
+   },
+   "whole_micros": {
+    "trades": 61,
+    "pf": 1.01,
+    "net": 99,
+    "usd_month": 5,
+    "max_dd": 1617,
+    "win": 46
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND day volume below norm], both, 09:30-15:30, stop 2 ATR, exit hold to 15:55",
+   "id": 258546,
+   "search": {
+    "t": 3.57,
+    "trades": 288,
+    "pf": 1.76,
+    "net": 28655,
+    "usd_month": 690,
+    "max_dd": 2816,
+    "win": 47
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 63,
+     "pf": 0.98,
+     "net": -204,
+     "usd_month": -23,
+     "max_dd": 3295,
+     "win": 38
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 44,
+     "pf": 2.0,
+     "net": 5475,
+     "usd_month": 898,
+     "max_dd": 1455,
+     "win": 50
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 34,
+     "pf": 1.97,
+     "net": 4702,
+     "usd_month": 790,
+     "max_dd": 1927,
+     "win": 32
+    }
+   ],
+   "shuffled_p": 0.0215,
+   "untouched": {
+    "t": 1.5,
+    "trades": 141,
+    "pf": 1.52,
+    "net": 9973,
+    "usd_month": 477,
+    "max_dd": 3295,
+    "win": 40
+   },
+   "es": {
+    "t": 1.31,
+    "trades": 139,
+    "pf": 1.39,
+    "net": 7734,
+    "usd_month": 373,
+    "max_dd": 2581,
+    "win": 42
+   },
+   "whole_micros": {
+    "trades": 141,
+    "pf": 1.47,
+    "net": 7323,
+    "usd_month": 350,
+    "max_dd": 2616,
+    "win": 40
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [three closes in a row AND 12 bars moved > 2 ATR (same side)], both, 09:30-11:30, stop 2 ATR, exit hold to 15:55",
+   "id": 74406,
+   "search": {
+    "t": 3.57,
+    "trades": 726,
+    "pf": 1.46,
+    "net": 55344,
+    "usd_month": 1333,
+    "max_dd": 10800,
+    "win": 35
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 153,
+     "pf": 1.52,
+     "net": 12648,
+     "usd_month": 1428,
+     "max_dd": 5106,
+     "win": 37
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 108,
+     "pf": 1.26,
+     "net": 4508,
+     "usd_month": 740,
+     "max_dd": 3174,
+     "win": 34
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 106,
+     "pf": 1.3,
+     "net": 5618,
+     "usd_month": 944,
+     "max_dd": 3069,
+     "win": 27
+    }
+   ],
+   "shuffled_p": 0.005,
+   "untouched": {
+    "t": 1.99,
+    "trades": 367,
+    "pf": 1.38,
+    "net": 22774,
+    "usd_month": 1089,
+    "max_dd": 5106,
+    "win": 34
+   },
+   "es": {
+    "t": 1.24,
+    "trades": 357,
+    "pf": 1.24,
+    "net": 14991,
+    "usd_month": 722,
+    "max_dd": 8494,
+    "win": 32
+   },
+   "whole_micros": {
+    "trades": 367,
+    "pf": 1.35,
+    "net": 17832,
+    "usd_month": 853,
+    "max_dd": 4149,
+    "win": 34
+   },
+   "pass_pieces": true,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [RSI14 70/30 AND Thu-Fri], both, 11:30-13:30, stop 2 ATR, exit 2R",
+   "id": 246366,
+   "search": {
+    "t": 3.55,
+    "trades": 136,
+    "pf": 2.0,
+    "net": 14281,
+    "usd_month": 344,
+    "max_dd": 1274,
+    "win": 57
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 26,
+     "pf": 0.98,
+     "net": -78,
+     "usd_month": -9,
+     "max_dd": 1418,
+     "win": 35
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 16,
+     "pf": 1.09,
+     "net": 190,
+     "usd_month": 31,
+     "max_dd": 827,
+     "win": 50
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 17,
+     "pf": 2.06,
+     "net": 1548,
+     "usd_month": 260,
+     "max_dd": 749,
+     "win": 53
+    }
+   ],
+   "shuffled_p": 0.2189,
+   "untouched": {
+    "t": 0.68,
+    "trades": 59,
+    "pf": 1.22,
+    "net": 1660,
+    "usd_month": 79,
+    "max_dd": 1418,
+    "win": 44
+   },
+   "es": {
+    "t": 1.15,
+    "trades": 61,
+    "pf": 1.38,
+    "net": 2999,
+    "usd_month": 144,
+    "max_dd": 1707,
+    "win": 48
+   },
+   "whole_micros": {
+    "trades": 59,
+    "pf": 1.16,
+    "net": 1072,
+    "usd_month": 51,
+    "max_dd": 1314,
+    "win": 44
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [close vs EMA200 AND 18:00 gap (same side)], both, 13:30-15:30, stop 2 ATR, exit 2R",
+   "id": 18738,
+   "search": {
+    "t": 3.52,
+    "trades": 147,
+    "pf": 1.95,
+    "net": 13871,
+    "usd_month": 334,
+    "max_dd": 2434,
+    "win": 57
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 27,
+     "pf": 1.04,
+     "net": 147,
+     "usd_month": 17,
+     "max_dd": 1966,
+     "win": 48
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 24,
+     "pf": 0.77,
+     "net": -890,
+     "usd_month": -146,
+     "max_dd": 1813,
+     "win": 29
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 20,
+     "pf": 0.85,
+     "net": -387,
+     "usd_month": -65,
+     "max_dd": 1609,
+     "win": 40
+    }
+   ],
+   "shuffled_p": 0.5976,
+   "untouched": {
+    "t": -0.45,
+    "trades": 71,
+    "pf": 0.89,
+    "net": -1131,
+    "usd_month": -54,
+    "max_dd": 2002,
+    "win": 39
+   },
+   "es": {
+    "t": -0.08,
+    "trades": 71,
+    "pf": 0.98,
+    "net": -194,
+    "usd_month": -9,
+    "max_dd": 1927,
+    "win": 42
+   },
+   "whole_micros": {
+    "trades": 71,
+    "pf": 0.88,
+    "net": -940,
+    "usd_month": -45,
+    "max_dd": 1639,
+    "win": 39
+   },
+   "pass_pieces": false,
+   "pass_es": false,
+   "pass_placebo": false,
+   "pass": false
+  },
+  {
+   "rule": "follow [> half a daily ATR from 18:00 open AND prior 5-day return (same side)], long, 09:30-15:30, stop 2 ATR, exit 2R",
+   "id": 95239,
+   "search": {
+    "t": 3.49,
+    "trades": 143,
+    "pf": 1.9,
+    "net": 14881,
+    "usd_month": 358,
+    "max_dd": 1313,
+    "win": 55
+   },
+   "pieces": [
+    {
+     "name": "2025 Apr-Dec",
+     "trades": 32,
+     "pf": 0.92,
+     "net": -327,
+     "usd_month": -37,
+     "max_dd": 1282,
+     "win": 44
+    },
+    {
+     "name": "2026 Jan-Jun",
+     "trades": 27,
+     "pf": 1.43,
+     "net": 1528,
+     "usd_month": 251,
+     "max_dd": 807,
+     "win": 48
+    },
+    {
+     "name": "2026 Jul-Dec",
+     "trades": 10,
+     "pf": 1.61,
+     "net": 649,
+     "usd_month": 109,
+     "max_dd": 802,
+     "win": 50
+    }
+   ],
+   "shuffled_p": 0.173,
+   "untouched": {
+    "t": 0.71,
+    "trades": 69,
+    "pf": 1.21,
+    "net": 1849,
+    "usd_month": 88,
+    "max_dd": 1282,
+    "win": 46
+   },
+   "es": {
+    "t": 1.34,
+    "trades": 62,
+    "pf": 1.47,
+    "net": 3479,
+    "usd_month": 168,
+    "max_dd": 2731,
+    "win": 52
+   },
+   "whole_micros": {
+    "trades": 69,
+    "pf": 1.19,
+    "net": 1326,
+    "usd_month": 63,
+    "max_dd": 1256,
+    "win": 46
+   },
+   "pass_pieces": false,
+   "pass_es": true,
+   "pass_placebo": false,
+   "pass": false
+  }
+ ],
+ "plain20": {
+  "untouched_usd_month": 156,
+  "es_usd_month": 129,
+  "positive": 16
+ },
+ "book20": {
+  "search": {
+   "trades": 5873,
+   "pf": 2.11,
+   "net": 21897,
+   "usd_month": 527,
+   "max_dd": 680,
+   "win": 42
+  },
+  "untouched": {
+   "trades": 2998,
+   "pf": 1.32,
+   "net": 3860,
+   "usd_month": 185,
+   "max_dd": 2183,
+   "win": 35
+  },
+  "pieces": [
+   {
+    "name": "2025 Apr-Dec",
+    "trades": 1306,
+    "pf": 1.11,
+    "net": 588,
+    "usd_month": 66,
+    "max_dd": 2183,
+    "win": 35
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 908,
+    "pf": 1.51,
+    "net": 1684,
+    "usd_month": 276,
+    "max_dd": 440,
+    "win": 36
+   },
+   {
+    "name": "2026 Jul-Dec",
+    "trades": 784,
+    "pf": 1.5,
+    "net": 1588,
+    "usd_month": 267,
+    "max_dd": 532,
+    "win": 34
+   }
+  ],
+  "es": {
+   "trades": 2878,
+   "pf": 1.27,
+   "net": 3355,
+   "usd_month": 162,
+   "max_dd": 1106,
+   "win": 37
+  },
+  "note": "$250 split over the 20 rules"
+ },
+ "walk_forward": [
+  {
+   "start": "2022-07-01",
+   "rule": "follow [beyond prior day high/low AND day volume below norm], long, 13:30-15:30, stop hour extreme, exit 1R",
+   "past_t": 4.15,
+   "trades": 31,
+   "pf": 1.18,
+   "net": 534,
+   "usd_month": 86,
+   "max_dd": 1147,
+   "win": 61
+  },
+  {
+   "start": "2023-01-01",
+   "rule": "follow [close vs EMA200 AND GEX above its 60-day median], both, 13:30-15:30, stop 2 ATR, exit 2R",
+   "past_t": 4.27,
+   "trades": 81,
+   "pf": 0.96,
+   "net": -405,
+   "usd_month": -66,
+   "max_dd": 4622,
+   "win": 43
+  },
+  {
+   "start": "2023-07-01",
+   "rule": "follow [> half a daily ATR from 18:00 open AND engulfing bar (same side)], long, 13:30-15:30, stop hour extreme, exit 1R",
+   "past_t": 4.38,
+   "trades": 27,
+   "pf": 2.43,
+   "net": 1366,
+   "usd_month": 222,
+   "max_dd": 304,
+   "win": 56
+  },
+  {
+   "start": "2024-01-01",
+   "rule": "follow [> half a daily ATR from 18:00 open AND engulfing bar (same side)], long, 13:30-15:30, stop hour extreme, exit 1R",
+   "past_t": 4.74,
+   "trades": 27,
+   "pf": 1.16,
+   "net": 443,
+   "usd_month": 73,
+   "max_dd": 927,
+   "win": 56
+  },
+  {
+   "start": "2024-07-01",
+   "rule": "follow [> half a daily ATR from 18:00 open AND engulfing bar (same side)], long, 13:30-15:30, stop hour extreme, exit 1R",
+   "past_t": 4.12,
+   "trades": 25,
+   "pf": 1.47,
+   "net": 1015,
+   "usd_month": 163,
+   "max_dd": 568,
+   "win": 60
+  },
+  {
+   "start": "2025-01-01",
+   "rule": "follow [> half a daily ATR from 18:00 open AND GEX above its 60-day median], long, 13:30-15:30, stop 2 ATR, exit 2R",
+   "past_t": 4.25,
+   "trades": 13,
+   "pf": 0.63,
+   "net": -677,
+   "usd_month": -120,
+   "max_dd": 1516,
+   "win": 46
+  },
+  {
+   "start": "2025-07-01",
+   "rule": "follow [RSI14 70/30 AND engulfing bar (opposite side)], both, 09:30-15:30, stop hour extreme, exit 1R",
+   "past_t": 3.86,
+   "trades": 23,
+   "pf": 0.97,
+   "net": -52,
+   "usd_month": -8,
+   "max_dd": 871,
+   "win": 57
+  },
+  {
+   "start": "2026-01-01",
+   "rule": "follow [3-bar gap AND Thu-Fri], both, 13:30-15:30, stop hour extreme, exit 1R",
+   "past_t": 4.1,
+   "trades": 49,
+   "pf": 0.82,
+   "net": -914,
+   "usd_month": -150,
+   "max_dd": 2214,
+   "win": 45
+  },
+  {
+   "start": "2026-07-01",
+   "rule": "follow [> half a daily ATR from 18:00 open AND day volume below norm], long, 09:30-15:30, stop 2 ATR, exit 2R",
+   "past_t": 4.12,
+   "trades": 20,
+   "pf": 1.26,
+   "net": 585,
+   "usd_month": 98,
+   "max_dd": 903,
+   "win": 40
+  }
+ ],
+ "power": {
+  "bar_t": 5.37,
+  "usd_month_for_80pct": {
+   "q25": 708,
+   "median": 964,
+   "q75": 1376
+  },
+  "usd_month_for_50pct": {
+   "q25": 612,
+   "median": 834,
+   "q75": 1190
+  },
+  "usd_month_80pct_10_years": {
+   "q25": 416,
+   "median": 567,
+   "q75": 809
+  },
+  "planted_found_share": {
+   "250": 0.01,
+   "500": 0.158,
+   "1000": 0.64,
+   "1500": 0.825,
+   "2000": 0.902,
+   "3000": 0.955
+  }
+ }
+}

@@ -49,3 +49,12 @@ Stop first when one bar touches both. Gap through the stop fills at the open. A 
 ## What counts as an answer
 Survivor = tests 1 and 2 under 0.05 AND the rule passes 4. Anything less is reported as luck, in those words. Nothing changes live either way.
 No rule, window, exit or date above changes after the first run. Extra looks later are labelled "after the fact".
+
+## Addendum, written AFTER the main run and the book check, BEFORE any number below was seen (after-the-fact looks; they cannot make a survivor)
+Main run: 0 of 20 pass. But the 20 finalists are all "follow the move", and as one book they made money on the untouched months. Attack on that book:
+- **A1 every split, not one:** same recipe (top 20 by t, correlation <= 0.7, 100+ trades pro rata) picked on all PAST data and traded the next half year (9 half years from 2022-07);
+  and picked on all OTHER half years with 5 days dropped each side (10 folds). Real tilt = both averages > 0 and at least 7 of 9 / 8 of 10 periods positive.
+- **A2 fills:** slippage 2 and 3 ticks a side, and the entry one bar (5 minutes) late, on the untouched months.
+- **A3 lumps:** net without its best month and without its best 5 days.
+- **A4 one tradable trade:** 20 rules at $12.50 each cannot be traded. So: enter with the majority when K of the 20 have fired on one side and more than on the other (first time of the day),
+  $250 risk, stop 2 ATR, hold to 15:55. K from {2, 3, 5} by best t on SEARCH only, then one reading of the untouched months and ES. Entry at the open after the K-th rule's entry bar opens.
