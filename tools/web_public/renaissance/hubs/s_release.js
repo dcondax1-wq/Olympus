@@ -41,7 +41,7 @@ const hub = {
   one({ r }) {
     const n = nextRelease(r.next); if (!n) { hub.oneK = 'Usual'; if (window.HUB) window.HUB.oneK = 'Usual'; return r.headline; }
     const y = r.study[n[1]].years.slice(-1)[0], pts = Math.round(y[2] / 100 * r.level / 5) * 5, ex = ahead(r, n[0], n[1]);
-    return LONG[n[1]] + ', ' + dname(n[0]) + ' ' + H.md(n[0]) + ' at ' + TIME[n[1]] + ' ET.' + (ex ? ' The crowd expects ' + ex + '.' : '') + ' This year NQ usually moved about ' + pts + ' points in the first 5 minutes.';
+    return LONG[n[1]] + ', ' + dname(n[0]) + ' ' + H.md(n[0]) + ' at ' + TIME[n[1]] + ' ET.' + (ex ? ' The crowd expects ' + ex + '.' : '') + ' In ' + y[0] + ' NQ usually moved about ' + pts + ' points in the first 5 minutes.';
   },
   async data() { const r = await json('../../nq/hubs/release.json').catch(() => { throw new Error('the release days did not load. Check the signal and open this page again.'); }); return { r, E: r.events.map((e) => ({ k: e[0], d: e[1], m5: e[2], h1: e[3], day: e[4], c: e[5], path: e[6], s: e[7], sc: e[8] })) }; },
   text({ r, E }) {
@@ -90,8 +90,9 @@ const hub = {
     put('whatN', 'Against the month before, by today’s official tables. Usual: up ' + c.m5.up0 + '% at 5 minutes and ' + c.day.up0 + '% at 4 PM (Fed days ' + st.fed.m5.up0 + '% and ' + st.fed.day.up0 + '%). ' + (st.cpi.what.lower.p5 < 0.05 ? 'Lower inflation leans up in the first 5 minutes, but with ' + n + ' looks one or two land under 0.05 by luck alone (here: ' + r.looks[1] + ').' : 'None of these is clearly beyond luck.'));
     const yrs = [...new Set(KEYS.flatMap((k) => st[k].years.map((y) => y[0])))].sort();
     $('rlYear').append(table(['First 5 minutes', ...KEYS.map((k) => NAME[k])], yrs.map((y) => [y === 2021 ? '2021 (from Oct)' : String(y), ...KEYS.map((k) => { const q = st[k].years.find((x) => x[0] === y); return q ? [q[2].toFixed(2) + '%', q[1] + ' times'] : '—'; })])));
-    const nb = $('rlNext'); if (r.next.length) nb.append(table(['', '', 'Time ET'], r.next.slice(0, 6).map(([d, k]) => [[H.md(d), dname(d)], [LONG[k], ahead(r, d, k) && 'crowd: ' + ahead(r, d, k)], TIME[k]]))); else nb.append(el('p', 'mc-p', 'No dates on file yet.'));
-    const cn = Object.values(r.crowd_next || {})[0]; if (cn) nb.append(el('p', 'mc-n', 'Crowd = what Kalshi’s prices added up to on ' + H.md(cn.asof) + '. It moves until the report.'));
+    const td = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), nl = r.next.filter((q) => q[0] >= td);
+    const nb = $('rlNext'); if (nl.length) nb.append(table(['', '', 'Time ET'], nl.slice(0, 6).map(([d, k]) => [[H.md(d), dname(d)], [LONG[k], ahead(r, d, k) && 'crowd: ' + ahead(r, d, k)], TIME[k]]))); else nb.append(el('p', 'mc-p', 'No dates on file yet.'));
+    const cn = Object.values(r.crowd_next || {}).find((q) => q.day >= td); if (cn) nb.append(el('p', 'mc-n', 'Crowd = what Kalshi’s prices added up to on ' + H.md(cn.asof) + '. It moves until the report.'));
     put('means', 'Know the time. Before 8:30 there is no direction to know; after it, the surprise sets the first move and the first minute takes most of it. In 2022 an inflation report moved NQ ' + c.years.find((y) => y[0] === 2022)[2].toFixed(1) + '% in 5 minutes; this year ' + c.years.slice(-1)[0][2].toFixed(2) + '%. So a stop near the price can go before you react. The Fed has two loud moments: the decision at 2:00 and the press conference at 2:30, which moves NQ about as much against a usual day.');
     put('cannot', 'The forecasts here are a betting crowd’s, not the bank survey the news quotes, and they start in December 2022. A report has many lines (core, revisions, wages) and only the headline one is compared. With ' + two + ' since late 2021, only big differences could show. One stretch of years, mostly rising: other times can differ.');
     put('src', 'Source: ' + r.src + ' (bars from ' + H.md(st.jobs.from) + ' 2021 to ' + H.md(r.bars_to) + ', roll gaps removed). Good Friday and half days have no 4 PM figure.');
