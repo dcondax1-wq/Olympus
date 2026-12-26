@@ -30,9 +30,13 @@
 .stage.none #sgC{opacity:0}
 .staged:not([data-view=wall]) .bank,.staged:not([data-view=wall]) .mid,[data-view=deck].staged .sugg,.staged .sugg,.staged .deck{opacity:.05;pointer-events:none}.bank,.mid,.deck{transition:opacity .2s}
 /* all of them */
-.app>.deck{position:absolute;z-index:4;inset:calc(76px + var(--sat)) 26px calc(126px + var(--sab));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px}
+.app>.deck{position:absolute;z-index:4;inset:calc(76px + var(--sat)) 26px calc(126px + var(--sab));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(210px,1fr);gap:14px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(143,220,255,.3) transparent}
+@media(min-width:1400px){.app>.deck{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .deck .tl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 [data-view=deck] .bank,[data-view=deck] .mid{visibility:hidden}[data-view=deck] .sugg{display:none}
+/* two to four side by side ("show gamma and volatility") */
+.app>.deck:not([data-n=all]){grid-template-columns:repeat(2,minmax(0,1fr))}.deck:not([data-n=all]) .tile{padding:20px 22px;gap:14px}.deck:not([data-n=all]) .th{order:-2}.deck:not([data-n=all]) .tn{font:600 16px/1.3 var(--mono);color:var(--ice)}.deck:not([data-n=all]) .tv{font-size:30px}.deck:not([data-n=all]) .tl{font-size:16px;order:-1;-webkit-line-clamp:3}
+#sgPin[aria-pressed=true]{border-color:var(--ice);color:var(--ice)}
 /* the wall: read from the sofa. Everything scales with the screen */
 [data-view=wall] #hall{opacity:.42}[data-view=wall] .top,[data-view=wall] .bank,[data-view=wall] .dock{display:none}[data-view=wall]{cursor:none;--u:min(1vw,1.7778vh)}[data-view=wall].hand{cursor:default}
 .app>.wall{position:absolute;inset:0;padding:calc(var(--u)*2.2) calc(var(--u)*2.6);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 25vw;grid-template-areas:"h h" ". s" "e e";gap:calc(var(--u)*1.5)}
@@ -42,10 +46,10 @@
 .we{grid-area:e;display:flex;align-items:center;gap:calc(var(--u)*.8);font:500 calc(var(--u)*1.35)/1.3 var(--sans);color:var(--dim)}.we .ear{width:calc(var(--u)*.8);height:calc(var(--u)*.8)}
 [data-view=wall] .stage{inset:calc(var(--u)*9.6) auto calc(var(--u)*6.2) calc(var(--u)*2.6);margin:0;width:calc(100% - 25vw - var(--u)*6.7);grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "x" "c" "f";padding:calc(var(--u)*1.8) calc(var(--u)*2.2);gap:calc(var(--u)*1.1);border-color:var(--line)}
 [data-view=wall] .stage .ib,[data-view=wall] .sgw{display:none}[data-view=wall] .stage h2{font-size:calc(var(--u)*1.7)}[data-view=wall] .sgb{font-size:calc(var(--u)*6)}[data-view=wall] .sgx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u)*2.4);align-items:center}[data-view=wall] .sgl{margin:0;font-size:calc(var(--u)*1.75);line-height:1.35;max-width:none}[data-view=wall] .stage footer p{font-size:calc(var(--u)*1.15)}
-[data-view=wall] .mid{display:none}[data-view=wall].answer .mid{display:flex;position:absolute;z-index:8;inset:calc(var(--u)*9.6) calc(25vw + var(--u)*4.1) calc(var(--u)*6.2) calc(var(--u)*2.6);opacity:1;justify-content:center}
+[data-view=wall] .mid{display:none}[data-view=wall].answer .mid{display:flex;grid-area:auto;position:absolute;z-index:8;inset:calc(var(--u)*9.6) calc(25vw + var(--u)*4.1) calc(var(--u)*6.2) calc(var(--u)*2.6);opacity:1;justify-content:center}
 [data-view=wall] .out{width:100%;height:100%;max-height:none;padding:calc(var(--u)*3);background:rgba(1,5,10,.985);border:1px solid var(--ice);display:flex;flex-direction:column;justify-content:center}[data-view=wall] .out .q{font-size:calc(var(--u)*1.7)}[data-view=wall] .lead{font-size:calc(var(--u)*3.3);line-height:1.25}[data-view=wall] .ln{font-size:calc(var(--u)*1.9);line-height:1.45}[data-view=wall] .meta{font-size:calc(var(--u)*1.2)}[data-view=wall] .acts{display:none}
 /* night: a dim clock and nothing else */
-.night #hall,.night .scan{opacity:.16}.night .stage,.night .ws,.night .wm{display:none}.night .wt{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.4)}.night .wt b{font-size:calc(var(--u)*17);color:#5f8296}.night .wt span{color:#5f8296;font-size:calc(var(--u)*1.8)}.night .we{opacity:.55}#hall{transition:opacity 1.2s}
+.night #hall,.night .scan{opacity:.16}.night .stage,.night .ws,.night .wm{display:none}.night .wt{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.4)}.night .wt b{font-size:calc(var(--u)*17);color:#5f8296}.night .wt span{color:#5f8296;font-size:calc(var(--u)*1.8)}.night .we{opacity:.6}.night:not(.ears) .we{display:none}#hall{transition:opacity 1.2s}
 /* the keys */
 .keys{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:22px 24px;border:1px solid rgba(143,220,255,.34);border-radius:16px;background:#02070d;color:var(--ink)}.keys::backdrop{background:#000b}.keys header{display:flex;justify-content:space-between;align-items:center}.keys h2{margin:0;font:600 18px/1.2 var(--mono)}.keys p{margin:16px 0 8px;font-size:14px;color:var(--dim)}.keys dl{margin:8px 0 0;display:grid}.keys dl div{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.keys dt{font:600 14px/1.6 var(--mono);color:var(--ice)}.keys dd{margin:0}
 @media(max-width:1020px){
@@ -53,7 +57,7 @@
  .top .ib{padding:0 10px}.top{gap:7px}.top h1{font-size:17px}.top .state{display:none}
  .app>.deck{position:fixed;inset:calc(64px + var(--sat)) 0 0;z-index:7;padding:6px 16px calc(28px + var(--sab));grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:12px;overflow-y:auto;background:#000}
  .deck .tile{padding:15px 16px;min-height:auto;overflow:visible}.deck .tile canvas{flex:none;height:132px}.deck .tn{font-size:15px}.deck .tv{font-size:20px}.deck .tl{display:block}
- [data-view=deck] .dock{visibility:hidden}
+ [data-view=deck] .dock{visibility:hidden}.app>.deck:not([data-n=all]){grid-template-columns:minmax(0,1fr)}.deck:not([data-n=all]) .tile canvas{height:240px}
  .app>.stage{position:fixed;inset:calc(6px + var(--sat)) 0 0;width:auto;margin:0;z-index:9;grid-template:auto auto auto auto auto/minmax(0,1fr);grid-template-areas:"h" "x" "c" "w" "f";align-content:start;gap:16px;overflow-y:auto;padding:14px 18px calc(26px + var(--sab));border:0;border-radius:0;background:#000;box-shadow:none}
  #sgC{height:min(46vh,400px)}.sgb{font-size:46px}.sgl{font-size:16px}.sgw{gap:14px}.stage>footer{flex-wrap:wrap}.stage>footer p{flex-basis:100%}.stage>footer .ib{flex:1}
 }
