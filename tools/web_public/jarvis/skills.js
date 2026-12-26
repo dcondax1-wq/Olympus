@@ -329,6 +329,7 @@ export function createSkills(opts) {
 
   // ------------------------------------------------------------------------------------------------ memory
   function remember(text) {
+    if (/^(what (if|happens|would|will|is|are|do|does|did)|how (much|many|do|does|did|is|are|long|far|often)|when (do|does|did|is|are|will)|why|is|are|do|does|did|can|could|should|will|would)\b/i.test(String(text || '').trim())) return reply('That sounds like a question, so I did not save it.', { intent: 'fallback', ok: false });      // "what if i never answer" is asked, not told
     const r = mem.remember(text);
     if (!r.ok) return reply(r.reason === 'secret' ? 'I will not keep passwords, keys or card numbers. Nothing saved.' : 'What should I remember?', { intent: 'memory_remember', ok: false });
     const it = r.item;

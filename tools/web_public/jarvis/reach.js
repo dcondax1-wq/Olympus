@@ -883,8 +883,9 @@ export function createReachPack(opts) {
   };
   /* is trading on? (the guard drops a payout date while it is not): read once a minute, before the check */
   let tradingOn = false; const prep = async () => { try { const W = await world(); tradingOn = !!W && !W.paused && !W.isOff; } catch (_) { tradingOn = false; } };
-  const know = createKnow({ get, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25, since: (ms) => ago((now() - ms) / 1000),
-    reply: (id, r) => { const p = r.page && BY.get(r.page), h = AG_PAGE(id); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: h ? [link(h[0], h[1])] : p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } });
-  return { id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, canon, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
+  /* these readers go to book.js too (chain.js: reachPack.C) */
+  const BOOK_C = { get, getText, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25, since: (ms) => ago((now() - ms) / 1000),
+    reply: (id, r) => { const p = r.page && BY.get(r.page), h = AG_PAGE(id); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: h ? [link(h[0], h[1])] : p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } }, know = createKnow(BOOK_C); BOOK_C.know = know;
+  return { C: BOOK_C, id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, canon, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
 }
 export default createReachPack;

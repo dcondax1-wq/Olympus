@@ -1,0 +1,721 @@
+{
+"v": 1,
+"kind": "jarvis-meaning-sealed",
+"about": "Lane B (12-25): wordings held out from the meaning finder, written before the book existed. Sealed half: run only to report. Run: node tests/test_jarvis_bank.mjs --bank jarvis_meaning_sealed.json",
+"questions": [
+{
+"id": "seal-01",
+"area": "accounts",
+"q": "at what balance do i lose the second rapid",
+"right": [
+"r2_floor"
+]
+},
+{
+"id": "seal-02",
+"area": "accounts",
+"q": "how far ahead is the 25k #2 from where it started",
+"right": [
+"=\\$?155"
+]
+},
+{
+"id": "seal-03",
+"area": "accounts",
+"q": "whats the target for the big eval",
+"right": [
+"=53,?000"
+]
+},
+{
+"id": "seal-04",
+"area": "accounts",
+"q": "who has the most breathing space",
+"right": [
+"z50_room"
+]
+},
+{
+"id": "seal-05",
+"area": "accounts",
+"q": "can i do 30 micros on the fifty",
+"right": [
+"mic50"
+]
+},
+{
+"id": "seal-06",
+"area": "accounts",
+"q": "one day loss cap on the small builder",
+"right": [
+"dll25"
+]
+},
+{
+"id": "seal-07",
+"area": "accounts",
+"q": "what did the atlas account cost to buy",
+"right": [
+"p_atl"
+]
+},
+{
+"id": "seal-08",
+"area": "accounts",
+"q": "all my cushion added together",
+"right": [
+"=3,?697"
+]
+},
+{
+"id": "seal-09",
+"area": "accounts",
+"q": "how much does it take to finish the first rapid",
+"right": [
+"r1_pass"
+]
+},
+{
+"id": "seal-10",
+"area": "accounts",
+"q": "whats keeping atlas alive, how much can it still drop",
+"right": [
+"atl_room"
+]
+},
+{
+"id": "seal-11",
+"area": "payouts",
+"q": "whats the least i can pull from the 50k",
+"right": [
+"pay_min50"
+]
+},
+{
+"id": "seal-12",
+"area": "payouts",
+"q": "if i request 500 what lands in my pocket after they take theirs",
+"right": [
+"=\\$?400"
+]
+},
+{
+"id": "seal-13",
+"area": "payouts",
+"q": "how much stays locked in the 50k when i withdraw",
+"right": [
+"buf50"
+]
+},
+{
+"id": "seal-14",
+"area": "payouts",
+"q": "top amount per request on atlas",
+"right": [
+"pay_max25"
+]
+},
+{
+"id": "seal-15",
+"area": "payouts",
+"q": "can one monster day be the whole profit",
+"right": [
+"=50 ?%|half"
+]
+},
+{
+"id": "seal-16",
+"area": "payouts",
+"q": "how often can i ask for money",
+"right": [
+"=2 days|every 2|two days"
+]
+},
+{
+"id": "seal-17",
+"area": "odds",
+"q": "how likely does the big eval die first",
+"right": [
+"jan_z50_lost"
+]
+},
+{
+"id": "seal-18",
+"area": "odds",
+"q": "atlas odds of a check in january if things stay like now",
+"right": [
+"jan_atl_good"
+]
+},
+{
+"id": "seal-19",
+"area": "odds",
+"q": "small zlarior passing in a bad market",
+"right": [
+"jan_n25_bad"
+]
+},
+{
+"id": "seal-20",
+"area": "odds",
+"q": "what are the odds for the first rapid",
+"right": [
+"jan_r1_good"
+]
+},
+{
+"id": "seal-21",
+"area": "bots",
+"q": "how did monday go",
+"right": [
+"mon_usd"
+]
+},
+{
+"id": "seal-22",
+"area": "bots",
+"q": "whats the damage this week",
+"right": [
+"week_usd"
+]
+},
+{
+"id": "seal-23",
+"area": "bots",
+"q": "number of losers last week",
+"right": [
+"wk1_loss"
+]
+},
+{
+"id": "seal-24",
+"area": "bots",
+"q": "two weeks ago what was the total",
+"right": [
+"wk2_usd"
+]
+},
+{
+"id": "seal-25",
+"area": "bots",
+"q": "what did the fifty lose this week",
+"right": [
+"week_z50"
+]
+},
+{
+"id": "seal-26",
+"area": "bots",
+"q": "how many trades did we take this week",
+"right": [
+"week_n"
+]
+},
+{
+"id": "seal-27",
+"area": "hubs",
+"q": "nine day vix",
+"right": [
+"vix9"
+]
+},
+{
+"id": "seal-28",
+"area": "hubs",
+"q": "nearest support under us",
+"right": [
+"lvl_dn"
+]
+},
+{
+"id": "seal-29",
+"area": "hubs",
+"q": "how often is it a trend day",
+"right": [
+"trend"
+]
+},
+{
+"id": "seal-30",
+"area": "hubs",
+"q": "chance the overnight high gets taken out",
+"right": [
+"onh"
+]
+},
+{
+"id": "seal-31",
+"area": "hubs",
+"q": "six month bill yield",
+"right": [
+"y6m"
+]
+},
+{
+"id": "seal-32",
+"area": "hubs",
+"q": "gap between the 2 and the 10",
+"right": [
+"s210"
+]
+},
+{
+"id": "seal-33",
+"area": "hubs",
+"q": "top of the value area",
+"right": [
+"vah"
+]
+},
+{
+"id": "seal-34",
+"area": "hubs",
+"q": "how many points does vxn say for tomorrow",
+"right": [
+"vxnpts"
+]
+},
+{
+"id": "seal-35",
+"area": "hubs",
+"q": "how often does the opening range only break one way",
+"right": [
+"ib_one"
+]
+},
+{
+"id": "seal-36",
+"area": "hubs",
+"q": "are dark pools buying",
+"right": [
+"dix"
+]
+},
+{
+"id": "seal-37",
+"area": "earnings",
+"q": "broadcom next report",
+"right": [
+"avgo_next"
+]
+},
+{
+"id": "seal-38",
+"area": "earnings",
+"q": "what does nq usually do after apple",
+"right": [
+"aapl_mv"
+]
+},
+{
+"id": "seal-39",
+"area": "earnings",
+"q": "when is meta up",
+"right": [
+"meta_next"
+]
+},
+{
+"id": "seal-40",
+"area": "news",
+"q": "when is ppi",
+"right": [
+"ppi_day"
+]
+},
+{
+"id": "seal-41",
+"area": "news",
+"q": "jobs report first 5 min move",
+"right": [
+"nfp5"
+]
+},
+{
+"id": "seal-42",
+"area": "news",
+"q": "next fed decision",
+"right": [
+"fomc_next"
+]
+},
+{
+"id": "seal-43",
+"area": "agency",
+"q": "price on the 3d one",
+"right": [
+"d3_price"
+]
+},
+{
+"id": "seal-44",
+"area": "agency",
+"q": "whats a starter cost per month after",
+"right": [
+"st_mo"
+]
+},
+{
+"id": "seal-45",
+"area": "agency",
+"q": "how quick can we turn a basic site around",
+"right": [
+"st_days"
+]
+},
+{
+"id": "seal-46",
+"area": "agency",
+"q": "google profile clean up price",
+"right": [
+"gbp"
+]
+},
+{
+"id": "seal-47",
+"area": "agency",
+"q": "missed call text back how much",
+"right": [
+"tb_price"
+]
+},
+{
+"id": "seal-48",
+"area": "agency",
+"q": "what do they pay before we start on a starter",
+"right": [
+"deposit"
+]
+},
+{
+"id": "seal-49",
+"area": "agency",
+"q": "how many days do they have to pay an invoice",
+"right": [
+"inv"
+]
+},
+{
+"id": "seal-50",
+"area": "agency",
+"q": "what does a rep get for a booked meeting that shows",
+"right": [
+"booked"
+]
+},
+{
+"id": "seal-51",
+"area": "plan",
+"q": "last day to trade the rapid before mffu shuts it",
+"right": [
+"=dec(ember)? 2[89]"
+]
+},
+{
+"id": "seal-52",
+"area": "plan",
+"q": "whats next on the pc for me",
+"right": [
+"=START_BOT|start the bot|Dec 28|Mon"
+]
+},
+{
+"id": "seal-53",
+"area": "plan",
+"q": "when do i have to decide on atlas",
+"right": [
+"=jan(uary)? [35]"
+]
+},
+{
+"id": "seal-54",
+"area": "research",
+"q": "how many strategy versions have been tried in total",
+"right": [
+"found_var"
+]
+},
+{
+"id": "seal-55",
+"area": "money",
+"q": "what does atlas alone make in a normal month",
+"right": [
+"mo_gross"
+]
+},
+{
+"id": "seal-56",
+"area": "typo",
+"q": "wen dos amazn reprt",
+"right": [
+"amzn_next"
+]
+},
+{
+"id": "seal-57",
+"area": "typo",
+"q": "whats teh vlaue area lwo",
+"right": [
+"val"
+]
+}
+],
+"facts": {
+"z50_room": {
+"file": "board/board.json",
+"path": "accounts[key=zlarior].room",
+"fmt": "usd"
+},
+"r1_pass": {
+"file": "board/board.json",
+"path": "accounts[key=rapid1].to_pass",
+"fmt": "usd"
+},
+"r2_floor": {
+"file": "board/board.json",
+"path": "accounts[key=rapid2].floor",
+"fmt": "usd"
+},
+"atl_room": {
+"file": "board/board.json",
+"path": "accounts[key=atlas].room",
+"fmt": "usd"
+},
+"week_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[0].totals.usd",
+"fmt": "usd"
+},
+"week_z50": {
+"file": "nq/week_review.json",
+"path": "weeks[0].accounts[id=z50k].usd",
+"fmt": "usd"
+},
+"pay_max25": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.payout.max",
+"fmt": "usd"
+},
+"pay_min50": {
+"file": "ledger/rules.json",
+"path": "plans.builder_50k.payout.min",
+"fmt": "usd"
+},
+"jan_atl_good": {
+"file": "business/goals.json",
+"path": "ladder[id=pay1].detail",
+"re": "about (\\d+) in 100[^.]*?market, (\\d+) in 100",
+"group": 1,
+"fmt": "num"
+},
+"jan_r1_good": {
+"file": "business/goals.json",
+"path": "ladder[id=r25_pass].detail",
+"re": "about (\\d+) in 100[^.]*?market, (\\d+) in 100",
+"group": 1,
+"fmt": "num"
+},
+"vah": {
+"file": "nq/hubs/orderflow.json",
+"path": "today[k^=Value].v",
+"re": "/ ([\\d.]+) /",
+"fmt": "num0"
+},
+"val": {
+"file": "nq/hubs/orderflow.json",
+"path": "today[k^=Value].v",
+"re": "/ [\\d.]+ / ([\\d.]+)",
+"fmt": "num0"
+},
+"dix": {
+"file": "nq/hubs/gamma.json",
+"path": "rows[-1][2]",
+"mul": 100,
+"fmt": "num1"
+},
+"fomc_next": {
+"file": "nq/hubs/rates.json",
+"path": "fomc.next",
+"fmt": "day"
+},
+"mo_gross": {
+"file": "business/atlas_only.json",
+"path": "rows.H2.usd_month",
+"fmt": "usd",
+"note": "ATLAS only from Jan 5: LIT stays off"
+},
+"deposit": {
+"file": "agency/portal/price.json",
+"path": "deposit",
+"fmt": "usd"
+},
+"week_n": {
+"file": "nq/week_review.json",
+"path": "weeks[0].totals.n",
+"fmt": "num"
+},
+"found_var": {
+"file": "research/foundry/leaderboard.json",
+"path": "n_variants_total",
+"fmt": "num"
+},
+"s210": {
+"file": "nq/hubs/rates.json",
+"path": "summary.s210",
+"fmt": "num"
+},
+"amzn_next": {
+"file": "nq/hubs/earnings.json",
+"path": "cos[tick=AMZN].next",
+"fmt": "day"
+},
+"wk2_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[2].totals.usd",
+"fmt": "usd"
+},
+"jan_z50_lost": {
+"file": "business/goals.json",
+"path": "ladder[id=z50_pass].detail",
+"re": "trade first: (\\d+) and (\\d+) in 100",
+"group": 1,
+"fmt": "num"
+},
+"jan_n25_bad": {
+"file": "business/goals.json",
+"path": "ladder[id=z25_pass].detail",
+"fmt": "num",
+"re": "about (\\d+) in 100[^.]*?market, (\\d+) in 100",
+"group": 2
+},
+"dll25": {
+"file": "ledger/rules.json",
+"path": "limits.builder_25k.dll",
+"fmt": "usd"
+},
+"mic50": {
+"file": "ledger/rules.json",
+"path": "limits.builder_50k.max_micros",
+"fmt": "num"
+},
+"buf50": {
+"file": "ledger/rules.json",
+"path": "plans.builder_50k.payout.buffer",
+"fmt": "usd"
+},
+"p_atl": {
+"file": "ledger/rules.json",
+"path": "plans.builder_25k.price_owner_atlas",
+"fmt": "usd"
+},
+"mon_usd": {
+"file": "nq/week_review.json",
+"path": "weeks[0].days[d=2026-12-21].usd",
+"fmt": "usd"
+},
+"wk1_loss": {
+"file": "nq/week_review.json",
+"path": "weeks[1].totals.losses",
+"fmt": "num"
+},
+"vix9": {
+"file": "nq/hubs/vol.json",
+"path": "latest.vix9d[1]",
+"fmt": "num1"
+},
+"vxnpts": {
+"file": "nq/hubs/vol.json",
+"path": "expected.pts",
+"fmt": "num0"
+},
+"lvl_dn": {
+"file": "nq/hubs/liquidity.json",
+"path": "today[k=First level below].v",
+"fmt": "num0",
+"re": "^([\\d,.]+)"
+},
+"ib_one": {
+"file": "nq/hubs/liquidity.json",
+"path": "today[k=Initial balance].v",
+"fmt": "num",
+"re": "one side (\\d+)%"
+},
+"trend": {
+"file": "nq/hubs/dayplan.json",
+"path": "today[k=Trend day].v",
+"fmt": "num",
+"re": "usual (\\d+)%"
+},
+"onh": {
+"file": "nq/hubs/dayplan.json",
+"path": "today[k^=Overnight high].v",
+"fmt": "num",
+"re": "(\\d+)%"
+},
+"avgo_next": {
+"file": "nq/hubs/earnings.json",
+"path": "cos[tick=AVGO].next",
+"fmt": "day"
+},
+"meta_next": {
+"file": "nq/hubs/earnings.json",
+"path": "cos[tick=META].next",
+"fmt": "day"
+},
+"aapl_mv": {
+"file": "nq/hubs/earnings.json",
+"path": "cos[tick=AAPL].abs_pts",
+"fmt": "num0"
+},
+"y6m": {
+"file": "nq/hubs/rates.json",
+"path": "curve[-1][3]",
+"fmt": "num2"
+},
+"nfp5": {
+"file": "nq/hubs/events.json",
+"path": "reactions.nfp.m5",
+"fmt": "num"
+},
+"ppi_day": {
+"file": "nq/hubs/events.json",
+"path": "events[title^=PPI].date",
+"fmt": "day"
+},
+"st_mo": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=starter].monthly",
+"fmt": "usd"
+},
+"st_days": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=starter].days",
+"fmt": "num"
+},
+"d3_price": {
+"file": "agency/offers/offers.json",
+"path": "packages[id=signature3d].price",
+"fmt": "usd"
+},
+"tb_price": {
+"file": "agency/offers/offers.json",
+"path": "extras[id=textback].price",
+"fmt": "usd"
+},
+"gbp": {
+"file": "agency/offers/offers.json",
+"path": "extras[id=gbp].price",
+"fmt": "usd"
+},
+"inv": {
+"file": "agency/portal/price.json",
+"path": "invoice_due_days",
+"fmt": "num"
+},
+"booked": {
+"file": "agency/portal/portal.json",
+"path": "commission.booked_show",
+"fmt": "usd"
+}
+}
+}

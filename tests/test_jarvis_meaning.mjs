@@ -1,0 +1,68 @@
+// The finder by meaning (jarvis/meaning.js, meaning-worker.js, meaning-phone.js) and what it changed around it.
+//   node tests/test_jarvis_meaning.mjs          the rules, on a small book of its own; with the model's files (tests/jarvis_model.mjs) also by meaning
+//   node tests/test_jarvis_meaning.mjs --page   the same in a real browser page (Chromium): the worker loads, answers, and is sealed
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), JV = path.join(ROOT, 'tools', 'web_public', 'jarvis'), mod = (n) => import(pathToFileURL(path.join(JV, n)).href);
+let ok = 0, bad = 0; const check = (name, v, x) => { if (v) ok++; else { bad++; console.log('FAIL ' + name + (x === undefined ? '' : '  -> ' + JSON.stringify(x))); } };
+const { createMeaning } = await mod('meaning.js'), A = await mod('agent.js'), B = await mod('brain.js'), NOW = Date.parse('2026-12-23T20:00:00Z');
+const LINES = [
+  { id: 'a.room.50', topic: 'how much room Zlarior 50K has left', say: 'Zlarior 50K has $1,159 of room left.', acct: 'zlarior' }, { id: 'a.room.r1', topic: 'how much room Rapid EOD 25K has left', say: 'Rapid EOD 25K has $852 of room left.', acct: 'rapid1' }, { id: 'a.room.r2', topic: 'how much room Rapid EOD 25K #2 has left', say: 'Rapid EOD 25K #2 has $866 of room left.', acct: 'rapid2' },
+  { id: 'a.up', topic: 'is Zlarior 50K up or down since the start', say: 'Zlarior 50K is up $1,238 since its start at $50,000.', acct: 'zlarior' },
+  { id: 'd.worst.mon', topic: 'the worst day trade on Mon Dec 21', say: 'The worst trade on Mon Dec 21 lost $92.', day: '2026-12-21' }, { id: 'd.pnl.mon', topic: 'what all accounts made or lost on Mon Dec 21', say: 'All accounts together lost $296.70 on Mon Dec 21.', day: '2026-12-21' }, { id: 'd.pnl.tue', topic: 'what all accounts made or lost on Tue Dec 22', say: 'All accounts together lost $171.80 on Tue Dec 22.', day: '2026-12-22' },
+  { id: 'm.hi', topic: 'the high of the day before', say: 'The high of the day before (PDH) is 28,075.75.', pol: 'max' }, { id: 'm.lo', topic: 'the low of the day before', say: 'The low of the day before (PDL) is 27,585.25.', pol: 'min' },
+  { id: 'e.next', topic: 'when Tesla reports earnings next', say: 'Tesla (TSLA) reports next on Wed Jan 27 after the close.', day: '2027-01-27' }, { id: 'e.last', topic: 'what NQ did after the last Tesla earnings', say: 'Tesla last reported on Wed Oct 21; the next day NQ fell 855.25 points.', day: '2026-10-21' },
+  { id: 'w.dd', topic: 'what drawdown means', say: 'Drawdown means: how far the account fell from its best point.' }, { id: 'p.max', topic: 'how many micros fit on a Builder 25K', say: 'A Builder 25K holds at most 20 micros at once.' },
+  { id: 'x.dec', topic: 'what was decided about: Rapid payouts leave a buffer', say: 'Decision "Rapid payouts: leave a buffer?": you said yes.' }, { id: 'v.vix', topic: 'the VIX', say: 'The VIX closed at 14.82 on Thu Dec 24.' },
+  { id: 's.priv', topic: 'the note about the blue tin', say: 'Your note: the blue tin is behind Wexcombe.', private: true },
+];
+const book = { lines: async () => LINES.map((x) => ({ area: 'test', page: 'accounts', ...x })) }, { modelHere } = await import('./jarvis_model.mjs'), mo = await modelHere();
+for (const [name, embed] of [['word index', null], ['model', mo && mo.embed]]) {
+  if (name === 'model' && !embed) { console.log('     (the model files are not here: node tests/jarvis_model.mjs; the word index only)'); continue; }
+  const M = createMeaning({ book, embed, now: () => NOW }), top = async (q) => { const r = await M.find(q); return r[0] ? r[0].line.id : null; }, ids = async (q) => (await M.find(q, { n: 20 })).map((x) => x.line.id); check(name + ': ready', await M.ready); await M.fill();
+  const say = async (q) => { const a = await M.answer(q); return a && a.hits.length ? a.head + a.hits.map((h) => h.line.say).join(' | ') : ''; };
+  check(name + ': who: the 50K', (await top('how much room does the 50k have left')) === 'a.room.50'); check(name + ': who: the second rapid, not the first', (await top('room left on rapid 2')) === 'a.room.r2', await top('room left on rapid 2')); check(name + ': another account is out, however near', !(await ids('room left on rapid 2')).some((x) => /room\.(50|r1)/.test(x)));
+  check(name + ': when: tuesday, not monday', (await top('what did all accounts lose on tuesday')) === 'd.pnl.tue', await top('what did all accounts lose on tuesday')); check(name + ': another day is out', !(await ids('what did we lose on tuesday')).includes('d.pnl.mon'));
+  check(name + ': a day with nothing on file: no line of another day', !(await ids('what did we lose last thursday')).some((x) => x.startsWith('d.')));
+  check(name + ': side: the low is not the high', !(await ids('the low of the day before')).includes('m.hi')); check(name + ': "when does it report" = the day to come', (await top('when does tesla report earnings')) === 'e.next', await top('when does tesla report earnings'));
+  check(name + ': yes first when the line decides it', /^Yes\. Zlarior 50K is up/.test(await say('is the 50k up since the start')), await say('is the 50k up since the start')); check(name + ': no first', /^No\. Zlarior 50K is up/.test(await say('is the 50k down since the start')), await say('is the 50k down since the start'));
+  const v = await M.answer('which has more room left, rapid 1 or the 50k'); check(name + ': which of two: the figures decide', !!v && /^Zlarior 50K\. $/.test(v.head) && v.hits.length === 2, v && [v.head, v.hits.map((h) => h.line.id)]);
+  check(name + ': a private line is never in what the AI gets', !/Wexcombe/.test(await M.pack('where is the blue tin note', 1500)) && (await ids('the note about the blue tin')).includes('s.priv')); check(name + ': the pack keeps to its size', A.tokens(await M.pack('room', 60)) <= 75);
+  check(name + ': a name alone is never sure', !(await M.find('is the 50k on'))[0]?.sure); check(name + ': nothing near = nothing said', (await say('whats my locker combination')) === '' && !(await M.find('who won the world cup'))[0]?.sure, await say('whats my locker combination')); check(name + ': a definition only for "what does it mean"', (await top('what does drawdown mean')) === 'w.dd');
+}
+{ // an empty or broken book never throws
+  for (const b of [{ lines: async () => [] }, { lines: async () => { throw new Error('x'); } }, { lines: async () => null }]) { const M = createMeaning({ book: b, embed: async () => null, now: () => NOW }); await M.ready; await M.fill(); check('an empty book: no crash, nothing said', (await M.find('room left')).length === 0 && (await M.answer('room left')) === null && (await M.pack('room', 500)) === ''); } }
+
+/* ---- ordinary questions go, his own words stay */
+for (const q of ['what is a zip code', 'whats a good birthday cake recipe', 'how does a pin tumbler lock work', 'what does a dentist earn', 'how do credit cards work', 'whats the difference between a roth and a 401k', 'how long is a night shift usually', 'what is a mortgage', 'what does a dentist do at a cleaning', 'what makes a strong password', 'if rapid 2 drops 900 is it over', 'if the small zlarior drops another 300 is it dead']) check('an ordinary question may go: ' + q, !B.staysHere(q));
+for (const q of ['what is my zip code', 'whats the gate code', 'what is the locker combo', 'whens marias birthday', 'when is a dentist appointment on friday', 'do i work a night shift tomorrow', 'the door code is 4471', 'does marcus have a passport', 'how do i pay off a loan i took', 'whats the wifi password', 'what is a pin code for door 4471', 'how do doctors treat her cancer', "what is Marcus's password", 'a dentist appointment tuesday', 'how long is a shift at kestrel', 'how do i hide a password from my wife', 'bill from verizon', 'is a doctor calling back', 'what is a birthday present for a girl named ivy', 'atlas lost 900 because marcus told us', 'if atlas drops 900 my rent is gone', 'remember a dentist appointment', 'what does a dentist like maria charge']) check('his own words stay: ' + q, B.staysHere(q));
+
+/* ---- the AI's numbers: from the facts, or exact maths on them */
+{ const b = A.numberBook(); b.add('You keep 80% of a payout. ATLAS has $546 of room, the biggest payout is $1,000. VIX 14.82'); const x = (t) => b.bad(t, true).length;
+  check('a sum shown in full passes', !x('80% of $1,000 is $800.') && !x('$1,000 minus $546 leaves $454.')); check('a wrong sum, a bare result, a made-up quote do not', x('80% of $1,000 is $750.') && x('You keep $800.') && x('The VIX is at 33.3.') && b.bad('The VIX is at 33.3.', false).length); }
+
+/* ---- the worker: sealed before a question reaches it; only the three known files, by their hashes */
+{ const w = fs.readFileSync(path.join(JV, 'meaning-worker.js'), 'utf8'), urls = [...w.matchAll(/https:\/\/[^'"\s]+/g)].map((m) => m[0]); check('the worker knows three files, each with its hash', (w.match(/sha: '[0-9a-f]{64}'/g) || []).length === 3); check('no other address in it', urls.every((u) => /^https:\/\/(cdn\.jsdelivr\.net|huggingface\.co)\//.test(u)), urls);
+  check('it seals itself before it says ready', /if \(!seal\(self\)\) throw[^\n]*M = m; post\(\{ type: 'ready'/.test(w)); for (const f of ['meaning.js', 'meaning-model.js']) check(f + ': no request of its own', !/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(fs.readFileSync(path.join(JV, f), 'utf8'))); }
+{ const P = await mod('meaning-phone.js'), j = JSON.parse(fs.readFileSync(path.join(JV, 'meaning-vecs.json'), 'utf8')), m = P.unpack(j); check('the topics\' vectors unpack, each of length 1', m.size === j.keys.length && m.size > 500 && [...m.values()].slice(0, 20).every((v) => v.length === 384 && Math.abs(v.reduce((a, x) => a + x * x, 0) - 1) < 1e-3));
+  if (mo) { const k = j.keys[10], a = (await mo.embed([k]))[0], v = m.get(k); let s = 0; for (let i = 0; i < 384; i++) s += a[i] * v[i]; check('and they are the model\'s own', s > 0.999, s); } check('no address, account number or key in them', !/@|\b\d{8,}\b|gsk_|blitz/i.test(j.keys.join(' '))); }
+
+/* ---- in a real page */
+if (process.argv.includes('--page')) {
+  const { createRequire } = await import('node:module'); let chromium = null; for (const base of [import.meta.url, '/opt/node22/lib/node_modules/']) { try { chromium = createRequire(base)('playwright').chromium; break; } catch (_) { /* next */ } } if (!chromium) chromium = createRequire(path.join(process.env.NODE_PATH || '/usr/lib/node_modules', 'x.js'))('playwright').chromium;
+  const { DIR_FILES } = await import('./jarvis_model.mjs'), type = { js: 'text/javascript', json: 'application/json', html: 'text/html' };
+  const srv = http.createServer((q, r) => { const p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<!doctype html><title>x</title>'); return; } fs.readFile(path.join(ROOT, 'tools', 'web_public', p), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[p.split('.').pop()] || 'application/octet-stream' }); r.end(e ? '' : b); }); }).listen(0); await new Promise((f) => srv.once('listening', f)); const base = `http://127.0.0.1:${srv.address().port}`;
+  const br = await chromium.launch(), pg = await (await br.newContext()).newPage(), out = []; pg.context().on('request', (q) => { if (!q.url().startsWith(base) && !/^(blob|data):/.test(q.url())) out.push(q.url() + ' ' + (q.postData() || '')); });
+  await pg.context().route(/jsdelivr\.net|huggingface\.co/, (rt) => { const f = DIR_FILES().find((x) => x.url === rt.request().url()); return f ? rt.fulfill({ status: 200, body: fs.readFileSync(f.path), headers: { 'access-control-allow-origin': '*', 'content-type': f.k === 'wasm' ? 'application/wasm' : 'application/octet-stream' } }) : rt.abort(); });
+  await pg.goto(base + '/'); const run = (q) => pg.evaluate(async (q0) => {
+    const P = await import('/jarvis/meaning-phone.js'), { createMeaning: cm } = await import('/jarvis/meaning.js'), t0 = performance.now(), L = [{ id: 'room', topic: 'how much room Zlarior 50K has left', say: 'Zlarior 50K has $1,159 of room left.', acct: 'zlarior', area: 't', page: 'x' }, { id: 'floor', topic: 'the balance at which Zlarior 50K is lost', say: 'The floor of Zlarior 50K is $50,079.', acct: 'zlarior', area: 't', page: 'x' }, { id: 'vix', topic: 'the VIX', say: 'The VIX closed at 14.82.', area: 't', page: 'x' }];
+    const M = cm({ book: { lines: async () => L } }); await M.ready; const st = await new Promise((f) => { const ph = P.phoneModel({ onReady: async (e) => { await M.setEmbed(e); f('on'); }, onState: (s) => { if (s === 'failed') f('failed ' + ph.why()); } }); if (!ph.start('open')) ph.start('question'); }), ms = performance.now() - t0, t1 = performance.now(), r = await M.find(q0);
+    return { st, ms: Math.round(ms), find: Math.round(performance.now() - t1), top: r[0] && r[0].line.id, by: r.by };
+  }, q);
+  const a = await run('at what number does the fifty die'); check('page: the worker loads and answers by meaning', a.st === 'on' && a.by === 'meaning' && a.top === 'floor', a); check('page: only the three known files, without a word of his', out.length === 3 && out.every((u) => !/fifty|die/.test(u)), out);
+  out.length = 0; await pg.reload(); const b = await run('at what number does the fifty die'); check('page: the second visit asks nobody', b.st === 'on' && b.top === 'floor' && out.length === 0, [b, out]); console.log('     page:', JSON.stringify([a, b])); await br.close(); srv.close();
+}
+console.log(`\n${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);
