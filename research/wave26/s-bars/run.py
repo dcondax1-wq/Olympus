@@ -4,6 +4,7 @@
     python -X utf8 research/wave26/s-bars/run.py charts NQ    # every chart x strategy (also: ES)
     python -X utf8 research/wave26/s-bars/run.py chop 100     # random-chop placebo charts
     python -X utf8 research/wave26/s-bars/run.py one          # 2026 look on 1-minute source bars
+    python -X utf8 research/wave26/s-bars/run.py phase 100    # addendum A: the 5m clock started 1-4 minutes later, and random 5m-speed charts
     python -X utf8 research/wave26/s-bars/run.py score        # tables, reality check, verdicts -> results.json
 Research only. Caches (trades) go to research/runs/_cache/s-bars, never committed."""
 from __future__ import annotations
@@ -206,6 +207,31 @@ def one():
     print(out["bars"], "share of clean 1m", round(W.share, 3))
 
 
+def _shift(S, k):
+    """5-minute candles that start k minutes after the clock ones (1m source)."""
+    b = S.sid.astype(np.int64) * 10000 + ((S.mod - 1080) % 1440 - k + 5) // 5
+    return B._group(S, np.r_[np.flatnonzero(np.diff(b)), S.n - 1])
+
+
+def _p1(job):
+    kind, k = job
+    C = _shift(W.S1, k) if kind == "shift" else B.chop(W.S1, 276, 20000 + k)
+    return job, {s: R.frame(t, 2.0, start="2026-01-01") for s, t in W.trades(C).items()}
+
+
+def phase(n):
+    global W
+    W = World1()
+    with get_context("fork").Pool(4) as p:
+        res = dict(p.imap_unordered(_p1, [("shift", k) for k in range(5)] + [("rand", k) for k in range(n)], chunksize=1))
+    pickle.dump(res, open(os.path.join(CACHE, "phase.pkl"), "wb"))
+    for s in ("SR", "MD", "EMA", "BOOK"):
+        r = np.array([res[("rand", k)][s].usd.sum() for k in range(n)])
+        c = res[("shift", 0)][s].usd.sum()
+        print(s, "start :00..:04", [(len(res[("shift", k)][s]), round(res[("shift", k)][s].usd.sum())) for k in range(5)],
+              "random mean / p5 / p95 / max", r.mean().round(), np.percentile(r, [5, 95]).round(), r.max().round(), "beats", (c > r).mean())
+
+
 def parity():
     from tools import atlas_es as A
     import subprocess, tempfile
@@ -232,4 +258,4 @@ if __name__ == "__main__":
         import score
         score.main()
     else:
-        {"parity": parity, "one": one, "charts": lambda: charts(sys.argv[2]), "chop": lambda: chop(int(sys.argv[2]))}[c]()
+        {"parity": parity, "one": one, "charts": lambda: charts(sys.argv[2]), "chop": lambda: chop(int(sys.argv[2])), "phase": lambda: phase(int(sys.argv[2]))}[c]()

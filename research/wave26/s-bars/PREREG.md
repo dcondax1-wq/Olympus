@@ -54,7 +54,7 @@ misses 4 x 17 + Turtle 16 (C120, HA x3, 12) = 84. **152 variants.** ES repeats t
 ## 1-minute look (2026 only, cannot prove 2021-25, never a reason to say yes)
 The same bar types built from data/NQ_1m.csv at N = 276 a day (as many as the 5m chart), ATLAS only, against C5 on the same days: 4 more variants x 4 = 16, total 168.
 
-## Addendum A (17:3x ET, written after the 2026 1-minute look, before this test was run)
+## Addendum A (17:11 ET, written after the 2026 1-minute look, before this test was run)
 The 1-minute look raised a sharper question. In 2026 the 5-minute clock made about $30,900 for the ATLAS book while every other chart of the same speed made
 about nothing. Either 5-minute clock closes are special, or the rules were fitted to those exact candles.
 - **Shifted clock (2026, 1-minute source):** the same 5-minute candles, started 1, 2, 3 and 4 minutes later (:01, :06 ...). Nothing else changes. A real edge
@@ -62,3 +62,14 @@ about nothing. Either 5-minute clock closes are special, or the rules were fitte
 - **Random 5-minute-speed charts (2026, 1-minute source):** 100 charts closing at random every 5 minutes on average; where does the real clock rank?
 - **Overlap:** of the 5-minute clock's trades, how many does the shifted clock also take (same day, same side, entry within 15 minutes), and what do shared and unshared trades earn?
 - Same for LEVEL-only information: none (no other rule is touched). These are checks of the control, not new picks: 4 more charts x 4 = 16 variants, total 184.
+
+## Addendum B (17:17 ET, written after the main table and the $ of the shifted clock; the overlap numbers were not looked at yet)
+Main result so far: no chart type is better (0 pass), and ATLAS alone falls apart when the candles change. The random charts of mark 3 are half as fast as the 5-minute
+chart, so they mix "slower" with "different". Two gentler shakes that keep the speed, on ALL years:
+- **Merge a few:** each 5m candle is glued to the next with chance 5%, 10%, 20%, 30% (30 seeds each). Entries, exits, costs stay on real 5m prices.
+- **Nudge a little:** every signal candle's open / high / low / close moves by a random whole number of ticks within +-1, +-2, +-4 (30 seeds each; high / low kept outside
+  the body). Only what the detector sees changes; stops are the real extreme, fills are real.
+- Reported: median and 5-95% range of net $, 2021-25 and 2026 apart, for ATLAS and, as a yardstick, AMD, ACD A, ACD C, IB extension.
+- **Robust-only filter (one rule, no tuning):** for each real 5m ATLAS trade, the share of the 30 charts of the 10% merge that also take it (same rule, same day, same side, entry
+  within 15 minutes). Take the trade only when at least half agree. It can be computed live. Marks: average R AND net $ of the book better in 2021-25, 2026 H1 and
+  2026 Jul-Oct, and beats dropping the same number of trades at random (p < 0.05, 5,000 draws). ES must not disagree. 1 more variant per member + book = 4, total 188.
