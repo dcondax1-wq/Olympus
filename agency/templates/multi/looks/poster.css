@@ -4,8 +4,8 @@ h2{text-transform:uppercase;font-size:clamp(2.3rem,5.4vw,4rem)}
 .pagehead h1{text-transform:uppercase;font-size:clamp(3rem,10vw,8rem)}
 .hero-in{gap:2rem;min-height:0;padding-top:clamp(1.5rem,4vw,3rem)}
 .o-poster .hero-in{grid-template-columns:minmax(0,1fr)}
-.o-poster .obj{order:-1}
-.po{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) 7cqi;gap:3cqi}
+.o-poster .obj{order:-1;container-type:inline-size;width:100%}
+.po{display:grid;grid-template-columns:minmax(0,1fr) 7cqi;gap:3cqi}
 .po-n{display:grid;gap:1.4cqi;min-width:0}
 .po-n span{display:block;font:400 min(calc(88cqi/var(--n)),230px)/1.02 var(--display);text-transform:uppercase;white-space:nowrap;letter-spacing:0}
 .po-s{border-radius:99px;background:repeating-linear-gradient(-45deg,var(--hero-accent) 0 2.4cqi,var(--hero-ink) 2.4cqi 4.8cqi)}

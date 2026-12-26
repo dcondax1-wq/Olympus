@@ -165,6 +165,14 @@ def main():
             if a[1:] != b[1:]:
                 diff.append("todo / brand " + str(a[1:]) + str(b[1:]))
         check(f"phone engine = Python engine, byte for byte ({len(jobs)} sites)", len(got) == len(jobs) and not diff, run.stderr[-600:] + "\n   ".join(diff[:4]))
+    page, code = (open(os.path.join(M.WEB, f), encoding="utf-8").read() for f in ("make.html", "make.js"))
+    ids = set(re.findall(r"\$\('#([\w-]+)'\)", code))
+    check("site maker: every id the code asks for is on the page", ids and all(f'id="{i}"' in page for i in ids), str([i for i in ids if f'id="{i}"' not in page]))
+    with open(os.path.join(M.WEB, "samples.json"), encoding="utf-8") as f:
+        made = json.load(f)["samples"]
+    check("site maker: 6 or more made-up trades, each marked and with reserved numbers only", len({x["trade"] for x in made}) >= 6 and all(
+        x["sample"] is True and re.search(r"555-01\d\d$", x["phone"]) and x["email"].endswith("@example.com") for x in made))
+    check("site maker: each made-up trade builds in all 12 looks", all("index.html" in M.render(M.site_from_intake(x, lk), "demo", {"today": TODAY}) for x in made for lk in M.LOOKS))
     print(f"\n{'ALL PASS' if not BAD else str(len(BAD)) + ' FAILED'}")
     return 1 if BAD else 0
 

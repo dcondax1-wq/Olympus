@@ -718,6 +718,7 @@ def gallery(sites) -> str:
 <div class="top"><a class="back" href="../../renaissance/agency.html">‹ Agency</a><span data-theme-slot></span></div>
 <h1>Site factory</h1>
 <p class="sub">A ready sample site for every local business without one. Nothing is sent from here: you open a site, check it, and send its link yourself when you start.</p>
+<p class="sub"><a href="make.html" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600">Make a full site for a client: 12 looks</a></p>
 <input id="q" type="search" placeholder="Search a name or town" aria-label="Search a name or town">
 <div class="bar" role="group" aria-label="Filter by trade">{chips}</div>
 <span id="n" role="status">Loading the list</span>
