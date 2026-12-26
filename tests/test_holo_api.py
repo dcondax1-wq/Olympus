@@ -471,16 +471,19 @@ def main():
         # past day's page) must not re-read the ~30 MB of CSV for it; today's replay still gets the fresh bars
         from engine import fill_audit as FA, pcbars
         arc0, bars0, ar0, reads = pcbars.ARCHIVE_DIR, dict(FA._BARS), pcbars.archive_read, []
+        with open(os.path.join(ROOT, "data", "NQ_1m.csv"), "rb") as fh:                    # the archive goes on where the export ends
+            fh.seek(-400, 2)
+            new0 = int(fh.read().decode().strip().splitlines()[-1].split(",")[0]) + 60
         try:
             pcbars.ARCHIVE_DIR = os.path.join(TMP, "nt_bars")
             os.makedirs(pcbars.ARCHIVE_DIR, exist_ok=True)
             a1 = pcbars.archive_path("NQ", "1m")
             with open(a1, "w", encoding="utf-8") as fh:
-                fh.write("time,open,high,low,close,volume\n1792400000,25000,25001,24999,25000.5,1\n")
+                fh.write(f"time,open,high,low,close,volume\n{new0},25000,25001,24999,25000.5,1\n")
 
             def bump(j):                                   # the poll's archive append (a new mtime)
                 with open(a1, "a", encoding="utf-8") as fh:
-                    fh.write(f"{1792400000 + 60 * j},25000,25001,24999,25000.5,1\n")
+                    fh.write(f"{new0 + 60 * j},25000,25001,24999,25000.5,1\n")
                 os.utime(a1, (time.time() + 5 * j, time.time() + 5 * j))
             pcbars.archive_read = lambda *a, **k: (reads.append(a), ar0(*a, **k))[1]
             FA._BARS.update(key=None, d5=None, d1=None)
@@ -499,7 +502,7 @@ def main():
             FA._BARS.update(bars0)
         check("finished days: a new NinjaTrader archive bar (every minute on the PC) re-reads no CSV for them (holo_hist / a "
               "past day), the same model; today's frames are re-read and carry the new bar",
-              n0 == 2 and n1 == n0 and m3 == m and n2 == n0 + 2 and int(d1n["time"].max()) == 1792400000 + 120, (n0, n1, n2, m3 == m))
+              n0 == 2 and n1 == n0 and m3 == m and n2 == n0 + 2 and int(d1n["time"].max()) == new0 + 120, (n0, n1, n2, m3 == m))
         Hr.CSV_FALLBACK = False
     shutil.rmtree(TMP, ignore_errors=True)
     n, k = len(RES), sum(RES)
