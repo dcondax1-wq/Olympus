@@ -14,7 +14,7 @@ const L = [
     bot: 'LIT marks these levels before anything happens: Asia, London and New York session highs and lows, yesterday, last week, last month, opening gaps and equal highs or lows.', live: 'levels', src: S + ' rule 1',
     q: [{ q: 'What sits just past an obvious high or low?', a: 'Lots of stop orders', w: ['Nothing, price rarely goes there', 'The bot\'s profit target', 'News orders'], x: 'Traders park their stops there, which is why price visits.' },
       { q: 'When must a level be marked to count?', a: 'Before price sweeps it', w: ['After the reversal', 'At the end of the day', 'Any time'], x: 'Marking a level afterwards is cheating: you already know the answer.' }] },
-  { id: 'sweep', tr: 'bot', t: 'The sweep', say: ['liquidity sweep', 'stop hunt', 'stop run', 'sweeps'],
+  { id: 'sweep', tr: 'bot', t: 'The sweep', say: ['liquidity sweep', 'stop hunt', 'stop run', 'sweeps', 'bull trap', 'bear trap'],
     d: 'A sweep is price poking through an obvious level, triggering the stops there, then turning back.',
     b: ['The poke alone means little. What matters is that the orders got used up: with the sellers\' stops gone, there is less fuel to keep falling.', 'A swept low can set up a buy, a swept high can set up a short.'],
     bot: 'LIT needs a fresh 2-hour low or high that runs at least 0.5 ATR past the level. A smaller poke is thrown out as "sweep too shallow".', live: 'sweeps', src: S + ' rule 2',
