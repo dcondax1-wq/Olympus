@@ -18,3 +18,23 @@ using shuffled 5-session blocks of its tested trades. A drop is judged against t
 - Broken inputs: a missing file, an old bar, a changed setting and an unreadable file must each give a clear line, never a green one, never a crash.
 - Time under 3 minutes on this machine; the git tree is unchanged after a run.
 **A check that cannot run says "not checked"; it never counts as green.** No numbers from the trading PC, no account money, no real-time price in the output.
+
+## Amendment 1 (before any alarm was computed): the exact rules
+Trades = both bots re-run from the live code on the repo's bars (tools/prometheus_nightly `lit_trades`, `atlas_trades`; about 8 s). ATLAS = its 3 members,
+one trade at a time, 2 a day (the rule that it never opposes LIT is left out). R after costs. **Tested basis = 2026-01-01 to 2026-10-16**, the months both bots were
+judged on; 2021-25 is only named next to it. Nights are looked at after the last closed trade. Shuffles: 4,000, 5-session blocks, fixed seed.
+| # | Check | Amber | Red |
+|---|---|---|---|
+| 1 | newest NQ 5-minute bar, in CME sessions behind | 2 | over 3 |
+| 2 | last 20 sessions: whole sessions missing, bars missing inside a session, impossible bars | 1 session or over 2% of bars | impossible bar or 3 sessions |
+| 3 | last 10 sessions: 1-minute bars rebuilt into 5-minute bars, closes over 1 tick apart | over 1% | over 5% |
+| 4 | fingerprint of the settings of both bots against the tested ones; the two LIT files agree | - | differs |
+| 5 | old trades come out the same (LIT all to 10-16, ATLAS members in their overlap window) | any difference | over 10% differ |
+| 6 | trades in the last 40 sessions, each bot, against shuffled tested months (two sides) | 5% | 1% |
+| 7, 10 | mean R of the last 20 trades | 5% | 1% |
+| 8, 11 | mean R of the last 60 trades | 5% | 1% |
+| 9, 12 | losing run now, and drop now from the best point of the last 60 trades (each at half the level) | 5% | 1% |
+| 13 | NQ 20-session mean day range in % and VIX, against the lowest and highest seen in the tested months | outside | over 25% outside |
+| 14 | entry pause: read from the bot's own pause file when this machine has it, else "not checked" | - | pause expected and off |
+| 15 | age of the saved bot health numbers his pages read | over 3 sessions | over 10 |
+False alarms are counted on shuffled tested months (true by construction) AND on the real nights of 2021-25 and 2026, before and after 10-16.
