@@ -285,7 +285,7 @@ const BOT = { lit: BOTS[0], atlas: BOTS[1], blitz: BOTS[2] };
 })();
 // hidden bots (owner 2026-11-15, dashboard_view.json -> window.OLY_HIDDEN, jarvis/index.html): a hidden BLITZ is left out of
 // every answer; asked about by name, Jarvis says it is hidden and still runs on paper
-const HIDB = () => !!(globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz'));
+const HIDB = () => !globalThis.OLY_HIDDEN || globalThis.OLY_HIDDEN.has('blitz');      // nobody said = hidden
 const ALL = ['lit', 'atlas'].concat(HIDB() ? [] : ['blitz']);
 const BOT_FIX = 'Zenith has the details.';
 
