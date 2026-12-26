@@ -6,7 +6,7 @@ const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
 const VIEWS = [['gallery', 'Gallery'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];
 const PINLESS = ['olympus.changes', 'market.next', 'agency.drafts', 'nq.range', 'data.fresh', 'olympus.decisions'];
-let REG = { categories: [], hubs: [] }, MODS = new Set(), view = 'gallery', turn = 0;
+let REG = { categories: [], hubs: [] }, MODS = new Set(), KIT = new Set(), view = 'gallery', turn = 0;
 const by = (id) => REG.hubs.find((x) => x.id === id), low = (s) => (/^(JARVIS|NQ|AI|VIX|VXN|ATLAS|Fed|The ATLAS|Zlarior|Kalshi)/.test(s) ? s : s ? s[0].toLowerCase() + s.slice(1) : s);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const plus = (m) => [core.KINDS[m.kind], m.at ? fmt.ago(m.at) : ''].filter(Boolean).join(', ');
@@ -30,9 +30,9 @@ async function says(hub, used) {
 const star = (id) => { const b = h('button', { type: 'button', class: 'ix-x lx-star', 'aria-pressed': prefs.isFav(id), 'aria-label': `Favorite: ${by(id).name}`, onclick: () => { b.setAttribute('aria-pressed', prefs.fav(id)); yours(); } }, icon('star')); return b; };
 /** a hub's own live preview when its page brings one and it comes near the screen; the number from the registry holds the place until then */
 const eye = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { eye.unobserve(e.target); e.target.lxShow && e.target.lxShow(); } }, { rootMargin: '300px' }) : null;
-function live(box, hub) {
+function live(box, hub, keep) {   // keep: the big number stays and the preview stands under it
   if (!MODS.has(hub.id)) return;
-  box.lxShow = async () => { const mod = await core.module(hub); if (!mod || !mod.preview || !box.isConnected) return; const el = h('div', { class: 'lx-live' }); try { await mod.preview(el, core); if (el.childNodes.length && box.isConnected) box.replaceChildren(el); } catch (e) { /* the number stays */ } };
+  box.lxShow = async () => { const mod = await core.module(hub); if (!mod || !mod.preview || !box.isConnected) return; const el = h('div', { class: 'lx-live' }); try { await mod.preview(el, core); if (!el.childNodes.length || !box.isConnected || /^\s*(nothing typed|no data)/i.test(el.textContent)) return; if (keep) { const s = box.querySelector('.ix-spark'); if (s) s.remove(); box.append(el); } else box.replaceChildren(el); } catch (e) { /* the number stays */ } };
   if (eye) eye.observe(box); else box.lxShow();
 }
 
@@ -40,7 +40,7 @@ function live(box, hub) {
 async function lead(hub, used) {
   const s = await says(hub, used), m = s.m, body = h('div', { class: 'lx-lead-b' }), cut = m ? core.inRange(m.series, core.makeRange('90d')) : [];
   body.append(...[m ? h('b', { class: 'lx-big', text: m.text }) : h('b', { class: 'lx-big lx-wait', text: s.need ? 'Waiting' : hub.name }), h('span', { class: 'lx-what', text: m ? m.label + (m.note && m.note.length < 60 ? `. ${cap(m.note)}` : '') : s.need || hub.line }), m ? h('small', { text: plus(m) }) : null, cut.length > 4 ? core.spark(cut, { h: 80, zero: cut.some((p) => p[1] < 0), label: `${m.label}, last 90 days` }) : null].filter(Boolean));
-  live(body, hub);
+  live(body, hub, true);
   return h('a', { class: 'lx-lead', href: core.hubHref(hub), 'data-hub': hub.id }, h('span', { class: 'lx-lead-n' }, h('b', { text: hub.name }), icon('go')), body);
 }
 async function item(hub, used, form) {
@@ -55,7 +55,7 @@ async function room(cat) {
   const deck = cat.layout === 'deck', top = /^(journal|ledger|lab)$/.test(cat.layout) ? null : await lead(list[0], used), rest = top ? list.slice(1) : list;
   // desk and report rooms: up to four windows with a hub's own live preview, then rows. Hubs that still wait for data share one quiet fold
   const win = new Set((deck ? rest : cat.layout === 'journal' ? [] : rest.filter((x) => MODS.has(x.id) && x.state !== 'needs').slice(0, 4)).map((x) => x.id)), glide = [], rows = [], wait = [];
-  for (const x of rest) { const el = await item(x, used, win.has(x.id) ? 'glide' : 'row'); (win.has(x.id) ? glide : el.dataset.wait != null ? wait : rows).push(el); }   // in order: a number is said once a room, by the first hub that owns it
+  for (const x of rest) { let g = win.has(x.id), el = await item(x, used, g ? 'glide' : 'row'); if (g && !deck && el.dataset.wait != null) { g = false; el = await item(x, new Set(used), 'row'); } (g ? glide : el.dataset.wait != null ? wait : rows).push(el); }   // in order: a number is said once a room, by the first hub that owns it
   if (wait.length < 3 || !(rows.length + glide.length + (top ? 1 : 0))) rows.push(...wait.splice(0));
   const names = wait.map((x) => x.querySelector('.lx-n').textContent);
   box.replaceChildren(...[top, glide.length ? h('div', { class: 'lx-rail', tabindex: 0, role: 'group', 'aria-label': `${cat.name}: hubs, scroll sideways` }, glide) : null, h('div', { class: 'lx-rest' }, rows.length ? h('div', { class: 'lx-list' }, rows) : null,
@@ -72,7 +72,7 @@ async function gallery() {
   const hall = $('lxHall');
   for (const cat of cats()) {
     let sec = $(`cat-${cat.id}`);
-    if (!sec) sec = h('section', { class: 'lx-cat hs-sec', id: `cat-${cat.id}` }, h('div', { class: 'lx-body', id: `cat-${cat.id}-b` }));
+    if (!sec) sec = h('section', { class: 'lx-cat hs-sec', id: `cat-${cat.id}` }, h('div', { class: 'ix lx-body', id: `cat-${cat.id}-b` }));
     if (!sec.querySelector('.lx-head')) { const old = sec.querySelector('[data-old-head]'); if (old) old.remove(); sec.prepend(head(cat)); sec.dataset.layout = cat.layout; paint(sec, cat); }
     sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', cat.name); sec.toggleAttribute('data-shut', shut(cat.id)); hall.append(sec);
   }
@@ -108,9 +108,12 @@ export async function briefing(now = core.io.now()) {
   const need = out.filter((x) => x.q === 'Needs you').length;
   return { items: out, need, since: old ? since : '', events: ev.length };
 }
-/** d-mind's briefs.js when it is there (same shape), the five questions above when not */
+/** the five questions above; the whole morning / evening read (briefs.js) is one row under them when that file is there */
+async function whole() {
+  if (!KIT.has('briefs')) return; try { const m = (await import('./briefs.js')).default, x = await m.make('now', core); if (x && x.title) $('lxBrief').append(h('a', { class: 'hs-row lx-whole', href: x.href || core.url('renaissance/hub.html?id=briefings') }, h('b', { text: x.title }), h('small', { text: x.lead || '' }), h('em', { text: x.minutes ? `${x.minutes} min` : '' }))); } catch (e) { /* the five questions stand alone */ }
+}
 async function brief() {
-  const b = await briefing(); let own = null;
+  const b = await briefing(); let own = null; whole();
   const box = $('lxBriefL'); L.brief = b.items.length; $('lxBriefT').textContent = b.since ? `since ${fmt.ago(b.since)}` : 'last 24 hours';
   let q = ''; const groups = [];
   for (const it of b.items) { if (it.q !== q) { q = it.q; own = h('div', { class: 'lx-q', 'data-q': q.split(' ')[0].toLowerCase() }, h('h3', { text: q })); groups.push(own); } own.append(h('a', { class: 'lx-a', href: core.url(it.href) }, h('b', { text: it.title }), it.text ? h('span', { text: it.text }) : null, it.why ? h('small', { text: it.why }) : null)); }
@@ -210,7 +213,7 @@ async function find(q) {
 }
 
 async function start() {
-  const bar = $('lxViews'); REG = await core.registry(); const src = await core.json('renaissance/intel/sources.json'); MODS = new Set((src && src.mods) || []); L.hubs = REG.hubs.length;
+  const bar = $('lxViews'); REG = await core.registry(); const src = await core.json('renaissance/intel/sources.json'); MODS = new Set((src && src.mods) || []); KIT = new Set((src && src.kit) || []); L.hubs = REG.hubs.length;
   if (!REG.hubs.length) { $('lxBar').hidden = true; await brief(); L.ready = true; return; }                                         // no registry: the page as it was
   bar.append(...VIEWS.map(([v, l]) => h('button', { type: 'button', class: 'ix-chip', 'data-v': v, 'aria-pressed': false, text: l, onclick: () => { prefs.set('view', v === 'arrange' ? 'gallery' : v); $('lxQ').value = ''; find(''); show(v, true); } })));
   let t = 0; $('lxQ').placeholder = `Search ${REG.hubs.length} hubs`; $('lxQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => find($('lxQ').value), 120); }); $('lxFind').addEventListener('submit', (e) => { e.preventDefault(); find($('lxQ').value); $('lxQ').blur(); });

@@ -20,6 +20,8 @@ html[data-scheme="light"] :is(.lx-cat, .lx-cc, .lx-ex, .lx-ar, .lx-map g, .lx-ma
 .lx-a span { display: block; margin-top: 3px; font: 400 15px/1.42 var(--hs-font); color: var(--hs-ink2); overflow-wrap: anywhere; }
 .lx-a small { display: block; margin-top: 3px; font: 400 13px/1.4 var(--hs-font); color: var(--hs-ink3); }
 
+.hs .lx-whole { border-top: 1px solid var(--hs-line); margin-top: 6px; }
+
 /* the bar: search and the ways to look; it stays at the top while he walks */
 .lx-bar { position: sticky; top: 0; z-index: 5; margin-top: 40px; padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--hs-gut) 6px; background: var(--hs-bg); scroll-margin-top: 0; }
 .lx-find { position: relative; display: block; }
@@ -58,7 +60,9 @@ body[data-find] :is(.lx-hall, .lx-view, .lx-yours) { display: none; }
 .dt-page .lx-lead svg.ix-spark { width: calc(100% + 36px); height: 78px; margin: auto -18px 0; padding-top: 10px; }
 .lx-lead-b:not(:has(.ix-spark)) { justify-content: flex-end; padding-bottom: 18px; }
 .lx-cat[data-layout="report"] .lx-lead-b { justify-content: flex-start; }
-.lx-live { padding-bottom: 16px; }
+.lx-lead-b > .lx-live { flex: none; margin-top: auto; padding: 16px 0; }
+.lx-rail-b { margin-top: 8px; }
+.lx-rail-b .lx-v { margin-top: 0; }
 
 /* deck: the others glide sideways */
 .lx-rail { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; margin: 14px calc(-1 * var(--hs-gut)) 0; padding: 4px var(--hs-gut); scroll-snap-type: x proximity; scroll-padding-left: var(--hs-gut); }
@@ -168,7 +172,7 @@ html .lx-view h3.ix-day { padding: 22px 0 12px; font-size: 15px; color: var(--hs
   .lx-cat[data-layout="desk"] .lx-lead { min-height: 340px; }
   .dt-page .lx-cat[data-layout="desk"] .lx-lead svg.ix-spark { height: 150px; }
   .lx-cat:is([data-layout="desk"], [data-layout="report"]) .lx-rail { grid-column: 1 / -1; grid-row: 2; margin-top: 26px; }
-  .lx-rail > .lx-item { flex-basis: 236px; }
+  .lx-rail > .lx-item { flex: 1 0 224px; }
   .dt-page #cat-market .dt-hubs .hs-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dt-page #cat-market .dt-room { aspect-ratio: 3.2; }
   .lx-cat[data-layout="desk"] .lx-list, .lx-cat[data-layout="report"] .lx-list { margin-top: 0; }
