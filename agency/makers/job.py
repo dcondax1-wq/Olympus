@@ -20,7 +20,7 @@ NEEDED = {"name": "the business name", "trade": "what they do, like plumber", "p
           "services": "at least one service"}
 FIELDS = ("_note", "sample", "id", "name", "trade", "phone", "email", "address", "town", "state", "zip", "domain", "hours", "tagline", "about", "services", "areas", "package", "goals", "logo", "photos",
           # optional extras, all of them may be missing
-          "owner_name", "google_review_url", "google_url", "facebook", "instagram", "brand_color", "color", "colors", "contact", "pay", "avg_job", "look", "start", "payment", "reviews", "facts", "notes", "emergency_phone", "needdomain", "lead", "v", "kind", "place")
+          "owner_name", "google_review_url", "google_url", "facebook", "instagram", "brand_color", "color", "colors", "contact", "pay", "avg_job", "look", "start", "payment", "reviews", "facts", "notes", "emergency_phone", "needdomain", "need_domain", "code", "proof", "logo_file", "photo_files", "style", "like", "confirmed", "owner", "lead", "v", "kind", "place")
 STATES = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split())
 MADE_UP = re.compile(r"\b(5[- ]star|five[- ]star|rated|#\s?1\b|number one|voted|award|best in|trusted by|guarantee\w*|testimonial)", re.I)
 PROVE = re.compile(r"\b(licensed|insured|certified|bonded|since \d{4}|\d+\+? years|family[- ]owned|veteran[- ]owned)\b", re.I)
@@ -220,6 +220,19 @@ class Job:
         who = CFG.identity(cfg)
         self.agency = {k: "" if k in who["missing"] else who[k] for k in ("name", "your_name", "phone", "email", "postal_address", "website")}
         self.agency_ready = who["ready"]
+        want = str(raw.get("pay") or "").strip().lower()                     # how they pay: "once", "none" (nothing upfront, Starter only), else both ways are shown
+        self.pay = "none" if want in ("none", "no_upfront", "monthly") else "once" if want in ("once", "deposit") else "both"
+        if self.package["id"] != "starter":
+            if self.pay == "none":
+                self.warnings.append(f"They asked for nothing upfront, but that plan is only for the Starter site: the papers show the {self.package['name']} price.")
+            self.pay = "once"
+        for k, say in (("proof", "They wrote this to be checked before it goes on any page: "), ("like", "A website they like: "), ("style", "The look they picked: "), ("logo_file", "Their logo file, sent along: "), ("photo_files", "Their photos, sent along: ")):
+            v = raw.get(k)
+            v = ", ".join(map(str, v)) if isinstance(v, list) else str(v or "").strip()
+            if v:
+                self.warnings.append(say + v[:300])
+        if raw.get("need_domain") and not self.domain:
+            self.warnings.append("They have no web address yet: buy it in their name, not yours.")
         if not self.agency_ready:
             self.warnings.append("Your agency's name, phone and email are not set yet (agency/config.json): the pages leave a line to fill in.")
         self.cfg = cfg

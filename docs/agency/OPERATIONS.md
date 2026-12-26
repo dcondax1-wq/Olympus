@@ -38,14 +38,14 @@ What we make, what it costs, and the one page you both keep.
 1. Read the intake once, out loud. Call back about anything unclear. (5 min)
 2. Make the files from the intake. Open the proposal and check the package and the price. (3 min, the tool)
 3. Walk the owner through it by phone, then send it from your own mail. (12 min)
-4. They reply "I agree" and pay the deposit. Save both. (5 min)
+4. They reply "I agree" and make the first payment. Save both. (5 min)
 
 **Checklist**
 
 - [ ] Business name and address spelled the way they spell it
 - [ ] The package is the one they said yes to
 - [ ] Their yes is in writing
-- [ ] The deposit has cleared, not just been promised
+- [ ] The first payment has cleared, not just been promised
 
 **Gate: the client does not see it before**
 

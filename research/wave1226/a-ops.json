@@ -1,14 +1,66 @@
-{"lane":"a-ops","done":false,
-"summary":"One client file now makes all 12 services for a client in under a second, and a new page tells you the next step for each client.",
-"items":[
-{"t":"python -m agency.deliver client.json makes 12 numbered folders, one page the client opens, and a separate folder only for you","k":"new","p":"agency/deliver.py"},
-{"t":"Run the agency: the next step for the client who needs you first, checks before they see anything, time and dollars per package (times are estimates)","k":"new","p":"tools/web_public/agency/ops/index.html"},
-{"t":"Website, brand kit, posts and cards wear one color and one mark; the website decides, or the color in the client file","k":"fix","p":"agency/deliver.py"},
-{"t":"Your agency name, phone and email come from one place: identity() in agency/config.py; until they are set the pages leave a line to fill in","k":"new","p":"agency/config.py"},
-{"t":"16 social posts now come in 9 layouts for the sample; a photo post cannot be saved without a photo; days of remembrance get no confetti","k":"fix","p":"agency/makers/talk.py"},
-{"t":"Copy buttons and check rows are 48 px; 18 pages audited light and dark, phone and desktop: nothing under 44 px, no sideways scroll","k":"fix","p":"agency/makers/shell.py"},
-{"t":"The steps, times, checks and gates of all 12 services as a document","k":"new","p":"docs/agency/OPERATIONS.md"},
-{"t":"Seven of the 12 services have no price in the price book, so they show as extras without a price","k":"found","p":"agency/pricebook.json"},
-{"t":"The website tool darkens a bright brand color for its mark (yellow turned olive for the sample cafe)","k":"found","p":"agency/multisite.py"}],
-"wire":["link agency/ops/index.html (Run the agency) from tools/web_public/renaissance/agency.html","tools/web_public/sw.js: run python tools/bump_versions.py --apply --base origin/pc after the merge","agency/proposal.py: read the agency's name, phone and email from agency.config.identity()"],
-"left":["Yes or no: a price for reviews, missed calls, social, ads, email, local search and brand kit when sold alone","tests/test_w26_a_all.py: agreement-full.html shows $10, which is not a price book price"]}
+{
+ "lane": "a-ops",
+ "done": false,
+ "summary": "One client file now makes all 12 services for a client in under a second, and a new page tells you the next step for each client.",
+ "items": [
+  {
+   "t": "python -m agency.deliver client.json makes 12 numbered folders, one page the client opens, and a separate folder only for you",
+   "k": "new",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "Run the agency: the next step for the client who needs you first, checks before they see anything, time and dollars per package (times are estimates)",
+   "k": "new",
+   "p": "tools/web_public/agency/ops/index.html"
+  },
+  {
+   "t": "Website, brand kit, posts and cards wear one color and one mark; the website decides, or the color in the client file",
+   "k": "fix",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "Your agency name, phone and email come from one place: identity() in agency/config.py; until they are set the pages leave a line to fill in",
+   "k": "new",
+   "p": "agency/config.py"
+  },
+  {
+   "t": "16 social posts now come in 9 layouts for the sample; a photo post cannot be saved without a photo; days of remembrance get no confetti",
+   "k": "fix",
+   "p": "agency/makers/talk.py"
+  },
+  {
+   "t": "Copy buttons and check rows are 48 px; 18 pages audited light and dark, phone and desktop: nothing under 44 px, no sideways scroll",
+   "k": "fix",
+   "p": "agency/makers/shell.py"
+  },
+  {
+   "t": "15 odd or hostile client files tried: wrong ones get a plain sentence, the rest make 12 of 12, no script gets through",
+   "k": "test",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "The steps, times, checks and gates of all 12 services as a document",
+   "k": "new",
+   "p": "docs/agency/OPERATIONS.md"
+  },
+  {
+   "t": "Six of the 12 services (local search, missed calls, social, ads, email, brand kit) are in no package and have no price in the price book, so they show as extras without a price",
+   "k": "found",
+   "p": "agency/pricebook.json"
+  },
+  {
+   "t": "The website tool darkens a bright brand color for its mark (yellow turned olive for the sample cafe)",
+   "k": "found",
+   "p": "agency/multisite.py"
+  }
+ ],
+ "wire": [
+  "link agency/ops/index.html (Run the agency) from tools/web_public/renaissance/agency.html",
+  "tools/web_public/sw.js: run python tools/bump_versions.py --apply --base origin/pc after the merge",
+  "agency/proposal.py: read the agency's name, phone and email from agency.config.identity()"
+ ],
+ "left": [
+  "Yes or no: a price for local search, missed calls, social, ads, email and brand kit when sold alone",
+  "tests/test_w26_a_all.py: agreement-full.html shows $10, which is not a price book price"
+ ]
+}
