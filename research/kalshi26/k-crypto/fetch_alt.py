@@ -12,7 +12,7 @@ def px(t):
 
 
 m = kx.get("markets", event_ticker="KX%sD-26DEC2217" % sym, limit=1000)["markets"]
-ks = sorted((float(x["floor_strike"]), x["ticker"].split("-T")[1]) for x in m); step = min(round(b[0] - a[0], 8) for a, b in zip(ks, ks[1:])); off = ks[0][0] - round(ks[0][0] / step) * step; dec = len(ks[0][1].split(".")[1]) if "." in ks[0][1] else 0
+ks = sorted((float(x.get("floor_strike") or (x.get("custom_strike") or {}).get("floor_strike") or 0), x["ticker"].split("-T")[1]) for x in m if "-T" in x["ticker"]); step = min(round(b[0] - a[0], 8) for a, b in zip(ks, ks[1:])); off = ks[0][0] - round(ks[0][0] / step) * step; dec = len(ks[0][1].split(".")[1]) if "." in ks[0][1] else 0
 print(sym, len(ks), ks[:3], ks[-1], "step", step, "off", off, "decimals", dec, flush=True)
 days, out = [], []; d = dt.date(2026, 12, 25)
 while d >= dt.date(2026, 11, 15):

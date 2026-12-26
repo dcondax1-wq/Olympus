@@ -7,7 +7,7 @@ import kx, spot
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "data", "last_%s.jsonl" % "".join(sys.argv[2:4]))
 def window(sym, i):
     """one request a market. ETH: 46 to 3 s before the end. BTC prints about 50 trades a second, so by turns (fixed before): the slice for the 30 s rule, or for the 12 s rule"""
-    return (-46, -3) if sym == "ETH" else ((-30, -21) if i // 2 % 2 == 0 else (-12, -3))
+    return (-46, -3) if sym == "ETH" else ((-30, -25) if i // 2 % 2 == 0 else (-12, -7))
 
 
 def markets(sym):
