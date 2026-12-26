@@ -8,6 +8,7 @@
 //   ctx.chart    core/chart.js   nq(el, opts), line(el, series, opts), bars(...)
 //   ctx.feed     core/feed.js    the NQ bars this site already has (delayed 10+ min or the last session)
 //   ctx.exp      core/exp.js     await ctx.exp() -> that module, or null while the file is missing
+//   ctx.research()               await -> core/research.js (the loop on this device: run, add, list, status), or null while missing
 //   ctx.go(hash)                 go('#/library/abc') or go('library/abc')
 //   ctx.ask(text)                opens the analyst with that question
 //   ctx.path / ctx.query         '#/library/abc?tab=x' -> path ['abc'], query {tab:'x'}
@@ -98,6 +99,8 @@ function parse() {
 }
 let expP = null;
 const exp = () => { if (!expP) expP = import('./core/exp.js').catch(() => { expP = null; return null; }); return expP; };
+let resP = null;
+const research = () => { if (!resP) resP = import('./core/research.js').then((m) => m.default || m.research).catch(() => { resP = null; return null; }); return resP; };
 async function leave() { const c = cur; cur = { id: null, page: null, offs: [], ctx: null }; c.offs.splice(0).forEach((f) => { try { f(); } catch (e) { console.error(e); } }); try { if (c.page && c.page.unmount) await c.page.unmount(); } catch (e) { console.error(e); } }
 async function route() {
   const r = parse(), me = ++turn; close();
@@ -113,7 +116,7 @@ async function route() {
   try { page = (await import(`./pages/${r.id}.js?v=${V}`)).default; } catch (e) { why = e; }
   clearTimeout(slow); if (me !== turn) return;
   el.replaceChildren();
-  const ctx = { store, ui, chart, feed, exp, go, ask, path: r.path, query: r.query, off: (f) => { if (typeof f === 'function') offs.push(f); return f; } };
+  const ctx = { store, ui, chart, feed, exp, research, go, ask, path: r.path, query: r.query, off: (f) => { if (typeof f === 'function') offs.push(f); return f; } };
   if (!page) {
     let gone = true; try { gone = (await fetch(`./pages/${r.id}.js`, { method: 'HEAD' })).status === 404; } catch (e) { /* offline */ }
     if (me !== turn) return; if (!gone) console.error(why);
@@ -133,7 +136,7 @@ function tick() {
 let phone = null;
 async function pills() {
   const s = await store.data('status'), e = engineState(s);
-  if (phone && phone.running) fill(engine, ui.dot('ai'), h('span', 'Phone testing')); else fill(engine, ui.dot(e.tone), h('span', h('i.wide', 'Engine '), e.name));
+  if (phone && phone.running) fill(engine, ui.dot('ai'), h('span', phoneW() ? 'Phone testing' : 'Testing here')); else fill(engine, ui.dot(e.tone), h('span', h('i.wide', 'Engine '), e.name));
   engine.title = (phone && phone.running ? 'This phone is running experiments while the page is open. ' : '') + e.line; engine.setAttribute('aria-label', 'Research engine: ' + e.name);
 }
 function paintTape(b) {
@@ -154,10 +157,13 @@ addEventListener('keydown', (e) => {
 });
 
 window.__atlas = { store, go, ask, feed };          // for the tests
-store.on('data:status', pills); store.on('phone', (p) => { phone = p; pills(); }); store.on('palette', palette); store.on('shortcuts', shortcuts);
+store.on('data:status', pills); store.on('phone', (p) => { phone = p; pills(); });
+// the research loop on this device: real tests in a worker, while a page is open; his switch (Settings, Analyst) keeps it off
+setTimeout(async () => { if (!navigator.webdriver || /[?&]loop=1/.test(location.search)) { const r = await research(); if (r) r.start(); } }, 5000); store.on('palette', palette); store.on('shortcuts', shortcuts);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) store.refresh('status').then(pills); });
 setInterval(() => { if (!document.hidden) store.refresh('status').then(pills); }, 120000);
 paintTape(null); fill(dataPill, ui.dot('mute'), h('span', 'Data')); fill(engine, ui.dot('mute'), h('span', 'Engine'));
 tick(); pills(); feed.subscribe((s) => paintTape(feed.quote(s)));
 if (reduced.matches) document.body.classList.add('calm');
 route();
+function phoneW() { return matchMedia('(max-width: 760px)').matches; }
