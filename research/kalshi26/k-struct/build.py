@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = {
     "V1:KXVENEZUELALEADER-26DEC31": ("BET", "Kalshi does not mark this event as one-winner, and its rules let two people qualify (one sworn in, one serving). Two YES would pay $9 on a $10 set."),
     "V1:KXTSAXMASPEAKDAY-26": ("REAL", "Only one day can be the busiest; on a tie the YES holders share $1 and NO gets the rest, so the set still pays its minimum."),
+    "V3:KXGOVTCUTS-28": ("REAL", "Spending $1000bn below the Q4 2024 level is also $250bn below it; same series, same quarters."),
+    "V5:KXIMPEACH-29": ("NEAR", "Impeached before Jan 1 is also before Jan 20; only the later contract spells out that the president must be in office when it passes."),
     "V8:RSA1024-2027": ("REAL", "Both: verifiable prime factors of RSA-1024 first released before Jan 1 2028."),
     "V8:RSA1024-2028": ("REAL", "Both: verifiable prime factors of RSA-1024 first released before Jan 1 2029."),
     "V8:CRUZRUN-2026": ("REAL", "Kalshi asks for a public announcement reported by a source; every such announcement also counts on Polymarket."),

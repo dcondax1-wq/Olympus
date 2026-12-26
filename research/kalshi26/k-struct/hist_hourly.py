@@ -56,7 +56,7 @@ def main(out, coin, hours):
         for ts in range(t - 3540, t + 1, 60):                                    # a contract without a new quote keeps its last one
             held.update(q.get(ts, {}))
             legs = [(k, *board[k], b if b and b > 0 else None, a if a and a < 1 else None, 1.0) for k, (b, a) in held.items() if k in board]
-            if len(legs) < 10:
+            if len(legs) < 5:
                 continue
             x = s.cycles(legs, .01)
             rows.append({"ts": ts, "n": len(legs), "edge": round(x[0], 5) if x else 0, "legs": [(a, sd, held[a]) for a, sd in x[1]] if x else [], "with15m": m15 in held})
