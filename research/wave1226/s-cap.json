@@ -71,6 +71,7 @@
  "left": [
   "Older results that used the old random-day test were not all re-run",
   "True fills are known from 11 signals; about 23 more would pin the cost",
-  "tests holidays (NQ data ends mid-session on 12-23) and athena (3 of 46) fail the same way on pc without this branch"
+  "Tests that fail the same way on plain pc without this branch: holidays, athena, learn_night, liquidity_draws, nq_markets, import_roll, f7_paper, combo_50k (38 of 40), second (24 of 37), privacy_sweep, no_real_last4, public_build_privacy (58 of 60). The second suite is the ATLAS replay: worth a look",
+  "Not finished here: lit_live, combo_25k, second_route and combo_50k's October part (long live-bot replays); no bot file is touched on this branch. Browser suites not run: no screen changed"
  ]
 }
