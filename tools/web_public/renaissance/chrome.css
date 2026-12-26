@@ -74,7 +74,7 @@ nav.oc-tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 600p
 nav.oc-tabbar li { margin: 0; padding: 0; list-style: none; }
 nav.oc-tabbar li::before, nav.oc-tabbar li::marker { content: none; }
 nav.oc-tabbar a { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box;
-  font: 500 11px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
+  font: 500 12px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
   text-decoration: none !important; background: none !important; border: 0 !important; box-shadow: none !important; letter-spacing: 0; text-transform: none;
   -webkit-tap-highlight-color: transparent; transition: color .18s cubic-bezier(.2, .7, .2, 1); }
 nav.oc-tabbar a svg { width: 24px; height: 24px; display: block; flex: none; }
