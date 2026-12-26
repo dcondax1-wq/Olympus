@@ -86,7 +86,7 @@ const gaugeKey = span => h('p', 'gkey', h('span', '', h('i', 'be'), 'Break-even 
 
 /* ---- views */
 const V = {};
-const ctx = { D, row, spanOf, gaugeKey, link, kv, bal, go, draw: () => draw() };
+const ctx = { D, row, spanOf, gaugeKey, link, kv, bal, balance: () => balance().querySelector('form'), go, draw: () => draw() };
 V.floor = () => L.view(ctx);
 V.overview = () => {
   const [t, d] = verdict(), a = D.acc, o = [];

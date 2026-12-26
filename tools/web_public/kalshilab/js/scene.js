@@ -1,4 +1,4 @@
-/* KALSHI LAB, the floor in 3D. Everything in it is a number of the page: one desk a strategy; its lamp burns when the strategy is in the scanner now;
+/* KALSHI LAB, the floor in 3D. Everything in it is a number of the page: one desk a strategy; its lamp burns when the strategy is in the scanner;
  * the steps beside the screen are its evidence level (0 to 5); the screen shows its tested result against zero, with the 95% range; the wall holds 100
  * bulbs, one for each settled paper bet of the leading desk (blue won, rose lost). Drawn only when something changes, so it costs no battery. */
 import * as THREE from '../../jarvis/three.module.min.js';
@@ -30,7 +30,7 @@ export function stage(el, onPick) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(44, 1, .1, 120), pool = glow(); scene.fog = new THREE.Fog(BG, 20, 46);
   scene.add(new THREE.HemisphereLight(0xa9cdea, 0x142130, 2.1)); const key = new THREE.DirectionalLight(0xcfe6f8, 1.5); key.position.set(-6, 12, 8); scene.add(key);
   const labels = document.createElement('div'); labels.className = 'st-l'; labels.setAttribute('aria-hidden', 'true'); el.append(labels);
-  let world = null, hits = [], lamps = [], desks = [], lead = null, size = [0, 0], cols = 0, raf = 0, opened = false, hover = null, focus = new THREE.Vector3(), R = 20, wide = 10, deep = 10;
+  let world = null, edge = [], hits = [], lamps = [], desks = [], lead = null, size = [0, 0], cols = 0, raf = 0, opened = false, hover = null, focus = new THREE.Vector3(), R = 20, wide = 10, deep = 10;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function build() {
@@ -62,21 +62,22 @@ export function stage(el, onPick) {
       const hit = new THREE.Mesh(box(2.7, 2, 2.9), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(x, 1, z + .4); hit.userData.d = d; world.add(hit); hits.push(hit);
     }
     /* the wall: 100 bulbs */
-    const wz = -deep - .6, ww = Math.max(10.4, wide + 1.2), gap = (ww - 1.4) / 20; const wall = new THREE.Mesh(box(ww, gap * 5 + .9, .2), std(0x142130, .7, .1)); const wy = .9 + (gap * 5 + .9) / 2; wall.position.set(0, wy, wz); world.add(wall);
+    const wz = -deep - .6, ww = Math.max(10.4, wide + 1.2), PR = cols === 4 ? 20 : 25, PL = 100 / PR, gap = (ww - 1.4) / PR; const wall = new THREE.Mesh(box(ww, gap * PL + .9, .2), std(0x142130, .7, .1)); const wy = .9 + (gap * PL + .9) / 2; wall.position.set(0, wy, wz); world.add(wall);
     const off = new THREE.MeshBasicMaterial({ color: 0x33506a }), dots = [], O = new THREE.Object3D(), ball = new THREE.CircleGeometry(gap * .27, 20);
-    for (let i = 0; i < 100; i++) dots.push([(i % 20 - 9.5) * gap, wy + (2 - Math.floor(i / 20)) * gap, i < lead.length ? lead[i] : null]);
+    for (let i = 0; i < 100; i++) dots.push([(i % PR - (PR - 1) / 2) * gap, wy + ((PL - 1) / 2 - Math.floor(i / PR)) * gap, i < lead.length ? lead[i] : null]);
     for (const [q, mat] of [[null, off], [true, new THREE.MeshBasicMaterial({ color: 0x7cc6f5, toneMapped: false })], [false, new THREE.MeshBasicMaterial({ color: ROSE, toneMapped: false })]]) {
       const l = dots.filter(x => x[2] === q); if (!l.length) { mat.dispose(); continue; } const im = new THREE.InstancedMesh(q === null ? new THREE.RingGeometry(gap * .19, gap * .27, 24) : ball, mat, l.length);
       l.forEach((x, i) => { O.position.set(x[0], x[1], wz + .115); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.computeBoundingSphere(); lit.add(im);
     }
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0x0c1722, emissive: BG, emissiveIntensity: .82, roughness: .55, metalness: .1, transparent: true, opacity: .84 })); floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1; world.add(floor);
+    edge = [[-ww / 2, wy + gap * PL / 2 + .45, wz], [ww / 2, wy + gap * PL / 2 + .45, wz]]; for (const [d, x, z] of place) edge.push([x - 1.15, 0, z + 1.3], [x + 1.15, 0, z + 1.3]); edge.push([0, 0, front.length ? 2.9 : 1.6]);
     focus.set(0, .7, -deep / 2 + GZ / 2 - .2); frame(); tags(place);
   }
   const V = new THREE.Vector3();
-  function frame() {                                       // the whole floor always fits, on any shape of screen
-    const [w, h] = size; if (!w) return; cam.aspect = w / h; const tall = w / h < 1.3, up = tall ? .74 : .4; const top = 1.8 + (Math.max(10.4, wide + 1.2) - 1.4) / 4;
-    let r = 8; const P = []; const W = Math.max(wide / 2 + .1, 5.2); for (const x of [-W, W]) for (const [y, z] of [[0, 1.9], [top, -deep - .5], [0, -deep]]) P.push([x, y, z]);
-    for (; r < 60; r += .4) { put(r, up); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); if (P.every(p => { V.set(...p).project(cam); return Math.abs(V.x) < .97 && V.y < .97 && V.y > -.97; })) break; }
+  function frame() {                                       // as close as the desks, the names and the wall allow, on any shape of screen
+    const [w, h] = size; if (!w) return; cam.aspect = w / h; cam.clearViewOffset(); const tall = w / h < 1.3, up = tall ? .62 : .36, P = [...edge]; let r = 7, a = 0, b = 0;
+    for (; r < 60; r += .25) { put(r, up); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); let x = 0; a = 9; b = -9; for (const p of P) { V.set(...p).project(cam); if (V.z > 1) { x = 9; break; } x = Math.max(x, Math.abs(V.x)); a = Math.min(a, V.y); b = Math.max(b, V.y); } if (x < .95 && b - a < 1.84) break; }
+    cam.setViewOffset(w, h, 0, -(a + b) / 2 * h / 2, w, h);
     R = r; cam.userData.up = up; scene.fog.near = r + 1; scene.fog.far = r + deep + 26;
   }
   const put = (r, up) => { cam.position.set(0, focus.y + Math.sin(up) * r, focus.z + Math.cos(up) * r); cam.lookAt(focus); };
@@ -89,8 +90,8 @@ export function stage(el, onPick) {
       e.style.transform = `translate(${X - b}px,${Math.min(h - e.offsetHeight - 2, y)}px)`; e.style.visibility = hit ? 'hidden' : ''; if (!hit) used.push([X, b, y]); }
   }
   const lampAt = k => lamps.forEach((l, i) => { const v = Math.max(0, Math.min(1, k * (lamps.length + 1.5) - i)); if (l.L) l.L.intensity = 9 * v; l.mats.forEach(m => { m.opacity = v; }); l.bulbs.forEach(m => m.color.setHex(0x22364a).lerp(new THREE.Color(ICE), v)); });
-  const draw = () => { raf = 0; put(R, cam.userData.up); cam.updateMatrixWorld(); gl.render(scene, cam); tagsAt(); };
-  const ask = () => { if (!raf && el.isConnected && size[0]) raf = requestAnimationFrame(draw); };
+  const draw = () => { raf = 0; if (!el.isConnected || !world) return; put(R, cam.userData.up); cam.updateMatrixWorld(); gl.render(scene, cam); tagsAt(); };
+  const ask = () => { if (!raf && size[0]) raf = requestAnimationFrame(draw); };
   function open() {                                        // once: walk in, the lamps come on in rank order
     opened = true; labels.style.opacity = 0; const t0 = performance.now(), T = 1700;
     const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / T)), e = 1 - (1 - k) ** 3; put(R * (1.32 - .32 * e), cam.userData.up + .22 * (1 - e)); lampAt(Math.max(0, (k - .25) / .75)); cam.updateMatrixWorld(); gl.render(scene, cam); if (k < 1 && el.isConnected) requestAnimationFrame(step); else { lampAt(1); draw(); labels.style.opacity = 1; } };
@@ -103,8 +104,9 @@ export function stage(el, onPick) {
   gl.domElement.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; const d = pick(ev); if (d !== hover) { hover = d; gl.domElement.style.cursor = d ? 'pointer' : ''; tip.hidden = !d; if (d) tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: d.name }), Object.assign(document.createElement('span'), { textContent: d.tag || '' })); }
     if (d) { const b = el.getBoundingClientRect(); tip.style.transform = `translate(${Math.min(b.width - tip.offsetWidth - 8, ev.clientX - b.left + 14)}px,${Math.max(8, ev.clientY - b.top - 62)}px)`; } });
   gl.domElement.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; });
-  new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h || (w === size[0] && h === size[1])) return; size = [w, h]; gl.setSize(w, h, false); const c = w < 560 ? 4 : 6; if (c !== cols && desks.length) { cols = c; build(); } else { cols = c; frame(); }
+  new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h || (w === size[0] && h === size[1])) return; size = [w, h]; gl.setSize(w, h, false); const c = w < 560 ? 4 : 7; if (c !== cols && desks.length) { cols = c; build(); } else { cols = c; frame(); }
     if (!opened && desks.length && !calm) open(); else { opened = true; ask(); } }).observe(el);
+  gl.domElement.addEventListener('webglcontextrestored', ask); document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); });
   let sig = '';
   return { set(l, won) { const q = JSON.stringify([l.map(d => [d.id, d.name, d.verdict, d.running, d.level, d.test]), won]); if (q === sig) return ask(); sig = q; desks = l; lead = won; if (cols) { build(); ask(); } }, ask };
 }

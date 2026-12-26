@@ -20,7 +20,8 @@ export function desks(strats, ranking, trades, positions, byStrategy) {
     const v = ORDER[q.verdict] !== undefined ? q.verdict : r === null && lv === 0 ? 'dead' : s.running ? 'paper' : 'watch';
     const c = num(q.cents), per = num(n.netPer$1);
     const test = c !== null ? { unit: 'c', v: c, lo: num(q.lo), hi: num(q.hi) } : per !== null ? { unit: '%', v: per * 100, lo: num(n.ciLow) === null ? null : n.ciLow * 100, hi: num(n.ciHigh) === null ? null : n.ciHigh * 100 } : null;
-    return { id, name: String(first(q, 'name') || s.name || id), raw: s, verdict: v, ranked: r !== null, rank: num(q.rank) ?? num(s.rank), running: s.running === true, level: lv, test,
+    const seen = test === null && num(n.hits) !== null ? { n: num(n.hits), c: num(n.medianCents) } : null;
+    return { id, seen, name: String(first(q, 'name') || s.name || id), raw: s, verdict: v, ranked: r !== null, rank: num(q.rank) ?? num(s.rank), running: s.running === true, level: lv, test,
       n: num(q.n) ?? num(n.bets), days: num(q.days) ?? num(n.days), win: num(q.winRate) ?? num(n.winRate), price: num(q.price) ?? num(n.avgPrice), week: num(q.week) ?? (id === CLOCK ? 15 : null), room: num(q.room), streak: num(q.streak),
       perWeek: banks(q.perWeek), ifReal: banks(q.ifReal), why: text(q.why) || text(s.hypothesis), kill: text(q.kill) || text(s.fails), says: text(q.note) || text(s.verdict),
       settled: mine.length, events: new Set(mine.map(t => t.event)).size, won: mine.filter(t => t.won).length, net: mine.reduce((a, t) => a + t.pnl, 0), results: [...mine].sort((a, b) => (a.settled || 0) - (b.settled || 0)).map(t => t.pnl > 0),
