@@ -48,3 +48,12 @@ Total planned: **72 variants**. Any added later is written under "Added" with th
 - 17:25 F "what did the market miss": one regression on FIT of (settled - market centre) on: blend minus centre, blend revision in the last 6-12 h, temperature now minus the blend's path,
   yesterday's market miss in that city, yesterday's average miss in the other cities. Bet when the shifted distribution beats ask + fee by 3c / 6c. Evening, morning, high = 4 variants
   (lows: fitted on Sep 4 - Oct 7, judged on Oct 8 - Nov 9 = 4 more).
+- 17:27 G calm favourite, absolute: evening before, high, blend spread 2F or less (no rolling rank), buy YES on the favourite bucket = 1 variant; the same with 1F or less = 1; the same with the favourite AND its warmer / colder
+  neighbour (the two most likely buckets) = 1. Counted: 3. Seen on FIT + CHECK before this line: small-spread evenings, favourite priced 50.7c (middle) and won 56.9%, so CHECK is not clean for G; only FINAL is.
+
+## Frozen before FINAL is opened (17:28)
+Mechanical carry list (positive in FIT and CHECK; lows: positive in both halves of CHECK; at least 5 bets in each part). Nothing else is read on Nov 11 - Dec 25:
+1. A2 calm evening high favourite yes  2. A spread evening low gap 3c  3. B own bias 30d morning gap 3c  4. B own bias 60d morning gap 3c
+5. C late day high 14h gap 3c  6. C late day high 14h gap 6c  7. G calm favourite, spread 1F or less  8. G calm favourite, spread 2F or less
+Not carried although positive somewhere: C high 12h 6c (4 bets in FIT), all late-day lows (under 7 bets), B2 (only one month), F evening low 3c (one half was its fitting data).
+Variants counted so far: A 8, A2 16, B 12, B2 2, C 20, C2 2 x 2, C3 2, F 8, G 3 = **75**. Bar for FINAL: 5% / 8 carried = p under 0.00625 one-sided; for the whole hunt 5% / 75.
