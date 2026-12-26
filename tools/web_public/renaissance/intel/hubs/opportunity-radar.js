@@ -16,6 +16,7 @@ export default {
   id: 'opportunity-radar', range: false,
   async preview(el, core) { const l = opportunities(await world(core)); el.append(h('div', 'mi mi-pv', h('b', '', l[0] ? l[0].title : 'Nothing stands out'), h('small', '', l[0] ? l[0].benefit : 'It looks at your subscriptions, clients, tasks and tests'))); },
   async mount(el, ctx) {
+    if (ctx.wide) ctx.wide(true);
     const W = await world(ctx.core), l = opportunities(W), root = h('div', 'mi'); clear(el).append(root); this.root = root;
     root.append(lead(l.length ? `${plural(l.length, 'opportunity', 'opportunities')} in reach` : 'Nothing stands out today', l.length ? 'The closer to the middle, the less work. A bigger dot, a bigger benefit.' : 'That can be good news, or too little on file.'));
     if (!l.length) { root.append(h('div', 'mi-acts', link('Add your costs', 'money.html', 'mi-btn is-main'), link('Open the Planner', 'planner.html', 'mi-btn'))); return; }

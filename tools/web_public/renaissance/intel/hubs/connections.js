@@ -1,5 +1,5 @@
 // Hub 63, CONNECTIONS (lane d-mind): what moves together across his days. Always with the number of days, never "because".
-import { connections, linkWords, LEVEL, MIN_DAYS, fmtVal, plural, daily, mine, src } from '../mind.js';
+import { P, connections, linkWords, LEVEL, MIN_DAYS, fmtVal, plural, daily, mine, src } from '../mind.js';
 import { h, s, clear, lead, head, kv, evidence, world, link, itemLine } from '../mindui.js';
 
 const AREA = { schedule: 'Schedule', habits: 'Habits', market: 'NQ', olympus: 'Olympus', planner: 'Tasks', focus: 'Deep work', agency: 'Agency', trading: 'Trading', money: 'Money' }, ORDER = Object.keys(AREA);
@@ -25,12 +25,13 @@ function open(p, W) {
   const w = linkWords(p), m = Math.max(Math.abs(p.up.v), Math.abs(p.down.v), 1e-9), bar = (l, v, dim) => { const i = h('i'); i.style.width = `${Math.max(2, (Math.abs(v) / m) * 100)}%`; if (dim) i.dataset.dim = ''; return h('div', '', h('span', '', l), h('b', '', fmtVal(v, p.b.unit)), h('div', 'mi-bar', i)); }, chip = h('span', 'mi-chip', LEVEL[p.level]); chip.dataset.l = p.level;
   const two = p.a.unit === 'yes/no' ? ['On those days', 'On other days'] : [`${p.a.label} above usual`, 'Other days'];
   return h('div', '', chip, h('p', 'mi-t', w.title), h('div', 'mi-two', bar(two[0], p.up.v), bar(two[1], p.down.v, 1)), dots(p),
-    kv([['Days', `${w.size}, ${p.from} to ${p.to}`], ['Strength', w.strength], ['Both halves', p.both ? 'The same direction in the first and the second half' : 'Not the same in both halves, so do not lean on it'], ['Chance', p.level === 'steady' ? 'Unlikely to be luck, even after counting every pair tried' : 'With this many pairs tried, one like this can turn up by luck'], ['Weekends', 'Already taken out: weekdays are compared with weekdays'], ['Not a cause', 'Together, not because. A third thing, such as a calm week, can move both']]), evidence([p.a, p.b].map((x) => (x.private ? mine(x.src) : src(W, x.src))).filter((x, i, l) => l.findIndex((y) => y.label === x.label) === i)));
+    kv([['Days', `${w.size}, ${P.dayShort(p.from)} to ${P.dayShort(p.to)}`], ['Strength', w.strength], ['Both halves', p.both ? 'The same direction in the first and the second half' : 'Not the same in both halves, so do not lean on it'], ['Chance', p.level === 'steady' ? 'Unlikely to be luck, even after counting every pair tried' : 'With this many pairs tried, one like this can turn up by luck'], ['Weekends', 'Already taken out: weekdays are compared with weekdays'], ['Not a cause', 'Together, not because. A third thing, such as a calm week, can move both']]), evidence([p.a, p.b].map((x) => (x.private ? mine(x.src) : src(W, x.src))).filter((x, i, l) => l.findIndex((y) => y.label === x.label) === i)));
 }
 export default {
   id: 'connections', range: false,
   async preview(el, core) { const W = await world(core), C = connections(W), p = C.pairs.find((x) => x.level !== 'none'); el.append(h('div', 'mi mi-pv', h('b', '', p ? linkWords(p).line : C.checked ? 'No link holds up yet' : 'Waiting for 20 shared days'), h('small', '', p ? `${LEVEL[p.level]}, ${p.n} days` : C.checked ? `${plural(C.checked, 'pair')} checked` : C.few.length ? `The closest pair has ${C.few[0].n}` : 'Starts with your Planner'))); },
   async mount(el, ctx) {
+    if (ctx.wide) ctx.wide(true);
     const W = await world(ctx.core), C = connections(W), root = h('div', 'mi'), seen = C.pairs.filter((p) => p.level !== 'none'); clear(el).append(root); this.root = root;
     const n = C.steady, title = n ? `${plural(n, 'link')} ${n === 1 ? 'holds' : 'hold'} up so far` : seen.length ? 'One or two hints, nothing solid' : C.checked ? 'Nothing moves together yet' : 'Too few days to say';
     root.append(lead(title, C.checked ? `${plural(C.checked, 'pair')} of daily numbers were checked, the same day and the day after. The bar rises with every pair tried.` : `A link needs ${MIN_DAYS} days with both numbers. Use the Planner, focus timer and habits, and this fills itself.`));
