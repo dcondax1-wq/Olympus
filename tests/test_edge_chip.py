@@ -164,8 +164,8 @@ def part_d():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     L = o["lines"]
-    check("d. the chip line, exactly: 'ZEUS edge: GREEN · last 40 sessions PF 3.8 vs 2026 3.9 · data to Nov 6'",
-          L["main"] == "ZEUS edge: GREEN · last 40 sessions PF 3.8 vs 2026 3.9 · data to Nov 6" and L["level"] == "good", L)
+    check("d. the chip line, exactly: 'Zlarior edge: GREEN · last 40 sessions PF 3.8 vs 2026 3.9 · data to Nov 6'",
+          L["main"] == "Zlarior edge: GREEN · last 40 sessions PF 3.8 vs 2026 3.9 · data to Nov 6" and L["level"] == "good", L)
     check("d. ATLAS the same way, said to be fixed size: 'ATLAS: AMBER · last 40 sessions PF 1.9 vs 2026 2.8 (fixed size) · data to Oct 16' (+ old: 25 days)",
           L["atlas"] == "ATLAS: AMBER · last 40 sessions PF 1.9 vs 2026 2.8 (fixed size) · data to Oct 16 (old)" and L["atlasLevel"] == "warn", L)
     check("d. data over a week old says (old)", o["linesOld"]["main"].endswith("data to Nov 6 (old)") and o["linesOld"]["atlas"].endswith("(old)"), o["linesOld"])
@@ -174,12 +174,12 @@ def part_d():
     check("d. junk in -> null (no chip), never throws", o["junk"] == [None, None, None, None], o["junk"])
     check("d. RED / AMBER rows", o["linesPc"]["light"] == "AMBER" and o["linesPc"]["atlasLevel"] == "bad" and "data to Nov 17" in o["linesPc"]["main"], o["linesPc"])
     allh = " ".join(o["helpG"] + o["helpA"] + o["helpR"])
-    check("d. tap text: what it means, nothing automatic, ZEUS Lab will propose, the buy rule (AMBER wait for a payout, RED do not buy)",
-          "last 40 sessions" in allh and "Nothing automatic" in allh and "ZEUS Lab will propose" in allh and "Wait for the next payout" in allh
+    check("d. tap text: what it means, nothing automatic, Claude will propose, the buy rule (AMBER wait for a payout, RED do not buy)",
+          "last 40 sessions" in allh and "Nothing automatic" in allh and "Claude will propose" in allh and "Wait for the next payout" in allh
           and "Do not buy a new eval while RED" in allh and "fixed size" in allh)
-    check("d. 'now' line follows the worst light: GREEN nothing to do, AMBER (ATLAS) wait, RED (ATLAS) ZEUS Lab will propose",
+    check("d. 'now' line follows the worst light: GREEN nothing to do, AMBER (ATLAS) wait, RED (ATLAS) Claude will propose",
           o["helpG"][4].startswith("Now GREEN") and o["helpA"][4].startswith("Now AMBER") and o["helpR"][4].startswith("Now RED")
-          and "ZEUS Lab will propose" in o["helpR"][4], [o["helpG"][4], o["helpA"][4], o["helpR"][4]])
+          and "Claude will propose" in o["helpR"][4], [o["helpG"][4], o["helpA"][4], o["helpR"][4]])
 
 
 def part_e():
