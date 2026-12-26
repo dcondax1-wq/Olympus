@@ -34,14 +34,20 @@
    "p": "tests/test_w26_j-brain.mjs"
   },
   {
-   "t": "33 of these questions are now a test that works out its numbers from the files.",
+   "t": "38 of these questions are now a test that works out its numbers from the files.",
    "k": "test",
    "p": "tests/test_w26_v-jarvis.mjs"
+  },
+  {
+   "t": "The weak answers v-super listed: how many ideas failed (counted from the file), the key NQ levels, what is on my day, is the trading PC on, interest rates with the 10-year yield, what order flow says.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/talk.js"
   }
  ],
  "wire": [],
  "left": [
   "nq/markets_daily.json ends Tue Dec 22 while other files have Wed Dec 23, so the \"prior-day high\" 28,283 in the levels for Dec 24 is Tuesday's high; Wednesday's was 28,075.75. Rebuild the daily file and label the levels with their date.",
-  "Whether building websites falls under Maryland's 3% tax is not settled here: the owner should ask the state tax office or an accountant before the first invoice."
+  "Whether building websites falls under Maryland's 3% tax is not settled here: the owner should ask the state tax office or an accountant before the first invoice.",
+  "\"How big a day is expected\" shows the plan for Wed Dec 23, dated as such, until the next one is made on Monday."
  ]
 }
