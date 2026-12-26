@@ -2,6 +2,7 @@
  "what": "Old app folders and who still uses them. Nothing was deleted.",
  "how": "python -X utf8 tools/old_folders.py --write",
  "read": "delete = only the app lists, other old folders and tests name it; keep-files = the page can go, files_still_used must stay",
+ "trial": "2026-12-26: on a copy of the site without the delete folders, the 60 pages of rooms.js opened as a person asked for no missing file and threw no new error (tools and tests were not part of the trial)",
  "before_deleting": [
   "take the folder out of the files in app_lists (sw.js caches it by name: a missing file there breaks the offline install)",
   "delete or trim the tests named for it",
@@ -658,6 +659,7 @@
     "tests/test_qa_sweep.py",
     "tests/test_self_heal_pc.py",
     "tests/test_site_sweep.py",
+    "tests/test_w26_q_old.mjs",
     "tests/test_widget.py",
     "tests/test_world_build.py",
     "tests/test_zenith_mode.py",
@@ -1615,6 +1617,7 @@
     "tests/test_stage3d.py",
     "tests/test_supercore.py",
     "tests/test_sync_truth.py",
+    "tests/test_w26_q_old.mjs",
     "tests/test_warp.py",
     "tests/test_warroom.py",
     "tests/test_zenith_mode.py"
@@ -1988,6 +1991,7 @@
     "tests/test_phone_fit.py",
     "tests/test_site_sweep.py",
     "tests/test_steps_page.py",
+    "tests/test_w26_q_old.mjs",
     "tests/test_warp.py",
     "tests/test_web_hub.py",
     "tests/test_world_build.py",
@@ -2260,6 +2264,7 @@
    "engine_loads": [],
    "tests": [
     "tests/test_kronos_page.py",
+    "tests/test_w26_q_old.mjs",
     "tests/test_zenith_mode.py"
    ],
    "app_lists": [
@@ -2578,6 +2583,7 @@
     "tests/test_zenith_mode.py"
    ],
    "app_lists": [
+    "tools/old_folders.py",
     "tools/web_public/cities/world/world.json",
     "tools/web_public/olympus/apps-list.js",
     "tools/web_public/olympus/gate-catalog.js",
@@ -3088,6 +3094,7 @@
     "tests/test_olympus_kit.py",
     "tests/test_plutus_page.py",
     "tests/test_scoreboard_card.py",
+    "tests/test_w26_q_old.mjs",
     "tests/test_zenith_mode.py"
    ],
    "app_lists": [
@@ -3569,6 +3576,7 @@
     "tests/test_trading_merged.py",
     "tests/test_trading_page.py",
     "tests/test_truth_check.py",
+    "tests/test_w26_q_old.mjs",
     "tests/test_warp.py",
     "tests/test_zenith_mode.py",
     "tests/test_zeus_hub.py"

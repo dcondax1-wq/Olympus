@@ -128,6 +128,7 @@ def main() -> int:
     if "--write" in sys.argv:
         doc = {"what": "Old app folders and who still uses them. Nothing was deleted.", "how": "python -X utf8 tools/old_folders.py --write",
                "read": "delete = only the app lists, other old folders and tests name it; keep-files = the page can go, files_still_used must stay",
+               "trial": "2026-12-26: on a copy of the site without the delete folders, the 60 pages of rooms.js opened as a person asked for no missing file and threw no new error (tools and tests were not part of the trial)",
                "before_deleting": ["take the folder out of the files in app_lists (sw.js caches it by name: a missing file there breaks the offline install)",
                                    "delete or trim the tests named for it", "leave a one-line index.html that forwards to Home, so an old bookmark still opens",
                                    "delete the folders named in other_old_folders in the same commit, or fix their links"],
