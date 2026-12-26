@@ -53,7 +53,7 @@ body[data-wall] #cat-market { padding-top: 0; }
 .wl-s-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .wl-s h3 { font: 600 20px/1.2 var(--hs-disp); letter-spacing: -.018em; margin: 0; }
 .wl-s-h p { margin: 3px 0 0; font: 400 14px/1.38 var(--hs-font); color: var(--hs-ink2); }
-.ix .wl-all { flex: none; min-height: 44px; min-width: 48px; text-align: right; margin: -12px 0; padding: 0 0 0 12px; border: 0; background: none; color: var(--hs-acc); font: 500 15px/1 var(--hs-font); cursor: pointer; }
+.ix .wl-all { flex: none; min-width: 56px; text-align: right; min-height: 44px; margin: -12px 0; padding: 0 0 0 12px; border: 0; background: none; color: var(--hs-acc); font: 500 15px/1 var(--hs-font); cursor: pointer; }
 .wl-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--hs-gut)) !important; padding: 0 var(--hs-gut) !important; scroll-snap-type: x proximity; scroll-padding-left: var(--hs-gut); }
 .wl-row::-webkit-scrollbar { display: none; }
 .wl-row > li { position: relative; flex: 0 0 158px; scroll-snap-align: start; }
@@ -64,7 +64,7 @@ body[data-wall] #cat-market { padding-top: 0; }
 .wl-t .wl-pic { transition: transform .16s var(--hs-ease); }
 .wl-t:active .wl-pic { transform: scale(.97); }
 .wl-t b { display: block; margin-top: 9px; font: 600 16px/1.25 var(--hs-font); letter-spacing: -.012em; }
-.wl-say { display: block; margin-top: 2px; font: 400 14px/1.36 var(--hs-font); color: var(--hs-ink2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
+.wl-say { display: block; margin-top: 2px; font: 400 14px/1.36 var(--hs-font); color: var(--hs-ink2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; }
 .dt-page .wl-pic svg.wl-spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; padding: 0 0 6px; background: linear-gradient(transparent, color-mix(in srgb, black 72%, transparent)); fill: none; }
 .wl-spark path { stroke: var(--c); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .wl-pic[data-none] { background: radial-gradient(90% 80% at 50% 108%, color-mix(in srgb, var(--c) 46%, black), black 72%); }

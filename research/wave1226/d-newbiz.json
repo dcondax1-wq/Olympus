@@ -1,0 +1,65 @@
+{
+"lane": "d-newbiz",
+"done": true,
+"summary": "Two new hubs for the website business: where people file to start a business, state by state, and how 20 local trades have grown since 2014. Official Census and BLS numbers.",
+"items": [
+{
+"t": "New hub 'New shops': 403,870 filings to start a business in four weeks poured as light on a 3D US map, one grain for every 25. Slider over three years, tap a state for its numbers.",
+"k": "new",
+"p": "renaissance/hubs/newbiz.html"
+},
+{
+"t": "Most filings never become a shop with staff: 5.3% had a payroll within a year (2023 filings). Of the ones Census calls likely to hire it is 15.9%, so those are the better list.",
+"k": "found",
+"p": "renaissance/hubs/newbiz.html"
+},
+{
+"t": "Filings are up 11.0% over 52 weeks, but the last four weeks were 13% under the same weeks a year before.",
+"k": "result",
+"p": "renaissance/hubs/newbiz.html"
+},
+{
+"t": "Maryland, where the lead list is: 110,330 filings in 52 weeks, up 11.1%, 19th of 51 for its size. County table: Prince George's 20,166 and Montgomery 17,206 in 2025.",
+"k": "result",
+"p": "renaissance/hubs/newbiz.html"
+},
+{
+"t": "Wyoming (148.5 per 1,000 people) and Delaware (57.3) are kept out of the hot-spot lists: most likely companies that only register there.",
+"k": "found",
+"p": "renaissance/hubs/newbiz.html"
+},
+{
+"t": "New hub 'Growth rings': 20 local trades as glass logs with yearly rings; a wide ring is a big year, a red ring a year the wages bill shrank. Slider 2014 to 2025.",
+"k": "new",
+"p": "renaissance/hubs/trades.html"
+},
+{
+"t": "Fastest growing since 2019 by shops with staff: barbers +44%, pet care +40%, roofing +35%, coffee and snacks +32%. Most new shops: home remodeling +25,515.",
+"k": "result",
+"p": "renaissance/hubs/trades.html"
+},
+{
+"t": "The Starter site's first year ($2,448) is about 1.5% or less of the wages one average shop pays, in all 20 trades. Wages are not sales or profit, so it shows size, not what they would pay.",
+"k": "result",
+"p": "renaissance/hubs/trades.html"
+},
+{
+"t": "Maryland shop counts and pay for the 20 trades: most are restaurants 3,999, remodelers 3,337, law offices 3,185, dentists 2,518.",
+"k": "new",
+"p": "renaissance/hubs/trades.html"
+}
+],
+"wire": [
+"tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/newbiz_build.py  (new Census file about once a month, a nightly run is fine; keeps the last good file on any failure)",
+"tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/trades_build.py  (new BLS file each quarter; weekly is enough; also re-reads agency/pricebook.json)",
+"data.html tile: hubs/newbiz.html | New shops | Where people are filing to start a business, state by state | colour #6CF0AE | poster-newbiz.jpg",
+"data.html tile: hubs/trades.html | Growth rings | How 20 local trades have grown, and what they pay | colour #7CF2D4 | poster-trades.jpg",
+"renaissance/hubs/strip.js STRIP_HUBS: do NOT add newbiz or trades: the strip counts missed market sessions and would call monthly and yearly files old; both pages show their own date"
+],
+"left": [
+"Frame rate on a real iPhone is not measured (checked in a software browser only).",
+"No link with NQ was tested, and both pages say so.",
+"Pay is the average of everyone on the payroll, not by job title (that BLS file was refused).",
+"Sales per shop are not in these sources."
+]
+}

@@ -36,7 +36,8 @@ const paint = (el, x) => { el.style.setProperty('--c', x.c); el.style.setPropert
 function tile(x) {
   const pic = picture(x), a = h('a', { class: 'wl-t', href: here(x.href), 'data-id': x.id, onclick: () => opened(x.id) }, pic, h('b', { text: x.name }), h('span', { class: 'wl-say', text: says(x) }));
   if (x.spark && x.img) pic.append(spark(x.spark));
-  if (isNew(x, now) && !seen()[x.id]) pic.append(h('em', { class: 'wl-new', text: 'New' })); else if (changed(x)) pic.append(h('em', { class: 'wl-new', text: 'Changed' }));
+  if (isNew(x, now) && !seen()[x.id] && wall.hubs.filter((y) => isNew(y, now)).length * 3 < wall.hubs.length)   // when most of the wall is new, the word says nothing; the picker still lists them
+    pic.append(h('em', { class: 'wl-new', text: 'New' })); else if (changed(x)) pic.append(h('em', { class: 'wl-new', text: 'Changed' }));
   peek(a, pic, x); return paint(h('li', {}, a, star(x)), x);
 }
 

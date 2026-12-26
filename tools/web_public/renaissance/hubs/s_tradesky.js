@@ -2,8 +2,8 @@
  * One trail = one simulated trade (nq/hubs/tradesky.json, tools/hubs/tradesky_build.py). Round = the New York clock (15 degrees an hour, 9 AM at the
  * top), out = the date, trail = the time held, star = the result in R. The hills are the monthly closes of NQ. There is no star that is not a trade.
  * Play runs the five years and pulls back as the sky grows; the button takes the best 5% out of the sky. */
-import { boot, json, put } from './hubs.js?v=8';
-import { GLSL, px, filmed } from './filmkit.js?v=2';
+import { boot, json, put } from './hubs.js?v=9';
+import { GLSL, px, filmed } from './filmkit.js?v=3';
 import { H, THREE, $, R, day, zero, seg, trails, firstOpen, reduced } from './bots_kit.js?v=1';
 
 const PHONE = innerWidth < 900, RI = 5, RO = 40, WATER = -14, PLAY = 40;
@@ -42,7 +42,7 @@ const hub = {
   one: (d) => d.one,
   text(d) {
     put('big', R(d.sum)); put('bigK', 'all tries to ' + H.md(d.asof)); put('asof', day(d.asof)); put('n', H.int(d.n)); put('won', Math.round(100 * d.won / d.n) + ' of 100'); put('run', d.dry_run + ' tries');
-    put('src', d.src + '. ' + H.int(d.n) + ' trades, ' + day(d.since) + ' to ' + day(d.asof) + '. One at a time, at most two a day.');
+    put('src', d.src + '. ' + H.int(d.n) + ' trades, ' + day(d.since) + ' to ' + day(d.last || d.asof) + ', bars to ' + day(d.asof) + '. One at a time, at most two a day.');
     const a = d.avg_old, b = d.avg_after;
     put('yr', 'Up to 2025 the average try made ' + R(a[0], 2) + ' (honest range ' + R(a[1], 2) + ' to ' + R(a[2], 2) + '), ' + (a[1] <= 0 ? 'so nothing is proven there' : 'small but above zero')
       + '. January to June 2026 made ' + R(d.picked[4]) + ', but the rules were picked on those months. Since July 2026, ' + d.after[0] + ' fresh tries made ' + R(d.after[2]) + ' (' + R(b[1], 2) + ' to ' + R(b[2], 2) + ' each).');
@@ -101,7 +101,7 @@ const hub = {
     const tags = [], P = (m, x) => new THREE.Vector3(...at(m, x)), edge = dEnd * 1.05;
     tags.push({ key: 1, el: ctx.tag('<b>3 AM</b> <i>London</i>', '#A9C8FF'), p: P(180, edge) }, { key: 1, el: ctx.tag('<b>9:30</b> <i>the open</i>', '#A9C8FF'), p: P(570, edge) });
     for (const [m, n, s] of [[360, '6 AM'], [720, 'Noon', 'r'], [955, '4 PM, all closed', 'r']]) tags.push({ el: ctx.tag('<i>' + n + '</i>', '#7F9CD0', s), p: P(m, edge) });
-    tags.push({ el: ctx.tag('<i>Oct 2021</i>', '#7F9CD0'), p: new THREE.Vector3(0, 0, 0) }, { el: ctx.tag('<i>' + H.md(d.asof) + '</i>', '#7F9CD0', 'r'), p: P(800, dEnd) });
+    tags.push({ el: ctx.tag('<i>Oct 2021</i>', '#7F9CD0'), p: new THREE.Vector3(0, 0, 0) }, { el: ctx.tag('<i>' + H.md(d.last || d.asof) + '</i>', '#7F9CD0', 'r'), p: P(800, dEnd) });
 
     const base = Date.parse(d.d0), date = (x) => new Date(base + x * 864e5), iso = (x) => date(x).toISOString().slice(0, 10);
     const state = { best: false, rule: 0, m: null };

@@ -37,6 +37,10 @@
     <div class="hub-row"><h1>Engine room</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof">loading</small></p></div>
     <h2 class="en-h" data-k="listK">Who pulled NQ</h2>
     <ul class="en-list" id="enDay"></ul>
+    <h2 class="en-h">What if one jumps?</h2>
+    <div class="en-if"><select id="enCo" aria-label="Company"></select><output id="enOut" for="enCo enPc"></output>
+      <input id="enPc" type="range" min="-15" max="15" step="1" value="5" aria-label="How far the stock moves, percent"></div>
+    <p class="en-p" id="enSay" aria-live="polite"></p>
     <h2 class="en-h">How to read it</h2>
     <p class="en-p">Each piston is one company. Wider = a bigger share of NQ. Higher or lower than its ring = how far the stock moved that day. The glowing part is width times move: the points it pulled. The plate below is NQ itself.</p>
     <h2 class="en-h" data-k="monthK">Last month</h2>

@@ -4,9 +4,13 @@
 """
 from __future__ import annotations
 
+import csv
+import datetime as dt
 import json
 import os
+import statistics
 import sys
+import zoneinfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
@@ -52,14 +56,25 @@ def main() -> int:
     check("web: the headline is the tightest thread outside stocks", w["tight"] == top["k"] and f"{abs(by[w['tight']]['nq_pts']):,} points" in w["headline"], w["headline"])
     check("web: the phone shows the day the ties end", "to ' + H.md(w.asof)" in page("web"))
     q = page("shortside")
-    check("shortside: off-exchange trading, not all trading; not 'the 15 biggest'", "off-exchange trading in 15 big Nasdaq names" in q and "15 biggest" not in q)
+    check("shortside: off-exchange trading, not all trading; not 'the 15 biggest'", "15 biggest" not in q and "off-exchange" in open(os.path.join(WEB, "renaissance", "hubs", "shortside.html"), encoding="utf-8").read())
     x = hub("shortside")
-    check("shortside: the ice stays in view when the sheet is open (camera 900 back)", "PerspectiveCamera(24, 1, 5, 3000)" in q and "sky.position.copy(camera.position)" in q)
     last = [v[-1] for t, v in x["r"].items() if t != "QQQ" and v[-1] is not None]
     check("shortside: the big number is the plain average of the names", abs(sum(last) / len(last) - x["big"][-1]) <= .51, (sum(last) / len(last), x["big"][-1]))
     t = hub("titans")
     tot = [round(sum((c["q"][-1] or [0] * 4)[k] or 0 for c in t["cos"]), 1) for k in range(3)]
     check("titans: the totals are the sum of the companies", all(abs(a - b) < .11 for a, b in zip(tot, t["tot"][-1])), (tot, t["tot"][-1]))
+    k = hub("worldclock")
+    et = zoneinfo.ZoneInfo("America/New_York")
+    days = {}
+    for r in csv.DictReader(open(os.path.join(ROOT, "data", "NQ_5m.csv"))):
+        u = dt.datetime.fromtimestamp(int(r["time"]), et)
+        days.setdefault((u + dt.timedelta(hours=6)).date(), {})[(u.hour, u.minute)] = float(r["high"]) - float(r["low"])
+    near = [b[9, 30] for d, b in sorted(days.items()) if d.weekday() < 5 and len(b) >= .95 * 276 and str(d) <= k["to"]][-k["pts_n"]:]
+    check("worldclock: the usual 9:30 move is the middle one of the last 60 days, not a model", abs(k["pts"][186] - statistics.median(near)) < .1, (k["pts"][186], statistics.median(near)))
+    check("worldclock: the page shows those points", "D.pts[s]" in page("worldclock") and "unit_pts" not in page("worldclock"))
+    check("oddsboard: a tapped question shows the day on the slider", "const n = cur[b], h" in page("oddsboard"))
+    check("river: a day recorded in part says so", "in the part of the day that was recorded" in page("river"))
+    check("storm: the end of the slider is the close on the card", "r.last.toFixed(1) : Math.round(V[i])" in page("storm"))
     print(f"{sum(RES)} of {len(RES)} passed")
     return 0 if all(RES) else 1
 

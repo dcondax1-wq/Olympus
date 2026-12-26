@@ -134,5 +134,53 @@
 {
 "id": "closemath",
 "lane": "d-local"
+},
+{
+"id": "newbiz",
+"lane": "d-newbiz"
+},
+{
+"id": "trades",
+"lane": "d-newbiz"
+},
+{
+"id": "margin",
+"lane": "d-leverage"
+},
+{
+"id": "flood",
+"lane": "d-leverage"
+},
+{
+"id": "expiry",
+"lane": "d-expiry"
+},
+{
+"id": "roundnum",
+"lane": "d-expiry"
+},
+{
+"id": "storm",
+"lane": "d-fear"
+},
+{
+"id": "bubble",
+"lane": "d-fear"
+},
+{
+"id": "chips",
+"lane": "d-chips"
+},
+{
+"id": "power",
+"lane": "d-chips"
+},
+{
+"id": "wallet",
+"lane": "d-consumer"
+},
+{
+"id": "barrel",
+"lane": "d-consumer"
 }
 ]

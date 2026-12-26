@@ -283,14 +283,14 @@ eb9fe705fd lv L Back into the value area
 951d988e7e fi W 16 settings nudged up and down
 64e806d7e8 nw L The news-day playbook
 f94ebd0b74 fi W 13 small gate changes, re-tested nightly
-2d9df23495 fi W Twelve changes to the paper scalper
+2d9df23495 fi W Twelve changes to a fast paper idea
 e61ff0e009 mk W Wide-stop sweeps on ES
-90cfaf8f91 fi C The paper scalper rebuilt eight ways
+90cfaf8f91 fi C A fast paper idea rebuilt eight ways
 90ebd99e3e fi T Naming the day type early | Knowing it helps a lot. It cannot be known in time.
 5dd184d55d ex W Five finer entries on 1-minute bars
 efe9f7b524 mx L 56,160 machine-made ideas, by family
 1e7f677f54 mx L 38,880 machine-made ideas
-62236fe803 sz T Trading his own money instead
+62236fe803 sz T The same rules without a firm behind them
 67a752d793 sz W A smaller fixed size after passing
 907f7f1c93 sz W A plan for a bad market
 a5f7d75ce2 ss W No time windows at all | The windows add points. Keep them.
@@ -310,11 +310,11 @@ fa38563bb9 mx C 17 institutional ideas
 04c1aecf0a fi W Five new ideas for the sweep rules
 5b1b0a769c fi W The day rules at real fill costs
 ec4f7eace2 ex F Faster fills for the day rules
-03dceef2e4 sz W Levers for the first payday
+03dceef2e4 sz W Levers for a faster first month
 648160d536 tr C 16 popular classic strategies
 a8fda207d8 fi W Two batches of ideas for the sweep rules
 f68ab51edc fi W 14 ideas for the day rules
-0ef3053707 fi W Eight ideas for the paper scalper
+0ef3053707 fi W Eight more ideas for the fast paper one
 5cdd35ef37 mx F The hunt for a third strategy
 016b59ac4a fi W Trade like a calm person: seven warnings | Some of the best trades broke the warnings.
 b07c528212 fi L What winners and losers share | 18 patterns held. Shuffled data gave 15.
@@ -345,10 +345,10 @@ f9d70c79b4 fi L 75 higher-timeframe confluences
 b9948da9b0 ex W Exit on a violent reversal
 c87e2774d9 br L A strategy that zigs when ours zag
 742dfdbf96 sz P When to ask for the money
-16b690726b fi W The paper scalper, traded like a person
+16b690726b fi W The fast paper idea, traded like a person
 686414eaea ex W 101 ways to manage by structure
 6435bd9be7 sz W One trade a day after passing
-ce9b995183 sz W Trend-day size for the scalper
+ce9b995183 sz W Trend-day size for fast trades
 c95204b77a fi W 190 versions of the sweep rules
 9cc31227ca sz W Giving up early and starting again
 0c964125a4 fi W 29 deep looks at the day rules
@@ -366,16 +366,16 @@ c5b5075823 mk L Kalshi: a better edge
 f593fe8e9c ca F Holidays, contract rolls and Fed windows
 897e5c8280 sz W Which rules fit the end-of-day plan
 c130b21fe2 sz W Thirteen books in one place
-e0ea2997c2 sz W Adding another firm
+e0ea2997c2 sz W Spreading over a second plan
 ac38d0eed4 ic W Popular smart-money strategies as taught
-c79a733e74 sz W The scalper on the end-of-day plan
+c79a733e74 sz W Fast trades with an end-of-day limit
 c1bfdc8824 ic L Every popular smart-money idea, turned around
 36bc9f0345 ic W Every popular smart-money idea, round two
 739b779a98 sz W 18 ways to size a try
 545e4a27f7 ex W Wider stops for wild weeks
 48816637fd sz W Bigger size on the larger plan
 69b3b7e46f fi W Trade grades from A+ to C
-df8a4911e2 sz W Every mix for the fastest first payday
+df8a4911e2 sz W Every mix for the fastest first month
 4b3e935d38 fi L A machine for the morning bias
 790e31135b fi W The morning bias as a filter | Sweeps fade the night as well with the bias as against it.
 f2c0ed9e38 ss W Different size in London and pre-market
@@ -386,7 +386,7 @@ fdbad87633 tr P Trend ideas behind a market-type gate
 1dd866a670 sz W Slow down near the floor
 f866451aa2 fl L No demand, no supply | Change one setting and it loses.
 62af28272a br P First-hour break with the gap
-fdd404de99 mx T Every strategy judged by paydays
+fdd404de99 mx T Every strategy judged by speed
 d0f46a6c18 br P Opening range break as its author trades it
 29ad31d923 br W First-hour break with the author's exits
 7602728354 br P The opening drive, 2 R target | Good for years, but 2026 leans on three trades.

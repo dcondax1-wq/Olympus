@@ -60,7 +60,7 @@ def main():
         s = json.dumps(doc, allow_nan=False)
         assert len(s) < 200_000 and doc["source"]
     assert web["markets"][1]["r"] > 50 and web["markets"][0]["r"] < -50
-    assert mood["n_tests"] == 11 and len(mood["tests"]) == 10
+    assert mood["n_tests"] == 12 and len(mood["tests"]) == 10
     # the files on the page: fresh shape, no raw series, table adds up
     for hid in ("web", "mood"):
         p = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", hid + ".json")

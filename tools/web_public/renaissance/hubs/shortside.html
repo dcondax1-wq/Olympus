@@ -24,7 +24,7 @@
 </head>
 <!-- DATA HUB shortside (wave 12-26, lane d-short). Every number comes from nq/hubs/shortside.json (tools/hubs/shortside_build.py). -->
 <body class="t-obsidian hub hub-shortside fk sk" style="--hub-acc: #8FE3FF; --hub-acc-l: #0B5F86">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Seventeen icebergs in a dark sea: the ice under the water is the share of the day's trading that was sold short"></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A wall of gauges, one for each name: the needle shows the share of the day's off-exchange trading that was sold short, a notch shows its usual share"></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -32,18 +32,19 @@
   <span class="hub-where">Big tech and QQQ</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · tap an iceberg</p>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a gauge</p>
 <section class="hub-sheet" aria-label="What you are looking at">
   <div class="hub-card">
     <div class="hub-row"><h1>Short side</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
 
-    <p class="sk-p sk-lead">Each iceberg is one stock. The ice under the water is the part of that day's off-exchange trading that was sold short. The big one in the middle is the average of 15 big Nasdaq names. The bright ring is what is usual for it.</p>
-    <section class="sk-sec"><h2>Six years, week by week</h2><div id="skHist"></div></section>
-    <section class="sk-sec"><h2>Each name on this day</h2><p class="sk-p">Bar: sold short that day. Mark: usual for that name over the year before.</p><div id="skNames"></div></section>
-    <section class="sk-sec"><h2>Bets that are still open</h2><p class="sk-p">Counted twice a month. Days to close: how many normal days of trading it would take to buy it all back.</p><div id="skOpen"></div></section>
-    <section class="sk-sec"><h2>What NQ did next</h2><div id="skNext"></div></section>
+    <p class="sk-p sk-lead">Each gauge is one stock. The needle points at the part of that day's off-exchange trading that was sold short, the white notch is what is usual for that name. The big gauge is the plain average of 15 of the biggest names; a blue light marks the three furthest from their usual.</p>
+    <p class="sk-p" style="margin-top:12px">Off-exchange means trades that dealers report to FINRA. What trades on Nasdaq or the NYSE itself is not in this number.</p>
     <section class="sk-sec"><h2>What it means for NQ</h2><p class="sk-p" id="skMeans"></p></section>
-    <section class="sk-sec"><h2>What it cannot tell you</h2><p class="sk-p">It cannot tell a bet from a service. A dealer who sells you shares he does not have yet is counted as a short seller, so 40 to 50% is a normal day and a high number is not fear. It covers trades reported to FINRA (off the exchanges), not every trade. The day's file comes out after the close.</p></section>
+    <section class="sk-sec"><h2>Six years, week by week</h2><div id="skHist"></div></section>
+    <section class="sk-sec"><h2>Each name on this day</h2><p class="sk-p">Bar: share of that day's off-exchange trading that was sold short. Mark: usual for that name over the year before.</p><div id="skNames"></div></section>
+    <section class="sk-sec"><h2>Short positions still open</h2><p class="sk-p">Counted twice a month. Days to close: how many normal days of trading it would take to buy it all back.</p><div id="skOpen"></div></section>
+    <section class="sk-sec"><h2>What NQ did next</h2><p class="sk-p">By the plain average of 15 of the biggest names.</p><div id="skNext"></div><p class="sk-p" style="margin-top:24px">By the Nasdaq-100 fund QQQ alone.</p><div id="skNextQ"></div></section>
+    <section class="sk-sec"><h2>What it cannot tell you</h2><p class="sk-p">It cannot tell a bet from a service. A market maker who sells you shares he does not have yet is counted as a short seller and usually buys them back minutes later, so 40 to 50% is a normal day and a high number is not fear. It covers only trades reported to FINRA's facilities, away from the exchanges, so it says nothing about short selling on the exchanges. The day's file comes out after the close.</p></section>
     <p class="sk-src" id="skSrc"></p>
     <nav class="hub-nav" aria-label="Data hubs">
       <a href="rates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Rates</a>
@@ -51,6 +52,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_shortside.js?v=2"></script>
+<script type="module" src="s_shortside.js?v=1"></script>
 </body>
 </html>

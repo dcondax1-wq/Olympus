@@ -182,13 +182,21 @@ def build(store: dict, closes: dict, asof: dt.date, now: str) -> dict:
         s30.append(sum(ds.get((e - dt.timedelta(days=i)).isoformat(), 0) for i in range(30)))
     rk = ranks(s30)
     buys = [r for r in store["b"] if r[0] > y0]
+    # louder than usual: sales in the last 30 days against the company's own 30-day average over the kept year before them
+    cut, first = (asof - dt.timedelta(days=30)).isoformat(), min((r[0] for r in store["f"]), default=asof.isoformat())
+    spanm = max(1, ((asof - dt.timedelta(days=30)) - dt.date.fromisoformat(first)).days / 30)
+    loud = []
+    for t in ticks:
+        x = [r[0] for r in store["f"] if r[1] == t and r[2] == "s"]
+        loud.append([t, sum(d > cut for d in x), round(sum(d <= cut for d in x) / spanm, 1)])
+    loud.sort(key=lambda r: r[2] - r[1])
     return {"id": "insiders", "built": now, "asof": asof.isoformat(), "source": "SEC EDGAR full-text search, Forms 4 and 144 (efts.sec.gov)",
             "cos": [[t, n, c] for t, n, c in COS], "months": ms, "table": table, "year": year,
             "total": {"s": len(sells), "b": sum(r[2] == "b" for r in yr), "o": sum(r[2] == "o" for r in yr), "n": sum(r[2] == "n" for r in yr),
                       "plan": sum(r[3] for r in sells), "notice": sum(r[5] for r in sells),
                       "ndx_buys": len(buys), "ndx_buy_cos": len({r[1] for r in buys})},
             "now30": {"s": s30[-1] if s30 else None, "rank": rk[-1] if rk else None, "to": nqd[-1] if nqd else None},
-            "buys": [[r[0], r[1]] for r in buys][-60:], "follow": follow(nqd, rk, closes, (5, 20, 60)),
+            "loud": loud, "buys": [[r[0], r[1]] for r in buys][-60:], "follow": follow(nqd, rk, closes, (5, 20, 60)),
             "f": store["f"], "mem": {"b": store["b"], "m": store["m"], "ds": store["ds"]}}
 
 

@@ -1,0 +1,61 @@
+{
+ "lane": "d-fear",
+ "done": true,
+ "summary": "Two new data hubs. Storm: 36 years of the VIX as one hurricane seen from space, one turn a year, today in the eye. Bubble: the Nasdaq as a soap bubble around a ball of company profits, the 2000 top beside today at the same scale. Neither gives a trade: calm does not warn of a crash, the first panic close is no buy signal, and a high price says how far down is down, not when.",
+ "items": [
+  {
+   "t": "New hub Storm: every week since 1990 is a piece of cloud, as tall as the VIX was; walk 36 years with a slider, tap a storm for its peak, its fall and what came after",
+   "k": "new",
+   "p": "renaissance/hubs/storm.html"
+  },
+  {
+   "t": "New hub Bubble: Nasdaq and company profits against the economy since 1971; on average the film would lie on the ball, so the gap is the price above average",
+   "k": "new",
+   "p": "renaissance/hubs/bubble.html"
+  },
+  {
+   "t": "'Buy the panic' is mostly an illusion: all 738 days with the VIX at 30 or more made +36% in a year (normally +15%), but counted once per storm from its first such close it is +11.6% and 14 of 20 up, no better than any day (80% up)",
+   "k": "result",
+   "p": "nq/hubs/storm.json"
+  },
+  {
+   "t": "Calm is no warning: after a VIX under 13 a close at 30 or more came within three months 9% of the time, after any day 31%",
+   "k": "result",
+   "p": "nq/hubs/storm.json"
+  },
+  {
+   "t": "The VIX tells how far NQ travels, not where: 0.68% a day with the VIX under 17, 1.32% at 22 and up (573 and 307 days, NQ futures since October 2021)",
+   "k": "result",
+   "p": "nq/hubs/storm.json"
+  },
+  {
+   "t": "The Nasdaq costs 2.3 times its average price for profits since 1971; at the 2000 top it was 3.2. Profits are 13.4% of the economy now, 5.6% then",
+   "k": "result",
+   "p": "nq/hubs/bubble.json"
+  },
+  {
+   "t": "A high price said nothing about the next year (+14% from the dearest 25% of quarters, +13% any time). Over ten years it did (+19% against +217%), but that is one single event, the dot-com bubble",
+   "k": "result",
+   "p": "nq/hubs/bubble.json"
+  },
+  {
+   "t": "Fast test: sums on series with a known answer, files against themselves, a failed build keeps the last good file, pages against the site rules",
+   "k": "test",
+   "p": "tests/test_w26_d-fear.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/storm_build.py  (2 requests to the St. Louis Fed; the VIX close appears there the next business day)",
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/bubble_build.py  (5 requests; profits and GDP change once a quarter)",
+  "data.html tile: hubs/storm.html | Storm | 36 years of fear, and what each storm turned into | colour #B9C8FF | poster-storm.jpg",
+  "data.html tile: hubs/bubble.html | Bubble | The Nasdaq against profits, next to 2000 | colour #F3B1DC | poster-bubble.jpg",
+  "renaissance/intel/registry.json: one row each for storm and bubble, files nq/hubs/storm.json and nq/hubs/bubble.json",
+  "renaissance/hubs/strip.js STRIP_HUBS: do NOT add either: the source runs one to three days late and the strip would call it old; both pages show their own date",
+  "tools/web_public/sw.js: bump the cache name when landing (tools/bump_versions.py --apply does it); left untouched here"
+ ],
+ "left": [
+  "The builders fetch with the machine's own curl, because the St. Louis Fed site leaves Python's client hanging; not tried on the Windows PC",
+  "NQ prices on file start in October 2021, so the after-numbers since 1971 and 1990 use the Nasdaq Composite",
+  "Frame rate not measured on a real iPhone"
+ ]
+}
