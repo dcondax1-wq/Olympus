@@ -1,0 +1,109 @@
+{
+ "lane": "d-heart",
+ "done": true,
+ "summary": "Two new data hubs: NQ heartbeat shows how many points ($2 each on one micro) NQ usually moves in any minute, and Day DNA shows when the day's high and low form, next to what pure luck gives.",
+ "items": [
+  {
+   "t": "New hub NQ heartbeat: the whole market day as a living 3D artery, 1,380 minutes, its width is the usual move of that minute",
+   "k": "new",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "Ride the day: fly through the inside of the artery; it opens up at 9:30 because the market does",
+   "k": "new",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "Is this bar fast or slow: pick a minute, type the points it moved, get 'bigger than 83 in 100' for that exact minute",
+   "k": "new",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "A usual 9:30 AM minute now travels about 87 points, $173 on one micro; 1 in 10 goes past 142",
+   "k": "result",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "How long does a stop last: type a stop in points, see how often plain noise hits it within 5, 15, 30 and 60 minutes at that time of day, and its $ on one micro",
+   "k": "new",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "A 40-point stop ($80 on one micro) set at 9:50 AM is hit by noise alone within 15 minutes 71 times in 100. Checked on 2,431 later cases: a 50-in-100 line was reached 48 times, an 80 line 78",
+   "k": "test",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "Both hubs keep working with 3D off or resting: every number and calculator stays; without a data file they say so in plain words",
+   "k": "fix",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "After a fast minute the speed stays (1.8x normal 15 minutes later) but the direction is a coin toss: 49.4% kept it, 36,842 minutes, base 49.8%",
+   "k": "test",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "The last 20 sessions run 48% bigger than the year. Multiplying the normal by that was checked on 187 later sessions: the 1-in-10 line was passed 9.9 times in 100, without it 16.2",
+   "k": "test",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "12 minutes that stand out, found by the data: 8:30 AM is 3.6x its neighbors on its big days, 9:30, 3:50 PM and 7 AM about 2.3x on a usual day",
+   "k": "found",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "The shape of the day is the same every year since 2021 (0.88 or more out of 1 against 2026, 1,290 sessions)",
+   "k": "result",
+   "p": "renaissance/hubs/heartbeat.html"
+  },
+  {
+   "t": "New hub Day DNA: one day as a double helix; the bigger the ball, the more days made their high or low there; a thin ring shows the coin-toss size",
+   "k": "new",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "80 in 100 days have their high or low in by 10:30 AM, but coin-toss days give 77: an early high or low is not a signal",
+   "k": "result",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "Will it hold: how often the high or low so far stays, by time and distance, with days counted and the coin-toss answer next to it",
+   "k": "new",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "The last 20 days, one line each: when the high and the low were made",
+   "k": "new",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "Three headline numbers counted again with separate plain code: 79.5% by 10:30, 58.5 points at 9:30 before the lately step, 71% for the 40-point stop. All match the page",
+   "k": "test",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "Weekday test: in regular hours no weekday is different (shuffled labels do the same 17 times in 100)",
+   "k": "test",
+   "p": "renaissance/hubs/daydna.html"
+  },
+  {
+   "t": "One real weekday difference in the full 23 hours: Mondays make the low in the Sunday 6 PM half hour 20 times in 100, all days 9",
+   "k": "found",
+   "p": "renaissance/hubs/daydna.html"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"heartbeat\", \"heartbeat_build.py\"), (\"daydna\", \"daydna_build.py\")",
+  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: heartbeat: { files: ['nq/hubs/heartbeat.json'] }, daydna: { files: ['nq/hubs/daydna.json'] },",
+  "landing: heartbeat.html | NQ heartbeat | How far NQ usually moves in any minute, and is this one fast | poster-heartbeat.jpg",
+  "landing: daydna.html | Day DNA | When the day's high and low form, next to pure luck | poster-daydna.jpg",
+  "tools/web_public/sw.js: add renaissance/hubs/{heartbeat.html,daydna.html,s_heartbeat.js?v=1,s_daydna.js?v=1,dheart.css?v=1} if hubs are listed there"
+ ],
+ "left": [
+  "Minute numbers rest on one year (Dec 29 2025 to Dec 22 2026): 1-minute bars do not go further back.",
+  "Not seen on a real iPhone yet: checked in Chromium at 402 and 1440 wide, frame rate on the phone is not measured.",
+  "Heartbeat has no news calendar, so a release day is bigger than its normal; the page says so."
+ ]
+}
