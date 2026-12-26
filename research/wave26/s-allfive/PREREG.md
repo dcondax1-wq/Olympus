@@ -35,3 +35,10 @@ Score = owner's payout $ minus the eval prices of accounts lost (his real prices
 A split WINS only if its score is higher than P0 in all three worlds AND "two or more lost inside one month" is not higher in any world,
 AND the paired path bootstrap over all three worlds gives Holm p < 0.05 over the 7. Otherwise: keep today's split, and say what each costs or saves.
 Not modelled: the ban on opposite positions across accounts, news windows, fills later than 1 tick. Added later = labelled AFTER THE FACT.
+
+## Amendment 1 (12-26, after the FIRST run; that run is void)
+The first run showed 0 lost accounts in every world: impossible. Cause: with the 60% rule a nearly dead account stops trading for good with $10 to $60 of room
+and never touches its floor, so "lost" could not happen and the second half of the verdict was empty (P1 and P6 were flagged as wins for that reason).
+- **Lost = floor touched, OR 10 signals in a row skipped because even 1 micro is too big for the room.** Date = that day; an eval's price then counts as lost.
+- A Rapid stops after its 5th payout, as the Builders stop after their 4th (owner: only 5 sim payouts). SENSITIVITY: the whole fleet stops at its 5th payout.
+- Splits, sizes, worlds, paths and the verdict rule stay the same.
