@@ -1,0 +1,12 @@
+{"lane": "s-mix", "done": true,
+ "summary": "Adding the gap opening-range rule to ATLAS on the five accounts is a no: it helped in two of three markets, but not in Jul-Dec 2026, and it loses more accounts in 2026.",
+ "items": [
+  {"t": "Seven ways to add the gap opening-range rule to ATLAS, five accounts, 6 months, MFFU rules in: 0 of 7 pass. Best way against ATLAS alone: +$208 / +$2,356 / -$175 (2021-25 / Jan-Jun / Jul-Dec 2026), and about 0.2 more accounts lost in 2026", "k": "result", "p": "research/wave26/s-mix/REPORT.md"},
+  {"t": "Trading the two in turns, day by day, is the worst: $9,618 less in Jan-Jun and $4,935 less in Jul-Dec 2026", "k": "result", "p": "research/wave26/s-mix/REPORT.md"},
+  {"t": "One micro of the gap rule is too big for a 25K in 2026: the middle stop was 121 to 129 points, about $250. The two 25K accounts took only 3% to 20% of its trades", "k": "found", "p": "research/wave26/s-mix/toobig.json"},
+  {"t": "In a 2021-25 market the gap rule alone had better first-payout odds than ATLAS alone (55 against 30 in 100) and lost 1.3 accounts instead of 4.3. A lead, not proof: only $292 in 6 months", "k": "found", "p": "research/wave26/s-mix/results.json"},
+  {"t": "Switching to the gap rule while ATLAS's last 20 signals lose: +$77 / -$577 / -$321. No", "k": "test", "p": "research/wave26/s-mix/results.json"},
+  {"t": "A test ties the rule to $13,242 and $6,518, the accounts to the earlier study, and the sizes to the bot's own functions", "k": "test", "p": "tests/test_w26_s_mix.py"}
+ ],
+ "wire": ["docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE s-mix ATLAS + gap opening-range rule (IBX) on five accounts (`research/wave26/s-mix/`, PREREG 258c737f, 7 ways, 1,500 paths x 126 sessions, real size functions, net $ against ATLAS alone 2021-25 / 2026H1 / 2026H2): both on all five +$208 / +$2,356 / -$175 with 0.02 / 0.20 / 0.20 more accounts lost; gap rule at 1 micro +$199 / +$2,322 / -$73; on top of 2 a day +$206 / +$2,177 / -$766; turns by day +$101 / -$9,618 / -$4,935; fill-in days +$55 / +$37 / -$425; split +$55 / -$4,363 / -$1,673; gap rule alone +$301 / -$14,915 / -$5,980; switch when ATLAS's last 20 lose +$77 / -$577 / -$321. REJECTED."],
+ "left": ["The gap rule has only 85 trades in 2026", "No lost account is bought again in this model", "The gap rule has no size rule of its own for a 25K account"]}

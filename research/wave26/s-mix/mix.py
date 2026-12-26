@@ -1,6 +1,6 @@
 """s-mix: ATLAS + the gap opening-range rule on five accounts (PREREG.md). Paper research only; changes nothing live.
 
-    python3 -X utf8 research/wave26/s-mix/mix.py gate | main | redraw
+    python3 -X utf8 research/wave26/s-mix/mix.py sizes | gate | main | after | redraw M2 M7
 """
 import importlib.util, json, os, sys, time
 from multiprocessing import Pool
@@ -93,13 +93,15 @@ def fresh(name):
 
 def path(days, idx, way, new):
     F = [fresh(m) if new else T.Account(m, False) for m in T.NAMES]
+    last = []                                                      # M8 (after the fact): ATLAS's own last 20 signals, traded or not
     for k, i in enumerate(idx):
         for x in F:
             x.begin(k, 0)
         busy, held, atl = [0] * 5, [], False
+        weak = way == "M8" and len(last) >= 20 and sum(last[-20:]) < 0
         for en, ex, sd, nm, tr, risk, rr in days[i]:
             ib = nm == "ibx"
-            if way == "A0" and ib or way == "M7" and not ib or way == "M4" and ib != (k % 2 == 1) or way == "M5" and ib and atl:
+            if way == "M8" and ib != weak or way == "A0" and ib or way == "M7" and not ib or way == "M4" and ib != (k % 2 == 1) or way == "M5" and ib and atl:
                 continue
             atl |= not ib
             if any(e > en and s != sd for e, s in held):          # MFFU: never opposite sides at once
@@ -121,6 +123,7 @@ def path(days, idx, way, new):
                     busy[j], took = ex, True
             if took:
                 held.append((ex, sd))
+        last += [e[4][5] for e in days[i] if e[3] == "atlas"]
         for x in F:
             x.end()
     cash = sum(x.cash for x in F)
@@ -148,7 +151,7 @@ def redraw(a):
 
 
 def summ(z):
-    return {"payout": round(100 * z[:, 0].mean(), 1), "net": round(z[:, 1].mean()), "lost": round(z[:, 2].mean(), 2), "lost2": round(100 * (z[:, 2] >= 2).mean(), 1),
+    return {"payout": round(100 * float(z[:, 0].mean()), 1), "net": round(z[:, 1].mean()), "lost": round(z[:, 2].mean(), 2), "lost2": round(100 * (z[:, 2] >= 2).mean(), 1),
             "median": round(float(np.median(z[:, 1]))), "bad10": round(float(np.quantile(z[:, 1], .1))), "passes": round(z[:, 4].mean(), 2)}
 
 
@@ -179,6 +182,14 @@ if __name__ == "__main__":
                 b = Z[(s, "A0", new, False, n)]; d = z[:, 1] - b[:, 1]
                 R[f"{s}|{w}|{'fresh' if new else 'today'}{'|no edge' if ne else ''}"] = {**summ(z), "diff": round(d.mean()), "se": round(d.std() / n ** .5)}
             save("main", R)
+            for k, v in R.items():
+                print(k, v)
+        if what == "after":
+            Z = dict(p.imap_unordered(job, [(s, w, new, False, 1500) for s in SPL for new in (False, True) for w in ("A0", "M8")] + [(s, "M8", False, True, 1500) for s in SPL])); R = {}
+            for (s, w, new, ne, n), z in sorted(Z.items(), key=str):
+                d = z[:, 1] - Z[(s, "A0", new, False, n)][:, 1]
+                R[f"{s}|{w}|{'fresh' if new else 'today'}{'|no edge' if ne else ''}"] = {**summ(z), "diff": round(d.mean()), "se": round(d.std() / n ** .5)}
+            save("after_the_fact", R)
             for k, v in R.items():
                 print(k, v)
         if what == "redraw":
