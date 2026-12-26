@@ -71,13 +71,13 @@ def build_pc(rig, phrase=True, skip_arm=()):
     from engine.tradovate import LIVE_PHRASE
     st = "2026-12-01"
     with RD.pc_paths(rig) as sm, contextlib.redirect_stdout(io.StringIO()):
-        go.nt_balances = lambda: {n: 25000.0 for n in ACCT.values()} | {RD.N50: 51238.0, RD.NB_EVAL: 26946.10}
+        go.nt_balances = lambda: {n: 25000.0 for n in ACCT.values()} | {RD.N50: 51000.0, RD.NB_EVAL: 27000.0}
         go._save({"lit": RD.N50, "atlas": RD.NB_EVAL, "prepped": True, "setup_done": True})
         AB.set_account_b(RD.NB_EVAL, plan="builder25k", start="2026-10-27", path=sm)
         go._allow(RD.N50)
         go._allow(RD.NB_EVAL)
         with open(go.ANCHOR_PATH, "w", encoding="utf-8") as fh:
-            json.dump({"main": {"as_of": "2026-12-23", "balance": 51238.0, "floor": 50079.10}}, fh)
+            json.dump({"main": {"as_of": "2026-12-23", "balance": 51000.0, "floor": 50000.0}}, fh)
         steps = [account_cli.add("builder25k", RD.N25, start=st), lit25.to_funded(RD.NBF, st),
                  account_cli.add("rapideod25", RD.NR, start=st), account_cli.add("rapideod25", NR25_2, start=st)]
         bad = [s for s in steps if not s.get("ok")]
