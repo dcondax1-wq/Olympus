@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import *
 NY = ZoneInfo("America/New_York"); day = lambda t: dt.datetime.fromtimestamp(t, NY).strftime("%m-%d")
-SP = {s: Spot(s) for s in ("BTC", "ETH")}; D = gz(os.path.join(DAT, "daily.json.gz"))
+SP = {s: Spot(s) for s in ("BTC", "ETH")}; D = [r for s in SP if os.path.exists(os.path.join(DAT, "daily_%s.json.gz" % s)) for r in gz(os.path.join(DAT, "daily_%s.json.gz" % s))]
 D = [r for r in D if r["c"] <= max(x["c"] for x in D)]; ds = sorted({r["c"] for r in D}); SPL = ds[int(len(ds) * .6)]; print("days", len(ds), "check from", day(SPL))
 _v = {}
 def var(sym, t, left):

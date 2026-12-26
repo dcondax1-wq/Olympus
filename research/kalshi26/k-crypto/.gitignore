@@ -1,4 +1,4 @@
-data/last.jsonl
+data/last*.jsonl
 data/list15_*.json
 data/spot1m_*.json.gz
 data/daily_raw*

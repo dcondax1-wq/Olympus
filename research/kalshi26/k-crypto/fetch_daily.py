@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""B: 5 PM New York above/below markets, hourly quotes of the last 25 hours, strikes near the price. -> data/daily.json.gz
+"""B: 5 PM New York above/below markets, hourly quotes of the last 25 hours, strikes near the price. -> data/daily_<SYM>.json.gz
+    python research/kalshi26/k-crypto/fetch_daily.py BTC|ETH
 Strike names are built from the known grid; the settlement number comes from the 15-minute market that ends at the same second (same average)."""
 import sys, os, json, gzip, datetime as dt
 from zoneinfo import ZoneInfo
@@ -9,14 +10,13 @@ f = lambda x: float(x) if x not in (None, "") else None
 
 
 def main():
-    out = []
-    for sym, step, wide in (("BTC", 250, .055), ("ETH", None, .08)):
+    for sym, step, wide in [x for x in (("BTC", 250, .055), ("ETH", None, .08)) if x[0] in sys.argv[1:]]:
         px = {r[0]: r[4] for r in json.load(gzip.open(os.path.join(HERE, "data", "spot1m_%s.json.gz" % sym)))}
         ev = {x[1]: float(x[4]) for x in json.load(open(os.path.join(HERE, "data", "list15_%s.json" % sym)))}
         if step is None:                                      # look the grid up once
             m = kx.get("markets", event_ticker="KXETHD-26DEC2217", limit=1000)["markets"]
             ks = sorted(float(x["floor_strike"]) for x in m); step = round(ks[1] - ks[0], 2); print("ETH grid", ks[:4], len(ks), step, flush=True)
-        jobs, d = [], dt.date(2026, 11, 15)
+        out, jobs, d = [], [], dt.date(2026, 11, 15)
         while d <= dt.date(2026, 12, 25):
             c = int(dt.datetime(d.year, d.month, d.day, 17, tzinfo=NY).timestamp()); e = "KX%sD-%s17" % (sym, d.strftime("%y%b%d").upper())
             s0 = px.get(c - 24 * 3600) or px.get(c - 24 * 3600 - 60)
@@ -35,7 +35,7 @@ def main():
                 cs = [[(c - x["end_period_ts"]) // 3600, f(x["yes_bid"].get("close_dollars")), f(x["yes_ask"].get("close_dollars")), f(x.get("volume_fp"))] for x in q.get(t, []) if c - 25 * 3600 <= x["end_period_ts"] <= c]
                 if cs: out.append(dict(t=t, sym=sym, k=k, c=c, ev=e, q=cs))
             print(sym, i, len(J), len(out), flush=True)
-            json.dump(out, gzip.open(os.path.join(HERE, "data", "daily.json.gz"), "wt"))
+            json.dump(out, gzip.open(os.path.join(HERE, "data", "daily_%s.json.gz" % sym), "wt"))
 
 
 if __name__ == "__main__": main()

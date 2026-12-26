@@ -7,7 +7,8 @@ from model import *
 NY = ZoneInfo("America/New_York"); day = lambda t: dt.datetime.fromtimestamp(t, NY).strftime("%m-%d")
 SPL = dt.datetime(2026, 12, 8, tzinfo=dt.timezone.utc).timestamp()
 M = []
-for l in open(os.path.join(DAT, "last.jsonl")):
+import glob
+for l in [l for f in sorted(glob.glob(os.path.join(DAT, "last_*.jsonl"))) for l in open(f)]:
     m = json.loads(l)
     if None in m["cb"] or None in m["prev"]: continue
     # cb = price at c-62..c ; the 60 samples of the settlement: c-59..c (index 3..62)
@@ -21,7 +22,7 @@ def fair(m, s, k=None):
     return Phi((math.log(mean / (k or m["k"]))) / math.sqrt(sd ** 2 + ERR[m["sym"]] ** 2))
 def go(m, s, d, mg, f=None, flip=False):
     f = fair(m, s) if f is None else f; best = None; t = -s + d
-    if m["from"] > t: return None
+    if m["from"] > t or m["to"] < t + 3: return None
     for side, fs in ((1, f), (0, 1 - f)):
         pr = next((x for x in m["P"] if x[0] >= t and x[1] == side), None)
         if not pr or pr[0] > t + 5: continue
@@ -42,7 +43,7 @@ for s in (45, 30, 20, 12):
     for d in (1, 3):
         for mg in (.02, .05):
             b = [x for x in (go(m, s, d, mg) for m in M) if x]; n = "A s%d d%d m%d" % (s, d, mg * 100); RAW[n] = b; r = row(b, SPL, n)
-            r["med_size"] = float(np.median([x["size"] for x in b])) if b else 0; r["seen"] = sum(m["from"] <= -s + d for m in M); R.append(r)
+            r["med_size"] = float(np.median([x["size"] for x in b])) if b else 0; r["seen"] = sum(m["from"] <= -s + d and m["to"] >= -s + d + 3 for m in M); R.append(r)
 rng = random.Random(1)
 for s in (30, 12):
     fs = [fair(m, s) for m in M]; zz = fs[:]; rng.shuffle(zz)

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """A: the last minute of undecided 15-minute markets: Coinbase second prices + the real Kalshi prints. -> data/last.jsonl (not committed: raw prints)
-    python research/kalshi26/k-crypto/fetch_last.py MINUTES"""
+    python research/kalshi26/k-crypto/fetch_last.py MINUTES BTC|ETH 0|1"""
 import sys, os, json, gzip, math, random, time
 sys.path.insert(0, "/home/user/kshare"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kx, spot
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "data", "last.jsonl")
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "data", "last_%s.jsonl" % "".join(sys.argv[2:4]))
+def window(sym, i):
+    """one request a market. ETH: 46 to 3 s before the end. BTC prints about 50 trades a second, so by turns (fixed before): the slice for the 30 s rule, or for the 12 s rule"""
+    return (-46, -3) if sym == "ETH" else ((-30, -21) if i // 2 % 2 == 0 else (-12, -3))
 
 
 def markets(sym):
@@ -47,23 +50,24 @@ def secs(sym, t0, t1):
 
 def main(stop):
     done = {json.loads(l)["t"] for l in open(OUT)} if os.path.exists(OUT) else set(); L = pick()
-    for m in L:
+    for i, m in enumerate(L):
+        if m["sym"] != sys.argv[2] or i // 2 // 2 % 2 != int(sys.argv[3]): continue
         if time.time() > stop: break
         if m["t"] in done: continue
-        c = m["c"]
+        c = m["c"]; w0, w1 = window(m["sym"], i); m["to"] = w1
         try:
             m["cb"] = secs(m["sym"], c - 62, c); m["prev"] = secs(m["sym"], c - 962, c - 900)
         except Exception as e:
             print("skip", m["t"], e, flush=True); continue
         P, cur, pages, full = [], None, 0, False
-        while pages < 1:                                   # one page: the shared request budget is small; "from" says how far back it reaches
-            q = dict(ticker=m["t"], min_ts=c - 46, max_ts=c - 9, limit=1000)
+        while pages < 1:
+            q = dict(ticker=m["t"], min_ts=c + w0, max_ts=c + w1, limit=1000)
             if cur: q["cursor"] = cur
             r = kx.get("markets/trades", **q) or {}; pages += 1; tt = r.get("trades", [])
             P += [[round(spot.ts(x["created_time"]) - c, 3), 1 if x["taker_side"] == "yes" else 0, float(x["yes_price_dollars"]), float(x["count_fp"])] for x in tt]
             cur = r.get("cursor")
             if not cur or len(tt) < 1000: full = True; break
-        m["P"] = sorted(P); m["from"] = -46 if full else (m["P"][0][0] if P else 0)
+        m["P"] = sorted(P); m["from"] = w0 if full else (m["P"][0][0] if P else 0)
         with open(OUT, "a") as fh: fh.write(json.dumps(m, separators=(",", ":")) + "\n")
         print(time.strftime("%H:%M:%S"), m["t"], len(P), m["from"], flush=True)
 
