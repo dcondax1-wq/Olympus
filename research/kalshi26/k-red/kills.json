@@ -4,7 +4,6 @@
  "left": [
   "The clock against every other clock at real asks since Nov 19: running.",
   "The half public and near certain claims on markets that closed after they were written: running.",
-  "Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).",
   "Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet."
  ],
  "kills": [
@@ -74,7 +73,7 @@
    "lane": "kalshilab",
    "claim": "Sets that must add up can be bought under what they pay",
    "attack": "Look at the whole market live instead of old hourly quotes; add the leg that does not fill",
-   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
+   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 whole sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. k-struct looks at part sets too (some legs only) and found one: $2.08 of profit on $4,668 tied up (Venezuela's leader, Dec 31), about 3% a year. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
    "verdict": "dead"
   },
   {
@@ -163,8 +162,8 @@
    "lane": "k-weather",
    "claim": "On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c",
    "attack": "Look for missing buckets, old quotes, one city, one price, the count of tries",
-   "number": "305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked.",
-   "verdict": "watch",
+   "number": "305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Then the six unread weeks (Nov 11 - Dec 25) were opened once: -0.8c on 175 bets, 61c paid.",
+   "verdict": "dead",
    "p": "research/kalshi26/k-red/weather_attack.py"
   },
   {
@@ -211,9 +210,17 @@
    "id": "cr-both",
    "lane": "k-crypto",
    "claim": "Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets",
-   "attack": "Is the frozen test on Solana, XRP and Doge a new sample?",
-   "number": "No: same days (Nov 15 - Dec 25) as the bitcoin and ether bets the rule was picked on, and these coins move with bitcoin. If it passes, that says little; only days before Nov 15 or after Dec 26 are new. The neighbours 12 h (-0.2c), 3 h (+0.5c) and 1 h (-0.7c) show nothing, range already touches zero before counting 63 tries.",
-   "verdict": "wounded"
+   "attack": "Is the frozen test on other coins a new sample, and what did it say?",
+   "number": "Same days as the bets it was picked on, so even a pass would have said little. It failed: -2.9c on 88 bets (Solana -0.8c, XRP -8.7c). The neighbours 12 h (-0.2c) and 1 h (-0.7c) show nothing.",
+   "verdict": "dead"
+  },
+  {
+   "id": "cr-last",
+   "lane": "k-crypto",
+   "claim": "The last minute of a bitcoin or ether market: our average of the final seconds beats the price",
+   "attack": "Read the first real prints",
+   "number": "The price was far closer than the model at every second tested (squared error 0.0001 to 0.011 against 0.008 to 0.039). 0 or 1 wins in each of 16 settings. Only 42 markets, but the direction is clear.",
+   "verdict": "dead"
   },
   {
    "id": "idx-2pm",
@@ -230,6 +237,23 @@
    "attack": "Count moments, not contracts",
    "number": "16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet.",
    "verdict": "watch"
+  },
+  {
+   "id": "lip-1c",
+   "lane": "k-maker",
+   "claim": "$100 of resting 1c bids collects about $120 a day in Kalshi rewards",
+   "attack": "Score the same 12 orders on later books, count who sold at that price in the 3 days before, count the hours left in each pot",
+   "number": "The sum itself holds: $112 to $117 a day on the three later books (only 9 minutes later). But the pots it stands on end between tomorrow and Jan 1: at most $355 in all if nobody else steps in. The seats are empty because the last holder was just sold to: 11,023 contracts went through one of them in 3 days (gas price), 4,195 through another; every 1,000 filled costs $10. With those fills about half of the $120 is gone. No payout was ever seen, and the same idea was turned down on Nov 18 for the same reasons.",
+   "verdict": "wounded",
+   "p": "research/kalshi26/k-red/reward_attack.json"
+  },
+  {
+   "id": "x-venue",
+   "lane": "k-struct",
+   "claim": "Kalshi against Polymarket: about 20 pairs that lock a gain, $103 the biggest, still there 15 minutes later",
+   "attack": "Divide by the money and the time, and read who may trade there",
+   "number": "$103 on $2,332 (4.4%) until 2027, $60 on $4,739 (1.3%), Senate 2028 pairs 1 to 5% for two years: cash earns about 4% a year doing nothing. They stay open because nobody wants them. Two rule books can also settle the same question differently, and k-struct's own plan says Polymarket is not open to US users.",
+   "verdict": "dead"
   },
   {
    "id": "say-rec",
