@@ -61,8 +61,37 @@ def site_record(job) -> dict:
     return s
 
 
+def recolor(pal: dict, color: str) -> dict:
+    """The look's palette in the client's own color, tuned until every text pair still reads (4.5 to 1) and buttons stand out (3 to 1)."""
+    dark = K.luminance(pal["bg"]) < 0.2
+    toward, backs = "#ffffff" if dark else "#11161c", [pal["bg"], pal["surface"], pal["hero_bg"]]
+    acc = txt = ink = None
+    for i in range(0, 101, 2):
+        c = K.mix(color, toward, i / 100)
+        if acc is None and all(K.contrast(c, b) >= (3 if K.luminance(b) > 0.2 or dark else 1.6) for b in backs):
+            w = max(("#ffffff", "#11161c"), key=lambda x: K.contrast(c, x))
+            if K.contrast(c, w) >= 4.5:
+                acc, ink = c, w
+        if txt is None and all(K.contrast(c, b) >= 4.5 for b in backs[:2]):
+            txt = c
+    return {**pal, "accent": acc or toward, "accent_ink": ink or pal["bg"], "accent_text": txt or toward}
+
+
 def website(job, out) -> str:
     s = site_record(job)
+    th, old = B.THEMES[s["theme"]], None
+    if job.color.lower() != th["palette"]["accent"].lower():
+        old = (th["palette"], th["art"])
+        th["palette"] = recolor(old[0], job.color)
+        th["art"] = [th["palette"]["accent"] if a.lower() == old[1][0].lower() else a for a in old[1]]
+    try:
+        return build_website(job, out, s)
+    finally:
+        if old:
+            th["palette"], th["art"] = old
+
+
+def build_website(job, out, s) -> str:
     files = B.render(s, "final", 3, job.url)
     pics = [(job.raw["logo"], "logo")] if job.raw.get("logo") else []
     pics += [(p, f"photo-{i}") for i, p in enumerate(job.raw.get("photos") or [], 1)]
@@ -81,6 +110,9 @@ def website(job, out) -> str:
         if job.sample:
             t = t.replace('content="index, follow"', 'content="noindex"')
             t = re.sub(r"(<body[^>]*>)", r'\1<p style="margin:0;padding:8px 16px;font:14px/1.4 system-ui,sans-serif;background:#11161c;color:#fff">Sample website for a made-up business.</p>', t, count=1)
+        kind = {"services.html": "Services", "contact.html": "Contact", "thanks.html": "Thank you", "404.html": "Not found"}.get(name)
+        full = f"{kind} | {job.name}" if kind else f"{job.name} | {job.trade['label']} in {job.town}"
+        t = re.sub(r"<title>.*?</title>", lambda m: f"<title>{E(title(full, job.name, n=65))}</title>", t, count=1, flags=re.S)
         if name == "404.html":
             t = re.sub(r'href="/#', 'href="/index.html#', t)
         if name == "index.html" and photos:

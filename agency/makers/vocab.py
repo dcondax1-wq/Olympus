@@ -10,7 +10,7 @@ from agency import categories as C
 
 # group: job = what the customer buys; ask = the button; quote = the thing they wait for; team = who comes / who is there
 GROUPS = {
-    "home": {"job": "job", "ask": "Ask for a quote", "quote": "quote", "place": "comes to you", "accent": "#0b5cad", "art": "pro", "every": 12,
+    "home": {"job": "job", "ask": "Ask for a quote", "quote": "quote", "place": "comes to you", "accent": "#c2410c", "art": "pro", "every": 12,
              "emergency": True, "again": "a yearly check",
              "photos": ["The van, parked, name readable", "The person who comes to the door", "A finished job, wide shot", "The same job before", "Tools laid out clean", "Hands at work, close up",
                         "The most common part you replace", "The team together", "Your sign or your shirt", "A tidy room after the work"],
@@ -19,7 +19,7 @@ GROUPS = {
              "fall": ["Ready for the first freeze", "The first cold night finds every weak spot. A visit now takes less time than a repair in January."],
              "winter": ["When it gets really cold", "Very cold weeks fill the calendar fast. If something already looks wrong, tell us early."],
              "not": ["jobs", "salary", "training", "school", "course", "diy", "how to", "free", "wholesale", "used", "manual", "youtube", "license exam", "apprenticeship"]},
-    "outdoor": {"job": "job", "ask": "Ask for a quote", "quote": "quote", "place": "comes to you", "accent": "#2c6e37", "art": "fresh", "every": 12, "emergency": False, "again": "a season plan",
+    "outdoor": {"job": "job", "ask": "Ask for a quote", "quote": "quote", "place": "comes to you", "accent": "#2e6b34", "art": "fresh", "every": 12, "emergency": False, "again": "a season plan",
                 "photos": ["A yard before", "The same yard after, same spot", "The crew at work", "The truck, name readable", "Edges and corners, close up", "One plant or stone detail", "The widest view you have", "The owner's face"],
                 "spring": ["Spring list", "Beds, edges and the first cut. The early weeks fill first."], "summer": ["Keeping it green", "Heat is hard on a lawn. Cut higher, water early, and call before brown spots spread."],
                 "fall": ["Leaves and last work", "Now is the time for clean-up, seed and planting that wants cool soil."], "winter": ["Plan it now", "Winter is when next year's big projects are drawn. Tell us what you want to see from the kitchen window."],
@@ -29,22 +29,22 @@ GROUPS = {
              "spring": ["After the potholes", "Winter roads are hard on tires, brakes and alignment. A quick check tells you."], "summer": ["Before the long drive", "Tires, coolant, brakes, battery: four things to look at before a road trip."],
              "fall": ["Before it gets cold", "Old batteries give up on the first cold morning. We can test yours in minutes."], "winter": ["Cold start?", "Slow to start is a warning, not a mood. Come by before it leaves you stuck."],
              "not": ["jobs", "salary", "school", "diy", "how to", "free", "junkyard", "used parts", "manual", "video", "wholesale"]},
-    "health": {"job": "visit", "ask": "Ask for an appointment", "quote": "treatment plan", "place": "at the practice", "accent": "#0f6b6b", "art": "clinic", "every": 6, "emergency": False, "again": "the next check-up",
+    "health": {"job": "visit", "ask": "Ask for an appointment", "quote": "treatment plan", "place": "at the practice", "accent": "#0f766e", "art": "clinic", "every": 6, "emergency": False, "again": "the next check-up",
                "photos": ["The front door", "The front desk, with a person", "A treatment room, empty and clean", "The team", "The doctor, looking at the camera", "Parking and the ramp", "The waiting area", "One detail that feels calm"],
                "spring": ["A calm start to spring", "If it has been a while since your last visit, this is a quiet time to come in."], "summer": ["Before school starts", "Summer weeks are the easiest time for family appointments."],
                "fall": ["Use this year's benefits", "Many insurance plans start over in January. If yours does, look at what is left."], "winter": ["New year, one easy step", "One appointment, and it is off your list."],
                "not": ["jobs", "salary", "school", "degree", "course", "free", "home remedy", "lawsuit", "software", "supplies", "wholesale"]},
-    "beauty": {"job": "visit", "ask": "Book a chair", "quote": "booking", "place": "at the shop", "accent": "#9a2f57", "art": "bloom", "every": 2, "emergency": False, "again": "the next visit",
+    "beauty": {"job": "visit", "ask": "Book a chair", "quote": "booking", "place": "at the shop", "accent": "#a63d62", "art": "bloom", "every": 2, "emergency": False, "again": "the next visit",
                "photos": ["The shop from the street", "The chairs, empty, good light", "Hands at work", "A finished look (they said yes)", "The person behind the chair", "The shelf of products", "The front desk", "One close detail"],
                "spring": ["Something lighter", "New season, small change. Ask what would suit you."], "summer": ["Before the trip", "Book the week before you leave, not the day before."],
                "fall": ["Back to a routine", "Pick a day that works and keep it."], "winter": ["Holiday weeks", "December fills early. Choose your time now."],
                "not": ["jobs", "salary", "school", "license", "course", "diy", "at home", "free", "supplies", "wholesale", "wig"]},
-    "food": {"job": "visit", "ask": "Call to order or book", "quote": "booking", "place": "at the table", "accent": "#a8321d", "art": "table", "every": 1, "emergency": False, "again": "the next meal",
+    "food": {"job": "visit", "ask": "Call to order or book", "quote": "booking", "place": "at the table", "accent": "#a8261d", "art": "table", "every": 1, "emergency": False, "again": "the next meal",
              "photos": ["The best-selling plate, from above", "The same plate from the side", "The room with people in it", "The front door at night", "The cook", "The menu board", "One ingredient, close up", "A full table"],
              "spring": ["New on the menu", "Tell people one new thing, and which day it starts."], "summer": ["Eat outside", "If you have tables outside, say so, and say when."], "fall": ["Warm plates", "The first cold week is the week for soup."],
              "winter": ["Holiday tables", "Groups book early. Say how many seats you can hold."],
              "not": ["jobs", "salary", "recipe", "how to", "calories", "equipment", "for sale", "wholesale", "franchise"]},
-    "fitness": {"job": "session", "ask": "Ask for a first visit", "quote": "membership offer", "place": "at the gym", "accent": "#c2371b", "art": "pulse", "every": 1, "emergency": False, "again": "the next session",
+    "fitness": {"job": "session", "ask": "Ask for a first visit", "quote": "membership offer", "place": "at the gym", "accent": "#ff5233", "art": "pulse", "every": 1, "emergency": False, "again": "the next session",
                 "photos": ["The floor, wide, lights on", "A coach helping someone", "A class in the middle of it", "The front desk", "The equipment people ask about", "The changing room", "A member who said yes", "The door"],
                 "spring": ["Start small", "Two sessions a week is a real start."], "summer": ["Short sessions", "Thirty minutes before the heat is enough."], "fall": ["Back to a routine", "Pick two days and keep them."],
                 "winter": ["January, without the crowd", "Come in before the first and learn the room in peace."],
@@ -94,4 +94,6 @@ def look_up(trade: str) -> dict:
     else:
         g = "general"
         out = {"key": "", "group": g, "label": str(trade).strip()[:1].upper() + str(trade).strip()[1:], "schema": "LocalBusiness", "google": "", "words": [t], "known": False}
+    if key in ("barber", "tattoo"):
+        out["accent"] = "#b23a2e"
     return {**GROUPS[g], **out}

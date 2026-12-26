@@ -118,6 +118,10 @@ def social(job, out) -> str:
         posts, checks = plan["posts"], list(plan["checks"])
     except ValueError:
         posts, own = own_plan(job, first.year, first.month), True
+    for p in posts:                                         # the packs assume online booking and heating work: only say it when the intake does
+        p["caption"] = p["caption"].replace("Book online: ", "More: ").replace(" or book at ", " or see ")
+        if job.trade["key"] == "plumber":
+            p["hashtags"] = [h for h in p["hashtags"] if h.lower() not in ("#hvac", "#heatingandcooling", "#acrepair", "#furnace")] or p["hashtags"]
     clean = lambda t: re.sub(r"\s+", " ", str(t).replace("*", "")).strip()
     tag = lambda p: " ".join(p["hashtags"][:5])
     rows = [["Date", "Day", "Time", "Caption", "Hashtags", "Picture description", "Ask the owner first", "Photo idea"]]

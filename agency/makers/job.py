@@ -168,6 +168,12 @@ def check(raw: dict, folder: str = ".") -> tuple:
     return bad, warn
 
 
+def said(rows) -> str:
+    """[('Mon - Fri', '7 AM - 5 PM'), ('Sat', ...)] -> 'Monday to Friday 7 AM to 5 PM, Saturday 8 AM to noon': the way a person says it."""
+    full = dict(zip(H.NAMES, H.LONG))
+    return ", ".join(" to ".join(full.get(x, x) for x in d.split(" - ")) + " " + ("open 24 hours" if "24" in t else t.replace(" - ", " to ").replace(", ", " and ")) for d, t in rows if t != "Closed")
+
+
 class Job:
     """Everything a maker may read. Strings are raw text: a page escapes them itself."""
 
@@ -184,7 +190,7 @@ class Job:
         self.url = f"https://{self.domain}/" if self.domain else ""
         self.hours = H.parse(t("hours"))
         self.hours_rows = H.rows(self.hours)
-        self.hours_line = H.summary(self.hours) if self.hours["ok"] else "Call for hours"
+        self.hours_line = said(self.hours_rows) if self.hours["ok"] else "Call for hours"
         seen, self.services = set(), []
         for n, l in services_of(raw.get("services")):
             if n.lower() not in seen:

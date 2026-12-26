@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 
 from agency import config as CFG
 from agency.makers import shell as S
@@ -15,8 +16,16 @@ def day(d: dt.date) -> str:
 
 
 def includes(job) -> list:
-    """The package's own list from the settings file (the words); the numbers stay in the price book."""
-    return list(CFG.package(job.cfg, job.package["config_id"]).get("includes") or [])
+    """What the package holds, said to the client. Numbers come from the price book; the owner's own list in agency/config.json wins when he changed it."""
+    p, mine = job.package, list(CFG.package(job.cfg, job.package["config_id"]).get("includes") or [])
+    with open(CFG.EXAMPLE, encoding="utf-8") as f:
+        if mine and mine != list(CFG.package(json.load(f), p["config_id"]).get("includes") or []):
+            return mine
+    return {"starter": [f"Up to {p.get('pages', 5)} pages: home, services, about, reviews, contact", "Your phone number one tap away, and a contact form that reaches your inbox", "Your logo, your photos, your words", "Quick and easy to read on every phone",
+                        "Your own domain, registered in your name", "Your Google Business Profile linked to the site"],
+            "callengine": ["A one-page site made for calls, or a tune-up of the one you have", "Your Google Business Profile set up and kept fresh: updates, photos, hours", "A review request after every job, in words you approved", "An answer to every review, which you read first",
+                           "A one-page report each month: calls, reviews and map views, in plain words"],
+            "signature3d": ["Everything in the Starter site", "A 3D tour, or your products in 3D", "See it in your own room on phones that can do it", "A still picture where 3D does not work"]}.get(p["id"], mine)
 
 
 def terms(job) -> dict:
@@ -146,9 +155,9 @@ def portal(job, out) -> str:
     body = (S.sec("The road to live", rows, f"Dates count from {day(job.start)} and move if the photos come later.") + S.sec("We still need", S.checks(need, "n"))
             + S.sec("Your files", '<p>Everything we made is on one page.</p><a class="btn" href="../index.html">Open all work</a>'))
     S.put(out, "progress.html", S.page(job, "Progress", body, h1="Where your project stands", lede="Tick a line when it is done. Nothing on this page is sent anywhere."))
-    f = "".join(f'<div><label for="{k}">{l}</label><input id="{k}" data-s="{k}" inputmode="numeric" placeholder="This month"><input style="margin-top:8px" id="{k}0" data-s="{k}0" inputmode="numeric" placeholder="Last month" aria-label="{l}, last month"></div>'
+    f = "".join(f'<div><label for="{k}">{l}</label><input id="{k}" data-s="{k}" inputmode="numeric" placeholder="This month"><input id="{k}0" data-s="{k}0" inputmode="numeric" placeholder="Last month" aria-label="{l}, last month"></div>'
                 for k, l in (("calls", "Calls"), ("forms", "Form messages"), ("map", "Map views"), ("visits", "Website visits"), ("reviews", "New reviews")))
-    css = (".kp{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--line)}.kp:first-child{border-top:0;padding-top:0}.kp strong{font:700 2rem/1 var(--dis);font-variant-numeric:tabular-nums;letter-spacing:-.03em;grid-row:span 2;align-self:center;grid-column:2;grid-row:1/3}"
+    css = (".enter .f>div{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.enter label{grid-column:1/-1}.kp{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--line)}.kp:first-child{border-top:0;padding-top:0}.kp strong{font:700 2rem/1 var(--dis);font-variant-numeric:tabular-nums;letter-spacing:-.03em;grid-row:span 2;align-self:center;grid-column:2;grid-row:1/3}"
            ".kp span{color:var(--soft);font-size:.9375rem}.kp i{grid-column:1/-1;height:12px;border-radius:3px;background:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}.kp i.o{opacity:.35;height:6px}@media print{.enter{display:none}}")
     body = ('<div class="btns np"><button class="btn p" type="button" data-print>Save as PDF</button></div><div class="enter">' + S.sec("The numbers", f'<div class="f">{f}</div>', "From the Google listing, Search Console and you. This part does not print.") + "</div>"
             + S.sec("What happened", '<div id="out"></div><p class="soft" id="has" style="margin-top:16px"></p>')
