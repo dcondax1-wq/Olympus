@@ -42,6 +42,11 @@
    "t": "Fast test: sums on series with a known answer, files against themselves, a failed build keeps the last good file, pages against the site rules",
    "k": "test",
    "p": "tests/test_w26_d-fear.py"
+  },
+  {
+   "t": "tests/test_public_build_privacy.py ends 58/60 on night-1226-j-anywhere: both misses are one false alarm, random bytes inside renaissance/assets/olympus-intro-hdr.mp4 (byte 17927329) that look like an 8-letter email. The same file is already on pc, so it can stop a ship there too. Not fixed here",
+   "k": "found",
+   "p": "tests/test_public_build_privacy.py"
   }
  ],
  "wire": [
@@ -56,6 +61,7 @@
  "left": [
   "The builders fetch with the machine's own curl, because the St. Louis Fed site leaves Python's client hanging; not tried on the Windows PC",
   "NQ prices on file start in October 2021, so the after-numbers since 1971 and 1990 use the Nasdaq Composite",
-  "Frame rate not measured on a real iPhone"
+  "Frame rate not measured on a real iPhone",
+  "The privacy scan should skip matches inside video data (mp4) or ask for a real domain ending; the lead's call, it is a safety check"
  ]
 }
