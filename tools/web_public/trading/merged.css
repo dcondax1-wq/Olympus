@@ -4,7 +4,7 @@
 .mg-reels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .mg-l small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-reel { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 50px; box-sizing: border-box; overflow: hidden; padding: 6px 2px; border-top: 1px solid var(--ag-line-soft, var(--ag-line)); color: var(--ag-text); text-decoration: none; }
-.mg-l { display: grid; gap: 2px; min-width: 0; } .mg-l b { font-size: 14px; } .mg-l small { color: var(--ag-muted); font-size: 12px; overflow-wrap: anywhere; }
+.mg-l { display: grid; gap: 2px; min-width: 0; } .mg-l b { font-size: 14px; } .mg-l small { color: var(--ag-muted); font-size: 13px; overflow-wrap: anywhere; }
 .mg-r { flex: none; font-weight: 700; } .mg-r.pos { color: var(--ag-olive-text, #8fa05a); } .mg-r.neg { color: var(--ag-terra-text, #c0603c); }
 .mg-why { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--ag-line-soft, var(--ag-line)); } .mg-why > b { color: var(--ag-text); }
 .mg-bars { display: grid; gap: 6px; }

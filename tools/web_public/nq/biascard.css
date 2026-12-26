@@ -24,4 +24,10 @@
 .bm-warn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#1a1d21;border:1px solid #43464a;font-size:13px;color:#ffc4d0}
 .bm-foot{margin:8px 0 0;font-size:13px;color:#93969a}
 .bm a.bm-more{display:inline-flex;align-items:center;min-height:44px;color:var(--bm-gold);font-weight:700;font-size:14px}
-@media (min-width:700px){.bm-chips{flex-direction:row}.bm-chip{flex:1}}
+@media (min-width:1000px){.bm-chips{flex-direction:column}}
+/* 12-26: depth and one cause for motion: the card is lit from above, the needle settles once when the call arrives */
+.bm{background:linear-gradient(180deg,#191d22,#0f1114 46%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 44px rgba(0,0,0,.4)}
+.bm-chip{background:linear-gradient(180deg,#171a1f,#101216);border-color:#30353b;padding:11px 12px;gap:11px;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.bm-chip i{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(75,175,241,.09);border:1px solid rgba(75,175,241,.2);font-size:17px;line-height:1}
+.bm-chip div{line-height:1.4}
+.bm-chip em{min-width:78px;text-align:center}
