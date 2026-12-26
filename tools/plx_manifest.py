@@ -21,7 +21,7 @@ OWN = {"host.js", "plxcore.js", "dev.js", "dev-data.js", "sample.js", "snaps.js"
 NODE = """
 const { pathToFileURL } = require('url'); const files = JSON.parse(process.argv[1]), out = {};
 const noop = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop, construct: () => noop });
-for (const k of ['window', 'document', 'localStorage', 'matchMedia']) if (!(k in globalThis)) globalThis[k] = noop;
+for (const k of ['window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'location', 'history']) if (!(k in globalThis)) globalThis[k] = noop;
 (async () => { for (const f of files) { try { const m = (await import(pathToFileURL(f).href)).default;
   out[f] = m && typeof m === 'object' ? { id: m.id, title: m.title, line: m.line, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold, hours: m.hours } : null; } catch (e) { out[f] = { error: String(e && e.message || e) }; } }
   process.stdout.write(JSON.stringify(out)); process.exit(0); })();

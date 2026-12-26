@@ -173,7 +173,7 @@ function schedule(day, T, it) {
   const p = wcPanel({ icon: 'clock', title: isT ? 'Your day' : 'The day', add: addEv, addLabel: 'Add an event or a time block', id: 'wcSched' });
   if (it.allDay.length) p.appendChild(h('div', { class: 'wc-alld', style: 'margin-top:8px' }, it.allDay.slice(0, 6).map((x) => { const b = h('button', { type: 'button', onclick: () => openItem(x), title: x.title }, x.title); b.style.setProperty('--cat', x.kind === 'event' ? catColor(x) : 'var(--c-deadlines)'); return b; })));
   const missed = isT ? C.missedBlocks(A.tasks, T.day, T.min).length : 0;
-  const foot = () => h('div', { class: 'wc-btns', style: 'margin-top:12px' }, day >= T.day ? wcBtn('Plan my day', () => openPlan(day), 'soft', 'layers') : null,
+  const foot = () => h('div', { class: 'wc-btns', style: 'margin-top:12px' }, day >= T.day ? wcBtn('Plan my day', () => (A.part && A.part('auto/' + day)) || openPlan(day), 'soft', 'layers') : null,
     missed ? wcBtn(`Re-plan missed (${missed})`, openReplan, 'soft', 'refresh') : null,
     wcBtn('Block view', () => A.go('daily/focus'), 'ghost', 'calendar', { 'aria-label': 'Block view of ' + md(day) }));
   /* an empty day is one line, not thirteen blank hours: a tap opens the ribbon to add into */
@@ -235,7 +235,7 @@ function blockSchedule(day, T, blocks) {
   const p = wcPanel({ icon: 'calendar', title: 'Blocks', id: 'wcBlocks' });   // ref 04: the title alone; "Add block" sits under the blocks
   p.appendChild(h('p', { class: 'wc-meta', style: 'margin:-4px 0 12px', text: `${blocks.length} block${blocks.length === 1 ? '' : 's'} on this day` }));
   if (!blocks.length) {
-    p.appendChild(wcEmpty('No time blocks for this day. Add events, or let the planner place your tasks around your commitments.', 'Add block', () => openEvent(null, { day: day < T.day ? T.day : day, start: '09:00' }), day >= T.day ? wcBtn('Plan my day', () => openPlan(day), 'ghost', 'layers') : null));
+    p.appendChild(wcEmpty('No time blocks for this day. Add events, or let the planner place your tasks around your commitments.', 'Add block', () => openEvent(null, { day: day < T.day ? T.day : day, start: '09:00' }), day >= T.day ? wcBtn('Plan my day', () => (A.part && A.part('auto/' + day)) || openPlan(day), 'ghost', 'layers') : null));
     return p;
   }
   const lbl = (m) => { const s = C.fmtTime(C.toHm(Math.min(1439, m))).split(' '); return h('span', { class: 'h' }, h('span', { text: s[0] }), h('br'), h('span', { text: s[1] })); };
