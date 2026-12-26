@@ -453,3 +453,4 @@ body.cr-open.cr-hive .cr-hud { background: linear-gradient(180deg, transparent 0
 .cr-tl input, .cr-tlx { min-height: 44px; }
 .hub-strip.is-head.has-means .hub-fresh { position: relative; }
 .hub-strip.is-head.has-means .hub-fresh::after { content: ""; position: absolute; inset: -14px 0; }   /* a 44 px tap on a 17 px line */
+@media (max-width: 480px) { .cr-ob-b { justify-content: center; overflow: hidden; } .cr-ob-c { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%) scale(1.3); opacity: .38; } .cr-ob-t { position: relative; align-items: center; } }   /* the crystal glows behind its words: both fit a third of a phone */

@@ -30,8 +30,6 @@ export const STRIP_HUBS = {
   canyon: { files: ['nq/hubs/canyon.json'], quiet: true },
   seasons: { files: ['nq/hubs/seasons.json'], quiet: true },
   engine: { files: ['nq/hubs/engine.json'], quiet: true },
-  titans: { files: ['nq/hubs/titans.json'], quiet: true },
-  fedvoice: { files: ['nq/hubs/fedvoice.json'], quiet: true },
   headlines: { files: ['nq/hubs/headlines.json'], quiet: true },
   oddsboard: { files: ['nq/hubs/oddsboard.json'], quiet: true },
   river: { files: ['nq/hubs/river.json'], quiet: true },
@@ -41,7 +39,7 @@ export const STRIP_HUBS = {
   worldclock: { files: ['nq/hubs/worldclock.json'], quiet: true },
   overnight: { files: ['nq/hubs/overnight.json'], quiet: true },
 };
-const DATE_KEYS = ['data_day', 'asof_et', 'asof', 'built', 'asof_t', 'bars_to', 'day'];
+const DATE_KEYS = ['data_day', 'asof_et', 'asof', 'built', 'asof_t', 'bars_to', 'day', 'to'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DUE_MIN = 20 * 60 + 30;          // a session's files are due once the nightly build has run (it starts 19:25 ET)
