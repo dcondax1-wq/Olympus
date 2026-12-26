@@ -156,7 +156,7 @@ function numbers(now) {
   return h('section', { class: 'fx-num' },
     h('div', { class: 'fx-two' },
       h('div', {}, h('small', { text: 'Focus score' }), S.pct == null ? h('b', { class: 'dim', text: `${S.n} of ${S.n + S.need}` }) : h('b', { text: String(S.pct) }),
-        h('p', { text: S.pct == null ? `sessions so far. The score starts at ${K.SCORE.need}.` : `You did ${S.did} of the ${S.plan} minutes you set out to do in your last ${S.n} sessions. ${S.finished} of ${S.n} finished.${S.before ? ` The ${S.before.n} before: ${S.before.pct}.` : ''}` })),
+        h('p', { text: S.pct == null ? `sessions so far. The score starts at ${K.SCORE.need}.` : `${S.did} of ${S.plan} planned minutes done in your last ${S.n} sessions.${S.before ? ` The ${S.before.n} before: ${S.before.pct}.` : ''}` })),
       h('div', {}, h('small', { text: 'Streak' }), h('b', { text: R.n ? plural(R.n, 'day') : '0 days' }),
         h('p', { text: !R.n ? 'Finish one session today to start one.' : (R.risk ? 'Yesterday was missed. One today keeps it.' : R.today ? 'Today is in.' : 'One finished session keeps it today.') + (R.forgiven ? ` ${plural(R.forgiven, 'missed day')} forgiven.` : '') }))),
     h('div', { class: 'fx-week', role: 'img', 'aria-label': `Finished focus in the last 7 days: ${C.fmtDur(W.mins)} in ${plural(W.sessions, 'session')}` }, W.days.map(({ d, mins: v }) => { const i = h('i', { class: v ? 'on' : '' }); i.style.setProperty('--v', String(v / mx)); return h('div', { class: d === now.day ? 'now' : '' }, h('em', { text: v ? C.fmtDurS(v) : '' }), h('u', {}, i), h('span', { text: C.WD[C.dow(d)].slice(0, 3) })); })),

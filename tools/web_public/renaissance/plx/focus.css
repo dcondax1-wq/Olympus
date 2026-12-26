@@ -67,7 +67,7 @@ dialog.plx-focus::backdrop { background: #000; }
 .plx-focus button { font: inherit; color: inherit; cursor: pointer; } .plx-focus button:focus-visible, .plx-focus input:focus-visible { outline: 3px solid var(--wc-focus-ring); outline-offset: 2px; }
 .plx-focus .fx-top { position: relative; z-index: 1; display: flex; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 0; }
 .plx-focus .fx-tb { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none; border-radius: 24px; font-size: 16px; color: var(--wc-text2); }
-.plx-focus .fx-stage { position: relative; min-height: 300px; display: grid; place-items: center; container-type: size; }
+.plx-focus .fx-stage { position: relative; min-height: 300px; display: grid; place-items: center; container-type: size; overflow-x: clip; }
 .plx-focus .fx-ring { position: absolute; left: 50%; top: 50%; width: min(126cqw, 136cqh, 700px); height: min(126cqw, 136cqh, 700px); transform: translate(-50%, -50%); pointer-events: none; }
 .plx-focus .fx-in { position: relative; text-align: center; }
 .plx-focus .fx-clock, .plx-focus .fx-big { font-size: clamp(64px, 19vw, 92px); line-height: 1; font-weight: 300; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; } .plx-focus .fx-clock.long { font-size: clamp(48px, 14vw, 72px); }
@@ -97,3 +97,8 @@ dialog.plx-focus::backdrop { background: #000; }
 @media (min-width: 900px) { .plx-focus .fx-clock { font-size: 104px; } .plx-focus .fx-clock.long { font-size: 84px; } .plx-focus .fx-low { padding-bottom: 36px; } }
 @media (max-height: 700px) { .plx-focus .fx-stage { min-height: 230px; } .plx-focus .fx-clock { font-size: 60px; } .plx-focus .fx-big { font-size: 44px; } }
 @media (prefers-reduced-motion: reduce) { .plx-focus *, .fx-sw * { transition: none !important; } }
+/* a phone on its side: the ring left, the words and buttons right */
+@media (max-height: 480px) and (min-width: 600px) {
+  dialog.plx-focus[open] { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .plx-focus .fx-top { grid-column: 1 / -1; } .plx-focus .fx-stage { min-height: 0; } .plx-focus .fx-low { align-self: center; gap: 14px; padding-bottom: 12px; }
+}
