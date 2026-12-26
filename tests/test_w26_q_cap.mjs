@@ -64,7 +64,11 @@ async function main() {
       ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }) : r.abort()));
     const p = await ctx.newPage(), seen = new Set();
     const bad = (s) => { s = s.replaceAll(base, '/').slice(0, 220); if (!seen.has(s)) { seen.add(s); row.bad.push(s); } };
-    p.on('pageerror', (e) => bad('throws: ' + e.message.split('\n')[0]));
+    p.on('pageerror', (e) => {
+      const m = e.message.split('\n')[0];
+      if (/'serviceWorker' property from 'Navigator'.*sandboxed/.test(m)) return;   // Playwright's own worker blocker inside a sandboxed preview frame, not the page
+      bad('throws: ' + m);
+    });
     p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|CORS policy|ERR_FAILED/.test(m.text())) bad('console: ' + m.text().split('\n')[0]); });
     p.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(base) && !/favicon\.ico/.test(r.url()) && !BUILT.test(new URL(r.url()).pathname)) bad(`missing file (${r.status()}): ${r.url().replace(/\?.*$/, '')}`); });
     try {
