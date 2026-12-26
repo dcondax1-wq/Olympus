@@ -57,6 +57,13 @@ for sym in SP:
                     if e > mg:
                         x = bet(r, side, q[m], r["res"] == "yes"); E.setdefault(("E", m, mg), []).append(x); E.setdefault(("E only " + sym, m, mg), []).append(x)
                         if m == 2 and 1 in q: E.setdefault(("Elate", m, mg), []).append(bet(r, side, q[1], r["res"] == "yes"))
+# H at 60 s, added about 18:10 (1 more, total 68): buy the crowd's favourite at 60 to 97c with one minute left, the last quote before the average starts
+for sym in SP:
+    for r in ROWS[sym]:
+        q = quotes(r).get(1)
+        for side, p in (("yes", q[1]), ("no", 1 - q[0])) if q else ():
+            if .6 <= p <= .97:
+                E.setdefault(("H favourite 60-97c", 60), []).append(bet(r, side, q, r["res"] == "yes")); E.setdefault(("H band %s" % ("60-80" if p < .8 else "80-90" if p < .9 else "90-97"), 60), []).append(bet(r, side, q, r["res"] == "yes"))
 for k in sorted(E, key=str): R.append(row(E[k], SPL, " ".join(map(str, k))))
 D = {}; ev = []
 for sym in SP:

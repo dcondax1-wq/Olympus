@@ -7,7 +7,7 @@ import kx, spot
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "data", "last_%s.jsonl" % "".join(sys.argv[2:4]))
 def window(sym, i):
     """one request a market. ETH: 46 to 3 s before the end. BTC prints about 50 trades a second, so by turns (fixed before): the slice for the 30 s rule, or for the 12 s rule"""
-    return (-46, -3) if sym == "ETH" else ((-30, -21) if i // 2 % 2 == 0 else (-12, -3))
+    return (-46, -3) if sym == "ETH" else ((-30, -25) if i // 2 % 2 == 0 else (-12, -7))
 
 
 def markets(sym):
@@ -35,7 +35,7 @@ def pick():
             if None in p: continue
             n += 1; sg = math.sqrt(sum(math.log(p[i] / p[i + 1]) ** 2 for i in range(60)) / 60)
             if abs(math.log(p[0] / k)) < 2 * sg: L.append(dict(t=t, sym=sym, c=c, k=float(k), res=res, ev=float(ev), vol=float(vol), sg=sg, s60=p[0]))
-        random.Random(26).shuffle(L); q[sym] = L; print(sym, "undecided at 60 s:", len(L), "of", n, flush=True)
+        random.Random(26).shuffle(L); L.sort(key=lambda m: abs(math.log(m['s60'] / m['k'])) >= .7 * m['sg']); q[sym] = L; print(sym, "undecided at 60 s:", len(L), "of", n, flush=True)
     return [x for p in zip(q["BTC"], q["ETH"]) for x in p]
 
 
@@ -50,6 +50,8 @@ def secs(sym, t0, t1):
 
 def main(stop):
     done = {json.loads(l)["t"] for l in open(OUT)} if os.path.exists(OUT) else set(); L = pick()
+    import glob
+    done |= {json.loads(l)['t'] for f in glob.glob(os.path.join(HERE, 'data', 'last_*.jsonl')) for l in open(f)}
     for i, m in enumerate(L):
         if m["sym"] != sys.argv[2] or i // 2 // 2 % 2 != int(sys.argv[3]): continue
         if time.time() > stop: break

@@ -1,0 +1,967 @@
+{
+ "markets": 83,
+ "err_bp": {
+  "BTC": 0.3319083220067503,
+  "ETH": 0.9919492750367843
+ },
+ "rows": [
+  {
+   "name": "A s45 d1 m2",
+   "disc": {
+    "n": 4,
+    "days": 3,
+    "won": 0.25,
+    "paid": 0.2124,
+    "cents": 3.76,
+    "roi": 0.1772,
+    "lo": -1.0,
+    "hi": 0.3803,
+    "p_le0": 0.301,
+    "worst_streak": 2
+   },
+   "check": {
+    "n": 5,
+    "days": 5,
+    "won": 0.0,
+    "paid": 0.0871,
+    "cents": -8.71,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 5
+   },
+   "all": {
+    "n": 9,
+    "days": 8,
+    "won": 0.1111,
+    "paid": 0.1428,
+    "cents": -3.17,
+    "roi": -0.2219,
+    "lo": -1.0,
+    "hi": 0.2429,
+    "p_le0": 0.7655,
+    "worst_streak": 6
+   },
+   "med_size": 1862.5,
+   "seen": 28
+  },
+  {
+   "name": "A s45 d1 m5",
+   "disc": {
+    "n": 3,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0417,
+    "cents": -4.17,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "check": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.095,
+    "cents": -9.5,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "all": {
+    "n": 7,
+    "days": 6,
+    "won": 0.0,
+    "paid": 0.0722,
+    "cents": -7.22,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 7
+   },
+   "med_size": 1862.5,
+   "seen": 28
+  },
+  {
+   "name": "A s45 d3 m2",
+   "disc": {
+    "n": 4,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.055,
+    "cents": -5.5,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "check": {
+    "n": 5,
+    "days": 4,
+    "won": 0.2,
+    "paid": 0.1611,
+    "cents": 3.89,
+    "roi": 0.2413,
+    "lo": -1.0,
+    "hi": 0.5732,
+    "p_le0": 0.3175,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 9,
+    "days": 7,
+    "won": 0.1111,
+    "paid": 0.114,
+    "cents": -0.28,
+    "roi": -0.025,
+    "lo": -1.0,
+    "hi": 0.4647,
+    "p_le0": 0.556,
+    "worst_streak": 6
+   },
+   "med_size": 1278.03,
+   "seen": 30
+  },
+  {
+   "name": "A s45 d3 m5",
+   "disc": {
+    "n": 4,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.055,
+    "cents": -5.5,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "check": {
+    "n": 5,
+    "days": 4,
+    "won": 0.2,
+    "paid": 0.1611,
+    "cents": 3.89,
+    "roi": 0.2413,
+    "lo": -1.0,
+    "hi": 0.5732,
+    "p_le0": 0.3175,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 9,
+    "days": 7,
+    "won": 0.1111,
+    "paid": 0.114,
+    "cents": -0.28,
+    "roi": -0.025,
+    "lo": -1.0,
+    "hi": 0.4647,
+    "p_le0": 0.556,
+    "worst_streak": 6
+   },
+   "med_size": 1278.03,
+   "seen": 30
+  },
+  {
+   "name": "A s30 d1 m2",
+   "disc": {
+    "n": 5,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0518,
+    "cents": -5.18,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 5
+   },
+   "check": {
+    "n": 6,
+    "days": 5,
+    "won": 0.0,
+    "paid": 0.0336,
+    "cents": -3.36,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "all": {
+    "n": 11,
+    "days": 8,
+    "won": 0.0,
+    "paid": 0.0419,
+    "cents": -4.19,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 11
+   },
+   "med_size": 3905.53,
+   "seen": 51
+  },
+  {
+   "name": "A s30 d1 m5",
+   "disc": {
+    "n": 4,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0624,
+    "cents": -6.24,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "check": {
+    "n": 5,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0314,
+    "cents": -3.14,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 5
+   },
+   "all": {
+    "n": 9,
+    "days": 7,
+    "won": 0.0,
+    "paid": 0.0452,
+    "cents": -4.52,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 9
+   },
+   "med_size": 1832.94,
+   "seen": 51
+  },
+  {
+   "name": "A s30 d3 m2",
+   "disc": {
+    "n": 6,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0831,
+    "cents": -8.31,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "check": {
+    "n": 7,
+    "days": 6,
+    "won": 0.0,
+    "paid": 0.0191,
+    "cents": -1.91,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 7
+   },
+   "all": {
+    "n": 13,
+    "days": 9,
+    "won": 0.0,
+    "paid": 0.0487,
+    "cents": -4.87,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 13
+   },
+   "med_size": 4435.23,
+   "seen": 54
+  },
+  {
+   "name": "A s30 d3 m5",
+   "disc": {
+    "n": 6,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0831,
+    "cents": -8.31,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "check": {
+    "n": 6,
+    "days": 5,
+    "won": 0.0,
+    "paid": 0.0184,
+    "cents": -1.84,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "all": {
+    "n": 12,
+    "days": 8,
+    "won": 0.0,
+    "paid": 0.0507,
+    "cents": -5.07,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 12
+   },
+   "med_size": 3954.88,
+   "seen": 54
+  },
+  {
+   "name": "A s20 d1 m2",
+   "disc": {
+    "n": 4,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0115,
+    "cents": -1.16,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "check": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0369,
+    "cents": -3.69,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 6,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.02,
+    "cents": -2.0,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "med_size": 3479.355,
+   "seen": 42
+  },
+  {
+   "name": "A s20 d1 m5",
+   "disc": {
+    "n": 4,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0115,
+    "cents": -1.16,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "check": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0369,
+    "cents": -3.69,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 6,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.02,
+    "cents": -2.0,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "med_size": 3479.355,
+   "seen": 42
+  },
+  {
+   "name": "A s20 d3 m2",
+   "disc": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0443,
+    "cents": -4.43,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "check": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.023,
+    "cents": -2.3,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0336,
+    "cents": -3.36,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "med_size": 4491.705,
+   "seen": 42
+  },
+  {
+   "name": "A s20 d3 m5",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "paid": 0.0459,
+    "cents": -4.59,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.023,
+    "cents": -2.3,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0306,
+    "cents": -3.06,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "med_size": 4925.31,
+   "seen": 42
+  },
+  {
+   "name": "A s12 d1 m2",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "paid": 0.0054,
+    "cents": -0.54,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0082,
+    "cents": -0.82,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0075,
+    "cents": -0.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "med_size": 5459.295,
+   "seen": 57
+  },
+  {
+   "name": "A s12 d1 m5",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "paid": 0.0054,
+    "cents": -0.54,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0082,
+    "cents": -0.82,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0075,
+    "cents": -0.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "med_size": 5459.295,
+   "seen": 57
+  },
+  {
+   "name": "A s12 d3 m2",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "paid": 0.0075,
+    "cents": -0.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0081,
+    "cents": -0.81,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0079,
+    "cents": -0.79,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "med_size": 60271.04,
+   "seen": 59
+  },
+  {
+   "name": "A s12 d3 m5",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0081,
+    "cents": -0.81,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "all": {
+    "n": 2,
+    "days": 2,
+    "won": 0.0,
+    "paid": 0.0081,
+    "cents": -0.81,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 2
+   },
+   "med_size": 56921.925,
+   "seen": 59
+  },
+  {
+   "name": "placebo shuffled fair s30",
+   "disc": {
+    "n": 5,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0518,
+    "cents": -5.18,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 5
+   },
+   "check": {
+    "n": 9,
+    "days": 6,
+    "won": 0.1111,
+    "paid": 0.1222,
+    "cents": -1.11,
+    "roi": -0.0907,
+    "lo": -1.0,
+    "hi": 0.0829,
+    "p_le0": 0.7402,
+    "worst_streak": 8
+   },
+   "all": {
+    "n": 14,
+    "days": 9,
+    "won": 0.0714,
+    "paid": 0.0971,
+    "cents": -2.56,
+    "roi": -0.2642,
+    "lo": -1.0,
+    "hi": 0.0229,
+    "p_le0": 0.9523,
+    "worst_streak": 13
+   }
+  },
+  {
+   "name": "other side s30",
+   "disc": {
+    "n": 4,
+    "days": 3,
+    "won": 1.0,
+    "paid": 0.95,
+    "cents": 5.0,
+    "roi": 0.0526,
+    "lo": 0.0141,
+    "hi": 0.0798,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 5,
+    "days": 4,
+    "won": 1.0,
+    "paid": 0.9656,
+    "cents": 3.44,
+    "roi": 0.0356,
+    "lo": 0.0075,
+    "hi": 0.0563,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 9,
+    "days": 7,
+    "won": 1.0,
+    "paid": 0.9587,
+    "cents": 4.13,
+    "roi": 0.0431,
+    "lo": 0.0171,
+    "hi": 0.0623,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   }
+  },
+  {
+   "name": "placebo shuffled fair s12",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "paid": 0.0054,
+    "cents": -0.54,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 1
+   },
+   "check": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0082,
+    "cents": -0.82,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0075,
+    "cents": -0.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   }
+  },
+  {
+   "name": "other side s12",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 1.0,
+    "paid": 0.9917,
+    "cents": 0.83,
+    "roi": 0.0084,
+    "lo": 0.0084,
+    "hi": 0.0084,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 3,
+    "days": 3,
+    "won": 1.0,
+    "paid": 0.9938,
+    "cents": 0.62,
+    "roi": 0.0062,
+    "lo": 0.0037,
+    "hi": 0.0112,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 1.0,
+    "paid": 0.9933,
+    "cents": 0.67,
+    "roi": 0.0067,
+    "lo": 0.0037,
+    "hi": 0.0098,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   }
+  },
+  {
+   "name": "H favourite 60-97c s45",
+   "disc": {
+    "n": 3,
+    "days": 2,
+    "won": 1.0,
+    "paid": 0.8805,
+    "cents": 11.95,
+    "roi": 0.1357,
+    "lo": 0.0432,
+    "hi": 0.3803,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 3,
+    "days": 3,
+    "won": 1.0,
+    "paid": 0.8726,
+    "cents": 12.74,
+    "roi": 0.146,
+    "lo": 0.0479,
+    "hi": 0.3444,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 6,
+    "days": 5,
+    "won": 1.0,
+    "paid": 0.8765,
+    "cents": 12.35,
+    "roi": 0.1408,
+    "lo": 0.0507,
+    "hi": 0.2966,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   }
+  },
+  {
+   "name": "H favourite 60-97c s30",
+   "disc": {
+    "n": 3,
+    "days": 2,
+    "won": 1.0,
+    "paid": 0.938,
+    "cents": 6.2,
+    "roi": 0.0661,
+    "lo": 0.0397,
+    "hi": 0.0798,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 4,
+    "days": 4,
+    "won": 1.0,
+    "paid": 0.93,
+    "cents": 7.0,
+    "roi": 0.0752,
+    "lo": 0.0387,
+    "hi": 0.1144,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 7,
+    "days": 6,
+    "won": 1.0,
+    "paid": 0.9335,
+    "cents": 6.65,
+    "roi": 0.0713,
+    "lo": 0.0489,
+    "hi": 0.0966,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   }
+  },
+  {
+   "name": "H favourite 60-97c s20",
+   "disc": {
+    "n": 1,
+    "days": 1,
+    "won": 1.0,
+    "paid": 0.9674,
+    "cents": 3.26,
+    "roi": 0.0337,
+    "lo": 0.0337,
+    "hi": 0.0337,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "check": {
+    "n": 1,
+    "days": 1,
+    "won": 1.0,
+    "paid": 0.9534,
+    "cents": 4.66,
+    "roi": 0.0489,
+    "lo": 0.0489,
+    "hi": 0.0489,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 2,
+    "days": 2,
+    "won": 1.0,
+    "paid": 0.9604,
+    "cents": 3.96,
+    "roi": 0.0412,
+    "lo": 0.0337,
+    "hi": 0.0489,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   }
+  },
+  {
+   "name": "H favourite 60-97c s12",
+   "disc": {
+    "n": 0
+   },
+   "check": {
+    "n": 0
+   },
+   "all": {
+    "n": 0
+   }
+  }
+ ],
+ "sq_err": [
+  [
+   45,
+   24,
+   0.0171,
+   0.0057
+  ],
+  [
+   30,
+   37,
+   0.0239,
+   0.0011
+  ],
+  [
+   20,
+   58,
+   0.0417,
+   0.0156
+  ],
+  [
+   12,
+   40,
+   0.0332,
+   0.0
+  ]
+ ]
+}
