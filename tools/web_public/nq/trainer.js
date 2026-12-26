@@ -43,7 +43,8 @@
   }
   /** the first and the newest session: the arrow that leads nowhere is off */
   function ends() { var ds = days(), i = ds.indexOf(day); if (i < 0) i = ds.length - 1; $('prevDay').disabled = i <= 0; $('nextDay').disabled = i >= ds.length - 1; }
-  function dayWords(x) { return new Date(x + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+  var DAY_FMT = null;   // 256 days in the list: one formatter for all
+  function dayWords(x) { return (DAY_FMT = DAY_FMT || new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })).format(new Date(x + 'T12:00:00Z')); }
   function days() { return index.filter(function (x) { return !quiz || x.lit > 0; }).map(function (x) { return x.d; }); }
   function open(d) {
     var m = d.slice(0, 7);
