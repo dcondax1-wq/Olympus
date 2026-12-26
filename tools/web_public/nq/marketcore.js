@@ -241,11 +241,12 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function addDays(iso, k) { var d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + k)); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
   /** epoch s -> {date 'YYYY-MM-DD', min (minutes since ET midnight), dow 0-6} in New York time */
+  var ET_FMT = null;   // one formatter for the page: building it is the slow part
   function etParts(t) {
     if (num(t) == null) return null;
     var d = new Date(t * 1000);
     try {
-      var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })
+      var p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }))
         .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
       var h = +p.hour % 24;
       return { date: p.year + '-' + p.month + '-' + p.day, min: h * 60 + +p.minute, dow: DOW[p.weekday] != null ? DOW[p.weekday] : new Date(p.year + '-' + p.month + '-' + p.day + 'T12:00:00Z').getUTCDay() };

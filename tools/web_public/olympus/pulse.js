@@ -69,8 +69,11 @@ export function tradeStats(trades) {
   const last = (live.length ? live : real).slice(-1)[0] || null;
   let streak = null;
   if (real.length) {
-    const sgn = (t) => (t.usd > 0.5 ? 1 : t.usd < -0.5 ? -1 : 0), s0 = sgn(real[real.length - 1]); let n = 0;
-    for (let i = real.length - 1; i >= 0 && sgn(real[i]) === s0; i--) n++;
+    // one signal copied to three accounts is ONE trade in a row, not three (it said 8 losses where 3 signals lost)
+    const sig = new Map();
+    for (const t of real) { const k = [t.bot, t.day, t.hm, t.side].join('|'); sig.set(k, (sig.get(k) || 0) + t.usd); }
+    const sums = [...sig.values()], sgn = (v) => (v > 0.5 ? 1 : v < -0.5 ? -1 : 0), s0 = sgn(sums[sums.length - 1]); let n = 0;
+    for (let i = sums.length - 1; i >= 0 && sgn(sums[i]) === s0; i--) n++;
     streak = { n, kind: s0 > 0 ? 'win' : s0 < 0 ? 'loss' : 'flat' };
   }
   const useReal = real.length >= 20, base = useReal ? real : list.filter((t) => t.src === 'backtest' && t.day >= '2026-01-01');

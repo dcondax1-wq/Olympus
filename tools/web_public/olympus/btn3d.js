@@ -1,7 +1,7 @@
 /* OLYMPUS BTN3D (night-fx3d, owner 2026-12-06: "I want tons of stuff 3D. Every dashboard, every button. Things spinning, moving").
  * The global layer: every button, link-button, chip and card on every page that loads the kit gets 3D, with no page edit.
  * Loaded by olympus/a11y.js (and gate-nav.js on the few pages without it) after the page's load event, on idle:
- *     <script src="../olympus/btn3d.js?v=b3" defer></script>      (a page may also add it itself; it runs once)
+ *     <script src="../olympus/btn3d.js?v=b4" defer></script>      (a page may also add it itself; it runs once)
  * What it does (one set of delegated listeners on document, nothing per element, no layout reads but one rect per press):
  *   tilt     a press leans the button / card toward the finger in real 3D (perspective), it follows the finger while held,
  *            then springs back (CSS linear() spring). Mouse: a softer lean + a small magnetic pull while hovering.
@@ -278,16 +278,18 @@
   if (io) undo.push(function () { io.disconnect(); });
   var ringed = [], spun = [], spinT = 0;
   function ringScan(scope) {
-    var list = (scope || d).querySelectorAll(PRIMARY);
-    for (var i = 0; i < list.length; i++) {
-      var el = list[i];
+    var list = (scope || d).querySelectorAll(PRIMARY), todo = [], i, el;
+    for (i = 0; i < list.length; i++) {                          // every style read first, then the writes: mixed, each button styled the whole page again
+      el = list[i];
       if (el.__b3dRing || NOKIDS.test(el.tagName) || optedOut(el) || el.matches(OWN)) continue;
-      el.__b3dRing = true;
       var cs = W.getComputedStyle(el);
-      if (cs.display === 'none') { el.__b3dRing = false; continue; }
+      if (cs.display !== 'none') { el.__b3dRing = true; todo.push({ el: el, pos: cs.position === 'static' }); }
+    }
+    for (i = 0; i < todo.length; i++) {
+      el = todo[i].el;
       var s = d.createElement('span'); s.className = 'b3d-ring' + (PROP ? ' b3d-prop' : ''); s.setAttribute('aria-hidden', 'true');
       s.style.animationDelay = (-(ringed.length * 1.7) % 6).toFixed(1) + 's';
-      var pos = cs.position === 'static'; if (pos) el.style.position = 'relative';
+      var pos = todo[i].pos; if (pos) el.style.position = 'relative';
       el.appendChild(s); ringed.push({ el: el, s: s, pos: pos });
       if (io) io.observe(el); else el.classList.add('b3d-vis');
       S.rings++;

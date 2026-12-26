@@ -8,6 +8,7 @@
                         tokens, the private ntfy alert topic, broker account ids, personal folders (C:\\Users\\<name>), tailnet names,
                         private files (household, day, inbox, health, cards, agency, calendars, keys) by name or by content.
                         -> [Finding]; a value is never printed whole (masked()).
+  hide_owner_money(doc) his savings, job income and what he saves for leave the Goals money card (unless he switched them on).
   scrub(site)           the build's last step (and pc_publish's, after it adds kalshi.json): broker account ids keep only their last
                         4 digits ("MFFUEVBLDR...6789"), a personal folder becomes <you>, an email j***@domain, a card number ...1111,
                         an age ("before I turn NN") goes, a commit author ("who" next to a "sha") is dropped, a private file that should never be there is removed. Data
@@ -133,6 +134,12 @@ AGE_RX = re.compile(r"(?i)\b(?:before|by the time|until|when|after) I (?:turn|am
 MASK = "\u2026"
 
 
+# the same said about him by somebody else: "before he turns NN (<date>)", "he is NN and building", "an NN-year-old running NQ bots", "at age NN" of
+# insurance. 12-26: a doc held his age beside an exact date, and JARVIS's own prompt and the Bridge's job texts carried his age on the live site.
+OWNER_AGE_RX = re.compile(r"(?i)\b(?:he|owner|i) turns? (?:1[6-9]|2\d|30)\b|\b(?:he is|he's|i am|i'm|owner is) (?:1[6-9]|2\d)(?=,? (?:and|a|an|years?|now|so)\b)|"
+                          r"\ban? (?:1[6-9]|2\d)[- ]year[- ]old\b|insurance[^\n]{0,40}\bage[- ](?:1[6-9]|2\d)\b|\bage[- ](?:1[6-9]|2\d) insurance\b")
+
+
 def luhn(digits: str) -> bool:
     d = [int(c) for c in digits if c.isdigit()]
     if not 13 <= len(d) <= 19:
@@ -225,6 +232,8 @@ def scan_text(text: str, rel: str, canaries=(), binary: bool = False) -> list:
             dom = m.group(2).lower()
             if dom.endswith(SAFE_EMAIL_DOMAINS) or re.search(r"\.(png|jpe?g|webp|svg|gif|js|mjs|css|json|woff2?)$", dom) or re.match(r"^\d+x$", dom.split(".")[0]):
                 continue
+            if binary and len(m.group(0)) <= 9 and dom.rsplit(".", 1)[1] not in ("com", "net", "org", "edu", "gov", "io", "me", "co", "us", "uk"):
+                continue                                # compressed video bytes that look like x@yy.Zz (12-26: 8 random characters in an mp4)
             _add(out, "email", rel, m.start(), m.group(0))
     if "nq-" in text:
         for m in NTFY_TOPIC_RX.finditer(text):
@@ -249,6 +258,8 @@ def scan_text(text: str, rel: str, canaries=(), binary: bool = False) -> list:
     if " turn " in low or "birth" in low or "born " in low or " am " in low or "'m " in low:
         for m in AGE_RX.finditer(text):
             _add(out, "age / birthday", rel, m.start(), m.group(0), "with a date it gives the birthday away")
+    for m in OWNER_AGE_RX.finditer(text):
+        _add(out, "age / birthday", rel, m.start(), m.group(0), "his age")
     if ZIP_HINT_RX.search(text):
         for m in STATE_ZIP_RX.finditer(text):
             _add(out, "state + ZIP", rel, m.start(), m.group(0))
@@ -287,9 +298,28 @@ def _private_json(doc) -> str | None:
     return None
 
 
+# public files whose NAME is also a private file's name: (exact site path -> the keys its content must have). Without this the build took
+# them out in silence and the page stood empty (deepfield's papers on the live site, the heartbeat hub of 12-26; q-privacy).
+PUBLIC_NAMESAKES = {"deepfield/data/inbox.json": {"tested", "sources", "items"},                 # research papers, not his inbox
+                    "nq/hubs/heartbeat.json": {"asof_et", "source", "qs", "ratio"}}              # numbers from data/*.csv, not the PC's heartbeat
+
+
+def _namesake_ok(rel: str, raw: bytes | None) -> bool:
+    need = PUBLIC_NAMESAKES.get(str(rel).replace("\\", "/"))
+    if not need or raw is None:
+        return False
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(doc, dict) and need <= set(doc) and _private_json(doc) is None and not acct_matches(raw.decode("utf-8"))
+
+
 def private_file(rel: str, raw: bytes | None = None) -> str | None:
     """why this site file must not be public (its name, or its JSON content), else None"""
     name = os.path.basename(rel).lower()
+    if _namesake_ok(rel, raw):
+        return None
     if name in PRIVATE_NAMES or name.endswith(PRIVATE_SUFFIXES) or name.startswith(".env") or \
             (name.endswith(DATA_EXT) and name.startswith(PRIVATE_PREFIXES)):
         return "a private file name"
@@ -597,7 +627,7 @@ def public_status(obj, extra=None, labels=None):
         if isinstance(o, list):
             return [drop(v) for v in o]
         return o
-    return no_last4(clean_obj(drop(obj), extra), labels)
+    return no_last4(clean_obj(drop(hide_owner_money(obj)), extra), labels)
 
 
 # no last-4 on the PUBLIC post (lead 2026-12-03, QA: "ATLAS MFFUSFBLDR…dddd", "routing to MFFUEVBLDR…dddd", at.a[].l4 "dddd" were public).
@@ -707,6 +737,47 @@ def _drop_hidden_rows(doc, hide, HB):
     return go(doc)
 
 
+def _is_money_card(o) -> bool:
+    """the Goals page's money card (engine/money_goal.build): the only shape with a stack, goals and the owner's settings together"""
+    return isinstance(o, dict) and isinstance(o.get("goals"), list) and isinstance(o.get("settings"), dict) and "month_goal" in o["settings"]
+
+
+def hide_owner_money(o):
+    """The owner's own money (savings, job income, what he saves for) out of every money card, unless he switched "show on the phone" on
+    himself (settings.publish true AND figures he entered). Prop payouts and the account plan stay: they are the bots' numbers.
+    12-26: a cloud build has no block from the PC, so engine/money_goal filled the card from its built-in defaults with "hidden": false
+    and home.json + data.json carried his figures while his switch said no."""
+    if isinstance(o, list):
+        return [hide_owner_money(x) for x in o]
+    if not isinstance(o, dict):
+        return o
+    if not _is_money_card(o):
+        return {k: hide_owner_money(v) for k, v in o.items()}
+    if o["settings"].get("publish") is True and o.get("inputs_t"):
+        return o
+    d = {k: v for k, v in o.items() if k not in ("settings", "savings", "saved", "saved_day", "lines")}
+    d.update(title="Road to $10K", hidden=True, has_inputs=False, saved=None, saved_day=None, savings=[], lines=[], settings={})
+    if isinstance(d.get("honest"), list):
+        d["honest"] = [x for x in d["honest"] if "savings" not in str(x).lower()]
+    goals = []
+    for g in o["goals"]:
+        if not (isinstance(g, dict) and g.get("kind") == "month"):
+            continue                                                       # the things he saves for: price, date and progress are his own
+        prop = g.get("prop") if isinstance(g.get("prop"), (int, float)) else 0
+        goal = g.get("goal") if isinstance(g.get("goal"), (int, float)) and g.get("goal") else 0
+        frac = round(max(0.0, prop) / goal, 4) if goal else 0.0
+        g = {k: v for k, v in g.items() if k != "plan"}
+        g.update(jobs=None, kalshi=None, total=prop, frac=frac, entered=False, hidden=True, scale=max(goal, prop),
+                 parts=[{"k": "jobs", "label": "Jobs", "usd": None, "frac": 0.0}, {"k": "kalshi", "label": "Kalshi", "usd": None, "frac": 0.0},
+                        {"k": "prop", "label": "Prop payouts", "usd": prop, "frac": frac}],
+                 sentence=f"Prop payouts this month: ${prop:,.0f}. Your own money stays on your PC.")
+        goals.append(g)
+    d["goals"] = goals
+    if isinstance(d.get("this_month"), dict):
+        d["this_month"] = {**d["this_month"], "jobs": None, "kalshi": None, "total": goals[0]["total"] if goals else 0, "frac": goals[0]["frac"] if goals else 0.0}
+    return d
+
+
 def _scrub_key(vals) -> str:
     """what a 'clean' verdict depends on besides the file's own bytes: this module's code and the canary values"""
     import hashlib
@@ -773,7 +844,8 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
             n = _hits(text) + sum(low.count(str(v).lower()) for v in vals)
             hb = bool(hide) and ext in HIDDEN_EXT and not rel.startswith(HIDDEN_SKIP) and _HB_RX is not None and bool(_HB_RX.search(text))
             l4h = ext == ".json" and not rel.startswith(HIDDEN_SKIP) and bool(L4_RX.search(text))   # no account last-4 on the public site
-            hb = hb or l4h
+            mon = ext == ".json" and '"month_goal"' in text                         # his savings and income stay off the public site
+            hb = hb or l4h or mon
             if not n and not hb:
                 if fp:
                     clean_now.append(fp)
@@ -788,6 +860,8 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
                     new_doc = hide_bots_doc(rel, new_doc, hide)
                     if l4h:
                         new_doc = no_last4(new_doc)
+                    if mon:
+                        new_doc = hide_owner_money(new_doc)
                     n += 1
                 if new_doc == doc:
                     continue

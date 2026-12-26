@@ -2,7 +2,7 @@
 
 What the best assistant / hub / trading-home apps give you on their first screen, what Jarvis already had, and what was
 added in the OLYMPUS night (worker `jarvis-v12`, `jarvis.css?v=j8`). Rule for adding: only what is vital for the owner
-(an 18-year-old running NQ bots, a Kalshi bot and a planner from an iPhone), fast, and organized under the mic row so the
+(he runs NQ bots, a Kalshi bot and a planner from an iPhone), fast, and organized under the mic row so the
 mic / HANDS-FREE / VOICE buttons stay on the first 390 x 844 screen.
 
 | App (what it is best at) | What it has | What Jarvis had | What was added |

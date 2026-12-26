@@ -20,7 +20,7 @@
     atlas_macd: { name: 'ATLAS MACD', alias: 'Divergence at a sweep', room: 'atlas', pl: 'ATLAS', p4: 1, mode: 'live', plain: 'A MACD divergence right at a liquidity sweep: fades the sweep. Stop past the sweep, one far target.' },
     atlas_sr: { name: 'ATLAS S/R', alias: 'NY reclaim', room: 'atlas', pl: 'ATLAS', p4: 1, mode: 'paper', plain: 'New York: price sweeps a support / resistance level and reclaims it. Trades the reclaim.' },
     blitz: { name: 'BLITZ', alias: '1-minute scalp', room: 'blitz', pl: 'BLITZ', p4: 2, mode: 'paper', plain: 'A 1-minute close outside the noise band, 11:00-15:30 ET. Stop 1.5 ATR, trails after +1R. Paper only.' },
-    poseidon: { name: 'POSEIDON', alias: 'Order flow', room: 'poseidon', pl: 'OF', p4: 3, mode: 'sim', plain: 'Fades a swept key level only when the footprint shows the push was absorbed. Sim / paper only.' }
+    poseidon: { name: 'Order flow', alias: 'Paper bot', room: 'poseidon', pl: 'OF', p4: 3, mode: 'sim', plain: 'Fades a swept key level only when the footprint shows the push was absorbed. Sim / paper only.' }
   };
   var PAPER_ACCT = /blitz|acct_c|cloud|paper|backtest/i;
   var OLD_S = 3 * 86400, MATCH_S = 120, GROUP_S = 300;

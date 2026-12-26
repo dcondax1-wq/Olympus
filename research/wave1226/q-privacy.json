@@ -1,8 +1,13 @@
 {
  "lane": "q-privacy",
  "done": false,
- "summary": "A check that reads every helper's branch for private things before it goes public, and two leaks in the public site build closed.",
+ "summary": "Your own savings and income figures were in two public site files; the next publish takes them out, with a check on every helper's branch so it cannot come back quietly.",
  "items": [
+  {
+   "t": "Personal money (savings, job income, what he saves for) was in two files on the live site although the show-on-phone switch is off. The build now takes it out; prop payouts and the account plan stay.",
+   "k": "fix",
+   "p": "home.json + data.json, tools/site_privacy.py"
+  },
   {
    "t": "17 lead-list files (4,529 businesses in 16 towns plus 710 redesign leads, with phones and streets) were on the live site though the plan says the lead list stays off it. The next publish takes them out.",
    "k": "fix",
@@ -27,11 +32,84 @@
    "t": "The commits on pc since Dec 20 (895 read, tables of prices left out) hold no real key, token or webhook.",
    "k": "result",
    "p": "pc history"
+  },
+  {
+   "t": "The characters' chat could send his private words to the AI as typed. It now uses the same guard as JARVIS: private words stay, phone numbers and addresses are cut first.",
+   "k": "fix",
+   "p": "tools/web_public/olympus/people.js"
+  },
+  {
+   "t": "Deep Field's papers page has been empty on the phone: its data file shares a name with a private one and was held back. It goes out now.",
+   "k": "fix",
+   "p": "deepfield/data/inbox.json"
+  },
+  {
+   "t": "The new Heartbeat hub would have stood empty on the phone for the same reason. Fixed before it lands.",
+   "k": "fix",
+   "p": "nq/hubs/heartbeat.json"
+  },
+  {
+   "t": "JARVIS and an old page said the hidden paper bot's name when explaining it is hidden. They now say the paper scalper.",
+   "k": "fix",
+   "p": "jarvis/brain.js, jarvis/index.html, blitz.js"
+  },
+  {
+   "t": "JARVIS's private-words guard held 44 of 44 private sentences on the phone (health, debt, family, bank, codes).",
+   "k": "test",
+   "p": "jarvis/brain.js"
+  },
+  {
+   "t": "About 24,000 files in the repo were read, pictures for places: no photo with a location, no real key, no owner name or email in any file.",
+   "k": "result",
+   "p": "whole repo"
+  },
+  {
+   "t": "The PC's raw data, heartbeat and live branches are not on the public repo.",
+   "k": "result",
+   "p": "branches"
+  },
+  {
+   "t": "A public doc held an age beside an exact date, which gives a birthday. Taken out.",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "His age was in the live site: in JARVIS's own prompt (also sent to the AI) and in seven job texts on the Bridge page. Taken out; the same help works without it.",
+   "k": "fix",
+   "p": "jarvis/assistant.js, bridge/jobs.json, tools/bridge_jobs_build.py"
+  },
+  {
+   "t": "Two more write-ups gave an age range through insurance prices or a comparison. Taken out.",
+   "k": "fix",
+   "p": "docs/JARVIS_COMPARISON.md, research/writeups"
+  },
+  {
+   "t": "The privacy check did not know the words 'he is' or 'before he turns'. It does now, and a test reads the whole repo for them in 3 seconds.",
+   "k": "new",
+   "p": "tools/site_privacy.py, tests/test_w26_q_privacy.py"
+  },
+  {
+   "t": "The full check of a built site had a false alarm: random bytes in a video looked like an email. Fixed; a real address in a video still stops it.",
+   "k": "fix",
+   "p": "tools/site_privacy.py"
+  },
+  {
+   "t": "The money figures are out of a saved test copy of the home page too; the eight tests that use it still pass, bar one that already failed.",
+   "k": "fix",
+   "p": "tests/fixtures/argus/home_real.json"
   }
  ],
- "wire": [],
+ "wire": [
+  "PUBLISH SOON: personal money is on the live site until the next publish from a tree that holds this lane's tools/site_privacy.py. After it, check that https://dcondax1-wq.github.io/home.json has goals.money.hidden = true.",
+  "engine/money_goal.py (not mine to edit): the personal figures are the built-in defaults of SETTINGS (keys start, plan.jobs, car, z06) in a public file. Move them to the PC's private data/goals_money.json and set the defaults to 0 / None; tests/test_money_goal.py and tests/fixtures/argus/home_real.json hold the same figures.",
+  "engine/money_goal.py build(): the hidden card still returns settings = S, start balance included. Return {} there when hidden.",
+  "Captains, before a merge: python -X utf8 tools/branch_privacy.py --base origin/pc <branch>",
+  "tests/test_scoreboard_card.py check c expects the old card title; the page on pc now says 'Every money source, in real $' (fails on pc too, not from this lane)."
+ ],
  "left": [
   "Older history still holds the owner's name, email and account ids (docs/PRIVACY_FINDINGS.md): only making the repo private hides them.",
-  "agency/portal/calllist.json (business phone list the caller page needs) is still on the live site."
+  "agency/portal/calllist.json (business phone list the caller page needs) is still on the live site.",
+  "The personal figures also stand in the public repo itself: engine/money_goal.py, its test and a fixture, docs/CLAUDE_REFERENCE.md, research/writeups (a car plan). Taking them out of files does not take them out of history.",
+  "jarvis/bizpack/calllist.json (j lanes): 120 business phone numbers would go on the public site."
  ]
 }

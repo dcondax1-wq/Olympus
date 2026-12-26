@@ -78,7 +78,7 @@
   // hidden bots (owner 2026-11-15, dashboard_view.json -> window.OLY_HIDDEN): no BLITZ tab; an old #/blitz link says where it is
   const HIDB = () => !!(window.OLY_HIDDEN && window.OLY_HIDDEN.has('blitz'));
   VIEWS.blitz = live('blitz', (el) => {
-    if (HIDB()) { el.innerHTML = '<div class="card"><b>BLITZ is hidden for now</b><p class="mut">Only Zlarior and ATLAS are on the dashboard. BLITZ still runs on paper on the PC (never routed, no pushes); it comes back with one switch.</p></div>'; return; }
+    if (HIDB()) { el.innerHTML = '<div class="card"><b>The paper scalper is hidden for now</b><p class="mut">Only Zlarior and ATLAS are on the dashboard. The scalper still runs on paper on the PC (never routed, no pushes); it comes back with one switch.</p></div>'; return; }
     const part = typeof ARG !== 'undefined' && PARTS.includes(ARG) ? ARG : 'today';
     const M = bModel();
     el.innerHTML = BU.page(M, part, { go, mind: part === 'brain' && MU ? MU.bot(mind(), 'blitz', { go }) : '', pics: part === 'trades' ? pics() : '' });

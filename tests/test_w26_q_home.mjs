@@ -14,6 +14,13 @@ let r = q('Shift Friday noon to 8'); ok('noon to 8 is a shift, not an $8 bill', 
 r = q('Work Mon-Fri 4pm-midnight'); ok('midnight ends a shift', r.kind === 'shift' && r.rec.end === '00:00' && r.rec.days.length === 5, r);
 r = q('Spotify 11.99 first of the month'); ok('first of the month = the 1st, monthly', r.rec && r.rec.due === '2027-01-01' && r.rec.every === 'month' && r.rec.amount === 11.99, r);
 r = q('WiFi 60 end of month'); ok('end of month = the last day', r.rec && r.rec.due === '2026-12-31' && r.rec.amount === 60, r);
+r = q('Car insurance 600 every 6 months due jan 5'); ok('every 6 months: $600 once, never $6 a month', r.kind === 'bill' && r.rec.amount === 600 && r.rec.every === 'once' && /every 6 months/.test(r.rec.name), r);
+r = q('Work new years eve 9-2'); ok("a shift on New Year's Eve lands on Dec 31, not tomorrow", r.kind === 'shift' && r.rec.date === '2026-12-31' && r.rec.start === '09:00', r);
+r = q('Work thanksgiving 7-3'); ok('Thanksgiving is the fourth Thursday', r.rec && r.rec.date === '2027-11-25', r);
+r = q('Work tonight 10 to 6'); ok('tonight 10 to 6 is a night shift', r.rec && r.rec.start === '22:00' && r.rec.end === '06:00', r);
+r = q('Dentist next saturday'); ok('next Saturday, said on a Saturday, is a week away', r.rec && r.rec.date === '2027-01-02', r);
+r = q('Paycheck 500 friday'); ok('a paycheck is a date, not a bill to pay', r.kind === 'date' && r.rec.date === '2027-01-01', r);
+r = q('Work christmas market sat 9-5'); ok('a named weekday beats the holiday word', r.rec && r.rec.date === '2026-12-26' || r.rec && r.rec.date === '2027-01-02', r);
 r = q('Rent 1450 the 1st'); ok('the plain way still works', r.rec && r.rec.due === '2027-01-01' && r.rec.name === 'Rent', r);
 
 // widgets: a quiet PC still shows the accounts, and his own PC-off day is not an alarm
@@ -48,4 +55,18 @@ ok('Settings: no frozen status card, no 57-day-old numbers', !/data-dash3d/.test
 const SC = await mod('settings/settingscore.js');
 ok('Settings: the planner, personal and money records are named, and clearing them is not called a mere choice', ['ren.planner.v2', 'ren.planner.tasks', 'ren.personal.v1', 'ren.money.v1'].every((k) => SC.KNOWN_KEYS.some((x) => x[0] === k) && SC.CURRENT_KEYS.includes(k)) && /export before you clear/.test(SC.aboutOf('ren')) && SC.groupOf('ren.planner.v2').name !== 'Ren');
 ok('Settings: nothing tells him to go live', !/go live yourself/.test(read('settings/index.html')));
+// Home on a deadline day and on a Sunday
+const { marketOf } = await mod('renaissance/nqline.js'), at = (t) => Date.parse(t) / 1000;
+ok('Sunday afternoon is still the weekend; Monday 5:30 PM is the daily break', /for the weekend/.test(marketOf(at('2026-12-27T21:00:00Z')).words) && /daily break/.test(marketOf(at('2026-12-28T22:30:00Z')).words), marketOf(at('2026-12-27T21:00:00Z')));
+const pureNow = ha.slice(ha.indexOf('const $0 ='), ha.indexOf('/*END NOW*/'));
+const nowLine = new Function('const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);' + pureNow + '; return nowLine;')();
+const day = (t, st) => ({ now: at(t), pc: { state: st, planned: false, label: 'PC silent' }, k7: { hard: '2026-12-28', due: 2, n: 5, on: true } });
+let nl = nowLine(day('2026-12-28T14:40:00Z', 'down'), [], 'LIT', '3:15 PM ET', false);
+ok('a silent PC on the deadline day: the deadline leads, the silence is the reason', nl.t === '2 accounts need a trade today' && /PC is silent/.test(nl.s), nl);
+nl = nowLine(day('2026-12-28T20:30:00Z', 'down'), [], 'LIT', '3:15 PM ET', true);
+ok('after the last time to start the bot it stops asking for it', /needed a trade today/.test(nl.t) && /last time/.test(nl.s), nl);
+nl = nowLine(day('2026-12-28T01:00:00Z', 'down'), [], 'LIT', '3:15 PM ET', false);
+ok('Sunday 8 PM in New York is still the day before', nl.t === '2 accounts need a trade tomorrow', nl);
+const hoursOf = new Function(/const hoursOf = [^\n]+/.exec(read('renaissance/personal.js'))[0] + '; return hoursOf;')(), H = (s, e) => ({ s: s * 36e5, e: e * 36e5 });
+ok('Personal: overlapping shifts count the shared hours once (9-5 with 9-2 = 8 h; 9-12 with 13-17 = 7 h)', hoursOf([H(9, 17), H(9, 14)]) === 8 && hoursOf([H(13, 17), H(9, 12)]) === 7 && hoursOf([]) === 0, hoursOf([H(9, 17), H(9, 14)]));
 console.log(bad ? `${bad} FAILED` : 'q-home: all passed'); process.exit(bad ? 1 : 0);

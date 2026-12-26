@@ -972,6 +972,8 @@ AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-m
 AREAS["olympus"].append("obsidian_pack")   # q-tests 2026-12-26: it sat in no area, so nobody saw it go red (27 notes behind)
 for _a in ("jarvis", "olympus", "nq"):       # q-tests 2026-12-26: the causes behind the ten red suites, checked in under a second
     AREAS[_a].append("w26_q_tests")
+for _a, _s in (("olympus", "links"), ("olympus", "charts"), ("money", "money"), ("board", "docs"), ("privacy", "privacy")):   # 12-26: the quality lanes' own checks
+    AREAS[_a].append("w26_q_" + _s)
 AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
 AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   # night-payday 12-15: nightly payday forecast, every PC account on the board, truth pr rows
 

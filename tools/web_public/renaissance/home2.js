@@ -68,7 +68,7 @@ function draw() {
   const hl = $('hHead'); if (hl) hl.hidden = M.pc.state !== 'down' || M.pc.planned;   /* the one-line fix, only when the bot is down (night-d-intro) */
   const paused = String((M.ops && M.ops.armed && M.ops.armed.paused) || '').replace(',', '');   /* the owner's pause: nothing 'trades through' the news then */
   /* briefing */
-  list($('hBrief'), (R.brief ? R.brief(M) : []).slice(0, 3), (b) => row({ dept: b.tone === 'warn' ? 'home' : b.tone === 'good' ? 'planner' : 'nq', title: b.t.replace(/\bFOMC\b/g, 'Fed'), sub: (paused || M.pc.planned) && /trade through/.test(b.s) ? 'Big news · prices can jump' : b.s }), 'Waiting for the PC report.');
+  list($('hBrief'), (R.brief ? R.brief(M) : []).slice(0, 3), (b) => row({ dept: b.tone === 'warn' ? 'home' : b.tone === 'good' ? 'planner' : 'nq', title: b.t.replace(/\bFOMC\b/g, 'Fed'), sub: (paused || M.pc.planned || M.pc.state === 'down') && /trade through/.test(b.s) ? 'Big news · prices can jump' : b.s }), 'Waiting for the PC report.');
   /* bot health */
   const bots = [{ dept: 'nq', status: M.pc.state === 'down' && !M.pc.planned ? 'problem' : '', title: M.pc.label, sub: M.pc.sub + (M.pc.heardT ? ` at ${R.et ? R.et(M.pc.heardT).hm : ''} ET` : ''), href: 'trading.html' }];
   M.accounts.slice(0, 3).forEach((a) => bots.push({ dept: 'nq', title: a.bot === 'lit' ? a.name.replace(/^Zlarior/, (window.OLYMPUS_NAMES || {}).bot || 'Zlarior') : a.name,

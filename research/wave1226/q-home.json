@@ -194,7 +194,7 @@
    "p": "renaissance/today.html"
   },
   {
-   "t": "New test: 20 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
+   "t": "New test: 32 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
    "k": "test",
    "p": "tests/test_w26_q_home.mjs"
   },
@@ -202,6 +202,76 @@
    "t": "Settings' four tabs, old Home (phone and desktop), Glance, Personal and Home's Every page link looked at in the browser: no page errors, no sideways scroll",
    "k": "result",
    "p": "settings/index.html"
+  },
+  {
+   "t": "Personal quick add: 'Car insurance 600 every 6 months' was saved as $6 every month; now $600 once, with 'every 6 months' in its name",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'Work new years eve 9-2' or 'Work thanksgiving 7-3' put the shift on the wrong day (today or tomorrow); holidays by name now land on their date",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'Work tonight 10 to 6' became 10 in the morning; now 10 PM to 6 AM",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'next Tuesday' said on a Tuesday meant today; now a week later",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'Paycheck 500 friday' was filed as a bill to pay; now a date",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Home on a deadline day with a silent PC said only 'PC silent'; now '2 accounts need a trade today', with the silence and the last start time under it",
+   "k": "fix",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "After 3:15 PM on the deadline day Home still asked for the bot 'before 3:15 PM'; now it says that time has passed and points to the accounts",
+   "k": "fix",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Sunday afternoon was called 'the daily break'; now the weekend (Home and Trading)",
+   "k": "fix",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Coming up gave Monday's 3:15 PM start time to Tuesday's deadline too; now only the day it belongs to",
+   "k": "fix",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "'The bots trade through these' under big news also showed with a silent PC; now 'prices can jump'",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "News days in the week ahead read 'Fri 8'; now 'Fri Jan 8'",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Home and the old Home opened at 12 clock times (Sunday, deadline Monday, New Year, Martin Luther King Day): right market words, no page errors",
+   "k": "test",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Personal week: a short holiday shift on a normal work day was added on top (13 h on Thursday, 53 h in the week); shared hours now count once (8 h, 48 h)",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Nine quick-add lines typed on the page in the browser (shifts, bills, dates, a note, one with the day missing): each filed or asked correctly, Home shows the next shift, no page errors",
+   "k": "result",
+   "p": "renaissance/personal.html"
   }
  ],
  "wire": [

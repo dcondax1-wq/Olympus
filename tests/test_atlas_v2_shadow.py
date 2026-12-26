@@ -270,7 +270,7 @@ def part_e():
     live = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     i = live.find("def _second_tick")
     j = live.find("_av2.pc_step(", i)
-    k = live.find("self._second_tick(df_full, df1, res, now)")
+    k = live.find('self._tail_step("second", self._second_tick, df_full, df1, res, now)')
     r = live.find("self._account_b_tick(df_full, df1, sym, now)")
     check("e. PC hook: inside the paper thread of _second_tick, which runs after LIT's routing and account B's tick",
           i > 0 and j > i and live.find("def run():", i) < j < live.find("threading.Thread(target=run", i) and r < k)

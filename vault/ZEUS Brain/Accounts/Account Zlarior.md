@@ -29,7 +29,7 @@ stage: "eval"
 - **bots**: Zlarior only (eval). Once funded: Zlarior + ATLAS
 - **payout**: on hold: trading is off until Jan 5 at the earliest (your call)
 - **usd_month**: $1,200
-- **cost**: paid
+- **cost**: $91.80 (CLUB)
 
 ## Bots
 

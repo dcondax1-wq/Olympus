@@ -1,7 +1,7 @@
 /* OLYMPUS MOTION3D shared kit (day-olyfx 2026-12-07; owner: "I want everything 3D, moving, charts, brains, cities ... it must not lag";
    "super computer" theme: Olympus as a Wall Street AI). Promoted from nq/motion3d.js (NQ Home keeps its own layer for the Today card,
    the price tag and #m3Tick; this kit skips what that layer already moved). One loader line per page, after the load event:
-     <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';
+     <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';
        s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script>
    It adds its own motion3d.css (same ?v=). No libraries, no CDN, no new data: it reads the page's own DOM and the PC post the page
    already keeps (NQ_FEED / its localStorage copy). Text is never changed: the rolling digits are a ::after layer (data-ox-show).
@@ -224,7 +224,7 @@
     c.classList.add('ox-card');
     // a link tile (<a>): its children are its label parts (pages and tests read them): the class only (the press scale), never a node inside it
     if (c.tagName === 'A') return;
-    if (getComputedStyle(c).position === 'static') c.classList.add('ox-rel');
+    if ((c.__oxPos || getComputedStyle(c).position) === 'static') c.classList.add('ox-rel');
     var s = el('span', 'ox-sheen'); s.setAttribute('aria-hidden', 'true');
     if (nSweep < 10) { s.appendChild(el('i')); nSweep++; }
     c.appendChild(s);
@@ -244,6 +244,7 @@
   }
   function cards() {   // all the layout reads first, then the writes (no read-after-write per card)
     var ok = [], n = 0; d.querySelectorAll(CARD).forEach(function (c) { if (n < 40 && nCards + n < 40 && !c.__oxC && !(c.__oxCr > 1) && !c.closest('.ox-card')) { if (cardOk(c)) { ok.push(c); n++; } else c.__oxCr = (c.__oxCr || 0) + 1; } });
+    ok.forEach(function (c) { c.__oxPos = getComputedStyle(c).position; });   // read for all of them first: reading after each write styled the page again per card
     ok.forEach(function (c) { if (!c.closest('.ox-card')) card(c); }); holos();
   }
 

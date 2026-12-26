@@ -1,7 +1,7 @@
 // THE DATA PAGE'S HALL (docs/projects/DATA.md): the briefing, search, seven ways to look at every hub, and his own headquarters.
 // data.html holds the ten 3D hubs, the Data room and the graph as plain links; this file puts the other rooms around them from registry.json.
 // Everything on screen is text from core.js metrics (source and age on each), never markup from data. Test hook: window.LANDING.
-import core, { AREAS } from './core.js?v=1';
+import core, { AREAS } from './core.js?v=2';
 const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
 const VIEWS = [['gallery', 'Gallery'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];

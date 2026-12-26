@@ -1,8 +1,8 @@
 /* The trading hubs' own sheet (lane d-trade, docs/projects/PLAN.md section 3): one accent (ice), mint / red only for a result, everything else ink on black.
    Scoped to .tx so nothing leaks into the shell. 13 px or larger, taps 44 px, no sideways scroll. */
-.tx { --t-bg: var(--hs-bg, #000); --t-ink: var(--hs-ink, #F5F7FB); --t-2: var(--hs-ink2, #B4BDCC); --t-3: var(--hs-ink3, #8E98AA); --t-line: var(--hs-line, rgba(255,255,255,.13)); --t-soft: var(--hs-fill2, #151922); --t-acc: var(--ix-acc, #63C7FF); --t-acc-s: color-mix(in srgb, var(--t-acc) 17%, transparent); --t-up: var(--hs-good, #45DD9B); --t-dn: var(--hs-bad, #FF7070); --t-warn: var(--hs-warn, #FFB15C); --t-vio: #A78BFF;
+.tx { --t-bg: var(--hs-bg, #000); --t-ink: var(--hs-ink, #F5F7FB); --t-2: var(--hs-ink2, #B4BDCC); --t-3: var(--hs-ink3, #8E98AA); --t-line: var(--hs-line, rgba(255,255,255,.13)); --t-soft: var(--hs-fill2, #151922); --t-acc: var(--ix-acc, #63C7FF); --t-acc-s: color-mix(in srgb, var(--t-acc) 17%, transparent); --t-up: var(--hs-good, #45DD9B); --t-dn: var(--hs-bad, #FF7070); --t-warn: var(--hs-warn, #FFB15C); --t-vio: #9FB6E6;
   color: var(--t-ink); font: 400 16px/23px var(--hs-font, Inter, system-ui, sans-serif); font-variant-numeric: tabular-nums; min-width: 0; padding-top: 22px; }
-html[data-scheme="light"] .tx { --t-vio: #6338D6; }
+html[data-scheme="light"] .tx { --t-vio: #3E5C9C; }
 .tx *, .tx *::before { box-sizing: border-box; }
 .tx p, .tx h2, .tx h3, .tx ul, .tx ol, .tx dl, .tx dd, .tx figure { margin: 0; padding: 0; list-style: none; }
 .tx [hidden] { display: none !important; }
@@ -47,7 +47,7 @@ html[data-scheme="light"] .tx { --t-vio: #6338D6; }
 
 .tx .ch { position: relative; margin-top: 16px; }
 .tx .ch svg, .tx .ch canvas { display: block; width: 100%; touch-action: pan-y; }
-.tx .ch text { font: 400 12px var(--hs-font, Inter, system-ui, sans-serif); fill: var(--t-3); font-variant-numeric: tabular-nums; }
+.tx .ch text { font: 400 13px var(--hs-font, Inter, system-ui, sans-serif); fill: var(--t-3); font-variant-numeric: tabular-nums; }
 .tx .ch text.l { fill: var(--t-ink); font-weight: 500; font-size: 13px; }
 .tx .read { min-height: 40px; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--t-2); }
 .tx .read b { color: var(--t-ink); font-weight: 600; }
@@ -72,7 +72,7 @@ html[data-scheme="light"] .tx { --t-vio: #6338D6; }
 .tx .bar .f { position: absolute; top: 5px; height: 12px; border-radius: 3px; min-width: 2px; }
 .tx .bar .w { position: absolute; top: 10.5px; height: 1px; background: var(--t-ink); opacity: .75; }
 .tx .bar .v { text-align: right; font-weight: 600; }
-.tx .bar.few { opacity: .62; }
+.tx .bar.few .t { opacity: .62; }
 .tx .cols { display: grid; gap: 40px; }
 .tx .cols > section { margin-top: 0; }
 .tx .none { padding: 22px 0; color: var(--t-2); max-width: 60ch; }

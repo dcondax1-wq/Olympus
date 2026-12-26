@@ -58,7 +58,16 @@ console.log(JSON.stringify(out));
     mk = read("nq/mkt.css")
     check("Markets: no text under 13 px", not [x for x in re.findall(r"font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px", mk) if float(x) < 13])
     of = read("nq/ofstrip.js")
-    check("footprint: the price scale fits the bars on screen", "windowNow(" in of and "if (stay) return;" in of)
+    check("footprint: the price scale fits the bars on screen", "windowNow(" in of and "if (quiet) return;" in of)
+    H = os.path.join(ROOT, "tools", "web_public", "renaissance", "intel", "hubs")
+    src = read("renaissance/intel/hubs/market-discoveries.js"); i, j = src.index("const OUT"), src.index("/** the feed")
+    code = ("const cap=(s)=>s?s[0].toUpperCase()+s.slice(1):s,int=String;" + src[i:j].replace("export function", "function") + ";const W=await import(process.argv[1]);const A=JSON.parse((await import('fs')).readFileSync(process.argv[2],'utf8')).anomalies;"
+            "console.log(JSON.stringify({d:A.map(deep),w:[W.where('data/news/events.csv (official release dates) + data/NQ_5m.csv (NQ futures)'),W.where('x/some_new.json'),W.where('Deep Field')]}))")
+    r = subprocess.run(["node", "--input-type=module", "-e", code, "file://" + os.path.join(H, "_names.js"), os.path.join(ROOT, "tools", "web_public", "deepfield", "data", "unknown.json")], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    q = json.loads(r.stdout) if r.returncode == 0 else {"d": [], "w": [r.stderr[-200:]]}
+    odd = [x["title"] for x in q["d"] if not re.match(r"[A-Z0-9].*[a-z]{3}", x["title"]) or re.search(r"\de-\d", x["title"] + x["meta"])]
+    check(f"Market discoveries: all {len(q['d'])} findings are headed by words, not odds", q["d"] and not odd, odd[:3])
+    check("sources are named in words", q["w"] == ["the official release dates and NQ 5-minute prices", "some new", "Deep Field"], q["w"])
     print("\nALL OK" if not BAD else f"\n{len(BAD)} FAILED")
     return 1 if BAD else 0
 

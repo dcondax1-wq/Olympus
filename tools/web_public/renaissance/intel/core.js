@@ -52,7 +52,8 @@ function etOff(day) {   // New York's offset on that day: the second Sunday of M
   const x = mo * 100 + d; return x >= 300 + nth(3, 2) && x < 1100 + nth(11, 1) ? '-04:00' : '-05:00';
 }
 /** today, 'YYYY-MM-DD', in New York (the market's and the owner's day) */
-core.today = (ms) => { const t = new Date(ms ?? core.io.now()); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
+let DAY_FMT = null;   // building a formatter is the slow part (0.1 ms and more on a phone): one for the page
+core.today = (ms) => { const t = new Date(ms ?? core.io.now()); try { return (DAY_FMT = DAY_FMT || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
 core.addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 core.gap = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / DAY);
 core.dayOf = (iso) => (iso && iso.length > 10 ? core.today(Date.parse(iso)) : iso || '');

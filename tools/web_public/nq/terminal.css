@@ -71,6 +71,7 @@ canvas { display: block; }
 #pp { display: grid; place-items: center; color: var(--ice); }
 .tq-day select { appearance: none; -webkit-appearance: none; border: 1px solid var(--line2); background: var(--bg); color: var(--text); border-radius: 7px; padding: 4px 24px 4px 9px; min-height: 28px; font: 600 13px/1.2 var(--sans); cursor: pointer;
   background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(-45deg, transparent 50%, var(--dim) 50%); background-size: 5px 5px; background-position: right 13px center, right 8px center; background-repeat: no-repeat; }
+@media (min-width: 900px) and (max-width: 1599px) { .tq-top { gap: 7px; padding: 0 8px; } .tq-sym i, .tq-asof { display: none; } .tq-quote { min-width: 0; gap: 6px; } .tq-badge { letter-spacing: .02em; padding: 5px 6px; } .tq-mode { gap: 6px; } .tq-day select { max-width: 148px; } }
 .tq-lay { display: none; }
 .tq-fit { position: absolute; right: 84px; bottom: 34px; z-index: 4; min-height: 32px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ice); font: 600 13px/1 var(--sans); cursor: pointer; }
 .tq-app.is3d .tq-fit { display: none; }

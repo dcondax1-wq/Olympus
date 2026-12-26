@@ -152,13 +152,91 @@
    "t": "Old checks that asked for colours the app no longer uses were brought up to date.",
    "k": "test",
    "p": "tests/"
+  },
+  {
+   "t": "Market discoveries: 47 findings were headed by odds like '7.29e-19'. Each now says what was found, whether newer days agree, and how many days were counted.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/market-discoveries.js"
+  },
+  {
+   "t": "Source lines name the source in words ('the official release dates') instead of file paths, on the trading, JARVIS and Olympus hubs.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_names.js"
+  },
+  {
+   "t": "Trading behavior: 'the misses saved $342' did not match the rows under it. It now says which misses it leaves out.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/trading-behavior.js"
+  },
+  {
+   "t": "NQ market hub: names the newest price on file (28,074.75, Dec 23) next to the last official close.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/nq-market.js"
+  },
+  {
+   "t": "Data health: '1 session(s) with holes' and 'NQ 5m vs NQ 1m resampled' are plain sentences.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/data-health.js"
+  },
+  {
+   "t": "JARVIS command on a computer: three thin columns became two readable ones.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/ops.css"
+  },
+  {
+   "t": "Small samples in the trading hubs were too faint to read. Only the bar is dimmed now, not the words.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css"
+  },
+  {
+   "t": "Chart page, volume column: the bars ran under the numbers on a computer.",
+   "k": "fix",
+   "p": "nq/terminal.js"
+  },
+  {
+   "t": "Order flow live no longer shows the inside name of a missing status block.",
+   "k": "fix",
+   "p": "nq/oflivecore.js"
+  },
+  {
+   "t": "Brain hub counted the age of its findings one day too high.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_brain.js"
+  },
+  {
+   "t": "JARVIS learning: 'avg R 1.128 / 0.868 / 0.142' is now a sentence with the three periods named.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/jarvis-learning.js"
+  },
+  {
+   "t": "The unknown: '0.02 won for each $1' now has its dollar sign on both numbers.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/unknown.js"
+  },
+  {
+   "t": "Risk: the purple fan of simulated quarters is blue, like the rest of Trading.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css"
+  },
+  {
+   "t": "Knowledge graph notes no longer end in a code file name.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/knowledge-graph.js"
+  },
+  {
+   "t": "Robot tapped 196 buttons on the seven chart pages: none dead, no error, no broken link.",
+   "k": "result",
+   "p": "tools/button_robot.py"
   }
  ],
  "wire": [
   "renaissance/chrome.js line 65: the 'Chart' chip opens index.html#chartCard and never lights up on the chart page. Use ['Chart', 'terminal.html', ['terminal.html']]",
-  "renaissance/chrome.css line 77: the tab bar labels are 11px; the rule is 13px"
+  "renaissance/chrome.css line 77: the tab bar labels are 11px; the rule is 13px",
+  "renaissance/intel/judge.js line 76: Anomalies, Executive and Briefings print 'ES_1d.csv: 2 sessions behind'. Use bad[0].file.replace('.csv','').replace('_1d',' daily prices').replace('_5m',' 5-minute prices').replace('_1m',' 1-minute prices')",
+  "renaissance/intel/judge.js lines 74 and 76: evidence dates show as 2026-12-23. Wrap E.data_to and H.to in P.dayShort()"
  ],
  "left": [
-  "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end"
+  "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end",
+  "The public file brain/learn.json still carries the hidden paper bot's name; the pages cover it, the file does not. Its builder should rename it."
  ]
 }

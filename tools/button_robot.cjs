@@ -22,10 +22,11 @@ const INIT = `(() => {
   wrap(window, 'scrollTo', 'scroll'); wrap(Element.prototype, 'scrollIntoView', 'scroll'); wrap(Element.prototype, 'scrollTo', 'scroll');
   wrap(history, 'pushState', 'history'); wrap(history, 'replaceState', 'history');
   wrap(HTMLMediaElement.prototype, 'play', 'media'); wrap(HTMLMediaElement.prototype, 'pause', 'media');
+  R.draws = 0; for (const k of ['clearRect', 'fillRect', 'drawImage', 'stroke', 'fillText']) { const f = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function (...a) { R.draws++; return f.apply(this, a); }; }
   if (navigator.clipboard) wrap(Clipboard.prototype, 'writeText', 'clipboard');
   if (window.speechSynthesis) wrap(SpeechSynthesis.prototype, 'speak', 'speech');
   navigator.share = () => { R.log('share'); return Promise.resolve(); };
-  addEventListener('hashchange', () => R.log('hash')); document.addEventListener('focusin', () => R.log('focus'));
+  addEventListener('hashchange', () => R.log('hash')); document.addEventListener('focusin', (e) => R.log(e.target.matches && e.target.matches('input,textarea') ? 'field' : 'focus'));
 })();`;
 const LIST = `() => { const out = [], seen = new Map();
   const sel = 'button, [role=button], [role=tab], [role=switch], summary, a[href], input[type=checkbox], input[type=radio], input[type=button], input[type=submit], [onclick]';
@@ -40,9 +41,9 @@ const LIST = `() => { const out = [], seen = new Map();
   walk(document); return out; }`;
 
 async function context(br, swork) {
-  const ctx = await br.newContext({ viewport: SIZE, deviceScaleFactor: 1, isMobile: !opt.wide, hasTouch: !opt.wide, serviceWorkers: swork ? 'allow' : 'block', reducedMotion: 'reduce', colorScheme: opt.light ? 'light' : 'dark', ...(opt.wide ? {} : { userAgent: UA }) });
+  const ctx = await br.newContext({ ignoreHTTPSErrors: true, viewport: SIZE, deviceScaleFactor: 1, isMobile: !opt.wide, hasTouch: !opt.wide, serviceWorkers: swork ? 'allow' : 'block', reducedMotion: 'reduce', colorScheme: opt.light ? 'light' : 'dark', ...(opt.wide ? {} : { userAgent: UA }) });
   await ctx.addInitScript(INIT);
-  await ctx.addInitScript(`try { localStorage.setItem('jfx', 'low'); localStorage.setItem('oly.intro', 'off');${opt.light ? "localStorage.setItem('oly.theme','light');" : ''} } catch (e) {}`);
+  await ctx.addInitScript(`try { localStorage.setItem('jfx', 'low'); localStorage.setItem('oly.intro', 'off');${opt.light ? "localStorage.setItem('ren.theme','light');" : ''} } catch (e) {}`);
   return ctx;
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,17 +62,18 @@ async function press(br, page) {
     return r.continue();
   });
   const p = await ctx.newPage();
-  p.on('pageerror', (e) => say(`error after "${last}": ${String(e.message || e).split('\n')[0]}`));
+  p.on('pageerror', (e) => /allow-same-origin/.test(e.message) || say(`error after "${last}": ${String(e.message || e).split('\n')[0]}`));
   p.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(m.text())) say(`console after "${last}": ${m.text().slice(0, 200)}`); });
   p.on('response', (r) => { acts += last !== 'opening the page' ? 1 : 0; if (r.status() >= 400 && r.url().startsWith(origin)) say(`missing file after "${last}": ${r.url().slice(origin.length)} (${r.status()})`); });
   p.on('dialog', (d) => { acts++; d.dismiss().catch(() => {}); });
+  p.on('filechooser', () => { acts++; });
   p.on('download', () => { acts++; });
   try {
     await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await wait(3500);
     landed = new URL(p.url()).pathname;
-    if (landed !== here) rec.note = 'sends him to ' + landed.slice(1);
-    const settle = () => cap(p.evaluate('window.__robot.noise = new Set(); window.__robot.learn = true'), 3000).then(() => wait(1200));
+    if (landed.replace(/index\.html$/, '') !== here.replace(/index\.html$/, '')) { rec.landed = landed.slice(1); rec.note = 'sends him to ' + rec.landed; if (!opt.follow) { rec.s = 0; await cap(ctx.close(), 5000); return rec; } }
+    const settle = () => cap(p.evaluate('window.__robot.noise = new Set(); window.__robot.learn = true; window.__robot.draws = 0'), 3000).then(() => wait(1200)).then(() => cap(p.evaluate('window.__robot.busy = window.__robot.draws > 0'), 3000));
     await settle();
     const left = new Set(); let again = false;
     const reopen = async () => { last = 'opening the page'; await cap(p.goto(url, { waitUntil: 'domcontentloaded' }), 15000); await wait(2500); await settle(); };
@@ -86,7 +88,7 @@ async function press(br, page) {
       if (!next) { if (left.size && !again) { again = true; for (const k of left) done.delete(k); left.clear(); await reopen(); continue; } break; }
       done.add(next.key); const g = next.key.replace(/\|[^|]*$/, ''); groups[g] = (groups[g] || 0) + 1;
       last = next.name || next.key.split('|').slice(0, 2).join('#'); acts = 0;
-      await cap(p.evaluate('(() => { const R = window.__robot; R.learn = false; R.n = 0; R.hit = []; R.y = scrollY; })()'), 3000);
+      await cap(p.evaluate('(() => { const R = window.__robot; R.learn = false; R.n = 0; R.hit = []; R.draws = 0; R.y = scrollY; })()'), 3000);
       const el = p.locator(`[data-robot=${JSON.stringify(next.key)}]`).first();
       let ok = true;
       try { await el.click({ timeout: 1800 }); } catch (e) { ok = false; if (/intercepts pointer events/.test(e.message)) rec.covered.push(last); }
@@ -100,20 +102,20 @@ async function press(br, page) {
       stuck = 0;
       rec.pressed++;
       await wait(260);
-      const eff = await cap(p.evaluate('(() => { const R = window.__robot; return R ? R.n + R.hit.filter((x) => x !== "focus").length + (Math.abs(scrollY - R.y) > 2 ? 1 : 0) : 9; })()'), 3000, 9);
-      if (!eff && !acts && !next.cur) quiet.push({ key: next.key, name: last });
+      const eff = await cap(p.evaluate('(() => { const R = window.__robot; return R ? R.n + R.hit.filter((x) => x !== "focus").length + (R.busy ? 0 : R.draws) + (Math.abs(scrollY - R.y) > 2 ? 1 : 0) : 9; })()'), 3000, 9);
+      if (!eff && !acts && !next.cur && !(/^#./.test(next.href) && await cap(p.evaluate((h) => !!document.getElementById(h), next.href.slice(1)), 2000))) quiet.push({ key: next.key, name: last });
       if (rec.pressed % 12 === 0) await settle();
     }
     // a second look at the presses that did nothing (a slow answer is not a dead button)
     for (const q of quiet.slice(0, 14)) {
       await settle(); acts = 0; await cap(p.evaluate(`(${LIST})()`), 4000);
-      await cap(p.evaluate('(() => { const R = window.__robot; R.learn = false; R.n = 0; R.hit = []; R.y = scrollY; })()'), 3000);
+      await cap(p.evaluate('(() => { const R = window.__robot; R.learn = false; R.n = 0; R.hit = []; R.draws = 0; R.y = scrollY; })()'), 3000);
       const el = p.locator(`[data-robot=${JSON.stringify(q.key)}]`).first();
       if (!(await el.isVisible().catch(() => false))) continue;
       let ok = true; try { await el.click({ timeout: 1500 }); } catch (e) { ok = false; }
       if (!ok) continue;
       await wait(900);
-      const eff = await cap(p.evaluate('window.__robot.n + window.__robot.hit.filter((x) => x !== "focus").length'), 3000, 9);
+      const eff = await cap(p.evaluate('(() => { const R = window.__robot; return R.n + R.hit.filter((x) => x !== "focus").length + (R.busy ? 0 : R.draws) + (Math.abs(scrollY - R.y) > 2 ? 1 : 0); })()'), 3000, 9);
       if (!eff && !acts && ![...bad].some((x) => x.includes(`"${q.name}"`))) { rec.dead.push(q.name); say(`button does nothing: "${q.name}" [${q.key.slice(0, 80)}]`); }
     }
     rec.hrefs = [...hrefs];
@@ -135,7 +137,7 @@ async function offline(br, page) {
   try {
     // like his phone: Home opened once (it installs the worker), then the page, once more with signal, then none
     await p.goto(`${origin}/renaissance/home.html`, { waitUntil: 'load', timeout: 30000 });
-    await cap(p.evaluate('navigator.serviceWorker.ready.then(() => 1)'), 9000);
+    if (!(await cap(p.evaluate('navigator.serviceWorker.ready.then(() => 1)'), 9000, 0))) rec.problems.push('Home did not install the offline worker');
     await wait(1200);
     await p.goto(url, { waitUntil: 'load', timeout: 30000 }).catch(() => {});
     await wait(3000);
@@ -156,7 +158,7 @@ async function offline(br, page) {
 }
 
 (async () => {
-  const br = await chromium.launch({ args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+  const br = await chromium.launch({ args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--ignore-certificate-errors'] });
   const todo = [...pages], one = mode === 'offline' ? offline : press;
   await Promise.all(Array.from({ length: Math.min(JOBS, todo.length) }, async () => { for (let pg; (pg = todo.shift());) process.stdout.write(JSON.stringify(await one(br, pg)) + '\n'); }));
   await br.close(); process.exit(0);

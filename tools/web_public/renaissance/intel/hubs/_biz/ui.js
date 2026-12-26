@@ -165,7 +165,7 @@ export function files(keys) {
 export const snap = () => D.collect((k) => ls().getItem(k), Date.now(), got);
 let sheetIn = null;
 /** the look first, then the page: resolves when the stylesheet is in (or after 2 s, so a lost file never hides his numbers) */
-function css() { return sheetIn || (sheetIn = new Promise((done) => { const l = h('link', { rel: 'stylesheet', href: new URL('./biz.css?v=1', import.meta.url).href, 'data-bz': '1', onload: done, onerror: done }); doc.head.append(l); setTimeout(done, 2000); })); }
+function css() { return sheetIn || (sheetIn = new Promise((done) => { const l = h('link', { rel: 'stylesheet', href: new URL('./biz.css?v=2', import.meta.url).href, 'data-bz': '1', onload: done, onerror: done }); doc.head.append(l); setTimeout(done, 2000); })); }
 
 /* ------------------------------------------------------------------ the days the shell's range picker asks for */
 export function rangeOf(r, today) {
