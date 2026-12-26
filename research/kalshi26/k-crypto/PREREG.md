@@ -45,9 +45,9 @@ Anything added later is marked "added after" and counted.
   first. Known at the decision, so no look-ahead. Rules unchanged.
 - about 18:00 ET: "both tails" (buy YES on strikes BELOW asked so that NO would cost 3 to 12c, plus the NO bets above) added as the direction check of B2x, because bitcoin fell from about 81,000 to 50,000 in this
   sample. 5 more variants: total 62.
-- 18:02 ET, **G, frozen before any of these quotes were fetched:** of the direction-free daily cells only "both tails, 6 hours left" is above 0 on both parts of the BTC + ETH days (+2.1c, 371 bets, 55 days,
+- about 18:00 ET, **G, frozen before any of these quotes were fetched:** of the direction-free daily cells only "both tails, 6 hours left" is above 0 on both parts of the BTC + ETH days (+2.1c, 371 bets, 55 days,
   p 0.04 before counting 62 tries, so nothing by itself). Test on coins never looked at: KXSOLD, KXXRPD, KXDOGED, 5 PM New York, Nov 15 to Dec 25, same rule: every strike whose unlikely side asks
   3 to 12c is sold against (we buy the likely side at its ask), spread 5c or less, 6 hours left. Passes only if above 0 with a range above 0. Outcome = the final quote (yes bid at or over 0.9 / ask at or under 0.1 in
   the last candle; anything between is dropped), a method checked on the BTC days where the settlement number is known. 1 more variant: 63.
-- 18:14 ET: H, 4 variants, shown only: in the last-minute markets buy whatever side the crowd likes (first print at 60 to 97c, 45 / 30 / 20 / 12 s left), no model. Total 67.
-- 18:15 ET: H with 60 s left on the repo's minute quotes (1 more, total 68).
+- about 18:09 ET: H, 4 variants, shown only: in the last-minute markets buy whatever side the crowd likes (first print at 60 to 97c, 45 / 30 / 20 / 12 s left), no model. Total 67.
+- about 18:10 ET: H with 60 s left on the repo's minute quotes (1 more, total 68).

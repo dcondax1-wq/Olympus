@@ -57,7 +57,7 @@ for sym in SP:
                     if e > mg:
                         x = bet(r, side, q[m], r["res"] == "yes"); E.setdefault(("E", m, mg), []).append(x); E.setdefault(("E only " + sym, m, mg), []).append(x)
                         if m == 2 and 1 in q: E.setdefault(("Elate", m, mg), []).append(bet(r, side, q[1], r["res"] == "yes"))
-# H at 60 s, added 18:15 (1 more, total 68): buy the crowd's favourite at 60 to 97c with one minute left, the last quote before the average starts
+# H at 60 s, added about 18:10 (1 more, total 68): buy the crowd's favourite at 60 to 97c with one minute left, the last quote before the average starts
 for sym in SP:
     for r in ROWS[sym]:
         q = quotes(r).get(1)

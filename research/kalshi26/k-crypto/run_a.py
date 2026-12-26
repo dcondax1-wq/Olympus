@@ -49,7 +49,7 @@ for s in (30, 12):
     fs = [fair(m, s) for m in M]; zz = fs[:]; rng.shuffle(zz)
     R.append(row([x for x in (go(m, s, 1, .05, f=z) for m, z in zip(M, zz)) if x], SPL, "placebo shuffled fair s%d" % s))
     R.append(row([x for x in (go(m, s, 1, .05, flip=True) for m in M) if x], SPL, "other side s%d" % s))
-def fav(m, s):                       # H, added about 18:14: no model at all, just buy the side the crowd likes, first print after 1 s, 60 to 97c
+def fav(m, s):                       # H, added about 18:09: no model at all, just buy the side the crowd likes, first print after 1 s, 60 to 97c
     t = -s + 1
     if m["from"] > t or m["to"] < t + 1: return None
     c = [(p, side, x) for side in (1, 0) for x in [next((x for x in m["P"] if t <= x[0] <= t + 5 and x[1] == side), None)] if x for p in [x[2] if side else round(1 - x[2], 4)] if .6 <= p <= .97]

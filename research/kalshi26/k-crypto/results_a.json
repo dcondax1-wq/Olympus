@@ -1,8 +1,8 @@
 {
- "markets": 68,
+ "markets": 83,
  "err_bp": {
-  "BTC": 0.34814690061693215,
-  "ETH": 1.021566943390367
+  "BTC": 0.3319083220067503,
+  "ETH": 0.9919492750367843
  },
  "rows": [
   {
@@ -44,7 +44,7 @@
     "worst_streak": 6
    },
    "med_size": 1862.5,
-   "seen": 25
+   "seen": 28
   },
   {
    "name": "A s45 d1 m5",
@@ -85,7 +85,7 @@
     "worst_streak": 7
    },
    "med_size": 1862.5,
-   "seen": 25
+   "seen": 28
   },
   {
    "name": "A s45 d3 m2",
@@ -126,7 +126,7 @@
     "worst_streak": 6
    },
    "med_size": 1278.03,
-   "seen": 26
+   "seen": 30
   },
   {
    "name": "A s45 d3 m5",
@@ -167,7 +167,7 @@
     "worst_streak": 6
    },
    "med_size": 1278.03,
-   "seen": 26
+   "seen": 30
   },
   {
    "name": "A s30 d1 m2",
@@ -187,8 +187,8 @@
     "n": 6,
     "days": 5,
     "won": 0.0,
-    "paid": 0.0503,
-    "cents": -5.03,
+    "paid": 0.0336,
+    "cents": -3.36,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
@@ -199,8 +199,8 @@
     "n": 11,
     "days": 8,
     "won": 0.0,
-    "paid": 0.051,
-    "cents": -5.1,
+    "paid": 0.0419,
+    "cents": -4.19,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
@@ -208,7 +208,7 @@
     "worst_streak": 11
    },
    "med_size": 3905.53,
-   "seen": 42
+   "seen": 51
   },
   {
    "name": "A s30 d1 m5",
@@ -225,113 +225,113 @@
     "worst_streak": 4
    },
    "check": {
-    "n": 4,
-    "days": 3,
-    "won": 0.0,
-    "paid": 0.0376,
-    "cents": -3.76,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 4
-   },
-   "all": {
-    "n": 8,
-    "days": 6,
-    "won": 0.0,
-    "paid": 0.05,
-    "cents": -5.0,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 8
-   },
-   "med_size": 2869.235,
-   "seen": 42
-  },
-  {
-   "name": "A s30 d3 m2",
-   "disc": {
-    "n": 5,
-    "days": 3,
-    "won": 0.0,
-    "paid": 0.0658,
-    "cents": -6.58,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 5
-   },
-   "check": {
     "n": 5,
     "days": 4,
     "won": 0.0,
-    "paid": 0.0225,
-    "cents": -2.25,
+    "paid": 0.0314,
+    "cents": -3.14,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
     "worst_streak": 5
-   },
-   "all": {
-    "n": 10,
-    "days": 7,
-    "won": 0.0,
-    "paid": 0.0442,
-    "cents": -4.42,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 10
-   },
-   "med_size": 3954.88,
-   "seen": 43
-  },
-  {
-   "name": "A s30 d3 m5",
-   "disc": {
-    "n": 5,
-    "days": 3,
-    "won": 0.0,
-    "paid": 0.0658,
-    "cents": -6.58,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 5
-   },
-   "check": {
-    "n": 4,
-    "days": 3,
-    "won": 0.0,
-    "paid": 0.0222,
-    "cents": -2.22,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 4
    },
    "all": {
     "n": 9,
-    "days": 6,
+    "days": 7,
     "won": 0.0,
-    "paid": 0.0464,
-    "cents": -4.64,
+    "paid": 0.0452,
+    "cents": -4.52,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
     "worst_streak": 9
    },
-   "med_size": 3474.53,
-   "seen": 43
+   "med_size": 1832.94,
+   "seen": 51
+  },
+  {
+   "name": "A s30 d3 m2",
+   "disc": {
+    "n": 6,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0831,
+    "cents": -8.31,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "check": {
+    "n": 7,
+    "days": 6,
+    "won": 0.0,
+    "paid": 0.0191,
+    "cents": -1.91,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 7
+   },
+   "all": {
+    "n": 13,
+    "days": 9,
+    "won": 0.0,
+    "paid": 0.0487,
+    "cents": -4.87,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 13
+   },
+   "med_size": 4435.23,
+   "seen": 54
+  },
+  {
+   "name": "A s30 d3 m5",
+   "disc": {
+    "n": 6,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0831,
+    "cents": -8.31,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "check": {
+    "n": 6,
+    "days": 5,
+    "won": 0.0,
+    "paid": 0.0184,
+    "cents": -1.84,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 6
+   },
+   "all": {
+    "n": 12,
+    "days": 8,
+    "won": 0.0,
+    "paid": 0.0507,
+    "cents": -5.07,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 12
+   },
+   "med_size": 3954.88,
+   "seen": 54
   },
   {
    "name": "A s20 d1 m2",
@@ -348,31 +348,31 @@
     "worst_streak": 4
    },
    "check": {
-    "n": 1,
-    "days": 1,
+    "n": 2,
+    "days": 2,
     "won": 0.0,
-    "paid": 0.0182,
-    "cents": -1.82,
+    "paid": 0.0369,
+    "cents": -3.69,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 1
+    "worst_streak": 2
    },
    "all": {
-    "n": 5,
-    "days": 3,
+    "n": 6,
+    "days": 4,
     "won": 0.0,
-    "paid": 0.0129,
-    "cents": -1.29,
+    "paid": 0.02,
+    "cents": -2.0,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 5
+    "worst_streak": 6
    },
-   "med_size": 3226.23,
-   "seen": 34
+   "med_size": 3479.355,
+   "seen": 42
   },
   {
    "name": "A s20 d1 m5",
@@ -389,31 +389,31 @@
     "worst_streak": 4
    },
    "check": {
-    "n": 1,
-    "days": 1,
+    "n": 2,
+    "days": 2,
     "won": 0.0,
-    "paid": 0.0182,
-    "cents": -1.82,
+    "paid": 0.0369,
+    "cents": -3.69,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 1
+    "worst_streak": 2
    },
    "all": {
-    "n": 5,
-    "days": 3,
+    "n": 6,
+    "days": 4,
     "won": 0.0,
-    "paid": 0.0129,
-    "cents": -1.29,
+    "paid": 0.02,
+    "cents": -2.0,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 5
+    "worst_streak": 6
    },
-   "med_size": 3226.23,
-   "seen": 34
+   "med_size": 3479.355,
+   "seen": 42
   },
   {
    "name": "A s20 d3 m2",
@@ -430,31 +430,31 @@
     "worst_streak": 2
    },
    "check": {
-    "n": 1,
-    "days": 1,
+    "n": 2,
+    "days": 2,
     "won": 0.0,
-    "paid": 0.0182,
-    "cents": -1.82,
+    "paid": 0.023,
+    "cents": -2.3,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 1
+    "worst_streak": 2
    },
    "all": {
-    "n": 3,
-    "days": 3,
+    "n": 4,
+    "days": 4,
     "won": 0.0,
-    "paid": 0.0356,
-    "cents": -3.56,
+    "paid": 0.0336,
+    "cents": -3.36,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 3
+    "worst_streak": 4
    },
-   "med_size": 4925.31,
-   "seen": 34
+   "med_size": 4491.705,
+   "seen": 42
   },
   {
    "name": "A s20 d3 m5",
@@ -471,31 +471,31 @@
     "worst_streak": 1
    },
    "check": {
-    "n": 1,
-    "days": 1,
-    "won": 0.0,
-    "paid": 0.0182,
-    "cents": -1.82,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 1
-   },
-   "all": {
     "n": 2,
     "days": 2,
     "won": 0.0,
-    "paid": 0.032,
-    "cents": -3.2,
+    "paid": 0.023,
+    "cents": -2.3,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
     "worst_streak": 2
    },
-   "med_size": 4978.08,
-   "seen": 34
+   "all": {
+    "n": 3,
+    "days": 3,
+    "won": 0.0,
+    "paid": 0.0306,
+    "cents": -3.06,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 3
+   },
+   "med_size": 4925.31,
+   "seen": 42
   },
   {
    "name": "A s12 d1 m2",
@@ -512,18 +512,6 @@
     "worst_streak": 1
    },
    "check": {
-    "n": 2,
-    "days": 2,
-    "won": 0.0,
-    "paid": 0.0096,
-    "cents": -0.96,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 2
-   },
-   "all": {
     "n": 3,
     "days": 3,
     "won": 0.0,
@@ -535,8 +523,20 @@
     "p_le0": 1.0,
     "worst_streak": 3
    },
-   "med_size": 3864.74,
-   "seen": 46
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0075,
+    "cents": -0.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "med_size": 5459.295,
+   "seen": 57
   },
   {
    "name": "A s12 d1 m5",
@@ -553,18 +553,6 @@
     "worst_streak": 1
    },
    "check": {
-    "n": 2,
-    "days": 2,
-    "won": 0.0,
-    "paid": 0.0096,
-    "cents": -0.96,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 2
-   },
-   "all": {
     "n": 3,
     "days": 3,
     "won": 0.0,
@@ -576,8 +564,20 @@
     "p_le0": 1.0,
     "worst_streak": 3
    },
-   "med_size": 3864.74,
-   "seen": 46
+   "all": {
+    "n": 4,
+    "days": 4,
+    "won": 0.0,
+    "paid": 0.0075,
+    "cents": -0.75,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 4
+   },
+   "med_size": 5459.295,
+   "seen": 57
   },
   {
    "name": "A s12 d3 m2",
@@ -618,21 +618,12 @@
     "worst_streak": 3
    },
    "med_size": 60271.04,
-   "seen": 48
+   "seen": 59
   },
   {
    "name": "A s12 d3 m5",
    "disc": {
-    "n": 1,
-    "days": 1,
-    "won": 0.0,
-    "paid": 0.0075,
-    "cents": -0.75,
-    "roi": -1.0,
-    "lo": -1.0,
-    "hi": -1.0,
-    "p_le0": 1.0,
-    "worst_streak": 1
+    "n": 0
    },
    "check": {
     "n": 2,
@@ -647,57 +638,57 @@
     "worst_streak": 2
    },
    "all": {
-    "n": 3,
-    "days": 3,
+    "n": 2,
+    "days": 2,
     "won": 0.0,
-    "paid": 0.0079,
-    "cents": -0.79,
+    "paid": 0.0081,
+    "cents": -0.81,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 3
+    "worst_streak": 2
    },
-   "med_size": 60271.04,
-   "seen": 48
+   "med_size": 56921.925,
+   "seen": 59
   },
   {
    "name": "placebo shuffled fair s30",
    "disc": {
-    "n": 4,
+    "n": 5,
     "days": 3,
-    "won": 0.25,
-    "paid": 0.2648,
-    "cents": -1.48,
-    "roi": -0.0558,
+    "won": 0.0,
+    "paid": 0.0518,
+    "cents": -5.18,
+    "roi": -1.0,
     "lo": -1.0,
-    "hi": -0.0352,
+    "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 2
-   },
-   "check": {
-    "n": 6,
-    "days": 5,
-    "won": 0.1667,
-    "paid": 0.1829,
-    "cents": -1.62,
-    "roi": -0.0888,
-    "lo": -1.0,
-    "hi": 0.09,
-    "p_le0": 0.7555,
     "worst_streak": 5
    },
-   "all": {
-    "n": 10,
-    "days": 8,
-    "won": 0.2,
-    "paid": 0.2157,
-    "cents": -1.57,
-    "roi": -0.0726,
+   "check": {
+    "n": 9,
+    "days": 6,
+    "won": 0.1111,
+    "paid": 0.1222,
+    "cents": -1.11,
+    "roi": -0.0907,
     "lo": -1.0,
-    "hi": 0.0514,
-    "p_le0": 0.8452,
-    "worst_streak": 6
+    "hi": 0.0829,
+    "p_le0": 0.7402,
+    "worst_streak": 8
+   },
+   "all": {
+    "n": 14,
+    "days": 9,
+    "won": 0.0714,
+    "paid": 0.0971,
+    "cents": -2.56,
+    "roi": -0.2642,
+    "lo": -1.0,
+    "hi": 0.0229,
+    "p_le0": 0.9523,
+    "worst_streak": 13
    }
   },
   {
@@ -715,26 +706,26 @@
     "worst_streak": 0
    },
    "check": {
-    "n": 4,
-    "days": 3,
+    "n": 5,
+    "days": 4,
     "won": 1.0,
-    "paid": 0.9581,
-    "cents": 4.18,
-    "roi": 0.0437,
-    "lo": 0.0103,
-    "hi": 0.0643,
+    "paid": 0.9656,
+    "cents": 3.44,
+    "roi": 0.0356,
+    "lo": 0.0075,
+    "hi": 0.0563,
     "p_le0": 0.0,
     "worst_streak": 0
    },
    "all": {
-    "n": 8,
-    "days": 6,
+    "n": 9,
+    "days": 7,
     "won": 1.0,
-    "paid": 0.9541,
-    "cents": 4.59,
-    "roi": 0.0481,
-    "lo": 0.0215,
-    "hi": 0.0656,
+    "paid": 0.9587,
+    "cents": 4.13,
+    "roi": 0.0431,
+    "lo": 0.0171,
+    "hi": 0.0623,
     "p_le0": 0.0,
     "worst_streak": 0
    }
@@ -742,31 +733,40 @@
   {
    "name": "placebo shuffled fair s12",
    "disc": {
-    "n": 0
+    "n": 1,
+    "days": 1,
+    "won": 0.0,
+    "paid": 0.0054,
+    "cents": -0.54,
+    "roi": -1.0,
+    "lo": -1.0,
+    "hi": -1.0,
+    "p_le0": 1.0,
+    "worst_streak": 1
    },
    "check": {
-    "n": 1,
-    "days": 1,
+    "n": 3,
+    "days": 3,
     "won": 0.0,
-    "paid": 0.0054,
-    "cents": -0.54,
+    "paid": 0.0082,
+    "cents": -0.82,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 1
+    "worst_streak": 3
    },
    "all": {
-    "n": 1,
-    "days": 1,
+    "n": 4,
+    "days": 4,
     "won": 0.0,
-    "paid": 0.0054,
-    "cents": -0.54,
+    "paid": 0.0075,
+    "cents": -0.75,
     "roi": -1.0,
     "lo": -1.0,
     "hi": -1.0,
     "p_le0": 1.0,
-    "worst_streak": 1
+    "worst_streak": 4
    }
   },
   {
@@ -784,26 +784,26 @@
     "worst_streak": 0
    },
    "check": {
-    "n": 2,
-    "days": 2,
+    "n": 3,
+    "days": 3,
     "won": 1.0,
-    "paid": 0.9926,
-    "cents": 0.74,
-    "roi": 0.0075,
+    "paid": 0.9938,
+    "cents": 0.62,
+    "roi": 0.0062,
     "lo": 0.0037,
     "hi": 0.0112,
     "p_le0": 0.0,
     "worst_streak": 0
    },
    "all": {
-    "n": 3,
-    "days": 3,
+    "n": 4,
+    "days": 4,
     "won": 1.0,
-    "paid": 0.9923,
-    "cents": 0.77,
-    "roi": 0.0078,
+    "paid": 0.9933,
+    "cents": 0.67,
+    "roi": 0.0067,
     "lo": 0.0037,
-    "hi": 0.0112,
+    "hi": 0.0098,
     "p_le0": 0.0,
     "worst_streak": 0
    }
@@ -901,17 +901,26 @@
     "worst_streak": 0
    },
    "check": {
-    "n": 0
-   },
-   "all": {
     "n": 1,
     "days": 1,
     "won": 1.0,
-    "paid": 0.9674,
-    "cents": 3.26,
-    "roi": 0.0337,
+    "paid": 0.9534,
+    "cents": 4.66,
+    "roi": 0.0489,
+    "lo": 0.0489,
+    "hi": 0.0489,
+    "p_le0": 0.0,
+    "worst_streak": 0
+   },
+   "all": {
+    "n": 2,
+    "days": 2,
+    "won": 1.0,
+    "paid": 0.9604,
+    "cents": 3.96,
+    "roi": 0.0412,
     "lo": 0.0337,
-    "hi": 0.0337,
+    "hi": 0.0489,
     "p_le0": 0.0,
     "worst_streak": 0
    }
@@ -932,26 +941,26 @@
  "sq_err": [
   [
    45,
-   21,
-   0.0196,
-   0.0064
+   24,
+   0.0171,
+   0.0057
   ],
   [
    30,
-   30,
-   0.0293,
-   0.0013
+   37,
+   0.0239,
+   0.0011
   ],
   [
    20,
-   50,
-   0.0347,
-   0.018
+   58,
+   0.0417,
+   0.0156
   ],
   [
    12,
-   32,
-   0.0238,
+   40,
+   0.0332,
    0.0
   ]
  ]
