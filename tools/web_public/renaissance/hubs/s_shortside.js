@@ -17,7 +17,7 @@ function usualOf(a) {
   return (i) => { const j = Math.max(0, i - LOOK), k = n[i] - n[j]; return k > 20 ? (s[i] - s[j]) / k : null; };
 }
 
-const HERO = 14.4, SMALL = 6.35, PX = 14.7, PY = 13.9;      // dial radii and the 4 x 4 grid, in scene units
+const HERO = 14.4, FUND = 11, SMALL = 6.35, PX = 14.7, PY = 13.9;      // dial radii and the 4 x 4 grid, in scene units
 
 /** the words on the dials: one row of digits, one cell for each ticker, drawn once */
 function letters(ids) {
@@ -99,8 +99,9 @@ const hub = {
     const mBez = polish({ color: 0x8d99a6, metal: 1, rough: 0.24, tint: 0x9fc4e6 }), mCap = polish({ color: 0x59636e, metal: 1, rough: 0.3, tint: 0x9fc4e6 }), mNeed = polish({ color: 0xf2f7fb, metal: 0, rough: 0.35, emi: 0xe8f6ff, emiK: 0.75 });
     const mGlass = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: GLASS });
     mBez.side = mCap.side = THREE.DoubleSide;
+    /* the big dial, the fund beside it, 15 names on a 4 x 4 grid: the last place stays free for the JARVIS button */
     const dials = ids.map((id, i) => {
-      const big = !i, R = big ? HERO : SMALL, k = i - 1, x = big ? 0 : ((k % 4) - 1.5) * PX, y = big ? top : first - Math.floor(k / 4) * PY; uG.push(V(x, y, R));
+      const big = !i, fund = i === 1, R = big ? HERO : fund ? FUND : SMALL, k = i - 2, x = big ? -HW + 2 + HERO * 1.09 : fund ? HW - 2 - FUND * 1.09 : ((k % 4) - 1.5) * PX, y = i < 2 ? top : first - Math.floor(k / 4) * PY; uG.push(V(x, y, R));
       const U = { uTx: TX, uV: { value: 0 }, uU: { value: -1 }, uN: { value: 0 }, uCell: { value: i }, uBig: { value: big ? 1 : 0 }, uLit: { value: 0 }, uNo: { value: -1 } };
       const g = new THREE.Group(); g.position.set(x, y, 0); g.scale.setScalar(R);
       const face = new THREE.Mesh(gFace, new THREE.ShaderMaterial({ uniforms: U, vertexShader: FLAT, fragmentShader: FACE })); face.position.z = 0.012;
@@ -190,7 +191,7 @@ function reading(d) {
     qx.append(el('p', 'sk-p', 'The closest thing to a pattern: after a light day in QQQ, NQ was higher five days on ' + lq.low.up + '% of ' + lq.low.n + ' times against ' + lq.all.up + '% after any day. It did worse than its own average in ' + w + ' of ' + yr.length + ' years. On the latest day QQQ was ' + (d.rk.QQQ <= 20 ? 'light.' : d.rk.QQQ >= 80 ? 'heavy.' : 'in its normal range.') + ' Not proven, so nothing to trade on.')); }
   const m = $('skMeans'), f = d.follow.spans && d.follow.spans[5];
   const odd = d.order.filter((t) => d.r[t][d.n] != null && d.use[t](d.n) != null).map((t) => [t, d.r[t][d.n], d.use[t](d.n)]).sort((x, y) => Math.abs(y[1] - y[2]) - Math.abs(x[1] - x[2])).slice(0, 2);
-  if (m) m.textContent = f && f.high ? 'A high number does not mean big money is betting against tech: most of these short sales are dealers filling somebody\'s buy order. Five days after a heavy short day NQ was higher ' + f.high.up + '% of the time, after any day ' + f.all.up + '%. ' + (lucky ? 'So it is no signal on its own. ' : '') + 'What it does show is who is not acting like themselves: on the latest day ' + odd.map(([t, x, u]) => d.names[t] + ' (' + p0(x) + ', usually ' + p0(u) + ')').join(' and ') + '.' : 'Not enough history yet to say.';
+  if (m) m.textContent = f && f.high ? 'A high number does not mean big money is betting against tech: most of these short sales are dealers filling somebody\'s buy order. Five days after a heavy short day NQ was higher ' + f.high.up + '% of the time, after any day ' + f.all.up + '%. ' + (lucky ? 'So it is no signal on its own. ' : '') + 'What it does show is who is not acting like themselves: on the latest day ' + odd.map(([t, x, u]) => (t === 'QQQ' ? 'the QQQ fund' : d.names[t]) + ' (' + p0(x) + ', usually ' + p0(u) + ')').join(' and ') + '.' : 'Not enough history yet to say.';
   const src = $('skSrc'); if (src) src.textContent = 'How it is counted: every name counts the same, the big number is the plain average of the 15 shares.' + (d.together ? ' With all their shares in one pot the latest day was ' + p1(d.together) + ', because the busiest names weigh more there.' : '') + ' Source: ' + d.source + '. Trading day ' + day(d.asof, true) + ', read ' + made(d.built) + '. Heavy and light days are compared with NQ futures (data to ' + day(d.follow.to, true) + ').';
 }
 boot(hub);
