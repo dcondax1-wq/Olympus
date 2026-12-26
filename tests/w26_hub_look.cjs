@@ -45,7 +45,7 @@ function orb(when) {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
   if (shots) fs.mkdirSync(shots, { recursive: true });
-  for (const id of pick) {
+  const todo = pick.slice(), lane = async () => { let id; while ((id = todo.shift())) {      // two hubs at a time
     const row = all.find((h) => h.id === id) || { id }; const pg = 'renaissance/hubs/' + id + '.html';
     if (!fs.existsSync(path.join(WEB, pg))) { console.log(id + ': NOT HERE'); bad++; continue; }
     await Promise.all((quick ? VIEWS.slice(0, 1) : VIEWS).map(async ([name, w, h, scheme]) => {     // the three views of one hub side by side
@@ -60,18 +60,19 @@ function orb(when) {
         await p.goto(base + pg, { waitUntil: 'load', timeout: 60000 });
         const ok = await p.waitForFunction(() => window.HUB && window.HUB.ready, null, { timeout: faults.some((f) => /^404.*\.js/.test(f)) ? 500 : 30000 }).then(() => 1, () => 0);
         const ready = Date.now() - t0; if (!ok) faults.push('never ready (window.HUB.ready)');
-        await p.waitForTimeout(2500); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
+        await p.waitForTimeout(2000); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
         const st = path.join(shots || path.join(ROOT, 'scratch'), id + '-' + name + '.jpg'); const buf = await p.screenshot({ type: 'jpeg', quality: 80 }); if (shots) fs.writeFileSync(st, buf);
         faults.push(...await p.evaluate(audit));
-        await p.waitForTimeout(1500); faults.push(...await p.evaluate(orb, 'closed'));
+        await p.waitForTimeout(700); faults.push(...await p.evaluate(orb, 'closed'));
         const f = await p.evaluate(() => window.HUB && window.HUB.frames);
         const opened = await p.evaluate(() => { const c = document.querySelector('.hub-more, .hub-sheet button[aria-expanded="false"], .fk-open'); if (c) c.click(); return !!c; });
-        if (opened) { await p.waitForTimeout(2200); faults.push(...await p.evaluate(orb, 'open'));
+        if (opened) { await p.waitForTimeout(1400); faults.push(...await p.evaluate(orb, 'open'));
           if (shots) await p.screenshot({ path: path.join(shots, id + (name === 'phone-dark' ? '-open.jpg' : '-' + name + '-open.jpg')), type: 'jpeg', quality: 80 }); }
         console.log(`${id} ${name}: ${faults.length ? 'FAULT ' + [...new Set(faults)].join('; ') : 'ok'} (ready ${ready} ms, frames ${f})`);
       } catch (e) { faults.push('open: ' + e.message.slice(0, 160)); console.log(`${id} ${name}: FAULT ${faults.join('; ')}`); }
       if (faults.length) bad++; await ctx.close();
     }));
-  }
+  } };
+  await Promise.all([lane(), lane()]);
   await br.close(); srv.close(); console.log(bad ? bad + ' views with faults' : 'all fine'); process.exit(bad ? 1 : 0);
 })();

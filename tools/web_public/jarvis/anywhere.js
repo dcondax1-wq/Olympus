@@ -86,6 +86,7 @@
     });
     /* a data hub: above its card, short or tall, More open or shut (the card may still be on its way in, so its box counts, not what lies under a point) */
     var hub = /\bhub\b/.test(D.body.className), card = hub && D.querySelector('.hub-sheet .hub-card');
+    if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
     if (card) { var q = card.getBoundingClientRect(); if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top); }
     for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
     if (!s) host.style.setProperty('--y', -y + 'px');

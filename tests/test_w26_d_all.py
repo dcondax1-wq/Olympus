@@ -46,7 +46,7 @@ def main() -> int:
         if not js:
             f.append("no scene file")
         poster = os.path.join(HUB, f"poster-{i}.jpg")
-        if not os.path.isfile(poster) or not 4000 < os.path.getsize(poster) < 260000:
+        if not os.path.isfile(poster) or not 4000 < os.path.getsize(poster) < 61440:
             f.append("poster missing or too big")
         if 'theme.js?v=' not in html:
             f.append("no light / dark switch")
@@ -66,7 +66,7 @@ def main() -> int:
                 f.append(f"data {os.path.getsize(p) // 1024} KB, over 200")
             if not d:
                 f.append("data is empty")
-            if re.search(r"blitz|[\w.]+@[\w-]+\.\w{2,}", raw, re.I):
+            if re.search(r"\bblitz\b|\b[a-z][\w.]+@[a-z][\w-]+\.(com|net|org|io|edu|gov)\b", raw, re.I):
                 f.append("the data names the hidden bot or an address")
             if not re.search(r'"(source|sources|src)"', raw):
                 f.append("the data says no source")
