@@ -108,7 +108,7 @@ const hub = {
         for (const g of tags) { g.p.y = g.sea ? 0 : hOf(g.i) + (g.key ? (S[g.i].s === 'MD' ? 5.5 : 1.2) : 0.35); g.hide = t < 3.6; }
       },
     };
-    return filmed(B, { redraw: ctx.redraw, dist: 60, hw: 23.6, hh: 15 });
+    return filmed(B, { redraw: ctx.redraw, dist: 60, hw: innerWidth < 700 ? 20.4 : 23.6, hh: 15 });
   },
 };
 boot(hub);

@@ -154,3 +154,5 @@ body.hub-nodata .hub-card > :not(.hub-row, .hub-nav) { display: none !important;
 body.hub-nodata .hub-big { display: none; }
 body.hub-nogl .hub-fallback { z-index: 2; padding-left: 16px; padding-right: 16px; }
 body.hub.hub-nodata .hub-fallback { inset: calc(env(safe-area-inset-top, 0px) + 64px) 16px auto; width: fit-content; max-width: 360px; margin: 0 auto; padding: 8px 12px !important; border-radius: 12px; background: rgba(4, 6, 10, .86); color: #E8ECF2; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (min-width: 900px) { body.hub:not(.hub-crawl) .hub-card .hub-nav { position: sticky; bottom: 0; z-index: 6; margin: 8px -16px 0; padding: 0 16px; border-top: 1px solid var(--hub-hair); background: #0A0C10; }
+  :root[data-theme="light"] body.hub:not(.hub-crawl) .hub-card .hub-nav { background: #FFFFFF; } }   /* on a computer the way to the next hub stays in sight, as on the phone */
