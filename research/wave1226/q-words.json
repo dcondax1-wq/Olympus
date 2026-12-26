@@ -257,6 +257,26 @@
    "t": "The order flow bot is called Order flow on the chart, menus, story, strategies, brains and ready board, not POSEIDON",
    "k": "fix",
    "p": "nq/index.html"
+  },
+  {
+   "t": "Decision cards: study file paths in brackets (research/\u2026, docs/\u2026) are left out of the reasons and closing notes",
+   "k": "fix",
+   "p": "business/plan.html"
+  },
+  {
+   "t": "Day plan: 'model Brier +19% better', 'log loss' and 'pinball' became 'closer than the usual number' and 'error 14% smaller; right 68% vs 45%' (builder and published file, 24 lines)",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "The scoreboard's waiting text named a build script; now one plain sentence. The Money plan's start date reads Nov 5, not 2026-11-05",
+   "k": "fix",
+   "p": "ledger/index.html"
+  },
+  {
+   "t": "The brain summary's headline carried the same 'in the repo' sentence; replaced",
+   "k": "fix",
+   "p": "renaissance/data.html"
   }
  ],
  "wire": [
@@ -265,6 +285,7 @@
  "left": [
   "The page text and the text behind taps were read as served without the published files (home.json, money, Kalshi kit), on phone width; sentences that only appear with a live PC report were searched in the code, not seen on screen.",
   "kalshi/kalshi.js (about line 1230) can still print the old Kalshi server's typed go-live line if that retired server ever posts one; it shows nothing today.",
-  "Pillars and the War Room still use the bot name POSEIDON (test_no_blitz_public and test_warroom pin it)."
+  "Pillars and the War Room still use the bot name POSEIDON (test_no_blitz_public and test_warroom pin it).",
+  "nq/strategies.html still has 11 and 12px labels and two chips at 4.2:1 contrast; seen here, left to the trading lane that owns the page."
  ]
 }
