@@ -21,6 +21,7 @@
 //                                 -> { ok, paths, local? }
 //   vault.resolve(kind, title)    -> Promise<{ path, exists, title }> where that write would land (said in the confirmation)
 //   vault.read(title)             -> Promise<{ title, path, text } | null> one note as plain words
+//   vault.all()                   -> Promise<[parsed note]> what this phone holds (vault-link.js builds its own index from it)
 //   vault.importNote(title, text) a pasted note, kept and indexed on this phone only
 // Every method is total: junk in, an answer out; network errors become a state, never an exception to the caller (except
 // connect(), which rejects with a plain message the shell shows).
@@ -58,7 +59,7 @@ Jarvis reads this note to prioritize and phrase answers the way I would. Edit it
 - Paper and Sim by default: I arm live myself.
 
 ## What I am building: OLYMPUS
-- The NQ trading bots (Zlarior on the MFFU 50K, ATLAS, BLITZ).
+- The NQ trading bots (Zlarior on the MFFU 50K, ATLAS).
 - The Kalshi bot.
 - Ascend (self-improvement).
 - The Planner.
@@ -523,7 +524,7 @@ export function createVault(opts) {
     return { ok: true, title: t };
   }
   return {
-    connect, disconnect, status, sync, search, daily, tasks, recent, goals, links, me, write, flush, importNote, resolve, read,
+    connect, disconnect, status, sync, search, daily, tasks, recent, goals, links, me, write, flush, importNote, resolve, read, all,
     get connected() { return !!cfg; },
     hasNotes: async () => (await all()).length > 0,
   };

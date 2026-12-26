@@ -315,7 +315,7 @@
       var text = r && r.text ? r.text : "I could not answer that one.";
       put(text);
       links(r && r.openRequest ? r.links.filter(function (l) { return l.href !== r.openRequest.href; }) : r && r.links); deep(q, r); from(r); fixit(r); if (X) X.reply(r, q); land(); tell("reply", { text: text, from: r && r.from });
-      remember(q, text);
+      if (!(r && r.private)) remember(q, text);   /* his notes, Personal, Google: never kept in the list of earlier answers */
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
       if (turn) { done(); turn(r); return; }

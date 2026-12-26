@@ -12,6 +12,8 @@
 //   meaning.js (12-25) = the finder by meaning over book.js (every number of the dashboards as a line that names itself). After the exact rules: a rule's
 //              answer that is about something else loses to a sure line; not sure = "Closest I have:" + the line; with a key the AI gets the 20 to 30
 //              nearest lines. It runs on this phone (meaning-worker.js); no question is ever sent for it.
+//   vault-link.js (12-25) = his own Obsidian (J.vault): "what do my notes say about X", "save that to obsidian", "note: ...", "is obsidian connected"; and when nobody
+//              here knows, a clearly good note of his ("From your notes:"). Private: answered on this device, never sent to an AI, never in the talk it may see.
 //   agent.js (12-25) = the AI brain behind 3: every saved key as one brain, tools (packs: reach.js, act.js, eyes.js, visuals.js when they are there,
 //              tools.js, and "ask_dashboards" = answers 0 to 2 above), pictures, words while they arrive, checked numbers. No key = exactly the order above.
 // Read only: nothing here arms, sizes, places or cancels an order. A reply that wants an app (reply.open) gets an "Open <page>" link to the
@@ -37,7 +39,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=18', biz: './biz.js?v=b21', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
   plancore: '../renaissance/plancore.js', connect: './connect.js?v=8', fixit: './fixit.js?v=10', now: './now.js?v=4', agent: './agent.js?v=2',
-  book: './book.js?v=1', meaning: './meaning.js?v=1', phone: './meaning-phone.js?v=1' };
+  book: './book.js?v=1', meaning: './meaning.js?v=1', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -50,6 +52,7 @@ const OK = {
   now: (m) => typeof m.createNow === 'function' && typeof m.match === 'function',
   agent: (m) => typeof m.createAgent === 'function' && typeof m.loadPacks === 'function',
   book: (m) => typeof m.createBook === 'function', meaning: (m) => typeof m.createMeaning === 'function', phone: (m) => typeof m.phoneModel === 'function',      // the book of facts and the finder by meaning (12-25)
+  vault: (m) => typeof m.createVaultLink === 'function',          // his own Obsidian: the folder on his computer, the private GitHub copy on his phone (12-25)
   fixit: (m) => typeof m.createFixit === 'function',              // Phase 3: fix-it mode (the bot light's checks, the fix, a request to Claude)
 };
 // the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
@@ -318,7 +321,7 @@ export function createJarvis(opts) {
     try { Con = m.connect ? m.connect.createConnect(isObj(o.connectOpts) ? o.connectOpts : {}) : null; } catch (_) { Con = null; }
     try { Fix = m.fixit ? m.fixit.createFixit(isObj(o.fixitOpts) ? o.fixitOpts : {}) : null; } catch (_) { Fix = null; }
     try { Now = m.now ? m.now.createNow(isObj(o.nowOpts) ? o.nowOpts : {}) : null; } catch (_) { Now = null; }
-    J.connect = Con; J.fixit = Fix; J.now = Now;
+    J.connect = Con; J.fixit = Fix; J.now = Now; VaultM = m.vault; vaultOf();
     if (Now && typeof document !== 'undefined') Promise.resolve(Now.chips()).then((c) => { calm = Array.isArray(c) ? c : []; if (calm.length) window.dispatchEvent(new Event('jarvis:chips')); }).catch(() => {});
     let assistant = null, tools = null;
     AG = m.agent; Keep = m.brain && typeof m.brain.planScrub === 'function' && typeof m.brain.looksPrivate === 'function' ? m.brain : null;
@@ -345,6 +348,24 @@ export function createJarvis(opts) {
     if (typeof document !== 'undefined') warmMore();
     return J;
   });
+
+  /* ------------------------------------------------------------------------------------ his Obsidian (vault-link.js): read and answered on this device; never in an AI's facts, tools or talk */
+  let VaultM = null, vaultL = null;
+  function vaultOf() { if (!vaultL && VaultM) { try { vaultL = VaultM.createVaultLink({ storage: o.storage, ...(isObj(o.vaultOpts) ? o.vaultOpts : {}) }); } catch (_) { VaultM = null; } } return vaultL; }
+  // his notes' own words as they are (splitSource would cut a last line that starts with "From")
+  const vaultSay = (r) => ({ ...norm(r, 'vault'), text: str(safe(r.text), 2400), private: true });
+  async function vaultAsk(t) {
+    if (!/\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) && !(lastR && lastR.src === 'vault')) return null; await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    await within(packsP, 4000); const act = packs.find((p) => p.id === 'act'); let other = PRIVATE_C.test(cidOf(t) || ''); try { other = other || !!(act && typeof act.match === 'function' && act.match(t)); } catch (_) { /* the vault's */ }
+    const x = { last: lastR ? lastR.text : '', lastQ, other, after: !!lastR && lastR.src === 'vault' && /^v_note/.test(lastR.intent) }, m = V.wants(t, x); if (!m) return null;
+    const r = await within(V.answer(t, x), 20e3); if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
+    if (m.named || !/^v_(off|none|notes)$/.test(r.intent) || (r.intent === 'v_notes' && !r.weak)) return vaultSay(r); if (other && r.intent !== 'v_off') return null;      // his Personal notes on this phone may know it better
+    const ws = (str(m.q, 200).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !/^(about|that|this|have|with|from|what|when|where|note|notes)$/.test(w)).map((w) => w.replace(/s$/, '')), M = ws.length ? await within(meanP, 3000) : null, own = ((M && await within(M.find(m.q, { n: 20 }), 3000)) || []).filter((h) => h.line.private && /^Your note\b/i.test(h.line.say) && ws.every((w) => h.line.say.toLowerCase().includes(w))).slice(0, 2);
+    return own.length ? lineOf(own, t, '') : vaultSay(r);
+  }
+  // nobody knew: his own notes, when one of them clearly says it
+  const LOST = (r) => NOANS(r) || /^(kept_private|ai_down|no_answer|not_here)$/.test(r.intent) || /^Closest I have/.test(r.text) || (r.smart && /^(sorry,? )?(i (do not|don't|cannot|can't|could not|couldn't) (know|have|see|find|tell)|(there is|there's) no|no (note|record)|that is not in your)\b/i.test(r.text));
+  async function vaultHint(t, r) { const V = r && !r.pending && LOST(r) && !/^(refuse|secret|stopped|offline)$/.test(r.intent) && (ASKS.test(t) || /\?\s*$/.test(t)) ? vaultOf() : null; if (!V || !V.status().on) return null; const h = await within(V.hint(t), 5000); return h ? vaultSay(h) : null; }
 
   /* ------------------------------------------------------------------------------------ the AI brain (agent.js) and what it may use */
   let AG = null, agent = null, packs = [], packsP = Promise.resolve(), extra = {}, run = null, coreC = null, lastText = '', lastQ = '';
@@ -453,7 +474,7 @@ export function createJarvis(opts) {
     if (visual) more1.visual = visual; if (r && r.pending) more1.pending = true; if (r && r.private) more1.private = true;
     // reach.js: he asked for a page (a button, never a jump); act.js: the draft in his own app, a calendar file, words to copy, one short question
     if (r && isObj(r.openRequest) && okLink(r.openRequest.href)) more1.openRequest = { href: r.openRequest.href, label: str(r.openRequest.label, 60) };
-    if (r && Array.isArray(r.apps)) { const a = r.apps.filter((x) => isObj(x) && /^(sms|mailto):/i.test(x.href)).slice(0, 3).map((x) => ({ href: String(x.href), label: str(x.label, 40) })); if (a.length) more1.apps = a; }
+    if (r && Array.isArray(r.apps)) { const a = r.apps.filter((x) => isObj(x) && (/^(sms|mailto):/i.test(x.href) || (src === 'vault' && /^obsidian:\/\/(new|open)\?/.test(x.href)))).slice(0, 3).map((x) => ({ href: String(x.href), label: str(x.label, 40) })); if (a.length) more1.apps = a; }
     if (r && isObj(r.file) && r.file.text) more1.file = r.file; if (r && typeof r.copy === 'string' && r.copy) more1.copy = r.copy; if (r && isObj(r.ask)) more1.ask = r.ask;
     return { ...more1, steps, follow: follows(r && r.follow), text, say: str(safe((r && (r.say || r.speak)) || text), 900), links, intent: str(r && r.intent, 40) || src, src,
       smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
@@ -478,8 +499,9 @@ export function createJarvis(opts) {
   }
   async function ask(text0, opt) {
     const op = isObj(opt) ? opt : {}, w = { opt: op, tried: null }, t = str(text0, 600); run = w;
-    const r = await dress(await answerOne(text0, op), t); lastText = r.text;
-    if (t && !/^(stopped|thanks|refuse|secret|kept_private)$/.test(r.intent)) { lastQ = r.asked || t; lastR = r; } delete r.asked;
+    let r = await answerOne(text0, op); const pics = Array.isArray(op.images) && op.images.length > 0, own = t && !pics ? await vaultHint(t.replace(/’/g, "'"), r) : null; if (own) { r = own; held = ''; }
+    if (r.src !== 'vault') r = await dress(r, t); lastText = r.text;
+    if (t && !/^(stopped|thanks|refuse|secret|kept_private|v_save|v_status|v_off|v_none)$/.test(r.intent)) { lastQ = r.asked || t; lastR = r; } delete r.asked;
     // what the AI may remember of this talk: what it heard already, and a plain question the number modules answered. Never his other words
     // (a bill he adds, a note, where he works): those are answered on this phone and stay here.
     // An allow list: his notes, bills, shifts, dates, codes, numbers and mail, a "yes" / "no", anything marked private: left out, his side and ours.
@@ -491,6 +513,7 @@ export function createJarvis(opts) {
   async function answerOne(text0, opt) {
     const t = str(text0, 600).replace(/’/g, "'"), pics = Array.isArray(opt.images) && opt.images.length > 0, open = t && !pics && !isPrivate(bare(t));
     const q = t && !pics ? QUICK.find((x) => x.test(t)) : null; if (q) return norm({ text: q.text, intent: q.id }, 'rules');
+    if (t && !pics && !(held && /send it/i.test(t))) { const v = await vaultAsk(t); if (v) { held = ''; return v; } }                     // his Obsidian by name: "what do my notes say about X", "save that to obsidian"
     if (open && PROMISED.test(t)) { await within(ready, 6000); const o1 = await within(exact(`odds on ${/50k|zlarior|\blit\b/i.test(t) ? 'the 50k' : /rapid/i.test(t) ? 'the rapid' : 'atlas'}`), 5000); return norm({ text: `No, that is not a promise anyone can make.${o1 && o1.text ? '\n' + o1.text : ''}`, intent: 'promise', from: o1 && o1.from }, 'rules'); }
     const sum = open ? sums(t) : null; if (sum) return norm(sum, 'rules');
     if (t && !pics && !(held && /send it/i.test(t))) { const e = await plainly(t, open); if (e) { held = ''; const s1 = open && state !== 'offline' ? await sureOne(t, e) : null; return s1 || e; } }
@@ -776,6 +799,7 @@ export function createJarvis(opts) {
   // the reminders whose time came (act.js, each once): the page asks on open and every 30 s
   function due() { try { const a = packs.find((p) => p.id === 'act'); const l = a && typeof a.due === 'function' ? a.due() : null; return Array.isArray(l) ? l : []; } catch (_) { return []; } }
   const J = { ready, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }
 

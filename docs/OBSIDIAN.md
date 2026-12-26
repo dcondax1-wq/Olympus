@@ -62,6 +62,10 @@ the Git plugin. Don't put the vault in iCloud on Windows: Obsidian's own help wa
   `python tools/obsidian_claude.py log "what was done" --next "..."` (also `--ask`, `--decided`) and `python tools/obsidian_claude.py state`.
   Look something up: `python tools/obsidian_claude.py ask "words"`. It writes only its own notes in `Claude/` of the PRIVATE vault.
 - The parts of Olympus (Kalshi Lab, Deep Field, Data hubs, Order flow, JARVIS) are notes too: `tools/obsidian_parts.py`.
+- JARVIS reads the vault itself (12-25, `tools/web_public/jarvis/vault-link.js`, `J.vault` in `chain.js`): on the computer the vault folder he
+  picks once (Chrome / Edge), on the iPhone the private repo with his token (localStorage only). "What do my notes say about X", "save that to
+  obsidian", "note: ...". Private: never in an AI request. Saves only append to `JARVIS/<day>.md` (folder) or `OLYMPUS/` (GitHub).
+  Test: `node tests/test_jarvis_vault.mjs`.
 - Push: `python tools/obsidian_push.py` (`--dry-run` first; `--repo-dir PATH` for a checkout). Runs every night in
   `tools/learn_night.py` right after the vault/ rebuild (soft, `--skip obsidian`). Repo: env `LE_OBSIDIAN_REPO`
   (default `dcondax1-wq/obsidian-vault`); the cloud needs it attached (add_repo, push access), no token in code.
