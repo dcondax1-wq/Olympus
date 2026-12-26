@@ -2,7 +2,7 @@
  * money supply M2, the light = the Nasdaq Composite, both as a multiple of February 1971 on one doubling scale (nq/hubs/flood.json), so a light
  * under the water is a year in which the Nasdaq had grown less than the money. Tapping a tube or moving the slider picks the year. */
 import { boot, json, put, scrub, glowTexture, H, THREE } from './hubs.js?v=8';
-import { GLSL, lines, segs, filmed, px } from './filmkit.js?v=2';
+import { GLSL, bake, lines, segs, filmed, px } from './filmkit.js?v=2';
 import { $, mon, sg, noFile, bars } from './levkit.js?v=1';
 
 const DB = 2.35, BASE = 1.9, lift = (x) => BASE + Math.log2(x) * DB, X = (v) => '×' + (v < 10 ? v.toFixed(1) : Math.round(v));   // one doubling = 2.35 units
@@ -66,10 +66,13 @@ const HUB = {
     const th = []; for (let i = 0; i < N; i++) th.push(P[i][0], bead[i], P[i][1]); const path = lines(segs(th), new THREE.Color(0x7DF5CB), 1.6, { a: 0.42 }); path.mesh.renderOrder = 4; scene.add(path.mesh);
     /* the wet floor: a dark mirror with the glow of the tubes, and circles where the path runs */
     const base = new Float32Array(N * 3); Y.forEach((y, i) => base.set([P[i][0], P[i][1], H.clamp((y.g - 2) / 12, 0.1, 1)], i * 3));
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(46, 80), new THREE.ShaderMaterial({ transparent: true, uniforms: { uT: time, uB: { value: Array.from({ length: N }, (_, i) => new THREE.Vector3(base[3 * i], base[3 * i + 1], base[3 * i + 2])) } },
+    /* its light never changes: drawn once into a picture (56 tubes a pixel is too much for a phone at 60 frames) */
+    const lit = bake(ctx.renderer, lite ? 256 : 512, `uniform vec3 uB[${N}]; void main(){ vec2 p = (vUv - .5) * 92.; float g = 0., c = 0.; for (int i = 0; i < ${N}; i++) { vec2 d = p - uB[i].xy; float q = dot(d, d); g += exp(-q * .55); c += exp(-q * .16) * uB[i].z; } gl_FragColor = vec4(min(g, 1.), min(c, 2.2) / 2.2, 0., 1.); }`,
+      { uniforms: { uB: { value: Array.from({ length: N }, (_, i) => new THREE.Vector3(base[3 * i], base[3 * i + 1], base[3 * i + 2])) } } });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(46, 80), new THREE.ShaderMaterial({ transparent: true, uniforms: { uT: time, uL: { value: lit } },
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: GLSL + `uniform float uT; uniform vec3 uB[${N}]; varying vec3 vW; void main(){ float g = 0., c = 0.; vec2 p = vW.xz + (fbm2(vW.xz * .8 + uT * .08) - .47) * .8; for (int i = 0; i < ${N}; i++) { vec2 d = p - uB[i].xy; float q = dot(d, d); g += exp(-q * .55); c += exp(-q * .16) * uB[i].z; }
-          vec3 col = vec3(.004,.010,.022) + vec3(.02,.10,.26) * min(c, 2.2) * .30 + vec3(.06,.30,.50) * min(g, 1.) * .35; gl_FragColor = vec4(film(col), smoothstep(40., 14., length(vW.xz))); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; scene.add(floor);
+      fragmentShader: GLSL + `uniform float uT; uniform sampler2D uL; varying vec3 vW; void main(){ vec2 p = vW.xz + (n2(vW.xz * .9 + uT * .08) - .5) * .8, v = texture2D(uL, p / 92. + .5).rg;
+          vec3 col = vec3(.004,.010,.022) + vec3(.02,.10,.26) * v.g * .66 + vec3(.06,.30,.50) * v.r * .35; gl_FragColor = vec4(film(col), smoothstep(40., 14., length(vW.xz))); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; scene.add(floor);
 
     const tags = [], tSel = { el: tag('<b></b>', '#C9FFE9'), p: new THREE.Vector3(), key: true }; tags.push(tSel);
     const call = { 1974: 'Nasdaq under water', 1999: 'Dot-com', 2020: 'Covid money' };
