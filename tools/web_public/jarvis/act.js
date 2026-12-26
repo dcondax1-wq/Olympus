@@ -157,6 +157,9 @@ const isQuestion = (text) => { const x = str(text, 900).replace(LEAD, ''); if (/
 const READV = new Set(['know', 'plan', 'list', 'week', 'undo', 'redo', 'share']), READS = { has: (v, d) => READV.has(v) || !!(d && d.read) };
 /** his own private words (notes, bills, shifts, dates, codes, numbers, addresses, mail): such a message stays on the phone, whoever answers it */
 const PRIV = [
+  /* his own money: "log $40 on gas", "I spent $30 at Walmart", "I got paid $500 from work", "what did I spend on food" (the agency's prices, evals and accounts are not) */
+  /^(?=.*(?:\$ ?\d|\d+ ?(?:dollars|bucks)\b))(?!.*\b(?:evals?|accounts?|mffu|atlas|zlarior|lit|nq|mnq|es|bot|resets?|payouts?|trad(?:e|es|ing)|points?|risk)\b)(?:(?:i|we) (?:just )?(?:spent|paid|bought|got paid|made|earned)|log|record|track|spent|paid|bought|got paid|add|put|saved?)\b/i,
+  /^(?!.*\b(?:evals?|accounts?|mffu|atlas|zlarior|agency|fees|resets?|business)\b)(?:how much (?:did|have) i (?:spend|spent|saved?)|what (?:did|have) i (?:spend|spent)|what(?:'?s| is) my (?:spending|biggest expense|income)|how(?:'?s| is) my .{2,30} fund)\b/i,
   /\bnotes? to (?:self|myself)\b|\b(?:my|personal|private) (?:\w+ )?(?:notes?|journal|diary)\b|^\W*(?:note|journal|remember|remind me|don'?t forget|jot|write down|make a note|take a note|add a note)\b/i,
   /\bmy (?:\w+ ){0,2}(?:bills?|rent|mortgage|subscriptions?|insurance|loan|debt|salary|wage|paycheck)\b|\b(?:bills? (?:is|are|due|for|of|from)|(?:add|new|paid|pay|a|the|phone|electric(?:ity)?|water|gas|internet|credit card) (?:\w+ )?bills?|rent (?:is|of|was)|i owe|do i owe)\b/i,
   /\b(?:my|a|an|add|next|work|night|day|morning|evening) (?:\w+ )?shifts?\b|\bi(?:'m| am)? (?:work|working) (?:at|on|from|for|until|till|mon|tue|wed|thu|fri|sat|sun|tomorrow|today|tonight|\d)|\b(?:do|when do|where do) i work\b|\bmy (?:work )?schedule\b/i,
@@ -213,8 +216,9 @@ export function readStep(seg0, P, today) {
   if (is(/^(?:plan|fit|slot)(?: in)? (?:all )?my (?:open )?tasks(?: in(?:to)?)?(?: my day| today| tomorrow)?$/i)) return { v: 'plan', day: /tomorrow/i.test(seg) ? P.addDays(today, 1) : today };
 
   /* drafts: his Messages / Mail, never sent from here */
-  if (is(/^(?:draft|write|compose|type|send|make)(?: me| up)*(?: (?:a|an|the))?(?: (?:quick|short|nice|polite))? (text|text message|message|sms|imessage|dm|email|e-mail|mail)\b\s*(.*)$/i)) {
+  if (is(/^(?:draft|write|compose|type|send|make)(?: me| up)*(?: (?:a|an|the))?(?: (?:quick|short|nice|polite))? (text|text message|message|sms|imessage|dm|reply|email|e-mail|mail)\b(?! (?:button|form|field|box|list|address|page|template)\b)\s*(.*)$/i)) {
     const kind = /mail/i.test(m[1]) ? 'email' : 'text', sent = /^send/i.test(seg); let r = m[2], x;
+    x = /^(?:to|for) ((?:a|an|the|my) [\w -]{2,30}?) (?:who|that) (?:says?|said|thinks?|wants?|asks?|asked|hasn'?t|didn'?t|won'?t|never|is|was) (.+)$/i.exec(r); if (x && kindOf(x[2])) return { v: 'draft', kind, to: unq(x[1]), about: true, text: unq(x[2]), sent };
     x = /^(?:(?:to|for) (.+?) )?asking(?: (?:him|her|them|if|for))?(?=\s)\s*(.+)$/i.exec(r);
     if (x) { const w = /asking(?: (?:him|her|them))? (if|whether|for|to)\b/i.exec(r), tx = unq(x[2].replace(/^(?:if|whether|for|to) /i, '')); if (w && /^(?:if|whether|to)$/i.test(w[1]) && !['site', 'review', 'cover'].includes(kindOf(tx))) return { v: 'draft', kind, to: unq(x[1] || ''), about: false, text: askForm(tx, w[1]), sent }; return { v: 'draft', kind, to: unq(x[1] || ''), about: true, text: tx, sent }; }
     x = /^(?:to|for) (.+?)(?:\s*[:,]\s*|\s+)(?:(?:saying|that says|to say|telling (?:him|her|them)|asking (?:him|her|them)|and (?:say|tell (?:him|her|them)))(?: that)?|that|(about|on))\s+(.+)$/i.exec(r) || /^(?:to|for) (.+?)\s*:()\s*(.+)$/i.exec(r);
@@ -226,6 +230,7 @@ export function readStep(seg0, P, today) {
   if (is(/^(?:draft|write|compose|make|do)(?: me| up)*(?: (?:a|an|the))? (?:(?:quick|short|nice|polite|friendly) )?((?:thank(?:s| ?-?you)|follow[- ]?up|check[- ]?in|apology|sorry|birthday|(?:late |past due )?(?:invoice|payment)(?: reminder)?|(?:google )?review(?: request)?|price|pricing|quote|cancel(?:lation)?|reschedul\w+|running late|shift (?:cover|swap)|sick|day off|website|sales|pitch|cold)\b)(?: (text|message|email|e-mail|note|letter|reply))?(?: (?:to|for) (?!the\b|our\b)(.+?))?(?: (for|about|saying|on) (.+))?$/i) && (m[2] || m[3])) {
     const more1 = m[5] ? ' ' + m[4] + ' ' + unq(m[5]) : '', w = m[1].toLowerCase(); return { v: 'draft', kind: /mail|letter/i.test(m[2] || '') ? 'email' : 'text', to: unq(m[3] || ''), about: true, text: (/^(?:sales|pitch|cold)$/.test(w) ? 'a website' : /apology/.test(w) ? 'sorry' : w) + more1 };
   }
+  if (is(/^(text|email|message) (?!me\b|us\b)((?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?) (asking .+|about .+)$/i)) { const r = readStep(`write ${/email/i.test(m[1]) ? 'an email' : 'a text'} to ${m[2]} ${m[3]}`, P, today); if (r && r.v === 'draft') return r; }
   if (is(/^(text|email|message|tell) (?!me\b|us\b|you\b|about\b|messages?\b)([^\s@<>]+@[^\s@<>]+\.\w{2,}|(?:my |the )?[a-z][\w'.-]*(?: [A-Z][\w'-]*)?|\+?[\d() -]{7,})(?:,? (?:that|saying|to say|and (?:say|tell (?:him|her|them)))|\s*[:,]| (about)|(?= (?:i|i'm|i'll|i've|i'd|we|we're|can|could|are|happy|see|let's|on|good|thanks|sorry|yes|no)\b))\s+(.+)$/i)) {
     let to = unq(m[2]), tx = unq(m[4]); const w = /^(.+?) (that|i'?m|i|we|he|she|it|can|could|are|is|happy|see|let'?s|on|good|thanks|sorry|yes|no|hey|hi|what|when|where|how|do|don'?t|please|if|you|the|my|to)$/i.exec(to); if (w && !/^(?:my|the)$/i.test(w[1])) { to = w[1]; tx = (/^that$/i.test(w[2]) ? '' : w[2] + ' ') + tx; }
     return { v: 'draft', kind: /email/i.test(m[1]) ? 'email' : 'text', to, about: !!m[3], text: tx };
@@ -267,6 +272,7 @@ export function readStep(seg0, P, today) {
   if (is(/^i(?:'m| am)? work(?:ing)? (.*\d.*)$/i) && W(m[1]).t2 || is(/^i work (.*\d ?(?:-|to) ?\d.*)$/i)) return { v: 'personal', want: 'shift', text: 'work ' + m[1] };
 
   /* the Planner */
+  if (is(/^(?:move|push|bump) (?:all(?: of)?|every(?:thing|one)?)(?: on)? (?:my |the )?(?:open )?(?:tasks?|to-?dos?|list) (?:to|till|until) (.+)$/i)) { const w = W(m[1]); if (w.day && !w.rest) return { v: 'bulk', w }; }
   if (is(/^(?:move|push|reschedule|bump|roll)(?: over)? (?:all |everything |all of )?(?:my |the )?(?:(overdue|late|unfinished|open|remaining|leftover)(?: tasks?| ones?| stuff| things)?|everything(?: else)?)\s*(?:to|till|until|for|into)?\s+(.+)$/i)) { const w = W(m[2]); if (w.day && !w.rest) return { v: 'bulk', late: /overdue|late/i.test(m[1] || ''), w }; }
   if (/^(?:move|push|bring|shift|change) (?:on|along|ahead|over|out|it on|forward)$/i.test(seg) || /^did\b/i.test(seg)) return null;
   if (is(/^(?:move|reschedule|push|bump|shift|change|postpone|delay|bring)\s+(?:back |forward |up )?(.+)$/i)) {
@@ -279,6 +285,7 @@ export function readStep(seg0, P, today) {
     const w = W(b); if (/^(?:change|bring|shift)\b/i.test(seg) && !w.any) return null;
     return { v: 'move', src: { rest: w.rest }, w };
   }
+  if (is(/^mark everything (?:as )?(?:done|finished)$/i) || is(/^(?:mark|check(?: off)?|finish|complete) (?:all(?: of)?|every(?:thing)?(?: on)?) ?(?:my |the )?(?:open )?(?:tasks?|to-?dos?|list)(?: (?:for )?today)?(?: (?:as )?(?:done|finished|complete|off))?$/i)) return { v: 'finall' };
   if (is(/^(?:mark|check) (?:off )?(.+?) (?:as )?(?:done|finished|completed?|off)$/i) || is(/^(?:finish|complete|check off|tick off|cross off|cross out)(?: off)? (.+)$/i)) return { v: 'finish', q: unq(m[1].replace(LISTX, '')), src: W(unq(m[1].replace(LISTX, ''))) };
   if (is(/^(?:i(?:'ve| have|'m| am)? (?:just |already )?(?:finished|completed|did|done with|got done with)|(?:just |already )?(?:finished|completed|done with|got done with)) (.+)$/i)) return { v: 'finish', q: unq(m[1].replace(LISTX, '')), src: W(unq(m[1].replace(LISTX, ''))), soft: true };
   if (seg.split(' ').length <= 9 && is(/^(?!is\b|are\b|what|when|how|why|who|did\b|do\b)(.+?)(?: is| are|'s)? (?:done|finished|completed)(?: now)?$/i)) return { v: 'finish', q: unq(m[1]), src: W(unq(m[1])), soft: true };
@@ -586,6 +593,11 @@ export function createActPack(opts) {
       case 'bulk': {
         const day = d.w.day, L = S.tasks.filter((t) => !t.done && (d.late ? P.isOverdue(t, S.today) : (P.isOverdue(t, S.today) || P.isToday(t, S.today)) && t.due !== day)); if (!L.length) throw new Stop(d.late ? 'Nothing is overdue. Nothing was changed.' : 'No open tasks to move. Nothing was changed.');
         return { k: 'many', items: L.map((t) => { const n = clone(t); P.moveTasks([n], [n.id], day, T); return { path: 'task:' + t.id, was: t, item: n }; }), say: `Move ${L.length} ${L.length === 1 ? 'task' : 'tasks'} to ${P.dayWordLc(day, S.today)}: ${L.slice(0, 6).map((t) => t.text).join('; ')}${L.length > 6 ? ` and ${L.length - 6} more` : ''}` };
+      }
+      case 'finall': {
+        const L = S.tasks.filter((t) => !t.done && (P.isOverdue(t, S.today) || P.isToday(t, S.today)) && t.status !== 'someday'); if (!L.length) throw new Stop('No open tasks for today. Nothing was changed.');
+        const items = []; for (const x of L) { const list = S.tasks.map(clone), { task, next } = P.complete(list, x.id, T, S.today); items.push({ path: 'task:' + x.id, was: x, item: task }); if (next) items.push({ path: 'task:' + next.id, item: next }); }
+        return { k: 'puts', items, say: `Mark ${L.length === 1 ? 'your 1 open task' : `all ${L.length} open tasks`} for today done: ${L.slice(0, 6).map((t) => t.text).join('; ')}${L.length > 6 ? ` and ${L.length - 6} more` : ''}`, title: '', rep: () => `${L.length} ${L.length === 1 ? 'task' : 'tasks'} done` };
       }
       case 'finish': {
         const hit = picked(S, d, ['task', 'todo'], 'finish');
@@ -974,6 +986,7 @@ export function createActPack(opts) {
     if (NO.test(t)) { const c = cancel(); return c; }
     /* right after a draft: "make it shorter", "add the price", "add that I'm free Tuesday", "turn it into an email" */
     const L = lastDraft; lastDraft = null; if (L && nowMs() - L.at < 600e3 && !question) { const n = tweak(L, text); if (n) return draft({ v: 'draft', ready: true, kind: n.kind, to: L.to, text: n.body, subject: n.subject, topic: L.topic, aboutText: L.about, said: n.note || '' }); }
+    if (question && question.drafts[question.i].v === 'draft' && TRADE.test(text) && !/^(?:say|tell)\b/i.test(text)) { question = null; return null; }   // an order in place of the message: never written down, the hard lines answer
     if (question) { const l = await answer(text); if (l) { const raw = question.raw; question = null; return alone1(l[0]) && l[0].v !== 'draft' ? doDrafts(l, raw, env) : l[0].v === 'draft' ? draft({ ...l[0], text: l[0].text.replace(/^(?:(?:to )?say|saying|that says|tell (?:him|her|them))(?: that)? /i, '') }) : propose(l, raw); } }
     if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv });
     const am = pending && pending.ops.length === 1 && pending.src && /^(?:no,? |actually,? |wait,? )*(?:make it|change it to|do|at|instead at)\s+(.+?)(?: instead)?$/i.exec(text);
@@ -1024,7 +1037,8 @@ export function createActPack(opts) {
     ring(); return up.map((x) => ({ id: x.id, text: x.label ? `${x.label}: time is up${/^Focus\b/.test(x.label) && x.dur >= 60e3 ? `. Say "log ${durWords(x.dur)} of focus${x.label.length > 6 ? ' on ' + x.label.slice(7) : ''}"` : ''}` : `Time is up: ${durWords(x.dur)}`, at: x.end, late: now - x.end > 60e3, timer: true }));
   }
   /** the page may show and ring the timers (jarvis/timer-ring.js): told on every change, in a browser only */
-  function ring() { try { if (typeof dispatchEvent === 'function' && typeof CustomEvent === 'function') dispatchEvent(new CustomEvent('jarvis:timers')); } catch (_) { /* no window */ } }
+  let bell = null; const seeRing = () => { if (bell || typeof window === 'undefined' || !readTimers().l.length) return; bell = import('./timer-ring.js?v=1').then((m) => m.mountRing({ timers: () => readTimers().l, timersUp: () => timersDue(nowMs()) })).catch(() => { bell = null; }); };
+  function ring() { seeRing(); try { if (typeof dispatchEvent === 'function' && typeof CustomEvent === 'function') dispatchEvent(new CustomEvent('jarvis:timers')); } catch (_) { /* no window */ } }
   /** the reminders whose time came, each once; a repeating one gets its next time (same clock time across the clock change) */
   function due(at1) {
     const now = at1 == null ? nowMs() : +at1; let A; const rung = timersDue(now); try { A = JSON.parse(rd(ASST_KEY) || 'null'); } catch (_) { return rung; } if (!isObj(A) || !PM) return rung;
@@ -1039,6 +1053,7 @@ export function createActPack(opts) {
   }
   const ready = planner().then(() => true, () => false);
   try { undoList(); } catch (_) { /* pruned next time */ }
+  seeRing();                                                         // a timer still running from before the page was closed
   return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, looksPrivate, run, ask, confirm: async (t) => hush(await confirm(t)), cancel: () => hush(cancel()), due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, timers: () => readTimers().l.map((x) => ({ ...x })), undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
 }
 export default createActPack;

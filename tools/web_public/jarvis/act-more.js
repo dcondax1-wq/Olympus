@@ -9,6 +9,8 @@
 //   a checklist (so the Planner shows the same list), habits / wins / waiting / focus / top three = the Planner's own (renaissance/plancore.js).
 // Plain ES2020, no regex lookbehind.
 
+/** "on food" also counts what he logged as lunch or coffee */
+const GROUP = [[/^(?:food|eating(?: out)?)$/i, /\b(?:food|lunch|dinner|breakfast|brunch|coffee|snacks?|pizza|restaurant|takeout|groceries|grocery|burger|sushi|tacos?|drinks?|chipotle|mcdonald'?s|starbucks|wawa|doordash|uber eats)\b/i], [/^(?:the )?(?:car|my car|transport(?:ation)?)$/i, /\b(?:car|gas|parking|tolls?|uber|lyft|oil change|tires?|car wash|train|bus)\b/i]];
 export const TIMER_KEY = 'jarvis.timers.v1', MONEY_KEY = 'ren.money.v1';
 const arr = (x) => (Array.isArray(x) ? x : []);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -115,6 +117,7 @@ export function readMore(seg, W, P, today) {
   if (is(/^(?:delete|remove|scrap|get rid of) (?:my |the )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[1])) return { v: 'ldel', name: m[1] };
   if (is(/^(?:take|remove|delete|cross|scratch|drop) (?:off )?(.+?) (?:off(?: of)?|from) (?:my |the |our )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[2])) return { v: /^(?:cross|scratch)/i.test(s) ? 'ltick' : 'loff', name: m[2], items: splitItems(m[1]) };
   if (is(/^(?:check|tick|cross|mark)(?: off)? (.+?)(?: off| as done| done)? (?:on|from|off|in) (?:my |the |our )?(.{2,30}?) list(?: as done| done)?$/i) && !PLAINLIST.test(m[2])) return { v: 'ltick', name: m[2], items: splitItems(m[1]) };
+  if (is(/^(?:make|start|create|write|begin|new)(?: me)? (?:a |an |my )?(?:new )?(?:to-?do|task|to do)s?(?: list)?(?: for)?(?: (today|tomorrow|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day))?\s*(?:[:,-]|with|of)\s*(.+)$/i)) { const l = splitItems(m[2]), w = m[1] ? W(m[1]) : null; if (l.length) return { v: 'madd', items: l, day: w && w.day ? w.day : '' }; }
   if (is(/^(?:make|start|create|begin|new|add)(?: me)? (?:a |an |my )?(?:new )?(?:list (?:called|named|for|of) (.{2,30}?)|(.{2,30}?) list)\s*(?:[:,-]|with|of|that has)\s*(.+)$/i) && !PLAINLIST.test(m[1] || m[2])) return { v: 'ladd', name: m[1] || m[2], items: splitItems(m[3]), fresh: true };
   if (is(/^(?:make|start|create|begin|new)(?: me)? (?:a |an |my )?(?:new )?(?:list (?:called|named|for|of) (.{2,30}?)|(.{2,30}?) list)$/i) && !PLAINLIST.test(m[1] || m[2])) return { v: 'ladd', name: m[1] || m[2], items: [], fresh: true };
   if (is(/^(?:add|put|throw|get|stick) (.+?) (?:to|on|onto|in|into) (?:my |the |our )?(.{2,30}?) list$/i) && !PLAINLIST.test(m[2].trim())) return { v: 'ladd', name: m[2], items: splitItems(m[1]) };
@@ -145,7 +148,7 @@ export function readMore(seg, W, P, today) {
       const usd = a.length > 4 ? money(a[1] || a[3], a[2] || a[4]) : money(a[1], a[2]); if (!usd) return null;
       if (FIRM.test(s)) return /^(?:i |we |just )*(?:log|record|track|spent|add|paid|bought|got)\b/i.test(s) ? { v: 'mfirm', read: true } : null;
       const raw = (s.slice(0, a.index) + ' ' + s.slice(a.index + a[0].length)), pd = pastDay(raw.replace(/\s+/g, ' '), P, today), verb = /^(?:(?:i|we|just|have|'ve|i've) )*(?:log|record|track|enter|add|put|spent|spend|paid|bought|got paid|got|received|earned|made|was paid|new)?\s*(?:an? |some )?(?:business |personal )?(?:expense|purchase|income|spending)?\s*(?:of |for |on |at |from |:|,|-)*/i;
-      let what = pd.rest.replace(verb, '').replace(/\b(?:in |of |as )?(?:income|expense|expenses|spending)\b/gi, ' ').replace(/\s+/g, ' ').trim(); what = label(what.replace(/\b(?:for|on) (?:the |my )?(?:business|agency)$/i, ''));
+      let what = pd.rest.replace(verb, '').replace(/\b(?:in |of |as )?(?:income|expense|expenses|spending)\b/gi, ' ').replace(/\s+/g, ' ').trim(); what = label(what.replace(/\b(?:for|on) (?:the |my )?(?:business|agency)$/i, '').replace(/ (?:in|on|to|into) (?:my|the)(?: money(?: page)?)?$/i, ''));
       if (inc) return { v: 'earn', usd, day: pd.day, label: label(pd.rest.replace(verb, '').replace(/\b(?:in |of |as )?(?:income)\b/gi, ' ').replace(/\s+/g, ' ')) || 'Income', src: /\b(?:work|job|paycheck|pay ?check|shift|tips|boss)\b/i.test(s) ? 'job' : /\b(?:client|website|site|agency|care plan|customer)\b/i.test(s) ? 'mercury' : 'other' };
       if (/^(?:add|put|new|\$)/i.test(s) && !/\b(?:expense|spending|purchase)\b/i.test(s) && !/\b(?:on|for|at)\b/i.test(raw) && !CAT.test(what)) return null;
       if (/^(?:i |we |just )*(?:got|made)\b/i.test(s)) return null;
@@ -253,7 +256,7 @@ export function createMore(h) {
     const editTask = (hit, f, say, rep) => { const nx = clone(hit.x); f(nx); return { k: 'swap', path: 'task:' + hit.x.id, was: hit.x, item: P.normTask(nx), ref: { k: 'task', id: hit.x.id }, say, title: hit.x.text, rep: () => rep }; };
     switch (d.v) {
       /* lists */
-      case 'madd': { const L = d.items.map((x) => P.makeTask({ text: guard(x), status: 'today' }, T)); return { k: 'puts', items: L.map((t) => ({ path: 'task:' + t.id, item: t })), say: `Add ${L.length} tasks for today: ${L.map((t) => t.text).join('; ')}`, title: '', rep: (S2) => `${L.filter((t) => S2.tasks.some((x) => x.id === t.id)).length} tasks added: ${L.map((t) => t.text).join('; ')}` }; }
+      case 'madd': { const L = d.items.map((x) => P.makeTask({ text: guard(x), status: 'today' }, T)); if (d.day && d.day !== S.today) P.moveTasks(L, L.map((t) => t.id), d.day, T); return { k: 'puts', items: L.map((t) => ({ path: 'task:' + t.id, item: t })), say: `Add ${plural(L.length, 'task')} for ${day0(S, d.day || S.today)}: ${L.map((t) => t.text).join('; ')}`, title: '', rep: (S2) => `${L.filter((t) => S2.tasks.some((x) => x.id === t.id)).length} tasks added: ${L.map((t) => t.text).join('; ')}` }; }
       case 'ladd': {
         const nm = listName(d.name), t = listOf(S, d.name), items = arr(d.items).map((x) => guard(cap(x)));
         if (!t) { if (!items.length && !d.asked) throw new Ask(`What goes on ${said(nm.title)}?`, 'things'); const nt = P.makeTask({ text: guard(nm.title), status: '', checklist: items.map((x, i) => ({ id: 'c' + (i + 1), text: x })) }, T); return put('task:' + nt.id, nt, { ref: { k: 'task', id: nt.id }, say: `Start ${said(nm.title)} with ${items.join(', ')}`, title: nm.title, rep: (S2) => { const x = S2.tasks.find((y) => y.id === nt.id); return `${nt.text}: ${leftText(x)}`; } }); }
@@ -331,7 +334,7 @@ export function createMore(h) {
       if (!d.ms) throw new Ask('For how long?', 'dur'); if (d.ms < 1000 || d.ms > 24 * 3600e3) throw new Stop('A timer runs from 1 second to 24 hours. For later than that, say "remind me tomorrow at 9".');
       if (L.length >= 12) throw new Stop('You already have 12 timers. Say "cancel all timers" first.');
       const t = { id: uid('t', T), label: d.label ? cap(guard(d.label)).slice(0, 60) : '', dur: d.ms, end: T + d.ms, left: null };
-      return { ops: [{ k: 'put', path: 'timer:' + t.id, item: t, say: `Start the ${tname(t)}` }], text: `${t.label ? t.label + ': ' : ''}${durWords(d.ms)}, started. It rings at ${clock(S, t.end)}.\nKeep this page open to hear it; with the phone locked, use the Clock app.`, say: `${durWords(d.ms)}, starting now.`, visual: gauge(S, t, d.ms), timer: t };
+      return { ops: [{ k: 'put', path: 'timer:' + t.id, item: t, say: `Start the ${tname(t)}` }], text: `${t.label ? t.label + ': ' : ''}${durWords(d.ms)}, started. It rings at ${clock(S, t.end)}.\nKeep this page open to hear it; with the phone locked, use the Clock app.`, say: `${durWords(d.ms)}, starting now.`, timer: t };
     }
     if (d.v === 'tmod') {
       if (d.act === 'stop' && (d.all || (!d.q && L.length === 1))) { if (!L.length) throw new Stop('No timer is running.'); return { ops: L.map((x) => ({ k: 'cut', path: 'timer:' + x.id, was: x, say: `Stop the ${tname(x)}` })), text: L.length === 1 ? `Stopped the ${tname(L[0])}. It had ${leftWords(L[0].left != null ? L[0].left : L[0].end - T)} left.` : `Stopped all ${L.length} timers.` }; }
@@ -370,7 +373,7 @@ export function createMore(h) {
         const X = { from: 'Your own entries on the Money page, this phone only', links: [MLINK] }; if (S.bad.money) return R('Your saved Money entries could not be read. Open the Money page to look at them.', X);
         if (d.kind === 'goal') { const all = arr(S.mon.goals).filter((g) => g && g.label && g.target); if (!all.length) return null; const g = d.q ? goalHit(S, d.q, true) : null; if (d.q && !g) return null; const l = g ? [g] : all; return R(l.map((x) => `${x.label}: ${usd(x.saved || 0)} of ${usd(x.target)}, ${(x.saved || 0) >= x.target ? 'reached' : usd(x.target - (x.saved || 0)) + ' to go'}.`).join('\n'), { ...X, visual: { kind: 'compare', title: 'Savings', unit: '$', data: { items: l.slice(0, 6).map((x) => ({ name: x.label, value: x.saved || 0, max: x.target })) }, from: X.from, private: true } }); }
         const all = rows(S, d.kind === 'income' ? 'income' : 'spend'); if (!all.length) return null;
-        let l = within(all, d.sp); if (d.q) l = l.filter((r) => score(d.q, r.label || '') >= 0.6);
+        let l = within(all, d.sp); if (d.q) { const g = GROUP.find((y) => y[0].test(d.q)); l = l.filter((r) => score(d.q, r.label || '') >= 0.6 || (g && g[1].test(r.label || ''))); }
         if (!l.length) return R(`Nothing logged${d.q ? ` on ${d.q}` : ''} ${d.sp.name}.`, X);
         if (d.kind === 'big') { const b = l.slice().sort((a, c) => c.usd - a.usd)[0]; return R(`${usd(b.usd)} on ${b.label || 'no label'}, ${day0(S, b.date)}: your biggest ${d.sp.name}.`, X); }
         const by = new Map(); for (const r of l) { const k = (r.label || 'No label').toLowerCase(); by.set(k, { n: r.label || 'No label', v: Math.round(((by.get(k) || { v: 0 }).v + r.usd) * 100) / 100 }); } const top = [...by.values()].sort((a, b) => b.v - a.v);

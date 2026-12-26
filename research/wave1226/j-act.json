@@ -284,6 +284,16 @@
    "p": "tools/web_public/jarvis/drafts.js"
   },
   {
+   "t": "While a timer runs, a line over the ask box counts it down and chimes at the end, with a Stop button",
+   "k": "new",
+   "p": "tools/web_public/jarvis/timer-ring.js"
+  },
+  {
+   "t": "Finish or move every open task at once",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
    "t": "Several things in one sentence: a timer starts at once and the saves share one yes and one undo",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"
