@@ -133,7 +133,7 @@ function hostCall(fn, ...a) { try { const f = X.host && X.host[fn]; return typeo
 function loadHost() {
   import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
     import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   // ahead of time: the tap itself opens it, so the iPhone keyboard comes up
-    hostCall('start', { C, ui: UI, A, go, toast, sheet, render }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
+    hostCall('start', { C, ui: UI, A, go, toast, sheet, render, cold: X.cold }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
   });
 }
 function xPage(root) {
@@ -336,6 +336,7 @@ function boot() {
   try { A.fin = (F.load().goals || []); } catch (e) { A.fin = []; }
   A.openGoal = A.openGoal || ((id) => openGoal(id)); A.openProject = A.openProject || ((id) => openProject(id));
   A.day = now().day;
+  X.cold = location.hash;   // the whole address (#x/auto/week), before the next line shortens it
   const r = parse(location.hash); A.route = r.route; A.sub = r.sub;
   if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);

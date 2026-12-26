@@ -273,7 +273,7 @@ function agendaView(root, T) {
 export function renderCal(root, o) {
   const T = now(), P = A.st.prefs; if (!cur) cur = T.day;
   const v = P.calView;
-  const acts = h('div', { class: 'row nowrap' }, btn('Plan my day', () => openPlan(cur >= T.day && cur <= C.addDays(T.day, 1) ? cur : T.day), 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), o && o.bare ? 'pri' : 'soft'));
+  const acts = h('div', { class: 'row nowrap' }, btn('Plan my day', () => { const d = cur >= T.day ? cur : T.day; if (!(A.part && A.part('auto/' + d))) openPlan(d <= C.addDays(T.day, 1) ? d : T.day); }, 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), o && o.bare ? 'pri' : 'soft'));
   root.appendChild(o && o.bare ? h('div', { class: 'wd-acts end' }, acts) : h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Calendar' }), acts));
   root.appendChild(seg([['day', 'Day'], ['3day', '3 days'], ['week', 'Week'], ['month', 'Month'], ['agenda', 'Agenda']], v, (x) => { P.calView = x; save(); A.render(); }, 'Calendar view'));
   const step = v === 'day' ? 1 : v === '3day' ? 3 : v === 'week' ? 7 : v === 'agenda' ? 30 : 0;
@@ -286,7 +286,7 @@ export function renderCal(root, o) {
   for (const c of C.CALS) { const on = !off(c.id), sw = h('span', { class: 'sw' }); sw.style.background = COLOR(c.id); pills.appendChild(h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { P.calsOff = on ? [...P.calsOff, c.id] : P.calsOff.filter((x) => x !== c.id); save(); A.render(); } }, sw, c.label)); }
   root.appendChild(h('details', { class: 'sub' }, h('summary', {}, 'Calendars', h('span', { class: 'n', text: `${C.CALS.length - P.calsOff.length} of ${C.CALS.length} shown` })), pills));
   if (v === 'month') monthView(root, T); else if (v === 'agenda') agendaView(root, T); else gridView(root, days, T, v === 'week');
-  if (v === 'day' && cur === T.day) { const miss = C.missedBlocks(A.tasks, T.day, T.min); if (miss.length) root.appendChild(h('div', { class: 'gentle' }, h('span', { text: `${miss.length} planned block${miss.length === 1 ? '' : 's'} missed.` }), btn('Re-plan', openReplan, 'soft'))); }
+  if (v === 'day' && cur === T.day) { const miss = C.missedBlocks(A.tasks, T.day, T.min); if (miss.length) root.appendChild(h('div', { class: 'gentle' }, h('span', { text: `${miss.length} planned block${miss.length === 1 ? '' : 's'} missed.` }), btn('Re-plan', () => (A.part && A.part('auto/' + T.day)) || openReplan(), 'soft'))); }
   const cf = days.flatMap((d) => C.afterConflicts(A.st.events, d)); if (cf.length) root.appendChild(h('p', { class: 'chip warn', text: cf[0].text }));
   const E = econInfo(), covers = E.to && (days[days.length - 1] || cur) > E.to;
   root.appendChild(h('p', { class: 'src', text: `${E.text}${covers ? ' Days after that show no news yet.' : ''} Trading: the NQ cash session (the thin strip on the right in the grid). Deadlines: your tasks, projects and goals, and the MFFU 7-day rule from the live PC report. Your own events are saved on this phone.` }));
