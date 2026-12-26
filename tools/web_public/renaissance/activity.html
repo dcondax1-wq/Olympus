@@ -104,7 +104,7 @@ function draw() {
   const R = window.REN, heard = M && M.pc && M.pc.heardT ? M.pc.heardT : null, mAsof = SRC && SRC.money && SRC.money.asof ? String(SRC.money.asof).slice(0, 10) : '';
   /* as-of stamps (night-d-ops 2026-12-10): when the PC last spoke and which day the money file is from; nothing guessed */
   const stamp = M ? ` PC: ${heard ? 'last heard ' + (R && R.et ? (now - heard > 72000 ? dayLabel(heard, now) + ' ' : '') + R.et(heard).hm + ' ET' : 'recently') : 'no report yet'}. ${mAsof ? ` Money file: ${dayLabel(Date.parse(mAsof + 'T17:00:00Z') / 1000, now)}.` : ''}` : '';
-  $('aLead').textContent = SRC || M ? `Trades are on MFFU sim / eval accounts, not cash.${stamp}` : 'Loading the feeds…';
+  $('aLead').textContent = SRC || M ? `Trades are on MFFU sim / eval accounts, not cash.${stamp}${all.some((x) => x.kind === 'trade') ? ' Some fills never reached this list: an account\'s balance is the truth, not the sum of these lines.' : ''}` : 'Loading the feeds…';
   $('aCount').textContent = `${shown.length} of ${all.length} events`;
   const feed = $('aFeed'); feed.textContent = '';
   const up = shown.filter((x) => x.status === 'upcoming').sort((a, b) => a.t - b.t), past = shown.filter((x) => x.status !== 'upcoming');

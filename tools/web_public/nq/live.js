@@ -187,6 +187,14 @@ function drawAccounts(M) {
 
 // q-trading 12-26: with no post, the week / month table was five rows of "-" although every real fill is published (../trading/trades.json)
 const AK = { 'zlarior 50k': 'z50k', 'atlas 25k': 'atlas25f', 'rapid eod 25k': 'rapid25', 'rapid eod 25k #2': 'rapid2', 'zlarior 25k #2': 'z25k2' };
+/** the file's own caveat (money.by_account.unlisted): some fills never reached it, and the balance is the truth. '' = nothing missing */
+function fileGap(file) {
+  const B = file && file.money && file.money.by_account, d = (v) => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const L = Object.values(B || {}).filter((m) => m && typeof m.unlisted === 'number' && Math.abs(m.unlisted) >= 50 && typeof m.pc_usd === 'number' && m.pc_t);
+  if (!L.length) return '';
+  const day = new Date(Math.max(...L.map((m) => m.pc_t)) * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  return `Some fills never reached this list, so its totals can be off; the balances are the truth. By balance on ${day}: ${L.map((m) => `${m.name} ${d(m.pc_usd)} (this list ${d(m.usd)})`).join(', ')}.`;
+}
 const fills = () => (S.file && Array.isArray(S.file.trades) ? S.file.trades : []).filter((r) => r && r.src === 'live' && Number.isFinite(r.usd));
 const dayWord = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
 function onFile(name) {
@@ -256,7 +264,7 @@ function drawToday(M) {
     if (a.monthPartial) partial = true;
     tb.appendChild(tr);
   }
-  $('perNote').textContent = filed ? `The real trades on file, up to ${lastDay()}. The 1-micro keep-alive trades are not in it.` : 'Week = the PC\'s own number when it sends one, else the closed trades in its report; month = the closed trades in its report' + (partial ? ' (≥: the report keeps each account\'s newest 4, so there may be more).' : '.');
+  $('perNote').textContent = filed ? `The real trades on file, up to ${lastDay()}. The 1-micro keep-alive trades are not in it. ${fileGap(S.file)}` : 'Week = the PC\'s own number when it sends one, else the closed trades in its report; month = the closed trades in its report' + (partial ? ' (≥: the report keeps each account\'s newest 4, so there may be more).' : '.');
 }
 
 // ------------------------------------------------------------------------------------------------ night-nq-live 2026-11-27

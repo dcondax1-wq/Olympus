@@ -212,6 +212,16 @@
    "t": "The 3D market's key called the open trade gold; it is drawn blue, and says blue.",
    "k": "fix",
    "p": "nq/index.html"
+  },
+  {
+   "t": "The same missing fills are named on Live, Bots HQ and Activity: totals from the trade list can be off, the balance is the truth.",
+   "k": "fix",
+   "p": "nq/live.html, renaissance/bots.html, renaissance/activity.html"
+  },
+  {
+   "t": "The Live suite was red on old expectations (four accounts, the old $2,100 payout goal); 28 of 28 now.",
+   "k": "test",
+   "p": "tests/test_nq_live.py"
   }
  ],
  "wire": [],

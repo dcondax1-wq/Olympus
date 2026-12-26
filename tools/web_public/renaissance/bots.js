@@ -220,6 +220,9 @@
       hd.appendChild(el('span', 'hud-label', 'Closed-trade P&L · sim')); hd.appendChild(el('span', 'hud-label', plural(eqv.length, 'trade')));
       sp.appendChild(hd); U.spark(sp, eqv); box.appendChild(sp);
     }
+    // the file's own caveat (money.by_account.unlisted): some fills never reached it, so this $ is not the account's $
+    const M = S.ctx && S.ctx.file && S.ctx.file.money && S.ctx.file.money.by_account, gone = Object.values(M || {}).filter((m) => m && Math.abs(m.unlisted) >= 50 && typeof m.pc_usd === 'number' && (v.accounts || []).some((a) => (a.name || a) === (m.name || '')));
+    if (gone.length) note(box, 'Some fills never reached this list. By balance (the truth): ' + gone.map((m) => m.name + ' ' + H.usd(m.pc_usd, true) + ' on ' + H.dayText(H.etDate(m.pc_t))).join(', ') + '.');
     if (s.n < 10) note(box, 'Only ' + s.n + ' live trades: these numbers swing a lot. A signal copied to several accounts is one trade a week but several rows here.');
     for (const r of v.ref) note(box, 'Backtest ' + r.span + ' (replay, costs in, not money): ' + r.perWeek + ' a week, PF ' + r.pf + ', ' + r.win + '% wins, ' + H.usd(r.perMonth) + ' a month, worst drawdown ' + H.usd(r.dd) + '.', 'hud-log');
   }
