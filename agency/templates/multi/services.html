@@ -1,0 +1,9 @@
+{{{head_html}}}
+<section class="section s-svc full" aria-label="{{services_title}}"><div class="wrap">
+<ul class="svc">{{#services}}<li id="{{id}}"><a href="{{href}}"><h2>{{title}}</h2>{{#line}}<p>{{line}}</p>{{/line}}{{#price}}<b class="price">{{price}}</b>{{/price}}<span class="go">{{go}}</span></a></li>{{/services}}</ul>
+</div></section>
+{{#has_tips}}<section class="section s-tips alt" aria-labelledby="h-tips"><div class="wrap duo">
+<div class="head"><h2 id="h-tips">{{tips_title}}</h2></div>
+<ul class="tips">{{#tips}}<li><h3>{{t}}</h3><p>{{l}}</p></li>{{/tips}}</ul>
+</div></section>
+{{/has_tips}}{{{cta_html}}}

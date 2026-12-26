@@ -1,0 +1,18 @@
+:root{--dw:800;--dt:-.03em;--mark:0;--mono:'Red Hat Mono',ui-monospace,monospace;--grid:color-mix(in srgb,var(--hero-ink) 11%,transparent)}
+.hero,.band{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+.eyebrow,.now,.crumb a,.hours td,.hours th,.facts dt,.bp dl{font-family:var(--mono)}
+.bp{border:2px solid var(--hero-ink);background:var(--hero-bg)}
+.bp svg{width:100%;height:auto;padding:1rem}
+.bp .dm{opacity:.65}
+.bp .dr path{stroke-dasharray:1;animation:draw 1.4s ease-in-out both}
+.bp .dr path:nth-child(2){animation-delay:.5s}.bp .dr path:nth-child(3){animation-delay:.9s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.bp dl{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--hero-ink)}
+.bp dl div{padding:.6rem .8rem;border-top:1px solid color-mix(in srgb,var(--hero-ink) 45%,transparent);min-width:0}
+.bp dl div:nth-child(-n+2){border-top:0}.bp dl div:nth-child(odd){border-right:1px solid color-mix(in srgb,var(--hero-ink) 45%,transparent)}
+.bp dt{font-size:.8125rem;color:var(--hero-muted)}.bp dd{font-weight:600;overflow-wrap:anywhere;font-size:1rem;line-height:1.35}
+.s-svc:not(.full) .svc{display:grid;border:2px solid var(--ink)}
+.s-svc:not(.full) .svc li{border:0;border-bottom:1px solid var(--line)}
+.s-svc:not(.full) .svc a{padding:1.5rem;height:100%;align-content:start}
+.s-svc .svc li:last-child{border-bottom:0}
+@media(min-width:768px){.s-svc:not(.full) .svc{grid-template-columns:1fr 1fr}.s-svc:not(.full) .svc li:nth-child(odd){border-right:1px solid var(--line)}.s-svc:not(.full) .svc li:last-child:nth-child(odd){grid-column:1/-1;border-right:0}}

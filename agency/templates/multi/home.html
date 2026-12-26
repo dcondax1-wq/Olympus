@@ -1,0 +1,24 @@
+<section class="hero o-{{object}}" aria-labelledby="h1"><div class="wrap hero-in">
+<div class="copy"><p class="eyebrow">{{kicker}}</p><h1 id="h1">{{headline}}</h1>{{#lead}}<p class="lead">{{lead}}</p>{{/lead}}
+<div class="actions"><a class="btn hot" href="{{cta_href}}">{{cta}}</a>{{#tel}}<a class="btn line" href="{{tel}}">{{{i_phone}}}{{phone}}</a>{{/tel}}</div>
+{{#has_hours}}<p class="now"><span class="state" data-open>{{hours_first}}</span></p>{{/has_hours}}</div>
+<div class="obj obj-{{object}}">
+{{{object_html}}}
+</div>
+</div></section>
+{{#photos_home}}<section class="photos" aria-label="Photos"><div class="wrap shots n{{photos_n}}">{{#photos}}<figure><img src="{{src}}" alt="{{alt}}"{{#w}} width="{{w}}" height="{{h}}"{{/w}} loading="lazy" decoding="async"></figure>{{/photos}}</div></section>
+{{/photos_home}}<section class="section s-svc" aria-labelledby="h-svc"><div class="wrap duo">
+<div class="head"><h2 id="h-svc">{{services_title}}</h2><a class="more" href="services.html">See all of it</a></div>
+<ul class="svc">{{#services}}<li><a href="{{href}}"><h3>{{title}}</h3>{{#line}}<p>{{line}}</p>{{/line}}{{#price}}<b class="price">{{price}}</b>{{/price}}</a></li>{{/services}}</ul>
+</div></section>
+{{#about}}<section class="section s-about alt" aria-labelledby="h-about"><div class="wrap duo">
+<div class="head"><h2 id="h-about">About {{name}}</h2></div>
+<div class="say"><p>{{about}}</p>{{#about_more}}<a class="more" href="about.html">More about us</a>{{/about_more}}</div>
+</div></section>
+{{/about}}{{#has_reviews}}{{{reviews_html}}}
+{{/has_reviews}}{{#has_tips}}<section class="section s-tips" aria-labelledby="h-tips"><div class="wrap duo">
+<div class="head"><h2 id="h-tips">{{tips_title}}</h2></div>
+<ul class="tips">{{#tips}}<li><h3>{{t}}</h3><p>{{l}}</p></li>{{/tips}}</ul>
+</div></section>
+{{/has_tips}}{{{where_html}}}
+{{{cta_html}}}
