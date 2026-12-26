@@ -97,12 +97,13 @@ function chipGroup(label, items, current, onPick, kind) {
 }
 const mark = (group, v) => { for (const b of group.children) b.setAttribute('aria-checked', String(b.dataset.v === v)); };
 
+const dayWord = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
 function tradeCard(t, i) {
   const e = S.store.entries[t.id] || {}, li = h('li', 'trade ' + (t.usd >= 0 ? 'win' : 'loss') + (S.first ? ' new' : '')), head = h('div', 'thead');
   li.dataset.id = t.id;
-  head.append(h('span', 'what', `${t.side}${t.qty ? ` ${t.qty} micro${t.qty === 1 ? '' : 's'}` : ''} · ${K.srcLabel(t.src)}`), h('span', 'usd', K.money(t.usd)));
+  head.append(h('span', 'what', `${t.src === 'live' ? t.label + ' ' : ''}${t.side}${t.qty ? ` ${t.qty} micro${t.qty === 1 ? '' : 's'}` : ''} · ${K.srcLabel(t.src)}`), h('span', 'usd', K.money(t.usd)));
   li.appendChild(head);
-  li.appendChild(h('div', 'tmeta', `${t.day} · ${K.etLabel(t.t)}${t.r !== null ? ` · ${t.r >= 0 ? '+' : ''}${t.r}R` : ''}`));
+  li.appendChild(h('div', 'tmeta', `${dayWord(t.day)} · ${K.etLabel(t.t).replace(/^\w+ /, '')}${t.accts && t.accts.length > 1 ? ` · ${t.accts.length} accounts, added up` : ''}${t.r !== null ? ` · ${t.r >= 0 ? '+' : ''}${t.r}R` : ''}`));
   const set = (patch) => { K.setEntry(S.store, t.id, patch); save(); renderInsights(); say('Saved on this phone'); };
   const rate = chipGroup('How did you trade it?', K.RATINGS, e.rating, (v) => { const nv = (S.store.entries[t.id]?.rating === v) ? null : v; set({ rating: nv }); mark(rate, nv); }, 'seg');
   const mood = chipGroup('How did you feel?', K.MOODS, e.mood, (v) => { const nv = (S.store.entries[t.id]?.mood === v) ? null : v; set({ mood: nv }); mark(mood, nv); }, 'chips');
@@ -238,11 +239,14 @@ async function main() {
   let trades = raw ? K.normTrades(raw, 30) : [];
   if (!trades.length) { trades = K.normTrades(await getJSON('./fixture.json'), 30); S.demo = true; }
   if (!trades.length) trades = K.normTrades(FALLBACK, 30);              // never blank: even with no file at all the demo trades below are shown (DEMO)
+  // the real fills since then (trading/trades.json), one card per decision; the replay list alone stopped on Oct 28
+  const file = S.demo || S.forced ? null : await getJSON('../trading/trades.json'), live = K.liveTrades(file, trades);
+  if (live.length) trades = live.concat(trades).sort((a, b) => b.t - a.t).slice(0, 30);
   S.trades = trades;
   $('demo').hidden = !S.demo;
   if (S.demo) $('trHint').textContent = 'DEMO: these are made-up trades so you can try the journal. The real ones appear here once the bot has trades to show. ' + $('trHint').textContent;
   // day-archive 2026-11-20: the site's trade list (odeon/trades.json) can stop days before today: say where it ends
-  const upto = !S.demo && raw && typeof raw.upto === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.upto) ? raw.upto : null, oldDays = upto ? Math.floor((Date.now() - Date.parse(upto + 'T21:00:00Z')) / 86400000) : null;
+  const upto = !S.demo && !live.length && raw && typeof raw.upto === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.upto) ? raw.upto : null, oldDays = upto ? Math.floor((Date.now() - Date.parse(upto + 'T21:00:00Z')) / 86400000) : null;
   if (oldDays != null && oldDays > 2) $('trHint').textContent = `Trades up to ${new Date(upto + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}. Newer ones are in Week in review. ` + $('trHint').textContent;
   try { const lite = !!(O && O.lite && O.lite()); if (O && O.mode) O.mode(lite); $('lite').hidden = !lite; } catch (_) { /* no tag */ }
   seedDemo();

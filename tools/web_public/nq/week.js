@@ -82,7 +82,7 @@
         if (a.now.balance != null) nb.push(a.id === 'atlas25' ? 'MFFU profit ' + C.usd(a.now.profit, false) : 'balance ' + C.usd(a.now.balance, false));
         if (a.now.room != null) nb.push('room ' + C.usd(a.now.room, false));
         if (a.now.to_target) nb.push(C.usd(a.now.to_target, false) + (a.id === 'atlas25' ? ' to first payout' : ' to pass'));
-        if (nb.length) kids.push(h('p', 'wk-acc-now', nb.join(' · ')));
+        if (nb.length) kids.push(h('p', 'wk-acc-now', (a.now.t ? 'Last report ' + new Date(a.now.t * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }) + ': ' : '') + nb.join(' · ')));
       }
       if (a.n && a.note) kids.push(h('p', 'wk-acc-note', a.note));
       if (a.trades && a.trades.length) {
@@ -91,7 +91,7 @@
           var li = tradeCard(c);
           if (a.id === 'atlas25' && c.mode === 'paper') {
             var one = c.qty > 1 ? c.usd / c.qty : c.usd;
-            li.appendChild(h('p', 'wk-t-why', 'Missed (account was locked): ' + C.usd(one) + ' at funded size 1 micro; research size shown for reference. Not in the totals.'));
+            li.appendChild(h('p', 'wk-t-why', 'Not taken on the real account. At its size (1 micro) it would have been ' + C.usd(one) + '. Not in the totals.'));
           }
           ol.appendChild(li);
         });
@@ -138,7 +138,7 @@
   }
 
   function drawTwin(w) {
-    var kids = [h('p', 'wk-note', 'Bot = backtest check: every trade the backtest twin took this week, and whether the account took it too.')];
+    var kids = [h('p', 'wk-note', 'Bot = backtest check: every trade the backtest took this week, and whether the account took it too.')];
     (w.twin || []).forEach(function (a) {
       var ok = !a.missed;
       var rows = (a.rows || []).map(function (r) {
@@ -255,7 +255,7 @@
     var miss = (d.sources && d.sources.missing) || [];
     var m = document.getElementById('missing');
     m.hidden = !miss.length;
-    m.textContent = miss.length ? 'Not in this build: ' + miss.join('; ') + '.' : '';
+    m.textContent = miss.length ? 'Older weeks: the entry prices come from the backtest copy, because the PC\'s own list of fills does not reach this page. Marked on each card.' : '';
   }
 
   function draw() {
@@ -271,9 +271,10 @@
     picker(w); drawHero(w); drawAccounts(w); drawRejected(w); drawTwin(w); drawWaiting(w); drawClock(w); drawOf(w); drawBlitz(w); drawNext(w); drawGrade(w);
   }
 
+  function side(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
     fetch('week_review.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(function (d) { state.doc = C.real(d); state.err = null; draw(); })
+      .then(function (d) { return Promise.all([side('../renaissance/trading_state.json'), side('../pc_off.json'), side('../board/board.json')]).then(function (x) { state.doc = C.honest(C.real(d), x[0], x[1], x[2]); state.err = null; draw(); }); })
       .catch(function (e) { state.err = e; if (!state.doc) draw(); else drawChip(); });
   }
   load();

@@ -299,7 +299,7 @@
       if (!isObj(r) || r.src !== 'live') continue; const slug = slugOf(r.ak) || (r.bot === 'ATLAS' && !r.ak ? 'atlas' : !r.ak ? 'z50k' : null);
       if (!slug || NOT_BOUGHT.has(slug) || !botShown(r.bot)) continue;
       const risk = num(r.risk_usd) != null ? num(r.risk_usd) : num(r.risk) != null ? num(r.risk) : null;
-      add({ slug, bot: ACCOUNTS[slug] ? ACCOUNTS[slug].bot : 'lit', t: num(r.t), xt: num(r.xt), side: String(r.side || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG', qty: num(r.q),
+      add({ slug, bot: ACCOUNTS[slug] ? ACCOUNTS[slug].bot : 'lit', sig: String(r.bot || '').toUpperCase() === 'ATLAS' ? 'atlas' : 'lit', t: num(r.t), xt: num(r.xt), side: String(r.side || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG', qty: num(r.q),
             entry: num(r.e), stop: num(r.s), target: num(r.tg), exit: num(r.x), kind: String(r.k || '').toUpperCase(), usd: num(r.usd), r: num(r.r), risk, member: String(r.m || ''),
             day: isDay(r.day) ? r.day : null, src: 'history' });
     }
@@ -423,17 +423,24 @@
     if (isObj(L.ck) && isObj(L.ck.need) && L.ck.need.t) out.push({ ok: 'warn', k: 'PC to-do', v: clean(L.ck.need.t, 240) });
     return out;
   }
-  function missed(botKey, review, now) {
+  /** a backtest trade nobody could take: trading paused (the owner's dates; day one from 05:30 ET) or the PC off by choice */
+  function offByChoice(r, pause, offDays) {
+    if (!isObj(r) || !isDay(r.day)) return false;
+    if (isObj(pause) && r.day >= pause.from && r.day < pause.until && (r.day > pause.from || String(r.hm || '') >= '05:30')) return true;
+    return arr(offDays).indexOf(r.day) >= 0;
+  }
+  function missed(botKey, review, now, pause, offDays) {
     const wk = isObj(review) ? arr(review.weeks).find((w) => isObj(w) && w.current) || arr(review.weeks)[0] : null;
     const age = isObj(review) && num(review.built_t) ? now - review.built_t : null;
     if (!wk) return { has: false, age };
     const mine = (id) => { const s = slugOf(id); return s && ACCOUNTS[s] && ACCOUNTS[s].bot === botKey; };
     const tw = arr(wk.twin).filter((x) => isObj(x) && mine(x.id));
-    const rows = [];
-    for (const a of tw) for (const r of arr(a.rows)) if (isObj(r) && (r.status === 'missed' || r.status === 'skipped')) rows.push({ acct: ACCOUNTS[slugOf(a.id)].name, day: r.day, hm: r.hm, side: String(r.side || '').toUpperCase(), twinUsd: num(r.twin_usd), text: clean(r.text, 160), status: r.status });
+    const rows = [], offRows = [];
+    for (const a of tw) for (const r of arr(a.rows)) if (isObj(r) && r.status === 'missed' && offByChoice(r, pause, offDays)) offRows.push({ id: a.id, usd: num(r.twin_usd) || 0 });
+      else if (isObj(r) && (r.status === 'missed' || r.status === 'skipped')) rows.push({ acct: ACCOUNTS[slugOf(a.id)].name, day: r.day, hm: r.hm, side: String(r.side || '').toUpperCase(), twinUsd: num(r.twin_usd), text: clean(r.text, 160), status: r.status });
     const rej = botKey === 'lit' && isObj(wk.rejected) ? { n: num(wk.rejected.replay_n) || 0, why: arr(wk.rejected.why).filter(isObj).map((x) => ({ why: clean(x.why, 40), n: num(x.n) || 0, wouldR: num(x.would) })) } : null;
-    return { has: true, age, label: String(wk.label || ''), expected: tw.reduce((s, a) => s + (num(a.expected) || 0), 0), matched: tw.reduce((s, a) => s + (num(a.matched) || 0), 0),
-             missedN: tw.reduce((s, a) => s + (num(a.missed) || 0), 0), missedUsd: r2(tw.reduce((s, a) => s + (num(a.missed_usd) || 0), 0)), verdicts: tw.map((a) => ({ acct: ACCOUNTS[slugOf(a.id)].name, v: clean(a.verdict, 80) })), rows, rejected: rej };
+    return { has: true, age, label: String(wk.label || ''), expected: tw.reduce((s, a) => s + (num(a.expected) || 0), 0) - offRows.length, offN: offRows.length, matched: tw.reduce((s, a) => s + (num(a.matched) || 0), 0),
+             missedN: Math.max(0, tw.reduce((s, a) => s + (num(a.missed) || 0), 0) - offRows.length), missedUsd: r2(tw.reduce((s, a) => s + (num(a.missed_usd) || 0), 0) - offRows.reduce((s, x) => s + x.usd, 0)), verdicts: tw.map((a) => { const k = offRows.filter((x) => x.id === a.id).length, m = Math.max(0, (num(a.missed) || 0) - k); return { acct: ACCOUNTS[slugOf(a.id)].name, v: k ? (num(a.matched) || 0) + ' of ' + ((num(a.expected) || 0) - k) + ' taken' + (m ? ', ' + m + ' missed' : '') + ' (' + k + ' while off by choice)' : clean(a.verdict, 80) }; }), rows, rejected: rej };
   }
   function botView(key, ctx) {
     const B = BOTS[key]; if (!B) return null;
@@ -453,8 +460,10 @@
       position: open.map((a) => ({ name: a.name, ...a.position })), posKnown: accts.some((a) => a.posKnown),
       last: lastT, risk: { open: open.reduce((s, a) => s + (num(a.position.open) || 0), 0), openN: open.length, today: today.length ? r2(today.reduce((s, x) => s + x, 0)) : null,
         room: room.length ? Math.min(...room) : null, dll: accts.map((a) => ({ name: a.name, dll: a.dll, room: a.room, roomSrc: a.roomSrc })) },
+      // whose setups these accounts really traded: since 11-2026 the ATLAS combo also trades Zlarior's accounts, so an account's $ is not its bot's $
+      signals: ['lit', 'atlas'].map((g) => { const L = tr.filter((x) => x.sig === g && !x.open && x.usd != null); return { sig: g, n: L.length, usd: r2(L.reduce((q, x) => q + x.usd, 0)) }; }).filter((x) => x.n),
       pnl: pnl(tr, ctx.now), stats: stats(tr), freq: freq(tr, ctx.now), trades: tr.slice(0, 20), execution: execution(key, lite), health: health(lite, ctx.feed),
-      missed: missed(key, ctx.review, ctx.now), ref: ref ? ['h1', 'h2'].filter((k) => isObj(ref[k])).map((k) => ({ span: ref[k].from + ' to ' + ref[k].to, perWeek: num(ref[k].per_week), pf: num(ref[k].pf),
+      missed: missed(key, ctx.review, ctx.now, ctx.pause, ctx.offDays), ref: ref ? ['h1', 'h2'].filter((k) => isObj(ref[k])).map((k) => ({ span: ref[k].from + ' to ' + ref[k].to, perWeek: num(ref[k].per_week), pf: num(ref[k].pf),
         win: num(ref[k].win_pct), perMonth: num(ref[k].per_month), dd: num(ref[k].max_dd), trades: num(ref[k].trades) })) : [],
       replayDays: new Set(arr(isObj(ctx.replay) ? ctx.replay.days : null).map((d) => isObj(d) ? d.day : null).filter(isDay)) };
   }

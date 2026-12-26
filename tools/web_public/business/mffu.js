@@ -152,7 +152,7 @@
     }
     // the first payout's date range (payday plan, ../nqdeep.js; night-nqdash2 2026-11-20): an ESTIMATE, said as one
     const K = window.NQ_DEEP, PD = window.MFFU_PAGE && window.MFFU_PAGE.payday;
-    if (K && PD && !/failed|lost/.test(a.stage || '')) {
+    if (K && PD && !(window.MFFU_PAGE && window.MFFU_PAGE.pause) && !/failed|lost/.test(a.stage || '')) {   // dates made for an account that trades are not shown while it does not
       const P = K.core.payout(a.name, PD, 'H2', todayET(now));
       if (P) {
         const ps = section(box, 'First payout · ESTIMATE · most likely ' + (P.med ? K.core.shortDay(P.med) : 'not in the plan'), false, 'payday-sec');
@@ -248,8 +248,9 @@
       const b = el('div', 'mv-bar'); const i = el('i'); i.style.width = Math.round(g.frac * 100) + '%'; b.appendChild(i); b.setAttribute('role', 'img');
       b.setAttribute('aria-label', g.label + ': ' + Math.round(g.frac * 100) + '%'); w.appendChild(b);
       if (g.sub) w.appendChild(el('small', 'mv-s', g.sub));
-      if (g.next) { const n = el('p', 'mv-next' + (g.next.today ? ' pos' : '')); n.textContent = g.next.text; w.appendChild(n); }
-      if (g.forecast) { const fc = el('p', 'mv-fc'); fc.appendChild(el('b', null, g.forecast.line)); fc.appendChild(el('small', null, (g.forecast.sample ? 'SAMPLE · ' : '') + g.forecast.src + ' · an estimate, not a promise')); w.appendChild(fc); }
+      if (g.next && !P.pause) { const n = el('p', 'mv-next' + (g.next.today ? ' pos' : '')); n.textContent = g.next.text; w.appendChild(n); }
+      if (P.pause) w.appendChild(el('p', 'mv-fc', 'Forecast on hold: no trading until ' + X.dayText(P.pause) + '.'));
+      else if (g.forecast) { const fc = el('p', 'mv-fc'); fc.appendChild(el('b', null, g.forecast.line)); fc.appendChild(el('small', null, (g.forecast.sample ? 'SAMPLE · ' : '') + g.forecast.src + ' · an estimate, not a promise')); w.appendChild(fc); }
       else w.appendChild(el('p', 'mv-fc', 'No forecast for this account yet.'));
       box.appendChild(w);
     }
@@ -261,10 +262,15 @@
     return box;
   }
 
+  /** when the balances were true: a saved copy is published every few hours, its numbers are from the PC's last report */
+  function numT(r, now) {
+    if (r.feed.kind !== 'snapshot') return r.feed.t;
+    const t = Math.max(0, ...r.accounts.map((a) => +(a.src && a.src.t) || 0)); return t > 0 && t <= now ? t : r.feed.t;
+  }
   function nowCard(r, now) {
     const box = $('now'); box.textContent = '';
     const h2 = el('h2', null, 'Right now'); box.appendChild(h2);
-    if (r.feed && r.feed.t) h2.appendChild(el('small', 'mf-asof ' + r.feed.kind, 'as of ' + X.clock(r.feed.t) + ' ET \u00b7 ' + X.ago(now - r.feed.t)));
+    if (r.feed && r.feed.t) h2.appendChild(el('small', 'mf-asof ' + r.feed.kind, X.asOf(numT(r, now), now) + ' \u00b7 ' + X.ago(now - numT(r, now))));
     else h2.appendChild(el('small', 'mf-asof none', 'no live time: numbers are not live'));
     const ul = el('ul', 'acct-list');
     for (const a of r.accounts) {
@@ -290,7 +296,7 @@
     }
     box.appendChild(ul);
     const np = nextPayout(r.payday || (window.MFFU_PAGE && window.MFFU_PAGE.payday));
-    if (np) box.appendChild(el('p', 'mf-next', np));
+    if (np && !(window.MFFU_PAGE && window.MFFU_PAGE.pause)) box.appendChild(el('p', 'mf-next', np));
     box.appendChild(el('p', 'mf-day', r.day.text));
     const known = r.feed.kind === 'live' || r.feed.kind === 'old';
     const h = el('h3', null, !known ? 'Open trades: unknown without the PC feed' : (r.open.length ? 'Open trades' : 'Open trades: none')
@@ -308,7 +314,9 @@
   }
 
   async function load() {
-    const [plan, board, home, payday, forecast] = await Promise.all([getJSON('accounts.json'), getJSON('../board/board.json'), getJSON('../home.json'), getJSON('payday.json'), getJSON('forecast.json')]);
+    const [plan0, board, home, payday, forecast, file, ts] = await Promise.all([getJSON('accounts.json'), getJSON('../board/board.json'), getJSON('../home.json'), getJSON('payday.json'), getJSON('forecast.json'), getJSON('../trading/trades.json'), getJSON('../renaissance/trading_state.json')]);
+    const plan = M && M.fromTrades ? M.fromTrades(plan0, file) : plan0;
+    window.MFFU_PAGE.pause = ts && ts.pause && todayET(nowS()) >= ts.pause.from && todayET(nowS()) < ts.pause.until ? ts.pause.until : '';
     window.MFFU_PAGE.payday = payday; window.MFFU_PAGE.forecast = forecast;
     let lite = null;
     try { if (window.PC_FEED) lite = await window.PC_FEED.fetchLatest({ feedUrl: '../status_feed.json' }); } catch (e) { /* none */ }   // the site root's feed (no 404 for business/status_feed.json)

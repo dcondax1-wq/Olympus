@@ -113,10 +113,11 @@
     }
     if (isObj(a) && isObj(a.payout)) {
       const p = a.payout, co = isObj(p.coach) ? p.coach : null, buf = num(p.buffer), max = num(p.pay_max), min = num(p.pay_min);
-      const plan = co && num(co.plan_line) !== null ? num(co.plan_line) : buf !== null && max !== null ? buf + max : null;   // the owner's goal: the max request (25K: $2,100)
+      const first = !co || !(num(co.payouts_n) > 0);        // owner 11-23: the FIRST payout at MFFU's minimum (25K: $250 at $1,350), then the max request ($1,000 at $2,100)
+      const plan = first && buf !== null && min !== null ? buf + min : co && num(co.plan_line) !== null ? num(co.plan_line) : buf !== null && max !== null ? buf + max : null;
       const prof = isObj(a.money) ? num(a.money.balance) : null;
       const left = plan !== null && prof !== null ? r2(Math.max(0, plan - prof)) : null;
-      const ask = co && co.first_at_min ? min : max;
+      const ask = first ? min : max;
       const f = F && F.src === 'forecast' && F.payout_sessions !== null && F.payout_sessions !== undefined
         ? { line: `First payout ${F.p_payout !== null ? Math.round(F.p_payout * 100) + '%' : '?'} · about ${Math.round(F.payout_sessions)} trading days${F.p_lost !== null ? ' · lost first ' + Math.round(F.p_lost * 100) + '%' : ''}${F.ref && F.ref_payout !== null ? ` (${F.ref} market: ${Math.round(F.ref_payout * 100)}%)` : ''}`,
           src: `Pass forecaster${F.runs ? ', ' + F.runs.toLocaleString('en-US') + ' runs' : ''}, ${F.market} market${F.made ? ', ' + F.made : ''}`, sample: F.sample, p: F.p_payout }

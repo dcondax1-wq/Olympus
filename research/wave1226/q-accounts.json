@@ -1,0 +1,138 @@
+{
+ "lane": "q-accounts",
+ "done": false,
+ "summary": "The account pages show your real last balances again, and ATLAS's first payout is $921 away in profit but needs about $1,352 because of the 50% best-day rule.",
+ "items": [
+  {
+   "t": "All five cards showed '-' for the balance while the PC was silent; they show the last real report: $51,238, $429, $25,238, $24,886 and $25,155.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "'Room left, all' was '-'; it is $3,697, the sum of the five rooms in the Dec 23 report.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "The P&L calendar said 'no closed real trades' with 36 real fills on file; it now shows them (+$1,043.23 since November, December +$99).",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "Four-figure days (-$1,189) were cut off in the calendar cell on a phone; calendar text is 13 px.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "Pass chances and dates kept running while trading is off; every card says 'Forecast on hold: no trading until Tue Jan 5'.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "The 7-day warning now says when the PC has to be on: that day, before 3:15 PM ET.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "ATLAS's best day (+$676.20 on Dec 2) is more than half its $429 profit. MFFU wants half or less, so the first payout opens at about $1,352, not $1,350. The page called this check OK with a best day of $0.",
+   "k": "found",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "ATLAS's payout checks said '0 of 2 days' and 'no funded trade yet'; it has 7 traded days since it was funded, read from the trades on file.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout bar ran to $1,000 at $2,100 ($1,671 to go); your first payout is MFFU's minimum: $250 at $1,350, $921 to go.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "'As of 8:53 PM, 20 h ago' sat on numbers from Wednesday 3:11 PM; the page now gives the report's own time.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "'Next payout most likely Jan 12' and the first-payout dates are not shown while trading is off: they were made for accounts that trade.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "Zlarior 50K's card showed $50,012 with $2,988 to pass: the stopped bot's paper copy. It now shows $51,238, $1,762 to pass and the report's date.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The week read -$468 under days that add up to -$469; the real figure is -$468.50 and both now round the same way.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "13 'missed' trades included 7 from days you had trading paused or the PC off; those are marked 'off by choice' and 6 remain.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The grade told you to 'fix the cause', 'check arming' and that Zlarior 'aims for 2-4 a week'; while trading is off it asks nothing and any trade count is fine.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "Two ATLAS rows said 'account was locked' (true in November, not on Dec 22); they say the trade was not taken on the real account.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "'Not in this build: PC ledgers (per-trade fills...)' is now one plain sentence.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The journal stopped at Oct 28; it now holds the real trades up to Dec 22, one card per signal with the $ of all accounts added up.",
+   "k": "fix",
+   "p": "journal/index.html"
+  },
+  {
+   "t": "Each card says how many accounts took it and that it is real MFFU, not paper.",
+   "k": "fix",
+   "p": "journal/index.html"
+  },
+  {
+   "t": "The payout page tells the 50% rule from the trades on file: 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
+   "k": "new",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "A backtest trade on a day you had everything off no longer counts as missed for any bot.",
+   "k": "fix",
+   "p": "renaissance/hqcore.js"
+  },
+  {
+   "t": "Each account's $ is split by whose setup made it (Zlarior or ATLAS), used on Bots HQ.",
+   "k": "new",
+   "p": "renaissance/hqcore.js"
+  },
+  {
+   "t": "This old page is retired (it opens Business instead), so its 'type your live phrase' step reaches nobody; not changed.",
+   "k": "found",
+   "p": "business/pass.html"
+  },
+  {
+   "t": "16 checks in under a second against the report, the trades file and MFFU's rules.",
+   "k": "test",
+   "p": "tests/test_w26_q_accounts.mjs"
+  },
+  {
+   "t": "Updated to the first-payout rule and to the journal's new source.",
+   "k": "result",
+   "p": "tests/test_money_health.py, tests/test_journal_page.py"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "tests that need Python's playwright could not run here",
+  "tools/week_review.py still writes the paper balance and the third Rapid that was never bought; the page corrects both, the builder is outside this lane",
+  "ATLAS's 7 traded days and best day come from the published trades, not from MFFU's own dashboard: check there before asking for money"
+ ]
+}

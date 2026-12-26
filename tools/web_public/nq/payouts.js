@@ -1,7 +1,7 @@
 // PAYOUT TRACKER page (h6-payouts 2026-12-02). Model in payoutscore.js (pure, node-tested); this file fetches (GET) and draws.
 // Text only through textContent. Sends nothing, stores nothing. day-1218-themes: with no PC post at all (a fresh phone while the PC is off past
 // ntfy's 12 h), the page is built from the last PC report the site published (../board/board.json, payoutscore.js fromBoard), labelled with its time.
-import * as C from './payoutscore.js?v=4';
+import * as C from './payoutscore.js?v=5';
 import { idleText } from './payready.js?v=10';   // find-site-tradeby: the same 7-day words as the payout card
 
 const $ = (id) => document.getElementById(id);
@@ -103,7 +103,7 @@ function render() {
   stat(box, 'Paid to you', M.paid ? C.usd(M.paid) : '$0');
   { const e = M.evals[0], ok = e && e.to_pass != null; stat(box, ok ? `Closest pass, ${e.name}` : 'Closest pass', ok ? C.usd(e.to_pass) : '–'); }
   hero.append(box);
-  if (S.snap) hero.append(el('p', 'po-sub warn', `The bot is off: last PC report, ${when(S.snap)}. Days this cycle and the best day come with its next post.`));
+  if (S.snap) hero.append(el('p', 'po-sub warn', `The bot is off: last PC report, ${when(S.snap)}. ${fileLine(M)}`));
   const F = $('funded'), V = $('evals'); F.textContent = ''; V.textContent = '';
   if (!M.funded.length) F.append(el('p', 'po-sub', S.lite ? `No funded account in the ${S.snap ? 'last PC report' : 'PC post'}.` : 'Waiting for the PC post…'));
   M.funded.forEach((f, i) => F.append(fundedCard(f, i)));
@@ -111,6 +111,13 @@ function render() {
   M.evals.forEach((v, i) => V.append(evalCard(v, i + M.funded.length)));
 }
 
+/** the 50% rule from the trades on file while the PC is silent: the one fact that can move the payout line */
+function fileLine(M) {
+  const a = S.biz && (S.biz.accounts || []).find((x) => x.key === 'atlas' && x.funded && x.funded.as_of), f = a && M.funded.length ? C.onFile(S.trades, a.funded.as_of) : null;
+  if (!f) return 'Days this cycle and the best day come with its next post.';
+  const line = M.funded[0].line_min;
+  return `${M.funded[0].name}: ${f.days} days traded since it was funded, so the 2-day and 48-hour rules are met. Best day ${C.usd(f.best_day)} (${nice(f.best_on)}): MFFU wants it at half the profit or less, so the first payout opens at ${C.usd(Math.max(line, f.need))}, not before.`;
+}
 function onPost(p) {
   if (!p || typeof p !== 'object') return;
   const key = JSON.stringify([p.t, p.mf && p.mf.t, p.nt && p.nt.t]);
@@ -129,7 +136,7 @@ function snapNow() {
 async function start() {
   render();
   const get = async (u) => { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
-  [S.biz, S.board, S.review] = await Promise.all([get('../business/accounts.json'), get('../board/board.json'), get('./week_review.json')]);
+  [S.biz, S.board, S.review, S.trades] = await Promise.all([get('../business/accounts.json'), get('../board/board.json'), get('./week_review.json'), get('../trading/trades.json')]);
   render();
   const F = window.NQ_FEED;
   try { if (F && F.on) F.on(onPost); if (F && F.latest) onPost(await F.latest()); } catch (_) { /* keeps the waiting line */ }

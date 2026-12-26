@@ -78,7 +78,7 @@ def test_static():
     check("a. no markup is ever built from data: no innerHTML / outerHTML / insertAdjacentHTML / document.write / eval / dynamic import", not bad, bad)
     fetches = re.findall(r"getJSON\('([^']+)'\)", js)
     check("a. it reads only published JSON of this site (../odeon/trades.json, ./fixture.json) and never sends anything: no XHR / WebSocket / sendBeacon / POST, no web address",
-          set(fetches) == {"../odeon/trades_lite.json", "../odeon/trades.json", "./fixture.json"} and not re.search(r"XMLHttpRequest|WebSocket|sendBeacon|method:\s*['\"]POST|https?://(?!www\.w3\.org)", js + core), fetches)
+          set(fetches) == {"../odeon/trades_lite.json", "../odeon/trades.json", "./fixture.json", "../trading/trades.json"} and not re.search(r"XMLHttpRequest|WebSocket|sendBeacon|method:\s*['\"]POST|https?://(?!www\.w3\.org)", js + core), fetches)
     check("a. everything it types is kept only in localStorage['journal.v1'] (one key; the probe key is removed at once); no cookies / sessionStorage / indexedDB",
           "export const KEY = 'journal.v1'" in core and len(re.findall(r"localStorage\.setItem\(", js)) == 1 and "K.KEY + '.probe'" in js and "localStorage.removeItem(K.KEY + '.probe')" in js and not re.search(r"document\.cookie|sessionStorage|indexedDB", js + core))
     check("a. the Jarvis card is kept in 'journal.card.v1' (same pattern as the Inbox's), never for the forced ?demo=1 preview; window.JOURNAL_STATS exists; the check opens from #check / ?check=1",
