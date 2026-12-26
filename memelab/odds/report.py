@@ -305,6 +305,9 @@ def md(o):
             L += hour_md(o["ethereum_hour"]["rows"], o["ethereum_hour"]["why_it_went_up"])
         if c.get("alive"):
             L += ["Still $100 or more in the pool: " + ", ".join("%s: %s" % (nice(a["age_s"]), pc(a["alive"])) for a in c["alive"]) + ". Of all births, dead ones in.", ""]
+        blank = c["odds"][0]["not_read"]
+        if blank:
+            L += ["No price for %d of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below." % blank, ""]
         if any(x.get("money") for x in c["odds"]):
             L += [HEAD % "bought, then waited"]
             L += [line(x, ("%s, %s" % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]))) for x in c["odds"]]
@@ -400,7 +403,7 @@ def main(argv):
         for k, rows in c.items():
             if k not in ("odds", "blind") and isinstance(rows, list):
                 for x in rows:
-                    if x.get("money"):
+                    if isinstance(x, dict) and x.get("money"):
                         x["money"] = {"100": {a: b for a, b in x["money"]["100"].items() if a != "steps"}}
                         x["money"]["100"]["pool_buys_back"] = {a: b for a, b in x["money"]["100"]["pool_buys_back"].items() if a != "steps"}
     o = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "kind": "recorded prices, simulated money", "paper_only": True, "answer": answer(made), "ethereum_hour": {"verdict": "not proven", "not_in_it": "bots that buy just ahead of you; what the maker does when a stranger buys", "rows": hour, "why_it_went_up": why}, "cohorts": made, "bitcoin": plain(units),

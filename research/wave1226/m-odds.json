@@ -34,7 +34,7 @@
 "p": "research/memelab/odds.md"
 },
 {
-"t": "Solana's biggest launch site: one minute after birth only 14 in 100 coins had even $100 in the pool, a day later 1 in 100",
+"t": "Solana's biggest launch site, 325 births: one minute after birth only 14 in 100 had even $100 in the pool, a day later 1 in 100. Of the 34 that did, 94 in 100 were dead a day later",
 "k": "result",
 "p": "research/memelab/odds.md"
 },
@@ -60,7 +60,7 @@
 "left": [
 "After merging m-data's store run `python -m memelab.odds.report` once: the Solana graduate, launch and price-site tables come from that store",
 "BNB chain is not known yet: no free node answers for old blocks",
-"Solana launch site: 28 coins had $100 in the pool at one minute, 30 are needed for their own odds; the nightly run will add them",
+"Solana launch site: only 34 coins had $100 in the pool at one minute old, so its splits are still too few; 82 of 325 births had no price at the first look. The nightly run adds more",
 "Being traded ahead of, and what a maker's script does when a stranger buys, cannot be read from the past"
 ]
 }

@@ -1,8 +1,8 @@
 # What happens if you buy brand new coins
 
-Made 2026-12-26 23:36 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
+Made 2026-12-26 23:42 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
 
-**The typical buyer loses. Base, without one robot maker's pools: of 224 coins that held $100 or more when 5 minutes old, 91 in 100 were dead a day later. $100 became $0.00 at the median, $12 to $18 on average ($2.20 to $8.64 without the best 5% of coins). Ethereum: of 148 coins that held $100 or more when 5 minutes old, 83 in 100 were dead a day later. $100 became $0.00 at the median, $82 to $95 on average ($6.42 to $20 without the best 5% of coins). Solana's biggest launch site: one minute after birth only 14 in 100 of 198 coins had even $100 in the pool; a day later 1 in 100.**
+**The typical buyer loses. Base, without one robot maker's pools: of 224 coins that held $100 or more when 5 minutes old, 91 in 100 were dead a day later. $100 became $0.00 at the median, $12 to $18 on average ($2.20 to $8.64 without the best 5% of coins). Ethereum: of 148 coins that held $100 or more when 5 minutes old, 83 in 100 were dead a day later. $100 became $0.00 at the median, $82 to $95 on average ($6.42 to $20 without the best 5% of coins). Solana's biggest launch site: one minute after birth only 14 in 100 of 241 coins had even $100 in the pool; a day later 1 in 100. Solana coins that did reach a real pool (241): $100 became $7.09 after one hour at the median, $65 on average.**
 
 ## Base, Uniswap, without the robot maker
 
@@ -11,6 +11,8 @@ Made 2026-12-26 23:36 UTC. Recorded on public chains; money is simulated with th
 **One robot maker.** 1025 of the 2301 births came through one and the same robot contract, and so did 410 of the 634 coins that could be bought. Its pools show huge money (406 of the 428 that show over $100,000 are its own), but that money cannot be real (about $190 million a pool): after a day 4 of its coins still held $100. Big money in a minutes-old pool is a warning, not safety. **This split was made after seeing the numbers.** The table here leaves that maker out.
 
 Still $100 or more in the pool: 1 min: 19% (14 to 24), 5 min: 18% (13 to 22), 1 h: 3% (1 to 6), 2 h: 3% (2 to 5), 1 day: 2% (1 to 4), 2 days: 2% (1 to 3), 7 days: 1% (0 to 2), 8 days: 1% (0 to 2). Of all births, dead ones in.
+
+No price for 1 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
 
 | bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -107,7 +109,7 @@ In v2 and v3 pools the money in the pool is read; in v4 pools it is an estimate.
 | second | 5 minutes old | same wallets in coin after coin | 89 (43) | $135 | $127 | $148 | $115 to $182 | 85 of 89 |
 | second | 5 minutes old | all other v2 and v3 coins | 28 (19) | $0.00 | $26 | $45 | $14 to $74 | 26 of 28 |
 
-So the price you see in that hour is set by the person who empties the pool, and we cannot know what the script does when a stranger's $100 arrives. Could a stranger have moved coins into the pool after an hour? Asked for 106 coins that still paid: 91 let everything through, 3 took a tax, 12 blocked it or gave no answer.
+In those coins the price in that hour is made by the script that later empties the pool, and we cannot know what the script does when a stranger's $100 arrives. Could a stranger have moved coins into the pool after an hour? Asked for 106 coins that still paid: 91 let everything through, 3 took a tax, 12 blocked it or gave no answer.
 
 Still $100 or more in the pool: 1 min: 46% (37 to 56), 5 min: 40% (32 to 48), 1 h: 24% (19 to 30), 2 h: 19% (15 to 23), 1 day: 8% (4 to 11), 2 days: 6% (4 to 9), 7 days: 5% (2 to 8), 8 days: 5% (2 to 8). Of all births, dead ones in.
 
@@ -255,15 +257,34 @@ Fewer than 30 coins, too few to say (pool type): uniswap-v3.
 
 ## Solana, the big launch site
 
-275 births, 11 random moments, born Nov 22 to Dec 15. 1 could not be read at all. Bias: None from dead coins: the list is the launch site's own birth record. It covers one site only (the biggest), and only coins paid for in SOL are priced.
+325 births, 13 random moments, born Nov 22 to Dec 15. 2 could not be read at all. Bias: None from dead coins: the list is the launch site's own birth record. It covers one site only (the biggest), and only coins paid for in SOL are priced.
 
-Still $100 or more in the pool: 1 min: 14% (7 to 21), 5 min: 7% (3 to 11), 1 h: 1% (0 to 4), 2 h: 1% (0 to 4), 1 day: 1% (0 to 4), 2 days: 1% (0 to 4), 7 days: 1% (0 to 4), 8 days: 1% (0 to 4). Of all births, dead ones in.
+Still $100 or more in the pool: 1 min: 14% (8 to 20), 5 min: 7% (4 to 11), 1 h: 1% (0 to 4), 2 h: 1% (0 to 4), 1 day: 1% (0 to 3), 2 days: 1% (0 to 3), 7 days: 1% (0 to 3), 8 days: 1% (0 to 3). Of all births, dead ones in.
 
-Too few coins with $100 in the pool to give their odds yet: 1 minute old, 1 hour: 28; 1 minute old, 1 day: 28; 1 minute old, 7 days: 28; 5 minutes old, 1 hour: 13; 5 minutes old, 1 day: 13; 5 minutes old, 7 days: 13 (30 needed). 170 of 198 had under $100 in the pool at first sight: that is the main result.
+No price for 82 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
 
-If you had bought every single birth, the empty ones too: 1 minute old, 1 hour: $100 becomes $0.00 to $83 at the median, $0.79 to $65 on average (n 198); 1 minute old, 1 day: $100 becomes $0.00 to $83 at the median, $0.84 to $65 on average (n 198); 1 minute old, 7 days: $100 becomes $0.00 to $80 at the median, $0.82 to $64 on average (n 198); 5 minutes old, 1 hour: $100 becomes $0.00 to $85 at the median, $0.65 to $67 on average (n 195); 5 minutes old, 1 day: $100 becomes $0.00 to $83 at the median, $0.69 to $68 on average (n 195); 5 minutes old, 7 days: $100 becomes $0.00 to $80 at the median, $0.67 to $66 on average (n 195).
+| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 minute old, 1 hour | 34 | 6% (0 to 19) | 3% (0 to 15) | 0% (0 to 10) | 91% (77 to 100) | 0 (91% (77 to 100)) | **$0.00** to $76 | $7.36 to $66 | $4.19 to $64 | $1.34 to $63 |
+| 1 minute old, 1 day | 34 | 6% (0 to 19) | 0% (0 to 10) | 0% (0 to 10) | 94% (81 to 100) | 0 (94% (81 to 100)) | **$0.00** to $78 | $4.80 to $67 | $1.36 to $65 | $0.00 to $64 |
+| 1 minute old, 7 days | 34 | 6% (0 to 19) | 0% (0 to 10) | 0% (0 to 10) | 94% (81 to 100) | 0 (94% (81 to 100)) | **$0.00** to $74 | $4.66 to $63 | $1.32 to $62 | $0.00 to $61 |
+| 5 minutes old, 1 hour | 16 | too few to say | | | | | | | | |
+| 5 minutes old, 1 day | 16 | too few to say | | | | | | | | |
+| 5 minutes old, 7 days | 16 | too few to say | | | | | | | | |
 
-Fewer than 30 coins, too few to say (age at the buy): 1 day old, 1 hour old, 1 minute old, 5 minutes old, 7 days old.
+Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 207 of 323 at 1 minute old, 222 of 323 at 5 minutes old.
+
+Other sizes (1 minute old, 1 hour): $25 becomes $0.00 to $20 median, $2.12 to $17 mean; $100 becomes $0.00 to $76 median, $7.36 to $66 mean; $500 becomes $0.00 to $279 median, $27 to $248 mean. The $100 mean's 95% range: $0.00 to $14.
+
+If you had bought every single birth, the empty ones too: 1 minute old, 1 hour: $100 becomes $0.00 to $84 at the median, $1.05 to $67 on average (n 241); 1 minute old, 1 day: $100 becomes $0.00 to $83 at the median, $0.69 to $67 on average (n 241); 1 minute old, 7 days: $100 becomes $0.00 to $77 at the median, $0.67 to $64 on average (n 241); 5 minutes old, 1 hour: $100 becomes $0.00 to $86 at the median, $0.94 to $69 on average (n 238); 5 minutes old, 1 day: $100 becomes $0.00 to $84 at the median, $0.57 to $70 on average (n 238); 5 minutes old, 7 days: $100 becomes $0.00 to $79 at the median, $0.55 to $66 on average (n 238).
+
+| age at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 minute old, 1 hour later | 34 | 6% (0 to 19) | 3% (0 to 15) | 0% (0 to 10) | 91% (77 to 100) | 0 (91% (77 to 100)) | **$0.00** to $76 | $7.36 to $66 | $4.19 to $64 | $1.34 to $63 |
+| 1 minute old, 1 day later | 34 | 6% (0 to 19) | 0% (0 to 10) | 0% (0 to 10) | 94% (81 to 100) | 0 (94% (81 to 100)) | **$0.00** to $78 | $4.80 to $67 | $1.36 to $65 | $0.00 to $64 |
+| 1 minute old, 7 days later | 34 | 6% (0 to 19) | 0% (0 to 10) | 0% (0 to 10) | 94% (81 to 100) | 0 (94% (81 to 100)) | **$0.00** to $74 | $4.66 to $63 | $1.32 to $62 | $0.00 to $61 |
+
+Fewer than 30 coins, too few to say (age at the buy): 1 day old, 1 hour old, 5 minutes old, 7 days old.
 
 Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $100 to $1,000, $5,000 to $20,000.
 
@@ -278,6 +299,8 @@ Fewer than 30 coins, too few to say (pool type): launch-site.
 **One robot maker.** 1025 of the 2301 births came through one and the same robot contract, and so did 410 of the 634 coins that could be bought. Its pools show huge money (406 of the 428 that show over $100,000 are its own), but that money cannot be real (about $190 million a pool): after a day 4 of its coins still held $100. Big money in a minutes-old pool is a warning, not safety. **This split was made after seeing the numbers.** The table here has it in.
 
 Still $100 or more in the pool: 1 min: 28% (22 to 35), 5 min: 28% (21 to 34), 1 h: 7% (3 to 12), 2 h: 3% (1 to 5), 1 day: 1% (1 to 2), 2 days: 1% (1 to 2), 7 days: 1% (0 to 1), 8 days: 1% (0 to 1). Of all births, dead ones in.
+
+No price for 1 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
 
 | bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -349,6 +372,8 @@ Fewer than 30 coins, too few to say (trading at the start): over 200 trades.
 
 485 births, 388 random moments, born Dec 15 to Dec 26. 0 could not be read at all. Bias: None from dead coins: every coin that leaves the launch site is moved by one public address, and m-data draws from that list at random. But these are the few winners of the launch: most coins never get here. One site, about a week.
 
+No price for 76 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
+
 | bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
 | when first seen, 1 hour | 241 | 23% (18 to 29) | 25% (20 to 31) | 45% (39 to 51) | 7% (4 to 12) | 0 (7% (4 to 12)) | **$7.09** to $7.12 | $65 to $65 | $59 to $60 | $37 to $38 |
@@ -377,6 +402,8 @@ Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5
 
 667 births, 335 random moments, born Dec 16 to Dec 26. 0 could not be read at all. Bias: None from dead coins: random moments, one random launch each, drawn and read by m-data with separate code. Priced only when paid for in SOL or a dollar coin.
 
+No price for 48 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
+
 | bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
 | when first seen, 1 hour | 34 | 6% (0 to 19) | 21% (8 to 37) | 0% (0 to 10) | 74% (57 to 88) | 50 (89% (81 to 95)) | **$0.00** to $6.93 | $9.92 to $14 | $7.77 to $12 | $6.56 to $11 |
@@ -402,6 +429,8 @@ Fewer than 30 coins, too few to say (chain): solana.
 
 158 births, 4 random moments, born May 16 to Dec 26. 0 could not be read at all. Bias: A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. It began tonight: 1 day and 7 days are not known yet.
 
+No price for 31 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
+
 Too few coins with $100 in the pool to give their odds yet: first sight, 1 hour: 29; first sight, 1 day: 0; first sight, 7 days: 0 (30 needed). 46 of 127 had under $100 in the pool at first sight: that is the main result.
 
 Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $100 to $1,000, $20,000 to $100,000, $5,000 to $20,000, over $100,000.
@@ -418,7 +447,7 @@ We asked Uniswap's own quote contract, at the same old blocks, what $100 bought 
 
 ## The plain choices, same days
 
-Doing nothing: $100. Bitcoin, exchange fees in: 1 hour $98 on average (140 moments), 1 day $97 on average (140 moments), 7 days $93 on average (140 moments).
+Doing nothing: $100. Bitcoin, exchange fees in: 1 hour $98 on average (142 moments), 1 day $97 on average (142 moments), 7 days $93 on average (142 moments).
 
 ## The pass mark, written first
 
