@@ -919,6 +919,8 @@ AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS clou
 AREAS["olympus"].append("olyworld")           # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)
 AREAS["money"].append("money_truth")         # day-ascB 2026-12-07: money/truth.json (CHARON), Home money line, Money Truth page
 AREAS["olympus"].append("money_truth")
+for _a in ("money", "jarvis", "nq"):         # 12-26: no old or false money forecast while trading is on hold (olympus/hold.js + tools/hold.py)
+    AREAS[_a].append("money_hold")
 AREAS["olympus"].append("art_pages")       # day-art 2026-12-07: painted Home, HQ City + rooms, Money Truth skin
 AREAS.setdefault("research", []).append("athena")   # night-athena 2026-12-10: ATHENA market-state DB + CHRONOS coverage (tools/athena_db.py, research/athena/)
 AREAS.setdefault("nq", []).append("import_roll")   # night-athena 2026-12-10: data/import_futures.py roll (pending Dec 2026 roll, measured gap only)

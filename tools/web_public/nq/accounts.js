@@ -7,9 +7,10 @@ import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=13';
 import { model as payModel } from './payready.js?v=10';
+import * as HOLD from '../olympus/hold.js?v=1';     // the one rule: no old forecast while trading is on hold
 
 const $ = (id) => document.getElementById(id);
-const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set(), all: new Set(), board: null, review: null };
+const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, goals: null, only: null, ready: false, model: null, open: new Set(), all: new Set(), board: null, review: null };
 const AT = (() => { try { const v = new URLSearchParams(location.search).get('at'); const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t / 1000 : null; } catch (_) { return null; } })();
 const T0 = Date.now() / 1000;
 const nowS = () => (AT ? AT + (Date.now() / 1000 - T0) : Date.now() / 1000);
@@ -57,7 +58,8 @@ export function model(t) {
   M.hq = HQ() ? HQ().context({ lite: S.lite, board: S.board, review: S.review }, t) : null;
   M.off = !!(HQ() && L && HQ().paperPost(L));
   // the pause (pc_feed.js ep): the replay's dates were made for an account that trades every day, so they are on hold until it does
-  M.hold = L && L.ep && t < L.ep.until ? String(L.ep.label || '') : '';
+  M.hold = L && L.ep && t < L.ep.until ? String(L.ep.label || '') : HOLD.onHold(S.goals, et.date) ? HOLD.dayWord(HOLD.holdEnd(S.goals)) : '';
+  M.oldPlan = !!S.plan && HOLD.oldForecast(S.plan.made, S.goals, et.date);      // the 12-month card: "+$38,506" was a Nov 26 run with both bots trading
   return M;
 }
 
@@ -240,8 +242,13 @@ function drawCard(c, M, i) {
   return box;
 }
 
-function drawBiz(B) {
+function drawBiz(B, old) {
   const box = $('biz'); box.textContent = '';
+  if (old) {                                                       // the old forecast is hidden; the ATLAS-only sentence stands in for it (hold.js)
+    const line = HOLD.atlasLine(S.only), h2 = el('div', 'bz-head'); h2.append(el('h2', null, 'What trading could pay'));
+    box.append(h2, el('p', 'bz-line', line || 'No estimate while trading is on hold.'), el('p', 'bz-foot dim', 'The old 12-month numbers had both bots trading, so they are hidden. They come back with the first run made after the pause.'));
+    return;
+  }
   if (B.light) {
     const l = el('div', 'bz-light ' + (B.light.stop ? 'stop' : 'ok')); l.id = 'buyLight';
     l.append(el('i', 'dot'), el('b', null, B.light.word), el('span', null, B.light.line));
@@ -286,8 +293,8 @@ function render() {
   const ld = $('lead'), gs = $('gsrc');
   if (ld) { ld.textContent = ''; if (M.hq && GA() && M.hq.accounts.length) { const w = GA().lead(M.hq.accounts, M.hq.now); ld.append(el('b', null, w.t)); if (w.s) ld.append(el('span', null, w.s)); gs.textContent = GA().source(M.hq.accounts, M.hq.feed); } }
   if (!S.counted && T.n) { S.counted = true; countUp(box); }
-  drawBiz(M.biz);
-  const en = $('estNote'); if (en) en.textContent = M.hold ? `Made before the pause. Their dates are on hold until ${M.hold}.` : 'Payout replays, the next buy, 12 months. Not a promise.';
+  drawBiz(M.biz, M.oldPlan);
+  const en = $('estNote'); if (en) en.textContent = M.oldPlan ? `${M.hold ? `Trading is on hold until ${M.hold}. ` : ''}Old forecasts are hidden.` : 'Payout replays, the next buy, 12 months. Not a promise.';
   handsBox(A.handsSteps(M.lite, t));
   const rc = $('roiCard');                                         // day-evalroi: the best next money move -> roi.html
   if (rc) {
@@ -349,6 +356,8 @@ async function load(first) {
   S.board = board || S.board; S.review = review || S.review;
   S.home = home; S.biz = biz; S.payday = payday; S.forecast = fc || S.forecast; S.plan = plan || S.plan;
   if (first || !S.roi) S.roi = (await getJSON('./roi.json')) || S.roi;
+  const [goals, only] = await Promise.all([getJSON('../business/goals.json'), first || !S.only ? getJSON('../business/atlas_only.json') : S.only]);
+  S.goals = goals || S.goals; S.only = only || S.only;
   if (first) render();                 // the plan rows at once; the PC's numbers a moment later
   const lite = await getPost();
   if (lite) S.lite = lite;
