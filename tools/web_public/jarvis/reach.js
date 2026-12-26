@@ -253,7 +253,7 @@ const PLAIN = new Set(['trading', 'activity', 'replay', 'alerts', 'kalshi', 'dat
 
 /* ------------------------------------------------------------------------------------------------ the words of a question */
 export const N = (q) => ' ' + String(q || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/\b(what|who|how|where|when|that|it|here|there)'s\b/g, '$1 is').replace(/([a-z0-9])'s\b/g, '$1').replace(/'/g, '')
-  .replace(/\border ?-?flow\b/g, 'order flow').replace(/[^a-z0-9$%&#+/-]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  .replace(/\border ?-?flow\b/g, 'order flow').replace(/(\d)\.(?=\d)/g, '$1\u0002').replace(/(^|[^\da-z])\.(?=\d)/g, '$10\u0002').replace(/[^a-z0-9$%&#+/\u0002-]+/g, ' ').replace(/\u0002/g, '.').replace(/\s+/g, ' ').trim() + ' ';      // 0.25 stays 0.25: it once became 25
 const PW = '(pages?|dashboards?|screens?|tabs?|hubs?|sections?)';
 const has = (n, w) => n.indexOf(' ' + N(w).trim() + ' ') >= 0;
 const LEAD = '(please |pls |hey |ok |jarvis |can you |could you |would you |will you |i want to |i wanna |i need to |i would like to |let me |lets |just )*';
