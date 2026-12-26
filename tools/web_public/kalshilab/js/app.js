@@ -145,8 +145,8 @@ function calibCard(none) {
 const clockCard = () => {
   const c = M.clock(D.files.clock); if (!c) return null;
   return wide(card('The gold and silver clock, on trial', `Every scheduled window has a line, also the ones not bought. Paper only: always ${usd(c.stake)} a bet, never over ${cents(c.cap, 0)}, fees in. Not part of the paper account.`,
-    kv([['Bought and settled', int(c.settled)], ['Won', c.rate === null ? 'No result yet' : pct(c.rate, 0)], ['Net result', c.settled ? usd(c.net, true) : 'No result yet', c.settled ? tone(c.net) : ''], ['Not bought', int(c.noBuy)], ['Skipped or missed', int(c.skipped + c.missed)]]),
-    h('ul', 'tl', c.rows.slice(0, 12).map(r => h('li', '', h('div', '', h('b', '', r.title), h('small', '', r.note)), h('span', tone(r.pnl), r.pnl === null ? r.state : usd(r.pnl, true))))),
+    kv([['Bought and settled', int(c.settled)], ['Won', c.rate === null ? 'No result yet' : pct(c.rate, 0)], ['Net result', c.settled ? usd(c.net, true) : 'No result yet', c.settled ? tone(c.net) : ''], ['Not bought / no window', int(c.noBuy) + ' / ' + int(c.skipped + c.missed)]], 'strip four'),
+    h('ul', 'tl clk', c.rows.slice(0, 12).map(r => h('li', '', h('div', '', h('b', '', r.title), h('small', '', r.note)), h('span', tone(r.pnl), r.pnl === null ? r.state : usd(r.pnl, true))))),
     h('p', 'quiet', c.settled < 60 ? `Too early to judge: ${c.settled} of 60 bets. After 60 it stops if under 58% won.` : c.rate < 58 ? 'Under 58% won after 60 bets: the rule failed its test.' : 'Over 58% won after 60 bets: the rule is still in the test.')));
 };
 V.results = () => {
