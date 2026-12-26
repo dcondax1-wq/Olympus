@@ -68,3 +68,23 @@
  #sgPin{display:none}#sgC{height:min(46vh,400px)}.app::before{height:calc(66px + var(--sat));background:linear-gradient(#000 55%,transparent)}.sgb{font-size:46px}.sgl{font-size:16px}.sgw{gap:14px}.stage>footer{flex-wrap:wrap}.stage>footer p{flex-basis:100%}.stage>footer .ib{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.app>.stage{animation:fd .15s}@keyframes fd{from{opacity:0}}}
+
+/* ---- 12-26 evening: depth and light. Everything here moves only opacity or transform, and only with a cause. */
+#hall{transition:opacity .45s cubic-bezier(.2,.8,.2,1)}
+[data-view=deck] #hall{opacity:.26}.staged:not([data-view=wall]) #hall{opacity:.42}[data-view=wall] #hall{opacity:.5}   /* the hall steps back when a screen is read */
+.pan,.slots .tile,.app>.deck .tile{box-shadow:inset 0 1px rgba(190,232,255,.13),0 18px 44px rgba(0,0,0,.55)}
+.out{background:linear-gradient(180deg,rgba(3,11,19,.95),rgba(1,5,10,.92));border:1px solid var(--line);box-shadow:inset 0 1px rgba(190,232,255,.16),0 22px 60px rgba(0,0,0,.6)}
+.out::before{content:"";position:sticky;display:block;left:0;top:-18px;height:2px;margin:-18px -22px 16px;background:linear-gradient(90deg,transparent,var(--ice) 22%,var(--vio) 72%,transparent);transform-origin:0 50%;animation:ink .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ink{from{transform:scaleX(0);opacity:0}}
+.app>.dock .ask{position:relative;overflow:hidden}
+.ask::after{content:"";position:absolute;left:0;bottom:0;width:38%;height:2px;background:linear-gradient(90deg,transparent,var(--ice),transparent);opacity:0;transform:translateX(-100%);pointer-events:none;transition:opacity .2s}
+[data-state=thinking] .ask::after{opacity:1;animation:run 1s linear infinite}[data-state=listening] .ask::after{opacity:1;width:100%;transform:none;background:linear-gradient(90deg,transparent,var(--ok),transparent)}
+@keyframes run{to{transform:translateX(264%)}}
+@media(min-width:1400px) and (min-height:880px){.app>.deck[data-n=all] .tl{-webkit-line-clamp:3}}
+@media(max-width:1020px){
+ .app::before{height:calc(84px + var(--sat));background:linear-gradient(#000 62%,transparent)}
+ .out::before{top:-14px;margin:-14px -16px 12px}
+ .sugg{-webkit-mask:linear-gradient(90deg,transparent,#000 16px calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent,#000 16px calc(100% - 34px),transparent)}
+}
+@media(min-width:700px) and (max-width:1020px){.app>.deck[data-n=all]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.out::before,[data-state=thinking] .ask::after{animation:none}[data-state=thinking] .ask::after{width:100%;transform:none}}
