@@ -1,6 +1,6 @@
 {
  "lane": "j-watch",
- "done": false,
+ "done": true,
  "summary": "JARVIS now speaks first when it matters: deadlines with the dollars at stake, what really changed since your last visit, one best next move, and a good night that names tomorrow.",
  "items": [
   {
@@ -97,6 +97,21 @@
    "t": "In light mode the JARVIS room keeps its dark background but the bottom bar turns light grey with pale words that are hard to read (lane j-room's page)",
    "k": "found",
    "p": "tools/web_public/renaissance/more.html"
+  },
+  {
+   "t": "The watch's own checks: 36 of 36, with thousands of texts over three weeks and none telling him to arm, trade or size",
+   "k": "test",
+   "p": "tests/test_w26_j-watch.mjs"
+  },
+  {
+   "t": "The screen's brief: 24 of 24; the old briefings: 354 of 354",
+   "k": "test",
+   "p": "tests/test_w26_j-watch.mjs"
+  },
+  {
+   "t": "Question banks on the joined copy, in shards: 391/397, 197/200, 195/200, 105/150, 95/150, every bank passes and no missed question was one the watch had taken",
+   "k": "test",
+   "p": "tests/test_w26_j-watch.mjs"
   }
  ],
  "wire": [
