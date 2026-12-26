@@ -219,7 +219,22 @@
    "p": "tools/web_public/business/index.html"
   },
   {
-   "t": "Test: every dollar above against its source file (21 checks, no network)",
+   "t": "Ledger's account cards: ATLAS read 'planned, not started' and Zlarior read -$100; they now read funded +$429 and +$1,238 from the PC's last report, and all five accounts show their practice profit",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js"
+  },
+  {
+   "t": "Ledger's payout calculator had no Rapid EOD plan although he owns two: $500 minimum, no cap, 90% to him, $1,100 buffer, from MFFU's confirmed rules",
+   "k": "new",
+   "p": "tools/ledger_rules.py"
+  },
+  {
+   "t": "Ledger's payout calendar painted 'requested' and 'received' almost the same colour; now blue and green",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.css"
+  },
+  {
+   "t": "Test: every dollar above against its source file (23 checks, no network)",
    "k": "test",
    "p": "tests/test_w26_q_money.py"
   }

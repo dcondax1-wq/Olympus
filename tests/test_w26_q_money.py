@@ -47,12 +47,18 @@ def main():
 const L = await import('./tools/web_public/ledger/ledgercore.js'), P = await import('./tools/web_public/olympus/pulse.js'), B = await import('./tools/web_public/business/businesscore.js');
 const T = %s, only = %s, g = (u) => ({ hold: { until: u } });
 const auto = L.autoEntries({ truth: T, home: null, rules: null }, '2026-12-26'), F = (t, l) => P.feesOf(l || null, null, [], t);
-console.log(JSON.stringify({ auto, f: F(T), own: F(T, { entries: [{ kind: 'fee', amount: 10 }] }), on: B.onHold(g('2027-01-05'), only, '2026-12-26'), over: B.onHold(g('2027-01-05'), only, '2027-01-05'),
+console.log(JSON.stringify({ auto, st: L.truthAccounts(T), st0: L.truthAccounts({}), f: F(T), own: F(T, { entries: [{ kind: 'fee', amount: 10 }] }), on: B.onHold(g('2027-01-05'), only, '2026-12-26'), over: B.onHold(g('2027-01-05'), only, '2027-01-05'),
   none: B.onHold(null, null, '2026-12-26'), noFile: B.onHold(g('2027-01-05'), null, '2026-12-26'), tm: B.truthMoney(T), tm0: B.truthMoney({}) }));
 """ % (json.dumps(T), json.dumps(only)))
     fees = [e for e in o["auto"] if e["kind"] == "fee"]
     check("Ledger: one confirmed fee per receipt, each on its real date, the same total",
           len(fees) == len(rows) and round(sum(e["amount"] for e in fees), 2) == spent and sorted(e["date"] for e in fees) == sorted(r["date"] for r in rows), fees)
+    st = {a["id"]: a for a in o["st"]}
+    op = {i["name"]: i for i in T["open"]["items"]} if T.get("open", {}).get("items") else {}
+    check("Ledger: each account the PC reported lands on the card that holds its fee; ATLAS reads funded; no file = nothing", len(st) == len(op) and set(st) <= {e["acct"] for e in fees}
+          and (not op or st["atlas25k"]["stage"] == "funded") and o["st0"] == [], (sorted(st), sorted(op)))
+    rp = json.loads(read(WEB, "ledger", "rules.json"))["plans"]["rapid_eod_25k"]["payout"]
+    check("Ledger: the Rapid EOD 25K payout rules: $500 minimum, no cap, 90% to him, $1,100 buffer", (rp["min"], rp["max"], rp["split"], rp["buffer"]) == (500.0, None, 0.9, 1100.0), rp)
     check("Ledger: no two receipts share a key", len({e["key"] for e in fees}) == len(fees))
     check("Payouts and fees card: the receipts, not the price list; his own Ledger entries still win",
           o["f"]["fees"] == spent and o["f"]["payouts"] == 0 and o["own"]["fees"] == 10, (o["f"], o["own"]))

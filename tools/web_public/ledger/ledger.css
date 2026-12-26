@@ -83,7 +83,7 @@ label.f.amt input { font: 800 24px/1 var(--oly-display, sans-serif); }
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
 .cal b { text-align: center; font-size: 13px; color: var(--oly-dim); }
 .cal span { aspect-ratio: 1; border-radius: 6px; background: rgba(var(--oly-th-n37-rgb, 255, 255, 255), .04); font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--oly-dim); position: relative; }
-.cal span.req { background: rgba(var(--oly-th-warn-rgb, 226, 156, 94), .28); color: var(--oly-th-n36, #f7e3d2); } .cal span.got { background: rgba(var(--oly-th-warn-rgb, 226, 156, 94), .3); color: var(--oly-th-n36, #f7e3d2); } .cal span.today { outline: 1px solid var(--g-gold); }
+.cal span.req { background: rgba(96, 173, 224, .3); color: var(--oly-th-n36, #f7e3d2); } .cal span.got { background: rgba(74, 170, 120, .42); color: var(--oly-th-n36, #f7e3d2); } .cal span.today { outline: 1px solid var(--g-gold); }
 .cal span.rec { box-shadow: 0 0 0 1px rgba(var(--oly-th-info-rgb, 75, 122, 153), .7) inset; }
 .mnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mnav b { font: 700 13px/1 var(--oly-ui, -apple-system, system-ui, sans-serif); }

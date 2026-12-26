@@ -81,6 +81,12 @@ def build(r):
                                    "max_payouts": f25.get("max_sim_payouts"), "consistency": f25.get("consistency"), "first": "the 25K plan: 2 days to the first payout, then every 2 days (owner screenshots 2026-10-26)",
                                    "live_min": None, "live_cycle": None, "status": val(b25, "funded", "status")}},
     }
+    q, qf = r.get("rapid_eod_25k", {}), val(r, "rapid_eod_25k", "sim_funded", "value", default={})
+    if qf:                                                              # his two Rapid EOD 25K: no cap on a request, no limit on how many (max / max_payouts stay null)
+        plans["rapid_eod_25k"] = {"name": "Rapid EOD 25K", "price_list": val(q, "price", "value", "shown_list"), "price_owner": val(q, "price", "value", "owner_paid"), "type": val(q, "price", "value", "type"),
+                                  "activation": val(q, "eval", "value", "activation_fee"), "reset": None, "target": val(q, "eval", "value", "target"), "status": val(q, "price", "status"),
+                                  "payout": {"buffer": qf.get("buffer"), "min": qf.get("payout_min"), "max": qf.get("payout_max"), "split": qf.get("split"), "cycle_days": 1 if qf.get("frequency") == "daily" else None,
+                                             "max_payouts": None, "consistency": qf.get("consistency"), "first": qf.get("first_payout_wait"), "live_min": None, "live_cycle": None, "status": val(q, "sim_funded", "status")}}
     accounts = {}
     for aid, plan, name, key, paid in ACCOUNTS:
         price = plans[plan]["price_owner_atlas"] if key == "owner_paid_2026_10_26" else plans[plan]["price_owner"]
