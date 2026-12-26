@@ -45,6 +45,19 @@ def test_the_middle_is_written_down_with_the_forecast(tmp_path):
         assert abs(r["sig"]["mid"] - .29) < 1e-9 and abs(r["sig"]["price"] - .30) < 1e-9
 
 
+def test_an_open_bet_is_worth_what_the_bids_would_pay(tmp_path):
+    """Six contracts were valued at the best bid although only two were wanted there."""
+    f = Fake([ladder_event(asks=(.10, .30, .40, .24))])
+    L = lab(tmp_path, f, [One()])
+    L.scan(); L.trade()
+    q = next(iter(L.paper.state()["open"].values()))["qty"]
+    f.over["EV-1"] = {"ticker": "EV-1", "orderbook_fp": {"yes_dollars": [["0.2000", "1.00"], ["0.2800", "2.00"]], "no_dollars": [["0.7000", "9.00"]]}}
+    L.scan()
+    L.paper.mark(L.last[1], "2026-12-26T00:00:00+00:00")
+    st = L.paper.state()
+    assert q > 3 and abs(st["equity"] - st["cash"] - (2 * .28 + .20)) < 1e-6
+
+
 class Two(One):
     id = "two"
 

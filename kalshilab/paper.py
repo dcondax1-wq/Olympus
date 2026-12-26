@@ -146,7 +146,7 @@ class Paper:
         return n
 
     def mark(self, ctx, at):
-        """Value open positions at what they could be sold for now (the bid; nobody bidding = zero)."""
+        """Value open positions at what they could be sold for now (the bids, as deep as they go; nobody bidding = zero)."""
         st = self.state()
         tick = [g["ticker"] for p in st["open"].values() for g in p["legs"]]
         val, blind = 0.0, 0
@@ -156,7 +156,7 @@ class Paper:
             except ApiError:
                 blind = 1
             for p in st["open"].values():
-                one = sum((ctx.books[g["ticker"]].bid(g["side"]) or 0.0) for g in p["legs"] if g["ticker"] in ctx.books)
+                one = sum(ctx.books[g["ticker"]].sale(g["side"], p["qty"]) for g in p["legs"] if g["ticker"] in ctx.books) / p["qty"]
                 self.marks[p["pos"]] = one
                 val += p["qty"] * one
         if blind:                                        # no prices: do not write a wrong number into the record

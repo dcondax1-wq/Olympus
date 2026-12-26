@@ -572,5 +572,32 @@
    3,
    5
   ]
+ },
+ "the crowd": {
+  "2026-08": {
+   "windows": 62,
+   "share of the first 45 s on our side": 0.542,
+   "contracts on our side before second 20, middle": 105
+  },
+  "2026-09": {
+   "windows": 66,
+   "share of the first 45 s on our side": 0.497,
+   "contracts on our side before second 20, middle": 311
+  },
+  "2026-10": {
+   "windows": 66,
+   "share of the first 45 s on our side": 0.547,
+   "contracts on our side before second 20, middle": 996
+  },
+  "2026-11": {
+   "windows": 59,
+   "share of the first 45 s on our side": 0.708,
+   "contracts on our side before second 20, middle": 3682
+  },
+  "2026-12": {
+   "windows": 40,
+   "share of the first 45 s on our side": 0.652,
+   "contracts on our side before second 20, middle": 7253
+  }
  }
 }

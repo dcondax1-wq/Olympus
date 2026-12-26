@@ -65,5 +65,12 @@ if __name__ == "__main__":
     out["bank holidays US / UK"] = st([b for b in B if b["day"] in hol]); out["no holidays"] = st([b for b in B if b["day"] not in hol])
     g = lambda hhmm, m: [(r["res"] == "no") for r in T.values() if m in r["t"] and dt.datetime.fromtimestamp(r["o"], ET).strftime("%Y-%m-%d") in ("2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30") and dt.datetime.fromtimestamp(r["o"], ET).strftime("%H:%M") == hhmm]
     out["clock change week, fell"] = {f"{m} {h}": [int(sum(g(h, m))), len(g(h, m))] for m in ("GOLD", "SILVER") for h in ("05:15", "06:15")}
+    # is anybody else already doing it? share of all early buying that is on our side, and how much of it comes before the bot's second 20
+    M = collections.defaultdict(list)
+    for r in T.values():
+        l, side = leg(r)
+        if l not in ("gold_am", "gold_pm", "silver_pm") or not r["tr"]: continue
+        a = [(float(x[0]), float(x[3])) for x in r["tr"] if x[1] == side]; M[dt.datetime.fromtimestamp(r["o"], ET).strftime("%Y-%m")].append((sum(c for _, c in a), sum(float(x[3]) for x in r["tr"]), sum(c for s, c in a if s < 20)))
+    out["the crowd"] = {m: {"windows": len(v), "share of the first 45 s on our side": round(float(np.mean([a / b for a, b, _ in v])), 3), "contracts on our side before second 20, middle": round(float(np.median([c for *_, c in v])))} for m, v in sorted(M.items())}
     json.dump(out, open(f"{HERE}/clock_tape.json", "w"), indent=1)
     for k, v in out.items(): print("##", k); [print("  ", a, b) for a, b in v.items()] if isinstance(v, dict) else print(v)

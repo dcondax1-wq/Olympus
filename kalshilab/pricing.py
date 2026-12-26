@@ -118,6 +118,14 @@ class Book:
         b = self.bids(side)
         return float(b[0][0]) if b else None
 
+    def sale(self, side, count) -> float:
+        """Dollars the bids would pay for `count` contracts now, best first. What nobody bids for is worth nothing."""
+        left, out = int(count), 0.0
+        for p, n in self.bids(side):
+            k = min(left, int(n))
+            left, out = left - k, out + float(p) * k
+        return out
+
     def ask_size(self, side):
         a = self.asks(side)
         return float(a[0][1]) if a else 0.0

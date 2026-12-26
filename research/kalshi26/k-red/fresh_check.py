@@ -23,14 +23,13 @@ def listing(s):
         if not cur or not r.get("markets"): return list(out.values())
 
 
-def candles(ms, back, iv):
-    """{ticker: candles} for the `back` seconds before each close; markets with the same close share a request"""
-    G = collections.defaultdict(list); C = {}
-    for m in ms: G[m["close_time"]].append(m["ticker"])
-    for c, tk in G.items():
-        for i in range(0, len(tk), 100):
-            j = kx.get("markets/candlesticks", market_tickers=",".join(sorted(tk)[i:i + 100]), start_ts=int(ts(c) - back), end_ts=int(ts(c)), period_interval=iv) or {}
-            for x in j.get("markets", []): C[x["market_ticker"]] = x["candlesticks"]
+def candles(ms, back, iv, span):
+    """{ticker: candles} for the `back` seconds before each close; markets that close within `span` seconds share a request"""
+    ms, C = sorted(ms, key=lambda m: m["close_time"]), {}
+    while ms:
+        c0 = ts(ms[0]["close_time"]); part = [m for m in ms[:100] if ts(m["close_time"]) <= c0 + span]; ms = ms[len(part):]
+        j = kx.get("markets/candlesticks", market_tickers=",".join(m["ticker"] for m in part), start_ts=int(c0 - back), end_ts=int(max(ts(m["close_time"]) for m in part)), period_interval=iv) or {}
+        for x in j.get("markets", []): C[x["market_ticker"]] = x["candlesticks"]
     return C
 
 
@@ -59,14 +58,14 @@ def st(B):
 if __name__ == "__main__":
     out = {"about": __doc__, "half public": {}, "near certain": {}}; A, N = [], []
     for s, h in HP.items():
-        ms = listing(s); C = candles(ms, (h + 4) * 3600, 60); B = []
+        ms = listing(s); C = candles(ms, (h + 4) * 3600, 60, 72 * 3600); B = []
         for m in ms:
             T = ts(m["close_time"]) - h * 3600; q = quote(C.get(m["ticker"]), T, 3 * 3600, .06)
             if q and T > ts(m["open_time"]): B += [bet(m, sd, p, T, q, s, f"{h}h") for sd, p in (("yes", q[2]), ("no", 1 - q[1])) if .8 <= p < .985]
         A += B; out["half public"][s] = {"markets": len(ms), **st(B)}; print(s, out["half public"][s], flush=True)
     out["half public"]["all five"] = st(A)
     for s in NC:
-        ms = listing(s); C = candles(ms, 63 * 86400, 1440); B = []
+        ms = listing(s); C = candles(ms, 63 * 86400, 1440, 30 * 86400); B = []
         for m in ms:
             for d in (60, 21, 7):
                 T = ts(m["close_time"]) - d * 86400
