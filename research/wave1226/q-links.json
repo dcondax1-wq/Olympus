@@ -109,7 +109,7 @@
    "p": "deepfield/app.js, pages/analyst.js"
   },
   {
-   "t": "Every button on the 60 pages of the map pressed: phone light 1,297 presses, desktop dark 1,250, plus 1,891 on the phone in dark over 144 pages; nothing dead left on the pages checked again after the fixes (at most 70 buttons a page, buying and sending ones skipped)",
+   "t": "Every button on the 60 pages of the map pressed: phone light 1,297 presses, desktop dark 1,250, plus 1,891 on the phone in dark over 144 pages; nothing dead left on the pages checked again after the fixes (at most 70 buttons a page; every other address and every send blocked, so no press reached anything real)",
    "k": "test",
    "p": "tools/button_robot.py --press"
   },
