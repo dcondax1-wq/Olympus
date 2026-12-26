@@ -81,6 +81,9 @@ html[data-pl="today"] #view .wc-empty { display: grid; grid-template-columns: mi
 html[data-pl="today"] #view .wc-empty p { margin: 0; max-width: none; text-align: left; color: var(--hs-ink2); }
 /* buttons: filled, no outline, the kit's .hs-btn */
 html[data-pl="today"] body.pl.wc #view :is(.wc-btn, .wc-empty .wc-btn) { min-height: 44px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--hs-fill2); color: var(--hs-ink); box-shadow: none; font: 600 15px/1 var(--hs-font); }
+/* a button inside a part's card on Today: the first one is the accent, the second has an edge (the page's own fill is the card's colour) */
+html[data-pl="today"] body.pl.wc #view [data-plx] .wc-panel .wc-btn { border: 1px solid var(--wc-border); }
+html[data-pl="today"] body.pl.wc #view [data-plx] .wc-panel .wc-btn:not(.ghost, .soft) { background: var(--wc-blue); color: var(--wc-on-blue); border-color: transparent; }
 html[data-pl="today"] body.pl.wc #view .wc-btn svg { color: inherit; stroke: currentColor; }
 /* the focus is the first line of Top 3 */
 .dw-focus + .wc-list, .dw-focus + .wc-empty { margin-top: 0; }
