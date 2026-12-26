@@ -36,9 +36,10 @@ export function normManifest(raw) {
 
 /* ------------------------------------------------------------------ on / off and order */
 export function normPrefs(p) {
-  const o = { off: [], order: {} };
+  const o = { off: [], order: {}, seen: null };
   if (!isObj(p)) return o;
   if (Array.isArray(p.off)) o.off = [...new Set(p.off.filter(idOk))];
+  if (Array.isArray(p.seen)) o.seen = [...new Set(p.seen.filter(idOk))];   // the parts he has seen on the list: the others carry 'New'
   if (isObj(p.order)) for (const s of SLOT_IDS) if (Array.isArray(p.order[s])) o.order[s] = [...new Set(p.order[s].filter(idOk))];
   return o;
 }
@@ -131,3 +132,14 @@ export function readBackup(x) {
   let tasks = null; try { tasks = JSON.parse(keys[PLAN_PRE + 'tasks']).length; } catch (e) { /* no task list in this file */ }
   return { ok: true, keys, n, skipped, tasks, parts: Object.keys(keys).filter((k) => k.startsWith(PRE) && k !== PREFS_KEY).length, exported: Number.isFinite(x.exported) ? x.exported : 0 };
 }
+
+/* what a restore would do, said before it is done */
+const tasksOf = (keys) => { try { const x = JSON.parse(keys[PLAN_PRE + 'tasks']); return Array.isArray(x) ? x.filter((t) => isObj(t) && t.id && t.text) : []; } catch (e) { return []; } };
+/** { back: tasks only the backup has, leave: tasks only the phone has, changed: how many differ, same } */
+export function compare(backup, now) {
+  const a = tasksOf(backup), b = tasksOf(now), B = new Map(b.map((t) => [t.id, t])), ids = new Set(a.map((t) => t.id)); let changed = 0;
+  for (const t of a) { const u = B.get(t.id); if (u && (u.text !== t.text || !!u.done !== !!t.done || (u.due || '') !== (t.due || '') || (u.note || '') !== (t.note || ''))) changed++; }
+  return { back: a.filter((t) => !B.has(t.id)), leave: b.filter((t) => !ids.has(t.id)), changed };
+}
+/** only the tasks that are missing now, added to what is there: { 'ren.planner.tasks': ... } */
+export function onlyMissing(backup, now) { const { back } = compare(backup, now); return back.length ? { [PLAN_PRE + 'tasks']: JSON.stringify([...tasksOf(now), ...back]) } : null; }

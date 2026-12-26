@@ -17,7 +17,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLX = os.path.join(ROOT, "tools", "web_public", "renaissance", "plx")
-OWN = {"host.js", "plxcore.js", "dev.js", "dev-data.js", "sample.js"}
+OWN = {"host.js", "plxcore.js", "dev.js", "dev-data.js", "sample.js", "snaps.js"}
 NODE = """
 const { pathToFileURL } = require('url'); const files = JSON.parse(process.argv[1]), out = {};
 const noop = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop, construct: () => noop });

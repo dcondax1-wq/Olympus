@@ -33,6 +33,22 @@ html[data-plx-page] #main > :not(#plxPage), html[data-plx-page] :is(.wc-fab, .wc
 .wc .plx-row + .plx-row { border-top: 1px solid var(--wc-hair); }
 .wc .plx-name { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: var(--wc-text); text-decoration: none; }
 .wc .plx-row.off .plx-name b { color: var(--wc-text2); }
+.wc .plx-t { display: flex; align-items: center; gap: var(--wc-s2); flex-wrap: wrap; }
+.wc :is(.plx-sort, .plx-days) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--wc-s2); min-height: 44px; list-style: none; cursor: pointer; }
+.wc :is(.plx-sort, .plx-days) > summary::-webkit-details-marker { display: none; }
+.wc :is(.plx-sort, .plx-days) > summary b { display: block; font-size: var(--wc-fs-row); line-height: 24px; font-weight: 600; }
+.wc :is(.plx-sort, .plx-days) > summary small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); }
+.wc :is(.plx-sort, .plx-days) > summary svg { transition: transform .18s; color: var(--wc-text2); }
+.wc :is(.plx-sort, .plx-days)[open] > summary svg { transform: rotate(180deg); }
+.wc .plx-days { margin-top: var(--wc-s3); padding-top: var(--wc-s2); border-top: 1px solid var(--wc-hair); }
+.wc .plx-sort .plx-row { min-height: 52px; padding: 4px 0; } .wc .plx-sort .plx-name b { font-weight: 500; }
+.wc .plx-day { flex: 1; display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; color: var(--wc-text); text-align: left; }
+.wc .plx-day b { font-size: var(--wc-fs-row); font-weight: 500; } .wc .plx-day small { font-size: var(--wc-fs-meta); color: var(--wc-text2); }
+.wc .plx-days .plx-row { min-height: 48px; padding: 0; }
+.wc .plx-msg:empty { display: none; }
+.wc .plx-names summary { min-height: 44px; display: flex; align-items: center; font-size: var(--wc-fs-row); font-weight: 600; color: var(--wc-text); cursor: pointer; }
+.wc .plx-names ul { margin: 0 0 var(--wc-s2); padding: 0 0 0 18px; font-size: var(--wc-fs-meta); line-height: 24px; color: var(--wc-text2); }
+.wc .plx-after { margin: 0; }
 .wc .plx-mv { display: flex; flex: none; }
 .wc .plx-mv button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--wc-text2); }
 .wc .plx-mv button:first-child svg { transform: rotate(180deg); }
@@ -44,5 +60,5 @@ html[data-plx-page] #main > :not(#plxPage), html[data-plx-page] :is(.wc-fab, .wc
 .wc .plx-sw[aria-checked="true"] i { background: var(--wc-done); }
 .wc .plx-sw[aria-checked="true"] i::after { transform: translateX(20px); }
 @media (min-width: 900px) { .wc .plx-page { width: 100%; max-width: 760px; margin: 0 auto; } }
-@media (prefers-reduced-motion: reduce) { .wc .plx-page.in { animation: plx-fade .15s both; } .wc .plx-sw i, .wc .plx-sw i::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wc .plx-page.in { animation: plx-fade .15s both; } .wc .plx-sw i, .wc .plx-sw i::after, .wc :is(.plx-sort, .plx-days) > summary svg { transition: none; } }
 @keyframes plx-fade { from { opacity: 0; } }
