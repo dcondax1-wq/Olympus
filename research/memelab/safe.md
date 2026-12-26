@@ -4,7 +4,7 @@
 
 Recorded on Dec 26 18:05 New York, paper only. Brand-new coins met on Dec 26, 2026 from 17:15 New York: Solana from RugCheck's newest list, BNB chain, Ethereum and Base from new pairs on PancakeSwap and Uniswap. Not all coins, one evening only. The weights and the pass mark were committed before the outcomes (`memelab/safe/README.md`).
 
-Before any score: of 1819 new Solana coins looked at 4 to 5 minutes after they were made, **1516 (83%) already had under $100 in the pool**. Of the 1197 with 10 or more buys, 980 (82%) were already empty.
+Before any score: of 1845 new Solana coins looked at 4 to 5 minutes after they were made, **1540 (83%) already had under $100 in the pool**. Of the 1212 with 10 or more buys, 994 (82%) were already empty.
 The test below is only about coins that still had money in them at that first look.
 
 ## After one hour (the main test)
@@ -32,8 +32,8 @@ Ranking power (0.5 = coin toss, 1 = perfect): the score 0.523; on coins with a k
 | $100 into each, costs in | bought | came back, average | middle one | average without the best | made money | lost 90% or more |
 |---|---|---|---|---|---|---|
 | no flag | 66 | $57.68 | $82.59 | $55.96 | 6 | 24 |
-| flagged | 86 | $59.35 | $38.38 | $54.71 | 6 | 40 |
-| all | 152 | $58.62 | $76.23 | $56.01 | 12 | 64 |
+| flagged | 86 | $56.5 | $29.1 | $51.83 | 5 | 41 |
+| all | 152 | $57.01 | $74.75 | $54.39 | 11 | 65 |
 
 Bought at the look after the score, sold at the outcome look, costs from `memelab/costs.py` (partly estimates). Coins that died before they could be bought are not in this table. $25 and $500: see `safe.json`.
 
@@ -43,7 +43,7 @@ Not enough coins yet.
 
 ## Copied names
 
-Of 2410 new Solana coins met, 1693 shared their name with another new coin met the same evening, 169 carried a famous coin's name and 0 used look-alike letters. The most copied name was used 127 times.
+Of 2442 new Solana coins met, 1719 shared their name with another new coin met the same evening, 176 carried a famous coin's name and 1 used look-alike letters. The most copied name was used 131 times.
 
 ## What this cannot say
 

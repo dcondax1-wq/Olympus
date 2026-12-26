@@ -39,3 +39,5 @@ the same coins. It passes only if its AUC on the newer coins is 0.65 or more, wi
 ## Side question on money, written 17:28 (before any one-hour look)
 What $25, $100 and $500 put into every coin of a group became: bought at the look after the score, sold at the one-hour look, costs in, not seen in time = $0. Shown for no flag, flagged and all.
 It is a side question: it cannot make the score pass, and an average that needs its best coin is luck.
+- 18:08, after seeing the partial 30-minute looks (no one-hour look yet): in the money question only, a coin whose test sale failed at the first look is now worth $0, as `memelab/README.md` rule 1 says.
+  A list of traps was added beside the test (unsellable coins with a rising price, one maker's row of copies). The main test, its pass mark and the weights did not change.
