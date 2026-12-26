@@ -39,7 +39,7 @@ If the clock repeats its test in full it is about $1.30 a week on $100 and $13 o
 |---|---|---|
 | Weather | 87 variants | 0 pass. Calm-day favourite: +6.5c on 305 old bets, then -0.2c on 175 days nobody had read (my own scoring, range -10% to +10%) |
 | S&P / Nasdaq | 172 rules | 0 pass. The one frozen lead made +8.3c when picked and lost 16.5c on 43 new bets |
-| US releases | 40 rules | Nothing proven. Best +13.5% on 173 bets, less than luck reaches over 40 tries. The price beat the public nowcasts on inflation |
+| US releases | 40 rules | Nothing proven. Best +13.5% on 183 bets, less than luck reaches over 40 tries. The price beat the public nowcasts on inflation |
 | Bitcoin / ether | 68 settings | 0 pass. In the last minute the crowd is already right |
 | Prices that must add up | 12,164 events, 77,175 contracts | 1 real gap: 5 cents on $42, gone at the next look. Against Polymarket: 12 real gaps, the bigger ones lock money 1 to 2 years at about 0.5 to 2.4% a year; Polymarket is closed to US users |
 | Resting orders | @@MAKER@@ |
