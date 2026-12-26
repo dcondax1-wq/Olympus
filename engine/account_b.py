@@ -1146,9 +1146,11 @@ class AccountB:
         # E4: a late LIMIT entry the broker took (answer OK) and then cancelled unfilled never traded (prov "not_placed"
         # with "limit"): not one of the 2 a day. Every other not-placed entry already answered NOT OK (excluded as before)
         void |= {int(e) for e, pv in self.prov.items() if isinstance(pv, dict) and pv.get("limit") and pv.get("not_placed")}
+        # q-engine 12-26: "not confirmed yet" also answers NOT OK: an entry B kept and managed (filled late) is one of the 2
+        kept = {int(e) for e, pv in self.prov.items() if isinstance(pv, dict) and not pv.get("not_placed")}
         return len({int(r["entry_t"]) for r in self.ledger if r.get("side") in ("buy", "sell") and r.get("entry_t")
                     and trading_day(int(r["entry_t"])) == day and int(r["entry_t"]) not in void
-                    and (r.get("result") or {}).get("ok") is not False})
+                    and ((r.get("result") or {}).get("ok") is not False or int(r["entry_t"]) in kept)})
 
     def anchor(self):
         """Account B's eval anchor (engine/sizing.eval_anchor): data/eval_anchor.json "accounts" by its NinjaTrader Name
@@ -1680,8 +1682,12 @@ class AccountB:
                 vk = (last5, int(df1["time"].max()) if df1 is not None and len(df1) else 0, tuple(mk))
                 if vk != self.view_key or self.view is None:
                     sub_v = {**sub, "strategies": {k: v for k, v in sub["strategies"].items() if k in live_prov}}
-                    self.view = _second.run(df5, one_min=df1, now=now, cfg=sub_v, lit=[])
-                    self.view_key = vk
+                    try:
+                        self.view = _second.run(df5, one_min=df1, now=now, cfg=sub_v, lit=[])
+                        self.view_key = vk
+                    except Exception as e:                # q-engine 12-26: manage() still closes the trade at its flat time
+                        self.view, self.view_key = None, None
+                        self.log("error", f"strategy view failed: {e.__class__.__name__}: {e} (the open trade keeps its stop / target)")
                 self.manage(self.view, sym, now, last5)
             self._lifecycle(now)
             self.broker_tick(now)
@@ -2090,6 +2096,8 @@ class AccountB:
             pass
         pv["final"] = True
         pv["not_placed"] = {"t": int(now), "error": err}
+        if (pv.get("closing") or {}) and not pv["closing"].get("done"):
+            pv["closing"]["done"] = True          # q-engine 12-26: nothing to close: settle_closing booked a P&L for it afterwards
         if self.open_t is not None and int(self.open_t) == et_:
             self.open_t = None
         with self.mx:
@@ -2308,8 +2316,16 @@ class AccountB:
                 pnl = round(float(tr.get("usd") or 0) * q / qm, 2) if qm else 0.0
                 self.seen.add(("exit", k, int(et_)))
                 if (self.bot.cfg or {}).get("adapter") == "paper" or reason == "TIME" or getattr(self.adapter, "route_all_exits", False):
-                    self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
-                                "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short")})
+                    res = self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
+                                      "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short")})
+                    if self.flat_confirmed(et_) is False and not self._close_ok(res, et_):
+                        # q-engine 12-26: as flatten() (audit A4): NinjaTrader still holds the trade: B is not marked flat (a new
+                        # entry / LIT's opposite one would go on top), settle_closing re-sends the close and books it once flat
+                        pv["closing"] = {"reason": reason, "t": int(now), "last": int(now), "px": tr.get("exit"), "pnl": pnl, "q": q,
+                                         "done": False, "tries": 1, "error": str((res or {}).get("error") or "no flat confirmation")[:160]}
+                        self.log("risk", f"CLOSE NOT CONFIRMED ({reason}): {pv.get('short')} {q} MNQ on {self.name}: {pv['closing']['error']} - "
+                                         "B is NOT marked flat, the close is re-sent")
+                        continue
                 self.open_t = None
                 self._close(int(et_), int(tr.get("exit_t") or now), pnl, now)
                 self._push_outcome(pv, reason, pnl, tr.get("exit_t"), q, int(et_))
@@ -2626,8 +2642,12 @@ class AccountB:
             if self.adapter is None:
                 return {"ok": False, "error": "no adapter"}
             if self.open_t is not None:
-                self.flatten(int(self.open_t), "KILL SWITCH", sym, int(self.clock()))
-                return (self.ledger[-1].get("result") or {"ok": True}) if self.ledger else {"ok": True}
+                et_ = int(self.open_t)
+                ok = self.flatten(et_, "KILL SWITCH", sym, int(self.clock()))
+                res = next((r.get("result") for r in reversed(self.ledger) if r.get("side") == "exit" and r.get("entry_t") == et_), None) or {}
+                if ok:
+                    return res or {"ok": True}
+                return {**res, "ok": False, "error": str(res.get("error") or "flat not confirmed yet")}      # the order went out, B is not flat
             if getattr(self.adapter, "kill_flattens_all", False):
                 return self.route({"sym": sym, "side": "exit", "reason": "KILL SWITCH", "entry_t": None})
             return {"ok": True, "note": "flat"}
@@ -2745,6 +2765,10 @@ class AccountB:
             return out
 
     def save(self):
+        with self.mx:                             # one writer at a time: the poll and a kill / flatten thread share one .tmp file
+            self._save_locked()
+
+    def _save_locked(self):
         if not self.state_path:
             return
         try:

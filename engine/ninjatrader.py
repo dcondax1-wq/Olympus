@@ -1097,8 +1097,13 @@ class NinjaTraderAdapter:
         """The bot stopped (LiveBot.stop): give the account back so a Sim check or another start can take it. Never raises."""
         self._stopped = True                   # D2: its frozen legs never block another lane's flatten (_sibling_holds)
         key = getattr(self, "_lock_key", None)
-        fh = _LOCKS.pop(key, None) if key else None
         self._lock_key = None
+        # q-engine 12-26: the lock is shared by every lane of this process on the account; one lane switched off must not hand
+        # the account to a second bot process while another lane still trades it: the last one gives it back
+        if key and any(ad is not self and getattr(ad, "_lock_key", None) == key and not getattr(ad, "_stopped", False)
+                       for ad in list(_ADAPTERS)):
+            return
+        fh = _LOCKS.pop(key, None) if key else None
         if fh is None:
             return
         try:
@@ -1637,6 +1642,8 @@ class NinjaTraderAdapter:
             return {"ok": False, "error": "REFUSED: " + self.disabled}
         if self.readonly:
             return {"ok": False, "error": "REFUSED: read-only adapter"}
+        if kind == "entry" and self._stopped:             # q-engine 12-26: a poll still running when Stop was pressed must not
+            return {"ok": False, "error": "REFUSED: the bot was stopped"}      # open a trade nobody manages
         if kind == "entry":
             try:                              # night-pcfix: an account NinjaTrader never answers today (a phantom slot): entries only
                 from . import slot_quarantine as _sq
@@ -2333,11 +2340,19 @@ class NinjaTraderAdapter:
             adds = tuple(a["id"] for a in lg.get("adds") or [] if a.get("status") in ("sent", "cancel_sent"))
             for oid in (lg["stop_id"], lg["target_id"]) + adds + ((lg["entry_id"],) if lg["status"] in ("pending", "entry_sent", "cancel_pending") else ()):
                 st = self.read_order(oid)
-                if st and st["state"] in LIVE_STATES | {PARTFILLED}:
+                if (st and st["state"] in LIVE_STATES | {PARTFILLED}) or (st is None and self._unreported(lg, oid)):
                     ids.append(oid)
         if ids:
             self._send_lines([cancel_line(i) for i in ids], f"CANCEL ({why})")
         return ids
+
+    @staticmethod
+    def _unreported(lg, oid) -> bool:
+        """An entry / add sent whose fate NinjaTrader has not reported yet (no order file): it can still fill, so a flatten or a
+        kill cancels it by id too (q-engine 12-26: it was left working, and its later fill had no stop and nobody watching)."""
+        if oid == lg.get("entry_id"):
+            return lg.get("status") in ("pending", "entry_sent", "cancel_pending") and not lg.get("filled")
+        return any(a.get("id") == oid and a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or [])
 
     def _retire(self, legs, why):
         for lg in legs:
@@ -2371,8 +2386,10 @@ class NinjaTraderAdapter:
             snap[oid] = min(got, known[oid]) if oid in known else got
             live = live or bool(st and st["state"] in LIVE_STATES | {PARTFILLED}) or got > snap[oid]
         unresolved = any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or [])
-        if live or unresolved:
-            lg["watch"] = {"since": self.clock(), "why": why, "filled": snap, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0}
+        silent = self._unreported(lg, lg["entry_id"]) and self.read_order(lg["entry_id"]) is None
+        if live or unresolved or silent:
+            lg["watch"] = {"since": self.clock(), "why": why, "filled": snap, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0,
+                           **({"until": float(self.clock()) + self.WITHDRAWN_WATCH_S} if silent else {})}
             self.watch.append(lg)
 
     LATE_POS_WAIT_S = 10                # a position file not rewritten this long after a late fill is trusted anyway
@@ -2602,6 +2619,10 @@ class NinjaTraderAdapter:
         leaves the position without its stop). Never FLATTENEVERYTHING / CANCELALLORDERS: with LIT 50K + account B 25K on one
         NinjaTrader those would also close the other account (help guide: they act on all accounts and connections).
         scope "global" (only the owner's HOLD TO KILL / remote kill / --kill on the primary): FLATTENEVERYTHING."""
+        with self.lock:                      # q-engine 12-26: called directly (the eval lanes) it ran in the middle of a poll's tick,
+            return self._kill(scope)         # which then placed a stop / target for the trade just closed
+
+    def _kill(self, scope: str) -> dict:
         if self.readonly:
             return {"ok": False, "error": "REFUSED: read-only adapter"}
         self.killed = True
@@ -2610,6 +2631,8 @@ class NinjaTraderAdapter:
         self.killed_day = None if self._killed_global else _trading_day(self.clock())
         legs = list(self.legs)
         if scope == "global":
+            held = [i for i in self._sweep_instruments() if (lambda p: p and p["side"] != "FLAT")(self.position_for(i))]
+            since = {lg["instrument"]: lg.get("fill_mtime") for lg in legs}
             self._global_kill = True
             try:
                 r = self._send_lines([FLATTEN_EVERYTHING], "KILL")
@@ -2618,6 +2641,11 @@ class NinjaTraderAdapter:
             if r["ok"]:
                 self._retire(legs, "kill switch")
                 self._risk("KILL: FLATTENEVERYTHING sent (every account and connection in NinjaTrader)")
+                # q-engine 12-26: taken is not flat (disconnected, rejected): as the account kill, flat is read back before "ok"
+                if held and not self._wait(lambda: all(self._is_flat(i, since.get(i)) for i in held), self.verify_wait):
+                    r = {**r, "ok": False, "error": "kill sent, flat not confirmed yet"}
+                    self._risk(f"KILL sent but NinjaTrader does not show {self.account} flat yet on {', '.join(held)}. Check NinjaTrader / "
+                               "the MFFU app now.", alert=True)
             else:
                 self._risk(f"KILL could not reach NinjaTrader ({r.get('error')}). Flatten the account in NinjaTrader or the "
                            "Tradovate/MFFU app NOW.", alert=True)
@@ -2669,7 +2697,7 @@ class NinjaTraderAdapter:
             ids = [lg["entry_id"], lg["stop_id"], lg["target_id"]] + [a["id"] for a in lg.get("adds") or []]
             for oid in ids:
                 st = self.read_order(oid)
-                if (st and st["state"] in LIVE_STATES | {PARTFILLED}) and oid not in out:
+                if ((st and st["state"] in LIVE_STATES | {PARTFILLED}) or (st is None and self._unreported(lg, oid))) and oid not in out:
                     out.append(oid)
         return out
 
@@ -2719,12 +2747,15 @@ class NinjaTraderAdapter:
                 try:
                     self._tick_withdrawn(now)
                     for lg in list(self.legs):
-                        if lg.get("carried") and self._tick_carried(lg):
-                            continue
-                        self._tick_leg(lg, now)
+                        try:                       # one leg's error never leaves the next leg / a late fill unhandled
+                            if lg.get("carried") and self._tick_carried(lg):
+                                continue
+                            self._tick_leg(lg, now)
+                        except Exception as e:
+                            leg_err = leg_err or e
                     self._tick_watch(now)
                 except Exception as e:
-                    leg_err = e
+                    leg_err = leg_err or e
                 # find-bot 2026-12-02: the flat time runs even when a leg's tick raised (it used to be skipped with it); its
                 # own error is logged here so it never hides the leg error, which is raised on to the usual handler
                 try:

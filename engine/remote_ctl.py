@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import os
 import re
 import subprocess
@@ -75,6 +76,7 @@ PENDING_MAX_S = 18 * 3600                          # a 'stop once flat' older th
 FUTURE_S = 5 * 60
 EVERY_S = 60.0
 KEEP_IDS = 300
+TG_WAIT_S = 90.0                                   # a Telegram command waits this long for a running control pass
 MAX_FILE = 16 * 1024
 # day-zerotouch2 (owner 2026-11-24: "from my phone in under 30 seconds"): the phone's PC page (tools/web_public/pc/) opens GitHub's
 # NEW-file page with the command already filled in (control/inbox/<id>.json): one tap on Commit, no copy / paste / select-all. The
@@ -90,6 +92,7 @@ REMOVE_SLOTS = ("rapid", "rapid2", "rapid3")      # remove: the Rapid EOD slots 
 # day-zerotouch2: add_account = engine/account_cli.add (TRADE_HOME 4's own path): the account is added HELD (never armed; it joins the
 # next START + phrase). switch = engine/pending_switch.request: only QUEUES a switch for the next START's phrase. Neither arms.
 ADD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{2,59}$")
+SAFE_CMDS = ("kill", "stop", "flatten", "pause", "status")      # run even when their id cannot be saved: they only lower the risk
 HANDSOFF_CMDS = ("kill", "stop", "flatten", "pause")
 ID_RE = re.compile(r"^[A-Za-z0-9._:\-]{1,64}$")
 
@@ -159,6 +162,10 @@ def fetch(cwd: str = ROOT, remote: str = "origin", branch: str = BRANCH, timeout
                     if "couldn't find remote ref" in err.lower() else (err[-200:] or "git fetch failed")}
         c = subprocess.run(["git", "rev-parse", LOCAL_REF], cwd=cwd, capture_output=True, text=True, timeout=30)
         s = subprocess.run(["git", "show", f"{LOCAL_REF}:{CMD_FILE}"], cwd=cwd, capture_output=True, timeout=30)
+        # q-engine 12-26: a missing / oversized command.json never hides the one-tap files in control/inbox/ (a kill there)
+        inbox = read_inbox(cwd) if s.returncode or len(s.stdout) > MAX_FILE else []
+        if inbox:
+            return {"ok": True, "text": "", "commit": c.stdout.strip()[:10], "inbox": inbox}
         if s.returncode:
             return {"ok": False, "error": f"no {CMD_FILE} on the control branch", "commit": c.stdout.strip()[:10]}
         if len(s.stdout) > MAX_FILE:
@@ -209,7 +216,12 @@ def parse_ts(v):
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
-        x = float(v)
+        try:
+            x = float(v)
+        except OverflowError:                        # an integer with hundreds of digits
+            return None
+        if not math.isfinite(x):                     # JSON NaN / Infinity: NaN never expired, Infinity broke the whole pass
+            return None
         return x / 1000.0 if x > 1e12 else x
     if isinstance(v, str) and v.strip():
         s = v.strip()
@@ -260,7 +272,15 @@ def load_done(path: str = DONE_PATH) -> dict:
         return {}
 
 
+_DONE_MX = threading.RLock()                       # remote_done.json: the control pass and the phone notice's receipt thread
+
+
 def save_done(d: dict, path: str = DONE_PATH):
+    with _DONE_MX:
+        _save_done(d, path)
+
+
+def _save_done(d: dict, path: str):
     ids = d.get("done") or {}
     if len(ids) > KEEP_IDS:                         # keep the newest KEEP_IDS
         d["done"] = dict(sorted(ids.items(), key=lambda kv: float((kv[1] or {}).get("t") or 0))[-KEEP_IDS:])
@@ -360,6 +380,22 @@ def notice_line(res: dict) -> str:
     return (", ".join(parts) or "no channel")[:200]
 
 
+def _held(bot) -> tuple:
+    """(the LIT position really on the account or None, '' or what another account holds) for the status answer (q-engine 12-26):
+    the model also shows a trade that was never sent (entries paused), and ATLAS's open trade was answered as 'flat'. No account Names."""
+    pos = (getattr(bot, "state", None) or {}).get("position")
+    if getattr(bot, "_open_routed", 0) is None and not (getattr(getattr(bot, "adapter", None), "legs", None) or []):
+        pos = None
+    from .autoupdate import extra_flat_reason
+    o = extra_flat_reason(bot)
+    who = "" if not o else "other accounts unknown" if o.startswith("cannot tell") else \
+        ("ATLAS" if o.startswith("ATLAS") else "another account") + " has a trade open"
+    pos = pos if isinstance(pos, dict) and pos else None
+    if pos is None and not who and getattr(bot, "_open_routed", None) is not None:       # ATLAS on this account, or one the model lost
+        who = "a trade is open"
+    return pos, who
+
+
 def bot_status_text(bot) -> str:
     """One-line status for the phone: running, adapter / account, position, kill, LIT stage, version."""
     st = getattr(bot, "state", None) or {}
@@ -368,8 +404,10 @@ def bot_status_text(bot) -> str:
     if cfg:
         acct = getattr(getattr(bot, "adapter", None), "account", None) or cfg.get("nt_account")
         parts.append(f"{cfg.get('adapter', 'paper')}{(' ' + str(acct)) if acct else ''}")
-    pos = st.get("position")
-    parts.append(f"{'LONG' if pos.get('dir') == 1 else 'SHORT'} {pos.get('qty')} open" if isinstance(pos, dict) and pos else "flat")
+    pos, other = _held(bot)
+    parts.append(f"{'LONG' if pos.get('dir') == 1 else 'SHORT'} {pos.get('qty')} open" if pos else other or "flat")
+    if pos and other:
+        parts.append(other)
     if getattr(bot, "kill", False):
         parts.append("KILL flag on")
     try:
@@ -399,15 +437,16 @@ def status_sentence(bot) -> str:
     'ninjatrader', 'LIT stage' or version code. 'ℹ️ Bot status: running, flat, data 4 s old.' Never raises."""
     try:
         from .msg_style import E, one
-        st = getattr(bot, "state", None) or {}
         if not getattr(bot, "running", False):
             return one(f"{E['alarm']} Bot status: stopped, press START BOT on the PC.")
         bits = []
-        pos = st.get("position")
-        if isinstance(pos, dict) and pos:
+        pos, other = _held(bot)
+        if pos:
             bits.append(f"in a {'Long' if pos.get('dir') == 1 else 'Short'} {pos.get('qty') or ''} MNQ".replace("  ", " "))
-        else:
+        elif not other:
             bits.append("flat")
+        if other:
+            bits.append(other)
         h = getattr(bot, "health", None) or {}
         if h.get("entries_blocked"):
             bits.append("data stale, no new entries")
@@ -420,7 +459,30 @@ def status_sentence(bot) -> str:
         return "ℹ️ Bot status: unknown."
 
 
+def extras_failed(r: dict) -> str:
+    """'' or 'account_b, rapid_atlas NOT closed': the other accounts of BOT.flatten_now whose close was refused. The slot ids
+    only, never an account Name or its error text (the line reaches the public status feed)."""
+    bad = [str(x.get("id") or "?") for x in (r.get("extras") or []) if isinstance(x, dict) and x.get("ok") is False and x.get("id") != "of_lane"]
+    return f"{', '.join(bad[:6])} NOT closed" if bad else ""
+
+
+def extras_closed(r: dict) -> bool:
+    """An account other than the main one was closed by this flatten (the paper lane's own note is not a trade)."""
+    return any(isinstance(x, dict) and x.get("ok") and x.get("id") != "of_lane" for x in r.get("extras") or [])
+
+
 LAST = None                          # the running RemoteControl (engine/nocmd.py: the phone page's Control list)
+
+
+def _quiet(log):
+    """log that never raises: a closed console between a kill and its notice left the owner without an answer, and one between
+    'restart' and the exit left the bot not restarted."""
+    def go(text):
+        try:
+            log(text)
+        except Exception:  # noqa: BLE001
+            pass
+    return go
 
 
 class RemoteControl:
@@ -437,7 +499,7 @@ class RemoteControl:
     def __init__(self, bot, hooks: dict | None = None, cwd: str = ROOT, remote: str = "origin", branch: str = BRANCH,
                  done_path: str = DONE_PATH, clock=time.time, notify=None, log=print, every_s: float = EVERY_S, env=None):
         self.bot, self.hooks, self.cwd, self.remote, self.branch = bot, dict(hooks or {}), cwd, remote, branch
-        self.done_path, self.clock, self.notify, self.log, self.every_s = done_path, clock, notify or default_notify, log, every_s
+        self.done_path, self.clock, self.notify, self.log, self.every_s = done_path, clock, notify or default_notify, _quiet(log), every_s
         self.env = env
         folder = os.path.dirname(done_path)            # data/ on the PC: presence.jsonl, handsoff.jsonl
         self.presence_path = os.path.join(folder, "presence.jsonl")
@@ -452,12 +514,26 @@ class RemoteControl:
         self._via_tg = False
         self._err_at = 0.0
         self.busy = False
+        self._cut_checked = False
+        self._ran = {}                                 # ids handled by THIS process: never twice even when remote_done.json cannot be saved
         global LAST
         LAST = self
 
     # ---- helpers
     def _env(self):
         return os.environ if self.env is None else self.env
+
+    def _save(self, d: dict) -> bool:
+        """save_done that never raises: a full disk / a locked file must not stop a kill, a flatten or a stop."""
+        try:
+            save_done(d, self.done_path)
+            return True
+        except Exception as e:  # noqa: BLE001
+            try:
+                self.log(f"[remote] remote_done.json not saved: {e.__class__.__name__}: {e}")
+            except Exception:  # noqa: BLE001
+                pass
+            return False
 
     def _flat(self) -> str | None:
         from .autoupdate import bot_flat_reason
@@ -479,11 +555,15 @@ class RemoteControl:
             rec["tg"] = {k: v for k, v in tg.items() if k == "mid"}
         d.setdefault("done", {})[cid] = rec
         d["last"] = {"id": cid, **rec}
-        save_done(d, self.done_path)
+        self._ran[cid] = rec
+        self._save(d)
         self.log(f"[remote] {cmd} ({cid}): {status}: {msg}")
         if cmd in HANDSOFF_CMDS and status == "done" and not re.search(r"already stopped|never started", str(msg)):
-            from . import handsoff
-            handsoff.record(cmd, "phone", str(msg)[:160], now=now, path=self.handsoff_path)
+            try:                                       # the journal line only: never in the way of the owner's answer
+                from . import handsoff
+                handsoff.record(cmd, "phone", str(msg)[:160], now=now, path=self.handsoff_path)
+            except Exception as e:  # noqa: BLE001
+                self.log(f"[remote] hands-off journal not written: {e.__class__.__name__}: {e}")
         t, b, k = title or f"Remote {cmd}: {status}", str(msg)[:500], f"remote:{cid}:{status}"
         if reply is not None:                          # Telegram (engine/tg_cmd.py): the receipt is the reply to the owner's message
             ok = False
@@ -509,12 +589,13 @@ class RemoteControl:
     def _noticed(self, cid: str, res: dict):
         """Where the phone notice of command cid went (alert_bus result), kept in remote_done.json "last.notice". Never raises."""
         try:
-            d = load_done(self.done_path)
-            last = d.get("last") or {}
-            if last.get("id") == cid:
-                last["notice"] = {"ok": bool((res or {}).get("ok")), "line": notice_line(res), "t": int(self.clock())}
-                d["last"] = last
-                save_done(d, self.done_path)
+            with _DONE_MX:                           # read + write in one piece: else it wrote an old copy over a newer command's id
+                d = load_done(self.done_path)
+                last = d.get("last") or {}
+                if last.get("id") == cid:
+                    last["notice"] = {"ok": bool((res or {}).get("ok")), "line": notice_line(res), "t": int(self.clock())}
+                    d["last"] = last
+                    save_done(d, self.done_path)
         except Exception:
             pass
 
@@ -531,9 +612,11 @@ class RemoteControl:
             if not (getattr(bot, "cfg", None) or {}):
                 return "done", "the bot was never started: nothing to flatten"
             r = self._hook("flatten")
-            if not r.get("ok"):
-                return "failed", f"flatten NOT confirmed ({r.get('error') or (r.get('result') or {}).get('error')}): check NinjaTrader"
-            return "done", ("position closed" if r.get("had_position") else "no open position") + \
+            bad = extras_failed(r)
+            if not r.get("ok") or bad:
+                why = "; ".join(x for x in ((None if r.get("ok") else str(r.get("error") or (r.get("result") or {}).get("error"))), bad) if x)
+                return "failed", f"flatten NOT confirmed ({why}): check NinjaTrader"
+            return "done", ("position closed" if r.get("had_position") or extras_closed(r) else "no open position") + \
                 "; the bot keeps running, no new entry until the next trading day"
         if cmd == "stop":
             if not getattr(bot, "running", False):
@@ -542,9 +625,10 @@ class RemoteControl:
             if c.get("now") is True:
                 fr = self._hook("flatten")
                 r = self._hook("stop")
-                ok = fr.get("ok") and r.get("ok")
+                bad = extras_failed(fr)
+                ok = fr.get("ok") and r.get("ok") and not bad
                 return ("done" if ok else "failed"), ("flattened and stopped" if ok else
-                                                      f"flatten {fr.get('ok')} / stop {r.get('ok')}: check NinjaTrader")
+                                                      f"flatten {fr.get('ok')} / stop {r.get('ok')}{' / ' + bad if bad else ''}: check NinjaTrader")
             why = self._flat()
             if why:
                 d["pending_stop"] = {"id": c.get("id"), "t": int(now)}
@@ -803,7 +887,7 @@ class RemoteControl:
         """Screen + run ONE command (the control branch, an inbox file, or Telegram). Returns (id, cmd, status, msg) or None
         (silent). A restart/update that restarts exits the process here (hooks["exit"] in tests: row status "restarting")."""
         d = load_done(self.done_path)
-        done = d.get("done") or {}
+        done = {**(d.get("done") or {}), **self._ran}
         why = screen(c, now, done)
         cid, cmd = c.get("id"), str(c.get("cmd") or "").strip().lower()
         if why in ("blank", "duplicate"):
@@ -817,10 +901,16 @@ class RemoteControl:
             return (cid, cmd, "ignored", why)
         # marked BEFORE it runs: a crash or the restart itself never runs it twice
         d.setdefault("done", {})[cid] = {"cmd": cmd, "t": int(now), "status": "running", "msg": ""}
-        save_done(d, self.done_path)
+        self._ran[cid] = d["done"][cid]
+        if not self._save(d) and cmd not in SAFE_CMDS:       # an id that is not on disk would run again after a restart
+            self._finish(d, cid, cmd, "failed", "not run: the PC cannot save data/remote_done.json (disk full or locked)", now,
+                         reply=reply, tg=tg)
+            return (cid, cmd, "failed", "not run: remote_done.json cannot be saved")
         self._via_tg = reply is not None
         try:
             status, msg = self.run_cmd(c, d, now)
+        except Exception as e:  # noqa: BLE001           a command that broke is told, never left "running" without a word
+            status, msg = "failed", f"{cmd} NOT done ({e.__class__.__name__}: {str(e)[:120]}): send it again or do it at the PC"
         finally:
             self._via_tg = False
         if status == "restart":
@@ -849,7 +939,15 @@ class RemoteControl:
         to reply(text) instead of the phone notice. Returns [(id, cmd, status, msg)]; [] while the control pass runs."""
         now = self.clock() if now is None else now
         out = []
+        t0 = time.monotonic()
+        while self.busy and time.monotonic() - t0 < TG_WAIT_S:       # Telegram's offset is already saved: a command dropped here
+            time.sleep(0.05)                                         # would never be read again
         if self.busy:
+            if cmds and reply is not None:
+                try:
+                    reply("Not run: the PC is busy with another command. Send it again in a minute.")
+                except Exception:  # noqa: BLE001
+                    pass
             return out
         self.busy = True
         try:
@@ -867,6 +965,19 @@ class RemoteControl:
             self.busy = False
 
     # ---- one pass
+    def _cut_off(self, now):
+        """Once per process: a command the last server was still running when it died is never run again (it may have half worked),
+        and nobody was told (q-engine 12-26): told now, "failed"."""
+        if self._cut_checked:
+            return
+        self._cut_checked = True
+        for cid, rec in list((load_done(self.done_path).get("done") or {}).items()):
+            if isinstance(rec, dict) and rec.get("status") == "running" and cid not in self._ran \
+                    and 0 <= float(now) - float(rec.get("t") or 0) <= PENDING_MAX_S:
+                cmd = str(rec.get("cmd") or "?")
+                self._finish(load_done(self.done_path), cid, cmd, "failed", f"{cmd} was cut off: the PC program went down while doing it. "
+                             "It does not run again by itself: check NinjaTrader, then send it again if you still want it", now)
+
     def pending_tick(self, now=None):
         """A 'stop after flat' waits here: stop as soon as the bot is flat (or already stopped)."""
         now = self.clock() if now is None else now
@@ -904,14 +1015,18 @@ class RemoteControl:
             return out
         self.busy = True
         try:
-            self.pending_tick(now)
+            for fn in (self._cut_off, self.pending_tick):
+                try:
+                    fn(now)
+                except Exception as e:  # noqa: BLE001    an old 'stop once flat' that breaks never keeps a new KILL from being read
+                    self.log(f"[remote] {fn.__name__} failed: {e.__class__.__name__}: {e}")
             src = control_source(self.cwd, self._env(), self.remote)     # the backup repo when update_source.json names it
             f = fetch(self.cwd, src["remote"], self.branch, url=src["url"])
             d = load_done(self.done_path)
             if not f["ok"]:
                 if (d.get("fetch") or {}).get("error") != f["error"]:
                     d["fetch"] = {"error": f["error"], "t": int(now)}
-                    save_done(d, self.done_path)
+                    self._save(d)
                 if time.time() - self._err_at > 3600:
                     self._err_at = time.time()
                     self.log(f"[remote] {f['error']}")
@@ -920,7 +1035,7 @@ class RemoteControl:
             if d.get("fetch") or (d.get("seen") or {}).get("commit") != seen["commit"]:
                 d.pop("fetch", None)
                 d["seen"] = seen                      # written only when the control commit changes (not every minute)
-                save_done(d, self.done_path)
+                self._save(d)
             inbox = [(c, True) for t in f.get("inbox") or [] for c in parse(t)[:1]]     # one command per inbox file
             for c, from_inbox in [(c, False) for c in parse(f["text"])] + inbox:
                 row = self._one(c, now, quiet_old=from_inbox)
@@ -929,7 +1044,7 @@ class RemoteControl:
                 out.append((row[0], row[1], "done" if row[2] == "restarting" else row[2], row[3]))
                 if row[2] == "restarting":
                     return out
-            if out:
+            if any(isinstance(o[0], str) and ID_RE.match(o[0]) for o in out):       # a bad id is met every minute: no push for it
                 self._hook("beat")                   # a fresh heartbeat now: its "remote" line shows the result
             return out
         finally:

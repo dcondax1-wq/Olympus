@@ -315,6 +315,11 @@ def forming_open(df, secs: int, now: int):
         return None
 
 
+def _seen_t(k) -> int:
+    """A seen key's time (its first epoch-seconds field, 0 without one): the state file keeps the NEWEST keys, not a random part."""
+    return next((int(v) for v in k if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 1e9), 0)
+
+
 def safety_flat_due(now, flat_mod: int, all_hours: bool = False) -> bool:
     """The wall-clock safety flatten is due at `now`: 3 min after the day's flat minute, which is flat_mod or, on a CME
     early close (Dec 24 13:15 ET), 5 min before the halt (engine/cme_calendar.flat_cut; find-bot 2026-12-02: the safety net
@@ -878,8 +883,20 @@ class LiveBot:
         return clean_bars(df, secs, now)
 
     # ------------------------------------------------------------------ lifecycle
+    _start_mx = threading.Lock()
+
     def start(self, cfg: dict, spawn: bool = True):
-        """spawn=False (harness / tests): configure, restore state and arm routing, but do not start the poll thread."""
+        """spawn=False (harness / tests): configure, restore state and arm routing, but do not start the poll thread.
+        One start at a time (q-engine 12-26): `running` turns on only at the end, so a second START pressed meanwhile (dashboard,
+        phone, auto-resume) used to run as well and left two poll loops on the same accounts."""
+        if not self._start_mx.acquire(blocking=False):
+            return {"ok": False, "error": "a start is already in progress"}
+        try:
+            return self._start(cfg, spawn)
+        finally:
+            self._start_mx.release()
+
+    def _start(self, cfg: dict, spawn: bool = True):
         if self.running:
             return {"ok": False, "error": "already running"}
         old = self.thread
@@ -895,10 +912,16 @@ class LiveBot:
         if self.no_yahoo and self.cfg.get("data_source", "yahoo") == "yahoo":
             self.cfg["data_source"] = "ninjatrader"          # no Yahoo (owner 2026-10-19): NinjaTrader's bars are the feed
         if self.cfg["adapter"] != "paper" and not self.cfg.get("armed"):
+            self.cfg = {}                              # refused: as before any start (else the next stop() saves this blank state over
             return {"ok": False, "error": "non-paper adapters must be explicitly armed (armed=true)"}
-        if self.cfg["adapter"] not in ADAPTERS:
-            return {"ok": False, "error": f"unknown adapter {self.cfg['adapter']}"}
-        self.adapter = ADAPTERS[self.cfg["adapter"]](self.cfg)
+        if self.cfg["adapter"] not in ADAPTERS:        # today's ledger and kill flag)
+            bad, self.cfg = self.cfg["adapter"], {}
+            return {"ok": False, "error": f"unknown adapter {bad}"}
+        try:
+            self.adapter = ADAPTERS[self.cfg["adapter"]](self.cfg)
+        except Exception:
+            self.cfg = {}
+            raise
         self.started_at = int(self.clock())
         self.health["data_source"] = self.cfg.get("data_source", "yahoo")
         self.health["no_yahoo"] = self.no_yahoo
@@ -955,11 +978,32 @@ class LiveBot:
         return {"ok": True}
 
     def kill_switch(self):
-        """Flatten + stop. On paper this closes the simulated position. The flag persists for the rest of the day."""
+        """Flatten + stop. On paper this closes the simulated position. The flag persists for the rest of the day.
+        ok False + "error" (q-engine 12-26): an account whose flatten NinjaTrader did not take or confirm (it always answered ok True,
+        so the phone said "flattened everything" with a position still open). The rest is still flattened and the bot still stops."""
         self.kill = True
+        failed = []
+
+        def note(who, r):
+            for x in r if isinstance(r, list) else [r]:
+                if isinstance(x, dict) and x.get("ok") is False:
+                    failed.append(f"{x.get('id') or who}: {str(x.get('error') or 'not confirmed')[:120]}")
+
+        def each(who, obj):
+            """One account's own kill: an error there never keeps the next accounts from being flattened or the bot from stopping."""
+            try:
+                r = obj.kill(self.cfg.get("sym", "NQ"))
+            except Exception as e:  # noqa: BLE001
+                r = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
+                self._note_error(f"kill switch: {who} failed: {e.__class__.__name__}: {e}")
+            if isinstance(r, dict) and r.get("error") == "no adapter" and getattr(obj, "open_t", None) is None:
+                return                                     # never started, nothing open on it: nothing to flatten
+            note(who, r)
+
         if self._open_src and self._open_routed is not None:
             # a routed second-strategy position (engine/second.py): flattened the same way (NinjaTrader: FLATTENEVERYTHING)
-            self._second_flatten(self._open_routed, "KILL SWITCH", self.cfg.get("sym", "NQ"), int(self.clock()))
+            note("main account", self._second_flatten(self._open_routed, "KILL SWITCH", self.cfg.get("sym", "NQ"), int(self.clock()),
+                                                      scope="global"))
         elif self.state and self.state.get("position"):
             pos = self.state["position"]
             qty = self._open_qty if self._open_routed == pos.get("entry_t") and self._open_qty else pos.get("qty")
@@ -968,35 +1012,44 @@ class LiveBot:
             # book the flatten's P&L (marked at the market now) like every other exit: without it the kill exit counted
             # $0 in day_pnl_routed / eval_days, so the eval clock, the next trade's two_week size and the soft daily
             # loss all saw a loss that never happened as flat
-            pnl = self._kill_pnl(pos, q1)
+            # (only a trade that was really routed: a blocked entry the model still shows has no P&L of ours)
+            pnl = self._kill_pnl(pos, q1) if self._open_routed is not None and self._open_routed == pos.get("entry_t") else None
             # "scope": "global" = the owner's own kill (HOLD TO KILL / remote kill): the primary adapter may send NinjaTrader's
             # FLATTENEVERYTHING. Every other KILL SWITCH route (account B, extra accounts, remote flatten) stays on its own
             # account (engine/ninjatrader.kill, pre-launch audit 2026-10-25)
-            self._route({"sym": self.cfg.get("sym", "NQ"), "side": "exit", "qty": qty, "reason": "KILL SWITCH", "scope": "global",
-                         "entry_t": pos.get("entry_t"), "exit_t": int(self.clock()),
-                         **({"pnl": pnl, "pnl_est": True} if pnl is not None else {})})
+            note("main account", self._route({"sym": self.cfg.get("sym", "NQ"), "side": "exit", "qty": qty, "reason": "KILL SWITCH",
+                                              "scope": "global", "entry_t": pos.get("entry_t"), "exit_t": int(self.clock()),
+                                              **({"pnl": pnl, "pnl_est": True} if pnl is not None else {})}))
             self._flattened.add(pos.get("entry_t"))
             self._open_routed = None
         elif getattr(self.adapter, "kill_flattens_all", False):
             # broker adapters that can flatten the whole account (NinjaTrader FLATTENEVERYTHING) are told even when the
             # model shows no position: the broker may still hold one (desync, manual order, late fill)
-            self._route({"sym": self.cfg.get("sym", "NQ"), "side": "exit", "reason": "KILL SWITCH", "scope": "global", "entry_t": None})
+            note("main account", self._route({"sym": self.cfg.get("sym", "NQ"), "side": "exit", "reason": "KILL SWITCH",
+                                              "scope": "global", "entry_t": None}))
         if self.accts is not None:                  # every extra account is flattened too (engine/multi_account.py)
-            self.accts.kill(self.cfg.get("sym", "NQ"))
+            each("extra accounts", self.accts)
         if self.acct_b is not None:                 # and account B (engine/account_b.py)
-            self.acct_b.kill(self.cfg.get("sym", "NQ"))
+            each("account_b", self.acct_b)
         for ar in self._rapid_atlases():             # and ATLAS on each Rapid EOD (engine/rapid.py)
-            ar.kill(self.cfg.get("sym", "NQ"))
+            each("rapid_atlas", ar)
+        for px_ in list((getattr(self, "poseidon", None) or {}).values()):   # and each eval lane flatten_now closes (engine/poseidon_eval.py)
+            if px_.open_t is not None and px_.adapter is not None:
+                try:
+                    note(f"poseidon:{px_.acc_id}", px_.adapter.kill(scope="account"))
+                except Exception as e:  # noqa: BLE001
+                    note(f"poseidon:{px_.acc_id}", {"ok": False, "error": f"{e.__class__.__name__}: {e}"})
         if getattr(self, "acct_c", None) is not None:   # and account C (engine/account_c.py, BLITZ)
-            self.acct_c.kill(self.cfg.get("sym", "NQ"))
+            each("account_c", self.acct_c)
         for rb in rapid_blitzes_of(self):                # and BLITZ on each Rapid EOD 25K eval (engine/rapid_blitz.py)
-            rb.kill(self.cfg.get("sym", "NQ"))
+            each("rapid_blitz", rb)
         if getattr(self, "fleet", None) is not None:    # and every fleet follower (engine/fleet.py)
-            self.fleet.kill(self.cfg.get("sym", "NQ"))
+            each("fleet", self.fleet)
         self.stop()
-        self._log("risk", "KILL SWITCH: flattened and stopped")
+        self._log("risk", "KILL SWITCH: " + (f"stopped, flatten NOT confirmed ({'; '.join(failed)}): check NinjaTrader" if failed
+                                             else "flattened and stopped"))
         self._save_state()
-        return {"ok": True}
+        return {"ok": False, "error": "; ".join(failed)[:400], "stopped": True} if failed else {"ok": True}
 
     def flatten_now(self, reason: str = "REMOTE FLATTEN"):
         """Close the open position now and keep the bot running (engine/remote_ctl.py "flatten"). No kill flag; no new
@@ -1009,6 +1062,7 @@ class LiveBot:
         res = {"ok": True, "note": "flat: nothing to close"}
         legs = [lg for lg in (getattr(self.adapter, "legs", None) or []) if isinstance(lg, dict)
                 and lg.get("status") in ("entry_sent", "pending", "cancel_pending", "protected", "unprotected")]
+        had = self._open_routed is not None or bool(legs)       # really on the account (the model also shows trades never sent)
         if self._open_src and self._open_routed is not None:          # a routed second-strategy position
             pos = self._second_pos()
             self._second_flatten(self._open_routed, reason, sym, int(self.clock()))
@@ -1016,7 +1070,8 @@ class LiveBot:
         elif pos:
             qty = self._open_qty if self._open_routed == pos.get("entry_t") and self._open_qty else pos.get("qty")
             qty = int(qty or 0) + self._adds_qty(pos.get("entry_t"))
-            res = self._route({"sym": sym, "side": "exit", "qty": qty, "reason": reason, "entry_t": pos.get("entry_t")})
+            pnl = self._exit_pnl(pos)                # booked at the market now, as the kill switch does (it was $0)
+            res = self._route({"sym": sym, "side": "exit", "qty": qty, "reason": reason, "entry_t": pos.get("entry_t"), **pnl})
             self._flattened.add(pos.get("entry_t"))
             self._open_routed = None
         elif self._open_routed is not None or legs:
@@ -1059,7 +1114,11 @@ class LiveBot:
                 r = rb.kill(sym)
                 extras.append({"id": f"{rb.slot}_blitz" if rb.slot in ("rapid2", "rapid3") else "rapid_blitz", "ok": bool(r.get("ok")), "error": r.get("error")})
         if getattr(self, "fleet", None) is not None:                       # the fleet's followers (engine/fleet.py)
-            extras.extend(self.fleet.flatten_all(reason, sym))
+            try:
+                extras.extend(self.fleet.flatten_all(reason, sym))
+            except Exception as e:  # noqa: BLE001         # the rest below (the Sim lane, the state saved as flat) still runs
+                extras.append({"id": "fleet", "ok": False, "error": f"{e.__class__.__name__}: {e}"})
+                self._note_error(f"flatten: fleet failed: {e.__class__.__name__}: {e}")
         try:                                    # day-oflane-kill: the POSEIDON Sim lane (engine/of_lane.py, its own process) closes too:
             fp = os.path.join(os.path.dirname(self.state_path) or DATA_DIR, "of_lane_flatten.json")   # its runner reads it every 15 s
             with open(fp + ".tmp", "w", encoding="utf-8") as fh:
@@ -1069,10 +1128,10 @@ class LiveBot:
             extras.append({"id": "of_lane", "ok": True, "note": "flatten asked (the Sim lane closes within 15 s)"})
         except Exception as e:  # noqa: BLE001
             extras.append({"id": "of_lane", "ok": False, "error": f"{e.__class__.__name__}"})
-        self._log("risk", f"{reason}: " + ("position closed" if pos else "no open position") +
+        self._log("risk", f"{reason}: " + ("position closed" if had else "no open position") +
                   "; the bot keeps running, no new entries until the next trading day")
         self._save_state()
-        return {"ok": bool(res.get("ok")), "had_position": bool(pos), "result": res, "extras": extras}
+        return {"ok": bool(res.get("ok")), "had_position": had, "result": res, "extras": extras}
 
     def _kill_mark_px(self, pos):
         """The market at the kill: the forming 1m bar's open (NinjaTrader LE_BarFeed), else the model's last close."""
@@ -1093,6 +1152,14 @@ class LiveBot:
             d = 1 if pos.get("dir", 1) == 1 else -1
             return float(pos["entry"]) + d * (float(u) / float(q) + LIVE_COMM) / _lit.PV
         return None
+
+    def _exit_pnl(self, pos) -> dict:
+        """{"exit_t", "pnl", "pnl_est"} of a clock / phone flatten of the ROUTED position, at the market now (_kill_pnl), else {}:
+        without it the exit counted $0 in the day's loss, the eval days and the next trade's size (q-engine 12-26)."""
+        if not isinstance(pos, dict) or self._open_routed is None or pos.get("entry_t") != self._open_routed:
+            return {}
+        pnl = self._kill_pnl(pos, int(self._open_qty or pos.get("qty") or 0))
+        return {"exit_t": int(self.clock()), "pnl": pnl, "pnl_est": True} if pnl is not None else {}
 
     def _kill_pnl(self, pos, qty):
         """$ of the kill-switch flatten at the routed size (first entry + every routed add), at the market now, costs in."""
@@ -1439,12 +1506,18 @@ class LiveBot:
                 "blocked_entries": sorted(self._blocked_entries),
                 "flattened": sorted(self._flattened), "no_entries_day": self._no_entries_day, "provisional": {str(k): v for k, v in self._provisional.items()},
                 "open_src": self._open_src, "second_prov": {str(k): v for k, v in self._second_prov.items()},
-                "seen": [list(k) for k in list(self.seen)[-2000:]], "ledger": self.ledger[-300:],
+                "seen": [list(k) for k in sorted(list(self.seen), key=_seen_t)[-2000:]], "ledger": self.ledger[-300:],
                 "week_exits": self.lit_week_hist() if self.cfg else [], "eval_days": self.eval_days() if self.cfg else {},
                 "day_pnl_routed": self.day_pnl_routed(), "trades_today": self.trades_today(),
                 **({"state_block_day": self._state_block_day} if self._state_block_day else {})}
 
+    _save_mx = threading.RLock()          # one writer at a time: the poll, the server's and the phone's threads share one .tmp file
+
     def _save_state(self):
+        with self._save_mx:
+            self._save_state_locked()
+
+    def _save_state_locked(self):
         if not self.cfg:
             return
         try:
@@ -2422,7 +2495,7 @@ class LiveBot:
         except Exception:
             return False
 
-    def _second_flatten(self, et_, reason, sym, now, px=None):
+    def _second_flatten(self, et_, reason, sym, now, px=None, scope=None):
         """Close the routed second-strategy position at market now (15-minute cut, 15:55, LIT priority, NO TRADE); its $ is
         booked from the market now (the forming bar's open) and corrected to the strategy's own exit when that is known."""
         pv = self._second_prov.get(int(et_)) or {}
@@ -2439,12 +2512,14 @@ class LiveBot:
         self._log("risk" if reason in ("LIT PRIORITY", "NO TRADE") else "system",
                   f"Second strategy {pv.get('short')} {_et(int(et_)):%H:%M} ET: {reason} - flatten {q} MNQ at market"
                   + (f" (~{px:,.2f})" if px is not None else ""))
-        self._route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "entry_t": int(et_), "exit_t": int(now), "pnl": pnl,
-                     "pnl_est": True, "src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv)})
+        res = self._route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "entry_t": int(et_), "exit_t": int(now), "pnl": pnl,
+                           "pnl_est": True, "src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv),
+                           **({"scope": scope} if scope else {})})       # "global": only the owner's kill switch
         pv["flat"] = {"reason": reason, "t": int(now), "px": px}
         if self._open_routed is not None and int(self._open_routed) == int(et_):
             self._open_routed, self._open_src = None, None
         self._push_second_outcome(pv, reason, pnl, int(now), q)
+        return res
 
     def _second_preempt(self, sym, ent, now):
         """LIT is entering while a routed second-strategy trade is open: close that trade at market first."""
@@ -3541,7 +3616,7 @@ class LiveBot:
             from . import account_b as _ab
             self.acct_b = _ab.build(self, ab)
         except Exception as e:
-            self.acct_b = None
+            self.acct_b, self._acct_b_sig = None, "retry"       # q-engine 12-26: tried again at the next poll (one locked file kept it off until a restart)
             self._note_error(f"account B NOT started: {e.__class__.__name__}: {e}")
 
     def _account_b_tick(self, df5, df1, sym, now):
@@ -3601,7 +3676,7 @@ class LiveBot:
             from . import account_c as _ac
             self.acct_c = _ac.build(self, blk)
         except Exception as e:
-            self.acct_c = None
+            self.acct_c, self._acct_c_sig = None, "retry"
             self._note_error(f"account C NOT started: {e.__class__.__name__}: {e}")
 
     def _account_c_tick(self, df5, df1, sym, now):
@@ -3949,10 +4024,14 @@ class LiveBot:
         late_after = 2 * secs + 60
         self._confirm_provisional(pos, en, res, sym)
         # desync: we routed an entry the engine no longer knows about (no open position, no completed trade with it)
-        if self._open_routed is not None and not self._open_src:     # a routed second-strategy position is checked by its own pass
+        if self._open_routed is None:
+            self.health["desync"] = False                            # nothing routed is open any more: the warning ends (it never did)
+        elif not self._open_src:     # a routed second-strategy position is checked by its own pass
             known = (pos and pos.get("entry_t") == self._open_routed) or (en and en.get("entry_t") == self._open_routed) \
                 or getattr(self, "_pv_wait", None) == self._open_routed or any(t["entry_t"] == self._open_routed for t in res["trades"])
-            if not known and not self.health["desync"]:
+            if known:
+                self.health["desync"] = False
+            elif not self.health["desync"]:
                 self.health["desync"] = True
                 self._log("risk", f"DESYNC: entry routed at {_et(self._open_routed):%H:%M} ET is no longer in the model (feed revision?). "
                                   "Check the broker position by hand.")
@@ -3964,12 +4043,15 @@ class LiveBot:
         e = _et(now)
         past_flat = safety_flat_due(now, flat_mod, self._lit_all_hours())   # LIT all_hours: 18:00-24:00 is the next day
         if self._open_routed is not None and past_flat and self._open_routed not in self._flattened \
-                and pos is not None and pos.get("entry_t") == self._open_routed and not self._hand_waiting(self._open_routed, now):
-            self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and the model still shows "
-                              f"the position (feed age {self.health.get('data_age_s')}s) - flattening from the clock")
+                and ((pos is not None and pos.get("entry_t") == self._open_routed)
+                     or (not self._open_src and self.health["desync"])) and not self._hand_waiting(self._open_routed, now):
+            # (or the model lost it, DESYNC: q-engine 12-26: it was never closed here and stayed "open" for the next days, holding ATLAS back)
+            p0 = pos if pos is not None and pos.get("entry_t") == self._open_routed else None
+            self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and "
+                              f"{'the model still shows the position' if p0 else 'the routed position is no longer in the model'} (feed age {self.health.get('data_age_s')}s) - flattening from the clock")
             self._flattened.add(self._open_routed)
-            self._route({"sym": sym, "side": "exit", "qty": int(self._open_qty or pos.get("qty") or 0) + self._adds_qty(self._open_routed),
-                         "reason": "TIME SAFETY", "entry_t": self._open_routed})
+            self._route({"sym": sym, "side": "exit", "qty": int(self._open_qty or (p0 or {}).get("qty") or 0) + self._adds_qty(self._open_routed),
+                         "reason": "TIME SAFETY", "entry_t": self._open_routed, **self._exit_pnl(p0)})
             self._open_routed = None
         ent = pos or en
         if ent and ent["entry_t"] >= start - secs and ("entry", ent["entry_t"]) not in self.seen:
@@ -4197,9 +4279,17 @@ class LiveBot:
             self._note_error(f"price-limit check failed: {e.__class__.__name__}: {e}")
         try:
             from . import guards
-            return guards.entry_block(self, ent, self._entry_action(ent, q, sym), q, now)
+            why = guards.entry_block(self, ent, self._entry_action(ent, q, sym), q, now)
+            if why:
+                return why
         except Exception as e:
             self._note_error(f"guards failed: {e.__class__.__name__}: {e}")
+        try:                                    # a guard that broke lets the entry through; the owner's own pause must still hold
+            from . import entry_pause
+            why = entry_pause.problem(self, now)
+            return f"GUARD {why}" if why else None
+        except Exception as e:
+            self._note_error(f"pause check failed: {e.__class__.__name__}: {e}")
             return None
 
     def _guard_routed(self, entry_t):
@@ -4517,7 +4607,7 @@ class LiveBot:
             else:
                 self._flattened.add(int(et_))
                 self._route({"sym": sym, "side": "exit", "qty": int(self._open_qty or 0) + self._adds_qty(int(et_)),
-                             "reason": "TIME SAFETY", "entry_t": int(et_)})
+                             "reason": "TIME SAFETY", "entry_t": int(et_), **self._exit_pnl((self.state or {}).get("position"))})
                 self._open_routed = None
             self._save_state()
         except Exception as e:
