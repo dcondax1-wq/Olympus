@@ -1,0 +1,7 @@
+{"lane": "m-paper", "done": false, "summary": "A paper desk with simulated money now tests the meme coin ideas forward in time; it began tonight, so nothing is proven yet.",
+ "items": [
+  {"t": "Paper desk with seven desks, each a simulated $1,000: new coins for an hour (live, and read from the chain), a random-coin control, cash, bitcoin, and two rules that failed the test", "k": "new", "p": "memelab/paper/desk.py"},
+  {"t": "A ledger where every line carries the hash of the line before it: a changed, lost or swapped line stops the desk", "k": "new", "p": "memelab/paper/ledger.py"},
+  {"t": "26 checks without network: no price from before the decision, dead = $0, limits hold, run twice = same ledger, nothing can reach a wallet", "k": "test", "p": "memelab/tests/test_paper.py"}],
+ "wire": ["nightly run (cloud or PC, needs memelab/odds merged): python -X utf8 -m memelab.paper nightly", "commit after each run: memelab/paper/ledger/*.jsonl and research/memelab/paper_state.json"],
+ "left": []}
