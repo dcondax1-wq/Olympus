@@ -1,6 +1,7 @@
 """Live check, paper: tomorrow's max / min from 122 ensemble runs a city (GEFS, ECMWF, ICON through Open-Meteo, free, no key), kept in ensembles.jsonl because no free archive keeps the
 members. Later days can then be tested with the true ensemble spread.
 python forward.py log            one row a city and kind for tomorrow (and today), no Kalshi request
+python forward.py calm            tonight's paper picks; `settle` reads their results
 python forward.py score          rows whose day is over, against the NWS climate report"""
 import json, time, urllib.request, zoneinfo
 from lib import *
@@ -37,6 +38,30 @@ def log():
     print("rows", n)
 
 
+def calm():
+    """tonight's paper picks of the calm-favourite rule at the real ask, with what was on offer. Run once an evening from 15:00 to midnight local. -> forward_bets.jsonl"""
+    import kx
+    sys.path.insert(0, os.path.join(HERE, "../../..")); from kalshilab.strategies.k_weather_calm import CITIES, blend, FROM, CALM
+    now = dt.datetime.now(dt.timezone.utc); F = os.path.join(HERE, "forward_bets.jsonl"); had = {json.loads(l)["event"] for l in open(F)} if os.path.exists(F) else set()
+    for s, (city, st, off) in CITIES.items():
+        loc = now + dt.timedelta(hours=off); day = loc.date() + dt.timedelta(1); ev = f"{s}-{day.strftime('%y%b%d').upper()}"
+        if ev in had or loc.hour < FROM: continue
+        b = blend(st, day, now)
+        if not b or b[1] > CALM: continue
+        ms = (kx.get("markets", fresh=True, event_ticker=ev) or {}).get("markets", []); q = [(float(m["yes_bid_dollars"] or 0), float(m["yes_ask_dollars"] or 1), m) for m in ms]
+        if len(q) < 4: continue
+        x = max(q, key=lambda z: z[0] + z[1]); m = x[2]; ok = x[1] - x[0] <= .0601 and .02 <= x[1] <= .98
+        row = dict(at=now.isoformat(timespec="seconds"), event=ev, ticker=m["ticker"], bucket=m.get("yes_sub_title"), side="yes", bid=x[0], ask=x[1], fee=fee(x[1]), on_offer=float(m.get("yes_ask_size_fp") or 0), blend=b[0], spread=b[1], bet=ok)
+        open(F, "a").write(json.dumps(row) + "\n"); print(row)
+
+
+def settle():
+    """results of the paper picks whose market is settled"""
+    import kx
+    R = [json.loads(l) for l in open(os.path.join(HERE, "forward_bets.jsonl"))]; res = {m["ticker"]: m.get("result") for i in range(0, len(R), 100) for m in kx.get("markets", fresh=True, tickers=",".join(r["ticker"] for r in R[i:i + 100]))["markets"]}
+    P = [(res[r["ticker"]] == "yes") - r["ask"] - r["fee"] for r in R if r["bet"] and res.get(r["ticker"]) in ("yes", "no")]; print("settled", len(P), "won", sum(p > 0 for p in P), "cents a contract", round(100 * float(np.mean(P)), 1) if P else None)
+
+
 def score():
     c = {}; P = collections.defaultdict(list)
     for l in open(LOG):
@@ -49,4 +74,4 @@ def score():
     for k, v in sorted(P.items()): e = np.array(v); print(k, "n", len(v), "bias", round(e[:, 0].mean(), 2), "typical miss", round(float(np.sqrt((e[:, 0] ** 2).mean())), 2), "ensemble spread", round(e[:, 1].mean(), 2))
 
 
-if __name__ == "__main__": dict(log=log, score=score)[sys.argv[1]]()
+if __name__ == "__main__": dict(log=log, score=score, calm=calm, settle=settle)[sys.argv[1]]()
