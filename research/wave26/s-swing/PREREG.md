@@ -59,3 +59,9 @@ Halves: 1971-1998 and 1999-2026. "After publication" = from 1 January of the yea
 2. After tax: sold within a year 24%, longer 15%, losses carried forward (illustration, not advice). Dividend sensitivity: +2% a year before 2003.
 3. Savings plan, same dollars every month: buy at once / keep cash until 5%, 10%, 20% below the 252-day high (4 variants). Lump sum at once against 12 monthly parts.
 4. In $ for $10,000 and for 1 MNQ / 1 MES, with the worst drop in $.
+
+## Addendum A (after the data check, still before any rule was run)
+- The official total-return files disagree with the price index by up to 1.8% on single days in 2003-2004 (reversed the next days). Dividends are
+  therefore added from 2005-01-01 only; a later day that differs by more than 0.5% uses the price return.
+- Every rule is scored from 1972-06-01, so each has its look-back (15 months). First half = 1972-06 to 1998-12.
+- The shift test uses the whole span 1972-2026; "after publication" is a separate bar without its own p-value.
