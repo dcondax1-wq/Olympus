@@ -12,8 +12,8 @@
  * team wave 12-25 (t-hubs-a): every wall is a glass dish on one steel rod. A pool that is still full holds real liquid (it reflects the
  * room, bends light into caustics, ripples when price is near); when price has swept it the dish drains and stands empty. Price is a pearl
  * on the rod and lights the dishes near it. The particle pools, sparks and pulsing are gone. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=2';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=9';
+import { GLSL, NOISE, noiseTile, WVERT, polish, lines, segs, filmed, sheet } from './filmkit.js?v=3';
 
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* the session's phases (ET minutes, the session runs 18:00 -> 17:00) and their helix colours: Asia blue, London pink, New York ice */
@@ -65,7 +65,7 @@ const hub = {
     const near = full.slice().sort((a, b) => a.dist - b.dist)[0];
     return (draw ? 'Likeliest visit ' + H.int(draw.px) + ' (' + draw.name + ', ' + draw.p + '%), ' + H.int(Math.abs(draw.px - price)) + ' pts ' + (draw.px >= price ? 'up' : 'down') + '. '
       : 'Price ' + H.int(price) + '. ') + full.length + ' of ' + pools.length + ' stop pools still full (' + up + ' above, ' + (full.length - up) + ' below)'
-      + (near ? '; nearest: ' + near.label.toLowerCase() + ', ' + H.int(near.dist) + ' pts away' + (near.odds ? ' (walls that close were hit ' + Math.round(near.odds.p * 100) + '% of the time).' : '.') : '.');
+      + (near ? '; nearest: ' + near.label.toLowerCase() + ', ' + H.int(near.dist) + (Math.round(near.dist) === 1 ? ' point away' : ' points away') + (near.odds ? ' (walls that close were hit ' + Math.round(near.odds.p * 100) + '% of the time).' : '.') : '.');
   },
   one(data) {                                               // 12-25: one plain sentence; the longer line stays in 'More'
     sheet(hub.full(data));

@@ -33,6 +33,13 @@ const DUE_MIN = 20 * 60 + 30;          // a session's files are due once the nig
 const BAD = /\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount/i;
 const BOTS = /\b(LIT|ATLAS|Zlarior|Rapid|EMA)\b/;   // the hidden bot is never named here: the public build already scrubs it from the data
 /** a text the strip may show (null when it carries an account word, a $ amount or a bot name) */
+/** a nightly headline in plain words (q-charts 12-26): no ISO dates, no 'in 33 days' counted the night before (the live clock counts), no lean on a 1-point gap */
+export function sayHead(s) {
+  if (!s) return null;
+  const m = /^Dealers lean \w+: ([\d,.]+) \(([^)]*)\) is the most likely visit at (\d+)%, ([\d,.]+) the other way at (\d+)%\. /.exec(s);
+  if (m && Math.abs(m[3] - m[5]) < 5) s = 'No side stands out: ' + m[3] + '% to reach ' + m[1] + ' (' + m[2] + '), ' + m[5] + '% to reach ' + m[4] + '. ' + s.slice(m[0].length);
+  return s.replace(/\(in \d+ days?, /, '(').replace(/\b\d{4}-(\d\d)-(\d\d)\b/g, (_, mo, d) => MON[+mo - 1] + ' ' + +d).replace(/FOMC minutes (\w+ \d+) (\d\d:\d\d) ET/, 'Fed minutes, $1, $2 ET').replace(/ for it in the repo\b/, ' on file');
+}
 export function stripSafe(s) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return !s || BAD.test(s) || BOTS.test(s) ? null : s; }
 
 /* ------------------------------------------------------------------ dates (ET wall clock; days as 'YYYY-MM-DD') */
@@ -121,7 +128,7 @@ export async function strip(id) {
   const files = await Promise.all(cfg.files.map((f) => get(ROOT + f)));
   const [scores, today] = cfg.grade ? await Promise.all([get(ROOT + 'nq/hubs/scores.json'), get(ROOT + 'nq/hubs/today_grade.json')]) : [null, null];
   let day = null, head = null;
-  for (const j of files) { if (!day) day = fileDay(j); if (!head && j && typeof j.headline === 'string') head = stripSafe(j.headline); }
+  for (const j of files) { if (!day) day = fileDay(j); if (!head && j && typeof j.headline === 'string') head = sayHead(stripSafe(j.headline)); }
   const one = W.HUB && W.HUB.one;
   if (head && one && head.replace(/\W/g, '') === String(one).replace(/\W/g, '')) head = null;      // the same words are already under the title
   const fr = freshness(day);

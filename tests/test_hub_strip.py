@@ -222,7 +222,7 @@ def browser():
                     elif hub not in GRADED:
                         check(tag + ": ungraded: no 'how right' chip", not r["right"], r["right"])
                     if heads.get(hub) and hub != "scout":
-                        check(tag + ": the file's headline shows as 'What it means'", r["means"] and r["means"]["vis"] and r["means"]["t"].split(" ", 3)[-1][:20] in heads[hub], r["means"])
+                        check(tag + ": the file's headline shows as 'What it means'", r["means"] and r["means"]["vis"] and (r["means"]["t"].split(" ", 3)[-1][:20] in heads[hub] or (hub == "liquidity" and "No side stands out: " in r["means"]["t"])), r["means"])
                     bad = ACCOUNT_WORDS.search(r["text"]) or BOT_WORDS.search(r["text"])
                     check(tag + ": no $ / account word / bot name in the strip", not bad, bad.group(0) if bad else "")
                     check(tag + ": no sideways scroll", r["sw"] <= r["vw"] + 1, r["sw"])

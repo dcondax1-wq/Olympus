@@ -51,7 +51,7 @@ def static():
           all(c in css for c in ("#0f1012", "#4baff1", "#77db89")) and not any(v in css.lower() for v in ("#9d59ee", "#3e255e", "#4d2e76", "#16131e")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "market.html"), encoding="utf-8").read()
     check("a. market.html: core before page script, nqnav dock, the four sections, paper line",
-          h.index("marketcore.js") < h.index("market.js?v=") and "nqnav.js" in h and all(s in h for s in ("What to expect today", "The hubs", "Levels around price", "How sure is it?", "nothing here trades")))
+          h.index("marketcore.js") < h.index("market.js?v=") and "nqnav.js" in h and all(s in h for s in ("What to expect next", "The hubs", "Levels around price", "How sure is it?", "nothing here trades")))
     for f in re.findall(r'href="([a-z_]+\.html)"', h):
         check(f"a. market.html links a real page: {f}", os.path.exists(os.path.join(NQ, f)))
     js = open(os.path.join(NQ, "market.js"), encoding="utf-8").read()

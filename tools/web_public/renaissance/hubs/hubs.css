@@ -222,7 +222,7 @@ body.has-scout .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 128px); }
 .hub-strip.is-head.is-means .hub-means { display: block; }
 /* day-1220-hubs-rates: Rates & Fed only: TIPS numbers in the curtain's teal; on a phone the statement redline folds to 2 lines (a tap opens it) */
 .hub-rates .hub-stats .c-t b { color: #3FE0C5; }
-:where(:root[data-theme="light"]) .hub-rates .hub-stats .c-t b { color: #0B7F6E; }
+:where(:root[data-theme="light"]) .hub-rates .hub-stats .c-t b { color: #096B5D; }
 @media (max-width: 899px) {
   .hub-rates .rt-red:not(:empty), body.hub-rates.has-one .hub-cap { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .hub-rates .rt-red.is-open, body.hub-rates.has-one .hub-cap.is-open { display: block; }

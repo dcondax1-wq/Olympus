@@ -260,3 +260,7 @@ main .of-fold.of-fold { margin: 0; border-top: 1px solid var(--line) !important;
 .of-vgrid :is(.of-cmp, .of-cmp-row, .of-cmp-bar) { padding: 0; border: 0; } .of-vgrid :is(.of-cmp, .of-cmp-row) { background: none; } .of-vgrid .of-cmp-bar { height: 8px; border-radius: 4px; }
 .ofs-ax { font-size: 13px; }
 @media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } main > * { min-width: 0; } }
+
+/* q-charts 12-26: light mode is the dark page turned over, so a loss needs a lighter red here to land dark enough there */
+:root[data-scheme="light"] { --red: #ffa6ae; }
+.of-trade .r.dn { color: #ff7480; } :root[data-scheme="light"] .of-trade .r.dn { color: #ffa6ae; }
