@@ -1,6 +1,6 @@
 {
  "lane": "q-accounts",
- "done": false,
+ "done": true,
  "summary": "The account pages show your real last balances again, and ATLAS's first payout is $921 away in profit but needs about $1,352 because of the 50% best-day rule.",
  "items": [
   {
@@ -271,6 +271,8 @@
  ],
  "wire": [],
  "left": [
+  "business/pass.html is retired (it sends a person to business/), but its pass.json still lists the live-phrase step and says Zlarior 25K #2 first pays $1,000 at $2,100, while your rule is $250 at $1,350; the text comes from engine/pass_protocol.py, off limits here",
+  "test_payfan 15/16: it expects a late-December ATLAS payout, the file now says Jan 18; the same on a copy without these edits",
   "olympus/pulse.js tradeStats counts a signal once per account: the journal page's streak card says 8 losses where 3 signals in a row lost (then two break-evens); shared file, not changed",
   "edge_chip.js still says ZEUS edge on My MFFU Accounts; shared file, not changed",
   "tests that need Python's playwright could not run here",
