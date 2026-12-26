@@ -84,6 +84,16 @@
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
+   "t": "Best lead, not proof: three days before a release, buy NO on the strike nearest 50c: +13.5% per $1 (range +0.4% to +26.1%), 173 bets on 114 release days. The evening before, the same rule makes -0.1%, and 40 tries give a t of 2.76 by luck against its 2.04. Frozen today, scored only on new releases.",
+   "k": "result",
+   "p": "research/kalshi26/k-econ/PREREG.md"
+  },
+  {
+   "t": "The public inflation nowcast stops moving about a week before the number: in 90 of 90 CPI strikes checked it was the same 7 days and 3 days before, so there is no fresh news in it to trade.",
+   "k": "found",
+   "p": "research/kalshi26/k-econ/vintages.py"
+  },
+  {
    "t": "Placebo: the nowcast of the release BEFORE, same rule: -10.5% per $1 (range -22.3% to +2.2%), 434 bets on 61 release days.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"

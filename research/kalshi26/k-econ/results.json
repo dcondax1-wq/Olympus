@@ -1,5 +1,5 @@
 {
- "made": "2026-12-26T23:18Z",
+ "made": "2026-12-26T23:19Z",
  "markets": 3844,
  "releases": 479,
  "first": "2021-07-12",
@@ -8,6 +8,36 @@
  "variants": 40,
  "luck_bar_t": 2.76,
  "passed": [],
+ "lead": {
+  "rule": "S 72h middle no",
+  "all": {
+   "n": 173,
+   "days": 114,
+   "won": 0.63,
+   "price": 0.54,
+   "cents": 7.49,
+   "per$": 0.135,
+   "lo": 0.0041,
+   "hi": 0.2609,
+   "t": 2.04,
+   "worst_run": 7
+  },
+  "since_frozen": {
+   "n": 0
+  },
+  "same_rule_12h": {
+   "n": 341,
+   "days": 194,
+   "won": 0.531,
+   "price": 0.516,
+   "cents": -0.04,
+   "per$": -0.0008,
+   "lo": -0.11,
+   "hi": 0.106,
+   "t": -0.01,
+   "worst_run": 7
+  }
+ },
  "pooled": {
   "nowcast 12h raw": {
    "all": {
