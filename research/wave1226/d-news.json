@@ -72,16 +72,17 @@
  "wire": [
   "tools/hubs/nightly.py DATA_HUBS: add `python -X utf8 tools/hubs/fedvoice_build.py` and `python -X utf8 tools/hubs/headlines_build.py` (after the NQ bars; first run about 3 minutes, then seconds)",
   "renaissance/hubs/strip.js STRIP_HUBS: fedvoice: { files: ['nq/hubs/fedvoice.json'] }, headlines: { files: ['nq/hubs/headlines.json'] },",
-  "tools/hubs/hub_posters.py HUBS: add \"fedvoice\", \"headlines\"",
   "renaissance/data.js + intel/registry.json: The Fed's voice | Every Fed statement since 2019 as one vase of words: wide asks for higher rates, narrow for lower | hubs/fedvoice.html | poster-fedvoice.jpg",
   "renaissance/data.js + intel/registry.json: Headlines | Every official release and how hard it shook NQ, with the next ones and their usual size | hubs/headlines.html | poster-headlines.jpg",
-  "sw.js: bump the cache name (python tools/bump_versions.py --apply); not touched on this branch"
+  "sw.js: bump the cache name (python tools/bump_versions.py --apply); not touched on this branch",
+  "tools/hubs/hub_posters.py HUBS: add \"fedvoice\", \"headlines\" (both posters are already made, 720x794, under 60 KB)"
  ],
  "left": [
   "bls.gov and dol.gov refuse automatic readers: CPI, jobs and claims days come from the St. Louis Fed's release list and the repo's own calendar",
   "Fed Chair speeches of 2023 and 2024 are missing: the Fed's calendar file skips those years and gives no hour elsewhere that was checked",
   "No official record of forecasts exists for free, so the hub cannot say whether a number was a surprise",
   "The tone is a word count, not an opinion: it was not compared with a paid or academic index",
-  "Not opened on a real iPhone; checked in Chromium at phone and desktop size"
+  "Not opened on a real iPhone; checked in Chromium at phone and desktop size",
+  "Commit 736420f38 on branch night-1226-d-mega has this lane's message by mistake (a shared push script was swapped); its files are d-mega's own, nothing lost"
  ]
 }
