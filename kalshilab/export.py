@@ -58,7 +58,7 @@ def state(paper, cfg, at, sources, warnings):
     p = cfg["policy"]
     used = 100 * st["deployed"] / st["equity"] if st["equity"] else 0.0
     return _r({"v": 1, "version": VERSION, "at": at, "mode": "paper", "live": False, "execution": "off: this build has no way to send an order", "sources": sources, "warnings": warnings,
-               "policy": {"kellyFraction": p["kelly_fraction"], "uncertaintyWeight": p["uncertainty"], "maxPerTradePct": 100 * p["max_trade"], "maxPerEventPct": 100 * p["max_event"],
+               "policy": {"kellyFraction": p["kelly_fraction"], "uncertaintyWeight": p["uncertainty"], "maxPerTradePct": 100 * p["max_trade"], "maxPerTradeUnprovenPct": 100 * p["max_trade_unproven"], "maxPerEventPct": 100 * p["max_event"],
                           "maxCorrelatedPct": 100 * p["max_group"], "maxCategoryPct": 100 * p["max_category"], "maxTotalPct": 100 * p["max_total"], "minCashPct": 100 * p["min_cash"],
                           "shrinkFromDrawdownPct": 100 * p["dd_start"], "stopDrawdownPct": 100 * p["dd_stop"], "maxShareOfBookPct": 100 * p["max_depth"], "minEdgeCents": 100 * p["min_net_edge"], "status": "provisional"},
                "account": {"start": st["start"], "equity": st["equity"], "cash": st["cash"], "deployed": st["deployed"], "realized": st["realized"],
@@ -76,18 +76,25 @@ def paper_json(paper, at):
     pos = [{**{k: p.get(k) for k in keep}, **per(p), "mark": paper.marks.get(p["pos"]), "id": p["sid"], "riskPct": 100 * p["cost"] / st["equity"]} for p in st["open"].values()]
     tr = [{**{k: p.get(k) for k in keep}, **per(p), "id": p["sid"], "pnl": p["pnl"], "paid": p["paid"], "closedAt": p["closedAt"], "results": p["results"]} for p in st["closed"]]
 
+    vers = paper.cfg.get("versions") or {}
+
+    def name(p, key):                                    # an older version of a rule keeps its own line: "metals_clock (before clock-2)"
+        now = vers.get(p.get("strategy")) if key == "strategy" else None
+        return str(p.get(key)) if not now or p.get("version") == now else f"{p['strategy']} (before {now})"
+
     def by(key):
         g = {}
         for p in st["closed"]:
-            g.setdefault(str(p.get(key)), []).append(p)
+            g.setdefault(name(p, key), []).append(p)
         out = {k: metrics.trades(v) for k, v in g.items()}
         for p in st["open"].values():
-            out.setdefault(str(p.get(key)), {"n": 0, "events": 0, "net": 0.0, "fees": 0.0})
-            out[str(p.get(key))]["open"] = out[str(p.get(key))].get("open", 0) + 1
+            k = name(p, key)
+            out.setdefault(k, {"n": 0, "events": 0, "net": 0.0, "fees": 0.0})
+            out[k]["open"] = out[k].get("open", 0) + 1
         return out
     opened, miss = len(st["open"]) + len(st["closed"]), len(paper.led.kind("miss"))
     s = {**metrics.trades(st["closed"]), "opened": opened, "missed": miss, "fillRate": opened / (opened + miss) if opened + miss else None, "drawdown": metrics.drawdown(st["curve"], st["start"]),
-         "forecast": metrics.forecast(paper.led.kind("outcome")), "feesPaid": st["fees"]}
+         "forecast": metrics.forecast([r for r in paper.led.kind("outcome") if r.get("version") == vers.get(r.get("strategy"), r.get("version"))]), "feesPaid": st["fees"]}
     return _r({"at": at, "kind": "paper", "positions": pos, "trades": tr[-400:], "equity": thin(st["curve"]), "byStrategy": by("strategy"), "byCategory": by("category"), "stats": s,
                "note": "Paper only. Fills are made on a second look at the real book, with half its size, exact fees in. Open positions are valued at the bid. 100 = the start."}, 6)
 

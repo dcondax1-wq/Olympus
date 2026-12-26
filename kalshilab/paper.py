@@ -93,7 +93,7 @@ class Paper:
                 why = z["limit"]
             while n >= 1:
                 x, fills = price_it(s, ctx, n, self.cfg["paper"]["depth_share"], None if s.get("legs") else s["maxPrice"])
-                if x and x["net"] >= pol["min_net_edge"]:
+                if x and (s.get("test") or x["net"] >= pol["min_net_edge"]):
                     break
                 why, x = fills if x is None else "the edge was gone on the second look", None
                 n //= 2
@@ -107,7 +107,7 @@ class Paper:
             legs = [{"ticker": g["ticker"], "side": g["side"].upper(), "avg": round(f.avg, 6), "fee": round(f.fee, 6)} for g, f in zip(legs_of(s), fills)]
             self.led.add("open", at, pos=f"P{len(self.led.rows)}", sid=s["id"], strategy=s["strategy"], level=s["level"], event=s["event"], group=s["group"],
                          category=s["category"], title=s["title"], contract=s["contract"], side=s["side"], qty=n, legs=legs, payout=pay, cost=round(cost, 6),
-                         fee=round(fee, 6), slip=round((x["avg"] - s["price"]) * n * pay, 6), fair=round(s["fair"], 6), lo=round(s["lo"], 6), ev=round(x["net"] * n * pay, 6), settles=s["settles"])
+                         fee=round(fee, 6), slip=round((x["avg"] - s["price"]) * n * pay, 6), fair=round(s["fair"], 6), lo=round(s["lo"], 6), ev=round(x["net"] * n * pay, 6), settles=s["settles"], **({"version": s["version"]} if s.get("version") else {}))
             for g, f in zip(legs_of(s), fills):
                 ctx.books[g["ticker"]].take(g["side"], f.levels)
             pf.add(s, cost)
@@ -155,7 +155,7 @@ class Paper:
         for sid, s in watch.items():
             if s["ticker"] in val:
                 v = val[s["ticker"]]
-                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s["price"], mid=s.get("mid"), won=v if s["side"].upper() == "YES" else round(1 - v, 4))
+                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s["price"], mid=s.get("mid"), **({"version": s["version"]} if s.get("version") else {}), won=v if s["side"].upper() == "YES" else round(1 - v, 4))
         return n
 
     def mark(self, ctx, at):

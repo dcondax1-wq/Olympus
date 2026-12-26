@@ -104,12 +104,13 @@ def test_road_matches_the_study():
     assert js("S.needed(.53)") is None and abs(js("S.needed(.65)")["bets"] / RES["needed"]["beats_the_price"]["0.65"]["bets"] - 1) < .08
 
 
-def test_the_paper_engine_never_bets_the_clock_at_its_usual_price():
-    """Found 12-26: the clock's range is as wide as if its estimate had not been halved, so the house rule sizes it at zero over 50c. If this fails, someone fixed it: good, update the ledger."""
+def test_the_house_rule_bets_the_clock_at_its_usual_price_since_clock_2():
+    """Found 12-26: the clock's range is as wide as if its estimate had not been halved, so the house rule sized it at zero over 50c. Fixed by k-cap (clock-2): the range is halved too."""
     pol, (fair, lo, _) = config.load()["policy"], clock.prob()
     n = lambda q, low: risk.size(dict(fair=fair, lo=low, cost=q + float(W.fee(1, q)), level=3, event="e", group="g", category="c"), risk.Portfolio(1000, 1000, 1000), pol)["count"]  # noqa: E731
-    assert n(.53, lo) == 0 and n(.51, lo) == 0 and n(.49, lo) > 0
-    assert n(.53, (fair + lo) / 2) > 0
+    old = fair - 2 * (fair - lo)
+    assert n(.53, old) == 0 and n(.51, old) == 0 and n(.49, old) > 0
+    assert n(.53, lo) > 0
 
 
 def test_worse_worlds():

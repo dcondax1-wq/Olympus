@@ -7,7 +7,9 @@ Set in `kalshilab/config.py`, enforced in `kalshilab/risk.py`, pinned by `tests/
 |---|---|---|
 | Size | quarter Kelly | full Kelly is only right if the chance is exactly right; see the simulation below |
 | Chance used for sizing | fair - 0.5 x (fair - low end of its range) | a wide range must mean a small bet |
-| One position | 2% | the full cost counts as the risk, also for a set |
+| One position | 2% at level 4, 1% before that | the full cost counts as the risk, also for a set. 2% a bet falls 20% in 78 of 100 simulated years even with a real edge |
+| One contract stays | when only a drawdown pushed the size under one contract | a shrunk budget used to stop the betting for good without saying so; the -20% stop still ends it |
+| Paper test of a frozen rule | one contract for every $100 at any price up to the rule's own limit | the record must hold every bet the rule makes. Our own estimate decides nothing here; every cap and the stop still do |
 | One event | 4% | |
 | Things that win and lose together | 6% | same city-day, same coin-day |
 | One category | 15% | |

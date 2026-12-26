@@ -22,6 +22,7 @@ DEFAULT = {
         "kelly_fraction": 0.25,     # quarter Kelly
         "uncertainty": 0.5,         # size on fair - 0.5 x (fair - low end of the range)
         "max_trade": 0.02,          # of equity, one position (the full cost counts as the risk)
+        "max_trade_unproven": 0.01, # ... and half of that until a strategy is level 4 (k-size 12-26: 2% a bet hits the -20% stop in most years even with a real edge)
         "max_event": 0.04,          # everything on one event
         "max_group": 0.06,          # everything that wins or loses together (same city-day, same coin-day ...)
         "max_category": 0.15,
@@ -40,6 +41,7 @@ DEFAULT = {
         "depth_share": 0.5,         # half of the size shown is assumed gone
         "basket_haircut": 0.005,    # provisional chance a "locked" set does not pay as written (rules, voids, a leg missed)
     },
+    "versions": {"metals_clock": "clock-2"},    # the rule whose paper record counts now; rows of older versions are shown apart, never added in
     "scan": {
         "max_book_age_s": 20,       # an older book is stale: read again or refuse
         "near_miss": 0.015,         # sets that cost up to this much more than they pay are listed as PASS

@@ -46,7 +46,7 @@ def test_the_middle_is_written_down_with_the_forecast(tmp_path):
 
 
 def test_an_open_bet_is_worth_what_the_bids_would_pay(tmp_path):
-    """Six contracts were valued at the best bid although only two were wanted there."""
+    """Three contracts were valued at the best bid although only two were wanted there."""
     f = Fake([ladder_event(asks=(.10, .30, .40, .24))])
     L = lab(tmp_path, f, [One()])
     L.scan(); L.trade()
@@ -55,7 +55,7 @@ def test_an_open_bet_is_worth_what_the_bids_would_pay(tmp_path):
     L.scan()
     L.paper.mark(L.last[1], "2026-12-26T00:00:00+00:00")
     st = L.paper.state()
-    assert q > 3 and abs(st["equity"] - st["cash"] - (2 * .28 + .20)) < 1e-6
+    assert q == 3 and abs(st["equity"] - st["cash"] - (2 * .28 + .20)) < 1e-6       # 3 since the 1% cap for unproven ideas (k-cap)
 
 
 class Two(One):
