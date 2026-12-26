@@ -26,7 +26,7 @@ function ruleOf(f, n, day, x, C) {
   if (f === 'day') return `FREQ=DAILY${N}`;
   if (f === 'week') { const wd = x.wd && x.wd.length ? x.wd : [C.dow(day)]; return `FREQ=WEEKLY${N};WKST=MO;BYDAY=${wd.map((i) => DAYS[i]).join(',')}`; }
   /* a task on the 31st falls on the last day of a shorter month; an event on the 31st skips that month, as the planner shows them */
-  const dom = x.dom || d, by = x.clamp && dom > 28 ? `BYMONTHDAY=${Array.from({ length: dom - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : `BYMONTHDAY=${dom}`;
+  const dom = x.dom || d, by = dom > 28 ? `BYMONTHDAY=${Array.from({ length: dom - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : `BYMONTHDAY=${dom}`;
   return f === 'month' ? `FREQ=MONTHLY${N};${by}` : `FREQ=YEARLY${N};BYMONTH=${m};${by}`;
 }
 /** every 2nd week: which of the two; part of what makes a repeat "the same" */
@@ -51,7 +51,7 @@ export function entries(st, tasks, P, C, today) {
   }
   for (const t of tasks) {
     if (t.done || t.status === 'someday') continue; const rec = t.recur, on = t.time ? P.tasks : P.due;
-    if (on && t.due && (rec || t.due >= today)) add({ uid: t.id, kind: t.time ? 'task' : 'due', id: t.id, title: t.text, day: t.due, start: t.time || '', mins: t.est || 15, lead: 0, rec, rule: rec ? ruleOf(rec.f, rec.n, t.due, { wd: rec.wd, dom: rec.dom, clamp: true }, C) : '', ph: rec ? phase(rec.f, rec.n, t.due, C) : '' });
+    if (on && t.due && (rec || t.due >= today)) add({ uid: t.id, kind: t.time ? 'task' : 'due', id: t.id, title: t.text, day: t.due, start: t.time || '', mins: t.est || 15, lead: 0, rec, rule: rec ? ruleOf(rec.f, rec.n, t.due, { wd: rec.wd, dom: rec.dom }, C) : '', ph: rec ? phase(rec.f, rec.n, t.due, C) : '' });
     if (P.blocks && t.block && t.block.day >= today && !(t.time && t.due === t.block.day)) add({ uid: t.id + '-b', kind: 'block', id: t.id, title: t.text, day: t.block.day, start: t.block.start, mins: C.toMin(t.block.end) - C.toMin(t.block.start), lead: 0, rule: '', ph: '' });
   }
   if (P.due) for (const g of st.goals) if (g.deadline >= today && !g.done && !g.archived) add({ uid: g.id + '-g', kind: 'goal', id: g.id, title: 'Goal deadline: ' + g.title, day: g.deadline, start: '', mins: 15, lead: 0, rule: '', ph: '' });
