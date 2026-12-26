@@ -4,7 +4,7 @@
  "summary": "The three worst freezes (Data, JARVIS, Supercomputer) are about a third or less of what they were in a slowed-down phone test. The NQ desk did not get faster.",
  "items": [
   {
-   "t": "Data: longest freeze 618 -> 209 ms, usable 3320 -> 2552 ms, first paint 460 -> 416 ms (1 round, final code)",
+   "t": "Data: longest freeze 618/596 -> 209/201 ms, usable 3320/2922 -> 2552/2444 ms, first paint 460 -> 416 ms in round 1 (2 rounds, final code)",
    "k": "test",
    "p": "renaissance/data.html"
   },
@@ -44,7 +44,7 @@
    "p": "kalshi/"
   },
   {
-   "t": "NQ desk: longest freeze 238 -> 261 ms, usable 1878 -> 1937 ms, first paint 512 -> 496 ms (1 round, final code)",
+   "t": "NQ desk is not faster: longest freeze 235/238/211 -> 260/261/304 ms and usable 2332/1878/2006 -> 2962/1937/2065 ms in 3 rounds (the first on the first commit)",
    "k": "test",
    "p": "nq/"
   },
@@ -104,7 +104,7 @@
   "kalshi/sw.js precache list: chrome.css?v=3 -> chrome.css?v=4"
  ],
  "left": [
-  "NQ desk: longest freeze still about 240-260 ms, no gain measured even after the second fix",
+  "NQ desk: slightly slower in all 3 rounds, so it may be a small step back from this branch; cause not found. Its longest blocks are drawing the 3D scene (nq/cinema.js frame, aim, size), and a slow style pass moved from nq/ofstrip.js to jarvis/anywhere.js place()",
   "Knowledge graph still freezes about 400 ms; not worked on",
   "All times come from a slowed-down test browser without a graphics chip on a shared machine, 1 or 2 rounds a page; nothing was measured on a real iPhone",
   "25 of the 40 pages have a before / after; 19 of those ran on the first commit only, not the final code",
