@@ -22,7 +22,7 @@ V = {
     "V8:PNP-2027": ("NEAR", "Kalshi accepts more bodies (any equivalent recognition body) than Polymarket's closed list."),
     "V8:SAXANH-2026": ("NEAR", "Kalshi also counts an act that forces an election within 60 days before the date is set; Polymarket needs the formal dissolution."),
     "V8:ARCTOKEN-2026": ("NEAR", "Kalshi counts any tradable token of the project, Polymarket only a governance token."),
-    "V8:NOEM-2026": ("NEAR", "Kalshi needs her out of every post, Polymarket the announcement; the listed quote was not there in the book."),
+    "V8:NOEM-2026": ("NEAR", "Kalshi needs her out of every post, Polymarket counts the announcement alone."),
     "V8:FACTORP-2027": ("BET", "Kalshi pays on one news report from one source; Polymarket needs a journal, an academy or two sources. A wrong report loses both legs."),
     "V8:ZELPUTIN-2026": ("BET", "Kalshi counts a phone call, Polymarket only a meeting in person."),
     "V8:HUANG-2026": ("BET", "Kalshi counts any charge in the US or Singapore, Polymarket only a US federal one."),
