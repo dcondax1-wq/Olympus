@@ -74,6 +74,30 @@ def stat(B):
 def mk(x, b): return dict(s=x["s"], t=x["t"], side=b[0], at=x["at"], price=b[1], fee=b[2], won=b[3], d=x["d"], bl=x["bl"], mid=(x["bid"] + x["ask"]) / 2)
 
 
+def slow(H, series=("KXINXU", "KXNASDAQ100U")):
+    """slow quotes, paid one minute later. ES has 5-minute bars only: its decisions are on 5-minute marks and the move is the last 5 minutes"""
+    Fv = collections.defaultdict(list)
+    for r in H:
+        if r["s"] not in series: continue
+        sym = M.SYM[r["s"]]; lo, hi = lohi(r); d = day(r["ct"]); seen = set()
+        for k in range(60, 4, -1 if sym == "NQ" else -5):
+            t = r["ct"] - k * 60; q = r["m"].get(str(k)); q1 = r["m"].get(str(k - 1)); a, b = M.price(sym, t), M.price(sym, t - (120 if sym == "NQ" else 300))
+            if not q or not q1 or a is None or b is None or q[0] is None or q1[1] is None or q[1] is None or q1[0] is None: continue
+            mv = 100 * (a / b - 1)
+            if abs(mv) < .05: continue
+            o = M.odds(sym, t, r["ct"], lo, hi)
+            if o is None: continue
+            x = dict(s=r["s"], t=r["t"], at=t + 60, k=k, d=d, bl=block(d), y=int(r["res"] == "yes"), bid=q[0] / 100, ask=q[1] / 100, z=0)
+            for th in (.04, .08):
+                bb = bet(x, o[0], th)
+                if not bb or (bb[0] == "YES") != (mv > 0): continue                    # only with the move
+                a1 = q1[1] / 100 if bb[0] == "YES" else round(1 - q1[0] / 100, 4)
+                if not .02 <= a1 <= .98 or q1[1] - q1[0] > 10: continue
+                for m in (.05, .10):
+                    if abs(mv) >= m and (m, th) not in seen: seen.add((m, th)); Fv[f"F {r['s']} {m}% {int(th * 100)}c"].append(mk(x, (bb[0], a1, fee(a1), bb[3])))
+    return Fv
+
+
 def main():
     H, Dy = load(); print("hourly markets", len(H), "daily", len(Dy), flush=True); V = {}
     A = rowset(H, (55, 30, 10), False); B = rowset(Dy, (1, 2, 4, 6), True); print("rows A", collections.Counter((x["s"], x["bl"]) for x in A), "B", collections.Counter((x["s"], x["bl"]) for x in B), flush=True)
@@ -113,25 +137,7 @@ def main():
         for k in (2, 3, 4):
             q = [x for x in G if x["s"] == s and x["k"] == k and x["ask"] - x["bid"] <= .10 + 1e-9 and .45 <= x["ask"] <= .80]
             V[f"G {s} {k} favourite"] = [mk(x, ("YES", x["ask"], fee(x["ask"]), x["y"])) for x in q]; V[f"G {s} {k} favourite, model agrees"] = [mk(x, ("YES", x["ask"], fee(x["ask"]), x["y"])) for x in q if x["p"] >= x["ask"]]
-    # F: slow quotes, paid one minute later. ES has 5-minute bars only: its decisions are on 5-minute marks and the move is the last 5 minutes
-    Fv = collections.defaultdict(list)
-    for r in H:
-        sym = M.SYM[r["s"]]; lo, hi = lohi(r); d = day(r["ct"]); seen = set()
-        for k in range(60, 4, -1 if sym == "NQ" else -5):
-            t = r["ct"] - k * 60; q = r["m"].get(str(k)); q1 = r["m"].get(str(k - 1)); a, b = M.price(sym, t), M.price(sym, t - (120 if sym == "NQ" else 300))
-            if not q or not q1 or a is None or b is None or q[0] is None or q1[1] is None or q[1] is None or q1[0] is None: continue
-            mv = 100 * (a / b - 1)
-            if abs(mv) < .05: continue
-            o = M.odds(sym, t, r["ct"], lo, hi)
-            if o is None: continue
-            x = dict(s=r["s"], t=r["t"], at=t + 60, k=k, d=d, bl=block(d), y=int(r["res"] == "yes"), bid=q[0] / 100, ask=q[1] / 100, z=0)
-            for th in (.04, .08):
-                bb = bet(x, o[0], th)
-                if not bb or (bb[0] == "YES") != (mv > 0): continue                    # only with the move
-                a1 = q1[1] / 100 if bb[0] == "YES" else round(1 - q1[0] / 100, 4)
-                if not .02 <= a1 <= .98 or q1[1] - q1[0] > 10: continue
-                for m in (.05, .10):
-                    if abs(mv) >= m and (m, th) not in seen: seen.add((m, th)); Fv[f"F {r['s']} {m}% {int(th * 100)}c"].append(mk(x, (bb[0], a1, fee(a1), bb[3])))
+    Fv = slow(H)
     for s in ("KXINXU", "KXNASDAQ100U"):
         for m in (.05, .1):
             for th in (4, 8): V[f"F {s} {m}% {th}c"] = Fv.get(f"F {s} {m}% {th}c", [])
