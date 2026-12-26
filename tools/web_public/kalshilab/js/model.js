@@ -82,9 +82,33 @@ export function opp(o, now) {
   for (const k of ['price', 'fair', 'lo', 'hi', 'breakeven', 'gross', 'fee', 'slip', 'net', 'roi', 'maxLoss', 'maxGain', 'riskPct', 'liq', 'maxPrice', 'qty']) r[k] = num(o[k]);
   if (r.breakeven === null && r.price !== null) r.breakeven = r.price + (r.fee || 0) + (r.slip || 0);
   if (r.net === null && r.fair !== null && r.breakeven !== null) r.net = r.fair - r.breakeven;
+  r.set = side === 'SET'; r.unit = r.set ? 'a set' : 'a contract'; r.pays = (r.set && num(o.payout)) || 1; r.contract = r.set ? setName(r.contract) : r.contract;
+  if (r.net !== null && r.breakeven) r.roi = r.net / r.breakeven * 100; else if (r.roi !== null) r.roi *= 100;
   r.closes = T(o.closes); r.settles = T(o.settles) ?? r.closes;
   r.closed = r.closes !== null && r.closes <= now;
   return r;
+}
+/* a set = several contracts bought together; its prices are per $1 it must pay (engine units), so one set costs price x payout */
+const setName = c => String(c || '').replace(/^every-NO:\s*/, '').replace(/^every-YES:\s*/, '').replace(/^[\w-]+:\s+/, '');
+/* limits and drawdowns as percents, whatever the engine wrote: keys ending in Pct are percents, the rest are shares of 1 */
+const RULES = [['trade', /^max(per)?trade$/, 'Most on one bet'], ['event', /^max(per)?event$/, 'Most on one event'], ['group', /^max(group|correlated)$/, 'Most on bets tied together'], ['category', /^max(per)?category$/, 'Most on one kind of market'],
+  ['total', /^maxtotal$/, 'Most in open bets at once'], ['cash', /^mincash$/, 'Always kept in cash'], ['kelly', /^kellyfraction$/, 'Bet size, share of full Kelly'], ['doubt', /^uncertainty(weight)?$/, 'Weight on the careful end of our range'],
+  ['ddStart', /^(ddstart|shrinkfromdrawdown)$/, 'Bets shrink after a drop of'], ['ddStop', /^(ddstop|stopdrawdown)$/, 'New bets stop after a drop of'], ['ddResume', /^(ddresume|resumedrawdown)$/, 'And start again once the drop is under'], ['depth', /^(maxdepth|maxshareofbook)$/, 'Most of the size on offer'], ['edge', /^(minnetedge|minedgecents)$/, 'Smallest edge worth a bet']];
+export function policy(p) {
+  const out = {};
+  for (const [k, v] of Object.entries(p || {})) { const n = num(v); if (n === null) continue; const isPct = /pct$/i.test(k), key = k.replace(/pct$/i, '').replace(/[_-]/g, '').toLowerCase(), r = RULES.find(x => x[1].test(key)); if (!r || out[r[0]]) continue;
+    out[r[0]] = r[0] === 'edge' ? { label: r[2], cents: /cents$/i.test(k) ? n : n * 100 } : { label: r[2], v: isPct ? n : n * 100 }; }
+  return { rules: RULES.map(r => out[r[0]]).filter(Boolean), get: k => out[k] && out[k].v !== undefined ? out[k].v : null, inPct: Object.keys(p || {}).some(k => /pct$/i.test(k)), provisional: !!(p && (p.provisional || p.status === 'provisional')) };
+}
+/* chances in the simulation file as percents: old files hold 0 to 1 */
+export function simScale(f) { if (/0 to 1/.test(String(f && f.units))) return 100; const v = arr(f && f.policies).flatMap(p => [p.ruin, p.double, ...Object.values(p.dd || {})]).map(num).filter(x => x !== null); return v.length && Math.max(...v) <= 1 ? 100 : 1; }
+/* a strategy's own numbers in words: [label, text] */
+export function facts(o) {
+  const x = { ...(o || {}) }, out = [], lo = num(x.ciLow), hi = num(x.ciHigh); const NAME = { bets: 'Bets', days: 'Days', winRate: 'Won', avgPrice: 'Average price', netPer$1: 'Profit per $1', newest14daysPer1: 'Newest 14 days, per $1', olderHalf: 'Older half, per $1', fillRate: 'Orders filled', hits: 'Times seen', eventHours: 'Event-hours checked', medianCents: 'Usual size', maxCents: 'Biggest' };
+  for (const [k, v] of Object.entries(x)) { if (k === 'ciLow' || k === 'ciHigh' || v === null || v === '') continue; const n = num(v);
+    out.push([NAME[k] || words(k), n === null ? (typeof v === 'object' ? null : String(v)) : /cents$/i.test(k) ? n + '¢' : /price$/i.test(k) ? cents(n) : /winRate|fillRate/.test(k) ? pct(n * 100, 0) : /per\$?1$|half$/i.test(k) ? pct(n * 100, 1, true) : n.toLocaleString('en-US', { maximumFractionDigits: 3 })]);
+    if (/^netPer/.test(k) && lo !== null && hi !== null) out.push(['95% range', pct(lo * 100, 0, true) + ' to ' + pct(hi * 100, 0, true)]); }
+  return out.filter(r => r[1] !== null);
 }
 /* does the whole confidence band clear the break-even? */
 export function clears(o) {
@@ -103,7 +127,7 @@ export function sortOpps(list, by) {
 /* contracts for a balance: the risk percent buys whole contracts only, one contract over the budget = none */
 export function contracts(o, equity) {
   if (!equity || o.riskPct === null || o.price === null) return null;
-  const budget = equity * o.riskPct / 100, unit = o.price + (o.fee || 0) + (o.slip || 0);
+  const budget = equity * o.riskPct / 100, unit = (o.price + (o.fee || 0) + (o.slip || 0)) * (o.pays || 1);
   return unit > 0 ? Math.floor(budget / unit + 1e-9) : null;
 }
 
@@ -120,8 +144,8 @@ export function trade(t) {
   const fair = num(first(t, 'fair', 'p')), net = num(t.net);
   if (ev === null && net !== null && q !== null) ev = net * q;
   if (ev === null && fair !== null && price !== null && q !== null) ev = q * (fair - price) - (f || 0);
-  return { raw: t, id: first(t, 'id', 'ticker'), title: String(first(t, 'title', 'event', 'ticker') || 'Untitled'), contract: first(t, 'contract'), side: String(t.side || '').toUpperCase(),
-    strategy: first(t, 'strategy'), category: first(t, 'category', 'cat'), event: first(t, 'event', 'event_ticker', 'title'),
+  return { raw: t, id: first(t, 'id', 'ticker'), title: String(first(t, 'title', 'event', 'ticker') || 'Untitled'), contract: t.side === 'SET' ? setName(t.contract) : first(t, 'contract'), side: String(t.side || '').toUpperCase(),
+    strategy: first(t, 'strategy'), category: first(t, 'category', 'cat'), group: first(t, 'group', 'event'), event: first(t, 'event', 'event_ticker', 'title'),
     price, q, fee: f, pnl, ev, fair, slip: num(first(t, 'slip', 'slippage')), cost: num(first(t, 'cost', 'stake')) ?? (price !== null && q !== null ? price * q + (f || 0) : null),
     mark: num(first(t, 'mark', 'now', 'bid')), won: won === null ? (pnl === null ? null : pnl > 0) : !!won,
     opened: T(first(t, 'opened', 'at', 'entered', 'openedAt', 't')), settled: T(first(t, 'settled', 'closed', 'settledAt', 'exit', 'closedAt')), settles: T(first(t, 'settles', 'closes')) };
@@ -216,7 +240,7 @@ export function md(src) {
     if (!l.trim()) { para = null; continue; }
     if ((m = /^(#{1,6})\s+(.*)/.exec(l))) { out.push({ k: 'h', n: m[1].length, t: clean(m[2]) }); para = null; }
     else if (/^\s*\|/.test(l)) { if (/^\s*\|[\s:|-]+\|?\s*$/.test(l)) continue; const c = l.trim().replace(/^\||\|$/g, '').split('|').map(clean); const last = out[out.length - 1]; if (last && last.k === 'table' && para === 'table') last.rows.push(c); else { out.push({ k: 'table', rows: [c] }); para = 'table'; } }
-    else if ((m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)/.exec(l))) { const q = /^\s*\d+[.)]\s+(.*\?)\W*$/.exec(l); out.push(q ? { k: 'h', n: 3, t: clean(m[1]) } : { k: 'li', t: clean(m[1]) }); para = q ? null : 'li'; }
+    else if ((m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)/.exec(l))) { const q = /^\s*\d+[.)]\s+([^?]*\?)(.*)$/.exec(l); if (q) { out.push({ k: 'h', n: 3, t: clean(q[1].replace(/\*\*/g, '')) }); const a = clean(q[2].replace(/^\s*\*\*/, '')); if (a) out.push({ k: 'p', t: a }); para = a ? 'p' : null; } else { out.push({ k: 'li', t: clean(m[1]) }); para = 'li'; } }
     else if (/^\s*(-{3,}|={3,}|\*{3,})\s*$/.test(l)) para = null;
     else { const last = out[out.length - 1]; if (last && (para === 'p' || para === 'li')) last.t += ' ' + clean(l); else { out.push({ k: 'p', t: clean(l) }); para = 'p'; } }
   }

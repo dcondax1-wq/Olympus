@@ -20,7 +20,7 @@ def files(now):
         fee, slip = math.ceil(7 * p * (1 - p)) / 100, .005
         be = p + fee + slip
         opp.append(dict(id="T%d-%s" % (i, s), ticker="KXTEST-%d" % i, event=t, title=t, contract=c, side=s, price=p, fair=f, lo=lo, hi=hi, breakeven=round(be, 4), gross=round(f - p, 4), fee=fee, slip=slip,
-                        net=round(f - be, 4), roi=round((f - be) / be * 100, 2), maxLoss=round(be, 3), maxGain=round(1 - be, 3), riskPct={"PAPER": 1.2 - i * .3}.get(d, 0), liq=[140, 85, 60, 900, 4200, 310, 44][i],
+                        net=round(f - be, 4), roi=round((f - be) / be, 4), maxLoss=round(be, 3), maxGain=round(1 - be, 3), riskPct={"PAPER": 1.2 - i * .3}.get(d, 0), liq=[140, 85, 60, 900, 4200, 310, 44][i],
                         closes=iso(now + hrs * H), settles=iso(now + (hrs + 6) * H), strategy=st, level=lv, decision=d, why="The forecast moved two degrees warmer at noon and the price has not followed.",
                         evidence="Test text: past forecasts from this station were off by 2.1 degrees on average.", fails="The station reads differently from the city forecast, or the front arrives early.",
                         maxPrice=round(f - fee - .01, 3), order="Limit at the ask, good for 10 minutes", cancel="The forecast changes by a degree, or the price moves above the limit.", source="NWS daily climate report"))
@@ -40,7 +40,7 @@ def files(now):
     for _, v in eq:
         hi = max(hi, v); mdd = max(mdd, (1 - v / hi) * 100)
     S = lambda i, n, lv, v: dict(id=i, name=n, rank=len(st_) + 1, level=lv, hypothesis="People anchor on the round number and on yesterday's weather.", edge="A calibrated forecast from public data.", evidence="Test text, not a result.",
-                                 data="NWS forecasts and climate reports", risk="Many cities share one weather system.", capital="Small", scale="Thin books cap the size.", competition="Several automated traders.", fails="A better model on the other side.", verdict=v, numbers={"trades": 212, "netCents": 1.4, "ciLow": -.6, "ciHigh": 3.4})
+                                 data="NWS forecasts and climate reports", risk="Many cities share one weather system.", capital="Small", scale="Thin books cap the size.", competition="Several automated traders.", fails="A better model on the other side.", verdict=v, numbers={"bets": 212, "winRate": .48, "avgPrice": .47, "netPer$1": .014, "ciLow": -.06, "ciHigh": .09})
     st_ = []
     for a in (("weather_highs", "Daily high temperature", 2, "Keep testing on paper. The range still includes zero."), ("ladder", "Ranges that must add up to one", 1, "Rare, and gone in seconds."), ("cpi_nowcast", "Inflation nowcast", 1, "Too few releases to know."),
               ("favorite_longshot", "Cheap longshots cost too much", 2, "Real for buyers, smaller than the fee at most prices."), ("short_crypto", "Hourly bitcoin prices", 0, "No reason yet to think we know more than the price.")):
