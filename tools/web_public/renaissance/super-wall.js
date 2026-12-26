@@ -90,11 +90,14 @@ function show(i) {
   if (had.join() !== next.join()) { drop(box); next.forEach((x) => box.append(tile(x))); requestAnimationFrame(() => tiles.forEach((x) => { if (shown(x)) x.fill(); })); }
   open(id); const st = $('stage'); if (!calm && n > 1) st.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); wt = setTimeout(() => { if (!held && !B.classList.contains('answer')) show(wi + 1); else wt = setTimeout(() => show(held ? wi : wi + 1), HOLD); }, HOLD);
 }
+/* a reload leaves full screen, so only when the page itself has changed since it was opened */
+const self0 = fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+async function renew() { try { const a = await self0, r = await fetch(location.pathname, { cache: 'no-store' }), b = r.ok ? await r.text() : null; if (a && b && a !== b) location.replace(location.pathname + '?wall=1'); } catch (_) { /* tomorrow */ } }
 function tick() {
   if (HALL.flow) HALL.flow(S.session(nowMs(), off()).open ? .11 : 0);   // light runs along the floor only while the futures market is open
   const s = S.session(nowMs(), off()), e = S.et(nowMs()); if (view === 'wall') { const h = Math.floor(s.min / 60); $('wT').textContent = `${h % 12 || 12}:${String(s.min % 60).padStart(2, '0')}`; $('wD').textContent = `${h < 12 ? 'AM' : 'PM'} New York, ${S.dayName(e.ymd)}`; $('wM').textContent = s.line;
     if (e.sec === 0) { const k = Math.floor(e.min / 2) % 9; B.style.translate = `${(k % 3 - 1) * 5}px ${(Math.floor(k / 3) - 1) * 4}px`; }                                        // nothing stands still long enough to burn in
-    if (e.min === 245 && e.sec < 2 && Date.now() - T0 > 36e5) location.replace(location.pathname + '?wall=1'); }                                                                                   // 4:05 AM: the page starts fresh, so a new version arrives by itself
+    if (e.min === 245 && e.sec < 2 && Date.now() - T0 > 36e5) renew(); }                                                                                   // 4:05 AM: a new version, if there is one
   tiles.forEach((x) => { if (LIVE.has(x.id) && shown(x)) x.fill(); }); if (cur && (LIVE.has(cur) || e.sec === 0)) stage(cur); if (e.sec === 0 && view === 'talk' && e.min % 5 === 0 && !B.classList.contains('asked')) banks();
 }
 setInterval(() => { if (document.hidden || B.classList.contains('off')) return; tick(); if (Date.now() - loaded > 6e5) { loaded = Date.now(); load(); } }, 1000);

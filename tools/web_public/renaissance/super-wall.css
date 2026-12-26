@@ -32,7 +32,7 @@
 .sgw{grid-area:w;align-self:center;display:grid;gap:22px}.sgw p{margin:0;font:400 15px/1.55 var(--sans);color:#d3e6f3}.sgw b{display:block;font:600 14px/1.4 var(--sans);color:var(--ice);margin-bottom:4px}
 .stage>footer{grid-area:f;display:flex;align-items:center;gap:10px}.stage>footer p{margin:0 auto 0 0;font-size:13px;color:var(--dim)}
 .stage.none #sgC{opacity:0}
-.staged:not([data-view=wall]) .bank,.staged:not([data-view=wall]) .mid,[data-view=deck].staged .sugg,.staged .sugg,.staged .deck{opacity:.05;pointer-events:none}.bank,.mid,.deck{transition:opacity .2s}
+.staged:not([data-view=wall]) .bank,.staged:not([data-view=wall]) .mid,[data-view=deck].staged .sugg,.staged .sugg,.staged .deck{opacity:0;pointer-events:none}.bank,.mid,.deck{transition:opacity .2s}
 /* all of them */
 .app>.deck{position:absolute;z-index:4;inset:calc(76px + var(--sat)) 26px calc(126px + var(--sab));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(210px,1fr);gap:14px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(143,220,255,.3) transparent}
 @media(min-width:1400px){.app>.deck{grid-template-columns:repeat(5,minmax(0,1fr))}}
