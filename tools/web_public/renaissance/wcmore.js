@@ -7,7 +7,7 @@
  *   settings                                  day hours, week start, backup / export / import of EVERY planner key, the data sources
  * His new lists (decision log, opportunities, development) live in 'ren.planner.exec' (wctasks.js exec(), wccore.js normExec).
  * No sample data: every empty page is a finished empty state with its add button. Text only (textContent), never HTML from data. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import * as W from './wccore.js?v=1';
 import * as F from './fincore.js?v=1';
 import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet, slot } from './planui.js?v=9';
