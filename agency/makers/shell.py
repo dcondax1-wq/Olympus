@@ -101,7 +101,7 @@ SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 
 
 def page(job, title: str, body: str, *, h1: str = "", lede: str = "", label: str = "", home: str = "../index.html", css: str = "", js: str = "", key: str = "", foot: str = "") -> str:
-    c = CSS.replace("ROOT", home[: -len("index.html")] if home.endswith("index.html") else "../") if HAS_FONTS else re.sub(r"@font-face\{[^}]*\}\n", "", CSS)
+    c = CSS.replace("ROOT", home[: -len("index.html")] if home.endswith("index.html") else "" if label == "Everything we made" else "../") if HAS_FONTS else re.sub(r"@font-face\{[^}]*\}\n", "", CSS)
     back = f'<a class="back" href="{esc(home)}">All work</a>' if home else ""
     samp = '<div class="samp">Sample: a made-up business, to show the work.</div>' if job.sample else ""
     by = f'Made by {esc(job.agency["name"])}. ' if job.agency["name"] else ""

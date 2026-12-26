@@ -109,7 +109,7 @@ if(p.label){c.font='700 34px '+F;c.fillText(p.label,m+60,y0+84)}var y=text(c,p.h
 split:async function(c,p,W,H,t,b){var top=H>W?820:470;c.fillStyle=W0;c.fillRect(0,0,W,H);c.fillStyle=B.fill;c.fillRect(0,0,W,top);await icon(c,p.icon,H>W?W/2-230:W-520,H>W?230:20,H>W?460:430,B.ink);if(H<=W){c.font='700 36px '+F;c.fillStyle=B.ink;c.fillText(p.label||'What we do',80,t+20)}var y=text(c,p.headline,80,top+64,W-160,(H-top)*.4,124,60,'800',D);text(c,p.sub,80,y+20,W-160,b-110-y-20,44,28,'400',D);foot(c,W,b,D)},
 photo:async function(c,p,W,H,t,b){var im=mine[p.n],bar=H>W?620:330;c.fillStyle=D;c.fillRect(0,0,W,H);if(im){var s=Math.max(W/im.width,(H-bar)/im.height),w=im.width*s,h=im.height*s;c.save();c.beginPath();c.rect(0,0,W,H-bar);c.clip();c.drawImage(im,(W-w)/2,(H-bar-h)/2,w,h);c.restore()}else{c.fillStyle='#232b36';c.fillRect(0,0,W,H-bar);c.strokeStyle='#8791a5';c.lineWidth=4;c.setLineDash([22,18]);round(c,70,H>W?270:70,W-140,H-bar-(H>W?340:140),28);c.stroke();c.setLineDash([]);text(c,'Your photo goes here',W/2,(H-bar)/2-40+(H>W?90:0),W-240,120,64,40,'800',W0,'center');text(c,p.idea||'Tap Use my photo',W/2,(H-bar)/2+50+(H>W?90:0),W-280,150,38,28,'400','#c9d1dc','center')}
 c.fillStyle=B.fill;c.fillRect(0,H-bar,W,bar);text(c,p.headline,80,H-bar+44,W-160,bar-(H>W?360:180),84,44,'800',B.ink);foot(c,W,b,B.ink,false)},
-quote:async function(c,p,W,H,t,b){c.fillStyle=B.fill;c.fillRect(0,0,W,H);c.fillStyle=B.ink;c.globalAlpha=.9;[80,250].forEach(function(x){c.beginPath();c.arc(x+62,t+70,62,0,7);c.fill();c.beginPath();c.moveTo(x+124,t+70);c.quadraticCurveTo(x+124,t+190,x+20,t+220);c.quadraticCurveTo(x+74,t+160,x+62,t+100);c.fill()});c.globalAlpha=1;var y=text(c,p.headline,80,t+290,W-160,H*.3,120,60,'800',B.ink);text(c,p.sub,80,y+24,W-160,b-110-y-24,44,28,'400',B.ink);foot(c,W,b,B.ink)},
+quote:async function(c,p,W,H,t,b){c.fillStyle=B.fill;c.fillRect(0,0,W,H);c.fillStyle=B.ink;[80,250].forEach(function(x){c.beginPath();c.arc(x+62,t+70,62,0,7);c.fill();c.beginPath();c.moveTo(x+124,t+70);c.quadraticCurveTo(x+124,t+190,x+20,t+220);c.quadraticCurveTo(x+74,t+160,x+62,t+100);c.fill()});var y=text(c,p.headline,80,t+290,W-160,H*.3,120,60,'800',B.ink);text(c,p.sub,80,y+24,W-160,b-110-y-24,44,28,'400',B.ink);foot(c,W,b,B.ink)},
 ask:async function(c,p,W,H,t,b){c.fillStyle=W0;c.fillRect(0,0,W,H);var f=fit(c,p.headline,W-300,H*.32,104,52,'800',1.04),h=f.h+110;round(c,80,t,W-220,h,44);c.fillStyle=D;c.fill();c.beginPath();c.moveTo(150,t+h-4);c.lineTo(150,t+h+58);c.lineTo(230,t+h-4);c.fill();text(c,p.headline,130,t+52,W-300,H*.32,104,52,'800',W0);var y=t+h+90,g=fit(c,p.sub,W-340,b-130-y-90,44,28,'400',1.34);round(c,180,y,W-260,g.h+80,44);c.fillStyle=B.soft;c.fill();text(c,p.sub,228,y+42,W-340,b-130-y-90,44,28,'400',D);foot(c,W,b,D)},
 frame:async function(c,p,W,H,t,b){c.fillStyle=W0;c.fillRect(0,0,W,H);c.strokeStyle=B.fill;c.lineWidth=36;c.strokeRect(18,18,W-36,H-36);await icon(c,p.icon,W/2-80,t+10,160,B.accent);var y=text(c,p.headline,W/2,t+210,W-220,H*.32,130,60,'800',D,'center');text(c,p.sub,W/2,y+28,W-260,b-110-y-28,44,28,'400',D,'center');foot(c,W,b-10,D,false)},
 list:async function(c,p,W,H,t,b){c.fillStyle=D;c.fillRect(0,0,W,H);var y=text(c,p.headline,80,t,W-160,H*.26,110,56,'800',W0)+36,it=p.items,s=Math.min(130,(b-110-y)/it.length);it.forEach(function(x,i){var yy=y+i*s;c.fillStyle='#3a4450';c.fillRect(80,yy,W-160,2);c.fillStyle=B.fill;round(c,80,yy+s/2-22,44,44,10);c.fill();c.strokeStyle=B.ink;c.lineWidth=6;c.beginPath();c.moveTo(92,yy+s/2);c.lineTo(100,yy+s/2+10);c.lineTo(114,yy+s/2-10);c.stroke();text(c,x,156,yy+s/2-24,W-240,56,44,26,'400',W0)});foot(c,W,b,W0,false)}};
@@ -118,7 +118,7 @@ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es
 function go(cv){return draw(cv,P.posts[+cv.dataset.p],1080,1080)}
 document.querySelectorAll('canvas[data-p]').forEach(function(cv){io?io.observe(cv):go(cv)});
 document.addEventListener('change',function(e){var i=e.target;if(!i.dataset.photo||!i.files[0])return;var p=P.posts[+i.dataset.photo],im=new Image();im.onload=function(){mine[p.n]=im;go(document.querySelector('canvas[data-p="'+i.dataset.photo+'"]'))};im.src=URL.createObjectURL(i.files[0])});
-document.addEventListener('click',async function(e){var b=e.target.closest('[data-save]');if(!b)return;var i=+b.dataset.save,p=P.posts[i],s=b.dataset.k==='story',cv=document.createElement('canvas');await draw(cv,p,1080,s?1920:1080);
+document.addEventListener('click',async function(e){var b=e.target.closest('[data-save]');if(!b)return;var i=+b.dataset.save,p=P.posts[i];if(p.look==='photo'&&!mine[p.n]){var up=document.querySelector('[data-photo="'+i+'"]');if(up)up.click();return}var s=b.dataset.k==='story',cv=document.createElement('canvas');await draw(cv,p,1080,s?1920:1080);
 cv.toBlob(async function(bl){var n=P.slug+'-'+p.date+(s?'-story':'')+'.png',f=new File([bl],n,{type:'image/png'});if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(x){if(x.name==='AbortError')return}}
 var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)},'image/png')})})();
 """
@@ -150,6 +150,8 @@ def social(job, out) -> str:
             p.update(headline=n, sub=dot(l) + "Call and tell us what you need.", caption=f"{n} in {job.town}\n\n{dot(l)}Call {job.phone} and tell us what you need.", check="", alt=f"{job.name}: {n} in {job.town}.")
             turn += 1
         p["look"] = LOOK_OF.get(p["kind"], "bold")
+        if p["kind"] == "holiday" and re.search(r"king|memorial|veteran|juneteenth|patriot|remembrance|good friday|yom", f'{p.get("label")} {p.get("headline")}', re.I):
+            p["look"] = "frame"                             # a day to remember gets no confetti
         if p["kind"] == "engage" and "frame" in used:
             p["look"] = "ask"
         used.add(p["look"])
@@ -160,7 +162,7 @@ def social(job, out) -> str:
     rows = [["Date", "Day", "Time", "Caption", "Hashtags", "Picture description", "Ask the owner first", "Photo idea"]]
     data, h = [], ""
     for i, p in enumerate(posts):
-        data.append({"n": i + 1, "date": p["date"], "headline": clean(p["headline"]), "sub": clean(p.get("sub") or ""), "label": clean(p.get("label") or ""), "look": p["look"], "k": p["k"], "icon": p.get("icon") or "check", "idea": clean(p.get("photo_idea") or "")[:90], "items": p.get("items") or []})
+        data.append({"n": i + 1, "date": p["date"], "headline": clean(p["headline"]), "sub": clean(p.get("sub") or ""), "label": clean(p.get("label") or ""), "look": p["look"], "k": p["k"], "icon": p.get("icon") or "check", "idea": re.sub(r"^better with a real photo: *(.)", lambda m: m[1].upper(), clean(p.get("photo_idea") or ""), flags=re.I)[:90], "items": p.get("items") or []})
         rows.append([p["date"], p["weekday"], p["time"], p["caption"], tag(p), p["alt"], p.get("check") or "", p.get("photo_idea") or ""])
         d = dt.date.fromisoformat(p["date"])
         t = dt.time.fromisoformat(p["time"])
