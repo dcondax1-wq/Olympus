@@ -41,7 +41,7 @@ form{display:grid;gap:16px;margin-top:24px}label{display:grid;gap:6px;font-weigh
 </style>
 </head>
 <body>
-${i.sample ? `<p class="smp">Sample page for ${esc(biz)}, not a real business</p>\n` : ''}<header><div class="w">
+${i.sample ? `<p class="smp">Sample page for ${esc(biz)}, not a real business</p>\n` : i.draft ? `<p class="smp">A draft made for ${esc(biz)}, not published</p>\n` : ''}<header><div class="w">
 <div class="top"><span>${esc(biz)}</span>${tel ? `<a href="tel:${esc(tel)}">${esc(i.phone)}</a>` : ''}</div>
 <div class="h"><div><h1>${esc(ad.pin)}</h1><p class="s">${esc(s.say)}? ${esc(s.does)}</p>${call}${tel ? '<a class="alt" href="#write">or send a message</a>' : ''}</div>
 <svg class="art" viewBox="0 0 400 400" aria-hidden="true">${mark(t.id, p.hot, p.ink, p.soft)}</svg></div>

@@ -1,6 +1,6 @@
 {
  "lane": "a-ads",
- "done": false,
+ "done": true,
  "summary": "You can now sell ads management: one short brief makes the budget with its break-even, the Google and Facebook ads, a landing page for each ad, the test plan and the weekly report. Nothing goes live or spends by itself.",
  "items": [
   {
@@ -99,12 +99,18 @@
    "p": "tools/web_public/agency/ads/landing.js"
   },
   {
+   "t": "Show a prospect their own ads on the call: a link with their name, trade and town opens a ready set, every picture and page stamped DRAFT until you untick it",
+   "k": "new",
+   "p": "tools/web_public/agency/ads/index.html"
+  },
+  {
    "t": "The whole pack in one zip, or from one line on the PC: node tools/web_public/agency/ads/build.mjs intake.json folder",
    "k": "new",
    "p": "tools/web_public/agency/ads/build.mjs"
   }
  ],
  "wire": [
+  "agency/leads/leads.js and the hq lead card (lanes a-leads, a-hq): a button 'Make their ads' that opens ../ads/index.html?name=<name>&trade=<trade>&town=<town>&state=<state>&phone=<phone>&site=<website>",
   "tools/web_public/jarvis/anywhere.js, the NEVER list: add |ads to /^agency\\/(demos|audit|showcase|factory|portal|f|launch|intake)\\// (a client looks at this page) and the same word in renaissance/chrome.js PUBLIC",
   "agency/index.html (lane a-hq): a card 'Ads' that opens ads/index.html",
   "tools/web_public/jarvis/apps.js: {id:'agency-ads', name:'Ads service', href:'agency/ads/index.html'} if the lead lists agency tools there",

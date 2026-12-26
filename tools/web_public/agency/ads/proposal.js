@@ -21,7 +21,7 @@ ul{list-style:none}li{padding:10px 0;border-top:1px solid var(--line)}.g{display
 .s{display:inline-block;border:1px solid var(--soft);border-radius:4px;padding:2px 8px;font-size:14px;font-weight:600;color:var(--soft)}small{font-size:14px;color:var(--soft);display:block;margin-top:32px;line-height:1.5}
 @media(min-width:680px){.two{grid-template-columns:1fr 1fr}}@media print{@page{margin:12mm}:root{--ink:#0d1524;--soft:#4a566d;--line:#cfd6e0;--red:#d12e1a;--paper:#fff}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0;max-width:none}body{font-size:10pt;line-height:1.38}h1{font-size:22pt}h2{margin:14px 0 4px;font-size:12pt}.lead{font-size:11pt}.d{margin:12px 0 4px;gap:4px}.d i{width:11px;height:11px}dl div,li{padding:4px 0}.two{grid-template-columns:1fr 1fr}.g{max-width:440px}small{margin-top:12px;font-size:8.5pt}h2,.g,li{break-inside:avoid}}
 </style></head><body><main>
-${i.sample ? '<p class="s">Sample, not a real business</p>' : ''}
+${i.sample ? '<p class="s">Sample, not a real business</p>' : i.draft ? '<p class="s">Draft, nothing is running</p>' : ''}
 <p class="q">Ads plan for ${esc(biz)}, ${esc(town)}</p>
 <h1>${esc(usd(i.money.budget))} a month in ads${jobs ? ', ' + jobs : ''}.</h1>
 <p class="lead">${esc(v.t)}${typed ? '' : ' This still uses example figures for job value, costs and closing. Your real ones replace them before we start.'}</p>

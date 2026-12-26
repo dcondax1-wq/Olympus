@@ -69,6 +69,6 @@ export function poster(raw, ad, opt = {}) {
     g += `<g transform="translate(${W - P - ms} ${H - foot - ms}) scale(${ms / 400})">${mark(t.id, dark ? '#FFFFFF' : p.bg, dark ? p.bg : p.ink, p.soft)}</g>`;
     const bf = fit(biz, W - P * 2 - ms - 30, 3, 52, 28), y = H - foot - (bf.w.length - 1) * bf.z * 1.08 - 8; g += lines(bf.w, P, y, bf.z, 1.08, ink, 700, -.02);
   }
-  const smp = i.sample ? `<g><rect x="${W - 190}" y="${story ? 180 : 24}" width="166" height="48" rx="8" fill="#0A0E14"/><text x="${W - 107}" y="${(story ? 180 : 24) + 33}" text-anchor="middle" font-size="26" font-weight="600" fill="#fff">SAMPLE</text></g>` : '';
+  const smp = i.sample || i.draft ? `<g><rect x="${W - 190}" y="${story ? 180 : 24}" width="166" height="48" rx="8" fill="#0A0E14"/><text x="${W - 107}" y="${(story ? 180 : 24) + 33}" text-anchor="middle" font-size="26" font-weight="600" fill="#fff">${i.sample ? 'SAMPLE' : 'DRAFT'}</text></g>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(ad.big + '. ' + ad.small)}" font-family="Bricolage, 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif">${opt.face ? `<style>${opt.face}</style>` : ''}<rect width="${W}" height="${H}" fill="${bg}"/>${g}${smp}</svg>`;
 }

@@ -13,6 +13,11 @@ const TABS = [['plan', 'Budget'], ['search', 'Search ads'], ['social', 'Social a
 let list = [], cur = 0, raw = SAMPLE, weeks = [], ui = {tab: 'plan', svc: '', size: 'tall', spin: 0}, photo = '';
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.list)) list = s.list.filter(c => c && c.brief && typeof c.brief === 'object').map(c => ({brief: c.brief, weeks: cleanWeeks(c.weeks)})); cur = Math.max(0, Math.min(list.length - 1, +(s && s.cur) || 0)); } catch { /* a new phone, or storage is off */ }
 if (list.length) ({brief: raw, weeks} = list[cur]);
+/* another agency page can hand over a prospect: ads/index.html?name=..&trade=..&town=..&state=..&phone=..&site=..  It opens as a DRAFT (stamped on every picture and page) */
+{ const q = new URLSearchParams(location.search), name = (q.get('name') || '').trim().slice(0, 60); if (name) {
+  const k = list.findIndex(c => (c.brief.business || '').toLowerCase() === name.toLowerCase());
+  if (k >= 0) cur = k; else { if (raw.sample) list.splice(cur, 1); list.push({brief: {...fromIntake({name, trade: q.get('trade'), town: q.get('town'), state: q.get('state'), phone: q.get('phone'), domain: q.get('site')}), services: undefined, own: undefined, draft: true, money: {budget: 600}}, weeks: []}); cur = list.length - 1; }
+  ({brief: raw, weeks} = list[cur]); try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* framed */ } } }
 { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) ui.tab = h; }
 const save = () => { try { list[cur] = {brief: raw, weeks}; localStorage.setItem(KEY, JSON.stringify({v: 2, cur, list})); } catch { say('This browser cannot keep the brief. Save it as a file.'); } };
 let sayT; const say = t => { const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 2600); };
@@ -20,7 +25,7 @@ const down = (name, data, type) => { const u = URL.createObjectURL(data instance
 const tab = html => { const u = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'})); if (!open(u, '_blank')) say('The browser blocked the new tab'); setTimeout(() => URL.revokeObjectURL(u), 60000); };
 const copy = async t => { try { await navigator.clipboard.writeText(t); say('Copied'); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); say(ok ? 'Copied' : 'Copy did not work here'); } };
 const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`, about = n => n >= 10 ? Math.round(n) : n >= 1 ? Math.round(n * 2) / 2 : Math.round(n * 10) / 10;
-const tagS = i => i.sample ? '<p class="smp"><span class="ag-sample">Sample business</span></p>' : '', gap = i => { const m = missing(i); return m.length ? `<p class="gap"><b>Not ready to run.</b> The brief still needs ${listed(m)}.</p>` : ''; };
+const tagS = i => i.sample ? '<p class="smp"><span class="ag-sample">Sample business</span></p>' : i.draft ? '<p class="smp"><span class="ag-sample">Draft to show them</span></p>' : '', gap = i => { const m = missing(i); return m.length ? `<p class="gap"><b>Not ready to run.</b> The brief still needs ${listed(m)}.</p>` : ''; };
 
 /* ---- the brief ---- */
 const field = (k, label, o = {}) => `<label class="f">${label}<input class="ag-field" name="${k}" ${o.num ? 'inputmode="decimal"' : ''} type="${o.type || 'text'}" value="${esc(get(k) ?? '')}" placeholder="${esc(o.ph ?? '')}" maxlength="${o.max || 80}">${o.hint ? `<small>${o.hint}</small>` : ''}</label>`;
@@ -29,7 +34,7 @@ function put(k, v) { const p = k.split('.'), last = p.pop(); raw = structuredClo
 function brief() {
   const i = clean(raw), t = trade(i.trade), b = month(i).bench;
   const many = list.length > 1 ? `<label class="f">Client<select class="ag-field" id="who">${list.map((c, k) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(clean(c.brief).business || 'New client')}</option>`).join('')}</select></label>` : '';
-  $('#form').innerHTML = `${many}${field('business', 'Business name', {max: 60})}
+  $('#form').innerHTML = `${many}${i.draft ? '<label class="tick"><input type="checkbox" data-draft checked>Still a draft, stamp it</label>' : ''}${field('business', 'Business name', {max: 60})}
 <label class="f">Trade<select class="ag-field" name="trade">${TRADES.map(x => `<option value="${x.id}"${x.id === i.trade ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>
 <div class="pair">${field('town', 'Town', {max: 40})}${field('state', 'State', {max: 20})}</div>
 ${field('phone', 'Phone', {type: 'tel', max: 24})}${field('email', 'Email', {type: 'email', max: 100})}${field('site', 'Website', {type: 'url', max: 200, ph: 'https://'})}${field('miles', 'Miles around the town', {num: 1, ph: '15'})}
@@ -49,6 +54,7 @@ $('#form').addEventListener('submit', e => e.preventDefault());
 $('#form').addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'who' || /^own-/.test(el.id) || el.type === 'file') return;
+  if ('draft' in el.dataset) { put('draft', el.checked); return changed(1); }
   if (el.dataset.svc) { const on = $$('[data-svc]').filter(x => x.checked).map(x => x.dataset.svc); if (!on.length) { el.checked = true; return say('One service has to stay on'); } put('services', on); return changed(); }
   if (el.dataset.fact) { put('facts.' + el.dataset.fact, el.checked); const x = $(`[data-x="${el.dataset.fact}"]`); if (x) { x.hidden = !el.checked; if (el.checked) x.focus(); } return changed(); }
   if (el.dataset.x) { put('facts.' + el.dataset.x, el.value.trim() || true); return changed(); }
@@ -221,4 +227,5 @@ $('#view').addEventListener('submit', e => { e.preventDefault(); const w = Objec
 for (const t of ['dragover', 'dragleave', 'drop']) $('#view').addEventListener(t, e => { const d = e.target.closest?.('#drop'); if (!d) return; e.preventDefault(); d.classList.toggle('over', t === 'dragover'); if (t === 'drop') openCsv(e.dataTransfer.files[0]); });
 addEventListener('resize', () => { if (ui.tab === 'pages') { const w = $('.wide'); if (w && w.clientWidth) { const k = w.clientWidth / 1280; $('iframe', w).style.transform = `scale(${k})`; w.style.height = 900 * k + 'px'; } } });
 const mq = matchMedia('(min-width:1000px)'), fold = () => { $('#brief').open = mq.matches; }; mq.addEventListener('change', fold); fold();
+if (raw.draft) save();
 brief(); head(); draw();
