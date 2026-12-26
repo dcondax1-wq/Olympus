@@ -26,3 +26,13 @@ self-employment income (rate + 15.3% x 0.9235). State tax not included. A sketch
 ## Verdict rule
 "Own money beats evals" at an amount only if the mean AND the 10th percentile after tax are both better in "all" and in 2021-25. "ATLAS on own money beats the index fund" needs the same.
 Variants counted: ATLAS 2 sizes x 2 margins, LIT 1, index 2, swing 1, eval 1 = 9, x 3 amounts.
+
+## Addendum A (before the first run)
+FRED does not answer tonight, and lane s-swing already ran the long view (1972-2026) and the 200-day rule: both are quoted from its report, not re-run (its answer: holding won after tax, 0 of 54
+rules passed). The index line here is NQ 2021-26 on true (un-back-adjusted) price levels; without the cash rate and dividends it is UNDERSTATED by a few % a year, which favours ATLAS.
+s-truth and s-prop own the questions "is ATLAS real" and "which plan"; this lane only compares uses of the same cash. Eval line: 1 account and 2 accounts at once (same trades).
+Futures and eval losses get no tax credit (conservative). ATLAS costs are the engine's measured live ones (12 ticks in, 10 out).
+
+## Addendum B (after the first run; a fix, not a new idea)
+The first run grew the index line by futures returns (+50% over the period), which leaves out the cash rate. A fund holder gets the index level itself (+82%). Now the day-to-day change of the
+real front-contract level is used; dividends (under 1% a year) are still left out. This moves the index line only, and in its favour.
