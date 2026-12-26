@@ -1,6 +1,6 @@
 {
  "lane": "p-add",
- "done": false,
+ "done": true,
  "summary": "One Add box that understands plain sentences (type or speak), shows what it understood before saving, takes a whole pasted list, a calendar file in and out, and templates.",
  "items": [
   {

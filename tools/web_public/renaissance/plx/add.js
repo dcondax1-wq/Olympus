@@ -10,7 +10,7 @@ import { makeCore, KINDS } from './add-core.js?v=1';
 
 const HINT = { task: 'Call mom tomorrow 3pm', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
 /* one example a visit: he learns what it understands without a page of help */
-const TASKS = ['Call mom tomorrow 3pm', 'Gym in 20 min for 1h', 'Pay rent on the 1st of every month', 'Pack tonight: passport, charger, tickets', 'Send the invoice friday morning !1', 'Take the bins out every tuesday night', 'Study mon, wed and fri at 6pm', 'Renew the car plates by jan 15'];
+const TASKS = ['Call mom tomorrow 3pm', 'Gym in 20 min for 1h', 'Pay rent every month on the 1st', 'Pack: passport, charger, keys', 'Send the invoice friday 9am !1', 'Bins out every tuesday night', 'Study mon, wed and fri 6pm', 'Renew the plates by jan 15'];
 const VERB = { task: 'Add task', event: 'Add event', priority: 'Add priority', goal: 'Add goal', win: 'Add win', waiting: 'Add to waiting' };
 const coreOf = new WeakMap();
 const parts = (p) => `${p.checklist.length} part${p.checklist.length === 1 ? '' : 's'}`;
@@ -125,28 +125,31 @@ function addBox(E, el, S, o) {
   function draw() {
     const has = !!S.text.trim(), p = has ? read() : null, kind = p ? p.kind : S.kind || 'task'; size();
     inp.placeholder = kind === 'task' ? TASKS[(S.hint || 0) % TASKS.length] : HINT[kind]; clear(saw); clear(go); clear(rest); clear(kinds);
+    const many = p && !S.one ? X.splitSaid(S.text) : []; S.many = many;
     if (p) {
-      saw.appendChild(h('p', { class: 'pa-title', text: p.text })); const ch = chipRow(p); if (ch.length) saw.appendChild(h('div', { class: 'pa-chips' }, ch));
-      if (S.edit) saw.appendChild(editor(p)); const many = X.splitSaid(S.text); if (many.length) saw.appendChild(h('button', { type: 'button', class: 'pa-chip many', onclick: () => listSheet(E, { text: many.join('\n'), day: S.day }) }, ui.ico('checklist'), `Make it ${many.length} entries`));
-      for (const n of [warn(p), where(p)]) if (n) saw.appendChild(n);
+      saw.appendChild(many.length ? h('ol', { class: 'pa-many' }, many.map((t) => h('li', { text: t }))) : h('p', { class: 'pa-title', text: p.text })); const ch = many.length ? [] : chipRow(p); if (ch.length) saw.appendChild(h('div', { class: 'pa-chips' }, ch));
+      if (S.edit) saw.appendChild(editor(p));
+      if (!many.length) for (const n of [warn(p), where(p)]) if (n) saw.appendChild(n);
     }
     for (const [k, l] of KINDS) kinds.appendChild(h('button', { type: 'button', 'aria-pressed': String(k === kind), onclick: () => { S.kind = k; S.edit = ''; draw(); inp.focus({ preventScroll: true }); } }, ui.ico({ task: 'checkbox', event: 'calendar', priority: 'bolt', goal: 'target', win: 'trophy', waiting: 'hourglass' }[k]), h('span', { text: l })));
-    if (p) {
+    if (many.length) go.append(h('button', { type: 'button', class: 'wc-btn', onclick: split }, `Make it ${many.length} entries`), h('button', { type: 'button', class: 'wc-btn soft', onclick: () => { S.one = true; draw(); } }, 'Keep it as one'));
+    else if (p) {
       go.append(h('button', { type: 'button', class: 'wc-btn', disabled: kind === 'priority' && !(S.slot >= 0), onclick: () => save(false) }, VERB[kind]), h('button', { type: 'button', class: 'wc-btn soft', disabled: kind === 'priority' && !(S.slot >= 0), onclick: () => save(true) }, 'Add, then another'));
       if (o.full && o.full[kind]) rest.appendChild(h('button', { type: 'button', class: 'pa-link', onclick: () => { ui.closeAll && ui.closeAll(); o.full[kind](p); } }, 'Open the full form'));
     } else if (o.tools !== false) tools(E, rest, S, o);
   }
+  const split = () => listSheet(E, { text: S.many.join('\n'), day: S.day });
   function save(more) {
     const T = E.now(), p = read(), n = store(E, p, S, T); if (!n) { ui.toast('Write a few words first'); return; }
-    S.text = ''; S.keep = []; S.over = {}; S.edit = ''; S.slot = null; if (!more) S.kind = ''; inp.value = '';
+    S.text = ''; S.one = false; S.keep = []; S.over = {}; S.edit = ''; S.slot = null; if (!more) S.kind = ''; inp.value = '';
     const lab = `${VERB[p.kind].replace('Add', 'Added')}${p.due && (p.kind === 'task' || p.kind === 'event') ? ' · ' + C.dayWord(p.due, T.day) + (p.time ? ' ' + C.fmtTime(p.time) : '') : ''}`;
     const undoAt = ui.undoTop ? ui.undoTop() : null; ui.commit(lab); const step = ui.undoTop ? ui.undoTop() : null;
     if (!more && !o.page) { shown = null; ui.closeAll(); return; }
     /* a dialog covers the page's own note, so the box says it too, with its Undo */
     clear(said); said.append(lab, ' ', step && step !== undoAt ? h('button', { type: 'button', class: 'pa-link', onclick: () => { if (ui.undoTop() === step) ui.undoLast(); clear(said); } }, 'Undo') : ''); draw(); inp.focus({ preventScroll: true });
   }
-  inp.addEventListener('input', () => { if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\n+/g, ' '); S.text = inp.value; if (!S.text.trim()) { S.keep = []; S.over = {}; } S.edit = ''; clear(said); draw(); });
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (S.text.trim()) save(!!o.page || e.shiftKey); } });
+  inp.addEventListener('input', () => { if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\n+/g, ' '); S.text = inp.value; if (!S.text.trim()) { S.keep = []; S.over = {}; S.one = false; } S.edit = ''; clear(said); draw(); });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (S.many && S.many.length) split(); else if (S.text.trim()) save(!!o.page || e.shiftKey); } });
   /* a whole list or a calendar file dropped into the box opens as a list to look at, never as one long task */
   inp.addEventListener('paste', (e) => { const t = e.clipboardData ? e.clipboardData.getData('text/plain') : ''; if (/BEGIN:VCALENDAR/i.test(t)) { e.preventDefault(); icsSheet(E, t); } else if (t.trim().split(/\n/).filter((l) => l.trim()).length > 1) { e.preventDefault(); listSheet(E, { text: t, day: S.day }); } });
   draw(); requestAnimationFrame(size); addEventListener('plx-add-look', size, { once: true }); return { focus: () => inp.focus({ preventScroll: true }), draw };
