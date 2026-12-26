@@ -1134,22 +1134,6 @@ def go_home(p):
     p.wait_for_function(JARVIS_HOME, timeout=5000)
 
 
-def quick_home(p):
-    """Back to the Jarvis screen between two of part i's ~80 card taps: the same orb and the same button as go_home, pressed by script (no
-    aiming, no pause for the fan). The finger's way home is part c's subject and still walked there, and here for every 10th card."""
-    try:
-        if orb_visible(p):
-            p.evaluate("document.getElementById('nxOrb').click()")
-            p.wait_for_function(NX_ON, timeout=3000)
-            p.evaluate("""document.querySelector('.nx-qb[data-nx="home"]').click()""")
-            p.wait_for_function(f"({JARVIS_HOME})() && !({NX_ON})", timeout=3000)       # home, and the switcher folded away again
-            p.wait_for_function("!document.querySelector('.nx-root') || getComputedStyle(document.querySelector('.nx-root')).visibility === 'hidden' || getComputedStyle(document.querySelector('.nx-root')).pointerEvents === 'none'", timeout=3000)
-            return
-    except Exception:
-        pass
-    go_home(p)
-
-
 def mode_of(p):
     """Jarvis mode / Zenith mode (data-mode on <html>, the shell of 2026-11-01), None on the older hub."""
     return p.evaluate("document.documentElement.dataset.mode || null")
@@ -1809,7 +1793,7 @@ def part_i(br, S, base):
             }); }""")
         ids = [t[2] for t in targets]
         t_open = t_home = 0.0
-        for k, (sel, nth, app, label) in enumerate(targets):
+        for sel, nth, app, label in targets:
             t0 = time.time()
             try:
                 landed = real_tap(p, p.locator(sel).nth(max(0, nth)), f"{label} (opens {app})", timeout=8000, done=opened(app))
@@ -1827,7 +1811,7 @@ def part_i(br, S, base):
             t1 = time.time()
             t_open += t1 - t0
             try:
-                (go_home if k % 10 == 0 else quick_home)(p)
+                go_home(p)
             except Exception:
                 p.goto(jarvis_url(base), wait_until="commit")
                 wait_ready(p)
