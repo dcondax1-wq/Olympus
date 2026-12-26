@@ -109,7 +109,7 @@
    "p": "sw.js"
   },
   {
-   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lite 78 s, acctb_not_placed 124 s, dst 205 s, lit_watch 74 s, on a machine that was busy with other work.",
+   "t": "The slow replays run side by side instead of one after the other, same bars and same checks: lite 78 s, acctb_not_placed 124 s, dst 205 s, lit_watch 74 s, multi_account 257 s (was 471), fleet 267 s (was 447), prefix_invariance 98 s, on a machine that was busy with other work.",
    "k": "speed",
    "p": "tests/par.py"
   },
@@ -137,6 +137,56 @@
    "t": "dst_nov1 did not know two newer day helpers that move a weekend to Monday on purpose.",
    "k": "test",
    "p": "tests/test_dst_nov1.py"
+  },
+  {
+   "t": "ATLAS's replay test (test_second) was red in 13 of 37 checks: the December contract roll lifted the price files by 276.75 points and its reference trades were never moved. It now puts both on the same basis: 37 of 37, every trade identical.",
+   "k": "test",
+   "p": "tests/test_second.py"
+  },
+  {
+   "t": "prefix_invariance (no look-ahead in LIT and ATLAS) had the same roll fault: 5 of 11 before, 11 of 11 now.",
+   "k": "test",
+   "p": "tests/test_second.py"
+  },
+  {
+   "t": "recap had the same roll fault: 19 wrong lines before, 104 of 104 now.",
+   "k": "test",
+   "p": "tests/test_recap.py"
+  },
+  {
+   "t": "The PC dashboard's scaling page still showed the old Lucid / FundedNext account text; it now has the phone's text: MFFU only, your 11-20 rule.",
+   "k": "fix",
+   "p": "web_next/js/next/scalecore.js"
+  },
+  {
+   "t": "The PC's copy of the trade pictures code had drifted from the phone's; the two are the same again.",
+   "k": "fix",
+   "p": "web_next/js/next/tradepics.js"
+  },
+  {
+   "t": "poll_speed and atlas_v2_shadow looked for two lines of the bot by their old wording; both now check today's wording and the same order of work.",
+   "k": "test",
+   "p": "tests/test_poll_speed.py"
+  },
+  {
+   "t": "poll_timing counted the feed's own small files as order files; they are counted apart now, each with its own limit.",
+   "k": "test",
+   "p": "tests/test_poll_timing.py"
+  },
+  {
+   "t": "The bot reads the same tick-size file 6 times a poll. Harmless, but one read is enough (bot code, not touched).",
+   "k": "found",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "The frozen LIT numbers (test_golden) no longer match: the eval sizing changed (room 0.8 to 0.4, session 10 to 80) and the price file is newer. Not re-frozen here: that is a strategy record, so it needs a decision.",
+   "k": "found",
+   "p": "tests/golden/lit_live.json"
+  },
+  {
+   "t": "Still red for other reasons, listed not hidden: atlas_v2_shadow, backlog, blitz, stophunt, lit_wk_loss and part 2 of account_c compare against older stored runs; agora_audit and new_app_icons check a look you retired.",
+   "k": "found",
+   "p": "tests/"
   },
   {
    "t": "A new test checks the causes behind the red suites in under a second.",

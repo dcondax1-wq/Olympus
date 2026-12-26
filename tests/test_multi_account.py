@@ -413,12 +413,17 @@ def replay(tmp):
             return TL.bot_replay(P, by_day)
         finally:
             TD.Replay.bot = orig
-    r0 = run({})
-    led0 = [{k: v for k, v in r.items() if k != "result"} for r in bots[-1].ledger]
+
+    def alone():
+        r = run({})
+        return r, [{k: v for k, v in x.items() if k != "result"} for x in bots[-1].ledger]
+    from tests.par import spawn
+    job = spawn(alone)                                   # the bot on its own, on a copy of this process, while the other run goes on here
     acc_cfg = {"accounts": [{"id": "pe", "adapter": "paper", "preset": "paper_50k", "mode": "two_week", "eval_start": "2026-10-13"},
                             {"id": "pn", "adapter": "paper", "preset": "lucid_pro_50k", "mode": "normal", "max_micros": 5}]}
     r1 = run(acc_cfg)
     b1 = bots[-1]
+    r0, led0 = job.result()
     led1 = [{k: v for k, v in r.items() if k != "result"} for r in b1.ledger]
     check(f"replay: the single-account bot routes every trade ({r0['entries_ok']}/{r0['want']} entries, {r0['exits_ok']}/{r0['want']} exits)",
           r0["ok"], r0.get("not_routed"))
