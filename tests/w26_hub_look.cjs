@@ -47,7 +47,7 @@ function audit() {
       await ctx.route((u) => !String(u).startsWith(base) && /^https?:/.test(String(u)), (r) => { faults.push('outside host ' + new URL(r.request().url()).host); r.abort(); });
       try {
         await p.goto(base + pg, { waitUntil: 'load', timeout: 60000 });
-        const ok = await p.waitForFunction(() => window.HUB && window.HUB.ready, null, { timeout: 45000 }).then(() => 1, () => 0);
+        const ok = await p.waitForFunction(() => window.HUB && window.HUB.ready, null, { timeout: faults.some((f) => /^404.*\.js/.test(f)) ? 500 : 30000 }).then(() => 1, () => 0);
         const ready = Date.now() - t0; if (!ok) faults.push('never ready (window.HUB.ready)');
         await p.waitForTimeout(2500); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
         const st = path.join(shots || path.join(ROOT, 'scratch'), id + '-' + name + '.jpg'); const buf = await p.screenshot({ type: 'jpeg', quality: 80 }); if (shots) fs.writeFileSync(st, buf);
