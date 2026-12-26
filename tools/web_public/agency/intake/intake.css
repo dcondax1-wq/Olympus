@@ -21,7 +21,7 @@ aside{display:none}
 .day .tick{justify-content:center;align-items:center;padding:0}
 .dayh{min-height:24px;font-size:14px;color:var(--soft)}
 .pick{display:grid;gap:8px}
-.pick label{display:grid;grid-template-columns:24px 1fr;gap:4px 12px;padding:16px;border:1.5px solid var(--line2);border-radius:var(--ag-r2);cursor:pointer;background:var(--panel)}
+.pick label,.f.pick>label{margin:0;font-weight:400;display:grid;grid-template-columns:24px 1fr;gap:4px 12px;padding:16px;border:1.5px solid var(--line2);border-radius:var(--ag-r2);cursor:pointer;background:var(--panel)}
 .pick label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .pick input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:0;border-radius:50%;padding:0;margin:0}
 .pick input:checked{border:7px solid var(--ink)}
@@ -40,7 +40,7 @@ aside{display:none}
 .thumbs button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;padding:6px 6px 14px 14px;cursor:pointer}
 .thumbs button span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(10,14,23,.82);color:#fff;font:700 16px/1 var(--sans)}
 .sum{margin-top:24px}.sum>div{display:grid;grid-template-columns:1fr 80px;gap:0 8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
-.sum dt{font-size:14px;color:var(--soft)}.sum dd{grid-column:1}.sum button{grid-column:2;grid-row:1/3}
+.sum dt{font-size:14px;color:var(--soft)}.sum dd{grid-column:1}.sum button{white-space:nowrap;padding:0 8px;grid-column:2;grid-row:1/3}
 .fix{border:1.5px solid var(--bad);border-radius:var(--ag-r2);padding:16px;margin-top:24px}.fix button{display:block;text-align:left;width:100%;background:none;border:0;color:var(--ink);font:560 16px/1.4 var(--sans);min-height:44px;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ways{display:grid;gap:8px;margin-top:24px}
 dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);border-radius:var(--ag-r3);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}

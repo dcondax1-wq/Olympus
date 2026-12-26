@@ -3,7 +3,7 @@
 // The keys in KEYS are never renamed; tools/client_deliver.py reads the same ones. Extra fields are optional (EXTRA).
 
 export const KEYS = ['name', 'trade', 'phone', 'email', 'address', 'town', 'state', 'zip', 'domain', 'hours', 'tagline', 'about', 'services', 'areas', 'package', 'goals', 'logo', 'photos'];
-export const EXTRA = { code: 'reference from the link', need_domain: 'no web address yet', pay: 'no_upfront = the monthly plan', proof: 'licences or awards to check before they go on the site',
+export const EXTRA = { code: 'reference from the link', needdomain: 'no web address yet', contact: 'the person we talk to', owner_name: 'the same person, the name other tools read', google_url: 'their Google page', google_review_url: 'the link that opens a new Google review', facebook: 'page', instagram: 'page', brand_color: '#rrggbb', pay: 'none = nothing upfront, the monthly plan (the word the proposal tool reads)', proof: 'licences or awards to check before they go on the site',
   logo_file: 'name of the logo file sent along', photo_files: 'names of the photo files sent along', style: 'the look they picked', like: 'a website they like', confirmed: 'the day they ticked "true and mine"' };
 
 export const DAYS = [['Mo', 'Mon'], ['Tu', 'Tue'], ['We', 'Wed'], ['Th', 'Thu'], ['Fr', 'Fri'], ['Sa', 'Sat'], ['Su', 'Sun']];
@@ -56,6 +56,13 @@ export function cleanDomain(d) {
   d = String(d || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#].*$/, '').replace(/^www\./, '');
   return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(d) && !/github\.io|pages\.dev|\.ts\.net/.test(d) ? d : '';
 }
+export const LINKS = ['google_url', 'google_review_url', 'facebook', 'instagram'];
+/** a pasted page address -> https://...; "@name" or "name" works for Instagram; anything else is left out */
+export function webLink(u, kind = '') {
+  u = String(u || '').trim(); if (!u) return '';
+  if (kind === 'instagram' && /^@?[\w.]{2,30}$/.test(u) && !/\.com$/i.test(u)) return 'https://www.instagram.com/' + u.replace(/^@/, '');
+  u = 'https://' + u.replace(/^https?:\/\//i, ''); return /^https:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,24}(?:[/?#][^\s"'<>]*)?$/i.test(u) ? u.slice(0, 300) : '';
+}
 export const emailOk = (e) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(String(e || '').trim());
 
 /** 7 rows [{closed, open, close}] (Mon first) -> "Mo-Fr 07:00-17:00; Sa 08:00-12:00; Su off". A row without times is left out. */
@@ -99,6 +106,13 @@ export function clock(t) {
   return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]} ${a}`;
 }
 
+/** "Mo-Fr 07:00-17:00; Su off" -> "Mon to Fri 7 am to 5 pm, Sun closed" (what a person reads) */
+export function hoursNice(h) {
+  if (h === '24/7') return 'Open day and night'; if (!parseHours(h)) return h || '';
+  const nm = (d) => (DAYS.find((x) => x[0] === d) || [])[1];
+  return h.split(/\s*;\s*/).filter(Boolean).map((p) => { const [d, t] = p.split(' '), [a, b] = d.split('-'), [o, c] = t.split('-'); return `${nm(a)}${b ? (DAYS.findIndex((x) => x[0] === b) - DAYS.findIndex((x) => x[0] === a) === 1 ? ' and ' : ' to ') + nm(b) : ''} ${c ? `${clock(o)} to ${clock(c)}` : 'closed'}`; }).join(', ');
+}
+
 /** anything (a form, a pasted file) -> a clean intake: every key of the contract, in its order, plus the extras that were filled */
 export function toIntake(f) {
   f = f && typeof f === 'object' ? f : {};
@@ -125,8 +139,11 @@ export function toIntake(f) {
   out.logo = line(f.logo, 300);
   out.photos = (Array.isArray(f.photos) ? f.photos : []).map((x) => line(x, 300)).filter(Boolean).slice(0, LIMITS.photos);
   if (f.code) { const c = String(f.code).replace(/[^A-Za-z0-9-]/g, '').slice(0, 20); if (c) out.code = c; }
-  if (f.need_domain && !out.domain) out.need_domain = true;
-  if (f.pay === 'no_upfront' && out.package === 'starter') out.pay = 'no_upfront';
+  if ((f.needdomain || f.need_domain) && !out.domain) out.needdomain = true;
+  const who = line(f.contact || f.owner_name, 80); if (who) { out.contact = who; out.owner_name = who; }
+  for (const k of LINKS) { const u = webLink(f[k], k); if (u) out[k] = u; }
+  if (/^#[0-9a-f]{6}$/i.test(f.brand_color || '')) out.brand_color = f.brand_color.toLowerCase();
+  if (['none', 'no_upfront'].includes(f.pay) && out.package === 'starter') out.pay = 'none'; else if (f.pay === 'once') out.pay = 'once';
   for (const [k, n] of [['proof', LIMITS.proof], ['logo_file', 120], ['style', 30], ['like', LIMITS.like], ['confirmed', 10]]) { const v = line(f[k], n); if (v) out[k] = v; }
   const pf = (Array.isArray(f.photo_files) ? f.photo_files : []).map((x) => line(x, 120)).filter(Boolean).slice(0, LIMITS.photos);
   if (pf.length) out.photo_files = pf;
@@ -146,7 +163,7 @@ export function check(it, packages = ['starter', 'callengine', 'signature3d']) {
   if (!it.town) b('town', 'Type your town.');
   if (it.state && !STATES.includes(it.state)) b('state', 'Use the two-letter state, like MD.');
   if (it.zip && !/^\d{5}(-\d{4})?$/.test(it.zip)) b('zip', 'The ZIP code has 5 digits.');
-  if (!it.domain && !it.need_domain) b('domain', 'Type your web address, like joesdiner.com, or tick "I don\'t have one".');
+  if (!it.domain && !it.needdomain) b('domain', 'Type your web address, like joesdiner.com, or tick "I don\'t have one".');
   if (it.hours && !parseHours(it.hours)) b('hours', 'Those hours could not be read. Pick them again.');
   if (!it.services || !it.services.length) b('services', 'Add at least one service.');
   if (!packages.includes(it.package)) b('package', 'Pick a package.');
@@ -169,7 +186,7 @@ export function missing(it) {
   return m;
 }
 
-export const slug = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'client';
+export const slug = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/['\u2019\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'client';
 export const fileName = (it) => slug(it && it.name) + '-intake.json';
 export const toFile = (it) => JSON.stringify(it, null, 2) + '\n';
 
@@ -178,9 +195,9 @@ export function toText(it) {
   const L = [];
   const add = (k, v) => { if (v) L.push(`${k}: ${v}`); };
   L.push(`Website details for ${it.name}${it.code ? ` (${it.code})` : ''}`, '');
-  add('Business', [it.name, it.trade].filter(Boolean).join(', ')); add('Phone', it.phone); add('Email', it.email);
+  add('Contact', it.contact); add('Business', [it.name, it.trade].filter(Boolean).join(', ')); add('Phone', it.phone); add('Email', it.email);
   add('Address', [it.address, it.town, [it.state, it.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '));
-  add('Web address', it.domain || (it.need_domain ? 'none yet' : '')); add('Hours', it.hours); add('Line', it.tagline); add('About', it.about);
+  add('Web address', it.domain || (it.needdomain ? 'none yet' : '')); add('Hours', hoursNice(it.hours)); add('Line', it.tagline); add('About', it.about);
   if (it.services.length) { L.push('Services:'); it.services.forEach((x) => L.push(`  - ${x[0]}${x[1] ? ': ' + x[1] : ''}`)); }
   add('Towns', it.areas.join(', ')); add('Goal', it.goals); add('To check first', it.proof); add('A site they like', it.like);
   L.push('', '--- client file, please leave this part in ---', JSON.stringify(it));

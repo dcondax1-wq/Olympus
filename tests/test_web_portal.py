@@ -515,7 +515,7 @@ def twenty():
             p.clock.install(time=1795446000)          # Mon 2026-11-23 10:00 ET
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)[:120]))
-            p.add_init_script("window.open = () => null;")
+            p.add_init_script("window.open = () => null; addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^=\"tel:\"]')) e.preventDefault(); });")   # a tel: link opens a system prompt that swallows the next clicks in this Chromium
             p.goto(f"{origin}/agency/portal/", wait_until="load")
             p.fill("#who", "Ann")
             p.fill("#phrase", "blue river candle")

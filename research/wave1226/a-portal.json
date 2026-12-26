@@ -1,4 +1,4 @@
-{"lane":"a-portal","done":false,
+{"lane":"a-portal","done":true,
 "summary":"Every client now has a form to fill in, a private page that shows where their website stands, a monthly report with real numbers only, and renewal dates; you run it all from one Clients page on your phone.",
 "items":[
 {"t":"New intake form: 9 short screens on a phone, and the client's own website takes shape in a drawing while they type","k":"new","p":"agency/intake/"},
@@ -14,11 +14,17 @@
 {"t":"Paste a table to fill many months at once","k":"new","p":"agency/portal/desk.html"},
 {"t":"Renewals: end of the first year, last day to stop, end of the 12 monthly payments, web address renewal, 3-month photo refresh, with a calendar file and reminders a week ahead","k":"new","p":"agency/portal/desk.html"},
 {"t":"Seven ready messages to copy (welcome, payment, reminder, draft, live, report, renewal); nothing sends by itself","k":"new","p":"agency/portal/desk.html"},
+{"t":"Tested against the new delivery tool: one file from this form made all 12 service folders in 0.2 seconds, nothing missing","k":"test","p":"python -m agency.deliver"},
+{"t":"The form also takes the Google page, Facebook and Instagram; a pasted @name becomes a working link","k":"new","p":"agency/intake/"},
+{"t":"The client answers right on their page (what to change, or Looks good, go on); it opens their own mail or messages app","k":"new","p":"agency/portal/client.html"},
+{"t":"One tap copies the form with everything you already know filled in, so the client only finishes it; the answer updates the same client","k":"new","p":"agency/portal/desk.html"},
+{"t":"Reports and renewal notes add up what the site brought in since the first counted month","k":"new","p":"agency/portal/clientcore.js"},
+{"t":"The caller portal's test failed on pc (a phone link opened a system prompt that swallowed the next taps); fixed, 96 of 96 pass and the portal itself is unchanged","k":"fix","p":"tests/test_web_portal.py"},
 {"t":"All prices on these pages come from the price book through one command, with a check that fails when they drift","k":"new","p":"agency/client_book.py"}
 ],
 "wire":["agency home (a-hq): a link 'Clients' to portal/desk.html; its list is localStorage 'agency.clients.v1' and clientcore.js totals(list, book) gives {clients, building, live, monthly, open}",
 "agency website (a-site): 'Start' button to ../intake/?package=starter (also callengine, signature3d, or &pay=no_upfront)",
 "phone backup list: add the key agency.clients.v1 (private, stays on the phone)",
-"tests/run_area.py: intake_page already runs the new node suite; nothing to add"],
+"tools/web_public/sw.js: run python tools/bump_versions.py --apply at landing (left out here on purpose)","agency/launch/brand.css and its two fonts are the a-site files, copied unchanged"],
 "left":["The agency's name, phone and email are still placeholders in showcase/brand.json: until they are filled the pages show no name and the form asks the client to send it to the person who gave the link",
 "A client's page is a snapshot: send the link again after a change (no server, no cost)"]}
