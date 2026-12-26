@@ -618,7 +618,7 @@
    "later": {
     "3-8 min": "2 of 3 still there",
     "8-15 min": "2 of 3 still there",
-    "15-25 min": "1 of 2 still there",
+    "15-25 min": "2 of 3 still there",
     "25-40 min": "1 of 2 still there",
     "40-70 min": "1 of 1 still there"
    },
@@ -761,8 +761,8 @@
  },
  "past_minutes_crypto": {
   "BTC": {
-   "closes_checked": 20,
-   "minutes": 1200,
+   "closes_checked": 23,
+   "minutes": 1380,
    "minutes_with_gap": 5,
    "gaps_of_1c_or_more": 0,
    "largest_gap": 0.0098,
@@ -787,8 +787,8 @@
    "longest_minutes_in_a_row": 0
   },
   "KXNASDAQ100": {
-   "closes_checked": 1,
-   "minutes": 60,
+   "closes_checked": 2,
+   "minutes": 120,
    "minutes_with_gap": 0,
    "gaps_of_1c_or_more": 0,
    "largest_gap": 0,

@@ -67,6 +67,10 @@ def main(files):
             days = max(1, (date.fromisoformat(z["end"][:10]) - datetime.fromtimestamp(r["utc"], timezone.utc).date()).days)
             row |= {"utc": iso(r["utc"]), "seconds_between_venues": r["spread_s"], "sets": r["n"], "min_payout_per_set": z["pay"], "cost_all_in": r["cost"], "fees": r["fees"], "profit": r["profit"],
                     "gap_per_set_first": r["edge1"], "days_locked": days, "return_pct": round(100 * r["profit"] / r["cost"], 3), "annual_pct": round(100 * r["profit"] / r["cost"] * 365 / days, 2)}
+            c1 = z["pay"] - r["edge1"]                                      # the first price level only: a smaller, better-paid slice
+            n1 = int(min(t[1] for t in r["tops"]))
+            row["first_level"] = {"sets": n1, "profit": round(n1 * r["edge1"], 2), "cost": round(n1 * c1, 2), "annual_pct": round(100 * r["edge1"] / c1 * 365 / days, 1)}
+            row["first_level_clears_bar"] = v == "REAL" and n1 * r["edge1"] >= 1 and row["first_level"]["annual_pct"] >= 8 and len(ok) >= 2
             row["worth_money"] = v == "REAL" and r["profit"] >= 1 and row["annual_pct"] >= 8 and len(ok) >= 2 and row["minutes_watched"] >= 3
         row["legs"] = [{"venue": "Kalshi" if x.get("venue", "K") == "K" else "Polymarket", "id": x.get("ticker") or x.get("mid"), "token": x.get("token"), "side": x["side"],
                         "best_ask": t and t[0], "size_at_best": t and t[1]} for x, t in zip(z["legs"], (ok or rs)[-1]["tops"])]

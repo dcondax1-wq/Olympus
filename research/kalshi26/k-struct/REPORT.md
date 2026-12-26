@@ -1,17 +1,17 @@
 # Prices that cannot all be true (k-struct, Dec 26 2026)
 
 **In one line: Kalshi's linked prices hold together. In one full look at 11,961 events the number of sets that cannot lose, still there in the real books, was 1, worth $0.05.
-Against Polymarket the same-question gaps are real and long-lived: still there half an hour later. The bigger ones lock the money for one to two years at 0.5-2.4% a year; the ones that end this week are worth cents to $6 in all.**
-Nothing here meets the bar written down before the first run (at least $1, at least 8% a year on the locked money, still there 3 minutes later).
+Against Polymarket the same-question gaps are real and long-lived: still there half an hour later. The bigger ones lock the money for one to two years at 0.5-2.4% a year; the ones that end this week are worth cents to $7 each.**
+At the full size on offer nothing meets the bar written down before the first run (at least $1, at least 8% a year on the locked money, still there 3 minutes later). Taking only the first price level, LUTNICK-2026 would clear it ($5.15 on $2,305.85 until 2027-01-01, 13.6% a year). That was not the size rule set in advance, and it needs Polymarket.
 
 Paper research. No order was placed. Polymarket is not open to US users, so everything that needs it is information, not something to do.
 
 ## What was found (real order books, all fees in, whole contracts)
 | set | verdict | gap at the size on offer | on money of | locked until | a year | why |
 |---|---|---|---|---|---|---|
-| Kalshi + Polymarket: LUTNICK-2026 | REAL | $6.29 | $6,955.71 | 2027-01-01 | 5.5% | Kalshi needs him actually gone; that always counts on Polymarket, which also counts an announcement. |
-| Kalshi + Polymarket: RSA1024-2027 | REAL | $2.91 | $197.09 | 2028-01-01 | 1.45% | Both: verifiable prime factors of RSA-1024 first released before Jan 1 2028. |
+| Kalshi + Polymarket: LUTNICK-2026 | REAL | $6.64 | $8,580.36 | 2027-01-01 | 4.71% | Kalshi needs him actually gone; that always counts on Polymarket, which also counts an announcement. |
 | Kalshi + Polymarket: RSA1024-2028 | REAL | $2.25 | $202.75 | 2029-01-01 | 0.55% | Both: verifiable prime factors of RSA-1024 first released before Jan 1 2029. |
+| Kalshi + Polymarket: RSA1024-2027 | REAL | $1.99 | $183.01 | 2028-01-01 | 1.07% | Both: verifiable prime factors of RSA-1024 first released before Jan 1 2028. |
 | Kalshi + Polymarket: CHICAGO-WILSON | REAL | $1.35 | $198.65 | 2027-04-07 | 2.43% | Both: he wins the 2027 Chicago mayoral election. |
 | Kalshi + Polymarket: CRUZRUN-2026 | REAL | $0.90 | $254.10 | 2027-01-01 | 21.55% | Kalshi asks for a public announcement reported by a source; every such announcement also counts on Polymarket. |
 | Kalshi + Polymarket: HEGSETH-2026 | REAL | $0.09 | $419.91 | 2027-01-01 | 1.32% | Kalshi needs him actually gone; that always counts on Polymarket, which also counts an announcement. |
@@ -22,8 +22,8 @@ Paper research. No order was placed. Polymarket is not open to US users, so ever
 | Kalshi + Polymarket: TRUMPJAPAN-2026 | REAL | $0.02 | $28.98 | 2027-01-01 | 4.2% | Kalshi needs him to set foot there; Polymarket counts any entry by land or sea. |
 | Kalshi + Polymarket: GREENLAND-2026 | REAL | $0.00 | $5.00 | 2027-01-01 | 5.48% | Both: Greenland holds a referendum in 2026 and a majority votes for independence. |
 | Kalshi + Polymarket: TRUMPITALY-2026 | REAL | $0.00 | $5.00 | 2027-01-01 | 0.12% | Kalshi needs him to set foot there; Polymarket counts any entry by land or sea. |
-| Kalshi + Polymarket: SENATEUT-28 | NEAR | $39.64 | $845.36 | 2029-01-05 | 2.31% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
-| Kalshi + Polymarket: PNP-2027 | NEAR | $31.73 | $2,654.27 | 2028-01-01 | 1.18% | Kalshi accepts more bodies (any equivalent recognition body) than Polymarket's closed list. |
+| Kalshi + Polymarket: SENATEUT-28 | NEAR | $39.84 | $845.16 | 2029-01-05 | 2.32% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
+| Kalshi + Polymarket: PNP-2027 | NEAR | $31.73 | $2,640.27 | 2028-01-01 | 1.18% | Kalshi accepts more bodies (any equivalent recognition body) than Polymarket's closed list. |
 | Kalshi + Polymarket: SENATECT-28 | NEAR | $11.82 | $538.18 | 2029-01-05 | 1.08% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
 | Kalshi + Polymarket: SENATECO-28 | NEAR | $10.40 | $508.60 | 2029-01-05 | 1.01% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
 | Kalshi + Polymarket: SENATEHI-28 | NEAR | $6.49 | $519.51 | 2029-01-05 | 0.62% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
@@ -33,20 +33,20 @@ Paper research. No order was placed. Polymarket is not open to US users, so ever
 | Kalshi + Polymarket: SENATEIL-28 | NEAR | $1.50 | $272.50 | 2029-01-05 | 0.27% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
 | Kalshi: KXIMPEACH-29 | NEAR | $1.16 | $547.84 | 2029-01-20 | 0.1% | Impeached before Jan 1 is also before Jan 20; only the later contract spells out that the president must be in office when it passes. |
 | Kalshi + Polymarket: SENATENC-28 | NEAR | $0.44 | $59.56 | 2029-01-05 | 0.37% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
+| Kalshi + Polymarket: ARCTOKEN-2026 | NEAR | $0.43 | $68.57 | 2027-01-01 | 38.42% | Kalshi counts any tradable token of the project, Polymarket only a governance token. |
 | Kalshi + Polymarket: WOMAN-28 | NEAR | $0.34 | $20.66 | 2028-11-10 | 0.88% | Kalshi asks how the winner describes herself, Polymarket simply whether the winner is a woman. |
-| Kalshi + Polymarket: ARCTOKEN-2026 | NEAR | $0.16 | $25.84 | 2027-01-01 | 38.4% | Kalshi counts any tradable token of the project, Polymarket only a governance token. |
 | Kalshi + Polymarket: OAICLIP-2026 | NEAR | $0.09 | $12.91 | 2027-01-01 | 41.89% | Kalshi: first device made with Jony Ive; Polymarket: any OpenAI clip-on. Kalshi is the narrower one. |
 | Kalshi + Polymarket: SAXANH-2026 | NEAR | $0.08 | $28.92 | 2027-01-01 | 17.12% | Kalshi also counts an act that forces an election within 60 days before the date is set; Polymarket needs the formal dissolution. |
 | Kalshi + Polymarket: PANDEMIC-2027 | NEAR | $0.07 | $169.93 | 2028-01-01 | 0.04% | WHO 'identifies' on Kalshi, 'declares' on Polymarket. |
 | Kalshi + Polymarket: SENATEAK-28 | NEAR | $0.07 | $40.93 | 2029-01-05 | 0.08% | Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs. |
 | Kalshi + Polymarket: NOEM-2026 | NEAR | $0.01 | $4.99 | 2027-01-01 | 8.89% | Kalshi needs her out of every post, Polymarket counts the announcement alone. |
-| Kalshi + Polymarket: FACTORP-2027 | BET | $92.81 | $2,206.19 | 2028-01-01 | 4.14% | Kalshi pays on one news report from one source; Polymarket needs a journal, an academy or two sources. A wrong report loses both legs. |
+| Kalshi + Polymarket: FACTORP-2027 | BET | $91.08 | $2,150.92 | 2028-01-01 | 4.17% | Kalshi pays on one news report from one source; Polymarket needs a journal, an academy or two sources. A wrong report loses both legs. |
 | Kalshi + Polymarket: TOPAI-META | BET | $14.41 | $185.59 | 2028-01-01 | 7.64% | Different scoreboards: Kalshi reads Artificial Analysis, Polymarket reads the arena.ai text board. |
 | Kalshi + Polymarket: HUANG-2026 | BET | $14.01 | $547.99 | 2027-01-01 | 155.47% | Kalshi counts any charge in the US or Singapore, Polymarket only a US federal one. |
 | Kalshi + Polymarket: TOPAI-ZAI | BET | $2.75 | $172.25 | 2028-01-01 | 1.57% | Different scoreboards: Kalshi reads Artificial Analysis, Polymarket reads the arena.ai text board. |
 | Kalshi: KXVENEZUELALEADER-26DEC31 | BET | $1.99 | $4,668.01 | 2026-12-31 | 3.11% | Kalshi does not mark this event as one-winner, and its rules let two people qualify (one sworn in, one serving). Two YES would pay $9 on a $10 set. |
 | Kalshi + Polymarket: ZELPUTIN-2026 | BET | $0.26 | $105.74 | 2027-01-01 | 14.73% | Kalshi counts a phone call, Polymarket only a meeting in person. |
-| Polymarket alone, 8 sets | REAL | $4.11 in all | $640.26 | 2026 to 2028 | - | control only |
+| Polymarket alone, 8 sets | REAL | $4.38 in all | $700.59 | 2026 to 2028 | - | control only |
 
 `REAL` = no outcome loses. `NEAR` = same question, one rare named way to lose both legs. `BET` = the rules differ, so it is a bet, not a gap. Every leg, price, size, time and lock date is in `bets.json`.
 Read both rules, not the titles: 5 of the 37 same-looking questions turned out to be bets.
@@ -54,7 +54,7 @@ Read both rules, not the titles: 5 of the 37 same-looking questions turned out t
 ## How long a gap lives
 | | sets read in the real books | gap at the first look | later |
 |---|---|---|---|
-| Kalshi alone | 4 | 3 | 3-8 min: 2 of 3 still there; 8-15 min: 2 of 3 still there; 15-25 min: 1 of 2 still there; 25-40 min: 1 of 2 still there; 40-70 min: 1 of 1 still there |
+| Kalshi alone | 4 | 3 | 3-8 min: 2 of 3 still there; 8-15 min: 2 of 3 still there; 15-25 min: 2 of 3 still there; 25-40 min: 1 of 2 still there; 40-70 min: 1 of 1 still there |
 | Kalshi against Polymarket | 37 | 34 | 1-3 min: 10 of 10 still there; 3-8 min: 13 of 13 still there; 8-15 min: 22 of 22 still there; 15-25 min: 22 of 22 still there; 25-40 min: 22 of 22 still there; 40-70 min: 18 of 18 still there |
 | Polymarket alone | 18 | 6 | 1-3 min: 6 of 6 still there; 8-15 min: 6 of 6 still there; 15-25 min: 5 of 6 still there; 25-40 min: 5 of 6 still there; 40-70 min: 6 of 6 still there |
 
@@ -80,10 +80,10 @@ Of those, 6 were not gaps at all: events where several contracts can win ("ladde
 ## Past minutes: the hourly crypto and the index close
 | | closes | minutes | minutes with a gap | of 1 cent or more | largest | most minutes in a row |
 |---|---|---|---|---|---|---|
-| Bitcoin hourly | 20 | 1,200 | 5 | 0 | 0.98 cents | 1 |
+| Bitcoin hourly | 23 | 1,380 | 5 | 0 | 0.98 cents | 1 |
 | Ether hourly | 9 | 540 | 0 | 0 | 0.00 cents | 0 |
 | S&P 500 4 PM close | 2 | 120 | 0 | 0 | 0.00 cents | 0 |
-| Nasdaq-100 4 PM close | 1 | 60 | 0 | 0 | 0.00 cents | 0 |
+| Nasdaq-100 4 PM close | 2 | 120 | 0 | 0 | 0.00 cents | 0 |
 
 One-minute closing quotes of different contracts can be a minute apart, so this can only overstate gaps. Not one gap stood for two minutes in a row.
 
