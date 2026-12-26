@@ -150,7 +150,7 @@
     box.replaceChildren(el('div', 'dk-skel'));
     if (!W) { box.replaceChildren(); empty(box, 'Live numbers need ../widget/olympus-widget.js.'); return; }
     let cached = null; try { cached = JSON.parse(localStorage.getItem('oly.glance.v1') || 'null'); } catch (_) { cached = null; }
-    const d = await W.load({ site: '../', cached });
+    const d = await W.load({ site: '../', cached, kalshi: false });
     box.replaceChildren();
     const m = d.m;
     window.MONEY_DASH.last = m || { accounts: [] };   // night-dash3dA: the 3D vault (vault3d.js) draws the SAME model, never a 2nd read

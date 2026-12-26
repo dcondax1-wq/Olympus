@@ -166,7 +166,7 @@
         const old = box.querySelector('.live-now'); if (old) old.remove();
         box.insertBefore(el('p', 'y live-now', (S.pc && !S.pc.silent && !(S.pc.age_s > 1800) ? 'Live now: ' : 'Last seen: ') + r.chip + ' · ' + usd(r.balance) + (/no live balance/.test(r.goal) ? '' : ' · ' + r.goal) + ' (' + r.src + ')'), box.children[1] || null);
       }
-      if (rows.length && S.pc && !S.pc.silent) $('status').textContent += (S.pc.age_s > 1800 ? ' The PC is off; it last reported ' : ' Live now = your PC, ') + window.ZEUS_CORE.ago(S.pc.age_s) + '.';
+      if (rows.length && S.pc && !S.pc.silent) $('status').textContent += S.pc.age_s > 1800 ? ' (' + window.ZEUS_CORE.ago(S.pc.age_s) + ').' : '. Live now = your PC, ' + window.ZEUS_CORE.ago(S.pc.age_s) + '.';
     }).catch(() => null);
     if (window.ZEUS_CORE) { go(); return; }
     const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=24'; sc.async = true; sc.onload = () => { if (window.ZEUS_CORE) go(); }; document.head.appendChild(sc);

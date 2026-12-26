@@ -23,7 +23,7 @@ html.framed #app { padding-top: 12px; }
 .lead { margin: 0; font-size: 15px; color: var(--ag-soft); }
 .note { margin: 0; font-size: 13px; color: var(--ag-muted); }
 .pos { color: var(--ag-olive); } .neg { color: var(--ag-terra); }
-.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 14px; }
+.kv { display: grid; grid-template-columns: minmax(8.5em, 1fr) minmax(0, auto); gap: 6px 12px; margin: 0; font-size: 14px; }
 .kv dt { color: var(--ag-soft); } .kv dd { margin: 0; text-align: right; font-family: var(--ag-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 13px var(--ag-sans); border: 1px solid var(--ag-line); color: var(--ag-soft); background: var(--oly-th-n4, #211c16); white-space: nowrap; }
 .pill.ok { color: var(--ag-olive); border-color: var(--oly-th-n10, #4c5530); } .pill.warn { color: var(--ag-sun); border-color: var(--oly-th-a3, #7c4616); } .pill.bad { color: var(--ag-terra); border-color: var(--oly-th-r3, #6e3424); } .pill.info { color: var(--oly-th-infot, #7fa7c2); border-color: #2f4a5c; }
@@ -123,3 +123,4 @@ html:root main#app > #list:empty { min-height: 60vh; }
 @media (prefers-reduced-motion: reduce) { .bizfold > summary::after { transition: none; } }
 /* f-qa 12-22 (iPhone 390 px): the decide card's "Why and the numbers" fold is a 44 px target (it was 40) */
 .dc-more > summary { min-height: 44px; box-sizing: border-box; padding-block: 12px; cursor: pointer; }
+.note a { color: inherit; text-decoration: underline; }

@@ -292,7 +292,7 @@
   async function load(opt) {
     const o = opt || {}, site = o.site || SITE, now = o.now || Date.now() / 1000;
     const feed = await getJSON(site + 'status_feed.json');
-    const [nd, home, rw, kj] = await Promise.all([getText(feedUrl(feed)), getJSON(site + 'home.json'), getJSON(site + 'kalshi/rewards.json'), getJSON(site + 'kalshi.json')]);
+    const [nd, home, rw, kj] = await Promise.all([getText(feedUrl(feed)), getJSON(site + 'home.json'), getJSON(site + 'kalshi/rewards.json'), o.kalshi === false ? null : getJSON(site + 'kalshi.json')]);   // the Money cards do not show it: no request, no 404
     const m = pick(parseLite(nd), home, o.cached || null, now);
     return { m, kalshi: kalshiNext(now), kpaper: kalshiPaper(rw), kbal: kalshiBal(kj, now), now };
   }
