@@ -1,6 +1,6 @@
 /* The two cross-market hubs, cryptopulse and dollar (wave 12-26, lane d-crypto): the honest charts inside the sheet. Loaded last. */
-body.hub { --xc: var(--hub-acc); --c1: #FF7A8A; --c2: #9AA4FF; --c3: #7FD0FF; --xf: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
-:where(:root[data-theme="light"]) body.hub { --xc: var(--hub-acc-l); --c1: #B3243C; --c2: #4A51C4; --c3: #14608F; }
+body.hub { --xc: var(--hub-acc); --c1: #FF7A8A; --c2: #9AA4FF; --c4: #7FE8D2; --xf: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:where(:root[data-theme="light"]) body.hub { --xc: var(--hub-acc-l); --c1: #B3243C; --c2: #4A51C4; --c4: #0B6B5E; }
 body:is(.hub-cryptopulse, .hub-dollar) .hub-card { background: var(--fk-solid); }        /* nothing moves behind text */
 .xk { margin-top: 32px; }
 .xk h2 { margin: 0; font: 600 16px/24px var(--xf); letter-spacing: -.01em; color: var(--hub-ink); }
@@ -11,7 +11,7 @@ body:is(.hub-cryptopulse, .hub-dollar) .hub-card { background: var(--fk-solid); 
 .xk-key span { display: inline-flex; align-items: center; gap: 8px; }
 .xk-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--xc); }
 .xk-key i.u { width: 2px; height: 12px; border-radius: 0; background: var(--hub-ink); }
-.xk i.c1 { background: var(--c1); } .xk i.c2 { background: var(--c2); } .xk i.c3 { background: var(--c3); }
+.xk i.c1 { background: var(--c1); } .xk i.c2 { background: var(--c2); } .xk i.c4 { background: var(--c4); }
 .xk-odd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin-top: 16px; }
 .xk .xk-k { margin: 0; font-weight: 500; color: var(--hub-ink); }
 .xk .xk-v { margin: 0; text-align: right; font: 600 16px/20px var(--xf); color: var(--hub-ink); font-variant-numeric: tabular-nums; }

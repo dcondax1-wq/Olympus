@@ -67,11 +67,16 @@ def marks(old: dict, offline: bool, full: bool) -> tuple:
             raise SystemExit(f"saved bitcoin price of {s} does not match the source")
         if any(r):
             m[s] = [(round(x, 1) if i == 1 else round(x)) if x else (m.get(s) or [None] * 5)[i] for i, x in enumerate(r)]
+            if d.weekday() not in (4, 6):
+                m[s][3] = m[s][4] = 0                                       # 5 and 6 PM only matter round a weekend
         d += dt.timedelta(days=1)
     return m, dt.datetime.fromtimestamp(now, ET).strftime("%Y-%m-%d %H:%M ET")
 
 
 def build(m: dict, read: str) -> dict:
+    for k, r in m.items():
+        if dt.date.fromisoformat(k).weekday() not in (4, 6):
+            r[3] = r[4] = 0
     b = cc.bars()
     q = cc.nq_marks(b, 960)
     C = pd.DataFrame.from_dict(m, orient="index", columns=["btc", "eth", "b9", "b18", "b17"]).sort_index().astype(float)

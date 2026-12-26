@@ -4,7 +4,7 @@
  * moved the same way, dim when they did not, bigger on a bigger NQ day. Going back in time lifts the whole spiral. Reads only that one market file. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, WVERT, lines, segs, filmed } from './filmkit.js?v=2';
-import { el, svg, $, pct, sg, co, day, reg, yearOf, firstOpen, odds, years, rows, key } from './cross_kit.js?v=1';
+import { el, svg, $, pct, sg, co, day, reg, yearOf, say, firstOpen, odds, years, rows } from './cross_kit.js?v=1';
 
 const PHONE = innerWidth < 900, DROP = 5.2, TAU = Math.PI * 2;                         // how far a year sinks
 reg('cryptopulse');
@@ -12,6 +12,8 @@ const R = (c) => 3.4 + (1 - c) * 8.2;
 const PLACE = `const float TAU = 6.2831853; uniform float uDay; uniform float uLift;
   vec3 spot(float day, float c, float ph){ float a = day * TAU + ph, r = 3.4 + (1. - c) * 8.2; return vec3(cos(a) * r, (day - uDay) * ${DROP.toFixed(1)}, -sin(a) * r); }`;
 const word = (c) => (c >= 0.5 ? 'In step' : c >= 0.2 ? 'Loosely together' : c > -0.2 ? 'No real link' : 'Opposite ways');
+
+const line = (b, e, on) => (on ? 'On ' + on + ' bitcoin was ' : 'Bitcoin is ') + (b >= 0.5 ? 'moving in step with NQ' : b >= 0.2 ? 'loosely tied to NQ' : b > -0.2 ? 'going its own way' : 'moving against NQ') + ': ' + (on ? 'the' : 'its') + ' last 30 days match' + (on ? 'ed ' : ' ') + co(b) + ', where 1 is in step and 0 is no link. Ether ' + (on ? 'was' : 'is') + ' at ' + co(e) + '.';
 
 function plot(box, pts) {
   if (!box) return; box.textContent = '';
@@ -26,7 +28,7 @@ const hub = {
   bloom: { strength: 0.38, radius: 0.7, threshold: 0.62 },
   orbit: { yaw: 0.5, pitch: 0.52, dist: 62, minPitch: 0.08, maxPitch: 1.45, minDist: 16, maxDist: 120, drift: 0.12, spin: 0.012 },
   async data() { const d = await json('../../nq/hubs/cryptopulse.json'); if (!d.days || d.days.length < 60) throw new Error('no days in cryptopulse.json'); return d; },
-  one: (d) => 'Bitcoin is ' + (d.now.btc >= 0.5 ? 'moving in step with NQ' : d.now.btc >= 0.2 ? 'loosely tied to NQ' : d.now.btc > -0.2 ? 'going its own way' : 'moving against NQ') + ': its last 30 days match ' + co(d.now.btc) + ', where 1 is in step and 0 is no link. Ether is at ' + co(d.now.eth) + '.',
+  one: (d) => line(d.now.btc, d.now.eth),
   text(d) {
     const s = d.same, w = d.weekend, c = d.crash;
     put('big', co(d.now.btc)); put('bigK', 'bitcoin with NQ, 30 days'); put('asof', day(d.asof));
@@ -59,10 +61,10 @@ const hub = {
     const spot = (i, k, out) => { const a = Math.floor(H.clamp(i, 0, N - 1)), b = Math.min(N - 1, a + 1), f = H.clamp(i, 0, N - 1) - a, t = H.lerp(D[a].t, D[b].t, f), r = R(H.lerp(D[a].s[k], D[b].s[k], f)), an = t * TAU + PH[k]; return out.set(Math.cos(an) * r, (t - U.uDay.value) * DROP, -Math.sin(an) * r); };
 
     /* the two trails: a tube through every day, all placed in the shader so time can slide */
-    const SEG = 8, SUB = 2;
+    const SEG = 8, SUB = 1;
     for (let k = 0; k < 2; k++) {
       const M = (N - 1) * SUB + 1, A = new Float32Array(M * SEG * 4), I = [];
-      for (let i = 0; i < M; i++) { const q = i / SUB, a = Math.floor(q), b = Math.min(N - 1, a + 1), f = q - a, s = f * f * (3 - 2 * f), t = H.lerp(D[a].t, D[b].t, f), c = H.lerp(D[a].s[k], D[b].s[k], s);
+      for (let i = 0; i < M; i++) { const q = i / SUB, a = Math.floor(q), b = Math.min(N - 1, a + 1), f = q - a, t = H.lerp(D[a].t, D[b].t, f), c = H.lerp(D[a].s[k], D[b].s[k], f);
         for (let j = 0; j < SEG; j++) { A.set([t, c, j / SEG * TAU, k], 4 * (i * SEG + j)); if (i < M - 1) { const n = (j + 1) % SEG, p = i * SEG; I.push(p + j, p + n, p + SEG + j, p + n, p + SEG + n, p + SEG + j); } } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M * SEG * 3), 3)); g.setAttribute('iD', new THREE.BufferAttribute(A, 4)); g.setIndex(I);
       const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { ...U, uC: { value: COL[k] }, uP: { value: PH[k] } },
@@ -147,7 +149,7 @@ const hub = {
         const a = Math.floor(S.i), f = S.i - a; U.uDay.value = H.lerp(D[a].t, D[Math.min(N - 1, a + 1)].t, f); U.uTime.value = t;
         const q = intro ? H.smooth(0, 2.6, tt) : 1; U.uLift.value = Math.max(0.001, q);
         for (let k = 0; k < 2; k++) { const b = B[k]; spot(S.i, k, b.p); b.m.position.copy(b.p); b.h.position.copy(b.p); b.m.rotation.y = t * (k ? 0.35 : 0.12); b.leg.set([0, 0, 0, b.p.x, b.p.y, b.p.z]); b.l.g.attributes.iA.data.needsUpdate = true; tg[k].p.copy(b.p); tg[k].p.y += 1.7; tg[k].hide = q < 0.6; }
-        const r = Math.round(S.i); if (r !== seen) { seen = r; for (let k = 0; k < 2; k++) { tg[k].v.textContent = co(D[r].c[k]); tg[k].w = null; } put('big', co(D[r].c[0])); put('bigK', r === N - 1 ? 'bitcoin with NQ, 30 days' : 'bitcoin, ' + day(D[r].d)); }
+        const r = Math.round(S.i); if (r !== seen) { seen = r; for (let k = 0; k < 2; k++) { tg[k].v.textContent = co(D[r].c[k]); tg[k].w = null; } put('big', co(D[r].c[0])); put('bigK', r === N - 1 ? 'bitcoin with NQ, 30 days' : 'bitcoin, ' + day(D[r].d)); say(line(D[r].c[0], D[r].c[1], r === N - 1 ? '' : day(D[r].d))); }
         const ya = Math.atan2(cam.position.x, cam.position.z) + 0.95; for (const g of RT) { g.p.set(Math.sin(ya) * g.r, 0, Math.cos(ya) * g.r); g.hide = false; }
         for (const g of Y) { g.hide = g.i > S.i; spot(g.i, 0, g.p); }
       } }, { redraw: ctx.redraw, dist: 62, hw: PHONE ? 13.5 : 20, hh: PHONE ? 15.5 : 14 });

@@ -6,9 +6,11 @@ export const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.classN
 export const svg = (t, a) => { const e = DOC.createElementNS(NS, t); for (const k in a) e.setAttribute(k, String(a[k])); return e; };
 export const $ = (id) => DOC.getElementById(id);
 export const pct = (x) => (x == null || !isFinite(x) ? '—' : Math.round(x * 100) + '%');
-export const sg = (x, d = 1) => (x == null || !isFinite(x) ? '—' : (x < 0 ? '−' : '+') + Math.abs(x).toFixed(d) + '%');           // x already in %
+export const sg = (x, d = 1) => (x == null || !isFinite(x) ? '—' : (+Math.abs(x).toFixed(d) === 0 ? '' : x < 0 ? '−' : '+') + Math.abs(x).toFixed(d) + '%');           // x already in %
 export const co = (x) => (x == null || !isFinite(x) ? '—' : (x < 0 ? '−' : '') + Math.abs(x).toFixed(2));
 export const day = (s) => H.md(s) + ', ' + String(s).slice(0, 4);
+/** the one sentence under the title follows the time slider */
+export const say = (t) => { const e = DOC.querySelector('.hub-one'), n = e && e.lastChild; if (n && n.nodeType === 3 && n.data !== t) n.data = t; };
 export const reg = (id) => { if (!STRIP_HUBS[id]) STRIP_HUBS[id] = { files: ['nq/hubs/' + id + '.json'] }; };
 export const yearOf = (s) => { const y = +s.slice(0, 4), a = Date.UTC(y, 0, 1); return y + (Date.UTC(y, +s.slice(5, 7) - 1, +s.slice(8, 10)) - a) / (Date.UTC(y + 1, 0, 1) - a); };
 export const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -20,7 +22,7 @@ export function odds(box, rows, words) {
   if (!box) return; box.textContent = ''; key(box, words);
   for (const r of rows) {
     const d = el('div', 'xk-odd'), t = el('div', 'xk-track'), k = el('p', 'xk-k', r.k), v = el('p', 'xk-v', pct(r.v)); k.append(el('small', '', r.n));
-    t.style.setProperty('--w', (100 * r.v).toFixed(1) + '%'); t.style.setProperty('--b', (100 * r.base).toFixed(1) + '%'); t.append(el('i'), el('u')); v.append(el('small', '', pct(r.base) + ' usual'));
+    t.style.setProperty('--w', (100 * r.v).toFixed(1) + '%'); t.style.setProperty('--b', (100 * r.base).toFixed(1) + '%'); t.append(el('i'), el('u')); v.append(el('small', '', pct(r.base) + ' ' + (words[1][2] || 'usual')));
     t.setAttribute('role', 'img'); t.setAttribute('aria-label', r.k + ': ' + pct(r.v) + ', ' + words[1][1].toLowerCase() + ' ' + pct(r.base)); d.append(k, v, t); box.append(d);
   }
 }
@@ -34,3 +36,8 @@ export function years(box, rows, series) {
   const ax = el('div', 'xk-ends'); ax.append(el('span', '', 'Opposite'), el('span', '', 'No link'), el('span', '', 'In step')); box.append(g, ax);
 }
 export function rows(box, list) { if (!box) return; box.textContent = ''; for (const [a, b, c] of list) { const li = el('div', 'xk-row'), t = el('p', '', a); if (c) t.append(el('small', '', c)); li.append(t, el('b', '', b)); box.append(li); } }
+/** a source that is late by nature says so in the freshness place, calmly; past `max` days it is really old */
+export function weekly(asof, why, max) {
+  const c = DOC.querySelector('.hub-card'); if (!c || c.querySelector('.hub-fresh')) return; const age = (Date.now() - Date.parse(asof + 'T17:00:00Z')) / 864e5, old = age > max, b = el('div', 'hub-strip'), w = el('div', 'hub-strip-row'), f = el('span', 'hub-fresh is-' + (old ? 'stale' : 'closed'));
+  f.append(el('i'), el('span', '', old ? 'Old data · to ' + day(asof) : why + ' · to ' + H.md(asof))); w.append(f); b.append(w); c.insertBefore(b, c.firstChild); DOC.body.classList.add('has-strip');
+}

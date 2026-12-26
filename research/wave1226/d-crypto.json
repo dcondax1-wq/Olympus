@@ -1,1 +1,26 @@
-{"lane":"d-crypto","done":false,"summary":"Two new data hubs: bitcoin and ether against NQ, and the pull of the dollar, yen and oil.","items":[{"t":"New hub Crypto pulse: bitcoin and ether circle the NQ star; distance is how little their last 30 days match NQ","k":"new","p":"renaissance/hubs/cryptopulse.html"}],"wire":[],"left":["Work in progress"]}
+{"lane":"d-crypto","done":false,"summary":"Two new data hubs: Crypto pulse (bitcoin and ether circling NQ) and Dollar pull (NQ as liquid metal between the dollar, the yen and oil), both on real data with luck shown next to every number.",
+"items":[
+{"t":"New hub Crypto pulse: bitcoin and ether circle the NQ star, one lap a year; near = moved in step with NQ, far = went their own way. Slide back to 2021","k":"new","p":"renaissance/hubs/cryptopulse.html"},
+{"t":"New hub Dollar pull: NQ is a drop of liquid metal that grows spikes toward what lifts it and caves in under what pushes it down; 9,000 filings on the floor show the same pulls","k":"new","p":"renaissance/hubs/dollar.html"},
+{"t":"The weekend is where bitcoin helps: NQ opened Sunday the way bitcoin leaned on 65% of 245 weekends (luck 51%), and on 81% of 36 weekends when bitcoin moved 3% or more. It held in both halves (64% and 66%)","k":"result","p":"renaissance/hubs/cryptopulse.html"},
+{"t":"After that open the lean is gone: NQ kept going that way to Monday 4 PM on 55% of 226 weekends, luck is 52%. It is already in the opening price","k":"result","p":"renaissance/hubs/cryptopulse.html"},
+{"t":"Bitcoin overnight does not call NQ's day: same way 47% of 1,287 days, luck 50%","k":"result","p":"renaissance/hubs/cryptopulse.html"},
+{"t":"Bitcoin down 5% or more in a day (64 days): NQ averaged -1.51% in the same 24 hours, and -0.06% the day after. No next-day signal","k":"result","p":"renaissance/hubs/cryptopulse.html"},
+{"t":"A big dollar day is a bad NQ day: NQ rose on only 20% of the 65 biggest dollar-up days (54% on any day), but the day after was normal","k":"result","p":"renaissance/hubs/dollar.html"},
+{"t":"The dollar, yen and oil together explain 23% of NQ's daily moves since 2021, 22% on days the sum had not seen, 16% in the last 120 days. Background, not a signal","k":"result","p":"renaissance/hubs/dollar.html"},
+{"t":"The yen's link with NQ flips by year (-0.15 in 2022, +0.25 in 2025), and over five years it is zero","k":"found","p":"renaissance/hubs/dollar.html"},
+{"t":"Clock check: the Fed's dollar rate is a noon price. Read against NQ at noon the link is -0.40, against the 4 PM close only -0.24, so both hubs read both sides at the same minute","k":"found","p":"tools/hubs/cross_core.py"},
+{"t":"Our own test caught a wrong number before it shipped: the 20-day NQ move was daily moves added up (3.4%); the real move, start to end, was 2.8%","k":"fix","p":"tools/hubs/dollar_build.py"},
+{"t":"The time slider now also rewrites the plain sentence and the big number for the day it stands on, so the picture and the words always agree","k":"new","p":"renaissance/hubs/cross_kit.js"},
+{"t":"The Fed publishes its rates once a week; the hub says so calmly and only turns red when the data is over 12 days old","k":"new","p":"renaissance/hubs/dollar.html"}],
+"wire":[
+"tools/hubs/nightly.py DATA_HUBS: (\"cryptopulse\", \"cryptopulse_build.py\"), (\"dollar\", \"dollar_build.py\"),   # about 10 s each; Coinbase hourly candles and FRED csv, no key; reads data/NQ_5m.csv",
+"renaissance/rooms.js Data room: {\"href\": \"hubs/cryptopulse.html\", \"title\": \"Crypto pulse\", \"line\": \"Bitcoin and ether circling NQ: together, or going their own way.\", \"added\": \"2026-12-26\"}",
+"renaissance/rooms.js Data room: {\"href\": \"hubs/dollar.html\", \"title\": \"Dollar pull\", \"line\": \"NQ as liquid metal, pulled by the dollar, the yen and oil.\", \"added\": \"2026-12-26\"}",
+"d-wall tiles: cryptopulse (--hub-c #FF8A9A, poster-cryptopulse.jpg), dollar (--hub-c #7FE8D2, poster-dollar.jpg)",
+"sw.js: add renaissance/hubs/{cryptopulse,dollar}.html, s_cryptopulse.js, s_dollar.js, cross_kit.js, cross.css, nq/hubs/{cryptopulse,dollar}.json if hubs are precached"],
+"left":[
+"Speed on a real iPhone 16 Pro is not measured; this machine draws without a graphics chip",
+"NQ in data/NQ_5m.csv stops during Dec 23, so Crypto pulse ends at the Dec 22 4 PM price; the Fed's rates end Dec 18",
+"The oil price has no published clock time, so its link may read a little low",
+"The new hubs are not on the Data page or in the nightly run until the lines under wire are added"]}

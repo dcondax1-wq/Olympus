@@ -57,7 +57,8 @@ def build(P: pd.DataFrame, read: str) -> dict:
         if i >= FIT - 1:
             w, r2 = fit(X[i - FIT + 1:i + 1], y[i - FIT + 1:i + 1])
             s = X[i - PULL + 1:i + 1].sum(0)
-            pull, mv, nqm = [round(float(v) * 100, 2) for v in w * s], [round(float(v) * 100, 2) for v in s], round(float(y[i - PULL + 1:i + 1].sum()) * 100, 2)
+            # the pull adds up daily moves (what the fit was made of); what is shown as 'moved' is the true move, start to end
+            pull, mv, nqm = [round(float(v) * 100, 2) for v in w * s], [round(float(v) * 100, 2) for v in np.prod(1 + X[i - PULL + 1:i + 1], 0) - 1], round(float(np.prod(1 + y[i - PULL + 1:i + 1]) - 1) * 100, 2)
         rows.append([d.index[i], *(None if not np.isfinite(r["g_" + k]) else round(float(r["g_" + k]), 2) for k in F), *(pull or [None] * 3), None if r2 is None else round(r2, 3), nqm, *(mv or [None] * 3)])
     yr, g = d.index.str[:4], {}
     _, allr2 = fit(X, y)
