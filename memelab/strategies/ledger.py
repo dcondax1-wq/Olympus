@@ -32,8 +32,8 @@ def main(done):
     if P and any(r["sold"] for r in P["rules"]):
         for r in P["rules"]:
             if r["sold"]:
-                it.append(dict(t="First count on new pools, %s: %s per $100 after an hour, middle buy %s, %d sold, %d gone. One evening only." % (r["name"], m(r["net"]), m(r["median"]), r["sold"], r["dead"]), k="test", p=md))
-        left.append("New pools: one evening is one block. Run again after a few weeks of looks.")
+                it.append(dict(t="First count on pools (%s), %s: %s per $100 after an hour, middle buy %s, %d sold, %d gone. Too few days to prove anything." % (r["how"], r["name"], m(r["net"]), m(r["median"]), r["sold"], r["dead"]), k="test", p=md))
+        left.append("New pools: a few days is not proof. Run again after some weeks of looks.")
     else:
         left.append("New pools: not enough looks one hour apart yet; the code is ready (memelab/strategies/pools.py).")
     out = dict(lane="m-tests", done=done, summary="12 ways to trade meme coins, tested with costs on %d coins: none can be told from luck. Holding them all kept $%.0f of $100 for the middle coin." % (d["universe"]["n"], 100 + h["median"]), items=it, wire=[], left=left)

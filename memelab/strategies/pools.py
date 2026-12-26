@@ -39,17 +39,21 @@ def one(rule, pool, looks):
     return dict(out, pnl=r["pnl"], state="dead" if dead else "sold")
 
 
-def score(rule, end=None):
-    by = loader.snaps_by_pool()
-    pools = loader.pools("new_pools")
+def score(rule, how="new_pools", by=None):
+    by = loader.snaps_by_pool() if by is None else by
+    pools = loader.pools(how)
     rows = [r for p in pools for r in [one(rule, p, by.get(p["id"], []))] if r]
     got = [r["pnl"] for r in rows if r["pnl"] is not None]
     unk = sum(r["state"] == "unknown" for r in rows)
-    out = dict(id=rule, pools_seen=len(pools), bought=len(rows), sold=len(got), dead=sum(r["state"] == "dead" for r in rows), unknown=unk, too_early=sum(r["state"] == "too early" for r in rows))
+    out = dict(id=rule, how=how, pools_seen=len(pools), bought=len(rows), sold=len(got), dead=sum(r["state"] == "dead" for r in rows), unknown=unk, too_early=sum(r["state"] == "too early" for r in rows))
     if got:
+        days = {}
+        for r in rows:
+            if r["pnl"] is not None:
+                days.setdefault(r["t"] // 86400, []).append(r["pnl"])
         s = sorted(got)
         cut = -(-len(s) * 5 // 100)
         out.update(net=round(st.mean(s), 2), median=round(st.median(s), 2), win=round(sum(x > 0 for x in s) / len(s), 3), net_unknown_dead=round((sum(s) - 100 * unk) / (len(s) + unk), 2),
                    no_best_trade=round(st.mean(s[:-1]), 2) if len(s) > 1 else None, no_best_5pct=round(st.mean(s[:-cut]), 2) if len(s) > cut else None, best=round(s[-1], 2),
-                   first=min(r["t"] for r in rows), last=max(r["t"] for r in rows))
+                   days=len(days), days_up=sum(st.mean(v) > 0 for v in days.values()), first=min(r["t"] for r in rows), last=max(r["t"] for r in rows))
     return out

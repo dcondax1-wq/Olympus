@@ -126,13 +126,17 @@ def write(out):
         json.dump(out, f, indent=1, ensure_ascii=False)
 
 
-def test_pools():
+def test_pools(source=""):
     out = json.load(open(OUT, encoding="utf-8"))
     names = {r["id"]: r for r in E.rules()["pools"]["rules"]}
-    out["pools"] = dict(kind="first count", at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), note="one evening is one block: this cannot prove or kill a rule", rules=[dict(names[i], **pools.score(i)) for i in ("P1", "P2", "P3")])
+    with open(os.path.join(E.HERE, "rules_pools.json"), encoding="utf-8") as f:
+        groups = json.load(f)["groups"]
+    by = pools.loader.snaps_by_pool()
+    rows = [dict(names[i], **pools.score(i, how, by)) for how in groups for i in ("P1", "P2", "P3")]
+    out["pools"] = {"kind": "first count", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": source, "groups": groups, "note": "too few days: this cannot prove or kill a rule", "rules": rows}
     write(out)
-    for r in out["pools"]["rules"]:
-        print(r)
+    for r in rows:
+        print({k: v for k, v in r.items() if k not in ("plain", "first", "last")})
 
 
 def count():
@@ -145,4 +149,4 @@ def count():
 
 
 if __name__ == "__main__":
-    {"count": count, "test": test, "pools": test_pools}[sys.argv[1]]()
+    {"count": count, "test": test, "pools": test_pools}[sys.argv[1]](*sys.argv[2:])

@@ -76,9 +76,11 @@ def main():
     P = d.get("pools")
     L += ["## New pools (a first count)", ""]
     if P and any(r["sold"] for r in P["rules"]):
-        L += [row("Rule", "Pools seen", "Bought", "Sold an hour later", "Gone or empty", "Not looked at in time", "Net per $100", "Middle buy", "With unseen = $0"), row(*["---"] * 9)]
-        L += [row(r["name"], r["pools_seen"], r["bought"], r["sold"], r["dead"], r["unknown"], m(r.get("net")), m(r.get("median")), m(r.get("net_unknown_dead"))) for r in P["rules"]]
-        L += ["", "One evening is one block: this cannot prove or kill anything, and none of the three can pass. Sample: pools with how = new_pools in m-data's store (%s)." % P.get("from", "no commit noted"), ""]
+        L += [row("Sample", "Rule", "Pools seen", "Bought", "Sold about an hour later", "Gone or empty", "Not looked at in time", "Too early to say", "Net per $100", "Middle buy", "Ended up", "Without best 5%", "With unseen = $0", "Days up"), row(*["---"] * 14)]
+        L += [row(r["how"], r["name"], r["pools_seen"], r["bought"], r["sold"], r["dead"], r["unknown"], r["too_early"], m(r.get("net")), m(r.get("median")), "-" if r.get("win") is None else "%.0f%%" % (100 * r["win"]), m(r.get("no_best_5pct")), m(r.get("net_unknown_dead")),
+                  "%d of %d" % (r["days_up"], r["days"]) if r.get("days") else "-") for r in P["rules"]]
+        L += ["", "Bought = pools with $1,000 or more in them at the first good look; the rest could not take $100. " + " ".join("**%s:** %s." % (k, v) for k, v in P["groups"].items()),
+              "Too few days to prove or kill anything, and none can pass (`rules_pools.json`, written before the count). Data: m-data's store, %s." % P.get("from", "no commit noted"), ""]
     else:
         L += ["Not enough looks one hour apart yet. The code is ready: `MEMELAB_STORE=<store> python -m memelab.strategies.run pools`.", ""]
     u = d["universe"]
