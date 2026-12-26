@@ -1,6 +1,6 @@
 {
  "lane": "q-money",
- "done": false,
+ "done": true,
  "summary": "Every dollar on the Money pages checked against its source file; the wrong ones fixed: real spend $392.20 (not $135), no payout dates while trading is off, the funded account from $0, one set of estimates.",
  "items": [
   {
@@ -244,7 +244,7 @@
    "p": "tools/web_public/business/plan.js"
   },
   {
-   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows practice profit, all: +$1,946, the same as Money Truth",
+   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows sim profit: +$1,946, the same as Money Truth",
    "k": "fix",
    "p": "tools/web_public/business/dashkit.js"
   },
@@ -254,18 +254,39 @@
    "p": "tools/web_public/business/dashkit.js"
   },
   {
-   "t": "Test: every dollar above against its source file (25 checks, no network)",
+   "t": "Ledger said 'No funded account yet' and four empty tiles while the PC is off, though ATLAS is funded; the cards now show the PC's last report with its date",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js"
+  },
+  {
+   "t": "My Accounts said the Builder 25K pays at 'half the size' of the 50K ($1,300) and Rapid from $1,100; now $250 at $1,350 then $1,000 at $2,100, and $500 at $1,600",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json"
+  },
+  {
+   "t": "My Accounts showed the cost of three accounts as 'paid'; now $91.80, $43 and $63 from the receipts, and Rapid #2's empty payout line says on hold",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json"
+  },
+  {
+   "t": "Payouts and fees card led with the second payout and was cut to '$1,671 to ...'; it now leads with $921 to the first payout, the same as the road card, and account names are no longer cut",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js"
+  },
+  {
+   "t": "Test: every dollar above against its source file (26 checks, no network)",
    "k": "test",
    "p": "tests/test_w26_q_money.py"
   }
  ],
  "wire": [
-  "sw.js: bump the cache name at the merge (tools/bump_versions.py does it); this branch leaves sw.js alone"
+  "sw.js: bump the cache name at the merge (tools/bump_versions.py does it); this branch leaves sw.js alone",
+  "tools/obsidian_brain.py: rebuild vault/ at the merge (it was already behind on pc; business/accounts.json changed here too)"
  ],
  "left": [
   "Goals, week and accounts carry his keep-alive to-do for Mon Dec 28 ('type your phrase'). It is his own step from STATE.md but reads against wave rule 1: the lead decides",
   "The pipeline page's savings goal (name and amount) and the tax page's state and county are personal details on a public site: the lead decides",
-  "tests/test_no_old_nav.py is red before this branch too (renaissance/rooms.js lines 33-34, a file nobody edits here)",
+  "If a Rapid EOD account is ever funded, the Payouts and fees card (olympus/pulse.js) still uses the Builder 25K payout lines: not needed today, both Rapids are evals",
   "week.json and lab.json were corrected in place; the PC's next Friday build writes them with the fixed code (the Lab last ran Nov 19)",
   "The browser halves of the Python tests cannot run here (no Python browser driver); the pages were opened with node instead"
  ]

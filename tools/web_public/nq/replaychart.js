@@ -87,7 +87,7 @@
   function palette() { return light() ? LIGHT : DARK; }
 
   function nice(raw) { var m = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / m; return (f <= 1 ? 1 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * m; }
-  var num = function (v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var NF = {}, num = function (v, d) { d = d || 0; return (NF[d] = NF[d] || new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })).format(v); };   // written on every frame: one formatter a kind
 
   /** o = { bars [[t, o, h, l, c]], upto (last bar shown), start, n, levels [prices kept in view], ease (eases the price scale while it
    *  plays: a kept object), cross { x, y } | null, hm(t) -> 'HH:MM', under(S), over(S) } */

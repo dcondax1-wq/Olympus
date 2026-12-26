@@ -1,6 +1,6 @@
 {
  "lane": "q-links",
- "done": false,
+ "done": true,
  "summary": "Every link and button on the site is checked by a robot, dead ones are fixed, and a wrong address now lands on an Olympus page instead of a white error.",
  "items": [
   {
@@ -104,6 +104,16 @@
    "p": "business/taxes.html, tools/button_robot.py --outside"
   },
   {
+   "t": "Deep Field's Ask button did nothing with an empty box; a tap now puts the cursor in it",
+   "k": "fix",
+   "p": "deepfield/app.js, pages/analyst.js"
+  },
+  {
+   "t": "Every button on the 60 pages of the map pressed: phone light 1,297 presses, desktop dark 1,250, plus 1,891 on the phone in dark over 144 pages; nothing dead left on the pages checked again after the fixes (at most 70 buttons a page; every other address and every send blocked, so no press reached anything real)",
+   "k": "test",
+   "p": "tools/button_robot.py --press"
+  },
+  {
    "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",
    "k": "test",
    "p": "whole site"
@@ -114,6 +124,7 @@
   "tools/web_public/kalshi/sw.js: git apply research/wave1226/q-links-kalshi-sw.patch (shared design files answered offline); then python tools/bump_versions.py --apply"
  ],
  "left": [
-  "The two worker patches (sw.js, kalshi/sw.js) need the lead: those files are off limits for lanes"
+  "The two worker patches (sw.js, kalshi/sw.js) need the lead: those files are off limits for lanes",
+  "Desktop in light was not pressed"
  ]
 }

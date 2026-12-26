@@ -5,7 +5,14 @@ async function makeScene(canvas, data) {
   const bin = Uint8Array.from(atob(window.FIGURE), (c) => c.charCodeAt(0)); window.FIGURE = null;
   const raw = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const u = new Uint8Array(raw); let z = 0; while (u[z]) z++; const head = JSON.parse(new TextDecoder().decode(u.subarray(0, z))), buf = raw.slice(z + 1);
-  const A = { u2: Uint16Array, i1: Int8Array, u1: Uint8Array }, get = (k) => new A[head[k].t](buf, head[k].o, head[k].n), at = head.at;
+  const A = { u2: Uint16Array, i1: Int8Array, u1: Uint8Array }, at = head.at;
+  // head[k].d = the figures were stored as steps from one point to the next (d numbers a point; 2-byte ones as all low bytes, then all high): the same mesh in 0.5 MB less
+  const get = (k) => {
+    const { t, o, n, d } = head[k], T = A[t]; if (!d) return new T(buf, o, n);
+    const out = new T(n), b = new Uint8Array(buf, o, t === 'u2' ? 2 * n : n);
+    for (let c = 0, i = 0; c < d; c++) for (let j = c, v = 0; j < n; j += d, i++) { if (t === 'u2') { const w = b[i] | b[i + n] << 8; v += (w >>> 1) ^ -(w & 1); } else v += b[i]; out[j] = v; }
+    return out;
+  };
   const rnd = ((s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(20261225);
   const REG = ['tape', 'book', 'levels', 'options', 'clock', 'cross', 'fills', 'risk', 'mind', 'news', 'data', 'memory'];
   const BREATH = `uniform float breath;vec3 br(vec3 p){float k=exp(-pow((p.y-1.30)/.13,2.))*smoothstep(.24,.12,abs(p.x));p.z+=k*breath*.0045*smoothstep(-.05,.10,p.z);p.y+=smoothstep(1.1,1.42,p.y)*breath*.0022;return p;}`;

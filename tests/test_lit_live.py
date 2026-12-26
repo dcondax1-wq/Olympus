@@ -52,6 +52,7 @@ import pandas as pd  # noqa: E402
 from engine import lit, lit_live  # noqa: E402
 from engine.data import load, load_ltf  # noqa: E402
 from engine.sizing import LIVE_COMM  # noqa: E402
+from tests.par import PROCS, chunks, fork_map, spawn  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 OUT = os.path.join(ROOT, "research", "lit", "live_check.json")
@@ -234,9 +235,11 @@ def main():
         same = exits_same = 0
         miss, extra, wrong = [], [], []
         t0 = time.time()
-        for d in sess:
-            res = poll(day_close(d), window_days)
-            got = [t for t in res["trades"] if t["day"] == d]
+
+        def ends(days):
+            rs = [(d, poll(day_close(d), window_days)) for d in days]
+            return [(d, [t for t in r["trades"] if t["day"] == d], bool(r["state"].get("position"))) for d, r in rs]
+        for d, got, still_open in [x for r in fork_map(ends, chunks(sess, 4 * PROCS)) for x in r]:
             want = by_day.get(d, [])
             gk = {key(t): t for t in got}
             for w in want:
@@ -250,7 +253,7 @@ def main():
                 else:
                     wrong.append((d, (g["exit_reason"], g["exit_t"], g["pnl"]), ref_exit(w)))
             extra += [(d, k[0]) for k in gk]
-            if res["state"].get("position"):
+            if still_open:
                 extra.append((d, "open position at the session close"))
         r = {"sessions": len(sess), "backtest_trades": len(REF), "matched_entries": same, "matched_exits_and_pnl": exits_same,
              "missing": miss[:20], "n_missing": len(miss), "extra": extra[:20], "n_extra": len(extra), "exit_differs": wrong[:20],
@@ -281,10 +284,11 @@ def main():
         only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
         if only is None and "--quick" in sys.argv:
             only = sorted(by_day)[::QUICK_EVERY]                   # --quick: every QUICK_EVERY-th trade day (spread over the year)
-        for d, want in sorted(by_day.items()):
-            if only and d not in only:
-                continue
-            w = want[0]
+        def one_day(d):
+            """One trade day's polls (forked: the days share nothing). -> polls, differences, first poll with the trade - its entry, ..."""
+            polls, bad, seen_open = 0, [], 0
+            enter = {"seen": 0, "days": 0, "match": 0, "est_days": 0, "est_qty_differs": [], "est_target_differs": 0}
+            w = by_day[d][0]
             ent, ext = int(w["entry_t"]), int(w["exit_t"])
             times = set(range(at(d, 1, 55), min(ext + 600, day_close(d)) + 1, 300))
             times |= set(range(ent - 600, ent + 301, 60))
@@ -327,12 +331,13 @@ def main():
                         seen_open += 1
                 if first is None and (pos or fin or en):
                     first = now
-            if len(lags) % 20 == 0 and first is not None:
-                print(f"  ... {d}: {polls} polls, {len(bad)} differences, {time.time() - t0:.0f}s", flush=True)
-            if first is None:
-                never.append(d)
-            else:
-                lags.append(first - ent)
+            return d, polls, bad, seen_open, enter, None if first is None else first - ent
+        for d, n_, bad_, open_, en_, lag_ in fork_map(one_day, [d for d in sorted(by_day) if not only or d in only]):
+            polls += n_; bad += bad_; seen_open += open_
+            for k, v in en_.items():
+                enter[k] += v
+            never += [d] if lag_ is None else []
+            lags += [] if lag_ is None else [lag_]
         lag = np.array(lags) / 60.0
         known = [b for b in bad if b["day"] in KNOWN]
         bad = [b for b in bad if b["day"] not in KNOWN]
@@ -401,6 +406,8 @@ def main():
         bs = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--bot-sessions=")), None)
         if bs is None and "--quick" in sys.argv:
             bs = QUICK_BOT                                         # --quick: one October session, a 16-minute trade
+        # the paused bot is a second, separate bot: it runs next to the first one
+        paused = spawn(lambda: bot_replay(P, by_day, tuple(bs) if bs else ("2026-10-13", "2026-10-14", "2026-10-15"), paused=True))
         out["bot"] = bot_replay(P, by_day, tuple(bs)) if bs else bot_replay(P, by_day)
         b = out["bot"]
         print(f"LiveBot (paper) on LIT, sessions {b['sessions']}: {b['polls']} polls, routed entries {b['entries_ok']}/{b['want']} "
@@ -408,7 +415,7 @@ def main():
               f"errors {len(b['errors'])}, mean poll {b['poll_ms']} ms, entry routed {b['entry_route_delay_s']} s after the "
               f"backtest's fill-bar open (polls 3 s after the minute)", flush=True)
         # ---- 3b. the same sessions with LIT PAUSED (engine/lit_pause, owner 12-21): zero routed orders, identical shadow signals
-        out["paused"] = bot_replay(P, by_day, tuple(bs) if bs else ("2026-10-13", "2026-10-14", "2026-10-15"), paused=True)
+        out["paused"] = paused.result()
         q = out["paused"]
         print(f"LiveBot PAUSED on LIT, same sessions: routed rows {q['routed_rows']} (want 0), shadow entries "
               f"{len(q['shadow_entries'])}/{q['want']} identical {q['shadow_entries'] == q['want_entries']}, shadow $ identical "

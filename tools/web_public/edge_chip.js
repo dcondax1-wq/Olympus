@@ -39,7 +39,7 @@
     const old = (d) => (daysOld(d, now) > 7 ? ' (old)' : '');
     const z = e.z, out = {
       light: WORD[z[0]], level: LEVEL[z[0]],
-      main: 'ZEUS edge: ' + WORD[z[0]] + ' · last 40 sessions PF ' + pf(z[1]) + ' vs 2026 ' + pf(z[2]) + ' · data to ' + md(e.d) + old(e.d),
+      main: 'Zlarior edge: ' + WORD[z[0]] + ' · last 40 sessions PF ' + pf(z[1]) + ' vs 2026 ' + pf(z[2]) + ' · data to ' + md(e.d) + old(e.d),
     };
     const a = Array.isArray(e.a) && WORD[e.a[0]] ? e.a : null;
     if (a) {
@@ -51,14 +51,14 @@
 
   function help(eh) {
     const e = valid(eh), worst = e ? [e.z[0], ...(Array.isArray(e.a) ? [e.a[0]] : [])].sort((x, y) => 'GAR'.indexOf(y) - 'GAR'.indexOf(x))[0] : null;
-    const now = worst === 'R' ? 'Now RED: nothing changes by itself. ZEUS Lab will propose what to do; do not buy a new eval while it is RED.'
-      : worst === 'A' ? 'Now AMBER: nothing changes by itself. ZEUS Lab looks at it and will propose a change only if one passes the tests. Wait for the next payout before buying another eval.'
+    const now = worst === 'R' ? 'Now RED: nothing changes by itself. Claude will propose what to do; do not buy a new eval while it is RED.'
+      : worst === 'A' ? 'Now AMBER: nothing changes by itself. Claude looks at it and will propose a change only if one passes the tests. Wait for the next payout before buying another eval.'
         : 'Now GREEN: nothing to do.';
     return [
-      'What it is: ZEUS\'s own last 40 sessions (about 8 weeks) next to 2026 Jan-Jun, when it made money. PF = $ won per $ lost (above 1 = making money). ATLAS is measured at a fixed size, because the eval\'s sizing bends its $.',
+      'What it is: Zlarior\'s own last 40 sessions (about 8 weeks) next to 2026 Jan-Jun, when it made money. PF = $ won per $ lost (above 1 = making money). ATLAS is measured at a fixed size, because the eval\'s sizing bends its $.',
       'GREEN = the last 8 weeks look like 2026. Fine to buy the next eval.',
-      'AMBER = weaker than 2026, still positive. Nothing automatic: the bots trade the same. ZEUS Lab will propose if a change passes the tests. Wait for the next payout before buying.',
-      'RED = the last 8 weeks look like 2021-25 (about $0). Still nothing automatic: ZEUS Lab will propose. Do not buy a new eval while RED.',
+      'AMBER = weaker than 2026, still positive. Nothing automatic: the bots trade the same. Claude will propose if a change passes the tests. Wait for the next payout before buying.',
+      'RED = the last 8 weeks look like 2021-25 (about $0). Still nothing automatic: Claude will propose. Do not buy a new eval while RED.',
       now,
       'It says what the last weeks were, not what comes next. Your PC refreshes it daily after 17:00 ET; else the cloud copy (older bars).',
     ];

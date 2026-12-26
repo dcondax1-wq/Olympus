@@ -1844,8 +1844,8 @@ function obKnows() {                  // everything Olympus knows: the brain's t
 function vaultCount() {
   const n = obKnows(), live = VAULT.got.size, b = $('crObB');
   if (!b) return;
-  $('crObN').textContent = String(n);
-  $('crObK').textContent = live ? `+${live} live` : OB.brain ? 'Olympus knows' : 'facts kept';
+  $('crObN').textContent = n.toLocaleString('en-US');
+  $('crObK').textContent = live ? `+${live} live` : OB.brain ? 'findings' : 'facts kept';
   b.setAttribute('aria-label', `The Obsidian: ${n} things ${OB.brain ? 'Olympus knows' : 'the Scout keeps'}${live ? `, ${live} caught live this visit` : ''}. Open it`);
 }
 function obSize() {                   // the corner stone's canvas: its own box at the full pixel ratio (measured on resize only)

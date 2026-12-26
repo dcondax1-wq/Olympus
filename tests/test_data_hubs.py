@@ -334,10 +334,15 @@ def browser():
             check("scout 3D web: opens, ready, one star per fact, silk links", w3.get("ready") and not w3.get("error") and (w3.get("nodes") or 0) >= 20 and (w3.get("edges") or 0) >= w3.get("nodes", 1) - 1, str(w3)[:200])
             check("scout 3D web: spiders walk the web", ((w3.get("probe") or {}).get("spiders") or 0) >= 2, str(w3.get("probe"))[:120])
             pg.screenshot(path=os.path.join(os.environ.get("W3_SHOTS", ""), "w3_probe.png")) if os.environ.get("W3_SHOTS") else None
-            pg.evaluate("() => { WEB3D.sample = true; }")
-            pg.wait_for_timeout(500)
-            lit = pg.evaluate("() => WEB3D.lit || 0")
-            check("scout 3D web: the WebGL canvas draws (lit pixels)", lit >= 2, "lit %s of %s" % (lit, pg.evaluate("() => WEB3D.cells || 0")))
+            seen = []                                     # the web turns: one coarse look can miss the thin stars, so look up to five times
+            for _ in range(5):
+                pg.evaluate("() => { WEB3D.sample = true; }")
+                pg.wait_for_timeout(500)
+                seen.append(pg.evaluate("() => WEB3D.lit || 0"))
+                if seen[-1] >= 2:
+                    break
+            lit = seen[-1]
+            check("scout 3D web: the WebGL canvas draws (lit pixels)", lit >= 2, "lit %s of %s" % (seen, pg.evaluate("() => WEB3D.cells || 0")))
             near = pg.evaluate("() => { const p = WEB3D.probe(); const c = p.stars.filter(s => s.z < 1 && s.x > 20 && s.x < p.w - 20 && s.y > 120 && s.y < p.h - 200); c.sort((a, b) => Math.hypot(a.x - p.w / 2, a.y - p.h / 2) - Math.hypot(b.x - p.w / 2, b.y - p.h / 2)); return c[0] || null; }")
             fact = ""
             if near:

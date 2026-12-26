@@ -1,6 +1,6 @@
 {
  "lane": "q-charts",
- "done": false,
+ "done": true,
  "summary": "The chart, order flow, replay and market pages now show the newest numbers in plain words, and fit a computer screen.",
  "items": [
   {
@@ -202,13 +202,79 @@
    "t": "Brain hub counted the age of its findings one day too high.",
    "k": "fix",
    "p": "renaissance/hubs/s_brain.js"
+  },
+  {
+   "t": "JARVIS learning: 'avg R 1.128 / 0.868 / 0.142' is now a sentence with the three periods named.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/jarvis-learning.js"
+  },
+  {
+   "t": "The unknown: '0.02 won for each $1' now has its dollar sign on both numbers.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/unknown.js"
+  },
+  {
+   "t": "Risk: the purple fan of simulated quarters is blue, like the rest of Trading.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css"
+  },
+  {
+   "t": "Knowledge graph notes no longer end in a code file name.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/knowledge-graph.js"
+  },
+  {
+   "t": "Robot tapped 196 buttons on the seven chart pages: none dead, no error, no broken link.",
+   "k": "result",
+   "p": "tools/button_robot.py"
+  },
+  {
+   "t": "Market terrain: gold numbers, pill and opening-range line are ice blue now.",
+   "k": "fix",
+   "p": "renaissance/hubs/terrain.html"
+  },
+  {
+   "t": "Market terrain: the expected move said 'today' on a Saturday. It names the day it was made for.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_terrain.js"
+  },
+  {
+   "t": "Scout: one open call was called 'the spiders lean down'. It now says it is one call and says little.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_grades.js"
+  },
+  {
+   "t": "Scout: '1568 Olympus knows' ran out of its button. It reads '1,568 findings' and fits.",
+   "k": "fix",
+   "p": "renaissance/hubs/scout.html"
+  },
+  {
+   "t": "The Markets check had a price older than today's file and failed by itself. It uses a newer one.",
+   "k": "test",
+   "p": "tests/test_nq_markets.py"
+  },
+  {
+   "t": "Olympus overview: file paths under each part are gone; it says in words where the number is from.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/olympus-overview.js"
+  },
+  {
+   "t": "The Scout's 3D web check failed when a single coarse look missed the thin stars. It now looks up to five times; the web itself draws.",
+   "k": "test",
+   "p": "tests/test_data_hubs.py"
   }
  ],
  "wire": [
   "renaissance/chrome.js line 65: the 'Chart' chip opens index.html#chartCard and never lights up on the chart page. Use ['Chart', 'terminal.html', ['terminal.html']]",
-  "renaissance/chrome.css line 77: the tab bar labels are 11px; the rule is 13px"
+  "renaissance/chrome.css line 77: the tab bar labels are 11px; the rule is 13px",
+  "renaissance/intel/judge.js line 76: Anomalies, Executive and Briefings print 'ES_1d.csv: 2 sessions behind'. Use bad[0].file.replace('.csv','').replace('_1d',' daily prices').replace('_5m',' 5-minute prices').replace('_1m',' 1-minute prices')",
+  "renaissance/intel/judge.js lines 74 and 76: evidence dates show as 2026-12-23. Wrap E.data_to and H.to in P.dayShort()",
+  "renaissance/data.html line 165: the Market terrain tile is still gold. Use --hub-c:#8CCBF5;--hub-cl:#0A5E96"
  ],
  "left": [
-  "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end"
+  "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end",
+  "The public file brain/learn.json still carries the hidden paper bot's name; the pages cover it, the file does not. Its builder should rename it.",
+  "Deep Field opened inside its hub has 12px labels; its page belongs to another lane.",
+  "Market data ends Dec 23, 3:10 PM: the pages say so, new bars come when the PC sends them."
  ]
 }

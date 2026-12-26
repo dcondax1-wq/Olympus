@@ -15,26 +15,25 @@ Nothing here opens an account or files anything; the owner does each step himsel
 
 | What | $ | Do it by |
 |---|---|---|
-| **Health: on your parents' plan** (answered 2026-11-20) | $0 needed now; if it is an HSA plan and you are not their dependent: up to $9,000 a year into your own HSA (~$2,700 less tax) | ask them |
+| **Health cover** | if it is a family HSA plan and you are nobody's dependent: up to $9,000 a year into your own HSA (~$2,700 less tax) | check the plan |
 | **2027 Saver's Match** (free federal money) | **up to $1,000 a year**: at $30k profit put $7,500 in a *traditional* Solo 401(k) -> $1,000 match + ~$1,204 less tax; Roth-only gets ~$508 | open the Solo 401(k) in 2027; claim on the 2027 return |
 | **Close 2026 on purpose** | log every 2026 cost; a payout possible Dec 24-31 = take it in December (~$100 - $175 more kept per $800); ~$80 - $150 by buying gear in January | **Dec 31** |
 | **Tax pot in a Treasury money fund** | about $120 - $200 a year, mostly free of Maryland tax | before the first payout |
 | **MFFU questions, answered from its public pages** | plan the 5th Builder payout: going live parks the other sim accounts (about $1,500 - $2,500 a month at stake); S-corp step on hold | nothing to send |
 
 **Owner to-do (max 3):**
-1. Ask your parents: is your health plan an HSA / high-deductible plan, and do they claim you as a dependent?
+1. Check: is your health plan an HSA / high-deductible plan, and does anyone claim you as a dependent?
 2. Before the first payout: open a free brokerage account with a Treasury money fund for the tax pot (Fidelity, Schwab or Vanguard; 20 minutes).
 
 ## 6. 2027 health cover (Maryland)
 
-**Update 2026-11-20 16:30 ET: the owner is on his PARENTS' health plan**, so the Medicaid / Health Connection $ below is
-$0 for now (kept for the day that cover ends: a parent's plan must keep a child to **age 26**, ACA dependent coverage).
-New lever instead - **HSA**: if the parents' plan is a high-deductible (HSA-eligible) plan and he is **not** their tax
-dependent, he can open his own HSA and contribute up to the **family** limit himself ($8,750 in 2026, $9,000 in 2027;
+The Medicaid / Health Connection $ below count only for somebody who buys his own cover.
+New lever - **HSA**: on a family high-deductible (HSA-eligible) plan, an adult who is **not** a tax
+dependent can open his own HSA and contribute up to the **family** limit ($8,750 in 2026, $9,000 in 2027;
 IRS Pub 969: a non-dependent adult child on a family HDHP is treated as having family coverage), fully deductible from
 federal and Maryland income (lowers MAGI for the Saver's Match too). At ~30% marginal that is up to ~$2,700 a year of
-tax saved. Owner question added to business/accounts.json decisions: "Ask parents: is your health plan HSA /
-high-deductible? Do they claim you as a dependent?"
+tax saved. Owner question added to business/accounts.json decisions: "Is your health plan HSA /
+high-deductible? Does anyone claim you as a dependent?"
 
 | Fact | Value | Source (checked 2026-11-20) |
 |---|---|---|

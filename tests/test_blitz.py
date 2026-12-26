@@ -34,6 +34,7 @@ Prints the 2026 H1 / H2 paper numbers of the replay.
 from __future__ import annotations
 
 import ast
+import atexit
 import collections
 import copy
 import datetime as dt
@@ -85,6 +86,16 @@ def data():
         _D["df"] = pd.read_csv(os.path.join(ROOT, "data", "NQ_1m.csv"))
         _D["ref"] = json.load(open(REF_PATH, encoding="utf-8"))
         _D["raw"] = json.load(open(RAW_PATH, encoding="utf-8"))
+        # the stored trades: the prices they were made on (each quarterly roll since lifted data/ by its gap) and the days they cover
+        from tests.test_second_route import ref_basis_gaps
+        last = _D["ref"]["trades"][-1]["entry_t"][:10]
+        end = int((pd.Timestamp(last, tz="America/New_York") + pd.Timedelta(days=1)).timestamp())
+        d = _D["df"][_D["df"]["time"] < end].reset_index(drop=True)
+        d[["open", "high", "low", "close"]] -= ref_basis_gaps(last)["NQ"]
+        _D["df"] = d
+        _D["path"] = os.path.join(tempfile.mkdtemp(prefix="le_scalp_bars_"), "NQ_1m.csv")        # the same bars for the engine's own reader
+        atexit.register(shutil.rmtree, os.path.dirname(_D["path"]), ignore_errors=True)
+        d.to_csv(_D["path"], index=False)
     return _D["df"], _D["ref"]
 
 
@@ -127,7 +138,7 @@ def part_ab():
         bad = same(T, rf)
         check(f"a. backtest (whole frame), {nm} = research trade for trade: {len(T)} trades ({time.time() - t0:.1f} s)", not bad, bad[:3])
         t0 = time.time()
-        S = BZ.replay_2026(first_run="2025-12-28", filtered=filt)
+        S = BZ.replay_2026(_D["path"], first_run="2025-12-28", filtered=filt)
         L = S["ledger"]
         bad = same(L, rf)
         check(f"b. live Engine, one closed bar at a time, {nm} = research trade for trade: {len(L)} trades ({time.time() - t0:.1f} s)",
@@ -182,7 +193,7 @@ def part_c():
     check("c. every H2 trade decided on a poll after its signal bar closed (no look-ahead: decided_t >= the entry bar's open)",
           all(int(r["decided_t"]) >= int(r["entry_t"]) for r in L))
     # data cut at random times: closed trades before the cut never change
-    full = {r["entry_t"]: r for r in BZ.replay_2026(first_run="2025-12-28")["ledger"]}
+    full = {r["entry_t"]: r for r in BZ.replay_2026(_D["path"], first_run="2025-12-28")["ledger"]}
     rng = np.random.default_rng(3)
     days = sorted({r["day"] for r in full.values()})
     cuts = [BZ.at_et(d, m) for d, m in zip(rng.choice(days, 8, replace=False), (780, 691, 956, 721, 600, 870, 931, 662))]
@@ -307,7 +318,7 @@ def part_d():
                 st = N.stats(T1, S_, 150.0, 20)
                 out[nm] = {"S": S, "rows": rows, "eval": e, "stats": st, "sessions": len(S_), "evals": ev, "net": net}
     check("d. the default stuck room ($249.56 = 2 x the 2026 median stop-out of the 330) is the research's over all 2026",
-          abs(BZ.STUCK_ROOM - 2.0 * float(np.median([t["risk_pm"] for t in T1]))) < 0.01)
+          abs(BZ.STUCK_ROOM - 2.0 * float(np.median([t["risk_pm"] for t in T1 if t["day"] <= data()[1]["trades"][-1]["entry_t"][:10]]))) < 0.01)
     return out
 
 
@@ -455,7 +466,7 @@ def part_f():
         loaded = None
     bad = [m for m in (loaded or []) if m.split(".")[-1] in FORBID_MODS or m in ("engine.push",)]
     check("f. a step / pc_step / views load no order, broker, guard or push module (fresh process)",
-          loaded is not None and loaded == ["engine", "engine.blitz"] and not bad, (loaded, bad, r.stderr[-400:]))
+          loaded is not None and set(loaded) <= {"engine", "engine.blitz", "engine.nowindow"} and not bad, (loaded, bad, r.stderr[-400:]))
     live = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     bgw = open(os.path.join(ROOT, "engine", "bg_worker.py"), encoding="utf-8").read()
     i = live.index("def _second_tick")
@@ -464,7 +475,7 @@ def part_f():
           "paper run, account B's open trade) only, after LIT's routing",
           "_blz.pc_step(_blz.pc_path(self.state_path), df1, now, res=res," in body and '_blz.pc_step(a["blitz_path"], df1, a["now"], res=a.get("res"), second=out["second"],' in bgw
           and '"blitz_path": _blz.pc_path(self.state_path)' in live and "def _blitz_atlas_open(self)" in live
-          and live.index("self._second_tick(df_full, df1, res, now)") > live.index("self._route_signals(res, sym, now, secs)"))
+          and live.index('self._tail_step("second", self._second_tick, df_full, df1, res, now)') > live.index("self._route_signals(res, sym, now, secs)"))
 
 
 # ================================================================================================ g. views

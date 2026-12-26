@@ -218,15 +218,16 @@ def forecast_view(F: dict, start: dt.date, month_end: dt.date) -> list:
 
 
 def atlas_payout(fv: list) -> dict:
+    made = f"{dt.date.today():%b} {dt.date.today().day}"      # these $ are the day's: say which day
     a = next((r for r in fv if r["key"] == "atlas"), None)
     prof = (a or {}).get("profit_now") or 0.0
     g = (a or {}).get("2026-like") or {}
     return {"profit_now": round(prof, 2),
             "min_route": f"MFFU's first-payout minimum: profit ${ATLAS_PAY['first_min_profit']:,} (buffer ${ATLAS_PAY['buffer']:,} + $250) -> "
                          f"ask ${ATLAS_PAY['first_min_ask']} (${ATLAS_PAY['first_min_ask'] * ATLAS_PAY['split']:.0f} to you); "
-                         f"${max(0, ATLAS_PAY['first_min_profit'] - prof):,.0f} more profit needed",
-            "goal_route": f"The plan's first payout goal: ${ATLAS_PAY['goal_ask']:,} at ${ATLAS_PAY['goal_profit']:,} profit "
-                          f"(${ATLAS_PAY['goal_ask'] * ATLAS_PAY['split']:.0f} lands); ${max(0, ATLAS_PAY['goal_profit'] - prof):,.0f} more needed",
+                         f"${max(0, ATLAS_PAY['first_min_profit'] - prof):,.0f} more was needed on {made}",
+            "goal_route": f"After the first payout: ${ATLAS_PAY['goal_ask']:,} at ${ATLAS_PAY['goal_profit']:,} profit "
+                          f"(${ATLAS_PAY['goal_ask'] * ATLAS_PAY['split']:.0f} lands); ${max(0, ATLAS_PAY['goal_profit'] - prof):,.0f} more was needed on {made}",
             "forecast_earliest_day": g.get("earliest_day"), "forecast_median_day": g.get("median_day"),
             "forecast_by_month_end_pct": g.get("payout_by_month_end_pct"),
             "rules": "2 traded days a cycle, best day <= 50% of the cycle's profit, 48 h after the first funded trade; 5 sim payouts then live"}

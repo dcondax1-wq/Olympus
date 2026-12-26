@@ -1,6 +1,6 @@
 {
  "lane": "q-trading",
- "done": false,
+ "done": true,
  "summary": "The trading pages now show the last real report ($51,238 on the 50K, $429 on ATLAS) while the PC is off, and Activity shows the week's real -$468.50 instead of hiding it.",
  "items": [
   {
@@ -251,6 +251,7 @@
  ],
  "wire": [],
  "left": [
+  "test_weekahead (no jobs report found for Dec 4) and test_dash3d (3 feed checks) are red, and the same on a copy without these edits; not fixed",
   "trading/trading.js line 363 and nq/share.js line 51 have the same 'newer heartbeat wins' line; not this lane's files, not changed",
   "tests that need Python's playwright could not run here",
   "nq/plan.js, plancore.js, december.*, ports.css and story.css were edited as parts of the NQ page (no lane lists them)",

@@ -112,7 +112,8 @@ function oneSentence() {
   if (live.length) {
     const up = live.filter((s) => s.direction === 'up').length, dn = live.length - up, n = live.length;
     const best = live.map((s) => ({ s, g: (J.grades || {})[s.spider] || {} })).filter((x) => x.g.n >= 10).sort((a, b) => b.g.hit_rate - a.g.hit_rate)[0];
-    txt = up === dn ? `The spiders are split: ${up} of ${n} open calls say up, ${dn} say down.`
+    txt = n === 1 ? `One spider call is open on NQ, and it says ${up ? 'up' : 'down'}. One call says little.`
+      : up === dn ? `The spiders are split: ${up} of ${n} open calls say up, ${dn} say down.`
       : `The spiders lean ${dn > up ? 'down' : 'up'}: ${Math.max(up, dn)} of ${n} open calls.`;
     if (best) txt += ` The best record among them, ${NAMES[best.s.spider]} (right ${best.g.hits} of ${best.g.n}), says ${best.s.direction}.`;
   }

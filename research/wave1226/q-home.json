@@ -1,6 +1,6 @@
 {
  "lane": "q-home",
- "done": false,
+ "done": true,
  "summary": "Home, the old Home, Settings, the iPhone widgets and Personal: false alarms, stale numbers and dead ends fixed.",
  "items": [
   {
@@ -272,6 +272,16 @@
    "t": "Nine quick-add lines typed on the page in the browser (shifts, bills, dates, a note, one with the day missing): each filed or asked correctly, Home shows the next shift, no page errors",
    "k": "result",
    "p": "renaissance/personal.html"
+  },
+  {
+   "t": "A stopped bot's line told him to type his phrase; Home, old Home and Trading now name only the START_BOT file",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home on a 320 px screen: the sun / moon button covered 'No report yet', and the PC line was cut mid-sentence",
+   "k": "fix",
+   "p": "renaissance/today.html"
   }
  ],
  "wire": [
@@ -279,6 +289,7 @@
  ],
  "left": [
   "The two iPhone widgets are scripts copied into Scriptable: the fixes reach the phone only after Copy the script and paste again.",
-  "Not seen on a real iPhone or in the real Scriptable app; checked with the fake Scriptable of tests/test_widget.py."
+  "Not seen on a real iPhone or in the real Scriptable app; checked with the fake Scriptable of tests/test_widget.py.",
+  "A real iPhone was not used; screens were checked in Chromium at 320 and 402 px and on desktop."
  ]
 }

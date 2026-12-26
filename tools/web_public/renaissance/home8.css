@@ -257,3 +257,5 @@ html.h8 .pulse:has(.ops[data-lvl="idle"]) .pz-bots { border-color: var(--pz-vio)
 html.h8 .pulse[data-rest] .pz-big { font-size: 26px; letter-spacing: -.02em; }
 html.h8 .pulse[data-rest] .pz-big .pmk { display: none; }
 #h8Today[hidden] { display: none; }
+/* a 320 px phone (Display Zoom): the sun / moon button lay over the report pill; the word gives way */
+@media (max-width: 359px) { .h8-wm { display: none; } }

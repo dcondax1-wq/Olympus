@@ -168,8 +168,8 @@
     const size = (a) => { const k = /(\d+)\s*K/i.exec(String(a.short || a.plan || '')); return k ? +k[1] * 1000 : null; };
     const prof = m.accounts.map((a) => (!okN(a.balance) ? null : a.funded ? a.balance : size(a) ? a.balance - size(a) : null)), whole = prof.every((x) => x != null);
     tiles(box, [["Today's $", usd(m.today, true), m.today < 0 ? 'neg' : m.today > 0 ? 'pos' : ''],
-      ['Practice profit, all', whole ? usd(prof.reduce((s, x) => s + x, 0), true) : '\u2014'],
-      ['Room left, all', usd(m.accounts.reduce((s, a) => s + (okN(a.room) ? a.room : 0), 0))]]);
+      ['Sim profit', whole ? usd(prof.reduce((s, x) => s + x, 0), true) : '\u2014'],
+      ['Room left', usd(m.accounts.reduce((s, a) => s + (okN(a.room) ? a.room : 0), 0))]]);
     const list = el('div', 'dk-accts');
     for (const a of m.accounts) {
       const row = el('div', 'dk-acct');

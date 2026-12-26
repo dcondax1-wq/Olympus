@@ -111,7 +111,7 @@
   function url(rel) { try { return new URL(rel, me || d.baseURI).href; } catch (e) { return rel; } }
   // the models this file needs, in the order the ZEUS page loads them (boardmodel after mffumodel)
   var DEPS = [['PC_FEED', '../pc_feed.js?v=n16'], ['PAYOUT_COACH', '../business/payoutcoach.js?v=4'], ['MFFU_MODEL', '../business/mffumodel.js?v=10'],
-              ['BOARD_MODEL', '../board/boardmodel.js?v=b10'], ['EDGE_CHIP', '../edge_chip.js?v=3']];
+              ['BOARD_MODEL', '../board/boardmodel.js?v=b10'], ['EDGE_CHIP', '../edge_chip.js?v=4']];
   var needP = null;
   function need() {
     if (needP) return needP;
