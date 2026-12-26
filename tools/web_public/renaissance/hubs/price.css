@@ -1,0 +1,51 @@
+body.hub { --pk-c: var(--hub-acc); }
+:where(:root[data-theme="light"]) body.hub { --pk-c: var(--hub-acc-l); }
+/* The two price hubs, skyline and magnets (wave 12-26, lane d-profile): the honest charts inside the sheet. Loaded last. */
+.pk { margin-top: 24px; }
+.pk h2 { margin: 0; font: 600 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; color: var(--hub-ink); }
+.pk p { margin: 4px 0 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
+.pk .pk-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; font-size: 13px; line-height: 18px; }
+.pk-key i { width: 12px; height: 4px; border-radius: 2px; background: var(--pk-c); }
+.pk-key i.b { margin-left: 8px; background: var(--hub-faint); }
+.pk-pair { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px; }
+.pk .pk-k { margin: 0; font: 500 14px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.pk-k small { display: block; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.pk-bars { display: grid; gap: 4px; }
+.pk-bar { display: flex; align-items: center; gap: 8px; height: 16px; }
+.pk-bar i { flex: 0 1 auto; width: calc((100% - 56px) * var(--f, 1)); max-width: calc(100% - 56px); height: 8px; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, var(--pk-c) var(--w), transparent var(--w)); }
+.pk-bar.b i { background: linear-gradient(90deg, var(--hub-faint) var(--w), transparent var(--w)); }
+.pk-bar b { font: 500 13px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-bar.b b { color: var(--hub-dim); }
+.pk-prof { margin-top: 12px; }
+.pk-prof svg { display: block; width: 100%; height: 96px; overflow: visible; }
+.pk-prof rect { fill: var(--pk-c); opacity: .38; }
+.pk-prof rect.in { opacity: .8; }
+.pk-prof line { stroke: var(--hub-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pk-ax { display: flex; justify-content: space-between; margin-top: 4px; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.pk-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.pk-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--hub-hair); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.pk-list li b { font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.pk-list li b + b { text-align: right; }
+.pk-list li span + span { text-align: right; }
+.pk-list li.now { border-top: 2px solid var(--pk-c); }
+.pk-list li.now b { color: var(--pk-c); }
+.pk-list button { all: unset; display: contents; cursor: pointer; }
+.pk-src { padding-bottom: 16px; }
+/* the picture never moves behind text */
+body.hub-skyline .hub-card, body.hub-magnets .hub-card { background: var(--fk-solid); }
+.pk-lab { display: block; margin-top: 8px; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.pk-ask { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; margin-top: 8px; }
+.pk-ask :is(input, button) { box-sizing: border-box; min-width: 0; height: 48px; margin: 0; border-radius: 12px; border: 1px solid var(--hub-hair2); background: transparent; color: var(--hub-ink); font: 600 20px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+.pk-ask button { cursor: pointer; touch-action: manipulation; }
+.pk-ask button:active { background: var(--hub-hair); }
+.pk-ask :is(input, button):focus-visible { outline: 2px solid var(--pk-c); outline-offset: 1px; }
+.pk-out { margin-top: 12px; }
+.pk-out b { font: 600 18px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pk-c); font-variant-numeric: tabular-nums; }
+.pk-pair + p, .pk > div + p { margin-top: 24px; }
+.pk-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 14px; border: 1px solid var(--hub-hair); }
+.pk-seg button { min-height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--hub-dim); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+.pk-seg button[aria-pressed="true"] { background: var(--hub-hair2); color: var(--hub-ink); }
+.pk-seg button:focus-visible { outline: 2px solid var(--pk-c); outline-offset: 1px; }
+.pk-prof > p { margin-top: 8px; }
+/* no signal and no saved file: the parts that need numbers wait, the words stay */
+.pk:has(> :is(.pk-seg, .pk-list, [id$="Ask"], p[data-k]):empty) { display: none; }
