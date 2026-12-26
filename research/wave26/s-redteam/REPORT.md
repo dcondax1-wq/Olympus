@@ -31,6 +31,10 @@ $ are at $250 a trade, costs in. A = 2021-25. 2026 = Jan 1 to Dec 17.
 
 **The leaderboard's "5 passes" are really about 3 ideas**: C1 (with C2 inside it), Power of Three, and the opening drive (C3, and part of the book).
 
+**Correction, added 17:50.** I missed that a 12-23 lane (`research/foundry/s-ibext-fwd/RESULT.md`) had already red-teamed C1 and called it **fragile**: it was picked as the best of 300 cells, and random picks of the best
+of 300 looked as good 42 to 62% of the time. C1 keeps "stands" by the marks I fixed beforehand (my luck check gave p 0.063, theirs 0.10), but read it as **the best candidate, not a proven edge**. That lane also
+runs its paper log. Follow-up: branch `night-1226-s-orbdeep`.
+
 ## The finding that matters most for prop accounts
 One micro is the smallest order. NQ's stops got so wide in 2026 that many trades cannot be held to $250.
 

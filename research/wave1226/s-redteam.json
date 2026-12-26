@@ -46,6 +46,7 @@
   "Privacy, for the lead: the funded account's exact state is written in older public research files (the s-funded, s-size-live, s-jan and atlas-levels folders and files that copied them). This lane's commit 0532101c also held a copy in step6.py; it is removed now but stays in this branch's history, so land this branch as a squash."
  ],
  "left": [
+  "The rule that stands is the best candidate, not a proven edge: a 12-23 lane had already called it fragile (best of 300). Follow-up: s-orbdeep",
   "Owner yes/no: keep the opening-range break on paper only, at 1 micro a trade, also counting the trades that fit $250 (card text in REPORT.md)",
   "The payout odds on 2026-like days (C14) were judged, not re-run",
   "Power of Three got no luck test on its own 60 variants",
