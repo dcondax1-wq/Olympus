@@ -1,0 +1,46 @@
+{
+ "written": "2026-12-26, before any of these rules was run on a price",
+ "already_known": "The captain's check research/memelab/captain/listed_hold.json (18 famous memes bought at listing and held: 0 of 18 ended up, median $5.58 back from $100) was read BEFORE these rules were written. So a rule that is mostly out of the market was expected to beat holding the coins: that is why the marks below compare with cash and bitcoin, never with holding the coins. Coin names, sources and day counts were looked at first; no rule result was.",
+ "universe": "memelab/strategies/universe.json: 90 memes with a USD / USDT pair (33 Binance dumps, 18 Coinbase, 39 Kraken), stopped and delisted ones in. Made from TODAY's meme list plus a hand list, so it is still tilted to survivors.",
+ "bars": "daily bars, UTC days, closed bars only, to 2026-12-25 inclusive. Rule 7 uses hourly bars and skips the Kraken coins (no long hourly history there).",
+ "decide": "on the close of a bar. Fill: the open of the next bar that traded. One position per coin per rule, $100 each time, long or flat, no shorts, no adding.",
+ "size_filter": {"min_usd_day": 20000, "bars": 20, "plain": "the middle day of the last 20 (or as many as exist) traded at least $20,000 on that pair, known at the decision. Rule 7: the average day of the last 20"},
+ "stopped": "position open when a pair stops trading more than 3 days before the end = worth $0 (main result). Shown again with the last price instead.",
+ "still_open": "position open on the last day = sold at the last close, costs in.",
+ "costs": "memelab/costs.py listed_round_trip at $100: 0.6% fee + 0.1% slip per side. Shown again at half and at double those costs.",
+ "split": {"date": "2025-12-19", "how": "the day that cuts the number of coin-days in two (counted without looking at a price). A trade belongs to the half it was opened in."},
+ "rules": [
+  {"id": 1, "key": "momentum", "name": "Momentum", "plain": "Up 20% or more over 30 days: buy. Sell when the 30-day change turns negative.", "set": {"look": 30, "enter": 0.20, "exit": 0.0}},
+  {"id": 2, "key": "breakout", "name": "Breakout", "plain": "Close above the highest price of the 20 days before: buy. Sell on a close below the lowest price of the 10 days before.", "set": {"high": 20, "low": 10}},
+  {"id": 3, "key": "crash_dip", "name": "Buy the crash", "plain": "Down 20% or more in one day: buy, sell 3 days later.", "set": {"drop": -0.20, "hold": 3}},
+  {"id": 4, "key": "trend_dip", "name": "Dip in an uptrend", "plain": "Above its 50-day average and RSI(2) under 10: buy. Sell on a close above the 5-day average, or after 10 days.", "set": {"trend": 50, "rsi": 2, "below": 10, "out": 5, "hold": 10}},
+  {"id": 5, "key": "volume_burst", "name": "Volume burst", "plain": "Three times the usual 20-day volume on a day that closed up: buy, sell 5 days later.", "set": {"times": 3.0, "bars": 20, "hold": 5}},
+  {"id": 6, "key": "weekend", "name": "Weekend", "plain": "Buy when Saturday starts (UTC), sell when Monday starts.", "set": {}},
+  {"id": 7, "key": "bitcoin_lead", "name": "Bitcoin moves first", "plain": "Bitcoin up 1.5% or more in an hour while the coin made less than half of that: buy the coin, sell 4 hours later.", "set": {"btc": 0.015, "share": 0.5, "hold_h": 4}},
+  {"id": 8, "key": "bitcoin_weather", "name": "Only in bitcoin sunshine", "plain": "Hold the coin while bitcoin closes above its 50-day average, cash otherwise.", "set": {"avg": 50}},
+  {"id": 9, "key": "leaders", "name": "Weekly leaders", "plain": "Every Monday hold the 3 coins that rose most over 14 days (only if they rose). A coin that stays in the top 3 is kept.", "set": {"look": 14, "top": 3, "min_coins": 10}},
+  {"id": 10, "key": "new_listing", "name": "Fresh listing", "plain": "Buy when the second day of a new listing starts, sell 7 days later.", "set": {"hold": 7, "note": "only where the first bar is the real listing: not the first bar of Kraken's 720-day window"}},
+  {"id": 11, "key": "exit_stop_target", "name": "Breakout, stop and target", "plain": "The breakout buy of rule 2 with a 15% stop and a 30% target, 20 days at most. Both touched in one day = the stop counts.", "set": {"high": 20, "stop": 0.15, "target": 0.30, "hold": 20}},
+  {"id": 12, "key": "exit_trailing", "name": "Breakout, trailing stop", "plain": "The breakout buy of rule 2, sold after a close 25% under the best close since buying.", "set": {"high": 20, "trail": 0.25}}
+ ],
+ "pass_marks": [
+  "older half: net above $0 per $100 trade",
+  "newer half: net above $0 per $100 trade",
+  "both halves: more than $100 of bitcoin made over the same days, costs in",
+  "total still above $0 without the best trade, and without the best week",
+  "at least 30 separate weeks with a buy",
+  "chance of luck 5% or less against cash AFTER counting all 12 tries (weekly money, 4-week blocks, 10000 shuffles, best-of-12 at each shuffle)"
+ ],
+ "words": {"PASS": "all six marks", "NOT PROVEN": "net above $0 in total but at least one mark missed", "LOSES": "net $0 or less in total"},
+ "pick": "the rule with the best older-half net per trade among those with 20 or more separate older weeks; its newer half is the honest check of picking a winner from the past",
+ "pools": {
+  "sample": "pools with how = new_pools in m-data's store, $100 a trade, costs.pool_round_trip with the liquidity seen at each look. Sold at the first look between 60 and 90 minutes after the buy. Gone or empty = $0. Not looked at in time = shown twice: left out, and as $0. Pools under $1,000 of liquidity at the buy are skipped.",
+  "rules": [
+   {"id": "P1", "name": "Buy every new pool", "plain": "Buy at the first good look."},
+   {"id": "P2", "name": "New pool going up", "plain": "Up 20% or more since the first look: buy at the next look."},
+   {"id": "P3", "name": "New pool that halved", "plain": "Down 50% or more since the first look: buy at the next look."}
+  ],
+  "marks": "one evening is one block, so none of these can pass: they are a first count, labelled so"
+ },
+ "tries": 15
+}
