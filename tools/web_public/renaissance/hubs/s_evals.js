@@ -30,12 +30,12 @@ function say(full) {
   if (!full) return;
   put('span', 'rules read ' + H.md(S.D.checked) + ', ' + S.D.checked.slice(0, 4));
   put('cap', 'One ball is one made-up try. It hangs further right as the money nears the goal and further left as it nears the loss limit, and it falls one step a trading day, ' + DAYS + ' at most. The two columns are scales: full to the top is all 10,000. The white line is luck alone.');
-  const f = many(P.pay, opt({ days: 120 }), N, S.seed + 2), both = R.p * f.p, fees = 100 * P.price, back = 100 * both * P.first * P.split;
-  put('road', 'After a pass the count starts again at zero with the same loss limit, and the first payout needs ' + usd(P.pay.target) + ' in it. Of 100 made-up tries, ' + Math.round(R.p * 100) + ' pass and ' + Math.round(both * 100) + ' ever see a first payout.');
-  swap('evRoad', table(['100 made-up tries', ''], [['Fees at ' + '$' + P.price.toFixed(2) + ' each', usd(fees)], ['First payouts, ' + Math.round(both * 100) + ' at ' + usd(P.first * P.split), usd(back)], ['Fees for each first payout', both > 0.0005 ? usd(P.price / both) : 'none came']]));
+  const f = many(P.pay, opt({ days: 120 }), N, S.seed + 2), both = R.p * f.p, m = Math.round(both * 1000), fees = 1000 * P.price, back = m * P.first * P.split;
+  put('road', 'After a pass the count starts again at zero with the same loss limit, and the first payout needs ' + usd(P.pay.target) + ' in it. Of 1,000 made-up tries, ' + Math.round(R.p * 1000) + ' pass and ' + m + ' ever see a first payout.');
+  swap('evRoad', table(['1,000 made-up tries', ''], [['Fees at ' + '$' + P.price.toFixed(2) + ' each', usd(fees)], ['First payouts, ' + m + ' at ' + usd(P.first * P.split), usd(back)], ['Fees for each first payout', m ? usd(fees / m) : 'none came']]));
   put('roadN', 'The first payout is counted at its minimum, after MFFU keeps ' + Math.round((1 - P.split) * 100) + '%. Later payouts are not counted. The fee is the 40%-off price seen on ' + H.md(S.D.prices) + '; the list price is ' + usd(P.list) + '.');
   rules(P);
-  put('means', 'A big enough bet passes by luck about as often as a real edge does at a small one. So one pass says little about a way of trading, and one fail says little too. What moves the number most is the share of trades won against what a winner pays; the size only decides how fast the answer comes and how much of it is luck.');
+  put('means', 'With no edge, a bigger size passes more often on the Builder plans, because luck gets to decide sooner. With a real edge it turns around: a moderate size passes most often and a big one throws the edge away. So a quick pass at a big size says nothing about the trading, and one fail at a fair size says little too. What moves the number most is the share of trades won against what a winner makes.');
 }
 function rules(P) {
   const e = P.eval; swap('evRules', table(['', P.name], [['Goal', usd(e.target)], ['Loss limit', [usd(e.dd), 'follows the best close, stops at +' + usd(e.lock)]], ['Daily stop', e.dll ? [usd(e.dll), 'ends the day, not the try'] : 'none'], ['Fewest days', String(e.min)], ['Best day', e.cons ? 'at most ' + Math.round(e.cons * 100) + '% of the total' : 'no limit']]));
@@ -72,7 +72,7 @@ const hub = {
     for (const [id, k] of rows) { const e = $(id); e.value = String(S[k]);
       e.addEventListener('input', () => { S[k] = +e.value; play(); say(false); if (S.on) S.on(false); });
       e.addEventListener('change', () => { say(true); grid(); if (S.on) S.on(true); }); }
-    const g = el('button', 'ev-go', 'Drop 10,000 more'); g.type = 'button'; g.addEventListener('click', () => { S.seed += 10; play(); say(true); if (S.on) S.on(true); }); DOC.querySelector('.hub-sheet').append(g);
+    const g = el('button', 'ev-go'); g.type = 'button'; g.setAttribute('aria-label', 'Drop 10,000 new tries'); g.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg>'; g.addEventListener('click', () => { S.seed += 10; play(); say(true); if (S.on) S.on(true); }); DOC.querySelector('.hub-row h1').after(g);
   },
   build(ctx) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 0.1, 400), phone = innerWidth < 900;
@@ -113,16 +113,21 @@ const hub = {
     const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: 'varying vec3 vW; void main(){ float r = length(vW.xz); gl_FragColor = vec4(vec3(.010, .015, .020) * exp(-r * r * .06), 1. - smoothstep(8., 26., r)); }' })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.07; scene.add(floor);
 
+    /* the long exposure: the tracks of the first 900 tries, drawn as the rain passes */
+    const LN = ctx.lite ? 500 : 900, lp = new Float32Array(LN * DAYS * 6), lc = new Float32Array(LN * DAYS * 6), lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.BufferAttribute(lc, 3));
+    const LU = { uA: { value: 0 } }, lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: LU, vertexColors: true, vertexShader: 'varying vec3 vC; void main(){ vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float uA; varying vec3 vC; void main(){ gl_FragColor = vec4(vC * uA, 1.); }' })); lines.frustumCulled = false; scene.add(lines);
+    const trace = () => { let k = 0; const c = [[0.10, 0.12, 0.14], [0.012, 0.115, 0.17], [0.20, 0.026, 0.016]]; for (let i = 0; i < LN; i++) { const D = R.day[i], q = c[R.end[i]], o = i * R.W, z = -DP / 2 + 0.02 + (i % 9) * 0.004; for (let d = 0; d < D; d++) { for (const e of [d, d + 1]) { lp[k] = -FW / 2 + RB + (FW - 2 * RB) * R.path[o + e]; lp[k + 1] = HT - e / DAYS * HT; lp[k + 2] = z; const w = Math.min(1, (e + 1.5) / 18) * 0.42; lc[k] = q[0] * w; lc[k + 1] = q[1] * w; lc[k + 2] = q[2] * w; k += 3; } } } lg.setDrawRange(0, k / 3); lg.attributes.position.needsUpdate = lg.attributes.color.needsUpdate = true; };
+
     /* ---- the plan of one rain: when each ball is let go, and its seat in the pile (first come, first at the bottom) */
-    const go = new Float32Array(N), jz = new Float32Array(N), jx = new Float32Array(N), rx = new Float32Array(N), ry = new Float32Array(N), rz = new Float32Array(N), DT = 0.085, WIN = 9, ord = new Uint32Array(N), arr = new Float32Array(N);
-    { const r = H.rng(9); for (let i = 0; i < N; i++) { go[i] = r() * WIN; jz[i] = (r() - 0.5) * (DP - 0.12); jx[i] = (r() - 0.5) * 0.05; } }
-    let R = null, clock = 0, calm = 0, nP = 0, nF = 0, nO = 0, lastEnd = 0;
+    const go = new Float32Array(N), jz = new Float32Array(N), jx = new Float32Array(N), rx = new Float32Array(N), ry = new Float32Array(N), rz = new Float32Array(N), DT = 0.085, WIN = 9, ord = new Uint32Array(N), arr = new Float32Array(N), jit = new Float32Array(N);
+    { const r = H.rng(9); for (let i = 0; i < N; i++) { go[i] = r() * WIN; jz[i] = (r() - 0.5) * (DP - 0.12); jx[i] = (r() - 0.5) * 0.05; jit[i] = r() * 2 - 1; } }
+    let R = null, clock = 0, calm = 0, rest = 0, nP = 0, nF = 0, nO = 0, lastEnd = 0;
     const seat = () => {
       R = S.res; for (let i = 0; i < N; i++) { arr[i] = go[i] + R.day[i] * DT; ord[i] = i; } ord.sort((a, b) => arr[a] - arr[b]); lastEnd = arr[ord[N - 1]] + 1.6;
-      const c = [0, 0, 0]; for (let k = 0; k < N; k++) { const i = ord[k], e = R.end[i], n = c[e]++, nx = e ? NX : MX, per = nx * NZ, a = n % per, l = Math.floor(n / per), w = e ? CW : FW, q = (a * 7919) % per, off = l % 2 ? 0.25 : -0.25;
-        rx[i] = (e === PASS ? CX : e === FAIL ? -CX : 0) - w / 2 + ((q % nx) + 0.5 + off * 0.8) * (w / nx); rz[i] = -DP / 2 + (Math.floor(q / nx) + 0.5 - off * 0.8) * (DP / NZ); ry[i] = RB + l * LAY; }
+      const c = [0, 0, 0]; for (let k = 0; k < N; k++) { const i = ord[k], e = R.end[i], n = c[e]++, nx = e ? NX : MX, per = nx * NZ, a = n % per, l = Math.floor(n / per), w = e ? CW : FW, q = (a * (e ? 89 : 265)) % per, off = l % 2 ? 0.25 : -0.25;
+        rx[i] = (e === PASS ? CX : e === FAIL ? -CX : 0) - w / 2 + ((q % nx) + 0.5 + off * 0.8) * (w / nx); rz[i] = -DP / 2 + (Math.floor(q / nx) + 0.5 - off * 0.8) * (DP / NZ); ry[i] = RB + l * LAY + jit[i] * LAY * 0.22; rx[i] += jit[(i * 31) % N] * CELL * 0.16; rz[i] += jit[(i * 17) % N] * CELL * 0.16; }
       mark.position.set(CX, Math.max(0.02, S.base.p * HT), zf + 0.02);
-      hop.position.x = -FW / 2 + FW * R.s0;
+      hop.position.x = -FW / 2 + FW * R.s0; trace();
     };
     const put3 = (i, x, y, z, t) => { const j = i * 3; pos[j] = x; pos[j + 1] = y; pos[j + 2] = z; tone[i] = t; };
     const paint = (dt) => {
@@ -139,7 +144,7 @@ const hub = {
       }
       geo.attributes.position.needsUpdate = geo.attributes.aT.needsUpdate = true;
     };
-    S.on = (rain) => { seat(); if (ctx.still) { calm = 1; paint(9); if (ctx.redraw) ctx.redraw(); return; } if (rain) { calm = 0; clock = 0; for (let i = 0; i < N; i++) pos[i * 3 + 1] = -99; } else calm = 1; };
+    S.on = (rain) => { seat(); rest = 0; if (ctx.still) { calm = 1; paint(9); if (ctx.redraw) ctx.redraw(); return; } if (rain) { calm = 0; clock = 0; for (let i = 0; i < N; i++) pos[i * 3 + 1] = -99; } else calm = 1; };
     seat(); for (let i = 0; i < N; i++) pos[i * 3 + 1] = -99;
     const mk = (cls, c) => { const e = ctx.tag('<span class="od-tag is-two is-mid ' + cls + '"><b></b><i></i></span>', c, ''); return { el: e, b: e.querySelector('b'), i: e.querySelector('i'), key: true, p: new THREE.Vector3() }; };
     const tF = mk('', '#FF9A8F'), tP = mk('', '#7CE9FF'), tO = mk('', '#C5D0D8'), tL = mk('', '#F4F6F8'); tF.b.textContent = 'Failed'; tP.b.textContent = 'Passed'; tO.b.textContent = 'Still going'; tL.b.textContent = 'Luck'; const tags = [tF, tP, tO, tL];
@@ -148,8 +153,8 @@ const hub = {
       scene, camera, target: new THREE.Vector3(0, HT * 0.5 + 0.12, 0), tags, passes: [new Grade({ exposure: 1.35, vignette: 0.3 })], frame: { w: phone ? 2.62 : 3.1, h: HT / 2 + (phone ? 0.55 : 0.75) },
       resize: (w, h, dpr) => { U.uH.value = h * dpr; },
       update(t, dt) {
-        if (ctx.still) { calm = 1; paint(9); } else { clock += dt; if (!calm && clock > lastEnd) calm = 1; paint(dt); }
-        const hy = (n) => n / N * HT; set(tF, nF, -CX, Math.min(HT - 0.2, hy(nF) + 0.42)); set(tP, nP, CX, Math.min(HT - 0.2, hy(nP) + 0.42)); set(tO, nO, 0, nO / (MX * NZ) * LAY + 0.42); tO.hide = nO < 60 || !calm;
+        if (ctx.still) { calm = 1; paint(9); } else { clock += dt; if (!calm && clock > lastEnd) calm = 1; rest = calm ? rest + dt : 0; if (rest < 2.5) paint(dt); }
+        LU.uA.value += ((calm ? 1 : Math.min(1, clock / WIN) * 0.3) - LU.uA.value) * (ctx.still ? 1 : Math.min(1, dt * 3)); const hy = (n) => n / N * HT; set(tF, nF, -CX, Math.min(HT - 0.2, hy(nF) + 0.5)); set(tP, nP, CX, Math.min(HT - 0.2, hy(nP) + 0.5)); set(tO, nO, 0, nO / (MX * NZ) * LAY + 0.42); tO.hide = nO < 60 || !calm;
         const near = Math.abs(S.base.p - R.p) < 0.075 || !calm; tL.hide = near; set(tL, S.base.pass, CX, S.base.p * HT + (S.base.p < R.p ? -0.02 : 0.1));
       },
       dispose() { S.on = null; job++; },

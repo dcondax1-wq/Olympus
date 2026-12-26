@@ -51,10 +51,12 @@ body.hub-nogl:not(.has-one) .od-box { display: none; }
 .ev-s input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; border: 0; background: var(--hub-ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 .ev-s input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--hub-ink); }
 :is(.ev-plans button, .ev-s input, .ev-go):focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }
-.ev-go { position: absolute; left: 12px; top: -56px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--hub-hair); pointer-events: auto; cursor: pointer; background: var(--hub-glass); color: var(--hub-ink); font: 500 14px/1 var(--od-f); transition: transform .12s ease-out; }
-@media (min-width: 900px) { .ev-go { left: 500px; top: auto; bottom: 24px; } }
-@media (max-width: 899px) { body.sheet-open .ev-go { display: none; } body.hub-evals.has-fold .hub-card:not(.is-open) .hub-row { align-items: center; } }
+.ev-go { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 auto 0 4px; padding: 0; border-radius: 50%; border: 1px solid var(--hub-hair2); cursor: pointer; background: none; color: var(--hub-ink); transition: transform .12s ease-out; }
+.ev-go svg { width: 20px; height: 20px; }
+body.hub-evals .hub-row { align-items: center; }
+body.hub-oddsboard .hub-scrub output { min-width: 48px; text-align: right; }
 /* pass rate by win rate and size */
 .ev-g { width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font: 500 13px/18px var(--od-f); font-variant-numeric: tabular-nums; }
 .ev-g th { font-weight: 500; color: var(--hub-dim); padding: 4px 0; } .ev-g td { height: 36px; text-align: center; border-radius: 4px; background: rgba(124, 233, 255, var(--a)); color: var(--hub-ink); }
 .ev-g td.is-d { color: #05080B; } .ev-g td.is-me { outline: 2px solid var(--hub-ink); outline-offset: -2px; font-weight: 700; }
+body.hub-oddsboard .hub-detail { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub-oddsboard .hub-detail { background: #FFFFFF; }   /* it lies over the balcony labels */
