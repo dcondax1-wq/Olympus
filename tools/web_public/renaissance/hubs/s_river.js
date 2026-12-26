@@ -17,7 +17,7 @@ const S = { i: 0, set: null, paint: null, redraw: null, sc: null };
 /** what a day did, in plain words */
 export function words(r) {
   const mv = move(r), side = r.net > 0 ? 'Buyers' : 'Sellers', big = Math.abs(r.net) / r.vol;
-  const push = big < 0.002 ? 'Buyers and sellers were even' : side + ' pushed ' + (big > 0.01 ? 'hard' : 'a little') + ' (' + sgn(r.net) + ')';
+  const push = big < 0.002 ? 'Buyers and sellers were even' : side + ' pushed ' + (big > 0.01 ? 'hard' : 'a little') + ' for the volume' + ' (' + sgn(r.net) + ')';
   const did = Math.abs(mv) < 20 ? 'NQ ended flat' : 'NQ ' + (mv > 0 ? 'rose ' : 'fell ') + H.int(Math.abs(mv)) + ' points';
   const same = Math.abs(mv) < 20 || big < 0.002 ? '' : (mv > 0) === (r.net > 0) ? ', the same way' : ', the other way';
   return push + '. ' + did + same + '.';
@@ -196,8 +196,9 @@ const HUB = {
     const flat = course.flat(), mids = R.map((r, i) => { const a = flat.filter((c) => c.d === i); return a[Math.floor(a.length * 0.6)]; });
     const pin = lines(new Float32Array(6), new THREE.Color(0xffffff), 2, { a: .9 }); scene.add(pin.mesh);
     const tags = [], mk = (html, p, key, c) => { const g = { el: tag(html, c || '#9FB4C4'), p, key }; tags.push(g); return g; };
+    const phone = innerWidth < 900, pinH = phone ? 9 : 5;   // on a phone the last days sit by the round buttons: their label goes higher and to the left
     const sTag = mk('<b></b> <i></i>', new THREE.Vector3(), true, '#FFFFFF');
-    mk('sellers', new THREE.Vector3(zero - 16, low, LZ / 2 - 4), false, '#FF8A66'); mk('buyers', new THREE.Vector3(zero + 9, low, LZ / 2 - 4), false, '#45D9C8'); mk('even', new THREE.Vector3(zero, low, LZ / 2 + 4), false);
+    if (!phone) { mk('sellers', new THREE.Vector3(zero - 16, low, LZ / 2 - 4), false, '#FF8A66'); mk('buyers', new THREE.Vector3(zero + 9, low, LZ / 2 - 4), false, '#45D9C8'); mk('even', new THREE.Vector3(zero, low, LZ / 2 + 4), false); }
     { let m0 = ''; R.forEach((r, i) => { const m = r.d.slice(5, 7); if (m !== m0) { m0 = m; const c = mids[i]; mk(H.MON[+m - 1] + ' · NQ ' + H.int(r.o), new THREE.Vector3(c.x + c.bx * (c.w + 1.5), c.y + .6, c.z), false); } }); }
     const worst = R.map((r, i) => ({ i, v: move(r) })).sort((a, b) => a.v - b.v)[0]; mk('<b>' + day(R[worst.i].d) + '</b> <i>NQ ' + sgn(worst.v) + '</i>', new THREE.Vector3(mids[worst.i].x, mids[worst.i].y + 1.2, mids[worst.i].z), true, '#FF8A66');
     D.miss.filter((m) => m.n > 3).forEach((m) => { const i = R.findIndex((r) => r.d === m.before), a = mids[i - 1], b = mids[i]; mk(m.n + ' days not recorded', new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), false); });
@@ -213,8 +214,8 @@ const HUB = {
 
     S.redraw = ctx.redraw;
     S.paint = (i) => {
-      const c = mids[i], a = pin.g.attributes.iA.data; a.array.set([c.x, c.y + .1, c.z, c.x, c.y + 5, c.z]); a.needsUpdate = true;
-      sTag.p.set(c.x, c.y + 5.6, c.z); sTag.el.querySelector('b').textContent = day(R[i].d); sTag.el.querySelector('i').textContent = sgn(R[i].net); sTag.w = null;
+      const c = mids[i], a = pin.g.attributes.iA.data; a.array.set([c.x, c.y + .1, c.z, c.x, c.y + pinH, c.z]); a.needsUpdate = true;
+      sTag.p.set(c.x, c.y + pinH + .6, c.z); sTag.el.classList.toggle('is-r', phone && i > R.length * .7); sTag.el.querySelector('b').textContent = day(R[i].d); sTag.el.querySelector('i').textContent = sgn(R[i].net); sTag.w = null;
       sTag.el.style.setProperty('--tag-c', R[i].net >= 0 ? '#45D9C8' : '#FF8A66'); selU.value.set(i, 1);
     };
     S.paint(S.i);
