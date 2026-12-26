@@ -89,6 +89,7 @@
     { day: '2026-11-23', what: 'Daily rule watcher started on the PC (46 rules compared every weekday after 17:05 ET)' },
     { day: '2026-11-26', what: 'Live breach cooldown published: 21 days with no sim trading after a LIVE account breach' },
     { day: '2026-12-02', what: 'Full re-check: 46 of 46 rules unchanged, prices unchanged; the Rapid EOD live path now published' },
+    { day: '2026-12-18', what: 'Daily watch: all 46 rules still match MFFU\'s help center' },
   ];
   const RULES_CHECKED = '2026-12-02';
 

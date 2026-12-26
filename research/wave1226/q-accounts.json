@@ -127,6 +127,46 @@
    "t": "Updated to the first-payout rule and to the journal's new source.",
    "k": "result",
    "p": "tests/test_money_health.py, tests/test_journal_page.py"
+  },
+  {
+   "t": "The bot's edge page showed only the good 2026 numbers (+$4,648 a month in the backtest). It now also says that over the last 40 sessions the same backtest lost $979 a month, 14 trades.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "'Zlarior has lost 4 trades in a row' counted a paper trade; the page says 1 of the 4 was paper.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "Chart words of 9 to 11 px on the edge page are 13 px, with each chart's explanation in a normal line under it.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The chart said 'Gold = now' for a blue bar; notes meant for the builder and a file name are gone.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The edge page told you which hours 'to be at the desk'; removed while trading is off.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The rule history missed the last check: all 46 watched MFFU rules matched on Dec 18. The rules card on My MFFU Accounts still said Nov 18.",
+   "k": "fix",
+   "p": "renaissance/mffu.html, business/mffu.html"
+  },
+  {
+   "t": "'today -' reads 'today not known' on My MFFU Accounts, and its labels of 11 to 12 px are 13 px.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout page's footer no longer names a file or 'NT'.",
+   "k": "fix",
+   "p": "nq/payouts.html"
   }
  ],
  "wire": [],

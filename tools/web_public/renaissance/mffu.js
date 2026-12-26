@@ -163,7 +163,7 @@
 
     exposureCard(B, ctx, F.exposure);
     clocksCard(B, ctx, F.clocks, 'Keep-alive clocks (7 days)');
-    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED));
+    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED) + ' · all still matched ' + H.dayText(H.RULE_HISTORY[H.RULE_HISTORY.length - 1].day));
     timeline(s5, H.RULE_HISTORY.slice().reverse());
     s5.appendChild(el('p', 'note', 'Source: docs/ACCOUNT_RULES.md and research/lit/mffu_rules.json (MFFU\'s help center, each value with its link). The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
   }
