@@ -1,4 +1,4 @@
-"""python -m memelab.odds.collect pump|base : fill memelab/odds/cohorts/<name>.jsonl from the chain. Safe to stop and start again."""
+"""python -m memelab.odds.collect pump|base|ethereum : fill memelab/odds/cohorts/<name>.jsonl from the chain. Safe to stop and start again."""
 from __future__ import annotations
 
 import json
@@ -55,9 +55,10 @@ def main(name):
         pump.run(plan, now, lambda rows: add("pump", rows), {r["moment"] for r in read("pump")})
     else:
         def save(rows, count):
-            add("base", rows)
-            add("base_counts", [count])
-        base.run(plan, now, save, {r["moment"] for r in read("base_counts")})
+            add(name, rows)
+            add(name + "_counts", [count])
+        base.use(name)
+        base.run(plan, now, save, {r["moment"] for r in read(name + "_counts")})
     print(name, "done", net.calls)
 
 

@@ -10,9 +10,10 @@ import urllib.request
 READ_ONLY = {"eth_blockNumber", "eth_getBlockByNumber", "eth_getLogs", "eth_call", "eth_getCode", "getSlot", "getBlock", "getBlockTime", "getSignaturesForAddress",
              "getTransaction"}
 BASE = "https://base-rpc.publicnode.com"
+ETH_LOGS, ETH_STATE = "https://eth.drpc.org", "https://eth-mainnet.public.blastapi.io"
 SOLANA = "https://api.mainnet-beta.solana.com"
 UA = "research-script/1.0"
-GAP = {BASE: 0.25, SOLANA: 0.3}
+GAP = {BASE: 0.25, SOLANA: 0.3, ETH_LOGS: 0.4, ETH_STATE: 1.0}
 _lock, _next = threading.Lock(), {}
 calls = {"n": 0, "429": 0}
 
