@@ -306,7 +306,7 @@ AGENCY_DEMO = ("agency/fixture.json", "agency/call_fixture.json", "agency/leads.
 
 # the sample clients of the agency (wave 12-26): invented shops with these invented addresses, each read by a person and marked as a sample on the
 # page. Exact strings in the sample pages only: any other address there still fails.
-SAMPLE_FILES = re.compile(r"agency/(demos/[a-z]+/[a-z]+\.html|factory/samples\.json|offers/sample\.json|portal/sample\.js|seo/seostore\.js|email/mailcore\.js)")
+SAMPLE_FILES = re.compile(r"agency/(demos/[a-z]+/[a-z]+\.html|factory/samples\.json|offers/sample\.json|portal/sample\.js|seo/seostore\.js|email/mailcore\.js)|pinakes/catalog\.json")   # the catalogue repeats the samples' text
 SAMPLE_STREETS = ("4 Mill Road", "5 Orchard Street", "77 Depot Street", "9 Market Street", "18 Harbor Street", "210 Creek Lane", "14 Foundry Lane", "40 Weir Street",
                   "8 Mill Street", "31 Quarry Road", "100 Sample Creek Road", "100 Sample Street", "18 Example Street", "22 Example Lane", "7 Example Avenue", "90 Example Court")
 
