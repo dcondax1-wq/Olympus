@@ -115,7 +115,7 @@
     var today = etDay(nowS), days = tradingDays(OF_FROM, today);
     var simOn = o ? (num(o.on) === 1 || o.on === true) && /^(Sim|Playback)\d+$/.test(String(o.a || 'Sim102'))
                   : !!(l && l.on === true && /^(Sim|Playback)\d+$/.test(String(l.account || '')));
-    var out = { id: 'of', name: 'POSEIDON', what: 'order flow · lane A', reported: !!o, days: days, gateN: OF_GATE.n };
+    var out = { id: 'of', name: 'Order flow', what: 'paper and Sim practice', reported: !!o, days: days, gateN: OF_GATE.n };
     var td = null;
     if (o && typeof o.td === 'string' && o.td && postDay(lite) === today) td = { words: o.td.slice(0, 40), where: 'Sim' };   // og.td = the POST's day (no day key)
     else if (l && l.day === today) {

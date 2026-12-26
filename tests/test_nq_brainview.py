@@ -194,7 +194,7 @@ def browser():
     check("f. 1440: all 3 brains (BLITZ hidden), no chips, no sideways scroll, no errors", dk["shown"] == ["lit", "atlas", "poseidon"] and not dk["chips"] and dk["sw"] <= 0 and not dk["errs"], dk)
     m = o["mount"]
     check("f. mount() into a bare host (the post via PC_FEED): LIT with 9 gates, setStrategy -> POSEIDON 5 gates, destroy() empties the host; its CSS loaded once",
-          m[0] == ["LIT", 9] and m[1] == ["POSEIDON", 5] and m[2] == 0 and m[3] is True and not m[5], m)
+          m[0] == ["LIT", 9] and m[1] == ["ORDER FLOW", 5] and m[2] == 0 and m[3] is True and not m[5], m)
     check("f. hosted mount (getState given): window.NQ_HOME is ignored (no 'Sweep (2/10)' from it), the honest no-report line shows, getState was asked",
           m[4][0].startswith("The bot's own numbers for each step") and m[4][1] == "" and m[4][2] is True, m[4])
 

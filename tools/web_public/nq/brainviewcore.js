@@ -25,7 +25,7 @@ export const STRATS = [
   { s: 'lit', name: 'LIT', what: 'Liquidity sweeps: a level is swept, trapped traders, a strong move back, then a 5-minute change of state.', bot: 'lit', paper: false },
   { s: 'atlas', name: 'ATLAS', what: 'Three lobes: EMA trend pullback (London), MACD sweep divergence, S/R day-level reclaim (NY). Each 1 trade a day.', bot: 'atlas', paper: false },
   { s: 'blitz', name: 'BLITZ', what: "The opening-range band break. PAPER only: it never trades an account.", bot: 'blitz', paper: true },
-  { s: 'poseidon', name: 'POSEIDON', what: 'Order flow: at a key level, does the tape absorb the push (a trap) or let it run? PAPER bot while it learns.', bot: 'of', paper: true },
+  { s: 'poseidon', name: 'ORDER FLOW', what: 'At a key level, does the tape absorb the push (a trap) or let it run? PAPER bot while it learns.', bot: 'of', paper: true },
 ].filter((x) => x.s !== 'blitz' || !hidB());
 export function ageWords(s) { const n = num(s); if (n === null) return 'age unknown'; if (n < 90) return 'just now'; if (n < 3600) return `${Math.round(n / 60)} min ago`; if (n < 172800) return `${Math.round(n / 3600)} h ago`; return `${Math.round(n / 86400)} days ago`; }
 const lvOfAge = (s, warn, bad) => (num(s) === null ? 'bad' : s > bad ? 'bad' : s > warn ? 'warn' : 'ok');
