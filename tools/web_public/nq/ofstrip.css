@@ -1,5 +1,5 @@
 /* OF STRIP (day-ofroom2): the footprint heat strip, OLYMPUS NIGHT. Scoped to .ofs, so any page can use it. All text >= 12 px. */
-.ofs { --ofs-buy: #77db89; --ofs-sell: #ff5d6c; --ofs-gold: #4baff1; --ofs-glow: #7a7d81; --ofs-ink: #eef1f5; --ofs-dim: #9fa2a6; --ofs-line: #2f3236;
+.ofs { --ofs-buy: #77db89; --ofs-sell: var(--neg-ink, #ff5d6c); --ofs-gold: var(--acc-ink, #4baff1); --ofs-glow: #7a7d81; --ofs-ink: #eef1f5; --ofs-dim: #9fa2a6; --ofs-line: #2f3236;
   display: block; color: var(--ofs-ink); }
 .ofs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 6px; }
 .ofs-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ofs-dim); }

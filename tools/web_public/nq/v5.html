@@ -57,7 +57,7 @@
 <script src="../olympus/olympus.js?v=o56" data-app="nq"></script>
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
-<link rel="stylesheet" href="nq.css?v=a15">
+<link rel="stylesheet" href="nq.css?v=a16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
 <style id="x-gl-css">/* x-gl.css (dash8-gl), inlined: one request less on screen 1; re-inline when gl changes it */
 /* DASH v7 gl lane: the shared 3D engine's layers (x-gl.js). Behind everything: .nqgl-bg (CSS poster, first paint / 3D off)
@@ -96,8 +96,8 @@ html.nqgl-show .nqgl-canvas { opacity: 1; }
 </style><link rel="stylesheet" href="x-design.css?v=9"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
 <link rel="modulepreload" href="x-accounts-day.js?v=3"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
 <link rel="stylesheet" href="x-frame.css?v=81"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
-<link rel="stylesheet" href="nqtheme.css?v=13">
-<link rel="stylesheet" href="sun.css?v=5" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
+<link rel="stylesheet" href="nqtheme.css?v=14">
+<link rel="stylesheet" href="sun.css?v=6" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
 <style>/* the status lines above the chart fill in a moment after the page shows (3 + 2 lines on a phone): held from the start so the chart card never jumps (phone QA 2026-11-19) */

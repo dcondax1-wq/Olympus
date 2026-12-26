@@ -1,6 +1,6 @@
 /* EVAL ECONOMICS (day-evalroi 2026-11-27): OLYMPUS NIGHT - black, cards #121519, violet outlines + glow, gold accents, mint up. Text >= 12 px. */
-:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89;
-  --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; color-scheme: dark; }
+:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: var(--acc-ink, #4baff1); --mint: #77db89;
+  --red: var(--neg-ink, #ff5d6c); --ink: #eef1f5; --dim: #9fa2a6; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; overflow-x: hidden;

@@ -1,7 +1,7 @@
 /* THE ACCOUNT GAUGE (t-accounts 12-25): a glass tube, the room lit in ice blue up to a bead of light, the way to the goal still dark.
    Own tokens (used on the MFFU center, Account details and Payouts); light = :root[data-theme="light"] (pages shown as their negative by
    chrome.css need nothing). Transform only; reduced motion: drawn at rest (accounts_gauge.js). */
-.ag { --ag-ink: #eef0f3; --ag-mut: #a7acb3; --ag-hi: #d9efff; --ag-on: #4baff1; --ag-deep: #12405f; --ag-tube: #090b0d; --ag-edge: rgba(238, 240, 243, .13); --ag-tick: rgba(238, 240, 243, .2); --ag-halo: rgba(75, 175, 241, .55);
+.ag { --ag-ink: #eef0f3; --ag-mut: #a7acb3; --ag-hi: #d9efff; --ag-on: var(--acc-ink, #4baff1); --ag-deep: #12405f; --ag-tube: #090b0d; --ag-edge: rgba(238, 240, 243, .13); --ag-tick: rgba(238, 240, 243, .2); --ag-halo: rgba(75, 175, 241, .55);
   display: block; color: var(--ag-ink); text-decoration: none; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
 .ag.low { --ag-hi: #ffe3cb; --ag-on: #E8944B; --ag-deep: #55300f; --ag-halo: rgba(232, 148, 75, .5); }
 .ag-h { display: flex; align-items: baseline; gap: 8px; min-width: 0; }

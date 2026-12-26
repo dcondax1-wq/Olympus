@@ -1,7 +1,7 @@
 /* NQ Order Flow room (night-nq-of 2026-11-27): OLYMPUS NIGHT (owner 2026-11-20): black, cards #121519, violet outlines + glow, gold accents, mint up. */
 :root {
   --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81;
-  --gold: #4baff1; --mint: #77db89; --red: #ff5d6c; --ink: #eef1f5; --dim: #9fa2a6; --faint: #9498a0;
+  --gold: var(--acc-ink, #4baff1); --mint: #77db89; --red: var(--neg-ink, #ff5d6c); --ink: #eef1f5; --dim: #9fa2a6; --faint: #9498a0;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -19,7 +19,7 @@ b, .num { font-variant-numeric: tabular-nums; }
 .of-orb { width: 12px; height: 12px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 35%, #fff, var(--glow) 55%, #1e2125);
   box-shadow: none; }
 main[data-state="live"] .of-orb { animation: orb 2.4s ease-in-out infinite; }
-.of-paper { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: #4baff1; background: transparent; border: 1px solid rgba(75, 175, 241, .5); border-radius: 999px; padding: 2px 8px; text-shadow: none; }
+.of-paper { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--acc-ink, #4baff1); background: transparent; border: 1px solid rgba(75, 175, 241, .5); border-radius: 999px; padding: 2px 8px; text-shadow: none; }
 .of-back { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 10px; border-radius: 12px; flex: none;
   color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
 .of-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;

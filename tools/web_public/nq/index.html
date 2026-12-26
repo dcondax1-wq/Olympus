@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <script defer src="../olympus/perf.js?v=p3"></script><script src="../olympus/themes.js?v=o14"></script>
 <script>addEventListener("load",function(){var s=document.createElement("script");s.src="../olympus/asof.js?v=2";document.head.appendChild(s)})</script><!-- as-of chips after load (asof.js, eager-JS budget) -->
-<script defer src="../pc_feed.js?v=n16"></script><script defer src="nqreal.js?v=1"></script><script defer src="nqfeed.js?v=3"></script><script defer src="prcore.js?v=5"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=5"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
+<script defer src="../pc_feed.js?v=n16"></script><script defer src="nqreal.js?v=1"></script><script defer src="nqfeed.js?v=3"></script><script defer src="prcore.js?v=6"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=5"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o56" data-app="nq"></script>
 <script>(function () { var t = ''; try { t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* old browser */ }
   var q = location.search, f = /[?&]intro=(1|again)(&|$)/.test(q), seen = false; try { seen = localStorage.getItem('oly.intro.d.nq') === t || sessionStorage.getItem('oly.intro.nq') === '1'; } catch (e) { /* private mode */ }
@@ -41,18 +41,18 @@
 <script src="../olympus/agora-ui.js?v=38" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
 <script src="../olympus/gate-nav.js?v=g40" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
-<link rel="stylesheet" href="nq.css?v=a15">
+<link rel="stylesheet" href="nq.css?v=a16">
 <link rel="stylesheet" href="../nqdeep.css?v=4" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->
 <link rel="stylesheet" href="nqdesk.css?v=17" media="print" onload="this.media='all'"><!-- day-olyperf: below the first screen, off the render-blocking budget -->
 <link rel="stylesheet" href="nqhero.css?v=21" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="plan.css?v=7" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=4" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=4" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=6" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=15" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="nqtheme.css?v=13" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="nqtheme.css?v=14" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../renaissance/chrome.css?v=5" media="print" onload="this.media='all'"><!-- the top rows styled before chrome.js adds them: no jump --><link rel="stylesheet" href="cinema.css?v=8"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
 <link rel="stylesheet" href="pillarstrip.css" id="pheroCss" media="print" onload="this.media='all'"><!-- the Pillars strip without the Greek pillars/hero.css --><link rel="stylesheet" href="stratnav.css?v=4" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=4" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
-<link rel="stylesheet" href="sun.css?v=5" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
+<link rel="stylesheet" href="sun.css?v=6" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
 <style>/* the status lines above the chart fill in a moment after the page shows (3 + 2 lines on a phone): held from the start so the chart card never jumps (phone QA 2026-11-19) */
@@ -109,7 +109,7 @@ html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizin
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
   <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else health.fixture.json as EXAMPLE, else hidden) -->
   <section class="sh" id="stratHealth" aria-label="Strategy health" hidden></section>
-  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:0.8125rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1984b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:0.8125rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:0.8125rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1984b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1984b;font-weight:700;text-decoration:none}</style>
+  <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:0.8125rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1984b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:0.8125rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:0.8125rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1984b}.sh-c.bad .sh-v{color:var(--neg-ink, #ff8a8a)}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1984b;font-weight:700;text-decoration:none}</style>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
   <section class="hx" id="hero" aria-labelledby="hxTitle" data-tone="none">
     <canvas class="hx-scene" id="heroScene" aria-hidden="true"></canvas>
@@ -165,7 +165,7 @@ html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizin
     function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=4'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=4'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
   <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the STRATEGY ROOMS (strat.html?s=...; a bot the hidden_bots switch hides has none), plain links (no script) -->
   <nav class="snav" id="stratNav" aria-label="Strategy rooms">
-    <a href="strat.html?s=lit" style="--c:#4baff1"><b>Zlarior</b><small>LIT · live</small></a>
+    <a href="strat.html?s=lit" style="--c:var(--acc-ink, #4baff1)"><b>Zlarior</b><small>LIT · live</small></a>
     <a href="strat.html?s=atlas" style="--c:#9da0a4"><b>ATLAS</b><small>live</small></a>
     <a href="strat.html?s=poseidon" style="--c:#77db89"><b>POSEIDON</b><small>order flow · paper</small></a>
   </nav>
@@ -191,7 +191,7 @@ html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizin
   </section>
   <section class="phero" id="pillarsStrip" aria-label="The Pillars">
     <div class="ph-head"><b>The Pillars</b><span class="ph-acts"><a class="ph-open ph-brain" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" href="../pillars/">Open</a></span></div>
-    <nav class="ph-chips"><a class="pc" data-p="lit" style="--c:#4baff1" href="../pillars/#lit"><b>LIT</b><span>Zlarior</span></a><a class="pc" data-p="atlas" style="--c:#9da0a4" href="../pillars/#atlas"><b>ATLAS</b><span>its three setups</span></a><a class="pc" data-p="of" style="--c:#a7acb3" href="../pillars/#of"><b>POSEIDON</b><span>order flow, paper</span></a></nav>
+    <nav class="ph-chips"><a class="pc" data-p="lit" style="--c:var(--acc-ink, #4baff1)" href="../pillars/#lit"><b>LIT</b><span>Zlarior</span></a><a class="pc" data-p="atlas" style="--c:#9da0a4" href="../pillars/#atlas"><b>ATLAS</b><span>its three setups</span></a><a class="pc" data-p="of" style="--c:#a7acb3" href="../pillars/#of"><b>POSEIDON</b><span>order flow, paper</span></a></nav>
   </section>
 
   <details class="nq-fold nq-more" id="marketMore"><summary><b>Today's story and the wider market</b><span>what happened so far, and what other markets say</span></summary>

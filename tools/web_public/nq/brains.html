@@ -26,12 +26,12 @@
 <script src="../olympus/agora-ui.js?v=38" defer></script>
 <script src="../olympus/gate-nav.js?v=g40" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4baff1'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
-<link rel="stylesheet" href="nq.css?v=a15">
-<link rel="stylesheet" href="nqtheme.css?v=13">
-<link rel="stylesheet" href="brainview.css?v=3" data-brainview>
+<link rel="stylesheet" href="nq.css?v=a16">
+<link rel="stylesheet" href="nqtheme.css?v=14">
+<link rel="stylesheet" href="brainview.css?v=4" data-brainview>
 <link rel="stylesheet" href="../renaissance/bots-path.css?v=1">
 <style>
-  .nqtabs{display:flex;gap:6px;margin:2px 0 8px}.nqtabs a{flex:1;min-height:44px;display:grid;place-items:center;border-radius:999px;border:1px solid #2f3236;color:var(--ag-text,#f0f3f7);text-decoration:none;font-weight:700;background:#0f1012}.nqtabs a[aria-current="page"]{border-color:#4baff1;color:#4baff1}
+  .nqtabs{display:flex;gap:6px;margin:2px 0 8px}.nqtabs a{flex:1;min-height:44px;display:grid;place-items:center;border-radius:999px;border:1px solid #2f3236;color:var(--ag-text,#f0f3f7);text-decoration:none;font-weight:700;background:#0f1012}.nqtabs a[aria-current="page"]{border-color:#4baff1;color:var(--acc-ink, #4baff1)}
   .bz-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .bz-chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ag-line,#2f3236);background:rgba(4, 5, 7, .7);color:var(--ag-soft,#d0d3d7);font:inherit;font-size:14px;font-weight:800;letter-spacing:.06em;cursor:pointer}
   .bz-chip[aria-pressed="true"]{border-color:var(--ag-gold,#4baff1);color:var(--ag-gold,#4baff1);background:rgba(75,175,241,.08)}
@@ -39,8 +39,8 @@
   .bz-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
   .bz-card{padding:14px;border-radius:20px;border:1px solid #3c3f43;background:#0f1012;min-width:0}
   .bz-card[data-on="0"]{display:none}
-  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a0a3a7)}.bz-more{margin:12px 0}.bz-more>summary{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:15px;font-weight:600;color:#4baff1;cursor:pointer}.bz-card .bv *{font-size:max(13px,1em)}.bz-more .ox-tl,.bz-more .ox-ti,.bz-more .ox-brcap b,.bz-more .ox-brcap span{font-size:13px;line-height:16px}.bz-more .ox-tick:has(.ox-tt:not(.ox-step)){height:auto!important;align-items:flex-start;padding:10px}.bz-more .ox-tick:has(.ox-tt:not(.ox-step)) .ox-tv{height:auto;-webkit-mask-image:none;mask-image:none}.bz-more .ox-tt:not(.ox-step){display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:auto;padding:0;white-space:normal}.bz-more .ox-tt:not(.ox-step) .ox-ti{display:block;border:0;margin:0;padding:0;line-height:18px;overflow-wrap:anywhere}
-  .bz-age.ok{color:#77db89}.bz-age.warn{color:#f1984b}.bz-age.old{color:#ff8a8a}
+  .bz-age{margin:0;font-size:13px;font-weight:700;color:var(--ag-muted,#a0a3a7)}.bz-more{margin:12px 0}.bz-more>summary{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:15px;font-weight:600;color:var(--acc-ink, #4baff1);cursor:pointer}.bz-card .bv *{font-size:max(13px,1em)}.bz-more .ox-tl,.bz-more .ox-ti,.bz-more .ox-brcap b,.bz-more .ox-brcap span{font-size:13px;line-height:16px}.bz-more .ox-tick:has(.ox-tt:not(.ox-step)){height:auto!important;align-items:flex-start;padding:10px}.bz-more .ox-tick:has(.ox-tt:not(.ox-step)) .ox-tv{height:auto;-webkit-mask-image:none;mask-image:none}.bz-more .ox-tt:not(.ox-step){display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:auto;padding:0;white-space:normal}.bz-more .ox-tt:not(.ox-step) .ox-ti{display:block;border:0;margin:0;padding:0;line-height:18px;overflow-wrap:anywhere}
+  .bz-age.ok{color:#77db89}.bz-age.warn{color:#f1984b}.bz-age.old{color:var(--neg-ink, #ff8a8a)}
   @media (min-width:1100px){#app{display:block;max-width:1400px}.bz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bz-card[data-on="0"]{display:block}.bz-chips{display:none}}
 </style>
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
