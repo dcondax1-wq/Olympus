@@ -1,4 +1,4 @@
-:root{--dw:700;--dt:-.03em;--btn:999px;--mark:14px;--b1:#ffd0dc;--b2:#1a2140;--b3:#8fd6ff;--b4:#a9ecc4;--b5:#ff8a5c;--b6:#d6336c}
+:root{--dw:700;--dt:-.03em;--btn:999px;--mark:14px;--b1:#ffd0dc;--b2:#4a3fc4;--b3:#8fd6ff;--b4:#a9ecc4;--b5:#ff8a5c;--b6:#d6336c}
 .hero h1{font-size:clamp(2.8rem,6.6vw,5.4rem)}
 .bk{display:grid;grid-template-columns:repeat(6,1fr);gap:.75rem}
 .bk li{grid-column:span 3;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;padding:1.1rem 1.25rem;border-radius:28px;color:#1a2140;animation:in .45s cubic-bezier(.2,.7,.2,1) both;overflow-wrap:break-word;min-width:0}

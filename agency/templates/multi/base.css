@@ -52,7 +52,7 @@ a{color:var(--accent-text);text-underline-offset:.2em;text-decoration-thickness:
 .callbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6rem;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .callbar{transition:transform .22s ease-out,visibility .22s}.callbar.away{transform:translateY(110%);visibility:hidden}
 .p-contact .callbar .ghost{display:none}
-.callbar .btn{padding-inline:.5rem;font-size:1rem}
+.callbar .btn{padding-inline:.5rem;font-size:1rem;text-align:center;text-wrap:balance}
 @media(min-width:900px){.callbar{display:none}body{padding-bottom:0}}
 /* hero */
 .hero{position:relative;overflow:hidden;background:var(--hero-bg);color:var(--hero-ink)}
@@ -129,7 +129,7 @@ a{color:var(--accent-text);text-underline-offset:.2em;text-decoration-thickness:
 .legal h2{font-size:1.4rem;margin:2.25rem 0 .5rem}.legal h2:first-child{margin-top:0}
 .simple{min-height:60vh;display:grid;align-items:center;padding-block:4rem}.simple h1{font-size:clamp(2.5rem,7vw,5rem)}.simple .actions{margin-top:2rem}
 .faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
-.faq summary{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:60px;font-weight:600;font-size:1.1rem;cursor:pointer;list-style:none}
+.faq summary{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:60px;padding-block:.75rem;font-weight:600;font-size:1.1rem;cursor:pointer;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";font-size:1.5rem;font-weight:400}.faq [open] summary::after{content:"\2013"}
 .faq p{max-width:44rem;color:var(--muted)}

@@ -77,7 +77,7 @@ def context(lead: dict, cfg: dict, demo_url: str) -> dict:
     return {
         "name": lead["name"], "trade": cat.label, "trade_lower": cat.label.lower(), "trade_plural": cat.plural, "city": city, "phone_to": lead.get("phone") or "(no phone on file)",
         "demo_url": demo_url, "your_name": a.get("your_name") or "YOUR NAME", "agency": a.get("name") or "YOUR AGENCY", "phone": a.get("phone") or "", "from_email": a.get("email") or "",
-        "postal_address": a.get("postal_address") or "YOUR POSTAL ADDRESS", "terms": a.get("terms") or "Month to month: cancel any time.",
+        "postal_address": a.get("postal_address") or "YOUR POSTAL ADDRESS", "terms": a.get("terms") or "12 months, then month to month with 30 days notice.",
         "setup": f"{float(pk.get('setup', 0)):,.0f}", "monthly": f"{float(pk.get('monthly', 0)):,.0f}", "package": pk.get("name", ""), "package_id": pk.get("id", ""),
         "problem_code": code, "problem_short": short.format(**fmt), "problem_sentence": sentence.format(**fmt),
         "to": lead.get("email") or "(find their email on their Facebook page or ask on the phone)", "date": dt.date.today().strftime("%B %d, %Y").replace(" 0", " "),
@@ -116,7 +116,7 @@ def follow_up(ctx: dict) -> str:
     """The one follow-up, 2-3 days after they agreed to see the link (by the way they asked for: text, email or a call). Then stop."""
     url = re.sub(r"^https?://", "", ctx["demo_url"]).rstrip("/")
     return (f"Hi, it's {ctx['your_name']} from {ctx['agency']}. Did you get a chance to look at the preview for {ctx['name']} ({url})? "
-            f"I can switch it on with your own logo and photos in 2 days: ${ctx['setup']} to start, ${ctx['monthly']} a month, cancel any time. "
+            f"I can switch it on with your own logo and photos in 2 days: ${ctx['setup']} to start, ${ctx['monthly']} a month for the care plan. "
             f"Want me to go ahead, or should I take it down?")
 
 

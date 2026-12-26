@@ -657,8 +657,9 @@ def render(s: dict, mode: str, opts: dict, bdl: dict) -> dict:
     for key, h1, sub, secs in legal_pages(s, v):
         page(key, "legal", first_fit([f"{h1} | {n}", h1], 62), clip(sub, 158), h1=h1, sub=sub, crumb=home, extra={"legal": secs}, body_id="legal")
     page("thanks", "simple", first_fit([f"Thank you | {n}", "Thank you"], 62), f"Your message to {n} was sent.", h1="Thank you", sub=f"Your message is on its way to {n}." + (f" In a hurry? Call {v['phone']}." if v["phone"] else ""), index=False, body_id="simple")
-    page("404", "simple", first_fit([f"Page not found | {n}", "Page not found"], 62), "This page does not exist.", h1="Page not found", sub="The address may have changed. The home page has everything.", index=False, body_id="simple", extra={"root": "/"})
-    files["404.html"] = re.sub(r'href="((?:contact|index|services)\.html)', r'href="/\1', files["404.html"])
+    page("404", "simple", first_fit([f"Page not found | {n}", "Page not found"], 62), "This page does not exist.", h1="Page not found", sub="The address may have changed. The home page has everything.", index=False, body_id="simple", extra={"root": "" if mode == "demo" else "/"})
+    if mode != "demo":
+        files["404.html"] = re.sub(r'href="((?:contact|index|services)\.html)', r'href="/\1', files["404.html"])
     files["site.css"] = css_for(s, bdl)
     files["site.js"] = bdl["js"]
     pal = brand_palette(lk[lk["native"]], s["brand_color"]) if s["brand_color"] else lk[lk["native"]]

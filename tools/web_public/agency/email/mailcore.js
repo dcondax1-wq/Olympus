@@ -78,6 +78,9 @@ export const inkOn = (h) => (contrast(h, '#FFFFFF') >= 4.5 ? '#FFFFFF' : contras
 /* the shop's colour as text on white: darkened until it can be read */
 export function readable(h, on = '#FFFFFF') { let c = rgb(h), hex = h; for (let i = 0; i < 24 && contrast(hex, on) < 4.5; i++) { c = c.map((v) => Math.round(v * 0.9)); hex = '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); } return hex; }
 
+/* an offer never sits next to a review request: paying for reviews is not allowed */
+const offerOn = (shop, msg) => !!(shop.offer && shop.offer.on && shop.offer.t && !(msg.blocks || []).some((b) => b.to === 'rev'));
+
 /* ---------- the email ---------- */
 const FONT = "'Avenir Next',Avenir,'Segoe UI',Helvetica,Arial,sans-serif";
 export const dialable = (p) => String(p || '').replace(/[^\d+]/g, '');
@@ -89,9 +92,10 @@ export function renderEmail(msg, shop, o = {}) {
   const acc = shop.color || K.accent, accInk = inkOn(acc), accT = readable(acc), ed = !!o.edit, D = !!o.dark;
   const c = { page: D ? '#111214' : K.soft, paper: D ? '#1C1D21' : '#FFFFFF', ink: D ? '#F1F1F3' : '#1B1D22', mute: D ? '#B4B7BF' : '#565B66', line: D ? '#34363D' : '#E3E5EA', soft: D ? '#26282E' : K.soft, key: D ? '#F1F1F3' : accT };
   const T = (s) => sub(esc(s), { ...shop, name: esc(S.name), city: esc(S.city), phone: esc(S.phone), signer: esc(S.signer), link: esc(S.link), review: esc(S.review) }, first);
-  const al = K.align, tag = (i) => (ed ? ` data-i="${i}"` : ''), px = 'padding-left:36px;padding-right:36px;', font = `font-family:${FONT};`;
+  const short = msg.blocks.every((b) => b.type !== 'list' && !(b.type === 'text' && String(b.t || '').length > 120)) && String(shop.line || '').length < 100;   // centred only when there is little to read
+  const al = K.align === 'center' && short ? 'center' : 'left', tag = (i) => (ed ? ` data-i="${i}"` : ''), px = 'padding-left:36px;padding-right:36px;', font = `font-family:${FONT};`;
   const row = (i, inner, style = '', cls = '') => `<tr${tag(i)}><td class="px ${cls}" align="${al}" style="${px}${style}">${inner}</td></tr>`;
-  const head = (i, t, dark) => `<h1 class="h1${dark ? '' : ' ink'}" style="margin:0;${font}font-size:${K.caps ? 46 : 42}px;line-height:${K.caps ? 1.02 : 1.08};font-weight:${K.caps ? 800 : 700};letter-spacing:${K.caps ? '-0.5px' : '-1px'};${K.caps ? 'text-transform:uppercase;' : ''}color:${dark ? K.on : c.ink};">${T(t)}</h1>`;
+  const head = (i, t, dark) => `<h1 class="h1${dark ? '' : ' ink'}" style="margin:0;text-wrap:balance;${font}font-size:${K.caps ? 46 : 42}px;line-height:${K.caps ? 1.02 : 1.08};font-weight:${K.caps ? 800 : 700};letter-spacing:${K.caps ? '-0.5px' : '-1px'};${K.caps ? 'text-transform:uppercase;' : ''}color:${dark ? K.on : c.ink};">${T(t)}</h1>`;
   const img = (src, alt, r = 0) => `<img src="${src}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;${r ? `border-radius:${r}px;` : ''}">`;
   const heroAlt = `${K.name} illustration`, heroSrc = o.hero || 'images/hero.jpg';
   const url = (b) => (b.to === 'tel' ? 'tel:' + dialable(S.phone) : safeUrl(b.to === 'rev' ? S.review : b.url || S.link) || 'https://example.com');
@@ -115,13 +119,13 @@ export function renderEmail(msg, shop, o = {}) {
   let body = '';
   const blocks = msg.blocks.slice();
   if (S.line && shop.line) { const at = blocks.findIndex((b) => b.type === 'sign'); blocks.splice(at < 0 ? blocks.length : at, 0, { type: 'line', t: shop.line, auto: 1 }); }
-  if (shop.offer && shop.offer.on && shop.offer.t) { const at = blocks.findIndex((b) => b.type === 'btn'); blocks.splice(at < 0 ? blocks.length : at, 0, { type: 'offer', ...shop.offer, auto: 1 }); }
+  if (offerOn(shop, msg)) { const at = blocks.findIndex((b) => b.type === 'btn'); blocks.splice(at < 0 ? blocks.length : at, 0, { type: 'offer', ...shop.offer, auto: 1 }); }
   blocks.forEach((b) => {
     const i = b.auto ? 'shop' : msg.blocks.indexOf(b);
     if (b.type === 'hero') {
-      const h = `<tr${tag(i)}><td class="px hero" align="${al}" bgcolor="${K.band}" style="${px}background:${K.band};padding-top:${K.layout === 'top' ? 40 : 6}px;padding-bottom:${K.layout === 'top' ? 26 : 40}px;">${head(i, b.t, true)}</td></tr>`;
+      const top = K.layout === 'top' || b.noart, h = top ? `<tr${tag(i)}><td class="px" align="${al}" bgcolor="${K.band}" style="${px}background:${K.band};padding-top:32px;padding-bottom:${b.noart ? 40 : 24}px;">${head(i, b.t, true)}</td></tr>` : row(i, head(i, b.t, false), 'padding-top:36px;padding-bottom:0;');
       const p = b.noart ? '' : `<tr${tag(i)}><td bgcolor="${K.band}" style="background:${K.band};font-size:0;line-height:0;">${img(heroSrc, heroAlt)}</td></tr>`;
-      body += K.layout === 'top' ? h + p : p + h; body += `<tr><td height="24" style="font-size:0;line-height:0;">&nbsp;</td></tr>`;
+      body += top ? h + p : p + h; body += `<tr><td height="${top ? 24 : 12}" style="font-size:0;line-height:0;">&nbsp;</td></tr>`;
     } else if (b.type === 'head') body += row(i, `<h2 class="ink" style="margin:0;${font}font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.4px;color:${c.ink};">${T(b.t)}</h2>`, 'padding-top:14px;padding-bottom:6px;');
     else if (b.type === 'text') body += row(i, `<p class="ink" style="margin:0;${font}font-size:17px;line-height:1.6;color:${c.ink};">${T(b.t).replace(/\n/g, '<br>')}</p>`, 'padding-top:8px;padding-bottom:8px;');
     else if (b.type === 'list') body += row(i, list(b), 'padding-top:10px;padding-bottom:6px;');
@@ -170,7 +174,7 @@ ${body}
 export function renderPlain(msg, shop, o = {}) {
   const S = fill(shop), pf = PLATFORMS[o.platform || 'plain'], first = o.first || pf.first, T = (s) => sub(s, shop, first), out = [];
   if (msg.kind === 'text') return textOut(msg, shop, o);
-  const offer = shop.offer && shop.offer.on && shop.offer.t ? `${T(shop.offer.t)}${shop.offer.ends ? ` (until ${niceDate(shop.offer.ends)}${shop.offer.terms ? '. ' + T(shop.offer.terms) : ''})` : ''}` : '';
+  const offer = offerOn(shop, msg) ? `${T(shop.offer.t)}${shop.offer.ends ? ` (until ${niceDate(shop.offer.ends)}${shop.offer.terms ? '. ' + T(shop.offer.terms) : ''})` : ''}` : '';
   let offered = !offer;
   for (const b of msg.blocks) {
     if (b.type === 'btn') { if (!offered) { out.push(offer); offered = true; } out.push(`${T(b.t)}: ${b.to === 'tel' ? S.phone : safeUrl(b.to === 'rev' ? S.review : b.url || S.link)}`); }
@@ -220,7 +224,7 @@ export function check(shop, flow, msgs, o = {}) {
   if (/\{city\}/.test(uses) && !shop.city) add('stop', 'Add the town', 'shop');
   if (hasText && !shop.consent) add('stop', 'Texts: confirm that every number said yes in writing', 'shop');
   const of = shop.offer || {};
-  if (of.on && of.t) { if (!of.ends) add('stop', 'The offer needs an end date', 'shop'); else if (of.ends < (o.today || new Date().toISOString().slice(0, 10))) add('stop', 'The offer has ended. Change the date or switch it off', 'shop'); if (flow === 'thanks') add('stop', 'No offer next to a review request. Paying for reviews is not allowed', 'shop'); }
+  if (of.on && of.t) { if (!of.ends) add('stop', 'The offer needs an end date', 'shop'); else if (of.ends < (o.today || new Date().toISOString().slice(0, 10))) add('stop', 'The offer has ended. Change the date or switch it off', 'shop'); }
   askFor(shop.trade, flow).forEach((q) => { if (!(shop.asks || {})[q]) add('stop', 'Ask the client: is this true? ' + q, 'ask', q); });
   let prev = -1;
   msgs.forEach((m, i) => {
@@ -251,7 +255,9 @@ export function check(shop, flow, msgs, o = {}) {
 /* ---------- time ---------- */
 export const niceDate = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m[2] - 1]} ${+m[3]}, ${m[1]}` : ''; };
 export const clock = (h) => (h === 12 ? '12 noon' : h === 0 ? 'midnight' : (h % 12 || 12) + (h < 12 ? ' am' : ' pm'));
-export const dayWord = (d) => (d === 0 ? 'Right away' : d === 1 ? 'Next day' : 'Day ' + d);
+export const dayWord = (d, flow) => (d === 0 ? (flow === 'welcome' || flow === 'thanks' ? 'Right away' : 'First day') : d === 1 ? 'Next day' : 'Day ' + d);
+export const when = (m, flow) => { const w = dayWord(m.day, flow); return w === 'Right away' ? w : w + ', ' + clock(m.hour); };
+export const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 /* ---------- the files ---------- */
 const enc = new TextEncoder();
@@ -290,14 +296,14 @@ export const consentWords = (shop) => `I agree to get marketing texts from ${fil
 export function setupText(shop, plan, o = {}) {
   const S = fill(shop), pf = PLATFORMS[o.platform || 'mailchimp'], mails = plan.some((p) => p.msgs.some((m) => m.kind === 'email')), texts = plan.some((p) => p.msgs.some((m) => m.kind === 'text'));
   return [`${S.name}: EMAIL AND TEXT CAMPAIGNS`, o.sample ? 'SAMPLE. Some details are placeholders. Do not send.' : 'Draft for approval. Nothing has been sent.', '',
-    'WHAT IS IN HERE', ...plan.map((p) => `- ${p.name}: ${p.msgs.filter((m) => m.kind === 'email').length} emails, ${p.msgs.filter((m) => m.kind === 'text').length} texts. For: ${p.who}. ${p.stop}.`), '',
+    'WHAT IS IN HERE', ...plan.map((p) => `- ${p.name}: ${count(p.msgs.filter((m) => m.kind === 'email').length, 'email')}, ${count(p.msgs.filter((m) => m.kind === 'text').length, 'text')}. For: ${p.who}. ${p.stop}.`), '',
     'proof.html      every message on one page. Send this to the client and wait for a yes.', 'schedule.csv    what goes out on which day', mails ? `<flow>/*.html    the emails, ready to paste into ${pf.name === 'By hand' ? 'a mail service' : pf.name}\n<flow>/*.eml     the same emails as drafts for Mail or Outlook\n<flow>/*.txt     the same words without design\nimages/          the pictures the emails use` : '', texts ? 'texts.csv       the texts, with their length' : '', '',
     ...(mails ? ['TO SWITCH THE EMAILS ON', pf.unsub ? `1. In ${pf.name}, make an automation for each flow and paste the .html file in as custom code.` : '1. Open an .eml file, add one person, change [first name], and send. For more than a few people, use a mail service: it handles opt-outs for you.', '2. Upload the picture from images/ and use its web address in the email.', '3. Verify the sending domain (SPF, DKIM and DMARC). Without it, mail lands in spam.', '4. Send a test to yourself. Read it on a phone. Tap every button.', '5. Set the stop rule of each flow (see above), then switch it on.', ''] : []),
     'THE RULES (US, plain words, not legal advice)', '- Emails: true sender, honest subject, say it is an ad, a postal address, a working way out. Take people off within 10 business days. (FTC, CAN-SPAM guide)', ...(texts ? ['- Texts: only to people who agreed in writing to get marketing texts. Keep the proof. Honor STOP, and any other clear no, within 10 business days.', '- Texts only from 8 am to 8 pm where the person lives. Federal rules say 9 pm, but some states, Maryland among them, stop at 8.', '- US phone companies ask businesses to register before texting from software (10DLC). Your text service does it with you, and charges for it.', '', 'WORDS FOR THE SIGN-UP FORM (the box must start empty)', consentWords(shop)] : []),
     ...(shop.trade === 'dentist' || shop.trade === 'medspa' ? ['', '- Health: never put a treatment or a condition in an email or text. If the business is under HIPAA, it may need written permission before marketing to patients, and a signed agreement with the mail service.'] : []), ...(shop.trade === 'law' ? ['', '- Lawyers: state bar rules on advertising and on contacting people apply. The lawyer must approve every message.'] : []), ''].join('\n');
 }
-export function scheduleCsv(plan, shop) { return csv([['flow', 'step', 'day', 'time (their time)', 'type', 'subject or text', 'goes to', 'stops'], ...plan.flatMap((p) => p.msgs.map((m, i) => [p.name, i + 1, m.day, clock(m.hour), m.kind, m.kind === 'email' ? sub(m.subject, shop, '[first name]') : textOut(m, shop), p.who, p.stop]))]); }
-export function textsCsv(plan, shop, platform) { return csv([['flow', 'step', 'day', 'time (their time)', 'text', 'letters', 'parts'], ...plan.flatMap((p) => p.msgs.map((m, i) => { if (m.kind !== 'text') return null; const t = textOut(m, shop, { platform }), q = parts(textOut(m, shop, { first: 'Samantha' })); return [p.name, i + 1, m.day, clock(m.hour), t, q.chars, q.parts]; }).filter(Boolean))]); }
+export function scheduleCsv(plan, shop) { return csv([['flow', 'step', 'day', 'time (their time)', 'type', 'subject or text', 'goes to', 'stops'], ...plan.flatMap((p) => p.msgs.map((m, i) => [p.name, i + 1, m.day, dayWord(m.day, p.id) === 'Right away' ? 'right away' : clock(m.hour), m.kind, m.kind === 'email' ? sub(m.subject, shop, '[first name]') : textOut(m, shop), p.who, p.stop]))]); }
+export function textsCsv(plan, shop, platform) { return csv([['flow', 'step', 'day', 'time (their time)', 'text', 'letters', 'parts'], ...plan.flatMap((p) => p.msgs.map((m, i) => { if (m.kind !== 'text') return null; const t = textOut(m, shop, { platform }), q = parts(textOut(m, shop, { first: 'Samantha' })); return [p.name, i + 1, m.day, dayWord(m.day, p.id) === 'Right away' ? 'right away' : clock(m.hour), t, q.chars, q.parts]; }).filter(Boolean))]); }
 /* the page the client reads and says yes to */
 export function proofHtml(plan, shop, o = {}) {
   const S = fill(shop), K = LOOKS[shop.trade], acc = readable(shop.color || K.accent);
@@ -305,7 +311,7 @@ export function proofHtml(plan, shop, o = {}) {
 body{margin:0;background:#fff;color:#1b1d22;font:16px/1.55 'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif}main{max-width:760px;margin:0 auto;padding:32px 20px 64px}h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:24px;letter-spacing:-.01em;margin:56px 0 4px;color:${acc}}h3{font-size:16px;margin:32px 0 8px}p{margin:0 0 8px}.m{color:#565b66}
 .f{width:100%;border:1px solid #d9dce3;border-radius:8px;display:block}.t{background:#eceef2;border-radius:18px;padding:12px 16px;max-width:380px}.ok{margin-top:48px;border-top:2px solid #1b1d22;padding-top:16px}.ok p{margin:0 0 28px}@media print{h2{break-before:page}h3,.t{break-inside:avoid}.f{break-inside:avoid}}</style></head><body><main>
 <h1>${esc(S.name)}: your campaigns</h1><p class="m">${o.sample ? 'Sample. Some details are placeholders. ' : ''}Drafts. Nothing has been sent. Read each one, then approve or change it at the end.</p>
-${plan.map((p) => `<h2>${esc(p.name)}</h2><p class="m">For: ${esc(p.who)}. ${esc(p.stop)}.</p>${p.msgs.map((m, i) => `<h3>${i + 1}. ${m.kind === 'email' ? 'Email' : 'Text'}, ${dayWord(m.day).toLowerCase()}, ${clock(m.hour)}</h3>` + (m.kind === 'email' ? `<p><strong>${esc(sub(m.subject, shop, PREVIEW_FIRST))}</strong><br><span class="m">${esc(sub(m.pre, shop, PREVIEW_FIRST))}</span></p>${o.frame ? o.frame(p, m, i) : ''}` : `<p class="t">${esc(textOut(m, shop, { first: PREVIEW_FIRST }))}</p>`)).join('')}`).join('')}
+${plan.map((p) => `<h2>${esc(p.name)}</h2><p class="m">For: ${esc(p.who)}. ${esc(p.stop)}.</p>${p.msgs.map((m, i) => `<h3>${i + 1}. ${m.kind === 'email' ? 'Email' : 'Text'}, ${when(m, p.id).toLowerCase()}</h3>` + (m.kind === 'email' ? `<p><strong>${esc(sub(m.subject, shop, PREVIEW_FIRST))}</strong><br><span class="m">${esc(sub(m.pre, shop, PREVIEW_FIRST))}</span></p>${o.frame ? o.frame(p, m, i) : ''}` : `<p class="t">${esc(textOut(m, shop, { first: PREVIEW_FIRST }))}</p>`)).join('')}`).join('')}
 <div class="ok"><p><strong>Approve</strong></p><p>I have read these messages. They are true for my business, and they may be sent to people who agreed to hear from us.</p><p>Name ______________________________ &nbsp; Date ________________</p><p>Changes _______________________________________________________</p></div></main></body></html>`;
 }
 /* one plan entry per flow; `edits` holds his own versions */

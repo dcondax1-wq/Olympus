@@ -107,7 +107,8 @@
   "renaissance/chrome.css: nav.oc-tabbar a font 500 11px -> 500 13px (Agency HQ already does it for itself in hq.css; it fits at 360 px), then drop the override in hq.css",
   "agency.deliver lives on night-1226-a-ops: land that branch with this one, the HQ shows its command",
   "olympus/olympus.js APPS: the opening screen of /agency/ still says Websites: Agency",
-  "sections.json: reviews, email, social, ads, seo, film, ops are live:false; set true as each lane lands (each page exists = tests/test_w26_a_hq.py passes)"
+  "sections.json: reviews, email, social, ads, seo, film, ops are live:false; set true as each lane lands (each page exists = tests/test_w26_a_hq.py passes)",
+  "later: renaissance/intel/metrics.js, intel/mind.js, intel/hubs/_biz/data.js and gate/arenas.js still read only agency.crm.v1 (the practice list); his real pipeline is agency.hq.deals.v1 (hqcore.js normDeals), money = window.AGENCY_HQ.last"
  ],
  "left": []
 }

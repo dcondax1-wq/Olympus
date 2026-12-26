@@ -241,5 +241,5 @@ function handoff() {
   }
 })();
 /* one client, every tool (../oneclient.js, agency captain 12-26) */
-import { offer } from '../oneclient.js?v=1';
-offer('close', (j) => { const old = S.deals.find((d) => d.data && d.data.name === j.name); if (old) { S.cur = old.id; save(); } else { const p = C.findPackage(D.book, j.package) || C.findPackage(D.book, 'starter'); newDeal(C.fromIntake({ ...j, package: p.id })); } q = 0; go('talk'); }, 'main');
+import { offer as oneClient } from '../oneclient.js?v=1';
+oneClient('close', (j) => { const old = S.deals.find((d) => d.data && d.data.name === j.name); if (old) { S.cur = old.id; save(); } else { const p = C.findPackage(D.book, j.package) || C.findPackage(D.book, 'starter'); newDeal(C.fromIntake({ ...j, package: p.id })); } q = 0; go('talk'); }, 'main');

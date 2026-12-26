@@ -69,7 +69,7 @@
    "p": "agency/seo/#check"
   },
   {
-   "t": "A broken or nasty web page could freeze the checker for over 50 seconds; now it is read in under 4",
+   "t": "A broken web page could freeze the checker for minutes (one took over 9); the same pages are now read in seconds",
    "k": "fix",
    "p": "agency/seo/seocore.js"
   },
@@ -104,7 +104,7 @@
    "p": "agency/seo/"
   },
   {
-   "t": "Tested: 305 engine checks, every tap from a new client to the printed report, and no accessibility faults in light or dark",
+   "t": "Tested: 378 engine checks, every tap from a new client to the printed report, and no accessibility faults on the final pages in light or dark",
    "k": "test",
    "p": "tests/test_w26_a_seo.py"
   },
@@ -112,6 +112,26 @@
    "t": "The round JARVIS button covers a line of text on the phone when it slides in; it belongs to the JARVIS lane",
    "k": "found",
    "p": "renaissance/jarvis-mini.js"
+  },
+  {
+   "t": "A one-page 'what you get' sheet for a prospect, prints on one page: what is in the plan, $500 to start and $299 a month from the price book, what we need, what we do not promise",
+   "k": "new",
+   "p": "agency/seo/offer.html"
+  },
+  {
+   "t": "A client file with wrong or missing facts could stop the SEO page; now anything that is not words, dates or numbers is left out",
+   "k": "fix",
+   "p": "agency/seo/seocore.js"
+  },
+  {
+   "t": "Code hidden in a client file's search numbers could have run on his phone; closed, and tried in a real browser with hostile pages and files: nothing ran",
+   "k": "fix",
+   "p": "agency/seo/seo.js"
+  },
+  {
+   "t": "A page in another language was marked as English in the corrected copy; now it is left alone and the page says the score needs care",
+   "k": "fix",
+   "p": "agency/seo/"
   }
  ],
  "wire": [
