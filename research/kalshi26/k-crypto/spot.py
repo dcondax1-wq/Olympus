@@ -28,7 +28,8 @@ def minutes(sym, start, end):
             for c in cb(API % sym + "candles?granularity=60&start=%s&end=%s" % (iso(t), iso(min(t + 299 * 60, end)))):
                 rows[c[0]] = c[1:5]                      # low, high, open, close
         t += 299 * 60
-    json.dump(sorted([k] + v for k, v in rows.items()), gzip.open(f, "wt")); print(sym, len(rows), flush=True)
+    with gzip.open(f + ".tmp", "wt") as fh: json.dump(sorted([k] + v for k, v in rows.items()), fh)
+    os.replace(f + ".tmp", f); print(sym, len(rows), flush=True)
 
 
 _anchor = {}
