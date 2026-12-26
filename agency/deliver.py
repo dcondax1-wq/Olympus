@@ -75,9 +75,16 @@ def intake_for(job: Job, to: str) -> str:
         raw.update(brand_color=job.color, color=job.color)
     raw["pay"] = {"none": "none", "once": "once"}.get(job.pay, "")
     raw["services"] = [[n, l] for n, l in job.services]                              # one shape, whatever the file used
+    def beside(p, name):                                                            # the other tools only take pictures that lie next to the file
+        src = job.file(p) if p and not str(p).startswith("data:") else ""
+        if not src or not os.path.isfile(src):
+            return p
+        name += os.path.splitext(src)[1].lower()
+        shutil.copyfile(src, os.path.join(to, name))
+        return name
     if raw.get("logo"):
-        raw["logo"] = os.path.abspath(job.file(raw["logo"]))
-    raw["photos"] = [os.path.abspath(job.file(p)) for p in raw.get("photos") or []]
+        raw["logo"] = beside(raw["logo"], "logo")
+    raw["photos"] = [{**p, "src": beside(p.get("src"), f"photo-{i}")} if isinstance(p, dict) else beside(p, f"photo-{i}") for i, p in enumerate(raw.get("photos") or [], 1)]
     path = os.path.join(to, "intake.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(raw, f, ensure_ascii=False)

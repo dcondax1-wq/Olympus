@@ -5,6 +5,7 @@ a second run that keeps the first, a broken service that never stops the others,
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import csv
 import glob
@@ -46,6 +47,10 @@ def ck(name, ok, extra=""):
         fails.append(name)
     if not ok or "-v" in sys.argv:
         print(("[PASS] " if ok else "[FAIL] ") + name + (f"  {extra}" if extra and not ok else ""))
+
+
+TINY = {k: base64.b64decode(v) for k, v in {"jpg": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjKKKK+qPmwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/9k=",
+        "png": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAU0lEQVR4nO3PQQ3AIADAQEAD6lCH1IngcVnSU9DOfe74s6UDXjWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaB9F8sBblukHUEAAAAASUVORK5CYII="}.items()}
 
 
 def run(raw, tmp, name, *args):
@@ -115,6 +120,15 @@ def main():
             ck(f"pay={pay or 'not said'}: the proposal says the same", now in prop and (pay != "no_upfront" or "$750" not in prop))
             sheet = open(os.path.join(tmp, "pay_" + (pay or "both"), D.YOU, "run-sheet.html"), encoding="utf-8").read()
             ck("the form's extra answers reach his run sheet only", "License 1234" in sheet and "in their name" in sheet and "not a field I know" not in sheet and "License 1234" not in prop)
+        for pic in ("van.jpg", "mark.png"):                       # their real pictures must reach the website, not only our folders
+            with open(os.path.join(tmp, pic), "wb") as f:
+                f.write(TINY[pic[-3:]])
+        rc, out, _ = run({**BASE, "logo": "mark.png", "photos": ["van.jpg"]}, tmp, "pics")
+        sent = D.intake_for(D.Job({**BASE, "logo": "mark.png", "photos": ["van.jpg"]}, os.path.join(tmp, "pics.json")), tempfile.mkdtemp(dir=tmp))
+        got = json.load(open(sent, encoding="utf-8"))
+        ck("pictures lie next to the file the website tool reads", rc == 0 and got["photos"] == ["photo-1.jpg"] and got["logo"] == "logo.png" and all(os.path.isfile(os.path.join(os.path.dirname(sent), x)) for x in ("photo-1.jpg", "logo.png")), out[-400:])
+        web = glob.glob(os.path.join(tmp, "pics", "02-website", "**", "*"), recursive=True)
+        ck("their photo is in the website", any(x.lower().endswith((".jpg", ".jpeg")) for x in web) or "data:image/jpeg" in "".join(open(x, encoding="utf-8").read() for x in web if x.endswith(".html")), str([os.path.basename(x) for x in web]))
         ck("the package decides the price", "$2,500" in law and "$1,500" not in law and "$149" not in law)
         ck("the review code warns until the real link is there", "Before printing" in open(tmp + "/auto/06-reviews/reviews.html").read() and "Before printing" not in open(tmp + "/dentist/06-reviews/reviews.html").read())
         ck("health replies share nothing", "do not discuss visits" in open(tmp + "/dentist/06-reviews/reviews.html").read())
