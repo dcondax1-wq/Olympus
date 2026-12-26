@@ -61,7 +61,7 @@ const OK = {
 export const PRIVATE_C = /^c_(gcal|gmail|work|bills|dates|personal)$/;
 const NAMES = Object.keys(PATHS);
 // clearly said to JARVIS while a practice call or a quiz runs: it gets its own answer, the call waits
-const TO_ME = /^\W*(hey |ok )?jarvis\b|^\W*good (night|morning|evening)\W*$|\b(atlas|zlarior|mffu|payouts?|evals?|trading|kalshi|my (accounts?|bots?|planner|list|bills?|day|week|tasks?|goals?)|remind me|is lit)\b/i;
+const TO_ME = /^\W*(hey |ok )?jarvis\b|^\W*good (night|morning|evening)\W*$|\b(atlas|zlarior|mffu|payouts?|evals?|trading|nq|kalshi|my (accounts?|bots?|planner|list|bills?|day|week|tasks?|goals?)|remind me|is lit)\b/i;
 export const FRONT = ['coach', 'biz', 'memory', 'watch'];         // asked right after act.js, in this order
 // where a dashboards answer came from (12-25: every answer names its source on the card)
 export const FROM = { acct: 'The PC report', bots: 'The PC report', pc: 'The PC report', home: 'The PC report', rules: 'MFFU rules on file', plan: 'Your Planner and the news calendar', nq: 'The news calendar and market hours',
@@ -531,6 +531,8 @@ export function createJarvis(opts) {
   // the order of the modules, then one more try: with a key on, "closest matches" or "I cannot reach that" goes to the AI, which can look for itself
   async function answerOne(text0, opt) {
     const t = str(text0, 600).replace(/’/g, "'"), pics = Array.isArray(opt.images) && opt.images.length > 0, open = t && !pics && !isPrivate(bare(t));
+    // a practice call or a quiz that is running hears him first ("call me tomorrow at 10" is his line to the shop owner, not a task)
+    if (t && !pics) for (const p of packs) if (p.holding && !(p.id === 'biz' && TO_ME.test(t)) && FRONT.indexOf(p.id) >= 0 && p.match(t)) { const r = await within(p.ask(t, { hold: true }), 9000).catch(() => null); if (r && r.text) return norm(r, p.id === 'biz' ? 'bizpack' : p.id); }
     const q = t && !pics ? QUICK.find((x) => x.test(t)) : null; if (q) return norm({ text: q.text, intent: q.id }, 'rules');
     if (t && !pics && !(held && /send it/i.test(t))) { const v = await vaultAsk(t); if (v) { held = ''; return v; } }                     // his Obsidian by name: "what do my notes say about X", "save that to obsidian"
     if (open && PROMISED.test(t)) { await within(ready, 6000); const o1 = await within(exact(`odds on ${/50k|zlarior|\blit\b/i.test(t) ? 'the 50k' : /rapid/i.test(t) ? 'the rapid' : 'atlas'}`), 5000); return norm({ text: `No, that is not a promise anyone can make.${o1 && o1.text ? '\n' + o1.text : ''}`, intent: 'promise', from: o1 && o1.from }, 'rules'); }
@@ -708,11 +710,10 @@ export function createJarvis(opts) {
     let noData = null, navA = null, fixLast = null, gone = null;
     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
-    // a practice call or a quiz that is running hears him first ("call me tomorrow at 10" is his line to the shop owner, not a task)
-    for (const p of packs) if (p.holding && !(p.id === 'biz' && TO_ME.test(text)) && FRONT.indexOf(p.id) >= 0 && p.match(text)) { const r = await within(p.ask(text, { hold: true }), 9000).catch(() => null); if (r && r.text) return norm(r, p.id === 'biz' ? 'bizpack' : p.id); }
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
     // the packs that answer with no key (12-26: the coach, the sales practice, his memory, the watch): each only for its own questions (pack.match); a yes / no that waits for the AI stays the AI's
     if (!(agent && agent.pending)) for (const id of FRONT) { const p = packs.find((x) => x.id === id); if (!p || (p.id === 'biz' && p.holding && TO_ME.test(text)) || typeof p.ask !== 'function' || typeof p.match !== 'function') continue;
+      if (id === 'coach' && !p.holding && Reach && /^t_/.test(Reach.match(text) || '')) continue;      // the thinker reads several pages for this one
       try { if (p.match(text)) { const r = await within(p.ask(text, { hold: true }), 9000); if (r && r.text && !r.nodata) return norm(r, id === 'biz' ? 'bizpack' : id); } } catch (_) { /* the order below answers */ } }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }

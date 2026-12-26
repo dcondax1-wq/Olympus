@@ -37,7 +37,7 @@ const ACT = [
   ['stop', / (stop|end|quit|exit|cancel) (the )?(practice|call|role ?play|training)? ?$| (hang up|score me|how did i do) /],
   ['practice', / (practice|practise|role ?play|rehearse|train me|mock)( \w+){0,5} (call|calling|pitch|sales|selling|cold call|cold calls|cold calling|owner|objections?) | (practice|role ?play|sales) (call|with) | (sales|cold) call (practice|training|trainer) | (be|play|act like|pretend) (a |an |the |to be |youre |to |you are )*(\w+ ){0,3}(owner|customer|roofer|plumber|dentist|barber|client) /],
   ['drill', / (drill|quiz|test) (me )?(on )?(the )?(objections?|pushback) | objections? (drill|quiz) /],
-  ['progress', / how (are|is|did) my (practice|sales) (calls?|scores?|going) | (practice|sales) (scores?|progress) | am i (getting )?(better|good|ready) (at |to )(sell\w*|call\w*|pitch\w*|dial) /],
+  ['progress', / how (are|is|did) my (practice|sales) (calls?|scores?|going) | how am i doing (on|with|in|at) (my |the )?(practice|sales|cold) calls? | (practice|sales) (scores?|progress) | am i (getting )?(better|good|ready) (at |to )(sell\w*|call\w*|pitch\w*|dial) /],
 ];
 export function matchOf(q0, last) {
   const n = N(q0); if (n.trim().length < 3) return '';
@@ -46,10 +46,13 @@ export function matchOf(q0, last) {
   if (/ (who|which|what) (\w+ ){0,3}(should|do|can|to|would|could|will) (i |we |you )?(\w+ )?(call|dial|phone|ring|pitch|contact) | (call|calling|phone|prospect) list | who to (call|dial|pitch|contact) | (give|show|get|find|list) (me )?(the |my |a |some )?(best |top |hot |good |next |\d+ |three |five |ten |new )+(\w+ )?(leads?|prospects?|businesses|shops|companies) | next (lead|prospect|one to call|business) | (best|top) (lead|prospect)s? /.test(n)) return / (how many|text|hours?|what time|time of day) /.test(n) ? '' : 'who';
   if ((tradeIn(n) || townIn(n)) && / (to|should i|can i|do i) (call|pitch|dial) /.test(n) && !/ how (do|should|can) i (pitch|sell) /.test(n)) return 'who';
   if (last && / (why (them|him|her|that one|this one)|tell me (more )?about (them|him|her|the (first|second|third) one|number \d)|(the )?(first|second|third|fourth|fifth) (one|lead)|number (one|two|three|four|five|[1-5])|(the )?next one|call (them|him|her|that one)|more about (them|him|it)) /.test(n)) return 'one';
-  if (/ (draft|write|make|give me|need|want|prepare) (me )?(a |an |the |my |some )?(\w+ ){0,3}(e-?mail|text|sms|message|voicemail|follow ?-?up|note|script) /.test(n) && !/ (saying|that says|tell(ing)? (him|her|them)) /.test(n) && (LEADY.test(n) || last || / (cold|follow ?-?up|voicemail|review|referral|invoice|deposit) /.test(n))) return 'draft';
+  if (/ (draft|write|make|give me|need|want|prepare) (me )?(a |an |the |my |some )?(\w+ ){0,3}(e-?mail|text|sms|message|voicemail|follow ?-?up|note|script) /.test(n) && !/ (saying|that says|tell(ing)? (him|her|them)) /.test(n) && (LEADY.test(n) || last || tradeIn(n) || / (cold|follow ?-?up|voicemail|review|referral|invoice|deposit) /.test(n))) return 'draft';
   if (/ (if|when|what if|what do i say|how do i (answer|handle)|they|he|she|someone|owner|objection) /.test(n) && / (say|says|said|tell|tells|told|ask|asks|answer|handle|objection|respond|reply) /.test(n) && objectionIn(n) && !/ (atlas|nq|market|claude|jarvis) /.test(n)) return 'objection';
+  if (/ voice ?-?mail (script|message|words) | (script|words) for (a |the )?voice ?-?mail /.test(n)) return 'draft';
   if (/ (all|list|common|the|show me|what) (\w+ )?objections /.test(n)) return 'objections';
   if (/ (quote|estimate|total|add up|all together|altogether) /.test(n) && itemsIn(n).length || itemsIn(n).length > 1 && / (how much|price|cost|costs|charge|total) /.test(n)) return 'quote';
+  if (/ (what (do|should|can) i (say|open with|start with)|how (do|should) i (open|start|begin)|opening line|first line|opener) /.test(n) && / (pick(s|ed)? up|answers?|cold call|sales call|the call|on a call|opener|opening line) /.test(n) && !objectionIn(n)) return 'opener';
+  if (tradeIn(n) && / (how much|what) (\w+ ){0,5}(charge|cost|price|quote) | (how much|price) (\w+ ){0,3}(website|site) /.test(n) && / (website|site) /.test(n)) return 'quote';
   if (/ (discount|knock off|lower (the|my) price|come down) /.test(n) && LEADY.test(n + 'client ')) return 'discount';
   if (!/ (pay us|do we have|have we) /.test(n) && / (how many|what does it take|how do (i|we) get|road|path|get) (\w+ ){0,5}(clients?|sites?|sales) (\w+ ){0,8}(month|monthly|\$?\d{3,5}) | (\$?\d{3,5}|5k|10k|3k) (a|per) month (\w+ ){0,3}(with|from|selling|in|by) (\w+ ){0,3}(sites?|websites?|agency|clients?) /.test(n)) return 'goal';
   return '';
@@ -70,7 +73,7 @@ export function createBizPack(opts) {
     const trade = (a && TRADES[a.trade] && a.trade) || tradeIn(q), town = (a && a.town) || townIn(q), now = clock(), r = rank(f, { trade, town, now, storage, rules }), top = r.list.slice(0, 5);
     if (!top.length) return R('who', `Nobody${trade ? ` in ${TRADES[trade].many}` : ''}${town ? ` in ${town}` : ''} is on the short list${r.hid.called ? ', and you already called some' : ''}. All the leads are on the Leads page.`, { links: [LEADS] });
     last = { list: r.list, i: 0, at: now }; const b = brief(top[0], offers, now), rest = top.slice(1, 3);
-    const lead = r.list[0].talking ? `Call ${b.name} in ${b.town} back first: you already talked.` : `Call ${b.name} in ${b.town} first: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}.`;
+    const lead = r.list[0].talking ? `Call ${b.name} in ${b.town} back first: you already talked.` : `Call ${b.name} in ${b.town} first${trade || town ? '' : ', the hottest on your list'}: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}.`;
     return R('who', `${lead} ${b.when} ${b.phone}.\nAsk: "${b.first}" Offer the ${b.offer}${b.setup != null ? `, ${usd(b.setup)} + ${usd(b.monthly)} a month` : ''}.${rest.length ? `\nThen: ${list(rest.map((x) => `${x.name} (${x.kind.toLowerCase()}, ${x.town})`))}.` : ''}\n${b.check}`,
       { say: `${lead} ${b.when} Ask: ${b.first}`, from: source(f), links: [ROOM, LEADS], follow: ['Why them?', 'Draft a voicemail for them', 'Practice the call'], visual: { kind: 'steps', title: 'Call in this order', data: { items: top.map((x) => ({ t: `${x.name}, ${x.town}`, done: false })) }, from: source(f) }, steps: ['Read the call list', 'Left out who you called and who said stop', 'Checked the calling hours'], private: Object.values(r.hid).some(Boolean) || !!r.list[0].talking,
         result: { first: b, then: top.slice(1).map((x) => ({ name: x.name, town: x.town, kind: x.kind, why: x.why[0] })), left: r.list.length, order_rule: f.rule } });
@@ -82,7 +85,7 @@ export function createBizPack(opts) {
     return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.why.map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join('; ')}. ${b.when} ${b.phone}.\nShow them: ${b.show}.${b.proof ? `\nProof: ${b.proof}` : ''}\n${b.check}`, { say: `${b.name}, ${b.kind.toLowerCase()} in ${b.town}. ${b.why.slice(0, 2).join('. ')}. ${b.when}`, from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'The next one', 'Practice the call'], result: b });
   }
   async function quoteOf(q, a) {
-    const B = await theBook(); if (!B.ok) return noBook(); const ids = a && arr(a.items).length ? arr(a.items).filter((i) => B.get(i)) : itemsIn(q), Q = quote(B, ids);
+    const B = await theBook(); if (!B.ok) return noBook(); const said = a && arr(a.items).length ? arr(a.items).filter((i) => B.get(i)) : itemsIn(q), ids = said.length || a || !tradeIn(q) ? said : ['starter'], Q = quote(B, ids);
     if (!Q) return R('quote', `Tell me what goes in it: ${list(B.rows.map((x) => x.name.replace(/ \(.*/, '').toLowerCase()))}.`, { links: [OFFERS] });
     const f = Q.from ? 'from ' : '';
     return R('quote', `${cap(f)}${usd(Q.setup)} to build${Q.monthly ? ` + ${usd(Q.monthly)} a month` : ''}: ${list(Q.rows.map((x) => `${x.name.replace(/ \(.*/, '')} ${priceWords(x)}`))}.${Q.deposit != null ? `\n${usd2(Q.deposit)} deposit to start, ${usd2(Q.balance)} on launch day.` : ''} First year: ${f}${usd(Q.year)}.${Q.min ? `\nThe Call engine has a ${Q.min}-month minimum.` : ''}`,
@@ -99,10 +102,17 @@ export function createBizPack(opts) {
     return R('objection', `Say: "${r.say}${r.ask ? ` ${r.ask}` : ''}"\n${r.not}`, { say: `Say: ${r.say} ${r.ask}`, from: x.two.indexOf('{') >= 0 && B.ok ? `Your price book, ${B.as_of}` : 'The agency call script', links: [ROOM], follow: ['Drill me on objections', 'Practice a sales call'], result: r });
   }
   async function draftOf(q, a) {
+    // he named a kind of shop or a town: the draft is for one of THOSE, never for whoever was asked about before
+    const t = tradeIn(q), where = townIn(q), cur = fresh(), on = cur && cur.list[cur.i];
+    if ((t || where) && !(a && a.business) && !(on && (!t || on.trade === t) && (!where || on.town === where))) { const f = await get(FILES.calls), r = f ? rank(f, { trade: t, town: where, now: clock(), storage, rules: await get(FILES.rules) }) : null; last = r && r.list.length ? { list: r.list, i: 0, at: clock() } : null; }
     const B = await theBook(), l = fresh(), kind = (a && DRAFTS[a.kind] && a.kind) || draftKind(q), x = l && l.list[l.i], T = x ? TRADES[x.trade] || {} : {};
     const d = draft(kind, x ? { name: x.name, town: x.town, site: x.site, many: T.many, show: T.win } : { ...(a && a.business ? { name: str(a.business, 60) } : {}) }, B, me(storage));
     const warn = kind === 'text' ? ' Only if they said yes to texts.' : kind === 'voicemail' ? ' Leave it live, in your own voice.' : '';
     return R('draft', `${d.name}${x ? ` for ${x.name}` : ''}:\n${d.subject ? `Subject: ${d.subject}\n` : ''}${d.text}\n\nNot sent. ${leftWords(d)}${warn}`, { say: `The draft is ready to copy. ${leftWords(d)}${warn}`, copy: (d.subject ? `Subject: ${d.subject}\n\n` : '') + d.text, private: true, links: x ? [LEADS] : [], follow: kind === 'first' ? ['Draft the follow-up', 'Draft a voicemail'] : ['Draft the last note'], result: { kind, subject: d.subject, fill_in: d.left, shown_to_him: true } });
+  }
+  function opener(q) {
+    const l = fresh(), x = l && l.list[l.i], T = TRADES[tradeIn(q) || (x && x.trade)] || {}, m = me(storage), t = `Hi, this is ${m.name}, I build websites here in the area. It is a sales call, can I have 30 seconds?`;
+    return R('opener', `Say: "${t}"\nThen why you called, then one question: "${T.ask || 'How do most new customers find you right now?'}"\nThen stop talking.`, { say: `Say who you are, that it is a sales call, and ask for 30 seconds. Then ask: ${T.ask || 'How do most new customers find you right now?'}`, from: 'The agency call script', private: true, copy: t, links: [ROOM], follow: ['Practice a sales call', 'What if they say they are busy?'] });
   }
   async function discount() { const B = await theBook(); return R('discount', `Do not lower the price; change how they pay.${B.noUp ? ` Offer ${usd(B.noUp.monthly)} a month for ${B.noUp.months} months, nothing upfront.` : ''} Or take something out, so the price drops for a reason.`, { from: B.ok ? `Your price book, ${B.as_of}` : '', links: [OFFERS], follow: ['What if they say it is too expensive?'] }); }
 
@@ -116,7 +126,8 @@ export function createBizPack(opts) {
     return R('practice', `Practice call: ${w.name}, ${w.shop}. ${w.mood}. A made-up person. Say "end call" for your score.\n\n${w.name}: "${w.hello}"`, { say: w.hello, links: [roomFor(w)], private: true, follow: [`Hi ${w.name}, this is...`] });
   }
   function closing(c) {
-    const s = score(c), calls = keep(storage, c, s, clock()), p = progress(calls); live = null; if (!s.parts.length) return R('score', 'No call yet, so no score. Say "practice a sales call" to try again.', { private: true });
+    const s = score(c); live = null; if (!s.parts.length) return R('score', 'No call yet, so no score. Say "practice a sales call" to try again.', { private: true });
+    const p = progress(keep(storage, c, s, clock()));
     return R('score', `${s.total} of 100. ${s.word}. ${ENDS[s.end] || ''}.${s.fix ? `\nFix one thing, ${s.fix.name.toLowerCase()}: ${s.fix.note}\nSay: "${s.fix.better}"` : '\nNothing to fix. Try a harder one.'}`, { say: `${s.total} of 100. ${s.fix ? `Fix one thing. ${s.fix.note}` : 'Nothing to fix.'}`, private: true, links: [ROOM], follow: ['Practice again', 'How are my practice calls?'],
       visual: { kind: 'bars', title: 'Your call, in % of each part', unit: '%', data: { items: s.parts.filter((x) => x.got != null).map((x) => [x.name, Math.round(100 * x.got / x.max)]) }, from: 'A checklist, not a prediction', private: true }, result: { total: s.total, best: p.best } });
   }
@@ -139,11 +150,11 @@ export function createBizPack(opts) {
   }
   function prog() {
     const p = progress(history(storage)), w = OWNERS.find((x) => x.id === p.next); if (!p.n) return R('progress', 'No practice calls yet. Start with Ray, a friendly roofer.', { private: true, links: [roomFor(OWNERS[0])] });
-    return R('progress', `${p.avg3} of 100 over your last ${Math.min(3, p.n)}, best ${p.best}.${p.weakName ? ` Work on ${p.weakName}.` : ''} Next: ${w.name}, ${LEVELS[w.level].toLowerCase()}.`, { private: true, links: [roomFor(w)], follow: ['Practice a sales call'] });
+    return R('progress', `${p.n === 1 ? `${p.last} of 100 on your first practice call.` : `${p.avg3} of 100 over your last ${Math.min(3, p.n)}, best ${p.best}.`}${p.weakName ? ` Work on ${p.weakName}.` : ''} Next: ${w.name}, ${LEVELS[w.level].toLowerCase()}.`, { private: true, links: [roomFor(w)], follow: ['Practice a sales call'] });
   }
   async function go(id, q, a, hold) {
     if (id === 'who') return who(q, a); if (id === 'one') return one(q); if (id === 'quote') return quoteOf(q, a); if (id === 'goal') return goalOf(q, a); if (id === 'objection' || id === 'objections') return objection(q, a);
-    if (id === 'draft') return draftOf(q, a); if (id === 'discount') return discount(); if (id === 'practice') return begin(q, hold); if (id === 'drill') return drill(hold); if (id === 'progress') return prog(); return null;
+    if (id === 'draft') return draftOf(q, a); if (id === 'opener') return opener(q); if (id === 'discount') return discount(); if (id === 'practice') return begin(q, hold); if (id === 'drill') return drill(hold); if (id === 'progress') return prog(); return null;
   }
   const S = (d) => ({ type: 'string', description: d }), P = (p) => ({ type: 'object', properties: p });
   return {

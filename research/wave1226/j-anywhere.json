@@ -72,6 +72,21 @@
    "t": "Personal: numbers are explained on the phone, never kept, never looked up in a file",
    "k": "test",
    "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Mark a word on a page, open JARVIS, and the first question is about that word: fair-value gap, sweep, eval, tick and 20 more answered in one plain line",
+   "k": "new",
+   "p": "jarvis/anywhere-ask.js"
+  },
+  {
+   "t": "NQ points are turned into money: '195 points is $390 on one micro contract'",
+   "k": "new",
+   "p": "renaissance/trading.html, renaissance/data.html, renaissance/hubs/calendar.html"
+  },
+  {
+   "t": "Tapping a number inside a link opened the link on Home, Activity and Trading; now the page stays put while you tap numbers",
+   "k": "fix",
+   "p": "jarvis/anywhere-point.js"
   }
  ],
  "wire": [

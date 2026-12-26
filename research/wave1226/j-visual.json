@@ -34,12 +34,22 @@
    "p": "renaissance/more.html"
   },
   {
+   "t": "The picture now matches the words: about 25 kinds of questions showed another week, account or price than the answer (\"the week before Christmas\" drew this week); now the right one or none",
+   "k": "fix",
+   "p": "jarvis/visuals.js"
+  },
+  {
+   "t": "Ask what we charge for a site and the agency's price list stands as columns: $500, $1,500, $2,500 to start",
+   "k": "new",
+   "p": "renaissance/more.html"
+  },
+  {
    "t": "When the PC has not reported, JARVIS says \"no levels right now\" while the picture shows the last file's levels with their age; the words belong to lane j-brain",
    "k": "found",
    "p": "jarvis/answers.js"
   },
   {
-   "t": "924 checks: numbers equal the files, no label over another at 7 sizes, a broken picture falls back to the flat one",
+   "t": "1,085 checks: numbers equal the files, no label over another at 7 sizes, a broken picture falls back to the flat one",
    "k": "test",
    "p": "tests/test_w26_j_visual.mjs"
   }

@@ -61,7 +61,8 @@ export function ordinalWords(n) {
   return m[1] + o;
 }
 const digitWords = (s) => String(s).split('').filter((d) => /\d/.test(d)).map((d) => ONES[+d]).join(' ');
-const pointWords = (whole, frac) => numberWords(whole) + ' point ' + digitWords(frac);
+// 1.50 -> "one point five", 2.00 -> "two": nobody says the last zeros
+const pointWords = (whole, frac) => { const f = String(frac).replace(/0+$/, ''); return numberWords(whole) + (f ? ' point ' + digitWords(f) : ''); };
 // 2026 -> "twenty twenty-six", 2005 -> "two thousand and five", 2000 -> "two thousand", 1999 -> "nineteen ninety-nine"
 export function yearWords(y) {
   const v = Math.trunc(+y);
@@ -127,6 +128,9 @@ const SAY = {
   US: 'U S', UK: 'U K', VPS: 'V P S', CME: 'C M E', FOMC: 'F O M C', CPI: 'C P I', NFP: 'N F P', GDP: 'G D P', RTH: 'R T H', ETH_: 'E T H',
   PNL: 'P and L', PnL: 'P and L', LIT: 'Lit', ATLAS: 'Atlas', ZEUS: 'Zeus', BLITZ: 'Blitz', OLYMPUS: 'Olympus', JARVIS: 'Jarvis', KALSHI: 'Kalshi',
   AGORA: 'Agora', ZENITH: 'Zenith', HELIOS: 'Helios', AEGIS: 'Aegis', CRONOS: 'Cronos', ARES: 'Ares', TP: 'take profit', SL: 'stop loss', BE: 'break even',
+  RSI: 'R S I', MACD: 'mack D', EMA: 'E M A', SMA: 'S M A', VWAP: 'V wap', POC: 'P O C', ADX: 'A D X', ORB: 'O R B', ICT: 'I C T', QQQ: 'triple Q', SPX: 'S P X', DXY: 'D X Y',
+  PPI: 'P P I', PCE: 'P C E', PMI: 'P M I', ISM: 'I S M', BLS: 'B L S', SEC: 'S E C', CFTC: 'C F T C', COT: 'C O T', ROI: 'R O I', SEO: 'S E O', LLC: 'L L C', CRM: 'C R M', HVAC: 'H vac',
+  YoY: 'year over year', MoM: 'month over month', QoQ: 'quarter over quarter', WoW: 'week over week', YTD: 'so far this year', MTD: 'so far this month', ETA: 'E T A', ASAP: 'as soon as possible',
   MB: 'megabytes', GB: 'gigabytes', KB: 'kilobytes', WiFi: 'Wi-Fi', WIFI: 'Wi-Fi', iOS: 'i O S', IOS: 'i O S', URL: 'U R L', FAQ: 'F A Q', SMS: 'S M S',
 };
 const sayWord = (w) => (Object.prototype.hasOwnProperty.call(SAY, w) ? SAY[w] : w);
@@ -189,6 +193,37 @@ function plainText(input) {
   return s;
 }
 
+// shorthand a person never reads letter by letter (2026-12-26: 30 real lines were misread, "Qthree", "sixty-three¢", "twenty-four out of seven"):
+// phone numbers, quarters, dates like 1/5, cents, grades, file names, "9:30-11:00", "Nasdaq-100", "EMA20", "$1,025 / $2,000"
+const DAY_RX = 'Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat|Sun';
+const QUARTER = ['', 'first', 'second', 'third', 'fourth'];
+const DOLLAR_NOUN = 'goal|target|site|website|eval|account|limit|payout|day|stop|profit|plan|cap|gain|loss|bill|fee|line|minimum|offer|package|deal|month|week|swing|drawdown|room|bet|trade|win';
+function shorthand(input) {
+  let s = input;
+  s = s.replace(/(^|[^\d$.,-])(?:\+?1[\s.-])?\(?(\d{3})\)?[\s.,-]{1,2}(\d{3})[\s.-](\d{4})(?!\d)/g, (m0, pre, a, b, c) => pre + [a, b, c].map(digitWords).join(', '));
+  s = s.replace(/(^|[\s,])(?:[\w-]+\/)*([\w-]+)\.(?:md|json|js|mjs|py|csv|html|css|txt|pdf)\b/g, (m0, pre, n) => pre + 'the ' + n.replace(/[_-]+/g, ' ').toLowerCase().trim() + ' file');
+  s = s.replace(/\b24\s?\/\s?7\b/g, 'twenty-four seven');
+  s = s.replace(/\bQ([1-4])(?:\s(?:of\s)?((?:19|20)\d\d))?\b/g, (m0, q, y) => QUARTER[+q] + ' quarter' + (y ? ' ' + yearWords(y) : ''));
+  s = s.replace(/\b(by|on|due|since|until|before|after|from|through)\s(1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])(?:\/((?:20)?\d\d))?\b(?!\s?(?:accounts?|trades?|days?|of|wins?|bots?|green|red)\b|\/)/g,
+    (m0, w, mo, d, y) => w + ' ' + MONTHS[+mo - 1] + ' the ' + ordinalWords(+d) + (y ? ', ' + yearWords(y.length === 2 ? '20' + y : y) : ''));
+  s = s.replace(new RegExp('\\b(' + DAY_RX + ')\\s?[-–]\\s?(' + DAY_RX + ')\\b', 'g'), (m0, a, b) => DAYS[a.toLowerCase()] + ' to ' + DAYS[b.toLowerCase()]);
+  s = s.replace(new RegExp('\\b(on|by|until|since|this|next|last|every|from|to|before|after)\\s(' + DAY_RX + ')\\b(?!\\.?\\s?\\d)', 'g'), (m0, w, d) => w + ' ' + DAYS[d.toLowerCase()]);
+  s = s.replace(/(\d{1,2}:[0-5]\d(?:\s?[AaPp]\.?[Mm]\b)?)\s?[-–]\s?(?=\d{1,2}(?::[0-5]\d|\s?[AaPp][Mm]))/g, '$1 to ');
+  s = s.replace(/(^|[^\d:])(\d)\s?:\s?(\d)(?![\d:])/g, '$1$2 to $3');                                    // 1:3 risk to reward
+  s = s.replace(/(\$[\d,.]*\d[kKM]?)\s?\/\s?(?=\$\d)/g, '$1 out of ');
+  s = s.replace(new RegExp('\\b(the|a|an|your|his|her|its|my|this|that|each|every|first|one)\\s\\$(\\d{1,3}(?:,\\d{3})+|\\d+)([kK]?)\\s(?=(?:' + DOLLAR_NOUN + ')\\b)', 'gi'),
+    (m0, w, n, k) => w + ' ' + moneyWords(num(n) * (k ? 1e3 : 1)).replace(/^a /, /^an?$/i.test(w) ? 'one ' : /^one$/i.test(w) ? '' : 'one ').replace(/dollars$/, 'dollar') + ' ');
+  s = s.replace(/±\s?/g, 'plus or minus ').replace(/(?:≥|>=)\s?(?=[$\d])/g, 'at least ').replace(/(?:≤|<=)\s?(?=[$\d])/g, 'at most ').replace(/(^|\s)<\s?(?=[$\d])/g, '$1under ').replace(/(^|\s)>\s?(?=[$\d])/g, '$1over ');
+  s = s.replace(/(\d)\s?¢/g, (m0, d, at, all) => d + (d === '1' && !/\d/.test(all.charAt(at - 1)) ? ' cent' : ' cents'));
+  s = s.replace(/\b(NQ|MNQ|ES|MES|YM|RTY|CL|GC)1!/g, '$1').replace(/\b(Nasdaq|NASDAQ|Russell)[-\s](100|2000)\b/g, (m0, n, v) => n + (v === '100' ? ' one hundred' : ' two thousand'));
+  s = s.replace(/\b(\d{1,2})Y\b/g, '$1 year').replace(/\bv(\d+(?:\.\d+)*)\b/g, 'version $1').replace(/\b([A-Za-z])\s?=\s?(?=[$\d.-])/g, '$1 equals ');
+  s = s.replace(/\b([A-F])\+(?=\s|[.,;!?]|$)/g, '$1 plus').replace(/\b([A-F])[-−](?=\s(?:grade|setup|day|trade)|[.,;]|$)/g, '$1 minus').replace(/([A-Za-z])\s\+\s(?=[A-Za-z])/g, '$1 and ');
+  s = s.replace(/(\d)\s?pts?\b\.?/g, '$1 points').replace(/\b1 points\b/g, '1 point').replace(/(\d)\s?mph\b/g, '$1 miles an hour').replace(/(\d)\s?ft\b/g, '$1 feet').replace(/(\d)\s?lbs?\b/g, '$1 pounds').replace(/(\d)\s?bps?\b/g, '$1 basis points');
+  s = s.replace(/([\d%])\s+est\.?(?=\s|$|[,)])/g, '$1 expected').replace(/\best\.\s?(?=[$\d])/gi, 'about ');
+  s = s.replace(/(\d)-(?=[a-z]{3,})/g, '$1 ').replace(/\b([A-Z]{2,5})(\d{1,3})\b/g, (m0, w, d) => (Object.prototype.hasOwnProperty.call(SAY, m0) ? m0 : w + ' ' + d));   // the 200-day average, EMA20
+  return s;
+}
+
 // money, prices, times, dates, numbers -> words (text from plainText)
 function numberText(input) {
   let s = input;
@@ -213,7 +248,7 @@ function numberText(input) {
     let lead = '';
     if (sg === '-' || sg === '−') lead = verb && /\b(lost|lose)\s*$/i.test(before) ? '' : 'minus ';
     else if (sg === '+') lead = verb ? '' : 'up ';
-    const words = sc && !Number.isInteger(v) && v >= 1e6 ? pointWords(Math.trunc(num(n)), String(n).split('.')[1] || '') + ' ' + scaleName(sc) + ' ' + (cur === '£' ? 'pounds' : 'dollars')
+    const words = sc && /\./.test(n) && v >= 1e6 ? pointWords(Math.trunc(num(n)), String(n).split('.')[1] || '') + ' ' + scaleName(sc) + ' ' + (cur === '£' ? 'pounds' : 'dollars')
       : moneyWords(v, cur === '£' ? 'pound' : 'dollar');
     v = 0;
     const p = per ? ' ' + (PER[per.replace(/[\s/]/g, '').toLowerCase()] || 'per ' + per.replace(/[\s/]/g, '')) : '';
@@ -226,9 +261,10 @@ function numberText(input) {
   s = s.replace(/\b(dollars?|pounds?)\s*\/\s*(mo|month|wk|week|day|d|hr|h|yr|year|trade)\b/gi, (m0, u, p) => u + ' ' + (PER[p.toLowerCase()] || 'per ' + p));
   // account sizes: 25K, 50K, the 150k account -> "twenty-five K"
   s = s.replace(/\b(\d{1,3})\s?[kK]\b(?!\s*(?:dollars?|pounds?))/g, (m0, n) => numberWords(n, { a: true }) + ' K');
-  s = s.replace(/\b(\d+(?:\.\d+)?)(M|bn)\b/g, (m0, n, u) => (/\./.test(n) ? pointWords(Math.trunc(num(n)), n.split('.')[1]) : numberWords(n, { a: true })) + (u === 'M' ? ' million' : ' billion'));
+  s = s.replace(/\b(\d+(?:\.\d+)?)(M|B|bn)\b/g, (m0, n, u) => (/\./.test(n) ? pointWords(Math.trunc(num(n)), n.split('.')[1]) : numberWords(n, { a: true })) + (u === 'M' ? ' million' : ' billion'));
   // percent, multiples of risk, times, per, units
   s = s.replace(/(\d)\s?%/g, '$1 percent').replace(/(\d)\s?°\s?F\b/g, '$1 degrees').replace(/(\d)\s?°\s?C\b/g, '$1 degrees');
+  s = s.replace(/\b0?\.50?\s?R\b/g, 'half an R').replace(/\b(\d+)\.50?\s?R\b/g, (m0, n) => numberWords(n) + ' and a half R');
   s = s.replace(/\b(\d+(?:\.\d+)?)\s?R\b/g, '$1 R').replace(/\b(\d+(?:\.\d+)?)\s?x\b(?=\s|$|[.,!?])/g, '$1 times');
   s = s.replace(/\b(\d+)\s?(?:min|mins|minutes?)\b/g, (m0, n) => numberWords(n, { a: true }) + (+n === 1 ? ' minute' : ' minutes'));
   s = s.replace(/\b(\d+)\s?(?:m)\b(?![A-Za-z])/g, (m0, n) => numberWords(n) + (+n === 1 ? ' minute' : ' minutes'));
@@ -243,6 +279,7 @@ function numberText(input) {
   s = s.replace(/(^|[\s,(])[-−](?=\d)/g, '$1minus ').replace(/(^|[\s,(])\+(?=\d)/g, '$1plus ');
   // years after a month or in / since / by
   s = s.replace(/\b(in|since|until|by|during|of|from|year)\s((?:19|20)\d\d)\b(?![,.]?\d)/gi, (m0, w, y) => w + ' ' + yearWords(y));
+  s = s.replace(/(\d)(?=[A-Za-z¢])/g, '$1 ').replace(/([A-Za-z])(?=\d)/g, '$1 ');              // never a number glued to a letter
   // the rest, sentence by sentence (a trade sentence reads prices like a trader)
   return s.replace(/(?:[^.!?]|[.](?=\d))+[.!?]*/g, (sent) => {
     const trade = TRADE_RX.test(sent);
@@ -284,13 +321,13 @@ function tidy(input) {
 // a list line ("Zlarior 50K: $49,193, $3,807 to pass, $1,025 room") said as a sentence a person would say: a label's colon becomes
 // "is at" only for money right after a name; any other colon is a breath
 function phrasing(input) {
-  return input.replace(/\b([A-Z][\w'#]*(?:\s[A-Z0-9][\w'#]*){0,3}):\s(?=(?:minus |up )?[a-z-]+ (?:thousand|hundred|dollars))/g, '$1 is at ').replace(/:\s/g, ', ');
+  return input.replace(/:\s(?=(?:minus|up) )/g, ', ').replace(/\b([A-Z][\w'#]*(?:\s[A-Z0-9][\w'#]*){0,3}):\s(?=(?:minus |up )?[a-z-]+ (?:thousand|hundred|dollars))/g, '$1 is at ').replace(/:\s/g, ', ');
 }
 
 // what Jarvis says, from what Jarvis shows. opts.conversational false keeps the words as written (no contractions).
 export function speechText(input, opts) {
   const o = opts && typeof opts === 'object' ? opts : {};
-  let s = plainText(input);
+  let s = shorthand(plainText(input));
   s = wordText(s);
   s = numberText(s);
   s = phrasing(s);

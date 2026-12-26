@@ -24,6 +24,7 @@ const step = el('p', 'jstep'); step.hidden = true; step.setAttribute('role', 'st
 const pic = el('canvas', 'jpic'); pic.hidden = true; words.after(pic);
 const told = el('span', 'sr'); pic.after(told);
 const acts = el('div', 'bbtns jacts'); acts.hidden = true; told.after(acts);
+const how = el('details', 'jhow'); how.hidden = true; box.append(how);      // a worked-out answer keeps its steps, folded
 const more = el('div', 'jnext'); more.hidden = true; box.append(more);
 const bell = el('div', 'jbell'); bell.hidden = true; bell.setAttribute('role', 'status'); $('dock').prepend(bell);
 
@@ -50,7 +51,7 @@ D.addEventListener('paste', (e) => { if (!E) { warm(); return; } const f = E.pas
 
 /* ------------------------------------------------------------------ while he thinks */
 function begin() {
-  last = null; pic.hidden = true; more.hidden = true; step.hidden = true; acts.textContent = told.textContent = ''; acts.dataset.yn = '0'; const images = pics.map((p) => ({ mime: p.mime, data: p.jpeg })); pics = []; drawTray();
+  last = null; pic.hidden = true; more.hidden = true; how.hidden = true; step.hidden = true; acts.textContent = told.textContent = ''; acts.dataset.yn = '0'; const images = pics.map((p) => ({ mime: p.mime, data: p.jpeg })); pics = []; drawTray();
   acts.append(btn('jstop', 'Stop', () => { if (J()) J().stop(); })); acts.hidden = true;
   const env = { copy: (t) => navigator.clipboard.writeText(t).then(() => true), share: (t) => (navigator.share ? navigator.share({ text: t }).then(() => true) : false) };
   return images.length ? { images, env } : { env };
@@ -77,10 +78,12 @@ function reply(r0, q) {
   if (r.visual && !r.pending) acts.append(btn('', 'See it big', () => { const v = r.visual; import('../jarvis/viz/stage.js?v=1').then((m) => m.show(v, { text: vis ? vis.describe(v) : '' })).catch(() => { /* the small picture stays */ }); }));     /* the same numbers as a hologram he can turn */
   acts.dataset.yn = r.pending && acts.children.length === 2 ? '1' : '0'; acts.hidden = !acts.children.length;
   (r.follow || []).slice(0, 3).forEach((t) => more.append(btn('', t, () => again(t)))); more.hidden = !more.children.length || !!r.pending;
+  const sts = Array.isArray(r.steps) ? r.steps.filter(Boolean).slice(0, 12) : []; how.textContent = ''; how.open = false; how.hidden = sts.length < 3 || !!r.pending;
+  if (!how.hidden) { const ol = el('ol'); sts.forEach((t) => ol.append(el('li', '', String(t)))); how.append(el('summary', '', `How I worked it out, ${sts.length} steps`), ol); }
   if (r.private && !/phone/i.test($('ansFrom').textContent)) { const f = $('ansFrom'); f.textContent = [f.textContent, 'Stayed on this phone'].filter(Boolean).join(' · '); f.hidden = false; }
   pic.hidden = true; if (r.visual) looks().then(() => { if (last === r) paint(); });
 }
-function clear() { last = null; told.textContent = ''; step.hidden = pic.hidden = acts.hidden = more.hidden = true; acts.textContent = more.textContent = ''; }
+function clear() { last = null; told.textContent = ''; step.hidden = pic.hidden = acts.hidden = more.hidden = how.hidden = true; acts.textContent = more.textContent = ''; }
 
 /* ------------------------------------------------------------------ reminders whose time came */
 function due() {
