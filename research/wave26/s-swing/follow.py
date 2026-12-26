@@ -25,8 +25,8 @@ for ru in ("T1", "T2", "T3", "T4", "T5", "V1"):
         me = S(G[ru], m); lo, hi = 0.0, 1.0
         for _ in range(18):                                              # the constant share whose worst drop equals the rule's
             q = (lo + hi) / 2
-            lo, hi = (q, hi) if S(growth(np.full(m.sum(), q), r[m], rf[m]), m)["dd"] > me["dd"] else (lo, q)
-        row[n] = {"rule": round(me["cagr"], 4), "hold_less": round(S(growth(np.full(m.sum(), lo), r[m], rf[m]), m)["cagr"], 4), "share": round(lo, 2), "dd": round(me["dd"], 3)}
+            lo, hi = (q, hi) if S(growth(np.full(len(r), q), r, rf), m)["dd"] > me["dd"] else (lo, q)
+        row[n] = {"rule": round(me["cagr"], 4), "hold_less": round(S(growth(np.full(len(r), lo), r, rf), m)["cagr"], 4), "share": round(lo, 2), "dd": round(me["dd"], 3)}
     out["hold_less"][ru] = row
 
 DROPS = [("1973-74", "1973-01-11", "1974-10-03"), ("1987", "1987-08-26", "1987-10-28"), ("1990", "1990-07-16", "1990-10-16"), ("2000-02", "2000-03-10", "2002-10-09"),

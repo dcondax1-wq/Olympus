@@ -73,3 +73,10 @@ Halves: 1971-1998 and 1999-2026. "After publication" = from 1 January of the yea
 4. The seven big drops since 1972: what each trend rule lost in each.
 5. How many years of data would prove a real edge of the size seen (power).
 6. Holding itself: share of all 1, 3, 5, 10, 15, 20-year stretches that lost money; what past drops mean in $ for 1 MNQ at today's level.
+
+## Addendum C (after addendum B: the one thing still standing is "trend rules cut the big drops"; try to break it)
+1. Wobble: average length 100 to 300 (step 10) x traded 1 to 5 days late = 105 cells of T1 and 105 of L1, scored in both halves against holding.
+2. Check-day luck: the 10-month rule (T2) checked on session 1 to 19 of the month instead of the last one = 19 cells.
+3. Start-year luck: T1, T2, L1 and M5 against holding from every start year 1972 to 2016 to today.
+4. T1 and L1 on NIK, NDX and SPX beside holding: same worst-drop cut?
+5. L1 against holding 2 micros on NQ, and L1 paying a 2x fund's yearly fee of 1% more.
