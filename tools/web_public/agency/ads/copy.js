@@ -1,5 +1,5 @@
 /* ADS SERVICE · the words: search ads, social ads, the files. Only facts the client ticked are ever printed. Every line passes lint(). */
-import {trade, FACTS, NEG_ALL} from './trades.js?v=1';
+import {trade, services, FACTS, NEG_ALL} from './trades.js?v=1';
 import {clean, lint, LIMIT, slug, csv, month, MONTH, usd} from './adscore.js?v=1';
 
 const fits = (s, k) => [...s].length <= LIMIT[k] && !lint(s, k).length;
@@ -14,7 +14,7 @@ const tag = (url, src, i, s) => `${url}?utm_source=${src}&utm_medium=${src === '
 
 export function searchAds(raw) {
   const i = clean(raw), t = trade(i.trade), town = where(i), biz = i.business || 'Your business', facts = factLines(i);
-  return t.services.filter(s => i.services.includes(s.id)).map(s => {
+  return services(i).filter(s => i.services.includes(s.id)).map(s => {
     const headlines = pick([`${s.n} in ${town}`, s.h[0], s.n, s.h[1], `${s.n} Near You`, biz, `${town} ${t.noun}`, ...facts.map(f => f.h), i.offer,
       `Call ${biz}`, `${t.noun} in ${town}`, 'Tell Us What You Need', `Local to ${town}`, `${s.n}: Call or Write`, 'Call or Send a Message', `${t.name} in ${town}`, 'Ask Us a Question', 'See How It Works', 'Two Minutes to Ask', 'Talk to Us First', 'Pick a Time That Suits'], 'headline', 15);
     const extra = facts.map(f => f.s).join(' ');
@@ -24,8 +24,8 @@ export function searchAds(raw) {
   });
 }
 /* words to leave out, minus any that would block one of the client's own search words */
-export function negatives(raw) { const i = clean(raw), t = trade(i.trade), own = t.services.flatMap(s => s.kw.map(k => ' ' + k + ' ')); return [...new Set([...NEG_ALL, ...t.neg])].filter(n => !own.some(k => k.includes(' ' + n + ' '))); }
-export function callouts(raw) { const i = clean(raw), t = trade(i.trade); return pick([...factLines(i).map(f => f.c), `In ${where(i)}`, 'Call or message', ...t.services.map(s => s.n)], 'callout', 8); }
+export function negatives(raw) { const i = clean(raw), t = trade(i.trade), own = services(i).flatMap(s => s.kw.map(k => ' ' + k + ' ')); return [...new Set([...NEG_ALL, ...t.neg])].filter(n => !own.some(k => k.includes(' ' + n + ' '))); }
+export function callouts(raw) { const i = clean(raw); return pick([...factLines(i).map(f => f.c), `In ${where(i)}`, 'Call or message', ...services(i).filter(s => i.services.includes(s.id)).map(s => s.n)], 'callout', 8); }
 
 /* Google Ads Editor > Account > Import > From file. Everything arrives PAUSED: nothing spends until a person switches it on. */
 export function editorCsv(raw) {
@@ -47,12 +47,12 @@ export function editorCsv(raw) {
 /* three angles per service: the problem, the answer, the business. Each has the text above the picture, the headline under it, the words on it. */
 export function socialAds(raw) {
   const i = clean(raw), t = trade(i.trade), town = where(i), biz = i.business || 'Your business', f = factLines(i), one = f[0] ? ' ' + f[0].s : '';
-  return t.services.filter(s => i.services.includes(s.id)).flatMap(s => {
+  return services(i).filter(s => i.services.includes(s.id)).flatMap(s => {
     const base = {sid: s.id, service: s.n, url: tag(page(i, s), 'facebook', i, s)};
     return [
       {...base, id: s.id + '-problem', angle: 'The problem', big: s.say, small: `${s.n} in ${town}`, text: `${s.say}? ${s.does}${one} Call ${biz} in ${town}.`, head: `${s.n} in ${town}`, button: 'Call now'},
       {...base, id: s.id + '-answer', angle: 'The answer', big: s.n, small: s.does, text: `${s.does} ${biz}, ${town}.${one} Send a message with what you need.`, head: s.h[1], button: 'Send message'},
-      {...base, id: s.id + '-local', angle: i.offer ? 'The offer' : 'The neighbor', big: i.offer || `${t.noun} in\u00a0${town}`, small: i.offer ? `${s.n} in ${town}` : `${s.n} and more`, text: `${biz} works in ${town} and the towns around it.${f.length ? ' ' + f.map(q => q.s).join(' ') : ''} ${i.offer ? i.offer + '. ' : ''}Ask about ${s.n === s.n.toUpperCase() ? s.n : s.n.replace(/\b([A-Z])([a-z])/g, (m, a, b) => a.toLowerCase() + b)}.`, head: i.offer || `Local to ${town}`, button: 'Learn more'},
+      {...base, id: s.id + '-local', angle: i.offer ? 'The offer' : 'The neighbor', big: i.offer || `${t.noun} in\u00a0${town}`, small: i.offer ? `${s.n} in ${town}` : (i.services.length > 1 ? `${s.n} and more` : s.n), text: `${biz} works in ${town} and the towns around it.${f.length ? ' ' + f.map(q => q.s).join(' ') : ''} ${i.offer ? i.offer + '. ' : ''}Ask about ${s.n === s.n.toUpperCase() ? s.n : s.n.replace(/\b([A-Z])([a-z])/g, (m, a, b) => a.toLowerCase() + b)}.`, head: i.offer || `Local to ${town}`, button: 'Learn more'},
     ].map(a => ({...a, text: a.text.replace(/([.?!])\1+/g, '$1')}));
   });
 }

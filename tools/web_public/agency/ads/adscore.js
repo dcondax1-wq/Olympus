@@ -1,26 +1,46 @@
 /* ADS SERVICE · the pure part (no page, no network): the money, the luck, the limits, the test maths, the weekly verdict, the Google Ads
    Editor file, the zip. Runs the same in the browser, in node (tests/test_w26_a-ads.mjs) and in build.mjs. */
-import {SEARCH, SOCIAL, trade} from './trades.js?v=1';
+import {SEARCH, SOCIAL, trade, tradeId, services} from './trades.js?v=1';
 
 export const MONTH = 30.4;                                   // Google's own month: the most it can charge is 30.4 x the daily budget
 const num = (v, d, lo, hi) => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[$,%\s]/g, '')); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const txt = (v, n = 80) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
-/* one intake in, one clean intake out. Unknown or broken values fall back, never throw. */
+/* The client file every agency tool shares (intake/ and agency/deliver.py: name, trade, town, domain, services as [name, line]) reads as a brief.
+   A service the trade already has is ticked; any other one is kept in the client's own words. */
+const words = v => String(v).toLowerCase().replace(/[^a-z ]+/g, ' ').split(' ').filter(w => w.length > 2 && !['and', 'the', 'service', 'services', 'new'].includes(w)).map(w => w.replace(/(ing|s)$/, ''));
+export function fromIntake(r) {
+  const t = trade(tradeId(r.trade)), on = [], own = [];
+  for (const row of Array.isArray(r.services) ? r.services : []) { const [n, does] = Array.isArray(row) ? row : [row && typeof row === 'object' ? row.name : row, row && typeof row === 'object' ? row.line || row.text : '']; if (!n) continue;
+    const w = words(n), hit = t.services.map(s => { const all = words(s.n + ' ' + s.kw.join(' ')), name = words(s.n); return [w.filter(x => all.includes(x)).length / (w.length || 1) + w.filter(x => name.includes(x)).length / 10, s]; }).sort((a, b) => b[0] - a[0])[0];
+    if (hit && hit[0] >= 1 && !on.includes(hit[1].id)) on.push(hit[1].id); else own.push({n, does}); }
+  return {sample: !!r.sample, business: r.name, town: r.town, state: r.state, trade: t.id, own, phone: r.phone, email: r.email, site: r.domain, own, services: [...on, ...own.map(o => 'own-' + slug(o.n))], facts: r.facts, offer: r.offer, money: r.money, miles: r.miles};
+}
+function ownList(list) {
+  const seen = new Set(); return (Array.isArray(list) ? list : []).map(o => {
+    const n = txt(o && o.n, 34).replace(/[.!?]+$/, ''), id = 'own-' + slug(n); if (!n || seen.has(id) || lint(n, 'headline').some(e => !/long/.test(e))) return null; seen.add(id);
+    let does = txt(o.does, 88).replace(/([^.!?])$/, '$1.'); if (!does || lint(does, 'description').length) does = `${n}. Call to ask what it takes.`; const l = n.toLowerCase();
+    return {id, n, does, own: true, say: `Looking for ${/^[A-Z]{2}/.test(n) ? n : l}`, kw: [l, l + ' near me', l + ' service', l + ' cost', 'local ' + l], h: [`Ask About ${n}`, 'Tell Us About the Job']};
+  }).filter(Boolean).slice(0, 6);
+}
+/* one brief in, one clean brief out. Unknown or broken values fall back, never throw. */
 export function clean(raw) {
-  const r = raw && typeof raw === 'object' ? raw : {}, t = trade(r.trade), m = r.money || {};
-  const ids = t.services.map(s => s.id), said = (Array.isArray(r.services) ? r.services : []).map(s => String(Array.isArray(s) ? s[0] : s).toLowerCase()),   // ids, or the agency intake's own words: [name, line]
-    word = s => String(s.name || s.id).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3),
-    picked = Array.isArray(r.services) ? t.services.filter(s => said.some(x => x === s.id || word(s).some(w => x.includes(w)))).map(s => s.id) : ids.slice(0, 3);
+  let r = raw && typeof raw === 'object' ? raw : {}; if (r.name && !('business' in r)) r = fromIntake(r);
+  const t = trade(tradeId(r.trade)), m = r.money || {}, own = ownList(r.own); if (!t.services.length && !own.length) own.push(...ownList([{n: 'Our Services'}]));
+  const ids = services({trade: t.id, own}).map(s => s.id), picked = Array.isArray(r.services) ? ids.filter(i => r.services.includes(i)) : ids.slice(0, 3);
   const facts = {};
   for (const [k, v] of Object.entries(r.facts && typeof r.facts === 'object' ? r.facts : {})) if (/^[a-z]+$/.test(k) && v) facts[k] = v === true ? true : txt(v, 24);
-  const site = txt(r.site || r.domain, 200), url = site && !/^https?:\/\//i.test(site) ? 'https://' + site : site;
-  return {v: 1, sample: !!r.sample, business: txt(r.business ?? r.name, 60), town: txt(r.town, 40), state: txt(r.state, 20), trade: t.id, phone: txt(r.phone, 24), email: txt(r.email, 100),
+  const site = txt(r.site, 200), url = site && !/^https?:\/\//i.test(site) ? 'https://' + site : site;
+  return {v: 1, sample: !!r.sample, draft: !r.sample && !!r.draft, business: txt(r.business, 60), town: txt(r.town, 40), state: txt(r.state, 20), trade: t.id, own, phone: txt(r.phone, 24), email: txt(r.email, 100),
     site: /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(url) ? url.replace(/\/+$/, '') : '', offer: txt(r.offer, 60), services: picked.length ? picked : ids.slice(0, 1), facts,
     miles: num(r.miles, 15, 1, 100),
     money: {budget: num(m.budget, 600, 0, 100000), split: num(m.split, 100, 0, 100), job: num(m.job, t.ex.job, 1, 1e6), margin: num(m.margin, t.ex.margin, 1, 100), close: num(m.close, t.ex.close, 1, 100), visits: num(m.visits, t.ex.visits, 1, 365),
       fee: num(m.fee, 0, 0, 100000), cpc: num(m.cpc, 0, 0, 500), cvr: num(m.cvr, 0, 0, 100), scpl: num(m.scpl, 0, 0, 5000)}};
 }
+
+/* what an ad cannot run without: the file for Google is held back until these are filled in */
+export function missing(raw) { const i = clean(raw); return [['business', 'the business name'], ['town', 'the town'], ['phone', 'the phone'], ['site', 'the website']].filter(([k]) => !i[k]).map(v => v[1]); }
+export const listed = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
 
 /* Poisson: the chance of exactly / at most k when lambda is expected */
 export function atMost(k, lam) { if (k < 0) return 0; if (lam <= 0) return 1; let p = Math.exp(-lam), s = p; for (let i = 1; i <= k; i++) { p *= lam / i; s += p; } return Math.min(1, s); }
@@ -38,7 +58,7 @@ export function month(inp) {
   const clicks = sSearch / cpc, searchLeads = clicks * cvr, socialLeads = scpl ? sSocial / scpl : 0, leads = searchLeads + socialLeads;
   const jobs = leads * m.close / 100, keep = m.job * m.margin / 100 * m.visits, cost = m.budget + m.fee, profit = jobs * keep - cost;
   return {cpc, cvr, scpl, clicks, views: clicks / b.ctr, searchLeads, socialLeads, leads, jobs, sales: jobs * m.job * m.visits, keep, cost, profit,
-    need: Math.ceil(cost / keep - 1e-9), leadCost: leads ? m.budget / leads : 0, leadMax: keep * m.close / 100, clickMax: keep * m.close / 100 * cvr, perDollar: 100 / m.margin,
+    need: Math.ceil(cost / keep - 1e-9), leadCost: leads ? m.budget / leads : 0, jobCost: jobs ? cost / jobs : 0, leadMax: keep * m.close / 100, clickMax: keep * m.close / 100 * cvr, perDollar: 100 / m.margin,
     day: m.budget / MONTH, dayMax: 2 * m.budget / MONTH, luckLeads: luck(leads), luckJobs: luck(jobs), chance: 1 - atMost(Math.ceil(cost / keep - 1e-9) - 1, jobs), chanceYear: 1 - atMost(Math.ceil(12 * cost / keep - 1e-9) - 1, 12 * jobs),
     bench: b, social: f, unknownSocial: sSocial > 0 && !scpl, own: {cpc: !!m.cpc, cvr: !!m.cvr, scpl: !!m.scpl}, sSearch, sSocial};
 }
@@ -50,6 +70,11 @@ export function verdict(x) {
   if (x.profit < 0) return {k: 'no', t: `At these numbers the ads lose money: a lead costs ${usd(x.leadCost)} and is worth ${usd(x.leadMax)}.`};
   if (x.chance < .6) return {k: 'thin', t: `It pays on average, but unevenly: ${m} cover their cost, ${y} do. Plan for a year, not a month.`};
   return {k: 'yes', t: `It covers its cost ${m}.`};
+}
+/* the average month in words a client can picture: "1 or 2 new customers", "a new customer about every 3 months" */
+export function customers(x) {
+  if (x.jobs < .05) return ''; if (x.jobs < .75) return `a new customer about every ${Math.max(2, Math.round(1 / x.jobs))} months`;
+  const h = Math.round(x.jobs * 2) / 2, n = Math.round(x.jobs); return x.jobs < 5 && h % 1 ? `${Math.floor(x.jobs)} or ${Math.floor(x.jobs) + 1} new\u00a0customers a month` : `about ${n} new\u00a0${n === 1 ? 'customer' : 'customers'} a month`;
 }
 export const usd = (n, c) => { const v = Number.isFinite(n) ? n : 0, cents = c ?? Math.abs(v) < 20; return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', cents && v % 1 ? {minimumFractionDigits: 2, maximumFractionDigits: 2} : {maximumFractionDigits: 0}); };
 
@@ -72,7 +97,7 @@ export function lint(line, kind) {
 /* ---- can this test be read at all? people needed on EACH side to see a change from p to q (two sided 10%, 80% power) ---- */
 export function people(p, q) { if (!(p > 0 && q > 0 && p < 1 && q < 1) || p === q) return Infinity; const m = (p + q) / 2, a = 1.6449 * Math.sqrt(2 * m * (1 - m)) + .8416 * Math.sqrt(p * (1 - p) + q * (1 - q)); return Math.ceil(a * a / ((p - q) ** 2)); }
 export function tests(inp) {
-  const x = month(inp), b = x.bench, i = clean(inp), s = trade(i.trade).services.find(q => i.services.includes(q.id)), wk = v => v * 7 / MONTH;
+  const x = month(inp), b = x.bench, i = clean(inp), s = services(i).find(q => i.services.includes(q.id)), wk = v => v * 7 / MONTH;
   const row = (id, t, what, why, base, lift, perWeek, unit) => { const n = people(base, Math.min(.95, base * lift)), weeks = perWeek > 0 && Number.isFinite(n) ? Math.ceil(2 * n / perWeek) : Infinity; return {id, t, what, why, base, lift, n, weeks, unit, ok: weeks <= 12}; };
   return [
     row('head', 'Two headlines', `Say the problem ("${s.say}") against say the service ("${s.n}").`, 'More of the people who see the ad click it.', b.ctr, 1.4, wk(x.views), 'views'),

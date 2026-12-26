@@ -26,6 +26,7 @@ export const SEARCH = {
   beauty: S('all', 'Beauty and personal care', 4.62, .0675, .1035, 39.25),
   pets: S('all', 'Animals and pets', 4.06, .0749, .1622, 31.50),
   legal: S('all', 'Attorneys and legal services', 9.87, .0587, .0555, 131.63),
+  any: S('all', 'All industries', 5.42, .0664, .0818, 66.69),
   food: S('all', 'Restaurants and food', 2.05, .0683, .0805, 30.57),
 };
 /* Facebook and Instagram: only trades LocaliQ publishes. null = not published, the page says so and asks for the client's own number. */
@@ -127,8 +128,28 @@ export const TRADES = [
     ['cater', 'Office Catering', 'The meeting needs coffee', 'Coffee, pastries and lunch boxes for a group.', ['office catering', 'breakfast catering', 'coffee catering', 'pastry catering', 'lunch catering'], ['Coffee and Pastries for 10+', 'Breakfast for the Meeting']],
     ['coffee', 'Coffee and Pastry', 'Before the first meeting', 'Coffee made properly, and something still warm.', ['coffee shop near me', 'cafe near me', 'bakery near me', 'breakfast near me', 'fresh pastries'], ['Coffee and Something Warm', 'On Your Way to Work']],
     ['bread', 'Fresh Bread', 'Still warm at eight', 'Loaves baked in the morning, gone by the afternoon.', ['fresh bread bakery', 'sourdough bread near me', 'artisan bread', 'bread bakery', 'local bakery'], ['Baked This Morning', 'Come Early for the Loaves']]]),
+  T('salon', 'Hair and nail salon', 'Salon', 'people nearby', 'beauty', 'beauty', [95, 55, 65, 5], ['#F3EEF1', '#2B1723', '#C22F5D', '#E3D6DD'], ['chair rental', 'supplies', 'license', 'names', 'at home', 'virtual'], [
+    ['cut', 'Haircut and Style', 'Three months since the last cut', 'A cut that suits you, finished with a blow-dry.', ['hair salon', 'hair salon near me', 'womens haircut', 'haircut and blow dry', 'hairdresser'], ['Three Months Overdue?', 'Cut, Wash and Blow-Dry']],
+    ['color', 'Hair Color', 'The roots are showing', 'All-over color, roots and gloss.', ['hair color salon', 'root touch up', 'hair coloring', 'hair colorist', 'gray coverage salon'], ['Roots Showing? Book Color', 'Roots, Gloss, All Over']],
+    ['light', 'Highlights', 'Lighter, but not striped', 'Foils, balayage and soft blends.', ['highlights hair salon', 'balayage', 'balayage near me', 'partial highlights', 'blonde specialist'], ['Balayage and Foils', 'Soft, Blended Highlights']],
+    ['nail', 'Manicure and Pedicure', 'Hands you want to show', 'Manicures and pedicures, regular or gel.', ['nail salon', 'manicure near me', 'pedicure near me', 'gel nails', 'nail salon near me'], ['Regular or Gel Nails', 'Book Your Manicure']]]),
+  T('restaurant', 'Restaurant', 'Restaurant', 'people nearby', 'food', 'none', [48, 60, 85, 4], ['#1C2A24', '#F3F7F4', '#F25C3B', '#2D4138'], ['recipe', 'franchise', 'depot', 'equipment', 'for lease', 'health inspection'], [
+    ['dinner', 'Dinner Tonight', 'Nobody wants to cook', 'A table, a proper meal and no dishes.', ['restaurants near me', 'dinner near me', 'places to eat near me', 'dinner restaurants', 'family restaurant'], ['Nobody Wants to Cook?', 'Book a Table for Tonight']],
+    ['out', 'Takeout', 'Dinner on the way home', 'Call ahead and pick it up on the way home.', ['takeout near me', 'food to go', 'pick up food near me', 'takeout restaurants', 'order food pickup'], ['Call Ahead, Pick It Up', 'Dinner on the Way Home']],
+    ['cater', 'Catering', 'Feeding thirty on Saturday', 'Trays and full meals for families, offices and events.', ['catering near me', 'party catering', 'office lunch catering', 'food catering', 'event catering'], ['Feeding a Crowd?', 'Trays for Office or Family']],
+    ['group', 'Private Parties', 'A birthday without the cleanup', 'Room for birthdays, rehearsals and work dinners.', ['private dining', 'birthday dinner restaurants', 'group dining', 'private party room', 'rehearsal dinner venue'], ['Birthdays and Rehearsals', 'Your Party, Our Kitchen']]]),
+  T('detailer', 'Car detailer', 'Detailer', 'drivers', 'auto', 'none', [220, 60, 55, 2], ['#0E2233', '#F2F7FA', '#35D0BA', '#1C3A52'], ['supplies', 'spray bottle', 'kit', 'vacuum', 'car wash near me'], [
+    ['full', 'Full Car Detail', 'The car you bought, again', 'Inside and out, washed, clayed and finished by hand.', ['car detailing', 'auto detailing', 'full car detail', 'car detailing near me', 'car detailer'], ['Inside and Out, by Hand', 'Like the Day You Bought It']],
+    ['inside', 'Interior Detailing', 'Three years of road trips', 'Seats, carpets, vents and the places crumbs go.', ['interior car detailing', 'car interior cleaning', 'car seat cleaning', 'car upholstery cleaning', 'pet hair removal car'], ['Seats, Carpets and Vents', 'Crumbs, Coffee, Dog Hair']],
+    ['coat', 'Ceramic Coating', 'Water should run off it', 'Paint prepared, corrected and coated.', ['ceramic coating', 'ceramic coating near me', 'paint protection car', 'paint correction', 'car paint sealant'], ['Paint Prepared and Coated', 'Water Beads and Rolls Off']],
+    ['mobile', 'Mobile Detailing', 'It gets done in the driveway', 'We come to your home or work with everything we need.', ['mobile car detailing', 'mobile detailing', 'mobile auto detailing', 'mobile detailing near me', 'car detailing at home'], ['Detailed in Your Driveway', 'At Your Home or Work']]]),
+  T('other', 'Something else', 'Local Service', 'people nearby', 'any', 'none', [300, 50, 40, 1], ['#13233A', '#F2F6FB', '#48C78E', '#22395A'], [], []),
 ];
-export const trade = id => TRADES.find(t => t.id === id) || TRADES[0];
+/* the trade's own services plus the ones typed by hand (clean() has already checked those) */
+export const services = i => [...trade(i.trade).services, ...(i.own || [])];
+const ALIAS = {landscaping: 'landscaper', 'house cleaning': 'cleaning', cleaner: 'cleaning', 'auto repair': 'auto', mechanic: 'auto', 'med spa': 'medspa', 'law office': 'law', lawyer: 'law', 'pet groomer': 'groomer', 'pet grooming': 'groomer', bakery: 'cafe', 'heating and cooling': 'hvac', roofing: 'roofer', plumbing: 'plumber', painting: 'painter', electrical: 'electrician', 'gym or studio': 'gym', 'hair or nail salon': 'salon', builder: 'contractor', dental: 'dentist'};
+export const tradeId = v => { const k = String(v ?? '').trim().toLowerCase(); return !k ? TRADES[0].id : TRADES.find(t => t.id === k || t.name.toLowerCase() === k || t.noun.toLowerCase() === k)?.id || ALIAS[k] || ALIAS[k.replace(/_/g, ' ')] || 'other'; };
+export const trade = id => TRADES.find(t => t.id === id) || TRADES.at(-1);
 
 /* What a client may tick. Only a ticked fact is ever printed. {x} takes what they typed. h = headline (30), c = callout (25), s = sentence. */
 export const FACTS = [
