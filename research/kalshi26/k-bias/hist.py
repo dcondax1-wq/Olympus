@@ -47,5 +47,5 @@ def one(m):
     with lock:
         K[m["t"]] = z; n[0] += 1
         if n[0] % 10 == 0: save(); print(time.strftime("%H:%M:%S"), n[0], sum(bool(v) for v in K.values()), flush=True)
-with ThreadPoolExecutor(9) as p: list(p.map(one, Q[:int(sys.argv[1]) if len(sys.argv) > 1 else 420]))
+with ThreadPoolExecutor(16) as p: list(p.map(one, Q[:int(sys.argv[1]) if len(sys.argv) > 1 else 420]))
 save(); print("done", n[0])
