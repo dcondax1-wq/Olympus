@@ -9,7 +9,7 @@
  "left": [
   "The clock against every other clock at REAL asks since Nov 19 was not run: about 130 slow requests (clock_placebo.py is ready). By win rate alone the other clocks won 48 to 51% after Nov 18, which loses at any ask over 50c.",
   "Half public needs about 1,000 bets to tell +1% from nothing; it finds about 10 a week.",
-  "Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet."
+  "Not judged, no final numbers when I stopped (6:45 PM): k-maker's resting orders (66 orders, 24 markets so far: too few) and k-bias's newer half on say markets."
  ],
  "kills": [
   {
@@ -217,15 +217,15 @@
    "lane": "k-crypto",
    "claim": "Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets",
    "attack": "Is the frozen test on other coins a new sample, and what did it say?",
-   "number": "Same days as the bets it was picked on, so even a pass would have said little. It failed: -2.9c on 88 bets (Solana -0.8c, XRP -8.7c). The neighbours 12 h (-0.2c) and 1 h (-0.7c) show nothing.",
+   "number": "Same days as the bets it was picked on, so even a pass would have said little. It failed: -1.3c on 152 bets, 38 days. The neighbours 12 h (-0.2c) and 1 h (-0.7c) show nothing.",
    "verdict": "dead"
   },
   {
    "id": "cr-last",
    "lane": "k-crypto",
    "claim": "The last minute of a bitcoin or ether market: our average of the final seconds beats the price",
-   "attack": "Read the first real prints",
-   "number": "The price was far closer than the model at every second tested (squared error 0.0001 to 0.011 against 0.008 to 0.039). 0 or 1 wins in each of 16 settings. Only 42 markets, but the direction is clear.",
+   "attack": "Read the real prints",
+   "number": "The main rule won 0 of 14 bets. With 30 seconds left the crowd's side was right in 50 of 50 markets that were still close at 60 seconds.",
    "verdict": "dead"
   },
   {
@@ -240,9 +240,9 @@
    "id": "idx-slow",
    "lane": "k-index",
    "claim": "S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets",
-   "attack": "Count moments, not contracts",
-   "number": "16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet.",
-   "verdict": "watch"
+   "attack": "Count moments, not contracts; then the frozen test on new hours",
+   "number": "16 of the 23 newest bets were one settle hour (Nov 20, 4 PM); without it +8.3c on 57 bets. On 70 new settle hours the frozen rule lost 16.5c a contract on 43 bets (only 5 days).",
+   "verdict": "dead"
   },
   {
    "id": "lip-1c",

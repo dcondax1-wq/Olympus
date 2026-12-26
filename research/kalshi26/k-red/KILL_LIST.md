@@ -4,7 +4,7 @@ The gold and silver clock was a real find but is shrinking (59% won on all six l
 
 Dead = do not spend another hour. Wounded = the old number is too good, use the new one. Stands = I could not break it. Paper only, whatever the verdict.
 
-dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 6
+dead: 14 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 5
 
 ## Dead
 
@@ -19,9 +19,10 @@ dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 6
 | **Bitcoin and ether priced with volatility by hour of the day** (k-crypto) | Both periods together | -2.4c a contract over 42 days, +1.2c on the next 20, -1.3c over all 3,978 bets. The good stretch is luck. |
 | **US releases: public nowcasts beat the price** (k-econ) | Error of the nowcast against error of the price; best rule against luck | On CPI, core CPI and yearly CPI the price was closer every time. Betting the nowcast: -2.4% per $1 on 360 bets. 40 rules, best t 1.85, luck gives 2.79. The +21.9% (nowcast mixed in) is 37 bets on 24 days: ignore it. |
 | **Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets** (k-crypto) | Look at the other side of the same bet, and count days | Bitcoin fell from about 81,000 to 50,000 in the sample, so selling 'it will rise a lot' could not lose. The same bet on the strikes BELOW lost 4.7c a contract on 234 bets (26.5c in the older days). Both sides together: -0.7c on 474 bets. |
-| **Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets** (k-crypto) | Is the frozen test on other coins a new sample, and what did it say? | Same days as the bets it was picked on, so even a pass would have said little. It failed: -2.9c on 88 bets (Solana -0.8c, XRP -8.7c). The neighbours 12 h (-0.2c) and 1 h (-0.7c) show nothing. |
-| **The last minute of a bitcoin or ether market: our average of the final seconds beats the price** (k-crypto) | Read the first real prints | The price was far closer than the model at every second tested (squared error 0.0001 to 0.011 against 0.008 to 0.039). 0 or 1 wins in each of 16 settings. Only 42 markets, but the direction is clear. |
+| **Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets** (k-crypto) | Is the frozen test on other coins a new sample, and what did it say? | Same days as the bets it was picked on, so even a pass would have said little. It failed: -1.3c on 152 bets, 38 days. The neighbours 12 h (-0.2c) and 1 h (-0.7c) show nothing. |
+| **The last minute of a bitcoin or ether market: our average of the final seconds beats the price** (k-crypto) | Read the real prints | The main rule won 0 of 14 bets. With 30 seconds left the crowd's side was right in 50 of 50 markets that were still close at 60 seconds. |
 | **Nasdaq range at 2 PM: selling the 3 to 10c buckets, +3.6c, 2 losses in 133** (k-index) | k-index attacked it itself, I agree | Five years of futures say such a bucket hits 7.3% of the time (1,489 cases): that loses. One hour earlier or later lost 1.9c and 4.9c. |
+| **S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets** (k-index) | Count moments, not contracts; then the frozen test on new hours | 16 of the 23 newest bets were one settle hour (Nov 20, 4 PM); without it +8.3c on 57 bets. On 70 new settle hours the frozen rule lost 16.5c a contract on 43 bets (only 5 days). |
 | **Kalshi against Polymarket: about 20 pairs that lock a gain, $103 the biggest, still there 15 minutes later** (k-struct) | Divide by the money and the time, and read who may trade there | $103 on $2,332 (4.4%) until 2027, $60 on $4,739 (1.3%), Senate 2028 pairs 1 to 5% for two years: cash earns about 4% a year doing nothing. The largest is not even a sure thing (the two rule books differ). They stay open because nobody wants the money tied up. k-struct says the same, and that Polymarket is not open to US users. |
 
 ## Wounded
@@ -59,7 +60,6 @@ dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 6
 |---|---|---|
 | **Gold rises into the futures close (16:45 UP)** (kalshilab) | Look at the hour when gold futures are shut | While Kalshi listed 17:00 to 17:15 ET, gold 'rose' on 86% of days by 7.5 hundredths of a percent with the futures market closed, and gave 3 back at 18:00. That smells like the way the price index is put together (likely, not proven), not like gold being bought. Kalshi removed that window on Oct 1. The 16:45 bet can go the same way overnight. |
 | **The paper desk tests the gold and silver clock** (kalshilab) | Compute the most the desk may pay | The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card. |
-| **S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets** (k-index) | Count moments, not contracts | 16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet. |
 | **Three days before a US release, buy NO on the strike nearest 50c: +13.5% per $1 on 173 bets** (k-econ) | Ask the same question a day later, and count the tries | The evening before, the same bet makes -0.1%. t is 2.04, luck over 40 tries gives 2.76. Frozen by k-econ for new releases only: right. |
 | **'Will X say Y': buy NO in the first hour with a real book, +6c on 204 bets** (k-bias) | Best of the table against the bar for every cell | t 1.94 for the pool, 2.42 for the best cell; with 29 cells counted the bar is 2.92. k-bias carries nothing from its first half: right. The newer half is not read yet. |
 | **'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%** (k-bias) | Is that an edge or just a description? | A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet. |
@@ -68,6 +68,6 @@ dead: 13 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 6
 
 - The clock against every other clock at REAL asks since Nov 19 was not run: about 130 slow requests (clock_placebo.py is ready). By win rate alone the other clocks won 48 to 51% after Nov 18, which loses at any ask over 50c.
 - Half public needs about 1,000 bets to tell +1% from nothing; it finds about 10 a week.
-- Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet.
+- Not judged, no final numbers when I stopped (6:45 PM): k-maker's resting orders (66 orders, 24 markets so far: too few) and k-bias's newer half on say markets.
 
 Rebuild: `python research/kalshi26/k-red/kill_list.py`. Attacks: `clock_tape.py`, `clock_luck.py`, `clock_placebo.py`, `clock_why.py`, `fresh_check.py` beside this file.
