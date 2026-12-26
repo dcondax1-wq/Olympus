@@ -194,7 +194,7 @@
    "p": "renaissance/today.html"
   },
   {
-   "t": "New test: 20 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
+   "t": "New test: 27 checks on the widgets, the old Home, Home search, quick add and Settings, about a second, no browser",
    "k": "test",
    "p": "tests/test_w26_q_home.mjs"
   },
@@ -202,6 +202,31 @@
    "t": "Settings' four tabs, old Home (phone and desktop), Glance, Personal and Home's Every page link looked at in the browser: no page errors, no sideways scroll",
    "k": "result",
    "p": "settings/index.html"
+  },
+  {
+   "t": "Personal quick add: 'Car insurance 600 every 6 months' was saved as $6 every month; now $600 once, with 'every 6 months' in its name",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'Work new years eve 9-2' or 'Work thanksgiving 7-3' put the shift on the wrong day (today or tomorrow); holidays by name now land on their date",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'Work tonight 10 to 6' became 10 in the morning; now 10 PM to 6 AM",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'next Tuesday' said on a Tuesday meant today; now a week later",
+   "k": "fix",
+   "p": "renaissance/personal.html"
+  },
+  {
+   "t": "Personal quick add: 'Paycheck 500 friday' was filed as a bill to pay; now a date",
+   "k": "fix",
+   "p": "renaissance/personal.html"
   }
  ],
  "wire": [
