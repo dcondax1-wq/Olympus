@@ -89,7 +89,7 @@ function planCheck(rv) {
   rows.id = id;
   const msg = h('p', demo || rv.state === 'before' ? '' : 'strong', demo ? 'These are example numbers, so the plan check waits for your own entries.' : rv.verdict);
   msg.id = 'planCheckMsg';
-  const head = h('p', 'strong', `Expected vs actual cash so far this year (the Money plan starts ${rv.start})`); head.id = 'planCheckHead';
+  const head = h('p', 'strong', `Expected vs actual cash so far this year (the Money plan starts ${rv.start.replace(/^(\d{4})-(\d\d)-(\d\d)$/, (z, y, m, d) => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1] + " " + Number(d))})`); head.id = 'planCheckHead';
   return [head, rows, msg];
 }
 function beText(be) {

@@ -29,7 +29,7 @@ const STATUS = { ok: ['ok', 'ok'], stale: ['old', 'warn'], missing: ['missing', 
 
 /** -> { ok: false, text } when there is no good file; else the card's rows. nowS = the phone's clock (epoch seconds) */
 export function view(sb, nowS) {
-  if (!ok(sb)) return { ok: false, text: 'The scoreboard is not on the site yet: the site build makes it (tools/money_scoreboard.py). Your own entries above still count.' };
+  if (!ok(sb)) return { ok: false, text: 'The money scoreboard is not on the site yet. Your own entries above still count.' };
   const now = num(nowS) != null ? nowS : Date.now() / 1000, T = sb.totals, w = isObj(T.week) ? T.week : {}, m = isObj(T.month) ? T.month : {}, a = T.all;
   const builtAge = num(sb.t) != null ? Math.max(0, now - sb.t) : null;
   // a source's age as the phone sees it now (its time), else the age the build wrote
