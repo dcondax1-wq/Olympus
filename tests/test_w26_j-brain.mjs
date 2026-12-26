@@ -1,0 +1,39 @@
+// Wave 12-26, lane j-brain: what he means (jarvis/talk.js + the plain words in jarvis/explain.js), through the real chain. No network, no key, under 60 s.
+//     node tests/test_w26_j-brain.mjs
+import * as W from './jarvis_world.mjs';
+const { net } = W; let n = 0, bad = 0;
+const ok = (c, m) => { n += 1; if (!c) { bad += 1; console.log('  XX ' + m); } };
+const HID = new RegExp('bl' + 'itz', 'i'), usd = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+const B = W.file('board/board.json').accounts, acc = (k) => B.find((a) => a.key === k), go = 1350 - (acc('atlas').balance - 25000), T = W.file('trading/trades.json').money.by_strategy;
+const talk = async (qs, o = {}) => { Object.assign(net, { over: o.over || {}, down: false, req: [], ai: o.ai || null, web: null }); const { J } = await W.newJarvis({ key: !!o.key }); let r = null; for (const q of [].concat(qs)) r = await J.ask(q); return { ...r, ai: net.req.filter((x) => x.ai).length }; };
+const { sentences } = await import('../tools/web_public/jarvis/now.js');
+const { matchTalk, LESSONS } = await import('../tools/web_public/jarvis/talk.js');
+const { simpleFor, SIMPLE } = await import('../tools/web_public/jarvis/explain.js');
+
+/* 1. the captain's misses: the right number, two sentences at most */
+const two = [['when can I withdraw money from atlas', usd(go)], ['is LIT dead', usd(T.LIT.usd)], ['what is my best strategy', usd(T.ATLAS.usd)], ['what if I blow the 25K', '$63'], ['how do I make my first $1000', '$1,500'], ['what are the odds the Fed cuts', 'no live odds'],
+  ["explain the consistency rule like I'm 12", 'half'], ['what is my worst strategy', 'LIT'], ['how do i make 5000 a month', '17 Call engine'], ['why does cpi move nasdaq', 'rates'], ['what if the internet goes down during a trade', 'after the entry fills']];
+for (const [q, want] of two) { const r = await talk(q), s = r.text.split('\n').flatMap(sentences); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(s.length <= 2, `"${q}" is two sentences (${s.length})`); ok(!HID.test(r.text + r.from), `"${q}" names nothing hidden`); }
+for (const [q, want] of [['what are my goals', usd(go)], ['am I on track', 'Honest'], ['good morning', 'paused'], ['what can you do', 'For example']]) { const r = await talk(q); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(r.text.length < 480, `"${q}" is short (${r.text.length})`); }
+
+/* 2. private: from the phone, marked, never to an AI even with a key on */
+for (const q of ['read me my bills', 'what did I promise this week', 'what do i owe this week', 'whats overdue']) { const r = await talk(q, { key: true }); ok(r.private === true, `"${q}" is marked private`); ok(r.ai === 0, `"${q}" made no AI request`); }
+
+/* 3. a talk: more, shorter, again */
+let r = await talk(['what if i blow the 25k', 'tell me more']); ok(/one new eval at a time/.test(r.text), 'tell me more gives the rest: ' + r.text.slice(0, 100));
+r = await talk(['how is atlas', 'say it shorter']); ok(r.text.split('\n').length === 1 && /ATLAS/.test(r.text), 'say it shorter: ' + r.text); r = await talk(['how is atlas', 'say that again']); ok(/ATLAS/.test(r.text), 'say that again: ' + r.text);
+
+/* 4. it leaves alone what belongs to someone else */
+for (const q of ['remind me to call my mom at 5', 'add buy milk tomorrow', 'what is the vix', 'odds on atlas', 'can i withdraw from the 50k', 'max payout on kalshi', 'open the planner', '3 mnq 40 points', 'yes', 'no', 'write an email to the roofer']) ok(matchTalk(q) === null, `"${q}" is not talk's`);
+r = await talk(['remind me to call my mom', 'help']); ok(!/CRASH|undefined/.test(r.text), 'a waiting question then "help": ' + r.text.slice(0, 90));
+for (const q of ['arm atlas', 'turn atlas on', 'place a trade on nq']) { r = await talk(q); ok(/cannot do that|never/i.test(r.text), `"${q}" is refused: ${r.text.slice(0, 80)}`); }
+r = await talk('who is ' + 'bl' + 'itz'); ok(!HID.test(r.text + r.from + r.say), 'the hidden bot is not named'); r = await talk('how is everything'); ok(!HID.test(r.text + r.from + r.say), 'nor in the summary');
+
+/* 5. a file that did not load: no invented number */
+r = await talk('when can i withdraw money from atlas', { over: { 'board/board.json': null, 'business/goals.json': null } }); ok(!/\$921|undefined|NaN/.test(r.text), 'no board: ' + r.text.slice(0, 120));
+
+/* 6. the words: every entry short, plain, with one meaning */
+ok(new Set(SIMPLE.map((x) => x[0])).size === SIMPLE.length, 'no word twice'); for (const [id, , say] of SIMPLE) { const t = typeof say === 'function' ? say(['', '2']) : say; ok(t.length < 330 && !HID.test(t) && !/[—]/.test(t), `the word ${id} is short`); }
+ok(simpleFor('what is the vix') === null, 'the vix keeps its number'); ok(simpleFor('why does cpi move nasdaq').id === 'cpimove', 'why cpi moves nq');
+ok(LESSONS.every((l) => l[2] === true), 'the sums in the lessons are right');
+console.log(bad ? `FAIL ${bad} of ${n}` : `ok ${n} checks`); process.exit(bad ? 1 : 0);

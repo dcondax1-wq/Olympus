@@ -268,6 +268,6 @@ export function createNow(opts) {
       dec: x ? { q: safe(x.question), why: safe(x.recommend_why || x.why || ''), n: openDec(W).length } : null, decKnown: !!W.dec,
       notes: W.events.filter((e) => e.kind === 'claude_note').slice(0, 3).map((e) => ({ day: dayName(etDay(e.t * 1000)), t: safe(sentences(String(e.text).replace(/^[\d-]+ ~?[\d:]+ ET: /, ''))[0] || '') })) };
   }
-  return { match, ask, chips, brief, night, world };
+  return { match, ask, chips, brief, night, world, get };
 }
 export default createNow;

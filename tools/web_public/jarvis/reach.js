@@ -20,7 +20,7 @@
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=10';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=5';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=6';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
 import { canon, createKnow, fits as why } from './know.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */

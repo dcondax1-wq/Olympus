@@ -1,0 +1,7 @@
+{"lane":"j-brain","done":false,"summary":"JARVIS answers the plain questions a person asks (payouts, is LIT dead, my goals, what if, simple words) from the files, two sentences at most.","items":[
+{"t":"JARVIS now understands about 100 plain kinds of question: when can I withdraw, is LIT dead, what are my goals, what if I blow the 25K, how do I make my first $1000","k":"new","p":"jarvis"},
+{"t":"75 trading and money words explained in plain language (\"like I'm 12\")","k":"new","p":"jarvis"},
+{"t":"\"Tell me more\", \"say it shorter\" and \"say that again\" work on the last answer","k":"new","p":"jarvis"},
+{"t":"ATLAS payout question no longer says there is no funded account: it gives the dollars left","k":"fix","p":"jarvis"},
+{"t":"\"How is everything\" could name the hidden paper bot outside the app shell: closed","k":"fix","p":"jarvis"}],
+"wire":[],"left":["Bank 8 score to be written with the last push"]}
