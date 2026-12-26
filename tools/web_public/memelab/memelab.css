@@ -91,3 +91,4 @@ select, .max input { appearance: none; -webkit-appearance: none; min-height: 46p
   .grid100 i:nth-child(n+21) { animation-delay: 50ms; } .grid100 i:nth-child(n+41) { animation-delay: 100ms; } .grid100 i:nth-child(n+61) { animation-delay: 150ms; } .grid100 i:nth-child(n+81) { animation-delay: 200ms; }
   @keyframes coin-in { from { opacity: 0; transform: translateY(-8px) scale(.8); } }
 }
+.k-n span { line-height: 1.35; }

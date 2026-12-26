@@ -1145,3 +1145,4 @@ main > #kpaper, main > .k8top, main > .k8fx, main > .k8d, main > .k8s, main > .k
 .k8top .k8t-n { margin: 8px 0 0; } .k8top .k8t-p { margin: 12px 0 10px; }
 .k8d > h2, .k8s > h2, .kgo > h2 { flex: 1 0 100%; margin: 0; } .k8d { row-gap: 8px; }
 .k8d .k8d-cd { margin-top: 0; padding-top: 0; }
+.k8fx .k3d-lb { transition: opacity .25s; }
