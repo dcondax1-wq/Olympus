@@ -61,6 +61,23 @@ def part_look():
     e.verify_message = "certificate has expired"
     check("3. an expired certificate is its own fact", site(err=urllib.error.URLError(e)).get("cert") == "expired")
     check("4. a parked page is not a site", site(b"<title>x</title>This domain is parked")["up"] is False)
+    ap = "https://www.exampleplumbing.com/"
+    f = LC.check_site(lead(), ap, DAY, lambda u: (u, 200, NEW, .2), lambda u: True, lambda h: not h.startswith("www."))
+    check("4b. www.x.com does not exist but x.com works = up, never 'gone' (12-26: a tax office would have been told its site is dead)", f["up"] is True, f)
+
+    def half(u):
+        if u.startswith("https://ex"):
+            return u, 200, NEW, .2
+        raise urllib.error.HTTPError("u", 404, "x", {}, io.BytesIO())
+    check("4c. 404 on one spelling while another opens = not dead", LC.check_site(lead(), ap, DAY, half, lambda u: True, lambda h: True)["up"] is None and LC.proven_dead(ap, half, lambda h: True) == "")
+    wall = b'<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2F"></head></html>'
+    check("4d. a robot test (12-26: 169 bytes scored as a dentist's 'home page with no title') is never judged", site(wall)["up"] is None and LC.is_wall(202, NEW) and not LC.is_wall(200, NEW), site(wall))
+    g = LC.check_site(lead(), "http://exampleplumbing.com/", DAY, lambda u: (u, 200, NEW, .2), lambda u: True, lambda h: True)
+    check("4e. 'no padlock' is said only when https does not work either", g["https"] is True, g)
+    from agency import redesign_score as RS
+    x = {"url": ap}
+    check("4f. the site scorer follows the same rules", RS.check_one(x, 2026, lambda u: ("u", 200, wall, .1), lambda h: True).get("unclear") and not RS.check_one(x, 2026, half, lambda h: True).get("down")
+          and RS.check_one(x, 2026, lambda u: half("http:"), lambda h: False).get("down"))
     check("5. a page with neither their name nor their phone is not judged", T.judge(lead(), {"site": {**site(NEW.replace(b"Example Plumbing Co", b"Other").replace(b"3015550101", b""), final="https://other.com/"), "url": "https://other.com/"}}, 2026)["kind"] == "unknown")
     check("6. nothing personal is kept: only flags, numbers and the address", set(map(type, site(OLD).values())) <= {bool, int, float, str, type(None)} and "555" not in json.dumps(site(OLD)), site(OLD))
     L = lead(3, "Example Plumbing Co")
