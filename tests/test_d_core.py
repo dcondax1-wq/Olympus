@@ -4,7 +4,8 @@ b. events.json / sources.json: typed, newest first, dated, nothing private in th
 c. core.js + metrics.js in node on the real files, with an empty phone: numbers carry source, kind and time; an absent one says what it needs;
    private ones stay private; ranges, compare, search, prefs
 d. data.html: the briefing before the bar before the hall; the ten hubs, the room and the graph stay plain links
-No network, no browser, under 60 s.
+e. --browser: a phone: the rooms, the views, search, fold, favorite, move, pin a number, the hub shell; taps, fit, no errors
+No network, no browser without --browser, under 60 s.
 """
 import json
 import os
@@ -119,7 +120,61 @@ def page():
     check("d. both pages: theme first, no old nav", all('<script src="theme.js?v=3"></script>' in x and "data-ag-nonav" in x for x in (html, hub)))
 
 
+def phone():
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    import agora_kit as AK
+    srv, origin = AK.serve()
+    ready = "window.LANDING && LANDING.ready && LANDING.view"
+    try:
+        with AK.browser() as br:
+            ctx, p, errs, _s, off = AK.page(br, origin, w=402, h=874)
+            url = origin + "/renaissance/data.html?intro=0"
+            p.goto(url)
+            p.wait_for_function(ready, timeout=60000)
+            check("e. nine rooms, 82 hubs, a briefing with 3 or more answers", p.evaluate("[document.querySelectorAll('.lx-cat').length, LANDING.hubs, LANDING.brief >= 3, LANDING.err]") == [9, 82, True, ""], p.evaluate("LANDING"))
+            check("e. every hub has a way in", p.evaluate("(async () => { const r = await (await fetch('intel/registry.json')).json(), l = new Set([...document.querySelectorAll('main a')].map((a) => a.href)); return r.hubs.filter((h) => !l.has(new URL(h.href ? '../' + h.href : 'hub.html?id=' + h.id, location.href).href)).map((h) => h.id); })()") == [])
+            p.click("#cat-trading .lx-head")
+            check("e. a room folds", p.evaluate("document.querySelector('#cat-trading .lx-body').getClientRects().length") == 0)
+            bad = []
+            for v in ("mine", "executive", "compact", "activity", "map", "arrange", "gallery"):
+                p.click(f'[data-v="{v}"]')
+                p.wait_for_function(f"LANDING.view === '{v}'", timeout=20000)
+                t = [x for x in AK.taps(p) if "SVGAnimated" not in str(x)]   # the map: the whole picture takes the tap, the nearest light answers
+                if t or not AK.no_sideways(p) or p.evaluate("LANDING.err"):
+                    bad.append([v, t[:4] if t else "", p.evaluate("LANDING.err")])
+            check("e. all seven views draw, fit and have 44 px taps", not bad, bad)
+            p.click('[data-v="map"]')
+            p.wait_for_function("LANDING.view === 'map'")
+            b = p.locator('[data-hub="risk"] circle').last.bounding_box()
+            p.mouse.click(b["x"] + b["width"] / 2 + 5, b["y"] + b["height"] / 2)
+            p.wait_for_function("/Risk/.test(document.querySelector('.lx-map-a').textContent)", timeout=5000)
+            check("e. the map: a tap beside a light picks it", True)
+            p.click('[data-v="arrange"]')
+            p.wait_for_function("LANDING.view === 'arrange'")
+            p.click('[aria-label="Favorite: Risk"]')
+            p.click('[aria-label="Move JARVIS up"]')
+            p.click('[data-v="mine"]')
+            p.wait_for_function("LANDING.view === 'mine'")
+            p.click("text=+ Changes to Olympus")
+            check("e. a pinned number shows on his page", p.locator('.lx-pin [data-metric="olympus.changes"]').count() == 1)
+            p.reload()
+            p.wait_for_function(ready, timeout=60000)
+            check("e. after a reload: the view, the order, the fold and the favorite are still his", p.evaluate("[LANDING.view, document.querySelector('.lx-cat').id, document.querySelector('#cat-trading').hasAttribute('data-shut'), document.querySelector('.lx-fav').textContent]") == ["mine", "cat-jarvis", True, "Risk"])
+            p.fill("#lxQ", "leads")
+            p.wait_for_selector("#lxFound .ix-row")
+            check("e. search opens the hub", "id=lead-intelligence" in p.locator("#lxFound").inner_html())
+            check("e. 0 errors, nothing off the site", not errs and not off, errs[:3] + off[:3])
+            p.goto(origin + "/renaissance/hub.html?id=nq-market&range=90d")
+            p.wait_for_function("window.HUBPAGE && HUBPAGE.ready", timeout=30000)
+            check("e. the shell: name, range from the link, fits, 44 px taps", p.inner_text("#hbName") == "NQ market" and p.locator('.ix-chip[data-k="90d"][aria-pressed="true"]').count() == 1 and AK.no_sideways(p) and not AK.taps(p), AK.taps(p))
+            ctx.close()
+    finally:
+        srv.shutdown()
+
+
 if __name__ == "__main__":
     registry(), built(), core(), page()
+    if "--browser" in sys.argv:
+        phone()
     print(f"{len(BAD)} failed" if BAD else "all ok")
     sys.exit(1 if BAD else 0)
