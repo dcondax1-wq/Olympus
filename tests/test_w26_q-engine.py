@@ -282,7 +282,7 @@ def r13_status_tells_what_is_open(tmp):
         s = f(b)
         check("R13", f"{f.__name__}: ATLAS in a trade is not answered as flat", "flat" not in s and "ATLAS has a trade open" in s, s)
         s = f(mk(state={"position": pos}))
-        check("R13", f"{f.__name__}: a trade only in the model (entries paused, never sent) is not told as open", "flat" in s and "3" not in s, s)
+        check("R13", f"{f.__name__}: a trade only in the model (entries paused, never sent) is not told as open", "flat" in s and "3 open" not in s and "3 MNQ" not in s, s)   # the version code can hold a 3
         s = f(mk(_open_routed=int(WED)))
         check("R13", f"{f.__name__}: a sent trade the model does not show (ATLAS on the same account) is not flat", "flat" not in s, s)
         s = f(mk(state={"position": pos}, _open_routed=int(WED)))
