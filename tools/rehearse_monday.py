@@ -108,7 +108,7 @@ class Day:
         self.pause, self.phrase, self.last, self.ka_off = pause, phrase, {**LAST_FILL, **(last or {})}, ka_off
         self.alerts, self.errors, self.done_f = [], [], set()
         self.bot, self.dead, self.freeze, self.reject, self.ntfy_down = None, False, None, set(), False
-        self.ignore, self.unlisted = set(), set()
+        self.ignore, self.unlisted, self.still = set(), set(), None
 
     def run(self) -> dict:
         from engine import entry_pause as EP, hand_hedge as HH, keepalive as K, price_limit as PL
@@ -146,6 +146,9 @@ class Day:
 
     def _hist(self, rh, sym, tf):
         df = rh(sym, tf)
+        if self.still and tf == "1m" and len(df):
+            df = df.copy()
+            df.loc[df["time"] >= at(15, 30, 0), ["open", "high", "low", "close"]] = self.still
         return df if self.freeze is None or not len(df) else df[df["time"] < self.freeze]
 
     def _order(self, do, ln):
@@ -318,10 +321,9 @@ def spike(pts):
 
 def quiet(d):
     """NQ does not move: no stop or target is hit, so every keep-alive takes its full two minutes (the slowest case)."""
+    d.still = d.rig.o1[at(15, 30, 0)]
     for m in range(at(15, 30, 0), at(16, 15, 0), 60):
-        if m in d.rig.bars1:
-            d.rig.bars1[m] = (28100.0,) * 4
-            d.rig.o1[m] = 28100.0
+        d.rig.bars1[m], d.rig.o1[m] = (d.still,) * 4, d.still
 
 
 def lone_flat(d):
@@ -402,19 +404,20 @@ PATCHES = [os.path.join(ROOT, "research", "wave26", "q-monday", f) for f in ("en
 
 
 @contextlib.contextmanager
-def patched_copy():
-    """A throw-away copy of the code with the two proposed patches applied (this checkout's engine/ is never touched)."""
+def patched_copy(patches=()):
+    """A throw-away copy of the code with `patches` applied (this checkout's engine/ is never touched)."""
     import subprocess
     tmp = tempfile.mkdtemp(prefix="le_monday_patched_")
     try:
         ig = shutil.ignore_patterns("web_public", "__pycache__")
-        for d in ("engine", "tools", "data", "tests"):
+        for d in ("engine", "tools", "data", "tests", "research/props", "research/lit"):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d), ignore=ig)
         for f in os.listdir(ROOT):
             if f.endswith((".json", ".py")) and os.path.isfile(os.path.join(ROOT, f)):
                 shutil.copy2(os.path.join(ROOT, f), tmp)
         subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)          # so git apply works on the copy, not on a parent repo
-        subprocess.run(["git", "apply", *PATCHES], cwd=tmp, check=True)
+        if patches:
+            subprocess.run(["git", "apply", *patches], cwd=tmp, check=True)
         yield tmp
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -427,12 +430,13 @@ def main(argv=None) -> int:
     ap.add_argument("--json", default="")
     ap.add_argument("-v", action="store_true", help="the keep-alive's log and phone alerts of each scenario")
     ap.add_argument("--patched", action="store_true", help="the same day on a temporary copy with research/wave26/q-monday/*.patch applied")
+    ap.add_argument("--copy", action="store_true", help="control: the temporary copy WITHOUT the patches (must equal a plain run)")
     a = ap.parse_args(argv)
-    if a.patched:
+    if a.patched or a.copy:
         import subprocess
         args = ["--jobs", str(a.jobs)] + (["--only", a.only] if a.only else []) + (["-v"] if a.v else []) \
             + (["--json", os.path.abspath(a.json)] if a.json else [])
-        with patched_copy() as c:
+        with patched_copy(PATCHES if a.patched else ()) as c:
             return subprocess.run([sys.executable, "-X", "utf8", os.path.join(c, "tools", "rehearse_monday.py"), *args], cwd=c).returncode
     names = [x for x in a.only.split(",") if x] or list(SCEN)
     if a.jobs > 1 and len(names) > 1:
