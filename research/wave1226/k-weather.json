@@ -1,6 +1,6 @@
 {
  "lane": "k-weather",
- "done": false,
+ "done": true,
  "summary": "Weather bets were tested with new information (forecast spread, city bias, official messages, late-day readings) and none makes money after costs.",
  "items": [
   {
@@ -24,7 +24,12 @@
    "p": "research/kalshi26/k-weather/REPORT.md"
   },
   {
-   "t": "Correcting the market by its own miss of the last 15, 30 or 60 days: -5.3% and -8.8% on the new weeks",
+   "t": "Correcting the market by its own miss of the last 15, 30 or 60 days: -5.5% and -9.0% on the new weeks",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Ensemble width against the price, lows the evening before: -7.2% on the new weeks, after +4% before",
    "k": "test",
    "p": "research/kalshi26/k-weather/REPORT.md"
   },
@@ -39,7 +44,7 @@
    "p": "research/kalshi26/k-weather/REPORT.md"
   },
   {
-   "t": "The paying source differed from the official report on 2 of 3,397 days (Miami Aug 29, Houston Dec 4): in Miami a bucket at 2c in the last hour paid $1, so a sure bet can lose",
+   "t": "The paying source differed from the official report on 2 of 3,717 days (Miami Aug 29, Houston Dec 4): in Miami a bucket at 2c in the last hour paid $1, so a sure bet can lose",
    "k": "found",
    "p": "research/kalshi26/k-weather/REPORT.md"
   },

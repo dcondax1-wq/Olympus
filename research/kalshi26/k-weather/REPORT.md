@@ -29,9 +29,10 @@ Why it could exist: quoters price a normal day and look at the spread too little
 ## Every rule carried to the new six weeks
 | Rule | FIT to Aug 31 | CHECK Sep 1 - Nov 9 | FINAL Nov 11 - Dec 25 |
 |---|---|---|---|
-| B own bias 30d morning gap 3c | +0.6% (-7.6% to +8.5%), n 648 | +0.9% (-5.2% to +7.0%), n 1,512 | -5.3% (-14.7% to +4.3%), n 863 |
-| B own bias 60d morning gap 3c | +5.7% (-5.9% to +17.6%), n 438 | +0.2% (-6.7% to +7.2%), n 1,007 | -8.8% (-17.9% to -0.2%), n 664 |
+| B own bias 30d morning gap 3c | +0.6% (-7.6% to +8.5%), n 648 | +0.9% (-5.2% to +7.0%), n 1,512 | -5.5% (-14.9% to +4.0%), n 1,048 |
+| B own bias 60d morning gap 3c | +5.7% (-5.9% to +17.6%), n 438 | +0.2% (-6.7% to +7.2%), n 1,007 | -9.0% (-18.0% to -0.4%), n 850 |
 | A2 calm evening high favourite yes | +3.8% (-6.1% to +13.7%), n 340 | +4.5% (-2.1% to +11.0%), n 702 | -3.2% (-10.4% to +3.9%), n 583 |
+| A spread evening low gap 3c | - | +4.0% (-6.0% to +13.8%), n 184 | -7.2% (-16.9% to +2.1%), n 241 |
 | C late day high 14h gap 3c | +8.8% (-1.5% to +18.4%), n 104 | +1.5% (-5.3% to +8.3%), n 225 | -9.3% (-21.3% to +2.9%), n 63 |
 | C late day high 14h gap 6c | +22.4% (+5.9% to +36.1%), n 25 | +6.8% (-8.2% to +20.8%), n 44 | -40.8% (-84.6% to +1.4%), n 9 |
 | G resting order, spread 2F or less | - | - | -4.6% (-12.3% to +3.4%), n 550 |
@@ -45,8 +46,6 @@ Why it could exist: quoters price a normal day and look at the spread too little
 | I wild favourite no 19:00, spread 4F+ | -0.7% (-13.1% to +12.3%), n 153 (FIT + CHECK together) | | -5.7% (-33.6% to +24.5%), n 35 |
 | I wild favourite no 00:00, spread 4F+ | +10.0% (-3.5% to +22.7%), n 145 (FIT + CHECK together) | | -24.6% (-64.3% to +14.1%), n 28 |
 | I wild favourite no 08:00, spread 4F+ | +16.1% (-2.2% to +35.1%), n 93 (FIT + CHECK together) | | +32.1% (-21.0% to +93.0%), n 19 |
-
-`A spread evening low gap 3c` has no FINAL yet: the shared request budget ran out before the lows were downloaded. It stays unproven.
 
 ## Does the spread mean anything?
 Yes, and the market knows. Miss = typical size of the error in F.
@@ -112,7 +111,7 @@ Yes, and the market knows. Miss = typical size of the error in F.
 Error = Brier score, lower is better. Our model uses the extreme so far, the temperature now and the blend's path for the rest of the day.
 
 ## Settled by The Weather Company
-Its number differed from the National Weather Service report on 2 of 3,397 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and "87 or lower" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,700.
+Its number differed from the National Weather Service report on 2 of 3,717 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and "87 or lower" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,700.
 
 ## The new cities abroad (Celsius)
 53 settled days, 318 markets, 13,299 contracts traded in all of them together, middle spread 49c. Settled value minus our highest / lowest report: KXHIGHCRKSI +0: 9; KXHIGHCRJTT +0: 9; KXHIGHCEBBR -1: 1, +0: 8; KXHIGHCEGLL +0: 9; KXLOWCEGLL +0: 8; KXLOWCRKSI +0: 9.

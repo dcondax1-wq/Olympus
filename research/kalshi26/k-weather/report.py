@@ -37,7 +37,7 @@ P("\n27 cities and kinds were looked at, so one or two at t 2.5 are expected by 
 P("## Late day: price against our model\n| | Events | Market's error | Our error | Mix | Weight on our model |\n|---|---|---|---|---|---|")
 for k, v in c["mix"].items(): P(f"| {k} | {v['check_events']} | {v['brier_market']} | {v['brier_model']} | {v['brier_mix']} | {v['weights'][2]} |")
 P("\nError = Brier score, lower is better. Our model uses the extreme so far, the temperature now and the blend's path for the rest of the day.\n")
-P("## Settled by The Weather Company\nIts number differed from the National Weather Service report on 2 of 3,397 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and \"87 or lower\" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,700.\n")
+P("## Settled by The Weather Company\nIts number differed from the National Weather Service report on 2 of 3,717 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and \"87 or lower\" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,700.\n")
 if ex:
     P(f"## The new cities abroad (Celsius)\n{ex['events']} settled days, {ex['markets']} markets, {ex['volume']:,.0f} contracts traded in all of them together, middle spread {ex['median_spread']*100:.0f}c. Settled value minus our highest / lowest report: " + "; ".join(f"{k} " + ", ".join(f"{int(a):+d}: {b}" for a, b in sorted(v.items(), key=lambda x: int(x[0]))) for k, v in ex["settled_minus_reports"].items()) + ".\n\n| Rule | Result | Cents a contract |\n|---|---|---|")
     for k, v in ex["rules"].items(): P(f"| {k} | {cell(v)} | {v.get('cents', '-')} |")
@@ -50,10 +50,10 @@ items = [(f"The daily temperature bets: no rule makes money. {N} variants counte
          (f"Best lead, calm evenings: {po[k1]['cents']:+.1f}c a contract on {po[k1]['n']} old bets, {pf[k1]['cents']:+.1f}c on {pf[k1]['n']} new ones: rejected", "test"),
          (f"When forecast runs disagree the favourite does worse ({po[k2]['cents_per_F']:+.1f}c a degree before, {pf[k2]['cents_per_F']:+.1f}c after, p {pf[k2]['p']}): not proven", "result"),
          ("Ensemble width against the price, evening and morning, highs: loses 4% to 8% on Sep - Nov 9", "test"),
-         ("Correcting the market by its own miss of the last 15, 30 or 60 days: -5.3% and -8.8% on the new weeks", "test"),
-         ("Late day (highest so far, thermometer, forecast path): the price beats our model at all ten hours tested", "test"),
+         (f"Correcting the market by its own miss of the last 15, 30 or 60 days: {pc(final['B own bias 30d morning gap 3c']['final']['roi'])} and {pc(final['B own bias 60d morning gap 3c']['final']['roi'])} on the new weeks", "test"),
+         (f"Ensemble width against the price, lows the evening before: {pc(final['A spread evening low gap 3c']['final']['roi'])} on the new weeks, after +4% before", "test"), ("Late day (highest so far, thermometer, forecast path): the price beats our model at all ten hours tested", "test"),
          (f"Official daily summary messages: only {buy} of {quoted:,} settled buckets could still be bought at 98c or less, and {buy - won} of the {buy} lost", "test"),
-         ("The paying source differed from the official report on 2 of 3,397 days (Miami Aug 29, Houston Dec 4): in Miami a bucket at 2c in the last hour paid $1, so a sure bet can lose", "found"),
+         ("The paying source differed from the official report on 2 of 3,717 days (Miami Aug 29, Houston Dec 4): in Miami a bucket at 2c in the last hour paid $1, so a sure bet can lose", "found"),
          ("Watch-only strategy: calm-day favourite, never sized", "new"), ("Log of 122 ensemble runs a city, started tonight, because no free archive keeps them", "new"), ("Bias tables by city and month for 23 stations", "new")]
 if ex: items.append((f"New cities abroad: {ex['events']} settled days checked, a middle spread of {ex['median_spread']*100:.0f}c, nothing to earn yet", "test"))
 json.dump(dict(lane="k-weather", done="done" in sys.argv, summary="Weather bets were tested with new information (forecast spread, city bias, official messages, late-day readings) and none makes money after costs.",
