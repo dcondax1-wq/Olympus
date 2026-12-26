@@ -19,11 +19,15 @@ export default {
   update(api) {},            // the planner redrew: read api.ui.A again, touch only what changed
   unmount() {},              // he turned it off (api.signal is already aborted)
   async page(el, api) {},    // optional: the full page, planner.html#x/focus
+  glance(api) { return '2 left' },   // optional: your one line while you are folded (text, under 90 characters)
+  fold: false,               // optional: false = open from the start, true = folded. Left out: the first part of a place is open, the others are folded
   closePage(api) {},         // optional: he left that page
 };
 ```
 Slots: `today-top today-mid today-end week-top week-end goals-top goals-end later-top more-top`. Lower `order` = higher up. He can turn a part
 off and change the order (More, Planner parts). Draw nothing into `el` and the place stays closed: no empty box.
+**The planner may not get longer.** Folded parts are one line each (title + `glance`) and are not mounted until he taps them; his choice is
+remembered. Use `fold: false` only when it earns the space, and keep an open part under about 200 px: the rest belongs on your page.
 
 `api`:
 | | |
@@ -52,5 +56,5 @@ off and change the order (More, Planner parts). Draw nothing into `el` and the p
 
 ## Landing (the captain)
 - `python tools/plx_manifest.py --apply` reads the parts in this folder and writes `manifest.json` (helpers never edit it).
-- planner.html, **before** `planner.js`: `<script type="module" src="plx/host.js?v=1"></script>`. That one line also brings the `#x/` pages.
-- Places inside `#view`: `<div data-plx="today-mid"></div>`. They may be made anew at every redraw.
+- `planner.js` imports `plx/host.js` and calls `start`, `scan`, `page`, `leave` (the top of `host.js` says how).
+- Places: `ui.slot('today-mid')` (planui.js) put into the page.

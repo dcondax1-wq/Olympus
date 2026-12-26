@@ -29,16 +29,17 @@ export function normManifest(raw) {
     const slots = (Array.isArray(m.slots) ? m.slots : []).filter((s, i, a) => SLOT_IDS.includes(s) && a.indexOf(s) === i);
     if (!slots.length && !m.page) { bad.push(`${id}: no slot and no page`); continue; }
     seen.add(id);
-    mods.push({ id, title: line(m.title, 40) || id, line: line(m.line, 120), src: m.src, slots, order: Number.isFinite(m.order) ? m.order : 50, page: !!m.page });
+    mods.push({ id, title: line(m.title, 40) || id, line: line(m.line, 120), src: m.src, slots, order: Number.isFinite(m.order) ? m.order : 50, page: !!m.page, fold: typeof m.fold === 'boolean' ? m.fold : null });
   }
   return { mods, bad };
 }
 
 /* ------------------------------------------------------------------ on / off and order */
 export function normPrefs(p) {
-  const o = { off: [], order: {}, seen: null };
+  const o = { off: [], order: {}, open: {}, seen: null };
   if (!isObj(p)) return o;
   if (Array.isArray(p.off)) o.off = [...new Set(p.off.filter(idOk))];
+  if (isObj(p.open)) for (const k of Object.keys(p.open).slice(0, 200)) if (/^[a-z][a-z0-9-]*@[a-z-]+$/.test(k) && typeof p.open[k] === 'boolean') o.open[k] = p.open[k];   // folded or open, by his hand
   if (Array.isArray(p.seen)) o.seen = [...new Set(p.seen.filter(idOk))];   // the parts he has seen on the list: the others carry 'New'
   if (isObj(p.order)) for (const s of SLOT_IDS) if (Array.isArray(p.order[s])) o.order[s] = [...new Set(p.order[s].filter(idOk))];
   return o;

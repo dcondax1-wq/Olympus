@@ -1,16 +1,14 @@
-/* THE PLANNER'S PARTS, the host (wave 12-26, lane p-host). The planner puts <div data-plx="SLOT"></div> where parts may sit; this file finds
- * them, loads the parts named in manifest.json and keeps each one alive while the planner redraws around it. One part that breaks is
- * folded into a calm card: the page and the other parts go on. The contract for a part: README.md. The pure half: plxcore.js.
+/* THE PLANNER'S PARTS, the host (wave 12-26, lane p-host). planner.js puts its places (planui.js slot(): <div data-plx="SLOT">) into the page and
+ * hands them over; this file loads the parts named in manifest.json into them and keeps each one alive while the planner redraws around it.
+ * One part that breaks is folded into a calm card: the page and the other parts go on. The contract for a part: README.md. Pure half: plxcore.js.
  *
- * Load it BEFORE planner.js:  <script type="module" src="plx/host.js?v=1"></script>
- *   (it takes the #x/<id> routes before the planner's own router sees them; everything else is left to the planner)
- * How a part lives: its element is made once per place and MOVED into the new slot after every planner redraw (same task, before the
- * paint), so timers, canvases, typed text and scroll stay; then update(api) runs. window.OlyPlx is for the shell and the tests. */
-import * as C from '../plancore.js?v=6';
-import * as ui from '../planui.js?v=8';
+ * planner.js calls:  start({ C, ui, A, go, render }) once · scan(root) after every redraw · page(id, el) -> { title, line } · leave(id, el).
+ * C and ui are the planner's own copies (this file never imports them: another ?v= would be a second store). */
 import * as X from './plxcore.js?v=1';
 
-const { h, clear, A } = ui, D = document, H = D.documentElement, HERE = new URL('./', import.meta.url);
+let C = null, ui = null, A = null, plannerGo = () => {};
+const D = document, H = D.documentElement, HERE = new URL('./', import.meta.url);
+const h = (...a) => ui.h(...a), clear = (e) => ui.clear(e);
 const DEV = window.PLX_DEV || null;   // dev.html: { manifest, note(type, data) }
 const note = (type, data) => { if (DEV && DEV.note) try { DEV.note(type, data); } catch (e) { /* the harness only watches */ } };
 const say = (what, id, e) => { console.warn(`Planner part ${id}: ${what}`, e || ''); };
@@ -108,7 +106,7 @@ function again(id) {
   broke.delete(id); delete strikes[id]; setStrikes();
   if (code.get(id) && code.get(id).err) { code.delete(id); c0Retry.set(id, Date.now()); }
   for (const r of [...recs.values()]) if (r.mod.id === id) { stop(r); r.el.remove(); recs.delete(r.key); }
-  fill(); if (pageNow && pageNow.id === id) openPage(pageNow.id, pageNow.path, true);
+  fill(); if (pageNow && pageNow.id === id) drawPage(pageNow.path);
 }
 function setOn(id, on) {
   const mod = MODS.find((m) => m.id === id); savePrefs(X.toggle(prefs, id, on));
@@ -116,20 +114,34 @@ function setOn(id, on) {
 }
 function savePrefs(p) { prefs = X.normPrefs(p); prefsStore.set(prefs); fill(); bus.emit('parts'); }
 
+/* folded: one line with the part's own summary; a tap opens it, his choice is remembered. The first part of a place is open, the others are folded */
+const isOpen = (rec, i) => { const v = prefs.open[rec.key]; return v == null ? (rec.mod.fold == null ? i === 0 : !rec.mod.fold) : v; };
+function setOpen(rec, open) { prefs = X.normPrefs({ ...prefs, open: { ...prefs.open, [rec.key]: open } }); prefsStore.set(prefs); stop(rec); clear(rec.el); rec.state = 'new'; fill(); const b = rec.el.querySelector('button, a[href], input'); if (b) b.focus({ preventScroll: true }); if (open) rec.el.classList.add('opened'); }
+function fold(rec) {
+  rec.state = 'fold'; rec.ac = new AbortController(); rec.api = makeApi(rec.mod, rec.slot, rec.el, rec.ac.signal); rec.el.classList.remove('opened'); rec.el.classList.add('plx-fold'); rec.el.style.minHeight = '';
+  rec.say = h('small', { text: rec.mod.line }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
+  getCode(rec.mod).p.then(() => glance(rec), () => {});
+}
+function glance(rec) {
+  const m = rec.state === 'fold' && code.get(rec.mod.id) && code.get(rec.mod.id).m; if (!m || typeof m.glance !== 'function') return;
+  const put = (t) => { if (rec.state === 'fold') rec.say.textContent = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90) || rec.mod.line; };
+  try { const r = m.glance(rec.api); if (r && typeof r.then === 'function') r.then(put, (e) => say('glance', rec.mod.id, e)); else put(r); } catch (e) { say('glance', rec.mod.id, e); note('error', { id: rec.mod.id, what: 'glance', e }); }
+}
 function mount(rec) {
-  const { mod } = rec, c = getCode(mod); rec.state = 'loading';
+  const { mod } = rec, c = getCode(mod); rec.state = 'loading'; rec.el.classList.remove('plx-fold');
   if (heights[rec.key] > 0) rec.el.style.minHeight = heights[rec.key] + 'px';   // its size of last time holds the place, so nothing jumps
   if ((strikes[mod.id] || 0) >= 2) { fail(rec, new Error('The planner did not finish opening twice with this part, so it waits.')); return; }
   const go2 = (m) => {
     if (rec.state !== 'loading') return;
     rec.state = 'mounting'; const t0 = performance.now(), ac = rec.ac = new AbortController(); rec.api = makeApi(mod, rec.slot, rec.el, ac.signal);
-    const done = () => { if (rec.state !== 'mounting') return; rec.state = 'on'; rec.el.style.minHeight = ''; keepHeights(); note('mounted', { id: mod.id, slot: rec.slot, ms: performance.now() - t0 }); if (rec.late) { rec.late = false; update(rec); } };
+    const done = () => { if (rec.state !== 'mounting') return; rec.state = 'on'; rec.el.style.minHeight = ''; if (rec.hand) rec.el.appendChild(h('button', { type: 'button', class: 'plx-up', onclick: () => setOpen(rec, false) }, `Fold ${mod.title} away`, ui.ico('chev-d', 'sm'))); keepHeights(); note('mounted', { id: mod.id, slot: rec.slot, ms: performance.now() - t0 }); if (rec.late) { rec.late = false; update(rec); } };
     let r; try { r = guarded(mod.id, () => m.mount(rec.el, rec.api)); } catch (e) { say('mount', mod.id, e); note('error', { id: mod.id, what: 'mount', e }); fail(rec, e); return; }
     if (r && typeof r.then === 'function') r.then(done, (e) => { if (ac.signal.aborted) return; say('mount', mod.id, e); note('error', { id: mod.id, what: 'mount', e }); fail(rec, e); }); else done();
   };
   if (c.m) go2(c.m); else c.p.then(go2, (e) => { if (rec.state === 'loading') { say('load', mod.id, e); note('error', { id: mod.id, what: 'load', e }); fail(rec, e); } });
 }
 function update(rec) {
+  if (rec.state === 'fold') { glance(rec); return; }
   if (rec.state === 'mounting' || rec.state === 'loading') { rec.late = true; return; }
   if (rec.state !== 'on') return;
   if (typing(rec.el)) { rec.late = true; return; }        // he is typing in it: it hears of the change when he leaves the field
@@ -152,27 +164,25 @@ function settle(el) {     // after a move: inner scroll back where it was, entra
   if (el.getAnimations) for (const a of el.getAnimations({ subtree: true })) { try { const t = a.effect.getComputedTiming(); if (Number.isFinite(t.endTime)) a.finish(); } catch (e) { /* an endless one goes on */ } }
   if (last && el.contains(last.el) && D.activeElement !== last.el) { const t = last.el; let c = null; try { c = [t.selectionStart, t.selectionEnd]; } catch (e) { /* not a text field */ } try { t.focus({ preventScroll: true }); if (c && c[0] != null) t.setSelectionRange(c[0], c[1]); } catch (e) { /* gone */ } }
 }
-function fill() {
+function fill(root, redrawn) {
   if (!ready) return;
-  const used = new Set(), fresh = [];
-  for (const slotEl of D.querySelectorAll('[data-plx]')) {
+  const used = new Set();
+  for (const slotEl of (root || D).querySelectorAll('[data-plx]')) {
     const slot = slotEl.dataset.plx; if (!X.SLOT_IDS.includes(slot)) continue;
     const want = X.listFor(slot, MODS, prefs).map((mod) => {
       const key = mod.id + '@' + slot; let r = recs.get(key); used.add(key);
       if (!r) { r = { key, mod, slot, state: 'new', el: h('div', { class: 'plx-mod', 'data-mod': mod.id, 'data-at': slot }) }; recs.set(key, r); }
       return r;
     });
-    if (slot === 'more-top') { want.push(entry()); }
+    if (slot === 'more-top') want.push(entry());
     want.forEach((r, i) => {
-      const at = slotEl.children[i];
-      if (at !== r.el) { const was = r.state !== 'new'; slotEl.insertBefore(r.el, at || null); if (was) fresh.push(r); }
-      if (r.state === 'new') mount(r);
+      const at = slotEl.children[i], moved = at !== r.el; if (moved) slotEl.insertBefore(r.el, at || null);
+      if (r.own) { if (redrawn) r.draw(); return; }
+      if (r.state === 'new') { r.hand = !!prefs.open[r.key]; if (isOpen(r, i)) mount(r); else fold(r); } else if (redrawn || moved) { settle(r.el); if (redrawn) update(r); }
     });
     while (slotEl.children.length > want.length) slotEl.lastChild.remove();
   }
   for (const r of [...recs.values()]) if (!used.has(r.key) && prefs.off.includes(r.mod.id)) { stop(r); r.el.remove(); recs.delete(r.key); }
-  for (const r of fresh) { if (r.own) { r.draw(); continue; } settle(r.el); update(r); }
-  if (pageNow) hidePlanner();
 }
 /* the planner's own row on More: opens the list of parts and the backup */
 let entryRec = null;
@@ -186,51 +196,38 @@ const news = () => (prefs.seen ? MODS.filter((m) => !prefs.seen.includes(m.id)) 
 const BKEY = 'plx.backup.at';
 function lastBackup() { let t = 0; try { t = Number(localStorage.getItem(BKEY)) || 0; } catch (e) { /* none */ } if (!t) return ''; const n = C.daysBetween(C.dayOf(new Date(t)), ui.now().day); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; }
 
-/* ------------------------------------------------------------------ the full pages: planner.html#x/<id>/<rest> */
-let pageNow = null, cold = false, inApp = 0, backY = 0, plannerGo = null, titleWas = '';
-function hidePlanner() {
-  if (!X.parseX(location.hash)) {     // the planner wrote its own address: at its start (it does not know #x/ pages) that is put right; later it means it went somewhere itself
-    if (cold) { cold = false; history.replaceState(null, '', '#x/' + pageNow.id + (pageNow.path ? '/' + encodeURI(pageNow.path) : '')); } else { endPage(); delete H.dataset.plxPage; A.render(); return; }
-  }
-  H.dataset.plxPage = pageNow.id; if (H.dataset.pl === 'today') H.dataset.pl = 'page'; const m = D.getElementById('main'); if (m) m.classList.remove('hs'); D.title = `${pageNow.title} · Olympus`; }
-function endPage() { if (!pageNow) return; const p = pageNow; pageNow = null; if (p.ac) p.ac.abort(); const m = code.get(p.id) && code.get(p.id).m; if (m && typeof m.closePage === 'function') run(p.id, 'closePage', () => m.closePage(p.api)); if (A.drag && A.drag.plx === p.id) A.drag = null; const t = D.getElementById('thm-btn'), s = D.querySelector('.wc-head [data-theme-slot]'); if (t && s) s.appendChild(t); p.root.remove(); bus.emit('close', { id: p.id }); }
-function closePage() { if (!pageNow) return; const slotY = backY; endPage(); delete H.dataset.plxPage; if (titleWas) D.title = titleWas; A.render(); window.scrollTo({ top: slotY, behavior: 'instant' }); }
-function openPage(id, path, force) {
-  if (!ready) return;
-  if (pageNow && pageNow.id === id && pageNow.path === path && !force) return;
-  if (!pageNow) { backY = window.scrollY || 0; titleWas = D.title; } const same = pageNow && pageNow.id === id; endPage();
-  const mod = MODS.find((m) => m.id === id), own = id === 'parts', title = own ? 'Planner parts' : mod ? mod.title : 'Not here';
-  const body = h('div', { class: 'plx-body' }), slot = h('span', { class: 'thm-slot', 'data-plx-theme': '' });
-  const root = h('div', { class: 'plx-page' + (same || force ? '' : ' in'), id: 'plxPage', role: 'region', 'aria-label': title },
-    h('header', { class: 'plx-head' }, h('button', { type: 'button', class: 'plx-back', 'aria-label': 'Back', onclick: back }, ui.ico('back', 'lg')), h('div', { class: 'plx-ttl' }, h('h1', { text: title }), h('p', { class: 'wc-sub', text: own ? 'What is on, and your backup' : (mod && mod.line) || '' })), slot), body);
-  const ac = new AbortController(); pageNow = { id, path, title, root, ac };
-  if (!X.parseX(location.hash)) history.replaceState(null, '', '#x/' + id + (path ? '/' + encodeURI(path) : ''));
-  hidePlanner();
-  (D.getElementById('main') || D.body).appendChild(root);
-  const tb = D.getElementById('thm-btn'); if (tb) slot.appendChild(tb);
-  window.scrollTo({ top: 0, behavior: 'instant' }); bus.emit('open', { id, path });
-  if (own) { partsPage(body, ac.signal); return; }
-  if (!mod) { body.appendChild(ui.wcEmpty('This page is not in the planner on this phone. If it is new, close the app and open it again.', 'Back to Today', () => go('daily'))); return; }
-  const mine = pageNow, api = mine.api = makeApi(mod, 'page', body, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(body).appendChild(sorry(id, title, e, () => again(id), true)); };
-  const c = getCode(mod), draw = (m) => { if (pageNow !== mine) return; const t0 = performance.now(); if (typeof m.page !== 'function') { body.appendChild(ui.wcEmpty(`${title} has no page of its own: it lives on your planner.`, 'Back to Today', () => go('daily'))); return; } let r; try { r = guarded(id, () => m.page(body, api)); } catch (e) { bad(e); return; } const ok = () => note('paged', { id, ms: performance.now() - t0 }); if (r && r.then) r.then(ok, bad); else ok(); };
-  if (c.m) draw(c.m); else { const w = setTimeout(() => { if (pageNow === mine && !body.firstChild) body.appendChild(h('p', { class: 'wc-meta plx-wait', text: 'Opening…' })); }, 250); c.p.then((m) => { clearTimeout(w); if (pageNow === mine) clear(body); draw(m); }, (e) => { clearTimeout(w); bad(e); }); }
+/* ------------------------------------------------------------------ the full pages: planner.html#x/<id>/<rest>
+ * planner.js owns the route, the header and the way back; it gives an empty element. It knows #x/<id> only: the rest of the address is kept here. */
+let pageNow = null, asked = null;
+const hashFor = (id, path) => '#x/' + id + (path ? '/' + encodeURI(path) : '');
+const takePath = (id) => { const p = asked && asked.id === id ? asked.path : ''; asked = null; return p; };
+addEventListener('hashchange', (e) => { let to = location.hash; try { to = new URL(e.newURL).hash; } catch (x) { /* an old phone */ } const x = X.parseX(to); if (!x) return;   // e.newURL: the planner may have shortened the address already
+  if (pageNow && pageNow.id === x.id) { if (x.path !== pageNow.path) drawPage(x.path); } else asked = x; }, true);
+function endPage() {
+  const p = pageNow; if (!p) return; pageNow = null; if (p.ac) p.ac.abort();
+  const m = code.get(p.id) && code.get(p.id).m; if (m && typeof m.closePage === 'function' && p.api) run(p.id, 'closePage', () => m.closePage(p.api));
+  if (A.drag && A.drag.plx === p.id) A.drag = null; bus.emit('close', { id: p.id });
 }
-function back() { if (inApp > 0) { inApp--; history.back(); } else go('daily'); }
+function drawPage(path) {
+  const { id, el } = pageNow; endPage(); clear(el); el.classList.add('plx-body');
+  const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
+  bus.emit('open', { id, path });
+  if (id === 'parts') { partsPage(el, ac.signal); return; }
+  const api = mine.api = makeApi(mod, 'page', el, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(el).appendChild(sorry(id, mod.title, e, () => again(id), true)); };
+  const c = getCode(mod), draw = (m) => {
+    if (pageNow !== mine) return; const t0 = performance.now(); let r;
+    if (typeof m.page !== 'function') { el.appendChild(ui.wcEmpty(`${mod.title} has no page of its own: it lives on your planner.`, 'Back to Today', () => go('daily'))); return; }
+    try { r = guarded(id, () => m.page(el, api)); } catch (e) { bad(e); return; } const ok = () => { broke.delete(id); note('paged', { id, ms: performance.now() - t0 }); }; if (r && r.then) r.then(ok, bad); else ok();
+  };
+  if (c.m) draw(c.m); else { const w = setTimeout(() => { if (pageNow === mine && !el.firstChild) el.appendChild(h('p', { class: 'wc-meta plx-wait', text: 'Opening…' })); }, 250); c.p.then((m) => { clearTimeout(w); if (pageNow === mine) clear(el); draw(m); }, (e) => { clearTimeout(w); bad(e); }); }
+}
 /** go('x/focus') · go('x/focus/now') · go('daily' | 'weekly' | 'goals' | 'tasks' | 'more/habits', { day }) */
 function go(to, params) {
   const t = String(to || '').replace(/^#/, ''), x = X.parseX(t);
-  if (x) { if (location.hash !== '#' + t) { inApp++; location.hash = '#' + t; } else openPage(x.id, x.path); return; }
-  if (pageNow) { endPage(); delete H.dataset.plxPage; inApp = 0; }
-  if (plannerGo) plannerGo(t || 'daily', params);
+  if (!x) { plannerGo(t || 'daily', params); return; }
+  if (!pageNow || pageNow.id !== x.id) asked = x;
+  if (location.hash !== hashFor(x.id, x.path)) location.hash = hashFor(x.id, x.path);   // a step of its own: the phone's back gesture returns
 }
-/* the planner's own A.go: the same function wherever a part calls it from, set before or after planner.js runs */
-plannerGo = typeof A.go === 'function' && A.go.length ? A.go : null;
-Object.defineProperty(A, 'go', { configurable: true, enumerable: true, get: () => go, set: (f) => { if (f !== go) plannerGo = f; } });
-const first = X.parseX(location.hash);
-addEventListener('hashchange', (e) => {
-  const x = X.parseX(location.hash);
-  if (x) { e.stopImmediatePropagation(); openPage(x.id, x.path); } else if (pageNow) { inApp = Math.max(0, inApp - 1); const r = location.hash; closePage(); if (location.hash !== r) location.hash = r; }
-}, true);
 
 /* ------------------------------------------------------------------ Planner parts: on / off, order, backup */
 function partsPage(root, signal) {
@@ -307,7 +304,7 @@ async function saveFile() {
   try { const f = new File([text], name, { type: 'application/json' }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); done(); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); D.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); done();
 }
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageNow && !e.defaultPrevented && !D.querySelector('dialog[open]') && !typing(pageNow.root)) back(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageNow && !e.defaultPrevented && !D.querySelector('dialog[open]') && !typing(pageNow.el)) { const b = D.getElementById('wcBack'); if (b && !b.hidden) b.click(); } });
 
 /* ------------------------------------------------------------------ errors that come later (a part's own timers and taps) */
 const late = new Map();
@@ -319,30 +316,37 @@ function blame(e, text) {
 addEventListener('error', (e) => blame(e.error, e.filename)); addEventListener('unhandledrejection', (e) => blame(e.reason));
 
 /* ------------------------------------------------------------------ the clock, other tabs, the theme */
-let min = -1, day = ''; const clock = () => { const t = ui.now(); if (t.min !== min) { const m0 = min; min = t.min; if (m0 >= 0) bus.emit('minute', t); } if (t.day !== day) { const d0 = day; day = t.day; if (d0) { bus.emit('day', t); for (const r of recs.values()) if (r.el.isConnected && !r.own) update(r); } } };
-clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
+let min = -1, day = ''; const clock = () => { if (!ui) return; const t = ui.now(); if (t.min !== min) { const m0 = min; min = t.min; if (m0 >= 0) bus.emit('minute', t); } if (t.day !== day) { const d0 = day; day = t.day; if (d0) { bus.emit('day', t); for (const r of recs.values()) if (r.el.isConnected && !r.own) update(r); } } };
 D.addEventListener('visibilitychange', () => { if (!D.hidden) clock(); bus.emit(D.hidden ? 'hide' : 'show'); });
 addEventListener('storage', (e) => { if (e.key === null || (e.key && e.key.startsWith(X.PRE))) { if (e.key === null || e.key === X.PREFS_KEY) { prefs = X.normPrefs(prefsStore.get()); fill(); bus.emit('parts'); } S.changed(e.key); } });
 addEventListener('pageshow', (e) => { if (e.persisted) { prefs = X.normPrefs(prefsStore.get()); S.changed(null); fill(); } });
+/* the address the app was opened with: the planner has already shortened #x/focus/now to #x/focus when this file arrives */
+let COLD = ''; try { COLD = new URL(performance.getEntriesByType('navigation')[0].name).hash; } catch (e) { /* the page opens at its start */ }
 new MutationObserver(() => bus.emit('theme', { dark: H.dataset.theme === 'dark' })).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ------------------------------------------------------------------ start */
-if (!D.querySelector('link[data-plx-css]')) D.head.appendChild(h('link', { rel: 'stylesheet', href: new URL('./host.css?v=1', HERE).href, 'data-plx-css': '' }));
+if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./host.css?v=1', HERE).href; l.dataset.plxCss = ''; D.head.appendChild(l); }
 const LKEY = 'plx.manifest';
 async function manifest() {
   if (DEV && DEV.manifest) return DEV.manifest;
   try { const r = await fetch(new URL('./manifest.json', HERE), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { /* only for no signal */ } return j; } catch (e) { try { return JSON.parse(localStorage.getItem(LKEY)) || { modules: [] }; } catch (x) { return { modules: [] }; } }
 }
-const hasSlot = (n) => n.nodeType === 1 && (n.matches('[data-plx]') || n.querySelector('[data-plx]'));
-async function start() {
-  const man = manifest(); if (D.readyState === 'loading') await new Promise((r) => D.addEventListener('DOMContentLoaded', r, { once: true }));
-  const N = X.normManifest(await man); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true;
-  /* the planner clears and redraws its view: a new slot is filled in the same task, before anything is painted */
-  new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some(hasSlot))) fill(); else if (pageNow && H.dataset.pl === 'today') hidePlanner(); }).observe(D.getElementById('main') || D.body, { childList: true, subtree: true });
-  fill(); if (first) { cold = !window.PLANNER; openPage(first.id, first.path); }
-  bus.emit('ready');
+let isReady = null; const whenReady = new Promise((r) => { isReady = r; });
+export async function start(o) {
+  if (ui) return; ({ C, ui, A } = o); plannerGo = o.go; clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
+  const N = X.normManifest(await manifest()); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true; isReady();
+  fill(); bus.emit('ready');
   /* the other parts' code warms up when the phone has nothing to do */
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); snaps().then((M) => M.keep(ui.now().day, () => X.makeBackup(entriesNow(), Date.now()))).catch(() => {}); });
 }
-window.OlyPlx = { go, fill, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
-start();
+window.OlyPlx = { go, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
+/** after every redraw of the planner: root holds this page's places */
+export function scan(root) { fill(root, true); }
+/** the part's own page into the empty el; { title, line } for the header, false when there is no such part */
+export async function page(id, el) {
+  if (id === 'parts' || X.idOk(id)) { const first = asked || X.parseX(COLD); COLD = ''; if (!asked && first && first.id === id) asked = first; }
+  await whenReady; const mod = MODS.find((m) => m.id === id); if (id !== 'parts' && !mod) return false;
+  if (!el.isConnected) return false; pageNow = { id, el, path: '' }; drawPage(takePath(id));
+  return id === 'parts' ? { title: 'Planner parts', line: 'What is on, and your backup' } : { title: mod.title, line: mod.line };
+}
+export function leave(id, el) { if (pageNow && pageNow.el === el) endPage(); }

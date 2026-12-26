@@ -9,6 +9,11 @@
    "p": "renaissance/plx/host.js"
   },
   {
+   "t": "The planner does not get longer: the first part in a place is open, the others are one line with their own summary and open with a tap; the choice is remembered",
+   "k": "new",
+   "p": "renaissance/plx/host.js"
+  },
+  {
    "t": "A part that breaks folds into a calm card with Try again and Turn it off; the rest of the planner goes on",
    "k": "new",
    "p": "renaissance/plx/host.js"
@@ -59,19 +64,23 @@
    "p": "tools/plx_check.mjs"
   },
   {
-   "t": "46 checks on the real planner page with parts broken on purpose, in under 10 seconds",
+   "t": "53 checks on the real planner page with parts broken on purpose, in about 10 seconds",
    "k": "test",
    "p": "tests/test_w26_p-host.mjs"
+  },
+  {
+   "t": "Fixed: an address like #x/focus/now lost its last piece when the planner redrew; it now arrives whole, also from a cold start",
+   "k": "fix",
+   "p": "renaissance/plx/host.js"
   }
  ],
  "wire": [
-  "renaissance/planner.html, on its own line BEFORE <script type=\"module\" src=\"planner.js...\">: <script type=\"module\" src=\"plx/host.js?v=1\"></script>",
   "captain, after merging the parts and after bump_versions: python tools/plx_manifest.py --apply",
   "renaissance/wccore.js keyOk: replace !k.startsWith(PLANNER_PREFIX) with !(k.startsWith(PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
-  "renaissance/wcmore.js plannerEntries: replace k.startsWith(W.PLANNER_PREFIX) with (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
-  "places, inside #view (p-look): <div data-plx=\"today-top\"></div> and the same for today-mid today-end week-top week-end goals-top goals-end later-top more-top"
+  "renaissance/wcmore.js plannerEntries: replace k.startsWith(W.PLANNER_PREFIX) with (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))"
  ],
  "left": [
-  "planner.html does not load the host until the wire line is in (p-look owns that file)"
+  "The planner's own Export on Settings leaves the parts out until the two wccore / wcmore lines are in; the backup on Planner parts already has them",
+  "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only"
  ]
 }
