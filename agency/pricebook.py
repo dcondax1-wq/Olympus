@@ -119,6 +119,8 @@ def check(book: dict | None = None) -> list:
     try:                                                   # the caller portal's proposal prices (agency/proposal.py), drawn from this book
         from agency import proposal as PR
         want("portal/price.json", _j("tools/web_public/agency/portal/price.json") == PR.price_doc(b), "not what the book says: run python -m agency.proposal")
+        for line in PR.problems():                         # the closing kit's own copies (offers/book.json, the agreement page), wave 12-26
+            want("closing kit", False, line)
     except (ImportError, OSError, ValueError, KeyError, StopIteration) as e:
         want("portal/price.json", False, f"cannot check: {e}")
     ps = _t("agency/portal.py")

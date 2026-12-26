@@ -10,7 +10,7 @@
 
 Generated: portal/price.json (the caller portal), offers/book.json (the closing kit on the phone), offers/paper/agreement-full.html (docs/agency/
 AGREEMENT.md as a page). The words are in offers/closing.json, the pages in offers/paper/; offers/closecore.js is this file's twin on the phone and
-tests/test_w26_a-sales.py proves that both draw the same page, byte for byte. Extra intake fields, all optional: contact, pay, avg_job.
+tests/test_w26_a-sales.py proves that both draw the same page, byte for byte. Extra intake fields, all optional: contact, pay, avg_job, color.
 It sends nothing: the owner sends every paper himself. Stdlib only."""
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def full_template(md: str | None = None) -> str:
         elif not s:
             flush()
             if not head_done and any("{{date}}" in x for x in out):     # which way they pay, right under the date line
-                out.append("<p><b>Payment option:</b> {{pay_choice}}</p>")
+                out.append('<p class="opts"><b>Payment option:</b>{{#pay_choice}}<span class="ln{{#box}} opt{{/box}}">{{#box}}<i class="box"></i>{{/box}}<span>{{t}}</span></span>{{/pay_choice}}</p>')
                 head_done = True
         elif items:
             items[-1] += " " + s
@@ -191,10 +191,10 @@ def render(tpl: str, ctx: dict) -> str:
     return walk(tpl, [ctx])
 
 
-def accent_of(c) -> str:
-    """The brand colour, darkened until white words on it can be read (4.5 to 1)."""
+def readable(c) -> str:
+    """A colour, darkened until white words on it can be read (4.5 to 1)."""
     m = re.fullmatch(r"#([0-9a-fA-F]{6})", str(c or ""))
-    rgb = [int((m.group(1) if m else "7c5cff")[i:i + 2], 16) for i in (0, 2, 4)]
+    rgb = [int((m.group(1) if m else "1f4e79")[i:i + 2], 16) for i in (0, 2, 4)]
 
     def lum(v):
         a = [x / 255 / 12.92 if x / 255 <= .03928 else ((x / 255 + .055) / 1.055) ** 2.4 for x in v]
@@ -202,6 +202,19 @@ def accent_of(c) -> str:
     while 1.05 / (lum(rgb) + .05) < 4.5:
         rgb = [math.floor(x * .95) for x in rgb]
     return "#" + "".join(f"{x:02x}" for x in rgb)
+
+
+def client_color(intake: dict, words: dict) -> str:
+    """The sketch wears a colour that suits their trade, or their own ("color": "#0a66a8" in the client file)."""
+    own, trade = _s(intake.get("color")), _s(intake.get("trade")).lower()
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", own):
+        return readable(own)
+    return readable(next((c for rx, c in words["trade_colors"] if re.search(rx, trade)), words["trade_color_default"]))
+
+
+def lines_of(text: str) -> list:
+    """One term as lines; a line that starts with [  ] gets a drawn box to tick."""
+    return [{"box": x.startswith("[  ] "), "t": x.removeprefix("[  ] ")} for x in text.split("\n")]
 
 
 def brand_missing(brand: dict) -> bool:
@@ -281,10 +294,10 @@ def model(intake: dict, book: dict, brand: dict, words: dict, today: dt.date, pa
     price_key = "price_engine" if engine else {"once": "price_once", "none": "price_none", "both": "price_both"}[how]
     keys = ["work", price_key, "invoice", "time" if pid == "starter" else "time_other", "changes", "own", "care_engine" if engine else "care", "results", "end"]
     pay_choice = {"once": f"pay once, {v['setup']}", "none": f"nothing upfront, {v['nu_monthly']} a month for {v['nu_months']} months",
-                  "both": f"[  ] pay once, {v['setup']}   [  ] nothing upfront, {v['nu_monthly']} a month for {v['nu_months']} months"}[how]
+                  "both": f"[  ] pay once, {v['setup']}\n[  ] nothing upfront, {v['nu_monthly']} a month for {v['nu_months']} months"}[how]
     marks = ([words["warnings"]["sample"]] if intake.get("sample") else []) + ([words["warnings"]["brand"]] if brand_missing(brand) else [])
     addr = ", ".join(x for x in (_s(intake.get("address")), town, " ".join(y for y in (_s(intake.get("state")), _s(intake.get("zip"))) if y)) if x)
-    m = {"v": 1, "package": pid, "package_name": pk["name"], "pay": how, "mark": marks, "accent": accent_of(brand.get("accent")), "on_accent": "#ffffff",
+    m = {"v": 1, "package": pid, "package_name": pk["name"], "pay": how, "mark": marks, "client_color": client_color(intake, words),
          "agency": agency, "date": day_words(today), "valid": v["valid"], "biz": biz, "title": F(w["title"]), "title_tag": f"Proposal for {biz}", "lead": F(w["lead"]),
          "facts": [{"k": k, "v": x} for k, x in facts if x],
          "sketch_line": _s(intake.get("tagline")) or (f"{svc[0][0]} in {town}" if svc and town else biz), "sketch_call": f"Call {phone}" if phone else "Call now",
@@ -292,11 +305,11 @@ def model(intake: dict, book: dict, brand: dict, words: dict, today: dt.date, pa
          "pay_h": "The price, two ways" if how == "both" else "The price", "pays": pays, "fine": fine, "steps": kv(w["steps"]), "clock": F(w["clock"]),
          "need": [{"k": k, "v": words["have"] if has[i] else x, "got": has[i]} for i, k, x in words["need"]], "next": [F(x) for x in words["next"]], "honest": words["honest"],
          "foot": ". ".join(x for x in (agency, contact_line, f"These prices hold until {v['valid']}") if x) + ".",
-         "agr_title": a["title"], "agr_title_tag": f"Agreement summary for {biz}", "agr_intro": F(a["intro"]), "terms": kv([a["items"][k] for k in keys]),
+         "agr_title": a["title"], "agr_title_tag": f"Agreement summary for {biz}", "agr_intro": F(a["intro"]), "terms": [{"k": a["items"][k][0], "lines": lines_of(F(a["items"][k][1]))} for k in keys],
          "agr_note": a["full"] if pid == "starter" else a["draft"], "agr_accept": a["accept"],
          "full_title_tag": f"Website Services Agreement for {biz}", "client_address": addr or "________________", "signer": _s(intake.get("contact")) or "________________",
          "agency_postal": _s(brand.get("postal")) or "________________", "agency_email": _s(brand.get("email")), "domain_or": _s(intake.get("domain")) or "a domain we agree on",
-         "pay_choice": pay_choice, "has_full": pid == "starter",
+         "pay_choice": lines_of(pay_choice), "has_full": pid == "starter",
          "followups": [{"id": f["id"], "day": f["day"], "label": f["label"], "subject": F(f["subject"]), "body": F(f["body"])} for f in words["followups"]]}
     return m
 
@@ -319,7 +332,7 @@ def followup_text(m: dict) -> str:
 def papers(m: dict) -> dict:
     """{file name: text} for one client."""
     P = os.path.join(OFFERS, "paper")
-    ctx = {**m, "css": _text(os.path.join(P, "paper.css"))}
+    ctx = {**m, "css": _text(os.path.join(P, "fonts.css")) + _text(os.path.join(P, "paper.css"))}
     files = {"proposal.html": render(_text(os.path.join(P, "proposal.html")), ctx), "agreement.html": render(_text(os.path.join(P, "agreement.html")), ctx),
              "proposal.txt": proposal_text(m), "followups.txt": followup_text(m)}
     if m["has_full"]:

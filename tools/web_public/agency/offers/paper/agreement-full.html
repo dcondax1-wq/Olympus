@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{{full_title_tag}}</title>
-<style>{{{css}}}:root{--accent:{{accent}};--on:{{on_accent}}}</style>
+<style>{{{css}}}</style>
 </head>
 <body>
 {{#mark}}<p class="mark">{{.}}</p>
@@ -15,7 +15,7 @@
 <p><b>Between:</b> {{agency}} ("we"), {{agency_postal}}, {{agency_email}}</p>
 <p><b>and:</b> {{biz}} ("you"), {{client_address}}, signed by {{signer}}</p>
 <p><b>Date:</b> {{date}} · <b>Package:</b> Starter site for {{domain_or}}</p>
-<p><b>Payment option:</b> {{pay_choice}}</p>
+<p class="opts"><b>Payment option:</b>{{#pay_choice}}<span class="ln{{#box}} opt{{/box}}">{{#box}}<i class="box"></i>{{/box}}<span>{{t}}</span></span>{{/pay_choice}}</p>
 <h2>1. What we build</h2>
 <ul><li><b>Starter site, $1,500 once:</b> up to 5 pages (home, services, about, reviews, contact), tap-to-call, a contact form that emails you, your logo, photos and words, works on every phone, your own domain set up <b>in your name</b>, your Google Business Profile linked.</li><li>Anything else (more pages, a shop, booking software, writing, photography) is priced in writing <b>before</b> we start. No surprise bills.</li></ul>
 <h2>2. Price and how you pay</h2>
