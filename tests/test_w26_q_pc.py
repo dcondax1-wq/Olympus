@@ -160,6 +160,14 @@ def main() -> int:
     s = r[r.index("$sleepSet = "):]
     check("the evening hibernate is never made up later (PC off at that time)", "-StartWhenAvailable" not in s[:s.index("-MultipleInstances")]
           and "the PC was off then" in text("scripts/schedule_pc_run.ps1"))
+    r = text("scripts/one_time_setup.ps1")
+    u = text("UPDATE.bat")
+    check("no new code goes in while the bot still runs (UPDATE, ONE_TIME_SETUP)", "goto :notstopped" in u[u.rindex("stop_bot.ps1"):u.rindex("autoupdate --pull")]
+          and 0 < r.index("The bot did not stop, so nothing was changed") < r.index("engine.autoupdate --source-status"))
+    check("PUBLISH_NQ: a failed publish shows red (pc_publish answers 0 unless --strict), the setup knows the task is still made",
+          "$Script --strict" in text("scripts/publish_nq.ps1") and "$LASTEXITCODE -eq 3" in text("scripts/setup_everything.ps1"))
+    check("PC_CARE: a missed pause of Windows search is never made up later", "if ($t[0] -eq $IdxPause) { $set.StartWhenAvailable = $false }" in text("scripts/pc_care.ps1"))
+    check("Clean my PC ends when its window was closed during the work", "if ($script:Gone) { $script:Phase = 'closed' }" in text("scripts/big_clean.ps1"))
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

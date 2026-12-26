@@ -99,9 +99,11 @@ if (-not $Now) {
 
 Write-Host ''
 Write-Host 'Publishing once now (this can take a minute)...'
-& $Python -X utf8 $Script
+& $Python -X utf8 $Script --strict
 $pubCode = $LASTEXITCODE
 if ($pubCode -ne 0) { Write-Host '[FIX] This publish did not work (the lines above say why). The last good site stays up; the next try is in 15 minutes.' -ForegroundColor Red }
 Write-Host ''
 Write-Host "Settings folder (outside the repo, never uploaded): $Home1"
-exit $pubCode
+# 3 = the task is made, only this one publish failed (scripts\setup_everything.ps1 step 1c reads it); 1 = no task
+if ($pubCode -ne 0) { exit 3 }
+exit 0

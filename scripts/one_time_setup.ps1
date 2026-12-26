@@ -205,6 +205,7 @@ if ($LASTEXITCODE -eq 1 -or $LASTEXITCODE -eq 2) {
     if ($ans -notmatch '^[Yy]') { Say-Fix "Stopped: run ONE_TIME_SETUP again after the trade closes (best after 16:00 ET)"; exit 1 }
 }
 & $PsExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'stop_bot.ps1') -KeepAutostart | Out-Host
+if ($LASTEXITCODE -ne 0) { Say-Fix "The bot did not stop, so nothing was changed: restart this PC, then run ONE_TIME_SETUP again"; exit 1 }
 Say-Ok "Bot stopped (it restarts at the end of this setup)"
 # the new version comes the way every update comes (engine\autoupdate.py, update_source.json: the one home, branch pc). Never a plain
 # "git pull origin main": that is the retired account, and the main branch of the home holds only a README.
