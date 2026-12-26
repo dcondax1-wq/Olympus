@@ -67,6 +67,25 @@ class Chain(unittest.TestCase):
         s = watch.to_snap("solana:Aa", {"dexId": "pumpswap", "priceUsd": "0.0000011", "priceNative": "0.0000000183", "liquidity": {"usd": 1060, "base": 9.6e8, "quote": 0.02}}, 1)
         self.assertLess(s["liq"], 3)
 
+    def test_jump_lands_just_after_the_moment(self):
+        from unittest import mock
+        asked = []
+
+        def node(url, method, params, tries=1):             # a pretend chain: one block every 0.31 s, every 7th slot empty
+            slot = params[0]
+            t = 1000000 + int(slot * 0.31)
+            if slot % 7 == 0:
+                return True, None
+            asked.append(method)
+            return True, t if method == "getBlockTime" else {"blockTime": t, "signatures": ["s%d" % slot]}
+        with mock.patch.object(chain.net, "rpc", node):
+            slot = 50000
+            for back in (30, 400, 5000):
+                at = 1000000 + int(slot * 0.31) - back
+                got = chain.block_mark(slot, 1000000 + int(slot * 0.31), at)
+                self.assertTrue(got, back)
+                self.assertTrue(1 <= 1000000 + int(int(got[1:]) * 0.31) - at <= 6)
+
     def test_two_sources_agree(self):
         from memelab.data import check
         got = check.run()

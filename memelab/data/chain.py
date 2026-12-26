@@ -48,8 +48,34 @@ def sigs(addr, before=None, limit=1000, old=False):
     return r if ok else None
 
 
+def block_mark(slot, t, at):
+    """A bookmark right at the moment `at`: a transaction of a block 1 to 6 seconds after it. (slot, t) = a known block nearby. Blocks come about every 0.21 seconds
+    (measured 12-26); every guess is checked against the real block time, so a change of pace only costs a call."""
+    pace, s1, t1 = 0.213, slot, t
+    for _ in range(5):
+        goal = round(s1 - (t1 - at - 3) / pace)
+        for k in range(4):                                  # some slots hold no block: take the next one
+            ok, bt = net.rpc(OLD_SIGS, "getBlockTime", [goal + k], tries=1)
+            if ok and bt:
+                break
+        else:
+            return None
+        goal += k
+        if 1 <= bt - at <= 6:
+            for u in (OLD_SIGS, OLD_TX, DEEP):
+                ok, r = net.rpc(u, "getBlock", [goal, {"transactionDetails": "signatures", "rewards": False, "maxSupportedTransactionVersion": 1}], tries=1)
+                if ok and r and r.get("signatures"):
+                    return r["signatures"][0]
+            return None
+        if abs(goal - slot) > 200 and bt != t:
+            pace = min(0.6, max(0.1, (t - bt) / (slot - goal)))
+        s1, t1 = goal, bt
+    return None
+
+
 def upto(addr, at, book, old=False, pages=5):
-    """Good transactions of `addr` at or before the moment `at`, newest first. The first minutes of a coin are crowded, so it pages back until it is there. None = no answer."""
+    """Good transactions of `addr` at or before the moment `at`, newest first. The first minutes of a coin are crowded (4,000 trades in a few minutes happens): when one
+    page does not reach back far enough, jump to the block of that moment instead of leaving the busiest coins out. None = no answer."""
     for n in range(pages):
         r = sigs(addr, book, 40 if n == 0 else 1000, old)
         if r is None:
@@ -57,7 +83,8 @@ def upto(addr, at, book, old=False, pages=5):
         good = [x for x in r if not x["err"] and x["blockTime"] <= at]
         if good or not r:
             return good
-        book = r[-1]["signature"]
+        jump = block_mark(r[-1]["slot"], r[-1]["blockTime"], at) if n == 0 and r[-1]["blockTime"] - at > 3 else None
+        book = jump or r[-1]["signature"]
     return None
 
 
@@ -303,7 +330,7 @@ def looks(workers=6, budget=600, days=11):
     """Fill the looks that are due and missing: the first one for everybody, then the later ones, pools with real money in them before the tiny ones.
     A look already covered by a now_look in the loader's window is skipped. No answer from the node = no line (= unknown), never a guess."""
     end = time.time() + budget
-    ps = [p for p in loader.pools("graduated") if p["address"] in vaults()]
+    ps = [p for p in loader.pools("graduated") if p["address"] in vaults() and (vaults()[p["address"]][2] == WSOL or vaults()[p["address"]][2] in STABLE)]
     if not ps:
         return 0, 0
     fill_pretend()
