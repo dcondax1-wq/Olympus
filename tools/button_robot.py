@@ -35,7 +35,8 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 BUILT = re.compile(r"^(data\.json|home\.json|intel\.json|live\.json|lab/|study/|money/|icons/|runs/|charts/|replays/|writeups/|datacity/|props/|api/|kalshi/(?:kit\.json|\w+\.py|\w+\.md)$|pc/move_bot\.ps1$)")
 NOT_PUBLISHED = ("charts/", "replays/", "writeups/", "mind/", "fx/")          # tools/pc_publish.LITE_EXCLUDE + the space.html source folder
 # asked for only on the PC's own link (or answered calmly when missing): read by hand 12-26, each line says who asks
-OPTIONAL = {"agency/my_leads.json": "agency.js skips it on github.io", "business/business.json": "business.js asks on the PC link only",
+OPTIONAL = {"business/lab_pc.json": "the PC's own nightly file; the page then reads lab.json",
+            "agency/my_leads.json": "agency.js skips it on github.io", "business/business.json": "business.js asks on the PC link only",
             "day/day.json": "planner.js asks on the PC link only", "day/inbox.json": "planner.js asks on the PC link only",
             "money/household.json": "household.js asks on the PC link only", "inbox/board": "a POST to the PC's own link",
             "kalshi.json": "the PC publishes it when the Kalshi server is linked; asked once",
