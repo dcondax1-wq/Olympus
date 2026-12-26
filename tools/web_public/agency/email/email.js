@@ -260,7 +260,7 @@ const DO = {
   },
   async proof() {
     const w = window.open('', '_blank'), plan = M.planFor(S.shop, ids()), im = {}; for (const p of plan) im[p.id] = 'data:image/jpeg;base64,' + M.b64(await pic(S.shop.trade, p.id, S.shop.color));
-    const html = M.proofHtml(plan, S.shop, { sample: isSample(), frame: (p, m) => `<iframe class="f" title="Email" style="height:900px" srcdoc="${esc(M.renderEmail(m, S.shop, { first: M.PREVIEW_FIRST, hero: im[p.id], photo: (b) => b.src }))}" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px'"></iframe>` });
+    const html = M.proofHtml(plan, S.shop, { sample: isSample(), frame: (p, m) => M.frameHtml(M.renderEmail(m, S.shop, { first: M.PREVIEW_FIRST, hero: im[p.id], photo: (b) => b.src })) });
     const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); if (w) w.location = u; else location.href = u; setTimeout(() => URL.revokeObjectURL(u), 120000);
   },
   copyhtml() { clip(M.renderEmail(msg(), S.shop, { platform: S.platform, hero: 'images/' + fid() + '.jpg', photo: (b) => b.src }), 'Copied. The picture is in the pack'); },
