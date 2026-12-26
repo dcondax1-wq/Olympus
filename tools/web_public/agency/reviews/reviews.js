@@ -212,3 +212,6 @@ addEventListener('storage', e => { if (e.key === KEY && !dlg.open) { S = load();
 if (/^#(today|cards|score|text)$/.test(location.hash)) tab = location.hash.slice(1);
 draw();
 fetch('../offers/offers.json').then(r => r.json()).then(j => { const x = (j.extras || []).find(q => q.id === 'textback'); if (x && x.price > 0 && x.monthly > 0) { const same = x.price === price.price && x.monthly === price.monthly && x.monthly_hard === price.monthly_hard; price = x; if (!same && tab === 'text') draw(); } }).catch(() => {});
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+offer('reviews', (j) => { const n = K.fromIntake(j); if (!n) return false; const old = S.clients.find((x) => x.name === n.name); const x = old || K.clean({ clients: [n] }).clients[0]; if (!old) S.clients.push(x); S.at = x.id; save(); tab = 'cards'; draw(true); }, 'main');

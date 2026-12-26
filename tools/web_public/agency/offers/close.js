@@ -240,3 +240,6 @@ function handoff() {
     $('main').replaceChildren(el('h2', { text: 'It did not open' }), el('p', { class: 'sub', text: 'Your clients are safe on this phone. Check your signal and try again.' }), el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Try again', onclick: () => location.reload() })));
   }
 })();
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+offer('close', (j) => { const old = S.deals.find((d) => d.data && d.data.name === j.name); if (old) { S.cur = old.id; save(); } else { const p = C.findPackage(D.book, j.package) || C.findPackage(D.book, 'starter'); newDeal(C.fromIntake({ ...j, package: p.id })); } q = 0; go('talk'); }, 'main');

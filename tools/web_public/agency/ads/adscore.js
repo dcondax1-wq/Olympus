@@ -9,11 +9,13 @@ const txt = (v, n = 80) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' 
 /* one intake in, one clean intake out. Unknown or broken values fall back, never throw. */
 export function clean(raw) {
   const r = raw && typeof raw === 'object' ? raw : {}, t = trade(r.trade), m = r.money || {};
-  const ids = t.services.map(s => s.id), picked = Array.isArray(r.services) ? ids.filter(i => r.services.includes(i)) : ids.slice(0, 3);
+  const ids = t.services.map(s => s.id), said = (Array.isArray(r.services) ? r.services : []).map(s => String(Array.isArray(s) ? s[0] : s).toLowerCase()),   // ids, or the agency intake's own words: [name, line]
+    word = s => String(s.name || s.id).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3),
+    picked = Array.isArray(r.services) ? t.services.filter(s => said.some(x => x === s.id || word(s).some(w => x.includes(w)))).map(s => s.id) : ids.slice(0, 3);
   const facts = {};
   for (const [k, v] of Object.entries(r.facts && typeof r.facts === 'object' ? r.facts : {})) if (/^[a-z]+$/.test(k) && v) facts[k] = v === true ? true : txt(v, 24);
-  const site = txt(r.site, 200), url = site && !/^https?:\/\//i.test(site) ? 'https://' + site : site;
-  return {v: 1, sample: !!r.sample, business: txt(r.business, 60), town: txt(r.town, 40), state: txt(r.state, 20), trade: t.id, phone: txt(r.phone, 24), email: txt(r.email, 100),
+  const site = txt(r.site || r.domain, 200), url = site && !/^https?:\/\//i.test(site) ? 'https://' + site : site;
+  return {v: 1, sample: !!r.sample, business: txt(r.business ?? r.name, 60), town: txt(r.town, 40), state: txt(r.state, 20), trade: t.id, phone: txt(r.phone, 24), email: txt(r.email, 100),
     site: /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(url) ? url.replace(/\/+$/, '') : '', offer: txt(r.offer, 60), services: picked.length ? picked : ids.slice(0, 1), facts,
     miles: num(r.miles, 15, 1, 100),
     money: {budget: num(m.budget, 600, 0, 100000), split: num(m.split, 100, 0, 100), job: num(m.job, t.ex.job, 1, 1e6), margin: num(m.margin, t.ex.margin, 1, 100), close: num(m.close, t.ex.close, 1, 100), visits: num(m.visits, t.ex.visits, 1, 365),

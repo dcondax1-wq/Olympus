@@ -197,3 +197,6 @@ $('#logo').onchange = async (e) => { try { logo = e.target.files[0] ? await shri
   $('#samples').append(chip('Your client', null), ...samples.map((x) => chip(bundle.trades[E.tradeKey(x.trade)].label, x)));
   use(mine && mine.name ? mine : samples[0]);
 })();
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+offer('sitemaker', (j) => { use(j); keep(); }, 'main');

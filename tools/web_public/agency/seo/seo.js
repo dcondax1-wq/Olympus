@@ -155,3 +155,6 @@ function adder(which) {
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (VIEW[t] && t !== tab) go(t); });
 tab = VIEW[location.hash.slice(1)] ? location.hash.slice(1) : 'check';
 draw().catch(() => { panel.innerHTML = '<div class="empty"><h2>This page did not load</h2><p class="sub">Close it and open it again. Your clients are safe on this device.</p></div>'; });
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+offer('seo', (j) => { form(null, j); });

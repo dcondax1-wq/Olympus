@@ -212,3 +212,6 @@ for (const t of ['dragover', 'dragleave', 'drop']) $('#view').addEventListener(t
 addEventListener('resize', () => { if (ui.tab === 'pages') { const w = $('.wide'); if (w && w.clientWidth) { const k = w.clientWidth / 1280; $('iframe', w).style.transform = `scale(${k})`; w.style.height = 900 * k + 'px'; } } });
 const mq = matchMedia('(min-width:1000px)'), fold = () => { $('#brief').open = mq.matches; }; mq.addEventListener('change', fold); fold();
 brief(); head(); draw();
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+offer('ads', (j) => { const now = clean(raw); if (!raw.sample && now.business && now.business !== j.name && !confirm('Open ' + j.name + ' here? Save the brief that is open first if you want to keep it.')) return false; clean(j); raw = j; weeks = []; photo = ''; brief(); changed(1); }, 'main');

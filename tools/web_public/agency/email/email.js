@@ -319,3 +319,14 @@ addEventListener('popstate', () => { sheet.hidden = true; sheet.innerHTML = ''; 
 desk.addEventListener('change', () => { if (S.shop) { sheet.hidden = true; sheet.innerHTML = ''; app.inert = false; document.documentElement.style.overflow = ''; studio(); } });
 route();
 if (document.readyState !== 'complete') addEventListener('load', slot);
+
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+const LOOK_OF = [[/dent/i, 'dentist'], [/hvac|heat|cool|air cond/i, 'hvac'], [/barber|hair|salon/i, 'barber'], [/auto|car|mechanic|detail/i, 'auto'], [/landscap|lawn|garden|tree/i, 'landscaping'], [/cafe|coffee|restaurant|diner/i, 'cafe'],
+  [/gym|fitness|yoga/i, 'gym'], [/law|attorney/i, 'law'], [/groom|pet|dog/i, 'grooming'], [/spa|aesthet|beauty/i, 'medspa'], [/baker|cake/i, 'bakery']];
+offer('email', (j) => {
+  let s = db.shops.find((x) => x.name === j.name);
+  if (!s) { const t = String(j.trade || ''), k = LOOK_OF.find((x) => x[0].test(t)), trade = k ? k[1] : 'contractor'; s = { id: trade + '-' + Date.now().toString(36), trade, name: j.name }; db.shops.push(s); }
+  for (const [k, v] of Object.entries({ phone: j.phone, email: j.email, city: j.town, address: j.address, link: j.domain, line: j.tagline })) if (v && !s[k]) s[k] = String(v).slice(0, 200);
+  save(); openShop(s); studio();
+});

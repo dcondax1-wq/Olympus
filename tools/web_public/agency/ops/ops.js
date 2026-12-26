@@ -118,3 +118,6 @@ addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { db =
     S = a.services; (b && b.packages || []).forEach(p => { price[p.id] = { price: p.price, monthly: p.monthly, days: p.days || { starter: 7 }[p.id] }; }); draw();
   } catch (e) { $('now').innerHTML = '<div class="now"><h1>The list did not load.</h1><p class="meta">No signal, or the page is updating. Your clients are safe on this phone.</p><div class="acts"><button class="p" type="button" onclick="location.reload()">Try again</button></div></div>'; }
 })();
+/* one client, every tool (../oneclient.js, agency captain 12-26) */
+import { offer } from '../oneclient.js?v=1';
+offer('ops', (j) => { const old = db.clients.find((c) => c.name === j.name), n = old || O.fromFile(JSON.stringify(j), now()); if (!old) db.clients.push(n); db.sel = n.id; save(); draw(); });
