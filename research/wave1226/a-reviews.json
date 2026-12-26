@@ -1,0 +1,18 @@
+{"lane":"a-reviews","done":false,"summary":"A reviews desk he can sell: cards with a real QR code, reply drafts, a 2-day reply clock, a monthly score with a one-page report, and the $149 a month missed-call plan ready to show a shop owner.",
+"items":[
+{"t":"Review cards drawn for 16 kinds of trade (pipes, shingles, barber pole, paws...) in 4 sizes, with a real QR code to the shop's Google review page; prints on letter paper or saves as a picture","k":"new","p":"agency/reviews/#cards"},
+{"t":"No link, no code: the card shows a blank where the code goes and Print stays off, so a card that scans to nothing can never be printed","k":"new","p":"agency/reviews/#cards"},
+{"t":"Reply drafts without any AI: it reads what the review is about and writes three replies, in Spanish when the review is Spanish","k":"new","p":"agency/reviews/#today"},
+{"t":"Health and law offices get replies that never confirm the person was a client; a lawyer, an injury or a scam claim gets a warning and one neutral reply","k":"new","p":"agency/reviews/#today"},
+{"t":"Every reply is checked before posting: no arguing, no trade for changing a review, no address, not a copy of an earlier one","k":"new","p":"agency/reviews/#today"},
+{"t":"The reply clock: how many hours are left of the 2-day promise the price list makes, oldest review first, and a chart of how fast each answer came","k":"new","p":"agency/reviews/#today"},
+{"t":"Five ways to ask for a review, each checked live against Google's rules (no rewards, no asking for stars, no staff names, no picking only happy customers)","k":"new","p":"agency/reviews/#cards"},
+{"t":"A monthly score out of 100 from four entered numbers and a one-page report in the client's colour to print or save as PDF; a missing number is named, never guessed","k":"new","p":"agency/reviews/#score"},
+{"t":"How many five-star reviews it takes to climb: 4.2 with 23 reviews needs 14 in a row to reach 4.5","k":"new","p":"agency/reviews/#score"},
+{"t":"The missed-call text-back plan: the exact words by trade for day, night and emergency, 7 setup steps, 10 test calls, and what he keeps ($199 setup, then $149 less about $35 = $114 a month)","k":"new","p":"agency/reviews/#text"},
+{"t":"Break-even in one line for the owner of the shop: at $350 a job and half of it kept, one saved job a month covers the $149","k":"new","p":"agency/reviews/#text"},
+{"t":"A page to turn round to a shop owner, in the shop's own colour, that opens with his own day (You were under a sink) and shows his own card and the price","k":"new","p":"agency/reviews/show.html"},
+{"t":"Found: the lead files offer the text-back at $97 to $149 a month and the calling guide says $49 for a missed-call catcher, while the price list says $199 + $149. This page uses the price list","k":"found","p":"agency/offers/offers.json"}
+],
+"wire":["tools/web_public/jarvis/anywhere.js NEVER list + tools/web_public/renaissance/chrome.js PUBLIC list: add agency/reviews/show.html as a client page (the page already switches the button off itself)","agency home (a-hq): link 'Reviews' -> ../agency/reviews/index.html, one line: 'Review cards, reply drafts, the missed-call plan'"],
+"left":["The QR codes match the tested Python maker dot for dot, but no real phone has scanned a printed card yet: scan one before printing ten","The phone service for text-back is not chosen or switched on; it costs money and starts only after a client pays"]}
