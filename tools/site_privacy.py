@@ -724,12 +724,11 @@ def _relink(old, new):
                 and all(isinstance(x, list) and len(x) >= 2 and all(isinstance(y, int) for y in x[:2]) for x in o["e"]))
     if not (graph(old) and graph(new)) or len(old["n"]) == len(new["n"]):
         return new
-    at = {x["i"]: k for k, x in enumerate(new["n"])}
     fam, was = new.get("fam"), old.get("fam")                              # the hidden bot's own family left the list as well: "f" follows its name
     if isinstance(fam, list) and isinstance(was, list) and len(fam) < len(was):
-        to = {k: fam.index(v) for k, v in enumerate(was) if v in fam}
-        last = len(fam) - 1                                                # a node of the family that left which names no bot: the last one (Ops)
-        new = {**new, "n": [{**x, "f": to.get(x.get("f"), last)} for x in new["n"]]}
+        to = {k: fam.index(v) for k, v in enumerate(was) if v in fam}      # its nodes go with it, also those that do not name it
+        new = {**new, "n": [{**x, "f": to[x["f"]]} for x in new["n"] if x.get("f") in to]}
+    at = {x["i"]: k for k, x in enumerate(new["n"])}
     return {**new, "n": [{**x, "i": k} for k, x in enumerate(new["n"])],
             "e": [[at[x[0]], at[x[1]], *x[2:]] for x in new["e"] if x[0] in at and x[1] in at]}
 
