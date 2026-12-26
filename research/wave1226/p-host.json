@@ -64,7 +64,7 @@
    "p": "tools/plx_check.mjs"
   },
   {
-   "t": "57 checks on the real planner page with parts broken on purpose, in about 10 seconds",
+   "t": "58 checks on the real planner page with parts broken on purpose, in about 10 seconds",
    "k": "test",
    "p": "tests/test_w26_p-host.mjs"
   },
@@ -82,6 +82,11 @@
    "t": "No signal: every part and its page opens from the phone's own copy; after a site update the new parts show on the first visit (tried with the site's real worker)",
    "k": "fix",
    "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "The planner asks the phone to keep his saved plan when space runs low, and marks 'Back up' when the last file is over two weeks old",
+   "k": "new",
+   "p": "renaissance/plx/host.js"
   }
  ],
  "wire": [
@@ -94,6 +99,7 @@
  "left": [
   "The planner's own Export on Settings leaves the parts out until the two wccore / wcmore lines are in; the backup on Planner parts already has them",
   "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only",
-  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass with the real add, focus, plan and habits parts and one stand-in: Today 104% of before (limit 105%). More open parts will go over: keep fold on"
+  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass with the real add, focus, plan and habits parts and one stand-in: Today 104% of before (limit 105%). More open parts will go over: keep fold on",
+  "night-1226-p-all at e120c718 (17:38) has Habits open: Today is 3340 px, the limit is 3286. With Habits folded (no fold: false) and its summary line from wire, Today passes in both themes"
  ]
 }
