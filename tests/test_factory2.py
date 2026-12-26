@@ -34,8 +34,8 @@ def main() -> int:
     # ---------------------------------------------------------------- a. the agency launch site
     fs = AS.build_files({"phone": "", "agency_name": "", "agency_email": ""}, prefix="", base="https://neutral.example/")
     areas = [k for k in fs if re.fullmatch(r"areas/[a-z0-9-]+-md\.html", k)]
-    check("a. home, work, pricing, FAQ, contact, style, sitemap + 16 local pages + area index",
-          {"index.html", "work.html", "pricing.html", "faq.html", "contact.html", "style.css", "sitemap.xml", "areas/index.html"} <= set(fs) and len(areas) == 16, sorted(fs))
+    check("a. home, work, services, pricing, FAQ, contact, privacy, 404, the brand + scripts + fonts, sitemap + 16 local pages + area index",
+          {"index.html", "work.html", "services.html", "pricing.html", "faq.html", "contact.html", "privacy.html", "404.html", "brand.css", "site.css", "site.js", "street.js", "fonts/bricolage.woff2", "img/og.jpg", "hello/index.html", "sitemap.xml", "areas/index.html"} <= set(fs) and len(areas) == 16, sorted(fs))
     trades = {re.sub(r"-[a-z-]+?-md\.html$", "", a.split("/")[1]) for a in areas}
     check("a. local pages cover several trades (not 16 copies of one)", len({a.split("/")[1].split("-")[0] for a in areas}) >= 4, sorted(areas))
     bad = []
@@ -43,7 +43,7 @@ def main() -> int:
         h = fs[a]
         m = re.search(r"<h1>Website design for (.+?) in (.+?), MD</h1>", h)
         num = re.search(r'<div class="stat">(\d+)</div>', h)
-        if not m or not num or "What a" not in h or "OpenStreetMap" not in h:
+        if not m or not num or "customers want, in this order" not in h or "OpenStreetMap" not in h:
             bad.append(a)
     check("a. each local page: 'Website design for <trade> in <town>, MD', a real count from the leads, trade-specific advice", not bad, bad)
     allh = "".join(v for k, v in fs.items() if k.endswith(".html"))
@@ -58,12 +58,14 @@ def main() -> int:
         j = json.loads(ld.group(1)) if ld else {}
     except ValueError:
         j = {}
-    check("a. schema.org LocalBusiness with placeholders (name, phone, email) and the 16 towns as areaServed",
-          j.get("@type") == "LocalBusiness" and j.get("name") == "AGENCY_NAME" and j.get("telephone") == "AGENCY_PHONE" and len(j.get("areaServed", [])) == 16, j)
-    check("a. contact needs no paid service: mailto + phone only, no form, no third-party script",
-          "mailto:AGENCY_EMAIL" in fs["contact.html"] and "<form" not in allh and not re.search(r"<script[^>]+src=", allh))
+    check("a. schema.org LocalBusiness: the brand's name, the 16 towns; no phone or email claimed while they are placeholders",
+          j.get("@type") == "LocalBusiness" and j.get("name") == "Your Studio" and "telephone" not in j and "email" not in j and len(j.get("areaServed", [])) == 16, j)
+    real = AS.build_files({"phone": "(301) 777-0100", "agency_name": "Main St Web", "agency_email": "hi@mainst.dev"}, prefix="", base="https://x.example/")["contact.html"]
+    check("a. contact needs no paid service: the form has no action, only our own script, the visitor's mail / phone app sends it",
+          "mailto:hi@mainst.dev" in real and "tel:+13017770100" in real and not re.search(r"<form[^>]*(action|method)=", allh) and not re.search(r'<script[^>]+src="(?:https?:)?//', allh)
+          and "mailto:" not in fs["contact.html"] and "555-0100" not in allh and "example.com" not in allh)
     sm = fs["sitemap.xml"]
-    check("a. sitemap lists every page (22) on the public base", sm.count("<loc>") == 6 + 16 and "https://neutral.example/areas/" in sm)
+    check("a. sitemap lists every page (24) on the public base", sm.count("<loc>") == 8 + 16 and "https://neutral.example/areas/" in sm)
     check("a. noindex until the agency is named; indexable once named",
           'content="noindex, nofollow"' in fs["index.html"] and 'content="index, follow"' in AS.build_files({"agency_name": "Main St Web"}, prefix="", base="https://x.example/")["index.html"])
     links = set()
@@ -72,12 +74,12 @@ def main() -> int:
             continue
         d = os.path.dirname(k)
         for h in re.findall(r'href="([^"#?:]+)"', v):
-            if h.startswith(("http", "mailto", "tel", "data")):
+            if h.startswith(("http", "mailto", "tel", "data")) or not h.strip():
                 continue
             links.add(os.path.normpath(os.path.join(d, h)).replace(os.sep, "/"))
     broken = [x for x in links if x not in fs and not (x.startswith("f/") and x.rstrip("/") + "/" in paths)]
     check("a. every internal link resolves (pages + concept sites f/<id>/)", not broken, broken[:8])
-    leak = [m.group(0) for v in fs.values() for m in [re.search("|".join(F.FORBIDDEN), v, re.I)] if m]
+    leak = [m.group(0) for v in fs.values() if isinstance(v, str) for m in [re.search("|".join(F.FORBIDDEN), v, re.I)] if m]
     check("a. nothing points at Olympus, the owner or a PC", not leak, leak[:5])
     # export carries it
     with tempfile.TemporaryDirectory() as t:

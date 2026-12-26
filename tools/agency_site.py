@@ -7,7 +7,7 @@ Rebuilt 2026-12-26 (lane a-site): one brand (launch/brand.css), one film-like st
     (tools/site_factory.py --export <dir> calls build_files(prefix="") and puts it at the neutral host's root)
 
 One place for each fact: name, phone, email = agency/showcase/brand.json; prices and terms = agency/pricebook.json; demos = the folders in
-agency/demos/. Honest by construction: no reviews, clients, results or promises. While the name is still "Your Studio" every page is noindex
+agency/demos/. (Today: $1,500 + $79 a month, or $149 a month for 12 months, then the $79 care plan.) Honest by construction: no reviews, clients, results or promises. While the name is still "Your Studio" every page is noindex
 and says calmly that phone and email are on their way. Local pages use real counts from the leads (OpenStreetMap).
 Hand-written files that live next to the generated pages and are never deleted: brand.css, site.css, site.js, street.js, fonts/, img/.
 """
@@ -56,6 +56,12 @@ WHY = {  # one true, trade-specific paragraph per local page
 }
 TRADE_DEMO = {"food": ("restaurant", "cafe", "bakery"), "beauty": ("barber", "medspa", "med-spa"), "health": ("dentist",), "auto": ("autorepair", "auto-repair", "auto", "detailer"), "gym": ("gym",),
               "trades": ("hvac", "roofer", "contractor", "landscaping"), "services": ("groomer", "pet-groomer", "detailer"), "pro": ("law", "law-office", "estate"), "retail": ("bakery", "shed")}
+KINDS = [  # the word in an intake file or a link (?trade) -> its niche, its own sample first; anything else falls back to the niche's words
+    ("plumber", "trades", "plumber hvac"), ("hvac", "trades", "hvac"), ("roofer", "trades", "roofer"), ("electrician", "trades", "hvac contractor"), ("contractor", "trades", "contractor roofer"), ("landscaper", "trades", "landscaping"),
+    ("restaurant", "food", "restaurant"), ("cafe", "food", "cafe restaurant"), ("bakery", "food", "bakery restaurant"), ("barber", "beauty", "barber"), ("salon", "beauty", "barber medspa"), ("med spa", "beauty", "medspa med-spa"),
+    ("dentist", "health", "dentist"), ("clinic", "health", "dentist"), ("auto repair shop", "auto", "autorepair auto-repair auto detailer"), ("car detailer", "auto", "detailer"), ("gym", "gym", "gym"), ("pet groomer", "services", "groomer pet-groomer"),
+    ("law office", "pro", "law law-office lawoffice"), ("real estate agent", "pro", "estate"), ("shop", "retail", "bakery"), ("service", "services", "detailer"),
+]
 WEIGHT = {"trades": 3, "health": 3, "beauty": 2, "auto": 2, "gym": 2, "pro": 2, "services": 1, "food": 1, "retail": 0.5}
 DEMO_WORDS = {  # the demos that existed before tonight; a new demo folder brings its own words (its <title> and description)
     "restaurant": ("Restaurant", "Carry a lantern over dinner, then book a table."), "roofer": ("Roofer", "Drag the storm off the roof, then ask for a check."),
@@ -99,21 +105,35 @@ def town_trades(sites):
 
 
 def demos():
-    """[(id, label, line)] every demo folder with an index.html, the strongest first; one without a picture (run --shots) is left out."""
+    """[(id, label, line, picture)] every demo folder with an index.html, the strongest first. Words, best first: a "demos" list in
+    demos/summary.json ([{"id" or "slug", "label", "line"}]), the table above, the page's own description. Picture: ours (--shots),
+    else the demo's own thumb; a folder with neither is left out. Nothing here needs editing when a demo is added."""
     out = []
+    try:
+        x = _j(os.path.join(DEMOS, "summary.json")).get("demos")
+        told = {str(i.get("id") or i.get("slug")): i for i in x if isinstance(i, dict)} if isinstance(x, list) else {}
+    except (OSError, ValueError):
+        told = {}
     for d in sorted(os.listdir(DEMOS)):
         p = os.path.join(DEMOS, d, "index.html")
-        if d in SKIP_DEMOS or not re.fullmatch(r"[a-z0-9-]+", d) or not os.path.isfile(p) or not os.path.isfile(os.path.join(OUT, "img", f"demo-{d}.webp")):
+        if d in SKIP_DEMOS or not re.fullmatch(r"[a-z0-9-]+", d) or not os.path.isfile(p):
+            continue
+        pic = f"img/demo-{d}.webp" if os.path.isfile(os.path.join(OUT, "img", f"demo-{d}.webp")) else next((f"../demos/{d}/{x}" for x in ("thumb.webp", "thumb.jpg", "poster.webp", "poster.jpg") if os.path.isfile(os.path.join(DEMOS, d, x))), "")
+        if not pic:
+            continue
+        i = told.get(d) or {}
+        if i.get("label") and (i.get("line") or i.get("what")):
+            out.append((d, str(i["label"])[:40], str(i.get("line") or i.get("what"))[:110], pic))
             continue
         if d in DEMO_WORDS:
-            out.append((d, *DEMO_WORDS[d]))
+            out.append((d, *DEMO_WORDS[d], pic))
             continue
         with open(p, encoding="utf-8") as f:
             t = f.read()
         m = re.search(r'<meta name="description" content="([^"]+)"', t)
         line = html.unescape(m.group(1)) if m else "Open it on your phone."
         line = re.split(r"(?<=[.!?])\s", re.sub(r"^(sample|demo|fictional)[^.:]*[.:]\s*", "", line, flags=re.I))[0][:110]
-        out.append((d, d.replace("-", " ").capitalize().replace("Hvac", "Heating and air").replace("Law office", "Law office"), line))
+        out.append((d, d.replace("-", " ").capitalize().replace("Hvac", "Heating and air").replace("Medspa", "Med spa"), line, pic))
     order = ["restaurant", "roofer", "detailer", "dentist", "hvac", "barber", "cafe", "landscaping", "gym", "bakery"]
     return sorted(out, key=lambda x: (order.index(x[0]) if x[0] in order else 50 + (x[0] == "shed"), x[0]))
 
@@ -236,9 +256,9 @@ TRY = """<dialog class="try" aria-label="Sample site"><div class="in"><div class
 
 # ------------------------------------------------------------------------------------------------ the pieces
 def demo_card(c: Ctx, d, up=""):
-    s, label, line = d
+    s, label, line, pic = d
     tag, href = ("a", f' href="{up}{c.prefix}demos/{s}/"') if c.prefix else ("div", "")
-    return (f'<{tag} class="demo"{href}><span class="frame"><img src="{up}img/demo-{s}.webp" width="390" height="740" loading="lazy" decoding="async" alt="{esc(label)} sample site on a phone"></span>'
+    return (f'<{tag} class="demo"{href}><span class="frame"><img src="{up}{pic}" width="390" height="740" loading="lazy" decoding="async" alt="{esc(label)} sample site on a phone"></span>'
             f'<span><b>{esc(label)}</b><span class="what">{esc(line)}</span></span></{tag}>')
 
 
@@ -255,7 +275,7 @@ def plans(c: Ctx, up=""):
          ["Everything in the Starter site", "A 3D tour of your space, or products they can turn", "Shows in their own room on most phones", "A still picture for phones that can't"]),
     ]
     return '<div class="plans">' + "".join(
-        f'<article class="plan{" pick" if i == 1 else ""}"><h3>{esc(p["name"])}</h3><p class="soft">{esc(who)}</p><p class="amt">{"<small>from</small> " if frm else ""}{usd(p["setup"])}</p><p class="per">{esc(per)}</p>'
+        f'<article class="plan{" pick" if i == 1 else ""}"><h3>{esc(p["name"])}{"<span class=ag-sample>Recommended</span>" if i == 1 else ""}</h3><p class="soft">{esc(who)}</p><p class="amt">{"<small>from</small> " if frm else ""}{usd(p["setup"])}</p><p class="per">{esc(per)}</p>'
         f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in inc)}</ul><a class="ag-btn quiet" href="{up}contact.html#plan={p["id"]}">Ask about {esc(p["name"])}</a></article>'
         for i, (p, frm, per, who, inc) in enumerate(cards)) + "</div>"
 
@@ -264,12 +284,12 @@ def calc(c: Ctx):
     nu = c.book["no_upfront"]
     opts = [(p["name"], p["setup"] + 12 * p["monthly"]) for p in c.book["packages"]]
     opts.insert(1, ("Starter, nothing upfront", nu["monthly"] * 12))
-    o = "".join(f'<option data-name="{esc(n)}" data-year="{y}">{esc(n)}</option>' for n, y in opts)
     y = opts[0][1]
-    return f"""<div class="calc"><div style="display:grid;gap:24px"><h3>How many jobs pay for it?</h3>
-<label for="job">What one new job leaves you, after your costs <output for="job">$350</output></label><input id="job" type="range" min="50" max="2000" step="25" value="350">
+    o = "".join(f'<option data-name="{esc(n)}" data-year="{y}">{esc(n)}</option>' for n, y in opts)
+    return f"""<div class="calc"><div style="display:grid;gap:24px"><h3>What would it have to bring you?</h3>
+<label for="job">New jobs in the first year <output for="job">12</output></label><input id="job" type="range" min="1" max="36" step="1" value="12">
 <label>Plan<select class="ag-field">{o}</select></label></div>
-<div class="ans" aria-live="polite"><span class="big">{-(-y // 350)} jobs</span><p class="soft">cover the whole first year of {esc(opts[0][0])} ({usd(y)}). That is the bill divided by your number, not a promise of new work.</p></div></div>"""
+<div class="ans" aria-live="polite"><span class="big">{usd(-(-y // 12))}</span><p class="soft">is what each of those jobs has to leave you, after your own costs, to cover {esc(opts[0][0])} ({usd(y)} first year, all in). Simple division, not a promise of new work.</p></div></div>"""
 
 
 def faqs(c: Ctx):
@@ -391,7 +411,7 @@ def build_files(cfg=None, prefix="../", base=""):
 <section style="padding-top:0"><div class="w two"><div class="head"><h2>What we won't do</h2></div><div class="qa">{"".join(f'<div style="border-bottom:1px solid var(--ag-line);padding:20px 0"><h3 style="margin-bottom:4px">{a}</h3><p class="soft">{b}</p></div>' for a, b in [("Write or buy reviews", "Only your real customers write about you."), ("Promise a place on Google", "Nobody can. We do the work that helps and show you the numbers each month."), ("Hold your site hostage", "The domain and the logins are yours. If you leave, we hand it over."), ("Call you with a robot", "A person dials, or nobody does.")])}</div></div></section>{start()}"""
     files["services.html"] = page(c, "services.html", f"Services | {c.name}", "Websites, Google listings, reviews, ads, email and social posts for local businesses, sorted by the problem they solve.", body, towns)
     # ---- pricing
-    tl = qa([(t["title"], t["text"].replace("at your rate, agreed first", "at a rate agreed first").replace("You keep the right to reuse your own code", "We keep the right to reuse our own code").replace("your portfolio", "our portfolio")
+    tl = qa([(t["title"].replace("50 %", "50%"), t["text"].replace("at your rate, agreed first", "at a rate agreed first").replace("You keep the right to reuse your own code", "We keep the right to reuse our own code").replace("your portfolio", "our portfolio")
               .replace("you get your own login, never theirs", "we get our own login, never yours").replace("their", "your").replace("They ", "You ").replace("The client owns", "You own").replace("the client owns", "you own").replace("The client keeps", "You keep")
               .replace("the client sends", "you send").replace("(or buys", "(or buy").replace("in the client's name", "in your name").replace("if they stop paying", "if you stop paying").replace("Client sends", "You send"))
              for t in terms if t["id"] != "scanok"])
@@ -400,8 +420,8 @@ def build_files(cfg=None, prefix="../", base=""):
     tb = "".join(f'<tr><th scope="row">{esc(n)}<span class="tag">{esc(x)}</span></th><td>{usd(s)}</td><td>{usd(m)}</td><td>{usd(s + 12 * m)}</td></tr>' for n, s, m, x in rows)
     body = head("The price is the price.", f"Three ways to start, or nothing upfront: {usd(nu['monthly'])}/month for {nu['months']} months. {c.book['deposit_pct']}% to start, the rest the day it goes live.") + f"""
 <section><div class="w">{plans(c)}
-<div class="tablewrap" style="margin-top:48px"><h2 style="font-size:1.75rem;margin-bottom:16px">The first year, added up</h2><table class="year"><thead><tr><th scope="col">Plan</th><th scope="col">Start</th><th scope="col">Monthly</th><th scope="col">Year one</th></tr></thead><tbody>{tb}</tbody></table>
-<p class="fine" style="margin-top:12px">Before sales tax where it applies ({c.book['md_sales_tax_pct']}% in Maryland). The Starter site is {usd(st['setup'])} + {usd(st['monthly'])}/month.</p></div>{calc(c)}</div></section>
+<div class="tablewrap" style="margin-top:48px"><h2 style="font-size:1.75rem;margin-bottom:16px">First year, all in</h2><table class="year"><thead><tr><th scope="col">Plan</th><th scope="col">Start</th><th scope="col">Monthly</th><th scope="col">All in</th></tr></thead><tbody>{tb}</tbody></table>
+<p class="fine" style="margin-top:12px">First year, all in = the start price plus 12 months. Before sales tax where it applies ({c.book['md_sales_tax_pct']}% in Maryland). The Starter site is {usd(st['setup'])} + {usd(st['monthly'])}/month.</p></div>{calc(c)}</div></section>
 <section style="padding-top:0"><div class="w two"><div class="head"><h2>The terms, in plain words</h2><p class="lede">The same points are in the agreement you sign.</p></div>{tl}</div></section>{start()}"""
     files["pricing.html"] = page(c, "pricing.html", f"Prices | {c.name}", f"Starter site {usd(st['setup'])} + {usd(st['monthly'])}/month, or {usd(nu['monthly'])}/month with nothing upfront. Call engine {usd(ce['setup'])} + {usd(ce['monthly'])}/month.", body, towns)
     # ---- faq
@@ -412,7 +432,7 @@ def build_files(cfg=None, prefix="../", base=""):
     # ---- contact: the visitor's own mail / text app sends it
     kinds = ["Restaurant or cafe", "Bakery", "Salon or barber", "Med spa", "Dentist or clinic", "Gym or studio", "Plumber", "Heating and air", "Roofer", "Contractor", "Landscaper", "Auto repair", "Car detailer", "Pet groomer", "Law office", "Real estate", "Shop", "Something else"]
     body = f"""<div class="pagehead"><div class="w"><div class="head"><h1>Whose sign are we lighting?</h1><p class="lede">Two fields are enough. The button opens your own mail app with the message written; you press send.</p></div></div></div>
-<section><div class="w two"><div class="head"><h2 style="font-size:1.75rem">What happens next</h2><ol class="week" style="display:block">{"".join(f'<li style="display:block;border-top:1px solid var(--ag-line);padding:16px 0"><b style="display:block;margin:0 0 4px">{a}</b><span class="soft">{b}</span></li>' for a, b in [("A person answers", "With a question or two, or a time to talk for 15 minutes."), ("We make your sample", "Your name, your services, your town."), ("You look at it on your phone", "Like it: pick a plan. Don't: tell us, and it's gone.")])}</ol>
+<section><div class="w two formfirst"><div class="head"><h2 style="font-size:1.75rem">What happens next</h2><ol class="week" style="display:block">{"".join(f'<li style="display:block;border-top:1px solid var(--ag-line);padding:16px 0"><b style="display:block;margin:0 0 4px">{a}</b><span class="soft">{b}</span></li>' for a, b in [("A person answers", "With a question or two, or a time to talk for 15 minutes."), ("We make your sample", "Your name, your services, your town."), ("You look at it on your phone", "Like it: pick a plan. Don't: tell us, and it's gone.")])}</ol>
 <p class="row"><a class="ag-btn quiet" data-b="phone" data-pre="Call " href="{'tel:' + c.t if c.t else '#'}"{'' if c.phone else ' hidden'}>Call {esc(c.phone)}</a><a data-b="email" href="{'mailto:' + esc(c.email) if c.email else '#'}"{'' if c.email else ' hidden'}>{esc(c.email)}</a></p>
 <p class="quietnote" data-b="waiting"{' hidden' if (c.phone or c.email) else ''}>We are not open yet. Phone and email go here first; until then you can write the message and copy it.</p></div>
 <form class="ask" novalidate><div class="pair"><label>Business name<input class="ag-field" name="name" maxlength="80" autocomplete="organization" required></label><label>Your name<input class="ag-field" name="contact" maxlength="80" autocomplete="name" required></label></div>
@@ -452,13 +472,75 @@ def build_files(cfg=None, prefix="../", base=""):
     body = head("Where we work.", "We can build for anyone, but these towns we can drive to.") + f'<section><div class="w"><div class="towns">{"".join(f"""<a href="../{a}">{esc(t)}, MD<span>Sites for {esc(TRADE[n][0])}</span></a>""" for (t, n, _k, _a, _c), a in zip(tt, towns.values()))}</div></div></section>{start("../")}'
     files["areas/index.html"] = page(c, "areas/index.html", f"Towns we serve | {c.name}", "Maryland towns where we build websites for local businesses.", body, towns)
     urls = [""] + [h for h, _t in NAV] + ["privacy.html", "areas/index.html"] + list(towns.values())
+    files["404.html"] = page(c, "404.html", f"Page not found | {c.name}", "This page is dark.", head("This one is dark.", "The page you wanted isn't here. The rest of the street is open.") + '<section><div class="w row"><a class="ag-btn" href="index.html">Go to the front page</a><a class="ag-btn quiet" href="work.html">See the work</a></div></section>', towns)
     files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{esc(c.base + u)}</loc></url>\n" for u in urls) + "</urlset>\n")
     if not prefix:                                 # the neutral host gets the hand-written files too
         for a in ASSETS + [f"img/{x}" for x in sorted(os.listdir(os.path.join(OUT, "img"))) if x.endswith((".webp", ".jpg"))]:
             with open(os.path.join(OUT, *a.split("/")), "rb") as f:
                 b = f.read()
             files[a] = b if a.endswith((".woff2", ".webp", ".jpg")) else b.decode("utf-8")
+        hello = pitch_files(cfg)["index.html"]     # the personal page lives at hello/ there; the link maker stays with the owner
+        hello = re.sub(r'<a class="demo" href="[^"]*">(.*?)</a>', r'<div class="demo">\1</div>', hello, flags=re.S).replace("../launch/", "../").replace('"src": "brand.json"', '"at": "hello"').replace('content="og.jpg"', f'content="{esc(c.base)}img/og.jpg"')
+        files["hello/index.html"] = hello
+        with open(os.path.join(WEB, "showcase", "pitch.js"), encoding="utf-8") as f:
+            files["hello/pitch.js"] = f.read().replace("../launch/", "../")
     return files
+
+
+def pitch_files(cfg=None):
+    """agency/showcase/: the page you send ONE business after they said "send it" (index.html#b=<name>&t=<trade>&w=<town>) and the
+    page that makes that link (make.html, for the owner). The name rides after the #, so it never reaches a server."""
+    c = Ctx(cfg if cfg is not None else F.agency_cfg(), "../", "")
+    st, ce, nu = c.pk["starter"], c.pk["callengine"], c.book["no_upfront"]
+    ids = {d[0]: d for d in demos()}
+    card = lambda k, n: next(({"id": ids[x][0], "label": ids[x][1], "line": ids[x][2], "pic": ids[x][3]} for x in (*k.split(), *TRADE_DEMO[n]) if x in ids), None)  # noqa: E731
+    data = {"niche": {n: {"wants": TRADE[n][2], "why": WHY[n]} for n in TRADE}, "kind": {w: {"n": n, "demo": card(k, n)} for w, n, k in KINDS}}
+    first = next(iter(ids.values()))
+    body = f"""<section class="hero" aria-labelledby="h1"><canvas data-src="../launch/{c.u('street.js')}" role="img" aria-label="A street of small shops at dusk, with this business in the middle, its lights on."></canvas>
+<div class="w words"><h1 id="h1"><span id="who">Your</span> lights are on.</h1>
+<div><p class="lede">This is how it could feel to find you. Below: what your customers look for, a site to try, and the price.</p>
+<div class="row"><a class="ag-btn" data-start href="contact.html">Ask for your free sample</a><a class="ag-btn quiet" href="#price">See the price</a></div></div></div></section>
+<section aria-labelledby="want-h"><div class="w two"><div class="head"><h2 id="want-h">What your customers look for first</h2><p class="lede" id="why">When someone looks you up, they want an answer in a few seconds. So we put these at the top.</p></div><ol class="wants" id="wants"><li>What you do</li><li>When you are open</li><li>How to reach you</li><li>Where you are</li></ol></div></section>
+<section class="night" aria-labelledby="try-h"><div class="w two"><div class="head"><h2 id="try-h">Try one like it</h2><p class="lede">This one is a sample for a made-up business. Yours carries your name, your photos and your prices<span id="town"></span>.</p></div><div style="max-width:290px" id="demo">{demo_card(c, first).replace('src="img/', 'src="../launch/img/')}</div></div></section>
+<section id="price" aria-labelledby="price-h"><div class="w two"><div class="head"><h2 id="price-h">The price is the price.</h2><p class="lede">{c.book['deposit_pct']}% to start, the rest the day it goes live. The domain stays in your name.</p><p><a href="pricing.html">Everything included, and the terms</a></p></div>
+<table class="year"><thead><tr><th scope="col">Plan</th><th scope="col">Start</th><th scope="col">Monthly</th></tr></thead><tbody>
+<tr><th scope="row">{esc(st['name'])}<span class="tag">live in about {st['days']} days</span></th><td>{usd(st['setup'])}</td><td>{usd(st['monthly'])}</td></tr>
+<tr><th scope="row">Nothing upfront<span class="tag">for {nu['months']} months, then {usd(c.book['care_plan']['monthly'])}</span></th><td>$0</td><td>{usd(nu['monthly'])}</td></tr>
+<tr><th scope="row">{esc(ce['name'])}<span class="tag">site, Google listing, reviews</span></th><td>{usd(ce['setup'])}</td><td>{usd(ce['monthly'])}</td></tr></tbody></table></div></section>
+<section style="padding-top:0"><div class="w two"><div class="head"><h2>Fair questions</h2></div>{qa([faqs(c)[i] for i in (0, 4, 6, 8)])}</div></section>
+{start(h="Shall we make yours?", p="Two fields and your own mail app. If you don't like the sample, tell us and it is gone.")}
+<script type="application/json" id="trades">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>"""
+    t = page(c, "pitch.html", f"Your lights are on | {c.name}", "What your customers look for first, a sample site to try, and the price.", body, {}, dialog=True)
+    opts = "".join(f'<option value="{esc(w)}">{esc("Heating and air" if w == "hvac" else w.capitalize())}</option>' for w, _n, _k in KINDS)
+    m = head("Make a page with their name on it.", "For you, not for clients. Type the business, copy the link, send it to someone who said \"send it\".") + f"""
+<section><div class="w two"><form class="ask" id="make" autocomplete="off"><label>Business name<input class="ag-field" name="b" maxlength="34" placeholder="Sample Creek Plumbing"></label><label>Kind of business<select class="ag-field" name="t">{opts}</select></label><label>Town<input class="ag-field" name="w" maxlength="40" placeholder="Frederick"></label>
+<div style="display:grid;gap:8px"><b style="font-weight:600">Their link</b><span class="linkbox" id="link"></span><p class="fine" id="where" hidden>This is still the preview address. Put your own site address in brand.json (site_url) before you send it to anyone.</p></div><div class="row"><button class="ag-btn" type="button" id="copy">Copy the link</button><a class="ag-btn quiet" id="open" href="index.html" target="_blank" rel="noopener">Look at it first</a></div><p class="fine" id="said" role="status">Nothing is sent or saved. The name rides after the # in the link, so no server sees it.</p></form>
+<div class="head" style="position:static"><h2 style="font-size:1.75rem">What to say with it</h2><pre class="msg" id="msg"></pre><div class="row"><button class="ag-btn quiet" type="button" id="copymsg">Copy the message</button></div><p class="fine">Only to people who asked for it. If they say stop, mark them "do not contact".</p></div></div></section>"""
+    k = page(c, "make.html", f"Link maker | {c.name}", "Make a personal page for one business.", m, {})
+    out = {}
+    for n, x in (("index.html", t), ("make.html", k)):
+        x = re.sub(r'href="((?:index|work|services|pricing|faq|contact|privacy|areas/index)\.html)(?=["#])', r'href="../launch/\1', x)
+        x = re.sub(r'(href|src)="((?:brand|site)\.(?:css|js)|fonts/)', r'\1="../launch/\2', x)
+        x = x.replace('"src": "../showcase/brand.json"', '"src": "brand.json"').replace('content="index, follow"', 'content="noindex, nofollow"').replace('<link rel="canonical" href="https://PUBLIC_BASE/pitch.html">\n', "").replace('<link rel="canonical" href="https://PUBLIC_BASE/make.html">\n', "")
+        x = re.sub(r'<meta property="og:(?:url|image)"[^>]*>', "", x).replace("</head>", '<meta property="og:image" content="og.jpg"></head>')
+        x = x.replace('href="../launch/index.html" target', 'href="index.html" target').replace("</body>", f'<script src="pitch.js?v={PITCH_V()}" defer></script>\n</body>')
+        out[n] = x
+    out["index.html"] = out["index.html"].replace('<body>', '<body class="home pitch">')
+    return out
+
+
+def PITCH_V():
+    try:
+        with open(os.path.join(WEB, "showcase", "index.html"), encoding="utf-8") as f:
+            return (re.search(r"pitch\.js\?v=(\d+)", f.read()) or [0, "1"])[1]
+    except OSError:
+        return "1"
+
+
+def write_pitch():
+    for n, t in pitch_files().items():
+        with open(os.path.join(WEB, "showcase", n), "w", encoding="utf-8", newline="\n") as f:
+            f.write(t)
 
 
 def write(out=OUT, prefix="../"):
@@ -538,4 +620,5 @@ if __name__ == "__main__":
     if a[:1] == ["--shots"]:
         print("pictures:", shots(a[1:]))
     fs = write()
+    write_pitch()
     print(f"agency site: {len(fs)} files in {os.path.relpath(OUT, ROOT)} ({sum(len(v) for v in fs.values()) // 1024} KB), {len(demos())} demos")

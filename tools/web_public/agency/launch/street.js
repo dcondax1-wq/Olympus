@@ -1,7 +1,7 @@
 /* The street in the hero (lane a-site, 2026-12-26): five shopfronts at dusk whose lights come on, one of them carrying the visitor's own name.
    Two canvases are painted once: what the street is made of (colour), and the light each shop gives. A small shader adds them up, with wet
    asphalt that mirrors them. No library, no picture files. Taps switch a shop on or off, a sideways drag walks along the street.
-   mount(canvas, {name, day, still, played, onState, top, onTap}) -> {name(v, relight), day(b), lights(b), state(), destroy()} */
+   mount(canvas, {name, day, still, played, onState, top, onTap}) -> {name(v, relight), day(b), lights(b), fit(), state(), destroy()} */
 const U = 640, H = 1000, N = 5, YOU = 2;                       // one shop = 640 x 1000 texture pixels, five shops, the middle one is yours
 
 function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -162,7 +162,7 @@ export function mount(cv, o = {}) {
 
   const on = new Float32Array(N), goal = new Float32Array(N).fill(1), lit = new Float32Array(N).fill(-9); let cam = 0, camV = 0, zoom = 1, last = 0, tt = 0, raf = 0, seen = true, film = !o.still && !o.played, filmT = 0, W = 0, Hh = 0;
   if (!film) on.fill(1);
-  const start = [2.5, 3.15, 0.7, 2.75, 3.5];
+  const start = [1.75, 1.25, 0.12, 1.5, 2.15];            // yours first, in the first blink; then the neighbours
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const flick = (s) => (s < 0 ? 0 : s < 0.07 ? 0.7 : s < 0.2 ? 0.06 : s < 0.27 ? 0.9 : s < 0.46 ? 0.16 : Math.min(1, 0.5 + (s - 0.46) * 1.3));   // a tube catching
   let base = 2, gnd = 0.15;
@@ -173,13 +173,14 @@ export function mount(cv, o = {}) {
   function size() { lay();  const r = cv.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, r.width < 700 ? 2 : 1.5); W = Math.max(2, Math.round(r.width * k)); Hh = Math.max(2, Math.round(r.height * k)); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } }
   function frame(now) {
     raf = 0; if (dead) return; const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now; tt += dt;
-    if (film) { filmT += dt; for (let i = 0; i < N; i++) on[i] = flick(filmT - start[i]) * goal[i]; zoom = 0.70 + 0.30 * ease((filmT - 0.9) / 3.6); if (filmT > 4.9) { film = false; zoom = 1; if (o.onState) o.onState('open'); } }
+    if (film) { filmT += dt; for (let i = 0; i < N; i++) on[i] = flick(filmT - start[i]) * goal[i]; zoom = 0.74 + 0.26 * ease((filmT - 0.6) / 3); if (filmT > 3.8) { film = false; zoom = 1; if (o.onState) o.onState('open'); } }
     else for (let i = 0; i < N; i++) { const s = tt - lit[i]; if (goal[i] && s < 1.1) on[i] = flick(s); else on[i] += (goal[i] - on[i]) * Math.min(1, dt * 9); }
     if (!drag) { cam += camV * dt; camV *= Math.pow(0.02, dt); }
     draw(); if (seen && !document.hidden && !o.still) raf = requestAnimationFrame(frame); else last = 0;
   }
   function draw() {
-    gl.viewport(0, 0, W, Hh); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.C, 2); gl.uniform2f(u.res, W, Hh); gl.uniform1f(u.t, tt % 1000); gl.uniform1f(u.cam, cam); gl.uniform1f(u.span, base * zoom); gl.uniform1f(u.gnd, gnd); gl.uniform1f(u.day, day); gl.uniform1fv(u.on, on); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, W, Hh); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); gl.uniform1i(u.C, 2); gl.uniform2f(u.res, W, Hh); gl.uniform1f(u.t, tt % 1000); gl.uniform1f(u.cam, cam); gl.uniform1f(u.span, base * zoom); gl.uniform1f(u.gnd, gnd - ((1.5 * cv.clientWidth) / base) * (1 / zoom - 1) / cv.clientHeight);   // the camera pulls back with the roof line held still, so no roof ever crosses the words
+    gl.uniform1f(u.day, day); gl.uniform1fv(u.on, on); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const wake = () => { if (dead) return; if (o.still) { for (let i = 0; i < N; i++) on[i] = goal[i]; draw(); } else if (!raf) raf = requestAnimationFrame(frame); };
   let drag = false, px = 0, moved = 0;
@@ -193,6 +194,7 @@ export function mount(cv, o = {}) {
   const ro = new ResizeObserver(() => { size(); draw(); }); ro.observe(cv); size(); wake();
   return {
     name(v, relight) { word = String(v || '').trim() || 'Your name here'; a.drawImage(ba, sx, sy); b.drawImage(bb, sx, sy); const s = SHOPS[YOU]; signText(a, word, YOU * U, false, s.glow, 'rgb(196,204,216)'); signText(b, word, YOU * U, true, s.glow); push(); goal[YOU] = 1; if (relight && !o.still) { on[YOU] = 0; lit[YOU] = tt + 0.12; } if (!drag) { camV = 0; const d = ((cam + 2.5) % 5 + 5) % 5 - 2.5; cam = d; if (Math.abs(d) > 0.02) camV = -d * 3.9; } wake(); },
-    day(v) { day = v ? 1 : 0; wake(); if (!raf) draw(); }, lights(v) { goal.fill(v ? 1 : 0); wake(); }, state: () => ({ film, on: [...on], cam, zoom, day }), destroy() { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); },
+    fit() { size(); draw(); },
+    day(v) { day = v ? 1 : 0; wake(); if (!raf) draw(); }, lights(v) { goal.fill(v ? 1 : 0); wake(); }, state: () => ({ film, roof: cv.clientHeight * (1 - gnd) - 1.51 * cv.clientWidth / base, on: [...on], cam, zoom, day }), destroy() { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); },
   };
 }
