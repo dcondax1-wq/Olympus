@@ -7,3 +7,6 @@
 - **k-edge's plugins** load by themselves from `kalshilab/strategies/*.py`. Optional files it may write: `research/kalshilab/strategies.json` (the ranked list, merged into strategies.json) and `research/kalshilab/calib.json` (`{bins, byCategory}`).
 - **For k-dash:** a set (`side: "SET"`) has `payout`: one set costs `breakeven x payout` dollars, so a count for his balance must divide by that, not by `breakeven`.
 - `kalshilab/.env.example` is let through by `kalshilab/.gitignore` (the repo ignores `.env.*`). It holds no key.
+- **Gold and silver clock (k-edge):** weekdays, start `python -m kalshilab run --minutes 5 --only metals_clock` at 05:12 and 16:42 ET. The order window is 45 seconds, so a late start records nothing.
+- **Landing order:** both k-engine and k-edge commit `data/strategies.json` and `data/calib.json`. Keep k-engine's copy (made with k-edge's strategies and research files loaded). For the `kalshilab/*.py` files k-engine's is the newer.
+- **Open:** no paper position has opened yet; the fee schedule PDF answered 429, so the 0.07 / 0.0175 rates were not re-read at the source.

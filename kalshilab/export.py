@@ -29,6 +29,10 @@ def _read(path):
         return None
 
 
+def read(name, out=None):
+    return _read(os.path.join(out or config.OUT_DIR, name))
+
+
 def _r(x, n=4):
     if isinstance(x, float):
         return round(x, n)
@@ -88,9 +92,9 @@ def paper_json(paper, at):
                "note": "Paper only. Fills are made on a second look at the real book, with half its size, exact fees in. Open positions are valued at the bid. 100 = the start."}, 6)
 
 
-def strategies_json(strats, problems, at, research=RESEARCH):
+def strategies_json(strats, problems, at, research=None):
     """Every loaded strategy's own words + the research lane's ranked list (research/kalshilab/strategies.json) when it is there."""
-    base = _read(os.path.join(research, "strategies.json")) or {}
+    base = _read(os.path.join(research or RESEARCH, "strategies.json")) or {}
     rows = {r["id"]: dict(r) for r in (base.get("strategies") if isinstance(base, dict) else base) or [] if isinstance(r, dict) and r.get("id")}
     for s in strats:
         info = getattr(s, "info", None) or {}
@@ -102,13 +106,13 @@ def strategies_json(strats, problems, at, research=RESEARCH):
     return {"at": at, "strategies": out, "problems": [{"id": p["id"], "error": p["error"]} for p in problems]}
 
 
-def calib_json(paper, at, research=RESEARCH):
+def calib_json(paper, at, research=None):
     """Calibration of our own recorded forecasts; the research lane's historical calibration (calib.json) rides along under `history`."""
     rows = paper.led.kind("outcome")
     cat = {}
     for r in rows:
         cat.setdefault(str(r.get("category")), []).append(r)
-    old = _read(os.path.join(research, "calib.json"))
+    old = _read(os.path.join(research or RESEARCH, "calib.json"))
     own = metrics.bins(rows)
     return _r({"at": at, "source": "paper" if own else ("history" if old else "none"), "n": len(rows), "bins": own or (old or {}).get("bins", []),
                "byCategory": {k: metrics.bins(v) for k, v in cat.items()} or (old or {}).get("byCategory", {}), "history": old,

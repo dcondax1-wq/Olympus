@@ -70,10 +70,10 @@ class Ctx:
         self.rejected[why] = self.rejected.get(why, 0) + n
 
     def quote(self, m):
-        """(best YES bid, its size, best YES ask, its size) from the listing; None where nobody is quoting."""
+        """(best YES bid, its size, best YES ask, its size) from the listing; None where nobody quotes a whole contract."""
         b, a = num(m.get("yes_bid_dollars")), num(m.get("yes_ask_dollars"))
         bn, an = num(m.get("yes_bid_size_fp")) or 0.0, num(m.get("yes_ask_size_fp")) or 0.0
-        return (b if b and bn else None, bn, a if a and a < 1 and an else None, an)
+        return (b if b and bn >= 1 else None, bn, a if a and a < 1 and an >= 1 else None, an)
 
     def tradable(self, m) -> bool:
         s = self.cfg["scan"]
@@ -104,7 +104,7 @@ class Ctx:
         for i in range(0, len(need), 100):
             part = need[i:i + 100]
             raw = self.api.orderbooks(part)
-            at = time.time()
+            at = time.time() - getattr(self.api, "age", 0.0)
             for t in part:
                 self.books[t] = Book.parse(raw.get(t) or {}, t, at)
             if self.store:
