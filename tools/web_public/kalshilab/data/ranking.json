@@ -133,6 +133,38 @@
    "rank": 4
   },
   {
+   "days": 1,
+   "winRate": null,
+   "price": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "lane": "k-maker",
+   "id": "k_maker_rewards",
+   "name": "Kalshi's reward money for resting orders",
+   "verdict": "watch",
+   "n": 1,
+   "cents": null,
+   "lo": null,
+   "hi": null,
+   "why": "Kalshi pays people who keep orders in thin markets.",
+   "kill": "Rewards minus bad fills at zero or less after 14 days.",
+   "check": "The formula promises a lot, but no payment was ever seen. In 35 minutes tonight on $100: about $1.85 of rewards against $1.74 lost on one fill. Counted as $0 until a 14-day paper record says otherwise.",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 5
+  },
+  {
    "id": "k_index_moves",
    "name": "S&P hourly markets, a minute after a quick futures move",
    "lane": "k-index",
@@ -162,7 +194,7 @@
      "contracts": 0
     }
    },
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "k_weather_calm",
@@ -194,7 +226,7 @@
      "contracts": 0
     }
    },
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "short_crypto",
@@ -226,7 +258,7 @@
      "contracts": 0
     }
    },
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "carry",
@@ -258,7 +290,39 @@
      "contracts": 0
     }
    },
-   "rank": 8
+   "rank": 9
+  },
+  {
+   "days": 28,
+   "winRate": null,
+   "price": null,
+   "week": null,
+   "room": null,
+   "streak": null,
+   "lane": "k-maker",
+   "id": "resting_orders",
+   "name": "Resting orders instead of paying the ask",
+   "verdict": "dead",
+   "n": 146,
+   "cents": -3.7,
+   "lo": -6.8,
+   "hi": -0.7,
+   "why": "Waiting in the queue saves the spread and most of the fee.",
+   "kill": "Killed: you are filled just before the price moves against you.",
+   "check": "146 simulated fills behind a typical real queue: -3.7c a contract (-6.8c to -0.7c). Filled at once, without waiting, the same bids made +0.9c.",
+   "perWeek": {
+    "100": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    },
+    "1000": {
+     "mid": 0.0,
+     "low": 0.0,
+     "contracts": 0
+    }
+   },
+   "rank": 10
   }
  ]
 }

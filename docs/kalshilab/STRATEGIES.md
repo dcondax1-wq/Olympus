@@ -68,12 +68,12 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 5. Resting orders instead of buying (`resting_orders`), level 1
 - **Idea:** Most series charge a resting order no fee, so waiting at the bid saves both the spread and the fee.
 - **What to do:** Post at the best bid and wait.
-- **Evidence:** Counting only orders the market traded through: weather -3.1% (-3.6% to -2.6%), n 19,454; all other kinds, 24 h before the end -5.5% (-8.1% to -2.7%), n 2,667. If every touch filled: -0.4% (-1.4% to +0.7%), n 4,896. The truth is in between: you are filled when you are wrong.
+- **Evidence:** Simulated behind a real queue, Nov 15 - Dec 25: -3.7c a contract (-6.8c to -0.7c), 146 fills. An older count of orders the market traded through: weather -3.1% per $1, all other kinds -5.5%.
 - **Data:** Order book recordings, which we do not have yet.
 - **Risk:** Bad fills right before the price moves. **Capital:** Money is tied up in waiting orders. **Scale:** Limited by the queue.
 - **Competition:** Professional market makers. **Difficulty:** high to build, high to prove. **Automation:** full.
 - **Fails when:** Fills come mostly just before a loss.
-- **Verdict:** No edge from resting blindly. Only useful to enter a bet that is already good.
+- **Verdict:** No edge from resting blindly: you are filled just before the price turns. Kalshi's reward money might pay for it, but no payment was ever seen.
 
 ## 6. Weather forecast against the price (`weather_forecast`), level 0
 - **Idea:** The public forecast might know more than the crowd about tomorrow's high.

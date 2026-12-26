@@ -42,10 +42,10 @@ If the clock repeats its test in full it is about $1.30 a week on $100 and $13 o
 | US releases | 40 rules | Nothing proven. Best +13.5% on 183 bets, less than luck reaches over 40 tries. The price beat the public nowcasts on inflation |
 | Bitcoin / ether | 68 settings | 0 pass. In the last minute the crowd is already right |
 | Prices that must add up | 12,164 events, 77,175 contracts | 1 real gap: 5 cents on $42, gone at the next look. Against Polymarket: 12 real gaps, the bigger ones lock money 1 to 2 years at about 0.5 to 2.4% a year; Polymarket is closed to US users |
-| Resting orders | @@MAKER@@ |
+| Resting orders | 96 side cells, 146 simulated fills | They lose 3.7c a contract (-6.8c to -0.7c): you are filled just before the price turns. Kalshi's reward money looks large on paper but no payment was ever seen: tonight $1.85 of rewards against $1.74 lost on one fill. Watch on paper for 14 days |
 | Who is badly priced, "will X say Y" | @@BIAS@@ |
 | Bet size | 14 sizing rules | None turns a losing bet into a winner. Unproven: one contract for every $100 |
-| Red team | every claim | Near-certain bets died: 98 of 98 had won, then 2 of 49 lost (-2.6% per $1). Eight faults that flattered the paper record are fixed |
+| Red team | every claim | 33 claims attacked: 14 dead, 4 wounded, 2 stand, 5 to watch. Near-certain bets died: 98 of 98 had won, then 2 of 49 lost (-2.6% per $1). Eight faults that flattered the paper record are fixed |
 | Floor | the page | The agency floor at `/kalshilab/`: desks, honest dollars, stop line, next tests |
 
 **Sets that add up, said carefully:** the engine's own scan found 0 of 14,201 events under their payout, but it ran out of time and was one look on a Saturday. The k-struct look is separate and agrees.

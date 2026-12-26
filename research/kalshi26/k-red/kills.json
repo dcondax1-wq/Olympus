@@ -1,6 +1,6 @@
 {
  "at": "2026-12-26",
- "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; the near-certain bets broke on new markets (2 of 49 lost); sets that add up are dead; no other lane's lead survived; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
+ "top": "The gold and silver clock was a real find, but smaller now, as picked rules usually are: the three tested times won 65% since, at 53.6c plus the fee (all six times ever tried: 59% at 51.9c). Gold at 4:45 PM made most of it, but such a gap comes by luck 20% of the time; the near-certain bets broke on new markets (2 of 49 lost); sets that add up are dead; no other lane's lead survived; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
  "wire": [
   "research/kalshilab/gen.py, add(\"carry\"): the evidence line still says 98 of 98 won. New: \"Nov 18: 98 of 98 won. The next 49 bets lost 2 (-2.6% per $1): Avengers scored 40, above 45 had cost 99c.\" Level 2 -> 0, then run gen.py and copy strategies.json to the page",
   "kalshilab page and Kalshi floor: link research/kalshi26/k-red/KILL_LIST.md as 'What we tried to break'",
@@ -35,7 +35,7 @@
    "lane": "kalshilab",
    "claim": "Nobody prices the clock, so it can last",
    "attack": "Measure who buys in the first 45 seconds",
-   "number": "Our side was 50 to 55% of all early buying in Aug - Oct, 71% in November and 65% in December; contracts bought on our side before the bot's second 20 went from 105 to 7,253. Price paid 51c to 54c. The market makers on the other side pay for it, and they have started to see it. The move is shrinking against normal noise: gold morning 1.0 of a normal move in Aug - Sep, 0.4 now.",
+   "number": "Our side was 50 to 55% of all early buying in Aug - Oct, 71% in November and 65% in December; contracts bought on our side before the bot's second 20 went from 105 to 7,253. Price paid 51c to 54c. The market makers on the other side pay for it, and they have started to see it. The move is smaller against normal noise: gold morning 1.0 of a normal move in Aug - Sep, 0.4 now.",
    "verdict": "wounded",
    "p": "research/kalshi26/k-red/clock_tape.json"
   },
@@ -79,7 +79,7 @@
    "lane": "kalshilab",
    "claim": "Sets that must add up can be bought under what they pay",
    "attack": "Look at the whole market live instead of old hourly quotes; add the leg that does not fill",
-   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 whole sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. k-struct looks at part sets too (some legs only) and after reading the rules found one real set, worth $0.05. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
+   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 whole sets below their payout after fees (that scan ran out of time and was one look on a Saturday), the best 14 cost 0.00c to 0.14c too much. k-struct looks at part sets too (some legs only) and after reading the rules found one real set, worth $0.05. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
    "verdict": "dead"
   },
   {
@@ -87,7 +87,7 @@
    "lane": "kalshilab",
    "claim": "The paper desk tests the gold and silver clock",
    "attack": "Compute the most the desk may pay",
-   "number": "The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card.",
+   "number": "The rule that was tested pays up to 70c. The engine's careful sizing stopped at 50c, so it would have skipped 164 of the 290 tested bets. Fixed the same evening: the paper desk now follows the tested rule up to 70c and writes down the windows it skips.",
    "verdict": "watch",
    "p": "kalshilab/strategies/metals_clock.py"
   },

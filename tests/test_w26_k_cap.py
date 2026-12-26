@@ -174,6 +174,11 @@ def test_skipped_windows_are_written_down_before_the_result(tmp_path):
         export.calib_json(p, at), export.paper_json(p, at), export.state(p, cfg, at, [], [])       # the page files still build
 
 
+def test_the_page_copies_are_the_same_as_their_sources():
+    for a, b in (("research/kalshi26/ranking.json", "ranking.json"), ("research/kalshi26/k-econ/calendar.json", "econ_calendar.json"), ("docs/kalshilab/EXECUTIVE_SUMMARY.md", "summary.md")):
+        assert open(os.path.join(ROOT, a), encoding="utf-8").read() == open(os.path.join(ROOT, "tools/web_public/kalshilab/data", b), encoding="utf-8").read(), b
+
+
 def test_one_stop_line_everywhere():
     old = re.compile(r"moves over 58c|58% won over 60")
     for f in glob.glob(ROOT + "/docs/kalshilab/*.md") + glob.glob(ROOT + "/research/kalshilab/*.json") + glob.glob(ROOT + "/tools/web_public/kalshilab/data/*.json") + glob.glob(ROOT + "/tools/web_public/kalshilab/js/*.js"):

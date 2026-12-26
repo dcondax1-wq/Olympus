@@ -43,5 +43,9 @@
    "ciLow": -0.015,
    "ciHigh": 0.035
   }
+ },
+ "resting_orders": {
+  "evidence": "Simulated behind a real queue, Nov 15 - Dec 25: -3.7c a contract (-6.8c to -0.7c), 146 fills. An older count of orders the market traded through: weather -3.1% per $1, all other kinds -5.5%.",
+  "verdict": "No edge from resting blindly: you are filled just before the price turns. Kalshi's reward money might pay for it, but no payment was ever seen."
  }
 }
