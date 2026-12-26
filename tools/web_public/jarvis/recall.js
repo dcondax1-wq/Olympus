@@ -27,12 +27,23 @@ export function toYou(s) {
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), dot = (s) => (/[.!?]$/.test(s) ? s : s + '.'), n1 = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`;
 const and = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]);
 
-const LEAD = /^(?:(?:so|and|ok|okay|hey|please|jarvis|well|now|quick|can you|could you|will you|tell me|do you know|remind me)[, ]+)+/i;
+const LEAD = /^(?:(?:so|and|ok|okay|hey|please|jarvis|well|now|quick|can you|could you|will you|tell me|do you know|remind me|i (?:have|need|want) to tell you(?: that)?)[, ]+)+/i;
 const plain = (t) => str(t, 600).replace(/[\u2019\u2018]/g, "'").trim(), end = (s) => str(s, 160).replace(/[?!.\s]+$/, '').replace(/^["']|["']$/g, '').replace(/\s+(?:please|again|before|to you|so far|yet)$/i, '').replace(/^(?:the|my|our|a|an) (?=\w)/i, '').trim();
 const YES = /^\W*(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|keep it|save it|correct|right|yes please|please do)\W*$/i, NO = /^\W*(?:no|nope|nah|cancel|never ?mind|don'?t|forget it|no thanks|leave it)\W*$/i;
 const WHEN = '(today|yesterday|this week|last week|this month|lately|recently|(?:on |last )?(?:sun|mon|tues|wednes|thurs|fri|satur)day)';
 const RX = [
-  ['about', /^(?:what|everything|anything|all)(?: things| stuff)?(?: did| have| do| that)? i(?: have| ever)? (?:say|said|tell you|told you|mention|mentioned|talk|talked|note|noted) (?:to you )?(?:about|on|regarding) (.+)$/i],
+  ['about', /^(?:do you (?:remember|recall))(?: what i (?:said|told you))?(?: about)? (?!me\b|to\b|when\b|how\b|where\b)(.+)$/i],
+  ['about', /^(?:everything|anything|what|all) (?:do )?(?:i|you|we) know about (?!me\b|us\b)(.+)$/i],
+  ['who', /^(?:me )?about (.+)$/i],
+  ['who', /^what(?:'s|s| is) (?:the deal|the story|up|new|going on) with (.+)$/i],
+  ['promises', /^(?:am i|are we) (?:late|behind) (?:on|with) (?:any |a |my )?promises?$|^(?:any|which|what) promises? (?:i|we|are|is|did i) ?(?:forgot|forgotten|forget|late|open|due|missed|miss|have|left)?$|^do i owe (?:anyone|anybody|someone|people)(?: anything| something)?$|^what did i forget(?: to do for (?:people|anyone))?$/i],
+  ['owedme', /^(?:does|did) (?:anyone|anybody|someone) (?:owe|promise) me(?: (?:anything|something|money))?$/i],
+  ['paid', /^(?:did|has) (.+?) (?:pay|paid|send|sent|give|given|bring|brought|keep|kept)(?: (?:me|his|her|their))?(?: (?:back|promise|word|yet))*$/i],
+  ['promwho', /^who did (?:i|we) promise(?: the| a| my)? (.+?)(?: to)?$/i],
+  ['decided', /^did (?:i|we) (?:ever )?decide(?: anything| something)?(?: (?:about|on|to|for) )(.+)$/i],
+  ['decided', /^(?:what|which) decisions? (?:did|have) (?:i|we) (?:make|made|take|taken)(?: (?:about|on|for) (.+)| (?:this|last) (?:week|month)| today| lately| recently)?$/i],
+  ['whyso', /^why (?:are|did|do|am|is|were) (?:we|i) (?!paused\b)(.+)$/i],
+  ['about', /^(?:what|everything|anything|all)(?: things| stuff)?(?: did| have| that)? i(?: have| ever)? (?:say|said|tell you|told you|mention|mentioned|talk|talked|note|noted) (?:to you )?(?:about|on(?! (?:mon|tues|wednes|thurs|fri|satur|sun)day)|regarding) (.+)$/i],
   ['about', /^(?:did|have) i (?:ever |already )?(?:say|said|tell you|told you|mention|mentioned|talk|talked)(?: to you)?(?: anything| something)?(?: about)? (.+)$/i],
   ['about', /^(?:what do you|do you) (?:know|remember|have)(?: anything| something)?(?: about| on) (?!me\b|us\b)(.+)$/i],
   ['about', /^(?:what i (?:said|told you) about|what was it i said about|search your memory for|recall) (.+)$/i],
@@ -42,8 +53,8 @@ const RX = [
   ['kept', /^(?:mark |check off )?(?:my |the |that )?promise (?:to |about |for )?(.*?) ?(?:is |as )?(?:done|kept|finished)$/i],
   ['owedme', /^(?:who (?:promised|owes) me(?: (?:something|anything|what|money))?|what (?:did|has) (?:people|everyone|anyone) promised? me|what am i (?:waiting for|owed)|what do (?:people|others) owe me)$/i],
   ['whoprom', /^what (?:did|does|has) (.+?) (?:promised?|owes?) me$/i],
-  ['promises', /^(?:what|which)(?: things)?(?: did| have|'ve)? (?:i|we) promised?$|^what do (?:i|we) owe(?: (?:people|everyone|anyone|others))?$|^(?:what are |what's |show(?: me)? |list |any |read(?: me)? )?(?:all )?(?:my|our|the)? ?(?:open |due |late |unkept )?promises?(?: (?:are |is )?(?:open|due|late|left))?(?: (?:do|did) i (?:have|make))?$|^did i (?:break|forget|miss) (?:a|any) promises?$|^who did i promise(?: something| anything)?$/i],
-  ['promto', /^(?:what|which)(?: things)?(?: did| have|'ve| do)? (?:i|we) (?:promised?|owe)(?: to)? (.+)$|^did i promise (.+?)(?: anything| something)?$|^what do i still owe (.+)$/i],
+  ['promises', /^(?:what|which)(?: things)?(?: did| have|'ve)? (?:i|we) promised?$|^what do (?:i|we) owe (?:people|everyone|anyone|others)$|^(?:what are |what's |show(?: me)? |list |any |read(?: me)? )?(?:all )?(?:my|our|the)? ?(?:open |due |late |unkept )?promises?(?: (?:are |is )?(?:open|due|late|left))?(?: (?:do|did) i (?:have|make))?$|^did i (?:break|forget|miss) (?:a|any) promises?$|^who did i promise(?: something| anything)?$/i],
+  ['promto', /^(?:what|which)(?: things)?(?: did| have|'ve| do)? (?:i|we) (?:promised?|owe)(?: to)? (.+)$|^did i promise (?:anything |something )?(?:to )?(.+?)(?: anything| something)?$|^what do i still owe (.+)$/i],
   ['why', /^why did (?:i|we) (?:decide|choose|pick|go with|agree)(?: to| on| that| about| against)? (.+)$/i],
   ['decided', /^(?:what|which)(?: things)?(?: did| have|'ve)? (?:i|we) (?:decided?|agreed?(?: on| to)?|chosen?|settled? on)(?: (?:about|on|for|with|regarding) (.+))?$/i],
   ['decided', /^(?:what are |what were |show(?: me)? |list |read(?: me)? )?(?:all )?(?:my|our) (?:past |old |last |recent )?decisions?(?: (?:about|on|for) (.+))?$/i],
@@ -54,11 +65,19 @@ const RX = [
   ['daily', /^(?:(?:show|read|open|give|pull up)(?: me)? |what(?:'s| is) (?:in )?)?(?:(?:my|the) )?(?:(today|yesterday)(?:'s)? )?(?:daily note|note of the day)(?: (?:for|from|of) )?(today|yesterday)?$/i],
   ['all', /^(?:what do you (?:remember|know)(?: about me)?|what(?:'s| is) in your memory|(?:show(?: me)?|open|list) (?:your|my|jarvis'?s?) memor(?:y|ies)|everything you (?:remember|know)(?: about me)?|what have i told you|how much do you remember|memory)$/i],
 ];
+// a plain question one of his own lines may answer; never one about the accounts, the market, the agency or his bills: those have their own files
+const ASK = /^(?:where|when|what|who|which|how (?:much|many|old|long|big|tall|far)|whose|whats|wheres|whens)\b/i;
+const DASH = /\b(?:accounts?|atlas|zlarior|lit|rapids?|\d+k|evals?|balance|room|drawdown|pay ?outs?|trad(?:e|es|ing|er)|bots?|nq|es|mnq|markets?|kalshi|odds|mffu|levels?|news|cpi|fomc|fed|rates?|weather|taxe?s?|bills?|rent|shifts?|leads?|agency|clients?|revenue|income|profit|pnl|goals?|tasks?|plan|planner|calendar|schedule|score|pc|page|price of (?:gold|oil|bitcoin)|jarvis|olympus|you|your)\b/i;
+const FILL = new Set('how much many where when what who which whose old long big tall far is are the does cost costs owner like likes'.split(' '));
 /** what a message is for the memory -> { k, q? } | null (his words only, nothing read) */
 export function recallMatch(t0) {
   const raw = plain(t0).replace(/[?!.\s]+$/, ''), t = raw.replace(LEAD, ''); if (!t || t.length > 400 || HIDE.test(t)) return null;
   if (/\b(?:my |the )?(?:obsidian|vault)\b/i.test(t) && !/daily note/i.test(t)) return null;
   for (const [k, rx] of RX) for (const x of [t, raw]) { const m = rx.exec(x); if (!m) continue; const q = end(m[1] || m[2] || m[3] || ''); if (/^(?:about|when|who|promto|why)$/.test(k) && !q) continue; return { k, q }; }
+  const g = /^(?:i|we) (?:just |already |finally )?(?:sent|gave|called|paid|brought|delivered|finished|fixed|made|told|showed|texted|emailed) (.+)$/i.exec(t); if (g) return { k: 'didit', q: end(g[1]) };
+  const g2 = /^(.+?) (?:just |already |finally )?(?:paid me|sent me|gave me|brought me|called me|kept (?:his|her|their) (?:promise|word))\b(.*)$/i.exec(t); if (g2) return { k: 'theydid', q: end(g2[1]), rest: end(g2[2] || '') };
+  if (ASK.test(t) && !DASH.test(t) && !/\bshould\b|^(?:what|when|where|who|how much|how many) (?:do|can|could|would|will|am) (?:i|we)\b/i.test(t)) return { k: 'fact', q: t };
+  if (/^(?:my )?[\w' -]{2,30}$/i.test(t) && t.split(' ').length < 4) return { k: 'name', q: end(t) };
   if (/\?\s*$/.test(plain(t0)) || /^(?:what|when|where|who|why|how|is|are|do|does|did|can|could|should|would|will)\b/i.test(t)) return null;
   if (/^(?:remember|don'?t forget|keep in mind|note|journal|remind|add|draft|text|email|write|forget)\b/i.test(t)) return null;               // act.js keeps those, with its own yes
   const u = understand(t, 0); if (u.kind === 'promise' || u.kind === 'decision') return { k: 'tell', u: u.kind, text: cap(t) };
@@ -143,11 +162,12 @@ export function createRecall(o0) {
       return reply('m_kept', `Kept.${u.kind === 'promise' && u.dir !== 'in' ? (u.due ? ` It shows in your promises, due ${dw(u.due)}.` : ' It has no date yet. Say it again with a day and I watch it.') : ''}\nSay "undo" now to take it back.`, { say: 'Kept.' });
     });
   }
+  const markKept = (x) => offer('done', `Mark it kept: "${x.text}"?`, () => { const r = edit(x.key, { done: nowMs() }); if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => back(r.before), say: `Open again: "${x.text}".` }; const n = promises({ dir: 'out' }).length; return reply('m_kept', `Kept. ${n ? `${n1(n, 'promise')} of yours still open.` : 'Nothing of yours is open.'}`); });
   function kept(q) {
     const open = promises({ dir: 'out' }); if (!open.length) return q ? null : reply('m_none', 'You have no open promises.'); let l = open;
     if (q) { const p = person(q), h = find(q, 12).map((x) => x.item.key); l = open.filter((x) => (p && p.items.some((y) => y.key === x.key)) || h.includes(x.key)); if (!l.length) return reply('m_none', `I have no open promise about ${q}.`); }
     if (l.length > 1) return reply('m_which', `Which one did you keep?\n${list(l, 5)}\nSay "I kept my promise about" and a word from it, or tick it on the page.`);
-    const x = l[0]; return offer('done', `Mark it kept: "${x.text}"?`, () => { const r = edit(x.key, { done: nowMs() }); if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => back(r.before), say: `Open again: "${x.text}".` }; const n = promises({ dir: 'out' }).length; return reply('m_kept', `Kept. ${n ? `${n1(n, 'promise')} still open.` : 'Nothing else is open.'}`); });
+    return markKept(l[0]);
   }
   async function daily(d, saveIt) {
     const text = note(d), w = d === today() ? 'today' : dw(d); if (!text) return reply('m_none', `Nothing for ${w} yet. Tell me what you decided, promised or got done, and it writes itself.`);
@@ -168,8 +188,20 @@ export function createRecall(o0) {
   function match(t0) {
     const t = plain(t0); if (waiting() && (YES.test(t) || NO.test(t))) return true;
     if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; wait = null; did = null; const m = recallMatch(t);
-    if (!m) return false; if (m.k === 'who') return !!person(m.q); if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
-    if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (m.k === 'whoprom') return !!person(m.q); if (m.k === 'when') return find(m.q, 1).length > 0; return true;
+    if (!m) return false; if (m.k === 'who') return !!person(m.q) || (/^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
+    if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
+  }
+  // one line that holds every word of the question, and the kind of answer it asks for (a number, a day, a place)
+  function factOf(t) {
+    const w = plain(t).replace(LEAD, '').toLowerCase(), ks = keywords(w.replace(/^(where|when|what|who|how|that)'?s\b/, '$1')).filter((k) => !FILL.has(k)); if (!ks.length) return null;
+    const own = (x) => { const ws = tokens(x.text + ' ' + (x.who || '')), eq = (a, b) => a === b || a + 's' === b || a === b + 's' || a.replace(/(?:ing|ed|es|s|ic)$/, '') === b.replace(/(?:ing|ed|es|s|ic|y)$/, ''); return ks.every((k) => ws.some((y) => eq(k, y))); };
+    const l = all().filter((x) => own(x) && (!/^how (?:much|many|old|tall|big|far|long)\b/.test(w) || /\d/.test(x.text)) && (!/^where/.test(w) || /\b(?:in|at|on|under|with|behind|near|by|inside|upstairs|next to|lives?|works?)\b/i.test(x.text)) && (!/^when/.test(w) || x.due || /\d|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|morning|night|noon)/i.test(x.text))); return l.length && l.length <= 6 ? l[0] : null;
+  }
+  const owed = (q) => (person(q) ? promises({ dir: 'in', who: q, open: false }) : []), whySo = (q) => { const n = keywords(q).length; return n ? find(q, 5).filter((h) => h.item.kind === 'decision' && h.score >= (n > 1 ? 0.6 : 0.9)).map((h) => h.item) : []; };
+  // "I sent Dana the menu", "Leo paid me back": only with an open promise that names that person, and something else of it when there is more than one
+  function doneBy(m) {
+    const p = m.k === 'theydid' ? person(m.q) : people().find((y) => new RegExp(`\\b${y.first.replace(/[^\w\u00c0-\u024f'-]/g, '')}\\b`, 'i').test(m.q)); if (!p) return []; const l = p.items.filter((x) => x.kind === 'promise' && !x.done && (x.dir === 'in') === (m.k === 'theydid')); const ks = keywords(m.k === 'theydid' ? m.rest || '' : m.q).filter((k) => k !== 'back' && !p.name.toLowerCase().split(' ').includes(k)), hit = l.filter((x) => { const ws = tokens(x.text); return ks.some((k) => ws.some((y) => y.replace(/s$/, '') === k.replace(/s$/, ''))); });
+    return hit.length ? hit.slice(0, 1) : m.k === 'theydid' && l.length === 1 && !ks.length ? l : [];
   }
   const whoDoes = (t) => { const q = plain(t).replace(LEAD, '').replace(/^who /i, ''), n = keywords(q).length, h = find(q, 3).filter((x) => x.item.who && x.score >= (n > 1 ? 0.85 : 0.95) && n > 0); return h[0] || null; };
   async function answer(t0) {
@@ -180,7 +212,12 @@ export function createRecall(o0) {
     if (!match(t)) return null; const m = recallMatch(t), T = today(); let l;
     switch (m.k) {
       case 'tell': return tell(m); case 'kept': return kept(m.q);
-      case 'about': return about(m.q); case 'who': return who(person(m.q));
+      case 'about': return about(m.q); case 'who': case 'name': { const p = person(m.q); return p ? who(p) : reply('m_who', dot(line(factOf(t)))); }
+      case 'fact': { const x = factOf(t); return reply('m_fact', dot(line(x))); }
+      case 'paid': l = owed(m.q); return reply('m_promises', l.length === 1 ? (l[0].done ? `Yes. ${dot(line(l[0]))}` : `Not that you told me. ${dot(line(l[0]))}`) : list(l, 6));
+      case 'promwho': l = find(m.q, 8).map((h) => h.item).filter((x) => x.kind === 'promise'); return reply('m_promises', l.length === 1 ? dot(line(l[0])) : list(l, 5));
+      case 'whyso': { const x = whySo(m.q)[0]; return reply('m_why', x.why ? `${cap(toYou(x.why)).replace(/[.]$/, '')}. You decided it ${on(x.t)}: "${x.text}".` : `You decided it ${on(x.t)}: "${x.text}". You did not tell me why.`); }
+      case 'didit': case 'theydid': return markKept(doneBy(m)[0]);
       case 'whodoes': { const h = whoDoes(t); return reply('m_who', dot(line(h.item)), { who: h.item.who }); }
       case 'when': { const x = find(m.q, 1)[0].item; return reply('m_when', `${cap(on(x.t))}: ${dot(cap(toYou(x.text)))}`); }
       case 'told': { const [a, b, w] = range(m.q); l = all().filter((x) => { const d = dayOf(x.t); return d >= a && d <= b; }); return l.length ? told(l, `${n1(l.length, 'thing')} you told me ${w}:`, 6) : reply('m_none', `You told me nothing to keep ${w}.`); }

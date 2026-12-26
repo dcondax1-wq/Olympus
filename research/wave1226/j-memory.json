@@ -1,10 +1,141 @@
 {
  "lane": "j-memory",
  "done": false,
- "summary": "JARVIS now keeps people, promises, decisions and facts you tell him, answers questions about them, and none of it leaves your phone.",
- "items": [],
- "wire": [],
+ "summary": "JARVIS now remembers the people, promises, decisions and facts you tell it, answers questions about them, and you can see, edit or forget all of it on one page. It stays on your phone.",
+ "items": [
+  {
+   "t": "Tell JARVIS \"I promised Dana the menu by Friday\": it finds the person and the day, asks yes or no, and keeps it as a promise.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"What did I promise?\" lists every open promise with its day, late ones first. \"Who owes me money?\" lists what others promised you.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"I sent Dana the menu\" or \"Leo paid me back\" finds the open promise and offers to mark it kept.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"We decided to skip the TikTok ads because they lost money\" is kept as a decision with its reason; later \"why did we skip TikTok?\" gives the reason and the day.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"Who is Dana?\" gathers everything you said about her, and what is still open with her, before you call.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"What did I say about the van?\" answers from your own words with the day you said it. It used to answer \"Obsidian is not connected here yet\".",
+   "k": "fix",
+   "p": "jarvis/vault-link.js"
+  },
+  {
+   "t": "\"Who is Dana\" used to go to an outside lookup service with the name in it. A person you told JARVIS about is now answered on the phone only (needs the chain.js wire).",
+   "k": "fix",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "Plain questions work on your own facts: \"where is the spare key\", \"when is Dana's birthday\", \"how much is the van\".",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"What did I tell you yesterday / on Tuesday / this week\" lists it by day.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "Daily note that writes itself: decided, promised, kept, tasks finished, people, still open. Ask \"daily note\"; \"save my daily note\" puts it in Obsidian, or opens the app with it.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "Say \"undo\" right after JARVIS keeps something and it is gone again. A late or misplaced \"yes\" does nothing.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "My memory: one page to see, search, add, edit, tick and forget everything JARVIS keeps, each change with Undo. Dark and light, phone and desktop.",
+   "k": "new",
+   "p": "renaissance/memory.html"
+  },
+  {
+   "t": "On that page your people are drawn as lights around you: one light for each thing you told, amber for a promise still open. Tap a name to see only that person.",
+   "k": "new",
+   "p": "renaissance/memory.html"
+  },
+  {
+   "t": "Typing a new line on the page fills in what it is, who and by when from your words.",
+   "k": "new",
+   "p": "renaissance/memory.html"
+  },
+  {
+   "t": "Backup file and bring-back for the memory, and \"forget everything\" with a second tap and Undo.",
+   "k": "new",
+   "p": "renaissance/memory.html"
+  },
+  {
+   "t": "Two open pages could overwrite each other's memory: the last one to write won and the other line was lost. Every read now looks at the phone again.",
+   "k": "fix",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "\"I like tennis on Mondays\" then \"I like tennis on Fridays\" deleted the first line. Both stay now; only a thing with one value (a price, a birthday) is replaced.",
+   "k": "fix",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "A new price keeps the old one under it: \"The van costs $15,000. Before that: $14,300\".",
+   "k": "new",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "When the phone had no room left JARVIS still said it remembered. It now says it was not saved.",
+   "k": "fix",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "The memory held 400 lines and silently dropped the oldest. It holds 1,500, and people, open promises and pinned lines go last.",
+   "k": "fix",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "Memory wiped in Settings could come back from an open page. Wiped now stays wiped.",
+   "k": "fix",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "Search finds related words: \"price of the van\" finds \"The van costs $14,300\", \"bakeries\" finds \"bakery\".",
+   "k": "new",
+   "p": "jarvis/memstore.js"
+  },
+  {
+   "t": "50 ways of asking tried: 15 were right on the first run, 50 after the fixes. 2,773 questions from the JARVIS test banks tried against a full memory: none taken away, apart from \"I owe X\" sentences, which it now offers to keep.",
+   "k": "test",
+   "p": "tests/test_w26_j-memory.mjs"
+  },
+  {
+   "t": "The big JARVIS bank gives the same score with the memory wired in as without it: 392 of 397, 0 hard lines broken.",
+   "k": "test",
+   "p": "tests/test_jarvis_bank.mjs"
+  }
+ ],
+ "wire": [
+  "tools/web_public/jarvis/chain.js, function vaultAsk (tested on a copy by tests/test_w26_j-memory.mjs part 6). REPLACE: if (!/\\b(obsidian|vault|notes?)\\b|\\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) && !(lastR && lastR.src === 'vault')) return null; await within(ready, 6000); const V = vaultOf(); if (!V) return null;  WITH: await within(ready, 6000); const V = vaultOf(); if (!V) return null; const his = !!(V.recall && V.recall.match(t)); if (!his && !/\\b(obsidian|vault|notes?)\\b|\\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) && !(lastR && lastR.src === 'vault')) return null;      // V.recall (recall.js, 12-26): what he told JARVIS himself",
+  "tools/web_public/jarvis/chain.js, function vaultAsk (tested on a copy by tests/test_w26_j-memory.mjs part 6). REPLACE: const r = await within(V.answer(t, x), 20e3); if (!r) return  WITH: const r = await within(V.answer(t, x), 20e3); if (r && r.pending) { try { if (act && act.cancel) act.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing waited */ } } if (!r) return",
+  "tools/web_public/renaissance/rooms.js, area jarvis, after \"Supercomputer\": { \"t\": \"My memory\", \"d\": \"People, promises, decisions you told JARVIS\", \"href\": \"memory.html\", \"added\": \"2026-12-26\" },   (and the same page in docs/WHERE_EVERYTHING_IS.md; tests.test_rooms_map part d is red until then)",
+  "tools/web_public/renaissance/more.html, Tools list: a link to memory.html, \"My memory\", \"What you told JARVIS: see, edit, forget\" (Tools count 7 becomes 8)",
+  "tools/web_public/sw.js and jarvis/sw.js, wherever vault-link.js is saved for offline: also renaissance/memory.html, renaissance/memory.css?v=1, renaissance/memory.js?v=1, jarvis/recall.js?v=1, jarvis/memstore.js, jarvis/router.js",
+  "Optional, j-watch briefings: import { createRecall } from './recall.js?v=1'; createRecall({}).dueLines(3) -> [{ text, due, late, who }] = promises for today or late; private, never to an AI",
+  "python tools/bump_versions.py --apply --base origin/pc at the merge: this branch changed jarvis/memstore.js and jarvis/vault-link.js; the tag changes in 240 other files were left out on purpose"
+ ],
  "left": [
-  "The page to see, edit and forget (renaissance/memory.html) is being built."
+  "Until the chain.js line is in, only \"what did I say about ...\", \"what did I tell you ...\" and the daily note reach the memory from the chat; the page works by itself.",
+  "The search goes by words and near words, not by meaning: \"the thing I park\" will not find the van.",
+  "Not tried on a real iPhone, and saving into a real Obsidian folder or app was only tried with a fake one."
  ]
 }
