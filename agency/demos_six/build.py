@@ -75,7 +75,7 @@ def sample_prices(src):
         if p.name == "act.js":                                           # menus keep bare numbers: ['Cleaning', '30 minutes ...', 95]
             seen += [usd(m[2]) for m in BARE.finditer(t)]
             seen += ["the monthly formula"] if "a month</small>" in t else []
-    return [x for x in dict.fromkeys(seen) if x not in ("$0", "$5,000")]          # $5,000 is the repair-or-replace rule, not a price
+    return [x for x in dict.fromkeys(seen) if x not in ("$0", "$5,000", "$650", "$7,800")]          # the repair-or-replace rule and its worked example, not prices
 
 
 def build(slug, client=None, out=None):
