@@ -15,6 +15,7 @@ from .net import SOLANA as S, rpc
 PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
 BIRTHS = "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM"
 TRADE = bytes.fromhex("bddb7fd34ee661ee")
+BORN = bytes.fromhex("1b72a94ddeeb6376")
 MOVED = bytes.fromhex("bde95db95c94ea94")
 WSOL = "So11111111111111111111111111111111111111112"
 A58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
@@ -111,18 +112,17 @@ class Clock:
 
 def birth(sig):
     tx = get_tx(sig)
-    for i in tx["transaction"]["message"]["instructions"]:
-        a = i.get("accounts") or []
-        if i.get("programId") == PROGRAM and len(a) > 7 and a[1] == BIRTHS:
-            return {"mint": a[0], "curve": a[2], "born": tx["blockTime"], "sig": sig}
-def birth_any(sig):
-    tx = get_tx(sig)
     lists = [tx["transaction"]["message"]["instructions"]] + [x["instructions"] for x in (tx["meta"].get("innerInstructions") or [])]
     for ins in lists:
         for i in ins:
             a = i.get("accounts") or []
             if i.get("programId") == PROGRAM and len(a) > 7 and a[1] == BIRTHS:
-                return {"mint": a[0], "curve": a[2], "born": tx["blockTime"], "sig": sig}
+                money = "SOL"                       # a few are paid for in some other coin: say so, put no dollars on them
+                for b in events(tx):
+                    if b[:8] == BORN and len(b) > 200:
+                        q = b58(b[-49:-17])
+                        money = "SOL" if not any(b[-49:-17]) or q == WSOL else q
+                return {"mint": a[0], "curve": a[2], "born": tx["blockTime"], "sig": sig, "money": money}
     return None
 
 
@@ -139,8 +139,8 @@ def curve_state(c, hist, t, cache):
             tx = get_tx(x["signature"])
             got = None
             for b in events(tx):
-                if b[:8] == MOVED and c["mint"].encode() and b58(b[40:72]) == c["mint"]:
-                    got = ("moved", b58(b[-32:]) if len(b) <= 160 else b58(b[128:160]))
+                if b[:8] == MOVED and len(b) >= 168 and b58(b[40:72]) == c["mint"]:
+                    got = ("moved", b58(b[136:168]))
                     break
                 e = read_trade(b)
                 if e and e["mint"] == c["mint"]:
@@ -166,6 +166,8 @@ def pool_state(pool, mint, clock, t):
 def look(c, t, hist, cache, clock):
     s = {"id": "solana:" + c["curve"], "t": t, "found": True, "price": None, "liq": None, "fdv": None, "vol_h1": None, "vol_h24": None, "buys_h1": None, "sells_h1": None,
          "source": "chain", "depth": None, "fee": None}
+    if c["money"] != "SOL":
+        return dict(s, why="not paid in SOL")
     px = net.usd("SOL", t)
     if px is None:
         return dict(s, why="no SOL price")
@@ -186,14 +188,14 @@ def look(c, t, hist, cache, clock):
 
 def one(c, grid, clock):
     out = {"pool": {"id": "solana:" + c["curve"], "chain": "solana", "address": c["curve"], "token": c["mint"], "symbol": None, "dex": "launch-site", "created": c["born"],
-                    "first_seen": c["born"], "how": "chain_births", "source": "chain"}, "moment": c["moment"], "looks": [], "early": None}
+                    "first_seen": c["born"], "how": "chain_births", "source": "chain"}, "moment": c["moment"], "quote": c["money"], "looks": [], "early": None}
     try:
         whole = sigs(c["curve"], clock.anchor(c["last_cut"]))
         full, cache = len(whole) < 1000, {}
         for g in grid:
             t = c["born"] + g
             hist = whole if full else sigs(c["curve"], clock.anchor(c["cuts"][g]))
-            if g == grid[0]:
+            if g == 300:
                 out["early"] = sum(1 for x in hist if not x["err"] and x["blockTime"] <= t) - 1
             out["looks"].append(look(c, t, hist, cache, clock))
     except (net.Down, KeyError, TypeError, IndexError) as e:
@@ -212,7 +214,9 @@ def run(plan, now, save, done=(), workers=8):
     p, grid = plan["cohorts"]["pump"], plan["looks_after_birth_s"]
     moments, rnd = draw(plan, now)
     clock = Clock()
-    for m in moments:
+    order = moments[:]
+    random.Random(plan["seed"]).shuffle(order)      # stopped early, what we have is still spread over the whole month
+    for m in order:
         pick = random.Random(m)
         if m in done:
             continue
@@ -223,7 +227,7 @@ def run(plan, now, save, done=(), workers=8):
         with ThreadPoolExecutor(workers) as ex:
             def job(x):
                 try:
-                    c = birth_any(x["signature"])
+                    c = birth(x["signature"])
                 except (net.Down, TypeError, KeyError) as e:
                     return {"pool": None, "moment": m, "looks": [], "why": "birth not readable: " + str(e)[:60], "sig": x["signature"]}
                 if c is None:

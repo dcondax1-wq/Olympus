@@ -12,7 +12,7 @@ READ_ONLY = {"eth_blockNumber", "eth_getBlockByNumber", "eth_getLogs", "eth_call
 BASE = "https://base-rpc.publicnode.com"
 SOLANA = "https://api.mainnet-beta.solana.com"
 UA = "research-script/1.0"
-GAP = {BASE: 0.12, SOLANA: 0.28}
+GAP = {BASE: 0.25, SOLANA: 0.3}
 _lock, _next = threading.Lock(), {}
 calls = {"n": 0, "429": 0}
 
