@@ -1,5 +1,5 @@
 // 21 QUANTITATIVE RESEARCH: the laboratory. The funnel, every idea as one dot, what killed them, and the graded claims, searchable.
-import { hub, h, s, sect, nums, kind, source, link, sg, date, chart, sc, ticks, bars, seg, int, usd, none, cap, DEEP } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, sg, date, chart, sc, ticks, bars, seg, int, usd, none, cap, DEEP } from './_trade.js?v=2';
 const RE = 'nq/hubs/research.json', ST = DEEP + 'data/status.json', QU = DEEP + 'data/queue.json';
 const REG = { data: 'Data limits', mind: 'How to test', risk: 'Stops and size', tape: 'Order flow', levels: 'Levels and sweeps', clock: 'Time of day', memory: 'Old results', options: 'Options and VIX', fills: 'Fills', book: 'Order book' }, WORD = { kept: 'Holds up', known: 'Already known', waiting: 'Not proven yet' };
 export default hub('quant-research', {

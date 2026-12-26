@@ -150,17 +150,25 @@
     box.replaceChildren(el('div', 'dk-skel'));
     if (!W) { box.replaceChildren(); empty(box, 'Live numbers need ../widget/olympus-widget.js.'); return; }
     let cached = null; try { cached = JSON.parse(localStorage.getItem('oly.glance.v1') || 'null'); } catch (_) { cached = null; }
-    const d = await W.load({ site: '../', cached, kalshi: false });
+    const d = await W.load({ site: '../', cached });
     box.replaceChildren();
     const m = d.m;
     window.MONEY_DASH.last = m || { accounts: [] };   // night-dash3dA: the 3D vault (vault3d.js) draws the SAME model, never a 2nd read
     try { window.dispatchEvent(new CustomEvent('money:accounts')); } catch (_) { /* old browser */ }
-    const kind = !m ? 'PC OFF' : m.src === 'PC' ? (m.stale ? 'STALE' : 'LIVE') : m.src === 'SITE' ? 'PAPER' : 'CACHED';   // STALE = the PC's post is over 20 min old
+    const kind = !m ? 'PC OFF' : m.src === 'PC' ? (m.stale ? 'STALE' : 'LIVE') : m.src === 'SITE' ? 'PAPER' : m.src === 'REPORT' ? 'LAST REPORT' : 'CACHED';   // STALE = the PC's post is over 20 min old
     head(box, 'Your accounts now', kind, m && m.t ? ago(d.now - m.t) : '', m ? m.pc.label + (m.src === 'PC' ? ' · from your PC' : '') : '');
     if (!m || !m.accounts.length) { empty(box, 'No live numbers while the PC is off. They come back with its next report.'); return; }
     try { if (m.src !== 'CACHED') localStorage.setItem('oly.glance.v1', JSON.stringify(m)); } catch (_) { /* private mode */ }
+    // a funded card without the payout coach's number (a last report): the plan file's own way to the first payout, the number the road card above shows
+    if (m.accounts.some((a) => a.funded && a.to_go == null) && window.PAYROAD) {
+      const X = await fetch('../business/goals.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((G) => (G ? window.PAYROAD.parse(G) : null)).catch(() => null);
+      if (X && okN(X.togo)) for (const a of m.accounts) if (a.funded && a.to_go == null && String(X.name).indexOf(a.name.split(' ')[0]) === 0 && Math.abs(a.balance - X.now) < 1) a.to_go = X.togo;
+    }
+    // practice profit, never the sum of balances: MFFU shows a funded account's profit as its balance, so adding it to full eval balances means nothing
+    const size = (a) => { const k = /(\d+)\s*K/i.exec(String(a.short || a.plan || '')); return k ? +k[1] * 1000 : null; };
+    const prof = m.accounts.map((a) => (!okN(a.balance) ? null : a.funded ? a.balance : size(a) ? a.balance - size(a) : null)), whole = prof.every((x) => x != null);
     tiles(box, [["Today's $", usd(m.today, true), m.today < 0 ? 'neg' : m.today > 0 ? 'pos' : ''],
-      ['Balance, all', usd(m.accounts.reduce((s, a) => s + (okN(a.balance) ? a.balance : 0), 0))],
+      ['Practice profit, all', whole ? usd(prof.reduce((s, x) => s + x, 0), true) : '\u2014'],
       ['Room left, all', usd(m.accounts.reduce((s, a) => s + (okN(a.room) ? a.room : 0), 0))]]);
     const list = el('div', 'dk-accts');
     for (const a of m.accounts) {
@@ -175,7 +183,7 @@
       const pct = okN(a.progress) ? Math.round(a.progress * 100) : 0;
       const bar = el('div', 'dk-prog'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', String(pct)); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
       bar.setAttribute('aria-label', a.to_label); const i = el('i'); i.style.setProperty('--w', pct + '%'); bar.appendChild(i); b.appendChild(bar);
-      b.appendChild(el('p', 'dk-sub', usd(a.to_go) + ' ' + a.to_label + ' · room ' + usd(a.room) + (okN(a.mll) ? ' of ' + usd(a.mll) : '') + (a.window ? ' · ' + a.window : '')));
+      b.appendChild(el('p', 'dk-sub', (a.to_go == null && a.funded ? 'payout: see the road above' : usd(a.to_go) + ' ' + a.to_label) + ' · room ' + usd(a.room) + (okN(a.mll) ? ' of ' + usd(a.mll) : '') + (a.window ? ' · ' + a.window : '')));
       row.appendChild(b); list.appendChild(row);
     }
     box.appendChild(list);

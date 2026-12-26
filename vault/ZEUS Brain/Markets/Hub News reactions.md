@@ -24,7 +24,7 @@ date: "2026-12-24"
 | ISM services | 61 | 37.0 | 64.5 | 47.5% / 21.3% / 31.1% | 5.0 | 75.0% |
 
 > [!info] Headline
-> Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo.
+> Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts.
 
 > [!success] Proven: 798 of 980 right (81%)
 > Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 490 releases at 60 min (target 80%) and 83% of 490 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 47% (n 354): the event bands are needed and roughly calibrated. Direction is not forecast.
@@ -56,19 +56,19 @@ date: "2026-12-24"
 | Plain day at 10:00 (baseline) | 15m 27 / 60m 55 pts; continues 53% / fades 35%; both-way sweep 11%; day range 0.87x ATR | 472 |
 | Plain day at 14:00 (baseline) | 15m 14 / 60m 26 pts; continues 48% / fades 41%; both-way sweep 23%; day range 0.88x ATR | 453 |
 | Plain day at 14:30 (baseline) | 15m 13 / 60m 26 pts; continues 50% / fades 40%; both-way sweep 23%; day range 0.88x ATR | 452 |
-| LIT backtest on high-impact days (since 2022-05-04, costs in) | win 58%, +0.03R, $+43/trade, PF 1.26 | 73 |
-| LIT backtest on other days (since 2021-11-09, costs in) | win 54%, +0.18R, $+75/trade, PF 1.42 | 558 |
-| ATLAS backtest on high-impact days (since 2021-11-03, costs in) | win 39%, -0.01R, $-3/trade, PF 0.98 | 145 |
-| ATLAS backtest on other days (since 2021-11-04, costs in) | win 40%, +0.17R, $+43/trade, PF 1.3 | 1121 |
-| Surprise (actual vs consensus) | not in the repo: reaction size only, no direction call | 0 |
+| LIT backtest on high-impact days (since 2022-05-04, costs in) | win 58%, +0.03R, +$43/trade, PF 1.26 | 73 |
+| LIT backtest on other days (since 2021-11-09, costs in) | win 54%, +0.18R, +$75/trade, PF 1.42 | 558 |
+| ATLAS backtest on high-impact days (since 2021-11-03, costs in) | win 39%, -0.01R, -$3/trade, PF 0.98 | 145 |
+| ATLAS backtest on other days (since 2021-11-04, costs in) | win 40%, +0.17R, +$43/trade, PF 1.3 | 1121 |
+| Surprise (actual vs consensus) | no free history of it: size of the move only, no direction call | 0 |
 
 ## Its latest read
 
-- **Wed Dec 30 14:00 ET - FOMC minutes**: no reaction history in the repo (Fewer than 8 past dated releases of this kind in the repo calendar, so no band is stated; treat it as a live-risk minute and do not assume a size.)
-- **Thu Dec 31 08:30 ET - Jobless claims**: 15 min: half the time it runs 54+ pts, 4 in 5 under 88; 60 min: 81 / 129 pts (243 past releases. 60-min run p50 81 pts ($162/MNQ), p80 129 pts ($258/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken ...)
+- **Wed Dec 30 14:00 ET - FOMC minutes**: not enough past releases to say (Fewer than 8 past releases of this kind on file, so no usual size is given. Expect a jump, but do not assume how big.)
+- **Thu Dec 31 08:30 ET - Jobless claims**: 15 min: half the time it runs 54+ pts, 4 in 5 under 88; 60 min: 81 / 129 pts (243 past releases. In the first hour half ran less than 81 pts ($162/MNQ) and 4 in 5 less than 129 pts ($258/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both ...)
 - **Bot news window**: LIT and ATLAS: none (they trade through releases) (Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM ...)
 
-_Method: Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14)._
+_Method: Event study on NQ 1m/5m futures bars at every dated US release on the calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14)._
 
 _As of 2026-12-24T21:41 ET._
 

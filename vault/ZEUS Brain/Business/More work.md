@@ -13,8 +13,8 @@ ideas: 8
 
 ## First moves
 
-- Today, 10 min on the PC: put your agency name, phone, email, postal address and city in agency/config.json, then double-click tools/bat/AGENCY_DAY.bat. You get today's leads, demo sites and every script.
-- Tomorrow, 2-4 pm: 10 calls and 5 walk-ins with the short scripts below. Anyone who says 'we already have a website' gets the $149 Google profile fix offer.
+- First, 10 min on the PC: put your agency name, phone, email, postal address and city in agency/config.json, then double-click tools/bat/AGENCY_DAY.bat. You get today's leads, demo sites and every script.
+- The next workday, 2-4 pm: 10 calls and 5 walk-ins with the short scripts below. Anyone who says 'we already have a website' gets the $149 Google profile fix offer.
 - Only if you need cash in the next 2 weeks: sign up for DoorDash as a floor. Otherwise put those hours into the agency: it pays far more per hour once it sells.
 
 ## The ideas

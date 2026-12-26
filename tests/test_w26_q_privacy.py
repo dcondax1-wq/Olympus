@@ -1,10 +1,13 @@
 """PRIVACY LANE 12-26 (q-privacy): the gaps found on the live site and in the cloud publish stay closed. Seconds, no network.
 
   a. LEADS    the lead lists (kinds web_leads_town, redesign-list: thousands of rows with phone + street) are withheld from the public site
+  a5. NAMES   a public file with a private file's name (papers inbox, heartbeat hub) is published, the private one is not
   b. OWNER    the owner's name check also reads the other refs, so a shallow cloud clone still has something to compare with, and a
               bot's name or a one-word author never becomes a value to mask
   c. BRANCH   tools/branch_privacy flags planted private things by kind, passes the fakes and the normal lines, never prints a value
   d. DIFF     the same on a real temporary git repo: only what the branch ADDS is read
+
+  e. MONEY    his savings, job income and what he saves for never leave with home.json / data.json, unless he switched them on
 
     python -X utf8 -m tests.test_w26_q_privacy
 """
@@ -14,6 +17,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,6 +50,17 @@ def leads():
         check("a4. the build's last step takes it out and keeps the rest", left == ["agency/offers.json"], left)
 
 
+def namesakes():
+    """a public file that shares a private file's name goes out; the private one never does, not even at that path"""
+    with open(os.path.join(ROOT, "tools", "web_public", "deepfield", "data", "inbox.json"), "rb") as fh:
+        papers = fh.read()
+    check("a5. Deep Field's papers go out", SP.private_file("deepfield/data/inbox.json", papers) is None)
+    pc = b'{"pc": "x", "bot": {}, "accounts": []}'
+    check("a6. a PC heartbeat, an inbox elsewhere, an unread file and an account id at that path stay in",
+          SP.private_file("nq/hubs/heartbeat.json", pc) and SP.private_file("day/inbox.json", papers) and SP.private_file("deepfield/data/inbox.json")
+          and SP.private_file("nq/hubs/heartbeat.json", b'{"asof_et":1,"source":"MFFUEVBLDR' + b'618293570","qs":[],"ratio":1}'))
+
+
 def owner():
     rows = ("Pat Q Sample\x1fpat.sample.77" + "@gmail.com\nClaude\x1fnoreply@anthropic.com\nNight Crew\x1fcrew@olympus.local\n"
             "solo\x1fsolo.dev.88" + "@gmail.com\n")
@@ -62,6 +77,30 @@ def owner():
     check("b3. the publish's own list has it even when this branch holds bot commits only", ("a git author name", "Pat Q Sample") in can)
 
 
+def own_money():
+    """made-up figures: the card's shape is engine/money_goal.build's"""
+    from engine import money_goal as MG
+    card = MG.build({}, {"settings": {"start": {"usd": 1111.0, "day": "2026-01-02"}, "plan": {"jobs": 2222.0}}}, now=1798306992)
+    doc = {"goals": {"money": card}, "bot": {"room": 1500}}
+    raw = json.dumps(doc)
+    his = [str(g["title"]) for g in card["goals"][1:]]                       # read from the card, never written here
+    check("e1. the fixture is the live site's case: his figures are in, nobody hid them", "1111" in raw and "2222" in raw and card["hidden"] is False)
+    with tempfile.TemporaryDirectory() as d:
+        for n in ("home.json", "data.json"):
+            with open(os.path.join(d, n), "w", encoding="utf-8") as fh:
+                fh.write(raw)
+        SP.scrub(d)
+        outs = [open(os.path.join(d, n), encoding="utf-8").read() for n in ("home.json", "data.json")]
+    m = json.loads(outs[0])["goals"]["money"]
+    check("e2. the build's last step takes savings, job income and what he saves for out of both files",
+          not any(re.search(r"1,?111|2,?222", o) or any(x in o for x in his) for o in outs) and m["hidden"] is True and m["saved"] is None)
+    check("e3. the account plan, the month goal and the rest of the file stay", m["stack"]["of"] == card["stack"]["of"] and m["goals"][0]["goal"] == 10000.0
+          and [g["kind"] for g in m["goals"]] == ["month"] and json.loads(outs[0])["bot"] == {"room": 1500})
+    on = MG.build({}, {"v": 1, "t": 1798306000, "inputs": {"settings": {"publish": True}, "savings": [{"day": "2026-12-01", "usd": 3333}]}}, now=1798306992)
+    check("e4. his own switch still shows them", SP.hide_owner_money(on) == on and "3333" in json.dumps(on))
+    check("e5. the public status post has the same pass", "1111" not in json.dumps(SP.public_status({"money": card}, extra=())))
+
+
 VALS = [("a git author name", "Pat Q Sample")]
 HIDE = ("blitz",)
 W = "tools/web_public/"
@@ -71,6 +110,8 @@ PLANT = [("a key", "engine/x.py", "t = 'ghp_" + "Q7mZ2vK9pL4xR8tN1wB6yH3jF5dC0sG
          ("an account id", "docs/x.md", "account MFFUEVBLDR" + "618293570"),
          ("a phone", "docs/x.md", "call 410-" + "867-5309"),
          ("a card", W + "money/x.json", '{"n": "4539 1488 0343 ' + '6467"}'),
+         ("his age in a page's code", W + "jarvis/x.js", "`He is " + "19 and building a bot`"),
+         ("his age beside a date", "docs/x.md", "before he " + "turns 23 (2030-01-02)"),
          ("a folder", "docs/x.md", "C:\\Users\\" + "patquill\\Desktop\\a.txt"),
          ("the hidden bot in a page", W + "nq/x.html", "<b>BLITZ</b> made two trades"),
          ("the hidden bot in data", W + "nq/x.json", '{"bot": "BLITZ", "n": 2}')]
@@ -82,6 +123,7 @@ FINE = [("a fake key in a test", "tests/test_x.py", "k = 'ghp_" + "x" * 36 + "'"
         ("a plain result line", "research/x.json", '{"n": 1184, "pf": 1.32, "usd": 4120.5, "from": "2021-01-04"}'),
         ("a coin's price table", "memelab/x.csv", "2024-01-02,0.0000104,4539148803436467,77"),
         ("a font's licence", W + "f/x-OFL.txt", "Copyright (c) A Maker, a.maker.fonts" + "@gmail.com"),
+        ("ages of other things", "docs/x.md", "median age 19 s, idm age 24, he is 2 trades behind, a 20-year bond"),
         ("a library's name for a time zone", W + "x.js", "const z = 'America/New_York';")]
 
 
@@ -94,6 +136,18 @@ def branch():
     check("c3. files: raw ticks, fills, a private name and a place in a photo stop; a big file is a look; a result file passes",
           f("data/pc/NQ_ticks_2026-12-24.csv.gz") == ["STOP"] and f("research/x/nt_fills.csv") == ["STOP"] and f(W + "money/household.json", 10, b"{}") == ["STOP"]
           and f("docs/a.jpg", 10, b"..GPSLatitude..") == ["STOP"] and f("research/x.json", 5_000_000) == ["LOOK"] and f("research/x/results.json") == [])
+
+
+def ages():
+    """no file of the public site, no doc and no builder says how old he is (seconds: git grep first)"""
+    r = subprocess.run(["git", "-C", ROOT, "grep", "-lIiE", r"year[- ]old|turns? (1[6-9]|2[0-9]|30)|(he is|he's|i am|i'm|owner is) (1[6-9]|2[0-9])|age[- ](1[6-9]|2[0-9])",
+                        "--", "*.md", "*.js", "*.json", "*.html", "*.py", ":!tests", ":!agency", ":!tools/web_public/agency", ":!*.min.js"], capture_output=True, text=True)
+    bad = []
+    for rel in r.stdout.splitlines():
+        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as fh:
+            t = fh.read()
+        bad += [f"{rel}:{t.count(chr(10), 0, m.start()) + 1}" for m in SP.OWNER_AGE_RX.finditer(t)]
+    check("f1. nothing in the repo says his age (path and line only)", not bad, bad[:20])
 
 
 def diff():
@@ -130,8 +184,11 @@ def diff():
 
 def main() -> int:
     leads()
+    namesakes()
     owner()
+    own_money()
     branch()
+    ages()
     diff()
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")

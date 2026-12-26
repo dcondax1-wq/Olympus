@@ -678,7 +678,7 @@ function countUp(node, to, box) {
   let still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { /* motion ok */ }
   if (still || Math.abs(to - from) < 1) return;
   const t0 = performance.now(), D = 900;
-  const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); node.textContent = money(from + (to - from) * e, true); if (k < 1) requestAnimationFrame(step); };
+  const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); const c = node.firstChild, s = money(from + (to - from) * e, true); if (c && c.nodeType === 3 && !c.nextSibling) c.data = s; else node.textContent = s; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 /** day-nttruth: NinjaTrader's own line under an account (and the plain "differs" line when the bot's record does not match) */

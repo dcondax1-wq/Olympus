@@ -21,7 +21,8 @@ const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch
 export const CLICK = 'Ask Claude for the next click.';
 
 /* ------------------------------------------------------------------------------------------------ days (New York) */
-const partsOf = (ms) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return p; };
+let ET_FMT = null;   // one formatter for the page: building it is the slow part
+const partsOf = (ms) => { const p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return p; };
 export const etDay = (ms) => { const p = partsOf(ms); return `${p.year}-${p.month}-${p.day}`; };
 const noon = (ymd) => new Date(ymd + 'T12:00:00Z');
 /* a to-do that is itself a question (decisions.json todo with "ask": true): it waits on him like an open card, first because it has a deadline;

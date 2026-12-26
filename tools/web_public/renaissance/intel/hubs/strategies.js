@@ -1,5 +1,5 @@
 // 20 STRATEGY INTELLIGENCE: a form sheet. One strip of quarters a strategy, its last 20 / 40 / 60 sessions against what is usual, then the shelf of everything else.
-import { hub, h, s, sect, nums, kind, source, link, sg, tone, date, chart, sc, sparkbars, int, seg, none, load, cap, DEEP } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, sg, tone, date, chart, sc, sparkbars, int, seg, none, load, cap, DEEP } from './_trade.js?v=2';
 const SH = 'business/shadow.json', AL = DEEP + 'data/strategies.json';
 const WHAT = { LIT: 'Waits for a sweep of a known high or low, a small trap, then the turn. Trades the evaluations.', ATLAS: 'Three small strategies in one: divergence, pullback and support / resistance. Trades the funded 25K.' };
 function verdict(w) { const n = w['40'].now, u = w['40'].r_avg['2026 H2'], l = w['20'].now.r_avg; if (n.r_avg < 0) return ['Deteriorating', 'dn', `lost ${Math.abs(n.r_avg).toFixed(2)}R a trade over the last 40 sessions; ${sg(u, 2)}R was usual in the second half of 2026`]; if (n.r_avg < u * .8) return ['Slower, still above zero', 'wn', `${sg(n.r_avg, 2)}R a trade over the last 40 sessions; ${sg(u, 2)}R was usual in the second half of 2026`]; return ['Holding', 'up', `${sg(n.r_avg, 2)}R a trade over the last 40 sessions`]; }

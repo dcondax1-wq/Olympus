@@ -1,5 +1,5 @@
 // 24 TRADE JOURNAL: the archive. Live trades and the tested record in one searchable list that never mixes the two; one trade opens to its path, its context and your note (this phone only).
-import { hub, h, s, sect, nums, kind, source, link, sg, usd, tone, date, wday, hm, stats, trades, liveTrades, within, rangeNote, seg, chart, sc, int, none, sparkbars, fill, signals, versus, LIVE } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, sg, usd, tone, date, wday, hm, stats, trades, liveTrades, within, rangeNote, seg, chart, sc, int, none, sparkbars, fill, signals, versus, LIVE } from './_trade.js?v=2';
 const WR = LIVE, K = 'intel.trade.notes.v1', EX = { STOP: 'stop', BE: 'break-even', TARGET: 'target', EOD: 'end of day', CUT: 'cut early', HEDGE: 'the other bot turned', T15: '15-minute check', 'STOP (MOVED ': 'moved stop' };
 const notes = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch { return {}; } }, save = (id, t) => { const n = notes(); if (t.trim()) n[id] = { t: t.slice(0, 600), at: Date.now() }; else delete n[id]; try { localStorage.setItem(K, JSON.stringify(n)); return true; } catch { return false; } };
 function pic(t) {                                                     // the trade in R: entry, stop, best and worst moment, end. Points known, path between them not

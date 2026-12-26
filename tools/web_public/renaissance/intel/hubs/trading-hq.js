@@ -1,5 +1,5 @@
 // 16 TRADING HEADQUARTERS: an executive page. Four kinds of result that are never added up, the five accounts, the live weeks, what is next.
-import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, wday, stats, trades, within, liveTrades, accounts, offNote, sparkbars, chart, sc, probe, none, signals, LIVE } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, wday, stats, trades, within, liveTrades, accounts, offNote, sparkbars, chart, sc, probe, none, signals, LIVE } from './_trade.js?v=2';
 
 const BOARD = 'board/board.json', GOALS = 'business/goals.json', ATLAS = 'business/atlas_only.json';
 function track(a) {

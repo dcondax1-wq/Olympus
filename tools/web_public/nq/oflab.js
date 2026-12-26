@@ -189,9 +189,9 @@
     if (!ods || typeof ods !== 'object') return out;
     var L = { P: 'passed the frozen bar (paper only)', F: 'failed', W: 'not enough trades yet / running' };
     var money = function (v) { return num(v) == null ? '' : (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US'); };
-    if (ods.v) out.rows.push({ id: 'drive', name: 'Drive-stack (POSEIDON, out of sample)', v: ods.v, verdict: L[ods.v] || ods.v,
+    if (ods.v) out.rows.push({ id: 'drive', name: 'Drive-stack (on days it never saw)', v: ods.v, verdict: L[ods.v] || ods.v,
       line: [num(ods.n) != null ? ods.n + ' trades' : '', num(ods.pf) != null ? 'PF ' + ods.pf : '', money(ods.net) ? 'net ' + money(ods.net) : '', money(ods.pm) ? money(ods.pm) + '/month' : '', money(ods.dd) ? 'max DD ' + money(ods.dd) : '', num(ods.sd) != null ? ods.sd + ' order-flow days' : ''].filter(Boolean).join(' · ') });
-    var NM = { LF: 'Large-lot fade (LF)', DF: 'Delta flip after a sweep (DF)', HC: 'First-hour CVD continuation (HC)', S: 'TRIDENT (S)',
+    var NM = { LF: 'Large-lot fade (LF)', DF: 'Delta flip after a sweep (DF)', HC: 'First-hour CVD continuation (HC)', S: 'Sweep + delta flip (S)',
       IB: 'Continuation IB', SG: 'Continuation SG', OD: 'Continuation OD', TD: 'Continuation TD', AC: 'Continuation AC', VW: 'Continuation VW' };
     function cell(k, c, grp) {
       var v, n, pf, net, halves;

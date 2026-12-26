@@ -350,6 +350,12 @@ globalThis.fetch = async (u, init) => {
   o.modelLie = [open3.via, /don.t have that/i.test(open3.text), posts.length];
   const known = await P.ask('bot:lit', 'what are you doing');
   o.modelNotForKnown = [known.via, posts.length];
+  // his own private words never leave the phone; a question that may go loses the phone number first (posts taken back: the counts above stay)
+  const n0 = posts.length, pv = [];
+  for (const t of ['i owe my brother 400', 'my mom has cancer', 'my ssn is 219099999']) pv.push((await P.ask('bot:lit', t)).via);
+  o.privateKept = [pv.every((v) => v === 'offline'), posts.length - n0];
+  await P.ask('bot:lit', 'what is 201-555-0144 on football', { turns: [{ role: 'user', content: 'my landlord is evicting me' }, { role: 'assistant', content: 'sorry about the eviction' }] });
+  const went = JSON.stringify(posts.slice(n0)); o.cutFirst = [posts.length - n0 <= 1, /555-0144|evict/.test(went)]; posts.length = n0;
   const smartAfter = mem.get('jarvis.smart');
   o.keyUntouched = smartAfter === JSON.stringify({ on: true, provider: 'groq', keys: { groq: 'gsk_x' } });
   mem.delete('jarvis.smart');
@@ -527,12 +533,12 @@ def stage(tmp, with_three=False):
         src = AK.read(os.path.join(OLY, f))
         for g in ("people-core", "people-talk", "people-data", "people-brain", "people-voice", "people-show", "people3d", "truth"):
             src = src.replace(f"./{g}.js", f"./{g}.mjs")
-        src = src.replace("../jarvis/tts.js", "../jarvis/tts.mjs").replace("../jarvis/prosody.js", "../jarvis/prosody.mjs")
+        src = src.replace("../jarvis/tts.js", "../jarvis/tts.mjs").replace("../jarvis/prosody.js", "../jarvis/prosody.mjs").replace("../jarvis/brain.js", "../jarvis/brain.mjs")
         with open(os.path.join(d, f.replace(".js", ".mjs")), "w", encoding="utf-8") as fh:
             fh.write(src)
     j = os.path.join(tmp, "jarvis")
     os.makedirs(j, exist_ok=True)
-    for f in ("tts.js", "prosody.js"):
+    for f in ("tts.js", "prosody.js", "brain.js"):
         shutil.copy(os.path.join(AK.WEB, "jarvis", f), os.path.join(j, f.replace(".js", ".mjs")))
     if with_three:
         shutil.copy(os.path.join(AK.WEB, "jarvis", "three.module.min.js"), os.path.join(tmp, "three.mjs"))
@@ -737,7 +743,7 @@ def test_api():
     check("f. 'Connect my brain' on: an open question goes to the owner's own model with the facts, and the answer says so",
           o["modelOn"][0] == "model" and "Drawdown left $1,420 of $2,000 max loss" in o["modelOn"][1] and o["modelOn"][2] == 1 and o["modelOn"][3] == "your own model (Groq), from my facts" and o["modelOn"][4] == "Groq", o["modelOn"])
     check("f. a model reply with a number that is not in the facts is thrown away ('I don't have that'); known questions never go to the model; the key is never rewritten",
-          o["modelLie"] == ["offline", True, 2] and o["modelNotForKnown"] == ["offline", 2] and o["keyUntouched"] is True and o["posted"] == 2, (o["modelLie"], o["modelNotForKnown"]))
+          o["privateKept"] == [True, 0] and o["cutFirst"] == [True, False] and o["modelLie"] == ["offline", True, 2] and o["modelNotForKnown"] == ["offline", 2] and o["keyUntouched"] is True and o["posted"] == 2, (o["modelLie"], o["modelNotForKnown"]))
     check("f. standup(ids) gives [{id, line}] at once; standupAsync / roundTable / debate work through the API", o["standup"] == [2, "bot:lit", True, True, "string"] and o["table"] == [2, "Phoibos"] and o["debate"] == [6, True, None], (o["standup"], o["table"], o["debate"]))
     check("f. the request box starts empty", o["req0"] == [0, "Request box: empty."], o["req0"])
     check("f. request(id, text) saves {id, text, time} in localStorage olympus.requests.v1 (markup stripped, aliases resolved); an unknown person or an empty note saves nothing",

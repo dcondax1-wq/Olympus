@@ -1,5 +1,5 @@
 // 22 MARKET REGIME: a map. Every session is a dot: fear on one side, how straight the last 20 sessions ran on the other. The last weeks walk across it; under it, what each bot did in each part.
-import { hub, off, h, s, sect, nums, kind, source, link, sg, tone, date, wday, stats, trades, within, seg, int, sc, bars, none, cap } from './_trade.js?v=1';
+import { hub, off, h, s, sect, nums, kind, source, link, sg, tone, date, wday, stats, trades, within, seg, int, sc, bars, none, cap } from './_trade.js?v=2';
 const VB = [[0, 15, 'Under 15'], [15, 20, '15 to 20'], [20, 25, '20 to 25'], [25, 999, 'Over 25']], EB = [[.25, 2, 'Climbing'], [-.25, .25, 'Back and forth'], [-2, -.25, 'Falling']];
 const plain = (t) => cap(t.replace('VIX above VIX3M (inverted)', 'Fear now above fear in 3 months').replace('today a shock day', 'a shock day today').replace('VIX up > 10% today', 'VIX up over 10% today').replace(/today range > 1.3x its 20-day mean/, 'a wide day today (1.3x usual)').replace(/today range < 0.7x its 20-day mean/, 'a narrow day today (0.7x usual)').replace(/^next day /, 'the next day is ').replace('is in a', 'is in a'));
 const vb = (v) => VB.findIndex((b) => v >= b[0] && v < b[1]), eb = (e) => EB.findIndex((b) => e >= b[0] && e < b[1]);

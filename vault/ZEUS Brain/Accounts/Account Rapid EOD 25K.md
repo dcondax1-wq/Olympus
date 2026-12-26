@@ -26,7 +26,7 @@ stage: "eval"
 
 ## Plan
 
-- **bots**: Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)
+- **bots**: Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $187 a trade once trading is back on)
 - **payout**: on hold: trading is off until Jan 5 at the earliest (your call)
 - **usd_month**: ~$1,000
 - **cost**: $97.20 (CLUB)

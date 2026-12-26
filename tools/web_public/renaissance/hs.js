@@ -20,7 +20,13 @@
       v = D.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
       v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.style.opacity = '0'; v.style.transition = 'opacity .4s linear';
       v.addEventListener('playing', function () { v.style.opacity = '1'; }); v.addEventListener('error', function () { try { v.remove(); } catch (e) { /* */ } v = null; });
-      v.src = o.loop; el.appendChild(v);
+      el.appendChild(v);
+      /* the film is 1 to 3 MB: it starts loading once the page itself is in (2.5 s at the latest), so the page's own files never queue
+         behind it; the still shows until then, as before. A data saver keeps the still. */
+      if (!(W.navigator.connection && W.navigator.connection.saveData)) {
+        var film = function () { if (!v || v.src) return; v.src = o.loop; go(); };
+        if (D.readyState === 'complete') film(); else { W.addEventListener('load', film, { once: true }); setTimeout(film, 2500); }
+      }
     }
     if (o.draw) { c = D.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); el.appendChild(c); x = c.getContext('2d'); }
     function size() {
@@ -31,7 +37,7 @@
     function step(n) { raf = 0; var dt = Math.min(.05, (n - last) / 1000 || 0); last = n; t += dt; paint(dt); go(); }
     function go() {
       var on = seen && !held();
-      if (v) { if (on && v.paused) { var p; try { p = v.play(); } catch (e) { /* */ } if (p && p.catch) p.catch(function () { /* the still stays */ }); } else if (!on && !v.paused) v.pause(); }
+      if (v && v.src) { if (on && v.paused) { var p; try { p = v.play(); } catch (e) { /* */ } if (p && p.catch) p.catch(function () { /* the still stays */ }); } else if (!on && !v.paused) v.pause(); }
       if (c && !calm && on && !raf) raf = W.requestAnimationFrame(step);
     }
     size(); paint(0); go();
