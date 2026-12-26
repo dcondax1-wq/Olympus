@@ -97,7 +97,9 @@
       out.textContent = 'New booking: ' + [v('what'), when, v('n') ? 'Table for ' + v('n') : '', v('car'), v('addr'), v('name'), v('tel')].filter(Boolean).join('. ') + '.';
     };
     var day = dlg.querySelector('input[type="date"]');
-    if (day) { var t = new Date(Date.now() + 864e5); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); day.min = t.toISOString().slice(0, 10); day.value = day.min; }   // tomorrow on the visitor's own calendar, late in the evening too
+    if (day) { var iso = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }, t = new Date(), shut = (dlg.getAttribute('data-closed') || '').split(',').filter(Boolean).map(Number);
+      t.setDate(t.getDate() + 1); day.min = iso(t); while (shut.indexOf(t.getDay()) >= 0) t.setDate(t.getDate() + 1); day.value = iso(t);
+      day.addEventListener('input', function () { var d = day.value ? new Date(day.value + 'T12:00:00') : null; day.setCustomValidity(d && shut.indexOf(d.getDay()) >= 0 ? 'We are closed on ' + d.toLocaleDateString('en-US', { weekday: 'long' }) + 's. Pick another day.' : ''); }); }   // tomorrow on the visitor's own calendar, late in the evening too
     var tl = form && form.elements.tel, ten = function () { tl.setCustomValidity(tl.value && tl.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : ''); };
     if (tl) { tl.addEventListener('input', ten); ten(); }
   }

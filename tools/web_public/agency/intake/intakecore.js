@@ -3,7 +3,7 @@
 // The keys in KEYS are never renamed; tools/client_deliver.py reads the same ones. Extra fields are optional (EXTRA).
 
 export const KEYS = ['name', 'trade', 'phone', 'email', 'address', 'town', 'state', 'zip', 'domain', 'hours', 'tagline', 'about', 'services', 'areas', 'package', 'goals', 'logo', 'photos'];
-export const EXTRA = { code: 'reference from the link', needdomain: 'no web address yet', contact: 'the person we talk to', owner_name: 'the same person, the name other tools read', google_url: 'their Google page', google_review_url: 'the link that opens a new Google review', facebook: 'page', instagram: 'page', brand_color: '#rrggbb', pay: 'none = nothing upfront, the monthly plan (the word the proposal tool reads)', proof: 'licences or awards to check before they go on the site',
+export const EXTRA = { code: 'reference from the link', needdomain: 'no web address yet', contact: 'the person we talk to', owner_name: 'the same person, the name other tools read', google_url: 'their Google page', google_review_url: 'the link that opens a new Google review', facebook: 'page', instagram: 'page', brand_color: '#rrggbb', pay: 'none = nothing upfront, the monthly plan (the word the proposal tool reads)', proof: 'licenses or awards to check before they go on the site',
   logo_file: 'name of the logo file sent along', photo_files: 'names of the photo files sent along', style: 'the look they picked', like: 'a website they like', confirmed: 'the day they ticked "true and mine"' };
 
 export const DAYS = [['Mo', 'Mon'], ['Tu', 'Tue'], ['We', 'Wed'], ['Th', 'Thu'], ['Fr', 'Fri'], ['Sa', 'Sat'], ['Su', 'Sun']];
@@ -169,7 +169,7 @@ export function check(it, packages = ['starter', 'callengine', 'signature3d']) {
   if (!packages.includes(it.package)) b('package', 'Pick a package.');
   for (const [field, text] of [['tagline', it.tagline], ['about', it.about], ['services', (it.services || []).map((x) => x.join(' ')).join(' ')]]) {
     const w = needsProof(text);
-    if (w.length) b(field, `Take out "${w[0].trim()}" here. We check claims like that first: write it under "Licences and awards".`);
+    if (w.length) b(field, `Take out "${w[0].trim()}" here. We check claims like that first: write it under "Licenses and awards".`);
   }
   return bad;
 }

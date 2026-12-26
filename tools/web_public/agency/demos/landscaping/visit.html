@@ -13,7 +13,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('site.theme')}catch(e){}var q=/[?&]theme=(light|dark)/.exec(location.search);document.documentElement.setAttribute('data-theme',q?q[1]:t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <link rel="preload" as="font" type="font/woff2" href="familjen-grotesk.woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=9359261">
-<script src="site.js?v=8399325" type="module"></script>
+<script src="site.js?v=1838750" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -31,7 +31,7 @@
 <div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required data-miss="Tell us what to call you."><p class="err" id="f-name-e" role="alert"></p></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-miss="We call this number to confirm."><p class="err" id="f-phone-e" role="alert"></p></div></div>
 <div class="two"><div class="field"><label for="f-what">What are you after?</label><select id="f-what" name="what"><option>A new garden, start to finish</option><option>One corner that never works</option><option>Regular care</option><option>A patio, path or fence</option><option>Tree and hedge work</option></select></div>
-<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"></div></div>
+<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"><p class="err" id="f-day-e" role="alert"></p></div></div>
 <div class="field"><label for="f-about">What bugs you about the garden now?</label><textarea id="f-about" name="about" rows="3"></textarea></div>
 <button class="btn go" type="submit">Ask for a walk-through</button>
 <p class="note">Free, about 40 minutes. You get a sketch and a price range before we leave.</p></form>

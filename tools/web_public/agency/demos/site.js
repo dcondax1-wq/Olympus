@@ -58,7 +58,9 @@
     var g = D.getElementById('book'); if (!g) return;
     var form = g.querySelector('form'), done = g.querySelector('.done'), day = form.querySelector('[type=date]');
     function iso(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
-    if (day) { var t = new Date(); t.setDate(t.getDate() + 1); if (!t.getDay()) t.setDate(t.getDate() + 1); day.min = iso(new Date()); day.value = iso(t); }
+    if (day) { var t = new Date(); var shut = (g.getAttribute('data-closed') || '').split(',').filter(Boolean).map(Number);   // days this shop is closed: never offered, and said when picked
+      do t.setDate(t.getDate() + 1); while (shut.indexOf(t.getDay()) >= 0); day.min = iso(new Date()); day.value = iso(t);
+      day.addEventListener('input', function () { var d = day.value ? new Date(day.value + 'T12:00') : null; day.setCustomValidity(d && shut.indexOf(d.getDay()) >= 0 ? 'We are closed on ' + d.toLocaleDateString('en-US', { weekday: 'long' }) + 's. Pick another day.' : ''); }); }
     var tl = form.elements.tel, ten = function () { tl.setCustomValidity(tl.value && tl.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : ''); };
     if (tl) { tl.addEventListener('input', ten); ten(); }
     W.site.book = function (want, extra) {

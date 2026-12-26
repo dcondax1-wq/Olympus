@@ -113,7 +113,7 @@ html[data-t="light"] :is(main > section:not(.hero), footer) { background: var(--
 
 <nav class="dock" aria-label="Quick actions"><a class="btn ghost" href="tel:+15550100142">Call</a><a class="btn primary" href="#book" data-book="Dinner">Book a table</a></nav>
 
-<dialog id="book" class="sheet" aria-labelledby="bookH"><div class="sheet-in">
+<dialog id="book" class="sheet" data-closed="1" aria-labelledby="bookH"><div class="sheet-in">
   <div class="sheet-head"><h2 id="bookH">Book a table</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
   <form>
     <div class="two-col"><label class="field">Day<input type="date" name="day" required></label>
