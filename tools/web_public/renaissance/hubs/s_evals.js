@@ -121,7 +121,8 @@ const hub = {
     /* ---- the plan of one rain: when each ball is let go, and its seat in the pile (first come, first at the bottom) */
     const go = new Float32Array(N), jz = new Float32Array(N), jx = new Float32Array(N), rx = new Float32Array(N), ry = new Float32Array(N), rz = new Float32Array(N), DT = 0.085, WIN = 9, ord = new Uint32Array(N), arr = new Float32Array(N), jit = new Float32Array(N);
     { const r = H.rng(9); for (let i = 0; i < N; i++) { go[i] = r() * WIN; jz[i] = (r() - 0.5) * (DP - 0.12); jx[i] = (r() - 0.5) * 0.05; jit[i] = r() * 2 - 1; } }
-    let R = null, clock = 0, calm = 0, rest = 0, nP = 0, nF = 0, nO = 0, lastEnd = 0;
+    const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;      // no rain: the balls are simply in their seats
+    let R = null, clock = 0, calm = slow ? 1 : 0, rest = 0, nP = 0, nF = 0, nO = 0, lastEnd = 0;
     const seat = () => {
       R = S.res; for (let i = 0; i < N; i++) { arr[i] = go[i] + R.day[i] * DT; ord[i] = i; } ord.sort((a, b) => arr[a] - arr[b]); lastEnd = arr[ord[N - 1]] + 1.6;
       const c = [0, 0, 0]; for (let k = 0; k < N; k++) { const i = ord[k], e = R.end[i], n = c[e]++, nx = e ? NX : MX, per = nx * NZ, a = n % per, l = Math.floor(n / per), w = e ? CW : FW, q = (a * (e ? 89 : 265)) % per, off = l % 2 ? 0.25 : -0.25;
@@ -144,7 +145,7 @@ const hub = {
       }
       geo.attributes.position.needsUpdate = geo.attributes.aT.needsUpdate = true;
     };
-    S.on = (rain) => { seat(); rest = 0; if (ctx.still) { calm = 1; paint(9); if (ctx.redraw) ctx.redraw(); return; } if (rain) { calm = 0; clock = 0; for (let i = 0; i < N; i++) pos[i * 3 + 1] = -99; } else calm = 1; };
+    S.on = (rain) => { seat(); rest = 0; if (ctx.still) { calm = 1; paint(9); if (ctx.redraw) ctx.redraw(); return; } if (rain && !slow) { calm = 0; clock = 0; for (let i = 0; i < N; i++) pos[i * 3 + 1] = -99; } else calm = 1; };
     seat(); for (let i = 0; i < N; i++) pos[i * 3 + 1] = -99;
     const mk = (cls, c) => { const e = ctx.tag('<span class="od-tag is-two is-mid ' + cls + '"><b></b><i></i></span>', c, ''); return { el: e, b: e.querySelector('b'), i: e.querySelector('i'), key: true, p: new THREE.Vector3() }; };
     const tF = mk('', '#FF9A8F'), tP = mk('', '#7CE9FF'), tO = mk('', '#C5D0D8'), tL = mk('', '#F4F6F8'); tF.b.textContent = 'Failed'; tP.b.textContent = 'Passed'; tO.b.textContent = 'Still going'; tL.b.textContent = 'Luck'; const tags = [tF, tP, tO, tL];

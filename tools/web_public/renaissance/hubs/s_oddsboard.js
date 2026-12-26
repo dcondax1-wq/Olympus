@@ -52,8 +52,16 @@ const hub = {
       const g = el('div', 'od-bar'); [['Crowd', p, ''], ['Before', b, 'is-old']].forEach(([nm, v, cl]) => { g.append(el('span', '', nm)); const d = el('div', cl); d.setAttribute('role', 'img'); d.setAttribute('aria-label', nm + ': ' + v.map((x, j) => a.k.w[j] + ' ' + x).join(', ')); v.forEach((x, j) => { if (!x) return; const s = el('i', 'leh'[j], !cl && x >= 9 ? String(x) : ''); s.style.flex = String(x); d.append(s); }); g.append(d); });
       const j = top(p); box.append(q, g, el('p', 'od-n', p[j] + ' in 100 say ' + a.k.w[j] + '. Before: ' + Math.round(a.base.v[j] * a.base.n).toLocaleString('en-US') + ' of ' + H.int(a.base.n) + ' ' + a.k.b + ' (' + pct(a.base.v[j]) + ').')); }
     put('qN', 'Before = the same step from one number to the next, as first published. It ignores what is known today, so a gap to the crowd is news the crowd has, not a mistake.');
+    const ago = (a, k) => { const d = new Date(Date.parse(r.asof.slice(0, 10) + 'T12:00Z') - k * 864e5).toISOString().slice(0, 10), q = a.days.filter((x) => x[0] <= d).slice(-1)[0]; return q ? people(q.slice(1)) : null; };
+    const mv = A.map((a) => { const n0 = people(a.v), j = top(n0), w = ago(a, 7), m = ago(a, 30); return { a, j, n: n0[j], w: w && w[j], m: m && m[j], d: w ? Math.abs(n0[j] - w[j]) : -1 }; }), big = mv.reduce((x, y) => (y.d > x.d ? y : x));
+    put('mv', big.d > 2 ? 'The biggest move in 7 days: ' + big.a.k.t + '. ' + big.a.k.w[big.j][0].toUpperCase() + big.a.k.w[big.j].slice(1) + ' went from ' + big.w + ' to ' + big.n + ' in 100.' : 'Nothing moved by more than 2 in 100 in the last 7 days.');
+    $('odMv').append(table(['Top answer', 'Now', '7 days ago', '30 days ago'], mv.map((x) => [[x.a.k.t, x.a.k.w[x.j]], String(x.n), x.w == null ? '—' : String(x.w), x.m == null ? '—' : String(x.m)])));
+    const nx = A.find((a) => a.rng && a.base.q);
+    if (nx) { const h = nx.base.q.map((v) => nx.last.x * (1 + v / 100)); put('rng', 'For ' + H.md(nx.close) + ' the crowd puts 8 in 10 chances between ' + H.int(nx.rng[0]) + ' and ' + H.int(nx.rng[1]) + '. NQ’s own ' + nx.base.days + '-day moves since 2021 would say ' + H.int(h[0]) + ' to ' + H.int(h[1]) + ', so the crowd expects ' + (nx.rng[1] - nx.rng[0] > (h[1] - h[0]) * 1.1 ? 'more' : nx.rng[1] - nx.rng[0] < (h[1] - h[0]) * 0.9 ? 'less' : 'about the usual') + ' movement' + (nx.rng[1] - nx.rng[0] > (h[1] - h[0]) * 1.1 || nx.rng[1] - nx.rng[0] < (h[1] - h[0]) * 0.9 ? ' than usual.' : '.'));
+      put('rngN', 'Index points, counted from the ' + H.md(nx.last.m) + ' close of ' + H.int(nx.last.x) + '. ' + H.int(nx.base.n) + ' stretches of ' + nx.base.days + ' trading days; they overlap. Kalshi sells this in 500-point steps, so its range is rough and a little too wide.'); }
     const B = Object.entries(c.by), tot = B.reduce((s, [, x]) => s + x.n, 0), hit = B.reduce((s, [, x]) => s + x.hit, 0), said = B.reduce((s, [, x]) => s + x.said * x.n, 0) / Math.max(1, tot);
-    put('rec', 'The night before the news, the crowd’s top answer was right ' + hit + ' of ' + tot + ' times (' + pct(hit / tot) + '). It had given itself ' + pct(said) + ', so ' + (Math.abs(hit / tot - said) < 0.06 ? 'it knows how sure it should be.' : hit / tot < said ? 'it is a little too sure of itself.' : 'it is better than it thinks.'));
+    const gap = hit / tot - said, luckGap = 2 * Math.sqrt(said * (1 - said) / tot), fd = c.by.fed;
+    put('rec', 'The night before the news, the crowd’s top answer was right ' + hit + ' of ' + tot + ' times (' + pct(hit / tot) + '). It had given itself ' + pct(said) + ', ' + (Math.abs(gap) < luckGap ? 'so it knows how sure it should be.' : gap < 0 ? 'so it is too sure of itself.' : 'so it is better than it thinks.') + (fd && fd.hit === fd.n ? ' On the Fed it has not missed once in ' + fd.n + ' meetings; the misses are all in the numbers.' : ''));
     if (c.cal.length > 2) $('odCal').append(calChart(c.cal));
     $('odRec').append(table(['Night before', 'Right', 'It said'], B.map(([k, x]) => [W[k], [x.hit + ' of ' + x.n, pct(x.hit / x.n)], pct(x.said)])));
     put('recN', H.int(c.prices) + ' prices from ' + c.events + ' settled questions since ' + new Date(c.from * 1000).getUTCFullYear() + ', taken at midnight ET before each release. A bigger dot is more prices. Prices of one release move together, so they count for less than their number.');
@@ -64,7 +72,7 @@ const hub = {
       $('odNq').append(table(['NQ up from 8:30 ET', 'to 8:35', 'to 4 PM'], [row('Inflation above', q.cpi.above), row('Inflation as said', q.cpi.in), row('Inflation below', q.cpi.below), row('Jobs above', q.jobs.above), row('Jobs as said', q.jobs.in), row('Jobs below', q.jobs.below), row('Other days', q.usual)]));
       put('nqN', 'The small number is the average move. Chance alone would split above and below this far ' + luck(q.cpi.p) + ' times for inflation and ' + luck(q.jobs.p) + ' for jobs (first 5 minutes). Few days: read it as a direction, not a rate.');
       const u = q.usual.size5, big = Math.max(q.cpi.above.size5, q.cpi.below.size5);
-      put('means', 'What counts for NQ is not the number but the gap to what the crowd already paid for. A surprise in inflation moves NQ about ' + big.toFixed(2) + '% in the first 5 minutes, against ' + u.toFixed(2) + '% on an ordinary morning. An answer the crowd already holds at 90 in 100 is mostly in the price. The use is knowing which release is still open, not betting on it.');
+      put('means', 'What counts for NQ is not the number but the gap to what the crowd already paid for. A surprise in inflation moved NQ about ' + big.toFixed(2) + '% in the first 5 minutes (' + (q.cpi.above.n + q.cpi.below.n) + ' releases), against ' + u.toFixed(2) + '% on an ordinary morning. An answer the crowd already holds at 90 in 100 is mostly in the price. The use is knowing which release is still open, not betting on it.');
     }
     put('cannot', 'Kalshi’s crowd is small next to the futures market, and its thin questions jump around: a price here can be off by several points. A quote wider than 8 cents is left out. The chances are what people pay, not what will happen.');
     put('src', 'Source: ' + r.src + '. Read ' + r.asof.replace('T', ' ') + ' ET. Nothing here places a bet.');
@@ -93,7 +101,7 @@ const hub = {
     const rnd = H.rng(26), P = []; for (let b = 0; b < NB; b++) for (let i = 0; i < 100; i++) { const c = Math.floor(i / ROW), r = i % ROW, a = (c - (PER - 1) / 2) * STEP + (r % 2 ? STEP * 0.25 : -STEP * 0.25), R = front + 0.2 + r * DEEP;
       P.push({ b, i, x: Math.sin(a) * R, y: y0(b) + 0.045 + r * RISE, z: RAD - Math.cos(a) * R, ry: -a, h: 0.94 + rnd() * 0.12, tl: (rnd() - 0.5) * 0.14, ph: rnd() * 6.28, sp: 0.5 + rnd() * 0.5, on: -1, to: -1, k: 1, wait: 0 }); }
     /* ---- the days: all 90, and today as the last step */
-    const last = A.map((a) => new Map(a.days.map((d) => [d[0], d.slice(1)]))), all = [...new Set(A.flatMap((a) => a.days.map((d) => d[0])))].sort(), D = all.concat(['now']), now = A.map((a) => people(a.v)); let cur = now.map((x) => x), hot = -1, start = false;
+    const last = A.map((a) => new Map(a.days.map((d) => [d[0], d.slice(1)]))), all = [...new Set(A.flatMap((a) => a.days.map((d) => d[0])))].sort(), D = all.concat(['now']), now = A.map((a) => people(a.v)); let cur = now.map((x) => x), hot = -1, start = false; const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const at = (i) => A.map((a, b) => { if (D[i] === 'now') return now[b]; const v = last[b].get(D[i]); return v ? people(v) : null; });
     const aim = (wave) => { for (const p of P) { const n = cur[p.b], j = !n ? -1 : p.i < n[0] ? 0 : p.i < n[0] + n[1] ? 1 : 2; if (j !== p.to) { p.to = j; p.k = 0; p.wait = wave ? 0.5 + (NB - 1 - p.b) * 0.16 + Math.floor(p.i / ROW) * 0.028 : Math.floor(p.i / ROW) * 0.006; } } };
     const O = new THREE.Object3D(), Q = new THREE.Object3D(), c = new THREE.Color(), dim = new THREE.Color(0x0b1016);
@@ -109,12 +117,12 @@ const hub = {
     const label = () => tags.forEach((g) => { const n = cur[g.b], j = n ? top(n) : 1, s = n ? n[j] + ' ' + A[g.b].k.s[j] : 'not open yet'; if (g.s !== s) { g.s = s; g.i.textContent = s; g.el.style.setProperty('--tag-c', CSS[j]); g.w = null; } });
     const picks = () => A.flatMap((a, b) => { const n = now[b], h = a.base, it = { b, kick: 'Known ' + when(a), title: a.k.t, color: CSS[top(n)], rows: a.k.w.map((w, j) => [w[0].toUpperCase() + w.slice(1), n[j] + ' in 100, before ' + pct(h.v[j])]).concat([['Contracts traded', H.int(a.traded)]]), note: 'Before = ' + H.int(h.n) + ' ' + a.k.b + '.' };
       return [-0.8, -0.5, -0.2, 0.1, 0.4, 0.7].flatMap((u) => [0.1, 0.5].map((h2) => ({ ...it, p: new THREE.Vector3(Math.sin(u * HALF) * (front + 0.3), y0(b) + h2, RAD - Math.cos(u * HALF) * (front + 0.3)) }))); });
-    ctx.scrub({ label: 'Day', walk: true, n: D.length, value: D.length - 1, fmt: (i) => (D[i] === 'now' ? 'Now' : H.md(D[i])), on: (i) => { cur = at(i); aim(false); if (ctx.still) { for (const p of P) { p.k = 1; p.on = p.to; } if (ctx.redraw) ctx.redraw(); } } });
+    ctx.scrub({ label: 'Day', walk: true, n: D.length, value: D.length - 1, fmt: (i) => (D[i] === 'now' ? 'Now' : H.md(D[i])), on: (i) => { cur = at(i); aim(false); if (ctx.still || slow) { for (const p of P) { p.k = 1; p.on = p.to; } if (ctx.redraw) ctx.redraw(); } } });
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
     return {
       scene, camera, target: new THREE.Vector3(0, (NB - 1) * FL / 2 + (phone ? 0.3 : 0.4), 0.4), tags, picks, passes: [new Grade({ exposure: 1.5, vignette: 0.3 })], frame: { w: phone ? 2.9 : 3.5, h: NB * FL / 2 + (phone ? 0.16 : 0.3) },
       onPick: (it) => { hot = it ? it.b : -1; },
-      update(t, dt) { if (!start) { start = true; aim(true); if (ctx.still) for (const p of P) { p.k = 1; p.on = p.to; } } paint(ctx.still ? 0 : t, dt || 0); label(); },
+      update(t, dt) { if (!start) { start = true; aim(true); if (ctx.still || slow) for (const p of P) { p.k = 1; p.on = p.to; } } paint(ctx.still || slow ? 0 : t, dt || 0); label(); },
     };
   },
 };

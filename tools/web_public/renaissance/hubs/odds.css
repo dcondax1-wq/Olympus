@@ -20,7 +20,7 @@ body.hub { --od-hi: #FF9A8F; --od-lo: #7CE9FF; --od-eq: #C5D0D8; --od-f: "Inter"
 .hub-tag .od-tag i { font-style: normal; font-weight: 600; letter-spacing: 0; color: var(--tag-c, #fff); }
 .hub-tag .od-tag.is-two { text-align: center; } .hub-tag .od-tag.is-two :is(b, i) { display: block; }
 .hub-tag:has(.is-mid) { width: 0; justify-content: center; } .hub-tag:has(.is-mid) > span { flex: 0 0 auto; }
-body.hub-nogl:not(.has-one) .od-box { display: none; }
+body.hub-nogl:not(.has-one) :is(.od-box, .ev-plans, .ev-s, .hub-one) { display: none; }
 @media (max-width: 899px) { body.hub.sheet-open .hub-card { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub.sheet-open .hub-card { background: #FFFFFF; } }
 /* the three colours, said once */
 .od-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font: 500 13px/18px var(--od-f); color: var(--hub-dim); }

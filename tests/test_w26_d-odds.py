@@ -75,6 +75,7 @@ check("ladder: never rises as the strike climbs", (lambda v: all(a >= b - 1e-12 
 L = O.ladder({3.5: (0.9, 1), 3.6: (0.7, 1), 3.7: (0.2, 1)})
 check("three: under / still / over 3.7 from the ladder", O.three(L, 3.6, 3.7) == [0.3, 0.5, 0.2], O.three(L, 3.6, 3.7))
 check("bins: add up to 1", abs(sum(p for _, _, p in O.bins(L)) - 1) < 1e-9)
+check("middle: 8 in 10 of an even spread over 1,000 points", O.middle([[0, 500, 0.5], [500, 1000, 0.5]]) == [100, 900], O.middle([[0, 500, 0.5], [500, 1000, 0.5]]))
 check("Fed words: old 'Hike 0bps' is a hold", [O.fed_side({"yes_sub_title": x}) for x in ("Hike 0bps", "Hike 25bps", "Cut >25bps", "No cut/hike", "Fed maintains rate")] == [0, 1, -1, 0, 0])
 hit = {"q": "cpi", "e": "x", "t": 0, "k": [[3.5, 0.9, 1, 1], [3.6, 0.7, 1, 1], [3.7, 0.2, 0, 1]]}
 hot = {**hit, "k": [[3.5, 0.9, 1, 1], [3.6, 0.7, 1, 1], [3.7, 0.2, 1, 1]]}

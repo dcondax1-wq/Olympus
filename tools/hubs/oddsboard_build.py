@@ -340,7 +340,21 @@ def ndx_base(n: int) -> dict:
     with open(os.path.join(ROOT, "data", "NQ_1d.csv"), encoding="utf-8") as h:
         c = [float(r["close"]) for r in csv.DictReader(h)]
     m = [100 * (c[i + n] / c[i] - 1) for i in range(len(c) - n)]
-    return {"n": len(m), "v": [round(sum(x < -1 for x in m) / len(m), 3), round(sum(abs(x) <= 1 for x in m) / len(m), 3), round(sum(x > 1 for x in m) / len(m), 3)], "from": "2021", "days": n}
+    return {"n": len(m), "v": [round(sum(x < -1 for x in m) / len(m), 3), round(sum(abs(x) <= 1 for x in m) / len(m), 3), round(sum(x > 1 for x in m) / len(m), 3)], "from": "2021", "days": n, "q": [round(float(x), 2) for x in np.percentile(m, [10, 90])]}
+
+
+def middle(B: list, share: float = 0.8):
+    """the range that holds the middle `share` of the crowd's money, a straight line inside a range; an open end counts as 500 points wide"""
+    B = [(a if a is not None else b - 500, b if b is not None else a + 500, p) for a, b, p in B]
+    tot, out = sum(p for *_, p in B), []
+    for t in ((1 - share) / 2, (1 + share) / 2):
+        c = 0.0
+        for a, b, p in B:
+            if c + p / tot >= t - 1e-12:
+                out.append(round(a + (b - a) * (t - c) * tot / p))
+                break
+            c += p / tot
+    return out
 
 
 def trading_days(a: dt.date, b: dt.date) -> int:
@@ -442,7 +456,7 @@ def live(M: dict, log=print) -> list:
         end = dt.datetime.fromtimestamp(ts(ms[0]["close_time"]), ET).date()
         n = max(1, trading_days(day, end))
         B = sorted(([f(m.get("floor_strike")), f(m.get("cap_strike")), round(p[0], 4)] for m in ms if (p := mid(m["yes_bid_dollars"], m["yes_ask_dollars"])) and p[0] > 0.005), key=lambda r: r[0] or 0)
-        add("ndx", "ndx", e, ms, lambda Q: year3([by[t] for t in Q], lambda m: Q[m["ticker"]][1], ref), ndx_base(n), {"m": day.isoformat(), "x": ref}, {"m": end.isoformat(), "bins": B})
+        add("ndx", "ndx", e, ms, lambda Q: year3([by[t] for t in Q], lambda m: Q[m["ticker"]][1], ref), ndx_base(n), {"m": day.isoformat(), "x": ref}, {"m": end.isoformat(), "bins": B, "rng": middle(B)})
     return out
 
 
