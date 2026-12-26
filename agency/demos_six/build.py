@@ -51,7 +51,7 @@ def form(s):
 <div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required data-miss="Tell us what to call you."><p class="err" id="f-name-e" role="alert"></p></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-miss="We call this number to confirm."><p class="err" id="f-phone-e" role="alert"></p></div></div>
 <div class="two"><div class="field"><label for="f-what">{f["what"]}</label><select id="f-what" name="what">{opts}</select></div>
-<div class="field"><label for="f-day">{f.get("day", "Best day")}</label><input id="f-day" name="day" type="date"></div></div>
+<div class="field"><label for="f-day">{f.get("day", "Best day")}</label><input id="f-day" name="day" type="date"><p class="err" id="f-day-e" role="alert"></p></div></div>
 <div class="field"><label for="f-about">{f["about"]}</label><textarea id="f-about" name="about" rows="3"></textarea></div>
 <button class="btn go" type="submit">{f["button"]}</button>
 <p class="note">{f["after"]}</p></form>

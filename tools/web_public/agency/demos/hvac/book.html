@@ -13,7 +13,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('site.theme')}catch(e){}var q=/[?&]theme=(light|dark)/.exec(location.search);document.documentElement.setAttribute('data-theme',q?q[1]:t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <link rel="preload" as="font" type="font/woff2" href="anybody.woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=6339961">
-<script src="site.js?v=7987599" type="module"></script>
+<script src="site.js?v=2791381" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -31,7 +31,7 @@
 <div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required data-miss="Tell us what to call you."><p class="err" id="f-name-e" role="alert"></p></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-miss="We call this number to confirm."><p class="err" id="f-phone-e" role="alert"></p></div></div>
 <div class="two"><div class="field"><label for="f-what">What's wrong?</label><select id="f-what" name="what"><option>No heat</option><option>No cool air</option><option>One room is always off</option><option>A strange noise or smell</option><option>A price for a new system</option><option>Yearly tune-up</option></select></div>
-<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"></div></div>
+<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"><p class="err" id="f-day-e" role="alert"></p></div></div>
 <div class="field"><label for="f-about">What have you noticed?</label><textarea id="f-about" name="about" rows="3"></textarea></div>
 <button class="btn go" type="submit">Ask for a visit</button>
 <p class="note">We call within the hour while we're open. If you smell gas, leave the house and call the gas company first.</p></form>
