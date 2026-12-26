@@ -62,14 +62,14 @@ label{display:block;font-weight:600;margin:0 0 4px}input,textarea,select{width:1
 footer{border-top:1px solid var(--line);padding:32px 0 calc(48px + env(safe-area-inset-bottom));color:var(--soft);font-size:.9375rem}
 @media(max-width:560px){.w{padding:0 20px}.scr{margin:0 -20px;padding:0 20px}h1{margin-top:32px}.lh small{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.ck input{display:block}input[type=checkbox]::before{display:block;border:1px solid #000}:root,[data-theme=dark]{--bg:#fff;--sf:#fff;--ink:#000;--soft:#333;--line:#ccc;color-scheme:light}.np{display:none!important}h1{margin-top:16px;font-size:30pt}section{padding:16px 0;break-inside:avoid}body{font-size:10.5pt}.w{max-width:none;padding:0}input,textarea{border:0;border-bottom:1px solid #999;border-radius:0;min-height:0;padding:2px 0}}
+#po{display:none}@page{margin:14mm}@media print{.only body>*{display:none!important}.only #po{display:block!important}footer{break-before:avoid}.ck input{display:block}input[type=checkbox]::before{display:block;border:1px solid #000}:root,[data-theme=dark]{--bg:#fff;--sf:#fff;--ink:#000;--soft:#333;--line:#ccc;color-scheme:light}.np{display:none!important}h1{margin-top:16px;font-size:30pt}section{padding:16px 0;break-inside:avoid}body{font-size:10.5pt}.w{max-width:none;padding:0}input,textarea{border:0;border-bottom:1px solid #999;border-radius:0;min-height:0;padding:2px 0}}
 """
 HEAD_JS = ("(function(){var d=document.documentElement,t;try{t=localStorage.getItem('look')}catch(e){}"
            "d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')})()")
 JS = """
 document.addEventListener('click',function(e){var b=e.target.closest('[data-look],[data-copy],[data-print]');if(!b)return;
 if('look' in b.dataset){var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('look',t)}catch(x){}return}
-if('print' in b.dataset){print();return}
+if('print' in b.dataset){var R=document.documentElement,o=null;if(b.dataset.print){o=document.createElement('div');o.id='po';document.querySelectorAll(b.dataset.print).forEach(function(x){o.appendChild(x.cloneNode(true))});document.body.appendChild(o);R.classList.add('only');addEventListener('afterprint',function(){o.remove();R.classList.remove('only')},{once:true})}print();return}
 var el=document.getElementById(b.dataset.copy),s=el.value!==undefined&&el.tagName!=='LI'?el.value:el.textContent,done=function(){var o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=o},1600)};
 var old=function(){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{if(document.execCommand('copy'))done()}finally{a.remove()}};
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(done,old);else old()});
