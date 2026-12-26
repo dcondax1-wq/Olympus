@@ -1,0 +1,82 @@
+{
+ "lane": "d-bots",
+ "done": false,
+ "summary": "Two new hubs: five years of the day rules' simulated trades as star trails, and every idea ever tested as a lamp in a night field, with a box that answers 'was it tried?'.",
+ "items": [
+  {
+   "t": "Trade sky: 1,261 simulated trades since October 2021 as star trails over a lake. Round is the New York clock, out is the date, brightness is the result",
+   "k": "new",
+   "p": "renaissance/hubs/tradesky.html"
+  },
+  {
+   "t": "Hide the best 63: one tap and the total falls from +233 R to -259 R. One trade in twenty carries everything",
+   "k": "new",
+   "p": "renaissance/hubs/tradesky.html"
+  },
+  {
+   "t": "Play button: the five years drawn in 40 seconds with the running total; pick one rule at a time; tap a star for its day, time and result",
+   "k": "new",
+   "p": "renaissance/hubs/tradesky.html"
+  },
+  {
+   "t": "Up to 2025 the average try made +0.08 R (range -0.02 to +0.18): not proven. January to June 2026 made +100 R, but the rules were picked on those months. Since July 2026: 82 tries, +52 R",
+   "k": "result",
+   "p": "tools/hubs/tradesky_build.py"
+  },
+  {
+   "t": "Trades started in the 2, 3, 4 and 10 AM hours were positive both before 2026 and in 2026. 3 AM is the strongest: +97 R and +82 R",
+   "k": "result",
+   "p": "nq/hubs/tradesky.json"
+  },
+  {
+   "t": "The longest losing run was 13 in a row, and only 39 of 100 tries end green",
+   "k": "result",
+   "p": "nq/hubs/tradesky.json"
+  },
+  {
+   "t": "Idea graveyard: 398 tested ideas as glass lamps along a path. Colour and place are why each one died, size is how many versions were tried",
+   "k": "new",
+   "p": "renaissance/hubs/graveyard.html"
+  },
+  {
+   "t": "Was it tried? Type a word such as VWAP, gap or Fed: the matching lamps light up and each answer says why it died",
+   "k": "new",
+   "p": "renaissance/hubs/graveyard.html"
+  },
+  {
+   "t": "Walk the field: a 44-second walk from the ideas that died to the 11 still on paper watch",
+   "k": "new",
+   "p": "renaissance/hubs/graveyard.html"
+  },
+  {
+   "t": "387 of 398 are dead: 142 did not improve our rules, 70 lost after costs, 63 worked once and stopped, 63 were luck, 36 had too few trades, 13 could not be used",
+   "k": "result",
+   "p": "nq/hubs/graveyard.json"
+  },
+  {
+   "t": "Every idea now has a plain name and a cause, written by hand in one list; a new one gets a rough name by itself until somebody writes it",
+   "k": "new",
+   "p": "tools/hubs/graveyard_names.txt"
+  },
+  {
+   "t": "The tested and rejected list holds seven ideas written down twice; they count once here",
+   "k": "found",
+   "p": "docs/TESTED_AND_REJECTED.md"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"tradesky\", \"tradesky_build.py\"), (\"graveyard\", \"graveyard_build.py\"),   # a few seconds each, reads the repo only, no network",
+  "nightly commands by hand: python -X utf8 tools/hubs/tradesky_build.py ; python -X utf8 tools/hubs/graveyard_build.py",
+  "renaissance/rooms.js Data room: {\"href\": \"hubs/tradesky.html\", \"title\": \"Trade sky\", \"line\": \"Five years of the day rules' simulated trades as star trails.\", \"added\": \"2026-12-26\"}",
+  "renaissance/rooms.js Data room: {\"href\": \"hubs/graveyard.html\", \"title\": \"Idea graveyard\", \"line\": \"Every idea we tested and why it died. Ask if yours was tried.\", \"added\": \"2026-12-26\"}",
+  "d-wall tiles: tradesky (--hub-c #A9C8FF, poster-tradesky.jpg), graveyard (--hub-c #9FE6DA, poster-graveyard.jpg)",
+  "sw.js: add renaissance/hubs/{tradesky,graveyard}.html, s_tradesky.js, s_graveyard.js, bots_kit.js, bots.css, nq/hubs/{tradesky,graveyard}.json if hubs are precached"
+ ],
+ "left": [
+  "Trade sky only moves on when research/foundry/s-live-cg1/runs/atlas_NQ_1.0.json is replayed again; the nightly command re-reads it but does not replay",
+  "The replay leaves out one live rule: never holding against the other rule set. So the count is a little higher than live would be",
+  "The cause of each idea is a short reading of a longer verdict; mixed ones got the main reason",
+  "New ideas print 'no plain name yet' in the nightly run: add a line to tools/hubs/graveyard_names.txt",
+  "Speed on a real iPhone 16 Pro is not measured; this machine draws without a graphics chip"
+ ]
+}

@@ -79,7 +79,7 @@ def build() -> dict:
             "years": [[int(y), *row(g)] for y, g in b.groupby("y")], "picked": [*PICKED, *row(new[new.day <= PICKED[1]])], "after": row(after),
             "avg_old": span(old), "avg_new": span(new), "avg_after": span(after), "by_rule": [row(b[b.m == i]) for i in range(3)], "hours": hours, "both": both,
             "ridge": [int(round(x)) for x in m.values],
-            "t": [[int((pd.Timestamp(u.day) - d0).days), int(u.mi), int(u.hold), int(u.m), int(u.dir), round(float(u.r), 2)] for u in b.itertuples()]}
+            "t": [[int((pd.Timestamp(u.day) - d0).days), int(u.mi), int(u.hold), int(u.m), int(u.dir), round(float(u.r), 3)] for u in b.itertuples()]}
 
 
 def write(doc: dict, path: str, check=False) -> str:

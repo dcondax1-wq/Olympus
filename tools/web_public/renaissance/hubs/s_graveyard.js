@@ -7,7 +7,7 @@ import { H, THREE, $, el, day, trails, zero, firstOpen, reduced } from './bots_k
 
 const PHONE = innerWidth < 900, Z0 = 12, Z1 = -128, WALK = 44;
 const COL = ['#5B96FF', '#FF5C7C', '#35D6C2', '#A58BFF', '#8AA4CC', '#F07BE0', '#E4FFF6'];
-const SHORT = ['worse than ours', 'lost after costs', 'worked, then stopped', 'only luck', 'too few trades', 'could not be used', 'still watched'];
+const SHORT = ['no better than ours', 'lost after costs', 'worked, then stopped', 'only luck', 'too few trades', 'could not be used', 'still watched'];
 const pathX = (z) => 6.5 * Math.sin(z * 0.052 + 0.6) + 2.4 * Math.sin(z * 0.121);
 const land = (x, z) => 1.1 * Math.sin(x * 0.06 + 1.3) * Math.cos(z * 0.045) + 0.5 * Math.sin(x * 0.15 + z * 0.09) + 2.2 * H.smooth(17, 46, Math.abs(x - pathX(z)));
 
@@ -40,7 +40,7 @@ const hub = {
     put('big', H.int(d.n)); put('asof', day(d.asof));
     const c = d.causes.map((x) => x[2]), book = d.ideas.filter((r) => r[4] > 1).length;
     put('mean', 'Easy edges are gone. In the biggest round, ' + d.round[0] + ' known strategies from books and papers, in ' + H.int(d.round[1]) + ' versions, took the same exam: ' + (d.round[2] || 'none') + ' passed. '
-      + c[1] + ' ideas died on costs alone and ' + c[2] + ' worked in one stretch only, so a good half year proves little. And ' + c[0] + ' changes to our own rules made them worse: leaving them alone has been the better choice.');
+      + c[1] + ' ideas died on costs alone and ' + c[2] + ' worked in one stretch only, so a good half year proves little. And ' + c[0] + ' changes to our own rules did not improve them: leaving them alone has been the better choice.');
     put('src', d.src + '. ' + d.n + ' ideas written down from ' + day(d.since) + ' to ' + day(d.asof) + '. Simulated tests.');
     const n = d.fams.map((f, i) => [f, d.ideas.filter((r) => r[1] === i).length, d.ideas.filter((r) => r[1] === i && r[2] === 6).length]).sort((a, b) => b[1] - a[1]).slice(0, 10);
     zero($('gyFams'), n.map((f) => ({ k: f[0], n: f[2] ? f[2] + ' still watched' : 'none left', v: f[1], s: String(f[1]) })));
@@ -94,15 +94,16 @@ const hub = {
     const near = [0, 1, 2].map(() => { const g = { key: 1, near: true, id: -1, el: ctx.tag('<i></i>', '#fff'), p: new THREE.Vector3(), hide: true }; tags.push(g); return g; });
     const name = (g, id) => { if (g.id === id) return; g.id = id; g.w = null; const e = g.el.querySelector('i'); e.textContent = I[id][0]; g.el.style.setProperty('--tag-c', COL[I[id][2]]); g.p.copy(P[id]); g.p.y += big[id] + 0.25; };
 
-    const word = (r) => [r[0], d.fams[r[1]], r[5], r[7]].join(' ').toLowerCase();
-    const picks = I.map((r, i) => ({ i, p: P[i], color: COL[r[2]], kick: 'Tested by ' + day(r[3]), title: r[0], rows: [['Why it died', r[2] === 6 ? 'Not dead yet' : d.causes[r[2]][0]], ['Kind', d.fams[r[1]]], ['Versions tried', r[4] > 1 ? H.int(r[4]) : 'One'],
+    const word = (r) => [r[0], d.fams[r[1]], r[5], r[7]].join(' ').toLowerCase(), named = (r) => [r[0], d.fams[r[1]], r[5]].join(' ').toLowerCase();
+    const picks = I.map((r, i) => ({ i, p: P[i], color: COL[r[2]], kick: 'Written down ' + day(r[3]), title: r[0], rows: [['Why it died', r[2] === 6 ? 'Not dead yet' : d.causes[r[2]][0]], ['Kind', d.fams[r[1]]], ['Versions tried', r[4] > 1 ? H.int(r[4]) : 'One'],
       ...(r[6] ? [['Won per 1 lost', r[6][0] + ' to 2025, then ' + r[6].slice(1).join(', ') + ' in 2026']] : [])], note: r[5] || d.causes[r[2]][1] }));
     const S1 = { q: '', cause: -1, hits: null }; window.HUB.field = S1;
     const apply = () => { const t = S1.q.trim().toLowerCase().split(/\s+/).filter(Boolean); S1.hits = t.length || S1.cause >= 0 ? I.map((r, i) => i).filter((i) => (S1.cause < 0 || I[i][2] === S1.cause) && t.every((w) => word(I[i]).includes(w))) : null;
+      if (S1.hits) { const own = (i) => t.every((w) => named(I[i]).includes(w)); S1.own = S1.hits.filter(own).length; S1.hits.sort((a, b) => own(b) - own(a) || (I[b][2] === 6) - (I[a][2] === 6)); }      // by name first, then the ones that only used it
       for (let i = 0; i < N; i++) goal[i] = S1.hits ? 0.045 : 1; if (S1.hits) for (const i of S1.hits) goal[i] = 1; put('big', H.int(S1.hits ? S1.hits.length : N)); put('bigK', S1.hits ? 'of ' + N + ' ideas lit' : 'ideas tested'); if (ctx.still) lit.set(goal); if (ctx.redraw) ctx.redraw(); };
     const inp = $('gyFind'), said = $('gySaid'), hits = $('gyHits'), cs = $('gyCauses'), CB = [];
     const list = () => { hits.textContent = ''; const q = S1.q.trim(); if (!q) { said.textContent = ''; return; } const h = S1.hits || [];
-      said.textContent = h.length ? h.length + (h.length === 1 ? ' test' : ' tests') + ' on "' + q + '", ' + (h.filter((i) => I[i][2] === 6).length || 'none') + ' still alive.' : 'Not on the list. Nobody here has tested "' + q + '" by that name.';
+      said.textContent = h.length ? (S1.own ? S1.own + (S1.own === 1 ? ' test' : ' tests') + ' on "' + q + '"' + (h.length > S1.own ? ', ' + (h.length - S1.own) + ' more that used it' : '') : h.length + (h.length === 1 ? ' test' : ' tests') + ' that used "' + q + '"') + '. ' + ({ 0: 'None', 1: 'One' }[h.filter((i) => I[i][2] === 6).length] || h.filter((i) => I[i][2] === 6).length) + ' still on watch.' : 'Not on the list. Nobody here has tested "' + q + '" by that name.';
       for (const i of h.slice(0, 8)) { const li = el('li'), b = el('button'), dot = el('i'); b.type = 'button'; b.style.setProperty('--c', COL[I[i][2]]); b.append(el('b', '', I[i][0]), dot, document.createTextNode(d.causes[I[i][2]][0] + '. ' + (I[i][5] || day(I[i][3])))); b.addEventListener('click', () => { const x = b.lastChild; x.textContent = d.causes[I[i][2]][0] + '. ' + (I[i][5] || d.causes[I[i][2]][1]) + ' ' + (I[i][4] > 1 ? H.int(I[i][4]) + ' versions, ' : '') + day(I[i][3]) + '.'; }); li.append(b); hits.append(li); }
       if (h.length > 8) hits.append(el('li', 'more', 'And ' + (h.length - 8) + ' more, lit in the field.')); };
     if (inp) { inp.addEventListener('input', () => { S1.q = inp.value; if (S1.cause >= 0) { S1.cause = -1; CB.forEach((b) => b.setAttribute('aria-pressed', 'false')); } apply(); list(); }); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); }); }
@@ -116,7 +117,7 @@ const hub = {
     const sc = ctx.scrub({ label: 'Walk the field', walk: false, n: NW, value: NW - 1, fmt: (i) => (F.on || i < NW - 1 ? where(zAt(i) - 9) : 'The whole field'),
       on: (i, held) => { if (held) { F.run = false; F.goal = i; F.on = i < NW - 1; if (ctx.still) { F.u = i; } } else { F.on = F.run = true; F.u = F.goal = i >= NW - 1 ? 0 : i; } if (ctx.redraw) ctx.redraw(); } });
     const cv = $('hubGl'); cv.addEventListener('pointerdown', () => { if (F.run) { const b = document.querySelector('.hub-scrub-b'); if (b) b.click(); } });
-    const eye = new THREE.Vector3(), look = new THREE.Vector3(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), tg = new THREE.Vector3(1.5, PHONE ? 1 : 0.5, PHONE ? -20 : -14), intro = !ctx.still && firstOpen('graveyard'); let t0 = null;
+    const eye = new THREE.Vector3(), look = new THREE.Vector3(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), tg = new THREE.Vector3(1.5, PHONE ? 1 : 0.5, PHONE ? -20 : -14), intro = !ctx.still && firstOpen('graveyard'), v3 = new THREE.Vector3(); let t0 = null;
 
     return filmed({ scene, camera, target: tg, tags, picks: () => (S1.hits ? picks.filter((p) => goal[p.i] > 0.5) : picks),
       resize(w, h, dpr) { U.uPx.value = h * dpr / (2 * Math.tan(camera.fov * Math.PI / 360)); },
@@ -129,7 +130,7 @@ const hub = {
         if (F.k > 0) { const z = zAt(F.u), z2 = z - 9; eye.set(pathX(z), land(pathX(z), z) + 2.5, z); look.set(pathX(z2) * 0.9 + eye.x * 0.1, land(pathX(z2), z2) + 1.9, z2); m4.lookAt(eye, look, cam.up); q4.setFromRotationMatrix(m4); const k = F.k * F.k * (3 - 2 * F.k); cam.position.lerp(eye, k); cam.quaternion.slerp(q4, k); cam.updateMatrixWorld(); }
         for (const g of tags) if (!g.near) g.hide = F.k > 0.3 || !!S1.hits || (intro && tt < 3);
         /* the walker reads the lamps just ahead, one at a time on each side; a search names its first three */
-        if (S1.hits) { const h = [...S1.hits].sort((a, b) => P[b].z - P[a].z); near.forEach((g, j) => { g.hide = F.k > 0.3 || h[j] == null; if (h[j] != null) name(g, h[j]); }); }
+        if (S1.hits) { const h = S1.hits.slice(0, 60).filter((i) => { v3.copy(P[i]).project(cam); return v3.z < 1 && v3.x > (PHONE ? -0.9 : -0.25) && v3.x < 0.6 && v3.y > -0.7 && v3.y < 0.8; }); near.forEach((g, j) => { g.hide = F.k > 0.3 || h[j] == null; if (h[j] != null) name(g, h[j]); }); }
         else if (F.k > 0.7) { const z = zAt(F.u), c = [null, null]; for (let i = 0; i < N; i++) { const a = z - P[i].z; if (a < 5.5 || a > 13) continue; const s = P[i].x < pathX(P[i].z) ? 0 : 1, w = Math.abs(P[i].x - pathX(P[i].z)) + Math.abs(a - 8) * 0.9 - (near[s].id === i && !near[s].hide ? 2.5 : 0); if (!c[s] || w < c[s][1]) c[s] = [i, w]; } near.forEach((g, s) => { g.hide = !c[s]; if (c[s]) name(g, c[s][0]); }); }
         else near.forEach((g) => { g.hide = true; });
       } }, { redraw: ctx.redraw, dist: 46, hw: PHONE ? 10.5 : 19, hh: PHONE ? 11 : 11 });

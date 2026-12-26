@@ -19,7 +19,7 @@ LIST = os.path.join(ROOT, "docs", "TESTED_AND_REJECTED.md")
 NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graveyard_names.txt")
 BOARD = os.path.join(ROOT, "research", "foundry", "leaderboard.json")
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "graveyard.json")
-CAUSES = [["W", "Worse than what we do", "It changed the rules we already have, and the rules did better without it."],
+CAUSES = [["W", "No better than our rules", "It changed the rules we already have, and they did not get better, or got worse."],
           ["C", "Lost once costs were in", "It did not make enough to pay for its own fills."],
           ["O", "Worked, then stopped", "It looked good in one stretch and lost in the next one."],
           ["L", "No better than luck", "Random entries or a coin did about as well."],
@@ -28,7 +28,7 @@ CAUSES = [["W", "Worse than what we do", "It changed the rules we already have, 
           ["P", "Still on paper watch", "Not dead: it missed the bar and is only being watched."]]
 FAMS = {"tr": "Trend", "mr": "Reversal and fades", "br": "Breakouts", "lv": "Price levels", "nw": "News days", "ca": "Calendar", "fl": "Order flow", "ml": "Models and AI",
         "ss": "Time of day", "sz": "Size and risk", "ex": "Stops and exits", "fi": "Filters and tweaks", "mk": "Other markets", "ic": "Smart money", "vo": "Fear gauges", "mx": "Big hunts"}
-BAD = re.compile(r"\$|\b(LIT|ATLAS|Zlarior|Rapid|EMA|BLITZ|POSEIDON|AEGIS|MFFU)\b|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount", re.I)
+BAD = re.compile(r"\$|\bscalper|\bpayday|\b(LIT|ATLAS|Zlarior|Rapid|EMA|BLITZ|POSEIDON|AEGIS|MFFU)\b|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount", re.I)
 GUESS = [("F", r"too rare|too few|does not fire|never fires|n(?:=| )\d\b|untestable"), ("P", r"paper (?:watch|lead|shadow)|WATCH"), ("L", r"chance|luck|coin|placebo p 0\.[2-9]|holm 1\.0|same as random"),
          ("W", r"live |today|LIT|ATLAS|worse"), ("O", r"loses (?:both|jul|jan|2026|fresh)|decayed|flip"), ("C", r"")]
 
@@ -73,7 +73,7 @@ WORDS = ("VWAP RSI MACD Bollinger Ichimoku Supertrend Turtle Donchian Keltner AD
 
 def words(e: str, title: str) -> str:
     low = title.lower()
-    return " ".join(w for w in WORDS if re.search(r"(?<![\w/])" + re.escape(w).replace("\\-", "[- ]") + r"s?(?![\w/])", e, re.I if len(w) > 3 else 0) and w.lower() not in low)
+    return " ".join(w for w in WORDS if re.search(r"(?<![\w/])" + re.escape(w).replace("\\-", "[- ]") + r"s?(?![\w/])", e, re.I if len(w) > 3 else 0) and w.lower() not in low) + (" Fed" if "FOMC" in e and "fed" not in low else "")
 
 
 def versions(e: str) -> int:
@@ -116,7 +116,7 @@ def build(show=False) -> dict:
     b = json.load(open(BOARD, encoding="utf-8"))
     dead = len(rows) - n[-1]
     return {"id": "graveyard", "v": 1, "asof": max(r[3] for r in rows), "since": min(r[3] for r in rows), "n": len(rows), "unnamed": new,
-            "one": f"{len(rows)} ideas tested, {dead} dead. {n[1] + n[2] + n[3]} of them lost to costs, stopped working or were luck. {n[0]} made our own rules worse. {n[-1]} are still on paper watch.",
+            "one": f"{len(rows)} ideas tested, {dead} dead. {n[1] + n[2] + n[3]} of them lost to costs, stopped working or were luck. {n[0]} did not improve the rules we have. {n[-1]} are still on paper watch.",
             "headline": f"In the biggest round, {b['tested']} known strategies in {b['n_variants_total']:,} versions took the same exam on NQ. {b['survived'] or 'None'} passed.",
             "round": [b["tested"], b["n_variants_total"], b["survived"]], "src": "The desk's own tested and rejected list, on NQ futures bars since 2021 with costs in",
             "causes": [[c[1], c[2], n[i]] for i, c in enumerate(CAUSES)], "fams": list(FAMS.values()), "ideas": rows}
