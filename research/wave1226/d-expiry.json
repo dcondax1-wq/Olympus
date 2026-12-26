@@ -1,0 +1,22 @@
+{
+ "lane": "d-expiry",
+ "done": false,
+ "summary": "Expiry Fridays, month ends, holidays and round prices like 27,500 do nothing to NQ that luck does not do too.",
+ "items": [
+  {"t": "Hub Expiry tower: every NQ session since 2021 on one spiral, tap a kind of day and it lights up", "k": "new", "p": "tools/web_public/renaissance/hubs/expiry.html"},
+  {"t": "Hub Round numbers: a glass floor with 240 real touches of the 500s, and a second floor of random prices to compare", "k": "new", "p": "tools/web_public/renaissance/hubs/roundnum.html"},
+  {"t": "None of 10 calendar days held up: expiry Friday closed up 39 of 100 on 41 days (usual 53), which luck does 15 times in 100", "k": "result", "p": "tools/hubs/expiry_build.py"},
+  {"t": "VIX settlement day looked real (62 days, -0.33% on average) but 211 older ones from 2004 to 2021 show nothing", "k": "found", "p": "tools/hubs/expiry_build.py"},
+  {"t": "Days before a holiday are 17% smaller than usual, close but not proven (50 days)", "k": "result", "p": "tools/hubs/expiry_build.py"},
+  {"t": "Round 500s held 48 of 100 touches (1,738 since 2021), random prices 49; the 100s say the same on 8,536", "k": "result", "p": "tools/hubs/roundnum_build.py"},
+  {"t": "Price does not stick to round numbers and days do not turn there more often than at random prices", "k": "result", "p": "tools/hubs/roundnum_build.py"},
+  {"t": "Tests: planted effects are found, empty ones are not, hand-made touches count right", "k": "test", "p": "tests/test_w26_d-expiry.py"}
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS list: (\"expiry\", \"expiry_build.py\"), (\"roundnum\", \"roundnum_build.py\")   # 3 s and 12 s, both take --out and --offline",
+  "Data page card: expiry.html | Expiry tower | Do expiry, month end and holidays move NQ? | poster hubs/poster-expiry.jpg | accent #8FB4FF",
+  "Data page card: roundnum.html | Round numbers | What NQ does at 27,000, 27,500 and 28,000 | poster hubs/poster-roundnum.jpg | accent #7FE3F0",
+  "sw.js list: renaissance/hubs/expiry.html, roundnum.html, s_expiry.js, s_roundnum.js, dexpiry.css, poster-expiry.jpg, poster-roundnum.jpg, nq/hubs/expiry.json, nq/hubs/roundnum.json",
+  "docs/TESTED_AND_REJECTED.md (top of the list): - 2026-12-26 WAVE 1226 d-expiry calendar days and round numbers as NQ facts (`tools/hubs/expiry_build.py`, `tools/hubs/roundnum_build.py`; no trades, no costs; Nov 2021 to Dec 23 2026). 10 kinds of day x direction and size, Holm 20: expiry Friday -0.34% (p 0.15), quarter expiry +0.20% (0.38), month end +0.04% (0.88), quarter end +0.10% (0.86), first of month +0.06% (0.88), pre-holiday +0.18% (0.32) and 17% smaller (0.009, Holm 0.16), post-holiday -0.10% (0.44), expiry week -0.26% (0.06), week after +0.61% (0.10); VIX settlement day -0.33% vs +0.27% other Wednesdays (Holm 0.004) but absent on 211 older ones, Nasdaq Composite 2004-2021 (+0.04% vs +0.11%, p 0.39). Round 500s hold 47.8% of 1,738 touches vs 48.9% at random prices (p 0.32); 100s 48.0% vs 48.9% on 8,536 (Holm 0.18); no magnet, no more highs or lows there. NO edge."
+ ]
+}

@@ -88,7 +88,7 @@ const HUB = {
     S.paint = () => {
       const bit = S.i < 0 ? 0 : 1 << S.i; let sx = 0, sy = 0;
       T.forEach((s, i) => { const on = bit && (s[4] & bit) ? 1 : 0; goal[i] = on; if (on) { const a = ang(s[1]); sx += Math.cos(a); sy += -Math.sin(a); } });
-      to = bit ? Math.atan2(-sx, sy) : 0; to = turn + Math.atan2(Math.sin(to - turn), Math.cos(to - turn)); if (ctx.still) { lit.set(goal); aL.needsUpdate = true; turn = to; m.uniforms.uSel.value = bit ? 1 : 0; ctx.redraw(); }
+      to = bit ? Math.atan2(-sx, sy) : 0; to = turn + Math.atan2(Math.sin(to - turn), Math.cos(to - turn)); if (ctx.still) { lit.set(goal); aL.needsUpdate = true; turn = to; m.uniforms.uSel.value = bit ? 1 : 0; if (S.up) ctx.redraw(); }
     };
     const fresh = !ctx.still && !(window.OlyOnce && !window.OlyOnce.first('hub-expiry-rise')), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; S.paint();
     const B = {
@@ -104,7 +104,7 @@ const HUB = {
       },
       dispose() { box.dispose(); },
     };
-    return filmed(B, { hw: 17, hh: M * PIT / 2 + 4, dist: 150, redraw: ctx.redraw });
+    S.up = true; return filmed(B, { hw: 17, hh: M * PIT / 2 + 4, dist: 150, redraw: ctx.redraw });
   },
 };
 export default HUB;

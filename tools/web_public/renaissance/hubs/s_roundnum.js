@@ -71,14 +71,14 @@ const HUB = {
     const colors = () => { const c = new THREE.Color(); for (const k in set) { const o = set[k]; o.P.forEach((p, i) => { const off = S.L && p.L !== S.L; for (let j = 0; j < NP - 1; j++) for (const e of [0, 1]) { const m = MIN[j + e]; c.copy(p.r > 0 ? HB : BR); if (m < 0) c.lerp(DIM, 0.75); if (off) c.copy(DIM).multiplyScalar(0.35); o.col.set([c.r, c.g, c.b], 6 * (i * (NP - 1) + j) + 3 * e); } c.copy(p.r > 0 ? HB : BR); if (off) c.setRGB(0, 0, 0); o.hc.set([c.r, c.g, c.b], 3 * i); });
       o.L.g.attributes.cA.data.needsUpdate = true; o.hg.attributes.color.needsUpdate = true; } };
     let L0 = -1; const fade = (k) => { for (const q in set) { const o = set[q]; o.k += ((q === S.set ? 1 : 0) - o.k) * k; o.L.opacity = (S.L ? 0.95 : 0.55) * o.k; o.pt.material.opacity = 0.75 * o.k; o.pt.visible = o.k > 0.01; } };
-    S.paint = () => { heads(); if (L0 !== S.L) { L0 = S.L; colors(); } lvl.el.firstChild.textContent = S.set === 'random' ? 'Random prices' : S.L ? H.int(S.L) : 'Round number'; lvl.w = null; if (ctx.still) { fade(1); ctx.redraw(); } };
+    S.paint = () => { heads(); if (L0 !== S.L) { L0 = S.L; colors(); } lvl.el.firstChild.textContent = S.set === 'random' ? 'Random prices' : S.L ? H.int(S.L) : 'Round number'; lvl.w = null; if (ctx.still) { fade(1); if (S.up) ctx.redraw(); } };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let run = !ctx.still && !calm && !(window.OlyOnce && !window.OlyOnce.first('hub-roundnum-run')); S.paint(); if (run) { S.m = 0; heads(); }
     const B = {
       scene, camera: cam, target: new THREE.Vector3((X(120) + X(-60)) / 2, 0, 0), tags,
       picks: () => { const o = set[S.set], m = S.m - 60, x = m < 15 ? m : Math.min(m, 90); return o.P.map((p, i) => ({ p: new THREE.Vector3(X(x), yAt(p.y, x) * Y, o.zz[i]), kick: 'One touch', title: S.set === 'random' ? 'A random price' : H.int(p.L), rows: [['When', H.MON[+p.d.slice(5) - 1] + ' ' + p.d.slice(0, 4)], ['Came from', p.s > 0 ? 'above' : 'below'], ['Then', p.r > 0 ? 'held' : 'broke'], ['Two hours later', (Math.abs(p.y[NP - 1]) * 0.25).toFixed(2) + ' of a normal day ' + (p.y[NP - 1] >= 0 ? 'above' : 'below')]], color: p.r > 0 ? '#6FD0FF' : '#FF6E92' })).filter((_, i) => !S.L || o.P[i].L === S.L); },
       update(t, dt) { if (run) { const v = r0(180 * H.clamp((t - 0.5) / 4.5, 0, 1)); if (S.sc && S.sc.held) run = false; else { S.m = v; heads(); if (S.sc && v >= 180) { run = false; } } } if (dt) fade(calm ? 1 : 1 - Math.exp(-dt * 6)); },
     };
-    return filmed(B, { hw: 15.5, hh: 17, dist: 80, redraw: ctx.redraw });
+    S.up = true; return filmed(B, { hw: 15.5, hh: 17, dist: 80, redraw: ctx.redraw });
   },
 };
 export default HUB;
