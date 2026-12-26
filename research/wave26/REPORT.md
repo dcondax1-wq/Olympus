@@ -5,7 +5,7 @@ All $ below are simulated at $250 a trade unless it says 1 micro. They are not a
 
 ## The honest summary
 1. **ATLAS: plan on about $147 a month, and it could be anywhere from -$353 to +$647.** Its pattern beats luck, but at the fills the bot really gets it lost $95 a month in 2021-25. A single month is a coin flip.
-2. **LIT: plan on $0.** It made about $47 a month in 2021-25 and lost about $1,600 since Oct 17 (14 trades). Its good 2026 months include the ones it was picked on.
+2. **LIT: plan on $0.** It made about $47 a month in 2021-25 and lost $1,200 to $2,200 since Oct 17 (three separate replays, 12 to 14 trades). Its good 2026 months include the ones it was picked on.
 3. **Evals only pay if the market stays partly like 2026.** In a market like 2021-25 each $1 of fees gives back about $0.72 to $1.06 on the 50K and $0.38 to $0.60 on the 25K. If a quarter of the weeks are like 2026: $3.63 to $4.83 and $2.29 to $3.23.
 4. **The best new idea is the first-hour break with the gap: about $249 a month at 1 micro, worst drop $1,469.** It is the best of about 300 tries, and luck alone looks this good 5 to 18% of the time. Paper only.
 5. **Nobody knows which market comes next, and 2026 is one year.** The big 2026 numbers ($1,500 to $3,000 a month) are what the rules did, not what to expect.
