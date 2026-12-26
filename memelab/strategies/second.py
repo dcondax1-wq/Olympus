@@ -10,10 +10,11 @@ import time
 
 import numpy as np
 
+from .. import costs
 from . import engine as E
 from . import fetch, run as R, score as S
 
-SIDE = 0.015 / 0.007                  # 1.5% a side against the 0.7% of the listed model
+SIDE = 0.015 / (costs.LISTED_FEE + costs.LISTED_SLIP)      # 1.5% a side, whatever the listed model charges
 
 
 def repair(rows):

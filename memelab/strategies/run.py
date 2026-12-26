@@ -18,6 +18,7 @@ from . import engine as E
 from . import fetch, pools, score as S
 
 OUT = os.path.normpath(os.path.join(E.HERE, "..", "..", "research", "memelab", "tests.json"))
+FIRST_RUN = {"fee_per_side": 0.006, "round_trip_cost": 1.39, "net": {"momentum": [2.48, "NOT PROVEN"], "breakout": [1.37, "NOT PROVEN"], "crash_dip": [3.24, "NOT PROVEN"], "trend_dip": [0.75, "NOT PROVEN"], "volume_burst": [1.26, "NOT PROVEN"], "weekend": [-1.19, "LOSES"], "bitcoin_lead": [-0.89, "LOSES"], "bitcoin_weather": [5.99, "NOT PROVEN"], "leaders": [4.06, "NOT PROVEN"], "new_listing": [0.35, "NOT PROVEN"], "exit_stop_target": [-0.42, "LOSES"], "exit_trailing": [4.82, "NOT PROVEN"]}, "why": "The exchange fee was raised from 0.6% to 0.9% a side after the first run, because the red team found today's real fee is 0.80% to 0.90%. No rule, setting, split or pass mark changed."}      # what the first run printed, kept so the change can be seen
 KRAKEN_WINDOW = 1736035200 + 10 * E.DAY       # 2025-01-05 is where Kraken's 720 days begin: a first bar near it is not a listing
 
 
@@ -103,7 +104,7 @@ def test():
     base = S.part(S.prepare(hold, clock))
     b0 = clock.at(split)
     out = dict(kind="tested", made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), written_first=proof, split=cfg["split"]["date"], first_day=day(clock.d0), last_day=day(end - 1), usd=100,
-               round_trip_cost=round(-E.money(1, 1), 2), tries=cfg["tries"], pass_marks=cfg["pass_marks"], rules=rows,
+               round_trip_cost=round(-E.money(1, 1), 2), tries=cfg["tries"], first_run=FIRST_RUN, pass_marks=cfg["pass_marks"], rules=rows,
                passed=sum(r["verdict"] == "PASS" for r in rows), made_money=sum((r["all"]["net"] or 0) > 0 for r in rows), beat_bitcoin=sum((r["all"]["net"] or -1e9) > (r["all"]["btc"] or 0) for r in rows),
                pick=dict(id=p, older=cards[p]["older"], newer=cards[p]["newer"]) if p else None,
                hold_every_coin=dict(base, what="every coin bought at the open of its second bar and held to the end; stopped pairs count as $0"),

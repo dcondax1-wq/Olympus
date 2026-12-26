@@ -1,33 +1,33 @@
 # Twelve ways to trade meme coins, tested
 
-Tested on recorded prices, paper only. Made 2026-12-26 by `memelab/strategies/`. Money = what is left of each $100 buy after costs ($1.39 a round trip).
+Tested on recorded prices, paper only. Made 2026-12-26 by `memelab/strategies/`. Money = what is left of each $100 buy after costs ($1.99 a round trip).
 
 ## The answer
 
 **None of 12 passed. No edge found that can be told from luck.**
 
-- 9 of 12 show a plus in total, 3 are at or under $0. But try 12 rules that have no edge at all and the luckiest of them looks at least this good 66% of the time or more.
-- The best rule of the older half was **Only in bitcoin sunshine**: +$10.01 a buy. In the newer half the same rule made -$0.63. That is what picking last year's winner gets you.
+- 8 of 12 show a plus in total, 4 are at or under $0. But try 12 rules that have no edge at all and the luckiest of them looks at least this good 75% of the time or more.
+- The best rule of the older half was **Only in bitcoin sunshine**: +$9.35 a buy. In the newer half the same rule made -$1.23. That is what picking last year's winner gets you.
 - Take away the best 5% of buys and 12 of 12 lose. The pluses are a handful of moonshots (a harsh cut, but it shows where the money came from).
 - Buying all 90 coins and holding: **3% ended up**, the middle one kept $7 of $100. Bitcoin over the same days kept $69 on average.
-- Closest to interesting: **Buy the crash, Weekly leaders, Breakout, trailing stop** (five of six marks each). Worth watching on paper, not worth money.
+- Closest to interesting: **Weekly leaders, Breakout, trailing stop** (five of six marks each). Worth watching on paper, not worth money.
 
 ## All 12, in the order they were written down
 
 | # | Rule | Buys | Separate weeks | Net per $100 | Middle buy | Older half | Newer half | Bitcoin same days | Without best buy | Without best 5% | Luck, all 12 counted | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Momentum | 554 | 150 | +$2.48 | -$10.62 | +$7.14 | -$3.84 | -$0.13 | +$0.08 | -$9.80 | 93% | NOT PROVEN |
-| 2 | Breakout | 500 | 130 | +$1.37 | -$12.47 | +$1.11 | +$1.75 | +$0.41 | -$0.36 | -$10.24 | 96% | NOT PROVEN |
-| 3 | Buy the crash | 316 | 96 | +$3.24 | +$1.79 | +$4.23 | +$0.88 | -$0.89 | +$2.47 | -$0.88 | 66% | NOT PROVEN |
-| 4 | Dip in an uptrend | 484 | 127 | +$0.75 | +$0.88 | +$2.09 | -$0.84 | -$0.69 | -$0.05 | -$1.16 | 87% | NOT PROVEN |
-| 5 | Volume burst | 825 | 189 | +$1.26 | -$3.92 | +$3.73 | -$1.40 | -$1.00 | +$0.80 | -$3.65 | 84% | NOT PROVEN |
-| 6 | Weekend | 6,895 | 390 | -$1.19 | -$1.90 | -$0.76 | -$1.76 | -$1.25 | -$1.25 | -$2.76 | 100% | LOSES |
-| 7 | Bitcoin moves first | 1,806 | 237 | -$0.89 | -$1.27 | -$0.87 | -$0.91 | -$1.32 | -$0.93 | -$1.52 | 100% | LOSES |
-| 8 | Only in bitcoin sunshine | 1,500 | 109 | +$5.99 | -$5.84 | +$10.01 | -$0.63 | +$0.61 | -$2.07 | -$8.66 | 82% | NOT PROVEN |
-| 9 | Weekly leaders | 254 | 133 | +$4.06 | -$9.61 | +$3.51 | +$4.99 | -$1.00 | +$1.92 | -$8.42 | 86% | NOT PROVEN |
-| 10 | Fresh listing | 76 | 51 | +$0.35 | -$17.31 | +$3.91 | -$15.44 | -$1.43 | -$8.80 | -$17.92 | 98% | NOT PROVEN |
-| 11 | Breakout, stop and target | 808 | 160 | -$0.42 | -$16.18 | +$0.94 | -$2.62 | -$0.49 | -$0.46 | -$1.95 | 100% | LOSES |
-| 12 | Breakout, trailing stop | 440 | 128 | +$4.82 | -$15.57 | +$6.70 | +$1.95 | +$1.05 | +$2.97 | -$9.06 | 87% | NOT PROVEN |
+| 1 | Momentum | 554 | 150 | +$1.86 | -$11.16 | +$6.49 | -$4.42 | -$0.73 | -$0.52 | -$10.34 | 95% | NOT PROVEN |
+| 2 | Breakout | 500 | 130 | +$0.76 | -$13.00 | +$0.50 | +$1.13 | -$0.19 | -$0.96 | -$10.78 | 97% | NOT PROVEN |
+| 3 | Buy the crash | 316 | 96 | +$2.62 | +$1.18 | +$3.60 | +$0.27 | -$1.49 | +$1.85 | -$1.48 | 75% | NOT PROVEN |
+| 4 | Dip in an uptrend | 484 | 127 | +$0.14 | +$0.27 | +$1.47 | -$1.44 | -$1.28 | -$0.65 | -$1.75 | 97% | NOT PROVEN |
+| 5 | Volume burst | 825 | 189 | +$0.65 | -$4.50 | +$3.11 | -$1.99 | -$1.59 | +$0.19 | -$4.23 | 93% | NOT PROVEN |
+| 6 | Weekend | 6,895 | 390 | -$1.79 | -$2.49 | -$1.36 | -$2.35 | -$1.85 | -$1.84 | -$3.35 | 100% | LOSES |
+| 7 | Bitcoin moves first | 1,806 | 237 | -$1.49 | -$1.86 | -$1.47 | -$1.50 | -$1.91 | -$1.52 | -$2.11 | 100% | LOSES |
+| 8 | Only in bitcoin sunshine | 1,500 | 109 | +$5.35 | -$6.41 | +$9.35 | -$1.23 | +$0.00 | -$2.66 | -$9.21 | 85% | NOT PROVEN |
+| 9 | Weekly leaders | 254 | 133 | +$3.43 | -$10.15 | +$2.88 | +$4.36 | -$1.60 | +$1.31 | -$8.97 | 89% | NOT PROVEN |
+| 10 | Fresh listing | 76 | 51 | -$0.26 | -$17.81 | +$3.29 | -$15.95 | -$2.02 | -$9.35 | -$18.41 | 98% | LOSES |
+| 11 | Breakout, stop and target | 808 | 160 | -$1.02 | -$16.69 | +$0.34 | -$3.21 | -$1.09 | -$1.06 | -$2.54 | 100% | LOSES |
+| 12 | Breakout, trailing stop | 440 | 128 | +$4.19 | -$16.08 | +$6.06 | +$1.33 | +$0.44 | +$2.35 | -$9.61 | 89% | NOT PROVEN |
 
 Cash makes $0.00, so "Net per $100" is also the result against cash. NOT PROVEN = a plus that missed at least one mark. LOSES = $0 or less.
 
@@ -35,46 +35,48 @@ Cash makes $0.00, so "Net per $100" is also the result against cash. NOT PROVEN 
 
 | # | Total won or lost | Deepest fall | Most money in at once | 90% range per $100 | Before costs | Costs it can bear | At double costs | Weeks up | A $1,000 account became | Newer half only |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | +$1,375 | -$4,975 | $4,900 | -$4.63 to +$10.88 | +$3.93 | 3.8% | +$1.05 | 28% | $3,891 | $1,091 |
-| 2 | +$686 | -$4,024 | $4,900 | -$5.74 to +$8.80 | +$2.80 | 2.7% | -$0.05 | 32% | $2,904 | $1,727 |
-| 3 | +$1,025 | -$407 | $5,000 | -$1.49 to +$7.64 | +$4.70 | 4.5% | +$1.80 | 52% | $1,236 | $1,042 |
-| 4 | +$363 | -$413 | $3,400 | -$1.21 to +$2.99 | +$2.17 | 2.1% | -$0.66 | 52% | $991 | $798 |
-| 5 | +$1,041 | -$1,624 | $2,900 | -$1.70 to +$4.50 | +$2.69 | 2.6% | -$0.16 | 38% | $1,781 | $247 |
-| 6 | -$8,205 | -$8,632 | $6,500 | -$2.08 to -$0.28 | +$0.21 | 0.2% | -$2.57 | 35% | $98 | $393 |
-| 7 | -$1,603 | -$1,603 | $5,400 | -$1.20 to -$0.53 | +$0.51 | 0.5% | -$2.28 | 22% | $256 | $645 |
-| 8 | +$8,987 | -$10,482 | $6,800 | -$5.08 to +$23.09 | +$7.49 | 7.0% | +$4.51 | 28% | $13,818 | $931 |
-| 9 | +$1,031 | -$1,371 | $400 | -$3.89 to +$13.82 | +$5.53 | 5.2% | +$2.60 | 34% | $2,031 | $1,474 |
-| 10 | +$26 | -$748 | $600 | -$17.49 to +$22.09 | +$1.77 | 1.7% | -$1.06 | 22% | $1,026 | $784 |
-| 11 | -$342 | -$2,168 | $3,900 | -$2.96 to +$1.71 | +$0.98 | 1.0% | -$1.82 | 40% | $958 | $566 |
-| 12 | +$2,121 | -$4,021 | $4,900 | -$3.92 to +$13.93 | +$6.30 | 5.9% | +$3.35 | 31% | $3,043 | $1,023 |
+| 1 | +$1,033 | -$5,053 | $4,900 | -$5.20 to +$10.22 | +$3.93 | 3.8% | -$0.18 | 27% | $3,671 | $1,016 |
+| 2 | +$380 | -$4,094 | $4,900 | -$6.31 to +$8.14 | +$2.80 | 2.7% | -$1.26 | 31% | $2,730 | $1,676 |
+| 3 | +$829 | -$450 | $5,000 | -$2.08 to +$6.99 | +$4.70 | 4.5% | +$0.57 | 50% | $1,056 | $982 |
+| 4 | +$69 | -$536 | $3,400 | -$1.81 to +$2.37 | +$2.17 | 2.1% | -$1.86 | 46% | $776 | $719 |
+| 5 | +$538 | -$1,918 | $2,900 | -$2.29 to +$3.87 | +$2.69 | 2.6% | -$1.37 | 36% | $1,339 | $183 |
+| 6 | -$12,311 | -$12,595 | $6,500 | -$2.67 to -$0.88 | +$0.21 | 0.2% | -$3.75 | 30% | $95 | $294 |
+| 7 | -$2,682 | -$2,682 | $5,400 | -$1.79 to -$1.13 | +$0.51 | 0.5% | -$3.46 | 13% | $99 | $467 |
+| 8 | +$8,029 | -$10,848 | $6,800 | -$5.65 to +$22.34 | +$7.49 | 7.0% | +$3.24 | 28% | $13,483 | $878 |
+| 9 | +$872 | -$1,382 | $400 | -$4.47 to +$13.14 | +$5.53 | 5.2% | +$1.36 | 32% | $1,872 | $1,414 |
+| 10 | -$20 | -$762 | $600 | -$17.98 to +$21.35 | +$1.77 | 1.7% | -$2.26 | 22% | $980 | $777 |
+| 11 | -$827 | -$2,310 | $3,900 | -$3.54 to +$1.09 | +$0.98 | 1.0% | -$3.01 | 38% | $585 | $467 |
+| 12 | +$1,843 | -$4,090 | $4,900 | -$4.49 to +$13.24 | +$6.30 | 5.9% | +$2.10 | 31% | $2,890 | $968 |
+
+**The fee was raised after the first run.** The exchange fee was raised from 0.6% to 0.9% a side after the first run, because the red team found today's real fee is 0.80% to 0.90%. No rule, setting, split or pass mark changed. A round trip went from $1.39 to $1.99 per $100. Net per buy before -> after: Momentum +$2.48 -> +$1.86, Breakout +$1.37 -> +$0.76, Buy the crash +$3.24 -> +$2.62, Dip in an uptrend +$0.75 -> +$0.14, Volume burst +$1.26 -> +$0.65, Weekend -$1.19 -> -$1.79, Bitcoin moves first -$0.89 -> -$1.49, Only in bitcoin sunshine +$5.99 -> +$5.35, Weekly leaders +$4.06 -> +$3.43, Fresh listing +$0.35 -> -$0.26, Breakout, stop and target -$0.42 -> -$1.02, Breakout, trailing stop +$4.82 -> +$4.19. Verdicts that changed: Fresh listing. (`rules.json` still says 0.6%, because it is the file written first and is not touched.)
 
 Totals and falls are for $100 in every signal. The $1,000 account holds ten $100 buys at most (simulated, the middle of 300 draws when there were more signals than room); its big older-half numbers are mostly one Dogecoin run in 2020-21. The model's costs are a percentage, so $25 and $500 buys give the same percent; a real thin coin costs more at $500.
 
 ## Why the pluses are not trusted
 
-- **Buy the crash:** 316 buys look like a lot, but the single week of 2025-10-06 (50 coins bought in the same crash) made +$937 of its +$1,025. Without that week: +$0.33 a buy. Of 16 nearby settings, 4 were up in both halves.
-- **Weekly leaders:** the steadiest one (10 of 12 nearby settings up in both halves), but +$0.17 a buy on coins that trade $1 million a day or more, and it needs coins that turned out famous.
-- **Breakout, trailing stop:** 5 of 9 nearby settings up in both halves. The middle buy loses $15.57.
-- **Time needed:** if the best looking one (Buy the crash) kept its past size, it would take about 40 years of trading to prove it (estimate).
+- **Buy the crash:** 316 buys look like a lot, but the single week of 2025-10-06 (50 coins bought in the same crash) made +$901, the whole result is +$829. Without that week: -$0.27 a buy. Of 16 nearby settings, 3 were up in both halves.
+- **Weekly leaders:** the steadiest one (10 of 12 nearby settings up in both halves), but -$0.43 a buy on coins that trade $1 million a day or more, and it needs coins that turned out famous.
+- **Breakout, trailing stop:** 4 of 9 nearby settings up in both halves. The middle buy loses $16.08.
+- **Time needed:** if the best looking one (Buy the crash) kept its past size, it would take about 57 years of trading to prove it (estimate).
 - These questions were asked after the results were seen. They can take trust away, never give it.
 
 ## The forgotten coins: the same rules on 27 others
 
-SafeMoon, Squid Game, Libra, Hawk Tuah and others (one free price a day, from m-data; written down in `rules_second.json` before the run, commit `a476d1e9`). Costs 1.5% a side (about 3% a round trip): an estimate for a decentralised pool. Kind: SafeMoon took a 10% tax on each trade and Squid Game buyers could not sell at all.
+SafeMoon, Squid Game, Saitama, Pitbull and others (one free price a day, from m-data; written down in `rules_second.json` before the run, commit `a476d1e9`). Costs 1.5% a side (about 3% a round trip): an estimate for a decentralised pool. Kind: SafeMoon took a 10% tax on each trade and Squid Game buyers could not sell at all.
 
 | Rule | Buys | Net per $100 | Middle buy | Older half | Newer half | Without best buy | Without best 5% |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Momentum | 473 | +$6.09 | -$9.54 | +$8.96 | -$4.76 | +$3.89 | -$10.12 |
-| Breakout | 648 | +$14.16 | -$8.90 | +$22.10 | -$7.14 | +$5.26 | -$7.94 |
-| Buy the crash | 404 | +$35.37 | -$2.47 | +$39.96 | +$12.25 | +$10.38 | -$1.72 |
-| Dip in an uptrend | 381 | -$3.64 | -$3.79 | -$3.36 | -$4.50 | -$3.75 | -$5.35 |
-| Weekend | 5,196 | -$2.63 | -$3.74 | -$2.58 | -$2.78 | -$2.73 | -$4.94 |
-| Only in bitcoin sunshine | 1,061 | +$36.67 | -$6.52 | +$48.63 | -$2.56 | +$27.50 | -$7.72 |
-| Weekly leaders | 365 | -$2.66 | -$7.65 | -$3.05 | -$1.43 | -$3.46 | -$8.42 |
-| Breakout, trailing stop | 472 | +$43.03 | -$14.67 | +$53.45 | +$2.19 | +$10.86 | -$5.93 |
+| Momentum | 472 | +$6.75 | -$9.25 | +$9.60 | -$4.27 | +$4.54 | -$9.46 |
+| Breakout | 672 | +$13.83 | -$8.17 | +$21.38 | -$7.14 | +$5.25 | -$7.60 |
+| Buy the crash | 372 | +$39.51 | -$2.41 | +$45.33 | +$12.51 | +$12.38 | -$0.50 |
+| Dip in an uptrend | 385 | -$3.73 | -$3.75 | -$3.50 | -$4.53 | -$3.85 | -$5.43 |
+| Weekend | 5,369 | -$2.64 | -$3.74 | -$2.59 | -$2.80 | -$2.74 | -$4.89 |
+| Only in bitcoin sunshine | 1,089 | +$38.77 | -$6.49 | +$50.93 | -$2.47 | +$29.84 | -$7.51 |
+| Weekly leaders | 385 | -$3.88 | -$7.94 | -$4.64 | -$1.27 | -$4.64 | -$9.32 |
+| Breakout, trailing stop | 481 | +$42.77 | -$14.72 | +$52.91 | +$2.12 | +$11.21 | -$5.82 |
 
 Held to the end: 4% ended up, the middle one kept $5 of $100. 2 of 8 rules were up in both halves (Buy the crash, Breakout, trailing stop), every one of them minus without its best 5%.
-**This source is dirty and flatters:** the first run printed $1 billion for one $100 buy, so 50 broken prices were removed AFTER that was seen, and SAITAMA and PIT were left out. Buying after a "crash" is exactly what a wrong low price rewards, and nobody knows if $100 could really have been traded that day. Read it as a warning about data, not as a win. Some of these coins are also in the first list, with a longer history here.
+**This source is dirty and flatters:** the first run printed $1 billion for one $100 buy, so broken prices were removed AFTER that was seen (m-data mended its file at the source, 5 more went out here). Hawk Tuah and Libra were in the first run and are out now, because m-data could not tie their prices to the right coin; both crashed, so this sample leans a little to the good side. Buying after a "crash" is exactly what a wrong low price rewards, and nobody knows if $100 could really have been traded that day. Read it as a warning about data, not as a win. Some of these coins are also in the first list, with a longer history here.
 
 ## New pools (a first count)
 
@@ -90,7 +92,7 @@ Not enough looks one hour apart yet. The code is ready: `MEMELAB_STORE=<store> p
 - **Luck:** weekly money, shuffled in 4-week blocks for all 12 rules together (coins that move together stay together), best of 12 at each of 10,000 shuffles.
 - **Tries in total:** 12 here, 3 on pools, 8 repeats on the forgotten coins, plus 37 nearby settings looked at afterwards.
 - **No shorts:** a small spot account cannot do them, so none was tested.
-- **Checked twice:** rules 3 and 6 were written again from scratch in different code: every trade matched.
+- **Checked twice:** rules 3, 6, 9 and 12 were written again from scratch in different code: every finished trade matched.
 
 ## Who is missing, and which way it tilts
 

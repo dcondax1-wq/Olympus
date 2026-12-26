@@ -1,6 +1,6 @@
 {
  "kind": "tested",
- "made": "2026-12-26T22:31:49Z",
+ "made": "2026-12-26T22:53:55Z",
  "written_first": {
   "commit": "40a7ccceb26440aa0b4209701918fd3188cb1de7",
   "at": "2026-12-26T22:28:02+00:00",
@@ -11,8 +11,63 @@
  "first_day": "2019-07-01",
  "last_day": "2026-12-25",
  "usd": 100,
- "round_trip_cost": 1.39,
+ "round_trip_cost": 1.99,
  "tries": 15,
+ "first_run": {
+  "fee_per_side": 0.006,
+  "round_trip_cost": 1.39,
+  "net": {
+   "momentum": [
+    2.48,
+    "NOT PROVEN"
+   ],
+   "breakout": [
+    1.37,
+    "NOT PROVEN"
+   ],
+   "crash_dip": [
+    3.24,
+    "NOT PROVEN"
+   ],
+   "trend_dip": [
+    0.75,
+    "NOT PROVEN"
+   ],
+   "volume_burst": [
+    1.26,
+    "NOT PROVEN"
+   ],
+   "weekend": [
+    -1.19,
+    "LOSES"
+   ],
+   "bitcoin_lead": [
+    -0.89,
+    "LOSES"
+   ],
+   "bitcoin_weather": [
+    5.99,
+    "NOT PROVEN"
+   ],
+   "leaders": [
+    4.06,
+    "NOT PROVEN"
+   ],
+   "new_listing": [
+    0.35,
+    "NOT PROVEN"
+   ],
+   "exit_stop_target": [
+    -0.42,
+    "LOSES"
+   ],
+   "exit_trailing": [
+    4.82,
+    "NOT PROVEN"
+   ]
+  },
+  "why": "The exchange fee was raised from 0.6% to 0.9% a side after the first run, because the red team found today's real fee is 0.80% to 0.90%. No rule, setting, split or pass mark changed."
+ },
  "pass_marks": [
   "older half: net above $0 per $100 trade",
   "newer half: net above $0 per $100 trade",
@@ -30,140 +85,140 @@
    "all": {
     "trades": 554,
     "weeks": 150,
-    "net": 2.48,
-    "median": -10.62,
-    "win": 0.238,
-    "btc": -0.13,
-    "total": 1374.79
+    "net": 1.86,
+    "median": -11.16,
+    "win": 0.229,
+    "btc": -0.73,
+    "total": 1032.6
    },
    "older": {
     "trades": 319,
     "weeks": 110,
-    "net": 7.14,
-    "median": -9.58,
-    "win": 0.27,
-    "btc": 1.46,
-    "total": 2276.73
+    "net": 6.49,
+    "median": -10.13,
+    "win": 0.263,
+    "btc": 0.85,
+    "total": 2070.74
    },
    "newer": {
     "trades": 235,
     "weeks": 41,
-    "net": -3.84,
-    "median": -11.47,
-    "win": 0.196,
-    "btc": -2.29,
-    "total": -901.94
+    "net": -4.42,
+    "median": -12.0,
+    "win": 0.183,
+    "btc": -2.88,
+    "total": -1038.14
    },
-   "no_best_trade": 0.08,
-   "no_best_5pct": -9.8,
-   "no_best_week": 0.08,
+   "no_best_trade": -0.52,
+   "no_best_5pct": -10.34,
+   "no_best_week": -0.52,
    "best": {
     "coin": "DOGE",
     "t0": 1606003200,
-    "pnl": 1330.98
+    "pnl": 1322.35
    },
-   "worst": -69.54,
-   "drawdown": 4974.85,
-   "drawdown_btc": 1489.92,
+   "worst": -69.73,
+   "drawdown": 5052.75,
+   "drawdown_btc": 1642.47,
    "most_money_in": 4900.0,
    "avg_money_in": 404.0,
    "days_held": 19.9,
    "before_costs": 3.93,
    "break_even_cost": 3.78,
-   "half_costs": 3.2,
-   "double_costs": 1.05,
+   "half_costs": 2.89,
+   "double_costs": -0.18,
    "stopped": 0,
    "still_open": 6,
-   "stopped_at_last_price": 2.48,
+   "stopped_at_last_price": 1.86,
    "coins": 78,
-   "coins_up": 21,
+   "coins_up": 20,
    "range_90": [
-    -4.63,
-    10.88
+    -5.2,
+    10.22
    ],
    "by_year": {
     "2019": {
      "trades": 1,
      "weeks": 1,
-     "net": -2.05,
-     "median": -2.05,
+     "net": -2.64,
+     "median": -2.64,
      "win": 0.0,
-     "btc": -3.28,
-     "total": -2.05
+     "btc": -3.86,
+     "total": -2.64
     },
     "2020": {
      "trades": 4,
      "weeks": 4,
-     "net": 340.88,
-     "median": 19.85,
+     "net": 338.22,
+     "median": 19.13,
      "win": 0.75,
-     "btc": 54.25,
-     "total": 1363.53
+     "btc": 53.32,
+     "total": 1352.9
     },
     "2021": {
      "trades": 8,
      "weeks": 8,
-     "net": 75.1,
-     "median": -7.63,
+     "net": 74.04,
+     "median": -8.19,
      "win": 0.25,
-     "btc": -5.93,
-     "total": 600.78
+     "btc": -6.5,
+     "total": 592.33
     },
     "2022": {
      "trades": 19,
      "weeks": 17,
-     "net": -6.82,
-     "median": -11.6,
-     "win": 0.316,
-     "btc": -7.61,
-     "total": -129.61
+     "net": -7.38,
+     "median": -12.13,
+     "win": 0.263,
+     "btc": -8.16,
+     "total": -140.28
     },
     "2023": {
      "trades": 24,
      "weeks": 15,
-     "net": 0.8,
-     "median": -5.43,
+     "net": 0.19,
+     "median": -6.0,
      "win": 0.333,
-     "btc": 2.62,
-     "total": 19.08
+     "btc": 2.0,
+     "total": 4.5
     },
     "2024": {
      "trades": 78,
      "weeks": 25,
-     "net": 12.69,
-     "median": -8.84,
+     "net": 12.01,
+     "median": -9.39,
      "win": 0.269,
-     "btc": 5.0,
-     "total": 990.06
+     "btc": 4.36,
+     "total": 937.09
     },
     "2025": {
      "trades": 195,
      "weeks": 42,
-     "net": -3.57,
-     "median": -11.98,
-     "win": 0.241,
-     "btc": -0.12,
-     "total": -696.07
+     "net": -4.15,
+     "median": -12.51,
+     "win": 0.236,
+     "btc": -0.72,
+     "total": -809.4
     },
     "2026": {
      "trades": 225,
      "weeks": 39,
-     "net": -3.43,
-     "median": -11.41,
-     "win": 0.2,
-     "btc": -2.33,
-     "total": -770.94
+     "net": -4.01,
+     "median": -11.94,
+     "win": 0.187,
+     "btc": -2.92,
+     "total": -901.9
     }
    },
-   "luck_alone": 0.3564,
-   "luck_counted": 0.9291,
+   "luck_alone": 0.3855,
+   "luck_counted": 0.9451,
    "luck_btc_alone": 0.3326,
    "luck_btc_counted": 0.9148,
    "marks": [
     true,
     false,
     false,
-    true,
+    false,
     true,
     false
    ],
@@ -177,133 +232,133 @@
    "all": {
     "trades": 500,
     "weeks": 130,
-    "net": 1.37,
-    "median": -12.47,
-    "win": 0.262,
-    "btc": 0.41,
-    "total": 685.68
+    "net": 0.76,
+    "median": -13.0,
+    "win": 0.256,
+    "btc": -0.19,
+    "total": 380.19
    },
    "older": {
     "trades": 296,
     "weeks": 92,
-    "net": 1.11,
-    "median": -13.73,
-    "win": 0.267,
-    "btc": 0.22,
-    "total": 329.43
+    "net": 0.5,
+    "median": -14.25,
+    "win": 0.257,
+    "btc": -0.38,
+    "total": 149.04
    },
    "newer": {
     "trades": 204,
     "weeks": 38,
-    "net": 1.75,
-    "median": -11.6,
+    "net": 1.13,
+    "median": -12.13,
     "win": 0.255,
-    "btc": 0.69,
-    "total": 356.25
+    "btc": 0.08,
+    "total": 231.15
    },
-   "no_best_trade": -0.36,
-   "no_best_5pct": -10.24,
-   "no_best_week": -1.12,
+   "no_best_trade": -0.96,
+   "no_best_5pct": -10.78,
+   "no_best_week": -1.72,
    "best": {
     "coin": "币安人生",
     "t0": 1775433600,
-    "pnl": 863.49
+    "pnl": 857.69
    },
    "worst": -100.0,
-   "drawdown": 4023.83,
-   "drawdown_btc": 758.7,
+   "drawdown": 4093.6,
+   "drawdown_btc": 878.8,
    "most_money_in": 4900.0,
    "avg_money_in": 407.0,
    "days_held": 22.2,
    "before_costs": 2.8,
    "break_even_cost": 2.73,
-   "half_costs": 2.09,
-   "double_costs": -0.05,
+   "half_costs": 1.78,
+   "double_costs": -1.26,
    "stopped": 1,
    "still_open": 10,
-   "stopped_at_last_price": 1.46,
+   "stopped_at_last_price": 0.85,
    "coins": 70,
    "coins_up": 17,
    "range_90": [
-    -5.74,
-    8.8
+    -6.31,
+    8.14
    ],
    "by_year": {
     "2019": {
      "trades": 1,
      "weeks": 1,
-     "net": -20.13,
-     "median": -20.13,
+     "net": -20.61,
+     "median": -20.61,
      "win": 0.0,
-     "btc": -17.5,
-     "total": -20.13
+     "btc": -18.0,
+     "total": -20.61
     },
     "2020": {
      "trades": 5,
      "weeks": 5,
-     "net": 26.92,
-     "median": 21.25,
+     "net": 26.15,
+     "median": 20.52,
      "win": 0.8,
-     "btc": 15.29,
-     "total": 134.58
+     "btc": 14.59,
+     "total": 130.76
     },
     "2021": {
      "trades": 6,
      "weeks": 5,
-     "net": 124.59,
-     "median": 22.82,
+     "net": 123.24,
+     "median": 22.08,
      "win": 0.667,
-     "btc": 6.61,
-     "total": 747.54
+     "btc": 5.97,
+     "total": 739.41
     },
     "2022": {
      "trades": 11,
      "weeks": 9,
-     "net": -13.19,
-     "median": -8.18,
-     "win": 0.273,
-     "btc": -9.35,
-     "total": -145.1
+     "net": -13.71,
+     "median": -8.73,
+     "win": 0.182,
+     "btc": -9.9,
+     "total": -150.86
     },
     "2023": {
      "trades": 21,
      "weeks": 12,
-     "net": 1.78,
-     "median": -3.54,
-     "win": 0.429,
-     "btc": 4.24,
-     "total": 37.42
+     "net": 1.17,
+     "median": -4.12,
+     "win": 0.333,
+     "btc": 3.61,
+     "total": 24.54
     },
     "2024": {
      "trades": 82,
      "weeks": 25,
-     "net": 7.87,
-     "median": -15.38,
+     "net": 7.22,
+     "median": -15.89,
      "win": 0.28,
-     "btc": 2.17,
-     "total": 645.16
+     "btc": 1.55,
+     "total": 591.85
     },
     "2025": {
      "trades": 174,
      "weeks": 37,
-     "net": -6.64,
-     "median": -14.53,
+     "net": -7.2,
+     "median": -15.05,
      "win": 0.207,
-     "btc": -1.06,
-     "total": -1155.34
+     "btc": -1.66,
+     "total": -1253.25
     },
     "2026": {
      "trades": 200,
      "weeks": 36,
-     "net": 2.21,
-     "median": -11.54,
+     "net": 1.59,
+     "median": -12.07,
      "win": 0.26,
-     "btc": 0.64,
-     "total": 441.54
+     "btc": 0.04,
+     "total": 318.34
     }
    },
-   "luck_alone": 0.4063,
-   "luck_counted": 0.956,
+   "luck_alone": 0.4428,
+   "luck_counted": 0.9691,
    "luck_btc_alone": 0.4292,
    "luck_btc_counted": 0.9602,
    "marks": [
@@ -324,131 +379,131 @@
    "all": {
     "trades": 316,
     "weeks": 96,
-    "net": 3.24,
-    "median": 1.79,
-    "win": 0.535,
-    "btc": -0.89,
-    "total": 1025.28
+    "net": 2.62,
+    "median": 1.18,
+    "win": 0.525,
+    "btc": -1.49,
+    "total": 828.65
    },
    "older": {
     "trades": 223,
     "weeks": 59,
-    "net": 4.23,
-    "median": 3.85,
-    "win": 0.556,
-    "btc": -0.97,
-    "total": 943.25
+    "net": 3.6,
+    "median": 3.23,
+    "win": 0.547,
+    "btc": -1.57,
+    "total": 803.16
    },
    "newer": {
     "trades": 93,
     "weeks": 37,
-    "net": 0.88,
-    "median": -1.39,
-    "win": 0.484,
-    "btc": -0.69,
-    "total": 82.03
+    "net": 0.27,
+    "median": -1.99,
+    "win": 0.473,
+    "btc": -1.29,
+    "total": 25.49
    },
-   "no_best_trade": 2.47,
-   "no_best_5pct": -0.88,
-   "no_best_week": 0.33,
+   "no_best_trade": 1.85,
+   "no_best_5pct": -1.48,
+   "no_best_week": -0.27,
    "best": {
     "coin": "GIGGLE",
     "t0": 1762214400,
-    "pnl": 247.73
+    "pnl": 245.63
    },
    "worst": -100.0,
-   "drawdown": 407.49,
-   "drawdown_btc": 420.75,
+   "drawdown": 449.74,
+   "drawdown_btc": 605.66,
    "most_money_in": 5000.0,
    "avg_money_in": 35.0,
    "days_held": 3.0,
    "before_costs": 4.7,
    "break_even_cost": 4.49,
-   "half_costs": 3.97,
-   "double_costs": 1.8,
+   "half_costs": 3.66,
+   "double_costs": 0.57,
    "stopped": 1,
    "still_open": 1,
-   "stopped_at_last_price": 3.43,
+   "stopped_at_last_price": 2.8,
    "coins": 76,
-   "coins_up": 51,
+   "coins_up": 49,
    "range_90": [
-    -1.49,
-    7.64
+    -2.08,
+    6.99
    ],
    "by_year": {
     "2020": {
      "trades": 1,
      "weeks": 1,
-     "net": 11.33,
-     "median": 11.33,
+     "net": 10.66,
+     "median": 10.66,
      "win": 1.0,
-     "btc": 10.12,
-     "total": 11.33
+     "btc": 9.45,
+     "total": 10.66
     },
     "2021": {
      "trades": 8,
      "weeks": 5,
-     "net": 8.21,
-     "median": 8.27,
+     "net": 7.56,
+     "median": 7.62,
      "win": 0.75,
-     "btc": -0.83,
-     "total": 65.71
+     "btc": -1.43,
+     "total": 60.49
     },
     "2022": {
      "trades": 6,
      "weeks": 3,
-     "net": -8.83,
-     "median": -8.12,
+     "net": -9.38,
+     "median": -8.68,
      "win": 0.333,
-     "btc": -4.5,
-     "total": -52.96
+     "btc": -5.07,
+     "total": -56.26
     },
     "2023": {
      "trades": 5,
      "weeks": 5,
-     "net": -2.75,
-     "median": -3.7,
+     "net": -3.33,
+     "median": -4.28,
      "win": 0.2,
-     "btc": -1.51,
-     "total": -13.74
+     "btc": -2.11,
+     "total": -16.67
     },
     "2024": {
      "trades": 20,
      "weeks": 7,
-     "net": 1.13,
-     "median": 2.27,
+     "net": 0.52,
+     "median": 1.65,
      "win": 0.55,
-     "btc": -1.59,
-     "total": 22.68
+     "btc": -2.19,
+     "total": 10.49
     },
     "2025": {
      "trades": 184,
      "weeks": 39,
-     "net": 5.04,
-     "median": 4.91,
-     "win": 0.565,
-     "btc": -0.82,
-     "total": 927.81
+     "net": 4.41,
+     "median": 4.28,
+     "win": 0.554,
+     "btc": -1.42,
+     "total": 811.32
     },
     "2026": {
      "trades": 92,
      "weeks": 36,
-     "net": 0.7,
-     "median": -1.58,
-     "win": 0.478,
-     "btc": -0.72,
-     "total": 64.46
+     "net": 0.09,
+     "median": -2.17,
+     "win": 0.467,
+     "btc": -1.32,
+     "total": 8.62
     }
    },
-   "luck_alone": 0.1486,
-   "luck_counted": 0.6631,
+   "luck_alone": 0.1814,
+   "luck_counted": 0.7547,
    "luck_btc_alone": 0.0935,
    "luck_btc_counted": 0.5128,
    "marks": [
     true,
     true,
     true,
-    true,
+    false,
     true,
     false
    ],
@@ -462,133 +517,133 @@
    "all": {
     "trades": 484,
     "weeks": 127,
-    "net": 0.75,
-    "median": 0.88,
-    "win": 0.552,
-    "btc": -0.69,
-    "total": 362.99
+    "net": 0.14,
+    "median": 0.27,
+    "win": 0.514,
+    "btc": -1.28,
+    "total": 69.09
    },
    "older": {
     "trades": 263,
     "weeks": 91,
-    "net": 2.09,
-    "median": 1.3,
-    "win": 0.589,
-    "btc": -0.31,
-    "total": 549.63
+    "net": 1.47,
+    "median": 0.69,
+    "win": 0.551,
+    "btc": -0.91,
+    "total": 387.81
    },
    "newer": {
     "trades": 221,
     "weeks": 36,
-    "net": -0.84,
-    "median": 0.14,
-    "win": 0.507,
-    "btc": -1.14,
-    "total": -186.65
+    "net": -1.44,
+    "median": -0.47,
+    "win": 0.471,
+    "btc": -1.73,
+    "total": -318.72
    },
-   "no_best_trade": -0.05,
-   "no_best_5pct": -1.16,
-   "no_best_week": -0.05,
+   "no_best_trade": -0.65,
+   "no_best_5pct": -1.75,
+   "no_best_week": -0.65,
    "best": {
     "coin": "DOGE",
     "t0": 1611792000,
-    "pnl": 384.91
+    "pnl": 381.99
    },
-   "worst": -38.57,
-   "drawdown": 412.89,
-   "drawdown_btc": 421.5,
+   "worst": -38.94,
+   "drawdown": 535.85,
+   "drawdown_btc": 663.71,
    "most_money_in": 3400.0,
    "avg_money_in": 75.0,
    "days_held": 4.2,
    "before_costs": 2.17,
    "break_even_cost": 2.13,
-   "half_costs": 1.46,
-   "double_costs": -0.66,
+   "half_costs": 1.16,
+   "double_costs": -1.86,
    "stopped": 0,
    "still_open": 0,
-   "stopped_at_last_price": 0.75,
+   "stopped_at_last_price": 0.14,
    "coins": 70,
-   "coins_up": 32,
+   "coins_up": 26,
    "range_90": [
-    -1.21,
-    2.99
+    -1.81,
+    2.37
    ],
    "by_year": {
     "2019": {
      "trades": 2,
      "weeks": 2,
-     "net": -4.52,
-     "median": -4.52,
+     "net": -5.09,
+     "median": -5.09,
      "win": 0.5,
-     "btc": -3.25,
-     "total": -9.04
+     "btc": -3.84,
+     "total": -10.19
     },
     "2020": {
      "trades": 5,
      "weeks": 5,
-     "net": -0.6,
-     "median": -1.67,
-     "win": 0.4,
-     "btc": 1.21,
-     "total": -3.0
+     "net": -1.2,
+     "median": -2.26,
+     "win": 0.2,
+     "btc": 0.6,
+     "total": -6.0
     },
     "2021": {
      "trades": 12,
      "weeks": 11,
-     "net": 39.7,
-     "median": 10.18,
-     "win": 0.833,
-     "btc": 2.65,
-     "total": 476.35
+     "net": 38.85,
+     "median": 9.51,
+     "win": 0.75,
+     "btc": 2.03,
+     "total": 466.25
     },
     "2022": {
      "trades": 9,
      "weeks": 7,
-     "net": -8.14,
-     "median": -10.72,
+     "net": -8.7,
+     "median": -11.26,
      "win": 0.333,
-     "btc": -3.72,
-     "total": -73.28
+     "btc": -4.3,
+     "total": -78.27
     },
     "2023": {
      "trades": 15,
      "weeks": 11,
-     "net": 3.74,
-     "median": 6.22,
-     "win": 0.8,
-     "btc": 1.71,
-     "total": 56.15
+     "net": 3.12,
+     "median": 5.58,
+     "win": 0.733,
+     "btc": 1.1,
+     "total": 46.77
     },
     "2024": {
      "trades": 70,
      "weeks": 26,
-     "net": -2.9,
-     "median": -0.91,
-     "win": 0.443,
-     "btc": -0.89,
-     "total": -202.67
+     "net": -3.48,
+     "median": -1.51,
+     "win": 0.429,
+     "btc": -1.49,
+     "total": -243.64
     },
     "2025": {
      "trades": 151,
      "weeks": 30,
-     "net": 2.01,
-     "median": 2.23,
-     "win": 0.636,
-     "btc": -0.26,
-     "total": 302.81
+     "net": 1.39,
+     "median": 1.62,
+     "win": 0.596,
+     "btc": -0.87,
+     "total": 209.98
     },
     "2026": {
      "trades": 220,
      "weeks": 36,
-     "net": -0.84,
-     "median": 0.16,
-     "win": 0.509,
-     "btc": -1.15,
-     "total": -184.32
+     "net": -1.44,
+     "median": -0.44,
+     "win": 0.473,
+     "btc": -1.75,
+     "total": -315.81
     }
    },
-   "luck_alone": 0.2649,
-   "luck_counted": 0.8673,
+   "luck_alone": 0.4427,
+   "luck_counted": 0.9693,
    "luck_btc_alone": 0.0987,
    "luck_btc_counted": 0.5164,
    "marks": [
@@ -609,140 +664,140 @@
    "all": {
     "trades": 825,
     "weeks": 189,
-    "net": 1.26,
-    "median": -3.92,
-    "win": 0.398,
-    "btc": -1.0,
-    "total": 1041.08
+    "net": 0.65,
+    "median": -4.5,
+    "win": 0.382,
+    "btc": -1.59,
+    "total": 537.57
    },
    "older": {
     "trades": 428,
     "weeks": 136,
-    "net": 3.73,
-    "median": -3.21,
-    "win": 0.425,
-    "btc": -0.55,
-    "total": 1597.06
+    "net": 3.11,
+    "median": -3.79,
+    "win": 0.418,
+    "btc": -1.15,
+    "total": 1329.48
    },
    "newer": {
     "trades": 397,
     "weeks": 54,
-    "net": -1.4,
-    "median": -4.4,
-    "win": 0.368,
-    "btc": -1.48,
-    "total": -555.98
+    "net": -1.99,
+    "median": -4.98,
+    "win": 0.343,
+    "btc": -2.07,
+    "total": -791.9
    },
-   "no_best_trade": 0.8,
-   "no_best_5pct": -3.65,
-   "no_best_week": 0.26,
+   "no_best_trade": 0.19,
+   "no_best_5pct": -4.23,
+   "no_best_week": -0.34,
    "best": {
     "coin": "DOGE",
     "t0": 1618185600,
-    "pnl": 384.7
+    "pnl": 381.78
    },
-   "worst": -64.78,
-   "drawdown": 1623.61,
-   "drawdown_btc": 1202.36,
+   "worst": -64.99,
+   "drawdown": 1918.19,
+   "drawdown_btc": 1590.36,
    "most_money_in": 2900.0,
    "avg_money_in": 151.0,
    "days_held": 5.0,
    "before_costs": 2.69,
    "break_even_cost": 2.62,
-   "half_costs": 1.98,
-   "double_costs": -0.16,
+   "half_costs": 1.67,
+   "double_costs": -1.37,
    "stopped": 0,
    "still_open": 2,
-   "stopped_at_last_price": 1.26,
+   "stopped_at_last_price": 0.65,
    "coins": 76,
-   "coins_up": 34,
+   "coins_up": 32,
    "range_90": [
-    -1.7,
-    4.5
+    -2.29,
+    3.87
    ],
    "by_year": {
     "2019": {
      "trades": 3,
      "weeks": 3,
-     "net": -1.06,
-     "median": -1.73,
+     "net": -1.65,
+     "median": -2.33,
      "win": 0.333,
-     "btc": -3.99,
-     "total": -3.17
+     "btc": -4.57,
+     "total": -4.95
     },
     "2020": {
      "trades": 7,
      "weeks": 7,
-     "net": 10.33,
-     "median": 13.1,
+     "net": 9.66,
+     "median": 12.42,
      "win": 0.714,
-     "btc": 3.25,
-     "total": 72.3
+     "btc": 2.63,
+     "total": 67.65
     },
     "2021": {
      "trades": 16,
      "weeks": 14,
-     "net": 26.6,
-     "median": -1.99,
-     "win": 0.438,
-     "btc": 1.34,
-     "total": 425.56
+     "net": 25.83,
+     "median": -2.58,
+     "win": 0.375,
+     "btc": 0.73,
+     "total": 413.35
     },
     "2022": {
      "trades": 22,
      "weeks": 16,
-     "net": -4.66,
-     "median": -10.8,
-     "win": 0.318,
-     "btc": -4.31,
-     "total": -102.63
+     "net": -5.24,
+     "median": -11.34,
+     "win": 0.273,
+     "btc": -4.89,
+     "total": -115.27
     },
     "2023": {
      "trades": 35,
      "weeks": 20,
-     "net": 1.28,
-     "median": -1.89,
+     "net": 0.67,
+     "median": -2.48,
      "win": 0.457,
-     "btc": 1.78,
-     "total": 44.71
+     "btc": 1.16,
+     "total": 23.35
     },
     "2024": {
      "trades": 71,
      "weeks": 27,
-     "net": 17.37,
-     "median": 0.96,
+     "net": 16.66,
+     "median": 0.35,
      "win": 0.549,
-     "btc": 3.79,
-     "total": 1232.96
+     "btc": 3.17,
+     "total": 1182.74
     },
     "2025": {
      "trades": 282,
      "weeks": 51,
-     "net": -0.21,
-     "median": -4.74,
-     "win": 0.394,
-     "btc": -1.81,
-     "total": -60.03
+     "net": -0.81,
+     "median": -5.31,
+     "win": 0.39,
+     "btc": -2.4,
+     "total": -229.63
     },
     "2026": {
      "trades": 389,
      "weeks": 52,
-     "net": -1.46,
-     "median": -4.41,
-     "win": 0.365,
-     "btc": -1.49,
-     "total": -568.63
+     "net": -2.06,
+     "median": -4.98,
+     "win": 0.339,
+     "btc": -2.08,
+     "total": -799.66
     }
    },
-   "luck_alone": 0.2473,
-   "luck_counted": 0.8376,
+   "luck_alone": 0.3531,
+   "luck_counted": 0.9307,
    "luck_btc_alone": 0.0927,
    "luck_btc_counted": 0.5006,
    "marks": [
     true,
     false,
     true,
-    true,
+    false,
     true,
     false
    ],
@@ -756,132 +811,132 @@
    "all": {
     "trades": 6895,
     "weeks": 390,
-    "net": -1.19,
-    "median": -1.9,
-    "win": 0.361,
-    "btc": -1.25,
-    "total": -8205.15
+    "net": -1.79,
+    "median": -2.49,
+    "win": 0.324,
+    "btc": -1.85,
+    "total": -12311.39
    },
    "older": {
     "trades": 3955,
     "weeks": 337,
-    "net": -0.76,
-    "median": -1.39,
-    "win": 0.405,
-    "btc": -1.17,
-    "total": -3023.34
+    "net": -1.36,
+    "median": -1.99,
+    "win": 0.366,
+    "btc": -1.77,
+    "total": -5388.84
    },
    "newer": {
     "trades": 2940,
     "weeks": 53,
-    "net": -1.76,
-    "median": -2.59,
-    "win": 0.302,
-    "btc": -1.36,
-    "total": -5181.81
+    "net": -2.35,
+    "median": -3.17,
+    "win": 0.267,
+    "btc": -1.96,
+    "total": -6922.55
    },
-   "no_best_trade": -1.25,
-   "no_best_5pct": -2.76,
-   "no_best_week": -1.32,
+   "no_best_trade": -1.84,
+   "no_best_5pct": -3.35,
+   "no_best_week": -1.92,
    "best": {
     "coin": "TUT",
     "t0": 1786147200,
-    "pnl": 409.34
+    "pnl": 406.27
    },
-   "worst": -54.87,
-   "drawdown": 8631.68,
-   "drawdown_btc": 9043.06,
+   "worst": -55.14,
+   "drawdown": 12594.71,
+   "drawdown_btc": 13082.77,
    "most_money_in": 6500.0,
    "avg_money_in": 504.0,
    "days_held": 2.0,
    "before_costs": 0.21,
    "break_even_cost": 0.21,
-   "half_costs": -0.49,
-   "double_costs": -2.57,
+   "half_costs": -0.79,
+   "double_costs": -3.75,
    "stopped": 0,
    "still_open": 0,
-   "stopped_at_last_price": -1.19,
+   "stopped_at_last_price": -1.79,
    "coins": 89,
-   "coins_up": 20,
+   "coins_up": 12,
    "range_90": [
-    -2.08,
-    -0.28
+    -2.67,
+    -0.88
    ],
    "by_year": {
     "2019": {
      "trades": 26,
      "weeks": 26,
-     "net": -2.15,
-     "median": -1.33,
-     "win": 0.154,
-     "btc": -1.64,
-     "total": -55.82
+     "net": -2.74,
+     "median": -1.92,
+     "win": 0.115,
+     "btc": -2.24,
+     "total": -71.16
     },
     "2020": {
      "trades": 52,
      "weeks": 52,
-     "net": -0.44,
-     "median": -1.35,
-     "win": 0.269,
-     "btc": -1.46,
-     "total": -22.88
+     "net": -1.04,
+     "median": -1.94,
+     "win": 0.25,
+     "btc": -2.05,
+     "total": -54.08
     },
     "2021": {
      "trades": 86,
      "weeks": 52,
-     "net": 0.74,
-     "median": -1.49,
-     "win": 0.407,
-     "btc": -0.86,
-     "total": 63.88
+     "net": 0.14,
+     "median": -2.09,
+     "win": 0.337,
+     "btc": -1.46,
+     "total": 11.66
     },
     "2022": {
      "trades": 162,
      "weeks": 53,
-     "net": -0.91,
-     "median": -1.69,
-     "win": 0.327,
-     "btc": -1.81,
-     "total": -147.96
+     "net": -1.51,
+     "median": -2.29,
+     "win": 0.278,
+     "btc": -2.4,
+     "total": -244.71
     },
     "2023": {
      "trades": 267,
      "weeks": 52,
-     "net": -1.56,
-     "median": -1.39,
-     "win": 0.33,
-     "btc": -1.03,
-     "total": -415.27
+     "net": -2.15,
+     "median": -1.99,
+     "win": 0.285,
+     "btc": -1.63,
+     "total": -573.69
     },
     "2024": {
      "trades": 739,
      "weeks": 52,
-     "net": -0.27,
-     "median": -1.71,
-     "win": 0.41,
-     "btc": -1.11,
-     "total": -197.61
+     "net": -0.87,
+     "median": -2.31,
+     "win": 0.38,
+     "btc": -1.7,
+     "total": -641.82
     },
     "2025": {
      "trades": 2737,
      "weeks": 52,
-     "net": -0.88,
-     "median": -1.36,
-     "win": 0.415,
-     "btc": -1.15,
-     "total": -2410.6
+     "net": -1.48,
+     "median": -1.96,
+     "win": 0.375,
+     "btc": -1.74,
+     "total": -4045.69
     },
     "2026": {
      "trades": 2826,
      "weeks": 51,
-     "net": -1.78,
-     "median": -2.61,
-     "win": 0.302,
-     "btc": -1.39,
-     "total": -5018.89
+     "net": -2.37,
+     "median": -3.19,
+     "win": 0.268,
+     "btc": -1.98,
+     "total": -6691.9
     }
    },
-   "luck_alone": 0.979,
+   "luck_alone": 0.9975,
    "luck_counted": 1.0,
    "luck_btc_alone": 0.4245,
    "luck_btc_counted": 0.9602,
@@ -903,132 +958,132 @@
    "all": {
     "trades": 1806,
     "weeks": 237,
-    "net": -0.89,
-    "median": -1.27,
-    "win": 0.283,
-    "btc": -1.32,
-    "total": -1603.4
+    "net": -1.49,
+    "median": -1.86,
+    "win": 0.212,
+    "btc": -1.91,
+    "total": -2682.23
    },
    "older": {
     "trades": 974,
     "weeks": 203,
-    "net": -0.87,
-    "median": -1.35,
-    "win": 0.28,
-    "btc": -1.27,
-    "total": -848.34
+    "net": -1.47,
+    "median": -1.94,
+    "win": 0.216,
+    "btc": -1.87,
+    "total": -1430.26
    },
    "newer": {
     "trades": 832,
     "weeks": 34,
-    "net": -0.91,
-    "median": -1.12,
-    "win": 0.286,
-    "btc": -1.37,
-    "total": -755.07
+    "net": -1.5,
+    "median": -1.72,
+    "win": 0.208,
+    "btc": -1.97,
+    "total": -1251.97
    },
-   "no_best_trade": -0.93,
-   "no_best_5pct": -1.52,
-   "no_best_week": -0.94,
+   "no_best_trade": -1.52,
+   "no_best_5pct": -2.11,
+   "no_best_week": -1.54,
    "best": {
     "coin": "NEIRO",
     "t0": 1726585200,
-    "pnl": 69.16
+    "pnl": 68.14
    },
-   "worst": -25.93,
-   "drawdown": 1603.4,
-   "drawdown_btc": 2383.48,
+   "worst": -26.38,
+   "drawdown": 2682.23,
+   "drawdown_btc": 3457.61,
    "most_money_in": 5400.0,
    "avg_money_in": 74.0,
    "days_held": 0.2,
    "before_costs": 0.51,
    "break_even_cost": 0.51,
-   "half_costs": -0.19,
-   "double_costs": -2.28,
+   "half_costs": -0.49,
+   "double_costs": -3.46,
    "stopped": 0,
    "still_open": 0,
-   "stopped_at_last_price": -0.89,
+   "stopped_at_last_price": -1.49,
    "coins": 51,
-   "coins_up": 8,
+   "coins_up": 1,
    "range_90": [
-    -1.2,
-    -0.53
+    -1.79,
+    -1.13
    ],
    "by_year": {
     "2019": {
      "trades": 32,
      "weeks": 18,
-     "net": -1.61,
-     "median": -1.44,
-     "win": 0.094,
-     "btc": -1.47,
-     "total": -51.41
+     "net": -2.2,
+     "median": -2.03,
+     "win": 0.062,
+     "btc": -2.07,
+     "total": -70.39
     },
     "2020": {
      "trades": 49,
      "weeks": 26,
-     "net": -0.93,
-     "median": -1.37,
-     "win": 0.184,
-     "btc": -1.08,
-     "total": -45.48
+     "net": -1.53,
+     "median": -1.97,
+     "win": 0.143,
+     "btc": -1.67,
+     "total": -74.73
     },
     "2021": {
      "trades": 145,
      "weeks": 43,
-     "net": -0.39,
-     "median": -1.39,
-     "win": 0.303,
-     "btc": -0.91,
-     "total": -56.11
+     "net": -0.99,
+     "median": -1.99,
+     "win": 0.234,
+     "btc": -1.51,
+     "total": -143.17
     },
     "2022": {
      "trades": 83,
      "weeks": 27,
-     "net": -1.15,
-     "median": -1.27,
-     "win": 0.205,
-     "btc": -1.45,
-     "total": -95.17
+     "net": -1.74,
+     "median": -1.86,
+     "win": 0.145,
+     "btc": -2.04,
+     "total": -144.62
     },
     "2023": {
      "trades": 86,
      "weeks": 28,
-     "net": -1.25,
-     "median": -1.21,
-     "win": 0.244,
-     "btc": -1.1,
-     "total": -107.7
+     "net": -1.85,
+     "median": -1.81,
+     "win": 0.128,
+     "btc": -1.7,
+     "total": -158.88
     },
     "2024": {
      "trades": 302,
      "weeks": 33,
-     "net": -0.49,
-     "median": -1.05,
-     "win": 0.344,
-     "btc": -1.18,
-     "total": -148.45
+     "net": -1.09,
+     "median": -1.64,
+     "win": 0.278,
+     "btc": -1.77,
+     "total": -329.57
     },
     "2025": {
      "trades": 282,
      "weeks": 29,
-     "net": -1.26,
-     "median": -1.46,
-     "win": 0.266,
-     "btc": -1.58,
-     "total": -355.98
+     "net": -1.86,
+     "median": -2.05,
+     "win": 0.213,
+     "btc": -2.17,
+     "total": -523.8
     },
     "2026": {
      "trades": 827,
      "weeks": 33,
-     "net": -0.9,
-     "median": -1.11,
-     "win": 0.288,
-     "btc": -1.37,
-     "total": -743.11
+     "net": -1.5,
+     "median": -1.7,
+     "win": 0.209,
+     "btc": -1.97,
+     "total": -1237.08
     }
    },
-   "luck_alone": 0.9919,
+   "luck_alone": 0.9978,
    "luck_counted": 1.0,
    "luck_btc_alone": 0.008,
    "luck_btc_counted": 0.0848,
@@ -1050,133 +1105,133 @@
    "all": {
     "trades": 1500,
     "weeks": 109,
-    "net": 5.99,
-    "median": -5.84,
-    "win": 0.223,
-    "btc": 0.61,
-    "total": 8986.93
+    "net": 5.35,
+    "median": -6.41,
+    "win": 0.208,
+    "btc": 0.0,
+    "total": 8028.7
    },
    "older": {
     "trades": 933,
     "weeks": 88,
-    "net": 10.01,
-    "median": -6.86,
-    "win": 0.211,
-    "btc": 0.95,
-    "total": 9342.07
+    "net": 9.35,
+    "median": -7.42,
+    "win": 0.197,
+    "btc": 0.34,
+    "total": 8723.43
    },
    "newer": {
     "trades": 567,
     "weeks": 21,
-    "net": -0.63,
-    "median": -4.65,
-    "win": 0.243,
-    "btc": 0.05,
-    "total": -355.14
+    "net": -1.23,
+    "median": -5.22,
+    "win": 0.226,
+    "btc": -0.56,
+    "total": -694.74
    },
-   "no_best_trade": -2.07,
-   "no_best_5pct": -8.66,
-   "no_best_week": -2.07,
+   "no_best_trade": -2.66,
+   "no_best_5pct": -9.21,
+   "no_best_week": -2.66,
    "best": {
     "coin": "DOGE",
     "t0": 1602201600,
-    "pnl": 12089.09
+    "pnl": 12015.62
    },
    "worst": -100.0,
-   "drawdown": 10481.86,
-   "drawdown_btc": 2688.43,
+   "drawdown": 10847.82,
+   "drawdown_btc": 3190.55,
    "most_money_in": 6800.0,
    "avg_money_in": 906.0,
    "days_held": 16.5,
    "before_costs": 7.49,
    "break_even_cost": 6.97,
-   "half_costs": 6.74,
-   "double_costs": 4.51,
+   "half_costs": 6.42,
+   "double_costs": 3.24,
    "stopped": 1,
    "still_open": 0,
-   "stopped_at_last_price": 6.06,
+   "stopped_at_last_price": 5.42,
    "coins": 89,
-   "coins_up": 17,
+   "coins_up": 15,
    "range_90": [
-    -5.08,
-    23.09
+    -5.65,
+    22.34
    ],
    "by_year": {
     "2019": {
      "trades": 7,
      "weeks": 6,
-     "net": -7.74,
-     "median": -3.76,
-     "win": 0.143,
-     "btc": -6.17,
-     "total": -54.16
+     "net": -8.29,
+     "median": -4.34,
+     "win": 0.0,
+     "btc": -6.74,
+     "total": -58.05
     },
     "2020": {
      "trades": 7,
      "weeks": 7,
-     "net": 1727.08,
-     "median": -2.94,
+     "net": 1716.07,
+     "median": -3.53,
      "win": 0.429,
-     "btc": 64.45,
-     "total": 12089.55
+     "btc": 63.46,
+     "total": 12012.47
     },
     "2021": {
      "trades": 12,
      "weeks": 6,
-     "net": 36.03,
-     "median": 0.87,
+     "net": 35.21,
+     "median": 0.26,
      "win": 0.5,
-     "btc": 3.38,
-     "total": 432.4
+     "btc": 2.76,
+     "total": 422.56
     },
     "2022": {
      "trades": 33,
      "weeks": 10,
-     "net": -5.57,
-     "median": -6.52,
+     "net": -6.14,
+     "median": -7.09,
      "win": 0.152,
-     "btc": -7.18,
-     "total": -183.92
+     "btc": -7.74,
+     "total": -202.7
     },
     "2023": {
      "trades": 39,
      "weeks": 12,
-     "net": 21.33,
-     "median": -0.86,
+     "net": 20.6,
+     "median": -1.46,
      "win": 0.487,
-     "btc": 10.59,
-     "total": 831.97
+     "btc": 9.92,
+     "total": 803.45
     },
     "2024": {
      "trades": 138,
      "weeks": 18,
-     "net": 5.54,
-     "median": -6.45,
+     "net": 4.9,
+     "median": -7.01,
      "win": 0.254,
-     "btc": 6.42,
-     "total": 764.52
+     "btc": 5.78,
+     "total": 676.74
     },
     "2025": {
      "trades": 697,
      "weeks": 29,
-     "net": -6.51,
-     "median": -7.56,
-     "win": 0.184,
-     "btc": -0.9,
-     "total": -4538.29
+     "net": -7.07,
+     "median": -8.11,
+     "win": 0.166,
+     "btc": -1.5,
+     "total": -4931.03
     },
     "2026": {
      "trades": 567,
      "weeks": 21,
-     "net": -0.63,
-     "median": -4.65,
-     "win": 0.243,
-     "btc": 0.05,
-     "total": -355.14
+     "net": -1.23,
+     "median": -5.22,
+     "win": 0.226,
+     "btc": -0.56,
+     "total": -694.74
     }
    },
-   "luck_alone": 0.229,
-   "luck_counted": 0.8219,
+   "luck_alone": 0.2496,
+   "luck_counted": 0.8521,
    "luck_btc_alone": 0.2294,
    "luck_btc_counted": 0.8312,
    "marks": [
@@ -1197,88 +1252,88 @@
    "all": {
     "trades": 254,
     "weeks": 133,
-    "net": 4.06,
-    "median": -9.61,
-    "win": 0.299,
-    "btc": -1.0,
-    "total": 1031.37
+    "net": 3.43,
+    "median": -10.15,
+    "win": 0.291,
+    "btc": -1.6,
+    "total": 872.06
    },
    "older": {
     "trades": 159,
     "weeks": 82,
-    "net": 3.51,
-    "median": -9.53,
-    "win": 0.302,
-    "btc": -0.3,
-    "total": 557.39
+    "net": 2.88,
+    "median": -10.08,
+    "win": 0.296,
+    "btc": -0.9,
+    "total": 458.2
    },
    "newer": {
     "trades": 95,
     "weeks": 51,
-    "net": 4.99,
-    "median": -9.69,
-    "win": 0.295,
-    "btc": -2.19,
-    "total": 473.97
+    "net": 4.36,
+    "median": -10.23,
+    "win": 0.284,
+    "btc": -2.78,
+    "total": 413.86
    },
-   "no_best_trade": 1.92,
-   "no_best_5pct": -8.42,
-   "no_best_week": 1.59,
+   "no_best_trade": 1.31,
+   "no_best_5pct": -8.97,
+   "no_best_week": 0.98,
    "best": {
     "coin": "FLOKI",
     "t0": 1708905600,
-    "pnl": 544.54
+    "pnl": 540.66
    },
-   "worst": -63.39,
-   "drawdown": 1370.83,
-   "drawdown_btc": 425.48,
+   "worst": -63.61,
+   "drawdown": 1382.19,
+   "drawdown_btc": 535.02,
    "most_money_in": 400.0,
    "avg_money_in": 103.0,
    "days_held": 11.1,
    "before_costs": 5.53,
    "break_even_cost": 5.24,
-   "half_costs": 4.79,
-   "double_costs": 2.6,
+   "half_costs": 4.48,
+   "double_costs": 1.36,
    "stopped": 0,
    "still_open": 3,
-   "stopped_at_last_price": 4.06,
+   "stopped_at_last_price": 3.43,
    "coins": 76,
-   "coins_up": 22,
+   "coins_up": 21,
    "range_90": [
-    -3.89,
-    13.82
+    -4.47,
+    13.14
    ],
    "by_year": {
     "2024": {
      "trades": 67,
      "weeks": 35,
-     "net": 19.16,
-     "median": -5.94,
+     "net": 18.44,
+     "median": -6.5,
      "win": 0.403,
-     "btc": 1.56,
-     "total": 1283.78
+     "btc": 0.95,
+     "total": 1235.66
     },
     "2025": {
      "trades": 95,
      "weeks": 49,
-     "net": -7.63,
-     "median": -11.49,
-     "win": 0.242,
-     "btc": -1.53,
-     "total": -724.51
+     "net": -8.18,
+     "median": -12.02,
+     "win": 0.232,
+     "btc": -2.12,
+     "total": -777.4
     },
     "2026": {
      "trades": 92,
      "weeks": 49,
-     "net": 5.13,
-     "median": -9.71,
-     "win": 0.283,
-     "btc": -2.32,
-     "total": 472.09
+     "net": 4.5,
+     "median": -10.25,
+     "win": 0.272,
+     "btc": -2.91,
+     "total": 413.8
     }
    },
-   "luck_alone": 0.2509,
-   "luck_counted": 0.8592,
+   "luck_alone": 0.2801,
+   "luck_counted": 0.8891,
    "luck_btc_alone": 0.1992,
    "luck_btc_counted": 0.785,
    "marks": [
@@ -1299,124 +1354,124 @@
    "all": {
     "trades": 76,
     "weeks": 51,
-    "net": 0.35,
-    "median": -17.31,
+    "net": -0.26,
+    "median": -17.81,
     "win": 0.263,
-    "btc": -1.43,
-    "total": 26.4
+    "btc": -2.02,
+    "total": -19.56
    },
    "older": {
     "trades": 62,
     "weeks": 39,
-    "net": 3.91,
-    "median": -17.31,
+    "net": 3.29,
+    "median": -17.81,
     "win": 0.29,
-    "btc": -1.46,
-    "total": 242.62
+    "btc": -2.06,
+    "total": 203.79
    },
    "newer": {
     "trades": 14,
     "weeks": 12,
-    "net": -15.44,
-    "median": -16.42,
+    "net": -15.95,
+    "median": -16.92,
     "win": 0.143,
-    "btc": -1.27,
-    "total": -216.22
+    "btc": -1.87,
+    "total": -223.35
    },
-   "no_best_trade": -8.8,
-   "no_best_5pct": -17.92,
-   "no_best_week": -8.25,
+   "no_best_trade": -9.35,
+   "no_best_5pct": -18.41,
+   "no_best_week": -8.8,
    "best": {
     "coin": "M",
     "t0": 1751587200,
-    "pnl": 686.11
+    "pnl": 681.37
    },
-   "worst": -90.99,
-   "drawdown": 748.22,
-   "drawdown_btc": 130.14,
+   "worst": -91.04,
+   "drawdown": 761.79,
+   "drawdown_btc": 173.66,
    "most_money_in": 600.0,
    "avg_money_in": 19.0,
    "days_held": 7.0,
    "before_costs": 1.77,
    "break_even_cost": 1.74,
-   "half_costs": 1.06,
-   "double_costs": -1.06,
+   "half_costs": 0.75,
+   "double_costs": -2.26,
    "stopped": 0,
    "still_open": 0,
-   "stopped_at_last_price": 0.35,
+   "stopped_at_last_price": -0.26,
    "coins": 76,
    "coins_up": 20,
    "range_90": [
-    -17.49,
-    22.09
+    -17.98,
+    21.35
    ],
    "by_year": {
     "2019": {
      "trades": 1,
      "weeks": 1,
-     "net": -16.96,
-     "median": -16.96,
+     "net": -17.46,
+     "median": -17.46,
      "win": 0.0,
-     "btc": 5.56,
-     "total": -16.96
+     "btc": 4.93,
+     "total": -17.46
     },
     "2021": {
      "trades": 2,
      "weeks": 2,
-     "net": -40.06,
-     "median": -40.06,
+     "net": -40.42,
+     "median": -40.42,
      "win": 0.0,
-     "btc": -15.84,
-     "total": -80.11
+     "btc": -16.35,
+     "total": -80.84
     },
     "2022": {
      "trades": 1,
      "weeks": 1,
-     "net": -2.92,
-     "median": -2.92,
+     "net": -3.5,
+     "median": -3.5,
      "win": 0.0,
-     "btc": 2.57,
-     "total": -2.92
+     "btc": 1.95,
+     "total": -3.5
     },
     "2023": {
      "trades": 6,
      "weeks": 4,
-     "net": -6.01,
-     "median": -20.27,
+     "net": -6.57,
+     "median": -20.75,
      "win": 0.333,
-     "btc": -2.01,
-     "total": -36.05
+     "btc": -2.6,
+     "total": -39.44
     },
     "2024": {
      "trades": 15,
      "weeks": 10,
-     "net": 37.04,
-     "median": 5.07,
+     "net": 36.22,
+     "median": 4.43,
      "win": 0.533,
-     "btc": 0.59,
-     "total": 555.67
+     "btc": -0.01,
+     "total": 543.28
     },
     "2025": {
      "trades": 37,
      "weeks": 21,
-     "net": -4.78,
-     "median": -21.46,
+     "net": -5.36,
+     "median": -21.93,
      "win": 0.216,
-     "btc": -1.73,
-     "total": -177.02
+     "btc": -2.32,
+     "total": -198.25
     },
     "2026": {
      "trades": 14,
      "weeks": 12,
-     "net": -15.44,
-     "median": -16.42,
+     "net": -15.95,
+     "median": -16.92,
      "win": 0.143,
-     "btc": -1.27,
-     "total": -216.22
+     "btc": -1.87,
+     "total": -223.35
     }
    },
-   "luck_alone": 0.4691,
-   "luck_counted": 0.9802,
+   "luck_alone": 0.49,
+   "luck_counted": 0.9847,
    "luck_btc_alone": 0.4155,
    "luck_btc_counted": 0.961,
    "marks": [
@@ -1427,7 +1482,7 @@
     true,
     false
    ],
-   "verdict": "NOT PROVEN"
+   "verdict": "LOSES"
   },
   {
    "id": 11,
@@ -1437,133 +1492,133 @@
    "all": {
     "trades": 808,
     "weeks": 160,
-    "net": -0.42,
-    "median": -16.18,
-    "win": 0.365,
-    "btc": -0.49,
-    "total": -342.19
+    "net": -1.02,
+    "median": -16.69,
+    "win": 0.364,
+    "btc": -1.09,
+    "total": -827.12
    },
    "older": {
     "trades": 498,
     "weeks": 118,
-    "net": 0.94,
-    "median": -16.18,
-    "win": 0.394,
-    "btc": -0.52,
-    "total": 469.83
+    "net": 0.34,
+    "median": -16.69,
+    "win": 0.392,
+    "btc": -1.12,
+    "total": 166.85
    },
    "newer": {
     "trades": 310,
     "weeks": 42,
-    "net": -2.62,
-    "median": -16.18,
+    "net": -3.21,
+    "median": -16.69,
     "win": 0.319,
-    "btc": -0.45,
-    "total": -812.02
+    "btc": -1.05,
+    "total": -993.96
    },
-   "no_best_trade": -0.46,
-   "no_best_5pct": -1.95,
-   "no_best_week": -1.07,
+   "no_best_trade": -1.06,
+   "no_best_5pct": -2.54,
+   "no_best_week": -1.66,
    "best": {
     "coin": "PEOPLE",
     "t0": 1717286400,
-    "pnl": 28.19
+    "pnl": 27.42
    },
-   "worst": -16.84,
-   "drawdown": 2167.93,
-   "drawdown_btc": 670.78,
+   "worst": -17.34,
+   "drawdown": 2309.76,
+   "drawdown_btc": 1031.37,
    "most_money_in": 3900.0,
    "avg_money_in": 205.0,
    "days_held": 6.9,
    "before_costs": 0.98,
    "break_even_cost": 0.97,
-   "half_costs": 0.28,
-   "double_costs": -1.82,
+   "half_costs": -0.02,
+   "double_costs": -3.01,
    "stopped": 0,
    "still_open": 5,
-   "stopped_at_last_price": -0.42,
+   "stopped_at_last_price": -1.02,
    "coins": 70,
-   "coins_up": 31,
+   "coins_up": 28,
    "range_90": [
-    -2.96,
-    1.71
+    -3.54,
+    1.09
    ],
    "by_year": {
     "2019": {
      "trades": 1,
      "weeks": 1,
-     "net": -16.18,
-     "median": -16.18,
+     "net": -16.69,
+     "median": -16.69,
      "win": 0.0,
-     "btc": -17.5,
-     "total": -16.18
+     "btc": -18.0,
+     "total": -16.69
     },
     "2020": {
      "trades": 9,
      "weeks": 8,
-     "net": 6.34,
-     "median": 1.44,
-     "win": 0.667,
-     "btc": 0.65,
-     "total": 57.07
+     "net": 5.7,
+     "median": 0.82,
+     "win": 0.556,
+     "btc": 0.04,
+     "total": 51.31
     },
     "2021": {
      "trades": 21,
      "weeks": 9,
-     "net": 9.68,
-     "median": 28.19,
+     "net": 9.02,
+     "median": 27.42,
      "win": 0.571,
-     "btc": 0.0,
-     "total": 203.21
+     "btc": -0.6,
+     "total": 189.33
     },
     "2022": {
      "trades": 16,
      "weeks": 12,
-     "net": -0.42,
-     "median": -16.18,
+     "net": -1.02,
+     "median": -16.69,
      "win": 0.312,
-     "btc": -3.84,
-     "total": -6.69
+     "btc": -4.42,
+     "total": -16.3
     },
     "2023": {
      "trades": 33,
      "weeks": 18,
-     "net": 1.59,
-     "median": -5.48,
+     "net": 0.98,
+     "median": -6.05,
      "win": 0.424,
-     "btc": 2.05,
-     "total": 52.55
+     "btc": 1.44,
+     "total": 32.35
     },
     "2024": {
      "trades": 144,
      "weeks": 30,
-     "net": 0.65,
-     "median": -16.18,
+     "net": 0.04,
+     "median": -16.69,
      "win": 0.389,
-     "btc": -0.12,
-     "total": 93.63
+     "btc": -0.72,
+     "total": 6.28
     },
     "2025": {
      "trades": 279,
      "weeks": 42,
-     "net": 0.34,
-     "median": -16.18,
+     "net": -0.27,
+     "median": -16.69,
      "win": 0.376,
-     "btc": -0.85,
-     "total": 94.06
+     "btc": -1.45,
+     "total": -74.66
     },
     "2026": {
      "trades": 305,
      "weeks": 40,
-     "net": -2.69,
-     "median": -16.18,
+     "net": -3.27,
+     "median": -16.69,
      "win": 0.318,
-     "btc": -0.44,
-     "total": -819.84
+     "btc": -1.04,
+     "total": -998.72
     }
    },
-   "luck_alone": 0.6094,
-   "luck_counted": 0.9957,
+   "luck_alone": 0.7652,
+   "luck_counted": 0.9993,
    "luck_btc_alone": 0.4703,
    "luck_btc_counted": 0.973,
    "marks": [
@@ -1584,133 +1639,133 @@
    "all": {
     "trades": 440,
     "weeks": 128,
-    "net": 4.82,
-    "median": -15.57,
-    "win": 0.275,
-    "btc": 1.05,
-    "total": 2121.07
+    "net": 4.19,
+    "median": -16.08,
+    "win": 0.27,
+    "btc": 0.44,
+    "total": 1843.1
    },
    "older": {
     "trades": 266,
     "weeks": 90,
-    "net": 6.7,
-    "median": -16.12,
+    "net": 6.06,
+    "median": -16.63,
     "win": 0.282,
-    "btc": 1.61,
-    "total": 1782.17
+    "btc": 0.99,
+    "total": 1611.11
    },
    "newer": {
     "trades": 174,
     "weeks": 38,
-    "net": 1.95,
-    "median": -14.39,
-    "win": 0.264,
-    "btc": 0.2,
-    "total": 338.9
+    "net": 1.33,
+    "median": -14.91,
+    "win": 0.253,
+    "btc": -0.4,
+    "total": 231.99
    },
-   "no_best_trade": 2.97,
-   "no_best_5pct": -9.06,
-   "no_best_week": 1.76,
+   "no_best_trade": 2.35,
+   "no_best_5pct": -9.61,
+   "no_best_week": 1.15,
    "best": {
     "coin": "TUT",
     "t0": 1783728000,
-    "pnl": 815.08
+    "pnl": 809.57
    },
-   "worst": -66.29,
-   "drawdown": 4020.57,
-   "drawdown_btc": 971.11,
+   "worst": -66.49,
+   "drawdown": 4090.36,
+   "drawdown_btc": 1069.89,
    "most_money_in": 4900.0,
    "avg_money_in": 470.0,
    "days_held": 29.2,
    "before_costs": 6.3,
    "break_even_cost": 5.93,
-   "half_costs": 5.56,
-   "double_costs": 3.35,
+   "half_costs": 5.24,
+   "double_costs": 2.1,
    "stopped": 0,
    "still_open": 8,
-   "stopped_at_last_price": 4.82,
+   "stopped_at_last_price": 4.19,
    "coins": 70,
-   "coins_up": 26,
+   "coins_up": 23,
    "range_90": [
-    -3.92,
-    13.93
+    -4.49,
+    13.24
    ],
    "by_year": {
     "2019": {
      "trades": 1,
      "weeks": 1,
-     "net": -27.87,
-     "median": -27.87,
+     "net": -28.3,
+     "median": -28.3,
      "win": 0.0,
-     "btc": -35.69,
-     "total": -27.87
+     "btc": -36.08,
+     "total": -28.3
     },
     "2020": {
      "trades": 4,
      "weeks": 4,
-     "net": 39.74,
-     "median": 36.64,
+     "net": 38.89,
+     "median": 35.81,
      "win": 0.5,
-     "btc": 12.79,
-     "total": 158.94
+     "btc": 12.11,
+     "total": 155.57
     },
     "2021": {
      "trades": 7,
      "weeks": 6,
-     "net": 109.05,
-     "median": -15.68,
+     "net": 107.79,
+     "median": -16.19,
      "win": 0.286,
-     "btc": 3.11,
-     "total": 763.35
+     "btc": 2.49,
+     "total": 754.53
     },
     "2022": {
      "trades": 11,
      "weeks": 9,
-     "net": -16.73,
-     "median": -22.22,
+     "net": -17.23,
+     "median": -22.69,
      "win": 0.182,
-     "btc": -10.82,
-     "total": -184.03
+     "btc": -11.35,
+     "total": -189.55
     },
     "2023": {
      "trades": 16,
      "weeks": 11,
-     "net": 30.34,
-     "median": 2.35,
+     "net": 29.55,
+     "median": 1.73,
      "win": 0.562,
-     "btc": 18.64,
-     "total": 485.36
+     "btc": 17.93,
+     "total": 472.79
     },
     "2024": {
      "trades": 71,
      "weeks": 24,
-     "net": 10.15,
-     "median": -18.74,
+     "net": 9.49,
+     "median": -19.23,
      "win": 0.239,
-     "btc": 4.41,
-     "total": 720.79
+     "btc": 3.78,
+     "total": 673.65
     },
     "2025": {
      "trades": 160,
      "weeks": 37,
-     "net": -1.14,
-     "median": -16.24,
+     "net": -1.74,
+     "median": -16.75,
      "win": 0.275,
-     "btc": -0.64,
-     "total": -182.78
+     "btc": -1.24,
+     "total": -278.11
     },
     "2026": {
      "trades": 170,
      "weeks": 36,
-     "net": 2.28,
-     "median": -14.27,
-     "win": 0.265,
-     "btc": 0.21,
-     "total": 387.31
+     "net": 1.66,
+     "median": -14.79,
+     "win": 0.253,
+     "btc": -0.4,
+     "total": 282.51
     }
    },
-   "luck_alone": 0.2732,
-   "luck_counted": 0.8664,
+   "luck_alone": 0.2962,
+   "luck_counted": 0.8899,
    "luck_btc_alone": 0.2787,
    "luck_btc_counted": 0.8733,
    "marks": [
@@ -1725,37 +1780,37 @@
   }
  ],
  "passed": 0,
- "made_money": 9,
+ "made_money": 8,
  "beat_bitcoin": 12,
  "pick": {
   "id": 8,
   "older": {
    "trades": 933,
    "weeks": 88,
-   "net": 10.01,
-   "median": -6.86,
-   "win": 0.211,
-   "btc": 0.95,
-   "total": 9342.07
+   "net": 9.35,
+   "median": -7.42,
+   "win": 0.197,
+   "btc": 0.34,
+   "total": 8723.43
   },
   "newer": {
    "trades": 567,
    "weeks": 21,
-   "net": -0.63,
-   "median": -4.65,
-   "win": 0.243,
-   "btc": 0.05,
-   "total": -355.14
+   "net": -1.23,
+   "median": -5.22,
+   "win": 0.226,
+   "btc": -0.56,
+   "total": -694.74
   }
  },
  "hold_every_coin": {
   "trades": 90,
   "weeks": 55,
-  "net": -68.88,
-  "median": -93.24,
+  "net": -69.07,
+  "median": -93.28,
   "win": 0.033,
-  "btc": -30.65,
-  "total": -6199.53,
+  "btc": -31.07,
+  "total": -6216.41,
   "what": "every coin bought at the open of its second bar and held to the end; stopped pairs count as $0"
  },
  "bitcoin": {
@@ -2673,2564 +2728,6 @@
    "kraken": 39
   }
  },
- "after": {
-  "note": "asked after the results were seen: these can only take trust away",
-  "curve": "running total in $, every 4 weeks from 2019-07-01, $100 a buy",
-  "rules": {
-   "momentum": {
-    "any_day": 0.81,
-    "without_doge": -0.68,
-    "by_source": {
-     "binance": [
-      335,
-      6.53
-     ],
-     "coinbase": [
-      99,
-      1.09
-     ],
-     "kraken": [
-      120,
-      -7.66
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 357,
-     "net": 5.96
-    },
-    "average_week": 13.64,
-    "weeks_up": 0.28,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 3891.0,
-      "low": 3665.0,
-      "high": 4060.0,
-      "worst_fall": 0.234
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 1091.0,
-      "low": 826.0,
-      "high": 1350.0,
-      "worst_fall": 0.476
-     }
-    },
-    "best_week": {
-     "week": "2020-11-16",
-     "buys": 1,
-     "made": 1330.98,
-     "of_total": 1374.79
-    },
-    "years_to_prove": 642.0,
-    "curve": [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     -2.0,
-     -2.0,
-     -2.0,
-     26.0,
-     -9.0,
-     -9.0,
-     16.0,
-     19.0,
-     21.0,
-     22.0,
-     31.0,
-     31.0,
-     31.0,
-     31.0,
-     22.0,
-     206.0,
-     2120.0,
-     1361.0,
-     1353.0,
-     1751.0,
-     1669.0,
-     1669.0,
-     1656.0,
-     1669.0,
-     1634.0,
-     1854.0,
-     2149.0,
-     1962.0,
-     1962.0,
-     1962.0,
-     1964.0,
-     1965.0,
-     1907.0,
-     1907.0,
-     1909.0,
-     1915.0,
-     1873.0,
-     1861.0,
-     1861.0,
-     1839.0,
-     1841.0,
-     1833.0,
-     1877.0,
-     1847.0,
-     1831.0,
-     1795.0,
-     1794.0,
-     1794.0,
-     1766.0,
-     1724.0,
-     1721.0,
-     1721.0,
-     1803.0,
-     1862.0,
-     2000.0,
-     1852.0,
-     2895.0,
-     3446.0,
-     2978.0,
-     3251.0,
-     3028.0,
-     3060.0,
-     2984.0,
-     2940.0,
-     2813.0,
-     2955.0,
-     3396.0,
-     2841.0,
-     2796.0,
-     2764.0,
-     2712.0,
-     2719.0,
-     4452.0,
-     3327.0,
-     3914.0,
-     2930.0,
-     3202.0,
-     2620.0,
-     2601.0,
-     2356.0,
-     2267.0,
-     992.0,
-     995.0,
-     1131.0,
-     1378.0,
-     1914.0,
-     1576.0,
-     1432.0,
-     1523.0,
-     1513.0,
-     1867.0,
-     1510.0,
-     1384.0
-    ]
-   },
-   "breakout": {
-    "any_day": 0.33,
-    "without_doge": 0.09,
-    "by_source": {
-     "binance": [
-      338,
-      4.96
-     ],
-     "coinbase": [
-      94,
-      -0.54
-     ],
-     "kraken": [
-      68,
-      -13.83
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 308,
-     "net": 3.74
-    },
-    "average_week": 5.02,
-    "weeks_up": 0.315,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 2904.0,
-      "low": 2736.0,
-      "high": 3048.0,
-      "worst_fall": 0.358
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 1727.0,
-      "low": 1668.0,
-      "high": 1793.0,
-      "worst_fall": 0.258
-     }
-    },
-    "best_week": {
-     "week": "2026-04-06",
-     "buys": 5,
-     "made": 1240.76,
-     "of_total": 685.68
-    },
-    "years_to_prove": 2126.0,
-    "curve": [
-     0.0,
-     0.0,
-     -7.0,
-     -20.0,
-     -20.0,
-     -20.0,
-     -20.0,
-     15.0,
-     -16.0,
-     -16.0,
-     8.0,
-     11.0,
-     5.0,
-     27.0,
-     33.0,
-     29.0,
-     29.0,
-     29.0,
-     18.0,
-     178.0,
-     225.0,
-     155.0,
-     159.0,
-     555.0,
-     496.0,
-     496.0,
-     496.0,
-     519.0,
-     485.0,
-     712.0,
-     1000.0,
-     862.0,
-     862.0,
-     846.0,
-     798.0,
-     793.0,
-     761.0,
-     761.0,
-     742.0,
-     746.0,
-     756.0,
-     740.0,
-     740.0,
-     713.0,
-     717.0,
-     717.0,
-     810.0,
-     761.0,
-     748.0,
-     732.0,
-     732.0,
-     747.0,
-     740.0,
-     694.0,
-     694.0,
-     691.0,
-     816.0,
-     840.0,
-     859.0,
-     782.0,
-     1873.0,
-     2081.0,
-     1813.0,
-     2003.0,
-     1868.0,
-     1929.0,
-     1754.0,
-     1506.0,
-     1499.0,
-     1558.0,
-     2000.0,
-     1397.0,
-     1356.0,
-     1275.0,
-     1108.0,
-     1288.0,
-     2332.0,
-     1307.0,
-     2228.0,
-     1297.0,
-     1485.0,
-     767.0,
-     517.0,
-     408.0,
-     562.0,
-     -302.0,
-     -334.0,
-     -457.0,
-     42.0,
-     679.0,
-     752.0,
-     517.0,
-     698.0,
-     1024.0,
-     1079.0,
-     872.0,
-     739.0
-    ]
-   },
-   "crash_dip": {
-    "any_day": -1.3,
-    "without_doge": 3.03,
-    "by_source": {
-     "binance": [
-      151,
-      3.93
-     ],
-     "coinbase": [
-      62,
-      3.95
-     ],
-     "kraken": [
-      103,
-      1.82
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 185,
-     "net": 3.33
-    },
-    "average_week": 3.31,
-    "weeks_up": 0.521,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 1236.0,
-      "low": 1167.0,
-      "high": 1304.0,
-      "worst_fall": 0.297
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 1042.0,
-      "low": 1024.0,
-      "high": 1058.0,
-      "worst_fall": 0.279
-     }
-    },
-    "best_week": {
-     "week": "2025-10-06",
-     "buys": 50,
-     "made": 937.15,
-     "of_total": 1025.28
-    },
-    "years_to_prove": 40.0,
-    "curve": [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     11.0,
-     21.0,
-     21.0,
-     21.0,
-     32.0,
-     17.0,
-     77.0,
-     77.0,
-     77.0,
-     77.0,
-     77.0,
-     77.0,
-     77.0,
-     77.0,
-     66.0,
-     66.0,
-     66.0,
-     66.0,
-     9.0,
-     9.0,
-     9.0,
-     9.0,
-     9.0,
-     9.0,
-     24.0,
-     24.0,
-     24.0,
-     24.0,
-     24.0,
-     24.0,
-     24.0,
-     26.0,
-     22.0,
-     22.0,
-     22.0,
-     22.0,
-     22.0,
-     12.0,
-     12.0,
-     10.0,
-     10.0,
-     10.0,
-     76.0,
-     22.0,
-     22.0,
-     22.0,
-     14.0,
-     14.0,
-     14.0,
-     14.0,
-     14.0,
-     14.0,
-     33.0,
-     -127.0,
-     -113.0,
-     -226.0,
-     -269.0,
-     -233.0,
-     -153.0,
-     -157.0,
-     -53.0,
-     -31.0,
-     642.0,
-     1028.0,
-     943.0,
-     961.0,
-     928.0,
-     1097.0,
-     1189.0,
-     1152.0,
-     1136.0,
-     1199.0,
-     1165.0,
-     1085.0,
-     1038.0,
-     1002.0,
-     972.0,
-     1090.0
-    ],
-    "near": [
-     {
-      "set": {
-       "drop": -0.15,
-       "hold": 1
-      },
-      "trades": 871,
-      "older": -1.28,
-      "newer": -0.15
-     },
-     {
-      "set": {
-       "drop": -0.15,
-       "hold": 3
-      },
-      "trades": 804,
-      "older": 0.1,
-      "newer": 2.09
-     },
-     {
-      "set": {
-       "drop": -0.15,
-       "hold": 5
-      },
-      "trades": 745,
-      "older": -2.27,
-      "newer": -1.34
-     },
-     {
-      "set": {
-       "drop": -0.15,
-       "hold": 7
-      },
-      "trades": 698,
-      "older": -3.88,
-      "newer": -1.14
-     },
-     {
-      "set": {
-       "drop": -0.2,
-       "hold": 1
-      },
-      "trades": 334,
-      "older": 0.16,
-      "newer": -2.83
-     },
-     {
-      "set": {
-       "drop": -0.2,
-       "hold": 3
-      },
-      "trades": 316,
-      "older": 4.23,
-      "newer": 0.88
-     },
-     {
-      "set": {
-       "drop": -0.2,
-       "hold": 5
-      },
-      "trades": 302,
-      "older": -1.33,
-      "newer": -2.7
-     },
-     {
-      "set": {
-       "drop": -0.2,
-       "hold": 7
-      },
-      "trades": 290,
-      "older": -3.42,
-      "newer": -2.21
-     },
-     {
-      "set": {
-       "drop": -0.25,
-       "hold": 1
-      },
-      "trades": 141,
-      "older": 0.81,
-      "newer": -5.45
-     },
-     {
-      "set": {
-       "drop": -0.25,
-       "hold": 3
-      },
-      "trades": 132,
-      "older": 8.33,
-      "newer": 0.72
-     },
-     {
-      "set": {
-       "drop": -0.25,
-       "hold": 5
-      },
-      "trades": 127,
-      "older": 1.54,
-      "newer": -3.65
-     },
-     {
-      "set": {
-       "drop": -0.25,
-       "hold": 7
-      },
-      "trades": 123,
-      "older": -1.11,
-      "newer": 0.04
-     },
-     {
-      "set": {
-       "drop": -0.3,
-       "hold": 1
-      },
-      "trades": 82,
-      "older": 0.56,
-      "newer": -9.97
-     },
-     {
-      "set": {
-       "drop": -0.3,
-       "hold": 3
-      },
-      "trades": 79,
-      "older": 8.37,
-      "newer": 3.51
-     },
-     {
-      "set": {
-       "drop": -0.3,
-       "hold": 5
-      },
-      "trades": 77,
-      "older": 2.81,
-      "newer": -11.13
-     },
-     {
-      "set": {
-       "drop": -0.3,
-       "hold": 7
-      },
-      "trades": 74,
-      "older": -2.21,
-      "newer": 7.75
-     }
-    ],
-    "near_both_up": "4 of 16"
-   },
-   "trend_dip": {
-    "any_day": -1.2,
-    "without_doge": -0.04,
-    "by_source": {
-     "binance": [
-      324,
-      1.25
-     ],
-     "coinbase": [
-      80,
-      -1.15
-     ],
-     "kraken": [
-      80,
-      0.61
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 309,
-     "net": 1.53
-    },
-    "average_week": 2.05,
-    "weeks_up": 0.52,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 991.0,
-      "low": 952.0,
-      "high": 1036.0,
-      "worst_fall": 0.314
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 798.0,
-      "low": 774.0,
-      "high": 823.0,
-      "worst_fall": 0.237
-     }
-    },
-    "best_week": {
-     "week": "2021-01-25",
-     "buys": 1,
-     "made": 384.91,
-     "of_total": 362.99
-    },
-    "years_to_prove": 196.0,
-    "curve": [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     4.0,
-     -9.0,
-     -9.0,
-     -9.0,
-     -11.0,
-     -11.0,
-     -11.0,
-     -7.0,
-     -10.0,
-     -10.0,
-     -10.0,
-     -10.0,
-     -10.0,
-     -10.0,
-     -12.0,
-     -12.0,
-     393.0,
-     403.0,
-     403.0,
-     403.0,
-     412.0,
-     412.0,
-     412.0,
-     412.0,
-     408.0,
-     416.0,
-     452.0,
-     464.0,
-     464.0,
-     464.0,
-     454.0,
-     455.0,
-     455.0,
-     455.0,
-     455.0,
-     455.0,
-     440.0,
-     439.0,
-     439.0,
-     417.0,
-     403.0,
-     391.0,
-     403.0,
-     416.0,
-     416.0,
-     416.0,
-     416.0,
-     416.0,
-     427.0,
-     406.0,
-     406.0,
-     406.0,
-     406.0,
-     441.0,
-     439.0,
-     444.0,
-     443.0,
-     416.0,
-     384.0,
-     412.0,
-     354.0,
-     354.0,
-     273.0,
-     276.0,
-     298.0,
-     293.0,
-     322.0,
-     245.0,
-     245.0,
-     245.0,
-     234.0,
-     211.0,
-     572.0,
-     530.0,
-     550.0,
-     644.0,
-     636.0,
-     623.0,
-     628.0,
-     584.0,
-     532.0,
-     571.0,
-     576.0,
-     538.0,
-     541.0,
-     399.0,
-     361.0,
-     360.0,
-     354.0,
-     378.0,
-     421.0,
-     384.0,
-     367.0
-    ]
-   },
-   "volume_burst": {
-    "any_day": -1.38,
-    "without_doge": 0.61,
-    "by_source": {
-     "binance": [
-      512,
-      1.86
-     ],
-     "coinbase": [
-      189,
-      1.73
-     ],
-     "kraken": [
-      124,
-      -1.93
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 395,
-     "net": 4.98
-    },
-    "average_week": 0.83,
-    "weeks_up": 0.381,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 1781.0,
-      "low": 1593.0,
-      "high": 1970.0,
-      "worst_fall": 0.485
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 247.0,
-      "low": 175.0,
-      "high": 476.0,
-      "worst_fall": 0.83
-     }
-    },
-    "best_week": {
-     "week": "2025-05-05",
-     "buys": 23,
-     "made": 828.85,
-     "of_total": 1041.08
-    },
-    "years_to_prove": 121.0,
-    "curve": [
-     0.0,
-     0.0,
-     -7.0,
-     -1.0,
-     -1.0,
-     -1.0,
-     -3.0,
-     20.0,
-     10.0,
-     10.0,
-     12.0,
-     12.0,
-     12.0,
-     55.0,
-     55.0,
-     55.0,
-     55.0,
-     50.0,
-     49.0,
-     61.0,
-     45.0,
-     45.0,
-     36.0,
-     432.0,
-     432.0,
-     469.0,
-     471.0,
-     470.0,
-     460.0,
-     542.0,
-     532.0,
-     507.0,
-     495.0,
-     466.0,
-     455.0,
-     453.0,
-     407.0,
-     355.0,
-     356.0,
-     356.0,
-     338.0,
-     338.0,
-     338.0,
-     386.0,
-     392.0,
-     392.0,
-     417.0,
-     427.0,
-     427.0,
-     405.0,
-     396.0,
-     403.0,
-     379.0,
-     380.0,
-     353.0,
-     351.0,
-     443.0,
-     429.0,
-     514.0,
-     458.0,
-     1176.0,
-     1294.0,
-     1306.0,
-     1323.0,
-     1317.0,
-     1355.0,
-     1355.0,
-     1348.0,
-     1292.0,
-     1364.0,
-     1642.0,
-     1666.0,
-     1549.0,
-     1325.0,
-     1252.0,
-     1472.0,
-     2161.0,
-     2159.0,
-     2406.0,
-     2326.0,
-     2395.0,
-     2112.0,
-     1800.0,
-     1597.0,
-     2010.0,
-     1571.0,
-     1430.0,
-     1336.0,
-     1455.0,
-     1484.0,
-     1296.0,
-     1105.0,
-     1002.0,
-     1390.0,
-     1371.0,
-     1221.0,
-     1038.0
-    ]
-   },
-   "weekend": {
-    "any_day": -1.27,
-    "without_doge": -1.22,
-    "by_source": {
-     "binance": [
-      4298,
-      -1.34
-     ],
-     "coinbase": [
-      1383,
-      -0.94
-     ],
-     "kraken": [
-      1214,
-      -0.94
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 3969,
-     "net": -1.33
-    },
-    "average_week": -0.73,
-    "weeks_up": 0.351,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 98.0,
-      "low": 86.0,
-      "high": 217.0,
-      "worst_fall": 0.907
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 393.0,
-      "low": 265.0,
-      "high": 694.0,
-      "worst_fall": 0.66
-     }
-    },
-    "best_week": {
-     "week": "2026-08-03",
-     "buys": 49,
-     "made": 845.16,
-     "of_total": -8205.15
-    },
-    "years_to_prove": null,
-    "curve": [
-     -27.0,
-     -33.0,
-     -40.0,
-     -39.0,
-     -43.0,
-     -56.0,
-     -56.0,
-     -47.0,
-     -76.0,
-     -89.0,
-     -77.0,
-     -90.0,
-     -98.0,
-     -90.0,
-     -94.0,
-     -103.0,
-     -107.0,
-     -116.0,
-     -95.0,
-     -9.0,
-     32.0,
-     18.0,
-     16.0,
-     31.0,
-     -27.0,
-     -6.0,
-     -9.0,
-     27.0,
-     15.0,
-     9.0,
-     22.0,
-     -9.0,
-     -32.0,
-     21.0,
-     -47.0,
-     -48.0,
-     -94.0,
-     -52.0,
-     -85.0,
-     -93.0,
-     -63.0,
-     -94.0,
-     -130.0,
-     -127.0,
-     -161.0,
-     -159.0,
-     -161.0,
-     -175.0,
-     -195.0,
-     -197.0,
-     -282.0,
-     -418.0,
-     -464.0,
-     -460.0,
-     -549.0,
-     -564.0,
-     -524.0,
-     -461.0,
-     -648.0,
-     -750.0,
-     -513.0,
-     -459.0,
-     -393.0,
-     -470.0,
-     -450.0,
-     -309.0,
-     -644.0,
-     -882.0,
-     -865.0,
-     -621.0,
-     -429.0,
-     -817.0,
-     -2491.0,
-     -2398.0,
-     -3307.0,
-     -3883.0,
-     -3899.0,
-     -3954.0,
-     -3036.0,
-     -2364.0,
-     -3136.0,
-     -2933.0,
-     -2178.0,
-     -2717.0,
-     -2564.0,
-     -4659.0,
-     -5353.0,
-     -6133.0,
-     -7059.0,
-     -7107.0,
-     -6727.0,
-     -7135.0,
-     -6141.0,
-     -6512.0,
-     -6699.0,
-     -7860.0,
-     -8011.0
-    ]
-   },
-   "bitcoin_lead": {
-    "without_doge": -0.89,
-    "by_source": {
-     "binance": [
-      1291,
-      -0.89
-     ],
-     "coinbase": [
-      515,
-      -0.88
-     ],
-     "kraken": [
-      0,
-      null
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 1168,
-     "net": -0.82
-    },
-    "average_week": -0.8,
-    "weeks_up": 0.219,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 256.0,
-      "low": 200.0,
-      "high": 298.0,
-      "worst_fall": 0.744
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 645.0,
-      "low": 594.0,
-      "high": 694.0,
-      "worst_fall": 0.378
-     }
-    },
-    "best_week": {
-     "week": "2024-09-16",
-     "buys": 6,
-     "made": 91.54,
-     "of_total": -1603.4
-    },
-    "years_to_prove": null,
-    "curve": [
-     -18.0,
-     -23.0,
-     -31.0,
-     -38.0,
-     -49.0,
-     -51.0,
-     -52.0,
-     -54.0,
-     -54.0,
-     -56.0,
-     -60.0,
-     -71.0,
-     -75.0,
-     -77.0,
-     -70.0,
-     -70.0,
-     -74.0,
-     -85.0,
-     -90.0,
-     -65.0,
-     -36.0,
-     -82.0,
-     -100.0,
-     -87.0,
-     -117.0,
-     -131.0,
-     -133.0,
-     -138.0,
-     -146.0,
-     -136.0,
-     -148.0,
-     -155.0,
-     -153.0,
-     -145.0,
-     -149.0,
-     -161.0,
-     -161.0,
-     -168.0,
-     -178.0,
-     -209.0,
-     -212.0,
-     -216.0,
-     -234.0,
-     -244.0,
-     -245.0,
-     -248.0,
-     -251.0,
-     -259.0,
-     -290.0,
-     -306.0,
-     -306.0,
-     -305.0,
-     -305.0,
-     -311.0,
-     -316.0,
-     -317.0,
-     -335.0,
-     -354.0,
-     -363.0,
-     -403.0,
-     -370.0,
-     -388.0,
-     -414.0,
-     -434.0,
-     -434.0,
-     -466.0,
-     -466.0,
-     -465.0,
-     -373.0,
-     -412.0,
-     -553.0,
-     -504.0,
-     -554.0,
-     -460.0,
-     -641.0,
-     -656.0,
-     -702.0,
-     -707.0,
-     -707.0,
-     -735.0,
-     -738.0,
-     -734.0,
-     -748.0,
-     -734.0,
-     -860.0,
-     -827.0,
-     -834.0,
-     -908.0,
-     -940.0,
-     -963.0,
-     -1041.0,
-     -1055.0,
-     -1067.0,
-     -1043.0,
-     -1053.0,
-     -1055.0,
-     -1398.0
-    ]
-   },
-   "bitcoin_weather": {
-    "any_day": -1.34,
-    "without_doge": -2.24,
-    "by_source": {
-     "binance": [
-      887,
-      13.51
-     ],
-     "coinbase": [
-      296,
-      -1.15
-     ],
-     "kraken": [
-      317,
-      -8.39
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 880,
-     "net": 11.46
-    },
-    "average_week": 112.15,
-    "weeks_up": 0.284,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 13818.0,
-      "low": 13164.0,
-      "high": 14774.0,
-      "worst_fall": 0.113
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 931.0,
-      "low": 621.0,
-      "high": 1640.0,
-      "worst_fall": 0.306
-     }
-    },
-    "best_week": {
-     "week": "2020-10-05",
-     "buys": 1,
-     "made": 12089.09,
-     "of_total": 8986.93
-    },
-    "years_to_prove": 102.0,
-    "curve": [
-     -39.0,
-     -46.0,
-     -54.0,
-     -54.0,
-     -54.0,
-     -54.0,
-     -50.0,
-     -1.0,
-     -43.0,
-     -43.0,
-     -19.0,
-     -16.0,
-     -26.0,
-     -40.0,
-     -35.0,
-     -54.0,
-     -56.0,
-     -49.0,
-     -31.0,
-     217.0,
-     2791.0,
-     1811.0,
-     2015.0,
-     12045.0,
-     12017.0,
-     12017.0,
-     12017.0,
-     12101.0,
-     12051.0,
-     12286.0,
-     12622.0,
-     12468.0,
-     12468.0,
-     12468.0,
-     12347.0,
-     12377.0,
-     12313.0,
-     12313.0,
-     12313.0,
-     12309.0,
-     12277.0,
-     12250.0,
-     12241.0,
-     12284.0,
-     12284.0,
-     12289.0,
-     12412.0,
-     12352.0,
-     12348.0,
-     12337.0,
-     12261.0,
-     12346.0,
-     12331.0,
-     12285.0,
-     12285.0,
-     12251.0,
-     12547.0,
-     13006.0,
-     13090.0,
-     12944.0,
-     14658.0,
-     15627.0,
-     14055.0,
-     14167.0,
-     13981.0,
-     14082.0,
-     13736.0,
-     13437.0,
-     13818.0,
-     14154.0,
-     15377.0,
-     14043.0,
-     11851.0,
-     11566.0,
-     11566.0,
-     12701.0,
-     15604.0,
-     12169.0,
-     14222.0,
-     13076.0,
-     12251.0,
-     9769.0,
-     9342.0,
-     9342.0,
-     9960.0,
-     8298.0,
-     8298.0,
-     7480.0,
-     8911.0,
-     9188.0,
-     9114.0,
-     8807.0,
-     8966.0,
-     9791.0,
-     10163.0,
-     8987.0,
-     8987.0
-    ]
-   },
-   "leaders": {
-    "any_day": 0.42,
-    "without_doge": 3.6,
-    "by_source": {
-     "binance": [
-      140,
-      12.97
-     ],
-     "coinbase": [
-      51,
-      -4.09
-     ],
-     "kraken": [
-      63,
-      -9.14
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 220,
-     "net": 0.17
-    },
-    "average_week": 3.73,
-    "weeks_up": 0.338,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 2031.0,
-      "low": 2031.0,
-      "high": 2031.0,
-      "worst_fall": 0.457
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 1474.0,
-      "low": 1474.0,
-      "high": 1474.0,
-      "worst_fall": 0.268
-     }
-    },
-    "best_week": {
-     "week": "2024-02-26",
-     "buys": 2,
-     "made": 630.66,
-     "of_total": 1031.37
-    },
-    "years_to_prove": 270.0,
-    "curve": [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     -40.0,
-     -98.0,
-     645.0,
-     1154.0,
-     1047.0,
-     1287.0,
-     1299.0,
-     1401.0,
-     1258.0,
-     1194.0,
-     1333.0,
-     1338.0,
-     1371.0,
-     1302.0,
-     1066.0,
-     972.0,
-     867.0,
-     889.0,
-     894.0,
-     780.0,
-     970.0,
-     805.0,
-     1016.0,
-     876.0,
-     710.0,
-     626.0,
-     559.0,
-     372.0,
-     347.0,
-     402.0,
-     781.0,
-     933.0,
-     966.0,
-     876.0,
-     968.0,
-     1229.0,
-     1293.0,
-     1172.0,
-     1016.0
-    ],
-    "near": [
-     {
-      "set": {
-       "look": 7,
-       "top": 1,
-       "min_coins": 10
-      },
-      "trades": 134,
-      "older": 1.15,
-      "newer": 1.25
-     },
-     {
-      "set": {
-       "look": 7,
-       "top": 3,
-       "min_coins": 10
-      },
-      "trades": 345,
-      "older": 2.58,
-      "newer": -3.05
-     },
-     {
-      "set": {
-       "look": 7,
-       "top": 5,
-       "min_coins": 10
-      },
-      "trades": 522,
-      "older": 0.36,
-      "newer": -2.88
-     },
-     {
-      "set": {
-       "look": 14,
-       "top": 1,
-       "min_coins": 10
-      },
-      "trades": 103,
-      "older": 10.06,
-      "newer": 2.19
-     },
-     {
-      "set": {
-       "look": 14,
-       "top": 3,
-       "min_coins": 10
-      },
-      "trades": 254,
-      "older": 3.51,
-      "newer": 4.99
-     },
-     {
-      "set": {
-       "look": 14,
-       "top": 5,
-       "min_coins": 10
-      },
-      "trades": 378,
-      "older": 1.31,
-      "newer": 4.51
-     },
-     {
-      "set": {
-       "look": 21,
-       "top": 1,
-       "min_coins": 10
-      },
-      "trades": 91,
-      "older": 2.57,
-      "newer": 3.13
-     },
-     {
-      "set": {
-       "look": 21,
-       "top": 3,
-       "min_coins": 10
-      },
-      "trades": 206,
-      "older": 5.97,
-      "newer": 7.22
-     },
-     {
-      "set": {
-       "look": 21,
-       "top": 5,
-       "min_coins": 10
-      },
-      "trades": 302,
-      "older": 4.2,
-      "newer": 7.93
-     },
-     {
-      "set": {
-       "look": 28,
-       "top": 1,
-       "min_coins": 10
-      },
-      "trades": 78,
-      "older": 6.4,
-      "newer": 11.07
-     },
-     {
-      "set": {
-       "look": 28,
-       "top": 3,
-       "min_coins": 10
-      },
-      "trades": 182,
-      "older": 1.96,
-      "newer": 2.31
-     },
-     {
-      "set": {
-       "look": 28,
-       "top": 5,
-       "min_coins": 10
-      },
-      "trades": 251,
-      "older": 2.77,
-      "newer": 1.76
-     }
-    ],
-    "near_both_up": "10 of 12"
-   },
-   "new_listing": {
-    "any_day": -2.95,
-    "without_doge": 0.58,
-    "by_source": {
-     "binance": [
-      33,
-      6.35
-     ],
-     "coinbase": [
-      18,
-      -13.61
-     ],
-     "kraken": [
-      25,
-      2.48
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 50,
-     "net": -2.23
-    },
-    "average_week": -3.23,
-    "weeks_up": 0.216,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 1026.0,
-      "low": 1026.0,
-      "high": 1026.0,
-      "worst_fall": 0.485
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 784.0,
-      "low": 784.0,
-      "high": 784.0,
-      "worst_fall": 0.255
-     }
-    },
-    "best_week": {
-     "week": "2025-06-30",
-     "buys": 2,
-     "made": 636.65,
-     "of_total": 26.4
-    },
-    "years_to_prove": 55785.0,
-    "curve": [
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -17.0,
-     -70.0,
-     -70.0,
-     -70.0,
-     -70.0,
-     -70.0,
-     -70.0,
-     -70.0,
-     -70.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -97.0,
-     -100.0,
-     -100.0,
-     -100.0,
-     -100.0,
-     -100.0,
-     -100.0,
-     -179.0,
-     -179.0,
-     -179.0,
-     -179.0,
-     -179.0,
-     -179.0,
-     -142.0,
-     -140.0,
-     -136.0,
-     -136.0,
-     -136.0,
-     -132.0,
-     -132.0,
-     -169.0,
-     -169.0,
-     -169.0,
-     -169.0,
-     -175.0,
-     114.0,
-     103.0,
-     470.0,
-     420.0,
-     314.0,
-     156.0,
-     57.0,
-     -153.0,
-     -176.0,
-     -192.0,
-     469.0,
-     388.0,
-     341.0,
-     317.0,
-     243.0,
-     243.0,
-     243.0,
-     287.0,
-     262.0,
-     256.0,
-     252.0,
-     195.0,
-     195.0,
-     195.0,
-     195.0,
-     106.0,
-     26.0,
-     26.0,
-     26.0
-    ]
-   },
-   "exit_stop_target": {
-    "any_day": -1.02,
-    "without_doge": -0.89,
-    "by_source": {
-     "binance": [
-      567,
-      0.18
-     ],
-     "coinbase": [
-      139,
-      -1.19
-     ],
-     "kraken": [
-      102,
-      -2.73
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 517,
-     "net": 0.02
-    },
-    "average_week": -2.14,
-    "weeks_up": 0.4,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 958.0,
-      "low": 759.0,
-      "high": 1218.0,
-      "worst_fall": 0.599
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 566.0,
-      "low": 437.0,
-      "high": 698.0,
-      "worst_fall": 0.608
-     }
-    },
-    "best_week": {
-     "week": "2025-04-21",
-     "buys": 39,
-     "made": 478.11,
-     "of_total": -342.19
-    },
-    "years_to_prove": null,
-    "curve": [
-     0.0,
-     0.0,
-     -7.0,
-     -16.0,
-     -16.0,
-     -16.0,
-     -16.0,
-     13.0,
-     13.0,
-     13.0,
-     32.0,
-     33.0,
-     33.0,
-     45.0,
-     45.0,
-     45.0,
-     45.0,
-     45.0,
-     29.0,
-     97.0,
-     109.0,
-     109.0,
-     109.0,
-     178.0,
-     206.0,
-     206.0,
-     206.0,
-     222.0,
-     206.0,
-     236.0,
-     244.0,
-     244.0,
-     244.0,
-     228.0,
-     212.0,
-     205.0,
-     206.0,
-     206.0,
-     190.0,
-     186.0,
-     169.0,
-     169.0,
-     169.0,
-     237.0,
-     237.0,
-     237.0,
-     315.0,
-     323.0,
-     312.0,
-     295.0,
-     295.0,
-     311.0,
-     307.0,
-     281.0,
-     281.0,
-     278.0,
-     356.0,
-     351.0,
-     318.0,
-     318.0,
-     647.0,
-     583.0,
-     538.0,
-     594.0,
-     569.0,
-     628.0,
-     468.0,
-     306.0,
-     282.0,
-     346.0,
-     516.0,
-     381.0,
-     351.0,
-     283.0,
-     198.0,
-     497.0,
-     825.0,
-     771.0,
-     1482.0,
-     937.0,
-     912.0,
-     668.0,
-     566.0,
-     518.0,
-     655.0,
-     112.0,
-     96.0,
-     -190.0,
-     -67.0,
-     -257.0,
-     -345.0,
-     -488.0,
-     -446.0,
-     -133.0,
-     -346.0,
-     -347.0,
-     -386.0
-    ]
-   },
-   "exit_trailing": {
-    "any_day": 1.09,
-    "without_doge": 4.23,
-    "by_source": {
-     "binance": [
-      294,
-      7.37
-     ],
-     "coinbase": [
-      84,
-      2.55
-     ],
-     "kraken": [
-      62,
-      -4.19
-     ]
-    },
-    "only_busy_coins": {
-     "what": "$1,000,000 a day traded",
-     "trades": 281,
-     "net": 3.83
-    },
-    "average_week": 8.87,
-    "weeks_up": 0.312,
-    "account": {
-     "all": {
-      "start": 1000,
-      "middle": 3043.0,
-      "low": 2659.0,
-      "high": 3198.0,
-      "worst_fall": 0.247
-     },
-     "newer": {
-      "start": 1000,
-      "middle": 1023.0,
-      "low": 945.0,
-      "high": 1362.0,
-      "worst_fall": 0.308
-     }
-    },
-    "best_week": {
-     "week": "2025-04-21",
-     "buys": 27,
-     "made": 1393.9,
-     "of_total": 2121.07
-    },
-    "years_to_prove": 214.0,
-    "curve": [
-     0.0,
-     0.0,
-     -7.0,
-     -1.0,
-     -4.0,
-     -22.0,
-     -28.0,
-     7.0,
-     -30.0,
-     -30.0,
-     -6.0,
-     -3.0,
-     -15.0,
-     45.0,
-     45.0,
-     45.0,
-     45.0,
-     45.0,
-     35.0,
-     195.0,
-     107.0,
-     107.0,
-     107.0,
-     413.0,
-     396.0,
-     396.0,
-     396.0,
-     418.0,
-     368.0,
-     595.0,
-     909.0,
-     894.0,
-     894.0,
-     879.0,
-     826.0,
-     821.0,
-     765.0,
-     765.0,
-     746.0,
-     750.0,
-     758.0,
-     743.0,
-     743.0,
-     710.0,
-     710.0,
-     710.0,
-     803.0,
-     752.0,
-     714.0,
-     698.0,
-     675.0,
-     690.0,
-     683.0,
-     631.0,
-     624.0,
-     618.0,
-     743.0,
-     936.0,
-     1034.0,
-     906.0,
-     2138.0,
-     2403.0,
-     2338.0,
-     2529.0,
-     2337.0,
-     2398.0,
-     2164.0,
-     1908.0,
-     1950.0,
-     1943.0,
-     2449.0,
-     1914.0,
-     1857.0,
-     1789.0,
-     1629.0,
-     1849.0,
-     3182.0,
-     2789.0,
-     3696.0,
-     2833.0,
-     2969.0,
-     2134.0,
-     2031.0,
-     1904.0,
-     1994.0,
-     944.0,
-     917.0,
-     744.0,
-     1483.0,
-     1934.0,
-     1530.0,
-     1314.0,
-     2163.0,
-     2577.0,
-     2720.0,
-     2261.0,
-     2097.0
-    ],
-    "near": [
-     {
-      "set": {
-       "high": 10,
-       "trail": 0.15
-      },
-      "trades": 923,
-      "older": 0.27,
-      "newer": 0.3
-     },
-     {
-      "set": {
-       "high": 10,
-       "trail": 0.25
-      },
-      "trades": 714,
-      "older": -1.48,
-      "newer": -1.79
-     },
-     {
-      "set": {
-       "high": 10,
-       "trail": 0.35
-      },
-      "trades": 558,
-      "older": -6.65,
-      "newer": -5.52
-     },
-     {
-      "set": {
-       "high": 20,
-       "trail": 0.15
-      },
-      "trades": 533,
-      "older": 6.33,
-      "newer": 3.22
-     },
-     {
-      "set": {
-       "high": 20,
-       "trail": 0.25
-      },
-      "trades": 440,
-      "older": 6.7,
-      "newer": 1.95
-     },
-     {
-      "set": {
-       "high": 20,
-       "trail": 0.35
-      },
-      "trades": 377,
-      "older": 1.59,
-      "newer": -3.9
-     },
-     {
-      "set": {
-       "high": 40,
-       "trail": 0.15
-      },
-      "trades": 303,
-      "older": 7.8,
-      "newer": 5.47
-     },
-     {
-      "set": {
-       "high": 40,
-       "trail": 0.25
-      },
-      "trades": 265,
-      "older": 6.52,
-      "newer": 4.5
-     },
-     {
-      "set": {
-       "high": 40,
-       "trail": 0.35
-      },
-      "trades": 242,
-      "older": 2.48,
-      "newer": -2.15
-     }
-    ],
-    "near_both_up": "5 of 9"
-   }
-  }
- },
- "second": {
-  "kind": "tested",
-  "written_first": "a476d1e91463c08071ecef103db1437ff3a996ce",
-  "coins": [
-   "MEW",
-   "PONKE",
-   "SAMO",
-   "BODEN",
-   "BRETT",
-   "SLERF",
-   "MYRO",
-   "ELON",
-   "KISHU",
-   "AKITA",
-   "HOGE",
-   "SAFEMOON",
-   "SAFEMOON1",
-   "SQUID",
-   "LADYS",
-   "AIDOGE",
-   "BALD",
-   "WOJAK",
-   "BITCOIN",
-   "CORGIAI",
-   "COQ",
-   "SMOG",
-   "VOLT",
-   "DOBO",
-   "CHILLGUY",
-   "HAWK",
-   "LIBRA"
-  ],
-  "n": 27,
-  "left_out": [
-   "SAITAMA",
-   "PIT"
-  ],
-  "broken_prices_removed": 50,
-  "amendment": {
-   "when": "2026-12-26 about 17:40 New York, after the first run printed impossible numbers (one $100 'Buy the crash' trade worth $1 billion) and before the second run",
-   "found": "the free daily prices hold broken prints: DogeBonk 'fell' 99.9996% for one day and came back, Pitbull and Saitama jump a million times over",
-   "fix": "a price more than 5 times away from the middle of the 11 prices around it is thrown out; a coin that still moves 100 times or more in one step after that is left out and named. This looks a few days ahead to find broken prints; it is a repair of the data, never a signal.",
-   "raw_run": "kept in git history of this file's commit message"
-  },
-  "why": "The first sample is made of coins that still have a pair on a big exchange, so it leans to survivors. m-data found one price a day for memes that never got there or fell off: SafeMoon, Squid Game, Saitama, Libra, Hawk Tuah and others. If a rule only works on the famous ones, this shows it.",
-  "costs": "1.5% a side (about 3% a round trip): an estimate for a decentralised pool. Kind: SafeMoon took a 10% tax on each trade and Squid Game buyers could not sell at all.",
-  "holds_up": 2,
-  "rules": [
-   {
-    "id": 1,
-    "key": "momentum",
-    "name": "Momentum",
-    "all": {
-     "trades": 473,
-     "weeks": 201,
-     "net": 6.09,
-     "median": -9.54,
-     "win": 0.298,
-     "btc": 0.2,
-     "total": 2879.38
-    },
-    "older": {
-     "trades": 374,
-     "weeks": 158,
-     "net": 8.96,
-     "median": -9.09,
-     "win": 0.313,
-     "btc": 0.99,
-     "total": 3350.74
-    },
-    "newer": {
-     "trades": 99,
-     "weeks": 43,
-     "net": -4.76,
-     "median": -10.62,
-     "win": 0.242,
-     "btc": -2.76,
-     "total": -471.36
-    },
-    "no_best_trade": 3.89,
-    "no_best_5pct": -10.12,
-    "no_best_week": 2.06,
-    "best": {
-     "coin": "ELON",
-     "t0": 1633478400,
-     "pnl": 1045.34
-    },
-    "stopped": 0,
-    "stopped_at_last_price": 6.09,
-    "coins": 27,
-    "coins_up": 13,
-    "drawdown": 4767.26,
-    "before_costs": 9.34,
-    "holds_up": false
-   },
-   {
-    "id": 2,
-    "key": "breakout",
-    "name": "Breakout",
-    "all": {
-     "trades": 648,
-     "weeks": 201,
-     "net": 14.16,
-     "median": -8.9,
-     "win": 0.27,
-     "btc": 0.36,
-     "total": 9173.72
-    },
-    "older": {
-     "trades": 472,
-     "weeks": 156,
-     "net": 22.1,
-     "median": -9.51,
-     "win": 0.307,
-     "btc": 0.89,
-     "total": 10431.16
-    },
-    "newer": {
-     "trades": 176,
-     "weeks": 45,
-     "net": -7.14,
-     "median": -7.69,
-     "win": 0.17,
-     "btc": -1.06,
-     "total": -1257.44
-    },
-    "no_best_trade": 5.26,
-    "no_best_5pct": -7.94,
-    "no_best_week": 5.32,
-    "best": {
-     "coin": "AKITA",
-     "t0": 1618272000,
-     "pnl": 5771.93
-    },
-    "stopped": 1,
-    "stopped_at_last_price": 14.31,
-    "coins": 27,
-    "coins_up": 16,
-    "drawdown": 13349.21,
-    "before_costs": 17.65,
-    "holds_up": false
-   },
-   {
-    "id": 3,
-    "key": "crash_dip",
-    "name": "Buy the crash",
-    "all": {
-     "trades": 404,
-     "weeks": 184,
-     "net": 35.37,
-     "median": -2.47,
-     "win": 0.448,
-     "btc": -0.67,
-     "total": 14288.5
-    },
-    "older": {
-     "trades": 337,
-     "weeks": 148,
-     "net": 39.96,
-     "median": -1.42,
-     "win": 0.466,
-     "btc": -0.71,
-     "total": 13468.06
-    },
-    "newer": {
-     "trades": 67,
-     "weeks": 36,
-     "net": 12.25,
-     "median": -3.88,
-     "win": 0.358,
-     "btc": -0.5,
-     "total": 820.44
-    },
-    "no_best_trade": 10.38,
-    "no_best_5pct": -1.72,
-    "no_best_week": 10.38,
-    "best": {
-     "coin": "AKITA",
-     "t0": 1618358400,
-     "pnl": 10104.47
-    },
-    "stopped": 0,
-    "stopped_at_last_price": 35.37,
-    "coins": 27,
-    "coins_up": 21,
-    "drawdown": 523.92,
-    "before_costs": 39.51,
-    "holds_up": true
-   },
-   {
-    "id": 4,
-    "key": "trend_dip",
-    "name": "Dip in an uptrend",
-    "all": {
-     "trades": 381,
-     "weeks": 128,
-     "net": -3.64,
-     "median": -3.79,
-     "win": 0.315,
-     "btc": -0.47,
-     "total": -1386.21
-    },
-    "older": {
-     "trades": 289,
-     "weeks": 102,
-     "net": -3.36,
-     "median": -3.98,
-     "win": 0.343,
-     "btc": -0.24,
-     "total": -972.09
-    },
-    "newer": {
-     "trades": 92,
-     "weeks": 26,
-     "net": -4.5,
-     "median": -3.71,
-     "win": 0.228,
-     "btc": -1.16,
-     "total": -414.12
-    },
-    "no_best_trade": -3.75,
-    "no_best_5pct": -5.35,
-    "no_best_week": -4.01,
-    "best": {
-     "coin": "BRETT",
-     "t0": 1746489600,
-     "pnl": 40.01
-    },
-    "stopped": 0,
-    "stopped_at_last_price": -3.64,
-    "coins": 27,
-    "coins_up": 3,
-    "drawdown": 1389.5,
-    "before_costs": -0.69,
-    "holds_up": false
-   },
-   {
-    "id": 6,
-    "key": "weekend",
-    "name": "Weekend",
-    "all": {
-     "trades": 5196,
-     "weeks": 303,
-     "net": -2.63,
-     "median": -3.74,
-     "win": 0.259,
-     "btc": -1.25,
-     "total": -13651.51
-    },
-    "older": {
-     "trades": 3927,
-     "weeks": 250,
-     "net": -2.58,
-     "median": -3.95,
-     "win": 0.273,
-     "btc": -1.21,
-     "total": -10120.51
-    },
-    "newer": {
-     "trades": 1269,
-     "weeks": 53,
-     "net": -2.78,
-     "median": -3.33,
-     "win": 0.216,
-     "btc": -1.35,
-     "total": -3531.0
-    },
-    "no_best_trade": -2.73,
-    "no_best_5pct": -4.94,
-    "no_best_week": -2.82,
-    "best": {
-     "coin": "KISHU",
-     "t0": 1620432000,
-     "pnl": 555.93
-    },
-    "stopped": 0,
-    "stopped_at_last_price": -2.63,
-    "coins": 27,
-    "coins_up": 0,
-    "drawdown": 15001.27,
-    "before_costs": 0.36,
-    "holds_up": false
-   },
-   {
-    "id": 8,
-    "key": "bitcoin_weather",
-    "name": "Only in bitcoin sunshine",
-    "all": {
-     "trades": 1061,
-     "weeks": 66,
-     "net": 36.67,
-     "median": -6.52,
-     "win": 0.245,
-     "btc": 1.68,
-     "total": 38903.69
-    },
-    "older": {
-     "trades": 813,
-     "weeks": 58,
-     "net": 48.63,
-     "median": -6.49,
-     "win": 0.263,
-     "btc": 2.06,
-     "total": 39538.69
-    },
-    "newer": {
-     "trades": 248,
-     "weeks": 8,
-     "net": -2.56,
-     "median": -6.59,
-     "win": 0.185,
-     "btc": 0.45,
-     "total": -635.0
-    },
-    "no_best_trade": 27.5,
-    "no_best_5pct": -7.72,
-    "no_best_week": 27.58,
-    "best": {
-     "coin": "SAFEMOON1",
-     "t0": 1615680000,
-     "pnl": 9756.1
-    },
-    "stopped": 1,
-    "stopped_at_last_price": 36.71,
-    "coins": 27,
-    "coins_up": 19,
-    "drawdown": 6358.64,
-    "before_costs": 40.85,
-    "holds_up": false
-   },
-   {
-    "id": 9,
-    "key": "leaders",
-    "name": "Weekly leaders",
-    "all": {
-     "trades": 365,
-     "weeks": 202,
-     "net": -2.66,
-     "median": -7.65,
-     "win": 0.271,
-     "btc": -0.55,
-     "total": -972.72
-    },
-    "older": {
-     "trades": 278,
-     "weeks": 156,
-     "net": -3.05,
-     "median": -7.6,
-     "win": 0.281,
-     "btc": -0.09,
-     "total": -848.53
-    },
-    "newer": {
-     "trades": 87,
-     "weeks": 46,
-     "net": -1.43,
-     "median": -7.8,
-     "win": 0.241,
-     "btc": -2.01,
-     "total": -124.19
-    },
-    "no_best_trade": -3.46,
-    "no_best_5pct": -8.42,
-    "no_best_week": -3.4,
-    "best": {
-     "coin": "KISHU",
-     "t0": 1776643200,
-     "pnl": 284.94
-    },
-    "stopped": 0,
-    "stopped_at_last_price": -2.66,
-    "coins": 27,
-    "coins_up": 8,
-    "drawdown": 1323.96,
-    "before_costs": 0.32,
-    "holds_up": false
-   },
-   {
-    "id": 12,
-    "key": "exit_trailing",
-    "name": "Breakout, trailing stop",
-    "all": {
-     "trades": 472,
-     "weeks": 186,
-     "net": 43.03,
-     "median": -14.67,
-     "win": 0.328,
-     "btc": 1.74,
-     "total": 20308.75
-    },
-    "older": {
-     "trades": 376,
-     "weeks": 146,
-     "net": 53.45,
-     "median": -13.63,
-     "win": 0.348,
-     "btc": 2.13,
-     "total": 20098.86
-    },
-    "newer": {
-     "trades": 96,
-     "weeks": 40,
-     "net": 2.19,
-     "median": -18.99,
-     "win": 0.25,
-     "btc": 0.24,
-     "total": 209.89
-    },
-    "no_best_trade": 10.86,
-    "no_best_5pct": -5.93,
-    "no_best_week": 10.66,
-    "best": {
-     "coin": "AKITA",
-     "t0": 1618272000,
-     "pnl": 15191.87
-    },
-    "stopped": 1,
-    "stopped_at_last_price": 43.24,
-    "coins": 27,
-    "coins_up": 18,
-    "drawdown": 2966.03,
-    "before_costs": 47.41,
-    "holds_up": true
-   }
-  ],
-  "hold_every_coin": {
-   "trades": 27,
-   "weeks": 24,
-   "net": -80.25,
-   "median": -95.4,
-   "win": 0.037,
-   "btc": 8.31,
-   "total": -2166.71
-  }
- },
  "pools": {
   "kind": "first count",
   "at": "2026-12-26T22:33:05Z",
@@ -5351,5 +2848,2560 @@
     "too_early": 0
    }
   ]
+ },
+ "after": {
+  "note": "asked after the results were seen: these can only take trust away",
+  "curve": "running total in $, every 4 weeks from 2019-07-01, $100 a buy",
+  "rules": {
+   "momentum": {
+    "any_day": 0.2,
+    "without_doge": -1.28,
+    "by_source": {
+     "binance": [
+      335,
+      5.88
+     ],
+     "coinbase": [
+      99,
+      0.48
+     ],
+     "kraken": [
+      120,
+      -8.22
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 357,
+     "net": 5.32
+    },
+    "average_week": 12.96,
+    "weeks_up": 0.273,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 3671.0,
+      "low": 3446.0,
+      "high": 3841.0,
+      "worst_fall": 0.252
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 1016.0,
+      "low": 694.0,
+      "high": 1293.0,
+      "worst_fall": 0.487
+     }
+    },
+    "best_week": {
+     "week": "2020-11-16",
+     "buys": 1,
+     "made": 1322.35,
+     "of_total": 1032.6
+    },
+    "years_to_prove": 1121.0,
+    "curve": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -3.0,
+     -3.0,
+     -3.0,
+     24.0,
+     -10.0,
+     -10.0,
+     14.0,
+     17.0,
+     19.0,
+     20.0,
+     28.0,
+     28.0,
+     28.0,
+     28.0,
+     19.0,
+     202.0,
+     2104.0,
+     1350.0,
+     1341.0,
+     1736.0,
+     1654.0,
+     1654.0,
+     1640.0,
+     1652.0,
+     1618.0,
+     1836.0,
+     2128.0,
+     1943.0,
+     1943.0,
+     1943.0,
+     1943.0,
+     1942.0,
+     1884.0,
+     1884.0,
+     1884.0,
+     1889.0,
+     1845.0,
+     1834.0,
+     1834.0,
+     1810.0,
+     1810.0,
+     1802.0,
+     1845.0,
+     1814.0,
+     1798.0,
+     1761.0,
+     1760.0,
+     1760.0,
+     1730.0,
+     1687.0,
+     1684.0,
+     1684.0,
+     1763.0,
+     1818.0,
+     1954.0,
+     1807.0,
+     2838.0,
+     3384.0,
+     2917.0,
+     3184.0,
+     2958.0,
+     2988.0,
+     2911.0,
+     2866.0,
+     2732.0,
+     2869.0,
+     3296.0,
+     2743.0,
+     2698.0,
+     2664.0,
+     2606.0,
+     2600.0,
+     4299.0,
+     3179.0,
+     3738.0,
+     2748.0,
+     3012.0,
+     2423.0,
+     2401.0,
+     2152.0,
+     2053.0,
+     760.0,
+     762.0,
+     890.0,
+     1118.0,
+     1633.0,
+     1295.0,
+     1145.0,
+     1228.0,
+     1191.0,
+     1532.0,
+     1175.0,
+     1048.0
+    ]
+   },
+   "breakout": {
+    "any_day": -0.27,
+    "without_doge": -0.51,
+    "by_source": {
+     "binance": [
+      338,
+      4.33
+     ],
+     "coinbase": [
+      94,
+      -1.14
+     ],
+     "kraken": [
+      68,
+      -14.35
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 308,
+     "net": 3.12
+    },
+    "average_week": 4.39,
+    "weeks_up": 0.308,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 2730.0,
+      "low": 2560.0,
+      "high": 2874.0,
+      "worst_fall": 0.394
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 1676.0,
+      "low": 1617.0,
+      "high": 1742.0,
+      "worst_fall": 0.265
+     }
+    },
+    "best_week": {
+     "week": "2026-04-06",
+     "buys": 5,
+     "made": 1230.27,
+     "of_total": 380.19
+    },
+    "years_to_prove": 6790.0,
+    "curve": [
+     0.0,
+     0.0,
+     -7.0,
+     -21.0,
+     -21.0,
+     -21.0,
+     -21.0,
+     14.0,
+     -17.0,
+     -17.0,
+     6.0,
+     9.0,
+     3.0,
+     24.0,
+     30.0,
+     26.0,
+     26.0,
+     26.0,
+     15.0,
+     174.0,
+     220.0,
+     150.0,
+     154.0,
+     547.0,
+     489.0,
+     489.0,
+     489.0,
+     509.0,
+     476.0,
+     701.0,
+     986.0,
+     850.0,
+     850.0,
+     833.0,
+     785.0,
+     778.0,
+     746.0,
+     746.0,
+     727.0,
+     730.0,
+     739.0,
+     724.0,
+     724.0,
+     695.0,
+     699.0,
+     699.0,
+     788.0,
+     740.0,
+     726.0,
+     709.0,
+     709.0,
+     724.0,
+     717.0,
+     670.0,
+     670.0,
+     666.0,
+     788.0,
+     808.0,
+     826.0,
+     751.0,
+     1828.0,
+     2032.0,
+     1765.0,
+     1950.0,
+     1813.0,
+     1869.0,
+     1695.0,
+     1442.0,
+     1426.0,
+     1481.0,
+     1912.0,
+     1312.0,
+     1270.0,
+     1188.0,
+     1017.0,
+     1177.0,
+     2197.0,
+     1178.0,
+     2067.0,
+     1136.0,
+     1311.0,
+     591.0,
+     340.0,
+     228.0,
+     368.0,
+     -504.0,
+     -537.0,
+     -670.0,
+     -197.0,
+     430.0,
+     499.0,
+     260.0,
+     430.0,
+     737.0,
+     780.0,
+     573.0,
+     440.0
+    ]
+   },
+   "crash_dip": {
+    "any_day": -1.89,
+    "without_doge": 2.41,
+    "by_source": {
+     "binance": [
+      151,
+      3.3
+     ],
+     "coinbase": [
+      62,
+      3.32
+     ],
+     "kraken": [
+      103,
+      1.21
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 185,
+     "net": 2.71
+    },
+    "average_week": 2.69,
+    "weeks_up": 0.5,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 1056.0,
+      "low": 993.0,
+      "high": 1116.0,
+      "worst_fall": 0.346
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 982.0,
+      "low": 964.0,
+      "high": 999.0,
+      "worst_fall": 0.316
+     }
+    },
+    "best_week": {
+     "week": "2025-10-06",
+     "buys": 50,
+     "made": 901.37,
+     "of_total": 828.65
+    },
+    "years_to_prove": 57.0,
+    "curve": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     19.0,
+     19.0,
+     19.0,
+     30.0,
+     12.0,
+     71.0,
+     71.0,
+     71.0,
+     71.0,
+     71.0,
+     71.0,
+     71.0,
+     71.0,
+     59.0,
+     59.0,
+     59.0,
+     59.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     0.0,
+     0.0,
+     -2.0,
+     -2.0,
+     -2.0,
+     61.0,
+     3.0,
+     3.0,
+     3.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     9.0,
+     -164.0,
+     -163.0,
+     -286.0,
+     -337.0,
+     -305.0,
+     -232.0,
+     -240.0,
+     -142.0,
+     -121.0,
+     515.0,
+     892.0,
+     803.0,
+     820.0,
+     783.0,
+     945.0,
+     1034.0,
+     995.0,
+     976.0,
+     1037.0,
+     1002.0,
+     921.0,
+     866.0,
+     827.0,
+     792.0,
+     896.0
+    ],
+    "near": [
+     {
+      "set": {
+       "drop": -0.15,
+       "hold": 1
+      },
+      "trades": 871,
+      "older": -1.87,
+      "newer": -0.76
+     },
+     {
+      "set": {
+       "drop": -0.15,
+       "hold": 3
+      },
+      "trades": 804,
+      "older": -0.51,
+      "newer": 1.47
+     },
+     {
+      "set": {
+       "drop": -0.15,
+       "hold": 5
+      },
+      "trades": 745,
+      "older": -2.86,
+      "newer": -1.94
+     },
+     {
+      "set": {
+       "drop": -0.15,
+       "hold": 7
+      },
+      "trades": 698,
+      "older": -4.46,
+      "newer": -1.74
+     },
+     {
+      "set": {
+       "drop": -0.2,
+       "hold": 1
+      },
+      "trades": 334,
+      "older": -0.44,
+      "newer": -3.41
+     },
+     {
+      "set": {
+       "drop": -0.2,
+       "hold": 3
+      },
+      "trades": 316,
+      "older": 3.6,
+      "newer": 0.27
+     },
+     {
+      "set": {
+       "drop": -0.2,
+       "hold": 5
+      },
+      "trades": 302,
+      "older": -1.92,
+      "newer": -3.29
+     },
+     {
+      "set": {
+       "drop": -0.2,
+       "hold": 7
+      },
+      "trades": 290,
+      "older": -4.01,
+      "newer": -2.8
+     },
+     {
+      "set": {
+       "drop": -0.25,
+       "hold": 1
+      },
+      "trades": 141,
+      "older": 0.21,
+      "newer": -6.02
+     },
+     {
+      "set": {
+       "drop": -0.25,
+       "hold": 3
+      },
+      "trades": 132,
+      "older": 7.68,
+      "newer": 0.11
+     },
+     {
+      "set": {
+       "drop": -0.25,
+       "hold": 5
+      },
+      "trades": 127,
+      "older": 0.93,
+      "newer": -4.23
+     },
+     {
+      "set": {
+       "drop": -0.25,
+       "hold": 7
+      },
+      "trades": 123,
+      "older": -1.7,
+      "newer": -0.56
+     },
+     {
+      "set": {
+       "drop": -0.3,
+       "hold": 1
+      },
+      "trades": 82,
+      "older": -0.05,
+      "newer": -10.51
+     },
+     {
+      "set": {
+       "drop": -0.3,
+       "hold": 3
+      },
+      "trades": 79,
+      "older": 7.72,
+      "newer": 2.89
+     },
+     {
+      "set": {
+       "drop": -0.3,
+       "hold": 5
+      },
+      "trades": 77,
+      "older": 2.19,
+      "newer": -11.67
+     },
+     {
+      "set": {
+       "drop": -0.3,
+       "hold": 7
+      },
+      "trades": 74,
+      "older": -2.8,
+      "newer": 7.1
+     }
+    ],
+    "near_both_up": "3 of 16"
+   },
+   "trend_dip": {
+    "any_day": -1.79,
+    "without_doge": -0.64,
+    "by_source": {
+     "binance": [
+      324,
+      0.64
+     ],
+     "coinbase": [
+      80,
+      -1.75
+     ],
+     "kraken": [
+      80,
+      0.0
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 309,
+     "net": 0.91
+    },
+    "average_week": 1.43,
+    "weeks_up": 0.465,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 776.0,
+      "low": 738.0,
+      "high": 819.0,
+      "worst_fall": 0.456
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 719.0,
+      "low": 693.0,
+      "high": 745.0,
+      "worst_fall": 0.304
+     }
+    },
+    "best_week": {
+     "week": "2021-01-25",
+     "buys": 1,
+     "made": 381.99,
+     "of_total": 69.09
+    },
+    "years_to_prove": 5418.0,
+    "curve": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     3.0,
+     -10.0,
+     -10.0,
+     -11.0,
+     -13.0,
+     -13.0,
+     -13.0,
+     -10.0,
+     -14.0,
+     -14.0,
+     -14.0,
+     -14.0,
+     -14.0,
+     -14.0,
+     -16.0,
+     -16.0,
+     385.0,
+     393.0,
+     393.0,
+     393.0,
+     402.0,
+     402.0,
+     402.0,
+     402.0,
+     396.0,
+     404.0,
+     438.0,
+     450.0,
+     450.0,
+     450.0,
+     439.0,
+     440.0,
+     439.0,
+     439.0,
+     439.0,
+     439.0,
+     422.0,
+     421.0,
+     421.0,
+     399.0,
+     384.0,
+     372.0,
+     383.0,
+     395.0,
+     395.0,
+     395.0,
+     395.0,
+     395.0,
+     404.0,
+     382.0,
+     382.0,
+     382.0,
+     382.0,
+     414.0,
+     409.0,
+     412.0,
+     410.0,
+     378.0,
+     344.0,
+     371.0,
+     308.0,
+     308.0,
+     225.0,
+     227.0,
+     245.0,
+     235.0,
+     259.0,
+     175.0,
+     175.0,
+     175.0,
+     164.0,
+     140.0,
+     472.0,
+     411.0,
+     428.0,
+     492.0,
+     483.0,
+     466.0,
+     469.0,
+     424.0,
+     369.0,
+     390.0,
+     396.0,
+     355.0,
+     356.0,
+     184.0,
+     141.0,
+     136.0,
+     127.0,
+     112.0,
+     132.0,
+     91.0,
+     73.0
+    ]
+   },
+   "volume_burst": {
+    "any_day": -1.97,
+    "without_doge": -0.0,
+    "by_source": {
+     "binance": [
+      512,
+      1.25
+     ],
+     "coinbase": [
+      189,
+      1.12
+     ],
+     "kraken": [
+      124,
+      -2.52
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 395,
+     "net": 4.34
+    },
+    "average_week": 0.22,
+    "weeks_up": 0.36,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 1339.0,
+      "low": 1153.0,
+      "high": 1528.0,
+      "worst_fall": 0.594
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 183.0,
+      "low": 94.0,
+      "high": 261.0,
+      "worst_fall": 0.879
+     }
+    },
+    "best_week": {
+     "week": "2025-05-05",
+     "buys": 23,
+     "made": 810.0,
+     "of_total": 537.57
+    },
+    "years_to_prove": 440.0,
+    "curve": [
+     0.0,
+     0.0,
+     -7.0,
+     -3.0,
+     -3.0,
+     -3.0,
+     -5.0,
+     17.0,
+     7.0,
+     7.0,
+     9.0,
+     9.0,
+     9.0,
+     51.0,
+     51.0,
+     51.0,
+     51.0,
+     46.0,
+     44.0,
+     54.0,
+     38.0,
+     38.0,
+     28.0,
+     421.0,
+     421.0,
+     457.0,
+     459.0,
+     457.0,
+     445.0,
+     525.0,
+     514.0,
+     489.0,
+     476.0,
+     447.0,
+     434.0,
+     431.0,
+     384.0,
+     330.0,
+     331.0,
+     331.0,
+     311.0,
+     311.0,
+     311.0,
+     354.0,
+     361.0,
+     361.0,
+     383.0,
+     392.0,
+     392.0,
+     369.0,
+     359.0,
+     363.0,
+     338.0,
+     338.0,
+     309.0,
+     306.0,
+     394.0,
+     377.0,
+     459.0,
+     403.0,
+     1108.0,
+     1221.0,
+     1231.0,
+     1246.0,
+     1239.0,
+     1275.0,
+     1273.0,
+     1265.0,
+     1207.0,
+     1273.0,
+     1539.0,
+     1562.0,
+     1442.0,
+     1206.0,
+     1127.0,
+     1329.0,
+     1993.0,
+     1989.0,
+     2214.0,
+     2123.0,
+     2176.0,
+     1876.0,
+     1552.0,
+     1332.0,
+     1721.0,
+     1271.0,
+     1120.0,
+     1008.0,
+     1096.0,
+     1111.0,
+     908.0,
+     702.0,
+     577.0,
+     938.0,
+     905.0,
+     744.0,
+     546.0
+    ]
+   },
+   "weekend": {
+    "any_day": -1.87,
+    "without_doge": -1.82,
+    "by_source": {
+     "binance": [
+      4298,
+      -1.94
+     ],
+     "coinbase": [
+      1383,
+      -1.53
+     ],
+     "kraken": [
+      1214,
+      -1.53
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 3969,
+     "net": -1.93
+    },
+    "average_week": -1.33,
+    "weeks_up": 0.297,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 95.0,
+      "low": 80.0,
+      "high": 99.0,
+      "worst_fall": 0.905
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 294.0,
+      "low": 190.0,
+      "high": 559.0,
+      "worst_fall": 0.734
+     }
+    },
+    "best_week": {
+     "week": "2026-08-03",
+     "buys": 49,
+     "made": 810.53,
+     "of_total": -12311.39
+    },
+    "years_to_prove": null,
+    "curve": [
+     -29.0,
+     -37.0,
+     -47.0,
+     -48.0,
+     -55.0,
+     -71.0,
+     -72.0,
+     -66.0,
+     -97.0,
+     -113.0,
+     -103.0,
+     -119.0,
+     -129.0,
+     -124.0,
+     -130.0,
+     -141.0,
+     -147.0,
+     -158.0,
+     -141.0,
+     -57.0,
+     -19.0,
+     -35.0,
+     -40.0,
+     -27.0,
+     -89.0,
+     -73.0,
+     -80.0,
+     -50.0,
+     -67.0,
+     -77.0,
+     -69.0,
+     -105.0,
+     -135.0,
+     -89.0,
+     -163.0,
+     -172.0,
+     -225.0,
+     -191.0,
+     -231.0,
+     -246.0,
+     -223.0,
+     -261.0,
+     -304.0,
+     -309.0,
+     -350.0,
+     -356.0,
+     -366.0,
+     -389.0,
+     -419.0,
+     -431.0,
+     -528.0,
+     -676.0,
+     -733.0,
+     -741.0,
+     -841.0,
+     -869.0,
+     -842.0,
+     -797.0,
+     -1007.0,
+     -1133.0,
+     -921.0,
+     -895.0,
+     -859.0,
+     -965.0,
+     -976.0,
+     -868.0,
+     -1231.0,
+     -1502.0,
+     -1526.0,
+     -1327.0,
+     -1185.0,
+     -1630.0,
+     -3380.0,
+     -3390.0,
+     -4395.0,
+     -5083.0,
+     -5225.0,
+     -5409.0,
+     -4629.0,
+     -4106.0,
+     -5020.0,
+     -4967.0,
+     -4369.0,
+     -5049.0,
+     -5036.0,
+     -7263.0,
+     -8094.0,
+     -9000.0,
+     -10049.0,
+     -10235.0,
+     -9988.0,
+     -10516.0,
+     -9647.0,
+     -10149.0,
+     -10483.0,
+     -11776.0,
+     -12057.0
+    ]
+   },
+   "bitcoin_lead": {
+    "without_doge": -1.49,
+    "by_source": {
+     "binance": [
+      1291,
+      -1.49
+     ],
+     "coinbase": [
+      515,
+      -1.48
+     ],
+     "kraken": [
+      0,
+      null
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 1168,
+     "net": -1.42
+    },
+    "average_week": -1.4,
+    "weeks_up": 0.131,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 99.0,
+      "low": 93.0,
+      "high": 114.0,
+      "worst_fall": 0.901
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 467.0,
+      "low": 428.0,
+      "high": 513.0,
+      "worst_fall": 0.544
+     }
+    },
+    "best_week": {
+     "week": "2024-09-16",
+     "buys": 6,
+     "made": 87.37,
+     "of_total": -2682.23
+    },
+    "years_to_prove": null,
+    "curve": [
+     -25.0,
+     -33.0,
+     -42.0,
+     -51.0,
+     -66.0,
+     -69.0,
+     -71.0,
+     -74.0,
+     -74.0,
+     -81.0,
+     -88.0,
+     -101.0,
+     -107.0,
+     -109.0,
+     -106.0,
+     -106.0,
+     -111.0,
+     -125.0,
+     -134.0,
+     -119.0,
+     -98.0,
+     -153.0,
+     -177.0,
+     -167.0,
+     -209.0,
+     -238.0,
+     -240.0,
+     -251.0,
+     -261.0,
+     -257.0,
+     -281.0,
+     -289.0,
+     -288.0,
+     -285.0,
+     -293.0,
+     -308.0,
+     -308.0,
+     -318.0,
+     -334.0,
+     -376.0,
+     -382.0,
+     -389.0,
+     -416.0,
+     -428.0,
+     -429.0,
+     -433.0,
+     -440.0,
+     -454.0,
+     -496.0,
+     -522.0,
+     -522.0,
+     -522.0,
+     -522.0,
+     -529.0,
+     -537.0,
+     -538.0,
+     -562.0,
+     -589.0,
+     -602.0,
+     -655.0,
+     -649.0,
+     -677.0,
+     -708.0,
+     -733.0,
+     -733.0,
+     -774.0,
+     -793.0,
+     -795.0,
+     -708.0,
+     -757.0,
+     -954.0,
+     -921.0,
+     -980.0,
+     -919.0,
+     -1140.0,
+     -1175.0,
+     -1237.0,
+     -1243.0,
+     -1247.0,
+     -1281.0,
+     -1285.0,
+     -1282.0,
+     -1301.0,
+     -1302.0,
+     -1445.0,
+     -1415.0,
+     -1436.0,
+     -1541.0,
+     -1588.0,
+     -1642.0,
+     -1767.0,
+     -1812.0,
+     -1830.0,
+     -1868.0,
+     -1904.0,
+     -1907.0,
+     -2385.0
+    ]
+   },
+   "bitcoin_weather": {
+    "any_day": -1.94,
+    "without_doge": -2.83,
+    "by_source": {
+     "binance": [
+      887,
+      12.83
+     ],
+     "coinbase": [
+      296,
+      -1.74
+     ],
+     "kraken": [
+      317,
+      -8.94
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 880,
+     "net": 10.78
+    },
+    "average_week": 110.87,
+    "weeks_up": 0.275,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 13483.0,
+      "low": 12833.0,
+      "high": 14432.0,
+      "worst_fall": 0.123
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 878.0,
+      "low": 580.0,
+      "high": 1577.0,
+      "worst_fall": 0.329
+     }
+    },
+    "best_week": {
+     "week": "2020-10-05",
+     "buys": 1,
+     "made": 12015.62,
+     "of_total": 8028.7
+    },
+    "years_to_prove": 126.0,
+    "curve": [
+     -40.0,
+     -49.0,
+     -58.0,
+     -58.0,
+     -58.0,
+     -58.0,
+     -54.0,
+     -6.0,
+     -47.0,
+     -47.0,
+     -25.0,
+     -22.0,
+     -32.0,
+     -47.0,
+     -43.0,
+     -61.0,
+     -64.0,
+     -57.0,
+     -39.0,
+     208.0,
+     2765.0,
+     1791.0,
+     1994.0,
+     11963.0,
+     11934.0,
+     11934.0,
+     11934.0,
+     12016.0,
+     11964.0,
+     12196.0,
+     12531.0,
+     12377.0,
+     12377.0,
+     12377.0,
+     12252.0,
+     12277.0,
+     12214.0,
+     12214.0,
+     12214.0,
+     12208.0,
+     12173.0,
+     12144.0,
+     12134.0,
+     12174.0,
+     12174.0,
+     12178.0,
+     12299.0,
+     12240.0,
+     12233.0,
+     12222.0,
+     12143.0,
+     12225.0,
+     12209.0,
+     12161.0,
+     12161.0,
+     12121.0,
+     12414.0,
+     12870.0,
+     12952.0,
+     12789.0,
+     14487.0,
+     15449.0,
+     13886.0,
+     13990.0,
+     13804.0,
+     13897.0,
+     13553.0,
+     13239.0,
+     13597.0,
+     13931.0,
+     15144.0,
+     13801.0,
+     11595.0,
+     11287.0,
+     11287.0,
+     12328.0,
+     15210.0,
+     11794.0,
+     13767.0,
+     12625.0,
+     11731.0,
+     9224.0,
+     8723.0,
+     8723.0,
+     9303.0,
+     7647.0,
+     7647.0,
+     6739.0,
+     8127.0,
+     8361.0,
+     8288.0,
+     7921.0,
+     8050.0,
+     8832.0,
+     9198.0,
+     8029.0,
+     8029.0
+    ]
+   },
+   "leaders": {
+    "any_day": -0.19,
+    "without_doge": 2.97,
+    "by_source": {
+     "binance": [
+      140,
+      12.29
+     ],
+     "coinbase": [
+      51,
+      -4.67
+     ],
+     "kraken": [
+      63,
+      -9.69
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 220,
+     "net": -0.43
+    },
+    "average_week": 3.1,
+    "weeks_up": 0.323,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 1872.0,
+      "low": 1872.0,
+      "high": 1872.0,
+      "worst_fall": 0.495
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 1414.0,
+      "low": 1414.0,
+      "high": 1414.0,
+      "worst_fall": 0.279
+     }
+    },
+    "best_week": {
+     "week": "2024-02-26",
+     "buys": 2,
+     "made": 625.65,
+     "of_total": 872.06
+    },
+    "years_to_prove": 374.0,
+    "curve": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -41.0,
+     -101.0,
+     634.0,
+     1138.0,
+     1031.0,
+     1265.0,
+     1276.0,
+     1375.0,
+     1230.0,
+     1163.0,
+     1295.0,
+     1297.0,
+     1325.0,
+     1253.0,
+     1015.0,
+     917.0,
+     808.0,
+     826.0,
+     825.0,
+     707.0,
+     893.0,
+     724.0,
+     929.0,
+     785.0,
+     616.0,
+     528.0,
+     458.0,
+     267.0,
+     239.0,
+     290.0,
+     662.0,
+     809.0,
+     837.0,
+     743.0,
+     830.0,
+     1084.0,
+     1143.0,
+     1019.0,
+     861.0
+    ],
+    "near": [
+     {
+      "set": {
+       "look": 7,
+       "top": 1,
+       "min_coins": 10
+      },
+      "trades": 134,
+      "older": 0.54,
+      "newer": 0.64
+     },
+     {
+      "set": {
+       "look": 7,
+       "top": 3,
+       "min_coins": 10
+      },
+      "trades": 345,
+      "older": 1.96,
+      "newer": -3.64
+     },
+     {
+      "set": {
+       "look": 7,
+       "top": 5,
+       "min_coins": 10
+      },
+      "trades": 522,
+      "older": -0.25,
+      "newer": -3.47
+     },
+     {
+      "set": {
+       "look": 14,
+       "top": 1,
+       "min_coins": 10
+      },
+      "trades": 103,
+      "older": 9.4,
+      "newer": 1.57
+     },
+     {
+      "set": {
+       "look": 14,
+       "top": 3,
+       "min_coins": 10
+      },
+      "trades": 254,
+      "older": 2.88,
+      "newer": 4.36
+     },
+     {
+      "set": {
+       "look": 14,
+       "top": 5,
+       "min_coins": 10
+      },
+      "trades": 378,
+      "older": 0.7,
+      "newer": 3.88
+     },
+     {
+      "set": {
+       "look": 21,
+       "top": 1,
+       "min_coins": 10
+      },
+      "trades": 91,
+      "older": 1.95,
+      "newer": 2.51
+     },
+     {
+      "set": {
+       "look": 21,
+       "top": 3,
+       "min_coins": 10
+      },
+      "trades": 206,
+      "older": 5.33,
+      "newer": 6.58
+     },
+     {
+      "set": {
+       "look": 21,
+       "top": 5,
+       "min_coins": 10
+      },
+      "trades": 302,
+      "older": 3.57,
+      "newer": 7.28
+     },
+     {
+      "set": {
+       "look": 28,
+       "top": 1,
+       "min_coins": 10
+      },
+      "trades": 78,
+      "older": 5.76,
+      "newer": 10.4
+     },
+     {
+      "set": {
+       "look": 28,
+       "top": 3,
+       "min_coins": 10
+      },
+      "trades": 182,
+      "older": 1.34,
+      "newer": 1.69
+     },
+     {
+      "set": {
+       "look": 28,
+       "top": 5,
+       "min_coins": 10
+      },
+      "trades": 251,
+      "older": 2.15,
+      "newer": 1.15
+     }
+    ],
+    "near_both_up": "10 of 12"
+   },
+   "new_listing": {
+    "any_day": -3.53,
+    "without_doge": -0.03,
+    "by_source": {
+     "binance": [
+      33,
+      5.71
+     ],
+     "coinbase": [
+      18,
+      -14.13
+     ],
+     "kraken": [
+      25,
+      1.86
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 50,
+     "net": -2.82
+    },
+    "average_week": -3.82,
+    "weeks_up": 0.216,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 980.0,
+      "low": 980.0,
+      "high": 980.0,
+      "worst_fall": 0.498
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 777.0,
+      "low": 777.0,
+      "high": 777.0,
+      "worst_fall": 0.261
+     }
+    },
+    "best_week": {
+     "week": "2025-06-30",
+     "buys": 2,
+     "made": 631.6,
+     "of_total": -19.56
+    },
+    "years_to_prove": null,
+    "curve": [
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -71.0,
+     -71.0,
+     -71.0,
+     -71.0,
+     -71.0,
+     -71.0,
+     -71.0,
+     -71.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -98.0,
+     -102.0,
+     -102.0,
+     -102.0,
+     -102.0,
+     -102.0,
+     -102.0,
+     -181.0,
+     -181.0,
+     -181.0,
+     -181.0,
+     -181.0,
+     -181.0,
+     -146.0,
+     -144.0,
+     -141.0,
+     -141.0,
+     -141.0,
+     -139.0,
+     -139.0,
+     -176.0,
+     -176.0,
+     -176.0,
+     -176.0,
+     -183.0,
+     103.0,
+     92.0,
+     453.0,
+     402.0,
+     293.0,
+     133.0,
+     32.0,
+     -178.0,
+     -202.0,
+     -219.0,
+     436.0,
+     354.0,
+     304.0,
+     278.0,
+     204.0,
+     204.0,
+     204.0,
+     247.0,
+     220.0,
+     214.0,
+     210.0,
+     152.0,
+     152.0,
+     152.0,
+     152.0,
+     61.0,
+     -20.0,
+     -20.0,
+     -20.0
+    ]
+   },
+   "exit_stop_target": {
+    "any_day": -1.62,
+    "without_doge": -1.49,
+    "by_source": {
+     "binance": [
+      567,
+      -0.43
+     ],
+     "coinbase": [
+      139,
+      -1.78
+     ],
+     "kraken": [
+      102,
+      -3.32
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 517,
+     "net": -0.58
+    },
+    "average_week": -2.73,
+    "weeks_up": 0.381,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 585.0,
+      "low": 423.0,
+      "high": 792.0,
+      "worst_fall": 0.715
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 467.0,
+      "low": 356.0,
+      "high": 597.0,
+      "worst_fall": 0.639
+     }
+    },
+    "best_week": {
+     "week": "2025-04-21",
+     "buys": 39,
+     "made": 451.72,
+     "of_total": -827.12
+    },
+    "years_to_prove": null,
+    "curve": [
+     0.0,
+     0.0,
+     -7.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     -17.0,
+     12.0,
+     12.0,
+     12.0,
+     28.0,
+     30.0,
+     30.0,
+     41.0,
+     41.0,
+     41.0,
+     41.0,
+     41.0,
+     24.0,
+     89.0,
+     100.0,
+     100.0,
+     100.0,
+     166.0,
+     193.0,
+     193.0,
+     193.0,
+     207.0,
+     190.0,
+     219.0,
+     224.0,
+     224.0,
+     224.0,
+     207.0,
+     191.0,
+     182.0,
+     183.0,
+     183.0,
+     166.0,
+     161.0,
+     142.0,
+     142.0,
+     142.0,
+     208.0,
+     208.0,
+     208.0,
+     281.0,
+     288.0,
+     277.0,
+     259.0,
+     259.0,
+     274.0,
+     270.0,
+     243.0,
+     243.0,
+     239.0,
+     311.0,
+     301.0,
+     267.0,
+     267.0,
+     579.0,
+     505.0,
+     459.0,
+     508.0,
+     478.0,
+     532.0,
+     372.0,
+     205.0,
+     170.0,
+     228.0,
+     379.0,
+     243.0,
+     213.0,
+     142.0,
+     51.0,
+     323.0,
+     606.0,
+     550.0,
+     1217.0,
+     665.0,
+     624.0,
+     373.0,
+     267.0,
+     216.0,
+     338.0,
+     -217.0,
+     -234.0,
+     -531.0,
+     -444.0,
+     -656.0,
+     -748.0,
+     -897.0,
+     -874.0,
+     -593.0,
+     -820.0,
+     -824.0,
+     -864.0
+    ]
+   },
+   "exit_trailing": {
+    "any_day": 0.48,
+    "without_doge": 3.6,
+    "by_source": {
+     "binance": [
+      294,
+      6.72
+     ],
+     "coinbase": [
+      84,
+      1.93
+     ],
+     "kraken": [
+      62,
+      -4.77
+     ]
+    },
+    "only_busy_coins": {
+     "what": "$1,000,000 a day traded",
+     "trades": 281,
+     "net": 3.21
+    },
+    "average_week": 8.21,
+    "weeks_up": 0.312,
+    "account": {
+     "all": {
+      "start": 1000,
+      "middle": 2890.0,
+      "low": 2508.0,
+      "high": 3045.0,
+      "worst_fall": 0.27
+     },
+     "newer": {
+      "start": 1000,
+      "middle": 968.0,
+      "low": 905.0,
+      "high": 1314.0,
+      "worst_fall": 0.331
+     }
+    },
+    "best_week": {
+     "week": "2025-04-21",
+     "buys": 27,
+     "made": 1369.23,
+     "of_total": 1843.1
+    },
+    "years_to_prove": 279.0,
+    "curve": [
+     0.0,
+     0.0,
+     -7.0,
+     -2.0,
+     -5.0,
+     -23.0,
+     -28.0,
+     6.0,
+     -31.0,
+     -31.0,
+     -7.0,
+     -5.0,
+     -17.0,
+     43.0,
+     43.0,
+     43.0,
+     43.0,
+     43.0,
+     32.0,
+     191.0,
+     103.0,
+     103.0,
+     103.0,
+     406.0,
+     388.0,
+     388.0,
+     388.0,
+     409.0,
+     360.0,
+     585.0,
+     897.0,
+     882.0,
+     882.0,
+     865.0,
+     813.0,
+     806.0,
+     750.0,
+     750.0,
+     731.0,
+     734.0,
+     742.0,
+     726.0,
+     726.0,
+     692.0,
+     692.0,
+     692.0,
+     782.0,
+     731.0,
+     693.0,
+     676.0,
+     654.0,
+     668.0,
+     661.0,
+     608.0,
+     601.0,
+     594.0,
+     716.0,
+     907.0,
+     1005.0,
+     877.0,
+     2098.0,
+     2359.0,
+     2294.0,
+     2478.0,
+     2285.0,
+     2342.0,
+     2109.0,
+     1848.0,
+     1882.0,
+     1872.0,
+     2368.0,
+     1836.0,
+     1778.0,
+     1708.0,
+     1544.0,
+     1746.0,
+     3059.0,
+     2668.0,
+     3543.0,
+     2680.0,
+     2804.0,
+     1968.0,
+     1863.0,
+     1733.0,
+     1809.0,
+     753.0,
+     726.0,
+     543.0,
+     1259.0,
+     1704.0,
+     1299.0,
+     1078.0,
+     1912.0,
+     2309.0,
+     2447.0,
+     1989.0,
+     1825.0
+    ],
+    "near": [
+     {
+      "set": {
+       "high": 10,
+       "trail": 0.15
+      },
+      "trades": 923,
+      "older": -0.34,
+      "newer": -0.3
+     },
+     {
+      "set": {
+       "high": 10,
+       "trail": 0.25
+      },
+      "trades": 714,
+      "older": -2.08,
+      "newer": -2.38
+     },
+     {
+      "set": {
+       "high": 10,
+       "trail": 0.35
+      },
+      "trades": 558,
+      "older": -7.21,
+      "newer": -6.09
+     },
+     {
+      "set": {
+       "high": 20,
+       "trail": 0.15
+      },
+      "trades": 533,
+      "older": 5.69,
+      "newer": 2.6
+     },
+     {
+      "set": {
+       "high": 20,
+       "trail": 0.25
+      },
+      "trades": 440,
+      "older": 6.06,
+      "newer": 1.33
+     },
+     {
+      "set": {
+       "high": 20,
+       "trail": 0.35
+      },
+      "trades": 377,
+      "older": 0.97,
+      "newer": -4.48
+     },
+     {
+      "set": {
+       "high": 40,
+       "trail": 0.15
+      },
+      "trades": 303,
+      "older": 7.15,
+      "newer": 4.83
+     },
+     {
+      "set": {
+       "high": 40,
+       "trail": 0.25
+      },
+      "trades": 265,
+      "older": 5.88,
+      "newer": 3.87
+     },
+     {
+      "set": {
+       "high": 40,
+       "trail": 0.35
+      },
+      "trades": 242,
+      "older": 1.86,
+      "newer": -2.74
+     }
+    ],
+    "near_both_up": "4 of 9"
+   }
+  }
+ },
+ "second": {
+  "kind": "tested",
+  "written_first": "a476d1e91463c08071ecef103db1437ff3a996ce",
+  "coins": [
+   "MEW",
+   "PONKE",
+   "SAMO",
+   "BODEN",
+   "BRETT",
+   "SLERF",
+   "MYRO",
+   "ELON",
+   "KISHU",
+   "AKITA",
+   "HOGE",
+   "SAFEMOON",
+   "SAFEMOON1",
+   "SQUID",
+   "LADYS",
+   "AIDOGE",
+   "BALD",
+   "WOJAK",
+   "BITCOIN",
+   "CORGIAI",
+   "COQ",
+   "SMOG",
+   "VOLT",
+   "DOBO",
+   "SAITAMA",
+   "PIT",
+   "CHILLGUY"
+  ],
+  "n": 27,
+  "left_out": [],
+  "broken_prices_removed": 5,
+  "amendment": {
+   "when": "2026-12-26 about 17:31 New York, after the first run printed impossible numbers (one $100 'Buy the crash' trade worth $1 billion) and before the second run",
+   "found": "the free daily prices hold broken prints: DogeBonk 'fell' 99.9996% for one day and came back, Pitbull and Saitama jump a million times over",
+   "fix": "a price more than 5 times away from the middle of the 11 prices around it is thrown out; a coin that still moves 100 times or more in one step after that is left out and named. This looks a few days ahead to find broken prints; it is a repair of the data, never a signal.",
+   "raw_run": "net per $100 before the repair: momentum 16.54, breakout 16.68, crash_dip 2361643.69, trend_dip -3.41, weekend 86.35, bitcoin_weather 997563.40, leaders -5.05, exit_trailing 45.98"
+  },
+  "why": "The first sample is made of coins that still have a pair on a big exchange, so it leans to survivors. m-data found one price a day for memes that never got there or fell off: SafeMoon, Squid Game, Saitama, Libra, Hawk Tuah and others. If a rule only works on the famous ones, this shows it.",
+  "costs": "1.5% a side (about 3% a round trip): an estimate for a decentralised pool. Kind: SafeMoon took a 10% tax on each trade and Squid Game buyers could not sell at all.",
+  "holds_up": 2,
+  "rules": [
+   {
+    "id": 1,
+    "key": "momentum",
+    "name": "Momentum",
+    "all": {
+     "trades": 472,
+     "weeks": 199,
+     "net": 6.75,
+     "median": -9.25,
+     "win": 0.301,
+     "btc": -0.13,
+     "total": 3184.36
+    },
+    "older": {
+     "trades": 375,
+     "weeks": 157,
+     "net": 9.6,
+     "median": -8.57,
+     "win": 0.315,
+     "btc": 0.69,
+     "total": 3598.31
+    },
+    "newer": {
+     "trades": 97,
+     "weeks": 42,
+     "net": -4.27,
+     "median": -10.32,
+     "win": 0.247,
+     "btc": -3.27,
+     "total": -413.95
+    },
+    "no_best_trade": 4.54,
+    "no_best_5pct": -9.46,
+    "no_best_week": 2.72,
+    "best": {
+     "coin": "ELON",
+     "t0": 1633478400,
+     "pnl": 1045.32
+    },
+    "stopped": 1,
+    "stopped_at_last_price": 6.95,
+    "coins": 27,
+    "coins_up": 13,
+    "drawdown": 4728.69,
+    "before_costs": 10.02,
+    "holds_up": false
+   },
+   {
+    "id": 2,
+    "key": "breakout",
+    "name": "Breakout",
+    "all": {
+     "trades": 672,
+     "weeks": 202,
+     "net": 13.83,
+     "median": -8.17,
+     "win": 0.269,
+     "btc": -0.11,
+     "total": 9291.45
+    },
+    "older": {
+     "trades": 494,
+     "weeks": 157,
+     "net": 21.38,
+     "median": -9.15,
+     "win": 0.306,
+     "btc": 0.52,
+     "total": 10562.3
+    },
+    "newer": {
+     "trades": 178,
+     "weeks": 45,
+     "net": -7.14,
+     "median": -7.67,
+     "win": 0.169,
+     "btc": -1.85,
+     "total": -1270.85
+    },
+    "no_best_trade": 5.25,
+    "no_best_5pct": -7.6,
+    "no_best_week": 5.31,
+    "best": {
+     "coin": "AKITA",
+     "t0": 1618272000,
+     "pnl": 5771.85
+    },
+    "stopped": 2,
+    "stopped_at_last_price": 14.18,
+    "coins": 27,
+    "coins_up": 16,
+    "drawdown": 13268.75,
+    "before_costs": 17.31,
+    "holds_up": false
+   },
+   {
+    "id": 3,
+    "key": "crash_dip",
+    "name": "Buy the crash",
+    "all": {
+     "trades": 372,
+     "weeks": 177,
+     "net": 39.51,
+     "median": -2.41,
+     "win": 0.452,
+     "btc": -1.32,
+     "total": 14696.76
+    },
+    "older": {
+     "trades": 306,
+     "weeks": 141,
+     "net": 45.33,
+     "median": -1.37,
+     "win": 0.471,
+     "btc": -1.33,
+     "total": 13871.18
+    },
+    "newer": {
+     "trades": 66,
+     "weeks": 36,
+     "net": 12.51,
+     "median": -3.94,
+     "win": 0.364,
+     "btc": -1.25,
+     "total": 825.58
+    },
+    "no_best_trade": 12.38,
+    "no_best_5pct": -0.5,
+    "no_best_week": 12.38,
+    "best": {
+     "coin": "AKITA",
+     "t0": 1618358400,
+     "pnl": 10104.32
+    },
+    "stopped": 0,
+    "stopped_at_last_price": 39.51,
+    "coins": 27,
+    "coins_up": 22,
+    "drawdown": 467.3,
+    "before_costs": 43.78,
+    "holds_up": true
+   },
+   {
+    "id": 4,
+    "key": "trend_dip",
+    "name": "Dip in an uptrend",
+    "all": {
+     "trades": 385,
+     "weeks": 134,
+     "net": -3.73,
+     "median": -3.75,
+     "win": 0.319,
+     "btc": -1.08,
+     "total": -1437.44
+    },
+    "older": {
+     "trades": 298,
+     "weeks": 108,
+     "net": -3.5,
+     "median": -3.59,
+     "win": 0.342,
+     "btc": -0.84,
+     "total": -1043.03
+    },
+    "newer": {
+     "trades": 87,
+     "weeks": 26,
+     "net": -4.53,
+     "median": -3.79,
+     "win": 0.241,
+     "btc": -1.88,
+     "total": -394.4
+    },
+    "no_best_trade": -3.85,
+    "no_best_5pct": -5.43,
+    "no_best_week": -4.1,
+    "best": {
+     "coin": "BRETT",
+     "t0": 1746489600,
+     "pnl": 40.01
+    },
+    "stopped": 0,
+    "stopped_at_last_price": -3.73,
+    "coins": 27,
+    "coins_up": 2,
+    "drawdown": 1441.18,
+    "before_costs": -0.78,
+    "holds_up": false
+   },
+   {
+    "id": 6,
+    "key": "weekend",
+    "name": "Weekend",
+    "all": {
+     "trades": 5369,
+     "weeks": 303,
+     "net": -2.64,
+     "median": -3.74,
+     "win": 0.253,
+     "btc": -1.84,
+     "total": -14164.01
+    },
+    "older": {
+     "trades": 4089,
+     "weeks": 250,
+     "net": -2.59,
+     "median": -3.94,
+     "win": 0.266,
+     "btc": -1.81,
+     "total": -10583.14
+    },
+    "newer": {
+     "trades": 1280,
+     "weeks": 53,
+     "net": -2.8,
+     "median": -3.33,
+     "win": 0.212,
+     "btc": -1.94,
+     "total": -3580.88
+    },
+    "no_best_trade": -2.74,
+    "no_best_5pct": -4.89,
+    "no_best_week": -2.83,
+    "best": {
+     "coin": "KISHU",
+     "t0": 1620432000,
+     "pnl": 555.92
+    },
+    "stopped": 0,
+    "stopped_at_last_price": -2.64,
+    "coins": 27,
+    "coins_up": 0,
+    "drawdown": 15514.29,
+    "before_costs": 0.35,
+    "holds_up": false
+   },
+   {
+    "id": 8,
+    "key": "bitcoin_weather",
+    "name": "Only in bitcoin sunshine",
+    "all": {
+     "trades": 1089,
+     "weeks": 69,
+     "net": 38.77,
+     "median": -6.49,
+     "win": 0.243,
+     "btc": 1.11,
+     "total": 42217.93
+    },
+    "older": {
+     "trades": 841,
+     "weeks": 61,
+     "net": 50.93,
+     "median": -6.46,
+     "win": 0.259,
+     "btc": 1.47,
+     "total": 42829.99
+    },
+    "newer": {
+     "trades": 248,
+     "weeks": 8,
+     "net": -2.47,
+     "median": -6.52,
+     "win": 0.19,
+     "btc": -0.14,
+     "total": -612.06
+    },
+    "no_best_trade": 29.84,
+    "no_best_5pct": -7.51,
+    "no_best_week": 29.92,
+    "best": {
+     "coin": "SAFEMOON1",
+     "t0": 1615680000,
+     "pnl": 9755.95
+    },
+    "stopped": 1,
+    "stopped_at_last_price": 38.87,
+    "coins": 27,
+    "coins_up": 19,
+    "drawdown": 6530.29,
+    "before_costs": 43.02,
+    "holds_up": false
+   },
+   {
+    "id": 9,
+    "key": "leaders",
+    "name": "Weekly leaders",
+    "all": {
+     "trades": 385,
+     "weeks": 216,
+     "net": -3.88,
+     "median": -7.94,
+     "win": 0.27,
+     "btc": -1.36,
+     "total": -1495.52
+    },
+    "older": {
+     "trades": 299,
+     "weeks": 170,
+     "net": -4.64,
+     "median": -7.88,
+     "win": 0.278,
+     "btc": -1.01,
+     "total": -1386.15
+    },
+    "newer": {
+     "trades": 86,
+     "weeks": 46,
+     "net": -1.27,
+     "median": -8.45,
+     "win": 0.244,
+     "btc": -2.61,
+     "total": -109.37
+    },
+    "no_best_trade": -4.64,
+    "no_best_5pct": -9.32,
+    "no_best_week": -4.59,
+    "best": {
+     "coin": "KISHU",
+     "t0": 1776643200,
+     "pnl": 284.94
+    },
+    "stopped": 0,
+    "stopped_at_last_price": -3.88,
+    "coins": 27,
+    "coins_up": 8,
+    "drawdown": 1639.88,
+    "before_costs": -0.94,
+    "holds_up": false
+   },
+   {
+    "id": 12,
+    "key": "exit_trailing",
+    "name": "Breakout, trailing stop",
+    "all": {
+     "trades": 481,
+     "weeks": 188,
+     "net": 42.77,
+     "median": -14.72,
+     "win": 0.331,
+     "btc": 1.48,
+     "total": 20574.6
+    },
+    "older": {
+     "trades": 385,
+     "weeks": 148,
+     "net": 52.91,
+     "median": -13.89,
+     "win": 0.351,
+     "btc": 2.04,
+     "total": 20370.96
+    },
+    "newer": {
+     "trades": 96,
+     "weeks": 40,
+     "net": 2.12,
+     "median": -18.99,
+     "win": 0.25,
+     "btc": -0.77,
+     "total": 203.64
+    },
+    "no_best_trade": 11.21,
+    "no_best_5pct": -5.82,
+    "no_best_week": 11.02,
+    "best": {
+     "coin": "AKITA",
+     "t0": 1618272000,
+     "pnl": 15191.65
+    },
+    "stopped": 2,
+    "stopped_at_last_price": 43.27,
+    "coins": 27,
+    "coins_up": 20,
+    "drawdown": 3046.06,
+    "before_costs": 47.15,
+    "holds_up": true
+   }
+  ],
+  "hold_every_coin": {
+   "trades": 27,
+   "weeks": 24,
+   "net": -78.26,
+   "median": -94.7,
+   "win": 0.037,
+   "btc": 12.98,
+   "total": -2113.04
+  }
  }
 }

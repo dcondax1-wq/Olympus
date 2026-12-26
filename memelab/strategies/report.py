@@ -49,11 +49,15 @@ def main():
         a = A[r["key"]]
         L.append(row(r["id"], m(r["all"]["total"], 0), m(-r["drawdown"], 0), "$" + format(int(r["most_money_in"]), ","), "%s to %s" % tuple(m(x) for x in r["range_90"]), m(r["before_costs"]), "%.1f%%" % r["break_even_cost"], m(r["double_costs"]),
                      "%.0f%%" % (100 * a["weeks_up"]), "$" + format(int(a["account"]["all"]["middle"]), ","), "$" + format(int(a["account"]["newer"]["middle"]), ",")))
+    f = d["first_run"]
+    moved = [r["name"] for r in d["rules"] if f["net"][r["key"]][1] != r["verdict"]]
+    L += ["", "**The fee was raised after the first run.** %s A round trip went from $%.2f to $%.2f per $100. Net per buy before -> after: %s. Verdicts that changed: %s. (`rules.json` still says 0.6%%, because it is the file written first and is not touched.)" % (
+        f["why"], f["round_trip_cost"], d["round_trip_cost"], ", ".join("%s %s -> %s" % (r["name"], m(f["net"][r["key"]][0]), m(r["all"]["net"])) for r in d["rules"]), ", ".join(moved) or "none")]
     L += ["", "Totals and falls are for $100 in every signal. The $1,000 account holds ten $100 buys at most (simulated, the middle of 300 draws when there were more signals than room); "
           "its big older-half numbers are mostly one Dogecoin run in 2020-21. The model's costs are a percentage, so $25 and $500 buys give the same percent; a real thin coin costs more at $500.", "",
           "## Why the pluses are not trusted", ""]
     w = A["crash_dip"]["best_week"]
-    L.append("- **%s:** %d buys look like a lot, but the single week of %s (%d coins bought in the same crash) made %s of its %s. Without that week: %s a buy. Of %s nearby settings, %s were up in both halves." % (
+    L.append("- **%s:** %d buys look like a lot, but the single week of %s (%d coins bought in the same crash) made %s, the whole result is %s. Without that week: %s a buy. Of %s nearby settings, %s were up in both halves." % (
         c["name"], c["all"]["trades"], w["week"], w["buys"], m(w["made"], 0), m(w["of_total"], 0), m(c["no_best_week"]), len(A["crash_dip"]["near"]), A["crash_dip"]["near_both_up"].split(" ")[0]))
     q = A["leaders"]
     L.append("- **%s:** the steadiest one (%s nearby settings up in both halves), but %s a buy on coins that trade $1 million a day or more, and it needs coins that turned out famous." % (by["leaders"]["name"], q["near_both_up"], m(q["only_busy_coins"]["net"])))
@@ -65,14 +69,15 @@ def main():
     s = d.get("second")
     if s:
         L += ["## The forgotten coins: the same rules on %d others" % s["n"], "",
-              "SafeMoon, Squid Game, Libra, Hawk Tuah and others (one free price a day, from m-data; written down in `rules_second.json` before the run, commit `%s`). Costs %s" % (s["written_first"][:8], s["costs"]), "",
+              "SafeMoon, Squid Game, Saitama, Pitbull and others (one free price a day, from m-data; written down in `rules_second.json` before the run, commit `%s`). Costs %s" % (s["written_first"][:8], s["costs"]), "",
               row("Rule", "Buys", "Net per $100", "Middle buy", "Older half", "Newer half", "Without best buy", "Without best 5%"), row(*["---"] * 8)]
         L += [row(r["name"], format(r["all"]["trades"], ","), m(r["all"]["net"]), m(r["all"]["median"]), m(r["older"]["net"]), m(r["newer"]["net"]), m(r["no_best_trade"]), m(r["no_best_5pct"])) for r in s["rules"]]
         hh = s["hold_every_coin"]
         L += ["", "Held to the end: %d%% ended up, the middle one kept $%.0f of $100. %d of %d rules were up in both halves (%s), every one of them minus without its best 5%%." % (
             round(100 * hh["win"]), 100 + hh["median"], s["holds_up"], len(s["rules"]), ", ".join(r["name"] for r in s["rules"] if r["holds_up"])),
-            "**This source is dirty and flatters:** the first run printed $1 billion for one $100 buy, so %d broken prices were removed AFTER that was seen, and %s were left out. Buying after a \"crash\" is exactly what a wrong low price rewards, "
-            "and nobody knows if $100 could really have been traded that day. Read it as a warning about data, not as a win. Some of these coins are also in the first list, with a longer history here." % (s["broken_prices_removed"], " and ".join(s["left_out"])), ""]
+            "**This source is dirty and flatters:** the first run printed $1 billion for one $100 buy, so broken prices were removed AFTER that was seen (m-data mended its file at the source, %d more went out here). Hawk Tuah and Libra were in the first run and are out now, "
+            "because m-data could not tie their prices to the right coin; both crashed, so this sample leans a little to the good side. Buying after a \"crash\" is exactly what a wrong low price rewards, "
+            "and nobody knows if $100 could really have been traded that day. Read it as a warning about data, not as a win. Some of these coins are also in the first list, with a longer history here." % s["broken_prices_removed"], ""]
     P = d.get("pools")
     L += ["## New pools (a first count)", ""]
     if P and any(r["sold"] for r in P["rules"]):

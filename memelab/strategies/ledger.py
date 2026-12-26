@@ -18,17 +18,19 @@ def main(done):
     h, w = d["hold_every_coin"], A["crash_dip"]["best_week"]
     it += [
         dict(t="Buying all %d meme coins and holding: %d%% ended up, the middle one kept $%.0f of $100 (bitcoin same days: $%.0f)." % (h["trades"], round(100 * h["win"]), 100 + h["median"], 100 + h["btc"]), k="result", p=md),
-        dict(t="Buying crashes looks like the best idea, but one single week (%s, %d coins in the same crash) made %s of its %s." % (w["week"], w["buys"], m(w["made"], 0), m(w["of_total"], 0)), k="found", p=md),
-        dict(t="Second check on %d forgotten coins (SafeMoon, Squid Game, Libra...): %d of %d rules up in both halves, and all of them minus without their best 5%%." % (s["n"], s["holds_up"], len(s["rules"])), k="test", p=md),
+        dict(t="Buying crashes looks like the best idea, but one single week (%s, %d coins in the same crash) made %s, all the others together lost money (whole result %s)." % (w["week"], w["buys"], m(w["made"], 0), m(w["of_total"], 0)), k="found", p=md),
+        dict(t="Second check on %d forgotten coins (SafeMoon, Squid Game, Saitama...): %d of %d rules up in both halves, and all of them minus without their best 5%%." % (s["n"], s["holds_up"], len(s["rules"])), k="test", p=md),
         dict(t="Coinbase hourly candles sometimes hold a whole month in one hour, which leaks the future into any test: found, filtered, test added.", k="found", p=js + "fetch.py"),
-        dict(t="Free daily prices of dead coins hold broken prints (a $100 buy \"became\" $1 billion): %d removed, 2 coins left out." % s["broken_prices_removed"], k="found", p=js + "second.py"),
+        dict(t="Free daily prices of dead coins hold broken prints (a $100 buy \"became\" $1 billion): found, filtered here, and since mended in m-data's file.", k="found", p=js + "second.py"),
         dict(t="A list of %d memes with dead and delisted ones kept in (%d stopped trading), and who is missing said out loud." % (d["universe"]["n"], d["universe"]["stopped"]), k="new", p=js + "universe.json"),
         dict(t="The rules were saved before the test ran, a test proves no rule can see the future, and four rules were written twice in different code: all trades matched.", k="new", p="memelab/tests/test_strategies.py")]
+    f = d["first_run"]
+    it.append(dict(t="Exchange fee raised from 0.6%% to 0.9%% a side after the first run (red team's finding): a $100 round trip now costs $%.2f instead of $%.2f. All 12 rules rerun, no rule or mark changed, %d still pass." % (d["round_trip_cost"], f["round_trip_cost"], d["passed"]), k="fix", p=md))
     P = d.get("pools")
     left = ["Nothing is proven: the best looking rule would need about %d years of the same results (estimate)." % min(a["years_to_prove"] for a in A.values() if a.get("years_to_prove")),
-            "For m-data: check Coinbase hourly bars for whole weeks or months in one hour (memelab/strategies/fetch.py clean_hours), and DefiLlama daily prices for broken prints (second.py repair). DOBO, PIT, SAITAMA, SQUID and WOJAK have them.",
+            "For m-data: check Coinbase hourly bars for whole weeks or months in one hour (memelab/strategies/fetch.py clean_hours), and DefiLlama daily prices for broken prints (second.py repair). The daily file is already mended.",
             "For m-paper: if paper rules are wanted, 'Buy the crash' and 'Weekly leaders' with the exact settings in rules.json are the two worth recording forward. Paper only.",
-            "Costs are the shared estimates, not quotes; a thin Kraken coin costs more than 1.4% a round trip."]
+            "Costs are the shared estimates, not quotes; a thin Kraken coin costs more than %.1f%% a round trip." % d["round_trip_cost"]]
     if P and any(r["sold"] for r in P["rules"]):
         for r in P["rules"]:
             if r["sold"]:

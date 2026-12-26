@@ -3,6 +3,7 @@ import unittest
 
 import numpy as np
 
+from memelab import costs
 from memelab.strategies import engine as E, fetch as F, pools as P, score as S, second as Z
 
 MON = 1704067200                                  # Mon 2024-01-01
@@ -121,7 +122,7 @@ class ByHand(unittest.TestCase):
         self.assertEqual(E.rsi(np.array([3.0, 2.0, 1.0]), 2)[2], 0.0)
 
     def test_flat_price_costs_one_round_trip(self):
-        self.assertAlmostEqual(E.money(1, 1), -1.39, 2)
+        self.assertAlmostEqual(E.money(1, 1), 100 * ((1 - costs.LISTED_FEE) * (1 - costs.LISTED_SLIP)) ** 2 - 100, 9)
 
 
 class Scores(unittest.TestCase):
