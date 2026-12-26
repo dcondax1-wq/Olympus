@@ -1,0 +1,1669 @@
+{
+ "made": "2026-12-26",
+ "coins": [
+  {
+   "coin": "CAT",
+   "source": "binance",
+   "pair": "1000CAT",
+   "id": "simon-s-cat",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "CHEEMS",
+   "source": "binance",
+   "pair": "1000CHEEMS",
+   "id": "cheems-token",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BABYDOGE",
+   "source": "binance",
+   "pair": "1MBABYDOGE",
+   "id": "baby-doge-coin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "ACT",
+   "source": "binance",
+   "pair": "ACT",
+   "id": "act-i-the-ai-prophecy",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "AIXBT",
+   "source": "binance",
+   "pair": "AIXBT",
+   "id": "aixbt",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "ANIME",
+   "source": "binance",
+   "pair": "ANIME",
+   "id": "anime",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BANANAS31",
+   "source": "binance",
+   "pair": "BANANAS31",
+   "id": "banana-for-scale-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BOME",
+   "source": "binance",
+   "pair": "BOME",
+   "id": "book-of-meme",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BONK",
+   "source": "binance",
+   "pair": "BONK",
+   "id": "bonk",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "DOGE",
+   "source": "binance",
+   "pair": "DOGE",
+   "id": "dogecoin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "DOGS",
+   "source": "binance",
+   "pair": "DOGS",
+   "id": "dogs-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "FLOKI",
+   "source": "binance",
+   "pair": "FLOKI",
+   "id": "floki",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "GIGGLE",
+   "source": "binance",
+   "pair": "GIGGLE",
+   "id": "giggle-fund",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MARSCOIN",
+   "source": "binance",
+   "pair": "MARSCOIN",
+   "id": "marscoin-4",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MEME",
+   "source": "binance",
+   "pair": "MEME",
+   "id": "memecoin-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MUBARAK",
+   "source": "binance",
+   "pair": "MUBARAK",
+   "id": "mubarak",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "NEIRO",
+   "source": "binance",
+   "pair": "NEIRO",
+   "id": "neiro-3",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "NOT",
+   "source": "binance",
+   "pair": "NOT",
+   "id": "notcoin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "ORDI",
+   "source": "binance",
+   "pair": "ORDI",
+   "id": "ordinals",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PENGU",
+   "source": "binance",
+   "pair": "PENGU",
+   "id": "pudgy-penguins",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PEOPLE",
+   "source": "binance",
+   "pair": "PEOPLE",
+   "id": "constitutiondao",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PEPE",
+   "source": "binance",
+   "pair": "PEPE",
+   "id": "pepe",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "SHIB",
+   "source": "binance",
+   "pair": "SHIB",
+   "id": "shiba-inu",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "TRUMP",
+   "source": "binance",
+   "pair": "TRUMP",
+   "id": "official-trump",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "TST",
+   "source": "binance",
+   "pair": "TST",
+   "id": "test-3",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "TURBO",
+   "source": "binance",
+   "pair": "TURBO",
+   "id": "turbo",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "TUT",
+   "source": "binance",
+   "pair": "TUT",
+   "id": "tutorial",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "WIF",
+   "source": "binance",
+   "pair": "WIF",
+   "id": "dogwifcoin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "币安人生",
+   "source": "binance",
+   "pair": "币安人生",
+   "id": "bianrensheng",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "牛来",
+   "source": "binance",
+   "pair": "牛来",
+   "id": "niu-lai",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BASECAT",
+   "source": "coinbase",
+   "pair": "BASECAT",
+   "id": "basecat",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BIRB",
+   "source": "coinbase",
+   "pair": "BIRB",
+   "id": "moonbirds",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BLUECHIP",
+   "source": "coinbase",
+   "pair": "BLUECHIP",
+   "id": "blue-chip-4",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "DEGEN",
+   "source": "coinbase",
+   "pair": "DEGEN",
+   "id": "degen-base",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "DOGINME",
+   "source": "coinbase",
+   "pair": "DOGINME",
+   "id": "doginme",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "DRB",
+   "source": "coinbase",
+   "pair": "DRB",
+   "id": "debtreliefbot",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "FARTCOIN",
+   "source": "coinbase",
+   "pair": "FARTCOIN",
+   "id": "fartcoin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "GHST",
+   "source": "coinbase",
+   "pair": "GHST",
+   "id": "aavegotchi",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "GIGA",
+   "source": "coinbase",
+   "pair": "GIGA",
+   "id": "gigachad-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "KEYCAT",
+   "source": "coinbase",
+   "pair": "KEYCAT",
+   "id": "keyboard-cat-base",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MOODENG",
+   "source": "coinbase",
+   "pair": "MOODENG",
+   "id": "moo-deng",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "NOICE",
+   "source": "coinbase",
+   "pair": "NOICE",
+   "id": "noice",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "POPCAT",
+   "source": "coinbase",
+   "pair": "POPCAT",
+   "id": "popcat",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "SPX",
+   "source": "coinbase",
+   "pair": "SPX",
+   "id": "spx6900",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "TOSHI",
+   "source": "coinbase",
+   "pair": "TOSHI",
+   "id": "toshi",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "TROLL",
+   "source": "coinbase",
+   "pair": "TROLL",
+   "id": "troll-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "USELESS",
+   "source": "coinbase",
+   "pair": "USELESS",
+   "id": "useless-3",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BERT",
+   "source": "kraken",
+   "pair": "BERTUSD",
+   "id": "bertram-the-pomeranian",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BILLY",
+   "source": "kraken",
+   "pair": "BILLYUSD",
+   "id": "billion-dollar-cat-runes",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "BODEN",
+   "source": "kraken",
+   "pair": "BODENUSD",
+   "id": "jeo-boden",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "CHILLHOUSE",
+   "source": "kraken",
+   "pair": "CHILLHOUSEUSD",
+   "id": "chill-house",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "COQ",
+   "source": "kraken",
+   "pair": "COQUSD",
+   "id": "coq-inu",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "DOG",
+   "source": "kraken",
+   "pair": "DOGUSD",
+   "id": "dog-go-to-the-moon-rune",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "FWOG",
+   "source": "kraken",
+   "pair": "FWOGUSD",
+   "id": "fwog",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "GIB",
+   "source": "kraken",
+   "pair": "GIBUSD",
+   "id": "_",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "GOAT",
+   "source": "kraken",
+   "pair": "GOATUSD",
+   "id": "goatseus-maximus",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "GRIFFAIN",
+   "source": "kraken",
+   "pair": "GRIFFAINUSD",
+   "id": "griffain",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "LAPTOP",
+   "source": "kraken",
+   "pair": "LAPTOPUSD",
+   "id": "hunter-biden-s-laptop-3",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "LION",
+   "source": "kraken",
+   "pair": "LIONUSD",
+   "id": "loaded-lions",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "LOFI",
+   "source": "kraken",
+   "pair": "LOFIUSD",
+   "id": "lofi-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MELANIA",
+   "source": "kraken",
+   "pair": "MELANIAUSD",
+   "id": "melania-meme",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MEW",
+   "source": "kraken",
+   "pair": "MEWUSD",
+   "id": "cat-in-a-dogs-world",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "MIM",
+   "source": "kraken",
+   "pair": "MIMUSD",
+   "id": "magic-internet-money-runes",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "NPC",
+   "source": "kraken",
+   "pair": "NPCUSD",
+   "id": "non-playable-coin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PEP",
+   "source": "kraken",
+   "pair": "PEPUSD",
+   "id": "pepecoin-network",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PEPECOIN",
+   "source": "kraken",
+   "pair": "PEPECOINUSD",
+   "id": "pepecoin-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PONKE",
+   "source": "kraken",
+   "pair": "PONKEUSD",
+   "id": "ponke",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "PUPS",
+   "source": "kraken",
+   "pair": "PUPSUSD",
+   "id": "rune-pups",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "REKT",
+   "source": "kraken",
+   "pair": "REKTUSD",
+   "id": "rekt-4",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "SAMO",
+   "source": "kraken",
+   "pair": "SAMOUSD",
+   "id": "samoyedcoin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "SIGMA",
+   "source": "kraken",
+   "pair": "SIGMAUSD",
+   "id": "sigma",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "SNEK",
+   "source": "kraken",
+   "pair": "SNEKUSD",
+   "id": "snek",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "UFD",
+   "source": "kraken",
+   "pair": "UFDUSD",
+   "id": "unicorn-fart-dust",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "USDUC",
+   "source": "kraken",
+   "pair": "USDUCUSD",
+   "id": "unstable-coin",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "VINE",
+   "source": "kraken",
+   "pair": "VINEUSD",
+   "id": "vine",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "WAR",
+   "source": "kraken",
+   "pair": "WARUSD",
+   "id": "war-2",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "WOJAK",
+   "source": "kraken",
+   "pair": "WOJAKUSD",
+   "id": "wojak-5",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "ZEREBRO",
+   "source": "kraken",
+   "pair": "ZEREBROUSD",
+   "id": "zerebro",
+   "why": "meme list, price matches"
+  },
+  {
+   "coin": "SATS",
+   "source": "binance",
+   "pair": "1000SATS",
+   "id": null,
+   "why": "ordinals meme, not on the list any more"
+  },
+  {
+   "coin": "BROCCOLI714",
+   "source": "binance",
+   "pair": "BROCCOLI714",
+   "id": null,
+   "why": "named after a dog, Feb 2025"
+  },
+  {
+   "coin": "PNUT",
+   "source": "binance",
+   "pair": "PNUT",
+   "id": null,
+   "why": "delisted here 2026-12-16, so its price no longer matches"
+  },
+  {
+   "coin": "MOG",
+   "source": "coinbase",
+   "pair": "MOG",
+   "id": null,
+   "why": "trading stopped 2026-12-19; longer history here than on Kraken"
+  },
+  {
+   "coin": "APU",
+   "source": "kraken",
+   "pair": "APUUSD",
+   "id": null,
+   "why": "last trade Oct 2026"
+  },
+  {
+   "coin": "NOBODY",
+   "source": "kraken",
+   "pair": "NOBODYUSD",
+   "id": null,
+   "why": "last trade Oct 2026"
+  },
+  {
+   "coin": "SUNDOG",
+   "source": "kraken",
+   "pair": "SUNDOGUSD",
+   "id": null,
+   "why": "last trade early Dec 2026"
+  },
+  {
+   "coin": "SBR",
+   "source": "kraken",
+   "pair": "SBRUSD",
+   "id": null,
+   "why": "last trade Sep 2026"
+  },
+  {
+   "coin": "M",
+   "source": "kraken",
+   "pair": "MUSD",
+   "id": null,
+   "why": "last trade Sep 2026"
+  },
+  {
+   "coin": "JAILSTOOL",
+   "source": "kraken",
+   "pair": "JAILSTOOLUSD",
+   "id": null,
+   "why": "Barstool joke coin, not on the list any more"
+  },
+  {
+   "coin": "HPOS10I",
+   "source": "kraken",
+   "pair": "HPOS10IUSD",
+   "id": null,
+   "why": "joke coin, other ticker on the list"
+  },
+  {
+   "coin": "BABYSHARK",
+   "source": "kraken",
+   "pair": "BABYSHARKUSD",
+   "id": null,
+   "why": "meme, not on the list"
+  }
+ ],
+ "not_matched": [
+  {
+   "name": "AI",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.0102,
+   "listed": [
+    [
+     "artificial-inu-3",
+     0.02725
+    ],
+    [
+     "any-inu",
+     5.16495e-07
+    ]
+   ]
+  },
+  {
+   "name": "ALPHA",
+   "source": "binance",
+   "last": "2025-07-04",
+   "price": 0.0097,
+   "listed": [
+    [
+     "alpha-4",
+     0.0001231
+    ]
+   ]
+  },
+  {
+   "name": "ALT",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.00392,
+   "listed": [
+    [
+     "alt",
+     0.00014775
+    ]
+   ]
+  },
+  {
+   "name": "ANT",
+   "source": "binance",
+   "last": "2024-02-20",
+   "price": 7.407,
+   "listed": [
+    [
+     "antminer",
+     0.00036883
+    ]
+   ]
+  },
+  {
+   "name": "AVA",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.1771,
+   "listed": [
+    [
+     "ava-ai",
+     0.00599071
+    ]
+   ]
+  },
+  {
+   "name": "BEAR",
+   "source": "binance",
+   "last": "2020-03-31",
+   "price": 11.16,
+   "listed": [
+    [
+     "teddy-bear",
+     3.323e-09
+    ],
+    [
+     "bearxrpl",
+     0.00195269
+    ]
+   ]
+  },
+  {
+   "name": "BLZ",
+   "source": "binance",
+   "last": "2024-12-25",
+   "price": 0.0582,
+   "listed": [
+    [
+     "bluzo",
+     0.0020205
+    ]
+   ]
+  },
+  {
+   "name": "BTC",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 49907.12,
+   "listed": [
+    [
+     "buy-the-cat",
+     0.00032494
+    ],
+    [
+     "bitcoin-second-chance",
+     0.00959346
+    ]
+   ]
+  },
+  {
+   "name": "BULL",
+   "source": "binance",
+   "last": "2020-03-31",
+   "price": 1370.28,
+   "listed": [
+    [
+     "tron-bull",
+     0.00081064
+    ],
+    [
+     "the-bull",
+     0.00030344
+    ]
+   ]
+  },
+  {
+   "name": "GHST",
+   "source": "binance",
+   "last": "2026-02-13",
+   "price": 0.108,
+   "listed": [
+    [
+     "aavegotchi",
+     0.04234919
+    ]
+   ]
+  },
+  {
+   "name": "HIVE",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.0289,
+   "listed": [
+    [
+     "hive-token",
+     0.0009462
+    ]
+   ]
+  },
+  {
+   "name": "JOE",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.0163,
+   "listed": [
+    [
+     "joe-coin",
+     0.00285281
+    ],
+    [
+     "emotiguy",
+     0.00011538
+    ]
+   ]
+  },
+  {
+   "name": "LUNA",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.02784,
+   "listed": [
+    [
+     "luna-by-virtuals",
+     0.00195783
+    ]
+   ]
+  },
+  {
+   "name": "MASK",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.223,
+   "listed": [
+    [
+     "catwifmask",
+     0.00110622
+    ]
+   ]
+  },
+  {
+   "name": "OMNI",
+   "source": "binance",
+   "last": "2025-09-29",
+   "price": 3.88,
+   "listed": [
+    [
+     "omnicat",
+     4.5e-06
+    ]
+   ]
+  },
+  {
+   "name": "ONE",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.000891,
+   "listed": [
+    [
+     "justonesui",
+     0.00036078
+    ]
+   ]
+  },
+  {
+   "name": "OPEN",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.0789,
+   "listed": [
+    [
+     "open-tony",
+     3.272e-05
+    ]
+   ]
+  },
+  {
+   "name": "PNUT",
+   "source": "binance",
+   "last": "2026-12-16",
+   "price": 0.0082,
+   "listed": [
+    [
+     "peanut-the-squirrel",
+     0.01291747
+    ]
+   ]
+  },
+  {
+   "name": "PUMP",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.003177,
+   "listed": [
+    [
+     "big-pump",
+     1.50169e-07
+    ]
+   ]
+  },
+  {
+   "name": "QI",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.001395,
+   "listed": [
+    [
+     "quantum-inu-2",
+     0.00054821
+    ]
+   ]
+  },
+  {
+   "name": "RONIN",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.0309,
+   "listed": [
+    [
+     "ronin-2",
+     0.00085528
+    ]
+   ]
+  },
+  {
+   "name": "TURTLE",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.0246,
+   "listed": [
+    [
+     "turtle-2",
+     7.584e-05
+    ]
+   ]
+  },
+  {
+   "name": "USDC",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 1.00061,
+   "listed": [
+    [
+     "upsidedowncat-3",
+     0.00039479
+    ]
+   ]
+  },
+  {
+   "name": "XRP",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 0.8191,
+   "listed": [
+    [
+     "harrypotterobamapacman8inu",
+     0.00120854
+    ]
+   ]
+  },
+  {
+   "name": "ZEN",
+   "source": "binance",
+   "last": "2026-12-25",
+   "price": 3.353,
+   "listed": [
+    [
+     "zendawg",
+     0.00027991
+    ]
+   ]
+  },
+  {
+   "name": "AI",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.01202,
+   "listed": [
+    [
+     "artificial-inu-3",
+     0.02725
+    ],
+    [
+     "any-inu",
+     5.16495e-07
+    ]
+   ]
+  },
+  {
+   "name": "ALT",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.003894,
+   "listed": [
+    [
+     "alt",
+     0.00014775
+    ]
+   ]
+  },
+  {
+   "name": "ANT",
+   "source": "coinbase",
+   "last": "2024-01-05",
+   "price": 5.66,
+   "listed": [
+    [
+     "antminer",
+     0.00036883
+    ]
+   ]
+  },
+  {
+   "name": "BLZ",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.00534,
+   "listed": [
+    [
+     "bluzo",
+     0.0020205
+    ]
+   ]
+  },
+  {
+   "name": "BOBA",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.006677,
+   "listed": [
+    [
+     "bobacat",
+     0.00014903
+    ]
+   ]
+  },
+  {
+   "name": "BTC",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 49231.48,
+   "listed": [
+    [
+     "buy-the-cat",
+     0.00032494
+    ],
+    [
+     "bitcoin-second-chance",
+     0.00959346
+    ]
+   ]
+  },
+  {
+   "name": "CLANKER",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 8.48,
+   "listed": [
+    [
+     "clanker-terminal",
+     0.00013282
+    ]
+   ]
+  },
+  {
+   "name": "FIGHT",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.02242,
+   "listed": [
+    [
+     "fight",
+     0.0001373
+    ],
+    [
+     "fight-to-maga",
+     0.00013036
+    ]
+   ]
+  },
+  {
+   "name": "FOX",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.00262,
+   "listed": [
+    [
+     "robin-hood-2",
+     0.00010584
+    ]
+   ]
+  },
+  {
+   "name": "MASK",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.22001,
+   "listed": [
+    [
+     "catwifmask",
+     0.00110622
+    ]
+   ]
+  },
+  {
+   "name": "MOG",
+   "source": "coinbase",
+   "last": "2026-12-19",
+   "price": 6e-08,
+   "listed": [
+    [
+     "mog-coin",
+     5.2535e-08
+    ]
+   ]
+  },
+  {
+   "name": "MONA",
+   "source": "coinbase",
+   "last": "2024-01-04",
+   "price": 265.76,
+   "listed": [
+    [
+     "monacoin",
+     0.02003619
+    ]
+   ]
+  },
+  {
+   "name": "OMNI",
+   "source": "coinbase",
+   "last": "2026-08-07",
+   "price": 0.201,
+   "listed": [
+    [
+     "omnicat",
+     4.5e-06
+    ]
+   ]
+  },
+  {
+   "name": "PNUT",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.00513,
+   "listed": [
+    [
+     "peanut-the-squirrel",
+     0.01291747
+    ]
+   ]
+  },
+  {
+   "name": "PUMP",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.003113,
+   "listed": [
+    [
+     "big-pump",
+     1.50169e-07
+    ]
+   ]
+  },
+  {
+   "name": "QI",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.001396,
+   "listed": [
+    [
+     "quantum-inu-2",
+     0.00054821
+    ]
+   ]
+  },
+  {
+   "name": "RARI",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.0813,
+   "listed": [
+    [
+     "no-risk-no-rari",
+     0.00016969
+    ]
+   ]
+  },
+  {
+   "name": "RONIN",
+   "source": "coinbase",
+   "last": "2026-03-30",
+   "price": 0.085,
+   "listed": [
+    [
+     "ronin-2",
+     0.00085528
+    ]
+   ]
+  },
+  {
+   "name": "UP",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.04442,
+   "listed": [
+    [
+     "up-token-2",
+     0.068523
+    ]
+   ]
+  },
+  {
+   "name": "XRP",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 0.8037,
+   "listed": [
+    [
+     "harrypotterobamapacman8inu",
+     0.00120854
+    ]
+   ]
+  },
+  {
+   "name": "ZEN",
+   "source": "coinbase",
+   "last": "2026-12-26",
+   "price": 3.282,
+   "listed": [
+    [
+     "zendawg",
+     0.00027991
+    ]
+   ]
+  },
+  {
+   "name": "AI",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0121,
+   "listed": [
+    [
+     "artificial-inu-3",
+     0.02725
+    ],
+    [
+     "any-inu",
+     5.16495e-07
+    ]
+   ]
+  },
+  {
+   "name": "ALPHA",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0001972,
+   "listed": [
+    [
+     "alpha-4",
+     0.0001231
+    ]
+   ]
+  },
+  {
+   "name": "ALT",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.00391,
+   "listed": [
+    [
+     "alt",
+     0.00014775
+    ]
+   ]
+  },
+  {
+   "name": "APU",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0,
+   "listed": [
+    [
+     "apu-s-club",
+     8.19e-06
+    ]
+   ]
+  },
+  {
+   "name": "AVA",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.175,
+   "listed": [
+    [
+     "ava-ai",
+     0.00599071
+    ]
+   ]
+  },
+  {
+   "name": "BASED",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.05867,
+   "listed": [
+    [
+     "based-coin",
+     3.32e-06
+    ]
+   ]
+  },
+  {
+   "name": "BLZ",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.005319,
+   "listed": [
+    [
+     "bluzo",
+     0.0020205
+    ]
+   ]
+  },
+  {
+   "name": "BOB",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.00114,
+   "listed": [
+    [
+     "build-on-bnb",
+     3.864e-09
+    ],
+    [
+     "bob-3",
+     0.04188447
+    ],
+    [
+     "bob-token",
+     4.61673e-07
+    ]
+   ]
+  },
+  {
+   "name": "BOBA",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0065,
+   "listed": [
+    [
+     "bobacat",
+     0.00014903
+    ]
+   ]
+  },
+  {
+   "name": "CLANKER",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 8.46,
+   "listed": [
+    [
+     "clanker-terminal",
+     0.00013282
+    ]
+   ]
+  },
+  {
+   "name": "CLOUD",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0435,
+   "listed": [
+    [
+     "crypto-clouds",
+     0.00107022
+    ]
+   ]
+  },
+  {
+   "name": "DNA",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.13795,
+   "listed": [
+    [
+     "dna",
+     2.946e-12
+    ]
+   ]
+  },
+  {
+   "name": "FIGHT",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.02226,
+   "listed": [
+    [
+     "fight",
+     0.0001373
+    ],
+    [
+     "fight-to-maga",
+     0.00013036
+    ]
+   ]
+  },
+  {
+   "name": "FOLD",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.02403,
+   "listed": [
+    [
+     "the-fold",
+     0.00013483
+    ]
+   ]
+  },
+  {
+   "name": "GEN",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.02612,
+   "listed": [
+    [
+     "generational-wealth",
+     2.43535e-10
+    ]
+   ]
+  },
+  {
+   "name": "JOE",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.01575,
+   "listed": [
+    [
+     "joe-coin",
+     0.00285281
+    ],
+    [
+     "emotiguy",
+     0.00011538
+    ]
+   ]
+  },
+  {
+   "name": "LUNA",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 3.548e-05,
+   "listed": [
+    [
+     "luna-by-virtuals",
+     0.00195783
+    ]
+   ]
+  },
+  {
+   "name": "M",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0,
+   "listed": [
+    [
+     "memecore",
+     0.494541
+    ]
+   ]
+  },
+  {
+   "name": "MASK",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.2197,
+   "listed": [
+    [
+     "catwifmask",
+     0.00110622
+    ]
+   ]
+  },
+  {
+   "name": "NOBODY",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0,
+   "listed": [
+    [
+     "nobody-sausage",
+     0.00019968
+    ]
+   ]
+  },
+  {
+   "name": "ONE",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.09648,
+   "listed": [
+    [
+     "justonesui",
+     0.00036078
+    ]
+   ]
+  },
+  {
+   "name": "OPEN",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.07712,
+   "listed": [
+    [
+     "open-tony",
+     3.272e-05
+    ]
+   ]
+  },
+  {
+   "name": "PACK",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.003469,
+   "listed": [
+    [
+     "moonflow-2",
+     4.583e-05
+    ],
+    [
+     "the-brotherhood",
+     0.00017285
+    ]
+   ]
+  },
+  {
+   "name": "PNUT",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.025,
+   "listed": [
+    [
+     "peanut-the-squirrel",
+     0.01291747
+    ]
+   ]
+  },
+  {
+   "name": "PUMP",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.003116,
+   "listed": [
+    [
+     "big-pump",
+     1.50169e-07
+    ]
+   ]
+  },
+  {
+   "name": "QI",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.001393,
+   "listed": [
+    [
+     "quantum-inu-2",
+     0.00054821
+    ]
+   ]
+  },
+  {
+   "name": "RARI",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.08198,
+   "listed": [
+    [
+     "no-risk-no-rari",
+     0.00016969
+    ]
+   ]
+  },
+  {
+   "name": "SAUCE",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.007358,
+   "listed": [
+    [
+     "saucecoin",
+     0.00208878
+    ]
+   ]
+  },
+  {
+   "name": "SBR",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0,
+   "listed": [
+    [
+     "strategic-bitcoin-reserve",
+     0.00933005
+    ]
+   ]
+  },
+  {
+   "name": "SONIC",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.01753,
+   "listed": [
+    [
+     "sonic-snipe-bot",
+     0.02454492
+    ]
+   ]
+  },
+  {
+   "name": "SUNDOG",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.0,
+   "listed": [
+    [
+     "sundog",
+     0.00058904
+    ]
+   ]
+  },
+  {
+   "name": "UP",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.04427,
+   "listed": [
+    [
+     "up-token-2",
+     0.068523
+    ]
+   ]
+  },
+  {
+   "name": "USDC",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.9998,
+   "listed": [
+    [
+     "upsidedowncat-3",
+     0.00039479
+    ]
+   ]
+  },
+  {
+   "name": "XRP",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.80237,
+   "listed": [
+    [
+     "harrypotterobamapacman8inu",
+     0.00120854
+    ]
+   ]
+  },
+  {
+   "name": "ZEUS",
+   "source": "kraken",
+   "last": "2026-12-26",
+   "price": 0.00388,
+   "listed": [
+    [
+     "pepes-dog",
+     1.24e-09
+    ]
+   ]
+  }
+ ],
+ "removed_by_hand": {
+  "SC": "this pair is Siacoin (listed 2020), only the price was close to Shark Cat",
+  "BABY": "this pair is Babylon (listed Apr 2025), only the price was close to a cat coin"
+ }
+}
