@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="hq.css">
 <link rel="stylesheet" href="../nq/accounts_gauge.css">
 <style>#emergency { overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; } #emergency p { margin: 0; } #emergency ol { margin: 0; padding: 0 0 8px 20px; display: grid; gap: 8px; } #emergency .more > p { margin-bottom: 8px; }
-#emergency .muted { color: var(--muted); font-size: 13px; } #emergency .more { border-top: 1px solid var(--line); margin-top: 0; } #emergency .more > summary { font-size: 14px; }</style>
+#emergency .muted { color: var(--muted); font-size: 13px; } #emergency .more { border-top: 1px solid var(--line); margin-top: 0; } #emergency > p + .more { margin-top: 12px; } #emergency > p.muted { margin-top: 12px; } #emergency .more > summary { font-size: 14px; }</style>
 </head>
 <!-- MFFU CENTER (PROJECT ASCEND 3.8, day-ascend-bots 2026-12-09): the fleet summary and one page per account (?a=z50k|z25k2|atlas|rapid1|rapid2).
      Numbers from the PC's status post (balances, floors, the payout tracker, the 7-day clocks), money/truth.json (fees, payouts: real) and
@@ -106,7 +106,7 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script>(function () { var go = function () { var e = document.getElementById('emergency'); if (location.hash !== '#emergency') return; e.open = true; setTimeout(function () { e.scrollIntoView({ block: 'start' }); }, 600); }; go(); addEventListener('hashchange', go); })();</script>
+<script>(function () { var go = function () { var e = document.getElementById('emergency'); if (location.hash !== '#emergency') return; e.open = true; var moved = false; ['touchstart', 'wheel', 'keydown'].forEach(function (x) { addEventListener(x, function () { moved = true; }, { once: true, passive: true }); }); [600, 2500].forEach(function (t) { setTimeout(function () { if (!moved) e.scrollIntoView({ block: 'start' }); }, t); }); }; go(); addEventListener('hashchange', go); })();</script>
 <script src="../pc_feed.js?v=n16"></script>
 <script src="hqcore.js"></script>
 <script src="hqui.js"></script>
