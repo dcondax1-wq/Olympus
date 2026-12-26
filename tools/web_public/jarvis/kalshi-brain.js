@@ -71,7 +71,7 @@ export function snapshot(feed, data, now) {
   const pick = (ids) => arr(ids).map((id) => byId[id]).filter(Boolean).map((e) => ({ id: e.id, label: str(e.label, 100), n: num(e.n), w: num(e.w), p: num(e.p), ev: num(e.ev), pnl: num(e.pnl), stake: num(e.stake), kq: num(e.kelly_q), status: str(e.status, 12), advice: str(e.advice, 10), lo: num(e.lo), pts: num(e.pts) }));
   const log = isObj(d.log) ? arr(d.log.entries) : arr(d.log);
   const lessons = log.filter((x) => isObj(x) && (x.kind === 'learned' || x.kind === 'changed') && (x.advice === 'do_more' || x.advice === 'stop') && str(x.text, 200)).slice(-40)
-    .map((x) => ({ ek: str(x.ek, 120) || str(x.text, 80), text: str(x.text, 200), advice: x.advice, d: str(x.d, 10), id: x.id || null }));
+    .map((x) => ({ ek: str(x.ek, 120) || str(x.text, 80), text: plain(x.text), advice: x.advice, d: str(x.d, 10), id: x.id || null }));
   const today_ymd = E ? str(E.day, 10) : '';
   const ruin = num(bk.ruin_now), open = today != null && balance != null ? balance - today : null;
   const trades = f ? arr(f.trades).filter(isObj) : [];
@@ -86,7 +86,7 @@ export function snapshot(feed, data, now) {
     worstDay: num(bk.worst_day), pnl7: num(bk.pnl7), regime: E && isObj(E.regime) ? str(E.regime.state, 12) : '', regimeWhy: E && isObj(E.regime) ? str(E.regime.why, 160) : '',
     doMore: pick(L.do_more), stop: pick(L.stop), watch: pick(L.watch), board: pick(L.board), counts: E && isObj(E.counts) ? { doMore: num(E.counts.do_more) || 0, stop: num(E.counts.stop) || 0, watch: num(E.counts.watch) || 0, proven: num(E.counts.proven) || 0, edges: num(E.counts.edges) || 0 } : null,
     ledger: E && isObj(E.ledger) ? { n: num(E.ledger.n), total: num(E.ledger.bets_total) } : null, engineDay: today_ymd, lessons, learned: isObj(d.learned) ? d.learned : null,
-    todayLessons: log.filter((x) => isObj(x) && x.d === today_ymd && (x.kind === 'learned' || x.kind === 'changed') && str(x.text, 200)).map((x) => ({ text: str(x.text, 200), advice: x.advice || null, id: x.id || null })),
+    todayLessons: log.filter((x) => isObj(x) && x.d === today_ymd && (x.kind === 'learned' || x.kind === 'changed') && str(x.text, 200)).map((x) => ({ text: plain(x.text), advice: x.advice || null, id: x.id || null })),
     ymd: etOf(now).ymd,
   };
 }
@@ -118,7 +118,7 @@ export function diff(prev, cur, now, settings) {
   if (fresh.length) {
     const first = fresh[0], more = fresh.length - 1;
     out.push(EV('lesson', first.advice === 'stop' ? 'warn' : 'ok', 3.5, `lesson:${first.ek}`, `Kalshi learned something new: ${first.text}${more ? ` (and ${plural(more, 'more lesson')})` : ''}.`,
-      `Kalshi learned something new. ${first.advice === 'stop' ? 'Stop' : 'Do more'}: ${lessonSay(first)}.${more ? ` And ${plural(more, 'more lesson')}.` : ''}`, { cool: 900 }));
+      `Kalshi learned something new. ${first.advice === 'stop' ? 'Stop' : 'Looked good, not proven'}: ${lessonSay(first)}.${more ? ` And ${plural(more, 'more lesson')}.` : ''}`, { cool: 900 }));
   }
   if (P.ruinBand && cur.ruinBand && P.ruinBand !== cur.ruinBand) {
     const up = ['low', 'medium', 'high'].indexOf(cur.ruinBand) > ['low', 'medium', 'high'].indexOf(P.ruinBand);
@@ -127,7 +127,8 @@ export function diff(prev, cur, now, settings) {
   }
   return out;
 }
-const lessonSay = (x) => String(x.text || '').replace(/^(Learned|Update|Crumbled|Fading|Growing|Steady):\s*/, '').replace(/\s*:\s*(DO MORE|STOP|KEEP|WATCH)\s*$/, '').replace(/EV [+-]\$[\d.]+ per \$1 over/, 'over').replace(/ · /g, ', ');
+const plain = (t) => str(t, 200).replace(/\bDO MORE\b/g, 'looked good, not proven');      // older engine files said DO MORE: never as advice
+const lessonSay = (x) => String(x.text || '').replace(/^(Learned|Update|Crumbled|Fading|Growing|Steady):\s*/, '').replace(/\s*:\s*(DO MORE|looked good, not proven|LOOKED GOOD, NOT PROVEN|STOP|KEEP|WATCH)\s*$/, '').replace(/EV [+-]\$[\d.]+ per \$1 over/, 'over').replace(/ · /g, ', ');
 
 // ------------------------------------------------------------------------------------------------ the words
 const edgeLine = (e) => `${e.label}: ${e.n} bets, won ${pc(e.w, 1)} against the market's ${pc(e.p, 1)}, ${e.ev == null ? '' : `${e.ev >= 0 ? '+' : '-'}$${Math.abs(e.ev).toFixed(Math.abs(e.ev) < 0.0095 ? 3 : 2)} per $1`}${e.pnl != null ? ` (${usd(e.pnl, true)} in all)` : ''}`;
@@ -137,7 +138,7 @@ const NEEDS = { text: 'I cannot see the Kalshi bot or its engine right now, so I
 function runWord(s) { return s.paused ? (/paus/i.test(s.status) ? 'paused' : 'stopped') : s.stale ? 'not updating' : 'running'; }
 function card(s) {
   const kv = [['Bot', runWord(s)], ['Balance', usd(s.balance) || 'missing'], ['Today', usd(s.today, true) || 'missing']];
-  if (s.counts) kv.push(['Edges', `${s.counts.doMore} do more · ${s.counts.stop} stop`]);
+  if (s.counts) kv.push(['Edges', `${s.counts.doMore} looked good · ${s.counts.stop} stop`]);
   if (s.ruin != null) kv.push(['Ruin risk', s.ruin >= 0.995 ? '~100%' : pc(s.ruin)]);
   return { title: 'Kalshi City', kv, open: 'kalshicity' };
 }
@@ -184,16 +185,16 @@ export function answer(raw, snap, now, extra) {
     t.push(SUGGEST);
     if (s.balance != null) t.push(`Bankroll ${usd(s.balance)}. Your average bet is ${usd(s.stakeAvg) || 'unknown'}${s.stakeFrac != null ? ` (${pc(s.stakeFrac)} of it)` : ''}.`);
     if (rows.length) t.push('The research says the chance of busting (under $6) in 90 days is ' + rows.map((r) => `${pc(r.p_ruin, r.p_ruin < 0.01 ? 1 : 0)} at ${str(r.policy, 30).replace(/ \(today\)/, '').replace('fixed ', '')}`).join(', ') + '.');
-    if (s.kellyBook != null && s.kellyBook <= 0) t.push('Across everything the bot does there is no edge after fees, so the Kelly size for the whole book is zero. Only proven edges deserve a stake.');
-    if (top && top.stake > 0) t.push(`The strongest proven edge is ${top.label}: a quarter-Kelly stake is about ${usd(top.stake)} (${pc(top.kq, 1)} of the bankroll). Never more than that.`);
-    else t.push('No edge is proven strongly enough for a Kelly stake yet, so the safe answer is the smallest bet you can make: 1 contract.');
-    t.push('Rule of thumb from the research: 1 to 3 contracts (2% to 5% of the bankroll), and size down after losses, not up after wins.');
-    const sp = `${top && top.stake > 0 ? `Suggestion, your call. The strongest edge, ${top.label.replace(/ · /g, ', ')}, supports about ${sayAmt(top.stake)} a bet. ` : 'Suggestion, your call. No edge is proven strongly enough for a Kelly stake yet, so stay small. '}The research says one to three contracts, two to five percent of the bankroll.`;
+    if (s.kellyBook != null && s.kellyBook <= 0) t.push('Across everything the bot does there is no edge after fees, so the Kelly size for the whole book is zero. Nothing here deserves a stake.');
+    if (top && top.stake > 0) t.push(`The best slice of the old bot's bets is ${top.label}, but it was picked by looking back, so it can be luck: no stake, paper only.`);
+    else t.push('No edge is proven, so the right real bet is $0. Test it on paper.');
+    t.push('The right real bet today is $0. On paper, 1 contract for each $100 is plenty.');
+    const sp = 'Suggestion, your call. Zero real dollars: no Kalshi edge is proven. Keep it on paper.';
     return R(lines(...t), sp, 'kalshi_size', s);
   }
   if (learnQ) {
     const L = s.todayLessons;
-    if (!L.length) return R(`The Kalshi City engine has no new lesson for ${s.engineDay || 'today'}.${s.counts ? ` It has proven ${s.counts.proven} edges: ${s.counts.doMore} to do more, ${s.counts.stop} to stop.` : ''}`, 'Nothing new learned today.', 'kalshi_learned', s);
+    if (!L.length) return R(`The Kalshi City engine has no new lesson for ${s.engineDay || 'today'}.${s.counts ? ` It has ${s.counts.proven} slices with 30 or more bets: ${s.counts.doMore} looked good, ${s.counts.stop} to stop.` : ''}`, 'Nothing new learned today.', 'kalshi_learned', s);
     const top = L.filter((l) => l.advice === 'do_more' || l.advice === 'stop').concat(L.filter((l) => !(l.advice === 'do_more' || l.advice === 'stop'))).slice(0, 4);
     return R(lines(`What the Kalshi City engine learned (${s.engineDay}):`, ...top.map((l) => '• ' + l.text), L.length > top.length ? `…and ${L.length - top.length} more in the log.` : '', 'It is measuring the bot\'s own bets, not predicting markets.'),
       `The engine learned ${plural(L.length, 'thing')}. ${top.slice(0, 2).map((l) => lessonSay(l)).join('. ')}.`, 'kalshi_learned', s);
@@ -211,9 +212,9 @@ export function answer(raw, snap, now, extra) {
   if (bestQ) {
     const top = s.doMore.slice(0, 2), pool = top.length ? top : s.board.slice(0, 1), t = [];
     if (!pool.length) return R('No edge has 30 bets yet, so I cannot name a best one. The city is still collecting.' + note, 'No edge has enough bets yet.', 'kalshi_best', s);
-    t.push(top.length ? 'Your best proven edge' + (top.length > 1 ? 's' : '') + ':' : 'Nothing is proven beyond luck yet. The leader so far:', ...pool.map((e) => '• ' + edgeLine(e) + (e.stake > 0 ? `; quarter-Kelly stake about ${usd(e.stake)}` : '')));
+    t.push('Nothing is proven beyond luck. The best looking back over many slices of the old bot\'s bets:', ...pool.map((e) => '• ' + edgeLine(e)), 'No stake: paper only.');
     t.push('It is a thin edge: fees are the whole story on Kalshi. ' + SUGGEST);
-    return R(lines(...t) + note, `${top.length ? 'Your best proven edge is' : 'The leader so far, not proven, is'} ${edgeSay(pool[0])}. Suggestion, your call.`, 'kalshi_best', s);
+    return R(lines(...t) + note, `The best one looking back, not proven, is ${edgeSay(pool[0])}. Suggestion, your call.`, 'kalshi_best', s);
   }
   if (riskQ) {
     const rr = ruinRows(s), t = ['Kalshi risks:'];
@@ -231,10 +232,10 @@ export function answer(raw, snap, now, extra) {
     const text = `${yes ? 'Yes' : 'No'}: the Kalshi bot is ${w}${s.status && w !== 'running' ? ` (status: ${s.status})` : ''}. Last update ${s.age != null ? ageText(s.age) + ' ago' : 'unknown'}.${s.mode ? ` Mode: ${s.mode.toUpperCase()}${s.mode === 'live' ? ' (real money)' : ''}.` : ''}${note}`;
     return R(text, `${yes ? 'Yes' : 'No'}, the Kalshi bot is ${w}.`, 'kalshi_running', s);
   }
-  const lead = s.counts ? `${s.counts.doMore} edge${s.counts.doMore === 1 ? '' : 's'} to do more, ${s.counts.stop} to stop, ${s.counts.watch} to watch.` : '';
+  const lead = s.counts ? `${s.counts.doMore} slice${s.counts.doMore === 1 ? '' : 's'} looked good (not proven), ${s.counts.stop} to stop, ${s.counts.watch} to watch.` : '';
   const text = lines(`Kalshi${s.mode ? ' (' + s.mode.toUpperCase() + ')' : ''}: ${runWord(s)}, balance ${usd(s.balance) || 'missing'}, today ${usd(s.today, true) || 'missing'}${s.week != null ? `, this week ${usd(s.week, true)}` : ''}${s.total != null ? `, all time ${usd(s.total, true)}` : ''}.`,
     s.regime ? `Weather: ${s.regime}${s.regimeWhy ? ` (${s.regimeWhy})` : ''}.` : '', lead ? `Edges: ${lead}` : '', ruinText(s), s.headlineLesson || '') + note;
-  const sp = `Kalshi is ${runWord(s)}. Balance ${sayAmt(s.balance) || 'missing'}, ${saySigned(s.today) === 'flat' ? 'flat today' : (saySigned(s.today) || 'today missing') + ' today'}. ${s.counts ? `The engine has ${plural(s.counts.doMore, 'edge')} to do more and ${s.counts.stop} to stop.` : ''}${s.ruin != null && s.ruin >= 0.5 ? ' The risk of ruin is high.' : ''}`;
+  const sp = `Kalshi is ${runWord(s)}. Balance ${sayAmt(s.balance) || 'missing'}, ${saySigned(s.today) === 'flat' ? 'flat today' : (saySigned(s.today) || 'today missing') + ' today'}. ${s.counts ? `The engine has ${plural(s.counts.doMore, 'slice')} that looked good, not proven, and ${s.counts.stop} to stop.` : ''}${s.ruin != null && s.ruin >= 0.5 ? ' The risk of ruin is high.' : ''}`;
   return R(text, sp.trim(), 'kalshi_status', s);
 }
 
@@ -243,9 +244,9 @@ export function items(s, now) {
   const out = [], add = (p, key, text, say, label, ask) => out.push({ p, mode: 'business', key: 'kalshi:' + key, text, say: say || text, label, action: { type: 'ask', value: ask } });
   if (!s || !s.ok || (s.age != null && s.age > OLD_S)) return out;
   if (s.live && s.paused) add(3.3, 'paused', `The Kalshi bot is ${runWord(s)}${s.status ? ` (${s.status})` : ''}. Nothing trades until you or its server chat resumes it.`, 'The Kalshi bot is paused.', 'Is it running?', 'Is the Kalshi bot running?');
-  if (s.ruin != null && s.ruin >= 0.5) add(4.6, 'ruin', `Kalshi's bet size is too big for its bankroll: about ${s.ruin >= 0.995 ? '100%' : pc(s.ruin)} chance of losing half. Suggestion: 1 to 3 contracts.`, 'Kalshi bet size is too big for its bankroll. Suggestion, smaller bets.', 'Risks', 'What are the Kalshi risks?');
+  if (s.ruin != null && s.ruin >= 0.5) add(4.6, 'ruin', `Kalshi's bet size is too big for its bankroll: about ${s.ruin >= 0.995 ? '100%' : pc(s.ruin)} chance of losing half. No real bets: paper only.`, 'Kalshi bet size is too big for its bankroll. Suggestion, smaller bets.', 'Risks', 'What are the Kalshi risks?');
   if (s.stop.length) add(5.2, 'stop', `Kalshi: stop ${s.stop[0].label} (${usd(s.stop[0].pnl, true)} over ${s.stop[0].n} bets).${s.stop.length > 1 ? ` ${s.stop.length - 1} more to stop.` : ''}`, `Kalshi: stop ${s.stop[0].label.replace(/ · /g, ', ')}.`, 'What to stop', 'What should I stop doing on Kalshi?');
-  if (s.doMore.length) add(5.8, 'best', `Kalshi's best proven edge: ${s.doMore[0].label} (${s.doMore[0].n} bets, ${s.doMore[0].ev != null ? (s.doMore[0].ev >= 0 ? '+' : '-') + '$' + Math.abs(s.doMore[0].ev).toFixed(3) : ''} per $1).`, `Kalshi's best edge is ${s.doMore[0].label.replace(/ · /g, ', ')}.`, 'Best edge', "What's my best Kalshi edge?");
+  if (s.doMore.length) add(5.8, 'best', `Kalshi's best slice looking back, not proven: ${s.doMore[0].label} (${s.doMore[0].n} bets, ${s.doMore[0].ev != null ? (s.doMore[0].ev >= 0 ? '+' : '-') + '$' + Math.abs(s.doMore[0].ev).toFixed(3) : ''} per $1).`, `Kalshi's best slice looking back is ${s.doMore[0].label.replace(/ · /g, ', ')}. Not proven.`, 'Best edge', "What's my best Kalshi edge?");
   if (s.todayLessons.length) add(6.4, 'learned', `The Kalshi City engine learned ${plural(s.todayLessons.length, 'thing')} today.`, `The Kalshi engine learned ${plural(s.todayLessons.length, 'thing')} today.`, 'What it learned', 'What did Kalshi learn today?');
   return out.sort((a, b) => a.p - b.p);
 }
@@ -253,7 +254,7 @@ export function line(s) {
   if (!s || !s.ok) return '';
   if (s.age != null && s.age > OLD_S) return `Kalshi numbers from ${Math.round(s.age / 86400)} days ago (old)`;
   const bits = [];
-  if (s.counts) bits.push(`${s.counts.doMore} do more · ${s.counts.stop} stop`);
+  if (s.counts) bits.push(`${s.counts.doMore} looked good · ${s.counts.stop} stop`);
   if (s.ruin != null) bits.push(`ruin risk ${s.ruin >= 0.995 ? '~100%' : pc(s.ruin)}`);
   return bits.join(' · ');
 }

@@ -55,8 +55,8 @@ const card = (title, note, ...kids) => { const c = h('section', 'card', h('div',
 const wide = c => { c.classList.add('wide'); return c; };
 const empty = (t, d) => h('div', 'empty', h('b', '', t), d ? h('p', '', d) : null);
 const kv = (rows, cls) => h('dl', 'kv ' + (cls || ''), rows.filter(Boolean).map(r => h('div', '', h('dt', '', r[0]), h('dd', r[2] || '', r[1] === null || r[1] === undefined || r[1] === '' ? h('span', 'nil', 'Not recorded') : r[1]))));
-const badge = d => h('span', 'badge ' + d.toLowerCase(), { PAPER: 'Paper trade', WATCH: 'Watch', PASS: 'Pass', TRADE: 'Trade' }[d] || M.words(d));
-const buy = x => x === '–' ? x : x === 'SET' ? 'Buy the set' : 'Buy ' + x;
+const badge = d => h('span', 'badge ' + d.toLowerCase(), { PAPER: 'Paper trade', WATCH: 'Watch', PASS: 'Pass', TRADE: 'Paper trade' }[d] || M.words(d));
+const buy = x => x === '–' ? x : x === 'SET' ? 'The set' : x + ' side';
 const side = x => h('span', 'side-t ' + (x === 'YES' ? 'yes' : x === 'NO' ? 'no' : ''), buy(x));
 const go = to => { location.hash = '#/' + to; };
 const link = (t, to) => { const a = h('a', 'more', t); a.href = '#/' + to; return a; };
@@ -268,15 +268,15 @@ function report(o) {
   const conf = (cl === 'all' ? 'The whole likely range beats break-even.' : cl === 'some' ? 'Part of the likely range still loses.' : cl === 'none' ? 'Our estimate does not beat break-even.' : '') + (o.level !== null ? ' ' + lev(o.level) + '.' : '');
   return [
     ['', [['Contract', o.contract || o.ticker], ['Direction', o.side === '–' ? null : buy(o.side)], ...(o.set ? [['What the set is', arr(r.legs).map(g => `${g.side} ${String(g.ticker || '').replace(String(o.ticker) + '-', '')} at ${cents(num(g.price), 1)}`).join(', ') || null], ['The set always pays at least', usd(o.pays)]] : []), ['Strategy', D.sname(o.strategy)], ['Price read', D.scanAt !== null ? C.stamp(D.scanAt) : null], ['Closes', o.closes ? C.stamp(o.closes) : null], ['Who decides the result', x('source', 'resolution')]]],
-    ['Pricing', [['Price to buy now', cents(o.price, 1) + U], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Return on what it costs', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
+    ['Pricing', [['Price at the scan', cents(o.price, 1) + U], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Return on what it costs', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
     ['Risk', [['Share of the account to risk', o.riskPct ? both(o.riskPct, 2) : 'None'], [o.set ? 'Sets for your balance' : 'Contracts for your balance', !o.riskPct ? 'None' : bal() ? (q === 0 ? `None: one ${o.set ? 'set' : 'contract'} is over the budget` : int(q)) : 'Type your balance on Overview'], ['Most you can lose', o.maxLoss === null ? null : usd(o.maxLoss * o.pays) + ' ' + o.unit], ['Most you can win', o.maxGain === null ? null : (o.maxGain > 0 ? usd(o.maxGain * o.pays) + ' ' + o.unit : 'Nothing: it costs more than it pays')], ['Account in bets after this', a && a.deployed !== null && o.riskPct !== null ? both(a.deployed + o.riskPct) : null], ['What holds the size down', o.riskPct ? null : x('limit')], ['Tied to open bets', same.length ? same.length + ' on the same event' : kin.length ? kin.length + ' from the same strategy' : 'None'], ['Time to the result', M.until(o.settles, D.now)], [o.set ? 'Sets on offer' : 'Contracts on offer', o.liq === null ? null : int(o.liq)]]],
     ['Evidence', [['Why the price may be wrong', x('why')], ['Rebuilt since', ((D.strats.find(q => q.id === o.strategy) || {}).check) || null], ['What supports it', x('evidence')], ['Model', x('model')], ['What would make it fail', x('fails')], ['Data age', D.scanAt !== null ? M.ago(D.scanAt, D.now) : null], ['Confidence', conf.trim()]]],
-    ['How to do it', [['Never pay more than', o.maxPrice === null ? null : cents(o.maxPrice, 1)], ['Order type', x('order')], ['Cancel if', x('cancel')], ['Look again if', x('reassess') || 'The price or the forecast changes, or the scan is over an hour old'], ['Way out', x('exit') || 'Hold to the result']]],
+    ['How the paper desk fills it', [['Never pay more than', o.maxPrice === null ? null : cents(o.maxPrice, 1)], ['Order type', x('order')], ['Cancel if', x('cancel')], ['Look again if', x('reassess') || 'The price or the forecast changes, or the scan is over an hour old'], ['Way out', x('exit') || 'Hold to the result']]],
   ];
 }
 function reportText(o) {
-  const n = { '': '', Pricing: 'PRICING', Risk: 'RISK', Evidence: 'EVIDENCE', 'How to do it': 'EXECUTION' }, bar = '━'.repeat(28);
-  return [bar, 'KALSHI OPPORTUNITY REPORT', bar, '', 'Market: ' + o.title, ...report(o).flatMap(([t, rows]) => [...(n[t] ? ['', n[t], ''] : []), ...rows.map(r => `${r[0]}: ${r[1] ?? 'Not recorded'}`)]), '', 'FINAL DECISION', '', o.decision === 'PAPER' ? 'PAPER TRADE' : o.decision, bar].join('\n');
+  const n = { '': '', Pricing: 'PRICING', Risk: 'RISK', Evidence: 'EVIDENCE', 'How the paper desk fills it': 'PAPER FILL' }, bar = '━'.repeat(28);
+  return [bar, 'KALSHI OPPORTUNITY REPORT', 'Paper only. Not advice to bet. No idea here has a proven edge.', bar, '', 'Market: ' + o.title, ...report(o).flatMap(([t, rows]) => [...(n[t] ? ['', n[t], ''] : []), ...rows.map(r => `${r[0]}: ${r[1] ?? 'Not recorded'}`)]), '', 'FINAL DECISION', '', o.decision === 'PAPER' || o.decision === 'TRADE' ? 'PAPER TRADE' : o.decision, bar].join('\n');
 }
 const sheet = $('#sheet'); let back = null; const shut = () => go(cur === 'floor' ? 'floor' : 'scan');
 const unfold = () => { if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0; };
@@ -288,10 +288,10 @@ function openSheet(o) {
   const x = h('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close the report'); x.addEventListener('click', shut);
   const cp = h('button', 'btn ghost', 'Copy the report'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(reportText(o)); cp.textContent = 'Copied'; } catch (e) { cp.textContent = 'Copying is blocked here'; } });
   const t = h('h2', '', o.title); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', ''); const why = txt(first(o.raw, 'reason', 'reasoning', 'why'));
-  const say = { PAPER: 'Paper trade it', TRADE: 'Trade', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
+  const say = { PAPER: 'Paper trade it', TRADE: 'Paper trade it', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
   sheet.replaceChildren(h('div', 'sh', h('div', 's-top', h('div', '', t, h('p', '', [o.contract, o.side === '–' ? null : buy(o.side) + ' at ' + cents(o.price, 1)].filter(Boolean).join(', '))), x),
     h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + (o.set ? ' per $1 after costs' : ' a contract after costs')), why ? h('p', '', why.charAt(0).toUpperCase() + why.slice(1)) : null),
-    C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How to do it' ? 'prose' : 'list'))), L.liveLink(o), cp));
+    C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How the paper desk fills it' ? 'prose' : 'list'))), L.liveLink(o), cp));
   unfold();
 }
 sheet.addEventListener('cancel', e => { e.preventDefault(); shut(); });

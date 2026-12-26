@@ -136,7 +136,7 @@ def browser():
         pg.click(".opp >> nth=0")
         pg.wait_for_selector("#sheet[open]")
         t = pg.inner_text("#sheet")
-        need = ["Price to buy now", "Break-even chance", "Edge after costs", "Contracts for your balance", "Most you can lose", "What would make it fail", "Never pay more than", "Who decides the result", "Cancel if"]
+        need = ["Price at the scan", "Break-even chance", "Edge after costs", "Contracts for your balance", "Most you can lose", "What would make it fail", "Never pay more than", "Who decides the result", "Cancel if"]
         check("the report holds the brief's fields", all(n in t for n in need), [n for n in need if n not in t])
         check("a hostile title stays text", "<img src=x" in t and pg.evaluate("window.pwned === undefined"))
         pg.keyboard.press("Escape")

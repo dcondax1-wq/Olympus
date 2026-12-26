@@ -124,7 +124,7 @@ export function datacityPoleis(city) {
 
 // ------------------------------------------------------------------ Kalshi
 const K_KIND = { strategy: 'strategy', market: 'market', band: 'price band', hour: 'hour', side: 'side' }, K_REGION = { strategy: 'crete', market: 'crete', band: 'cyclades', hour: 'cyclades', side: 'cyclades' };
-const ADVICE = { do_more: ['good', 'Do more (suggestion)'], keep: ['good', 'Keep'], watch: ['warn', 'Watch'], stop: ['bad', 'Stop (suggestion)'], pause: ['warn', 'Pause (suggestion)'], collect: ['plain', 'Too few bets to judge'] };
+const ADVICE = { do_more: ['good', 'Looked good, not proven'], keep: ['good', 'Keep'], watch: ['warn', 'Watch'], stop: ['bad', 'Stop (suggestion)'], pause: ['warn', 'Pause (suggestion)'], collect: ['plain', 'Too few bets to judge'] };
 const bandAlias = (s) => String(s).replace(/(\d+)\s*to\s*(\d+)\s*cents?/gi, '$1-$2c $1c $2c').replace(/(\d+)-(\d+)c/g, '$1-$2c $1c $2c');
 function factRow(id, title, pnl, n, tone, district, village, extra = {}) { return { id, title, tone, verdict: extra.verdict || '', size: clamp01(Math.abs(pnl || 0) / 120), net: num(pnl), perMonth: null, district, village, n: num(n), ...extra }; }
 export function kalshiPoleis(edges, sugg) {

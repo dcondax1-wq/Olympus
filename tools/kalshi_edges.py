@@ -80,7 +80,7 @@ MAX_LOG_PER_RUN = 40
 DAY = 86400
 ASSET_NAMES = {"BTC": "Bitcoin", "ETH": "Ethereum", "SOL": "Solana", "XRP": "XRP", "DOGE": "Dogecoin", "HYPE": "HYPE", "BNB": "BNB",
                "GOLD": "Gold", "SILVER": "Silver"}
-ADVICE_WORD = {"do_more": "DO MORE", "stop": "STOP", "keep": "KEEP", "watch": "WATCH", "collect": "COLLECT"}
+ADVICE_WORD = {"do_more": "LOOKED GOOD, NOT PROVEN", "stop": "STOP", "keep": "KEEP", "watch": "WATCH", "collect": "COLLECT"}
 
 
 # ------------------------------------------------------------------------------------------------ small parsers
@@ -753,8 +753,8 @@ def jarvis_card(doc):
     if doc.get("headline"):
         lines.append(doc["headline"][:120])
     lines.append((f"Bot {bk['status'] or bk['mode']}: bankroll ${bk['balance']:,.2f}. Weather: {doc['regime']['state']}." if bk.get("balance") is not None else "Bot status unknown.")[:120])
-    return {"v": 1, "name": "Kalshi City", "status": {"level": "warn" if doc["regime"]["state"] in ("rain", "storm") else "ok", "label": f"{c['do_more']} do more · {c['stop']} stop"},
-            "kpis": [{"label": "Do more", "value": str(c["do_more"])}, {"label": "Stop", "value": str(c["stop"])}, {"label": "Ruin risk", "value": f"{round(ru * 100)}%" if ru is not None else "-"}],
+    return {"v": 1, "name": "Kalshi City", "status": {"level": "warn" if doc["regime"]["state"] in ("rain", "storm") else "ok", "label": f"{c['do_more']} looked good · {c['stop']} stop"},
+            "kpis": [{"label": "Looked good", "value": str(c["do_more"])}, {"label": "Stop", "value": str(c["stop"])}, {"label": "Ruin risk", "value": f"{round(ru * 100)}%" if ru is not None else "-"}],
             "lines": lines[:3], "t": int(doc["t"]), "open": "#learn", "theme": "#06100f", "stale_after": 259200}
 
 

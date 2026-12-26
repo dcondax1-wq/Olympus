@@ -72,7 +72,7 @@ function bet(D, t, X) {
   return h('li', 'bet', h('div', 'bt', h('b', '', t.title), h('span', 'side-t ' + (t.side === 'YES' ? 'yes' : t.side === 'NO' ? 'no' : ''), t.side === 'SET' ? 'The set' : t.side)), h('small', '', [t.contract && t.contract !== t.title ? t.contract : null, t.q !== null ? plural(t.q, 'contract') : null, D.sname(t.strategy)].filter(Boolean).join(', ')),
     h('dl', 'odds', kv.map(r => h('div', '', h('dt', '', r[0]), h('dd', '', r[1])))), why ? h('p', '', ct(why)) : null, url ? live(url) : null);
 }
-const live = u => { const a = h('a', 'more', 'Live price on Kalshi'); a.href = 'https://kalshi.com/markets/' + u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+const live = u => { const a = h('a', 'more', 'See the source price on Kalshi (paper test, not a tip)'); a.href = 'https://kalshi.com/markets/' + u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
 export const liveLink = o => { const u = K.series(o.ticker || o.event); return u ? live(u) : null; };
 function day(D, X, ctx) {
   const T = K.today(D.trades, D.positions, D.now), all = [...T.open, ...T.done], c = h('section', 'card today', h('div', 'ch', h('h2', '', 'Today on paper')));

@@ -24,7 +24,7 @@
     "v": 1, "t": 1793671200,
     "regime": { "state": "rain", "paused": false, "why": "the last 7 days lost $6.70", "pnl7": -6.7 },
     "counts": { "edges": 49, "proven": 18 },
-    "headline": "Learned: at 95-97c: EV +$0.01 per $1 over 715 bets: DO MORE",
+    "headline": "Learned: at 95-97c: EV +$0.01 per $1 over 715 bets: LOOKED GOOD, NOT PROVEN",
     "lists": { "do_more": ["a"], "stop": ["b"], "watch": ["c", "d"] },
     "edges": [
       { "id": "a", "label": "at 95-97c", "n": 715, "ev": 0.0149, "pnl": 137.2, "status": "HOLDING", "w": 0.978, "p": 0.961 },
@@ -43,7 +43,7 @@
         { "id": "B", "name": "B · only 95¢ and up, 2% bets", "bets": 1075, "net": 16.46, "dip": 1.64, "ruin": 0.0, "half": 0.0 }
       ],
       "typical_bet": 9.65, "pick": "A",
-      "recommend": "The data supports A: +$185.48 after fees on the past bets and a 0% chance of ruin, against -$62.82 and 13% as the bot is. The band was picked after looking at these bets: try it on paper first."
+      "recommend": "Looking back, A would have done best: +$185.48 after fees on the past bets and a 0% chance of ruin, against -$62.82 and 13% as the bot is. The band was picked after looking at these same bets, so this proves nothing: paper only."
     },
     "why": { "n": 1836, "enough": true, "total": -81.77, "text": "You are down $81.77 mostly because 90–95¢ bets lost $248.30 on 581 bets and XRP bets lost $106.63 on 192 bets. These overlap, so do not add them up." }
   }

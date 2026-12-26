@@ -84,12 +84,14 @@ export function size(d, balance) {
 /* luck or skill, read from the paper record itself (never from the past test) */
 export const record = d => d && d.price !== null && d.price < S.RULE.h1 && d.id === CLOCK ? { ...S.evidence(d.won, d.settled, { price: d.price }), at100: S.evidence(0, 100, { price: d.price }).stopAt, watch: S.watch(d.results.map(w => ({ won: w })), { price: d.price }) } : null;
 
-/* a ranking row that was rebuilt replaces the older numbers of strategies.json, wherever they are shown: per $1 from the note, else worked out from cents */
+/* a ranking row that was rebuilt replaces the older numbers of strategies.json, wherever they are shown: per $1 from the note, else worked out from cents.
+ * A rebuilt range that touches zero is not "held on unseen data": the level falls to 2 at most */
 export function rebuilt(s, r) {
   const c = num(r && r.cents), p = num(r && r.price); if (!r || c === null || !p || num(r.lo) === null || num(r.hi) === null) return s;
   const m = /([+\u2212-]?\d+(?:\.\d+)?)% per \$1 \(([+\u2212-]?\d+(?:\.\d+)?)% to ([+\u2212-]?\d+(?:\.\d+)?)%\)/.exec(String(r.check || '')), f = x => +x.replace('\u2212', '-') / 100, cost = p + .07 * p * (1 - p), k = m ? [f(m[1]), f(m[2]), f(m[3])] : [c, r.lo, r.hi].map(x => x / 100 / cost);
   if (num(s.numbers && s.numbers.netPer$1) !== null && Math.abs(s.numbers.netPer$1 - k[0]) < .005) return s;            // strategies.json has the rebuilt result itself: its words stand
   const w = num(r.winRate); return { ...s, check: said(r.check), verdict: said(r.check) || s.verdict, evidence: [said(r.check), text(s.evidence) && 'Published before that: ' + s.evidence].filter(Boolean).join(' '),
+    level: k[1] > 0 ? s.level : Math.min(level(s.level) ?? 0, 2),
     numbers: { bets: num(r.n), days: num(r.days), ...(w === null ? {} : { winRate: w }), avgPrice: p, netPer$1: k[0], ciLow: k[1], ciHigh: k[2] } };
 }
 
