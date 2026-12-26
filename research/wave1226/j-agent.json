@@ -72,6 +72,16 @@
 "t": "\"What's working and what's not\", \"is LIT dead\", \"how do I get my first payout\" and \"tell me what to do\" no longer get a one-line balance: they get a worked-out answer.",
 "k": "fix",
 "p": "jarvis/"
+},
+{
+"t": "\"Does VWAP work\", \"is there any strategy that works\": the verdict from the tests on file. 128 ideas tested, none passed every check.",
+"k": "result",
+"p": "jarvis/"
+},
+{
+"t": "\"What if nobody buys a website\": 30 calls with no yes happens 41 times in 100 even if the 1-in-34 guess is right; after 100, change the offer.",
+"k": "new",
+"p": "jarvis/"
 }
 ],
 "wire": [],
