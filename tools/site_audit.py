@@ -351,7 +351,7 @@ def index_html(rows: list) -> str:
     e = html.escape
     items = "".join(f'<li><a href="{e(r["slug"])}.html"><i class="g">{e(r["grade"])}</i><span><b>{e(r["name"])}</b>'
                     f'<small>Main picture after {r["lcp_s"]:.1f} s on a phone. {"The page jumps while it loads." if r["cls"] > 0.1 else "Nothing jumps."} '
-                    f'Easy to use: {r["a11y"]} of 100. Checked {e(r["when"])}.</small></span></a></li>'
+                    f'Accessibility {r["a11y"]} of 100. Checked {e(r["when"])}.</small></span></a></li>'
                     for r in sorted(rows, key=lambda r: r["when"], reverse=True))
     return f"""<!doctype html>
 <html lang="en" data-theme-default="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -1,6 +1,6 @@
 {
  "lane": "a-seo",
- "done": false,
+ "done": true,
  "summary": "A full SEO service he can sell: check a client's page, get a corrected copy, the searches to win, ready page titles, the Google profile words, and a report that prints to PDF.",
  "items": [
   {
@@ -92,6 +92,26 @@
    "t": "A short note to send with the report: the 3 biggest problems, no promises. He sends it himself",
    "k": "new",
    "p": "agency/seo/#report"
+  },
+  {
+   "t": "Checks repeated later show month by month in the client's report",
+   "k": "new",
+   "p": "agency/seo/report.html"
+  },
+  {
+   "t": "A client can be saved as an intake file and opened on the PC or another phone, ticks and numbers included",
+   "k": "new",
+   "p": "agency/seo/"
+  },
+  {
+   "t": "Tested: 305 engine checks, every tap from a new client to the printed report, and no accessibility faults in light or dark",
+   "k": "test",
+   "p": "tests/test_w26_a_seo.py"
+  },
+  {
+   "t": "The round JARVIS button covers a line of text on the phone when it slides in; it belongs to the JARVIS lane",
+   "k": "found",
+   "p": "renaissance/jarvis-mini.js"
   }
  ],
  "wire": [
