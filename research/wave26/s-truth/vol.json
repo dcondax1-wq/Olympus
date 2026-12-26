@@ -1,0 +1,384 @@
+{
+ "tries": 4,
+ "BOOK": {
+  "cuts_points": [
+   264,
+   347
+  ],
+  "2021-25": {
+   "calm": {
+    "n": 326,
+    "R_CM": -0.105,
+    "R_C1": -0.012
+   },
+   "middle": {
+    "n": 324,
+    "R_CM": -0.06,
+    "R_C1": 0.018
+   },
+   "wild": {
+    "n": 325,
+    "R_CM": 0.115,
+    "R_C1": 0.175
+   }
+  },
+  "2026 Jul-Dec": {
+   "calm": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "middle": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "wild": {
+    "n": 76,
+    "R_CM": 0.619,
+    "R_C1": 0.663
+   }
+  },
+  "2021-25 link": {
+   "rank_corr": 0.105,
+   "p_months_shuffled": 0.02
+  }
+ },
+ "EMA": {
+  "cuts_points": [
+   264,
+   349
+  ],
+  "2021-25": {
+   "calm": {
+    "n": 179,
+    "R_CM": 0.104,
+    "R_C1": 0.216
+   },
+   "middle": {
+    "n": 179,
+    "R_CM": -0.112,
+    "R_C1": -0.017
+   },
+   "wild": {
+    "n": 179,
+    "R_CM": -0.108,
+    "R_C1": -0.031
+   }
+  },
+  "2026 Jul-Dec": {
+   "calm": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "middle": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "wild": {
+    "n": 41,
+    "R_CM": 0.655,
+    "R_C1": 0.707
+   }
+  },
+  "2021-25 link": {
+   "rank_corr": 0.041,
+   "p_months_shuffled": 0.521
+  }
+ },
+ "MD": {
+  "cuts_points": [
+   261,
+   338
+  ],
+  "2021-25": {
+   "calm": {
+    "n": 110,
+    "R_CM": -0.354,
+    "R_C1": -0.271
+   },
+   "middle": {
+    "n": 109,
+    "R_CM": -0.051,
+    "R_C1": 0.018
+   },
+   "wild": {
+    "n": 109,
+    "R_CM": 0.47,
+    "R_C1": 0.52
+   }
+  },
+  "2026 Jul-Dec": {
+   "calm": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "middle": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "wild": {
+    "n": 27,
+    "R_CM": 0.396,
+    "R_C1": 0.438
+   }
+  },
+  "2021-25 link": {
+   "rank_corr": 0.239,
+   "p_months_shuffled": 0.003
+  }
+ },
+ "SR": {
+  "cuts_points": [
+   263,
+   348
+  ],
+  "2021-25": {
+   "calm": {
+    "n": 108,
+    "R_CM": 0.096,
+    "R_C1": 0.166
+   },
+   "middle": {
+    "n": 108,
+    "R_CM": -0.064,
+    "R_C1": -0.01
+   },
+   "wild": {
+    "n": 108,
+    "R_CM": -0.008,
+    "R_C1": 0.039
+   }
+  },
+  "2026 Jul-Dec": {
+   "calm": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "middle": {
+    "n": 0,
+    "R_CM": null,
+    "R_C1": null
+   },
+   "wild": {
+    "n": 25,
+    "R_CM": 0.35,
+    "R_C1": 0.384
+   }
+  },
+  "2021-25 link": {
+   "rank_corr": 0.118,
+   "p_months_shuffled": 0.216
+  }
+ },
+ "checks": {
+  "BOOK last 5 days": {
+   "cut_points": 347,
+   "wild_R": 0.144,
+   "rest_R": -0.09
+  },
+  "BOOK last 10 days": {
+   "cut_points": 351,
+   "wild_R": 0.203,
+   "rest_R": -0.12
+  },
+  "BOOK last 20 days": {
+   "cut_points": 347,
+   "wild_R": 0.115,
+   "rest_R": -0.083
+  },
+  "BOOK by year": {
+   "2021": {
+    "wild": [
+     6,
+     -0.138
+    ],
+    "rest": [
+     21,
+     0.363
+    ]
+   },
+   "2022": {
+    "wild": [
+     135,
+     0.089
+    ],
+    "rest": [
+     93,
+     -0.157
+    ]
+   },
+   "2023": {
+    "wild": [
+     0,
+     null
+    ],
+    "rest": [
+     254,
+     -0.063
+    ]
+   },
+   "2024": {
+    "wild": [
+     44,
+     -0.137
+    ],
+    "rest": [
+     202,
+     -0.033
+    ]
+   },
+   "2025": {
+    "wild": [
+     140,
+     0.23
+    ],
+    "rest": [
+     80,
+     -0.301
+    ]
+   },
+   "2026": {
+    "wild": [
+     162,
+     0.859
+    ],
+    "rest": [
+     18,
+     -0.171
+    ]
+   }
+  },
+  "BOOK by side": {
+   "buy": [
+    0.19,
+    0.017
+   ],
+   "sell": [
+    0.037,
+    -0.188
+   ]
+  },
+  "BOOK last 40 days": {
+   "cut_points": 348,
+   "wild_R": 0.063,
+   "rest_R": -0.06
+  },
+  "BOOK last 60 days": {
+   "cut_points": 348,
+   "wild_R": 0.122,
+   "rest_R": -0.098
+  },
+  "MD last 5 days": {
+   "cut_points": 342,
+   "wild_R": 0.342,
+   "rest_R": -0.132
+  },
+  "MD last 10 days": {
+   "cut_points": 335,
+   "wild_R": 0.479,
+   "rest_R": -0.191
+  },
+  "MD last 20 days": {
+   "cut_points": 338,
+   "wild_R": 0.456,
+   "rest_R": -0.199
+  },
+  "MD by year": {
+   "2021": {
+    "wild": [
+     0,
+     null
+    ],
+    "rest": [
+     6,
+     0.539
+    ]
+   },
+   "2022": {
+    "wild": [
+     49,
+     0.406
+    ],
+    "rest": [
+     27,
+     -0.382
+    ]
+   },
+   "2023": {
+    "wild": [
+     0,
+     null
+    ],
+    "rest": [
+     83,
+     -0.339
+    ]
+   },
+   "2024": {
+    "wild": [
+     18,
+     -0.187
+    ],
+    "rest": [
+     73,
+     0.154
+    ]
+   },
+   "2025": {
+    "wild": [
+     43,
+     0.781
+    ],
+    "rest": [
+     29,
+     -0.671
+    ]
+   },
+   "2026": {
+    "wild": [
+     50,
+     1.2
+    ],
+    "rest": [
+     6,
+     -0.362
+    ]
+   }
+  },
+  "MD by side": {
+   "buy": [
+    0.54,
+    -0.243
+   ],
+   "sell": [
+    0.383,
+    -0.17
+   ]
+  },
+  "MD last 40 days": {
+   "cut_points": 341,
+   "wild_R": 0.287,
+   "rest_R": -0.129
+  },
+  "MD last 60 days": {
+   "cut_points": 345,
+   "wild_R": 0.448,
+   "rest_R": -0.21
+  },
+  "NQ range now (20 days to the end of the tape)": 668,
+  "share of days above the cut by year": {
+   "2021": 19,
+   "2022": 59,
+   "2023": 0,
+   "2024": 21,
+   "2025": 64,
+   "2026": 92
+  }
+ }
+}
