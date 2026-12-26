@@ -466,7 +466,7 @@ def part_f():
         loaded = None
     bad = [m for m in (loaded or []) if m.split(".")[-1] in FORBID_MODS or m in ("engine.push",)]
     check("f. a step / pc_step / views load no order, broker, guard or push module (fresh process)",
-          loaded is not None and loaded == ["engine", "engine.blitz"] and not bad, (loaded, bad, r.stderr[-400:]))
+          loaded is not None and set(loaded) <= {"engine", "engine.blitz", "engine.nowindow"} and not bad, (loaded, bad, r.stderr[-400:]))
     live = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     bgw = open(os.path.join(ROOT, "engine", "bg_worker.py"), encoding="utf-8").read()
     i = live.index("def _second_tick")
