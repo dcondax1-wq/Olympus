@@ -109,7 +109,7 @@ const hub = {
   },
   text(d) { words(d, d.n); reading(d); },
   build(ctx, d) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 5, 900), tex = noiseTile(ctx.renderer), T = { value: 0 }, N = { value: tex };
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 5, 3000), tex = noiseTile(ctx.renderer), T = { value: 0 }, N = { value: tex };
     const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uTime: T },
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: SKY_F }));
     sky.renderOrder = -2; scene.add(sky);
@@ -139,7 +139,7 @@ const hub = {
       b.tu = s == null ? 0.01 : h * (1 - s / 1000); b.td = s == null ? 0.01 : h * s / 1000; b.ts = u == null ? 0 : h * u / 1000; b.hot = s != null && u != null ? H.clamp((s - u) / 120, 0, 1) : 0;
     }); aim();
     const V = (x, y, z) => new THREE.Vector3(x, y, z), tags = [];
-    const hero = bergs[0], tS = { el: ctx.tag('', '#8FE3FF', 'l'), p: V(0, 0, 0), key: 1 }, tU = { el: ctx.tag('', '#CFF6FF', 'r'), p: V(0, 0, 0), key: 1 }, tN = { el: ctx.tag('Average of 15', '#CFF6FF'), p: V(0, 0, 0), key: 1 }; tags.push(tS, tU, tN);      // the big berg says what it is: it was read as QQQ
+    const hero = bergs[0], tS = { el: ctx.tag('', '#8FE3FF', 'l'), p: V(0, 0, 0), key: 1 }, tU = { el: ctx.tag('', '#CFF6FF', 'r'), p: V(0, 0, 0), key: 1 }, tN = { el: ctx.tag('Average of 15', '#CFF6FF'), p: V(0, 0, 0), key: 1 }; tags.push(tS, tU, tN); /* the big berg says what it is */
     for (const b of bergs.slice(1)) { b.tag = { el: ctx.tag(b.id), p: V(b.x, 4, b.z) }; tags.push(b.tag); }
     const label = () => {
       tS.el.firstChild.textContent = p1(hero.s) + ' sold short'; tU.el.firstChild.textContent = hero.u == null ? '' : p0(hero.u) + ' is usual'; tU.hide = hero.u == null; tS.w = tU.w = null;
@@ -153,7 +153,7 @@ const hub = {
     const B = {
       scene, camera, target: V(0, 3, 0), tags, picks,
       update(t, dt) {
-        T.value = t; grown = ctx.still ? 1 : Math.min(1, grown + dt / 1.6); const g = H.ease(grown), k = ctx.still || !dt ? 1 : 1 - Math.exp(-dt * 7);
+        T.value = t; sky.scale.setScalar(Math.max(1, camera.position.length() / 460)); /* the open sheet moves the camera 900 back: the night grows with it, the ice stays in view */ grown = ctx.still ? 1 : Math.min(1, grown + dt / 1.6); const g = H.ease(grown), k = ctx.still || !dt ? 1 : 1 - Math.exp(-dt * 7);
         for (const b of bergs) {
           b.up += (b.tu - b.up) * k; b.dn += (b.td - b.dn) * k; b.us += (b.ts - b.us) * k; b.h = (b.h || 0) + (b.hot - (b.h || 0)) * k;
           b.U.uUp.value = Math.max(0.01, b.up * g); b.U.uDn.value = Math.max(0.01, b.dn * g); b.U.uHot.value = b.h; b.U.uIn.value = H.smooth(0, 0.5, grown);
@@ -176,7 +176,7 @@ function openRow(d, t, i) { const o = d.open.t[t], k = openAt(d, i); return !o |
 
 /** what changes with the slider: the number on top and the bars by name */
 function words(d, i) {
-  put('big', d.big[i] == null ? '—' : p1(d.big[i])); put('asof', 'sold short · ' + day(d.days[i]));
+  put('big', d.big[i] == null ? '—' : p1(d.big[i])); put('asof', 'sold short · ' + day(d.days[i], i !== d.n));
   const box = $('skNames'); if (!box) return;
   if (!box.firstChild) {
     const ul = el('ul', 'sk-rows'); box.append(ul);

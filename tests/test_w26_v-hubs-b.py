@@ -54,6 +54,7 @@ def main() -> int:
     q = page("shortside")
     check("shortside: off-exchange trading, not all trading; not 'the 15 biggest'", "off-exchange trading in 15 big Nasdaq names" in q and "15 biggest" not in q)
     x = hub("shortside")
+    check("shortside: the ice stays in view when the sheet is open (camera 900 back)", "PerspectiveCamera(24, 1, 5, 3000)" in q and "sky.scale" in q)
     last = [v[-1] for t, v in x["r"].items() if t != "QQQ" and v[-1] is not None]
     check("shortside: the big number is the plain average of the names", abs(sum(last) / len(last) - x["big"][-1]) <= .51, (sum(last) / len(last), x["big"][-1]))
     t = hub("titans")
