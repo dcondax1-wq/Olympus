@@ -1,0 +1,93 @@
+{
+ "lane": "p-auto",
+ "done": false,
+ "summary": "Plan my day and Plan my week now really work: one press puts every task at a time around your shifts and events, shows why, and one Undo takes it back.",
+ "items": [
+  {
+   "t": "Plan my day: tasks placed around shifts, events and set times, by deadline, priority, length and your best hours. The answer comes first: 'All 5 tasks fit, done by 7:10 PM'",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Plan my week: 7 days in one plan that keeps every due date and spreads the load; a task that would be late says so",
+   "k": "new",
+   "p": "planner.html#x/auto/week"
+  },
+  {
+   "t": "What if: work runs over, you lose an hour or the afternoon, you are tired, everything takes longer, an event is cancelled, an extra shift, a day is gone. One tap shows what moves and what drops out, nothing is saved",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "A task that does not fit gets two ways out, one tap each: the next real free time on another day, or part of it today",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Work that slipped, or that a new event now sits on, is placed again and says from where",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Every task says why it is there: due date, best hours, office hours, what it waits on, your goal. Tap it to change its length, time or day",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Realistic lengths: from your own finished tasks and focus timer after 5 of them; otherwise a guess that is called a guess",
+   "k": "new",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "Tells you if the plan is too tight: what happens when every task takes a quarter longer",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "One line on Today and on Week (one button), only when 2 or more tasks have no time, something slipped, or the day is too full; else nothing",
+   "k": "new",
+   "p": "planner.html"
+  },
+  {
+   "t": "The old Plan my day left no time to get to or from an event with a place 409 times in 500 made-up days; the new one never does and still places 635 of 654 top-priority tasks (old: 632). It places 2,958 of 3,280 due tasks against 3,018, because it keeps that travel time",
+   "k": "test",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "The old Plan my day ignored your Google events and could plan on top of them; the new one plans around them",
+   "k": "fix",
+   "p": "plx/auto.js"
+  },
+  {
+   "t": "The old Plan my day filled the evening to the last minute before bed (4 tasks after 4 PM up to 9:45 PM on the test day); the new one stops an hour before bed and only gets ahead at a decent hour",
+   "k": "fix",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "Planning tomorrow in the morning took today's tasks away; now they stay with today, and at night what is left rolls over",
+   "k": "fix",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "NQ cash session shown as information on the phone's own clock, not on weekends or market holidays; a switch (off) keeps the first 30 minutes free of tasks",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "340 made-up days and weeks on New York and Los Angeles time: no task ever on an event, a set time, another task or in the past",
+   "k": "test",
+   "p": "tests/test_w26_p_auto.py"
+  }
+ ],
+ "wire": [
+  "plx/manifest.json: python tools/plx_manifest.py --apply (id auto, src ./auto.js?v=1, slots today-mid and week-top, order 20, page true)",
+  "renaissance/wcday.js line 172 and 234: 'Plan my day' button: openPlan(day) becomes A.go('x/auto/' + day)",
+  "renaissance/wcday.js line 173: remove 'Re-plan missed (n)' or point it to A.go('x/auto/' + T.day): the new page places slipped work itself",
+  "renaissance/plancal.js line 276: 'Plan my day' in the calendar: openPlan(...) becomes A.go('x/auto/' + (same day)); line 289 'Re-plan': openReplan becomes () => A.go('x/auto/' + T.day)",
+  "renaissance/wcweek.js, if a week button is wanted: A.go('x/auto/week') (or 'x/auto/week/2027-01-04' for a week that starts on that Monday); the week-top line already opens it"
+ ],
+ "left": [
+  "A task has one block in the planner's store, so a long task is planned in one piece or started with a part of it, not split over two days",
+  "A repeating task is planned for its next date only"
+ ]
+}

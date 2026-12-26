@@ -21,9 +21,9 @@ OWN = {"host.js", "plxcore.js", "dev.js", "dev-data.js", "sample.js", "snaps.js"
 NODE = """
 const { pathToFileURL } = require('url'); const files = JSON.parse(process.argv[1]), out = {};
 const noop = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop, construct: () => noop });
-for (const k of ['window', 'document', 'localStorage', 'matchMedia']) if (!(k in globalThis)) globalThis[k] = noop;
+for (const k of ['window', 'document', 'localStorage', 'sessionStorage', 'matchMedia', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'requestAnimationFrame', 'location', 'history', 'screen', 'MutationObserver', 'ResizeObserver', 'IntersectionObserver', 'Audio', 'HTMLElement', 'customElements']) if (!(k in globalThis)) globalThis[k] = noop;
 (async () => { for (const f of files) { try { const m = (await import(pathToFileURL(f).href)).default;
-  out[f] = m && typeof m === 'object' ? { id: m.id, title: m.title, line: m.line, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold } : null; } catch (e) { out[f] = { error: String(e && e.message || e) }; } }
+  out[f] = m && typeof m === 'object' ? { id: m.id, title: m.title, line: m.line, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold, hours: m.hours } : null; } catch (e) { out[f] = { error: String(e && e.message || e) }; } }
   process.stdout.write(JSON.stringify(out)); process.exit(0); })();
 """
 
@@ -40,8 +40,10 @@ def build(plx: str = PLX) -> tuple[dict, list]:
     got, mods, bad = json.loads(r.stdout), [], []
     for f, p in zip(files, paths):
         m = got.get(p)
-        if not m or m.get("error") or not m.get("id"):
-            bad.append(f"{f}: {(m or {}).get('error') or 'its default export is not a part'}")
+        if not m:
+            continue                       # a helper file that only mentions "export default"
+        if m.get("error") or not m.get("id"):
+            bad.append(f"{f}: {m.get('error') or 'its default export is not a part'}")
             continue
         with open(p, "rb") as fh:
             tag = int(hashlib.sha1(fh.read().replace(b"\r\n", b"\n")).hexdigest()[:7], 16)
@@ -49,6 +51,8 @@ def build(plx: str = PLX) -> tuple[dict, list]:
                "order": m["order"] if isinstance(m.get("order"), (int, float)) else 50, "page": bool(m.get("page"))}
         if isinstance(m.get("fold"), bool):
             row["fold"] = m["fold"]
+        if isinstance(m.get("hours"), list) and len(m["hours"]) == 2:
+            row["hours"] = m["hours"]
         if any(x["id"] == row["id"] for x in mods):
             bad.append(f"{f}: the id {row['id']} is taken by another file")
             continue

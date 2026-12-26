@@ -15,7 +15,7 @@ ui.load(); A.day = ui.now().day;
 
 /* the parts under test: read from the files themselves, no manifest line needed */
 DEV.give(want[0] === 'all' ? fetch('manifest.json', { cache: 'no-store' }).then((r) => r.json()) : Promise.all(want.map((id) => import(`./${id}.js?v=1`).then((ns) => {
-  const m = ns.default || {}; return { id: m.id || id, title: m.title || id, line: m.line || '', src: `./${id}.js?v=1`, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold };
+  const m = ns.default || {}; return { id: m.id || id, title: m.title || id, line: m.line || '', src: `./${id}.js?v=1`, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold, hours: m.hours };
 }, (e) => { DEV.note('error', { id, what: 'load', e }); return { id, title: id, line: '', src: `./${id}.js?v=1`, slots: ['today-mid'], page: true }; }))).then((modules) => ({ v: 1, modules })));
 
 /* the stand-in planner: five pages with their places, redrawn from nothing each time, exactly as planner.js does */

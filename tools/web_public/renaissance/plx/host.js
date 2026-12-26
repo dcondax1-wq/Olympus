@@ -117,14 +117,15 @@ function savePrefs(p) { prefs = X.normPrefs(p); prefsStore.set(prefs); fill(); b
 /* folded: one line with the part's own summary; a tap opens it, his choice is remembered. The first part of a place is open, the others are folded */
 const isOpen = (rec, i) => { const v = prefs.open[rec.key]; return v == null ? (rec.mod.fold == null ? i === 0 : !rec.mod.fold) : v; };
 function setOpen(rec, open) { prefs = X.normPrefs({ ...prefs, open: { ...prefs.open, [rec.key]: open } }); prefsStore.set(prefs); stop(rec); clear(rec.el); rec.state = 'new'; fill(); const b = rec.el.querySelector('button, a[href], input'); if (b) b.focus({ preventScroll: true }); if (open) rec.el.classList.add('opened'); }
+const short = (s) => (s.length <= 24 ? s : '');   // a tile shows a whole thought or only the name, never half a sentence
 function fold(rec) {
   rec.state = 'fold'; rec.ac = new AbortController(); rec.api = makeApi(rec.mod, rec.slot, rec.el, rec.ac.signal); rec.el.classList.remove('opened'); rec.el.classList.add('plx-fold'); rec.el.style.minHeight = '';
-  rec.say = h('small', { text: rec.mod.line }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
+  rec.say = h('small', { text: short(rec.mod.line) }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
   getCode(rec.mod).p.then(() => glance(rec), () => {});
 }
 function glance(rec) {
   const m = rec.state === 'fold' && code.get(rec.mod.id) && code.get(rec.mod.id).m; if (!m || typeof m.glance !== 'function') return;
-  const put = (t) => { if (rec.state === 'fold') rec.say.textContent = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90) || rec.mod.line; };
+  const put = (t) => { if (rec.state === 'fold') rec.say.textContent = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90) || short(rec.mod.line); };
   try { const r = m.glance(rec.api); if (r && typeof r.then === 'function') r.then(put, (e) => say('glance', rec.mod.id, e)); else put(r); } catch (e) { say('glance', rec.mod.id, e); note('error', { id: rec.mod.id, what: 'glance', e }); }
 }
 function mount(rec) {
@@ -169,7 +170,7 @@ function fill(root, redrawn) {
   const used = new Set();
   for (const slotEl of (root || D).querySelectorAll('[data-plx]')) {
     const slot = slotEl.dataset.plx; if (!X.SLOT_IDS.includes(slot)) continue;
-    const want = X.listFor(slot, MODS, prefs).map((mod) => {
+    const list = X.listFor(slot, MODS, prefs), want = list.filter((mod) => { const r = recs.get(mod.id + '@' + slot); if (DEV || X.dueNow(mod, ui.now().min)) return true; used.add(mod.id + '@' + slot); if (r && r.el.isConnected && typing(r.el)) return true; if (r) r.hid = true; return false; }).map((mod) => {   // outside its hours it takes no room; one he is typing in stays until the next redraw
       const key = mod.id + '@' + slot; let r = recs.get(key); used.add(key);
       if (!r) { r = { key, mod, slot, state: 'new', el: h('div', { class: 'plx-mod', 'data-mod': mod.id, 'data-at': slot }) }; recs.set(key, r); }
       return r;
@@ -178,7 +179,7 @@ function fill(root, redrawn) {
     want.forEach((r, i) => {
       const at = slotEl.children[i], moved = at !== r.el; if (moved) slotEl.insertBefore(r.el, at || null);
       if (r.own) { if (redrawn) r.draw(); return; }
-      if (r.state === 'new') { r.hand = !!prefs.open[r.key]; if (isOpen(r, i)) mount(r); else fold(r); } else if (redrawn || moved) { settle(r.el); if (redrawn) update(r); }
+      if (r.state === 'new') { r.hand = !!prefs.open[r.key]; if (isOpen(r, list.indexOf(r.mod))) mount(r); else fold(r); } else if (redrawn || moved) { settle(r.el); if (redrawn || r.hid) update(r); } r.hid = false;
     });
     while (slotEl.children.length > want.length) slotEl.lastChild.remove();
   }
@@ -248,8 +249,9 @@ function partsPage(root, signal) {
     const bk = h('div'); f.appendChild(bk); backupPanel(bk); root.appendChild(f);
   };
   const placeOf = (m) => { const L = [...new Set(X.SLOTS.filter((s) => m.slots.includes(s[0])).map((s) => s[1]))]; return L.length ? L.join(' and ') : 'Its own page'; };
+  const hour = (x) => C.fmtTime(C.toHm(Math.round((x % 24) * 60)));
   const row = (m) => {
-    const on = !prefs.off.includes(m.id), sub = broke.has(m.id) && on ? 'It stopped. Turn it off and on to try again.' : m.line || placeOf(m);
+    const on = !prefs.off.includes(m.id), sub = broke.has(m.id) && on ? 'It stopped. Turn it off and on to try again.' : (m.line || placeOf(m)) + (m.hours ? `. On its page from ${hour(m.hours[0])} to ${hour(m.hours[1])}` : '');
     return h('li', { class: 'plx-row' + (on ? '' : ' off'), 'data-id': m.id },
       h(m.page && on ? 'a' : 'div', { class: 'plx-name', href: m.page && on ? '#x/' + m.id : null }, h('span', { class: 'plx-t' }, h('b', { text: m.title }), isNew.has(m.id) ? ui.wcChip('New', 'blue') : null), h('small', { text: sub })),
       h('button', { type: 'button', class: 'plx-sw', role: 'switch', 'aria-checked': String(on), 'aria-label': m.title, onclick: () => { if (!on && broke.has(m.id)) { broke.delete(m.id); if (code.get(m.id) && code.get(m.id).err) { code.delete(m.id); c0Retry.set(m.id, Date.now()); } } setOn(m.id, !on); const b = root.querySelector(`[data-list] [data-id="${m.id}"] .plx-sw`); if (b) b.focus({ preventScroll: true }); } }, h('i')));
@@ -287,7 +289,7 @@ function askRestore(x, when) {
 function backupPanel(root) {
   const E = entriesNow(), n = E.filter(([k]) => k.startsWith(X.PRE) && k !== X.PREFS_KEY).length, kb = Math.max(1, Math.round(E.reduce((a, [, v]) => a + v.length, 0) / 1024)), b = lastBackup();
   const p = ui.wcPanel({ title: 'Backup', icon: 'folder', cls: 'plx-back-up' }), msg = h('p', { class: 'wc-meta plx-msg', 'aria-live': 'polite' });
-  p.appendChild(h('p', { class: 'plx-lead', text: `${A.tasks.length} task${A.tasks.length === 1 ? '' : 's'} and your plan${n ? `, plus what ${n} part${n === 1 ? '' : 's'} saved` : ''} (${kb} KB) live on this phone only. ${b ? `Last file saved ${b}.` : 'Save a file now: if the phone is lost, that file is your planner.'}` }));
+  p.appendChild(h('p', { class: 'plx-lead', text: `${A.tasks.length} task${A.tasks.length === 1 ? '' : 's'} and your plan${n ? `, plus what ${n} part${n === 1 ? '' : 's'} saved` : ''} (${kb} KB) live on this ${matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer'} only. ${b ? `Last file saved ${b}.` : 'Save a file now: if it is ever lost, that file is your planner.'}` }));
   const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'vh', tabindex: '-1', 'aria-label': 'Pick a backup file' });
   file.addEventListener('change', async () => { const f = file.files && file.files[0]; file.value = ''; if (!f) return; let x; try { x = JSON.parse(await f.text()); } catch (e) { msg.textContent = 'That file is not a backup (it could not be read). Nothing was changed.'; return; } const why = askRestore(x); msg.textContent = why ? why + ' Nothing was changed.' : ''; });
   p.append(h('div', { class: 'plx-btns' }, ui.wcBtn('Save a backup file', () => saveFile()), ui.wcBtn('Open one', () => file.click(), 'soft')), file, msg); clear(root).appendChild(p);
@@ -316,7 +318,7 @@ function blame(e, text) {
 addEventListener('error', (e) => blame(e.error, e.filename)); addEventListener('unhandledrejection', (e) => blame(e.reason));
 
 /* ------------------------------------------------------------------ the clock, other tabs, the theme */
-let min = -1, day = ''; const clock = () => { if (!ui) return; const t = ui.now(); if (t.min !== min) { const m0 = min; min = t.min; if (m0 >= 0) bus.emit('minute', t); } if (t.day !== day) { const d0 = day; day = t.day; if (d0) { bus.emit('day', t); for (const r of recs.values()) if (r.el.isConnected && !r.own) update(r); } } };
+let min = -1, day = ''; const clock = () => { if (!ui) return; const t = ui.now(); if (t.min !== min) { const m0 = min; min = t.min; if (m0 >= 0) { bus.emit('minute', t); if (!DEV && MODS.some((m) => X.dueNow(m, m0) !== X.dueNow(m, min))) fill(); } } if (t.day !== day) { const d0 = day; day = t.day; if (d0) { bus.emit('day', t); for (const r of recs.values()) if (r.el.isConnected && !r.own) update(r); } } };
 D.addEventListener('visibilitychange', () => { if (!D.hidden) clock(); bus.emit(D.hidden ? 'hide' : 'show'); });
 addEventListener('storage', (e) => { if (e.key === null || (e.key && e.key.startsWith(X.PRE))) { if (e.key === null || e.key === X.PREFS_KEY) { prefs = X.normPrefs(prefsStore.get()); fill(); bus.emit('parts'); } S.changed(e.key); } });
 addEventListener('pageshow', (e) => { if (e.persisted) { prefs = X.normPrefs(prefsStore.get()); S.changed(null); fill(); } });

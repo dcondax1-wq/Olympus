@@ -55,10 +55,17 @@ function parse(hash) {
   return { route: MAIN[r] ? r : 'daily', sub: '' };
 }
 const hashOf = (route, sub) => '#' + route + (sub ? '/' + sub : '');
+/* the parts of plx/ that took over an older screen: while the part is on and works its page opens, otherwise the old screen does */
+const TAKES = { focus: 'focus', habits: 'habits' };
+const partOn = (id) => { try { return window.OlyPlx.parts().some((x) => x.id === id && x.on && x.page && !x.broke); } catch (e) { return false; } };
+/** part('auto/2026-12-28') opens that part's page; false when it is off, broken or not here (the caller then opens its own) */
+function part(path) { if (!partOn(String(path).split('/')[0])) return false; window.OlyPlx.go('x/' + path); return true; }
+A.part = part;
 let entering = false;
 /** go('weekly' | 'daily' | 'daily/focus' | 'tasks' | 'goals' | 'more' | 'more/<dept>' | an old name, params) */
 export function go(k, params) {
-  const r = parse(k);
+  const r = parse(k), tk = r.route === 'more' && TAKES[r.sub];
+  if (tk && !(params && params.old) && part(tk + (params && params.task ? '/' + params.task : ''))) return;
   if (r.route === 'more' && r.sub === 'focus' && params && params.task) { try { focusTask(params.task); } catch (e) { /* the focus module changed */ } }
   if (params && params.day && C.validDay(params.day)) A.day = params.day;
   else if (r.route === 'daily' && A.route !== 'daily') A.day = now().day;   // the Today tab always opens on today (a link to a day passes { day })
@@ -125,6 +132,7 @@ const X = { host: undefined, id: '', el: null, info: null, from: '#daily' };
 function hostCall(fn, ...a) { try { const f = X.host && X.host[fn]; return typeof f === 'function' ? f(...a) : undefined; } catch (e) { console.warn('Planner parts: ' + fn, e); return undefined; } }
 function loadHost() {
   import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
+    import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   // ahead of time: the tap itself opens it, so the iPhone keyboard comes up
     hostCall('start', { C, ui: UI, A, go, toast, sheet, render }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
   });
 }
@@ -224,7 +232,12 @@ function openSearch() {
 }
 
 /* ------------------------------------------------------------------ quick create: task, event, weekly goal, priority, win, waiting-on */
+let ADD = null;
 function openCreate() {
+  if (ADD && partOn('add')) {   // one box that reads plain sentences (plx/add.js); the six kinds below stay the way in without it
+    const d = A.day || now().day, ws = C.weekStart(d);
+    try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn('Planner: Add', e); closeAll(); }
+  }
   const T = now(), day = A.day || T.day;
   const items = [
     ['checkbox', 'Task', 'Type it the way you talk: "call Joe fri 3pm"', () => addTaskSheet()],
