@@ -44,4 +44,23 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
 - The 'graduated' pools in the store are only coins that already sold out their launch: winners of the first round. Never call a result on them "new coins".
 
 ## Kill list
-None yet: waiting for m-tests.
+## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)
+**12 of 12 killed** at today's fee, 12 of 12 at the shared 0.60%.
+
+| rule | trades | average $ | middle $ | best 5% out | luck does as well | killed by |
+|---|---|---|---|---|---|---|
+| Momentum | 554 | +1.86 | -11.16 | -10.34 | 16.4% | costs doubled, best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
+| Breakout | 500 | +0.76 | -13.00 | -10.78 | 27.8% | costs doubled, best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled, some coins die |
+| Buy the crash | 316 | +2.62 | +1.18 | -1.48 | 2.4% | best 5% out, one week out, could be luck, weeks reshuffled |
+| Dip in an uptrend | 484 | +0.14 | +0.27 | -1.75 | 8.6% | costs doubled, best trade out, best 5% out, one day later, one coin out, one week out, one half loses, could be luck, weeks reshuffled, some coins die |
+| Volume burst | 825 | +0.65 | -4.50 | -4.23 | 2.7% | costs doubled, best 5% out, one coin out, one week out, could be luck, weeks reshuffled |
+| Weekend | 6895 | -1.79 | -2.49 | -3.35 | 38.6% | loses after costs (13 of 15) |
+| Bitcoin moves first | 1806 | -1.49 | -1.86 | -2.11 | 0.7% | loses after costs (13 of 15) |
+| Only in bitcoin sunshine | 1500 | +5.35 | -6.41 | -9.21 | 1.8% | best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
+| Weekly leaders | 254 | +3.43 | -10.15 | -8.97 | 5.2% | best 5% out, could be luck, weeks reshuffled |
+| Fresh listing | 76 | -0.26 | -17.81 | -18.41 | 18.4% | loses after costs (11 of 15) |
+| Breakout, stop and target | 808 | -1.02 | -16.69 | -2.54 | 22.6% | loses after costs (13 of 15) |
+| Breakout, trailing stop | 440 | +4.19 | -16.08 | -9.61 | 11.4% | best 5% out, could be luck, weeks reshuffled |
+
+No rule beats buying the same coins on random days by more than luck explains after 21 tries, and none survives its weeks being reshuffled or its best 5% taken out. Our averages match theirs to the cent on the shared costs.
+Their engine was read line by line: it decides on closed bars and fills at the next open, no look-ahead found. The trades hold up (every price lies inside its bar); the edge does not.

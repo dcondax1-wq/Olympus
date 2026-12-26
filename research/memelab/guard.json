@@ -588,7 +588,216 @@
    }
   }
  },
- "kill_list": [],
+ "kill_list": [
+  {
+   "rule": "Momentum",
+   "plain": "Up 20% or more over 30 days: buy. Sell when the 30-day change turns negative.",
+   "n": 554,
+   "avg": 1.8639,
+   "verdict": "killed",
+   "killed_by": [
+    "Costs doubled: -$0.20 a trade",
+    "Without its best trade: -$0.52 a trade",
+    "Without its best 5%: -$10.34 a trade, 28 trades taken out",
+    "Without any one coin: -$1.28 a trade, worst case: DOGE out",
+    "Without any one week: -$0.52 a trade, worst case: one week out",
+    "Both halves of the time: first half +$46.33, second half -$1.41 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$0.48 a trade; chance that luck does as well: 16.39% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$4.34 a trade"
+   ]
+  },
+  {
+   "rule": "Breakout",
+   "plain": "Close above the highest price of the 20 days before: buy. Sell on a close below the lowest price of the 10 days before.",
+   "n": 500,
+   "avg": 0.7604,
+   "verdict": "killed",
+   "killed_by": [
+    "Costs doubled: -$1.28 a trade",
+    "Without its best trade: -$0.96 a trade",
+    "Without its best 5%: -$10.78 a trade, 25 trades taken out",
+    "Without any one coin: -$0.97 a trade, worst case: 币安人生 out",
+    "Without any one week: -$1.72 a trade, worst case: one week out",
+    "Both halves of the time: first half +$23.64, second half -$0.70 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$0.52 a trade; chance that luck does as well: 27.79% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$5.48 a trade",
+    "Some coins die: -$0.04 a trade, 4 full losses added (it breaks at 4)"
+   ]
+  },
+  {
+   "rule": "Buy the crash",
+   "plain": "Down 20% or more in one day: buy, sell 3 days later.",
+   "n": 316,
+   "avg": 2.6223,
+   "verdict": "killed",
+   "killed_by": [
+    "Without its best 5%: -$1.48 a trade, 16 trades taken out",
+    "Without any one week: -$0.27 a trade, worst case: one week out",
+    "Against random entries, same coins, same holding time: random buys made -$1.96 a trade; chance that luck does as well: 2.40% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$2.54 a trade"
+   ]
+  },
+  {
+   "rule": "Dip in an uptrend",
+   "plain": "Above its 50-day average and RSI(2) under 10: buy. Sell on a close above the 5-day average, or after 10 days.",
+   "n": 484,
+   "avg": 0.1427,
+   "verdict": "killed",
+   "killed_by": [
+    "Costs doubled: -$1.89 a trade",
+    "Without its best trade: -$0.65 a trade",
+    "Without its best 5%: -$1.75 a trade, 25 trades taken out",
+    "Bought one bar later: -$0.61 a trade",
+    "Without any one coin: -$0.64 a trade, worst case: DOGE out",
+    "Without any one week: -$0.65 a trade, worst case: one week out",
+    "Both halves of the time: first half +$12.33, second half -$0.72 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$1.81 a trade; chance that luck does as well: 8.65% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$1.72 a trade",
+    "Some coins die: -$0.06 a trade, 1 full losses added (it breaks at 1)"
+   ]
+  },
+  {
+   "rule": "Volume burst",
+   "plain": "Three times the usual 20-day volume on a day that closed up: buy, sell 5 days later.",
+   "n": 825,
+   "avg": 0.6516,
+   "verdict": "killed",
+   "killed_by": [
+    "Costs doubled: -$1.39 a trade",
+    "Without its best 5%: -$4.23 a trade, 42 trades taken out",
+    "Without any one coin: -$0.00 a trade, worst case: DOGE out",
+    "Without any one week: -$0.34 a trade, worst case: one week out",
+    "Against random entries, same coins, same holding time: random buys made -$1.95 a trade; chance that luck does as well: 2.70% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$2.19 a trade"
+   ]
+  },
+  {
+   "rule": "Weekend",
+   "plain": "Buy when Saturday starts (UTC), sell when Monday starts.",
+   "n": 6895,
+   "avg": -1.7856,
+   "verdict": "killed",
+   "killed_by": [
+    "Without doubtful prices: -$1.79 a trade, 0 trades taken out",
+    "After normal costs: -$1.79 a trade, middle trade -$2.49",
+    "Costs doubled: -$3.78 a trade",
+    "Without its best trade: -$1.84 a trade",
+    "Without its best 5%: -$3.35 a trade, 345 trades taken out",
+    "Bought one bar later: -$1.96 a trade",
+    "Without any one coin: -$1.85 a trade, worst case: TUT out",
+    "Without any one week: -$1.92 a trade, worst case: one week out",
+    "Both halves of the time: first half -$1.09, second half -$1.82 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$2.57 a trade",
+    "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)",
+    "Against holding bitcoin over the same hours: -$0.53 a trade against bitcoin"
+   ]
+  },
+  {
+   "rule": "Bitcoin moves first",
+   "plain": "Bitcoin up 1.5% or more in an hour while the coin made less than half of that: buy the coin, sell 4 hours later.",
+   "n": 1806,
+   "avg": -1.4852,
+   "verdict": "killed",
+   "killed_by": [
+    "Without doubtful prices: -$1.49 a trade, 0 trades taken out",
+    "After normal costs: -$1.49 a trade, middle trade -$1.86",
+    "Costs doubled: -$3.48 a trade",
+    "Without its best trade: -$1.52 a trade",
+    "Without its best 5%: -$2.11 a trade, 91 trades taken out",
+    "Bought one bar later: -$1.59 a trade",
+    "Without any one coin: -$1.53 a trade, worst case: NEIRO out",
+    "Without any one week: -$1.55 a trade, worst case: one week out",
+    "Both halves of the time: first half -$1.44, second half -$1.50 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$1.82 a trade",
+    "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)",
+    "Against holding bitcoin over the same hours: -$0.17 a trade against bitcoin"
+   ]
+  },
+  {
+   "rule": "Only in bitcoin sunshine",
+   "plain": "Hold the coin while bitcoin closes above its 50-day average, cash otherwise.",
+   "n": 1500,
+   "avg": 5.3525,
+   "verdict": "killed",
+   "killed_by": [
+    "Without its best trade: -$2.66 a trade",
+    "Without its best 5%: -$9.21 a trade, 75 trades taken out",
+    "Without any one coin: -$2.83 a trade, worst case: DOGE out",
+    "Without any one week: -$2.66 a trade, worst case: one week out",
+    "Both halves of the time: first half +$194.29, second half -$2.93 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$0.93 a trade; chance that luck does as well: 1.85% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$5.59 a trade"
+   ]
+  },
+  {
+   "rule": "Weekly leaders",
+   "plain": "Every Monday hold the 3 coins that rose most over 14 days (only if they rose). A coin that stays in the top 3 is kept.",
+   "n": 254,
+   "avg": 3.4333,
+   "verdict": "killed",
+   "killed_by": [
+    "Without its best 5%: -$8.97 a trade, 13 trades taken out",
+    "Against random entries, same coins, same holding time: random buys made -$1.10 a trade; chance that luck does as well: 5.25% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$3.51 a trade"
+   ]
+  },
+  {
+   "rule": "Fresh listing",
+   "plain": "Buy when the second day of a new listing starts, sell 7 days later.",
+   "n": 76,
+   "avg": -0.2574,
+   "verdict": "killed",
+   "killed_by": [
+    "Without doubtful prices: -$0.26 a trade, 0 trades taken out",
+    "After normal costs: -$0.26 a trade, middle trade -$17.81",
+    "Costs doubled: -$2.28 a trade",
+    "Without its best trade: -$9.35 a trade",
+    "Without its best 5%: -$18.41 a trade, 4 trades taken out",
+    "Without any one coin: -$9.35 a trade, worst case: M out",
+    "Without any one week: -$8.80 a trade, worst case: one week out",
+    "Both halves of the time: first half -$25.45, second half +$1.14 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$2.23 a trade; chance that luck does as well: 18.44% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$16.97 a trade",
+    "Some coins die: -$1.55 a trade, 1 full losses added (it breaks at 0)"
+   ]
+  },
+  {
+   "rule": "Breakout, stop and target",
+   "plain": "The breakout buy of rule 2 with a 15% stop and a 30% target, 20 days at most. Both touched in one day = the stop counts.",
+   "n": 808,
+   "avg": -1.0237,
+   "verdict": "killed",
+   "killed_by": [
+    "Without doubtful prices: -$1.02 a trade, 0 trades taken out",
+    "After normal costs: -$1.02 a trade, middle trade -$16.69",
+    "Costs doubled: -$3.03 a trade",
+    "Without its best trade: -$1.06 a trade",
+    "Without its best 5%: -$2.54 a trade, 41 trades taken out",
+    "Bought one bar later: -$0.92 a trade",
+    "Without any one coin: -$1.49 a trade, worst case: DOGE out",
+    "Without any one week: -$1.66 a trade, worst case: one week out",
+    "Both halves of the time: first half +$4.55, second half -$1.45 a trade",
+    "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$3.24 a trade",
+    "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)",
+    "Against holding bitcoin over the same hours: -$0.56 a trade against bitcoin"
+   ]
+  },
+  {
+   "rule": "Breakout, trailing stop",
+   "plain": "The breakout buy of rule 2, sold after a close 25% under the best close since buying.",
+   "n": 440,
+   "avg": 4.1889,
+   "verdict": "killed",
+   "killed_by": [
+    "Without its best 5%: -$9.61 a trade, 22 trades taken out",
+    "Against random entries, same coins, same holding time: random buys made +$0.13 a trade; chance that luck does as well: 11.44% (must be under 0.24% after 21 tests)",
+    "Weeks reshuffled: bad-luck case (1 in 20) -$3.94 a trade"
+   ]
+  }
+ ],
  "popular": {
   "note": "Coins that got famous: the real result is worse. One fixed setting each, written down before the run.",
   "fee": 0.009,
