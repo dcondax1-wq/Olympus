@@ -34,7 +34,7 @@ function calChart(cal) {
   for (const v of [0, 0.5, 1]) { add('line', { class: 'ax', x1: L, x2: W - R, y1: y(v), y2: y(v) }); add('text', { x: L - 8, y: y(v) + 5, 'text-anchor': 'end' }, v * 100); add('text', { x: x(v), y: Hh - 22, 'text-anchor': v === 1 ? 'end' : 'middle' }, v * 100); }
   add('line', { class: 'dg', x1: x(0), y1: y(0), x2: x(1), y2: y(1) }); add('path', { d: cal.map((c, i) => (i ? 'L' : 'M') + x(c.said).toFixed(1) + ' ' + y(c.was).toFixed(1)).join('') });
   for (const c of cal) add('circle', { cx: x(c.said), cy: y(c.was), r: Math.max(3.5, Math.min(9, Math.sqrt(c.n) * 0.7)) });
-  add('text', { x: x(0.5), y: Hh - 3, 'text-anchor': 'middle' }, 'crowd said, in 100'); add('text', { x: L + 8, y: T + 10 }, 'happened, in 100'); return s;
+  add('text', { x: x(0.5), y: Hh - 3, 'text-anchor': 'middle' }, 'crowd said, in 100'); add('text', { x: L + 8, y: T + 24 }, 'happened, in 100'); return s;
 }
 
 const hub = {
@@ -71,8 +71,8 @@ const hub = {
       put('nq', 'Inflation above the crowd’s top answer: NQ was up in the first 5 minutes ' + q.cpi.above.up5 + '% of the time. Below it: ' + q.cpi.below.up5 + '%. On ordinary mornings: ' + q.usual.up5 + '%.');
       $('odNq').append(table(['NQ up from 8:30 ET', 'to 8:35', 'to 4 PM'], [row('Inflation above', q.cpi.above), row('Inflation as said', q.cpi.in), row('Inflation below', q.cpi.below), row('Jobs above', q.jobs.above), row('Jobs as said', q.jobs.in), row('Jobs below', q.jobs.below), row('Other days', q.usual)]));
       put('nqN', 'The small number is the average move. Chance alone would split above and below this far ' + luck(q.cpi.p) + ' times for inflation and ' + luck(q.jobs.p) + ' for jobs (first 5 minutes). Few days: read it as a direction, not a rate.');
-      const u = q.usual.size5, big = Math.max(q.cpi.above.size5, q.cpi.below.size5);
-      put('means', 'What counts for NQ is not the number but the gap to what the crowd already paid for. A surprise in inflation moved NQ about ' + big.toFixed(2) + '% in the first 5 minutes (' + (q.cpi.above.n + q.cpi.below.n) + ' releases), against ' + u.toFixed(2) + '% on an ordinary morning. An answer the crowd already holds at 90 in 100 is mostly in the price. The use is knowing which release is still open, not betting on it.');
+      const w = q.cpi, ns = w.above.n + w.below.n, sz = (w.above.n * w.above.size5 + w.below.n * w.below.size5) / ns;
+      put('means', 'Inflation mornings are fast even when the crowd is right: NQ moved ' + w.in.size5.toFixed(2) + '% on average in the first 5 minutes, against ' + q.usual.size5.toFixed(2) + '% on an ordinary morning. When the crowd was wrong it moved ' + sz.toFixed(2) + '% (' + ns + ' releases), and the side of the miss set the direction: colder went up, hotter mostly went down. It is over in minutes and nobody knows the miss beforehand, so the use is knowing which release is still open, not betting on it.');
     }
     put('cannot', 'Kalshi’s crowd is small next to the futures market, and its thin questions jump around: a price here can be off by several points. A quote wider than 8 cents is left out. The chances are what people pay, not what will happen.');
     put('src', 'Source: ' + r.src + '. Read ' + r.asof.replace('T', ' ') + ' ET. Nothing here places a bet.');
