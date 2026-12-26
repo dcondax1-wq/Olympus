@@ -24,6 +24,8 @@
 <link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
 <link rel="stylesheet" href="hs.css?v=4"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
 <link rel="stylesheet" href="data.css?v=15">
+<link rel="stylesheet" href="intel/core.css?v=1"><!-- the intelligence hubs' shared look (docs/projects/DATA.md) -->
+<link rel="stylesheet" href="intel/landing.css?v=1">
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
 .dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
@@ -123,6 +125,13 @@ html.oly-intro-on::after { display: none !important; }
   <!-- the next big release: a quiet row under the news; today or tomorrow it lights up and moves right under the hero (data.js) -->
   <a class="hs-next" data-tone="calm" id="dtNext" href="hubs/calendar.html"><span class="dt-next-t"><b id="dtNextB">Event clock</b><span id="dtNextS">The next big US release, counted down</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 
+  <!-- THE BRIEFING (docs/projects/DATA.md): what needs him, what moves, what is out of the ordinary, what is worth a look, across everything.
+       Written by intel/landing.js from the site's files and this phone; every line opens its place. -->
+  <section class="hs-sec" id="lxBrief" aria-labelledby="lxBriefH">
+    <div class="hs-h"><h2 id="lxBriefH">Your briefing</h2><span class="hs-quiet" id="lxBriefT"></span></div>
+    <div id="lxBriefL"><p class="hs-quiet">Reading everything Olympus wrote down</p></div>
+  </section>
+
   <!-- BEFORE THE BELL (day-1219-scoutweb3d, owner 12-19): four lines the Scout writes at 8:00 AM ET (nq/hubs/bell.json): the overnight NQ move,
        today's releases with ET times, how wide NQ's range ran on days like this. Before it is written, or when it is older than today: the ready line. -->
   <section class="hs-sec dt-bell" id="dtBell" aria-labelledby="dtBellH" data-state="loading">
@@ -135,9 +144,20 @@ html.oly-intro-on::after { display: none !important; }
     <dl class="dt-now-facts" id="dtNowF"></dl>
   </details>
 
+  <!-- THE BAR + THE HALL: search, the ways to look, then every hub in its room (intel/registry.json). The 3D hubs, the Data room and the graph
+       below are plain links, there without a script; intel/landing.js puts the other rooms around them, in his order. -->
+  <div class="ix lx-bar" id="lxBar"><div class="lx-bar-in">
+    <form class="lx-find" id="lxFind" role="search"><svg class="ix-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5a6 6 0 100 12 6 6 0 000-12zM16 16l4 4"/></svg><input type="search" id="lxQ" placeholder="Search" aria-label="Search every hub, number and event" autocomplete="off" enterkeyhint="search"></form>
+    <div class="ix-chips" id="lxViews" role="group" aria-label="Ways to look"></div>
+  </div></div>
+  <div class="ix lx-found" id="lxFound" aria-live="polite" hidden></div>
+  <div class="ix lx-yours" id="lxYours" role="group" aria-label="Your favorites and last places" hidden></div>
+  <div class="ix lx-view" id="lxView" hidden></div>
+  <div class="lx-hall" id="lxHall">
+
   <!-- THE HUBS (day-1218-hubs, owner 12-18: "Each data hub should look unique"): a picture of each 3D hub and its one live fact (data-fact) -->
-  <section class="hs-sec" aria-labelledby="dtHubsH"><div class="dt-hubs">
-    <div class="hs-h"><h2 id="dtHubsH">Data hubs</h2></div>
+  <section class="hs-sec lx-cat" id="cat-market" aria-labelledby="dtHubsH"><div class="dt-hubs">
+    <div class="hs-h" data-old-head><h2 id="dtHubsH">Data hubs</h2></div>
     <ul class="hs-tiles">
       <li><a class="hs-tile" href="hubs/terrain.html" style="--hub-c:#FFB46A;--hub-cl:#9A4A0B"><img src="hubs/poster-terrain.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">01</i><b>Market terrain</b><span data-fact="terrain">NQ sessions as a 3D landscape</span></a></li>
       <li><a class="hs-tile" href="hubs/vol.html" style="--hub-c:#8CC8FF;--hub-cl:#1D5FA8"><img src="hubs/poster-vol.jpg" alt="" width="720" height="794" loading="lazy" decoding="async"><i class="dt-hub-n">02</i><b>Volatility weather</b><span data-fact="vol">VIX and VXN as a storm in glass</span></a></li>
@@ -159,9 +179,14 @@ html.oly-intro-on::after { display: none !important; }
     </details>
   </section>
 
-  <section class="hs-sec" aria-label="Knowledge graph">
+  <section class="hs-sec lx-cat" id="cat-knowledge" aria-label="Knowledge graph">
   <a class="dt-room dt-hero" id="dtHero" href="graph.html" aria-label="Open the Knowledge graph full screen"><i class="dt-graph"><canvas id="dtGraph" aria-hidden="true"></canvas><canvas id="dtPulse" aria-hidden="true"></canvas></i><b>Knowledge graph</b><span id="dtGraphN">Every note of the vault and its links</span></a>
   <a class="hs-row dt-bv" href="brainview.html" aria-label="Open Brain view: every note as a glowing 3D sphere"><b>Brain view</b><small>Every note in 3D. Tap Watch it grow.</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></em></a>
+  <div class="lx-body" id="cat-knowledge-b"></div>
+  </section>
+  </div>
+
+  <section class="hs-sec" aria-label="Sources">
   <details class="hs-fold dt-hold" id="dtHold">
     <summary><span id="dtSrcH">Sources</span><small id="dtSrcN"></small></summary>
     <p class="hs-quiet" id="dtHoldN"></p>
@@ -193,6 +218,7 @@ html.oly-intro-on::after { display: none !important; }
 <script src="hud.js?v=5" defer></script>
 <script src="hs.js?v=1" defer></script>
 <script type="module" src="data.js?v=10"></script>
+<script type="module" src="intel/landing.js?v=1"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>
