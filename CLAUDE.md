@@ -32,6 +32,7 @@ an area; the old long brief is its last section).
 - Free disk weekly: `python tools/disk_clean.py` (dry run first).
 
 ## Where things are
+- Docs: `docs/INDEX.md` (what is live, reference or old).
 - Live strategy LIT: `engine/lit.py`, `engine/lit_live.py`, `STRATEGY.md`. PC bot: `server.py` + `engine/live.py` -> NinjaTrader
   via `engine/ninjatrader.py`. ATLAS: `engine/second.py`, `engine/account_b.py`. Apps: `tools/web_public/<id>/` (map: `docs/OLYMPUS_MAP.md`).
 - Owner rule 2026-11-26: Everything must reach the dashboard automatically: every landing ends with ship + publish; the owner never touches code or CMD (except the one-time unblock line on old PC code).
