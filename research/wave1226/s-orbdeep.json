@@ -1,7 +1,7 @@
 {
  "lane": "s-orbdeep",
  "done": true,
- "summary": "The gap opening-range rule passes every check on how it is built (about $194 a month at 1 micro in 2021-25, $577 in 2026), but it is not proven: it was picked as the best of 300 and 60 days of paper cannot settle it.",
+ "summary": "The first-hour break with the gap is the best of about 300 tries and survived every attack, but it is not proven: about $249 to $263 a month at 1 micro, worst drop $1,469, so paper only and no eval.",
  "items": [
   {
    "t": "Rule card, 26 other settings, shifted candles, slippage, risk caps, eval odds and $ back per $1 of fee",
@@ -27,11 +27,21 @@
    "t": "Tests for the numbers, look-ahead and the frozen sheet",
    "k": "test",
    "p": "tests/test_w26_s_orbdeep.py"
+  },
+  {
+   "t": "News skip on one steady list (Fed, CPI, jobs): $249 a month instead of $263; the paper sheet now uses it",
+   "k": "fix",
+   "p": "research/wave26/s-orbdeep/news.json"
+  },
+  {
+   "t": "29 of 457 trade days were open against an ATLAS trade: MFFU's hedging ban",
+   "k": "found",
+   "p": "research/wave26/s-orbdeep/REPORT.md"
   }
  ],
  "wire": [
-  "research/runner/JOBS.md, step 4, right after the s-ibext-fwd line: Then `python -X utf8 research/wave26/s-orbdeep/paper.py` (paper sheet of the gap opening-range rule with a $250 stop limit and slow fills -> PAPER.md + paper.json, about 2 s, no network, no orders; 'BROKEN' = the rule's code changed, leave it and say so).",
-  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 s-orbdeep (research/wave26/s-orbdeep/): gap opening-range rule, 1 micro: 26 of 26 settings and all candle shifts positive in 2021-25 and 2026; ES Apr-Dec 2025 -$153. Skipping trades over $250 REJECTED (2026 +$1,121 against +$6,721 with the stop moved closer). Rule itself: paper only, looks at 60 / 250 / 500 sessions."
+  "research/runner/JOBS.md, step 4: ONE log for this rule. Replace the s-ibext-fwd/forward line (and any other log of the same rule) with: `python -X utf8 research/wave26/s-orbdeep/paper.py` (first-hour break with the gap, 1 micro, stop at most 125 points -> PAPER.md + paper.json, about 2 s, no network, no orders; 'BROKEN' = the rule's code changed, leave it and say so). Nothing was deleted; the old log's verdict rule was fixed on 12-23, so retiring it is the lead's call.",
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 s-orbdeep (research/wave26/s-orbdeep/): first-hour break with the gap (best of about 300 tries, not proven), 1 micro: 26 of 26 settings and all candle shifts positive in 2021-25 and 2026; ES Apr-Dec 2025 -$153. Skipping trades over $250 REJECTED (2026 +$1,121 against +$6,721 with the stop moved closer). Rule itself: paper only, looks at 60 / 250 / 500 sessions."
  ],
  "left": [
   "Owner yes/no: keep it on paper for up to two years (card text in REPORT.md)",

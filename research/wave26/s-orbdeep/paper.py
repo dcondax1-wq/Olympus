@@ -1,18 +1,20 @@
 """s-orbdeep: the paper sheet of the gap opening-range rule. Reads data/NQ_5m.csv and data/news/events.csv, writes paper.json and PAPER.md beside itself.
-No orders, no broker, no network, nothing live. Safe to run every night (same bars = same file). The rule and marks are frozen; the official 40-trade log is
-research/foundry/s-ibext-fwd/forward/. This sheet adds what that log lacks: 1 micro, a $250 limit on the stop, and fills as bad as the measured ones.
+No orders, no broker, no network, nothing live. Safe to run every night (same bars = same file). The rule and marks are frozen. Meant to be the ONE paper log of this
+rule: first hour range, 1 micro, stop at most 125 points ($250) away, fills as bad as the measured ones, Fed / CPI / jobs days skipped.
     python -X utf8 research/wave26/s-orbdeep/paper.py            # nightly, about 2 s
     python -X utf8 research/wave26/s-orbdeep/paper.py --from 2026-10-17 --dry      # try it on past days, writes nothing"""
 import argparse, hashlib, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deep as X
+CORE = ("FOMC rate decision", "FOMC press conference", "CPI", "Non-Farm Payrolls")          # one steady list: Fed, CPI and jobs days, nothing else
+X.nd = {X.dn(r["date"]) for r in X.csv.DictReader(open(os.path.join(X.ROOT, "data", "news", "events.csv"), encoding="utf-8")) if r["event"].startswith(CORE)}
 START = "2026-12-28"          # the first session after this was written
-FROZEN = "5a905ad9c83ff2ff"
+FROZEN = "a1bffbf8005ff1e5"
 
 
 def rule_hash():
     import inspect
-    return hashlib.sha256((repr(sorted(X.BASE.items())) + inspect.getsource(X.sig) + inspect.getsource(X.trade) + inspect.getsource(X.Mkt)).encode()).hexdigest()[:16]
+    return hashlib.sha256((repr(sorted(X.BASE.items())) + repr(CORE) + inspect.getsource(X.sig) + inspect.getsource(X.trade) + inspect.getsource(X.Mkt)).encode()).hexdigest()[:16]
 
 
 def sheet(start):
@@ -28,13 +30,13 @@ def sheet(start):
             ends[n] = round(total, 2)
             if status == "RUNNING": status = "YES CARD" if n in yes and total >= yes[n] else ("STOPPED" if total <= stop[n] else "RUNNING")
     if len(full) >= max(stop) and status == "RUNNING": status = "NOT PROVEN"
-    return {"rule": "gap opening-range break, 1 micro, stop limited to $250, 8 ticks lost on entry and 1 on exit", "start": start, "sessions": len(full), "last_session": X.ds(m.days[full[-1]]) if full else None,
+    return {"rule": "first-hour break with the gap, 1 micro, stop at most 125 points away, 8 ticks lost on entry and 1 on exit", "start": start, "sessions": len(full), "last_session": X.ds(m.days[full[-1]]) if full else None,
             "trades": len(rows), "net_usd": round(total, 2), "status": status, "net_at_looks": ends, "yes_marks": yes, "stop_marks": stop, "rows": rows}
 
 
 def page(s):
     nx = next((h for h in sorted(s["stop_marks"]) if h > s["sessions"]), None)
-    L = ["# Paper sheet: gap opening-range break (nothing here trades)", "", f"**{s['status']}.** {s['sessions']} sessions since {s['start']}, {s['trades']} trades, **{s['net_usd']:+,.0f} $** at 1 micro, costs and slow fills in.", ""]
+    L = ["# Paper sheet: first-hour break with the gap (nothing here trades)", "", f"**{s['status']}.** {s['sessions']} sessions since {s['start']}, {s['trades']} trades, **{s['net_usd']:+,.0f} $** at 1 micro, costs and slow fills in.", ""]
     if nx: L += [f"Next look: after {nx} sessions. Stop at {s['stop_marks'][nx]:+,} $ or worse" + (f", yes card at {s['yes_marks'][nx]:+,} $ or better." if nx in s["yes_marks"] else ". No yes is possible that early."), ""]
     L += ["| Day | Side | Risk $ | Result $ |", "|---|---|---|---|"] + [f"| {r['day']} | {r['side']} | {r['risk_usd']} | {r['usd']:+,.2f} |" for r in s["rows"][-30:]]
     return "\n".join(L) + "\n"

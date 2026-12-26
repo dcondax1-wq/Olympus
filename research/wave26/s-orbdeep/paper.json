@@ -1,5 +1,5 @@
 {
- "rule": "gap opening-range break, 1 micro, stop limited to $250, 8 ticks lost on entry and 1 on exit",
+ "rule": "first-hour break with the gap, 1 micro, stop at most 125 points away, 8 ticks lost on entry and 1 on exit",
  "start": "2026-12-28",
  "sessions": 0,
  "last_session": null,
