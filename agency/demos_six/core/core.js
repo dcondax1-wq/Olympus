@@ -4,7 +4,7 @@ const root = document.documentElement, calm = matchMedia('(prefers-reduced-motio
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const keep = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 
-const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
+const barTint = () => { const m = $$('meta[name="theme-color"]'); m.slice(1).forEach((x) => x.remove()); m[0].removeAttribute('media'); m[0].content = getComputedStyle($('.sample') || $('.top')).backgroundColor; };   // the phone's own bar takes the colour of the top strip
 barTint();
 $$('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => {
   const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -37,7 +37,7 @@ const ask = new URLSearchParams(location.search), clean = (v, n) => (v || '').re
 const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town'), 30), tel = clean(ask.get('phone'), 20).replace(/[^\d+() -]/g, '');
 if (biz) {
   $$('[data-biz]').forEach((e) => { e.textContent = biz; });
-  $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
+  if ($('.sample')) $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
   document.title = `${biz} · sample site`;
 }
 if (town) $$('[data-town]').forEach((e) => { e.textContent = town; });
@@ -58,9 +58,11 @@ if (form) {
     e.preventDefault();
     const wrong = [...form.elements].filter((f) => f.name && show(f));
     if (wrong[0]) return wrong[0].focus();
+    if (form.hasAttribute('data-live')) return form.submit();                  // a client's real site: the host's own form inbox takes it
     const done = $('.done'); $('[data-first]').textContent = form.elements.name.value.trim().split(' ')[0];
     form.hidden = true; done.hidden = false; $('h2', done).focus(); done.scrollIntoView({ block: 'center' });
   });
+  if (form.hasAttribute('data-live') && /[?&]sent/.test(location.search)) { form.hidden = true; $('.done').hidden = false; }
   $('[data-again]').addEventListener('click', () => { form.hidden = false; $('.done').hidden = true; form.elements.name.focus(); });
 }
 const carry = (text) => keep.set('site.note:' + location.pathname.split('/').slice(-2)[0], text);

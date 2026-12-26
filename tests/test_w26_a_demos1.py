@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +79,17 @@ def main():
         if shutil.which("node"):
             tmp = subprocess.run(["node", "--input-type=module", "--check"], input=js, capture_output=True, text=True)
             check(f"{s}: the script parses", tmp.returncode == 0, tmp.stderr)
+    with tempfile.TemporaryDirectory() as t:                             # the same site for a real client
+        run = lambda c, o: (Path(t, "c.json").write_text(json.dumps(c), "utf-8"), subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "agency/demos_six/build.py"), "dentist", "--client", t + "/c.json", "--out", o], capture_output=True, text=True))[1]
+        c = {"name": "Test Dental", "phone": "(555) 010-0199", "street": "1 Test Road", "town": "Testville", "foot": "A test.", "approved": True, "replace": {"$120": "$140"}, "confirmed": ["$95"]}
+        r = run(c, t + "/draft")
+        page = Path(t, "draft/index.html").read_text("utf-8")
+        check("for a client: with sample prices left it stays a marked, hidden draft even when approved, and lists them", "sample prices to ask" in r.stdout and "$1,150" in r.stdout and 'content="noindex"' in page and "Draft for Test Dental" in page, r.stdout + r.stderr)
+        c["confirmed"] += re.findall(r"\$[\d,.]*\d", r.stdout.split("confirmed): ")[-1])
+        r = run(c, t + "/live")
+        every = "".join(p.read_text("utf-8") for p in Path(t, "live").glob("*.*") if p.suffix in (".html", ".js"))
+        check("for a client: all settled = live, their name / phone / prices everywhere, nothing of the sample left", "LIVE" in r.stdout and not re.search(r"Harbor Street|010-?0142|noindex|made up|\(sample\)|\$120|, 120\]", every) and "$140" in every and ", 140]" in every, r.stdout + r.stderr + str(re.findall(r".{30}(?:Harbor Street|010-?0142|noindex|made up|\(sample\)|\$120|, 120\]).{20}", every)))
+        check("for a client: refuses to write private details inside this public repo", run(c, str(ROOT / "agency/x_client")).returncode == 2 and not (ROOT / "agency/x_client").exists())
     word = r"testimonial|\blicensed\b|award[- ]winning|\b5[- ]star|\btop[- ]rated|#1 |\bguarantee|happy customers|trading|\bbots?\b|olympus|seamless|elevate|unlock"
     hits = {s: re.findall(word, t, re.I) for s, t in texts.items() if re.search(word, t, re.I)}
     check("no made-up praise, no guarantee, no word about the owner's other business", not hits, hits)
