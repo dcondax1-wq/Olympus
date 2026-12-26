@@ -49,16 +49,23 @@ def tick_at(m, p):
 
 
 def typical():
-    """displayed size at the best bid of tonight's randomly listed markets: {group|band: median}, else the band's, else all"""
-    S = fetch.series(); B = json.load(open(fetch.OUT + "/live/fw_000.json")); D = collections.defaultdict(list)
-    for tk, (_, _, y, n) in B.items():
-        g = GROUP.get(S.get(tk.split("-")[0], ("?",))[0], "politics+rest")
-        for lv in (y, n):
-            lv = [(float(p), float(s)) for p, s in lv if float(s) >= 1]
-            if lv:
-                p, s = max(lv)
-                for k in (f"{g}|{band(p)}", band(p), "all"): D[k].append(s)
-    return {k: (st.median(v), len(v)) for k, v in D.items()}
+    """displayed size at the best bid of every open market that traded in the last day (tonight's full listing, 22:30-22:45 UTC): {group|band: [median, count, lower quarter, upper quarter]}"""
+    out, f = HERE + "/typical_queue.json", fetch.OUT + "/listing.jsonl"
+    if not os.path.exists(out) and os.path.exists(f):
+        S, D = fetch.series(), collections.defaultdict(list)
+        L = {}
+        for x in open(f):
+            try: m = json.loads(x)
+            except ValueError: continue
+            L[m["ticker"]] = m
+        for k, m in L.items():
+            if (F(m.get("volume_24h_fp")) or 0) <= 0: continue
+            g = GROUP.get(S.get(k.split("-")[0], ("?",))[0], "politics+rest")
+            for p, n in ((F(m.get("yes_bid_dollars")), F(m.get("yes_bid_size_fp"))), (1 - (F(m.get("yes_ask_dollars")) or 1), F(m.get("yes_ask_size_fp")))):
+                if p and n and 0 < p < 1 and n >= 1:
+                    for q in (f"{g}|{band(p)}", band(p), "all"): D[q].append(n)
+        json.dump({k: [round(x) for x in (st.median(v), len(v), st.quantiles(v, n=4)[0], st.quantiles(v, n=4)[2])] for k, v in sorted(D.items())}, open(out, "w"), indent=0)
+    return json.load(open(out))
 
 
 def queue(T, g, p):
@@ -186,7 +193,7 @@ def main():
     M = json.load(open(fetch.OUT + "/markets.json")); S = fetch.series(); T = typical()
     O, used = orders(M, S, T); A = part_a(M, S); B = part_b(O)
     f = HERE + "/results.json"; R = json.load(open(f)) if os.path.exists(f) else {}
-    R.update(A=A, B=B, typical_queue={k: v for k, v in sorted(T.items())}, made=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+    R.update(A=A, B=B, made=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
     json.dump(R, open(f, "w"), indent=1); b = rows(O); open(HERE + "/bets.json", "w").write("[\n" + ",\n".join(json.dumps(x) for x in b) + "\n]\n")
     print("A", {k: A[k] for k in ("trades", "settled_share", "all", "settled_only", "by_size")}); print(json.dumps({k: A[k] for k in ("group", "band", "side")}, indent=0))
     for k in ("H1 join", "H2 sell long shots", "H3 improve"): print(k, json.dumps(B[k]))

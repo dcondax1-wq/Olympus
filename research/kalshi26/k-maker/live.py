@@ -52,13 +52,25 @@ def main():
         for i in range(int(sys.argv[2])):
             t = time.time(); books(got, f"fw_{n0 + i:03d}"); print("snap", n0 + i, flush=True); time.sleep(max(0, float(sys.argv[3]) - time.time() + t))
     if w == "rewards":
-        P = json.load(open(LIVE + "/programs.json")); usd = {}
-        for p in P: usd[p["market_ticker"]] = usd.get(p["market_ticker"], 0) + p["period_reward"] / 1e4 / max(1, ts(p["end_date"]) - ts(p["start_date"])) * 86400
-        top = sorted(usd, key=lambda k: -usd[k]); r = random.Random(5); rest = top[1200:]; r.shuffle(rest)
-        n = sys.argv[2]; use = top[:1200] + rest[:300] if n == "0" else json.load(open(LIVE + "/again.json"))
-        books(use, "rw_" + n); print("reward books", n, len(use), "of", len(top), flush=True)
+        P = {p["market_ticker"]: p["period_reward"] / 1e4 / max(1, ts(p["end_date"]) - ts(p["start_date"])) * 86400 for p in json.load(open(LIVE + "/programs.json"))}; L = {}
+        for x in open(OUT + "/listing.jsonl"):
+            try: m = json.loads(x)
+            except ValueError: continue
+            if m["ticker"] in P: L[m["ticker"]] = m
+        f = lambda m, k: float(m.get(k) or 0)                       # noqa: E731
+        # most promising first: big pot, little size at the best prices, cheap to stand there; plus a random set for the honest average
+        thin = sorted(L, key=lambda k: -P[k] / (50 + f(L[k], "yes_bid_size_fp") * max(.01, f(L[k], "yes_bid_dollars")) + f(L[k], "yes_ask_size_fp") * max(.01, 1 - f(L[k], "yes_ask_dollars"))))
+        cheap = sorted((k for k in L if min(f(L[k], "yes_bid_dollars"), 1 - f(L[k], "yes_ask_dollars")) <= .03), key=lambda k: -P[k])
+        rest = sorted(L); random.Random(5).shuffle(rest); n = sys.argv[2]
+        use = list(dict.fromkeys(rest[:100] + thin[:250] + cheap[:250]))[:500] if n == "0" else json.load(open(LIVE + "/again.json"))
+        if n == "0": json.dump(rest[:100], open(LIVE + "/random100.json", "w"))
+        books(use, "rw_" + n); print("reward books", n, len(use), "of", len(L), "listed", len(P), flush=True)
+    if w == "rtape":                                      # trades in the chosen reward markets since the first books, and over the 3 days before
+        T, t0 = {}, json.load(open(LIVE + "/rw_0.json"))
+        for tk in json.load(open(LIVE + "/again.json"))[:int(sys.argv[2])]:
+            T[tk] = (kx.get("markets/trades", fresh=True, ticker=tk, min_ts=int(t0[tk][0]) - 3 * 86400, limit=1000) or {}).get("trades", []); print(tk, len(T[tk]), flush=True); json.dump(T, open(LIVE + "/rtape.json", "w"))
     if w == "tape":
-        got = json.load(open(LIVE + "/list.json")); a = json.load(open(LIVE + "/mk0.json")); b = markets(got, "mk1"); t0 = json.load(open(LIVE + "/fw_000.json")); T = {}
+        got = json.load(open(LIVE + "/list.json")); random.Random(8).shuffle(got); got = got[:int(sys.argv[2])]; a = json.load(open(LIVE + "/mk0.json")); b = markets(got, "mk1"); t0 = json.load(open(LIVE + "/fw_000.json")); T = {}
         for tk in got:
             if tk in a and tk in b and a[tk]["volume_fp"] == b[tk]["volume_fp"]: T[tk] = []; continue
             cur, out = None, []

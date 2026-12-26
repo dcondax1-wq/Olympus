@@ -1,11 +1,12 @@
 """k-maker, step 1: public data for the simulator (all through the shared kx clock and cache). Writes only to ~/.cache/kmaker (raw data stays out of the repo).
     python research/kalshi26/k-maker/fetch.py pages|results|orders"""
-import datetime as dt, json, os, random, sys
+import datetime as dt, hashlib, json, os, random, sys, urllib.parse
 sys.path.insert(0, "/home/user/kshare")
 import kx  # noqa: E402
 OUT = os.path.expanduser("~/.cache/kmaker"); os.makedirs(OUT, exist_ok=True)
 D0, DAYS = dt.datetime(2026, 11, 15, 5, tzinfo=dt.timezone.utc), 41      # New York days Nov 15 .. Dec 25
 KEEP = ("ticker", "event_ticker", "status", "result", "close_time", "yes_bid_dollars", "yes_ask_dollars", "price_ranges", "price_level_structure", "settlement_ts", "volume_fp")
+FETCH = False
 ts = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()       # noqa: E731
 
 
@@ -15,7 +16,16 @@ def moments():
 
 
 def page(t):
-    return [x for x in (kx.get("markets/trades", min_ts=t - 3600, max_ts=t, limit=1000) or {}).get("trades", []) if not x["ticker"].startswith("KXMVE")]
+    """the public trades just before t, combos out; [] when the page was never fetched (only `pages` asks Kalshi)"""
+    return [x for x in ((kx.get if FETCH else have)("markets/trades", min_ts=t - 3600, max_ts=t, limit=1000) or {}).get("trades", []) if not x["ticker"].startswith("KXMVE")]
+
+
+def have(path, **q):
+    f = os.path.join(kx.CACHE, hashlib.sha1((f"{kx.BASE}/{path}?" + urllib.parse.urlencode(q)).encode()).hexdigest() + ".json")
+    return json.load(open(f)) if os.path.exists(f) else None
+
+
+def day(t): return str((dt.datetime.fromtimestamp(t, dt.timezone.utc) - dt.timedelta(hours=5)).date())
 
 
 def sample(t, n=60):
@@ -57,7 +67,8 @@ def tape(tk, t):
 
 
 def main():
-    w = sys.argv[1]; half = int(sys.argv[2]) if len(sys.argv) > 2 else 0       # 0 = the first moment of each day, 1 = the second
+    global FETCH
+    w = sys.argv[1]; FETCH = w == "pages"; half = int(sys.argv[2]) if len(sys.argv) > 2 else 0       # 0 = the first moment of each day, 1 = the second
     MO = moments()[half::2]
     if w == "pages":
         for i, t in enumerate(MO): print(i, len(page(t)), flush=True)
@@ -68,13 +79,16 @@ def main():
         for i in range(0, len(need), 100):
             for m in (kx.get("markets", tickers=",".join(need[i:i + 100]), limit=100) or {}).get("markets", []): M[m["ticker"]] = {k: m.get(k) for k in KEEP}
             json.dump(M, open(f, "w")); print(i, len(need), len(M), flush=True)
-    if w == "orders":
-        P = picks(half); idx = list(range(len(P))); random.Random(3).shuffle(idx)          # any stopping point is a random set of moments
-        for n, i in enumerate(idx):
-            t, tks = P[i]
+    if w == "orders":                                    # moments in random order: any stopping point is a random set of moments
+        from concurrent.futures import ThreadPoolExecutor
+        P = [p for p in picks(half) if p[1]]; random.Random(3).shuffle(P)
+
+        def one(p):
+            t, tks = p
             kx.get("markets/candlesticks", market_tickers=",".join(tks), start_ts=t - 3600, end_ts=t + 5700, period_interval=1)
             for tk in tks: tape(tk, t)
-            print(n, i, flush=True)
+            print(day(t), flush=True)
+        with ThreadPoolExecutor(3) as ex: list(ex.map(one, P))
 
 
 if __name__ == "__main__":

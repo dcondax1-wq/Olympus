@@ -39,3 +39,8 @@ Paper only. Public GET data only, all through `kx`.
 ## Change before any result was seen (17:24 ET)
 Kalshi answers this machine at about 0.7 requests a second for all lanes together, not 2. So: one moment a day first (the first of the two), 5 markets each; the second moment
 only if time allows. Part A looks up results for 60 random markets a page instead of all. Rules, cells and pass marks unchanged.
+
+## Second change before any result was seen (17:42 ET)
+Machine-wide speed fell to about 0.4 requests a second, so: (1) the typical queue now comes from tonight's full listing (8,068 best bids in markets that traded in the last day), not from 100 books;
+(2) part B uses the moments whose page was already fetched (23 days, spread by the calendar, stops at any point), and part A the same pages; (3) reward books: 500 markets (100 random, the rest the most
+promising by pot and thin book), so the best-use number is an optimist's number and the random 100 give the average.
