@@ -344,8 +344,8 @@ def paused(root: str = ROOT, now=None) -> str | None:
     """The owner's entry pause (engine/entry_pause: data/entry_pause.json, the same file LIT / ATLAS / BLITZ honour), else None."""
     try:
         from . import entry_pause as EP
-        d = EP.load(_p(root, "data", EP.NAME))
-        if d and float(now or time.time()) < float(d["until"]):
+        d = EP.active(float(now or time.time()), _p(root, "data", EP.NAME))
+        if d:
             return f"new entries paused by you until {d.get('label') or 'later'} (resume_entries lifts it)"
     except Exception:  # noqa: BLE001
         pass

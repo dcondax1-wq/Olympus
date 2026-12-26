@@ -57,6 +57,7 @@ AREAS = {
     "board": ["board", "payout_coach", "bots_back", "live_link", "edge_chip", "zeus_hub", "help_page", "decide"],                                       # night-board 2026-11-17: the Board (docs/BOARD.md)
     "journal": ["journal_edge", "journal_build", "journal_page", "kronos_page", "apollo_page", "kratos_page", "kairos_page", "odeon_page"],   # night-botgap 2026-11-18: the trade-journal apps + Mnemosyne's "The bot's edge"
 }
+AREAS["pc"] += ["w26_trading_off", "w26_q_monday", "keepalive_pause"]   # wave 12-26: his "no trades at all" survives a power cut (trading_off.json), the Monday keep-alive rehearsal
 AREAS["pc"].append("srvflag")   # f1-srvflag 2026-12-02: a running bot never posted as "server down" (tools/pc_report.server_up / ck)
 AREAS["fleet"].append("roomtext")   # f1-roomtext 2026-12-03: extra accounts' shown room / balance follow NinjaTrader
 AREAS["fleet"].append("extra_guards"); AREAS["nq"].append("extra_guards")   # night-1217: extra accounts obey the pause / remote-flatten day / 1m late limit; an account kill lasts its trading day

@@ -17,6 +17,11 @@ The file: data/entry_pause.json (gitignored) beside data/live_state.json ({"unti
                       never look at this key), but engine/keepalive.py lets its 7-day 1 MNQ through (allows_keepalive). Only a
                       record whose "keepalive" is exactly true counts; an old file without the key, or any other value = false
                       (the keep-alive is blocked, as before).
+
+  trading_off.json    (repo root, tracked, wave 12-26) his standing word "don't take trades at all" (owner 2026-12-22): {"set", "until",
+                      "keepalive"}. The pause was ONE small file on the PC, and a missing, cut or empty one read as "no pause", while
+                      START_BOT arms every account (the PC lost power four times on 12-24/25). For the REAL bot's file only: while that word
+                      runs and no other pause does, active() answers with it. His own resume (clear) after that word lifts it.
 """
 from __future__ import annotations
 
@@ -31,6 +36,9 @@ ET = ZoneInfo("America/New_York")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "entry_pause.json"
 PATH = os.path.join(ROOT, "data", NAME)
+_REAL = PATH                                       # the real bot's pause file: the only one trading_off.json speaks for (never a harness)
+OFF_PATH = os.path.join(ROOT, "trading_off.json")
+RESUMED = "entry_resumed.json"                     # beside the pause file: when he last lifted a pause himself
 MAX_DAYS = 14
 
 
@@ -92,10 +100,38 @@ def load(path: str = PATH) -> dict | None:
         return None
 
 
+def _et_ts(v) -> float:
+    return dt.datetime.fromisoformat(str(v)).replace(tzinfo=ET).timestamp()
+
+
+def standing(now, path: str = PATH) -> dict | None:
+    """trading_off.json as a pause record while it runs for this (the real) pause file and he has not resumed since, else None.
+    Never raises. Only ever blocks."""
+    if os.path.normcase(os.path.abspath(path)) != os.path.normcase(os.path.abspath(_REAL)):
+        return None
+    try:
+        with open(OFF_PATH, encoding="utf-8") as fh:
+            o = json.load(fh)
+        since, until = _et_ts(o["set"]), _et_ts(o["until"])
+        if not since <= now < until:
+            return None
+    except Exception:  # noqa: BLE001  (no such word, or not readable: the PC's own pause file decides alone, as before)
+        return None
+    try:
+        with open(os.path.join(os.path.dirname(path), RESUMED), encoding="utf-8") as fh:
+            if float(json.load(fh)["t"]) >= since:
+                return None
+    except Exception:  # noqa: BLE001  (no resume on record)
+        pass
+    return {"until": int(until), "label": f"{_fmt(until)} ET", "set_t": int(since), "src": "repo", "id": None,
+            "keepalive": o.get("keepalive") is True}
+
+
 def active(now=None, path: str = PATH) -> dict | None:
+    """The pause that runs now: this PC's own (the file), else his standing word (standing()), else None."""
     now = time.time() if now is None else now
     d = load(path)
-    return d if d and now < float(d["until"]) else None
+    return d if d and now < float(d["until"]) else standing(now, path)
 
 
 def set_pause(until, now=None, path: str = PATH, src: str = "pc", cid: str | None = None, keepalive: bool = False) -> dict:
@@ -127,12 +163,20 @@ def allows_keepalive(path: str = PATH, now=None) -> bool:
 
 
 def clear(path: str = PATH, now=None) -> bool:
-    """True when a pause that was still running was lifted."""
+    """True when a pause that was still running was lifted (his resume: phone, dashboard, control branch)."""
+    now = time.time() if now is None else now
     was = active(now, path=path) is not None
     try:
         os.remove(path)
     except FileNotFoundError:
         pass
+    if standing(now, path):                        # his resume beats the standing word: it is written down, so a restart knows it too
+        try:
+            with open(os.path.join(os.path.dirname(path), RESUMED), "w", encoding="utf-8") as fh:
+                json.dump({"t": int(now)}, fh)
+        except OSError:
+            pass
+        return was and standing(now, path) is None
     return was
 
 
@@ -140,13 +184,13 @@ def problem(bot, now) -> str | None:
     """guards.entry_problems: the reason while a pause runs, else None (an expired file is removed)."""
     p = path_for(bot)
     d = load(p)
-    if not d:
-        return None
-    if now >= float(d["until"]):
+    if d and now >= float(d["until"]):
         try:
             os.remove(p)
         except OSError:
             pass
+    d = active(now, p)
+    if not d:
         return None
     return f"new entries paused by you until {d.get('label') or _fmt(d['until']) + ' ET'} (resume_entries lifts it)"
 

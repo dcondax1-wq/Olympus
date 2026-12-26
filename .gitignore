@@ -29,6 +29,7 @@ data/remote_done.json
 # presence check-ins, the entry pause, hands-off events (engine/presence.py, entry_pause.py, handsoff.py)
 data/presence.jsonl
 data/entry_pause.json
+data/entry_resumed.json
 data/*_pause.json
 data/handsoff.jsonl
 data/handsoff_state.json
