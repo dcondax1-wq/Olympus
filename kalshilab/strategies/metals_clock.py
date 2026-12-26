@@ -1,7 +1,7 @@
 """Gold and silver 15-minute markets at three fixed clock times. The only rule in this repo that stayed positive on days after it was found; still small
 and unproven (69 bets, and the same clock does nothing on platinum, palladium and copper), so it runs on paper only.
 
-The bet exists for 45 seconds: 15 to 60 s after the window opens. Start `python -m kalshilab run --minutes 5` at 05:12 and 16:42 ET on weekdays; the scan
+The bet exists for 45 seconds: 15 to 60 s after the window opens. Start `python -m kalshilab run --minutes 5 --only metals_clock` at 05:12 and 16:42 ET on weekdays; the scan
 waits (at most 150 s) for the open. At any other time it returns nothing."""
 from __future__ import annotations
 
