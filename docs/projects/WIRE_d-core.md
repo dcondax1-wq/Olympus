@@ -26,7 +26,7 @@ The thread field, the film intro, what changed, the bell, the ten hubs, the Data
 
 ## Open
 - `docs/projects/DATA.md` views: all six are in, plus Arrange. Rearranging is by up / down buttons, not dragging.
-- `test_feel`: one tap-speed check on `ledger/index.html` read 144 ms against a limit of 100 while three suites shared the CPU. Not a page of mine; not re-checked alone.
+- `test_feel`: passes alone; its tap-speed check on `ledger/index.html` failed twice (144 and 156 ms, limit 100) while other suites shared the CPU.
 - The Observatory link works once d-view is merged.
 - d-ops' `olympus-evolution` hub is 1 px too wide at 402 px (seen with all lanes together).
 - NQ says Dec 23 in my numbers and Dec 22 in d-trade's NQ preview: two source files, each shows its own date.
