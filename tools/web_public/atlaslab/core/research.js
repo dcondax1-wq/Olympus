@@ -1,4 +1,4 @@
-// ATLAS Research: the page's side of the research loop. One worker for the whole hub, started once, paused when the page is hidden.
+// Deep Field: the page's side of the research loop. One worker for the whole hub, started once, paused when the page is hidden.
 //   research.start() · stop() · ask(text) · run(spec) · add([{ q, spec }]) · list() · reload() · status() -> { state, why, s, now }
 //   window event 'atlas:research' { type: 'start' | 'done' | 'state', ... } for every REAL test: nothing is shown that did not run
 // His switch and speed: Settings, 'phone.budget' { on, perMinute, perVisit } (localStorage 'atlaslab.phone.budget'). On until he turns it off.

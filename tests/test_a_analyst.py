@@ -1,4 +1,4 @@
-"""ATLAS Research, the analyst lane: Python and browser give the same experiment, the question bank, the phone's loop, his CSV, the inbox.
+"""Deep Field, the analyst lane: Python and browser give the same experiment, the question bank, the phone's loop, his CSV, the inbox.
 No network. `python tests/test_a_analyst.py` (about 20 s)."""
 import json, os, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))

@@ -1,4 +1,4 @@
-// ATLAS Research: his own CSV of 1-minute or 5-minute bars -> session rows, on this phone only (IndexedDB, never uploaded).
+// Deep Field: his own CSV of 1-minute or 5-minute bars -> session rows, on this phone only (IndexedDB, never uploaded).
 //   readCsv(text) -> { bars: [[t, o, h, l, c, v]], step, skipped }      t = UTC epoch seconds, start of the bar
 //   toSessions(bars, step, cols, before) -> { rows, thin }              the columns it can make from bars alone; the rest stays null
 //   merge(table, kept) -> table                                          his rows fill dates the published table does not have; it wins otherwise

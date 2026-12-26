@@ -1,4 +1,4 @@
-// ATLAS Research: the analyst. A plain question -> a structured experiment -> run -> an answer in plain words, facts / estimates /
+// Deep Field: the analyst. A plain question -> a structured experiment -> run -> an answer in plain words, facts / estimates /
 // hypotheses / unknowns kept apart. No AI key needed, no network of its own, no page: pages/analyst.js draws it, node tests it.
 //   prepare(sessions, features) -> table   the session table plus a few columns made from it
 //   parse(text, T) -> { kind, spec?, ... }  what the question asks for
@@ -497,7 +497,7 @@ function answer0(text, ctx) {
   switch (P.kind) {
     case 'exp': return expReply(ctx, P.spec);
     case 'help': lines.push(L('fact', 'I turn a plain question about NQ into a test on every recorded session, and I say what is fact, estimate, idea or unknown.')); EXAMPLES.slice(0, 5).forEach((x) => follow.push({ q: x })); return done('Ask me anything about how NQ behaves.');
-    case 'trade': { const m = similar(T); lines.push(L('fact', 'ATLAS Research is for study only. It never places, sizes or suggests a trade.')); if (m && m.near) { const i = T.cols.indexOf('up'), a = m.near.filter((k) => k.r[i] != null); lines.push(L('estimate', `The ${a.length} past sessions closest to ${m.date} closed above the open ${a.filter((k) => k.r[i]).length} times. That is a small group and proves nothing.`)); } follow.push({ q: 'Find historical sessions that resemble today' }); return done('I do not give trade calls.'); }
+    case 'trade': { const m = similar(T); lines.push(L('fact', 'Deep Field is for study only. It never places, sizes or suggests a trade.')); if (m && m.near) { const i = T.cols.indexOf('up'), a = m.near.filter((k) => k.r[i] != null); lines.push(L('estimate', `The ${a.length} past sessions closest to ${m.date} closed above the open ${a.filter((k) => k.r[i]).length} times. That is a small group and proves nothing.`)); } follow.push({ q: 'Find historical sessions that resemble today' }); return done('I do not give trade calls.'); }
     case 'price': lines.push(L('unknown', 'This public page has no live NQ price, on purpose (exchange rules).'), L('fact', `The newest session in the table is ${T.last}.`)); return done('No live price here.', { needs: 'the private PC link' });
     case 'needs': { const [, name, need, known, where] = P.need; if (known) lines.push(L('fact', known)); lines.push(L('unknown', `To test it here, this needs ${need}`)); if (where) S0(lines, where); follow.push({ q: `Test when data arrives: ${cut(text, 120)}`, needs: need }); return done(known ? `${name}: tested before, no advantage proven.` : `${name}: this needs data I do not have.`, { needs: need, source: where || S }); }
     case 'day': { const r = T.rows.find((k) => k[0] === P.date); if (!r) { lines.push(L('unknown', `${P.date} is not in the table: a weekend, a holiday, or outside ${T.rows[0][0]} to ${T.last}.`)); return done('No session on that date.'); }

@@ -1,4 +1,4 @@
-// ATLAS Research: the phone's own research loop. It really runs tests, one at a time, while the page is open, and keeps every one.
+// Deep Field: the phone's own research loop. It really runs tests, one at a time, while the page is open, and keeps every one.
 // Used by exp.worker.js (normal) and by research.js on the page when a phone has no module workers. node tests it directly.
 //   createLoop({ T, mem, post, budget }) -> { step(), ask(text, data), runSpec(spec), add(items), state(), ready }
 // How it picks: his own follow-ups first, then follow-ups of its finds, then features where earlier tests found something (and, one time in

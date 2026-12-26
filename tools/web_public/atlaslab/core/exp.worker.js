@@ -1,4 +1,4 @@
-// ATLAS Research: the worker. Loads the session table, runs the research loop and his questions off the screen's thread.
+// Deep Field: the worker. Loads the session table, runs the research loop and his questions off the screen's thread.
 // in  { cmd: 'start' | 'stop' | 'ask' | 'run' | 'list' | 'queue' | 'add' | 'reload', n, ... }   out { n, ok, r } for a request, { type } for news of the loop
 import { createLoop } from './loop.js?v=1';
 import { prepare } from './analyst.js?v=1';

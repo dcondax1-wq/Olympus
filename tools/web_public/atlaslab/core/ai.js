@@ -1,4 +1,4 @@
-// ATLAS Research: only when the analyst's own rules did not understand a question AND he saved his own AI key for JARVIS on this phone.
+// Deep Field: only when the analyst's own rules did not understand a question AND he saved his own AI key for JARVIS on this phone.
 // The AI gets the question and the public list of columns, and may only answer with a test. vet() lets nothing else through, and
 // every number in the answer comes from the test. Uses jarvis/agent.js as it is (read only); the key goes only to its own provider.
 import { vet } from './analyst.js?v=1';

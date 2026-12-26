@@ -1,4 +1,4 @@
-"""ATLAS Research inbox: public papers -> one testable idea each -> tested on our own session table when the table can.
+"""Deep Field inbox: public papers -> one testable idea each -> tested on our own session table when the table can.
 
   python -m atlaslab.inbox            refresh tools/web_public/atlaslab/data/inbox.json (about 15 s, 3 requests)
   python -m atlaslab.inbox --offline  only run the tests again on the papers already filed
