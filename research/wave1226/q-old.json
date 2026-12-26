@@ -1,0 +1,76 @@
+{
+ "lane": "q-old",
+ "done": false,
+ "summary": "Old apps: none can be opened by a person any more, each old address now lands on the page that replaced it, and there is a list of 24 folders that can be deleted, with proof. Nothing was deleted.",
+ "items": [
+  {
+   "t": "Opened all 133 old pages as a person would (not as a robot): none shows an old screen any more; 129 dropped him on Home with no hint where the thing went",
+   "k": "found",
+   "p": "tools/web_public/olympus/gate-nav.js"
+  },
+  {
+   "t": "Every old app address and every leftover link to one now opens the current page that does that job (P&L calendar, replay, Kalshi, Ledger, planner...); only the 6 old front doors still go to Home",
+   "k": "fix",
+   "p": "tools/web_public/olympus/gate-nav.js"
+  },
+  {
+   "t": "Deep Field and Kalshi Lab are current pages, but the link fixer counted them as retired and sent links to them to Home",
+   "k": "fix",
+   "p": "tools/web_public/olympus/gate-nav.js"
+  },
+  {
+   "t": "tests/test_no_old_nav.py was red on the newest pc because of those two pages; its list knows them now",
+   "k": "fix",
+   "p": "tests/test_no_old_nav.py"
+  },
+  {
+   "t": "A tool that lists every old folder with who still uses it: pages, builders, bot code, tests, app lists. It deletes nothing",
+   "k": "new",
+   "p": "tools/old_folders.py"
+  },
+  {
+   "t": "The list: 24 folders (2.4 MB) can be deleted: aether, apollo, atlascity, chronos, delphi, demeter, dionysus, epilogue, forum, gallery, harmonia, hera, kratos, kronos, labyrinth, mintcity, moirai, nemesis, nike, observatory, pnyx, stoa, tyche, warroom",
+   "k": "result",
+   "p": "research/wave1226/q-old-deletable.json"
+  },
+  {
+   "t": "52 folders must keep some files: their page is retired but a current page or a builder still loads data from them (named per folder)",
+   "k": "result",
+   "p": "research/wave1226/q-old-deletable.json"
+  },
+  {
+   "t": "31 links in 8 current files (journal, business, kalshi, nq, jarvis, widget; text search) still carry an old app's name; they work now but the words are old",
+   "k": "found",
+   "p": "tools/web_public/kalshi/index.html"
+  },
+  {
+   "t": "datacity/arena/main.js asks for five files that do not exist; nothing loads it (dead file)",
+   "k": "found",
+   "p": "tools/web_public/datacity/arena/main.js"
+  },
+  {
+   "t": "docs/OLYMPUS_MAP.md still describes the old Home with eight groups; the true map is renaissance/rooms.js",
+   "k": "found",
+   "p": "docs/OLYMPUS_MAP.md"
+  },
+  {
+   "t": "Phone sweep of 75 old folders, dark and light: no script errors, no sideways scroll",
+   "k": "test",
+   "p": "tests/test_w26_q_old.mjs"
+  },
+  {
+   "t": "Test: runs the real forwarding script at every old address and checks the target exists, never chains, and that no current page is treated as old",
+   "k": "test",
+   "p": "tests/test_w26_q_old.mjs"
+  }
+ ],
+ "wire": [
+  "sw.js: bump the cache name at the merge (tools/bump_versions.py); this branch leaves the root sw.js alone. kalshi/sw.js and jarvis/sw.js carry only the tool's own version bump, because the site check needs it",
+  "gate-nav.js is loaded by nearly every page, so the version bump touches about 140 files by one number each: on a merge conflict keep either side and run bump_versions again"
+ ],
+ "left": [
+  "Deleting: the owner or the lead decides; read before_deleting in the list first (the offline list in sw.js names these files)",
+  "The words of the 31 old links belong to the lanes that own those pages",
+  "The two Python browser tests changed here (test_no_old_nav, test_olympus_nav) could not run: no Python browser driver on this machine. The same forwards were checked in a real browser with node"
+ ]
+}
