@@ -134,6 +134,12 @@ AGE_RX = re.compile(r"(?i)\b(?:before|by the time|until|when|after) I (?:turn|am
 MASK = "\u2026"
 
 
+# the same said about him by somebody else: "before he turns NN (<date>)", "he is NN and building", "an NN-year-old running NQ bots", "at age NN" of
+# insurance. 12-26: a doc held his age beside an exact date, and JARVIS's own prompt and the Bridge's job texts carried his age on the live site.
+OWNER_AGE_RX = re.compile(r"(?i)\b(?:he|owner|i) turns? (?:1[6-9]|2\d|30)\b|\b(?:he is|he's|i am|i'm|owner is) (?:1[6-9]|2\d)(?=,? (?:and|a|an|years?|now|so)\b)|"
+                          r"\ban? (?:1[6-9]|2\d)[- ]year[- ]old\b|insurance[^\n]{0,40}\bage[- ](?:1[6-9]|2\d)\b|\bage[- ](?:1[6-9]|2\d) insurance\b")
+
+
 def luhn(digits: str) -> bool:
     d = [int(c) for c in digits if c.isdigit()]
     if not 13 <= len(d) <= 19:
@@ -250,6 +256,8 @@ def scan_text(text: str, rel: str, canaries=(), binary: bool = False) -> list:
     if " turn " in low or "birth" in low or "born " in low or " am " in low or "'m " in low:
         for m in AGE_RX.finditer(text):
             _add(out, "age / birthday", rel, m.start(), m.group(0), "with a date it gives the birthday away")
+    for m in OWNER_AGE_RX.finditer(text):
+        _add(out, "age / birthday", rel, m.start(), m.group(0), "his age")
     if ZIP_HINT_RX.search(text):
         for m in STATE_ZIP_RX.finditer(text):
             _add(out, "state + ZIP", rel, m.start(), m.group(0))

@@ -67,6 +67,26 @@
    "t": "The PC's raw data, heartbeat and live branches are not on the public repo.",
    "k": "result",
    "p": "branches"
+  },
+  {
+   "t": "A public doc held an age beside an exact date, which gives a birthday. Taken out.",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
+  },
+  {
+   "t": "His age was in the live site: in JARVIS's own prompt (also sent to the AI) and in seven job texts on the Bridge page. Taken out; the same help works without it.",
+   "k": "fix",
+   "p": "jarvis/assistant.js, bridge/jobs.json, tools/bridge_jobs_build.py"
+  },
+  {
+   "t": "Two more write-ups gave an age range through insurance prices or a comparison. Taken out.",
+   "k": "fix",
+   "p": "docs/JARVIS_COMPARISON.md, research/writeups"
+  },
+  {
+   "t": "The privacy check did not know the words 'he is' or 'before he turns'. It does now, and a test reads the whole repo for them in 3 seconds.",
+   "k": "new",
+   "p": "tools/site_privacy.py, tests/test_w26_q_privacy.py"
   }
  ],
  "wire": [
