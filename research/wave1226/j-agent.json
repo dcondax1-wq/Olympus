@@ -14,6 +14,11 @@
 "p": "jarvis/"
 },
 {
+"t": "The talk goes on: \"how long will that take\", \"ok done\", \"should we use it\", \"is that normal\", \"what can we do about it\", \"and the rapid\" are answered from the answer before.",
+"k": "new",
+"p": "jarvis/"
+},
+{
 "t": "Under a worked-out answer: \"How I worked it out\", a fold with every step it took. Before, the steps vanished when the answer came.",
 "k": "new",
 "p": "renaissance/more.html"
