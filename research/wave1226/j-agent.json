@@ -9,6 +9,11 @@
 "p": "jarvis/"
 },
 {
+"t": "The deadline is checked against the clock: after 3:15 PM on the last day it asks if the keep-alive trades went in, and when the PC's report is older than 5 days it says it cannot tell instead of \"all fine\".",
+"k": "fix",
+"p": "jarvis/"
+},
+{
 "t": "Under a worked-out answer: \"How I worked it out\", a fold with every step it took. Before, the steps vanished when the answer came.",
 "k": "new",
 "p": "renaissance/more.html"
