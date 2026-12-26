@@ -241,7 +241,7 @@ def test_core():
     check("d. quality on a fresh feed: report 4 min (ok), heartbeat 2 min (ok), last alert 30 min ago from the PC's reporter.na",
           q["report"][1] == "ok" and q["report"][2] == "updated 4 min ago" and q["beat"][1] == "ok" and q["alert"][1] == "ok" and q["alert"][2].startswith("30 min ago"), o["q"])
     check("d. twins: 1 match, 1 differ (live STOP vs twin TARGET), 1 no twin -> red; the worst level wins",
-          q["twin"][2] == "1 match · 1 differ · 1 no twin yet" and q["twin"][1] == "bad" and o["qlevel"] == "bad", (q["twin"], o["qlevel"]))
+          q["twin"][2] == "1 match · 1 differ · 1 not compared yet" and q["twin"][1] == "bad" and o["qlevel"] == "bad", (q["twin"], o["qlevel"]))
     check("d. the edge check's data: LIT to Nov 19, ATLAS to Oct 16 (35 days) -> red, and it says ATLAS's PF is old; no edge.json -> no row",
           o["qe"]["value"] == "LIT to 2026-11-19 · ATLAS to 2026-10-16" and o["qe"]["level"] == "bad" and "35 days ago" in o["qe"]["note"]
           and "edge" not in q, o["qe"])

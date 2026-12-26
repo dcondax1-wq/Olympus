@@ -27,7 +27,7 @@ RESULTS: list[bool] = []
 
 WIRED = {   # page -> kind
     "cities/hub.html": "city", "agency/index.html": "funnel", "hub/arena.html": "ring",
-    "settings/index.html": "emblem", "inbox/index.html": "emblem", "clio/index.html": "emblem", "atlas/index.html": "emblem", "pc/index.html": "emblem",
+    "settings/index.html": "emblem", "inbox/index.html": "emblem", "clio/index.html": "emblem", "atlas/index.html": "emblem",
 }
 CLIENT_DIRS = ["agency/demos", "agency/audit", "agency/showcase", "agency/factory", "agency/portal", "agency/sites", "agency/f", "agency/launch",
                "agency/offers", "agency/outreach", "agency/intake", "agency/leads", "agency/expert"]

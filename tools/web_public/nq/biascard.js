@@ -53,7 +53,7 @@
     f.appendChild(ul);
     var w = d.draw;
     if (w && isFinite(Number(w.level))) add(f, add(el('p', 'bm-draw'), '🎯 Nearest liquidity: ', el('b', null, (w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US')),
-      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + d.data_through + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
+      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + niceDates(d.data_through) + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
     var t = d.track && d.track.last20;
     if (t && num(t.n, 0) > 0) add(f, add(el('p', 'bm-track'), 'Last ' + num(t.days, 20) + ' days: ', el('b', null, num(t.hit, 0) + ' of ' + num(t.n, 0) + ' right'),
       ' (' + (num(t.days, 20) - num(t.n, 0)) + ' days it said neutral or had no data, not counted).'));

@@ -18,7 +18,8 @@ function weekModel(J, todayIso, k7) {
 }
 if (typeof module !== 'undefined') module.exports = { weekModel };
 if (typeof document !== 'undefined') (function () {
-  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; };
+  const dayWords = (s) => String(s).replace(/\b(20\d\d-\d\d-\d\d)(?![\dT-])/g, (_, d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); });   // "2026-12-23" reads "Wed Dec 23"
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = dayWords(x); return e; };
   const box = document.getElementById('waCard'); if (!box) return;
   const k7 = () => { try { const F = window.NQ_FEED, l = F && (F.cached ? F.cached() : null); return l && l.k7 && Array.isArray(l.k7.a) ? l.k7.a : null; } catch (e) { return null; } };
   const waitK7 = () => new Promise((ok) => { let n = 0; const t = setInterval(() => { const k = k7(); if (k || ++n > 16) { clearInterval(t); ok(k); } }, 250); });
@@ -29,7 +30,7 @@ if (typeof document !== 'undefined') (function () {
     box.textContent = ''; box.hidden = false;
     const hd = el('div', 'wa-head'), h = el('h2', 'wa-h', '📅 Week ahead'); h.id = 'waH'; hd.appendChild(h);
     hd.appendChild(el('span', 'wa-pill', 'paper · read only')); box.appendChild(hd);
-    box.appendChild(el('p', 'wa-sub', `Mon-Fri ${M.range}. Times are New York.`));
+    box.appendChild(el('p', 'wa-sub', `${M.range}. Times are New York.`));
     if (ISO(J.end) && J.end < new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) {   // a past week's warnings ("LAST DAY ... trade today") must never read as today's
       box.appendChild(el('p', 'wa-q', 'That week is over and no newer plan is built yet. The next one shows here.')); return;
     }

@@ -304,7 +304,7 @@ html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizin
   </section>
   </details>
 
-  <details class="nq-fold" id="checksMore"><summary><b>Checks, replays and the backtest</b><span>is the data fresh, does the bot match its twin, replay a past day, what the testing says</span></summary>
+  <details class="nq-fold" id="checksMore"><summary><b>Checks, replays and the backtest</b><span>is the data fresh, does the bot match its backtest, replay a past day, what the testing says</span></summary>
   <section class="ag-card card" id="qualCard" aria-labelledby="qualH">
     <div class="row"><h2 id="qualH">Quality checks</h2><span class="pill" id="qualPill"></span></div>
     <div id="qual"></div>
@@ -357,7 +357,7 @@ document.getElementById('zoomMore').addEventListener('toggle', function () { if 
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q11" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=6" data-near="#landCard" data-skip="lite" data-event="nqland" defer></script>
-<script src="nqnav.js?v=7e6" defer></script><link rel="stylesheet" href="weekahead.css?v=3" media="print" onload="this.media='all'"><script src="weekahead.js?v=3" defer></script>
+<script src="nqnav.js?v=7e6" defer></script><link rel="stylesheet" href="weekahead.css?v=3" media="print" onload="this.media='all'"><script src="weekahead.js?v=4" defer></script>
 <link rel="stylesheet" href="biascard.css?v=4" media="print" onload="this.media='all'"><script defer src="biascard.js?v=5"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/meter.js';document.head.appendChild(s)})</script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings), after load: eager-JS budget -->
 <!-- day-1215-nqclean: never-ending CSS animations pause while their card is off-screen (reduced motion: nq.css already stops them) -->

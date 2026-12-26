@@ -222,6 +222,26 @@
    "t": "The Live suite was red on old expectations (four accounts, the old $2,100 payout goal); 28 of 28 now.",
    "k": "test",
    "p": "tests/test_nq_live.py"
+  },
+  {
+   "t": "The rest of the NQ page's dates like 2026-12-23 are words ('Wed Dec 23'), and 'twin' is 'backtest'.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "This PC opened with an empty dark strip holding one gear icon (black on the light page). Removed, with the 3D code it loaded.",
+   "k": "fix",
+   "p": "pc/index.html"
+  },
+  {
+   "t": "A caption under the Brains picture was cut at 'the net is still u...'; it wraps.",
+   "k": "fix",
+   "p": "nq/brains.html"
+  },
+  {
+   "t": "Tapped every open button and fold on the lane's 9 pages at phone size: no error, no dead link; one 'All' chip on the chart does nothing because it is already chosen.",
+   "k": "result",
+   "p": "9 pages"
   }
  ],
  "wire": [],
