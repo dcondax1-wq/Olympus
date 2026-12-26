@@ -1,5 +1,4 @@
 """V7h: past hours, minute by minute. python hist_hourly.py out.jsonl COIN n_hours"""
-import calendar
 import json
 import sys
 import time

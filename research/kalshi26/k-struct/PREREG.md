@@ -37,3 +37,6 @@ request budget allows), one-minute closing bid and ask of the ~99 contracts near
 (the life). Minute closes of different contracts can be up to 60 seconds apart, so this OVERSTATES gaps: it is a ceiling. A gap is only believed when it also stands the next minute.
 **V1b** (top-N events), **V5 path** (above X at the end of the hour implies "ever above X"), **V6b** (champion implies conference implies playoffs) and **V10 chains** were added while the
 first list was loading, before their own first run on the full list. All are counted.
+
+**V7i (added 18:08 ET, before running):** the same past-minutes check on the S&P 500 and Nasdaq-100 close: ranges (KXINX, KXNASDAQ100) against steps (KXINXU, KXNASDAQ100U), last 60 minutes
+before the 4 PM close, the ten trading days Dec 9-23. The stock market is shut during the live look, so past minutes are the only evidence for it. Same caution: minute closes overstate gaps.
