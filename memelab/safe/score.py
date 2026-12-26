@@ -54,8 +54,10 @@ def score(facts, r=None):
     reasons.sort(key=lambda x: -x["points"])                    # stable: ties keep the order of the rules
     s = min(r["cap"], total + min(r["doubt_cap"], doubt))        # not knowing alone can never reach "high danger"
     level = next(x for x in r["levels"] if s >= x["at"])
-    thin = sum(1 for k in r["doubt"] if not _known(facts.get(k), next(x["tiers"] for x in r["rules"] if x["fact"] == k)))
-    if s < r["flag_at"] and thin >= r["thin"]["unchecked"]:
+    unknown = [k for k in r["doubt"] if not _known(facts.get(k), next(x["tiers"] for x in r["rules"] if x["fact"] == k))]
+    thin = len(unknown)
+    blind = level["id"] == "none" and "cannot_sell" in unknown      # nobody tested a sale: "no red flag found" would be too kind
+    if s < r["flag_at"] and (blind or thin >= r["thin"]["unchecked"]):
         level = r["thin"]
     out = {"score": s, "level": level["id"], "say": level["say"], "flagged": s >= r["flag_at"], "points": total, "reasons": reasons, "passed": passed, "unchecked": unchecked,
            "checked": len(r["rules"]) - len(unchecked), "total": len(r["rules"]), "doubt": ""}
