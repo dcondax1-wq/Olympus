@@ -25,7 +25,7 @@
 <script>(function () { var d = document.documentElement; d.setAttribute('data-theme', 'kalshi');
   /* inside Jarvis (a frame under its bar) the notch is Jarvis's: no second top inset */
   try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="kalshi.css?v=k101">
+<link rel="stylesheet" href="kalshi.css?v=k102">
 <link rel="stylesheet" href="../olympus/a11y.css?v=a4"><!-- with a11y.js: in the head so the text never jumps when it arrives (CLS) -->
 <!-- OLYMPUS theme (../olympus/themes.js, key 'olympus.theme', picked on the Gate's Look row or in Jarvis's Look sheet): every colour of
      kalshi.css reads a theme slot with its AGORA colour as the fallback (tools/theme_tokenize.py), on the full 'page' palette since
@@ -65,6 +65,7 @@
   <!-- K8 TODAY (Olympus 2, the one Kalshi home): everything that matters above the fold at 390 px: LIVE / PAPER + the PC data's age, the next
        market with a countdown, today's 3 live bets (result / open / in Xh / skipped), paper $ today / week / since the start, the checklist
        count. kalshi.js k8Top (from the PC card's k8 block: m, lg, pn, td; the clock legs; #kgo-n). -->
+  <p class="note" id="kpaper" role="note"><b>A test diary, not advice to bet.</b> Most of what we tried here lost after fees, and the clock below can still be luck. No page here can place a bet.</p>
   <section class="note k8top" id="k8top" aria-labelledby="k8top-h">
     <div class="k8t-r"><h2 id="k8top-h">K8 today</h2><b class="k8t-m" id="k8top-m">PAPER</b><span class="k8t-age" id="k8top-age">no PC data yet</span></div>
     <p class="k8t-n" id="k8top-next" aria-live="off">Next: …</p>
@@ -77,8 +78,8 @@
   <div class="k8fx" id="k8fx" role="img" aria-label="K8: today's three bets"><canvas id="k8fx-c" aria-hidden="true"></canvas></div>
   <!-- K8 live day (day-kalshi round 3): the big countdown to the next LIVE window, what the bot will do, $ left before each stop, and how
        to switch K8 off (as coded: the PC page STOP, ZEUS Safety, tools/bat/KALSHI_STOP.bat, the Kalshi app). kalshi.js k8Live. -->
-  <section class="note k8d" id="k8d" aria-label="K8 live day"><h2>K8 live day</h2>
-    <div class="k8d-cd"><span class="k8d-lab" id="k8d-lab">Next live bet</span><b class="k8d-big" id="k8d-big">…</b><span class="k8d-at" id="k8d-at"></span></div>
+  <section class="note k8d" id="k8d" aria-label="K8 day"><h2>K8 day</h2>
+    <div class="k8d-cd"><span class="k8d-lab" id="k8d-lab">Next bet</span><b class="k8d-big" id="k8d-big">…</b><span class="k8d-at" id="k8d-at"></span></div>
     <div id="k8d-x"></div>
     <div class="k8d-help" id="k8d-help"><details class="kh-d"><summary>If something looks wrong: how to switch it off</summary><ol>
       <li><b>Phone:</b> your home-computer link <b>:8444/kalshi-live/</b> &rarr; <b>STOP (off now)</b>. One tap; no new bets.</li>
@@ -135,6 +136,7 @@
   <section class="note k8top" id="kcloud" aria-labelledby="kcloud-h" hidden>
     <div class="k8t-r"><h2 id="kcloud-h">K8 cloud paper</h2><b class="k8t-m">NO PC</b><span class="k8t-age" id="kcloud-age">…</span></div>
     <p class="k8t-n" id="kcloud-sum">…</p>
+    <p class="krw-f" id="kcloud-luck"></p>
     <ul class="k8t-l" id="kcloud-l"></ul>
     <p class="krw-f">Runs every weekday from a Claude cloud session: Kalshi's public prices, no key, no orders, $0 at risk.</p></section>
   <div class="oldhead" id="oldhead"><div class="top-t"><h2>Old crypto bot <span>(retired 2026-11-19, history)</span></h2>
@@ -157,8 +159,8 @@
 <!-- defer (night-bugsweep 2026-11-19): the page's own scripts run after the document is parsed, in this order, before DOMContentLoaded; they no
      longer hold the first paint (the phone budget: 300 kB / 9 render-blocking files; kalshi.js alone is 190 kB) -->
 <script src="kfx.js?v=k26" defer></script>
-<script src="kalshi.js?v=k101" defer></script>
-<script src="kcloud.js?v=1" defer></script>
+<script src="kalshi.js?v=k102" defer></script>
+<script src="kcloud.js?v=2" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=3'; d.head.appendChild(l);   /* night-dash3dA: the K8 orb in real 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'kalshi/k8orb3d.js?v=4'; d.body.appendChild(s); }; d.body.appendChild(a); }, 500); });</script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='kalshi';document.body.appendChild(s)},400)})</script><!-- olyfx -->

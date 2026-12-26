@@ -100,6 +100,13 @@ const K8_ET = (y, mo, d, h, mi, tz) => {   // the epoch (ms) of a wall time in a
   }
   return g;
 };
+// one plain sentence: the three bets since the clock was found, what they need, and whether that can be luck ('' = no such numbers)
+function k8Luck(pool) {
+  const s = isObj(pool.since) ? pool.since : null, v = s ? [s.n, s.won, s.rate, s.avg_c, s.fair_c, s.rate_lo, s.rate_hi].map(num) : [null];
+  if (v.some((x) => x == null) || !v[0]) return '';
+  const need = v[3] + 100 * v[2] - v[4], lo = 100 * v[5], hi = 100 * v[6];
+  return `Since it was found: won ${v[1]} of ${v[0]}, needs ${Math.round(need)}% to break even, true rate somewhere from ${Math.round(lo)}% to ${Math.round(hi)}%. ${lo <= need ? 'It can still be luck.' : 'Better than luck so far, on few bets.'}`;
+}
 export function k8Panel(j, nowMs) {
   if (!isObj(j) || !Array.isArray(j.legs)) return null;
   const now = num(nowMs) == null ? Date.now() : num(nowMs), p = {};
@@ -109,8 +116,8 @@ export function k8Panel(j, nowMs) {
     const m = /^(\d{1,2}):(\d{2})$/.exec(String(x.open || '')), tz = x.tz === 'Europe/London' ? 'Europe/London' : 'America/New_York';
     let at = '';
     if (m) { try { at = new Date(K8_ET(p.year, p.month - 1, p.day, +m[1], +m[2], tz)).toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); } catch (_) { at = ''; } }
-    const name = str(x.name, 60).replace(/\s*\d{1,2}:\d{2}(-\d{1,2}:\d{2})?\s*ET\s*$/, '') || 'K8 leg', fair = num(x.fair_c);
-    return { name, at, fair: fair == null ? null : Math.round(fair), last10: String(x.last10 || '').replace(/[^WL]/g, '').slice(-10), rate: num(x.rate), n: num(x.n),
+    const name = str(x.name, 60).replace(/\s*\d{1,2}:\d{2}(-\d{1,2}:\d{2})?\s*ET\s*$/, '') || 'K8 leg', sn = isObj(x.since) && num(x.since.fair_c) != null ? x.since : null, fair = num(sn ? sn.fair_c : x.fair_c);   // the days after the clock was found; the months before were picked for winning
+    return { name, at, fair: fair == null ? null : Math.round(fair), last10: String(x.last10 || '').replace(/[^WL]/g, '').slice(-10), rate: num(sn ? sn.rate : x.rate), n: num(sn ? sn.n : x.n), since: !!sn,
       winToday: x.last_res === 'W' && String(x.last_day || '') === today, winUsd: num(x.last_c) == null ? 0 : Math.max(0, Math.round(100 - num(x.last_c)) / 100) };   // FX (day-kalshi 2026-11-20): the leg's last result is a win from today (New York date)
   });
   if (!legs.length) return null;
@@ -118,8 +125,8 @@ export function k8Panel(j, nowMs) {
   const r30 = num(pool.r30), r60 = num(pool.r60), W = min * 100;
   const lv = (x) => (x == null ? '' : x * 100 < W ? 'off' : x * 100 < W + 5 ? 'watch' : 'ok');
   const worst = [lv(r30), lv(r60)].indexOf('off') >= 0 ? 'off' : [lv(r30), lv(r60)].indexOf('watch') >= 0 ? 'watch' : r30 == null && r60 == null ? '' : 'ok';
-  return { legs, r30, r60, min, l30: lv(r30), l60: lv(r60), level: worst, verdict: { ok: 'Healthy', watch: 'Watch', off: 'OFF line crossed', '': 'No numbers yet' }[worst],
-    noise: str(isObj(j.noise) ? j.noise.plain : '', 300), through: str(j.through, 10) };
+  return { legs, r30, r60, min, l30: lv(r30), l60: lv(r60), level: worst, verdict: { ok: 'Above the stop line', watch: 'Watch', off: 'OFF line crossed', '': 'No numbers yet' }[worst],
+    noise: str(isObj(j.noise) ? j.noise.plain : '', 300), through: str(j.through, 10), luck: k8Luck(pool) };
 }
 
 // ------------------------------------------------------------------------------------------------ merged from Kalshi City + Sibyl (day-kalshi 2026-11-20)

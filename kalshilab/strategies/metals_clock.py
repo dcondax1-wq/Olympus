@@ -36,7 +36,7 @@ def ticker(series, opened):
 class MetalsClock(Strategy):
     id = "metals_clock"
     name = "Gold and silver clock"
-    level = 3
+    level = 2            # was 3: rebuilt on Dec 26 the range after the find touches zero (research/kalshi26/ranking.json)
     info = {"rank": 1, "version": clock.VERSION}
 
     def scan(self, ctx):
@@ -68,7 +68,7 @@ class MetalsClock(Strategy):
                 continue
             out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, group=f"metals-clock:{opened.isoformat()}", until=(opened + dt.timedelta(seconds=LAST)).isoformat(),
                             why=f"Fixed clock bet: {why}. Hold to the result, 15 minutes.",
-                            evidence="After discovery (Nov 19 - Dec 24): 69 bets, 65% won at 53c, +24% per $1 (range +4% to +44%). Newest 14 trading days alone: +21% (range -7% to +52%). Those bets paid up to 70c; this desk stops near 50c, so it takes fewer than half of them.",
+                            evidence="After discovery (Nov 19 - Dec 24), rebuilt from Kalshi's public trades: 70 bets, 64% won at 54c, +16% per $1 (range -4% to +37%), so it can still be luck. The first count said +24%. Those bets paid up to 70c; this desk stops near 50c, so it takes fewer than half of them.",
                             fails="Others copy the clock and the price rises, or it was luck: the same clock does nothing on platinum, palladium or copper.",
                             cancel="more than 60 seconds after the open, or the ask is over the highest price"))
         return out

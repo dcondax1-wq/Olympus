@@ -1,0 +1,87 @@
+{
+ "lane": "v-paper",
+ "done": false,
+ "summary": "Paper only holds: no code in the new Kalshi or meme coin labs can place an order. The older Kalshi pages flattered the bot and one told the reader to bet more; both fixed.",
+ "items": [
+  {
+   "t": "No path from Kalshi Lab or the meme coin lab to a real order: the reader only does GET, the executor has no transport, no wallet, key, swap or login in either package; a test now fails if one appears",
+   "k": "test",
+   "p": "kalshilab/, memelab/"
+  },
+  {
+   "t": "The Kalshi page showed the gold morning bet with a break-even price of 70c and 'edge +4c'. That 70c counted the months the clock was picked from. On the 21 bets after it was found the break-even is 55c, so the last price paid (66c) was 11c too dear",
+   "k": "fix",
+   "p": "kalshi/"
+  },
+  {
+   "t": "The clock's feed now carries the days after the find: 38 of 60 won on the three legs, 53c paid, 95% range 51% to 74%, needs about 55%: can still be luck. Same count as the red team's own tape",
+   "k": "new",
+   "p": "tools/kalshi_k8_feed.py -> kalshi/k8.json"
+  },
+  {
+   "t": "The Kalshi desk used the same flattered prices and called the clock 'Healthy'. Now it uses the days after the find and says 'Above the stop line'",
+   "k": "fix",
+   "p": "dionysus/"
+  },
+  {
+   "t": "'49 kinds of bet checked, 18 look proven' was false: the 18 only have 30 or more bets. Now says so, and that a few good ones out of 49 are luck",
+   "k": "fix",
+   "p": "dionysus/"
+  },
+  {
+   "t": "Kalshi City told the reader to DO MORE of the 95 to 97c bets, with a stake. It is the best of 34 slices (z 2.3), and a new-data test of the nearest rule found nothing (544 bets). Now 'Looked good', no stake, 'it can be luck'",
+   "k": "fix",
+   "p": "kalshicity/"
+  },
+  {
+   "t": "Asked 'how much should I bet', JARVIS answered with 1 to 3 contracts and a stake on the 'strongest proven edge'. Now: $0 of real money, because no edge is proven",
+   "k": "fix",
+   "p": "jarvis/kalshi-brain.js"
+  },
+  {
+   "t": "Cloud paper results were labelled 'Real-money legs'. No money was in them. Now 'on paper', with the win rate it needs and its range (18 of 27)",
+   "k": "fix",
+   "p": "kalshi/"
+  },
+  {
+   "t": "The Kalshi page counted down to the 'Next live bet' while only paper runs. Now 'Next paper bet', and a line on top: a test diary, not advice to bet",
+   "k": "fix",
+   "p": "kalshi/"
+  },
+  {
+   "t": "The Lab's scanner said 'Buy the set' on 60 bets it rejects. Now 'The set'; the copied report starts with 'Paper only. Not advice to bet.'",
+   "k": "fix",
+   "p": "kalshilab/#/scan"
+  },
+  {
+   "t": "The gold and silver clock stood under 'Held on unseen data' although its rebuilt range is -4% to +37%. A range that touches zero now caps the level at 2, in the page and in the strategy",
+   "k": "fix",
+   "p": "kalshilab/#/evidence"
+  },
+  {
+   "t": "'The data supports A: +$185' became 'Looking back, A would have done best ... this proves nothing'",
+   "k": "fix",
+   "p": "dionysus/, kalshi/"
+  },
+  {
+   "t": "The coin checker could say 'No red flag found' when nobody had tested whether the coin can be sold. Without a sale test it now says 'Too little could be checked'",
+   "k": "fix",
+   "p": "memelab/safe/score.py, score.js"
+  },
+  {
+   "t": "Meme coin texts and rules read line by line: no 'buy', every table has its count, the middle result and the result without the best 5%; the answer stays 'most new coins go to $0'",
+   "k": "test",
+   "p": "docs/memelab/, research/memelab/*.md"
+  }
+ ],
+ "wire": [
+  "tests/run_area.py: AREAS[\"kalshilab\"].append(\"w26_v-paper\")",
+  "tools/web_public/sw.js, kalshi/sw.js, jarvis/sw.js: run `python tools/bump_versions.py --apply --base origin/pc` after the merge (kalshi, dionysus, kalshicity, jarvis files changed)"
+ ],
+ "left": [
+  "The owner's older Kalshi bot (engine/kalshi_live.py, engine/kalshi_web.py, on the PC only) can place real orders behind his key and typed phrase. Not touched: bot code. The public site cannot reach it.",
+  "Kalshi, Kalshi City and Kalshi desk pages and docs/KALSHI_STOP_LIST.md show the old bot's real balance and results in the public repo (kind: personal money). Lead / owner to decide if they stay.",
+  "memelab/tests/test_guard.py fails after merging m-guard with m-all until `python -m memelab.guard.house` is run again (exchange fee went from 0.6% to 0.9%).",
+  "The meme coin page (m-desk) was not on any branch when this was written, so only its code and data were checked."
+ ]
+}

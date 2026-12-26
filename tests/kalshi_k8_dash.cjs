@@ -110,17 +110,17 @@ const card = (st, k8, u) => ({ kind: 'kalshi_live_pub', v: 1, st, net: 0, f: 0, 
       w.includes('Today, Thu 11-26') && JSON.stringify(cd) === JSON.stringify(['in 2h 15m', 'in 2h 15m', 'skipped (CME holiday)', 'skipped (CME holiday)', 'skipped (CME holiday)']), cd);
     y = await T(p, '#k8s-y');
     step('h1. no PC card, k8.json there: edge health from the pool labelled "Kalshi results, not our bets" (63% / 70% / 51.9¢ = Healthy)',
-      y.includes('Kalshi results, not our bets') && y.includes('63%') && y.includes('70%') && y.includes('51.9¢') && (await p.getAttribute('#k8s-eh', 'data-v')) === 'ok' && y.includes('Healthy'), y);
-    step('p1. no PC card: price vs fair from Kalshi\'s last price (gold DOWN paid 52¢ · fair 71¢ · edge +19¢)', y.includes('paid 52¢ · fair 71¢ · edge +19¢'), y);
+      y.includes('Kalshi results, not our bets') && y.includes('63%') && y.includes('70%') && y.includes('51.9¢') && (await p.getAttribute('#k8s-eh', 'data-v')) === 'ok' && y.includes('Above the stop line'), y);
+    step('p1. no PC card: price vs fair from Kalshi\'s last price (gold DOWN paid 52¢ · fair 71¢ · gap +19¢)', y.includes('paid 52¢ · fair 71¢ · gap +19¢'), y);
     await ctx.close();
 
     // 3. LIVE Monday 11-23 05:20 ET with the new card fields + k8.json: price vs fair colours, the bet log, the three bars, Healthy
     ({ ctx, p } = await open({ at: '2026-11-23T05:20:00-05:00', card: card('live', k8new({ m: 'L' }), '2026-11-23T10:19:00Z'), k8: 'fx' }));
     y = await T(p, '#k8s-y'); all = await T(p, '#k8s');
     const pf = await p.evaluate(() => [...document.querySelectorAll('#k8s-pf li')].map((li) => [li.dataset.leg, li.innerText.replace(/\s+/g, ' '), (li.querySelector('b') || {}).className]));
-    step('p2. price vs fair per live leg: gold DOWN today = our bet (paid 52¢ · fair 71¢ · edge +19¢, green); gold UP Kalshi 53¢ vs 73¢ +20¢ green; silver UP 55¢ vs 53¢ edge −2¢ red',
-      pf.length === 3 && pf[0][0] === 'g5' && pf[0][1].includes('our bet today') && pf[0][1].includes('paid 52¢ · fair 71¢ · edge +19¢') && pf[0][2] === 'k8-g'
-      && pf[1][1].includes('paid 53¢ · fair 73¢ · edge +20¢') && pf[1][2] === 'k8-g' && pf[2][1].includes('paid 55¢ · fair 53¢ · edge −2¢') && pf[2][2] === 'k8-r', pf);
+    step('p2. price vs fair per live leg: gold DOWN today = our bet (paid 52¢ · fair 71¢ · gap +19¢, green); gold UP Kalshi 53¢ vs 73¢ +20¢ green; silver UP 55¢ vs 53¢ gap −2¢ red',
+      pf.length === 3 && pf[0][0] === 'g5' && pf[0][1].includes('our bet today') && pf[0][1].includes('paid 52¢ · fair 71¢ · gap +19¢') && pf[0][2] === 'k8-g'
+      && pf[1][1].includes('paid 53¢ · fair 73¢ · gap +20¢') && pf[1][2] === 'k8-g' && pf[2][1].includes('paid 55¢ · fair 53¢ · gap −2¢') && pf[2][2] === 'k8-r', pf);
     const red = await p.evaluate(() => [getComputedStyle(document.querySelector('#k8s-pf .k8-g')).color, getComputedStyle(document.querySelector('#k8s-pf .k8-r')).color]);
     step('p3. the green and red edges are different colours', red[0] !== red[1], red);
     const log = await p.evaluate(() => [...document.querySelectorAll('#k8s-log li')].map((li) => li.innerText));
@@ -271,7 +271,7 @@ const card = (st, k8, u) => ({ kind: 'kalshi_live_pub', v: 1, st, net: 0, f: 0, 
     for (const [e, v, word, name] of [[[61, 66, 50], 'watch', 'Watch', 'h3. 61% won last 30 (within 5 of 58%) = Watch'],
       [[55, 60, 50], 'off', 'OFF line crossed', 'h4. 55% won last 30 (under 58%) = OFF line crossed'],
       [[70, 70, 59.4], 'off', 'OFF line crossed', 'h5. paying 59.4¢ on average (over 58¢) = OFF line crossed (price creep)'],
-      [[70, 70, 54], 'watch', 'Watch', 'h6. paying 54¢ (within 5 of 58¢) = Watch'], [[null, null, null], 'ok', 'Healthy', 'h7. our e all null (no bets yet): falls back to the pool (Kalshi results), Healthy']]) {
+      [[70, 70, 54], 'watch', 'Watch', 'h6. paying 54¢ (within 5 of 58¢) = Watch'], [[null, null, null], 'ok', 'Above the stop line', 'h7. our e all null (no bets yet): falls back to the pool (Kalshi results), Healthy']]) {
       ({ ctx, p } = await open({ at: '2026-11-23T05:20:00-05:00', card: card('paper', k8new({ e }), '2026-11-23T10:19:00Z'), k8: 'fx' }));
       y = await T(p, '#k8s-eh');
       const cl = await p.evaluate(() => [...document.querySelectorAll('#k8s-eh .k8e-g b')].map((b) => b.className));
@@ -294,7 +294,7 @@ const card = (st, k8, u) => ({ kind: 'kalshi_live_pub', v: 1, st, net: 0, f: 0, 
       side: document.documentElement.scrollWidth <= innerWidth + 1 }));
     step('dz1. Dionysus "K8 today": 3 live legs with New York times and fair prices (05:15 ET gold DOWN fair 71¢, 16:45 ET gold UP fair 73¢, silver UP 53¢), 10 W/L each, pool 63% / 70% vs OFF under 58%, the noise sentence, Healthy',
       !d.hidden && d.legs === 3 && JSON.stringify(d.chips) === '[10,10,10]' && d.t.includes('05:15 ET gold DOWN') && d.t.includes('fair 71¢') && d.t.includes('16:45 ET gold UP') && d.t.includes('fair 53¢')
-      && d.t.includes('63%') && d.t.includes('70%') && d.t.includes('OFF under 58%') && d.t.includes('happens by luck about 3 times in 100') && d.pill === 'Healthy' && d.side, d);
+      && d.t.includes('63%') && d.t.includes('70%') && d.t.includes('OFF under 58%') && d.t.includes('happens by luck about 3 times in 100') && d.pill === 'Above the stop line' && d.side, d);
     if (SHOTS) { await p.evaluate(() => { document.getElementById('k8Card').scrollIntoView({ block: 'start' }); window.scrollBy(0, -110); }); await p.waitForTimeout(400); await p.screenshot({ path: path.join(SHOTS, 'dionysus-k8.png') }); }
     await ctx.close();
     for (const k of ['404', 'junk']) {

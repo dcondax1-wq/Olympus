@@ -1827,8 +1827,8 @@ def part_whatif_py():
           [(k, v["net"], v["bets"]) for k, v in sets.items()])
     check("w0. kalshi_whatif: B and C shrink the past bets to 2% of the balance (cap $1.12), so their net is small and their ruin chance 0%",
           abs(w["cap_dollars"] - round(0.02 * snap["balance"], 2)) < 0.011 and 0 < sets["B"]["net"] < 30 and sets["B"]["ruin"] == 0 and sets["C"]["ruin"] == 0 and sets["asis"]["ruin"] > 0.05, w)
-    check("w0. kalshi_whatif: the one-line recommendation names the set the data supports (net up, ruin under 5%), with the paper-first warning",
-          w["pick"] == "A" and "The data supports A" in w["recommend"] and "try it on paper first" in w["recommend"] and "−−" not in w["recommend"], w["recommend"])
+    check("w0. kalshi_whatif: the one-line recommendation names the set that would have done best looking back (net up, ruin under 5%), with the paper-first warning",
+          w["pick"] == "A" and "Looking back, A would have done best" in w["recommend"] and "this proves nothing: paper only" in w["recommend"] and "−−" not in w["recommend"], w["recommend"])
     check("w0. kalshi_whatif: why = the top two leaks of different kinds in dollars (the 90-95c band, XRP), no double minus",
           [x["kind"] for x in y["leaks"]] == ["band", "coin"] and "$248.30" in y["text"] and "$106.63" in y["text"] and "−−" not in y["text"] and "mostly because" in y["text"], y["text"])
     few = dict(snap)

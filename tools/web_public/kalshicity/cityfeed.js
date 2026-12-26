@@ -19,7 +19,7 @@ export function cardFreshness(model, demo = false, now = Date.now() / 1000) {
   const regime = model && model.regime ? model.regime.state : '';
   const warning = regime === 'rain' || regime === 'storm';
   const counts = model && model.counts ? model.counts : {};
-  const label = demo ? 'Demo data' : !fresh ? 'Source unverified' : `${counts.doMore || 0} do more · ${counts.stop || 0} stop`;
+  const label = demo ? 'Demo data' : !fresh ? 'Source unverified' : `${counts.doMore || 0} looked good · ${counts.stop || 0} stop`;
   return {
     status: { level: demo ? 'off' : (!fresh || warning ? 'warn' : 'ok'), label },
     t: demo || sourceT == null ? 0 : Math.floor(Math.min(now, sourceT)),
@@ -53,7 +53,7 @@ export const STATUS_WORD = {
   NEW: 'Too few bets to judge', GROWING: 'Getting stronger', HOLDING: 'Holding up', DECAYING: 'Fading or unproven', DEAD: 'No edge: stop',
 };
 export const ADVICE = {
-  do_more: { word: 'DO MORE', color: '#a0af6a', text: 'Proven edge: this is where the bot earns. Worth more size, at the Kelly stake below, never more.' },
+  do_more: { word: 'LOOKED GOOD', color: '#a0af6a', text: 'Won more than its price asked for in the old bot\'s bets. It was picked by looking back over many slices, so it can be luck. Paper only: no stake.' },
   keep: { word: 'KEEP', color: '#d9a26b', text: 'Positive so far, not proven beyond luck. Keep it small and keep counting.' },
   watch: { word: 'WATCH', color: '#d49759', text: 'Fading, or losing without proof yet. Do not add size; cut it if the next bets lose.' },
   stop: { word: 'STOP', color: '#ca785c', text: 'Proven to lose money (or losing in every window). The bot should stop doing this.' },
@@ -238,7 +238,7 @@ export function shape(edgesDoc, logDoc, live, now = Date.now() / 1000, hypDoc = 
   const L = isObj(edgesDoc.lists) ? edgesDoc.lists : {};
   const ids = (k) => arr(L[k]).filter((id) => byId.has(id));
   const entries = isObj(logDoc) ? arr(logDoc.entries) : arr(logDoc);
-  const log = entries.filter(isObj).map((x) => ({ d: str(x.d, 10), t: num(x.t) || 0, kind: str(x.kind, 10), id: x.id || null, advice: ADVICE[x.advice] ? x.advice : null, text: str(x.text, 200) })).filter((x) => x.text);
+  const log = entries.filter(isObj).map((x) => ({ d: str(x.d, 10), t: num(x.t) || 0, kind: str(x.kind, 10), id: x.id || null, advice: ADVICE[x.advice] ? x.advice : null, text: plainWord(str(x.text, 200)) })).filter((x) => x.text);
   const counts = isObj(edgesDoc.counts) ? edgesDoc.counts : {};
   const proven = edges.filter((e) => !e.small);
   const evMax = Math.max(0.02, ...proven.map((e) => (e.ev == null ? 0 : e.ev)));
@@ -272,7 +272,7 @@ export function cardOf(e, book) {
   if (e.w != null) rows.push(['Win rate', `${pct(e.w)} against the market's ${pct(e.p)} (${pts(e.pts)})`, e.small ? 'dim' : e.pts >= 0 ? 'ok' : 'bad']);
   if (e.lo != null && e.n) rows.push(['95% range of the win rate', `${pct(e.lo)} to ${pct(e.hi)}`, e.small ? 'dim' : '']);
   rows.push(['Profit per $1 staked', e.ev == null ? '-' : `${evf(e.ev)} after fees (${usd(e.pnl)} total)`, e.small ? 'dim' : e.ev > 0 ? 'ok' : 'bad']);
-  rows.push(['Is it luck?', e.z == null ? '-' : e.sig === '+' ? `No: wins beat the odds (z ${sgn(e.z)})` : e.sig === '-' ? `No: it really loses (z ${sgn(e.z)})` : `Could be luck (z ${sgn(e.z)})`, e.small ? 'dim' : e.sig === '+' ? 'ok' : e.sig === '-' ? 'bad' : '']);
+  rows.push(['Is it luck?', e.z == null ? '-' : e.sig === '+' ? `It can be: it beats the odds alone (z ${sgn(e.z)}), but it is the best of many slices` : e.sig === '-' ? `No: it really loses (z ${sgn(e.z)})` : `Could be luck (z ${sgn(e.z)})`, e.small ? 'dim' : e.sig === '+' ? 'ok' : e.sig === '-' ? 'bad' : '']);
   [['d7', 'Last 7 days'], ['d30', 'Last 30 days'], ['led', 'Bets read one by one']].forEach(([k, lab]) => {
     const x = e.win[k];
     rows.push([lab, x.n ? `${evf(x.ev)} per $1 over ${x.n} bets${x.n < MIN_N ? ' (too few)' : ''}` : 'none yet', x.n < MIN_N ? 'dim' : x.ev > 0 ? 'ok' : 'bad']);
@@ -280,8 +280,8 @@ export function cardOf(e, book) {
   if (e.decay != null) rows.push(['Change vs all time', `${evf(e.decay)} per $1 (${e.recent === '7d' ? 'last 7 days' : 'last 30 days'})`, e.decay < 0 ? 'bad' : 'ok']);
   if (e.small) rows.push(['Size to bet', 'None: needs 30 bets first', 'dim']);
   else if (e.kellySafe > 0) {
-    rows.push(['Kelly size (safe, quarter)', `${pct(e.kellyQ)} of the bankroll${bal ? `, about ${usd(e.stake)} of ${usd(bal)}` : ''}`, 'ok']);
-    rows.push(['Chance of losing half at that size', e.ruin == null ? '-' : `up to ${pct(e.ruin, 1)}`, e.ruin > 0.1 ? 'bad' : '']);
+    rows.push(['Size to bet', 'None: picked by looking back, so paper only', 'dim']);
+    rows.push(['The quarter Kelly rule on these old numbers', `${pct(e.kellyQ)} of the bankroll, not advice`, 'dim']);
   } else rows.push(['Size to bet', 'None: no proven edge to size on', 'dim']);
   rows.push(['Where the numbers come from', e.src === 'feed' ? `the bot's own totals (${e.pBasis})` : 'bets the engine read one by one', 'dim']);
   rows.push(['Seen / status since', `${e.first || '-'} / ${e.since || '-'}`, 'dim']);
@@ -289,9 +289,11 @@ export function cardOf(e, book) {
     banner: e.small ? `Only ${e.n} bet${e.n === 1 ? '' : 's'}. That is too few to trust, so this building is grey. Keep collecting.` : '' };
 }
 
+/** The engine's files from before 2026-12-26 say DO MORE: never show that as advice. */
+export const plainWord = (t) => String(t || '').replace(/\bDO MORE\b/g, 'looked good, not proven');
 /** One sentence for the headline of the page. */
 export function headlineOf(m) {
   if (!m) return 'Reading the city...';
-  if (m.headline) return m.headline;
-  return m.edges.length ? `${m.counts.doMore} to do more, ${m.counts.stop} to stop, ${m.counts.proven} edges proven.` : 'No bets read yet.';
+  if (m.headline) return plainWord(m.headline);
+  return m.edges.length ? `${m.counts.doMore} looked good, ${m.counts.stop} to stop, ${m.counts.proven} slices with 30 or more bets.` : 'No bets read yet.';
 }
