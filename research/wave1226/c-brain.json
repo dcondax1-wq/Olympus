@@ -1,0 +1,36 @@
+{
+ "lane": "c-brain",
+ "done": false,
+ "summary": "Every closed 5-minute candle now gets one plain sentence and honest odds from five years of NQ. The odds say candle types do not predict the next 30 minutes: about 50%, like any candle.",
+ "items": [
+  {
+   "t": "Candle reader shared by the five chart mixes: size against the usual, bought minus sold, levels met, time frames, a kind and one sentence, from only what was known then",
+   "k": "new",
+   "p": "research/design/chart-1226/shared/reader.js"
+  },
+  {
+   "t": "Five years of first touches of 12 levels: 9,338 touches, 50.2% were past the level one hour later, random prices 49.8%. No edge",
+   "k": "result",
+   "p": "research/design/chart-1226/shared/history.json"
+  },
+  {
+   "t": "Breakouts since Nov 2021 (9:30 to 4): went on for 30 minutes 50.1% of 12,942 times, any candle 50.0%. No edge",
+   "k": "result",
+   "p": "research/design/chart-1226/shared/history.json"
+  },
+  {
+   "t": "ATLAS's next step as 4 lit steps with the distance in points",
+   "k": "new",
+   "p": "research/design/chart-1226/shared/reader.js"
+  },
+  {
+   "t": "Checks against the recorded files, including that no reading uses the future",
+   "k": "test",
+   "p": "tests/test_w26_c_brain.mjs"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Soaked up in the day session has only 16 recorded cases: too few to say"
+ ]
+}
