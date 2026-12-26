@@ -51,6 +51,7 @@ export function kindOf(text) {
   if (/^(good ?morning|gm|morning|rise and shine|im (up|awake)|just woke up)$/.test(t)) return 'morning';
   if (/^good ?(evening|afternoon)$/.test(t)) return /evening/.test(t) ? 'evening' : 'midday';
   if (NOTMINE.test(q) || /^(can you |will you )?(add|move|mark|delete|set|write|put|remember)\b/.test(t)) return '';
+  if (/\b(in the news|with the news|in the world|to the market|to nq)\b/.test(t)) return '';      // the news and the market have their own answers
   if (/^(whats|what is|what|what has|what have|whatve|has|did|show me what|tell me what)? ?(anything|something)? ?(has |have |is )?(new|changed?|changes|different|happened?)( here| on olympus| for me| with me| in olympus)?( .*)?$/.test(t) && new RegExp(`^(whats|what|did|has|tell|show|anything|is) `).test(t) && (new RegExp(` ${WHEN0} $`).test(q) || /^(whats|what is|anything) (new|different|changed)( here| for me)?$/.test(t) || /^what (has )?changed$/.test(t))) return 'changed';
   if (/ (jan(uary)?|feb(ruary)?|march|april|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?) \d| \d{1,2}(st|nd|rd|th) /.test(q)) return '';      // a date in the past has its own answer (the trade log), not "since yesterday"
   if (/^(what did i miss|did i miss (anything|something)|what have i missed|catch me up|get me up to speed|bring me up to speed|fill me in|what happened)( .*)?$/.test(t) && (t.split(' ').length <= 5 || new RegExp(` ${WHEN0} $`).test(q))) return t === 'what happened' ? '' : 'changed';

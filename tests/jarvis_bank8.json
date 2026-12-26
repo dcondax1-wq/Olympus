@@ -2,7 +2,7 @@
 "floor": 388,
 "v": 1,
 "kind": "jarvis-bank-8",
-"about": "Bank 8 (wave 12-26, lane j-brain): 400 questions the way a person asks them, in 12 areas. The questions were written and asked first (before talk.js); the right answers were then taken from the published files by a named path (facts) or from a fixed meaning; answer = the right answer in words, file = where it comes from.",
+"about": "Bank 8 (wave 12-26, lane j-brain): 400 questions the way a person asks them, in 12 areas. The questions were written and asked first (before talk.js); the right answers were then taken from the published files by a named path (facts) or from a fixed meaning; about a dozen keys were corrected after answers were seen (such as who to call, LIT win rate, quiz me, should trading go back on), and JARVIS was then fixed against this bank, so its score shows what was repaired, not how he does on new questions. answer = the right answer in words, file = where it comes from.",
 "facts": {
 "atl_real": {
 "file": "trading/trades.json",

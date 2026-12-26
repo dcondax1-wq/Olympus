@@ -437,8 +437,8 @@ export function createMore(h) {
         const x = l[0], n = P.daysBetween(today, x.day); return R(`${say1(x)}, ${day0(S, x.day)}${n > 1 ? `, in ${n} days` : ''}.`, X);
       }
       case 'dayq': {                                                  // only his own things; none = the others answer
-        const T1 = S.tasks.filter((x) => !x.done && (x.due === d.day || (d.day === today && (P.isToday(x, today) || P.isOverdue(x, today))))), E = P.expand(S.st.events, d.day, d.day).filter((e) => d.day !== today || !e.start || P.toMin(e.start) > S.min); if (!T1.length && !E.length) return null;
-        return R(`${cap(day0(S, d.day))}:\n${E.map((e) => `- ${e.title}${e.start ? `, ${P.fmtTime(e.start)}` : ', all day'}`).concat(T1.map((x) => `- ${x.text}${x.time ? `, ${P.fmtTime(x.time)}` : ''}`)).slice(0, 10).join('\n')}`);
+        const T1 = S.tasks.filter((x) => !x.done && (x.due === d.day || (d.day === today && (P.isToday(x, today) || P.isOverdue(x, today))))), E = P.expand(S.st.events, d.day, d.day).filter((e) => d.day !== today || !e.start || P.toMin(e.start) > S.min); const M1 = ((S.asst && S.asst.reminders) || []).filter((r) => !r.fired && r.at && P.dayOf(new Date(r.at)) === d.day).sort((a, b) => a.at - b.at); if (!T1.length && !E.length && !M1.length) return null;
+        return R(`${cap(day0(S, d.day))}:\n${E.map((e) => `- ${e.title}${e.start ? `, ${P.fmtTime(e.start)}` : ', all day'}`).concat(T1.map((x) => `- ${x.text}${x.time ? `, ${P.fmtTime(x.time)}` : ''}`)).concat(M1.map((r) => { const t = new Date(r.at); return `- ${r.text}, reminder ${P.fmtTime(`${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`)}`; })).slice(0, 10).join('\n')}`);
       }
       case 'atq': { const w = d.w; if (w.t && !w.t.ap && !w.part && w.t.h <= 12) w.t = { ...w.t, ap: w.t.h === 12 || w.t.h < 8 ? 'pm' : 'am' }; const r = when(S, w, {}), a = P.toMin(r.hm), hit = busyOf(S, r.day).filter((x) => x.a < a + 60 && a < x.b); return hit.length ? R(hit.slice(0, 3).map((x) => `${x.t}, ${day0(S, r.day)}, ${P.fmtTime(P.toHm(x.a))} to ${P.fmtTime(P.toHm(x.b % 1440))}.`).join('\n')) : null; }
       case 'didq': {
