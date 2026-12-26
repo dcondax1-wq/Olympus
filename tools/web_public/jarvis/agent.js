@@ -160,7 +160,12 @@ export function numberBook() {
     else if (isObj(x) && (d || 0) < 8) Object.keys(x).forEach((k) => { if (/\d/.test(k)) add(k); add(x[k], (d || 0) + 1); });
   };
   const has = (n) => { for (const a of set) if (Math.abs(a - n.v) <= n.tol || (n.kind === '%' && a <= 1 && Math.abs(a * 100 - n.v) <= n.tol)) return true; return false; };
-  return { add, has, size: () => set.size, bad: (text, strict) => numbersIn(text).filter((n) => (strict || n.kind !== 'n' || n.mkt) && !has(n)).map((n) => n.raw) };
+  // "80% of $1,000 is $800": right when the same sentence names two known numbers and the third is exactly their sum, difference, product or share
+  const worked = (n, line) => {
+    const k = numbersIn(line, true).filter((x) => x.raw !== n.raw && has(x)); if (k.length < 2 || k.length > 6) return false; const near = (v) => Number.isFinite(v) && Math.abs(Math.abs(v) - n.v) <= Math.max(1e-9, Math.min(n.tol, 0.5));
+    return k.some((a, i) => k.some((b, j) => i !== j && (near(a.v + b.v) || near(a.v - b.v) || near(a.kind === '%' ? a.v * b.v / 100 : a.v * b.v) || near(b.v ? a.v / b.v : NaN) || (n.kind === '%' && near(b.v ? 100 * a.v / b.v : NaN)))));
+  };
+  return { add, has, size: () => set.size, bad: (text, strict) => numbersIn(text).filter((n) => (strict || n.kind !== 'n' || n.mkt) && !has(n) && !String(text).replace(/([a-z)%\d][.!?])\s+/gi, '$1\n').split('\n').some((l) => l.includes(n.raw) && worked(n, l))).map((n) => n.raw) };
 }
 
 /* ------------------------------------------------------------------------------------------------ calc (exact, no eval) */

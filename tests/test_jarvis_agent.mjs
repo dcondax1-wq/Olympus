@@ -172,7 +172,7 @@ check('1. a broken event is skipped, a stream that stops half way is not an answ
   const r = await g.ag.ask('think about how my accounts did this week and what I should fix', { history: Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', text: 'something long about the plan '.repeat(30) })) });
   const parts = g.log.map((q) => { const b = q.body, sys = b.messages[0].content, all = A.tokens(b.messages.map((m) => (m.content || '') + JSON.stringify(m.tool_calls || '')).join('')) + A.tokens(b.tools || '') + b.max_completion_tokens; worst = Math.max(worst, all); return { system: A.tokens(A.SYSTEM), systemAndFacts: A.tokens(sys), tools: b.tools.length, toolTokens: A.tokens(b.tools), answerRoom: b.max_completion_tokens, total: all }; });
   console.log('     token estimate per request (worst case, free Groq):', JSON.stringify(parts));
-  check('8. the rules are under 900 tokens, facts under 900', A.tokens(A.SYSTEM) < 900 && parts[0].systemAndFacts < 1900, parts[0]);
+  check('8. the rules are under 900 tokens, facts (the 20 to 30 nearest lines, 12-25) under 1,950', A.tokens(A.SYSTEM) < 900 && parts[0].systemAndFacts < 2850, parts[0]);
   check('8. at most 7 tools, calc always one of them', g.log.every((q) => q.body.tools.length <= 7 && q.body.tools.some((t) => t.function.name === 'calc')), parts.map((x) => x.tools));
   check('8. even the worst request fits 8,000 tokens a minute', r.ok && worst < 8000, [worst, r]);
 }

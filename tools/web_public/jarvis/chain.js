@@ -133,6 +133,8 @@ export function quickMaths(t0, nowMs) {
   const left = Math.round((b - a) / 864e5); return `${left} ${left === 1 ? 'day' : 'days'}, to ${new Date(b).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })}.`;
 }
 // how LIT works, without a key: the rules as they are written (STRATEGY.md), not an account's balance
+// words of an ordinary question that prove nothing when they are in his notes too
+const PLAIN_WORD = /^(?:what|whats|does|have|with|from|about|between|difference|usually|work|works|average|best|good|people|most|much|many|long|often|code|codes|number|numbers|credit|card|cards|birthday|cake|recipe|night|shift|shifts|bill|bills|dentist|dentists|doctor|doctors|password|passwords|passport|passports|mortgage|loan|loans|insurance|appointment|license|note|notes|lock|locks|locker|door|gate|alarm|safe|salary|anniversary|social|security|earn|cost|costs|make|should|would|could|explain|clean|cleaning|strong|new|get|need|needs|pick|open|when|where|they|them|that|this|your|into|than|then|only|just|also|like|time|times|year|years|week|month|days)$/;
 const LIT_HOW = [[/\b(where|how) .*\bstops?\b|\bstop (go|placement)\b/i, 'One tick (0.25 point) beyond the extreme of the sweep, never a fixed distance. Under 8 or over 80 points: no trade. The size follows the stop.'],
   [/\bwhat (hours|times?)\b|\bwhen (does|can|do) .*\b(enter|trade|flat)\b|\bget flat\b/i, 'Entries from 2:00 AM to 3:30 PM ET, and everything flat by 3:55 PM ET.'],
   [/\bhow (does|do) .*\b(work|trade|enter)s?\b|\bexplain\b|\bwhat does .* do\b/i, 'LIT waits for a liquidity sweep: price takes out a known high or low where stops sit, then turns back hard. It enters on the turn, with the stop one tick beyond the sweep and one target set by the VIX. Entries from 2:00 AM to 3:30 PM ET, flat by 3:55 PM ET.']];
@@ -154,6 +156,7 @@ const SLOTS = [
   ['who', /\b(?:the |my )?(?:(?:first|second|other|1st|2nd) rapid|rapid(?:s| eod)?(?: 25k)?(?: ?#? ?(?:1|2|one|two))?\b|25k ?#? ?2|other 25k|50k|25k|atlas|zlarior(?: 50k| 25k)?|lit|builder)\b/i],
   ['tenor', /\b(?:the )?(?:2|3|5|10|30|two|three|five|ten|thirty)(?:[- ]?(?:year|yr|month)s?\b(?: (?:yield|note|bond|bill))?|s?\b)/i], ['edge', /\b(?:the )?(?:value area )?(?:highs?|lows?|close|open|poc)\b/i],
   ['week', /\b(?:this|last|next) week\b|\b(?:the )?week before\b/i], ['event', /\b(?:the )?(?:cpi|ppi|nfp|fomc|gdp|jobs report|payrolls|retail sales|fed (?:meeting|decision))\b/i],
+  ['day', /\b(?:on )?(?:(?:last )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today)\b/i],
   ['firm', /\b(?:nvidia|apple|tesla|google|alphabet|microsoft|amazon|meta|broadcom|netflix|amd)\b/i]];
 const TOPIC_OF = [[/\bleads?\b/i, 'leads'], [/\b(starter|call engine|3d|signature) (site|plan)?/i, 'site'], [/\bpayouts?|paid|check\b/i, 'payout'], [/\b(agency|clients?|websites?|sites?)\b/i, 'site']];
 export function followUps(t0, last) {
@@ -352,9 +355,13 @@ export function createJarvis(opts) {
   const planOk = () => { try { const st = o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); return !!st && st.getItem('jarvis.plan2ai') === '1'; } catch (_) { return false; } };
   // private = the Personal / Google questions, and his own private words by either list (brain.js looksPrivate, act.js looksPrivate): never sent on their own
   let Keep = null, held = '', lastR = null;                                       // brain.js's privacy helpers; the private message kept here until he says "send it"
-  const isPrivate = (t) => { try { const a = packs.find((p) => p.id === 'act'); return PRIVATE_C.test(cidOf(t) || '') || !!(Keep && Keep.looksPrivate(t)) || !!(a && typeof a.looksPrivate === 'function' && a.looksPrivate(t)) || hisWords(t); } catch (_) { return true; } };
+  // a word of his own notes, planner or lists in the question: then it is about his life, however ordinary it sounds
+  const savedWord = (t) => { try { if (scrub(t) !== t) return true; const st = o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); if (!st || typeof st.length !== 'number') return false; const ws = (str(t).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !PLAIN_WORD.test(w)); if (!ws.length) return false;
+    for (let i = 0; i < st.length; i++) { const k = st.key(i); if (!/note|memor|journal|diary|personal|birthday|shift|bill|person|people|contact|remember/i.test(k || '')) continue; const v = String(st.getItem(k) || '').toLowerCase(); if (ws.some((w) => new RegExp('\\b' + w + '\\b').test(v))) return true; } return false; } catch (_) { return true; } };
+  const plainAsk = (t) => !!(Keep && typeof Keep.ordinary === 'function' && Keep.ordinary(t)) && !savedWord(t);
+  const isPrivate = (t) => { try { if (plainAsk(t)) return false; const a = packs.find((p) => p.id === 'act'); return PRIVATE_C.test(cidOf(t) || '') || !!(Keep && Keep.looksPrivate(t)) || !!(a && typeof a.looksPrivate === 'function' && a.looksPrivate(t)) || hisWords(t); } catch (_) { return true; } };
   // what he tells (not asks) stays too: the last word before anything goes to a provider, or into the talk it may see
-  const stays = (t) => isPrivate(t) || !!(Keep && typeof Keep.staysHere === 'function' && Keep.staysHere(t));
+  const stays = (t) => isPrivate(t) || (Keep && typeof Keep.ordinary === 'function' && Keep.ordinary(t) && !plainAsk(t)) || !!(Keep && typeof Keep.staysHere === 'function' && Keep.staysHere(t));
   // the question as it would leave: without an address, a phone, a card or bank number, a password
   const cutOf = (t) => (Keep && typeof Keep.redact === 'function' ? Keep.redact(t) : { text: t, what: [] }), bare = (t) => (Keep && typeof Keep.bareOf === 'function' ? Keep.bareOf(cutOf(t).text) : t);
   const scrub = (t) => (Keep ? Keep.planScrub(o.storage, D && J.facts ? (() => { try { return J.facts().planner; } catch (_) { return null; } })() : null)(t) : t);
