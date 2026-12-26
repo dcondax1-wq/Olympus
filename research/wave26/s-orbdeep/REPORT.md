@@ -62,7 +62,7 @@ Own model. "Back per $1" = average payout $ for each $1 of the fee, before the f
 | 250 sessions | -$613 or worse | +$2,350 or better |
 | 500 sessions | +$218 or less | +$2,981 or better |
 
-- A worthless rule would get a yes about 7% of the time. An edge like 2021-25 would get one 66% of the time, and be stopped by mistake 12% of the time.
+- A worthless rule would get a yes 7.5% of the time. An edge like 2021-25 would get one 66% of the time, and be stopped by mistake 12% of the time.
 - The official log from 12-23 (`research/foundry/s-ibext-fwd/forward/`, verdict after 40 trades) keeps running unchanged. This one adds the risk limit and honest fills.
 - Tried on Oct 17 to Dec 23: 17 trades, +$3,045. Those days were already used to pick the rule, so that proves the script works, not the rule.
 
