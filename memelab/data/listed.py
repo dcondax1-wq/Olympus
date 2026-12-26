@@ -1,6 +1,7 @@
 """Listed coins: daily bars for every meme coin we could tie to one clear source, dead and delisted ones kept, plus bitcoin / ether / solana to compare with.
 
 The list below was typed by hand, coin by coin, because tickers are shared by strangers (PEPE, WOJAK, CAT, DOG ... each name 3+ coins).
+Left out because no free source gave a series we could tie to the right coin: Hawk Tuah, Libra, Ben (all three crashed, so the listed set looks a bit BETTER than life).
 Order of sources: Binance public data (longest), Coinbase, Kraken (last 720 days only), DefiLlama (one price a day, no high / low / volume).
 """
 from __future__ import annotations
@@ -41,14 +42,14 @@ MEMES = {
     "KISHU": ("Kishu Inu", dict(l="kishu-inu")), "AKITA": ("Akita Inu", dict(l="akita-inu")), "HOGE": ("Hoge Finance", dict(l="hoge-finance")),
     "SAFEMOON": ("SafeMoon V2", dict(l="safemoon-2")), "SAFEMOON1": ("SafeMoon V1", dict(l="safemoon")), "SQUID": ("Squid Game", dict(l="squid-game")),
     "LADYS": ("Milady Meme Coin", dict(l="milady-meme-coin")), "AIDOGE": ("ArbDoge AI", dict(l="arbdoge-ai")), "BALD": ("Bald", dict(l="bald")),
-    "WOJAK": ("Wojak", dict(l="wojak")), "BITCOIN": ("HarryPotterObamaSonic10Inu", dict(l="harrypotterobamasonic10in")), "BEN": ("Ben", dict(l="ben-2")),
-    "CORGIAI": ("CorgiAI", dict(l="corgiai")), "COQ": ("Coq Inu", dict(l="coq-inu")), "SMOG": ("Smog", dict(l="smog")), "VOLT": ("Volt Inu", dict(l="volt-inu-2")),
+    "WOJAK": ("Wojak", dict(l="wojak")), "BITCOIN": ("HarryPotterObamaSonic10Inu", dict(l="harrypotterobamasonic10in")), "CORGIAI": ("CorgiAI", dict(l="corgiai")), "COQ": ("Coq Inu", dict(l="coq-inu")), "SMOG": ("Smog", dict(l="smog")), "VOLT": ("Volt Inu", dict(l="volt-inu-2")),
     "DOBO": ("DogeBonk", dict(l="dogebonk")), "SAITAMA": ("Saitama", dict(l="saitama-inu")), "PIT": ("Pitbull", dict(l="pitbull")),
-    "CHILLGUY": ("Just a chill guy", dict(l="chill-guy")), "HAWK": ("Hawk Tuah", dict(l="hawk-tuah")), "LIBRA": ("Libra", dict(l="libra-3")),
+    "CHILLGUY": ("Just a chill guy", dict(l="chill-guy"))
 }
 BENCH = {"BTC": ("Bitcoin", dict(b="BTCUSDT", c="BTC-USD")), "ETH": ("Ether", dict(b="ETHUSDT", c="ETH-USD")), "SOL": ("Solana", dict(b="SOLUSDT", c="SOL-USD"))}
 HOURLY = ["DOGE", "SHIB", "PEPE", "BONK", "WIF", "FLOKI", "BOME", "TRUMP", "PENGU", "PNUT", "NEIRO", "TURBO", "BTC", "SOL"]
 HOURLY_DAYS = 180
+NOTES = {}
 START = int(dt.datetime(2019, 1, 1, tzinfo=dt.timezone.utc).timestamp())
 FULL = dict(b="Binance", c="Coinbase", k="Kraken", l="DefiLlama")
 
@@ -90,18 +91,34 @@ def kraken(pair, tf, t0, t1):
 
 def llama(cg, tf, t0, t1):
     """One price near each midnight UTC = the close of the day before. No high, low or volume: open = high = low = close, volume 0, and the index says so."""
+    key = cg if ":" in cg else "coingecko:" + cg                   # an address when the id names a different coin
     out, t, end = {}, max(t0, START + 730 * DAY), t1 // DAY * DAY
     while t < end:
         n = min(400, (end - t) // DAY)
-        r = net.fetch("https://coins.llama.fi/chart/coingecko:%s?start=%d&span=%d&period=1d&searchWidth=6h" % (cg, t + DAY, n))
+        r = net.fetch("https://coins.llama.fi/chart/%s?start=%d&span=%d&period=1d&searchWidth=6h" % (key, t + DAY, n))
         if r is None:
             return None
-        for x in (r.get("coins", {}).get("coingecko:" + cg) or {}).get("prices", []):
+        for x in (r.get("coins", {}).get(key) or {}).get("prices", []):
             if x["price"] > 0:
                 day = int(round(x["timestamp"] / DAY)) * DAY - DAY
                 out[day] = (day,) + (float(x["price"]),) * 4 + (0.0,)
         t += n * DAY
     return list(out.values())
+
+
+def unglitch(rows):
+    """DefiLlama only. A price 5x off the middle of the 11 days around it, both sides agreeing, is a bad print: dropped. A jump of 500x that stays is a change of
+    units (a coin swap), not a gain: only the days after the last one are kept. Returns (rows, how many were dropped, cut day or None)."""
+    keep = []
+    for i, r in enumerate(rows):
+        a, b = [x[4] for x in rows[max(0, i - 5):i]], [x[4] for x in rows[i + 1:i + 6]]
+        if len(a) >= 3 and len(b) >= 3:
+            ma, mb = sorted(a)[len(a) // 2], sorted(b)[len(b) // 2]
+            if 1 / 3 < ma / mb < 3 and not 1 / 5 < r[4] / (ma * mb) ** .5 < 5:
+                continue
+        keep.append(r)
+    cut = max((i for i in range(1, len(keep)) if not 1 / 500 < keep[i][4] / keep[i - 1][4] < 500), default=None)
+    return (keep, len(rows) - len(keep), None) if cut is None else (keep[cut:], len(rows) - len(keep), keep[cut][0])
 
 
 GET = dict(b=binance, c=coinbase, k=kraken, l=llama)
@@ -138,6 +155,9 @@ def one(sym, tf="1d", t0=START, now=None):
     for s, pair in pairs.items():
         rows = GET[s](pair, tf, t0, now)
         rows = clean(rows, tf, now) if rows else []
+        if s == "l":
+            rows, dropped, cut = unglitch(rows)
+            NOTES[sym] = (" %d bad prints dropped." % dropped if dropped else "") + (" Starts %s: the coin changed units that day." % _iso(cut)[:10] if cut else "")
         if rows and (best is None or rows[0][0] < best[2][0][0] - 5 * DAY):
             best = (s, pair, rows)
         elif rows and best[2][-1][0] < now - 8 * DAY < rows[-1][0]:   # delisted there, still trading here: carry on with the second source
@@ -156,6 +176,7 @@ def entry(sym, got, now):
         note = "delisted on %s, carried on with %s. %s" % (FULL[s[0]], FULL[s[-1]], note)
     if stopped:
         note = ("trading stopped here on " + _iso(rows[-1][0])[:10] + ". " + note).strip()
+    note += NOTES.get(sym, "") if "l" in s else ""
     return dict(name=(MEMES.get(sym) or BENCH[sym])[0], source=" then ".join(FULL[x] for x in s), pair=pair, first=rows[0][0], last=rows[-1][0], dead=stopped, note=note,
                 kind="bench" if sym in BENCH else "meme", days=len(rows), close_only="l" in s, from_high=round(rows[-1][4] / hi - 1, 4))
 
@@ -169,7 +190,7 @@ def run(hourly=True, only=None):
                 missing.append(sym)
                 continue
             old = loader.bars(sym)
-            if len(got[2]) < len(old) * 0.9:                       # a source that suddenly forgets does not erase what we have
+            if got[0] != "l" and len(got[2]) < len(old) * 0.9:                       # a source that suddenly forgets does not erase what we have
                 got = (got[0], got[1], clean(list(old) + got[2], "1d", now))
             write(sym, "1d", got[2])
             idx[sym] = entry(sym, got, now)

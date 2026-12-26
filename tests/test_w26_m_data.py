@@ -1,13 +1,14 @@
 """Wave 12-26, lane m-data: the collectors write only what the shared shape allows, keep the dead, and hold nothing that can trade. No network."""
-import json
+import base64
 import os
+import struct
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from memelab import loader, schema
-from memelab.data import listed, store
+from memelab.data import chain, launches, listed, store
 
 
 class Listed(unittest.TestCase):
@@ -26,6 +27,42 @@ class Listed(unittest.TestCase):
         out = listed.clean(rows, "1d", 172800 + 3600)
         self.assertEqual([r[0] for r in out], [0, 86400])
         self.assertEqual(out[1][2], 3)                     # high is never below the close
+
+    def test_bad_prints(self):
+        rows = [(i * 86400,) + (1.0 if i != 10 else 30.0,) * 4 + (0,) for i in range(20)]
+        out, dropped, cut = listed.unglitch(rows)
+        self.assertEqual((len(out), dropped, cut), (19, 1, None))
+        crash = [(i * 86400,) + (1.0 if i < 10 else 0.02,) * 4 + (0,) for i in range(20)]
+        self.assertEqual(listed.unglitch(crash)[0], crash)                  # a real crash stays in
+        swap = [(i * 86400,) + (1.0 if i < 10 else 1e6,) * 4 + (0,) for i in range(20)]
+        self.assertEqual(listed.unglitch(swap)[2], 10 * 86400)
+
+
+class Chain(unittest.TestCase):
+    def test_curve_state(self):
+        raw = bytes(range(32))
+        tok = launches.b58(raw)
+        d = launches.TRADE + raw + bytes(8 + 8 + 1 + 32 + 8) + struct.pack("<4Q", 30 * 10 ** 9, 1073 * 10 ** 12, 5 * 10 ** 9, 700 * 10 ** 12)
+        t = {"meta": {"logMessages": ["Program data: " + base64.b64encode(d).decode()]}}
+        s = launches.state(t, tok)
+        self.assertEqual(s, (30.0, 1073e6, 5.0, 700e6))
+        self.assertIsNone(launches.state(t, "another"))
+        price, liq = launches.mark(s, 60)
+        self.assertAlmostEqual(price, 30 / 1073e6 * 60)
+        self.assertEqual(liq, 600)                                          # twice the REAL money, not the pretend money
+
+    def test_b58(self):
+        self.assertEqual(launches.b58(bytes(32)), "1" * 32)
+
+    def test_pool_holdings(self):
+        b = lambda m, a, d, o: {"mint": m, "owner": o, "uiTokenAmount": {"amount": str(a), "decimals": d}}
+        t = {"meta": {"postTokenBalances": [b("C", 5 * 10 ** 6, 6, "P"), b(chain.WSOL, 2 * 10 ** 9, 9, "P"), b("C", 9, 6, "someone")]}}
+        self.assertEqual(chain.held(t, "P"), {"C": 5.0, chain.WSOL: 2.0})
+
+    def test_first_look_is_not_the_opening(self):
+        for p in loader.pools():
+            if p["how"] in ("graduated", "launch_chain"):
+                self.assertEqual(p["first_seen"], p["created"] + 60)
 
 
 class Store(unittest.TestCase):

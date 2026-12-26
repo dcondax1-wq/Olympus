@@ -24,7 +24,7 @@ AMM = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
 WSOL = "So11111111111111111111111111111111111111112"
 STABLE = {"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": 1.0, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": 1.0}
 FIRST = 60                                                  # nobody by hand is in before one minute: that is the first look
-AFTER = [0, 240, 3600, 6 * 3600, 86400, 3 * 86400, 7 * 86400]
+AFTER = [0, 3600, 86400, 7 * 86400, 6 * 3600, 3 * 86400, 240]      # in the order they get filled
 SRC = "solana-chain"
 OLD = 0.9 * 86400                                           # older than this: ask the deep node straight away
 
@@ -44,6 +44,19 @@ def sigs(addr, before=None, limit=1000, old=False):
         if ok and r:
             return r
     return r if ok else None
+
+
+def upto(addr, at, book, old=False, pages=5):
+    """Good transactions of `addr` at or before the moment `at`, newest first. The first minutes of a coin are crowded, so it pages back until it is there. None = no answer."""
+    for n in range(pages):
+        r = sigs(addr, book, 40 if n == 0 else 1000, old)
+        if r is None:
+            return None
+        good = [x for x in r if not x["err"] and x["blockTime"] <= at]
+        if good or not r:
+            return good
+        book = r[-1]["signature"]
+    return None
 
 
 def tx(sig, old=False):
@@ -82,20 +95,21 @@ def crawl(days):
             break
     rows = [[x["blockTime"], x["signature"], 1 if x["err"] else 0] for x in reversed(new)]
     have = sorted({x[1]: x for x in have + rows}.values(), key=lambda x: x[0])
-    with gzip.open(p, "wt") as f:
+    with gzip.open(p + ".%d" % os.getpid(), "wt") as f:
         json.dump(have, f)
+    os.replace(p + ".%d" % os.getpid(), p)
     return have
 
 
 def opened(t):
-    """(pool, coin, quote coin) when this transaction opened a pump.fun pool, else None."""
+    """(pool, coin, quote coin, pool's coin account, pool's cash account) when this transaction opened a pump.fun pool, else None."""
     if not t or t["meta"]["err"] or not any("Instruction: CreatePool" in x for x in t["meta"].get("logMessages") or []):
         return None
     for i in t["meta"].get("innerInstructions") or []:
         for j in i["instructions"]:
             if j.get("programId") == AMM and len(j.get("accounts") or []) >= 11:
                 a = j["accounts"]
-                return a[0], a[3], a[4]
+                return a[0], a[3], a[4], a[9], a[10]
     return None
 
 
@@ -133,13 +147,11 @@ def look(pool, token, quote, at, feed, times, sol):
         return None
     pid, old = "solana:" + pool, time.time() - at > OLD
     px = usd(quote, at, sol)
-    r = sigs(pool, feed[k][1], 12, old)
+    r = upto(pool, at, feed[k][1], old)
     if r is None or px is None:
         return None
     base = cash = None
-    for x in [x for x in r if not x["err"]][:5]:             # newest first: the first one that shows both sides
-        if x["blockTime"] > at:
-            continue
+    for x in r[:6]:                                         # newest first: the first one that shows both sides
         t = tx(x["signature"], old)
         if t is None:
             return None
@@ -152,7 +164,7 @@ def look(pool, token, quote, at, feed, times, sol):
     return store.snap(pid, at, True, cash / base * px if base > 0 else 0.0, 2 * cash * px, fdv=cash / base * px * 1e9 if base > 0 else 0.0, source=SRC)
 
 
-def sample(per_day=40, days=8, workers=6, budget=600):
+def sample(per_day=40, days=10, workers=6, budget=600):
     """Add up to `per_day` random graduates for each of the last `days` full UTC days, plus today."""
     t_end = time.time() + budget
     feed = crawl(days + 0.2)
@@ -165,7 +177,7 @@ def sample(per_day=40, days=8, workers=6, budget=600):
         have[p["created"] // 86400] = have.get(p["created"] // 86400, 0) + 1
     p = os.path.join(cache(), "drawn.json")
     drawn = json.load(open(p)) if os.path.exists(p) else {}
-    added = 0
+    added, new = 0, []
     for day in sorted(by):
         rows = by[day][:]
         random.Random(day).shuffle(rows)                    # a fixed shuffle per day: running it again goes on where it stopped, it never picks
@@ -185,48 +197,104 @@ def sample(per_day=40, days=8, workers=6, budget=600):
                     n = store.add_pools([store.pool("solana", o[0], o[1], None, "pumpswap", x[0], x[0] + FIRST, "graduated", SRC)])
                     added += len(n)
                     need -= len(n)
-                    quotes(o[0], o[2])
+                    new.append(o)
+            vaults(new)
+            new = []
             drawn[str(day)] = i
             json.dump(drawn, open(p, "w"))
     return added
 
 
-_q = None
+_v = None
 
 
-def quotes(pool=None, quote=None):
-    """What each sampled pool is priced in, kept beside the store (store/quotes.json): {pool: quote coin}, only when it is not SOL."""
-    global _q
-    f = os.path.join(loader.root(), "quotes.json")
-    if _q is None:
-        _q = json.load(open(f)) if os.path.exists(f) else {}
-    if pool and quote != WSOL:
-        _q[pool] = quote
-        json.dump(_q, open(f, "w"), indent=0, sort_keys=True)
-    return _q
+def vaults(new=()):
+    """store/vaults.json: {pool: [its coin account, its cash account, what the cash is]}."""
+    global _v
+    f = os.path.join(loader.root(), "vaults.json")
+    if _v is None:
+        _v = json.load(open(f)) if os.path.exists(f) else {}
+    if new:
+        _v.update({o[0]: [o[3], o[4], o[2]] for o in new})
+        with open(f + ".tmp", "w") as h:
+            json.dump(_v, h, indent=0, sort_keys=True)
+        os.replace(f + ".tmp", f)
+    return _v
 
 
-def looks(workers=6, budget=600):
-    """Fill every look that is due and missing. A look the node could not answer stays missing (= unknown), it is not guessed."""
+def find_vaults():
+    """For pools written down without their accounts: ask the chain which accounts the pool owns."""
+    new = []
+    for p in loader.pools("graduated"):
+        if p["address"] in vaults():
+            continue
+        acc = {}
+        for prog in ("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"):
+            ok, r = net.rpc(DEEP, "getTokenAccountsByOwner", [p["address"], {"programId": prog}, {"encoding": "jsonParsed"}])
+            for x in (r or {}).get("value", []) if ok else []:
+                acc[x["account"]["data"]["parsed"]["info"]["mint"]] = x["pubkey"]
+        q = WSOL if WSOL in acc else next((m for m in acc if m in STABLE), None)
+        if p["token"] in acc and q:
+            new.append((p["address"], p["token"], q, acc[p["token"]], acc[q]))
+    vaults(new)
+    return len(new)
+
+
+def now_looks(pools=None):
+    """One look at every pool as it stands right now, 50 pools a call. An account that no longer exists = the pool is gone (found: false)."""
+    v, t = vaults(), int(time.time())
+    ps = [p for p in (pools or loader.pools("graduated")) if p["address"] in v and (v[p["address"]][2] == WSOL or v[p["address"]][2] in STABLE)]
+    sol, out = Sol(t - 7200, t), []
+    for i in range(0, len(ps), 50):
+        part = ps[i:i + 50]
+        ok, r = net.rpc(DEEP, "getMultipleAccounts", [[a for p in part for a in v[p["address"]][:2]], {"encoding": "jsonParsed"}])
+        if not ok or not r:
+            continue
+        t = int(time.time())
+        for p, b, c in zip(part, r["value"][::2], r["value"][1::2]):
+            if b is None or c is None:
+                out.append(store.snap(p["id"], t, False, source=SRC + "-now"))
+                continue
+            x, y = [int(z["data"]["parsed"]["info"]["tokenAmount"]["amount"]) / 10 ** z["data"]["parsed"]["info"]["tokenAmount"]["decimals"] for z in (b, c)]
+            px = usd(v[p["address"]][2], t, sol)
+            out.append(store.snap(p["id"], t, True, y / x * px if x else 0.0, 2 * y * px, fdv=y / x * px * 1e9 if x else 0.0, source=SRC + "-now"))
+    return store.add_snaps(out)
+
+
+def looks(workers=6, budget=600, days=11):
+    """Fill the looks that are due and missing: the first one for everybody, then the later ones, pools with real money in them before the tiny ones.
+    A look already covered by a now_look in the loader's window is skipped. No answer from the node = no line (= unknown), never a guess."""
     end = time.time() + budget
-    ps = loader.pools("graduated")
+    ps = [p for p in loader.pools("graduated") if p["address"] in vaults()]
     if not ps:
         return 0, 0
-    days = (time.time() - min(p["created"] for p in ps)) / 86400 + 0.1
     feed = crawl(days)
-    times, done = [x[0] for x in feed], {(s["id"], s["t"]) for s in loader.snaps() if s["source"] == SRC}
+    times, by = [x[0] for x in feed], loader.snaps_by_pool()
     sol = Sol(times[0], times[-1])
-    due = [(p, p["first_seen"] + a) for a in AFTER for p in ps if p["first_seen"] + a < times[-1] and (p["id"], p["first_seen"] + a) not in done]
-    q, n, miss = quotes(), 0, 0
+    n, miss = 0, 0
+
+    def due(p, a):
+        at, have = p["first_seen"] + a, by.get(p["id"], [])
+        return times[0] < at < times[-1] and not any(at <= s["t"] <= at + a * loader.SLACK for s in have)
+
+    def rich(p):
+        f = next((s for s in by.get(p["id"], []) if s["t"] == p["first_seen"]), None)
+        return f is not None and f["liq"] is not None and f["liq"] >= loader.DEAD_LIQ
 
     def go(z):
-        p, at = z
-        return None if time.time() > end else look(p["address"], p["token"], q.get(p["address"], WSOL), at, feed, times, sol)
-    with ThreadPoolExecutor(workers) as ex:
-        for i in range(0, len(due), 60):
-            if time.time() > end:
-                break
-            got = [s for s in ex.map(go, due[i:i + 60])]
-            store.add_snaps([s for s in got if s])
-            n, miss = n + sum(s is not None for s in got), miss + sum(s is None for s in got)
+        p, a = z
+        return None if time.time() > end else look(p["address"], p["token"], vaults()[p["address"]][2], p["first_seen"] + a, feed, times, sol)
+    for a in AFTER:
+        todo = [(p, a) for p in ps if due(p, a) and (a == 0 or rich(p))]
+        random.Random(a).shuffle(todo)                      # when time runs out, what is missing is missing at random
+        with ThreadPoolExecutor(workers) as ex:
+            for i in range(0, len(todo), 24):
+                if time.time() > end:
+                    break
+                part = todo[i:i + 24]
+                got = [s for s in ex.map(go, part) if s]
+                store.add_snaps(got)
+                for s in got:
+                    by.setdefault(s["id"], []).append(s)
+                n, miss = n + len(got), miss + len(part) - len(got)
     return n, miss

@@ -51,6 +51,8 @@ def add_snaps(rows):
             bad = schema.check(r, schema.SNAP)
             if bad:
                 raise ValueError("%s: %s" % (r.get("id"), bad))
+            if r["id"] not in have:                        # another collector may have met it a moment ago: read the file again before saying no
+                have.update(p["id"] for p in loader.pools())
             if r["id"] not in have:
                 raise ValueError("a look at a pool nobody wrote down: " + r["id"])
             days.setdefault(time.strftime("%Y-%m-%d", time.gmtime(r["t"])), []).append(r)
