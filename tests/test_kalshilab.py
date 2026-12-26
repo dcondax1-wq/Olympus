@@ -445,7 +445,7 @@ def test_exported_files_have_the_agreed_shape(tmp_path):
     assert c["scanned"] == {"events": 1, "markets": 4, "books": 4} and all(set(need) <= set(o) for o in c["opportunities"])
     p = g("paper.json")
     assert {"positions", "trades", "equity", "byStrategy", "byCategory", "stats"} <= set(p) and len(p["positions"]) >= 1
-    assert g("strategies.json")["strategies"] and g("calib.json")["bins"] == []
+    assert g("strategies.json")["strategies"] and g("calib.json")["source"] in ("history", "none")
 
 
 def test_metrics_say_nothing_when_there_is_nothing():

@@ -49,6 +49,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1240,7 +1241,12 @@ def build(state_path, chart_path, out, runs_dir=RUNS, writeups_dir=WRITEUPS):
             _wr.write(_wr.build())
         except Exception as _wr_err:  # noqa: BLE001
             print(f"[weekly_review] skipped: {_wr_err.__class__.__name__}: {_wr_err}")
-    for app in ("jarvis", "gate", "hub", "kalshi", "datacity", "mind", "tree", "oracle", "odeon", "fates", "hermes", "prometheus", "tyche", "pantheon", "olympus", "assets", "arena", "bridge", "ares", "plutus", "athena", "forum", "labyrinth", "argus", "nemesis", "chronos", "hephaestus", "cities", "kalshicity", "settings", "inbox", "ledger", "journal", "observatory", "atlas", "atlascity", "pc", "delphi", "pnyx", "planner", "hestia", "demeter", "apollo", "hera", "dionysus", "clio", "mint", "mintcity", "mercury", "chrysos", "sibyl", "oikos", "arbiter", "stoa", "aegis", "lyceum", "nike", "kronos", "moirai", "epilogue", "argo", "kratos", "pythia", "gallery", "kairos", "compass", "pheme", "harmonia", "helios", "ergasterion", "archive", "pinakes", "colosseum", "nq", "pillars", "symposium", "herald", "polis", "agency", "business", "trading", "board", "why", "widget", "warroom", "brain", "world", "omega", "research", "renaissance", "aether"):   # aether/: AETHER preview (was 404 from the More tab, inventory 12-15); omega/ (+ art/, data/): Project Omega 2026-12-08; research/: hub.json for the Cities district (was 404)
+        for _step in ("intel_trade_build", "intel_ops_build", "intel_build"):   # 12-25: the Data page's hubs (docs/projects/WIRE_d-core.md), in this order
+            try:
+                subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", _step + ".py")], cwd=ROOT, check=True, timeout=180, stdout=subprocess.DEVNULL)
+            except Exception as _in_err:  # noqa: BLE001
+                print(f"[{_step}] skipped: {_in_err.__class__.__name__}: {_in_err}")
+    for app in ("jarvis", "gate", "hub", "kalshi", "kalshilab", "deepfield", "datacity", "mind", "tree", "oracle", "odeon", "fates", "hermes", "prometheus", "tyche", "pantheon", "olympus", "assets", "arena", "bridge", "ares", "plutus", "athena", "forum", "labyrinth", "argus", "nemesis", "chronos", "hephaestus", "cities", "kalshicity", "settings", "inbox", "ledger", "journal", "observatory", "atlas", "atlascity", "pc", "delphi", "pnyx", "planner", "hestia", "demeter", "apollo", "hera", "dionysus", "clio", "mint", "mintcity", "mercury", "chrysos", "sibyl", "oikos", "arbiter", "stoa", "aegis", "lyceum", "nike", "kronos", "moirai", "epilogue", "argo", "kratos", "pythia", "gallery", "kairos", "compass", "pheme", "harmonia", "helios", "ergasterion", "archive", "pinakes", "colosseum", "nq", "pillars", "symposium", "herald", "polis", "agency", "business", "trading", "board", "why", "widget", "warroom", "brain", "world", "omega", "research", "renaissance", "aether"):   # aether/: AETHER preview (was 404 from the More tab, inventory 12-15); omega/ (+ art/, data/): Project Omega 2026-12-08; research/: hub.json for the Cities district (was 404)
         src_dir = os.path.join(WEB, app)
         if os.path.isdir(src_dir):
             os.makedirs(os.path.join(out, app), exist_ok=True)

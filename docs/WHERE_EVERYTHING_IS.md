@@ -24,10 +24,13 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Alerts - the last 50 bot notices - ../nq/alerts.html
 - PC health - is the trading PC on and posting - ../nq/pchealth.html
 - PC start page - start, clean or fix the trading PC (open it on the PC) - ../pc/
+- Deep Field - NQ research: every idea tested, what held up - ../deepfield/
+- Kalshi Lab - which Kalshi prices beat their costs, paper only - ../kalshilab/
 - Kalshi - the Kalshi bot - ../kalshi/
 
 ## Data
 - Data - market data and the data hubs - data.html
+- The Observatory - every hub as one living sky - observatory.html
 - Market Brain - what to expect in NQ today - ../nq/market.html
 - Data room - all the NQ data, full screen and moving - dataroom.html
 - Order flow - key levels and the tape read - ../nq/orderflow.html

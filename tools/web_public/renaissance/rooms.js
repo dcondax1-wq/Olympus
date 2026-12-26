@@ -30,10 +30,13 @@
       { "t": "Alerts", "d": "The last 50 bot notices", "href": "../nq/alerts.html" },
       { "t": "PC health", "d": "Is the trading PC on and posting", "href": "../nq/pchealth.html" },
       { "t": "PC start page", "d": "Start, clean or fix the trading PC", "href": "../pc/", "added": "2026-12-19" },
+      { "t": "Deep Field", "d": "NQ research: every idea tested, what held up", "href": "../deepfield/", "added": "2026-12-25" },
+      { "t": "Kalshi Lab", "d": "Which Kalshi prices beat their costs, paper only", "href": "../kalshilab/", "added": "2026-12-25" },
       { "t": "Kalshi", "d": "The Kalshi bot", "href": "../kalshi/" }
     ] },
     { "id": "data", "name": "Data", "items": [
       { "t": "Data", "d": "Market data and the Data room", "href": "data.html" },
+      { "t": "The Observatory", "d": "Every hub as one living sky", "href": "observatory.html", "added": "2026-12-25" },
       { "t": "Market Brain", "d": "What to expect in NQ today", "href": "../nq/market.html" },
       { "t": "Data room", "d": "All the NQ data, full screen and moving", "href": "dataroom.html" },
       { "t": "Order flow", "d": "Key levels and the tape read", "href": "../nq/orderflow.html" },

@@ -13,6 +13,7 @@
   var NEVER = [
     /^$/, /^(gate|hub|jarvis)\//,                                                                        // the opening film, the old doors, JARVIS
     /^renaissance\/(|more\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
+    /^deepfield\//, /^renaissance\/(hub|observatory)\.html$/,                                              // their own ask bar / full-screen 3D (12-25)
     /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//                                   // what a client may see (chrome.js PUBLIC)
   ];
   function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
