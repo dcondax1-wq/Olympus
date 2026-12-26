@@ -352,7 +352,7 @@ export function quality(home, file, news, nowS, edge, chart) {
   }
   rows.push({ k: 'alert', label: 'Last trade alert', value: alertT ? `${ageText(nowS - alertT)} (${hmET(alertT)})` : 'none in the last report', level: alertT ? 'ok' : 'warn', note: how });
   const tw = twinCheck(file);
-  rows.push({ k: 'twin', label: 'PC vs backtest twin', value: tw.n ? `${tw.match} match · ${tw.miss} differ · ${tw.none} no twin yet` : 'no LIVE trade in trades.json',
+  rows.push({ k: 'twin', label: 'PC vs backtest', value: tw.n ? `${tw.match} match · ${tw.miss} differ · ${tw.none} not compared yet` : 'no LIVE trade in trades.json',
     level: tw.miss ? 'bad' : tw.n && tw.match ? 'ok' : 'warn', note: tw.bad[0] || 'same side and same exit as the replay = the bot does what the backtest does', bad: tw.bad });
   const news0 = isObj(news) && news.to ? news.to : null;
   rows.push({ k: 'news', label: 'News calendar', value: news0 ? `covers to ${news0}` : 'missing', level: news0 && news0 >= etParts(nowS).day ? 'ok' : 'warn', note: "the bot's high-impact US list" });
@@ -376,7 +376,8 @@ export function quality(home, file, news, nowS, edge, chart) {
 }
 
 // ------------------------------------------------------------------------------------------------ drawing (DOM only from here)
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const dayWords = (s) => String(s).replace(/\b(20\d\d-\d\d-\d\d)(?![\dT-])/g, (_, d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); });   // "2026-12-23" reads "Wed Dec 23"
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = dayWords(text); return e; };
 const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
 const DOT = { live: 'Live: the PC reported in the last 20 min', stale: 'Getting old: no PC report for over 20 min', old: 'Old: no PC report for over an hour', plan: 'Planned: no PC numbers yet', off: 'No PC numbers' };
 
