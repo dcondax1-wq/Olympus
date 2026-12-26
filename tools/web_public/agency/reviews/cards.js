@@ -54,15 +54,16 @@ export function qrBox(url, x, y, s) {
   if (!url) { let d = ''; const n = 21, u = s / (n + 8); for (let i = 0; i < n * n; i++) { const a = i % n, b = i / n | 0; if (((a * 7 + b * 13 + a * b) % 5) < 2) d += `M${f(x + (a + 4) * u)} ${f(y + (b + 4) * u)}h${f(u * .6)}v${f(u * .6)}h${f(-u * .6)}z`; } return pad + `<path d="${d}" fill="#dfe3ea"/><rect x="${f(x + s * .13)}" y="${f(y + s * .38)}" width="${f(s * .74)}" height="${f(s * .24)}" rx="${f(s * .03)}" fill="#fff"/>` + text(x + s / 2, y + s * .485, 'The code goes here', s * .072, '#4d5566', { a: 'middle', w: 700 }) + text(x + s / 2, y + s * .575, 'once the link is in', s * .062, '#5b6375', { a: 'middle', w: 500 }); }
   const q = make(url, 'Q'); return pad + `<path d="${q.path(x, y, s)}" fill="#0b0d12" shape-rendering="crispEdges"/>`;
 }
-export const HEAD = 'How did we do?';
+export const HEAD = 'How did we do?', HEAD_ES = '¿Cómo le fue?';
+const SAY = { en: ['Point your phone camera at the code', 'Good or bad, we read every one.', 'Point your phone camera at the code. It opens our Google review page.', 'Point your camera at the code.'], es: ['Apunte la cámara de su teléfono al código', 'Buena o mala, leemos cada reseña.', 'Apunte la cámara de su teléfono al código. Se abre nuestra página de reseñas de Google.', 'Apunte la cámara al código.'] };
 export function card(o = {}) {
   const fm = FORMATS[o.format] ? o.format : 'counter', [iw, ih] = FORMATS[fm].in, w = iw * 96, h = ih * 96, look = LOOKS[o.look] ? o.look : 'rule';
-  const C = safeColor(o.color || LOOKS[look][2]), D = mix(C, '#000000', .2), L = mix(C, '#ffffff', .5), soft = mix(C, '#ffffff', .86), name = o.name || 'The shop', bare = o.bare, head = o.headline || HEAD, tag = 'Good or bad, we read every one.', id = 'c' + Math.random().toString(36).slice(2, 8);
+  const C = safeColor(o.color || LOOKS[look][2]), D = mix(C, '#000000', .2), L = mix(C, '#ffffff', .5), soft = mix(C, '#ffffff', .86), name = o.name || 'The shop', bare = o.bare, L4 = SAY[o.lang === 'es' ? 'es' : 'en'], head = o.headline || (o.lang === 'es' ? HEAD_ES : HEAD), tag = L4[1], id = 'c' + Math.random().toString(36).slice(2, 8);
   let s = '';
   const block = (ls, x, y, fill, a, gap = 1.05) => { ls.lines.forEach((l, i) => { s += text(x, y + i * ls.size * gap, l, ls.size, fill, { a }); }); return y + (ls.lines.length - 1) * ls.size * gap; };
   if (fm === 'counter') {
     const side = look === 'pole' ? w * .13 : look === 'pipe' ? w * .11 : w * .085, inner = w - side * 2, q = w * .56, H1 = wrap(head, w * .152, inner, 2), nm = wrap(name, w * .066, inner, 2);
-    const F1 = wrap('Point your phone camera at the code', w * .046, inner, 1), F2 = wrap(tag, w * .041, inner, 1), nh = nm.size * (.74 + (nm.lines.length - 1) * 1.12), hh = H1.size * (.74 + (H1.lines.length - 1) * 1.05), fh = F1.size + F2.size * 1.5, top = h * .085, room = Math.max(0, h * .915 - top - nh - hh - q - fh);
+    const F1 = wrap(L4[0], w * .046, inner, 1), F2 = wrap(tag, w * .041, inner, 1), nh = nm.size * (.74 + (nm.lines.length - 1) * 1.12), hh = H1.size * (.74 + (H1.lines.length - 1) * 1.05), fh = F1.size + F2.size * 1.5, top = h * .085, room = Math.max(0, h * .915 - top - nh - hh - q - fh);
     block(nm, w / 2, top + nm.size * .74, soft, 'middle', 1.12); let y = top + nh + room * .26; block(H1, w / 2, y + H1.size * .74, '#fff', 'middle'); y += hh + room * .42; s += qrBox(o.url, (w - q) / 2, y, q); y += q + room * .32;
     s += text(w / 2, y + F1.size * .74, F1.lines[0], F1.size, '#fff', { a: 'middle', w: 650 }) + text(w / 2, y + F1.size * .74 + F2.size * 1.6, F2.lines[0], F2.size, soft, { a: 'middle', w: 500 });
   } else if (fm === 'sticker') {
@@ -70,7 +71,7 @@ export function card(o = {}) {
     const nm = wrap(name, w * .068, w - side * 2, 2), two = nm.lines.length > 1; nm.lines.forEach((l, i) => { s += text(w / 2, h * (two ? .872 : .905) + i * nm.size * 1.12, l, nm.size, '#fff', { a: 'middle', w: 700 }); });
   } else {
     const side = look === 'pole' ? 40 : h * .13, q = h * .74, qx = w - side - q, tx = look === 'pole' ? 42 : h * .15, max = qx - tx - h * .08, H1 = wrap(head, h * (fm === 'strip' ? .2 : .155), max, 2), nm = wrap(name, h * .085, max, fm === 'strip' ? 2 : 3);
-    const strip = fm === 'strip', l2 = wrap(strip ? 'Point your phone camera at the code. It opens our Google review page.' : 'Point your camera at the code.', h * .07, max, 2), l3 = strip ? wrap(tag, h * .064, max, 1) : null;
+    const strip = fm === 'strip', l2 = wrap(strip ? L4[2] : L4[3], h * .07, max, 2), l3 = strip ? wrap(tag, h * .064, max, 1) : null;
     const hN = nm.size * (.74 + (nm.lines.length - 1) * 1.12), hH = H1.size * (.74 + (H1.lines.length - 1) * 1.05), h2 = l2.size * (.74 + (l2.lines.length - 1) * 1.3), h3 = l3 ? l3.size * 1.5 : 0, g1 = h * .075, g2 = h * .1; let y = (h - hN - hH - h2 - h3 - g1 - g2) / 2;
     block(nm, tx, y + nm.size * .74, soft, null, 1.12); y += hN + g1; block(H1, tx, y + H1.size * .74, '#fff', null); y += hH + g2; const thin = (ls, yy, fill) => ls.lines.forEach((l, i) => { s += text(tx, yy + ls.size * .74 + i * ls.size * 1.3, l, ls.size, fill, { w: 500 }); });
     thin(l2, y, '#fff'); if (l3) thin(l3, y + h2 + l3.size * .7, soft); s += qrBox(o.url, qx, (h - q) / 2, q);
