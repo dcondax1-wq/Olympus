@@ -41,3 +41,7 @@ real front-contract level is used; dividends (under 1% a year) are still left ou
 Evals came out as 1.4 bought a year with 96% of ATLAS signals refused. Cause: `fleet_sim.Acct` calls an eval stuck under $100 of room, but its own sizing refuses every ATLAS trade under $200, so a
 25K eval between the two sat frozen for ever and was never replaced. The live bot's own eval line is $200 (`engine/account_b.py`, `eval_min_room`). Fixed here: under $200 at the close = stuck, a new
 one is bought next session. The first two eval lines are void. Each amount now also runs with its own cash limit.
+
+## Addendum D (after the results, post hoc)
+`extra.py`: the real 12-month windows promised above; the frozen-eval bug measured on the shared plan simulator; and "how sure must 2026 go on" (the chance of a Jul-Oct-like year, against a
+2021-25-like year, at which the average after 22% tax equals the index fund's). That last one was thought of after seeing the results: a way to read them, not a test.
