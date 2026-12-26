@@ -1,0 +1,238 @@
+{
+"messages": {
+"fine": 4719,
+"message beyond the result": 16
+},
+"counts": {
+"C2 high already in reports signals": 2723,
+"C2 high only the message knows signals": 377,
+"C2 high already in reports quoted": 1655,
+"C3 peak in, now 3F+ under signals": 605,
+"C3 peak in, now 3F+ under quoted": 339,
+"C2 high only the message knows quoted": 244,
+"C3 peak in, now 6F+ under signals": 240,
+"C3 peak in, now 6F+ under quoted": 153,
+"C2 low already in reports signals": 627,
+"C2 low already in reports quoted": 362,
+"C2 low only the message knows signals": 46,
+"C2 low only the message knows quoted": 35
+},
+"rules": {
+"C2 high already in reports": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 1,
+"days": 1,
+"won": 0.0,
+"price": 0.66,
+"cents": -67.58,
+"roi": -1.0,
+"ci": [
+-1.0,
+-1.0
+],
+"p0": 1.0,
+"worst_streak": 1,
+"worst_fall": 0.68
+},
+"check_a": {
+"n": 0
+},
+"check_b": {
+"n": 1,
+"days": 1,
+"won": 0.0,
+"price": 0.66,
+"cents": -67.58,
+"roi": -1.0,
+"ci": [
+-1.0,
+-1.0
+],
+"p0": 1.0,
+"worst_streak": 1,
+"worst_fall": 0.68
+}
+},
+"C3 peak in, now 3F+ under": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 2,
+"days": 2,
+"won": 0.5,
+"price": 0.8,
+"cents": -30.92,
+"roi": -0.3821,
+"ci": [
+-1.0,
+0.0287
+],
+"p0": 0.7487,
+"worst_streak": 1,
+"worst_fall": 0.65
+},
+"check_a": {
+"n": 1,
+"days": 1,
+"won": 1.0,
+"price": 0.97,
+"cents": 2.79,
+"roi": 0.0287,
+"ci": [
+0.0287,
+0.0287
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"check_b": {
+"n": 1,
+"days": 1,
+"won": 0.0,
+"price": 0.63,
+"cents": -64.64,
+"roi": -1.0,
+"ci": [
+-1.0,
+-1.0
+],
+"p0": 1.0,
+"worst_streak": 1,
+"worst_fall": 0.65
+}
+},
+"C2 high only the message knows": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 1,
+"days": 1,
+"won": 0.0,
+"price": 0.08,
+"cents": -8.52,
+"roi": -1.0,
+"ci": [
+-1.0,
+-1.0
+],
+"p0": 1.0,
+"worst_streak": 1,
+"worst_fall": 0.09
+},
+"check_a": {
+"n": 0
+},
+"check_b": {
+"n": 1,
+"days": 1,
+"won": 0.0,
+"price": 0.08,
+"cents": -8.52,
+"roi": -1.0,
+"ci": [
+-1.0,
+-1.0
+],
+"p0": 1.0,
+"worst_streak": 1,
+"worst_fall": 0.09
+}
+},
+"C3 peak in, now 6F+ under": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 0
+},
+"check_a": {
+"n": 0
+},
+"check_b": {
+"n": 0
+}
+},
+"C2 low already in reports": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 4,
+"days": 3,
+"won": 0.5,
+"price": 0.7275,
+"cents": -23.07,
+"roi": -0.3157,
+"ci": [
+-1.0,
+0.0593
+],
+"p0": 0.848,
+"worst_streak": 1,
+"worst_fall": 0.98
+},
+"check_a": {
+"n": 4,
+"days": 3,
+"won": 0.5,
+"price": 0.7275,
+"cents": -23.07,
+"roi": -0.3157,
+"ci": [
+-1.0,
+0.0593
+],
+"p0": 0.848,
+"worst_streak": 1,
+"worst_fall": 0.98
+},
+"check_b": {
+"n": 0
+}
+},
+"C2 low only the message knows": {
+"fit": {
+"n": 0
+},
+"check": {
+"n": 1,
+"days": 1,
+"won": 1.0,
+"price": 0.98,
+"cents": 1.86,
+"roi": 0.019,
+"ci": [
+0.019,
+0.019
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"check_a": {
+"n": 1,
+"days": 1,
+"won": 1.0,
+"price": 0.98,
+"cents": 1.86,
+"roi": 0.019,
+"ci": [
+0.019,
+0.019
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"check_b": {
+"n": 0
+}
+}
+}
+}
