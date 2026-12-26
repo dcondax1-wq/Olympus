@@ -26,3 +26,7 @@ entry at the next bar's open, first signal of the day in the window, one trade a
 5. **Walk-forward of the recipe:** top 20 re-picked on the past only, next half year traded, 9 half years from 2022-07: 7+ positive and pooled PF >= 1.15.
 Base rates shown next to 3 and 4: how often random ranked rules clear them. The book of 20 and the results by event family are shown as description, not as survivors.
 Two searches have now been run (710,208 rules in all); a survivor at p just under 0.05 would need to be read as one of two tries.
+
+## Addendum, after gates 1, 3, 4, 5 were read (SPA p 0.98; 0 of 20 pass; walk-forward 6 of 9), before the numbers below
+**D1 description, not a survivor test:** for each of the 5 range events (all 8 ranges pooled) and 3 fair-price events, the average of every ranked "both sides" rule on "any day": trade WITH the event's sign against trade AGAINST it,
+after costs, on SEARCH, NQ CHECK and ES, with a 90% block-bootstrap range. "Swept and reclaimed" with = buy a reclaimed low, sell a reclaimed high (the LIT idea in its plainest form, without LIT's other conditions).
