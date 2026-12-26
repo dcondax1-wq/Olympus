@@ -988,7 +988,7 @@ AREAS["jarvis"] += ["jarvis_agent", "jarvis_act", "jarvis_reach", "jarvis_anywhe
 AREAS["olympus"] += ["jarvis_anywhere", "jarvis_full"]
 
 # marketing agency wave 12-26: one client from the intake to the finished files, and each service's own suite. Node: w26_a_node (all the .mjs), browser: node tests/test_w26_a_oneclient.cjs
-AREAS["agency"] += ["w26_a_all", "w26_a_node", "w26_a-sales", "w26_a_demos1", "w26_a_demos2", "w26_a_factory", "w26_a_hq", "w26_a_leads", "w26_a_ops", "w26_a_seo", "w26_a_site"]
+AREAS["agency"] += ["w26_a_all", "w26_a_node", "w26_a-sales", "w26_a_demos1", "w26_a_demos2", "w26_a_factory", "w26_a_hq", "w26_a_leads", "w26_a_ops", "w26_a_seo", "w26_a_site", "w26_v_client"]
 
 
 if __name__ == "__main__":
