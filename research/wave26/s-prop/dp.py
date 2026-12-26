@@ -294,20 +294,24 @@ def solve(plan, lvl, n, gap=2, tol=0.05, verbose=False, price=None, g0=0.0, warm
     if fixed_g is not None:
         g, f = fixed_g, value(fixed_g)
     else:                                                                # the start value falls as g grows; g = 0 is "sit out"
-        g, f = 0.0, value(0.0)
-        if f > 0:
-            lo, flo, hi, fhi, g = 0.0, f, None, None, max(1.0, g0)
-            for _ in range(30):
-                f = value(g)
-                if abs(f) < 0.5:
+        g = max(0.5, g0)
+        lo = flo = hi = fhi = None
+        for _ in range(30):
+            f = value(g)
+            if abs(f) < 0.5:
+                break
+            if f > 0:
+                lo, flo = g, f
+            else:
+                hi, fhi = g, f
+            if hi is None:
+                g *= 2.5
+            elif lo is None:
+                if g <= 0.05:                                            # even the best play is not worth the price: sit out
+                    g, f = 0.0, value(0.0)
                     break
-                if f > 0:
-                    lo, flo = g, f
-                    if hi is None:
-                        g *= 3
-                        continue
-                else:
-                    hi, fhi = g, f
+                g /= 2.5
+            else:
                 x = lo + (hi - lo) * flo / (flo - fhi)
                 g = min(max(x, lo + 0.1 * (hi - lo)), hi - 0.1 * (hi - lo))
     a0 = ask(0)

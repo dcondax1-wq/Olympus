@@ -27,7 +27,7 @@ NAMES = {"B25": "Builder 25K", "B50": "Builder 50K", "R25": "Rapid EOD 25K", "R5
 
 # policy: size kind 0 = share of the room, 1 = fixed $, 2 = min(fixed $, share of room); values in $ / share
 QCOL = ["ek", "ef", "eusd", "fk", "ff", "fusd", "quit_room", "quit_days", "ask1", "ask2", "amt_mode", "cushion", "start_funded", "turn_n",
-        "turn_i", "start_day", "gap", "one_ticket", "rebuy_price", "loose"]
+        "turn_i", "start_day", "gap", "one_ticket", "rebuy_price", "loose", "b0", "pk0", "best0"]
 
 
 def policy(plan, **kw):
@@ -35,7 +35,7 @@ def policy(plan, **kw):
     m = P["mll"]
     d = {"ek": 0, "ef": 0.2, "eusd": 1e9, "fk": 0, "ff": 0.2 if m == 1000 else 0.3, "fusd": 1e9, "quit_room": 0.05 * m, "quit_days": 1e9,
          "ask1": P["buffer"] + P["pmin"], "ask2": P["buffer"] + min(P["pmax"], 1e8), "amt_mode": 0, "cushion": 0, "start_funded": 0,
-         "turn_n": 1, "turn_i": 0, "start_day": 0, "gap": 2, "one_ticket": 0, "rebuy_price": P["price"], "loose": 0}
+         "turn_n": 1, "turn_i": 0, "start_day": 0, "gap": 2, "one_ticket": 0, "rebuy_price": P["price"], "loose": 0, "b0": 0, "pk0": 0, "best0": 0}
     if P["rapid"]:
         d.update(ek=2, ef=0.3, eusd=0.1875 * m, fk=2, ff=0.3, fusd=0.25 * m, cushion=0.5 * m)
     d.update(kw)
@@ -61,6 +61,16 @@ def load(bot="atlas"):
     return t, sess
 
 
+def load_both(atlas_eval=0.5, atlas_fund=0.5):
+    """LIT + ATLAS on one account, in entry order; ATLAS's size times these (live: half in the Builder evals)."""
+    a, s1 = load("atlas")
+    b, s2 = load("lit")
+    t = pd.concat([a, b]).sort_values(["day", "entry_t"]).copy()
+    t["m_eval"] = np.where(t.bot == "atlas", atlas_eval, 1.0)
+    t["m_fund"] = np.where(t.bot == "atlas", atlas_fund, 1.0)
+    return t, sorted(set(s1) | set(s2))
+
+
 def pack(t, sess, a, z, shift=0.0, slip=0.0):
     """-> arrays: ptr[day], su, usd, mu for sessions a..z. shift = share of the stop taken off every trade; slip = $ a micro."""
     ss = [d for d in sess if a <= d <= z]
@@ -70,7 +80,10 @@ def pack(t, sess, a, z, shift=0.0, slip=0.0):
     ptr = np.searchsorted(di, np.arange(len(ss) + 1))
     su = x.su.to_numpy(float)
     off = shift * su + slip
-    return ptr.astype(np.int64), np.c_[su, x.usd.to_numpy(float) - off, x.mu.to_numpy(float) - off]
+    cols = [su, x.usd.to_numpy(float) - off, x.mu.to_numpy(float) - off]
+    if "m_eval" in x:
+        cols += [x.m_eval.to_numpy(float), x.m_fund.to_numpy(float)]
+    return ptr.astype(np.int64), np.column_stack(cols)
 
 
 def pools(t, sess):
@@ -128,13 +141,13 @@ def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
     """out: 0 net, 1 paid, 2 fees, 3 evals bought, 4 session of first payout, 5 first eval (1 pass, 2 dead, 0 open), 6 session of it,
     7 worst cash, 8 payouts, 9 funded lost, 10 first funded ended without a payout (1) / with (2), 11 traded sessions"""
     tgt, mll, lock, dll, maxq, evcons, mindays, price, buf, pmin, pmax, split, fcons, since, maxpay, rapid = P
-    (ek, ef, eusd, fk, ff, fusd, quit_room, quit_days, ask1, ask2, amt_mode, cushion, sf, tn, ti, sday, gap, ticket, reprice, loose) = Q
+    (ek, ef, eusd, fk, ff, fusd, quit_room, quit_days, ask1, ask2, amt_mode, cushion, sf, tn, ti, sday, gap, ticket, reprice, loose, b0, pk0, best0) = Q
     stage = 2 if sf else 1                       # 0 = waiting for a new eval, 1 eval, 2 funded, 3 waiting for the funded start, 9 done
-    b = pk = best = cs = 0.0
-    days = age = 0
+    b, pk, best, cs = b0, pk0, best0, 0.0         # a slot can start from an account's state today
+    days = age = 0 if b0 == 0 else 5
     npay = 0
     last_pay = -9
-    first_trade = -1
+    first_trade = -1 if b0 == 0 else 1
     wait = 0
     cash = 0.0 if sf else -price
     out[2] = 0.0 if sf else price
@@ -186,6 +199,8 @@ def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
                 risk = _size(ek, ef, eusd, room)
             else:
                 risk = _size(fk, ff, fusd, room)
+            if T.shape[1] > 3:
+                risk *= T[j, 3 if stage == 1 else 4]
             q = min(maxq, np.floor(risk / su), np.floor((dll + dp) / su), np.floor((room - 1) / su))
             if loose:                            # foundry s-funded's sizing, for the reproduction check only
                 q = min(maxq, max(1.0, np.floor(risk / su)))
