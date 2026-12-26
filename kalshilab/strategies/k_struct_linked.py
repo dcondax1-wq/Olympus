@@ -56,14 +56,14 @@ class Linked(Strategy):
         "rank": 6,
         "hypothesis": "Markets on the same number are quoted by different people, so for a moment they can contradict each other.",
         "edge": "Arithmetic: a set that must pay more than it costs.",
-        "evidence": "See research/kalshi26/k-struct/REPORT.md: one full look at every open event and repeated looks at the same books.",
+        "evidence": "Dec 26 2026, 12,164 open events: one proven gap in the real books, worth 5 cents. See research/kalshi26/k-struct/REPORT.md.",
         "data": "Kalshi's public events and order books.",
         "risk": "A leg that does not fill, a postponed game or a rounding rule that differs between the two markets.",
         "capital": "Whole set paid up front until settlement.",
         "scale": "Tiny: limited by the thinnest leg.",
         "competition": "High: market makers quote these markets from one model.",
         "fails": "The gap is gone before every leg fills.",
-        "verdict": "Watch only until paper fills prove it.",
+        "verdict": "Watch only: almost nothing to take.",
     }
 
     def boards(self, ctx):

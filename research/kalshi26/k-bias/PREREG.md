@@ -31,3 +31,7 @@ Two more public clocks: noon, 4 PM and 7 PM New York on the day in the event's n
 Carried = PICK t over the bar and profit > 0. Survives = CHECK range (events redrawn) above zero.
 **Placebo.** The same machine on made-up results drawn from the mid price (one shared luck factor per event): how many cells would be "carried" with no edge at all.
 **Also reported whatever comes out:** the calibration table (price against what happened) per kind, the cost of buying blindly, $ on offer, bets a week, worst streak.
+
+**Added 6:33 PM, after pick and check were read.** Nothing passed. One near miss is worth a third reading: entertainment, first hour with a real book, buy NO (older +6.2c on 16 events, newer +22.8c on 6 events; mostly film review scores, KXRT).
+It was chosen AFTER seeing both parts, so only new data can speak: film score markets closed before Nov 5 2026, one random market a film (seed 27), then a second one, as many as arrive by 6:44 PM.
+It holds only if the range with whole films redrawn is above zero. Read once. No other rule is tried on it.

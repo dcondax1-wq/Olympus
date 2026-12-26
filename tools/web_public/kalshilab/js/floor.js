@@ -131,7 +131,7 @@ const share = v => v === null ? '–' : v > 99.5 ? 'over 99%' : v < .5 ? 'under 
 /* luck or skill, and when to stop */
 function luck(d, Z, rec) {
   const need = Z.worlds ? Z.worlds.filter(w => w.need).map(w => [w.t, `${int(w.need.bets)} bets, ${plural(w.need.weeks, 'week')}`]) : [];
-  return h('div', 'luck', h('h2', '', 'Luck or skill?'), h('p', 'quiet', `Nobody can tell yet. Someone who gave this idea 1 chance in 10 before the test should now give it about ${pct(Z.doubt * 100, 0)}. We tried 146 ideas, so a few good-looking tests are expected by luck alone.`),
+  return h('div', 'luck', h('h2', '', 'Luck or skill?'), h('p', 'quiet', `Nobody can tell yet. Someone who gave this idea 1 chance in 10 before the test should now give it about ${pct(Z.doubt * 100, 0)}. We tried more than 500 rules, so a few good-looking tests are expected by luck alone.`),
     need.length ? [h('h3', '', 'Bets needed to know'), kvl(need)] : null,
     h('h3', '', 'When to stop'), h('ul', 'plain', d.kill ? h('li', '', upper(ct(d.kill))) : rec && rec.at100 >= 0 ? h('li', '', `${int(rec.at100)} wins or fewer in the first 100 bets.`) : null, h('li', '', 'Apart from that, the account brake: no new bets once it is 20% under its best point.')),
     rec && d.settled ? h('p', rec.state === 'stop' ? 'note bad' : 'note', rec.line) : null);

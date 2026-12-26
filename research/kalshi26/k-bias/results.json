@@ -1,0 +1,1247 @@
+{
+ "at": "2026-12-26T23:32Z",
+ "pick_markets": {
+  "say: politics": 134,
+  "say: sports broadcast": 56,
+  "say: other": 60,
+  "entertainment": 218,
+  "politics": 2,
+  "science and tech": 57
+ },
+ "check_markets": {
+  "politics": 3,
+  "entertainment": 92,
+  "science and tech": 23,
+  "say: politics": 336,
+  "say: other": 290
+ },
+ "bets": [
+  1904,
+  3049
+ ],
+ "defined": 531,
+ "counted": 29,
+ "bar": 2.92,
+ "carried": [],
+ "survive": [],
+ "same_sign": 7,
+ "pick_positive": 14,
+ "placebo": {
+  "runs": 200,
+  "share_with_a_false_find": 0.02,
+  "best_t_middle": 1.42,
+  "best_t_95": 2.39
+ },
+ "calibration_pick": {
+  "entertainment": [
+   {
+    "band": "0-10c",
+    "n": 27,
+    "events": 12,
+    "price": 0.046,
+    "happened": 0.037
+   },
+   {
+    "band": "10-25c",
+    "n": 21,
+    "events": 11,
+    "price": 0.166,
+    "happened": 0.095
+   },
+   {
+    "band": "25-50c",
+    "n": 42,
+    "events": 14,
+    "price": 0.375,
+    "happened": 0.333
+   },
+   {
+    "band": "50-75c",
+    "n": 35,
+    "events": 12,
+    "price": 0.639,
+    "happened": 0.429
+   },
+   {
+    "band": "75-90c",
+    "n": 23,
+    "events": 10,
+    "price": 0.807,
+    "happened": 0.739
+   }
+  ],
+  "politics": [],
+  "say: other": [
+   {
+    "band": "25-50c",
+    "n": 16,
+    "events": 12,
+    "price": 0.343,
+    "happened": 0.125
+   }
+  ],
+  "say: politics": [
+   {
+    "band": "10-25c",
+    "n": 19,
+    "events": 17,
+    "price": 0.182,
+    "happened": 0.158
+   },
+   {
+    "band": "25-50c",
+    "n": 33,
+    "events": 25,
+    "price": 0.365,
+    "happened": 0.394
+   },
+   {
+    "band": "50-75c",
+    "n": 32,
+    "events": 27,
+    "price": 0.605,
+    "happened": 0.5
+   },
+   {
+    "band": "75-90c",
+    "n": 16,
+    "events": 14,
+    "price": 0.809,
+    "happened": 0.812
+   }
+  ],
+  "say: sports broadcast": [
+   {
+    "band": "25-50c",
+    "n": 16,
+    "events": 15,
+    "price": 0.399,
+    "happened": 0.25
+   }
+  ],
+  "science and tech": [
+   {
+    "band": "0-10c",
+    "n": 15,
+    "events": 6,
+    "price": 0.037,
+    "happened": 0.0
+   }
+  ]
+ },
+ "calibration_check": {
+  "entertainment": [
+   {
+    "band": "0-10c",
+    "n": 29,
+    "events": 6,
+    "price": 0.042,
+    "happened": 0.0
+   }
+  ],
+  "politics": [],
+  "say: other": [
+   {
+    "band": "0-10c",
+    "n": 24,
+    "events": 12,
+    "price": 0.059,
+    "happened": 0.042
+   },
+   {
+    "band": "10-25c",
+    "n": 62,
+    "events": 19,
+    "price": 0.177,
+    "happened": 0.258
+   },
+   {
+    "band": "25-50c",
+    "n": 71,
+    "events": 19,
+    "price": 0.375,
+    "happened": 0.423
+   },
+   {
+    "band": "50-75c",
+    "n": 76,
+    "events": 19,
+    "price": 0.63,
+    "happened": 0.645
+   },
+   {
+    "band": "75-90c",
+    "n": 37,
+    "events": 17,
+    "price": 0.831,
+    "happened": 0.73
+   }
+  ],
+  "say: politics": [
+   {
+    "band": "0-10c",
+    "n": 20,
+    "events": 7,
+    "price": 0.051,
+    "happened": 0.15
+   },
+   {
+    "band": "10-25c",
+    "n": 79,
+    "events": 14,
+    "price": 0.173,
+    "happened": 0.19
+   },
+   {
+    "band": "25-50c",
+    "n": 100,
+    "events": 13,
+    "price": 0.358,
+    "happened": 0.38
+   },
+   {
+    "band": "50-75c",
+    "n": 74,
+    "events": 12,
+    "price": 0.619,
+    "happened": 0.486
+   },
+   {
+    "band": "75-90c",
+    "n": 22,
+    "events": 10,
+    "price": 0.825,
+    "happened": 0.682
+   }
+  ],
+  "science and tech": []
+ },
+ "blind": {
+  "pick": {
+   "yes": {
+    "n": 551,
+    "events": 117,
+    "days": 106,
+    "won": 0.3521,
+    "price": 0.4545,
+    "cents": -11.49,
+    "per1": -0.246,
+    "lo": -0.3843,
+    "hi": -0.1024,
+    "t": -3.45,
+    "streak": 27,
+    "fall": 63.34
+   },
+   "no": {
+    "n": 553,
+    "events": 115,
+    "days": 105,
+    "won": 0.6257,
+    "price": 0.5553,
+    "cents": 5.82,
+    "per1": 0.1026,
+    "lo": -0.0159,
+    "hi": 0.2143,
+    "t": 1.75,
+    "streak": 11,
+    "fall": 7.74
+   }
+  },
+  "check": {
+   "yes": {
+    "n": 1367,
+    "events": 33,
+    "days": 18,
+    "won": 0.4221,
+    "price": 0.4582,
+    "cents": -4.85,
+    "per1": -0.103,
+    "lo": -0.2331,
+    "hi": 0.0436,
+    "t": -1.4,
+    "streak": 18,
+    "fall": 66.62
+   },
+   "no": {
+    "n": 1344,
+    "events": 33,
+    "days": 18,
+    "won": 0.564,
+    "price": 0.5602,
+    "cents": -0.86,
+    "per1": -0.0149,
+    "lo": -0.1406,
+    "hi": 0.1035,
+    "t": -0.24,
+    "streak": 13,
+    "fall": 45.14
+   }
+  }
+ },
+ "cells": [
+  {
+   "cell": "say: other | first hour with a real book | buy NO | all prices",
+   "pick": {
+    "cell": "say: other | first hour with a real book | buy NO | all prices",
+    "n": 47,
+    "events": 28,
+    "days": 26,
+    "won": 0.7234,
+    "price": 0.5589,
+    "cents": 15.15,
+    "per1": 0.265,
+    "lo": 0.078,
+    "hi": 0.4402,
+    "t": 2.42,
+    "streak": 3,
+    "fall": 0.98,
+    "carried": false
+   },
+   "check": {
+    "n": 277,
+    "events": 19,
+    "days": 11,
+    "won": 0.5126,
+    "price": 0.541,
+    "cents": -4.1,
+    "per1": -0.0741,
+    "lo": -0.2149,
+    "hi": 0.0606,
+    "t": -1.01,
+    "streak": 8,
+    "fall": 19.3
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | first hour with a real book | buy NO | 25-50c",
+   "pick": {
+    "cell": "say: all four | first hour with a real book | buy NO | 25-50c",
+    "n": 52,
+    "events": 44,
+    "days": 40,
+    "won": 0.5385,
+    "price": 0.3775,
+    "cents": 14.48,
+    "per1": 0.3678,
+    "lo": 0.0371,
+    "hi": 0.6862,
+    "t": 2.18,
+    "streak": 4,
+    "fall": 2.23,
+    "carried": false
+   },
+   "check": {
+    "n": 147,
+    "events": 30,
+    "days": 18,
+    "won": 0.4014,
+    "price": 0.3761,
+    "cents": 0.91,
+    "per1": 0.0233,
+    "lo": -0.2349,
+    "hi": 0.285,
+    "t": 0.14,
+    "streak": 8,
+    "fall": 5.08
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: sports broadcast | first hour with a real book | buy NO | all prices",
+   "pick": {
+    "cell": "say: sports broadcast | first hour with a real book | buy NO | all prices",
+    "n": 48,
+    "events": 28,
+    "days": 27,
+    "won": 0.7083,
+    "price": 0.5671,
+    "cents": 12.87,
+    "per1": 0.2219,
+    "lo": 0.014,
+    "hi": 0.4241,
+    "t": 2.11,
+    "streak": 3,
+    "fall": 1.48,
+    "carried": false
+   },
+   "check": {
+    "n": 0
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 12 PM NY on the day in its name | buy NO | all prices",
+   "pick": {
+    "cell": "say: all four | 12 PM NY on the day in its name | buy NO | all prices",
+    "n": 64,
+    "events": 39,
+    "days": 36,
+    "won": 0.6094,
+    "price": 0.4883,
+    "cents": 10.87,
+    "per1": 0.2171,
+    "lo": 0.0231,
+    "hi": 0.4109,
+    "t": 2.07,
+    "streak": 5,
+    "fall": 1.54,
+    "carried": false
+   },
+   "check": {
+    "n": 73,
+    "events": 5,
+    "days": 7,
+    "won": 0.6712,
+    "price": 0.5868,
+    "cents": 7.24,
+    "per1": 0.121,
+    "lo": -0.0332,
+    "hi": 0.3139,
+    "t": 0.93,
+    "streak": 3,
+    "fall": 2.43
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | first hour with a real book | buy NO | all prices",
+   "pick": {
+    "cell": "say: all four | first hour with a real book | buy NO | all prices",
+    "n": 204,
+    "events": 115,
+    "days": 105,
+    "won": 0.6225,
+    "price": 0.5495,
+    "cents": 6.0,
+    "per1": 0.1067,
+    "lo": -0.0039,
+    "hi": 0.2115,
+    "t": 1.94,
+    "streak": 5,
+    "fall": 2.79,
+    "carried": false
+   },
+   "check": {
+    "n": 568,
+    "events": 33,
+    "days": 18,
+    "won": 0.5599,
+    "price": 0.5652,
+    "cents": -1.81,
+    "per1": -0.0314,
+    "lo": -0.136,
+    "hi": 0.072,
+    "t": -0.53,
+    "streak": 8,
+    "fall": 21.48
+   },
+   "survives": false
+  },
+  {
+   "cell": "entertainment | 1 day after it opened | buy NO | all prices",
+   "pick": {
+    "cell": "entertainment | 1 day after it opened | buy NO | all prices",
+    "n": 83,
+    "events": 16,
+    "days": 5,
+    "won": 0.6386,
+    "price": 0.5176,
+    "cents": 11.07,
+    "per1": 0.2098,
+    "lo": -0.0771,
+    "hi": 0.3998,
+    "t": 1.81,
+    "streak": 6,
+    "fall": 2.71,
+    "carried": false
+   },
+   "check": {
+    "n": 31,
+    "events": 5,
+    "days": 3,
+    "won": 0.7419,
+    "price": 0.5977,
+    "cents": 13.53,
+    "per1": 0.223,
+    "lo": 0.0395,
+    "hi": 0.4925,
+    "t": 2.12,
+    "streak": 3,
+    "fall": 0.55
+   },
+   "survives": false
+  },
+  {
+   "cell": "word record says 5c+ cheap | first hour with a real book | buy NO",
+   "pick": {
+    "cell": "word record says 5c+ cheap | first hour with a real book | buy NO",
+    "n": 46,
+    "events": 37,
+    "days": 37,
+    "won": 0.587,
+    "price": 0.4633,
+    "cents": 11.0,
+    "per1": 0.2306,
+    "lo": -0.0271,
+    "hi": 0.5045,
+    "t": 1.69,
+    "streak": 4,
+    "fall": 1.37,
+    "carried": false
+   },
+   "check": {
+    "n": 78,
+    "events": 18,
+    "days": 13,
+    "won": 0.4744,
+    "price": 0.4267,
+    "cents": 3.47,
+    "per1": 0.079,
+    "lo": -0.2028,
+    "hi": 0.3503,
+    "t": 0.44,
+    "streak": 6,
+    "fall": 2.63
+   },
+   "survives": false
+  },
+  {
+   "cell": "entertainment | first hour with a real book | buy NO | 25-50c",
+   "pick": {
+    "cell": "entertainment | first hour with a real book | buy NO | 25-50c",
+    "n": 42,
+    "events": 12,
+    "days": 5,
+    "won": 0.5238,
+    "price": 0.3545,
+    "cents": 15.36,
+    "per1": 0.415,
+    "lo": -0.079,
+    "hi": 0.9591,
+    "t": 1.53,
+    "streak": 8,
+    "fall": 3.64,
+    "carried": false
+   },
+   "check": {
+    "n": 13,
+    "events": 3,
+    "days": 2,
+    "won": 1.0,
+    "price": 0.3823,
+    "cents": 60.14,
+    "per1": 1.5085,
+    "lo": 1.381,
+    "hi": 1.6099,
+    "t": 4.5,
+    "streak": 0,
+    "fall": 0.0
+   },
+   "survives": false
+  },
+  {
+   "cell": "entertainment | first hour with a real book | buy NO | all prices",
+   "pick": {
+    "cell": "entertainment | first hour with a real book | buy NO | all prices",
+    "n": 152,
+    "events": 16,
+    "days": 5,
+    "won": 0.5855,
+    "price": 0.5122,
+    "cents": 6.15,
+    "per1": 0.1174,
+    "lo": -0.071,
+    "hi": 0.317,
+    "t": 1.18,
+    "streak": 10,
+    "fall": 7.85,
+    "carried": false
+   },
+   "check": {
+    "n": 58,
+    "events": 6,
+    "days": 3,
+    "won": 0.7586,
+    "price": 0.5209,
+    "cents": 22.75,
+    "per1": 0.4282,
+    "lo": 0.1092,
+    "hi": 0.729,
+    "t": 3.01,
+    "streak": 4,
+    "fall": 0.86
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 7 PM NY on the day in its name | buy NO | all prices",
+   "pick": {
+    "cell": "say: all four | 7 PM NY on the day in its name | buy NO | all prices",
+    "n": 54,
+    "events": 33,
+    "days": 32,
+    "won": 0.7222,
+    "price": 0.6633,
+    "cents": 4.88,
+    "per1": 0.0725,
+    "lo": -0.0798,
+    "hi": 0.2308,
+    "t": 0.91,
+    "streak": 3,
+    "fall": 2.8,
+    "carried": false
+   },
+   "check": {
+    "n": 69,
+    "events": 8,
+    "days": 7,
+    "won": 0.5507,
+    "price": 0.5878,
+    "cents": -4.94,
+    "per1": -0.0823,
+    "lo": -0.3926,
+    "hi": 0.0906,
+    "t": -0.66,
+    "streak": 8,
+    "fall": 6.15
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 4 PM NY on the day in its name | buy NO | all prices",
+   "pick": {
+    "cell": "say: all four | 4 PM NY on the day in its name | buy NO | all prices",
+    "n": 71,
+    "events": 44,
+    "days": 38,
+    "won": 0.6338,
+    "price": 0.5831,
+    "cents": 3.9,
+    "per1": 0.0655,
+    "lo": -0.0951,
+    "hi": 0.2265,
+    "t": 0.8,
+    "streak": 4,
+    "fall": 2.4,
+    "carried": false
+   },
+   "check": {
+    "n": 208,
+    "events": 15,
+    "days": 11,
+    "won": 0.5096,
+    "price": 0.5012,
+    "cents": -0.38,
+    "per1": -0.0073,
+    "lo": -0.2163,
+    "hi": 0.161,
+    "t": -0.07,
+    "streak": 7,
+    "fall": 10.25
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 8 AM NY on the day in its name | buy NO | all prices",
+   "pick": {
+    "cell": "say: all four | 8 AM NY on the day in its name | buy NO | all prices",
+    "n": 63,
+    "events": 43,
+    "days": 41,
+    "won": 0.6032,
+    "price": 0.5527,
+    "cents": 3.85,
+    "per1": 0.0681,
+    "lo": -0.1128,
+    "hi": 0.2329,
+    "t": 0.74,
+    "streak": 4,
+    "fall": 1.86,
+    "carried": false
+   },
+   "check": {
+    "n": 209,
+    "events": 14,
+    "days": 12,
+    "won": 0.5789,
+    "price": 0.5706,
+    "cents": -0.36,
+    "per1": -0.0062,
+    "lo": -0.2271,
+    "hi": 0.226,
+    "t": -0.05,
+    "streak": 5,
+    "fall": 11.03
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | first hour with a real book | buy NO | 50-75c",
+   "pick": {
+    "cell": "say: all four | first hour with a real book | buy NO | 50-75c",
+    "n": 66,
+    "events": 55,
+    "days": 51,
+    "won": 0.6818,
+    "price": 0.6279,
+    "cents": 3.79,
+    "per1": 0.0589,
+    "lo": -0.1141,
+    "hi": 0.2283,
+    "t": 0.65,
+    "streak": 3,
+    "fall": 1.95,
+    "carried": false
+   },
+   "check": {
+    "n": 157,
+    "events": 32,
+    "days": 17,
+    "won": 0.6115,
+    "price": 0.6262,
+    "cents": -3.08,
+    "per1": -0.0479,
+    "lo": -0.2033,
+    "hi": 0.0948,
+    "t": -0.58,
+    "streak": 4,
+    "fall": 11.34
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 1 day after it opened | buy NO | all prices",
+   "pick": {
+    "cell": "say: all four | 1 day after it opened | buy NO | all prices",
+    "n": 55,
+    "events": 39,
+    "days": 42,
+    "won": 0.5455,
+    "price": 0.5073,
+    "cents": 2.67,
+    "per1": 0.0515,
+    "lo": -0.1928,
+    "hi": 0.3039,
+    "t": 0.41,
+    "streak": 4,
+    "fall": 2.11,
+    "carried": false
+   },
+   "check": {
+    "n": 106,
+    "events": 12,
+    "days": 12,
+    "won": 0.6604,
+    "price": 0.5842,
+    "cents": 6.47,
+    "per1": 0.1087,
+    "lo": -0.0933,
+    "hi": 0.2799,
+    "t": 0.92,
+    "streak": 3,
+    "fall": 3.14
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: politics | first hour with a real book | buy NO | all prices",
+   "pick": {
+    "cell": "say: politics | first hour with a real book | buy NO | all prices",
+    "n": 109,
+    "events": 59,
+    "days": 62,
+    "won": 0.5413,
+    "price": 0.5377,
+    "cents": -0.96,
+    "per1": -0.0175,
+    "lo": -0.1751,
+    "hi": 0.1332,
+    "t": -0.22,
+    "streak": 4,
+    "fall": 5.67,
+    "carried": false
+   },
+   "check": {
+    "n": 291,
+    "events": 14,
+    "days": 17,
+    "won": 0.6048,
+    "price": 0.5882,
+    "cents": 0.37,
+    "per1": 0.0061,
+    "lo": -0.145,
+    "hi": 0.166,
+    "t": 0.06,
+    "streak": 6,
+    "fall": 8.42
+   },
+   "survives": false
+  },
+  {
+   "cell": "entertainment | first hour with a real book | buy YES | 25-50c",
+   "pick": {
+    "cell": "entertainment | first hour with a real book | buy YES | 25-50c",
+    "n": 43,
+    "events": 16,
+    "days": 5,
+    "won": 0.3256,
+    "price": 0.3642,
+    "cents": -5.44,
+    "per1": -0.1432,
+    "lo": -0.5817,
+    "hi": 0.2772,
+    "t": -0.64,
+    "streak": 18,
+    "fall": 6.82,
+    "carried": false
+   },
+   "check": {
+    "n": 9,
+    "events": 4,
+    "days": 2,
+    "won": 0.1111,
+    "price": 0.3889,
+    "cents": -29.43,
+    "per1": -0.7259,
+    "lo": -1.0,
+    "hi": 0.2781,
+    "t": -1.82,
+    "streak": 6,
+    "fall": 2.65
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 1 day after it opened | buy YES | all prices",
+   "pick": {
+    "cell": "say: all four | 1 day after it opened | buy YES | all prices",
+    "n": 55,
+    "events": 39,
+    "days": 42,
+    "won": 0.4182,
+    "price": 0.4895,
+    "cents": -8.28,
+    "per1": -0.1652,
+    "lo": -0.3989,
+    "hi": 0.1025,
+    "t": -1.27,
+    "streak": 6,
+    "fall": 5.32,
+    "carried": false
+   },
+   "check": {
+    "n": 106,
+    "events": 12,
+    "days": 12,
+    "won": 0.3302,
+    "price": 0.4309,
+    "cents": -11.26,
+    "per1": -0.2542,
+    "lo": -0.381,
+    "hi": 0.0054,
+    "t": -1.56,
+    "streak": 14,
+    "fall": 13.67
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: politics | first hour with a real book | buy YES | all prices",
+   "pick": {
+    "cell": "say: politics | first hour with a real book | buy YES | all prices",
+    "n": 109,
+    "events": 61,
+    "days": 64,
+    "won": 0.4404,
+    "price": 0.4847,
+    "cents": -5.77,
+    "per1": -0.1159,
+    "lo": -0.2845,
+    "hi": 0.0627,
+    "t": -1.31,
+    "streak": 8,
+    "fall": 7.15,
+    "carried": false
+   },
+   "check": {
+    "n": 298,
+    "events": 14,
+    "days": 17,
+    "won": 0.3758,
+    "price": 0.4238,
+    "cents": -6.11,
+    "per1": -0.1399,
+    "lo": -0.3419,
+    "hi": 0.0569,
+    "t": -0.97,
+    "streak": 15,
+    "fall": 19.73
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 8 AM NY on the day in its name | buy YES | all prices",
+   "pick": {
+    "cell": "say: all four | 8 AM NY on the day in its name | buy YES | all prices",
+    "n": 64,
+    "events": 44,
+    "days": 42,
+    "won": 0.3594,
+    "price": 0.4364,
+    "cents": -8.92,
+    "per1": -0.1988,
+    "lo": -0.4239,
+    "hi": 0.0366,
+    "t": -1.72,
+    "streak": 9,
+    "fall": 6.07,
+    "carried": false
+   },
+   "check": {
+    "n": 214,
+    "events": 14,
+    "days": 12,
+    "won": 0.4065,
+    "price": 0.4446,
+    "cents": -5.0,
+    "per1": -0.1094,
+    "lo": -0.3836,
+    "hi": 0.1646,
+    "t": -0.72,
+    "streak": 18,
+    "fall": 13.57
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 7 PM NY on the day in its name | buy YES | all prices",
+   "pick": {
+    "cell": "say: all four | 7 PM NY on the day in its name | buy YES | all prices",
+    "n": 55,
+    "events": 34,
+    "days": 32,
+    "won": 0.2727,
+    "price": 0.3535,
+    "cents": -9.13,
+    "per1": -0.2507,
+    "lo": -0.5285,
+    "hi": 0.0307,
+    "t": -1.73,
+    "streak": 7,
+    "fall": 5.02,
+    "carried": false
+   },
+   "check": {
+    "n": 71,
+    "events": 8,
+    "days": 7,
+    "won": 0.4366,
+    "price": 0.4403,
+    "cents": -1.6,
+    "per1": -0.0354,
+    "lo": -0.2617,
+    "hi": 0.3755,
+    "t": -0.22,
+    "streak": 5,
+    "fall": 5.54
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 4 PM NY on the day in its name | buy YES | all prices",
+   "pick": {
+    "cell": "say: all four | 4 PM NY on the day in its name | buy YES | all prices",
+    "n": 69,
+    "events": 44,
+    "days": 38,
+    "won": 0.3478,
+    "price": 0.4249,
+    "cents": -8.95,
+    "per1": -0.2046,
+    "lo": -0.4287,
+    "hi": 0.0201,
+    "t": -1.77,
+    "streak": 6,
+    "fall": 6.56,
+    "carried": false
+   },
+   "check": {
+    "n": 207,
+    "events": 15,
+    "days": 11,
+    "won": 0.4879,
+    "price": 0.5264,
+    "cents": -5.06,
+    "per1": -0.0939,
+    "lo": -0.2499,
+    "hi": 0.1009,
+    "t": -1.0,
+    "streak": 8,
+    "fall": 13.32
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | first hour with a real book | buy YES | 25-50c",
+   "pick": {
+    "cell": "say: all four | first hour with a real book | buy YES | 25-50c",
+    "n": 67,
+    "events": 53,
+    "days": 49,
+    "won": 0.2687,
+    "price": 0.3669,
+    "cents": -11.42,
+    "per1": -0.2982,
+    "lo": -0.587,
+    "hi": 0.0209,
+    "t": -1.88,
+    "streak": 8,
+    "fall": 8.11,
+    "carried": false
+   },
+   "check": {
+    "n": 169,
+    "events": 32,
+    "days": 17,
+    "won": 0.3787,
+    "price": 0.3612,
+    "cents": 0.17,
+    "per1": 0.0045,
+    "lo": -0.2251,
+    "hi": 0.2452,
+    "t": 0.03,
+    "streak": 10,
+    "fall": 4.69
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | first hour with a real book | buy YES | 50-75c",
+   "pick": {
+    "cell": "say: all four | first hour with a real book | buy YES | 50-75c",
+    "n": 54,
+    "events": 46,
+    "days": 44,
+    "won": 0.4815,
+    "price": 0.6124,
+    "cents": -14.73,
+    "per1": -0.2342,
+    "lo": -0.4427,
+    "hi": -0.0167,
+    "t": -2.11,
+    "streak": 9,
+    "fall": 9.53,
+    "carried": false
+   },
+   "check": {
+    "n": 152,
+    "events": 31,
+    "days": 18,
+    "won": 0.5263,
+    "price": 0.6208,
+    "cents": -11.07,
+    "per1": -0.1738,
+    "lo": -0.3508,
+    "hi": -0.0085,
+    "t": -1.69,
+    "streak": 7,
+    "fall": 17.89
+   },
+   "survives": false
+  },
+  {
+   "cell": "entertainment | first hour with a real book | buy YES | all prices",
+   "pick": {
+    "cell": "entertainment | first hour with a real book | buy YES | all prices",
+    "n": 161,
+    "events": 16,
+    "days": 5,
+    "won": 0.3727,
+    "price": 0.4744,
+    "cents": -11.3,
+    "per1": -0.2327,
+    "lo": -0.4345,
+    "hi": -0.0441,
+    "t": -2.31,
+    "streak": 24,
+    "fall": 22.25,
+    "carried": false
+   },
+   "check": {
+    "n": 72,
+    "events": 6,
+    "days": 3,
+    "won": 0.1389,
+    "price": 0.3682,
+    "cents": -23.82,
+    "per1": -0.6317,
+    "lo": -0.8006,
+    "hi": -0.3846,
+    "t": -2.88,
+    "streak": 28,
+    "fall": 17.4
+   },
+   "survives": false
+  },
+  {
+   "cell": "entertainment | 1 day after it opened | buy YES | all prices",
+   "pick": {
+    "cell": "entertainment | 1 day after it opened | buy YES | all prices",
+    "n": 83,
+    "events": 16,
+    "days": 5,
+    "won": 0.3373,
+    "price": 0.4805,
+    "cents": -15.33,
+    "per1": -0.3125,
+    "lo": -0.5209,
+    "hi": -0.0125,
+    "t": -2.51,
+    "streak": 15,
+    "fall": 13.82,
+    "carried": false
+   },
+   "check": {
+    "n": 35,
+    "events": 5,
+    "days": 3,
+    "won": 0.1143,
+    "price": 0.276,
+    "cents": -17.02,
+    "per1": -0.5983,
+    "lo": -0.835,
+    "hi": -0.3777,
+    "t": -2.73,
+    "streak": 14,
+    "fall": 6.39
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | 12 PM NY on the day in its name | buy YES | all prices",
+   "pick": {
+    "cell": "say: all four | 12 PM NY on the day in its name | buy YES | all prices",
+    "n": 65,
+    "events": 40,
+    "days": 37,
+    "won": 0.3692,
+    "price": 0.5126,
+    "cents": -15.56,
+    "per1": -0.2965,
+    "lo": -0.4778,
+    "hi": -0.1201,
+    "t": -3.01,
+    "streak": 10,
+    "fall": 10.62,
+    "carried": false
+   },
+   "check": {
+    "n": 75,
+    "events": 6,
+    "days": 7,
+    "won": 0.3067,
+    "price": 0.4175,
+    "cents": -12.29,
+    "per1": -0.2861,
+    "lo": -0.4314,
+    "hi": -0.0824,
+    "t": -1.66,
+    "streak": 12,
+    "fall": 10.49
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: sports broadcast | first hour with a real book | buy YES | all prices",
+   "pick": {
+    "cell": "say: sports broadcast | first hour with a real book | buy YES | all prices",
+    "n": 48,
+    "events": 28,
+    "days": 27,
+    "won": 0.2708,
+    "price": 0.451,
+    "cents": -19.31,
+    "per1": -0.4162,
+    "lo": -0.6853,
+    "hi": -0.1515,
+    "t": -3.09,
+    "streak": 12,
+    "fall": 9.78,
+    "carried": false
+   },
+   "check": {
+    "n": 0
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: other | first hour with a real book | buy YES | all prices",
+   "pick": {
+    "cell": "say: other | first hour with a real book | buy YES | all prices",
+    "n": 46,
+    "events": 28,
+    "days": 26,
+    "won": 0.2609,
+    "price": 0.4643,
+    "cents": -21.69,
+    "per1": -0.4539,
+    "lo": -0.6981,
+    "hi": -0.2181,
+    "t": -3.37,
+    "streak": 12,
+    "fall": 10.6,
+    "carried": false
+   },
+   "check": {
+    "n": 281,
+    "events": 19,
+    "days": 11,
+    "won": 0.4769,
+    "price": 0.4864,
+    "cents": -2.2,
+    "per1": -0.0442,
+    "lo": -0.1878,
+    "hi": 0.1164,
+    "t": -0.55,
+    "streak": 9,
+    "fall": 11.07
+   },
+   "survives": false
+  },
+  {
+   "cell": "say: all four | first hour with a real book | buy YES | all prices",
+   "pick": {
+    "cell": "say: all four | first hour with a real book | buy YES | all prices",
+    "n": 203,
+    "events": 117,
+    "days": 106,
+    "won": 0.3596,
+    "price": 0.4721,
+    "cents": -12.58,
+    "per1": -0.2591,
+    "lo": -0.3855,
+    "hi": -0.1345,
+    "t": -4.05,
+    "streak": 9,
+    "fall": 25.86,
+    "carried": false
+   },
+   "check": {
+    "n": 579,
+    "events": 33,
+    "days": 18,
+    "won": 0.4249,
+    "price": 0.4542,
+    "cents": -4.21,
+    "per1": -0.0902,
+    "lo": -0.2144,
+    "hi": 0.0327,
+    "t": -1.22,
+    "streak": 14,
+    "fall": 25.6
+   },
+   "survives": false
+  }
+ ]
+}

@@ -12,6 +12,11 @@ L = ["# k-bias: which Kalshi questions are badly priced?", "", f"Written by `rep
      f"- {R['pick_positive']} of {R['counted']} cells made money on the older part, {R['same_sign']} of those did again on the newer part (10+ bets).", "",
      "## Best cells, older part and then the newer part", "| Bet | Older (pick) | Newer (check, read once) | |", "|---|---|---|---|"]
 for x in R["cells"][:12]: L.append(f"| {x['cell'].replace(' | ', ', ')} | {g(x['pick'])} | {g(x['check'])} | {'holds' if x['survives'] else 'passed the bar, failed the check' if x['pick']['carried'] else 'luck range'} |")
+try:
+    T = json.load(open(f"{HERE}/third.json"))
+    L += ["", "## The one near miss, read a third time", "Film review scores (KXRT): buy NO in the first hour with a real book. It was noticed after both parts were read, so only new data counts: older films, none seen before.", "", "| Side | Older films (closed before Nov 5) |", "|---|---|",
+          f"| NO | {g(T['no'])} |", f"| YES | {g(T['yes'])} |", "", "It holds." if T["no"].get("lo", -1) > 0 else "It does not hold: the range includes a loss. Dropped."]
+except FileNotFoundError: pass
 L += ["", "## The word's own record", f"{sum(v['words'] for v in W['said'].values()):,} listed words in {sum(v['events'] for v in W['said'].values()):,} speeches and broadcasts (results only, no prices needed).", "", "| Said in earlier events of the same series | Times | Said again |", "|---|---|---|"]
 L += [f"| {r['past'].replace(' of earlier events', '')} | {r['n']:,} | {r['said']*100:.0f}% |" for r in W["record"]]
 L += ["", "And betting on that record at the real price:", "", "| Bet | Older | Newer |", "|---|---|---|"]

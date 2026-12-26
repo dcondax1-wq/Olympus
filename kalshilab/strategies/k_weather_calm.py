@@ -1,5 +1,5 @@
 """Calm-day favourite: the evening before, buy the most likely high-temperature bucket only in cities where the National Blend's own ensemble spread is 1F or less.
-Research, every variant counted: research/kalshi26/k-weather/ (PREREG.md, REPORT.md). Watch only until the record in REPORT.md says otherwise."""
+Research, every variant counted: research/kalshi26/k-weather/ (PREREG.md, REPORT.md). It failed its own check on Nov 11 - Dec 25, so it only watches."""
 from __future__ import annotations
 
 import csv
@@ -78,5 +78,5 @@ class CalmFavourite(Strategy):
             fair = min(.99, ask + SHRINK * EDGE)
             out.append({"ticker": m["ticker"], "side": "YES", "fair": round(fair, 4), "lo": round(max(0.0, fair - HALF), 4), "hi": round(min(1.0, fair + HALF), 4), "group": f"calm-{day}",
                         "why": f"{city}: the forecast runs agree within {f[1]:.0f} degree on {f[0]:.0f}. Recorded only: this rule failed its check on new days.",
-                        "evidence": "Looked good May 26 - Nov 9 2026 (+6.5c on 305 bets), then nothing on the 45 days nobody had read: -0.2c on 175 bets, range -10% to +10%. Not a bet.", "fails": "All cities share one weather system; half a year of data."})
+                        "evidence": "Looked good May 26 - Nov 9 2026 (+6.5c on 305 bets), then nothing on the 45 days nobody had read: -0.8c and -0.2c a contract in two counts of 175 bets. Not a bet.", "fails": "All cities share one weather system; half a year of data."})
         return out

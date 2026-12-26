@@ -65,7 +65,7 @@ LV = {0: "speculative", 1: "theoretically valid", 2: "historically supported", 3
 for x in S: x["levelName"] = LV[x["level"]]
 doc = {"at": R["at"], "source": "research/kalshilab (settled Kalshi markets, public data)", "strategies": S}
 OVER = json.load(open(os.path.join(H, "overrides.json"), encoding="utf-8"))       # later re-checks win over this file's own numbers (k-cap 12-26)
-for x in S: x.update(OVER.get(x["id"], {}))
+for x in S: x.update(OVER.get(x["id"], {})); x["levelName"] = LV[x["level"]]
 json.dump(doc, open(os.path.join(H, "strategies.json"), "w", encoding="utf-8"), indent=1)
 D = os.path.join(ROOT, "tools", "web_public", "kalshilab", "data"); os.makedirs(D, exist_ok=True)
 run = {"ladder", "metals_clock", "weather_forecast", "econ_nowcast"}

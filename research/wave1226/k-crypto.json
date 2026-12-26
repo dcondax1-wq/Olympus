@@ -1,3 +1,63 @@
-{"lane":"k-crypto","done":false,"summary":"Bitcoin and ether bets on Kalshi: 11,000 more markets checked by hour and volatility, still no edge; the last-minute and daily tests are running.","items":[
-{"t":"15-minute bitcoin and ether markets, priced with volatility shaped by the hour of day: loses 2.4c a contract over 42 days, looks like +1.2c in the next 20 days, so luck","k":"test","p":"research/kalshi26/k-crypto/results_cd.json"},
-{"t":"Hourly bitcoin and ether ladders, same idea: loses 3 to 5c a contract","k":"test","p":"research/kalshi26/k-crypto/results_cd.json"}],"wire":[],"left":["last minute with real prints","daily 5 PM markets"]}
+{
+ "lane": "k-crypto",
+ "done": true,
+ "summary": "Bitcoin and ether bets on Kalshi: 68 rule settings tried, none makes money after fees. Do not bet on them.",
+ "items": [
+  {
+   "t": "Last minute, settled on a 60-second average: working out the locked-in part from Coinbase prices lost. The main rule won 0 of 14 bets (about 3c lost each); the best guess at the final number from Coinbase is off by 0.4 (bitcoin) to 0.9 (ether) hundredths of a percent, and the crowd already knows better",
+   "k": "test",
+   "p": "research/kalshi26/k-crypto/results_a.json"
+  },
+  {
+   "t": "With 30 seconds left the crowd's side was right in 50 of 50 markets that were still close at 60 seconds, and in 59 of 59 with 12 seconds left: nothing is left to buy",
+   "k": "found",
+   "p": "research/kalshi26/k-crypto/results_a.json"
+  },
+  {
+   "t": "Daily 5 PM bitcoin and ether markets priced by recent movement (6 hours left): loses 3.5c a contract on the first 60% of days and 11c on the rest",
+   "k": "test",
+   "p": "research/kalshi26/k-crypto/results_b.json"
+  },
+  {
+   "t": "A trap found: selling long shots on daily bitcoin looked like +5c a contract with 1 loss in 137 bets. It only worked because bitcoin fell from about 81,000 to 50,000. Both sides together, 20 hours left: -0.7c over 57 days",
+   "k": "found",
+   "p": "research/kalshi26/k-crypto/results_bx.json"
+  },
+  {
+   "t": "The one daily rule left standing (sell both unlikely sides, 6 hours left, +2.2c on bitcoin and ether, 375 bets) failed on three coins never looked at before (Solana, XRP, a little Dogecoin): -1.3c a contract, 152 bets, 38 days",
+   "k": "test",
+   "p": "research/kalshi26/k-crypto/results_g.json"
+  },
+  {
+   "t": "15-minute markets priced by the usual movement of that hour: -2.4c on 42 days, +1.2c on the next 20. The price is the better forecaster over 11,370 markets",
+   "k": "test",
+   "p": "research/kalshi26/k-crypto/results_cd.json"
+  },
+  {
+   "t": "Hourly ladders, same idea, 25 minutes left: -2.9c and -5.5c a contract",
+   "k": "test",
+   "p": "research/kalshi26/k-crypto/results_cd.json"
+  },
+  {
+   "t": "The 15-minute market and the hourly ladder settle on the same number. In 34,513 price pairs only 4 could be bought under $1 after fees, and all 4 were gone a minute later",
+   "k": "found",
+   "p": "research/kalshi26/k-crypto/results_f.json"
+  },
+  {
+   "t": "The prices know the clock: from 9 AM to noon New York they expect a bigger move (0.21%) than overnight (0.13%). Mornings still came 5% larger than priced, afternoons 11% smaller, less than the fee",
+   "k": "found",
+   "p": "research/kalshi26/k-crypto/results_vol.json"
+  },
+  {
+   "t": "Buying the crowd's favourite (60 to 97c) with one minute left: +2.0c on 42 days, then -4.3c on the next 20 (2,271 bets)",
+   "k": "test",
+   "p": "research/kalshi26/k-crypto/results_cd.json"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Favourites bought with 45 seconds left won 11 of 11 at 90c, which is luck about one time in three; only 127 last-minute markets fitted the shared request budget",
+  "A real test of the last seconds needs the official second-by-second index (BRTI), which is not free",
+  "Dogecoin days only partly fetched"
+ ]
+}

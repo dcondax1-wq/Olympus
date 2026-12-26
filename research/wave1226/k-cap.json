@@ -1,0 +1,103 @@
+{
+ "lane": "k-cap",
+ "done": true,
+ "summary": "No Kalshi edge is proven. One idea earns a paper test from Monday: the gold and silver clock, about $1.30 a week on $100 if its past repeats, about $0.60 by our halved count.",
+ "items": [
+  {
+   "t": "Ranking of every Kalshi idea by honest dollars a week at $100 and $1,000: only the gold and silver clock counts above $0",
+   "k": "new",
+   "p": "research/kalshi26/ranking.json"
+  },
+  {
+   "t": "Gold and silver clock rebuilt twice from raw public trades: +20% per $1 at equal dollars (-0.1% to +40.9%), +16% at equal contracts (-4% to +37%): borderline, not proven",
+   "k": "test",
+   "p": "research/kalshi26/k-cap/clock.py"
+  },
+  {
+   "t": "Same clock 15 minutes earlier loses 4.9c a contract (71 bets), so the times matter",
+   "k": "test",
+   "p": "research/kalshi26/k-cap/clock.py"
+  },
+  {
+   "t": "Calm-day temperature favourite scored again on 45 days nobody had read: about -0.2c on 175 bets after +6.5c before. Dropped",
+   "k": "test",
+   "p": "research/kalshi26/k-cap/calm.py"
+  },
+  {
+   "t": "The paper desk would have skipped more than half of the tested clock bets (it stopped near 50c). It now follows the tested rule up to 70c, one contract for every $100",
+   "k": "fix",
+   "p": "kalshilab/scanner.py"
+  },
+  {
+   "t": "Clock windows that cannot be bought (over 70c, no quote, no answer from Kalshi) are written down as skipped before the result, and the result is added later",
+   "k": "new",
+   "p": "kalshilab/scanner.py, paper.py"
+  },
+  {
+   "t": "One stop line for the clock, set before the first bet: 22 wins or fewer of 60, 45 of 100, 76 of 155. Simulated: it kills a rule that works 13% of the time; the two older lines did 81% and 86%",
+   "k": "new",
+   "p": "docs/kalshilab/VALIDATION_PLAN.md"
+  },
+  {
+   "t": "A bet on an unproven idea is at most 1% of the account",
+   "k": "new",
+   "p": "kalshilab/risk.py"
+  },
+  {
+   "t": "A small drop could silence a $100 paper account for good without saying so; one contract now stays until the -20% stop",
+   "k": "fix",
+   "p": "kalshilab/risk.py"
+  },
+  {
+   "t": "Results made under an older version of a rule are listed apart and never added",
+   "k": "new",
+   "p": "kalshilab/export.py"
+  },
+  {
+   "t": "Two mixed numbers taken apart: 59% won is all six clock times at 51.9c, the three tested times won 65% at 53.6c",
+   "k": "fix",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Near-certain bets, half-public answers, releases and resting orders show tonight's newer numbers on the page",
+   "k": "fix",
+   "p": "kalshilab/#/evidence"
+  },
+  {
+   "t": "The calm-day watcher gives up after two silent answers from its weather source, so it cannot hold up a scan",
+   "k": "fix",
+   "p": "kalshilab/strategies/k_weather_calm.py"
+  },
+  {
+   "t": "The Kalshi Lab test had been counted as passed with 0 tests run; now all 52 run, and the area runs 15 suites",
+   "k": "fix",
+   "p": "tests/run_area.py"
+  },
+  {
+   "t": "The evidence page no longer asks for a missing file; page copies of the ranking, calendar and summary are tested equal to their sources",
+   "k": "fix",
+   "p": "tests/test_w26_k_cap.py"
+  },
+  {
+   "t": "One report for all ten lanes",
+   "k": "new",
+   "p": "research/kalshi26/REPORT.md"
+  }
+ ],
+ "wire": [
+  "BEFORE Mon Dec 28 4:38 PM New York: this branch on pc, so the first clock windows are recorded by the tested rule",
+  "python tools/bump_versions.py --apply --base origin/pc (tools/web_public/sw.js, jarvis/sw.js, kalshi/sw.js: until then site_checks shows 3 faults and test_kalshi_page 1)",
+  "docs/TESTED_AND_REJECTED.md, new line: - **2026-12-26 Kalshi temperature, new information** (research/kalshi26/k-weather/REPORT.md): ensemble spread, own bias by city, late-day extreme, official messages, calm-day favourite, Celsius cities abroad. 87 variants, 16 carried, 0 pass on Nov 11 - Dec 25.",
+  "docs/TESTED_AND_REJECTED.md, new first line: - 2026-12-26 KALSHI k-index S&P / Nasdaq hourly and daily markets against five years of NQ / ES moves (`research/kalshi26/k-index/`, rules first, 172 variants, fresh block Nov 14 to Dec 24): 0 pass. Model edge 3c: hourly -2.8c, daily -0.8c a contract after fees. Nasdaq 14:00 tail fade +3.6c on 133 is most likely luck (five-year hit rate 7.3%, neighbours lose).",
+  "docs/kalshilab/STRATEGIES.md, idea 12: add 'Tested again 2026-12-26 with five years of moves and a fresh block: rejected (`research/kalshi26/k-index`)'",
+  "Optional, paper only: python research/kalshi26/k-maker/paper.py twice a day for 14 days (Kalshi reward money)"
+ ],
+ "left": [
+  "No edge is proven; the clock needs about 155 paper bets, mid-March at the earliest",
+  "The lanes' full bet lists were scored again but not rebuilt from Kalshi's source (shared speed limit)",
+  "Clock against other clocks at real asks was not run",
+  "Kalshi's reward money: no payment ever seen, 14 days of paper needed",
+  "test_dionysus_merge has 3 old look checks that fail with and without this branch; the browser part of test_jarvis_kalshi could not run here",
+  "STATE.md not touched (the lead's file)"
+ ]
+}

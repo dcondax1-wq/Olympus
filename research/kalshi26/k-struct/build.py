@@ -19,6 +19,15 @@ V = {
     "V8:BOOKERRUN-2026": ("REAL", "Same wording as Cruz."),
     "V8:LUTNICK-2026": ("REAL", "Kalshi needs him actually gone; that always counts on Polymarket, which also counts an announcement."),
     "V8:TRUMPVEN-2026": ("REAL", "Kalshi needs him to set foot in Venezuela; Polymarket counts any entry by land or sea."),
+    "V8:SCOTUS-2029": ("REAL", "Both: the Senate confirms a new justice by Jan 20 2029; anything that counts on Polymarket counts on Kalshi."),
+    "V8:GREENLAND-2026": ("REAL", "Both: Greenland holds a referendum in 2026 and a majority votes for independence."),
+    "V8:CHICAGO-WILSON": ("REAL", "Both: he wins the 2027 Chicago mayoral election."),
+    "V8:CHICAGO-QUIGLEY": ("REAL", "Both: he wins the 2027 Chicago mayoral election."),
+    "V8:HEGSETH-2026": ("REAL", "Kalshi needs him actually gone; that always counts on Polymarket, which also counts an announcement."),
+    "V8:TRUMPITALY-2026": ("REAL", "Kalshi needs him to set foot there; Polymarket counts any entry by land or sea."),
+    "V8:TRUMPJAPAN-2026": ("REAL", "Kalshi needs him to set foot there; Polymarket counts any entry by land or sea."),
+    "V8:OSTIUM-2026": ("REAL", "Kalshi's list of what a token launch needs is the stricter one."),
+    "V8:PANDEMIC-2027": ("NEAR", "WHO 'identifies' on Kalshi, 'declares' on Polymarket."),
     "V8:PNP-2027": ("NEAR", "Kalshi accepts more bodies (any equivalent recognition body) than Polymarket's closed list."),
     "V8:SAXANH-2026": ("NEAR", "Kalshi also counts an act that forces an election within 60 days before the date is set; Polymarket needs the formal dissolution."),
     "V8:ARCTOKEN-2026": ("NEAR", "Kalshi counts any tradable token of the project, Polymarket only a governance token."),
@@ -58,6 +67,10 @@ def main(files):
             days = max(1, (date.fromisoformat(z["end"][:10]) - datetime.fromtimestamp(r["utc"], timezone.utc).date()).days)
             row |= {"utc": iso(r["utc"]), "seconds_between_venues": r["spread_s"], "sets": r["n"], "min_payout_per_set": z["pay"], "cost_all_in": r["cost"], "fees": r["fees"], "profit": r["profit"],
                     "gap_per_set_first": r["edge1"], "days_locked": days, "return_pct": round(100 * r["profit"] / r["cost"], 3), "annual_pct": round(100 * r["profit"] / r["cost"] * 365 / days, 2)}
+            c1 = z["pay"] - r["edge1"]                                      # the first price level only: a smaller, better-paid slice
+            n1 = int(min(t[1] for t in r["tops"]))
+            row["first_level"] = {"sets": n1, "profit": round(n1 * r["edge1"], 2), "cost": round(n1 * c1, 2), "annual_pct": round(100 * r["edge1"] / c1 * 365 / days, 1)}
+            row["first_level_clears_bar"] = v == "REAL" and n1 * r["edge1"] >= 1 and row["first_level"]["annual_pct"] >= 8 and len(ok) >= 2
             row["worth_money"] = v == "REAL" and r["profit"] >= 1 and row["annual_pct"] >= 8 and len(ok) >= 2 and row["minutes_watched"] >= 3
         row["legs"] = [{"venue": "Kalshi" if x.get("venue", "K") == "K" else "Polymarket", "id": x.get("ticker") or x.get("mid"), "token": x.get("token"), "side": x["side"],
                         "best_ask": t and t[0], "size_at_best": t and t[1]} for x, t in zip(z["legs"], (ok or rs)[-1]["tops"])]

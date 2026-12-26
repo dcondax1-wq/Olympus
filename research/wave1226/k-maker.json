@@ -1,0 +1,72 @@
+{
+ "lane": "k-maker",
+ "done": true,
+ "summary": "Waiting in line on Kalshi loses about 3.7 cents a contract; only Kalshi's reward money could pay for it: $64 a day per $100 on paper, but tonight one fill ate it, so it stays paper.",
+ "items": [
+  {
+   "t": "Resting at the best price loses 3.7c a contract after 146 simulated fills (range -6.8 to -0.7)",
+   "k": "result",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "Being picked off costs about 4.6c a contract: the same bids filled at random would make +0.9c",
+   "k": "result",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "Jumping one tick ahead of the line loses too: -2.7c, 77 fills (range -5.9 to +0.4)",
+   "k": "result",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "Selling long shots by resting: only 13 fills, too few to say anything",
+   "k": "result",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "Whole exchange, 17,896 trades: the average resting side makes +0.5c, not provably above zero (-2.8 to +3.5)",
+   "k": "result",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "Kalshi filed on Dec 15 to extend its rewards to June 1, 2027, pay every day and pay from 1 cent; our notes said the program ends Jan 1",
+   "k": "found",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "8,412 markets pay about $177,000 a day in rewards right now",
+   "k": "found",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "A $100 account could collect about $64 a day before bad fills on the careful rule, $16 from random markets; tonight 35 minutes gave $1.85 of rewards and -$1.74 on one fill",
+   "k": "test",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "The best-looking reward orders ($120 a day per $100) are a trap: they stand where nobody else does, so an informed buyer takes them first",
+   "k": "found",
+   "p": "research/kalshi26/k-maker/REPORT.md"
+  },
+  {
+   "t": "A paper ledger that tests the reward idea forward, first orders frozen tonight, no day closed yet",
+   "k": "new",
+   "p": "research/kalshi26/k-maker/paper.py"
+  },
+  {
+   "t": "An honest queue, fee and reward calculator with a test",
+   "k": "new",
+   "p": "kalshilab/models/maker.py"
+  }
+ ],
+ "wire": [
+  "nightly run, 2 or more times a day where Kalshi can be reached (paper only, about 90 public requests): python research/kalshi26/k-maker/paper.py"
+ ],
+ "left": [
+  "No real reward payment was ever seen",
+  "The paper ledger needs 14 days, 5 of them normal trading days",
+  "2 of the 14 markets of the $100 set were not checked for fills tonight",
+  "Only 117 markets in the simulator: Kalshi's speed limit was shared by all lanes",
+  "paper.py has been tested on made-up books and opened on saved ones; its full live look has not been run"
+ ]
+}
