@@ -23,9 +23,12 @@ const clockOf = (ms) => C.fmtTime(C.toHm(C.nowOf(new Date(ms)).min));
 /** the phone's share sheet, a download elsewhere; false = he closed it */
 async function give(data, name, type) {
   const f = new File([data], name, { type });
-  if (touch() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  if (touch() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; if (e && e.name === 'NotAllowedError') return again(f); } }
   const a = h('a', { href: URL.createObjectURL(f), download: name }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return true;
 }
+/** locking took longer than a tap counts for on a phone: the file is ready, a fresh tap sends it */
+const again = (f) => new Promise((ok) => { let sent = false; ui.sheet('Your file is ready', (b) => b.append(h('div', { class: 'rm-sheet' }, h('p', { text: f.name }), h('div', { class: 'wc-btns' }, ui.wcBtn('Save or send it', async () => { if (sent) return; sent = true; let r = true; try { await navigator.share({ files: [f] }); } catch (e) { r = false; } ui.closeAll(); ok(r); })))));
+  const d = document.getElementById('sheet'); if (d) d.addEventListener('close', () => { if (!sent) ok(false); }, { once: true }); });
 async function toCalendar(list) {
   const { P, now } = read(0), f = K.makeIcs(list, P, C, now, ui.localEpoch);
   if (!f.n) { ui.toast('Nothing left to ring there.'); return; }
@@ -38,7 +41,7 @@ async function toCalendar(list) {
 const perm = () => ('Notification' in window ? Notification.permission : 'none');
 async function notify(title, body, tag) {
   if (perm() !== 'granted') return false;
-  const o = { body, tag: 'plan-' + tag, icon: new URL('../../jarvis/icon-192.png', import.meta.url).href, data: { page: 'renaissance/planner.html#daily' } };
+  const o = { body, tag: 'plan-' + tag, icon: new URL('../../jarvis/icon-192.png', import.meta.url).href, data: { page: 'renaissance/planner.html?stay=1#daily' } };
   try { const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg && reg.active) { await reg.showNotification(title, o); return true; } } catch (e) { /* the page itself tries */ }
   try { new Notification(title, o); return true; } catch (e) { return false; }   // a phone only takes them from the worker
 }
