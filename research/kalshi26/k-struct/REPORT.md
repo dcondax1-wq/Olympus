@@ -1,6 +1,6 @@
 # Prices that cannot all be true (k-struct, Dec 26 2026)
 
-**In one line: Kalshi's linked prices hold together. In one full look at 11,961 events the number of sets that cannot lose, still there in the real books, was 1, worth $0.05.
+**In one line: Kalshi's linked prices hold together. In one full look at 12,164 events the number of sets that cannot lose, still there in the real books, was 1, worth $0.05.
 Against Polymarket the same-question gaps are real and long-lived: still there half an hour later. The bigger ones lock the money for one to two years at 0.5-2.4% a year; the ones that end this week are worth cents to $7 each.**
 At the full size on offer nothing meets the bar written down before the first run (at least $1, at least 8% a year on the locked money, still there 3 minutes later). Taking only the first price level, LUTNICK-2026 would clear it ($5.15 on $2,305.85 until 2027-01-01, 13.6% a year). That was not the size rule set in advance, and it needs Polymarket.
 
@@ -17,8 +17,8 @@ Paper research. No order was placed. Polymarket is not open to US users, so ever
 | Kalshi + Polymarket: HEGSETH-2026 | REAL | $0.09 | $419.91 | 2027-01-01 | 1.32% | Kalshi needs him actually gone; that always counts on Polymarket, which also counts an announcement. |
 | Kalshi + Polymarket: SCOTUS-2029 | REAL | $0.08 | $4.92 | 2029-01-21 | 0.79% | Both: the Senate confirms a new justice by Jan 20 2029; anything that counts on Polymarket counts on Kalshi. |
 | Kalshi + Polymarket: OSTIUM-2026 | REAL | $0.05 | $42.95 | 2027-01-01 | 7.48% | Kalshi's list of what a token launch needs is the stricter one. |
-| Kalshi + Polymarket: TRUMPVEN-2026 | REAL | $0.05 | $35.95 | 2027-01-01 | 8.77% | Kalshi needs him to set foot in Venezuela; Polymarket counts any entry by land or sea. |
 | Kalshi: KXTSAXMASPEAKDAY-26 | REAL | $0.05 | $41.95 | 2027-01-04 | 4.91% | Only one day can be the busiest; on a tie the YES holders share $1 and NO gets the rest, so the set still pays its minimum. |
+| Kalshi + Polymarket: TRUMPVEN-2026 | REAL | $0.05 | $31.95 | 2027-01-01 | 9.33% | Kalshi needs him to set foot in Venezuela; Polymarket counts any entry by land or sea. |
 | Kalshi + Polymarket: TRUMPJAPAN-2026 | REAL | $0.02 | $28.98 | 2027-01-01 | 4.2% | Kalshi needs him to set foot there; Polymarket counts any entry by land or sea. |
 | Kalshi + Polymarket: GREENLAND-2026 | REAL | $0.00 | $5.00 | 2027-01-01 | 5.48% | Both: Greenland holds a referendum in 2026 and a majority votes for independence. |
 | Kalshi + Polymarket: TRUMPITALY-2026 | REAL | $0.00 | $5.00 | 2027-01-01 | 0.12% | Kalshi needs him to set foot there; Polymarket counts any entry by land or sea. |
@@ -46,7 +46,7 @@ Paper research. No order was placed. Polymarket is not open to US users, so ever
 | Kalshi + Polymarket: TOPAI-ZAI | BET | $2.75 | $172.25 | 2028-01-01 | 1.57% | Different scoreboards: Kalshi reads Artificial Analysis, Polymarket reads the arena.ai text board. |
 | Kalshi: KXVENEZUELALEADER-26DEC31 | BET | $1.99 | $4,668.01 | 2026-12-31 | 3.11% | Kalshi does not mark this event as one-winner, and its rules let two people qualify (one sworn in, one serving). Two YES would pay $9 on a $10 set. |
 | Kalshi + Polymarket: ZELPUTIN-2026 | BET | $0.26 | $105.74 | 2027-01-01 | 14.73% | Kalshi counts a phone call, Polymarket only a meeting in person. |
-| Polymarket alone, 8 sets | REAL | $4.38 in all | $700.59 | 2026 to 2028 | - | control only |
+| Polymarket alone, 8 sets | REAL | $4.34 in all | $679.63 | 2026 to 2028 | - | control only |
 
 `REAL` = no outcome loses. `NEAR` = same question, one rare named way to lose both legs. `BET` = the rules differ, so it is a bet, not a gap. Every leg, price, size, time and lock date is in `bets.json`.
 Read both rules, not the titles: 5 of the 37 same-looking questions turned out to be bets.
@@ -54,19 +54,21 @@ Read both rules, not the titles: 5 of the 37 same-looking questions turned out t
 ## How long a gap lives
 | | sets read in the real books | gap at the first look | later |
 |---|---|---|---|
-| Kalshi alone | 4 | 3 | 3-8 min: 2 of 3 still there; 8-15 min: 2 of 3 still there; 15-25 min: 2 of 3 still there; 25-40 min: 1 of 2 still there; 40-70 min: 1 of 1 still there |
-| Kalshi against Polymarket | 37 | 34 | 1-3 min: 10 of 10 still there; 3-8 min: 13 of 13 still there; 8-15 min: 22 of 22 still there; 15-25 min: 22 of 22 still there; 25-40 min: 22 of 22 still there; 40-70 min: 18 of 18 still there |
+| Kalshi alone | 4 | 3 | 3-8 min: 2 of 3 still there; 8-15 min: 2 of 3 still there; 15-25 min: 2 of 3 still there; 25-40 min: 2 of 3 still there; 40-70 min: 1 of 2 still there |
+| Kalshi against Polymarket | 37 | 34 | 1-3 min: 10 of 10 still there; 3-8 min: 25 of 25 still there; 8-15 min: 22 of 22 still there; 15-25 min: 22 of 22 still there; 25-40 min: 22 of 22 still there; 40-70 min: 22 of 22 still there |
 | Polymarket alone | 18 | 6 | 1-3 min: 6 of 6 still there; 8-15 min: 6 of 6 still there; 15-25 min: 5 of 6 still there; 25-40 min: 5 of 6 still there; 40-70 min: 6 of 6 still there |
 
 On Kalshi alone there are too few gaps (4 sets in all) for an honest half-life. The long-lived ones live because nobody wants the money tied up, not because nobody saw them.
 
+The 16 Kalshi sets that were less than 1 cent short of a gap were read again about 40 minutes later: none had become one.
+
 ## Every kind of link that was tried
 | link | looked at | listed-price hits |
 |---|---|---|
-| V1 every-NO in a one-winner event | 8,462 events (17 within 1 cent) | 7 |
+| V1 every-NO in a one-winner event | 8,551 events (17 within 1 cent) | 7 |
 | V1b top-N events (N winners) | 45 | 0 |
-| V2 every-YES over a full number line, V3 steps | 2,886 ladders, 33,065 contracts | 1 |
-| V4 / V5 deadlines, monthly / quarterly / by-date chains | 234 chains, 1,041 pairs | 1 |
+| V2 every-YES over a full number line, V3 steps | 3,163 ladders, 36,996 contracts | 1 |
+| V4 / V5 deadlines, monthly / quarterly / by-date chains | 258 chains, 1,043 pairs | 1 |
 | V5 path (above X at the end means above X at some point) | 9,200 pairs, 40 quoted; closest 1.2 cents short | 0 |
 | V6 winner and margin | 128 games, 1,424 contracts | 0 |
 | V6b champion, conference, playoffs | 383 pairs, 217 quoted, 2 conference sums | 0 |
@@ -74,15 +76,15 @@ On Kalshi alone there are too few gaps (4 sets in all) for an honest half-life. 
 | V8 / V9 same question on Polymarket | 20,429 word pairs, 1,048 with the same numbers | 37 read in the books |
 | V10 Polymarket alone | 2,890 one-winner events, 573 date chains, 227 step chains | 18 read in the books |
 
-**The check on the finder.** Turned the wrong way round (sets with no guarantee) the same code reports 7,502 "gaps", and with middle prices instead of real asks it reports 393 false ones. With real asks: 10.
+**The check on the finder.** Turned the wrong way round (sets with no guarantee) the same code reports 8,399 "gaps", and with middle prices instead of real asks it reports 409 false ones. With real asks: 10.
 Of those, 6 were not gaps at all: events where several contracts can win ("ladder" and "special" events, by-date lists).
 
 ## Past minutes: the hourly crypto and the index close
 | | closes | minutes | minutes with a gap | of 1 cent or more | largest | most minutes in a row |
 |---|---|---|---|---|---|---|
-| Bitcoin hourly | 23 | 1,380 | 5 | 0 | 0.98 cents | 1 |
+| Bitcoin hourly | 27 | 1,620 | 8 | 0 | 0.98 cents | 1 |
 | Ether hourly | 9 | 540 | 0 | 0 | 0.00 cents | 0 |
-| S&P 500 4 PM close | 2 | 120 | 0 | 0 | 0.00 cents | 0 |
+| S&P 500 4 PM close | 3 | 180 | 0 | 0 | 0.00 cents | 0 |
 | Nasdaq-100 4 PM close | 2 | 120 | 0 | 0 | 0.00 cents | 0 |
 
 One-minute closing quotes of different contracts can be a minute apart, so this can only overstate gaps. Not one gap stood for two minutes in a row.
@@ -103,9 +105,10 @@ One-minute closing quotes of different contracts can be a minute apart, so this 
 - With Kalshi's collateral return switched on (off by default), an every-NO set in a one-winner event ties up almost no money. That is the only thing found that would make small long-dated gaps worth taking. Not tested: it needs an account.
 
 ## Limits
-- One Saturday evening after Christmas: stocks shut, few games. 71,183 of the open contracts were read; multi-game combos were left out. The list took over an hour to load behind the shared request clock, so a gap shorter than
-  that can be missed by the list; only the hourly crypto was watched live.
-- 7,231 events had no one-winner flag loaded; for those a hit was checked by hand, a miss needs no flag.
+- One Saturday evening after Christmas: stocks shut, few games. 77,175 open contracts were read; the list was still loading when the time ran out (mostly football player props), and multi-game combos were left out. Pages of the list are up to an hour apart, so a short gap
+  can be missed by it; only the hourly crypto was watched live.
+- The past-minutes check got through fewer hours than planned (48 crypto hours a coin and ten index days were the plan).
+- 7,434 events had no one-winner flag loaded; for those a hit was checked by hand, a miss needs no flag.
 - The Polymarket pairs were matched by words first; a pair with quite different wording is missed.
 
 ## Files
