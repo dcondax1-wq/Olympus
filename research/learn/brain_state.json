@@ -1,13 +1,13 @@
 {
  "v": 1,
  "kind": "brain-state",
- "built": "2026-12-25 01:51 UTC",
+ "built": "2026-12-26 01:52 UTC",
  "paper_only": true,
  "market": {
   "regime": "trend",
   "regime_er5": 0.761,
-  "vix": 15.68,
-  "vix_band": "VIX 15-20",
+  "vix": 14.82,
+  "vix_band": "VIX <15",
   "prior_day": "normal",
   "as_of": "2026-12-22",
   "session": "2026-12-23",
@@ -26,23 +26,23 @@
    "from": 27936.25,
    "to": 27585.25
   },
-  "words": "trend regime, VIX 15-20; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used"
+  "words": "trend regime, VIX <15; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used"
  },
  "pillars": {
   "lit": {
    "name": "LIT (Zlarior)",
-   "confidence": 85,
+   "confidence": 100,
    "lessons": 3,
    "watching": 36,
-   "rejected": 3,
+   "rejected": 0,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "what": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
    "testing_next": "watching: LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "market_read": "in trending weeks + VIX 15-20 it has 123 past trades, avg R 0.339 vs 0.161 overall",
+   "market_read": "in trending weeks + VIX <15 it has 70 past trades, avg R 0.193 vs 0.161 overall",
    "trades": 632,
    "setups": {
     "data_end": "2026-12-23",
@@ -118,28 +118,28 @@
    "rejected": 0,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "what": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "confirmed"
    },
    "testing_next": "watching: ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "market_read": "in trending weeks + VIX 15-20 it has 246 past trades, avg R 0.445 vs 0.153 overall",
+   "market_read": "in trending weeks + VIX <15 it has 162 past trades, avg R -0.228 vs 0.153 overall",
    "trades": 1288
   },
   "blitz": {
    "name": "BLITZ",
-   "confidence": 47,
+   "confidence": 50,
    "lessons": 1,
    "watching": 5,
-   "rejected": 5,
+   "rejected": 3,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "what": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "watching"
    },
    "testing_next": "watching: BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "market_read": "in trending weeks + VIX 15-20 it has 415 past trades, avg R 0.042 vs 0.036 overall",
+   "market_read": "in trending weeks + VIX <15 it has 184 past trades, avg R -0.061 vs 0.036 overall",
    "trades": 2295
   },
   "orderflow": {
@@ -151,32 +151,32 @@
    "needs_owner_yes": 0,
    "last_learned": null,
    "testing_next": "waiting for its first trades (no data to learn from yet)",
-   "market_read": "trend regime, VIX 15-20; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used",
+   "market_read": "trend regime, VIX <15; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used",
    "trades": 0
   },
   "market": {
    "name": "MARKET (shared)",
-   "confidence": 56,
-   "lessons": 9,
-   "watching": 3,
+   "confidence": 17,
+   "lessons": 1,
+   "watching": 1,
    "rejected": 4,
    "needs_owner_yes": 0,
    "last_learned": {
     "date": "2026-11-25",
-    "what": "idea mill: 58360 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+    "what": "idea mill: 58560 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
     "status": "watching"
    },
-   "testing_next": "watching: the day after an inside day: an expansion day (1.5+ ATR) 15.0%, 21.4%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed",
-   "market_read": "trend regime, VIX 15-20; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used",
+   "testing_next": "watching: idea mill: 58560 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+   "market_read": "trend regime, VIX <15; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used",
    "trades": null
   }
  },
- "added_today": 11,
+ "added_today": 16,
  "ideamill": {
-  "made": "2026-12-25 01:51 UTC",
+  "made": "2026-12-26 01:52 UTC",
   "data_end": "2026-12-23",
-  "tested_this_week": 800,
-  "tested_total": 58360,
+  "tested_this_week": 1000,
+  "tested_total": 58560,
   "passed_discovery": 0,
   "passed_haircut": 0,
   "passed_holdouts": 0,

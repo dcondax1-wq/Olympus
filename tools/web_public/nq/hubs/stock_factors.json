@@ -1,7 +1,7 @@
 {
  "v": 1,
  "id": "stock_factors",
- "asof": "2026-12-25T02:47:53+00:00",
+ "asof": "2026-12-26T01:53:02+00:00",
  "status": "pending_prices",
  "universe": 453,
  "factors": [
@@ -735,5 +735,5 @@
   "sec": "ok (17873 insider buy rows; 0 new Form 4 buys since 2026-10-01)",
   "proof": "ok: 0 works, 10 SEC-only picks"
  },
- "seconds": 192
+ "seconds": 204
 }

@@ -3,7 +3,7 @@
  "strategy": "Opening drive (d-native OD-N template = d-playbook OPEN_DRIVE_A, 2R)",
  "start": "2026-12-23",
  "data_complete_through": "2026-12-22",
- "asof": "2026-12-25T01:53:11+00:00",
+ "asof": "2026-12-26T01:53:56+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick every fill (d-native engine)",
  "decision": {

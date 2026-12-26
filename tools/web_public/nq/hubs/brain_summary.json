@@ -1,7 +1,7 @@
 {
  "v": 1,
- "asof": "2026-12-24T21:47:54-05:00",
- "total": 1566,
+ "asof": "2026-12-25T21:04:02-05:00",
+ "total": 1510,
  "areas": [
   {
    "id": "markets",
@@ -18,8 +18,8 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 437,
-   "new7": 36
+   "n": 394,
+   "new7": 37
   },
   {
    "id": "business",
@@ -30,7 +30,7 @@
   {
    "id": "system",
    "label": "System",
-   "n": 25,
+   "n": 12,
    "new7": 0
   }
  ],
@@ -111,16 +111,16 @@
  "lessons": [
   {
    "text": "It never worked: less than +0.5R in our favour before the stop. 196 of the 2026 losing trades had this reason.",
-   "day": "2026-12-24"
+   "day": "2026-12-25"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 84 of the 2026 losing trades had this reason.",
-   "day": "2026-12-24"
+   "day": "2026-12-25"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-24"
+   "day": "2026-12-25"
   }
  ],
- "headline": "Olympus' brain: 1,566 linked notes, 69 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
+ "headline": "Olympus' brain: 1,510 linked notes, 70 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
 }

@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "lit-setups",
- "built": "2026-12-25 01:51 UTC",
+ "built": "2026-12-26 01:53 UTC",
  "paper_only": true,
  "data_end": "2026-12-23",
  "setups": 8924,
@@ -1227,8 +1227,8 @@
    "words": "displacement >= 0.6 ATR (looser)",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 300: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 314: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
    ],
    "delta": {
     "H1": {
@@ -1301,7 +1301,7 @@
    "words": "displacement >= 1.0 ATR (stricter)",
    "status": "watching",
    "already_tested": [
-    "line 480: re-fit disp 0.7/0.8/0.9 x BE 1R/1.5R/off x bank 5/8/12R (27) every month / quarter on the trailing 6 / 12 mont"
+    "line 494: re-fit disp 0.7/0.8/0.9 x BE 1R/1.5R/off x bank 5/8/12R (27) every month / quarter on the trailing 6 / 12 mont"
    ],
    "delta": {
     "H1": {
@@ -1374,8 +1374,8 @@
    "words": "sweep >= 0.3 ATR (looser)",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 300: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 314: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis"
    ],
    "delta": {
     "H1": {
@@ -1519,9 +1519,9 @@
    "words": "no inducement needed",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 300: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis",
-    "line 495: held in both periods. \"No inducement\" looked better, but the sample is thin."
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 314: - **More trades: frequency vs edge (2026-11-25, `more-trades-2026-11-25.md`, `research/moretrades/`, pre-regis",
+    "line 509: held in both periods. \"No inducement\" looked better, but the sample is thin."
    ],
    "delta": {
     "H1": {
@@ -1736,7 +1736,7 @@
    "words": "1m CISD within 15 bars",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
    ],
    "delta": {
     "H1": {
@@ -1809,9 +1809,9 @@
    "words": "a 2nd trade a day",
    "status": "watching",
    "already_tested": [
-    "line 181: - 2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live set (`research/night-1215/sessi",
-    "line 197: - 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LI",
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
+    "line 195: - 2026-12-15 NIGHT 1215 sessions, one extra NQ session slot on top of the live set (`research/night-1215/sessi",
+    "line 211: - 2026-12-11 WAVE 1211 freq-c more trades from what we have (`research/wave1211/freq-c/`, DESIGN a17e30f0): LI",
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup"
    ],
    "delta": {
     "H1": {
@@ -1884,9 +1884,9 @@
    "words": "no Monday rule",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 309: after a STOP (any / same side / opposite / 30-min cool-off / same level re-swept same session), after BE / TAR",
-    "line 662: CISD window doubled, 00:00-15:55, min target 1.0R, stop 4-120, Monday rule off): none adds money in H1. Loser "
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 323: after a STOP (any / same side / opposite / 30-min cool-off / same level re-swept same session), after BE / TAR",
+    "line 676: CISD window doubled, 00:00-15:55, min target 1.0R, stop 4-120, Monday rule off): none adds money in H1. Loser "
    ],
    "delta": {
     "H1": {
@@ -1959,9 +1959,9 @@
    "words": "only Silver Bullet hours (03-04, 10-11, 14-15 ET)",
    "status": "watching",
    "already_tested": [
-    "line 127: - 2026-12-21 FOUNDRY ICT lane (`research/foundry/ict/`, PREREG 7bd18bf6, 60 variants, $250 risk, costs in; $/m",
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 486: - Published models as taught: ICT 2022, Silver Bullet, Mech/IFVG, continuation, ATM 5m/1m with a sharp V (0.2\u2013"
+    "line 141: - 2026-12-21 FOUNDRY ICT lane (`research/foundry/ict/`, PREREG 7bd18bf6, 60 variants, $250 risk, costs in; $/m",
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 500: - Published models as taught: ICT 2022, Silver Bullet, Mech/IFVG, continuation, ATM 5m/1m with a sharp V (0.2\u2013"
    ],
    "delta": {
     "H1": {
@@ -2034,9 +2034,9 @@
    "words": "only on the True Day Open side (longs below, shorts above)",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 737: `research/ictlab/`, rules pre-registered in `research/ictlab/DESIGN.md`):** Quarterly Theory (TDO / TSO / 90 /",
-    "line 743: fail rate: LIT x1.5 on the True Day Open side (+$27.8k, 2026 eval fail 1% -> 20%) and ATLAS x1.5 in SB hours ("
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 751: `research/ictlab/`, rules pre-registered in `research/ictlab/DESIGN.md`):** Quarterly Theory (TDO / TSO / 90 /",
+    "line 757: fail rate: LIT x1.5 on the True Day Open side (+$27.8k, 2026 eval fail 1% -> 20%) and ATLAS x1.5 in SB hours ("
    ],
    "delta": {
     "H1": {
@@ -2109,9 +2109,9 @@
    "words": "no trade when the prior VIX close >= 25",
    "status": "watching",
    "already_tested": [
-    "line 278: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
-    "line 291: - **LIT high-VIX downtrend (2026-11-24, `lit-vix-downtrend-2026-11-24.md`, `research/litvix/`, pre-registered ",
-    "line 791: - 2026-12-15 Regime-gated TREND family (research/day-1215-regime-trend/, pre-registered DESIGN.md 45b7120f1, w"
+    "line 292: - **LIT gate tweaks via the setup-learning loop (2026-11-26, `lit-learns-live-2026-11-26.md`, `tools/lit_setup",
+    "line 305: - **LIT high-VIX downtrend (2026-11-24, `lit-vix-downtrend-2026-11-24.md`, `research/litvix/`, pre-registered ",
+    "line 805: - 2026-12-15 Regime-gated TREND family (research/day-1215-regime-trend/, pre-registered DESIGN.md 45b7120f1, w"
    ],
    "delta": {
     "H1": {

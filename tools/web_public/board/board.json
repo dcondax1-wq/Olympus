@@ -1,11 +1,11 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798163591,
+ "t": 1798250036,
  "src": "cloud",
  "pc": {
-  "t": 1798163238,
-  "age_s": 353,
+  "t": 1798249997,
+  "age_s": 39,
   "via": "ntfy",
   "stale": false
  },
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 106897
+   "age_s": 193342
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 106897
+   "age_s": 193342
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 106897
+   "age_s": 193342
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 106897
+   "age_s": 193342
   },
   {
    "key": "fresh25",
@@ -129,10 +129,31 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 106897
+   "age_s": 193342
   }
  ],
  "events": [
+  {
+   "id": "e6aae51e0b36",
+   "t": 1798249577,
+   "kind": "self_heal",
+   "text": "PC posts were silent 12:13-20:46 ET (512 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "b43b540ba494",
+   "t": 1798249556,
+   "kind": "weekly_review",
+   "text": "Weekly review ready (Dec 21 - Dec 25): Zlarior -$370 (4 trades, behind); ATLAS -$99 (1 tra",
+   "src": "bot"
+  },
+  {
+   "id": "f254310e6f0b",
+   "t": 1798207614,
+   "kind": "self_heal",
+   "text": "PC posts were silent 07:45-09:06 ET (81 min, ok): ran the report again",
+   "src": "bot"
+  },
   {
    "id": "0cc2b37f1123",
    "t": 1798160361,
@@ -358,8 +379,11 @@
  ],
  "open_notes": [],
  "waiting": [
-  "Phone alerts from the phone: PC link + :8444/alerts/ - BotFather token - Paste - Connect - START (or ALERTS_SETUP.bat)",
-  "Before ATLAS's first payout: free brokerage + Treasury fund for the tax pot; ask parents about HSA / dependent"
+  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+  "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
+  "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
+  "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
+  "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],
  "plan_updated": "2026-12-18",
  "bot_stopped": "bot stopped: paper numbers",
