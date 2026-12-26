@@ -1,0 +1,1749 @@
+{
+ "note": "Paper research. REAL = no outcome loses; NEAR = one rare named way to lose; BET = rules differ. Prices are real asks, all fees in, whole contracts. V8 and V10 need Polymarket, which is not open to US users.",
+ "bets": [
+  {
+   "id": "V8:RSA1024-2027",
+   "verdict": "REAL",
+   "why": "Both: verifiable prime factors of RSA-1024 first released before Jan 1 2028.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 0.9,
+   "sets": 200,
+   "min_payout_per_set": 1,
+   "cost_all_in": 196.6464,
+   "fees": 4.6464,
+   "profit": 3.3536,
+   "gap_per_set_first": 0.01676,
+   "days_locked": 371,
+   "return_pct": 1.705,
+   "annual_pct": 1.68,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXRSA1024-RSAB-28JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.72,
+     "size_at_best": 200
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7477575",
+     "token": "98028049138352650252799543127821086944883308758590993053090854167982288939235",
+     "side": "YES",
+     "best_ask": 0.24,
+     "size_at_best": 1240.61
+    }
+   ]
+  },
+  {
+   "id": "V8:RSA1024-2028",
+   "verdict": "REAL",
+   "why": "Both: verifiable prime factors of RSA-1024 first released before Jan 1 2029.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 1.6,
+   "sets": 200,
+   "min_payout_per_set": 1,
+   "cost_all_in": 197.8496,
+   "fees": 5.8496,
+   "profit": 2.1504,
+   "gap_per_set_first": 0.01074,
+   "days_locked": 737,
+   "return_pct": 1.087,
+   "annual_pct": 0.54,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXRSA1024-RSAB-29JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.56,
+     "size_at_best": 200
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7477577",
+     "token": "7889484601544366027220872061353053823399194539094082905014942863439030677577",
+     "side": "YES",
+     "best_ask": 0.4,
+     "size_at_best": 861.8
+    }
+   ]
+  },
+  {
+   "id": "V8:CRUZRUN-2026",
+   "verdict": "REAL",
+   "why": "Kalshi asks for a public announcement reported by a source; every such announcement also counts on Polymarket.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 3.6,
+   "sets": 255,
+   "min_payout_per_set": 1,
+   "cost_all_in": 254.0999,
+   "fees": 0.1912,
+   "profit": 0.9001,
+   "gap_per_set_first": 0.00425,
+   "days_locked": 6,
+   "return_pct": 0.354,
+   "annual_pct": 21.55,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXCRUZRUN-28-27JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.99,
+     "size_at_best": 255
+    },
+    {
+     "venue": "Polymarket",
+     "id": "692313",
+     "token": "95854017331080882201639663664584582750305234275166349295084578923649474671585",
+     "side": "YES",
+     "best_ask": 0.005,
+     "size_at_best": 71.4
+    }
+   ]
+  },
+  {
+   "id": "V8:BOOKERRUN-2026",
+   "verdict": "REAL",
+   "why": "Same wording as Cruz.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:37:34Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-01",
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXBOOKERRUN-28-27JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.99,
+     "size_at_best": 2
+    },
+    {
+     "venue": "Polymarket",
+     "id": "692272",
+     "token": "15495141874216560499919484262797256722436698135046452261122506723922805216854",
+     "side": "YES",
+     "best_ask": 0.008,
+     "size_at_best": 7.06
+    }
+   ]
+  },
+  {
+   "id": "V8:PNP-2027",
+   "verdict": "NEAR",
+   "why": "Kalshi accepts more bodies (any equivalent recognition body) than Polymarket's closed list.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 2.2,
+   "sets": 4799,
+   "min_payout_per_set": 1,
+   "cost_all_in": 4738.6879,
+   "fees": 142.7012,
+   "profit": 60.3121,
+   "gap_per_set_first": 0.04024,
+   "days_locked": 371,
+   "return_pct": 1.273,
+   "annual_pct": 1.25,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXPNP-32-28JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.5,
+     "size_at_best": 500
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7485957",
+     "token": "51871085082511713645583208014633074626104648916552692427167437095931479670752",
+     "side": "YES",
+     "best_ask": 0.43,
+     "size_at_best": 2788.33
+    }
+   ]
+  },
+  {
+   "id": "V8:SENATEUT-28",
+   "verdict": "NEAR",
+   "why": "Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-05",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 6.4,
+   "sets": 885,
+   "min_payout_per_set": 1,
+   "cost_all_in": 844.9942,
+   "fees": 13.4396,
+   "profit": 40.0058,
+   "gap_per_set_first": 0.07434,
+   "days_locked": 741,
+   "return_pct": 4.734,
+   "annual_pct": 2.33,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "SENATEUT-28-R",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.72,
+     "size_at_best": 31
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7735941",
+     "token": "988646135421759384117908393204571726911536423085993032725934288654695399681",
+     "side": "NO",
+     "best_ask": 0.19,
+     "size_at_best": 202.0
+    }
+   ]
+  },
+  {
+   "id": "V8:SENATECT-28",
+   "verdict": "NEAR",
+   "why": "Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-05",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 7.8,
+   "sets": 550,
+   "min_payout_per_set": 1,
+   "cost_all_in": 538.7213,
+   "fees": 3.0212,
+   "profit": 11.2787,
+   "gap_per_set_first": 0.0205,
+   "days_locked": 741,
+   "return_pct": 2.094,
+   "annual_pct": 1.03,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "SENATECT-28-R",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.071,
+     "size_at_best": 550
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7735923",
+     "token": "939110302157033723309640070423309423005722513725346784385333484902888243457",
+     "side": "NO",
+     "best_ask": 0.903,
+     "size_at_best": 1779.63
+    }
+   ]
+  },
+  {
+   "id": "V8:SENATECO-28",
+   "verdict": "NEAR",
+   "why": "Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-05",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 8.5,
+   "sets": 519,
+   "min_payout_per_set": 1,
+   "cost_all_in": 508.5996,
+   "fees": 3.6125,
+   "profit": 10.4004,
+   "gap_per_set_first": 0.02002,
+   "days_locked": 741,
+   "return_pct": 2.045,
+   "annual_pct": 1.01,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "SENATECO-28-R",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.093,
+     "size_at_best": 519
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7680239",
+     "token": "1004057585653797810305554309740856140776401351028511713669157439160260231425",
+     "side": "NO",
+     "best_ask": 0.88,
+     "size_at_best": 3307.38
+    }
+   ]
+  },
+  {
+   "id": "V8:SENATEHI-28",
+   "verdict": "NEAR",
+   "why": "Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-05",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 9.9,
+   "sets": 526,
+   "min_payout_per_set": 1,
+   "cost_all_in": 519.5128,
+   "fees": 3.5577,
+   "profit": 6.4872,
+   "gap_per_set_first": 0.01434,
+   "days_locked": 741,
+   "return_pct": 1.249,
+   "annual_pct": 0.62,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "SENATEHI-28-R",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.089,
+     "size_at_best": 25
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7795033",
+     "token": "1027310878539523143479200181568692480477605802764024686233104922993515036929",
+     "side": "NO",
+     "best_ask": 0.89,
+     "size_at_best": 3011.89
+    }
+   ]
+  },
+  {
+   "id": "V8:SENATEMD-28",
+   "verdict": "NEAR",
+   "why": "Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-05",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 7.1,
+   "sets": 300,
+   "min_payout_per_set": 1,
+   "cost_all_in": 295.3385,
+   "fees": 2.3385,
+   "profit": 4.6615,
+   "gap_per_set_first": 0.02257,
+   "days_locked": 741,
+   "return_pct": 1.578,
+   "annual_pct": 0.78,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "SENATEMD-28-R",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.1,
+     "size_at_best": 200
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7836092",
+     "token": "1217593054994856693833206127192538573195636445561495278145275247009850196225",
+     "side": "NO",
+     "best_ask": 0.87,
+     "size_at_best": 2261.175062
+    }
+   ]
+  },
+  {
+   "id": "V8:SENATENC-28",
+   "verdict": "NEAR",
+   "why": "Kalshi pays when a Republican is SWORN IN, Polymarket when he WINS: a winner who dies, resigns or is refused before Jan 2029 loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2029-01-05",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 9.1,
+   "sets": 60,
+   "min_payout_per_set": 1,
+   "cost_all_in": 59.5555,
+   "fees": 1.0054,
+   "profit": 0.4445,
+   "gap_per_set_first": 0.0134,
+   "days_locked": 741,
+   "return_pct": 0.746,
+   "annual_pct": 0.37,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "SENATENC-28-R",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.29,
+     "size_at_best": 25
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7680227",
+     "token": "1041800155214045534179129691439490679852557990216733592014388564569368822017",
+     "side": "NO",
+     "best_ask": 0.68,
+     "size_at_best": 3271.31
+    }
+   ]
+  },
+  {
+   "id": "V8:WOMAN-28",
+   "verdict": "NEAR",
+   "why": "Kalshi asks how the winner describes herself, Polymarket simply whether the winner is a woman.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-11-10",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 10.6,
+   "sets": 21,
+   "min_payout_per_set": 1,
+   "cost_all_in": 20.6592,
+   "fees": 0.2891,
+   "profit": 0.3408,
+   "gap_per_set_first": 0.01622,
+   "days_locked": 685,
+   "return_pct": 1.65,
+   "annual_pct": 0.88,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXPRESWINNERWOMAN-28-WOMAN",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.12,
+     "size_at_best": 21
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1389013",
+     "token": "75474570273267982247702321765844170309479042374729721693771467259663026860872",
+     "side": "NO",
+     "best_ask": 0.85,
+     "size_at_best": 435.0
+    }
+   ]
+  },
+  {
+   "id": "V8:OAICLIP-2026",
+   "verdict": "NEAR",
+   "why": "Kalshi: first device made with Jony Ive; Polymarket: any OpenAI clip-on. Kalshi is the narrower one.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:16Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 1.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 12.7,
+   "sets": 13,
+   "min_payout_per_set": 1,
+   "cost_all_in": 12.9111,
+   "fees": 0.0105,
+   "profit": 0.0889,
+   "gap_per_set_first": 0.0072,
+   "days_locked": 6,
+   "return_pct": 0.689,
+   "annual_pct": 41.89,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXOAIHARDWARE-27-CLIPON",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.99,
+     "size_at_best": 9822
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1295977",
+     "token": "14297574727087523604876851617000352443381479544462660285614372795163263811991",
+     "side": "YES",
+     "best_ask": 0.002,
+     "size_at_best": 8.53
+    }
+   ]
+  },
+  {
+   "id": "V8:SAXANH-2026",
+   "verdict": "NEAR",
+   "why": "Kalshi also counts an act that forces an election within 60 days before the date is set; Polymarket needs the formal dissolution.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 4.3,
+   "sets": 29,
+   "min_payout_per_set": 1,
+   "cost_all_in": 28.9186,
+   "fees": 0.022,
+   "profit": 0.0814,
+   "gap_per_set_first": 0.00324,
+   "days_locked": 6,
+   "return_pct": 0.281,
+   "annual_pct": 17.12,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXSAXANHSNAP-27-SA",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.99,
+     "size_at_best": 29
+    },
+    {
+     "venue": "Polymarket",
+     "id": "4570716",
+     "token": "78567162160923482366606413622134043821431187190105441348806200791569724271185",
+     "side": "YES",
+     "best_ask": 0.006,
+     "size_at_best": 16.35
+    }
+   ]
+  },
+  {
+   "id": "V8:FACTORP-2027",
+   "verdict": "BET",
+   "why": "Kalshi pays on one news report from one source; Polymarket needs a journal, an academy or two sources. A wrong report loses both legs.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 2.9,
+   "sets": 2081,
+   "min_payout_per_set": 1,
+   "cost_all_in": 1981.9065,
+   "fees": 32.5231,
+   "profit": 99.0935,
+   "gap_per_set_first": 0.06624,
+   "days_locked": 371,
+   "return_pct": 5.0,
+   "annual_pct": 4.92,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXFACTORP-35-28JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.8,
+     "size_at_best": 1
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7492403",
+     "token": "585688773438659645931453097359694543782029851196546008861181498511708913664",
+     "side": "YES",
+     "best_ask": 0.11,
+     "size_at_best": 1035.0
+    }
+   ]
+  },
+  {
+   "id": "V8:TOPAI-META",
+   "verdict": "BET",
+   "why": "Different scoreboards: Kalshi reads Artificial Analysis, Polymarket reads the arena.ai text board.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 11.3,
+   "sets": 200,
+   "min_payout_per_set": 1,
+   "cost_all_in": 185.5886,
+   "fees": 4.0817,
+   "profit": 14.4114,
+   "gap_per_set_first": 0.30674,
+   "days_locked": 371,
+   "return_pct": 7.765,
+   "annual_pct": 7.64,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXTOPLLMGENERAL-30JAN01-META",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.19,
+     "size_at_best": 200
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7714573",
+     "token": "727998718832852463504138453252376046532069479043541835617222106796827607041",
+     "side": "NO",
+     "best_ask": 0.48,
+     "size_at_best": 20.0
+    }
+   ]
+  },
+  {
+   "id": "V8:HUANG-2026",
+   "verdict": "BET",
+   "why": "Kalshi counts any charge in the US or Singapore, Polymarket only a US federal one.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 5.7,
+   "sets": 562,
+   "min_payout_per_set": 1,
+   "cost_all_in": 547.9949,
+   "fees": 2.1684,
+   "profit": 14.0051,
+   "gap_per_set_first": 0.0419,
+   "days_locked": 6,
+   "return_pct": 2.556,
+   "annual_pct": 155.47,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXHUANGCHARGE-27JUL01-27JAN01",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.94,
+     "size_at_best": 255
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6917418",
+     "token": "9528854533177310080213312490169050845489073195432192250911702287556608391250",
+     "side": "YES",
+     "best_ask": 0.014,
+     "size_at_best": 28.31
+    }
+   ]
+  },
+  {
+   "id": "V8:TOPAI-ZAI",
+   "verdict": "BET",
+   "why": "Different scoreboards: Kalshi reads Artificial Analysis, Polymarket reads the arena.ai text board.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:38:22Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 2.9,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 12.0,
+   "sets": 175,
+   "min_payout_per_set": 1,
+   "cost_all_in": 172.2459,
+   "fees": 1.7259,
+   "profit": 2.7541,
+   "gap_per_set_first": 0.0575,
+   "days_locked": 371,
+   "return_pct": 1.599,
+   "annual_pct": 1.57,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXTOPLLMGENERAL-30JAN01-ZAI",
+     "token": null,
+     "side": "YES",
+     "best_ask": 0.08,
+     "size_at_best": 200
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7714569",
+     "token": "847434264446557337450391550116752808831182084903198044321632422797386973185",
+     "side": "NO",
+     "best_ask": 0.851,
+     "size_at_best": 20.0
+    }
+   ]
+  },
+  {
+   "id": "V1:KXVENEZUELALEADER-26DEC31",
+   "verdict": "BET",
+   "why": "Kalshi does not mark this event as one-winner, and its rules let two people qualify (one sworn in, one serving). Two YES would pay $9 on a $10 set.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2026-12-31",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 0.0,
+   "sets": 467,
+   "min_payout_per_set": 10,
+   "cost_all_in": 4667.9222,
+   "fees": 1.1946,
+   "profit": 2.0778,
+   "gap_per_set_first": 0.007,
+   "days_locked": 5,
+   "return_pct": 0.045,
+   "annual_pct": 3.25,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-RGRE",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 4336
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-NMAD",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.014,
+     "size_at_best": 30
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-MRUB",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 914
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-MCM",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.996,
+     "size_at_best": 27021
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-JROD",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 2636
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-JGUA",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 467
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-EGON",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.998,
+     "size_at_best": 286
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-DRON",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 8287
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-DROD",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.989,
+     "size_at_best": 2
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-DJT",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 6339
+    },
+    {
+     "venue": "Kalshi",
+     "id": "KXVENEZUELALEADER-26DEC31-DFIG",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 1446
+    }
+   ]
+  },
+  {
+   "id": "V8:ZELPUTIN-2026",
+   "verdict": "BET",
+   "why": "Kalshi counts a phone call, Polymarket only a meeting in person.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:37:34Z",
+   "last_look_utc": "2026-12-26T22:41:13Z",
+   "minutes_watched": 3.6,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:13Z",
+   "seconds_between_venues": 5.0,
+   "sets": 106,
+   "min_payout_per_set": 1,
+   "cost_all_in": 105.744,
+   "fees": 0.0429,
+   "profit": 0.256,
+   "gap_per_set_first": 0.0035,
+   "days_locked": 6,
+   "return_pct": 0.242,
+   "annual_pct": 14.73,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Kalshi",
+     "id": "KXZELENSKYPUTIN-29-27",
+     "token": null,
+     "side": "NO",
+     "best_ask": 0.993,
+     "size_at_best": 37
+    },
+    {
+     "venue": "Polymarket",
+     "id": "3914548",
+     "token": "15728547789985433139632733628386149525203152862907719723482420412702311110168",
+     "side": "YES",
+     "best_ask": 0.003,
+     "size_at_best": 108.34
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:unit-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:41Z",
+   "last_look_utc": "2026-12-26T22:41:26Z",
+   "minutes_watched": 1.8,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:26Z",
+   "seconds_between_venues": 6.9,
+   "sets": 224.46,
+   "min_payout_per_set": 1,
+   "cost_all_in": 222.6722,
+   "fees": 0.4568,
+   "profit": 1.7878,
+   "gap_per_set_first": 0.00796,
+   "days_locked": 371,
+   "return_pct": 0.803,
+   "annual_pct": 0.79,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "1278998",
+     "token": "55007672139551441506930342818845430018144235889244577907506923422141879559435",
+     "side": "YES",
+     "best_ask": 0.11,
+     "size_at_best": 224.46
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1278999",
+     "token": "88225076528137010397463536074525463990238621863138318489530956995378398975839",
+     "side": "NO",
+     "best_ask": 0.88,
+     "size_at_best": 662.0
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:probable-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:41Z",
+   "last_look_utc": "2026-12-26T22:41:26Z",
+   "minutes_watched": 1.8,
+   "still_there_at_last_look": true,
+   "locked_until": "2028-01-01",
+   "utc": "2026-12-26T22:41:26Z",
+   "seconds_between_venues": 5.5,
+   "sets": 26.61,
+   "min_payout_per_set": 1,
+   "cost_all_in": 26.3107,
+   "fees": 0.0375,
+   "profit": 0.2993,
+   "gap_per_set_first": 0.01159,
+   "days_locked": 371,
+   "return_pct": 1.138,
+   "annual_pct": 1.12,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "1486017",
+     "token": "40595723252945917870644448990189919568359472938938787801895738133697029804400",
+     "side": "YES",
+     "best_ask": 0.07,
+     "size_at_best": 176.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1486019",
+     "token": "37667520174762086668132420659241412463804022716883098604893555888104597805675",
+     "side": "NO",
+     "best_ask": 0.917,
+     "size_at_best": 22.05
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:reya-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:41:26Z",
+   "minutes_watched": 1.5,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:26Z",
+   "seconds_between_venues": 8.3,
+   "sets": 127.94,
+   "min_payout_per_set": 1,
+   "cost_all_in": 127.7177,
+   "fees": 0.0054,
+   "profit": 0.2223,
+   "gap_per_set_first": 0.00196,
+   "days_locked": 6,
+   "return_pct": 0.174,
+   "annual_pct": 10.59,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "705807",
+     "token": "11464391875239611515979269680659446096405693079558327137066231106678276116591",
+     "side": "YES",
+     "best_ask": 0.001,
+     "size_at_best": 99.72
+    },
+    {
+     "venue": "Polymarket",
+     "id": "705808",
+     "token": "50346565575310273995396997144874891836871065259829083228393044602519086496922",
+     "side": "NO",
+     "best_ask": 0.997,
+     "size_at_best": 127.94
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:magicblock-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:41:39Z",
+   "minutes_watched": 1.7,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:39Z",
+   "seconds_between_venues": 1.4,
+   "sets": 51.94,
+   "min_payout_per_set": 1,
+   "cost_all_in": 51.8927,
+   "fees": 0.0047,
+   "profit": 0.0473,
+   "gap_per_set_first": 0.00091,
+   "days_locked": 6,
+   "return_pct": 0.091,
+   "annual_pct": 5.54,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "1340066",
+     "token": "9682684177587132536523635977289676008273949678632526009445807149929717186334",
+     "side": "YES",
+     "best_ask": 0.004,
+     "size_at_best": 51.94
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1340069",
+     "token": "24358133458064812539525987253485190885584055778300303018402653583652181196760",
+     "side": "NO",
+     "best_ask": 0.995,
+     "size_at_best": 150.0
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:how-many-senators-will-vote-for-the-clarity-act-20260729193533306",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:41:39Z",
+   "minutes_watched": 1.7,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:39Z",
+   "seconds_between_venues": 2.8,
+   "sets": 21.72,
+   "min_payout_per_set": 1,
+   "cost_all_in": 21.7024,
+   "fees": 0.0041,
+   "profit": 0.0176,
+   "gap_per_set_first": 0.00081,
+   "days_locked": 6,
+   "return_pct": 0.081,
+   "annual_pct": 4.93,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "3210152",
+     "token": "27574293309104117988785722816384166732256180683715968874076479908449482000352",
+     "side": "YES",
+     "best_ask": 0.009,
+     "size_at_best": 685.72
+    },
+    {
+     "venue": "Polymarket",
+     "id": "3210153",
+     "token": "31300057973877099059659385970744765053741087955200805800037055003676458212182",
+     "side": "NO",
+     "best_ask": 0.99,
+     "size_at_best": 21.72
+    }
+   ]
+  },
+  {
+   "id": "V10:every-YES:gpu-rental-prices-h200-end-of-december-2026",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 4,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:29:48Z",
+   "last_look_utc": "2026-12-26T22:41:26Z",
+   "minutes_watched": 11.6,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:39:41Z",
+   "seconds_between_venues": 4.2,
+   "sets": 5,
+   "min_payout_per_set": 1,
+   "cost_all_in": 4.9912,
+   "fees": 0.0,
+   "profit": 0.0088,
+   "gap_per_set_first": 0.00176,
+   "days_locked": 6,
+   "return_pct": 0.176,
+   "annual_pct": 10.73,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "6656719",
+     "token": "63710907736771040672995609227705200810047110214941113021684395598160036852025",
+     "side": "YES",
+     "best_ask": 0.331,
+     "size_at_best": 10.53
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6656720",
+     "token": "108394066946015525703264256561640121975756834719382438101019543923786242815328",
+     "side": "YES",
+     "best_ask": 0.329,
+     "size_at_best": 7.2
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6656721",
+     "token": "87452283184857394644585145830629006208109971092456590036760922280803835203450",
+     "side": "YES",
+     "best_ask": 0.138,
+     "size_at_best": 150.29
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6656722",
+     "token": "45709838075687090363466705736022426023159925004431727544013813424794430710875",
+     "side": "YES",
+     "best_ask": 0.08,
+     "size_at_best": 50.0
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6656723",
+     "token": "31091760035986054799568339036985587031522963451485735819747276244603228082358",
+     "side": "YES",
+     "best_ask": 0.039,
+     "size_at_best": 0.89
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6656724",
+     "token": "87218585641919420474890392118591598476193861408385035062716894866461348090970",
+     "side": "YES",
+     "best_ask": 0.05,
+     "size_at_best": 10.0
+    }
+   ]
+  },
+  {
+   "id": "V10:every-YES:bank-of-israel-decision-in-february-2027",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 4,
+   "looks_with_gap": 1,
+   "first_look_utc": "2026-12-26T22:29:56Z",
+   "last_look_utc": "2026-12-26T22:41:26Z",
+   "minutes_watched": 11.5,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-02-22",
+   "utc": "2026-12-26T22:39:55Z",
+   "seconds_between_venues": 7.6,
+   "sets": 5.95,
+   "min_payout_per_set": 1,
+   "cost_all_in": 5.9446,
+   "fees": 0.0303,
+   "profit": 0.0054,
+   "gap_per_set_first": 0.00091,
+   "days_locked": 58,
+   "return_pct": 0.091,
+   "annual_pct": 0.57,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "6404252",
+     "token": "65419845555652207032806625949273542443573835785714217816464985641203109147387",
+     "side": "YES",
+     "best_ask": 0.045,
+     "size_at_best": 30.0
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6404253",
+     "token": "4129626856296738053694114969798458111828471193771357454465591746400184718413",
+     "side": "YES",
+     "best_ask": 0.166,
+     "size_at_best": 5.95
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6404254",
+     "token": "87977472606300416376964206789113881223015978924548945292005996402362217704012",
+     "side": "YES",
+     "best_ask": 0.67,
+     "size_at_best": 701.78
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6404255",
+     "token": "70386047812846766515856166318461717115830441029474401139444455644494898450523",
+     "side": "YES",
+     "best_ask": 0.044,
+     "size_at_best": 86.19
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6404256",
+     "token": "58149998928813203656715024459877171684599867078197944777307640068310904747692",
+     "side": "YES",
+     "best_ask": 0.069,
+     "size_at_best": 55.65
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:theo-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 2,
+   "looks_with_gap": 2,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:41:26Z",
+   "minutes_watched": 1.5,
+   "still_there_at_last_look": true,
+   "locked_until": "2027-01-01",
+   "utc": "2026-12-26T22:41:26Z",
+   "seconds_between_venues": 13.2,
+   "sets": 5,
+   "min_payout_per_set": 1,
+   "cost_all_in": 4.9954,
+   "fees": 0.0004,
+   "profit": 0.0046,
+   "gap_per_set_first": 0.00091,
+   "days_locked": 6,
+   "return_pct": 0.092,
+   "annual_pct": 5.6,
+   "worth_money": false,
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "716640",
+     "token": "58800978055388023338291687246896501978356988550132031132721880889104766453130",
+     "side": "YES",
+     "best_ask": 0.004,
+     "size_at_best": 12.3
+    },
+    {
+     "venue": "Polymarket",
+     "id": "716641",
+     "token": "71915153278318190797941889362175651591092468210909531916433169254415570206157",
+     "side": "NO",
+     "best_ask": 0.995,
+     "size_at_best": 5.0
+    }
+   ]
+  },
+  {
+   "id": "V10:every-NO:largest-ipo-by-market-cap-in-2026-287",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 3,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:29:48Z",
+   "last_look_utc": "2026-12-26T22:39:41Z",
+   "minutes_watched": 9.9,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-02",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "1321561",
+     "token": "49636903774656609002827178834903567411153682608112580794161452009917896529249",
+     "side": "NO",
+     "best_ask": 0.002,
+     "size_at_best": 423.68
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1321568",
+     "token": "61590361355913039261808977467773857463172992033927119451962054854152794385073",
+     "side": "NO",
+     "best_ask": null,
+     "size_at_best": null
+    }
+   ]
+  },
+  {
+   "id": "V10:every-NO:2028-presidential-election-texas-winner",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 3,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:29:48Z",
+   "last_look_utc": "2026-12-26T22:39:41Z",
+   "minutes_watched": 9.9,
+   "still_there_at_last_look": false,
+   "locked_until": "2028-11-08",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "6311454",
+     "token": "48397995430716865223790001093933198600965384309982549139273819257873664947358",
+     "side": "NO",
+     "best_ask": 0.56,
+     "size_at_best": 146.14
+    },
+    {
+     "venue": "Polymarket",
+     "id": "6311455",
+     "token": "106315214733524668532958147533018185276513692312241040969430995133679793870998",
+     "side": "NO",
+     "best_ask": 0.41,
+     "size_at_best": 0.013168
+    }
+   ]
+  },
+  {
+   "id": "V10:every-NO:which-fighter-will-be-the-next-ufc-pound-for-pound-1-in-2026",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 3,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:29:56Z",
+   "last_look_utc": "2026-12-26T22:40:08Z",
+   "minutes_watched": 10.2,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "1090447",
+     "token": "38131461030737656906434529501780886215128685863524746077157833764166176905651",
+     "side": "NO",
+     "best_ask": 0.003,
+     "size_at_best": 251.39
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1090448",
+     "token": "38977567827873188989323274000508533645671798115532179567919537443173268436009",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 0.01
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1090451",
+     "token": "82518751654217542902636963060734202013646867003246756897851213174827764997596",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 518.035
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1090452",
+     "token": "16695216118098332794285298646607266799325992198793220296717135991478912191772",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 219.0
+    },
+    {
+     "venue": "Polymarket",
+     "id": "1090455",
+     "token": "113583306884880614759157913797066142719746560014985369278822752845950057794395",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 0.01
+    }
+   ]
+  },
+  {
+   "id": "V10:every-NO:hltv-top-20-2026-1-player",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 3,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:30:02Z",
+   "last_look_utc": "2026-12-26T22:40:08Z",
+   "minutes_watched": 10.1,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-10",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "7660290",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272648705",
+     "side": "NO",
+     "best_ask": 0.02,
+     "size_at_best": 1.0
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660291",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272648961",
+     "side": "NO",
+     "best_ask": 0.996,
+     "size_at_best": 123.1
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660293",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272649217",
+     "side": "NO",
+     "best_ask": 0.998,
+     "size_at_best": 74.83
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660294",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272649473",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660295",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272649729",
+     "side": "NO",
+     "best_ask": 0.998,
+     "size_at_best": 51.0
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660296",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272649985",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 205.0
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660297",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272650241",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660298",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272650497",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660299",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272650753",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660300",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272651009",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660301",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272651265",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660302",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272651521",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660304",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272652033",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660305",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272652289",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660307",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272652801",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660308",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272653057",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 195.83
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660309",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272653313",
+     "side": "NO",
+     "best_ask": 0.999,
+     "size_at_best": 194.71
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7660311",
+     "token": "1304058517379938441140561688661462473045108102859770851008829047871272653825",
+     "side": "NO",
+     "best_ask": 0.998,
+     "size_at_best": 47.96
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-d:will-papertrade-launch-a-token-by",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:39:41Z",
+   "last_look_utc": "2026-12-26T22:39:41Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "2363001",
+     "token": "115008148199819168371643437537991171744830495548722642633773772825962801989852",
+     "side": "YES",
+     "best_ask": 0.014,
+     "size_at_best": 14.08
+    },
+    {
+     "venue": "Polymarket",
+     "id": "2362999",
+     "token": "84108106750501831860174250494796004542269150522623981318557921471057036837391",
+     "side": "NO",
+     "best_ask": null,
+     "size_at_best": null
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-d:will-apyx-launch-a-token-by",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:39:41Z",
+   "last_look_utc": "2026-12-26T22:39:41Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "2296080",
+     "token": "109764310497173095492935573878668299102600311906657788354513989048887649479197",
+     "side": "YES",
+     "best_ask": 0.021,
+     "size_at_best": 51.22
+    },
+    {
+     "venue": "Polymarket",
+     "id": "2296078",
+     "token": "113855740979333720289944918340424693947426895819295947558049098221098893893050",
+     "side": "NO",
+     "best_ask": null,
+     "size_at_best": null
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:printr-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:39:41Z",
+   "last_look_utc": "2026-12-26T22:39:41Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2028-01-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "2090561",
+     "token": "25767511631365793777301918932192464703505196032028333199787500924683359042933",
+     "side": "YES",
+     "best_ask": 0.049,
+     "size_at_best": 1.61
+    },
+    {
+     "venue": "Polymarket",
+     "id": "2090562",
+     "token": "85139584659413094713039776812783702898851309932453198691175417225600723873316",
+     "side": "NO",
+     "best_ask": 0.939,
+     "size_at_best": 20.0
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:tuyo-fdv-above-one-day-after-launch",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:39:55Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2028-01-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "2189828",
+     "token": "64703964808050359583631720343327390421382207395125517018345875883638415546918",
+     "side": "YES",
+     "best_ask": 0.034,
+     "size_at_best": 800.32
+    },
+    {
+     "venue": "Polymarket",
+     "id": "2189829",
+     "token": "68976545178591655008974486079213904932780292993313586786426423560597840657572",
+     "side": "NO",
+     "best_ask": null,
+     "size_at_best": null
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-d:will-standx-launch-a-token-by",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:39:55Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-07-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "2315964",
+     "token": "62275192994111987144536448865301259482194065645608364629192850012102528347825",
+     "side": "YES",
+     "best_ask": 0.056,
+     "size_at_best": 730.62
+    },
+    {
+     "venue": "Polymarket",
+     "id": "2315963",
+     "token": "51352539516521401321461924091492649464180104340998167614377331967090978960980",
+     "side": "NO",
+     "best_ask": null,
+     "size_at_best": null
+    }
+   ]
+  },
+  {
+   "id": "V10:chain-n:what-price-will-ewy-hit-in-december-2026",
+   "verdict": "REAL",
+   "why": "Polymarket alone (control): same event, wider step or later date must pay when the narrower one does.",
+   "looks": 1,
+   "looks_with_gap": 0,
+   "first_look_utc": "2026-12-26T22:39:55Z",
+   "last_look_utc": "2026-12-26T22:39:55Z",
+   "minutes_watched": 0.0,
+   "still_there_at_last_look": false,
+   "locked_until": "2027-01-01",
+   "legs": [
+    {
+     "venue": "Polymarket",
+     "id": "7729775",
+     "token": "31002421339720426285080750724563508959052382744739268009684644358505316948521",
+     "side": "YES",
+     "best_ask": 0.008,
+     "size_at_best": 25.66
+    },
+    {
+     "venue": "Polymarket",
+     "id": "7562119",
+     "token": "108924431761753824134647405098209701737955728987559623650462106771000727941576",
+     "side": "NO",
+     "best_ask": 0.997,
+     "size_at_best": 100.11
+    }
+   ]
+  }
+ ]
+}
