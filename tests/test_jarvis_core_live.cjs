@@ -40,7 +40,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
   const A = async () => {
     const p = await open('renaissance/more.html', { clock: NIGHT }); await ready(p); await p.waitForFunction(() => document.querySelector('.jcore').dataset.rest === '1', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
     const a = await state(p); await p.waitForTimeout(600); const b = await state(p);
-    check('a. the core draws (frames grow), Standing by, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Standing by' && a.rest === '1', [a, b]);
+    check('a. the core draws (frames grow), the day and hour, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Thursday evening' && a.rest === '1', [a, b]);
     await p.evaluate(() => { window.__st = []; const h = document.querySelector('.jcore'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, word: 0 }; for (const k of ['hear', 'word']) { const f = J[k]; J[k] = (...x) => { window.__n[k]++; return f(...x); }; } });
     await p.click('#mic'); await p.waitForTimeout(150); const l = await state(p);
     await p.evaluate(() => { window.__rec.hear('how much', false); }); const n0 = await count(p);

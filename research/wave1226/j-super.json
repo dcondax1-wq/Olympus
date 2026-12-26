@@ -1,0 +1,63 @@
+{
+ "lane": "j-super",
+ "done": false,
+ "summary": "The supercomputer is now a command center: twelve live screens, a wall that runs all day on a TV, keys, and it can hear \"JARVIS\" across the room.",
+ "items": [
+  {
+   "t": "Twelve live screens around JARVIS, each with its one number, what it means and what it cannot tell, all from the site's own files",
+   "k": "new",
+   "p": "renaissance/super.html"
+  },
+  {
+   "t": "Accounts as room left against $ still to make, all five on one $ scale",
+   "k": "new",
+   "p": "renaissance/super-draw.js"
+  },
+  {
+   "t": "All screens at once: key A or \"show everything\"; on the phone a scrolling list under Screens",
+   "k": "new",
+   "p": "renaissance/super.html"
+  },
+  {
+   "t": "The wall: full screen for a TV, picks its screens by the hour, reads the files again every 10 minutes, dims to a clock at night",
+   "k": "new",
+   "p": "renaissance/super.html?wall=1"
+  },
+  {
+   "t": "Say or type \"show me gamma\", \"next\", \"wall mode\", \"go back\"",
+   "k": "new",
+   "p": "renaissance/super-data.js"
+  },
+  {
+   "t": "\"JARVIS, how are my accounts?\" across the room, off until switched on; words without his name are thrown away",
+   "k": "new",
+   "p": "renaissance/super-ears.js"
+  },
+  {
+   "t": "Whole page by keyboard: arrows, 1 to 9, A, W, H, V, F, Space, ? for the list",
+   "k": "new",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "An answer that is private never goes on the wall",
+   "k": "new",
+   "p": "renaissance/super.js"
+  },
+  {
+   "t": "The screen that goes with an answer lights up next to it",
+   "k": "new",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "\"Today: -\" on the accounts panel now says that no trades were reported",
+   "k": "fix",
+   "p": "renaissance/super.js"
+  }
+ ],
+ "wire": [
+  "nothing needed: super.html loads the new files itself. If sw.js lists pages by hand: renaissance/super-wall.js, super-data.js, super-draw.js, super-ears.js, super-wall.css"
+ ],
+ "left": [
+  "Voice across the room was tested with a stand-in microphone, not a real one"
+ ]
+}

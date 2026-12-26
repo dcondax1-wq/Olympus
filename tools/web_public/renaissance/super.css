@@ -51,7 +51,7 @@ body[data-state=thinking] .state i{background:var(--vio);box-shadow:0 0 16px var
 @media(max-width:1020px){
  .app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "mid" "dock";gap:10px;padding:calc(10px + var(--sat)) 16px calc(12px + var(--sab))}
  .only-p{display:inline-flex}.only-d{display:none!important}.clock{display:none}.top{gap:10px}.top .sp{margin-left:auto}.top h1{font-size:19px}
- .app>.pan{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(150px + var(--sab));max-height:62vh;background:#02070d;display:none}.pan.on{display:block}
+
  .out{max-height:40vh;padding:14px 16px}.sugg{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.sugg .ib{flex:none}.hint{margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}.done .cur{animation:none}}

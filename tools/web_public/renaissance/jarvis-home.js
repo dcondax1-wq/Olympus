@@ -6,11 +6,15 @@
  *   the keyboard    the field rides on it, the words move up, the room steps into the dark: nothing he needs is ever covered
  *   "Brief me"      about 20 seconds out loud with captions: the words light up as he says them, one light bar per line; a second tap stops
  *                   it. Voice off or refused = the same captions at reading speed. The whole brief stays as a card to read again.
- *   the questions   three, from what is true right now       the desk   every monitor as a list, the numbers, tools, settings (#settings #alerts #tools open it)
+ *   the questions   up to five: the most pressing one from his files, then what fits this hour (jarvis-log.js hourly)
+ *   the talk        jarvis-thread.js: earlier turns under the answer, "Your talks", suggestions while he types, Listen and Copy
+ *   the room rests  nobody touched it for 75 seconds = it stands still (battery); a touch, a word or a new state wakes it       the desk   every monitor as a list, the numbers, tools, settings (#settings #alerts #tools open it)
  * No 3D on this phone, or it was lost: the still picture stays and an answer's picture is drawn in the page (jarvis-ask.js). Reduce Motion: one picture per state.
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
-import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=4';
+import { hourly, hourOf } from './jarvis-log.js?v=1';
+import './jarvis-thread.js?v=1';
+import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=5';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -21,7 +25,7 @@ const TO = { listening: 'listen', thinking: 'think', speaking: 'speak', alert: '
 let room = null, front = null, list = [], place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
 const alive = () => !!room && view.dataset.on === '1';   // with no 3D the engine paints the same room, still, by itself
 const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const t = room && room.stats, x = t ? (typeof t === 'function' ? room.stats() : t).frames : NaN; return Number.isFinite(x) && x > 0 ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
-  setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); mode(); },
+  setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); awake(); mode(); },
   setLevel(v) { H.level = clamp(+v || 0, 0, 1); decay(); }, hear() { if (H.state === 'listening') { H.level = Math.min(0.85, 0.45 + H.level * 0.5); decay(); } },
   word() { H.level = Math.min(1, 0.5 + 0.4 * Math.abs(Math.sin(performance.now() * 0.013))); decay(); }, heard(t) { if (H.state === 'listening' && t) { heardT = 1; host.dataset.heard = '1'; $('jline').textContent = t; mode(); } }, setData, setSmall() {} };
 window.__jhud = H;
@@ -30,7 +34,7 @@ function send(v) { if (room) { try { room.level(v); } catch (e) { /* the picture
 function decay() { if (H.motion === 'off') { send(H.level); return; } if (!raf) { lastT = 0; raf = requestAnimationFrame(fade); } }
 function fade(t) { const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0.016; lastT = t; send(H.level); H.level *= Math.exp(-dt * 4); if (H.level < 0.012) { H.level = 0; send(0); raf = 0; return; } raf = requestAnimationFrame(fade); }
 addEventListener('jarvis:level', (e) => { const d = e.detail || {}; H.level = Math.max(H.level * 0.9, +d.in || 0, +d.out || 0); decay(); });
-function said() { const off = navigator.onLine === false; host.dataset.net = off ? '0' : '1'; host.querySelector('.jcore-s').textContent = off && H.state === 'idle' ? 'No signal. I answer from what is saved here.' : WORDS[H.state]; }
+function said() { const off = navigator.onLine === false; host.dataset.net = off ? '0' : '1'; host.querySelector('.jcore-s').textContent = off && H.state === 'idle' ? 'No signal. I answer from what is saved here.' : H.state === 'idle' ? hourOf(Date.now()).words : WORDS[H.state]; }
 addEventListener('online', said); addEventListener('offline', said);
 
 /* the numbers in "Right now" (the page's live model, ren-live.js) */
@@ -49,7 +53,7 @@ host.dataset.motion = H.motion;
 let scr = null, scrAt = 0, scrT = 0;
 async function walls() {
   if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
-  if (!scr) scr = await import('./jarvis-screens.js?v=2').catch(() => null); if (!scr) return;
+  if (!scr) scr = await import('./jarvis-screens.js?v=3').catch(() => null); if (!scr) return;
   try { list = (await scr.screens()) || []; } catch (e) { return; }
   if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
   list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
@@ -120,7 +124,11 @@ addEventListener('resize', later1); if (window.ResizeObserver) new ResizeObserve
 
 /* ------------------------------------------------------------------ the engine: after the film, asleep when nobody sees it */
 const film = () => R.classList.contains('oly-intro-on') || R.classList.contains('forge-on');
-function run1() { if (!room) return; try { if (D.hidden || film() || (deskIn && H.state === 'idle')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
+function run1() { if (!room) return; try { if (D.hidden || film() || nap || R.classList.contains('talks-on') || (deskIn && H.state === 'idle')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
+/* nobody touched it for a while: the room stands still, the phone stays cool */
+let nap = false, napT = 0; const REST = 75e3;
+function awake() { clearTimeout(napT); napT = setTimeout(() => { if (H.state !== 'idle' || H.talk) { awake(); return; } nap = true; run1(); }, REST); if (nap) { nap = false; run1(); } }
+for (const k of ['pointerdown', 'keydown', 'scroll', 'jarvis:ask']) addEventListener(k, awake, { passive: true }); awake();
 function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : '1'; lay(); }
 function mount() {
   if (room || film() || !window.ROOM) return;
@@ -131,13 +139,13 @@ function mount() {
 new MutationObserver(() => { mount(); run1(); }).observe(R, { attributes: true, attributeFilter: ['class'] }); D.addEventListener('visibilitychange', run1);
 
 /* ------------------------------------------------------------------ today's files (now.js of the page's one JARVIS, asked once a minute) */
-let W = null, N = null, at = 0, busy = null;
+let SAY = null, W = null, N = null, at = 0, busy = null;
 const model = () => (window.REN && window.REN.last ? window.REN.last.m : null);
 function read(force) {
   if (busy) return busy; if (!force && W && Date.now() - at < 60e3) return Promise.resolve();
   busy = (async () => {
     const J = window.JARVIS_SMART; if (!J) return; await J.ready; if (!J.now) return;
-    const r = await Promise.all([J.now.world(), J.now.night()]); W = r[0]; N = r[1]; at = Date.now();
+    const r = await Promise.all([J.now.world(), J.now.night()]); W = r[0]; N = r[1]; at = Date.now(); if (J.watch && !SAY) { SAY = await J.watch.speak().catch(() => null); J.watch.visit(); }
   })().catch(() => {}).then(() => { busy = null; });
   return busy;
 }
@@ -146,10 +154,12 @@ function planner() {                                                // today's o
 }
 function draw() {
   let h = null, qs = []; try { h = headOf(W, N, model()); qs = questionsOf(W, N, window.JPAGE ? window.JPAGE.asked() : []); } catch (e) { /* the page's own three stay */ }
+  if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: SAY.label }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
   if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
   else { delete host.dataset.said; const b = H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }
-  if (qs.length === 3 && W) {
+  if (qs.length && W) {
+    qs = hourly(qs, Date.now(), window.JPAGE ? window.JPAGE.asked() : []); if (window.JTALKS) window.JTALKS.picks(qs);
     const S = $('sugg'), key = JSON.stringify(qs); if (S.dataset.k !== key) {
       S.dataset.k = key; S.textContent = '';
       qs.forEach((x) => { const b = document.createElement('button'), t = document.createElement('b'), w = document.createElement('small'); b.type = 'button'; b.className = 'rm-chip'; b.dataset.q = x.q; t.textContent = x.q; w.textContent = x.why; b.append(t, w); S.append(b); });
@@ -222,6 +232,6 @@ window.JHOME = { refresh, brief, stop, front: show, get room() { return room; },
 function toHash() { const id = location.hash.slice(1), box = { settings: 'setBox', alerts: 'setBox', tools: 'toolsBox' }[id]; if (!box) return; $(box).open = true; setTimeout(() => { try { $(id === 'tools' ? 'toolsBox' : id).scrollIntoView({ block: 'start' }); scrollBy(0, -16); } catch (e) { /* stays */ } }, 60); }
 addEventListener('hashchange', toHash); toHash();
 let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { if (Date.now() - at > 60e3) refresh(); else draw(); }, 200); };
-addEventListener('ren:data', later); addEventListener('pageshow', later); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } } else later(); });
+addEventListener('ren:data', later); addEventListener('pageshow', later); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } } else { awake(); said(); later(); } });
 addEventListener('jarvis:smart', refresh); draw(); if (window.JARVIS_SMART) refresh();
 mount(); mode(); said(); walls(); dim();

@@ -21,8 +21,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=4">
-<link rel="stylesheet" href="jarvis-home.css?v=3"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
+<link rel="stylesheet" href="jarvis-home.css?v=4"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
 <link rel="preload" as="image" href="assets/jarvis-room-still.webp?v=1" fetchpriority="high">
+<link rel="modulepreload" href="../jarvis/chain.js?v=23"><!-- the brain starts loading with the page, not after it -->
+<script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
+   A "?t=" request (must be fresh) only shares another fresh one; a plain request may take the fresh one too, and then leaves a copy for the times with no signal (sw.js keeps plain requests only) */
+(function(){var F=window.fetch,M={};if(!F||!window.Response)return;
+  function keep(h,r){try{if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;var c=r.clone();caches.keys().then(function(k){k=k.filter(function(x){return /^le-public-/.test(x);}).pop();return k&&caches.open(k).then(function(x){return x.put(h,c);});}).catch(function(){});}catch(e){}}
+  window.fetch=function(u,o){
+  try{var a=typeof u==="string"?new URL(u,location.href):null,q=a?a.search:"",t=/^\?t=\d+$/.test(q);
+    if(!a||a.origin!==location.origin||!/\.json$/.test(a.pathname)||(q&&!t)||(o&&(o.headers||o.body||(o.method&&o.method!=="GET"))))return F.apply(this,arguments);
+    var k=a.pathname,h=M[k],s=o&&o.signal,old=!h||Date.now()-h.t>15e3||(t&&!h.fresh);
+    if(old){var c={};for(var n in o||{})if(n!=="signal")c[n]=o[n];h=M[k]={t:Date.now(),fresh:t,p:F(u,c)};var mine=h,drop=function(){if(M[k]===mine)delete M[k];};h.p.then(function(r){if(!r.ok)drop();},drop);}
+    var got=h.p.then(function(r){return r.clone();});
+    if(!t&&!old&&h.fresh)got=got.then(function(r){if(!r.ok)return F(u,o);if(!h.kept){h.kept=1;keep(a.href,r);}return r;},function(){return F(u,o);});
+    if(!s)return got;
+    return new Promise(function(ok,no){function stop(){no(new DOMException("Aborted","AbortError"));}if(s.aborted)return stop();s.addEventListener("abort",stop,{once:true});got.then(ok,no);});
+  }catch(e){return F.apply(this,arguments);}};})();</script>
 </head>
 <body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
@@ -34,6 +49,7 @@
     <header class="rm-top">
       <a class="rm-ic" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
       <h1 id="jh">JARVIS</h1>
+      <button class="rm-ic" type="button" id="toLog" aria-label="Your talks" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.200 9.500A8.250 8.250 0 1 1 3.750 13M4 5v4.700h4.700M12 8v4.400l3 1.800"/></svg></button>
       <button class="rm-ic" type="button" id="toDesk" aria-label="Monitors, tools and settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg></button>
     </header>
     <div class="rm-stage" id="stage">
@@ -49,6 +65,7 @@
       <span class="q" id="ansq"></span>
       <span id="ansa"></span>
       <span class="afrom" id="ansFrom" hidden></span>
+      <div class="atools" id="atools"><button type="button" id="aSay" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/></svg><span>Listen</span></button><button type="button" id="aCopy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 5.500A1.500 1.500 0 0 0 13.500 4h-8A1.500 1.500 0 0 0 4 5.500v8A1.500 1.500 0 0 0 5.500 15"/></svg><span>Copy</span></button></div>
       <div class="fix" id="fix" hidden>
         <p class="req" id="fixReq"></p>
         <div class="bbtns"><button type="button" class="pri" id="fixSend">Send to Claude</button></div>
@@ -73,13 +90,14 @@
       </div>
       <div class="rm-first" id="first">
         <button class="rm-chip" type="button" id="brief" aria-pressed="false"><svg class="bplay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.200 4.500A.8.8 0 0 0 8 5.200z"/><path class="s" d="M7 6.500h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V7a.5.5 0 0 1 .5-.5z"/></svg><b id="briefb">Brief me</b><span id="briefs">20 seconds</span></button>
-        <a class="rm-chip" id="toSuper" href="super.html"><b>Open the supercomputer</b><small>Full screen. Talk to it</small></a>
         <div class="sugg" id="sugg">
           <button type="button" class="rm-chip" data-q="What should I do today?"><b>What should I do today?</b><small>From your plan and your planner</small></button>
           <button type="button" class="rm-chip" data-q="How are my accounts?" data-a="accounts"><b>How are my accounts?</b><small>Balance, room and what is left to pass</small></button>
           <button type="button" class="rm-chip" data-q="How close is ATLAS to payout?" data-a="payout"><b>How close is ATLAS to payout?</b><small>The first one is $250</small></button>
         </div>
+        <a class="rm-chip" id="toSuper" href="super.html"><b>Open the supercomputer</b><small>Full screen. Talk to it</small></a>
       </div>
+      <div class="rm-pick" id="pick" role="group" aria-label="Suggestions" hidden></div>
       <p class="vhint" id="vhint" role="status" hidden></p>
       <form class="ask" id="ask" role="search">
         <label class="sr-only" for="q">Ask JARVIS</label>
@@ -94,7 +112,7 @@
       <ul class="mons" id="mons" aria-label="The monitors"></ul>
       <div class="jlight"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line -->
       <details class="hs-fold jfold" id="factsBox"><summary>Right now<small id="factsHint"></small></summary><div class="jcore-facts" id="jfacts" aria-label="Your accounts, the bots and what is next"></div></details>
-      <details class="hs-fold jfold" id="histBox" hidden><summary>Earlier answers</summary><ol class="jhist" id="hist" aria-label="Earlier answers" hidden></ol></details>
+      <button class="deskrow" type="button" id="deskLog"><b>Your talks</b><small id="logHint"></small></button>
       <details class="hs-fold" id="toolsBox"><summary>Tools<small>7</small></summary>
         <div class="card links">
       <a href="hubs/brain.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2.2h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9v-6"/><path d="M7.5 15h9"/></svg></span><span class="t"><b>Research</b><span>Every research note and test, as a galaxy</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -153,7 +171,7 @@
 <script src="hs.js?v=1"></script>
 <script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
 <script type="module" src="jarvis-ask.js?v=2"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=4"></script><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-home.js?v=5"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -268,30 +286,13 @@
   /* THE BRAIN (owner 2026-12-19 "I want jarvis back. Our smart jarvis we had"): ../jarvis/chain.js = the old JARVIS's order on this page:
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
-  var bp = null;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=24").then(function (m) { pill(); return m; }, function () { return null; }); return bp; }
+  var bp = null, brainIn = 0;
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=24").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
-  /* the earlier answers (this visit, kept for the session on this phone only): newest first, 5 shown, a tap opens one in full */
-  var HKEY = "jarvis.chat.v1", H = [], shown = false;
-  try { H = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); if (!Array.isArray(H)) H = []; } catch (e) { H = []; }
-  function renderHist() {
-    var L = $("hist"), from = shown ? 1 : 0; L.textContent = "";
-    H.slice(from, from + 5).forEach(function (h) {
-      if (!h || typeof h.q !== "string" || typeof h.a !== "string") return;
-      var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
-      b.textContent = h.q; s.textContent = h.a; li.appendChild(b); li.appendChild(s);
-      li.addEventListener("click", function () { li.classList.toggle("open"); });
-      L.appendChild(li);
-    });
-    L.hidden = !L.children.length; $("histBox").hidden = L.hidden;
-  }
-  function remember(q, a) {
-    H.unshift({ q: String(q).slice(0, 200), a: String(a).slice(0, 1500) }); H = H.slice(0, 6); shown = true;
-    try { sessionStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) { /* not kept */ }
-    renderHist();
-  }
-  renderHist();
+  /* his talks: jarvis-log.js keeps them (this phone only, 60 days), jarvis-thread.js shows them; it may load a moment after the first answer */
+  var early = [], lastR = null;
+  function remember(q, a) { var x = { q: String(q), a: String(a), from: lastR && lastR.from, links: lastR && lastR.links }; if (window.JTALKS) window.JTALKS.add(x); else early.push(x); }
   /* the brain's control replies: true = this one is not read aloud */
   function control(c) {
     if (c === "ai_setup") { openCard(true); return false; }
@@ -304,7 +305,12 @@
      brief = the "Brief me" chip (the brain's morning briefing) */
   function show(q, kind, spoken, brief, turn) {   /* turn = the open line (jarvis-ask.js): it gets the reply and says it itself */
     if (window.JHOME) { if (/^(brief me|give me (my|the) brief(ing)?|morning brief(ing)?)[.!]?$/i.test(String(q).trim())) { window.JHOME.brief(); return; } window.JHOME.stop(); }
-    var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS;
+    var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS; lastR = null;
+    if (!J && !brainIn) {   /* asked while the brain is still arriving: it waits for it (6 seconds at most), so the first answer is the smart one */
+      tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null); box.dataset.busy = "1"; put("Thinking\u2026"); if (window.__jhud) window.__jhud.setState("thinking");
+      var go = function () { if (brainIn < 2) brainIn = Math.max(brainIn, 1); if (my === seq) show(q, kind, spoken, brief, turn); else if (turn) turn({ text: "" }); };
+      Promise.race([brainGo(), new Promise(function (ok) { setTimeout(ok, 6000); })]).then(go); return;
+    }
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
     box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
@@ -315,6 +321,7 @@
       var text = r && r.text ? r.text : "I could not answer that one.";
       put(text);
       links(r && r.openRequest ? r.links.filter(function (l) { return l.href !== r.openRequest.href; }) : r && r.links); deep(q, r); from(r); fixit(r); if (X) X.reply(r, q); land(); tell("reply", { text: text, from: r && r.from });
+      lastR = r || null;
       if (!(r && r.private)) remember(q, text);   /* his notes, Personal, Google: never kept in the list of earlier answers */
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
@@ -399,17 +406,18 @@
     if (!ttsP) ttsP = import("../jarvis/tts.js").then(function (T) { return T.createSpeaker({}); }).catch(function () { return null; });
     return ttsP;
   }
-  function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (e) { /* done */ } talk = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
+  function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (e) { /* done */ } talk = null; tell("voice", { on: false }); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
   function say(text) {
     if (!speakOn() || !text || !window.speechSynthesis) return false;
     var mine = seq;
-    var end = function () { if (window.__jhud && !rec && mine === seq) window.__jhud.setState("idle"); };
+    var end = function () { tell("voice", { on: false }); if (window.__jhud && !rec && mine === seq) window.__jhud.setState("idle"); };
     speaker().then(function (sp) {
       if (mine !== seq || rec) return;   /* a newer question already took over */
       if (window.__jhud) window.__jhud.setState("speaking");
       try {
         if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end, onboundary: function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); } });
         else { var u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; u.onboundary = function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); }; speechSynthesis.speak(u); }
+        tell("voice", { on: true });
       } catch (e) { end(); }
     });
     return true;
@@ -445,7 +453,7 @@
     };
     r.onend = function () {
       if (rec === r) stop();
-      if (heard) { note(""); var q = heard; heard = ""; show(q, null, true); }
+      if (heard) { note(""); var q = heard; heard = ""; $("q").value = ""; show(q, null, true); }
     };
     try { r.start(); } catch (e) { rec = null; listening(false); note("Voice could not start. Tap the mic to try again."); }
   });
@@ -467,8 +475,8 @@
   brainGo().then(function (m) { if (m || window.JARVIS_ANSWERS) ready(); else addEventListener("jarvis:answers", ready, { once: true }); });
   setTimeout(ready, 6000);
   /* for jarvis-home.js (Brief me): the same voice, the same card, the same list of earlier answers */
-  window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: function () { heard = ""; if (rec) stop(); }, speaker: speaker, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); if (rec) stop(); }, show: show, asked: function () { return H.map(function (h) { return h && h.q; }); },
-    card: function (q, text, src, list) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
+  window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: function () { heard = ""; if (rec) stop(); }, speaker: speaker, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); if (rec) stop(); }, show: show, say: say, early: function () { return early.splice(0); }, asked: function () { return window.JTALKS ? window.JTALKS.recent() : []; },
+    card: function (q, text, src, list) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); lastR = { from: src }; remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
