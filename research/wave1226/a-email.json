@@ -1,6 +1,6 @@
 {
  "lane": "a-email",
- "done": false,
+ "done": true,
  "summary": "A new service you can hand a local shop: ready email and text campaigns for 12 trades, changed on your phone, checked, and saved as one pack. Nothing is sent from it.",
  "items": [
   {
@@ -52,6 +52,11 @@
    "t": "The same pack from one client file on the command line, so the agency machine can make it",
    "k": "new",
    "p": "agency/email/cli.mjs"
+  },
+  {
+   "t": "Walked through on 4 screen sizes in dark and light: no console errors, nothing wider than the screen, no small text or weak contrast found",
+   "k": "test",
+   "p": "agency/email/index.html"
   },
   {
    "t": "11 automatic tests cover the words, the legal lines, the checks, the zip and that the page cannot send anything",
