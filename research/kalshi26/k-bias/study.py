@@ -19,15 +19,16 @@ def rows(fn):
 
 def load():
     fees = json.load(open(f"{OUT}/fees.json")); K = {}
-    for fn in ("hist_candles.json.gz", "hist_candles2.json.gz", "candles.json.gz"):
+    for fn in ("hist_candles.json.gz", "candles.json.gz"):
         if os.path.exists(f"{OUT}/{fn}"): K.update(json.load(gzip.open(f"{OUT}/{fn}", "rt")))
     A = {}
-    for fn in ("live.jsonl.gz", "hist.jsonl.gz", "hist2.jsonl.gz"):
+    for fn in ("live.jsonl.gz", "hist.jsonl.gz"):
         for m in rows(fn): A.setdefault(m["t"], m)
     return A, K, fees
 
 
-def part(m): return "pick" if m["ct"] < NOV5 else "check"
+DEC8 = calendar.timegm((2026, 12, 8, 5, 0, 0))
+def part(m): return ("pick" if m["ct"] < NOV5 else "check") if m["k"].startswith("say") else None if m["ct"] < NOV5 else "pick" if m["ct"] < DEC8 else "check"
 
 
 def quote(k, t):
@@ -39,6 +40,13 @@ def quote(k, t):
     nb, na = b, a
     if i + 1 < len(T) and T[i + 1] - t <= H + 1: nb, na = k[str(T[i + 1])][0], k[str(T[i + 1])][2]
     return b, a, nb, na, T[i]
+
+
+def first_book(m, k):
+    """the first full hour, at least one hour after the open, with both sides quoted and a spread of 6c or less"""
+    for t in sorted(map(int, k)):
+        b, a = k[str(t)][1], k[str(t)][3]
+        if m["ot"] + H <= t < m["ct"] and b and a and 0 < b < a < 1 and a - b <= .0601: return t
 
 
 def words(A):
@@ -59,7 +67,10 @@ def bets(which):
         if not m or not k or part(m) != which: continue
         look[m["k"]] += 1
         mult = fees.get(m["s"], [0, 1])[1]
-        for T, t in dec_times(m).items():
+        D = dec_times(m); fb = first_book(m, k)
+        if fb: D["first hour with a real book"] = fb
+        for T, t in D.items():
+            if T.endswith("day in its name") and T[:4] != "8 AM" and t > max(map(int, k)) + 30 * H: continue
             q = quote(k, t)
             if not q: continue
             b, a, nb, na, qt = q; mid = (a + b) / 2; y = m["res"] == "yes"

@@ -46,5 +46,13 @@ def dec_times(m):
     out["1 h after it opened"] = o + 3600; out["1 day after it opened"] = o + 86400; out["7 days after it opened"] = o + 7 * 86400
     d = tdate(m["e"])
     if d: out["8 AM NY on the day in its name"] = d
+    if d and m["k"].startswith("say"):
+        for h, w in ((4, "12 PM"), (8, "4 PM"), (11, "7 PM")): out[f"{w} NY on the day in its name"] = d + h * 3600
     if not m["early"]: out["1 day before the fixed end"] = m["ct"] - 86400; out["6 h before the fixed end"] = m["ct"] - 6 * 3600
     return {k: t for k, t in out.items() if o + 3000 <= t < m["ct"]}
+
+
+def life(m):
+    """hours to fetch for a "say" market: from the open, at most 15 days, and the whole named day"""
+    H = 3600; a = m["ot"] // H * H; d = tdate(m["e"]) or a
+    return a, min(m["ct"] // H * H + H, max(a + 15 * 24 * H, 0) if d < a + 14 * 86400 else d + 14 * H)
