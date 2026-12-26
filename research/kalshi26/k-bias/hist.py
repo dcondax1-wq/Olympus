@@ -1,4 +1,4 @@
-"""step 1b + 2b: older "say" markets (closed before Nov 5 2026). Listings are cheap (1,000 markets a request, they also give each word's own record);
+"""step 1b + 2b: older markets ("say" kinds; `python hist.py 150 other` for politics, entertainment, science, companies) (closed before Nov 5 2026). Listings are cheap (1,000 markets a request, they also give each word's own record);
 prices cost one request a market, so a random sample (seed 26): events drawn series by series in turn, 2 words an event, in random order so any stop leaves a fair sample."""
 import collections, gzip, json, random, sys, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -6,18 +6,21 @@ from common import *
 import kx
 H = 3600; HI = calendar.timegm((2026, 11, 5, 0, 0, 0))
 S = kx.get("series", include_volume="true")["series"]
-ser = [s["ticker"] for s in sorted((s for s in S if s["category"] == "Mentions"), key=lambda s: -(f(s.get("volume_fp")) or 0))][:34]
+SAY = "other" not in sys.argv; TAG = "" if SAY else "2"
+TAKE = {"Mentions": 34} if SAY else {"Politics": 9, "Entertainment": 12, "Science and Technology": 5, "Companies": 3}
+by = lambda c: [s["ticker"] for s in sorted((s for s in S if s["category"] == c), key=lambda s: -(f(s.get("volume_fp")) or 0))]
+cat = {t: c for c, n in TAKE.items() for t in by(c)[:n]}; ser = list(cat)
 def listing(tk):
     r, cur = [], None
     for _ in range({"KXTRUMPMENTION": 4, "KXNBAMENTION": 2, "KXNFLMENTION": 2, "KXTRUMPMENTIONB": 2}.get(tk, 1)):
         q = dict(series_ticker=tk, limit=1000)
         if cur: q["cursor"] = cur
         d = kx.get("historical/markets", **q) or {}
-        r += [slim(m, "Mentions", tk) for m in d.get("markets", []) if m.get("result") in ("yes", "no")]; cur = d.get("cursor")
+        r += [slim(m, cat[tk], tk) for m in d.get("markets", []) if m.get("result") in ("yes", "no")]; cur = d.get("cursor")
         if not cur: break
     print(time.strftime("%H:%M:%S"), tk, len(r), len({m["e"] for m in r}), flush=True); return r
 with ThreadPoolExecutor(4) as p: L = [m for r in p.map(listing, ser) for m in r]
-with gzip.open(f"{OUT}/hist.jsonl.gz", "wt") as o:
+with gzip.open(f"{OUT}/hist{TAG}.jsonl.gz", "wt") as o:
     for m in L: o.write(json.dumps(m) + "\n")
 print("listed", len(L), flush=True)
 rng = random.Random(26); ev = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -31,7 +34,7 @@ while any(ev.values()):
         if ev[s]: Q += ev[s].pop()[1]
 print("drawn order", len(Q), flush=True)
 K, lock, n = {}, threading.Lock(), [0]
-def save(): json.dump(K, gzip.open(f"{OUT}/hc.tmp", "wt")); os.replace(f"{OUT}/hc.tmp", f"{OUT}/hist_candles.json.gz")
+def save(): json.dump(K, gzip.open(f"{OUT}/hc{TAG}.tmp", "wt")); os.replace(f"{OUT}/hc{TAG}.tmp", f"{OUT}/hist_candles{TAG}.json.gz")
 def one(m):
     if os.path.exists(f"{OUT}/stop_hist"): return
     T = dec_times(m); lo, hi = min(T.values()) // H * H - 8 * H, max(T.values()) // H * H + 3 * H
