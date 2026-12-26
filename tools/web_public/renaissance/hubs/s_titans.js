@@ -106,7 +106,7 @@ const hub = {
       update(t, dt) {
         if (!held && go) { const i = Math.min(n - 1, Math.max(0, Math.floor((t - .6) / 5 * n))); if (i !== at) { setQ(i); if (scr) scr.value(i); } }      // once on opening: 2017 to now in five seconds
         const k = dt ? 1 - Math.exp(-dt * 8) : 1; for (const q of T) for (let j = 0; j < 3; j++) q.v[j] += (q.to[j] - q.v[j]) * k;
-        pose(); const more = labelsOn(); for (const q of T) q.tg.hide = !q.has || !(more || q.tg.key);
+        pose(); const more = labelsOn(), c = camera.position; for (const q of T) { q.tg.hide = !q.has || !(more || q.tg.key); q.tg.el.classList.toggle('is-r', q.x * c.z - q.z * c.x > 0); }
       },
     }, { redraw: ctx.redraw, dist: 260, hw: 53, hh: 74 });
   },

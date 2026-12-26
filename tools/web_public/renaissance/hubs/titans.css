@@ -12,3 +12,4 @@ body.hub-titans { --ti-p: #6FE3D2; --ti-c: #FF9468; --ti-s: #B9C6D6; }
 .ti-t small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hub-dim); }
 .ti-t .p { color: var(--ti-p); } .ti-t .c { color: var(--ti-c); }
 body.hub-titans .hub-tag > span { transform: translate(-50%, -18px); margin-left: -8px; }
+body.hub-titans .hub-tag.is-r > span { transform: translate(50%, -18px); margin: 0 -8px 0 0; }      /* right half: anchored from the right, so the edge of the phone never pushes a name onto its neighbour */

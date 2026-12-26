@@ -1,6 +1,6 @@
 /* Data hub "Short side" (wave 12-26, d-short). Seventeen icebergs in a polar sea at night: the ice UNDER the water is the share of the day's
  * trading that was sold short (FINRA daily short sale volume), the ice above it is the rest, both to the same scale. The big berg is the plain
- * average of the 15 biggest names, the ring of small ones is QQQ and each name. The bright ring on a berg is its own usual share (the year before that day).
+ * average of 15 big names, the ring of small ones is QQQ and each name. The bright ring on a berg is its own usual share (the year before that day).
  * The slider walks 1,500 trading days; every height on the screen is that day's number. Data: nq/hubs/shortside.json. Nothing here is typed in. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, NOISE, noiseTile, filmed, sheet } from './filmkit.js?v=2';
@@ -105,7 +105,7 @@ const hub = {
     sheet('');
     const b = d.big[d.n], u = d.use.big(d.n), rk = d.rank[d.n];
     const how = rk == null ? '' : rk >= 80 ? ', higher than on ' + rk + '% of days in the past year' : rk <= 20 ? ', lower than on ' + (100 - rk) + '% of days in the past year' : '. That is a normal day: ' + p0(u) + ' is usual';
-    return p0(b) + ' of the trading in the 15 biggest names was sold short on ' + day(d.days[d.n]) + how + '.';
+    return p0(b) + ' of the off-exchange trading in 15 big Nasdaq names was sold short on ' + day(d.days[d.n]) + how + '.';
   },
   text(d) { words(d, d.n); reading(d); },
   build(ctx, d) {
@@ -139,7 +139,7 @@ const hub = {
       b.tu = s == null ? 0.01 : h * (1 - s / 1000); b.td = s == null ? 0.01 : h * s / 1000; b.ts = u == null ? 0 : h * u / 1000; b.hot = s != null && u != null ? H.clamp((s - u) / 120, 0, 1) : 0;
     }); aim();
     const V = (x, y, z) => new THREE.Vector3(x, y, z), tags = [];
-    const hero = bergs[0], tS = { el: ctx.tag('', '#8FE3FF', 'l'), p: V(0, 0, 0), key: 1 }, tU = { el: ctx.tag('', '#CFF6FF', 'r'), p: V(0, 0, 0), key: 1 }; tags.push(tS, tU);
+    const hero = bergs[0], tS = { el: ctx.tag('', '#8FE3FF', 'l'), p: V(0, 0, 0), key: 1 }, tU = { el: ctx.tag('', '#CFF6FF', 'r'), p: V(0, 0, 0), key: 1 }, tN = { el: ctx.tag('Average of 15', '#CFF6FF'), p: V(0, 0, 0), key: 1 }; tags.push(tS, tU, tN);      // the big berg says what it is: it was read as QQQ
     for (const b of bergs.slice(1)) { b.tag = { el: ctx.tag(b.id), p: V(b.x, 4, b.z) }; tags.push(b.tag); }
     const label = () => {
       tS.el.firstChild.textContent = p1(hero.s) + ' sold short'; tU.el.firstChild.textContent = hero.u == null ? '' : p0(hero.u) + ' is usual'; tU.hide = hero.u == null; tS.w = tU.w = null;
@@ -147,7 +147,7 @@ const hub = {
       for (const b of bergs.slice(1)) { b.tag.key = far.includes(b) ? 1 : 0; b.tag.hide = b.s == null; }
     }; label();
     ctx.scrub({ label: 'Walk through the days', n: d.days.length, value: d.n, walk: true, fmt: (i) => day(d.days[i]).slice(4) + ' ' + String(d.days[i]).slice(0, 4), on: (i) => { cur = i; aim(); label(); words(d, i); if (ctx.still) ctx.redraw(); } });
-    const picks = () => bergs.filter((b) => b.s != null).map((b) => ({ at: () => V(b.x, -b.dn * 0.3, b.z), kick: day(d.days[cur], true), title: b.id === 'big' ? 'The 15 biggest names' : d.names[b.id] + ' (' + b.id.replace('QQQ', 'Nasdaq-100') + ')', color: '#8FE3FF',
+    const picks = () => bergs.filter((b) => b.s != null).map((b) => ({ at: () => V(b.x, -b.dn * 0.3, b.z), kick: day(d.days[cur], true), title: b.id === 'big' ? '15 big names, average' : d.names[b.id] + ' (' + b.id.replace('QQQ', 'Nasdaq-100') + ')', color: '#8FE3FF',
       rows: [['Sold short', p1(b.s)], ['Usual', b.u == null ? '' : p1(b.u)], ['Against usual', b.u == null ? '' : place(b.s, b.u)], ...openRow(d, b.id, cur)] }));
     let grown = ctx.still ? 1 : 0;
     const B = {
@@ -161,7 +161,9 @@ const hub = {
           if (b.tag) b.tag.p.set(b.x, b.up * g + 1.5, b.z);
         }
         ringM.uniforms.uA.value = 0.85 * H.smooth(0.6, 1, grown);
-        tS.p.set(0, -hero.dn * g, 0); const c = camera.position, L = Math.hypot(c.x, c.z) || 1; tU.p.set(-hero.ring.scale.x * c.z / L, hero.ring.position.y, hero.ring.scale.x * c.x / L);
+        tS.p.set(0, -hero.dn * g, 0); tN.p.set(0, hero.up * g + 1.5, 0); const c = camera.position, L = Math.hypot(c.x, c.z) || 1;
+        for (const b of bergs.slice(1)) b.tag.el.classList.toggle('is-r', b.x * c.z - b.z * c.x < 0);      // a small berg's name points away from the big one
+         tU.p.set(-hero.ring.scale.x * c.z / L, hero.ring.position.y, hero.ring.scale.x * c.x / L);
       },
       dispose() { tex.dispose(); },
     };
@@ -191,7 +193,7 @@ function words(d, i) {
 /** what does not change: history, open bets, what NQ did next, the plain verdict, source */
 function reading(d) {
   const W = 1000, HH = 128, lo = 300, hi = 600, wk = []; for (let i = 4; i <= d.n; i += 5) { const a = d.big.slice(i - 4, i + 1).filter((x) => x != null); if (a.length) wk.push([i, a.reduce((x, y) => x + y, 0) / a.length]); }
-  const s = svg('svg', { class: 'sk-hist', viewBox: `0 0 ${W} ${HH}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Weekly average share sold short in the 15 biggest names since ' + String(d.days[0]).slice(0, 4) });
+  const s = svg('svg', { class: 'sk-hist', viewBox: `0 0 ${W} ${HH}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Weekly average share sold short in 15 big Nasdaq names since ' + String(d.days[0]).slice(0, 4) });
   const X = (i) => (W * i) / d.n, Y = (v) => HH - (HH * (v - lo)) / (hi - lo), line = wk.map(([i, v], k) => (k ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   for (const v of [400, 500]) s.append(svg('line', { x1: 0, x2: W, y1: Y(v), y2: Y(v) }));
   s.append(svg('path', { d: line + `L${W} ${HH}L0 ${HH}Z`, class: 'a' }), svg('path', { d: line }));
