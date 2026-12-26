@@ -1,0 +1,127 @@
+{
+ "es_book": {
+  "2025 Apr-Dec": {
+   "n": 176,
+   "wk": 4.7,
+   "pf": 1.0,
+   "net": 81,
+   "mo": 9,
+   "dd": 7222
+  },
+  "2026H1": {
+   "n": 125,
+   "wk": 4.83,
+   "pf": 0.86,
+   "net": -2817,
+   "mo": -474,
+   "dd": 4325
+  },
+  "2026H2": {
+   "n": 103,
+   "wk": 4.12,
+   "pf": 1.19,
+   "net": 3104,
+   "mo": 540,
+   "dd": 5220
+  }
+ },
+ "nearest_on_es": {
+  "month_last3": [
+   2354,
+   211,
+   1923
+  ],
+  "open_above": [
+   -2963,
+   1404,
+   253
+  ],
+  "post_holiday": [
+   1103,
+   813,
+   272
+  ],
+  "vix9d_vix_low": [
+   -3932,
+   -885,
+   2991
+  ],
+  "on_range_low": [
+   -3015,
+   -8,
+   1204
+  ]
+ },
+ "es_better_in_all_3": [
+  "vxn_vix_low",
+  "gex_low",
+  "prev_range_high",
+  "asia_move_low",
+  "gap_low",
+  "mon",
+  "month_last3",
+  "post_holiday",
+  "prev_trend_down",
+  "open_inside",
+  "on_took_none"
+ ],
+ "of_those_nq_same_dates": {
+  "vxn_vix_low": [
+   705,
+   -2813,
+   -1375
+  ],
+  "gex_low": [
+   132,
+   -9992,
+   -7215
+  ],
+  "prev_range_high": [
+   2346,
+   -8870,
+   -3133
+  ],
+  "asia_move_low": [
+   -2099,
+   -4893,
+   -6993
+  ],
+  "gap_low": [
+   428,
+   -2223,
+   -1140
+  ],
+  "mon": [
+   -2036,
+   -5396,
+   1039
+  ],
+  "month_last3": [
+   1667,
+   -1846,
+   -9
+  ],
+  "post_holiday": [
+   904,
+   -615,
+   -304
+  ],
+  "prev_trend_down": [
+   1007,
+   -3624,
+   -3307
+  ],
+  "open_inside": [
+   -675,
+   -3256,
+   496
+  ],
+  "on_took_none": [
+   -830,
+   -1414,
+   297
+  ]
+ },
+ "rank_corr_nq_es_same_dates": -0.03,
+ "cells_compared": 60
+}
