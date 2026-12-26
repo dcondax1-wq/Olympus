@@ -31,7 +31,7 @@ body.sk { --sk-sell: #FF6F7C; --sk-buy: #4FE0B0; --sk-oth: #69727F; }
 .sk-t th:first-child, .sk-t td:first-child { text-align: left; }
 .sk-t td { padding: 8px 0; border-top: 1px solid var(--hub-hair); text-align: right; vertical-align: top; }
 .sk-t td small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hub-dim); }
-.sk-note { margin: 12px 0 0; }
+.sk-note { margin: 12px 0; }
 /* the six-year line */
 .sk-hist { display: block; width: 100%; height: 128px; touch-action: pan-y; }
 .sk-hist path { fill: none; stroke: var(--hub-acc-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

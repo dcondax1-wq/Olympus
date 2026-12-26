@@ -222,10 +222,13 @@ def build(store: dict, closes: dict, now: str) -> dict:
         c, _, adv = rows[-1][1]
         yr = line[-25] if len(line) > 24 else line[0]
         op[t] = {"m": [round(x / 1e6, 1) for x in line], "d2c": round(c / adv, 1) if adv else None, "yr": round(100 * (c / yr - 1)) if yr else None}
+    last = store["v"].get(days[-1], {})                 # all their shares in one pot, beside the plain average
+    pot = [(store["d"][days[-1]][t], last[t]) for t in BIG if t in store["d"][days[-1]] and t in last]
+    together = round(sum(x * v for x, v in pot) / sum(v for _, v in pot)) if len(pot) == len(BIG) else None
     fol = follow(days, rank, closes)
     folq = follow(days, ranks(r["QQQ"]), closes)        # the same question asked of the Nasdaq-100 fund alone
     return {"id": "shortside", "built": now, "asof": days[-1], "source": "FINRA daily short sale volume and FINRA short interest (cdn.finra.org)",
-            "names": dict(NAMES), "order": TICKS, "days": [int(d.replace("-", "")) for d in days], "r": r, "big": big, "rank": rank,
+            "names": dict(NAMES), "order": TICKS, "days": [int(d.replace("-", "")) for d in days], "r": r, "big": big, "together": together, "rank": rank,
             "usual": usual, "rk": rk, "vol": vol, "open": {"days": [int(d.replace("-", "")) for d in od], "t": op}, "follow": fol, "followQ": folq, "lightQ": by_year(days, ranks(r["QQQ"]), closes),
             "mem": {"v": {d: [store["v"][d].get(t) for t in TICKS] for d in sorted(store["v"])[-22:]},
                     "o": {d: [store["o"][d].get(t) for t in TICKS] for d in od}}}

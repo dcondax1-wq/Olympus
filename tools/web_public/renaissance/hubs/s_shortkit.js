@@ -19,8 +19,8 @@ export function follow(box, f, names, spans) {
   if (!box) return; box.textContent = '';
   const have = spans.filter((n) => f && f.spans && f.spans[n] && f.spans[n].high && f.spans[n].low);
   if (!have.length) { box.append(el('p', 'sk-p', 'Not enough days yet to say anything.')); return; }
-  const t = el('table', 'sk-t is-f'), h = el('tr'); h.append(el('th', '', 'How often NQ was higher'));
-  for (const n of have) h.append(el('th', '', n === 1 ? '1 day on' : n + ' days on'));
+  const t = el('table', 'sk-t is-f'), h = el('tr'); h.append(el('th', '', 'NQ was higher after'));
+  for (const n of have) h.append(el('th', '', n === 1 ? '1 day' : n + ' days'));
   t.append(h);
   for (const [k, label] of names) {
     const r = el('tr'); r.append(el('td', '', label));

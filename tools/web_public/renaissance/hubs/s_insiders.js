@@ -27,7 +27,7 @@ void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); float n
 const hub = {
   id: 'insiders', still: 9, clear: 0x000000,
   bloom: { strength: 0.5, radius: 0.5, threshold: 0.62 },
-  orbit: { yaw: 0.42, pitch: 0.52, dist: 250, minPitch: 0.16, maxPitch: 1.25, drift: 0.1 },
+  orbit: { yaw: 0.3, pitch: 0.52, dist: 250, minPitch: 0.16, maxPitch: 1.25, drift: 0.1 },
   async data() {
     const d = await json('../../nq/hubs/insiders.json');
     if (!d || d.id !== 'insiders' || !d.f || !d.f.length) throw new Error('nq/hubs/insiders.json has no filings');
@@ -100,7 +100,7 @@ const hub = {
       },
       dispose() { g.dispose(); },
     };
-    const hw = Math.hypot(HW, HZ) * (wide ? 0.86 : 0.93);
+    const hw = Math.hypot(HW, HZ) * (wide ? 0.86 : 0.82);
     return filmed(B, { hw, hh: wide ? 34 : 46, dist: 250, redraw: ctx.redraw });
   },
 };
@@ -134,7 +134,7 @@ function reading(d) {
     bb.append(el('p', 'sk-p', 'Buying on the open market with your own money is rare, so this looks at the whole Nasdaq-100: ' + t.ndx_buys + ' ' + (t.ndx_buys === 1 ? 'filing' : 'filings') + ' said so in words in 12 months, at ' + t.ndx_buy_cos + (t.ndx_buy_cos === 1 ? ' company.' : ' companies.')));
     if (all.length) { const tb = el('table', 'sk-t'), h = el('tr'); h.append(el('th', '', 'Company'), el('th', '', 'Purchases reported'), el('th', '', 'Latest')); tb.append(h); for (const [c, q] of all.slice(0, 8)) { const r = el('tr'); r.append(el('td', '', c), el('td', '', String(q.length)), el('td', '', day(q[q.length - 1]).slice(4))); tb.append(r); } bb.append(tb); }
   }
-  follow($('skNext'), d.follow, [['high', 'After heavy selling'], ['low', 'After light selling'], ['all', 'After any day']], [5, 20, 60]);
+  follow($('skNext'), d.follow, [['high', 'Heavy selling'], ['low', 'Light selling'], ['all', 'Any day']], [5, 20, 60]);
   const L = luck(d.follow), nx = $('skNext');
   if (nx && L) nx.append(el('p', 'sk-p sk-note', 'Heavy = the 30-day count of sales is in the top fifth of the year before it, light = the bottom fifth. ' + d.follow.from.slice(0, 4) + ' to ' + d.follow.to.slice(0, 4) + ', NQ futures closes. The days overlap, so the real number of separate cases is far smaller. The best cell is matched by ' + Math.round(100 * L.p) + '% of random shifts of the calendar' + (L.p > 0.05 ? ': luck until proven otherwise.' : ': worth watching, not proven, because six cells were looked at.')));
   const m = $('skMeans'), f = d.follow.spans && d.follow.spans[20], r = d.now30;
