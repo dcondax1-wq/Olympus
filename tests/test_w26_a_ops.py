@@ -92,16 +92,36 @@ def main():
             ads = [r for r in rows if r[6] == "Responsive search ad"]
             ck(f"{k}: ads inside the limits, all paused", ads and all(r[1] == "Paused" for r in rows[1:]) and all(len(x) <= 30 for r in ads for x in r[7:22]) and all(len(x) <= 90 for r in ads for x in r[22:]) and all(sum(map(bool, r[7:22])) >= 3 and sum(map(bool, r[22:])) >= 2 for r in ads))
             ck(f"{k}: email drafts are unsent and unaddressed", (e := glob.glob(top + "/10-email/drafts/*.eml")) and all("X-Unsent: 1" in (t := open(p).read()) and "\nTo:" not in t for p in e), str(len(e)))
+            gone = [(os.path.relpath(p, top), u) for p in glob.glob(top + "/**/*.html", recursive=True) if "/older/" not in p and "/02-website/" not in p
+                    for u in re.findall(r'url\("([^":)]+\.woff2)"\)', open(p, encoding="utf-8").read()) if not os.path.isfile(os.path.join(os.path.dirname(p), u))]
+            ck(f"{k}: every page finds its fonts", not gone, str(gone[:3]))
+            mark = re.search(r'<rect[^>]*fill="(#[0-9a-fA-F]{6})"', "".join(open(p).read() for p in glob.glob(top + "/02-website/**/favicon.svg", recursive=True)))
+            pd = json.loads(re.search(r'(?s)id="?pd"?[^>]*>(.*?)</script>', open(top + "/08-social/social-posts.html", encoding="utf-8").read())[1])
+            ck(f"{k}: website, brand kit and posts wear one color", mark and mark[1].lower() in open(top + "/11-brand/mark.svg").read().lower() and pd["brand"]["fill"].lower() == mark[1].lower(), f"{mark and mark[1]} {pd['brand']}")
+            ck(f"{k}: at least 5 post layouts", len({p["look"] for p in pd["posts"]}) >= 5)
             check = json.load(open(you + "/deliver.json", encoding="utf-8"))
             ck(f"{k}: every page the index opens exists", all(os.path.isfile(os.path.join(top, s["page"])) for s in check["services"]))
         law = open(os.path.join(tmp, "law", "01-proposal", "proposal.html"), encoding="utf-8").read()
+        from agency import config as C
+        me = C.identity({"agency": {"name": "Northside Web", "your_name": "Sam Sample", "phone": "(301) 555-9911", "email": "sam@northside.test"}, "_placeholders": []})
+        ck("the agency's own name wins once it is set", me["ready"] and me["name"] == "Northside Web" and me["source"]["phone"] == "config", str(me))
+        no = C.identity({"agency": {"name": "Your Agency", "phone": "(555) 555-0100", "email": "hello@example.com"}, "_placeholders": []})
+        ck("placeholders never pass as real", "name" in no["missing"] and "555-01" not in no["phone"] and "example.com" not in no["email"], str(no))
+        for pay, now, never in (("no_upfront", "$149", "$750"), ("once", "$750", "$149"), ("", "$750", None)):
+            rc, _, top = run({**BASE, "pay": pay, "proof": "License 1234", "need_domain": True, "domain": ""}, tmp, "pay_" + (pay or "both"))
+            inv = open(os.path.join(tmp, "pay_" + (pay or "both"), D.YOU, "invoice-deposit-draft.html"), encoding="utf-8").read()
+            ck(f"pay={pay or 'not said'}: the first invoice asks for {now}", rc == 0 and f"<b>{now}</b>" in inv and (never is None or never not in inv))
+            prop = "".join(open(x, encoding="utf-8").read() for x in glob.glob(os.path.join(tmp, "pay_" + (pay or "both"), "01-proposal", "proposal.html")))
+            ck(f"pay={pay or 'not said'}: the proposal says the same", now in prop and (pay != "no_upfront" or "$750" not in prop))
+            sheet = open(os.path.join(tmp, "pay_" + (pay or "both"), D.YOU, "run-sheet.html"), encoding="utf-8").read()
+            ck("the form's extra answers reach his run sheet only", "License 1234" in sheet and "in their name" in sheet and "not a field I know" not in sheet and "License 1234" not in prop)
         ck("the package decides the price", "$2,500" in law and "$1,500" not in law and "$149" not in law)
         ck("the review code warns until the real link is there", "Before printing" in open(tmp + "/auto/06-reviews/reviews.html").read() and "Before printing" not in open(tmp + "/dentist/06-reviews/reviews.html").read())
         ck("health replies share nothing", "do not discuss visits" in open(tmp + "/dentist/06-reviews/reviews.html").read())
         # again: only one service, the old one is kept
         rc, out, _ = run({**BASE, **MIX["auto"]}, tmp, "auto", "--only", "reviews")
         old = glob.glob(os.path.join(tmp, "auto", D.YOU, "older", "*", "*"))
-        ck("--only makes one again and keeps the old one", rc == 0 and [os.path.basename(x) for x in old] == ["06-reviews"] and (os.path.isfile(os.path.join(tmp, "auto", "02-website", "index.html")) or os.path.isfile(os.path.join(tmp, "auto", "02-website", "site", "index.html"))))
+        ck("--only makes one again and keeps the old one", rc == 0 and [os.path.basename(x) for x in old] == ["06-reviews"] and bool(glob.glob(os.path.join(tmp, "auto", "02-website", "**", "index.html"), recursive=True)))
         # one broken maker
         keep = R.MAKERS["ads"]
         R.MAKERS["ads"] = (None, lambda job, out: 1 / 0)

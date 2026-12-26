@@ -9,7 +9,7 @@
 DIR (default agency/out/clients/<name>, never uploaded):
     index.html                       the client's page: opens everything, works without internet
     01-proposal/ ... 12-portal/      one folder per service (the list: agency/makers/registry.py)
-    for-you-not-for-the-client/      your run sheet, the deposit invoice draft, follow-ups, notes, and one zip that holds only the client's part
+    for-you-not-for-the-client/      your run sheet, the first invoice as a draft, follow-ups, notes, and one zip that holds only the client's part
 Making it again first moves the old version into for-you-not-for-the-client/older/, so nothing you changed is lost.
 Exit code: 0 = all made, 1 = something could not be made (the table says what and why), 2 = the intake file needs a fix.
 """
@@ -73,6 +73,8 @@ def intake_for(job: Job, to: str) -> str:
     raw = dict(job.raw)
     if job.own_color or job.mark_svg:
         raw.update(brand_color=job.color, color=job.color)
+    raw["pay"] = {"none": "none", "once": "once"}.get(job.pay, "")
+    raw["services"] = [[n, l] for n, l in job.services]                              # one shape, whatever the file used
     if raw.get("logo"):
         raw["logo"] = os.path.abspath(job.file(raw["logo"]))
     raw["photos"] = [os.path.abspath(job.file(p)) for p in raw.get("photos") or []]

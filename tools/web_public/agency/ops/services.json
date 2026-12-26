@@ -7,15 +7,15 @@
   {"id": "proposal", "title": "Proposal and agreement", "line": "What we make, what it costs, and the one page you both keep.", "in": ["starter", "callengine", "signature3d"], "first": 25, "monthly": 0,
    "steps": [
     {"t": "Read the intake once, out loud. Call back about anything unclear.", "min": 5, "who": "you"},
-    {"t": "Run deliver. Open the proposal and check the package and the price.", "min": 3, "who": "tool"},
+    {"t": "Make the files from the intake. Open the proposal and check the package and the price.", "min": 3, "who": "tool"},
     {"t": "Walk the owner through it by phone, then send it from your own mail.", "min": 12, "who": "you"},
-    {"t": "They reply \"I agree\" and pay the deposit. Save both.", "min": 5, "who": "you"}],
-   "check": ["Business name and address spelled the way they spell it", "The package is the one they said yes to", "Their yes is in writing", "The deposit has cleared, not just been promised"],
+    {"t": "They reply \"I agree\" and make the first payment. Save both.", "min": 5, "who": "you"}],
+   "check": ["Business name and address spelled the way they spell it", "The package is the one they said yes to", "Their yes is in writing", "The first payment has cleared, not just been promised"],
    "gate": ["Every price is in the price book", "No promise of rankings, calls or sales", "Your agency name, address and email are real"],
    "tools": ["agency/deliver.py", "agency/pricebook.json", "docs/agency/AGREEMENT.md"]},
   {"id": "website", "title": "Website", "line": "A fast site that puts your phone number one tap away.", "in": ["starter", "callengine", "signature3d"], "first": 120, "monthly": 0,
    "steps": [
-    {"t": "Run deliver. The first version is built from the intake.", "min": 3, "who": "tool"},
+    {"t": "Make the first version from the intake file.", "min": 3, "who": "tool"},
     {"t": "Put in their logo and 5 to 10 real photos.", "min": 30, "who": "you"},
     {"t": "Read every word on a phone. Tap every button.", "min": 15, "who": "you"},
     {"t": "Send the link. Make their changes, two rounds at most.", "min": 45, "who": "you"},
@@ -54,7 +54,7 @@
    "tools": ["business.google.com (free)"]},
   {"id": "reviews", "title": "Reviews", "line": "A card, a link and a kind way to ask every customer.", "in": ["callengine"], "first": 40, "monthly": 40,
    "steps": [
-    {"t": "Copy the review link from their Google profile into the intake. Run deliver again.", "min": 5, "who": "you"},
+    {"t": "Copy the review link from their Google profile into the intake. Make the files again.", "min": 5, "who": "you"},
     {"t": "Scan the code on two phones. Then print the cards.", "min": 15, "who": "you"},
     {"t": "Show the team when to ask: right after \"thank you\".", "min": 20, "who": "you"},
     {"t": "Each week: draft an answer to every new review. The owner approves.", "min": 10, "who": "you", "every": "week"}],
@@ -73,7 +73,7 @@
    "tools": ["The owner's own phone", "The call log sheet"]},
   {"id": "social", "title": "Social posts", "line": "A month of posts with pictures and words, ready to publish.", "in": [], "first": 60, "monthly": 90,
    "steps": [
-    {"t": "Run deliver. A month of posts is planned for the trade and the season.", "min": 2, "who": "tool"},
+    {"t": "Make the files from the intake. A month of posts is planned for the trade and the season.", "min": 2, "who": "tool"},
     {"t": "Ask the owner the yes or no questions. Remove what is not true.", "min": 10, "who": "you"},
     {"t": "Swap at least four pictures for real job photos.", "min": 30, "who": "you"},
     {"t": "Load them into Meta Business Suite as scheduled posts.", "min": 18, "who": "you"},

@@ -36,16 +36,16 @@ What we make, what it costs, and the one page you both keep.
 **Steps**
 
 1. Read the intake once, out loud. Call back about anything unclear. (5 min)
-2. Run deliver. Open the proposal and check the package and the price. (3 min, the tool)
+2. Make the files from the intake. Open the proposal and check the package and the price. (3 min, the tool)
 3. Walk the owner through it by phone, then send it from your own mail. (12 min)
-4. They reply "I agree" and pay the deposit. Save both. (5 min)
+4. They reply "I agree" and make the first payment. Save both. (5 min)
 
 **Checklist**
 
 - [ ] Business name and address spelled the way they spell it
 - [ ] The package is the one they said yes to
 - [ ] Their yes is in writing
-- [ ] The deposit has cleared, not just been promised
+- [ ] The first payment has cleared, not just been promised
 
 **Gate: the client does not see it before**
 
@@ -61,7 +61,7 @@ A fast site that puts your phone number one tap away.
 
 **Steps**
 
-1. Run deliver. The first version is built from the intake. (3 min, the tool)
+1. Make the first version from the intake file. (3 min, the tool)
 2. Put in their logo and 5 to 10 real photos. (30 min)
 3. Read every word on a phone. Tap every button. (15 min)
 4. Send the link. Make their changes, two rounds at most. (45 min)
@@ -166,7 +166,7 @@ A card, a link and a kind way to ask every customer.
 
 **Steps**
 
-1. Copy the review link from their Google profile into the intake. Run deliver again. (5 min)
+1. Copy the review link from their Google profile into the intake. Make the files again. (5 min)
 2. Scan the code on two phones. Then print the cards. (15 min)
 3. Show the team when to ask: right after "thank you". (20 min)
 4. Each week: draft an answer to every new review. The owner approves. (10 min, each week)
@@ -216,7 +216,7 @@ A month of posts with pictures and words, ready to publish.
 
 **Steps**
 
-1. Run deliver. A month of posts is planned for the trade and the season. (2 min, the tool)
+1. Make the files from the intake. A month of posts is planned for the trade and the season. (2 min, the tool)
 2. Ask the owner the yes or no questions. Remove what is not true. (10 min)
 3. Swap at least four pictures for real job photos. (30 min)
 4. Load them into Meta Business Suite as scheduled posts. (18 min)
