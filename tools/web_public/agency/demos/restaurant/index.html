@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-own="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,11 +12,12 @@
 <link rel="preload" as="image" href="pizza_1.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/bricolage-700.woff2" crossorigin>
 <link rel="stylesheet" href="../demo.css?v=d6">
+<script>try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-t',t)}catch(e){}</script>
 <style>
 /* the look: the room is dark and the lantern is the only light. Move it. Thyme green, tomato, candle white */
 @font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url(../fonts/bricolage-700.woff2) format("woff2"); }
 :root { --bg: #070d0b; --ink: #f6f1e7; --soft: #b7c4bb; --card: #10201b; --line: rgba(222, 240, 230, .16); --line-strong: rgba(222, 240, 230, .42);
-  --accent: #d8472a; --on-accent: #ffffff; --accent-text: #ff9b80; --stage: #020403; --radius: 999px; --star: #ff9b80; --art: .8; color-scheme: dark;
+  --accent: #cb3f22; --on-accent: #ffffff; --accent-text: #ff9b80; --stage: #020403; --radius: 999px; --star: #ff9b80; --art: .8; color-scheme: dark;
   --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; }
 h1, h2, h3 { letter-spacing: -.035em; }
 h1 { font-size: clamp(2.5rem, 11vw, 4.4rem); line-height: .96; padding: 20px 0 4px; text-wrap: balance; }
@@ -32,12 +33,14 @@ h2 { font-size: clamp(1.9rem, 7.6vw, 2.8rem); } h3 { font-size: 1.25rem; }
 .menu .list { margin-top: 8px; }
 .badges { color: var(--soft); font-size: .9375rem; }
 @media (min-width: 900px) { .show { grid-row: 1 / span 5 !important; } h1 { padding-top: 5vh; } .reviews { gap: 32px; } .menu .grid { column-gap: 56px; } }
+html[data-t="light"] :is(main > section:not(.hero), footer, .dock, dialog.sheet) { --bg: #f6f8f6; --ink: #0f1a16; --soft: #46554e; --card: #ffffff; --line: rgba(15, 26, 22, .16); --line-strong: rgba(15, 26, 22, .42); --accent: #c23a1e; --accent-text: #a9310f; --star: #a9310f; color-scheme: light; color: var(--ink); }
+html[data-t="light"] :is(main > section:not(.hero), footer) { background: var(--bg); }
 </style>
 <script src="../demo.js?v=d6" defer></script>
 <script src="../../../olympus/lazy3d.js?v=l2" data-src="scene.js?v=s1" data-near="#stage" data-event="demo3d" defer></script>
 </head>
 <body class="art">
-<div class="demo-strip"><span data-strip>Demo site · fictional restaurant</span><a href="../">All demos</a></div>
+<div class="demo-strip"><span data-strip>Demo site · fictional restaurant</span><a href="../../launch/work.html">All samples</a></div>
 
 <header class="site-head"><div class="wrap">
   <a class="logo" href="#top" aria-label="Lantern and Thyme, top of page">
@@ -105,7 +108,7 @@ h2 { font-size: clamp(1.9rem, 7.6vw, 2.8rem); } h3 { font-size: 1.25rem; }
     </div>
   </div></section>
 
-  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Lantern &amp; Thyme</span> <span data-fict>(a fictional restaurant)</span>.</p><p>Sample website by Olympus Agency. The food is our own drawing, not a photo.</p></div></footer>
+  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Lantern &amp; Thyme</span> <span data-fict>(a fictional restaurant)</span>.</p><p>Sample website. The food is our own drawing, not a photo.</p></div></footer>
 </main>
 
 <nav class="dock" aria-label="Quick actions"><a class="btn ghost" href="tel:+15550100142">Call</a><a class="btn primary" href="#book" data-book="Dinner">Book a table</a></nav>

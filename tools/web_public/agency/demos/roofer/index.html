@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-own="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,6 +12,7 @@
 <link rel="preload" as="image" href="before.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/barlow-condensed-700.woff2" crossorigin>
 <link rel="stylesheet" href="../demo.css?v=d6">
+<script>try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-t',t)}catch(e){}</script>
 <style>
 /* the look: storm slate, clean daylight, and the red chalk line roofers snap across a deck: here it is the line you drag */
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(../fonts/barlow-condensed-700.woff2) format("woff2"); }
@@ -45,12 +46,14 @@ h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.
 .trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 28px; }
 .trust b { display: block; font: 700 2.25rem/1 var(--display); } .trust span { font-size: .875rem; color: var(--soft); }
 @media (min-width: 900px) { .show { grid-row: 1 / span 6 !important; } h1 { padding-top: 6vh; } .reviews { gap: 32px; } }
+html[data-t="dark"] { --bg: #0f1a20; --ink: #eef4f6; --soft: #b3c2c9; --card: #182730; --line: rgba(226, 240, 246, .16); --line-strong: rgba(226, 240, 246, .42); --accent: #c62c22; --accent-text: #ff9d93; --star: #ff9d93; --map-bg: #e9e4da; color-scheme: dark; }
+html[data-t="dark"] .dark { background: #182730; }
 </style>
 <script src="../demo.js?v=d6" defer></script>
 <script src="../../../olympus/lazy3d.js?v=l2" data-src="scene.js?v=s1" data-near="#stage" data-event="demo3d" defer></script>
 </head>
 <body class="art">
-<div class="demo-strip"><span data-strip>Demo site · fictional roofer</span><a href="../">All demos</a></div>
+<div class="demo-strip"><span data-strip>Demo site · fictional roofer</span><a href="../../launch/work.html">All samples</a></div>
 
 <header class="site-head"><div class="wrap">
   <a class="logo" href="#top" aria-label="Northgable Roofing, top of page">
@@ -129,7 +132,7 @@ h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.
     </div>
   </div></section>
 
-  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Northgable Roofing</span> <span data-fict>(a fictional contractor)</span>.</p><p>Sample website by Olympus Agency. The house is our own drawing, not a photo.</p></div></footer>
+  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Northgable Roofing</span> <span data-fict>(a fictional contractor)</span>.</p><p>Sample website. The house is our own drawing, not a photo.</p></div></footer>
 </main>
 
 <nav class="dock" aria-label="Quick actions"><a class="btn ghost" href="tel:+15550100177">Call</a><a class="btn primary" href="#book" data-book="Free roof check">Free roof check</a></nav>

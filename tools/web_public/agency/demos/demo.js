@@ -16,7 +16,7 @@
   (function personalise() {
     var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
     var clean = function (v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); };
-    var biz = clean(q.get('biz') || q.get('name'), 40), city = clean(q.get('city'), 30), tel = String(q.get('tel') || '').replace(/[^0-9+]/g, '').slice(0, 16);
+    var biz = clean(q.get('biz') || q.get('name'), 40), city = clean(q.get('city') || q.get('town'), 30), tel = String(q.get('tel') || q.get('phone') || '').replace(/[^0-9+]/g, '').slice(0, 16);
     var each = function (sel, f) { var l = D.querySelectorAll(sel); for (var i = 0; i < l.length; i++) f(l[i]); };
     if (biz) {
       each('[data-biz]', function (e) { e.textContent = biz; });
@@ -39,6 +39,15 @@
       each('a[href^="tel:"]', function (a) { a.setAttribute('href', href); var t = a.lastChild;
         if (t && t.nodeType === 3 && /\(555\) 010-\d{4}/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/\(555\) 010-\d{4}/, shown); });
     }
+  })();
+  (function theme() {   // light / dark: <html data-own="light|dark"> is the look the site was drawn in, data-t is what shows now
+    var H = D.documentElement, strip = D.querySelector('.demo-strip'), own = H.getAttribute('data-own'); if (!strip || !own) return;
+    var b = D.createElement('button'), end = D.createElement('span'), a = strip.querySelector('a'), S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var now = function () { return H.getAttribute('data-t') || own; };
+    var paint = function () { var dark = now() === 'dark'; b.setAttribute('aria-label', dark ? 'Switch to light' : 'Switch to dark');
+      b.innerHTML = S + (dark ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>' : '<path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2Z"/>') + '</svg>'; };
+    b.type = 'button'; b.className = 'thm'; end.className = 'end'; if (a) end.appendChild(a); end.appendChild(b); strip.appendChild(end); paint();
+    b.addEventListener('click', function () { var t = now() === 'dark' ? 'light' : 'dark'; H.setAttribute('data-t', t); try { localStorage.setItem('site.theme', t); } catch (e) { /* private mode */ } paint(); });
   })();
   function fire(name, detail) { try { W.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) { /* old browser */ } }
   function show(group, value) {
@@ -88,7 +97,9 @@
       out.textContent = 'New booking: ' + [v('what'), when, v('n') ? 'Table for ' + v('n') : '', v('car'), v('addr'), v('name'), v('tel')].filter(Boolean).join('. ') + '.';
     };
     var day = dlg.querySelector('input[type="date"]');
-    if (day) { var t = new Date(Date.now() + 864e5); day.min = t.toISOString().slice(0, 10); day.value = day.min; }
+    if (day) { var t = new Date(Date.now() + 864e5); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); day.min = t.toISOString().slice(0, 10); day.value = day.min; }   // tomorrow on the visitor's own calendar, late in the evening too
+    var tl = form && form.elements.tel, ten = function () { tl.setCustomValidity(tl.value && tl.value.replace(/\D/g, '').length < 10 ? 'We need all 10 digits to call you back.' : ''); };
+    if (tl) { tl.addEventListener('input', ten); ten(); }
   }
   /* demoArt: the touchable picture (roofer, detailer, restaurant). The art is our own renders (agency/demos_art/), a scene.js draws it on one 2D
    * canvas over the still picture. o = { host, ready: Promise, draw(ctx, w, h, t, dt) -> true while it must keep drawing, drag(x, y, phase) 0..1,
