@@ -883,8 +883,20 @@ class LiveBot:
         return clean_bars(df, secs, now)
 
     # ------------------------------------------------------------------ lifecycle
+    _start_mx = threading.Lock()
+
     def start(self, cfg: dict, spawn: bool = True):
-        """spawn=False (harness / tests): configure, restore state and arm routing, but do not start the poll thread."""
+        """spawn=False (harness / tests): configure, restore state and arm routing, but do not start the poll thread.
+        One start at a time (q-engine 12-26): `running` turns on only at the end, so a second START pressed meanwhile (dashboard,
+        phone, auto-resume) used to run as well and left two poll loops on the same accounts."""
+        if not self._start_mx.acquire(blocking=False):
+            return {"ok": False, "error": "a start is already in progress"}
+        try:
+            return self._start(cfg, spawn)
+        finally:
+            self._start_mx.release()
+
+    def _start(self, cfg: dict, spawn: bool = True):
         if self.running:
             return {"ok": False, "error": "already running"}
         old = self.thread
@@ -1489,7 +1501,7 @@ class LiveBot:
                 "blocked_entries": sorted(self._blocked_entries),
                 "flattened": sorted(self._flattened), "no_entries_day": self._no_entries_day, "provisional": {str(k): v for k, v in self._provisional.items()},
                 "open_src": self._open_src, "second_prov": {str(k): v for k, v in self._second_prov.items()},
-                "seen": [list(k) for k in sorted(self.seen, key=_seen_t)[-2000:]], "ledger": self.ledger[-300:],
+                "seen": [list(k) for k in sorted(list(self.seen), key=_seen_t)[-2000:]], "ledger": self.ledger[-300:],
                 "week_exits": self.lit_week_hist() if self.cfg else [], "eval_days": self.eval_days() if self.cfg else {},
                 "day_pnl_routed": self.day_pnl_routed(), "trades_today": self.trades_today(),
                 **({"state_block_day": self._state_block_day} if self._state_block_day else {})}

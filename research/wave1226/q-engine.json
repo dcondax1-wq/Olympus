@@ -1,7 +1,7 @@
 {
  "lane": "q-engine",
  "done": false,
- "summary": "23 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
+ "summary": "30 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
  "items": [
   {
    "t": "Kill switch: it always answered OK. Now it says which account was not confirmed flat, so the phone can warn you",
@@ -119,7 +119,42 @@
    "p": "engine/remote_ctl.py"
   },
   {
-   "t": "47 checks, about 1 second, offline; 38 of them fail on the code before these fixes",
+   "t": "If the PC's console was closed or the journal file locked, a phone command ran but you got no answer. Now you do",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "The receipt of one phone notice could erase the next command's id, so a restart could run twice. Now it cannot",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "START pressed twice at once (PC and phone) could leave two bots running on the same accounts. Now the second is refused",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Global kill: 'NinjaTrader took it' counted as flat. Now the position is read back, and a warning goes out if it is still there",
+   "k": "fix",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "ATLAS's state file could be written by two parts of the bot at once and lose a save. Now one at a time",
+   "k": "fix",
+   "p": "engine/account_b.py"
+  },
+  {
+   "t": "An ATLAS entry NinjaTrader rejected could still get a P&L booked. Now nothing is booked",
+   "k": "fix",
+   "p": "engine/account_b.py"
+  },
+  {
+   "t": "ATLAS was marked flat when NinjaTrader refused its exit. Now it stays open in the books and the close is sent again",
+   "k": "fix",
+   "p": "engine/account_b.py"
+  },
+  {
+   "t": "59 checks, about 3 seconds, offline; 46 of them fail on the code before these fixes",
    "k": "test",
    "p": "tests/test_w26_q-engine.py"
   }
@@ -128,6 +163,7 @@
   "web_next/js/next/botctl.js line 203 and web/js/page-live.js line 168: the kill toast says 'flattened' whatever the answer. Read the reply: if ok is false show 'Kill NOT confirmed: ' + error + ', flatten in NinjaTrader now'"
  ],
  "left": [
+  "After a kill NinjaTrader did not confirm, the bot is stopped and does not retry: you are told to flatten by hand",
   "Not run against a real NinjaTrader, only the simulated one",
   "Owner decision: a new shorter phone pause replaces a longer one (a 'tomorrow' pause would end a pause set until January). Today's tests want it that way, so it is unchanged",
   "engine/entry_pause.py: a damaged pause file counts as no pause, so entries are allowed. Outside this lane's files, not changed"

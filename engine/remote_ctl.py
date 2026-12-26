@@ -272,7 +272,15 @@ def load_done(path: str = DONE_PATH) -> dict:
         return {}
 
 
+_DONE_MX = threading.RLock()                       # remote_done.json: the control pass and the phone notice's receipt thread
+
+
 def save_done(d: dict, path: str = DONE_PATH):
+    with _DONE_MX:
+        _save_done(d, path)
+
+
+def _save_done(d: dict, path: str):
     ids = d.get("done") or {}
     if len(ids) > KEEP_IDS:                         # keep the newest KEEP_IDS
         d["done"] = dict(sorted(ids.items(), key=lambda kv: float((kv[1] or {}).get("t") or 0))[-KEEP_IDS:])
@@ -447,6 +455,17 @@ def extras_closed(r: dict) -> bool:
 LAST = None                          # the running RemoteControl (engine/nocmd.py: the phone page's Control list)
 
 
+def _quiet(log):
+    """log that never raises: a closed console between a kill and its notice left the owner without an answer, and one between
+    'restart' and the exit left the bot not restarted."""
+    def go(text):
+        try:
+            log(text)
+        except Exception:  # noqa: BLE001
+            pass
+    return go
+
+
 class RemoteControl:
     """Daemon thread in server.py. hooks (server.py fills them; tests pass fakes):
       kill()      -> dict   the HOLD TO KILL path (auto-resume off, BOT.kill_switch, autostart cleared)
@@ -461,7 +480,7 @@ class RemoteControl:
     def __init__(self, bot, hooks: dict | None = None, cwd: str = ROOT, remote: str = "origin", branch: str = BRANCH,
                  done_path: str = DONE_PATH, clock=time.time, notify=None, log=print, every_s: float = EVERY_S, env=None):
         self.bot, self.hooks, self.cwd, self.remote, self.branch = bot, dict(hooks or {}), cwd, remote, branch
-        self.done_path, self.clock, self.notify, self.log, self.every_s = done_path, clock, notify or default_notify, log, every_s
+        self.done_path, self.clock, self.notify, self.log, self.every_s = done_path, clock, notify or default_notify, _quiet(log), every_s
         self.env = env
         folder = os.path.dirname(done_path)            # data/ on the PC: presence.jsonl, handsoff.jsonl
         self.presence_path = os.path.join(folder, "presence.jsonl")
@@ -520,8 +539,11 @@ class RemoteControl:
         self._save(d)
         self.log(f"[remote] {cmd} ({cid}): {status}: {msg}")
         if cmd in HANDSOFF_CMDS and status == "done" and not re.search(r"already stopped|never started", str(msg)):
-            from . import handsoff
-            handsoff.record(cmd, "phone", str(msg)[:160], now=now, path=self.handsoff_path)
+            try:                                       # the journal line only: never in the way of the owner's answer
+                from . import handsoff
+                handsoff.record(cmd, "phone", str(msg)[:160], now=now, path=self.handsoff_path)
+            except Exception as e:  # noqa: BLE001
+                self.log(f"[remote] hands-off journal not written: {e.__class__.__name__}: {e}")
         t, b, k = title or f"Remote {cmd}: {status}", str(msg)[:500], f"remote:{cid}:{status}"
         if reply is not None:                          # Telegram (engine/tg_cmd.py): the receipt is the reply to the owner's message
             ok = False
@@ -547,12 +569,13 @@ class RemoteControl:
     def _noticed(self, cid: str, res: dict):
         """Where the phone notice of command cid went (alert_bus result), kept in remote_done.json "last.notice". Never raises."""
         try:
-            d = load_done(self.done_path)
-            last = d.get("last") or {}
-            if last.get("id") == cid:
-                last["notice"] = {"ok": bool((res or {}).get("ok")), "line": notice_line(res), "t": int(self.clock())}
-                d["last"] = last
-                save_done(d, self.done_path)
+            with _DONE_MX:                           # read + write in one piece: else it wrote an old copy over a newer command's id
+                d = load_done(self.done_path)
+                last = d.get("last") or {}
+                if last.get("id") == cid:
+                    last["notice"] = {"ok": bool((res or {}).get("ok")), "line": notice_line(res), "t": int(self.clock())}
+                    d["last"] = last
+                    save_done(d, self.done_path)
         except Exception:
             pass
 

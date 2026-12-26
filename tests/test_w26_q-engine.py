@@ -201,6 +201,50 @@ def r8_telegram_while_busy(tmp):
     check("R8", "still busy: the owner is told it did not run", calls == [1] and any("busy" in s for s in said), said)
 
 
+def r9_closed_console(tmp):
+    from engine import handsoff
+    c, notes = ctl(tmp, {"kill": lambda: {"ok": True}})
+
+    def closed(t):
+        raise OSError("closed")
+    c2 = rc.RemoteControl(c.bot, hooks=c.hooks, cwd=tmp, done_path=c.done_path, clock=c.clock, notify=c.notify, log=closed, env={})
+    try:
+        feed(c2, cmd("kill"))
+    except OSError:
+        pass
+    check("R9", "the PC's console is closed: the owner still gets the kill's answer", any("KILL" in m for _, m in notes), notes)
+    real, handsoff.record = handsoff.record, lambda *a, **k: closed("")
+    try:
+        feed(c, cmd("kill", 2))
+    except OSError:
+        pass
+    finally:
+        handsoff.record = real
+    check("R9", "nor does a journal file that cannot be written hide it", sum("KILL" in m for _, m in notes) == 2, notes)
+
+
+def r10_receipt_never_loses_an_id(tmp):
+    c, _ = ctl(tmp)
+    rc.save_done({"done": {"a": {"t": 1}}, "last": {"id": "a"}}, c.done_path)
+    real = rc.load_done
+
+    def slow(p=c.done_path):
+        d = real(p)
+        time.sleep(0.3)
+        return d
+    rc.load_done = slow
+    try:
+        th = threading.Thread(target=c._noticed, args=("a", {"ok": True}))
+        th.start()
+        time.sleep(0.1)
+        rc.save_done({"done": {"a": {"t": 1}, "restart-9": {"t": 2}}, "last": {"id": "restart-9"}}, c.done_path)
+        th.join()
+    finally:
+        rc.load_done = real
+    check("R10", "a notice receipt never wipes a newer command's id (it would run again after the restart)",
+          "restart-9" in rc.load_done(c.done_path)["done"], rc.load_done(c.done_path))
+
+
 # ---------------------------------------------------------------------- the bot
 class Ad:
     """A broker adapter that records what it is asked to do."""
@@ -384,6 +428,31 @@ def l11_pause_holds_when_a_guard_breaks(tmp):
         guards.entry_problems = real
 
 
+def l12_two_starts_at_once(tmp):
+    b = live.LiveBot()
+    b.state_path, b.clock, out = os.path.join(tmp, "s.json"), (lambda: WED), []
+    made, real = [], live.ADAPTERS["paper"]
+
+    def slow(cfg):
+        made.append(1)
+        time.sleep(0.3)
+        return real(cfg)
+    live.ADAPTERS["paper"] = slow
+    try:
+        th = [threading.Thread(target=lambda: out.append(b.start({"sym": "NQ", "tf": "5m", "adapter": "paper"}, spawn=False))) for _ in range(2)]
+        for t in th:
+            t.start()
+            time.sleep(0.1)
+        [t.join() for t in th]
+    finally:
+        live.ADAPTERS["paper"] = real
+    check("L12", "START pressed twice (PC + phone): one start, the other is refused", len(made) == 1 and sorted(bool(o.get("ok")) for o in out) == [False, True], (made, out))
+    b.stop()
+    b.state_path = os.path.join(tmp, "s2.json")
+    check("L12", "the next start works", b.start({"sym": "NQ", "tf": "5m", "adapter": "paper"}, spawn=False).get("ok") is True)
+    b.stop()
+
+
 # ---------------------------------------------------------------------- NinjaTrader
 def nt(tmp, tag=None, folder=None, fake=None, **kw):
     folder = folder or os.path.join(tmp, "NinjaTrader 8")
@@ -460,7 +529,42 @@ def n4_one_bad_leg(tmp):
     ad.release_lock()
 
 
+def n5_global_kill_reads_flat_back(tmp):
+    ad, fake, _ = nt(tmp)
+    ad.send(dict(BUY))
+    do = fake._do
+    fake._do = lambda ln: None if ln.startswith("FLATTENEVERYTHING") else do(ln)      # taken, nothing closed (disconnected)
+    r = ad.kill(scope="global")
+    check("N5", "the global kill was taken but the position is still there: not OK", r.get("ok") is False, r)
+    ad.release_lock()
+    t = os.path.join(tmp, "b")
+    os.makedirs(t)
+    ad, fake, _ = nt(t)
+    ad.send(dict(BUY))
+    r = ad.kill(scope="global")
+    check("N5", "really flat: OK", r.get("ok") is True and not [v for v in fake.pos.values() if v[0]], r)
+    ad.release_lock()
+
+
 # ---------------------------------------------------------------------- account B
+def b2_state_saved_by_two_threads(tmp):
+    b = types.SimpleNamespace(clock=lambda: WED, _log=lambda *a, **k: None, state_path=None)
+    a = AB.AccountB(b, {"account": "Sim102", "label": "ATLAS", "rules": {}, "plan": "builder25k"}, state_path=os.path.join(tmp, "b.json"))
+    inside, most, warn, blob = [0], [0], [], a.blob
+    a.log = lambda k, t: warn.append(t)
+
+    def slow():
+        inside[0] += 1
+        most[0] = max(most[0], inside[0])
+        time.sleep(0.02)
+        inside[0] -= 1
+        return blob()
+    a.blob = slow
+    th = [threading.Thread(target=lambda: [a.save() for _ in range(5)]) for _ in range(4)]
+    [t.start() for t in th], [t.join() for t in th]
+    check("B2", "ATLAS's state file: one writer at a time (a kill during a poll)", most[0] == 1 and not warn, (most, warn[:1]))
+
+
 def b1_flat_time_when_the_model_breaks(tmp):
     from engine import second
     now = dt.datetime(2026, 10, 21, 15, 56, tzinfo=ET).timestamp()
@@ -495,12 +599,52 @@ def b1_flat_time_when_the_model_breaks(tmp):
           and any(x.get("reason") == "TIME" for x in a.adapter.sent), (a.open_t, a.adapter.sent))
 
 
+def acct_b(tmp, now):
+    b = types.SimpleNamespace(cfg={"adapter": "ninjatrader", "sym": "NQ"}, state={"price": 25010.0}, health={}, kill=False, accts=None, ledger=[],
+                              state_path=os.path.join(tmp, "s.json"), clock=lambda: now, _log=lambda *a, **k: None,
+                              _note_error=lambda *a: None, _forming={}, _push_send=lambda p: None)
+    spec = {"account": "Sim102", "label": "ATLAS", "rules": {"max_micros": 30, "dll": 1e9, "start": 25000.0}, "keys": ["k"], "plan": "builder25k"}
+    a = AB.AccountB(b, spec, state_path=os.path.join(tmp, "b.json"))
+    a.adapter = Ad()
+    T = int(WED)
+    a.open_t = T
+    a.prov = {T: {"key": "k", "short": "K", "dir": 1, "qty": 2, "entry": 25000.0, "day": "2026-10-21"}}
+    a.ledger = [{"side": "buy", "entry_t": T, "result": {"ok": True}, "t": T}]
+    return a, T
+
+
+def b3_never_placed_books_nothing(tmp):
+    a, T = acct_b(tmp, WED + 60)
+    a.adapter.ok, a.adapter.legs = False, [{"entry_t": T, "status": "pending"}]
+    a.flatten(T, "HEDGE", "NQ", int(WED) + 60)                # LIT goes the other way; NinjaTrader has not answered yet
+    waiting = len(a.closing_open()) == 1
+    a.adapter.legs = []
+    a._drop_unplaced(T, {"ok": False, "error": "rejected"}, int(WED) + 90)      # NinjaTrader: rejected, never a position
+    a.settle_closing("NQ", int(WED) + 90)
+    check("B3", "an ATLAS entry NinjaTrader rejected: no P&L is booked for it", waiting and a.closes == [], (waiting, a.closes))
+
+
+def b4_model_exit_not_confirmed(tmp):
+    a, T = acct_b(tmp, WED + 600)
+    a.adapter.route_all_exits = True
+    a.adapter.ok, a.adapter.legs = False, [{"entry_t": T, "status": "closing"}]
+    view = {"strategies": {"k": {"trades": [{"entry_t": T, "entry": 25000.0, "exit": 24990.0, "exit_kind": "STOP", "qty": 2, "usd": -44.0,
+                                            "exit_t": T + 300}]}}}
+    a.manage(view, "NQ", int(WED) + 600, int(WED) + 300)
+    check("B4", "ATLAS's exit refused while NinjaTrader still holds the trade: not marked flat", a.open_t == T and a.closes == [], (a.open_t, a.closes))
+    a.adapter.ok, a.adapter.legs = True, []
+    a.settle_closing("NQ", int(WED) + 630)
+    check("B4", "confirmed flat: booked once, at the strategy's own result", a.open_t is None and [c[2] for c in a.closes] == [-44.0], (a.open_t, a.closes))
+    a.manage(view, "NQ", int(WED) + 660, int(WED) + 300)
+    check("B4", "and never again", len(a.closes) == 1 and a.prov[T].get("final") is True, (a.closes, a.prov[T]))
+
+
 FETCH = rc.fetch
 
 if __name__ == "__main__":
     t0 = time.time()
-    for fn in [v for k, v in list(globals().items()) if k[:2] in ("r1", "r2", "r3", "r4", "r5", "r6", "r8", "l1", "l2", "l3", "l4", "l5", "l6",
-                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "b1") and callable(v)]:
+    for fn in [v for k, v in list(globals().items()) if k[:2] in ("r1", "r2", "r3", "r4", "r5", "r6", "r8", "r9", "l1", "l2", "l3", "l4", "l5", "l6",
+                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "b1", "b2", "b3", "b4") and callable(v)]:
         case(fn)
     bad = sorted({f for f, ok in RES if not ok})
     print(f"\n{sum(ok for _, ok in RES)}/{len(RES)} passed in {time.time() - t0:.0f} s" + (f"; failing: {', '.join(bad)}" if bad else ""))

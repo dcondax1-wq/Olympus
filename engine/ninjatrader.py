@@ -2627,6 +2627,8 @@ class NinjaTraderAdapter:
         self.killed_day = None if self._killed_global else _trading_day(self.clock())
         legs = list(self.legs)
         if scope == "global":
+            held = [i for i in self._sweep_instruments() if (lambda p: p and p["side"] != "FLAT")(self.position_for(i))]
+            since = {lg["instrument"]: lg.get("fill_mtime") for lg in legs}
             self._global_kill = True
             try:
                 r = self._send_lines([FLATTEN_EVERYTHING], "KILL")
@@ -2635,6 +2637,11 @@ class NinjaTraderAdapter:
             if r["ok"]:
                 self._retire(legs, "kill switch")
                 self._risk("KILL: FLATTENEVERYTHING sent (every account and connection in NinjaTrader)")
+                # q-engine 12-26: taken is not flat (disconnected, rejected): as the account kill, flat is read back before "ok"
+                if held and not self._wait(lambda: all(self._is_flat(i, since.get(i)) for i in held), self.verify_wait):
+                    r = {**r, "ok": False, "error": "kill sent, flat not confirmed yet"}
+                    self._risk(f"KILL sent but NinjaTrader does not show {self.account} flat yet on {', '.join(held)}. Check NinjaTrader / "
+                               "the MFFU app now.", alert=True)
             else:
                 self._risk(f"KILL could not reach NinjaTrader ({r.get('error')}). Flatten the account in NinjaTrader or the "
                            "Tradovate/MFFU app NOW.", alert=True)

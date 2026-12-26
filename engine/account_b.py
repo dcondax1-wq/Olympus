@@ -2094,6 +2094,8 @@ class AccountB:
             pass
         pv["final"] = True
         pv["not_placed"] = {"t": int(now), "error": err}
+        if (pv.get("closing") or {}) and not pv["closing"].get("done"):
+            pv["closing"]["done"] = True          # q-engine 12-26: nothing to close: settle_closing booked a P&L for it afterwards
         if self.open_t is not None and int(self.open_t) == et_:
             self.open_t = None
         with self.mx:
@@ -2312,8 +2314,16 @@ class AccountB:
                 pnl = round(float(tr.get("usd") or 0) * q / qm, 2) if qm else 0.0
                 self.seen.add(("exit", k, int(et_)))
                 if (self.bot.cfg or {}).get("adapter") == "paper" or reason == "TIME" or getattr(self.adapter, "route_all_exits", False):
-                    self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
-                                "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short")})
+                    res = self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
+                                      "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short")})
+                    if self.flat_confirmed(et_) is False and not self._close_ok(res, et_):
+                        # q-engine 12-26: as flatten() (audit A4): NinjaTrader still holds the trade: B is not marked flat (a new
+                        # entry / LIT's opposite one would go on top), settle_closing re-sends the close and books it once flat
+                        pv["closing"] = {"reason": reason, "t": int(now), "last": int(now), "px": tr.get("exit"), "pnl": pnl, "q": q,
+                                         "done": False, "tries": 1, "error": str((res or {}).get("error") or "no flat confirmation")[:160]}
+                        self.log("risk", f"CLOSE NOT CONFIRMED ({reason}): {pv.get('short')} {q} MNQ on {self.name}: {pv['closing']['error']} - "
+                                         "B is NOT marked flat, the close is re-sent")
+                        continue
                 self.open_t = None
                 self._close(int(et_), int(tr.get("exit_t") or now), pnl, now)
                 self._push_outcome(pv, reason, pnl, tr.get("exit_t"), q, int(et_))
@@ -2749,6 +2759,10 @@ class AccountB:
             return out
 
     def save(self):
+        with self.mx:                             # one writer at a time: the poll and a kill / flatten thread share one .tmp file
+            self._save_locked()
+
+    def _save_locked(self):
         if not self.state_path:
             return
         try:
