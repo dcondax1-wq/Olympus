@@ -17,6 +17,9 @@ def leg(m, side):
     return {"ticker": m["ticker"], "side": side, "px": a if side == "YES" else round(1 - b, 4)}
 
 
+near = []                                                             # one-winner sets less than 1c short of a gap: watched later for gaps being born
+
+
 def run(E, series, flip=False, mid=False):
     """flip: the placebo (buy the wrong way round). mid: pretend to trade at the middle price."""
     M, ev = {}, {}
@@ -51,6 +54,8 @@ def run(E, series, flip=False, mid=False):
                 n["V1 sets"] += 1
                 ed = sum(x[0] for x in g) - 1
                 n["V1 within 1c"] += -.01 < ed <= 0
+                if -.01 < ed <= 0 and not flip and not mid:
+                    near.append({"id": "near:" + e["event_ticker"], "flag_known": e.get("me_known", True), "edge": round(ed, 5), "pay": len(g) - 1, "end": max(m.get("close_time") or "" for _, m in g), "legs": [{"ticker": m["ticker"], "side": "NO"} for _, m in g]})
                 if ed > 0:
                     add("V1", ed, [{"ticker": m["ticker"], "side": "NO", "px": round(1 - (q[m["ticker"]][0]), 4)} for _, m in g], len(g) - 1)
             # near relative: YES on every listed outcome. NOT proven (a new name can win), kept as a count only
@@ -252,7 +257,7 @@ if __name__ == "__main__":
     pn, _ = run(E, S, flip=True)
     mn, mo = run(E, S, mid=True)
     rep = {"events": len(E), "markets": sum(len(e["markets"]) for e in E), "utc_from": min(t), "utc_to": max(t), "counts": dict(n), "found": out,
-           "placebo_wrong_way_round": pn["placebo pairs that look like gaps"], "mid_price_false_gaps": dict(Counter(x["v"] for x in mo))}
+           "placebo_wrong_way_round": pn["placebo pairs that look like gaps"], "near": near, "mid_price_false_gaps": dict(Counter(x["v"] for x in mo))}
     json.dump(rep, open(sys.argv[3], "w"), indent=1)
     print(rep["events"], rep["markets"], {k: v for k, v in n.items() if not k.startswith("V7 pair")}, "V7 pairs", {k[8:]: v for k, v in n.items() if k.startswith("V7 pair")})
     print("placebo", rep["placebo_wrong_way_round"], "mid", rep["mid_price_false_gaps"], "real quotes", dict(Counter(x["v"] for x in out)))
