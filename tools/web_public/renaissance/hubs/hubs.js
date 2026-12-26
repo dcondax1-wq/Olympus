@@ -92,6 +92,7 @@ export function boot(mod) {
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
     fold(S);                                                            // team-1225: a phone shows one sentence first, the rest behind More
+    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=1').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
     strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));

@@ -156,6 +156,9 @@ def data_tab_browser(db, kg_n):
                 p.wait_for_function("window.DATAPAGE && DATAPAGE.ready()", timeout=60000, polling=200)
                 p.wait_for_timeout(400)
                 if w == 390:
+                    p.wait_for_function("window.LANDING && LANDING.ready", timeout=60000, polling=200)
+                    p.click("#cat-knowledge .lx-head")          # d-wall 12-26: the graph is read when its room opens, not on the way in
+                    p.wait_for_function("DATAPAGE.graph() && DATAPAGE.heroLit()", timeout=60000, polling=200)
                     g = p.evaluate("DATAPAGE.graph()")
                     check("c. phone: the Data tab loads: a card per source, the hero graph = kgraph.json and it draws",
                           p.evaluate("DATAPAGE.cards()") == len(db["cards"]) == p.locator(".dt-card").count() and g and g["notes"] == kg_n
