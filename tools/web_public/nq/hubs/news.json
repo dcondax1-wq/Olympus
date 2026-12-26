@@ -2,17 +2,17 @@
  "id": "news",
  "title": "News reactions",
  "asof": "2026-12-24T21:41 ET",
- "headline": "Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo.",
+ "headline": "Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts.",
  "today": [
   {
    "k": "Wed Dec 30 14:00 ET - FOMC minutes",
-   "v": "no reaction history in the repo",
-   "why": "Fewer than 8 past dated releases of this kind in the repo calendar, so no band is stated; treat it as a live-risk minute and do not assume a size."
+   "v": "not enough past releases to say",
+   "why": "Fewer than 8 past releases of this kind on file, so no usual size is given. Expect a jump, but do not assume how big."
   },
   {
    "k": "Thu Dec 31 08:30 ET - Jobless claims",
    "v": "15 min: half the time it runs 54+ pts, 4 in 5 under 88; 60 min: 81 / 129 pts",
-   "why": "243 past releases. 60-min run p50 81 pts ($162/MNQ), p80 129 pts ($258/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "why": "243 past releases. In the first hour half ran less than 81 pts ($162/MNQ) and 4 in 5 less than 129 pts ($258/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -138,27 +138,27 @@
   },
   {
    "k": "LIT backtest on high-impact days (since 2022-05-04, costs in)",
-   "v": "win 58%, +0.03R, $+43/trade, PF 1.26",
+   "v": "win 58%, +0.03R, +$43/trade, PF 1.26",
    "n": 73
   },
   {
    "k": "LIT backtest on other days (since 2021-11-09, costs in)",
-   "v": "win 54%, +0.18R, $+75/trade, PF 1.42",
+   "v": "win 54%, +0.18R, +$75/trade, PF 1.42",
    "n": 558
   },
   {
    "k": "ATLAS backtest on high-impact days (since 2021-11-03, costs in)",
-   "v": "win 39%, -0.01R, $-3/trade, PF 0.98",
+   "v": "win 39%, -0.01R, -$3/trade, PF 0.98",
    "n": 145
   },
   {
    "k": "ATLAS backtest on other days (since 2021-11-04, costs in)",
-   "v": "win 40%, +0.17R, $+43/trade, PF 1.3",
+   "v": "win 40%, +0.17R, +$43/trade, PF 1.3",
    "n": 1121
   },
   {
    "k": "Surprise (actual vs consensus)",
-   "v": "not in the repo: reaction size only, no direction call",
+   "v": "no free history of it: size of the move only, no direction call",
    "n": 0
   }
  ],
@@ -226,7 +226,7 @@
   }
  },
  "src": "tools/hubs/build_news.py",
- "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
+ "method": "Event study on NQ 1m/5m futures bars at every dated US release on the calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
  "atr14": 760.5,
  "kinds": {
   "cpi": {
@@ -919,7 +919,7 @@
   "no actual-vs-consensus history (no paid feed): direction is not forecast",
   "CPI / NFP / PPI dated from Sep 2023; FOMC from Oct 2021 (5m bars start there)",
   "jobless claims and ISM dates are rule-derived, not official",
-  "retail sales / GDP / PCE / JOLTS / Powell speeches: too few dated past releases in the repo"
+  "retail sales / GDP / PCE / JOLTS / Powell speeches: too few dated past releases on file"
  ],
  "levels": []
 }

@@ -184,7 +184,7 @@
       }
       o.state = 'private'; o.px = '-'; o.fresh = 'private link only';
       o.why = 'Real-time ' + m.root + ' prices only over your PC link (CME licence). The PC records ' + m.root + (m.root === 'NQ' || m.root === 'ES' ? ' (tick recorder).' : ' only once the Wall Street pack is on.');
-      o.reason = 'Live prices only over your PC link (CME licence); the PC records these only once the Wall Street pack is on. No free delayed source for them in the repo.';
+      o.reason = 'Live prices only over your PC link (CME licence); the PC records these only once the Wall Street pack is on. There is no free delayed source for them.';
       return o;
     });
   }

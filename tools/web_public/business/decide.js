@@ -178,7 +178,7 @@
     } else {
       const off = el('div', 'dc-off');
       off.appendChild(el('b', null, 'Open on your PC link to answer'));
-      off.appendChild(el('small', null, 'Tailscale on, then open the Board or ZEUS from your PC link. Or tell Claude: "' + item.id + ': yes" (or no / later).'));
+      off.appendChild(el('small', null, 'Tailscale on, then open this page from your PC link. Or tell Claude: "' + item.id + ': yes" (or no / later).'));
       box.appendChild(off);
     }
     return box;

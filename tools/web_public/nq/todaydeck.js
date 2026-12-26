@@ -80,7 +80,7 @@
       c.appendChild(el('b', 'tdk-bal', a.balText || usd(a.balance)));
       c.appendChild(el('span', 'tdk-bk', (a.old ? 'last known ' : '') + (a.balKey || 'balance')));
       var ready = /ready|reached|passed/i.test(a.goalText || '');
-      c.appendChild(el('span', 'tdk-goal' + (ready ? ' ready' : ''), a.goalText || 'no goal in the report'));
+      c.appendChild(el('span', 'tdk-goal' + (ready ? ' ready' : ''), a.goalText || 'the PC sent no goal'));
     }
     if (tr) {
       var g = el('div', 'tdk-tr');

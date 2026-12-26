@@ -76,7 +76,7 @@ function draw(root, m, compact) {
   if (wrap) { const sm = el('summary', 'bv-h', `Thoughts today (${th.length})`); wrap.appendChild(sm); root.appendChild(wrap); }
   const ol = el('ol', 'bv-th');
   for (const x of th) { const li = el('li', 'tone-' + x.tone); if (x.hm) li.appendChild(el('b', 'ag-num', x.hm)); li.appendChild(el('span', '', x.text)); ol.appendChild(li); }
-  if (!th.length) ol.appendChild(el('li', 'bv-none', 'No thought lines in this post.'));
+  if (!th.length) ol.appendChild(el('li', 'bv-none', 'No notes from the bot in the last report.'));
   s.appendChild(ol);
   s.appendChild(el('p', 'bv-note', 'The PC sends its newest lines every 15 minutes; the whole day\'s log arrives with the day\'s data after the close (see the Story page).'));
   if (m.health && m.health.length) {

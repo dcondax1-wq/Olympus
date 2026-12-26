@@ -275,7 +275,7 @@ def test_core():
     check("d. a 2-hour-old report: report red (over 1 h, age.js), a 2-hour-old heartbeat red (the bot beats every 5 min); without reporter.na the last alert is the "
           "newest trade event (ATLAS's entry 25 min ago); no news file -> amber",
           q2["report"][1] == "bad" and q2["beat"][1] == "bad" and q2["alert"][1] == "ok" and q2["alert"][2].startswith("25 min ago") and q2["news"][1] == "warn"
-          and q2["twin"][2] == "no LIVE trade in trades.json", o["q2"])
+          and q2["twin"][2] == "no live trade on file", o["q2"])
     R = o["real"]
     check("c. the real open trade (ATLAS short 1 MNQ @ 26,380.75, 03:45 ET): from the chart post the stop as it is NOW (26,379.50) says 'moved to break-even' "
           "(+$2.50 locked), target 26,122.75 (+$516), open $ at the last bar 26,283.75 = +$194, 85 min in trade; the lean card says it is in this SHORT",

@@ -154,7 +154,7 @@ function renderBots() {
     // what it is waiting for (night-nqdash2): always shown, with whose word it is and how old; a silent PC's line is called old
     if (b.waiting) { const w = h('p', 'note wait'); w.appendChild(h('b', '', b.status.flame ? (b.paper ? 'Waiting for (PAPER): ' : 'Waiting for (LIVE): ') : `Last said (${b.status.ageText || 'old'}): `)); w.appendChild(document.createTextNode(b.waiting)); a.appendChild(w); }
     const K = window.NQ_DEEP, fl = K && S.learned ? K.core.fillLine(S.learned, b.bot || b.key) : null;
-    if (fl && fl.line) a.appendChild(h('p', 'note fills', `${fl.line} (LIVE fills, ZEUS nightly)`));
+    if (fl && fl.line) a.appendChild(h('p', 'note fills', `${fl.line} (real fills, updated nightly)`));
     box.appendChild(a);
   }
 }
