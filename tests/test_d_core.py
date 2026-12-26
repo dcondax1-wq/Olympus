@@ -164,9 +164,9 @@ def phone():
             p.wait_for_selector("#lxFound .ix-row")
             check("e. search opens the hub", "id=lead-intelligence" in p.locator("#lxFound").inner_html())
             check("e. 0 errors, nothing off the site", not errs and not off, errs[:3] + off[:3])
-            p.goto(origin + "/renaissance/hub.html?id=nq-market&range=90d")
+            p.goto(origin + "/renaissance/hub.html?id=risk&range=90d")   # a hub with date buttons (nq-market has none, on purpose)
             p.wait_for_function("window.HUBPAGE && HUBPAGE.ready", timeout=30000)
-            check("e. the shell: name, range from the link, fits, 44 px taps", p.inner_text("#hbName") == "NQ market" and p.locator('.ix-chip[data-k="90d"][aria-pressed="true"]').count() == 1 and AK.no_sideways(p) and not AK.taps(p), AK.taps(p))
+            check("e. the shell: name, range from the link, fits, 44 px taps", p.inner_text("#hbName") == "Risk" and p.locator('.ix-chip[data-k="90d"][aria-pressed="true"]').count() == 1 and AK.no_sideways(p) and not AK.taps(p), AK.taps(p))
             ctx.close()
     finally:
         srv.shutdown()
