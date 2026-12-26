@@ -8,7 +8,7 @@
  *   toFigure(visual) -> what renaissance/jarvis-mind.js draws today ({ kind: 'ring' | 'bars' | 'text' }), or null
  *   draw(canvas, visual, { theme: 'dark' | 'light', width? }) -> { w, h, text }  the 2D picture; layout(visual, width) = the same as plain marks
  *   describe(visual) -> the same numbers as one plain sentence (screen readers, the AI)
- *   visual.holo = { kind, data }: a richer shape for the same numbers (tower, map, net, surface, funnel, candles, timeline; jarvis/viz/holo.js draws it).
+ *   visual.data.holo = { kind, data }: a richer shape for the same numbers (tower, map, net, surface, funnel, candles, timeline; jarvis/viz/holo.js draws it).
  *     Safe to ignore: kind + data are always whole by themselves, so an older drawer shows its own picture.
  * On top of the contract (safe to ignore): compare items may carry low (tight) and also (the bad market's number, named in data.key); split
  * data may carry { label, also: { label, parts } }: both markets are always there, never only the good one.
@@ -132,7 +132,7 @@ export function createVisuals(sources) {
   }
   const acctFrom = (W) => (W.acct ? 'The PC, live · now' : from("The PC's last report", W.t0));
   const goalsFrom = (W) => from('Goals page', W.goals.updated);
-  const V = (kind, title, unit, data, src, more) => ({ kind, title, unit, data, from: src, ...(more || {}) });
+  const V = (kind, title, unit, data, src, more) => { const { holo, ...m } = more || {}; return { kind, title, unit, data: holo ? { ...data, holo } : data, from: src, ...m }; };
   const G = {};                                                            // topic -> builder(topic, want, W, reply)
   const world = () => NOW.world();
 
@@ -270,7 +270,7 @@ export function createVisuals(sources) {
   /* how much of its range NQ has usually made by each hour, for every weekday */
   G.hours = async () => {
     const F = obj(await get('nq/hubs/terrain.json')), L = arr(F.norms).filter((x) => isObj(x) && x.wd && num(x.med) != null && arr(x.by_hour).length > 20 && x.by_hour.every((y) => num(y) != null)); if (L.length < 3) return null; const top = L.reduce((a, b) => (b.med > a.med ? b : a)), xs = L[0].by_hour.map((_, i) => { const m = (18 + i + 1) % 24; return `${m % 12 || 12} ${m < 12 ? 'AM' : 'PM'}`; });
-    return V('bars', 'How far NQ usually travels, by weekday', 'points', { items: L.map((x) => [x.wd, x.med]) }, from('Terrain hub (median range of past days)', F.asof), L.every((x) => x.by_hour.length === xs.length) ? { holo: { kind: 'surface', data: { xs, rows: L.map((x) => [x.wd, x.by_hour]).reverse(), hero: fmt(top.med), sub: `points, a usual ${({ Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' })[top.wd] || top.wd}` } } } : {});
+    return V('bars', 'NQ\'s usual range by weekday', 'points', { items: L.map((x) => [x.wd, x.med]) }, from('Terrain hub (median range of past days)', F.asof), L.every((x) => x.by_hour.length === xs.length) ? { holo: { kind: 'surface', data: { xs, rows: L.map((x) => [x.wd, x.by_hour]).reverse(), hero: fmt(top.med), sub: `points, a usual ${({ Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' })[top.wd] || top.wd}` } } } : {});
   };
   G.net = async () => {
     const F = obj(await get('nq/hubs/brain_summary.json')), L = arr(F.areas).filter((x) => isObj(x) && x.label && num(x.n) != null), tot = L.reduce((a, x) => a + x.n, 0); if (L.length < 2 || tot !== F.total) return null;
@@ -305,7 +305,7 @@ export function createVisuals(sources) {
   G.dix = (T, want) => gam(T, want, 2);
   G.curve = async (T) => { const F = obj(await get('nq/hubs/rates.json')), z = arr(F.curve)[arr(F.curve).length - 1], M = arr(F.mats); if (!Array.isArray(z) || z.length !== M.length + 1 || !z.slice(1).every((x) => num(x) != null)) return null; return V('line', `US yields by length, ${dayName(z[0])}`, '%', { points: M.map((m, i) => [String(m), z[i + 1]]) }, from('Rates & Fed (US Treasury)', z[0]), T.year ? yearOf(F, M) : {}); };
   /* the same curve over the year, one row about every three weeks, the newest in front */
-  const yearOf = (F, M) => { const A = arr(F.curve).filter((r) => Array.isArray(r) && r.length === M.length + 1 && r.slice(1).every((x) => num(x) != null)), n = 14; if (A.length < 30) return {}; const R = Array.from({ length: n }, (_, i) => A[Math.round(i / (n - 1) * (A.length - 1))]), ten = M.indexOf('10 Yr') + 1; return { holo: { kind: 'surface', data: { xs: M.map((m) => String(m).replace(' Yr', 'y').replace(' Mo', 'm')), rows: R.map((r) => [md(r[0]), r.slice(1)]), hero: ten ? fmt(R[n - 1][ten], '%') : '', sub: ten ? `10-year now, a year behind it` : '' } } }; };
+  const yearOf = (F, M) => { const A = arr(F.curve).filter((r) => Array.isArray(r) && r.length === M.length + 1 && r.slice(1).every((x) => num(x) != null)), n = 14; if (A.length < 30) return {}; const R = Array.from({ length: n }, (_, i) => A[Math.round(i / (n - 1) * (A.length - 1))]), ten = M.indexOf('10 Yr') + 1; return { holo: { kind: 'surface', data: { xs: M.map((m) => String(m).replace(' Yr', 'y').replace(' Mo', 'm')), rows: R.map((r, i) => [i ? md(r[0]) : `${md(r[0]).slice(0, 3)} ${r[0].slice(0, 4)}`, r.slice(1)]), hero: ten ? fmt(R[n - 1][ten], '%') : '', sub: ten ? `10-year now, a year behind it` : '' } } }; };
   G.yield = async (T, want) => {
     const F = obj(await get('nq/hubs/rates.json')), M = arr(F.mats), i = M.indexOf(T.col) + 1, a = M.indexOf('2 Yr') + 1, b = M.indexOf('10 Yr') + 1, gap = T.col === 'gap', v = (r) => (gap ? (num(r[a]) != null && num(r[b]) != null ? Math.round((r[b] - r[a]) * 100) : null) : num(r[i])); if (gap ? !a || !b : !i) return null;
     const L = arr(F.curve).filter((r) => Array.isArray(r) && v(r) != null).slice(-60), z = L[L.length - 1]; if (L.length < 2) return null;
@@ -331,7 +331,7 @@ export function createVisuals(sources) {
   G.levels = async () => {
     const F = obj(await get('nq/hubs/liquidity.json')), P = num(F.price), L = arr(F.levels).filter((x) => isObj(x) && num(x.price) != null && num(x.p_touch) != null); if (P == null || !L.length) return null;
     const up = L.filter((x) => x.price > P).sort((a, b) => a.price - b.price).slice(0, 3).reverse(), dn = L.filter((x) => x.price < P).sort((a, b) => b.price - a.price).slice(0, 3);
-    return V('compare', `Chance NQ touches each level, ${dayName(String(F.for_session || F.asof).slice(0, 10))}`, '%', { items: up.concat(dn).map((x) => ({ name: `${fmt(x.price)} ${cut(x.name, 30)}`, value: Math.round(x.p_touch * 1000) / 10, max: 100 })) }, from('Liquidity map', F.asof), { holo: { kind: 'tower', data: { price: P, items: up.concat(dn).map((x) => ({ at: x.price, name: cut(x.name, 30), p: Math.round(x.p_touch * 1000) / 10 })) } } });
+    return V('compare', `NQ touch chances, ${dayName(String(F.for_session || F.asof).slice(0, 10))}`, '%', { items: up.concat(dn).map((x) => ({ name: `${fmt(x.price)} ${cut(x.name, 30)}`, value: Math.round(x.p_touch * 1000) / 10, max: 100 })) }, from('Liquidity map', F.asof), { holo: { kind: 'tower', data: { price: P, items: up.concat(dn).map((x) => ({ at: x.price, name: cut(x.name, 30), p: Math.round(x.p_touch * 1000) / 10 })) } } });
   };
   G.twins = async () => { const F = obj(await get('nq/hubs/twin_days.json')), B = obj(obj(F.verdict).bar); if (![B.up, B.down, B.flat].every((x) => num(x) != null) || !(B.up + B.down + B.flat)) return null; return V('split', `The ${B.up + B.down + B.flat} days most like ${dayName(String(obj(F.today).d || F.asof).slice(0, 10))}: the next day`, 'days', { parts: [['Up', B.up], ['Down', B.down], ['Flat', B.flat]] }, from('Twin days (their calls are a coin flip)', F.asof)); };
   G.regime = async () => { const F = obj(obj(await get('nq/hubs/intermarket.json'))), p = obj(obj(F.forecast).p); if (![p.trend, p.rotation, p.shock].every((x) => num(x) != null)) return null; const k = (x) => Math.round(x * 1000) / 10; return V('split', `What kind of day, ${dayName(String(F.forecast.for))}`, '%', { parts: [['Back and forth', k(p.rotation)], ['Trend', k(p.trend)], ['Shock', k(p.shock)]] }, from('Cross-market hub', F.asof)); };
@@ -421,6 +421,9 @@ export function describe(v) {
   }
   return `${v.title}: ${t}${/[.]$/.test(t) ? '' : '.'}${v.unit && !/^[$%]$|^ET$/.test(v.unit) ? ` In ${v.unit}.`.replace('In in ', 'In ') : ''}`;
 }
+
+/** the picture as an answer of its own, for a question nothing else could answer: { text, say, from } or null. First line = the title */
+export function answerOf(v) { const d = describe(v); if (!d) return null; const rest = d.slice(v.title.length + 2), say = rest.length > 170 ? `${v.title}. It is on the screen.` : `${v.title}. ${rest}`; return { text: `${v.title}.\n${rest.charAt(0).toUpperCase()}${rest.slice(1)}`, say, from: v.from }; }
 
 /* ------------------------------------------------------------------------------------------------ the AI's tool */
 const TOPICS = 'accounts, room, atlas payout, payout steps, payout cut, odds, 7-day clocks, this week, last week, weeks, today, a day ("monday"), next dates, money plan, money plan by month, gamma, dix, vix, vxn, yield curve, 10-year yield, earnings, next earnings, news moves, cpi move, next news, key levels, twin days, regime, expected range, nq, nq ranges, research, brain grade, leads by town, agency pipeline, last session candles, nq range by hour, yield curve this year, brain map, my calendar, my tasks';
