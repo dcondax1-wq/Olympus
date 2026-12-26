@@ -139,7 +139,7 @@ export const SIMPLE = [
   ['tick', /\bticks?\b/, 'A tick is the smallest step: 0.25 of a point. That is $0.50 on a micro and $5 on a full NQ.'],
   ['nq', /\bnq\b|\bnasdaq( futures?)?\b/, 'NQ is a contract that follows the Nasdaq-100, the 100 biggest companies on the Nasdaq, such as NVIDIA, Microsoft and Apple. If they rise, NQ rises.'],
   ['futures', /\bfutures?( contracts?)?\b/, 'A future is an agreement to buy or sell something later at a price set today. Traders use it to bet on up or down almost around the clock, and it can move against you just as fast.'],
-  ['gammaflip', /\bgamma flip\b|\bzero gamma\b/, 'The gamma flip is the price where big option dealers switch sides. Above it their trades calm the market; below it they make moves bigger.'],
+  ['gammaflip', /\bgamma flip\b|\bzero gamma\b/, 'The gamma flip is the price where big option dealers switch sides. Above it their trades calm the market; below it they make moves bigger.', 'value'],
   ['gamma', /\bgamma\b|\bgex\b/, 'Gamma shows what big option dealers have to do when price moves. Positive: they trade against the move, so days are calmer. Negative: they push it along, so days are wilder.', 'value'],
   ['orderflow', /\border ?flow\b/, 'Order flow is who is in a hurry: buyers paying up, or sellers hitting the price. It shows effort, not the future: in your own tests it was right about half the time.', 'mean'],
   ['delta', /\b(cumulative )?delta\b/, 'Delta is contracts bought in a hurry minus contracts sold in a hurry. Plus means eager buyers, minus means eager sellers.'],
