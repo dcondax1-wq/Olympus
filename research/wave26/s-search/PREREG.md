@@ -65,3 +65,7 @@ Main run: 0 of 20 pass. But the 20 finalists are all "follow the move", and as o
 - **B3 vote frictions:** slippage 2 / 3 ticks, 5 more minutes late, K = 2 and 5 on the untouched months, without best month and best 5 days: all still > 0.
 - **B4** eval odds on the walk-forward days (his Builder 50K and 25K), correlation with LIT and ATLAS.
 All four are second looks at months already opened, so even a clean sweep is "worth paper trading", never a yes card.
+
+## Addendum 3, before its run
+**C1 how far back should you look?** Every half year from 2023-07 (7 periods; the first has about 400 days of past), pick on the last 125 / 250 / 400 days or on everything before, 5 days dropped,
+trade the next half year. For each look-back: the single best rule, and the book of 20. Eight results, all reported. Good = 6+ of 7 positive and pooled PF >= 1.15.

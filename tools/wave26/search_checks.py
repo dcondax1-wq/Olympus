@@ -1,15 +1,15 @@
-"""s-search, checks AFTER the pre-registered run (labelled so): python -X utf8 tools/wave26/search_checks.py calib|gross|reverse|within|book|forward
+"""s-search, checks AFTER the pre-registered run (labelled so): python -X utf8 tools/wave26/search_checks.py calib|gross|reverse|within|book
 calib   does the SPA test cry wolf? the same test on shuffled markets, where every rule is luck by construction
 gross   the same search with costs switched off
 reverse search 2025-04..2026-12 instead, check on 2021-11..2025-03
 within  does the past predict once the stop + exit + window (= the cost class) is held fixed?
-book    the 20 finalists as one book on the untouched months: luck test, against random books, in whole contracts, on an eval
-forward the frozen 20 on days after 2026-12-23 (nothing to show until new bars land)"""
+book    the 20 finalists as one book on the untouched months: luck test, against random books, in whole contracts, on an eval"""
 import json, os, sys
 import multiprocessing as mp
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import search_engine as E, search_run as R
+from search_checks_ev import ev
 what = sys.argv[1]; OUT = os.path.join(R.OUT, f"check_{what}.json"); K = E.RISK * R.MONTH
 mk = E.Market("NQ"); F = mk.firsts(); rows = E.day_rows(mk, *E.SEARCH); un = E.day_rows(mk, E.UNSEEN[0][1], E.UNSEEN[-1][2])
 cnt = lambda r: np.repeat(E.counts(F, r)[:, :, None, :], 6, 2).reshape(-1)
@@ -49,10 +49,6 @@ elif what == "reverse":
         if len(top) == 20: break
     out = dict(ranked=int(ok.sum()), joint=j, best_plain_t=round(float(t.max()), 2), shuffled_best_t=[round(v, 2) for v in sh], top20_search=round(float(m[top].mean() * K)), top20_check=round(float(mb[top].mean() * K)), top20_check_positive=int((mb[top] > 0).sum()),
                best_check_t=round(float(tb[top].max()), 2))
-elif what == "forward":
-    top = json.load(open(os.path.join(R.OUT, "top20.json")))["top"]; r = E.day_rows(mk, "2026-12-24", "2099-01-01")
-    y = np.array([R.rule_row(mk, F, k, r) for k in top]) * E.RISK if len(r) else np.zeros((20, 0))
-    out = dict(new_days=len(r), book=R.per(y.mean(0), (y != 0).sum()) if len(r) else None, rules=[dict(id=k, net=round(float(v.sum())), trades=int((v != 0).sum())) for k, v in zip(top, y)])
 elif what == "book":
     top = json.load(open(os.path.join(R.OUT, "top20.json")))["top"]; ok = np.flatnonzero(cnt(rows) >= 100); rng = np.random.default_rng(3)
     es = E.Market("ES"); FE = es.firsts(); er = E.day_rows(es, E.UNSEEN[0][1], E.UNSEEN[-1][2])
@@ -73,21 +69,10 @@ elif what == "book":
         c, w, xx, m = E.unrank(k); y = R.rule_row(M, G, k, r); usd, qn = R.whole_micros(M, G, k, r, y); return np.where(qn > 0, usd / np.maximum(qn, 1), 0)
     lot = lambda r: np.array([one_lot(mk, F, k, r) for k in top]); LU, LS = lot(un), lot(rows)
 
-    def ev(day, start, target, dd, soft, n=4000, cap=120):
-        T = len(day); p = d_ = 0; L = []; f = 0
-        for _ in range(n):
-            eq = pk = 0.0; i = rng.integers(T)
-            for s in range(cap):
-                i = rng.integers(T) if rng.random() < .2 else (i + 1) % T
-                eq += max(day[i], -soft); 
-                if eq <= min(pk - dd, 100): f += 1; break
-                pk = max(pk, eq)
-                if eq >= target: p += 1; L.append(s + 1); break
-        return dict(pass_pct=round(100 * p / n, 1), fail_pct=round(100 * f / n, 1), median_sessions=int(np.median(L)) if L else None)
     evs = {}
     for nm, day in (("20 rules, 1 MNQ each", LU.sum(0)), ("rule 17 at $250", R.whole_micros(mk, F, top[16], un, YU[top[16]])[0])):
         z = day - day.mean()
-        evs[nm] = {"50K": ev(day, 0, 3000, 2000, 1000), "25K": ev(day, 0, 1500, 1000, 600), "50K if it were luck": ev(z, 0, 3000, 2000, 1000), "25K if it were luck": ev(z, 0, 1500, 1000, 600)}
+        evs[nm] = {"50K": ev(day, 3000, 2000, 1000), "25K": ev(day, 1500, 1000, 600), "50K if it were luck": ev(z, 3000, 2000, 1000), "25K if it were luck": ev(z, 1500, 1000, 600)}
     c = np.corrcoef(YU[top]); cur = E.H.current_daily(); d = pd.Series(bk, index=pd.to_datetime(mk.days[un])); j = cur.join(d.rename("b"), how="inner")
     out = dict(book_usd_month=round(float(real)), range90=[round(float(v)) for v in ci], shuffled_p_nq=round(float((1 + (a >= real).sum()) / 2001), 4), shuffled_mean_nq=round(float(a.mean())), es_usd_month=round(float(esr)), shuffled_p_es=round(float((1 + (b >= esr).sum()) / 2001), 4),
                beats_random_books=round(float((ra < real).mean()), 4), beats_random_follow_books=round(float((rf < real).mean()), 4), beats_random_follow_2atr_books=round(float((r2 < real).mean()), 4), random_follow_2atr_mean=round(float(r2.mean())), follow_mean=round(float(mu[fol].mean())), fade_mean=round(float(mu[ok[ok % 6 >= 3]].mean())),
