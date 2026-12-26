@@ -782,7 +782,7 @@
 
   // ================================================================== DELAYED (only when the switch says 'delayed')
   function delayed() {
-    return import('./nqbars.js?v=b4').then(function (B) {
+    return import('./nqbars.js?v=b5').then(function (B) {
       return fetch('../status_feed.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (feed) {
         var urls = B.feedUrls(feed); if (!urls.length) return false;
         return fetch(urls[0], { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {

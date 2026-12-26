@@ -5,7 +5,7 @@
  * model(raw, nowS) is pure (tests run it in node). load() fetches; fill() writes text only (textContent, never HTML from data).
  * Nothing is invented: a part with no data says "waiting for data"; old data says how old. window.REN = { model, load, fill, last }. */
 import * as T from '../olympus/truth.js?v=r22';
-import * as B from '../nq/nqbars.js?v=b4';
+import * as B from '../nq/nqbars.js?v=b5';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
