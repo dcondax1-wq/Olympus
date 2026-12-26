@@ -1,6 +1,6 @@
 {
  "lane": "m-safe",
- "done": false,
+ "done": true,
  "summary": "We built a checker that shows why a brand-new meme coin looks dangerous, and tested it on coins that really died: weak and not proven, so never read a low number as safe.",
  "items": [
   {
@@ -42,10 +42,22 @@
    "t": "Side test: one model learned on older coins and checked on newer ones ranks them at 0.754 (0.5 = coin toss, its mark was 0.65), against 0.51 for simply looking at the money in the pool",
    "k": "test",
    "p": "research/memelab/safe.md"
+  },
+  {
+   "t": "$100 put into every new coin without a flag came back as $53.31 on average after one hour, costs in; into the flagged ones $62.41. 8 of 177 buys made money",
+   "k": "result",
+   "p": "research/memelab/safe.md"
+  },
+  {
+   "t": "One maker put out 33 nearly identical coins in the sample: about $28,970 in each pool, 20 buys, not one sale. Our checker flagged all of them",
+   "k": "found",
+   "p": "research/memelab/safe.md"
   }
  ],
  "wire": [],
  "left": [
+  "Test 3 (one single fact, new coins only) has no 30-minute answer yet. Its collector stops by itself at 19:25 if this machine keeps it running; then: python -m memelab.safe.evaluate --run /tmp/claude-0/s/056595489816/scratchpad/run --run3 /tmp/claude-0/s/056595489816/scratchpad/run3 --write",
+  "The score is weak: highest points do not die most often. No new weights without a new written-down test on new coins",
   "m-desk: serve copies of memelab/safe/{score.js,facts.js,rules.json} and research/memelab/safe.json; call checkCoin(address, rules). Coin names are strangers' text: textContent only, no links to coins",
   "One evening, brand-new coins, one hour ahead: nothing is known about older coins or later days. python -m memelab.safe.collect and evaluate can run it again",
   "Holder lists, pool locks and maker history are often not available for a coin a few minutes old on BNB chain and Ethereum: shown as not checked",
