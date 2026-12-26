@@ -1,8 +1,4 @@
 // TRADING page (ES module): every trade in one place. Reads ./trades.json (tools/trading_export.py), ../home.json (+ the PC's 15-minute feed via olympus/truth.js),
-// ../ledger/rules.json, ../business/accounts.json and ./fixture.json (DEMO, never blank). Read only: it sends nothing and keeps nothing. Text only through textContent /
-// createElementNS. window.TRADING is the test hook. ?demo=1 = the example; ?src=live|paper|backtest and ?bot=LIT|ATLAS open on that filter; ?month=2026-10 on that month;
-// ?acct=z25k2 opens LIVE on one account. LIVE rows per account: trades.json (the PC's data branch, tools/trading_export.py) + the PC's 15-minute ntfy feed
-// (../pc_feed.js: board_trades + "at", read here once per refresh, used for trades only while it is fresh: C.feedRows).
 import { pauseOf } from '../renaissance/nqline.js?v=5';
 import * as C from './tradingcore.js?v=5e7';
 import * as T from '../olympus/truth.js';
@@ -46,7 +42,6 @@ async function withFeed(home) {
     const F = await loadFeedLib(); if (!F) return home;
     let lite = await Promise.race([F.fetchLatest({ feedUrl: '../status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 3000))]);
     // no live report: the last real one (../board/board.json through ../nq/nqreal.js, the same truth as the Accounts page), never five
-    // times "no PC numbers". The site file's own heartbeat is newer but holds no balance, so it steps aside.
     const RL = window.NQ_REAL;
     if (RL) { await Promise.race([RL.ready, new Promise((r) => setTimeout(r, 3000))]); lite = RL.of(lite); S.lastReal = RL.last || null; }
     if (!lite) return home;
@@ -80,7 +75,6 @@ function renderBanner() {
 }
 function kv(dl, k, v, cls) { dl.appendChild(h('dt', '', k)); dl.appendChild(h('dd', cls || '', v)); }
 // night-feedsA 2026-11-18: the Today cards = EVERY real account, the same as the ZEUS card: the two bot cards + the PC's other accounts
-// (truth.js extraOf: Zlarior 25K #2), and a funded account shows its payout line (the ZEUS card's words) instead of a "to pass" it does not have
 function extraAccts() {
   const ho = S.view && S.view.home;
   if (!ho || S.demo) return [];
@@ -226,7 +220,6 @@ function renderLiveStats() {
   }
   tbl.appendChild(body); box.appendChild(tbl);
   // night-1217: trades.json carries the PC's own number per eval account (tools/trading_export.pc_truth: NinjaTrader balance - the
-  // eval's start, as of its post). The cloud never gets every fill (combo-lane fills, hand closes), so a list that misses real $ says so
   const BA = (S.view && S.view.file && S.view.file.money && S.view.file.money.by_account) || {};
   for (const a of L) {
     const m = BA[a.k];
@@ -347,7 +340,6 @@ function closeSheet() {
 }
 
 // ------------------------------------------------------------------------------------------------ start
-// ------------------------------------------------------------------------------------------------ 9. deep dive (../nqdeep.js, night-nqdash2 2026-11-20)
 function renderDeep() {
   const K = window.NQ_DEEP; if (!K || !$('deep')) return;
   const R = C.pick(S.rows, F()), t = K.core.tag(R, nowS()), D = K.draw;
@@ -440,7 +432,6 @@ function render() {
   try { if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }
 }
 // no layout jump (night-polish 2026-11-20): trading.css holds the status line and the banner at their usual height and keeps the cards under them unseen
-// until the first draw, and keeps the ZEUS edge chip's place until it has drawn (or given up); here they are let go
 function settleBoxes() {
   const root = document.documentElement, chip = $('zeusEdge');
   root.classList.add('tr-drawn');
