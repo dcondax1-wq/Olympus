@@ -10,7 +10,7 @@
   function h(tag, cls, text, kids) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text !== undefined && text !== null && text !== '') e.textContent = text;
+    if (text !== undefined && text !== null && text !== '') e.textContent = String(text).replace(/the twin's size/g, "the backtest's size").replace(/\bthe twin file\b/g, 'the backtest file').replace(/\bvs the twin\b/g, 'vs the backtest').replace(/\bthe twin\b/g, 'the backtest').replace(' (a twin)', '').replace('backtest twins', 'backtests').replace('No twin trade', 'No backtest trade');   // plain words: his page never says twin
     (kids || []).forEach(function (k) { if (k) e.appendChild(k); });
     return e;
   }

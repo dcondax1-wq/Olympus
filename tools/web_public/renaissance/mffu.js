@@ -43,7 +43,7 @@
     const top = el('div', 'th-top' + (ready ? ' ready' : ''));
     top.appendChild(el('div', 'th-k', ready ? 'Ready to ask MFFU' : 'To the first payout'));
     const big = el('div', 'th-big tnum', bigV == null ? '-' : H.usd(bigV)); top.appendChild(big);
-    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the PC post yet' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask now: you keep 80% (' + H.usd((ready === 'max' ? mx.ask : first.ask) * 0.8) + ')' : 'the line is ' + H.usd(first.at))));
+    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the last PC report' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask now: you keep 80% (' + H.usd((ready === 'max' ? mx.ask : first.ask) * 0.8) + ')' : 'the line is ' + H.usd(first.at))));
     s.appendChild(top);
 
     const y = (v) => TH.zero - Math.max(0, Math.min(1, v / mx.at)) * (TH.zero - TH.top);
@@ -233,7 +233,7 @@
     thermo(A, a);
     const s1 = fold(A, 'Every number', 'Floor, daily loss, best and worst day', U.badge('sim', a.stage === 'funded' ? 'sim funded' : 'eval'));
     const big = el('div', 'tiles');
-    U.tile(big, a.stage === 'funded' ? 'MFFU balance' : 'Balance', mffuBal(a), a.stage === 'funded' && a.profit != null ? H.tone(a.profit) : '', a.balance ? (a.stage === 'funded' ? 'counts from $0 · ' : '') + a.balance.src : 'not in the PC post');
+    U.tile(big, a.stage === 'funded' ? 'MFFU balance' : 'Balance', mffuBal(a), a.stage === 'funded' && a.profit != null ? H.tone(a.profit) : '', a.balance ? (a.stage === 'funded' ? 'counts from $0 · ' : '') + a.balance.src : 'not in the last PC report');
     U.tile(big, a.stage === 'funded' ? 'To the first payout' : 'To pass', a.toGo == null ? '-' : H.usd(a.toGo), 'gold', a.goal ? 'line ' + H.usd(a.goal) + (a.stage === 'funded' ? ' profit' : ' profit target') : '');
     s1.appendChild(big);
     prog(s1, a.progress, Math.round((a.progress || 0) * 100) + '% ' + goalWord(a));
@@ -241,11 +241,11 @@
     U.kv(s1, [
       ['Profit so far', a.profit == null ? '-' : H.usd(a.profit, true), H.tone(a.profit)],
       ['Drawdown limit', H.usd(R.mll) + ' trailing (end of day)'],
-      ['Floor', a.floor == null ? 'not in the PC post: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(R.start + a.floor) + (a.stage === 'funded' ? ' (MFFU: ' + H.usd(a.floor, true) + ')' : '') + (a.locked ? ' · locked' : '')],
+      ['Floor', a.floor == null ? 'not in the last PC report: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(R.start + a.floor) + (a.stage === 'funded' ? ' (MFFU: ' + H.usd(a.floor, true) + ')' : '') + (a.locked ? ' · locked' : '')],
       ['Cushion left', a.room == null ? 'unknown: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(a.room), a.room != null && a.room < 300 ? 'warn' : ''],
       ['Daily loss limit', a.dll ? H.usd(a.dll.v) + (a.dll.used != null ? ' · used ' + H.usd(a.dll.used) + ' today' : '') : 'none'],
-      ['Today', a.today == null ? 'not in the PC post' : H.usd(a.today, true) + ' (' + a.todaySrc + ')', H.tone(a.today)],
-      ['Trading days', !a.statsKnown ? 'not in the PC post' : a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
+      ['Today', a.today == null ? 'not in the last PC report' : H.usd(a.today, true) + ' (' + a.todaySrc + ')', H.tone(a.today)],
+      ['Trading days', !a.statsKnown ? 'not in the last PC report' : a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
       ['Best / worst day', (a.stats.bd ? H.usd(a.stats.bd.v, true) + ' ' + H.dayText(a.stats.bd.day) : '-') + ' / ' + (a.stats.wd ? H.usd(a.stats.wd.v, true) + ' ' + H.dayText(a.stats.wd.day) : '-')],
     ]);
     if (roomFrac != null) { prog(s1, roomFrac, 'Cushion ' + Math.round(roomFrac * 100) + '% of the drawdown limit', 'room'); s1.appendChild(el('p', 'note', 'Cushion bar: ' + Math.round(roomFrac * 100) + '% of the ' + H.usd(R.mll) + ' drawdown limit left (red = near the floor).')); }
@@ -300,7 +300,7 @@
 
     const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED));
     U.kv(s7, rulesRows(a));
-    s7.appendChild(el('p', 'note', 'From docs/ACCOUNT_RULES.md (MFFU\'s help center). Anything not listed there: check MFFU.'));
+    s7.appendChild(el('p', 'note', 'From MFFU\'s help center. Anything not listed there: check MFFU.'));
 
     const s8 = card(B); U.head(s8, 'Recent trades', U.badge('sim', 'sim'));
     if (!v.trades.length) s8.appendChild(el('p', 'empty2', 'No trade on record for this account yet.'));

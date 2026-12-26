@@ -65,7 +65,7 @@
   const BOTS = {
     lit: { key: 'lit', name: 'Zlarior', method: 'LIT · liquidity sweeps', lane: 'lit', strategy: 'Waits for a liquidity sweep, an inducement and a 5-minute shift (CISD); stop 1 tick past the sweep, one target (the VIX band). 1 trade a day, entries 02:00-15:30 ET (STRATEGY.md).' },
     atlas: { key: 'atlas', name: 'ATLAS', method: 'EMA · MACD · S/R', lane: 'atlas', strategy: 'Three members (London EMA pullback, MACD at a sweep, New York S/R reclaim), each in its own hours; one far target.' },
-    rapid: { key: 'rapid', name: 'Rapid accounts', method: 'LIT + ATLAS lanes', lane: null, strategy: 'The Rapid EOD evaluations take the LIT and ATLAS signals (docs/ACCOUNT_RULES.md section 5), with the Rapid rules: best day at most 30% of the profit, at least 4 trading days.' },
+    rapid: { key: 'rapid', name: 'Rapid accounts', method: 'LIT + ATLAS lanes', lane: null, strategy: 'The Rapid EOD evaluations take the LIT and ATLAS signals, with the Rapid rules: best day at most 30% of the profit, at least 4 trading days.' },
   };
 
   // ------------------------------------------------------------------------------------------------ MFFU's rules (the owner's plans)
@@ -474,11 +474,19 @@
   }
 
   // ------------------------------------------------------------------------------------------------ 3.8 the MFFU center
-  function payout(a, now) {
+  /** the report carries no day count: the trades on file give a floor (keep-alive days and some fills are not in it). ATLAS counts from its funding */
+  const FUNDED_ON = { atlas: '2026-11-17' };
+  function onFile(trs, slug) {
+    const by = {}; for (const t of arr(trs)) if (t.slug === slug && !t.open && isDay(t.day) && t.usd != null && !(FUNDED_ON[slug] && t.day <= FUNDED_ON[slug])) by[t.day] = r2((by[t.day] || 0) + t.usd);
+    const d = Object.keys(by); return d.length ? { days: d.length, best: Math.max(0, ...d.map((k) => by[k])) } : null;
+  }
+  function payout(a, now, trs) {
+    const F = a.statsKnown ? null : onFile(trs, a.slug);
     if (a.stage !== 'funded') {
       const R = a.rules, need = [];
       if (a.profit != null) need.push({ ok: a.profit >= R.target, k: 'Profit target', v: usd(a.profit) + ' of ' + usd(R.target) });
-      need.push({ ok: a.stats.td >= R.min_days, k: 'Trading days', v: a.stats.td + ' of at least ' + R.min_days });
+      need.push(a.statsKnown ? { ok: a.stats.td >= R.min_days, k: 'Trading days', v: a.stats.td + ' of at least ' + R.min_days }
+        : { ok: F && F.days >= R.min_days ? true : null, k: 'Trading days', v: F ? 'at least ' + F.days + ' (' + R.min_days + ' needed)' : 'not in the last PC report (' + R.min_days + ' needed)' });
       if (R.cons_eval && a.stats.bd && a.profit > 0) { const p = a.stats.bd.v / a.profit; need.push({ ok: p <= R.cons_eval, k: 'Best day <= ' + pct(R.cons_eval) + ' of profit', v: usd(a.stats.bd.v) + ' = ' + pct(p) }); }
       return { kind: 'eval', need, text: a.toGo > 0 ? usd(a.toGo) + ' to pass (' + usd(a.start + R.target) + ' on NinjaTrader)' : 'Target reached: MFFU reviews the pass' };
     }
@@ -487,6 +495,8 @@
     if (first && p != null) need.push({ ok: p >= first.at, k: (f && f.taken ? 'Profit' : 'First payout line'), v: usd(p) + ' of ' + usd(first.at) + ' (' + usd(R.buffer) + ' buffer + ' + usd(R.first_above) + ')' });
     if (f && f.days != null && R.cycle_days) need.push({ ok: f.days >= R.cycle_days, k: 'Traded days this cycle', v: f.days + ' of at least ' + R.cycle_days });
     if (R.cons_funded && f && f.best != null && cyc > 0) { const q = f.best / cyc; need.push({ ok: q <= R.cons_funded, k: 'Best day <= 50% of the cycle', v: usd(f.best) + ' of ' + usd(cyc) + ' = ' + pct(q) + (q > R.cons_funded ? ': ' + usd(r2(f.best / R.cons_funded - cyc)) + ' more on other days' : '') }); }
+    if (!f && F && R.cycle_days) need.push({ ok: F.days >= R.cycle_days ? true : null, k: 'Traded days this cycle', v: 'at least ' + F.days + ' (' + R.cycle_days + ' needed)' });
+    if (!f && F && R.cons_funded && F.best > 0 && p > 0) { const q = F.best / p; need.push({ ok: q <= R.cons_funded, k: 'Best day <= 50% of the cycle', v: usd(F.best) + ' of ' + usd(p) + ' = ' + pct(q) + (q > R.cons_funded ? ': met at about ' + usd(F.best / R.cons_funded) : '') }); }
     if (f && f.from) need.push({ ok: f.from <= etDate(now), k: '48 h after the first funded trade', v: 'from ' + dayText(f.from, true) });
     const ok = need.length && need.every((x) => x.ok);
     return { kind: 'funded', need, ok, taken: f ? f.taken : 0, left: R.max_payouts != null ? R.max_payouts - (f ? f.taken : 0) : null, split: R.split,
@@ -582,7 +592,7 @@
   }
   function mffuView(slug, ctx) {
     const a = arr(ctx.accounts).find((x) => x.slug === slug); if (!a) return null;
-    const pay = payout(a, ctx.now), fee = fees(slug, ctx.money), paid = payoutsPaid(slug, ctx.money);
+    const pay = payout(a, ctx.now, ctx.trades), fee = fees(slug, ctx.money), paid = payoutsPaid(slug, ctx.money);
     const inp = mcInputs(a, ctx);
     const goal = a.stage === 'funded' ? FIRST_PAYOUT[a.plan] : { at: a.rules.target };
     const sim = mc({ rs: inp.rs, riskUsd: inp.risk, perDay: inp.perDay, toGo: a.toGo, room: a.room, mll: a.mll, lockRel: a.profit != null ? a.rules.lock - a.profit : null, seed: 11 });
