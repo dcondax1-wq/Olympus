@@ -60,7 +60,7 @@ def main():
     out = json.load(open(R.OUT, encoding="utf-8"))
     cfg = E.rules()
     daily, hourly, btc_d, btc_h = R.load()
-    x = dict(end=fetch.END, filter=cfg["size_filter"], btc=btc_d, btc_h=btc_h)
+    x = dict(end=fetch.END, filter=cfg["size_filter"], btc=btc_d, btc_h=btc_h, left=R.left_exchange())
     split = calendar.timegm(time.strptime(cfg["split"]["date"], "%Y-%m-%d"))
     clock = S.Clock(btc_h, min(int(k["t"][0]) for k in daily), fetch.END)
     closes = {k["name"]: S.coin_closes(k, clock) for k in daily}
