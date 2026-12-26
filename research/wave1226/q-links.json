@@ -99,6 +99,11 @@
    "p": "tools/button_robot.py --offline"
   },
   {
+   "t": "Taxes: the Maryland fee link was dead (the state moved it); it opens the state's page with the current list. The other links to outside sites open",
+   "k": "fix",
+   "p": "business/taxes.html, tools/button_robot.py --outside"
+  },
+  {
    "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",
    "k": "test",
    "p": "whole site"

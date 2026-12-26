@@ -451,6 +451,42 @@ def browser(tree, pages, mode, extra=()):
         srv.shutdown()
 
 
+OUT = re.compile(r"""(?:href\s*[=:]\s*|url\s*:\s*|open\()\s*["'`](https?://[^"'`\s<>\\$]+)["'`]""")
+
+
+def outside(tree, pages):
+    """Every link to another site, opened once (a plain GET, nothing sent). 404, 410 or no such site = dead; 403 is a site that keeps robots out."""
+    import concurrent.futures
+    import urllib.error
+    import urllib.request
+    found = {}
+    for page in pages:
+        text = COMMENT_HTML.sub("", tree.text(page))
+        text = re.sub(r"<link\b[^>]*preconnect[^>]*>", "", text)
+        parts = [(page, text)]
+        for tag, _, val, _ in html_refs(text):
+            r = resolve(page, val) if tag == "script" else None
+            hit = tree.find(r[0]) if r else None
+            if hit:
+                parts.append((hit, strip_js(tree.text(hit))))
+        for via, body in parts:
+            for u in OUT.findall(body):
+                if not re.search(r"//[^/]*(example\.|schema\.org|w3\.org|localhost|127\.)", u):
+                    found.setdefault(u, via)
+
+    def ask(u):
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; link-check)"})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                return u, r.status
+        except urllib.error.HTTPError as e:
+            return u, e.code
+        except Exception as e:  # noqa: BLE001 - no answer is the finding
+            return u, str(e)[:80]
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        return [(u, st, found[u]) for u, st in ex.map(ask, sorted(found))]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--site", default=WEB)
@@ -462,10 +498,19 @@ def main(argv=None):
     ap.add_argument("--more", default="", help='passed to the browser half, e.g. "--jobs=3 --secs=90 --wide --light --shots=folder"')
     ap.add_argument("--stay", action="store_true", help="also read the old pages that send him on to the new ones")
     ap.add_argument("--all-demos", action="store_true", help="also crawl the thousands of agency demo sites")
+    ap.add_argument("--outside", action="store_true", help="open every link to another site once and name the dead ones")
     a = ap.parse_args(argv)
     live = a.live_tree if a.live_tree and os.path.isdir(a.live_tree) else None
     tree = Tree(a.site, live)
     rec = {}
+    if a.outside:
+        rows = outside(tree, crawl(tree, skip=("agency/demos/",))[0])
+        dead = [r for r in rows if r[1] in (404, 410) or not isinstance(r[1], int)]
+        for u, st, via in rows:
+            if st != 200:
+                print(f"{'DEAD ' if (u, st, via) in dead else 'note '} {st}  {u}   [in {via}]")
+        print(f"{len(rows)} links to other sites, {len(dead)} dead")
+        return 1 if dead else 0
     if a.press or a.offline:
         if a.pages == "all":
             pages = list(crawl(tree, skip=("agency/demos/",))[0])
