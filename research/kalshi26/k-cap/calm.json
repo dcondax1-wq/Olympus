@@ -1,0 +1,1991 @@
+{
+"19:00": {
+"events": 920,
+"evenings": 874,
+"1F": {
+"n": 175,
+"days": 45,
+"won": 0.623,
+"price": 0.609,
+"cents": -0.19,
+"roi": [
+-0.003,
+-0.105,
+0.102,
+0.536
+],
+"streak": 5,
+"volume": 7375.88
+},
+"2F": {
+"n": 497,
+"days": 46,
+"won": 0.551,
+"price": 0.574,
+"cents": -3.95,
+"roi": [
+-0.069,
+-0.151,
+0.017,
+0.941
+],
+"streak": 9,
+"volume": 6219.04
+},
+"3F": {
+"n": 167,
+"days": 44,
+"won": 0.485,
+"price": 0.516,
+"cents": -4.74,
+"roi": [
+-0.092,
+-0.227,
+0.054,
+0.896
+],
+"streak": 5,
+"volume": 5959.7
+},
+"4F+": {
+"n": 35,
+"days": 20,
+"won": 0.571,
+"price": 0.586,
+"cents": -2.95,
+"roi": [
+-0.05,
+-0.272,
+0.169,
+0.675
+],
+"streak": 5,
+"volume": 5529.79
+},
+"all": {
+"n": 874,
+"days": 46,
+"won": 0.554,
+"price": 0.57,
+"cents": -3.31,
+"roi": [
+-0.058,
+-0.126,
+0.011,
+0.952
+],
+"streak": 10,
+"volume": 6287.625
+}
+},
+"bets": [
+{
+"day": "2026-12-24",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC24-B64.5",
+"x": 1.0,
+"a": 0.48,
+"w": true,
+"pnl": 0.5025000000000001,
+"vol": 19859.28
+},
+{
+"day": "2026-12-22",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC22-B47.5",
+"x": 1.0,
+"a": 0.53,
+"w": true,
+"pnl": 0.45249999999999996,
+"vol": 46576.81
+},
+{
+"day": "2026-12-20",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC20-B43.5",
+"x": 1.0,
+"a": 0.71,
+"w": true,
+"pnl": 0.2755,
+"vol": 18813.44
+},
+{
+"day": "2026-12-19",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC19-B40.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 11352.99
+},
+{
+"day": "2026-12-18",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC18-B46.5",
+"x": 1.0,
+"a": 0.73,
+"w": true,
+"pnl": 0.25620000000000004,
+"vol": 16690.23
+},
+{
+"day": "2026-12-17",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC17-B43.5",
+"x": 1.0,
+"a": 0.57,
+"w": true,
+"pnl": 0.41280000000000006,
+"vol": 18355.19
+},
+{
+"day": "2026-12-13",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC13-B55.5",
+"x": 1.0,
+"a": 0.65,
+"w": true,
+"pnl": 0.33399999999999996,
+"vol": 16001.37
+},
+{
+"day": "2026-12-03",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC03-B56.5",
+"x": 1.0,
+"a": 0.53,
+"w": true,
+"pnl": 0.45249999999999996,
+"vol": 27140.82
+},
+{
+"day": "2026-12-02",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26DEC02-B50.5",
+"x": 1.0,
+"a": 0.53,
+"w": false,
+"pnl": -0.5475,
+"vol": 81363.01
+},
+{
+"day": "2026-11-20",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV20-B66.5",
+"x": 1.0,
+"a": 0.47,
+"w": false,
+"pnl": -0.4875,
+"vol": 71774.68
+},
+{
+"day": "2026-11-19",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV19-B63.5",
+"x": 1.0,
+"a": 0.52,
+"w": true,
+"pnl": 0.46249999999999997,
+"vol": 34182.91
+},
+{
+"day": "2026-11-18",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV18-B62.5",
+"x": 1.0,
+"a": 0.67,
+"w": false,
+"pnl": -0.6855,
+"vol": 64944.93
+},
+{
+"day": "2026-11-17",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV17-B57.5",
+"x": 1.0,
+"a": 0.57,
+"w": true,
+"pnl": 0.41280000000000006,
+"vol": 42704.23
+},
+{
+"day": "2026-11-15",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV15-B49.5",
+"x": 1.0,
+"a": 0.61,
+"w": true,
+"pnl": 0.3733,
+"vol": 40832.73
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV14-B46.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 41921.05
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHNY",
+"t": "KXHIGHNY-26NOV10-B61.5",
+"x": 1.0,
+"a": 0.68,
+"w": true,
+"pnl": 0.30469999999999997,
+"vol": 74625.94
+},
+{
+"day": "2026-12-24",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26DEC24-T30",
+"x": 1.0,
+"a": 0.81,
+"w": true,
+"pnl": 0.17919999999999994,
+"vol": 10675.66
+},
+{
+"day": "2026-12-19",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26DEC19-B40.5",
+"x": 1.0,
+"a": 0.65,
+"w": true,
+"pnl": 0.33399999999999996,
+"vol": 21849.35
+},
+{
+"day": "2026-12-18",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26DEC18-B34.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 10427.95
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26DEC12-B55.5",
+"x": 1.0,
+"a": 0.57,
+"w": false,
+"pnl": -0.5871999999999999,
+"vol": 29808.31
+},
+{
+"day": "2026-11-29",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV29-B46.5",
+"x": 1.0,
+"a": 0.63,
+"w": false,
+"pnl": -0.6464,
+"vol": 26527.91
+},
+{
+"day": "2026-11-26",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV26-B44.5",
+"x": 1.0,
+"a": 0.57,
+"w": true,
+"pnl": 0.41280000000000006,
+"vol": 10175.47
+},
+{
+"day": "2026-11-25",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV25-B43.5",
+"x": 1.0,
+"a": 0.59,
+"w": true,
+"pnl": 0.393,
+"vol": 75040.29
+},
+{
+"day": "2026-11-24",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV24-B40.5",
+"x": 1.0,
+"a": 0.47,
+"w": false,
+"pnl": -0.4875,
+"vol": 18289.35
+},
+{
+"day": "2026-11-23",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV23-B42.5",
+"x": 1.0,
+"a": 0.54,
+"w": true,
+"pnl": 0.4426,
+"vol": 6765.38
+},
+{
+"day": "2026-11-21",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV21-B68.5",
+"x": 1.0,
+"a": 0.47,
+"w": true,
+"pnl": 0.5125000000000001,
+"vol": 11767.72
+},
+{
+"day": "2026-11-18",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV18-B62.5",
+"x": 1.0,
+"a": 0.56,
+"w": true,
+"pnl": 0.42269999999999996,
+"vol": 16002.53
+},
+{
+"day": "2026-11-17",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV17-B57.5",
+"x": 1.0,
+"a": 0.73,
+"w": true,
+"pnl": 0.25620000000000004,
+"vol": 9642.39
+},
+{
+"day": "2026-11-16",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV16-B53.5",
+"x": 1.0,
+"a": 0.65,
+"w": true,
+"pnl": 0.33399999999999996,
+"vol": 12841.47
+},
+{
+"day": "2026-11-15",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV15-B50.5",
+"x": 1.0,
+"a": 0.64,
+"w": false,
+"pnl": -0.6562,
+"vol": 20415.21
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV14-B48.5",
+"x": 1.0,
+"a": 0.48,
+"w": false,
+"pnl": -0.4975,
+"vol": 13335.97
+},
+{
+"day": "2026-11-13",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV13-B41.5",
+"x": 1.0,
+"a": 0.56,
+"w": false,
+"pnl": -0.5773,
+"vol": 13914.0
+},
+{
+"day": "2026-11-12",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV12-B46.5",
+"x": 1.0,
+"a": 0.63,
+"w": false,
+"pnl": -0.6464,
+"vol": 68866.73
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHCHI",
+"t": "KXHIGHCHI-26NOV10-B64.5",
+"x": 1.0,
+"a": 0.52,
+"w": false,
+"pnl": -0.5375,
+"vol": 19158.45
+},
+{
+"day": "2026-12-24",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC24-B85.5",
+"x": 1.0,
+"a": 0.72,
+"w": false,
+"pnl": -0.7342,
+"vol": 21621.68
+},
+{
+"day": "2026-12-14",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC14-B85.5",
+"x": 1.0,
+"a": 0.74,
+"w": true,
+"pnl": 0.2465,
+"vol": 9043.6
+},
+{
+"day": "2026-12-09",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC09-B85.5",
+"x": 1.0,
+"a": 0.61,
+"w": true,
+"pnl": 0.3733,
+"vol": 11175.11
+},
+{
+"day": "2026-12-08",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC08-B85.5",
+"x": 1.0,
+"a": 0.75,
+"w": false,
+"pnl": -0.7632,
+"vol": 12852.98
+},
+{
+"day": "2026-12-07",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC07-B84.5",
+"x": 1.0,
+"a": 0.51,
+"w": false,
+"pnl": -0.5275,
+"vol": 24348.14
+},
+{
+"day": "2026-12-06",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC06-B85.5",
+"x": 1.0,
+"a": 0.64,
+"w": false,
+"pnl": -0.6562,
+"vol": 19612.43
+},
+{
+"day": "2026-12-05",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC05-B84.5",
+"x": 1.0,
+"a": 0.69,
+"w": false,
+"pnl": -0.705,
+"vol": 17615.11
+},
+{
+"day": "2026-12-04",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC04-B84.5",
+"x": 1.0,
+"a": 0.71,
+"w": true,
+"pnl": 0.2755,
+"vol": 10313.91
+},
+{
+"day": "2026-12-03",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC03-B85.5",
+"x": 1.0,
+"a": 0.73,
+"w": true,
+"pnl": 0.25620000000000004,
+"vol": 13036.95
+},
+{
+"day": "2026-12-01",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26DEC01-B84.5",
+"x": 1.0,
+"a": 0.5,
+"w": false,
+"pnl": -0.5175,
+"vol": 36601.48
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHMIA",
+"t": "KXHIGHMIA-26NOV10-B84.5",
+"x": 1.0,
+"a": 0.63,
+"w": true,
+"pnl": 0.35359999999999997,
+"vol": 22779.54
+},
+{
+"day": "2026-12-15",
+"city": "KXHIGHAUS",
+"t": "KXHIGHAUS-26DEC15-B58.5",
+"x": 1.0,
+"a": 0.69,
+"w": true,
+"pnl": 0.29500000000000004,
+"vol": 7257.72
+},
+{
+"day": "2026-12-21",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC21-B64.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 8863.77
+},
+{
+"day": "2026-12-20",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC20-B70.5",
+"x": 1.0,
+"a": 0.53,
+"w": true,
+"pnl": 0.45249999999999996,
+"vol": 14297.0
+},
+{
+"day": "2026-12-16",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC16-B75.5",
+"x": 1.0,
+"a": 0.48,
+"w": true,
+"pnl": 0.5025000000000001,
+"vol": 11447.31
+},
+{
+"day": "2026-12-15",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC15-B74.5",
+"x": 1.0,
+"a": 0.58,
+"w": true,
+"pnl": 0.40290000000000004,
+"vol": 18008.58
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC12-B69.5",
+"x": 1.0,
+"a": 0.55,
+"w": false,
+"pnl": -0.5674,
+"vol": 19546.24
+},
+{
+"day": "2026-12-07",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC07-B69.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 29073.52
+},
+{
+"day": "2026-12-06",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC06-B67.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 26761.3
+},
+{
+"day": "2026-12-05",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC05-B67.5",
+"x": 1.0,
+"a": 0.53,
+"w": false,
+"pnl": -0.5475,
+"vol": 25286.49
+},
+{
+"day": "2026-12-02",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC02-B67.5",
+"x": 1.0,
+"a": 0.47,
+"w": false,
+"pnl": -0.4875,
+"vol": 41689.77
+},
+{
+"day": "2026-12-01",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26DEC01-B65.5",
+"x": 1.0,
+"a": 0.62,
+"w": false,
+"pnl": -0.6365,
+"vol": 46397.61
+},
+{
+"day": "2026-11-29",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV29-B72.5",
+"x": 1.0,
+"a": 0.54,
+"w": true,
+"pnl": 0.4426,
+"vol": 21945.14
+},
+{
+"day": "2026-11-28",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV28-B73.5",
+"x": 1.0,
+"a": 0.44,
+"w": true,
+"pnl": 0.5427000000000001,
+"vol": 40274.83
+},
+{
+"day": "2026-11-23",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV23-B69.5",
+"x": 1.0,
+"a": 0.52,
+"w": false,
+"pnl": -0.5375,
+"vol": 39818.0
+},
+{
+"day": "2026-11-22",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV22-B67.5",
+"x": 1.0,
+"a": 0.65,
+"w": true,
+"pnl": 0.33399999999999996,
+"vol": 19499.11
+},
+{
+"day": "2026-11-18",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV18-B68.5",
+"x": 1.0,
+"a": 0.61,
+"w": true,
+"pnl": 0.3733,
+"vol": 28261.79
+},
+{
+"day": "2026-11-17",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV17-B67.5",
+"x": 1.0,
+"a": 0.51,
+"w": true,
+"pnl": 0.4725,
+"vol": 38442.85
+},
+{
+"day": "2026-11-15",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV15-B73.5",
+"x": 1.0,
+"a": 0.52,
+"w": false,
+"pnl": -0.5375,
+"vol": 51594.09
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV14-B71.5",
+"x": 1.0,
+"a": 0.61,
+"w": false,
+"pnl": -0.6267,
+"vol": 41828.87
+},
+{
+"day": "2026-11-13",
+"city": "KXHIGHLAX",
+"t": "KXHIGHLAX-26NOV13-B70.5",
+"x": 1.0,
+"a": 0.49,
+"w": false,
+"pnl": -0.5075,
+"vol": 51777.88
+},
+{
+"day": "2026-12-23",
+"city": "KXHIGHDEN",
+"t": "KXHIGHDEN-26DEC23-B22.5",
+"x": 1.0,
+"a": 0.43,
+"w": false,
+"pnl": -0.4472,
+"vol": 7672.34
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHDEN",
+"t": "KXHIGHDEN-26DEC12-B36.5",
+"x": 1.0,
+"a": 0.54,
+"w": true,
+"pnl": 0.4426,
+"vol": 3909.45
+},
+{
+"day": "2026-12-24",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC24-B67.5",
+"x": 1.0,
+"a": 0.56,
+"w": true,
+"pnl": 0.42269999999999996,
+"vol": 6220.68
+},
+{
+"day": "2026-12-22",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC22-B49.5",
+"x": 1.0,
+"a": 0.71,
+"w": false,
+"pnl": -0.7244999999999999,
+"vol": 10782.44
+},
+{
+"day": "2026-12-20",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC20-B47.5",
+"x": 1.0,
+"a": 0.67,
+"w": true,
+"pnl": 0.31449999999999995,
+"vol": 4300.1
+},
+{
+"day": "2026-12-19",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC19-B42.5",
+"x": 1.0,
+"a": 0.6,
+"w": false,
+"pnl": -0.6168,
+"vol": 3751.09
+},
+{
+"day": "2026-12-18",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC18-B47.5",
+"x": 1.0,
+"a": 0.61,
+"w": true,
+"pnl": 0.3733,
+"vol": 6546.02
+},
+{
+"day": "2026-12-17",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC17-B43.5",
+"x": 1.0,
+"a": 0.49,
+"w": true,
+"pnl": 0.4925,
+"vol": 11048.66
+},
+{
+"day": "2026-12-13",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC13-B56.5",
+"x": 1.0,
+"a": 0.74,
+"w": false,
+"pnl": -0.7535,
+"vol": 5248.57
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26DEC12-B48.5",
+"x": 1.0,
+"a": 0.62,
+"w": false,
+"pnl": -0.6365,
+"vol": 5076.33
+},
+{
+"day": "2026-11-15",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26NOV15-B51.5",
+"x": 1.0,
+"a": 0.69,
+"w": true,
+"pnl": 0.29500000000000004,
+"vol": 4322.49
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHPHIL",
+"t": "KXHIGHPHIL-26NOV10-B66.5",
+"x": 1.0,
+"a": 0.57,
+"w": false,
+"pnl": -0.5871999999999999,
+"vol": 7820.05
+},
+{
+"day": "2026-12-23",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC23-B54.5",
+"x": 1.0,
+"a": 0.55,
+"w": true,
+"pnl": 0.4326,
+"vol": 6601.39
+},
+{
+"day": "2026-12-21",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC21-B53.5",
+"x": 1.0,
+"a": 0.69,
+"w": false,
+"pnl": -0.705,
+"vol": 7425.73
+},
+{
+"day": "2026-12-16",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC16-B59.5",
+"x": 1.0,
+"a": 0.41,
+"w": true,
+"pnl": 0.5730000000000001,
+"vol": 14602.33
+},
+{
+"day": "2026-12-14",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC14-B61.5",
+"x": 1.0,
+"a": 0.51,
+"w": false,
+"pnl": -0.5275,
+"vol": 10507.5
+},
+{
+"day": "2026-12-13",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC13-B57.5",
+"x": 1.0,
+"a": 0.63,
+"w": true,
+"pnl": 0.35359999999999997,
+"vol": 4014.71
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC12-B57.5",
+"x": 1.0,
+"a": 0.76,
+"w": true,
+"pnl": 0.22719999999999999,
+"vol": 2447.98
+},
+{
+"day": "2026-12-11",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC11-B57.5",
+"x": 1.0,
+"a": 0.64,
+"w": false,
+"pnl": -0.6562,
+"vol": 6131.3
+},
+{
+"day": "2026-12-10",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC10-B58.5",
+"x": 1.0,
+"a": 0.46,
+"w": false,
+"pnl": -0.47740000000000005,
+"vol": 5982.84
+},
+{
+"day": "2026-12-09",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC09-B60.5",
+"x": 1.0,
+"a": 0.45,
+"w": false,
+"pnl": -0.46740000000000004,
+"vol": 8669.8
+},
+{
+"day": "2026-12-07",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC07-B60.5",
+"x": 1.0,
+"a": 0.48,
+"w": true,
+"pnl": 0.5025000000000001,
+"vol": 11366.64
+},
+{
+"day": "2026-12-06",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC06-B56.5",
+"x": 1.0,
+"a": 0.65,
+"w": true,
+"pnl": 0.33399999999999996,
+"vol": 2379.66
+},
+{
+"day": "2026-12-03",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC03-B59.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 6482.51
+},
+{
+"day": "2026-12-02",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC02-B64.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 7909.98
+},
+{
+"day": "2026-12-01",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26DEC01-B62.5",
+"x": 1.0,
+"a": 0.66,
+"w": true,
+"pnl": 0.3242,
+"vol": 3676.08
+},
+{
+"day": "2026-11-30",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV30-B63.5",
+"x": 1.0,
+"a": 0.55,
+"w": false,
+"pnl": -0.5674,
+"vol": 3566.68
+},
+{
+"day": "2026-11-29",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV29-B66.5",
+"x": 1.0,
+"a": 0.49,
+"w": false,
+"pnl": -0.5075,
+"vol": 7575.52
+},
+{
+"day": "2026-11-26",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV26-B63.5",
+"x": 1.0,
+"a": 0.52,
+"w": true,
+"pnl": 0.46249999999999997,
+"vol": 9602.48
+},
+{
+"day": "2026-11-25",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV25-B64.5",
+"x": 1.0,
+"a": 0.41,
+"w": false,
+"pnl": -0.427,
+"vol": 3477.91
+},
+{
+"day": "2026-11-24",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV24-B62.5",
+"x": 1.0,
+"a": 0.46,
+"w": true,
+"pnl": 0.5226000000000001,
+"vol": 6326.25
+},
+{
+"day": "2026-11-23",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV23-B57.5",
+"x": 1.0,
+"a": 0.65,
+"w": false,
+"pnl": -0.666,
+"vol": 7919.97
+},
+{
+"day": "2026-11-22",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV22-B55.5",
+"x": 1.0,
+"a": 0.61,
+"w": true,
+"pnl": 0.3733,
+"vol": 2919.96
+},
+{
+"day": "2026-11-21",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV21-B57.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 4792.5
+},
+{
+"day": "2026-11-20",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV20-B57.5",
+"x": 1.0,
+"a": 0.49,
+"w": true,
+"pnl": 0.4925,
+"vol": 4696.89
+},
+{
+"day": "2026-11-19",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV19-B58.5",
+"x": 1.0,
+"a": 0.52,
+"w": false,
+"pnl": -0.5375,
+"vol": 36199.64
+},
+{
+"day": "2026-11-18",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV18-B58.5",
+"x": 1.0,
+"a": 0.57,
+"w": true,
+"pnl": 0.41280000000000006,
+"vol": 3315.49
+},
+{
+"day": "2026-11-17",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV17-B60.5",
+"x": 1.0,
+"a": 0.65,
+"w": true,
+"pnl": 0.33399999999999996,
+"vol": 7375.88
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV14-B66.5",
+"x": 1.0,
+"a": 0.55,
+"w": false,
+"pnl": -0.5674,
+"vol": 5466.84
+},
+{
+"day": "2026-11-13",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV13-B63.5",
+"x": 1.0,
+"a": 0.61,
+"w": true,
+"pnl": 0.3733,
+"vol": 10340.41
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHTSFO",
+"t": "KXHIGHTSFO-26NOV10-B71.5",
+"x": 1.0,
+"a": 0.45,
+"w": false,
+"pnl": -0.46740000000000004,
+"vol": 10571.2
+},
+{
+"day": "2026-12-21",
+"city": "KXHIGHTPHX",
+"t": "KXHIGHTPHX-26DEC21-B71.5",
+"x": 1.0,
+"a": 0.73,
+"w": false,
+"pnl": -0.7438,
+"vol": 5189.03
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHTPHX",
+"t": "KXHIGHTPHX-26DEC12-B68.5",
+"x": 1.0,
+"a": 0.75,
+"w": false,
+"pnl": -0.7632,
+"vol": 4198.15
+},
+{
+"day": "2026-12-07",
+"city": "KXHIGHTPHX",
+"t": "KXHIGHTPHX-26DEC07-B69.5",
+"x": 1.0,
+"a": 0.6,
+"w": true,
+"pnl": 0.38320000000000004,
+"vol": 4177.85
+},
+{
+"day": "2026-12-06",
+"city": "KXHIGHTPHX",
+"t": "KXHIGHTPHX-26DEC06-B65.5",
+"x": 1.0,
+"a": 0.51,
+"w": true,
+"pnl": 0.4725,
+"vol": 5578.48
+},
+{
+"day": "2026-12-23",
+"city": "KXHIGHTATL",
+"t": "KXHIGHTATL-26DEC23-B65.5",
+"x": 1.0,
+"a": 0.4,
+"w": true,
+"pnl": 0.5831999999999999,
+"vol": 5135.66
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHTATL",
+"t": "KXHIGHTATL-26NOV14-B54.5",
+"x": 1.0,
+"a": 0.71,
+"w": true,
+"pnl": 0.2755,
+"vol": 4798.24
+},
+{
+"day": "2026-12-25",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC25-B49.5",
+"x": 1.0,
+"a": 0.69,
+"w": true,
+"pnl": 0.29500000000000004,
+"vol": 4785.63
+},
+{
+"day": "2026-12-20",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC20-B39.5",
+"x": 1.0,
+"a": 0.68,
+"w": true,
+"pnl": 0.30469999999999997,
+"vol": 3838.36
+},
+{
+"day": "2026-12-19",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC19-B44.5",
+"x": 1.0,
+"a": 0.69,
+"w": true,
+"pnl": 0.29500000000000004,
+"vol": 2076.18
+},
+{
+"day": "2026-12-18",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC18-B50.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 4187.26
+},
+{
+"day": "2026-12-17",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC17-B49.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 2996.48
+},
+{
+"day": "2026-12-15",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC15-B49.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 4129.62
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC12-B43.5",
+"x": 1.0,
+"a": 0.71,
+"w": true,
+"pnl": 0.2755,
+"vol": 1488.98
+},
+{
+"day": "2026-12-11",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC11-B46.5",
+"x": 1.0,
+"a": 0.62,
+"w": false,
+"pnl": -0.6365,
+"vol": 2707.27
+},
+{
+"day": "2026-12-10",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC10-B55.5",
+"x": 1.0,
+"a": 0.75,
+"w": false,
+"pnl": -0.7632,
+"vol": 4391.18
+},
+{
+"day": "2026-12-09",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC09-B54.5",
+"x": 1.0,
+"a": 0.7,
+"w": true,
+"pnl": 0.28530000000000005,
+"vol": 3012.12
+},
+{
+"day": "2026-12-08",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC08-B54.5",
+"x": 1.0,
+"a": 0.57,
+"w": true,
+"pnl": 0.41280000000000006,
+"vol": 6735.59
+},
+{
+"day": "2026-12-07",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC07-B50.5",
+"x": 1.0,
+"a": 0.76,
+"w": true,
+"pnl": 0.22719999999999999,
+"vol": 4317.36
+},
+{
+"day": "2026-12-04",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC04-B48.5",
+"x": 1.0,
+"a": 0.75,
+"w": false,
+"pnl": -0.7632,
+"vol": 4750.81
+},
+{
+"day": "2026-12-02",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC02-B49.5",
+"x": 1.0,
+"a": 0.56,
+"w": true,
+"pnl": 0.42269999999999996,
+"vol": 2657.52
+},
+{
+"day": "2026-12-01",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26DEC01-B50.5",
+"x": 1.0,
+"a": 0.67,
+"w": true,
+"pnl": 0.31449999999999995,
+"vol": 2321.38
+},
+{
+"day": "2026-11-27",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26NOV27-B50.5",
+"x": 1.0,
+"a": 0.7,
+"w": false,
+"pnl": -0.7147,
+"vol": 4405.5
+},
+{
+"day": "2026-11-26",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26NOV26-B56.5",
+"x": 1.0,
+"a": 0.65,
+"w": false,
+"pnl": -0.666,
+"vol": 4470.95
+},
+{
+"day": "2026-11-19",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26NOV19-B51.5",
+"x": 1.0,
+"a": 0.58,
+"w": false,
+"pnl": -0.5971,
+"vol": 2387.69
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHTSEA",
+"t": "KXHIGHTSEA-26NOV14-B57.5",
+"x": 1.0,
+"a": 0.5,
+"w": false,
+"pnl": -0.5175,
+"vol": 14026.74
+},
+{
+"day": "2026-12-20",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26DEC20-B38.5",
+"x": 1.0,
+"a": 0.68,
+"w": true,
+"pnl": 0.30469999999999997,
+"vol": 2415.99
+},
+{
+"day": "2026-12-19",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26DEC19-B40.5",
+"x": 1.0,
+"a": 0.64,
+"w": false,
+"pnl": -0.6562,
+"vol": 1987.49
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26DEC12-B48.5",
+"x": 1.0,
+"a": 0.74,
+"w": true,
+"pnl": 0.2465,
+"vol": 2712.74
+},
+{
+"day": "2026-12-03",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26DEC03-B56.5",
+"x": 1.0,
+"a": 0.6,
+"w": true,
+"pnl": 0.38320000000000004,
+"vol": 4666.68
+},
+{
+"day": "2026-12-01",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26DEC01-B45.5",
+"x": 1.0,
+"a": 0.74,
+"w": true,
+"pnl": 0.2465,
+"vol": 2479.74
+},
+{
+"day": "2026-11-29",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV29-B55.5",
+"x": 1.0,
+"a": 0.48,
+"w": false,
+"pnl": -0.4975,
+"vol": 3737.9
+},
+{
+"day": "2026-11-25",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV25-B44.5",
+"x": 1.0,
+"a": 0.7,
+"w": true,
+"pnl": 0.28530000000000005,
+"vol": 3597.86
+},
+{
+"day": "2026-11-20",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV20-B66.5",
+"x": 1.0,
+"a": 0.51,
+"w": false,
+"pnl": -0.5275,
+"vol": 14570.36
+},
+{
+"day": "2026-11-18",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV18-B64.5",
+"x": 1.0,
+"a": 0.66,
+"w": true,
+"pnl": 0.3242,
+"vol": 4822.52
+},
+{
+"day": "2026-11-17",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV17-B57.5",
+"x": 1.0,
+"a": 0.69,
+"w": true,
+"pnl": 0.29500000000000004,
+"vol": 4584.73
+},
+{
+"day": "2026-11-16",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV16-B51.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 7329.57
+},
+{
+"day": "2026-11-15",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV15-B49.5",
+"x": 1.0,
+"a": 0.72,
+"w": false,
+"pnl": -0.7342,
+"vol": 9904.45
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHTBOS",
+"t": "KXHIGHTBOS-26NOV10-B56.5",
+"x": 1.0,
+"a": 0.67,
+"w": true,
+"pnl": 0.31449999999999995,
+"vol": 8116.63
+},
+{
+"day": "2026-12-15",
+"city": "KXHIGHTDAL",
+"t": "KXHIGHTDAL-26DEC15-B56.5",
+"x": 1.0,
+"a": 0.67,
+"w": false,
+"pnl": -0.6855,
+"vol": 7179.14
+},
+{
+"day": "2026-12-14",
+"city": "KXHIGHTDAL",
+"t": "KXHIGHTDAL-26DEC14-B50.5",
+"x": 1.0,
+"a": 0.55,
+"w": true,
+"pnl": 0.4326,
+"vol": 5633.83
+},
+{
+"day": "2026-12-24",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC24-B68.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 4849.82
+},
+{
+"day": "2026-12-20",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC20-B50.5",
+"x": 1.0,
+"a": 0.59,
+"w": false,
+"pnl": -0.607,
+"vol": 2746.49
+},
+{
+"day": "2026-12-19",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC19-B43.5",
+"x": 1.0,
+"a": 0.64,
+"w": true,
+"pnl": 0.3438,
+"vol": 2115.27
+},
+{
+"day": "2026-12-18",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC18-B49.5",
+"x": 1.0,
+"a": 0.48,
+"w": false,
+"pnl": -0.4975,
+"vol": 4541.34
+},
+{
+"day": "2026-12-16",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC16-B46.5",
+"x": 1.0,
+"a": 0.58,
+"w": true,
+"pnl": 0.40290000000000004,
+"vol": 3333.53
+},
+{
+"day": "2026-12-13",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC13-B57.5",
+"x": 1.0,
+"a": 0.57,
+"w": true,
+"pnl": 0.41280000000000006,
+"vol": 1081.48
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26DEC12-B51.5",
+"x": 1.0,
+"a": 0.77,
+"w": true,
+"pnl": 0.2176,
+"vol": 3130.23
+},
+{
+"day": "2026-11-10",
+"city": "KXHIGHTDC",
+"t": "KXHIGHTDC-26NOV10-B68.5",
+"x": 1.0,
+"a": 0.61,
+"w": false,
+"pnl": -0.6267,
+"vol": 13824.91
+},
+{
+"day": "2026-12-16",
+"city": "KXHIGHTLV",
+"t": "KXHIGHTLV-26DEC16-B58.5",
+"x": 1.0,
+"a": 0.77,
+"w": false,
+"pnl": -0.7824,
+"vol": 3931.12
+},
+{
+"day": "2026-12-12",
+"city": "KXHIGHTLV",
+"t": "KXHIGHTLV-26DEC12-B53.5",
+"x": 1.0,
+"a": 0.67,
+"w": true,
+"pnl": 0.31449999999999995,
+"vol": 3271.84
+},
+{
+"day": "2026-11-24",
+"city": "KXHIGHTLV",
+"t": "KXHIGHTLV-26NOV24-B61.5",
+"x": 1.0,
+"a": 0.82,
+"w": false,
+"pnl": -0.8303999999999999,
+"vol": 5663.1
+},
+{
+"day": "2026-11-23",
+"city": "KXHIGHTLV",
+"t": "KXHIGHTLV-26NOV23-B61.5",
+"x": 1.0,
+"a": 0.84,
+"w": true,
+"pnl": 0.15050000000000002,
+"vol": 2046.84
+},
+{
+"day": "2026-11-21",
+"city": "KXHIGHTLV",
+"t": "KXHIGHTLV-26NOV21-B56.5",
+"x": 1.0,
+"a": 0.54,
+"w": true,
+"pnl": 0.4426,
+"vol": 8259.97
+},
+{
+"day": "2026-11-15",
+"city": "KXHIGHTLV",
+"t": "KXHIGHTLV-26NOV15-B68.5",
+"x": 1.0,
+"a": 0.56,
+"w": true,
+"pnl": 0.42269999999999996,
+"vol": 8146.57
+},
+{
+"day": "2026-12-15",
+"city": "KXHIGHTHOU",
+"t": "KXHIGHTHOU-26DEC15-B57.5",
+"x": 1.0,
+"a": 0.8,
+"w": true,
+"pnl": 0.18879999999999997,
+"vol": 5859.2
+},
+{
+"day": "2026-12-11",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26DEC11-B47.5",
+"x": 1.0,
+"a": 0.62,
+"w": true,
+"pnl": 0.3635,
+"vol": 5310.28
+},
+{
+"day": "2026-12-10",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26DEC10-B40.5",
+"x": 1.0,
+"a": 0.66,
+"w": true,
+"pnl": 0.3242,
+"vol": 2243.75
+},
+{
+"day": "2026-12-08",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26DEC08-B45.5",
+"x": 1.0,
+"a": 0.58,
+"w": true,
+"pnl": 0.40290000000000004,
+"vol": 1732.11
+},
+{
+"day": "2026-12-05",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26DEC05-B44.5",
+"x": 1.0,
+"a": 0.5,
+"w": true,
+"pnl": 0.4825,
+"vol": 1541.05
+},
+{
+"day": "2026-11-26",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26NOV26-B38.5",
+"x": 1.0,
+"a": 0.47,
+"w": false,
+"pnl": -0.4875,
+"vol": 1854.58
+},
+{
+"day": "2026-11-25",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26NOV25-B39.5",
+"x": 1.0,
+"a": 0.52,
+"w": true,
+"pnl": 0.46249999999999997,
+"vol": 2510.89
+},
+{
+"day": "2026-11-14",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26NOV14-B43.5",
+"x": 1.0,
+"a": 0.68,
+"w": true,
+"pnl": 0.30469999999999997,
+"vol": 4738.01
+},
+{
+"day": "2026-11-12",
+"city": "KXHIGHTMIN",
+"t": "KXHIGHTMIN-26NOV12-B41.5",
+"x": 1.0,
+"a": 0.62,
+"w": false,
+"pnl": -0.6365,
+"vol": 3565.05
+},
+{
+"day": "2026-12-18",
+"city": "KXHIGHTOKC",
+"t": "KXHIGHTOKC-26DEC18-B50.5",
+"x": 1.0,
+"a": 0.58,
+"w": true,
+"pnl": 0.40290000000000004,
+"vol": 5014.83
+},
+{
+"day": "2026-12-11",
+"city": "KXHIGHTOKC",
+"t": "KXHIGHTOKC-26DEC11-B64.5",
+"x": 1.0,
+"a": 0.58,
+"w": true,
+"pnl": 0.40290000000000004,
+"vol": 3971.65
+},
+{
+"day": "2026-11-18",
+"city": "KXHIGHTOKC",
+"t": "KXHIGHTOKC-26NOV18-B64.5",
+"x": 1.0,
+"a": 0.7,
+"w": false,
+"pnl": -0.7147,
+"vol": 8958.3
+},
+{
+"day": "2026-12-16",
+"city": "KXHIGHTNOLA",
+"t": "KXHIGHTNOLA-26DEC16-B58.5",
+"x": 1.0,
+"a": 0.55,
+"w": true,
+"pnl": 0.4326,
+"vol": 2974.22
+},
+{
+"day": "2026-12-15",
+"city": "KXHIGHTSATX",
+"t": "KXHIGHTSATX-26DEC15-B59.5",
+"x": 1.0,
+"a": 0.81,
+"w": false,
+"pnl": -0.8208000000000001,
+"vol": 3449.29
+},
+{
+"day": "2026-11-13",
+"city": "KXHIGHTSATX",
+"t": "KXHIGHTSATX-26NOV13-B78.5",
+"x": 1.0,
+"a": 0.72,
+"w": true,
+"pnl": 0.26580000000000004,
+"vol": 3366.77
+}
+],
+"17:00": {
+"events": 920,
+"evenings": 853,
+"1F": {
+"n": 173,
+"days": 44,
+"won": 0.618,
+"price": 0.602,
+"cents": 0.07,
+"roi": [
+0.001,
+-0.097,
+0.104,
+0.485
+],
+"streak": 4,
+"volume": 7672.34
+},
+"2F": {
+"n": 484,
+"days": 46,
+"won": 0.533,
+"price": 0.571,
+"cents": -5.42,
+"roi": [
+-0.095,
+-0.179,
+-0.007,
+0.981
+],
+"streak": 9,
+"volume": 6184.775
+},
+"3F": {
+"n": 162,
+"days": 45,
+"won": 0.481,
+"price": 0.518,
+"cents": -5.33,
+"roi": [
+-0.103,
+-0.25,
+0.057,
+0.902
+],
+"streak": 5,
+"volume": 5744.82
+},
+"4F+": {
+"n": 34,
+"days": 20,
+"won": 0.588,
+"price": 0.54,
+"cents": 3.25,
+"roi": [
+0.06,
+-0.163,
+0.274,
+0.293
+],
+"streak": 2,
+"volume": 4975.924999999999
+},
+"all": {
+"n": 853,
+"days": 46,
+"won": 0.543,
+"price": 0.566,
+"cents": -3.94,
+"roi": [
+-0.07,
+-0.135,
+-0.001,
+0.977
+],
+"streak": 11,
+"volume": 6295.56
+}
+},
+"21:00": {
+"events": 920,
+"evenings": 886,
+"1F": {
+"n": 192,
+"days": 45,
+"won": 0.599,
+"price": 0.608,
+"cents": -2.47,
+"roi": [
+-0.041,
+-0.153,
+0.076,
+0.763
+],
+"streak": 7,
+"volume": 7352.725
+},
+"2F": {
+"n": 511,
+"days": 46,
+"won": 0.562,
+"price": 0.579,
+"cents": -3.42,
+"roi": [
+-0.059,
+-0.138,
+0.02,
+0.927
+],
+"streak": 8,
+"volume": 6094.26
+},
+"3F": {
+"n": 153,
+"days": 45,
+"won": 0.516,
+"price": 0.51,
+"cents": -1.05,
+"roi": [
+-0.021,
+-0.165,
+0.135,
+0.603
+],
+"streak": 9,
+"volume": 5959.7
+},
+"4F+": {
+"n": 30,
+"days": 19,
+"won": 0.667,
+"price": 0.588,
+"cents": 6.38,
+"roi": [
+0.109,
+-0.146,
+0.406,
+0.2
+],
+"streak": 3,
+"volume": 4481.485
+},
+"all": {
+"n": 886,
+"days": 46,
+"won": 0.565,
+"price": 0.574,
+"cents": -2.47,
+"roi": [
+-0.043,
+-0.098,
+0.013,
+0.932
+],
+"streak": 8,
+"volume": 6215.4400000000005
+}
+}
+}

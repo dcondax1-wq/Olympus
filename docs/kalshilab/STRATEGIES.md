@@ -28,7 +28,7 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 1. Gold and silver clock (`metals_clock`), level 3
 - **Idea:** Gold and silver tend to drift the same way at a few fixed minutes (before the London gold auction, before the futures close), and the 15-minute markets open near 50c without pricing it.
 - **What to do:** Buy gold down at 05:15 ET, gold and silver up at 16:45 ET, 20 seconds after the open, never over the highest price, hold 15 minutes.
-- **Evidence:** Every settled window after the idea was found (Nov 19 - Dec 24): 69 bets, 65% won at 53c, +23.6% (+3.9% to +44.0%), n 69. The newest 14 trading days alone: +21.3% (-6.8% to +52.0%), n 37. The same clock on platinum, palladium and copper: +0.8% (-15.4% to +16.8%), n 177.
+- **Evidence:** Rebuilt 12-26: 70 bets, 64% won at 54c, +16% (-4% to +37%), not proven. Published 12-25, cheap bets weighed more: 69 bets, 65% won at 53c, +23.6% (+3.9% to +44.0%), n 69. The newest 14 trading days alone: +21.3% (-6.8% to +52.0%), n 37. The same clock on platinum, palladium and copper: +0.8% (-15.4% to +16.8%), n 177.
 - **Data:** Kalshi's public trades. Free.
 - **Risk:** Two of the three bets share one window; a bad week is normal. **Capital:** Small, back in 15 minutes. **Scale:** Tens of dollars a bet: the first minute is thin.
 - **Competition:** Copyable by anyone who sees the clock. **Difficulty:** low to build, medium to prove. **Automation:** full.
