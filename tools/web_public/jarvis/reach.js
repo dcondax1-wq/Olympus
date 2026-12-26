@@ -326,7 +326,7 @@ export function createReachPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the Planner (plancore.js, this phone) */
   async function planner() {
-    const PC = await mod('../renaissance/plancore.js?v=6'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
+    const PC = await mod('../renaissance/plancore.js?v=7'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
     if (!PC) return null;
     const has1 = Array.isArray(list) || isObj(raw), tasks = PC.normTasks(Array.isArray(list) ? list : []), st = PC.normState(raw), t = day();
     return { PC, has: has1, tasks, st, day: t, L: PC.lists(tasks, t) };

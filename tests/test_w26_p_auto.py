@@ -59,7 +59,7 @@ def page():
             line.wait_for(timeout=8000)
             check("Today shows one line, 72 px or less, one button", line.count() == 1 and line.bounding_box()["height"] <= 72 and line.locator("button").count() == 1)
             get = "() => ({ t: JSON.parse(localStorage.getItem('ren.planner.tasks')), s: JSON.parse(localStorage.getItem('ren.planner.v2')) })"
-            strip = "async (x) => { const C = (window.PLXC = window.PLXC || await import([...document.scripts].find((q) => /host\\.js/.test(q.src)).src.replace(/plx\\/host.*/, 'plancore.js?v=6'))), s = C.normState(x.s); delete s.updated; delete s.migrated; return JSON.stringify([C.normTasks(x.t), s]) }"
+            strip = "async (x) => { const C = (window.PLXC = window.PLXC || await import([...document.scripts].find((q) => /host\\.js/.test(q.src)).src.replace(/plx\\/host.*/, 'plancore.js?v=7'))), s = C.normState(x.s); delete s.updated; delete s.migrated; return JSON.stringify([C.normTasks(x.t), s]) }"
             p.evaluate("() => window.OlyPlx && 1")
             first = p.evaluate(strip, p.evaluate(get))
             line.locator("button").tap()

@@ -5,7 +5,7 @@
  * The kit: line icons, the head row (back, title, + New), panels, rows, checkboxes, bars, tabs, empty states, and the exec store of this
  * phone ('ren.planner.exec', wccore.js normExec; every storage access in try/catch).
  * Text only: every value goes in with textContent (planui h()), never as HTML. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import * as W from './wccore.js?v=1';
 import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip, slot } from './planui.js?v=9';
 
