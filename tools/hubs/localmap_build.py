@@ -72,6 +72,16 @@ def digits(s):
     return d[1:] if len(d) == 11 and d[0] == "1" else d
 
 
+SAME = {"Mt Airy": "Mount Airy", "Mt Rainier": "Mount Rainier", "Uppr Marlboro": "Upper Marlboro", "Lutherville Timonium": "Lutherville", "Havre De Grace": "Havre de Grace"}
+
+
+def town(r):
+    """one spelling per town ('SYKESVILLE', 'Fort Washington, MD' and 'Mt Airy' are towns we already have)"""
+    t = str(r.get("town") or r.get("city") or "").split(",")[0].strip()
+    t = t if t[:3] == "BWI" or t == "Havre de Grace" else t.title()
+    return SAME.get(t, t)
+
+
 def rows():
     out, seen = [], set()
     files = sorted(glob.glob(os.path.join(LEADS, "towns", "*.json"))) + sorted(glob.glob(os.path.join(COUNTIES, "*.json")))
@@ -166,7 +176,7 @@ def build():
     full = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(COUNTIES, "*.json")))
     slug = {re.sub(r"[^a-z]+", "-", n.lower()).strip("-"): f for f, n in names.items()}
     scanned = {slug[s] for s in full if s in slug}
-    cells, towns_n, by_ct, out_n = {}, Counter(), Counter(), 0
+    cells, by_ct, out_n = {}, Counter(), 0
     where = {}
     for r in ds:
         try:
@@ -182,10 +192,9 @@ def build():
         c = cells.setdefault(k, {"n": [0] * (len(TID) + 1), "down": 0, "town": Counter(), "zip": Counter()})
         c["n"][TID.index(t) if t else len(TID)] += 1
         c["down"] += (r.get("web") or {}).get("verdict") == "site_down"
-        c["town"][r.get("town") or r.get("city") or ""] += 1
+        c["town"][town(r)] += 1
         if re.match(r"^\d{5}$", str(r.get("zip") or "")):
             c["zip"][r["zip"]] += 1
-        towns_n[r.get("town") or ""] += 1
         f = next((x["fips"] for x in cen["counties"] if in_poly(lo, la, x["rings"])), None)
         by_ct[(f, t)] += 1
         where[f] = where.get(f, 0) + 1

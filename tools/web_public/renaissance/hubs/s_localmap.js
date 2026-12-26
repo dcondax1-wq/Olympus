@@ -7,6 +7,7 @@ import { inCell, total, best, say, int, latOf, lonOf, NT } from './localcore.js?
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
 const ACC = 0xFF8A78, KX = 7.4, KY = KX / Math.cos(39.2 * Math.PI / 180), LAT0 = 39.2, LON0 = -76.86;
 const X = (lon) => (lon - LON0) * KX, Z = (lat) => -(lat - LAT0) * KY;
+const CALLS = (() => { try { const c = JSON.parse(localStorage.getItem('agency.closemath.v1') || 'null'); return c && c.calls >= 10 && c.calls <= 500 ? Math.round(c.calls) : 100; } catch (e) { return 100; } })();      // his own pace from Close math, else 100
 const S = { lens: 'all', D: null, scene: null };
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
 
@@ -25,7 +26,7 @@ function show(D) {
   const L = S.lens, areas = S.areas = best(D, L, 5), t = D.trades.find((x) => x.id === L);
   put('big', int(total(D, L))); put('bigK', L === 'down' ? 'broken sites' : t ? t.name.toLowerCase() + ', no working site' : 'with no working site');
   $('lcOne').textContent = say(D, L);
-  for (const b of $('lcChips').children) b.setAttribute('aria-pressed', String(b.dataset.l === L));
+  for (const b of $('lcChips').children) { const on = b.dataset.l === L; b.setAttribute('aria-pressed', String(on)); if (on) { const r = b.parentNode; r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; } }
   $('lcAreas').replaceChildren(...areas.map((a, i) => {
     const li = el('li'), b = el('button', 'lc-place'); b.type = 'button';
     b.append(el('i', '', String(i + 1)), el('span', '', a.town + (a.zip ? ', ' + a.zip : '')), el('span', '', int(a.n) + (L === 'down' ? ' sites' : ' doors')));
@@ -39,7 +40,8 @@ function pick(l) { S.lens = l; show(S.D); if (S.scene) S.scene.lens(l); }
 const mod = {
   id: 'localmap', still: 9, bloom: { strength: 0.42, radius: 0.45, threshold: 0.3 },
   orbit: { yaw: 0.34, pitch: 0.72, dist: 13, minPitch: 0.28, maxPitch: 1.45, minDist: 3.2, maxDist: 24, drift: 0.05 },
-  async data() { const D = await json('../../nq/hubs/localmap.json'); if (!D || !D.grid || !D.grid.length) throw new Error('no lead map yet'); return D; },
+  async data() { try { const D = await json('../../nq/hubs/localmap.json'); if (!D.grid.length) throw new Error('empty'); return D; }
+    catch (e) { document.body.classList.add('lc-none'); put('big', ''); put('bigK', ''); $('lcOne').textContent = 'The map has not reached this phone yet. Open it once with a signal and try again.'; throw new Error('no signal'); } },
   text(D) {
     S.D = D;
     const want = Q.get('trade'); if (LENS(D).some(([id]) => id === want)) S.lens = want;
@@ -128,7 +130,7 @@ const mod = {
       const all = a.mem.reduce((s, [x]) => s + inCell(D, x, 'all'), 0), dn = a.mem.reduce((s, [x]) => s + x[3 + NT], 0);
       const by = D.trades.map((t, i) => [t.name, a.mem.reduce((s, [x]) => s + x[2 + i], 0)]).sort((x, y) => y[1] - x[1]).slice(0, 3);
       return { p: new THREE.Vector3(X(lonOf(D, a.c)), height(inCell(D, a.c, S.lens)), Z(latOf(D, a.c))), kick: 'About 2.5 miles across', title: a.town + (a.zip ? ', ' + a.zip : ''), color: '#FF8A78', area: a,
-        rows: [[S.lens === 'all' ? 'Open doors' : S.lens === 'down' ? 'Broken sites' : D.trades.find((t) => t.id === S.lens).name, int(a.n)], ...(S.lens === 'all' ? by.map(([n, v]) => [n, int(v)]) : [['All trades', int(all)]]), ...(S.lens === 'down' ? [] : [['Broken site', int(dn)]])] };
+        rows: [[S.lens === 'all' ? 'Open doors' : S.lens === 'down' ? 'Broken sites' : D.trades.find((t) => t.id === S.lens).name, int(a.n)], ...(S.lens === 'all' ? by.map(([n, v]) => [n, int(v)]) : [['All trades', int(all)]]), ...(S.lens === 'down' ? [] : [['Broken site', int(dn)]]), ['Calling ' + CALLS + ' a week', H.pts(a.n / CALLS, a.n < 10 * CALLS ? 1 : 0) + ' weeks of work']] };
     });
     let cache = null;
     S.scene = {

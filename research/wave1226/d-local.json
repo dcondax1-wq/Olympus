@@ -1,0 +1,72 @@
+{
+ "lane": "d-local",
+ "done": false,
+ "summary": "Two new hubs for the website business: a night map of Maryland with one light for each of 19,562 businesses that list a phone but no working website, and a calculator that shows how many calls and yeses his real prices need for $5,000 a month.",
+ "items": [
+  {
+   "t": "Local map: Maryland at night in 3D, one light per business with a phone and no working website listed (19,562), columns where many stand together; chips for 8 trades and for broken sites",
+   "k": "new",
+   "p": "renaissance/hubs/localmap.html"
+  },
+  {
+   "t": "Auto shops are the most open trade: 34 of every 100 list a phone but no working website, against 7 of 100 for all trades together (2,110 of 6,196 auto businesses in 8 counties, Census 2023 counts as the base)",
+   "k": "found",
+   "p": "nq/hubs/localmap.json"
+  },
+  {
+   "t": "2,299 listed websites did not open when checked in November: the easiest first sentence on a call, and they have their own button on the map",
+   "k": "found",
+   "p": "renaissance/hubs/localmap.html?trade=down"
+  },
+  {
+   "t": "The best areas to start are ranked for every trade (each about 2.5 miles across); a tap flies there and says how many weeks of calls it holds at his own pace",
+   "k": "new",
+   "p": "renaissance/hubs/localmap.html"
+  },
+  {
+   "t": "Honest limit found in the data: of 1,568 businesses the first map listed without a website, 706 (45 of 100) did have one when looked up again; those are taken out and the page says to search the name before calling",
+   "k": "found",
+   "p": "renaissance/hubs/localmap.html"
+  },
+  {
+   "t": "Close math: a year of calls as falling lights, through 'answer' and 'say yes', into twelve months of money, with sliders and his four real prices",
+   "k": "new",
+   "p": "renaissance/hubs/closemath.html"
+  },
+  {
+   "t": "At his real prices $5,000 in month 12 takes 15 Call engine clients in the year, 18 3D sites, 25 Starter sites or 34 'nothing upfront' clients",
+   "k": "found",
+   "p": "nq/hubs/closemath.json"
+  },
+  {
+   "t": "With 100 calls a week and 8 of 100 answering, the Starter site needs 5.9 yes of every 100 talks; published cold calls only book a meeting in 2.3 to 2.7, so more calls or the Call engine is the way",
+   "k": "found",
+   "p": "renaissance/hubs/closemath.html"
+  },
+  {
+   "t": "Close math shows the luck too: with the rates exactly right, 13 of 100 months still bring no client, and it takes about 635 calls to be 95% sure of one",
+   "k": "new",
+   "p": "renaissance/hubs/closemath.html"
+  },
+  {
+   "t": "Close math reads his own call log on the phone (never sent) and offers his real rates once there are 100 calls, 30 talks and a client, with the range the true number can sit in",
+   "k": "new",
+   "p": "renaissance/hubs/closemath.html"
+  },
+  {
+   "t": "8 checks: every light counted once, rates match their counts, prices equal the price book, no business name or phone in the published files",
+   "k": "test",
+   "p": "tests/test_w26_d-local.mjs"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py: after the other hub builders run `python tools/hubs/localmap_build.py` then `python tools/hubs/closemath_build.py` (local files only, 2 s; order matters)",
+  "front page: localmap = 'Local map', 'Towns and trades where the best website clients are'; closemath = 'Close math', 'From calls to clients to dollars a month' (lane d-wall already has both)",
+  "tools/web_public/sw.js: add renaissance/hubs/{localmap,closemath}.html, s_localmap.js, s_closemath.js, localcore.js, closecore.js, local.css and nq/hubs/{localmap,closemath}.json if hubs are pre-cached"
+ ],
+ "left": [
+  "No close rate is known: the yes slider is worked backwards from the goal until he moves it or his call log is big enough",
+  "Most of the 19,562 were looked up in one source only, so some do have a website",
+  "Frederick and Washington counties were only searched around their towns, so they have lights but no rate"
+ ]
+}

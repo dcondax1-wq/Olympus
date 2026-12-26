@@ -2,6 +2,8 @@
    through three gates into twelve months). Loaded after filmkit.css; only what these two need. 4 / 8 / 12 / 16 / 24 spacing, 13 px floor. */
 body.lc { --lc-solid: #090B0F; --lc-line: rgba(255, 255, 255, .14); --lc-fill: rgba(255, 255, 255, .09); }
 :where(:root[data-theme="light"]) body.lc { --lc-solid: #FFFFFF; --lc-line: rgba(16, 19, 24, .16); --lc-fill: rgba(16, 19, 24, .08); }
+body.lc { --hub-acc-ink: var(--hub-acc); }
+:where(:root[data-theme="light"]) body.lc { --hub-acc-ink: var(--hub-acc-l); }
 body.lc .hub-card { background: var(--lc-solid); }
 body.lc .hub-one b { display: inline; margin: 0; font: inherit; font-weight: 600; color: var(--hub-acc-ink); }
 body.lc .hub-row { align-items: flex-start; }
@@ -61,3 +63,11 @@ body.lc .hub-tag { font: 500 13px/16px "Inter", system-ui, -apple-system, "Segoe
 body.lc .hub-tag span { padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(4, 6, 10, .78); }
 body.lc .hub-tag::before { width: 4px; height: 4px; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .lc-chip, .lc-go, .lc-seg button { transition: none; } }
+.lc-go[hidden] { display: none; }
+.lc-tab th + th { padding-left: 12px; width: 84px; }
+.lc-tab td + td { padding-left: 12px; }
+@media (prefers-reduced-motion: reduce) { .lc-chip:active, .lc-go:active, .lc-seg button:active { transform: none; } }
+.lc-acts:has(> .lc-go[hidden]:only-child) { display: none; }
+/* the data never arrived: one sentence and the way out, no empty lists */
+body.lc-none .hub-card > :not(.hub-row, .hub-one, .hub-nav) { display: none !important; }
+body.lc-none .hub-one { margin-bottom: 12px; }
