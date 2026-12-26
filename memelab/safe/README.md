@@ -35,3 +35,7 @@ phone (DexScreener, RugCheck, GoPlus, honeypot.is all allow it; no key, it only 
 Question: does the first look hold any warning at all, whatever weights one picks? One small model (`learn.py`, 11 plain facts), learned on the coins met before 17:42 New York with what became of them
 30 minutes later, checked ONCE on the coins met from 17:42 on. Reported: how well it ranks the newer coins (AUC; 0.5 = coin toss) next to the danger score and next to "less money in the pool" on
 the same coins. It passes only if its AUC on the newer coins is 0.65 or more, with at least 30 dead and 30 alive there. Whatever comes out, the page keeps version 1: a new version needs its own new test.
+
+## Side question on money, written 17:28 (before any one-hour look)
+What $25, $100 and $500 put into every coin of a group became: bought at the look after the score, sold at the one-hour look, costs in, not seen in time = $0. Shown for no flag, flagged and all.
+It is a side question: it cannot make the score pass, and an average that needs its best coin is luck.

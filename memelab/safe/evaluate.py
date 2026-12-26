@@ -15,7 +15,7 @@ import os
 import statistics
 import zoneinfo
 
-from memelab import loader
+from memelab import costs, loader
 from memelab.safe import facts as F
 from memelab.safe import learn as L
 from memelab.safe import score as S
@@ -122,6 +122,27 @@ def judge(rows, after):
     return known, unknown, dict(states)
 
 
+def money(rows, usd):
+    """What `usd` into every coin of the group became. Bought at the look AFTER the score (about 5 minutes later), sold at the outcome look, costs in. A coin with an unread pool cannot be priced: counted."""
+    back, skipped = [], 0
+    for r in rows:
+        ls = r["looks"]
+        buy = next((x for x in ls if x["t"] > r["t"]), None)
+        last = next((x for x in ls if r["t"] + r["after"] <= x["t"] <= r["t"] + r["after"] * (1 + loader.SLACK)), None)
+        if buy is None or loader.is_dead(buy) or not buy["liq"] or (r["state"] != "unknown" and r["state"] != "dead" and not last["liq"]):
+            skipped += 1
+            continue
+        dead = r["state"] in ("dead", "unknown")               # not looked at in time = $0 here, the careful way
+        t = costs.pool_round_trip(usd, buy["liq"], buy["price"], None if dead else last["liq"], None if dead else last["price"], chain=r["chain"])
+        back.append(t["back"])
+    n = len(back)
+    if not n:
+        return {"usd": usd, "n": 0, "not_bought": skipped}
+    top = sorted(back, reverse=True)
+    return {"usd": usd, "n": n, "not_bought": skipped, "average": round(sum(back) / n, 2), "median": round(statistics.median(back), 2), "average_without_best": round(sum(top[1:]) / max(1, n - 1), 2),
+            "made_money": sum(b > usd for b in back), "lost_all": sum(b < usd * 0.1 for b in back)}
+
+
 def horizon(rows, after, now):
     ripe = [r for r in rows if now - r["t"] >= after * (1 + loader.SLACK) or loader.outcome("x", after, r["looks"])["state"] != "unknown"]
     known, unknown, states = judge(ripe, after)
@@ -145,6 +166,9 @@ def horizon(rows, after, now):
     base = out["main"]["all"]["rate"]
     out["single_flags"] = sorted(({"id": i, **side([r for r in known if i in r["ids"]]), "base": base} for i in {i for r in known for i in r["ids"]}), key=lambda x: -x["n"])
     out["bands"] = [{"from": a, "to": b, **side([r for r in known if a <= r["score"] <= b])} for a, b in ((0, 24), (25, 49), (50, 79), (80, 100))]
+    everyone = [dict(r, after=after) for r in known + [dict(r, state="unknown") for r in unknown]]
+    out["money"] = [{"group": g, **money([r for r in everyone if want(r)], usd)} for usd in (100, 25, 500) for g, want in
+                    (("no flag", lambda r: not r["flagged"]), ("flagged", lambda r: r["flagged"]), ("all", lambda r: True))]
     out["up"] = sum(r["state"] == "up" for r in known)
     xs = [r["x"] for r in known if r["x"] is not None]
     out["median_x"] = round(statistics.median(xs), 3) if xs else None
@@ -247,6 +271,9 @@ def page(d):
         a = x["auc"]
         out += ["Ranking power (0.5 = coin toss, 1 = perfect): the score %s; on coins with a known pool the score %s and simply \"less money in the pool\" %s (n %d); on Solana the score %s and RugCheck's own score %s (n %d)."
                 % (a["score"], a["same_coins_score"], a["pool_money_only"], a["n_pool"], a["score_on_rugcheck_coins"], a["rugcheck_own"], a["n_rugcheck"]), ""]
+        out += ["| $100 into each, costs in | bought | came back, average | middle one | average without the best | made money | lost 90% or more |", "|---|---|---|---|---|---|---|"]
+        out += ["| %s | %d | $%s | $%s | $%s | %d | %d |" % (m["group"], m["n"], m["average"], m["median"], m["average_without_best"], m["made_money"], m["lost_all"]) for m in x["money"] if m["usd"] == 100 and m["n"]]
+        out += ["", "Bought at the look after the score, sold at the outcome look, costs from `memelab/costs.py` (partly estimates). Coins that died before they could be bought are not in this table. $25 and $500: see `safe.json`.", ""]
         if k == "hour":
             out += ["| single flag | coins with it | died | share | base rate |", "|---|---|---|---|---|"] + ["| %s | %d | %d | %s | %s |" % (v["id"], v["n"], v["died"], pct(v["rate"]), pct(v["base"])) for v in x["single_flags"]]
             out += ["", "Many flags are looked at here, so one or two will look good or bad by luck.", ""]
