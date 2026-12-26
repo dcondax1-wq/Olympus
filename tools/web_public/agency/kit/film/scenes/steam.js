@@ -1,5 +1,5 @@
 /* A fresh cup (or bowl) with steam climbing through the light. */
-export default { id: 'steam', name: 'Rising steam', loop: 8, still: .3, material: 'Steam',
+export default { id: 'steam', name: 'Rising steam', loop: 8, tint: [1, -1], still: .3, material: 'Steam',
   frame: { full: [0, -.38, .95], wide: [0, -.42, .95], tall: [0, -.1, .82], fullTall: [0, -.75, 1.05] },
   looks: {
     white: { name: 'White cup', c: ['#141012', '#efe9e4', '#4a2413', '#ffe9d6'], v: [0, 1, 0, 0] },

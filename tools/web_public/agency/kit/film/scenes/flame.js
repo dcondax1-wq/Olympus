@@ -1,6 +1,6 @@
 /* A clean gas burner: a ring of steady blue flames around an iron cap. */
 export default { id: 'flame', name: 'Clean flame', loop: 4, still: .2, material: 'Heat',
-  frame: { full: [0, -.15, .95], wide: [0, -.12, .95], tall: [0, .05, .85], fullTall: [0, -.15, 1.05] },
+  frame: { full: [0, -.15, .95], wide: [-.06, -.12, .82], tall: [0, .05, .85], fullTall: [0, -.15, 1.05] },
   looks: {
     blue: { name: 'Blue gas', c: ['#070b12', '#1f6bff', '#8fe0ff', '#eaf6ff'], v: [1, 0, 0, 0] },
     low: { name: 'Low flame', c: ['#0a0d12', '#2a78ff', '#a5e8ff', '#eaf6ff'], v: [.62, 0, 0, 0] },

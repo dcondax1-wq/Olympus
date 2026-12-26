@@ -1,5 +1,5 @@
 /* The barber pole: glass, chrome and a stripe that never stops. */
-export default { id: 'pole', name: 'Barber pole', loop: 4, still: 0, material: 'Glass',
+export default { id: 'pole', name: 'Barber pole', loop: 4, tint: [1, -1], still: 0, material: 'Glass',
   frame: { full: [0, 0, .82], wide: [0, 0, .86], tall: [0, .05, .72], fullTall: [0, 0, 1.0] },
   looks: {
     classic: { name: 'Classic', c: ['#0b0e13', '#c2161d', '#1a4fa3', '#f6faff'], v: [1, 0, 0, 0] },
