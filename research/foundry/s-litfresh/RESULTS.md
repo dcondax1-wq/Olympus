@@ -1,5 +1,7 @@
 # s-litfresh RESULTS: why live LIT stopped working after Oct 16
 
+> Correction 2026-12-26 (s-lit): the "12-22 long" counted below as a live LIT loss was an ATLAS trade (STATE.md 12-22 / 12-25). The verdict does not change.
+
 Research only (trading OFF; engine/, live_model*.json untouched; no orders). PREREG fdb0314d (before any number),
 addendum A 75a334e4 (before the fix test). Re-run (~15 s total): `python -X utf8 research/foundry/s-litfresh/part12.py`,
 `part3.py`, `part4.py`, `fix.py` -> part12.json / part3.json / part4.json / fix.json. Base = the s-litfilters live replay,

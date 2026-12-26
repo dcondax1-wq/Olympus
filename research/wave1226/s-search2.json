@@ -1,0 +1,51 @@
+{
+ "lane": "s-search2",
+ "done": true,
+ "summary": "A second machine search, 422,280 rules on sweeps, breaks, gaps and fair prices with an ES gate, found nothing to trade: the 20 best made $43 a month on later NQ and lost $24 on ES.",
+ "items": [
+  {
+   "t": "422,280 event rules tested jointly against luck: p 0.98, and 103 of 200 shuffled markets produced a best rule as good as the real one",
+   "k": "test",
+   "p": "research/wave26/s-search2/REPORT.md"
+  },
+  {
+   "t": "ES gate: 8 of the 20 finalists earn on ES and 3 clear both NQ and ES, but none clears the luck bar for 20 tries: 0 survivors",
+   "k": "result",
+   "p": "research/wave26/s-search2/REPORT.md"
+  },
+  {
+   "t": "Finalists as one book: $384 a month where picked, $43 on later NQ, -$24 on ES",
+   "k": "result",
+   "p": "research/wave26/s-search2/REPORT.md"
+  },
+  {
+   "t": "Re-picking the 20 best on past data every half year made $43 a month, 6 of 9 half years positive (needed 7): fails",
+   "k": "result",
+   "p": "research/wave26/s-search2/REPORT.md"
+  },
+  {
+   "t": "A plain sweep and reclaim loses in all three samples: -$191 a month on NQ 2021-25, -$127 on NQ 2025-26, -$226 on ES. LIT's money has to come from its extra conditions",
+   "k": "found",
+   "p": "research/wave26/s-search2/REPORT.md"
+  },
+  {
+   "t": "Fading a range break is the worst habit tested: -$411, -$399 and -$686 a month; following the break makes about nothing",
+   "k": "found",
+   "p": "research/wave26/s-search2/REPORT.md"
+  },
+  {
+   "t": "New event-rule engine checked for look-ahead and matched to the shared simulator on 1,200 trades",
+   "k": "new",
+   "p": "tools/wave26/search2_engine.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, first line of the list: - 2026-12-26 WAVE 26 s-search2 machine search over level events with an ES gate (`research/wave26/s-search2/`, PREREG ff1afa34, 422,280 rules = 8 ranges x 5 events, 7 fair prices x 3, gap x 8, 17 contexts, follow / fade, 5 windows, range-sized stops; picked 2021-11..2025-03, checked 2025-04..2026-12 NQ + ES, $250 risk, $1.90 + 1 tick): SPA p 0.98, shuffled-market p 0.52, 0 of 20 pass, walk-forward $43/mo, 6 of 9 halves, PF 1.09; book $43/mo NQ, -$24 ES. Plain sweep + reclaim, average of all ranges / stops / exits: -$191 / -$127 / -$226 a month (NQ 2021-25 / NQ 2025-26 / ES). REJECTED."
+ ],
+ "left": [
+  "The check months were already seen once by s-search; only new days are truly unseen",
+  "The event table was looked at after the gates: it describes, it does not prove a rule",
+  "LIT itself was not tested here",
+  "No order flow, no news, 5-minute bars only"
+ ]
+}

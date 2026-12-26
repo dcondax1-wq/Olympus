@@ -1,0 +1,66 @@
+{
+ "lane": "s-range",
+ "done": true,
+ "summary": "Tomorrow's NQ range can be guessed 12% better than the 20-day average, but none of 11 ways to use it makes ATLAS more money.",
+ "items": [
+  {
+   "t": "Nightly number for tomorrow's NQ high-to-low with a band, its real hit share and the usual day next to it (python tools/range_forecast.py)",
+   "k": "new",
+   "p": "tools/range_forecast.py"
+  },
+  {
+   "t": "Evening forecast misses by 119 points against 135 for the 20-day average over 1,004 unseen days (12% better)",
+   "k": "result",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "Updated at 02:00 it misses by 110 points (18% better), at 09:29 by 98 (27% better)",
+   "k": "result",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "Days it calls small are 0.76 of usual and big only 6 times in 100; days it calls big are 1.32 of usual",
+   "k": "result",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "A jobs day adds about 27% to the range, a Fed day 22%, an inflation day 11%; a half day takes off 34%",
+   "k": "found",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "The new evening model only ties the site's existing range model (119 points each): the gain is the 02:00 and 09:29 update",
+   "k": "found",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "ATLAS goal from the forecast instead of VIX: +$4,835 in 2021-25, -$759 and -$587 in the 2026 halves, luck 25 in 100",
+   "k": "result",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "Bigger size on big days loses $2,860 in 2021-25; smaller size on big days looks good but is luck 22 in 100 and deepens the drawdown to $14,785",
+   "k": "result",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "Skipping trades with a very tight stop for the day's size costs $7,485 and $2,941 in the 2026 halves",
+   "k": "result",
+   "p": "research/wave26/s-range/REPORT.md"
+  },
+  {
+   "t": "Proof the forecast cannot see the day it forecasts: later bars changed, same number",
+   "k": "test",
+   "p": "tests/test_w26_s-range.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS list: (\"range\", os.path.join(\"..\", \"range_forecast.py\"))   # takes --out like the others; writes nq/hubs/range.json (its headline is ready to show on the phone)",
+  "docs/TESTED_AND_REJECTED.md (top of the list): - 2026-12-26 WAVE 1226 s-range NQ range forecast as ATLAS's goal, size or stop check (`research/wave26/s-range/`, PREREG 28e16e8f, 11 money variants, whole live ATLAS book, $250 a trade, $1.90 + 1 tick; net $ change 2021-25 / 2026 Jan-Jun / 2026 Jul-Dec 22): goal = forecast move +$4,835 / -$759 / -$587 (slid days p 0.25), x0.8 +$2,010 / -$1,914 / +$462, x1.25 +$4,194 / -$122 / +$841, nearer of forecast and VIX +$2,820 / +$214 / -$27, 20-day mean control +$401 / +$224 / +$492 (26 of 100 slid books help in all three too); size up on big days -$2,860 / +$416 / -$218; size down on big days +$1,370 / +$2,528 / +$2,308 but p 0.22, max drawdown $12,620 -> $14,785 and worse at heavy fills in 2021-25; skip tightest fifth of stops +$1,093 / -$7,485 / -$2,941; skip widest fifth -$1,139 / -$931 / -$215. NO. The forecast itself works (miss 119 vs 135 points, 110 at 02:00) and stays as information: `tools/range_forecast.py`. Write-up research/writeups/range-forecast-2026-12-26.md."
+ ],
+ "left": [
+  "The number is not on a phone page yet: range.json is written, a page has to read it",
+  "For Dec 28 the Dec 24 bars are missing (sessions_missing 1): it refreshes when the PC data arrives",
+  "In each 2026 half alone the evening number's lead is not proven (luck 7 to 9 in 100)"
+ ]
+}

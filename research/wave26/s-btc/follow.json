@@ -1,0 +1,1098 @@
+{
+ "fees": {
+  "A1": {
+   "BTC": {
+    "break_even_side": {
+     "p1": null,
+     "p2": 0.0066,
+     "all": 0.0025
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.0134,
+     "p2": 0.036,
+     "all": 0.027
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "A2": {
+   "BTC": {
+    "break_even_side": {
+     "p1": 0.0054,
+     "p2": 0.0108,
+     "all": 0.0089
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.0156,
+     "p2": 0.0118,
+     "all": 0.0133
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     true,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     true,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "A3": {
+   "BTC": {
+    "break_even_side": {
+     "p1": null,
+     "p2": 0.0224,
+     "all": 0.0083
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": null,
+     "p2": 0.0297,
+     "all": 0.0184
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "A4": {
+   "BTC": {
+    "break_even_side": {
+     "p1": null,
+     "p2": 0.0111,
+     "all": 0.0013
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.05,
+     "p2": 0.0215,
+     "all": 0.0312
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "A5": {
+   "BTC": {
+    "break_even_side": {
+     "p1": null,
+     "p2": null,
+     "all": null
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.0048,
+     "p2": null,
+     "all": null
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "A6": {
+   "BTC": {
+    "break_even_side": {
+     "p1": null,
+     "p2": null,
+     "all": null
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": null,
+     "p2": 0.0024,
+     "all": null
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "A7": {
+   "BTC": {
+    "break_even_side": {
+     "p1": null,
+     "p2": 0.0099,
+     "all": null
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": null,
+     "p2": null,
+     "all": null
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "F1": {
+   "BTC": {
+    "break_even_side": {
+     "p1": 0.0015,
+     "p2": 0.002,
+     "all": 0.0018
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.0233,
+     "p2": 0.0173,
+     "all": 0.0197
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     true,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "F2": {
+   "BTC": {
+    "break_even_side": {
+     "p1": 0.0068,
+     "p2": 0.0152,
+     "all": 0.0119
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.05,
+     "p2": 0.0093,
+     "all": 0.0223
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     true,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     true,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "F3": {
+   "BTC": {
+    "break_even_side": {
+     "p1": 0.0008,
+     "p2": 0.0034,
+     "all": 0.0023
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.0055,
+     "p2": 0.0008,
+     "all": 0.0026
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  },
+  "F4": {
+   "BTC": {
+    "break_even_side": {
+     "p1": 0.0014,
+     "p2": 0.003,
+     "all": 0.0023
+    }
+   },
+   "ETH": {
+    "break_even_side": {
+     "p1": 0.0114,
+     "p2": 0.0054,
+     "all": 0.0075
+    }
+   },
+   "0.0045": {
+    "more_money": [
+     false,
+     false
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   },
+   "0.001": {
+    "more_money": [
+     true,
+     true
+    ],
+    "smoother": [
+     false,
+     false
+    ]
+   }
+  }
+ },
+ "etf_era": {
+  "A1": {
+   "BTC": {
+    "rule": {
+     "x": 1.476,
+     "cagr": 0.1408,
+     "dd": -0.318,
+     "sharpe": 0.549,
+     "under_years": 1.93
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 1.167,
+     "cagr": 0.0538,
+     "dd": -0.431,
+     "sharpe": 0.335,
+     "under_years": 1.34
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "A2": {
+   "BTC": {
+    "rule": {
+     "x": 1.908,
+     "cagr": 0.2441,
+     "dd": -0.289,
+     "sharpe": 0.849,
+     "under_years": 1.1
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 2.575,
+     "cagr": 0.3769,
+     "dd": -0.413,
+     "sharpe": 1.001,
+     "under_years": 1.25
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "A3": {
+   "BTC": {
+    "rule": {
+     "x": 1.547,
+     "cagr": 0.159,
+     "dd": -0.384,
+     "sharpe": 0.621,
+     "under_years": 1.37
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 2.763,
+     "cagr": 0.4102,
+     "dd": -0.392,
+     "sharpe": 1.045,
+     "under_years": 1.08
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "A4": {
+   "BTC": {
+    "rule": {
+     "x": 1.282,
+     "cagr": 0.0875,
+     "dd": -0.349,
+     "sharpe": 0.451,
+     "under_years": 2.02
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 1.578,
+     "cagr": 0.1668,
+     "dd": -0.333,
+     "sharpe": 0.624,
+     "under_years": 1.4
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "A5": {
+   "BTC": {
+    "rule": {
+     "x": 0.707,
+     "cagr": -0.1106,
+     "dd": -0.654,
+     "sharpe": -0.105,
+     "under_years": 1.93
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 0.486,
+     "cagr": -0.2165,
+     "dd": -0.721,
+     "sharpe": -0.274,
+     "under_years": 2.79
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "A6": {
+   "BTC": {
+    "rule": {
+     "x": 1.046,
+     "cagr": 0.0154,
+     "dd": -0.64,
+     "sharpe": 0.244,
+     "under_years": 1.22
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 0.921,
+     "cagr": -0.0273,
+     "dd": -0.609,
+     "sharpe": 0.157,
+     "under_years": 1.22
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "A7": {
+   "BTC": {
+    "rule": {
+     "x": 1.318,
+     "cagr": 0.0977,
+     "dd": -0.422,
+     "sharpe": 0.439,
+     "under_years": 1.25
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 0.502,
+     "cagr": -0.2077,
+     "dd": -0.714,
+     "sharpe": -0.081,
+     "under_years": 2.05
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "F1": {
+   "BTC": {
+    "rule": {
+     "x": 1.598,
+     "cagr": 0.1717,
+     "dd": -0.29,
+     "sharpe": 0.725,
+     "under_years": 1.45
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 1.573,
+     "cagr": 0.1656,
+     "dd": -0.487,
+     "sharpe": 0.617,
+     "under_years": 1.37
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "F2": {
+   "BTC": {
+    "rule": {
+     "x": 1.864,
+     "cagr": 0.2343,
+     "dd": -0.291,
+     "sharpe": 0.824,
+     "under_years": 1.37
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 1.477,
+     "cagr": 0.1409,
+     "dd": -0.514,
+     "sharpe": 0.529,
+     "under_years": 1.4
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "F3": {
+   "BTC": {
+    "rule": {
+     "x": 1.068,
+     "cagr": 0.0224,
+     "dd": -0.543,
+     "sharpe": 0.226,
+     "under_years": 1.93
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 0.981,
+     "cagr": -0.0063,
+     "dd": -0.498,
+     "sharpe": 0.194,
+     "under_years": 1.37
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  },
+  "F4": {
+   "BTC": {
+    "rule": {
+     "x": 1.572,
+     "cagr": 0.1653,
+     "dd": -0.363,
+     "sharpe": 0.652,
+     "under_years": 2.02
+    },
+    "hold": {
+     "x": 1.081,
+     "cagr": 0.0266,
+     "dd": -0.671,
+     "sharpe": 0.298,
+     "under_years": 1.22
+    }
+   },
+   "ETH": {
+    "rule": {
+     "x": 2.14,
+     "cagr": 0.2935,
+     "dd": -0.45,
+     "sharpe": 0.839,
+     "under_years": 1.34
+    },
+    "hold": {
+     "x": 0.639,
+     "cagr": -0.1405,
+     "dd": -0.736,
+     "sharpe": 0.104,
+     "under_years": 1.41
+    }
+   }
+  }
+ },
+ "hold_less": {
+  "A2": {
+   "BTC": {
+    "p1": {
+     "share": 0.66,
+     "hold_less_x": 22.34,
+     "rule_x": 56.673,
+     "dd": -0.671
+    },
+    "p2": {
+     "share": 0.75,
+     "hold_less_x": 1.82,
+     "rule_x": 2.267,
+     "dd": -0.656
+    },
+    "all": {
+     "share": 0.66,
+     "hold_less_x": 40.27,
+     "rule_x": 128.487,
+     "dd": -0.671
+    }
+   },
+   "ETH": {
+    "p1": {
+     "share": 0.45,
+     "hold_less_x": 15.6,
+     "rule_x": 112.638,
+     "dd": -0.685
+    },
+    "p2": {
+     "share": 0.81,
+     "hold_less_x": 2.43,
+     "rule_x": 3.095,
+     "dd": -0.734
+    },
+    "all": {
+     "share": 0.51,
+     "hold_less_x": 46.72,
+     "rule_x": 348.59,
+     "dd": -0.734
+    }
+   }
+  },
+  "A4": {
+   "BTC": {
+    "p1": {
+     "share": 0.49,
+     "hold_less_x": 11.4,
+     "rule_x": 37.085,
+     "dd": -0.549
+    },
+    "p2": {
+     "share": 0.4,
+     "hold_less_x": 1.6,
+     "rule_x": 1.919,
+     "dd": -0.416
+    },
+    "all": {
+     "share": 0.49,
+     "hold_less_x": 19.29,
+     "rule_x": 71.166,
+     "dd": -0.549
+    }
+   },
+   "ETH": {
+    "p1": {
+     "share": 0.45,
+     "hold_less_x": 15.6,
+     "rule_x": 164.729,
+     "dd": -0.685
+    },
+    "p2": {
+     "share": 0.57,
+     "hold_less_x": 2.39,
+     "rule_x": 3.667,
+     "dd": -0.591
+    },
+    "all": {
+     "share": 0.45,
+     "hold_less_x": 34.26,
+     "rule_x": 604.135,
+     "dd": -0.685
+    }
+   }
+  },
+  "F1": {
+   "BTC": {
+    "p1": {
+     "share": 0.42,
+     "hold_less_x": 8.29,
+     "rule_x": 43.154,
+     "dd": -0.486
+    },
+    "p2": {
+     "share": 0.89,
+     "hold_less_x": 1.79,
+     "rule_x": 0.895,
+     "dd": -0.724
+    },
+    "all": {
+     "share": 0.74,
+     "hold_less_x": 56.23,
+     "rule_x": 38.602,
+     "dd": -0.724
+    }
+   },
+   "ETH": {
+    "p1": {
+     "share": 0.45,
+     "hold_less_x": 15.6,
+     "rule_x": 160.126,
+     "dd": -0.685
+    },
+    "p2": {
+     "share": 0.48,
+     "hold_less_x": 2.25,
+     "rule_x": 4.579,
+     "dd": -0.524
+    },
+    "all": {
+     "share": 0.45,
+     "hold_less_x": 34.26,
+     "rule_x": 733.236,
+     "dd": -0.685
+    }
+   }
+  },
+  "F2": {
+   "BTC": {
+    "p1": {
+     "share": 0.59,
+     "hold_less_x": 17.35,
+     "rule_x": 64.714,
+     "dd": -0.627
+    },
+    "p2": {
+     "share": 0.75,
+     "hold_less_x": 1.82,
+     "rule_x": 2.686,
+     "dd": -0.654
+    },
+    "all": {
+     "share": 0.63,
+     "hold_less_x": 36.25,
+     "rule_x": 173.83,
+     "dd": -0.654
+    }
+   },
+   "ETH": {
+    "p1": {
+     "share": 0.45,
+     "hold_less_x": 15.6,
+     "rule_x": 275.951,
+     "dd": -0.685
+    },
+    "p2": {
+     "share": 0.76,
+     "hold_less_x": 2.47,
+     "rule_x": 2.257,
+     "dd": -0.708
+    },
+    "all": {
+     "share": 0.48,
+     "hold_less_x": 39.58,
+     "rule_x": 622.873,
+     "dd": -0.708
+    }
+   }
+  }
+ },
+ "others": {
+  "LTC": {
+   "from": "2017-04-26",
+   "to": "2026-12-26",
+   "days": 3782,
+   "missing": 1,
+   "hold": {
+    "x": 2.697,
+    "dd": -0.936
+   },
+   "A1": {
+    "x": 2.534,
+    "dd": -0.95
+   },
+   "A2": {
+    "x": 0.518,
+    "dd": -0.981
+   },
+   "A3": {
+    "x": 3.282,
+    "dd": -0.802
+   },
+   "A4": {
+    "x": 2.744,
+    "dd": -0.929
+   },
+   "A5": {
+    "x": 1.068,
+    "dd": -0.966
+   }
+  },
+  "BCH": {
+   "from": "2018-08-28",
+   "to": "2026-12-26",
+   "days": 3289,
+   "missing": 4,
+   "hold": {
+    "x": 0.339,
+    "dd": -0.943
+   },
+   "A1": {
+    "x": 0.22,
+    "dd": -0.897
+   },
+   "A2": {
+    "x": 0.14,
+    "dd": -0.947
+   },
+   "A3": {
+    "x": 0.351,
+    "dd": -0.859
+   },
+   "A4": {
+    "x": 0.461,
+    "dd": -0.773
+   },
+   "A5": {
+    "x": 0.605,
+    "dd": -0.838
+   }
+  },
+  "ETC": {
+   "from": "2019-04-16",
+   "to": "2026-12-26",
+   "days": 3062,
+   "missing": 0,
+   "hold": {
+    "x": 0.804,
+    "dd": -0.969
+   },
+   "A1": {
+    "x": 0.37,
+    "dd": -0.938
+   },
+   "A2": {
+    "x": 2.46,
+    "dd": -0.892
+   },
+   "A3": {
+    "x": 1.778,
+    "dd": -0.824
+   },
+   "A4": {
+    "x": 3.271,
+    "dd": -0.635
+   },
+   "A5": {
+    "x": 0.616,
+    "dd": -0.939
+   }
+  },
+  "ZRX": {
+   "from": "2019-06-20",
+   "to": "2026-12-26",
+   "days": 2997,
+   "missing": 0,
+   "hold": {
+    "x": 0.185,
+    "dd": -0.973
+   },
+   "A1": {
+    "x": 0.016,
+    "dd": -0.984
+   },
+   "A2": {
+    "x": 0.643,
+    "dd": -0.947
+   },
+   "A3": {
+    "x": 4.649,
+    "dd": -0.85
+   },
+   "A4": {
+    "x": 2.957,
+    "dd": -0.7
+   },
+   "A5": {
+    "x": 0.023,
+    "dd": -0.978
+   }
+  },
+  "XLM": {
+   "from": "2019-11-20",
+   "to": "2026-12-26",
+   "days": 2844,
+   "missing": 0,
+   "hold": {
+    "x": 1.793,
+    "dd": -0.903
+   },
+   "A1": {
+    "x": 0.791,
+    "dd": -0.882
+   },
+   "A2": {
+    "x": 1.462,
+    "dd": -0.866
+   },
+   "A3": {
+    "x": 1.054,
+    "dd": -0.835
+   },
+   "A4": {
+    "x": 0.626,
+    "dd": -0.861
+   },
+   "A5": {
+    "x": 0.15,
+    "dd": -0.94
+   }
+  }
+ }
+}

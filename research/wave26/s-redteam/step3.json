@@ -1,0 +1,264 @@
+{
+ "single conditions (as searched) | all days": {
+  "cells": 213,
+  "luck_best_median": 2.49,
+  "luck_best_95": 3.32,
+  "top": [
+   [
+    "IB_EXT gapdir=with",
+    3.45,
+    0.032
+   ],
+   [
+    "IB_EXT vixchg=flat",
+    2.36,
+    0.6147
+   ],
+   [
+    "OPEN_DRIVE_A news=quiet",
+    2.03,
+    0.8801
+   ],
+   [
+    "OPEN_DRIVE_A vixchg=flat",
+    2.0,
+    0.8921
+   ],
+   [
+    "OPEN_DRIVE_A pdtype=normal",
+    1.95,
+    0.91
+   ],
+   [
+    "OPEN_DRIVE_A tod=0930-1030",
+    1.92,
+    0.9265
+   ]
+  ],
+  "IB_EXT gapdir=with": [
+   3.45,
+   0.032
+  ],
+  "IB_EXT tod=1200-1400": [
+   1.87,
+   0.95
+  ],
+  "OPEN_DRIVE_A vixchg=flat": [
+   2.0,
+   0.8921
+  ],
+  "OPEN_DRIVE_A all": [
+   1.92,
+   0.9265
+  ]
+ },
+ "single conditions (as searched) | 2021-25 only": {
+  "cells": 213,
+  "luck_best_median": 2.48,
+  "luck_best_95": 3.34,
+  "top": [
+   [
+    "IB_EXT gapdir=with",
+    2.88,
+    0.2034
+   ],
+   [
+    "OPEN_DRIVE_A pdtype=normal",
+    2.77,
+    0.2649
+   ],
+   [
+    "IB_EXT vixchg=flat",
+    2.65,
+    0.3593
+   ],
+   [
+    "OPEN_DRIVE_A gex=pos",
+    2.41,
+    0.5752
+   ],
+   [
+    "OPEN_DRIVE_A all",
+    2.24,
+    0.7291
+   ],
+   [
+    "OPEN_DRIVE_A tod=0930-1030",
+    2.24,
+    0.7291
+   ]
+  ],
+  "IB_EXT gapdir=with": [
+   2.88,
+   0.2034
+  ],
+  "IB_EXT tod=1200-1400": [
+   1.45,
+   0.998
+  ],
+  "OPEN_DRIVE_A vixchg=flat": [
+   1.91,
+   0.9345
+  ],
+  "OPEN_DRIVE_A all": [
+   2.24,
+   0.7291
+  ]
+ },
+ "pairs too (the final rule is a pair) | all days": {
+  "cells": 1377,
+  "luck_best_median": 2.96,
+  "luck_best_95": 3.74,
+  "top": [
+   [
+    "IB_EXT gapdir=with & vixchg=flat",
+    4.11,
+    0.0133
+   ],
+   [
+    "IB_EXT gapdir=with & news=quiet",
+    3.67,
+    0.0632
+   ],
+   [
+    "IB_EXT gapdir=with",
+    3.45,
+    0.1398
+   ],
+   [
+    "IB_EXT gap=large & gapdir=with",
+    3.37,
+    0.1864
+   ],
+   [
+    "IB_EXT gapdir=with & gex=pos",
+    3.18,
+    0.2928
+   ],
+   [
+    "IB_EXT daytype=balance & gapdir=with",
+    2.9,
+    0.5524
+   ]
+  ],
+  "IB_EXT gapdir=with": [
+   3.45,
+   0.1398
+  ],
+  "IB_EXT tod=1200-1400": [
+   1.87,
+   1.0
+  ],
+  "OPEN_DRIVE_A vixchg=flat": [
+   2.0,
+   0.9983
+  ],
+  "OPEN_DRIVE_A all": [
+   1.92,
+   1.0
+  ],
+  "IB_EXT gapdir=with & news=quiet": [
+   3.67,
+   0.0632
+  ]
+ },
+ "pairs too (the final rule is a pair) | 2021-25 only": {
+  "cells": 1377,
+  "luck_best_median": 2.98,
+  "luck_best_95": 3.77,
+  "top": [
+   [
+    "IB_EXT gapdir=with & vixchg=flat",
+    3.64,
+    0.0832
+   ],
+   [
+    "IB_EXT vix=15-20 & pdtype=normal",
+    3.2,
+    0.3078
+   ],
+   [
+    "IB_EXT gapdir=with & gex=pos",
+    3.15,
+    0.3311
+   ],
+   [
+    "IB_EXT vixchg=flat & news=quiet",
+    3.1,
+    0.386
+   ],
+   [
+    "IB_EXT news=quiet & pdtype=normal",
+    3.03,
+    0.4459
+   ],
+   [
+    "IB_EXT gapdir=with & news=quiet",
+    3.03,
+    0.4476
+   ]
+  ],
+  "IB_EXT gapdir=with": [
+   2.88,
+   0.6007
+  ],
+  "IB_EXT tod=1200-1400": [
+   1.45,
+   1.0
+  ],
+  "OPEN_DRIVE_A vixchg=flat": [
+   1.91,
+   1.0
+  ],
+  "OPEN_DRIVE_A all": [
+   2.24,
+   0.9867
+  ],
+  "IB_EXT gapdir=with & news=quiet": [
+   3.03,
+   0.4476
+  ]
+ },
+ "gate_noise": {
+  "per_rule": {
+   "1 a week": {
+    "pass_each": [
+     0.079,
+     0.055,
+     0.038,
+     0.307,
+     0.108
+    ],
+    "pass_all": 0.0083
+   },
+   "2 a week": {
+    "pass_each": [
+     0.064,
+     0.05,
+     0.024,
+     0.259,
+     0.091
+    ],
+    "pass_all": 0.0065
+   },
+   "5 a week": {
+    "pass_each": [
+     0.054,
+     0.056,
+     0.021,
+     0.183,
+     0.09
+    ],
+    "pass_all": 0.0055
+   }
+  },
+  "neighbour_rule": "left out (coin flips have no neighbours), so this is an upper bound for that part",
+  "chance_of_1plus_in_179": 0.703,
+  "expected_in_179": 1.21,
+  "mean_pass": 0.0068
+ },
+ "search_30_cells_one_setup": [
+  0.12,
+  0.22
+ ]
+}

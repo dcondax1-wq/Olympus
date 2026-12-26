@@ -1,0 +1,147 @@
+{
+ "walk_forward": {
+  "positive": 4,
+  "t": -0.04,
+  "trades": 959,
+  "pf": 1.0,
+  "net": -589,
+  "usd_month": -11,
+  "max_dd": 20193,
+  "win": 34,
+  "rows": [
+   {
+    "start": "2022-07-01",
+    "trades": 128,
+    "pf": 0.38,
+    "net": -18363,
+    "usd_month": -2966,
+    "max_dd": 19674,
+    "win": 11
+   },
+   {
+    "start": "2023-01-01",
+    "trades": 125,
+    "pf": 1.51,
+    "net": 9008,
+    "usd_month": 1466,
+    "max_dd": 1707,
+    "win": 44
+   },
+   {
+    "start": "2023-07-01",
+    "trades": 119,
+    "pf": 0.98,
+    "net": -378,
+    "usd_month": -62,
+    "max_dd": 3644,
+    "win": 34
+   },
+   {
+    "start": "2024-01-01",
+    "trades": 103,
+    "pf": 0.97,
+    "net": -401,
+    "usd_month": -66,
+    "max_dd": 5817,
+    "win": 41
+   },
+   {
+    "start": "2024-07-01",
+    "trades": 70,
+    "pf": 0.95,
+    "net": -536,
+    "usd_month": -86,
+    "max_dd": 2417,
+    "win": 41
+   },
+   {
+    "start": "2025-01-01",
+    "trades": 82,
+    "pf": 0.57,
+    "net": -5950,
+    "usd_month": -1059,
+    "max_dd": 6566,
+    "win": 29
+   },
+   {
+    "start": "2025-07-01",
+    "trades": 111,
+    "pf": 1.38,
+    "net": 6067,
+    "usd_month": 973,
+    "max_dd": 2163,
+    "win": 39
+   },
+   {
+    "start": "2026-01-01",
+    "trades": 113,
+    "pf": 1.37,
+    "net": 5981,
+    "usd_month": 981,
+    "max_dd": 2507,
+    "win": 38
+   },
+   {
+    "start": "2026-07-01",
+    "trades": 108,
+    "pf": 1.23,
+    "net": 3983,
+    "usd_month": 669,
+    "max_dd": 3540,
+    "win": 32
+   }
+  ]
+ },
+ "luck_nq": {
+  "usd_month": 1043,
+  "shuffled_mean": 18,
+  "p": 0.0018
+ },
+ "luck_es": {
+  "usd_month": 649,
+  "shuffled_mean": -154,
+  "p": 0.0184
+ },
+ "frictions": {
+  "base": 1043,
+  "k2": 908,
+  "k5": 243,
+  "late_5_minutes": 542,
+  "slippage_2": 1008,
+  "slippage_3": 974,
+  "without_best_month": 18335,
+  "without_best_5_days": 11044,
+  "positive_months": "16 of 21"
+ },
+ "evals_walk_forward": {
+  "vote at $250": {
+   "50K": {
+    "pass_pct": 27.7,
+    "fail_pct": 72.0,
+    "median_sessions": 30
+   },
+   "25K": {
+    "pass_pct": 28.1,
+    "fail_pct": 71.8,
+    "median_sessions": 9
+   }
+  },
+  "same trades with no edge": {
+   "50K": {
+    "pass_pct": 28.1,
+    "fail_pct": 71.6,
+    "median_sessions": 30
+   },
+   "25K": {
+    "pass_pct": 28.7,
+    "fail_pct": 71.3,
+    "median_sessions": 10
+   }
+  }
+ },
+ "corr": {
+  "lit_usd": -0.05,
+  "atlas_usd": 0.02
+ },
+ "corr_days": 1102
+}

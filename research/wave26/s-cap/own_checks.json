@@ -1,0 +1,208 @@
+{
+ "NQ": {
+  "trades": 1261,
+  "entry_minus_bar_open": [
+   0.0,
+   0.0
+  ],
+  "stored_exits_250": [
+   {
+    "period": "2021-25",
+    "n": 1072,
+    "pf": 1.12,
+    "net": 17189,
+    "usd_month": 341,
+    "max_dd": 12244
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 107,
+    "pf": 2.99,
+    "net": 20567,
+    "usd_month": 3478,
+    "max_dd": 1062
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 82,
+    "pf": 2.27,
+    "net": 9800,
+    "usd_month": 1714,
+    "max_dd": 1321
+   }
+  ],
+  "month_250": {
+   "mean": 739,
+   "low5": 294,
+   "high95": 1194,
+   "p_not_positive": 0.0015
+  },
+  "by_year": {
+   "2021": 3814,
+   "2022": -615,
+   "2023": 7436,
+   "2024": -2330,
+   "2025": 8885,
+   "2026": 30367
+  },
+  "plain_exits_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 1072,
+    "pf": 1.08,
+    "net": 3956,
+    "usd_month": 79,
+    "max_dd": 5231
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 107,
+    "pf": 2.39,
+    "net": 7960,
+    "usd_month": 1346,
+    "max_dd": 937
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 82,
+    "pf": 1.96,
+    "net": 4934,
+    "usd_month": 863,
+    "max_dd": 924
+   }
+  ],
+  "extra_slip_3_ticks_a_side_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 1072,
+    "pf": 1.03,
+    "net": 1812,
+    "usd_month": 36,
+    "max_dd": 5875
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 107,
+    "pf": 2.32,
+    "net": 7746,
+    "usd_month": 1310,
+    "max_dd": 963
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 82,
+    "pf": 1.91,
+    "net": 4770,
+    "usd_month": 835,
+    "max_dd": 946
+   }
+  ],
+  "random_entries": {
+   "actual": 16850,
+   "random_mean": -2184,
+   "random_95": 8144,
+   "p": 0.0033
+  }
+ },
+ "ES": {
+  "trades": 414,
+  "entry_minus_bar_open": [
+   0.0,
+   0.0
+  ],
+  "stored_exits_250": [
+   {
+    "period": "2021-25",
+    "n": 176,
+    "pf": 1.0,
+    "net": -56,
+    "usd_month": -7,
+    "max_dd": 7362
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 125,
+    "pf": 0.86,
+    "net": -2817,
+    "usd_month": -476,
+    "max_dd": 4325
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 113,
+    "pf": 1.09,
+    "net": 1654,
+    "usd_month": 291,
+    "max_dd": 5220
+   }
+  ],
+  "month_250": {
+   "mean": -58,
+   "low5": -807,
+   "high95": 730,
+   "p_not_positive": 0.5613
+  },
+  "by_year": {
+   "2025": -56,
+   "2026": -1163
+  },
+  "plain_exits_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 176,
+    "pf": 0.99,
+    "net": -79,
+    "usd_month": -9,
+    "max_dd": 1709
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 125,
+    "pf": 0.87,
+    "net": -621,
+    "usd_month": -105,
+    "max_dd": 1213
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 113,
+    "pf": 1.14,
+    "net": 579,
+    "usd_month": 102,
+    "max_dd": 1078
+   }
+  ],
+  "extra_slip_3_ticks_a_side_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 176,
+    "pf": 0.84,
+    "net": -959,
+    "usd_month": -112,
+    "max_dd": 2096
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 125,
+    "pf": 0.77,
+    "net": -1246,
+    "usd_month": -211,
+    "max_dd": 1497
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 113,
+    "pf": 1.0,
+    "net": 14,
+    "usd_month": 2,
+    "max_dd": 1233
+   }
+  ],
+  "random_entries": {
+   "actual": -120,
+   "random_mean": -2017,
+   "random_95": 1251,
+   "p": 0.186
+  }
+ }
+}

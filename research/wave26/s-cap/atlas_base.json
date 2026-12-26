@@ -1,0 +1,181 @@
+{
+ "trades": 1395,
+ "with_prices": 1395,
+ "first": "2021-10-19",
+ "last": "2026-10-13",
+ "ledger_1_micro": [
+  {
+   "period": "2021-25",
+   "n": 1220,
+   "pf": 1.18,
+   "net": 8242,
+   "usd_month": 164,
+   "max_dd": 3045
+  },
+  {
+   "period": "2026 Jan-Jun",
+   "n": 118,
+   "pf": 3.0,
+   "net": 9209,
+   "usd_month": 1557,
+   "max_dd": 714
+  },
+  {
+   "period": "2026 Jul-Dec",
+   "n": 57,
+   "pf": 2.74,
+   "net": 3401,
+   "usd_month": 996,
+   "max_dd": 679
+  }
+ ],
+ "ledger_usd500": [
+  {
+   "period": "2021-25",
+   "n": 1220,
+   "pf": 1.12,
+   "net": 42045,
+   "usd_month": 834,
+   "max_dd": 29721
+  },
+  {
+   "period": "2026 Jan-Jun",
+   "n": 118,
+   "pf": 3.26,
+   "net": 54169,
+   "usd_month": 9161,
+   "max_dd": 2814
+  },
+  {
+   "period": "2026 Jul-Dec",
+   "n": 57,
+   "pf": 2.28,
+   "net": 13618,
+   "usd_month": 3986,
+   "max_dd": 3742
+  }
+ ],
+ "month_usd500": {
+  "mean": 1773,
+  "low5": 720,
+  "high95": 2798,
+  "p_not_positive": 0.002
+ },
+ "by_member": {
+  "ATLAS_LONDON_EMA": [
+   {
+    "period": "2021-25",
+    "n": 550,
+    "pf": 1.09,
+    "net": 1309,
+    "usd_month": 26,
+    "max_dd": 2355
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 60,
+    "pf": 2.44,
+    "net": 2768,
+    "usd_month": 468,
+    "max_dd": 546
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 26,
+    "pf": 3.36,
+    "net": 1320,
+    "usd_month": 386,
+    "max_dd": 157
+   }
+  ],
+  "ATLAS_MACD_SWEEP": [
+   {
+    "period": "2021-25",
+    "n": 343,
+    "pf": 1.21,
+    "net": 3669,
+    "usd_month": 73,
+    "max_dd": 2380
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 29,
+    "pf": 3.55,
+    "net": 3759,
+    "usd_month": 636,
+    "max_dd": 718
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 15,
+    "pf": 3.43,
+    "net": 1405,
+    "usd_month": 428,
+    "max_dd": 203
+   }
+  ],
+  "ATLAS_NY_RECLAIM": [
+   {
+    "period": "2021-25",
+    "n": 327,
+    "pf": 1.22,
+    "net": 3264,
+    "usd_month": 65,
+    "max_dd": 858
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 29,
+    "pf": 3.21,
+    "net": 2682,
+    "usd_month": 454,
+    "max_dd": 254
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 16,
+    "pf": 1.83,
+    "net": 677,
+    "usd_month": 198,
+    "max_dd": 642
+   }
+  ]
+ },
+ "plain_resim_1_micro (no breakeven, no 15-minute check)": [
+  {
+   "period": "2021-25",
+   "n": 1220,
+   "pf": 1.07,
+   "net": 4078,
+   "usd_month": 81,
+   "max_dd": 5834
+  },
+  {
+   "period": "2026 Jan-Jun",
+   "n": 118,
+   "pf": 2.57,
+   "net": 9506,
+   "usd_month": 1607,
+   "max_dd": 717
+  },
+  {
+   "period": "2026 Jul-Dec",
+   "n": 57,
+   "pf": 1.84,
+   "net": 2668,
+   "usd_month": 781,
+   "max_dd": 935
+  }
+ ],
+ "random_entries": {
+  "actual": 16251,
+  "random_mean": -1955,
+  "random_95": 7609,
+  "p": 0.0066
+ },
+ "chance_real_after_tries": {
+  "1": 1.0,
+  "100": 0.92,
+  "1405": 0.6818
+ }
+}

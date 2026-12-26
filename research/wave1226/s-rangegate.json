@@ -1,0 +1,6 @@
+{"lane":"s-rangegate","done":true,"summary":"Sitting out quiet NQ markets is not proven: it helped LIT and ATLAS in 2021-25 but not the opening-range rule. Today it would change nothing.","items":[
+{"t":"Trading only when NQ averages 320+ points a day: 2021-25 LIT -$89 to $187 a month, ATLAS -$116 to $92, opening-range rule $230 down to $151. Verdict unproven, no gate","k":"result","p":"research/wave26/s-rangegate/REPORT.md"},
+{"t":"Fill costs explain a third of ATLAS's quiet-market losses and almost none of LIT's. The setups themselves are worse when NQ is quiet","k":"found","p":"research/wave26/s-rangegate/after.json"},
+{"t":"A test ties the report's table and verdict to the result file and checks that the rule only uses earlier days","k":"test","p":"tests/test_w26_s_rangegate.py"}],
+"wire":["docs/TESTED_AND_REJECTED.md: 2026-12-26 s-rangegate, trade only when 3.20 points of real cost <= 1% of the 20-day average NQ range (>= 320 points): UNPROVEN, no gate. $ a month at 8 in / 1 out, 2021-25 everything -> kept: LIT -$89 -> +$187 (shift p 0.001), ATLAS -$116 -> +$92 (p 0.067, source of the idea), opening range with the gap +$230 -> +$151 (p 0.135). 2026 almost untouched (NQ 668 points a day). LIT on ES goes the other way. research/wave26/s-rangegate/REPORT.md"],
+"left":["watch it: only a quiet market under 320 points a day can test it for real"]}

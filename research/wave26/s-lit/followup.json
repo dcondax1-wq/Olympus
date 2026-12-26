@@ -1,0 +1,666 @@
+{
+ "live": {
+  "H1": {
+   "n": 80,
+   "net": 31640,
+   "pf": 4.56,
+   "month": 5191,
+   "dd": -2247,
+   "badweeks": 14,
+   "badsum": -6670,
+   "worst_week": -1527,
+   "per_week": 3.12
+  },
+  "H2": {
+   "n": 40,
+   "net": 9739,
+   "pf": 2.82,
+   "month": 2622,
+   "dd": -1466,
+   "badweeks": 9,
+   "badsum": -3876,
+   "worst_week": -895,
+   "per_week": 2.56
+  },
+  "FRESH": {
+   "n": 15,
+   "net": -1910,
+   "pf": 0.01,
+   "month": -836,
+   "dd": -1910,
+   "badweeks": 6,
+   "badsum": -1936,
+   "worst_week": -525,
+   "per_week": 1.56
+  },
+  "REF": {
+   "n": 512,
+   "net": -3802,
+   "pf": 0.96,
+   "month": -74,
+   "dd": -22141,
+   "badweeks": 148,
+   "badsum": -81079,
+   "worst_week": -2174,
+   "per_week": 2.39
+  }
+ },
+ "A1": {
+  "base rule 5/20, 67%": {
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 48,
+     "net": 29407,
+     "pf": 6.9,
+     "month": 4825,
+     "dd": -1970,
+     "badweeks": 11,
+     "badsum": -4376,
+     "worst_week": -1251,
+     "per_week": 1.88
+    },
+    "H2": {
+     "n": 34,
+     "net": 9675,
+     "pf": 3.32,
+     "month": 2605,
+     "dd": -1083,
+     "badweeks": 8,
+     "badsum": -3222,
+     "worst_week": -894,
+     "per_week": 2.18
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1658,
+     "pf": 0.0,
+     "month": -725,
+     "dd": -1658,
+     "badweeks": 5,
+     "badsum": -1658,
+     "worst_week": -525,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 375,
+     "net": -130,
+     "pf": 1.0,
+     "month": -3,
+     "dd": -9948,
+     "badweeks": 133,
+     "badsum": -61378,
+     "worst_week": -2174,
+     "per_week": 1.75
+    }
+   }
+  },
+  "cut 60%": {
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 45,
+     "net": 25960,
+     "pf": 6.22,
+     "month": 4259,
+     "dd": -3210,
+     "badweeks": 10,
+     "badsum": -4369,
+     "worst_week": -1251,
+     "per_week": 1.76
+    },
+    "H2": {
+     "n": 32,
+     "net": 9948,
+     "pf": 3.55,
+     "month": 2678,
+     "dd": -1083,
+     "badweeks": 8,
+     "badsum": -2949,
+     "worst_week": -787,
+     "per_week": 2.05
+    },
+    "FRESH": {
+     "n": 11,
+     "net": -1658,
+     "pf": 0.0,
+     "month": -725,
+     "dd": -1658,
+     "badweeks": 5,
+     "badsum": -1658,
+     "worst_week": -525,
+     "per_week": 1.15
+    },
+    "REF": {
+     "n": 339,
+     "net": 2915,
+     "pf": 1.04,
+     "month": 57,
+     "dd": -9506,
+     "badweeks": 125,
+     "badsum": -54628,
+     "worst_week": -2174,
+     "per_week": 1.58
+    }
+   }
+  },
+  "cut 75%": {
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 58,
+     "net": 31003,
+     "pf": 5.82,
+     "month": 5087,
+     "dd": -2247,
+     "badweeks": 12,
+     "badsum": -5292,
+     "worst_week": -1251,
+     "per_week": 2.27
+    },
+    "H2": {
+     "n": 35,
+     "net": 9315,
+     "pf": 3.06,
+     "month": 2508,
+     "dd": -1254,
+     "badweeks": 9,
+     "badsum": -3582,
+     "worst_week": -894,
+     "per_week": 2.24
+    },
+    "FRESH": {
+     "n": 12,
+     "net": -1659,
+     "pf": 0.0,
+     "month": -726,
+     "dd": -1659,
+     "badweeks": 5,
+     "badsum": -1659,
+     "worst_week": -525,
+     "per_week": 1.25
+    },
+    "REF": {
+     "n": 405,
+     "net": -1295,
+     "pf": 0.98,
+     "month": -25,
+     "dd": -10682,
+     "badweeks": 137,
+     "badsum": -63722,
+     "worst_week": -2174,
+     "per_week": 1.89
+    }
+   }
+  },
+  "cut 80%": {
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 60,
+     "net": 30749,
+     "pf": 5.6,
+     "month": 5045,
+     "dd": -2247,
+     "badweeks": 12,
+     "badsum": -5547,
+     "worst_week": -1353,
+     "per_week": 2.34
+    },
+    "H2": {
+     "n": 36,
+     "net": 9314,
+     "pf": 3.06,
+     "month": 2508,
+     "dd": -1255,
+     "badweeks": 9,
+     "badsum": -3583,
+     "worst_week": -895,
+     "per_week": 2.31
+    },
+    "FRESH": {
+     "n": 13,
+     "net": -1633,
+     "pf": 0.02,
+     "month": -714,
+     "dd": -1633,
+     "badweeks": 5,
+     "badsum": -1659,
+     "worst_week": -525,
+     "per_week": 1.35
+    },
+    "REF": {
+     "n": 425,
+     "net": 1991,
+     "pf": 1.02,
+     "month": 39,
+     "dd": -11890,
+     "badweeks": 138,
+     "badsum": -66998,
+     "worst_week": -2174,
+     "per_week": 1.98
+    }
+   }
+  },
+  "3/20": {
+   "keep80": false,
+   "badcut": true,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 47,
+     "net": 21409,
+     "pf": 5.72,
+     "month": 3512,
+     "dd": -2104,
+     "badweeks": 13,
+     "badsum": -3433,
+     "worst_week": -1251,
+     "per_week": 1.84
+    },
+    "H2": {
+     "n": 30,
+     "net": 10856,
+     "pf": 4.64,
+     "month": 2923,
+     "dd": -1083,
+     "badweeks": 7,
+     "badsum": -2519,
+     "worst_week": -662,
+     "per_week": 1.92
+    },
+    "FRESH": {
+     "n": 10,
+     "net": -1297,
+     "pf": 0.0,
+     "month": -567,
+     "dd": -1297,
+     "badweeks": 5,
+     "badsum": -1297,
+     "worst_week": -525,
+     "per_week": 1.04
+    },
+    "REF": {
+     "n": 363,
+     "net": 3146,
+     "pf": 1.04,
+     "month": 62,
+     "dd": -11494,
+     "badweeks": 133,
+     "badsum": -61686,
+     "worst_week": -2174,
+     "per_week": 1.69
+    }
+   }
+  },
+  "10/20": {
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 49,
+     "net": 20545,
+     "pf": 4.52,
+     "month": 3371,
+     "dd": -3159,
+     "badweeks": 13,
+     "badsum": -5224,
+     "worst_week": -1251,
+     "per_week": 1.91
+    },
+    "H2": {
+     "n": 33,
+     "net": 5312,
+     "pf": 2.06,
+     "month": 1430,
+     "dd": -1521,
+     "badweeks": 10,
+     "badsum": -4070,
+     "worst_week": -895,
+     "per_week": 2.12
+    },
+    "FRESH": {
+     "n": 8,
+     "net": -1006,
+     "pf": 0.03,
+     "month": -440,
+     "dd": -1032,
+     "badweeks": 3,
+     "badsum": -1032,
+     "worst_week": -525,
+     "per_week": 0.83
+    },
+    "REF": {
+     "n": 362,
+     "net": 2933,
+     "pf": 1.04,
+     "month": 57,
+     "dd": -10756,
+     "badweeks": 121,
+     "badsum": -59768,
+     "worst_week": -2174,
+     "per_week": 1.69
+    }
+   }
+  },
+  "5/10": {
+   "keep80": false,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 57,
+     "net": 24392,
+     "pf": 4.52,
+     "month": 4002,
+     "dd": -1771,
+     "badweeks": 12,
+     "badsum": -5172,
+     "worst_week": -1449,
+     "per_week": 2.23
+    },
+    "H2": {
+     "n": 30,
+     "net": 7238,
+     "pf": 3.0,
+     "month": 1949,
+     "dd": -1403,
+     "badweeks": 8,
+     "badsum": -2665,
+     "worst_week": -662,
+     "per_week": 1.92
+    },
+    "FRESH": {
+     "n": 10,
+     "net": -1532,
+     "pf": 0.0,
+     "month": -670,
+     "dd": -1532,
+     "badweeks": 5,
+     "badsum": -1532,
+     "worst_week": -525,
+     "per_week": 1.04
+    },
+    "REF": {
+     "n": 368,
+     "net": 602,
+     "pf": 1.01,
+     "month": 12,
+     "dd": -10445,
+     "badweeks": 134,
+     "badsum": -61387,
+     "worst_week": -2174,
+     "per_week": 1.72
+    }
+   }
+  },
+  "5/40": {
+   "keep80": false,
+   "badcut": false,
+   "fresh": true,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 54,
+     "net": 24692,
+     "pf": 4.82,
+     "month": 4051,
+     "dd": -3868,
+     "badweeks": 11,
+     "badsum": -5852,
+     "worst_week": -1527,
+     "per_week": 2.11
+    },
+    "H2": {
+     "n": 34,
+     "net": 9617,
+     "pf": 3.28,
+     "month": 2589,
+     "dd": -1255,
+     "badweeks": 9,
+     "badsum": -3280,
+     "worst_week": -895,
+     "per_week": 2.18
+    },
+    "FRESH": {
+     "n": 8,
+     "net": -1035,
+     "pf": 0.0,
+     "month": -453,
+     "dd": -1035,
+     "badweeks": 3,
+     "badsum": -1035,
+     "worst_week": -525,
+     "per_week": 0.83
+    },
+    "REF": {
+     "n": 371,
+     "net": 4518,
+     "pf": 1.06,
+     "month": 89,
+     "dd": -11049,
+     "badweeks": 122,
+     "badsum": -60238,
+     "worst_week": -2174,
+     "per_week": 1.73
+    }
+   }
+  },
+  "half size": {
+   "keep80": true,
+   "badcut": false,
+   "fresh": false,
+   "ref": true,
+   "verdict": "NO",
+   "lit_rule": false,
+   "stats": {
+    "H1": {
+     "n": 80,
+     "net": 30523,
+     "pf": 5.4,
+     "month": 5008,
+     "dd": -2108,
+     "badweeks": 14,
+     "badsum": -5495,
+     "worst_week": -1314,
+     "per_week": 3.12
+    },
+    "H2": {
+     "n": 40,
+     "net": 9707,
+     "pf": 3.04,
+     "month": 2613,
+     "dd": -1140,
+     "badweeks": 9,
+     "badsum": -3549,
+     "worst_week": -895,
+     "per_week": 2.56
+    },
+    "FRESH": {
+     "n": 15,
+     "net": -1784,
+     "pf": 0.01,
+     "month": -780,
+     "dd": -1784,
+     "badweeks": 6,
+     "badsum": -1797,
+     "worst_week": -525,
+     "per_week": 1.56
+    },
+    "REF": {
+     "n": 512,
+     "net": -1628,
+     "pf": 0.98,
+     "month": -32,
+     "dd": -14953,
+     "badweeks": 150,
+     "badsum": -70079,
+     "worst_week": -2174,
+     "per_week": 2.39
+    }
+   }
+  }
+ },
+ "evals": {
+  "LIVE": {
+   "H1": {
+    "eval": {
+     "starts": 69,
+     "pass": 91.3,
+     "fail": 8.7,
+     "days": 14.0
+    },
+    "payout": {
+     "starts": 69,
+     "pass": 91.3,
+     "fail": 8.7,
+     "days": 10.0
+    }
+   },
+   "H2": {
+    "eval": {
+     "starts": 19,
+     "pass": 100.0,
+     "fail": 0.0,
+     "days": 41.0
+    },
+    "payout": {
+     "starts": 19,
+     "pass": 100.0,
+     "fail": 0.0,
+     "days": 39.0
+    }
+   },
+   "REF": {
+    "eval": {
+     "starts": 1013,
+     "pass": 23.7,
+     "fail": 65.4,
+     "days": 21.0
+    },
+    "payout": {
+     "starts": 1013,
+     "pass": 30.4,
+     "fail": 62.0,
+     "days": 20.0
+    }
+   }
+  },
+  "base rule 5/20, 67%": {
+   "H1": {
+    "eval": {
+     "starts": 69,
+     "pass": 97.1,
+     "fail": 2.9,
+     "days": 13.0
+    },
+    "payout": {
+     "starts": 69,
+     "pass": 97.1,
+     "fail": 2.9,
+     "days": 13.0
+    }
+   },
+   "H2": {
+    "eval": {
+     "starts": 19,
+     "pass": 100.0,
+     "fail": 0.0,
+     "days": 39.0
+    },
+    "payout": {
+     "starts": 19,
+     "pass": 100.0,
+     "fail": 0.0,
+     "days": 34.0
+    }
+   },
+   "REF": {
+    "eval": {
+     "starts": 1013,
+     "pass": 21.6,
+     "fail": 59.1,
+     "days": 27.0
+    },
+    "payout": {
+     "starts": 1013,
+     "pass": 24.1,
+     "fail": 58.4,
+     "days": 24.0
+    }
+   }
+  }
+ },
+ "A1_chance": {
+  "worse_half_kept": 93,
+  "worse_half_bad_cut": 17,
+  "p_alone": 0.02,
+  "times_37_looks": 0.74
+ },
+ "A2_half_size_pass": [],
+ "A3_pass_pct": {
+  "skips 33% of losers, 0% of winners": 23.8,
+  "skips 33% of losers, 10% of winners": 16.8,
+  "skips 33% of losers, 20% of winners": 7.5,
+  "skips 33% of losers, 33% of winners": 1.8,
+  "skips 50% of losers, 0% of winners": 82.0,
+  "skips 50% of losers, 10% of winners": 69.8,
+  "skips 50% of losers, 20% of winners": 42.5,
+  "skips 50% of losers, 33% of winners": 12.0,
+  "skips 67% of losers, 0% of winners": 99.0,
+  "skips 67% of losers, 10% of winners": 92.5,
+  "skips 67% of losers, 20% of winners": 68.6,
+  "skips 67% of losers, 33% of winners": 25.5,
+  "skips 80% of losers, 0% of winners": 100.0,
+  "skips 80% of losers, 10% of winners": 97.1,
+  "skips 80% of losers, 20% of winners": 78.7,
+  "skips 80% of losers, 33% of winners": 36.0
+ },
+ "A4": {
+  "sd_R_2026": 2.38,
+  "mean_R_2026": 0.61,
+  "trades_needed": {
+   "+0.2R": 877,
+   "+0.3R": 390,
+   "+0.5R": 141
+  }
+ },
+ "A5": {
+  "replay_trades": 15,
+  "bot_or_paper_took": 5,
+  "not_taken_R": -4.7,
+  "taken_R": -4.1
+ }
+}

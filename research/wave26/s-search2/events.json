@@ -1,0 +1,426 @@
+{
+ "range breaks out": {
+  "search": {
+   "with_": 75,
+   "with_range": [
+    -29,
+    178
+   ],
+   "against": -411,
+   "against_range": [
+    -495,
+    -327
+   ],
+   "difference": 486,
+   "difference_range": [
+    330,
+    648
+   ]
+  },
+  "check": {
+   "with_": -43,
+   "with_range": [
+    -186,
+    99
+   ],
+   "against": -399,
+   "against_range": [
+    -507,
+    -290
+   ],
+   "difference": 356,
+   "difference_range": [
+    141,
+    572
+   ]
+  },
+  "es": {
+   "with_": 3,
+   "with_range": [
+    -168,
+    165
+   ],
+   "against": -686,
+   "against_range": [
+    -789,
+    -581
+   ],
+   "difference": 689,
+   "difference_range": [
+    456,
+    909
+   ]
+  }
+ },
+ "range breaks out hard": {
+  "search": {
+   "with_": 80,
+   "with_range": [
+    -22,
+    179
+   ],
+   "against": -326,
+   "against_range": [
+    -419,
+    -236
+   ],
+   "difference": 406,
+   "difference_range": [
+    237,
+    579
+   ]
+  },
+  "check": {
+   "with_": 26,
+   "with_range": [
+    -114,
+    161
+   ],
+   "against": -400,
+   "against_range": [
+    -507,
+    -288
+   ],
+   "difference": 426,
+   "difference_range": [
+    201,
+    648
+   ]
+  },
+  "es": {
+   "with_": 12,
+   "with_range": [
+    -144,
+    164
+   ],
+   "against": -550,
+   "against_range": [
+    -659,
+    -438
+   ],
+   "difference": 562,
+   "difference_range": [
+    316,
+    795
+   ]
+  }
+ },
+ "range swept and reclaimed": {
+  "search": {
+   "with_": -191,
+   "with_range": [
+    -255,
+    -125
+   ],
+   "against": 41,
+   "against_range": [
+    -42,
+    125
+   ],
+   "difference": -232,
+   "difference_range": [
+    -355,
+    -111
+   ]
+  },
+  "check": {
+   "with_": -127,
+   "with_range": [
+    -224,
+    -24
+   ],
+   "against": -104,
+   "against_range": [
+    -212,
+    5
+   ],
+   "difference": -23,
+   "difference_range": [
+    -193,
+    147
+   ]
+  },
+  "es": {
+   "with_": -226,
+   "with_range": [
+    -315,
+    -136
+   ],
+   "against": -171,
+   "against_range": [
+    -294,
+    -43
+   ],
+   "difference": -55,
+   "difference_range": [
+    -230,
+    119
+   ]
+  }
+ },
+ "range failed break": {
+  "search": {
+   "with_": -71,
+   "with_range": [
+    -150,
+    8
+   ],
+   "against": -165,
+   "against_range": [
+    -246,
+    -83
+   ],
+   "difference": 93,
+   "difference_range": [
+    -43,
+    231
+   ]
+  },
+  "check": {
+   "with_": -67,
+   "with_range": [
+    -167,
+    32
+   ],
+   "against": -181,
+   "against_range": [
+    -303,
+    -59
+   ],
+   "difference": 114,
+   "difference_range": [
+    -88,
+    315
+   ]
+  },
+  "es": {
+   "with_": -121,
+   "with_range": [
+    -226,
+    -11
+   ],
+   "against": -363,
+   "against_range": [
+    -498,
+    -231
+   ],
+   "difference": 242,
+   "difference_range": [
+    32,
+    451
+   ]
+  }
+ },
+ "range break, retest, hold": {
+  "search": {
+   "with_": -4,
+   "with_range": [
+    -83,
+    74
+   ],
+   "against": -147,
+   "against_range": [
+    -227,
+    -67
+   ],
+   "difference": 142,
+   "difference_range": [
+    2,
+    281
+   ]
+  },
+  "check": {
+   "with_": 23,
+   "with_range": [
+    -87,
+    130
+   ],
+   "against": -224,
+   "against_range": [
+    -329,
+    -120
+   ],
+   "difference": 247,
+   "difference_range": [
+    57,
+    434
+   ]
+  },
+  "es": {
+   "with_": -65,
+   "with_range": [
+    -195,
+    65
+   ],
+   "against": -325,
+   "against_range": [
+    -428,
+    -213
+   ],
+   "difference": 260,
+   "difference_range": [
+    51,
+    459
+   ]
+  }
+ },
+ "price crosses a fair price": {
+  "search": {
+   "with_": -12,
+   "with_range": [
+    -99,
+    77
+   ],
+   "against": -293,
+   "against_range": [
+    -367,
+    -220
+   ],
+   "difference": 281,
+   "difference_range": [
+    149,
+    419
+   ]
+  },
+  "check": {
+   "with_": -29,
+   "with_range": [
+    -141,
+    94
+   ],
+   "against": -244,
+   "against_range": [
+    -349,
+    -139
+   ],
+   "difference": 215,
+   "difference_range": [
+    24,
+    412
+   ]
+  },
+  "es": {
+   "with_": -45,
+   "with_range": [
+    -166,
+    82
+   ],
+   "against": -541,
+   "against_range": [
+    -644,
+    -434
+   ],
+   "difference": 496,
+   "difference_range": [
+    303,
+    697
+   ]
+  }
+ },
+ "price touches and holds a fair price": {
+  "search": {
+   "with_": -120,
+   "with_range": [
+    -187,
+    -53
+   ],
+   "against": -78,
+   "against_range": [
+    -147,
+    -8
+   ],
+   "difference": -41,
+   "difference_range": [
+    -142,
+    60
+   ]
+  },
+  "check": {
+   "with_": -30,
+   "with_range": [
+    -126,
+    65
+   ],
+   "against": -151,
+   "against_range": [
+    -239,
+    -62
+   ],
+   "difference": 120,
+   "difference_range": [
+    -22,
+    260
+   ]
+  },
+  "es": {
+   "with_": -143,
+   "with_range": [
+    -244,
+    -41
+   ],
+   "against": -336,
+   "against_range": [
+    -427,
+    -242
+   ],
+   "difference": 193,
+   "difference_range": [
+    33,
+    343
+   ]
+  }
+ },
+ "price is far from a fair price": {
+  "search": {
+   "with_": 101,
+   "with_range": [
+    -42,
+    241
+   ],
+   "against": -387,
+   "against_range": [
+    -517,
+    -257
+   ],
+   "difference": 488,
+   "difference_range": [
+    240,
+    734
+   ]
+  },
+  "check": {
+   "with_": 43,
+   "with_range": [
+    -165,
+    263
+   ],
+   "against": -504,
+   "against_range": [
+    -666,
+    -337
+   ],
+   "difference": 548,
+   "difference_range": [
+    206,
+    890
+   ]
+  },
+  "es": {
+   "with_": -68,
+   "with_range": [
+    -292,
+    153
+   ],
+   "against": -838,
+   "against_range": [
+    -999,
+    -676
+   ],
+   "difference": 769,
+   "difference_range": [
+    420,
+    1111
+   ]
+  }
+ }
+}

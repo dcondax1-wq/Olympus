@@ -1,0 +1,85 @@
+{
+ "book_usd_month": 185,
+ "range90": [
+  24,
+  183,
+  350
+ ],
+ "shuffled_p_nq": 0.0005,
+ "shuffled_mean_nq": -125,
+ "es_usd_month": 162,
+ "shuffled_p_es": 0.0005,
+ "beats_random_books": 1.0,
+ "beats_random_follow_books": 0.9966,
+ "beats_random_follow_2atr_books": 0.9934,
+ "random_follow_2atr_mean": 6,
+ "follow_mean": -40,
+ "fade_mean": -391,
+ "mean_corr": 0.19,
+ "one_lot": {
+  "untouched": {
+   "trades": 2998,
+   "pf": 1.21,
+   "net": 37906,
+   "usd_month": 1813,
+   "max_dd": 27199,
+   "win": 36
+  },
+  "search": {
+   "trades": 5873,
+   "pf": 1.97,
+   "net": 206360,
+   "usd_month": 4970,
+   "max_dd": 5980,
+   "win": 44
+  }
+ },
+ "evals": {
+  "20 rules, 1 MNQ each": {
+   "50K": {
+    "pass_pct": 43.6,
+    "fail_pct": 56.4,
+    "median_sessions": 6
+   },
+   "25K": {
+    "pass_pct": 40.6,
+    "fail_pct": 59.4,
+    "median_sessions": 3
+   },
+   "50K if it were luck": {
+    "pass_pct": 32.7,
+    "fail_pct": 67.3,
+    "median_sessions": 5
+   },
+   "25K if it were luck": {
+    "pass_pct": 35.2,
+    "fail_pct": 64.8,
+    "median_sessions": 2
+   }
+  },
+  "rule 17 at $250": {
+   "50K": {
+    "pass_pct": 55.2,
+    "fail_pct": 44.4,
+    "median_sessions": 29
+   },
+   "25K": {
+    "pass_pct": 45.8,
+    "fail_pct": 54.2,
+    "median_sessions": 9
+   },
+   "50K if it were luck": {
+    "pass_pct": 27.0,
+    "fail_pct": 73.0,
+    "median_sessions": 24
+   },
+   "25K if it were luck": {
+    "pass_pct": 29.4,
+    "fail_pct": 70.6,
+    "median_sessions": 7
+   }
+  }
+ },
+ "corr_lit": -0.0,
+ "corr_atlas": -0.0
+}

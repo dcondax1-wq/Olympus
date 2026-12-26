@@ -1,0 +1,685 @@
+{
+ "TODAY": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.13,
+    "net": 19000.0,
+    "usd_month": 377.0,
+    "max_dd": 12810.0,
+    "win_pct": 37.1,
+    "avg_win": 412.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.06,
+    "net": 21326.0,
+    "usd_month": 3586.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 537.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4884.0,
+    "usd_month": 1377.0,
+    "max_dd": 1321.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 5000.0,
+    "usd_month": 2272.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 613.0
+   }
+  ],
+  "gain": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "gain_3_ticks": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "es": -1650,
+  "changed": 0
+ },
+ "X80": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1095,
+    "per_week": 4.99,
+    "pf": 1.13,
+    "net": 17514.0,
+    "usd_month": 347.0,
+    "max_dd": 12198.0,
+    "win_pct": 37.6,
+    "avg_win": 383.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.08,
+    "net": 19734.0,
+    "usd_month": 3319.0,
+    "max_dd": 1296.0,
+    "win_pct": 54.1,
+    "avg_win": 495.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.24,
+    "net": 4680.0,
+    "usd_month": 1319.0,
+    "max_dd": 1187.0,
+    "win_pct": 56.0,
+    "avg_win": 302.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 33,
+    "per_week": 3.45,
+    "pf": 3.0,
+    "net": 5666.0,
+    "usd_month": 2574.0,
+    "max_dd": 1079.0,
+    "win_pct": 51.5,
+    "avg_win": 500.0
+   }
+  ],
+  "gain": [
+   -1486,
+   -1592,
+   -204,
+   666
+  ],
+  "gain_3_ticks": [
+   -1591,
+   -1610,
+   -214,
+   657
+  ],
+  "es": 1364,
+  "changed": 165,
+  "family_p": 0.992,
+  "own_p": 0.747,
+  "month_90": [
+   -149,
+   60
+  ],
+  "pass": false
+ },
+ "X90": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.13,
+    "net": 18829.0,
+    "usd_month": 373.0,
+    "max_dd": 12123.0,
+    "win_pct": 37.5,
+    "avg_win": 398.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.16,
+    "net": 20433.0,
+    "usd_month": 3436.0,
+    "max_dd": 1296.0,
+    "win_pct": 54.1,
+    "avg_win": 507.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.04,
+    "net": 4356.0,
+    "usd_month": 1228.0,
+    "max_dd": 1448.0,
+    "win_pct": 50.0,
+    "avg_win": 341.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.69,
+    "net": 5176.0,
+    "usd_month": 2351.0,
+    "max_dd": 1121.0,
+    "win_pct": 50.0,
+    "avg_win": 515.0
+   }
+  ],
+  "gain": [
+   -170,
+   -893,
+   -528,
+   176
+  ],
+  "gain_3_ticks": [
+   -196,
+   -899,
+   -534,
+   170
+  ],
+  "es": 1068,
+  "changed": 99,
+  "family_p": 0.987,
+  "own_p": 0.702,
+  "month_90": [
+   -96,
+   48
+  ],
+  "pass": false
+ },
+ "X95": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.14,
+    "net": 19726.0,
+    "usd_month": 391.0,
+    "max_dd": 12663.0,
+    "win_pct": 37.1,
+    "avg_win": 409.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.28,
+    "net": 22162.0,
+    "usd_month": 3727.0,
+    "max_dd": 1036.0,
+    "win_pct": 55.0,
+    "avg_win": 531.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.07,
+    "net": 4509.0,
+    "usd_month": 1271.0,
+    "max_dd": 1485.0,
+    "win_pct": 52.0,
+    "avg_win": 336.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 4876.0,
+    "usd_month": 2215.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 596.0
+   }
+  ],
+  "gain": [
+   726,
+   836,
+   -376,
+   -124
+  ],
+  "gain_3_ticks": [
+   714,
+   836,
+   -377,
+   -126
+  ],
+  "es": -551,
+  "changed": 59,
+  "family_p": 0.75,
+  "own_p": 0.262,
+  "month_90": [
+   -26,
+   58
+  ],
+  "pass": false
+ },
+ "W80": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.12,
+    "net": 18252.0,
+    "usd_month": 362.0,
+    "max_dd": 11631.0,
+    "win_pct": 37.5,
+    "avg_win": 404.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.0,
+    "net": 20333.0,
+    "usd_month": 3420.0,
+    "max_dd": 1071.0,
+    "win_pct": 55.0,
+    "avg_win": 508.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4898.0,
+    "usd_month": 1380.0,
+    "max_dd": 1230.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 33,
+    "per_week": 3.45,
+    "pf": 2.69,
+    "net": 5635.0,
+    "usd_month": 2560.0,
+    "max_dd": 1121.0,
+    "win_pct": 48.5,
+    "avg_win": 560.0
+   }
+  ],
+  "gain": [
+   -748,
+   -992,
+   14,
+   635
+  ],
+  "gain_3_ticks": [
+   -782,
+   -1002,
+   8,
+   631
+  ],
+  "es": -601,
+  "changed": 54,
+  "family_p": 0.98,
+  "own_p": 0.653,
+  "month_90": [
+   -96,
+   56
+  ],
+  "pass": false
+ },
+ "W90": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.12,
+    "net": 17520.0,
+    "usd_month": 347.0,
+    "max_dd": 12371.0,
+    "win_pct": 37.3,
+    "avg_win": 405.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 2.95,
+    "net": 20101.0,
+    "usd_month": 3381.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 516.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.19,
+    "net": 4961.0,
+    "usd_month": 1398.0,
+    "max_dd": 1230.0,
+    "win_pct": 54.0,
+    "avg_win": 338.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.37,
+    "net": 4884.0,
+    "usd_month": 2219.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 604.0
+   }
+  ],
+  "gain": [
+   -1480,
+   -1224,
+   76,
+   -116
+  ],
+  "gain_3_ticks": [
+   -1498,
+   -1228,
+   70,
+   -118
+  ],
+  "es": -801,
+  "changed": 32,
+  "family_p": 1.0,
+  "own_p": 0.886,
+  "month_90": [
+   -104,
+   14
+  ],
+  "pass": false
+ },
+ "W95": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.14,
+    "net": 20067.0,
+    "usd_month": 398.0,
+    "max_dd": 11842.0,
+    "win_pct": 37.3,
+    "avg_win": 411.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.09,
+    "net": 21539.0,
+    "usd_month": 3622.0,
+    "max_dd": 1098.0,
+    "win_pct": 54.1,
+    "avg_win": 540.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.19,
+    "net": 4942.0,
+    "usd_month": 1393.0,
+    "max_dd": 1230.0,
+    "win_pct": 54.0,
+    "avg_win": 337.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.37,
+    "net": 4884.0,
+    "usd_month": 2219.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 604.0
+   }
+  ],
+  "gain": [
+   1067,
+   214,
+   58,
+   -116
+  ],
+  "gain_3_ticks": [
+   1067,
+   214,
+   56,
+   -118
+  ],
+  "es": -1427,
+  "changed": 20,
+  "family_p": 0.284,
+  "own_p": 0.096,
+  "month_90": [
+   -1,
+   44
+  ],
+  "pass": false
+ },
+ "G80": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1093,
+    "per_week": 4.98,
+    "pf": 1.12,
+    "net": 18196.0,
+    "usd_month": 361.0,
+    "max_dd": 12702.0,
+    "win_pct": 37.1,
+    "avg_win": 410.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.02,
+    "net": 20914.0,
+    "usd_month": 3517.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 530.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4884.0,
+    "usd_month": 1377.0,
+    "max_dd": 1321.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 5000.0,
+    "usd_month": 2272.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 613.0
+   }
+  ],
+  "gain": [
+   -804,
+   -412,
+   0,
+   0
+  ],
+  "gain_3_ticks": [
+   -793,
+   -412,
+   0,
+   0
+  ],
+  "es": -1830,
+  "changed": 12,
+  "family_p": 1.0,
+  "own_p": 0.921,
+  "month_90": [
+   -42,
+   -1
+  ],
+  "pass": false
+ },
+ "G90": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.13,
+    "net": 18584.0,
+    "usd_month": 368.0,
+    "max_dd": 12883.0,
+    "win_pct": 37.1,
+    "avg_win": 411.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.02,
+    "net": 20914.0,
+    "usd_month": 3517.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 530.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4884.0,
+    "usd_month": 1377.0,
+    "max_dd": 1321.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 5000.0,
+    "usd_month": 2272.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 613.0
+   }
+  ],
+  "gain": [
+   -415,
+   -412,
+   0,
+   0
+  ],
+  "gain_3_ticks": [
+   -405,
+   -412,
+   0,
+   0
+  ],
+  "es": -1650,
+  "changed": 8,
+  "family_p": 1.0,
+  "own_p": 0.941,
+  "month_90": [
+   -27,
+   -2
+  ],
+  "pass": false
+ },
+ "G95": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.13,
+    "net": 18927.0,
+    "usd_month": 375.0,
+    "max_dd": 12883.0,
+    "win_pct": 37.1,
+    "avg_win": 412.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.06,
+    "net": 21326.0,
+    "usd_month": 3586.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 537.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4884.0,
+    "usd_month": 1377.0,
+    "max_dd": 1321.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 5000.0,
+    "usd_month": 2272.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 613.0
+   }
+  ],
+  "gain": [
+   -72,
+   0,
+   0,
+   0
+  ],
+  "gain_3_ticks": [
+   -65,
+   0,
+   0,
+   0
+  ],
+  "es": -1650,
+  "changed": 2,
+  "family_p": 0.999,
+  "own_p": 0.922,
+  "month_90": [
+   -3,
+   0
+  ],
+  "pass": false
+ }
+}

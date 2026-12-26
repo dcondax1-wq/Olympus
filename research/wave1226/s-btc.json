@@ -1,0 +1,59 @@
+{
+ "lane": "s-btc",
+ "done": true,
+ "summary": "0 of 11 bitcoin and ether trend rules beat simply holding once real small-account fees (0.80% an order) are paid; the best one only works at ETF-like fees and is a lead for paper, not a pass.",
+ "items": [
+  {
+   "t": "11 trend rules (33 variants) on bitcoin and ether against holding: 0 pass at real fees",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "$1,000 held in bitcoin since April 2016 became $118,900 with an -84% drop; ether $146,881 with -94%",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "50-day average rule: behind holding bitcoin after tax at 0.85% a side ($54,600 against $102,100), ahead at 0.10%",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "But 50 days is a lucky pick: at 0.45% only 2 of 21 lengths beat holding on both coins in both periods, at 0.10% 11 of 21",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "Trend timing beats random timing on both coins, fees eat it: fast 4-hour rules turned $1,000 into $224 to $793 since 2021",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "Buying 20% dips made $5,515 (bitcoin) and $4,532 (ether) from $1,000, far behind holding",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "On five coins that did not win, the 50-day rule beat holding on 2 of 5",
+   "k": "result",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "Small-account crypto fees went up in 2026: Kraken Pro's first tier is now 0.80% a market order",
+   "k": "found",
+   "p": "research/wave26/s-btc/REPORT.md"
+  },
+  {
+   "t": "Test: no rule sees the future, fees charged, report matches the result files",
+   "k": "test",
+   "p": "tests/test_w26_s-btc.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, new top line: - 2026-12-26 WAVE26 s-btc bitcoin and ether trend rules against holding, own money (`research/wave26/s-btc/`, PREREG e0070b69, 33 variants x 2 coins, Coinbase hourly 2015-2026, 0.85% a side, long or cash): 0 of 11 pass. 50-day rule from $1,000: BTC $128,487 vs $118,900 held (after tax $54,600 vs $102,100), ETH $348,590 vs $146,881; family luck 0.015 / 0.03; beats holding in both periods on both coins only at 0.45% a side or less, and there only 2 of 21 lengths do (0.10%: 11 of 21); five other coins 2 of 5. REJECTED at small-account fees; paper lead at 0.10%."
+ ],
+ "left": [
+  "The cheap-fee result was found after the first run: needs a year on paper",
+  "ETF hours checked for one rule only"
+ ]
+}

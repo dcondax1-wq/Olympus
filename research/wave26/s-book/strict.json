@@ -1,0 +1,716 @@
+{
+ "T2": {
+  "account": [
+   {
+    "period": "2023-25",
+    "net": -1239,
+    "month": -34,
+    "dd": 4954,
+    "trades": 339,
+    "wk": 2.2,
+    "pf": 0.96,
+    "win": 42
+   },
+   {
+    "period": "2026 H1",
+    "net": 515,
+    "month": 87,
+    "dd": 397,
+    "trades": 10,
+    "wk": 0.4,
+    "pf": 1.53,
+    "win": 50
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 537,
+    "month": 151,
+    "dd": 1618,
+    "trades": 20,
+    "wk": 1.3,
+    "pf": 1.23,
+    "win": 45
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 1093,
+    "month": 489,
+    "dd": 216,
+    "trades": 7,
+    "wk": 0.7,
+    "pf": 2.89,
+    "win": 57
+   },
+   {
+    "period": "2026",
+    "net": 2144,
+    "month": 183,
+    "dd": 1618,
+    "trades": 37,
+    "wk": 0.7,
+    "pf": 1.55,
+    "win": 49
+   },
+   {
+    "period": "ALL",
+    "net": 906,
+    "month": 19,
+    "dd": 4954,
+    "trades": 376,
+    "wk": 1.8,
+    "pf": 1.02,
+    "win": 42
+   }
+  ],
+  "exact": [
+   {
+    "period": "2023-25",
+    "net": -1897,
+    "month": -53,
+    "dd": 8169
+   },
+   {
+    "period": "2026 H1",
+    "net": 3120,
+    "month": 525,
+    "dd": 2285
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 1113,
+    "month": 314,
+    "dd": 3279
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 2341,
+    "month": 1048,
+    "dd": 1251
+   },
+   {
+    "period": "2026",
+    "net": 6574,
+    "month": 561,
+    "dd": 3279
+   },
+   {
+    "period": "ALL",
+    "net": 4677,
+    "month": 98,
+    "dd": 8169
+   }
+  ],
+  "drop5days": -7151,
+  "best_month_share": 1.78,
+  "es_net": 3146,
+  "rules_held": [
+   0,
+   1.9,
+   4
+  ],
+  "months_empty": 2,
+  "who": {
+   "s-volbreak/WVBD": 31,
+   "orb/ACDA": 24,
+   "ict/S4": 12,
+   "orb/DUAL": 11,
+   "s-overnight/O5": 6,
+   "s-tod/T3": 3,
+   "s-volbreak/NR7D": 2,
+   "s-trend/C6": 1
+  },
+  "SIDE": {
+   "actual": 2465,
+   "null_mean": -728,
+   "null_p95": 7970,
+   "p": 0.2196
+  },
+  "DAY_AFTER": {
+   "actual": 2465,
+   "null_mean": 460,
+   "null_p95": 15836,
+   "p": 0.2495
+  }
+ },
+ "T1.5": {
+  "account": [
+   {
+    "period": "2023-25",
+    "net": 70,
+    "month": 2,
+    "dd": 10606,
+    "trades": 875,
+    "wk": 5.6,
+    "pf": 1.0,
+    "win": 40
+   },
+   {
+    "period": "2026 H1",
+    "net": 3393,
+    "month": 571,
+    "dd": 1116,
+    "trades": 40,
+    "wk": 1.5,
+    "pf": 1.79,
+    "win": 48
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 527,
+    "month": 148,
+    "dd": 1768,
+    "trades": 22,
+    "wk": 1.4,
+    "pf": 1.21,
+    "win": 45
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 900,
+    "month": 403,
+    "dd": 238,
+    "trades": 8,
+    "wk": 0.8,
+    "pf": 2.17,
+    "win": 50
+   },
+   {
+    "period": "2026",
+    "net": 4820,
+    "month": 411,
+    "dd": 1768,
+    "trades": 70,
+    "wk": 1.4,
+    "pf": 1.64,
+    "win": 47
+   },
+   {
+    "period": "ALL",
+    "net": 4890,
+    "month": 102,
+    "dd": 10606,
+    "trades": 945,
+    "wk": 4.6,
+    "pf": 1.05,
+    "win": 40
+   }
+  ],
+  "exact": [
+   {
+    "period": "2023-25",
+    "net": 1082,
+    "month": 30,
+    "dd": 12402
+   },
+   {
+    "period": "2026 H1",
+    "net": 6799,
+    "month": 1143,
+    "dd": 2285
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 1969,
+    "month": 555,
+    "dd": 3783
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 710,
+    "month": 318,
+    "dd": 2136
+   },
+   {
+    "period": "2026",
+    "net": 9477,
+    "month": 808,
+    "dd": 3783
+   },
+   {
+    "period": "ALL",
+    "net": 10559,
+    "month": 221,
+    "dd": 12402
+   }
+  ],
+  "drop5days": -4735,
+  "best_month_share": 0.55,
+  "es_net": 2544,
+  "rules_held": [
+   3,
+   5.2,
+   8
+  ],
+  "months_empty": 0,
+  "who": {
+   "s-volbreak/WVBD": 45,
+   "ict/S4": 45,
+   "auction/OD": 28,
+   "orb/ACDA": 24,
+   "s-trend/C5": 21,
+   "orb/DUAL": 17,
+   "calendar/C1": 17,
+   "trend/N4": 8
+  }
+ },
+ "T2.5": {
+  "account": [
+   {
+    "period": "2023-25",
+    "net": -1054,
+    "month": -29,
+    "dd": 1455,
+    "trades": 35,
+    "wk": 0.2,
+    "pf": 0.59,
+    "win": 40
+   },
+   {
+    "period": "2026 H1",
+    "net": -295,
+    "month": -50,
+    "dd": 397,
+    "trades": 6,
+    "wk": 0.2,
+    "pf": 0.61,
+    "win": 33
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "trades": 0,
+    "wk": 0.0,
+    "pf": NaN,
+    "win": null
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "trades": 0,
+    "wk": 0.0,
+    "pf": NaN,
+    "win": null
+   },
+   {
+    "period": "2026",
+    "net": -295,
+    "month": -25,
+    "dd": 397,
+    "trades": 6,
+    "wk": 0.1,
+    "pf": 0.61,
+    "win": 33
+   },
+   {
+    "period": "ALL",
+    "net": -1349,
+    "month": -28,
+    "dd": 1568,
+    "trades": 41,
+    "wk": 0.2,
+    "pf": 0.6,
+    "win": 39
+   }
+  ],
+  "exact": [
+   {
+    "period": "2023-25",
+    "net": -3861,
+    "month": -107,
+    "dd": 4141
+   },
+   {
+    "period": "2026 H1",
+    "net": 902,
+    "month": 152,
+    "dd": 1377
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": -1174,
+    "month": -331,
+    "dd": 1229
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 0,
+    "month": 0,
+    "dd": 0
+   },
+   {
+    "period": "2026",
+    "net": -272,
+    "month": -23,
+    "dd": 2453
+   },
+   {
+    "period": "ALL",
+    "net": -4133,
+    "month": -87,
+    "dd": 4649
+   }
+  ],
+  "drop5days": -2467,
+  "best_month_share": null,
+  "es_net": -1480,
+  "rules_held": [
+   0,
+   0.2,
+   1
+  ],
+  "months_empty": 36,
+  "who": {
+   "orb/ACDA": 9,
+   "s-tod/T3": 2,
+   "s-overnight/O5": 1
+  }
+ },
+ "EY": {
+  "account": [
+   {
+    "period": "2023-25",
+    "net": -12378,
+    "month": -344,
+    "dd": 20415,
+    "trades": 1647,
+    "wk": 10.5,
+    "pf": 0.94,
+    "win": 37
+   },
+   {
+    "period": "2026 H1",
+    "net": 2864,
+    "month": 482,
+    "dd": 2014,
+    "trades": 57,
+    "wk": 2.2,
+    "pf": 1.43,
+    "win": 42
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": -408,
+    "month": -115,
+    "dd": 1829,
+    "trades": 24,
+    "wk": 1.6,
+    "pf": 0.88,
+    "win": 38
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 2318,
+    "month": 1038,
+    "dd": 502,
+    "trades": 14,
+    "wk": 1.4,
+    "pf": 2.47,
+    "win": 43
+   },
+   {
+    "period": "2026",
+    "net": 4773,
+    "month": 407,
+    "dd": 2014,
+    "trades": 95,
+    "wk": 1.9,
+    "pf": 1.42,
+    "win": 41
+   },
+   {
+    "period": "ALL",
+    "net": -7605,
+    "month": -159,
+    "dd": 20415,
+    "trades": 1742,
+    "wk": 8.4,
+    "pf": 0.96,
+    "win": 37
+   }
+  ],
+  "exact": [
+   {
+    "period": "2023-25",
+    "net": 1996,
+    "month": 55,
+    "dd": 21503
+   },
+   {
+    "period": "2026 H1",
+    "net": 5503,
+    "month": 925,
+    "dd": 4764
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 73,
+    "month": 20,
+    "dd": 3452
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 3556,
+    "month": 1592,
+    "dd": 1536
+   },
+   {
+    "period": "2026",
+    "net": 9132,
+    "month": 779,
+    "dd": 5057
+   },
+   {
+    "period": "ALL",
+    "net": 11128,
+    "month": 233,
+    "dd": 21503
+   }
+  ],
+  "drop5days": -19416,
+  "best_month_share": null,
+  "es_net": 1359,
+  "rules_held": [
+   6,
+   7.5,
+   8
+  ],
+  "months_empty": 0,
+  "who": {
+   "ict/S4": 48,
+   "s-volbreak/WVBD": 45,
+   "s-vix/V2": 25,
+   "trend/N4": 24,
+   "s-london/L5": 24,
+   "orb/ACDA": 24,
+   "orb/ACDC": 21,
+   "s-overnight/O5": 20
+  },
+  "SIDE": {
+   "actual": 6955,
+   "null_mean": -7787,
+   "null_p95": 25579,
+   "p": 0.2056
+  },
+  "DAY_AFTER": {
+   "actual": 6955,
+   "null_mean": -5689,
+   "null_p95": 35685,
+   "p": 0.2455
+  }
+ },
+ "EY4": {
+  "account": [
+   {
+    "period": "2023-25",
+    "net": 3562,
+    "month": 99,
+    "dd": 9457,
+    "trades": 901,
+    "wk": 5.8,
+    "pf": 1.03,
+    "win": 38
+   },
+   {
+    "period": "2026 H1",
+    "net": 2870,
+    "month": 483,
+    "dd": 2014,
+    "trades": 55,
+    "wk": 2.1,
+    "pf": 1.44,
+    "win": 42
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 537,
+    "month": 151,
+    "dd": 1618,
+    "trades": 20,
+    "wk": 1.3,
+    "pf": 1.23,
+    "win": 45
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 1093,
+    "month": 489,
+    "dd": 216,
+    "trades": 7,
+    "wk": 0.7,
+    "pf": 2.89,
+    "win": 57
+   },
+   {
+    "period": "2026",
+    "net": 4500,
+    "month": 384,
+    "dd": 2014,
+    "trades": 82,
+    "wk": 1.6,
+    "pf": 1.48,
+    "win": 44
+   },
+   {
+    "period": "ALL",
+    "net": 8062,
+    "month": 169,
+    "dd": 9457,
+    "trades": 983,
+    "wk": 4.7,
+    "pf": 1.07,
+    "win": 38
+   }
+  ],
+  "exact": [
+   {
+    "period": "2023-25",
+    "net": 8199,
+    "month": 228,
+    "dd": 11492
+   },
+   {
+    "period": "2026 H1",
+    "net": 5511,
+    "month": 927,
+    "dd": 4421
+   },
+   {
+    "period": "2026 Jul 1-Oct 16",
+    "net": 1102,
+    "month": 311,
+    "dd": 3503
+   },
+   {
+    "period": "2026 Oct 17-Dec",
+    "net": 3546,
+    "month": 1588,
+    "dd": 872
+   },
+   {
+    "period": "2026",
+    "net": 10159,
+    "month": 866,
+    "dd": 4421
+   },
+   {
+    "period": "ALL",
+    "net": 18358,
+    "month": 385,
+    "dd": 11492
+   }
+  ],
+  "drop5days": -2019,
+  "best_month_share": 0.82,
+  "es_net": 5544,
+  "rules_held": [
+   4,
+   4.0,
+   4
+  ],
+  "months_empty": 0,
+  "who": {
+   "ict/S4": 48,
+   "s-volbreak/WVBD": 45,
+   "orb/ACDA": 24,
+   "orb/DUAL": 18,
+   "trend/N4": 12,
+   "s-overnight/O5": 8,
+   "s-tod/T3": 7,
+   "s-london/L5": 7
+  }
+ },
+ "mffu": {
+  "2023-25 B25": {
+   "T2+ATLAS": [
+    4.2,
+    95.8,
+    6
+   ],
+   "T2": [
+    2.2,
+    76.3,
+    2
+   ],
+   "EY": [
+    3.0,
+    97.0,
+    3
+   ],
+   "EY+ATLAS": [
+    3.7,
+    96.3,
+    5
+   ]
+  },
+  "2023-25 F25": {
+   "T2+ATLAS": [
+    14.3,
+    85.7,
+    19
+   ],
+   "T2": [
+    13.8,
+    78.6,
+    11
+   ],
+   "EY": [
+    12.1,
+    87.9,
+    14
+   ],
+   "EY+ATLAS": [
+    12.8,
+    87.1,
+    18
+   ]
+  },
+  "2026 B25": {
+   "T2": [
+    7.3,
+    22.9,
+    5
+   ],
+   "T2+ATLAS": [
+    49.1,
+    50.9,
+    148
+   ],
+   "EY+ATLAS": [
+    43.0,
+    56.9,
+    126
+   ],
+   "EY": [
+    18.6,
+    69.4,
+    22
+   ]
+  },
+  "2026 F25": {
+   "T2": [
+    48.0,
+    31.4,
+    34
+   ],
+   "T2+ATLAS": [
+    69.5,
+    30.5,
+    211
+   ],
+   "EY": [
+    40.3,
+    53.1,
+    49
+   ],
+   "EY+ATLAS": [
+    64.3,
+    35.7,
+    187
+   ]
+  }
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "lit": {
+  "trades": 656,
+  "stored_exits": [
+   {
+    "period": "2021-25",
+    "n": 522,
+    "pf": 1.05,
+    "net": 2348,
+    "usd_month": 47,
+    "max_dd": 9282
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 80,
+    "pf": 3.37,
+    "net": 13174,
+    "usd_month": 2228,
+    "max_dd": 1508
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 54,
+    "pf": 1.99,
+    "net": 4978,
+    "usd_month": 876,
+    "max_dd": 1603
+   }
+  ],
+  "month": {
+   "mean": 319,
+   "low5": 68,
+   "high95": 586,
+   "p_not_positive": 0.0173
+  },
+  "by_year": {
+   "2021": -492,
+   "2022": 7256,
+   "2023": -6174,
+   "2024": 1599,
+   "2025": 159,
+   "2026": 18151
+  },
+  "2021-25": {
+   "n": 522,
+   "net": 2348,
+   "best_8": 10909,
+   "random_entries_5m_plain_exits": {
+    "actual": 889,
+    "random_mean": 192,
+    "random_95": 7250,
+    "p": 0.4186
+   }
+  },
+  "2026 to Oct 16": {
+   "n": 120,
+   "net": 19754,
+   "best_8": 12336,
+   "random_entries_5m_plain_exits": {
+    "actual": 4620,
+    "random_mean": -161,
+    "random_95": 4338,
+    "p": 0.0498
+   }
+  },
+  "since Oct 17": {
+   "n": 14,
+   "net": -1603,
+   "best_8": -403,
+   "random_entries_5m_plain_exits": {
+    "actual": -1535,
+    "random_mean": 177,
+    "random_95": 3180,
+    "p": 0.8505
+   }
+  }
+ },
+ "atlas_monthly_depends_on_account_rules": {
+  "no daily cap": [
+   {
+    "period": "2021-25",
+    "n": 1094,
+    "pf": 1.13,
+    "net": 19307,
+    "usd_month": 383,
+    "max_dd": 12809
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 109,
+    "pf": 3.06,
+    "net": 21326,
+    "usd_month": 3606,
+    "max_dd": 1062
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 82,
+    "pf": 2.27,
+    "net": 9800,
+    "usd_month": 1714,
+    "max_dd": 1321
+   }
+  ],
+  "max 2 a day": [
+   {
+    "period": "2021-25",
+    "n": 1072,
+    "pf": 1.12,
+    "net": 17189,
+    "usd_month": 341,
+    "max_dd": 12244
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 107,
+    "pf": 2.99,
+    "net": 20567,
+    "usd_month": 3478,
+    "max_dd": 1062
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 82,
+    "pf": 2.27,
+    "net": 9800,
+    "usd_month": 1714,
+    "max_dd": 1321
+   }
+  ],
+  "max 2 a day, never against LIT": [
+   {
+    "period": "2021-25",
+    "n": 1017,
+    "pf": 1.07,
+    "net": 9478,
+    "usd_month": 188,
+    "max_dd": 12736
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 105,
+    "pf": 2.95,
+    "net": 20151,
+    "usd_month": 3408,
+    "max_dd": 1062
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 78,
+    "pf": 2.44,
+    "net": 10338,
+    "usd_month": 1808,
+    "max_dd": 1140
+   }
+  ]
+ }
+}

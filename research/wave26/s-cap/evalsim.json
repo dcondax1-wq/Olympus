@@ -1,0 +1,122 @@
+[
+ {
+  "days_from": "2021-25",
+  "micros": 1,
+  "pass%": 48.1,
+  "fail%": 51.6,
+  "days_to_pass": 66,
+  "funded_ever_paid%": 48.2,
+  "usd_per_funded": 550,
+  "usd_per_eval_after_fee": 202
+ },
+ {
+  "days_from": "2021-25",
+  "micros": 2,
+  "pass%": 39.1,
+  "fail%": 60.9,
+  "days_to_pass": 19,
+  "funded_ever_paid%": 34.9,
+  "usd_per_funded": 509,
+  "usd_per_eval_after_fee": 136
+ },
+ {
+  "days_from": "2021-25",
+  "micros": 3,
+  "pass%": 37.9,
+  "fail%": 62.1,
+  "days_to_pass": 10,
+  "funded_ever_paid%": 28.7,
+  "usd_per_funded": 461,
+  "usd_per_eval_after_fee": 112
+ },
+ {
+  "days_from": "2021-25",
+  "micros": 5,
+  "pass%": 39.8,
+  "fail%": 60.2,
+  "days_to_pass": 5,
+  "funded_ever_paid%": 26.2,
+  "usd_per_funded": 532,
+  "usd_per_eval_after_fee": 149
+ },
+ {
+  "days_from": "2026",
+  "micros": 1,
+  "pass%": 98.0,
+  "fail%": 2.0,
+  "days_to_pass": 24,
+  "funded_ever_paid%": 97.7,
+  "usd_per_funded": 3310,
+  "usd_per_eval_after_fee": 3180
+ },
+ {
+  "days_from": "2026",
+  "micros": 2,
+  "pass%": 88.1,
+  "fail%": 11.9,
+  "days_to_pass": 11,
+  "funded_ever_paid%": 87.4,
+  "usd_per_funded": 2931,
+  "usd_per_eval_after_fee": 2520
+ },
+ {
+  "days_from": "2026",
+  "micros": 3,
+  "pass%": 81.9,
+  "fail%": 18.1,
+  "days_to_pass": 7,
+  "funded_ever_paid%": 80.0,
+  "usd_per_funded": 2689,
+  "usd_per_eval_after_fee": 2140
+ },
+ {
+  "days_from": "2026",
+  "micros": 5,
+  "pass%": 75.8,
+  "fail%": 24.2,
+  "days_to_pass": 5,
+  "funded_ever_paid%": 73.1,
+  "usd_per_funded": 2470,
+  "usd_per_eval_after_fee": 1809
+ },
+ {
+  "days_from": "all years",
+  "micros": 1,
+  "pass%": 66.5,
+  "fail%": 33.3,
+  "days_to_pass": 53,
+  "funded_ever_paid%": 68.0,
+  "usd_per_funded": 1292,
+  "usd_per_eval_after_fee": 797
+ },
+ {
+  "days_from": "all years",
+  "micros": 2,
+  "pass%": 50.9,
+  "fail%": 49.1,
+  "days_to_pass": 17,
+  "funded_ever_paid%": 47.9,
+  "usd_per_funded": 1056,
+  "usd_per_eval_after_fee": 475
+ },
+ {
+  "days_from": "all years",
+  "micros": 3,
+  "pass%": 46.1,
+  "fail%": 53.9,
+  "days_to_pass": 9,
+  "funded_ever_paid%": 39.5,
+  "usd_per_funded": 914,
+  "usd_per_eval_after_fee": 358
+ },
+ {
+  "days_from": "all years",
+  "micros": 5,
+  "pass%": 45.5,
+  "fail%": 54.5,
+  "days_to_pass": 5,
+  "funded_ever_paid%": 34.9,
+  "usd_per_funded": 926,
+  "usd_per_eval_after_fee": 359
+ }
+]

@@ -452,6 +452,20 @@ def placebo(sig: pd.DataFrame, sym="NQ", n=200, mode="direction", seed=7, col="u
             "null_p95": round(float(np.percentile(null, 95)), 2), "p": round(float((1 + (null >= act).sum()) / (n + 1)), 4), "n": n}
 
 
+class _Later(np.random.Generator):
+    """The random numbers of placebo(), with every "a day before or after" coin landing on after."""
+    def choice(self, a, size=None, **kw):
+        return np.ones(size, int)
+
+
+def placebo_later(sig: pd.DataFrame, sym="NQ", n=200, seed=7, one_min=False, **kw):
+    """The random-day test to use since 2026-12-26: same side and distances, moved to a day 1 to 20 days LATER, never earlier. The days before a
+    signal hold the move that made it, so they are no fair coin (proof: research/wave26/s-book/donor.json). placebo(mode="time") still uses both
+    sides and must stay as it is: the frozen paper logs (research/foundry/*/forward*/run.py) are sealed on its source and stop if it changes."""
+    g = _Later(np.random.PCG64(seed))
+    return placebo_1m(sig, sym, n, "time", seed=g, **kw) if one_min else placebo(sig, sym, n, "time", seed=g, **kw)
+
+
 def deflated_sharpe(dly: pd.Series, n_variants: int, sr_var_trials: float | None = None):
     """Bailey & Lopez de Prado (2014) deflated Sharpe on a DAILY P&L series (zeros included).
     n_variants = every variant tried for this idea (honest count). sr_var_trials = variance of the per-day Sharpe across
@@ -480,7 +494,7 @@ def verdict(sig, sym="NQ", n_variants=1, n_placebo=200, sim_kw=None, title=""):
     tr = simulate(sig, sym, **sim_kw)
     st = stats(tr, sym=sym)
     pd_ = placebo(sig, sym, n_placebo, "direction", sim_kw=sim_kw)
-    pt_ = placebo(sig, sym, n_placebo, "time", sim_kw=sim_kw)
+    pt_ = placebo_later(sig, sym, n_placebo, sim_kw=sim_kw)
     ds = deflated_sharpe(daily(tr, sym=sym), n_variants)
     ok = bool(st.attrs.get("survivor_periods")) and pd_["p"] < 0.05 and pt_["p"] < 0.05 and ds.get("dsr", 0) >= 0.95
     print(report(tr, title=title, sym=sym))

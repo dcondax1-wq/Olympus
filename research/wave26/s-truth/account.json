@@ -1,0 +1,416 @@
+{
+ "C1": {
+  "2021-25": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 6.1,
+    "days_to_payout_median": 80,
+    "account_lost": 88.5,
+    "to_him_6mo_mean": -37,
+    "to_him_p5_50_95": [
+     -63,
+     -63,
+     137
+    ],
+    "se": 3
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 28.6,
+    "lost": 70.3,
+    "days_to_pass_median": 37
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 27.1,
+    "days_to_payout_median": 37,
+    "account_lost": 76.2,
+    "to_him_6mo_mean": 136,
+    "to_him_p5_50_95": [
+     0,
+     0,
+     1000
+    ],
+    "se": 8
+   }
+  },
+  "2026 Jan-Jun (picked on)": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 89.0,
+    "days_to_payout_median": 53,
+    "account_lost": 9.2,
+    "to_him_6mo_mean": 1720,
+    "to_him_p5_50_95": [
+     -63,
+     1737,
+     2537
+    ],
+    "se": 21
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 92.8,
+    "lost": 6.5,
+    "days_to_pass_median": 21
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 96.5,
+    "days_to_payout_median": 24,
+    "account_lost": 3.8,
+    "to_him_6mo_mean": 2311,
+    "to_him_p5_50_95": [
+     1000,
+     2600,
+     2600
+    ],
+    "se": 14
+   }
+  },
+  "2026 Jul-Dec": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 76.1,
+    "days_to_payout_median": 71,
+    "account_lost": 15.1,
+    "to_him_6mo_mean": 862,
+    "to_him_p5_50_95": [
+     -63,
+     937,
+     2537
+    ],
+    "se": 20
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 88.5,
+    "lost": 10.7,
+    "days_to_pass_median": 28
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 92.1,
+    "days_to_payout_median": 39,
+    "account_lost": 7.5,
+    "to_him_6mo_mean": 1591,
+    "to_him_p5_50_95": [
+     0,
+     1800,
+     2600
+    ],
+    "se": 20
+   }
+  },
+  "MIX (one half-year a path)": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 24.2,
+    "days_to_payout_median": 73,
+    "account_lost": 68.5,
+    "to_him_6mo_mean": 176,
+    "to_him_p5_50_95": [
+     -63,
+     -63,
+     1737
+    ],
+    "se": 13
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 42.9,
+    "lost": 56.1,
+    "days_to_pass_median": 31
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 40.1,
+    "days_to_payout_median": 36,
+    "account_lost": 62.0,
+    "to_him_6mo_mean": 470,
+    "to_him_p5_50_95": [
+     0,
+     0,
+     2600
+    ],
+    "se": 18
+   }
+  }
+ },
+ "CH": {
+  "2021-25": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 1.1,
+    "days_to_payout_median": 64,
+    "account_lost": 97.7,
+    "to_him_6mo_mean": -58,
+    "to_him_p5_50_95": [
+     -63,
+     -63,
+     -63
+    ],
+    "se": 2
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 12.4,
+    "lost": 87.1,
+    "days_to_pass_median": 28
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 11.8,
+    "days_to_payout_median": 34,
+    "account_lost": 92.7,
+    "to_him_6mo_mean": 42,
+    "to_him_p5_50_95": [
+     0,
+     0,
+     200
+    ],
+    "se": 4
+   }
+  },
+  "2026 Jan-Jun (picked on)": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 75.7,
+    "days_to_payout_median": 58,
+    "account_lost": 21.6,
+    "to_him_6mo_mean": 1132,
+    "to_him_p5_50_95": [
+     -63,
+     937,
+     2537
+    ],
+    "se": 22
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 85.8,
+    "lost": 13.6,
+    "days_to_pass_median": 22
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 89.3,
+    "days_to_payout_median": 29,
+    "account_lost": 11.2,
+    "to_him_6mo_mean": 1812,
+    "to_him_p5_50_95": [
+     0,
+     1800,
+     2600
+    ],
+    "se": 21
+   }
+  },
+  "2026 Jul-Dec": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 62.0,
+    "days_to_payout_median": 77,
+    "account_lost": 28.1,
+    "to_him_6mo_mean": 543,
+    "to_him_p5_50_95": [
+     -63,
+     137,
+     2537
+    ],
+    "se": 17
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 80.8,
+    "lost": 18.2,
+    "days_to_pass_median": 29
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 83.3,
+    "days_to_payout_median": 44,
+    "account_lost": 15.2,
+    "to_him_6mo_mean": 1221,
+    "to_him_p5_50_95": [
+     0,
+     1000,
+     2600
+    ],
+    "se": 21
+   }
+  },
+  "MIX (one half-year a path)": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 15.3,
+    "days_to_payout_median": 74,
+    "account_lost": 80.0,
+    "to_him_6mo_mean": 69,
+    "to_him_p5_50_95": [
+     -63,
+     -63,
+     937
+    ],
+    "se": 9
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 29.1,
+    "lost": 70.3,
+    "days_to_pass_median": 28
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 27.2,
+    "days_to_payout_median": 37,
+    "account_lost": 76.2,
+    "to_him_6mo_mean": 278,
+    "to_him_p5_50_95": [
+     0,
+     0,
+     1800
+    ],
+    "se": 14
+   }
+  }
+ },
+ "CM": {
+  "2021-25": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 3.4,
+    "days_to_payout_median": 84,
+    "account_lost": 91.8,
+    "to_him_6mo_mean": -49,
+    "to_him_p5_50_95": [
+     -63,
+     -63,
+     -63
+    ],
+    "se": 3
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 20.9,
+    "lost": 78.5,
+    "days_to_pass_median": 35
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 21.0,
+    "days_to_payout_median": 39,
+    "account_lost": 81.3,
+    "to_him_6mo_mean": 85,
+    "to_him_p5_50_95": [
+     0,
+     0,
+     200
+    ],
+    "se": 6
+   }
+  },
+  "2026 Jan-Jun (picked on)": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 85.5,
+    "days_to_payout_median": 57,
+    "account_lost": 12.4,
+    "to_him_6mo_mean": 1422,
+    "to_him_p5_50_95": [
+     -63,
+     1737,
+     2537
+    ],
+    "se": 22
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 90.7,
+    "lost": 8.2,
+    "days_to_pass_median": 21
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 94.5,
+    "days_to_payout_median": 28,
+    "account_lost": 5.8,
+    "to_him_6mo_mean": 2063,
+    "to_him_p5_50_95": [
+     0,
+     2600,
+     2600
+    ],
+    "se": 18
+   }
+  },
+  "2026 Jul-Dec": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 71.0,
+    "days_to_payout_median": 74,
+    "account_lost": 19.2,
+    "to_him_6mo_mean": 712,
+    "to_him_p5_50_95": [
+     -63,
+     137,
+     2537
+    ],
+    "se": 19
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 85.8,
+    "lost": 13.0,
+    "days_to_pass_median": 29
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 89.3,
+    "days_to_payout_median": 42,
+    "account_lost": 9.9,
+    "to_him_6mo_mean": 1421,
+    "to_him_p5_50_95": [
+     0,
+     1800,
+     2600
+    ],
+    "se": 21
+   }
+  },
+  "MIX (one half-year a path)": {
+   "chain": {
+    "paths": 2000,
+    "first_payout": 20.2,
+    "days_to_payout_median": 72,
+    "account_lost": 73.5,
+    "to_him_6mo_mean": 121,
+    "to_him_p5_50_95": [
+     -63,
+     -63,
+     1737
+    ],
+    "se": 11
+   },
+   "eval": {
+    "paths": 2000,
+    "passed": 36.7,
+    "lost": 62.7,
+    "days_to_pass_median": 30
+   },
+   "funded": {
+    "paths": 2000,
+    "first_payout": 35.9,
+    "days_to_payout_median": 39,
+    "account_lost": 66.0,
+    "to_him_6mo_mean": 373,
+    "to_him_p5_50_95": [
+     0,
+     0,
+     2600
+    ],
+    "se": 16
+   }
+  }
+ }
+}

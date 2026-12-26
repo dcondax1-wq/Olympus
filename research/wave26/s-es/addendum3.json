@@ -1,0 +1,112 @@
+{
+ "+0 min": {
+  "trades": 187,
+  "net": 30419,
+  "month": 2623,
+  "dd": 1321,
+  "eval": {
+   "starts": 253,
+   "pass_pct": 83,
+   "fail_pct": 13,
+   "open_pct": 4,
+   "median_sessions": 9.0
+  },
+  "pay": {
+   "starts": 253,
+   "pass_pct": 80,
+   "fail_pct": 13,
+   "open_pct": 8,
+   "median_sessions": 23.0
+  },
+  "entry_price_off": 0,
+  "entry_no_1m_bar": 0
+ },
+ "+1 min": {
+  "trades": 190,
+  "net": 9110,
+  "month": 786,
+  "dd": 3224,
+  "eval": {
+   "starts": 253,
+   "pass_pct": 41,
+   "fail_pct": 51,
+   "open_pct": 9,
+   "median_sessions": 7.0
+  },
+  "pay": {
+   "starts": 253,
+   "pass_pct": 21,
+   "fail_pct": 57,
+   "open_pct": 23,
+   "median_sessions": 31.0
+  },
+  "entry_price_off": 0,
+  "entry_no_1m_bar": 0
+ },
+ "+2 min": {
+  "trades": 185,
+  "net": 11924,
+  "month": 1028,
+  "dd": 4580,
+  "eval": {
+   "starts": 253,
+   "pass_pct": 31,
+   "fail_pct": 59,
+   "open_pct": 10,
+   "median_sessions": 5.5
+  },
+  "pay": {
+   "starts": 253,
+   "pass_pct": 22,
+   "fail_pct": 64,
+   "open_pct": 14,
+   "median_sessions": 14.0
+  },
+  "entry_price_off": 0,
+  "entry_no_1m_bar": 0
+ },
+ "+3 min": {
+  "trades": 181,
+  "net": 12580,
+  "month": 1085,
+  "dd": 3433,
+  "eval": {
+   "starts": 253,
+   "pass_pct": 46,
+   "fail_pct": 47,
+   "open_pct": 6,
+   "median_sessions": 9.0
+  },
+  "pay": {
+   "starts": 253,
+   "pass_pct": 30,
+   "fail_pct": 58,
+   "open_pct": 13,
+   "median_sessions": 21.0
+  },
+  "entry_price_off": 0,
+  "entry_no_1m_bar": 0
+ },
+ "+4 min": {
+  "trades": 184,
+  "net": 14320,
+  "month": 1235,
+  "dd": 3572,
+  "eval": {
+   "starts": 253,
+   "pass_pct": 66,
+   "fail_pct": 28,
+   "open_pct": 6,
+   "median_sessions": 11.0
+  },
+  "pay": {
+   "starts": 253,
+   "pass_pct": 46,
+   "fail_pct": 35,
+   "open_pct": 19,
+   "median_sessions": 39.0
+  },
+  "entry_price_off": 0,
+  "entry_no_1m_bar": 0
+ }
+}

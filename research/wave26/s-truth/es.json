@@ -1,0 +1,138 @@
+{
+ "EMA": {
+  "all (2025-04 on)": {
+   "n": 204,
+   "stored_R": -18.7,
+   "real_R": -18.7,
+   "other_side_R": -57.2,
+   "p_side": 0.187,
+   "p_day": 0.143
+  },
+  "2025 Apr-Dec": {
+   "n": 91,
+   "stored_R": -18.1,
+   "real_R": -18.1,
+   "other_side_R": -22.2,
+   "p_side": 0.449,
+   "p_day": 0.439
+  },
+  "2026": {
+   "n": 113,
+   "stored_R": -0.6,
+   "real_R": -0.6,
+   "other_side_R": -35.0,
+   "p_side": 0.162,
+   "p_day": 0.098
+  },
+  "2026 Jul-Dec": {
+   "n": 51,
+   "stored_R": 4.7,
+   "real_R": 4.7,
+   "other_side_R": -14.8,
+   "p_side": 0.197,
+   "p_day": 0.092
+  }
+ },
+ "MD": {
+  "all (2025-04 on)": {
+   "n": 141,
+   "stored_R": 25.9,
+   "real_R": 25.9,
+   "other_side_R": -19.1,
+   "p_side": 0.149,
+   "p_day": 0.042
+  },
+  "2025 Apr-Dec": {
+   "n": 62,
+   "stored_R": 25.9,
+   "real_R": 25.9,
+   "other_side_R": -7.4,
+   "p_side": 0.142,
+   "p_day": 0.012
+  },
+  "2026": {
+   "n": 79,
+   "stored_R": -0.0,
+   "real_R": -0.0,
+   "other_side_R": -11.6,
+   "p_side": 0.353,
+   "p_day": 0.365
+  },
+  "2026 Jul-Dec": {
+   "n": 41,
+   "stored_R": 3.1,
+   "real_R": 3.1,
+   "other_side_R": 10.0,
+   "p_side": 0.61,
+   "p_day": 0.368
+  }
+ },
+ "SR": {
+  "all (2025-04 on)": {
+   "n": 141,
+   "stored_R": -9.5,
+   "real_R": -9.5,
+   "other_side_R": -29.7,
+   "p_side": 0.198,
+   "p_day": 0.478
+  },
+  "2025 Apr-Dec": {
+   "n": 58,
+   "stored_R": 1.2,
+   "real_R": 1.2,
+   "other_side_R": -15.8,
+   "p_side": 0.165,
+   "p_day": 0.305
+  },
+  "2026": {
+   "n": 83,
+   "stored_R": -10.7,
+   "real_R": -10.7,
+   "other_side_R": -14.0,
+   "p_side": 0.414,
+   "p_day": 0.641
+  },
+  "2026 Jul-Dec": {
+   "n": 41,
+   "stored_R": -10.2,
+   "real_R": -10.2,
+   "other_side_R": -10.0,
+   "p_side": 0.519,
+   "p_day": 0.786
+  }
+ },
+ "ALL THREE": {
+  "all (2025-04 on)": {
+   "n": 486,
+   "stored_R": -2.3,
+   "real_R": -2.3,
+   "other_side_R": -106.0,
+   "p_side": 0.064,
+   "p_day": 0.035
+  },
+  "2025 Apr-Dec": {
+   "n": 211,
+   "stored_R": 9.0,
+   "real_R": 9.0,
+   "other_side_R": -45.4,
+   "p_side": 0.101,
+   "p_day": 0.027
+  },
+  "2026": {
+   "n": 275,
+   "stored_R": -11.4,
+   "real_R": -11.4,
+   "other_side_R": -60.6,
+   "p_side": 0.15,
+   "p_day": 0.204
+  },
+  "2026 Jul-Dec": {
+   "n": 133,
+   "stored_R": -2.4,
+   "real_R": -2.4,
+   "other_side_R": -14.8,
+   "p_side": 0.364,
+   "p_day": 0.271
+  }
+ }
+}

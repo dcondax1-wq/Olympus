@@ -1,0 +1,49 @@
+{
+ "lane": "s-phase",
+ "done": true,
+ "summary": "Judged over all five candle starts, ATLAS makes about $70 a month in years like 2021-25 and about $1,400 in a year like 2026 (at $250 a trade), not the $2,623 headline.",
+ "items": [
+  {
+   "t": "Shift-proof ATLAS: $71 a month in 2021-25 (as tested $333), $1,388 in 2026 (as tested $2,623)",
+   "k": "result",
+   "p": "research/wave26/s-phase/REPORT.md"
+  },
+  {
+   "t": "Shift-proof 25K eval passes in 2026: 58% of starts instead of 83%; first payout 44% instead of 80%",
+   "k": "result",
+   "p": "research/wave26/s-phase/REPORT.md"
+  },
+  {
+   "t": "S/R needs clock candles in both eras: shifted it makes nothing in 2021-25 and in 2026",
+   "k": "found",
+   "p": "research/wave26/s-phase/REPORT.md"
+  },
+  {
+   "t": "EMA does not care about the clock in 2021-25 (85% kept) but earned only 0.04R a trade after costs then",
+   "k": "found",
+   "p": "research/wave26/s-phase/REPORT.md"
+  },
+  {
+   "t": "MACD keeps 23% of its 2021-25 edge on shifted candles; likely, not proven",
+   "k": "found",
+   "p": "research/wave26/s-phase/REPORT.md"
+  },
+  {
+   "t": "On 10 and 15-minute candles ATLAS has no edge at all: the rules only work on 5-minute candles",
+   "k": "result",
+   "p": "research/wave26/s-phase/REPORT.md"
+  },
+  {
+   "t": "A way to test candle starts without 1-minute data: borrowed minute paths, checked on 2026 first (0.32R against the true 0.35R)",
+   "k": "new",
+   "p": "research/wave26/s-phase/REPORT.md"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, first line of the list: - 2026-12-26 WAVE s-phase candle-start test of ATLAS for 2021-25 (`research/wave26/s-phase/`, PREREG 2e69f22bf, 25 looks, $250 a trade, $1.90 + 1 tick; minutes inside old candles borrowed from 2026, gate on true 2026 passed 0.32R vs 0.35R): kept share 2021-25 ATLAS 48%, EMA 85%, MACD 23%, S/R 0%; average of all five starts $71 a month 2021-25, $1,388 in 2026 (as tested $333 / $2,623). ATLAS on 10 / 15 minute candles: -0.04R / -0.07R before costs 2021-25. NO."
+ ],
+ "left": [
+  "The old minutes are borrowed, not true: the PC's 5-year 1-minute history would settle it",
+  "Whether 2027 looks like 2026 or like 2021-25 is not answered here"
+ ]
+}

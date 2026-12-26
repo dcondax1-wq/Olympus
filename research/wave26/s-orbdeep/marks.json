@@ -1,0 +1,31 @@
+{
+ "yes_at_or_above_$": {
+  "250": 2350,
+  "500": 2981
+ },
+ "stop_at_or_below_$": {
+  "60": -771,
+  "250": -613,
+  "500": 218
+ },
+ "a rule with no edge": {
+  "open": 18.0,
+  "stop at 250": 32.6,
+  "stop at 500": 22.3,
+  "stop at 60": 19.6,
+  "yes at 250": 4.9,
+  "yes at 500": 2.6
+ },
+ "an edge like 2021-25": {
+  "open": 22.5,
+  "stop at 250": 4.0,
+  "stop at 500": 2.7,
+  "stop at 60": 5.0,
+  "yes at 250": 38.0,
+  "yes at 500": 27.8
+ },
+ "typical_after_60": {
+  "edge": 431,
+  "no edge": -104
+ }
+}

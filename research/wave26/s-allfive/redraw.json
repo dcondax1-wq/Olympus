@@ -1,0 +1,209 @@
+{
+ "histories": 60,
+ "paths_each": 24,
+ "vs_P0": {
+  "P1": {
+   "2021-25": {
+    "usd": -46,
+    "usd_p5": -374,
+    "usd_p95": 293,
+    "share_not_more_usd": 0.633,
+    "lost": 0.32,
+    "share_not_fewer_lost": 1.0,
+    "two_in_a_month": 0.014
+   },
+   "2026 Jan-Jun": {
+    "usd": 2867,
+    "usd_p5": -366,
+    "usd_p95": 6021,
+    "share_not_more_usd": 0.1,
+    "lost": -0.08,
+    "share_not_fewer_lost": 0.517,
+    "two_in_a_month": 0.003
+   },
+   "2026 Jul-Dec": {
+    "usd": 3083,
+    "usd_p5": 132,
+    "usd_p95": 6048,
+    "share_not_more_usd": 0.05,
+    "lost": -0.2,
+    "share_not_fewer_lost": 0.333,
+    "two_in_a_month": -0.042
+   }
+  },
+  "P2": {
+   "2021-25": {
+    "usd": 31,
+    "usd_p5": -240,
+    "usd_p95": 281,
+    "share_not_more_usd": 0.45,
+    "lost": -0.06,
+    "share_not_fewer_lost": 0.4,
+    "two_in_a_month": -0.012
+   },
+   "2026 Jan-Jun": {
+    "usd": -711,
+    "usd_p5": -4070,
+    "usd_p95": 2436,
+    "share_not_more_usd": 0.617,
+    "lost": 0.03,
+    "share_not_fewer_lost": 0.617,
+    "two_in_a_month": 0.02
+   },
+   "2026 Jul-Dec": {
+    "usd": -479,
+    "usd_p5": -3268,
+    "usd_p95": 2281,
+    "share_not_more_usd": 0.6,
+    "lost": -0.28,
+    "share_not_fewer_lost": 0.267,
+    "two_in_a_month": -0.075
+   }
+  },
+  "P3": {
+   "2021-25": {
+    "usd": -39,
+    "usd_p5": -339,
+    "usd_p95": 124,
+    "share_not_more_usd": 0.333,
+    "lost": -0.21,
+    "share_not_fewer_lost": 0.033,
+    "two_in_a_month": -0.042
+   },
+   "2026 Jan-Jun": {
+    "usd": -1933,
+    "usd_p5": -4236,
+    "usd_p95": 45,
+    "share_not_more_usd": 0.933,
+    "lost": -0.16,
+    "share_not_fewer_lost": 0.233,
+    "two_in_a_month": -0.083
+   },
+   "2026 Jul-Dec": {
+    "usd": -2280,
+    "usd_p5": -4095,
+    "usd_p95": -562,
+    "share_not_more_usd": 0.967,
+    "lost": -0.33,
+    "share_not_fewer_lost": 0.15,
+    "two_in_a_month": -0.09
+   }
+  },
+  "P4": {
+   "2021-25": {
+    "usd": -9,
+    "usd_p5": -276,
+    "usd_p95": 224,
+    "share_not_more_usd": 0.45,
+    "lost": -0.19,
+    "share_not_fewer_lost": 0.067,
+    "two_in_a_month": -0.031
+   },
+   "2026 Jan-Jun": {
+    "usd": -2760,
+    "usd_p5": -5793,
+    "usd_p95": -371,
+    "share_not_more_usd": 0.967,
+    "lost": -0.01,
+    "share_not_fewer_lost": 0.517,
+    "two_in_a_month": -0.057
+   },
+   "2026 Jul-Dec": {
+    "usd": -2099,
+    "usd_p5": -4413,
+    "usd_p95": -63,
+    "share_not_more_usd": 0.95,
+    "lost": -0.25,
+    "share_not_fewer_lost": 0.217,
+    "two_in_a_month": -0.089
+   }
+  },
+  "P5": {
+   "2021-25": {
+    "usd": 108,
+    "usd_p5": -169,
+    "usd_p95": 345,
+    "share_not_more_usd": 0.317,
+    "lost": -0.89,
+    "share_not_fewer_lost": 0.0,
+    "two_in_a_month": -0.093
+   },
+   "2026 Jan-Jun": {
+    "usd": -2012,
+    "usd_p5": -3914,
+    "usd_p95": 624,
+    "share_not_more_usd": 0.917,
+    "lost": -0.67,
+    "share_not_fewer_lost": 0.0,
+    "two_in_a_month": -0.213
+   },
+   "2026 Jul-Dec": {
+    "usd": -1548,
+    "usd_p5": -4229,
+    "usd_p95": 45,
+    "share_not_more_usd": 0.933,
+    "lost": -0.77,
+    "share_not_fewer_lost": 0.0,
+    "two_in_a_month": -0.237
+   }
+  },
+  "P6": {
+   "2021-25": {
+    "usd": 12,
+    "usd_p5": -158,
+    "usd_p95": 207,
+    "share_not_more_usd": 0.417,
+    "lost": -0.22,
+    "share_not_fewer_lost": 0.05,
+    "two_in_a_month": -0.01
+   },
+   "2026 Jan-Jun": {
+    "usd": 815,
+    "usd_p5": -213,
+    "usd_p95": 1978,
+    "share_not_more_usd": 0.133,
+    "lost": -0.27,
+    "share_not_fewer_lost": 0.033,
+    "two_in_a_month": -0.086
+   },
+   "2026 Jul-Dec": {
+    "usd": 457,
+    "usd_p5": -177,
+    "usd_p95": 1311,
+    "share_not_more_usd": 0.233,
+    "lost": -0.33,
+    "share_not_fewer_lost": 0.067,
+    "two_in_a_month": -0.097
+   }
+  },
+  "P7": {
+   "2021-25": {
+    "usd": 2,
+    "usd_p5": -140,
+    "usd_p95": 223,
+    "share_not_more_usd": 0.5,
+    "lost": -0.22,
+    "share_not_fewer_lost": 0.033,
+    "two_in_a_month": -0.033
+   },
+   "2026 Jan-Jun": {
+    "usd": -406,
+    "usd_p5": -1217,
+    "usd_p95": 655,
+    "share_not_more_usd": 0.75,
+    "lost": -0.04,
+    "share_not_fewer_lost": 0.5,
+    "two_in_a_month": -0.047
+   },
+   "2026 Jul-Dec": {
+    "usd": -426,
+    "usd_p5": -1451,
+    "usd_p95": 607,
+    "share_not_more_usd": 0.733,
+    "lost": -0.27,
+    "share_not_fewer_lost": 0.133,
+    "two_in_a_month": -0.083
+   }
+  }
+ }
+}

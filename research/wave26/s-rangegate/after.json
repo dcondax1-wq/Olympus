@@ -1,0 +1,103 @@
+{
+ "ATLAS": {
+  "gap_R": 0.151,
+  "of_which_cost_R": 0.052,
+  "same_half_year": {
+   "2021 Jul-Dec": [
+    8,
+    19,
+    -0.725
+   ],
+   "2022 Jul-Dec": [
+    76,
+    42,
+    0.537
+   ],
+   "2024 Jan-Jun": [
+    13,
+    118,
+    -0.19
+   ],
+   "2024 Jul-Dec": [
+    52,
+    63,
+    -0.083
+   ],
+   "2025 Jul-Dec": [
+    56,
+    56,
+    0.239
+   ]
+  },
+  "same_half_year_gap_R": 0.124,
+  "quarters_shuffled": {
+   "quarters": 17,
+   "gap": 0.151,
+   "p": 0.136
+  }
+ },
+ "LIT": {
+  "gap_R": 0.417,
+  "of_which_cost_R": 0.028,
+  "same_half_year": {
+   "2021 Jul-Dec": [
+    5,
+    14,
+    -0.355
+   ],
+   "2022 Jul-Dec": [
+    42,
+    25,
+    0.22
+   ],
+   "2024 Jan-Jun": [
+    10,
+    60,
+    -0.202
+   ],
+   "2024 Jul-Dec": [
+    34,
+    31,
+    0.838
+   ],
+   "2025 Jul-Dec": [
+    30,
+    37,
+    0.439
+   ]
+  },
+  "same_half_year_gap_R": 0.351,
+  "quarters_shuffled": {
+   "quarters": 17,
+   "gap": 0.417,
+   "p": 0.001
+  }
+ },
+ "OPENING RANGE": {
+  "gap_R": 0.086,
+  "of_which_cost_R": 0.014,
+  "same_half_year": {
+   "2022 Jul-Dec": [
+    35,
+    19,
+    0.164
+   ],
+   "2024 Jul-Dec": [
+    18,
+    22,
+    -0.533
+   ],
+   "2025 Jul-Dec": [
+    18,
+    23,
+    0.008
+   ]
+  },
+  "same_half_year_gap_R": -0.099,
+  "quarters_shuffled": {
+   "quarters": 17,
+   "gap": 0.086,
+   "p": 0.241
+  }
+ }
+}

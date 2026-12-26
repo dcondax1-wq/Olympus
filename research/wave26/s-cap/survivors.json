@@ -1,0 +1,287 @@
+{
+ "ibx": {
+  "trades": 457,
+  "250_risk": [
+   {
+    "period": "2021-25",
+    "n": 367,
+    "pf": 1.45,
+    "net": 13263,
+    "usd_month": 268,
+    "max_dd": 1453
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.51,
+    "net": 2303,
+    "usd_month": 389,
+    "max_dd": 930
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 2.0,
+    "net": 4005,
+    "usd_month": 701,
+    "max_dd": 1253
+   }
+  ],
+  "1_micro": [
+   {
+    "period": "2021-25",
+    "n": 367,
+    "pf": 1.42,
+    "net": 9786,
+    "usd_month": 198,
+    "max_dd": 1213
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.51,
+    "net": 2303,
+    "usd_month": 389,
+    "max_dd": 930
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 2.06,
+    "net": 4124,
+    "usd_month": 721,
+    "max_dd": 1134
+   }
+  ],
+  "250_only_if_it_fits": [
+   {
+    "period": "2021-25",
+    "n": 326,
+    "pf": 1.38,
+    "net": 7326,
+    "usd_month": 148,
+    "max_dd": 1462
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 25,
+    "pf": 2.05,
+    "net": 1718,
+    "usd_month": 291,
+    "max_dd": 493
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 21,
+    "pf": 0.71,
+    "net": -635,
+    "usd_month": -111,
+    "max_dd": 1454
+   }
+  ],
+  "month_250": {
+   "mean": 309,
+   "low5": 173,
+   "high95": 452,
+   "p_not_positive": 0.0
+  },
+  "month_1_micro": {
+   "mean": 256,
+   "low5": 137,
+   "high95": 381,
+   "p_not_positive": 0.0
+  },
+  "one_bar_late_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 366,
+    "pf": 1.38,
+    "net": 8726,
+    "usd_month": 177,
+    "max_dd": 1306
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.62,
+    "net": 2426,
+    "usd_month": 410,
+    "max_dd": 751
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 2.09,
+    "net": 4077,
+    "usd_month": 713,
+    "max_dd": 1078
+   }
+  ],
+  "3_ticks_a_side_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 367,
+    "pf": 1.38,
+    "net": 9052,
+    "usd_month": 183,
+    "max_dd": 1231
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 45,
+    "pf": 1.48,
+    "net": 2213,
+    "usd_month": 374,
+    "max_dd": 936
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 45,
+    "pf": 2.02,
+    "net": 4034,
+    "usd_month": 706,
+    "max_dd": 1166
+   }
+  ],
+  "random_later_days": {
+   "actual": 16213,
+   "random_mean": -59,
+   "random_95": 9138,
+   "p": 0.0033
+  },
+  "neighbours_1_micro_net": {
+   "gap 0.05 goal 1.5R": 13157,
+   "gap 0.05 goal 2.0R": 13401,
+   "gap 0.05 goal 2.5R": 14342,
+   "gap 0.1 goal 1.5R": 15837,
+   "gap 0.1 goal 2.0R": 16213,
+   "gap 0.1 goal 2.5R": 16793,
+   "gap 0.15 goal 1.5R": 13979,
+   "gap 0.15 goal 2.0R": 14912,
+   "gap 0.15 goal 2.5R": 15538
+  },
+  "chance_real_after_tries": {
+   "1": 1.0,
+   "315": 0.7952,
+   "1405": 0.6377
+  },
+  "ES_1_micro": [
+   {
+    "period": "2021-25",
+    "n": 55,
+    "pf": 0.93,
+    "net": -153,
+    "usd_month": -21,
+    "max_dd": 829
+   },
+   {
+    "period": "2026 Jan-Jun",
+    "n": 50,
+    "pf": 1.22,
+    "net": 573,
+    "usd_month": 97,
+    "max_dd": 882
+   },
+   {
+    "period": "2026 Jul-Dec",
+    "n": 50,
+    "pf": 3.06,
+    "net": 2778,
+    "usd_month": 486,
+    "max_dd": 384
+   }
+  ]
+ },
+ "skip30": {
+  "2021-25": {
+   "18 days": {
+    "today": {
+     "first_payout%": 8,
+     "stuck%": 11,
+     "lost%": 31,
+     "usd_to_him": 22
+    },
+    "30% limit": {
+     "first_payout%": 7,
+     "stuck%": 45,
+     "lost%": 0,
+     "usd_to_him": 20
+    }
+   },
+   "126 days": {
+    "today": {
+     "first_payout%": 23,
+     "stuck%": 1,
+     "lost%": 86,
+     "usd_to_him": 242
+    },
+    "30% limit": {
+     "first_payout%": 17,
+     "stuck%": 90,
+     "lost%": 0,
+     "usd_to_him": 181
+    }
+   }
+  },
+  "2026 Jan-Jun": {
+   "18 days": {
+    "today": {
+     "first_payout%": 48,
+     "stuck%": 1,
+     "lost%": 7,
+     "usd_to_him": 265
+    },
+    "30% limit": {
+     "first_payout%": 44,
+     "stuck%": 9,
+     "lost%": 0,
+     "usd_to_him": 246
+    }
+   },
+   "126 days": {
+    "today": {
+     "first_payout%": 90,
+     "stuck%": 0,
+     "lost%": 10,
+     "usd_to_him": 3010
+    },
+    "30% limit": {
+     "first_payout%": 93,
+     "stuck%": 6,
+     "lost%": 0,
+     "usd_to_him": 3046
+    }
+   }
+  },
+  "2026 Jul-Dec": {
+   "18 days": {
+    "today": {
+     "first_payout%": 34,
+     "stuck%": 3,
+     "lost%": 12,
+     "usd_to_him": 105
+    },
+    "30% limit": {
+     "first_payout%": 24,
+     "stuck%": 11,
+     "lost%": 0,
+     "usd_to_him": 78
+    }
+   },
+   "126 days": {
+    "today": {
+     "first_payout%": 79,
+     "stuck%": 0,
+     "lost%": 23,
+     "usd_to_him": 2188
+    },
+    "30% limit": {
+     "first_payout%": 66,
+     "stuck%": 33,
+     "lost%": 0,
+     "usd_to_him": 1631
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "EMA": {
+  "H1_t": 1.9,
+  "H1_avg_R": 0.6576,
+  "H2_avg_R": 0.6717,
+  "UNSEEN_avg_R": 0.824,
+  "2021-25_avg_R": 0.0366,
+  "2021-25_t": 0.41,
+  "published_versions": 192776,
+  "best_t_expected_from_luck_published": 4.53
+ },
+ "MD": {
+  "H1_t": 2.32,
+  "H1_avg_R": 1.6836,
+  "H2_avg_R": 0.416,
+  "UNSEEN_avg_R": 0.4718,
+  "2021-25_avg_R": 0.1285,
+  "2021-25_t": 0.93,
+  "published_versions": 221184,
+  "best_t_expected_from_luck_published": 4.56,
+  "eligible": 11908,
+  "distinct": 11908,
+  "spread_of_H1_t_over_distinct": 1.14,
+  "mean_H1_t_over_distinct": -0.3,
+  "best_t_expected_from_luck_distinct": 3.9,
+  "best_H1_t_seen_in_grid": 2.71,
+  "all": {
+   "versions": 11908,
+   "H1_avg_R": -0.013,
+   "H2_avg_R": -0.095,
+   "H2_positive_pct": 30.6,
+   "2021-25_avg_R": -0.093,
+   "2021-25_positive_pct": 9.4
+  },
+  "looked_as_good": {
+   "versions": 52,
+   "H1_avg_R": 1.237,
+   "H2_avg_R": 0.019,
+   "H2_positive_pct": 50.0,
+   "2021-25_avg_R": 0.03,
+   "2021-25_positive_pct": 65.4
+  },
+  "looked_as_good_and_2021_25_not_negative": {
+   "versions": 26,
+   "H1_avg_R": 1.537,
+   "H2_avg_R": -0.012,
+   "H2_positive_pct": 53.8,
+   "2021-25_avg_R": 0.095,
+   "2021-25_positive_pct": 100.0
+  },
+  "share_of_H1_left_in_H2": -0.01,
+  "share_of_H1_left_in_H2_no_screen": 0.02
+ },
+ "SR": {
+  "H1_t": 3.5,
+  "H1_avg_R": 0.9447,
+  "H2_avg_R": 0.4229,
+  "UNSEEN_avg_R": 0.3137,
+  "2021-25_avg_R": 0.0692,
+  "2021-25_t": 0.89,
+  "published_versions": 201908,
+  "best_t_expected_from_luck_published": 4.54,
+  "eligible": 51775,
+  "distinct": 49359,
+  "spread_of_H1_t_over_distinct": 1.06,
+  "mean_H1_t_over_distinct": 0.01,
+  "best_t_expected_from_luck_distinct": 4.23,
+  "best_H1_t_seen_in_grid": 3.56,
+  "all": {
+   "versions": 49359,
+   "H1_avg_R": 0.036,
+   "H2_avg_R": -0.186,
+   "H2_positive_pct": 24.3,
+   "2021-25_avg_R": -0.069,
+   "2021-25_positive_pct": 16.8
+  },
+  "looked_as_good": {
+   "versions": 3,
+   "H1_avg_R": 0.922,
+   "H2_avg_R": -0.273,
+   "H2_positive_pct": 0.0,
+   "2021-25_avg_R": -0.245,
+   "2021-25_positive_pct": 0.0
+  },
+  "looked_as_good_and_2021_25_not_negative": {
+   "versions": 0
+  },
+  "share_of_H1_left_in_H2": null,
+  "share_of_H1_left_in_H2_no_screen": -0.3
+ }
+}

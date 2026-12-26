@@ -1,0 +1,50 @@
+{
+ "2023-25 B25 MAIN+ATLAS": {
+  "change_in_points": -1.2,
+  "lo": -5.3,
+  "hi": 1.8,
+  "histories_with_5_more_points_pct": 0
+ },
+ "2023-25 F25 MAIN+ATLAS": {
+  "change_in_points": -1.8,
+  "lo": -8.5,
+  "hi": 5.5,
+  "histories_with_5_more_points_pct": 4
+ },
+ "2023-25 B25 NM+ATLAS": {
+  "change_in_points": 1.1,
+  "lo": -2.6,
+  "hi": 4.8,
+  "histories_with_5_more_points_pct": 2
+ },
+ "2023-25 F25 NM+ATLAS": {
+  "change_in_points": 3.0,
+  "lo": -4.2,
+  "hi": 10.3,
+  "histories_with_5_more_points_pct": 32
+ },
+ "2026 B25 MAIN+ATLAS": {
+  "change_in_points": -8.7,
+  "lo": -29.1,
+  "hi": 10.8,
+  "histories_with_5_more_points_pct": 11
+ },
+ "2026 F25 MAIN+ATLAS": {
+  "change_in_points": -7.1,
+  "lo": -24.0,
+  "hi": 8.3,
+  "histories_with_5_more_points_pct": 5
+ },
+ "2026 B25 NM+ATLAS": {
+  "change_in_points": -11.4,
+  "lo": -26.5,
+  "hi": 3.2,
+  "histories_with_5_more_points_pct": 2
+ },
+ "2026 F25 NM+ATLAS": {
+  "change_in_points": -8.5,
+  "lo": -21.7,
+  "hi": 3.2,
+  "histories_with_5_more_points_pct": 2
+ }
+}

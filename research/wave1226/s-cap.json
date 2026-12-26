@@ -1,0 +1,76 @@
+{
+ "lane": "s-cap",
+ "done": true,
+ "summary": "27 strategy teams, 710,208 machine-made rules and hundreds of hand-written ones: nothing earned a change to the bots. Two small yes / no questions, neither touches an account.",
+ "honest": [
+  "Nothing tested tonight earned a change to the bots, and trading stays off.",
+  "ATLAS: plan on about $147 a month at $250 a trade, but the true figure could be anywhere from -$353 to +$647, and it lost $95 a month in 2021-25 at the fills the bot really gets.",
+  "LIT: plan on $0; it made about $47 a month in 2021-25 in the backtest and has lost $1,200 to $2,200 since Oct 17 (12 to 14 replayed trades, depending on how sizes are rounded).",
+  "In a market like 2021-25 the evals lose or about break even: $0.72 to $1.06 back per $1 of fees on the 50K and $0.38 to $0.60 on the 25K; they pay only if part of the market stays like 2026, and nobody knows that.",
+  "The best new idea, the first-hour break with the gap, made about $249 a month at 1 micro with a worst drop of $1,469, but it is the best of about 300 tries and luck alone looks this good 5 to 18% of the time, so it stays on paper."
+ ],
+ "items": [
+  {
+   "t": "One honest page for the whole strategy night: what was tested, what it means in $, two yes / no questions",
+   "k": "new",
+   "p": "research/wave26/REPORT.md"
+  },
+  {
+   "t": "Eval money redone at the fills the bot really gets: a 2021-25 market gives back $0.72 to $1.06 per $1 of fees on the 50K, not $1.61",
+   "k": "fix",
+   "p": "research/wave26/s-cap/prop_fills.json"
+  },
+  {
+   "t": "The candle-start finding rebuilt with separate code: ATLAS keeps 39% of its 2026 profit when the 5-minute candle starts 1 to 4 minutes later",
+   "k": "test",
+   "p": "research/wave26/s-cap/shift_check.json"
+  },
+  {
+   "t": "The first-hour gap rule rebuilt trade by trade (457 trades): the profit is there, but one 25K eval gives back $3.03 per $1 in my model, not $6.68, and $0.54 if the edge is luck",
+   "k": "test",
+   "p": "research/wave26/s-cap/orb_check.json"
+  },
+  {
+   "t": "The 30% skip on the funded ATLAS mostly freezes the account instead of saving it: first payout 24 instead of 34 in 100 (18 sessions, market like Jul-Dec 2026)",
+   "k": "found",
+   "p": "research/wave26/s-cap/survivors.json"
+  },
+  {
+   "t": "ATLAS has no edge on ES: random days did as well (p 0.19)",
+   "k": "test",
+   "p": "research/wave26/s-cap/own_checks.json"
+  },
+  {
+   "t": "The random-day luck test now has a version that uses later days only; the old one stays for the paper logs that are sealed on it",
+   "k": "fix",
+   "p": "tools/quant/harness.py"
+  },
+  {
+   "t": "The leaderboard board builder no longer adds its verdict column twice when run again",
+   "k": "fix",
+   "p": "research/foundry/s-gate-rescore/build_board.py"
+  },
+  {
+   "t": "Every rejected idea of the night has its line in the rejected list",
+   "k": "new",
+   "p": "docs/TESTED_AND_REJECTED.md"
+  }
+ ],
+ "wire": [
+  "LAND AS A SQUASH: git merge --squash origin/night-1226-s-all. An older commit of this branch holds the funded account's exact state; the final files do not.",
+  "docs/TESTED_AND_REJECTED.md, research/foundry/LEADERBOARD.md, tests/run_area.py (research area) and the luck-test fix are already applied on this branch",
+  "tools/quant/harness.py: placebo() itself must NOT be edited. The frozen paper logs hash its source and stop. New work uses placebo_later()",
+  "owner card 1 (from s-decay): The \"stop buying evals\" light: let it start again when ATLAS's paper trades recover, not LIT's? It only shows a light. Advice: yes. After his yes: engine/buy_gate.py restart",
+  "owner card 2 (from s-orbdeep): Let Claude keep the first-hour gap rule on paper for up to two years? 1 micro, at most about $250 a trade, no account touched. Advice: yes. After his yes: research/runner/JOBS.md step 4, one line: `python -X utf8 research/wave26/s-orbdeep/paper.py`",
+  "open card atlas-funded-skip-30: correct its text. It mostly freezes the account (first payout 24 instead of 34 in 100 over 18 sessions like Jul-Dec 2026); advice now: no",
+  "nightly learning step: python -X utf8 tools/strategy_pulse.py --json > research/lab/strategy_pulse.json and python -X utf8 tools/nightly_strategy.py --json > research/lab/nightly_strategy.json (exit 1, 2 or 3 is a light, not a failure)",
+  "tools/hubs/nightly.py DATA_HUBS: (\"range\", os.path.join(\"..\", \"range_forecast.py\")) only if d-cap shows nq/hubs/range.json on a page",
+  "research/aegis/fleet/fleet_sim.py, Acct.__init__, after self.stuck = m[\"stuck\"]: if stage == \"eval\" and kind == \"b25\" and tuple(book) == (\"ATLAS\",): self.stuck = 200.0 ; then rebuild the money pages it feeds (s-own tried it, tests pass)",
+  "PRIVACY, not touched by me: research/discretion/d-review/trades_labeled.csv holds the PC's real fills with $ in the public repo, and two 12-22 04:10 rows say LIT but are ATLAS; the funded account's exact state is in older research files (s-funded, s-size-live, s-jan, atlas-levels)"
+ ],
+ "left": [
+  "Older results that used the old random-day test were not all re-run",
+  "True fills are known from 11 signals; about 23 more would pin the cost",
+  "tests holidays (NQ data ends mid-session on 12-23) and athena (3 of 46) fail the same way on pc without this branch"
+ ]
+}

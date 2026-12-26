@@ -1,0 +1,2455 @@
+{
+ "slots": [
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "W",
+   "usd_month": -28.1,
+   "se": 0.18,
+   "med_month": -36.8,
+   "back_per_fee": 0.28,
+   "fees_year": 470,
+   "evals_year": 7.5,
+   "pass_pct": 18.2,
+   "days_pass": 31,
+   "eval_dead_pct": 81.8,
+   "first_pay_pct": 16.0,
+   "days_first_pay": 148,
+   "losing_pct": 85.6,
+   "hole_p90": 693,
+   "payouts_year": 0.19,
+   "funded_lost_year": 0.96
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "Z",
+   "usd_month": -18.3,
+   "se": 0.21,
+   "med_month": -31.5,
+   "back_per_fee": 0.46,
+   "fees_year": 407,
+   "evals_year": 6.5,
+   "pass_pct": 22.5,
+   "days_pass": 33,
+   "eval_dead_pct": 77.5,
+   "first_pay_pct": 21.1,
+   "days_first_pay": 147,
+   "losing_pct": 80.4,
+   "hole_p90": 567,
+   "payouts_year": 0.27,
+   "funded_lost_year": 0.97
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "O",
+   "usd_month": -5.1,
+   "se": 0.26,
+   "med_month": -26.2,
+   "back_per_fee": 0.82,
+   "fees_year": 349,
+   "evals_year": 5.5,
+   "pass_pct": 29.6,
+   "days_pass": 34,
+   "eval_dead_pct": 70.4,
+   "first_pay_pct": 28.9,
+   "days_first_pay": 143,
+   "losing_pct": 72.7,
+   "hole_p90": 504,
+   "payouts_year": 0.41,
+   "funded_lost_year": 1.06
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "M10",
+   "usd_month": 17.3,
+   "se": 0.34,
+   "med_month": -15.8,
+   "back_per_fee": 1.7,
+   "fees_year": 297,
+   "evals_year": 4.7,
+   "pass_pct": 38.3,
+   "days_pass": 32,
+   "eval_dead_pct": 61.7,
+   "first_pay_pct": 44.6,
+   "days_first_pay": 137,
+   "losing_pct": 57.3,
+   "hole_p90": 441,
+   "payouts_year": 0.71,
+   "funded_lost_year": 1.09
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "M25",
+   "usd_month": 62.2,
+   "se": 0.44,
+   "med_month": 45.7,
+   "back_per_fee": 4.23,
+   "fees_year": 231,
+   "evals_year": 3.7,
+   "pass_pct": 50.9,
+   "days_pass": 30,
+   "eval_dead_pct": 49.1,
+   "first_pay_pct": 67.9,
+   "days_first_pay": 124,
+   "losing_pct": 33.6,
+   "hole_p90": 378,
+   "payouts_year": 1.36,
+   "funded_lost_year": 0.96
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "M50",
+   "usd_month": 153.9,
+   "se": 0.5,
+   "med_month": 166.2,
+   "back_per_fee": 12.11,
+   "fees_year": 166,
+   "evals_year": 2.6,
+   "pass_pct": 69.5,
+   "days_pass": 27,
+   "eval_dead_pct": 30.5,
+   "first_pay_pct": 92.2,
+   "days_first_pay": 95,
+   "losing_pct": 8.4,
+   "hole_p90": 252,
+   "payouts_year": 2.72,
+   "funded_lost_year": 0.57
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "Y26",
+   "usd_month": 344.9,
+   "se": 0.54,
+   "med_month": 335.1,
+   "back_per_fee": 28.56,
+   "fees_year": 150,
+   "evals_year": 2.4,
+   "pass_pct": 93.0,
+   "days_pass": 20,
+   "eval_dead_pct": 7.0,
+   "first_pay_pct": 100.0,
+   "days_first_pay": 55,
+   "losing_pct": 0.0,
+   "hole_p90": 126,
+   "payouts_year": 5.72,
+   "funded_lost_year": 0.13
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "W",
+   "usd_month": -52.7,
+   "se": 0.33,
+   "med_month": -78.8,
+   "back_per_fee": 0.39,
+   "fees_year": 1034,
+   "evals_year": 16.4,
+   "pass_pct": 24.8,
+   "days_pass": 5,
+   "eval_dead_pct": 75.2,
+   "first_pay_pct": 40.1,
+   "days_first_pay": 124,
+   "losing_pct": 81.6,
+   "hole_p90": 1386,
+   "payouts_year": 0.54,
+   "funded_lost_year": 3.39
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "Z",
+   "usd_month": -28.6,
+   "se": 0.37,
+   "med_month": -54.5,
+   "back_per_fee": 0.61,
+   "fees_year": 872,
+   "evals_year": 13.8,
+   "pass_pct": 27.2,
+   "days_pass": 6,
+   "eval_dead_pct": 72.8,
+   "first_pay_pct": 48.0,
+   "days_first_pay": 121,
+   "losing_pct": 70.3,
+   "hole_p90": 1197,
+   "payouts_year": 0.7,
+   "funded_lost_year": 3.07
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "O",
+   "usd_month": -1.0,
+   "se": 0.41,
+   "med_month": -12.1,
+   "back_per_fee": 0.98,
+   "fees_year": 714,
+   "evals_year": 11.3,
+   "pass_pct": 30.5,
+   "days_pass": 6,
+   "eval_dead_pct": 69.5,
+   "first_pay_pct": 57.7,
+   "days_first_pay": 116,
+   "losing_pct": 56.1,
+   "hole_p90": 1071,
+   "payouts_year": 0.92,
+   "funded_lost_year": 2.72
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "M10",
+   "usd_month": 34.4,
+   "se": 0.47,
+   "med_month": 19.4,
+   "back_per_fee": 1.7,
+   "fees_year": 592,
+   "evals_year": 9.4,
+   "pass_pct": 34.4,
+   "days_pass": 7,
+   "eval_dead_pct": 65.6,
+   "first_pay_pct": 70.2,
+   "days_first_pay": 108,
+   "losing_pct": 39.7,
+   "hole_p90": 945,
+   "payouts_year": 1.31,
+   "funded_lost_year": 2.37
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "M25",
+   "usd_month": 94.9,
+   "se": 0.53,
+   "med_month": 96.6,
+   "back_per_fee": 3.58,
+   "fees_year": 441,
+   "evals_year": 7.0,
+   "pass_pct": 40.7,
+   "days_pass": 8,
+   "eval_dead_pct": 59.3,
+   "first_pay_pct": 84.7,
+   "days_first_pay": 94,
+   "losing_pct": 20.0,
+   "hole_p90": 756,
+   "payouts_year": 2.04,
+   "funded_lost_year": 1.79
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "M50",
+   "usd_month": 206.9,
+   "se": 0.56,
+   "med_month": 219.4,
+   "back_per_fee": 9.53,
+   "fees_year": 291,
+   "evals_year": 4.6,
+   "pass_pct": 53.0,
+   "days_pass": 9,
+   "eval_dead_pct": 47.0,
+   "first_pay_pct": 97.2,
+   "days_first_pay": 71,
+   "losing_pct": 3.5,
+   "hole_p90": 378,
+   "payouts_year": 3.57,
+   "funded_lost_year": 0.98
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "Y26",
+   "usd_month": 454.4,
+   "se": 0.56,
+   "med_month": 456.2,
+   "back_per_fee": 29.49,
+   "fees_year": 191,
+   "evals_year": 3.0,
+   "pass_pct": 83.5,
+   "days_pass": 11,
+   "eval_dead_pct": 16.5,
+   "first_pay_pct": 100.0,
+   "days_first_pay": 42,
+   "losing_pct": 0.0,
+   "hole_p90": 126,
+   "payouts_year": 7.26,
+   "funded_lost_year": 0.09
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "W",
+   "usd_month": -24.9,
+   "se": 0.34,
+   "med_month": -45.9,
+   "back_per_fee": 0.46,
+   "fees_year": 551,
+   "evals_year": 6.0,
+   "pass_pct": 19.4,
+   "days_pass": 47,
+   "eval_dead_pct": 80.5,
+   "first_pay_pct": 12.8,
+   "days_first_pay": 143,
+   "losing_pct": 87.3,
+   "hole_p90": 734,
+   "payouts_year": 0.17,
+   "funded_lost_year": 0.86
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "Z",
+   "usd_month": -8.7,
+   "se": 0.43,
+   "med_month": -38.2,
+   "back_per_fee": 0.79,
+   "fees_year": 487,
+   "evals_year": 5.3,
+   "pass_pct": 25.0,
+   "days_pass": 50,
+   "eval_dead_pct": 74.9,
+   "first_pay_pct": 17.7,
+   "days_first_pay": 140,
+   "losing_pct": 82.4,
+   "hole_p90": 643,
+   "payouts_year": 0.26,
+   "funded_lost_year": 0.94
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "O",
+   "usd_month": 17.7,
+   "se": 0.57,
+   "med_month": -30.6,
+   "back_per_fee": 1.5,
+   "fees_year": 422,
+   "evals_year": 4.6,
+   "pass_pct": 34.2,
+   "days_pass": 52,
+   "eval_dead_pct": 65.7,
+   "first_pay_pct": 25.8,
+   "days_first_pay": 139,
+   "losing_pct": 74.3,
+   "hole_p90": 551,
+   "payouts_year": 0.42,
+   "funded_lost_year": 1.07
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "M10",
+   "usd_month": 55.8,
+   "se": 0.74,
+   "med_month": -22.9,
+   "back_per_fee": 2.75,
+   "fees_year": 383,
+   "evals_year": 4.2,
+   "pass_pct": 44.6,
+   "days_pass": 50,
+   "eval_dead_pct": 55.4,
+   "first_pay_pct": 37.7,
+   "days_first_pay": 135,
+   "losing_pct": 62.3,
+   "hole_p90": 551,
+   "payouts_year": 0.69,
+   "funded_lost_year": 1.2
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "M25",
+   "usd_month": 135.7,
+   "se": 0.97,
+   "med_month": 94.7,
+   "back_per_fee": 5.98,
+   "fees_year": 327,
+   "evals_year": 3.6,
+   "pass_pct": 59.8,
+   "days_pass": 46,
+   "eval_dead_pct": 40.1,
+   "first_pay_pct": 57.2,
+   "days_first_pay": 124,
+   "losing_pct": 42.9,
+   "hole_p90": 459,
+   "payouts_year": 1.27,
+   "funded_lost_year": 1.23
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "M50",
+   "usd_month": 325.9,
+   "se": 1.21,
+   "med_month": 373.8,
+   "back_per_fee": 16.08,
+   "fees_year": 259,
+   "evals_year": 2.8,
+   "pass_pct": 80.8,
+   "days_pass": 39,
+   "eval_dead_pct": 19.2,
+   "first_pay_pct": 84.6,
+   "days_first_pay": 99,
+   "losing_pct": 15.4,
+   "hole_p90": 367,
+   "payouts_year": 2.69,
+   "funded_lost_year": 0.97
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "Y26",
+   "usd_month": 799.8,
+   "se": 1.21,
+   "med_month": 784.7,
+   "back_per_fee": 44.25,
+   "fees_year": 222,
+   "evals_year": 2.4,
+   "pass_pct": 98.9,
+   "days_pass": 27,
+   "eval_dead_pct": 1.1,
+   "first_pay_pct": 99.9,
+   "days_first_pay": 56,
+   "losing_pct": 0.1,
+   "hole_p90": 92,
+   "payouts_year": 6.31,
+   "funded_lost_year": 0.11
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "W",
+   "usd_month": -50.4,
+   "se": 0.69,
+   "med_month": -107.1,
+   "back_per_fee": 0.62,
+   "fees_year": 1594,
+   "evals_year": 17.4,
+   "pass_pct": 24.1,
+   "days_pass": 5,
+   "eval_dead_pct": 75.9,
+   "first_pay_pct": 45.4,
+   "days_first_pay": 120,
+   "losing_pct": 67.7,
+   "hole_p90": 2203,
+   "payouts_year": 0.64,
+   "funded_lost_year": 3.61
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "Z",
+   "usd_month": -5.9,
+   "se": 0.77,
+   "med_month": -19.7,
+   "back_per_fee": 0.95,
+   "fees_year": 1356,
+   "evals_year": 14.8,
+   "pass_pct": 26.9,
+   "days_pass": 5,
+   "eval_dead_pct": 73.1,
+   "first_pay_pct": 54.1,
+   "days_first_pay": 117,
+   "losing_pct": 55.0,
+   "hole_p90": 1928,
+   "payouts_year": 0.83,
+   "funded_lost_year": 3.31
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "O",
+   "usd_month": 49.9,
+   "se": 0.85,
+   "med_month": 31.5,
+   "back_per_fee": 1.54,
+   "fees_year": 1105,
+   "evals_year": 12.0,
+   "pass_pct": 30.1,
+   "days_pass": 6,
+   "eval_dead_pct": 69.9,
+   "first_pay_pct": 64.0,
+   "days_first_pay": 112,
+   "losing_pct": 40.9,
+   "hole_p90": 1652,
+   "payouts_year": 1.09,
+   "funded_lost_year": 2.9
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "M10",
+   "usd_month": 123.3,
+   "se": 0.96,
+   "med_month": 80.5,
+   "back_per_fee": 2.62,
+   "fees_year": 913,
+   "evals_year": 9.9,
+   "pass_pct": 34.0,
+   "days_pass": 6,
+   "eval_dead_pct": 66.0,
+   "first_pay_pct": 76.0,
+   "days_first_pay": 102,
+   "losing_pct": 27.2,
+   "hole_p90": 1469,
+   "payouts_year": 1.53,
+   "funded_lost_year": 2.51
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "M25",
+   "usd_month": 247.4,
+   "se": 1.07,
+   "med_month": 236.1,
+   "back_per_fee": 5.33,
+   "fees_year": 686,
+   "evals_year": 7.5,
+   "pass_pct": 40.2,
+   "days_pass": 7,
+   "eval_dead_pct": 59.8,
+   "first_pay_pct": 88.8,
+   "days_first_pay": 87,
+   "losing_pct": 12.5,
+   "hole_p90": 1102,
+   "payouts_year": 2.34,
+   "funded_lost_year": 1.92
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "M50",
+   "usd_month": 477.3,
+   "se": 1.16,
+   "med_month": 487.4,
+   "back_per_fee": 13.22,
+   "fees_year": 469,
+   "evals_year": 5.1,
+   "pass_pct": 51.8,
+   "days_pass": 7,
+   "eval_dead_pct": 48.2,
+   "first_pay_pct": 98.3,
+   "days_first_pay": 64,
+   "losing_pct": 1.9,
+   "hole_p90": 643,
+   "payouts_year": 3.95,
+   "funded_lost_year": 1.1
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "Y26",
+   "usd_month": 995.9,
+   "se": 1.2,
+   "med_month": 1026.4,
+   "back_per_fee": 38.86,
+   "fees_year": 316,
+   "evals_year": 3.4,
+   "pass_pct": 79.3,
+   "days_pass": 9,
+   "eval_dead_pct": 20.7,
+   "first_pay_pct": 100.0,
+   "days_first_pay": 38,
+   "losing_pct": 0.0,
+   "hole_p90": 184,
+   "payouts_year": 7.84,
+   "funded_lost_year": 0.15
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "W",
+   "usd_month": -23.5,
+   "se": 0.24,
+   "med_month": -32.4,
+   "back_per_fee": 0.27,
+   "fees_year": 384,
+   "evals_year": 4.0,
+   "pass_pct": 12.6,
+   "days_pass": 55,
+   "eval_dead_pct": 87.3,
+   "first_pay_pct": 5.4,
+   "days_first_pay": 142,
+   "losing_pct": 94.6,
+   "hole_p90": 486,
+   "payouts_year": 0.11,
+   "funded_lost_year": 0.32
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "Z",
+   "usd_month": -14.1,
+   "se": 0.31,
+   "med_month": -24.3,
+   "back_per_fee": 0.5,
+   "fees_year": 336,
+   "evals_year": 3.5,
+   "pass_pct": 18.1,
+   "days_pass": 59,
+   "eval_dead_pct": 81.6,
+   "first_pay_pct": 7.9,
+   "days_first_pay": 140,
+   "losing_pct": 92.1,
+   "hole_p90": 486,
+   "payouts_year": 0.17,
+   "funded_lost_year": 0.37
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "O",
+   "usd_month": -0.1,
+   "se": 0.44,
+   "med_month": -24.3,
+   "back_per_fee": 1.0,
+   "fees_year": 303,
+   "evals_year": 3.1,
+   "pass_pct": 26.3,
+   "days_pass": 61,
+   "eval_dead_pct": 73.1,
+   "first_pay_pct": 12.9,
+   "days_first_pay": 137,
+   "losing_pct": 87.1,
+   "hole_p90": 389,
+   "payouts_year": 0.31,
+   "funded_lost_year": 0.47
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "M10",
+   "usd_month": 15.0,
+   "se": 0.57,
+   "med_month": -24.3,
+   "back_per_fee": 1.66,
+   "fees_year": 274,
+   "evals_year": 2.8,
+   "pass_pct": 31.8,
+   "days_pass": 66,
+   "eval_dead_pct": 65.8,
+   "first_pay_pct": 16.7,
+   "days_first_pay": 137,
+   "losing_pct": 83.3,
+   "hole_p90": 389,
+   "payouts_year": 0.47,
+   "funded_lost_year": 0.48
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "M25",
+   "usd_month": 49.9,
+   "se": 0.84,
+   "med_month": -16.2,
+   "back_per_fee": 3.55,
+   "fees_year": 235,
+   "evals_year": 2.4,
+   "pass_pct": 43.2,
+   "days_pass": 74,
+   "eval_dead_pct": 52.4,
+   "first_pay_pct": 25.1,
+   "days_first_pay": 138,
+   "losing_pct": 74.9,
+   "hole_p90": 292,
+   "payouts_year": 0.88,
+   "funded_lost_year": 0.5
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "M50",
+   "usd_month": 176.8,
+   "se": 1.56,
+   "med_month": -8.1,
+   "back_per_fee": 12.75,
+   "fees_year": 181,
+   "evals_year": 1.9,
+   "pass_pct": 65.1,
+   "days_pass": 80,
+   "eval_dead_pct": 30.0,
+   "first_pay_pct": 45.7,
+   "days_first_pay": 132,
+   "losing_pct": 54.3,
+   "hole_p90": 292,
+   "payouts_year": 2.47,
+   "funded_lost_year": 0.45
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "Y26",
+   "usd_month": 986.6,
+   "se": 3.05,
+   "med_month": 1007.3,
+   "back_per_fee": 118.67,
+   "fees_year": 101,
+   "evals_year": 1.0,
+   "pass_pct": 96.5,
+   "days_pass": 69,
+   "eval_dead_pct": 1.0,
+   "first_pay_pct": 90.3,
+   "days_first_pay": 100,
+   "losing_pct": 9.7,
+   "hole_p90": 97,
+   "payouts_year": 12.9,
+   "funded_lost_year": 0.03
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "W",
+   "usd_month": -33.2,
+   "se": 0.38,
+   "med_month": -48.6,
+   "back_per_fee": 0.27,
+   "fees_year": 543,
+   "evals_year": 5.6,
+   "pass_pct": 8.6,
+   "days_pass": 68,
+   "eval_dead_pct": 90.7,
+   "first_pay_pct": 4.7,
+   "days_first_pay": 146,
+   "losing_pct": 95.5,
+   "hole_p90": 778,
+   "payouts_year": 0.08,
+   "funded_lost_year": 0.33
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "Z",
+   "usd_month": -18.7,
+   "se": 0.49,
+   "med_month": -40.5,
+   "back_per_fee": 0.51,
+   "fees_year": 462,
+   "evals_year": 4.8,
+   "pass_pct": 13.9,
+   "days_pass": 75,
+   "eval_dead_pct": 84.9,
+   "first_pay_pct": 7.5,
+   "days_first_pay": 148,
+   "losing_pct": 92.7,
+   "hole_p90": 680,
+   "payouts_year": 0.13,
+   "funded_lost_year": 0.43
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "O",
+   "usd_month": -2.8,
+   "se": 0.64,
+   "med_month": -32.4,
+   "back_per_fee": 0.92,
+   "fees_year": 405,
+   "evals_year": 4.2,
+   "pass_pct": 20.3,
+   "days_pass": 80,
+   "eval_dead_pct": 77.8,
+   "first_pay_pct": 10.6,
+   "days_first_pay": 148,
+   "losing_pct": 89.5,
+   "hole_p90": 583,
+   "payouts_year": 0.2,
+   "funded_lost_year": 0.54
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "M10",
+   "usd_month": 16.0,
+   "se": 0.78,
+   "med_month": -32.4,
+   "back_per_fee": 1.52,
+   "fees_year": 373,
+   "evals_year": 3.8,
+   "pass_pct": 27.3,
+   "days_pass": 82,
+   "eval_dead_pct": 70.6,
+   "first_pay_pct": 15.5,
+   "days_first_pay": 145,
+   "losing_pct": 84.6,
+   "hole_p90": 486,
+   "payouts_year": 0.32,
+   "funded_lost_year": 0.65
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "M25",
+   "usd_month": 56.6,
+   "se": 1.06,
+   "med_month": -24.3,
+   "back_per_fee": 3.06,
+   "fees_year": 330,
+   "evals_year": 3.4,
+   "pass_pct": 39.8,
+   "days_pass": 84,
+   "eval_dead_pct": 58.0,
+   "first_pay_pct": 24.8,
+   "days_first_pay": 142,
+   "losing_pct": 75.2,
+   "hole_p90": 486,
+   "payouts_year": 0.6,
+   "funded_lost_year": 0.83
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "M50",
+   "usd_month": 187.9,
+   "se": 1.81,
+   "med_month": -16.2,
+   "back_per_fee": 9.25,
+   "fees_year": 273,
+   "evals_year": 2.8,
+   "pass_pct": 63.6,
+   "days_pass": 83,
+   "eval_dead_pct": 34.4,
+   "first_pay_pct": 45.4,
+   "days_first_pay": 133,
+   "losing_pct": 54.6,
+   "hole_p90": 389,
+   "payouts_year": 1.59,
+   "funded_lost_year": 1.05
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "Y26",
+   "usd_month": 1099.9,
+   "se": 4.51,
+   "med_month": 940.7,
+   "back_per_fee": 79.28,
+   "fees_year": 169,
+   "evals_year": 1.7,
+   "pass_pct": 98.2,
+   "days_pass": 68,
+   "eval_dead_pct": 1.5,
+   "first_pay_pct": 90.0,
+   "days_first_pay": 98,
+   "losing_pct": 10.0,
+   "hole_p90": 194,
+   "payouts_year": 8.79,
+   "funded_lost_year": 0.72
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "W",
+   "usd_month": -38.8,
+   "se": 0.72,
+   "med_month": -68.8,
+   "back_per_fee": 0.5,
+   "fees_year": 931,
+   "evals_year": 5.6,
+   "pass_pct": 16.1,
+   "days_pass": 36,
+   "eval_dead_pct": 83.9,
+   "first_pay_pct": 12.7,
+   "days_first_pay": 133,
+   "losing_pct": 88.7,
+   "hole_p90": 1320,
+   "payouts_year": 0.29,
+   "funded_lost_year": 0.6
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "Z",
+   "usd_month": -10.2,
+   "se": 0.91,
+   "med_month": -68.8,
+   "back_per_fee": 0.85,
+   "fees_year": 816,
+   "evals_year": 4.9,
+   "pass_pct": 20.9,
+   "days_pass": 38,
+   "eval_dead_pct": 79.1,
+   "first_pay_pct": 17.1,
+   "days_first_pay": 131,
+   "losing_pct": 84.5,
+   "hole_p90": 1155,
+   "payouts_year": 0.44,
+   "funded_lost_year": 0.65
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "O",
+   "usd_month": 36.2,
+   "se": 1.21,
+   "med_month": -55.0,
+   "back_per_fee": 1.62,
+   "fees_year": 699,
+   "evals_year": 4.2,
+   "pass_pct": 29.1,
+   "days_pass": 40,
+   "eval_dead_pct": 70.9,
+   "first_pay_pct": 24.5,
+   "days_first_pay": 128,
+   "losing_pct": 76.8,
+   "hole_p90": 990,
+   "payouts_year": 0.72,
+   "funded_lost_year": 0.74
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "M10",
+   "usd_month": 94.0,
+   "se": 1.59,
+   "med_month": -41.2,
+   "back_per_fee": 2.86,
+   "fees_year": 606,
+   "evals_year": 3.7,
+   "pass_pct": 35.9,
+   "days_pass": 42,
+   "eval_dead_pct": 63.0,
+   "first_pay_pct": 31.3,
+   "days_first_pay": 125,
+   "losing_pct": 69.8,
+   "hole_p90": 825,
+   "payouts_year": 1.1,
+   "funded_lost_year": 0.74
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "M25",
+   "usd_month": 223.2,
+   "se": 2.32,
+   "med_month": -27.5,
+   "back_per_fee": 6.5,
+   "fees_year": 487,
+   "evals_year": 3.0,
+   "pass_pct": 48.6,
+   "days_pass": 47,
+   "eval_dead_pct": 49.5,
+   "first_pay_pct": 43.9,
+   "days_first_pay": 121,
+   "losing_pct": 56.8,
+   "hole_p90": 660,
+   "payouts_year": 2.02,
+   "funded_lost_year": 0.72
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "M50",
+   "usd_month": 652.9,
+   "se": 4.11,
+   "med_month": 363.8,
+   "back_per_fee": 24.26,
+   "fees_year": 337,
+   "evals_year": 2.0,
+   "pass_pct": 70.5,
+   "days_pass": 51,
+   "eval_dead_pct": 28.2,
+   "first_pay_pct": 67.4,
+   "days_first_pay": 107,
+   "losing_pct": 32.8,
+   "hole_p90": 495,
+   "payouts_year": 5.18,
+   "funded_lost_year": 0.54
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "Y26",
+   "usd_month": 2881.3,
+   "se": 6.85,
+   "med_month": 2905.6,
+   "back_per_fee": 200.61,
+   "fees_year": 173,
+   "evals_year": 1.0,
+   "pass_pct": 96.7,
+   "days_pass": 45,
+   "eval_dead_pct": 3.3,
+   "first_pay_pct": 97.5,
+   "days_first_pay": 73,
+   "losing_pct": 2.5,
+   "hole_p90": 165,
+   "payouts_year": 21.54,
+   "funded_lost_year": 0.02
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "W",
+   "usd_month": -55.5,
+   "se": 0.81,
+   "med_month": -82.5,
+   "back_per_fee": 0.35,
+   "fees_year": 1030,
+   "evals_year": 6.2,
+   "pass_pct": 8.6,
+   "days_pass": 64,
+   "eval_dead_pct": 90.9,
+   "first_pay_pct": 6.7,
+   "days_first_pay": 148,
+   "losing_pct": 94.1,
+   "hole_p90": 1485,
+   "payouts_year": 0.12,
+   "funded_lost_year": 0.37
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "Z",
+   "usd_month": -25.9,
+   "se": 1.03,
+   "med_month": -68.8,
+   "back_per_fee": 0.65,
+   "fees_year": 880,
+   "evals_year": 5.3,
+   "pass_pct": 13.6,
+   "days_pass": 71,
+   "eval_dead_pct": 85.6,
+   "first_pay_pct": 9.9,
+   "days_first_pay": 147,
+   "losing_pct": 90.8,
+   "hole_p90": 1320,
+   "payouts_year": 0.19,
+   "funded_lost_year": 0.47
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "O",
+   "usd_month": 13.0,
+   "se": 1.34,
+   "med_month": -55.0,
+   "back_per_fee": 1.21,
+   "fees_year": 751,
+   "evals_year": 4.5,
+   "pass_pct": 20.8,
+   "days_pass": 76,
+   "eval_dead_pct": 77.8,
+   "first_pay_pct": 14.2,
+   "days_first_pay": 144,
+   "losing_pct": 86.4,
+   "hole_p90": 1155,
+   "payouts_year": 0.29,
+   "funded_lost_year": 0.6
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "M10",
+   "usd_month": 70.0,
+   "se": 1.75,
+   "med_month": -55.0,
+   "back_per_fee": 2.24,
+   "fees_year": 678,
+   "evals_year": 4.1,
+   "pass_pct": 30.3,
+   "days_pass": 76,
+   "eval_dead_pct": 68.2,
+   "first_pay_pct": 22.2,
+   "days_first_pay": 142,
+   "losing_pct": 78.6,
+   "hole_p90": 990,
+   "payouts_year": 0.51,
+   "funded_lost_year": 0.78
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "M25",
+   "usd_month": 196.2,
+   "se": 2.5,
+   "med_month": -41.2,
+   "back_per_fee": 4.98,
+   "fees_year": 592,
+   "evals_year": 3.6,
+   "pass_pct": 47.2,
+   "days_pass": 74,
+   "eval_dead_pct": 51.6,
+   "first_pay_pct": 36.6,
+   "days_first_pay": 134,
+   "losing_pct": 64.2,
+   "hole_p90": 825,
+   "payouts_year": 1.04,
+   "funded_lost_year": 1.04
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "M50",
+   "usd_month": 602.5,
+   "se": 4.31,
+   "med_month": 247.6,
+   "back_per_fee": 15.8,
+   "fees_year": 489,
+   "evals_year": 3.0,
+   "pass_pct": 73.7,
+   "days_pass": 66,
+   "eval_dead_pct": 25.9,
+   "first_pay_pct": 64.6,
+   "days_first_pay": 116,
+   "losing_pct": 35.9,
+   "hole_p90": 660,
+   "payouts_year": 2.84,
+   "funded_lost_year": 1.31
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "Y26",
+   "usd_month": 3008.5,
+   "se": 9.55,
+   "med_month": 2798.5,
+   "back_per_fee": 136.72,
+   "fees_year": 266,
+   "evals_year": 1.6,
+   "pass_pct": 99.1,
+   "days_pass": 45,
+   "eval_dead_pct": 0.9,
+   "first_pay_pct": 97.4,
+   "days_first_pay": 70,
+   "losing_pct": 2.7,
+   "hole_p90": 330,
+   "payouts_year": 13.61,
+   "funded_lost_year": 0.6
+  }
+ ],
+ "tickets": [
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "W",
+   "ev": -36.7,
+   "back": 0.42,
+   "pass": 18.2,
+   "days_pass": 31,
+   "paid": 2.9,
+   "days_paid": 81,
+   "if_paid": 902
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "Z",
+   "ev": -18.3,
+   "back": 0.71,
+   "pass": 22.5,
+   "days_pass": 33,
+   "paid": 4.7,
+   "days_paid": 84,
+   "if_paid": 955
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "O",
+   "ev": 18.1,
+   "back": 1.29,
+   "pass": 29.6,
+   "days_pass": 34,
+   "paid": 7.5,
+   "days_paid": 84,
+   "if_paid": 1082
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "M10",
+   "ev": 102.1,
+   "back": 2.62,
+   "pass": 38.3,
+   "days_pass": 32,
+   "paid": 13.1,
+   "days_paid": 82,
+   "if_paid": 1260
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "M25",
+   "ev": 331.5,
+   "back": 6.26,
+   "pass": 50.9,
+   "days_pass": 30,
+   "paid": 24.8,
+   "days_paid": 79,
+   "if_paid": 1592
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "M50",
+   "ev": 1031.9,
+   "back": 17.38,
+   "pass": 69.5,
+   "days_pass": 27,
+   "paid": 49.3,
+   "days_paid": 70,
+   "if_paid": 2223
+  },
+  {
+   "plan": "B25",
+   "rule": "live",
+   "level": "Y26",
+   "ev": 2541.2,
+   "back": 41.34,
+   "pass": 93.0,
+   "days_pass": 20,
+   "paid": 88.1,
+   "days_paid": 52,
+   "if_paid": 2956
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "W",
+   "ev": -34.3,
+   "back": 0.46,
+   "pass": 24.8,
+   "days_pass": 5,
+   "paid": 3.0,
+   "days_paid": 32,
+   "if_paid": 946
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "Z",
+   "ev": -13.8,
+   "back": 0.78,
+   "pass": 27.2,
+   "days_pass": 6,
+   "paid": 4.7,
+   "days_paid": 36,
+   "if_paid": 1054
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "O",
+   "ev": 19.4,
+   "back": 1.31,
+   "pass": 30.5,
+   "days_pass": 6,
+   "paid": 6.8,
+   "days_paid": 39,
+   "if_paid": 1211
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "M10",
+   "ev": 85.1,
+   "back": 2.35,
+   "pass": 34.4,
+   "days_pass": 7,
+   "paid": 10.0,
+   "days_paid": 40,
+   "if_paid": 1475
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "M25",
+   "ev": 253.2,
+   "back": 5.02,
+   "pass": 40.7,
+   "days_pass": 8,
+   "paid": 16.7,
+   "days_paid": 41,
+   "if_paid": 1891
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "M50",
+   "ev": 791.3,
+   "back": 13.56,
+   "pass": 53.0,
+   "days_pass": 9,
+   "paid": 33.3,
+   "days_paid": 41,
+   "if_paid": 2563
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "level": "Y26",
+   "ev": 2439.2,
+   "back": 39.72,
+   "pass": 83.5,
+   "days_pass": 11,
+   "paid": 80.6,
+   "days_paid": 38,
+   "if_paid": 3103
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "W",
+   "ev": -34.5,
+   "back": 0.62,
+   "pass": 19.4,
+   "days_pass": 47,
+   "paid": 2.8,
+   "days_paid": 69,
+   "if_paid": 2025
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "Z",
+   "ev": 13.5,
+   "back": 1.15,
+   "pass": 25.0,
+   "days_pass": 50,
+   "paid": 4.5,
+   "days_paid": 72,
+   "if_paid": 2316
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "O",
+   "ev": 114.5,
+   "back": 2.25,
+   "pass": 34.2,
+   "days_pass": 52,
+   "paid": 7.9,
+   "days_paid": 75,
+   "if_paid": 2619
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "M10",
+   "ev": 287.1,
+   "back": 4.13,
+   "pass": 44.6,
+   "days_pass": 50,
+   "paid": 12.8,
+   "days_paid": 74,
+   "if_paid": 2955
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "M25",
+   "ev": 739.0,
+   "back": 9.05,
+   "pass": 59.8,
+   "days_pass": 46,
+   "paid": 23.4,
+   "days_paid": 73,
+   "if_paid": 3551
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "M50",
+   "ev": 2113.0,
+   "back": 24.02,
+   "pass": 80.8,
+   "days_pass": 39,
+   "paid": 47.4,
+   "days_paid": 68,
+   "if_paid": 4650
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "level": "Y26",
+   "ev": 5715.7,
+   "back": 63.26,
+   "pass": 98.9,
+   "days_pass": 27,
+   "paid": 94.5,
+   "days_paid": 54,
+   "if_paid": 6144
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "W",
+   "ev": -23.9,
+   "back": 0.74,
+   "pass": 24.1,
+   "days_pass": 5,
+   "paid": 3.3,
+   "days_paid": 31,
+   "if_paid": 2033
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "Z",
+   "ev": 18.5,
+   "back": 1.2,
+   "pass": 26.9,
+   "days_pass": 5,
+   "paid": 4.8,
+   "days_paid": 33,
+   "if_paid": 2305
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "O",
+   "ev": 93.7,
+   "back": 2.02,
+   "pass": 30.1,
+   "days_pass": 6,
+   "paid": 7.0,
+   "days_paid": 36,
+   "if_paid": 2646
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "M10",
+   "ev": 227.0,
+   "back": 3.47,
+   "pass": 34.0,
+   "days_pass": 6,
+   "paid": 10.1,
+   "days_paid": 36,
+   "if_paid": 3142
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "M25",
+   "ev": 570.5,
+   "back": 7.21,
+   "pass": 40.2,
+   "days_pass": 7,
+   "paid": 16.8,
+   "days_paid": 36,
+   "if_paid": 3934
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "M50",
+   "ev": 1597.5,
+   "back": 18.4,
+   "pass": 51.8,
+   "days_pass": 7,
+   "paid": 32.2,
+   "days_paid": 36,
+   "if_paid": 5241
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "level": "Y26",
+   "ev": 4591.4,
+   "back": 51.02,
+   "pass": 79.3,
+   "days_pass": 9,
+   "paid": 75.2,
+   "days_paid": 34,
+   "if_paid": 6225
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "W",
+   "ev": -62.1,
+   "back": 0.36,
+   "pass": 12.6,
+   "days_pass": 55,
+   "paid": 1.8,
+   "days_paid": 71,
+   "if_paid": 1943
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "Z",
+   "ev": -27.8,
+   "back": 0.71,
+   "pass": 18.1,
+   "days_pass": 59,
+   "paid": 3.2,
+   "days_paid": 79,
+   "if_paid": 2164
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "O",
+   "ev": 51.3,
+   "back": 1.53,
+   "pass": 26.3,
+   "days_pass": 61,
+   "paid": 6.0,
+   "days_paid": 83,
+   "if_paid": 2493
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "M10",
+   "ev": 147.2,
+   "back": 2.51,
+   "pass": 31.8,
+   "days_pass": 66,
+   "paid": 8.5,
+   "days_paid": 89,
+   "if_paid": 2866
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "M25",
+   "ev": 448.0,
+   "back": 5.61,
+   "pass": 43.2,
+   "days_pass": 74,
+   "paid": 15.3,
+   "days_paid": 101,
+   "if_paid": 3571
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "M50",
+   "ev": 1773.5,
+   "back": 19.25,
+   "pass": 65.1,
+   "days_pass": 80,
+   "paid": 34.9,
+   "days_paid": 110,
+   "if_paid": 5356
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "level": "Y26",
+   "ev": 11787.2,
+   "back": 122.27,
+   "pass": 96.5,
+   "days_pass": 69,
+   "paid": 89.4,
+   "days_paid": 99,
+   "if_paid": 13292
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "W",
+   "ev": -59.1,
+   "back": 0.39,
+   "pass": 8.6,
+   "days_pass": 68,
+   "paid": 1.2,
+   "days_paid": 81,
+   "if_paid": 3085
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "Z",
+   "ev": -25.9,
+   "back": 0.73,
+   "pass": 13.9,
+   "days_pass": 75,
+   "paid": 2.3,
+   "days_paid": 86,
+   "if_paid": 3115
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "O",
+   "ev": 36.8,
+   "back": 1.38,
+   "pass": 20.3,
+   "days_pass": 80,
+   "paid": 3.8,
+   "days_paid": 93,
+   "if_paid": 3501
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "M10",
+   "ev": 128.2,
+   "back": 2.32,
+   "pass": 27.3,
+   "days_pass": 82,
+   "paid": 6.2,
+   "days_paid": 94,
+   "if_paid": 3629
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "M25",
+   "ev": 355.0,
+   "back": 4.65,
+   "pass": 39.8,
+   "days_pass": 84,
+   "paid": 11.5,
+   "days_paid": 95,
+   "if_paid": 3940
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "M50",
+   "ev": 1321.9,
+   "back": 14.6,
+   "pass": 63.6,
+   "days_pass": 83,
+   "paid": 26.4,
+   "days_paid": 98,
+   "if_paid": 5369
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "level": "Y26",
+   "ev": 11157.3,
+   "back": 115.79,
+   "pass": 98.2,
+   "days_pass": 68,
+   "paid": 78.0,
+   "days_paid": 90,
+   "if_paid": 14431
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "W",
+   "ev": -64.0,
+   "back": 0.61,
+   "pass": 16.1,
+   "days_pass": 36,
+   "paid": 2.8,
+   "days_paid": 51,
+   "if_paid": 3597
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "Z",
+   "ev": 19.5,
+   "back": 1.12,
+   "pass": 20.9,
+   "days_pass": 38,
+   "paid": 4.5,
+   "days_paid": 55,
+   "if_paid": 4073
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "O",
+   "ev": 204.1,
+   "back": 2.24,
+   "pass": 29.1,
+   "days_pass": 40,
+   "paid": 7.8,
+   "days_paid": 59,
+   "if_paid": 4754
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "M10",
+   "ev": 505.8,
+   "back": 4.07,
+   "pass": 35.9,
+   "days_pass": 42,
+   "paid": 11.7,
+   "days_paid": 63,
+   "if_paid": 5747
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "M25",
+   "ev": 1414.8,
+   "back": 9.57,
+   "pass": 48.6,
+   "days_pass": 47,
+   "paid": 20.8,
+   "days_paid": 72,
+   "if_paid": 7582
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "M50",
+   "ev": 5592.9,
+   "back": 34.9,
+   "pass": 70.5,
+   "days_pass": 51,
+   "paid": 45.0,
+   "days_paid": 81,
+   "if_paid": 12807
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "level": "Y26",
+   "ev": 33726.5,
+   "back": 205.4,
+   "pass": 96.7,
+   "days_pass": 45,
+   "paid": 94.0,
+   "days_paid": 71,
+   "if_paid": 36060
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "W",
+   "ev": -84.0,
+   "back": 0.49,
+   "pass": 8.6,
+   "days_pass": 64,
+   "paid": 1.5,
+   "days_paid": 74,
+   "if_paid": 5587
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "Z",
+   "ev": -10.7,
+   "back": 0.94,
+   "pass": 13.6,
+   "days_pass": 71,
+   "paid": 2.7,
+   "days_paid": 82,
+   "if_paid": 5802
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "O",
+   "ev": 123.9,
+   "back": 1.75,
+   "pass": 20.8,
+   "days_pass": 76,
+   "paid": 4.7,
+   "days_paid": 89,
+   "if_paid": 6147
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "M10",
+   "ev": 384.4,
+   "back": 3.33,
+   "pass": 30.3,
+   "days_pass": 76,
+   "paid": 8.3,
+   "days_paid": 87,
+   "if_paid": 6627
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "M25",
+   "ev": 1092.9,
+   "back": 7.62,
+   "pass": 47.2,
+   "days_pass": 74,
+   "paid": 16.3,
+   "days_paid": 87,
+   "if_paid": 7713
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "M50",
+   "ev": 3791.3,
+   "back": 23.98,
+   "pass": 73.7,
+   "days_pass": 66,
+   "paid": 36.1,
+   "days_paid": 81,
+   "if_paid": 10953
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "level": "Y26",
+   "ev": 30508.5,
+   "back": 185.9,
+   "pass": 99.1,
+   "days_pass": 45,
+   "paid": 86.1,
+   "days_paid": 65,
+   "if_paid": 35638
+  }
+ ],
+ "edge": [
+  {
+   "plan": "B25",
+   "rule": "live",
+   "break_even_r": 0.061,
+   "points": [
+    [
+     -0.15,
+     -50
+    ],
+    [
+     -0.1,
+     -40
+    ],
+    [
+     -0.05,
+     -30
+    ],
+    [
+     0,
+     -18
+    ],
+    [
+     0.05,
+     -4
+    ],
+    [
+     0.1,
+     13
+    ],
+    [
+     0.15,
+     38
+    ],
+    [
+     0.2,
+     67
+    ],
+    [
+     0.3,
+     138
+    ],
+    [
+     0.4,
+     211
+    ]
+   ]
+  },
+  {
+   "plan": "B25",
+   "rule": "fixed $",
+   "break_even_r": 0.054,
+   "points": [
+    [
+     -0.15,
+     -87
+    ],
+    [
+     -0.1,
+     -70
+    ],
+    [
+     -0.05,
+     -50
+    ],
+    [
+     0,
+     -28
+    ],
+    [
+     0.05,
+     -3
+    ],
+    [
+     0.1,
+     27
+    ],
+    [
+     0.15,
+     58
+    ],
+    [
+     0.2,
+     94
+    ],
+    [
+     0.3,
+     171
+    ],
+    [
+     0.4,
+     253
+    ]
+   ]
+  },
+  {
+   "plan": "B50",
+   "rule": "live",
+   "break_even_r": 0.014,
+   "points": [
+    [
+     -0.15,
+     -50
+    ],
+    [
+     -0.1,
+     -39
+    ],
+    [
+     -0.05,
+     -25
+    ],
+    [
+     0,
+     -7
+    ],
+    [
+     0.05,
+     17
+    ],
+    [
+     0.1,
+     49
+    ],
+    [
+     0.15,
+     95
+    ],
+    [
+     0.2,
+     159
+    ],
+    [
+     0.3,
+     331
+    ],
+    [
+     0.4,
+     544
+    ]
+   ]
+  },
+  {
+   "plan": "B50",
+   "rule": "fixed $",
+   "break_even_r": 0.004,
+   "points": [
+    [
+     -0.15,
+     -117
+    ],
+    [
+     -0.1,
+     -84
+    ],
+    [
+     -0.05,
+     -47
+    ],
+    [
+     0,
+     -5
+    ],
+    [
+     0.05,
+     47
+    ],
+    [
+     0.1,
+     106
+    ],
+    [
+     0.15,
+     171
+    ],
+    [
+     0.2,
+     242
+    ],
+    [
+     0.3,
+     399
+    ],
+    [
+     0.4,
+     572
+    ]
+   ]
+  },
+  {
+   "plan": "R25",
+   "rule": "live",
+   "break_even_r": 0.047,
+   "points": [
+    [
+     -0.15,
+     -33
+    ],
+    [
+     -0.1,
+     -28
+    ],
+    [
+     -0.05,
+     -22
+    ],
+    [
+     0,
+     -13
+    ],
+    [
+     0.05,
+     1
+    ],
+    [
+     0.1,
+     22
+    ],
+    [
+     0.15,
+     54
+    ],
+    [
+     0.2,
+     107
+    ],
+    [
+     0.3,
+     309
+    ],
+    [
+     0.4,
+     708
+    ]
+   ]
+  },
+  {
+   "plan": "R25",
+   "rule": "fixed $",
+   "break_even_r": 0.055,
+   "points": [
+    [
+     -0.15,
+     -48
+    ],
+    [
+     -0.1,
+     -39
+    ],
+    [
+     -0.05,
+     -29
+    ],
+    [
+     0,
+     -17
+    ],
+    [
+     0.05,
+     -2
+    ],
+    [
+     0.1,
+     18
+    ],
+    [
+     0.15,
+     47
+    ],
+    [
+     0.2,
+     89
+    ],
+    [
+     0.3,
+     264
+    ],
+    [
+     0.4,
+     687
+    ]
+   ]
+  },
+  {
+   "plan": "R50",
+   "rule": "live",
+   "break_even_r": 0.006,
+   "points": [
+    [
+     -0.15,
+     -81
+    ],
+    [
+     -0.1,
+     -62
+    ],
+    [
+     -0.05,
+     -37
+    ],
+    [
+     0,
+     -5
+    ],
+    [
+     0.05,
+     39
+    ],
+    [
+     0.1,
+     104
+    ],
+    [
+     0.15,
+     198
+    ],
+    [
+     0.2,
+     344
+    ],
+    [
+     0.3,
+     865
+    ],
+    [
+     0.4,
+     1818
+    ]
+   ]
+  },
+  {
+   "plan": "R50",
+   "rule": "fixed $",
+   "break_even_r": 0.031,
+   "points": [
+    [
+     -0.15,
+     -95
+    ],
+    [
+     -0.1,
+     -76
+    ],
+    [
+     -0.05,
+     -50
+    ],
+    [
+     0,
+     -23
+    ],
+    [
+     0.05,
+     14
+    ],
+    [
+     0.1,
+     65
+    ],
+    [
+     0.15,
+     139
+    ],
+    [
+     0.2,
+     254
+    ],
+    [
+     0.3,
+     697
+    ],
+    [
+     0.4,
+     1761
+    ]
+   ]
+  }
+ ],
+ "payout": [
+  {
+   "plan": "B25",
+   "rule": "minimum every time",
+   "W": [
+    -52.6,
+    40.1,
+    124,
+    81.6
+   ],
+   "Z": [
+    -28.5,
+    48.0,
+    121,
+    70.3
+   ],
+   "O": [
+    -0.9,
+    57.7,
+    116,
+    56.1
+   ],
+   "M10": [
+    34.6,
+    70.2,
+    108,
+    39.7
+   ],
+   "M25": [
+    95.3,
+    84.7,
+    94,
+    19.9
+   ],
+   "M50": [
+    207.5,
+    97.2,
+    71,
+    3.5
+   ],
+   "Y26": [
+    456.0,
+    100.0,
+    42,
+    0.0
+   ]
+  },
+  {
+   "plan": "B25",
+   "rule": "first small then max",
+   "W": [
+    -52.7,
+    40.1,
+    124,
+    81.6
+   ],
+   "Z": [
+    -28.6,
+    48.0,
+    121,
+    70.3
+   ],
+   "O": [
+    -1.0,
+    57.7,
+    116,
+    56.1
+   ],
+   "M10": [
+    34.4,
+    70.2,
+    108,
+    39.7
+   ],
+   "M25": [
+    94.9,
+    84.7,
+    94,
+    20.0
+   ],
+   "M50": [
+    206.9,
+    97.2,
+    71,
+    3.5
+   ],
+   "Y26": [
+    454.4,
+    100.0,
+    42,
+    0.0
+   ]
+  },
+  {
+   "plan": "B25",
+   "rule": "max every time",
+   "W": [
+    -54.1,
+    36.0,
+    128,
+    81.7
+   ],
+   "Z": [
+    -29.8,
+    44.4,
+    125,
+    70.0
+   ],
+   "O": [
+    -2.0,
+    54.2,
+    120,
+    55.4
+   ],
+   "M10": [
+    33.6,
+    67.3,
+    113,
+    39.0
+   ],
+   "M25": [
+    94.6,
+    83.0,
+    99,
+    19.4
+   ],
+   "M50": [
+    207.4,
+    96.7,
+    75,
+    3.5
+   ],
+   "Y26": [
+    457.3,
+    100.0,
+    45,
+    0.0
+   ]
+  },
+  {
+   "plan": "B50",
+   "rule": "minimum every time",
+   "W": [
+    -50.3,
+    45.4,
+    120,
+    67.7
+   ],
+   "Z": [
+    -5.8,
+    54.1,
+    117,
+    55.0
+   ],
+   "O": [
+    50.1,
+    64.0,
+    112,
+    40.8
+   ],
+   "M10": [
+    123.6,
+    76.0,
+    102,
+    27.2
+   ],
+   "M25": [
+    247.8,
+    88.8,
+    87,
+    12.5
+   ],
+   "M50": [
+    478.2,
+    98.3,
+    64,
+    1.9
+   ],
+   "Y26": [
+    998.2,
+    100.0,
+    38,
+    0.0
+   ]
+  },
+  {
+   "plan": "B50",
+   "rule": "first small then max",
+   "W": [
+    -50.4,
+    45.4,
+    120,
+    67.7
+   ],
+   "Z": [
+    -5.9,
+    54.1,
+    117,
+    55.0
+   ],
+   "O": [
+    49.9,
+    64.0,
+    112,
+    40.9
+   ],
+   "M10": [
+    123.3,
+    76.0,
+    102,
+    27.2
+   ],
+   "M25": [
+    247.4,
+    88.8,
+    87,
+    12.5
+   ],
+   "M50": [
+    477.3,
+    98.3,
+    64,
+    1.9
+   ],
+   "Y26": [
+    995.9,
+    100.0,
+    38,
+    0.0
+   ]
+  },
+  {
+   "plan": "B50",
+   "rule": "max every time",
+   "W": [
+    -52.2,
+    43.0,
+    122,
+    67.1
+   ],
+   "Z": [
+    -7.5,
+    51.9,
+    119,
+    54.3
+   ],
+   "O": [
+    48.3,
+    62.1,
+    114,
+    40.5
+   ],
+   "M10": [
+    121.9,
+    74.4,
+    105,
+    26.9
+   ],
+   "M25": [
+    246.6,
+    87.7,
+    89,
+    12.6
+   ],
+   "M50": [
+    477.6,
+    98.0,
+    66,
+    2.0
+   ],
+   "Y26": [
+    999.4,
+    100.0,
+    40,
+    0.0
+   ]
+  }
+ ],
+ "stop": []
+}

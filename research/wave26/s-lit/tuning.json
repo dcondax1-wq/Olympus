@@ -1,0 +1,115 @@
+{
+ "settings": 450,
+ "spans": {
+  "H1": {
+   "live_month": 5191,
+   "live_R": 0.766,
+   "middle_month": 1484,
+   "middle_R": 0.26,
+   "p10_p90_month": [
+    -36,
+    4341
+   ],
+   "make_money_pct": 90,
+   "live_beats_pct_by_dollars": 95,
+   "live_beats_pct_by_R": 97
+  },
+  "H2": {
+   "live_month": 2622,
+   "live_R": 0.749,
+   "middle_month": -424,
+   "middle_R": 0.07,
+   "p10_p90_month": [
+    -1253,
+    1204
+   ],
+   "make_money_pct": 34,
+   "live_beats_pct_by_dollars": 100,
+   "live_beats_pct_by_R": 99
+  },
+  "FRESH": {
+   "live_month": -836,
+   "live_R": -0.581,
+   "middle_month": -148,
+   "middle_R": -0.1,
+   "p10_p90_month": [
+    -1323,
+    1818
+   ],
+   "make_money_pct": 46,
+   "live_beats_pct_by_dollars": 24,
+   "live_beats_pct_by_R": 26
+  },
+  "REF": {
+   "live_month": -74,
+   "live_R": 0.02,
+   "middle_month": -49,
+   "middle_R": 0.0,
+   "p10_p90_month": [
+    -495,
+    421
+   ],
+   "make_money_pct": 45,
+   "live_beats_pct_by_dollars": 48,
+   "live_beats_pct_by_R": 59
+  }
+ },
+ "after_picking_on_H1": {
+  "H1": {
+   "best_tenth_month": 5580,
+   "all_others_month": 1437
+  },
+  "H2": {
+   "best_tenth_month": -149,
+   "all_others_month": -229
+  },
+  "FRESH": {
+   "best_tenth_month": 716,
+   "all_others_month": 2
+  },
+  "REF": {
+   "best_tenth_month": 362,
+   "all_others_month": -81
+  }
+ },
+ "after_picking_on_H1_by_R": {
+  "H1": {
+   "best_tenth_month": 5244,
+   "best_tenth_R": 0.74,
+   "all_others_month": 1475,
+   "all_others_R": 0.21
+  },
+  "H2": {
+   "best_tenth_month": 138,
+   "best_tenth_R": 0.25,
+   "all_others_month": -261,
+   "all_others_R": 0.0
+  },
+  "FRESH": {
+   "best_tenth_month": 232,
+   "best_tenth_R": -0.15,
+   "all_others_month": 56,
+   "all_others_R": -0.16
+  },
+  "REF": {
+   "best_tenth_month": 292,
+   "best_tenth_R": 0.06,
+   "all_others_month": -74,
+   "all_others_R": -0.01
+  }
+ },
+ "rank_corr": {
+  "H1->H2": {
+   "dollars": 0.09,
+   "R": 0.4
+  },
+  "H1->FRESH": {
+   "dollars": 0.07,
+   "R": 0.04
+  },
+  "H1->REF": {
+   "dollars": 0.48,
+   "R": 0.37
+  }
+ }
+}

@@ -47,6 +47,8 @@ Rules: net > 0 and PF >= 1.15 in every period; random-side placebo p < 0.05 afte
 
 CG-1 = research/foundry/s-gatecheck/GATE_PREREG.md (six rules: periods net > 0, raw placebos <= 0.05, DSR(n=1) >= 0.95, ES net > 0, both neighbours > 0, best month <= 40%). False pass ~0.7% per strategy. **179 strategies scored, 5 pass**: waves 1-2 1 of 128 (s-gatecheck), tonight 4 of 51 (s-gate-rescore). A pass = forward paper tracking, never a live change. $ at the lane's sizing ($250 risk a trade for the new lanes).
 
+**Red team 12-26** (`research/wave26/s-redteam/`): the 5 passes are about 3 ideas. Only the opening-range break with the gap keeps its grade, and it was the best of 300 cells, so it is a candidate, not a proven edge. Taking only trades that fit $250, its 2026 is +$1,001, not +$6,518. The book of four in whole micros: $52,550 / $10,070.
+
 | # | strategy | lane | wave | /wk | 2021-25 net | 2026 net (H1+Jul-Oct+fresh) | CG-1 |
 |---|---|---|---|---|---|---|---|
 | 1 | s-combo book A: O5 + WVB + S4-5m + ACDC, equal $250 risk | s-combo | 4 (12-23) | 7.12 | $57,311 | $5,058 | **PASS** |

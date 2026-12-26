@@ -1,0 +1,32 @@
+{
+ "NQ SR": {
+  "repo": 383,
+  "mine": 383,
+  "same_trade_and_points": 383
+ },
+ "NQ MD": {
+  "repo": 400,
+  "mine": 400,
+  "same_trade_and_points": 400
+ },
+ "NQ EMA": {
+  "repo": 640,
+  "mine": 640,
+  "same_trade_and_points": 640
+ },
+ "ES SR": {
+  "repo": 142,
+  "mine": 142,
+  "same_trade_and_points": 142
+ },
+ "ES MD": {
+  "repo": 142,
+  "mine": 142,
+  "same_trade_and_points": 142
+ },
+ "ES EMA": {
+  "repo": 190,
+  "mine": 190,
+  "same_trade_and_points": 190
+ }
+}

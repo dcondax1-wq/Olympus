@@ -1,0 +1,118 @@
+{
+ "by_stop": {
+  "up to 30 pts": {
+   "trades": 272,
+   "net": -17596,
+   "pf": 0.68,
+   "net_2023_25": -18890,
+   "net_2026": 1294
+  },
+  "30-60": {
+   "trades": 590,
+   "net": 11505,
+   "pf": 1.12,
+   "net_2023_25": 10141,
+   "net_2026": 1365
+  },
+  "60-125": {
+   "trades": 977,
+   "net": 4715,
+   "pf": 1.04,
+   "net_2023_25": 695,
+   "net_2026": 4021
+  },
+  "over 125 pts (1 micro risks over $250)": {
+   "trades": 1412,
+   "net": 11051,
+   "pf": 1.1,
+   "net_2023_25": 5866,
+   "net_2026": 5185
+  }
+ },
+ "ladder": {
+  "1 exact $250 on every trade": 9676,
+  "2 whole micros, skip what does not fit": -1699,
+  "3 + one side at a time": -8522,
+  "4 + at most 2 open (the account)": -3413
+ },
+ "one micro on every trade": {
+  "net": 24175,
+  "2023_25": 9791,
+  "2026": 14384,
+  "worst drawdown": 16604
+ },
+ "all_rules_by_stop_points": {
+  "(0, 15] 2021-25": {
+   "trades": 3337,
+   "usd_per_trade": -61.1,
+   "before_costs": -20.2,
+   "rules_making_money": "16/62"
+  },
+  "(0, 15] 2026": {
+   "trades": 495,
+   "usd_per_trade": -81.3,
+   "before_costs": -38.2,
+   "rules_making_money": "13/39"
+  },
+  "(15, 30] 2021-25": {
+   "trades": 7069,
+   "usd_per_trade": -22.4,
+   "before_costs": -6.3,
+   "rules_making_money": "25/90"
+  },
+  "(15, 30] 2026": {
+   "trades": 651,
+   "usd_per_trade": -10.8,
+   "before_costs": 5.4,
+   "rules_making_money": "23/56"
+  },
+  "(30, 60] 2021-25": {
+   "trades": 13304,
+   "usd_per_trade": -2.5,
+   "before_costs": 6.2,
+   "rules_making_money": "44/100"
+  },
+  "(30, 60] 2026": {
+   "trades": 2390,
+   "usd_per_trade": -5.0,
+   "before_costs": 3.1,
+   "rules_making_money": "33/81"
+  },
+  "(60, 125] 2021-25": {
+   "trades": 12072,
+   "usd_per_trade": 2.2,
+   "before_costs": 6.5,
+   "rules_making_money": "51/107"
+  },
+  "(60, 125] 2026": {
+   "trades": 3418,
+   "usd_per_trade": -11.9,
+   "before_costs": -7.6,
+   "rules_making_money": "44/99"
+  },
+  "(125, 250] 2021-25": {
+   "trades": 6408,
+   "usd_per_trade": 4.8,
+   "before_costs": 6.9,
+   "rules_making_money": "57/106"
+  },
+  "(125, 250] 2026": {
+   "trades": 2302,
+   "usd_per_trade": -4.4,
+   "before_costs": -2.2,
+   "rules_making_money": "47/101"
+  },
+  "(250, 9999] 2021-25": {
+   "trades": 3424,
+   "usd_per_trade": 3.6,
+   "before_costs": 4.7,
+   "rules_making_money": "46/92"
+  },
+  "(250, 9999] 2026": {
+   "trades": 2071,
+   "usd_per_trade": 7.7,
+   "before_costs": 8.6,
+   "rules_making_money": "54/96"
+  }
+ }
+}
