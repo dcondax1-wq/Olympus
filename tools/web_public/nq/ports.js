@@ -2,7 +2,7 @@
 // Reads ./ports.json (tools/nq_ports.py) + ./news_week.json once; today's live numbers come from the page's own state (window.NQ_HOME.bars:
 // the PC's chart bars since 18:00 ET, the same post the hero draws: never a second feed read). The model is portscore.js.
 // textContent / createElement(NS) only. Redraws on 'nq-home' (live bars) and every minute (the countdowns).
-import * as P from './portscore.js?v=1';
+import * as P from './portscore.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };

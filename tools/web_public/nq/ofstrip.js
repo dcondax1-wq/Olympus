@@ -1,7 +1,7 @@
 // OF STRIP (day-ofroom2 2026-11-27): the day's FOOTPRINT as a heat strip, one column per 5-minute bar. A reusable module for any page
 // (orderflow.html demo; the live chart can put it under its candles). Market data only, PAPER research view; never trades.
 //
-//   import { mount } from './ofstrip.js?v=1';          // or window.OFSTRIP.mount (also set when loaded as a module)
+//   import { mount } from './ofstrip.js?v=2';          // or window.OFSTRIP.mount (also set when loaded as a module)
 //   const strip = mount(el, data, { height: 230, onSelect: (bar, i) => {} });
 //   strip.update(newData); strip.select(i); strip.destroy();
 //
@@ -128,6 +128,7 @@ export function mount(root, data, opts) {
     info.textContent = describe(bars[sel]);
     root.dataset.sel = String(sel);
     if (!quiet && typeof O.onSelect === 'function') { try { O.onSelect(bars[sel], sel); } catch (_) { /* the host's problem */ } }
+    if (quiet) return;   // drawing: the strip goes to its newest bar by itself on the next frame; asking for its width here made the phone lay out the page twice
     const x = 4 + sel * COLW;
     if (x < scroll.scrollLeft + 8 || x > scroll.scrollLeft + scroll.clientWidth - 24) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2);
   }

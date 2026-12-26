@@ -4,7 +4,8 @@ const wd = (d) => new Date(T(d + 'T12:00:00Z')).getUTCDay();
 const SHUT = new Set(['2026-12-25', '2027-01-01', '2027-01-18']);          // US market holidays: a weekday job may rest
 const on = (k, d) => (SHUT.has(d) && k !== 'all' ? false : k === 'all' ? true : k === 'wk' ? wd(d) > 0 && wd(d) < 6 : k === 'tue-sat' ? wd(d) > 1 : false);
 // the minutes New York is behind UTC on that day (the clock change is the browser's to know)
-const at = (d, hm) => { const u = T(`${d}T${hm}:00Z`), p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hour12: false, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(u)), g = (k) => +p.find((x) => x.type === k).value; return u + (u - Date.UTC(g('year'), g('month') - 1, g('day'), g('hour') % 24, g('minute'))); };
+const AT_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hour12: false, year: 'numeric', month: 'numeric', day: 'numeric' });
+const at = (d, hm) => { const u = T(`${d}T${hm}:00Z`), p = AT_FMT.formatToParts(new Date(u)), g = (k) => +p.find((x) => x.type === k).value; return u + (u - Date.UTC(g('year'), g('month') - 1, g('day'), g('hour') % 24, g('minute'))); };
 /** when a job should have run last and runs next: { next, last, late } (times from research/runner/JOBS.md, New York time) */
 export function due(j) {
   if (!j.when.length) return { next: null, last: null, late: false };

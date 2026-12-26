@@ -1461,10 +1461,12 @@
   // s $ a bet, td [bets, won, net] today, l last 10 'WLW..', wk / dd [$ used, stop], wr [bets, % won], lp loop). Without it: the $55 rule
   // + the next window computed here (weekdays: London 10:15 = gold DOWN, 16:45 ET = gold + silver UP; Thanksgiving/early closes skip the evening).
   const K8 = { nx: null, tm: 0 };
+  let NY_DAY = null;
+  const TZ_FMT = {};   // one formatter a time zone: building it is the slow part
   function tzEpoch(y, mo, d, h, mi, tz) {            // the epoch (ms) of a wall time in a time zone, no library
     let g = Date.UTC(y, mo, d, h, mi);
     for (let k = 0; k < 2; k++) {
-      const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(g))) p[x.type] = +x.value || 0;
+      const p = {}; for (const x of (TZ_FMT[tz] = TZ_FMT[tz] || new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })).formatToParts(new Date(g))) p[x.type] = +x.value || 0;
       g += Date.UTC(y, mo, d, h, mi) - Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute);
     }
     return g;
@@ -1474,7 +1476,7 @@
     try {
       for (let a = 0; a < 9; a++) {
         const t = new Date(now + a * 86400000), p = {};
-        for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(t)) p[x.type] = x.value;
+        for (const x of (NY_DAY = NY_DAY || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })).formatToParts(t)) p[x.type] = x.value;
         if (p.weekday === 'Sat' || p.weekday === 'Sun') continue;
         const y = +p.year, mo = +p.month - 1, d = +p.day, iso = `${p.year}-${p.month}-${p.day}`;
         const c = [];
@@ -1785,9 +1787,10 @@
         o: m && +m[1] < 24 && +m[2] < 60 ? [+m[1], +m[2]] : L.o, x });
     });
   }
+  let K8_DAY = null;
   function k8Day(ms) {                               // the New York date of a moment
     const p = {};
-    for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date(ms))) p[x.type] = x.value;
+    for (const x of (NY_DAY = NY_DAY || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })).formatToParts(new Date(ms))) p[x.type] = x.value;
     return { y: +p.year, mo: +p.month - 1, d: +p.day, iso: `${p.year}-${p.month}-${p.day}`, wd: p.weekday, md: `${p.month}-${p.day}` };
   }
   const k8HM = (ms) => { try { return new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); } catch (_) { return ''; } };

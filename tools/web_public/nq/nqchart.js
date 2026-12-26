@@ -636,7 +636,7 @@ function ofStrip(f) {
   if (window.OFSTRIP) return go();
   if (S.stripLoad) return; S.stripLoad = true;
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=3', import.meta.url).href; document.head.appendChild(l);
-  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=1', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
+  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=2', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
 }
 async function fpPoll() {
   if (document.hidden) return;

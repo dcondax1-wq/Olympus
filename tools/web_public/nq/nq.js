@@ -183,12 +183,12 @@ function loadPlan() {
 // TODAY'S STORY (story.js + storycore.js): the card + the hero's one line; added when the browser is idle (the hero line wants it early)
 function loadStory() {
   if (S.storyIn) return; S.storyIn = true;
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./story.js?v=6', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./story.js?v=7', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
 }
 // MARKET PORTS (ports.js + portscore.js; nq/ports.json from tools/nq_ports.py): code-split like plan.js, near its section or when idle
 function loadPorts() {
   if (S.portsAsked) return; S.portsAsked = true;
-  const go = () => { if (S.portsIn) return; S.portsIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ports.js?v=1', import.meta.url).href; document.head.appendChild(t); };
+  const go = () => { if (S.portsIn) return; S.portsIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ports.js?v=2', import.meta.url).href; document.head.appendChild(t); };
   const card = $('ports');
   if (card && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' }); io.observe(card); }
   (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(go, { timeout: 6000 });
