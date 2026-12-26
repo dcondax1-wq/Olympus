@@ -38,7 +38,7 @@ const GROUPS = [['Plan and execute', ['calendar', 'projects', 'focus', 'habits']
 function count(id, T) {
   const E = exec();
   switch (id) {
-    case 'calendar': { const n = C.expand(A.st.events, ws(T.day), C.addDays(ws(T.day), 6)).length; return n ? `${n} this week` : ''; }
+    case 'calendar': { const n = C.expand(A.st.events, ws(T.day), C.addDays(ws(T.day), 6)).filter((e) => !e.cont).length; return n ? `${n} this week` : ''; }
     case 'projects': { const n = A.st.projects.filter((p) => p.status === 'active').length; return n ? `${n} active` : ''; }
     case 'focus': { const w = C.focusWeek(A.st.focus, A.tasks, T.day); return A.st.timer ? 'running' : w.mins ? C.fmtDurS(w.mins) + ' this week' : ''; }
     case 'habits': { const H = A.st.habits.filter((x) => !x.archived); if (!H.length) return ''; const d = H.filter((x) => A.st.habitLog[T.day] && A.st.habitLog[T.day][x.id]).length; return `${d} / ${H.length} today`; }

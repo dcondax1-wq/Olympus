@@ -311,7 +311,7 @@ export function normTask(t, used) {
     project: idOk(t.project), goal: idOk(t.goal), deps: arr(t.deps).map(idOk).filter(Boolean).slice(0, 12),
     recur: normRecur(t.recur), checklist: normCheck(t.checklist), status, stage: t.stage === 'doing' ? 'doing' : 'todo',
     energy: ['high', 'med', 'low'].includes(t.energy) ? t.energy : '', note: clipMulti(t.note, MAX.note), waitFor: clip(t.waitFor, 80),
-    block: normBlock(t.block), top: validDay(t.top) ? t.top : '',
+    block: normBlock(t.block), top: validDay(t.top) ? t.top : '', prev: idOk(t.prev),
     history: arr(t.history).filter((h) => isObj(h) && num(h.t)).slice(-MAX.hist).map((h) => ({ t: h.t, a: clip(h.a, 16), d: clip(h.d, 80) })),
   };
 }
@@ -337,24 +337,35 @@ export function makeTask(p, nowMs) {
   if (t) hist(t, 'created', '', nowMs);
   return t;
 }
+/** before 4 AM a tick of yesterday's task still belongs to yesterday (plx/reviewcore.js closes the day the same way) */
+export const lateTick = (due, ms) => { const d = new Date(ms); return !!due && d.getHours() < 4 && due < dayOf(d); };
 /** done: records when; a repeating task leaves its done copy in the history and gets its next date (never in the past) */
 export function complete(tasks, id, nowMs, today) {
   const t = tasks.find((x) => x.id === id); if (!t || t.done) return { task: t || null, next: null };
   t.done = true; t.doneAt = nowMs; t.stage = 'todo'; hist(t, 'done', '', nowMs);
+  if (lateTick(t.due, nowMs)) today = addDays(dayOf(new Date(nowMs)), -1);   // ticked just after midnight: that was yesterday's, today's is still to come
   let next = null;
   if (t.recur) {
     let d = nextDue(t.recur, t.due || today), guard = 0;
     while (d && d <= today && guard++ < 800) d = nextDue(t.recur, d);
     if (d) {
       next = normTask({ ...t, id: newId('t'), done: false, doneAt: 0, created: nowMs, due: d, block: null, top: '', actual: null, history: [],
-        checklist: t.checklist.map((c) => ({ ...c, done: false })), status: '' });
+        checklist: t.checklist.map((c) => ({ ...c, done: false })), status: '', prev: t.id });
       hist(next, 'repeat', `from ${t.due || today}`, nowMs);
       tasks.push(next);
     }
   }
   return { task: t, next };
 }
-export function reopen(tasks, id, nowMs) { const t = tasks.find((x) => x.id === id); if (t && t.done) { t.done = false; t.doneAt = 0; hist(t, 'reopened', '', nowMs); } return t; }
+/** not done after all. A repeat's next date, made by the tick, goes away again (else the task would stand there twice); when he already worked on that one
+ *  (moved, planned, ticked, edited), it stays and carries the repeat alone */
+export function reopen(tasks, id, nowMs) {
+  const t = tasks.find((x) => x.id === id); if (!t || !t.done) return t;
+  t.done = false; t.doneAt = 0; hist(t, 'reopened', '', nowMs);
+  const k = t.recur ? tasks.findIndex((x) => x.prev === id) : -1;
+  if (k >= 0) { if (!tasks[k].done && tasks[k].history.length <= 1) tasks.splice(k, 1); else t.recur = null; }
+  return t;
+}
 /** move tasks to a day ('' = no date); a planned block is cleared, the old date kept in the history */
 export function moveTasks(tasks, ids, toDay, nowMs) {
   const S = new Set(ids); let n = 0;
@@ -508,7 +519,7 @@ export function parseQuick(input, today, nowMin, opts) {
   take(/\sin\s+(\d{1,3}|a|an|one|two|three|four|five|six|seven|ten)\s+(day|days|week|weeks|month|months)(?=\s)/gi, (_, n, u) => {
     const k = NUMW[n.toLowerCase()] || Number(n); r.due = /^m/i.test(u) ? addMonths(today, k) : addDays(today, /^w/i.test(u) ? 7 * k : k);
   });
-  take(/\s(today|tonight|eod)(?=\s)/gi, (_, w) => { r.due = today; if (/tonight/i.test(w) && !r.time) r.time = '20:00'; });
+  take(/\s(today|tonight|eod)(?=\s)/gi, (_, w) => { r.due = today; if (/tonight/i.test(w) && !r.time && !(nowMin >= 1200)) r.time = '20:00'; });   // after 8 PM: tonight, without an hour that has passed
   take(/\s(tomorrow|tmr|tmrw)(?=\s)/gi, () => { r.due = addDays(today, 1); });
   take(/\snext\s+week(?=\s)/gi, () => { r.due = addDays(weekStart(today), 7); });
   take(/\snext\s+month(?=\s)/gi, () => { const [y, m] = today.split('-').map(Number); r.due = m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01`; });
@@ -549,7 +560,7 @@ export function normEvent(e, used) {
   if (!isObj(e)) return null;
   const title = clip(e.title, MAX.text); if (!title || !validDay(e.day)) return null;
   let id = idOk(e.id); if (!id || (used && used.has(id))) id = newId('e'); if (used) used.add(id);
-  const start = hmOk(e.start) ? e.start : '', end = start && hmOk(e.end) && e.end > start ? e.end : '';
+  const start = hmOk(e.start) ? e.start : '', end = start && hmOk(e.end) && e.end !== start ? e.end : '';   // an end before the start = it ends the next day (a night shift 22:00-06:00)
   return { id, title, cal: CALS.some((c) => c.own && c.id === e.cal) ? e.cal : 'personal', day: e.day, start, end,
     repeat: REPEATS.some((x) => x[0] === e.repeat) ? e.repeat : 'none', until: validDay(e.until) && e.until >= e.day ? e.until : '',
     ex: arr(e.ex).filter(validDay).slice(-400), remind: REMINDS.some((x) => x[0] === e.remind) ? e.remind : 0,
@@ -567,15 +578,23 @@ export function occursOn(ev, day) {
     default: return day === ev.day;
   }
 }
-/** every occurrence between from and to (inclusive), each { ...event, occ: day } sorted by day and time */
+/** it runs past midnight (22:00 to 06:00, or 20:00 to 00:00) */
+export const overnight = (e) => !!(e && e.start && e.end && e.end < e.start);
+/** every occurrence between from and to (inclusive), each { ...event, occ: day } sorted by day and time. One that runs past midnight comes as two pieces, so
+ *  every reader sees each day right: { end: '23:59', ends: its real end } on its own day and { start: '00:00', cont: true, from: its own day } on the next */
 export function expand(events, from, to) {
   const out = []; let d = from, n = 0;
-  while (d <= to && n++ < 400) { for (const e of events) if (occursOn(e, d)) out.push({ ...e, occ: d }); d = addDays(d, 1); }
+  const late = events.filter((e) => overnight(e) && e.end !== '00:00');
+  while (d <= to && n++ < 400) {
+    for (const e of events) if (occursOn(e, d)) out.push(overnight(e) ? { ...e, occ: d, end: e.start === '23:59' ? '' : '23:59', ends: e.end } : { ...e, occ: d });
+    if (late.length) { const y = addDays(d, -1); for (const e of late) if (occursOn(e, y)) out.push({ ...e, occ: d, start: '00:00', cont: true, from: y }); }
+    d = addDays(d, 1);
+  }
   return out.sort((a, b) => (a.occ + (a.start || '00:00')).localeCompare(b.occ + (b.start || '00:00')));
 }
 /** "starts after" links: an occurrence that begins before the event it follows has ended that day */
 export function afterConflicts(events, day) {
-  const occ = expand(events, day, day), byId = new Map(occ.map((e) => [e.id, e])), out = [];
+  const occ = expand(events, day, day).filter((e) => !e.cont), byId = new Map(occ.map((e) => [e.id, e])), out = [];
   for (const e of occ) { const a = e.after && byId.get(e.after); if (a && e.start && (a.end || a.start) && e.start < (a.end || a.start)) out.push({ id: e.id, after: a.id, text: `${e.title} starts before ${a.title} ends` }); }
   return out;
 }
@@ -583,6 +602,7 @@ export function afterConflicts(events, day) {
 export function dueReminders(events, tasks, lastMs, nowMs, localEpoch) {
   const out = [], d0 = dayOf(new Date(lastMs - 864e5)), d1 = dayOf(new Date(nowMs + 864e5 * 1.1));
   for (const e of expand(events.filter((x) => x.remind > 0 && x.start), d0, d1)) {
+    if (e.cont) continue;
     const at = localEpoch(e.occ, e.start) - e.remind * 60000; if (at > lastMs && at <= nowMs) out.push({ key: `e:${e.id}:${e.occ}`, title: e.title, when: `${fmtTime(e.start)}${e.loc ? ' · ' + e.loc : ''}` });
   }
   for (const t of tasks) if (!t.done && t.due && t.time) { const at = localEpoch(t.due, t.time); if (at > lastMs && at <= nowMs) out.push({ key: `t:${t.id}:${t.due}`, title: t.text, when: `now · ${fmtTime(t.time)}` }); }

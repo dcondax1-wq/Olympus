@@ -111,7 +111,7 @@ export function makeCore(C) {
     });
     if (/ every /i.test(s)) take(/ (daily|weekly|monthly|yearly)(?= [a-z])/gi, (_, w) => hold(w));   // "weekly review every sunday": a name, the repeat stands behind it
     /* several weekdays in a row are a repeat; "jan 10 to jan 15" is one stretch of days */
-    take(new RegExp(` (?:on )?((?:${DAYW}|${DAYS})(?:(?:, and |, | and | & | )(?:${DAYW}|${DAYS}))+)(?= )`, 'gi'), (m0, l, at0, all) => (/ every$/i.test(all.slice(0, at0)) ? false : 'every ' + l.split(/, and |, | and | & | /).map(fullDay).join(' and ')));
+    take(new RegExp(` (?:on )?((?:${DAYW}|${DAYS})(?:(?:, and |, | and | & | )(?:${DAYW}|${DAYS}))+)(?= )`, 'gi'), (m0, l, at0, all) => (/ every$/i.test(all.slice(0, at0)) ? '' : 'every ') + l.split(/, and |, | and | & | /).map(fullDay).join(' and '));   // also behind "every": "every mon wed fri" lost its Friday
     let stretch = '';
     take(new RegExp(` (?:from |on )?(${MONW}) (\\d{1,2})(?:st|nd|rd|th)? ?(?:-|–|to|through|thru|until) ?(?:(${MONW}) )?(\\d{1,2})(?:st|nd|rd|th)?(?= )(?! (?:am|pm|o'clock|minutes?|mins?|hours?) )`, 'gi'), (_, m1, d1, m2, d2) => {
       const A = C.parseQuick(`x ${m1} ${d1}`, today, null).due; if (!A) return false; const B = C.parseQuick(`x ${m2 || m1} ${d2}`, A, null).due; if (!B || B <= A || C.daysBetween(A, B) > 120) return false; due = A; stretch = B; recur = { f: 'day', n: 1 }; x.kind = x.kind || 'event';
@@ -185,6 +185,7 @@ export function makeCore(C) {
     take(/ at (1[3-9]|2[0-3])(?: ?h)?(?= )/gi, (_, h) => { time = `${h}:00`; });
     take(/ (?:at )?(\d{1,2})h(\d\d)(?= )/gi, (_, h, m) => { if (Number(h) < 7 || Number(h) > 23 || Number(m) > 59) return false; time = `${pad(Number(h))}:${m}`; });
     /* a range said in words, and one that runs past midnight */
+    take(/(\d ?(?:am?|pm?)? ?(?:-|–|to|until|till) ?)(midnight|noon)(?= )/gi, (_, a, w) => `${a}${/mid/i.test(w) ? '12am' : '12pm'}`);
     const rng = (a, b) => { let k = toMin(b) - toMin(a); if (k <= 0) { k += 1440; if (k > 720) return false; } time = a; est = k; };
     const say = (h, m, ap) => (Number(h) > 23 || (ap && Number(h) > 12) ? '' : Number(h) > 12 || (m && !ap && String(h).length === 2) ? `${pad(Number(h))}:${pad(Number(m || 0))}` : clock(Number(h), Number(m || 0), (ap || '').toLowerCase()));
     take(/ (from|between) (\d{1,2})(?::(\d\d))? ?(am|pm)? ?(?:-|–|to|and|until|till) ?(\d{1,2})(?::(\d\d))? ?(am|pm)?(?= )/gi, (_, w, h1, m1, a1, h2, m2, a2) => {
@@ -307,7 +308,7 @@ export function makeCore(C) {
   /** one sentence as calendar events (a weekly repeat on several days = one event a day, the way the calendar stores them) */
   function eventsOf(p, today) {
     if (p.nth) { const out = []; let [y, m] = p.due.split('-').map(Number); for (let i = 0; i < LIMITS.spread; i++) { const v = nthDow(y, m, p.nth[1], p.nth[0]); if (v && (!p.until || v <= p.until)) out.push(...eventsOf({ ...p, nth: null, recur: null, until: '', due: v }, today)); m++; if (m > 12) { m = 1; y++; } } return out; }
-    const day0 = p.due || today, r = p.recur, end = p.time && p.est ? toHm(Math.min(1439, toMin(p.time) + p.est)) : p.time ? toHm(Math.min(1439, toMin(p.time) + 60)) : '';
+    const day0 = p.due || today, r = p.recur, end = p.time && p.est ? toHm(p.est < 1440 ? toMin(p.time) + p.est : 1439) : p.time ? toHm(Math.min(1439, toMin(p.time) + 60)) : '';
     const mk = (day, repeat) => C.normEvent({ title: p.text, cal: p.cal || calFor(p), day, start: p.time, end, repeat, until: p.until, remind: p.remind, note: [p.note, ...(p.checklist || []).map((t) => '- ' + (t.text || t))].filter(Boolean).join('\n'), loc: p.loc });
     if (!r) return [mk(day0, 'none')].filter(Boolean);
     if (r.f === 'day' && r.n === 1) return [mk(day0, 'daily')].filter(Boolean);
@@ -416,7 +417,7 @@ export function makeCore(C) {
       let b = F.DTEND && dateOf(F.DTEND.v, F.DTEND.par); const dur = !b && F.DURATION ? durMin(F.DURATION.v) : null;
       const why = []; let start = a.time, end = '', until = '', repeat = 'none', days = [a.day];
       if (!b && dur > 0) { if (start) { const t = toMin(start) + dur; b = { day: addDays(a.day, Math.floor(t / 1440)), time: toHm(t) }; } else b = { day: addDays(a.day, Math.max(1, Math.round(dur / 1440))), time: '' }; }
-      if (start && b && b.time) { if (b.day === a.day && b.time > start) end = b.time; else if (b.day > a.day) { end = '23:59'; if (start === '23:59') end = ''; why.push(`ends ${C.dayShort(b.day)} ${C.fmtTime(b.time)}: shown until midnight`); } }
+      if (start && b && b.time) { if (b.day === a.day && b.time > start) end = b.time; else if (b.day === addDays(a.day, 1) && b.time < start) end = b.time; else if (b.day > a.day) { end = '23:59'; if (start === '23:59') end = ''; why.push(`ends ${C.dayShort(b.day)} ${C.fmtTime(b.time)}: shown until midnight`); } }
       const span = !start && b && b.day > addDays(a.day, 1) ? addDays(b.day, -1) : '';   // an all-day event over several days (the end day is not included)
       if (F.RRULE) {
         const R = {}; for (const q of F.RRULE.v.split(';')) { const [k, v] = q.split('='); if (v) R[k.toUpperCase()] = v.toUpperCase(); }
