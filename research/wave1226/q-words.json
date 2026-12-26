@@ -175,7 +175,7 @@
   }
  ],
  "wire": [
-  "python tools/bump_versions.py --apply --base origin/pc after the merge: jarvis/answers.js, jarvis/biz.js, nq/marketcore.js, nq/nqbars.js and renaissance/ren-live.js changed here and are NOT bumped (each re-tags about 240 files and olympus.js / the workers)"
+  "python tools/bump_versions.py --apply --base origin/pc after the merge: jarvis/answers.js, jarvis/biz.js, nq/marketcore.js, nq/nqbars.js renaissance/ren-live.js, kalshi/kalshi.js and kalshi/kcloud.js changed here and are NOT bumped (each re-tags about 240 files and olympus.js / the workers)"
  ],
  "left": [
   "Only the text shown on opening each page was read, on phone width; text behind taps was searched in the code, not read page by page.",
