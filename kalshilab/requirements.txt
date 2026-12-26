@@ -1,0 +1,1 @@
+numpy>=1.26      # simulations only; everything else is the Python 3.11+ standard library
