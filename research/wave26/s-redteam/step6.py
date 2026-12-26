@@ -5,6 +5,8 @@ from step1_rules import *
 X = pickle.load(open(os.path.join(CACHE, "X.pkl"), "rb"))
 LT = [q for q in pickle.load(open(os.path.join(CACHE, "L.pkl"), "rb")) if q["bot"] == "lit"]
 SPL = {"2026 Jan-Jun": ("2026-01-01", "2026-06-30"), "2026 Jul-Dec": ("2026-07-01", "2026-12-22"), "2021-25": ("2021-10-18", "2025-12-31")}
+START = json.load(open(os.path.join(ROOT, "research/foundry/s-funded/results.json")))["now"]      # the account state lives there, not repeated here
+if "bal" not in START: raise SystemExit("start state missing")
 def daysof(split, extra, lit=False):
     a, z = SPL[split]; D = {}
     for k in m.rt:
@@ -15,7 +17,7 @@ def daysof(split, extra, lit=False):
     return [sorted(v) for v in D.values()]
 def idx(rng, n, H, B): 
     st = rng.integers(0, n, H // B + 1); return ((st[:, None] + np.arange(B)).ravel()[:H]) % n
-def funded(days, path, lim, bal=429.18, peak=882.96, best=676.10, paid_n=0):
+def funded(days, path, lim, bal=START["bal"], peak=START["peak"], best=START["best"], paid_n=0):
     """funded Builder 25K: $1,000 end-of-day trailing floor to +$100, $600 day pause, first payout $250 at $1,350, then $1,000 at $2,100, best day <= 50%"""
     cash, cyc, last, first, c0 = 0.0, 20, -9, None, 0.0; pr = bal
     for k, i in enumerate(path):

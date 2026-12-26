@@ -1,1 +1,54 @@
-{"lane":"s-redteam","done":false,"summary":"Attack on every positive trading claim since Dec 12: started.","items":[],"wire":[],"left":["all runs"]}
+{
+ "lane": "s-redteam",
+ "done": true,
+ "summary": "Of 14 trading claims made since Dec 12, 2 stand, 12 are weaker than written and none is broken; the one trade rule that stands made about $319 a month over five years, but in 2026 half its trades needed more than $250 of risk.",
+ "items": [
+  {
+   "t": "Red team report on 14 claims, with grades, $ a month, worst drop, eval and first-payout odds",
+   "k": "result",
+   "p": "research/wave26/s-redteam/REPORT.md"
+  },
+  {
+   "t": "The opening-range break with the gap stands: +$13,242 in 2021-25, +$6,518 in 2026. With a true $250 limit 2026 is +$1,001; at a fixed 1 micro it is +$6,637",
+   "k": "found",
+   "p": "research/wave26/s-redteam/step9.json"
+  },
+  {
+   "t": "The leaderboard's 5 passes are about 3 ideas: the 12:00-14:00 break and the VIX-flat drive repeat other rules' trades",
+   "k": "found",
+   "p": "research/wave26/s-redteam/step2.json"
+  },
+  {
+   "t": "The book of four's +$57,311 trades slices of a micro. In whole micros: +$52,550 in 2021-25, +$10,070 in 2026",
+   "k": "found",
+   "p": "research/wave26/s-redteam/step8.json"
+  },
+  {
+   "t": "ATLAS 2021-25 is $225 a month, not $248, without 132 trades the live rules forbid, and about $28 with 4 ticks more slippage a round trip",
+   "k": "found",
+   "p": "research/wave26/s-redteam/step5.json"
+  },
+  {
+   "t": "No look-ahead in 1,600 scrambled signals; clock, contract switches and 1,972 stored trades checked",
+   "k": "test",
+   "p": "research/wave26/s-redteam/step9.json"
+  },
+  {
+   "t": "The rebuilt numbers are locked by a test",
+   "k": "test",
+   "p": "tests/test_w26_s_redteam.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 red team (research/wave26/s-redteam/REPORT.md): IB break 12:00-14:00 is not a separate edge: without the trades it shares with the gap break it makes +$609 in 2021-25 and -$795 in 2026. Opening drive when VIX is flat sits fully inside the opening drive; 2026 without its best trade is $60. Do not retest either as new.",
+  "research/foundry/LEADERBOARD.md, under the passes: Red team 2026-12-26: the 5 passes are about 3 ideas. Only the IB break with the gap keeps its grade, and with a true $250 limit its 2026 is +$1,001, not +$6,518. The book of four in whole micros: $52,550 / $10,070.",
+  "Any line that says ATLAS makes $248 a month in 2021-25: $225 under the live rules (one position, 2 trades a day), about $28 with 4 ticks more slippage a round trip.",
+  "Privacy, for the lead: the funded account's exact state is written in older public research files (the s-funded, s-size-live, s-jan and atlas-levels folders and files that copied them). This lane's commit 0532101c also held a copy in step6.py; it is removed now but stays in this branch's history, so land this branch as a squash."
+ ],
+ "left": [
+  "Owner yes/no: keep the opening-range break on paper only, at 1 micro a trade, also counting the trades that fit $250 (card text in REPORT.md)",
+  "The payout odds on 2026-like days (C14) were judged, not re-run",
+  "Power of Three got no luck test on its own 60 variants",
+  "A question to test, not a change: ATLAS sized at 20% of the room did better than 40% in this lane's own 2026 model"
+ ]
+}
