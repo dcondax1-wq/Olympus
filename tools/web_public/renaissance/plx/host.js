@@ -340,7 +340,7 @@ async function manifest() {
 }
 let isReady = null; const whenReady = new Promise((r) => { isReady = r; });
 export async function start(o) {
-  if (ui) return; ({ C, ui, A } = o); plannerGo = o.go; clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
+  if (ui) return; ({ C, ui, A } = o); plannerGo = o.go; if (o.cold) COLD = o.cold; clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
   const N = X.normManifest(await manifest()); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true; isReady();
   fill(); bus.emit('ready');
   /* the other parts' code warms up when the phone has nothing to do */

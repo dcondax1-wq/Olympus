@@ -189,7 +189,7 @@ function schedule(day, T, it) {
   if (it.allDay.length) p.appendChild(h('div', { class: 'wc-alld', style: 'margin-top:8px' }, it.allDay.slice(0, 6).map((x) => { const b = h('button', { type: 'button', onclick: () => openItem(x), title: x.title }, x.title); b.style.setProperty('--cat', x.kind === 'event' ? catColor(x) : 'var(--c-deadlines)'); return b; })));
   const missed = isT ? C.missedBlocks(A.tasks, T.day, T.min).length : 0;
   const foot = () => h('div', { class: 'wc-btns', style: 'margin-top:12px' }, day >= T.day ? wcBtn('Plan my day', () => (A.part && A.part('auto/' + day)) || openPlan(day), 'soft', 'layers') : null,
-    missed ? wcBtn(`Re-plan missed (${missed})`, openReplan, 'soft', 'refresh') : null,
+    missed ? wcBtn(`Re-plan missed (${missed})`, () => (A.part && A.part('auto/' + T.day)) || openReplan(), 'soft', 'refresh') : null,
     wcBtn('Block view', () => A.go('daily/focus'), 'ghost', 'calendar', { 'aria-label': 'Block view of ' + md(day) }));
   /* an empty day is one line, not thirteen blank hours: a tap opens the ribbon to add into */
   if (!rows.length && railFor !== day) {
