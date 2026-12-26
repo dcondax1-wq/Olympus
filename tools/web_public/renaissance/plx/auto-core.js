@@ -137,14 +137,16 @@ export function make(C) {
     const first = days[0], end = days[days.length - 1], out = [], D = c.draft;
     /* a later day never takes what is still today's to do; once today is over, tomorrow does */
     const W = C.dayWindow(c.st.prefs), over0 = first === C.addDays(c.today, 1) && W.sleep - c.rules.stop - c.nowMin < 30, ahead = first > c.today && !over0;
+    /* the page's own Top 3 (what he set or pinned), else the focus Today suggests: that one leads the day here too */
+    const T3 = C.dayTop3(c.st, c.tasks, first).filter((x) => x.task && !x.done).map((x) => x.task), sg = T3.length ? null : C.suggestFocus(c.st, c.tasks.filter((t) => !t.time), first, C.dayFocusOf(c.st, first)), lead = T3[0] || (sg && sg.task) || '';
     for (const t of c.tasks) {
       if (t.done || t.status === 'someday' || t.status === 'waiting' || (D.skip && D.skip[t.id]) || (D.push && D.push[t.id])) continue;
       if (t.time && t.due) continue;                                   // a set time is his decision
       const mv = c.moves.get(t.id), fixedAt = D.at && D.at[t.id];
-      if (ahead && !fixedAt && t.top !== first && ((t.due && t.due < first) || (mv && !t.due && !days.includes(t.block.day)))) continue;
+      if (ahead && !fixedAt && t.top !== first && !T3.includes(t.id) && ((t.due && t.due < first) || (mv && !t.due && !days.includes(t.block.day)))) continue;
       if (t.block && !mv && !D.redo && !fixedAt && !(D.est && D.est[t.id]) && !(D.part && D.part[t.id])) continue;     // already has its place
       if (t.block && !mv && !days.includes(t.block.day)) continue;
-      const pinned = days.includes(t.top), isDue = !!t.due && t.due <= end, today = (days.includes(c.today) || over0) && t.status === 'today' && !t.due;
+      const pinned = days.includes(t.top) || T3.includes(t.id), isDue = !!t.due && t.due <= end, today = (days.includes(c.today) || over0) && t.status === 'today' && !t.due;
       let must = pinned || isDue || today || !!mv || !!(fixedAt && days.includes(fixedAt.day)) || !!(t.block && days.includes(t.block.day)), opt = false;
       if (fixedAt && !days.includes(fixedAt.day)) continue;
       if (!must) {
@@ -153,9 +155,9 @@ export function make(C) {
         if (!opt) continue;
       }
       const L = c.len(t), w = hint(t.text), en = t.energy || (t.prio === 1 && L.min >= 45 ? 'high' : w.energy || 'med'), over = !!t.due && t.due < first;
-      const v = (must ? 100 : 12) + (pinned ? 120 : 0) + (over ? 60 : 0) + (mv ? 40 : 0) + ([0, 90, 45, 20][t.prio] || 0) + (must && t.due === first ? 15 : 0) + (t.goal ? 8 : 0);
-      const due = over ? first : t.due && t.due <= end ? t.due : today ? first : pinned ? t.top : t.due || '';
-      out.push({ t, id: t.id, len: L.min, L, en, guessed: !t.energy, kind: w.kind || '', v, must, due, over, mv, pin: fixedAt || null, deps: C.blockers(t, c.byId).map((x) => x.id) });
+      const v = (must ? 100 : 12) + (pinned ? 120 : 0) + (over ? 60 : 0) + (mv ? 40 : 0) + ([0, 90, 45, 20][t.prio] || 0) + (must && t.due === first ? 15 : 0) + (t.goal ? 8 : 0) + (t.id === lead ? 30 : 0);
+      const due = over ? first : t.due && t.due <= end ? t.due : today ? first : pinned ? (days.includes(t.top) ? t.top : first) : t.due || '';
+      out.push({ t, id: t.id, len: L.min, L, en, guessed: !t.energy, kind: w.kind || '', v, must, due, over, mv, pin: fixedAt || null, lead: t.id === lead, top: T3.includes(t.id), deps: C.blockers(t, c.byId).map((x) => x.id) });
     }
     return out;
   }
@@ -175,7 +177,7 @@ export function make(C) {
   }
   function cost(c, F, j, s, gap, k, week) {
     if (c.tight && j.must) return (gap[1] - gap[0] - j.len) / 10 + (s === gap[0] || s === r5(gap[0]) ? 0 : 30) + k * 5;
-    const e = s + j.len, [p0, p1] = F.peak; let x = (s - F.from) / 60 * (j.t.prio === 1 ? 3 : j.t.prio === 2 ? 2 : 1.2);
+    const e = s + j.len, [p0, p1] = F.peak; let x = (s - F.from) / 60 * (j.lead ? 12 : j.top ? 6 : j.t.prio === 1 ? 3 : j.t.prio === 2 ? 2 : 1.2);
     const inPeak = Math.max(0, Math.min(e, p1) - Math.max(s, p0)) / j.len;
     if (j.en === 'high') x += (1 - inPeak) * 26 + (s > 1140 ? 10 : 0); else if (j.en === 'low') x += inPeak * 14;
     if (j.kind === 'call') x += s < 540 || e > 1230 ? 45 : 0;
@@ -257,7 +259,7 @@ export function make(C) {
     if (j.pin) W.push('You put it at this time');
     if (j.mv === 'slipped') W.push(`Slipped from ${C.dayWordLc(t.block.day, c.today) === 'today' ? '' : C.dayWord(t.block.day, c.today) + ' '}${C.fmtTime(t.block.start)}`);
     else if (j.mv) W.push(`${j.mv} is now on its old time`);
-    if (t.top === b.day) W.push('One you pinned');
+    if (j.top || t.top === b.day) W.push('In your top 3');
     if (j.over) W.push(t.due === c.today ? 'Was due today' : `Overdue since ${C.dayWordLc(t.due, c.today)}`);
     else if (t.due) { const k = C.daysBetween(b.day, t.due); W.push(k < 0 ? `${-k === 1 ? 'A day' : -k + ' days'} after its date: no room sooner` : k === 0 ? (b.day === c.today ? 'Due today' : 'On its due day') : `Due ${C.dayWordLc(t.due, c.today)}, so ${k === 1 ? 'a day' : k + ' days'} early`); }
     else if (t.status === 'today' && j.must) W.push(b.day === c.today ? 'You put it on today' : 'Left over from today');

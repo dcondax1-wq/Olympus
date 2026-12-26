@@ -34,6 +34,8 @@ T('the next task: no clock time, not blocked, not tiny', of(840).task.id === 'c'
 T('only what fits before the next thing', of(515).mins === 25 && /Work/.test(of(515).why) && of(535) === null, [of(515), of(535)]);
 T('nothing while something is on, nothing with no task', of(600) === null && K.offer(C, st, [], day, 840) === null);
 tasks[3].block = { day, start: '14:00', end: '15:00' }; T('the task planned for now goes first', of(850).task.id === 'd');
+T('a task with its own time later today is not pushed now; his one focus is', of(790).task.id === 'c' && (C.setDayFocus(st, day, 'Tiny'), of(790).task.id === 'c') && (tasks.push(C.normTask({ id: 'z', text: 'Write the page', due: day })), C.setDayFocus(st, day, 'write the page'), of(790).task.id === 'z'));
+T('without a focus of his own it says what Today suggests', (C.setDayFocus(st, day, ''), K.nextTask(C, st, tasks, day, 790).id === C.suggestFocus(st, tasks.filter((t) => !t.time && !(t.est < 15)), day, '').task));
 
 // score and streak
 const mk = (d, plan, mins, full, o) => C.normSession({ start: t0 - d * 864e5, end: t0 - d * 864e5 + mins * M, plan, mins, full, outcome: o || '' });

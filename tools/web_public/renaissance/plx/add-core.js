@@ -7,7 +7,7 @@
  * No DOM, no clock of its own: today / minutes / ms always come in. Everything read from a file or a paste is plain text, never markup. */
 
 export const LIMITS = { sentence: 300, lines: 200, listChars: 40000, icsBytes: 2 * 1024 * 1024, icsRows: 400, spread: 24, templates: 40 };
-export const KINDS = [['task', 'Task'], ['event', 'Event'], ['priority', 'Priority'], ['goal', 'Goal'], ['win', 'Win'], ['waiting', 'Waiting on']];
+export const KINDS = [['task', 'Task'], ['event', 'Event'], ['priority', 'Priority'], ['goal', 'Goal'], ['win', 'Win'], ['waiting', 'Waiting']];
 
 const pad = (n) => String(n).padStart(2, '0');
 const N1 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
@@ -25,12 +25,15 @@ const PART = { morning: '09:00', afternoon: '14:00', evening: '19:00', night: '2
 const FIXED = { "christmas eve": '12-24', 'christmas day': '12-25', christmas: '12-25', "new year's eve": '12-31', 'new years eve': '12-31', "new year's day": '01-01', 'new years day': '01-01', "new year's": '01-01', "valentine's day": '02-14', 'valentines day': '02-14', halloween: '10-31', 'independence day': '07-04' };
 
 /* words that make a calendar event likely, and words that hint at an area; both are only offers he sees before anything is saved */
-const EVENTISH = /\b(meeting|appointment|appt|interview|dinner|lunch|breakfast|brunch|party|wedding|flight|concert|webinar|conference|class|lesson|date night|reservation|checkup|check-up|haircut|site call|zoom call|movie|shift)\b/i;
+const EVENTISH = /\b(meeting|appointment|appt|interview|dinner|lunch|breakfast|brunch|party|wedding|flight|concert|webinar|conference|class|lesson|date night|reservation|checkup|check-up|haircut|site call|zoom call|movie|shift)\b|^(dentist|doctor|barber|vet)\b/i;
 const CAL_WORDS = [['fitness', /\b(gym|workout|run|yoga|training session|lift|swim)\b/i], ['travel', /\b(flight|train to|drive to|airport|hotel)\b/i], ['appointments', /\b(appointment|appt|dentist|doctor|haircut|barber|checkup|check-up|vet)\b/i],
   ['meetings', /\b(meeting|interview|zoom|webinar|conference|site call|standup)\b/i], ['work', /\bshift\b/i], ['focus', /\b(deep work|focus block)\b/i]];
 const AREA_WORDS = [['fitness', /\b(gym|workout|run|yoga|stretch|protein|steps)\b/i], ['money', /\b(rent|bill|bills|tax|taxes|bank|budget|insurance|refund|subscription|savings)\b/i],
   ['business', /\b(client|clients|proposal|proposals|invoice|invoices|website|websites|landing page|follow[- ]up|quote|lead|leads|demo)\b/i],
   ['trading', /\b(backtest|chart review|trade review|trading journal|nq|payout)\b/i], ['personal', /\b(mom|mum|dad|brother|sister|grandma|groceries|laundry|dentist|doctor|birthday|haircut|dishes|clean|dinner)\b/i], ['work', /\b(shift|boss|coworker|manager|timesheet)\b/i]];
+
+const rankOf = (r) => (/^l/i.test(r) ? 0 : /^(first|1)/i.test(r) ? 1 : /^(s|2)/i.test(r) ? 2 : /^(t|3)/i.test(r) ? 3 : 4);   // 0 = the last one
+const RANKW = ['Last', 'First', 'Second', 'Third', 'Fourth'];
 
 export function makeCore(C) {
   const { addDays, addMonths, dow, weekStart, daysInMonth, validDay, toMin, toHm, hmOk, clip } = C;
@@ -103,8 +106,18 @@ export function makeCore(C) {
     });
 
     /* repeats parseQuick does not know */
+    take(new RegExp(` (?:on )?(?:the |every )?${RANK} (${DAYW}) of (?:every|each|the) month(?= )`, 'gi'), (m0, r, d) => {
+      if (/the month/i.test(m0) || recur) return false; const n = rankOf(r), wd = FULL.indexOf(d.toLowerCase()); let [y, m] = today.split('-').map(Number), v = nthDow(y, m, wd, n); if (v < today) { m++; if (m > 12) { m = 1; y++; } v = nthDow(y, m, wd, n); } x.nth = [n, wd]; x.kind = x.kind || 'event'; due = v;
+    });
+    if (/ every /i.test(s)) take(/ (daily|weekly|monthly|yearly)(?= [a-z])/gi, (_, w) => hold(w));   // "weekly review every sunday": a name, the repeat stands behind it
+    /* several weekdays in a row are a repeat; "jan 10 to jan 15" is one stretch of days */
+    take(new RegExp(` (?:on )?((?:${DAYW}|${DAYS})(?:(?:, and |, | and | & | )(?:${DAYW}|${DAYS}))+)(?= )`, 'gi'), (m0, l, at0, all) => (/ every$/i.test(all.slice(0, at0)) ? false : 'every ' + l.split(/, and |, | and | & | /).map(fullDay).join(' and ')));
+    let stretch = '';
+    take(new RegExp(` (?:from |on )?(${MONW}) (\\d{1,2})(?:st|nd|rd|th)? ?(?:-|–|to|through|thru|until) ?(?:(${MONW}) )?(\\d{1,2})(?:st|nd|rd|th)?(?= )(?! (?:am|pm|o'clock|minutes?|mins?|hours?) )`, 'gi'), (_, m1, d1, m2, d2) => {
+      const A = C.parseQuick(`x ${m1} ${d1}`, today, null).due; if (!A) return false; const B = C.parseQuick(`x ${m2 || m1} ${d2}`, A, null).due; if (!B || B <= A || C.daysBetween(A, B) > 120) return false; due = A; stretch = B; recur = { f: 'day', n: 1 }; x.kind = x.kind || 'event';
+    });
     take(/ (?:on )?(?:the )?(\d{1,2})(?:st|nd|rd|th) of (?:every|each) month(?= )/gi, (_, d) => { if (Number(d) < 1 || Number(d) > 31) return false; recur = { f: 'month', n: 1 }; dom = Number(d); });
-    take(/ (?:every|each) (\d{1,2})(?:st|nd|rd|th)(?: of the month)?(?= )/gi, (_, d) => { if (Number(d) < 1 || Number(d) > 31) return false; recur = { f: 'month', n: 1 }; dom = Number(d); });
+    take(/ (?:every|each) (\d{1,2})(?:st|nd|rd|th)(?: of the month)?(?= )(?! (?:sun|mon|tue|wed|thu|fri|sat)[a-z]* )/gi, (_, d) => { if (Number(d) < 1 || Number(d) > 31) return false; recur = { f: 'month', n: 1 }; dom = Number(d); });
     take(/ (?:every month|each month|monthly) on the (\d{1,2})(?:st|nd|rd|th)?(?= )/gi, (_, d) => { if (Number(d) < 1 || Number(d) > 31) return false; recur = { f: 'month', n: 1 }; dom = Number(d); });
     take(new RegExp(` (?:every (?:other|2nd|second)|(?:every )?alternate) (${DAYW}|${DAYS})s?(?= )`, 'gi'), (_, d) => { recur = { f: 'week', n: 2, wd: [FULL.indexOf(fullDay(d))] }; });
     take(new RegExp(` (?:(?:every (?:two|2) weeks|biweekly|bi-weekly|fortnightly|every fortnight) on ((?:${DAYW}|${DAYS}))s?)(?= )`, 'gi'), (_, d) => { recur = { f: 'week', n: 2, wd: [FULL.indexOf(fullDay(d))] }; });
@@ -121,7 +134,7 @@ export function makeCore(C) {
     take(new RegExp(` every ((?:${DAYW}|${DAYS})(?:/(?:${DAYW}|${DAYS}))+)(?= )`, 'gi'), (_, l) => 'every ' + l.split('/').join(' and '));
     take(new RegExp(` every (${DAYW}|${DAYS}) (?:to|through|thru|-) (${DAYW}|${DAYS})(?= )`, 'gi'), (_, a, b) => { const p = FULL.indexOf(fullDay(a)), q = FULL.indexOf(fullDay(b)), wd = []; for (let k = p; ; k = (k + 1) % 7) { wd.push(k); if (k === q) break; } recur = { f: 'week', n: 1, wd }; });
     /* where a repeat ends (events have an end; tasks repeat until he stops them) */
-    let ends = '';
+    let ends = stretch;
     const isRep = () => !!recur || / (?:every|daily|weekly|monthly|yearly|weekdays) ?/i.test(s);
     take(new RegExp(` (?:until|till|through|ending) ((?:${MONW})(?: \\d{1,2}(?:st|nd|rd|th)?)?|(?:the )?end of (?:the )?(?:month|year)|\\d{1,2}/\\d{1,2}|20\\d\\d-\\d\\d-\\d\\d)(?= )`, 'gi'), (_, w) => {
       if (!isRep()) return false; w = w.toLowerCase();
@@ -146,7 +159,7 @@ export function makeCore(C) {
     take(/ (\d{1,3}|a) (days?|weeks?|months?) from (?:now|today)(?= )/gi, (_, n, u) => { const k = numOf(n); due = /^m/i.test(u) ? addMonths(today, k) : addDays(today, /^w/i.test(u) ? 7 * k : k); });
     take(/ in (\d{1,3}) (days?|weeks?|months?)(?= )/gi, (_, n, u) => { const k = Number(n); due = /^m/i.test(u) ? addMonths(today, k) : addDays(today, /^w/i.test(u) ? 7 * k : k); });
     take(new RegExp(` (?:on |by )?(?:the )?${RANK} (${DAYW}) (?:of|in) (?:(next month|this month|the month)|(${MONW}))(?= )`, 'gi'), (_, r, d, rel, mo) => {
-      const n = /^l/i.test(r) ? 0 : /^(f(irst)|1)/i.test(r) ? 1 : /^(s|2)/i.test(r) ? 2 : /^(t|3)/i.test(r) ? 3 : 4; let [y, m] = today.split('-').map(Number);
+      const n = rankOf(r); let [y, m] = today.split('-').map(Number);
       if (mo) { const k = monIdx(mo); if (k < m) y++; m = k; } else if (/next/i.test(rel)) { m++; if (m > 12) { m = 1; y++; } }
       let v = nthDow(y, m, FULL.indexOf(d.toLowerCase()), n); if (v < today && mo) v = nthDow(y + 1, m, FULL.indexOf(d.toLowerCase()), n); if (!v) return false; due = v;
     });
@@ -187,6 +200,10 @@ export function makeCore(C) {
     take(/ (?:first thing )?(?:in the (morning|afternoon|evening)|at (night|lunch|lunchtime)|(over lunch))(?= )/gi, (_, a, b, c) => { x.part = (a || b || (c && 'lunch')).toLowerCase(); });
     take(/ first thing(?= )/gi, () => { x.part = 'first'; });
     take(/ all day(?= )/gi, () => { x.allDay = true; x.kind = x.kind || 'event'; });
+
+    /* "tonight at 9", "at 6 tomorrow morning": the part of the day settles an hour written without am or pm */
+    const half = x.part === 'morning' || x.part === 'first' ? 'am' : ['afternoon', 'evening', 'night'].includes(x.part) || / tonight /i.test(s) ? 'pm' : '';
+    if (half) { const mk = (_, h, m) => { const H = Number(h); return H < 1 || H > 11 ? false : `${H}:${m || '00'}${half}`; }; take(/ at (\d{1,2})(?::(\d\d))?(?= )(?! ?[ap]m)/gi, mk); take(/ (\d{1,2}):(\d\d)(?= )(?! ?[ap]m)/gi, mk); }
 
     /* lengths in words */
     take(/ (?:for )?(?:about |around |roughly )?half an hour(?= )/gi, () => { est = 30; }); take(/ (?:for )?an hour and a half(?= )/gi, () => { est = 90; });
@@ -242,8 +259,16 @@ export function makeCore(C) {
     if (x.kind === 'waiting') { const m = /^(.*?) from (.{2,60})$/i.exec(r.text), n = /^([\p{Lu}][\p{L}'.-]*(?: [\p{Lu}][\p{L}'.-]*){0,2}) (?:for|to send|to) (.+)$/u.exec(r.text); if (m) { r.text = m[1]; r.who = clip(m[2], 60); } else if (n) { r.who = clip(n[1], 60); r.text = n[2]; } }
     if (!r.kind) { r.kind = 'task'; if (r.due && r.time && (r.remind || r.until || EVENTISH.test(r.text))) { r.kind = 'event'; r.guess.kind = true; } else if (r.until) { r.kind = 'event'; r.guess.kind = true; } }
     if (o.kind) { r.kind = o.kind; delete r.guess.kind; }
+    if (r.kind !== 'event') delete r.nth; if (stretch && r.kind !== 'event') r.recur = null;
+    /* 3:15 with nothing beside it is read as the 24-hour clock says; the page asks whether he meant the afternoon */
+    r.early = !!r.time && r.time >= '01:00' && r.time < '06:00' && time !== r.time && !/\d ?a\.?m?\b|morning|night/i.test(raw);
     delete r.part; delete r.unit; delete r.asap; delete r.allDay;
     return r;
+  }
+  /** for the page's smaller quick-add fields: the same fields as parseQuick, read by this reader when it is a plain task */
+  function readLine(input, today, nowMin, o) {
+    const p = parse(input, today, nowMin, o); if (p.kind !== 'task' && !p.guess.kind) return C.parseQuick(input, today, nowMin, o);
+    const q = parse(input, today, nowMin, { ...(o || {}), kind: 'task' }); q.checklist = q.checklist.map((t) => ({ text: t })); delete q.kind; return q;
   }
   function tidy(t) {
     let s = clip(t, C.MAX.text); for (let k = 0; k < 3; k++) s = s.replace(/[\s,;:-]+$/, '').replace(/\s+(at|on|by|for|in|from|due|every|the|and)$/i, '').replace(/^(?:[,;:-]+\s*|(?:at|on|by|and)\s+)/i, '');
@@ -281,6 +306,7 @@ export function makeCore(C) {
     checklist: (p.checklist || []).map((t) => (typeof t === 'string' ? { text: t } : t)) }, ms);
   /** one sentence as calendar events (a weekly repeat on several days = one event a day, the way the calendar stores them) */
   function eventsOf(p, today) {
+    if (p.nth) { const out = []; let [y, m] = p.due.split('-').map(Number); for (let i = 0; i < LIMITS.spread; i++) { const v = nthDow(y, m, p.nth[1], p.nth[0]); if (v && (!p.until || v <= p.until)) out.push(...eventsOf({ ...p, nth: null, recur: null, until: '', due: v }, today)); m++; if (m > 12) { m = 1; y++; } } return out; }
     const day0 = p.due || today, r = p.recur, end = p.time && p.est ? toHm(Math.min(1439, toMin(p.time) + p.est)) : p.time ? toHm(Math.min(1439, toMin(p.time) + 60)) : '';
     const mk = (day, repeat) => C.normEvent({ title: p.text, cal: p.cal || calFor(p), day, start: p.time, end, repeat, until: p.until, remind: p.remind, note: [p.note, ...(p.checklist || []).map((t) => '- ' + (t.text || t))].filter(Boolean).join('\n'), loc: p.loc });
     if (!r) return [mk(day0, 'none')].filter(Boolean);
@@ -472,5 +498,12 @@ export function makeCore(C) {
   /** the open tasks of a day as template lines ("save this day as a template") */
   function linesOfDay(tasks, day) { return tasks.filter((t) => !t.done && t.due === day).sort(C.sortTasks).map((t) => [t.text, t.time ? C.fmtTime(t.time).replace(' ', '').toLowerCase() : '', t.est ? `${t.est} min` : '', t.prio ? '!' + t.prio : '', ...t.tags.map((g) => '#' + g)].filter(Boolean).join(' ')).join('\n'); }
 
-  return { parse, offers, calFor, phraseOf, taskOf, eventsOf, clash, readList, readIcs, writeIcs, STARTERS, normTemplates, linesOfDay, LIMITS, KINDS };
+  /** several things said in one breath ("call mom at 3, then buy milk, then pay rent friday") -> one line each; [] when it is one thing */
+  function splitSaid(input) {
+    const q = String(input || '').replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim(); if (q.length < 12 || /"/.test(q)) return [];
+    const l = q.replace(/(\S*[a-z0-9]{2})[.!?] +(?=[A-Z])/g, (m, w) => (/^(?:mrs?|ms|dr|st|vs|etc|inc|no|prof)$/i.test(w) ? m : w + '\n')).replace(/ *; */g, '\n').replace(/,? (?:and )?(?:then|after that|also) (?=\S)/gi, '\n').split('\n').map((t) => tidy(t.replace(/^(?:and|then|also) /i, ''))).filter(Boolean);
+    return l.length > 1 && l.length <= 30 && l.every((t) => /\s/.test(t)) ? l : [];
+  }
+  const nthWords = (n) => `${RANKW[n[0]]} ${C.WD[n[1]]} of the month`;
+  return { parse, splitSaid, readLine, nthWords, offers, calFor, phraseOf, taskOf, eventsOf, clash, readList, readIcs, writeIcs, STARTERS, normTemplates, linesOfDay, LIMITS, KINDS };
 }

@@ -46,14 +46,17 @@ export function room(C, st, tasks, day, min) {
   for (const t of tasks) if (!t.done && t.due === day && t.time) { const s = C.toMin(t.time); take(s, s + (t.est || 15), t.text); }
   return { on, mins: next - min, nextName };
 }
-/** the next task worth a focus session: the one planned for now, then his top 3, then what matters most today. Never one with its own
+/** the next task worth a focus session: the one planned for now, then his one focus and his top 3, then the planner's own suggestion. Never one with its own
  *  clock time, one that waits on something, or a job under 15 minutes. */
 export function nextTask(C, st, tasks, day, min) {
   const by = C.byIdMap(tasks), ok = (t) => t && !t.done && !t.time && t.status !== 'waiting' && t.status !== 'someday' && !C.blockers(t, by).length && !(t.est && t.est < 15);
+  const free = (t) => ok(t) && !(t.block && t.block.day === day && C.toMin(t.block.end) > min);   // it has its own time still to come today
   const blk = tasks.find((t) => ok(t) && t.block && t.block.day === day && C.toMin(t.block.start) <= min && C.toMin(t.block.end) > min);
   if (blk) return blk;
-  for (const p of C.dayTop3(st, tasks, day)) { const t = p.task && by.get(p.task); if (!p.done && ok(t)) return t; }
-  const L = C.lists(tasks, day), due = [...L.overdue, ...L.today].filter(ok);
+  const f = C.dayFocusOf(st, day).toLowerCase(), mine = f && tasks.find((t) => free(t) && t.text.toLowerCase() === f); if (mine) return mine;
+  for (const p of C.dayTop3(st, tasks, day)) { const t = p.task && by.get(p.task); if (!p.done && free(t)) return t; }
+  const sg = C.suggestFocus(st, tasks.filter(free), day, ''), sgt = sg && by.get(sg.task); if (free(sgt)) return sgt;   // the same one Today suggests, so the page never says two things
+  const L = C.lists(tasks, day), due = [...L.overdue, ...L.today].filter(free);
   return due.sort((a, b) => C.score(b, day) - C.score(a, day) || a.created - b.created)[0] || null;
 }
 /** the one line on Today when no timer runs: { task, mins, why } or null (nothing to do, something is on now, or no room before the next thing) */
