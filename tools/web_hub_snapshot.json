@@ -777,14 +777,24 @@
  },
  "changelog": [
   {
-   "t": 1798285663,
+   "t": 1798286135,
    "date": "2026-12-26",
    "title": "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)"
   },
   {
-   "t": 1798285637,
+   "t": 1798286111,
    "date": "2026-12-26",
    "title": "vault: rebuilt for this landing (tools/obsidian_brain.py)"
+  },
+  {
+   "t": 1798286105,
+   "date": "2026-12-26",
+   "title": "Weekly review: every real fill from the trade log, by the strategy that fired it; the funded account the way MFFU shows it"
+  },
+  {
+   "t": 1798285951,
+   "date": "2026-12-26",
+   "title": "Phone cache bump for the help page and account balances; week and brief rebuilt; data map up to date"
   },
   {
    "t": 1798285620,
@@ -885,16 +895,6 @@
    "t": 1798248998,
    "date": "2026-12-26",
    "title": "Obsidian: Claude's side of the private vault + the new parts of Olympus in ZEUS Brain"
-  },
-  {
-   "t": 1798248210,
-   "date": "2026-12-26",
-   "title": "JARVIS search index rebuilt for the new brain"
-  },
-  {
-   "t": 1798247798,
-   "date": "2026-12-26",
-   "title": "STATE + proof: JARVIS' new brain"
   }
  ],
  "props": {

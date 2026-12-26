@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-26 06:54 ET",
+ "built": "2026-12-26 06:56 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -204,12 +204,12 @@
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Weekly review: every real fill from the trade log, by the strategy that fired it; the funded...",
    "Learning journal stops dropping lessons every night; My Accounts balances follow the PC's last...",
    "JARVIS money answers: evals never pay, LIT's real total, Black Friday, no trade counted twice;...",
    "Agency bot 2026-12-25",
    "JARVIS money: a solver for sums, rules, dates and results, and a strict judge",
-   "Ledger: six ATLAS signals after 12-04, not five",
-   "Trades: ATLAS's Dec 22 signal on the Zlarior accounts counts as ATLAS, not LIT; finder round 21:31..."
+   "Ledger: six ATLAS signals after 12-04, not five"
   ]
  },
  "next": {
