@@ -36,3 +36,8 @@ Futures and eval losses get no tax credit (conservative). ATLAS costs are the en
 ## Addendum B (after the first run; a fix, not a new idea)
 The first run grew the index line by futures returns (+50% over the period), which leaves out the cash rate. A fund holder gets the index level itself (+82%). Now the day-to-day change of the
 real front-contract level is used; dividends (under 1% a year) are still left out. This moves the index line only, and in its favour.
+
+## Addendum C (after the second run; a bug fix)
+Evals came out as 1.4 bought a year with 96% of ATLAS signals refused. Cause: `fleet_sim.Acct` calls an eval stuck under $100 of room, but its own sizing refuses every ATLAS trade under $200, so a
+25K eval between the two sat frozen for ever and was never replaced. The live bot's own eval line is $200 (`engine/account_b.py`, `eval_min_room`). Fixed here: under $200 at the close = stuck, a new
+one is bought next session. The first two eval lines are void. Each amount now also runs with its own cash limit.

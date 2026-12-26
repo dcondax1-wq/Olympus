@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, ROOT); os.chdir(ROOT)
 from tools.quant import money_plan as MP  # noqa: E402
 SP = {"all": ("2021-11-01", "2026-12-17"), "2021-25": ("2021-11-01", "2025-12-31"), "2026 Jan-Jun": ("2026-01-01", "2026-06-30"), "2026 Jul-Oct 16": ("2026-07-01", "2026-10-16"), "Oct 19-Dec 17": ("2026-10-19", "2026-12-17")}
-CASH, DAYS, BLOCK, N, NE = (1000, 5000, 10000), 252, 5, 20000, 2000
+CASH, DAYS, BLOCK, N, NE = (1000, 5000, 10000), 252, 5, 20000, 1500
 SE = 0.153 * .9235
 TAX = {"12%": {"futures": .4 * .12, "index": 0., "evals": .12 * (1 - SE / 2) + SE}, "22%": {"futures": .6 * .15 + .4 * .22, "index": .15, "evals": .22 * (1 - SE / 2) + SE}}
 
@@ -45,6 +45,17 @@ def summ(b, cash, kind, lo=None, out=None, taken=None):
     return {k: (v if isinstance(v, dict) else round(float(v), 1 if "pct" in k or "month" in k else 0)) for k, v in r.items()}
 
 
+def capped(pool, PE, n):
+    """{cash: rows}: the $10,000 run is reused for a smaller amount wherever that amount never ran short; the rest runs again."""
+    run = lambda Q, c: np.array(sum(pool.map(evals, [(q, c, n) for q in np.array_split(Q, 9) if len(q)]), []))
+    big = run(PE, 10000); out = {10000: big}
+    for c in (1000, 5000):
+        e = big.copy(); e[:, :2] += c - 10000; short = np.flatnonzero(e[:, 1] < 63)
+        if len(short): e[short] = run(PE[short], c)
+        out[c] = e
+    return out
+
+
 def evals(a):
     """n Builder 25K ATLAS accounts one after the other from the same cash; money only leaves for fees and only enters as payouts."""
     seqs, cash0, n = a; FS = MP.setup(); base = FS._D["base"]; spec, out = ("b25", "eval", ("ATLAS",), 1.0), []
@@ -61,6 +72,7 @@ def evals(a):
                     q = x.want(t)
                     if q > 0: x.book_trade(t, q)
                 ev = x.end_day()
+                if ev is None and x.stage == "eval" and x.bal - x.floor < 200: ev = "stuck"   # live bot's line (Addendum C)
                 if ev is None: continue
                 if isinstance(ev, tuple):
                     cash += ev[1]; npay += 1
@@ -80,22 +92,26 @@ def index():
 def main():
     S, AT = stream("ATLAS"); _, LI = stream("LIT"); S = np.array(S); out = {"cash": {}, "evals_detail": {}}; day, ret, real = index()
     out["index_check"] = {"first_real_close": round(float(real[0]), 2), "last_real_close": round(float(real[-1]), 2), "growth_from_returns": round(float(np.prod(1 + ret)), 3), "growth_from_levels": round(float(real[-1] / real[0]), 3)}
-    pool = Pool(3); fut = {}
-    for s, (a, z) in SP.items():
-        ix = np.flatnonzero((S >= a) & (S <= z)); PE = paths(ix, NE, DAYS, BLOCK, 5)
-        for n in (1, 2): fut[s, n] = pool.map_async(evals, [(c, 1000, n) for c in np.array_split(PE, 12)])
+    pool = Pool(3)
     for s, (a, z) in SP.items():
         ix = np.flatnonzero((S >= a) & (S <= z)); P = paths(ix, N, DAYS, BLOCK, 4); j = np.flatnonzero((day >= a) & (day <= z)); PI = paths(j, N, DAYS, min(21, len(j)), 6); gr = np.cumprod(1 + ret[PI], 1); C = {}
-        ev = {n: np.array(sum(fut[s, n].get(), [])) for n in (1, 2)}
+        PE = paths(ix, NE, DAYS, BLOCK, 5); ev = {n: capped(pool, PE, n) for n in (1, 2)}
         for cash in CASH:
             o = {}
             for nm, A, m, al in (("ATLAS 2% risk", AT, 100, False), ("ATLAS always 1 micro", AT, 100, True), ("ATLAS 2% risk, $500 margin", AT, 500, False), ("ATLAS always 1 micro, $500 margin", AT, 500, True), ("LIT 2% risk", LI, 100, False)):
                 b, lo, k, tk = own(A, P, cash, m, al); o[nm] = summ(b, cash, "futures", lo, k, tk)
             o["index fund"] = summ(cash * gr[:, -1], cash, "index", cash * gr.min(1))
-            for n in (1, 2): o[f"evals, {n} at a time"] = summ(ev[n][:, 0] - 1000 + cash, cash, "evals", ev[n][:, 1] - 1000 + cash)
+            for n in (1, 2): o[f"evals, {n} at a time"] = summ(ev[n][cash][:, 0], cash, "evals", ev[n][cash][:, 1])
             C[str(cash)] = o
         out["cash"][s] = C
-        out["evals_detail"][s] = {str(n): {"bought_mean": round(float(e[:, 2].mean()), 1), "passes_mean": round(float(e[:, 3].mean()), 2), "payouts_mean": round(float(e[:, 4].mean()), 2), "no_payout_pct": round(100 * float((e[:, 4] == 0).mean()), 1), "worst_dip_p90": round(float(1000 - np.percentile(e[:, 1], 10)))} for n, e in ev.items()}
+        out["evals_detail"][s] = {f"{c}, {n} at a time": {"bought": round(float(e[:, 2].mean()), 1), "passed": round(float(e[:, 3].mean()), 1), "payouts": round(float(e[:, 4].mean()), 1), "no_payout_pct": round(100 * float((e[:, 4] == 0).mean()), 1), "fees": round(63 * float(e[:, 2].mean()))} for n in ev for c, e in ev[n].items()}
+    out["verdict"] = {}
+    for c in map(str, CASH):
+        for A in ("ATLAS 2% risk", "ATLAS always 1 micro", "LIT 2% risk", "evals, 1 at a time", "evals, 2 at a time"):
+            for B in ("index fund", "evals, 1 at a time", "evals, 2 at a time"):
+                if A.startswith("evals") and B != "index fund": continue
+                w = [out["cash"][s][c][A]["after_tax_" + t][k] > out["cash"][s][c][B]["after_tax_" + t][k] for s in ("all", "2021-25") for t in TAX for k in ("mean", "p10")]
+                out["verdict"][f"{c}: {A} beats {B}"] = "YES" if all(w) else f"NO ({sum(w)} of 8)"
     pool.close(); json.dump(out, open(os.path.join(HERE, "results.json"), "w"), indent=1); return out
 
 
