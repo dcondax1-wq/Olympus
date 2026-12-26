@@ -111,7 +111,7 @@ def node():
     bz, of = f["bots"]
     check("b. ET day + trading days (Dec 1-3 = 3, Nov 27-Dec 3 = 5, before the start 0, junk 0)", o["et"] == "2026-12-03" and o["days"] == [3, 5, 0, 0], (o["et"], o["days"]))
     check("b. full: report 2 min ago, neither ready, summary names both", f["ageText"] == "2 min ago" and not f["old"] and f["ready"] == 0
-          and f["say"] == "Neither is ready yet: BLITZ 7 of 40, POSEIDON 3 of 30.", f["say"])
+          and f["say"] == "Neither is ready yet: BLITZ 7 of 40, Order flow 3 of 30.", f["say"])
     bb = {b["id"]: b for b in bz["bars"]}
     check("b. BLITZ: Sim practice, 7 / 40 bar, PF 1.12 gold under the 1.30 gate mark, net +$310, DD -$420 of $1,500, slip 1.4 of 2, 3 days",
           bz["status"] == "sim" and bz["statusWord"] == "Sim practice" and bb["trades"]["text"] == "7 / 40" and abs(bb["trades"]["fill"] - 0.175) < 1e-9
@@ -141,7 +141,7 @@ def node():
     ba = o["bare"]
     check("b. a post without the blocks: 'not reported yet' + what the PC has not sent in what is left, status paper, grey bars",
           [b["status"] for b in ba["bots"]] == ["paper", "paper"] and '"bzl"' in ba["bots"][0]["left"][0] and 'has not sent' in ba["bots"][1]["left"][0]
-          and all(x["tone"] == "grey" for b in ba["bots"] for x in b["bars"]) and ba["say"] == "Neither is ready yet: BLITZ not reported, POSEIDON not reported.", ba)
+          and all(x["tone"] == "grey" for b in ba["bots"] for x in b["bars"]) and ba["say"] == "Neither is ready yet: BLITZ not reported, Order flow not reported.", ba)
     check("b. a 2-day-old report is marked old", o["old"]["old"] and o["old"]["ageText"] == "2 days ago", o["old"]["ageText"])
     gr = o["grad"]
     check("b. BLITZ graduated -> 'ready for your yes', Decide card + typed phrase in plain words, summary 1 of 2",
