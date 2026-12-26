@@ -56,7 +56,7 @@ html[data-theme="light"] .a-usd.up { color: #0b6b49; } html[data-theme="light"] 
 @media (prefers-reduced-motion: no-preference) { .a-days.go .a-day i { animation: aUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n) * 14ms); } .a-hit > .card { animation: aHit .9s ease-out; } }
 @keyframes aUp { from { transform: scaleY(0); } }
 @keyframes aHit { from { box-shadow: 0 0 0 2px #a855f7, 0 0 34px -4px #a855f7; } }
-@media (prefers-reduced-motion: reduce) { .a-filt svg { transition: none; } .a-hit > .card { outline: 2px solid #a855f7; } }
+@media (prefers-reduced-motion: reduce) { .a-filt svg { transition: none; } .a-hit > .card { outline: 2px solid currentColor; } }
 </style>
 </head>
 <!-- ACTIVITY CENTER (PROJECT ASCEND 2026-12-09): one feed of meaningful events from the feeds the site already publishes (actcore.js lists
