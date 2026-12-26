@@ -78,10 +78,10 @@ Checked in the raw answers too: every checker was asked within 7 seconds of the 
 ## Buying every brand-new coin (recorded prices, simulated $100 each; dead ones in, false pools out; births drawn by m-odds, "sold out their launch" rows from m-data's store)
 | chain, when | coins | average $ | middle $ | average could be (95%) | made money | best 5% out | answer |
 |---|---|---|---|---|---|---|---|
-| solana, bought at 1 minute, sold after 1 hour | 28 | -94.47 | -100.00 | -100 to -86 | 4% | -100.00 | loses |
-| solana, bought at 5 minutes, sold after 1 hour | 13 | -90.19 | -100.00 | -100 to -68 | 0% | -97.23 | loses |
-| solana, bought at 5 minutes, sold after 1 day | 13 | -89.66 | -100.00 | -100 to -66 | 0% | -97.10 | loses |
-| solana, bought at 5 minutes, sold after 7 days | 13 | -89.97 | -100.00 | -100 to -67 | 0% | -97.18 | loses |
+| solana, bought at 1 minute, sold after 1 hour | 34 | -92.64 | -100.00 | -100 to -86 | 3% | -98.66 | loses |
+| solana, bought at 5 minutes, sold after 1 hour | 16 | -85.96 | -100.00 | -100 to -68 | 0% | -91.50 | loses |
+| solana, bought at 5 minutes, sold after 1 day | 16 | -91.60 | -100.00 | -100 to -73 | 0% | -97.68 | loses |
+| solana, bought at 5 minutes, sold after 7 days | 16 | -91.85 | -100.00 | -100 to -74 | 0% | -97.74 | loses |
 | base, bought at 1 minute, sold after 1 hour | 242 | -59.25 | -100.00 | -84 to -24 | 7% | -91.16 | loses |
 | base, bought at 5 minutes, sold after 1 hour | 228 | -75.70 | -100.00 | -87 to -61 | 7% | -89.10 | loses |
 | base, bought at 5 minutes, sold after 1 day | 228 | -87.68 | -100.00 | -96 to -77 | 3% | -97.47 | loses |
