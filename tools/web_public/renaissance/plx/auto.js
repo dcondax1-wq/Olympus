@@ -90,9 +90,9 @@ function edit(b) {
   ui.sheet(t.text, (box) => {
     box.classList.add('plx-auto');
     const len = b.e != null && b.s != null ? b.e - b.s : b.len ? b.len.min : 30, opts = [...new Set([15, 30, 45, 60, 90, 120, len])].sort((x, y) => x - y);
-    if (b.why && b.why.length) box.appendChild(h('ul', { class: 'au-why' }, b.why.map((w) => h('li', { text: w })), b.len ? h('li', { text: `Length: ${b.len.say}` }) : null));
+    if (b.why && b.why.length) box.appendChild(h('ul', { class: 'au-why' }, b.why.map((w) => h('li', { text: w })), b.len ? h('li', { text: `Length: ${b.len.say}` }) : null, t.goal && ui.goalName && ui.goalName(t.goal) ? h('li', { text: `For your goal: ${ui.goalName(t.goal)}` }) : null));
     const done = (fn) => { ui.closeAll(); fn(); };
-    box.appendChild(h('div', { class: 'au-f' }, h('h4', { text: 'How long' }), ui.wcTabs(opts.map((m) => [m, K.span(m)]), len, (m) => done(() => setDraft('est', b.id, Number(m))), 'How long')));
+    box.appendChild(h('div', { class: 'au-f' }, h('h4', { text: 'How long' }), ui.wcTabs(opts.map((m) => [m, K.span(m)]), len, (m) => done(() => { setDraft('part', b.id, null); setDraft('est', b.id, Number(m)); }), 'How long')));
     if (b.s != null) {
       const inp = h('input', { type: 'time', value: C.toHm(b.s), 'aria-label': 'Start time', step: '300' });
       box.appendChild(h('div', { class: 'au-f' }, h('h4', { text: 'Start at' }), h('div', { class: 'au-two' }, inp, ui.wcBtn('Set the time', () => { const m = C.toMin(inp.value); if (m == null) return; if (b.day === T.day && m < T.min) { api.toast('That time has passed'); return; } done(() => { S.draft = { ...S.draft, at: { ...(S.draft.at || {}), [b.id]: { day: b.day, s: m } } }; paint(true); const q = shown && shown.plan.blocks.find((x) => x.id === b.id); if (!q) { setDraft('at', b.id, null); api.toast('Something is already there. Nothing changed'); } }); }, 'soft'))));
@@ -107,7 +107,8 @@ function outRows(p) {
   const { h, wcBtn } = api.ui; if (!p.out.length) return null;
   const n = p.out.filter((x) => !x.wait).length;
   return h('section', { class: 'au-sec au-out' }, h('h3', { text: n ? (p.week ? 'Does not fit this week' : `Does not fit ${api.C.dayWordLc(p.days[0], clock().day)}`) : 'Waiting on something' }), p.out.slice(0, 8).map((o) => h('div', { class: 'au-o' }, h('button', { type: 'button', class: 'au-ot', onclick: () => edit({ id: o.id, day: p.days[0], s: null, e: null, len: o.len, why: [o.why] }) }, h('b', { text: task(o.id).text }), h('small', { text: o.why })),
-    h('div', { class: 'au-fix' }, o.day ? wcBtn(`${api.C.dayWord(o.day.day, clock().day).replace(/ [A-Z][a-z]+ (\d+)$/, ' $1')}, ${K.tm(o.day.s)}`, () => { clearOf(o.id); setDraft('push', o.id, o.day.day); }, 'soft sm') : null, o.short ? wcBtn(`Do ${K.span(o.short)} of it`, () => setDraft('est', o.id, o.short), 'soft sm') : null))),
+    h('div', { class: 'au-fix' }, o.day ? wcBtn(`${api.C.dayWord(o.day.day, clock().day).replace(/ [A-Z][a-z]+ (\d+)$/, ' $1')}, ${K.tm(o.day.s)}`, () => { clearOf(o.id); setDraft('push', o.id, o.day.day); }, 'soft sm') : null, o.short ? wcBtn(`Do ${K.span(o.short)} of it`, () => setDraft('part', o.id, o.short), 'soft sm') : null))),
+    p.out.length > 8 ? h('p', { class: 'au-note', text: `And ${p.out.length - 8} more.` }) : null,
     !p.week && p.out.filter((o) => o.day).length > 1 ? wcBtn('Move all of them', () => { const push = { ...(S.draft.push || {}) }; for (const o of p.out) if (o.day) push[o.id] = o.day.day; S.draft = { ...S.draft, push }; paint(true); }, 'ghost') : null);
 }
 function pushedRows(p) {
@@ -166,6 +167,7 @@ function paint(keep) {
   if (!root || !root.isConnected) return; const { ui, C } = api, { h } = ui, T = clock();
   const old = keep ? new Map([...root.querySelectorAll('.au-row[data-id]')].map((e) => [e.dataset.id, e.getBoundingClientRect().top])) : null, cx = keep && root.querySelector('.au-chips') ? root.querySelector('.au-chips').scrollLeft : 0;
   const plain = planOf(ctx({ draft: {}, what: null })), stay = stayOf(plain), base = touched() ? planOf(ctx({ what: null, stay })) : plain, p = S.what ? planOf(ctx({ stay: stayOf(base) })) : base, cmp = S.what ? K.compare(base, p) : null;
+  const act = document.activeElement, held = act && root.contains(act) && act !== root ? (act.getAttribute('aria-label') || act.id || act.textContent) : '';
   shown = { plan: p }; ui.clear(root); root.classList.add('plx-auto');
   const tm = C.addDays(T.day, 1), sel = S.mode === 'week' ? 'week' : S.day === T.day ? 'today' : S.day === tm ? 'tm' : 'day', tabs = [['today', 'Today'], ['tm', 'Tomorrow'], ['week', S.mode === 'week' && S.day > T.day ? 'Next week' : '7 days']]; if (sel === 'day') tabs.splice(2, 0, ['day', nice(S.day)]);
   root.appendChild(ui.wcTabs(tabs, sel, (v) => { if (v === sel) return; S.draft = {}; S.what = null; S.mode = v === 'week' ? 'week' : 'day'; if (v !== 'day') S.day = v === 'tm' ? tm : T.day; paint(); }, 'What to plan'));
@@ -186,13 +188,14 @@ function paint(keep) {
   const add = (n) => { if (n) root.appendChild(n); };
   add(outRows(p)); add(pushedRows(p)); add(whatIf(base, p, cmp));
   if (p.week) add(weekList(p, cmp)); else {
-    const rows = timeline(p, F, cmp); if (rows.length) add(h('section', { class: 'au-sec' }, h('h3', { text: nice(S.day) }), h('div', { class: 'au-list' }, rows)));
+    const rows = timeline(p, F, cmp), any = rows.some((x) => x.classList.contains('au-row')); if (any) add(h('section', { class: 'au-sec' }, h('h3', { text: nice(S.day) }), h('div', { class: 'au-list' }, rows)));
     if (st) add(h('p', { class: 'au-note', text: st.ok ? `If every task takes a quarter longer, you are still done by about ${K.tm(Math.ceil(st.end / 5) * 5)}.` : `Tight: if every task takes a quarter longer, ${names(st.spill)} will not fit.` }));
-    if (F.mkt) add(h('p', { class: 'au-note', text: `NQ cash session: ${K.tm(F.mkt.s)} to ${K.tm(F.mkt.e)}${F.mkt.same ? '' : ' on this phone'}. For information only.` }));
+    if (F.mkt && any) add(h('p', { class: 'au-note', text: `NQ cash session: ${K.tm(F.mkt.s)} to ${K.tm(F.mkt.e)}${F.mkt.same ? '' : ' on this phone'}. For information only.` }));
   }
   if (p.inbox) add(h('div', { class: 'au-inbox' }, h('p', { class: 'au-note', text: `${p.inbox} in your inbox ${p.inbox === 1 ? 'has' : 'have'} no date, so not planned.` }), h('button', { type: 'button', class: 'au-a', onclick: () => api.go('tasks') }, 'See')));
   add(rulesFold());
   const chips = root.querySelector('.au-chips'); if (chips && cx) chips.scrollLeft = cx;
+  if (held) { const e = [...root.querySelectorAll('button, select, input, summary')].find((x) => (x.getAttribute('aria-label') || x.id || x.textContent) === held); if (e) e.focus({ preventScroll: true }); }
   glide(old);
 }
 function emptyWord(p) {

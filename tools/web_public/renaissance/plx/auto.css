@@ -87,10 +87,10 @@
 .plx-auto .au-r select { width: auto; max-width: 56%; min-height: 44px; font-size: 16px; }
 .plx-auto .au-r input[type="checkbox"] { -webkit-appearance: none; appearance: none; position: relative; flex: 0 0 auto; width: 52px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .plx-auto .au-r input[type="checkbox"]::before { content: ""; position: absolute; inset: 7px 0; border-radius: 15px; background: var(--wc-field); transition: background .16s; }
-.plx-auto .au-r input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .16s; }
+.plx-auto .au-r input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
 .plx-auto .au-r input[type="checkbox"]:checked { background: none; }
 .plx-auto .au-r input[type="checkbox"]:checked::before { background: var(--wc-blue); }
-.plx-auto .au-r input[type="checkbox"]:checked::after { transform: translateX(22px); }
+.plx-auto .au-r input[type="checkbox"]:checked::after { left: auto; right: 3px; }
 .plx-auto .au-why { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
 .plx-auto .au-f { display: flex; flex-direction: column; gap: var(--wc-s2); } .plx-auto .au-f h4 { font-size: var(--wc-fs-meta); font-weight: 600; }
 .plx-auto .au-two { display: flex; gap: var(--wc-s2); } .plx-auto .au-two .wc-btn { flex: 0 0 auto; padding: 0 var(--wc-s4); width: auto; } .plx-auto .au-two input { flex: 1 1 0; width: 0; min-width: 0; min-height: 44px; font-size: 16px; }
