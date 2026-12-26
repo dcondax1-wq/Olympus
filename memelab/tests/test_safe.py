@@ -178,6 +178,15 @@ class Test1(unittest.TestCase):
             self.run_folder(b, [{"price": 9.0}] * 12)
             self.assertEqual([(r["score"], r["facts"]) for r in E.load(a)[0]], [(r["score"], r["facts"]) for r in E.load(b)[0]])
 
+    def test_money(self):
+        def coin(end, state):
+            looks = [{"t": t, "found": True, "price": p, "liq": q} for t, p, q in ((0, 1.0, 5e4), (300, 2.0, 5e4), (3700, end, 5e4 if end else 0))]
+            return {"chain": "solana", "t": 0, "after": 3600, "state": state, "looks": looks}
+        m = E.money([coin(2.0, "up"), coin(0, "dead"), coin(4.0, "up")], 100)
+        self.assertEqual((m["n"], m["made_money"], m["lost_all"]), (3, 1, 1))          # bought at 2.0, the look after the score: a flat price loses the costs
+        self.assertTrue(90 < m["median"] < 100 and 40 < m["average_without_best"] < 50)
+        self.assertEqual(E.money([dict(coin(2.0, "up"), looks=coin(2.0, "up")["looks"][::2])], 100)["n"], 0)
+
     def test_sums(self):
         self.assertAlmostEqual(E.fisher(8, 2, 1, 5), 0.034965, 5)
         self.assertEqual(E.auc([(9, True), (1, False)]), 1.0)

@@ -129,7 +129,7 @@ def money(rows, usd):
         ls = r["looks"]
         buy = next((x for x in ls if x["t"] > r["t"]), None)
         last = next((x for x in ls if r["t"] + r["after"] <= x["t"] <= r["t"] + r["after"] * (1 + loader.SLACK)), None)
-        if buy is None or loader.is_dead(buy) or not buy["liq"] or (r["state"] != "unknown" and r["state"] != "dead" and not last["liq"]):
+        if buy is None or buy is last or loader.is_dead(buy) or not buy["liq"] or (r["state"] != "unknown" and r["state"] != "dead" and not last["liq"]):
             skipped += 1
             continue
         dead = r["state"] in ("dead", "unknown")               # not looked at in time = $0 here, the careful way
