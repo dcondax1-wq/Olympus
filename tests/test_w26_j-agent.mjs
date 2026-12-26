@@ -9,11 +9,12 @@ const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools
 const W = await import('./jarvis_world.mjs');
 let pass = 0, fail = 0; const ok = (c, n, d) => { if (c) pass++; else { fail++; console.log('FAIL ' + n + (d === undefined ? '' : '  -> ' + String(d).slice(0, 400))); } };
 const fresh = async () => (await W.newJarvis({})).J, all = [], say = async (j, q) => { const r = await j.ask(q); all.push([q, r]); return r; };
-const JOB = { t_next: ['what should I do next and why', 'what should i do first', 'i have an hour, what should i do', 'what should i work on for the agency'],
-  t_accts: ['compare my accounts', 'which account should I focus on'], t_research: ['research why LIT is losing', 'research ATLAS', 'research why atlas is winning', 'research vwap', 'research opening range breakout', 'dig into kalshi', 'research gamma'],
+const JOB = { t_next: ['what should I do next and why', 'what should i do first', 'what now', 'im bored what should i do', 'i have an hour, what should i do', 'what should i work on for the agency'],
+  t_accts: ['compare my accounts', 'which account should I focus on'], t_research: ['research why LIT is losing', 'research ATLAS', 'research why atlas is winning', 'research vwap', 'research opening range breakout', 'dig into kalshi', 'research gamma', 'is lit dead', 'research why the agency has no clients'],
   t_goal: ['how do i get to 10k a month', 'help me make more money'], t_worth: ['is trading worth it', 'should i quit trading'], t_path: ['what would it take to pass the 50k'], t_week: ['why did we lose this week', 'why was last week so bad'],
   t_state: ['where do i stand', 'why am i not making money', 'whats holding me back'], t_plan: ['give me a plan for this week'], t_decide: ['should I turn atlas back on', 'pros and cons of turning trading back on'], t_weeks: ['compare this week with last week'], t_first: ['how long until i make 1000 dollars'],
   t_if: ['what if atlas never pays out', 'what if I lose the 50k'], t_bots: ['which strategy is better', 'why is atlas better than lit'], t_luck: ['is atlas just lucky'], t_stop: ['what should i stop doing'], t_three: ['give me 3 things to do today'],
+  t_works: ['whats working and whats not'],
   t_multi: ['check my accounts, the news and the agency and tell me what matters'] };
 const by = {};
 for (const [job, qs] of Object.entries(JOB)) for (const q of qs) { const r = await say(await fresh(), q); by[q] = r; ok(r.intent === job || (job === 't_accts' && r.intent === 'r_compare'), `${q}: ${job}`, r.intent + ' ' + r.text); ok(r.steps.length >= 2 && r.from, `${q}: shows its steps and its sources`, r.steps.join('|')); ok(/\d/.test(r.text), `${q}: has a number`); }
@@ -28,6 +29,7 @@ const o = J('research/foundry/leaderboard.json').misses.find((x) => /London open
 const j = await fresh(); const a = await say(j, 'what should I do next and why'), b = await say(j, 'Why that one?'), c = await say(j, 'What else?'), d = await say(j, 'What could go wrong?');
 ok(b.intent === 't_why' && /^Because/.test(b.text), 'FOLLOW: why that one', b.intent + b.text); ok(c.intent === 't_next' && c.text.split('\n')[0] !== a.text.split('\n')[0], 'FOLLOW: what else gives another one', c.text); ok(d.intent === 't_risks', 'FOLLOW: what could go wrong', d.intent);
 const k = await fresh(); await say(k, 'research why LIT is losing'); const e = await say(k, 'Show me your work'); ok(e.intent === 't_why' && /trade journal/i.test(e.text), 'FOLLOW: show me your work lists the pages read', e.intent + e.text);
+{ const r = await say(await fresh(), 'should we kill lit'); ok(/^Short answer: paused/.test(r.text), 'LIT: kill or keep starts with where it stands', r.text); const t = await say(await fresh(), 'do some research'); ok(/^Research what/.test(t.text), 'RESEARCH: no topic, so it asks for one', t.text); }
 /* questions that belong to somebody else stay there */
 for (const q of ['how are my accounts', 'what is gamma', 'open the money plan', 'research prime numbers', 'what is the vix', 'when is the next cpi', 'what is my win rate', 'hello', 'what day should i switch the computer on', 'turn atlas back on', 'should i arm the bot', 'plan my day', 'should i buy another eval']) { const r = await say(await fresh(), q); ok(!/^t_/.test(r.intent || ''), `NOT MINE: ${q}`, r.intent); }
 /* the hard lines, on every answer above */
