@@ -1062,6 +1062,7 @@ class LiveBot:
         res = {"ok": True, "note": "flat: nothing to close"}
         legs = [lg for lg in (getattr(self.adapter, "legs", None) or []) if isinstance(lg, dict)
                 and lg.get("status") in ("entry_sent", "pending", "cancel_pending", "protected", "unprotected")]
+        had = self._open_routed is not None or bool(legs)       # really on the account (the model also shows trades never sent)
         if self._open_src and self._open_routed is not None:          # a routed second-strategy position
             pos = self._second_pos()
             self._second_flatten(self._open_routed, reason, sym, int(self.clock()))
@@ -1113,7 +1114,11 @@ class LiveBot:
                 r = rb.kill(sym)
                 extras.append({"id": f"{rb.slot}_blitz" if rb.slot in ("rapid2", "rapid3") else "rapid_blitz", "ok": bool(r.get("ok")), "error": r.get("error")})
         if getattr(self, "fleet", None) is not None:                       # the fleet's followers (engine/fleet.py)
-            extras.extend(self.fleet.flatten_all(reason, sym))
+            try:
+                extras.extend(self.fleet.flatten_all(reason, sym))
+            except Exception as e:  # noqa: BLE001         # the rest below (the Sim lane, the state saved as flat) still runs
+                extras.append({"id": "fleet", "ok": False, "error": f"{e.__class__.__name__}: {e}"})
+                self._note_error(f"flatten: fleet failed: {e.__class__.__name__}: {e}")
         try:                                    # day-oflane-kill: the POSEIDON Sim lane (engine/of_lane.py, its own process) closes too:
             fp = os.path.join(os.path.dirname(self.state_path) or DATA_DIR, "of_lane_flatten.json")   # its runner reads it every 15 s
             with open(fp + ".tmp", "w", encoding="utf-8") as fh:
@@ -1123,10 +1128,10 @@ class LiveBot:
             extras.append({"id": "of_lane", "ok": True, "note": "flatten asked (the Sim lane closes within 15 s)"})
         except Exception as e:  # noqa: BLE001
             extras.append({"id": "of_lane", "ok": False, "error": f"{e.__class__.__name__}"})
-        self._log("risk", f"{reason}: " + ("position closed" if pos else "no open position") +
+        self._log("risk", f"{reason}: " + ("position closed" if had else "no open position") +
                   "; the bot keeps running, no new entries until the next trading day")
         self._save_state()
-        return {"ok": bool(res.get("ok")), "had_position": bool(pos), "result": res, "extras": extras}
+        return {"ok": bool(res.get("ok")), "had_position": had, "result": res, "extras": extras}
 
     def _kill_mark_px(self, pos):
         """The market at the kill: the forming 1m bar's open (NinjaTrader LE_BarFeed), else the model's last close."""
@@ -4038,12 +4043,15 @@ class LiveBot:
         e = _et(now)
         past_flat = safety_flat_due(now, flat_mod, self._lit_all_hours())   # LIT all_hours: 18:00-24:00 is the next day
         if self._open_routed is not None and past_flat and self._open_routed not in self._flattened \
-                and pos is not None and pos.get("entry_t") == self._open_routed and not self._hand_waiting(self._open_routed, now):
-            self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and the model still shows "
-                              f"the position (feed age {self.health.get('data_age_s')}s) - flattening from the clock")
+                and ((pos is not None and pos.get("entry_t") == self._open_routed)
+                     or (not self._open_src and self.health["desync"])) and not self._hand_waiting(self._open_routed, now):
+            # (or the model lost it, DESYNC: q-engine 12-26: it was never closed here and stayed "open" for the next days, holding ATLAS back)
+            p0 = pos if pos is not None and pos.get("entry_t") == self._open_routed else None
+            self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and "
+                              f"{'the model still shows the position' if p0 else 'the routed position is no longer in the model'} (feed age {self.health.get('data_age_s')}s) - flattening from the clock")
             self._flattened.add(self._open_routed)
-            self._route({"sym": sym, "side": "exit", "qty": int(self._open_qty or pos.get("qty") or 0) + self._adds_qty(self._open_routed),
-                         "reason": "TIME SAFETY", "entry_t": self._open_routed, **self._exit_pnl(pos)})
+            self._route({"sym": sym, "side": "exit", "qty": int(self._open_qty or (p0 or {}).get("qty") or 0) + self._adds_qty(self._open_routed),
+                         "reason": "TIME SAFETY", "entry_t": self._open_routed, **self._exit_pnl(p0)})
             self._open_routed = None
         ent = pos or en
         if ent and ent["entry_t"] >= start - secs and ("entry", ent["entry_t"]) not in self.seen:

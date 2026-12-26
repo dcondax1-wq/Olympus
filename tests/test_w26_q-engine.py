@@ -453,6 +453,45 @@ def l12_two_starts_at_once(tmp):
     b.stop()
 
 
+def l13_desync_closed_at_flat_time(tmp):
+    b, T = bot(tmp, pos=False)
+    b._confirm_provisional = lambda *a: None
+    b._route_primary({"trades": []}, "NQ", int(WED), 300)
+    check("L13", "a trade the model lost: not touched before the flat time", b.health["desync"] and not b.adapter.sent, b.adapter.sent)
+    late = int(dt.datetime(2026, 10, 21, 16, 5, tzinfo=ET).timestamp())
+    b.clock = lambda: late
+    b._route_primary({"trades": []}, "NQ", late, 300)
+    check("L13", "past the flat time it is closed from the clock, once", [a.get("reason") for a in b.adapter.sent] == ["TIME SAFETY"]
+          and b._open_routed is None, (b.adapter.sent, b._open_routed))
+    b._route_primary({"trades": []}, "NQ", late + 60, 300)
+    check("L13", "never a second time", len(b.adapter.sent) == 1, b.adapter.sent)
+
+
+def l14_flatten_goes_on(tmp):
+    b, _ = bot(tmp)
+
+    def boom(*a):
+        raise RuntimeError("no price")
+    b.fleet = types.SimpleNamespace(flatten_all=boom, opposite_open=lambda *a, **k: None)
+    try:
+        r = b.flatten_now()
+    except RuntimeError as e:
+        r = {"raised": str(e)}
+    saved = json.load(open(b.state_path)) if os.path.exists(b.state_path) else {}
+    check("L14", "phone FLATTEN with one broken follower account: the rest still runs and the failure is named",
+          any(x.get("id") == "fleet" and not x.get("ok") for x in r.get("extras") or []), r)
+    check("L14", "and the closed trade is saved as closed (a restart still saw it open)", saved.get("no_entries_day") == "2026-10-21"
+          and saved.get("open_routed") is None, (saved.get("no_entries_day"), saved.get("open_routed")))
+
+
+def l15_flatten_of_a_trade_never_sent(tmp):
+    b, _ = bot(tmp, routed=False)
+    r = b.flatten_now()
+    check("L15", "entries paused, the model shows a trade that was never sent: 'no open position', not 'closed'", r["had_position"] is False, r)
+    b, _ = bot(tmp)
+    check("L15", "a real one still says closed", b.flatten_now()["had_position"] is True)
+
+
 # ---------------------------------------------------------------------- NinjaTrader
 def nt(tmp, tag=None, folder=None, fake=None, **kw):
     folder = folder or os.path.join(tmp, "NinjaTrader 8")
@@ -639,12 +678,22 @@ def b4_model_exit_not_confirmed(tmp):
     check("B4", "and never again", len(a.closes) == 1 and a.prov[T].get("final") is True, (a.closes, a.prov[T]))
 
 
+def b5_kill_not_confirmed(tmp):
+    a, T = acct_b(tmp, WED + 60)
+    a.adapter.legs = [{"entry_t": T, "status": "closing"}]      # NinjaTrader took the close (ok), the position is still there
+    r = a.kill("NQ")
+    check("B5", "KILL: ATLAS's close sent but not flat yet: it says not confirmed, not ok", r.get("ok") is False and r.get("error"), r)
+    a, T = acct_b(tmp, WED + 60)
+    a.prov[T].pop("closing", None)
+    check("B5", "confirmed flat: ok", a.kill("NQ").get("ok") is True and a.open_t is None)
+
+
 FETCH = rc.fetch
 
 if __name__ == "__main__":
     t0 = time.time()
     for fn in [v for k, v in list(globals().items()) if k[:2] in ("r1", "r2", "r3", "r4", "r5", "r6", "r8", "r9", "l1", "l2", "l3", "l4", "l5", "l6",
-                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "b1", "b2", "b3", "b4") and callable(v)]:
+                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "b1", "b2", "b3", "b4", "b5") and callable(v)]:
         case(fn)
     bad = sorted({f for f, ok in RES if not ok})
     print(f"\n{sum(ok for _, ok in RES)}/{len(RES)} passed in {time.time() - t0:.0f} s" + (f"; failing: {', '.join(bad)}" if bad else ""))

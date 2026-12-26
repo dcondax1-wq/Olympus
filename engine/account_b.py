@@ -2640,8 +2640,12 @@ class AccountB:
             if self.adapter is None:
                 return {"ok": False, "error": "no adapter"}
             if self.open_t is not None:
-                self.flatten(int(self.open_t), "KILL SWITCH", sym, int(self.clock()))
-                return (self.ledger[-1].get("result") or {"ok": True}) if self.ledger else {"ok": True}
+                et_ = int(self.open_t)
+                ok = self.flatten(et_, "KILL SWITCH", sym, int(self.clock()))
+                res = next((r.get("result") for r in reversed(self.ledger) if r.get("side") == "exit" and r.get("entry_t") == et_), None) or {}
+                if ok:
+                    return res or {"ok": True}
+                return {**res, "ok": False, "error": str(res.get("error") or "flat not confirmed yet")}      # the order went out, B is not flat
             if getattr(self.adapter, "kill_flattens_all", False):
                 return self.route({"sym": sym, "side": "exit", "reason": "KILL SWITCH", "entry_t": None})
             return {"ok": True, "note": "flat"}

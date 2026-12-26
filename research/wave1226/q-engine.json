@@ -1,7 +1,7 @@
 {
  "lane": "q-engine",
  "done": false,
- "summary": "30 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
+ "summary": "34 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
  "items": [
   {
    "t": "Kill switch: it always answered OK. Now it says which account was not confirmed flat, so the phone can warn you",
@@ -154,7 +154,27 @@
    "p": "engine/account_b.py"
   },
   {
-   "t": "59 checks, about 3 seconds, offline; 46 of them fail on the code before these fixes",
+   "t": "A trade the bot's model lost track of was never closed at the end of the day and could hold ATLAS back for days. Now it is closed by the clock",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Phone FLATTEN stopped halfway when one copy account broke. Now the rest is still closed and the broken one is named",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Phone FLATTEN said 'position closed' for a trade that was only in the model and never sent. Now it says no open position",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Kill said ATLAS was flat while NinjaTrader was still closing it. Now it says not confirmed yet",
+   "k": "fix",
+   "p": "engine/account_b.py"
+  },
+  {
+   "t": "68 checks, about 4 seconds, offline; 52 of them fail on the code before these fixes",
    "k": "test",
    "p": "tests/test_w26_q-engine.py"
   }
@@ -163,6 +183,7 @@
   "web_next/js/next/botctl.js line 203 and web/js/page-live.js line 168: the kill toast says 'flattened' whatever the answer. Read the reply: if ok is false show 'Kill NOT confirmed: ' + error + ', flatten in NinjaTrader now'"
  ],
  "left": [
+  "Same false 'flat' answer on a kill in engine/account_c.py (the paper scalper's account), outside my files",
   "After a kill NinjaTrader did not confirm, the bot is stopped and does not retry: you are told to flatten by hand",
   "Not run against a real NinjaTrader, only the simulated one",
   "Owner decision: a new shorter phone pause replaces a longer one (a 'tomorrow' pause would end a pause set until January). Today's tests want it that way, so it is unchanged",
