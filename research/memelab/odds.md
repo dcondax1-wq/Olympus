@@ -1,37 +1,16 @@
 # What happens if you buy brand new coins
 
-Made 2026-12-26 22:48 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
+Made 2026-12-26 22:55 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
 
-**Not known yet: too few coins read.**
+**Buying brand new coins loses almost everything. Base, without one robot maker's pools: of 224 coins that held $100 or more when 5 minutes old, 91 in 100 were dead a day later. $100 became $0.00 at the median, $12 to $18 on average ($2.20 to $8.64 without the best 5% of coins). Ethereum: of 139 coins that held $100 or more when 5 minutes old, 83 in 100 were dead a day later. $100 became $0.00 at the median, $87 to $101 on average ($7.76 to $22 without the best 5% of coins).**
 
-## Solana, the big launch site
+## Base, Uniswap, without the robot maker
 
-25 births, 1 random moments, born Dec 05 to Dec 05. 0 could not be read at all. Bias: None from dead coins: the list is the launch site's own birth record. It covers one site only (the biggest), and only coins paid for in SOL are priced.
+1276 births, 40 random moments, born Nov 30 to Dec 17. 0 could not be read at all. Bias: None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Base and coins paid for in a coin we cannot price. Money in v4 pools is an estimate.
 
-Still $100 or more in the pool: 1 min: 32% (16 to 53), 5 min: 9% (3 to 28), 1 h: 9% (3 to 28), 2 h: 9% (3 to 28), 1 day: 9% (3 to 28), 2 days: 9% (3 to 28), 7 days: 9% (3 to 28), 8 days: 9% (3 to 28). Of all births, dead ones in.
+**One robot maker.** 1025 of the 2301 births came through one and the same robot contract, and so did 410 of the 634 coins that could be bought. Its pools show huge money (406 of the 428 that show over $100,000 are its own), but that money is not real: after a day 4 of its coins still held $100. Big money in a minutes-old pool is a warning, not safety. **This split was made after seeing the numbers.** The table here leaves that maker out.
 
-Too few to say at every wait so far: 1 hour, 7 coins with an answer; 1 day, 7 coins with an answer; 7 days, 7 coins with an answer; 1 hour, 2 coins with an answer; 1 day, 2 coins with an answer; 7 days, 2 coins with an answer. 15 of 25 had under $100 in the pool at first sight.
-
-## Base, Uniswap
-
-2301 births, 40 random moments, born Nov 30 to Dec 17. 0 could not be read at all. Bias: None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Base and coins paid for in a coin we cannot price. Money in v4 pools is an estimate.
-
-Still $100 or more in the pool: 1 min: 28% (22 to 35), 5 min: 28% (21 to 34), 1 h: 7% (3 to 12), 2 h: 3% (1 to 5), 1 day: 1% (1 to 2), 2 days: 1% (1 to 2), 7 days: 1% (0 to 1), 8 days: 1% (0 to 1). Of all births, dead ones in.
-
-| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 minute old, 1 hour | 649 | 6% (2 to 13) | 17% (4 to 30) | 0% (0 to 1) | 77% (63 to 91) | 0 (77% (63 to 91)) | **$0.00** to $0.00 | $32 to $34 | $27 to $30 | $18 to $20 |
-| 1 minute old, 1 day | 649 | 1% (0 to 2) | 3% (0 to 6) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $2.62 to $5.50 | $2.45 to $5.34 | $0.00 to $1.27 |
-| 1 minute old, 7 days | 649 | 0% (0 to 1) | 2% (0 to 4) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.90 to $4.51 | $0.78 to $4.38 | $0.00 to $0.75 |
-| 5 minutes old, 1 hour | 634 | 6% (2 to 13) | 17% (4 to 31) | 0% (0 to 1) | 76% (61 to 90) | 0 (76% (61 to 90)) | **$0.00** to $0.00 | $26 to $27 | $24 to $25 | $19 to $20 |
-| 5 minutes old, 1 day | 634 | 1% (0 to 3) | 2% (0 to 4) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $4.45 to $6.71 | $2.59 to $4.86 | $0.00 to $0.54 |
-| 5 minutes old, 7 days | 634 | 0% (0 to 1) | 1% (0 to 3) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.91 to $3.83 | $0.77 to $3.69 | $0.00 to $0.20 |
-
-Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 1651 of 2301 at 1 minute old, 1666 of 2301 at 5 minutes old.
-
-Other sizes (1 minute old, 1 hour): $25 becomes $0.00 to $0.00 median, $8.29 to $8.91 mean; $100 becomes $0.00 to $0.00 median, $32 to $34 mean; $500 becomes $0.00 to $0.00 median, $143 to $153 mean. The $100 mean's 95% range: $16 to $51.
-
-One maker: 1025 of these 2301 births came through one and the same robot contract, and so did 410 of the 634 coins that could be bought. After a day 4 of its coins still held $100. Looked at because the numbers were odd, so this split was not planned. The same odds without that maker:
+Still $100 or more in the pool: 1 min: 19% (14 to 24), 5 min: 18% (13 to 22), 1 h: 3% (1 to 6), 2 h: 3% (2 to 5), 1 day: 2% (1 to 4), 2 days: 2% (1 to 3), 7 days: 1% (0 to 2), 8 days: 1% (0 to 2). Of all births, dead ones in.
 
 | bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -42,47 +21,46 @@ One maker: 1025 of these 2301 births came through one and the same robot contrac
 | 5 minutes old, 1 day | 224 | 3% (1 to 6) | 5% (0 to 10) | 1% (0 to 3) | 91% (85 to 96) | 0 (91% (85 to 96)) | **$0.00** to $0.00 | $12 to $18 | $6.90 to $13 | $2.20 to $8.64 |
 | 5 minutes old, 7 days | 224 | 0% (0 to 2) | 4% (1 to 8) | 1% (0 to 3) | 95% (90 to 99) | 0 (95% (90 to 99)) | **$0.00** to $0.00 | $2.58 to $11 | $2.20 to $10 | $0.00 to $6.26 |
 
+Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 1035 of 1276 at 1 minute old, 1051 of 1276 at 5 minutes old.
+
+Other sizes (1 minute old, 1 hour): $25 becomes $0.00 to $0.00 median, $11 to $12 mean; $100 becomes $0.00 to $0.00 median, $40 to $46 mean; $500 becomes $0.00 to $0.00 median, $153 to $179 mean. The $100 mean's 95% range: $16 to $72.
+
 | age at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 minute old, 1 hour later | 649 | 6% (2 to 13) | 17% (4 to 30) | 0% (0 to 1) | 77% (63 to 91) | 0 (77% (63 to 91)) | **$0.00** to $0.00 | $32 to $34 | $27 to $30 | $18 to $20 |
-| 1 minute old, 1 day later | 649 | 1% (0 to 2) | 3% (0 to 6) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $2.62 to $5.50 | $2.45 to $5.34 | $0.00 to $1.27 |
-| 1 minute old, 7 days later | 649 | 0% (0 to 1) | 2% (0 to 4) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.90 to $4.51 | $0.78 to $4.38 | $0.00 to $0.75 |
-| 5 minutes old, 1 hour later | 634 | 6% (2 to 13) | 17% (4 to 31) | 0% (0 to 1) | 76% (61 to 90) | 0 (76% (61 to 90)) | **$0.00** to $0.00 | $26 to $27 | $24 to $25 | $19 to $20 |
-| 5 minutes old, 1 day later | 634 | 1% (0 to 3) | 2% (0 to 4) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $4.45 to $6.71 | $2.59 to $4.86 | $0.00 to $0.54 |
-| 5 minutes old, 7 days later | 634 | 0% (0 to 1) | 1% (0 to 3) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.91 to $3.83 | $0.77 to $3.69 | $0.00 to $0.20 |
-| 1 hour old, 1 hour later | 154 | 25% (6 to 65) | 14% (4 to 31) | 0% (0 to 2) | 61% (5 to 83) | 0 (61% (5 to 83)) | **$0.00** to $0.00 | $38 to $40 | $38 to $39 | $34 to $35 |
-| 1 hour old, 1 day later | 154 | 5% (1 to 14) | 10% (1 to 26) | 0% (0 to 2) | 85% (65 to 95) | 0 (85% (65 to 95)) | **$0.00** to $0.00 | $16 to $21 | $13 to $18 | $8.39 to $14 |
-| 1 hour old, 7 days later | 154 | 0% (0 to 2) | 6% (0 to 19) | 0% (0 to 2) | 94% (81 to 100) | 0 (94% (81 to 100)) | **$0.00** to $0.00 | $4.09 to $13 | $3.53 to $13 | $0.21 to $8.99 |
-| 1 day old, 1 day later | 30 | 40% (9 to 67) | 43% (10 to 77) | 0% (0 to 11) | 17% (5 to 37) | 0 (17% (5 to 37)) | **$95** to $95 | $83 to $92 | $79 to $89 | $78 to $88 |
-| 1 day old, 7 days later | 30 | 0% (0 to 11) | 37% (9 to 58) | 0% (0 to 11) | 63% (42 to 91) | 0 (63% (42 to 91)) | **$0.00** to $78 | $28 to $59 | $25 to $58 | $23 to $57 |
+| 1 minute old, 1 hour later | 240 | 7% (4 to 11) | 8% (2 to 12) | 0% (0 to 2) | 85% (78 to 93) | 0 (85% (78 to 93)) | **$0.00** to $0.00 | $40 to $46 | $27 to $33 | $7.95 to $15 |
+| 1 minute old, 1 day later | 240 | 2% (0 to 4) | 7% (1 to 13) | 0% (0 to 2) | 91% (86 to 97) | 0 (91% (86 to 97)) | **$0.00** to $0.00 | $6.66 to $14 | $6.23 to $14 | $2.21 to $10 |
+| 1 minute old, 7 days later | 240 | 0% (0 to 2) | 5% (0 to 10) | 0% (0 to 2) | 95% (90 to 100) | 0 (95% (90 to 100)) | **$0.00** to $0.00 | $2.44 to $12 | $2.10 to $12 | $0.00 to $8.14 |
+| 5 minutes old, 1 hour later | 224 | 8% (5 to 13) | 8% (2 to 18) | 0% (0 to 2) | 83% (74 to 91) | 0 (83% (74 to 91)) | **$0.00** to $0.00 | $24 to $27 | $19 to $22 | $10 to $13 |
+| 5 minutes old, 1 day later | 224 | 3% (1 to 6) | 5% (0 to 10) | 1% (0 to 3) | 91% (85 to 96) | 0 (91% (85 to 96)) | **$0.00** to $0.00 | $12 to $18 | $6.90 to $13 | $2.20 to $8.64 |
+| 5 minutes old, 7 days later | 224 | 0% (0 to 2) | 4% (1 to 8) | 1% (0 to 3) | 95% (90 to 99) | 0 (95% (90 to 99)) | **$0.00** to $0.00 | $2.58 to $11 | $2.20 to $10 | $0.00 to $6.26 |
+| 1 hour old, 1 hour later | 41 | 41% (22 to 78) | 51% (22 to 67) | 0% (0 to 9) | 7% (0 to 19) | 0 (7% (0 to 19)) | **$95** to $95 | $90 to $94 | $89 to $93 | $87 to $91 |
+| 1 hour old, 1 day later | 41 | 15% (5 to 37) | 39% (5 to 54) | 0% (0 to 9) | 46% (32 to 65) | 0 (46% (32 to 65)) | **$67** to $85 | $58 to $77 | $46 to $65 | $43 to $63 |
+| 1 hour old, 7 days later | 41 | 0% (0 to 9) | 24% (5 to 39) | 0% (0 to 9) | 76% (61 to 95) | 0 (76% (61 to 95)) | **$0.00** to $64 | $15 to $49 | $13 to $48 | $9.68 to $46 |
 
-Fewer than 30 coins, too few to say (age at the buy): 7 days old.
+Fewer than 30 coins, too few to say (age at the buy): 1 day old, 7 days old.
 
 | money in the pool at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
-| $100 to $1,000, 1 hour later | 72 | 10% (0 to 21) | 14% (2 to 28) | 0% (0 to 5) | 76% (63 to 94) | 0 (76% (63 to 94)) | **$0.00** to $0.00 | $21 to $30 | $20 to $29 | $16 to $26 |
-| $100 to $1,000, 1 day later | 72 | 1% (0 to 7) | 11% (0 to 20) | 0% (0 to 5) | 88% (76 to 100) | 0 (88% (76 to 100)) | **$0.00** to $0.00 | $11 to $29 | $10 to $28 | $6.34 to $25 |
-| $100 to $1,000, 7 days later | 72 | 0% (0 to 5) | 6% (0 to 13) | 0% (0 to 5) | 94% (87 to 100) | 0 (94% (87 to 100)) | **$0.00** to $0.00 | $4.54 to $27 | $3.35 to $26 | $0.00 to $23 |
+| $100 to $1,000, 1 hour later | 68 | 10% (0 to 22) | 13% (0 to 27) | 0% (0 to 5) | 76% (62 to 96) | 0 (76% (62 to 96)) | **$0.00** to $0.00 | $22 to $31 | $21 to $30 | $17 to $27 |
+| $100 to $1,000, 1 day later | 68 | 1% (0 to 8) | 12% (0 to 22) | 0% (0 to 5) | 87% (75 to 100) | 0 (87% (75 to 100)) | **$0.00** to $0.00 | $12 to $29 | $11 to $28 | $6.73 to $25 |
+| $100 to $1,000, 7 days later | 68 | 0% (0 to 5) | 6% (0 to 14) | 0% (0 to 5) | 94% (86 to 100) | 0 (94% (86 to 100)) | **$0.00** to $0.00 | $4.81 to $27 | $3.56 to $27 | $0.00 to $24 |
 | $5,000 to $20,000, 1 hour later | 101 | 3% (0 to 8) | 3% (0 to 8) | 0% (0 to 4) | 94% (88 to 98) | 0 (94% (88 to 98)) | **$0.00** to $0.00 | $20 to $21 | $8.82 to $9.20 | $0.00 to $0.41 |
 | $5,000 to $20,000, 1 day later | 101 | 1% (0 to 5) | 2% (0 to 7) | 0% (0 to 4) | 97% (92 to 100) | 0 (97% (92 to 100)) | **$0.00** to $0.00 | $1.84 to $2.30 | $0.91 to $1.37 | $0.00 to $0.03 |
 | $5,000 to $20,000, 7 days later | 101 | 0% (0 to 4) | 3% (0 to 8) | 0% (0 to 4) | 97% (92 to 100) | 0 (97% (92 to 100)) | **$0.00** to $0.00 | $1.55 to $2.00 | $0.74 to $1.19 | $0.00 to $0.03 |
-| over $100,000, 1 hour later | 428 | 5% (0 to 16) | 21% (0 to 41) | 0% (0 to 1) | 73% (53 to 93) | 0 (73% (53 to 93)) | **$0.00** to $0.00 | $27 to $27 | $26 to $26 | $23 to $23 |
-| over $100,000, 1 day later | 428 | 0% (0 to 2) | 0% (0 to 1) | 0% (0 to 1) | 99% (98 to 100) | 0 (99% (98 to 100)) | **$0.00** to $0.00 | $0.48 to $0.48 | $0.24 to $0.24 | $0.00 to $0.00 |
-| over $100,000, 7 days later | 428 | 0% (0 to 1) | 0% (0 to 1) | 0% (0 to 1) | 100% (99 to 100) | 0 (100% (99 to 100)) | **$0.00** to $0.00 | $0.00 to $0.01 | $0.00 to $0.00 | $0.00 to $0.00 |
 
-Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $20,000 to $100,000.
+Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $20,000 to $100,000, over $100,000.
 
 | trading at the start | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0 to 10 trades, 1 hour later | 439 | 7% (1 to 18) | 20% (0 to 40) | 0% (0 to 1) | 73% (54 to 92) | 0 (73% (54 to 92)) | **$0.00** to $0.00 | $27 to $28 | $27 to $27 | $23 to $24 |
-| 0 to 10 trades, 1 day later | 439 | 2% (0 to 3) | 0% (0 to 2) | 0% (0 to 1) | 98% (96 to 99) | 0 (98% (96 to 99)) | **$0.00** to $0.00 | $4.51 to $4.96 | $1.82 to $2.27 | $0.00 to $0.00 |
-| 0 to 10 trades, 7 days later | 439 | 0% (0 to 1) | 1% (0 to 2) | 0% (0 to 1) | 99% (98 to 100) | 0 (99% (98 to 100)) | **$0.00** to $0.00 | $0.41 to $1.11 | $0.22 to $0.90 | $0.00 to $0.00 |
-| 11 to 50 trades, 1 hour later | 140 | 1% (0 to 5) | 8% (1 to 14) | 0% (0 to 3) | 91% (84 to 98) | 0 (91% (84 to 98)) | **$0.00** to $0.00 | $8.86 to $10 | $7.54 to $9.05 | $3.50 to $5.07 |
-| 11 to 50 trades, 1 day later | 140 | 0% (0 to 3) | 1% (0 to 5) | 1% (0 to 4) | 98% (94 to 100) | 0 (98% (94 to 100)) | **$0.00** to $0.00 | $1.31 to $6.29 | $0.64 to $5.66 | $0.00 to $2.10 |
-| 11 to 50 trades, 7 days later | 140 | 0% (0 to 3) | 0% (0 to 3) | 0% (0 to 3) | 100% (97 to 100) | 0 (100% (97 to 100)) | **$0.00** to $0.00 | $0.00 to $5.87 | $0.00 to $5.27 | $0.00 to $1.85 |
-| 51 to 200 trades, 1 hour later | 48 | 15% (3 to 28) | 12% (0 to 25) | 0% (0 to 7) | 73% (58 to 94) | 0 (73% (58 to 94)) | **$0.00** to $0.00 | $39 to $45 | $29 to $36 | $21 to $27 |
-| 51 to 200 trades, 1 day later | 48 | 2% (0 to 11) | 12% (0 to 25) | 0% (0 to 7) | 85% (73 to 100) | 0 (85% (73 to 100)) | **$0.00** to $0.00 | $11 to $20 | $9.04 to $18 | $5.37 to $15 |
-| 51 to 200 trades, 7 days later | 48 | 0% (0 to 7) | 10% (0 to 22) | 0% (0 to 7) | 90% (78 to 100) | 0 (90% (78 to 100)) | **$0.00** to $0.00 | $6.44 to $19 | $4.69 to $17 | $1.64 to $14 |
+| 0 to 10 trades, 1 hour later | 53 | 15% (6 to 27) | 4% (0 to 13) | 0% (0 to 7) | 81% (69 to 90) | 0 (81% (69 to 90)) | **$0.00** to $0.00 | $21 to $24 | $17 to $21 | $14 to $17 |
+| 0 to 10 trades, 1 day later | 53 | 11% (4 to 23) | 4% (0 to 13) | 0% (0 to 7) | 85% (73 to 92) | 0 (85% (73 to 92)) | **$0.00** to $0.00 | $35 to $39 | $13 to $17 | $9.70 to $14 |
+| 0 to 10 trades, 7 days later | 53 | 0% (0 to 7) | 6% (0 to 15) | 0% (0 to 7) | 94% (85 to 100) | 0 (94% (85 to 100)) | **$0.00** to $0.00 | $3.41 to $9.17 | $1.85 to $7.62 | $0.00 to $4.40 |
+| 11 to 50 trades, 1 hour later | 117 | 2% (0 to 6) | 6% (0 to 14) | 0% (0 to 3) | 92% (84 to 99) | 0 (92% (84 to 99)) | **$0.00** to $0.00 | $7.76 to $9.29 | $6.17 to $7.72 | $2.26 to $3.82 |
+| 11 to 50 trades, 1 day later | 117 | 0% (0 to 3) | 2% (0 to 6) | 0% (0 to 3) | 98% (94 to 100) | 0 (98% (94 to 100)) | **$0.00** to $0.00 | $1.56 to $7.16 | $0.77 to $6.41 | $0.00 to $2.85 |
+| 11 to 50 trades, 7 days later | 117 | 0% (0 to 3) | 0% (0 to 3) | 0% (0 to 3) | 100% (97 to 100) | 0 (100% (97 to 100)) | **$0.00** to $0.00 | $0.00 to $6.69 | $0.00 to $5.97 | $0.00 to $2.52 |
+| 51 to 200 trades, 1 hour later | 47 | 15% (3 to 29) | 13% (0 to 25) | 0% (0 to 8) | 72% (57 to 93) | 0 (72% (57 to 93)) | **$0.00** to $0.00 | $39 to $45 | $30 to $36 | $21 to $27 |
+| 51 to 200 trades, 1 day later | 47 | 2% (0 to 11) | 13% (0 to 25) | 0% (0 to 8) | 85% (72 to 100) | 0 (85% (72 to 100)) | **$0.00** to $0.00 | $11 to $20 | $9.24 to $18 | $5.49 to $15 |
+| 51 to 200 trades, 7 days later | 47 | 0% (0 to 8) | 11% (0 to 23) | 0% (0 to 8) | 89% (77 to 100) | 0 (89% (77 to 100)) | **$0.00** to $0.00 | $6.57 to $19 | $4.79 to $17 | $1.68 to $14 |
 
 Fewer than 30 coins, too few to say (trading at the start): over 200 trades.
 
@@ -91,13 +69,28 @@ Fewer than 30 coins, too few to say (trading at the start): over 200 trades.
 | uniswap-v2, 1 hour later | 103 | 1% (0 to 5) | 1% (0 to 5) | 0% (0 to 4) | 98% (93 to 100) | 0 (98% (93 to 100)) | **$0.00** to $0.00 | $2.95 to $2.98 | $0.97 to $1.00 | $0.00 to $0.00 |
 | uniswap-v2, 1 day later | 103 | 1% (0 to 5) | 0% (0 to 4) | 0% (0 to 4) | 99% (95 to 100) | 0 (99% (95 to 100)) | **$0.00** to $0.00 | $11 to $11 | $0.00 to $0.00 | $0.00 to $0.00 |
 | uniswap-v2, 7 days later | 103 | 0% (0 to 4) | 0% (0 to 4) | 0% (0 to 4) | 100% (96 to 100) | 0 (100% (96 to 100)) | **$0.00** to $0.00 | $0.00 to $0.00 | $0.00 to $0.00 | $0.00 to $0.00 |
-| uniswap-v4, 1 hour later | 531 | 8% (2 to 15) | 21% (4 to 37) | 0% (0 to 1) | 72% (55 to 89) | 0 (72% (55 to 89)) | **$0.00** to $0.00 | $31 to $32 | $28 to $30 | $23 to $25 |
-| uniswap-v4, 1 day later | 531 | 1% (0 to 3) | 2% (0 to 5) | 1% (0 to 2) | 96% (93 to 98) | 0 (96% (93 to 98)) | **$0.00** to $0.00 | $3.09 to $5.79 | $2.88 to $5.60 | $0.00 to $1.23 |
-| uniswap-v4, 7 days later | 531 | 0% (0 to 1) | 2% (0 to 4) | 0% (0 to 1) | 98% (95 to 100) | 0 (98% (95 to 100)) | **$0.00** to $0.00 | $1.09 to $4.57 | $0.92 to $4.41 | $0.00 to $0.56 |
+| uniswap-v4, 1 hour later | 121 | 15% (7 to 22) | 15% (3 to 28) | 0% (0 to 3) | 70% (59 to 85) | 0 (70% (59 to 85)) | **$0.00** to $0.00 | $41 to $47 | $32 to $38 | $21 to $28 |
+| uniswap-v4, 1 day later | 121 | 5% (2 to 10) | 10% (0 to 17) | 2% (0 to 6) | 83% (76 to 94) | 0 (83% (76 to 94)) | **$0.00** to $0.00 | $13 to $24 | $12 to $23 | $7.33 to $19 |
+| uniswap-v4, 7 days later | 121 | 0% (0 to 3) | 7% (1 to 14) | 2% (0 to 6) | 91% (84 to 99) | 0 (91% (84 to 99)) | **$0.00** to $0.00 | $4.78 to $20 | $4.08 to $19 | $0.51 to $15 |
 
 ## Ethereum, Uniswap
 
 350 births, 29 random moments, born Nov 23 to Dec 18. 0 could not be read at all. Bias: None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Ethereum. Money in v4 pools is an estimate.
+
+**The one hour average is not proven.** Sell taxes, and bots that buy just ahead of you, are not in it. The first sample raised the question; the second was drawn with a new seed, written down first, only to test it.
+
+| sample | bought, sold 1 hour later | pools | n (moments) | $100: median | mean without the best 5% | mean | 95% range of the mean, by moment | holds |
+|---|---|---|---|---|---|---|---|---|
+| first | 1 minute old | all pools | 163 (27) | $0.00 | $62 | $143 | $77 to $275 | no |
+| first | 1 minute old | v2 and v3 only | 77 (24) | $2.91 | $98 | $163 | $103 to $235 | no |
+| first | 5 minutes old | all pools | 139 (27) | $43 | $82 | $133 | $90 to $192 | no |
+| first | 5 minutes old | v2 and v3 only | 68 (24) | $53 | $89 | $146 | $91 to $219 | no |
+| second | 1 minute old | all pools | 8 (2), few | $0.00 | $24 | $45 | - to - | no |
+| second | 1 minute old | v2 and v3 only | 2 (1), few | $96 | $0.00 | $96 | - to - | no |
+| second | 5 minutes old | all pools | 8 (2), few | $32 | $33 | $64 | - to - | no |
+| second | 5 minutes old | v2 and v3 only | 2 (1), few | $36 | $0.00 | $36 | - to - | no |
+
+In v2 and v3 pools the money in the pool is read; in v4 pools it is an estimate. `holds` = the low end of the range AND the mean without the best 5% are above $100.
 
 Still $100 or more in the pool: 1 min: 47% (36 to 56), 5 min: 40% (32 to 47), 1 h: 23% (19 to 29), 2 h: 18% (14 to 22), 1 day: 8% (4 to 11), 2 days: 6% (3 to 9), 7 days: 5% (3 to 8), 8 days: 5% (2 to 8). Of all births, dead ones in.
 
@@ -113,17 +106,6 @@ Still $100 or more in the pool: 1 min: 47% (36 to 56), 5 min: 40% (32 to 47), 1 
 Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 187 of 350 at 1 minute old, 211 of 350 at 5 minutes old.
 
 Other sizes (1 minute old, 1 hour): $25 becomes $0.00 to $13 median, $35 to $38 mean; $100 becomes $0.00 to $67 median, $143 to $159 mean; $500 becomes $0.00 to $305 median, $506 to $582 mean. The $100 mean's 95% range: $77 to $275.
-
-One maker: 58 of these 350 births came through one and the same robot contract, and so did 28 of the 139 coins that could be bought. After a day 8 of its coins still held $100. Looked at because the numbers were odd, so this split was not planned. The same odds without that maker:
-
-| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 minute old, 1 hour | 120 | 38% (30 to 47) | 8% (4 to 15) | 2% (0 to 6) | 52% (43 to 60) | 0 (52% (43 to 60)) | **$0.00** to $23 | $188 to $192 | $148 to $152 | $92 to $96 |
-| 1 minute old, 1 day | 120 | 8% (3 to 14) | 3% (1 to 8) | 2% (0 to 7) | 87% (79 to 93) | 0 (87% (79 to 93)) | **$0.00** to $0.00 | $153 to $157 | $101 to $104 | $8.44 to $12 |
-| 1 minute old, 7 days | 120 | 2% (0 to 7) | 2% (1 to 7) | 3% (0 to 8) | 92% (85 to 97) | 0 (92% (85 to 97)) | **$0.00** to $0.00 | $49 to $53 | $5.13 to $8.77 | $0.07 to $2.29 |
-| 5 minutes old, 1 hour | 111 | 45% (36 to 54) | 10% (5 to 17) | 2% (0 to 6) | 43% (34 to 53) | 0 (43% (34 to 53)) | **$55** to $73 | $157 to $160 | $144 to $147 | $97 to $100 |
-| 5 minutes old, 1 day | 111 | 8% (3 to 15) | 5% (1 to 10) | 2% (0 to 6) | 86% (78 to 92) | 0 (86% (78 to 92)) | **$0.00** to $0.00 | $104 to $108 | $56 to $60 | $6.39 to $11 |
-| 5 minutes old, 7 days | 111 | 2% (0 to 6) | 4% (1 to 9) | 4% (0 to 9) | 91% (84 to 97) | 0 (91% (84 to 97)) | **$0.00** to $0.00 | $62 to $66 | $5.35 to $9.40 | $0.04 to $2.58 |
 
 | age at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -181,6 +163,96 @@ Fewer than 30 coins, too few to say (trading at the start): over 200 trades.
 
 Fewer than 30 coins, too few to say (pool type): uniswap-v3.
 
+## Ethereum, second sample
+
+20 births, 3 random moments, born Nov 19 to Nov 21. 0 could not be read at all. Bias: Same as the first Ethereum sample, drawn again with a new seed that was written down first.
+
+Still $100 or more in the pool: 1 min: 40% (22 to 61), 5 min: 40% (22 to 61), 1 h: 20% (8 to 42), 2 h: 20% (8 to 42), 1 day: 5% (1 to 24), 2 days: 0% (0 to 16), 7 days: 0% (0 to 16), 8 days: 0% (0 to 16). Of all births, dead ones in.
+
+Too few to say at every wait so far: 1 hour, 8 coins with an answer; 1 day, 8 coins with an answer; 7 days, 8 coins with an answer; 1 hour, 8 coins with an answer; 1 day, 8 coins with an answer; 7 days, 8 coins with an answer. 12 of 20 had under $100 in the pool at first sight.
+
+## Solana, the big launch site
+
+50 births, 2 random moments, born Dec 05 to Dec 10. 0 could not be read at all. Bias: None from dead coins: the list is the launch site's own birth record. It covers one site only (the biggest), and only coins paid for in SOL are priced.
+
+Still $100 or more in the pool: 1 min: 22% (12 to 38), 5 min: 8% (3 to 22), 1 h: 6% (2 to 18), 2 h: 6% (2 to 18), 1 day: 6% (2 to 18), 2 days: 6% (2 to 18), 7 days: 6% (2 to 18), 8 days: 6% (2 to 18). Of all births, dead ones in.
+
+Too few to say at every wait so far: 1 hour, 8 coins with an answer; 1 day, 8 coins with an answer; 7 days, 8 coins with an answer; 1 hour, 3 coins with an answer; 1 day, 3 coins with an answer; 7 days, 3 coins with an answer. 28 of 50 had under $100 in the pool at first sight.
+
+## Base, Uniswap, every birth
+
+2301 births, 40 random moments, born Nov 30 to Dec 17. 0 could not be read at all. Bias: None from dead coins: the list is the exchange's own record. The robot maker's pools show money that is not real, so read the table without them first.
+
+**One robot maker.** 1025 of the 2301 births came through one and the same robot contract, and so did 410 of the 634 coins that could be bought. Its pools show huge money (406 of the 428 that show over $100,000 are its own), but that money is not real: after a day 4 of its coins still held $100. Big money in a minutes-old pool is a warning, not safety. **This split was made after seeing the numbers.** The table here has it in.
+
+Still $100 or more in the pool: 1 min: 28% (22 to 35), 5 min: 28% (21 to 34), 1 h: 7% (3 to 12), 2 h: 3% (1 to 5), 1 day: 1% (1 to 2), 2 days: 1% (1 to 2), 7 days: 1% (0 to 1), 8 days: 1% (0 to 1). Of all births, dead ones in.
+
+| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 minute old, 1 hour | 649 | 6% (2 to 13) | 17% (4 to 30) | 0% (0 to 1) | 77% (63 to 91) | 0 (77% (63 to 91)) | **$0.00** to $0.00 | $32 to $34 | $27 to $30 | $18 to $20 |
+| 1 minute old, 1 day | 649 | 1% (0 to 2) | 3% (0 to 6) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $2.62 to $5.50 | $2.45 to $5.34 | $0.00 to $1.27 |
+| 1 minute old, 7 days | 649 | 0% (0 to 1) | 2% (0 to 4) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.90 to $4.51 | $0.78 to $4.38 | $0.00 to $0.75 |
+| 5 minutes old, 1 hour | 634 | 6% (2 to 13) | 17% (4 to 31) | 0% (0 to 1) | 76% (61 to 90) | 0 (76% (61 to 90)) | **$0.00** to $0.00 | $26 to $27 | $24 to $25 | $19 to $20 |
+| 5 minutes old, 1 day | 634 | 1% (0 to 3) | 2% (0 to 4) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $4.45 to $6.71 | $2.59 to $4.86 | $0.00 to $0.54 |
+| 5 minutes old, 7 days | 634 | 0% (0 to 1) | 1% (0 to 3) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.91 to $3.83 | $0.77 to $3.69 | $0.00 to $0.20 |
+
+Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 1651 of 2301 at 1 minute old, 1666 of 2301 at 5 minutes old.
+
+Other sizes (1 minute old, 1 hour): $25 becomes $0.00 to $0.00 median, $8.29 to $8.91 mean; $100 becomes $0.00 to $0.00 median, $32 to $34 mean; $500 becomes $0.00 to $0.00 median, $143 to $153 mean. The $100 mean's 95% range: $16 to $51.
+
+| age at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 minute old, 1 hour later | 649 | 6% (2 to 13) | 17% (4 to 30) | 0% (0 to 1) | 77% (63 to 91) | 0 (77% (63 to 91)) | **$0.00** to $0.00 | $32 to $34 | $27 to $30 | $18 to $20 |
+| 1 minute old, 1 day later | 649 | 1% (0 to 2) | 3% (0 to 6) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $2.62 to $5.50 | $2.45 to $5.34 | $0.00 to $1.27 |
+| 1 minute old, 7 days later | 649 | 0% (0 to 1) | 2% (0 to 4) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.90 to $4.51 | $0.78 to $4.38 | $0.00 to $0.75 |
+| 5 minutes old, 1 hour later | 634 | 6% (2 to 13) | 17% (4 to 31) | 0% (0 to 1) | 76% (61 to 90) | 0 (76% (61 to 90)) | **$0.00** to $0.00 | $26 to $27 | $24 to $25 | $19 to $20 |
+| 5 minutes old, 1 day later | 634 | 1% (0 to 3) | 2% (0 to 4) | 0% (0 to 1) | 96% (93 to 99) | 0 (96% (93 to 99)) | **$0.00** to $0.00 | $4.45 to $6.71 | $2.59 to $4.86 | $0.00 to $0.54 |
+| 5 minutes old, 7 days later | 634 | 0% (0 to 1) | 1% (0 to 3) | 0% (0 to 1) | 98% (96 to 100) | 0 (98% (96 to 100)) | **$0.00** to $0.00 | $0.91 to $3.83 | $0.77 to $3.69 | $0.00 to $0.20 |
+| 1 hour old, 1 hour later | 154 | 25% (6 to 65) | 14% (4 to 31) | 0% (0 to 2) | 61% (5 to 83) | 0 (61% (5 to 83)) | **$0.00** to $0.00 | $38 to $40 | $38 to $39 | $34 to $35 |
+| 1 hour old, 1 day later | 154 | 5% (1 to 14) | 10% (1 to 26) | 0% (0 to 2) | 85% (65 to 95) | 0 (85% (65 to 95)) | **$0.00** to $0.00 | $16 to $21 | $13 to $18 | $8.39 to $14 |
+| 1 hour old, 7 days later | 154 | 0% (0 to 2) | 6% (0 to 19) | 0% (0 to 2) | 94% (81 to 100) | 0 (94% (81 to 100)) | **$0.00** to $0.00 | $4.09 to $13 | $3.53 to $13 | $0.21 to $8.99 |
+| 1 day old, 1 day later | 30 | 40% (9 to 67) | 43% (10 to 77) | 0% (0 to 11) | 17% (5 to 37) | 0 (17% (5 to 37)) | **$95** to $95 | $83 to $92 | $79 to $89 | $78 to $88 |
+| 1 day old, 7 days later | 30 | 0% (0 to 11) | 37% (9 to 58) | 0% (0 to 11) | 63% (42 to 91) | 0 (63% (42 to 91)) | **$0.00** to $78 | $28 to $59 | $25 to $58 | $23 to $57 |
+
+Fewer than 30 coins, too few to say (age at the buy): 7 days old.
+
+| money in the pool at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| $100 to $1,000, 1 hour later | 72 | 10% (0 to 21) | 14% (2 to 28) | 0% (0 to 5) | 76% (63 to 94) | 0 (76% (63 to 94)) | **$0.00** to $0.00 | $21 to $30 | $20 to $29 | $16 to $26 |
+| $100 to $1,000, 1 day later | 72 | 1% (0 to 7) | 11% (0 to 20) | 0% (0 to 5) | 88% (76 to 100) | 0 (88% (76 to 100)) | **$0.00** to $0.00 | $11 to $29 | $10 to $28 | $6.34 to $25 |
+| $100 to $1,000, 7 days later | 72 | 0% (0 to 5) | 6% (0 to 13) | 0% (0 to 5) | 94% (87 to 100) | 0 (94% (87 to 100)) | **$0.00** to $0.00 | $4.54 to $27 | $3.35 to $26 | $0.00 to $23 |
+| $5,000 to $20,000, 1 hour later | 101 | 3% (0 to 8) | 3% (0 to 8) | 0% (0 to 4) | 94% (88 to 98) | 0 (94% (88 to 98)) | **$0.00** to $0.00 | $20 to $21 | $8.82 to $9.20 | $0.00 to $0.41 |
+| $5,000 to $20,000, 1 day later | 101 | 1% (0 to 5) | 2% (0 to 7) | 0% (0 to 4) | 97% (92 to 100) | 0 (97% (92 to 100)) | **$0.00** to $0.00 | $1.84 to $2.30 | $0.91 to $1.37 | $0.00 to $0.03 |
+| $5,000 to $20,000, 7 days later | 101 | 0% (0 to 4) | 3% (0 to 8) | 0% (0 to 4) | 97% (92 to 100) | 0 (97% (92 to 100)) | **$0.00** to $0.00 | $1.55 to $2.00 | $0.74 to $1.19 | $0.00 to $0.03 |
+| over $100,000, 1 hour later | 428 | 5% (0 to 16) | 21% (0 to 41) | 0% (0 to 1) | 73% (53 to 93) | 0 (73% (53 to 93)) | **$0.00** to $0.00 | $27 to $27 | $26 to $26 | $23 to $23 |
+| over $100,000, 1 day later | 428 | 0% (0 to 2) | 0% (0 to 1) | 0% (0 to 1) | 99% (98 to 100) | 0 (99% (98 to 100)) | **$0.00** to $0.00 | $0.48 to $0.48 | $0.24 to $0.24 | $0.00 to $0.00 |
+| over $100,000, 7 days later | 428 | 0% (0 to 1) | 0% (0 to 1) | 0% (0 to 1) | 100% (99 to 100) | 0 (100% (99 to 100)) | **$0.00** to $0.00 | $0.00 to $0.01 | $0.00 to $0.00 | $0.00 to $0.00 |
+
+Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $20,000 to $100,000.
+
+| trading at the start | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 to 10 trades, 1 hour later | 439 | 7% (1 to 18) | 20% (0 to 40) | 0% (0 to 1) | 73% (54 to 92) | 0 (73% (54 to 92)) | **$0.00** to $0.00 | $27 to $28 | $27 to $27 | $23 to $24 |
+| 0 to 10 trades, 1 day later | 439 | 2% (0 to 3) | 0% (0 to 2) | 0% (0 to 1) | 98% (96 to 99) | 0 (98% (96 to 99)) | **$0.00** to $0.00 | $4.51 to $4.96 | $1.82 to $2.27 | $0.00 to $0.00 |
+| 0 to 10 trades, 7 days later | 439 | 0% (0 to 1) | 1% (0 to 2) | 0% (0 to 1) | 99% (98 to 100) | 0 (99% (98 to 100)) | **$0.00** to $0.00 | $0.41 to $1.11 | $0.22 to $0.90 | $0.00 to $0.00 |
+| 11 to 50 trades, 1 hour later | 140 | 1% (0 to 5) | 8% (1 to 14) | 0% (0 to 3) | 91% (84 to 98) | 0 (91% (84 to 98)) | **$0.00** to $0.00 | $8.86 to $10 | $7.54 to $9.05 | $3.50 to $5.07 |
+| 11 to 50 trades, 1 day later | 140 | 0% (0 to 3) | 1% (0 to 5) | 1% (0 to 4) | 98% (94 to 100) | 0 (98% (94 to 100)) | **$0.00** to $0.00 | $1.31 to $6.29 | $0.64 to $5.66 | $0.00 to $2.10 |
+| 11 to 50 trades, 7 days later | 140 | 0% (0 to 3) | 0% (0 to 3) | 0% (0 to 3) | 100% (97 to 100) | 0 (100% (97 to 100)) | **$0.00** to $0.00 | $0.00 to $5.87 | $0.00 to $5.27 | $0.00 to $1.85 |
+| 51 to 200 trades, 1 hour later | 48 | 15% (3 to 28) | 12% (0 to 25) | 0% (0 to 7) | 73% (58 to 94) | 0 (73% (58 to 94)) | **$0.00** to $0.00 | $39 to $45 | $29 to $36 | $21 to $27 |
+| 51 to 200 trades, 1 day later | 48 | 2% (0 to 11) | 12% (0 to 25) | 0% (0 to 7) | 85% (73 to 100) | 0 (85% (73 to 100)) | **$0.00** to $0.00 | $11 to $20 | $9.04 to $18 | $5.37 to $15 |
+| 51 to 200 trades, 7 days later | 48 | 0% (0 to 7) | 10% (0 to 22) | 0% (0 to 7) | 90% (78 to 100) | 0 (90% (78 to 100)) | **$0.00** to $0.00 | $6.44 to $19 | $4.69 to $17 | $1.64 to $14 |
+
+Fewer than 30 coins, too few to say (trading at the start): over 200 trades.
+
+| pool type | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| uniswap-v2, 1 hour later | 103 | 1% (0 to 5) | 1% (0 to 5) | 0% (0 to 4) | 98% (93 to 100) | 0 (98% (93 to 100)) | **$0.00** to $0.00 | $2.95 to $2.98 | $0.97 to $1.00 | $0.00 to $0.00 |
+| uniswap-v2, 1 day later | 103 | 1% (0 to 5) | 0% (0 to 4) | 0% (0 to 4) | 99% (95 to 100) | 0 (99% (95 to 100)) | **$0.00** to $0.00 | $11 to $11 | $0.00 to $0.00 | $0.00 to $0.00 |
+| uniswap-v2, 7 days later | 103 | 0% (0 to 4) | 0% (0 to 4) | 0% (0 to 4) | 100% (96 to 100) | 0 (100% (96 to 100)) | **$0.00** to $0.00 | $0.00 to $0.00 | $0.00 to $0.00 | $0.00 to $0.00 |
+| uniswap-v4, 1 hour later | 531 | 8% (2 to 15) | 21% (4 to 37) | 0% (0 to 1) | 72% (55 to 89) | 0 (72% (55 to 89)) | **$0.00** to $0.00 | $31 to $32 | $28 to $30 | $23 to $25 |
+| uniswap-v4, 1 day later | 531 | 1% (0 to 3) | 2% (0 to 5) | 1% (0 to 2) | 96% (93 to 98) | 0 (96% (93 to 98)) | **$0.00** to $0.00 | $3.09 to $5.79 | $2.88 to $5.60 | $0.00 to $1.23 |
+| uniswap-v4, 7 days later | 531 | 0% (0 to 1) | 2% (0 to 4) | 0% (0 to 1) | 98% (95 to 100) | 0 (98% (95 to 100)) | **$0.00** to $0.00 | $1.09 to $4.57 | $0.92 to $4.41 | $0.00 to $0.56 |
+
 ## Solana coins that sold out their launch and got a real pool
 
 133 births, 110 random moments, born Dec 16 to Dec 25. 0 could not be read at all. Bias: None from dead coins: every coin that leaves the launch site is moved by one public address, and m-data draws from that list at random. But these are the few winners of the launch: most coins never get here. One site, about a week.
@@ -225,17 +297,17 @@ Too few to say at every wait so far: 1 hour, 0 coins with an answer; 1 day, 0 co
 
 We asked Uniswap's own quote contract, at the same old blocks, what $100 bought and what those coins would sell for (v4 pools, where our depth is an estimate).
 
-- Base, Uniswap: 24 coins. Where both say money comes back (14 sells), the typical gap is 1.1% and the worst 9%. Both say nothing: 49. Only our kind reading pays: 9 (the pool held no money but ours: that is the low end of our pair). Only the quote pays: 0.
+- Base, Uniswap, without the robot maker: 24 coins. Where both say money comes back (14 sells), the typical gap is 1.1% and the worst 9%. Both say nothing: 49. Only our kind reading pays: 9 (the pool held no money but ours: that is the low end of our pair). Only the quote pays: 0.
 
 ## The plain choices, same days
 
-Doing nothing: $100. Bitcoin, exchange fees in: 1 hour $99 on average (69 moments), 1 day $98 on average (69 moments), 7 days $94 on average (69 moments).
+Doing nothing: $100. Bitcoin, exchange fees in: 1 hour $98 on average (69 moments), 1 day $97 on average (69 moments), 7 days $93 on average (69 moments).
 
 ## The pass mark, written first
 
 Buying new coins blind has honest money in it only if, at $100, the mean without the best 5% AND the median are above $100 at some horizon, in both the older and the newer half of the moments.
 
-0 of 12 judged buy-and-wait pairs pass.
+0 of 18 judged buy-and-wait pairs pass.
 
 ## What others published (their counts, not ours)
 
@@ -250,6 +322,7 @@ Buying new coins blind has honest money in it only if, at $100, the mean without
 
 ## How it was done
 
+- Two separate programs (this one and m-data's) read the same 5 Solana coins at the same 10 moments: prices and pool money agree within 0.2%.
 - The sample starts from birth records on the chain, at random past moments, before anything is known about the coin. Dead coins stay in.
 - The value at each later moment is read from the chain's own record of that moment, not from a price site.
 - Money: buy and sell through the shared cost model (memelab/costs.py) with the pool's fee, the price push at that pool's depth, and network fees with failed sends. The network fee and the failure rate are estimates. No sale tax is included because we did not read it.

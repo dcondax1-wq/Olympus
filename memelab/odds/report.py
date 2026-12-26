@@ -1,7 +1,6 @@
 """python -m memelab.odds.report : research/memelab/odds.json and odds.md, from the chain cohorts and from the shared store. `--prices` also fetches bitcoin for the plain choices."""
 from __future__ import annotations
 
-import collections
 import datetime as dt
 import json
 import os
@@ -21,13 +20,15 @@ AFTER = {HOUR: "1 hour", DAY: "1 day", WEEK: "7 days"}
 LIQ = [(100, 1e3, "$100 to $1,000"), (1e3, 5e3, "$1,000 to $5,000"), (5e3, 2e4, "$5,000 to $20,000"), (2e4, 1e5, "$20,000 to $100,000"), (1e5, 1e18, "over $100,000")]
 EARLY = [(0, 11, "0 to 10 trades"), (11, 51, "11 to 50 trades"), (51, 201, "51 to 200 trades"), (201, 10 ** 9, "over 200 trades")]
 VOL = [(0, 1e3, "under $1,000 an hour"), (1e3, 1e4, "$1,000 to $10,000 an hour"), (1e4, 1e5, "$10,000 to $100,000 an hour"), (1e5, 1e18, "over $100,000 an hour")]
-NAMES = {"pump": "Solana, the big launch site", "base": "Base, Uniswap", "ethereum": "Ethereum, Uniswap", "new_pools": "Price site's new pools list, all chains", "graduated": "Solana coins that sold out their launch and got a real pool",
+NAMES = {"pump": "Solana, the big launch site", "base": "Base, Uniswap, without the robot maker", "base_all": "Base, Uniswap, every birth", "ethereum": "Ethereum, Uniswap", "ethereum2": "Ethereum, second sample", "new_pools": "Price site's new pools list, all chains", "graduated": "Solana coins that sold out their launch and got a real pool",
          "launch_chain": "Solana launches, m-data's own separate draw"}
 LISTS = ("graduated", "launch_chain", "new_pools")
 BIAS = {
     "pump": "None from dead coins: the list is the launch site's own birth record. It covers one site only (the biggest), and only coins paid for in SOL are priced.",
     "base": "None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Base and coins paid for in a coin we cannot price. Money in v4 pools is an estimate.",
     "ethereum": "None from dead coins: the list is the exchange's own record. Leaves out other exchanges on Ethereum. Money in v4 pools is an estimate.",
+    "base_all": "None from dead coins: the list is the exchange's own record. The robot maker's pools show money that is not real, so read the table without them first.",
+    "ethereum2": "Same as the first Ethereum sample, drawn again with a new seed that was written down first.",
     "graduated": "None from dead coins: every coin that leaves the launch site is moved by one public address, and m-data draws from that list at random. But these are the few winners of the launch: most coins never get here. One site, about a week.",
     "launch_chain": "None from dead coins: random moments, one random launch each, drawn and read by m-data with separate code. Priced only when paid for in SOL or a dollar coin.",
     "new_pools": "A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. It began tonight: 1 day and 7 days are not known yet.",
@@ -88,6 +89,31 @@ def halves(units):
     return [u for u in units if u["moment"] < cut], [u for u in units if u["moment"] >= cut]
 
 
+ROBOT = "0xbdf938149ac6a781f94faa0ed45e6a0e984c6544"       # the contract behind the odd pools on Base; found by looking, so every split on it says so
+
+
+def robot(units):
+    mine = [u for u in units if u["hook"] == ROBOT]
+    big = lambda us, a, usd: sum((liq_at(u, a) or 0) >= usd for u in us)
+    return {"births": len(mine), "of": len(units), "buyable": big(mine, 300, 100), "buyable_all": big(units, 300, 100), "alive_after_a_day": big(mine, 90300, 100), "over_100k": big(mine, 300, 1e5),
+            "over_100k_all": big(units, 300, 1e5), "added_after_looking": True}
+
+
+def hour_test(ch):
+    """The one plus of the study, with everything that belongs next to it."""
+    out = []
+    for name, units in ch:
+        for buy in (60, 300):
+            for what, us in (("all pools", units), ("v2 and v3 only", [u for u in units if u["kind"] in ("uniswap-v2", "uniswap-v3")])):
+                rows = [r for r in (stats.one(u, buy, HOUR) for u in us) if r["buyable"]]
+                m = stats.money(rows) if rows else None
+                if m:
+                    out.append({"sample": name, "buy_age_s": buy, "pools": what, "n": m["n"], "moments": len({r["moment"] for r in rows}), "too_few": m["n"] < stats.MIN_N,
+                                **{k: m[k] for k in ("median", "mean", "mean_lo", "mean_hi", "mean_without_best", "mean_without_best_5pct", "got_more_back")},
+                                "holds": bool(m["mean_lo"] and m["mean_lo"] > 100 and m["mean_without_best_5pct"] > 100)})
+    return out
+
+
 def cohort(name, units, plan, lost=0):
     buys = [None] if name in LISTS else [60, 300]
     c = {"id": name, "name": NAMES[name], "births": len(units) + lost, "not_read": lost, "moments": len({u["moment"] for u in units}), "bias": BIAS[name], "chains": sorted({u["chain"] for u in units})}
@@ -107,12 +133,6 @@ def cohort(name, units, plan, lost=0):
     old, new = halves(units)
     c["older_half"], c["newer_half"] = ([cell(v, b, h) for b in buys for h in AFTER] for v in (old, new))
     c["blind"] = [blind(units, b, h) for b in buys for h in AFTER]
-    hooks = collections.Counter(u["hook"] for u in units if u["hook"] and int(u["hook"], 16))
-    if hooks and hooks.most_common(1)[0][1] > .1 * len(units):
-        h, k = hooks.most_common(1)[0]
-        c["one_maker"] = {"births": k, "of": len(units), "buyable": sum((liq_at(u, 300) or 0) >= 100 for u in units if u["hook"] == h), "buyable_all": sum((liq_at(u, 300) or 0) >= 100 for u in units),
-                          "alive_after_a_day": sum((liq_at(u, 90300) or 0) >= 100 for u in units if u["hook"] == h), "over_100k": sum((liq_at(u, 300) or 0) >= 1e5 for u in units if u["hook"] == h), "over_100k_all": sum((liq_at(u, 300) or 0) >= 1e5 for u in units), "added_after_looking": True, "odds_without": [cell([u for u in units if u["hook"] != h], b, x)
-                                                                                                                                                   for b in buys for x in AFTER]}
     if name == "pump":
         got = [u for u in units if len(u["looks"])]
         c["graduated"] = share([{"state": "yes" if any(s.get("grad") for s in u["looks"]) else "no", "moment": u["moment"]} for u in got], "yes")
@@ -203,6 +223,15 @@ def day(t):
     return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%b %d")
 
 
+def hour_md(rows):
+    L = ["**The one hour average is not proven.** Sell taxes, and bots that buy just ahead of you, are not in it. The first sample raised the question; the second was drawn with a new seed, written down first, only to test it.", "",
+         "| sample | bought, sold 1 hour later | pools | n (moments) | $100: median | mean without the best 5% | mean | 95% range of the mean, by moment | holds |", "|---|---|---|---|---|---|---|---|---|"]
+    for x in rows:
+        L += ["| %s | %s | %s | %d (%d)%s | %s | %s | %s | %s to %s | %s |" % (x["sample"], AGES[x["buy_age_s"]], x["pools"], x["n"], x["moments"], ", few" if x["too_few"] else "", usd(x["median"]), usd(x["mean_without_best_5pct"]),
+                                                                         usd(x["mean"]), usd(x["mean_lo"]), usd(x["mean_hi"]), "yes" if x["holds"] else "no")]
+    return L + ["", "In v2 and v3 pools the money in the pool is read; in v4 pools it is an estimate. `holds` = the low end of the range AND the mean without the best 5% are above $100.", ""]
+
+
 def md(o):
     L = ["# What happens if you buy brand new coins", "", "Made %s UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only." % o["made"], "", "**%s**" % o["answer"], ""]
     for c in o["cohorts"]:
@@ -211,6 +240,14 @@ def md(o):
             L += ["Not known yet: no such pools in the shared store here.", ""]
             continue
         L += ["%d births, %d random moments, born %s to %s. %d could not be read at all. Bias: %s" % (c["births"], c["moments"], day(c["first"]), day(c["last"]), c["not_read"], c["bias"]), ""]
+        w = c.get("one_maker")
+        if w:
+            L += ["**One robot maker.** %d of the %d births came through one and the same robot contract, and so did %d of the %d coins that could be bought. Its pools show huge money (%d of the %d that show over $100,000 are its own), but that "
+                  "money cannot be real (about $190 million a pool): after a day %d of its coins still held $100. Big money in a minutes-old pool is a warning, not safety. **This split was made after seeing the numbers.** %s" % (
+                      w["births"], w["of"], w["buyable"], w["buyable_all"], w["over_100k"], w["over_100k_all"], w["alive_after_a_day"],
+                      "The table here leaves that maker out." if c["id"] == "base" else "The table here has it in."), ""]
+        if c["id"] == "ethereum":
+            L += hour_md(o["ethereum_hour"])
         if c.get("alive"):
             L += ["Still $100 or more in the pool: " + ", ".join("%s: %s" % (nice(a["age_s"]), pc(a["alive"])) for a in c["alive"]) + ". Of all births, dead ones in.", ""]
         L += [HEAD % "bought, then waited"]
@@ -226,12 +263,6 @@ def md(o):
             L += ["Other sizes (%s, %s): " % (AGES.get(x["buy_age_s"], "when first seen"), AFTER[x["after_s"]]) + "; ".join("$%s becomes %s to %s median, %s to %s mean" % (u, usd(x["money"][u]["median"]), usd(x["money"][u]["pool_buys_back"]["median"]), usd(x["money"][u]["mean"]),
                                                                                                                                                        usd(x["money"][u]["pool_buys_back"]["mean"]))
                   for u in ("25", "100", "500")) + ". The $100 mean's 95%% range: %s to %s." % (usd(x["money"]["100"]["mean_lo"]), usd(x["money"]["100"]["mean_hi"])), ""]
-        w = c.get("one_maker")
-        if w:
-            L += ["One maker: %d of these %d births came through one and the same robot contract, and so did %d of the %d coins that could be bought. After a day %d of its coins still held $100. "
-                  "Its pools show huge money (it made %d of the %d that show over $100,000), then the money is gone within hours: big money in a minutes-old pool is a warning, not safety. "
-                  "Looked at because the numbers were odd, so this split was not planned. The same odds without that maker:" % (w["births"], w["of"], w["buyable"], w["buyable_all"], w["alive_after_a_day"], w["over_100k"], w["over_100k_all"]), "", HEAD % "bought, then waited"]
-            L += [line(x, "%s, %s" % (AGES[x["buy_age_s"]], AFTER[x["after_s"]])) for x in w["odds_without"]] + [""]
         got = [x for x in c.get("blind", []) if x.get("money")] if c["id"] == "pump" else []
         if got:
             L += ["If you had bought every single birth, the empty ones too: " + "; ".join("%s, %s: $100 becomes %s to %s at the median, %s to %s on average (n %d)" % (
@@ -261,38 +292,48 @@ def nice(s):
     return "%d min" % (s // 60) if s < 3600 else "%d h" % (s // 3600) if s < 86400 else "%d days" % round(s / 86400) if s >= 172800 else "1 day"
 
 
-def answer(cohorts):
-    c = next((c for c in cohorts if c["id"] == "pump"), None)
-    x = c and pick(c, 60, DAY)
-    if not x or x.get("too_few"):
-        return "Not known yet: too few coins read."
-    m, a = x["money"]["100"], next(a for a in c["alive"] if a["age_s"] >= DAY)
+def one_line(c, buy, after, what):
+    x = c and c["births"] and pick(c, buy, after)
+    if not x or not x.get("money"):
+        return None
+    m, a = x["money"]["100"], next(a for a in c["alive"] if a["age_s"] >= after)
     k = m["pool_buys_back"]
-    return ("Of %d new coins drawn at random from Solana's biggest launch site, %s of 100 still had $100 in the pool a day after birth. $100 put in one minute after birth was worth %s to %s a day later at the median, "
-            "%s to %s on average, and %s to %s on average without the best 5%% of coins. At most %d of %d buys paid back more than went in.") % (
-        c["births"], "fewer than 1" if a["alive"]["p"] < .01 else "%d" % round(100 * a["alive"]["p"]), usd(m["median"]), usd(k["median"]), usd(m["mean"]), usd(k["mean"]), usd(m["mean_without_best_5pct"]),
-        usd(k["mean_without_best_5pct"]), k["got_more_back"], m["n"])
+    pair = lambda f: usd(m[f]) if usd(m[f]) == usd(k[f]) else "%s to %s" % (usd(m[f]), usd(k[f]))
+    return "%s: of %d coins that held $100 or more when 5 minutes old, %d in 100 were dead a day later. $100 became %s at the median, %s on average (%s without the best 5%% of coins)." % (
+        what, x["known"], round(100 * x["states"]["dead"]["p"]), pair("median"), pair("mean"), pair("mean_without_best_5pct"))
+
+
+def answer(cohorts):
+    by = {c["id"]: c for c in cohorts}
+    said = [one_line(by.get(i), 300, DAY, w) for i, w in (("base", "Base, without one robot maker's pools"), ("ethereum", "Ethereum"), ("pump", "Solana's biggest launch site"))]
+    return " ".join(["The usual result of buying a brand new coin is losing all of it."] + [x for x in said if x]) if any(said) else "Not known yet: too few coins read."
 
 
 def build(plan):
-    made, allu = [], []
-    for name in ("pump", "base", "ethereum"):
-        u, lost = chain_units(name, plan)
+    made, allu, hour = [], [], []
+    for name in ("base", "ethereum", "ethereum2", "pump", "base_all"):
+        u, lost = chain_units(name.replace("_all", ""), plan)
         allu += u
-        made.append(cohort(name, u, plan, lost) if u else {"id": name, "name": NAMES[name], "births": 0, "odds": [], "bias": BIAS[name]})
+        if name.startswith("ethereum") and u:
+            hour.append(("first" if name == "ethereum" else "second", u))
+        one = robot(u) if name.startswith("base") else None
+        if name == "base":
+            u = [x for x in u if x["hook"] != ROBOT]
+        c = cohort(name, u, plan, lost) if u else {"id": name, "name": NAMES[name], "births": 0, "odds": [], "bias": BIAS[name]}
+        made.append(dict(c, one_maker=one) if one else c)
     for how in LISTS:
         s = store_units(how)
         made.append(cohort(how, s, plan) if s else {"id": how, "name": NAMES[how], "births": 0, "odds": [], "bias": BIAS[how]})
-    return made, allu
+    return made, allu, hour_test(hour)
 
 
 def main(argv):
     with open(os.path.join(collect.HERE, "plan.json"), encoding="utf-8") as f:
         plan = json.load(f)
-    made, units = build(plan)
+    made, units, hour = build(plan)
     if "--prices" in argv:
         get_prices(units)
-    o = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "kind": "recorded prices, simulated money", "paper_only": True, "answer": answer(made), "cohorts": made, "bitcoin": plain(units),
+    o = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "kind": "recorded prices, simulated money", "paper_only": True, "answer": answer(made), "ethereum_hour": hour, "cohorts": made, "bitcoin": plain(units),
          "pass_mark": plan["pass_mark"], "passes": passes(made), "second_opinion": second_opinion(), "by_others": OTHERS, "not_known": NOT_KNOWN, "method": METHOD, "plan": {k: plan[k] for k in ("written", "changed_before_the_run", "how_coins_are_chosen", "states", "range")}}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "odds.json"), "w", encoding="utf-8") as f:
