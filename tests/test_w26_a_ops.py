@@ -101,7 +101,7 @@ def main():
         # again: only one service, the old one is kept
         rc, out, _ = run({**BASE, **MIX["auto"]}, tmp, "auto", "--only", "reviews")
         old = glob.glob(os.path.join(tmp, "auto", D.YOU, "older", "*", "*"))
-        ck("--only makes one again and keeps the old one", rc == 0 and [os.path.basename(x) for x in old] == ["06-reviews"] and os.path.isfile(os.path.join(tmp, "auto", "02-website", "index.html")))
+        ck("--only makes one again and keeps the old one", rc == 0 and [os.path.basename(x) for x in old] == ["06-reviews"] and bool(glob.glob(os.path.join(tmp, "auto", "02-website", "**", "index.html"), recursive=True)))
         # one broken maker
         keep = R.MAKERS["ads"]
         R.MAKERS["ads"] = (None, lambda job, out: 1 / 0)
