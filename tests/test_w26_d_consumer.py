@@ -26,7 +26,7 @@ g = '<tr><th scope="row">Oct 2026</th><td>5,224,398.15</td><td>1,361,299.66</td>
 check("G.19 page", WB.parse_g19(g) == {"2026-10": 1361.3}, WB.parse_g19(g))
 check("BEA flat file", WB.parse_bea(b'%SeriesCode,Period,Value\nA067RC,2026M11,"24,587,212"\nA067RCM,2026M11,"0.3"\nA072RC,2026M11,"4.2"\n') == ({"2026-11": 4.2}, {"2026-11": 24587.2}))
 # the calendar: usual Wednesday, and the weeks a holiday moves
-check("report days", BB.report_day("2026-12-18") == ("2026-12-23", True) and not BB.report_day("2026-05-22")[1] and not BB.report_day("2026-01-16")[1] and not BB.report_day("2025-12-26")[1] is True, [BB.report_day(x) for x in ("2026-12-18", "2026-05-22", "2026-01-16")])
+check("report days", BB.report_day("2026-12-18") == ("2026-12-23", True) and not BB.report_day("2026-05-22")[1] and not BB.report_day("2026-01-16")[1] and BB.report_day("2025-12-26") == ("2025-12-31", True), [BB.report_day(x) for x in ("2026-12-18", "2026-05-22", "2026-01-16")])
 check("month steps", WB.plus("2026-11", 3) == "2027-02" and WB.plus("2026-01", -1) == "2025-12")
 # the odds: a planted link is found, noise is not, Holm never lowers a p
 import numpy as np  # noqa: E402

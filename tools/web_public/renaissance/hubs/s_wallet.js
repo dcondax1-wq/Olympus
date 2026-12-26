@@ -6,14 +6,14 @@ import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { Grade, studio } from './film.js?v=1';
 import { table, line, years, sign, box } from './shopkit.js?v=1';
 
-const CW = 1.86, CH = 1.17, DZ = 0.085, IN = '#8FD8FF', OUT = '#FF9A8F';
+const CW = 1.86, CH = 1.17, DZ = innerWidth < 900 ? 0.05 : 0.085, IN = '#8FD8FF', OUT = '#FF9A8F';
 const qn = (q) => H.MON[+q.slice(5, 7) - 1] + ' to ' + H.MON[+q.slice(5, 7) + 1] + ' ' + q.slice(0, 4), mn = (m) => H.MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4), short = (q) => 'Q' + (Math.floor((+q.slice(5, 7) - 1) / 3) + 1) + ' ' + q.slice(0, 4);
 const pc = (v, d = 1) => (v == null ? '—' : sign(v, d, '%'));
 
 const hub = {
   id: 'wallet', still: 9, clear: 0x000000,
   bloom: { strength: 0.35, radius: 0.55, threshold: 0.95 },
-  orbit: { yaw: -0.56, pitch: 0.36, dist: 11, minPitch: 0.1, maxPitch: 1.2, drift: 0.05 },
+  orbit: { yaw: innerWidth < 900 ? -0.4 : -0.56, pitch: innerWidth < 900 ? 0.42 : 0.36, dist: 11, minPitch: 0.1, maxPitch: 1.2, drift: 0.05 },
   oneK: 'Now',
   one({ r, C }) { const n = r.now, L = C[C.length - 1]; return 'People save little, ' + n.save.toFixed(2) + ' of every 100 dollars they take home against a normal ' + n.norm.toFixed(2) + ', but they still pay their cards: ' + L.late.toFixed(1) + '% is late, in ' + n.peak[0].slice(0, 4) + ' it was ' + n.peak[1].toFixed(1) + '%.'; },
   async data() {
@@ -34,7 +34,7 @@ const hub = {
     const m = years(C.map((c) => c.q), 10);
     line(box('wlLine'), { v: C.map((c) => c.late), name: 'Card loans paid late', last: L.late.toFixed(2) + '%', zero: 0, label: 'Late share from ' + C[0].late + '% in 1991 to ' + L.late + '% now' });
     line(box('wlLine'), { v: C.map((c) => c.debt), cls: 'b', name: 'Card debt, share of a year’s pay', last: L.debt.toFixed(1) + '%', zero: 0, marks: m, h: 132, label: 'Card debt from ' + C[0].debt + '% of a year of take-home pay in 1991 to ' + L.debt + '% now' });
-    put('lineN', 'Card debt is a record in dollars, or close to it, but pay grew faster: it is ' + L.debt.toFixed(1) + '% of a year of take-home pay, against ' + top.debt.toFixed(1) + '% at the top in ' + top.q.slice(0, 4) + '.');
+    const most = Math.max(...Object.values(s.debt)); put('lineN', (n.debt >= most ? 'Card debt is a record in dollars' : 'Card debt is ' + (100 - 100 * n.debt / most).toFixed(1) + '% under its record in dollars') + ', but pay grew faster: it is ' + L.debt.toFixed(1) + '% of a year of take-home pay, against ' + top.debt.toFixed(1) + '% at the top in ' + top.q.slice(0, 4) + '.');
     const v = st.save;
     put('find', 'Not on the day, and only maybe over months. After saving rose for 3 months NQ was higher 3 months later ' + v.up.up + '% of the time (' + v.up.n + ' months), after it fell ' + v.dn.up + '% (' + v.dn.n + '), any month ' + v.all.up + '%.');
     const row = (n1, sub, q, d) => ({ hot: q === v, c: [[n1, sub], [q.up.up + '%', pc(q.up.avg, d) + ', ' + q.up.n], [q.dn.up + '%', pc(q.dn.avg, d) + ', ' + q.dn.n], q.all.up + '%', q.p.toFixed(2)] });
@@ -51,8 +51,8 @@ const hub = {
     const rise = (v) => v * 0.27, SIT = -CH + 0.14, POCKET = 0.0;           // a card at 0% late would only show its top edge
     const tone = (sv) => { const k = H.clamp((sv - norm) / 3.2, -1, 1), a = new THREE.Color(0.55, 0.60, 0.72), b = k > 0 ? new THREE.Color(0.10, 0.62, 1.35) : new THREE.Color(1.5, 0.24, 0.16); return a.lerp(b, Math.pow(Math.abs(k), 0.7)); };
     /* one card: rounded, thin, a real edge. aE = 1 on the edge, so the edge can glow in the card's colour */
-    const rr = (w, h, q) => { const s = new THREE.Shape(), x = -w / 2; s.moveTo(x + q, 0); s.lineTo(x + w - q, 0); s.quadraticCurveTo(x + w, 0, x + w, q); s.lineTo(x + w, h - q); s.quadraticCurveTo(x + w, h, x + w - q, h); s.lineTo(x + q, h); s.quadraticCurveTo(x, h, x, h - q); s.lineTo(x, q); s.quadraticCurveTo(x, 0, x + q, 0); return s; };
-    const geo = new THREE.ExtrudeGeometry(rr(CW, CH, 0.11), { depth: 0.026, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 8 });
+    const rr = (w, h, q, foot = 0) => { const s = new THREE.Shape(), x = -w / 2; if (foot) { s.moveTo(x, -foot); s.lineTo(x + w, -foot); } else { s.moveTo(x + q, 0); s.lineTo(x + w - q, 0); s.quadraticCurveTo(x + w, 0, x + w, q); } s.lineTo(x + w, h - q); s.quadraticCurveTo(x + w, h, x + w - q, h); s.lineTo(x + q, h); s.quadraticCurveTo(x, h, x, h - q); if (foot) { s.lineTo(x, -foot); return s; } s.lineTo(x, q); s.quadraticCurveTo(x, 0, x + q, 0); return s; };
+    const geo = new THREE.ExtrudeGeometry(rr(CW, CH, 0.11, 0.95), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 8 });
     { const nn = geo.attributes.normal, e = new Float32Array(nn.count); for (let i = 0; i < nn.count; i++) e[i] = Math.abs(nn.getZ(i)) < 0.9 ? 1 : 0; geo.setAttribute('aE', new THREE.BufferAttribute(e, 1)); }
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.25, envMapIntensity: 0.9 }), sel = { value: -1 };
     mat.onBeforeCompile = (s) => {
@@ -92,18 +92,14 @@ const hub = {
     /* the front card's own print: figures of the chosen quarter, chip, stripe-free front like a real card */
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 644; const g2 = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8;
     const print = (c) => {
-      g2.clearRect(0, 0, 1024, 644); g2.fillStyle = '#EAF0FF'; g2.textBaseline = 'alphabetic';
-      g2.font = '600 58px Inter, system-ui, sans-serif'; g2.fillText(short(c.q), 64, 110);
-      g2.font = '500 34px Inter, system-ui, sans-serif'; g2.fillStyle = '#A9B6D6'; g2.textAlign = 'right'; g2.fillText('paid late', 960, 74); g2.fillStyle = '#EAF0FF'; g2.font = '600 64px Inter, system-ui, sans-serif'; g2.fillText(c.late.toFixed(2) + '%', 960, 142); g2.textAlign = 'left';
-      const x = 64, y = 196, w = 128, h = 98; g2.fillStyle = '#AEB9D2'; g2.beginPath(); g2.roundRect(x, y, w, h, 18); g2.fill(); g2.strokeStyle = '#3B455F'; g2.lineWidth = 4; g2.beginPath(); g2.roundRect(x + 40, y + 24, 48, 50, 10); for (const k of [0.33, 0.67]) { g2.moveTo(x, y + h * k); g2.lineTo(x + 40, y + h * k); g2.moveTo(x + 88, y + h * k); g2.lineTo(x + w, y + h * k); } g2.stroke();
-      g2.fillStyle = '#A9B6D6'; g2.font = '500 34px Inter, system-ui, sans-serif'; g2.fillText('saved of $100', 64, 420); g2.fillText('card debt, of a year’s pay', 470, 420);
-      g2.fillStyle = '#EAF0FF'; g2.font = '600 72px Inter, system-ui, sans-serif'; g2.fillText('$' + c.save.toFixed(2), 64, 500); g2.fillText(c.debt.toFixed(1) + '%', 470, 500); tex.needsUpdate = true;
+      const f = (px, w = 600) => { g2.font = w + ' ' + px + 'px Inter, system-ui, sans-serif'; }, put2 = (x, y, a, b) => { f(80); g2.fillStyle = '#EAF0FF'; g2.textAlign = 'right'; g2.fillText(b, x, y); const w = g2.measureText(b).width; f(76, 500); g2.fillStyle = '#B4C0DC'; g2.fillText(a, x - w - 22, y); };
+      g2.clearRect(0, 0, 1024, 644); g2.textBaseline = 'alphabetic'; f(92); g2.fillStyle = '#EAF0FF'; g2.textAlign = 'left'; g2.fillText(short(c.q), 56, 122); put2(968, 122, 'late', c.late.toFixed(1) + '%'); put2(968, 252, 'saved', '$' + c.save.toFixed(2));
+      const x = 60, y = 184, w = 124, h = 94; g2.fillStyle = '#AEB9D2'; g2.beginPath(); g2.roundRect(x, y, w, h, 18); g2.fill(); g2.strokeStyle = '#3B455F'; g2.lineWidth = 4; g2.beginPath(); g2.roundRect(x + 38, y + 22, 48, 50, 10); for (const k of [0.33, 0.67]) { g2.moveTo(x, y + h * k); g2.lineTo(x + 38, y + h * k); g2.moveTo(x + 86, y + h * k); g2.lineTo(x + w, y + h * k); } g2.stroke(); tex.needsUpdate = true;
     };
     const face = new THREE.Mesh(new THREE.PlaneGeometry(CW * 0.98, CH * 0.98).translate(0, CH / 2, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: new THREE.Color(0.62, 0.62, 0.62), depthWrite: false })); scene.add(face);
     print(C[n - 1]); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => print(C[Math.round(goal)]));
 
     const O = new THREE.Object3D(); let goal = n - 1, cur = n - 1, key = '';
-    const LIFT = 0.86;                                                        // the chosen card is pulled up so its print can be read
     const baseY = (i) => SIT + rise(C[i].late), zAt = (i) => (i - cur) * DZ;
     const seat = (t) => {
       for (let i = 0; i < n; i++) {
@@ -118,20 +114,20 @@ const hub = {
     const T = (h, c, s) => ctx.tag('<span class="dc-tag">' + h + '</span>', c, s), now = T('<b></b><i></i>', IN), nb = now.querySelector('b'), ni = now.querySelector('i');
     const tags = [{ el: now, p: new THREE.Vector3(), key: true }], peak = C.reduce((a, c, i) => (c.late > C[a].late ? i : a), 0), low = C.reduce((a, c, i) => (c.late < C[a].late ? i : a), 0);
     for (const [i, w] of [[peak, 'late'], [low, 'late']]) tags.push({ el: T('<b>' + C[i].q.slice(0, 4) + '</b><i>' + C[i].late.toFixed(1) + '% ' + w + '</i>', C[i].save < norm ? OUT : IN), p: new THREE.Vector3(), i });
-    { const i = C.findIndex((c) => c.q.slice(0, 4) === '1997'); tags.push({ el: T('<b>1997</b><i>' + C[i].late.toFixed(1) + '% late</i>', C[i].save < norm ? OUT : IN), p: new THREE.Vector3(), i }); }
+    if (!phone) { const i = C.findIndex((c) => c.q.slice(0, 4) === '1997'); tags.push({ el: T('<b>1997</b><i>' + C[i].late.toFixed(1) + '% late</i>', C[i].save < norm ? OUT : IN), p: new THREE.Vector3(), i }); }
     const label = (t) => { const i = Math.round(cur), c = C[i]; if (label.i !== i) { label.i = i; nb.textContent = short(c.q); ni.textContent = c.late.toFixed(1) + '% late'; now.style.setProperty('--tag-c', c.save < norm ? OUT : IN); tags[0].w = null; print(c); }
-      for (const q of tags) { const j = q.key ? cur : q.i, a = Math.round(j); q.p.set(0, baseY(a) + CH + (q.key ? 0.16 : 0.30), q.key ? 0 : zAt(j)); q.hide = t < 2.2 || (!q.key && (j > cur - 6)); } };
+      for (const q of tags) { const j = q.key ? cur : q.i, a = Math.round(j); q.p.set(0, baseY(a) + CH + (q.key ? 0.16 : 0.30), q.key ? 0 : zAt(j)); q.hide = q.key || t < 2.2 || j > cur - 6; } };
     ctx.scrub({ label: 'Walk back', walk: true, n, value: n - 1, fmt: (i) => short(C[i].q), on: (i) => { goal = i; put('big', i === n - 1 ? '$' + r.now.save.toFixed(2) : '$' + C[i].save.toFixed(2)); put('bigK', i === n - 1 ? 'kept of every $100' : 'kept of $100, ' + short(C[i].q)); if (ctx.still) cur = i; if (ctx.redraw) ctx.redraw(); } });
     const one = document.querySelector('.hub-card > .hub-one'), sl = document.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
     const picks = () => C.map((c, i) => ({ kick: qn(c.q), title: c.late.toFixed(2) + '% paid late', color: c.save < norm ? OUT : IN, i, p: new THREE.Vector3(0, baseY(i) + CH, zAt(i)), rows: [['Saved of 100 dollars', c.save.toFixed(1)], ['Card debt, share of a year’s pay', c.debt.toFixed(1) + '%']], note: 'Normal saving over 30 years is ' + norm.toFixed(1) + ' of 100.' })).filter((q) => q.i <= cur + 0.2);
     let live = true;
     return {
-      scene, camera, target: phone ? new THREE.Vector3(0, 0.25, -2.6) : new THREE.Vector3(0, 0.2, -3.2), tags, picks, passes: [new Grade({ exposure: 1.7, vignette: 0.3 })], frame: phone ? { w: 1.9, h: 2.0 } : { w: 3.6, h: 2.0 },
+      scene, camera, target: phone ? new THREE.Vector3(-0.12, 0.05, -2.1) : new THREE.Vector3(0, 0.2, -3.2), tags, picks, passes: [new Grade({ exposure: 1.7, vignette: 0.3 })], frame: phone ? { w: 2.2, h: 2.75 } : { w: 3.6, h: 2.0 },
       onPick: (it) => { sel.value = it ? it.i : -1; },
       update(t, dt) {
         cur += (goal - cur) * (dt ? 1 - Math.exp(-dt * 7) : 1); if (Math.abs(goal - cur) < 0.01) cur = goal;
         const k = cur + '|' + Math.min(t, 3.2); if (k !== key) { key = k; seat(t); }
-        const i = Math.round(cur); face.position.set(0, baseY(i) + 0.005 - (1 - H.ease((t - 0.15) / 0.75)) * (0.5 + rise(C[i].late)), zAt(i) + 0.033); face.material.opacity = H.clamp(1 - Math.abs(cur - i) * 3, 0, 1); label(t);
+        const i = Math.round(cur); face.position.set(0, baseY(i) + 0.005 - (1 - H.ease((t - 0.15) / 0.75)) * (0.5 + rise(C[i].late)), zAt(i) + 0.040); face.material.opacity = H.clamp(1 - Math.abs(cur - i) * 3, 0, 1); label(t);
       },
     };
   },
