@@ -1,0 +1,77 @@
+{
+ "lane": "p-host",
+ "done": false,
+ "summary": "Your planner can now grow new parts that you switch on, off and reorder, and one broken part can no longer take the page down.",
+ "items": [
+  {
+   "t": "The planner has nine places where new parts sit. A part keeps its timer, typed words and scroll while the page redraws around it (20 redraws while typing, nothing lost)",
+   "k": "new",
+   "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "A part that breaks folds into a calm card with Try again and Turn it off; the rest of the planner goes on",
+   "k": "new",
+   "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "A part that freezes the planner on opening twice in a row waits for your tap instead of locking you out",
+   "k": "new",
+   "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "Planner parts page: one switch for each part, change the order, new parts are marked New once",
+   "k": "new",
+   "p": "planner.html#x/parts"
+  },
+  {
+   "t": "One backup file for the plan and every part. The old Export left out what the new parts save",
+   "k": "new",
+   "p": "planner.html#x/parts"
+  },
+  {
+   "t": "Before a backup replaces anything it names the tasks that come back and the ones that would go; Undo right after",
+   "k": "new",
+   "p": "planner.html#x/parts"
+  },
+  {
+   "t": "Only add the missing tasks: gets deleted tasks back and keeps everything newer",
+   "k": "new",
+   "p": "planner.html#x/parts"
+  },
+  {
+   "t": "Go back to a day: the planner keeps its own copy each day it is opened, the last 14, on the phone only",
+   "k": "new",
+   "p": "renaissance/plx/snaps.js"
+  },
+  {
+   "t": "Every part can have a full page with its own address; the phone's back gesture closes it and you land where you were",
+   "k": "new",
+   "p": "planner.html#x/<part>"
+  },
+  {
+   "t": "A workshop to build and check parts on made-up data; it never touches the real planner",
+   "k": "new",
+   "p": "renaissance/plx/dev.html"
+  },
+  {
+   "t": "One command photographs a part on phone and desktop, dark and light, full and empty, and lists every fault",
+   "k": "new",
+   "p": "tools/plx_check.mjs"
+  },
+  {
+   "t": "46 checks on the real planner page with parts broken on purpose, in under 10 seconds",
+   "k": "test",
+   "p": "tests/test_w26_p-host.mjs"
+  }
+ ],
+ "wire": [
+  "renaissance/planner.html, on its own line BEFORE <script type=\"module\" src=\"planner.js...\">: <script type=\"module\" src=\"plx/host.js?v=1\"></script>",
+  "captain, after merging the parts and after bump_versions: python tools/plx_manifest.py --apply",
+  "renaissance/wccore.js keyOk: replace !k.startsWith(PLANNER_PREFIX) with !(k.startsWith(PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
+  "renaissance/wcmore.js plannerEntries: replace k.startsWith(W.PLANNER_PREFIX) with (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))",
+  "places, inside #view (p-look): <div data-plx=\"today-top\"></div> and the same for today-mid today-end week-top week-end goals-top goals-end later-top more-top"
+ ],
+ "left": [
+  "planner.html does not load the host until the wire line is in (p-look owns that file)"
+ ]
+}
