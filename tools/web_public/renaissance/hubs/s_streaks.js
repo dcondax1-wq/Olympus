@@ -18,7 +18,7 @@ function tick(q, ago) {
   const on = ago ? true : !q.today;
   if (EX) { const day = L.C.addDays(X.today, ago ? -1 : 0), d = D.st.habitLog[day] || (D.st.habitLog[day] = {}); if (on) d[q.id] = 1; else delete d[q.id]; }
   else { if (!L.tick(LS, q.id, on, Date.now(), ago)) { told = 'This phone could not save the tick.'; sheet(); return; } mine(); D = L.read(LS); }
-  X = L.streaks(D, Date.now()); sel = q.id; told = ''; const n = find(q.id);
+  X = L.streaks(D, Date.now()); told = ''; const n = find(q.id);
   told = ago ? `${n.name}: yesterday counted${n.run > 1 ? `, ${unit(n, n.run)} now` : ''}.` : on ? (n.per === 'week' ? `${n.name}: ${n.week} of ${n.target} this week.` : n.run === 1 ? `${n.name}: the first layer.` : `${n.name}: ${unit(n, n.run)}${n.run >= n.best ? ', your longest yet' : ''}.`) : `${n.name}: today's tick taken back.`;
   sheet(); if (S && S.world) S.world.sync(q.id, on);
 }
@@ -41,13 +41,14 @@ function sheet() {
   $('lfTitle').textContent = q ? q.name : 'Streaks';
   $('lfBig').textContent = q ? String(q.run) : X.own ? `${X.done} of ${X.due}` : ''; $('lfBigK').textContent = q ? (q.per === 'week' ? (q.run === 1 ? 'week' : 'weeks') : q.run === 1 ? 'day' : 'days') : X.own ? 'today' : '';
   $('lfOne').textContent = told || (q ? about(q) : X.say);
-  $('lfTicks').replaceChildren(...(planting ? [] : own.slice().sort((a, b) => place(a.id) - place(b.id)).map((x) => h('button', { type: 'button', class: 'lf-chip', 'data-h': x.id, 'aria-pressed': String(x.today), 'aria-label': `${x.name}, ${x.today ? 'done today' : 'not done today'}`, onclick: () => tick(x) }, checkPic(), h('span', { text: x.name })))));
+  $('lfTicks').replaceChildren(...(planting || q ? [] : own.slice().sort((a, b) => place(a.id) - place(b.id)).map((x) => h('button', { type: 'button', class: 'lf-chip', 'data-h': x.id, 'aria-pressed': String(x.today), 'aria-label': `${x.name}, ${x.today ? 'done today' : 'not done today'}`, onclick: () => tick(x) }, checkPic(), h('span', { text: x.name })))));
   if (focusId) for (const b of $('lfTicks').children) if (b.dataset.h === focusId) b.focus({ preventScroll: true });
   const act = []; if (EX) act.push(exampleBar(), mineLink());
   else if (planting) { act.push(form()); if (X.list.length) act.push(h('button', { type: 'button', class: 'lf-btn', onclick: () => { planting = false; sheet(); }, text: 'Not now' })); }
   else if (!X.own) act.push(h('button', { type: 'button', class: 'lf-btn is-main', onclick: plantOpen, text: 'Plant the first one' }), h('button', { type: 'button', class: 'lf-btn', onclick: exampleOn, text: 'See an example' }));
-  if (q && q.own && !planting && !q.yest) act.unshift(h('button', { type: 'button', class: 'lf-btn', onclick: () => tick(find(q.id), 1), text: 'I did it yesterday too' }));
-  $('lfAct').replaceChildren(...act); $('lfPanel').replaceChildren(...panel(q));
+  if (q && q.own && !planting) { if (!q.yest) act.unshift(h('button', { type: 'button', class: 'lf-btn', onclick: () => tick(find(q.id), 1), text: q.today ? 'Yesterday too' : 'Did it yesterday' })); act.unshift(h('button', { type: 'button', class: 'lf-btn' + (q.today ? '' : ' is-main'), 'data-main': '1', onclick: () => tick(find(q.id)), text: q.today ? 'Undo today' : 'Done today' })); }
+  if (q && !EX && !planting) act.push(h('button', { type: 'button', class: 'lf-btn', onclick: () => pick(q.id), text: 'All' }));
+  const main = document.activeElement && document.activeElement.dataset.main; $('lfAct').replaceChildren(...act); if (main) { const b = $('lfAct').querySelector('[data-main]'); if (b) b.focus({ preventScroll: true }); } $('lfPanel').replaceChildren(...panel(q));
 }
 function plantOpen() { planting = true; told = ''; sel = ''; sheet(); const i = $('lfName'); if (i && matchMedia('(pointer: fine)').matches) i.focus(); }
 const about = (q) => (q.risk ? `Missed yesterday. Do it today and the ${q.run}-day run lives.` : q.per === 'week' ? `${q.week} of ${q.target} this week. ${q.run ? unit(q, q.run) + ' in a row' : 'No full week yet'}${q.best > q.run ? `, your longest was ${q.best}` : ''}.`
@@ -130,7 +131,7 @@ function build(ctx) {
   const seedAt = new THREE.Vector3(); let empty = null;
   function lay() {
     const LST = X.list.slice(0, 12); LST.forEach((q, i) => { const [x, z] = room(i, LST.length), old = items.get(q.id); if (old) dropOf(old), old.tag.el.remove(), tags.splice(tags.indexOf(old.tag), 1); const o = make(q, x, z); if (old) { o.grow = 1; o.parts.forEach((g) => { g.userData.u.uGrow.value = 1; }); } items.set(q.id, o); });
-    FL.uP.value.forEach((v, i) => { const q = LST[i]; if (!q) return v.set(0, 0, 1, X.list.length ? 0 : i ? 0 : 1.3); const [x, z] = room(i, LST.length); v.set(x, z, 0.4 + tall(q.run) * 0.34, q.run ? 0.9 : 0.35); FL.uC.value[i].set(...new THREE.Color(q.own ? ICE : VIO).toArray()); });
+    FL.uP.value.forEach((v, i) => { const q = LST[i]; if (!q) return v.set(0, 0, 1, X.list.length ? 0 : i ? 0 : 1.3); const [x, z] = room(i, LST.length); v.set(x, z, 0.4 + tall(q.run) * 0.34, (q.run ? 0.9 : 0.35) * Math.min(1, 2 / Math.sqrt(LST.length))); FL.uC.value[i].set(...new THREE.Color(q.own ? ICE : VIO).toArray()); });
     hits = [...items.values()];
     /* nothing planted: one bare seed crystal in the light, unlit, with nothing written on it */
     if (!LST.length && !empty) { FL.uC.value[0].set(...new THREE.Color(ICE).toArray()); const rnd = H.rng(5), g = shard(1.7, 0.36, rnd, ICE, 0, 0, 1.25, []); empty = [g]; for (const y of [g, g.userData.mir]) scene.add(y); for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.4, s = shard(0.35 + rnd() * 0.5, 0.1, rnd, ICE, 0, 0, 0.95, []); for (const y of [s, s.userData.mir]) y.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5); s.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4); s.userData.mir.rotation.set(-Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4); scene.add(s, s.userData.mir); empty.push(s); } }
@@ -142,13 +143,13 @@ function build(ctx) {
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aS', new THREE.BufferAttribute(ds, 1)); const DU = { uT: T, uH: { value: 800 } };
   const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ uniforms: DU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute float aS;uniform float uT,uH;varying float vA;void main(){vec3 p=position;p.y=mod(p.y+uT*(.02+.04*aS),5.);vA=smoothstep(0.,.6,p.y)*smoothstep(5.,3.4,p.y)*(.2+.5*aS);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=(.02+.03*aS)*uH*projectionMatrix[1][1]*.5/-m.z;}', fragmentShader: 'varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.55,.8,.95)*vA*pow(max(0.,1.-d),2.),1.);}' })); dust.frustumCulled = false; dust.renderOrder = 6; scene.add(dust);
 
-  const frame = { w: 3, h: 2.6 }, to = { x: 0, y: 1, z: 0, w: 3, h: 2.6 }; let anim = null, up = false;
-  const look = (id) => { const o = items.get(id); if (o) { const hh = Math.max(o.h, Math.min(o.h * 1.7, o.q.best > o.q.run ? tall(o.q.best) : 0), 1); Object.assign(to, { x: o.x, z: o.z, y: hh * 0.5, w: Math.max(1.15, hh * 0.45), h: hh * 0.62 + 0.35 }); }
-    else { const L0 = [...items.values()], top = Math.max(1.6, ...L0.map((q) => q.h)), w = Math.max(1.5, ...L0.map((q) => Math.abs(q.x) + 0.85)); Object.assign(to, { x: 0, z: 0, y: top * 0.46, w, h: top * 0.6 + 0.8 }); }
-    for (const q of items.values()) q.tag.hide = !!o && q !== o; if (ctx.still) { step(1); if (up) ctx.redraw(); } };
-  const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; for (const o of items.values()) { const dim = sel ? (o.q.id === sel ? 1.2 : 0.2) : 1; o.parts.forEach((g, i) => { const u = g.userData.u.uDim; u.value += ((i ? 0.55 : 1) * dim - u.value) * k; }); if (o.ghost) o.ghost.material.opacity = 0.24 * dim; } };
+  const frame = { w: 3, h: 2.6 }, to = { x: 0, y: 1, z: 0, w: 3, h: 2.6 }; let anim = null, up = false, back = 0;
+  let eye = ''; const look = (id) => { const o = items.get(id); eye = o ? id : ''; if (o) { const hh = Math.max(o.h, Math.min(o.h * 1.7, o.q.best > o.q.run ? tall(o.q.best) : 0), 1); Object.assign(to, { x: o.x, z: o.z, y: hh * 0.5, w: Math.max(1.15, hh * 0.45), h: hh * 0.62 + 0.35 }); }
+    else { const L0 = [...items.values()], top = Math.max(1.6, ...L0.map((q) => q.h)), w = Math.max(1.5, ...L0.map((q) => Math.abs(q.x) * (1 + Math.max(0, q.z) * 0.06) + 0.85)); Object.assign(to, { x: 0, z: 0, y: top * 0.46, w, h: top * 0.6 + 0.8 }); }
+    /* a crowd: names for the five longest, the rest on a tap */ const few = X.list.length > 7 ? new Set(X.list.slice(0, 5).map((q) => q.id)) : null; for (const q of items.values()) q.tag.hide = o ? q !== o : !!few && !few.has(q.q.id); if (ctx.still) { step(1); if (up) ctx.redraw(); } };
+  const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; for (const o of items.values()) { const dim = eye ? (o.q.id === eye ? 1.2 : 0.2) : 1; o.parts.forEach((g, i) => { const u = g.userData.u.uDim; u.value += ((i ? 0.55 : 1) * dim - u.value) * k; }); if (o.ghost) o.ghost.material.opacity = 0.24 * dim; } };
   look(sel); step(1);
-  const world = { look, sync(id, grew) { const was = items.get(id), h0 = was ? was.h : 0.05, L1 = X.list.slice(0, 12); lay(); const o = items.get(id); look(sel); if (o && !ctx.still && !calm() && h0 !== o.h) anim = { o, a: h0 / o.h, t: 0, grew }; if (ctx.still) ctx.redraw(); return L1.length; } };
+  const world = { look, sync(id, grew) { const was = items.get(id), h0 = was ? was.h : 0.05, L1 = X.list.slice(0, 12); lay(); const o = items.get(id); look(sel || id); clearTimeout(back); if (!sel && !ctx.still) back = setTimeout(() => look(sel), 2300); if (o && !ctx.still && !calm() && h0 !== o.h) anim = { o, a: h0 / o.h, t: 0, grew }; if (ctx.still) ctx.redraw(); return L1.length; } };
   return { scene, camera, target, frame, tags, world, hits: () => hits, resize(w, hh, dpr) { DU.uH.value = hh * dpr; },
     update(t, dt) {
       up = true; T.value = t; if (empty && !instant) { const e = H.ease((t - 0.2) / 1.6); empty.forEach((g) => { g.userData.u.uGrow.value = Math.max(0.001, e); }); } if (dt) step(1 - Math.exp(-dt * 4.4)); let i = 0;

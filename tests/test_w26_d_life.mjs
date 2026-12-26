@@ -1,6 +1,6 @@
 // Life map + Streaks (wave 12-26, lane d-life): the numbers behind the two private hubs, the writes, and that nothing of the owner's leaves the phone.
 //   node tests/test_w26_d_life.mjs        (no network, no browser, about a second)
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 process.env.TZ = 'America/New_York';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), HUBS = path.join(ROOT, 'tools/web_public/renaissance/hubs');
 const L = await import(path.join(HUBS, 'lifecore.js')), C = L.C; let bad = 0;
@@ -57,4 +57,5 @@ for (const f of ['lifecore.js', 's_lifemap.js', 's_streaks.js', 'lifemap.html', 
   const p = path.join(HUBS, f); if (!fs.existsSync(p)) { ok(f + ' exists', false); continue; } const t = fs.readFileSync(p, 'utf8');
   ok(`${f}: sends nothing (no fetch, beacon, socket or outside address), no unseeded random`, !/\bfetch\(|sendBeacon|XMLHttp|WebSocket|https?:\/\/(?!www\.w3\.org)|Math\.random/.test(t));
 }
+for (const f of ['s_lifemap.js', 's_streaks.js', 'lifeui.js']) { const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync(path.join(HUBS, f), 'utf8'), encoding: 'utf8' }); ok(f + ': the code reads', r.status === 0, r.stderr.slice(0, 200)); }
 process.exit(bad ? 1 : 0);

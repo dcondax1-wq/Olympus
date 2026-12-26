@@ -42,6 +42,7 @@ button.lf-row, a.lf-row { cursor: pointer; }
 
 body.sheet-open .hub-hint { opacity: 0; }
 body.hub .lf-scrub.hub-scrub { margin-top: 8px; }
+body.hub .lf-scrub[hidden] { display: none; }
 
 /* no 3D here: the wall's picture shows an example, so it never stands in for his own numbers */
 body:is(.hub-lifemap, .hub-streaks) .hub-still { display: none; }

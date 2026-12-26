@@ -2,7 +2,7 @@
  *   Time    a 24 hour dial (midnight at the back, noon in front), four rings = four weeks, the newest outside. Lamp = finished task, beam = focus, taller = longer
  *   Habits  one row a habit, 28 lamps = 28 days, today on the right
  *   Money   two columns a month: in and out, as shares of the biggest month (never an amount), and one ring a savings goal, filled as far as it is saved
- *   Goals   one mountain a goal, its contour rings lit up to how far it is. A road from Time = finished work tied to that goal in four weeks, more = brighter
+ *   Goals   one mountain a goal, ten contour rings, each 10%, lit up to how far it is. A road from Time = finished work tied to that goal in four weeks, more = brighter
  * The ring in the middle is today: what is done of what was planned. Data: lifecore.js, this phone only. */
 import { boot, THREE, H, tag, scrub } from './hubs.js?v=8';
 import * as L from './lifecore.js?v=1';
@@ -38,6 +38,7 @@ function sheet() {
   const say = area === 'all' ? M.say[0] : full[area] ? M.say.find((s) => s.area === area) || { text: 'Quiet for 4 weeks.' } : { text: NONE[area] };
   $('lfOne').textContent = picked || say.text;
   for (const b of $('lfTabs').children) b.setAttribute('aria-pressed', String(b.dataset.a === area));
+  const rp = document.querySelector('.lf-scrub'); if (rp) rp.hidden = area === 'money' || area === 'goals';
   const act = []; if (EX) act.push(exampleBar(), mineLink());
   else if (M.empty && area === 'all') act.push(h('a', { class: 'lf-btn is-main', href: 'streaks.html#plant', text: 'Light the first lamp' }), h('button', { type: 'button', class: 'lf-btn', onclick: exampleOn, text: 'See an example' }));
   else if (area !== 'all' && !full[area]) act.push(h('a', { class: 'lf-btn is-main', href: START[area][0], text: START[area][1] }));
@@ -52,7 +53,7 @@ const PANEL = {
   all() {
     const rest = M.say.slice(1), out = [];
     if (rest.length) out.push(h('h2', { text: 'Also true' }), list(rest.map((s) => h('button', { type: 'button', class: 'lf-row', css: { '--c': col(s.area) }, onclick: () => go(s.area) }, h('span', { text: s.text }), h('b', { text: AREA[s.area].name })))));
-    out.push(h('h2', { text: 'How to read it' }), h('p', { text: 'Each lamp is one thing you did in the last 28 days, on its own island. The ring in the middle is today. A road from Time to a mountain means finished work tied to that goal.' }),
+    out.push(h('h2', { text: 'How to read it' }), h('p', { text: 'Each lamp is one thing you did in the last 28 days, on its own island. The ring in the middle is today. Each ring on a mountain is 10%, lit up to where you are. A road from Time to a mountain means finished work tied to that goal.' }),
       h('p', { text: 'It reads your planner and your Money entries on this phone. It does not read the Personal page, and it sends nothing anywhere.' }));
     return out;
   },
@@ -117,10 +118,10 @@ function build(ctx) {
         float sh=1.-smoothstep(.8,2.2,abs(vD)/fwidth(vD));c+=k*sh*(.35+.75*lit)*foc*seam;
         /* land: contour lines; a mountain's lines burn up to how far the goal is */
         float ph=0.,pp=0.;for(int i=0;i<7;i++){if(uP[i].w<.5)continue;vec2 q=vP-uP[i].xy;float e=exp(-dot(q,q)/(uS*uS*1.5));if(e>ph){ph=e;pp=uP[i].z;}}
-        float inside=smoothstep(.05,.09,ph),st=mix(.125,.17,inside),cl=ln(vH/st+.5,.25);
+        float inside=smoothstep(.05,.09,ph),cl=ln(vH/.125+.5,.25)*(1.-smoothstep(.0,.03,ph)),mr=ln(ph*10.,.3);
         float ok=step(ph,pp)*step(.004,pp);vec3 on=mix(k,vec3(1.),.28)*1.15,off=k*.17;
         vec3 mt=mix(off,on,ok);float edge=(1.-smoothstep(.0,2.4,abs(ph-pp)/fwidth(ph)))*step(.004,pp)*step(pp,.995);
-        c+=land*foc*(k*(.022+.03*lit)*(1.+ns(vP*3.))+mix(k*cl*.13*(.5+lit),mt*cl,inside)+inside*(mt*.09*ph+vec3(1.,.96,1.)*edge*.9));
+        c+=land*foc*(k*(.022+.03*lit)*(1.+ns(vP*3.))+mix(k*cl*.13*(.5+lit),mt*mr,inside)+inside*(mt*.09*ph+vec3(1.,.96,1.)*edge*.9));
         gl_FragColor=vec4(c*mix(.25,1.,uG),1.);}` }));
   scene.add(land);
 
@@ -185,7 +186,7 @@ function build(ctx) {
   ROWS.forEach((x, i) => T(esc(short(x.name, 18)), AREA.habits.c, new THREE.Vector3(AREA.habits.x - 2.35, TOP + 0.1, AREA.habits.z + z0 + i * gap - (ROWS.length < 6 ? 0.36 : 0.2)), 'habits'));
   M.money.months.forEach((m, i) => { if (M.money.any && (i === 0 || i === 5)) T(m.label, AREA.money.c, new THREE.Vector3(AREA.money.x - 1.95 + i * 0.7, TOP, AREA.money.z + 0.1), 'money'); });
   M.money.saving.slice(0, 4).forEach((q, i, a) => T(esc(short(q.name, 12)), AREA.money.c, new THREE.Vector3(AREA.money.x + (i - (a.length - 1) / 2) * 1.05 - 0.3, TOP, AREA.money.z + (M.money.any ? 1.85 : 0.6)), 'money'));
-  PEAKS.forEach((q, i) => T(esc(short(q.name, 18)) + (q.pct == null ? '' : ' ' + q.pct + '%'), AREA.goals.c, new THREE.Vector3(PK[i].x - 0.35, TOP + PH + 0.25, PK[i].y), 'goals'));
+  PEAKS.forEach((q, i) => T(esc(short(q.name, 18)) + (q.pct == null ? '' : ' ' + q.pct + '%'), AREA.goals.c, new THREE.Vector3(PK[i].x - 0.62, TOP + 0.02, PK[i].y + 0.72), 'goals'));
 
   const frame = { w: 7.5, h: 6.9 }, to = { x: 0, y: 0.1, z: 0.25, w: 7.5, h: 6.9 }, foc = [1, 1, 1, 1];
   const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.25, w: 7.5, h: 6.9 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
@@ -196,7 +197,7 @@ function build(ctx) {
     update(t, dt) { U.uT.value = t; if (dt) step(1 - Math.exp(-dt * 4.2)); if (!instant) { const k = H.ease((t - 0.1) / 2); U.uG.value = k; LU.uT.value = t; for (const m of arcs) m.material.uniforms.uG.value = k; } } };
 }
 
-const mod = { id: 'lifemap', still: 9, clear: 0x020407, bloom: { strength: 0.62, radius: 0.55, threshold: 0.22 }, orbit: { yaw: 0, pitch: 1.0, dist: 22, minPitch: 0.35, maxPitch: 1.45, drift: 0.07 }, async data() { return M; }, build(c) { const b = build(c); S.fly = b.fly; return b; } };
+const mod = { id: 'lifemap', still: 9, clear: 0x000000, bloom: { strength: 0.62, radius: 0.55, threshold: 0.22 }, orbit: { yaw: 0, pitch: 1.0, dist: 22, minPitch: 0.35, maxPitch: 1.45, drift: 0.07 }, async data() { return M; }, build(c) { const b = build(c); S.fly = b.fly; return b; } };
 S = boot(mod);
 /* the four weeks again, day by day: Play runs them in six seconds, or drag to any day */
 if (M.time.items.length || M.habits.some((x) => x.on)) {
