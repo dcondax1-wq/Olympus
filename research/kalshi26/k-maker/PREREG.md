@@ -35,3 +35,7 @@ Paper only. Public GET data only, all through `kx`.
 
 ## Rows
 `bets.json`: simulated fills (join x1, then improve) up to 1,500, for the captain's re-check. No live order of any kind.
+
+## Change before any result was seen (17:24 ET)
+Kalshi answers this machine at about 0.7 requests a second for all lanes together, not 2. So: one moment a day first (the first of the two), 5 markets each; the second moment
+only if time allows. Part A looks up results for 60 random markets a page instead of all. Rules, cells and pass marks unchanged.

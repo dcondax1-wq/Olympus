@@ -1,0 +1,75 @@
+"""k-maker, live part: reward programs, real books, and a forward paper queue with the size really ahead. Public GET only, never an order.
+    python live.py start | snap N SECONDS | tape"""
+import json, os, random, sys, time
+sys.path.insert(0, "/home/user/kshare"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kx  # noqa: E402
+from fetch import KEEP, OUT, series, ts  # noqa: E402
+LIVE = OUT + "/live"; os.makedirs(LIVE, exist_ok=True)
+
+
+def programs():
+    out, cur = [], None
+    while True:
+        q = dict(status="active", type="liquidity", limit=1000)
+        if cur: q["cursor"] = cur
+        r = kx.get("incentive_programs", fresh=True, **q); out += r["incentive_programs"]; cur = r.get("next_cursor")
+        if not cur or not r["incentive_programs"]: return out
+
+
+def books(tks, name):
+    out = {}
+    for i in range(0, len(tks), 100):
+        t0 = time.time(); r = kx.get("markets/orderbooks", fresh=True, tickers=",".join(tks[i:i + 100]))
+        for b in r["orderbooks"]: out[b["ticker"]] = [t0, time.time(), b["orderbook_fp"].get("yes_dollars") or [], b["orderbook_fp"].get("no_dollars") or []]
+    json.dump(out, open(f"{LIVE}/{name}.json", "w")); return out
+
+
+def markets(tks, name):
+    M = {}
+    for i in range(0, len(tks), 100):
+        for m in kx.get("markets", fresh=True, tickers=",".join(tks[i:i + 100]), limit=100)["markets"]: M[m["ticker"]] = {k: m.get(k) for k in KEEP}
+    json.dump(M, open(f"{LIVE}/{name}.json", "w")); return M
+
+
+def main():
+    w = sys.argv[1]
+    if w == "start":
+        P = programs(); json.dump(P, open(LIVE + "/programs.json", "w")); print("programs", len(P), flush=True)
+        # forward list: 100 markets traded in the last moments of the public tape (one per category first), half of the seats for reward markets that traded
+        now = int(time.time()); tr = []
+        for k in range(3): tr += [x for x in kx.get("markets/trades", fresh=True, max_ts=now - 600 * k, limit=1000)["trades"] if not x["ticker"].startswith("KXMVE")]
+        S = series(); r = random.Random(26); cat = {}
+        for tk in sorted({x["ticker"] for x in tr}): cat.setdefault(S.get(tk.split("-")[0], ("?",))[0], []).append(tk)
+        for v in cat.values(): r.shuffle(v)
+        got = []
+        while len(got) < 100 and any(cat.values()):
+            for c in sorted(cat):
+                if cat[c] and len(got) < 100: got.append(cat[c].pop())
+        json.dump(got, open(LIVE + "/list.json", "w")); markets(got, "mk0"); print("list", len(got), {c: sum(S.get(g.split("-")[0], ("?",))[0] == c for g in got) for c in cat}, flush=True)
+        books(got, "fw_000"); print("first books", flush=True)
+    if w == "snap":
+        got = json.load(open(LIVE + "/list.json")); n0 = len([f for f in os.listdir(LIVE) if f.startswith("fw_")])
+        for i in range(int(sys.argv[2])):
+            t = time.time(); books(got, f"fw_{n0 + i:03d}"); print("snap", n0 + i, flush=True); time.sleep(max(0, float(sys.argv[3]) - time.time() + t))
+    if w == "rewards":
+        P = json.load(open(LIVE + "/programs.json")); usd = {}
+        for p in P: usd[p["market_ticker"]] = usd.get(p["market_ticker"], 0) + p["period_reward"] / 1e4 / max(1, ts(p["end_date"]) - ts(p["start_date"])) * 86400
+        top = sorted(usd, key=lambda k: -usd[k]); r = random.Random(5); rest = top[1200:]; r.shuffle(rest)
+        n = sys.argv[2]; use = top[:1200] + rest[:300] if n == "0" else json.load(open(LIVE + "/again.json"))
+        books(use, "rw_" + n); print("reward books", n, len(use), "of", len(top), flush=True)
+    if w == "tape":
+        got = json.load(open(LIVE + "/list.json")); a = json.load(open(LIVE + "/mk0.json")); b = markets(got, "mk1"); t0 = json.load(open(LIVE + "/fw_000.json")); T = {}
+        for tk in got:
+            if tk in a and tk in b and a[tk]["volume_fp"] == b[tk]["volume_fp"]: T[tk] = []; continue
+            cur, out = None, []
+            for _ in range(5):
+                q = dict(ticker=tk, min_ts=int(t0[tk][0]) - 60, limit=1000)
+                if cur: q["cursor"] = cur
+                r = kx.get("markets/trades", fresh=True, **q) or {}; out += r.get("trades", []); cur = r.get("cursor")
+                if not cur or not r.get("trades"): break
+            T[tk] = out; print(tk, len(out), flush=True)
+            json.dump(T, open(LIVE + "/tape.json", "w"))
+
+
+if __name__ == "__main__":
+    main()
