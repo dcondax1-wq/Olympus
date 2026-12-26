@@ -1,4 +1,4 @@
-"""Memory -> the page's data files (tools/web_public/deepfield/data/*.json). A pure read: running it twice gives the same answer."""
+"""Memory -> the page's data files (tools/web_public/<app>/data/*.json). A pure read: running it twice gives the same answer."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ from collections import Counter
 
 import numpy as np
 
-from . import CONFIRM, FORWARD, OUT, ROOT, SEARCH
+from . import CONFIRM, FORWARD, NAME, OUT, PKG, ROOT, SEARCH
 from . import backtest as BT
 from . import dna as D
 from . import skeptic
@@ -82,6 +82,8 @@ def judge(m: Memory):
                 o.update(status="Forward Testing", why=f"Made money in the sealed months ({h['netR']:+.1f}R in {h['n']} trades), but among {N:,} tries some always do. Luck test after counting them: {skeptic.score_text(dsr)}. Not proven: it is frozen and only watched on paper from {FORWARD}.")
             else:
                 o.update(status="Under Review", why="Passed The Skeptic's tests; its family line has already used its one look at the sealed months.")
+            if "holdout-void" in c:
+                o["why"] += " This look is void: its family line had already used its one look, so it counts for nothing."
         out[e["id"]] = o
     P = [e["res"].get("pFine") if e["res"].get("pFine") is not None and e["res"]["n"] >= 40 else 1.0 for e in rr]
     order = np.argsort(P)
@@ -169,13 +171,14 @@ def build(log=print):
     sel = sorted((e for e in ss if e["id"] in keep), key=lambda e: (order[J[e["id"]]["status"]], "skeptic" not in m.checks.get(e["id"], {}), -e["res"]["score"]))
     detail = {e["id"] for e in sel if "skeptic" in m.checks.get(e["id"], {})} | {e["id"] for e in rank[:30]}
     items, series, skitems = [], {}, []
-    looked = {m.line(m.exp[i]) for i, c in m.checks.items() if "holdout" in c}
     for e in sel:
         id, r, c, j = e["id"], e["res"], m.checks.get(e["id"], {}), J[e["id"]]
         it = {"id": id, "name": D.name(e["dna"]), "family": e["fam"], "status": j["status"], "why": j["why"], "dna": D.parts(e["dna"]), "genes": e["dna"], "gen": e["gen"], "root": m.line(e),
               "at": e["at"], "change": e.get("change"), "origin": e["why"], "parents": e["parents"], "children": kids.get(id, [])[:40],
               "stats": {k: v for k, v in (("search", flat(r)), *((k, dict(flat(c[k]["res"]), ok=c[k]["res"]["ok"])) for k in ("confirm", "holdout") if k in c))},
               "holmP": j["holm"], "dsr": j.get("dsr"), "known": art.get(e["dna"]["setup"]["k"])}
+        if "holdout-void" in c:
+            it["stats"]["holdout"]["void"] = c["holdout-void"]["res"]["why"]
         yr = {}
         for y in r.get("years", []) + [y for k in ("confirm", "holdout") if k in c for y in c[k]["res"].get("years", [])]:
             o = yr.setdefault(y["y"], {"y": y["y"], "n": 0, "netR": 0, "net": 0})
@@ -206,7 +209,7 @@ def build(log=print):
         if "skeptic" in c:
             sk = c["skeptic"]["res"]
             h = c.get("holdout", {}).get("res")
-            A = skeptic.assessment(sk, j["dsr"], N, c["confirm"]["res"], h, m.line(e) in looked)
+            A = skeptic.assessment(sk, j["dsr"], N, c["confirm"]["res"], h, m.used(m.line(e)))
             tests = [{"id": q["id"], "label": q["label"], "name": q["label"], "pass": q["pass"], "must": q["must"], "detail": q["detail"]} for q in sk["tests"]]
             tests.append({"id": "luck", "label": "After counting every try", "name": "After counting every try", "pass": j["dsr"] >= 0.95, "must": True, "detail": f"deflated Sharpe over {N:,} strategies: {skeptic.score_text(j['dsr'])}"})
             it["skeptic"] = {"alive": sk["alive"], "tests": [{k: q[k] for k in ("id", "label", "pass", "must", "detail")} for q in tests], "text": A}
@@ -231,9 +234,10 @@ def build(log=print):
     ids = {e["id"] for e in must}
     ex = sorted(must + [e for e in reversed(rr) if e["id"] not in ids][:400 - len(must)], key=lambda e: e["at"], reverse=True)
     fin = Counter(J[e["id"]]["final"] for e in rr)
-    write("experiments", {"at": at, "source": SRC, "new": sum(J[e["id"]]["final"] == "holds up" and "same" not in J[e["id"]] for e in rr), "total": len(al), "relations": len(rr), "strategies": N, "answers": dict(fin), "note": "The questions; the strategies tried are in strategies.json. `rule` uses the engine's own columns (deepfield/engine/table.py), not the ids of sessions.json.", "items": [row(e) for e in ex]})
+    write("experiments", {"at": at, "source": SRC, "new": sum(J[e["id"]]["final"] == "holds up" and "same" not in J[e["id"]] for e in rr), "total": len(al), "relations": len(rr), "strategies": N, "answers": dict(fin), "note": "The questions; the strategies tried are in strategies.json. `rule` uses the engine's own columns (" + PKG + "/engine/table.py), not the ids of sessions.json.", "items": [row(e) for e in ex]})
 
-    looks = [{"id": i, "line": m.line(m.exp[i]), "name": D.name(m.exp[i]["dna"]), "at": c["holdout"]["at"], "n": c["holdout"]["res"]["n"], "netR": c["holdout"]["res"].get("netR", 0), "ok": c["holdout"]["res"]["ok"]} for i, c in m.checks.items() if "holdout" in c]
+    ledger = [{"id": i, "line": m.line(m.exp[i]), "name": D.name(m.exp[i]["dna"]), "at": h["at"], "n": h["res"]["n"], "netR": h["res"].get("netR", 0), "ok": h["res"]["ok"] and not void, "void": bool(void), **({"voidWhy": void} if void else {})} for i, h, void in m.looks()]
+    looks = [x for x in ledger if not x["void"]]
     fails = Counter(q["name"] for s in skitems for q in s["tests"] if q["must"] and not q["pass"])
     gone = [{"id": e["id"], "q": e["q"], "was": e["res"]["diff"], "then": m.checks[e["id"]]["confirm"]["res"]["diff"], "p": e["res"]["p"]} for e in rr
             if "confirm" in m.checks.get(e["id"], {}) and e["res"]["p"] < 0.01 and (m.checks[e["id"]]["confirm"]["res"]["diff"] or 0) * e["res"]["diff"] < 0]
@@ -243,7 +247,7 @@ def build(log=print):
     write("skeptic", {"at": at, "luckWorlds": luck, "familyLines": {"tried": len({m.line(e) for e in ss}), "good in 2021-24": lines(lambda c: "confirm" in c), "good again in 2025 to mid 2026": lines(lambda c: c.get("confirm", {}).get("res", {}).get("ok")),
           "passed The Skeptic": lines(lambda c: c.get("skeptic", {}).get("res", {}).get("alive"))}, "tries": {"strategies": N, "questions": len(rr)}, "funnel": [{"k": "tried", "n": N}, {"k": "good in 2021-24", "n": len(ran)}, {"k": "good again in 2025 to mid 2026", "n": sum(m.checks[e["id"]]["confirm"]["res"]["ok"] for e in ran)},
           {"k": "went to The Skeptic", "n": len(skitems)}, {"k": "passed its tests", "n": sum(s["alive"] for s in skitems)}, {"k": "looked at in the sealed months", "n": len(looks)}, {"k": "held there", "n": sum(x["ok"] for x in looks)}, {"k": "stands after counting every try", "n": stat.get("Out-of-Sample Supported", 0)}],
-          "brokenBy": [{"test": k, "n": n} for k, n in fails.most_common()], "sealed": {"from": "2026-07-01", "looks": looks, "lines": len({x["line"] for x in looks}), "linesHeld": len({x["line"] for x in looks if x["ok"]}), "rule": "one look a family line, only after The Skeptic's tests; every look is logged",
+          "brokenBy": [{"test": k, "n": n} for k, n in fails.most_common()], "sealed": {"from": "2026-07-01", "looks": ledger, "valid": len(looks), "void": len(ledger) - len(looks), "lines": len({x["line"] for x in looks}), "linesHeld": len({x["line"] for x in looks if x["ok"]}), "rule": "one look a family line, only after The Skeptic's tests; the look is booked before it is taken and a second one is refused. Extra looks from the first runs stay listed, marked void",
           "caveat": "Other research in this repo has used these months before, so they are fresh for this engine, not for the project."}, "contradictions": gone[:40], "items": skitems})
     write("journal", {"at": at, "total": len(m.journal), "items": [{**{k: v for k, v in j.items() if k != "key"}, "ref": j["ref"] and {"id": j["ref"], "kind": "strategy" if j["ref"][0] == "S" else "experiment"}} for j in reversed(m.journal[-300:])]})
 
@@ -262,8 +266,8 @@ def build(log=print):
         "items": [{"id": q["hash"], "kind": {"relation": "question"}.get(q["kind"], q["kind"]), "family": q["fam"], "q": q["q"], "why": q["why"], "priority": round(R.rate(q), 2), "parents": q["parents"], "at": q["at"]} for q in Q[:60]]})
     write("graph", graph(m, J, items, series, art))
     last = m.runs[-1] if m.runs else None
-    write("status", {"at": at, "state": "idle" if last else "never run", "note": "Works in bounded runs (python -m deepfield run), not all day.", "lastRun": last and {k: last[k] for k in ("id", "at", "end", "secs", "procs", "relations", "strategies", "errors")},
-          "counts": {"experiments": len(al), "relations": len(rr), "strategies": N, "queued": len(Q), "runs": len(m.runs), "skeptic": len(skitems), "sealedLooks": len(looks), "statuses": dict(stat), "answers": dict(fin), "marketColumns": t.market},
+    write("status", {"at": at, "app": NAME, "state": "idle" if last else "never run", "note": NAME + " works in bounded runs, not all day.", "lastRun": last and {k: last[k] for k in ("id", "at", "end", "secs", "procs", "relations", "strategies", "errors")},
+          "counts": {"experiments": len(al), "relations": len(rr), "strategies": N, "queued": len(Q), "runs": len(m.runs), "skeptic": len(skitems), "sealedLooks": len(looks), "voidLooks": len(ledger) - len(looks), "statuses": dict(stat), "answers": dict(fin), "marketColumns": t.market},
           "running": [], "next": [{"q": q["q"], "why": q["why"], "family": q["fam"]} for q in Q[:5]], "sessions": {"from": str(t.iso[0]), "to": str(t.iso[-1]), "n": len(t.iso)}, "source": SRC})
     log(f"exported to {OUT}: {len(al)} experiments ({len(rr)} questions, {N} strategies), {dict(stat)}, {dict(fin)}")
     return m, J

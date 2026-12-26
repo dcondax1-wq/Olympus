@@ -72,8 +72,8 @@ def static():
     r = subprocess.run(["node", "--input-type=module", "-e", NODE, WEB], capture_output=True, text=True, timeout=30)
     o = json.loads(r.stdout) if r.returncode == 0 else {"error": r.stderr[-600:]}
     check("every page of rooms.js has its words and its question, or is on the never list", o.get("missing") == [] and o.get("dead") == [], o)
-    check("the never list: his own page, films, full-screen 3D, client pages", sorted(o.get("never") or []) == ["agency/audit/", "agency/demos/", "agency/factory/", "renaissance/brainview.html",
-          "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/more.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
+    check("the never list: his own page, films, full-screen 3D, client pages", sorted(o.get("never") or []) == ["agency/audit/", "agency/demos/", "agency/factory/", "deepfield/", "renaissance/brainview.html",
+          "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/hubs/giant.html", "renaissance/more.html", "renaissance/observatory.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
     check("page questions are told from other questions", o.get("ask") == ["explain", "explain", "explain", "changed", "good", "good", None, None, None, None, None], o.get("ask"))
     check("what changed: old and new, only what moved", o.get("diff") == ["Room: $410, now $429"], o.get("diff"))
     check("names from the one map; Personal and Google are phone only", o.get("who") == [["Planner", 1], ["Tasks", 1], ["Bills", 2], ["NQ desk", 0], ["", 2]], o.get("who"))

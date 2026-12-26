@@ -11,7 +11,7 @@ import tempfile
 import signal
 import time
 
-from . import ROOT
+from . import PKG, ROOT
 from .memory import Memory, append, now, read
 
 LABELS = {"bestT": "best t value in 2021-24", "good": "rules good in 2021-24", "again": "rules good again in 2025 to mid 2026", "lines": "family lines good in both",
@@ -49,7 +49,7 @@ def main(worlds, procs=0):
             while todo and len(live) < (procs or os.cpu_count() or 1):
                 s = todo.pop(0)
                 d = tempfile.mkdtemp(prefix="luck")
-                code = f"import json;from deepfield.engine import luck;print('LUCK'+json.dumps(luck.one({s},{budgets!r})))"
+                code = f"import json;from {PKG}.engine import luck;print('LUCK'+json.dumps(luck.one({s},{budgets!r})))"
                 env = dict(os.environ, DEEPFIELD_LUCK=str(s), DEEPFIELD_MEMORY=d, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
                 live[s] = (subprocess.Popen([sys.executable, "-W", "ignore", "-c", code], cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True), d, time.time())
             for s, (p, d, t0) in list(live.items()):

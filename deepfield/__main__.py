@@ -9,7 +9,7 @@ import sys
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in ("market", "inbox"):                 # the other lanes' commands, when they are there
-        name = f"deepfield.{argv[0]}"
+        name = f"{__package__}.{argv[0]}"
         try:
             found = importlib.util.find_spec(name)
         except ModuleNotFoundError:
@@ -20,7 +20,7 @@ def main(argv=None):
         sys.argv = [name] + argv[1:]
         runpy.run_module(name, run_name="__main__")
         return 0
-    ap = argparse.ArgumentParser(prog="deepfield", description=__doc__)
+    ap = argparse.ArgumentParser(prog=__package__, description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="research for N minutes, then export")
     r.add_argument("--minutes", type=float, default=5)

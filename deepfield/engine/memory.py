@@ -1,7 +1,8 @@
-"""Research memory: append-only JSONL files in deepfield/memory/. Nothing is ever rewritten; the state is rebuilt by reading them.
+"""Research memory: append-only JSONL files in the memory folder. Nothing is ever rewritten; the state is rebuilt by reading them.
 
 experiments.jsonl  every try, once: relation (Q...) or strategy (S...), with its spec / DNA, parents and result on the search years
-checks.jsonl       later stages of the same idea: confirm (2025-01 to 2026-06), skeptic, holdout (2026-07 on, one look a family line)
+checks.jsonl       later stages of the same idea: confirm (2025-01 to 2026-06), skeptic, holdout (2026-07 on, one look a family line:
+                   "holdout-open" is written before the look, "holdout" is its result, "holdout-void" marks a look that broke the rule)
 queue.jsonl        ideas added / dropped (an idea leaves the queue when its hash appears in experiments.jsonl)
 journal.jsonl      what was learned, in plain words
 runs.jsonl         every run of the engine: when, how long, how many tries"""
@@ -49,6 +50,7 @@ class Memory:
         self._line = {}
         self.hash = {}
         self.checks = {}
+        self.looked = []                       # sealed looks in the order they were logged
         self.queue = {}
         self.journal = read("journal")
         self.runs = read("runs")
@@ -56,6 +58,8 @@ class Memory:
             self._exp(e)
         for c in read("checks"):
             self.checks.setdefault(c["of"], {})[c["stage"]] = c
+            if c["stage"] == "holdout":
+                self.looked.append(c["of"])
         for q in read("queue"):
             if q["op"] == "add" and q["hash"] not in self.hash:
                 self.queue[q["hash"]] = q
@@ -110,10 +114,30 @@ class Memory:
         self._exp(e)
         return e
 
+    def used(self, line) -> bool:
+        """has this family line had its look at the sealed months? A look that was opened but never came back counts."""
+        return any(c["holdout-open"]["res"]["line"] == line if "holdout-open" in c else "holdout" in c and self.line(self.exp[i]) == line
+                   for i, c in self.checks.items())
+
+    def open_look(self, id):
+        """the only door to the sealed months: books the line's one look before any result is seen, refuses a second one."""
+        line = self.line(self.exp[id])
+        if self.used(line):
+            raise ValueError(f"family line {line} has used its one look at the sealed months")
+        self.check(id, "holdout-open", {"line": line})
+
+    def looks(self) -> list:
+        """[(strategy id, the check, why it is void or None)] of every look ever taken, in the order they were logged."""
+        return [(i, c["holdout"], c.get("holdout-void", {}).get("res", {}).get("why")) for i, c in ((i, self.checks[i]) for i in self.looked)]
+
     def check(self, of, stage, res):
+        if stage == "holdout" and ("holdout-open" not in self.checks.get(of, {}) or "holdout" in self.checks[of]):
+            raise ValueError(f"{of}: a sealed look must be booked with open_look first, and is taken once")
         c = {"of": of, "stage": stage, "at": now(), "res": res}
         append("checks", c)
         self.checks.setdefault(of, {})[stage] = c
+        if stage == "holdout":
+            self.looked.append(of)
         return c
 
     def note(self, kind, title, text, ref=None, key=None):

@@ -37,6 +37,7 @@ export const PAGES = {
   'nq/alerts.html': { w: 'The last 50 notices from the bots, newest first.', good: 'Is the PC OK?', q: 'Is the PC OK?' },
   'nq/pchealth.html': { w: 'Is the trading PC on, posting, and its parts fresh.', good: 'Is the PC OK?', q: 'Is the PC OK?' },
   'pc/': { w: 'The buttons that start, clean or fix the trading PC.', good: 'Is the PC OK?', q: 'Is the PC OK?' },
+  'kalshilab/': { w: 'Kalshi Lab: which Kalshi prices still look wrong after every cost. Paper only.', good: 'What does Kalshi Lab say?', q: 'What does Kalshi Lab say?' },
   'kalshi/': { w: 'The Kalshi bot: its balance, open bets and which kinds of bets earn.', good: 'How is Kalshi doing?', q: 'How is Kalshi doing?' },
   'renaissance/data.html': { w: 'The market data in one place, and the doors to the data hubs.', good: 'How good are the forecasts?', q: 'What to expect in NQ today?' },
   'nq/market.html': { w: 'What NQ is likely to do today: the usual range, the news and the levels. It says how sure it is; it does not say up or down.', good: 'How good are the forecasts?', q: 'What to expect in NQ today?' },

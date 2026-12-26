@@ -13,7 +13,7 @@ Paper research only. Nothing here can place an order. Run it: `python -m deepfie
 1. **Search years, 2021-10 to 2024-12.** Questions compare days with a condition to all days. Strategies are backtested by `research/kit/sim.py`: next bar's open, 1 tick on every fill, $1.90 a trade, stop before target inside one bar, 1 MNQ, one trade a day.
 2. **Check years, 2025-01 to 2026-06.** Only for ideas that did well in step 1 (60+ trades, t 2.0+, profit factor 1.1+). A strategy that fails here gets no more children.
 3. **The Skeptic.** Double costs, one bar late, year by year, without the 5 best trades, neighbouring settings, random direction, random days, and two that inform but do not kill: does each part earn its place, calm against nervous markets.
-4. **Sealed months, 2026-07 on.** One look a family line, logged in `checks.jsonl`. Fresh for this engine; other research in the repo has used them before.
+4. **Sealed months, 2026-07 on.** One look a family line. `Memory.open_look` books it in `checks.jsonl` before the result is seen and refuses a second one. Runs 3 to 5 broke this for 2 of 28 lines (6 and 4 looks); the first look logged for each line counts, the other 8 stay in the ledger marked void. None of the 10 held. Fresh for this engine; other research in the repo has used them before.
 5. **Forward.** A rule that held in the sealed months is frozen ("Forward Testing") and watched on sessions from 2026-12-26 on (`forward` in strategies.json). Paper only, and not a claim that it works.
 6. **The luck count.** Deflated Sharpe with every strategy ever tried, Holm over all tries. Only this makes "Out-of-Sample Supported".
 

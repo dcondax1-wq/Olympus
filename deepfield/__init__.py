@@ -1,1 +1,1 @@
-"""deepfield: the NQ research hub (paper research only)."""
+"""Deep Field: the NQ research hub (paper research only)."""
