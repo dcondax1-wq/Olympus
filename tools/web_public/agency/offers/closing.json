@@ -324,7 +324,7 @@
    "body": "Hi {contact},\n\nThank you for telling me straight. I will not keep writing.\n\nIf it helps me do better: was it the price, the timing or something else? No need to answer.\n\nAll the best with {biz},\n{me}"
   }
  ],
- "signoff": "{agency}\n{agency_contact}\n[your postal address]\nReply \"no thanks\" and I will not write again.",
+ "signoff": "{agency}\n{agency_contact}\n{postal}\nReply \"no thanks\" and I will not write again.",
  "golive": {
   "once": "The balance is paid and the site goes live.",
   "none": "The site goes live.",

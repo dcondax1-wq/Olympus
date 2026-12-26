@@ -256,7 +256,7 @@ def model(intake: dict, book: dict, brand: dict, words: dict, today: dt.date, pa
     once_short = f"{usd(dep)} to start, {usd(pk['setup'] - dep)} at launch, then {usd(pk['monthly'])} a month"
     none_short = f"{usd(nu['monthly'])} a month for {nu['months']} months with nothing upfront"
     v = {"biz": biz, "town": town, "town_or": f"people in {town}" if town else "local customers", "phone_or": phone or "you",
-         "agency": agency, "agency_contact": contact_line, "me": "", "contact": _s(intake.get("contact")) or "there",
+         "agency": agency, "agency_contact": contact_line, "me": "", "postal": _s(brand.get("postal")) or "[your postal address]", "contact": _s(intake.get("contact")) or "there",
          "pages": pk.get("pages") or st["pages"], "days": pk.get("days") or st["days"], "setup": usd(pk["setup"]), "deposit": usd(dep), "balance": usd(pk["setup"] - dep),
          "monthly": usd(pk["monthly"]), "nu_monthly": usd(nu["monthly"]), "nu_months": nu["months"], "term": cp["term_months"], "notice": cp["notice_days"],
          "edits": cp["edit_minutes"], "due": inv["due_days"], "pause": inv["pause_after_days"], "min_months": pk.get("min_months") or 0,

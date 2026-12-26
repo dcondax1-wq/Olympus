@@ -1,1 +1,8 @@
-{"lane":"a-sales","done":false,"summary":"One client file in, a finished proposal and agreement out, prices only from the price book.","items":[{"t":"New command: one client file makes the proposal, the one-page agreement, the full agreement (Starter) and six follow-up drafts, as pages and PDFs","k":"new","p":"agency/proposal.py"}],"wire":[],"left":["The closing room on the phone is being built"]}
+{"lane":"a-sales","done":false,"summary":"One client file in, a finished proposal and agreement out, and a closing room on the phone that walks him from the first question to the follow-ups.","items":[
+{"t":"New command: one client file makes the proposal, the one-page agreement, the full agreement (Starter) and six follow-up drafts, as pages and PDFs","k":"new","p":"agency/proposal.py"},
+{"t":"New page, Closing room: ten questions to ask, and the client's own first screen fills in as they answer","k":"new","p":"agency/offers/close.html"},
+{"t":"The three packages side by side on a phone, with a part only he sees: what each deal pays him in the first 12 months","k":"new","p":"agency/offers/close.html#offer"},
+{"t":"Objection trainer: 12 things owners say, his answer scored on five plain checks, with a good answer to compare","k":"new","p":"agency/offers/close.html#practice"},
+{"t":"Follow-up plan on days 2, 5 and 12 that skips weekends and stops on a no","k":"new","p":"agency/offers/close.html#follow"},
+{"t":"Price finding: nothing upfront ($149 a month) brings $1,788 in 12 months, pay once brings $2,448. Nothing upfront pays him $660 less and is cheaper for the client, so most would pick it","k":"found","p":"agency/pricebook.json"}],
+"wire":["tools/web_public/renaissance/agency.html: a link to ../agency/offers/close.html named Closing room (a-hq or the lead)"],"left":["The agency's real name, phone and email are still placeholders, so every paper is marked Not ready to send"]}

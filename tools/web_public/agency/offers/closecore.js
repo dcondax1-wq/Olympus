@@ -73,7 +73,7 @@ export function slots(intake, book, brand, words, today, pay) {
   const dep = Math.floor(pk.setup * book.deposit_pct / 100 + 0.5), svc = servicesOf(intake), town = s1(intake.town);
   const once = `${usd(dep)} to start, ${usd(pk.setup - dep)} at launch, then ${usd(pk.monthly)} a month`, none = `${usd(nu.monthly)} a month for ${nu.months} months with nothing upfront`;
   const v = { biz: s1(intake.name), town, town_or: town ? 'people in ' + town : 'local customers', phone_or: s1(intake.phone) || 'you',
-    agency: s1(brand.name) || 'Your Studio', agency_contact: [s1(brand.phone), s1(brand.email)].filter(Boolean).join(', '), me: '', contact: s1(intake.contact) || 'there',
+    agency: s1(brand.name) || 'Your Studio', agency_contact: [s1(brand.phone), s1(brand.email)].filter(Boolean).join(', '), me: '', postal: s1(brand.postal) || '[your postal address]', contact: s1(intake.contact) || 'there',
     pages: pk.pages || st.pages, days: pk.days || st.days, setup: usd(pk.setup), deposit: usd(dep), balance: usd(pk.setup - dep), monthly: usd(pk.monthly),
     nu_monthly: usd(nu.monthly), nu_months: nu.months, term: cp.term_months, notice: cp.notice_days, edits: cp.edit_minutes, due: inv.due_days, pause: inv.pause_after_days,
     min_months: pk.min_months || 0, tax_pct: book.md_sales_tax_pct, tax_usd: usd(pk.setup * book.md_sales_tax_pct / 100), valid: dayWords(addDays(today, book.valid_days)),
@@ -212,3 +212,4 @@ export function fromIntake(i) {
   delete d._note;
   return d;
 }
+export const validMail = (e) => /^[^\s@?&#<>"',;:()]+@[^\s@?&#<>"',;:()]+\.[A-Za-z]{2,}$/.test(s1(e));
