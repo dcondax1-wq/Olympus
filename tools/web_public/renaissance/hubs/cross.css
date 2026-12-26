@@ -1,0 +1,44 @@
+/* The two cross-market hubs, cryptopulse and dollar (wave 12-26, lane d-crypto): the honest charts inside the sheet. Loaded last. */
+body.hub { --xc: var(--hub-acc); --c1: #FF7A8A; --c2: #9AA4FF; --c4: #7FE8D2; --xf: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:where(:root[data-theme="light"]) body.hub { --xc: var(--hub-acc-l); --c1: #B3243C; --c2: #4A51C4; --c4: #0B6B5E; }
+body:is(.hub-cryptopulse, .hub-dollar) .hub-card { background: var(--fk-solid); }        /* nothing moves behind text */
+.xk { margin-top: 32px; }
+.xk h2 { margin: 0; font: 600 16px/24px var(--xf); letter-spacing: -.01em; color: var(--hub-ink); }
+.xk p { margin: 4px 0 0; font: 400 14px/20px var(--xf); color: var(--hub-dim); text-wrap: pretty; }
+.xk small { display: block; font: 400 13px/18px var(--xf); color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.xk p + div, .xk div + p { margin-top: 12px; }
+.xk .xk-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 13px; line-height: 18px; }
+.xk-key span { display: inline-flex; align-items: center; gap: 8px; }
+.xk-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--xc); }
+.xk-key i.u { width: 2px; height: 12px; border-radius: 0; background: var(--hub-ink); }
+.xk i.c1 { background: var(--c1); } .xk i.c2 { background: var(--c2); } .xk i.c4 { background: var(--c4); }
+.xk-odd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin-top: 16px; }
+.xk .xk-k { margin: 0; font-weight: 500; color: var(--hub-ink); }
+.xk .xk-v { margin: 0; text-align: right; font: 600 16px/20px var(--xf); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.xk-track { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; background: var(--hub-hair); }
+.xk-track i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 4px; background: var(--xc); }
+.xk-track u { position: absolute; left: var(--b); top: -4px; width: 2px; height: 16px; background: var(--hub-ink); box-shadow: 0 0 0 1px var(--fk-solid); }
+.xk-years { margin-top: 8px; }
+.xk-yr { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; height: 28px; }
+.xk-yr b { font: 500 13px/18px var(--xf); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.xk-axis { position: relative; height: 1px; background: var(--hub-hair2); }
+.xk-axis::before { content: ""; position: absolute; left: 50%; top: -14px; width: 1px; height: 28px; background: var(--hub-hair2); }
+.xk-axis i { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--fk-solid); }
+.xk-ends { display: flex; justify-content: space-between; margin: 4px 0 0 48px; font: 400 13px/18px var(--xf); color: var(--hub-dim); }
+.xk .xk-ends { margin-top: 4px; }
+.xk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hub-hair); }
+.xk-row:first-child { border-top: 0; }
+.xk .xk-row p { margin: 0; color: var(--hub-ink); }
+.xk-row b { font: 600 16px/20px var(--xf); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.xk-plot svg { display: block; width: 100%; height: 168px; overflow: visible; }
+.xk-plot circle { fill: var(--hub-dim); opacity: .4; }
+.xk-plot circle.big { fill: var(--c1); opacity: .95; }
+.xk-plot line { stroke: var(--hub-hair2); vector-effect: non-scaling-stroke; }
+.xk .xk-plot .xk-ends { margin-left: 0; }
+.xk-src { padding-bottom: 16px; }
+/* no signal and no saved file: the parts that need numbers wait, the words stay */
+.xk:has(> :is(div[id], p[data-k]):empty) { display: none; }
+.xk-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; border: 1px solid var(--hub-hair); }
+.xk-seg button { min-height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--hub-dim); font: 500 14px/20px var(--xf); cursor: pointer; }
+.xk-seg button[aria-pressed="true"] { background: var(--hub-hair2); color: var(--hub-ink); }
+.xk-seg button:focus-visible { outline: 2px solid var(--xc); outline-offset: 1px; }
