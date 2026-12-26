@@ -22,7 +22,7 @@
   --ag-line:#242d3f; --ag-line-strong:#66728a;
   --ag-accent:#d63420; --ag-accent-press:#b92a18; --ag-on-accent:#ffffff; --ag-accent-text:#ff6a55;
   --ag-good:#4fd1a0; --ag-warn:#f0a35e; --ag-bad:#ff7d9c;
-  --ag-shadow:none;
+  --ag-shadow:0 0 0 0 transparent;
 }
 :root{
   --ag-display:"Bricolage",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
