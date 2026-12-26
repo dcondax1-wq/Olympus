@@ -99,7 +99,7 @@ export function createWatchPack(opts) {
     S.clocks = arr(S.W.clock).map((c) => { if (c.date) return c; for (let i = 0; i < 14; i++) if (dayName(addDays(today, i)) === c.day) return { ...c, date: addDays(today, i) }; return c; }).filter((c) => isDay(c.date) && c.date >= today && !c.names.some((n) => HIDDEN.test(n))).map((c) => ({ ...c, cut: d0 && d0.date === c.date ? cut : '' })).filter((c) => !(c.date === today && hm >= (c.cut ? hm24(c.cut) : '16:00')));
     /* did it happen? a clock whose last day has passed with no newer trade in the file, and the trades that did arrive */
     const wk = S.weeks.find((x) => arr(x.clock).length), raw = wk ? wk.clock.filter((c) => isObj(c) && isDay(c.hard) && !HIDDEN.test(c.name)) : [], nm = (c) => (/^rapid2$/i.test(c.name) ? 'Rapid EOD 25K #2' : str(c.name, 40));
-    S.silent = raw.filter((c) => c.hard >= addDays(today, -4) && (c.hard < today || (c.hard === today && hm >= (d0 && d0.date === today && cut ? hm24(cut) : '16:00')))).map(nm); S.silentDay = S.silent.length ? raw.filter((c) => S.silent.includes(nm(c))).map((c) => c.hard).sort()[0] : '';
+    S.silent = raw.filter((c) => c.hard >= addDays(today, -4) && (c.hard < today || (c.hard === today && hm >= (d0 && d0.date === today && cut ? hm24(cut) : '16:00')))).map(nm); S.silentDays = [...new Set(raw.filter((c) => S.silent.includes(nm(c))).map((c) => c.hard))].sort(); S.silentDay = S.silent.length ? raw.filter((c) => S.silent.includes(nm(c))).map((c) => c.hard).sort()[0] : '';
     S.fed = raw.filter((c) => isDay(c.last_fill) && c.last_fill <= today && c.hard > today).map((c) => ({ n: nm(c), d: c.last_fill, until: c.hard }));
     S.asks = askTodos(S.dec, today).concat(arr(S.dec.items).filter((x) => isObj(x) && x.status === 'open' && x.question)).map((x) => ({ q: str(x.question, 240), short: clip(str(x.question, 240).replace(/\s*\([^)]*\)/g, ''), 90), by: str(x.by, 60), why: str(safe(x.why), 220), added: str(x.added, 10), id: str(x.id || x.question, 60) })).filter((x) => x.q && safe(x.q) === x.q && !HIDDEN.test(x.q));
     S.news = arr(S.W.news).filter((e) => isObj(e) && isDay(e.date)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -149,7 +149,8 @@ export function createWatchPack(opts) {
     const a = arr(S.W.rows).find((r) => r.funded), t = tightest(S); if (!a && !t) return ''; S.acctUsed = true;
     return [a && a.go != null ? (a.go > 0 ? `${a.name.replace(/ funded$/, '')} is ${usd(a.go)} from its first payout.` : `${a.name.replace(/ funded$/, '')} can ask for its first payout now.`) : '', t ? `Tightest: ${t.name}, ${usd(t.room)} of ${usd(t.max)} room.` : ''].filter(Boolean).join(' ');
   }
-  const silentLine = (S) => `I have no report of a trade for ${and(S.silent)}.`, silentWhy = (S) => `${S.silentDay === S.today ? 'Today was' : dayName(S.silentDay) + ' was'} the last day.${S.W.t0 ? ` The PC last reported ${dayName(etDay(S.W.t0 * 1000))}.` : ''} It may be done and not reported yet.`;
+  const silentWho = (S) => (S.silent.length > 3 ? `${S.silent.length} accounts` : and(S.silent));
+  const silentLine = (S) => `I have no report of a trade for ${silentWho(S)}.`, silentWhy = (S) => `${S.silentDays.length > 1 ? `Their last days were ${and(S.silentDays.map((d) => (d === S.today ? 'today' : dayName(d))))}` : `${S.silentDay === S.today ? 'Today was' : dayName(S.silentDay) + ' was'} the last day`}.${S.W.t0 ? ` The PC last reported ${dayName(etDay(S.W.t0 * 1000))}.` : ''} It may be done and not reported yet.`;
   const fedLine = (S, l) => { const until = l.map((x) => x.until).sort()[0]; return `${and(l.map((x) => x.n))} got ${l.length === 1 ? 'its' : 'their'} trade${l.every((x) => x.d === l[0].d) ? ` ${word(S, l[0].d) === 'today' ? 'today' : 'on ' + dayName(l[0].d)}` : ''}: safe until ${dayName(until)}.`; };
   const pauseLine = (S) => (S.W.paused ? `Trading is paused until ${S.W.pause.label}${S.W.isOff ? '; the PC and bots are off by your choice' : ''}.` : S.W.isOff ? 'The PC and bots are off today, by your choice.' : '');
   function newsLine(S, days) { const e = S.news.find((x) => x.date > S.today || (x.date === S.today && x.time > S.hm)); return e && gap(S.today, e.date) <= days ? `Big news: ${news(e.title)}, ${word(S, e.date)}, ${hm12(e.time)} ET.` : ''; }
@@ -169,7 +170,7 @@ export function createWatchPack(opts) {
   function moves(S) {
     const L = [], add = (w, x) => { const d = safe(x.do), y = safe(x.why); if (d === str(x.do, 400) || !d.includes(CLICK)) L.push({ w, ...x, do: d, why: y }); }, x = S.ph, wk = new Date(S.today + 'T12:00:00Z').getUTCDay();
     for (const c of S.clocks) { const d = gap(S.today, c.date); if (d === 0) add(100, { id: 'clock', do: `Have the PC and bot on${c.cut ? ` before ${c.cut}` : ' today'}: it is the last day for ${and(c.names)}`, why: `${stake(S, c.names)} ${CLICK}`, link: 'mffu' }); }
-    if (S.silent.length) add(99, { id: 'silent', do: `Check that ${and(S.silent)} got a trade`, why: `${silentWhy(S)} ${stake(S, S.silent)} ${CLICK}`, link: 'mffu' });
+    if (S.silent.length) add(99, { id: 'silent', do: `Check that ${silentWho(S)} got ${S.silent.length > 3 ? 'their' : 'a'} trade${S.silent.length > 3 ? 's' : ''}`, why: `${silentWhy(S)} ${stake(S, S.silent)} ${CLICK}`, link: 'mffu' });
     const a = arr(S.W.rows).find((r) => r.funded); if (a && a.go != null && a.go <= 0) add(98, { id: 'payout', do: 'Ask MFFU for the ATLAS payout', why: `It is at ${usd(a.bal, true)}, past the first payout line. You ask for it yourself on MFFU's site.`, link: 'mffu', acct: true });
     const soon = firstOf(S, x.today, S.P ? S.P.toHm(x.min || 0) : '99'); if (soon && soon.timed && S.P && S.P.toMin(soon.s) - x.min <= 90) add(92, { id: 'event', own: true, do: `Get ready for ${soon.t}`, why: `It starts in ${one(Math.max(1, S.P.toMin(soon.s) - x.min), 'minute')}.`, link: 'planner' });
     const b = x.bills[0]; if (b && gap(x.today, b.day) <= 2) add(90, { id: 'bill', own: true, do: `Pay ${b.t}${b.usd ? `, ${cents(b.usd)}` : ''}`, why: `It is due ${word(S, b.day)}. A late fee is money for nothing.`, link: 'personal' });
@@ -243,12 +244,13 @@ export function createWatchPack(opts) {
     const x = S.ph, L = [], to = addDays(S.today, 10), add = (d, t, own, s) => L.push({ d, t, own, s: s || '99' });
     S.clocks.filter((c) => c.date <= to).forEach((c) => add(c.date, `${who(c)}: ${and(c.names)}${c.cut ? `. Bot on before ${c.cut}` : ''}`, false, '00'));
     planned(S, to).forEach((w) => add(w.d, w.t, false, '01'));
+    if (S.silent.length) L.push({ d: '', t: `${silentLine(S).replace(/\.$/, '')}. It may be done and not reported yet`, own: false, s: '00', h: 'Check' });
     x.bills.filter((b) => b.day <= to).slice(0, 3).forEach((b) => add(b.day, `${b.t}${b.usd ? `, ${cents(b.usd)}` : ''}`, true)); arr(x.late).slice(0, 3).forEach((t) => add(t.due, `${clip(t.text, 70)} (overdue)`, true));
     x.tasks.filter((t) => !t.done && t.due && t.due >= x.today && t.due <= to && t.status !== 'someday').sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4).forEach((t) => add(t.due, clip(t.text, 70), true, t.time));
     for (const a of S.asks.filter((y) => y.by).slice(0, 2)) { const m = /\b([A-Z][a-z]{2}) (\d{1,2})\b(?!:)/.exec(a.by.replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /, '')); let d = ''; if (m) for (let i = 0; i < 40 && !d; i++) if (dayName(addDays(S.today, i)).endsWith(` ${m[1]} ${m[2]}`)) d = addDays(S.today, i); if (d) add(d, `Your answer: ${a.short}`, false, hm24(a.by)); }
     L.sort((a, b) => a.d.localeCompare(b.d) || a.s.localeCompare(b.s)); const top = L.slice(0, 7); if (top.some((y) => y.own)) mine(S, 1);
     if (!top.length) return S.files ? reply(S, 'due', ['Nothing is due in the next 10 days.', newsLine(S, 10)], { follow: ['next'] }) : null;
-    const seen = {}, rows = top.map((y) => { const d = y.d < S.today ? 'Overdue' : cap(word(S, y.d)), h = seen[d] ? '' : d; seen[d] = 1; return { h: d, t: y.t, h1: h }; });
+    const seen = {}, rows = top.map((y) => { const d = y.h || (y.d < S.today ? 'Overdue' : cap(word(S, y.d))), h = seen[d] ? '' : d; seen[d] = 1; return { h: d, t: y.t, h1: h }; });
     return reply(S, 'due', rows.map((r) => `${r.h}: ${dot(r.t).replace(/\?\.$/, '?').replace(/ \(overdue\)\.$/, '.')}`).concat(L.length > 7 ? [`And ${L.length - 7} more on your list.`] : []), { say: `${one(top.length, 'thing')} coming. First, ${uncap(rows[0].h)}: ${dot(rows[0].t)}`, links: ['mffu', 'planner'], follow: ['next'] });
   }
 
