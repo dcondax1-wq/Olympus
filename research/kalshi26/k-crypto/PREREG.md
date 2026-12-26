@@ -39,3 +39,5 @@ Anything added later is marked "added after" and counted.
   Outcome = the 15-minute market's settlement number where we have it (from Sep 10), else Coinbase at 17:00 New York, strikes within 0.05% of it left out.
 - A: one trade page a market (the shared request budget is small): ETH sees 46 to 3 s, BTC by turns the 30 s or the 12 s slice, so BTC has no 45 s and 20 s rows.
 - E (4) and F (1 count, no variants) were added after C and D. Total variants now 57.
+- 17:53 ET: Kalshi's batch quotes only reach back about 60 days (Oct 27). For older days (Oct 26 back to Sep 9, as far as the budget reaches, two interleaved halves) only two strikes a day are asked for one by
+  one: the $250 strikes nearest to 1.5 usual 20-hour moves above and below the price (B's volatility at that time). The rule stays the same: bet only if YES asks 3 to 12c, spread 5c or less.
