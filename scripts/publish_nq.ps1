@@ -38,6 +38,7 @@ $Marker = Join-Path $Home1 'no_github'
 if ($Remove) {
     if ($DryRun) { Write-Host "DRY RUN - would delete the task $TaskName and the file $Marker"; exit 0 }
     try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
+    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Write-Host "  [FIX] Windows did not remove the task ${TaskName}: right-click the file you opened > Run as administrator, then run it once more." -ForegroundColor Red; exit 1 }
     if (Test-Path -LiteralPath $Marker) { Remove-Item -LiteralPath $Marker -Force -ErrorAction SilentlyContinue }
     Write-Host "[OK]  publish task $TaskName removed, GitHub-free bot mode switched off (applies at the bot's next start)."
     Write-Host '      Your Netlify / folder settings were kept. To publish once by hand: tools\bat\PUBLISH_NQ.bat'
@@ -99,6 +100,8 @@ if (-not $Now) {
 Write-Host ''
 Write-Host 'Publishing once now (this can take a minute)...'
 & $Python -X utf8 $Script
+$pubCode = $LASTEXITCODE
+if ($pubCode -ne 0) { Write-Host '[FIX] This publish did not work (the lines above say why). The last good site stays up; the next try is in 15 minutes.' -ForegroundColor Red }
 Write-Host ''
 Write-Host "Settings folder (outside the repo, never uploaded): $Home1"
-exit 0
+exit $pubCode

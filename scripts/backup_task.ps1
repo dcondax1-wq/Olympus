@@ -27,7 +27,10 @@ $Script = [System.IO.Path]::Combine([System.IO.Path]::Combine($Root, 'tools'), '
 if ($Remove) {
     if ($DryRun) { Write-Host "  DRY RUN - would delete the task $TaskName"; exit 0 }
     if ($env:LE_BB_T_LOG) { Add-Content -LiteralPath $env:LE_BB_T_LOG -Value "TASK REMOVE $TaskName" }
-    else { try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { } }
+    else {
+        try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
+        if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Write-Host "  [FIX] Windows did not remove the task ${TaskName}: right-click the file you opened > Run as administrator, then run it once more." -ForegroundColor Red; exit 1 }
+    }
     Write-Host "  [OK] weekly backup task $TaskName removed"
     exit 0
 }

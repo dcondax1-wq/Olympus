@@ -48,6 +48,12 @@ if ($DryRun) {
     exit 0
 }
 
+# -RestartServer only ends the server: the supervisor (run_bot.ps1) brings it back. Without one the bot would stay down
+if ($RestartServer -and -not ($supPid -and (Get-Process -Id $supPid -ErrorAction SilentlyContinue))) {
+    Write-Host "[FIX] no supervisor is running, so nothing would start the server again: nothing was stopped (start it with scripts\run_bot.ps1)"
+    exit 1
+}
+
 if (-not $KeepAutostart -and -not $RestartServer) {
     try {
         $r = Invoke-RestMethod -Method Post -Uri "$Base/api/live/stop" -TimeoutSec 10 -ContentType 'application/json' -Body '{}'

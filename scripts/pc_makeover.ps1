@@ -376,6 +376,7 @@ function Tidy-Folder([string]$Folder, [string]$Into, [int]$MinAgeDays, [string]$
             Move-Item -LiteralPath $f.FullName -Destination $to -ErrorAction Stop
             $script:State.moves = @($script:State.moves) + @([pscustomobject]@{ from = $f.FullName; to = $to })
             $n++
+            if ($n % 10 -eq 0) { Save-State }     # a power cut must not lose the record of what moved
         } catch { }   # in use or not allowed: left where it is
     }
     Save-State
