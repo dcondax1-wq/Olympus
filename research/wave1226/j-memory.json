@@ -54,6 +54,11 @@
    "p": "jarvis/recall.js"
   },
   {
+   "t": "A promise with no day: JARVIS asks \"By when?\" once, and \"Friday\" is enough. Days later it says the real date, never \"tomorrow\".",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
    "t": "Say \"undo\" right after JARVIS keeps something and it is gone again. A late or misplaced \"yes\" does nothing.",
    "k": "new",
    "p": "jarvis/recall.js"
@@ -114,9 +119,14 @@
    "p": "jarvis/memstore.js"
   },
   {
-   "t": "50 ways of asking tried: 15 were right on the first run, 50 after the fixes. 2,773 questions from the JARVIS test banks tried against a full memory: none taken away, apart from \"I owe X\" sentences, which it now offers to keep.",
+   "t": "50 ways of asking tried: 15 were right on the first run, all 50 after the fixes (I wrote the 50, so expect a few misses in real use). 2,773 questions from the JARVIS test banks tried against a full memory: none taken away, apart from \"I owe X\" sentences, which it now offers to keep.",
    "k": "test",
    "p": "tests/test_w26_j-memory.mjs"
+  },
+  {
+   "t": "The whole path tried in a real browser: told in the chat, answered, shown on the page; no request carried a word of it.",
+   "k": "test",
+   "p": "tests/test_w26_j-memory_page.cjs"
   },
   {
    "t": "The big JARVIS bank gives the same score with the memory wired in as without it: 392 of 397, 0 hard lines broken.",
