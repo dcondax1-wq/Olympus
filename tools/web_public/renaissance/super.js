@@ -106,7 +106,7 @@ function sys() {
   });
   $('pc').textContent = M.pc && M.pc.label ? M.pc.label : ''; const K = $('kv'); K.textContent = '';
   const row = (k, v) => { if (!v) return; const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); K.append(d); };
-  if (M.today) row('Today', M.today.v == null ? 'No trades reported' : M.today.text); const ev = (M.events || [])[0]; if (ev) row('Next up', ev.title.replace(/\s*\(.*\)$/, '') + ', ' + ev.dayLc + ' ' + ev.at);
+  if (M.today) row('Today', M.today.v == null ? 'No trades reported' : M.today.text); const ev = (M.events || [])[0]; if (ev) row('Next up', ev.title.replace(/\s*\(.*\)$/, '') + ', ' + ev.dayLc.replace(/^on /, '') + ' ' + ev.at);
 }
 const clock = () => { const d = new Date(), f = (o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York' }, o)).format(d); $('clock').textContent = ''; $('clock').append(el('b', '', f({ hour: 'numeric', minute: '2-digit', second: '2-digit' })), ' ET, ' + f({ weekday: 'short', month: 'short', day: 'numeric' })); }; clock(); setInterval(clock, 1000);
 
@@ -162,7 +162,7 @@ const FS = () => document.fullscreenElement || document.webkitFullscreenElement,
 function full(on) { try { const d = document.documentElement, p = on ? (d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen && d.webkitRequestFullscreen()) : (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen()); if (p && p.catch) p.catch(() => {}); } catch (_) { /* the window stays */ } }
 $('full').hidden = !canFS; $('full').addEventListener('click', () => full(!FS())); ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => { $('full').textContent = FS() ? 'Leave full screen' : 'Full screen'; }));
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return; if (B.classList.contains('off')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(true); } return; } if (e.key === 'f' || e.key === 'F') full(!FS()); else if (e.key === ' ' && e.target === B) { e.preventDefault(); mic(); } else if (e.key.length === 1 && e.target === B) $('q').focus(); });
-function sheet(id) { [['sys', 'bSys'], ['obs', 'bObs']].forEach(([p, b]) => { const on = p === id && !$(p).classList.contains('on'); $(p).classList.toggle('on', on); $(b).setAttribute('aria-expanded', String(on)); }); }
+function sheet(id) { [['sys', 'bSys'], ['obs', 'bObs']].forEach(([p, b]) => { const on = p === id && !$(p).classList.contains('on'); $(p).classList.toggle('on', on); $(b).setAttribute('aria-expanded', String(on)); }); B.classList.toggle('sheet', !!document.querySelector('.pan.on')); }
 $('bSys').addEventListener('click', () => sheet('sys')); $('bObs').addEventListener('click', () => sheet('obs')); document.querySelector('.mid').addEventListener('click', () => sheet(null));
 function wake() { if (B.dataset.awake) return; B.dataset.awake = '1'; speaker().then((s) => { try { if (s && s.prime && voiceOn()) s.prime(); } catch (_) { /* no voice */ } }); }
 let on = false;
