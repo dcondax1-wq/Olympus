@@ -75,6 +75,7 @@ def main() -> int:
     check("oddsboard: a tapped question shows the day on the slider", "const n = cur[b], h" in page("oddsboard"))
     check("river: a day recorded in part says so", "in the part of the day that was recorded" in page("river"))
     check("storm: the end of the slider is the close on the card", "r.last.toFixed(1) : Math.round(V[i])" in page("storm"))
+    check("vol: the small word next to VXN is the one the sentence uses", "(lvl ? ' · ' + lvl : bandX" in page("vol"))
     print(f"{sum(RES)} of {len(RES)} passed")
     return 0 if all(RES) else 1
 

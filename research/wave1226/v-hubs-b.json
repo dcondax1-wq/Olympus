@@ -1,6 +1,6 @@
 {
  "lane": "v-hubs-b",
- "done": false,
+ "done": true,
  "summary": "Fresh eyes on the new data hubs N to Z: the numbers were traced to their files and sources; the claims that were not true are fixed.",
  "items": [
   {
@@ -34,11 +34,6 @@
    "p": "renaissance/hubs/shortside.html"
   },
   {
-   "t": "Titans on the phone: the Alphabet label sat on Amazon's tower. Labels on the right half are now anchored from the right",
-   "k": "fix",
-   "p": "renaissance/hubs/titans.html"
-  },
-  {
    "t": "The web: typewriter font and left-hanging number replaced by the type of the other hubs, the headline says junk-bond stress, and the phone shows the day the ties end",
    "k": "fix",
    "p": "renaissance/hubs/web.html"
@@ -64,14 +59,64 @@
    "p": "nq/hubs/skyline.json"
   },
   {
-   "t": "Short side on the phone: opening More made all 17 icebergs disappear (the camera went past its own view limit). They stay now",
+   "t": "Titans: the sentence is one line shorter, so the JARVIS button has a free place on the phone again",
+   "k": "fix",
+   "p": "renaissance/hubs/titans.html"
+  },
+  {
+   "t": "World clock said NQ's usual 5 minutes at 9:30 AM is 163 points; the last 60 days really make 115. It now shows the real middle value for every 5 minutes",
+   "k": "fix",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "Odds board: with the slider on a past day a tap still showed today's odds. Tap, big number and label now follow the day",
+   "k": "fix",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "Volatility weather called the same VXN 'elevated' beside the number and 'calm' in the sentence: one word now, from its rank since 2021",
+   "k": "fix",
+   "p": "renaissance/hubs/vol.html"
+  },
+  {
+   "t": "Order river: 'pushed hard for the volume' is now 'clearly ahead', and a day recorded in part says so (Dec 23 stops at 3:10 PM)",
+   "k": "fix",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Storm: the slider ended on 17 beside a card saying 15.7; it ends on the close now, and the slider sits above the bottom row",
+   "k": "fix",
+   "p": "renaissance/hubs/storm.html"
+  },
+  {
+   "t": "Short side (gauges): the wall stays in view when More opens; the 15 names are called 15 of the biggest, not the 15 biggest",
    "k": "fix",
    "p": "renaissance/hubs/shortside.html"
   },
   {
-   "t": "Titans: the sentence is one line shorter, so the JARVIS button has a free place on the phone again",
+   "t": "Titans on the phone: three building labels ran into each other and under JARVIS; only the deepest is named there",
    "k": "fix",
    "p": "renaissance/hubs/titans.html"
+  },
+  {
+   "t": "Recomputed from the 5-minute bars: opening 46 and 54.7 in 100, 9 AM hour 243 points, New York 47%, true day range 2.03% against 2.02%, round numbers 47 against 48 in 100: they hold",
+   "k": "test",
+   "p": "nq/hubs/opening.json"
+  },
+  {
+   "t": "Recomputed release sizes: inflation 7.9x, jobs 5.4x (56 points this year), Fed 4.8x a normal 5 minutes; overnight big gaps 20 and 8 in 100 against 19 and 7: they hold",
+   "k": "test",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "Checked at the source: savings 4.2% (BEA), 403,870 filings (Census), data centres $105.2B (Census), VIX 15.68 (FRED), money stress lower than 67% of days (OFR), barbers +44% (BLS): equal",
+   "k": "test",
+   "p": "nq/hubs/wallet.json"
+  },
+  {
+   "t": "The A to M browser test skipped any N to Z name without a word; it now runs every hub named on the command line",
+   "k": "fix",
+   "p": "tests/test_w26_v_hubs_a.mjs"
   }
  ],
  "wire": [],

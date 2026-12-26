@@ -120,7 +120,7 @@ const hub = {
     const lv = vix[vix.length - 1], lx = vxn[vxn.length - 1], l3 = v3[v3.length - 1];
     const bandX = bx && bx.date === lx[0] ? bx.band : '', bandV = bv && bv.date === lv[0] ? bv.band : '';
     const lvl = v && v.level ? (v.level.word === 'calm' ? 'calm' : v.level.word === 'stormy' ? 'stormy' : 'normal') : '';
-    put('big', H.pts(lx[1])); put('bigK', 'VXN' + (bandX ? ' · ' + bandX : lvl ? ' · ' + lvl : ' · Nasdaq'));
+    put('big', H.pts(lx[1])); put('bigK', 'VXN' + (lvl ? ' · ' + lvl : bandX ? ' · ' + bandX : ' · Nasdaq'));
     const age = Math.floor((Date.now() - Date.parse(lx[0] + 'T21:15:00Z')) / 86400000);
     put('asof', H.md(lx[0]) + ' close' + (age >= 5 ? ' · ' + age + ' days old' : ''));
     put('vix', H.pts(lv[1])); put('vixK', 'VIX' + (bandV ? ' · ' + bandV : ''));
@@ -129,7 +129,7 @@ const hub = {
     put('move', ex != null ? '±' + H.int(ex) + ' pts' : '—');
     const nx = v && (v.forecast || []).find((f) => f.state !== 'closed');
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-    put('moveK', nx && nx.d > today ? 'Expected move ' + nx.wd : 'Expected move today');
+    put('moveK', nx && nx.d > today ? 'Expected move ' + nx.wd : 'Expected move, next session');
     put('usual', v && v.analog && isFinite(v.analog.p25) ? H.int(v.analog.p25) + '–' + H.int(v.analog.p75) + ' pts' : '—');
     volExtras(v);
   },

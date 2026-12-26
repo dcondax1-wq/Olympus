@@ -17,7 +17,7 @@ const only = process.argv.slice(2);          // node tests/test_w26_v_hubs_a.mjs
 for (const h of HUBS) check(h + ': has its still picture', fs.existsSync(path.join(WEB, 'renaissance/hubs/poster-' + h + '.jpg')));
 /* the strip above the open sheet: true when it holds one flat colour (nothing drawn there) */
 const blackStrip = async (p) => { const n = (await p.screenshot({ type: 'png', clip: { x: 20, y: 70, width: 362, height: 180 } })).length; return n < 4500; };
-const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), q = HUBS.filter((h) => !only.length || only.includes(h));
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), q = only.length ? only.filter((h) => fs.existsSync(path.join(WEB, 'renaissance/hubs/' + h + '.html'))) : [...HUBS];
 await Promise.all([0, 1].map(async () => { while (q.length) {
   const h = q.shift(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto(base + h + '.html?still=1');
   await p.waitForFunction('window.HUB && HUB.ready', null, { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(500);
@@ -26,7 +26,7 @@ await Promise.all([0, 1].map(async () => { while (q.length) {
   check(h + ': draws with effects off, no label under the sheet', !r.err && !r.nogl && !r.under.length, r);
   await p.setViewportSize({ width: 402, height: 874 }); await p.waitForTimeout(200); await p.reload(); await p.waitForFunction('window.HUB && HUB.ready', null, { timeout: 40000 }).catch(() => {});
   await p.click('.hub-more'); await p.waitForTimeout(700); const open = await p.evaluate(() => HUB.probe()), low = await p.evaluate(() => { const n = document.querySelector('.hub-nav'); return !!(n && n.nextElementSibling); }); check(h + ': nothing hangs under the last row of buttons', !low); check(h + ': the picture stays when the sheet opens', open.lit >= 6 && !(await blackStrip(p)), open);
-  if (h === 'lifemap') { await p.close(); continue; }          // reads this phone, needs no signal
+  if (h === 'lifemap' || h === 'streaks') { await p.close(); continue; }          // reads this phone, needs no signal
   await p.route('**/nq/hubs/*.json*', (x) => x.abort()); await p.reload(); await p.waitForTimeout(900);
   const off = await p.evaluate(() => ({ say: document.getElementById('hubFallback').textContent, heads: [...document.querySelectorAll('.hub-card h2')].filter((e) => e.offsetParent).length, card: document.querySelector('.hub-card').offsetHeight }));
   check(h + ': no signal = one plain line, no empty headings', /did not load/.test(off.say) && !/json|\.\.|404/.test(off.say) && !off.heads && off.card < 200, off); await p.close();
