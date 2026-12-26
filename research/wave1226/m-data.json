@@ -1,4 +1,53 @@
-{"lane":"m-data","done":false,"summary":"The meme coin data store is up: 81 listed coins with daily history, dead ones kept, and new launches read straight from the Solana chain so no dead coin can hide.","items":[
-{"t":"Daily prices for 78 meme coins plus bitcoin, ether and solana, delisted ones kept","k":"new","p":"memelab/store/listed/"},
-{"t":"New coin pools are read from the public chain itself, not from a website's list, so coins that died are counted too","k":"new","p":"memelab/data/chain.py"}
-],"wire":[],"left":["Looks at the new pools are still being filled in"]}
+{
+ "lane": "m-data",
+ "done": false,
+ "summary": "The meme coin data store is up and honest: 80 listed coins with their full daily history and new coins read straight from the public chain, so the dead ones are counted. It already shows how fast new coins go to nothing.",
+ "items": [
+  {
+   "t": "Daily prices for 77 meme coins plus bitcoin, ether and solana, delisted ones kept",
+   "k": "new",
+   "p": "memelab/store/listed/"
+  },
+  {
+   "t": "New coin pools are read from the public chain itself, not from a website's list, so coins that died are counted too",
+   "k": "new",
+   "p": "memelab/data/chain.py"
+  },
+  {
+   "t": "A random draw of ALL pump.fun launches, including the ones that never became a real pool",
+   "k": "new",
+   "p": "memelab/data/launches.py"
+  },
+  {
+   "t": "Pump.fun pools count about 17.58 SOL (around $1,000) that is not in the pool: a site can show $1,000 of liquidity in a coin that would pay you almost nothing. Found, corrected everywhere, checked on 6 pools against a second source",
+   "k": "found",
+   "p": "memelab/data/chain.py"
+  },
+  {
+   "t": "Spam transactions were hiding the busier coins from the sample (85 of 315): now read from the balances instead, so the result does not lean to the dead ones",
+   "k": "fix",
+   "p": "memelab/data/launches.py"
+  },
+  {
+   "t": "Two famous coins (Hawk Tuah, Libra) pointed to the wrong price history: taken out instead of guessed",
+   "k": "fix",
+   "p": "memelab/data/listed.py"
+  },
+  {
+   "t": "A live watcher meets new, advertised and big coins and looks again at 10 minutes, 30 minutes, 1 hour and later",
+   "k": "new",
+   "p": "memelab/data/watch.py"
+  },
+  {
+   "t": "1-minute prices for the first 6 hours of randomly drawn new pools, for testing exits on a fair sample",
+   "k": "new",
+   "p": "memelab/data/poolbars.py"
+  }
+ ],
+ "wire": [
+  "nightly run (paper data only, about 12 minutes): python -m memelab.data nightly"
+ ],
+ "left": [
+  "Looks are still being filled in tonight"
+ ]
+}

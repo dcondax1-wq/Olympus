@@ -1,10 +1,10 @@
-"""python -m memelab.data <listed | graduated | looks | watch [minutes] | all>. Free public reads only; adds to memelab/store."""
+"""python -m memelab.data <nightly | listed | graduated | looks | now | launches | rates | poolbars | watch | again | summary>. Free public reads only; adds to memelab/store. See data/README.md."""
 import sys
 
 
 def main(a):
     what = a[0] if a else ""
-    if what in ("listed", "all"):
+    if what == "listed":
         from memelab.data import listed
         idx, gone = listed.run()
         print("listed:", len(idx), "coins, stopped:", [s for s, v in idx.items() if v["dead"]], "no data:", gone)
@@ -35,6 +35,17 @@ def main(a):
         from memelab.data import summary
         for k, v in summary.run()["lists"].items():
             print(k, v["pools"], v["first_look"], *["\n   %s %s" % z for z in v["after"].items()])
+    elif what == "poolbars":
+        from memelab.data import poolbars
+        print("pools with bars added, in file, no bars:", poolbars.run(float(a[1]) if len(a) > 1 else 600))
+    elif what == "nightly":                                 # about 12 minutes; one source failing never stops the next
+        import subprocess
+        for step in (["listed"], ["again"], ["watch", "3"], ["graduated", "40", "2", "120"], ["now"], ["looks", "150"], ["launches", "40", "26", "2", "120"], ["summary"]):
+            try:
+                r = subprocess.run([sys.executable, "-m", "memelab.data"] + step, timeout=300, capture_output=True, text=True)
+                print(step[0], "ok" if r.returncode == 0 else "FAILED: " + r.stderr.strip()[-200:], flush=True)
+            except subprocess.TimeoutExpired:
+                print(step[0], "stopped after 5 minutes, what it had is saved", flush=True)
     elif what == "again":
         from memelab.data import watch
         print("looks added:", watch.again())

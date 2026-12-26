@@ -32,7 +32,21 @@ def b58(b):
     return "1" * (len(b) - len(b.lstrip(b"\0"))) + out
 
 
+def unb58(s):
+    n = 0
+    for c in s:
+        n = n * 58 + B58.index(c)
+    return b"\0" * (len(s) - len(s.lstrip("1"))) + n.to_bytes((n.bit_length() + 7) // 8, "big")
+
+
 def events(t):
+    """The program's own notes in a transaction: older kinds of trade print them in the log, newer ones (V3) pass them to itself as an inner call."""
+    for i in t["meta"].get("innerInstructions") or []:
+        for j in i["instructions"]:
+            if j.get("programId") == PUMP and len(j.get("accounts") or []) == 1 and len(j.get("data") or "") > 100:
+                d = unb58(j["data"])
+                if d[:8].hex() == "e445a52e51cb9a1d":
+                    yield d[8:]
     for x in t["meta"].get("logMessages") or []:
         if x.startswith("Program data: "):
             try:
@@ -106,9 +120,43 @@ def draw(n, t0, t1, feed, seed, workers=5, budget=300):
 def look(p, at, feed, times, sol):
     book, old = mark_book(feed, times, at), time.time() - at > chain.OLD
     r = book and chain.upto(p["address"], at, book, old)
-    if not r:
+    if r is None or not book:
         return None
-    for x in r[:8]:
+    s = read(p, r[:5], at, feed, times, sol, old)
+    if s is None and r:                                     # strangers' spam names the curve without trading, but it still shows what the curve held
+        s = from_balances(p, r[:3], at, sol, old)
+        if s and s["liq"] >= loader.DEAD_LIQ:               # real money in it: dig further for the last real trade, whose price is exact
+            s = read(p, r[5:40], at, feed, times, sol, old) or s
+    return s
+
+
+_k = {}
+RENT = 0.0038                                               # SOL an account must keep to exist: not money anybody can take out
+
+
+def from_balances(p, r, at, sol, old):
+    """The curve's own balances in any transaction that names it. Price = k / coins^2, with k (pretend SOL x pretend coins) read from the curve; coins = held + 73 million."""
+    a = p["address"]
+    if a not in _k:
+        ok, x = net.rpc(chain.DEEP, "getAccountInfo", [a, {"encoding": "base64"}])
+        d = base64.b64decode(x["value"]["data"][0]) if ok and x and x.get("value") else b""
+        other = len(d) >= 115 and d[83:115] != bytes(32) and b58(d[83:115]) != chain.WSOL
+        _k[a] = None if len(d) < 49 or d[48] or other else (struct.unpack_from("<Q", d, 8)[0] / 1e6) * (struct.unpack_from("<Q", d, 16)[0] / 1e9)
+    for x in r if _k[a] else []:
+        t = chain.tx(x["signature"], old)
+        keys = [z["pubkey"] for z in t["transaction"]["message"]["accountKeys"]] if t else []
+        h = chain.held(t, a) if t else {}
+        if a in keys and h.get(p["token"]):
+            coins = h[p["token"]] + 73e6
+            real = max(0.0, t["meta"]["postBalances"][keys.index(a)] / 1e9 - RENT) + h.get(chain.WSOL, 0.0)
+            px = sol.at(at)
+            price = _k[a] / coins ** 2 * px
+            return store.snap(p["id"], at, True, price, 2 * real * px, fdv=price * 1e9, source=SRC + "-balance")
+    return None
+
+
+def read(p, r, at, feed, times, sol, old):
+    for x in r:
         t = chain.tx(x["signature"], old)
         if t is None:
             return None

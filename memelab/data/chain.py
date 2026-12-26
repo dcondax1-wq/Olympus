@@ -142,14 +142,14 @@ def usd(quote, t, sol):
     return sol.at(t) if quote == WSOL else STABLE.get(quote)
 
 
-def look(pool, token, quote, at, feed, times, sol, ghost):
+def look(pool, token, quote, at, feed, times, sol, ghost, account=None):
     """The pool's own cash and coins as of `at`. feed / times = the mover's transactions: the first one after `at` is the bookmark the node counts back from."""
     k = bisect.bisect_right(times, at)
     if k >= len(feed):
         return None
     pid, old = "solana:" + pool, time.time() - at > OLD
     px = usd(quote, at, sol)
-    r = upto(pool, at, feed[k][1], old)
+    r = upto(account or pool, at, feed[k][1], old)           # the pool's coin account: only trades touch it, spam names the pool itself
     if r is None or px is None:
         return None
     base = cash = None
@@ -322,7 +322,7 @@ def looks(workers=6, budget=600, days=11):
 
     def go(z):
         p, a = z
-        return None if time.time() > end else look(p["address"], p["token"], vaults()[p["address"]][2], p["first_seen"] + a, feed, times, sol, vaults()[p["address"]][3])
+        return None if time.time() > end else look(p["address"], p["token"], vaults()[p["address"]][2], p["first_seen"] + a, feed, times, sol, vaults()[p["address"]][3], vaults()[p["address"]][0])
     for a in AFTER:
         todo = [(p, a) for p in ps if due(p, a) and (a == 0 or rich(p))]
         random.Random(a).shuffle(todo)                      # when time runs out, what is missing is missing at random
