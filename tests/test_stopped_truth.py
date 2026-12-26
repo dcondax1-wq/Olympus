@@ -62,7 +62,7 @@ def main():
     check("stopped: Zlarior 50K shows the last real report ($51,238, room $1,158.90), never the practice $50,012", acc.get("lit") == [51238, 1158.9], f["acc"])
     check("stopped: ATLAS funded shows +$429 and room $546.04", acc.get("atlas") == [429, 546.04], f["acc"])
     check("stopped: 2 accounts are due Mon Dec 28, 5 clocks in all", f["k7"] and (f["k7"]["due"], f["k7"]["n"], f["k7"]["hard"]) == (2, 5, "2026-12-28"), f["k7"])
-    check("stopped: the calendar row says 2 accounts", any("deadline (2 accounts)" in t for t in f["ev"]), f["ev"])
+    check("stopped: the calendar row says 2 accounts", any("2 accounts need a trade" in t for t in f["ev"]), f["ev"])
     check("stopped: no Payout readiness card from practice numbers", f["pr"] == 0, f["pr"])
     check("stopped: JARVIS says no room rather than the practice $1,169", f["jroom"] is None, f["jroom"])
     check("running: the live numbers win ($50,012, room $1,169; card and JARVIS too)", {a[0]: a[1:] for a in n["acc"]}.get("lit") == [50012, 1169] and n["pr"] == 1 and n["jroom"] == 1169, n)
