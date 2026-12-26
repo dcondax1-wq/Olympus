@@ -76,23 +76,30 @@ def run(views):
         luck=dict(tests=R["tests_counted"], false_hits_expected_at_5pct=round(R["tests_counted"]["total"] * .05, 1), better_than_base_range_clear=n5, score_luck_reaches=round(bar, 2), best_score=top["t"],
                   best_test="%s, %d day%s" % (top["name"], top["hold"], "" if top["hold"] == 1 else "s"), luck_beats_best_pct=round(100 * float((best >= top["t"]).mean()))),
         boosts=boosts(), passed=sum(t["passed"] for t in trades),
-        data=dict(prices="daily bars of %d meme coins, collected by m-data (Binance, Coinbase, Kraken, DefiLlama)" % (len(co) - 1), views="Wikimedia pageviews, English Wikipedia, views by people",
+        data=dict(prices="daily bars of %d meme coins (SafeMoon counted once), collected by m-data (Binance, Coinbase, Kraken, DefiLlama)" % (len(co) - 2), views="Wikimedia pageviews, English Wikipedia, views by people",
                   pages={**R["coins_own_page"], **R["coins_joke_page"]}, last_view_day=S.iso(max(max(x) for x in views.values() if x)), cost_round_trip=round(100 - S.costs.listed_round_trip(100, 1, 1)["back"], 2)),
-        tilt=["Only %d of the %d coins have a Wikipedia page of their own, and a page gets written after a coin is already famous. These are the winners of their day: results are tilted up at the start of a coin's life, and say nothing about new or unknown coins." % (len(R["coins_own_page"]) - 1, len(co) - 1),
+        tilt=["Only %d of the %d coins have a Wikipedia page of their own, and a page gets written after a coin is already famous. These are the winners of their day: results are tilted up at the start of a coin's life, and say nothing about new or unknown coins." % (len(R["coins_own_page"]) - 1, len(co) - 2),
+              "%d of the %d view jumps are Dogecoin and %d are SafeMoon: this is mostly the story of a few old coins." % (sum(e[0] == "DOGE" for e in ev["views"]), len(ev["views"]), sum(e[0].startswith("SAFEMOON") for e in ev["views"])),
+              "Exchange costs are used for every coin. SafeMoon and Chill Guy trade in pools or on small venues, where costs are higher, so their results are too good. Exchange costs are a share of the trade: the same at $25 or $500.",
               "The first four weeks of every page are not tested (no normal level yet). That is often when the biggest rush happened.",
               "$HAWK, $Libra and LGBcoin have pages and crashed, but we have no daily prices for them.",
               "Views count one page title in English. Google, X, TikTok and Telegram are not measured: attention may show there first.",
               "Listing dates are the first day in our price source, not always the coin's first day anywhere."])
-    old = os.path.join(OUT, "attention.json")
-    if os.path.exists(old):
-        with open(old, encoding="utf-8") as f:
-            was = json.load(f)
-        out["answer"] = was.get("answer", "")
-        for k in ("added_after",):
-            if k in was:
-                out[k] = was[k]
+    a = out["added_after"] = S.added_after(co, ev["views"], R)
+    out["answer"] = answer(v, a, out["passed"])
     save(out)
     return out
+
+
+def answer(v, a, passed):
+    b = a["clean_before"]
+    clear = b["diff_range"][0] is not None and b["diff_range"][0] > 0
+    if v["before"]:
+        return "A jump in Wikipedia views did come before price in our tests and passed every mark; it still needs weeks on paper before anyone believes it."
+    if not (v["after"] and clear):
+        return "We found no order: Wikipedia views and meme coin prices move on the same day, and neither one gave a warning of the other."
+    return ("With price or after it; we found no sign that it comes before: in the 3 days before a jump in Wikipedia views the coin had already made a big move %d%% of the time (%d%% on any other day), "
+            "and buying after the jump %s." % (b["pct"], b["base_pct"], "gave nothing we can tell from luck" if not passed else "passed a test that needs more proof"))
 
 
 def save(d):
@@ -137,6 +144,12 @@ def md(d):
           "- The best one was: %s. The same tests on random weeks do at least that well %d%% of the time." % (k["best_test"], k["luck_beats_best_pct"]), "", "## What tilts this", ""]
     o += ["- " + x for x in d["tilt"]]
     o += ["", "Paid boosts: %d boosted coins recorded, %d looked at again after an hour. %s" % (d["boosts"]["coins"], d["boosts"]["looked_at_after_1h"], d["boosts"]["note"])]
-    if d.get("added_after"):
-        o += ["", "## Added after the results were seen", ""] + ["- " + x for x in d["added_after"]]
+    a, neg = d["added_after"], [r["lag"] for r in L["rows"] if r["lag"] < 0 and r["size"]["out"] and r["size"]["c"] < 0]
+    o += ["", "## Added after the first results, to read them right", "",
+          "- The 3 days up to a jump include the jump day. Without it, in the 3 days that end the day before: a move of 15%% or more %d%% of the time, %d%% on other days (gap %.0f to %.0f points). So price really was often first." % (
+              a["clean_before"]["pct"], a["clean_before"]["base_pct"], *a["clean_before"]["diff_range"]),
+          "- On the jump day itself the coin moved 10%% or more %d%% of the time (%d%% on other days). Daily numbers cannot say which came first inside that day." % (a["jump_day"]["pct"], a["jump_day"]["base_pct"]),
+          "- After a jump, big moves (either way) stay more common: %d%%. After days of the same coin with the same size of move but no jump: %d%% (gap %.0f to %.0f points). That is %s." % (
+              a["twins"]["pct"], a["twins"]["twin_pct"], *a["twins"]["diff_range"], "not clear from luck, and it says rough days, not up or down" if a["twins"]["diff_range"][0] <= 0 else "a little more than the move alone explains, and it says rough days, not up or down"),
+          "- The minus signs in the size column at lag %s mean views were FALLING back in the days after a big move: the rush dies quickly." % ", ".join(str(x) for x in neg) if neg else "- No minus signs of note in the size column."]
     return "\n".join(o) + "\n"

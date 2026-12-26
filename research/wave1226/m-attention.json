@@ -1,1 +1,11 @@
-{"lane":"m-attention","done":false,"summary":"Rules for the test 'does attention come before price' are written down and pushed before any result was looked at.","items":[{"t":"47 tests, settings and pass marks written down before the first result","k":"new","p":"memelab/attention/rules.json"}],"wire":[],"left":["the run itself"]}
+{"lane":"m-attention","done":true,"summary":"Buzz did not warn us of a price move: by the time a meme coin's Wikipedia page got busy the coin had often already made its move, and buying then gave nothing we can tell from luck.","items":[
+{"t":"Price moved first three times as often as usual: a move of 15% or more in the 3 days before a Wikipedia rush 33% of the time, 11% on any other day (61 rushes)","k":"result","p":"research/memelab/attention.md"},
+{"t":"No warning found: from 2 to 7 days after the views, none of the 12 ties with price is bigger than luck","k":"result","p":"research/memelab/attention.md"},
+{"t":"Buying after a Wikipedia rush and holding 3 days: +$3.50 per $100 on average, 95% range -$3.85 to +$11.93, but the middle one lost $4.37 and without the best 5% it loses. Not proven (61 buys, 51 weeks)","k":"test","p":"research/memelab/attention.md"},
+{"t":"A Wikipedia rush while the price was still quiet, the real early-warning case: -$5.43 per $100 after 7 days (20 buys, any day -$1.12)","k":"test","p":"research/memelab/attention.md"},
+{"t":"Buying after a volume burst: -$0.80 per $100 after 3 days (1,287 buys, any day -$1.87). Not proven, same as lane m-tests found","k":"test","p":"research/memelab/attention.md"},
+{"t":"Buying after a coin's first day on an exchange: the middle one lost $21.93 per $100 in 7 days (47 coins)","k":"test","p":"research/memelab/attention.md"},
+{"t":"47 tests counted, about 2 would look real by luck; the best buying test is matched by random weeks 42% of the time, 0 of 15 passed","k":"found","p":"research/memelab/attention.json"},
+{"t":"Reader for public Wikipedia page views: one request at a time, waits when the site asks, 13 pages","k":"new","p":"memelab/attention/wiki.py"}],
+"wire":[],
+"left":["Paid DexScreener boosts: only one evening recorded, too early to test.","Google, X, TikTok and Telegram are not measured: no free keyless source used.","For m-paper and its captain: commit a2414006 on night-1226-m-paper holds m-paper's own unfinished files under this lane's message. The shared scratch folder's push.sh had been replaced by theirs and this lane ran it. Only their files are in it and nothing was lost; it was not reverted."]}
