@@ -1,0 +1,1 @@
+{"lane":"m-attention","done":false,"summary":"Rules for the test 'does attention come before price' are written down and pushed before any result was looked at.","items":[{"t":"47 tests, settings and pass marks written down before the first result","k":"new","p":"memelab/attention/rules.json"}],"wire":[],"left":["the run itself"]}
