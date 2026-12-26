@@ -137,7 +137,8 @@ def structure():
 
 
 # seen by a client, not by him (printed papers, the sample film, the two pictures he turns around): our Home button must not be on them
-CLIENT = {"agency/kit/film/hero.html", "agency/offers/paper/agreement-full.html", "agency/offers/paper/agreement.html", "agency/offers/paper/proposal.html", "agency/reviews/show.html"}
+CLIENT = {"agency/kit/film/hero.html", "agency/offers/paper/agreement-full.html", "agency/offers/paper/agreement.html", "agency/offers/paper/proposal.html", "agency/reviews/show.html",
+          "agency/seo/offer.html", "agency/seo/report.html"}
 
 
 def own_back(p: str, seen=()) -> bool:
