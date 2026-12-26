@@ -42,11 +42,11 @@ const hub = {
       box.replaceChildren(tb);
     }
     const g = m.rng;
-    put('means', (g.real ? 'How big tomorrow may be. ' : 'Not much yet. ') + 'After risk-off evenings the next session ran ' + Math.round(g.off * 100) + '% of its normal range, after risk-on evenings ' + Math.round(g.on * 100) + '%' + (g.real ? ', in every period tested. Falling markets swing wider: expect more room, not a direction.' : '.')
+    put('means', (g.real ? 'How big tomorrow may be. ' : 'Not much yet. ') + 'After risk-off evenings the next session ran ' + Math.round(g.off * 100) + '% of its normal range, after risk-on evenings ' + Math.round(g.on * 100) + '%' + (g.real ? ', in every period tested. Falling markets swing wider: expect more room, not a direction.' : '.') + (g.adds ? ' That holds after quiet, normal and wide days alike, so it is more than today carrying over.' : ' Part of it may just be today carrying over.')
       + ' Over the same five days the mood and NQ point the same way ' + m.same.hit + ' of ' + m.same.n + ' times. That is by design: it describes what just happened.');
     put('cant', 'It cannot tell you whether NQ goes up or down tomorrow. Votes use only values that were out that evening: yields, junk bonds and bitcoin are a day old, the dollar, the yen and oil up to a week. Pretending every value was out at once gives ' + pc(E.on.up, E.on.n) + '% and ' + pc(E.off.up, E.off.n) + '%, so the answer is the same.');
     put('src', 'Source: ' + m.source + '. Tested from ' + day(H, m.first) + ', ' + H.int(A.all.n) + ' evenings, ' + m.n_tests + ' checks counted. Next range = share of the prior 20-day average, 9:30 to 4. Built ' + day(H, m.built.slice(0, 10)) + '.');
-    list(m.markets.map((x, i) => ({ i, n: x.n, f: (x.v || 0) / 300, c: cls(x.v), t: x.v == null ? '—' : f2(x.v), say: lean(x.v) })).sort((a, b) => Math.abs(b.f) - Math.abs(a.f)), (r) => reach(() => goTo && goTo(r.i)));
+    list(m.markets.map((x, i) => ({ i, n: x.n, f: (x.v || 0) / 300, c: cls(x.v), t: x.v == null ? '—' : f2(x.v), say: lean(x.v) })).sort((a, b) => Math.abs(b.f) - Math.abs(a.f)), (r) => reach((prep) => goTo && goTo(r.i, prep)));
   },
   build(ctx, { m }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), HI = m.hist, n = HI.length;
@@ -60,7 +60,8 @@ const hub = {
     const dirs = D.map((d) => new THREE.Vector3(...d).normalize());
     const front = new THREE.Vector3(Math.sin(0.35), 0.45, Math.cos(0.35)).normalize();
     dirs.sort((a, b) => b.dot(front) - a.dot(front));
-    const rank = m.markets.map((x, i) => i).sort((a, b) => Math.abs(m.markets[b].v || 0) - Math.abs(m.markets[a].v || 0)), dirOf = []; rank.forEach((i, k) => { dirOf[i] = dirs[k]; });
+    const rank = m.markets.map((x, i) => i).sort((a, b) => Math.abs(m.markets[b].v || 0) - Math.abs(m.markets[a].v || 0)), dirOf = [], base = []; rank.forEach((i, k) => { base[i] = dirs[k]; dirOf[i] = dirs[k].clone(); });
+    const turn = new THREE.Quaternion(), turnTo = new THREE.Quaternion();                 // a row tapped in the list turns that market to the front
     const votes = [...Array(12)].map(() => 0), want = [...Array(12)].map(() => 0);
     const U = { uD: { value: dirOf }, uV: { value: votes }, uT: { value: 0 } };
     const GL = `
@@ -110,7 +111,9 @@ const hub = {
     const vp = new THREE.Vector3(), picks = () => m.markets.map((x, i) => { const v = HI[cur][3][i], last = cur === n - 1; return { i, at: () => tip(i, vp), kick: last ? 'Vote now' : 'Vote on ' + H.md(HI[cur][0]), title: x.n, color: HEX[cls(v)],
       rows: [['Leans', lean(v)]].concat(last ? [['5-day move', (x.chg > 0 ? '+' : x.chg < 0 ? '−' : '') + Math.abs(x.chg) + (x.unit === '%' ? '%' : ' basis points')], ['Tie to NQ', x.r == null ? null : Math.abs(x.r) + ' of 100, ' + (x.r > 0 ? 'with' : 'against')], ['Value from', H.md(x.to)]] : []),
       note: 'Vote = its 5-day move against its own normal, times its tie to NQ.' }; }).filter((x) => vp.copy(dirOf[x.i]).dot(camera.position) > 1);
-    goTo = (i) => { const p = tip(i, new THREE.Vector3()).project(camera); return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]; };
+    goTo = (i, prep) => {
+      if (prep) { const face = camera.position.clone().normalize(); if (dirOf[i].dot(face) > 0.35) return 0; turnTo.setFromUnitVectors(base[i], face.add(new THREE.Vector3(0.25, -0.1, 0)).normalize()); return 1; }
+      const p = tip(i, new THREE.Vector3()).project(camera); return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]; };
     ctx.scrub({ walk: true, label: 'Walk a year', n, value: cur, fmt: (i) => H.md(HI[i][0]) + ' · ' + f2(HI[i][1]), on: (i) => { setDay(i); label(); ctx.redraw(); } });
     const best = (f) => HI.reduce((x, h, i) => (f(h) > f(HI[x]) ? i : x), 0);
     jumps([['Most fear', best((h) => -h[1])], ['Most risk-on', best((h) => h[1])], ['Now', n - 1]]);
@@ -120,6 +123,7 @@ const hub = {
       scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 3.95, h: 4.1 }, passes: [new Grade({ exposure: 1.05, vignette: 0.28 })],
       update(t, dt) {
         U.uT.value = dt ? t : 0; const k = dt ? 1 - Math.exp(-dt * 5) : 1, g = dt ? H.ease((t - 0.3) / 1.6) : 1;
+        if (turn.angleTo(turnTo) > 0.001) { turn.slerp(turnTo, k); for (let i = 0; i < 12; i++) dirOf[i].copy(base[i]).applyQuaternion(turn); }
         for (let i = 0; i < 12; i++) votes[i] += (want[i] * g - votes[i]) * k;
         yawR += (yawTo - yawR) * k; ring.rotation.y = yawR;
         if (shown !== cur || grown < 1) { for (let i = 0; i < n; i++) paintBar(i, i === cur, dt ? H.ease((t - 0.2 - (n - i) / n * 0.8) / 0.8) : 1); bars.instanceMatrix.needsUpdate = true; bars.instanceColor.needsUpdate = true; shown = cur; grown = dt ? (t > 1.9 ? 1 : 0) : 1; }

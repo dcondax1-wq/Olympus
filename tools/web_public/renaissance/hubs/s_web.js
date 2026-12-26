@@ -40,7 +40,7 @@ const hub = {
     put('cant', 'A thread says two markets moved on the same days. It cannot tell which one moved first, why, or what NQ does tomorrow. Below ' + w.slack + ' of 100 a tie can be plain chance, so it is drawn slack. The dollar and the yen are noon prices and oil is an afternoon price, so their real ties are a little stronger than shown.');
     put('src', 'Source: ' + w.source + '. Junk bonds start in ' + by.hy.since.slice(0, 4) + ' and are left out of the average tie. Built ' + day(H, w.built.slice(0, 10)) + '.');
     list(w.markets.map((m, i) => ({ i, n: m.n, f: (m.r || 0) / 100, c: kind(m.r, w.slack), t: String(Math.abs(m.r || 0)), say: say(m.r, w.slack) })).sort((a, b) => Math.abs(b.f) - Math.abs(a.f)),
-      (r) => reach(() => goTo && goTo(r.i)));
+      (r) => reach((prep) => (prep ? 0 : goTo && goTo(r.i))));
   },
   build(ctx, { w }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), F = w.frames, slack = w.slack;

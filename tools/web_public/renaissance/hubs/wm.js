@@ -16,7 +16,7 @@ export function list(rows, onTap) {
 /** open the 3D card of a market from the list: close the sheet on a phone, then tap its point */
 export function reach(find) {
   const more = document.querySelector('.hub-more[aria-expanded="true"]'); if (more) more.click();
-  setTimeout(() => { const p = find(); if (p && window.HUB && window.HUB.tapAt) window.HUB.tapAt(p[0], p[1]); }, more ? 650 : 0);
+  setTimeout(() => { const wait = find(true) ? 1000 : 0; setTimeout(() => { const p = find(); if (p && window.HUB && window.HUB.tapAt) window.HUB.tapAt(p[0], p[1]); }, wait); }, more ? 650 : 0);
 }
 /** buttons that move the slider to a week or an evening worth seeing */
 export function jumps(rows) {

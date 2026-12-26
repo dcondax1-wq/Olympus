@@ -38,3 +38,4 @@ body.hub .hub-tag.wm-slack b { color: #9AA4B2; }
 .wm-jump button:active { transform: scale(.96); }
 .wm-jump button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
 .wm-jump button[aria-pressed="true"] { border-color: var(--hub-acc-ink); color: var(--hub-acc-ink); }
+.wm-h:has(+ :empty) { display: none; }        /* no data: no bare headings */
