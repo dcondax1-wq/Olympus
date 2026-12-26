@@ -1818,7 +1818,7 @@ export function createBrain(opts) {
     const c = isObj(V.extras.crypto) ? V.extras.crypto : null, names = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' };
     const want = /\b(bitcoin|btc)\b/.test(q) ? ['BTC'] : /\b(ethereum|eth)\b/.test(q) ? ['ETH'] : /\b(solana|sol)\b/.test(q) ? ['SOL'] : ['BTC', 'ETH', 'SOL'];
     const rows = c ? want.map((k) => [k, isObj(c[k]) ? c[k] : null]).filter((x) => x[1] && num(x[1].usd) != null) : [];
-    if (!rows.length) return { text: 'I have no crypto prices right now, so I will not guess. Your Kalshi bot trades Bitcoin markets: ask "Kalshi positions".', speak: 'I have no crypto prices right now, so I will not guess.', intent: 'missing' };
+    if (!rows.length) return { text: 'I have no crypto prices right now, so I will not guess.', speak: 'I have no crypto prices right now, so I will not guess.', intent: 'missing' };
     const fmt = (v) => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v < 100 ? 2 : 0 });
     const ln = rows.map(([k, x]) => `${names[k]} ${fmt(num(x.usd))}${num(x.chg) != null ? ` (${num(x.chg) >= 0 ? '+' : '−'}${Math.abs(num(x.chg)).toFixed(1)}% in 24 h)` : ''}`);
     const text = ln.join(', ') + (num(c.t) ? ` (${ago(c.t, V.now)}).` : '.');
