@@ -29,3 +29,4 @@ body.hub-nogl:not(.has-one) .dc-box { display: none; }   /* nothing loaded: no e
 .td-c path.a { stroke: var(--hub-acc-ink); } .td-c path.b { stroke: var(--hub-dim); stroke-width: 1.75; }
 .td-c rect { fill: var(--hub-hair2); } .td-c rect.is-k { fill: var(--hub-acc-ink); }
 .td-c circle { fill: var(--hub-acc-ink); } .td-c circle.b { fill: var(--hub-dim); }
+body.hub .hub-big { text-align: right; }

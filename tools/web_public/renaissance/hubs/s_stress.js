@@ -12,6 +12,7 @@ const PW = 2.5, PH = 3.35, REACH = 2.35, THICK = 0.075, ICE = '#C9DDFF', HOT = '
 const AT = { credit: [-1.05, 1.95], funding: [1.25, 1.35], vol: [0.05, -0.1], equity: [-1.3, -1.75], safe: [1.2, -2.05] };
 const NAME = { credit: 'Credit', funding: 'Funding', vol: 'Volatility', equity: 'Stock prices', safe: 'Safe assets' };
 const WHAT = { credit: 'How much more companies pay to borrow than the government.', funding: 'How easily banks and dealers borrow from each other.', vol: 'How big a move traders pay to insure against, VIX included.', equity: 'How far stock values have fallen against earnings.', safe: 'How hard people run into Treasuries and the dollar.' };
+const num = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
 const day = (d) => H.md(d) + ', ' + d.slice(0, 4), word = (r) => (r >= 75 ? 'strained' : r >= 40 ? 'normal' : 'calm');
 
 /** the broken glass: points in rings round each impact, each point's own cell (a polygon), cut to the sheet */
@@ -46,10 +47,10 @@ const hub = {
     put('cap', 'One sheet of glass, five impacts, one for each part of the money system. The more strained a part is, the more glass is broken around it: whole on its calmest day since 2000, broken to the edge on its worst. The thin ring is a normal day. Coral light means that part is in its most strained quarter.');
     const nb = box('stNow'); r.parts.forEach((k, i) => { const q = n.ranks[i], w = el('div', 'st-r'), s = el('span'), m = el('i', q >= 75 ? 'is-hot' : ''); m.style.left = H.clamp(q, 1, 99) + '%'; s.append(m); w.append(el('div', '', NAME[k]), s, el('b', '', word(q))); w.setAttribute('role', 'img'); w.setAttribute('aria-label', NAME[k] + ': higher than ' + q + '% of days since 2000, ' + word(q)); nb.append(w); });
     const top = r.parts.map((k, i) => [k, n.ranks[i]]).sort((a, b) => b[1] - a[1])[0], ch = r.parts.map((k, i) => [k, n.wk[i + 1]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-    put('nowN', 'Left = the calmest day since 2000, right = the most strained. Highest now: ' + NAME[top[0]].toLowerCase() + ', above ' + top[1] + '% of days. In the last week the index went from ' + (n.v[0] - n.wk[0]).toFixed(2) + ' to ' + n.v[0].toFixed(2) + ' (0 is normal), mostly ' + NAME[ch[0]].toLowerCase() + '.');
-    put('means', 'It tells you how rough NQ will be, not which way it goes. In the five days after strained readings NQ travelled ' + f[2].range.toFixed(1) + '% a day from high to low, after calm ones ' + f[0].range.toFixed(1) + '%. On strained days the same stop is hit sooner.');
+    put('nowN', 'Left = the calmest day since 2000, right = the most strained. Highest now: ' + NAME[top[0]].toLowerCase() + ', above ' + top[1] + '% of days. In the last week the index went from ' + num(n.v[0] - n.wk[0]) + ' to ' + num(n.v[0]) + ' (0 is normal), mostly ' + NAME[ch[0]].toLowerCase() + '.');
+    put('means', 'It tells you how rough NQ will be, not which way it goes. In the five days after strained readings NQ travelled ' + f[2].range.toFixed(1) + '% a day from high to low, after calm ones ' + f[0].range.toFixed(1) + '%. At NQ ' + H.int(st.last[1]) + ' (' + H.md(st.last[0]) + ') that is about ' + H.int(f[2].range / 100 * st.last[1]) + ' points against ' + H.int(f[0].range / 100 * st.last[1]) + ' points. But NQ’s own last five days already tell you that, and better: read this as the reason behind a rough week, not as an early warning.');
     bars(box('stRough'), f.map((x) => [x.k, x.range, x.range.toFixed(2) + '%']), 'NQ average daily range by stress level: ' + f.map((x) => x.k + ' ' + x.range + '%').join(', '));
-    put('roughN', 'NQ high to low, average day over the next five. Calm = lower than 60% of days since 2000 (' + f[0].n + ' days), strained = higher than 60% (' + f[2].n + ' days in ' + f[2].spells + ' spells). All ' + st.n + ' days: ' + st.all.toFixed(2) + '%. Luck ' + st.p.toFixed(3) + ', and it held in both halves of the file. Much of this is the VIX, which sits inside the index; without the volatility part the link drops from ' + st.link.toFixed(2) + ' to ' + st.novol.toFixed(2) + ' but stays.');
+    put('roughN', 'NQ high to low, average day over the next five. Calm = lower than 60% of days since 2000 (' + f[0].n + ' days), strained = higher than 60% (' + f[2].n + ' days in ' + f[2].spells + ' spells). All ' + st.n + ' days: ' + st.all.toFixed(2) + '%. Luck ' + st.p.toFixed(3) + ', and it held in both halves of the file. Much of this is the VIX, which sits inside the index; without the volatility part the link drops from ' + st.link.toFixed(2) + ' to ' + st.novol.toFixed(2) + ' but stays. NQ’s own last five days say more (' + st.own.toFixed(2) + '); once you know those, stress adds ' + (st.extra < 0.1 ? 'next to nothing' : 'a little') + ' (' + sign(st.extra, 2) + ').');
     const L = { low: 'Very calm', high: 'Very strained', jump: 'Jumping' }, bestP = Math.min(...st.looks.map((q) => q.p));
     put('find', 'No. Six looks, and none beats luck (the closest is ' + bestP.toFixed(2) + '). NQ was up more often than usual after stress jumped, but that is what a rising market does.');
     box('stTab').append(table(['NQ up after', '5 days', '21 days', 'Spells'], Object.keys(L).map((k) => { const q = st.looks.filter((x) => x.k === k); return { c: [[L[k], q[0].on.n + ' days'], [q[0].on.up + '%', sign(q[0].on.avg, 1, '%')], [q[1].on.up + '%', sign(q[1].on.avg, 1, '%')], String(q[0].on.spells)] }; }).concat([{ hot: true, c: [['Any day', st.looks[0].all.n + ' days'], [st.looks[0].all.up + '%', sign(st.looks[0].all.avg, 1, '%')], [st.looks[1].all.up + '%', sign(st.looks[1].all.avg, 1, '%')], ''] }])));
@@ -66,8 +67,8 @@ const hub = {
   },
   build(ctx, { r, rank }) {
     const scene = new THREE.Scene(), phone = innerWidth < 900, camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), W = r.weeks, n = W.length, keys = r.parts, rnd = H.rng(1226);
-    backdrop(scene, 0x0a0f18, 0x010203);
-    scene.environment = studio(ctx.renderer, { keyK: 7, rim: 0xc9ddff, rimK: 11, fill: 0x7a94c0, fillK: 2.4, room: 0x070b12 });
+    backdrop(scene, 0x080b10, 0x010203);
+    scene.environment = studio(ctx.renderer, { keyK: 1.7, rim: 0xc9ddff, rimK: 11, fill: 0x7a94c0, fillK: 2.4, room: 0x040609 });
     const sun = new THREE.DirectionalLight(0xdfeaff, 0.7); sun.position.set(-5, 6, 9); scene.add(sun);
     /* a part's reading -> how far its cracks reach: the broken area grows evenly from the calmest day to the worst */
     const reach = (i, v) => Math.sqrt(H.clamp((v - r.min[i + 1]) / (r.max[i + 1] - r.min[i + 1]), 0.004, 1));
@@ -80,14 +81,14 @@ const hub = {
       for (let i = 0; i < m; i++) ix.push(c, f[i], f[(i + 1) % m]);
       for (let i = 0; i < m; i++) { const p = s.P[i], q = s.P[(i + 1) % m], nx = q[1] - p[1], ny = p[0] - q[0], l = Math.hypot(nx, ny) || 1, b = [push(p[0], p[1], 0, nx / l, ny / l, 0, s, 1), push(q[0], q[1], 0, nx / l, ny / l, 0, s, 1), push(p[0], p[1], -THICK, nx / l, ny / l, 0, s, 1), push(q[0], q[1], -THICK, nx / l, ny / l, 0, s, 1)]; ix.push(b[0], b[2], b[1], b[1], b[2], b[3]); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('aT', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('aW', new THREE.Float32BufferAttribute(wall, 1)); g.setIndex(ix);
-    const glass = new THREE.MeshStandardMaterial({ color: 0x4b5a70, metalness: 0.95, roughness: 0.11, side: THREE.DoubleSide });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x465062, metalness: 0.95, roughness: 0.11, side: THREE.DoubleSide });
     glass.onBeforeCompile = (s) => { Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute vec4 aC; attribute vec3 aT; attribute float aW; uniform float uL[5]; uniform vec3 uC[5]; varying vec3 vG; varying float vOp;
         float opn(){ int o = int(aC.w + .5); return smoothstep(0., .16, uL[o] - aC.z + .02); }
         vec3 trn(vec3 v, float k){ vec2 a = aT.xy * k; v.yz = mat2(cos(a.x), sin(a.x), -sin(a.x), cos(a.x)) * v.yz; v.xz = mat2(cos(a.y), -sin(a.y), sin(a.y), cos(a.y)) * v.xz; return v; }`)
-        .replace('#include <beginnormal_vertex>', 'float op = opn(); vec3 objectNormal = trn(normalize(normal + (1. - aW) * vec3(position.x * .085, position.y * .075, 0.)), op);')
-        .replace('#include <begin_vertex>', `int oi = int(aC.w + .5); vec3 rel = vec3(position.xy - aC.xy, position.z); float near = 1. - aC.z / max(uL[oi], .05); rel.xy *= 1. - op * (.035 + .05 * clamp(near, 0., 1.));
+        .replace('#include <beginnormal_vertex>', 'float op = opn(); vec3 objectNormal = trn(normalize(normal + (1. - aW) * vec3(position.x * .115, position.y * .09, 0.)), op);')
+        .replace('#include <begin_vertex>', `int oi = int(aC.w + .5); vec3 rel = vec3(position.xy - aC.xy, position.z); float near = 1. - aC.z / max(uL[oi], .05); rel.z *= smoothstep(0., .1, op); rel.xy *= 1. - op * (.035 + .05 * clamp(near, 0., 1.));
           vec3 transformed = vec3(aC.xy, 0.) + trn(rel, op * (.55 + .7 * clamp(near, 0., 1.))); transformed.z += op * (aT.z - .35) * .16 * (.4 + clamp(near, 0., 1.)); vG = uC[oi] * aW * op; vOp = op;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG; varying float vOp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vG * .55;'); };
     const pane = new THREE.Group(); scene.add(pane); const sheet = new THREE.Mesh(g, glass); sheet.frustumCulled = false; pane.add(sheet);
@@ -102,24 +103,25 @@ const hub = {
       const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setIndex(id); const m = new THREE.Mesh(q, ringM); m.userData.noMirror = true; m.renderOrder = 4; pane.add(m); return R; });
     const M = mirror(scene, pane, { y: -PH - 0.12, r: 40, fade: 12, keep: 0.82, color: 0x05080d, lift: 0.18 });
 
-    let goal = n - 1, sel = -1, healed = ctx.still; const worst = W.reduce((a, w, i) => (w[1] > W[a][1] ? i : a), 0), cur = lv(W[ctx.still ? n - 1 : worst]);
+    let goal = n - 1, sel = -1, healed = ctx.still, warm = ctx.still ? 0 : 1; const worst = W.reduce((a, w, i) => (w[1] > W[a][1] ? i : a), 0), cur = lv(W[ctx.still ? n - 1 : worst]);
     const cold = new THREE.Color(0.42, 0.66, 1.0), hot = new THREE.Color(1.0, 0.23, 0.14), q = new THREE.Color(); let G = lv(W[goal]), K = rk(W[goal]);
     const tags = keys.map((k, i) => ({ el: ctx.tag('<span class="dc-tag"><b>' + NAME[k] + '</b><i></i></span>', ICE), i, p: new THREE.Vector3(AT[k][0], AT[k][1] + reach(i, 0) * REACH + 0.16, 0.2) })); tags.forEach((t) => { t.t = t.el.querySelector('i'); });
     const say = (R) => tags.forEach((t) => { const w = word(R[t.i]); if (t.s !== w) { t.s = w; t.t.textContent = w; t.el.style.setProperty('--tag-c', w === 'strained' ? HOT : w === 'calm' ? ICE : MIDC); t.w = null; } });
     const set = (i) => { goal = i; G = lv(W[i]); K = rk(W[i]); say(K); };
     set(n - 1);
-    ctx.scrub({ label: 'Go back to a week', walk: true, n, value: n - 1, fmt: (i) => H.md(W[i][0]).split(' ')[0] + ' ' + W[i][0].slice(0, 4), on: (i) => { healed = true; set(i); if (ctx.still) for (let j = 0; j < 5; j++) cur[j] = G[j]; if (ctx.redraw) ctx.redraw(); } });
+    ctx.scrub({ label: 'Go back to a week', walk: true, n, value: n - 1, fmt: (i) => H.md(W[i][0]).split(' ')[0] + ' ' + W[i][0].slice(0, 4), on: (i) => { healed = true; set(i); put('big', (i === n - 1 ? Math.round(r.now.rank) : Math.min(99, rank(0, W[i][1]))) + '%'); put('bigK', i === n - 1 ? 'of days were calmer' : 'were calmer than ' + H.md(W[i][0]).split(' ')[0] + ' ' + W[i][0].slice(0, 4)); if (ctx.still) for (let j = 0; j < 5; j++) cur[j] = G[j]; if (ctx.redraw) ctx.redraw(); } });
     const one = document.querySelector('.hub-card > .hub-one'), sl = document.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
     const worstOf = keys.map((_k, i) => W.reduce((a, w) => (w[i + 2] > a[i + 2] ? w : a)));
     const picks = () => keys.map((k, i) => { const w = W[goal]; return { kick: 'Week of ' + day(w[0]), title: NAME[k], color: K[i] >= 75 ? HOT : ICE, i, p: new THREE.Vector3(AT[k][0], AT[k][1], 0.12),
-      rows: [['Now', word(K[i])], ['Higher than', K[i] + '% of weeks since 2000'], ['Reading', (w[i + 2] / 100).toFixed(2) + ' (normal is 0)'], ['Worst', (worstOf[i][i + 2] / 100).toFixed(2) + ' on ' + day(worstOf[i][0])]], note: WHAT[k] }; });
+      rows: [['Now', word(K[i])], ['Higher than', K[i] + '% of weeks since 2000'], ['Reading', num(w[i + 2] / 100) + ' (normal is 0)'], ['Worst', num(worstOf[i][i + 2] / 100) + ' on ' + day(worstOf[i][0])]], note: WHAT[k] }; });
     return {
       scene, camera, target: new THREE.Vector3(0, -0.05, 0), tags, picks, passes: [new Grade({ exposure: 1.45, vignette: 0.32 })], frame: phone ? { w: 2.75, h: 3.75 } : { w: 3.4, h: 3.9 },
       onPick: (it) => { sel = it ? it.i : -1; },
       update(t, dt) {
         if (!healed && t > 0.9) healed = true;                       // the worst week on file first, then it heals to today
         const e = dt ? 1 - Math.exp(-dt * (t < 4 ? 1.9 : 7)) : 1;
-        for (let i = 0; i < 5; i++) { if (healed) cur[i] += (G[i] - cur[i]) * e; U.uL.value[i] = cur[i]; const h = H.smooth(66, 84, K[i]), on = sel < 0 ? 1 : sel === i ? 1.6 : 0.25; U.uC.value[i].copy(q.copy(cold).lerp(hot, healed ? h : 1)).multiplyScalar(on * (0.8 + 0.7 * h)); }
+        if (healed) warm -= warm * e;
+        for (let i = 0; i < 5; i++) { if (healed) cur[i] += (G[i] - cur[i]) * e; U.uL.value[i] = cur[i]; const h = H.smooth(66, 84, K[i]), on = sel < 0 ? 1 : sel === i ? 1.6 : 0.25; U.uC.value[i].copy(q.copy(cold).lerp(hot, Math.max(h, warm))).multiplyScalar(on * (0.8 + 0.7 * h)); }
         for (const g of tags) g.hide = t < 1.8; M.sync();
       },
     };

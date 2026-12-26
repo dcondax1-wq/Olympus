@@ -123,10 +123,12 @@ def study(days: list, v: np.ndarray, px: tuple, hl: dict) -> dict:
             q = part(np.where(ok & f, y, np.nan)); q["spells"] = spells(f & ok)
             looks.append({"k": k, "fwd": h, "on": q, "all": part(y), "p": shift_p(f, y)})
     # how rough: the average day's range of NQ over the next 5 days, by stress now
-    rng = np.full(len(days), np.nan); r = [hl[d] for d in px[0]]
+    rng = np.full(len(days), np.nan); own = np.full(len(days), np.nan); r = [hl[d] for d in px[0]]
     for i, a in enumerate(ent):
         if a is not None and a + 5 < len(r):
             rng[i] = float(np.mean(r[a + 1:a + 6]))
+            if a >= 4:
+                own[i] = float(np.mean(r[a - 4:a + 1]))                     # NQ's own last five days: the plain rival
     ok = ~np.isnan(rng) & ~np.isnan(rank); rough = []
     for lab, lo, hi in (("Calm", 0, 40), ("Normal", 40, 60), ("Strained", 60, 101)):      # lower / higher than most days since 2000
         m = ok & (rank >= lo) & (rank < hi)
@@ -135,7 +137,10 @@ def study(days: list, v: np.ndarray, px: tuple, hl: dict) -> dict:
     half = [round(corr(rank[q], rng[q]), 2) for q in (ok & (np.array(days) < "2024-06-01"), ok & (np.array(days) >= "2024-06-01"))]
     nov = past_rank(x - v[:, 1 + [k for _c, k in PARTS].index("vol")])                      # the same without the volatility part (that one holds the VIX itself)
     s, y = rank[ok], rng[ok]; real = abs(corr(s, y)); sh = [abs(corr(np.roll(s, k), y)) for k in range(21, len(s) - 21, 3)]
-    return {"looks": looks, "rough": rough, "link": round(corr(s, y), 2), "novol": round(corr(nov[ok], y), 2), "halves": half, "p": round((1 + sum(q >= real for q in sh)) / (len(sh) + 1), 3), "all": round(float(np.mean(y)), 2),
+    o = ok & ~np.isnan(own); own_link = round(corr(own[o], rng[o]), 2)
+    rest = lambda z: z - np.polyval(np.polyfit(own[o], z, 1), own[o])  # noqa: E731
+    extra = round(corr(rest(rank[o]), rest(rng[o])), 2)               # what stress adds once NQ's own last five days are known
+    return {"looks": looks, "last": [px[0][-1], round(px[2][-1])], "rough": rough, "link": round(corr(s, y), 2), "novol": round(corr(nov[ok], y), 2), "own": own_link, "extra": extra, "halves": half, "p": round((1 + sum(q >= real for q in sh)) / (len(sh) + 1), 3), "all": round(float(np.mean(y)), 2),
             "n": int(ok.sum()), "from": next(d for d, k in zip(days, ok) if k), "to": [d for d, k in zip(days, ok) if k][-1]}
 
 

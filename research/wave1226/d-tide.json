@@ -1,12 +1,87 @@
-{"lane":"d-tide","done":false,"summary":"Two new data hubs: Tide (the cash the Fed leaves in the system, as a night coast with NQ as lamp posts) and Stress (five parts of the money system as cracks in glass). Stress tells how rough NQ will be, not which way; rising cash is a lead for the next quarter, not proof.",
-"items":[
-{"t":"New hub Tide: Fed cash as a coast at night, the waterline is the number, a lamp post every 4 weeks is as tall as NQ was; walk back to 2021 with a slider","k":"new","p":"renaissance/hubs/tide.html"},
-{"t":"New hub Stress: one sheet of glass with five fractures (credit, funding, volatility, stock prices, safe assets); it opens on the worst week since 2000 and heals to today, a slider breaks it again","k":"new","p":"renaissance/hubs/stress.html"},
-{"t":"After 13 weeks of rising Fed cash NQ was higher 13 weeks later 78% of the time (106 weeks), after falling cash 50% (151), any week 62%. Luck 0.009 as the best of 6 looks, but only 20 separate quarters, where luck does as well 24% of the time: a lead, not proof","k":"result","p":"nq/hubs/tide.json"},
-{"t":"The famous 'NQ follows Fed liquidity' chart is wrong for this cycle: since October 2021 the two levels went opposite ways (link -0.44)","k":"result","p":"nq/hubs/tide.json"},
-{"t":"Stress tells how rough NQ gets: in the 5 days after strained readings NQ travels 2.76% a day from high to low, after calm ones 1.73% (251 and 522 days, luck 0.005, both halves)","k":"result","p":"nq/hubs/stress.json"},
-{"t":"Stress does not call the direction: 6 looks at 5 and 21 days, the closest is 0.13","k":"result","p":"nq/hubs/stress.json"},
-{"t":"Overnight funding jumped at 23 of the last 24 month ends, typically 7.5 hundredths of a point: a spike on those dates is calendar, not panic","k":"result","p":"nq/hubs/stress.json"},
-{"t":"Fast test: every reading is used only after it was published, no look-ahead in ranks, slow series cannot fake a result","k":"test","p":"tests/test_w26_d-tide.py"}],
-"wire":["tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/tide_build.py  (Fed report Thursday 4:30 PM ET; a nightly run keeps the daily estimate fresh)","tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/stress_build.py  (OFR index comes out on business days, two days late)","data.html tile: hubs/tide.html | Tide | The cash the Fed leaves in the system, against NQ | colour #9BEBD0 | poster-tide.jpg","data.html tile: hubs/stress.html | Stress | Cracks in the money system: credit, funding, volatility | colour #C9DDFF | poster-stress.jpg","renaissance/hubs/strip.js STRIP_HUBS: do NOT add tide (weekly) or stress (two days late): the strip counts missed sessions and would call them old; both pages show their own date"],
-"left":["NQ prices on file start in October 2021, so there is no 2008 or 2020 in any odds","The daily high-yield spread is a paid index; the page uses the Fed's own monthly company credit spread"]}
+{
+ "lane": "d-tide",
+ "done": false,
+ "summary": "Two new data hubs: Tide (the cash the Fed leaves in the system, as a night coast with NQ as lamp posts) and Stress (five parts of the money system as cracks in glass). Neither gives a trade: rising cash is a lead for the next quarter, not proof, and stress explains rough weeks that NQ's own last five days already show.",
+ "items": [
+  {
+   "t": "New hub Tide: Fed cash as a coast at night, the waterline is the number, a lamp post every 4 weeks is as tall as NQ was; walk back to 2021 with a slider",
+   "k": "new",
+   "p": "renaissance/hubs/tide.html"
+  },
+  {
+   "t": "New hub Stress: one sheet of glass with five fractures (credit, funding, volatility, stock prices, safe assets); it opens on the worst week since 2000 and heals to today, a slider breaks it again",
+   "k": "new",
+   "p": "renaissance/hubs/stress.html"
+  },
+  {
+   "t": "After 13 weeks of rising Fed cash NQ was higher 13 weeks later 78% of the time (106 weeks), after falling cash 50% (151), any week 62%. Luck 0.009 as the best of 6 looks, but only 20 separate quarters, where luck does as well 24% of the time: a lead, not proof",
+   "k": "result",
+   "p": "nq/hubs/tide.json"
+  },
+  {
+   "t": "The famous 'NQ follows Fed liquidity' chart is wrong for this cycle: since October 2021 the two levels went opposite ways (link -0.44)",
+   "k": "result",
+   "p": "nq/hubs/tide.json"
+  },
+  {
+   "t": "Stress tells how rough NQ gets: in the 5 days after strained readings NQ travels 2.76% a day from high to low, after calm ones 1.73% (251 and 522 days, luck 0.005, both halves). But NQ's own last five days say more (link 0.63 against 0.41), and once you know those, stress adds next to nothing (0.09)",
+   "k": "result",
+   "p": "nq/hubs/stress.json"
+  },
+  {
+   "t": "Stress does not call the direction: 6 looks at 5 and 21 days, the closest is 0.13",
+   "k": "result",
+   "p": "nq/hubs/stress.json"
+  },
+  {
+   "t": "Overnight funding jumped at 23 of the last 24 month ends, typically 7.5 hundredths of a point: a spike on those dates is calendar, not panic",
+   "k": "result",
+   "p": "nq/hubs/stress.json"
+  },
+  {
+   "t": "Fast test: every reading is used only after it was published, no look-ahead in ranks, slow series cannot fake a result",
+   "k": "test",
+   "p": "tests/test_w26_d-tide.py"
+  },
+  {
+   "t": "LIT checked on both, 4-way split, no tuning: it earns the same when money is strained (118 trades, +0.13R) or not (513, +0.17R, luck 0.91), and when Fed cash rises (255, +0.11R) or falls (376, +0.20R, luck 0.53). No filter",
+   "k": "result",
+   "p": "research/runs/lit_live.json"
+  },
+  {
+   "t": "Calendar of the drains on the Tide page: the reverse repo rose into 8 of 8 quarter ends (typically 67 billion, next Dec 31), and April tax time pulled 278 billion out in 6 of 6 years",
+   "k": "new",
+   "p": "renaissance/hubs/tide.html"
+  },
+  {
+   "t": "A daily estimate next to the weekly Fed figure: newest Treasury cash and reverse repo, marked as an estimate",
+   "k": "new",
+   "p": "renaissance/hubs/tide.html"
+  },
+  {
+   "t": "Real company credit spread found free at the Fed Board (monthly since 1973, now 1.08 points, 7.84 in Nov 2008), so the page needs no paid index",
+   "k": "found",
+   "p": "tools/hubs/stress_build.py"
+  },
+  {
+   "t": "FRED refuses this machine, but every series has its original official source open: the Fed's own H.4.1 download, the Treasury's daily statement, the New York Fed and the OFR; none needs a key",
+   "k": "found",
+   "p": "tools/hubs/tide_build.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/tide_build.py  (Fed report Thursday 4:30 PM ET; a nightly run keeps the daily estimate fresh)",
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/stress_build.py  (OFR index comes out on business days, two days late)",
+  "data.html tile: hubs/tide.html | Tide | The cash the Fed leaves in the system, against NQ | colour #9BEBD0 | poster-tide.jpg",
+  "data.html tile: hubs/stress.html | Stress | Cracks in the money system: credit, funding, volatility | colour #C9DDFF | poster-stress.jpg",
+  "renaissance/hubs/strip.js STRIP_HUBS: do NOT add tide (weekly) or stress (two days late): the strip counts missed sessions and would call them old; both pages show their own date"
+ ],
+ "left": [
+  "NQ prices on file start in October 2021, so there is no 2008 or 2020 in any odds",
+  "The daily high-yield spread is a paid index; the page uses the Fed's own monthly company credit spread"
+ ],
+ "tested_and_rejected_line": {
+  "file": "docs/TESTED_AND_REJECTED.md",
+  "add": "2026-12-26 LIT by money stress and Fed cash (2 looks, no tuning; saved run lit_live, costs in; figures used only after publication; p = the flag slid along the trade list): OFR stress above 60% of past days 118 trades +0.132R PF 1.28, else 513 +0.174R PF 1.39, p 0.91 (no 2026 trades to check: 1 of 120). Fed net cash up over 13 weeks 255 trades +0.111R PF 1.23, else 376 +0.203R PF 1.48, p 0.53; 2021-25 p 0.10, 2026 H1 p 0.97, H2 p 0.42. No filter: leave LIT alone."
+ }
+}
