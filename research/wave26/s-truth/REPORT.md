@@ -25,6 +25,7 @@ By year, cheap / real fills: 2021 $293 / $215, 2022 $94 / -$175, 2023 $95 / -$34
 
 ## Why "unproven"
 Rules for the word were fixed before the run. "Real" needed four things: beat the coin flips (yes), beat the fake markets (yes), make money at real fills in 2021-25 (**no**, -$95 a month), and a low end above $0 (**no**, -$353).
+The fake markets with a search (below) make the 2021-25 pass weaker than it sounds.
 "Not real" needed a failed fake-market test or an average at or below $0, and neither happened.
 
 ## What to expect
@@ -51,11 +52,21 @@ So a $63 try pays for itself on average ($121), but about 4 in 5 tries pay nothi
 Each run draws its days from one stretch of the market, so it assumes the mood does not change halfway. This table uses the published (shifted) price level.
 
 ## Is it luck?
-**The pattern is probably not luck. The size of the profit may be.**
+**The pattern since July is probably not luck. The older years prove little, and six months cannot show how big the edge is.**
 - **Fake markets with no pattern.** 200 copies of the real five years, each bar turned up or down by a coin, so the swings are the same but direction means nothing. ATLAS's own code ran on all of them (cheap fills).
   The real market beat all 200 in R a trade, in 2021-25 (+0.075R against -0.061R on average) and in Jul-Dec 2026 (+0.634R against -0.018R): p 0.005, the smallest 200 copies can show. After Oct 16: p 0.045.
   One member at a time it is weaker: 2021-25 p 0.09 EMA, 0.055 MACD, 0.065 S/R; Jul-Dec p 0.01, 0.15, 0.07.
-- **Fake markets, with a rule search on each.** Still running.
+- **Fake markets, with a rule search on each.** 100 fake markets, each searched the same way with a smaller list (8,448 settings instead of about 616,000).
+  This is the fairer test, because ATLAS's settings were chosen for looking good. Average R a trade, cheap fills:
+
+  | | ATLAS | Best settings found in fake markets, average | Chance by luck |
+  |---|---|---|---|
+  | 2021-25 | +0.075 | +0.048 | **0.11** |
+  | Jan-Jun 2026 | +0.935 | +0.328 | 0.02 |
+  | Jul - Dec 22 2026 | +0.634 | -0.019 | **0.01** |
+
+  So 2021-25 is **no real support**: settings that had to look "not negative" there do nearly as well with no pattern at all. About a third of the Jan-Jun profit is what picking alone gives.
+  Jul-Dec 2026 is where the evidence is. The settings were not picked on it, though Jul - Oct 16 was the check they had to pass. The full-size search would give luck more room than this.
 - **Coin-flip side** (ATLAS without the "never against LIT" rule, cheap fills). Same trades, side by coin flip: 2021-25 beats 97% of flips (p 0.033), Jul-Dec 2026 beats 99.9% (p 0.001), after Oct 16 98% (p 0.020). Alone, only S/R is clear in 2021-25 (p 0.019; MACD 0.15, EMA 0.39).
 - **Random day, same clock time.** 2021-25 p 0.013, Jul-Dec p 0.001, after Oct 16 p 0.035.
 - **How hard was the search?** About 616,000 versions were tried. The best of that many worthless versions would score about t 4.5 by luck; the three picks scored 1.90 (EMA), 2.32 (MACD) and 3.50 (S/R) in Jan-Jun 2026. So the Jan-Jun result proves nothing by itself.
@@ -72,8 +83,9 @@ Not a filter to add: earlier volatility filters were rejected, 2024's busy days 
 1. Only 30 trades are truly unseen. To tell ATLAS from zero at real fills takes about 88 more trades (6 to 7 months) if it keeps July's pace, 350 at half of it, 1,398 at a quarter.
 2. 2021-25 was also used in the search ("not negative there"), so it is not clean either.
 3. "8 ticks in" comes from 29 live fills. Every tick saved on entry was worth about $50 a month in 2021-25.
-4. Tries counted: 75 wobble, price-level and drop-a-member rows, plus 4 looks at volatility. No rule was picked or changed. Dropping any one member is not better in every period.
-5. Past best six months before 2026: +$8,762, then -$4,717 in the next six.
+4. The full 616,000-version search could not be repeated on fake markets; 100 of a planned 120 smaller ones were done in time.
+5. Tries counted: 75 wobble, price-level and drop-a-member rows, plus 4 looks at volatility. No rule was picked or changed. Dropping any one member is not better in every period.
+6. Past best six months before 2026: +$8,762, then -$4,717 in the next six.
 
 ## Checks that the test itself is right
 1,439 of 1,439 member trades match the bot's own list with 0 point differences; the account total is $37,905 against $37,906 published. 90 of 90 trades were found again with the future cut off, so nothing looks ahead.

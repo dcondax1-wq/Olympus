@@ -300,14 +300,14 @@
   }
  },
  "search": {
-  "markets": 20,
+  "markets": 100,
   "versions": {
    "EMA": 3072,
    "MD": 3456,
    "SR": 1920
   },
   "screened": {
-   "found_all_three_pct": 65.0,
+   "found_all_three_pct": 75.0,
    "real_search": {
     "EMA": [
      2.18,
@@ -352,155 +352,155 @@
    "EMA": {
     "Jan-Jun t": {
      "real_search": 2.18,
-     "null_mean": 1.64,
-     "null_95": 2.3,
-     "p": 0.1905
+     "null_mean": 1.36,
+     "null_95": 2.29,
+     "p": 0.1089
     },
     "2021-25": {
      "real_search_avg_r": 0.0134,
      "live_avg_r": 0.0366,
-     "null_avg_r": 0.041,
-     "null_95": 0.076,
-     "p_real_search": 0.8571,
-     "p_live": 0.4762
+     "null_avg_r": 0.04,
+     "null_95": 0.102,
+     "p_real_search": 0.8614,
+     "p_live": 0.4257
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 0.4276,
      "live_avg_r": 0.6576,
-     "null_avg_r": 0.523,
-     "null_95": 0.814,
-     "p_real_search": 0.6667,
-     "p_live": 0.2857
+     "null_avg_r": 0.394,
+     "null_95": 0.802,
+     "p_real_search": 0.396,
+     "p_live": 0.099
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.3081,
      "live_avg_r": 0.7274,
-     "null_avg_r": -0.053,
-     "null_95": 0.248,
-     "p_real_search": 0.0952,
-     "p_live": 0.0476
+     "null_avg_r": 0.003,
+     "null_95": 0.563,
+     "p_real_search": 0.1485,
+     "p_live": 0.0297
     },
     "UNSEEN": {
      "real_search_avg_r": 0.0609,
      "live_avg_r": 0.824,
-     "null_avg_r": 0.159,
-     "null_95": 1.353,
-     "p_real_search": 0.5714,
-     "p_live": 0.1905
+     "null_avg_r": 0.041,
+     "null_95": 1.056,
+     "p_real_search": 0.4653,
+     "p_live": 0.0792
     }
    },
    "MD": {
     "Jan-Jun t": {
      "real_search": 2.71,
-     "null_mean": 0.87,
-     "null_95": 1.97,
-     "p": 0.0476
+     "null_mean": 0.9,
+     "null_95": 2.36,
+     "p": 0.0198
     },
     "2021-25": {
      "real_search_avg_r": 0.0812,
      "live_avg_r": 0.1285,
-     "null_avg_r": 0.065,
-     "null_95": 0.143,
-     "p_real_search": 0.2857,
-     "p_live": 0.1429
+     "null_avg_r": 0.056,
+     "null_95": 0.15,
+     "p_real_search": 0.2178,
+     "p_live": 0.0792
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 2.0273,
      "live_avg_r": 1.6836,
-     "null_avg_r": 0.304,
-     "null_95": 0.738,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": 0.353,
+     "null_95": 0.816,
+     "p_real_search": 0.0099,
+     "p_live": 0.0099
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.5028,
      "live_avg_r": 0.4408,
-     "null_avg_r": -0.071,
-     "null_95": 0.398,
-     "p_real_search": 0.0952,
-     "p_live": 0.0952
+     "null_avg_r": -0.018,
+     "null_95": 0.502,
+     "p_real_search": 0.0594,
+     "p_live": 0.0693
     },
     "UNSEEN": {
      "real_search_avg_r": 0.4718,
      "live_avg_r": 0.4718,
-     "null_avg_r": -0.117,
-     "null_95": 0.64,
-     "p_real_search": 0.1429,
-     "p_live": 0.1429
+     "null_avg_r": -0.027,
+     "null_95": 0.797,
+     "p_real_search": 0.1386,
+     "p_live": 0.1386
     }
    },
    "SR": {
     "Jan-Jun t": {
      "real_search": 3.5,
-     "null_mean": -2.78,
-     "null_95": 1.51,
-     "p": 0.0476
+     "null_mean": -2.0,
+     "null_95": 1.65,
+     "p": 0.0099
     },
     "2021-25": {
      "real_search_avg_r": 0.0535,
      "live_avg_r": 0.0692,
-     "null_avg_r": 0.033,
-     "null_95": 0.097,
-     "p_real_search": 0.381,
-     "p_live": 0.2381
+     "null_avg_r": 0.038,
+     "null_95": 0.12,
+     "p_real_search": 0.297,
+     "p_live": 0.2178
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 0.9447,
      "live_avg_r": 0.9447,
-     "null_avg_r": 0.124,
-     "null_95": 0.576,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": 0.101,
+     "null_95": 0.574,
+     "p_real_search": 0.0099,
+     "p_live": 0.0099
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.4529,
      "live_avg_r": 0.3836,
-     "null_avg_r": -0.007,
-     "null_95": 0.199,
-     "p_real_search": 0.0952,
-     "p_live": 0.0952
+     "null_avg_r": -0.073,
+     "null_95": 0.35,
+     "p_real_search": 0.0297,
+     "p_live": 0.0594
     },
     "UNSEEN": {
      "real_search_avg_r": 0.3137,
      "live_avg_r": 0.3137,
-     "null_avg_r": -0.179,
-     "null_95": 0.344,
-     "p_real_search": 0.1429,
-     "p_live": 0.1429
+     "null_avg_r": -0.042,
+     "null_95": 0.898,
+     "p_real_search": 0.1782,
+     "p_live": 0.1782
     }
    },
    "BOOK": {
     "2021-25": {
      "real_search_avg_r": 0.0505,
      "live_avg_r": 0.0753,
-     "null_avg_r": 0.055,
-     "null_95": 0.079,
-     "p_real_search": 0.619,
-     "p_live": 0.0952
+     "null_avg_r": 0.048,
+     "null_95": 0.088,
+     "p_real_search": 0.4653,
+     "p_live": 0.1089
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 0.8363,
      "live_avg_r": 0.9351,
-     "null_avg_r": 0.391,
-     "null_95": 0.697,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": 0.328,
+     "null_95": 0.673,
+     "p_real_search": 0.0198,
+     "p_live": 0.0198
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.4235,
      "live_avg_r": 0.6339,
-     "null_avg_r": -0.045,
-     "null_95": 0.224,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": -0.019,
+     "null_95": 0.293,
+     "p_real_search": 0.0099,
+     "p_live": 0.0099
     },
     "UNSEEN": {
      "real_search_avg_r": 0.3049,
      "live_avg_r": 0.7804,
-     "null_avg_r": -0.061,
-     "null_95": 0.463,
-     "p_real_search": 0.1429,
-     "p_live": 0.0476
+     "null_avg_r": -0.015,
+     "null_95": 0.573,
+     "p_real_search": 0.1485,
+     "p_live": 0.0099
     }
    }
   },
@@ -550,155 +550,155 @@
    "EMA": {
     "Jan-Jun t": {
      "real_search": 2.92,
-     "null_mean": 2.11,
+     "null_mean": 2.08,
      "null_95": 2.92,
-     "p": 0.0952
+     "p": 0.0594
     },
     "2021-25": {
      "real_search_avg_r": -0.0541,
      "live_avg_r": 0.0366,
-     "null_avg_r": -0.033,
-     "null_95": 0.039,
-     "p_real_search": 0.6667,
-     "p_live": 0.0952
+     "null_avg_r": -0.054,
+     "null_95": 0.036,
+     "p_real_search": 0.5842,
+     "p_live": 0.0495
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 0.6165,
      "live_avg_r": 0.6576,
-     "null_avg_r": 0.583,
-     "null_95": 1.024,
-     "p_real_search": 0.3333,
-     "p_live": 0.2857
+     "null_avg_r": 0.549,
+     "null_95": 1.006,
+     "p_real_search": 0.297,
+     "p_live": 0.2277
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.3469,
      "live_avg_r": 0.7274,
-     "null_avg_r": 0.042,
-     "null_95": 0.313,
-     "p_real_search": 0.0952,
-     "p_live": 0.0476
+     "null_avg_r": -0.019,
+     "null_95": 0.412,
+     "p_real_search": 0.0792,
+     "p_live": 0.0198
     },
     "UNSEEN": {
      "real_search_avg_r": 0.2675,
      "live_avg_r": 0.824,
-     "null_avg_r": 0.047,
-     "null_95": 0.985,
-     "p_real_search": 0.2857,
-     "p_live": 0.1429
+     "null_avg_r": -0.012,
+     "null_95": 0.726,
+     "p_real_search": 0.2277,
+     "p_live": 0.0594
     }
    },
    "MD": {
     "Jan-Jun t": {
      "real_search": 2.71,
-     "null_mean": 1.79,
-     "null_95": 2.61,
-     "p": 0.0952
+     "null_mean": 2.01,
+     "null_95": 2.83,
+     "p": 0.099
     },
     "2021-25": {
      "real_search_avg_r": 0.0812,
      "live_avg_r": 0.1285,
-     "null_avg_r": -0.072,
-     "null_95": 0.072,
-     "p_real_search": 0.0952,
-     "p_live": 0.0476
+     "null_avg_r": -0.067,
+     "null_95": 0.071,
+     "p_real_search": 0.0594,
+     "p_live": 0.0198
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 2.0273,
      "live_avg_r": 1.6836,
-     "null_avg_r": 0.564,
-     "null_95": 1.007,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": 0.568,
+     "null_95": 0.969,
+     "p_real_search": 0.0099,
+     "p_live": 0.0099
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.5028,
      "live_avg_r": 0.4408,
-     "null_avg_r": -0.023,
-     "null_95": 0.714,
-     "p_real_search": 0.1429,
-     "p_live": 0.1429
+     "null_avg_r": -0.061,
+     "null_95": 0.362,
+     "p_real_search": 0.0396,
+     "p_live": 0.0594
     },
     "UNSEEN": {
      "real_search_avg_r": 0.4718,
      "live_avg_r": 0.4718,
-     "null_avg_r": -0.003,
-     "null_95": 0.834,
-     "p_real_search": 0.2857,
-     "p_live": 0.2857
+     "null_avg_r": -0.043,
+     "null_95": 0.757,
+     "p_real_search": 0.1782,
+     "p_live": 0.1782
     }
    },
    "SR": {
     "Jan-Jun t": {
      "real_search": 3.5,
      "null_mean": 1.16,
-     "null_95": 1.96,
-     "p": 0.0476
+     "null_95": 2.48,
+     "p": 0.0099
     },
     "2021-25": {
      "real_search_avg_r": 0.0535,
      "live_avg_r": 0.0692,
-     "null_avg_r": -0.088,
-     "null_95": 0.057,
-     "p_real_search": 0.1429,
-     "p_live": 0.0952
+     "null_avg_r": -0.081,
+     "null_95": 0.085,
+     "p_real_search": 0.0891,
+     "p_live": 0.0693
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 0.9447,
      "live_avg_r": 0.9447,
-     "null_avg_r": 0.326,
-     "null_95": 0.581,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": 0.363,
+     "null_95": 0.8,
+     "p_real_search": 0.0297,
+     "p_live": 0.0297
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.4529,
      "live_avg_r": 0.3836,
-     "null_avg_r": 0.025,
-     "null_95": 0.373,
-     "p_real_search": 0.0952,
-     "p_live": 0.0952
+     "null_avg_r": -0.074,
+     "null_95": 0.368,
+     "p_real_search": 0.0297,
+     "p_live": 0.0396
     },
     "UNSEEN": {
      "real_search_avg_r": 0.3137,
      "live_avg_r": 0.3137,
-     "null_avg_r": -0.03,
-     "null_95": 0.991,
-     "p_real_search": 0.2857,
-     "p_live": 0.2857
+     "null_avg_r": -0.019,
+     "null_95": 0.975,
+     "p_real_search": 0.2475,
+     "p_live": 0.2475
     }
    },
    "BOOK": {
     "2021-25": {
      "real_search_avg_r": 0.0088,
      "live_avg_r": 0.0753,
-     "null_avg_r": -0.056,
-     "null_95": 0.072,
-     "p_real_search": 0.2381,
-     "p_live": 0.0476
+     "null_avg_r": -0.067,
+     "null_95": 0.023,
+     "p_real_search": 0.0693,
+     "p_live": 0.0099
     },
     "2026 Jan-Jun": {
      "real_search_avg_r": 0.9503,
      "live_avg_r": 0.9351,
-     "null_avg_r": 0.493,
-     "null_95": 0.684,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": 0.498,
+     "null_95": 0.716,
+     "p_real_search": 0.0099,
+     "p_live": 0.0099
     },
     "2026 Jul-Dec": {
      "real_search_avg_r": 0.5073,
      "live_avg_r": 0.6339,
-     "null_avg_r": 0.017,
-     "null_95": 0.18,
-     "p_real_search": 0.0476,
-     "p_live": 0.0476
+     "null_avg_r": -0.043,
+     "null_95": 0.176,
+     "p_real_search": 0.0099,
+     "p_live": 0.0099
     },
     "UNSEEN": {
      "real_search_avg_r": 0.4288,
      "live_avg_r": 0.7804,
-     "null_avg_r": 0.006,
-     "null_95": 0.421,
-     "p_real_search": 0.0952,
-     "p_live": 0.0476
+     "null_avg_r": -0.035,
+     "null_95": 0.411,
+     "p_real_search": 0.0594,
+     "p_live": 0.0099
     }
    }
   }

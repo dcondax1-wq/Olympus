@@ -4,7 +4,7 @@
  "summary": "27 strategy teams, 710,208 machine-made rules and hundreds of hand-written ones: nothing earned a change to the bots. Two small yes / no questions, neither touches an account.",
  "honest": [
   "Nothing tested tonight earned a change to the bots, and trading stays off.",
-  "ATLAS: plan on about $147 a month at $250 a trade, but the true figure could be anywhere from -$353 to +$647, and it lost $95 a month in 2021-25 at the fills the bot really gets.",
+  "ATLAS: plan on about $147 a month at $250 a trade, but the true figure could be anywhere from -$353 to +$647, and it lost $95 a month in 2021-25 at the fills the bot really gets; only its results since July are hard to explain by luck.",
   "LIT: plan on $0; it made about $47 a month in 2021-25 in the backtest and has lost $1,200 to $2,200 since Oct 17 (12 to 14 replayed trades, depending on how sizes are rounded).",
   "In a market like 2021-25 the evals lose or about break even: $0.72 to $1.06 back per $1 of fees on the 50K and $0.38 to $0.60 on the 25K; they pay only if part of the market stays like 2026, and nobody knows that.",
   "The best new idea, the first-hour break with the gap, made about $249 a month at 1 micro with a worst drop of $1,469, but it is the best of about 300 tries and luck alone looks this good 5 to 18% of the time, so it stays on paper."
