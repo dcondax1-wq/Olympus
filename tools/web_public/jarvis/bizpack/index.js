@@ -6,7 +6,7 @@
 // PRIVATE: his practice, his marks and his own name are read and kept on this phone only (private: true, never to an AI). Nothing is ever called, sent or booked:
 // a phone number is a button he taps, a draft is words he copies.
 import { FILES, N, arr, obj, num, usd, usd2, str, plural, list, cap, reader, readLS, writeLS } from './core.js?v=1';
-import { rank, brief, tradeIn, townIn, TRADES, source, kindWord, callTime, HANDOFF, handoff } from './leads.js?v=1';
+import { rank, brief, markOf, MARKS, CALLS, tradeIn, townIn, TRADES, source, kindWord, callTime, HANDOFF, handoff } from './leads.js?v=1';
 import { book, itemsIn, quote, goal, priceWords, OBJECTIONS, objectionIn, answerTo, draft, draftKind, DRAFTS, me, leftWords } from './sell.js?v=1';
 import { OWNERS, LEVELS, ownerIn, startCall, say, score, hangUp, grade, ENDS } from './owner.js?v=1';
 
@@ -59,6 +59,7 @@ export function matchOf(q0, last) {
 }
 const NTH = [[/ (second|number two|number 2|the 2nd) /, 1], [/ (third|number three|number 3|the 3rd) /, 2], [/ (fourth|number four|number 4) /, 3], [/ (fifth|number five|number 5) /, 4], [/ (first|number one|number 1) /, 0]];
 
+const SHOPS1 = /^(?:caples|coppermine|putman|ricketts|rockwell|chopsticks|lanzhou|antietam|beltway|keystone|mantes|lener|amigos|pyroofing|mrwcustomcarpentry)$/;      // one word is enough only for these: nobody he knows is called that
 export function createBizPack(opts) {
   const o = obj(opts), storage = o.storage !== undefined ? o.storage : (typeof localStorage !== 'undefined' ? localStorage : null), clock = () => (typeof o.now === 'function' ? +o.now() : Date.now());
   const get = reader(typeof o.getJSON === 'function' ? o.getJSON : net);
@@ -83,6 +84,16 @@ export function createBizPack(opts) {
     const x = l.list[l.i]; if (!x) return R('one', 'That was the last one on this list.', { links: [LEADS] });
     const f = await get(FILES.calls), b = brief(x, await get(FILES.offers), clock());
     return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.why.map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join('; ')}. ${b.when} ${b.phone}.\nShow them: ${b.show}.${b.proof ? `\nProof: ${b.proof}` : ''}\n${b.check}`, { say: `${b.name}, ${b.kind.toLowerCase()} in ${b.town}. ${b.why.slice(0, 2).join('. ')}. ${b.when}`, from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'The next one', 'Practice the call'], result: b });
+  }
+  /** "tell me about Caples Car Care", "the number for ...", "call ...": one business of the call list by name. A first name alone is never matched: it may be a friend. */
+  async function named(q) {
+    const flat = (s) => str(s, 200).toLowerCase().replace(/&/g, ' and ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), n = flat(q), asks = /^(?:(?:can|could|would) you |please )?(?:call|ring|phone|dial|who (?:is|are)|whos|tell me about|what about|info (?:on|about)|(?:whats|what is|give me|get me)(?: me)? (?:the )?(?:phone )?number (?:for|of|to)|how (?:do|should|can) i (?:pitch|sell(?: to)?|approach|open with|call)|what (?:do|should|can) i say to|why (?:call|should i call)|when (?:do|should|can) i call)\s+(?:the |my )?(.+)$/.exec(n);
+    const w = (asks ? asks[1] : n).replace(/ (?:first|today|now|please|about (?:a |the )?(?:website|site))$/, ''), one1 = w.indexOf(' ') < 0; if (w.length < 5 || one1 && (!asks || !SHOPS1.test(w))) return null;
+    const f = await get(FILES.calls); if (!f) return null; const hit = arr(f.leads).filter((L) => { const m = flat(L.name); return m === w || m.indexOf(w + ' ') === 0; }); if (hit.length !== 1) return null;
+    const L = hit[0], r = rank(f, { now: clock(), storage, rules: await get(FILES.rules) }), i = r.list.findIndex((x) => x.id === L.id), mark = i < 0 ? markOf(L, readLS(storage, MARKS), readLS(storage, CALLS)) : '';
+    if (i < 0) return R('one', mark === 'dnc' ? `${L.name} asked you not to call. Leave them out.` : `${L.name} in ${L.town}: you already marked them ${{ won: 'won', lost: 'not interested', called: 'called' }[mark] || 'done'}.`, { links: [LEADS], private: true });
+    last = { list: r.list, i, at: clock() }; const b = brief(r.list[i], await get(FILES.offers), clock());
+    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.phone}. ${b.when}\nWhy: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}. Ask: "${b.first}"\n${b.check}`, { from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'Practice the call'], private: !!r.list[i].talking, result: b });
   }
   async function quoteOf(q, a) {
     const B = await theBook(); if (!B.ok) return noBook(); const said = a && arr(a.items).length ? arr(a.items).filter((i) => B.get(i)) : itemsIn(q), ids = said.length || a || !tradeIn(q) ? said : ['starter'], Q = quote(B, ids);
@@ -167,6 +178,7 @@ export function createBizPack(opts) {
       { name: 'biz_draft', description: 'Words for an email, text or voicemail to a prospect or client, shown to him to copy. Never sent.', step: 'Wrote a draft', private: true, parameters: P({ kind: { type: 'string', enum: Object.keys(DRAFTS) }, business: S('the business name, if known') }) },
     ],
     get holding() { return holding(); },
+    named,
     get list() { return fresh(); },
     match(text) { return holding() ? 'turn' : matchOf(text, fresh()); },
     pick(text) { const id = matchOf(text, fresh()), m = { who: 'biz_who_to_call', one: 'biz_who_to_call', quote: 'biz_quote', discount: 'biz_objection', goal: 'biz_goal', objection: 'biz_objection', objections: 'biz_objection', draft: 'biz_draft' }, n = N(text); const out = m[id] ? [m[id]] : []; if (/ (agency|websites?|sales calls?|cold calls?|prospects?|leads?|sell sites) /.test(n)) ['biz_who_to_call', 'biz_quote', 'biz_objection', 'biz_goal'].forEach((x) => { if (out.indexOf(x) < 0) out.push(x); }); return out.slice(0, 4); },

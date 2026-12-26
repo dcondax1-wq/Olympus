@@ -27,6 +27,11 @@ const OUT = '(withdraw|cash ?out|take (some |any |my |the |out )*(money|cash|pro
 
 /* the same question, in the words a rule already answers. [pattern on bare(q), the question] */
 const SAME = [
+  [/^(what time|when|how early|by when) (do|should|must) (i|we) (need|have|turn|get|start) (to (have|turn on|start) )?the (bots?|pc)( on| running| up)?( on)?( monday| tuesday| this week)?$/, 'keep alive'],
+  [/^how much (money )?do i have( in total| altogether| overall| in all)?( in (my|the) accounts)?$|^(whats|what is) my total balance$/, 'whats my balance'],
+  [/^(what|whats|anything) (happens|happening|going on|is happening)( on)? (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)$/, (m) => `what do i have ${m[4]}`],
+  [/^(is there|do i have|whats|what is|show me) (a |the |my |todays )?lesson( for)?( today)?$/, 'teach me something about trading'],
+  [/^what (did|have) (we|you|claude) (build|built|make|made|add|added|change|changed|do|done)( tonight| today| lately| this week)?$/, 'whats new on olympus'],
   [/^(whats|what is|where is|wheres|give me) (the )?(nq|nasdaq|market)( price| at)?( right now| now| today)?$|^(whats|what is) (the )?price of (nq|the nasdaq)$|^nq price$/, 'where is nq now'],
   [/^(is it|would it be) worth (getting|buying|it to get) (another|a new|a second|one more) (account|eval|one)$/, 'should i buy another account'],
   [/^(do i need|should i (have|use|get|write)|do we need) an? (contract|agreement)( for (a |the )?(website|site|client)s?)?$/, 'what happens after they say yes'],

@@ -134,7 +134,7 @@ export function readWhen(src, P, today) {
   if (!w.t2) take(`\\sfor ${N}(?: and a (half))? ?(minutes?|mins?|hours?|hrs?|h)${E}`, (m) => { w.dur = Math.round((val(m[1]) + (m[2] ? 0.5 : 0)) * (/^h/i.test(m[3]) ? 60 : 1)); }) || take(`\\sfor half an hour${E}`, () => { w.dur = 30; });
   take(`\\s(?:later|soon|sometime|some time|at some point)${E}`, () => { w.vague = true; });
   let r = s.replace(/\u0001/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.;!?])/g, '$1').trim();
-  for (let i = 0; i < 3; i++) r = r.replace(/^[\s,.;:!?-]+|[\s,.;:-]+$/g, '').replace(/\s+(?:at|on|by|from|for|in|starting|and|to)$/i, '').replace(/\s+due$/i, (x, k, all) => (/\b(?:is|are)$|'s$/i.test(all.slice(0, k)) ? x : '')).replace(/^(?:at|on|by|due)\s+/i, '');
+  for (let i = 0; i < 3; i++) r = r.replace(/^[\s,.;:!?-]+|[\s,.;:-]+$/g, '').replace(/\s+(?:at|on|by|from|for|in|starting|and|to)$/i, (x, k, all) => (/^\s+(?:on|in)$/i.test(x) && /\b(?:turn|switch|leave|sign|log|clock|check|plug|hand)\b(?:\s+\S+){0,3}$/i.test(all.slice(0, k)) ? x : '')).replace(/\s+due$/i, (x, k, all) => (/\b(?:is|are)$|'s$/i.test(all.slice(0, k)) ? x : '')).replace(/^(?:at|on|by|due)\s+/i, '');
   w.rest = r;
   w.any = !!(w.day || w.rel || w.t || w.mid || w.rec || w.part || w.vague || w.bad);
   return w;
