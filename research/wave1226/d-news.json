@@ -1,1 +1,27 @@
-{"lane":"d-news","done":false,"summary":"Two news hubs are being built; both data files are ready.","items":[],"wire":[],"left":["the two pages"]}
+{"lane":"d-news","done":true,"summary":"Two new data hubs: the Fed's own words since 2019 as a vase of light you can read, and every official release since 2021 with how hard it shook NQ. The size of the shake is known in advance, the direction is not.",
+"items":[
+{"t":"New hub The Fed's voice: 65 Fed statements since 2019 as rings, one bump per word; slide to any date and its sentences stand round the ring","k":"new","p":"renaissance/hubs/fedvoice.html"},
+{"t":"Any statement word by word against the one before it: new words underlined, removed words struck out, words for higher or lower rates in colour","k":"new","p":"renaissance/hubs/fedvoice.html"},
+{"t":"Who sounds how: 153 Fed speeches since 2024 counted the same way; the last 12 months ranked by person","k":"new","p":"renaissance/hubs/fedvoice.html"},
+{"t":"New hub Headlines: 869 official releases of 17 kinds since October 2021 as domes, the bigger the louder for NQ, with a replay through the years","k":"new","p":"renaissance/hubs/headlines.html"},
+{"t":"Coming up list: the next official releases in New York time with the usual NQ points in 5 minutes at today's pace","k":"new","p":"renaissance/hubs/headlines.html"},
+{"t":"Just landed list: the newest BEA, Census and Fed releases with their own first sentence and link","k":"new","p":"renaissance/hubs/headlines.html"},
+{"t":"CPI is the loudest release: NQ's first 5 minutes are usually 9.2 times a normal one (60 releases), about 293 points at today's pace. Jobs report 7.1x, Fed decision 4.6x, PPI 4.4x","k":"result","p":"tools/hubs/headlines_build.py"},
+{"t":"Tested: the size estimate, using only earlier releases, was between half and double the real move on 75% of 314 loud releases; guessing a normal day fits 10%","k":"test","p":"tools/hubs/headlines_build.py"},
+{"t":"Tested: the first 5 minutes do not tell the next 55. Over all kinds the move went on the same way just under half the time, a coin gives 50%","k":"test","p":"renaissance/hubs/headlines.html"},
+{"t":"Tested: when the Fed's tone turned hotter NQ was lower after 30 minutes on 9 of 12 days, cooler: higher on 6 of 9. Too few days, can be luck; not a signal","k":"test","p":"tools/hubs/fedvoice_build.py"},
+{"t":"Found: New home sales, industrial output and Fed Chair speeches barely move NQ in the first 5 minutes (1.1x to 1.4x normal)","k":"found","p":"nq/hubs/headlines.json"},
+{"t":"Found: the Fed's calendar file has no 2023 and 2024 at all; both builders fill those years from the Fed's meeting page","k":"found","p":"tools/hubs/fedvoice_build.py"}],
+"wire":[
+"tools/hubs/nightly.py DATA_HUBS: add `python -X utf8 tools/hubs/fedvoice_build.py` and `python -X utf8 tools/hubs/headlines_build.py` (after the NQ bars; first run about 3 minutes, then seconds)",
+"renaissance/hubs/strip.js STRIP_HUBS: fedvoice: { files: ['nq/hubs/fedvoice.json'] }, headlines: { files: ['nq/hubs/headlines.json'] },",
+"tools/hubs/hub_posters.py HUBS: add \"fedvoice\", \"headlines\"",
+"renaissance/data.js + intel/registry.json: The Fed's voice | Every Fed statement since 2019 as one vase of words: wide asks for higher rates, narrow for lower | hubs/fedvoice.html | poster-fedvoice.jpg",
+"renaissance/data.js + intel/registry.json: Headlines | Every official release and how hard it shook NQ, with the next ones and their usual size | hubs/headlines.html | poster-headlines.jpg",
+"sw.js: bump the cache name (python tools/bump_versions.py --apply); not touched on this branch"],
+"left":["bls.gov and dol.gov refuse automatic readers: CPI, jobs and claims days come from the St. Louis Fed's release list and the repo's own calendar",
+"PCE releases from October 2025 to mid February 2026 are left out: the shutdown moved them and no source here confirms the minute",
+"Fed Chair speeches and the Beige Book of 2023 and 2024 are missing (the Fed's calendar file skips those years)",
+"No official record of forecasts exists for free, so the hub cannot say whether a number was a surprise",
+"The tone is a word count, not an opinion: it was not compared with a paid or academic index",
+"Not opened on a real iPhone; checked in Chromium at phone and desktop size"]}

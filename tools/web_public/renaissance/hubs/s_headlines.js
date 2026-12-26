@@ -36,12 +36,17 @@ const hub = {
   text({ j, by, next }) {
     const top = j.kinds[0], stat = (k) => { put('s1', pts(k) + ' points'); put('s2', times(k.hi) + ' normal'); put('s3', times(k.after) + ' normal'); }, all = () => { put('big', times(top.loud)); put('bigK', 'normal, on ' + top.name + ' day'); stat(top); };
     all(); put('src', j.source); put('method', j.method); put('asof', H.md(j.data_day) + ', ' + j.data_day.slice(0, 4));
+    const about = (k) => {
+      const v = j.events.filter((e) => e.k === k.id), up = v.filter((e) => e.p5 > 0).length, a = next.find((x) => x.k === k.id);
+      return k.what + '. ' + (a ? 'Next: ' + wd(a.d) + ' ' + H.md(a.d) + ' at ' + clock(a.t) + ', usually about ' + pts(k) + ' points in 5 minutes. ' : 'Usually about ' + pts(k) + ' points in 5 minutes. ') + 'NQ was higher after them ' + up + ' of ' + v.length + ' times.';
+    };
     const chips = DOC.getElementById('hlChips');
     const chip = (id, name) => { const b = el('button', 'hl-chip', name); b.type = 'button'; b.setAttribute('aria-pressed', id ? 'false' : 'true'); b.addEventListener('click', () => choose(id)); b.dataset.id = id; chips.append(b); };
     chip('', 'All'); j.kinds.forEach((k) => chip(k.id, k.name));
     const choose = (id) => {
       chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
       const k = by[id]; if (k) { put('big', times(k.loud)); put('bigK', 'normal, ' + k.n + ' releases'); stat(k); } else all();
+      const one = DOC.querySelector('.hub-one'); if (one && one.lastChild) one.lastChild.textContent = k ? about(k) : hub.one({ j, by, next });
       pickKind(id);
     };
     hub.choose = choose;
@@ -63,6 +68,7 @@ const hub = {
     }
     const c = by.cpi, m = j.base, g = j.kinds.reduce((a, k) => [a[0] + k.go, a[1] + k.go_n], [0, 0]);
     if (c) put('mean', 'A stop that is normal on a quiet morning is tiny on CPI morning: at today\'s pace the first 5 minutes cover about ' + pts(c) + ' points, and one in ten is ' + times(c.hi) + ' a normal one. The next hour is usually ' + times(c.after) + ' as wide too.');
+    const q = j.loud_check; if (q && q.n) put('est', 'How good is "about N points"? Checked on ' + q.n + ' loud releases using only the ones before each: the real move was between half and double the estimate ' + Math.round(q.ok / q.n * 100) + '% of the time, and more than double it ' + Math.round(q.over / q.n * 100) + '%. Guessing a normal quiet day would fit ' + Math.round(q.plain / q.n * 100) + '%.');
     put('go', 'Does the first move keep going? On all releases the next 55 minutes went the same way ' + g[0] + ' of ' + g[1] + ' times (' + Math.round(g[0] / g[1] * 100) + '%). A coin gives 50%. The size is known in advance, the direction is not.');
     put('base', 'For comparison: ' + H.int(m.n) + ' quiet minutes with nothing on this list were twice as wide as normal ' + Math.round(m.x2 / m.n * 100) + '% of the time.');
   },
@@ -88,7 +94,7 @@ const hub = {
       vertexShader: VAR + `varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float b = born(); vS = smoothstep(0.2, 1.1, aP.w); float s = aP.w * (1.0 - pow(1.0 - b, 3.0)) * (1.0 + 0.16 * sin(b * 3.1416)); vec3 p = position * s + vec3(aP.x, 0.0, aP.z);
         vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * position); vV = normalize(-m.xyz); vC = aC; vL = position.y; vA = dim() * step(0.001, b) * (1.0 + 2.2 * (1.0 - b)); gl_Position = projectionMatrix * m; }`,
       fragmentShader: `varying vec3 vC; varying float vL; varying float vA; varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), mix(2.4, 6.0, vS));
-        float foot = pow(1.0 - vL, 7.0); float a = min(1.0, mix(0.06, 0.018, vS) + f * 0.95 + foot * mix(0.25, 0.10, vS)) * min(1.0, vA); vec3 k = vC * (0.34 + f * 0.75) + vec3(1.0) * f * f * 0.22; gl_FragColor = vec4(k * max(1.0, vA * 0.7), a); }` });
+        float foot = pow(1.0 - vL, 7.0); float a = min(1.0, mix(0.06, 0.004, vS) + f * 0.95 + foot * mix(0.25, 0.05, vS)) * min(1.0, vA); vec3 k = vC * (0.34 + f * 0.75) + vec3(1.0) * f * f * 0.22; gl_FragColor = vec4(k * max(1.0, vA * 0.7), a); }` });
     const bigI = [], smallI = []; ev.map((e, i) => i).sort((a, b) => pos[a].z - pos[b].z || rad[b] - rad[a]).forEach((i) => (ev[i].loud >= 3 ? bigI : smallI).push(i));      // far rows first, so the glass overlaps the right way
     /* the footprint: a soft ring on the ground */
     const flat = new THREE.PlaneGeometry(2, 2); flat.rotateX(-Math.PI / 2);
@@ -104,7 +110,7 @@ const hub = {
       fragmentShader: 'varying vec3 vC; varying float vL; varying float vA; void main(){ gl_FragColor = vec4((vC + 0.4) * vA * (1.0 - vL), 1.0); }' }));
     /* the ground: one thin line per kind, a tick per year */
     const gp = [], gc = [], seg = (a, b, x1, y1, k) => { gp.push(a, 0, b, x1, 0, y1); gc.push(k, k, k, k, k, k); };
-    Z.forEach((v) => seg(-W - 0.1, v, W + 0.1, v, 0.05)); const years = []; for (let y = +ev[0].d.slice(0, 4) + 1; y <= +ev[ev.length - 1].d.slice(0, 4); y++) { const x = X(y + '-01-01'); years.push([y, x]); seg(x, Z[0] + 0.5, x, Z[Z.length - 1] - 0.2, 0.035); }
+    Z.forEach((v) => seg(-W - 0.1, v, W + 0.1, v, 0.03)); const years = []; for (let y = +ev[0].d.slice(0, 4) + 1; y <= +ev[ev.length - 1].d.slice(0, 4); y++) { const x = X(y + '-01-01'); years.push([y, x]); seg(x, Z[0] + 0.5, x, Z[Z.length - 1] - 0.2, 0.02); }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
     scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
     /* labels */
@@ -127,7 +133,8 @@ const hub = {
       kick: wd(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ' · ' + clock(e.t) + ' ET', title: by[e.k].name, note: [e.note, e.with ? 'Same minute: ' + e.with.map((w) => (by[w] || { name: w }).name).join(', ') : ''].filter(Boolean).join('. ') || by[e.k].what,
       rows: [['First 5 minutes', H.pts(e.pts, 0) + ' points'], ['Against normal', times(e.loud)], ['After 5 minutes', sgn(e.p5) + '%'], ['After an hour', sgn(e.p60) + '%']] }));
     let acc = 0;
-    return { scene, camera, target, tags, picks, frame: { w: W + 0.75, h: 4.4 }, passes: [new Grade({ exposure: 1.5, vignette: 0.24, sat: 1.12 })],
+    const frame = { w: W + 0.75, h: 4.4 };
+    return { scene, camera, target, tags, picks, frame, resize(w) { frame.w = w >= 900 ? W + 1.9 : W + 0.75; frame.h = w >= 900 ? 5.2 : 4.4; }, passes: [new Grade({ exposure: 1.5, vignette: 0.24, sat: 1.12 })],
       update(t, dt) {
         const n = U.uNow; if (intro) { n.value += dt / 2.6; if (n.value >= 1.05) { n.value = 1.05; intro = false; } } else if (n.value !== to) { const d = to - n.value; n.value = Math.abs(d) < 0.003 ? to : n.value + d * (1 - Math.exp(-dt * 10)); }
         const w = kind ? 1 : 0; U.uDim.value += (w - U.uDim.value) * (1 - Math.exp(-dt * 8)); fall.visible = intro || n.value !== to || to < 1;

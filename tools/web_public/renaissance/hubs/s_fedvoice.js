@@ -82,7 +82,7 @@ const hub = {
     const yOf = (i) => y0 + i * STEP;
     /* ---- the stack: every ring a thin plate, its rim pushed by its own words */
     const V = n * (seg + 1) * 6, pos = new Float32Array(V * 3), nor = new Float32Array(V * 3), col = new Float32Array(V * 3), aux = new Float32Array(V * 4), ix = [];
-    const hot = new THREE.Color(0xf52818), cool = new THREE.Color(0x1f8dff), c = new THREE.Color(), base = new THREE.Color(), prof = new Float32Array(seg + 1), heat = new Float32Array(seg + 1), fresh = new Float32Array(seg + 1);
+    const hot = new THREE.Color(0xf5201f), cool = new THREE.Color(0x1f8dff), c = new THREE.Color(), base = new THREE.Color(), prof = new Float32Array(seg + 1), heat = new Float32Array(seg + 1), fresh = new Float32Array(seg + 1);
     let v = 0;
     rows.forEach((r, i) => {
       r.i = i; prof.fill(0); heat.fill(0); fresh.fill(0); const nw = r.words.length, rad = radius(r.tone);

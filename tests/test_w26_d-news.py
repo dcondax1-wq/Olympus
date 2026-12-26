@@ -99,6 +99,11 @@ def test_headlines_file():
     assert not re.search(r"pc_live|account", json.dumps(d).lower().replace("current-account", ""))
 
 
+def test_estimate_check_never_looks_ahead():
+    ev = [{"k": "a", "loud": 1.0}] * 8 + [{"k": "a", "loud": 10.0}]
+    assert L.forecast_check(ev) == {"n": 1, "ok": 0, "over": 1, "plain": 0}
+
+
 def test_pages():
     for i in ("fedvoice", "headlines"):
         with open(os.path.join(HUBS, i + ".html"), encoding="utf-8") as fh:

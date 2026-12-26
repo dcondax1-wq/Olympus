@@ -143,9 +143,9 @@ def feed(txt: str, src: str) -> list:
         except (TypeError, ValueError, IndexError):
             continue
         x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(g("description")))).strip()
-        m = re.match(r"(.{40,260}?[a-z0-9%)][.])(?=\s+[A-Z]|$)", x)
+        m = re.match(r"(.{40,420}?[a-z0-9%)][.])(?=\s+[A-Z]|$)", x)
         out.append({"t": t.isoformat(timespec="minutes"), "src": src, "h": re.sub(r"\s+", " ", g("title"))[:110],
-                    "x": (m.group(1) if m else x[:200]).replace(" , ", ", "), "url": g("link")})
+                    "x": (m.group(1) if m else x[:420]).replace(" , ", ", "), "url": g("link")})
     return out
 
 
@@ -175,7 +175,10 @@ def repo_next(path: str, today: str) -> list:
 
 
 def clip(s: str) -> str:
-    return re.sub(r"\s*\([^)]*\)\*?", "", s)[:230]
+    """one plain sentence: no brackets, no 'according to ... released today by', never cut inside a word"""
+    s = re.sub(r"\s*\([^)]*\)\*?", "", s)
+    s = re.sub(r",? according to (?:(?!, ).){0,60}? released today by the U\.?S?\.? ?Bur.*$", ".", s)
+    return s if len(s) <= 230 else re.sub(r"[\s,;]+\S*$", "", s[:226]) + " ..."
 
 
 # ---------------------------------------------------------------- how loud
@@ -218,6 +221,19 @@ class Loud:
             return None
         return {"pts": round(w5[0], 1), "loud": round(w5[0] / statistics.median(q5), 2), "after": round(w60[0] / statistics.median(q60), 2),
                 "p5": round((w5[2] - w5[1]) / w5[3] * 100, 2), "p60": round((w60[2] - w60[1]) / w60[3] * 100, 2)}
+
+
+def forecast_check(ev: list, need: int = 8) -> dict:
+    """is 'about N points' any good? For each release only the EARLIER ones of its kind count: guess = their middle loudness x the normal size
+    then (pts / loud). Right = the real move was between half and double the guess; `plain` = the same for guessing a normal quiet day."""
+    past, n, ok, plain, over = {}, 0, 0, 0, 0
+    for e in ev:
+        v = past.setdefault(e["k"], [])
+        if len(v) >= need and e["loud"] > 0:
+            r = e["loud"] / statistics.median(v)
+            n += 1; ok += 0.5 <= r <= 2; over += r > 2; plain += 0.5 <= e["loud"] <= 2
+        v.append(e["loud"])
+    return {"n": n, "ok": ok, "over": over, "plain": plain}
 
 
 def build(old: dict | None, offline: bool = False, now: dt.datetime | None = None, cache: str = "", get=None, bars: dict | None = None) -> dict:
@@ -340,6 +356,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
            "method": "Loud = NQ's high to low in the first 5 minutes / the usual size of those same 5 minutes on the last 60 weekdays without a release.",
            "data_day": ev[-1]["d"] if ev else None, "kinds": kinds, "events": ev, "dates": {k: [r for r in v] for k, v in dates.items()}, "landed": landed,
            "soon": soon, "next": nxt[:14], "base": {"n": len(q), "x2": sum(a >= 2 for a in q), "p90": round(sorted(q)[int(0.9 * (len(q) - 1))], 2) if q else None},
+           "check": forecast_check(ev), "loud_check": forecast_check([e for e in ev if e["k"] in {k["id"] for k in kinds if k["loud"] >= 2.5}]),
            "sources": src}
     if kinds:
         k, lo = kinds[0], kinds[-1]
