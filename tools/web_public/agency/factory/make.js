@@ -35,7 +35,7 @@ function order() {
   return [...good, ...Object.keys(bundle.looks).filter((k) => !good.includes(k))].map((id, i) => ({ id, fit: i === 0 ? 'Best fit' : i < good.length ? 'Also good' : '' }));
 }
 const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && e.target._load) { const f = e.target._load; e.target._load = null; f(); } }, { rootMargin: '400px' });
-const fit = (pv) => { const f = pv.querySelector('iframe'); if (f) f.style.transform = `scale(${pv.clientWidth / 402})`; };
+const fit = (pv) => pv.querySelectorAll('iframe').forEach((f) => { f.style.transform = `scale(${pv.clientWidth / 402})`; });
 const sizes = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
 function wall() {
   const g = ++gen, grid = $('#grid'), old = new Map([...grid.children].map((c) => [c.dataset.look, c]));
@@ -108,7 +108,8 @@ async function zipSite(mode) {
 $('#save').onclick = () => {
   const s = current.s, n = Object.keys(current.files).filter((f) => f.endsWith('.html')).length;
   $('#s-text').textContent = `${s.name}: ${n} pages in the look ${bundle.looks[current.id].label}.`;
-  $('#s-live').disabled = s.sample; $('#s-live').textContent = s.sample ? 'Live copy: real clients only' : 'Live copy'; $('#s-live').style.opacity = s.sample ? '.55' : '';
+  const fake = /555\D?01\d\d|example\.(com|org|net)/i.test(JSON.stringify(intake));   // example details never go online
+  $('#s-live').disabled = s.sample || fake; $('#s-live-t').textContent = s.sample ? 'Not for a made-up client.' : fake ? 'Still has example details (555 number or example.com). Change them first.' : 'Only after the client read it and said yes. The form sends, search engines may list it.';
   $('#sheet').hidden = false; $('#s-prev').focus();
 };
 $('#s-no').onclick = () => { $('#sheet').hidden = true; $('#save').focus(); };

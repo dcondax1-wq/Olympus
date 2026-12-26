@@ -35,7 +35,7 @@
 <label>Real reviews, one per line<textarea name="reviews" rows="3" placeholder="What they wrote | Their name | Google"></textarea><small>Word for word, with the name. Lines without a name are left out.</small></label>
 <div class="two"><label>Web address<input name="domain" inputmode="url"></label><label>License number<input name="license"></label></div>
 <label>Online booking link<input name="booking_url" inputmode="url" placeholder="https://"></label>
-<div class="two"><label class="pick">Their colour<span class="color"><input type="color" name="color" value="#1f6b3a" aria-label="Their colour"><button type="button" class="b" id="nocolor">Use the look's own</button></span></label>
+<div class="two"><label class="pick">Their color<span class="color"><input type="color" name="color" value="#1f6b3a" aria-label="Their color"><button type="button" class="b" id="nocolor">Use the look's own</button></span></label>
 <label class="pick">Logo<input type="file" id="logo" accept="image/*"></label></div>
 <label class="pick">Photos of their work (up to 6)<input type="file" id="photos" accept="image/*" multiple><small id="ph-note">Made smaller on this phone. Kept until you close the page.</small></label>
 </form>
@@ -51,9 +51,10 @@
 <div class="seg" role="group" aria-label="Screen"><button type="button" data-w="phone" aria-pressed="true">Phone</button><button type="button" data-w="desk" aria-pressed="false">Computer</button></div>
 <button type="button" class="b p" id="save">Save site</button></div>
 <div class="stage" id="stage"></div>
-<div class="sheet" id="sheet" hidden><h3>Save this site</h3><p id="s-text"></p>
-<div class="row"><button type="button" class="b p" id="s-prev">Preview copy</button><button type="button" class="b" id="s-live">Live copy</button><button type="button" class="b" id="s-intake">Client file</button><button type="button" class="b" id="s-no">Close</button></div>
-<p class="note">Preview: a bar says it is a preview, search engines are kept out, the form sends nothing. Live: only after the client said yes. Client file: makes the rest of their kit.</p></div>
+<div class="sheet" id="sheet" role="group" aria-labelledby="s-h" hidden><div class="shead"><h3 id="s-h">Save this site</h3><button type="button" class="b x" id="s-no" aria-label="Close">&times;</button></div><p id="s-text" class="note"></p>
+<button type="button" class="opt" id="s-prev"><b>Preview, to show the client</b><span>A bar says it is a preview. Hidden from search. The form sends nothing.</span></button>
+<button type="button" class="opt" id="s-live"><b>Live website</b><span id="s-live-t"></span></button>
+<button type="button" class="opt" id="s-intake"><b>Client file</b><span>Their facts in one file. The rest of their kit is made from it.</span></button></div>
 </dialog>
 <dialog id="pastebox" aria-labelledby="h-paste"><form method="dialog"><h3 id="h-paste">Paste an intake</h3><textarea id="paste-t" rows="8" aria-label="Intake text"></textarea><p class="note" id="paste-e" role="alert"></p><div class="row"><button class="b p" id="paste-ok" value="ok">Use it</button><button class="b" value="no">Cancel</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

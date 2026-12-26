@@ -1,0 +1,13 @@
+{"lane":"a-factory","done":false,
+"summary":"One client form now becomes a finished website: 9 pages, 12 different looks, ready in under a second, on the computer or on your phone.",
+"items":[
+{"t":"Site maker page: 9 made-up trades (plumber, dentist, barber, landscaper, bakery, auto repair, law, gym, salon) shown live in all 12 looks. Tap one to walk through it, then save it as one file.","k":"new","p":"tools/web_public/agency/factory/make.html"},
+{"t":"Command for the delivery lane: one intake file in, the whole site out, plus a list of what still has to be asked and the client's color, ink, paper and mark letters for the rest of the kit.","k":"new","p":"agency/build_site.py --intake FILE --out DIR"},
+{"t":"Every site has home, services, towns or reviews, about, contact with form and quick answers, privacy, terms, accessibility, thank-you and not-found pages, map links, business data for Google and a light/dark button.","k":"new","p":"agency/templates/multi/"},
+{"t":"Lighthouse on this machine (simulated phone, local server, preview copies): speed 99 to 100, accessibility 100 and best practices 100 on the looks measured; each home page is 63 to 84 KB. A live server will be slower. The search score reads 60 only because previews are hidden from search on purpose.","k":"test","p":"agency/templates/multi/"},
+{"t":"288 page checks for accessibility across the 12 looks, phone and computer, light and dark: no problems left, no sideways scroll.","k":"test","p":"agency/templates/multi/"},
+{"t":"The phone and the computer write the same site byte for byte (96 sites compared).","k":"test","p":"tests/test_w26_a_factory.py"},
+{"t":"Opening hours like 'Mon, Wed, Fri 9am-1pm' were read wrong. Fixed for the older site tools too.","k":"fix","p":"agency/hours.py"}
+],
+"wire":["tools/web_public/renaissance/agency.html: link to ../agency/factory/make.html (Site maker). It is already linked from ../agency/factory/index.html."],
+"left":["Speed is measured on this machine only, not on a live address.","The live copy's form needs the client's email or form service chosen before launch; BEFORE_LAUNCH.txt lists it.","The privacy, terms and accessibility pages are plain-word starting texts; the client should read them, and a lawyer where it matters."]}
