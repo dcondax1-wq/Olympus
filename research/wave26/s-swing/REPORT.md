@@ -1,7 +1,7 @@
 # Holding for days against simply holding (s-swing, 12-26)
 
 **Answer: nothing passed. 0 of 18 well-known rules (54 variants) beat simply holding the Nasdaq by the bars written down before the run.**
-The best honest use of a trend rule is smaller crashes, not more money. This is a test on old prices, not advice, and nothing changes live.
+One thing did hold up when attacked: slow trend rules cut the worst crash by about a third to a half. That costs money, it does not make it. This is a test on old prices, not advice, and nothing changes live.
 No effect on evals or the first payout: MFFU does not allow holding overnight, so this is only about own money one day.
 
 | Question | Result |
@@ -50,13 +50,29 @@ $10,000 from June 1972 to 24 Dec 2026, costs in, before tax. "After the book" = 
 ![faded](../../design/wave-1226/s-swing/faded.webp)
 
 ## The three near misses, attacked
-**1. The 200-day rule cuts crashes. That part looks real, but it is not proven.**
-- It lost less than holding in all 7 big drops: 1973-74 +3% against -60%, 2000-02 -48% against -78%, 2007-09 -17% against -55%, 2021-22 -9% against -36%.
-- With the same worst drop, simply holding less stock (56%, rest in T-bills) made 8.4% a year; the rule made 11.4%. True in both halves.
-- 105 other settings (100 to 300 days, 1 to 5 days late): the worst drop is a third smaller in 100% of them in 1972-98 and 84% in 1999-2026.
-  More money than holding in both halves: only 45%. In Japan too: -41% against -82%.
-- Against it: it failed the "smoother" bar. The 1999-2026 drop was -52.2% (needed -52.0%), the 150-day neighbour fell 59%, and on return for the risk taken the best of
-  54 random timings does as well 14% of the time.
+**1. Slow trend rules cut the big crashes. This is the one effect that beat random timing, but it was checked after the first results, so it is a strong lead, not a pass.**
+- The 200-day rule lost less than holding in all 7 big drops: 1973-74 +3% against -60%, 2000-02 -48% against -78%, 2007-09 -17% against -55%, 2021-22 -9% against -36%.
+- Worst drop against 2,000 random timings with the same time in the market (p = chance, best of 4 rules counted):
+
+| Market | Hold | 200-day rule | Golden cross (50 / 200) | Random timing, middle |
+|---|---|---|---|---|
+| Nasdaq 1972-2026 | -78% | -52% (p 0.13) | -39% (p 0.02) | -70% |
+| Nasdaq-100 1987-2026 | -83% | -39% (p 0.001) | -40% (p 0.001) | -77% |
+| Japan 1972-2026 | -82% | -41% (p 0.01) | -46% (p 0.02) | -73% to -74% |
+
+- The price, $10,000 after tax:
+
+| | since 1972 | since 1999 | worst drop |
+|---|---|---|---|
+| Hold everything | $1.99M | $121,000 | -78% |
+| Half holding, half 200-day rule | $1.68M | $104,000 | -60% to -63% |
+| 200-day rule | $1.38M | $86,000 | -52% |
+| Hold 56%, rest in T-bills | $0.56M | $60,000 | -52% |
+
+- So for someone who cannot sit through a -78%, the rule beat simply holding less. For someone who can, holding won.
+- 105 other settings (100 to 300 days, 1 to 5 days late): worst drop a third smaller in 100% of them in 1972-98 and 84% in 1999-2026. More money than holding in both halves: only 45%.
+- Against it: the 200-day rule failed the "smoother" bar set in advance. The 1999-2026 drop was -52.2% (needed -52.0%), the 150-day neighbour fell 59%, and on return for
+  the risk taken the best of 54 random timings does as well 14% of the time. There are only 7 big drops to learn from.
 - Its extra money is mostly from 1972 to 1986, when index prices were stale (day-to-day follow-through +0.32, now -0.10). Nobody could trade that.
 
 **2. Out in September is luck.** One month has to be the worst. The best of 12 months does this well by chance 21% of the time. Without 2000, 2001 and 2008 the gap falls from 1.2% to 0.3% a year.
@@ -84,8 +100,8 @@ Holding the index itself lost money in 23% of 1-year stretches, 10% of 5-year, 5
 - "After the book" also means other markets and other years. Part of the fade can be luck.
 
 ## Checks
-- Rules, costs and pass bars were committed before the first run (`a3709da1`), addendum A before any rule was scored. Addenda B, C and D came after results and can only explain.
+- Rules, costs and pass bars were committed before the first run (`a3709da1`), addendum A before any rule was scored. Addenda B to E came after results and can only explain.
 - No look-ahead: cutting off the future changes no past position in any of the 54 variants (`tests/test_w26_s-swing.py`).
 - Holding, four index rules and the MNQ 200-day run were rebuilt from the raw files with separate code: same numbers.
-- Tries counted: 54 rule variants, 4 savings plans, 210 wobble cells, 19 check days, 12 months.
-- Re-run: `python -X utf8 research/wave26/s-swing/run.py`, then `follow.py`, `stress.py`, `attack.py`, `chart.py` (under a minute; downloads FRED files, not committed).
+- Tries counted: 54 rule variants, 4 savings plans, 210 wobble cells, 19 check days, 12 months, 16 crash checks.
+- Re-run: `python -X utf8 research/wave26/s-swing/run.py`, then `follow.py`, `stress.py`, `attack.py`, `insure.py`, `chart.py` (about a minute; downloads FRED files, not committed).

@@ -1,7 +1,7 @@
 {
  "lane": "s-swing",
- "done": false,
- "summary": "0 of 18 well-known swing rules beat simply holding the Nasdaq: $10,000 held since 1972 became $1.99M after tax, the 200-day rule $1.38M.",
+ "done": true,
+ "summary": "0 of 18 well-known swing rules beat simply holding the Nasdaq: $10,000 held since 1972 became $1.99M after tax, the 200-day rule $1.38M, though with a much smaller worst crash (-52% against -78%).",
  "items": [
   {
    "t": "18 swing rules (54 variants) tested against simply holding since 1972: 0 pass",
@@ -14,7 +14,12 @@
    "p": "research/wave26/s-swing/REPORT.md"
   },
   {
-   "t": "The 200-day rule does cut crashes: worst drop -52% against -78%, less loss in all 7 big drops, Japan -41% against -82%. Not proven (luck check 14%)",
+   "t": "Slow trend rules do cut crashes: worst drop -52% (200-day) and -39% (golden cross) against -78% held, better than random timing on the Nasdaq-100 and Japan too. Checked after the first results: a lead, not a pass",
+   "k": "result",
+   "p": "research/wave26/s-swing/REPORT.md"
+  },
+  {
+   "t": "Same worst crash, after tax, from $10,000 since 1972: 200-day rule $1.38M, holding 56% with the rest in T-bills $0.56M",
    "k": "result",
    "p": "research/wave26/s-swing/REPORT.md"
   },
@@ -70,7 +75,7 @@
   }
  ],
  "wire": [
-  "docs/TESTED_AND_REJECTED.md, new top line: - 2026-12-26 WAVE26 s-swing holding for days against simply holding, own money (`research/wave26/s-swing/`, PREREG a3709da1, 54 variants, Nasdaq Composite 1972-2026 + NQ 2021-26, costs in): 0 of 18 rules pass. 200-day rule $1.38M against $1.99M held after tax from $10,000, 0 of 27 start years since 1990 ahead, worst drop -52% against -78% (family luck 0.14); turn of the month -5.4% a year after 1988; dips $56k-$131k against $2.33M; out in September = luck (best of 12 p 0.21); 2x above the 200-day beats holding but drops 82% (luck 0.42). REJECTED as a money maker; trend rule = crash insurance, unproven."
+  "docs/TESTED_AND_REJECTED.md, new top line: - 2026-12-26 WAVE26 s-swing holding for days against simply holding, own money (`research/wave26/s-swing/`, PREREG a3709da1, 54 variants, Nasdaq Composite 1972-2026 + NQ 2021-26, costs in): 0 of 18 rules pass. 200-day rule $1.38M against $1.99M held after tax from $10,000, 0 of 27 start years since 1990 ahead, worst drop -52% against -78% (family luck 0.14); turn of the month -5.4% a year after 1988; dips $56k-$131k against $2.33M; out in September = luck (best of 12 p 0.21); 2x above the 200-day beats holding but drops 82% (luck 0.42). REJECTED as a money maker; trend rules = crash insurance only (worst drop beats random timing, best-of-4 p 0.13 / 0.02 Nasdaq, 0.001 Nasdaq-100, 0.01 / 0.02 Japan for 200-day / golden cross; post hoc)."
  ],
  "left": [
   "ES since 2021 cannot be tested: the daily file starts in April 2025",

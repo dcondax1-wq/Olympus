@@ -35,6 +35,9 @@ def main():
     assert all(m1[i] == (b[i] == 0 or a[i] < 3) for i in range(len(m1)))
     R = json.load(open(os.path.join(LAB, "results.json")))
     assert R["variants"] == 54 and not any(v["MONEY"] or v["SMOOTH"] for v in R["verdict"].values())
+    M = json.load(open(os.path.join(LAB, "insure.json")))["money"]["1972-26"]; rep = open(os.path.join(LAB, "REPORT.md"), encoding="utf-8").read()
+    for v in (M["hold"][1], M["T1"][1], M["half_half"][1], M["hold_56"][1]):
+        assert f"${v / 1e6:.2f}M" in rep, v
     print("ok: 54 variants see no future, money maths checked twice, 0 of 18 pass")
 
 
