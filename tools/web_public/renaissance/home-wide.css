@@ -38,12 +38,18 @@
   .hs .ha-body > .hs-sec { padding-left: 0; padding-right: 0; padding-top: 44px; }
   .ha-body > .ha-places { grid-column: 1 / -1; grid-row: 1; }
   .ha-body > #haAll { grid-column: 2; grid-row: 2 / span 5; }
+  /* an open list scrolls inside itself, so 64 pages never leave the other half empty */
+  .hs #wall .hs-fold[open]::details-content { max-height: 432px; overflow-y: auto; overscroll-behavior: auto; padding-right: 14px; scrollbar-width: thin; scrollbar-color: var(--hs-ink3) transparent; }
   html[data-hs="home"] .ha-body > .ha-bot { margin: 20px 0 0; }
   .ha-body > .ha-foot { padding: 14px 0 0; max-width: 52ch; }
   .hs .hs-h h2 { font-size: 24px; }
   .hs .ha-body .hs-h { align-items: center; min-height: 44px; }
   .hs .ha-foot a { display: flex; width: max-content; }
   .hs .hs-tile[data-id="trading"] > :is(img, video) { object-position: 50% 8%; }
+}
+@media (min-width: 700px) and (max-width: 819px) {   /* a small tablet: the next step on its own line, search under it */
+  .hs > .hs-next, .hs > .ha-find { grid-column: 1 / -1; margin-left: var(--hs-gut); margin-right: var(--hs-gut); }
+  .hs > .ha-find { margin-top: 12px; height: 56px; }
 }
 /* words left, mountain right needs room; an upright iPad keeps the mountain in the middle and the words under it */
 @media (min-width: 700px) and (max-width: 999px) {
