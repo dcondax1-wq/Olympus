@@ -176,7 +176,7 @@ const INTENTS = [
   ['gmail', (n) => /\bgmail\b|\bunread\b|\b(new|any) e-?mails?\b|\bmy (inbox|e-?mails?)\b|\bhow many e-?mails?\b|\bcheck (my )?e-?mail\b/.test(n)],
   ['work', (n) => !R(ACCTW).test(n) && !/\b(replace|quit|lose|leave|find|get|got|new|better|dream) (me at )?(my |a |the |this )?(\w+ )?job\b/.test(n) && R('\\bshifts?\\b|\\bwhen do i (work|start work|go to work|go in to work|get off work|get off|finish work|clock in|clock out)\\b'
     + '|\\b(do|am) i (work|working|have work)\\b|\\bwork schedule\\b|\\bmy (next )?(work|job)( schedule| shift)?\\b|\\bwhat time (do i (start work|get off|go to work)|is my shift)\\b|\\b(done|finished|off|out) (with |at |from |of )?(my )?work\\b|\\bwhen am i (off|done|free|working)\\b').test(n)],
-  ['bills', (n) => /\bbills?\b|\bsubscriptions?\b|\bwhat do i owe\b|\bautopay\b|\b(rent|mortgage|car payment|phone bill|utilities) (due|is due|this month)\b/.test(n) && !/\bdollar bills?\b/.test(n)],
+  ['bills', (n) => /\bbills?\b|\bsubscriptions?\b|\bwhat do i owe\b(?!.*\b(?:tax|taxes|irs|mffu)\b)|\bautopay\b|\b(rent|mortgage|car payment|phone bill|utilities) (due|is due|this month)\b/.test(n) && !/\bdollar bills?\b/.test(n)],
   ['dates', (n) => R('\\bbirthdays?\\b|\\banniversar(y|ies)\\b|\\bimportant dates\\b|\\bmy dates\\b|\\b(licen[cs]e|registration|insurance|passport|lease|inspection)\\b.*\\b(expire[sd]?|expiring|expiry|expiration|due|renew\\w*|run out|up for renewal)\\b'
     + '|\\b(when|what) (does|do|is|are) my (licen[cs]e|registration|insurance|passport|lease)\\b').test(n)],
   ['personal', (n) => R('\\bpersonal (notes?|card|page|tab|summary|stuff|info|strip|today)\\b|\\bnotes? (on|in) (my )?personal\\b'

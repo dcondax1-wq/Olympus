@@ -257,6 +257,10 @@ check('j. after the deadlines, or with no clock on file, it says nothing (the or
 const k7 = RL.model({ home: {}, lite: null, money: null, dec: null, news: null, off: { days: [] }, board: null, bars: [], feedOk: true, review: FILES['nq/week_review.json'], now: Date.parse('2026-12-26T17:00:00Z') }).k7;
 check('j. the live model names who is due first, in words', !k7 || (k7.dueNames.join() === 'ATLAS 25K,Rapid EOD 25K' && k7.names.includes('Rapid EOD 25K #2')), k7);
 
+// k. 12-26: "what do i owe in taxes" read his private bills out; it is the tax rule's question
+const CN = await import(pathToFileURL(path.join(WEB, 'jarvis', 'connect.js')).href);
+if (typeof CN.match === 'function') check('k. owing taxes is not the bills; owing is', CN.match('what do i owe in taxes') !== 'c_bills' && CN.match('what do i owe') === 'c_bills', [CN.match('what do i owe in taxes'), CN.match('what do i owe')]);
+
 const ok = results.filter(Boolean).length;
 console.log(`\n${ok}/${results.length} passed`);
 process.exit(ok === results.length ? 0 : 1);
