@@ -157,11 +157,13 @@ new MutationObserver(() => { mount(); run1(); }).observe(R, { attributes: true, 
 /* ------------------------------------------------------------------ today's files (now.js of the page's one JARVIS, asked once a minute) */
 let SAY = null, W = null, N = null, at = 0, busy = null;
 const model = () => (window.REN && window.REN.last ? window.REN.last.m : null);
+let hearing = false;      // the watch: ready a moment after the page (its pack loads later), so he waits for it here and draws again
+async function hearWatch(J) { if (hearing) return; hearing = true; try { for (let i = 0; i < 40 && !J.watch; i++) await new Promise((r) => setTimeout(r, 250)); if (J.watch && !SAY) { const x = await J.watch.speak(); J.watch.visit(); if (x) { SAY = { ...x, day: W && W.today }; draw(); } } } catch (e) { /* the plain line stays */ } hearing = false; }
 function read(force) {
   if (busy) return busy; if (!force && W && Date.now() - at < 60e3) return Promise.resolve();
   busy = (async () => {
     const J = window.JARVIS_SMART; if (!J) return; await J.ready; if (!J.now) return;
-    const r = await Promise.all([J.now.world(), J.now.night()]); W = r[0]; N = r[1]; at = Date.now(); if (J.watch && !SAY) { SAY = await J.watch.speak().catch(() => null); J.watch.visit(); }
+    const r = await Promise.all([J.now.world(), J.now.night()]); W = r[0]; N = r[1]; at = Date.now(); if (SAY && SAY.day !== W.today) SAY = null; if (!SAY) hearWatch(J);
   })().catch(() => {}).then(() => { busy = null; });
   return busy;
 }
