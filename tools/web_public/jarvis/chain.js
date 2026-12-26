@@ -526,7 +526,7 @@ export function createJarvis(opts) {
     return r;
   }
   // what he means (talk.js): asked before the rules, after a refusal and a sum. A change waiting for his "yes" goes first, and so does a newer pack that owns the question
-  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
+  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|othermkt|legit|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
   const OLD_PACKS = /^(site|reach|act|eyes|visuals|world|tools)$/;
   const lineIn = async (q, rx) => { const r = await within(order(q, {}), 9000), m = r && rx.exec(r.text); return m ? m[0] : ''; };
   async function talkTo(t, opt) {
