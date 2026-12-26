@@ -105,6 +105,8 @@
             b.bar.scale.y = hh; b.bar.position.y = hh / 2; b.edge.scale.y = hh; b.edge.position.y = hh / 2; b.cap.position.y = hh + 0.04;
             b.cap.scale.setScalar(0.45 + (i === hl ? 0.3 : 0) + (k.still ? 0 : Math.sin(t * 2.5 + i) * 0.05));
             lb.place(b.tag, v.set(b.g.position.x, hh + 0.25, b.g.position.z).applyMatrix4(deck.matrixWorld), cam, Wd, Ht, 0, -14);
+            var bz = v.set(b.g.position.x, 0, b.g.position.z).applyMatrix4(deck.matrixWorld), behind = bz.z < 0 && Math.abs(bz.x) < 1.05;   // behind the orb: its label would sit on the glass
+            if (b.hid !== behind) { b.hid = behind; b.tag.style.opacity = behind ? '0' : ''; }
           });
           if (msg) lb.place(msg, v.set(0, -0.15, 0), cam, Wd, Ht, 0, 0);
           if (sparks) sparks.material.uniforms.t.value = t;

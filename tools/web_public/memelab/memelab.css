@@ -80,3 +80,17 @@ select, .max input { appearance: none; -webkit-appearance: none; min-height: 46p
   .app { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 56px; padding: 0 32px 64px; } html { scroll-padding-top: 0; } .side { display: block; position: sticky; top: 20px; align-self: start; padding-top: 20px; } .brand { display: block; padding-bottom: 20px; } #nav { position: static; display: block; border: 0; } #nav a { place-items: center start; padding: 0; font-size: 16px; border: 0; margin: 0; } #nav a[aria-current] { color: var(--ice); }
   .sys { display: block; margin-top: 24px; font-size: 13px; color: var(--mut); } .sys b { display: block; color: var(--ink2); font-weight: 550; } .score { top: 0; padding-top: 16px; }
 }
+
+/* 2026-12-26 (home-labs): the hundred coins are coins: lit from above left, the dead ones sunk into the page, the one that won gives light.
+   They land once, row by row, when the page opens; no motion with reduced motion. */
+.grid100 { padding: 2px; }
+.grid100 i { background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--ash) 72%, #fff) 0, var(--ash) 42%, color-mix(in srgb, var(--ash) 58%, #000) 100%); box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .3); }
+.grid100 .part { background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--part) 60%, #fff) 0, var(--part) 45%, color-mix(in srgb, var(--part) 62%, #000) 100%); }
+.grid100 .win { background: radial-gradient(circle at 34% 26%, #fff 0, var(--upT) 42%, color-mix(in srgb, var(--upT) 72%, #000) 100%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--upT) 55%, transparent), 0 0 14px 2px color-mix(in srgb, var(--upT) 55%, transparent); }
+.strip i { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -4px 6px -3px rgba(0, 0, 0, .3); }
+@media (prefers-reduced-motion: no-preference) {
+  .grid100 i { animation: coin-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .grid100 i:nth-child(n+21) { animation-delay: 50ms; } .grid100 i:nth-child(n+41) { animation-delay: 100ms; } .grid100 i:nth-child(n+61) { animation-delay: 150ms; } .grid100 i:nth-child(n+81) { animation-delay: 200ms; }
+  @keyframes coin-in { from { opacity: 0; transform: translateY(-8px) scale(.8); } }
+}
+.k-n span { line-height: 1.35; }

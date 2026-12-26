@@ -26,7 +26,7 @@ export const TFS = [[5, '5m'], [15, '15m'], [60, '1h'], [240, '4h'], [1380, '1D'
 const SHOW = { 5: 120, 15: 110, 60: 100, 240: 90, 1380: 30 };
 export async function nq(el, o = {}) {
   const feed = o.feed, box = h('div.nqc-canvas', { style: o.height ? { height: o.height } : null }), leg = h('div.nqc-leg.num', { 'aria-hidden': 'true' }), names = h('div.nqc-names'); el.classList.add('nqc'); fill(el, box, leg, names);
-  const B = await base(box, { options: { rightPriceScale: { scaleMargins: { top: 0.09, bottom: 0.16 } }, timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 4, minBarSpacing: 1.2 } } }), { chart, L } = B;
+  const B = await base(box, { options: { rightPriceScale: { entireTextOnly: true, scaleMargins: { top: 0.09, bottom: 0.16 } }, timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 4, minBarSpacing: 1.2 } } }), { chart, L } = B;
   const shade = chart.addSeries(L.AreaSeries, { priceScaleId: 'bg', lastValueVisible: false, priceLineVisible: false, lineType: 1, lineVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 1 } }) }); chart.priceScale('bg').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
   const vol = chart.addSeries(L.HistogramSeries, { priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false, priceFormat: { type: 'volume' } }); chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.87, bottom: 0 }, visible: false });
   const series = chart.addSeries(L.CandlestickSeries, { priceFormat: { type: 'price', precision: 2, minMove: 0.25 }, priceLineStyle: 2 });

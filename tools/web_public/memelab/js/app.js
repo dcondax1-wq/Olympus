@@ -246,8 +246,8 @@ async function start() {
   main.replaceChildren(...made); for (const s of made) if (s.ready) s.ready();
   const nav = $('#nav'); for (const [id, w] of NAV) { const a = h('a', '', w); a.href = '#' + id; nav.append(a); }
   const mark = id => { for (const a of nav.children) if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
-  let q = 0; const spy = () => { q = 0; let cur = null; for (const [id] of NAV) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top < innerHeight * .35) cur = id; } mark(cur); }; addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(spy); }, { passive: true }); spy();
-  if (on(D.sources)) $('#sys').append(h('b', '', 'Paper only'), 'Built ' + when(D.sources.built));
+  let q = 0; const spy = () => { q = 0; let cur = NAV[0][0]; for (const [id] of NAV) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top < innerHeight * .35) cur = id; } mark(cur); }; addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(spy); }, { passive: true }); spy();
+  if (on(D.sources)) $('#sys').append(h('b', '', 'No wallet connected'), 'Built ' + when(D.sources.built));
   if (location.hash.length > 1) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView(); }
 }
 start();
