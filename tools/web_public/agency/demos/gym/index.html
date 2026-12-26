@@ -26,11 +26,11 @@
 .sets{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sets th{font-weight:650;font-size:.875rem;text-align:left;color:var(--soft);padding:0 8px 8px 0;border-bottom:2px solid var(--ink)}
 .sets td{padding:14px 8px 14px 0;border-bottom:1px solid var(--line);vertical-align:middle}.sets td:first-child{font:400 1.375rem/1 var(--display);white-space:nowrap}.sets .pl{display:flex;gap:3px;align-items:center;height:44px}.pl i{display:block;width:9px;border-radius:2px}
 .sets tr:last-child td{border-bottom:0;color:var(--hot)}
-.week{counter-reset:d;display:grid;gap:0;margin-top:40px;border-top:2px solid var(--ink)}.week li{display:grid;grid-template-columns:4.2em 1fr;gap:4px 16px;padding:22px 0;border-bottom:1px solid var(--line)}.week b{font:400 1.0625rem/1.4 var(--display)}.week p{color:var(--soft);grid-column:2}
-@media(min-width:900px){.week li{grid-template-columns:9em 18em 1fr;align-items:baseline}.week p{grid-column:3}}
+.week{margin-top:40px;display:grid;gap:36px}.week li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:6px 20px;align-items:center}.pt{grid-row:1/3;justify-self:center;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,var(--bg) 0 7%,#c9ced3 7.500% 12%,transparent 12.500%),radial-gradient(circle,transparent 60%,rgba(255,255,255,.85) 60.500% 62.500%,transparent 63%),radial-gradient(circle,rgba(0,0,0,.16) 0 44%,transparent 44.500%),var(--c);box-shadow:inset 0 0 0 1.500px rgba(0,0,0,.22);display:block}.week small{font:400 1rem/1 var(--display);color:var(--soft);display:block;margin-bottom:8px}.week p{color:var(--soft);align-self:start;max-width:30em}.week h3{align-self:end}
+@media(min-width:900px){.week{grid-template-columns:repeat(4,1fr);gap:32px}.week li{grid-template-columns:1fr;grid-template-rows:232px auto auto;gap:0;align-content:start}.week h3{align-self:start}.pt{grid-row:1;justify-self:start;align-self:end;margin-bottom:28px;width:calc(var(--s)*2);height:calc(var(--s)*2)}.week p{margin-top:8px}}
 .rules{background:var(--accent);color:#fff}.rules ol{margin-top:36px;display:grid;gap:20px;counter-reset:r;font:650 clamp(1.25rem,4.6vw,1.75rem)/1.25 var(--body);letter-spacing:-.015em}@media(min-width:900px){.rules ol{grid-template-columns:1fr 1fr;gap:28px 80px}}
 [data-t=dark] .rules{background:#a5131a}
-.find{display:grid;gap:36px}@media(min-width:900px){.find{grid-template-columns:1fr 1fr;gap:80px}}.hrs{display:grid;grid-template-columns:1fr auto;gap:0}.hrs>*{padding:12px 0;border-bottom:1px solid var(--line)}.hrs dd{font-weight:650;font-variant-numeric:tabular-nums}
+.find{display:grid;gap:36px}@media(min-width:900px){.find{grid-template-columns:1fr 1fr;gap:80px}}.hrs{align-content:start;display:grid;grid-template-columns:1fr auto;gap:0}.hrs>*{padding:12px 0;border-bottom:1px solid var(--line)}.hrs dd{font-weight:650;font-variant-numeric:tabular-nums}
 .open{display:inline-block;margin-top:16px;font-weight:700;color:var(--soft)}.open[data-open="1"]{color:var(--green)}
 </style>
 </head>
@@ -64,10 +64,10 @@
 <section style="padding-top:0"><div class="wrap">
   <h2>Never touched a barbell? Start here.</h2>
   <ol class="week">
-    <li><b>Day 1</b><h3>Forty minutes, one coach, you</h3><p>We look at how you squat, hinge and press with an empty bar. You leave with starting weights written down.</p></li>
-    <li><b>Day 3</b><h3>First group session</h3><p>Six people at most. Your coach already has your numbers and sets up the rack next to theirs.</p></li>
-    <li><b>Day 5</b><h3>Same lifts, a little more</h3><p>Five pounds more on the bar, if last time was clean. That is the whole plan for the first months.</p></li>
-    <li><b>Day 7</b><h3>You decide</h3><p>Stay, or don't. Nobody calls you afterwards.</p></li>
+    <li><i class="pt" style="--s:58px;--c:#c8171f" aria-hidden="true"></i><h3><small>Day 1</small>Forty minutes, one coach, you</h3><p>We look at how you squat, hinge and press with an empty bar. You leave with starting weights written down.</p></li>
+    <li><i class="pt" style="--s:74px;--c:#e9ebe6" aria-hidden="true"></i><h3><small>Day 3</small>First group session</h3><p>Six people at most. Your coach already has your numbers and sets up the rack next to theirs.</p></li>
+    <li><i class="pt" style="--s:92px;--c:#147a3d" aria-hidden="true"></i><h3><small>Day 5</small>Same lifts, a little more</h3><p>Five pounds more on the bar, if last time was clean. That is the whole plan for the first months.</p></li>
+    <li><i class="pt" style="--s:108px;--c:#1746c9" aria-hidden="true"></i><h3><small>Day 7</small>You decide</h3><p>Stay, or don't. Nobody calls you afterwards.</p></li>
   </ol>
 </div></section>
 
