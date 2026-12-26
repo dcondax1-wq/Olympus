@@ -9,11 +9,15 @@
 /* the box: the first thing to see */
 .plx-add .pa-box { display: flex; align-items: flex-end; gap: var(--wc-s1); border: 1.5px solid var(--wc-field); border-radius: 14px; background: var(--wc-surface); padding: 4px 4px 4px 14px; }
 .plx-add .pa-box:focus-within { border-color: var(--wc-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wc-blue) 18%, transparent); }
-.plx-add textarea.pa-in { flex: 1 1 auto; min-width: 0; border: 0; background: none; box-shadow: none; outline: none; resize: none; padding: 10px 0; min-height: 46px; font: inherit; font-size: 18px; line-height: 26px; color: var(--wc-text); overflow-y: auto; }
+.pl .plx-add .pa-box textarea.pa-in { flex: 1 1 auto; width: auto; min-width: 0; border: 0 !important; background: none !important; box-shadow: none !important; outline: none !important; resize: none; padding: 10px 0; min-height: 46px; font: inherit; font-size: 18px; line-height: 26px; color: var(--wc-text); overflow-y: auto; }
 .plx-add ::placeholder { color: var(--wc-text2); opacity: 1; }
 .plx-add .pa-mic, .plx-add .pa-ico { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--wc-text2); }
 .plx-add .pa-mic svg, .plx-add .pa-ico svg { width: 20px; height: 20px; }
 .plx-add .pa-mic.on { background: var(--wc-red-l); color: var(--wc-red-t); }
+
+/* the sheet keeps one height, so the box never moves under his thumb while the chips come and go; Add stays above the phone's keyboard */
+.pl dialog.sheet:has(.plx-add.main) { height: min(90vh, 90dvh); }
+@media (min-width: 640px) { .pl dialog.sheet:has(.plx-add.main) { height: min(660px, 90vh); } }
 
 /* what was understood */
 .plx-add .pa-saw { display: flex; flex-direction: column; gap: var(--wc-s3); }
@@ -74,5 +78,5 @@
 .plx-add .pa-part h3 { font-size: var(--wc-fs-panel); line-height: var(--wc-lh-title); font-weight: 650; }
 .plx-add .pa-list .pa-where { padding: 4px 0; }
 /* long lists: the button stays in reach */
-.plx-add .pa-list + .pa-foot:not(:empty), .plx-add .pa-rows ~ .pa-foot { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom, 0px)); background: var(--wc-surface); padding: var(--wc-s3) 0 calc(var(--wc-s3) + env(safe-area-inset-bottom, 0px)); margin-bottom: -18px; border-top: 1px solid var(--wc-hair); }
+.pl dialog.sheet .plx-add .pa-list + .pa-foot:not(:empty), .pl dialog.sheet .plx-add .pa-rows ~ .pa-foot { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom, 0px)); background: var(--wc-surface); padding: var(--wc-s3) 0 calc(var(--wc-s3) + env(safe-area-inset-bottom, 0px)); margin-bottom: -18px; border-top: 1px solid var(--wc-hair); }
 @media (max-width: 359px) { .plx-add .pa-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

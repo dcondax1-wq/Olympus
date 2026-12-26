@@ -16,13 +16,17 @@ let shown = null;   // the open sheet's own state, so a detour (a list, a file) 
 function env(api) {
   const { C, ui } = api; if (!coreOf.has(C)) coreOf.set(C, makeCore(C));
   const X = coreOf.get(C), now = () => (ui.now ? ui.now() : { ms: Date.now(), ...C.nowOf(new Date()) });
-  let mem = { tpl: [], off: [] }; const box = typeof api.store === 'function' ? api.store('add', { tpl: [], off: [] }) : { get: () => mem, set: (v) => { mem = v; } };
+  /* opened by the page's own button there is no host api: the same key, read and written the same way */
+  const KEY = 'olympus.plx.add', own = { get: () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+  const box = typeof api.store === 'function' ? api.store('add', { tpl: [], off: [] }) : own;
   return { api, C, ui, X, A: ui.A, h: ui.h, clear: ui.clear, now, box, css: loadCss() };
 }
 function loadCss() {
   if (document.querySelector('link[data-plx-css="add"]')) return true;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.plxCss = 'add'; l.href = new URL('./add.css?v=1', import.meta.url).href; document.head.appendChild(l); return true;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = () => dispatchEvent(new Event('plx-add-look')); l.dataset.plxCss = 'add'; l.href = new URL('./add.css?v=1', import.meta.url).href; document.head.appendChild(l); return true;
 }
+
+loadCss();   // with the file itself, so the first sheet opens dressed
 
 /* ------------------------------------------------------------------ the box */
 /** builds the add box into el. o: { day, text, full, page: true on #x/add, done() after a save, tools: the three quiet rows } */
@@ -32,7 +36,7 @@ function addBox(E, el, S, o) {
   const mic = micFor(E, inp), row = h('div', { class: 'pa-box' }, inp, mic);
   const saw = h('div', { class: 'pa-saw', id: 'plxAddSaw', 'aria-live': 'polite' }), kinds = h('div', { class: 'pa-kinds', role: 'group', 'aria-label': 'What it is' });
   const go = h('div', { class: 'pa-go' }), rest = h('div', { class: 'pa-rest' }), said = h('p', { class: 'pa-said', role: 'status' });
-  el.append(row, said, saw, kinds, go, rest);
+  el.append(row, said, saw, go, kinds, rest);
   inp.value = S.text || '';
 
   const read = () => {
@@ -93,18 +97,18 @@ function addBox(E, el, S, o) {
     else if (f === 'who') field('text', p.who, 'From whom', (v) => set('who', C.clip(v, 60)), { maxlength: '60' });
     else if (f === 'checklist') { const ta = h('textarea', { rows: String(Math.min(8, p.checklist.length + 1)), 'aria-label': 'Parts, one a line' }); ta.value = p.checklist.map((t) => t.text || t).join('\n'); ta.addEventListener('change', () => set('checklist', ta.value.split('\n').map((t) => C.clip(t, 120)).filter(Boolean).slice(0, 40))); box.appendChild(ta); }
     const T0 = E.now(), src = ['due', 'time', 'est', 'recur', 'prio', 'checklist', 'energy', 'remind', 'dept'].includes(f) && !(f in S.over) ? X.phraseOf(S.text, f, T0.day, T0.min, { ms: T0.ms, keep: S.keep, kind: S.kind }) : '';
-    if (src) box.appendChild(h('button', { type: 'button', class: 'pa-back', onclick: () => { S.keep.push(src); S.edit = ''; draw(); } }, `Keep “${src}” in the title`));
+    if (src) box.appendChild(h('button', { type: 'button', class: 'pa-back', onclick: () => { S.keep.push(src); S.edit = ''; draw(); } }, f === 'checklist' ? 'Keep it all in the title' : `Keep “${src}” in the title`));
     return box;
   }
   /** where it goes, only when the chips do not already say it */
   function where(p) {
-    const T = E.now(), ws = C.weekStart(S.day || T.day);
+    const T = E.now(), ws = C.weekStart(S.day || T.day), wk = ws === C.weekStart(T.day) ? 'this week' : `the week of ${C.weekLabel(ws)}`;
     if (p.kind === 'task' && !p.due) return h('p', { class: 'pa-where', text: p.status === 'someday' ? 'Goes to Someday, under Later.' : 'No day yet, so it waits in your Inbox, under Later.' });
-    if (p.kind === 'goal') return h('p', { class: 'pa-where', text: `For the week of ${C.weekLabel(ws)}.` });
+    if (p.kind === 'goal') return h('p', { class: 'pa-where', text: `A goal for ${wk}.` });
     if (p.kind === 'priority') {
-      const P = C.weekPlan(A.st, ws).priorities, free = P.findIndex((x) => !x.text); if (free >= 0) { S.slot = free; return h('p', { class: 'pa-where', text: `Number ${free + 1} of 3 for the week of ${C.weekLabel(ws)}.` }); }
+      const P = C.weekPlan(A.st, ws).priorities, free = P.findIndex((x) => !x.text); if (free >= 0) { S.slot = free; return h('p', { class: 'pa-where', text: `Number ${free + 1} of 3 for ${wk}.` }); }
       if (S.slot == null || !(S.slot >= 0)) S.slot = -1;
-      return h('div', { class: 'pa-edit' }, h('p', { class: 'pa-where', text: 'This week already has three. Which one does it replace?' }), h('div', { class: 'pa-pick col', role: 'group', 'aria-label': 'Replace' }, P.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(S.slot === i), onclick: () => { S.slot = i; draw(); } }, x.text))));
+      return h('div', { class: 'pa-edit' }, h('p', { class: 'pa-where', text: `There are three for ${wk} already. Which one does it replace?` }), h('div', { class: 'pa-pick col', role: 'group', 'aria-label': 'Replace' }, P.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(S.slot === i), onclick: () => { S.slot = i; draw(); } }, x.text))));
     }
     return null;
   }
@@ -136,11 +140,11 @@ function addBox(E, el, S, o) {
     /* a dialog covers the page's own note, so the box says it too, with its Undo */
     clear(said); said.append(lab, ' ', step && step !== undoAt ? h('button', { type: 'button', class: 'pa-link', onclick: () => { if (ui.undoTop() === step) ui.undoLast(); clear(said); } }, 'Undo') : ''); draw(); inp.focus({ preventScroll: true });
   }
-  inp.addEventListener('input', () => { if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\n+/g, ' '); S.text = inp.value; if (!S.text.trim()) { S.keep = []; S.over = {}; S.edit = ''; } clear(said); draw(); });
+  inp.addEventListener('input', () => { if (/\n/.test(inp.value)) inp.value = inp.value.replace(/\n+/g, ' '); S.text = inp.value; if (!S.text.trim()) { S.keep = []; S.over = {}; } S.edit = ''; clear(said); draw(); });
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (S.text.trim()) save(!!o.page || e.shiftKey); } });
   /* a whole list or a calendar file dropped into the box opens as a list to look at, never as one long task */
   inp.addEventListener('paste', (e) => { const t = e.clipboardData ? e.clipboardData.getData('text/plain') : ''; if (/BEGIN:VCALENDAR/i.test(t)) { e.preventDefault(); icsSheet(E, t); } else if (t.trim().split(/\n/).filter((l) => l.trim()).length > 1) { e.preventDefault(); listSheet(E, { text: t, day: S.day }); } });
-  draw(); requestAnimationFrame(size); return { focus: () => inp.focus({ preventScroll: true }), draw };
+  draw(); requestAnimationFrame(size); addEventListener('plx-add-look', size, { once: true }); return { focus: () => inp.focus({ preventScroll: true }), draw };
 }
 /** puts one understood entry into the plan (no commit) */
 function store(E, p, S, T) {
@@ -258,9 +262,9 @@ function icsSheet(E, text) {
       root.appendChild(h('div', { class: 'pa-foot' }, h('button', { type: 'button', class: 'wc-btn', disabled: !n, onclick: () => take(r) }, n ? `Add ${n}` : 'Nothing picked'), h('button', { type: 'button', class: 'pa-link', onclick: () => { S.r = null; draw(); } }, 'Another file')));
     };
     const take = (r) => {
-      const ev = r.rows.filter((x) => x.on && x.kind === 'event'), tk = r.rows.filter((x) => x.on && x.kind === 'task'), T = E.now();
-      if (A.st.events.length + ev.length > C.MAX.events || A.tasks.length + tk.length > C.MAX.tasks) { S.r = { ok: false, why: `Your plan holds ${C.MAX.events} events and has ${A.st.events.length}. Pick fewer.`, rows: [] }; draw(); return; }
-      const used = new Set(A.st.events.map((e) => e.id)); for (const x of ev) { const e = C.normEvent({ ...x.e, id: '' }, used); if (e) A.st.events.push(e); } for (const x of tk) { const t = C.makeTask(x.p, T.ms); if (t) A.tasks.push(t); }
+      const ev = r.rows.filter((x) => x.on && x.kind === 'event'), many = ev.reduce((a, x) => a + x.all.length, 0), tk = r.rows.filter((x) => x.on && x.kind === 'task'), T = E.now();
+      if (A.st.events.length + many > C.MAX.events || A.tasks.length + tk.length > C.MAX.tasks) { S.r = { ok: false, why: `Your plan holds ${C.MAX.events} events and has ${A.st.events.length}. Pick fewer.`, rows: [] }; draw(); return; }
+      const used = new Set(A.st.events.map((e) => e.id)); for (const x of ev) for (const y of x.all) { const e = C.normEvent({ ...y, id: '' }, used); if (e) A.st.events.push(e); } for (const x of tk) { const t = C.makeTask(x.p, T.ms); if (t) A.tasks.push(t); }
       shown = null; ui.commit(`Added ${ev.length + tk.length} from the file`); ui.closeAll();
     };
     draw();
@@ -278,7 +282,7 @@ const fresh = (day, text) => ({ text: text || '', keep: [], over: {}, kind: '', 
 /** the sheet behind the page's Add button */
 export function openAdd(api, day, opts) {
   const E = env(api), o = opts || {}; shown = fresh(day, o.text); if (o.kind) shown.kind = o.kind; const S = shown;
-  E.ui.sheet('Add', (b) => { const root = E.h('div', { class: 'plx-add' }); b.appendChild(root); const x = addBox(E, root, S, { full: o.full }); x.focus(); setTimeout(x.focus, 60); });
+  E.ui.sheet('Add', (b) => { const root = E.h('div', { class: 'plx-add main' }); b.appendChild(root); const x = addBox(E, root, S, { full: o.full }); x.focus(); setTimeout(x.focus, 60); });
 }
 let live = null;
 export default {

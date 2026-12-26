@@ -156,14 +156,15 @@ export function makeCore(C) {
     take(/ (?:on|by|due) (?:the )?(\d{1,2})(?:st|nd|rd|th)(?! (?:of|floor|street|st|ave|avenue|grade|place))(?= )/gi, (_, d) => { const v = domNext(Number(d), today); if (!v) return false; if (/ (?:every month|monthly) /i.test(s)) { dom = Number(d); return; } due = v; });
     take(new RegExp(` (?:on|by|before) (${Object.keys(FIXED).sort((a, b) => b.length - a.length).join('|')})(?= )`, 'gi'), (_, w) => { const md = FIXED[w.toLowerCase()], y = Number(today.slice(0, 4)), v = `${y}-${md}`; due = v >= today ? v : `${y + 1}-${md}`; });
     /* a short weekday is a day when a time stands next to it or it ends the sentence ("call Joe fri 3pm"); "sat down" and "sun cream" stay words */
-    take(new RegExp(` (${DAYS}),? (?=(?:at |by |from )?(?:\\d{1,2}(?::\\d\\d)?(?: ?(?:am|pm))|\\d{1,2}:\\d\\d|at \\d|noon|midnight|morning|afternoon|evening|night))`, 'gi'), (_, d) => 'on ' + fullDay(d));
+    const led = (all, i) => /(?:^| |,)(?:every|and|next|on|this|by|or|,)$/i.test(all.slice(0, i)) || /,$/.test(all.slice(0, i));   // parseQuick reads those itself
+    take(new RegExp(` (${DAYS}),? (?=(?:at |by |from )?(?:\\d{1,2}(?::\\d\\d)?(?: ?(?:am|pm))|\\d{1,2}:\\d\\d|at \\d|noon|midnight|morning|afternoon|evening|night))`, 'gi'), (m0, d, at0, all) => (led(all, at0) ? false : 'on ' + fullDay(d)));
     take(new RegExp(` ((?:at )?\\d{1,2}(?::\\d\\d)? ?(?:am|pm)|\\d{1,2}:\\d\\d) (${DAYS})(?= )`, 'gi'), (_, t, d) => `${t} on ${fullDay(d)}`);
-    take(/ (mon|tues?|wed|thu|thurs?|fri) $/i, (_, d) => 'on ' + fullDay(d));
+    take(/ (mon|tues?|wed|thu|thurs?|fri) $/i, (m0, d, at0, all) => (led(all, at0) ? false : 'on ' + fullDay(d)));
 
     /* clock words */
-    take(/ (?:at )?half past (\d{1,2}|[a-z]+)(?: ?(am|pm))?(?= )/gi, (_, h, ap) => { const H = numOf(h); if (H < 1 || H > 12) return false; time = clock(H, 30, (ap || '').toLowerCase()); });
-    take(/ (?:at )?(?:a )?quarter past (\d{1,2}|[a-z]+)(?: ?(am|pm))?(?= )/gi, (_, h, ap) => { const H = numOf(h); if (H < 1 || H > 12) return false; time = clock(H, 15, (ap || '').toLowerCase()); });
-    take(/ (?:at )?(?:a )?quarter to (\d{1,2}|[a-z]+)(?: ?(am|pm))?(?= )/gi, (_, h, ap) => { const H = numOf(h); if (H < 1 || H > 12) return false; const t = clock(H, 0, (ap || '').toLowerCase()); time = toHm(toMin(t) - 15); });
+    take(/ (?:at )?half past (\d{1,2}|[a-z]+)(?::00)?(?: ?(am|pm))?(?= )/gi, (_, h, ap) => { const H = numOf(h); if (H < 1 || H > 12) return false; time = clock(H, 30, (ap || '').toLowerCase()); });
+    take(/ (?:at )?(?:a )?quarter past (\d{1,2}|[a-z]+)(?::00)?(?: ?(am|pm))?(?= )/gi, (_, h, ap) => { const H = numOf(h); if (H < 1 || H > 12) return false; time = clock(H, 15, (ap || '').toLowerCase()); });
+    take(/ (?:at )?(?:a )?quarter to (\d{1,2}|[a-z]+)(?::00)?(?: ?(am|pm))?(?= )/gi, (_, h, ap) => { const H = numOf(h); if (H < 1 || H > 12) return false; const t = clock(H, 0, (ap || '').toLowerCase()); time = toHm(toMin(t) - 15); });
     take(/ (?:at |by )?(\d{1,2})(?:[:.](\d\d))? (?:in the (morning|afternoon|evening)|at (night))(?= )/gi, (_, h, m, p, n) => { const H = Number(h); if (H > 23) return false; time = H > 12 ? `${pad(H)}:${pad(Number(m || 0))}` : clock(H === 12 && n ? 0 : H, Number(m || 0), H === 12 && n ? 'x' : /morning/i.test(p || '') ? 'am' : 'pm'); });
     take(/ (?:at |by )?(\d{1,2})\.(\d\d) ?(am|pm)(?= )/gi, (_, h, m, ap) => `${h}:${m}${ap}`);
     take(/ (at |by |from )?(\d{1,2}(?::\d\d)?)([ap])(?= )/gi, (_, p, h, ap) => `${p || ''}${h}${ap}m`);
@@ -236,6 +237,8 @@ export function makeCore(C) {
     if (ends && ends >= r.due) r.until = ends;
     if (r.due) r.status = r.status === 'someday' ? 'someday' : ''; if (r.due && r.status === 'someday') r.status = '';
     r.text = tidy(unhold(loose ? r.text : raw)) || clip(raw, C.MAX.text);
+    /* "check in tomorrow": the little word belongs to the verb, not to the date */
+    { const v = /\b(check|log|sign|clock|turn|hand|fill|move|drop|stop|swing) (in|by|on|for)\b/i.exec(raw); if (v && new RegExp(`\\b${v[1]}$`, 'i').test(r.text)) r.text += ' ' + v[2]; }
     if (x.kind === 'waiting') { const m = /^(.*?) from (.{2,60})$/i.exec(r.text), n = /^([\p{Lu}][\p{L}'.-]*(?: [\p{Lu}][\p{L}'.-]*){0,2}) (?:for|to send|to) (.+)$/u.exec(r.text); if (m) { r.text = m[1]; r.who = clip(m[2], 60); } else if (n) { r.who = clip(n[1], 60); r.text = n[2]; } }
     if (!r.kind) { r.kind = 'task'; if (r.due && r.time && (r.remind || r.until || EVENTISH.test(r.text))) { r.kind = 'event'; r.guess.kind = true; } else if (r.until) { r.kind = 'event'; r.guess.kind = true; } }
     if (o.kind) { r.kind = o.kind; delete r.guess.kind; }
@@ -264,9 +267,11 @@ export function makeCore(C) {
     o = o || {}; const base = parse(input, today, nowMin, o), w = String(input).replace(/\s+/g, ' ').trim().split(' ');
     const has = (p) => (field === 'checklist' || field === 'tags' ? p[field].length : p[field]); if (!has(base)) return '';
     const rest = ['due', 'time', 'est', 'prio', 'recur', 'remind'].filter((f) => f !== field && !(field === 'due' && f === 'time') && !(field === 'recur' && f === 'due'));
-    for (let n = 1; n <= Math.min(7, w.length); n++) for (let i = 0; i + n <= w.length; i++) {
-      const k = w.slice(i, i + n).join(' '), p = parse(input, today, nowMin, { ...o, keep: [...(o.keep || []), k] });
-      if (!has(p) && rest.every((f) => JSON.stringify(p[f]) === JSON.stringify(base[f]))) return k;
+    const fits = (i, n) => { const p = parse(input, today, nowMin, { ...o, keep: [...(o.keep || []), w.slice(i, i + n).join(' ')] }); return !has(p) && rest.every((f) => JSON.stringify(p[f]) === JSON.stringify(base[f])); };
+    const left = new Set(base.text.toLowerCase().split(' ')), used = (i) => i >= 0 && i < w.length && !left.has(w[i].toLowerCase());
+    for (let n = 1; n <= Math.min(7, w.length); n++) for (let i = 0; i + n <= w.length; i++) if (fits(i, n)) {
+      let a = i, k = n; while (used(a + k) && fits(a, k + 1)) k++; while (used(a - 1) && fits(a - 1, k + 1)) { a--; k++; }   // "20" -> "20 min"
+      return w.slice(a, a + k).join(' ');
     }
     return '';
   }
@@ -405,19 +410,19 @@ export function makeCore(C) {
           else if (rec.f === 'month' && n === 1 && Number(a.day.slice(8)) <= 28) repeat = 'monthly'; else if (rec.f === 'year' && n === 1) repeat = 'yearly';
           else {   // every 3 weeks, the second Tuesday, the 31st: the coming ones as single days
             days = []; let d = a.day; for (let i = 0; i < 3000 && d && days.length < LIMITS.spread && (!until || d <= until); i++) { if (d >= today) days.push(d); d = next(d); }
-            until = ''; if (!days.length) { days = [a.day]; } else why.push(`${C.recurWords(rec.nth ? null : rec) || 'its own monthly day'}: the next ${days.length} as single days`);
+            until = ''; if (!days.length) { days = [a.day]; } else why.push(`${rec.nth ? `The ${rec.nth[0] < 0 ? 'last' : ['', 'first', 'second', 'third', 'fourth', 'fifth'][rec.nth[0]] || ''} ${C.WDL[rec.nth[1]]} of a month` : C.recurWords(rec)}: the next ${days.length} are added one by one`);
           }
         }
       }
       if (span) { repeat = 'daily'; until = span; }
       const ex = [...c.ex, ...(F['RECURRENCE-ID'] ? [] : moved.get(F.UID && F.UID.v) || [])]; days = days.filter((d) => repeat !== 'none' || !ex.includes(d) || days.length === 1);
       const link = F.URL && /^https?:\/\//i.test(F.URL.v) ? F.URL.v : '', cal = calFor({ text: title, dept: '' });
-      for (const day of days) {
-        if (rows.length >= LIMITS.icsRows) { cut++; continue; }
-        const e = C.normEvent({ title, cal, day, start, end, repeat: until && until <= day ? 'none' : repeat, until, ex, remind: c.alarm > 0 ? nearRemind(c.alarm) : 0, loc: clip(plain(F.LOCATION && F.LOCATION.v), 120), note: clipNote([plain(F.DESCRIPTION && F.DESCRIPTION.v), link].filter(Boolean).join('\n')) }); if (!e) { bad++; continue; }
-        const last = e.repeat === 'none' ? e.day : e.until, past = !!last && last < today, dup = have.has(`${title.toLowerCase()}|${day}|${start}`);
-        rows.push({ kind: 'event', e, title, day, start, words: e.repeat !== 'none' && !span ? (C.REPEATS.find((q) => q[0] === e.repeat) || [, ''])[1] + (e.until ? ` until ${C.dayShort(e.until)}` : '') : span ? `until ${C.dayShort(span)}` : '', past, dup, on: !past && !dup, note: why.join('; ') });
-      }
+      if (rows.length >= LIMITS.icsRows) { cut++; continue; }
+      const mk = (day) => C.normEvent({ title, cal, day, start, end, repeat: until && until <= day ? 'none' : repeat, until, ex, remind: c.alarm > 0 ? nearRemind(c.alarm) : 0, loc: clip(plain(F.LOCATION && F.LOCATION.v), 120), note: clipNote([plain(F.DESCRIPTION && F.DESCRIPTION.v), link].filter(Boolean).join('\n')) });
+      const all = days.map(mk).filter((e) => e && !(until && e.day > until)); if (!all.length) { bad++; continue; }   // one row a series, however many entries it needs
+      const e = all[0], fin = all[all.length - 1], last = fin.repeat === 'none' ? fin.day : fin.until, past = !!last && last < today, dup = all.every((v) => have.has(`${title.toLowerCase()}|${v.day}|${start}`));
+      const rep = span ? `until ${C.dayShort(span)}` : e.repeat === 'none' ? '' : (all.length > 1 ? C.recurWords({ f: 'week', n: repeat === 'biweekly' ? 2 : 1, wd: all.map((v) => dow(v.day)).sort() }) : (C.REPEATS.find((q) => q[0] === e.repeat) || [, ''])[1]) + (e.until ? ` until ${C.dayShort(e.until)}` : '');
+      rows.push({ kind: 'event', e, all, title, day: e.day, start, words: rep, past, dup, on: !past && !dup, note: why.join('; ') });
     }
     rows.sort((p, q) => (p.past - q.past) || (p.day || '9').localeCompare(q.day || '9') || (p.start || '').localeCompare(q.start || ''));
     if (!rows.length) return { ok: false, why: comps.length ? 'No event in that file could be read.' : 'That calendar file is empty.', rows: [], bad, cancelled };
