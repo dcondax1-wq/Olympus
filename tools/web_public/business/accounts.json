@@ -15,7 +15,7 @@
    "stage": "eval",
    "status": "live",
    "bots": "Zlarior only (eval). Once funded: Zlarior + ATLAS",
-   "next": "Balance $51,456.04 (PC last report, Dec 17 7:56 PM ET): $1,543.96 to pass, $1,376.94 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on",
+   "next": "Balance $51,238 (PC last report, Dec 23 15:11 ET): $1,762 to pass, $1,158.90 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "$1,200",
    "cost": "paid"
@@ -32,7 +32,7 @@
    "stage": "funded",
    "status": "live",
    "bots": "ATLAS",
-   "next": "Funded since Nov 17 night. MFFU shows profit as the balance: $532.06 (PC last report, Dec 17), $649.10 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($818 to go), then the full $1,000 at $2,100 (5 sim payouts)",
+   "next": "Funded since Nov 17 night. MFFU shows profit as the balance: $429 (PC last report, Dec 23 15:11 ET), $546.04 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($921 to go), then the full $1,000 at $2,100 (5 sim payouts)",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call); then about 39 in 100 for the first payout by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one",
    "usd_month": "$500",
    "cost": "paid",
@@ -58,7 +58,7 @@
    "stage": "eval",
    "status": "live",
    "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
-   "next": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
+   "next": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). PC last report, Dec 23 15:11 ET: $1,262 to pass, $852.42 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "~$1,000",
    "cost": "$97.20 (CLUB)"
@@ -74,7 +74,7 @@
    "stage": "eval",
    "status": "live",
    "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
-   "next": "Bought Dec 3, started Dec 4. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
+   "next": "Bought Dec 3, started Dec 4. PC last report, Dec 23 15:11 ET: $1,614 to pass, $866.14 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
    "cost": "$97.20 (CLUB)"
   },
   {
@@ -87,7 +87,7 @@
    "stage": "eval",
    "status": "live",
    "bots": "Zlarior (LIT) at 40% of room",
-   "next": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report (Dec 17): $1,161.82 to pass, only $457 of room",
+   "next": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report, Dec 23 15:11 ET: $1,345 to pass, $273.82 of room",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "$456",
    "cost": "paid",

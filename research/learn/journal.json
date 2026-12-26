@@ -1,5 +1,122 @@
 [
  {
+  "date": "2026-11-24",
+  "pillar": "atlas",
+  "lens": "structure test",
+  "noticed": "tested the idea 'F4 ATLAS skip middle of the range': failed (H1 net $19,550 vs $25,737; H1 PF 3.0 vs 3.02)",
+  "evidence": {
+   "n": 36,
+   "usd": 5956,
+   "pf_h2": 2.65
+  },
+  "status": "rejected",
+  "key": "variant|F4 ATLAS skip middle of the range"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "blitz",
+  "lens": "fix test",
+  "noticed": "tried: half BLITZ trades in the prior-day level 4R+ ahead -> hold-out weeks -$633; 2021-25 net -$1,112; 2021-25 PF 1.06 -> 1.05",
+  "evidence": {
+   "n": 1218,
+   "usd": -633,
+   "p": 0.51437
+  },
+  "status": "rejected",
+  "key": "trial|blitz|half|pd_room=far"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "blitz",
+  "lens": "structure test",
+  "noticed": "tested the idea 'F5 BLITZ skip half-used day': failed (H1 net $4,513 vs $5,513; placebo p 0.0295 (bar 0.0063))",
+  "evidence": {
+   "n": 131,
+   "usd": 4172,
+   "pf_h2": 1.69
+  },
+  "status": "rejected",
+  "key": "variant|F5 BLITZ skip half-used day"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "lit",
+  "lens": "structure test",
+  "noticed": "tested the idea 'F1 LIT skip late chase': failed (H1 net $32,460 vs live $33,901; H1 50K eval path $29,737 vs $33,663)",
+  "evidence": {
+   "n": 36,
+   "usd": 9373,
+   "pf_h2": 2.96
+  },
+  "status": "rejected",
+  "key": "variant|F1 LIT skip late chase"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "lit",
+  "lens": "structure test",
+  "noticed": "tested the idea 'F2 LIT skip mid-retrace fade': failed (H2 net $9,919 vs live $9,919; H2 50K eval path $11,735 vs $11,735)",
+  "evidence": {
+   "n": 40,
+   "usd": 9919,
+   "pf_h2": 2.91
+  },
+  "status": "rejected",
+  "key": "variant|F2 LIT skip mid-retrace fade"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "lit",
+  "lens": "structure test",
+  "noticed": "tested the idea 'F3 LIT x1.5 at the day's extreme': failed (H2 placebo p 0.653 (bar 0.0063))",
+  "evidence": {
+   "n": 40,
+   "usd": 10438,
+   "pf_h2": 2.8
+  },
+  "status": "rejected",
+  "key": "variant|F3 LIT x1.5 at the day's extreme"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "market",
+  "lens": "structure test",
+  "noticed": "tested the idea 'S1 expansion pullback 0.5 -> extreme': failed (H1: PF 0.68 net $-2,459; 2021-25: PF 0.88 net $-5,799)",
+  "evidence": {
+   "n": 31,
+   "usd": 531,
+   "pf_h2": 1.11
+  },
+  "status": "rejected",
+  "key": "variant|S1 expansion pullback 0.5 -> extreme"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "market",
+  "lens": "structure test",
+  "noticed": "tested the idea 'S2 deep pullback 0.79 -> 1.272': failed (H1: PF 0.75 net $-1,162; H1: 0.59 trades/week)",
+  "evidence": {
+   "n": 10,
+   "usd": 1441,
+   "pf_h2": 1.75
+  },
+  "status": "rejected",
+  "key": "variant|S2 deep pullback 0.79 -> 1.272"
+ },
+ {
+  "date": "2026-11-24",
+  "pillar": "market",
+  "lens": "structure test",
+  "noticed": "tested the idea 'S3 expansion follows expansion (first 5m displacement)': failed (H1: PF 0.99 net $-142; H2: PF 1.01 net $156)",
+  "evidence": {
+   "n": 55,
+   "usd": 156,
+   "pf_h2": 1.01
+  },
+  "status": "rejected",
+  "key": "variant|S3 expansion follows expansion (first 5m displacement)"
+ },
+ {
   "date": "2026-11-25",
   "pillar": "atlas",
   "lens": "context",
@@ -11,21 +128,7 @@
   },
   "status": "watching",
   "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -53,21 +156,8 @@
   },
   "status": "confirmed",
   "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -95,21 +185,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -137,21 +214,8 @@
   },
   "status": "confirmed",
   "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -179,21 +243,8 @@
   },
   "status": "confirmed",
   "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -221,21 +272,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -263,21 +301,8 @@
   },
   "status": "confirmed",
   "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -305,21 +330,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -347,21 +359,8 @@
   },
   "status": "watching",
   "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-25",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-25",
@@ -397,21 +396,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-26",
@@ -425,77 +411,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-13"
  },
  {
   "date": "2026-11-26",
@@ -510,202 +427,6 @@
   "status": "watching",
   "key": "regime2026|s1_forward",
   "checked": "2026-12-26"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-11-26",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
  },
  {
   "date": "2026-11-26",
@@ -1146,314 +867,6 @@
  },
  {
   "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-11",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-11",
   "pillar": "lit",
   "lens": "setup review",
   "noticed": "2026-12-11: 6 LIT setups, 0 taken. 12-11 09:50 long: stopped at step 7 (never filled). setups like it (NY AM, premium, 0.5-1.5, 0.8-1.2) won 12 of 17, avg +0.48R.",
@@ -1464,454 +877,6 @@
   "status": "watching",
   "key": "litlearn|day|2026-12-11",
   "checked": "2026-12-16"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-12",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
  },
  {
   "date": "2026-12-13",
@@ -1940,20 +905,6 @@
   "status": "rejected",
   "key": "trial|blitz|skip|st_swing=against_broken & st_used=half",
   "checked": "2026-12-26"
- },
- {
-  "date": "2026-12-13",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
  },
  {
   "date": "2026-12-14",
@@ -1994,21 +945,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2036,21 +974,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2078,21 +1003,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2120,21 +1032,8 @@
   },
   "status": "confirmed",
   "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2162,21 +1061,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-19"
  },
  {
   "date": "2026-12-15",
@@ -2204,21 +1090,8 @@
   },
   "status": "confirmed",
   "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-19"
  },
  {
   "date": "2026-12-15",
@@ -2246,21 +1119,8 @@
   },
   "status": "confirmed",
   "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-19"
  },
  {
   "date": "2026-12-15",
@@ -2283,26 +1143,13 @@
   "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
   "evidence": {
    "n": 167,
-   "usd": 3203,
-   "z": 1.41
+   "usd": 3240,
+   "z": 1.43
   },
   "status": "watching",
   "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2322,29 +1169,16 @@
   "date": "2026-12-15",
   "pillar": "blitz",
   "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
   "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
+   "n": 283,
+   "usd": -4592,
+   "z": -2.4
   },
   "status": "confirmed",
   "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2364,29 +1198,16 @@
   "date": "2026-12-15",
   "pillar": "blitz",
   "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
   "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
+   "n": 485,
+   "usd": -4778,
+   "z": -1.68
   },
   "status": "watching",
   "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2406,29 +1227,16 @@
   "date": "2026-12-15",
   "pillar": "lit",
   "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
   "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
+   "n": 145,
+   "usd": -11094,
+   "z": -1.18
   },
   "status": "watching",
   "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-15",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-20"
  },
  {
   "date": "2026-12-15",
@@ -2461,314 +1269,6 @@
  },
  {
   "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-16",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-16",
   "pillar": "lit",
   "lens": "setup review",
   "noticed": "2026-12-16: 6 LIT setups, 0 taken. 12-16 04:20 short: stopped at step 3 (no inducement). setups like it (London, discount, 1.5+, 0.8-1.2, VIX 25+) won 23 of 38, avg +0.38R.",
@@ -2779,314 +1279,6 @@
   "status": "watching",
   "key": "litlearn|day|2026-12-16",
   "checked": "2026-12-19"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-17",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
  },
  {
   "date": "2026-12-17",
@@ -3102,314 +1294,6 @@
  },
  {
   "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-18",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-18",
   "pillar": "lit",
   "lens": "setup review",
   "noticed": "2026-12-18: 5 LIT setups, 1 taken (07:55 short -1.012R). 12-18 04:00 short: stopped at step 3 (no inducement); would have made -1.018R. setups like it (London, discount, 1.5+, 0.8-1.2, VIX 20-25, short) won 21 of 36, avg +0.75R.",
@@ -3420,370 +1304,6 @@
   "status": "watching",
   "key": "litlearn|day|2026-12-18",
   "checked": "2026-12-23"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "watching",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 413,
-   "usd": -3809,
-   "z": -1.53
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2449,
-   "z": -2.04
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.271 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 159,
-   "usd": -4611,
-   "z": -2.19
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3203,
-   "z": 1.41
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.046 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 281,
-   "usd": -4709,
-   "z": -2.45
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 480,
-   "usd": -4742,
-   "z": -1.7
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-19",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.576 / 0.455 / -0.141 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 143,
-   "usd": -11183,
-   "z": -1.22
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
  },
  {
   "date": "2026-12-20",
@@ -3797,7 +1317,7 @@
   },
   "status": "watching",
   "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
+  "was": "confirmed"
  },
  {
   "date": "2026-12-20",
@@ -3811,49 +1331,7 @@
   },
   "status": "watching",
   "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
+  "was": "confirmed"
  },
  {
   "date": "2026-12-20",
@@ -3867,20 +1345,6 @@
   },
   "status": "watching",
   "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu"
- },
- {
-  "date": "2026-12-20",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
  },
  {
   "date": "2026-12-21",
@@ -3921,21 +1385,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -3963,21 +1414,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4005,21 +1443,8 @@
   },
   "status": "watching",
   "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4047,21 +1472,8 @@
   },
   "status": "confirmed",
   "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4089,21 +1501,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4131,21 +1530,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4173,21 +1559,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4215,21 +1588,8 @@
   },
   "status": "confirmed",
   "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4257,21 +1617,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4299,21 +1646,8 @@
   },
   "status": "watching",
   "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4341,21 +1675,8 @@
   },
   "status": "watching",
   "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-22",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
+  "was": "rejected",
+  "checked": "2026-12-26"
  },
  {
   "date": "2026-12-22",
@@ -4372,314 +1693,6 @@
  },
  {
   "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "watching",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "watching",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
-  },
-  "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "watching",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-23",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-23",
   "pillar": "lit",
   "lens": "setup review",
   "noticed": "2026-12-23: 7 LIT setups, 1 taken (03:05 short +0.007R). 12-23 14:15 short: stopped at step 3 (no inducement). setups like it (NY PM, discount, 1.5+, <0.8, VIX 15-20, short) won 15 of 35, avg -0.25R.",
@@ -4692,927 +1705,179 @@
   "checked": "2026-12-26"
  },
  {
-  "date": "2026-12-24",
-  "pillar": "atlas",
+  "date": "2026-12-26",
+  "pillar": "blitz",
   "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "noticed": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
   "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
+   "n": 413,
+   "usd": -3809,
+   "z": -1.53
   },
   "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
+  "key": "lesson|blitz|dow=Tue",
   "was": "watching"
  },
  {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "date": "2026-12-26",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "the day after a big day (1.5+ ATR): an expansion day (1.5+ ATR) 18.0%, 27.3%, 25.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - MORE expansion",
   "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
+   "n": 173,
+   "usd": null,
+   "lift": [
+    1.387,
+    1.587,
+    1.981
+   ]
   },
   "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
+  "key": "market|after|big_day_before"
  },
  {
-  "date": "2026-12-24",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "date": "2026-12-26",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "a big overnight range (0.6+ ATR): an expansion day (1.5+ ATR) 25.8%, 27.1%, 21.4% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - MORE expansion",
   "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "watching",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "watching",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
+   "n": 482,
+   "usd": null,
+   "lift": [
+    1.993,
+    1.579,
+    1.698
+   ]
   },
   "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
+  "key": "market|after|big_overnight"
  },
  {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "date": "2026-12-26",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "the day after an inside day: an expansion day (1.5+ ATR) 15.0%, 21.4%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed",
   "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
+   "n": 154,
+   "usd": null,
+   "lift": [
+    1.154,
+    1.247,
+    0.0
+   ]
   },
   "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
+  "key": "market|after|inside_day_before"
  },
  {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "date": "2026-12-26",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "the day after an NR7: an expansion day (1.5+ ATR) 8.0%, 18.2%, 5.6% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - mixed",
   "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
+   "n": 192,
+   "usd": null,
+   "lift": [
+    0.615,
+    1.058,
+    0.44
+   ]
   },
   "status": "watching",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "rejected"
+  "key": "market|after|nr7_before"
  },
  {
-  "date": "2026-12-24",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "date": "2026-12-26",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "the day after a quiet day: an expansion day (1.5+ ATR) 5.4%, 6.2%, 4.8% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - LESS expansion",
   "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "watching"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-24",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
+   "n": 298,
+   "usd": null,
+   "lift": [
+    0.414,
+    0.364,
+    0.377
+   ]
   },
   "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
+  "key": "market|after|quiet_day_before"
  },
  {
-  "date": "2026-12-25",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "date": "2026-12-26",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "a small overnight range (< 0.35 ATR): an expansion day (1.5+ ATR) 3.1%, 0.0%, 0.0% of the time (2021-25 / Jan-Jun / Jul-now) vs 13.0%, 17.2%, 12.6% normally - LESS expansion",
   "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "watching",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "watching",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
+   "n": 247,
+   "usd": null,
+   "lift": [
+    0.24,
+    0.0,
+    0.0
+   ]
   },
   "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "watching",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "watching"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-25",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
+  "key": "market|after|small_overnight"
  },
  {
   "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "when the first RTH hour drives 0.5+ ATR from the 09:30 open, price comes back to the open only 30.1%, 14.8%, 25.0% of the time",
   "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "watching",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.303 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 226,
-   "usd": 13770,
-   "z": 1.74
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|regime=mixed & session=London 02-05",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "watching",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "structure",
-  "noticed": "ATLAS does worse when: entries 50-80% into the day's range. avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 376,
-   "usd": -13641,
-   "z": -1.36
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|st_pos=high",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "watching",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20. avg R 1.128 / 0.868 / 0.142 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 563,
-   "usd": 16207,
-   "z": 1.29
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
+   "n": 253,
+   "usd": null
   },
   "status": "confirmed",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "rejected"
+  "key": "market|back_to_open"
  },
  {
   "date": "2026-12-26",
-  "pillar": "atlas",
-  "lens": "context",
-  "noticed": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "pillar": "market",
+  "lens": "retracement",
+  "noticed": "a limit at the 0.618 of an expansion leg, stop beyond its start, target the extreme averages 0.01, -0.101, -0.011 R before costs: fib levels alone are not an edge",
   "evidence": {
-   "n": 266,
-   "usd": 29694,
-   "z": 3.4
-  },
-  "status": "rejected",
-  "key": "lesson|atlas|vix_band=VIX 15-20 & session=London 02-05",
-  "was": "confirmed"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "watching",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 123,
-   "usd": -2397,
-   "z": -1.99
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|prior_day=big & dow=Tue",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "watching",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does worse when: trending weeks + NY AM 09:30-11:30. avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 161,
-   "usd": -4045,
-   "z": -1.93
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|regime=trend & session=NY AM 09:30-11:30",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "watching",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does better when: a displacement our way in the 30 min before (late). avg R 0.544 / 0.81 / 0.04 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 167,
-   "usd": 3240,
-   "z": 1.43
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|st_disp=yes",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
+   "n": 1009,
+   "usd": null
   },
   "status": "confirmed",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "rejected"
+  "key": "market|fib_no_free_edge"
  },
  {
   "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "pillar": "market",
+  "lens": "retracement",
+  "noticed": "a 5m displacement's FVG gets filled the same session 83.3%, 81.4%, 80.1% of the time",
   "evidence": {
-   "n": 283,
-   "usd": -4592,
-   "z": -2.4
+   "n": 11842,
+   "usd": null
   },
-  "status": "rejected",
-  "key": "lesson|blitz|st_swing=against_broken & st_used=half",
-  "was": "confirmed"
+  "status": "confirmed",
+  "key": "market|fvg_fill"
  },
  {
   "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+  "pillar": "market",
+  "lens": "expansion",
+  "noticed": "a full measured move (next leg >= the expansion leg) is rare: 11.9%, 8.2%, 11.8% of legs",
   "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
+   "n": 1448,
+   "usd": null
   },
-  "status": "watching",
-  "key": "lesson|blitz|st_used=half",
-  "was": "rejected"
+  "status": "confirmed",
+  "key": "market|measured_move"
  },
  {
   "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "structure",
-  "noticed": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.118 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+  "pillar": "market",
+  "lens": "retracement",
+  "noticed": "after an expansion leg, a 0.382-0.5 pullback led to a new extreme 57.1%, 75.0%, 59.3% of the time; a 0.79-1.0 pullback only 20.2%, 30.8%, 20.0% (2021-25 / Jan-Jun / Jul-now)",
   "evidence": {
-   "n": 485,
-   "usd": -4778,
-   "z": -1.68
+   "n": 1448,
+   "usd": null
   },
-  "status": "rejected",
-  "key": "lesson|blitz|st_used=half",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "watching",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "blitz",
-  "lens": "context",
-  "noticed": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 95,
-   "usd": 2953,
-   "z": 1.87
-  },
-  "status": "rejected",
-  "key": "lesson|blitz|vix_band=VIX 20-25 & dow=Thu",
-  "was": "watching"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "watching",
-  "key": "lesson|lit|st_used=half",
-  "was": "rejected"
- },
- {
-  "date": "2026-12-26",
-  "pillar": "lit",
-  "lens": "structure",
-  "noticed": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-  "evidence": {
-   "n": 145,
-   "usd": -11094,
-   "z": -1.18
-  },
-  "status": "rejected",
-  "key": "lesson|lit|st_used=half",
-  "was": "watching"
+  "status": "confirmed",
+  "key": "market|retrace|shallow_vs_deep"
  }
 ]

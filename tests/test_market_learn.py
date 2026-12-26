@@ -195,6 +195,10 @@ def part_e():
     ok(len(J) == 1 and not add and J[0]["evidence"]["n"] == 12 and J[0]["checked"] == "2026-11-25", "e same status: evidence refreshed, no new line")
     J, add = M.update_journal(J, [{**o1, "status": "confirmed"}], today="2026-11-26")
     ok(len(J) == 2 and add[0]["was"] == "watching" and add[0]["date"] == "2026-11-26", "e status change -> a new dated entry with 'was'")
+    J2, add = M.update_journal([dict(e) for e in J], [{"key": "ideamill|x", "pillar": "market", "noticed": "b", "status": "watching"}],
+                               today="2026-11-26")
+    ok(M.current_status(J2)["lesson|lit|x"]["status"] == "confirmed" and len(add) == 1,
+       "e another job's journal line never drops the lessons (12-26: it did, every night)")
     J, add = M.update_journal(J, [], today="2026-11-27")
     ok(add and add[0]["status"] == "rejected" and "FADED" in add[0]["noticed"], "e a lesson that faded -> rejected")
     ok(M.confidence({}, []) == 0 and 0 <= M.confidence({"trades": 10, "data": {"H1": {"n": 80}, "H2": {"n": 40, "pf": 3}}}, []) <= 100,

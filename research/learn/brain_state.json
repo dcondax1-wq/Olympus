@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "brain-state",
- "built": "2026-12-26 01:52 UTC",
+ "built": "2026-12-26 11:45 UTC",
  "paper_only": true,
  "market": {
   "regime": "trend",
@@ -31,94 +31,29 @@
  "pillars": {
   "lit": {
    "name": "LIT (Zlarior)",
-   "confidence": 100,
+   "confidence": 85,
    "lessons": 3,
    "watching": 36,
-   "rejected": 0,
+   "rejected": 3,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-26",
-    "what": "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
+    "date": "2026-12-23",
+    "what": "2026-12-23: 7 LIT setups, 1 taken (03:05 short +0.007R). 12-23 14:15 short: stopped at step 3 (no inducement). setups like it (NY PM, discount, 1.5+, <0.8, VIX 15-20, short) won 15 of 35, avg -0.25R.",
     "status": "watching"
    },
    "testing_next": "watching: LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
    "market_read": "in trending weeks + VIX <15 it has 70 past trades, avg R 0.193 vs 0.161 overall",
-   "trades": 632,
-   "setups": {
-    "data_end": "2026-12-23",
-    "setups": 8924,
-    "taken": 647,
-    "funnel": [
-     [
-      0,
-      "outside hours",
-      757
-     ],
-     [
-      2,
-      "sweep too shallow",
-      657
-     ],
-     [
-      3,
-      "no inducement",
-      2519
-     ],
-     [
-      4,
-      "displacement too small",
-      1495
-     ],
-     [
-      6,
-      "limit not armed",
-      26
-     ],
-     [
-      7,
-      "never filled",
-      2616
-     ],
-     [
-      8,
-      "taken",
-      647
-     ],
-     [
-      9,
-      "blocked by a day rule",
-      207
-     ]
-    ],
-    "costs_most": [
-     "a VIX-band target >= 1.5R away (-1,007 $ over 2021-26)",
-     "the Monday rule (-894 $ over 2021-26)"
-    ],
-    "earns_most": [
-     "displacement body >= 0.8 ATR (+20,800 $ over 2021-26)",
-     "entry hours 02:00-15:30 ET (+14,029 $ over 2021-26)"
-    ],
-    "recent": [
-     "12-23 03:05 short: TAKEN, +0.007R ($+2). setups like it (London, discount, 1.5+, 0.8-1.2, VIX 15-20, short) won 38 of 80, avg -0.08R.",
-     "12-23 06:20 short: stopped at step 2 (sweep too shallow); would have made -0.342R. setups like it (London, discount, <0.5, <0.8) won 9 of 20, avg +0.04R.",
-     "12-23 09:40 long: stopped at step 4 (displacement too small). setups like it (NY AM, premium, 1.5+, <0.8, VIX 15-20) won 6 of 16, avg -0.10R.",
-     "12-23 10:20 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20) won 16 of 31, avg +0.16R.",
-     "12-23 14:15 short: stopped at step 3 (no inducement). setups like it (NY PM, discount, 1.5+, <0.8, VIX 15-20, short) won 15 of 35, avg -0.25R.",
-     "12-23 14:50 short: stopped at step 3 (no inducement); would have made -1.051R. setups like it (NY PM, discount, 1.5+, <0.8, VIX 15-20, short) won 15 of 35, avg -0.25R."
-    ],
-    "needs_owner_yes": 0,
-    "watching": 13
-   }
+   "trades": 632
   },
   "atlas": {
    "name": "ATLAS",
-   "confidence": 100,
+   "confidence": 85,
    "lessons": 1,
    "watching": 4,
-   "rejected": 0,
+   "rejected": 1,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-12-26",
+    "date": "2026-12-22",
     "what": "ATLAS does better when: VIX 15-20 + London 02-05. avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
     "status": "confirmed"
    },
@@ -128,15 +63,15 @@
   },
   "blitz": {
    "name": "BLITZ",
-   "confidence": 50,
+   "confidence": 47,
    "lessons": 1,
    "watching": 5,
-   "rejected": 3,
+   "rejected": 5,
    "needs_owner_yes": 0,
    "last_learned": {
     "date": "2026-12-26",
-    "what": "BLITZ does better when: VIX 20-25 + Thursdays. avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-    "status": "watching"
+    "what": "BLITZ does worse when: Tuesdays. avg R 0.059 / 0.016 / -0.042 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
+    "status": "rejected"
    },
    "testing_next": "watching: BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
    "market_read": "in trending weeks + VIX <15 it has 184 past trades, avg R -0.061 vs 0.036 overall",
@@ -156,22 +91,22 @@
   },
   "market": {
    "name": "MARKET (shared)",
-   "confidence": 17,
-   "lessons": 1,
-   "watching": 1,
+   "confidence": 56,
+   "lessons": 9,
+   "watching": 3,
    "rejected": 4,
    "needs_owner_yes": 0,
    "last_learned": {
-    "date": "2026-11-25",
-    "what": "idea mill: 58560 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
-    "status": "watching"
+    "date": "2026-12-26",
+    "what": "after an expansion leg, a 0.382-0.5 pullback led to a new extreme 57.1%, 75.0%, 59.3% of the time; a 0.79-1.0 pullback only 20.2%, 30.8%, 20.0% (2021-25 / Jan-Jun / Jul-now)",
+    "status": "confirmed"
    },
    "testing_next": "watching: idea mill: 58560 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
    "market_read": "trend regime, VIX <15; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used",
    "trades": null
   }
  },
- "added_today": 16,
+ "added_today": 21,
  "ideamill": {
   "made": "2026-12-26 01:52 UTC",
   "data_end": "2026-12-23",

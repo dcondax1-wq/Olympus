@@ -103,9 +103,9 @@ def part_a():
     hol = " ".join(by["holidays"]["steps"])
     check("a. holidays: Nov 26 13:00, Nov 27 + Dec 24 13:15, Dec 25 + Jan 1 closed, 15 min / 5 min (DAILY_CHECKLIST Holiday plan)",
           all(x in hol for x in ("Nov 26", "13:00", "13:15", "Dec 25", "Jan 1", "15 min", "5 min")) and "halts 13:00" in cme and "early close 13:15" in cme)
-    check("a. taxes: 30% tax pot, Jan 15, 2027 (business/taxes.html); address check: bank statement PDF (goals_build WEEK)",
+    check("a. taxes: 30% tax pot, Jan 15, 2027 (business/taxes.html); Apr 15 for Jan-Mar payouts (goals_build RULES); address check: bank statement",
           "30%" in " ".join(by["taxes"]["steps"]) and "Jan 15, 2027" in " ".join(by["taxes"]["steps"]) and "Jan 15, 2027" in rd(WEB, "business", "taxes.html")
-          and "bank statement" in " ".join(by["address-check"]["steps"]) and "bank statement PDF" in goals)
+          and "bank statement" in " ".join(by["address-check"]["steps"]) and "Apr 15, 2027" in " ".join(by["taxes"]["steps"]) and "Apr 15, 2027 estimated tax" in goals)
     cf = rd(ROOT, "docs", "HOSTING.md")
     check("a. Cloudflare: the setup line and the site name of docs/HOSTING.md, the key never in a chat",
           by["cloudflare"]["copy"] in cf and "olympus-dash.pages.dev" in " ".join(by["cloudflare"]["steps"]) and "Never paste the key" in " ".join(by["cloudflare"]["steps"]))

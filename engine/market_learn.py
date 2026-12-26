@@ -1104,10 +1104,14 @@ def market_observations(atlas: dict | None = None) -> list:
     return out
 
 
-def update_journal(J: list, obs: list, today: str | None = None, max_n: int = JOURNAL_MAX) -> tuple:
+def update_journal(J: list, obs: list, today: str | None = None, max_n: int = JOURNAL_MAX, fade: bool | None = None) -> tuple:
     """Merge today's observations into the dated journal. A NEW key -> a new dated entry; a key whose status CHANGED -> a new
     dated entry with 'was'; a lesson that is no longer the same side in all 3 spans -> 'rejected' (faded). Same status ->
-    the latest entry's evidence is refreshed in place (no new line). Returns (journal, the entries added today)."""
+    the latest entry's evidence is refreshed in place (no new line). fade: only a run that re-judged the lessons may fade them
+    (None = obs is empty or holds a lesson); the other writers of the same journal (forward_paper, ideamill, lit_setups_learn,
+    of_learn) bring no lessons and used to mark every one of them dropped. Returns (journal, the entries added today)."""
+    if fade is None:
+        fade = not obs or any(str(o["key"]).startswith("lesson|") for o in obs)
     today = today or dt.date.today().isoformat()
     latest = {}
     for e in J:
@@ -1129,7 +1133,7 @@ def update_journal(J: list, obs: list, today: str | None = None, max_n: int = JO
             last["evidence"], last["noticed"] = e["evidence"], e["noticed"]
             last["checked"] = today
     for k, last in latest.items():
-        if k.startswith("lesson|") and k not in seen and last["status"] in ("watching", "confirmed"):
+        if fade and k.startswith("lesson|") and k not in seen and last["status"] in ("watching", "confirmed"):
             e = {**last, "date": today, "was": last["status"], "status": "rejected",
                  "noticed": last["noticed"] + " - FADED: no longer the same in all 3 spans"}
             e.pop("checked", None)
@@ -1240,7 +1244,7 @@ def nightly(root: str = ROOT, out_dir: str | None = None, rows: list | None = No
     sread = structure_read(X) if X is not None else None
     obs = lesson_observations(rows) + trial_observations(trials) + variant_observations(root) + market_observations()
     jpath = os.path.join(out_dir, "journal.json")
-    J, added = update_journal(journal_doc(jpath), obs, today=today)
+    J, added = update_journal(journal_doc(jpath), obs, today=today, fade=True)
     S = brain_state(K, J, rows, trials, sread, today=today)
     S["added_today"] = len(added)
     S["ideamill"] = ideamill_block(root)

@@ -586,8 +586,40 @@ def todo_lines() -> list | None:
     return None if t is None else [BD.todo_text(x) for x in t]
 
 
-def sync_accounts(path: str = ACCOUNTS, P: dict | None = None) -> int:
-    """Write payout_lines() (the 'payout' text of the 4 accounts) and the ONE to-do list (decisions.json "todo", for the older pages that
+def next_lines(rows: dict | None = None) -> dict:
+    """accounts.json 'next' text per account from the PC's newest numbers (12-26: they were typed by hand on Dec 17 and My Accounts
+    said the 25K #2 had $457 of room when it had $274). An account without a PC number is left out: its line stays as it is."""
+    from tools.money import acct_now as AN
+    rows = AN.read(offline=True)["rows"] if rows is None else rows
+    live = " The live card shows today's numbers whenever the PC is on"
+    out = {}
+    for k, r in rows.items():
+        bal, room, to_go = r.get("balance"), r.get("room"), r.get("to_pass")
+        if bal is None or room is None or r.get("kind") == "plan":
+            continue
+        src = r["label"]
+        if k == "atlas":
+            if r.get("stage") != "funded":
+                continue
+            p = AN.funded_profit(r)
+            out[k] = (f"Funded since Nov 17 night. MFFU shows profit as the balance: {usd(p)} ({src}), {usd(room)} of room. Payouts: 1st = MFFU's "
+                      + (f"minimum, $250 at $1,350 ({usd(1350 - p)} to go)" if p < 1350 else "minimum, $250 at $1,350 (reached)")
+                      + ", then the full $1,000 at $2,100 (5 sim payouts)")
+        elif to_go is None or r.get("stage") != "eval":
+            continue
+        elif k == "zlarior":
+            out[k] = f"Balance {usd(bal)} ({src}): {usd(to_go)} to pass, {usd(room)} of room above the floor ({usd(r['floor'])})." + live
+        elif k == "fresh25":
+            out[k] = f"Pass: $1,500 profit, $1,000 max loss. Started Nov 18. {src}: {usd(to_go)} to pass, {usd(room)} of room"
+        elif k in ("rapid1", "rapid2"):
+            head = "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day)." if k == "rapid1" else "Bought Dec 3, started Dec 4."
+            out[k] = (f"{head} {src}: {usd(to_go)} to pass, {usd(room)} of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps "
+                      "a day under $427), $1,000 EOD floor." + live)
+    return out
+
+
+def sync_accounts(path: str = ACCOUNTS, P: dict | None = None, rows: dict | None = None) -> int:
+    """Write next_lines() (the 'next' text), payout_lines() (the 'payout' text of the 4 accounts) and the ONE to-do list (decisions.json "todo", for the older pages that
     read accounts.json "decisions") into business/accounts.json. Returns lines changed."""
     lines = payout_lines(P)
     if not os.path.exists(path):
@@ -598,7 +630,11 @@ def sync_accounts(path: str = ACCOUNTS, P: dict | None = None) -> int:
     if td is not None and doc.get("decisions") != td:
         doc["decisions"] = td
         n += 1
+    nx = next_lines(rows)
     for a in doc.get("accounts") or []:
+        if nx.get(a.get("key")) and a.get("next") != nx[a["key"]]:
+            a["next"] = nx[a["key"]]
+            n += 1
         t = lines.get(a.get("key"))
         if t and a.get("payout") != t:
             a["payout"] = t
