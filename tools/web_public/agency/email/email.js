@@ -62,7 +62,7 @@ const settle = () => dispatchEvent(new Event('resize'));   // the JARVIS button 
 function studio() {
   const list = msgs(); S.at = Math.min(S.at, list.length - 1); document.title = shopName() + ' · Campaigns';
   const f = M.FLOWS.find((x) => x.id === S.flow);
-  const line = `<div class="line" role="tablist" aria-label="Messages in this flow">${list.map((m, i) => `<button type="button" role="tab" class="stop ${m.kind === 'text' ? 't' : ''}" data-at="${i}" aria-selected="${i === S.at}"><i></i><b>${m.kind === 'text' ? 'Text' : 'Email'}</b><span>${M.dayWord(m.day)}</span></button>`).join('')}<button type="button" class="addstop" data-do="addmsg" aria-label="Add a message">${IC.plus}</button></div>`;
+  const line = `<div class="line" role="tablist" aria-label="Messages in this flow">${list.map((m, i) => `<button type="button" role="tab" class="stop ${m.kind === 'text' ? 't' : ''}" data-at="${i}" aria-selected="${i === S.at}"><i></i><b>${m.kind === 'text' ? 'Text' : 'Email'}</b><span>${M.dayWord(m.day, fid())}</span></button>`).join('')}<button type="button" class="addstop" data-do="addmsg" aria-label="Add a message">${IC.plus}</button></div>`;
   const seas = S.flow === 'seasonal' ? M.SEASONS.map((s) => `<button type="button" class="chip s" data-season="${s}" aria-pressed="${s === S.season}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('') : '';
   const who = `<p class="who">${f.who}. ${f.stop}.</p>`;
   app.innerHTML = `<header class="bar"><button type="button" class="b" data-do="wall" aria-label="All trades">${IC.back}</button><h1><button type="button" data-do="shop" aria-label="${esc(shopName())}: business details"><span>${esc(shopName())}</span>${IC.pen}</button></h1><button type="button" class="b" id="undo" data-do="undo" aria-label="Undo" ${S.undo.length ? '' : 'disabled'}>${IC.undo}</button><span data-theme-slot></span></header>
@@ -90,7 +90,7 @@ const merge = (s) => esc(String(s || '')).replace(/\{(\w+)\}/g, (_, k) => esc({ 
 function stage() {
   const m = msg(), mid = $('#mid');
   if (m.kind === 'text') {
-    mid.innerHTML = `<div class="sms"><div class="top">${av()}${esc(shopName())}<br>${M.dayWord(m.day)}, ${M.clock(m.hour)}</div><button type="button" class="bub" data-do="msg" aria-label="Edit the text"></button><p class="meta"></p></div>`; smsPaint(); return;
+    mid.innerHTML = `<div class="sms"><div class="top">${av()}${esc(shopName())}<br>${M.when(m, fid())}</div><button type="button" class="bub" data-do="msg" aria-label="Edit the text"></button><p class="meta"></p></div>`; smsPaint(); return;
   }
   mid.innerHTML = `<div class="viewbar"><div class="seg"><button type="button" data-view="wide" aria-pressed="${S.wide}">Computer</button><button type="button" data-view="phone" aria-pressed="${!S.wide}">Phone</button></div><button type="button" class="quiet" data-do="dark">${S.dark ? 'Show it in light mode' : 'Show it in dark mode'}</button></div>
   <button type="button" class="inbox" data-do="msg" aria-label="Edit the subject and preview line"></button><div class="paper"><iframe id="mail" title="The email" sandbox="allow-same-origin"></iframe></div>`;
@@ -183,11 +183,11 @@ const PANEL = {
     <p>Always in, and locked: the ad line, the postal address and the way out in every email, the name and STOP in every text. These checks are not legal advice.</p>` };
   },
   export() {
-    const n = M.planFor(S.shop, S.all ? M.FLOWS.map((f) => f.id) : [S.flow]), e = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'email').length, 0), t = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'text').length, 0), k = checks().filter((c) => c.level === 'stop').length, m = msg();
+    const n = M.planFor(S.shop, S.all ? M.FLOWS.map((f) => f.id) : [S.flow]), e = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'email').length, 0), t = n.reduce((a, p) => a + p.msgs.filter((m) => m.kind === 'text').length, 0), open = n.map((p) => [p, M.check(S.shop, p.id, p.msgs).filter((c) => c.level === 'stop').length]).filter((x) => x[1]), m = msg();
     return { t: 'Save the pack', h: `<div class="fld">What<div class="seg"><button type="button" data-all="0" aria-pressed="${!S.all}">${M.flowName(S.flow)}</button><button type="button" data-all="1" aria-pressed="${S.all}">All six flows</button></div></div>
     <div class="fld">Made for<div class="seg">${Object.entries(M.PLATFORMS).map(([id, p]) => `<button type="button" data-pf="${id}" aria-pressed="${id === S.platform}">${p.name}</button>`).join('')}</div><small>${S.platform === 'plain' ? 'Drafts for your own mail app, one person at a time.' : `First names and the unsubscribe link in the way ${M.PLATFORMS[S.platform].name} wants them.`}</small></div>
     <button type="button" class="btn go" data-do="zip">${IC.save}Save ${e} email${e === 1 ? '' : 's'}${t ? ` and ${t} text${t === 1 ? '' : 's'}` : ''}</button>
-    <p>${k ? `${k} thing${k === 1 ? ' is' : 's are'} still open in this flow, so the files say <b>sample</b>. ` : ''}In the pack: a page for the client to approve, the emails, the texts, the pictures, the schedule and a one-page how-to.</p>
+    ${open.length ? `<p>These checks are still open, so the files say <b style="color:var(--text)">sample</b>:</p><div class="list">${open.map(([p, k]) => `<button type="button" class="it stopx" data-openflow="${p.id}">${IC.stop}<span>${esc(p.name)}<small>${M.count(k, 'thing')} to settle</small></span>${IC.next}</button>`).join('')}</div>` : ''}<p>In the pack: a page for the client to approve, the emails, the texts, the pictures, the schedule and a one-page how-to.</p>
     <div class="list">${`<button type="button" class="it" data-do="proof">${IC.page}<span>Open the approval page<small>Print it or save it as a PDF</small></span>${IC.next}</button>`}
     ${m.kind === 'email' ? `<button type="button" class="it" data-do="copyhtml">${IC.copy}<span>Copy this email as code</span><span></span></button>` : ''}<button type="button" class="it" data-do="copytext">${IC.copy}<span>Copy this ${m.kind === 'text' ? 'text' : 'email as plain words'}</span><span></span></button>
     <button type="button" class="it" data-do="draft">${m.kind === 'text' ? IC.text : IC.mail}<span>Open as a draft on this device<small>You choose who gets it, and you press send</small></span>${IC.next}</button></div>` };
@@ -283,6 +283,7 @@ document.addEventListener('click', (e) => {
   else if (d.delrow) { edit((l) => { const b = l[S.at].blocks[S.sel.i]; b.rows.splice(+d.delrow, 1); if (!b.rows.length) b.rows.push({ k: '', v: '' }); }); repaint(); redraw(); }
   else if (d.color) { snap(); S.shop.color = d.color === M.LOOKS[S.shop.trade].accent ? '' : d.color; save(); repaint(); $$('[data-color]').forEach((b) => b.setAttribute('aria-pressed', b === t)); }
   else if (d.all) { S.all = d.all === '1'; redraw(); }
+  else if (d.openflow) { const q = M.SEASONS.includes(d.openflow); S.flow = q ? 'seasonal' : d.openflow; if (q) S.season = d.openflow; S.at = 0; closeSheet(); studio(); open({ kind: 'check' }); }
   else if (d.pf) { S.platform = d.pf; redraw(); }
   else if (d.fix) { if (d.fix === 'msg') { S.at = +d.n || 0; closeSheet(); studio(); open({ kind: 'msg' }); } else open({ kind: d.fix === 'shop' ? 'shop' : 'check' }); }
 });
@@ -292,7 +293,7 @@ document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.m
 document.addEventListener('input', (e) => {
   const t = e.target, k = t.dataset.k;
   if (t.dataset.colorIn != null) { if (field !== t) { snap(); field = t; } S.shop.color = t.value; save(); repaint(); return; }
-  if (t.dataset.ask != null) { snap(); S.shop.asks = S.shop.asks || {}; if (t.checked) S.shop.asks[t.dataset.ask] = true; else delete S.shop.asks[t.dataset.ask]; save(); dock(); return; }
+  if (t.dataset.ask != null) { snap(); S.shop.asks = S.shop.asks || {}; if (t.checked) S.shop.asks[t.dataset.ask] = true; else delete S.shop.asks[t.dataset.ask]; save(); redraw(); dock(); const b = $$('[data-ask]').find((x) => x.dataset.ask === t.dataset.ask); if (b) b.focus({ preventScroll: true }); return; }
   if (!k || k === 'paste') return;
   if (field !== t) { snap(); field = t; }
   let v = t.type === 'checkbox' ? t.checked : t.value;
@@ -303,7 +304,7 @@ document.addEventListener('input', (e) => {
   if (t.dataset.not != null) v = !v;
   if (k === 'day') v = Math.max(0, Math.min(365, parseInt(v, 10) || 0)); if (k === 'hour') v = +v;
   edit((l) => { const m = l[S.at]; if (S.sel.kind === 'block') { const b = m.blocks[S.sel.i]; if (t.dataset.row != null) b.rows[+t.dataset.row][k] = v; else b[k] = v; } else m[k] = v; }, { quiet: true });
-  if (k === 'day' || k === 'hour') $$(`.stop[data-at="${S.at}"] span`).forEach((x) => { x.textContent = M.dayWord(msg().day); });
+  if (k === 'day' || k === 'hour') $$(`.stop[data-at="${S.at}"] span`).forEach((x) => { x.textContent = M.dayWord(msg().day, fid()); });
   repaint(); if (k === 'to') redraw();
 });
 document.addEventListener('change', async (e) => {
