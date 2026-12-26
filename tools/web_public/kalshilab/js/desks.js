@@ -1,11 +1,14 @@
 /* KALSHI LAB, the floor's numbers: pure functions, no page and no network (tests/test_w26_k_floor.py runs this file in node).
  * strategies.json = who has a desk; ranking.json (research/kalshi26, may be absent) = the honest dollars a week; paper.json = the real record. */
-import { num, first, arr, level, whatif, T } from './model.js?v=1';
+import { num, first, arr, level, T } from './model.js?v=1';
+import * as S from './size.js?v=1';
 
 export const GOAL = { bets: 100, events: 30 };                       // docs/kalshilab/RISK_POLICY.md, "Level 3 to 4"
 export const VERDICTS = { paper: 'Testing on paper', watch: 'Watching only', guard: 'Keeps us out of bad bets', dead: 'Closed' };
 const ORDER = { paper: 0, watch: 1, guard: 2, dead: 3 };
 const text = v => typeof v === 'string' && v.trim() ? v.trim() : null;
+/* a check note counts when it holds a number; 'preliminary' alone does not replace a verdict */
+const said = v => { const t = text(v); return t && /\d/.test(t) ? t.replace(/ by the captain\b/i, '') : null; };
 
 const money = p => { const n = num(p && p.mid); return n === null ? null : { mid: n, low: num(p.low), contracts: num(p.contracts) }; };
 const banks = o => { const a = money(o && o['100']), b = money(o && o['1000']); return a || b ? { 100: a, 1000: b } : null; };
@@ -13,7 +16,8 @@ const banks = o => { const a = money(o && o['100']), b = money(o && o['1000']); 
 /* one desk a strategy, best first. A field nobody wrote stays null, it never becomes 0 */
 export function desks(strats, ranking, trades, positions, byStrategy) {
   const R = arr(ranking && ranking.strategies).filter(r => r && first(r, 'id', 'name')), out = new Map();
-  for (const x of arr(strats)) { if (!x || !x.id) continue; out.set(String(x.id), { s: x, r: null }); }
+  const rows = new Map(R.map(r => [String(first(r, 'id', 'name')), r]));
+  for (const x of arr(strats)) { if (!x || !x.id) continue; out.set(String(x.id), { s: rebuilt(x, rows.get(String(x.id))), r: null }); }
   for (const r of R) { const id = String(first(r, 'id', 'name')), d = out.get(id); if (d) d.r = r; else out.set(id, { s: {}, r }); }
   const l = [...out].map(([id, { s, r }]) => {
     const n = s.numbers || {}, q = r || {}, lv = level(s.level), mine = trades.filter(t => t.strategy === id), st = (byStrategy && byStrategy[id]) || {};
@@ -22,8 +26,8 @@ export function desks(strats, ranking, trades, positions, byStrategy) {
     const test = c !== null ? { unit: 'c', v: c, lo: num(q.lo), hi: num(q.hi) } : per !== null ? { unit: '%', v: per * 100, lo: num(n.ciLow) === null ? null : n.ciLow * 100, hi: num(n.ciHigh) === null ? null : n.ciHigh * 100 } : null;
     const seen = test === null && num(n.hits) !== null ? { n: num(n.hits), c: num(n.medianCents) } : null;
     return { id, seen, half: test && test.unit === '%' && num(n.olderHalf) < 0, name: String(first(q, 'name') || s.name || id), raw: s, verdict: v, ranked: r !== null, rank: num(q.rank) ?? num(s.rank), running: s.running === true, level: lv, test,
-      n: num(q.n) ?? num(n.bets), days: num(q.days) ?? num(n.days), win: num(q.winRate) ?? num(n.winRate), price: num(q.price) ?? num(n.avgPrice), week: num(q.week) ?? (id === CLOCK ? 15 : null), room: num(q.room), streak: num(q.streak),
-      perWeek: banks(q.perWeek), ifReal: banks(q.ifReal), why: text(q.why) || text(s.hypothesis), kill: text(q.kill) || text(s.fails), says: text(q.note) || text(s.verdict),
+      n: num(q.n) ?? num(n.bets), days: num(q.days) ?? num(n.days), win: num(q.winRate) ?? num(n.winRate), price: num(q.price) ?? num(n.avgPrice), week: num(q.week) ?? (id === CLOCK ? S.CLOCK.perWeek : null), room: num(q.room), streak: num(q.streak),
+      perWeek: banks(q.perWeek), ifReal: banks(q.ifReal), why: text(q.why) || text(s.hypothesis), kill: text(q.kill) || text(s.fails), says: said(q.check) || text(q.note) || text(s.verdict),
       settled: mine.length, events: new Set(mine.map(t => t.event)).size, won: mine.filter(t => t.won).length, net: mine.reduce((a, t) => a + t.pnl, 0), results: [...mine].sort((a, b) => (a.settled || 0) - (b.settled || 0)).map(t => t.pnl > 0),
       rangeLo: num(st.perEventLo), open: positions.filter(t => t.strategy === id) };
   });
@@ -41,19 +45,35 @@ export function gates(d, forecast) {
     { t: 'First settled paper bet', now: Math.min(1, n), goal: 1, ok: n >= 1 },
     { t: `${GOAL.events} separate events`, now: Math.min(GOAL.events, e), goal: GOAL.events, ok: e >= GOAL.events },
     { t: `${GOAL.bets} settled paper bets`, now: Math.min(GOAL.bets, n), goal: GOAL.bets, ok: n >= GOAL.bets },
-    { t: 'Profit even at the low end of its range', now: null, goal: null, ok: !!(full && d.rangeLo !== null && d.rangeLo > 0) },
+    { t: 'Better than luck, even at the low end', now: null, goal: null, ok: !!(full && d.rangeLo !== null && d.rangeLo > 0 && (d.id !== CLOCK || (record(d) && record(d).state === 'go'))) },
     { t: 'Our chances beat the market\u2019s own price', now: null, goal: null, ok: !!(full && b !== null && m !== null && b < m) }];
 }
 export const proven = (d, f) => gates(d, f).every(g => g.ok);
 
-/* 100 bets of at most 2% in three worlds: the past test was right, half of it is real, it was luck (then the fees are lost). Simulated on the phone, same seed */
-export const STAKE = .02;
-export function worlds(d, bets = GOAL.bets) {
-  if (!d || d.price === null || d.price <= 0 || d.price >= 1) return null;
-  const fee = .07 * d.price * (1 - d.price), cost = d.price + fee, p = d.test && d.test.unit === 'c' ? cost + d.test.v / 100 : d.win;
-  if (p === null || p <= cost || p >= 1) return null;
-  const edge = p - cost, run = (id, t, keep) => { const r = whatif({ p, c: d.price, keep, kelly: .25, cap: STAKE, bets, together: d.id === CLOCK ? 2 : 1 }); return { id, t, fan: r.fan, end: r.end, f: r.f, lost: r.lost }; };
-  return [run('test', 'The past test was right', 1), run('half', 'Half of it is real', .5), run('luck', 'It was luck', -fee / edge)];
+/* what a year of its bets could do in three worlds: the past test was right, half of it is real, it was luck (then the fees are lost). One contract for
+ * every $100, stop 20% under the best point (js/size.js, from the bet size study). Simulated on the phone, same seed, same picture */
+const memo = new Map();
+export function size(d, balance) {
+  if (!d || d.price === null || d.price <= 0 || d.price >= 1 || d.win === null || d.n === null) return null;
+  const cost = S.unitCost(d.price), win = d.id === CLOCK ? d.win : d.test && d.test.unit === 'c' ? cost + d.test.v / 100 : d.win; if (win <= cost || win >= 1) return null;
+  const key = [d.id, d.price, win, d.n, balance].join(); if (memo.has(key)) return memo.get(key);
+  const phi = d.id === CLOCK ? S.CLOCK.phi : 0, won = Math.round(d.win * d.n), bet = S.contracts({ balance, price: d.price, won, bets: d.n, paid: d.price });
+  const run = (id, t, w) => { const r = S.road({ win: w, balance, perHundred: 1, price: d.price, phi }), k = S.race({ win: w, balance, count: Math.max(1, Math.floor(balance / 100)), price: d.price, phi }), e = r.weeks.length - 1;
+    return { id, t, win: w, fan: r.weeks.map((x, i) => ({ x, p5: r.bad[i] / balance, p50: r.mid[i] / balance, p95: r.good[i] / balance })), end: { p5: r.bad[e] / balance, p50: r.mid[e] / balance, p95: r.good[e] / balance }, stopped: r.stopped, doubled: k ? k.doubled : null, halved: k ? k.halved : null, need: S.needed(w, d.price, { phi, perWeek: d.week || S.CLOCK.perWeek }) }; };
+  const o = { bet, worlds: d.id === CLOCK && bet.count > 0 ? [run('test', 'The past test was right', win), run('half', 'Half of it is real', d.price + (win - d.price) / 2), run('luck', 'It was luck', d.price)] : null,
+    doubt: S.belief(won, d.n, { price: d.price, phi, prior: .1 }).real, even: S.belief(won, d.n, { price: d.price, phi }).real };
+  if (memo.size > 12) memo.clear(); memo.set(key, o); return o;
+}
+
+/* luck or skill, read from the paper record itself (never from the past test) */
+export const record = d => d && d.price !== null && d.price < S.RULE.h1 && d.id === CLOCK ? { ...S.evidence(d.won, d.settled, { price: d.price }), at100: S.evidence(0, 100, { price: d.price }).stopAt, watch: S.watch(d.results.map(w => ({ won: w })), { price: d.price }) } : null;
+
+/* a ranking row that was rebuilt replaces the older numbers of strategies.json, wherever they are shown: per $1 from the note, else worked out from cents */
+export function rebuilt(s, r) {
+  const c = num(r && r.cents), p = num(r && r.price); if (!r || c === null || !p || num(r.lo) === null || num(r.hi) === null) return s;
+  const m = /([+\u2212-]?\d+(?:\.\d+)?)% per \$1 \(([+\u2212-]?\d+(?:\.\d+)?)% to ([+\u2212-]?\d+(?:\.\d+)?)%\)/.exec(String(r.check || '')), f = x => +x.replace('\u2212', '-') / 100, cost = p + .07 * p * (1 - p), k = m ? [f(m[1]), f(m[2]), f(m[3])] : [c, r.lo, r.hi].map(x => x / 100 / cost);
+  const w = num(r.winRate); return { ...s, check: said(r.check), verdict: said(r.check) || s.verdict, evidence: [said(r.check), text(s.evidence) && 'Published before that: ' + s.evidence].filter(Boolean).join(' '),
+    numbers: { bets: num(r.n), days: num(r.days), ...(w === null ? {} : { winRate: w }), avgPrice: p, netPer$1: k[0], ciLow: k[1], ciHigh: k[2] } };
 }
 
 /* the fixed clock of kalshilab/strategies/metals_clock.py (LEGS and SKIP there; the test compares both) */

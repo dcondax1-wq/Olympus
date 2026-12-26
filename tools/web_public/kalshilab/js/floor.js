@@ -15,6 +15,7 @@ const range = t => t.lo === null || t.hi === null ? null : `${val(t, t.lo)} to $
 const plural = (n, w) => int(n) + ' ' + w + (n === 1 ? '' : 's');
 const tone = v => num(v) === null || Math.abs(v) < .005 ? '' : v > 0 ? 'up' : 'dn';
 const status = d => d.verdict === 'dead' && d.running ? 'Closed, still measured' : K.VERDICTS[d.verdict];
+const ct = t => String(t).replace(/(\d)c\b/g, '$1¢');
 const lower = t => t.charAt(0).toLowerCase() + t.slice(1), upper = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function data(D) {
@@ -51,14 +52,14 @@ function board(X, redraw, ctx) {
   };
   const sum = X.paper.reduce((q, d) => { const w = d.perWeek && d.perWeek[B]; return w ? { mid: q.mid + w.mid, low: q.low + (w.low ?? w.mid), n: q.n + 1 } : q; }, { mid: 0, low: 0, n: 0 });
   const top = h('div', 'b-top', h('div', '', h('h2', '', money ? 'Honest dollars a week' : 'What each desk has shown'),
-    money ? h('p', 'b-say', h('strong', tone(sum.mid), usd(sum.mid, true)), h('span', '', ` a week on $${int(+B)} is our estimate for ${sum.n === 1 ? 'the one desk' : `the ${int(sum.n)} desks`} still in the test. The low end says `), h('span', 'nb', usd(sum.low, true)), h('span', '', `. Earned so far: ${X.settled && ctx.D.acc && ctx.D.acc.real !== null ? `${usd(ctx.D.acc.real / 100 * +B, true)} on paper` : '$0.00'}.`)) : h('p', 'quiet', 'Past tests, after fees. Dollars a week are not worked out yet.')),
+    money ? h('p', 'b-say', h('strong', tone(sum.mid), usd(sum.mid, true)), h('span', '', ` a week on $${int(+B)} is our estimate for ${sum.n === 1 ? 'the one desk' : `the ${int(sum.n)} desks`} ${sum.n < X.paper.length ? 'rated so far' : 'still in the test'}. The low end says `), h('span', 'nb', usd(sum.low, true)), h('span', '', `. Earned so far: ${X.settled && ctx.D.acc && ctx.D.acc.real !== null ? `${usd(ctx.D.acc.real / 100 * +B, true)} on paper` : '$0.00'}.`)) : h('p', 'quiet', 'Past tests, after fees. Dollars a week are not worked out yet.')),
     money ? seg('bank', 'Bankroll', [['100', '$100'], ['1000', '$1,000']], B, k => { UI.bank = k; redraw(); }) : null);
   const c = h('section', 'card wide board', top), paper = live.filter(d => d.verdict === 'paper').length, cut = Math.max(paper, 5), rest = live.length - cut > 1 ? live.slice(cut) : [];
   const fold = (key, t, l) => { const x = h('details', 'shut', h('summary', '', t), h('div', 'desks', l.map(row))); x.open = !!UI[key]; x.addEventListener('toggle', () => { UI[key] = x.open; }); return x; };
   c.append(h('div', 'desks', (rest.length ? live.slice(0, cut) : live).map(row))); if (rest.length) c.append(fold('more', `${plural(rest.length, 'more desk')}: watched, no bets`, rest));
   if (dead.length) c.append(fold('shut', `${plural(dead.length, 'closed desk')}: not worth a bet`, dead));
   c.append(h('p', 'gkey', h('span', '', h('i', 'lampk'), 'In the scanner'), h('span', '', h('i', 'be'), 'Break-even'), h('span', '', h('i', 'bn'), '95% range'), h('span', '', h('i', 'dt'), 'Tested result')));
-  if (money) c.append(h('p', 'quiet fine', `Honest means the tested edge is cut in half, a bet is 2% of the bankroll in whole contracts, and never more than a quarter of what is on offer.${C.day ? ` Ranked ${stampOf(ctx.D.files.ranking && ctx.D.files.ranking.at)}.` : ''}`));
+  if (money) c.append(h('p', 'quiet fine', `Honest means the tested edge is cut in half, the bet is one contract for each $100, and never more than 2% or a quarter of what is on offer.${C.day ? ` Ranked ${stampOf(ctx.D.files.ranking && ctx.D.files.ranking.at)}.` : ''}`));
   return c;
 }
 const stampOf = v => /^\d{4}-\d\d-\d\d$/.test(String(v)) ? new Date(v + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : K.when(v) === null ? 'at an unrecorded time' : C.stamp(K.when(v));
@@ -69,7 +70,7 @@ function bet(D, t, X) {
   const done = t.pnl !== null, o = D.opps.find(q => q.id === t.id), now = o ? o.price : null, d = X.l.find(q => q.id === t.strategy), why = whyOf(D, t) || (d && d.why), url = K.series(t.raw && (t.raw.ticker || (t.raw.legs && t.raw.legs[0] && t.raw.legs[0].ticker) || t.raw.event));
   const kv = [['Paid', cents(t.price)], ['Our chance', cents(t.fair)], done ? ['Result', h('span', tone(t.pnl), `${pct(t.pnl / (D.acc ? D.acc.start : 100) * 100, 2, true)}`)] : ['Price at the last scan', now === null ? (t.mark !== null ? cents(t.mark) : null) : cents(now)], done ? null : ['Result in', M.until(t.settles, D.now)]].filter(r => r && r[1] !== null && r[1] !== '–');
   return h('li', 'bet', h('div', 'bt', h('b', '', t.title), h('span', 'side-t ' + (t.side === 'YES' ? 'yes' : t.side === 'NO' ? 'no' : ''), t.side === 'SET' ? 'The set' : t.side)), h('small', '', [t.contract && t.contract !== t.title ? t.contract : null, t.q !== null ? plural(t.q, 'contract') : null, D.sname(t.strategy)].filter(Boolean).join(', ')),
-    h('dl', 'odds', kv.map(r => h('div', '', h('dt', '', r[0]), h('dd', '', r[1])))), why ? h('p', '', why) : null, url ? live(url) : null);
+    h('dl', 'odds', kv.map(r => h('div', '', h('dt', '', r[0]), h('dd', '', r[1])))), why ? h('p', '', ct(why)) : null, url ? live(url) : null);
 }
 const live = u => { const a = h('a', 'more', 'Live price on Kalshi'); a.href = 'https://kalshi.com/markets/' + u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
 export const liveLink = o => { const u = K.series(o.ticker || o.event); return u ? live(u) : null; };
@@ -83,7 +84,7 @@ function day(D, X, ctx) {
   const cl = X.l.find(d => d.id === K.CLOCK && d.verdict !== 'dead' && d.running), w = cl ? K.windows(D.now) : [];
   if (w.length) {
     const ats = [...new Set(w.map(q => q.at))].slice(0, 4), dayOf = a => K.dayKey(a) === K.dayKey(D.now) ? 'Today' : new Date(a).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-    c.append(h('div', 'next', h('h3', '', 'Next clock tests'), h('ol', '', ats.map(a => h('li', '', h('time', '', h('b', '', C.clock(a) + ' ET'), h('small', '', dayOf(a))), h('span', '', upper(w.filter(q => q.at === a).map(q => lower(q.t)).join(', ')))))), h('p', 'quiet', 'Bought on paper only if the scanner is running then and the price is under its limit. Held 15 minutes.')));
+    c.append(h('div', 'next', h('h3', '', 'Next clock tests'), h('ol', '', ats.map(a => h('li', '', h('time', '', h('b', '', C.clock(a) + ' ET'), h('small', '', dayOf(a))), h('span', '', upper(w.filter(q => q.at === a).map(q => lower(q.t)).join(', ')))))), h('p', 'quiet', 'Bought on paper only if the scanner runs then and the price and size rules allow it. Held 15 minutes.')));
   }
   return c;
 }
@@ -98,34 +99,44 @@ function close(D, ctx) {
 /* ---- the road */
 export function lamps(d) { const e = h('div', 'lamps'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${d ? d.settled : 0} of ${K.GOAL.bets} settled paper bets`); const r = d ? d.results.slice(-100) : []; for (let i = 0; i < 100; i++) e.append(h('i', i < r.length ? (r[i] ? 'w' : 'l') : '')); return e; }
 function road(D, X, ctx, redraw) {
-  const d = X.top, G = K.gates(d, X.fc), next = G.findIndex(g => !g.ok), left = d ? K.GOAL.bets - d.settled : null, wk = d && d.week && left > 0 ? Math.ceil(left / d.week) : null, stop = (D.files.state && M.policy(D.files.state.policy).get('ddStop')) || 20;
-  const c = h('section', 'card wide road'), W = K.worlds(d), own = ctx.bal();
+  const d = X.top, G = K.gates(d, X.fc), next = G.findIndex(g => !g.ok), left = d ? K.GOAL.bets - d.settled : null, wk = d && d.week && left > 0 ? Math.ceil(left / d.week) : null;
+  const c = h('section', 'card wide road'), own = ctx.bal(), cur = UI.road || '100', ask = cur === 'own' && !own, start = cur === 'own' ? own || 100 : +cur, Z = K.size(d, start), any = K.size(d, 1000), rec = K.record(d);
   const l = h('ol', 'gates', G.map((g, i) => h('li', g.ok ? 'ok' : i === next ? 'now' : '', h('b', '', g.t), h('span', '', g.ok ? 'Done' : g.goal ? `${int(g.now)} of ${int(g.goal)}` : 'Not yet'))), h('li', 'last', h('b', '', 'Then it is your decision'), h('span', '', 'Not before')));
-  const a = h('div', 'r-g', h('h2', '', 'The road to a proven edge'), h('p', 'quiet', d ? `${d.name} is furthest along.${wk ? ` At ${int(d.week)} bets a week the test takes about ${plural(wk, 'more week')}.` : ''}` : 'No desk is in the paper test right now.'), lamps(d), l);
-  c.append(a);
-  const b = h('div', 'r-m'), cur = UI.road || '100', ask = cur === 'own' && !own, start = cur === 'own' ? own || 100 : +cur;
-  b.append(h('h2', '', `What 100 bets could do to ${ask ? 'your balance' : usd(start).replace(/\.00$/, '')}`));
-  if (W) {
-    b.append(h('p', 'quiet', `Simulated, not a forecast. ${pct(W[0].f * 100, 1).replace('.0%', '%')} of the bankroll a bet, fees in, ${d.name} prices.`), seg('bank', 'Start with', [['100', '$100'], ['1000', '$1,000'], ['own', 'Mine']], cur, k => { UI.road = k; redraw(); }));
-    if (ask) { b.append(ctx.balance(), h('p', 'quiet fine', 'Stays on this phone. It is never sent anywhere.')); c.append(b); return c; }
-    const per = start * W[0].f, k = Math.floor(per / d.price / (1 + .07 * (1 - d.price)) + 1e-9);
-    b.append(h('p', 'each', `A bet is at most ${usd(per)}: ${k ? `${plural(k, 'contract')} at ${cents(d.price)}` : `less than one contract at ${cents(d.price)}, so by these rules it is too small to bet`}.`), chart(W, start, stop),
-      h('ul', 'wl', W.map(w => h('li', 'w-' + w.id, h('i'), h('span', '', w.t), h('b', '', dol(start * w.end.p50)), h('small', '', `${dol(start * w.end.p5)} to ${dol(start * w.end.p95)} in 9 of 10 tries`)))), h('p', 'quiet fine', `Shaded: 9 of 10 tries if the past test was right. At ${dol(start * (1 - stop / 100))} new bets stop until a review.`));
-  } else b.append(h('div', 'empty', h('b', '', 'Nothing honest to draw'), h('p', '', 'No desk in the paper test has a tested edge after fees, and without an edge no bet size makes money.')));
-  c.append(b); return c;
+  c.append(h('div', 'r-g', h('h2', '', 'The road to a proven edge'), h('p', 'quiet', d ? `${d.name} is furthest along.${wk ? ` At ${int(d.week)} bets a week, 100 bets take about ${plural(wk, 'more week')}.` : ''}` : 'No desk is in the paper test right now.'), lamps(d), l, any ? luck(d, any, rec) : null));
+  const b = h('div', 'r-m'); c.append(b); b.append(h('h2', '', 'How big is one bet?'));
+  if (!any) { b.append(h('div', 'empty', h('b', '', 'Zero'), h('p', '', 'No desk in the paper test has a tested edge after fees, and without an edge no bet size makes money.'))); return c; }
+  b.append(seg('bank', 'Start with', [['100', '$100'], ['1000', '$1,000'], ['own', 'Mine']], cur, k => { UI.road = k; redraw(); }));
+  if (ask) { b.append(ctx.balance(), h('p', 'quiet fine', 'Stays on this phone. It is never sent anywhere.')); return c; }
+  const n = Z.bet.count, why = ct(Z.bet.why);
+  b.append(h('p', 'each', h('strong', '', n ? plural(n, 'contract') : 'No bet'), h('span', '', n ? `about ${usd(Z.bet.dollars)} on paper` : '')), h('p', 'quiet', why));
+  const W = Z.worlds; if (!W) return c;
+  b.append(h('h3', '', `A year from ${dol(start)}`), chart(W, start, 20), h('ul', 'wl', W.map(w => h('li', 'w-' + w.id, h('i'), h('span', '', w.t), h('b', '', dol(start * w.end.p50)), h('small', '', `${dol(start * w.end.p5)} to ${dol(start * w.end.p95)} in 9 of 10 tries. Hits the stop: ${share(w.stopped)}.`)))),
+    h('h3', '', 'Double or half first?'), h('ul', 'race', W.map(w => { const i = h('i'), u = h('u'), t = h('span', 'rt', i, u); i.style.width = w.doubled + '%'; u.style.width = w.halved + '%'; t.setAttribute('aria-hidden', 'true'); return h('li', '', h('span', '', w.t), h('b', '', `Doubles ${share(w.doubled)}, halves ${share(w.halved)}`), t); })), h('p', 'quiet', 'Within 3 years, without the stop. The rest does neither.'),
+    h('p', 'quiet fine', `Simulated, not a forecast: ${int(d.week)} bets a week at ${cents(d.price)}, fees in, every fill made. Shaded: 9 of 10 tries if the past test was right. ${dol(start * .8)}, 20% under the best point, stops all new bets.`));
+  return c;
 }
+const share = v => v === null ? '–' : v > 99.5 ? 'over 99%' : v < .5 ? 'under 1%' : pct(v, 0);
+/* luck or skill, and when to stop */
+function luck(d, Z, rec) {
+  const need = Z.worlds ? Z.worlds.filter(w => w.need).map(w => [w.t, `${int(w.need.bets)} bets, ${plural(w.need.weeks, 'week')}`]) : [];
+  return h('div', 'luck', h('h2', '', 'Luck or skill?'), h('p', 'quiet', `Nobody can tell yet. Someone who gave this idea 1 chance in 10 before the test should now give it about ${pct(Z.doubt * 100, 0)}. We tried 146 ideas, so a few good-looking tests are expected by luck alone.`),
+    need.length ? [h('h3', '', 'Bets needed to know'), kvl(need)] : null,
+    h('h3', '', 'When to stop'), h('ul', 'plain', rec && rec.at100 >= 0 ? h('li', '', `${int(rec.at100)} wins or fewer in the first 100 bets.`) : null, h('li', '', 'The account is 20% under its best point.'), d.kill ? h('li', '', upper(ct(d.kill))) : null),
+    rec && d.settled ? h('p', rec.state === 'stop' || rec.watch.stop ? 'note bad' : 'note', rec.watch.stop && rec.state !== 'stop' ? 'Stop: it was ahead of luck and has lost that lead.' : rec.line) : null);
+}
+const kvl = rows => h('dl', 'kv list', rows.map(r => h('div', '', h('dt', '', r[0]), h('dd', '', r[1]))));
 const dol = v => v >= 10 ? '$' + int(v) : usd(v);                                   // simulated: cents would claim too much
 const smooth = f => f.map((q, i) => { const k = Math.min(2, i, f.length - 1 - i), l = f.slice(i - k, i + k + 1), o = { x: q.x }; for (const c of ['p5', 'p50', 'p95']) o[c] = l.reduce((a, b) => a + b[c], 0) / l.length; return o; });
 function chart(W, start, stop) {
   return C.box(w => w > 520 ? 300 : 250, (g, w, H) => {
-    const all = W.flatMap(q => [q.end.p50]).concat([1 - stop / 100, 1, W[0].end.p95]), a = Math.min(...all) - .05, b = Math.max(...all) + .05, L = 4, R = 64, T = 10, B = 42, n = W[0].end.x, X = x => L + x / n * (w - L - R), Y = v => T + (b - Math.min(b, Math.max(a, v))) / (b - a) * (H - T - B);
+    const all = W.flatMap(q => [q.end.p50]).concat([1 - stop / 100, 1, W[0].end.p95, W[0].end.p5]), a = Math.min(...all) - .05, b = Math.max(...all) + .05, L = 4, R = 64, T = 10, B = 42, n = W[0].fan[W[0].fan.length - 1].x, X = x => L + x / n * (w - L - R), Y = v => T + (b - Math.min(b, Math.max(a, v))) / (b - a) * (H - T - B);
     const cid = 'rc' + Math.round(w), t = smooth(W[0].fan);
     g.append(s('path', { d: t.map((q, i) => (i ? 'L' : 'M') + X(q.x).toFixed(1) + ' ' + Y(q.p95).toFixed(1)).join('') + [...t].reverse().map(q => 'L' + X(q.x).toFixed(1) + ' ' + Y(q.p5).toFixed(1)).join('') + 'Z', class: 'fan-o', id: cid }));
     g.append(s('line', { x1: L, x2: w - R, y1: Y(1), y2: Y(1), class: 'zero' }), s('line', { x1: L, x2: w - R, y1: Y(1 - stop / 100), y2: Y(1 - stop / 100), class: 'ref stop' }), s('text', { x: L + 4, y: Y(1 - stop / 100) + 17, class: 'ax' }, 'Stop at ' + dol(start * (1 - stop / 100))));
     const ends = W.map(q => ({ q, y: Y(q.end.p50) })).sort((m, k) => m.y - k.y); ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 18) e.y = ends[i - 1].y + 18; });
     for (const { q, y } of ends) g.append(s('path', { d: smooth(q.fan).map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.p50).toFixed(1)).join(''), class: 'ln ln-' + q.id }), s('circle', { cx: X(n), cy: Y(q.end.p50), r: 4.5, class: 'ring en-' + q.id }), s('text', { x: X(n) + 11, y: y + 5, class: 'lb' }, dol(start * q.end.p50)));
-    g.append(s('text', { x: L, y: H - 5, class: 'ax' }, 'Now'), s('text', { x: X(n), y: H - 5, class: 'ax', 'text-anchor': 'end' }, int(n) + ' bets'));
-  }, `Typical ending of 100 bets from ${dol(start)}: ` + W.map(q => `${lower(q.t)}, ${dol(start * q.end.p50)}`).join('; '));
+    g.append(s('text', { x: L, y: H - 5, class: 'ax' }, 'Now'), s('text', { x: X(n), y: H - 5, class: 'ax', 'text-anchor': 'end' }, '1 year'));
+  }, `Typical ending of a year from ${dol(start)}: ` + W.map(q => `${lower(q.t)}, ${dol(start * q.end.p50)}`).join('; '));
 }
 
 /* ---- the view */
@@ -153,11 +164,11 @@ export function desk(ctx, id) {
   const mine = K.today(D.trades, D.positions, D.now), bets = [...mine.open, ...mine.done].filter(q => q.strategy === id);
   const sec = (n, ...k) => h('section', '', h('h3', '', n), ...k);
   return { title: d.name, sub: d.tag.split(', ').slice(0, -1).join(', '), body: [
-    h('div', 's-dec', h('strong', '', d.settled ? plural(d.settled, 'settled paper bet') : 'No settled paper bet yet'), h('span', tone(d.net), d.settled ? pct(d.net / E * 100, 2, true) + ' of the account' : 'Nothing earned, nothing lost'), d.says ? h('p', '', d.says) : null),
+    h('div', 's-dec', h('strong', '', d.settled ? plural(d.settled, 'settled paper bet') : 'No settled paper bet yet'), h('span', tone(d.net), d.settled ? pct(d.net / E * 100, 2, true) + ' of the account' : 'Nothing earned, nothing lost'), d.says ? h('p', '', ct(d.says)) : null),
     d.verdict === 'paper' ? sec('Its paper test', lamps(d), h('p', 'quiet', `${int(d.settled)} of ${K.GOAL.bets} bets, ${int(d.events)} of ${K.GOAL.events} separate events${d.settled ? `, ${int(d.won)} won` : ''}.`)) : null,
     bets.length ? sec('Today', h('ul', 'bets', bets.map(q => bet(D, q, X)))) : null,
     sec('What past tests said', d.seen ? h('p', 'quiet', `Seen ${int(d.seen.n)} times${d.seen.c === null ? '' : `, usually worth ${d.seen.c}¢ each`}.`) : null, t ? h('div', 'big', h('strong', tone(t.v), val(t, t.v)), h('span', '', each(t) + ' after fees')) : null, t ? bar(t, m[t.unit]) : null,
       ctx.kv([['95% range', t ? range(t) : null], ['Bets counted', d.n === null ? null : int(d.n) + (d.days ? ` on ${plural(d.days, 'day')}` : '')], ['Won', d.win === null ? null : pct(d.win * 100, 0) + (d.price !== null ? ` at ${cents(d.price)} average` : '')], ['Longest losing run', d.streak === null ? null : plural(d.streak, 'bet')], ['Bets a week', d.week === null ? null : int(d.week)], ['Contracts on offer', d.room === null ? null : int(d.room)], ...(d.perWeek ? [bankRow('100'), bankRow('1000')] : [])].filter(r => r[1] !== null), 'list')),
-    ctx.kv([['Why it might work', d.why], ['What would close it', d.kill], ['The test behind it', d.raw.evidence], ['Data it needs', d.raw.data]].filter(r => typeof r[1] === 'string' && r[1]).map(r => [r[0], upper(r[1])]), 'prose'),
+    ctx.kv([['Why it might work', d.why], ['What would close it', d.kill], ['The test behind it', d.raw.evidence], ['Data it needs', d.raw.data]].filter(r => typeof r[1] === 'string' && r[1]).map(r => [r[0], upper(ct(r[1]))]), 'prose'),
     ctx.link('All the evidence', 'evidence')].filter(Boolean) };
 }

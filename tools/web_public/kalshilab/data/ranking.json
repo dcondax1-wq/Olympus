@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "at": "2026-12-26",
+ "kind": "estimate, paper only",
+ "rule": "Honest = the measured edge cut in half (it was picked for looking good), one contract per $100 of bankroll (k-size's rule for an unproven edge), never over 2% of the bankroll or a quarter of the size seen on offer. low = the low end of the 95% range, not cut. Verdicts: paper = keep betting on paper; watch = record only, $0 counted; dead = loses or proven nothing; guard = a rule that saves money, not one that makes it.",
+ "strategies": [
+  {
+   "id": "metals_clock",
+   "name": "Gold and silver clock",
+   "lane": "k-cap",
+   "verdict": "paper",
+   "n": 70,
+   "days": 25,
+   "winRate": 0.643,
+   "price": 0.54,
+   "cents": 8.6,
+   "lo": -2.3,
+   "hi": 20.1,
+   "week": 14,
+   "room": 12000,
+   "streak": 3,
+   "why": "Fixed clock times when gold and silver may be pushed: the London auction and the last quarter hour before the futures close.",
+   "kill": "The low end of the range still under zero after 155 recorded bets, or an average price over 58c.",
+   "check": "Rebuilt by the captain from Kalshi's public trades: +16% per $1 (-4% to +37%), weaker than the +24% published before. Almost all of it is gold at 16:45.",
+   "perWeek": {
+    "100": {
+     "mid": 0.6,
+     "low": -0.32,
+     "contracts": 1
+    },
+    "1000": {
+     "mid": 6.02,
+     "low": -3.22,
+     "contracts": 10
+    }
+   },
+   "rank": 1
+  },
+  {
+   "id": "econ_nowcast",
+   "name": "Economic releases against the nowcast",
+   "lane": "k-econ",
+   "verdict": "dead",
+   "n": 351,
+   "days": 65,
+   "winRate": null,
+   "price": 0.5,
+   "cents": -1.6,
+   "lo": -9.2,
+   "hi": 6.1,
+   "week": 3,
+   "room": 100,
+   "streak": null,
+   "why": "The public nowcast could know more than the price.",
+   "kill": "Killed: the price beat the nowcast on every ladder.",
+   "check": "preliminary",
+   "perWeek": {
+    "100": {
+     "mid": -0.05,
+     "low": -0.28,
+     "contracts": 1
+    },
+    "1000": {
+     "mid": -0.48,
+     "low": -2.76,
+     "contracts": 10
+    }
+   },
+   "rank": 2
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 import * as M from './model.js?v=1';
 import * as C from './charts.js?v=1';
 import * as L from './floor.js?v=1';
+import * as K from './desks.js?v=1';
 const { h, s } = C, { pct, cents, usd, int, num, first, arr } = M;
 const $ = q => document.querySelector(q);
 const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims', 'ranking'];
@@ -36,7 +37,7 @@ function build() {
   const U = M.policy(st.policy).inPct ? 1 : 100, of = v => v === null || !eq ? null : v / eq * 100, ofs = v => v === null || !start ? null : v / start * 100;
   D.acc = eq === null ? null : { eq, start, growth: start ? (eq / start - 1) * 100 : null, cash: of(num(a.cash)), deployed: of(dep), real: ofs(num(a.realized)), unreal: ofs(num(a.unrealized)),
     dd: D.dd.length ? -D.dd[D.dd.length - 1][1] : num(a.dd) === null ? null : Math.abs(num(a.dd)) * U, maxDd: num(a.maxDd) !== null ? Math.abs(num(a.maxDd)) * U : D.dd.length ? -Math.min(...D.dd.map(x => x[1])) : null };
-  D.strats = arr(F.strategies && F.strategies.strategies).map(x => ({ ...x, lv: M.level(x.level) })).sort((x, y) => (num(x.rank) ?? 99) - (num(y.rank) ?? 99));
+  D.strats = arr(F.strategies && F.strategies.strategies).map(x => K.rebuilt(x, arr(F.ranking && F.ranking.strategies).find(r => r && r.id === x.id))).map(x => ({ ...x, lv: M.level(x.level) })).sort((x, y) => (num(x.rank) ?? 99) - (num(y.rank) ?? 99));
   D.sname = id => { const x = D.strats.find(q => q.id === id); return x ? String(x.name) : id === null ? 'Not labelled' : /[_-]/.test(id) || id === String(id).toLowerCase() ? M.words(id) : String(id); };
 }
 
@@ -239,7 +240,7 @@ V.evidence = () => {
     if (fr.length) o.push(wide(card('Did it make money in the tests?', 'Tested on past markets, after costs: profit per $1 bet. If the bar touches 0%, it could be luck.', C.forest(fr, { label: 'Tested profit per dollar with its 95% range' }), C.table(['Idea', 'Per $1', '95% range'], fr.map(r => [r.name, pct(r.v, 1, true), pct(r.lo, 0, true) + ' to ' + pct(r.hi, 0, true)])))));
     o.push(h('section', 'strats wide', S.map(strat)));
   } else o.push(wide(card('Strategies', null, empty('No strategies rated yet', 'Each idea gets a level from 0 to 5 here, with the test behind it.'))));
-  const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')), at = o.findIndex(x => x.classList.contains('strats')); o.splice(at < 0 ? o.length : at, 0, wide(card('Research summary', 'Written by the research side of this project.', box)));
+  const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')), at = o.findIndex(x => x.classList.contains('strats')); o.splice(at < 0 ? o.length : at, 0, wide(card('Research summary', 'Written by the research side of this project.', ...S.filter(q => q.check).map(q => h('p', 'note', `Newer than this summary. ${q.name}: ${q.check}`)), box)));
   summary().then(b => { box.replaceChildren(...(b && b.length ? sumNodes(b) : [empty('Not written yet', 'The answers to the ten questions show here after the first research run.')])); });
   return o;
 };
@@ -268,7 +269,7 @@ function report(o) {
     ['', [['Contract', o.contract || o.ticker], ['Direction', o.side === '–' ? null : buy(o.side)], ...(o.set ? [['What the set is', arr(r.legs).map(g => `${g.side} ${String(g.ticker || '').replace(String(o.ticker) + '-', '')} at ${cents(num(g.price), 1)}`).join(', ') || null], ['The set always pays at least', usd(o.pays)]] : []), ['Strategy', D.sname(o.strategy)], ['Price read', D.scanAt !== null ? C.stamp(D.scanAt) : null], ['Closes', o.closes ? C.stamp(o.closes) : null], ['Who decides the result', x('source', 'resolution')]]],
     ['Pricing', [['Price to buy now', cents(o.price, 1) + U], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Return on what it costs', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
     ['Risk', [['Share of the account to risk', o.riskPct ? both(o.riskPct, 2) : 'None'], [o.set ? 'Sets for your balance' : 'Contracts for your balance', !o.riskPct ? 'None' : bal() ? (q === 0 ? `None: one ${o.set ? 'set' : 'contract'} is over the budget` : int(q)) : 'Type your balance on Overview'], ['Most you can lose', o.maxLoss === null ? null : usd(o.maxLoss * o.pays) + ' ' + o.unit], ['Most you can win', o.maxGain === null ? null : (o.maxGain > 0 ? usd(o.maxGain * o.pays) + ' ' + o.unit : 'Nothing: it costs more than it pays')], ['Account in bets after this', a && a.deployed !== null && o.riskPct !== null ? both(a.deployed + o.riskPct) : null], ['What holds the size down', o.riskPct ? null : x('limit')], ['Tied to open bets', same.length ? same.length + ' on the same event' : kin.length ? kin.length + ' from the same strategy' : 'None'], ['Time to the result', M.until(o.settles, D.now)], [o.set ? 'Sets on offer' : 'Contracts on offer', o.liq === null ? null : int(o.liq)]]],
-    ['Evidence', [['Why the price may be wrong', x('why')], ['What supports it', x('evidence')], ['Model', x('model')], ['What would make it fail', x('fails')], ['Data age', D.scanAt !== null ? M.ago(D.scanAt, D.now) : null], ['Confidence', conf.trim()]]],
+    ['Evidence', [['Why the price may be wrong', x('why')], ['Rebuilt since', ((D.strats.find(q => q.id === o.strategy) || {}).check) || null], ['What supports it', x('evidence')], ['Model', x('model')], ['What would make it fail', x('fails')], ['Data age', D.scanAt !== null ? M.ago(D.scanAt, D.now) : null], ['Confidence', conf.trim()]]],
     ['How to do it', [['Never pay more than', o.maxPrice === null ? null : cents(o.maxPrice, 1)], ['Order type', x('order')], ['Cancel if', x('cancel')], ['Look again if', x('reassess') || 'The price or the forecast changes, or the scan is over an hour old'], ['Way out', x('exit') || 'Hold to the result']]],
   ];
 }
