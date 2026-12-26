@@ -5,6 +5,7 @@
      searches(biz) / pagePlan(biz) / schemaFor(biz) / profileText(biz) / compare(a, b) / reportHtml({...})
    The score is this tool's own count of checks passed, weighted. It is not a Google number and nothing here promises a ranking. */
 import { TRADES, TRADE_WORDS, PROFILE } from './seodata.js?v=1';
+import { ANSWERS } from './seoanswers.js?v=1';
 
 /* ------------------------------------------------------------------ small helpers */
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -182,7 +183,7 @@ export function audit(html, x) {
   const brk = p.broken.length; add('ldok', 'share', 2, p.ld.length || brk ? !brk : null, 'Data block has no errors', brk ? 'Broken: ' + cut(p.broken[0], 80) : 'Reads fine', 'Replace the broken block.', 1);
   const live = C.filter((c) => c.ok !== null), sum = (l) => l.reduce((s, c) => s + c.w * c.ok, 0), tot = (l) => l.reduce((s, c) => s + c.w, 0);
   const pct = (l) => (tot(l) ? Math.round(100 * sum(l) / tot(l)) : null);
-  let score = pct(live); if (live.find((c) => c.id === 'noindex').ok === 0) score = Math.min(score, 20);
+  const T0 = tot(live); live.forEach((c) => { c.gain = Math.round(100 * c.w * (1 - c.ok) / T0); }); let score = pct(live); if (live.find((c) => c.id === 'noindex').ok === 0) score = Math.min(score, 20);
   return { score, words, bytes: p.bytes, title: t, desc, checks: C, groups: GROUPS.map(([id, name]) => ({ id, name, score: pct(live.filter((c) => c.g === id)) })), pass: live.filter((c) => c.ok === 1).length, of: live.length, blocked: live.find((c) => c.id === 'noindex').ok === 0, empty: words < 5 && p.nodes.length < 5 };
 }
 export const worst = (a, n = 5) => a.checks.filter((c) => c.ok !== null && c.ok < 1).sort((x, y) => y.w * (1 - y.ok) - x.w * (1 - x.ok)).slice(0, n);
@@ -252,6 +253,10 @@ export function schemaFor(x) {
 }
 export const schemaTag = (x) => '<script type="application/ld+json">\n' + JSON.stringify(schemaFor(x), null, 1).replace(/</g, '\\u003c') + '\n</script>';
 export function schemaMissing(x) { const b = biz(x); return [[!b.phone, 'phone'], [!b.address && !b.T.van, 'street address'], [!hoursOf(b.hours).rows.length, 'opening hours'], [!b.domain, 'web address'], [!b.services.length, 'their own list of services']].filter((k) => k[0]).map((k) => k[1]); }
+
+/* a careful draft for the owner of the business to OK, or '' when only they can answer */
+export const answerFor = (q) => ANSWERS[q] || '';
+export const askText = (list) => list.map((q) => q + '\n' + (answerFor(q) || '[Ask them: only they know this]')).join('\n\n');
 
 /* ------------------------------------------------------------------ which searches, answered by which page. Rank is a rule, not a volume:
    5 = they need it now, 4 = the service and the town, 3 = comparing, 2 = asking. Real numbers come only from an import. */

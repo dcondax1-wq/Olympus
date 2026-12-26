@@ -28,6 +28,8 @@ for (const [k, T] of Object.entries(C.TRADES)) {
   const fixed = C.audit(C.fixPage('<html><head></head><body><p>Hello</p></body></html>', b).html, b); ck(k + ': our own title passes our own check', at(fixed, 'titletrade').ok === 1 && at(fixed, 'towntitle').ok === 1 && at(fixed, 'schema').ok === 1);
 }
 ck('a very long name still fits', C.pagePlan({ ...SAMPLE, name: 'The Extraordinarily Long Family Owned Plumbing And Heating Company Of Frederick' }).every((p) => p.title.length <= 60 && p.desc.length <= 155));
+import { ANSWERS } from '../tools/web_public/agency/seo/seoanswers.js';
+{ const all = new Set(Object.values(C.TRADES).flatMap((t) => t.s.flatMap((v) => v[4]))), lost = Object.keys(ANSWERS).filter((q) => !all.has(q)); ck('every draft answer belongs to a question', !lost.length, lost.join('|')); console.log(Object.keys(ANSWERS).length + ' draft answers, ' + ([...all].length - Object.keys(ANSWERS).length) + ' only the client can answer'); }
 /* hours, schema */
 const h = C.hoursOf('Mo-Fr 07:00-12:00,13:00-17:00; Sa 9-1230; Su off'); ck('hours with a lunch break', h.rows.length === 3 && h.rows[1].opens === '13:00' && h.rows[2].closes === '12:30' && !h.bad.length, JSON.stringify(h));
 ck('hours that make no sense are reported', C.hoursOf('whenever').bad.length === 1); ck('days over the weekend', C.hoursOf('Fr-Mo 10:00-18:00').rows[0].days.length === 4); ck('plain hours', C.hoursText('Mo-Fr 07:00-17:00; Sa 08:00-12:00').join() === 'Monday to Friday 7 am to 5 pm,Saturday 8 am to noon');
