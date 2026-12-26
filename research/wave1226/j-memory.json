@@ -1,6 +1,6 @@
 {
  "lane": "j-memory",
- "done": false,
+ "done": true,
  "summary": "JARVIS now remembers the people, promises, decisions and facts you tell it, answers questions about them, and you can see, edit or forget all of it on one page. It stays on your phone.",
  "items": [
   {
@@ -60,6 +60,11 @@
   },
   {
    "t": "Say \"undo\" right after JARVIS keeps something and it is gone again. A late or misplaced \"yes\" does nothing.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"Move my promise to Dana to Monday\" and \"forget everything about Dana\": both show what will change, wait for yes, and can be undone.",
    "k": "new",
    "p": "jarvis/recall.js"
   },
@@ -144,6 +149,8 @@
   "python tools/bump_versions.py --apply --base origin/pc at the merge: this branch changed jarvis/memstore.js and jarvis/vault-link.js; the tag changes in 240 other files were left out on purpose"
  ],
  "left": [
+  "tests.test_rooms_map stays red (part d) until the lead adds the page to rooms.js.",
+  "In the page test the round JARVIS button (lane j-anywhere) sat over the caption under the picture on a 375 px wide screen.",
   "Until the chain.js line is in, only \"what did I say about ...\", \"what did I tell you ...\" and the daily note reach the memory from the chat; the page works by itself.",
   "The search goes by words and near words, not by meaning: \"the thing I park\" will not find the van.",
   "Not tried on a real iPhone, and saving into a real Obsidian folder or app was only tried with a fake one."

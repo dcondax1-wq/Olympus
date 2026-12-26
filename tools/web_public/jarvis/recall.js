@@ -32,6 +32,8 @@ const plain = (t) => str(t, 600).replace(/[\u2019\u2018]/g, "'").trim(), end = (
 const YES = /^\W*(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|keep it|save it|correct|right|yes please|please do)\W*$/i, NO = /^\W*(?:no|nope|nah|cancel|never ?mind|don'?t|forget it|no thanks|leave it)\W*$/i;
 const WHEN = '(today|yesterday|this week|last week|this month|lately|recently|(?:on |last )?(?:sun|mon|tues|wednes|thurs|fri|satur)day)';
 const RX = [
+  ['move', /^(?:move|push|change|reschedule|set|make) (?:my |the |that )?promise(?: (?:to|with|for|about) (.+?))? (?:to|for|due|until) ((?:by |on |next |the )?[\w ]{3,20})$/i],
+  ['drop', /^(?:forget|delete|erase|remove) (?:everything|all|all of it|anything)(?: (?:you|i) (?:know|have|said|told you))? about (.+)$/i],
   ['about', /^(?:do you (?:remember|recall))(?: what i (?:said|told you))?(?: about)? (?!me\b|to\b|when\b|how\b|where\b)(.+)$/i],
   ['about', /^(?:everything|anything|what|all) (?:do )?(?:i|you|we) know about (?!me\b|us\b)(.+)$/i],
   ['who', /^(?:me )?about (.+)$/i],
@@ -73,7 +75,7 @@ const FILL = new Set('how much many where when what who which whose old long big
 export function recallMatch(t0) {
   const raw = plain(t0).replace(/[?!.\s]+$/, ''), t = raw.replace(LEAD, ''); if (!t || t.length > 400 || HIDE.test(t)) return null;
   if (/\b(?:my |the )?(?:obsidian|vault)\b/i.test(t) && !/daily note/i.test(t)) return null;
-  for (const [k, rx] of RX) for (const x of [t, raw]) { const m = rx.exec(x); if (!m) continue; const q = end(m[1] || m[2] || m[3] || ''); if (/^(?:about|when|who|promto|why)$/.test(k) && !q) continue; return { k, q }; }
+  for (const [k, rx] of RX) for (const x of [t, raw]) { const m = rx.exec(x); if (!m) continue; const q = end(m[1] || m[2] || m[3] || ''); if (/^(?:about|when|who|promto|why)$/.test(k) && !q) continue; return { k, q, ...(k === 'move' ? { to: end(m[2]), q: end(m[1] || '') } : {}) }; }
   const g = /^(?:i|we) (?:just |already |finally )?(?:sent|gave|called|paid|brought|delivered|finished|fixed|made|told|showed|texted|emailed) (.+)$/i.exec(t); if (g) return { k: 'didit', q: end(g[1]) };
   const g2 = /^(.+?) (?:just |already |finally )?(?:paid me|sent me|gave me|brought me|called me|kept (?:his|her|their) (?:promise|word))\b(.*)$/i.exec(t); if (g2) return { k: 'theydid', q: end(g2[1]), rest: end(g2[2] || '') };
   if (ASK.test(t) && !DASH.test(t) && !/\bshould\b|^(?:what|when|where|who|how much|how many) (?:do|can|could|would|will|am) (?:i|we)\b/i.test(t)) return { k: 'fact', q: t };
@@ -163,6 +165,15 @@ export function createRecall(o0) {
       return reply('m_kept', `Kept.${u.kind === 'promise' && u.dir !== 'in' ? (u.due ? ` It shows in your promises, due ${dw(u.due)}.` : ' By when? Say a day, or leave it open.') : ''}\nSay "undo" now to take it back.`, { say: noday ? 'Kept. By when?' : 'Kept.' });
     });
   }
+  const aboutAll = (q) => { const p = person(q), l = p ? p.items : find(q, 40).filter((h) => h.score >= 0.9).map((h) => h.item); return l.filter((x) => x.src !== 'planner'); };
+  function dropAll(q) {
+    const l = aboutAll(q); return offer('drop', `Forget ${l.length === 1 ? 'this' : `these ${l.length}`} about ${q}?\n${list(l, 5)}`, () => { const b = l.map((x) => drop(x.key)).filter((r) => r.ok).map((r) => r.before); if (!b.length) return reply('m_none', 'That could not be deleted.', { links: [] }); did = { at: nowMs(), back: () => b.forEach((x) => back(x)), say: `Back again: ${n1(b.length, 'thing')} about ${q}.` }; return reply('m_kept', `Forgotten: ${n1(b.length, 'thing')} about ${q}. Anything in your Obsidian or Planner stays there.\nSay "undo" now to take it back.`, { say: 'Forgotten.' }); }, { say: `Forget ${n1(l.length, 'thing')} about ${q}? Yes or no?` });
+  }
+  function move(m) {
+    const d = dueIn(' by ' + m.to.replace(/^(?:by|on) /i, ''), nowMs()), hit = m.q ? find(m.q, 12).map((h) => h.item.key) : [], p = m.q ? person(m.q) : null, l = promises({ dir: 'out' }).filter((x) => !m.q || hit.includes(x.key) || (p && p.items.some((y) => y.key === x.key)));
+    if (l.length !== 1) return l.length ? reply('m_which', `Which promise?\n${list(l, 5)}\nSay "move my promise about" and a word from it.`) : reply('m_none', `I have no open promise about ${m.q}.`);
+    const x = l[0]; return offer('move', `Move "${noDay(x)}" to ${dw(d.day)}?`, () => { const r = edit(x.key, { due: d.day, text: noDay(x) }); if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => back(r.before), say: 'Back on its old day.' }; return reply('m_kept', `Moved. Due ${dw(d.day)}.`); });
+  }
   const markKept = (x) => offer('done', `Mark it kept: "${x.text}"?`, () => { const r = edit(x.key, { done: nowMs() }); if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => back(r.before), say: `Open again: "${x.text}".` }; const n = promises({ dir: 'out' }).length; return reply('m_kept', `Kept. ${n ? `${n1(n, 'promise')} of yours still open.` : 'Nothing of yours is open.'}`); });
   function kept(q) {
     const open = promises({ dir: 'out' }); if (!open.length) return q ? null : reply('m_none', 'You have no open promises.'); let l = open;
@@ -192,7 +203,7 @@ export function createRecall(o0) {
     const t = plain(t0); if (waiting() && (YES.test(t) || NO.test(t))) return true;
     if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; const m = recallMatch(t);
     if (!m) return false; if (m.k === 'who') return !!person(m.q) || (/^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
-    if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
+    if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (m.k === 'move') return !!dueIn(' by ' + m.to.replace(/^(?:by|on) /i, ''), nowMs()) && promises({ dir: 'out' }).length > 0; if (m.k === 'drop') return aboutAll(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
   }
   // one line that holds every word of the question, and the kind of answer it asks for (a number, a day, a place)
   function factOf(t) {
@@ -215,7 +226,7 @@ export function createRecall(o0) {
     { const d = dayFor(t); if (d) { const id = noday.id, r = mem.update(id, { due: d.day }); noday = null; if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => mem.restore([r.before]), say: 'The day is off again.' }; return reply('m_kept', `Due ${dw(d.day)}. It shows in your promises.`); } }
     if (!match(t)) return null; const m = recallMatch(t), T = today(); let l;
     switch (m.k) {
-      case 'tell': return tell(m); case 'kept': return kept(m.q);
+      case 'tell': return tell(m); case 'move': return move(m); case 'drop': return dropAll(m.q); case 'kept': return kept(m.q);
       case 'about': return about(m.q); case 'who': case 'name': { const p = person(m.q); return p ? who(p) : reply('m_who', dot(line(factOf(t)))); }
       case 'fact': { const x = factOf(t); return reply('m_fact', dot(line(x))); }
       case 'paid': l = owed(m.q); return reply('m_promises', l.length === 1 ? (l[0].done ? `Yes. ${dot(line(l[0]))}` : `Not that you told me. ${dot(line(l[0]))}`) : list(l, 6));
