@@ -1,20 +1,59 @@
-{"lane": "v-private", "done": true,
- "summary": "Every line the wave adds was read for private things: no key, no account id, no owner email or name, no personal folder. Four fixes keep the landing checks green.",
+{
+ "lane": "v-private",
+ "done": true,
+ "summary": "Every line the wave adds was read for private things by two separate scanners: no key, no account id, no owner email, no personal folder. Fixes keep the landing checks green.",
  "items": [
-  {"t": "A scanner that reads every commit of every wave branch and names path + kind, never the value; it finds planted keys, emails, phones and folders", "k": "new", "p": "tools/wave_privacy.py"},
-  {"t": "Clean: keys, account ids, the owner's email and name, personal folders, home network, live fills; all new commits are signed by the tool, not by a person", "k": "result", "p": "tools/wave_privacy.py"},
-  {"t": "The site build would have deleted the new NQ heartbeat page's data, because the PC's private heartbeat file has the same name", "k": "fix", "p": "tools/site_privacy.py"},
-  {"t": "The agency site could not be exported to its own address (its safety check refused it): 11 demo pictures pointed outside the site; they now travel with it", "k": "fix", "p": "tools/agency_site.py"},
-  {"t": "The first 100 calls and the next 500 were stale after the trade mix-up fix: rebuilt", "k": "fix", "p": "tools/web_public/agency/portal/first100.json"},
-  {"t": "Made-up phone numbers in four tests could have been a stranger's: now 555 numbers", "k": "fix", "p": "tests/test_factory2.py"},
-  {"t": "The audit page said 'Private: for you only' on a public site: now says it is his copy", "k": "fix", "p": "tools/web_public/agency/leads/audit.js"},
-  {"t": "The privacy checks know the new public samples (JARVIS's call list = a cut of the public lists, demo shop streets, font authors, two hide filters for the paper scalper)", "k": "fix", "p": "tests/test_public_build_privacy.py"},
-  {"t": "The planted kinds are found and never printed; test numbers are 555; the call list adds no new number", "k": "test", "p": "tests/test_w26_v-private.py"}
+  {
+   "t": "A scanner that reads every commit of every wave branch and names path + kind, never the value; it finds planted keys, emails, phones and folders",
+   "k": "new",
+   "p": "tools/wave_privacy.py"
+  },
+  {
+   "t": "Clean on 140 branches: keys, account ids, the owner's email and surname, personal folders, home network, live fills. Q-privacy's own checker agrees; its one stop is JARVIS's call list, whose numbers are all in the public lists already",
+   "k": "result",
+   "p": "tools/wave_privacy.py"
+  },
+  {
+   "t": "The agency site could not be exported to its own address (its safety check refused it): 11 demo pictures pointed outside the site; they now travel with it",
+   "k": "fix",
+   "p": "tools/agency_site.py"
+  },
+  {
+   "t": "The first 100 calls and the next 500 were stale after the trade mix-up fix: rebuilt",
+   "k": "fix",
+   "p": "tools/web_public/agency/portal/first100.json"
+  },
+  {
+   "t": "Made-up phone numbers in four tests could have been a stranger's: now 555 numbers",
+   "k": "fix",
+   "p": "tests/test_factory2.py"
+  },
+  {
+   "t": "The audit page said 'Private: for you only' on a public site: now says it is his copy",
+   "k": "fix",
+   "p": "tools/web_public/agency/leads/audit.js"
+  },
+  {
+   "t": "The privacy checks know the new public samples (JARVIS's call list = a cut of the public lists, demo shop streets, font authors, two hide filters for the paper scalper)",
+   "k": "fix",
+   "p": "tests/test_public_build_privacy.py"
+  },
+  {
+   "t": "The planted kinds are found and never printed; test numbers are 555; the call list adds no new number",
+   "k": "test",
+   "p": "tests/test_w26_v-private.py"
+  }
  ],
- "wire": ["Before pushing the landing: git fetch the wave branches to refs/remotes/w/*, then python -X utf8 tools/wave_privacy.py 'w/*' (about 1 minute)",
-          "tests/run_area.py: add w26_v-private to the privacy area",
-          "The three privacy test files and tools/site_privacy.py + tools/agency_site.py are small edits on top of a-all: keep both sides if they conflict"],
- "left": ["The Top 100 page reads phone numbers from agency/leads/towns/*.json, and q-privacy now keeps those files off the public site: on the public site its call buttons will have no number. One of the two has to give (lead's call).",
-          "The public repo already shows the owner's account balances (STATE.md, docs, research notes) and the wave repeats them (kind: personal money). Nothing new, not removed: owner's call.",
-          "Real local shops are named with a critique (kind: public business listing) in agency/leads/top100.json, JARVIS's call list and four pictures in research/design/wave-1226/a-leads/. Same kind as the lists already public; left in.",
-          "About 80 of the 210 new pictures (hub posters, demo shop images) were not opened by eye; they carry no camera or author data."]}
+ "wire": [
+  "Before pushing the landing: git fetch the wave branches to refs/remotes/w/*, then python -X utf8 tools/wave_privacy.py 'w/*' (about 1 minute)",
+  "tests/run_area.py: add w26_v-private to the privacy area",
+  "This branch holds a-all and q-privacy merged: q-privacy's version was kept where both fixed the same thing"
+ ],
+ "left": [
+  "The owner's first name could not be checked: this copy of the repo does not hold his old commits. On the PC: python -X utf8 -m tests.test_privacy_sweep",
+  "The Top 100 page reads phone numbers from agency/leads/towns/*.json, and q-privacy now keeps those files off the public site: on the public site its call buttons will have no number. One of the two has to give (lead's call).",
+  "The public repo already shows the owner's account balances (STATE.md, docs, research notes) and the wave repeats them (kind: personal money). Nothing new, not removed: owner's call.",
+  "Real local shops are named with a critique (kind: public business listing) in agency/leads/top100.json, JARVIS's call list and four pictures in research/design/wave-1226/a-leads/. Same kind as the lists already public; left in.",
+  "About 80 of the 210 new pictures (hub posters, demo shop images) were not opened by eye; they carry no camera or author data."
+ ]
+}

@@ -329,7 +329,7 @@ const labelOf = (c, bot) => `${bot.name} ${sizeOf(c, bot)}`;
 const isOff = (c, bot) => !c || (bot.key === 'blitz' && c.off === true) || num(c.room) == null;
 function offWhy(c, bot) {
   if (bot.key === 'blitz') {
-    if (HIDB()) return 'BLITZ is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.';
+    if (HIDB()) return 'The paper scalper is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.';
     if (!c) return 'BLITZ: no account C card in the live feed yet.';
     return `BLITZ: ${c.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (str(c.status, 60) || 'not reporting')}.`;
   }

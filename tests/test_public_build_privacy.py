@@ -302,21 +302,6 @@ def planted_build(tmp):
 # reviewed, harmless matches in the real site: third-party contacts in vendored licences / libraries, the Kalshi kit's generic SSH
 # user and its own fake git author. Anything else fails.
 AGENCY_DEMO = ("agency/fixture.json", "agency/call_fixture.json", "agency/leads.json")   # B1 / B2's committed demo data
-AGENCY_SAMPLES = ("agency/email/mailcore.js", "agency/factory/samples.json", "agency/offers/sample.json", "agency/portal/sample.js", "agency/seo/seostore.js")
-
-
-def sample_streets(rel):
-    """every street in this committed file names itself a sample ("Sample Creek Road", "Example Lane")"""
-    t = open(os.path.join(ROOT, "tools", "web_public", *rel.split("/")), encoding="utf-8").read()
-    return all(re.search(r"\b(?:Sample|Example)\b", m.group(0)) for m in SP.STREET_RX.finditer(t))
-
-
-def sample_masks():
-    out = set()
-    for rel in AGENCY_SAMPLES:
-        t = open(os.path.join(ROOT, "tools", "web_public", *rel.split("/")), encoding="utf-8").read()
-        out |= {SP.masked(m.group(0)) for m in SP.STREET_RX.finditer(t) if re.search(r"\b(?:Sample|Example)\b", m.group(0))}
-    return out
 
 
 def allow_reviewed(f):
@@ -330,24 +315,16 @@ def allow_reviewed(f):
     # 12-26 v-private: JARVIS's 120-call starter list, a cut of the same public listings (tests/test_w26_v-private.py: every number is in them)
     if f["file"] == "jarvis/bizpack/calllist.json" and f["kind"] in ("street address", "state + ZIP", "phone"):
         return True
-    # 12-26 v-private: the gallery's demo shops (agency/demos/<trade>/*.html) are invented, so is the street on their signs. Nothing else passes there
-    if re.fullmatch(r"agency/demos/[a-z0-9_-]+/[a-z0-9_-]+\.html", f["file"]) and f["kind"] == "street address":
-        return True
-    # 12-26 v-private: the agency tools' sample business ("100 Sample Creek Road", "18 Example Street"): only a street that says it is one
-    if f["file"] in AGENCY_SAMPLES and f["kind"] == "street address" and sample_streets(f["file"]):
-        return True
-    if f["file"] == "pinakes/catalog.json" and f["kind"] == "street address" and f["value"] in sample_masks():
-        return True                           # the site's own search index, holding those same sample streets
-    if f["file"] == "renaissance/assets/olympus-intro-hdr.mp4" and f["kind"] == "email" and len(f["value"]) <= 20:
-        return True                           # 8 bytes of compressed film that happen to look like an address
     if f["file"] == "agency/email/art.js" and f["kind"] == "phone":
         return True                           # drawing coordinates ("800 1000 1160"), not a number anyone can call
+    if f["file"] == "renaissance/assets/olympus-intro-hdr.mp4" and f["kind"] == "email" and len(f["value"]) <= 20:
+        return True                           # 8 bytes of compressed film that happen to look like an address
     # the Website Factory's concept sites (tools/site_factory.py, agency/f/<id>/): each shows ONE business's own public phone and
     # street address (OpenStreetMap listing) so its click-to-call works; never the owner (test_site_factory checks the facts come from the lead)
     if re.fullmatch(r"agency/f/[a-z2-9]{8}/index\.html", f["file"]) and f["kind"] in ("street address", "state + ZIP", "phone", "email"):
         return True                           # email: the business's own listed contact (its "Send an email" button), from the same lead
     if f["kind"] == "email":
-        if re.search(r"(^|/|-)(OFL|LICENSE|NOTICE|COPYING)[^/]*$", f["file"]) or f["file"].startswith(("olympus/three-addons/", "assets/")):
+        if re.search(r"(^|/)(OFL|LICENSE|NOTICE|COPYING)[^/]*$", f["file"]) or f["file"].startswith(("olympus/three-addons/", "assets/")):
             return True
         if f["file"].startswith("kalshi/kalshi_status_vm.py"):
             return True                       # git@github.com (the SSH user) and pc@liquidity-engine.local (its own fake author)

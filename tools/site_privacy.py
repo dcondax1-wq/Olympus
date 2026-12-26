@@ -8,6 +8,7 @@
                         tokens, the private ntfy alert topic, broker account ids, personal folders (C:\\Users\\<name>), tailnet names,
                         private files (household, day, inbox, health, cards, agency, calendars, keys) by name or by content.
                         -> [Finding]; a value is never printed whole (masked()).
+  hide_owner_money(doc) his savings, job income and what he saves for leave the Goals money card (unless he switched them on).
   scrub(site)           the build's last step (and pc_publish's, after it adds kalshi.json): broker account ids keep only their last
                         4 digits ("MFFUEVBLDR...6789"), a personal folder becomes <you>, an email j***@domain, a card number ...1111,
                         an age ("before I turn NN") goes, a commit author ("who" next to a "sha") is dropped, a private file that should never be there is removed. Data
@@ -54,8 +55,9 @@ PRIVATE_KINDS = {"olympus-household", "olympus-money-ledger", "olympus-day", "ol
                  # the Me hub's own files (tools/me_hub.py, me_cards.py, me_home.py, me_health.py; 2026-11-15: these kinds were missing)
                  "olympus-me", "olympus-me-cards", "olympus-home", "olympus-health-history",
                  "le-status-sign"}                                # tools/status_sign.py key file (day-security 2026-11-20)
-# the NQ heartbeat hub (derived minute ranges, 12-26): the build used to delete it as if it were the PC's own heartbeat file
-PUBLIC_FILES = {"nq/hubs/heartbeat.json"}
+# whole lead lists (thousands of businesses with phone, street and our own score / pitch per row): the phone page needs leads/leads.json
+# for them, and that file is already withheld by name, so on the public site they were 17 files nobody reads (q-privacy 2026-12-26)
+LEAD_KINDS = {"web_leads_town", "redesign-list"}
 SECRET_KEYS = {"telegram_token", "telegram_chat", "discord_webhook", "vapid_private", "private_key", "netlify_token", "api_key", "apikey",
                "api_secret", "client_secret", "password", "passwd", "kalshi_key", "kalshi_key_id", "kalshi_private_key", "tradovate_password",
                "access_token", "refresh_token", "auth_token", "webhook_key", "push_subs"}
@@ -130,6 +132,12 @@ SAFE_PHONE_EXCHANGES = {"555"}                                   # 555-01xx: the
 AGE_RX = re.compile(r"(?i)\b(?:before|by the time|until|when|after) I (?:turn|am|'m) \d{1,2}\b|\bI(?:'ll| will)? turn \d{1,2}\b|"
                     r"\bmy (?:date of )?birth(?:day|date)? is\b|\bdate\s+of\s+birth\b|\bborn (?:on|in) (?:\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)")
 MASK = "\u2026"
+
+
+# the same said about him by somebody else: "before he turns NN (<date>)", "he is NN and building", "an NN-year-old running NQ bots", "at age NN" of
+# insurance. 12-26: a doc held his age beside an exact date, and JARVIS's own prompt and the Bridge's job texts carried his age on the live site.
+OWNER_AGE_RX = re.compile(r"(?i)\b(?:he|owner|i) turns? (?:1[6-9]|2\d|30)\b|\b(?:he is|he's|i am|i'm|owner is) (?:1[6-9]|2\d)(?=,? (?:and|a|an|years?|now|so)\b)|"
+                          r"\ban? (?:1[6-9]|2\d)[- ]year[- ]old\b|insurance[^\n]{0,40}\bage[- ](?:1[6-9]|2\d)\b|\bage[- ](?:1[6-9]|2\d) insurance\b")
 
 
 def luhn(digits: str) -> bool:
@@ -248,6 +256,8 @@ def scan_text(text: str, rel: str, canaries=(), binary: bool = False) -> list:
     if " turn " in low or "birth" in low or "born " in low or " am " in low or "'m " in low:
         for m in AGE_RX.finditer(text):
             _add(out, "age / birthday", rel, m.start(), m.group(0), "with a date it gives the birthday away")
+    for m in OWNER_AGE_RX.finditer(text):
+        _add(out, "age / birthday", rel, m.start(), m.group(0), "his age")
     if ZIP_HINT_RX.search(text):
         for m in STATE_ZIP_RX.finditer(text):
             _add(out, "state + ZIP", rel, m.start(), m.group(0))
@@ -273,6 +283,8 @@ def _private_json(doc) -> str | None:
         k = str(doc.get("kind") or "")
         if k in PRIVATE_KINDS:
             return f"kind {k}"
+        if k in LEAD_KINDS:
+            return "a whole lead list"
         if doc.get("private") is True:
             return "marked private"
         bad = sorted(x for x in doc if str(x).lower() in SECRET_KEYS and doc.get(x))
@@ -284,11 +296,28 @@ def _private_json(doc) -> str | None:
     return None
 
 
+# public files whose NAME is also a private file's name: (exact site path -> the keys its content must have). Without this the build took
+# them out in silence and the page stood empty (deepfield's papers on the live site, the heartbeat hub of 12-26; q-privacy).
+PUBLIC_NAMESAKES = {"deepfield/data/inbox.json": {"tested", "sources", "items"},                 # research papers, not his inbox
+                    "nq/hubs/heartbeat.json": {"asof_et", "source", "qs", "ratio"}}              # numbers from data/*.csv, not the PC's heartbeat
+
+
+def _namesake_ok(rel: str, raw: bytes | None) -> bool:
+    need = PUBLIC_NAMESAKES.get(str(rel).replace("\\", "/"))
+    if not need or raw is None:
+        return False
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(doc, dict) and need <= set(doc) and _private_json(doc) is None and not acct_matches(raw.decode("utf-8"))
+
+
 def private_file(rel: str, raw: bytes | None = None) -> str | None:
     """why this site file must not be public (its name, or its JSON content), else None"""
     name = os.path.basename(rel).lower()
-    if rel.replace(os.sep, "/") in PUBLIC_FILES:             # a public page's own data that shares a private file's name: judged by content only
-        name = "public.json"
+    if _namesake_ok(rel, raw):
+        return None
     if name in PRIVATE_NAMES or name.endswith(PRIVATE_SUFFIXES) or name.startswith(".env") or \
             (name.endswith(DATA_EXT) and name.startswith(PRIVATE_PREFIXES)):
         return "a private file name"
@@ -348,6 +377,23 @@ def _git(*args) -> str:
         return r.stdout if r.returncode == 0 else ""
     except Exception:  # noqa: BLE001  (no git on the PC's zip copy: no git canaries)
         return ""
+
+
+WEBMAIL_RX = re.compile(r"(?i)@(?:gmail|googlemail|yahoo|ymail|outlook|hotmail|icloud|aol|protonmail|proton|live|msn)\.(?:com|me|co\.uk)$")
+
+
+def owner_idents() -> list:
+    """[(label, value)] the owner's own name(s) and webmail address(es) from EVERY ref, not only this branch. A cloud clone is shallow:
+    its branch holds bot commits only, so canaries() came back empty there and the name check of a cloud publish checked nothing
+    (q-privacy 2026-12-26). Only an author who commits with a personal webmail address counts, so a bot's name is never masked."""
+    out = set()
+    for line in set(_git("log", "--all", "--format=%an%x1f%ae%n%cn%x1f%ce").splitlines()):
+        name, _, mail = (x.strip() for x in line.partition("\x1f"))
+        if WEBMAIL_RX.search(mail) and not BOT_IDENTITY.search(mail):
+            out.add(("a git author email", mail))
+            if " " in name and not BOT_IDENTITY.search(name):
+                out.add(("a git author name", name))
+    return sorted(out)
 
 
 def _public_handles() -> set:
@@ -410,6 +456,7 @@ def canaries(state_path: str | None = None, env=None, git: bool = True, handles:
                         out.append(("a git author email", v))
                 elif " " in v or (handles and v.lower() not in handles and len(v) >= 5):
                     out.append(("a git author name", v))
+        out.extend(owner_idents())
     home = env.get("OLYMPUS_HOME") or os.path.join(env.get("USERPROFILE") or os.path.expanduser("~"), ".olympus")
     try:
         with open(os.path.join(home, "ntfy.json"), encoding="utf-8") as fh:
@@ -578,7 +625,7 @@ def public_status(obj, extra=None, labels=None):
         if isinstance(o, list):
             return [drop(v) for v in o]
         return o
-    return no_last4(clean_obj(drop(obj), extra), labels)
+    return no_last4(clean_obj(drop(hide_owner_money(obj)), extra), labels)
 
 
 # no last-4 on the PUBLIC post (lead 2026-12-03, QA: "ATLAS MFFUSFBLDR…dddd", "routing to MFFUEVBLDR…dddd", at.a[].l4 "dddd" were public).
@@ -688,6 +735,47 @@ def _drop_hidden_rows(doc, hide, HB):
     return go(doc)
 
 
+def _is_money_card(o) -> bool:
+    """the Goals page's money card (engine/money_goal.build): the only shape with a stack, goals and the owner's settings together"""
+    return isinstance(o, dict) and isinstance(o.get("goals"), list) and isinstance(o.get("settings"), dict) and "month_goal" in o["settings"]
+
+
+def hide_owner_money(o):
+    """The owner's own money (savings, job income, what he saves for) out of every money card, unless he switched "show on the phone" on
+    himself (settings.publish true AND figures he entered). Prop payouts and the account plan stay: they are the bots' numbers.
+    12-26: a cloud build has no block from the PC, so engine/money_goal filled the card from its built-in defaults with "hidden": false
+    and home.json + data.json carried his figures while his switch said no."""
+    if isinstance(o, list):
+        return [hide_owner_money(x) for x in o]
+    if not isinstance(o, dict):
+        return o
+    if not _is_money_card(o):
+        return {k: hide_owner_money(v) for k, v in o.items()}
+    if o["settings"].get("publish") is True and o.get("inputs_t"):
+        return o
+    d = {k: v for k, v in o.items() if k not in ("settings", "savings", "saved", "saved_day", "lines")}
+    d.update(title="Road to $10K", hidden=True, has_inputs=False, saved=None, saved_day=None, savings=[], lines=[], settings={})
+    if isinstance(d.get("honest"), list):
+        d["honest"] = [x for x in d["honest"] if "savings" not in str(x).lower()]
+    goals = []
+    for g in o["goals"]:
+        if not (isinstance(g, dict) and g.get("kind") == "month"):
+            continue                                                       # the things he saves for: price, date and progress are his own
+        prop = g.get("prop") if isinstance(g.get("prop"), (int, float)) else 0
+        goal = g.get("goal") if isinstance(g.get("goal"), (int, float)) and g.get("goal") else 0
+        frac = round(max(0.0, prop) / goal, 4) if goal else 0.0
+        g = {k: v for k, v in g.items() if k != "plan"}
+        g.update(jobs=None, kalshi=None, total=prop, frac=frac, entered=False, hidden=True, scale=max(goal, prop),
+                 parts=[{"k": "jobs", "label": "Jobs", "usd": None, "frac": 0.0}, {"k": "kalshi", "label": "Kalshi", "usd": None, "frac": 0.0},
+                        {"k": "prop", "label": "Prop payouts", "usd": prop, "frac": frac}],
+                 sentence=f"Prop payouts this month: ${prop:,.0f}. Your own money stays on your PC.")
+        goals.append(g)
+    d["goals"] = goals
+    if isinstance(d.get("this_month"), dict):
+        d["this_month"] = {**d["this_month"], "jobs": None, "kalshi": None, "total": goals[0]["total"] if goals else 0, "frac": goals[0]["frac"] if goals else 0.0}
+    return d
+
+
 def _scrub_key(vals) -> str:
     """what a 'clean' verdict depends on besides the file's own bytes: this module's code and the canary values"""
     import hashlib
@@ -754,7 +842,8 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
             n = _hits(text) + sum(low.count(str(v).lower()) for v in vals)
             hb = bool(hide) and ext in HIDDEN_EXT and not rel.startswith(HIDDEN_SKIP) and _HB_RX is not None and bool(_HB_RX.search(text))
             l4h = ext == ".json" and not rel.startswith(HIDDEN_SKIP) and bool(L4_RX.search(text))   # no account last-4 on the public site
-            hb = hb or l4h
+            mon = ext == ".json" and '"month_goal"' in text                         # his savings and income stay off the public site
+            hb = hb or l4h or mon
             if not n and not hb:
                 if fp:
                     clean_now.append(fp)
@@ -769,6 +858,8 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
                     new_doc = hide_bots_doc(rel, new_doc, hide)
                     if l4h:
                         new_doc = no_last4(new_doc)
+                    if mon:
+                        new_doc = hide_owner_money(new_doc)
                     n += 1
                 if new_doc == doc:
                     continue
@@ -811,6 +902,9 @@ def main(argv=None) -> int:
     ap.add_argument("--state", help="a state.json whose broker account ids are canaries too")
     a = ap.parse_args(argv)
     can = canaries(a.state) if (a.scan or a.scrub) else []
+    if (a.scan or a.scrub) and not any(lb == "a git author name" for lb, _v in can):
+        print("  privacy: NOTE this clone's history does not hold the owner's name, so the name check has nothing to compare with "
+              "(git fetch --unshallow, or run it on a full clone)")
     if a.scrub:
         scrub(a.scrub, can, log=print)
     if a.scan:
