@@ -1,4 +1,4 @@
-"""atlaslab engine: no look-ahead, the experiment numbers, DNA rules, memory that only grows. No network, < 60 s."""
+"""Deep Field engine: no look-ahead, the experiment numbers, DNA rules, memory that only grows. No network, < 60 s."""
 import json
 import os
 import random
@@ -167,6 +167,48 @@ class Engine(unittest.TestCase):
             m._exp({**ideas.strat(d, "", 1, "", ["Q9001"]), "id": f"S900{i}", "res": {}})
             kids.append(m.line(m.exp[f"S900{i}"]))
         self.assertEqual(kids, [q["hash"]] * 2)
+
+    def test_a_line_gets_one_sealed_look(self):
+        from atlaslab.engine.memory import Memory
+        from atlaslab.engine.runner import Run
+        m = Memory()
+        q = ideas.relation([{"f": "gap", "op": ">", "v": 0.31}], "o_10_16", "", 1)
+        m._exp({**q, "id": "Q9101", "res": {}})
+        for i, x in enumerate((0.25, 0.4, 0.6)):                 # three rules of one line, all let through by The Skeptic
+            d = D.base("drift", t="10:00", sd=1)
+            d["stop"] = {"k": "atr", "x": x}
+            m._exp({**ideas.strat(d, "", 1, "", ["Q9101"]), "id": f"S910{i}", "res": {}})
+            m.checks[f"S910{i}"] = {"skeptic": {"res": {"alive": True, "m": {"sr": x}}}}
+        r = Run(0, procs=0, log=lambda *a: None)
+        r.m = m
+        self.addCleanup(lambda: os.path.exists(p) and os.remove(p))
+        from atlaslab.engine.memory import path
+        p = path("checks")
+        with self.assertRaises(ValueError):
+            m.check("S9100", "holdout", {"n": 20, "ok": True})   # no result without booking
+        self.assertEqual([j[1] for j in r.looks()], ["S9102"])   # the best one, once
+        self.assertEqual(r.looks(), [])                          # even before the result is back
+        with self.assertRaises(ValueError):
+            m.open_look("S9100")
+        m.check("S9102", "holdout", {"n": 20, "ok": True})
+        self.assertEqual(r.looks(), [])
+        with self.assertRaises(ValueError):
+            m.check("S9102", "holdout", {"n": 20, "ok": True})
+        m.checks["S9100"]["holdout"] = {"res": {}}               # a look from before the rule was enforced still uses up its line
+        del m.checks["S9102"]
+        self.assertTrue(m.used(q["hash"]))
+
+    def test_the_real_ledger_has_one_valid_look_a_line(self):
+        from atlaslab.engine import PKG
+        from atlaslab.engine import memory as M
+        old, M.MEMORY = M.MEMORY, os.path.join(ROOT, PKG, "memory")
+        try:
+            m = M.Memory()
+        finally:
+            M.MEMORY = old
+        ok = [m.line(m.exp[i]) for i, _, void in m.looks() if not void]
+        self.assertGreater(len(ok), 20)
+        self.assertEqual(len(ok), len(set(ok)))
 
     def test_run_remembers_and_never_repeats(self):
         from atlaslab.engine.memory import Memory, path

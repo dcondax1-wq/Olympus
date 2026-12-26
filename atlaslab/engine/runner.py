@@ -167,11 +167,13 @@ class Run:
     def looks(self):
         """one look at the sealed months a family line: its best survivor by the daily Sharpe on the open years."""
         m, by = self.m, {}
-        seen = {m.line(m.exp[i]) for i, c in m.checks.items() if "holdout" in c}
         for i, c in m.checks.items():
-            if "skeptic" in c and c["skeptic"]["res"]["alive"] and m.line(m.exp[i]) not in seen:
+            if "skeptic" in c and c["skeptic"]["res"]["alive"] and not m.used(m.line(m.exp[i])):
                 by.setdefault(m.line(m.exp[i]), []).append(i)
-        return [("holdout", i, m.exp[i]["dna"]) for i in (max(v, key=lambda i: m.checks[i]["skeptic"]["res"]["m"]["sr"]) for v in by.values())]
+        best = [max(v, key=lambda i: m.checks[i]["skeptic"]["res"]["m"]["sr"]) for v in by.values()]
+        for i in best:
+            m.open_look(i)
+        return [("holdout", i, m.exp[i]["dna"]) for i in best]
 
     def loop(self):
         lock = os.path.join(MEMORY, ".lock")
