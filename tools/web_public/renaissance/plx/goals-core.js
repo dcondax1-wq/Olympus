@@ -118,7 +118,14 @@ export function needed(R) {
   if (w < 1.5) return { rest, per, text: `${amount(m, rest)} to go in ${plural(R.left, 'day')}` };
   if (m.usd || m.unit === '%') return { rest, per, text: m.usd ? `About ${usd(Math.ceil(per))} a week gets you there` : `About ${per < 1 ? Math.round(per * 10) / 10 : Math.round(per)}% a week gets you there` };
   if (per >= 0.95) return { rest, per, text: `About ${amount(m, Math.max(1, Math.ceil(per - 0.05)))} a week gets you there` };
-  const every = Math.max(1, Math.floor(1 / per + 0.05)); return { rest, per, text: `About ${amount(m, 1)} every ${every === 1 ? 'week' : every + ' weeks'} gets you there` };
+  const every = Math.max(1, Math.floor(1 / per + 0.05)); return { rest, per, text: `About ${amount(m, 1)} ${every === 1 ? 'a week' : `every ${every} weeks`} gets you there` };
+}
+/** 'what if I do this much a week' : { min, max, step, start, land(v) -> { day, ok } }; plain division, no promise */
+export function whatIf(R, X, C) {
+  const m = R.m; if (m.cur == null || !m.goal || m.cur >= m.goal || m.per === 'month' || m.sim) return null;
+  const rest = m.goal - m.cur, need = R.left > 6 ? rest / (R.left / 7) : rest / 12, nice = m.usd || m.unit === '%' ? [1, 5, 10, 25, 50, 100, 250, 500, 1000, 5000] : [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100], step = nice.reduce((a, v) => (v <= Math.max(need / 4, nice[0]) ? v : a), nice[0]);
+  const max = Math.min(rest, step * Math.max(6, Math.ceil((need * 2.5) / step))), start = Math.min(max, Math.max(step, Math.ceil(need / step) * step));
+  return max <= step ? null : { min: step, max: Math.ceil(max / step) * step, step, start, land: (v) => { const day = C.addDays(X.day, Math.ceil((rest / v) * 7)); return { day, ok: !R.end || day <= R.end }; } };
 }
 /** the forecast: only from dated steps. { ok, from, to (days), tone, text, why } or { ok: false, why } */
 export function forecast(g, R, X, C) {
