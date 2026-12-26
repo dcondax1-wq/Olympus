@@ -64,6 +64,53 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-26 s-truth, is ATLAS's edge real: UNPROVEN
+> 2026-12-26 s-truth, is ATLAS's edge real: UNPROVEN (no rule changed). $250 a trade, 8 in / 1 out, true price level: 2021-25 -$95 a month, 2026 Jul-Dec +$1,517; random-effects month +$147 (5-95% -$353 to +$647, 2026 Jan-Jun left out). No-pattern markets (200) p 0.005 in 2021-25 and Jul-Dec; random side p 0.033 / 0.001. 45 one-step setting changes: none makes 2021-25 profitable at 8/1; dropping any one member is not better in every period. Same rules on ES -2.3R over 486 trades. research/wave26/s-truth/REPORT.md
+
+> [!failure]- 2026-12-26 WAVE s-decay pausing ATLAS on an alarm
+> 2026-12-26 WAVE s-decay pausing ATLAS on an alarm (`research/wave26/s-decay/`, PREREG d07f4438, 8 alarms, 5 accounts with the real size functions, 2,400 runs): alarm then pause against ignoring it, half-year: dead +$515, dies after 40 days -$145, bad +$1,165, good Jan-Jun -$619, good Jul-Dec -$195, half as good -$764; pause until paper recovers and 1 contract fail too. REJECTED: stopping only the eval buying does better in all of them (+$682 / +$334 / +$1,180 / -$36 / -$7 / +$39), but needs a restart: for good it costs $1,395 a year in a half-as-good market. The buy light watching ATLAS instead of LIT: +$85 to +$226 dead or bad, -$605 a year half as good. NO.
+
+> [!failure]- 2026-12-26 WAVE 1226 s-exit, ATLAS exits
+> 2026-12-26 WAVE 1226 s-exit, ATLAS exits (`research/wave26/s-exit/`, PREREG 4e876c7a + addenda A-C, 56 tries, live-route entries, $250 a trade, costs in; book net vs today 2021-25 / Jan-Jun / Jul-Oct16): 1/3 off at +1R -8,055 / -3,307 / -728 $; 1/2 off at +1R -9,324 / -7,215 / -880 $; 30 / 60-min-low trail -25,473 / -10,331 / +648 $, -22,467 / -6,229 / -126 $; 3 x ATR1h trail (nearest miss) +1,524 / +470 / +92 $, 53 trades, family p 0.81, moved-day p 0.27; shrinking goal -13,382 / -1,929 / +2,008 $; opposite sweep -15,780 / -5,914 / -1,403 $; overnight flat 09:25 -7,198 / -4,238 / +1,546 $; flat 12:00 -352 / -1,451 / +567 $. Calmer exit until the first payout 0 of 4; EMA after midday 12 ...
+
+> [!failure]- 2026-12-26 WAVE26 s-entry ATLAS entries
+> 2026-12-26 WAVE26 s-entry ATLAS entries (`research/wave26/s-entry/`, PREREG 3430ffe0, 23 variants on the 1,439 fixed live-route signals, same stop price, $250 a trade, costs in): 1m confirmation x4, 5m confirmation x2, limit at the swept / CISD level or 0.25R / 0.5R better x5, second touch x3, signal-candle size x5, split entries x4. Net today 2021-25 / 2026 H1 / Jul-Oct $19,000 / $21,326 / $4,884; 0 of 23 better in all three periods, Holm 1.0. Best single periods: C4 body closes in best 25% $23,996 / $10,246 / $2,336; E4 half now, half at +0.5R $23,079 / $15,957 / $3,690; L2 limit at the level 60 min $2,242 / $8,972 / $7,632. Missed winners cost more than the better price saves. NO.
+
+> [!failure]- 2026-12-26 WAVE 1226 s-days which days ATLAS should sit out, known before ...
+> 2026-12-26 WAVE 1226 s-days which days ATLAS should sit out, known before 09:30 (`research/wave26/s-days/`, PREREG d4de1c35, 62 day cells with the clock each fact is known at, 958 tries with follow-ups; whole live ATLAS book, $250 a trade, $1.90 + 1 tick; net $ change 2021-25 / 2026 Jan-Jun / 2026 Jul-Dec 22): 0 of 62 better in all three. Nearest: skip the last 3 trading days of the month +$9,777 / -$1,846 / -$9 (list-wide luck p 0.34); overnight range low third +$1,268 / -$1,026 / +$770; big gap +$740 / -$1,798 / -$1,700; gamma negative +$552 / -$2,880 / -$1,375; Friday +$9,914 / -$5,654 / -$4,634. Monthly no-hindsight picker -$5,700 / -$10,929 / -$379 (p 0.60), one-year memory -$15,120 ...
+> Write-ups: [[atlas-days-2026-12-26|ATLAS sit-out days]]
+
+> [!failure]- 2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on ...
+> 2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on Renko, range, volume, tick-proxy, Heikin-Ashi and 10 / 15 min bars (`research/wave26/s-bars/`, PREREG 5d5e9d48, 152 variants, $250 risk, costs in): 0 of 62 pass, White p 0.90; ATLAS together 2021-25 +$17,224 on the 5m clock, others -$20,170 to +$12,970. Same candles started :01-:04 in 2026: $9.5k-$17.3k against $30.9k. LIT the same way, 1 micro 2026: $6,159 against $764-$3,740. ATLAS 2021-25 breaks even at 6.5 extra ticks a trade. Hours alone 5-15 min late: 80-83% kept, so it is the candles. Split over 4 starts REJECTED (eval 34% against 47%). Agreement filter also REJECTED (book p 0.23, ES disagrees).
+
+> [!failure]- 2026-12-26 WAVE s-es ATLAS and LIT rules unchanged on ES, again, plus why ...
+> 2026-12-26 WAVE s-es ATLAS and LIT rules unchanged on ES, again, plus why (`research/wave26/s-es/`, PREREG 35115bad2, 51 variants, $250 a trade, $1.90 + 1 tick, 5m; 2025 Apr-Dec / 2026H1 / Jul1-Oct16 / Oct17-Dec23): ES ATLAS -$65 / -$2,817 / +$2,058 / -$920, ES LIT -$3,666 / -$3,200 / +$2,495 / -$831; before costs ES 0.11R vs NQ 0.55R. ES signals on MNQ -$6,292 (placebo 0.52 / 0.76), ES agreement as a filter 0.55R vs 0.55R, NQ $125 + ES $125 $560 vs $1,783 a month: all NO. Candle-start test on NQ 2026: ATLAS keeps 40% of its R when 5m candles start 1-4 min later (36% with clean opens), S/R 0%, EMA 57%. Average of 1,152 S/R rules net of costs: NQ -0.02R 2021-10..2025-04, +0.19R / +0.41R / ...
+
+> [!failure]- 2026-12-26 s-book WALK-FORWARD BOOK of small edges
+> 2026-12-26 s-book WALK-FORWARD BOOK of small edges (`research/wave26/s-book/`, PREREG c22ad414 + second registration fb6e518a, 28 books): 133 published rules, best 8 by record re-picked monthly 2023-01..2026-12 on past data only, one MFFU 25K account, $250 a trade: 2023-25 -$7,217 PF 0.96 / 2026 H1 +$4,669 / Jul 1-Oct 16 -$131 / Oct 17-Dec 23 +$870; luck p 0.14 (side), 0.60 (day); 4 / 12 rules +$15,276 / -$13,865. t>=2 entry bar +$906, every-year-positive bar -$7,605. Near-miss pool +$19,280 but p 0.16 / 0.36 once its hindsight is copied in the luck runs. With ATLAS 2026-like first payout 60% -> 53% (25K eval), 78% -> 71% (funded). NO.
+
+> [!failure]- 2026-12-26 ATLAS re-learning its settings every quarter
+> 2026-12-26 ATLAS re-learning its settings every quarter (12-month look-back, 17 quarters, 3 members): REJECTED. $ a month at 8 in / 1 out: 2022-10..2025-12 +$177, 2026 Jan-Jun -$148, Jul-Dec +$798 against live settings -$166 / +$3,260 / +$1,591; loses to picked-once and random settings in Jan-Jun 2026; 6 and 24 month look-backs flip the sign. research/wave26/s-relearn/REPORT.md
+
+> [!failure]- 2026-12-26 s-rangegate, trade only when 3.20 points of real cost <= 1% of the ...
+> 2026-12-26 s-rangegate, trade only when 3.20 points of real cost <= 1% of the 20-day average NQ range (>= 320 points): UNPROVEN, no gate. $ a month at 8 in / 1 out, 2021-25 everything -> kept: LIT -$89 -> +$187 (shift p 0.001), ATLAS -$116 -> +$92 (p 0.067, source of the idea), opening range with the gap +$230 -> +$151 (p 0.135). 2026 almost untouched (NQ 668 points a day). LIT on ES goes the other way. research/wave26/s-rangegate/REPORT.md
+
+> [!failure]- 2026-12-26 WAVE26 s-fillcost ATLAS fills
+> 2026-12-26 WAVE26 s-fillcost ATLAS fills (`research/wave26/s-fillcost/`, PREREG 913fc150): entry cost redone, 31 live fills / 11 signals, +7.7 ticks past the 1-tick backtest at a normal minute (90% 2.7 to 12.8; 4.0 without one late order) = $184 a month in 2026, $415 in 2021-25 at $250. 6 new entries / goals against market at 8 ticks ($/month 2021-25 / 2026 H1 / Jul-Dec 22: $0 / $3,384 / $1,669): goal 2 / 4 / 8 ticks nearer worse everywhere; stop entry +4 $162 / $3,339 / $1,560, +8 $167 / $3,494 / $1,272, +12 $330 / $3,389 / $838 (edge2 A3 paper lead: CLOSED). Holm >= 0.67. Do not re-test limits, caps, time-outs, waits, stop entries or nearer goals: only send speed is left, and that needs ...
+
+> [!failure]- 2026-12-26 WAVE 1226 s-highin, ATLAS exits from the odds that the day's high / ...
+> 2026-12-26 WAVE 1226 s-highin, ATLAS exits from the odds that the day's high / low is already in (`research/wave26/s-highin/`, PREREG 62b9a10f, 9 variants, quarterly refit on earlier days, $250 a trade, costs in; book net vs today 2021-25 / Jan-Jun / Jul-Oct16): out at 80 / 90 / 95% -1,486 / -1,592 / -204; -170 / -893 / -528; +726 / +836 / -376; only from +1R -748 / -992 / +14; -1,480 / -1,224 / +76; +1,067 / +214 / +58 (closest, 20 trades, family p 0.284); goal pulled in to the high -804 / -412 / +0; -415 / -412 / +0; -72 / +0 / +0. 0 pass. The odds are calibrated but equal to coin-flip prices (0 of 89 cells differ).
+
+> [!failure]- 2026-12-26 WAVE s-phase candle-start test of ATLAS for 2021-25 ...
+> 2026-12-26 WAVE s-phase candle-start test of ATLAS for 2021-25 (`research/wave26/s-phase/`, PREREG 2e69f22bf, 25 looks, $250 a trade, $1.90 + 1 tick; minutes inside old candles borrowed from 2026, gate on true 2026 passed 0.32R vs 0.35R): kept share 2021-25 ATLAS 48%, EMA 85%, MACD 23%, S/R 0%; average of all five starts $71 a month 2021-25, $1,388 in 2026 (as tested $333 / $2,623). ATLAS on 10 / 15 minute candles: -0.04R / -0.07R before costs 2021-25. NO.
+
+> [!failure]- 2026-12-26 WAVE 1226 s-range NQ range forecast as ATLAS's goal, size or stop ...
+> 2026-12-26 WAVE 1226 s-range NQ range forecast as ATLAS's goal, size or stop check (`research/wave26/s-range/`, PREREG 28e16e8f, 11 money variants, whole live ATLAS book, $250 a trade, $1.90 + 1 tick; net $ change 2021-25 / 2026 Jan-Jun / 2026 Jul-Dec 22): goal = forecast move +$4,835 / -$759 / -$587 (slid days p 0.25), x0.8 +$2,010 / -$1,914 / +$462, x1.25 +$4,194 / -$122 / +$841, nearer of forecast and VIX +$2,820 / +$214 / -$27, 20-day mean control +$401 / +$224 / +$492 (26 of 100 slid books help in all three too); size up on big days -$2,860 / +$416 / -$218; size down on big days +$1,370 / +$2,528 / +$2,308 but p 0.22, max drawdown $12,620 -> $14,785 and worse at heavy fills in ...
+> Write-ups: [[range-forecast-2026-12-26|NQ range forecast]]
+
+> [!failure]- 2026-12-26 Fleet brakes in the 20 worst ATLAS weeks ...
+> 2026-12-26 Fleet brakes in the 20 worst ATLAS weeks (research/wave26/s-stress/, PREREG 9052362a, five accounts, real size functions): first loss ends the day, 2 in a row / 3 losses / -2R end the week, top 3 accounts after 2 losses, VIX above 30, 3 in a row then 2 days off. Six-month cash 2026 Jan-Jun: now $15,760, brakes $7,681 to $13,224 (VIX: no change). REJECTED: all 7.
+
 > [!failure]- 2026-12-25 ATLAS S/R member without one level + side ...
 > 2026-12-25 ATLAS S/R member without one level + side (`research/foundry/atlas-levels/`, PREREG 97ac76b3e, 24 cells = 12 levels x buy / short, 25 tries, whole live ATLAS re-run: LIT no-opposite rule, one position, max 2 a day; $250 a trade, $1.90 + 1 tick; net $ vs live in 2024-25 / 2026 Jan-Jun / 2026 Jul-Dec): the rule (loses 2021-23 with 20+ trades) picked first-half-hour (opening range) HIGH shorts +$1,455 / -$882 / -$317 and overnight-HIGH shorts -$1,266 / -$576 / -$765; both +$247 / -$1,229 / -$951. Same signs in 2026 at heavy fills. Opening-range-high shorts: 53 trades, 15 won, -$1,891 in 5 years but 5 of 12 and +$990 in 2026; best drop of 24 by luck in 8 of 100 name shuffles. Funded ...
 > Write-ups: [[atlas-levels-2026-12-25|ATLAS levels]]
@@ -361,6 +408,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-26 | [[range-forecast-2026-12-26\|NQ range forecast]] | rejected |
+| 2026-12-26 | [[atlas-days-2026-12-26\|ATLAS sit-out days]] | rejected |
 | 2026-12-25 | [[atlas-levels-2026-12-25\|ATLAS levels]] | rejected |
 | 2026-12-22 | [[2026-12-22-s-atlasx\|ATLAS members in other sessions]] | research |
 | 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |
@@ -399,10 +448,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | 2026-11-17 | [[funded25-lit-atlas-2026-11-17\|ATLAS's funded Builder 25K]] | research |
 | 2026-11-17 | [[drift-switch-2026-11-17\|"Edge stopped working" switch]] | rejected |
 | 2026-11-17 | [[builder25k-eval-sizing-2026-11-17\|Eval sizing for a FRESH MFFU Builder 25K]] | adopt-candidate |
-| 2026-11-17 | [[atlas-revive-2026-11-17\|ATLAS revive]] | research |
-| 2026-11-16 | [[stack-one-account-2026-11-16\|More strategies on ONE MFFU account]] | promising |
 
-... and 37 older (see the families).
+... and 39 older (see the families).
 
 ## Links
 

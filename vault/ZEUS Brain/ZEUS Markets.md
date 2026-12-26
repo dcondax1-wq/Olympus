@@ -30,7 +30,7 @@ type: "markets"
 - [[Hub Day plan|Day plan]] (as of 2026-12-23)
 - [[Hub Grades (how the hubs did)|Grades (how the hubs did)]] (as of 2026-12-22)
 - [[Hub Rates and Fed|Rates and Fed]] (as of 2026-12-25)
-- [[Hub Earnings radar|Earnings radar]] (as of 2026-12-25)
+- [[Hub Earnings radar|Earnings radar]] (as of 2026-12-26)
 - [[Hub Cross-market and regime|Cross-market and regime]] (as of 2026-12-23)
 - [[Hub Edge (setup context)|Edge (setup context)]] (as of 2026-12-23)
 - [[Hub Order flow|Order flow]] (as of 2026-12-23)

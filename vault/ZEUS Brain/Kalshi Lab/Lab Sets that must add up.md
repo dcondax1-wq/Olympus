@@ -11,7 +11,7 @@ rank: 2
 # Sets that must add up
 
 > [!abstract] Rank 2 · historically supported
-> Real but tiny. The scanner watches it because it costs nothing to look.
+> Real but tiny. On Dec 26 no set was under its payout after fees in 14,201 events, but that scan ran out of time and was one look on a Saturday, so it proves little. The scanner keeps watching because looking costs nothing.
 
 **The idea.** Each range or step is quoted alone, so a full set can briefly cost less than it must pay.
 

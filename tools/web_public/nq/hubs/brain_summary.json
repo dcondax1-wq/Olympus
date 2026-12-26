@@ -1,13 +1,13 @@
 {
  "v": 1,
  "asof": "2026-12-25T21:04:02-05:00",
- "total": 1568,
+ "total": 1570,
  "areas": [
   {
    "id": "markets",
    "label": "Markets",
    "n": 36,
-   "new7": 21
+   "new7": 20
   },
   {
    "id": "trading",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 438,
+   "n": 440,
    "new7": 66
   },
   {
@@ -43,14 +43,20 @@
   },
   {
    "area": "research",
-   "text": "The finder loop logged 7 entries: 4 fixed.",
-   "from": "Finder loop ledger",
-   "day": "2026-12-25"
+   "text": "New research: NQ range forecast (rejected).",
+   "from": "Research write-ups",
+   "day": "2026-12-26"
   },
   {
    "area": "research",
-   "text": "New research: the second strategy levels (rejected).",
+   "text": "New research: the second strategy sit-out days (rejected).",
    "from": "Research write-ups",
+   "day": "2026-12-26"
+  },
+  {
+   "area": "research",
+   "text": "The finder loop logged 7 entries: 4 fixed.",
+   "from": "Finder loop ledger",
    "day": "2026-12-25"
   },
   {
@@ -76,12 +82,6 @@
    "text": "Yield curve normal: 10-year minus 2-year is +0.19 points.",
    "from": "Scout: Yields",
    "day": "2026-12-24"
-  },
-  {
-   "area": "research",
-   "text": "New research: Globex session strategies (research).",
-   "from": "Research write-ups",
-   "day": "2026-12-23"
   },
   {
    "area": "markets",
@@ -122,5 +122,5 @@
    "day": "2026-12-25"
   }
  ],
- "headline": "Olympus' brain: 1,568 linked notes, 99 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
+ "headline": "Olympus' brain: 1,570 linked notes, 98 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
 }

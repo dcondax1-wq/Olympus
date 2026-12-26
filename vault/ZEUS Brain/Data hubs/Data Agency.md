@@ -3,14 +3,14 @@ tags:
   - zeus/datahubs
   - data/agency
 type: "data-category"
-hubs: 14
-live: 3
+hubs: 18
+live: 7
 ---
 
 # Data: Agency
 
 > [!abstract] Leads, clients and revenue
-> 14 hubs: 3 live, 3 partly, 8 waiting.
+> 18 hubs: 7 live, 3 partly, 8 waiting.
 
 | Hub | What it shows | State | What it waits for |
 |---|---|---|---|
@@ -28,6 +28,10 @@ live: 3
 | [Competitors](https://dcondax1-wq.github.io/renaissance/hub.html?id=competitors) | What other local agencies offer in public | waiting | A list of competitors to watch |
 | [Business opportunities](https://dcondax1-wq.github.io/renaissance/hub.html?id=business-opportunities) | Where the next client could come from | live | - |
 | [Business forecast](https://dcondax1-wq.github.io/renaissance/hub.html?id=forecasting) | Three scenarios you can move | live | - |
+| [Close math](https://dcondax1-wq.github.io/renaissance/hub.html?id=closemath) | From calls to clients to dollars a month | live | - |
+| [Local map](https://dcondax1-wq.github.io/renaissance/hub.html?id=localmap) | Towns and trades where the best website clients are | live | - |
+| [New businesses](https://dcondax1-wq.github.io/renaissance/hub.html?id=newbiz) | Where new companies start, by state and week | live | - |
+| [Local trades](https://dcondax1-wq.github.io/renaissance/hub.html?id=trades) | What 20 local trades earn and how fast they grow | live | - |
 
 Next to: [[Data Across everything]], [[Data Money]], [[Data Planner and you]]
 
