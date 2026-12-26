@@ -1,0 +1,188 @@
+{
+ "always 1 micro": {
+  "2021-25": {
+   "score": 272,
+   "score_p10": -349,
+   "score_p50": -257,
+   "payouts_usd": 550,
+   "fees_lost": 279,
+   "lost_mean": 4.6,
+   "lost_dist": [
+    0.003,
+    0.005,
+    0.03,
+    0.065,
+    0.15,
+    0.748
+   ],
+   "two_in_a_month": 0.973,
+   "three_in_a_month": 0.863,
+   "passed_mean": 0.71,
+   "any_payout": 0.27
+  },
+  "2026 Jan-Jun": {
+   "score": 15091,
+   "score_p10": 3516,
+   "score_p50": 16317,
+   "payouts_usd": 15160,
+   "fees_lost": 69,
+   "lost_mean": 1.58,
+   "lost_dist": [
+    0.31,
+    0.212,
+    0.233,
+    0.098,
+    0.122,
+    0.025
+   ],
+   "two_in_a_month": 0.405,
+   "three_in_a_month": 0.18,
+   "passed_mean": 3.12,
+   "any_payout": 0.975
+  },
+  "2026 Jul-Dec": {
+   "score": 7203,
+   "score_p10": -349,
+   "score_p50": 6680,
+   "payouts_usd": 7321,
+   "fees_lost": 119,
+   "lost_mean": 2.81,
+   "lost_dist": [
+    0.113,
+    0.113,
+    0.21,
+    0.152,
+    0.247,
+    0.165
+   ],
+   "two_in_a_month": 0.688,
+   "three_in_a_month": 0.375,
+   "passed_mean": 2.53,
+   "any_payout": 0.853
+  }
+ },
+ "skip over 60%": {
+  "2021-25": {
+   "score": 230,
+   "score_p10": -349,
+   "score_p50": -257,
+   "payouts_usd": 508,
+   "fees_lost": 278,
+   "lost_mean": 4.47,
+   "lost_dist": [
+    0.003,
+    0.007,
+    0.035,
+    0.075,
+    0.235,
+    0.645
+   ],
+   "two_in_a_month": 0.965,
+   "three_in_a_month": 0.81,
+   "passed_mean": 0.66,
+   "any_payout": 0.28
+  },
+  "2026 Jan-Jun": {
+   "score": 16010,
+   "score_p10": 4800,
+   "score_p50": 16945,
+   "payouts_usd": 16055,
+   "fees_lost": 45,
+   "lost_mean": 1.21,
+   "lost_dist": [
+    0.425,
+    0.223,
+    0.17,
+    0.102,
+    0.058,
+    0.022
+   ],
+   "two_in_a_month": 0.3,
+   "three_in_a_month": 0.125,
+   "passed_mean": 3.42,
+   "any_payout": 0.978
+  },
+  "2026 Jul-Dec": {
+   "score": 6954,
+   "score_p10": -260,
+   "score_p50": 5823,
+   "payouts_usd": 7068,
+   "fees_lost": 115,
+   "lost_mean": 2.66,
+   "lost_dist": [
+    0.105,
+    0.155,
+    0.198,
+    0.195,
+    0.212,
+    0.135
+   ],
+   "two_in_a_month": 0.65,
+   "three_in_a_month": 0.343,
+   "passed_mean": 2.56,
+   "any_payout": 0.843
+  }
+ },
+ "skip over 30%": {
+  "2021-25": {
+   "score": 211,
+   "score_p10": -349,
+   "score_p50": -257,
+   "payouts_usd": 489,
+   "fees_lost": 278,
+   "lost_mean": 4.46,
+   "lost_dist": [
+    0.0,
+    0.007,
+    0.03,
+    0.1,
+    0.217,
+    0.645
+   ],
+   "two_in_a_month": 0.965,
+   "three_in_a_month": 0.785,
+   "passed_mean": 0.61,
+   "any_payout": 0.258
+  },
+  "2026 Jan-Jun": {
+   "score": 15730,
+   "score_p10": 4569,
+   "score_p50": 17264,
+   "payouts_usd": 15776,
+   "fees_lost": 46,
+   "lost_mean": 1.22,
+   "lost_dist": [
+    0.432,
+    0.205,
+    0.182,
+    0.09,
+    0.075,
+    0.015
+   ],
+   "two_in_a_month": 0.328,
+   "three_in_a_month": 0.105,
+   "passed_mean": 3.4,
+   "any_payout": 0.975
+  },
+  "2026 Jul-Dec": {
+   "score": 6005,
+   "score_p10": -349,
+   "score_p50": 4630,
+   "payouts_usd": 6128,
+   "fees_lost": 123,
+   "lost_mean": 2.84,
+   "lost_dist": [
+    0.075,
+    0.16,
+    0.168,
+    0.195,
+    0.25,
+    0.152
+   ],
+   "two_in_a_month": 0.68,
+   "three_in_a_month": 0.36,
+   "passed_mean": 2.42,
+   "any_payout": 0.802
+  }
+ }
+}

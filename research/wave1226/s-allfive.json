@@ -1,0 +1,70 @@
+{
+ "lane": "s-allfive",
+ "done": true,
+ "summary": "The five accounts behave like about one and a half bets. No split clearly makes more money; risking 30% of the room instead of 40% loses fewer accounts for about the same money, and needs a test on the real size code.",
+ "items": [
+  {
+   "t": "The five accounts count as 1.4 to 1.6 separate bets: the two Rapids are the same bet, the 50K and the 25K #2 are the same bet.",
+   "k": "found",
+   "p": "research/wave26/s-allfive/REPORT.md"
+  },
+  {
+   "t": "On days with a trade, 3 or more accounts lost together on 549 of 936 days in 2021-25, 37 of 102 in Jan-Jun 2026 and 45 of 91 since July.",
+   "k": "found",
+   "p": "research/wave26/s-allfive/REPORT.md"
+  },
+  {
+   "t": "Worst single day at full plan size, all accounts together: -$2,986 (2021-25), -$2,171 (Jan-Jun 2026), -$1,917 (since July).",
+   "k": "found",
+   "p": "research/wave26/s-allfive/REPORT.md"
+  },
+  {
+   "t": "Chance that two or more accounts are lost inside one month, in 6 months of trading: 28% in a market like Jan-Jun 2026, 65% like Jul-Dec, 98% like 2021-25 (800 paths each).",
+   "k": "result",
+   "p": "research/wave26/s-allfive/REPORT.md"
+  },
+  {
+   "t": "Being one bet does not lose more accounts, it loses them at the same time: three or more in one month 34% against 13% if they were separate (Jul-Dec market).",
+   "k": "found",
+   "p": "research/wave26/s-allfive/REPORT.md"
+  },
+  {
+   "t": "30% of the room instead of 40%: passed the written rule, but on 60 redrawn histories the extra money is not proven. Fewer lost accounts (0.2 to 0.3 per 6 months) held in 93% to 97% of them.",
+   "k": "test",
+   "p": "research/wave26/s-allfive/redraw.json"
+  },
+  {
+   "t": "Half size: fewer accounts lost in every redrawn history (0.7 to 0.9 fewer), but about $1,500 to $2,000 less per 6 months in 2026. No.",
+   "k": "test",
+   "p": "research/wave26/s-allfive/redraw.json"
+  },
+  {
+   "t": "LIT + ATLAS on all five: about $3,000 more per 6 months in 2026, but less money and more lost accounts in 2021-25. No.",
+   "k": "test",
+   "p": "research/wave26/s-allfive/redraw.json"
+  },
+  {
+   "t": "Rapids taking turns, or ATLAS's three parts split over accounts: $1,900 to $2,800 less per 6 months in 2026. No.",
+   "k": "test",
+   "p": "research/wave26/s-allfive/redraw.json"
+  },
+  {
+   "t": "Stress case: if all accounts stopped after 5 payouts in total, 6 months is worth $4,993 instead of $16,446 (Jan-Jun market). One account going live puts the others to sleep, so that costs far more than any split gains.",
+   "k": "found",
+   "p": "research/wave26/s-allfive/results.json"
+  },
+  {
+   "t": "New tool: all five accounts on the same market days with MFFU's floors, targets and payouts, about a minute a run.",
+   "k": "new",
+   "p": "research/wave26/s-allfive/five.py"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE26 s-allfive five-account splits (`research/wave26/s-allfive/`, PREREG 2c546202 + amendment 1 0306f3ae, 7 splits against today, 800 paths of 126 sessions, payouts minus fees 2021-25 / 2026 H1 / Jul-Dec): today $133 / $16,446 / $6,669. LIT+ATLAS on all $160 / $19,135 / $9,603 but more double losses: NO. One strategy each, Rapids in turns, members split, half size, one after another: Holm 1.0, NO. 30% of room $173 / $17,820 / $7,113, Holm 0.0014 on simulation noise only; on 60 redrawn histories the extra $ is not proven (no gain in 42% / 13% / 23%), fewer lost accounts holds (93-97%). OPEN: test 30% on the real size code before any yes / no. Accounts = 1.4-1.6 separate bets."
+ ],
+ "left": [
+  "30% of the room on the bot's real size code (as research/foundry/s-size-live did for the funded account), then a yes / no for the owner. Not asked now: the extra money is not proven",
+  "The 6-month $ assume the 50K can be funded next to the ATLAS 25K: MFFU's own pages disagree on that (docs/ACCOUNT_RULES.md, open conflict)",
+  "The open card atlas-funded-skip-30 is neither confirmed nor refuted by this: it is narrower and used the real size code"
+ ]
+}
