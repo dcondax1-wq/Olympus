@@ -68,7 +68,7 @@ OVER = json.load(open(os.path.join(H, "overrides.json"), encoding="utf-8"))     
 for x in S: x.update(OVER.get(x["id"], {}))
 json.dump(doc, open(os.path.join(H, "strategies.json"), "w", encoding="utf-8"), indent=1)
 D = os.path.join(ROOT, "tools", "web_public", "kalshilab", "data"); os.makedirs(D, exist_ok=True)
-run = {"ladder", "metals_clock", "weather_forecast"}
+run = {"ladder", "metals_clock", "weather_forecast", "econ_nowcast"}
 json.dump({**doc, "strategies": [{**x, "running": x["id"] in run} for x in S], "problems": []}, open(os.path.join(D, "strategies.json"), "w", encoding="utf-8"), separators=(",", ":"))
 json.dump({"at": R["at"], "source": "history", "n": sum(b["n"] for b in CAL["bins"]), **CAL, "history": CAL, "note": "Past Kalshi prices 24 h (weather: 28 h) before the end, against what happened. No forecast of ours has settled yet."}, open(os.path.join(D, "calib.json"), "w"), separators=(",", ":"))
 

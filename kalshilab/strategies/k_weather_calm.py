@@ -43,9 +43,10 @@ class CalmFavourite(Strategy):
     info = {"version": "calm-1", "hypothesis": "When all forecast runs agree, the most likely bucket wins more often than its price says.",
             "fails": "One season of data; the edge is a few cents and shrinks if the big quoters start reading the same spread."}
     blend = staticmethod(blend)
+    MISSES = 2          # the forecast archive is down: stop asking after this many cities, a scan must not wait for it
 
     def scan(self, ctx):
-        out = []
+        out, missed = [], 0
         for e in ctx.events:
             c = CITIES.get(e.get("series_ticker"))
             if not c:
@@ -63,8 +64,12 @@ class CalmFavourite(Strategy):
             if ask - bid > .06 or not .02 <= ask <= .98:
                 ctx.reject("favourite too wide")
                 continue
+            if missed >= self.MISSES:
+                ctx.reject("forecast archive not answering")
+                continue
             f = self.blend(st, day, ctx.now)
             if f is None:
+                missed += 1
                 ctx.reject("no ensemble spread")
                 continue
             if f[1] > CALM:
@@ -72,6 +77,6 @@ class CalmFavourite(Strategy):
                 continue
             fair = min(.99, ask + SHRINK * EDGE)
             out.append({"ticker": m["ticker"], "side": "YES", "fair": round(fair, 4), "lo": round(max(0.0, fair - HALF), 4), "hi": round(min(1.0, fair + HALF), 4), "group": f"calm-{day}",
-                        "why": f"{city}: the forecast runs agree within {f[1]:.0f} degree on {f[0]:.0f}. On such evenings the favourite has won more often than its price.",
-                        "evidence": "May 26 - Nov 9 2026: 305 such bets, 65% won at 56c. See research/kalshi26/k-weather/REPORT.md for the later check.", "fails": "All cities share one weather system; half a year of data."})
+                        "why": f"{city}: the forecast runs agree within {f[1]:.0f} degree on {f[0]:.0f}. Recorded only: this rule failed its check on new days.",
+                        "evidence": "Looked good May 26 - Nov 9 2026 (+6.5c on 305 bets), then nothing on the 45 days nobody had read: -0.2c on 175 bets, range -10% to +10%. Not a bet.", "fails": "All cities share one weather system; half a year of data."})
         return out
