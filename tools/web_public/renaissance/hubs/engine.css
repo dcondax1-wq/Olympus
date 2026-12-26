@@ -1,0 +1,37 @@
+/* Engine room (wave 12-26, d-mega): the sheet's own parts. Ice blue = pulled up, coral = pulled down. Everything else comes from filmkit.css. */
+body.hub-engine { --en-up: #7FD4FF; --en-dn: #FF8A7A; }
+:where(:root[data-theme="light"]) body.hub-engine { --en-up: #0B6A9C; --en-dn: #B3331F; }
+.en-h { margin: 24px 0 8px; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.en-p { margin: 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
+.en-p + .en-p { margin-top: 8px; }
+.en-list { list-style: none; margin: 0; padding: 0; }
+.en-list li { display: grid; grid-template-columns: 88px minmax(0, 1fr) 84px; align-items: center; gap: 8px; min-height: 32px; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.en-list b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.en-list .up b { color: var(--en-up); } .en-list .dn b { color: var(--en-dn); } .en-list .no { color: var(--hub-dim); } .en-list .no b { font-weight: 400; }
+.en-bar { position: relative; height: 8px; }
+.en-bar::before { content: ""; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 1px; background: var(--hub-hair2); }
+.en-bar i { position: absolute; left: 50%; top: 0; height: 8px; width: 50%; transform-origin: 0 50%; transform: scaleX(var(--k, 0)); background: var(--en-up); border-radius: 0 2px 2px 0; }
+.dn .en-bar i { background: var(--en-dn); }
+.en-list .sum { margin-top: 4px; border-top: 1px solid var(--hub-hair); }
+.en-src { margin: 24px 0 16px; padding-top: 12px; border-top: 1px solid var(--hub-hair); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.en-list .sum { grid-template-columns: minmax(0, 1fr) 84px; } .en-list .sum .en-bar { display: none; } .en-list .sum + .sum { margin-top: 0; border-top: 0; font-weight: 600; }
+/* the name stands centred over its piston or tower, the dot on the point itself. The box hubs.js measures is 60 px, so a name near the right
+   edge stays over its own point instead of being pushed onto the next one */
+body:is(.hub-engine, .hub-titans) .hub-tag { width: 60px; height: 24px; }
+body:is(.hub-engine, .hub-titans) .hub-tag > span { position: absolute; left: 2px; top: 0; transform: translate(-50%, -14px); }
+body.hub-engine .hub-tag { width: 96px; } body.hub-engine.en-all .hub-tag { width: 64px; } body.hub-engine .hub-tag > span { padding: 4px; }
+body:is(.hub-engine, .hub-titans) .hub-tag.ti-root > span { transform: translate(-50%, 12px); }
+/* 'What if one jumps?' */
+.en-if { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.en-if select { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--hub-hair2); border-radius: 12px; background: transparent; color: var(--hub-ink); font: 500 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.en-if select option { color: #101318; background: #fff; }
+.en-if select:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.en-if output { min-width: 64px; text-align: right; font: 600 20px/28px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; color: var(--hub-ink); }
+.en-if input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--hub-acc); touch-action: pan-y; }
+#enSay b { color: var(--hub-ink); font-weight: 600; }
+.en-if input { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+.en-if input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+.en-if input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+.en-if input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--hub-ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.en-if input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--hub-ink); }
+.en-if input:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -8px; border-radius: 22px; }

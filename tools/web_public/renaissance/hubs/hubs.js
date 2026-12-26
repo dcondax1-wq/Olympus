@@ -92,6 +92,7 @@ export function boot(mod) {
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
     fold(S);                                                            // team-1225: a phone shows one sentence first, the rest behind More
+    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=1').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
     strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));
@@ -375,6 +376,10 @@ function fold(S) {
     if (S.still && S.composer) { S.rect = null; draw(S, S.t, 0); }
   });
   /* the 3D view re-centres in whatever room the sheet leaves (also when a line wraps or a list opens); never measured inside a frame */
+  /* the round JARVIS button follows the card's top edge (12-26): it loads late and only looks when told */
+  let jt = 0; const orb = () => { clearTimeout(jt); jt = setTimeout(() => { if (W.JARVIS_ANY && W.JARVIS_ANY.place) W.JARVIS_ANY.place(); }, 340); };
+  if (W.ResizeObserver) new ResizeObserver(() => { if (W.JARVIS_ANY && W.JARVIS_ANY.card) W.JARVIS_ANY.card(c); else orb(); }).observe(c);
+  let looks = 0; const wait = setInterval(() => { if ((W.JARVIS_ANY && W.JARVIS_ANY.place && W.HUB && W.HUB.ready) || ++looks > 40) { clearInterval(wait); orb(); setTimeout(orb, 1200); } }, 400);
   if (W.ResizeObserver) new ResizeObserver(() => { if (S.built && S.renderer) { room(S, true); if (S.still) draw(S, S.t, 0); } }).observe(c);
 }
 

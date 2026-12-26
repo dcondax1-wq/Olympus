@@ -1,0 +1,32 @@
+/* Wallet + Barrel (wave 12-26, d-consumer): the words and small charts behind More. Same quiet type as the other wave hubs (space and hairlines, no boxes in boxes). */
+.dc-box { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hub-hair); }
+.dc-box h2 { margin: 0 0 8px; font: 600 16px/22px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; color: var(--hub-ink); }
+.dc-p { margin: 0; font: 400 14px/21px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); max-width: 62ch; text-wrap: pretty; }
+.dc-n { margin: 8px 0 0; font: 400 13px/19px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); max-width: 64ch; }
+.dc-t { width: 100%; border-collapse: collapse; margin-top: 12px; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; color: var(--hub-ink); }
+.dc-t th { font-weight: 500; color: var(--hub-dim); text-align: right; padding: 0 0 6px 8px; vertical-align: bottom; }
+.dc-t td { text-align: right; padding: 8px 0 8px 8px; border-top: 1px solid var(--hub-hair); }
+.dc-t :is(th, td):first-child { text-align: left; padding-left: 0; }
+.dc-t tr.is-hot td { font-weight: 600; }
+.dc-t small { display: block; font-size: 13px; font-weight: 400; color: var(--hub-dim); }
+.dc-t .up { color: var(--dc-up); } .dc-t .dn { color: var(--dc-dn); }
+body.hub { --dc-up: #7CF0C8; --dc-dn: #FF9A8F; }
+:where(:root[data-theme="light"]) body.hub { --dc-up: #07694A; --dc-dn: #A8291B; }
+.hub-tag .dc-tag { display: block; text-align: center; }
+.hub-tag:has(.dc-tag)::before { display: none; }
+.hub-tag .dc-tag b { display: block; font: 600 13px/16px "Inter", system-ui, -apple-system, sans-serif; letter-spacing: 0; text-transform: none; color: #F4F6F8; }
+.hub-tag .dc-tag i { display: block; font: 500 13px/16px "Inter", system-ui, -apple-system, sans-serif; letter-spacing: 0; color: var(--tag-c, #fff); font-variant-numeric: tabular-nums; text-transform: none; }
+.hub-tag:has(.dc-tag) { width: 0; justify-content: center; }   /* centred on its point */
+.hub-tag:has(.dc-tag) > span { flex: 0 0 auto; padding: 0; border: 0; background: none; }
+.hub-tag span.dc-tag { padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(2, 8, 12, .66); }
+body.hub-nogl:not(.has-one) .dc-box { display: none; }   /* nothing loaded: no empty headings */
+@media (max-width: 899px) { body.hub.sheet-open .hub-card { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub.sheet-open .hub-card { background: #FFFFFF; } }   /* reading: nothing bright shows through */
+.td-c { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+.td-c text { font: 500 14.5px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--hub-dim); }
+.td-c text.k { fill: var(--hub-ink); font-weight: 600; }
+.td-c .ax { stroke: var(--hub-hair); stroke-width: 1; } .td-c .z { stroke: var(--hub-dim); stroke-width: 1; stroke-dasharray: 3 3; }
+.td-c path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.td-c path.a { stroke: var(--hub-acc-ink); } .td-c path.b { stroke: var(--hub-dim); stroke-width: 1.75; }
+.td-c rect { fill: var(--hub-hair2); } .td-c rect.is-k { fill: var(--hub-acc-ink); }
+.td-c circle { fill: var(--hub-acc-ink); } .td-c circle.b { fill: var(--hub-dim); }
+body.hub .hub-big { text-align: right; }

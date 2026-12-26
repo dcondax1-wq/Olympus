@@ -1,0 +1,37 @@
+{
+ "lane": "d-chips",
+ "done": true,
+ "summary": "Two new data hubs. The chip wafer: ten chip companies' own filings as a silicon wafer (slice = company, ring = quarter, height = sales, red = more unsold stock than usual). Racks and wires: money going into US data centres as server racks that climb past a power line that hardly moves.",
+ "items": [
+  {
+   "t": "Ten chip companies sold about 275 billion dollars in the latest quarter, up 95% in a year; unsold stock is steady at 122 days (worst glut: 152 days in early 2023).",
+   "k": "hub",
+   "p": "tools/web_public/renaissance/hubs/chips.html"
+  },
+  {
+   "t": "The US is putting 105 billion dollars a year into data centres, 1.9 times a year ago; the electricity it makes is up 0.3%. Microsoft, Alphabet, Amazon and Meta spent 202 billion in the quarter, against 97 a year before.",
+   "k": "hub",
+   "p": "tools/web_public/renaissance/hubs/power.html"
+  },
+  {
+   "t": "Neither is a trade signal: after chip stock was building NQ rose in 7 of 12 three-month windows, 5 of 8 when it was shrinking, 61 in 100 any time. After a rising data centre figure NQ was up 27 of 51 months, after a falling one 6 of 10, 58 in 100 any time. Both pages say so.",
+   "k": "finding",
+   "p": "tools/hubs/chips_build.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: add (\"chips\", \"chips_build.py\"), (\"power\", \"power_build.py\"). Safe every night: each downloads only when its file is 6 days old or a source failed.",
+  "tools/web_public/renaissance/rooms.js, next to Rates & Fed: { \"t\": \"The chip wafer\", \"d\": \"Data hub: ten chip companies' sales and unsold stock\", \"href\": \"hubs/chips.html\", \"added\": \"2026-12-26\" },",
+  "tools/web_public/renaissance/rooms.js, next line: { \"t\": \"Racks and wires\", \"d\": \"Data hub: data centre money against US electricity\", \"href\": \"hubs/power.html\", \"added\": \"2026-12-26\" },",
+  "tools/web_public/renaissance/data.html, after the Rates tile: <li><a class=\"hs-tile\" href=\"hubs/chips.html\" style=\"--hub-c:#7FD0FF;--hub-cl:#0B62A8\"><img src=\"hubs/poster-chips.jpg\" alt=\"\" width=\"720\" height=\"794\" loading=\"lazy\" decoding=\"async\"><b>The chip wafer</b><span>Chip sales and unsold stock, from the filings</span></a></li>",
+  "tools/web_public/renaissance/data.html, next tile: <li><a class=\"hs-tile\" href=\"hubs/power.html\" style=\"--hub-c:#4FE3A5;--hub-cl:#0B7A4B\"><img src=\"hubs/poster-power.jpg\" alt=\"\" width=\"720\" height=\"794\" loading=\"lazy\" decoding=\"async\"><b>Racks and wires</b><span>Data centre money against US electricity</span></a></li>",
+  "tools/hubs/hub_posters.py HUBS: add \"chips\", \"power\".",
+  "tests/test_data_hubs.py expects numbered tiles (HUBS, dt-hub-n): number the two new tiles with the other new hubs when they are wired."
+ ],
+ "left": [
+  "EIA (hourly grid demand, prices by state) answers 403 to automated visits: not used, and the power page says so.",
+  "The free BLS price service has a shared daily limit: when it refuses, the last price stays.",
+  "NQ daily bars here start October 2021, so the odds rest on 20 quarters and 61 months: background only.",
+  "The SEC answered 429 when files were asked for fast: the builder now waits 2 seconds between companies. Two of the ten (AMD, Applied Materials) came from a download made minutes earlier from the same address."
+ ]
+}

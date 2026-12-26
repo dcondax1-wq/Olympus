@@ -1,0 +1,73 @@
+{
+ "lane": "d-consumer",
+ "done": true,
+ "summary": "Two new data hubs. Barrel: oil storage as an open tank; the Wednesday 10:30 report does not move NQ. Wallet: the American shopper as 143 cards; people save $4.20 of every $100 (normal $5.60) but only 2.8% of card loans are late (6.8% in 2009). 0 of 8 NQ looks pass, one slow lead.",
+ "items": [
+  {
+   "t": "Barrel: US crude in storage as an open tank you look into; the oil level is the number, the wall is the last 52 weeks with the 5-year band, the oil mirrors it; slider walks the year",
+   "k": "new",
+   "p": "tools/web_public/renaissance/hubs/barrel.html"
+  },
+  {
+   "t": "Wallet: 143 bank cards in one long wallet, one per quarter since 1991; height = card loans paid late, edge colour = saving against normal; the front card carries its own figures",
+   "k": "new",
+   "p": "tools/web_public/renaissance/hubs/wallet.html"
+  },
+  {
+   "t": "The Wednesday 10:30 oil report does not move NQ: 232 reports, first 5 minutes 33.9 points against 35.8 on the Tuesday and Thursday beside it; more oil or less oil than the season separates nothing (luck 13%, 29%, 30%)",
+   "k": "result",
+   "p": "tools/web_public/nq/hubs/barrel.json"
+  },
+  {
+   "t": "Shop sales mornings are not wilder than the days around them (59 against 55 points in the first 15 minutes, 62 reports, luck 18%)",
+   "k": "result",
+   "p": "tools/web_public/nq/hubs/wallet.json"
+  },
+  {
+   "t": "One lead, not proof: after saving rose for 3 months NQ was higher 3 months later 71% of 24 months, after it fell 46% of 35, any month 56%. Luck 3.7%, 15% after allowing for four looks, 18% on the 19 stretches that do not overlap",
+   "k": "result",
+   "p": "tools/web_public/nq/hubs/wallet.json"
+  },
+  {
+   "t": "LIT's own 631 saved trades: only 2 were entered in the oil report hour, and a rising saving rate separates nothing (+0.08R against +0.23R, luck 43%, 2026 leans the other way). No filter: leave LIT alone",
+   "k": "result",
+   "p": "research/wave26/d-consumer/lit_look.json"
+  },
+  {
+   "t": "Eight looks written down before the first run, with the one change made after it and why",
+   "k": "result",
+   "p": "research/wave26/d-consumer/PREREG.md"
+  },
+  {
+   "t": "All five shopper series match an independent copy: late rate 143 of 143 quarters, card debt 442 of 442 months, sales 419 of 419",
+   "k": "test",
+   "p": "tools/hubs/wallet_build.py"
+  },
+  {
+   "t": "Parsers, the holiday calendar, the odds and both pages are covered without network or browser",
+   "k": "test",
+   "p": "tests/test_w26_d_consumer.py"
+  },
+  {
+   "t": "Looked at on phone and desktop, dark and light, open sheet, slider, tapped card, reduced motion and missing data: no console errors, no sideways scroll, no text under 13 px, no tap target under 44 px; 26 and 22 draws a frame. Not measured on a real iPhone",
+   "k": "test",
+   "p": "research/design/wave-1226/d-consumer/"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/barrel_build.py  (oil report Wednesday 10:30 AM ET)",
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/wallet_build.py  (monthly figures; one 37 MB download from BEA, under 2 seconds)",
+  "data.html tile: hubs/barrel.html | Barrel | US oil in storage, and what NQ did after the Wednesday report | colour #7FE3E6 | poster-barrel.jpg",
+  "data.html tile: hubs/wallet.html | Wallet | How the American shopper is doing: saving, card debt, late payments, sales | colour #AFC4FF | poster-wallet.jpg",
+  "renaissance/hubs/strip.js STRIP_HUBS: do NOT add barrel (weekly) or wallet (monthly): the strip counts missed sessions and would call them old; both pages show their own date"
+ ],
+ "left": [
+  "Barrel may not refresh by itself yet: EIA served the history once and then refused this machine (403), so it is left alone; the open copy at DBnomics lists the same series but answered with a server error tonight for its weekly stock series. The builder tries DBnomics every night and keeps the last good figures (week to Dec 18); the page shows its date. By hand: save EIA's WCESTUS1 weekly history page and run barrel_build.py --table <file>",
+  "No free record of Wall Street's forecasts exists, so neither page can measure a surprise",
+  "The oil price is not on the page: the free daily series found tonight stops in June"
+ ],
+ "tested_and_rejected_line": {
+  "file": "docs/TESTED_AND_REJECTED.md",
+  "add": "2026-12-26 NQ after the weekly oil stocks report and shop sales (8 looks written first, no trade rule, NQ 5m / 1d from Oct 2021): Wed 10:30 ET oil, more vs less than the 5-year season, 5 min / 1 h / to 16:00 p 0.13 / 0.29 / 0.30 (232 reports), 5-min range 0.94x the days beside it; shop sales 8:30 range 1.08x p 0.18, rose vs fell p 0.30; card late payments p 0.41 (20 quarters); saving rate up over 3 months then NQ 3 months p 0.037, Holm 0.15, non-overlapping p 0.18 (a lead only). 0 of 8 pass. LIT's saved run: 2 of 631 trades entered in the oil report hour; saving rate rising 268 trades +0.083R PF 1.17, falling 363 +0.227R PF 1.55, p 0.43. No filter."
+ }
+}

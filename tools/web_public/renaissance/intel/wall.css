@@ -1,0 +1,123 @@
+/* THE WALL (intel/wall.js): the three that matter today, then every data hub on its shelf. On hs.css + core.css. The pictures are dark worlds in both
+   modes, so ink on them is written white and ground black by name. Everything else follows the page. 13 px or larger, taps 44 px. */
+body[data-wall] :is(.dt-giant, .dt-hubs, .dt-more, #cat-market > .dt-room, #cat-market > .lx-head) { display: none; }
+.wl [hidden], [hidden].wl, .hs #dtNext[hidden] { display: none; }
+body[data-wall] #cat-market { padding-top: 0; }
+.dt-page .wl ul { margin: 0; padding: 0; list-style: none; }
+
+/* the three: the first is the page's second picture, the other two sit beside each other under it */
+#wlThreeL { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#wlThreeL li:first-child { grid-column: 1 / -1; }
+.wl-day { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 100%; min-height: 216px; border-radius: var(--hs-r); overflow: hidden; background: black; color: white !important; transition: transform .16s var(--hs-ease); }
+#wlThreeL li:first-child .wl-day { min-height: 340px; }
+.wl-day .wl-pic { position: absolute; inset: 0; border-radius: 0; aspect-ratio: auto; z-index: -1; }
+.wl-day .wl-pic img { object-position: 50% 32%; }
+.wl-day .wl-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 34%, color-mix(in srgb, black 80%, transparent) 66%, black 100%); z-index: 1; }
+.wl-day-t { display: block; padding: 14px; width: 100%; }
+.wl-day-t b { display: block; font: 600 16px/1.25 var(--hs-font); letter-spacing: -.012em; text-wrap: pretty; overflow-wrap: anywhere; }
+.wl-day-t small { display: block; margin-top: 6px; font: 500 14px/1.3 var(--hs-font); color: var(--c); }
+#wlThreeL li:first-child .wl-day-t { padding: 20px; }
+#wlThreeL li:first-child b { font: 600 27px/1.14 var(--hs-disp); letter-spacing: -.026em; text-wrap: balance; }
+#wlThreeL li:first-child small { font-size: 15px; margin-top: 8px; }
+#wlWhy { padding-top: 12px; font: 400 14px/1.4 var(--hs-font); color: var(--hs-ink3); }
+
+/* coming up: the day on the left, its things beside it; a big one is written heavier */
+.hs-sec.wl-soon { padding-top: 0; }
+.dt-page .wl-soon .hs-fold { border-top: 0; }
+#wlSoonS { text-align: right; min-width: 0; }
+#wlSoonL > li { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 6px 0; }
+#wlSoonL h3 { margin: 0; padding: 6px 0; font: 600 16px/1.35 var(--hs-font); color: var(--hs-ink); }
+#wlSoonL h3 span { display: block; }
+#wlSoonL h3 span + span { font-weight: 400; font-size: 14px; color: var(--hs-ink2); }
+.wl-when { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 6px 0; color: var(--hs-ink); }
+.wl-when b { font: 400 16px/1.35 var(--hs-font); }
+.wl-when[data-big] b { font-weight: 600; }
+.wl-when small { font: 400 14px/1.35 var(--hs-font); color: var(--hs-ink2); }
+.wl-when small:empty { display: none; }
+#wlSoon .hs-quiet { padding-top: 6px; }
+
+/* the head of the wall */
+.wl-top { padding: 22px 0 0; scroll-margin-top: 118px; }
+.wl-top-h { display: flex; align-items: baseline; gap: 10px; }
+.wl-top h2 { font: 600 28px/1.15 var(--hs-disp); letter-spacing: -.028em; }
+.wl-top-h span { font: 500 17px/1 var(--hs-font); color: var(--hs-acc); }
+.wl-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 14px; }
+.wl-sel { position: relative; display: block; }
+.ix .wl-sel select { -webkit-appearance: none; appearance: none; border-radius: 24px; padding: 0 42px 0 18px; font-weight: 500; text-overflow: ellipsis; }
+.wl-sel svg.ix-i { position: absolute; right: 16px; top: 15px; width: 18px; height: 18px; transform: rotate(90deg); color: var(--hs-ink3); pointer-events: none; }
+.ix .wl-flip { min-height: 48px; padding: 0 20px; border: 0; border-radius: 24px; background: var(--hs-acc); color: var(--hs-on-acc); font: 600 16px/1 var(--hs-font); cursor: pointer; transition: transform .16s var(--hs-ease); }
+.wl-flip:active, .wl-day:active { transform: scale(.98); }
+
+/* a shelf: its name, then pictures that run off the right edge */
+.wl-s { padding-top: 32px; }
+.wl-s-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.wl-s h3 { font: 600 20px/1.2 var(--hs-disp); letter-spacing: -.018em; margin: 0; }
+.wl-s-h p { margin: 3px 0 0; font: 400 14px/1.38 var(--hs-font); color: var(--hs-ink2); }
+.ix .wl-all { flex: none; min-width: 56px; text-align: right; min-height: 44px; margin: -12px 0; padding: 0 0 0 12px; border: 0; background: none; color: var(--hs-acc); font: 500 15px/1 var(--hs-font); cursor: pointer; }
+.wl-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--hs-gut)) !important; padding: 0 var(--hs-gut) !important; scroll-snap-type: x proximity; scroll-padding-left: var(--hs-gut); }
+.wl-row::-webkit-scrollbar { display: none; }
+.wl-row > li { position: relative; flex: 0 0 158px; scroll-snap-align: start; }
+.wl-s[data-whole] .wl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; overflow: visible; }
+.wl-t { display: block; color: inherit; }
+.wl-pic { position: relative; display: block; aspect-ratio: 1 / 1.08; border-radius: 18px; overflow: hidden; background: black; }
+.wl-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
+.wl-t .wl-pic { transition: transform .16s var(--hs-ease); }
+.wl-t:active .wl-pic { transform: scale(.97); }
+.wl-t b { display: block; margin-top: 9px; font: 600 16px/1.25 var(--hs-font); letter-spacing: -.012em; }
+.wl-say { display: block; margin-top: 2px; font: 400 14px/1.36 var(--hs-font); color: var(--hs-ink2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; }
+.dt-page .wl-pic svg.wl-spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; padding: 0 0 6px; background: linear-gradient(transparent, color-mix(in srgb, black 72%, transparent)); fill: none; }
+.wl-spark path { stroke: var(--c); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wl-pic[data-none] { background: radial-gradient(90% 80% at 50% 108%, color-mix(in srgb, var(--c) 46%, black), black 72%); }
+.wl-pic[data-none] i { position: absolute; inset: 0; display: grid; place-items: center; font: 600 64px/1 var(--hs-disp); letter-spacing: -.04em; color: var(--c); }
+.wl-new { position: absolute; left: 10px; top: 10px; padding: 5px 9px; border-radius: 12px; background: var(--c); color: black; font: 600 13px/1 var(--hs-font); }
+.wl-star { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: white; cursor: pointer; }
+.dt-page .wl-star svg.ix-i, .fl .wl-star svg.ix-i { width: 20px; height: 20px; fill: color-mix(in srgb, black 45%, transparent); stroke: white; stroke-width: 1.6; }
+.dt-page .wl-star[aria-pressed="true"] svg.ix-i, .fl .wl-star[aria-pressed="true"] svg.ix-i { fill: white; }
+.wl-back { margin-top: 24px; }
+.wl :is(a, button, select):focus-visible, .fl :is(a, button):focus-visible { outline: 2px solid var(--hs-acc); outline-offset: 3px; border-radius: 18px; }
+
+/* the real view of a hub inside a picture */
+.wl-live { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .4s linear; background: black; }
+.wl-live.is-on { opacity: 1; }
+.wl-day .wl-live { z-index: 0; }
+
+/* flip through */
+html.fl-on, html.fl-on body { overflow: hidden; }
+.fl { position: fixed; inset: 0; z-index: 2147482000; background: black; color: white; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; }
+.fl-pic, .fl-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fl-pic img { object-fit: cover; object-position: 50% 40%; -webkit-user-drag: none; }
+.fl::after { content: ""; position: absolute; inset: 44% 0 0; background: linear-gradient(transparent, color-mix(in srgb, black 82%, transparent) 52%, black); pointer-events: none; }
+.fl::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 120px; background: linear-gradient(color-mix(in srgb, black 70%, transparent), transparent); pointer-events: none; }
+.fl-top { position: absolute; z-index: 2; left: 20px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); display: flex; align-items: center; min-height: 48px; }
+.fl-n { margin-right: auto; font: 500 15px/1 var(--hs-font); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px black; }
+.fl .wl-star { position: static; width: 48px; height: 48px; }
+.fl-x { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: white; cursor: pointer; }
+.fl-x svg.ix-i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fl .wl-star svg.ix-i { width: 24px; height: 24px; stroke-linejoin: round; }
+.fl-say { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); max-width: 620px; margin: 0 auto; }
+.fl-say h2 { font: 600 34px/1.08 var(--hs-disp); letter-spacing: -.03em; margin: 0; }
+.fl-say p { margin: 8px 0 20px; font: 400 17px/1.4 var(--hs-font); color: color-mix(in srgb, white 84%, black); text-wrap: pretty; }
+.fl-b { display: grid; grid-template-columns: 48px 1fr 48px; gap: 12px; align-items: center; }
+.fl-go { display: grid; place-items: center; min-height: 52px; border-radius: 26px; background: white; color: black !important; font: 600 17px/1 var(--hs-font); }
+.fl-b .fl-x { border-radius: 24px; background: color-mix(in srgb, white 16%, transparent); }
+.fl-dn svg { transform: rotate(180deg); }
+
+@media (min-width: 760px) {
+  #wlThreeL { grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
+  #wlThreeL li:first-child { grid-column: 1; grid-row: 1 / span 2; }
+  #wlThreeL li:first-child .wl-day { min-height: 460px; }
+  #wlThreeL li:first-child b { font-size: 36px; }
+  .wl-day-t b { font-size: 18px; }
+  .wl-bar { grid-template-columns: minmax(0, 320px) auto; justify-content: start; }
+  /* small shelves stand beside each other: a shelf is as wide as its hubs, two at least for its name */
+  #wlShelves { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
+  .wl-s { grid-column: span var(--span); }
+  .wl-s[data-whole], .wl-back { grid-column: 1 / -1; --span: 6 !important; justify-self: start; width: 100%; }
+  .wl-back { width: auto; }
+  .wl-row, .wl-s[data-whole] .wl-row { display: grid; grid-template-columns: repeat(var(--span), minmax(0, 1fr)); gap: 24px 16px; overflow: visible; margin: 0 !important; padding: 0 !important; }
+  .ix .wl-all { display: none; }
+  .wl-star { opacity: 0; transition: opacity .15s linear; }
+  .wl-star:is([aria-pressed="true"], :focus-visible), .wl-row > li:hover .wl-star, .fl .wl-star { opacity: 1; }
+}
+@media (hover: none) { .wl-star { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wl-day, .wl-t .wl-pic, .wl-flip { transition: none; } }

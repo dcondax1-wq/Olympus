@@ -1,0 +1,90 @@
+{
+ "lane": "d-profile",
+ "done": true,
+ "summary": "Two new price hubs: a night city of five years of NQ trading you can fly through, and a magnet map that shows old highs and lows do not pull price more than any other price that far away.",
+ "items": [
+  {
+   "t": "Price skyline: five years of NQ volume at price as a night city. Each building is 100 points of price in one month, as tall as the contracts traded there",
+   "k": "new",
+   "p": "renaissance/hubs/skyline.html"
+  },
+  {
+   "t": "Fly button: a 46-second flight over the rooftops along the price path, October 2021 to today; the slider stops at any month",
+   "k": "new",
+   "p": "renaissance/hubs/skyline.html"
+  },
+  {
+   "t": "Price magnets: every old high, low and gap as a loop from the day it was made to the day price came back; open lines are still waiting",
+   "k": "new",
+   "p": "renaissance/hubs/magnets.html"
+  },
+  {
+   "t": "Will price get there? Type any NQ price and see how often NQ went that far that way in a session, a week and a month since 2021",
+   "k": "new",
+   "p": "renaissance/hubs/magnets.html"
+  },
+  {
+   "t": "How busy is a price? Type any NQ price and see its rank, contracts, days traded and last visit",
+   "k": "new",
+   "p": "renaissance/hubs/skyline.html"
+  },
+  {
+   "t": "Old highs and lows are not magnets: back within a week 74.1% of the time, a price just as far the other way 73.5% (n 2,666)",
+   "k": "result",
+   "p": "tools/hubs/magnets_build.py"
+  },
+  {
+   "t": "Trading by price for 5 years, 1 year, 3 months or 2 weeks: busiest price, the 70% area, and where price is now against it",
+   "k": "new",
+   "p": "renaissance/hubs/skyline.html"
+  },
+  {
+   "t": "The naked POC idea fails too: a day's busiest price was back within a week 87% of the time, any price that far 86% (n 1,333)",
+   "k": "result",
+   "p": "tools/hubs/magnets_build.py"
+  },
+  {
+   "t": "New York gaps: price back at the old close within a week 78% of the time, a price just as far the other way 77% (n 1,007). Weekend gaps 84% against 86% (n 83)",
+   "k": "result",
+   "p": "tools/hubs/magnets_build.py"
+  },
+  {
+   "t": "Older untouched levels do not pull harder: over two months old, reached in a week 23.5% against 22.1% for any price that far (give or take 4.7 points)",
+   "k": "result",
+   "p": "tools/hubs/magnets_build.py"
+  },
+  {
+   "t": "Thin prices move a little faster: 5-minute bars 6% wider than in busy prices (range 1% to 12%), but not in 2024 or 2025. Too small and unsteady to trade",
+   "k": "result",
+   "p": "tools/hubs/skyline_build.py"
+  },
+  {
+   "t": "The nearest busy price is not a proven magnet: reached 42% against 36% for the same distance the other way, give or take 7 points (n 407)",
+   "k": "result",
+   "p": "tools/hubs/skyline_build.py"
+  },
+  {
+   "t": "NQ at 28,075 is in a thin area: number 183 of 213 price blocks by five-year volume. Only 9% of all contracts traded above it",
+   "k": "found",
+   "p": "nq/hubs/skyline.json"
+  },
+  {
+   "t": "Old chart prices are up to about 4,000 points above what was printed (contract rolls). The skyline uses printed prices, checked against the Nasdaq 100 cash close from FRED quarter by quarter",
+   "k": "found",
+   "p": "tools/hubs/price_core.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"skyline\", \"skyline_build.py\"), (\"magnets\", \"magnets_build.py\"),   # about 2 s each, reads data/ only, no network",
+  "renaissance/rooms.js Data room: {\"href\": \"hubs/skyline.html\", \"title\": \"Price skyline\", \"line\": \"Five years of NQ volume at price as a night city you can fly through.\", \"added\": \"2026-12-26\"}",
+  "renaissance/rooms.js Data room: {\"href\": \"hubs/magnets.html\", \"title\": \"Price magnets\", \"line\": \"Untouched old highs, lows and gaps, and the real odds price gets there.\", \"added\": \"2026-12-26\"}",
+  "d-wall tiles: skyline (--hub-c #8FD3FF, poster-skyline.jpg), magnets (--hub-c #7FE3E8, poster-magnets.jpg)",
+  "sw.js: add renaissance/hubs/{skyline,magnets}.html, s_skyline.js, s_magnets.js, price_kit.js, price.css, nq/hubs/{skyline,magnets}.json if hubs are precached"
+ ],
+ "left": [
+  "The version tool wanted to bump sw.js (cache name); put back, because the lead wires that file",
+  "Volume at price is an estimate: a 5-minute bar's volume is spread evenly over its range. After Oct 16, 2026 it is micro volume divided by 5.5",
+  "Speed on a real iPhone 16 Pro is not measured; this machine draws without a graphics chip",
+  "The data ends Dec 23, 2026, the last full session in data/NQ_5m.csv"
+ ]
+}

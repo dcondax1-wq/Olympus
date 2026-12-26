@@ -1,0 +1,49 @@
+/* Wave 12-26, lane d-expiry: the parts of Expiry tower and Round numbers that no other hub has. Sheet, type and light / dark come from
+   hubs.css, calm.css and filmkit.css. */
+.hub-expiry, .hub-roundnum { --dx-acc: var(--hub-acc); --dx-dn: #FF86A0; --dx-track: rgba(255, 255, 255, .12); --dx-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:where(:root[data-theme="light"]) :is(.hub-expiry, .hub-roundnum) { --dx-acc: var(--hub-acc-l); --dx-dn: #B3123A; --dx-track: rgba(16, 19, 24, .12); }
+.dx-sec { margin-top: 24px; font-family: var(--dx-font); }
+.dx-sec h2 { margin: 0 0 4px; font: 600 16px/24px var(--dx-font); letter-spacing: -.01em; color: var(--hub-ink); }
+.dx-sec p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--hub-ink); max-width: 60ch; }
+.dx-sec p.dx-dim { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dx-chips { display: flex; gap: 8px; margin-top: 12px; }
+.dx-chips button { flex: 1 1 0; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--hub-hair); background: none; color: var(--hub-dim); font: 500 14px/1 var(--dx-font); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dx-chips button[aria-pressed="true"] { color: var(--hub-ink); border-color: var(--hub-acc-ink); background: color-mix(in srgb, var(--hub-acc) 14%, transparent); font-weight: 600; }
+:is(.dx-chips, .dx-list, .dx-lv) button:focus-visible, .dx-more:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+/* the round / random switch is the point of the page: it stays when the sheet is folded */
+body.fk.hub-roundnum .hub-card > .dx-chips { display: flex !important; }
+body.fk:is(.hub-expiry, .hub-roundnum) .hub-card h1 { white-space: nowrap; }
+/* next dates */
+.dx-next { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.dx-next div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--hub-hair); font: 400 13px/20px var(--dx-font); color: var(--hub-dim); }
+.dx-next b { font: 600 14px/20px var(--dx-font); color: var(--hub-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* rows: name, bar with the ordinary-day mark, verdict */
+.dx-list { display: grid; margin: 4px 0; }
+.dx-list button { display: grid; grid-template-columns: minmax(0, 1fr) 72px 88px; gap: 12px; align-items: center; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; color: var(--hub-ink); text-align: left; font: 500 14px/20px var(--dx-font); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dx-list small, .dx-lv small { display: block; font: 400 13px/18px var(--dx-font); color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.dx-list button[aria-pressed="true"] .dx-n { color: var(--dx-acc); }
+.dx-list .dx-v { text-align: right; font: 400 13px/18px var(--dx-font); color: var(--hub-dim); }
+.dx-bar { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--dx-track); }
+.dx-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--dx-acc); }
+.dx-bar u { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
+/* four tests: a strip of luck and a mark */
+.dx-tests { display: grid; gap: 16px; margin: 12px 0 4px; font: 400 13px/18px var(--dx-font); color: var(--hub-dim); }
+.dx-tests p { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; max-width: none; font-size: 14px; font-weight: 500; }
+.dx-tests p b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dx-luck { position: relative; height: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--hub-hair2); }
+.dx-luck i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--dx-track); }
+.dx-luck u { position: absolute; top: -3px; bottom: -3px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--dx-acc); }
+/* level by level */
+.dx-lv { display: grid; margin: 4px 0 8px; }
+.dx-lv button { display: grid; grid-template-columns: 56px minmax(0, 1fr) 128px; gap: 12px; align-items: center; min-height: 48px; padding: 4px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; color: var(--hub-ink); text-align: left; font: 600 14px/20px var(--dx-font); font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dx-lv button[aria-pressed="true"] { color: var(--dx-acc); }
+.dx-lv small { text-align: right; white-space: nowrap; }
+.dx-lv .dx-bar { display: flex; gap: 2px; background: none; }
+.dx-lv .dx-bar i { position: static; flex: 0 0 auto; border-radius: 2px; }
+.dx-lv .dx-bar i + i { background: var(--dx-dn); opacity: .8; }
+.dx-more { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--hub-hair2); background: none; color: var(--hub-ink); font: 600 14px/1 var(--dx-font); cursor: pointer; }
+/* no data file yet: the name, the reason and the way back */
+body.dx-nodata .hub-card > :not(.hub-row, .hub-nav), body.dx-nodata .hub-big { display: none !important; }
+body.hub-nogl:is(.hub-expiry, .hub-roundnum) .hub-fallback { padding-top: 72px; font: 500 14px/20px var(--dx-font); }
+body.hub-nogl:is(.hub-expiry, .hub-roundnum) .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
+@media (min-width: 900px) { body:is(.hub-expiry, .hub-roundnum) .hub-card .hub-kick { margin: 0 0 4px; } }

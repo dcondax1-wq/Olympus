@@ -1,0 +1,16 @@
+/* Data hubs "The chip wafer" + "Racks and wires" (night-1226, lane d-chips): the parts of the sheet the other hubs do not have.
+   A list of companies as thin bars, the two plain sections, the source line. Same type and spacing as calm.css. */
+.dc-h { margin: 16px 0 4px; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.005em; color: var(--hub-ink); }
+.dc-p, .dc-src { margin: 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
+.dc-src { margin: 16px 0 8px; font-size: 13px; line-height: 18px; }
+.dc-list { display: grid; gap: 8px; margin: 16px 0 0; }
+.dc-list:empty { display: none; }
+.dc-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; font: 500 14px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.dc-r em { font-style: normal; font-weight: 400; color: var(--hub-dim); }
+.dc-r i { grid-column: 1 / -1; height: 2px; border-radius: 1px; background: linear-gradient(var(--hub-acc-ink), var(--hub-acc-ink)) 0 0 / var(--w, 0%) 100% no-repeat, var(--hub-hair); }
+@media (max-width: 899px) {
+  body.hub .hub-card:not(.is-open) :is(.dc-h, .dc-p, .dc-src, .dc-list) { display: none; }
+}
+@media (min-width: 900px) {
+  :is(.hub-chips, .hub-power) .hub-card { max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; }
+}
