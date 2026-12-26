@@ -1,6 +1,6 @@
 {
  "lane": "j-super",
- "done": false,
+ "done": true,
  "summary": "The supercomputer is now a command center: fifteen live screens, a wall that runs all day on a TV, keys, and it can hear \"JARVIS\" across the room.",
  "items": [
   {
@@ -109,7 +109,7 @@
    "p": "renaissance/super-wall.js"
   },
   {
-   "t": "72 browser checks and 259 fast checks pass, on 402, 1280, 1440 and 1600 wide",
+   "t": "69 browser checks and 259 fast checks pass, on 402, 1280, 1440 and 1600 wide",
    "k": "test",
    "p": "tests/test_super_wall.cjs"
   }
@@ -119,6 +119,9 @@
  ],
  "left": [
   "Voice across the room was tested with a stand-in microphone, not a real one",
-  "For the captain: commit 587aa61e on night-1226-q-monday was made by this lane by mistake (both lanes had a push.sh in the shared scratch folder). It holds q-monday's own unfinished files from 17:44 under this lane's message; nothing was lost, history was not rewritten. Read that commit as q-monday's work in progress."
+  "For the captain: commit 587aa61e on night-1226-q-monday was made by this lane by mistake (both lanes had a push.sh in the shared scratch folder). It holds q-monday's own unfinished files from 17:44 under this lane's message; nothing was lost, history was not rewritten. Read that commit as q-monday's work in progress.",
+  "The picture's speed was only seen on a software renderer, not on his computer or TV; it lowers its own quality when slow",
+  "Tonight's new data hubs are not screens yet: each needs one entry in super-data.js and one picture in super-draw.js",
+  "The overnight self-update (4:05 AM) and a full 24-hour run on a real TV were not watched"
  ]
 }
