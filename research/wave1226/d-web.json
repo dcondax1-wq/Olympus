@@ -1,0 +1,90 @@
+{
+ "lane": "d-web",
+ "done": false,
+ "summary": "Two new data hubs: The web shows how tightly NQ hangs on 12 other markets, and Market mood shows risk-on or risk-off; tested honestly, the mood cannot call tomorrow up or down, but it does tell how big the day may be.",
+ "items": [
+  {
+   "t": "New hub, The web: NQ in the middle of a spider web, 12 markets on the threads; tight and lit = they move together, slack and grey = no tie",
+   "k": "new",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "Slider walks 5 years of the web week by week, with one-tap jumps to the loosest web, the tightest web and the week yields pulled hardest against NQ",
+   "k": "new",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "Tap a market: its tie now, 3 months ago, its range since 2021, the NQ points that came with a normal daily rise, and how often the tie was still there 3 months later",
+   "k": "new",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "Outside stocks NQ is tied most to the junk-bond spread (81 of 100, against): a normal daily rise there came with NQ down about 475 points",
+   "k": "result",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "The 10-year yield thread turned: 40 against NQ three months ago, 50 with NQ now. Its tie was still there 3 months later on only 33% of 408 days, so yields are no fixed rule for NQ",
+   "k": "result",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "Tested: a tight web does not warn of a bad month. NQ rose 7 of 11 months after a tight web, 13 of 21 after a loose one (p 1); range difference not proven (p 0.078, few months)",
+   "k": "test",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "New hub, Market mood: a drop of liquid metal, smooth blue swells = risk-on, red spikes = risk-off, the last year as a ring around it with NQ drawn in",
+   "k": "new",
+   "p": "renaissance/hubs/mood.html"
+  },
+  {
+   "t": "Tested: the mood does not know tomorrow. NQ rose the next day 53% after risk-on (n 285), 56% after risk-off (n 250), 54% on any day (n 1236); none of 10 up/down checks held up",
+   "k": "test",
+   "p": "renaissance/hubs/mood.html"
+  },
+  {
+   "t": "Older check 2017 to 2021 on the Nasdaq-100 index agrees: 57% and 61%",
+   "k": "test",
+   "p": "renaissance/hubs/mood.html"
+  },
+  {
+   "t": "What it does tell: size. After risk-off evenings the next session ran 125% of its normal range, after risk-on 88%, same way in all 3 periods (block shuffle p 0.0005)",
+   "k": "result",
+   "p": "renaissance/hubs/mood.html"
+  },
+  {
+   "t": "Score uses only values already published that evening (captain's catch, before the first result). With every value on its own date the answer is the same: 54% and 52%",
+   "k": "fix",
+   "p": "tools/hubs/mood_build.py"
+  },
+  {
+   "t": "Bitcoin daily values end around 8 PM ET, after the 4 PM start of the score: they would have peeked ahead, so they count one session later",
+   "k": "found",
+   "p": "tools/hubs/mood_build.py"
+  },
+  {
+   "t": "Junk bonds left out of the average tie: their series starts in 2023 and lifted the average the day it joined",
+   "k": "fix",
+   "p": "tools/hubs/web_build.py"
+  },
+  {
+   "t": "FRED downloads hung in Python without an Accept header; with it they answer in under a second",
+   "k": "found",
+   "p": "tools/hubs/web_build.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"web\", \"web_build.py\"), (\"mood\", \"mood_build.py\"),",
+  "tools/hubs/hub_posters.py HUBS: add \"web\", \"mood\" (posters are already made; mood's shows its most fearful evening)",
+  "renaissance/hubs/strip.js STRIP_HUBS: web: { files: ['nq/hubs/web.json'] }, mood: { files: ['nq/hubs/mood.json'] },  (the strip also prints the file's headline: hide it or drop the hub's one-liner so it does not show twice)",
+  "Data page tile web: title 'The web', line 'NQ and 12 markets: which threads are tight today', poster renaissance/hubs/poster-web.jpg",
+  "Data page tile mood: title 'Market mood', line 'Risk-on or risk-off, and what it is really worth', poster renaissance/hubs/poster-mood.jpg",
+  "nightly commands: python -X utf8 tools/hubs/web_build.py ; python -X utf8 tools/hubs/mood_build.py (each also takes --out and --offline)"
+ ],
+ "left": [
+  "Speed on a real iPhone 16 Pro not measured (only a software-drawn browser here)",
+  "The publishing days behind the mood test are modelled from the normal schedule, not from a log of real release times",
+  "The dollar, the yen and oil arrive about a week late from the free source, so their threads are up to a week old"
+ ]
+}
