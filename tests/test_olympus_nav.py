@@ -148,7 +148,8 @@ def reach(P, o):
         if PUBLIC.match(p) or p == "gate/index.html":
             continue
         t = text(p)
-        if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav")):
+        if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav", "renaissance/chrome.js")) \
+                and not (p == "deepfield/index.html" and "../renaissance/home.html" in text("deepfield/app.js")):   # Deep Field draws its own way back (12-25)
             lost.append(p)
     check("c. every Olympus page has the way home (gate-nav directly, or through a11y.js / agora-ui.js) or opts out on purpose", not lost, lost[:12])
     leak = [p for p in P if PUBLIC.match(p) and re.search(r"gate-nav\.js|olympus/a11y\.js|agora-ui\.js", text(p))]
@@ -223,8 +224,10 @@ def browser():
                 gone[u] = o["url"]
                 p.close()
             # 12-18 (owner: no way into an old screen): a group page opens its matching new tab (Trading for the NQ group), the rest Home
-            want = {u: ("/renaissance/trading.html?from=hub" if u == "hub/arena.html?a=nq" else "/" + NEWHOME + "?from=" + u.split("/")[0]) for u in gone}
-            check("d. an old app (Board, Fates, Ares, Help, retired Delphi) opens the new Olympus Home, a group page its new tab, saying where it came from",
+            # 12-26: each old app opens the current page with the same job (gate-nav.js NEWAPP), not just Home
+            want = {"board/": "/business/plan.html?from=board", "fates/": "/business/goals.html?from=fates", "ares/": "/nq/brains.html?from=ares", "hub/help.html": "/" + NEWHOME + "?from=hub",
+                    "hub/arena.html?a=nq": "/renaissance/trading.html?from=hub", "delphi/": "/nq/market.html?from=delphi"}
+            check("d. an old app (Board, Fates, Ares, retired Delphi) opens the current page with the same job, Help the new Home, a group page its new tab, saying where it came from",
                   all(v.startswith(want[u]) for u, v in gone.items()), gone)
             p, o, _ = visit("delphi/?stay=1")
             check("d. ?stay=1 keeps the old page (nothing deleted)", o["url"].startswith("/delphi/"), o["url"])
