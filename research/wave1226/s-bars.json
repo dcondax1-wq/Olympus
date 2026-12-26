@@ -1,15 +1,71 @@
-{"lane":"s-bars","done":false,
-"summary":"Renko, range, volume, tick and Heikin-Ashi charts do not make ATLAS or the near misses better, and ATLAS keeps only about 43% of its 2026 test profit when its 5-minute candles start a few minutes later.",
-"items":[
-{"t":"ATLAS on 7 other chart types: none beats the 5-minute clock ($47,579 since Nov 2021 at $250 risk; the best other, Heikin-Ashi, $13,866). Simulated, costs in.","k":"test","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"Five near misses (AMD, Turtle, ACD A, ACD C, IB extension) on the same charts: 0 pass. Over all 152 variants the best one is what luck gives (p 0.90).","k":"test","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"ATLAS leans on the exact clock: the same 5-minute candles started 1 to 4 minutes later made $9,463 to $17,278 in 2026 instead of $30,910. The S/R rule falls to about -$400.","k":"found","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"The clock's lead was there only on the weeks ATLAS was tuned on ($2,738 against $857 a month). After Oct 16 it was gone ($2,447 against $2,506). 28 trades: a strong hint of fitting, not proof.","k":"found","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"Four rules nobody tuned barely care about the clock: the IB extension made $5,889 to $6,308 on all five start minutes.","k":"result","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"Moving every candle price by up to 1 tick changes ATLAS little ($17,056 against $17,224 in 2021-25), so small feed differences should not hurt it. Gluing 10% of the candles together wipes out the 2021-25 profit (median -$1,595).","k":"found","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"25K eval odds at $250 risk: 85% on the 2026 clock test, 33% to 70% on the shifted clocks, 30% on 2021-25.","k":"result","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"New idea tested: take only trades that most shaken charts agree on. Fails for ATLAS (2026 Jan-Jun $20,567 to $18,016). Better for the EMA rule on NQ, but worse on ES.","k":"test","p":"research/wave26/s-bars/REPORT.md"},
-{"t":"A chart builder for range, volume, tick-proxy, Renko, Heikin-Ashi and random bars that cannot see the future; its ATLAS equals the repo's own trade for trade (1,897 of 1,897).","k":"new","p":"research/wave26/s-bars/bars.py"}
+{
+"lane": "s-bars",
+"done": false,
+"summary": "Renko, range, volume, tick and Heikin-Ashi charts do not make ATLAS or the near misses better. ATLAS and LIT keep only about 30% to 45% of their 2026 test profit when the same candles start a few minutes later, and ATLAS's 2021-25 profit is gone after 6.5 extra ticks a trade.",
+"items": [
+{
+"t": "ATLAS on 7 other chart types: none beats the 5-minute clock ($47,579 since Nov 2021 at $250 risk; the best other, Heikin-Ashi, $13,866). Simulated, costs in.",
+"k": "test",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "Five near misses (AMD, Turtle, ACD A, ACD C, IB extension) on the same charts: 0 pass. Over all 152 variants the best one is what luck gives (p 0.90).",
+"k": "test",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "ATLAS leans on the exact clock: the same 5-minute candles started 1 to 4 minutes later made $9,463 to $17,278 in 2026 instead of $30,910. The S/R rule falls to about -$400.",
+"k": "found",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "The clock's lead was there only on the weeks ATLAS was tuned on ($2,738 against $857 a month). After Oct 16 it was gone ($2,447 against $2,506). 28 trades: a strong hint of fitting, not proof.",
+"k": "found",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "The other rules care much less about the clock: the IB extension made $5,889 to $6,308 on all five start minutes. It is steady but slow (18% of 25K evals passed on 2021-25 starts) and an earlier check calls it fragile.",
+"k": "result",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "Moving every candle price by up to 1 tick changes ATLAS little ($17,056 against $17,224 in 2021-25), so small feed differences should not hurt it. Gluing 10% of the candles together wipes out the 2021-25 profit (median -$1,595).",
+"k": "found",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "25K eval odds at $250 risk: 85% on the 2026 clock test, 33% to 70% on the shifted clocks, 30% on 2021-25.",
+"k": "result",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "New idea tested: take only trades that most shaken charts agree on. Fails for ATLAS (2026 Jan-Jun $20,567 to $18,016). Better for the EMA rule on NQ, but worse on ES.",
+"k": "test",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "A chart builder for range, volume, tick-proxy, Renko, Heikin-Ashi and random bars that cannot see the future; its ATLAS equals the repo's own trade for trade (1,897 of 1,897).",
+"k": "new",
+"p": "research/wave26/s-bars/bars.py"
+},
+{
+"t": "LIT leans on the exact clock too: 1 micro a trade made $6,159 in 2026, but $764 to $3,740 when the same candles start 1 to 4 minutes later. After Oct 16 it lost at 1 micro on every start (12 to 19 trades each).",
+"k": "found",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "ATLAS's 2021-25 profit ($17,224) is gone after 6.5 extra ticks a trade. At the repo's cost file (12 ticks in from 3 real fills, 10 out assumed) it loses $26,900 to $35,900 there; 2026 stays up at least $25,000.",
+"k": "found",
+"p": "research/wave26/s-bars/REPORT.md"
+}
 ],
-"wire":["docs/TESTED_AND_REJECTED.md, add at the end: - 2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on Renko, range, volume, tick-proxy, Heikin-Ashi and 10 / 15 min bars (`research/wave26/s-bars/`, PREREG 5d5e9d48, 152 variants, $250 risk, costs in): 0 of 62 pass, White p 0.90; ATLAS together 2021-25 +$17,224 on the 5m clock, others -$20,170 to +$12,970. Same candles started :01-:04 in 2026: $9.5k-$17.3k against $30.9k. Agreement filter also REJECTED (book p 0.23, ES disagrees)."],
-"left":["The shifted clock is proven on 2026 only: 1-minute data for 2021-25 is not in the repo.","The unseen weeks hold only 28 ATLAS trades.","True tick bars need a tick count we do not have; a proxy was used."]}
+"wire": [
+"docs/TESTED_AND_REJECTED.md, add at the end: - 2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on Renko, range, volume, tick-proxy, Heikin-Ashi and 10 / 15 min bars (`research/wave26/s-bars/`, PREREG 5d5e9d48, 152 variants, $250 risk, costs in): 0 of 62 pass, White p 0.90; ATLAS together 2021-25 +$17,224 on the 5m clock, others -$20,170 to +$12,970. Same candles started :01-:04 in 2026: $9.5k-$17.3k against $30.9k. LIT the same way, 1 micro 2026: $6,159 against $764-$3,740. ATLAS 2021-25 breaks even at 6.5 extra ticks a trade. Agreement filter also REJECTED (book p 0.23, ES disagrees)."
+],
+"left": [
+"The shifted clock is checked on 2026 only: 1-minute data for 2021-25 is not in the repo.",
+"ATLAS's real slippage rests on 3 entry fills and no stop fill. About 10 logged stop fills would settle it.",
+"The unseen weeks hold only 28 ATLAS and 12 LIT trades.",
+"True tick bars need a tick count we do not have; a proxy was used."
+]
+}

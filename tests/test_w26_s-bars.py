@@ -59,6 +59,8 @@ def main():
         assert v["repo"] == v["mine"] == v["same_trade_and_points"], k
     res = json.load(open(os.path.join(here, "results.json")))
     assert res["variants_scored"] == 152 and res["better"] == []
+    e = json.load(open(os.path.join(here, "relabel.json")))["lit_check"]
+    assert e["stored_run_trades_2026"] == e["mine"] == e["same"]
     # 5. live check on the real file: ATLAS S/R and MACD on the clock chart = tools/atlas_es.members (same trades, same points)
     import rules
     W = rules.World("ES")

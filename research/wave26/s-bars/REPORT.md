@@ -4,7 +4,10 @@
 give something as good as the best of all 152 variants 90% of the time (White reality check, p 0.90). Nothing changes live. No yes / no card.
 
 **The useful find:** ATLAS leans on the exact 5-minute clock. Start the same 5-minute candles 1 to 4 minutes later and its 2026 test profit falls from
-$30,900 to between $9,500 and $17,300. Rules nobody tuned barely move. A fair guess for ATLAS is about 40% of its 2026 test number, not all of it.
+$30,900 to between $9,500 and $17,300. Most of the other rules move far less. A fair guess for ATLAS is about 40% of its 2026 test number, not all of it.
+LIT shows the same: per micro its 2026 profit falls from $6,159 to between $764 and $3,740 (section 7).
+
+**And fills matter more than charts:** ATLAS's whole 2021-25 profit is gone after 6.5 extra ticks a trade, in and out together (section 8).
 
 All money: $250 risk a trade in whole micros, $1.90 a micro + 1 tick on market fills, simulated, one position at a time, at most 2 trades a day. This is not
 the live account's size rule.
@@ -36,15 +39,18 @@ ACD A and the IB extension make about the same on most charts, because the bar o
 | S/R | $7,340 | -$3,757 | -$535 | $171 | $2,474 | -$412 |
 | MACD | $11,648 | $7,401 | $2,161 | $756 | $13,915 | $6,058 |
 | EMA | $14,354 | $4,582 | $9,576 | $12,280 | $7,232 | $8,418 |
-| AMD (never tuned) | $4,835 | $5,203 | $3,220 | $3,526 | $3,992 | $3,985 |
-| ACD A (never tuned) | $2,623 | $3,114 | $1,822 | $4,207 | $4,667 | $3,453 |
-| ACD C (never tuned) | $3,167 | $2,508 | $2,410 | $2,982 | $1,508 | $2,352 |
-| IB extension (never tuned) | $6,308 | $6,271 | $5,963 | $5,889 | $6,251 | $6,094 |
+| AMD | $4,835 | $5,203 | $3,220 | $3,526 | $3,992 | $3,985 |
+| ACD A | $2,623 | $3,114 | $1,822 | $4,207 | $4,667 | $3,453 |
+| ACD C | $3,167 | $2,508 | $2,410 | $2,982 | $1,508 | $2,352 |
+| IB extension | $6,308 | $6,271 | $5,963 | $5,889 | $6,251 | $6,094 |
 
 - The real clock also beat all 100 charts that close at random every 5 minutes on average (their mean: $7,369).
 - **Seen against unseen weeks.** Until Oct 16, the last day ATLAS was chosen on, the real clock made $2,738 a month and the shifted ones $857. On the unseen weeks after,
   $2,447 against $2,506: the lead was gone. That is what fitting looks like. It is only 28 trades, so it is a strong hint, not proof.
 - The good side: every shifted clock still made money in 2026, before and after Oct 16. In 2026 something real may be left, but much smaller.
+
+- AMD and the ACD rules are textbook forms. The IB extension was itself the best of 300 combinations in an earlier study, whose red team calls it fragile.
+  Steady across clocks means "does not hang on the exact candle", not "proven to make money".
 
 ## 4. Shaking the candles a little, all years (30 random tries each)
 
@@ -75,6 +81,39 @@ Fails for ATLAS together: 2021-25 rises from $17,224 to $20,124, but 2026 Jan-Ju
 The EMA rule alone improved in all three NQ periods (2021-25: $5,524 to $11,454; p 0.007, about 0.03 after counting the four tries), but on ES the filter made it
 worse in 2026 Jan-Jun (-$1,201 to -$4,237), so it fails its marks. Worth watching on paper, not worth trading.
 
+## 7. LIT, the same shift (2026, the repo's own LIT code, 1-minute entries, $1.90 a micro)
+
+| | :00 (today) | :01 | :02 | :03 | :04 | average of the four |
+|---|---|---|---|---|---|---|
+| 1 micro a trade | **$6,159** | $3,740 | $1,574 | $1,830 | $764 | **$1,977** (32%) |
+| LIT's own size | **$40,432** | $21,585 | $25,570 | $9,546 | $16,166 | **$18,217** (45%) |
+| 1 micro, Oct 17-Dec 17 only | -$754 | -$552 | -$1,230 | -$879 | -$924 | -$896 |
+
+- Every start still made money over 2026, so LIT is not only its candles. But the size of the 2026 number leans on them.
+- On the unseen weeks after Oct 16, LIT lost on every start at 1 micro (12 to 19 trades each). At its own size one start ended slightly up (+$137), four down.
+- LIT's session boxes and hours move with the clock here, which can cost it honest information. So this is a rough estimate too.
+- ATLAS run the same way through the repo's own code says the same as section 3: $31,915 on the real clock, $8,494 to $20,145 shifted (average $12,623, 40%).
+
+## 8. ATLAS at the fills in the repo's cost file
+`engine/costs.py` books ATLAS 12 ticks worse on entry (from only 3 fills) and 10 ticks on stops (a cautious guess, no fill measured yet), not 1 and 1.
+
+| ATLAS, $250 risk | 1 tick each way | cost-file fills | extra ticks a trade it can take |
+|---|---|---|---|
+| 2021-25 | +$17,224 | **-$26,900 to -$35,900** | **6.5** |
+| 2026 | +$30,355 | +$25,000 to +$26,200 | 112 |
+| IB extension 2021-25 | +$13,242 | +$7,900 to +$9,100 | 49 |
+| ACD A 2021-25 | +$21,879 | +$11,700 to +$14,000 | 43 |
+
+- The range is there because my saved trades do not say which wins were limit targets. The repo's own code, which does, gives -$38,180 for 2021-25 (the three rules added up,
+  without the one-position rule).
+- No other chart is saved by this: at these fills ATLAS loses money in 2021-25 on all eight charts.
+- The 3 fills are from 2026, when NQ moved far more points a minute. In calmer years the slip was probably smaller, so -$27,000 is likely too harsh. The 6.5 ticks is plain arithmetic.
+- What to do with it: nothing to change today. Every logged ATLAS fill is worth more than another backtest. About 10 real stop fills would settle the guess.
+
+## 9. The steadiest rule is slow (looked at afterwards, no pick)
+The IB extension makes $18,084 to $21,273 since Nov 2021 on all 18 charts and sizes. At $250 risk it passes a 25K eval within 60 sessions only 18% of the time on 2021-25 starts
+(18% blown, the rest unfinished) and 40% on 2026 starts (60% blown). Steady, too slow alone, and already marked fragile.
+
 ## What this cannot tell
 - 1-minute data exists for 2026 only, so the shifted clock cannot be checked on 2021-25. Section 4 is the nearest check there.
 - Shifted candles straddle 09:30 and other round times, which can cost ATLAS some honest information. So 43% is an estimate, not a law.
@@ -85,7 +124,9 @@ worse in 2026 Jan-Jun (-$1,201 to -$4,237), so it fails its marks. Worth watchin
 
 ## Trust checks
 My detector equals the repo's own ATLAS generator trade for trade: 1,423 of 1,423 on NQ, 474 of 474 on ES (`parity.json`). A bar counts only after its last
-source candle closed; a test cuts the data mid-day and proves no earlier bar changes. 228 variants and looks in all, every rule written down first (`PREREG.md` + addenda A-D).
+source candle closed; a test cuts the data mid-day and proves no earlier bar changes. 236 variants and looks in all, written down before they ran
+(`PREREG.md` + addenda A-E). Section 9 and the break-even ticks were looked at first and written down after (addendum F), so they are description, not a test. LIT on the real clock equals the
+stored run: 120 of 120 trades.
 
 Re-run: `cd research/wave26/s-bars`, then `python -X utf8 run.py` with `parity`, `charts NQ`, `charts ES`, `chop 100`, `one`, `phase 100`, `starts`,
-`shake NQ 30 0-3`, `shake NQ 30 4-6`, `shake ES 30 1-1`, `score` (about 10 minutes in all).
+`shake NQ 30 0-3`, `shake NQ 30 4-6`, `shake ES 30 1-1`, `score` (about 10 minutes in all); then `python -X utf8 relabel.py` (sections 7 and 8, 1 minute).

@@ -111,6 +111,8 @@ def main():
             out["robust_filter_" + sym] = robust_filter(sym, X, r)
     out["accounts"] = add_accounts(N, days)
     out["unseen_weeks"] = add_unseen()
+    out["steady_rules"] = add_steady(N, days)
+    out["real_fills"] = add_real_fills(N)
     json.dump(out, open(os.path.join(Q.HERE, "results.json"), "w"), separators=(",", ":"), default=float)
     show(out)
 
@@ -210,6 +212,31 @@ def robust_filter(sym, N, r):
     out["by_agreement"] = {str(k): {"n": len(g), "avg_r": round(g.r.mean(), 3), "avg_r_2021_25": round(g.r[g.day < "2026"].mean(), 3), "avg_r_2026": round(g.r[g.day >= "2026"].mean(), 3)}
                            for k, g in rows.groupby(b, observed=True)}
     out["trades_2021_25_share"] = round(float(rows.share.mean()), 3)
+    return out
+
+
+def add_steady(N, days):
+    """after the fact (no pick): the untuned rules on the 5m clock at 1 tick and at ATLAS's assumed fills (12 ticks in, 10 out on EVERY exit), 25K odds."""
+    out = {}
+    for s in ("IBX", "ACDA", "ACDC", "AMD"):
+        t = N["T"][(s, "C5")]
+        hard = t.assign(usd=t.usd - (11 + 9) * 0.25 * 2.0 * t.qty)
+        out[s] = {"1 tick": periods(t), "12 in 10 out": periods(hard),
+                  "25K eval": {k: account(t, 1500, a, z, days) for k, a, z in SPANS}, "25K eval, hard fills": {k: account(hard, 1500, a, z, days) for k, a, z in SPANS},
+                  "net_every_chart": {c: round(cut(N["T"][(s, c)], R.START, H.END).usd.sum()) for q, c in N["T"] if q == s}}
+    return out
+
+
+def add_real_fills(N):
+    """addendum E3 for the main charts: the repo's cost file for ATLAS (12 ticks in, 10 out) instead of 1 and 1. The saved trades do not say how they closed, so two bounds:
+    'kind' = no exit slip on any winner (all taken as limit targets), 'harsh' = 10 ticks on every exit. Plus the extra ticks a trade (in + out) that eat the whole profit."""
+    out = {}
+    for s, cs in [("BOOK", ["C5"] + Q.MAIN)] + [(q, ["C5"]) for q in ("IBX", "ACDA", "ACDC", "AMD")]:
+        for c in cs:
+            t = N["T"][(s, c)]
+            f = lambda x, won: round((x.usd - (11 + np.where(won, 0, 9)) * 0.5 * x.qty).sum())
+            out[f"{s} {c}"] = {nm: {"n": len(x), "net": round(x.usd.sum()), "kind": f(x, x.pts > 0), "harsh": f(x, False),
+                                    "breakeven_extra_ticks": round(x.usd.sum() / (0.5 * x.qty.sum()), 1)} for nm, x in ((nm, cut(t, a, z)) for nm, a, z in SPANS)}
     return out
 
 
