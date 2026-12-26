@@ -66,7 +66,7 @@ function scene(api, g, R, tall) {
   const { ui, C } = api, T = api.now().day, box = ui.h('div', { class: 'gr-scene' + (tall ? ' tall' : ''), role: 'img', 'aria-label': `The road of ${g.title}. ${R.pct == null ? 'Nothing counted yet' : R.pct + '% done'}${R.time == null ? '' : `, ${Math.round(R.time)}% of the time used`}${R.end ? ', finish ' + C.dayShort(R.end) : ''}` });
   const words = []; if (R.end) words.push({ at: 100, text: K.dayMd(R.end, T, C), cls: 'fin', wide: 74, gap: 20 });
   if (R.pct != null && R.pct < 100) words.push({ at: R.pct, text: `${R.pct}% done`, cls: 'you', wide: 80, tall: 26 });
-  if (R.time != null && R.left > 0) words.push({ at: R.time, text: 'Today', cls: 'now', wide: 46, tall: 24, gap: 18 });
+  if (R.time != null && R.left > 0) words.push({ at: R.time, text: 'Today', cls: 'now', wide: 46, tall: 24, gap: 18, over: .22 });
   for (const s of R.gates) if (s.at < 86) words.push({ at: s.at, text: MON3(C, s.day), cls: 'mon', wide: 30, gap: 17 });
   requestAnimationFrame(() => { if (box.isConnected) show(box, { id: g.id, pct: R.pct, time: R.time, behind: (K.pace(R) || {}).word === 'Behind', gates: R.gates.map((x) => x.at), stops: R.stops.filter((s) => s.at != null), words }, api); });
   return box;
