@@ -145,7 +145,7 @@ export function createMeaning(o) {
   const sameSay = (a, b) => { const f = figures(a.say), g = figures(b.say); return f.length > 0 && g.length > 0 && (f.every((x) => g.includes(x)) || g.every((x) => f.includes(x))); };
   async function find(q, op) {
     const r = await score(str(q).slice(0, 400), op), n = (op && op.n) || 5, k = LIMITS, m = r.by === 'meaning', top = r.rows[0], out = r.rows.slice(0, n).map((x) => ({ line: x.line, score: +x.score.toFixed(4), sure: false, c: x.c, lex: x.lex })); if (!top) return Object.assign(out, { by: r.by });
-    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = !r.bare && top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = !(r.odd && !(top.c > 0.6)) && top.score >= (m ? k.near : k.wordsNear) + (top.far ? 0.2 : 0);      // he named an account or a day and the line has neither: it has to be nearer
+    const o2 = r.rows.find((x) => x !== top && !sameSay(top.line, x.line)), gap = top.score - (o2 ? o2.score : 0); out[0].gap = +gap.toFixed(4); out[0].sure = !r.bare && !(top.far && r.S.a.length) && top.score >= (m ? k.sure : k.wordsSure) && gap >= (m ? k.gap : k.wordsGap); out[0].near = !(r.odd && !(top.c > 0.6)) && top.score >= (m ? k.near : k.wordsNear) + (top.far ? 0.2 : 0);      // he named an account or a day and the line has neither: it has to be nearer
     return Object.assign(out, { by: r.by, S: r.S, sides: r.sides, kind: r.kind, per: r.per });
   }
   async function pack(q, maxTokens, op) {
@@ -178,7 +178,7 @@ export function createMeaning(o) {
   }
   /** another module's answer against the best line: does it hold the same figures, and how near is each to the question? */
   async function judge(q, text, top) {
-    const f = figures(top.say), g = figures(text), holds = f.length > 0 && f.filter((x) => g.includes(x)).length >= Math.min(f.length, 1) && (g.includes(f[0]) || f.every((x) => g.includes(x)));
+    const f = figures(top.say), g = figures(text), holds = f.length > 0 && f.every((x) => g.includes(x));
     if (holds || !embed) return { holds, rule: null, line: null }; const cut = (t) => shape(str(t).replace(/([a-z)%\d]\.) /g, '$1\n').split('\n')[0].slice(0, 220)).text, v = await within(embed([shape(q, X.fix, periodOf(q, now())).text, cut(text), cut(top.say)]), 2500); return v ? { holds, rule: dot(v[0], v[1]), line: dot(v[0], v[2]) } : { holds, rule: null, line: null };
   }
   return { answer, judge, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,

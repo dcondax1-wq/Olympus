@@ -811,3 +811,20 @@ The answer is cut to 110 characters. "Right" is what the bank needs; a file name
 | planner-09 | remind me to call the bank tomorrow at 10 | Reminder set: Call the bank, tomorrow at 10 AM. I ping you while Jarvis is open, or the moment you open it. On... | it was written without waiting for his yes |
 | planner-11 | whats this week look like | I cannot reach the bots' live feed right now. Open Zenith for everything. | missing Dec 30/Harbor/Dec 28; "cannot reach the live feed": the PC is off and the files have the answer |
 | planner-13 | move the invoice to monday | Closest matches: Monday rule (Word): Your rule 10 in STRATEGY.md.; K8 live on Monday: is it safe, and does it... | missing invoice/Harbor; a search dump, not an answer |
+
+## The meaning finder (lane B, 12-25)
+What it is: `jarvis/meaning.js` finds the line of the book nearest in meaning. A small language model (all-MiniLM-L6-v2, 8-bit) runs on the phone in a sealed worker; no question is ever sent for it.
+| Exam | Without a key: before | after | With a key (scripted AI): before | after |
+|---|---|---|---|---|
+| Bank 1 | 397/398 | 397/398 | 319/320 | 319/320 |
+| Bank 2 | 199/200 | 199/200 | 180/181 | 180/181 |
+| Bank 3 | 198/200 | 198/200 | 167/169 | 168/169 |
+| Bank 4 (its misses were read while building: not a clean exam any more) | 64/150 | 99/150 | 53/126 | 100/126 |
+| Own wordings, tuning half | 27/52 | 39/52 | 31/52 | 46/52 |
+| Own wordings, sealed half, first run | 36/57 | 46/57 | 39/57 | 49/57 |
+- Sealed half, second run after one more fix (its misses were not read): 46 and 50. "Before" is this branch's start; part of the gain is the book itself and the lead's fixes merged in between.
+- Stand-in AI (a small Claude model, NOT Groq or Gemini; the exact prompt, facts and question of bank 4; no tools): 47 of the 126 questions reach the AI, 40 answered right by hand. All 126 together: 99 right by hand. No made-up number. The number check would send back 1 of the 47 replies (a right one that says "20%" for the 80% split).
+- Models tried: MiniLM, bge-small and gte-small put the right line first about equally often; MiniLM is the smallest. A cross-encoder was not tested.
+- Download: 34.8 MB of files, about 25 MB over the air, once, after his first question; plus 2.1 MB from the site (vectors, wordings). In Chromium: first start 1.7 to 2.2 s, about 10 ms a question. Never run on an iPhone or in Safari.
+- Licences: all-MiniLM-L6-v2 Apache-2.0, onnxruntime-web MIT (`jarvis/MEANING-LICENSES.txt`).
+- Known misses: follow-ups that lean on the question before ("and monthly"), heavy typos, questions about ATLAS's setup names, tasks said with typos.
