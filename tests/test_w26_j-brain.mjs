@@ -44,6 +44,7 @@ r = await talk('when can i withdraw money from atlas', { over: { 'board/board.js
   const src = (await import('node:fs')).readFileSync(new URL('../tools/web_public/jarvis/talk.js', import.meta.url), 'utf8'), { IDS } = await import('../tools/web_public/jarvis/talk.js');
   const roads = [...src.matchAll(/'@([a-z_]+)'\]/g)].map((x) => x[1]);
   for (const id of new Set([...IDS, ...roads])) ok(src.includes(`async ${id}(`), `an answer for ${id}`);
+  const names = [...src.matchAll(/^    async (\w+)\(/gm)].map((x) => x[1]); ok(new Set(names).size === names.length, `no answer is written twice (${names.filter((x, i) => names.indexOf(x) !== i)})`);
   ok(!src.includes('(?<!') && !src.includes('(?<='), 'no lookbehind (Safari 16)');
 }
 
